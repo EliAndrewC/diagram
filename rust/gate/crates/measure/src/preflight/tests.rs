@@ -1,4 +1,4 @@
-// The cases of `test_preflight.py` the phase and the tree check answer, with a stand-in for `make`.
+// The phase and the tree check, with a stand-in for `make`.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -178,8 +178,8 @@ fn the_tree_records_what_differs_and_not_what_the_gate_writes() {
     assert_eq!(tree(&root)["notes.md"], "?", "a path that cannot be hashed");
 }
 
-// 451 T446: the gate-write guard asks this tree of the clone while the gate runs, on an add or a commit; with an entry's stat data
-// stale, the read leaves the clone's index as it was, so the gate's own commit there does not meet its lock.
+// The gate-write guard asks this of a tree while its gate runs. With an entry's stat data stale, the read still leaves the tree's index as
+// it was, so a commit made there at that moment does not meet its lock.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn the_tree_is_read_without_rewriting_the_index() {
@@ -225,7 +225,7 @@ fn a_change_the_gate_does_not_see_does_not_move_the_tree() {
         Some(b"{1}")
     )));
     assert!(is(change("specs/405-x/found.jsonl", None, Some(b"r"))));
-    // a cohort record is written to the run records' store, outside the tree (462 T595): a file under the old folder is seen
+    // a new file that is none of the records is seen
     assert!(!is(change(
         "dev/cohort-log/20261021T1046Z-x.json",
         None,
@@ -234,7 +234,7 @@ fn a_change_the_gate_does_not_see_does_not_move_the_tree() {
     assert!(!is(change("notes.md", Some(b"a"), Some(b"b"))));
     assert!(!is(change("specs/405-x/plan.md", Some(b"a"), Some(b"b"))));
     assert!(!is(change("specs/406-y/tasks.md", Some(b"a"), Some(b"b"))));
-    // a part the active feature's tasks.md rolled over into (477 T330) is a record as tasks.md is; another feature's is seen
+    // a part the active feature's tasks.md rolled over into is a record as tasks.md is; another feature's is seen
     assert!(is(change(
         "specs/405-x/tasks/01-t01.md",
         Some(b"a"),
@@ -246,7 +246,7 @@ fn a_change_the_gate_does_not_see_does_not_move_the_tree() {
         Some(b"b")
     )));
     assert!(!is(change(A, Some(b"a"), None)));
-    // a `.py` file's edit is seen: `codeid.py`, which could say its semantic id held, left with it (feature 449 T247)
+    // an edit of a docstring alone is seen: the bytes are compared, not what they mean
     assert!(!is(change(
         A,
         Some(b"\"\"\"a\"\"\""),
@@ -335,7 +335,7 @@ fn a_snapshot_that_cannot_be_written_fails() {
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_pool_map_written_while_the_gate_ran_is_a_tree_move() {
-    // a tracked map file moved under the gate is named whatever wrote it: no roll census excuses one since 449 T222
+    // a tracked map file moved under the gate is named, whatever wrote it
     let root = repo("pf-rolled");
     let d = root.join("pool/hamlets/kuwa");
     std::fs::create_dir_all(&d).unwrap();
@@ -391,8 +391,8 @@ fn skip_quick_runs_no_quick_and_a_regenerated_file_is_named() {
     assert!(!root.join("quick-ran").exists());
 }
 
-// One failing step's phase, stopped and said (each its own repository and fake tools, feature 449 T167: the four in one test took
-// 130 ms against FR-008's tenth of a second).
+// One failing step stops the phase and is said. Each call builds a repository and fake tools of its own, so the steps are spread over
+// several tests: together in one they would take longer than the tenth of a second a test is allowed.
 fn fails_and_says(target: &str, words: &str) {
     let root = repo(&format!("pf-fail-{target}"));
     let t = tools(&root, target);
@@ -524,17 +524,17 @@ fn the_phase_runs_its_steps_and_ends_clean() {
     );
 }
 
-// 461 T28 (451 T405's option (C), plan D10, FR-001): every landing is gated in the lane's tree at its commit, so what the coordinator
-// writes in its clone while that gate runs - `make task-add`'s plan stub, a measurement record committed, a fetch log appended, even an
-// engine file edited - neither voids the gate's tree check nor moves the green-gate stamp's key; the same writes in the gated tree do
-// both, which is why options (A) and (B) are not built: nothing but the landing writes there.
+// Every landing is gated in the lane's tree at its commit. So what the coordinator writes in its own tree while that gate runs - `make
+// task-add`'s plan stub, a measurement record committed, a fetch log appended, even an engine file edited - neither voids the gate's
+// tree check nor moves the green-gate stamp's key. The same writes in the gated tree do both, and nothing but the
+// landing writes there.
 // Asserts GATE_PREFLIGHT_FIRST.unseen_changes.
 #[test]
 fn the_clone_s_writes_never_void_the_lane_tree_s_gate() {
     const PLAN: &str = "specs/461-x/plan.md";
     const FETCHED: &str = "research/source-attempts.jsonl";
     const RECORD: &str = "docs/records/measurements/2026-11-27/x/results.md";
-    // an engine file the diagram key reads: `A`, a `.py`, is none since 477 T697
+    // an engine file the stamp's `diagram` key covers; `A`, a `.py` file, is not covered
     const ENGINE: &str = "rust/phases/src/a.rs";
     let clone = repo("pf-lane-clone");
     for (path, text) in [

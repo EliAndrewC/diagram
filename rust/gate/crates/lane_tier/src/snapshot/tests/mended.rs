@@ -1,7 +1,6 @@
-// A RED MENDED ON `staging` WHILE IT IS BISECTED (497 T78; check-3370, 2026-12-20): 497 T74's hand-in, its subject naming the red
-// snapshot, reached `staging` 75 s into the second prefix, and the search went on until the session stopped the lane by hand. Here a
-// hand-in that names the red ends the search wherever in it the hand-in comes, nothing ejected; a filing, or a hand-in that names
-// nothing, does not.
+// A red mended on `staging` while it is bisected: a hand-in that names the red - by its subject, or by answering a repair filed for
+// the snapshot - ends the search wherever in it the hand-in comes, nothing ejected, since the rest of the search would look for a
+// fault already fixed. A filing, or a hand-in that names nothing, does not end it.
 
 use super::*;
 

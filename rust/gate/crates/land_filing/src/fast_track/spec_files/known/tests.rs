@@ -1,5 +1,4 @@
-// 499 T06: the copy lookup's edges - a file beside the plan that is no plan part, a part holding a longer heading, and a git grep
-// that fails.
+// The copy lookup's edges: a file beside the plan that is no plan part, a part holding a longer heading, and a git grep that fails.
 
 use super::{base, holding};
 use l7r_gate_core::ci::fixtures::git;

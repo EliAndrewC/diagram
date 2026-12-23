@@ -1,8 +1,7 @@
-// A RED NO CHANGE IS NAMED FOR WAKES THE SESSION AT ONCE (489 T99): its bisection runs a prefix at a time, each as long as a
-// snapshot, and said nothing until it ended - check-3179's attribution came at 22:27:51Z on 2026-12-18, its first prefix ended at
-// 22:42:53Z, and the session first heard of the red at 22:40Z, from the frozen tier's 30-minute line, which said it `was not run
-// again`. One `owed` line as the bisection starts, marked `unnamed`; the bisection goes on and its ejection is owed as before. A
-// snapshot of one change says nothing here: no prefix is run, and the ejection's line follows at once.
+// A red that no change is named for wakes the session at once. Its bisection runs a prefix at a time, each as long as a snapshot,
+// and says nothing until it ends, so the session would not hear of the red for an hour or more. One `owed` line is written as the
+// bisection starts, marked `unnamed`; the bisection goes on, and its ejection is owed as any other. A snapshot of one change says
+// nothing here: no prefix is run, and the ejection's line follows at once.
 
 use serde_json::json;
 

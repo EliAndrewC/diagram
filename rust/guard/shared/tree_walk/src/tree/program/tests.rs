@@ -1,20 +1,18 @@
-// 451 T96: the Python literal reader, moved from make-only's `interp`, by its own tests (make-only's, readme's and gate-write's suites
-// still judge it through their guards).
+// The Python literal reader by its own tests. The suites of make-only, readme and gate-write judge it through their guards.
 
 use std::path::Path;
 use std::process::Command;
 
 use super::{all_program_names, bound_literals, program_names, without_text, writes_computed};
 
-// The variable naming the program a child run reads (`tree/tests/builds.rs`' form, 451 T97).
+// The variable naming the program a child run reads, as `tree/tests/builds.rs` has one for a command.
 const CHILD: &str = "L7R_PROGRAM_BUILDS_OF";
 
-// Each program and the reader's patterns it builds, read as the event log reads it - every name, in the crate's directory, each an
-// existing file: none for a program whose literals name no file or name one only assigned (its literals read by plain code), a `/`
-// or a `join(` beside quotes that join no two literals among them; else only the patterns its uses reach - `open(`'s two, `Path(`'s
-// two (triple-quoted text read by shape's scan, which builds none, 451 T112); none for a joined path, its runs read by
-// plain code (477 T60); none for a program that defines a function, or names `def` in a string, its calls' literals bound by plain
-// code (451 T110); none for a joined path read whole, and a literal of an argv list bound and run, or one a test reads, none (451 T118's scans are plain code).
+// Each program and how many of the reader's patterns it builds, read as the event log reads it: every name, in the crate's
+// directory, each an existing file. Here only a literal that names a file and stands in `open(` or `Path(` builds any, two for
+// each: the pattern for the text before it and the one for the text after. All the rest is read by plain code and builds none: a
+// program whose literals name no file or one only assigned, a `/` or a `join(` that joins no two literals, a triple-quoted text,
+// a joined path, a function's calls, an argv list bound and run, and a literal a test reads.
 const BUILDS: [(&str, usize); 15] = [
     ("s = (root / 'src' / 'lib.rs').read_text()", 0),
     ("old = ['Cargo.toml', '-x']\nsubprocess.run(old)", 0),
@@ -42,9 +40,8 @@ const BUILDS: [(&str, usize); 15] = [
     ("s = \"\"\"x\"\"\"\nopen('Cargo.toml', 'w').write(s)", 2),
 ];
 
-// A hook event is a process of its own and a pattern is built on its first use in it, so a program builds only the patterns its own
-// text reaches (451 T96: every program built three, and a literal naming a file the scans' eight and a pattern of its own each call;
-// the literals themselves are read by plain code, `literals`).
+// A hook event is a process of its own and a pattern is built on its first use in it, so a program must build only the patterns
+// its own text reaches.
 #[test]
 fn a_program_builds_only_the_patterns_it_reaches() {
     let dir = env!("CARGO_MANIFEST_DIR");
@@ -152,7 +149,7 @@ fn placed_takes_a_literal_that_is_a_path_where_the_shell_stands() {
             true,
             &rs
         ),
-        // Python's `normpath` keeps two leading slashes, as make-only always resolved a relative literal with no directory
+        // a relative literal with no directory is resolved under `/`, and `normpath` keeps two leading slashes, as Python's does
         ["/abs/f.rs", "//g.rs"]
     );
     assert!(all_program_names(
@@ -163,17 +160,17 @@ fn placed_takes_a_literal_that_is_a_path_where_the_shell_stands() {
         &rs
     )
     .is_empty());
-    // a joined pair whose second part is absolute is no path under the first: it lands where it names (477 T62)
+    // a joined pair whose second part is absolute is no path under the first: it lands where it names
     assert_eq!(
         all_program_names("(Path('a') / '/b.rs').touch()", Some("/w"), true, true, &rs),
         ["/b.rs"]
     );
 }
 
-// 477 T51 (found by T46, 2026-12-07, `~/.claude/hooks/issue_watch.py`): a joined pair whose first literal is itself a tail on a base
-// the program computes (`home / '.claude' / 'settings.json'`, `Path(home, '.claude') / 'settings.json'`) lands under that base, not
-// where the shell stands: `placed` names nothing for it, as for a single tail; make-only (fail-closed) still counts it by name. A
-// pair rooted on a literal, or standing first, is named as before.
+// A joined pair whose first literal is itself a tail on a base the program computes (`home / '.claude' / 'settings.json'`,
+// `Path(home, '.claude') / 'settings.json'`) lands under that base, not where the shell stands. So `placed` names nothing for it,
+// as for a single tail, while make-only, which fails closed, still counts it by name. A pair rooted on a literal, or standing
+// first, is named.
 #[test]
 fn a_pair_joined_onto_a_computed_root_is_unplaced() {
     for body in [
@@ -193,11 +190,11 @@ fn a_pair_joined_onto_a_computed_root_is_unplaced() {
     );
 }
 
-// 477 T55 (the tier review of lane-257, f327 on T51): make-only (fail-closed) reads a pair, or a tail, joined onto a root by that
-// root's binding - a temporary directory the program makes (`tempfile.mkdtemp()`, `gettempdir()`, `with TemporaryDirectory() as d`,
-// through `Path(..)` and names bound once) is scratch, and names nothing; the home (`Path.home()`), a parameter, a root computed
-// from the repository, a name bound twice or shadowed by a parameter, and a temporary directory made in a `dir=` of its own are
-// counted by name, as before.
+// Make-only, which fails closed, judges a pair, or a tail, joined onto a root by what that root is bound to. A temporary
+// directory the program makes (`tempfile.mkdtemp()`, `gettempdir()`, `with TemporaryDirectory() as d`, through `Path(..)` and
+// names bound once) is scratch, and a path on it names nothing. The home (`Path.home()`), a parameter, a root computed from the
+// repository, a name bound twice or shadowed by a parameter, and a temporary directory made in a `dir=` of its own are all
+// counted by name.
 #[test]
 fn a_join_onto_a_temporary_directory_names_nothing_for_make_only() {
     let settings = |p: &str| p.ends_with("/.claude/settings.json") || p.ends_with("/Makefile");
@@ -232,14 +229,14 @@ fn a_join_onto_a_temporary_directory_names_nothing_for_make_only() {
         "d = tempfile.mkdtemp()\nopen(os.path.join('.claude', 'settings.json'), 'w')",
         "d = tempfile.mkdtemp()\nx = [d, '.claude' / 'settings.json']",
         "d = tempfile.mkdtemp()\nx = {} / '.claude' / 'settings.json'",
-        // a comma at the top level, no bracket open before it: no call's argument (lane-258's cover run, `unclosed`'s none)
+        // a comma at the top level, no bracket open before it: no call's argument
         "d = tempfile.mkdtemp()\nx = d, '.claude' / 'settings.json'",
         "d = tempfile.mkdtemp()\nx = d) / '.claude' / 'settings.json'",
         "d = tempfile.mkdtemp('x')\n(Path(d) / '.claude' / 'settings.json').write_text(s)",
     ] {
         assert_eq!(closed(body), ["/w/.claude/settings.json"], "{body}");
     }
-    // an absolute part drops the root, in pathlib and `os.path.join` alike, so the write lands on the guard file itself (477 T58)
+    // an absolute part drops the root, in pathlib and `os.path.join` alike, so the write lands on the guard file itself
     for body in [
         "d = tempfile.mkdtemp()\n(Path(d) / '/w/.claude/settings.json').write_text(s)",
         "d = tempfile.mkdtemp()\n(Path(d) / '/w/.claude' / 'settings.json').write_text(s)",
@@ -258,9 +255,9 @@ fn a_join_onto_a_temporary_directory_names_nothing_for_make_only() {
     }
 }
 
-// 477 T60 (found by T58): a path built of three or more literals is named whole - each literal joined by `/` to the next, and each
-// literal argument of a `join(` to the next, past an absolute or computed head - and an absolute part starts it again, as pathlib
-// and `os.path.join` drop what stands before one; an absolute head lands where it names, whatever its root.
+// A path built of three or more literals is named whole: each literal joined by `/` to the next, and each literal argument of a
+// `join(` to the next, also past an absolute or computed head. An absolute part starts the path again, as pathlib and
+// `os.path.join` drop what stands before one, and an absolute head lands where it names, whatever its root.
 #[test]
 fn a_path_of_three_or_more_literals_is_named_whole() {
     let settings = |p: &str| p.ends_with("/.claude/settings.json");
@@ -305,9 +302,9 @@ fn a_path_of_three_or_more_literals_is_named_whole() {
     );
 }
 
-// 477 T62 (filed by T60): a single absolute literal joined onto a base by `/`, or as a later argument of `Path(` or `join(`, lands
-// where it names, as pathlib and `os.path.join` drop what stands before it - `placed` names it whatever the base; after `+` (a
-// string's concatenation, `R + '/x.html'`) it is still a tail on a base it cannot see, and a relative tail still names nothing.
+// A single absolute literal joined onto a base by `/`, or as a later argument of `Path(` or `join(`, lands where it names, since
+// pathlib and `os.path.join` drop what stands before it. So `placed` names it whatever the base. After `+`, a string's
+// concatenation (`R + '/x.html'`), it is a tail on a base the reader cannot see, and a relative tail names nothing either.
 #[test]
 fn an_absolute_literal_joined_onto_a_base_lands_where_it_names() {
     let placed = |body: &str| all_program_names(body, Some("/w"), true, true, &rs);
@@ -379,9 +376,9 @@ fn each_gate_passes_wherever_its_pattern_matches() {
     assert!(matched.iter().all(|&m| m > 0), "{matched:?}");
 }
 
-// The plain read of a program's literals answers as the pattern it replaced (`(['"])([^'"\s\\]+)\1`, built here): each `SHAPES`
-// program and each of its suffixes, the quotes' and backslashes' near misses, and every character to U+3100 (every `White_Space` one
-// among them), U+180E, U+200B and U+FEFF inside a literal, alone and beside a word.
+// The plain read of a program's literals answers as the pattern `(['"])([^'"\s\\]+)\1` does. It is asked of each `SHAPES` program
+// and each of its suffixes, of the near misses of quotes and backslashes, and of every character to U+3100 (every `White_Space`
+// one among them), U+180E, U+200B and U+FEFF inside a literal, alone and beside a word.
 #[test]
 fn the_literals_are_what_the_literal_pattern_found() {
     let pattern = l7r_base::regex::build(r#"(['"])([^'"\s\\]+)\1"#).unwrap();
@@ -422,9 +419,9 @@ fn the_literals_are_what_the_literal_pattern_found() {
     }
 }
 
-// The joined runs read every pair the pattern they replaced read (477 T60; that pattern, `JOINED`, built here): on each `SHAPES`
-// program and each of its suffixes, each pair it matched is two literals next to each other in one run - and, the pattern's
-// matches not overlapping, a run of three or more holds pairs it never read.
+// The joined runs hold every pair that a pattern for two joined literals, built here, reads: on each `SHAPES` program and each of
+// its suffixes, each pair it matches is two literals next to each other in one run. Its matches do not overlap, so a run of three
+// or more also holds pairs it never reads.
 #[test]
 fn the_runs_hold_every_pair_the_joined_pattern_read() {
     let pattern = l7r_base::regex::build(
@@ -462,12 +459,12 @@ fn the_runs_hold_every_pair_the_joined_pattern_read() {
     }
 }
 
-// The variable that makes a child run read the program (451 T112).
+// The variable that makes a child run read the program.
 const TRIPLE_CHILD: &str = "L7R_PROGRAM_TRIPLE_IN_TIME";
 
-// A program writing a file, then a triple quote nothing later closes and forty escapes: 2^40 tries for `TRIPLE`'s backtracking
-// search, which held make-only, readme, gate-write (while a `make done` ran) and the event log's end past 10 s on the program run
-// from a heredoc (measured 2026-11-21, the T112 plan section). A lone quote after the escapes closes the single-quoted reading.
+// A program writing a file, then a triple quote nothing later closes and forty escapes. A backtracking pattern for triple-quoted
+// text would try 2^40 readings of it and hold every guard that reads the program past its time. The lone quote at the end lets
+// the text also be read as an empty string and then a single-quoted one.
 fn unclosed_triple() -> String {
     format!(
         "open('f.txt', 'w').write('x')\ns = '''it {} '",
@@ -489,9 +486,8 @@ fn a_triple_quote_nothing_closes_is_read_in_time() {
     assert!(named, "{said}");
 }
 
-// The program's triple-quoted text blanked as `TRIPLE` (`(?s)"""(?:\\.|(?!""").)*"""|'''(?:\\.|(?!''').)*'''`, built here) blanked
-// it, on every text of up to 5 pieces over a triple of each quote, each quote alone, a backslash, a letter, a newline and a
-// character of two bytes, and on the empty text.
+// The program's triple-quoted text is blanked as the pattern built here blanks it, on every text of up to 5 pieces over a triple
+// of each quote, each quote alone, a backslash, a letter, a newline and a character of two bytes, and on the empty text.
 #[test]
 fn triple_quoted_text_is_blanked_as_the_pattern_blanked_it() {
     let pattern = r#"(?s)"""(?:\\.|(?!""").)*"""|'''(?:\\.|(?!''').)*'''"#;
@@ -515,8 +511,7 @@ fn triple_quoted_text_is_blanked_as_the_pattern_blanked_it() {
     }
 }
 
-// T92's builder's command, whole (2026-11-21 20:34Z, its transcript's tool call `toolu_01MiKPTqkMFMHohRjnX9tfYu`): a heredoc's program
-// whose `sub` writes `root+path`, `root` the module's literal (451 T110).
+// A real command, whole: a heredoc's program whose `sub` writes `root+path`, `root` being the module's literal.
 const T92: &str = r###"printf '\nmod accept;\n' >> rust/gate/crates/plan/src/plan/record/tests.rs && python3 - <<'EOF'
 import re
 root='/diagram/.clones/diagram-backlog/rust/gate/crates/'
@@ -561,9 +556,9 @@ sub('arbiter/src/arbiter.rs', """                named.len()
 EOF
 git -C /diagram/.clones/diagram-backlog diff --stat -- rust/gate/crates/plan rust/gate/crates/arbiter"###;
 
-// 451 T110, red first on T92's own command, read as the event log reads it (the walk's program, resolved where it runs): each
-// `sub(..)` call's path is placed on the module's `root`, where it was placed where the shell stood, naming no file of the three it
-// wrote; make-only's reading, fail-closed, names both.
+// On a real command read as the event log reads it (the walk's program, resolved where it runs), each `sub(..)` call's path is
+// placed on the module's `root`. Placed where the shell stands, it would name none of the files written. Make-only's reading,
+// which fails closed, names both places.
 #[test]
 fn a_parameter_written_onto_a_module_root_is_placed_there() {
     let clone = "/diagram/.clones/diagram-backlog";
@@ -592,10 +587,11 @@ fn a_parameter_written_onto_a_module_root_is_placed_there() {
     assert!(both, "{closed:?}");
 }
 
-// 451 T110: each form of a root, a join and a write the binding reads, placed, and each shape it leaves to the literal's own reading
-// (in `/w`, `placed`): a root the program computes or binds twice, a function defined twice, a star, a parameter handed on or rebound,
-// a read, another sink, a shadowed root, an f-string's expression, mixed or floor joins, a method's call, a call of another function;
-// and a write joining a root and literals alone, with no function, placed as well (its literal a tail the plain reading drops), a name in parentheses the name (467 T31).
+// Each form of a root, a join and a write that the binding reads, placed, and each shape it leaves to the literal's own reading
+// (in `/w`, under `placed`): a root the program computes or binds twice, a function defined twice, a `*args` parameter or
+// argument, a parameter handed on or rebound to anything but its join, a read, another sink, a shadowed root, an f-string's
+// expression, a join that mixes `+` and `/` or uses `//`, a method's call, a call of another function. A write that joins a root
+// and literals alone, with no function, is placed as well, and a name in parentheses is the name.
 const BINDS: [(&str, &[&str]); 47] = [
     ("root='src/'\ndef edit(p, old, new): s=open(root+p).read(); open(root+p,'w').write(s)\nedit('a.rs', 'x', 'y')", &["/w/src/a.rs"]),
     ("root = '/r/'  # the crates\ndef sub(path, old, count=1):\n    p=root+path; s=open(p).read()\n\n    open(p, 'w').write(s)\nsub('b.rs', '')\nsub(path='c.rs', old='')\nx = 1", &["/r/b.rs", "/r/c.rs"]),
@@ -609,7 +605,7 @@ const BINDS: [(&str, &[&str]); 47] = [
     ("r = pathlib.Path(sys.argv[1])\ndef sub(rel):\n    p = r/rel; p.write_text('x')\nsub('k1.rs')", &["/w/k1.rs"]),
     ("root='a/'\nroot='b/'\ndef f(p): open(root+p,'w')\nf('k2.rs')", &["/w/k2.rs"]),
     ("root='a/'\nfor root in xs: pass\ndef f(p): open(root+p,'w')\nf('k3.rs')", &["/w/k3.rs"]),
-    // a root after `;` on a top-level line is a root (467 T34; before it, none)
+    // a root after `;` on a top-level line is a root
     ("x = 1; root = 'a/'\nR = 'a' + 'b'\nQ = Path('a', 'b')\ndef f(p): open(root+p,'w'); open(R+p,'w'); open(Q/p,'w')\nf('k4.rs')", &["/w/a/k4.rs"]),
     ("root='a/'\ndef f(p): open(root+p,'w')\ndef f(p): pass\nf('k5.rs')", &["/w/k5.rs"]),
     ("root='a/'\ndef f(*ps): open(root+ps,'w')\nf('k6.rs')", &["/w/k6.rs"]),
@@ -644,11 +640,11 @@ const BINDS: [(&str, &[&str]); 47] = [
     ("x = 1\nopen(base + 'z.rs', 'w')", &[]),
     ("root='/c/'\np = root + 'x6.rs'\nopen(p, 'w')\nq = root + 'x7.rs'\nq = 1\nopen(q, 'w')", &["/c/x6.rs"]),
     ("root='/c/'\np = root + 'x8.rs'\ndef f(p): open(p, 'w')", &[]),
-    // 467 T31: a top-level name in parentheses is the name
+    // a top-level name in parentheses is the name
     ("root='/c/'\np = root + 'x9.rs'\n(p).write_text(s)\nq = Path(root, 'y1.rs')\nopen(( (q) ), 'w')", &["/c/x9.rs", "/c/y1.rs"]),
 ];
 
-// 451 T110: the binding's places, each `BINDS` program read as gate-write and the event log read it; make-only, fail-closed, names
+// The binding's places, each `BINDS` program read as gate-write and the event log read it. Make-only, which fails closed, names
 // every literal where the shell stands too.
 #[test]
 fn a_parameter_is_placed_by_each_form_and_fails_open_beside_them() {
@@ -677,10 +673,10 @@ fn hook(p: &str) -> bool {
     p.ends_with("-hooks.sh") || p.ends_with("/l7r-guard.sh")
 }
 
-// 451 T118 (window#305, #306, #309): a path joined by `/` and read whole - the join's parenthesis closed by `.read_text(` or
-// `.read_bytes(` - is a read, its literals and its joined pairs alike, for make-only (fail-closed) and gate-write (placed); without
-// `reads` it is named, as before. A write through a join, a join bound to a name, a join opened, a pair read on one line and written
-// on another, and a tuple stay writes.
+// A path joined by `/` and read whole, the join's parenthesis followed by `.read_text(` or `.read_bytes(`, is a read: its
+// literals and its joined pairs alike, for make-only (which fails closed) and gate-write (`placed`). Without `reads` it is named.
+// A write through a join, a join bound to a name, a join opened, a pair read on one line and written on another, and a tuple stay
+// writes.
 #[test]
 fn a_read_through_a_join_is_a_read() {
     let read = "root = pathlib.Path('/c')\nhook = (root / 'scripts' / 'house-style-hooks.sh').read_text()\n\
@@ -708,10 +704,10 @@ fn a_read_through_a_join_is_a_read() {
     }
 }
 
-// 451 T118 (T93's corpus, 12 rows: t67's `corpus.py` and `replay-log.py`): a literal in a list bound to a name whose every use is
-// a subprocess's argv - `run(old, ...)`, or an element of what a `for` iterates whose variable is only run - is a command run, not a
-// file written; the name's text in a string is text. Any other use fails closed, as before: an element taken, the name in an
-// f-string's placeholder, the name bound again, the list grown, the loop's variable written.
+// A literal in a list bound to a name whose every use is a subprocess's argv (`run(old, ...)`, or an element of what a `for`
+// iterates whose variable is only run) is part of a command run, not a file written. The name's text in a string is text. After
+// any other use the literal still counts: an element taken, the name in an f-string's placeholder, the name bound again, the list
+// grown, the loop's variable written.
 #[test]
 fn an_argv_list_bound_to_a_name_and_run_is_a_command_run() {
     let ran = "old = ['/c/scripts/hooks/l7r-guard.sh', '--only', 'readme-hooks', 'PreToolUse']\n\
@@ -744,11 +740,9 @@ fn dotted(p: &str) -> bool {
     p.rsplit('/').next().is_some_and(|n| n.contains('.'))
 }
 
-// 451 T118 (T93's `moved.py`, `variants.py`, `reds.py`, `resid.py`, `measure.py`; T33's window#305 and #309): under `placed` a
-// literal a test reads is text - `'plan.md' in cmd`, `'static.log' not in t`, an element of what `in` tests (`w in {"e.g", ...}`),
-// of a tuple `endswith` or `startswith` tests, or of a display bound to a name only tested or never used. Make-only, fail-closed,
-// still counts each (the name tested may be the name written); a `for` over literals, and a display bound to a name and iterated,
-// still write each.
+// Under `placed` a literal a test reads is text: `'plan.md' in cmd`, `'static.log' not in t`, an element of what an `in` tests
+// against (`w in {"e.g", ...}`), of a tuple `endswith` or `startswith` takes, or of a list, tuple or set bound to a name only
+// tested or never used. The literals a `for` iterates and writes, directly or through a name, are still named.
 #[test]
 fn a_dotted_word_in_a_test_is_text() {
     let tests = "if 'plan.md' in cmd and 'static.log' not in t: pass\nAB = {\"e.g\", \"i.e\"}\n\
@@ -757,8 +751,8 @@ fn a_dotted_word_in_a_test_is_text() {
                  hook = [f for f in rest if f.startswith('src/lib.rs') and not f.endswith( 'x.py')]\nopen('/tmp/o.txt', 'w')";
     let placed = all_program_names(tests, Some("/w"), true, true, &dotted);
     assert_eq!(placed, ["/tmp/o.txt"], "{tests}");
-    // make-only fails closed only beside a write of a path the program computes, which the tested literal may name the landing of
-    // (the plan review's block: T58's `commits.py`, `f.startswith('rust/guard/src/')` in a program writing nothing, refused)
+    // make-only counts a tested literal only beside a write of a path the program computes, since the text tested may name where
+    // that write lands; in a program that computes none it is text for make-only too
     let closed = all_program_names(tests, Some("/w"), true, false, &dotted);
     assert_eq!(closed, ["/tmp/o.txt"], "{tests}");
     let computed = format!("{tests}\nfor f in fs:\n    open(f, 'w')");
@@ -786,10 +780,10 @@ fn a_dotted_word_in_a_test_is_text() {
     }
 }
 
-// 451 T118: a write of a path the program computes - a name, an f-string, a join holding a name, a method write on a receiver the
-// reader cannot read (window#170's `p = R / path`, `p.write_text(..)`; refusals#144's `p.write_text(new)` over an `rglob`) - and
-// not a literal path, a `Path` of literals, a join of literals, a read, text, or no write: gate-write counts a directory a program
-// names only beside the first.
+// A write of a path the program computes - a name, an f-string, a join holding a name, a method write on a name or on a receiver
+// the reader cannot read (`a.b.write_text(s)`), a copy, a move or an extraction, a dotted `open` that writes - is told from a
+// literal path, a `Path` of literals, a join of literals, a read, text, and no write. Gate-write counts a directory a program
+// names only beside a computed one.
 #[test]
 fn a_write_of_a_computed_path_is_told_from_a_literal_one() {
     let shapes = "R = pathlib.Path(\"research\")\np = R / path\np.write_text(t)";
@@ -836,10 +830,11 @@ fn a_write_of_a_computed_path_is_told_from_a_literal_one() {
     }
 }
 
-// 467 T01: the literals a call hands to a function that writes its parameter - as given (`P`, `Path(P)`, a name bound once to it,
-// by position or keyword) or joined (onto a root, or a literal: `Path(p, 'x')`) - spanned in the program's own text past a
-// triple-quoted string before them; a parameter only read, one rebound, one the function writes as text, a write with no parameter
-// and a literal handed to a function that writes nothing are none. A bound name in parentheses is the name (467 T30: `(n).write_text`).
+// The literals a call hands to a function that writes its parameter are spanned in the program's own text, also past a
+// triple-quoted string before them. The function may write the parameter as given (`P`, `Path(P)`, a name bound once to it; a
+// bound name in parentheses is the name) or joined onto a root or a literal (`Path(p, 'x')`), and the call may hand the literal
+// by position or by keyword. There is no span for a parameter only read, one rebound to anything but its join, one the function
+// writes as text, a write with no parameter, or a literal handed to a function that writes nothing.
 #[test]
 fn a_literal_a_function_writes_as_given_is_spanned() {
     let cases: [(&str, &[&str]); 11] = [
@@ -864,10 +859,11 @@ fn a_literal_a_function_writes_as_given_is_spanned() {
     }
 }
 
-// 467 T17 (t79's stdin probe, found by 451 T118): a directory bound alone to a name only read through an f-string or opened to
-// read, a copy's source, a tempfile's affix and an argument of a lambda wrapping a subprocess name nothing, as make-only (fail-closed,
-// beside no computed write), gate-write and the event log (placed) read them; the name written, joined, rebound or handed on, a
-// copy's destination, a lambda that writes, and a literal beside such a keyword elsewhere stay named.
+// What names nothing, for make-only and for gate-write and the event log (`placed`) alike: a directory bound alone to a name only
+// read through an f-string or opened to read, a copy's source, an argument of a lambda wrapping a subprocess, and a tempfile's
+// affix (for make-only only where the program writes no path it computes). What stays named: such a name written, joined, rebound
+// or handed on, a copy's destination, an argument of a lambda that writes, and a literal a tempfile call takes in another keyword
+// (`dir='run.d'`).
 #[test]
 fn t79s_three_names_are_reads() {
     // the names the shapes hold, as the guards' tests take a file: an f-string's text and a mode are no names here
@@ -887,7 +883,7 @@ fn t79s_three_names_are_reads() {
         "shutil.copytree('scripts', d)\nshutil.copy('a.py', dst)",
         "t = tempfile.mkdtemp(prefix=\"run.\", dir=d)\nu = tempfile.mkstemp(suffix = '.json')",
         "git = lambda *a: subprocess.run(['git', *a], check=True)\ngit('-C', M, 'add', '.gitignore')",
-        // a use read whole past its 300 characters of context (lane-74's fix-up r118)
+        // a use more than 300 characters into the program, so the text before it is cut to its last 300
         &format!("FX = 'fx'\n{}d = open(f'{{FX}}/x.json').read()", "x = 1\n".repeat(60)),
     ] {
         for placed in [false, true] {
@@ -916,7 +912,7 @@ fn t79s_three_names_are_reads() {
             "/w/a.py",
         ),
         ("t = mkdtemp(dir='run.d')", "/w/run.d"),
-        // a lambda beside a literal in no call: no wrapper reads it (lane-74's fix-up r118)
+        // a lambda beside a literal in no call: no wrapper reads it
         ("f = lambda: 0\nx = 'a.py'", "/w/a.py"),
     ] {
         let got = all_program_names(body, Some("/w"), true, true, &any);
@@ -924,17 +920,17 @@ fn t79s_three_names_are_reads() {
     }
 }
 
-// A single-quoted string the line ends before it closes is code again from the next line, in both readers; a comment is blanked by
-// the mask (lane-74's fix-up r118: no test reached either).
+// A single-quoted string that is not closed ends with its line, and the next line is code again, in both readers. A comment is
+// blanked by the mask.
 #[test]
 fn an_unclosed_string_ends_at_its_line_and_a_comment_is_blank() {
     assert!(super::code("x = 'a b\ny = (1)").ends_with("\ny = (1)"));
     assert_eq!(super::parse::mask("x = 1 # (a)\ny"), "x = 1      \ny");
 }
 
-// 470 T23 (470 T06's replay, agent a40c2e70, 2026-12-01): a literal an element of the list or tuple a `for` iterates, its variable
-// bound nowhere else and every other use of it opened to read or read through `Path`, names nothing, beside a computed write too; the
-// variable written, rebound, handed on, never used or in an f-string's placeholder, or the display wrapped in a call, stays named.
+// A literal that is an element of the list or tuple a `for` iterates, its variable bound nowhere else and every other use of it
+// opened to read or read through `Path`, names nothing, beside a computed write too. Where the variable is written, rebound,
+// handed on, never used or in an f-string's placeholder, or the list is wrapped in a call, the literal stays named.
 #[test]
 fn a_literal_a_for_iterates_only_to_read_is_a_read() {
     const T: &str = "/home/agent/.claude/projects/x.jsonl";

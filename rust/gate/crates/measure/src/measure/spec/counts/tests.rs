@@ -1,4 +1,4 @@
-// The two rewritten one-liners: what they count, and the Python's raise on a missing or unreadable file.
+// The two counts: what they count, and the failure on a missing or unreadable file.
 
 use super::{open_rows, registered_guards};
 

@@ -93,3 +93,26 @@ its transcript, the bytes of the files at the commit before it), as is the table
 3. **What it must run before.** Every phase 2 task was to wait for it; it waited for T01.
 4. **What is left and where filed.** Nothing left.
 
+<!-- plan-archive: archived 2026-12-23 -->
+### T03, T04, T05, T06, T07, T08, T09, T10, T11 Approach (checklist part A)
+
+One block for the nine batches of the first wave: they differ only in their files, a row each in `batch-files.tsv`.
+
+1. **The goal, in the world.** Someone who opens a file of the batch reads why its code is as it is, and nothing of how it came to be.
+2. **The constraints.** The spec's standard, S1 to S16, and its marker table; FR-002 (comments alone), FR-003, FR-006 (the reader), FR-009 and FR-010.
+3. **Where each comes from.** G: the GM's words of 2026-12-22 that the spec quotes, and "just proceed with the rest of the rollout". O: each
+   point the spec marks CHOICE, and the three sizes of a batch (D6).
+4. **Do they describe the world here?** The trial says so: its reader's findings were mended and no rule had to change.
+5. **The order.** D2's. No batch waits on another; the scheduler does not hand out two of one crate at once.
+6. **The exits.** (e) conform as the rules stand. A batch too large for its builder: D2, step 7. Red: what failed recorded and the task
+   set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: each comment is read once and kept, rewritten or removed.
+8. **The budget.** One landing a batch.
+9. **Done, measured.** Its record in `batches/`: every file of its row named as read or as left (D2, step 7), the figures D4 asks, the count before
+   and after with the rule that allows each line left, the markers unchanged, the reader's findings answered; and `make builder-checks`, which reads the change as comments alone.
+10. **Before moving a constant.** N/A: no code changes.
+11. **Before fitting things into room.** N/A.
+
+What a batch notices goes into its record (D7), never into this block: one block serves every batch, and a change to it would owe them all a
+new review.
+

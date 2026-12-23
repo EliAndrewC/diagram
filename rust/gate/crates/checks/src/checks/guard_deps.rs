@@ -5,7 +5,7 @@
 // 2026-11-21, T58's `measure.sh`). A crate that named `l7r_guard` again would put the 32 back and fail nothing else, so every `Cargo.toml`
 // under `rust/` that names it in a dependency table - `[dependencies]`, `[dev-dependencies]`, `[build-dependencies]`, a target's or the
 // workspace's, a `[*dependencies.l7r_guard]` table or a rename through `package` - is refused, naming the shared crates and their path from that
-// crate. The guard's own manifest and its five families' (494 T41, 501 T46: an edit of one guard rebuilds its family and the leaf) are exempt: no other crate ships or tests the guard binary through a dependency (`l7r-guard.sh` and
+// crate. The guard's own manifest and its seven families' (494 T41, 501 T46, 501 T94: an edit of one guard rebuilds its family and the leaf) are exempt: no other crate ships or tests the guard binary through a dependency (`l7r-guard.sh` and
 // `hookbench` build it with `-p l7r_guard`; no manifest under `rust/` but the guard's named it, measured 2026-11-21, `cargo tree -i
 // l7r_guard --workspace -e normal,dev,build`). The manifests are walked, not listed by git, because the workspace's `gate/crates/*` builds an
 // untracked crate too. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
@@ -22,19 +22,21 @@ use super::Outcome;
 pub(super) const USAGE_LOG_TOOL: &str = "check-guard-deps";
 // The guard's package, which no crate but its own may name.
 const GUARD: &str = "l7r_guard";
-// The crates it was split into (494 T41, 501 T46), each named by the guard, and one by others: no crate else may name them.
-const FAMILIES: [&str; 5] = [
+// The crates it was split into (494 T41, 501 T46, 501 T94), each named by the guard, and one by others: no crate else may name them.
+const FAMILIES: [&str; 7] = [
     "run_state",
     "command_rules",
     "upkeep",
     "session",
+    "builders",
+    "questions",
     "tree_rules",
 ];
 
 // A rename onto the guard: `x = { package = "l7r_guard", ... }`, `x.package = ...`, or `package = ...` in `[dependencies.x]`.
 static RENAMED: LazyLock<Regex> = LazyLock::new(|| {
     l7r_base::regex::build(
-        r#"\bpackage\s*=\s*["']l7r[_-]guard(?:[_-](?:run[_-]state|command[_-]rules|upkeep|session|tree[_-]rules))?["']"#,
+        r#"\bpackage\s*=\s*["']l7r[_-]guard(?:[_-](?:run[_-]state|command[_-]rules|upkeep|session|builders|questions|tree[_-]rules))?["']"#,
     )
     .unwrap_or_else(|e| unreachable!("{e}"))
 });

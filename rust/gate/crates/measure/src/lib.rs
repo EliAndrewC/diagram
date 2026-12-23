@@ -1,5 +1,5 @@
-// What things cost (feature 449 T75): `l7r-gate measure figures | gatecost | ratchet | ...`; and the gate's first
-// phase and its tree check, `l7r-gate preflight` (T071).
+// The `l7r-gate measure <name>` reports, and `l7r-gate preflight`, the gate's first phase and its check that the tree was held
+// still.
 
 pub mod measure;
 pub mod preflight;

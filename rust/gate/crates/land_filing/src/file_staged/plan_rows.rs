@@ -1,10 +1,8 @@
-// THE SESSION'S PLAN REVIEWS' ROWS RIDE IN ITS FILING (486 T09; plan D7, FR-008): the push wrote every recorded plan review's ledger
-// row and committed it onto main (`scripts/sync-with-main.sh`'s `push_cmd`, `ledger-owed --write-plan-reviews`, 385 T72) - a write of
-// the push's own, which D7 takes off it. A builder's plan reviews ride in its hand-in (`hand_in/rows.rs`); the session's own - a block
-// review, a ticked or withdrawn task's - are written here, by `make file-staged` before step 2 gathers the clone's changes, so the
-// ledger's rows go into the filing's commit as a session's hand-written rows do. The write is the push's form exactly (no landing
-// named): an open task's plan review is left to its own hand-in (451 T231, `reviews`' `ledger_passes/left.rs`). A write that cannot run
-// files nothing less: its words are said, and the rows stay owed to the next filing.
+// The ledger rows of the session's plan reviews, written by its filing. A builder's plan reviews ride in its hand-in (`hand_in/rows.rs`).
+// The session's own - a block review, a ticked or withdrawn task's - have no hand-in, so `make file-staged` writes them here before
+// step 2 gathers the clone's changes, and they go into the filing's commit as a session's hand-written rows do. An open task's plan
+// review is left to its own hand-in (`reviews`' `ledger_passes/left.rs`). A write that cannot run does not stop the filing: its words
+// are said, and the rows stay owed to the next one.
 
 use std::path::Path;
 
@@ -33,13 +31,12 @@ pub fn written(tree: &Path) -> String {
     )
 }
 
-// THE LANDING FILES BY THE FILING'S OWN ROUTE (486 T09; plan D7, FR-008's "the normal filing route"): the commit `head`, made in the
-// scratch tree `scratch` on `staging`'s tip by `land`'s `rows_filed.rs` (the rows owed for hand-ins made before T09), brought
-// under `staging` by steps 3 and 4 - [`super::filed_aside`]'s md-size bar, merge, task-id and coverage stops, its swap and its one
-// retry constant `TAKE_TRIES` - never a ref the landing moves itself. `None` where `staging` took it whole, else the stop's words.
-// A HOLD-BACK IS A STOP (486 T26): a directory [`super::held`] holds back (468 T13: no FAITHFUL spec, what closing owes) is named,
-// with the rest `staging` took where it moved - `staging` holds nothing of the held part, and the scratch tree that held it is
-// removed with its kept ref, so a `None` there said the rows filed and lost them.
+// The commit `head`, made in the scratch tree `scratch` on `staging`'s tip by a landing (`land_run`'s `rows_filed.rs`, `pool_filed.rs`
+// and `carry_filed.rs`), brought under `staging` by steps 3 and 4: the landing files by the filing's own route, with its stops and its
+// swap ([`super::filed_aside`]), and never moves the ref itself. `None` where `staging` took it whole, else the stop's words.
+//
+// A directory [`super::held`] holds back is a stop too, named with what `staging` took of the rest. `staging` has nothing of the held
+// part, and the scratch tree that holds it is removed, so a `None` there would say that the rows were filed and lose them.
 pub fn file_rows(scratch: &Path, head: &str) -> Result<Option<String>, String> {
     let (done, _) = super::filed_aside(scratch, head, None, super::Door::Clone)?;
     Ok(match done {

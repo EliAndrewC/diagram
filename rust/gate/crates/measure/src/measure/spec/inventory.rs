@@ -1,10 +1,9 @@
-// Feature 242's work list and feature 238's shares, derived from feature 238's four reader reports (feature 449 T139, from
-// `specs/242-cite-the-unfootnoted-assertions/measure/inventory_census.py` and `specs/238-unfootnoted-assertions-researched/measure/inventory_shares.py`,
-// `ask:449-phase3-remainder` Q4).
+// The `242` work list and the `238` shares, both derived from the four reader reports that list the research pages' assertions with
+// no footnote (`reader-reports/` of the `238` feature).
 //
-// One parser serves both, as the Python's 238 script loaded 242's by path rather than copy it: it is the one that reproduces all four
-// reports' own stated totals (171 / 203 / 153 / 168 = 695), which is what makes its marker split trustworthy at all. Where it disagrees
-// with the readers' own stated marker counts the disagreement is reported, and the wider bound is the one to plan with.
+// One parser serves both, because it is the one that reproduces all four reports' own stated totals (171 / 203 / 153 / 168 = 695),
+// which is what makes its marker split trustworthy at all. Where it disagrees with the readers' own stated marker counts the
+// disagreement is reported, and the wider bound is the one to plan with.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -21,14 +20,14 @@ use super::super::events::{re, read_text, Raised};
 use super::super::turn_time::py_round;
 use super::{command, record, Ran};
 
-// feature 238's and 242's directories and their files, found wherever they stand (498 T04)
+// the two features' directories and the files in them, found wherever they stand
 const F238: &str = "238-unfootnoted-assertions-researched";
 const F242: &str = "242-cite-the-unfootnoted-assertions";
 const REPORTS: &str = "reader-reports";
 const RECORD: &str = "measurements.json";
 
-// What the four readers themselves stated, from feature 238's T02-T05 verify lines. The parser is only believable if it reproduces
-// these, so they are asserted rather than trusted.
+// What the four readers themselves counted. The census checks its parse against the item counts and stops where one differs, since
+// a parser that cannot reproduce them is not to be believed. The marker counts are not checked so: both readings are printed.
 const STATED_ITEMS: [(&str, usize); 4] = [
     ("religion-vegetation-and-urban-features.md", 171),
     ("the-city-pages.md", 203),
@@ -37,9 +36,9 @@ const STATED_ITEMS: [(&str, usize); 4] = [
 ];
 const STATED_MARKED: usize = 34 + 59 + 51 + 67;
 
-// Closed by feature 238 in a class OTHER than the marker conversion (its research.md R7 items 2, 3, 5 and 6), so absent from the
-// successor's list though the items carry no marker. R7 item 4, the twelve defects, is deliberately not here: those were found in the
-// second reading, of material that already carried a footnote, so the two populations are disjoint by construction.
+// Items the `238` work closed in a class other than the marker conversion, so they are absent from the work list though they carry
+// no marker. The twelve defects it closed are deliberately not here: they were found in a second reading, of material that already
+// carried a footnote, so none of them is among the items counted.
 const CLOSED_BARE: [(&str, usize); 5] = [
     ("roster-hidden on urban-features", 9),
     ("roster-hidden on buildings", 5),
@@ -52,7 +51,7 @@ const CLOSED_BARE: [(&str, usize); 5] = [
 // invents a judgment the reader declined to make.
 const TIERS: [&str; 5] = ["HIGH", "MEDIUM-HIGH", "MEDIUM", "LOW-MEDIUM", "LOW"];
 
-// urban-features is the single heaviest page; its item count is stated in the reader's own report (238's shares).
+// urban-features is the single heaviest page; its item count is stated in the reader's own report.
 const URBAN: usize = 103;
 
 static SPLIT: LazyLock<Regex> = LazyLock::new(|| re(r"\n(?=\*\*[A-Z]{1,3}\d+[.*])"));
@@ -105,7 +104,7 @@ fn items(text: &str) -> Vec<String> {
     out.into_iter().filter(|b| hit(&CONFIDENT, b)).collect()
 }
 
-// The research page an item belongs to: the nearest `# ` heading above it that names an `.html`.
+// The research page an item belongs to: the nearest heading above it, of level one to three, that names an `.html`.
 fn page_of(text: &str) -> String {
     PAGE.captures_iter(text)
         .map_while(Result::ok)
@@ -214,7 +213,7 @@ fn share(n: usize, total: usize) -> Result<f64, Raised> {
     Ok(py_round((100 * n) as f64 / total as f64, 1))
 }
 
-// `--per-page`: bare items per research page, the shape feature 242's task file is written from.
+// `--per-page`: bare items per research page, the shape a task list is written from.
 fn per_page(root: &Path, out: &mut String) -> Ran {
     let mut pages = Tally::default();
     for (_, text) in reports(root)? {
@@ -305,8 +304,7 @@ pub(super) fn census(args: &[String], root: &Path, out: &mut String) -> Ran {
         "bare by this parse ({marked} marked):                {bare_parsed}"
     );
     // over EVERY item, not just the bare ones: the hedged total is taken over all of them, so a stray tier on a marked item would
-    // corrupt a recorded figure just as silently. (The Python's next check, that the tiers sum to the bare count, cannot fail once no
-    // tier is stray, every bare tier being one of TIERS, so it is not carried.)
+    // corrupt a recorded figure just as silently
     let mut stray: Vec<&str> = all_conf
         .0
         .iter()
@@ -417,8 +415,8 @@ fn signed(n: usize) -> i64 {
     i64::try_from(n).unwrap_or(i64::MAX)
 }
 
-// `l7r-gate measure spec 238 inventory-shares [--record]`: the shares feature 238's research record states, derived, since R3b stated
-// them by hand and three of the four were wrong.
+// `l7r-gate measure spec 238 inventory-shares [--record]`: the shares the `238` research record states, computed here because
+// shares worked out by hand went wrong.
 pub(super) fn shares(args: &[String], root: &Path, out: &mut String) -> Ran {
     let mut tiers = Tally::default();
     let (mut total, mut bare) = (0, 0);

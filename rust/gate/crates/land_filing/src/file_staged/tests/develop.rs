@@ -1,7 +1,6 @@
-// 468 T192, RED FIRST (lane-195's tier review, f251): at `start-base` `develop` a task filed by `make file-staged` waited for the
-// correctness tier to promote `staging` (468 T186's pass-over), and a red `staging` made that wait unbounded - the wait the GM ruled
-// out (`specs/464-develop-to-main-tier/request.md` line 113). A spec-only filing goes onto `develop` at once, `staging` holding it, so
-// its task is offered while `staging` stands ahead of `develop` and red; a filing carrying code still waits for the promotion.
+// Where `start-base` is `develop`, a spec-only filing goes onto `develop` at once, `staging` holding it, so its task is offered while
+// `staging` stands ahead of `develop` and red. Were it to wait for the correctness tier to promote `staging`, a red `staging` would make
+// that wait unbounded. A filing carrying code still waits for the promotion.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_queue::builder_queue::staging_start::{task_line, DEVELOP};
@@ -42,7 +41,7 @@ fn a_spec_only_filing_is_on_develop_at_once_while_staging_stands_ahead_and_red()
     put(&w.root, TASKS_MD, &with_task("T10"));
     let said = file(&w.root, "451: T10 filed", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    // offered at once: develop, where the task's tree starts, holds its line (468 T186's pass-over reads it there)
+    // offered at once: develop, where the task's tree starts, holds its line
     let out = said.stdout;
     let on = task_line(&all_text_at(&w.root, DEVELOP, "451"), "T10");
     assert!(on.is_some(), "{out}");
@@ -54,7 +53,7 @@ fn a_spec_only_filing_is_on_develop_at_once_while_staging_stands_ahead_and_red()
         &["ls-tree", "--name-only", DEVELOP, "--", "rust/red.rs"]
     )
     .is_empty());
-    // staging holds develop, the hand-in, the line and the clone's commit replayed; the clone moved onto it (477 T591)
+    // staging holds develop, the hand-in, the line and the clone's commit replayed; the clone moved onto it
     assert!(holds(&w, DEVELOP, STAGING));
     assert!(task_line(&all_text_at(&w.root, STAGING, "451"), "T10").is_some());
     assert!(w.root.join("rust/red.rs").exists());

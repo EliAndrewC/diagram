@@ -1,6 +1,6 @@
-// A RED THAT IS DEVELOP'S OWN (feature 464 T103, `red.rs`'s step 4; 468 T156): a crate's test red on `develop` alone too ejects no
-// change and bisects none - it files ONE `develop` repair, a later snapshot's same red attaching to it, and the next snapshot is cut
-// with every staging change; a crate's red that `develop` alone does not show is the change's own, as before.
+// A red that is develop's own (`red.rs`'s step 4): a crate's test red on `develop` alone too ejects no change and bisects none - it
+// files one `develop` repair, a later snapshot's same red attaching to it, and the next snapshot is cut with every staging change.
+// A crate's red that `develop` alone does not show is the change's own.
 
 use super::*;
 
@@ -86,8 +86,8 @@ fn stepped_while(w: &World, step_name: &str, crates: &[&str], meanwhile: &dyn Fn
     step(&tier, &mut None).unwrap()
 }
 
-// 468 T156 (the ruling ask:tier-463-T149-T153-T155-stuck): develop red alone in the snapshot's red unit - nothing ejected, nothing
-// bisected, ONE `develop` repair filed, and the next snapshot holds every staging change.
+// Develop is red alone in the snapshot's red unit: nothing is ejected or bisected, one `develop` repair is filed, and the next
+// snapshot holds every staging change.
 #[test]
 fn a_red_develop_shows_alone_ejects_nothing_and_owes_one_repair() {
     let w = world(
@@ -125,7 +125,7 @@ fn a_red_develop_shows_alone_ejects_nothing_and_owes_one_repair() {
         .as_str()
         .unwrap()
         .ends_with("check-1-develop.log"));
-    // 501 T04: each probe timed as a check is (the clock here stands still)
+    // each probe is timed as a check is (the clock here stands still)
     assert!(probes.iter().all(|p| p["minutes"] == 0.0), "{probes:?}");
     // the queue offers it, held under main, briefed with its crate
     let open = l7r_queue::builder_queue::repairs::open(&w.common);
@@ -176,9 +176,9 @@ fn mended(w: &World) -> String {
     sha
 }
 
-// 489 T77, check-3128's shape (2026-12-18T15:31:23Z): r621, develop's repair, handed in on `staging` (eee2948b90) after the snapshot
-// was cut and 62 s before its red was owed, so no repair was open and r622 was filed for the same red. Now the red joins the repair
-// handed in since, and the next snapshot, which holds it, is green.
+// Develop's repair is handed in on `staging` after the snapshot was cut and before its red is owed. No repair is then open, so the
+// red would file a second one for the same fault; it joins the repair handed in since, and the next snapshot, which holds it, is
+// green.
 #[test]
 fn a_red_whose_develop_repair_was_handed_in_since_the_snapshot_joins_it() {
     let w = world(
@@ -209,8 +209,8 @@ fn a_red_whose_develop_repair_was_handed_in_since_the_snapshot_joins_it() {
     assert_eq!(crate::repairs::read(&w.common).len(), 1);
 }
 
-// 489 T77: a repair whose hand-in the red snapshot holds mended nothing, and one `staging` does not hold, or ejected since, will
-// reach no next snapshot: each leaves the red a repair of its own.
+// A repair whose hand-in the red snapshot holds mended nothing, and one `staging` does not hold, or ejected since, will reach no
+// next snapshot: each leaves the red a repair of its own.
 #[test]
 fn a_develop_repair_the_snapshot_holds_or_staging_lacks_joins_no_red() {
     let held = world(
@@ -253,7 +253,7 @@ fn a_develop_repair_the_snapshot_holds_or_staging_lacks_joins_no_red() {
     assert_eq!(crate::repairs::read(&out.common).len(), 2);
 }
 
-// 468 T156: a red no change's files place (the bisection's road) is probed on develop first - red there, nothing is bisected.
+// A red no change's files place, which is bisected otherwise, is probed on develop first: red there, nothing is bisected.
 #[test]
 fn a_red_develop_shows_alone_is_not_bisected() {
     let w = world(
@@ -291,8 +291,8 @@ fn a_crate_develop_does_not_hold_is_probed_green_without_a_run() {
     assert_eq!(of(&w, "probe")[0]["code"], 0);
 }
 
-// A red `build` (464 T166, lane-45's f81: a `lint` red stood here, which 464 T150 drops before attribution as a reported step, so
-// the probe's refusal of a red that is no test went untested).
+// A red `build` is no test, so there is nothing to probe. It stands here rather than a red `lint`, which is only reported and never
+// reaches the attribution.
 #[test]
 fn a_red_that_is_no_crate_s_test_is_not_probed() {
     let w = world(
@@ -315,7 +315,7 @@ fn a_red_over_two_crates_probes_each_in_one_tree() {
     );
     w.hand_in("crate_b/t1.rs");
     assert!(stepped_over(&w, "test", &["crate_b", "crate_a"]));
-    // the first snapshot's probes (468 T156: the one after its ejection, still red over develop's crate_b, is probed too)
+    // the first snapshot's probes alone: the one after its ejection, still red over develop's crate_b, is probed too
     let crates: Vec<Value> = of(&w, "probe")
         .iter()
         .filter(|p| p["id"] == "check-1")
@@ -324,7 +324,7 @@ fn a_red_over_two_crates_probes_each_in_one_tree() {
     assert_eq!(crates, ["crate_b", "crate_a"]);
 }
 
-// 501 T59: develop red in another test of the snapshot's red crate, one a change of the snapshot cures, is not the snapshot's red: no
+// Develop red in another test of the snapshot's red crate, one a change of the snapshot cures, is not the snapshot's red: no
 // `develop` repair, the bisection run, and the change that broke the snapshot's test ejected.
 #[test]
 fn a_develop_red_in_another_test_of_the_crate_is_not_the_snapshot_s_red() {
@@ -370,9 +370,9 @@ fn a_develop_red_in_another_test_of_the_crate_is_not_the_snapshot_s_red() {
     assert!(repairs.iter().all(|r| r["why"] != "develop"), "{repairs:?}");
 }
 
-// 501 T60, check-3488's shape: `develop` is red in a test whose cause is outside the tree (the host's process table), while its crate's
-// kept green stands, so any run but a fresh one says green. The probe is fresh: develop's one repair is owed, nothing bisected or
-// ejected. Asked of the kept green it would find `develop` green and blame a change of the batch.
+// `develop` is red in a test whose cause is outside the tree (the host's process table, say), while its crate's kept green stands,
+// so any run but a fresh one says green. The probe is fresh: develop's one repair is owed, nothing bisected or ejected. Asked of
+// the kept green it would find `develop` green and blame a change of the batch.
 #[test]
 fn a_develop_red_a_kept_green_hides_is_found_by_the_fresh_probe() {
     let w = world("check-develop-kept", &["crate_b/lib.rs"]);

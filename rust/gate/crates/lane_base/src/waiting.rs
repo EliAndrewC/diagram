@@ -1,15 +1,12 @@
-// WHAT WAITS (494 T35, moved down from `wake.rs` and `lane_watch/src/wake/promotion.rs`): the hand-ins on the lane no batch has taken, and the changes
-// `staging` holds that `develop` does not.
+// What waits: the hand-ins on the lane that no batch has taken, and the changes `staging` holds that `develop` does not.
 
 use std::path::Path;
 
 use crate::git::git;
 use crate::log::{self, HandIn};
 
-// The hand-ins on the lane of `common` that wait, read as `make lane` reads them (`lane.rs`'s `status`): the pool's log, the hand-in
-// refs (a done ref or a task branch) and the lane's log, then `origin/main` asked only of the waiting ones (a hand-in it holds, or whose every task it ticks, has landed:
-// `log::landed_on`, 461 T79), so a poll with
-// nothing waiting walks no history.
+// The hand-ins on the lane of `common` that wait, read as `make lane` reads them. `origin/main` is asked only of those the logs
+// and refs already read as waiting, so a poll with nothing waiting walks no history.
 #[must_use]
 pub fn waiting_on(common: &Path) -> Vec<HandIn> {
     let pool = crate::log::pool(common);
@@ -17,9 +14,9 @@ pub fn waiting_on(common: &Path) -> Vec<HandIn> {
     if all.is_empty() {
         return all;
     }
-    // kept by a done ref or a task branch (463 T156), a read that failed none as before
+    // a hand-in is kept by a done ref or a task branch; a read that failed counts as none kept
     let refs = l7r_lane::task_refs::commits(common).unwrap_or_default();
-    // `origin/main` not yet asked: a hand-in it holds reads as waiting here, and is dropped below (the Stop rule's assembly, 461 T63)
+    // `origin/main` is not asked yet: a hand-in it holds reads as waiting here, and is dropped below
     let lane = log::read(common);
     let waiting = l7r_lane::lane_log::waiting_unasked(&all, &refs, &lane);
     if waiting.is_empty() {

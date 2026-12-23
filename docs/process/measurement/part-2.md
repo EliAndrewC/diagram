@@ -44,7 +44,7 @@ the gap from one `PostToolUse` to the next `PreToolUse`. The command `l7r-gate m
 (`event_log/phase.rs`). Each `Phase` line holds its `src`, `step`, start `t0`, end `t1`, exit `code`, `make` target, `task`, and where
 they apply `nested` (a span its holder's own step already holds, so never counted twice), `findings` and `crates`. The checks'
 wrapper, `make land`, `make hooks-test` (one line a hook suite) and other recipes write them. A second writer, the guard's
-`wake-calls-hooks` (`rust/guard/session/src/guards/wake_calls_hooks.rs`), writes one `coordinator-wake` Phase line at each main-session
+`wake-calls-hooks` (`rust/guard/questions/src/guards/wake_calls_hooks.rs`), writes one `coordinator-wake` Phase line at each main-session
 wake's end, with the wake's kind and its `turns` and `calls`, read by `task_time/wakes.rs`.
 
 **Transcripts.** Claude Code writes every session's transcript (`~/.claude/projects/<project>/<session>.jsonl`) and every subagent's

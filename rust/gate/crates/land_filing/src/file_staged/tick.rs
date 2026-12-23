@@ -1,15 +1,14 @@
-// THE TICK FILED ONTO `staging` (486 T03, plan D5; spec US1 scenario 5, FR-005, SC-010): `make tick`, `l7r-gate tick` (the binary's
-// `tick` arm, `src/lib.rs`), is `l7r-gate land --tick`. At `hand-in-base` `staged`, in the coordinator's tree, it runs the tick
-// (`l7r_gate_task_tick::tick`), commits what the tick wrote - the feature's tasks.md and its `tasks/` parts, plan.md and its `plan/` parts, and the archive's writes ([`archive::WRITTEN`]) - as
-// one commit, and files that commit by the filing's own by-ref door ([`super::filing`], as `make file-staged COMMITTED=1` files),
-// never pushing main or moving `develop`. In a builder's pool tree it is refused before anything is read, naming the hand-in: a
-// builder's tick is its hand-in's (plan D2). `--archive <feature>`, the tick's archive step alone, writes tasks-done.md as a tick
-// does and is filed the same way. At any other base, and for the forms that write no tracked file - `--land-check` and `--resolve`,
-// which print JSON, and `--landing`, the landing's own tick (FR-003 removes the landing as a writer) - it is the tick alone, as
-// before; so is a command line too short to name a task, which the tick answers with its usage.
+// The tick filed onto `staging`: `make tick`, which is `l7r-gate land --tick`. Where `hand-in-base` is `staged`, in the coordinator's tree,
+// it runs the tick (`l7r_gate_task_tick::tick`), commits what the tick wrote ([`TICKED`] and the archive's writes, [`archive::WRITTEN`]) as
+// one commit, and files that commit by ref as `make file-staged COMMITTED=1` does ([`super::filing`]), never pushing main. So a ticked box
+// reaches the branch the queue reads without anyone having to remember a second command. `--archive <feature>`, the tick's archive step
+// alone, is filed the same way.
 //
-// WHY: before it, a tick in the coordinator's tree wrote tasks.md and its archive and committed nothing, so the tick reached
-// `staging` only when the session remembered a `make file-staged` - the box written apart from where the queue reads it.
+// In a builder's pool tree it is refused before anything is ticked, naming the hand-in: a builder's tick is its hand-in's.
+//
+// It is the tick alone, nothing committed or filed, at any other `hand-in-base`; for `--land-check` and `--resolve`, which print JSON and
+// write no tracked file; for `--landing`, the form of a tick made by a landing, which is never filed from here; and for a command line too
+// short to name a task, which the tick answers with its usage.
 // PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging
 
 use std::fmt::Write as _;
@@ -22,7 +21,8 @@ use l7r_records::features::archive;
 
 use super::{common_dir, git, ground, lines, must, said, Door};
 
-// The tick's own forms that file nothing: the landing's, and its first pass's question and the resolve, which write nothing.
+// The tick's forms that are never filed from here: the one for a landing, and two that write no file, its first pass's question and the
+// resolve.
 const PLAIN: [&str; 3] = ["--landing", "--land-check", "--resolve"];
 
 // The archive step alone (`--archive <feature>`), filed as a tick is.
@@ -84,7 +84,7 @@ fn run(words: &[String], cwd: &Path, env: Env) -> Result<Reply, String> {
     let Some(dir) = tick::spec_dir(&root, feature) else {
         return Ok(tick::cli_with(words, cwd, env));
     };
-    // the box alone (477 T588): its archive move is the filing's, on the commit `staging` takes after its merge
+    // the box alone: its archive move is the filing's, on the commit `staging` takes
     let at_filing = |k: &str| {
         if k == tick::ARCHIVED_AT_FILING {
             Some("1".to_owned())

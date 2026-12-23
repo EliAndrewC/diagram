@@ -1,5 +1,5 @@
-// A STANDING HOLD, READ (494 T35, split from the lane crate's `hold.rs`, which keeps the two writers and the rules): whether one stands
-// and the lines the verbs say of it.
+// A standing hold as it is read: whether one stands, and the lines the verbs say of it. The lane crate's `hold.rs` writes it and
+// holds its rules.
 // PROCESS: `LANE_HOLD_RELEASED.runner_held`
 
 use std::path::Path;
@@ -31,7 +31,7 @@ pub fn status_line(common: &Path, now: f64) -> String {
         return String::new();
     };
     let runner = match (runner::held(common), lane_hold::winding(common)) {
-        // 477 T751: a wind-down parks the batch rather than finishing it
+        // a wind-down parks the batch rather than finishing it
         (true, Some(_)) => {
             "; the runner parks its batch in flight at its next safe point (a wind-down)"
         }
@@ -53,8 +53,8 @@ pub fn refusal(h: &Hold, now: f64) -> String {
     )
 }
 
-// What `make lane-start` under `h` says at `now` (461 T184): the lane's runner not started, the correctness tier's started alone -
-// the hold does not hold that tier (`runner::check`'s doc), so a start under it is no refusal.
+// What `make lane-start` under `h` says at `now`. The hold does not hold the correctness tier, whose runner starts alone, so such
+// a start is no refusal.
 #[must_use]
 pub fn alone(h: &Hold, now: f64) -> String {
     format!(

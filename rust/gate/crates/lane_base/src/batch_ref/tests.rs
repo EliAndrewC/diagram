@@ -1,4 +1,4 @@
-// What a batch's ref holds while it awaits its fix-up, one case a line the wake says (461 T156).
+// What a batch's ref holds while it awaits its fix-up, one case a line the wake says.
 
 use l7r_gate_core::ci::fixtures::{commit, git as run, repo};
 use serde_json::json;

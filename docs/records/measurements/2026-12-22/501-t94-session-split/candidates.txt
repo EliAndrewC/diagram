@@ -1,0 +1,35 @@
+since 2026-12-15 09:23:29 -0500 at c2c9c04bc6: 700 commits to rust/
+
+######## l7r_guard_session: 29.2k lines, 117 commits
+== as it stands
+   pieces: all 29.2k, edited by 117, crates built on it 1
+   a commit's mean lines: own 29.2k, largest 29.2k, with all built on them 34.3k (median 35.7k)
+   a commit's mean compile seconds (modeled): own 134, with all built on them 164; the largest harness 0.53 GiB (modeled)
+   the week, M lines: own 3.42, with all built on them 4.01; all 700 commits to rust/ 243.71, 94.0 compile hours (modeled)
+== two: the builders' and the pool's guards out
+   pieces: talk 18.3k, edited by 62, crates built on it 1; pool 11.0k, edited by 79, crates built on it 1
+   a commit's mean lines: own 17.1k, largest 14.8k, with all built on them 22.1k (median 18.3k)
+   a commit's mean compile seconds (modeled): own 86, with all built on them 116; the largest harness 0.40 GiB (modeled)
+   the week, M lines: own 2.00, with all built on them 2.59; all 700 commits to rust/ 243.02, 93.9 compile hours (modeled)
+== two: the pool's idle guard out alone
+   pieces: talk 24.0k, edited by 99, crates built on it 1; pool 5.3k, edited by 33, crates built on it 1
+   a commit's mean lines: own 21.8k, largest 21.1k, with all built on them 26.8k (median 30.4k)
+   a commit's mean compile seconds (modeled): own 104, with all built on them 134; the largest harness 0.47 GiB (modeled)
+   the week, M lines: own 2.55, with all built on them 3.13; all 700 commits to rust/ 243.33, 94.3 compile hours (modeled)
+== three: builders+pool, the questions (escalation, its wake), the dispatches
+   pieces: pool 11.0k, edited by 79, crates built on it 1; talk 10.5k, edited by 47, crates built on it 2; asks 7.7k, edited by 22, crates built on it 1
+   a commit's mean lines: own 13.1k, largest 10.6k, with all built on them 19.8k (median 17.4k)
+   a commit's mean compile seconds (modeled): own 70, with all built on them 110; the largest harness 0.32 GiB (modeled)
+   the week, M lines: own 1.53, with all built on them 2.32; all 700 commits to rust/ 242.36, 93.8 compile hours (modeled)
+== three, the questions' two names below (lines_kept, common_of)
+   pieces: pool 11.0k, edited by 79, crates built on it 1; talk 10.5k, edited by 47, crates built on it 1; asks 7.7k, edited by 22, crates built on it 1
+   a commit's mean lines: own 13.1k, largest 10.6k, with all built on them 18.1k (median 17.4k)
+   a commit's mean compile seconds (modeled): own 70, with all built on them 100; the largest harness 0.32 GiB (modeled)
+   the week, M lines: own 1.53, with all built on them 2.12; all 700 commits to rust/ 242.23, 93.6 compile hours (modeled)
+   to mend, asks -> talk: guards/escalation_hooks.rs: crate::guards::agent_prefix_hooks::lines_kept | guards/wake_calls_hooks.rs: crate::guards::coordinator_hooks::common_of
+
+saved over the week, against the crate as it stands: M lines own | M lines with all built on them | M lines over every rust commit | modeled compile hours, own | with all built | every commit
+l7r_guard_session, three, the questions' two names below (lines_kept, common_of): 1.89 | 1.89 | 1.48 | 2.08 | 2.08 | 0.45
+l7r_guard_session, three: builders+pool, the questions (escalation, its wake), the dispatches: 1.89 | 1.69 | 1.35 | 2.08 | 1.76 | 0.24
+l7r_guard_session, two: the builders' and the pool's guards out: 1.42 | 1.42 | 0.69 | 1.56 | 1.56 | 0.07
+l7r_guard_session, two: the pool's idle guard out alone: 0.87 | 0.87 | 0.38 | 0.96 | 0.96 | -0.28

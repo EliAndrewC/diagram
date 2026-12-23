@@ -1,5 +1,5 @@
-// 477 T328, T588: a plan.md or tasks.md the clone files past the md-size bar is rolled over into its parts on the commit `staging`
-// takes, after its merge, never in the clone; a plan `make plan-split` rolled over by hand is filed as the filing's own.
+// A plan.md or tasks.md the clone files past the md-size bar is rolled over into its parts on the commit `staging` takes, never in the
+// clone; a plan `make plan-split` rolled over by hand is filed as the filing's own.
 
 use std::fmt::Write as _;
 
@@ -33,8 +33,8 @@ fn tasks_of(ids: std::ops::RangeInclusive<usize>) -> String {
     })
 }
 
-// 477 T328, T588: a plan.md the clone files past the md-size bar is rolled over into its `plan/` parts on the commit `staging` takes,
-// after its merge - the clone's own commit keeping plan.md whole - and one within the bar is filed as it stands, nothing said.
+// A plan.md the clone files past the md-size bar is rolled over into its `plan/` parts on the commit `staging` takes - the clone's own
+// commit keeping plan.md whole - and one within the bar is filed as it stands, nothing said.
 #[test]
 fn a_filing_rolls_a_plan_past_the_md_size_bar_over_on_staging_s_commit() {
     let w = with_a_foreign_draft("file-staged-plan-roll");
@@ -57,7 +57,7 @@ fn a_filing_rolls_a_plan_past_the_md_size_bar_over_on_staging_s_commit() {
     let said = file(&w.root, "451 T08-T10 filed", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains(&format!("after its merge (477 T588): {PLAN_MD} was past the 20000-byte md-size bar, so it rolled over (make plan-split, 477 T328): its oldest open sections moved whole into specs/451-x/plan/01-")), "{}", said.stdout);
-    // the clone moved onto staging's tip (477 T591), its own commit below it
+    // the clone moved onto staging's tip, its own commit below it
     assert_eq!(w.rev(STAGING), w.rev("HEAD"));
     let size = |rev: &str| {
         git(&w.root, &["cat-file", "-s", &format!("{rev}:{PLAN_MD}")])
@@ -69,9 +69,9 @@ fn a_filing_rolls_a_plan_past_the_md_size_bar_over_on_staging_s_commit() {
     the_draft_stands(&w);
 }
 
-// RED FIRST (477 T328): a plan rolled over by hand near the bar (`make plan-split`, staged - `make task-add`'s own step until 477
-// T588), then a section written (unstaged). The filing reads the plan whole on both sides, so its only change is still that section,
-// and files it with the parts. Old code: plan.md compared as one file was no task-add's, left uncommitted beside the staged split.
+// A plan rolled over by hand near the bar (`make plan-split`, staged), then a section written (unstaged). The filing reads the plan whole
+// on both sides, so its only change is still that section, and files it with the parts; plan.md compared as one file would be no
+// task-add's, and would be left uncommitted beside the staged split.
 #[test]
 fn a_plan_task_add_rolled_over_is_filed_as_its_own_with_its_parts() {
     let w = with_a_foreign_draft("file-staged-plan-rolled");
@@ -119,8 +119,8 @@ fn long_tasks_of(ids: std::ops::RangeInclusive<usize>) -> String {
         .collect()
 }
 
-// 477 T330, T588: a tasks.md the clone files past the md-size bar is rolled over into its `tasks/` parts on the commit `staging`
-// takes (the tick's archive step, which rolls the open tasks), the clone's commit keeping it whole, its boxes read back whole.
+// A tasks.md the clone files past the md-size bar is rolled over into its `tasks/` parts on the commit `staging` takes (the tick's archive
+// step, which rolls the open tasks), the clone's commit keeping it whole, its boxes read back whole.
 #[test]
 fn a_filing_rolls_a_tasks_md_past_the_bar_over_on_staging_s_commit() {
     use l7r_records::features::archive::tasks_parts;
@@ -148,9 +148,8 @@ fn a_filing_rolls_a_tasks_md_past_the_bar_over_on_staging_s_commit() {
     the_draft_stands(&w);
 }
 
-// 477 T411, T588 through the plain door: a plan.md a commit of the clone carried past the bar, under a hand edit the filing leaves
-// (not `make task-add`'s sections), is filed: the commit `staging` takes rolls it over, and the edit stands uncommitted. Before 477
-// T588 the clone rolled it over itself, so the filing was refused under the edit.
+// By `make file-staged MSG=`: a plan.md a commit of the clone carried past the bar, under a hand edit the filing leaves (not
+// `make task-add`'s sections), is filed: the commit `staging` takes rolls it over, and the edit stands uncommitted.
 #[test]
 fn a_plain_filing_under_an_edit_to_a_carried_plan_past_the_bar_files_it_rolled_on_staging() {
     let w = with_a_foreign_draft("file-staged-plan-carried-edit");
@@ -196,10 +195,8 @@ fn backfill_of(n: usize) -> String {
         .collect()
 }
 
-// RED FIRST (487 T08): feature 413's backfill.md, which every money write session appends to, past the md-size bar was filed whole
-// (refused by md-size at 108,952 bytes, 487's queue run-ead0cd69); the filing now rolls it over into its `backfill/` parts as it does
-// a tasks.md - the file it commits, and one a commit of the clone carried in a commit of its own - its lines read back whole. Old
-// code: filed whole, no line.
+// Feature 413's backfill.md, which every money write session appends to, past the md-size bar: the filing rolls it over into its
+// `backfill/` parts - the file it commits, and one a commit of the clone carried, in a commit of its own - its lines read back whole.
 #[test]
 fn a_filing_rolls_the_money_backfill_past_the_bar_over_into_its_parts() {
     use l7r_records::features::archive::backfill_parts;
@@ -248,8 +245,8 @@ fn a_filing_rolls_the_money_backfill_past_the_bar_over_into_its_parts() {
     the_draft_stands(&w);
 }
 
-// 477 T411 through the `MSG=` door: a backfill.md a commit of the clone carried past the bar, edited since and so not committed by
-// the filing (no kept path), is refused rolled under the edit - nothing filed, `staging` unmoved, the edit kept.
+// By `make file-staged MSG=`: a backfill.md a commit of the clone carried past the bar, edited since and so not committed by the filing
+// (`MSG=` alone does not take it), cannot be rolled over under the edit: refused, nothing filed, `staging` unmoved, the edit kept.
 #[test]
 fn a_carried_backfill_past_the_bar_with_an_uncommitted_edit_refuses_the_msg_filing() {
     let w = with_a_foreign_draft("file-staged-backfill-edited");

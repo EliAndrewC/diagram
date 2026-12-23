@@ -1,7 +1,7 @@
-// 451 T79: the walk keeps a word whole - a `\`-continued line, a `${VAR}` and a `$(...)` inside a word - reads a `$(mktemp ...)`
-// place where mktemp puts it, and settles an unresolved place one way for every tool. Found by T50 (2026-11-21): standing in
-// `/tmp`, `cp /tmp/a \` with the mirror's `b` on the next line and `D=<mirror>; cp /tmp/a ${D}/b` were let through by main-tree
-// while the one-line form and `$D/b` were refused, and `T=$(mktemp -d); cp /tmp/a $T/clone` standing in the mirror was refused.
+// The walk keeps a word whole - a `\`-continued line, a `${VAR}` and a `$(...)` inside a word - reads a `$(mktemp ...)` place
+// where mktemp puts it, and settles an unresolved place one way for every tool. A word cut short hides where a write lands: `cp
+// /tmp/a \` with the mirror's `b` on the next line, or `D=<mirror>; cp /tmp/a ${D}/b`, would pass main-tree from `/tmp`. With the
+// `mktemp` place unread, a scratch write (`T=$(mktemp -d); cp /tmp/a $T/clone`) standing in the mirror would be refused.
 
 use super::{mirror, walk};
 
@@ -32,7 +32,7 @@ fn a_continued_line_is_one_command() {
     ] {
         assert_eq!(writes(&cmd, "/tmp", &m), [at(&b, "main", "named")], "{cmd}");
     }
-    // a clone's or an init's operands go on past the line's end (T50 read them cut, and no write)
+    // a clone's or an init's operands go on past the line's end
     for (cmd, place) in [
         ("git clone -q \\\n  https://h/o/r.git /tmp/c", "/tmp/c"),
         ("git clone -q /src/y \\\n  /tmp/c", "/tmp/c"),
@@ -88,7 +88,7 @@ fn a_braced_variable_is_a_variable() {
 #[test]
 fn a_substitution_stays_in_its_word() {
     let (_d, m, _c) = mirror("substitution");
-    // spec 204's D6 case: `cd $(somewhere) && git commit` was read as a `cd` home, then a commit there
+    // `cd $(somewhere) && git commit` is a `cd` to a place unknown, never one home
     assert_eq!(
         writes("cd $(somewhere) && git commit -q -m a", &m, &m),
         [(None, "main", "shell")]
@@ -128,15 +128,15 @@ fn a_substitution_stays_in_its_word() {
     );
 }
 
-// `mktemp` makes its file or directory in the temp directory (`$TMPDIR`, else `/tmp`) unless a `-p` or a template with a `/` names
-// another; a relative template lands where the shell stands as mktemp runs, which the assignment's reading does not know.
-// Measured 2026-11-21 (coreutils `mktemp -u` per form, `TMPDIR` set and unset).
+// `mktemp` makes its file or directory in the temp directory (`$TMPDIR`, else `/tmp`) unless a `-p` or a template with a `/`
+// names another. A relative template lands where the shell stands as mktemp runs, which the assignment's reading does not know.
+// This is what coreutils' `mktemp -u` prints for each form, with `TMPDIR` set and unset.
 #[test]
 fn a_mktemp_place_is_where_mktemp_puts_it() {
     let (_d, m, _c) = mirror("mktemp");
     let tmp = "/tmp/tmp.XXXXXXXXXX";
     for (cmd, place) in [
-        // T50's tx#63 shape, standing in the mirror: a scratch clone
+        // a scratch clone, standing in the mirror
         (
             "T=$(mktemp -d); git clone -q . $T/clone",
             format!("{tmp}/clone"),
@@ -216,18 +216,16 @@ fn a_mktemp_place_is_where_mktemp_puts_it() {
     }
 }
 
-// THE ONE RULE for a place the walk cannot resolve, every tool alike (451 T79): what the walk knows of it decides - its known
-// directory in the mirror or a clone, there; elsewhere, elsewhere, unless the mirror could lie under it - and where nothing of it
-// is known it lands where the shell was last known (spec 204's D6). Before, a cp's unresolved target went where the shell was
-// last known whatever the walk knew of it, and a git form of T50's twelve was not placed at all.
+// The one rule for a place the walk cannot resolve, every tool alike: what the walk knows of it decides. If the directory it
+// knows is in the mirror or a clone, the place is there. If that directory is elsewhere, so is the place, unless the mirror could
+// lie under it. Where nothing of it is known, it lands where the shell was last known.
 #[test]
 fn an_unresolved_place_is_settled_one_way_for_every_tool() {
     let (_d, m, c) = mirror("unresolved");
     let none = |class, how| (None, class, how);
-    // a scratch place with a loop's name in it is scratch (bx#16705 and bx#16727 of T79's broad corpus, refused standing in the
-    // mirror when D6 read them, measured 2026-11-21): its literal values resolve it (451 T79's second round) - and a name the walk
-    // cannot know (`$RANDOM`, bash's own) under a known start is under it, for a redirect, a cp, a git form and the shell's own
-    // place alike - under `/s`, since the test's mirror lies under `/tmp` and `/tmp/$X` could be it
+    // a scratch place with a loop's name in it is scratch, resolved by the loop's literal values. A name the walk cannot know
+    // (`$RANDOM`, bash's own) under a known start is under it, for a redirect, a cp, a git form and the shell's own place alike.
+    // The start here is `/s`, since the test's mirror lies under `/tmp` and `/tmp/$X` could be it
     assert_eq!(
         writes(
             "R=/s/r; for pm in 4 8; do sed s/a/b/ $R/M > $R/M.P$pm; done",
@@ -265,8 +263,8 @@ fn an_unresolved_place_is_settled_one_way_for_every_tool() {
     );
     assert!(into.cd_into_main);
     assert_eq!(into.targets[0].class, "main");
-    // a name no one assigns is empty, as bash reads it (451 T79's second round): `$X/b` is `/b`, and `/$X/b` `//b` (`normpath`
-    // keeps two leading slashes, as Python's does; Linux reads it as `/b`)
+    // a name no one assigns is empty, as bash reads it: `$X/b` is `/b`, and `/$X/b` is `//b` (`normpath` keeps two leading
+    // slashes, as Python's does; Linux reads it as `/b`)
     for (cmd, place) in [("cp /tmp/a $X/b", "/b"), ("cp /tmp/a /$X/b", "//b")] {
         assert_eq!(
             writes(cmd, &m, &m),
@@ -275,7 +273,7 @@ fn an_unresolved_place_is_settled_one_way_for_every_tool() {
         );
     }
     // a write word of which nothing is known - led by what the walk cannot run, or under `/`, which the mirror lies under - lands
-    // where the shell was last known (spec 204's D6; T79's first round read it as not the mirror's, its plan review's block)
+    // where the shell was last known
     for cmd in [
         "cp /tmp/a $(cat f)/b",
         "cp /tmp/a /$RANDOM/b",
@@ -289,7 +287,7 @@ fn an_unresolved_place_is_settled_one_way_for_every_tool() {
         );
     }
     // `$(pwd)` and `` `pwd` `` are where the shell stands, a word the walk knows: the mirror standing in it, scratch after a `cd`
-    // into scratch (the probe of 2026-11-21: `` echo x > `pwd`/f `` read as nothing known passed a write of the mirror)
+    // into scratch
     for cmd in ["echo x > $(pwd)/f", "echo x > `pwd`/f", "cp /tmp/a $(pwd)"] {
         assert_eq!(writes(cmd, &m, &m)[0].1, "main", "{cmd}");
         assert_eq!(
@@ -299,7 +297,6 @@ fn an_unresolved_place_is_settled_one_way_for_every_tool() {
         );
     }
     // a whole word unresolved only because a `cd` the walk cannot read moved the shell lands where the shell was last known
-    // (spec 204's D6 itself)
     for cmd in [
         "cd \"$X\" && git switch other",
         "cd - && touch f",
@@ -314,8 +311,8 @@ fn an_unresolved_place_is_settled_one_way_for_every_tool() {
 
 #[test]
 fn a_brace_expansion_stays_in_its_word() {
-    // 451 T79's probe of 2026-11-21: `cp /tmp/{a,b} <mirror>/x` from /tmp passed, its destination cut off at the braces; a brace
-    // group's braces still split
+    // the braces of `cp /tmp/{a,b} <mirror>/x` stay in their word and do not cut off the destination after it; a brace group's
+    // braces still split
     let (_d, m, _c) = mirror("braces");
     assert_eq!(
         writes(&format!("cp /tmp/{{a,b}} {m}/x"), "/tmp", &m),
@@ -335,7 +332,7 @@ fn a_brace_expansion_stays_in_its_word() {
 
 #[test]
 fn an_unbalanced_parenthesis_ends_the_walk_cleanly() {
-    // a `$(` with no `)` runs to the end of the command, and a `)` with no `(` closes nothing (451 T79's `closing`, `walk_in`)
+    // a `$(` with no `)` runs to the end of the command, and a `)` with no `(` closes nothing
     let (_d, m, _c) = mirror("unbalanced");
     assert_eq!(
         writes("touch /s/a $(true", &m, &m)[0].0.as_deref(),
@@ -347,9 +344,9 @@ fn an_unbalanced_parenthesis_ends_the_walk_cleanly() {
     );
 }
 
-// 451 T83: a segment's redirect targets read by the pattern in the regex crate and its lookbehind by hand (`redirects`) are the
-// targets the one fancy pattern read, on every text of up to 5 pieces - a `<` or `>` before a match, a digit, `>>`, `>|`, a
-// blank, a separator and a character of two bytes.
+// A segment's redirect targets, read by a pattern in the regex crate with its look at the character before done by hand
+// (`redirects`), are the targets the one fancy pattern reads, on every text of up to 5 pieces: a `<`, a `>`, a digit, a `|`, a
+// blank, a letter, a separator, a character of two bytes and a `(`.
 #[test]
 fn the_redirect_scan_reads_each_target_as_the_pattern_read_it() {
     let pattern = l7r_base::regex::build(r"(?<![<>])\d?>{1,2}\|?\s*([^\s;&|()<>]+)").unwrap();
@@ -373,11 +370,10 @@ fn the_redirect_scan_reads_each_target_as_the_pattern_read_it() {
     }
 }
 
-// 467 T14 (451 T134): a `[[ ... ]]` where a command stands is one test whose `<`, `>`, `&&`, `||` and parentheses are its own
-// operators, and a `$[ ... ]` is an arithmetic as a `$((` is; neither `<` nor `>` is a redirect there. Found by 451 T83's plan
-// review (2026-11-21): `[[ a > b ]] && echo y` read as a write of `/tmp/b`, `echo $[ 3 > 2 ]` one of `/tmp/2`. As bash 5.3.9
-// reads them (probed 2026-12-01, scratch `t14-sh`): `[[ a > b ]] && echo y` printed nothing and made no file, `echo $[ 3 > 2 ]`
-// printed 1, `[[ ( a < b ) && ( c > d || e < f ) ]]` was true, and `[[ a < b ]] > out1` made `out1`.
+// A `[[ ... ]]` where a command stands is one test whose `<`, `>`, `&&`, `||` and parentheses are its own operators, and a `$[
+// ... ]` is an arithmetic as a `$((` is, so neither `<` nor `>` is a redirect there. In bash 5.3.9 `[[ a > b ]] && echo y` prints
+// nothing and makes no file, `echo $[ 3 > 2 ]` prints 1, `[[ ( a < b ) && ( c > d || e < f ) ]]` is true, and `[[ a < b ]] >
+// out1` makes `out1`.
 #[test]
 fn a_test_and_an_old_arithmetic_compare_and_redirect_nothing() {
     let (_d, m, _c) = mirror("test-compare");

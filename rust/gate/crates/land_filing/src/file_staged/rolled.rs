@@ -1,8 +1,9 @@
-// THE ROLLING FILES AT THEIR FILING (477 T328, T411, T463; 487 T08): a request.md, feature 413's money backfill and a crate's row index
-// the filing commits or the clone's commits carried past the md-size bar, rolled over by their own tools before the by-ref filing. A
-// feature's plan.md and tasks.md are not rolled here since 477 T588: the clone's commit keeps them as written, and the filing rolls
-// them over on the commit `staging` takes, after its merge ([`super::settled`]), so a part is never named on two sides. WHY (477
-// T328): the roll-over was `make plan-split` by hand, so 477's plan.md reached `staging` at 48,580 bytes against its 25,108-byte row.
+// The files a filing rolls over in the clone, by each one's own tool, before it is filed by ref: a request.md, feature 413's money backfill
+// and a crate's row index, where the filing commits one past the md-size bar or the clone's commits carried one past it. Without this the
+// file would be filed whole: the filing's md-size check lets a rolling file run to twice the bar once, and refuses the filing past that.
+//
+// A feature's plan.md and tasks.md are not rolled here: the clone's commit keeps them as written, and the filing rolls them over on the
+// commit `staging` takes, once the clone's commits are laid on its tip ([`super::settled`]), so a part is never named on two sides.
 
 use std::path::Path;
 
@@ -14,7 +15,8 @@ use l7r_records::features::archive::{
 use super::super::unfinished::git;
 use crate::guides;
 
-// The rolling files a filing rolls over: the plan (477 T328), the open tasks (477 T330) and feature 413's money backfill (487 T08).
+// The rolling files whose staged roll-over a filing recognizes as such ([`only`]): the plan, the open tasks and feature 413's money
+// backfill.
 const SERIES: [Series; 3] = [
     plan_parts::SERIES,
     tasks_parts::SERIES,
@@ -23,7 +25,7 @@ const SERIES: [Series; 3] = [
 
 // The feature directory name of a feature's file of `series` or of a file under its parts, none for any other path.
 pub(super) fn feature_in<'a>(series: &Series, path: &'a str) -> Option<&'a str> {
-    // the feature's own file, either layout (498 T03)
+    // the feature's own file, in either layout of `specs/`
     let (feature, file) = spec_dir::feature_of(path)?;
     let part = file
         .strip_prefix(series.dir)
@@ -45,7 +47,7 @@ fn whole_at(tree: &Path, rev: &str, feature: &str) -> String {
     whole_in(&plan_parts::SERIES, tree, rev, feature)
 }
 
-// Feature `feature`'s whole open tasks at `rev` ([`whole_in`], 477 T330), none where `rev` holds no tasks.md of it.
+// Feature `feature`'s whole open tasks at `rev` ([`whole_in`]), none where `rev` holds no tasks.md of it.
 pub fn tasks_at(tree: &Path, rev: &str, feature: &str) -> Option<String> {
     let (rc, _) = git(
         tree,
@@ -59,9 +61,8 @@ pub fn tasks_at(tree: &Path, rev: &str, feature: &str) -> Option<String> {
     (rc == 0).then(|| whole_in(&tasks_parts::SERIES, tree, rev, feature))
 }
 
-// Whether a staged `path` is a roll-over's alone (step 1's spare, beside the tick's archive writes): a feature's plan.md or
-// tasks.md or one of their parts, where the file the index holds, read whole, is HEAD's - the roll-over changes no byte of it as
-// it reads.
+// Whether a staged `path` is a roll-over's alone, which the filing's refusal of staged work spares: a file of one of [`SERIES`] or one of
+// its parts, where the file the index holds, read whole with its parts, is HEAD's - a roll-over changes no byte of it as it reads.
 pub fn only(tree: &Path, path: &str) -> bool {
     SERIES.iter().any(|s| {
         feature_in(s, path)
@@ -69,8 +70,8 @@ pub fn only(tree: &Path, path: &str) -> bool {
     })
 }
 
-// Feature `feature`'s whole plan at HEAD, none where HEAD holds no plan.md of it (`git show` keeps no trailing newline, as
-// [`super::sections`] compares).
+// Feature `feature`'s whole plan at HEAD, none where HEAD holds no plan.md of it. Compare it trimmed at its end, as [`super::sections`]
+// does.
 pub fn at_head(tree: &Path, feature: &str) -> Option<String> {
     let (rc, _) = git(
         tree,
@@ -84,13 +85,12 @@ pub fn at_head(tree: &Path, feature: &str) -> Option<String> {
     (rc == 0).then(|| whole_at(tree, "HEAD", feature))
 }
 
-// Each rolling file of `mine` (the paths the filing commits) past the md-size bar rolled over by its own tool, which stages it and its
-// parts, so the commit takes them: feature 413's money backfill and a crate's row index; a line each said. A feature's plan.md and
-// tasks.md are not rolled here: the clone's commit keeps them as written, and the filing rolls them over on the commit `staging`
-// takes, after its merge (477 T588, [`super::settled`]).
+// Each rolling file of `mine` (the paths the filing commits) past the md-size bar rolled over by its own tool and staged with its parts, so
+// the commit takes them: feature 413's money backfill and a crate's row index; a line said for each. An index within the bar is rolled too
+// where it holds a row whose topic one of its parts claims.
 pub fn rolled(tree: &Path, mine: &[String]) -> Result<Vec<String>, String> {
     let mut said = Vec::new();
-    // feature 413's money backfill, which every money write session appends to by hand (487 T08)
+    // feature 413's money backfill, which every money write session appends to by hand
     for p in mine {
         let Some(feature) = feature_in(&backfill_parts::SERIES, p)
             .filter(|_| p.ends_with(&format!("/{}", backfill_parts::FILE)))
@@ -120,10 +120,9 @@ pub fn rolled(tree: &Path, mine: &[String]) -> Result<Vec<String>, String> {
     Ok(said)
 }
 
-// THE CRATES' ROW INDEXES AT THE FILING (477 T463): each crate directory whose `CLAUDE.md` or `guide/` part one of `paths` names,
-// rolled over by topic in place by the hand-in's own step ([`guides::roll`], 477 T423), with the paths written from the tree's
-// root (the index first); a crate where nothing moved left out. WHY: only the hand-in rolled a crate index, so one the session grew
-// past the bar was held by the filing's md-size (477 T411) until a hand-in touching the crate rolled it.
+// Each crate directory whose `CLAUDE.md` or `guide/` part one of `paths` names, rolled over by topic in place by the step the hand-in uses
+// too ([`guides::roll`]), with the paths written from the tree's root (the index first); a crate where nothing moved is left out. An index
+// the session itself grew would otherwise stay past the bar until some hand-in touched the crate.
 fn guides_rolled(tree: &Path, paths: &[String]) -> Result<Vec<(String, Vec<String>)>, String> {
     let mut out = Vec::new();
     for dir in guides::crates_of(paths) {
@@ -155,9 +154,8 @@ type Roll = (
     &'static str,
 );
 
-// The two rolling series a filing carries: the GM's words (477 T294) and feature 413's money backfill (487 T08), whose writer rolls
-// 413's alone. The plan and the open tasks are no longer rolled in the clone: the filing rolls them over on the commit `staging`
-// takes, after its merge (477 T588, [`super::settled`]).
+// The two rolling files of a feature directory that a filing rolls over where the clone's commits carried them: the GM's words, and feature
+// 413's money backfill, whose writer rolls that feature's alone.
 const ROLLS: [Roll; 2] = [
     (
         archive::request::REQUEST,
@@ -173,13 +171,14 @@ const ROLLS: [Roll; 2] = [
     ),
 ];
 
-// THE ROLL-OVER OF WHAT THE CLONE'S COMMITS CARRIED (477 T411, RN-190): each rolling file ([`ROLLS`]) a commit on `tree`'s HEAD that
-// `staging` lacks changed (`staging...HEAD`), standing past the md-size bar, rolled over by its own tool and committed on HEAD in a
-// commit of its own (`git commit -- <file> <parts>`: nothing else staged or changed is taken), as `process_refs` commits the refs -
-// before either clone door's by-ref filing; a file with an uncommitted edit is the session's, left as it stands - and where its
-// carried copy stands past the bar, the filing refused (the inner error), which would file it whole. A line each said. WHY: step 2 rolls only what it commits itself, and `COMMITTED=1` nothing, so a spec-cycle's own commit of a request.md past the
-// bar reached `staging` whole and was first refused at the lane (lane-430: 483's request.md at 22,442 bytes, 2026-12-12; lane-424
-// 477's), a hand split and a lane round each.
+// Each rolling file ([`ROLLS`]) that a commit on `tree`'s HEAD changed and `staging` lacks (`staging...HEAD`), standing past the md-size
+// bar, rolled over by its own tool and committed on HEAD in a commit of its own (`git commit -- <file> <parts>`: nothing else staged or
+// changed is taken); then each changed crate's row index, as [`rolled`] rolls one. A line said for each. Both forms of `make file-staged`
+// ask it before they file by ref, since [`rolled`] sees only what the filing commits itself: a file another agent's commit grew in the
+// clone would otherwise be filed whole.
+//
+// A file with an uncommitted edit is the session's and is left as it stands. Where the copy its commits carry is past the bar, the filing
+// is refused (the inner error), since it would file that copy whole.
 pub fn carried(tree: &Path) -> Result<Result<Vec<String>, String>, String> {
     let range = format!("{}...HEAD", super::super::branches::STAGING);
     let changed = super::must(tree, &["diff", "--name-only", "--no-renames", &range])?;
@@ -196,11 +195,11 @@ pub fn carried(tree: &Path) -> Result<Result<Vec<String>, String>, String> {
             .collect();
         features.dedup();
         for feature in features {
-            // where the feature stands, either layout (498 T03)
+            // where the feature stands, in either layout of `specs/`
             let home = spec_dir::rel(tree, feature);
             let (at, parts_at) = (format!("{home}/{file}"), format!("{home}/{dir}"));
             if !super::must(tree, &["status", "--porcelain", "--", &at, &parts_at])?.is_empty() {
-                // past the bar it cannot be rolled under the edit, and filed it would stand whole on staging: refused
+                // past the bar it cannot be rolled over under the edit, and filed it would stand whole on `staging`: refused
                 let (_, bytes) = git(tree, &["cat-file", "-s", &format!("HEAD:{at}")])?;
                 if bytes.trim().parse::<usize>().unwrap_or(0) > archive::MD_BOUND {
                     return Ok(Err(format!("refused - {} unmoved: {at} stands past the {}-byte md-size bar in a commit the clone's HEAD carries and holds an uncommitted edit, so it cannot be rolled over here (477 T411) - commit the edit by make file-staged MSG=\"<subject>\", which rolls it over with it, or set the edit aside, then run it again", super::super::branches::STAGING, archive::MD_BOUND)));
@@ -226,8 +225,8 @@ pub fn carried(tree: &Path) -> Result<Result<Vec<String>, String>, String> {
             ));
         }
     }
-    // a crate's row index (477 T463), rolled by topic: one the session is still editing is left as it stands, the filing's md-size
-    // refusing it where it stands past the bar
+    // a crate's row index, rolled over by topic: one the session is still editing is left as it stands, and the filing's md-size refuses it
+    // only past what it allows a rolling file
     let changed: Vec<String> = changed.lines().map(str::to_owned).collect();
     let mut clean = Vec::new();
     for dir in guides::crates_of(&changed) {

@@ -520,8 +520,13 @@ fn a_switch_missing_from_a_tree_of_this_project_leads_the_refusal() {
 // `root`'s target holding a gate binary that prints `said` for any question, written by a child shell so no file of this test's
 // process is open for writing when another test's child starts (ETXTBSY); the root read with that target.
 fn built(root: &Path, said: &str) -> Rooted {
+    built_as(root, "l7r-gate", said)
+}
+
+// [`built`], the binary named `name`.
+fn built_as(root: &Path, name: &str, said: &str) -> Rooted {
     let target = root.join("target");
-    let bin = target.join("tool/l7r-gate");
+    let bin = target.join("tool").join(name);
     let script = format!("#!/bin/sh\necho '{said}'\n");
     let wrote = std::process::Command::new("sh")
         .args([
@@ -556,6 +561,20 @@ fn a_moved_switch_is_read_by_the_judged_trees_own_build() {
         &[("L7R_GATE_TARGET", &r.join("absent").to_string_lossy())],
     );
     assert!(super::due(&none, "Bash", "", now(), &stub(&r)).contains("is missing"));
+}
+
+// 502 T64: a tree of the split builds `l7r-gate-reviews` for this verb, so it is asked where the tree has no `l7r-gate`, and before an
+// older one.
+#[test]
+fn the_judged_trees_reviews_program_is_asked() {
+    let r = bare("due-own-program");
+    let own = built_as(&r, "l7r-gate-reviews", r#"{"suspended": true}"#);
+    assert!(own_build_suspends(&own));
+    let both = built(&r, r#"{"suspended": false}"#);
+    let old = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1);
+    let gate = std::fs::File::open(r.join("target/tool/l7r-gate")).unwrap();
+    gate.set_modified(old).unwrap();
+    assert!(own_build_suspends(&both));
 }
 
 // This build is never asked as the tree's own: it would read the same missing path again.

@@ -1,32 +1,34 @@
-// WHAT A BATCH'S LINES SAY (494 T35): the names the runner writes on them and the counts the landed line and the status segment both
-// read, moved down from `runner/run/` and `segment.rs`.
+// What a batch's lines say: the names the runner writes on them, and the counts that the landed line and the status segment both
+// read.
 
 use serde_json::{json, Value};
 
 // A snapshot batch's `batch` line's `mode`.
 pub const MODE: &str = "snapshot";
 
-// The batch line's field of the review-only changes (the module's doc, step 1).
+// The batch line's field that lists commits the batch's review reads though they are none of its hand-ins: the integrate
+// repairs', and, in a batch of `develop`'s own commits alone, each that touches engine code.
 pub const REVIEW_ONLY: &str = "review_only";
 
-// The `owed` line's field that names the bundle of a review the batch waits for: the one [`log::BatchState::Reviewing`] reads.
+// The `owed` line's field that names the bundle of a review the batch waits for: the one `log::BatchState::Reviewing` is read
+// from.
 pub const FIELD: &str = l7r_lane::lane_log::REVIEW_FIELD;
 
-// The `owed` line's field that names the fix-up whose check the batch waits for (464 T28).
+// The `owed` line's field that names the fix-up whose check the batch waits for.
 pub const FIXUP: &str = "fixup";
 
-// The `beside` line's event: the gate run while a review or a fix-up check is owed (464 T66).
+// The `beside` line's event: a gate run while a review or a fix-up check is still owed.
 pub const BESIDE: &str = "beside";
 
-// The `run` line's field naming the attempt `n` of the gate beside the review that run took in place of a gate of its own (468
-// T215): its red read off it ([`gated`]), or `make land` on its green stamp, the push checks alone ([`land_or_beside`]).
+// The `run` line's field that names the attempt whose gate beside the review this run took in place of a gate of its own: its red
+// read off that gate, or, that gate green, `make land` run on its stamp with the push checks alone.
 pub const TOOK: &str = "took";
 
-// The field of the runner's own `owed` line that says it stopped with its batch open (461 T15), so no death line follows it.
+// The field of the runner's own `owed` line that says it stopped with its batch open, so that no line of its death follows.
 pub const STOPPED: &str = "stopped";
 
-// The `move` line the runner parks its batch by on an error, where `run-dispatch` is `runner` (499 T39, `lane_runner/src/runner/
-// parked.rs`; a `move` of the lane's log, `lane_dispatch/src/moves.rs`, so no new event is owed `data-model.md`).
+// The `move` line by which the runner parks its batch on an error, where `run-dispatch` is `runner`: the runner lives on and goes
+// on dispatching builders.
 pub const PARKED: &str = "parked";
 
 // The `move` line a parked batch is taken up again by.
@@ -44,8 +46,8 @@ pub fn parked_in(lines: &[Value], pid: u32) -> bool {
         .is_some_and(|l| l["move"] == PARKED)
 }
 
-// Whether the newest runner of `lines` (its newest `start` with no batch) has its batch parked (499 T88): `make lane-wait` reads a
-// parked batch as it reads the switch `validation`'s park, its silence by design - the runner lives on, dispatching builders.
+// Whether the newest runner of `lines` (its newest `start` with no batch) has its batch parked. `make lane-wait` asks it because
+// a parked batch is silent on purpose.
 #[must_use]
 pub fn runner_parked(lines: &[Value]) -> bool {
     lines
@@ -60,13 +62,15 @@ pub fn runner_parked(lines: &[Value]) -> bool {
 // The lane log's event of a change asked ejected by hand.
 pub const EVENT: &str = "eject-asked";
 
-// The gate runs of a batch's lines `own` (468 T214): each `beside` and each `run` (a prefix's too, a halving's own gate) but a
-// run that took the gate beside it; and that `beside`'s `done` while no line has read it yet - the batch's last `beside`, not
-// dropped, of the attempt after the last `run` (`n`, as `review::standing` holds it), with no `run`, `carry`, `again`, `flaky` run
-// again or `fixed` (the head moved) after it. A `run` line written since 468 T215 took that gate only where it names it in `took`
-// ([`since_t215`], 470 T138). WHY: a landing after a gate beside its review gates nothing again - lane-211
-// (2026-12-05) gated twice and read `gate run #4`, its first landing `review::gated` reading beside 1's output, its second
-// `make land` on beside 2's stamp, the push checks alone.
+// The gate runs a batch's lines `own` hold, and the exit of a gate beside its review that no run has read yet.
+//
+// A landing after a gate beside its review gates nothing again, so counting every line would count one gate twice. Counted are
+// each `beside` and each `run` (a prefix's or a halving's too), but not a run that took the gate beside it. A `run` line written
+// since the log began to say so took that gate only where it names it in `took` ([`since_t215`]); an older one, unless it is a
+// prefix's, is taken to have where an unread `beside` stands before it.
+//
+// The unread gate is the batch's last `beside` where it was not dropped, is of the attempt after the last `run`, and has after it
+// no `run`, `carry`, `again`, `flaky` with the set run again, or `fixed` (the head moved).
 #[must_use]
 pub fn gate_runs(own: &[Value]) -> (usize, Option<i64>) {
     let (mut ran, mut runs, mut unread) = (0, 0, None);
@@ -95,22 +99,21 @@ pub fn gate_runs(own: &[Value]) -> (usize, Option<i64>) {
     (ran, unread)
 }
 
-// The landing of 468 T215 itself (lane-217's `landed` line): every `run` line the runner wrote after it names the gate beside it
-// that it took in `took` ([`TOOK`]), and one that names none gated its own tree.
+// When the lane began to name, in a `run` line's `took` ([`TOOK`]), the gate beside it that the run took. A line since then that
+// names none gated its own tree.
 const T215_LANDED: &str = "2026-12-05T21:58:10Z";
 
-// Whether the `run` line `x` was written since 468 T215 landed (470 T138, the tier review's finding f266): read by its own `took`,
-// not inferred. WHY: the snapshot road rebuilds the lane's tree on a moved main and writes no line saying so, so a landing that
-// gated afresh after an unread `beside` read as taking it - the landed line and the segment counted 1 run where 2 ran. A line with
-// no time is read as an older one.
+// Whether the `run` line `x` is new enough to be read by its own `took`. Inferring it from the lines before is wrong where the
+// lane's tree was rebuilt on a moved main, which no line says: that landing gated afresh and would be counted as having taken the
+// gate beside it. A line with no time is read as an older one.
 fn since_t215(x: &Value) -> bool {
     x["utc"].as_str().is_some_and(|t| t > T215_LANDED)
 }
 
-// THE `landed` LINE of batch `id` (its `lines`, from its `batch` line on) ended with `landed`: every change its `eject` lines name
-// listed as ejected, its runs ([`counted`]) and its minutes ([`batch_minutes`]: its `run` and `beside` lines') - with that count
-// of ejected, those minutes and those runs. The one form [`ended_batch`] and `make lane-end` (`crate::end`, 464 T44) both write,
-// so every reader of the lane's log reads either ended.
+// The `landed` line of batch `id`, whose `lines` run from its `batch` line on, ended with `landed`: every change its `eject`
+// lines name listed as ejected, its runs ([`counted`]) and its minutes ([`batch_minutes`]). Returned with the number ejected, the
+// minutes and the runs. The runner's own end of a batch and `make lane-end` both write this one form, so a reader of the log need
+// not know which of them ended it.
 #[must_use]
 pub fn landed_line(
     lines: &[Value],
@@ -134,9 +137,8 @@ pub fn landed_line(
     )
 }
 
-// THE BATCH'S MINUTES (470 T137): the sum of its `run` lines' and its `beside` lines' minutes, to a tenth - every gate it ran, as
-// [`counted`] counts its runs. WHY: lane-214 (2026-12-05) gated 9.9 and 3.4 minutes beside its review and its fix-up check, then
-// landed by a 1.4-minute `run` on the second's stamp, and its landed line read `1.4 minutes`, the `run` lines alone.
+// The batch's minutes, to a tenth: its `run` lines' and its `beside` lines'. The `run` lines alone would leave out a gate beside
+// a review, which can be the longer one, and would disagree with the runs [`counted`] counts.
 #[must_use]
 pub fn batch_minutes(lines: &[Value]) -> f64 {
     let minutes: f64 = lines
@@ -148,10 +150,8 @@ pub fn batch_minutes(lines: &[Value]) -> f64 {
     (minutes * 10.0).round() / 10.0
 }
 
-// The batch's runs (470 T132): every gate run its `lines` hold as the status segment counts them ([`gate_runs`]:
-// each `beside` and each `run` but a landing's on a gate beside it), and each attempt of the runner's own count `runs` (its `run`
-// lines' and its own steps') that no `run` line holds yet. WHY: lane-214 (2026-12-05) gated beside its review and again beside its
-// fix-up's check, then landed on that gate's stamp, and its landed line read `1 run(s)`, the `run` lines alone.
+// The batch's runs: every gate run its `lines` hold, as [`gate_runs`] counts them, and each attempt of the runner's own count
+// `runs` that no `run` line holds yet.
 #[must_use]
 pub fn counted(lines: &[Value], runs: usize) -> usize {
     let logged = lines.iter().filter(|x| x["event"] == "run").count();
