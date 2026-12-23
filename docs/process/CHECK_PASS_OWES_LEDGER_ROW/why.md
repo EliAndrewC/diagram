@@ -43,8 +43,8 @@ ledger as committed, and takes the same escape. Why a landing's first pass and a
 `own_tasks_only` is drawn at the task because a task's landing cannot write a row for work it has not seen: another open task's verdict
 is in that task's tree, and refusing on it left no route but the escape. A pass is tied to a task by its own words, its builder,
 its page session's brief, or the pool tree it was dispatched from.
-A landing, a lane batch and a hand-in ask for their own tasks' passes; the session's push asks for every pass, another open task's
-too. Refused on one of those, wait for that task's hand-in to write its row, or use `push_refuses`'s escape, which is for passes
+A lane batch and a hand-in ask for their own tasks' passes, any other landing also for every pass no other open task owns; the
+session's push asks for every pass, another open task's too. Refused on one of those, wait for that task's hand-in to write its row, or use `push_refuses`'s escape, which is for passes
 whose rows another tree is to write.
 The lane and a hand-in are known by the pool's registry.
 The split says which stop asks for a pass and lets none off. The code falls short of that twice: a push leaves another open task's
