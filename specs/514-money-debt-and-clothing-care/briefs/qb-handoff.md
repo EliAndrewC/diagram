@@ -97,3 +97,63 @@
 - 0480: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'bankrupt|cancel.*debt|default on' l7r pool
 - 0481: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'bankrupt|cancel.*debt|default on' l7r pool
 - (the first grep's two hits are a magistracy's shrine notes, "a creditor's respect" and "one creditor": no price)
+## Session S2b
+- SECTION=0482/how-long-did-a-person-serve-against-a-debt-in-japan (new, split from 0479)
+- SECTION=0479/collect-japan-service
+- SECTION=0479/collect-japan-face
+- SECTION=0479/collect-japan-security
+- SECTION=0480/default-japan-lords
+- SECTION=0480/default-japan-cancel
+- SECTION=0480/default-japan-tokusei
+- SECTION=0480/default-japan-land
+- SECTION=0478/collect-china-yearend
+- SECTION=0478/collect-china-shaming
+- SECTION=0478/collect-china-hired
+- SECTION=0478/collect-china-land
+- SECTION=0481/default-china-shops
+- SECTION=0481/default-china-court
+- SECTION=0481/default-china-throne
+- STATE: 0479 is a few hundred bytes under its 20,000 cap: an addition to it needs a second split first. The terms of the ban on forfeiting land went to 0480 for that reason, whole.
+### Verdicts changed or added (where this differs from S2's section, this one stands)
+- Debt service, Japan (0482): ATTESTED ONLY FOR single contracts. Daughters, 2 years each, Kyushu: 12 bales of rice (early 1788), 400 monme of 60-mon copper (1798), 380 monme of 70-mon copper (1811). Iwaki's son and kinsman as before.
+- A woman, 15 years: ATTESTED ONLY FOR one paper of 1615, 3 ryo 2 bu and 400 mon.
+- A term that clears a sum, Japan: ATTESTED ONLY FOR one tenant near Fukuoka (early 1804), "twenty-five days' service" for 220 of 306.6 monme; whether days a month is not said. A term that clears a WHOLE sum, and a daughter's age beside her sum: SILENT (514b-1).
+- Terms of 5 or 10 years: ATTESTED ONLY FOR two counties of Rikuzen (a later report) and one girl of 14 (register of 1739).
+- A pledged person taken on default: ATTESTED, notes of 1593, 1627, 1640. The 1593 note is the one collecting method found from before 1603.
+- Honor as the pledge (0479): ATTESTED ONLY FOR a historian's few, 1660 (Osaka) and 1688-1704 (Nagasaki); a village's bailed-out farmer, early 1826.
+- The ban on forfeiting pledged land (0480): ATTESTED, 12th month of Kyoho 6 (January-February 1722), withdrawn in the 8th month of 1723.
+- Satsuma, 1836-37: ATTESTED ONLY FOR that domain, a schedule of 250 years without interest, by a modern history; no cancellation order. Lenders' joint refusal: one scholar's word.
+- A domain's own cancellation: ATTESTED ONLY FOR Mito, 1840, loans the domain itself had made to its men.
+- Before 1603, Japan: ATTESTED, the edicts of 1441, 1454-55 and 1520, and lenders' clauses of 1445, 1518 and 1593. That the BORROWER paid the tenth or fifth is this project's reading: the warrant was applied for by the one who would be free of the debt, and a lender might dun whoever had none; the warrant of 1455 asks the fifth of the seller, whose sale it voids. No historian was read on it.
+- Sitting in, China: ATTESTED ONLY FOR Fuzhou 1887 (doubted by its own paper) and Hu Shi's boyhood home (no year given on the page).
+- Ruffians to collect, China: ATTESTED ONLY FOR two cases of 1900, Songjiang and Shaoxing. A trade of it, or a pay: SILENT (514b-1).
+- Land in conditional sale, China: ATTESTED, the Qing code's rule. Land lost, in numbers: SILENT (514b-2).
+- Failed shops in court, China: ATTESTED ONLY FOR two shops at Shanghai's French court, January 1883; no share stated. The law of 1899: ATTESTED as an order.
+- Song, 1153: ATTESTED, private debts whose interest paid had passed the principal. The petitioner asked for every debt at interest; the emperor's words answer a plea to repay the principal only.
+### Grid, what changed
+- Japan before 1603 is no longer empty: three edicts, three lenders' clauses, one collecting clause. Service: Kyushu, Iwaki, Rikuzen, Kii; no town.
+- China: the Song has one order; the Ming still nothing.
+### Searches
+- Archive searches owed, none run (the hold): KEY=514b-1 and KEY=514b-2, as before; 514b-1 now covers 0482 too. Every SILENT is PROVISIONAL on them.
+- New keys: koji-ruien-897692-ndl, kobayakawa-1933-tanpoho, ishinshi-1-ndl, daqing-luli-09, shenbao-1900-06-22, shenbao-1887-04-11, hu-shi-wode-muqin, shenbao-1899-11-07, shenbao-1883-01-26, jianyan-xinian-yaolu-165 (ten, the cap).
+### Scans: archive hash by frame
+- Koji ruien, 897692: 13 `9c2d35720d4f`, 50 `c97657e0dbd7`, 51 `99584155266a`, 54 `586cb7aab29e`, 55 `02e9a79c0b87`, 58 `91d7d7c200b0`.
+- Kobayakawa, 1272256: 398 `81cd906fa555`, 399 `87f4e530059d`, 400 `11c395867f43`, 401 `1c4feffb9ebe`, 404 `0a7da2f4af93`, 405 `f725c61871b9`, 408 `8c42825ff70d`, 410 `5ccb15d84ea6`, 438 `bf244f17870a`, 439 `e6c772dbb0d3`.
+- Ishinshi, 1262064: 180 `6cf64f5164cf`, 211 `4fad4473c14f`, 212 `2fec66322a69`, 213 `952ea47e94f9`.
+- Kaneda, 1281220: 99 `ab2222009662`, 109 `351776a1dafe`, 110 `25ce08e9b5b7` (98 `f3cfc864ef63` archived, not cited).
+- The Chinese texts are transcriptions at Wikisource, each archived; no page image seen.
+### Checks
+- Run: source-reader on every new note, from the images and saved pages (six agents); all 62 EDIT blocks and the quotations they asked for are in. `make apply-edits` REFUSED the replies ("not one its round's checks returned"), so they were applied by hand, and `make record-checked` was not run.
+- NOT read by a source-reader, since added after the replies: 0482 `kobayakawa-1933-tanpoho-8` (1615), 0479 `kobayakawa-1933-tanpoho-2`, and the quotations added to notes at their word; S2b read the scans among them on the page images.
+- `make quote-verbatim` was not run: the scans have no text on their pages, so read each on its image; the Chinese pages in their archived copies.
+- Owed: quote-check, translation-check, record-format, intro-check (0482 is new), source-applicability on the ten write-ups.
+### Leads not followed
+- All that `briefs/s2c-write.md` lists, Europe among them (the key cap).
+### FOR THE MERGE:
+- S2's two (Koda 1928, Huang 2014) stand; `pages10` had not landed. Beside Koda's 20,000 ryo lent to the brokers in 1789, 維新史 1 (frame 204, machine text only) has 93 brokers and 120,000 ryo.
+### WAITS ON:
+- As S2: 0404 and 0430.
+### FOR A CORRECTION TASK:
+- 0251: the order against forfeiting pledged land is read now on the page image (Koji ruien, NDL 897692, frame 13, pp. 738-739): Kyoho 6, 12th month, January or February 1722. 0251 has the 4th month of 1722.
+### IMPLEMENTATION-CHECK LINES:
+- 0482: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'debtor|creditor|collect a debt' l7r pool
