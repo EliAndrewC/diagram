@@ -48,6 +48,15 @@
 # what the shared tools are built from, from the tree's root: `l7r-gate.sh`'s SOURCES and GUARD_SRC for `l7r-gate`, the widest of the three
 TOOLS_SOURCES=(rust/gate rust/guard rust/Cargo.toml rust/Cargo.lock .cargo/config.toml)
 
+# A CHANGE OF COMMENTS ALONE IS NO CHANGE OF A TOOL (516 T51; the GM, 2026-12-23): the compares below ask git whether two commits hold the
+# same sources, leaving out a change whose lines are all `//` comments or blank. The program such a change builds is the same, and on a day
+# of comment tidying each batch had every tree and the shared refresh build all the tools again, three at once for 17 to 20 minutes. What it
+# cannot tell: a line of a string literal that itself opens with `//` reads as a comment, so a change of that alone waits for the next one.
+# PROCESS: NONE
+# (the blank pattern asks for ONE character at least: git reads a line with its newline, and `^[[:space:]]*$` matches the nothing past it,
+# so it passed every change of every line)
+TOOLS_QUIET=(diff --quiet -I '^[[:space:]]*//' -I '^[[:space:]][[:space:]]*$')
+
 . "${BASH_SOURCE[0]%/*}/tool-refresh.sh"
 
 # tools_at <home>: TOOLS, the tools' directory
@@ -237,7 +246,7 @@ tools_tip_owed() {
 tools_unedited() {
   local tree=$1 sha=$2
   shift 2
-  git -C "$tree" diff --quiet "$sha" -- "$@" 2>/dev/null && [ -z "$(git -C "$tree" ls-files -o --exclude-standard -- "$@" 2>/dev/null)" ]
+  git -C "$tree" "${TOOLS_QUIET[@]}" "$sha" -- "$@" 2>/dev/null && [ -z "$(git -C "$tree" ls-files -o --exclude-standard -- "$@" 2>/dev/null)" ]
 }
 
 # tools_develop_owed: true where develop's tip (TOOLS_WANT, `tools_check` first) has no kept build, has not failed to make one and was not cut
@@ -379,6 +388,13 @@ tools_same() {
       printf '%s\n' "$sha" >> "$stamp.new"; mv -f "$stamp.new" "$stamp"
       TOOLS_BIN=$TOOLS/good.$sha/$name; return 0
     done
+    # none holds them exactly: the good build, then HEAD's own, where the tree differs from it in comments alone (516 T51)
+    tools_first "$TOOLS/good/commit"
+    for sha in "$TOOLS_LINE" "$(git -C "$tree" rev-parse HEAD 2>/dev/null)"; do
+      [ -n "$sha" ] && [ -x "$TOOLS/good.$sha/$name" ] && git -C "$tree" "${TOOLS_QUIET[@]}" "$sha" -- "$@" 2>/dev/null || continue
+      printf '%s\n' "$sha" >> "$stamp.new"; mv -f "$stamp.new" "$stamp"
+      TOOLS_BIN=$TOOLS/good.$sha/$name; return 0
+    done
   fi
   rm -f "$stamp.new" "$stamp"
   return 1
@@ -489,7 +505,7 @@ tools_beside() {
     tools_may "$tree" "$name" "$TOOLS/good.$head" "" "${own[@]}"
     for sha in "${TOOLS_MAY[@]}"; do
       [ "$sha" != "$head" ] && git -C "$tree" merge-base --is-ancestor "$sha" HEAD 2>/dev/null \
-        && git -C "$tree" diff --quiet "$sha" HEAD -- "${own[@]}" 2>/dev/null || continue
+        && git -C "$tree" "${TOOLS_QUIET[@]}" "$sha" HEAD -- "${own[@]}" 2>/dev/null || continue
       TOOLS_OLDER=$head; tools_beside_take "$sha" "$head" "$head"; return 0
     done
   fi
@@ -666,7 +682,7 @@ tools_same_at() {
   [ "$TOOLS_LINE" = "$sha" ] && [ -z "$(find "$@" -newer "$stamp" -print -quit 2>/dev/null)" ] && return 0
   # the stamp's time is taken BEFORE the compare, so an edit made during it is newer than the stamp
   mkdir -p "${stamp%/*}" 2>/dev/null && : > "$stamp.new" 2>/dev/null
-  if git -C "$tree" diff --quiet "$sha" -- "$@" 2>/dev/null \
+  if git -C "$tree" "${TOOLS_QUIET[@]}" "$sha" -- "$@" 2>/dev/null \
     && [ -z "$(git -C "$tree" ls-files -o --exclude-standard -- "$@" 2>/dev/null)" ]; then
     [ -e "$stamp.new" ] && printf '%s\n' "$sha" "$@" >> "$stamp.new" && mv -f "$stamp.new" "$stamp"
     return 0
@@ -738,7 +754,7 @@ tools_older() {
   for w in staging develop; do
     tools_ref "$tree" "$w"; [ -n "$TOOLS_REF" ] || continue
     tips+=("^$TOOLS_REF")
-    git -C "$tree" diff --quiet "$TOOLS_REF" HEAD -- "${TOOLS_SOURCES[@]}" 2>/dev/null || continue
+    git -C "$tree" "${TOOLS_QUIET[@]}" "$TOOLS_REF" HEAD -- "${TOOLS_SOURCES[@]}" 2>/dev/null || continue
     TOOLS_MAKING=
     if [ "$w" = develop ]; then tools_first "$TOOLS/failed"; [ "$TOOLS_LINE" != "$TOOLS_REF" ] || return 1
     elif [ -r "$TOOLS/staging/at" ]; then
@@ -758,7 +774,7 @@ tools_older() {
   calls="(\" |LAND_RUN\\) |^)$key([ :\"]|\$)"
   [ "$(git -C "$tree" show "$sha:Makefile" 2>/dev/null | grep -E -e "$calls" | grep -vF "## [")" = "$(grep -E -e "$calls" "$tree/Makefile" 2>/dev/null | grep -vF "## [")" ] || return 1
   if [ "$key" = --file-staged ]; then
-    git -C "$tree" diff --quiet "$sha" HEAD -- rust/gate/crates/process_checks/src/checks/process_idents.rs \
+    git -C "$tree" "${TOOLS_QUIET[@]}" "$sha" HEAD -- rust/gate/crates/process_checks/src/checks/process_idents.rs \
       rust/gate/crates/process_checks/src/checks/process_idents rust/gate/crates/land_filing/src/process_refs.rs 2>/dev/null || return 1
   fi
   TOOLS_BIN=$TOOLS/good.$sha/$name

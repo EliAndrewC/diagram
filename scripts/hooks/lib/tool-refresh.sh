@@ -50,7 +50,7 @@ tools_wait() {
 tools_alike() {
   [ "$1" != "$2" ] || return 0
   if [ "${TOOLS_ALIKE_OF:-}" != "$1 $2" ]; then
-    git -C "$clone" diff --quiet "$1" "$2" -- "${TOOLS_SOURCES[@]}" 2>/dev/null; TOOLS_ALIKE=$? TOOLS_ALIKE_OF="$1 $2"
+    git -C "$clone" "${TOOLS_QUIET[@]}" "$1" "$2" -- "${TOOLS_SOURCES[@]}" 2>/dev/null; TOOLS_ALIKE=$? TOOLS_ALIKE_OF="$1 $2"
   fi
   [ "$TOOLS_ALIKE" -eq 0 ]
 }
@@ -245,6 +245,18 @@ tools_build() {
   mv -T "$new" "$TOOLS/good.$sha" 2>/dev/null || { rm -rf "$new"; tools_kept "$sha"; } || { TOOLS_WHY="could not be kept"; return 1; }
 }
 
+# tools_adopt <clone> <from> <sha>: true where <sha>'s tool sources differ from <from>'s in comments alone (`TOOLS_QUIET`), <from>'s kept
+# build then copied and kept as <sha>'s, so a tree at <sha> finds one that holds its sources exactly (`tools_may`). Sources that did not
+# move at all are left to the build, whose three programs the store then serves
+tools_adopt() {
+  local clone=$1 from=$2 sha=$3 new="$TOOLS/new.adopt.$BASHPID" b
+  tools_kept "$from" && ! git -C "$clone" diff --quiet "$from" "$sha" -- "${TOOLS_SOURCES[@]}" 2>/dev/null \
+    && git -C "$clone" "${TOOLS_QUIET[@]}" "$from" "$sha" -- "${TOOLS_SOURCES[@]}" 2>/dev/null || return 1
+  rm -rf "$new" && cp -a "$TOOLS/good.$from" "$new" || return 1
+  for b in l7r-gate l7r-rust; do printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/$b.build.json" || return 1; done
+  printf '%s\n' "$sha" > "$new/commit" && printf '%s\n' "$clone" > "$new/clone" && rm -rf "$TOOLS/good.$sha" && mv -T "$new" "$TOOLS/good.$sha"
+}
+
 # tools_refresh <clone> <sha>: develop's <sha> built and checked (`tools_build`), or its kept build adopted where staging's look made it
 # before, and made the good build - or stamped failed, the good build left as it was, with one line saying so. Run under the lock by
 # tools_check. 75 where it gave way (502 T38, the header): no build of <sha>, no stamp of a failed one.
@@ -255,6 +267,8 @@ tools_refresh() {
   tools_first "$TOOLS/failed"; [ "$TOOLS_LINE" = "$sha" ] && return 0
   if tools_kept "$sha"; then
     touch "$TOOLS/good.$sha"; printf '%s\n' "$clone" > "$TOOLS/good.$sha/clone"
+  elif [ -n "$good" ] && tools_adopt "$clone" "$good" "$sha"; then
+    echo "l7r-tools: develop's ${sha:0:10} changes no tool past its comments: ${good:0:10}'s build is its own (516 T51)"
   elif ! tools_build "$clone" "$sha" develop "$TOOLS" critical; then
     if [ -n "$TOOLS_GAVE" ]; then
       echo "l7r-tools: develop's ${sha:0:10} gave way at $(date -u +%FT%TZ) to $(if [ "$TOOLS_GAVE" = lane ]; then echo "a lane step that waits for the tools"; else echo "${TOOLS_GAVE:0:10}, develop's tip since"; fi); its finished crates stay (502 T38)"
@@ -279,7 +293,9 @@ tools_staged() {
   local clone=$1 sha=$2 d c kept=
   while IFS= read -r d; do
     tools_first "$d/commit"; c=$TOOLS_LINE
-    [ -n "$c" ] && tools_kept "$c" && git -C "$clone" diff --quiet "$c" "$sha" -- "${TOOLS_SOURCES[@]}" 2>/dev/null && { kept=$c; break; }
+    [ -n "$c" ] && tools_kept "$c" || continue
+    git -C "$clone" diff --quiet "$c" "$sha" -- "${TOOLS_SOURCES[@]}" 2>/dev/null && { kept=$c; break; }
+    tools_adopt "$clone" "$c" "$sha" && { kept=$sha; echo "l7r-tools: staging's ${sha:0:10} changes no tool past its comments: ${c:0:10}'s build is its own (516 T51)"; break; }
   done < <(printf '%s\n' "$TOOLS/good"; ls -1dt "$TOOLS"/good.*/ 2>/dev/null)
   if [ -z "$kept" ]; then
     if tools_build "$clone" "$sha" staging "$TOOLS/staging"; then
