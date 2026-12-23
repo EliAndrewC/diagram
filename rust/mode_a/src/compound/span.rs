@@ -1,7 +1,7 @@
-// The span search (derivation T208, "The algorithm"): a strip along a wall or a face, asked of the grid a cell column (one chunk) at a
-// time; each obstacle found gives its interval along the strip, grown by its gap; the intervals kept sorted and merged; the first free
-// span long enough read off them directly, never a stepped slide. A wall's row of seated intervals starts the search at its first
-// long-enough gap, so the filled stretch is not read again.
+// The span search: where along a wall or a face a thing of a given length fits. The strip is asked of the grid one cell's length at a
+// time. Each obstacle found gives its interval along the strip, grown by its gap, and the intervals are kept sorted and merged, so the
+// first free span long enough is read off them directly and no candidate is slid along in steps. A wall's row passes in the intervals
+// already seated on it, so the search starts at the row's first long-enough gap and does not read the filled stretch again.
 //
 // Research: the span search - NONE: it finds the first free span the caller's rule asks for, deciding nothing about a building
 
@@ -11,18 +11,16 @@ use super::count_at;
 use super::grid::{Ent, Grid, CELL_FT};
 use super::spec::Bx;
 
-// A strip: its axis, its extent across the axis, its range along it.
+// A band of ground a seat is sought in, along x or along y.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Strip {
     // Whether it runs along x.
     pub along_x: bool,
-    // Its extent across the axis.
+    // Its near and far edges across the axis.
     pub p0: f64,
-    // Its extent's far side.
     pub p1: f64,
-    // Its range along the axis.
+    // Its ends along the axis.
     pub lo: f64,
-    // Its range's far end.
     pub hi: f64,
 }
 
@@ -51,18 +49,15 @@ impl Strip {
 // What the caller's rule makes of an entry: `None` ignores it, else its gap along the strip and across it.
 pub type GapRule<'r> = &'r dyn Fn(&Ent) -> Option<(f64, f64)>;
 
-// One search: the strip, the length wanted, the rule, the furthest gap the rule gives (the query reaches that far), and the counter's
-// function name.
+// One search.
 pub struct Ask<'r> {
-    // The strip.
     pub strip: Strip,
-    // The span wanted.
+    // The length of the span wanted.
     pub len: f64,
-    // The rule.
     pub rule: GapRule<'r>,
-    // The furthest gap.
+    // At least the furthest gap the rule gives: a query reads this far past the strip, so no obstacle whose gap reaches into it is missed.
     pub reach: f64,
-    // The function counted.
+    // The name its work is counted under.
     pub f: &'static str,
 }
 
