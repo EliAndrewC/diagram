@@ -33,6 +33,12 @@ pub(super) fn target(target: &str, units: &[String]) -> String {
     format!("{target} HOOKS_NAMED={}", names.join(","))
 }
 
+// The run of the hook suites of `guards` alone: nothing differs from `HEAD`, so no suite is picked but the named, which stand on no
+// stamp.
+pub(super) fn alone(guards: &[String]) -> String {
+    format!("hooks-test HOOKS_OWN=HEAD HOOKS_NAMED={}", guards.join(","))
+}
+
 // Whether `target` runs hook suites.
 pub(super) fn runs_hooks(target: &str) -> bool {
     target

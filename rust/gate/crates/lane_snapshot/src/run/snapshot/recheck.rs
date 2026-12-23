@@ -39,7 +39,7 @@ mod step;
 use step::{Desc, Do, OnTip, Outcome};
 
 // The lane log's event of a re-check.
-pub const EVENT: &str = "recheck";
+pub const EVENT: &str = crate::moot::RECHECK;
 // The Makefile's target that runs one step over its crates.
 const TARGET: &str = "rust-recheck";
 // Each red unit's step, and the step that a run over its crates is.
@@ -89,16 +89,7 @@ fn crates_of(tree: &Path, paths: &[String]) -> Option<Vec<String>> {
         let c = if at.is_dir() {
             p.clone()
         } else if at.is_file() {
-            Path::new(p)
-                .ancestors()
-                .skip(1)
-                .filter(|a| !a.as_os_str().is_empty())
-                .find(|a| {
-                    std::fs::read_to_string(tree.join(a).join("Cargo.toml"))
-                        .is_ok_and(|m| m.lines().any(|l| l.trim() == "[package]"))
-                })?
-                .to_string_lossy()
-                .into_owned()
+            crate::place::package_of(tree, p)?
         } else {
             return None;
         };

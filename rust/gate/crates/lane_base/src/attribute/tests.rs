@@ -5,7 +5,8 @@ use std::collections::BTreeMap;
 use serde_json::{json, Value};
 
 use super::{
-    attribute, drop_own_review_row, reds, refusal, static_reds, Change, Kind, Red, Refusal, Verdict,
+    attribute, drop_own_review_row, reds, refusal, static_reds, Change, Kind, Red, Refusal, Rerun,
+    Verdict,
 };
 use crate::place::Place;
 

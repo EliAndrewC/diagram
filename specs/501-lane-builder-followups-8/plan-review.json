@@ -498,6 +498,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T72 (repairs that ended with nothing to build: 16 of 102, 443 minutes, measured 2026-12-22 (501 T58, the logs and transcripts))": {
+   "sha256": "7c02b84d163109c97ec7dabd063237df978b1021615ddf517996dacf0eccbec8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T72 Approach (checklist part A)": {
+   "sha256": "6bb498ddc20800eba93d5748a0e70bff7550eefb5cd9fececc93eafa9b3c089d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T72 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "5d4146e864dd563eeae1cab7a07ad1b3cb2c90f87d06f8d636456691709d047c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3926,6 +3944,98 @@
      "summary": "Done is 32 of 32 avoided in the replay, then no more than two such rebuilds a day on later days",
      "class": "within",
      "why": "The later-day figure is the falsifier for three values labeled GUESS, a trigger to revisit them, not a limit on what the store keeps."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T72 (repairs that ended with nothing to build: 16 of 102, 443 minutes, measured 2026-12-22 (501 T58, the logs and transcripts))",
+    "### T72 Approach (checklist part A)",
+    "### T72 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T72-run-on-tip",
+     "summary": "The correctness tier runs a repair's red tests afresh on staging's tip before the brief; all green closes it moot, any red briefs",
+     "class": "within",
+     "why": "This is the task line's own mechanism, which FR-001 has the task worked by."
+    },
+    {
+     "id": "T72-ejected-by-revert",
+     "summary": "A change ejected by its revert is never asked",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Its code is out of staging, so its tests pass there without it; a moot would close the repair and lose the change. The literal rule would defeat the line's purpose, closing what is already mended."
+    },
+    {
+     "id": "T72-main-red",
+     "summary": "The repair of a red merge of main is left out",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "As the plan states it, one entry stands for a merge and an answered one is never filed again, so a moot on a green tip would leave a red that came back with no repair at all. Adjudicated apart from the revert case: the harm is a lost repair, not a lost change."
+    },
+    {
+     "id": "T72-no-red-test",
+     "summary": "Conflicts and held reviews are left out",
+     "class": "within",
+     "why": "The line runs a repair's red tests; these have none."
+    },
+    {
+     "id": "T72-landing-tier",
+     "summary": "The landing tier gets no new step, since its recheck.rs already runs the red check on staging's tip before it files or ejects",
+     "class": "within",
+     "why": "The line asks for a run on the tip before the brief, and a run before the filing is one. The window from filing to brief stays unasked in that tier; the line does not fix how late the run must be."
+    },
+    {
+     "id": "T72-r685",
+     "summary": "r685's push-checks rows, which the landing recheck cannot run, stay as they are though the task line names r685",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line's own terms limit the mechanism to a repair's red tests and the evidence to the red test's run on the tip; by the plan's account no test is red in r685, so there is nothing of that kind to run. The line names r685 as an instance of the fault measured."
+    },
+    {
+     "id": "T72-narrow-runs",
+     "summary": "The runs are narrow and fresh: rust-test per named crate with L7R_RUST_FRESH=1, hooks-test over the named suites on no stamp",
+     "class": "within",
+     "why": "The repair's red tests, never a reused green, as the line says."
+    },
+    {
+     "id": "T72-unreadable-briefs",
+     "summary": "A red no narrow run can ask, or a red target with no red read, means nothing is run and the builder is briefed",
+     "class": "within",
+     "why": "The line closes a repair only where its red tests pass; an incomplete list cannot show that."
+    },
+    {
+     "id": "T72-first-red-stops",
+     "summary": "The run stops at its first red",
+     "class": "within",
+     "why": "One red already decides that the builder is briefed."
+    },
+    {
+     "id": "T72-tip-is-snapshot",
+     "summary": "The tip may be the snapshot itself; a red that does not come back closes the repair, and the next snapshot judges the next tip whole",
+     "class": "within",
+     "why": "The line closes the repair where its red tests pass on the tip and makes no exception for an unmoved tip; develop does not move by it."
+    },
+    {
+     "id": "T72-moot-evidence",
+     "summary": "The answer goes through repair-moot's checks; an entry naming no change takes a green recheck line written after its filing; a refused moot briefs",
+     "class": "within",
+     "why": "The moot route the line shares with 501 T63, on the evidence the line names."
+    },
+    {
+     "id": "T72-turn-held",
+     "summary": "The repair's turn is held from the run to the moot; a builder already at work is left alone",
+     "class": "within",
+     "why": "The line acts before a builder is briefed; one at work is past that point."
+    },
+    {
+     "id": "T72-failure-briefs",
+     "summary": "A tree or tip that cannot be had briefs the builder",
+     "class": "within",
+     "why": "No run on the tip means no evidence to close on."
     }
    ]
   }

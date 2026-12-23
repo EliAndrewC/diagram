@@ -229,3 +229,25 @@ fn develop_s_own_red_is_found_by_a_fresh_probe_and_no_hand_in_is_blamed() {
     assert_eq!(repairs[0]["why"], "develop");
     assert_eq!(w.tip(STAGING), staged, "nothing ejected");
 }
+
+// DEVELOP'S OWN RED MENDED BEFORE ITS REPAIR IS FILED: the mend reaches `staging` while `develop` is probed, so the repair's red test
+// passes on `staging`'s tip, and the repair is answered with no builder.
+#[test]
+fn a_repair_whose_red_staging_already_mended_is_closed_with_no_builder() {
+    let w = World::new("flow-repair-mended");
+    handed(&w.hand_in());
+    assert!(w.promote());
+    onto_staging(&w, "notes/one.txt");
+    let mended = std::cell::Cell::new(false);
+    assert!(w.promote_by(&|tree, target| {
+        let code = notes_red(&w, tree, target);
+        if target.contains("CRATE=") && !mended.replace(true) {
+            onto_staging(&w, MENDED);
+        }
+        code
+    }));
+    let repairs = l7r_lane::lane_log::write::repairs(&w.common);
+    assert_eq!(repairs.len(), 1, "{repairs:?}");
+    assert_eq!(repairs[0]["why"], "develop");
+    assert!(l7r_queue::builder_queue::repairs::open(&w.common).is_empty());
+}

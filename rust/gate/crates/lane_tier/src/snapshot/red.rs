@@ -75,6 +75,9 @@
 //    rests on a green `develop`. Only a crate's `test` unit is probed (a lint, a failing test's file or a hook suite is read as
 //    in step 1), and only a crate `develop` holds.
 //
+// 5. Before the builder of a repair whose red code stands on `staging` is started (a revert that could not be made, develop's own red, the
+//    hand-ins' red), its red tests are run afresh on `staging`'s tip, and the repair is answered moot where they pass (`red/tip.rs`).
+//
 // After an ejection the caller runs the snapshot again over `staging` as it now stands, without the change (`super::step`).
 
 use std::path::{Path, PathBuf};
@@ -527,12 +530,12 @@ fn owe_develop(t: &Tier, snap: &Snap, own: &Own) -> Result<(), String> {
         "{head} - filed as develop's ONE repair {repair}: its builder fixes the cause and hands it in on staging, and the next snapshot holds it with every staging change; its output {}",
         snap.attempt.display()
     );
-    crate::dispatch::builder::tier::owe(
-        t.common,
-        t.env,
+    tip::owe(
+        t,
+        snap,
+        &own.units,
         &json!({"id": snap.id, "snapshot": snap.s, "why": RED, "repair": repair, "line": said}),
     )
-    .map(|_| ())
 }
 
 // A merge that took main found red (step 3): one `integrate` entry `why` `main` and its owed line.
@@ -714,7 +717,8 @@ pub(super) fn one(
             return Ok(false);
         }
     };
-    owe_ejected(t, snap, sha, &said, repair)?;
+    // not moved: the change stands on `staging`, its revert not made
+    owe_ejected(t, snap, sha, &said, repair, (!moved).then_some(units))?;
     Ok(moved)
 }
 
@@ -755,20 +759,25 @@ fn join(
 }
 
 // The owed line of change `sha`'s ejection, `said`. A repair it filed is named by its id, and its builder started by the runner
-// at lane-dispatch=runner.
+// at lane-dispatch=runner. `stands` holds its units where the change still stands on `staging`, its revert not made: its red tests are
+// then run on the tip first (`tip.rs`).
 fn owe_ejected(
     t: &Tier,
     snap: &Snap,
     sha: &str,
     said: &str,
     repair: Option<String>,
+    stands: Option<&[String]>,
 ) -> Result<(), String> {
     let mut fields =
         json!({"id": snap.id, "snapshot": snap.s, "why": RED, "change": sha, "line": said});
     if let Some(r) = repair {
         fields["repair"] = json!(r);
     }
-    crate::dispatch::builder::tier::owe(t.common, t.env, &fields).map(|_| ())
+    match stands {
+        Some(units) => tip::owe(t, snap, units, &fields),
+        None => crate::dispatch::builder::tier::owe(t.common, t.env, &fields).map(|_| ()),
+    }
 }
 
 // A change the tripwire holds: what [`held`] says and asks of it.
@@ -837,6 +846,7 @@ mod on_top;
 mod stands;
 mod stray;
 pub(crate) mod stuck;
+mod tip;
 mod unnamed;
 
 #[cfg(test)]

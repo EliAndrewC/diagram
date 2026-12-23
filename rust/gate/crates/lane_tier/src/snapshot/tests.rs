@@ -412,6 +412,11 @@ fn the_production_make_runs_the_goal_first_and_appends_its_output() {
     assert_eq!(super::make(&w.root, "ok", &w.root.join("no/such/file")), -1);
 }
 
+// The goal `target` runs, its variables left out: a suite or crate asked by name is red as the whole run is.
+fn named(target: &str) -> &str {
+    target.split_whitespace().next().unwrap_or_default()
+}
+
 // A make stand-in: `rust-test` red (2) wherever the tree holds one of `bad`, each run's HEAD and the bad files it held recorded;
 // a red run with `crate` set writes a red `test` Phase line naming that crate in the clone's event log.
 struct ByFile {
@@ -435,6 +440,10 @@ impl ByFile {
         text.push_str(target);
         text.push('\n');
         std::fs::write(attempt, text).unwrap();
+        // one crate asked fresh is red as the whole run is, and no run of the snapshot or a prefix
+        if target.starts_with("rust-test CRATE=") {
+            return 2 * i32::from(self.bad.iter().any(|f| tree.join(f).exists()));
+        }
         if target != "rust-test" {
             return 0;
         }
@@ -804,4 +813,5 @@ mod stray;
 mod stuck;
 mod taken;
 mod timed;
+mod tip;
 mod waits;
