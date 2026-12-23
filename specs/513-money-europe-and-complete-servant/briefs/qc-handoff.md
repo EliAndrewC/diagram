@@ -119,3 +119,5 @@ FOR THE MERGE: `research/sources/010-works-cited/32870-adams-1825-complete-serva
 WAITS ON: queue A's London laborer's day of the 1820s, not in this tree on 2026-12-23. When it stands, 0453's section `london-1825-fares-and-pay` may name its file beside 0252's.
 
 FOR A CORRECTION TASK: none.
+- S3, after the source-reader's round: four notes were lengthened by hand with the neighboring passage the reader quoted (0453 coach-load and post-town, 0454 savings-table, 0455 forty-shillings), so source-reader is owed again on those four; every quotation was re-run through make quote-verbatim after it.
+- S3 wrote no continuation: nothing of Q1 or Q2 is left.
