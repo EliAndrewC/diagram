@@ -1,4 +1,11 @@
-// `record merge-answers <source-tree> <root>` (feature 449 T87): the check answers of a tree or a fetched store (`<source-tree>/.git/record-checks`) merged into `<root>`'s - since 476 T59 `scripts/state-sync.sh`'s restore, a fetched state branch unpacked under a scratch `.git/`; until then a queue's answers at `scripts/pages/pull-queue.sh`'s pull - the one writer of the answer store besides `record owed`. A unit `<root>` never answered is copied; one both answered keeps every fingerprint either answered and the newer record, written by atomic rename. Replaced pull-queue.sh's `jq` merge.
+// `record merge-answers <source-tree> <root>`: the check answers of another tree (`<source-tree>/.git/record-checks`) merged into
+// those of `<root>`. `scripts/state-sync.sh` restores the answers it fetched this way.
+//
+// An answer `<root>` never had is copied. For one both have, every fingerprint either answered is kept, and the newer record's
+// result.
+//
+// Values are compared in the order the `jq` program gives them, which ranks every type, so that a record with a malformed field
+// still has a place.
 
 use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
@@ -8,7 +15,8 @@ use serde_json::{json, Map, Value};
 
 use crate::Reply;
 
-// `.answered // []` of a record: null and false are the alternative.
+// A record's `answered` list. A missing, null or false one counts as empty; anything else that is no list makes the record one
+// that cannot be merged.
 fn alternative_list(rec: &Map<String, Value>) -> Option<Vec<Value>> {
     match rec.get("answered") {
         None | Some(Value::Null | Value::Bool(false)) => Some(Vec::new()),
@@ -17,7 +25,7 @@ fn alternative_list(rec: &Map<String, Value>) -> Option<Vec<Value>> {
     }
 }
 
-// `.utc // ""`.
+// A record's `utc`, or the empty string where it is missing, null or false.
 fn utc_of(rec: &Map<String, Value>) -> Value {
     match rec.get("utc") {
         None | Some(Value::Null | Value::Bool(false)) => json!(""),
@@ -25,7 +33,7 @@ fn utc_of(rec: &Map<String, Value>) -> Value {
     }
 }
 
-// jq's `>` across the types a record's `utc` can be: strings by text, numbers by value, everything else by its type's rank.
+// Whether `a` comes after `b`: strings by text, numbers by value, everything else by its type's rank.
 fn jq_greater(a: &Value, b: &Value) -> bool {
     match (a, b) {
         (Value::String(x), Value::String(y)) => x > y,
@@ -36,7 +44,7 @@ fn jq_greater(a: &Value, b: &Value) -> bool {
     }
 }
 
-// jq's type order: null, false, true, number, string, array, object.
+// The rank of each type: null, false, true, number, string, array, object.
 fn type_rank(value: &Value) -> u8 {
     match value {
         Value::Null => 0,
@@ -49,7 +57,7 @@ fn type_rank(value: &Value) -> u8 {
     }
 }
 
-// jq's order over the values of an `answered` list, for `unique`.
+// The order of the values of an `answered` list, which puts equal ones side by side for the removal of duplicates.
 fn jq_order(a: &Value, b: &Value) -> Ordering {
     match (a, b) {
         (Value::String(x), Value::String(y)) => x.cmp(y),
@@ -61,7 +69,8 @@ fn jq_order(a: &Value, b: &Value) -> Ordering {
     }
 }
 
-// The merged record: `$m` with `answered` the unique union, and, where the source's record is newer, its `fingerprint`, `result` and `utc`.
+// The merged record: `mine` with every fingerprint either answered and, where `theirs` is newer, its `fingerprint`, `result` and
+// `utc`.
 fn merged(mine: &Map<String, Value>, theirs: &Map<String, Value>) -> Option<Map<String, Value>> {
     let mut all = alternative_list(mine)?;
     all.extend(alternative_list(theirs)?);
@@ -88,7 +97,7 @@ fn read_map(path: &Path) -> Option<Map<String, Value>> {
         .cloned()
 }
 
-// The source's store files, in file-name order, as the shell's glob lists them.
+// The source's store files in file-name order, so that failures are always told in the same order.
 fn store_files(store: &Path) -> Vec<PathBuf> {
     let mut files: Vec<PathBuf> = std::fs::read_dir(store)
         .into_iter()
@@ -101,7 +110,9 @@ fn store_files(store: &Path) -> Vec<PathBuf> {
     files
 }
 
-// One source file's fate. A file jq cannot merge (not an object, a bad `answered`) leaves `$m` as it was and an empty `$m.tmp`, as the shell left it.
+// One source file copied or merged. A merged record is written beside the target and renamed over it, so that no reader meets
+// half a record. Where either record cannot be merged (it is no object, or its `answered` is no list), the target stays as it was
+// and an empty `<target>.tmp` is left beside it.
 fn merge_one(source: &Path, target: &Path) -> std::io::Result<()> {
     if !target.is_file() {
         std::fs::copy(source, target)?;

@@ -1,20 +1,16 @@
-// `l7r-gate patch <file>` - anchored edits to one file, EACH EDIT ITS OWN WRITE (feature 236, the GM's item 1); ported whole from
-// `scripts/patch.py` by feature 449 T135 (`ask:449-phase3-remainder`). On stdin, a JSON list of `[anchor, replacement]` pairs or of
-// `{"anchor": ..., "replacement": ...}` objects; `--selftest` runs its own cases.
+// `l7r-gate patch <file>`: anchored edits to one file, each edit its own write. On stdin, a JSON list of `[anchor, replacement]`
+// pairs or of `{"anchor": ..., "replacement": ...}` objects; `--selftest` runs its own cases.
 //
-// WHY THIS EXISTS. `Edit` is still the default and this does not replace it (docs/process/efficiency-tooling.md). This is for the sweep that
-// genuinely must be scripted - the same mechanical change over many files - and it exists because the ad-hoc form of that script cost
-// a whole session's worth of rework three times in one day: a patch script held every edit in memory and wrote the file at the end, so
-// ONE anchor that no longer matched (usually a sentence somebody had already reflowed) discarded the substantive edits beside it, and
-// nothing was reported as lost. So the two properties here are the whole point:
+// `Edit` stays the default (docs/process/efficiency-tooling.md). This is for a sweep that must be scripted, the same mechanical
+// change over many files. A script written for the occasion tends to hold every edit in memory and write the file at the end, so
+// that one anchor that no longer matches discards the good edits beside it and nothing says so. Two properties prevent that:
 //
-//   1. EACH EDIT IS ITS OWN WRITE. An anchor that matches zero times, or more than once, is REPORTED and SKIPPED, and every other edit
-//      in the batch still lands. A batch is not a transaction: these edits are independent by construction.
-//   2. ANCHORS MATCH WHITESPACE-INSENSITIVELY. Four of the six anchor misses in the record spanned a LINE WRAP
-//      (`specs/236-catch-mistakes-early-and-cheaply/research.md` R7). Exact matching leaves the commonest miss in place.
+// 1. Each edit is its own write. An anchor that matches nowhere, or more than once, is reported and skipped, and every other edit
+// still lands: the edits of a batch do not depend on one another.
+// 2. Anchors match whatever the whitespace. The commonest miss is an anchor that spans a line wrap.
 //
-// An anchor that matches MORE than once is skipped rather than applied to the first hit: which one the caller meant is exactly the
-// thing the tool cannot know, and guessing writes the wrong place silently.
+// An anchor that matches more than once is skipped rather than applied to the first match, because the tool cannot know which one
+// was meant, and a guess would write in the wrong place silently.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -38,17 +34,16 @@ fn anchor_regex(anchor: &str) -> Regex {
         .into_iter()
         .map(|w| fancy_regex::escape(w).into_owned())
         .collect();
-    // every word escaped: the pattern always compiles
+    // every word is escaped, so the pattern always compiles
     l7r_base::regex::build(&words.join(&format!("[{SPACE_CLASS}]+")))
         .unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// `replacement`'s continuation lines given the indent the matched text stood at.
+// `replacement`'s continuation lines given the indent of the line the match stands on. Without it, a match that begins at a word
+// inside an indented block, replaced by several lines, would leave all but the first flush against the left margin.
 //
-// THE BUG THIS FIXES, from the session that motivated the tool: an anchor whose match began at a WORD rather than at the start of a
-// line, replaced by multi-line text, produced continuation lines flush against the left margin inside an indented block. The first
-// line is not touched (it continues whatever is already on that line); a continuation line that carries its own leading whitespace is
-// not touched either, because the caller has then said what it wants.
+// The first line is not touched, since it continues what is already on that line. Nor is a continuation line with leading
+// whitespace of its own, since the caller has then said what it wants.
 fn reindent(replacement: &str, prefix: &str) -> String {
     if prefix.is_empty() || !replacement.contains('\n') {
         return replacement.to_owned();
@@ -65,7 +60,7 @@ fn reindent(replacement: &str, prefix: &str) -> String {
     out
 }
 
-// `repr()` of what `json.loads` made: a string quoted, a list or dict as `str()` prints it (its strings quoted already).
+// A JSON value as a message shows it: a string quoted, a list or an object with its strings quoted already.
 fn py_repr(v: &Value) -> String {
     match v {
         Value::String(s) => repr(s),
@@ -76,13 +71,13 @@ fn py_repr(v: &Value) -> String {
 // One edit as the payload gave it: the anchor and the replacement, each whatever JSON value it was.
 type Edit = (Value, Value);
 
-// What `apply_edits` raised on a value that is not text, as its traceback's last line named it.
+// The error for an anchor or a replacement that is not text.
 fn not_text(v: &Value, what: &str) -> String {
     format!("TypeError: the {what} {} is not text", py_repr(v))
 }
 
-// Each edit applied to `path` independently: the report's lines and how many were skipped, or what raised (an edit before it is
-// already written, as the Python's was).
+// Each edit applied to `path` independently: the report's lines and how many were skipped, or an error. The edits before the
+// error are already written.
 fn apply_edits(path: &Path, edits: &[Edit], report: &mut Vec<String>) -> Result<usize, String> {
     let mut skipped = 0;
     for (anchor, replacement) in edits {
@@ -106,8 +101,8 @@ fn apply_edits(path: &Path, edits: &[Edit], report: &mut Vec<String>) -> Result<
             return Err(not_text(replacement, "replacement"));
         };
         let line_start = text[..start].rfind('\n').map_or(0, |i| i + 1);
-        // the LINE'S OWN indent, not everything before the match: an anchor starting at a word inside `    - a point ...` must continue
-        // at the block's indent, and the earlier form (only a wholly blank prefix counted) left exactly that case flush to the margin
+        // the line's own indent, even where other text stands between it and the match: an anchor starting at a word
+        // inside `    - a point ...` must continue at the block's indent
         let before = &text[line_start..start];
         let indent = INDENT
             .find(before)
@@ -115,9 +110,9 @@ fn apply_edits(path: &Path, edits: &[Edit], report: &mut Vec<String>) -> Result<
             .flatten()
             .map_or("", |m| m.as_str());
         let mut body = reindent(replacement, indent);
-        // AN ANCHOR IGNORES ITS OWN LEADING WHITESPACE, so a caller that copied an indented line into BOTH the anchor and the replacement
-        // would have that indent applied twice: the match begins at the first non-space character, and the replacement carries the
-        // indent again. Found using it on `hm_make.py` an hour after writing it: the line came out at sixteen spaces.
+        // An anchor's leading whitespace is ignored, so the match begins after the line's indent. A caller that copied an
+        // indented line into both the anchor and the replacement would have that indent applied twice, so the
+        // replacement's own is dropped here.
         if !indent.is_empty() && before == indent {
             body = body.trim_start_matches([' ', '\t']).to_owned();
         }
@@ -128,12 +123,10 @@ fn apply_edits(path: &Path, edits: &[Edit], report: &mut Vec<String>) -> Result<
     Ok(skipped)
 }
 
-// The `(anchor, replacement)` pairs of the parsed payload, in either shape it arrives in.
-//
-// A LIST OF PAIRS is the documented form. A list of OBJECTS keyed `anchor`/`replacement` is what a caller writes when it thinks in this
-// tool's own names - and the first version unpacked those into the KEYS, so it searched each file for the literal text "anchor",
-// printed `SKIPPED (0 matches): anchor` once per edit and changed nothing, which is indistinguishable from a batch of stale anchors
-// (measured 2026-09-13: twelve edits reported as missed while the file was untouched). Anything else is refused by name.
+// The `(anchor, replacement)` pairs of the parsed payload: a list of pairs, the documented form, or objects keyed `anchor` and
+// `replacement`, which a caller writes when it thinks in this tool's own names (one object alone is taken as a list of one).
+// Anything else is refused with the item shown, since a payload read wrongly would only report every anchor as missed, just as a
+// batch of stale anchors does.
 fn read_edits(data: &Value) -> Result<Vec<Edit>, String> {
     let items = match data {
         Value::Array(items) => items.clone(),
@@ -191,7 +184,7 @@ fn case(
 // A self-test case: its name, the file's text, the edits, and the text and skipped count it must come to.
 type Case<'a> = (&'a str, &'a str, &'a [(&'a str, &'a str)], (&'a str, usize));
 
-// The tool's own cases, on a scratch file in `dir`: the motivating batch (the middle anchor gone, the other two must still land), a
+// The tool's own cases, on a scratch file in `dir`: a batch whose middle anchor is gone (the other two must still land), a
 // wrapped anchor, a doubled one, a word-start match's continuation indent and an indent carried twice.
 fn selftest(dir: &Path) -> Result<(), String> {
     let f = dir.join("x.md");
@@ -254,7 +247,6 @@ pub fn cli(args: &[String], stdin: &mut dyn std::io::Read, scratch: &Path) -> Re
         );
     }
     let mut input = String::new();
-    // stdin not UTF-8 is the Python's `UnicodeDecodeError`, its message left to the traceback's last line
     let data = stdin
         .read_to_string(&mut input)
         .map_err(|_| "UnicodeDecodeError: stdin is not UTF-8".to_owned())
@@ -265,7 +257,6 @@ pub fn cli(args: &[String], stdin: &mut dyn std::io::Read, scratch: &Path) -> Re
     let edits = match data {
         Ok(d) => match read_edits(&d) {
             Ok(e) => e,
-            // `raise SystemExit(message)`: the message on stderr, exit 1
             Err(why) => return reply(String::new(), format!("{why}\n"), 1),
         },
         Err(why) => return raised("patch", String::new(), "", &why),

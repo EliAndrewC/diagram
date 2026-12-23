@@ -1,8 +1,11 @@
-// The round settles (`apply_edits.Round` and `settle_round`, feature 335's round arbiter, features 375 FR-019, 385 and 399): what the
-// settling needs from before the blocks are applied - the owed fingerprints of the reply's own checks and of the checks before them in the
-// pop-up order, a record-format round's prepass words, the quote-check notes another check's blocks may move - and, after, each unit the
-// blocks alone moved, settled or said to stay owed. The owed tools are the `owed` crate's, asked in process where the Python asked them
-// through `scripts/owed_door.py`; a failure to read or to settle is reported and never stops the edits, as the Python's was.
+// The round settles. Before the blocks are applied it reads what the settling needs:
+//
+// - the owed fingerprints of the reply's own checks, and of the checks before them in the pop-up order;
+// - for a record-format round, the words its prepass raises;
+// - the quote-check notes that another check's blocks may move.
+//
+// After they are in, each unit that the blocks alone moved is settled or said to stay owed. A failure to read or to settle is
+// reported and never stops the edits.
 
 use std::collections::{BTreeMap, HashSet};
 use std::fmt::Write as _;
@@ -17,7 +20,7 @@ use crate::record::owed::answers;
 use crate::record::{modals, owed, units};
 use crate::Reply;
 
-// `Round`: the fingerprints, words and quote-check notes read before the blocks.
+// What a round read before its blocks were applied.
 struct Round {
     checks: Vec<String>,
     earlier: Vec<String>,
@@ -25,14 +28,16 @@ struct Round {
     words: BTreeMap<String, HashSet<String>>,
     quotes: BTreeMap<String, (String, String)>,
     quote_owed: HashSet<String>,
-    // The round has a wording EDIT (451 T188): the units of every check are read, and one that only its wording EDITs moved and that
-    // was answered before them settles, so a wording finding re-owes nothing and cascades to nothing, whatever else the reply holds.
+    // The round has a wording EDIT, so the units of every check are read. One that only its wording EDITs moved, and that was
+    // answered before them, settles, so that a wording finding does not owe other checks again. Quote-check is the exception:
+    // its unit is owed again where the quotation or the claim itself changed.
     wide: bool,
-    // Its factual EDITs, applied after the wording ones where it has both, so `mid` (every fingerprint between the two passes) tells a
-    // unit only wording moved (`mid` = after) from one a factual EDIT moved.
+    // The numbers of its factual EDITs. Where a round has both kinds these are applied after the wording ones, and `mid`
+    // holds every fingerprint between the two passes: a unit whose `mid` equals its last fingerprint was moved by wording
+    // alone.
     factual: HashSet<usize>,
     mid: Option<BTreeMap<String, String>>,
-    // Every EDIT it applies is a punctuation variant (477 T123): a quotation it moved moved by those marks alone, so a quote-check
+    // Every EDIT it applies only swaps punctuation variants, so a quotation it moved has kept its words, and a quote-check
     // unit answered before it settles too.
     variants: bool,
 }
@@ -49,9 +54,9 @@ fn plain_mark(c: char) -> char {
     }
 }
 
-// Whether `new` differs from `old` only in punctuation marks swapped for a variant of the same mark (、 for ，, 。 for ．): it moves
-// no word a check reads, so it is no fact (477 T123: source-reader's three commas on 0359 re-owed four checks). A mark added, cut or
-// turned into another mark (a comma into a stop) is no variant, and stays a fact.
+// Whether `new` differs from `old` only in punctuation marks swapped for a variant of the same mark (、 for ，, 。 for ．). Such an
+// edit moves no word a check reads, so it is no fact and owes no other check. A mark added, cut or turned into another mark (a
+// comma into a stop) is no variant and stays a fact.
 pub(super) fn punctuation_variant(old: &str, new: &str) -> bool {
     old != new
         && old.chars().count() == new.chars().count()
@@ -61,8 +66,8 @@ pub(super) fn punctuation_variant(old: &str, new: &str) -> bool {
         })
 }
 
-// The numbers of `found`'s EDITs not held back that fix a fact by the reply's checks (451 T188): with no check named, every one, as
-// an untold category is; a punctuation variant's never (477 T123).
+// The numbers of `found`'s EDITs, less those skipped, that fix a fact by the reply's checks. With no check named every one
+// counts, as an unknown category does. A punctuation variant never counts where a check is named.
 fn factual_blocks(checks: &[String], found: &[Block], skip: &HashSet<usize>) -> HashSet<usize> {
     found
         .iter()
@@ -80,7 +85,7 @@ fn factual_blocks(checks: &[String], found: &[Block], skip: &HashSet<usize>) -> 
         .collect()
 }
 
-// Every owed unit's fingerprint, whatever its check (a wide round, 451 T188).
+// Every owed unit's fingerprint, whatever its check.
 fn every_fingerprint(root: &Path) -> Result<BTreeMap<String, String>, String> {
     Ok(owed::units(root, None, None, &owed::FAMILIES, "")?
         .into_iter()
@@ -92,7 +97,7 @@ fn fingerprints(root: &Path, checks: &[String]) -> Result<BTreeMap<String, Strin
     Ok(owed::fingerprints(root, checks)?.into_iter().collect())
 }
 
-// `quote_notes`: every note of `questions` as its quote-check slug, with its fingerprint and quotation key, in the tree now.
+// Every note of `questions` as its quote-check slug, with its fingerprint and quotation key, in the tree now.
 fn quote_notes(
     root: &Path,
     questions: &HashSet<String>,
@@ -137,8 +142,8 @@ impl Round {
         };
         let all: Vec<String> = checks.iter().chain(&earlier).cloned().collect();
         let reads_quotes = !checks.is_empty() && !checks.iter().any(|c| c == "quote-check");
-        // one reading of what is owed for the round's checks and, where the quote-check notes are read below, for quote-check too: each
-        // reading is nine git processes, and a record-format round asked twice (feature 449 T167)
+        // The round's checks and quote-check, where its notes are read below, are asked in one reading of what is owed,
+        // because each reading runs nine git processes.
         let mut asked = all.clone();
         if reads_quotes {
             asked.push("quote-check".to_owned());
@@ -194,7 +199,8 @@ impl Round {
         self.checks.join("/")
     }
 
-    // `settle_quotes`: each quote-check note this run's blocks moved, settled where its quotation and claim stand as before.
+    // Each quote-check note this run's blocks moved. It settles where its quotation and claim stand as before, or where only
+    // punctuation variants were swapped, unless it was already owed and unanswered.
     fn settle_quotes(&self, root: &Path, store: &Path) -> Result<Vec<String>, String> {
         let questions: HashSet<String> = self
             .quotes
@@ -239,10 +245,10 @@ impl Round {
         Ok(out)
     }
 
-    // `settle`: each owed unit the blocks alone moved, answered or pending; a record-format unit raising a new word stays owed.
+    // Each owed unit the blocks alone moved, settled with its answer or left for `make record-checked` to record. A
+    // record-format unit whose prepass raises a new word stays owed.
     fn settle(&self, root: &Rooted) -> Result<Vec<String>, String> {
         let all: Vec<String> = self.checks.iter().chain(&self.earlier).cloned().collect();
-        // run only for a round that names its checks (`run`), so the Python's `if self.checks else {}` has no other side here
         let after = if self.wide {
             every_fingerprint(root)?
         } else {
@@ -257,8 +263,8 @@ impl Round {
             }
             let (check, q) = slug.split_once(':').unwrap_or((slug, ""));
             if !all.iter().any(|c| c == check) {
-                // another check's unit, read only by a wording round: settled where it was answered (quote-check's are the
-                // quotation's, ruled by `settle_quotes`)
+                // Another check's unit, read only by a round with a wording EDIT, settles where it was answered
+                // before. Quote-check's units go by their quotation, in `settle_quotes`.
                 let only_wording = self.mid.as_ref().is_none_or(|m| m.get(slug) == Some(fp));
                 if check != "quote-check"
                     && only_wording
@@ -301,14 +307,13 @@ impl Round {
             out.push(format!("  {slug}: {how}"));
         }
         if !self.quotes.is_empty() {
-            // the store settle already found, not asked of git again (feature 449 T167)
             out.extend(self.settle_quotes(root, &store)?);
         }
         Ok(out)
     }
 }
 
-// The kind and words of a failure, as `{type(e).__name__}: {e}` named it (the words the Rust's, `ask:449-T066-json-message`).
+// A failure's words with a kind before them (`<kind>: <words>`), `ValueError` where they name none.
 pub(super) fn named(e: &str) -> String {
     if e.split_once(": ")
         .is_some_and(|(k, _)| !k.is_empty() && k.chars().all(char::is_alphanumeric))
@@ -319,8 +324,8 @@ pub(super) fn named(e: &str) -> String {
     }
 }
 
-// The blocks applied for a round: in one pass, or for a mixed round its wording EDITs (and GLOSSARY blocks) first, every fingerprint
-// read into `mid`, then its factual ones (451 T188).
+// The blocks applied for a round, in one pass. A round with both wording and factual EDITs takes two: the wording ones and the
+// GLOSSARY blocks, then every fingerprint read into `mid`, then the factual ones.
 fn apply_round(
     root: &Rooted,
     found: &[Block],
@@ -350,7 +355,8 @@ fn apply_round(
     Ok(a.plus(&b))
 }
 
-// `main` from the blocks on: the hand-applied pass, the blocks applied inside the settling, the tally.
+// Everything after the report is parsed: the edits already applied by hand put back, the blocks applied, the round settled, the
+// tally.
 pub(super) fn run(
     root: &Rooted,
     report: &str,
@@ -365,7 +371,8 @@ pub(super) fn run(
         stderr: e + "\n",
         code: 1,
     };
-    // an EDIT putting back what an earlier round replaced is refused before anything is applied (451 T190), and is no block of the round
+    // an EDIT that puts back what an earlier round replaced is refused before anything is applied, and counts as no block of
+    // the round
     let refused = super::settled::refusals(root, report, found, skip);
     let held: HashSet<usize> = skip.iter().chain(refused.keys()).copied().collect();
     let skip = &held;

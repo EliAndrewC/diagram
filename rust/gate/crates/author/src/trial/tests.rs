@@ -19,7 +19,7 @@ const TEMPLATE: &str = "# Trial [N]\n\n**Form**: trial\n**Created**: [DATE]\n**A
 fn a_trial_claims_its_number_and_writes_its_brief() {
     let dir = scratch("trial-start");
     let m = resolved(&dir);
-    // 476 T77: a tree of the develop branch layout, under the main checkout's .worktrees/ (no session clone under .clones/)
+    // a tree of the develop branch layout, under the main checkout's .worktrees/
     git(&m, &["init", "-q", "-b", "main"]);
     git(&m, &["config", "user.email", "t@t"]);
     git(&m, &["config", "user.name", "t"]);
@@ -67,7 +67,7 @@ fn a_trial_claims_its_number_and_writes_its_brief() {
     for bad in [&[][..], &[" "], &["a", "b"]] {
         assert_eq!(start_cli(&words(bad), &tree, "").code, 2);
     }
-    // no template: the claim stands and the brief raised
+    // no template: the claim stands and writing the brief fails
     std::fs::remove_file(&tmpl).unwrap();
     let raised = start_cli(&words(&["no-template"]), &tree, "");
     assert_eq!(raised.code, 1);
@@ -115,7 +115,7 @@ fn a_trial_review_bundles_the_brief_and_says_how_to_read_it() {
     assert!(manifest.ends_with(
         "## Files\n\n- `spec.md`\n- `request.md`\n- `research/a.md`\n- `research/b.json`\n"
     ));
-    // a split request is bundled whole, its parts read back in (477 T294)
+    // a split request is bundled whole, its parts read back in
     put(
         &root,
         "specs/441-stopped/request.md",
@@ -152,11 +152,11 @@ fn a_trial_review_bundles_the_brief_and_says_how_to_read_it() {
         assert!(r.stderr.contains(says), "{n}: {}", r.stderr);
     }
     assert_eq!(review_cli(&[], &root, &check).code, 2);
-    // a superscript passes `isdigit` and `int()` raised on it
+    // a superscript is a digit to Unicode and no number
     assert!(review("\u{b2}")
         .stderr
         .contains("invalid literal for int() with base 10: '\u{b2}'"));
-    // a brief that is not UTF-8, and a bundle that cannot be made: both raise
+    // a brief that is not UTF-8, and a bundle that cannot be made: both are errors
     std::fs::write(root.join("specs/450-plain/spec.md"), [0xff]).unwrap();
     assert_eq!(review("450").code, 1);
     std::fs::remove_dir_all(check.join("trial-review-447")).unwrap();

@@ -1,4 +1,4 @@
-// The research record's small tools (feature 449 T79, from `canon.py`, `money_conversions.py` and `found.py`): `l7r-gate record ...`.
+// The research record's small tools, and the dispatch of every `l7r-gate record <verb>`.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -102,7 +102,7 @@ fn canon_search(terms: &[String], files: &[PathBuf]) -> HashMap<String, Vec<Stri
     hits
 }
 
-// `record canon "a|b|c"`: every term of a claim, in one pass over the GM's canon (feature 250 D16).
+// `record canon "a|b|c"`: every term of a claim, in one pass over the canon.
 fn canon(args: &[String], roots: &[PathBuf]) -> Reply {
     let terms: Vec<String> = args
         .first()
@@ -137,7 +137,7 @@ fn canon(args: &[String], roots: &[PathBuf]) -> Reply {
     reply(out, String::new(), 0)
 }
 
-// `record money-conversions [--check]`: the record's byte-for-byte copy of gm-assistant's money table (feature 413 FR-001).
+// `record money-conversions [--check]`: the record's byte-for-byte copy of gm-assistant's money table.
 fn money(args: &[String], source: &Path, root: &Path) -> Reply {
     let Ok(fresh) = std::fs::read(source) else {
         return reply(format!("money-conversions: gm-assistant's table is not here ({}) - nothing to compare; the record builds from {MONEY_COPY}\n", source.display()), String::new(), 0);
@@ -187,12 +187,12 @@ fn is_task(task: &str) -> bool {
         .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
 }
 
-// The no-defect settlement's form, which each of its refusals prints (449 T269).
+// The no-defect settlement's form, which each of its refusals prints.
 const NO_DEFECT_FORM: &str =
     "WHY=\"not a defect (docs/process/feature-work/part-2.md): <the checker> ruled <the ruling the finding states>\"";
 // The file holding the rule on what a defect is, which the form names.
 const RULE: &str = "docs/process/feature-work/part-2.md";
-// A finding's own words that rule it no defect (449 T269: row 140's "so this is no defect and needs no fix").
+// A finding's own words that rule it no defect.
 const RULED: [&str; 3] = ["no defect", "not a defect", "needs no fix"];
 
 // Close the numbered rows (1-based, file order): filed as `task`, or settled with `why`, refusing a row already closed.
@@ -219,12 +219,9 @@ pub fn close_rows(
     if !task.is_empty() && !is_task(task) {
         return Err(format!("--task names a task id - T61, or 385 T12 / 405 T17 (the GM's routing names those two features only) - not '{task}'"));
     }
-    // SETTLED ONLY WHERE IT NO LONGER HOLDS (the plan review of 405 D36): a finding that still holds is filed as a task (FR-002) - OR
-    // WHERE ITS CHECKER RULED IT NO DEFECT (449 T269, `docs/process/feature-work/part-2.md`: a defect is a wrong outcome, not a difference): 449's row 140, an
-    // impl-drift finding whose own words rule its parcel "within about, so this is no defect", could be neither filed nor settled. The
-    // ruling is the checker's, never the closer's: only a row whose finding states it settles so (a reply quoted in the reason is the
-    // closer's words, the MODE 4 review of 449 T269, round 1). Measured
-    // 2026-11-22: 1 of the 1,266 open rows of every feature's found.jsonl carried such a ruling.
+    // A finding is settled only where it no longer holds, since one that still holds is filed as a task, or where its checker
+    // ruled it no defect: that one could otherwise be neither filed nor settled. The ruling is the checker's and never the
+    // closer's, so the finding itself must state it; a reply quoted in the reason is the closer's words.
     let lower = why.to_lowercase();
     let long = why.split_whitespace().count() >= 6;
     let measured = lower.starts_with("no longer holds") && long;
@@ -295,7 +292,7 @@ fn found_list(rows: &[Value], path: &Path) -> String {
     out
 }
 
-// `record found list|close --feature <dir> ...`: a feature's findings, each `open` until filed as a task or settled (feature 405 T29).
+// `record found list|close --feature <dir> ...`: a feature's findings, each `open` until filed as a task or settled.
 fn found(args: &[String]) -> Reply {
     let (verb, feature) = (
         args.first().map_or("", String::as_str),
@@ -319,8 +316,8 @@ fn found(args: &[String]) -> Reply {
         );
     };
     if verb == "list" {
-        // the notes a check listed and did not file, kept beside the rows (451 T229): counted here, so a session listing a feature's
-        // findings meets them, never among the open rows
+        // The notes a check listed and did not file are counted here, so that a session listing a feature's findings
+        // meets them, but never among the open rows.
         let noted = path.with_file_name("noted.jsonl");
         let mut said = found_list(&rows, &path);
         if let Ok(text) = std::fs::read_to_string(&noted) {
@@ -366,12 +363,13 @@ fn found(args: &[String]) -> Reply {
     )
 }
 
-// The record's site and its small tools (feature 449 T148): each the research crate's command, run in the repository `tree` from `cwd`.
+// The record's site and its small tools: each is the research crate's command, run in the repository `tree` from `cwd`.
 fn site_tools(verb: &str, rest: &[String], cwd: &Path, tree: &Path) -> Reply {
     use l7r_gate_research::tools;
     tools::reply(match verb {
         "site" => tools::site::run(rest, tree, cwd),
-        // the stamp keys the build's own code: this program, as the generation cache's key is its binary (`ask:449-phase4-slices` Q8)
+        // the stamp covers the code that builds the site, which is this program, so a new build of it makes the site
+        // stale
         "site-stale" => tools::site::stale(
             rest,
             &std::env::current_exe()
@@ -390,7 +388,7 @@ fn site_tools(verb: &str, rest: &[String], cwd: &Path, tree: &Path) -> Reply {
     })
 }
 
-// `l7r-gate record canon | money-conversions | found ...`.
+// Every `l7r-gate record <verb>`, sent to the module or the crate that holds it.
 pub fn cli(args: &[String]) -> Reply {
     let rest = args.get(1..).unwrap_or(&[]);
     match args.first().map(String::as_str) {
@@ -408,7 +406,6 @@ pub fn cli(args: &[String]) -> Reply {
             leaves::cli(verb, rest, &mut std::io::stdin(), &current_dir())
         }
         Some("record-owed") => owed::cli(rest),
-        // feature 449 T149 (phase 4's S6): `entry_owed.py`'s command line and `open_questions.py`, the registry's readers
         Some("entry-owed") => l7r_gate_owed::record::entry::cli(rest),
         Some("open-questions") => l7r_gate_registry::open_questions::cli(rest),
         Some("modal-owed") => modals::cli(rest),
@@ -416,7 +413,6 @@ pub fn cli(args: &[String]) -> Reply {
         Some("modal-triage") => triage::cli(rest),
         Some("merge-answers") => merge_answers::cli(rest),
         Some("check-bundle") => bundle::check::cli(rest),
-        // feature 449 T145 (phase 4's S2): the eight record tools of T81's cut
         Some("quote-verbatim") => helpers::quote_verbatim(rest, &current_dir()),
         Some("record-prepass") => helpers::record_prepass(rest, &current_dir()),
         Some("style-prepass") => helpers::style_prepass(rest, &current_dir()),
@@ -426,15 +422,12 @@ pub fn cli(args: &[String]) -> Reply {
         Some("sources") => sources::cli(rest, &current_dir()),
         Some("attempts") => sources::attempts_cli(rest, &current_dir()),
         Some("modal-bundle") => bundle::modal::cli(rest),
-        // feature 449 T146 (phase 4's S3a): `archive.py`'s commands and the doors its Python importers forward through
         Some("archive") => l7r_gate_archive::cli::cli(rest, &current_dir()),
         Some("uncited") => {
             l7r_gate_uncited::cli::cli(rest, &current_dir(), &reserve::reserve_uncited)
         }
-        // feature 449 T138 (phase 4's S4): `semantic_index.py`'s two commands and `research_search.py`
         Some("semantic") => l7r_gate_semantic::cli::cli(rest, &current_dir()),
         Some("search") => l7r_gate_semantic::cli::search_cli(rest, &current_dir()),
-        // feature 449 T148 (phase 4's S5): the record's site and its small tools, the research crate's, and `memo_check.py`'s two checks
         Some(
             verb @ ("site"
             | "site-stale"
