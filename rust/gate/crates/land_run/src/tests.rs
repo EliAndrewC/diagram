@@ -133,6 +133,7 @@ fn a_first_pass_alone_runs_no_gate_and_ticks_nothing() {
     assert!(fx.said().1.contains("land: refused before anything ran"));
 }
 
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits.
 #[test]
 fn a_claims_round_owed_runs_beside_the_gate_and_its_wait_can_stop_the_landing() {
     let fx = fx("land-claims-owed");

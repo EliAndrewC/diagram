@@ -2,8 +2,9 @@
 
 - **Weighed**: what a dispatch with no model meets: a hook that fills in `opus`; the same, with `sonnet` for the read-only built-in types;
   a written rule alone; or a refusal that prints the rule for choosing. The GM's choice (252, `request.md`).
-- **Taken**: the refusal (`undecided_refused`), with `sonnet` for reading (`reading_names_sonnet`) and, until 451 T216, `opus` named for
-  judging; any named model passed. A fork passes (`fork_passes`). No escape: the compliant dispatch is one field away.
+- **Taken**: the refusal (`undecided_refused`), with `sonnet` for reading, and `haiku` for a plain page description alone, as 251's
+  research R7 measured the same day (`reading_names_sonnet`) and, until 451 T216, `opus` named for judging; any named model passed. A fork
+  passes (`fork_passes`). No escape: the compliant dispatch is one field away.
 - **Rejected**: the two defaults, which decide without knowing whether the agent will read or judge; the written rule alone, under which the
   62 runs on Fable had happened; a refused fork, since the harness discards a model on one.
 - **Reopens**: the harness lets a dispatch say in a field of its own that the session's model is meant.
@@ -15,9 +16,9 @@
   Open was how a caller says so. The task line would have refused only a named `opus` or `fable` that is not the session's.
 - **Taken**: no `model` and a marked line (`judging_inherits_session`); every name but `sonnet` and `haiku` refused, the session's own
   included (`other_names_refused`), stricter than the task line (451 T216's plan section, Decision (b)); a script's calls the same
-  (`scripts_held_alike`), which until then had only to name some model. The line's reason must meet the floor and the refusal's own
-  placeholder pasted back is refused (`judging_inherits_session`); a script's model is read from the call's options only
-  (`scripts_held_alike`).
+  (`scripts_held_alike`), which until then had only to name some model. The line's reason must meet the floor of every guard's escape, two
+  words and eight characters (`GUARD_ESCAPE_STATES_REASON`, the GM, 2026-08-30) and the refusal's own placeholder pasted back is refused
+  (`judging_inherits_session`); a script's model is read from the call's options only (`scripts_held_alike`).
 - **Rejected**: the marker in the description's head or the prompt's first line, both read for the task a dispatch serves; an unmarked
   dispatch let through, which puts reading work back on the session's model; a list of refused names in place of allowed ones, which
   passes the next alias unread.
@@ -42,7 +43,7 @@
 - **Taken**: the guard reads the file (`file_decides_defined_type`). A `builder` with no model was probed on an Opus session, which was
   also the default and so showed no switch, then on a Sonnet session with the default still Opus: it ran Sonnet.
 - **Rejected**: a reading tier let through on `builder`, which does no reading-only work; the check of the agent files' own list of such
-  types, which the guard's crate does not build on; `model: inherit` pinned in the builder's file,
+  types, which the guard's crate does not build on (both in commit `f9bcca78be`'s Decisions); `model: inherit` pinned in the builder's file,
   which the task line offered: why it was not chosen is unexplained, no source recording a reason.
 - **Reopens**: a harness that stops running such a file on the session's model.
 
@@ -54,7 +55,8 @@
 - **Taken**: `builder` passes in a script with no model and is refused with one, as an Agent dispatch of it is (`scripts_held_alike`,
   `file_decides_defined_type`), and only while its file pins no model; a builder file that pins one is refused as any other defined type is.
 - **Rejected**: a script's builder left on an ad-hoc type, which left a marked builder no correct way to be sent; any other defined type
-  admitted, since `builder` is the one defined type with no check guards (bundle, owed, round caps) that a script would skip.
+  admitted, since `builder` is the one defined type with no check guards (bundle, owed, round caps) that a script would skip
+  (commit `4ef30d6c92`'s Decisions).
 - **Reopens**: another defined type that pins no model and is to be sent from a script.
 
 ## 2026-12-16: the line read behind an escaped line break (485 T145)
