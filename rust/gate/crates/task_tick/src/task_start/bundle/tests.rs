@@ -1,5 +1,5 @@
-// `make task-start T=a,b,c` (451 T141): the bundle marked under its first task with every member listed, each start logged with the
-// first task's last, every member's refusal asked before anything is written.
+// `make task-start T=a,b,c`: the bundle marked under its first task with every member listed, each start logged with the first task's last,
+// every member's refusal asked before anything is written.
 
 use l7r_gate_core::ci::fixtures::put;
 
@@ -137,8 +137,8 @@ fn a_bundle_with_no_plan_starts_and_one_with_no_performance_work_waits_for_it() 
     assert_eq!(with_it.code, 0, "{}", with_it.stderr);
 }
 
-// 451 T141, kept by 461 T104's plan review (round 1): the policy is asked of EACH member - a member of no class waits on the pick
-// though another member is performance work - and a bundle holding the pick starts with it.
+// The policy is asked of each member, so a member of no class waits on the pick though another member is performance work; and a bundle
+// holding the pick starts with it.
 #[test]
 fn performance_first_is_asked_of_each_member_the_waiting_task_counted_started_when_it_is_one() {
     let dir = repo("start-bundle-perf-each");

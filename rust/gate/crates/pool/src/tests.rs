@@ -89,8 +89,8 @@ fn counts_prints_a_trees_work_and_writes_nothing() {
     assert!(err.contains("no tree nowhere"));
 }
 
-// `map` with a name no map bears refuses before any engine is asked; the review gate's question answers no for a map with no cache,
-// a frozen exhibit and a name no map bears (feature 449 T221).
+// `map` with a name no map bears refuses before any engine is asked; [`super::is_current`] answers no for a map with no cache, a frozen
+// exhibit and a name no map bears.
 #[test]
 fn map_refuses_an_unknown_name_and_is_current_answers_no_without_a_cache() {
     let root = fixture("cli-map");
@@ -101,8 +101,8 @@ fn map_refuses_an_unknown_name_and_is_current_answers_no_without_a_cache() {
     }
 }
 
-// `counts pool` (a counting build): the second of two runs back to back, every map served - the derivation's all-hit run, nothing hashed;
-// a map the second run did not serve is named; a cache that cannot be written is the error.
+// `counts pool` (a counting build): the second of two runs back to back, every map served and no file hashed; a map the second run did not
+// serve is named; a cache that cannot be written is the error.
 #[cfg(feature = "counters")]
 #[test]
 fn counts_on_the_pool_are_the_second_runs_and_name_what_it_did_not_serve() {
@@ -138,9 +138,8 @@ fn counts_on_the_pool_are_the_second_runs_and_name_what_it_did_not_serve() {
     );
 }
 
-// `Currency` (449 T231): many maps asked in one process name each engine's binary once - the launcher started once an engine, where
-// `is_current` starts it for every map - and answer as `is_current` does: a drawn hamlet and compound current, an edited one not, a
-// frozen exhibit and a name no map bears never.
+// `Currency` asked of many maps names each engine's binary once, and answers as `is_current` does: a drawn hamlet and compound are current,
+// an edited one is not, and a frozen exhibit or a name no map bears never is.
 #[test]
 fn currency_asks_each_engine_once_and_answers_as_is_current() {
     use crate::cache::engine::{Binaries, Engine};
@@ -172,7 +171,7 @@ fn currency_asks_each_engine_once_and_answers_as_is_current() {
     assert!(!c.of("c"));
 }
 
-// `drawn-from` prints the paths given that a live map's drawing is drawn from, a line each, and nothing for none (462 T590).
+// `drawn-from` prints the paths given that a live map's drawing is drawn from, a line each, and nothing where there are none.
 #[test]
 fn drawn_from_names_the_paths_a_drawing_reads() {
     let root = std::path::Path::new(".");

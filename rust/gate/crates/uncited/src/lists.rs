@@ -1,8 +1,6 @@
-// THE ONE WRITER of the uncited filter's own lists (feature 449 T147; FR-003, one live writer per shared file): `research/not-kept.jsonl`,
-// feature 312's kept list and its import check - appended under the sources ledger's lock, so two agents of one session never interleave
-// half lines, each URL checked against the blocked list first; and the kept list's rewrites, [`unkeep`] and [`requeue`]. The attempts
-// log is the guard's `l7r_records::attempts`, its own writer; the not-kept line of a pre-hold capture drops its manifest row through the
-// archive's manifest ([`not_kept`]).
+// The one writer of the filter's three lists: `research/not-kept.jsonl`, the kept list and the import check. They have one writer so
+// that every line is added the same way: under the sources ledger's lock, so that two agents never interleave half lines, and only
+// once its URL has passed the blocked list. The attempts log has a writer of its own, `l7r_records::attempts`.
 
 use std::io::Write as _;
 use std::path::Path;
@@ -17,10 +15,10 @@ use crate::{
     NOT_KEPT, REASONS,
 };
 
-// `line`: one not-kept line, its reasons from [`REASONS`] (at least one) and its access state from [`ACCESS`].
+// One line of the not-kept list: `raw` is the URL as it was read, and `url` its normalized form.
 //
 // # Errors
-// A reason or an access state the vocabulary lacks (`ValueError`).
+// No reason, or a reason or an access state that [`REASONS`] or [`ACCESS`] lacks (`ValueError`).
 pub fn line(url: &str, reasons: &[String], basis: &str, note: &str, access: &str) -> Result<Value> {
     if reasons.is_empty() || reasons.iter().any(|r| !REASONS.contains(&r.as_str())) {
         return Err(Error::new(
@@ -56,7 +54,7 @@ pub fn line(url: &str, reasons: &[String], basis: &str, note: &str, access: &str
     Ok(Value::Object(x))
 }
 
-// `line.get("raw") or line["url"]`.
+// The URL as it was read, or its normalized form where the line does not have that.
 fn url_of(x: &Value) -> Result<String> {
     match x.get("raw").filter(|v| truthy(v)) {
         Some(v) => Ok(py_str(v)),
@@ -67,10 +65,10 @@ fn url_of(x: &Value) -> Result<String> {
     }
 }
 
-// Append to one of the filter's lists (`rel`, under the record's base), under the ledger's kind of lock; a blocked URL refused first.
+// Appends to one of the filter's lists, `rel` under the record's base. Where one URL is blocked, none of the lines is written.
 //
 // # Errors
-// A blocked URL, a line with no URL, the lock or the write.
+// A blocked URL, a line with no URL, the attempts log given as `rel`, the lock or the write.
 pub fn write(root: &Path, lines: &[Value], rel: &str) -> Result<()> {
     if rel == l7r_records::attempts::LOG {
         return Err(Error::new(
@@ -84,7 +82,7 @@ pub fn write(root: &Path, lines: &[Value], rel: &str) -> Result<()> {
     for x in lines {
         consulted::check(&url_of(x)?, "the attempts log", &record_dir(root))?;
     }
-    // a feature's file read where its feature stands (498 T03)
+    // a list kept in a feature's directory is found where that directory now stands
     let path = l7r_gate_core::spec_dir::resolve(&base(root), rel);
     let up = path.parent().unwrap_or(&path);
     crate::mkdir(up)?;
@@ -98,7 +96,8 @@ pub fn write(root: &Path, lines: &[Value], rel: &str) -> Result<()> {
         .map_err(|e| os_error(&e, &path))
 }
 
-// Written to the not-kept list; FR-010: a pre-hold capture not kept loses its manifest row, its copy staying in the archive's history.
+// Adds lines to the not-kept list. A page that was archived though no key cites it also loses its manifest row; its copy stays in
+// the archive's history.
 //
 // # Errors
 // As [`write`]; a row that will not read or go.
@@ -117,7 +116,7 @@ pub fn not_kept(root: &Path, lines: &[Value]) -> Result<()> {
     Ok(())
 }
 
-// The pages kept, on the kept list.
+// Adds pages to the kept list.
 //
 // # Errors
 // As [`write`].
@@ -129,15 +128,15 @@ pub fn kept(root: &Path, urls: &[String], basis: &str) -> Result<()> {
     write(root, &lines, KEPT)
 }
 
-// `x[k]` of a list's line.
+// A field of a list's line, as text.
 //
 // # Errors
-// As the Python's subscript raised.
+// The line is no mapping, or lacks the field.
 pub fn field(x: &Value, k: &str) -> Result<String> {
     l7r_gate_archive::ops::field(x, k)
 }
 
-// A list's lines (`at.read`: each line that parses, of any type).
+// A list's lines, of any JSON type; one that does not parse is passed over.
 //
 // # Errors
 // A file that is not UTF-8.
@@ -146,9 +145,9 @@ pub fn read(root: &Path, rel: &str) -> Result<Vec<Value>> {
     Ok(l7r_records::attempts::read(root, &rel)?)
 }
 
-// A kept page judged again NOT-KEPT (a duplicate found later, a page the filter kept in error): its line leaves the kept list and a
-// not-kept line records why. An entry written for it is retired by `merge`, not here. The kept list is rewritten before the not-kept
-// line is checked, as the Python did.
+// Moves a page from the kept list to the not-kept list, where it turns out to be a duplicate or to have been kept in error. An
+// entry written for it stays; it is `merge` that retires one. The page leaves the kept list before the new line's reasons are
+// checked, so a reason that is refused leaves it on neither list.
 //
 // # Errors
 // A page not on the kept list (`ValueError`), the lock, the write, the line.
@@ -171,7 +170,7 @@ pub fn unkeep(root: &Path, raw: &str, reasons: &[String], basis: &str, note: &st
     write(root, &[line(raw, reasons, basis, note, "")?], NOT_KEPT)
 }
 
-// The kept and not-kept lines of a work dropped (`requeue`'s rewrite), whether any went.
+// Takes every kept and not-kept line of a work off the lists, and says whether there was one.
 //
 // # Errors
 // The lock, a line that is not JSON or has no URL, the write.
@@ -200,7 +199,7 @@ pub fn drop_verdicts(root: &Path, raw: &str) -> Result<bool> {
     Ok(hit)
 }
 
-// `{x["url"] for x in lines}`.
+// The normalized URLs of a list's lines.
 //
 // # Errors
 // A line with no URL.
@@ -208,10 +207,10 @@ pub fn urls_of(lines: &[Value]) -> Result<std::collections::HashSet<String>> {
     lines.iter().map(|x| field(x, "url")).collect()
 }
 
-// `x.get(k)` of a line that may not be a mapping (`AttributeError` as the Python's `.get` raised).
+// A field of a line that may not be a mapping.
 //
 // # Errors
-// The line is no mapping.
+// The line is no mapping (`AttributeError`).
 pub fn get<'v>(x: &'v Value, k: &str) -> Result<Option<&'v Value>> {
     match x {
         Value::Object(m) => Ok(m.get(k)),

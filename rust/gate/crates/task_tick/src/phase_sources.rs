@@ -1,20 +1,16 @@
-// The old code of a stage being rebuilt, held off-limits while its task runs (feature 444, the GM 2026-10-30); `gates/phase_sources.py`,
-// ported by feature 449 T131. This is the one writer of `<git common dir>/phase-sources.json`, which the guard's `phase_source_hooks`
-// reads.
+// The old code of a stage being rebuilt, held off-limits while its task runs. This is the one writer of `<git common
+// dir>/phase-sources.json`, which the guard's `phase_source_hooks` reads.
 //
-// WHY (the GM, 2026-10-30): "a big part of the goal for the rewrite is that we are not trying to re-implement the same algorithms,
-// because the old algorithms were computationally inefficient ... My biggest fear with this ... is that ... you would just end up
-// re-implementing the same bad algorithms." A phase task (a `tasks.md` block carrying `phase: <stage>`) rebuilds its stage in Rust from
-// the stage's greenfield derivation (feature 444 FR-015, FR-017). So `make task-start` on such a task records the stage's old modules
-// here, and the guard refuses a read of them until the task is ticked; `make phase-read FILE= WHY=` (`l7r-gate phase-read allow <file>
-// <why>`, the usage text naming `phase_sources.py` byte for byte) lets one file be read for ten minutes, the reason logged.
+// A phase task (a `tasks.md` block with a `phase: <stage>` line) rebuilds its stage from the stage's own derivation. The old algorithms
+// were computationally inefficient, and a builder who reads them is likely to write the same ones again. So `make task-start` on such a
+// task records the stage's old modules here, and the guard refuses a read of them until the task is ticked. `make phase-read FILE= WHY=`
+// lets one file be read for ten minutes, the reason logged.
 //
-// THE OLD CODE: the stage's Python and every module defining a function its counters name in the newest `make work-budget` run (the
-// work budget's `stage_sources`, asked in process where the Python ran `work-budget-bundle --sources`), and any path or glob the task
-// block names on an `old-code:` line, matched as `Path.glob` matches it.
+// The old code is the stage's Python, every module defining a function its counters name in the newest `make work-budget` run (both from
+// the work budget's `stage_sources`), and any path or glob the task block names on an `old-code:` line, matched as Python's `Path.glob`
+// matches it.
 //
-// THE DERIVATION (T204): the block's `derivation:` line, else the first derivation its prose cites that is in the checkout, kept in
-// the state as `derivation` for the guard's refusal to name ('' for none, and the guard then names none).
+// The derivation is kept in the state as `derivation` for the guard's refusal to name; where it is '' the guard names none.
 
 pub(crate) mod glob;
 
@@ -33,8 +29,7 @@ use crate::{common_text, now_secs, raised, read_strict, reply, utc_text, Reply};
 // In the git common directory, beside `active-task`.
 const STATE: &str = "phase-sources.json";
 const ALLOW_MINUTES: u64 = 10;
-// The name the usage log records `make phase-read` under (`usage_log.exited` in the Python, feature 406 T03, D162), which
-// `scripts/tool-registry.json` registers.
+// The name `make phase-read` is recorded under in the usage log (`usage_log`), registered in `scripts/tool-registry.json`.
 const USAGE_LOG_TOOL: &str = "phase_sources";
 
 static PHASE: LazyLock<Regex> = LazyLock::new(|| {
@@ -56,8 +51,8 @@ static DERIVATION: LazyLock<Regex> = LazyLock::new(|| {
 // A derivation the block's prose cites: a path under `specs/` with `derivation` in it, ending `.md`.
 static CITED: LazyLock<Regex> = LazyLock::new(|| re(r"specs/[\w./-]*derivation[\w./-]*\.md"));
 
-// The derivation the phase task's refusal names (T204: the guard named `phases/<stage>_greenfield.derivation.md`, which T202 never
-// had): the block's `derivation:` line as written, else the first derivation its prose cites that is in the checkout, else ''.
+// The derivation the phase task's refusal names: the block's `derivation:` line as written, else the first derivation its prose cites that
+// is in the checkout, else ''.
 fn derivation_of(root: &Path, block: &str) -> String {
     if let Some(line) = DERIVATION
         .captures(block)
@@ -76,11 +71,11 @@ fn derivation_of(root: &Path, block: &str) -> String {
         .to_owned()
 }
 
-// `Path(<common dir>) / STATE`, the common directory read from `root`.
+// The state's file, in the common directory of the repository at `root`.
 //
 // # Errors
 //
-// Git could not say the common directory (463 T96): what it said, never a path relative to the working directory.
+// Git could not say the common directory: what it said, never a path relative to the working directory.
 pub(crate) fn state_path(root: &Path) -> Raise<PathBuf> {
     Ok(PathBuf::from(common_text(root)?).join(STATE))
 }
@@ -109,9 +104,9 @@ pub(crate) fn phase_of(block: &str) -> (String, Vec<String>) {
 
 // The stage's old modules, relative to `root`, sorted.
 fn sources(root: &Path, phase: &str, extra: &[String]) -> Raise<Vec<String>> {
-    // THE OLD CODE IS THE PYTHON (the work budget's `stage_sources` leaves out a Rust phase's `.rs` source, the very code the task
-    // writes, which must stay readable)
-    // each relative to the root as a found path's own, so already in `Path`'s normal form
+    // `stage_sources` leaves out the Rust source of the stage's own function, because that is the very code the task writes and it must
+    // stay readable; a Rust module defining a function the stage's counters name is still listed. Its paths are relative to the root, as
+    // the globs' are made below, so a file named by both is listed once.
     let mut files: Vec<String> =
         l7r_gate_trials::measure::work_budget_bundle::stage_sources(root, phase)?;
     for g in extra {
@@ -131,10 +126,10 @@ fn sources(root: &Path, phase: &str, extra: &[String]) -> Raise<Vec<String>> {
     Ok(files)
 }
 
-// Write the state for a phase task, or clear it for any other; the line `make task-start` prints ('' when none).
+// Write the state for a phase task, or clear it for any other. Returns the line `make task-start` prints, '' when none.
 //
 // # Errors
-// What the Python raised: the stage's sources unreadable, a glob refused, the state not written.
+// The stage's sources could not be read, a glob was refused, or the state could not be written.
 pub fn record(root: &Path, feature: &str, task: &str, block: &str) -> Raise<String> {
     let path = state_path(root)?;
     let (phase, extra) = phase_of(block);
@@ -155,7 +150,7 @@ pub fn record(root: &Path, feature: &str, task: &str, block: &str) -> Raise<Stri
     ))
 }
 
-// `"x" in value` as Python asks it of the state's `files`: a list's items, a string's substrings, an object's keys.
+// Whether the state's `files` holds `rel`, asked as Python's `in` asks it: of a list's items, a string's substrings, an object's keys.
 fn holds(files: Option<&Value>, rel: &str) -> Raise<bool> {
     match files {
         Some(Value::Array(items)) => Ok(items.iter().any(|v| v.as_str() == Some(rel))),
@@ -227,7 +222,8 @@ fn allow(root: &Path, cwd: &Path, file: &str, why: &str, now: u64) -> Raise<(i32
     ))
 }
 
-// `Path.resolve()`: absolute, its symlinks followed as far as the path exists, the rest kept as written.
+// `path` made absolute, its symlinks followed as far as the path exists and the rest kept as written. `canonicalize` alone would fail on a
+// path that does not exist.
 fn resolved(path: &Path) -> PathBuf {
     let mut done = PathBuf::from("/");
     let mut real = true;
@@ -253,8 +249,8 @@ fn resolved(path: &Path) -> PathBuf {
     done
 }
 
-// `l7r-gate phase-read allow <file> <why>` from `cwd`; the run recorded in its repository (`passed`, or `refused` on any other exit),
-// none where it raised, as the Python's `__main__` recorded it.
+// `l7r-gate phase-read allow <file> <why>` from `cwd`. The run is recorded in its repository, `passed`, or `refused` on any other exit; one
+// that raised an error is not recorded.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     let done = if args.len() == 3 && args[0] == "allow" {
@@ -264,6 +260,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
         Ok((
             2,
             String::new(),
+            // the usage text keeps the name of the script this command replaced; tests hold it word for word
             "usage: phase_sources.py allow <file> <why>\n".to_owned(),
         ))
     };

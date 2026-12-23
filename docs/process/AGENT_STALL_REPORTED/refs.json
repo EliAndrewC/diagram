@@ -55,12 +55,16 @@
     }
   ],
   "named_by": [
+    "docs/process/audits/citation-trials/502-T59.md",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
+    "docs/records/measurements/2026-12-23/citation-trials/AGENT_STALL_REPORTED.md",
+    "docs/records/review-ledger/2026-12-59.md",
     "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
     "rust/guard/run_state/src/guards/agent_stall_hooks/tests.rs",
     "scripts/hooks/agent-stall-hooks.sh",
@@ -150,6 +154,30 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_STALL_REPORTED.ack_ends_it"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_STALL_REPORTED.moved_alone_read"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_STALL_REPORTED.pending_listed"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_STALL_REPORTED.stall_reported"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_STALL_REPORTED.stall_shape"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_STALL_REPORTED.watched_midturn"
+    },
     {
       "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
       "rule": "AGENT_STALL_REPORTED.ack_ends_it"

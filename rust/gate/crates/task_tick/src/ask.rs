@@ -1,11 +1,11 @@
-// A tick's ask in the fixture, the tick's and the wording check's tests'.
+// The ask of a tick that the tests of the tick and of the wording check share.
 
 use std::path::Path;
 
 use crate::tests::REASON;
 use crate::tick::Ask;
 
-// A tick's ask in the fixture: the plan gate escaped with a reason, the tools the fixture's own.
+// A tick's ask in the fixture: the plan gate is escaped with a reason, and the tree is the fixture's own.
 pub(crate) fn ask<'a>(root: &'a Path, dir: &'a Path, task: &'a str, note: &'a str) -> Ask<'a> {
     Ask {
         root,
@@ -24,7 +24,7 @@ pub(crate) fn ask<'a>(root: &'a Path, dir: &'a Path, task: &'a str, note: &'a st
     }
 }
 
-// No name set: the fixture's own event log, never a session's.
+// No name is set, so the event log written is the fixture's own and never a session's.
 fn no_env(_: &str) -> Option<String> {
     None
 }

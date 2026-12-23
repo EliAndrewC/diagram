@@ -1,8 +1,12 @@
-// THE FILTER (feature 312 FR-008): the `source-filter` agent over BUNDLES of whole pages (plan D5, plan review 2026-10-02: never a front
-// cut). A bundle closes at about 150,000 characters or 60,000 estimated tokens, whichever comes first - a CJK character is about a token
-// where a Latin one is about a quarter (research.md R3); a page over that goes alone, in parts of 20,000 estimated tokens, each a file the
-// agent reads whole. The agent writes `verdicts.jsonl` beside the bundle's `MANIFEST.md`; [`apply`] refuses a bundle whose verdicts miss
-// an id, carry an unknown reason, or give a NOT-KEPT no reason. The write-ups' drafts (FR-012, plan D9) are bundled the same way.
+// The bundles that the `source-filter` agent judges. Each holds whole pages, never only their openings, because a page may open with
+// modern matter and reach its premodern evidence later.
+//
+// A bundle closes at about [`BUNDLE_CHARS`] or [`BUNDLE_TOKENS`], whichever comes first: a CJK character is about a token and a Latin
+// one about a quarter, so a bundle of CJK pages reaches the token limit first and a Latin one the character limit. A page over either
+// goes alone. A page too long for one file is split into parts that the agent can each read whole ([`split`]).
+//
+// The agent writes `verdicts.jsonl` beside the bundle's `MANIFEST.md`. [`apply`] refuses a bundle whose verdicts miss an id, carry
+// an unknown reason, or give a NOT-KEPT no reason. The pages to write up are bundled the same way ([`draft_bundles`]).
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -23,24 +27,22 @@ use crate::{mkdir, Error, Result, KEPT, REASONS};
 pub const BUNDLE_CHARS: usize = 150_000;
 pub const BUNDLE_TOKENS: usize = 60_000;
 pub const PART_TOKENS: usize = 20_000;
-// The Read tool returns about 60,000 characters of a file; a part longer was read in part (feature 312, 2026-10-02).
+// The agent's Read tool returns about 60,000 characters of a file, so it would read a longer part only in part.
 pub const PART_CHARS: usize = 50_000;
-// A draft bundle's pages, at most.
+// The most pages a draft bundle holds.
 pub const DRAFT_PAGES: usize = 15;
 
-// Where the bundles' contracts live: the gate's own tree (the Python's `HERE.parents[1]`), not the root it runs on.
+// Where the bundles' contracts live: the gate's own tree, not the root it runs on.
 pub struct Contracts {
     pub tree: PathBuf,
 }
 
 impl Contracts {
-    // The `source-filter` contract.
     #[must_use]
     pub fn filter(&self) -> PathBuf {
         self.tree.join(".claude/agents/source-filter.md")
     }
 
-    // The write-up contract.
     #[must_use]
     pub fn writeup(&self) -> PathBuf {
         l7r_gate_core::spec_dir::resolve(
@@ -49,12 +51,12 @@ impl Contracts {
         )
     }
 
-    // The `source-filter` contract without its frontmatter, copied into every bundle as `CONTRACT.md`: a session that has not restarted
-    // since the agent file was added cannot dispatch it by name, and dispatches an ad-hoc Opus agent on the same contract instead
-    // (research.md R2) - which then reads nothing under the repository.
+    // The `source-filter` contract without its frontmatter, which every filter bundle holds as `CONTRACT.md`. A session started before
+    // the agent was defined cannot dispatch it by name, and gives an ordinary agent this copy instead, which then needs to read
+    // nothing under the repository.
     //
     // # Errors
-    // The file will not read, or its frontmatter does not close (the Python's `IndexError`).
+    // The file will not read, or its frontmatter does not close.
     pub fn body(&self) -> Result<String> {
         let text = read_text(&self.filter())?;
         if !text.starts_with("---\n") {
@@ -69,7 +71,7 @@ impl Contracts {
     }
 }
 
-// A page's first non-blank line, stripped, its first 120 characters.
+// A page's title for the manifest: the first 120 characters of its first line that is not blank.
 #[must_use]
 pub fn title_of(text: &str) -> String {
     lines(text)
@@ -79,8 +81,8 @@ pub fn title_of(text: &str) -> String {
         .map_or_else(|| "(no text)".to_owned(), |x| first(x, 120))
 }
 
-// A long page in parts of about `limit` estimated tokens (0: [`PART_TOKENS`]) and at most [`PART_CHARS`] characters, cut at a line where
-// one falls.
+// A page in parts of about `limit` estimated tokens (0 stands for [`PART_TOKENS`]) and at most [`PART_CHARS`] characters. It is cut
+// between lines, and inside one only where that line alone is too long.
 #[must_use]
 pub fn split(text: &str, limit: usize) -> Vec<String> {
     let limit = if limit == 0 { PART_TOKENS } else { limit };
@@ -92,7 +94,7 @@ pub fn split(text: &str, limit: usize) -> Vec<String> {
             parts.push(std::mem::take(&mut cur));
             (n, c) = (0, 0);
         }
-        // one enormous line
+        // a line too long for a part by itself
         while t > limit || chars(&ln) > PART_CHARS {
             let width = (chars(&ln) * limit / t.max(1)).clamp(1, PART_CHARS);
             let at = ln.char_indices().nth(width).map_or(ln.len(), |(i, _)| i);
@@ -109,7 +111,7 @@ pub fn split(text: &str, limit: usize) -> Vec<String> {
     parts
 }
 
-// A page and its text.
+// A page's URL and its text.
 pub type Page = (String, String);
 
 // Pages into bundles: each closes at [`BUNDLE_CHARS`] or [`BUNDLE_TOKENS`]; a page over either goes alone.
@@ -135,7 +137,7 @@ pub fn groups(pages: Vec<Page>) -> Vec<Vec<Page>> {
     out
 }
 
-// `f"{n:,}"`.
+// A number as `1,234,567`.
 #[must_use]
 pub fn commas(n: usize) -> String {
     let digits = n.to_string();
@@ -158,7 +160,6 @@ pub fn manifest_head(name: &str, n: usize) -> String {
     )
 }
 
-// A draft bundle's manifest head.
 #[must_use]
 pub fn draft_head(name: &str, n: usize) -> String {
     format!(
@@ -209,14 +210,15 @@ pub fn write_bundle(d: &Path, pages: &[Item], contracts: &Contracts) -> Result<(
     )
 }
 
-// `urlsplit(url).netloc`, or its `ValueError`.
+// The host in a URL, with any user name and port; an error where the URL will not split.
 fn netloc(url: &str) -> Result<String> {
     l7r_gate_research::verbatim::fetch::urlsplit(url)
         .map(|p| p[1].clone())
         .map_err(|e| Error::new("ValueError", e))
 }
 
-// The set's pages with saved text as filter bundles under `out`, numbered from `start`, the pages by host; returns each bundle's directory.
+// Writes the set's pages that have saved text as filter bundles under `out`, the pages sorted by host and the bundles numbered from
+// `start`. Returns each bundle's directory.
 //
 // # Errors
 // The cache, a URL that will not split, a bundle's write.
@@ -251,7 +253,7 @@ pub fn bundle(
     Ok(dirs)
 }
 
-// `f"{k:0{w}d}"`: a number zero-padded to `w` digits, its sign first.
+// A number padded with zeros to `w` characters, a minus sign counted among them.
 #[must_use]
 pub fn padded(k: i64, w: usize) -> String {
     if k < 0 {
@@ -265,7 +267,7 @@ pub fn padded(k: i64, w: usize) -> String {
     }
 }
 
-// The bundle's verdicts by id, and every problem with them (FR-008's shape).
+// The bundle's verdicts by id, and every problem with them.
 pub type Verdicts = (Vec<(String, Value)>, Vec<String>);
 
 fn ids_of(d: &Path) -> Result<Map<String, Value>> {
@@ -281,7 +283,7 @@ fn ids_of(d: &Path) -> Result<Map<String, Value>> {
     }
 }
 
-// The bundle's verdicts by id (a later line for an id replacing an earlier), and every problem with them (FR-008's shape).
+// The bundle's verdicts by id, and every problem with them. A later line for an id replaces an earlier one.
 //
 // # Errors
 // The ids, a line that is no mapping, a reason list that is not one.
@@ -352,8 +354,8 @@ pub fn read_verdicts(d: &Path) -> Result<Verdicts> {
     Ok((got, problems))
 }
 
-// `not v.get("reasons") or any(r not in REASONS for r in v["reasons"])`, inverted: a list (or a text, read a character at a time, as
-// Python iterates one) of known reasons, at least one.
+// Whether a verdict's reasons are all known ones, at least one. A text is refused though it may name a reason. A mapping whose keys
+// are known reasons passes here, but [`apply`] refuses it.
 fn reasons_ok(reasons: Option<&Value>) -> Result<bool> {
     match reasons {
         None | Some(Value::String(_)) => Ok(false),
@@ -383,8 +385,8 @@ fn refused(d: &Path, problems: &[String]) -> Error {
     )
 }
 
-// A bundle's verdicts written: the not-kept lines and the kept pages; each domain the agent proposes blocking said on `out`, for the GM
-// (only the GM adds a domain, FR-001). Returns the counts `make uncited DO=apply` prints.
+// Writes a bundle's verdicts: the not-kept lines and the kept pages. A domain that the agent proposes to block is only named on
+// `out`, for the GM, since no one else adds a domain to the blocked list. Returns the counts `make uncited DO=apply` prints.
 //
 // # Errors
 // A problem with the verdicts (`ValueError`, every one), the ids, the lists.
@@ -438,7 +440,8 @@ pub fn apply(root: &Path, d: &Path, out: &mut String) -> Result<Value> {
     Ok(json!({"kept": keep.len(), "not-kept": nk.len(), "proposed": proposed.len()}))
 }
 
-// A calibration run against its labels (`answers`: id -> KEEP | NOT-KEPT): per leg, agreed of total.
+// How well a calibration run agrees with its labels (`answers`, from an id to KEEP or NOT-KEPT): for each of the two labels, how many
+// pages have it and on how many of those the verdict agreed.
 //
 // # Errors
 // A problem with the verdicts (`ValueError`), a label that is neither, an id with no verdict (`KeyError`).
@@ -477,7 +480,7 @@ pub fn score(d: &Path, answers: &Value) -> Result<Value> {
     )
 }
 
-// Every tag value with its explanation, from the record's own vocabulary (the source-applicability contract's form).
+// Every tag value with its explanation, from the record's own vocabulary, in the form that a contract lists them.
 //
 // # Errors
 // The vocabulary will not load.
@@ -490,8 +493,8 @@ pub fn vocabulary_block(root: &Path) -> Result<String> {
     ))
 }
 
-// The kept pages with no entry yet as draft bundles under `out`, [`DRAFT_PAGES`] a bundle (within the token budget), each with the
-// drafting contract and the keys already taken.
+// Writes the kept pages that have no entry yet as draft bundles under `out`. Each is within a filter bundle's limits and has at most
+// [`DRAFT_PAGES`] pages, with the drafting contract and the keys already taken.
 //
 // # Errors
 // The lists, the cache, the contracts, the vocabulary, a write.

@@ -1,5 +1,5 @@
-// `l7r-gate set-down` (feature 449 T135, from `set-down.py`): the reason, the one directory, the part B the arbiter has not ruled on,
-// the usage cap, the escape, the row written and what the Python raised.
+// `l7r-gate set-down`: the reason, the one directory, the part B the arbiter has not ruled on, the usage cap, the escape, the row written
+// and what raises.
 
 use std::path::Path;
 
@@ -47,7 +47,7 @@ fn a_set_down_is_recorded_once_its_reason_and_directory_hold() {
     put(&root, "specs/9002-a/x", "");
     put(&root, "specs/9002-b/x", "");
     put(&root, "specs/9003-file", "");
-    // two of one number are named both; a file or nothing is no feature (498 T04: the one lookup's words)
+    // two of one number are named both; a file or nothing is no feature
     for (f, said) in [
         (
             "9002",
@@ -66,7 +66,7 @@ fn a_set_down_is_recorded_once_its_reason_and_directory_hold() {
             (2, format!("set-down: {said}\n").as_str())
         );
     }
-    // an absolute path, which the old glob raised on (exit 1), is no feature's word: refused as the lookup says it (498 T04)
+    // an absolute path is no feature's word: refused as the lookup says it
     let abs = cli_with(
         &words(&["/abs"]),
         &root,
@@ -86,7 +86,7 @@ fn a_set_down_is_recorded_once_its_reason_and_directory_hold() {
         .code,
         1
     );
-    // the set-downs file a directory: its append raised
+    // the set-downs file a directory: its append raises
     std::fs::remove_file(root.join(".git/set-downs.jsonl")).unwrap();
     std::fs::create_dir(root.join(".git/set-downs.jsonl")).unwrap();
     assert_eq!(down(&root, &[]).code, 1);
@@ -151,8 +151,8 @@ fn an_owed_part_b_holds_the_set_down_until_the_arbiter_rules() {
     assert_eq!(down(&root, &[]).code, 0);
 }
 
-// A repository and a usage-cap directory, the session's words naming it: what the cap's tests share (feature 449 T167: one test of
-// them took over FR-008's tenth of a second, each `set-down` asking git three times, so it is three tests, each its own repository).
+// A repository and a usage-cap directory, the session's words naming it: what the cap's tests share. Each case has its own test and
+// repository, because one test of them all is slow.
 fn capped(tag: &str) -> (TempDir, std::path::PathBuf, TempDir) {
     let dir = repo(tag);
     let root = root_of(&dir);
@@ -191,7 +191,7 @@ fn under_the_usage_cap_the_set_down_waits_on_a_set_down_ruling() {
     )
     .unwrap();
     assert_eq!(down(&root, &session).code, 2);
-    // a later row of an earlier time, undone (`make task-unstart`, 451 T359), is no start: the start of the 19th is still the last
+    // a later row of an earlier time, undone (`make task-unstart`), is no start: the start of the 19th is still the last
     let undone = "{\"feature\": \"9001-x\", \"task\": \"T02\", \"utc\": \"2026-10-17T00:00:00Z\"}\n{\"unstart\": {\"feature\": \"9001-x\", \"task\": \"T02\"}, \"tree\": \"/t\", \"utc\": \"u\"}\n";
     let before = std::fs::read_to_string(&starts).unwrap();
     std::fs::write(&starts, format!("{before}{undone}")).unwrap();
@@ -205,7 +205,7 @@ fn under_the_usage_cap_the_set_down_waits_on_a_set_down_ruling() {
     assert_eq!(down(&root, &session).code, 1);
 }
 
-// The cap's second part (feature 449 T167): at the cap; past the week; the account's soft cap where no goal is armed, 90 where none.
+// At the cap, or past its week, nothing holds; the account's soft cap stands in where no goal is armed, and 90 where there is none.
 #[test]
 fn at_the_cap_or_past_its_week_nothing_holds_and_the_account_s_cap_stands_in() {
     let (_dir, root, cap) = capped("set-down-cap-at");
@@ -237,7 +237,7 @@ fn at_the_cap_or_past_its_week_nothing_holds_and_the_account_s_cap_stands_in() {
     assert_eq!(down(&root, &session).code, 1);
 }
 
-// The cap's last part (feature 449 T167): a cap file that is no table, a figure that is no number, and no session at all.
+// A cap file that is no table, a figure that is no number, and no session at all.
 #[test]
 fn a_cap_or_a_figure_of_the_wrong_kind_and_no_session_read_as_python_read_them() {
     let (_dir, root, cap) = capped("set-down-cap-kinds");
@@ -313,8 +313,8 @@ fn python_s_truth_and_get() {
     assert!(get(Some(&json!(null)), "k").is_ok());
 }
 
-// Feature 451 T29 (found landing T06, 2026-11-20): 449 was set down with T241 parked while `.git/active-task` still named 449 T241, so
-// every push touching 449's specs was held as that task's. A set-down clears the clone's mark when it names the set-down feature.
+// A set-down clears the clone's mark when it names the set-down feature. A mark left naming a task of a feature nobody works on would hold
+// every push that touches that feature's specs as that task's.
 #[test]
 fn a_set_down_clears_its_feature_s_started_task_mark_and_a_later_start_sets_it_again() {
     let dir = repo("set-down-mark");
@@ -352,7 +352,7 @@ fn a_set_down_clears_its_feature_s_started_task_mark_and_a_later_start_sets_it_a
         "{}",
         said.stdout
     );
-    // a mark of the feature naming no task: cleared, the task read as the Python's `str(None)`
+    // a mark of the feature naming no task: cleared, the task read as `None`
     std::fs::write(&mark, "{\"feature\": \"9001-x\"}\n").unwrap();
     assert!(down(&root, &[])
         .stdout
@@ -366,7 +366,7 @@ fn a_set_down_clears_its_feature_s_started_task_mark_and_a_later_start_sets_it_a
         crate::task_start::cli_with(&words(&["9001", "T01"]), &root, &env).code,
         0
     );
-    // ...as the task's own mark (451 T254), which a set-down of its feature in this tree clears again
+    // ...as the task's own mark, which a set-down of its feature in this tree clears again
     let own =
         l7r_records::features::marks::own_file(&root.join(".git"), "9001-x", "T01", &root).unwrap();
     assert!(std::fs::read_to_string(&own)
@@ -378,8 +378,8 @@ fn a_set_down_clears_its_feature_s_started_task_mark_and_a_later_start_sets_it_a
     assert!(!own.exists());
 }
 
-// The stop before the parked stages (feature 449 T244): under the cap, with no ruling, a feature whose open tasks are all a parked
-// stage's is set down, naming the GM's ruling; one other open task, or the stage resumed, and the cap holds it again.
+// The stop before the parked stages: under the cap, with no ruling, a feature whose open tasks are all a parked stage's is set down, naming
+// the GM's ruling; one other open task, or the stage resumed, and the cap holds it again.
 // Asserts FEATURE_RUN_UNATTENDED.set_down_held.
 #[test]
 fn only_parked_stages_left_the_stop_is_taken_under_the_cap_naming_the_ruling() {
@@ -430,9 +430,9 @@ fn only_parked_stages_left_the_stop_is_taken_under_the_cap_naming_the_ruling() {
     assert_eq!(none.code, 2, "{}", none.stdout);
 }
 
-// 463 T063, 451 T442: the common directory is the layout resolver's, read from the files: in the develop branch layout the
-// coordinator's tree (`<checkout>/.worktrees/coordinator`, its `.git` a FILE) reads the checkout's owed part B and writes its row
-// in the checkout's `.git`; where no `.git` stands above a path there is none, never `<path>/.git` joined on.
+// The common directory is the layout resolver's, read from the files. In the develop branch layout the coordinator's tree
+// (`<checkout>/.worktrees/coordinator`, its `.git` a file) reads the checkout's owed part B and writes its row in the checkout's `.git`.
+// Where no `.git` stands above a path there is none, never `<path>/.git` joined on.
 #[test]
 fn in_the_new_layout_the_coordinator_s_tree_reads_and_writes_the_checkout_s_git_directory() {
     let dir = repo("set-down-layout");

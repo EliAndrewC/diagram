@@ -1,4 +1,4 @@
-// `make phase-read` and a phase task's held files (feature 449 T131, from `gates/phase_sources.py`).
+// `make phase-read` and a phase task's held files.
 
 use l7r_gate_core::ci::fixtures::put;
 use serde_json::json;
@@ -65,7 +65,7 @@ fn a_held_file_is_let_through_for_ten_minutes_with_its_reason() {
     assert!(
         usage.contains("\"outcome\": \"refused\"") && usage.contains("\"outcome\": \"passed\"")
     );
-    // a state Python could not read raises
+    // a state that cannot be read raises
     for broken in [
         "{bad",
         "{\"phase\": \"x\", \"allow\": []}",
@@ -130,8 +130,8 @@ fn a_path_resolves_as_path_resolve_resolves_it() {
 
 #[test]
 fn the_state_keeps_the_derivation_the_block_cites() {
-    // T204: the guard named specs/<feature>/phases/<stage>_greenfield.derivation.md, which T202's task never had - its derivation
-    // was specs/449-rust-codebase/derivations/T198-placer.md, cited in its block
+    // the guard's refusal names the derivation, which need not stand where a stage's name would put it, so the state keeps the path that
+    // the block gives
     let dir = repo("phase-derivation");
     let root = root_of(&dir);
     let state = root.join(".git/phase-sources.json");

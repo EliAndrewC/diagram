@@ -1,4 +1,4 @@
-// 477 T238: a plan rolled over into `plan/` parts is read whole by the tick, and a built-inside task's stub taken from its part.
+// Plans and open tasks rolled over into parts are read whole by the tick, and each change is made in the part that holds it.
 
 use std::fmt::Write as _;
 
@@ -9,8 +9,8 @@ use super::words;
 use crate::ask::ask;
 use crate::tests::{repo, root_of};
 
-// 477 T238: a plan rolled over into `plan/` parts - the host's section and the absorbed task's stub in a part - is read whole by the
-// tick, and the stub is taken from the part holding it.
+// A plan rolled over into `plan/` parts, the host's section and the absorbed task's stub in a part, is read whole by the tick, and the stub
+// is taken from the part holding it.
 #[test]
 fn a_rolled_over_plan_s_stub_is_taken_from_its_part() {
     let dir = repo("built-inside-parts");
@@ -50,8 +50,8 @@ fn a_rolled_over_plan_s_stub_is_taken_from_its_part() {
     assert!(!part.contains("### T05") && part.contains("Built here: T05"));
 }
 
-// RED FIRST (477 T330): a task whose box a roll-over moved into a `tasks/` part is ticked there, the whole open tasks read for the
-// count, and the other files left as they stood. Old code: refused, "no open task T03 in tasks.md".
+// A task whose box a roll-over moved into a `tasks/` part is ticked there, the whole open tasks read for the count, and the other files
+// left as they stood.
 #[test]
 fn a_task_in_a_rolled_over_tasks_part_is_ticked_there() {
     let dir = repo("tasks-parts");
@@ -87,8 +87,8 @@ fn a_task_in_a_rolled_over_tasks_part_is_ticked_there() {
     );
 }
 
-// 477 T330: a tick that leaves tasks.md past the md-size bar after its archive rolls it over, its oldest open tasks moved whole
-// into `tasks/` parts and the whole read back as it stood.
+// A tick that leaves tasks.md past the md-size bar after its archive rolls it over, its oldest open tasks moved whole into `tasks/` parts
+// and the whole read back as it stood.
 #[test]
 fn a_tick_leaving_tasks_md_past_the_bar_rolls_it_over() {
     let dir = repo("tasks-roll");

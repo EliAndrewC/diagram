@@ -1,5 +1,4 @@
-// The rule (feature 449 T147; the URL forms' verdicts `uncited.py`'s, observed 2026-11-16, method: its `SEARCH`, `API`, `_SHELL` and
-// `urlsplit` run on the same URLs in the interpreter; the rest the port's answers on hand-made input, the T147 differential holding them).
+// The rule. The verdicts expected of the URL forms were got by running the same patterns in Python.
 
 use serde_json::json;
 

@@ -390,7 +390,6 @@
     "rust/gate/crates/task_tick/src/tick/briefed.rs",
     "rust/gate/crates/task_tick/src/tick/refusal.rs",
     "rust/gate/crates/task_tick/src/tick/refusal/tests.rs",
-    "rust/gate/crates/task_tick/src/tick/tests/procedure.rs",
     "rust/gate/crates/task_tick/src/wording/tests.rs",
     "rust/guard/session/src/guards/builder_stop_hooks.rs",
     "rust/guard/session/src/guards/builder_stop_hooks/tests.rs",

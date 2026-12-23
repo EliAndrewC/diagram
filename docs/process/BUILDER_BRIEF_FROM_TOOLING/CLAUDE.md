@@ -7,7 +7,7 @@ The command, before it takes a pool tree:
 - `bundle_whole`: `T=a,b` is one brief in one tree, held for every task it names.
 - `block_short`: prints the block, its marker line first, under 2,000 characters; it points to the rules, never quotes them.
 
-The guard, on an Agent call, a workflow's `agent()` call or a `SendMessage`:
+The guard, on an Agent call, a workflow's `agent()` call whose prompt is a string literal, or a `SendMessage`:
 
 - `block_required`: a builder's dispatch with no `BUILDER-BRIEF` line of its own is refused.
 - `builders_only`: a builder's dispatch is an ad-hoc or `builder` agent whose prompt names a pool tree, holds a marker or opens a line

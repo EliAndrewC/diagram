@@ -1,18 +1,17 @@
-// THE POOL WALK (feature 449 T220, rebuilt from `specs/449-rust-codebase/derivations/T219-pipeline.md`, "The algorithm", its `walk:`
-// step; the derivation's Keep 7: one walk serves every consumer, each folder classified exactly once).
+// The pool walk: one listing and classification of every map folder, for the consumers of the pool to share.
 //
-// Each tree's root is listed once, each of its tiers once, each map folder once, and every entry of a map folder is matched once against
-// the kinds' file names; a folder's kind is then decided from what that matching found, by precedence:
+// Each tree's root is listed once, each of its tiers once and each map folder once, and every entry of a map folder is matched once
+// against the kinds' file names. The folder's kind is then decided from what that matching found, by precedence:
 //
-// - a `<map>.spec.json` beside it: a HAMLET (the hamlet driver's spec);
-// - else a `<map>.compound.json`: a GENERATED COMPOUND (the compound generator's program);
-// - else a `<map>.svg` in a tier the building types declaration declares: a HAND SHEET;
-// - else, in the legacy tree, a `<map>.json`: a FROZEN EXHIBIT, listed and never keyed or regenerated (Keep 6);
-// - else nothing a map is made of: REPORTED, never guessed at.
+// - a `<map>.spec.json`: a hamlet (the hamlet driver's spec);
+// - else a `<map>.compound.json`: a generated compound (the compound generator's program);
+// - else a `<map>.svg` in a tier the building types declaration declares: a hand sheet;
+// - else, in the legacy tree, a `<map>.json`: a frozen exhibit, listed and never keyed or regenerated;
+// - else nothing a map is made of: reported, never guessed at.
 //
-// No file's contents are read to classify it, no path is stat-ed beyond the listings, and no git index is asked: a hand sheet's svg is
-// told by precedence (no spec, no program, a declared tier), where asking the index which svg is tracked would cost its 28,194 entries a
-// run (the derivation's `tracked_lookup`, 0). The one file read is the building types declaration, for its tiers, once a run.
+// No map file is read to classify it, nothing is stat-ed that the listings already tell, and git is not asked. The precedence alone tells
+// a hand sheet's svg from one an engine wrote; asking which svg is tracked would mean reading the whole git index, tens of thousands of
+// entries, on every run. The one file read is the building types declaration, for its tiers.
 //
 // Each folder's entry names are kept with it, so a consumer asks [`Map::has`] of the listing rather than listing or stat-ing again.
 //
@@ -25,14 +24,14 @@ use crate::counts::Counts;
 
 // The live pool: its maps are kept current by their engines.
 pub const LIVE: &str = "pool";
-// The frozen exhibits (the GM, 2026-08-16): hand-authored maps awaiting conversion, never regenerated.
+// The frozen exhibits: hand-authored maps awaiting conversion, never regenerated.
 pub const LEGACY: &str = "legacy-hand-authored-pool";
 // Both trees, the live pool first: the order every consumer meets their maps in.
 pub const TREES: [&str; 2] = [LIVE, LEGACY];
 // The building types declaration, whose objects' `tier`s are the building-map tiers a hand sheet is drawn in.
 pub const DECLARATION: &str = "l7r/diagram/buildings/types.json";
 
-// The derivation's block for a parse: 64 bytes.
+// The bytes a counted `parse_block` stands for.
 const BLOCK: usize = 64;
 
 // What a map folder is, by the precedence above.
@@ -241,7 +240,7 @@ fn found(name: &str, files: &[String], counts: &mut Counts, tree: &'static str) 
     f
 }
 
-// The folder's kind by the precedence of the module's head.
+// The folder's kind, by the precedence at the top of this file.
 fn kind_of(f: &Found, declared_tier: bool, tree: &str) -> Kind {
     if f.spec {
         Kind::Hamlet
@@ -256,7 +255,7 @@ fn kind_of(f: &Found, declared_tier: bool, tree: &str) -> Kind {
     }
 }
 
-// Walk both trees under `root` (the derivation's `walk:` step): each map folder listed once and classified once.
+// Walk both trees under `root`: each map folder listed once and classified once.
 #[must_use]
 pub fn walk(root: &Path) -> Walk {
     let mut w = Walk::default();

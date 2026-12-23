@@ -1,7 +1,7 @@
-// `Path.glob(pattern)` as `CPython` 3.14 matches it, for a task block's `old-code:` globs (feature 449 T131): the pattern split on `/`, a
-// `**` part any number of directories (symlinked ones not entered), any other part matched against each name by `fnmatch`'s rules - `*`,
-// `?`, `[...]` and `[!...]`, a leading dot no different - and a part with none of them taken as a literal name. An empty or absolute
-// pattern raises, as Python's does.
+// `Path.glob(pattern)` as `CPython` 3.14 matches it, for a task block's `old-code:` globs: the pattern split on `/`, a `**` part any number
+// of directories (symlinked ones not entered), any other part matched against each name by `fnmatch`'s rules (`*`, `?`, `[...]` and
+// `[!...]`, a leading dot no different), and a part with none of them taken as a literal name. An empty or absolute pattern raises, as
+// Python's does.
 
 use std::path::{Path, PathBuf};
 
@@ -117,8 +117,8 @@ fn compiled(pattern: &str) -> Result<Regex, String> {
     l7r_base::regex::build(pattern).map_err(|e| format!("re.error: {e}"))
 }
 
-// The test build's compile refuses at a size limit of 64 KiB where the engine's is 10 MiB (feature 449 T160): the test of a part the
-// engine cannot compile built a 400,000-character pattern to reach the real limit, 0.45 s twice against FR-008's tenth of a second.
+// The test build refuses a pattern at a size limit of 64 KiB where the engine's is 10 MiB: the test of a part the engine cannot compile
+// would otherwise need a pattern of 400,000 characters, which takes half a second to build.
 #[cfg(test)]
 fn compiled(pattern: &str) -> Result<Regex, String> {
     l7r_base::regex::builder(pattern)

@@ -1,19 +1,16 @@
-// A trial's two tools (ported whole from `scripts/trial-start.py` and `trial-review.py` by feature 449 T135, `ask:449-phase3-remainder`).
+// The two tools of a trial. A trial is a question that a measurement answers, asked before any decision to build
+// (docs/process/feature-work.md, "The trial form").
 //
-// `l7r-gate trial-start <slug>` - `make trial SLUG=<slug>` (feature 438): a feature number claimed (in process, [`crate::claim`], the
-// same lock and numbering as `make claim`, where the Python ran `claim-feature.py`) and its trial brief written. A trial is a question a
-// measurement answers, asked before any decision to build (docs/process/feature-work.md, "The trial form"): its `spec.md` is the brief
-// `.tooling/templates/trial-template.md` gives (`**Form**: trial`), measured first, reviewed once when the evidence is fixed and the
-// status turns Done. WHY (feature 437): the array geometry trial's spec took three review rounds and a round-arbiter ruling - about 12
-// minutes of reviewer time - because it was reviewed while its evidence changed beside it.
+// `l7r-gate trial-start <slug>` (`make trial SLUG=<slug>`) claims a feature number by [`crate::claim`] and writes the trial's
+// brief as its `spec.md`, from `.tooling/templates/trial-template.md` (`**Form**: trial`). The trial is measured first and
+// reviewed once, when its evidence is fixed and its status turns Done: a review made while the evidence still changes has to be
+// made again.
 //
-// `l7r-gate trial-review <n>` - `make trial-review F=<n>` (feature 442): the bundle and the dispatch of a trial's ONE review. Its
-// research files record each measurement's output beside its figure, so the review CHECKS each figure against the output recorded
-// beside it and re-runs a command only where an output is missing or disagrees - trial 441's review re-ran every profile to re-derive
-// figures its research already held (about 3 of its 5.6 minutes). The bundle (`/tmp/l7r-check/trial-review-<NNN>/`) holds the brief,
-// `request.md`, every `research/*.md` and `*.json` and a `MANIFEST.md`; the dispatch is printed for spec-fidelity, MODE 2.
-//
-// Both read the tree the wrapper names (`L7R_GATE_TREE`), where the Python read its own file's tree.
+// `l7r-gate trial-review <n>` (`make trial-review F=<n>`) makes the bundle of that one review and prints its dispatch, for
+// spec-fidelity's MODE 2. The research files record each measurement's output beside its figure, so the review of a trial that
+// landed no engine code checks a figure against that output and runs a command again only where the output is missing or
+// disagrees; a trial whose code lands is reviewed in full. The bundle (`trial-review-<NNN>/`) holds the brief, `request.md`,
+// every `research/*.md` and `*.json`, and a `MANIFEST.md`.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -29,8 +26,8 @@ const REQUEST: &str =
     "# Feature {n} - the GM's request, verbatim\n\n> [the GM's words, verbatim]\n";
 
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted
-// The trial brief and the request stub written into a claimed feature `directory`, its approval line carrying `approved` (the GM's
-// words, verbatim) when given, so the approval guard passes the brief's first commit (feature 440 T05).
+// The trial brief and the request stub written into a claimed feature `directory`. Its approval line carries `approved`, the GM's
+// words verbatim, when given, so that the approval guard passes the brief's first commit.
 fn brief(directory: &Path, today: &str, template: &Path, approved: &str) -> Result<(), String> {
     let name = directory
         .file_name()
@@ -80,7 +77,6 @@ pub fn start_cli(args: &[String], tree: &Path, approved: &str) -> Reply {
         .map(str::to_owned)
         .unwrap_or_default();
     let template = tooling_home::path(tree, "templates/trial-template.md");
-    // where the claim wrote it, in either layout (498 T04)
     let dir = l7r_gate_core::spec_dir::dir(tree, &name);
     let home = lookup::place_of(&dir).1;
     if let Err(why) = brief(
@@ -100,8 +96,8 @@ pub fn start_cli(args: &[String], tree: &Path, approved: &str) -> Reply {
 
 const INSTRUCTION: &str = "Each figure in the brief and its research is recorded with the command that measured it and its output (a fenced block beside it): CHECK each figure against the output recorded beside it, and re-run a command only where no output is recorded for it or the output disagrees with its figure.";
 
-// A TRIAL THAT LANDED NO ENGINE CODE says so on its Status line (439, 441): only its review is told to check rather than re-run - a
-// trial whose spike lands takes the ordinary full review (feature 442, the spec review's round 1).
+// What the Status line of a trial that landed no engine code says. Only such a trial's review is told to check the figures rather
+// than measure again; one whose trial code lands takes the ordinary full review.
 const STOPPED: [&str; 2] = ["set down", "stopped at the measurement"];
 
 // Does the brief's Status open Done and say the trial was set down or stopped at the measurement?
@@ -116,7 +112,7 @@ fn measurement_only(spec_text: &str) -> bool {
         })
 }
 
-// The entries of `dir` that `Path.glob("*")` yields (hidden ones among them, as `pathlib`'s glob takes them), in path order.
+// The entries of `dir`, hidden ones among them, in path order.
 fn listed(dir: &Path) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = std::fs::read_dir(dir)
         .into_iter()
@@ -128,7 +124,6 @@ fn listed(dir: &Path) -> Vec<PathBuf> {
     out
 }
 
-// `shutil.copy`: the bytes and the mode.
 fn copy(from: &Path, to: &Path) -> Result<(), String> {
     std::fs::copy(from, to)
         .map(|_| ())
@@ -152,13 +147,13 @@ fn bundle(feature: &Path, out: &Path, stopped: bool) -> Result<PathBuf, String> 
             copy(&feature.join(name), &out.join(name))?;
         }
     }
-    // the request whole, its parts too where it is split (477 T294)
+    // the request whole, its parts too where it is split
     if !l7r_records::features::archive::request::parts(feature).is_empty() {
         let whole = l7r_records::features::archive::request::full(feature);
         std::fs::write(out.join("request.md"), whole).map_err(fail)?;
     }
-    // A RECORDED OUTPUT RIDES WITH ITS NOTES: trial 447's tables came from JSON its scripts wrote beside them, and a bundle of the
-    // Markdown alone left its reviewer re-running an hour's measurement to check them
+    // the JSON a measurement wrote rides with its notes: without it the reviewer would have to run the measurement again to
+    // check its tables
     let research: Vec<PathBuf> = if feature.join("research").is_dir() {
         listed(&feature.join("research"))
             .into_iter()
@@ -196,12 +191,12 @@ fn bundle(feature: &Path, out: &Path, stopped: bool) -> Result<PathBuf, String> 
     Ok(out.join("MANIFEST.md"))
 }
 
-// `l7r-gate trial-review <n>` over `tree`, its bundle under `check_dir` (`/tmp/l7r-check`, the Python's `CHECK_DIR`).
+// `l7r-gate trial-review <n>` over `tree`, its bundle under `check_dir`.
 #[must_use]
 pub fn review_cli(args: &[String], tree: &Path, check_dir: &Path) -> Reply {
     let refuse = |why: String| reply(String::new(), why, 2);
-    // `str.isdigit` with a digit outside ASCII (a superscript `²`): Python's test passed it and `int()` then raised, exit 1. Read as ASCII
-    // digits otherwise; other scripts' decimal digits, which `int()` would read, no feature number has
+    // a digit outside ASCII, as a superscript `²`, is an error that names it; the usage line below answers whatever else is
+    // no number
     if let Some(odd) = args
         .first()
         .map(|a| strip(a))
@@ -227,9 +222,8 @@ pub fn review_cli(args: &[String], tree: &Path, check_dir: &Path) -> Reply {
                 .to_owned(),
         );
     };
-    // `f"{int(n):03d}"`: the digits with their leading zeros dropped, padded to three
+    // the digits with their leading zeros dropped, padded to three
     let n = format!("{:0>3}", number.trim_start_matches('0'));
-    // its directory, in either layout (498 T04)
     let mut found: Vec<PathBuf> = l7r_records::features::feature_dirs(&tree.join("specs"))
         .into_iter()
         .filter(|p| {

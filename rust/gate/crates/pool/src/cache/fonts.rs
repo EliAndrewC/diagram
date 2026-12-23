@@ -1,12 +1,11 @@
-// The font set a building sheet's picture is drawn with (feature 449 T221, from `specs/449-rust-codebase/derivations/T219-pipeline.md`: the
-// building-map raster loads the system's fonts, so their identity is part of a sheet's key - each font directory and font file a row of the read
-// table, held by its stat alone, a directory listed again only when its own stat moved).
+// The font set a building sheet's picture is drawn with. The raster loads the system's fonts, so they are part of a sheet's key: each font
+// directory and font file is a row of the read table, held by its stat alone. When one of them moves, the whole set is walked again.
 //
-// WHERE THE RASTER LOOKS: `resvg`'s font database scans the directories fontconfig names, and the system's `/etc/fonts/fonts.conf` names
-// `/usr/share/fonts`, `/usr/local/share/fonts`, the XDG data home's `fonts` and `~/.fonts` (read 2026-11-19); a root that is not there is
-// held as absent (a miss is a read: one created later moves the set). Inside them the database takes every subdirectory and every file
-// with a font's extension (`fontdb`'s `load_fonts_dir_impl`: `ttf`, `ttc`, `otf`, `otc`, either case), its links followed - so a
-// file of any other name moves nothing it draws, and is not held.
+// Where the raster looks: `resvg`'s font database scans the directories fontconfig names, which in the system's `/etc/fonts/fonts.conf` are
+// `/usr/share/fonts`, `/usr/local/share/fonts`, the XDG data home's `fonts` and `~/.fonts`. A root that is not there is held as absent, so
+// one created later moves the set. Inside them the database takes every subdirectory and every file with a font's extension (`fontdb`'s
+// `load_fonts_dir_impl`: `ttf`, `ttc`, `otf`, `otc`, either case), its links followed. A file of any other name changes nothing it draws,
+// and is not held.
 //
 // Research: the font set's roots - CONVENTION: fontconfig's own directories as this system's `/etc/fonts/fonts.conf` names them, read 2026-11-19
 
