@@ -1,0 +1,337 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/plan/src/plan/task.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/task.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.review_replaced"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/task.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.review_replaced"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.builder_tier_only"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.cap_passes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.escapes_apart"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.escapes_apart"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.gate_unanswered"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.gate_unanswered"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.handed_in_passes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.handed_in_passes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.review_awaited"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.review_awaited"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.review_replaced"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.review_replaced"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "citation": "// PROCESS: `BUILDER_STOPS_READY_TO_LAND`"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks/background.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks/background.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks/background.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks/background.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.escapes_apart"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks/background.rs",
+      "citation": "// PROCESS: `BUILDER_STOPS_READY_TO_LAND`"
+    },
+    {
+      "file": "scripts/container/builder-report-format.md",
+      "citation": "<!-- PROCESS: BUILDER_STOPS_READY_TO_LAND.escapes_apart -->"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/BUILDER_CONTEXT_CAP/refs.json",
+    "docs/process/BUILDER_PRE_REVIEW/refs.json",
+    "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
+    "docs/process/LIVE_RUN_NOT_ABANDONED/why.md",
+    "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
+    "docs/process/PLAN_LINTED_BEFORE_REVIEW/why.md",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/claims-blocks.json",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
+    "rust/gate/crates/plan/src/plan/task.rs",
+    "rust/guard/session/src/guards/builder_stop_hooks.rs",
+    "rust/guard/session/src/guards/builder_stop_hooks/background.rs",
+    "rust/guard/session/src/guards/builder_stop_hooks/tests.rs",
+    "scripts/container/builder-report-format.md",
+    "scripts/container/builder/common.md",
+    "tests/hooks/test-builder-stop-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+      "name": "docs/process/audits/builder-background-stop.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+      "name": "451 T12"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+      "name": "451 T84"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+      "name": "464 T68"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+      "name": "464 T83"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+      "name": "464 T113"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+      "name": "464 T117"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+      "name": "483 T40"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+      "name": "483 T42"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+      "name": "485 T04"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+      "name": "489 T78"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+      "name": "489 T89"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+      "name": "495 T37"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+      "name": "497 T03"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/task.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/task/tests"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/task/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/ident.json",
+      "name": "rust/guard/session/src/guards/builder_stop_hooks.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/ident.json",
+      "name": "rust/guard/session/src/guards/builder_stop_hooks/background.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/ident.json",
+      "name": "rust/guard/session/src/guards/builder_stop_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/measurements.jsonl",
+      "name": "464 T83"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
+      "name": "docs/process/PLAN_LINTED_BEFORE_REVIEW"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/plan/src/plan/task.rs",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.not_ready_held"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/task.rs",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.review_replaced"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.background_held"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.builder_tier_only"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.cap_passes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.escapes_apart"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.gate_unanswered"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.handed_in_passes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.not_ready_held"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.review_awaited"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.review_replaced"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks/background.rs",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.background_held"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks/background.rs",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.escapes_apart"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks/tests.rs",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.background_held"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks/tests.rs",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.builder_tier_only"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks/tests.rs",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.cap_passes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks/tests.rs",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.escapes_apart"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks/tests.rs",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.gate_unanswered"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks/tests.rs",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.handed_in_passes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks/tests.rs",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.not_ready_held"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks/tests.rs",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.review_awaited"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_stop_hooks/tests.rs",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.review_replaced"
+    },
+    {
+      "file": "scripts/container/builder-report-format.md",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.escapes_apart"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.background_held"
+    },
+    {
+      "file": "tests/hooks/test-builder-stop-hooks.sh",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.background_held"
+    },
+    {
+      "file": "tests/hooks/test-builder-stop-hooks.sh",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.builder_tier_only"
+    },
+    {
+      "file": "tests/hooks/test-builder-stop-hooks.sh",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.escapes_apart"
+    },
+    {
+      "file": "tests/hooks/test-builder-stop-hooks.sh",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.not_ready_held"
+    }
+  ]
+}

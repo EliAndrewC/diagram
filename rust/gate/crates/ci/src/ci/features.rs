@@ -1,6 +1,5 @@
-// FR-011: the gated route needs a named, complete feature (from `ci/features.py`). Which open box holds a landing is the guard's
-// `l7r_records::features::holding`, asked in process since feature 449 T118 (`ask:449-T83-scope`: the Rust callers of the old script call
-// it in process); a spec's fidelity verdict is the arbiter's `spec_verdict`.
+// The gated route needs a named, complete feature. Which open box holds a landing is asked of `l7r_records::features::holding`, and a
+// spec's fidelity verdict of the arbiter's `spec_verdict`, so that each has the answer the guards and the review gate have.
 
 use std::path::Path;
 
@@ -76,8 +75,8 @@ pub fn active_feature(root: &Path, from_env: Option<&str>) -> Option<String> {
         .map(str::to_owned)
 }
 
-// The named feature's directory, verdict and the open tasks that hold the landing; an unreadable `tasks.md` holds nothing, as the Python's
-// traceback printed nothing.
+// The named feature's directory, verdict and the open tasks that hold the landing; an unreadable `tasks.md` reads as a feature that
+// is not there.
 #[must_use]
 pub fn feature_status(root: &Path, name: Option<&str>) -> FeatureStatus {
     let Some(name) = name else {
@@ -85,7 +84,7 @@ pub fn feature_status(root: &Path, name: Option<&str>) -> FeatureStatus {
     };
     let dir = l7r_gate_core::spec_dir::dir(root, name);
     let owned = Some(name.to_owned());
-    // read whole, a rolled-over tasks.md's parts too (477 T330)
+    // read whole, the parts of a rolled-over tasks.md too
     let tasks = dir
         .join("tasks.md")
         .is_file()

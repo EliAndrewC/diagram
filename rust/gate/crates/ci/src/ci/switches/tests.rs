@@ -197,8 +197,8 @@ fn the_guard_refuses_outside_make_and_answers_under_it() {
     );
 }
 
-// 451 T244: the research axis, read, thrown and shown like the others, and KEPT by a later throw of another axis - `write` once
-// serialized only the axes it knew, so a third would have been erased by the next `make claims-*` or `make port-*`.
+// The research axis is read, thrown and shown like the others, and kept by a later throw of another axis: a `write` that knows only
+// some of the axes erases the rest.
 #[test]
 fn the_research_axis_is_thrown_shown_and_kept_by_another_throw() {
     let dir = repo("research");
@@ -223,8 +223,8 @@ fn the_research_axis_is_thrown_shown_and_kept_by_another_throw() {
     assert!(bad.research.state == "open" && bad.research.why.contains("MALFORMED"));
 }
 
-// 461 T130: the tiers' knobs are axes of the same file, set by `make tiers` - a throw of a switch keeps each as it stands (it
-// wrote the three axes alone, and would have reset every knob), and `make switches` shows them from the switch home's file.
+// The tiers' knobs are axes of the same file, set by `make tiers`. A throw of a switch keeps each as it stands, and `make switches`
+// shows them from the switch home's file.
 #[test]
 fn a_throw_keeps_the_tiers_knobs_and_the_show_lists_them() {
     let dir = repo("tiers-kept");
@@ -242,12 +242,12 @@ fn a_throw_keeps_the_tiers_knobs_and_the_show_lists_them() {
         serde_json::from_str::<serde_json::Value>(knob).unwrap()
     );
     assert_eq!(now["research"]["state"], "deferred");
-    // a key no reader names is still dropped (feature 185)
+    // a key no reader names is dropped
     assert!(now.get("scope").is_none());
     let shown = ask(&dir, &["show"]).stdout;
     assert!(shown.contains("\ntiers (the coordinator's tree's docs/settings/switches.json;"));
     assert!(shown.contains("  hand-in-base       clone                  since t by E: w\n"));
-    // outside a repository the directory's own file is read; a malformed file is replaced whole, as before
+    // outside a repository the directory's own file is read; a malformed file is replaced whole
     let bare = scratch("tiers-kept-bare");
     assert!(ask(&bare, &["show"])
         .stdout
@@ -270,9 +270,8 @@ fn worktree(common: &std::path::Path, tree: &std::path::Path, id: &str) {
     std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
 }
 
-// 463 T044 (FR-008): the develop branch layout, from the files alone - the checkout `<dir>/diagram` holding the common directory,
-// the registry naming `.worktrees/coordinator` as the coordinator's tree, and a builder's `.worktrees/b1`. Answers (checkout,
-// coordinator, b1).
+// The develop branch layout, from the files alone: the checkout `<dir>/diagram` holding the common directory, the registry naming
+// `.worktrees/coordinator` as the coordinator's tree, and a builder's `.worktrees/b1`. Answers (checkout, coordinator, b1).
 fn develop_layout(dir: &std::path::Path) -> (PathBuf, PathBuf, PathBuf) {
     let checkout = std::fs::canonicalize(dir).unwrap().join("diagram");
     let common = checkout.join(".git");
@@ -291,8 +290,8 @@ fn develop_layout(dir: &std::path::Path) -> (PathBuf, PathBuf, PathBuf) {
     (checkout, coordinator, b1)
 }
 
-// 463 T044: a tree whose `.git` is a FILE - every tree of the new layout, the coordinator's among them - reads the idle timer's
-// mark from the git common directory, where the timer writes it (`idle_tests_hooks::state_file`), never `<tree>/.git/...`.
+// A tree whose `.git` is a file, as every worktree's is, reads the idle timer's mark from the git common directory, where the timer
+// writes it (`idle_tests_hooks::state_file`), never `<tree>/.git/...`.
 #[test]
 fn a_worktree_reads_the_idle_timer_s_mark_from_the_common_directory() {
     let dir = scratch("idle-layout");
@@ -307,8 +306,8 @@ fn a_worktree_reads_the_idle_timer_s_mark_from_the_common_directory() {
     }
 }
 
-// 463 T044: `make switches` shows the tiers' knobs from the switch record's home the layout resolver names - in the new layout
-// the coordinator's tree, whichever tree asks.
+// `make switches` shows the tiers' knobs from the switch record's home that the layout resolver names: the coordinator's tree,
+// whichever tree asks.
 #[test]
 fn the_show_reads_the_tiers_from_the_resolver_s_switch_home() {
     let dir = scratch("tiers-layout");
@@ -348,7 +347,7 @@ fn a_record_missing_from_a_tree_of_this_project_closes_and_says_it_is_missing() 
     assert!(shown.contains("\n  MISSING - ") && !shown.contains("MALFORMED"));
 }
 
-// 477 T697: a map path's skip says its line and exits 0 where the clone's record reads map-work off; 1 and silent where it runs.
+// A map path's skip says its line and exits 0 where the clone's record reads map-work off; 1 and silent where it runs.
 #[test]
 fn the_map_skip_answers_by_the_map_work_knob() {
     let dir = scratch("map-skip");

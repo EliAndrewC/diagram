@@ -52,7 +52,7 @@ mod ticked;
 mod ticks;
 mod writers;
 
-pub use cheap::Pass;
+pub use cheap::{gate_row, push_row, push_rows, Pass};
 use groups::Group;
 pub use route::{HandHold, NoHold, HAND_HOLD};
 

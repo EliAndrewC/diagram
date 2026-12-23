@@ -7,7 +7,7 @@ The landing stops at once on a claims refusal no wait can cure
 - `owed_unchecked_stops`: so is a claim owed a check while no claims check is in flight.
 - `unported_stops`: so is a claim whose `.py` unit was deleted with nothing in the port map accounting for it: a port, a
   retirement or a rebuild.
-- `in_flight_waits`: an owed claim a check in flight may still answer waits beside the gate. In flight is a bundle marked within
+- `in_flight_waits`: an owed claim waits beside the gate while any claims check is in flight. In flight is a bundle marked within
   1,200 s and not yet recorded; after the gate the landing asks again every 15 s until the claims gate passes and the tree
   holds no uncommitted change, then goes on; at 1,200 s without both it stops.
 - `wait_ends_at_once`: a refusal no waiting can end that is met in that wait ends it then.

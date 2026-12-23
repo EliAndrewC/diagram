@@ -1,4 +1,4 @@
-// A named, complete feature; what holds a landing is the guard's in-process reading of the clone's active task (feature 449 T118).
+// A named, complete feature; what holds a landing is read from the clone's active task.
 
 use super::super::fixtures::{put, repo, scratch};
 use super::{active_feature, feature_status, FeatureStatus};
@@ -85,8 +85,8 @@ fn a_long_list_is_cut_at_three_and_an_unreadable_mark_holds_nothing() {
     );
 }
 
-// FR-008's one end-to-end test (ask:449-T167-realtree): the gate's reader asks the review gate's own, the real Python on the real
-// script.
+// FR-008's one end-to-end test (ask:449-T167-realtree): a gated push counts a spec as FAITHFUL only on a review line that says so, by
+// the arbiter's `spec_verdict`, which the review gate asks too.
 #[test]
 fn the_merge_and_the_review_gate_read_one_verdict() {
     let dir = repo("one-verdict");

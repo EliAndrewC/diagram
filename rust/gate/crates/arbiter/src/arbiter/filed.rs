@@ -1,9 +1,10 @@
-// A RULING FILED BY ITS OWN COMMAND (499 T82): a ruling's row written into the coordinator's tree at `hand-in-base` `staged` is
-// committed and filed onto `staging` at once by `make file-staged`'s door (`land --file-staged`, its `MSG` the ruling's and its `FILES`
-// the feature's `arbiter.jsonl`), as `make task-add` files its box (477 T542); a filing that fails is said with the command that
-// does it. A plan review's row, written in the builder's tree that holds its task (494 T63), goes in with that builder's hand-in. WHY:
-// on 2026-12-21 the ruling on `ask:491-t19-dropped-e2e` stood uncommitted in specs/491-fast-tests/arbiter.jsonl beside a filing that
-// replayed the tree's commits, kept the tree behind `staging` and held the coordinator's Stop three times from ~04:50Z to ~05:05Z.
+// A ruling filed by its own command. A ruling's row written into the coordinator's tree, while `hand-in-base` is `staged`, is
+// committed and filed onto `staging` at once through `make file-staged`'s door (`land --file-staged`, its `MSG` the ruling's and its
+// `FILES` the feature's `arbiter.jsonl`). A row left uncommitted there stops the tree's move onto `staging`'s tip once `staging`
+// changes that file too, and the coordinator's turn is then held open until it is filed. A filing that fails is said, with the
+// command that does it.
+//
+// A plan review's row is written in the builder's tree that holds its task, and goes in with that builder's hand-in.
 
 use std::path::Path;
 use std::process::Command;

@@ -33,7 +33,7 @@ use l7r_base::names::LANE_LOG;
 // GUARD_EDIT_OK: feature 477 T500 - the event list grows by the carried-past event
 // GUARD_EDIT_OK: feature 486 T12 - adding an operation, the gave-up event of a runner's supervisor past its cap
 // GUARD_EDIT_OK: feature 499 T34 - adding an operation, the whole event of a snapshot batch red in no unit
-pub const EVENTS: [&str; 57] = [
+pub const EVENTS: [&str; 58] = [
     "start",
     "stop",
     "batch",
@@ -130,6 +130,10 @@ pub const EVENTS: [&str; 57] = [
     // one change of an open snapshot batch asked ejected on the round arbiter's ruling (477 T146, the lane's `lane_batch/src/eject_ask.rs`, `make
     // lane-eject`): `batch`, `change`, `reason`, `ruling`, `units` - the runner ejects it by a revert before its next run
     "eject-asked",
+    // GUARD_EDIT_OK: feature 501 T15 - a new operation, a refused batch's rows asked again once its named changes are out
+    // the first pass's rows asked again over a snapshot batch's candidate once a refusal's changes were ejected or held out (501 T15, the
+    // lane's `lane_snapshot/src/run/snapshot/rows_again.rs`): `batch`, `n` (the refused attempt), `set`, `red`, `minutes`, `attempt`
+    "rows-again",
     // GUARD_EDIT_OK: feature 477 T198 - a new operation, a promotion's ticks of the hand-ins it moved onto develop
     // a move of `develop` that promoted a hand-in owning a task id (477 T198, the lane's `snapshot/promoted.rs`): `id`, `develop` (the
     // tip it stands at); it ticks nothing since 486 T06 (plan D3), a box ticking inside the hand-in that carries its work (486 T05)

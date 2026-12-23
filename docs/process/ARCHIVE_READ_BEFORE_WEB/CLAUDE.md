@@ -11,8 +11,6 @@ The record and its source archive are read before the web; the live page only wh
   first URL's lines alone and name the command that prints the others'.
 - `live_first_in_scripts`: `make quote-verbatim`, `make source-pages` and a check bundle's `pages/` take the live page first (or its
   saved copy in the page cache), and the archive's text when the page cannot be read: a PDF, a refused host, a bot-check page.
-  A bundle reading the page cache alone gives the saved copy, reads the archive only behind a saved bot-check page, and marks any
-  other page NOT-CACHED, for the agent to fetch.
 - `archive_confirms_only`: a quotation a script finds in the archive's text is VERBATIM; one it does not find there is NOT-CHECKED, for
   a check by hand, never a failure.
 

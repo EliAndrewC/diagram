@@ -166,6 +166,39 @@
     "format": "/diagram/.git/l7r-close-out/502-T58-format-close.md",
     "triage": "/diagram/.git/l7r-close-out/502-T58-triage2/reply.md"
    }
+  },
+  "T63": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-23T03:22:35Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/502-T63-BUILDER_BRIEF_FROM_TOOLING-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/502-T63-triage3/reply.md",
+    "ruled": "ask:BUILDER_BRIEF_FROM_TOOLING-format-close",
+    "waived": []
+   }
+  },
+  "T70": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-23T04:15:02Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/502-T70-CHECK_PASS_OWES_LEDGER_ROW-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/502-T70-triage2/reply.md",
+    "ruled": "ask:502-T70-close-scope",
+    "waived": [
+     "docs/process/reviews/part-1.md"
+    ]
+   }
+  },
+  "T76": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-23T04:13:27Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/502-T76-format-close2.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-paperwork-close-out-502-T76/reply.md"
+   }
   }
  },
  "blocks": {
