@@ -242,7 +242,10 @@ fn pass(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
             return kept::again(t, held).map(|()| true);
         }
         ran = true;
-        if !run(t, &own, &at, &d, first.as_deref())? && first.is_none() {
+        // the tier's lines are not held through the run's checks, which take minutes
+        let nth = own.iter().filter(|l| l["event"] == "snapshot").count() + 1;
+        drop(own);
+        if !run(t, nth, &at, &d, first.as_deref())? && first.is_none() {
             return Ok(true);
         }
         own = lines(t.common);
@@ -288,15 +291,14 @@ fn tip_of(tree: &Path, name: &str) -> Result<String, String> {
     })
 }
 
-// Steps 2 to 4 over the snapshot `s` of `develop` `d`: true where a red's ejection moved `staging`, to be run again. `first` is
-// the blocking hand-in whose prefix `s` is, taken first, named on the `snapshot` line.
+// Steps 2 to 4 over the snapshot `s` of `develop` `d`: true where a red's ejection moved `staging`, to be run again. `nth` is its
+// place among the log's snapshots; `first` is the blocking hand-in whose prefix `s` is, taken first, named on the `snapshot` line.
 #[expect(
     clippy::too_many_lines,
     reason = "steps 2 to 4 of one snapshot in their order, each outcome read in place (468 T44)"
 )]
-fn run(t: &Tier, own: &[Value], s: &str, d: &str, first: Option<&str>) -> Result<bool, String> {
+fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<bool, String> {
     let began = (t.now)();
-    let nth = own.iter().filter(|l| l["event"] == "snapshot").count() + 1;
     let id = format!("check-{nth}");
     let tree = (t.tree)(s)?;
     let changes = chain(&tree, d, s);
@@ -395,7 +397,7 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str, first: Option<&str>) -> Result
         // said once a state, then hourly
         let state = reverts::state(t.common, d, &reading);
         let at = (t.now)();
-        if !reverts::quiet(own, &state, at) {
+        if !reverts::quiet(&lines(t.common), &state, at) {
             let said = reverts::said(&id, s, d, &reverting);
             line(
                 t.common,
@@ -496,9 +498,17 @@ fn moved_to(
 // too, so that a rise in the promotion's time can be placed on a check.
 pub(crate) fn timed(t: &Tier, tree: &Path, target: &str, attempt: &Path) -> (i32, Value) {
     let began = (t.now)();
-    let exit = (t.make)(tree, target, attempt);
+    let exit = waited(t, tree, target, attempt);
     let said = json!({"target": target, "code": exit, "minutes": minutes_since(t, began)});
     (exit, said)
+}
+
+// `target` run by the tier's `make`, the runner's memory given back first: it waits minutes here and, unlike the lane's runner, has
+// no sweep that reads the logs meanwhile, so the rows it keeps parsed are dropped and their pages returned.
+pub(crate) fn waited(t: &Tier, tree: &Path, target: &str, attempt: &Path) -> i32 {
+    l7r_lane::lane_log::tail::release(t.common);
+    l7r_base::arena::settle();
+    (t.make)(tree, target, attempt)
 }
 
 // The minutes from `began` to the tier's clock now, to the hundredth.
