@@ -1,6 +1,6 @@
 Who may write where: a builder in its own pool tree, a spec agent commits its own feature, the rest by narrower idents
 
-**Refused** by `rust/guard/session/src/guards/builder_confine_hooks.rs`, naming the same path in the builder's tree and the `cd` its
+**Refused** by `rust/guard/builders/src/guards/builder_confine_hooks.rs`, naming the same path in the builder's tree and the `cd` its
 reset shell needs:
 
 - `builder_confined`: a pool builder's Edit, Write, `NotebookEdit` or shell write outside the tree the pool's registry holds for

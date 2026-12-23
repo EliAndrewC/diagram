@@ -1,4 +1,4 @@
-// What each kind of red answers of itself (494 T35: asked by the lane crates above this one, so pinned here).
+// What each kind of red answers of itself. The lane crates above this one ask it, so it is pinned here.
 
 use super::*;
 

@@ -7,14 +7,14 @@
       "value": 40,
       "date": "2026-11-21",
       "measurement": null,
-      "at": "rust/guard/session/src/guards/builder_stop_hooks.rs:ASK_LIMIT"
+      "at": "rust/guard/builders/src/guards/builder_stop_hooks.rs:ASK_LIMIT"
     },
     {
       "name": "WAIT_S",
       "value": 170,
       "date": "2026-11-29",
       "measurement": 1,
-      "at": "rust/guard/session/src/guards/builder_stop_hooks/background.rs:WAIT_S"
+      "at": "rust/guard/builders/src/guards/builder_stop_hooks/background.rs:WAIT_S"
     }
   ],
   "triggers": [
@@ -26,7 +26,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/session/src/guards/builder_stop_hooks.rs and builder_stop_hooks/background.rs hold the stop"
+      "what": "rust/guard/builders/src/guards/builder_stop_hooks.rs and builder_stop_hooks/background.rs hold the stop"
     },
     {
       "kind": "tool",
@@ -49,15 +49,15 @@
       "why": "the tick, the push and the archive of the plan, which share a file with the gate's answer to the stop; no rule of this card"
     },
     {
-      "tests": "rust/guard/session/src/guards/builder_stop_hooks/tests.rs::the_decided_question_rides_an_earlier_fresh_gate_call",
+      "tests": "rust/guard/builders/src/guards/builder_stop_hooks/tests.rs::the_decided_question_rides_an_earlier_fresh_gate_call",
       "why": "the gate asked by a faster road; plumbing under not_ready_held"
     },
     {
-      "tests": "rust/guard/session/src/guards/builder_stop_hooks/tests.rs::a_builder_s_standing_stop_is_recorded_as_its_end",
+      "tests": "rust/guard/builders/src/guards/builder_stop_hooks/tests.rs::a_builder_s_standing_stop_is_recorded_as_its_end",
       "why": "the end of a builder written to the pool's log, which the pool's count reads; no rule of this card"
     },
     {
-      "tests": "rust/guard/session/src/guards/builder_stop_hooks/tests.rs::a_headless_builder_s_own_stop_is_recorded_as_its_end",
+      "tests": "rust/guard/builders/src/guards/builder_stop_hooks/tests.rs::a_headless_builder_s_own_stop_is_recorded_as_its_end",
       "why": "the end of a builder written to the pool's log, which the pool's count reads; no rule of this card"
     }
   ]

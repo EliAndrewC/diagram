@@ -82,6 +82,8 @@ fn called(root: &Path) -> BTreeMap<String, String> {
         "rust/guard/command_rules",
         "rust/guard/upkeep",
         "rust/guard/session",
+        "rust/guard/builders",
+        "rust/guard/questions",
         "rust/guard/tree_rules",
         "rust/guard/shared",
         "rust/gate",

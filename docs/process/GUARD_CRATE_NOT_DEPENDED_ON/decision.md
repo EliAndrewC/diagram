@@ -2,7 +2,7 @@
 
 ## The decision
 
-No crate under `rust/` but the guard's own names `l7r_guard`, or one of its five families (`l7r_guard_run_state`, `l7r_guard_command_rules`, `l7r_guard_upkeep`, `l7r_guard_session`, `l7r_guard_tree_rules`, 494 T41, 501 T46), as a dependency, so a hook edit rebuilds the guard's crates alone; what another crate needs of the guard lives in the shared crates under `rust/guard/shared/` (`l7r_base`, `l7r_records`, `l7r_hooks`, `l7r_lane`, `l7r_queue`; one crate, `l7r_shared`, until 494 T40), which the refusal names instead (feature 451 T66, pinning T58's split).
+No crate under `rust/` but the guard's own names `l7r_guard`, or one of its seven families (`l7r_guard_run_state`, `l7r_guard_command_rules`, `l7r_guard_upkeep`, `l7r_guard_session`, `l7r_guard_builders`, `l7r_guard_questions`, `l7r_guard_tree_rules`, 494 T41, 501 T46, 501 T94), as a dependency, so a hook edit rebuilds the guard's crates alone; what another crate needs of the guard lives in the shared crates under `rust/guard/shared/` (`l7r_base`, `l7r_records`, `l7r_hooks`, `l7r_lane`, `l7r_queue`; one crate, `l7r_shared`, until 494 T40), which the refusal names instead (feature 451 T66, pinning T58's split).
 
 ## Its guards
 

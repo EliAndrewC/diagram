@@ -1897,7 +1897,9 @@ dependencies = [
  "l7r_base",
  "l7r_check_rounds",
  "l7r_event_log",
+ "l7r_guard_builders",
  "l7r_guard_command_rules",
+ "l7r_guard_questions",
  "l7r_guard_run_state",
  "l7r_guard_session",
  "l7r_guard_tree_rules",
@@ -1909,6 +1911,24 @@ dependencies = [
  "l7r_set_down",
  "l7r_tree_walk",
  "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "l7r_guard_builders"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "l7r_base",
+ "l7r_check_rounds",
+ "l7r_event_log",
+ "l7r_guard_run_state",
+ "l7r_hooks",
+ "l7r_lane",
+ "l7r_queue",
+ "l7r_records",
+ "l7r_set_down",
+ "l7r_tree_walk",
  "serde_json",
 ]
 
@@ -1925,6 +1945,24 @@ dependencies = [
  "l7r_lane",
  "l7r_queue",
  "l7r_records",
+ "l7r_tree_walk",
+ "serde_json",
+]
+
+[[package]]
+name = "l7r_guard_questions"
+version = "0.1.0"
+dependencies = [
+ "fancy-regex",
+ "l7r_base",
+ "l7r_check_rounds",
+ "l7r_event_log",
+ "l7r_guard_run_state",
+ "l7r_hooks",
+ "l7r_lane",
+ "l7r_queue",
+ "l7r_records",
+ "l7r_set_down",
  "l7r_tree_walk",
  "serde_json",
 ]
@@ -1954,13 +1992,9 @@ dependencies = [
  "fancy-regex",
  "l7r_base",
  "l7r_check_rounds",
- "l7r_event_log",
- "l7r_guard_run_state",
  "l7r_hooks",
  "l7r_lane",
- "l7r_queue",
  "l7r_records",
- "l7r_set_down",
  "l7r_tree_walk",
  "serde",
  "serde_json",

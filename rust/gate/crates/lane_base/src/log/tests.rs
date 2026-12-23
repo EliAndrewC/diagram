@@ -1,5 +1,5 @@
-// The lane's log (feature 461 T11): its write, its reading of a torn line and the repairs open; the computed states' tests moved
-// with them to `l7r_lane::lane_log` (461 T63).
+// The lane's log: its write, its reading of a torn line and the repairs open. The computed states are tested in
+// `l7r_lane::lane_log`.
 
 use l7r_gate_core::ci::fixtures::{commit, git, repo};
 use serde_json::{json, Value};
@@ -49,9 +49,8 @@ fn a_line_is_appended_whole_and_a_torn_or_foreign_line_is_skipped_on_reading() {
     assert!(err.starts_with("lane: ") && err.contains("l7r-lane/lane.jsonl"));
 }
 
-// The repairs open are the queue's reader's (461 T65): an entry filed and ejected is open, listed once however many `eject`
-// lines name it, until a done line answers it by `repair_of`; an entry no `eject` line names is not yet open. (The supersede is
-// pinned through `make lane`'s status, `lane::tests`.)
+// The repairs open are the queue's reader's: an entry filed and ejected is open, listed once however many `eject` lines name it,
+// until a done line answers it by `repair_of`; an entry no `eject` line names is not yet open.
 #[test]
 fn a_repair_is_open_until_a_hand_in_names_it_and_is_listed_once() {
     let dir = l7r_gate_core::ci::fixtures::scratch("lane-log-repairs");
@@ -102,14 +101,14 @@ fn a_hand_in_is_landed_by_its_commit_its_ticks_or_its_repair_s_commit() {
         "- [ ] T01 open\n- [x] T02 ticked\n",
     );
     let held = git(root, &["rev-parse", "HEAD"]);
-    // 464 T129: a task of another feature is read by that feature's own tick
+    // a task of another feature is read by that feature's own tick
     let pool = [
         done("t1", "461 T02", &held),
         done("t2", "461 T01", A),
         done("t3", "461 T01,T02", B),
         done("t4", "461 T02", C),
         done("t5", "461 T01,462:T02", "e"),
-        // no hex digit: `held_by` takes a prefix, and "f" was held where the scratch commit's sha began with it
+        // no hex digit: `held_by` takes a prefix, and "f" would be held where the scratch commit's sha began with it
         done("t6", "461 T01,462:T01", "unheld"),
     ];
     let hand_ins = super::hand_ins(&pool);

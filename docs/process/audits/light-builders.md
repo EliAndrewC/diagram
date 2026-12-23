@@ -36,5 +36,5 @@ What a light tree cannot do (497 T09). Its hand-in takes documents and files who
 `light-back` line goes to the pool's log, the tree is freed, and the task's next handout is a Rust tree that starts with that work. A
 process-decision conversion is never turned back: its refusal says to take the code out, file it and hand in the conversion. Nothing
 compiles there, in three layers: the guard refuses cargo, rustc and the make targets that build
-(`rust/guard/session/src/guards/builder_confine_hooks/light.rs`, its list held to the Makefile by a test), `l7r-gate rust`'s compiling
+(`rust/guard/builders/src/guards/builder_confine_hooks/light.rs`, its list held to the Makefile by a test), `l7r-gate rust`'s compiling
 steps refuse, and the tool wrappers run a kept shared build, waiting for one where none is.

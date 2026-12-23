@@ -5,7 +5,7 @@
   "triggers": [{"kind": "event", "case": "the pool trees idle more than 15% of the tree-minutes spanned by the last 50 landed tasks with the queue never short, or a free tree's pick left unbriefed past the watchdog's wake (GUESS)"}],
   "enforcement": [
     {"kind": "tool", "what": "rust/gate/crates/lane_watch/src/watchdog.rs cites it: the watchdog wakes an idle session naming a free tree's pick"},
-    {"kind": "tool", "what": "rust/guard/session/src/guards/pool_idle_hooks.rs cites it: its header records the pool rule's Stop demand retired, and the pause silencing the Stop"},
+    {"kind": "tool", "what": "rust/guard/builders/src/guards/pool_idle_hooks.rs cites it: its header records the pool rule's Stop demand retired, and the pause silencing the Stop"},
     {"kind": "tool", "what": "rust/guard/shared/queue/src/builder_queue.rs cites it: the queue file, each entry's state and the idle rule"},
     {"kind": "tool", "what": "rust/gate/crates/task_brief/src/builder_queue.rs cites it: make queue, make queue-add and make builder-next"}
   ],
@@ -48,8 +48,8 @@
     {"tests": "rust/guard/shared/lane/src/pool_hold/tests.rs::a_damaged_file_holds_nothing", "why": "a parser's corner: a damaged hold file"},
     {"tests": "rust/guard/shared/lane/src/pool_hold/tests.rs::a_session_s_usage_reading_is_read_as_the_hook_reads_it", "why": "a seam: the session's usage read for the soft cap"},
     {"tests": "rust/guard/shared/lane/src/tiers/tests.rs", "why": "the switch record's knobs read and set; the card cites it for run-dispatch alone, asserted by the tests below"},
-    {"tests": "rust/guard/session/src/guards/pool_idle_hooks/tests.rs", "why": "the shared Stop guard's lane, stall and owed-dispatch rules, COORDINATOR_KEPT_AWAKE's, cited there"},
-    {"tests": "rust/guard/session/src/guards/pool_idle_hooks/tests/deliberate.rs", "why": "the shared Stop guard's deliberate stop, COORDINATOR_KEPT_AWAKE's, cited there"},
+    {"tests": "rust/guard/builders/src/guards/pool_idle_hooks/tests.rs", "why": "the shared Stop guard's lane, stall and owed-dispatch rules, COORDINATOR_KEPT_AWAKE's, cited there"},
+    {"tests": "rust/guard/builders/src/guards/pool_idle_hooks/tests/deliberate.rs", "why": "the shared Stop guard's deliberate stop, COORDINATOR_KEPT_AWAKE's, cited there"},
     {"tests": "rust/guard/shared/lane/src/pool_hold/run/tests/first.rs::a_priority_of_no_task_removes_the_file_and_one_absent_is_no_error", "why": "the priority file's own removal, plumbing; what is picked under a list is run_list's, which its neighbors assert"},
     {"tests": "rust/gate/crates/lane_watch/src/watchdog/tests.rs::the_command_wakes_over_a_command_that_stands_still_in_the_clone", "why": "the watchdog command's wake over a session's command that stands still (489 T78), COORDINATOR_KEPT_AWAKE's watchdog_idle_wake, which it cites; no pick, no rule of this card"},
     {"tests": "rust/gate/crates/lane/src/segment/tests/outside.rs::the_light_builders_stand_after_the_rust_ones", "why": "the status line's mark for the light builders (497 T07), how the line reads and not which work is handed out; no rule of this card"}

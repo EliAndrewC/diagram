@@ -23,7 +23,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/guard/session/src/guards/escalation_hooks/owed/built_inside.rs cites it: make owed names a task left open under its ticked host"
+      "what": "rust/guard/questions/src/guards/escalation_hooks/owed/built_inside.rs cites it: make owed names a task left open under its ticked host"
     },
     {
       "kind": "tool",

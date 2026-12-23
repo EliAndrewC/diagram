@@ -98,7 +98,7 @@
       "citation": "// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in"
     },
     {
-      "file": "rust/guard/session/src/guards/escalation_hooks/owed/built_inside.rs",
+      "file": "rust/guard/questions/src/guards/escalation_hooks/owed/built_inside.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.done_on_develop"
     },
     {
@@ -193,8 +193,8 @@
     "rust/gate/crates/task_tick/src/tick/tests.rs",
     "rust/gate/crates/task_tick/src/tick/tests/at_filing.rs",
     "rust/gate/crates/task_tick/src/tick/tests/owed.rs",
-    "rust/guard/session/src/guards/escalation_hooks/owed/built_inside.rs",
-    "rust/guard/session/src/guards/escalation_hooks/owed/built_inside/tests.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/owed/built_inside.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/owed/built_inside/tests.rs",
     "rust/guard/shared/lane/src/builder_brief.rs",
     "rust/guard/shared/queue/src/builder_queue.rs",
     "rust/guard/shared/queue/src/builder_queue/facts.rs",
@@ -559,7 +559,7 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/guard/session/src/guards/escalation_hooks/owed/built_inside.rs"
+      "name": "rust/guard/questions/src/guards/escalation_hooks/owed/built_inside.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -1184,11 +1184,11 @@
       "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
     {
-      "file": "rust/guard/session/src/guards/escalation_hooks/owed/built_inside.rs",
+      "file": "rust/guard/questions/src/guards/escalation_hooks/owed/built_inside.rs",
       "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
     {
-      "file": "rust/guard/session/src/guards/escalation_hooks/owed/built_inside/tests.rs",
+      "file": "rust/guard/questions/src/guards/escalation_hooks/owed/built_inside/tests.rs",
       "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
     {
