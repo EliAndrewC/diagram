@@ -1,4 +1,4 @@
-// A change to an engine's drawing code owes the glyph-check of each element it redraws (449 T237), on scratch repositories whose
+// A change to an engine's drawing code owes the glyph-check of each element it redraws, on scratch repositories whose
 // `rust/phases/src/driver/` and `rust/mode_a/src/compound*` hold small engines of the real ones' shape.
 
 use std::path::Path;
@@ -60,8 +60,8 @@ mod tests {
 }
 "###;
 
-// A polder: its stage, a helper and a constant only the sluice's drawing reads, two draw functions (one choosing its kind at run
-// time), and the roll that draws them.
+// A polder: its stage, a helper and a constant only the sluice's drawing reads, three draw functions (one choosing its kind at run
+// time, and `under`, which names no kind and draws its caller's), and the roll that draws them.
 const POLDER: &str = r#"// a polder
 use super::svg::{ink, Svg};
 
@@ -159,7 +159,8 @@ mod tests {
 }
 "#;
 
-// The compound's writer and two of its marks, one tagging a kind of its own and one the kind its caller names; and the sheet.
+// The compound's writer and three of its marks - one tagging a kind of its own, one the kind its caller names, and `yard`, which calls
+// another mark - and the sheet.
 #[expect(
     clippy::needless_raw_string_hashes,
     reason = "the text holds `\"##`, which two hashes would end on"
@@ -258,8 +259,8 @@ fn reset(root: &Path) {
     sh(root, "git checkout -q -- rust && git clean -qfd rust");
 }
 
-// RED FIRST (449 T237): T234's change - the sluice's span, read only by the helper that frames it, which only the sluice's drawing
-// calls - owed no glyph-check until an Occasions line declared it; it owes the sluice gate's, on the map that draws one.
+// A change to the sluice's span, read only by the helper that frames it, which only the sluice's drawing calls, owes the sluice gate's
+// glyph-check with no Occasions line declaring it, on the map that draws one.
 // Asserts REVIEW_OWED_ON_OCCASION.change_detected.
 #[test]
 fn a_change_to_the_sluices_drawing_owes_its_glyph_check_undeclared() {
@@ -298,8 +299,9 @@ fn a_change_to_the_sluices_drawing_owes_its_glyph_check_undeclared() {
     assert_eq!(owed(&r), ["glyph-check--sluice-gate--kuwabata"]);
 }
 
-// T234 WHOLE: the old square deleted from the polder's drawing (its kind named in the lines deleted) with the constant only it read,
-// the frame drawn by a new function the roll calls: the sluice gate alone is owed, not the legend of every map the driver draws.
+// A redraw moved from one function to another: the old square deleted from the polder's drawing (its kind named in the lines deleted) with
+// the constant only it read, the frame drawn by a new function the roll calls. The sluice gate alone is owed, not the legend of every
+// map the driver draws.
 // Asserts REVIEW_OWED_ON_OCCASION.change_detected.
 #[test]
 fn t234s_whole_change_owes_the_sluice_gate_alone() {
@@ -315,8 +317,8 @@ fn t234s_whole_change_owes_the_sluice_gate_alone() {
         "Frame { board: vec![",
         "Frame { board: vec![(at.0, at.1), ",
     );
-    // and a type new beside it, which only the frame's drawing fills (T234's `SluiceFrame`): a redraw asks no declaration (449 T238,
-    // red first: the type, redrawing nothing by itself, was read as placement and refused undeclared)
+    // and a type new beside it, which only the frame's drawing fills: it redraws nothing by itself, but is no placement either, so a
+    // redraw that brings one asks no declaration
     polder(
         &r,
         "struct Frame {",
@@ -384,7 +386,7 @@ fn a_change_to_stage_logic_or_a_comment_owes_nothing() {
 }
 
 // Where the change's elements cannot be told - a kind chosen at run time, or the writer's document - the whole legend of each map the
-// engine draws is owed, each element once, on the first map that draws it; never `-`.
+// hamlet driver draws is owed, since its marks are not read by kind: each element once, on the first map that draws it; never `-`.
 // Asserts REVIEW_OWED_ON_OCCASION.change_detected.
 #[test]
 fn where_the_elements_cannot_be_told_the_whole_legend_is_owed() {
@@ -506,15 +508,16 @@ fn a_drawing_deleted_or_added_owes_its_kinds() {
     assert_eq!(owed(&r), ["glyph-check--weir--inashiro"]);
 }
 
-// The compound engine: a mark tagging its own kind owes that kind's check on the compound, one tagging its caller's owes the
-// whole legend, and the sheet's call of a mark that mark's kinds.
+// The compound engine: a mark tagging its own kind owes that kind's check on the compound, one tagging its caller's owes the kinds
+// whose drawn marks differ, and the sheet's call of a mark that mark's kinds.
 // Asserts REVIEW_OWED_ON_OCCASION.change_detected.
 #[test]
 fn the_compound_engines_marks_owe_their_kinds_on_the_compound() {
     let r = world("compound");
     edit(&r, "rust/mode_a/src/compound/emit.rs", "#9C8C70", "#9C8C71");
     assert_eq!(owed(&r), ["glyph-check--well--c"]);
-    // a mark tagging its caller's kind: what it redraws is read from the drawing (449 T377), here the hall's mark recolored
+    // a mark tagging its caller's kind: what it redraws is read from the drawing, here the hall's mark recolored; and no size-audit,
+    // since a redrawn glyph's size is not new
     reset(&r);
     edit(&r, "rust/mode_a/src/compound/emit.rs", "#E8D2A8", "#E8D2A9");
     redraw(&r, "c", &C.replace("\"hall\"", "\"hall\" fill=\"#E8D2A9\""));
@@ -532,7 +535,7 @@ fn the_compound_engines_marks_owe_their_kinds_on_the_compound() {
         "emit::building(&mut svg, k);",
         "emit::building(&mut svg, \"hall\");",
     );
-    // the sheet's call of a mark tagging its caller's kind: read from the drawing, here unchanged (449 T377)
+    // the sheet's call of a mark tagging its caller's kind: read from the drawing, here unchanged
     assert!(owed(&r).is_empty());
     // a mark that calls another draws what that one draws too
     reset(&r);
@@ -547,10 +550,9 @@ fn the_compound_engines_marks_owe_their_kinds_on_the_compound() {
     reset(&r);
     edit(&r, "rust/mode_a/src/compound/emit.rs", "#B8B0A0", "#B8B0A1");
     assert!(owed(&r).is_empty());
-    // no size-audit: a redrawn glyph is judged, its size is not new
     reset(&r);
     // a writer method, its drawing unchanged: its uses reach the well's own mark, which the code tells, and `building`'s kind chosen at
-    // run time, which it cannot - judged on the drawing, the hall is not redrawn (449 T377)
+    // run time, which it cannot - judged on the drawing, the hall is not redrawn
     edit(
         &r,
         "rust/mode_a/src/compound/emit.rs",
@@ -560,10 +562,8 @@ fn the_compound_engines_marks_owe_their_kinds_on_the_compound() {
     assert_eq!(owed(&r), ["glyph-check--well--c"]);
 }
 
-// RED FIRST (449 T289, the round arbiter's `ask:glyph-wave-449-T289`): T291's genkan porch - a branch added to `buildings`, whose
-// call to `building` draws a kind chosen at run time - owed the compound's whole legend (57 units on county-magistracy-example); an
-// edit adding a literal `data-kind` to a drawing function owes that kind alone, and the whole legend only where its changed lines name
-// no kind.
+// An edit adding a literal `data-kind` to a drawing function owes that kind alone, though the function also draws a kind chosen at run
+// time; the function is read whole, its run-time kind judged on the drawing, only where the changed lines name no kind.
 // Asserts REVIEW_OWED_ON_OCCASION.change_detected.
 #[test]
 fn a_changed_line_naming_its_kind_owes_that_kind_alone() {
@@ -613,7 +613,7 @@ fn a_changed_line_naming_its_kind_owes_that_kind_alone() {
         "data-kind=\"{}\"\"##, \"well\");",
     );
     assert_eq!(owed(&r), ["glyph-check--well--c"]);
-    // a placeholder is no kind named: read whole, a run-time kind's - judged on the drawing, here unchanged (449 T377)
+    // a placeholder is no kind named: read whole, a run-time kind's - judged on the drawing, here unchanged
     reset(&r);
     edit(
         &r,
@@ -701,10 +701,9 @@ fn with_no_base_nothing_is_owed_from_the_code() {
     assert!(owed(&empty).is_empty());
 }
 
-// RED FIRST (449 T238): a change to the driver's placement - a stage function, or a line of the roll that hands the stages their
-// ground and does not touch the writer - redraws nothing, so it owes no glyph-check; it was refused nothing either, where the deleted
-// Python's placement code was refused until the feature declared its occasions (T239's seat ring, in `roll_polder`). It is refused
-// undeclared, naming the file; a drawing change beside it still owes its glyph-check; a comment or a test is no change.
+// A change to the driver's placement - a stage function, or a line of the roll that hands the stages their ground and does not touch
+// the writer - redraws nothing, so it owes no glyph-check, and is refused undeclared, naming the file. A drawing change beside it still
+// owes its glyph-check; a comment or a test is no change.
 // Asserts REVIEW_OWED_ON_OCCASION.undeclared_refused.
 #[test]
 fn a_change_to_the_drivers_placement_is_refused_until_an_occasion_is_declared() {
@@ -752,10 +751,9 @@ fn a_change_to_the_drivers_placement_is_refused_until_an_occasion_is_declared() 
     assert!(check_declared(&r).is_none());
 }
 
-// RED FIRST (449 T377, the round arbiter's `ask:glyph-occasions-emit-449-T351`): where the code cannot tell which kinds a change
-// redraws (`building`'s kind chosen at run time), each compound's whole legend was owed - 53 units on 449 T351's bundle, 48 of them on
-// marks unchanged or only displaced; it owes each kind whose drawn marks differ between the base's drawing and now's, on the first map
-// where they differ, and the whole legend only where the marks cannot be compared.
+// Where the code cannot tell which kinds a change redraws (`building`'s kind chosen at run time), each kind whose drawn marks differ
+// between the base's drawing and now's is owed, on the first map where they differ, and the whole legend only where the marks cannot be
+// compared.
 // Asserts REVIEW_OWED_ON_OCCASION.change_detected.
 #[test]
 fn where_the_code_cannot_tell_the_kinds_whose_marks_differ_are_owed() {
@@ -766,7 +764,7 @@ fn where_the_code_cannot_tell_the_kinds_whose_marks_differ_are_owed() {
     edit(&r, "rust/mode_a/src/compound/emit.rs", "#E8D2A8", "#E8D2A9");
     // nothing drawn differs: nothing owed
     assert!(owed(&r).is_empty());
-    // the hall redrawn on c: the hall alone, where the fallback owed both legends
+    // the hall redrawn on c: the hall alone, not the two legends
     redraw(&r, "c", &C.replace(r#""hall""#, r#""hall" fill="x""#));
     let units = all_owed(&r).1;
     assert_eq!(
