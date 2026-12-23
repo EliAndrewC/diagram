@@ -1,4 +1,4 @@
-// The router's unit tests (feature 444 T30).
+// The router's unit tests.
 //
 // Research:
 //     the router's tests - NONE: fixtures and assertions, deciding nothing about the place
@@ -321,7 +321,7 @@ fn the_jogs_are_chorded_kneed_or_eased_where_the_chord_is_blocked() {
         &mut t,
     );
     assert!(z3.len() >= 2);
-    // a hairpin round a wall: its corner eased off the apex, or left
+    // a hairpin round a wall: its corner set off the middle of the chord, or left
     let hw = [square(-5.0, 2.0, 60.0, 4.0)];
     let gh = Grounds {
         hard: &[],

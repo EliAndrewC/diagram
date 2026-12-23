@@ -1,7 +1,6 @@
-// The track out (feature 444 T30): the connector from the cluster's gateway past the frame, its bearing swept outward from
-// "away from the field, leaning downslope", alternate sides at growing angles, and the first bearing clean of wet ground, the
-// steadings and the crop, the pond and the water taken; else the least-bad bearing where it is dry and clear of every steading,
-// else the dry exit (`ways/track.py` `connector_track`, `ways/checks.py` `PathChecker`, `ways/fabric.py` `fabric_hits_boxed`).
+// The track out: the connector from the cluster's gateway past the frame, its bearing swept outward from "away from the field,
+// leaning downslope", alternate sides at growing angles, and the first bearing clean of wet ground, the steadings and the crop,
+// the pond and the water taken; else the least-bad bearing where it is dry and clear of every steading, else the dry exit.
 //
 // Research:
 //     track out off the wet - research/questions/0081-village-lanes.drawing.html: away from the field leaning downslope, wet ground refused first, run past the frame
@@ -48,7 +47,7 @@ pub const PAST_FRAME_FT: f64 = 400.0;
 //     track off a steading - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: 7 ft from the track's middle to a garden fence, as every lane
 pub const FABRIC_GAP_FT: f64 = 7.0;
 
-// Wet ground grown by the lane (ft): the web's own bar off wet ground, so the sweep scores the tread the gate measures.
+// How far wet ground is grown before the sweep is scored against it (ft): the distance every lane keeps off it (`WEB_HARD_GAP`).
 //
 // Research:
 //     its unstated figures - GUESS: searched, the record silent (feature 417 T38 pass N4, 2026-10-25) - 8 (wet ground grown 8 ft (`WEB_HARD_GAP` written as a literal))
@@ -73,7 +72,7 @@ pub const WATER_RULES: (f64, f64, f64, f64) = (80.0, 42.0, 14.0, 46.0);
 // A box (x0, y0, x1, y1).
 pub type Box4 = (f64, f64, f64, f64);
 
-// Is `p` inside the ring (even-odd, the engine's own epsilon on the edge's rise)?
+// Is `p` inside the ring (even-odd; the small number keeps the division off zero)?
 #[must_use]
 pub fn in_poly(p: Pt, ring: &[Pt]) -> bool {
     let n = ring.len();
@@ -96,7 +95,7 @@ pub fn seg_dist(p: Pt, a: Pt, b: Pt) -> f64 {
     crate::field::geom::seg_dist(p, a, b)
 }
 
-// Do the segments `a`-`b` and `c`-`d` cross (strictly, the engine's own orientation test)?
+// Do the segments `a`-`b` and `c`-`d` cross? Where one's end lies on the other, the answer depends on the side it comes from.
 #[must_use]
 pub fn segments_cross(a: Pt, b: Pt, c: Pt, d: Pt) -> bool {
     let ccw = |p: Pt, q: Pt, r: Pt| (r.1 - p.1) * (q.0 - p.0) > (q.1 - p.1) * (r.0 - p.0);
@@ -124,7 +123,7 @@ pub fn edge_dist(p: Pt, ring: &[Pt]) -> f64 {
         .fold(f64::INFINITY, f64::min)
 }
 
-// Does the segment `a`-`b` pass through the ring: an edge crossed, or a sample along it inside?
+// Does the segment `a`-`b` pass through the ring: an edge crossed, or an end or the middle inside?
 #[must_use]
 pub fn crosses_poly(a: Pt, b: Pt, ring: &[Pt], tests: &mut Counts) -> bool {
     let n = ring.len();
@@ -132,9 +131,8 @@ pub fn crosses_poly(a: Pt, b: Pt, ring: &[Pt], tests: &mut Counts) -> bool {
     if (0..n).any(|i| segments_cross(a, b, ring[i], ring[(i + 1) % n])) {
         return true;
     }
-    // ...A SEGMENT THAT CROSSES NO EDGE LIES WHOLLY ON ONE SIDE OF THE RING (the track's sixth MODE AUDIT): its ends and its middle
-    // settle which, where a point every 8 ft along it, up to 900, was asked (an end or the middle on an edge itself is the one
-    // case a point test reads either way, and the three points ask it from both ends)
+    // A segment that crosses no edge lies wholly on one side of the ring, so there is no need to sample along it. Its ends and its
+    // middle are asked, not one point alone, because a point that stands on an edge may be read either way.
     tests.add("pt_test@crosses_poly", 3);
     let m = (f64::midpoint(a.0, b.0), f64::midpoint(a.1, b.1));
     in_poly(a, ring) || in_poly(m, ring) || in_poly(b, ring)
@@ -296,7 +294,7 @@ pub fn past_the_frame(start: Pt, theta: f64, w: f64, h: f64) -> f64 {
         + PAST_FRAME_FT
 }
 
-// A ring grown `out` along its own outward normals, mitered (the miter capped at 4x): the outer ring of `ring_offset`.
+// A ring grown `out` along its own outward normals, mitered, the miter capped at 4 times `out`.
 #[must_use]
 pub fn grown(ring: &[Pt], out: f64) -> Vec<Pt> {
     let n = ring.len();
@@ -433,7 +431,7 @@ pub enum Swept {
     Clean(Vec<Pt>),
     // The least-bad bearing, dry and clear of the steadings; `route_around` bends it round the crop.
     Least(Vec<Pt>),
-    // No bearing dry and clear of the steadings: the dry exit's flood fill finds the way out.
+    // No bearing dry and clear of the steadings: the dry exit's search finds the way out.
     DryExit,
 }
 

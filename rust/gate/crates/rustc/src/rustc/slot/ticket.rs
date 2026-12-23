@@ -5,12 +5,12 @@
 //
 // A KIND is the calls that may take the same tokens (`Pool::kind`): the rank, the count and what the policy gives. So a critical
 // build never stands behind an ordinary one, nor a short one behind a long one, and no call is held back from a token that the one
-// ahead of it may not take: the line leaves no token idle. What a rank gives way to is as it was (`Pool::first_free`).
+// ahead of it may not take: the line leaves no token idle. What a rank gives way to is `Pool::first_free`'s to say.
 //
 // NOBODY HOLDS THE LINE UP: a ticket whose lock can be taken is a dead waiter's, and is removed. A stopped process keeps its lock, so
 // a waiter also touches its ticket at each look, and one untouched for [`STALE`] is passed over but left standing: its waiter has
 // its place again once it runs on. A program that knows no tickets (`build-slot.sh`'s own wait, an older build of this one) takes
-// a token as it always did, whoever stands in line.
+// any free token, whoever stands in line.
 
 use std::fs::{File, OpenOptions};
 use std::path::{Path, PathBuf};

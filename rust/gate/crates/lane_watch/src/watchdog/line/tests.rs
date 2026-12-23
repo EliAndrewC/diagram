@@ -1,4 +1,4 @@
-// The status line's faults against what was asked for (511 T21): each said once past its bound, never before it, and again only where it
+// The status line's faults against what was asked for: each said once past its bound, never before it, and again only where it
 // ended and came back; and the record that carries how long each has stood from one watchdog to the next.
 
 use l7r_base::tempdir::TempDir;
@@ -66,8 +66,9 @@ fn waiting(name: &str, moved: Option<f64>) -> Waiting {
     }
 }
 
-// The evening of 2026-12-22, whole: 14 builders on a count of nine, two trees empty, validation shown at its fix-up while switched
-// off, the queue from 50 to 143, and 502 T44, which the GM had called a high priority, not started.
+// Every fault in one evening: 14 builders on a count of nine, two trees empty, validation shown at its fix-up while switched off,
+// promotion shown checking with no process of it alive, the queue from 50 to 143, and a task the GM had called a high priority not
+// started.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_evening_of_2026_12_22_is_said_fault_by_fault_and_once() {

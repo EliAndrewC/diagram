@@ -1,7 +1,7 @@
-// THE RECORD'S HEAVY COMMANDS TAKE TURNS ON THE MACHINE (511 T04): at 2026-12-23 01:41Z seven `record check-bundle` runs of 208 to
-// 228 MB each started within a minute for two research sessions, the container stood at 11.1 of its 12 GB, and memguard killed the
-// promotion's runner and two builders' rustc. Each command of [`HEAVY`] holds one of the machine's places before it reads anything, so a
-// call that waits holds neither the record nor any lock of the check state or the tree.
+// THE RECORD'S HEAVY COMMANDS TAKE TURNS ON THE MACHINE. Each takes hundreds of MB, and research sessions start several within a minute:
+// together they fill the container's memory, and memguard then kills other work, a builder's compiler or the lane's runner. Each command
+// of [`HEAVY`] holds one of the machine's places before it reads anything, so a call that waits holds neither the record nor any lock
+// of the check state or the tree.
 //
 // A place is the `flock(2)` of `place-<i>` in the directory `L7R_RECORD_PLACES_DIR` names, which `scripts/gates/l7r-gate.sh` sets
 // from the account's own home, so every tree's calls meet the same ones and one is freed however its process ends; as many as the knob

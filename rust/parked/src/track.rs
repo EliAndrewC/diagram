@@ -1,8 +1,6 @@
-// The track stage (feature 444 T32): a row village's road - its first street's drawn span run on off the sheet at both ends
-// along each end's last leg, each run over the brook at the ford that makes the walk shortest, threaded through the steadings
-// and squared where it crosses water (`ways/track.py` `stage_track`; `ways/street.py` `drawn_span`, `street_span`,
-// `brook_bounds`, `row_reach`, `street_runs_out`, `run_to_edge`; `ways/checks.py` `ford_crossing`, `ford_leg`;
-// `ways/track.py` `thread_over_the_ford`). Every other form draws the track out the homesteads chose (`way_out_track`).
+// The track stage: a row village's road - its first street's drawn span run on off the sheet at both ends along each end's last
+// leg, each run over the brook at the ford that makes the walk shortest, threaded through the steadings and squared where it
+// crosses water. Every other form of village draws the track out that its homesteads chose.
 //
 // Research:
 //     street runs on off the map - research/questions/0033-row-villages-resson.drawing.html: the street runs on off the map as the road into it; it stands for the road the row stands on
@@ -126,7 +124,7 @@ pub fn street_span(
     for w in line.windows(2) {
         arc.push(arc[arc.len() - 1] + dist(w[0], w[1]));
     }
-    // ...each farm asks only the segments whose boxes come within its reach (a segment nearer than the reach has one)
+    // each farm asks only the segments whose boxes come within its reach, which leaves out no segment nearer than that
     let grid = BoxGrid::new(line.windows(2).map(|w| {
         (
             w[0].0.min(w[1].0),
@@ -177,7 +175,7 @@ pub fn street_span(
             kept.push(i);
         }
     }
-    // ...the stretch ends where its last farm does, not at the last whole vertex step
+    // the thinning may have dropped the stretch's last vertex; it is put back, or the street could stop short of its last farm
     if let Some(&l) = idx.last().filter(|&&l| kept.last() != Some(&l)) {
         kept.push(l);
     }
@@ -332,9 +330,8 @@ pub struct RoadSite<'a> {
     pub fabric: &'a Fabric<'a>,
 }
 
-// A row village's road: the street as drawn (its farms' span, or the planned street where that span is short) run on off
-// the sheet at both ends, the nearer end's run first, each over the brook at a ford, threaded and squared; the second the
-// road running on.
+// A row village's road: the street as drawn (its farms' span, or the planned street where that span keeps fewer than two vertices)
+// run on off the sheet at both ends, the nearer end's run first, each over the brook at a ford, threaded and squared.
 #[must_use]
 pub fn row_road(r: &RoadSite, tests: &mut Counts) -> Vec<Vec<Pt>> {
     if r.street.len() < 2 {
