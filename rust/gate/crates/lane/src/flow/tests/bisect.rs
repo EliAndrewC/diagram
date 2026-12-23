@@ -53,9 +53,15 @@ const MAKEFILE: &str = concat!(
 // The flow's world under the stand-in: [`MAKEFILE`] on `main`, `staging` and `develop`, the review tier the builder's (no tier review
 // asked of the snapshot), and the lane's tree made.
 fn world() -> World {
-    let w = World::new("flow-bisect");
-    put(&w.root, "Makefile", MAKEFILE);
+    world_of("flow-bisect", MAKEFILE, &|_| {})
+}
+
+// [`world`] under another stand-in `makefile`, `more` adding what else `main` holds.
+pub(super) fn world_of(tag: &str, makefile: &str, more: &dyn Fn(&std::path::Path)) -> World {
+    let w = World::new(tag);
+    put(&w.root, "Makefile", makefile);
     git(&w.root, &["add", "Makefile"]);
+    more(&w.root);
     git(&w.root, &["commit", "-qm", "the stand-in make"]);
     git(&w.root, &["push", "-q", "origin", "HEAD:refs/heads/main"]);
     git(&w.root, &["fetch", "-q", "origin"]);
@@ -99,7 +105,12 @@ fn commit(w: &World, files: &[(&str, &str)], revert: Option<&str>, msg: &str) ->
 
 // [`commit`] as feature 900's `task`'s staged hand-in that passed the correctness tier: its done ref and its pool `done` line, the
 // repair it answers named.
-fn handed(w: &World, task: &str, files: &[(&str, &str)], repair_of: Option<&str>) -> String {
+pub(super) fn handed(
+    w: &World,
+    task: &str,
+    files: &[(&str, &str)],
+    repair_of: Option<&str>,
+) -> String {
     let sha = commit(w, files, None, &format!("{FEATURE} {task}: work"));
     let done = format!("refs/l7r/done/{FEATURE}-{task}");
     git(&w.root, &["update-ref", &done, &sha]);
@@ -115,12 +126,12 @@ fn handed(w: &World, task: &str, files: &[(&str, &str)], repair_of: Option<&str>
     sha
 }
 
-fn lines(w: &World, event: &str) -> Vec<Value> {
+pub(super) fn lines(w: &World, event: &str) -> Vec<Value> {
     let all = crate::log::read(&w.common).to_vec();
     all.into_iter().filter(|x| x["event"] == event).collect()
 }
 
-fn env(name: &str) -> Option<String> {
+pub(super) fn env(name: &str) -> Option<String> {
     // the stream read at the gate's end alone (lane_batch's `quiet_env`, 485 T143)
     (name == "L7R_LANE_STREAM_S").then(|| "86400".to_owned())
 }

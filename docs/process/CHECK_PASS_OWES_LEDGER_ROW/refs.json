@@ -102,7 +102,6 @@
     ".claude/agents/spec-cycle.md",
     ".claude/agents/tier-cycle.md",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
-    "docs/process/claims-index.json",
     "docs/process/reviews/part-1.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
@@ -380,42 +379,6 @@
     {
       "file": ".claude/agents/tier-cycle.md",
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "CHECK_PASS_OWES_LEDGER_ROW.commit_told"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "CHECK_PASS_OWES_LEDGER_ROW.return_logged"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_answers_pass"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_complete"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "CHECK_PASS_OWES_LEDGER_ROW.staging_row_counts"
-    },
-    {
-      "file": "docs/process/claims-index.json",
-      "rule": "CHECK_PASS_OWES_LEDGER_ROW.state_read_chunk"
     },
     {
       "file": "docs/process/reviews/part-1.md",
