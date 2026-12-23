@@ -5,7 +5,8 @@ Every pass of a check owes a measured row in the review ledger, so how often the
 - `row_answers_pass`: a pass is answered by a measured row (`docs/records/review-ledger/`) of its check carrying its wall and
   tokens cells; one row answers one pass.
 - `row_from_reply`: `make ledger-owed WRITE="<where you recorded what you did>"` writes the rows from the agents' replies, `SUBJECT=`
-  or `AGENT=` only the passes named. A recorded plan review's row is written by its hand-in or `make file-staged`, never by `WRITE=`.
+  or `AGENT=` only the passes named. A recorded plan review's row is written by its hand-in, `make file-staged`
+  or `make land-tooling`, never by `WRITE=`.
 - `row_complete`: a commit staging a measured row short of its check, class, author-missed or cost cell is refused:
   `LEDGER_LINT_OK="<reason>"` in the command, for a row that cannot carry a cell.
 - `commit_told`: a commit is told how many passes have no row, with the first; never refused for it.

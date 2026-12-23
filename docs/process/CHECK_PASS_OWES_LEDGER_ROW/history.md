@@ -129,8 +129,9 @@
 
 ## 2026-12-22: the card states the decision where the code does less (502 T70)
 
-- **Weighed**: four places where the code does less than the decision: the session's own passes refused nowhere, another open task's
-  pass left unasked at a push, a log line that is no JSON ending the logging, and judging agents newer than `CHECKS` left out of it.
-- **Taken**: `push_refuses`, `own_tasks_only` and `return_logged` stand as decided, the code's faults filed as 502 T71,
-  502 T72 and 502 T73.
-- **Reopens**: one of the four is answered by a ruling and not by code.
+- **Weighed**: five places where the code does less than the decision: the session's own passes refused nowhere, another open task's
+  pass left unasked at a push, a log line that is no JSON ending the logging, one row on `staging` answering two passes of
+  equal cells, and judging agents newer than `CHECKS` left out of it.
+- **Taken**: `push_refuses`, `own_tasks_only`, `return_logged` and `row_answers_pass` stand as decided, the code's faults filed as
+  502 T71, 502 T72, 502 T73 and 511 T07.
+- **Reopens**: one of the five is answered by a ruling and not by code.
