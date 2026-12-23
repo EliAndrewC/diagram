@@ -185,6 +185,8 @@ awa province	Awa
 award a discharge	discharge from bankruptcy
 awazu	Awazu
 awazu's	Awazu
+awl	awl
+awls	awl
 ayu	ayu
 aze	bund
 aze-mame	azemame
@@ -404,6 +406,9 @@ black-charcoal	black charcoal
 black-seal	shuinchi
 black-seal land	shuinchi
 black-seal lands	shuinchi
+blind stitch	blind stitching
+blind stitching	blind stitching
+blind-stitch	blind stitching
 block village	kaison
 block villages	kaison
 bloomeries	bloomery
@@ -438,6 +443,7 @@ bohea country	Bohea
 bohuslan	Bohuslen
 bohuslen	Bohuslen
 bohuslän	Bohuslen
+boiler	boiler
 boji	boji
 bojikui	bojikui
 bombay presidency	Bombay Presidency
@@ -860,6 +866,9 @@ coaching inns	coaching inn
 coaching-inn	coaching inn
 coarse grain	coarse grain
 coarse grains	coarse grain
+cochin china	Cochinchina
+cochin-china	Cochinchina
+cochinchina	Cochinchina
 cochineal	cochineal
 coefficient of variation	coefficient of variation
 cohong	Cohong
@@ -957,6 +966,8 @@ cords of wood	cord
 cormorant boats	cormorant fishing
 cormorant fishermen	cormorant fishing
 cormorant fishing	cormorant fishing
+corner beam	corner beam
+corner beams	corner beam
 correlated	correlation
 correlation	correlation
 correlations	correlation
@@ -1447,6 +1458,7 @@ emergent	emergent
 emergent plant	emergent
 emergent plants	emergent
 emergents	emergent
+enbun	Enbun
 enceinte	enceinte
 enclosed house	weilongwu
 enclosed houses	weilongwu
@@ -2172,6 +2184,7 @@ hackney coach	hackney coach
 hackney coaches	hackney coach
 hageyama	bald hill
 hagi	Hagi
+hahaki	hahaki
 haibutsu kishaku	haibutsu kishaku
 haiden	haiden
 haikai	haikai
@@ -2257,6 +2270,8 @@ hartshorn jelly	hartshorn jelly
 hasa	hazakake
 hasagi	hazakake
 hashi	hashi
+hasp	hasp
+hasps	hasp
 hata-ei	hata-ei
 hatago	hatago
 hatagoya	hatago
@@ -3183,6 +3198,7 @@ kodera	Kodera site
 kodera site	Kodera site
 koebune	fertilizer boat
 koedame	koedame
+koei	Koei
 koeki kokusanko	Koeki Kokusanko
 kofu	Kofu
 kofu basin	Kofu
@@ -3284,6 +3300,7 @@ kuchiei	kuchiei
 kuchiireya	hitoyado
 kuchimai	kuchimai
 kudzu	kudzu
+kuginuki	kuginuki
 kui	kui
 kujiba	kujiba
 kujikai	kujishi
@@ -3697,6 +3714,7 @@ matsu	matsu
 matsudaira tadaaki	Matsudaira Tadaaki
 matsumae	Matsumae
 matsumae sanbutsu taigai kagami	Matsumae sanbutsu taigai kagami
+matsutake	matsutake
 mature harappan	Harappan
 mayasaki	mayasaki
 mead	mead
@@ -3968,6 +3986,9 @@ muster perimeters	muster perimeter
 mutsu	Mutsu
 mutsu province	Mutsu
 mutsu-buki	mutsu-buki
+myobu	Myobudani
+myobudani	Myobudani
+myobudo	Myobudo
 myoden	myoden
 myoden landlord	myoden
 myoden landlords	myoden
@@ -4467,6 +4488,8 @@ pilgrimage confraternity	kō
 pilings	pile
 piloted ignition	piloted ignition
 piloted-ignition	piloted ignition
+pin-and-socket hinge	pin-and-socket hinge
+pin-and-socket hinges	pin-and-socket hinge
 pingjiang map	Pingjiang tu
 pingjiang tu	Pingjiang tu
 pingnan	Pingnan prince
@@ -4804,6 +4827,7 @@ ri	ri
 ribbon valley	ribbon-valley
 ribbon-valley	ribbon-valley
 ribbon-valley paddy	ribbon-valley
+rice boiler	boiler
 rice courier	rice courier
 rice couriers	rice courier
 rice-pounder	rice-pounder
@@ -5271,6 +5295,8 @@ sheets of silver	sheet of silver
 shell keep	shell keep
 shell keeps	shell keep
 shell white	shell white
+shell-bent nail	shell-bent nail
+shell-bent nails	shell-bent nail
 shelter belt	shelter belt
 shelter belts	shelter belt
 shelterbelt	shelter belt
@@ -5424,7 +5450,7 @@ shōtoku era	Shotoku era
 shōwa	Showa
 shōya	shoya
 shūson	shuson
-si	SI
+si	si
 siam	Siam
 siberian high	Siberian high
 sichuan	Sichuan
@@ -5897,6 +5923,7 @@ tango	Tango
 tango province	Tango province
 tango-no-kami	Tango-no-kami
 tangpu	tangpu
+tangs	tangs
 tani-ike	valley pond
 tanuma	Tanuma period
 tanuma period	Tanuma period
@@ -5929,6 +5956,7 @@ tayū	tayu
 tazuke kusayama	kusayama
 tchek	copper cash
 tchoki	copper cash
+tea boiler	boiler
 tea bureau	tea bureau
 tea bureaus	tea bureau
 tea bureaus'	tea bureau
@@ -6096,6 +6124,11 @@ tillers	tillering
 time bell	time bell
 time bells	time bell
 tinghae	Dinghai
+tinker	tinker
+tinker's	tinker
+tinkered	tinker
+tinkering	tinker
+tinkers	tinker
 tls	Tls
 tobacco knife	tobacco knife
 tobacco knives	tobacco knife
