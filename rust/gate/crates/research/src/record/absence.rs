@@ -1,6 +1,6 @@
-// What an ABSENCE note says to its reader (`record/absence.py`, feature 292; ported by feature 449 T144): the one place its opening words
-// are kept. A note keeps the short marker every script classifies by; the assembly shows `LEAD` in its place, the marker hidden in a span,
-// and `unrender` gives a reader of the raw markup the note as it was written.
+// What an ABSENCE note says to its reader: the one place its opening words are kept. A note keeps the short marker every script classifies
+// by; the assembly shows `LEAD` in its place, the marker hidden in a span, and `unrender` gives a reader of the raw markup the note as it
+// was written.
 
 use std::sync::LazyLock;
 
@@ -9,7 +9,7 @@ use l7r_base::py_text::is_space;
 
 use crate::re;
 
-// The words every absence note opens with, as its reader sees them (the GM, 2026-09-29).
+// The words every absence note opens with, as its reader sees them.
 pub const LEAD: &str =
     "Our research of publicly-available sources couldn't find anything conclusive:";
 pub const MARKER: &str = "no publicly readable source";

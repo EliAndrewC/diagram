@@ -1,7 +1,7 @@
-// *Not to be confused with:* - the list under a section a reader could mistake for another (`record/confusables.py`, feature 292 FR-016;
-// ported by feature 449 T144). The pairs live once in `research/confusables.json`, two-way by construction; an entry is the other
-// section's heading, linked, and its definition - the first sentence of its opening paragraph, read at assembly so it never drifts. A pair
-// naming a section that does not exist is a refusal.
+// *Not to be confused with:* - the list under a section that a reader could mistake for another. The pairs stand once, in
+// `research/confusables.json`, and each is shown under both of its sections. An entry is the other section's heading, linked, and its
+// definition: the first sentence of its opening paragraph, read at assembly so that it never drifts. A pair naming a section that does not
+// exist is a refusal.
 
 use std::fmt::Write as _;
 use std::path::Path;

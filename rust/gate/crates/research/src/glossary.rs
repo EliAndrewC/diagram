@@ -1,9 +1,6 @@
-// The glossary the map's explanations and the record's pages share (`interactive/glossary.py`, feature 134; ported by feature 449 T148,
-// phase 4's S5, `ask:449-phase4-slices`): the terms read from `assets/glossary.json`, and the record's copy of them, the script
-// `research/assets/glossary.js` the site carries (feature 209). The page writer (`page.py`, S7) still reads the glossary through the
-// Python `glossary.py`, which only reads; every write of the glossary's files is this crate's (FR-003, `ask:449-T81-slices`).
-//
-// The one-word-per-file source the JSON is assembled from is [`source`] (`glossary_source.py`, feature 259).
+// The glossary that the map's explanations and the record's pages share: its terms, read from
+// `l7r/diagram/interactive/assets/glossary.json`, and the record's copy of them, the script `research/assets/glossary.js` that the site
+// carries. `glossary.json` is itself assembled from one file a word, by [`source`].
 
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
@@ -14,8 +11,8 @@ use crate::{content, Error, Result};
 
 pub mod source;
 
-// One term: the variants matched in the prose, its definition, and whether its variants match only as written (`"cased": true`,
-// feature 265 FR-003: `ochiba`, the fallen leaves, must not wrap Ochiba, the manor of that name).
+// One term: the variants matched in the prose, its definition, and whether its variants match only as written (`"cased": true`): `ochiba`,
+// the fallen leaves, must not match Ochiba, the manor of that name.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Term {
     pub term: String,
@@ -24,11 +21,10 @@ pub struct Term {
     pub cased: bool,
 }
 
-// `GLOSSARY` and `CASED` as the module builds them at import: each term of `glossary.json` in the file's order, its `variants` and
-// `def` indexed as the Python indexes them (a missing one Python's `KeyError`).
+// The terms of `glossary.json`, in the file's order.
 //
 // # Errors
-// The file unreadable or not JSON, an entry that is not an object, or one with no `variants` or `def`.
+// A file that is unreadable, not JSON or not an object, or an entry with no `variants` or `def`, or whose variants are not a list of text.
 pub fn load(tree: &Path) -> Result<Vec<Term>> {
     let data = content::content(tree, "glossary.json")?;
     let Value::Object(map) = data else {
@@ -66,14 +62,13 @@ fn term_of(term: &str, entry: &Value) -> Result<Term> {
     })
 }
 
-// A variant that is not text: the record's glossary holds strings only, and a reader of one that is not would fail as the Python's
-// `len()` and `lower()` do.
+// A variant that is not text is refused: whatever reads the variants matches them as strings.
 fn not_text() -> Error {
     Error::new("TypeError", "a glossary variant is text")
 }
 
-// The record's copy of the glossary as the script `glossary.js` (`record_glossary_js`, feature 209): each term with its variants longest
-// first (a stable sort, so "head race" wins over "head" and equals keep their order), its definition, and `cased` where it is.
+// The record's copy of the glossary, as the script `glossary.js`: each term with its variants longest first, so that "head race" wins over
+// "head" (the sort is stable, so equals keep their order), its definition, and `cased` where it is.
 #[must_use]
 pub fn record_glossary_js(terms: &[Term]) -> String {
     let entries: Vec<Value> = terms
@@ -99,8 +94,8 @@ pub fn record_glossary_js(terms: &[Term]) -> String {
     )
 }
 
-// The terms no variant of which `corpus` holds as a whole word (doctrine row 45, 496 T26: a glossary term nothing uses), matched as the
-// pages' tooltips match them - a `cased` term as written, any other in any case.
+// The terms no variant of which `corpus` holds as a whole word: the ones nothing uses. They are matched as the pages' tooltips match them,
+// a `cased` term as written, any other in any case.
 #[must_use]
 pub fn unused(terms: &[Term], corpus: &str) -> Vec<String> {
     let held = |cased: bool, text: &str| {
@@ -118,10 +113,12 @@ pub fn unused(terms: &[Term], corpus: &str) -> Vec<String> {
         .collect()
 }
 
-// Which of `terms`, each its number and its variants, `text` holds as a whole word: no letter or digit on either side. ONE PASS OVER
-// THE TEXT (511 T09): a variant's first word, wherever the variant stands whole, is a word of the text, so each word of the text is
-// looked up among the first words and the variant compared there alone. WHY: a search of the whole record for each variant of 3,105
-// terms took 54 CPU-seconds, on every `make quick` and every `make task-add` (2026-12-23). A variant with no letter or digit is none.
+// Which of `terms`, each its number and its variants, `text` holds as a whole word: no letter or digit on either side. A variant with no
+// letter or digit is never found.
+//
+// The text is read once. A variant's first word is a word of any text that holds the variant whole, so each word of the text is looked up
+// among the first words, and a variant is compared only there. To search the whole record for each variant of 3,105 terms took 54
+// CPU-seconds, on every `make quick` and every `make task-add`.
 fn found<V: Iterator<Item = String>>(
     text: &str,
     terms: impl Iterator<Item = (usize, V)>,
