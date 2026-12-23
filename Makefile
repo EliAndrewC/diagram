@@ -830,7 +830,7 @@ plan-archive:   ## [project] move a plan's finished sections (every task ticked,
 	@if [ -z "$(F)" ]; then printf 'make plan-archive: F=<feature> is required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan archive "$(F)"
 
-archive-split:  ## [project] cut a feature's plan-done.md and tasks-done.md into parts of at most 64 KiB under specs/<feature>/archive/, whole task by whole task, with index.json and the reader's note INDEX.md (451 T537); rerunnable, a flat tail written since folded in; the one way a feature is first split, after which the tick folds its tail on its own   F=<feature>
+archive-split:  ## [project] cut a feature's finished records into parts under specs/<feature>/archive/, with index.json and the reader's note INDEX.md: plan-done.md and tasks-done.md in parts of at most 20,000 bytes, whole task by whole task (a longer task cut at line breaks), and the closed tasks' plan-review.json entries in parts of at most 64 KiB (451 T537); rerunnable, a flat tail written since folded in; the tick folds plan-done.md and tasks-done.md on its own once archive/ stands or either is past 20,000 bytes   F=<feature>
 	@if [ -z "$(F)" ]; then printf 'make archive-split: F=<feature> is required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan split "$(F)"
 
