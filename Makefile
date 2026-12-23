@@ -1094,10 +1094,11 @@ lane-stop:      ## [project] stop the landing lane's runner: after the batch in 
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane stop $(if $(NOW),--now,) $(if $(TIER),--tier "$(TIER)",)
 
 # PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion
-# Never add this to builder-checks, builder-done or the brief: it is the check of what those cost. A build that predates the check answers
-# with a usage exit, and is made again.
+# Never add this to builder-checks, builder-done or the brief: it is the check of what those cost. Develop's shared tools run it: the
+# promotion tree's own build stands old, and making it again held a promotion 12 minutes. One that predates the check answers with a
+# usage exit, and this tree's is built.
 builder-steps:  ## [project] the steps every builder pays for against docs/settings/builder-steps.json, refusing one with no row, one no reader has adopted and one the GM had taken out (docs/process/builder-step-checklist.md); once a day it also tells the coordinating session each step past twice its stated minutes or memory; the correctness tier runs it at each promotion, a builder never
-	@top="$$(git rev-parse --show-toplevel)"; g="$$top/scripts/gates/l7r-gate.sh"; L7R_GATE_STALE_OK=1 "$$g" check builder-steps "$$top" --daily; c=$$?; \
+	@top="$$(git rev-parse --show-toplevel)"; g="$$top/scripts/gates/l7r-gate.sh"; L7R_GATE_TOOLS=1 L7R_GATE_STALE_OK=1 "$$g" check builder-steps "$$top" --daily; c=$$?; \
 	if [ $$c -eq 2 ]; then "$$g" check builder-steps "$$top" --daily; c=$$?; fi; exit $$c
 
 builder-steps-cost: ## [project] what each step of a builder took on a day, all builders together, waits included, longest first: its minutes, the minutes its row states, the gigabyte-minutes its trees held and the ones its row states, how many times it ran   DAY=YYYY-MM-DD
