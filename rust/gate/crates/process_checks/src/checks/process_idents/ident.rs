@@ -9,7 +9,7 @@ use serde_json::Value;
 
 use super::{place, DIR};
 use crate::checks::process_coverage::ledger::ident_form;
-use l7r_gate_claims::claims::process::{NEW_LAYOUT, OLD_LAYOUT};
+use l7r_gate_claims::claims::process::{each::each, NEW_LAYOUT, OLD_LAYOUT};
 
 // The files an ident's directory must hold in either layout, beside its layout's decision files.
 const REQUIRED: [&str; 2] = ["ident.json", "history.md"];
@@ -106,40 +106,55 @@ pub(super) fn read(
         .map(|(n, ..)| n.as_str())
         .collect();
     let scan = super::refs::Scan::read(root, cited, &fresh);
-    parsed
+    let judged = each(&parsed, |(name, v, dir, new)| {
+        let mut problems = Vec::new();
+        let ident = judged(root, (name, v, dir, *new), &known, &scan, &mut problems);
+        (name.clone(), ident, problems)
+    });
+    judged
         .into_iter()
-        .map(|(name, v, dir, new)| {
-            fields(&name, &v, &dir.join("measurements.jsonl"), problems);
-            if new {
-                measured_by_runs(&name, &v, &dir, problems);
-                super::refs::stale(root, &name, &scan, problems);
-                super::rules::check(root, &name, &scan, problems);
-                super::format::check(&name, &dir, &v, problems);
-                super::tested::check(root, &name, &scan.code(&name), &v, problems);
-                super::measurement::check(root, &name, &dir, &v, problems);
-            }
-            checklist_file(&name, &v, &dir, problems);
-            super::criteria::check(root, &name, &v, problems);
-            let retired = retired(&name, &v, &known, problems);
-            let summary = super::summary::field(&name, &v, problems);
-            if let Some(s) = summary.as_deref().filter(|_| new) {
-                super::summary::card(&name, &dir, s, problems);
-            }
-            let triggers = v
-                .get("triggers")
-                .and_then(Value::as_array)
-                .cloned()
-                .unwrap_or_default();
-            (
-                name,
-                Ident {
-                    triggers,
-                    retired,
-                    summary,
-                },
-            )
+        .map(|(name, ident, found)| {
+            problems.extend(found);
+            (name, ident)
         })
         .collect()
+}
+
+// One ident's own checks, over its `ident.json` `v` in `dir`, `new` where it is of the new layout: read beside the others', so nothing
+// here may ask `l7r_base::untracked`, whose answer the main thread alone holds.
+fn judged(
+    root: &Path,
+    (name, v, dir, new): (&str, &Value, &Path, bool),
+    known: &std::collections::BTreeSet<String>,
+    scan: &super::refs::Scan<'_>,
+    problems: &mut Vec<String>,
+) -> Ident {
+    fields(name, v, &dir.join("measurements.jsonl"), problems);
+    if new {
+        measured_by_runs(name, v, dir, problems);
+        super::refs::stale(root, name, scan, problems);
+        super::rules::check(root, name, scan, problems);
+        super::format::check(name, dir, v, problems);
+        super::tested::check(root, name, &scan.code(name), v, problems);
+        super::measurement::check(root, name, dir, v, problems);
+    }
+    checklist_file(name, v, dir, problems);
+    super::criteria::check(root, name, v, problems);
+    let retired = retired(name, v, known, problems);
+    let summary = super::summary::field(name, v, problems);
+    if let Some(s) = summary.as_deref().filter(|_| new) {
+        super::summary::card(name, dir, s, problems);
+    }
+    let triggers = v
+        .get("triggers")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    Ident {
+        triggers,
+        retired,
+        summary,
+    }
 }
 
 // An ident's layout, read from the decision files its directory holds: its required files in order, and the words a missing one's

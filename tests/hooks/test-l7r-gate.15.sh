@@ -137,5 +137,23 @@ slots9 L7R_BUILD_CRITICAL=1 L7R_TOOLS_DIR="$TOOLS" L7R_TOOLS_CARGO="$TMP/cargo-h
   bash "$C/scripts/hooks/lib/tool-source.sh" staging "$C" "$st15" >> "$TOOLS/build.log" 2>&1 & own9=$!
 until_there "$TMP/began.s15"; tip9 s16; : > "$TMP/go.s15"
 is "a waiter's own look ends at its tip, the newer one not begun" "ended no" "$(ended9 $own9) $([ -e "$TMP/began.s16" ] && echo yes || echo no)"
+flock "$TOOLS/staging/lock" true
+
+# A CHECK THAT COMPILES NOTHING WAITS FOR NO BUILD (516 T21): a builder's first call stood over three minutes behind staging's shared build
+printf '#!/usr/bin/env bash\necho "$*" >> "%s/phases"\n' "$TMP" > "$TMP/phase-gate"; chmod +x "$TMP/phase-gate"
+tip9 s17; look9 L7R_TOOLS_CARGO="$TMP/cargo-held"; until_there "$TMP/began.s17"; tree staging
+is "as built, staging's build compiling: the newest kept build its HEAD holds, at once" "ended develop s15 l7r-gate x" \
+  "$(at9 "$TMP/a17" L7R_GATE_AS_BUILT=1; ended9 $AT9) $(cat "$TMP/a17")"
+is "...nothing waited for" 0 "$(wc -c < "$TMP/a17.err")"
+at9 "$TMP/b17" L7R_TOOL_PHASE_GATE="$TMP/phase-gate"; said "waiting for the shared build of staging's tools" "$TMP/b17.err" > /dev/null
+: > "$TMP/go.s17"
+is "any other call waits for it" "ended develop s17 l7r-gate x" "$(ended9 $AT9) $(cat "$TMP/b17")"
+is "...and its wait is a Phase line of the tree's own" 1 "$(grep -c -- "--root $L .*tool-wait:[0-9.]*:[0-9.]*:0:l7r-gate" "$TMP/phases")"
+own17="$TMP/b1-target/tool/l7r-gate"; mkdir -p "${own17%/*}"; printf '#!/usr/bin/env bash\necho "own $*"\n' > "$own17"; chmod +x "$own17"
+at9 "$TMP/c17" L7R_GATE_AS_BUILT=1
+is "as built, the tree's own build current: that one" "ended own x" "$(ended9 $AT9) $(cat "$TMP/c17")"
+touch -d '-1 day' "$own17"; mv "$TOOLS/on" "$TMP/on"; at9 "$TMP/d17" L7R_GATE_AS_BUILT=1
+is "as built, the tools off: the tree's own, stale, and none built" "ended own x 0" "$(ended9 $AT9) $(cat "$TMP/d17") $(grep -c "" "$TMP/d17.err")"
+mv "$TMP/on" "$TOOLS/on"
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.15.sh: all passed"
 exit "$FAILED"

@@ -238,9 +238,9 @@ fn over_said(over: &[(String, usize)], shown: &dyn Fn(&str) -> String) -> String
     err
 }
 
-// `--delta ROOT` (`make builder-checks`): the same bar, asked before the hand-in, since a builder who first meets it there has to split the
-// file, format it and run the checks again. The push asks the bar of the whole tree; this asks it of the files the tree's delta names
-// alone, so another task's file never refuses this tree. The directory ceiling stays the push's.
+// `--delta ROOT`: the same bar, asked of the files the tree's delta names alone, so another task's file never refuses this tree. No make
+// target asks it: the bar is lint, which a builder's checks leave to promotion, where the whole tree is asked. The directory ceiling is
+// asked there alone.
 fn delta(root: &Path, shown: &dyn Fn(&str) -> String) -> Outcome {
     let (named, scan) = l7r_base::untracked::held(|| (delta_files(root), run(root)));
     let over: Vec<(String, usize)> = scan
