@@ -1,0 +1,166 @@
+{
+ "feature": "509-code-comments-2",
+ "blocks": {
+  "preamble": {
+   "sha256": "e8de94714fab869847bc4d2d01be28fe256128c35ee44b75e53f304f581c3acb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "1abdc43c7a7cbdb8748051d91afe05f169cf7c38d5659e028675e1849d7e4b75",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Rules Check": {
+   "sha256": "a5c3745fadf87a82813dbf6eec09dd068f663157fb7e5769231866ea27eb7301",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## The tasks": {
+   "sha256": "f1bcc606d121f57a7ef747c85cce89f9ce87738aa788651edf6c51d30442265b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T01, T02, T03, T04, T05, T06, T07, T08, T09, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19, T20, T21, T22, T23, T24, T25, T26, T27, T28, T29, T30, T31, T32, T33, T34 Approach (checklist part A)": {
+   "sha256": "db93840d2fdc5c8696993cf760c5f7b058e8324737dd60538cba46392058d362",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "## Rules Check",
+    "## Summary",
+    "## The tasks",
+    "### T01, T02, T03, T04, T05, T06, T07, T08, T09, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19, T20, T21, T22, T23, T24, T25, T26, T27, T28, T29, T30, T31, T32, T33, T34 Approach (checklist part A)",
+    "preamble"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "K1",
+     "summary": "34 batches, one builder each, worked by 505's plan D1 to D8 by reference",
+     "class": "within",
+     "why": "FR-001 of 509 says exactly this. The bundle holds D2, D6 and D7 of 505 only; D1, D3, D4, D5 and D8 were not read, so this rules on the reference, not on their content."
+    },
+    {
+     "id": "K2",
+     "summary": "One approach block for all 34 batches, which differ only in their files",
+     "class": "within",
+     "why": "A form of the plan; every batch keeps its own row and record, as FR-001 of 509 asks."
+    },
+    {
+     "id": "K3",
+     "summary": "A test file is read by its comments with the code each speaks of (505's D2, step 4)",
+     "class": "within",
+     "why": "505's FR-001 asks that every comment be read; every comment still is."
+    },
+    {
+     "id": "K4",
+     "summary": "T34 waits for T01 to T33 by its box line and for 505's open batches by a queue entry; two batches of one crate are not worked at once",
+     "class": "within",
+     "why": "FR-002 of 509 states the hold in both forms; the rest is scheduling."
+    },
+    {
+     "id": "K5",
+     "summary": "For T01 to T33, a batch too large hands in what it has done, is ticked, and lists the files left for T34",
+     "class": "within",
+     "why": "The files left are still read, by T34 (FR-002 of 509)."
+    },
+    {
+     "id": "K6",
+     "summary": "T34 has the same too-large exit as the others, and its done measure asks only that no .rs file be unnamed by a record, where a record may name a file as left",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-002 of 509 has T34 read every file no record names as done, and so close 505's FR-001 (the GM: 'literally all of it, just going file by file'). As written, a file T34 leaves, or one an earlier batch left and T34 missed, is named by a record, so the measure passes and the box is ticked with its comments unread and no later batch to take them. Nothing makes this necessary. Mend: T34's measure is that every such file is named as READ by some record, and what a T34 builder cannot finish goes on to a further builder or batch before T34 is ticked."
+    },
+    {
+     "id": "K7",
+     "summary": "The other done measures: record, counts before and after, markers unchanged, reader's findings answered, make builder-checks reading the change as comments alone; one landing a batch",
+     "class": "within",
+     "why": "Evidence that the requested work was done, and how it lands."
+    },
+    {
+     "id": "K8",
+     "summary": "Rules Check lines and constants marked N/A; what a batch notices goes to its record",
+     "class": "within",
+     "why": "Comments alone change; 505's D7 carries the last."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "## Rules Check",
+    "## Summary",
+    "## The tasks",
+    "### T01, T02, T03, T04, T05, T06, T07, T08, T09, T10, T11, T12, T13, T14, T15, T16, T17, T18, T19, T20, T21, T22, T23, T24, T25, T26, T27, T28, T29, T30, T31, T32, T33, T34 Approach (checklist part A)",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "K1",
+     "summary": "The plan of 505, D1 to D8, binds here and is not repeated; 34 batches, one builder each",
+     "class": "within",
+     "why": "FR-001 says exactly this: 505's standard and plan bind, none added and none loosened."
+    },
+    {
+     "id": "K2",
+     "summary": "One block for all 34 batches, each differing only in its row of batch-files.tsv",
+     "class": "within",
+     "why": "A layout of the plan; every batch keeps its own files, record and measure (FR-001)."
+    },
+    {
+     "id": "K3",
+     "summary": "Origins: the size of a batch and the reading of a test file by its comments are the session's choices, from 505's D6 and D2 step 4",
+     "class": "within",
+     "why": "Every comment is still read, which is what 505's FR-001 asks; labeled as choices, not as the GM's words."
+    },
+    {
+     "id": "K4",
+     "summary": "T34 alone waits: for T01 to T33 by its box line, for each open batch of 505 by a queue entry",
+     "class": "within",
+     "why": "FR-002 as written."
+    },
+    {
+     "id": "K5",
+     "summary": "A batch of T01 to T33 too large for its builder hands in what is done and lists the files left, which T34 takes up",
+     "class": "within",
+     "why": "505's D2 step 7 with FR-002; no file drops out, since T34's measure counts only files named as read."
+    },
+    {
+     "id": "K6",
+     "summary": "What T34 cannot hold goes to further batches filed before T34 is ticked, the last of them held to T34's measure",
+     "class": "within",
+     "why": "The earlier finding is mended: FR-002 says what the builder cannot hold goes to further batches and the last closes the two features, and a left file now always has a batch that owns it."
+    },
+    {
+     "id": "K7",
+     "summary": "Done, measured: the record, the counts, the markers, the reader's findings, make builder-checks; T34 also compares the records with git ls-files, each file named as read or in the row of a further batch, the last batch having no such row",
+     "class": "within",
+     "why": "Matches SC-001 and SC-002: a file only named as left no longer passes, and at the last batch every file must be named as read."
+    },
+    {
+     "id": "K8",
+     "summary": "Red: what failed is recorded and the task set down; a claim that it cannot be done is ruled through make arbiter-ask",
+     "class": "within",
+     "why": "Drops no work: the task stays open until ruled."
+    },
+    {
+     "id": "K9",
+     "summary": "One landing a batch; what a batch notices goes into its record, not into this block",
+     "class": "within",
+     "why": "How the work is run; it leaves out nothing asked for, and a possible bug is still filed (505's D7)."
+    }
+   ]
+  }
+ ]
+}

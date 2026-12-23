@@ -67,4 +67,4 @@ Someone who opens any Rust file of ours, one of these batches' files included, r
 
 ## Review history
 
-- 2026-12-23, round 1: CHANGES REQUIRED, 1 item (T34's wait on 505), applied; round 2: FAITHFUL. The plan review then found T34 could close with files left; SC-002 and FR-002 mended, round 3 asked.
+- 2026-12-23, round 1: CHANGES REQUIRED, 1 item (T34's wait on 505), applied; round 2: FAITHFUL. The plan review then found T34 could close with files left; SC-002 and FR-002 mended; round 3: FAITHFUL.
