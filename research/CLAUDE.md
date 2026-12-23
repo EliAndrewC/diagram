@@ -10,6 +10,8 @@ Why each is the rule, in the GM's words: [`research-record-rules.md`](../docs/gu
 | write or restyle a section | [`STYLE.md`](STYLE.md) |
 | need a source only the GM can fetch, archive a cited URL, or the GM says "ingest" or "sync" | [`downloads.md`](downloads.md) |
 | push a change to the record: which checks it owes and how to record an answer | [`record-checks.md`](record-checks.md) |
+| choose or judge a source's tags | [`source-tags.md`](../docs/guidance/research/source-tags.md), derived by `make source-tags-contract` |
+| meet a question no rule here settles: what counts as a readable source, when a guess may be recorded, how a finding of two forms becomes a knob | [`research-doctrine.md`](../docs/guidance/research/research-doctrine.md) |
 | work a money request (a GitHub issue from gm-assistant's money skill) | [`money-requests.md`](money-requests.md) |
 
 `language.md` is about the engine (why its rebuilt phases are Rust), not about the record.

@@ -37,6 +37,8 @@ money-candidates` reads every part.
 - `backfill/14-0383-to-0381.md`
 - `backfill/15-0441-to-0412.md`
 - `backfill/16-0447-to-0472.md`
+- `backfill/17-0447-to-0464.md`
+- `backfill/18-0458-to-0478.md`
 <!-- the backfill's parts end here: a line below it was added since the last split -->
 
 - 0472-what-did-building-timber-cost-and-what-did-floating-it-add.notes | * | feature 512: every amount is a source's own figure quoted in translation or read from its table, or this project's arithmetic in a session comment; the prose marks the headline figures

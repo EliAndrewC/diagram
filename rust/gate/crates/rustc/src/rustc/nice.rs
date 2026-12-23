@@ -1,25 +1,24 @@
-// THE LANE'S BUILDS GET THE CPU FIRST (501 T37): on 2026-12-21, at 8 builders and the pool's tokens, the host ran at load ~44 on 22
-// cores; the builders' compiles ran about 2x slower on the same crate sets (a measure-reader), and promotion's ~70-crate checks, which
-// every builder's next task waits on, ran 73-88 min against a 27-min median. The token pool bounds how many compilers run at once,
-// not whose get the cores: a builder's test runs, its cargo and its tokens' rustc stood level with promotion's under the scheduler.
+// THE LANE'S BUILDS GET THE CPU FIRST. Promotion's checks are what every builder's next task waits on, and with the pool full of
+// builders they took about three times as long. The token pool bounds how many compilers run at once, not whose get the cores: without
+// this file a builder's test runs, its cargo and its rustc stand level with promotion's under the scheduler.
 //
 // So a run of `l7r-rust` in a BUILDER'S TREE - one the builders' pool holds for a task (`l7r_base::builder_pool::read`, which leaves
 // out the lane's, the correctness tier's, the coordinator's and the tools' trees) - lowers its CPU priority at its start, and
 // everything it starts inherits it: its cargo, every rustc on its tokens, its test binaries, its pre-warm. The shell's tool builds of a
 // builder's tree ask the same of the launcher through `l7r-rust nice <pid>` ([`STEP`], `build-slot.sh`'s `build_slot_critical_of`). A
-// run on the critical path in a builder's tree keeps its priority: one marked `L7R_BUILD_CRITICAL`, or a repair promotion waits for
-// (`slot/critical.rs`'s `reader`, 494 T58), the pre-warm excepted as there.
+// run on the critical path in a builder's tree keeps its priority: one marked `L7R_BUILD_CRITICAL`, or one of a repair that promotion
+// waits for (`slot/critical.rs`'s `reader`), the pre-warm excepted as there.
 //
-// TWO LEVERS, BOTH SET. (1) The process's niceness (`setpriority(2)`). (2) Its SESSION'S AUTOGROUP's niceness (`/proc/<pid>/autogroup`):
-// this host runs with `sched_autogroup_enabled` 1 and every Bash call and every detached runner is a session of its own (observed
-// 2026-12-21, /proc/<pid>/autogroup and ps' SID), so the scheduler shares the cores between sessions first, and a process's niceness
-// weighs only against its own session's (the plan review's note). The group is set only where the session's leader is a shell - a
-// Bash call's - never where it is the agent's own process, whose group holds the coordinating session too. Each is set to the knob's
-// niceness where it stands below it; unprivileged a niceness only rises, so a run started nicer keeps its own.
+// TWO LEVERS, BOTH SET. (1) The process's niceness (`setpriority(2)`). (2) Its SESSION'S AUTOGROUP's niceness
+// (`/proc/<pid>/autogroup`): with the kernel's `sched_autogroup_enabled` on, as on this host, the scheduler shares the cores between
+// sessions first, and a process's niceness weighs only against its own session's. Every Bash call and every detached runner is a
+// session of its own, so the first lever alone would do nothing between them. The group is set only where the session's leader is a
+// shell, a Bash call's, and never where it is the agent's own process, whose group holds the coordinating session too. Each is set to
+// the knob's niceness where it stands below it. Without privilege a niceness only rises, so a run started nicer keeps its own.
 //
-// THE ARITHMETIC (CFS's table, 1024 at niceness 0, 335 at 5, 110 at 10): the host's processes run at niceness 5 (observed 2026-12-21,
-// ps: 200 of 216) and their autogroups at 0. At 10 a builder's group weighs 110 to a lane runner's 1024, so eight builders' groups weigh
-// 880 against one runner's; a group takes no more than its runnable threads can use, so an idle lane leaves a builder all it had.
+// THE ARITHMETIC (the scheduler's weights, 1024 at niceness 0, 335 at 5, 110 at 10): the host's processes run at niceness 5 and their
+// autogroups at 0. At 10 a builder's group weighs 110 to a lane runner's 1024, so eight builders' groups weigh 880 against one
+// runner's. A group takes no more than its runnable threads can use, so an idle lane leaves a builder all it had.
 
 use std::path::Path;
 
@@ -28,21 +27,21 @@ use l7r_base::env::Rooted;
 use super::slot::critical;
 use crate::Reply;
 
-// The niceness a builder's run takes; `0` is none (the back-out).
+// The niceness a builder's run takes; `0` lowers nothing.
 pub(in crate::rustc) const KNOB: &str = "L7R_BUILDER_NICE";
 // PROCESS: GUESS
-// THE NICENESS (UNRESEARCHED, a knob): ten, five past the host's processes' 5 and a builder's group a ninth of a lane runner's by the
-// arithmetic above; the measure is a promotion's minutes at 8 builders before and after (T40).
+// THE NICENESS (UNRESEARCHED, a knob): ten is five past the host's processes' 5, and makes a builder's group about a ninth of a lane
+// runner's by the arithmetic above. What would judge it is how long a promotion takes with the pool full, with it and without.
 pub(in crate::rustc) const DEFAULT: i32 = 10;
-// The most a niceness can be (setpriority(2)).
+// The most a niceness can be (`setpriority(2)`).
 // PROCESS: NONE
 const MOST: i32 = 19;
 // `l7r-rust nice <pid> [<command>]`: the launcher of a builder's tool build lowered as a run of `<command>` would be.
 pub(in crate::rustc) const STEP: &str = "nice";
 // The make a tool build runs as, where the shell names none.
 const TOOL_BUILD: &str = "tool-build";
-// How often an autogroup write is asked, and how long apart: past the kernel's tenth of a second (GUESS: eight builders' writes at
-// once are all taken within the tries).
+// How often an autogroup write is asked, and how long apart: the wait is just past the kernel's tenth of a second, and the count a
+// guess that eight builders' writes at once are all taken within the tries.
 // PROCESS: GUESS
 const TRIES: u32 = 10;
 // PROCESS: GUESS
@@ -117,8 +116,8 @@ pub(in crate::rustc) fn group_nice(pid: u32) -> Option<i32> {
 }
 
 // `pid`'s session's autogroup made `n` nice where its leader is a shell and it stands below that: false only where that write was
-// refused. The kernel takes one such write a tenth of a second machine-wide from an unprivileged caller and answers EAGAIN to the
-// rest (`proc_sched_autogroup_set_nice`, Linux 6.8), so a write that met another is asked again, [`TRIES`] in all.
+// refused. The kernel takes one such write a tenth of a second machine-wide from an unprivileged caller and answers EAGAIN to the rest
+// (`proc_sched_autogroup_set_nice`), so a write that met another is asked again, [`TRIES`] in all.
 pub(in crate::rustc) fn group(pid: u32, n: i32) -> bool {
     if !shell_led(pid) || group_nice(pid).is_none_or(|k| k >= n) {
         return true;
@@ -131,7 +130,8 @@ pub(in crate::rustc) fn group(pid: u32, n: i32) -> bool {
     })
 }
 
-// `make`'s run in `root`, the process `pid` (`0` this one), lowered as [`of`] says at its start; said where the kernel refused it.
+// `make`'s run in `root`, the process `pid` (`0` this one), lowered at its start to the niceness [`of`] gives; said where the kernel
+// refused it.
 pub(in crate::rustc) fn at_start(root: &Rooted, make: &str, pid: u32, say: &dyn Fn(&str)) {
     let Some(n) = of(root, make) else {
         return;

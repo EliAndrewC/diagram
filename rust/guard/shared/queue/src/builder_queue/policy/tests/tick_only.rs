@@ -1,8 +1,7 @@
-// 477 T539: A TASK THAT IS A TICK OF OTHER TASKS IS THE SESSION'S. On 2026-12-14 the run list handed 486 T13 ("the owed ticks of
-// hand-ins made before T05 ... ticked by make tick") to a builder, which a pool tree may not make since 486 T03 (`make tick` is
-// refused there): its builder ticked them inside its hand-in by `ALSO=` instead. A tick-only task - a `[tick]` tag, an opening
-// verb `tick`, or `owed ticks` in its line ([`l7r_lane::builder_brief::tick_only`]) - is offered with the session's `make tick`, never
-// a `make builder-brief`, so the lane's runner (which takes a `make builder-brief` alone) leaves it to the session's offer.
+// A TASK THAT IS A TICK OF OTHER TASKS IS THE SESSION'S, since `make tick` is refused in a pool tree. A tick-only task - a `[tick]`
+// tag, an opening verb `tick`, or `owed ticks` in its line ([`l7r_lane::builder_brief::tick_only`]) - is offered with the session's
+// `make tick`, never a `make builder-brief`, so the lane's runner (which takes a `make builder-brief` alone) leaves it to the
+// session's offer.
 
 use super::*;
 

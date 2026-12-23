@@ -5,15 +5,3 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 ## Tasks
 - [ ] T12 [kind: docs/tooling] (waits: T03, T04, T05, T06, T07, T08, T09, T10, T11 land) the coordinating session's own, never a builder's: the rest of phase 2 packed and filed - plan D6 amended from the figures the nine records open with, every Rust source file no record names as done put in one batch, and those batches filed, the last of them closing FR-001 and SC-006 (plan D8)
       research: rendering
-- [ ] T36 [kind: docs/tooling] the comments of part of rust/mode_a to the comment standard of spec 505, comments alone: row T36 of batch-files.tsv
-      research: rendering
-- [ ] T39 [kind: docs/tooling] the comments of part of rust/phases to the comment standard of spec 505, comments alone: row T39 of batch-files.tsv
-      research: rendering
-- [ ] T59 [kind: docs/tooling] the comments of part of rust/guard/shared/check_rounds to the comment standard of spec 505, comments alone: row T59 of batch-files.tsv
-      research: rendering
-- [ ] T60 [kind: docs/tooling] the comments of part of rust/guard/shared/event_log to the comment standard of spec 505, comments alone: row T60 of batch-files.tsv
-      research: rendering
-- [ ] T61 [kind: docs/tooling] the comments of part of rust/guard/shared/lane to the comment standard of spec 505, comments alone: row T61 of batch-files.tsv
-      research: rendering
-- [ ] T65 [kind: docs/tooling] the comments of part of rust/guard/shared/queue to the comment standard of spec 505, comments alone: row T65 of batch-files.tsv
-      research: rendering

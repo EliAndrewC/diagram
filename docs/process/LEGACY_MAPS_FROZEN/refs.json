@@ -1,0 +1,41 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: LEGACY_MAPS_FROZEN.file_read_only -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/NEW_RULE_LANDS_IN_GENERATOR/refs.json",
+    "docs/process/NEW_RULE_LANDS_IN_GENERATOR/why.md",
+    "docs/process/map-work-checklist.md",
+    "l7r/diagram/CLAUDE.md",
+    "pool/CLAUDE.md",
+    "pool/country-shrines/hoshigaoka-shrine/hoshigaoka-shrine.notes.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/LEGACY_MAPS_FROZEN/CLAUDE.md",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/LEGACY_MAPS_FROZEN/history.md",
+      "name": "docs/guidance/maps/migration-plan.md"
+    },
+    {
+      "file": "docs/process/LEGACY_MAPS_FROZEN/ident.json",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/LEGACY_MAPS_FROZEN/ident.json",
+      "name": "rust/gate/crates/pool/src/walk.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "LEGACY_MAPS_FROZEN.file_read_only"
+    }
+  ]
+}

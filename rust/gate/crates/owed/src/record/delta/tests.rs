@@ -298,4 +298,8 @@ fn the_touched_paths_hold_a_rename_s_two_sides() {
     let asked = delta.blobs_asked();
     assert_eq!(delta.texts(&base, &[PAGE.to_owned()]), first);
     assert_eq!(delta.blobs_asked(), asked);
+    // let go of, it is read again, the same
+    delta.forget(&base);
+    assert_eq!(delta.texts(&base, &[PAGE.to_owned()]), first);
+    assert!(delta.blobs_asked() > asked);
 }

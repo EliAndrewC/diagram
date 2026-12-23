@@ -3,6 +3,10 @@
 // change here moves every map. Public algorithms only: FIPS 180-4's SHA-256, Matsumoto and Nishimura's MT19937, `CPython`'s
 // `_randbelow_with_getrandbits`; no crate dependency.
 //
+// A thing's draws depend on the thing and never on how many draws the map made before it. So a roll is seeded by the map's seed and the
+// knob's name, and a look that varies from thing to thing by the thing's place. From one shared stream, one more draw anywhere would
+// change everything rolled after it.
+//
 // Research:
 //     the draws - NONE: a deterministic generator, the same draws as the Python knob rolls it stands in for (D7)
 

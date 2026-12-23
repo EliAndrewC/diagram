@@ -1,12 +1,11 @@
-// THE LANE'S LINT HEAD START (feature 468 T73): before the lane asks a fix-up builder for a batch's lint or format reds, it runs
-// `make lint-fix` over those crates in the batch's own tree - clippy's machine fixes, then the format - and keeps what they changed as
-// ONE commit on the batch as carried, at [`KEPT`]`<batch>` (the lane crate's `lane_batch/src/run/fixup/head.rs`), with one [`EVENT`] line on
-// the lane's log. The fix-up's builder takes it first by `git cherry-pick -n <sha>` and is asked only for what is still red. WHY: the
-// GM ruled that builders do not lint (specs/462-efficiency-backlog/request.md lines 93 and 108), and every develop-to-main batch
-// from lane-84 to lane-93 went red on lint at attempt 1, each costing a fix-up builder 30 to 75 minutes.
+// THE LANE'S LINT HEAD START: before the lane asks a fix-up builder for a batch's lint or format reds, it runs `make lint-fix` over
+// those crates in the batch's own tree - clippy's machine fixes, then the format - and keeps what they changed as ONE commit on the
+// batch as carried, at [`KEPT`]`<batch>` (the lane crate's `lane_batch/src/run/fixup/head.rs`), with one [`EVENT`] line on the
+// lane's log. The fix-up's builder takes it first by `git cherry-pick -n <sha>` and is asked only for what is still red. Builders
+// run no lint before they hand in, so a batch is often red on lint, and most of that a machine can fix.
 //
-// Read here for the brief (`make builder-brief KIND=fixup REPAIR=r<n>`), as 468 T60 reads a folded fix-up's commit: the last
-// [`EVENT`] line naming the fix-up, offered while the ref still holds its commit - the batch's end deletes it.
+// Read here for the brief (`make builder-brief KIND=fixup REPAIR=r<n>`): the last [`EVENT`] line naming the fix-up, offered while
+// the ref still holds its commit - the batch's end deletes it.
 
 use std::path::Path;
 
@@ -29,7 +28,7 @@ pub fn of(common: &Path, lines: &[Value], id: &str) -> Option<Linted> {
         .find(|l| l["event"] == EVENT && l["repair"] == id)?;
     let commit = line["commit"].as_str()?;
     let batch = line["batch"].as_str()?;
-    // its start retried (462 T647)
+    // `l7r_base::spawn` tries a failed start again
     let out = l7r_base::spawn::output(
         std::process::Command::new("git")
             .arg("-C")

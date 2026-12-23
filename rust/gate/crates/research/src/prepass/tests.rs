@@ -1,5 +1,3 @@
-// What a pattern can find on a research page (feature 449 T145; each expected value `record_prepass.py`'s on the same record, 2026-11-16).
-
 use std::collections::{HashMap, HashSet};
 use std::os::unix::fs::PermissionsExt as _;
 
@@ -172,7 +170,7 @@ fn what_the_python_refused() {
     assert!(render("x", &listing).ends_with("### a\n  w (1)"));
 }
 
-// 498 T03: a spec path in the new layout is a session note as today's is.
+// A spec's path is a session note in either layout of `specs/`.
 #[test]
 fn a_moved_spec_path_is_a_session_note() {
     let found = super::session_notes("<p>See specs/open/features/251-tiered-x for it.</p>");

@@ -14,7 +14,9 @@ overnight, what is closed under the pre-approval, what is the GM's to decide, ho
 
 Every optimization or procedure that costs time or tokens has an entry under `docs/process/audits/` (one Markdown file each: what it is
 for, the measurement that justified it with its date and command, its falsifier and threshold, its cost source in `make task-time`,
-when it was last audited and its cadence). `make audits` lists them, the overdue first. A decision here that adds such a mechanism
+when it was last audited and its cadence). A `cost:` or `measurement:` that states time says of each figure whether work waits on it, it
+runs beside the work, or that was not measured, and never adds them (the GM, 2026-12-23, RN-243; an older entry says it at its next
+audit, and until then reads as not measured). `make audits` lists them, the overdue first. A decision here that adds such a mechanism
 adds its entry; the push refuses a new guard module, threshold constant, gate-chain target, landing step (a push check, a
 `make land` phase, a landing gate script, one more first-pass refusal, or a script newly called from `make land`'s or
 `make land-tooling`'s recipe or the push's scripts, 451 T269) or agent file without one. An option declined (the next section) gets a

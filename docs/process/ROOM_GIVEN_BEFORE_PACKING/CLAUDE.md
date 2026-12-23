@@ -9,4 +9,4 @@ When features will not fit, they are given more room before anything is packed t
 **Asked, not refused**, so there is no escape:
 
 - `room_asked`: items 6(d) and 11 of part A of `docs/process/approach-checklist.md`, before the work, and the round arbiter of each
-  ruling it makes on a stuck placement.
+  ruling it makes on a stuck placement. Question 7 of `docs/process/map-work-checklist.md` asks it of each new rule of placement.

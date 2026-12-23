@@ -51,7 +51,8 @@ Answer each in writing in the task's plan section. One line each is enough where
    construction? (Features 297 and 302 each won by construction over carve-and-repair; the GM's gap rule between homesteads
    dropped the lane access search entirely, 2026-10-03 - audit #2, #3 and the approaches kept.) Is anything reserved in
    advance that the space already provides? (The exit strip and field way, dropped 2026-10-04.)
-8. **The budget.** About how long should this task take? Twice that is a trigger for part B.
+8. **The budget.** About how long should this task take? Where its goal is time, which of the minutes it cuts does work wait on
+   (`docs/process/measurement/part-1.md`, section 3)? Twice that is a trigger for part B.
 9. **Done, measured.** What shows the task done - the test that is red now, the seeds, the map - and the baseline it is
    compared with (taken at HEAD, CLAUDE.md "No known regressions").
    **One goal.** It names ONE goal; a second goal found in the task becomes its own task (a new box, or a carried row) before

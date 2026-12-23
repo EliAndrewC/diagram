@@ -1,0 +1,27 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "What a placer asks of every candidate is indexed once, and the index never gives the answer",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a placer found reading all the ground for each candidate"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "make work-budget-review holds each accepted stage to its counted work at the push"
+    },
+    {
+      "kind": "checklist",
+      "what": "question 6 of docs/process/map-work-checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the hamlet stages that ask the water index, against those that walk rings by hand, counted by the searches in a run's commands.txt"
+    }
+  ]
+}

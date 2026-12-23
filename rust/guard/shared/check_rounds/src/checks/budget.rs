@@ -1,4 +1,4 @@
-// The work-budget check's round cap (from `hm_budget_rounds.py`; the round arbiter's tooling fix on ask:444-T02-field-round-15): a stage's rounds are its recorded `MODE BUDGET` verdicts.
+// The work-budget check's round cap: a stage's rounds are its recorded `MODE BUDGET` verdicts.
 
 use std::path::Path;
 use std::sync::LazyLock;

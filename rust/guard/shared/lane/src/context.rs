@@ -1,6 +1,6 @@
-// A transcript's context, its last model call's usage - the caller's own last iteration of it, an advisor call's iteration and the
-// one before it left out (451 T68) - read from its tail (feature 451 T12's reader, moved here by 451 T58 so the event log, which the
-// gate's crates read, builds without the context-cap guard).
+// A transcript's context, read from its tail: the usage of its last model call. Where that call holds an advisor's, only the caller's own
+// last iteration of it counts. It is in this crate so that the event log, which the gate's crates read, builds without the context-cap
+// guard.
 
 use std::fs::File;
 use std::io::{BufRead as _, BufReader, Read as _, Seek as _, SeekFrom};
@@ -8,30 +8,25 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-// How far back the transcript is read for its last model call: 16 MiB. A transcript row is one tool call's result at most, and the
-// largest builder transcript of the window, 50 MB, was scanned whole in 0.07 s (research R2); a last call further back than this is
-// no call the guard can see, and passes.
+// How far back the transcript is read for its last model call: 16 MiB. A transcript's row is one tool call's result at most, so a last call
+// further back than this is none the guard can see, and it passes. A whole transcript of 50 MB was scanned in under a tenth of a second.
 pub const TAIL_BYTES: u64 = 16 << 20;
 
-// The context, in tokens, past which a builder's next tool call is refused: MEASURED, retuned by 472 T01 from 300,000 to 300,000 -
-// per-call speed flat by context (10-12 ms an output token in every 50k band from 50k to 450k+, 5-6 s a call past 100k;
-// `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/results.md` (e)), agreeing with the 2026-11-25 decision (time a wash from 300k to
-// 800k, tokens favoring the handoff; `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-11-25/ctxcap/`). It was a GUESS (spec FR-006), set between the
-// window's two figures, a 400k cap saving about 44 minutes and a 200k one about 95. The context-cap guard's (`context_cap_hooks::CONTEXT_CAP_TOKENS`), here since 451 T193 so the
-// idle check tells a builder past it - which FR-006 resumes only by a fresh dispatch - from one a message wakes.
+// The context, in tokens, past which a builder's next tool call is refused. The value rests on measurement: a call's speed does not change
+// with the context, a builder takes about as long under any cap from 300k to 800k, and the tokens favor handing off sooner
+// (`docs/process/BUILDER_CONTEXT_CAP/measurements/`). It is the context-cap guard's (`context_cap_hooks::CONTEXT_CAP_TOKENS`), kept here so
+// that the idle check can tell a builder past it, which only a fresh dispatch resumes, from one that a message wakes.
 // PROCESS: BUILDER_CONTEXT_CAP.cap
 // PROCESS: BUILDER_CONTEXT_CAP.idle_shared
 pub const CAP_TOKENS: u64 = 300_000;
 
-// The bytes read a step, backwards.
+// The bytes read in one step, backwards.
 const CHUNK: u64 = 64 << 10;
 
-// The brief of the builder whose own transcript is `own`: its first row carrying a `message` - the prompt it was dispatched with -
-// its text; empty where it will not read (451 T237's reader, moved here from `context_cap_hooks/split.rs` by 470 T06: the
-// confinement guard reads the brief's marker for the builder's task and tree). The first row with a `message`, within
-// [`PREAMBLE_ROWS`], not the first row (468 T92): a headless session's transcript (`claude -p`, the lane runner's builder) opens with
-// rows that carry none - its owner, its queue's operations (measured 2026-12-02: four such rows before the prompt in each sdk-cli
-// transcript of the scratchpad's probes) - where a subagent's opens with its prompt. A row that will not parse ends the search.
+// The brief of the builder whose own transcript is `own`: the text of its first row that carries a `message`, the prompt it was dispatched
+// with; empty where it will not read. The search is for the first such row within [`PREAMBLE_ROWS`] and not the first row of all, because a
+// headless session's transcript (`claude -p`, the lane runner's builder) opens with rows that carry none (its owner, its queue's
+// operations), where a subagent's opens with its prompt. A row that will not parse ends the search.
 #[must_use]
 pub fn brief(own: &Path) -> String {
     let Ok(file) = File::open(own) else {
@@ -56,14 +51,15 @@ pub fn brief(own: &Path) -> String {
         .to_owned()
 }
 
-// How many rows [`brief`] reads for the first that carries a `message`: four preamble rows measured, sixteen allowed (a GUESS).
+// How many rows [`brief`] reads for the first that carries a `message`. GUESS: four rows were seen before the prompt, and sixteen are
+// allowed.
 const PREAMBLE_ROWS: usize = 16;
 
-// THE HEADLESS BUILDER (468 T92): a session the lane's runner started, or a child session (`lane`: `lane_wake::agent::headless_by`
-// on the hook's process, 500 T25) with no `agent_id` - a top-level `claude -p` - whose first prompt, the session's own transcript's [`brief`], holds the
-// `BUILDER-BRIEF` marker: its session id and that transcript. None for the main session, a subagent, the runner's tier-cycle agent
-// (no marker) and a payload missing either field. WHY: the guards that know a builder by `agent_id` (the context cap, its band and
-// exit, the claims split, the confinement) let the runner's fix-up builder (468 T87) run unbounded.
+// A headless builder: a top-level `claude -p` session with no `agent_id` that the lane's runner started, or a child session (`lane` is
+// `lane_wake::agent::headless_by` of the hook's process), whose first prompt, the [`brief`] of the session's own transcript, holds the
+// `BUILDER-BRIEF` marker. Returns its session id and that transcript. None for the main session, a subagent, the runner's tier-cycle agent
+// (it has no marker) and a payload missing either field. Without it the guards that know a builder by `agent_id` (the context cap, its band
+// and exit, the claims split, the confinement) would leave the runner's builder unbounded.
 #[must_use]
 // PROCESS: BUILDER_CONTEXT_CAP.builders_only
 pub fn headless(input: &Value, lane: bool) -> Option<(String, PathBuf)> {
@@ -87,7 +83,7 @@ pub fn builder_transcript(input: &Value, lane: bool) -> Option<(String, PathBuf)
     }
 }
 
-// The subagent's own transcript, derived from the session's (D9; R2).
+// The subagent's own transcript, its path derived from the session's.
 #[must_use]
 pub fn own_transcript(session_transcript: &str, agent: &str) -> Option<PathBuf> {
     let stem = session_transcript.strip_suffix(".jsonl")?;
@@ -133,12 +129,11 @@ pub fn context(path: &Path) -> Option<u64> {
     }
 }
 
-// The context one transcript row reports: an `assistant` row's input, cache read and cache creation, None for any other row or a
-// sum of zero. They are read from the row's last own iteration (`usage.iterations`' last of type `message`), else its top level:
-// on a row carrying an advisor call the top level is the builder's own two iterations, before and after the call, summed - twice
-// its context - and the advisor's iteration is in neither, so the top level refused 33 of the cap's 34 refusals since T12 at a
-// context of 151k to 290k (451 T68, measured 2026-11-21 on the 581 advisor rows of the session's subagent transcripts and the guard
-// log's past-cap rows). The call's cost, [`call_of`], stays the top level's: both own iterations are billed.
+// The context one transcript row reports: the input, cache read and cache creation of an `assistant` row; None for any other row or a sum
+// of zero. They are read from the row's last own iteration (the last of type `message` in `usage.iterations`), else from its top level. On
+// a row that carries an advisor call the top level is the builder's own two iterations, before the call and after it, summed: about twice
+// its context, which would refuse a builder at half the cap. The advisor's own iteration is in neither. The call's cost ([`call_of`]) stays
+// the top level's, since both own iterations are billed.
 #[must_use]
 // PROCESS: BUILDER_CONTEXT_CAP.own_iteration
 pub fn usage_of(line: &[u8]) -> Option<u64> {
@@ -179,8 +174,7 @@ fn message_of(line: &[u8]) -> Option<Value> {
     Some(row.get_mut("message")?.take())
 }
 
-// One model call's usage as an `assistant` transcript row reports it at its top level - the event log's `tok` (feature 451 T07,
-// plan D6), a call's cost; the row's parse is the one [`usage_of`], which [`context`] reads, shares (451 T68).
+// One model call's usage as an `assistant` transcript row reports it at its top level: a call's cost, the event log's `tok`.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Call {
     // The row's `message.id`: one call's streamed reply is several rows of one id ("" where the row names none).
@@ -191,7 +185,8 @@ pub struct Call {
     pub out: u64,
 }
 
-// An `assistant` row's `message.usage`, None for any other row: a `user` row holding an Agent call's result carries that child's usage.
+// The usage of an `assistant` row, None for any other row: a `user` row that holds an Agent call's result carries that child's usage, not
+// the caller's.
 pub fn call_of(line: &[u8]) -> Option<Call> {
     let message = message_of(line)?;
     let usage = message.get("usage")?;

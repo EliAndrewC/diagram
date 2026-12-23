@@ -1,11 +1,11 @@
-// What a page edit changed, as a pop-up's or a claim's triage needs it (feature 451 T185, T186; the GM 2026-11-23, request.md "the
-// convergence talk"): the blocks whose CLAIM words changed, each changed block paired with its old self, after the edits that cannot
-// change a claim are cleared by the tool - comments, tags, links and glossary marks (gone from a block's words already) and footnote
-// markers (dropped here) - and after a split's moves: a block that stands verbatim on another page
-// the reader still reaches is moved, not removed, and the source page's pointer to it is no claim.
+// What a page edit changed, as a pop-up's or a claim's triage needs it: the blocks whose CLAIM words changed, each changed block
+// paired with its old self. The tool first clears the edits that cannot change a claim: comments, tags, links and glossary marks
+// (which a block's words never hold), footnote markers (dropped here), and a split's moves. A block that stands verbatim on another
+// page the reader still reaches is moved, not removed, and the source page's pointer to it is no claim.
 //
-// What the tool clears is only what cannot state a fact or a label. Whether the rest matters is the `modal-triage` agent's rule,
-// (A)-(C), stated once, in its contract (`.claude/agents/modal-triage.md`); nothing here restates it.
+// [`page_change`] clears only what cannot state a fact or a label. [`fires`] then clears a change of fact too, where the reader
+// repeats none of its words. Whether what is left matters is the `modal-triage` agent's rule, (A)-(D), stated once, in its contract
+// (`.claude/agents/modal-triage.md`); nothing here restates it.
 
 use std::collections::HashSet;
 use std::fmt::Write as _;
@@ -22,7 +22,7 @@ static MARKER: LazyLock<Regex> = LazyLock::new(|| re(r"\s*\[\^[^\]\s]+\]"));
 static EMPTY_BRACKETS: LazyLock<Regex> = LazyLock::new(|| re(r"\(\s*[,;]?\s*\)"));
 static SPACE_BEFORE: LazyLock<Regex> = LazyLock::new(|| re(r"\s+([,.;:)])"));
 static SPACES: LazyLock<Regex> = LazyLock::new(|| re(r"\s+"));
-// The pointer a split leaves on its source page: `<a class="moved" href="NNNN-<slug>[.drawing].html">` (T185's form).
+// The pointer a split leaves on its source page: `<a class="moved" href="NNNN-<slug>[.drawing].html">`.
 static POINTER: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r#"(?s)<a\s+class="moved"\s+href="(\d{4}-[a-z0-9-]+(?:\.drawing)?\.html)(?:#[^"]*)?"[^>]*>(.*?)</a>"#,
@@ -39,15 +39,16 @@ static MD_TICKS: LazyLock<Regex> = LazyLock::new(|| re(r"`+"));
 static MD_EMPHASIS: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?<![\w*])(\*\*|__|\*|_)(?=\S)(.+?)(?<=\S)\1(?![\w*])"));
 
-// The words a pointer block may carry beyond its link's own (a GUESS, a knob: "The full account of X is now at <link>." is about a
-// dozen; a claim beside a pointer is longer, carries a figure or a note mark, and goes to the agent).
+// The words a pointer block may carry beyond its link's own (a GUESS, a knob). "The full account of X is now at <link>." has about a
+// dozen; a claim beside a pointer is longer, or carries a figure or a note mark, and goes to the agent.
 pub const POINTER_WORDS: usize = 25;
-// The `difflib` ratio at which a changed block is paired with its old self (the blind test's pairing, reclassify.md).
+// The `difflib` ratio at which a changed block is paired with its old self (a GUESS, a knob: the ratio used when the triage was first
+// tried by hand).
 pub const PAIR_RATIO: f64 = 0.6;
 
-// A block's words as a claim reads them: no footnote markers, punctuation spacing settled. An original-language quotation or term
-// on a question page stays: correcting its wording or a character changes what the page says a source says (spec-fidelity MODE 4,
-// 2026-11-23: not in the GM's list); the originals files, where most of them live, reach no pop-up's checks at all.
+// A block's words as a claim reads them: no footnote markers, punctuation spacing settled. An original-language quotation or term on a
+// question page stays, since correcting its wording or a character changes what the page says a source says; the originals files,
+// where most of them live, reach no pop-up's checks at all.
 #[must_use]
 pub fn claim_words(block_words: &str) -> String {
     let t = MARKER.replace_all(block_words, "");
@@ -57,8 +58,8 @@ pub fn claim_words(block_words: &str) -> String {
 }
 
 // A procedure section's block (Markdown, its comments out) as a page's block words read: a link's text kept and its target dropped,
-// code ticks and emphasis dropped, inline HTML read as a page's, so a link, markup or code-tick edit of a section is cleared by the
-// tool as a page's is (feature 451 T191).
+// code ticks and emphasis dropped, inline HTML read as a page's. So a link, markup or code-tick edit of a section is cleared by the
+// tool as a page's is.
 #[must_use]
 pub fn md_words(block: &str) -> String {
     let t = MD_LINK.replace_all(block, "$1");
@@ -80,9 +81,9 @@ pub fn pointer_targets(html: &str) -> Vec<String> {
     out
 }
 
-// `files`, then every page a split's pointers reach from them, each once (feature 451 T185, T196): `read` gives a file's text, `place`
-// turns a pointer's repository path into the caller's form - a pop-up's repository path, a claim's page name under its `qdir`. A
-// target's own split is followed too (the size rule may split a split's target again), each page read once, so a cycle ends.
+// `files`, then every page a split's pointers reach from them, each once: `read` gives a file's text, `place` turns a pointer's
+// repository path into the caller's form - a pop-up's repository path, a claim's page name under its `qdir`. A target's own split is
+// followed too, since the page-size limit may split a split's target again; each page is read once, so a cycle ends.
 #[must_use]
 pub fn follow(
     files: &[String],
@@ -103,7 +104,7 @@ pub fn follow(
     out
 }
 
-// A change's blocks moved with an edit, as a MANIFEST shows them (feature 451 T194, shared with the claims' by T196): each its old self,
+// A change's blocks moved with an edit, as a MANIFEST shows them, a pop-up triage's and a claims triage's alike: each its old self,
 // its new self on the page `reach` names, and their word diff.
 #[must_use]
 pub fn moved_edited_lines(c: &Change, reach: &str) -> Vec<String> {
@@ -163,27 +164,28 @@ pub struct Change {
     pub pairs: Vec<(String, String)>,
     // Blocks new outright.
     pub added: Vec<String>,
-    // Blocks removed outright, and not moved to a page the reader reaches.
+    // Blocks removed, and not standing whole on a page the reader reaches; those of `moved_edited` are among them.
     pub removed: Vec<String>,
-    // Note keys neither the page nor any page the reader reaches carries now (feature 451 T194: a key moved with its block to a
-    // pointer's target is not gone).
+    // Note keys neither the page nor any page the reader reaches carries now: a key moved with its block to a pointer's target is not
+    // gone.
     pub keys_gone: Vec<String>,
     // Blocks cleared by the tool: their claim words unchanged (markers, markup), or a pointer.
     pub cleared: usize,
-    // Blocks moved: removed here and standing verbatim on a page the reader reaches, or arrived here from one it reached before.
+    // Blocks moved: removed here and standing on a page the reader reaches, its footnote markers aside, or arrived here verbatim from
+    // one it reached before.
     pub moved: usize,
     // Removed blocks that stand verbatim on a page this one does not point to: a split with no pointer, owed as removals.
     pub unpointed: Vec<(String, String)>,
-    // Removed blocks that moved with an edit (feature 451 T194): (the old block, its version new on a page the reader reaches, paired
-    // at [`PAIR_RATIO`]). Each stays in `removed`, owed as the echo rule reads it, and the MANIFEST shows it as moved, with its diff.
+    // Removed blocks that moved with an edit: (the old block, its version new on a page the reader reaches, paired at [`PAIR_RATIO`]).
+    // Each stays in `removed`, owed as the echo rule reads it, and the MANIFEST shows it as moved, with its diff.
     pub moved_edited: Vec<(String, String)>,
-    // Blocks of `added` that arrived with an edit from a page the reader reached at its last check (451 T209): paired at
-    // [`PAIR_RATIO`] with a block gone from there, so their edit is the source page's echo to read, and they are no addition.
+    // Blocks of `added` that arrived with an edit from a page the reader reached at its last check: paired at [`PAIR_RATIO`] with a
+    // block gone from there, so their edit is the source page's echo to read, and they are no addition.
     pub arrived_edited: Vec<String>,
 }
 
 impl Change {
-    // Whether nothing is left for the agent.
+    // Whether no block is left for the agent. A note key gone (`keys_gone`) can still owe it, and is asked apart.
     #[must_use]
     pub fn is_clear(&self) -> bool {
         self.pairs.is_empty() && self.added.is_empty() && self.removed.is_empty()
@@ -235,9 +237,9 @@ pub fn page_change<S: std::hash::BuildHasher>(
     }
 }
 
-// [`page_change`]'s half over block words, the one a claim's triage shares (feature 451 T191): `was` and `now` the blocks' words
-// before and after (a page's, or a procedure section's through [`md_words`]), `links` the pointers' link texts on the page now; no
-// note key is read here, so `keys_gone` is empty.
+// [`page_change`]'s half over block words, the one a claim's triage shares: `was` and `now` the blocks' words before and after (a
+// page's, or a procedure section's through [`md_words`]), `links` the pointers' link texts on the page now. No note key is read here,
+// so `keys_gone` is empty.
 #[must_use]
 pub fn blocks_change<S: std::hash::BuildHasher>(
     was: &[String],
@@ -322,8 +324,8 @@ pub fn blocks_change<S: std::hash::BuildHasher>(
     change
 }
 
-// The blocks of `added` that pair at [`PAIR_RATIO`] with a block the reader reached before and reaches no more: a block moved here with
-// an edit (451 T209).
+// The blocks of `added` that pair at [`PAIR_RATIO`] with a block the reader reached before and reaches no more: a block moved here
+// with an edit.
 fn arrived_with_edits<S: std::hash::BuildHasher>(
     added: &[String],
     reached_now: &HashSet<String, S>,
@@ -345,8 +347,8 @@ fn arrived_with_edits<S: std::hash::BuildHasher>(
         .collect()
 }
 
-// Which of a change's removed blocks moved with an edit (feature 451 T194, T184's split): each paired with its closest block new on a
-// page the reader reaches (there now, not at its last check) at [`PAIR_RATIO`]; one whose claim words are its pair's is moved whole.
+// Which of a change's removed blocks moved with an edit: each paired with its closest block new on a page the reader reaches (there
+// now, not at its last check) at [`PAIR_RATIO`]; one whose claim words are its pair's is moved whole.
 fn moved_with_edits<S: std::hash::BuildHasher>(
     change: &mut Change,
     reached_now: &HashSet<String, S>,
@@ -384,7 +386,7 @@ fn moved_with_edits<S: std::hash::BuildHasher>(
     change.removed = kept;
 }
 
-// A word diff of a pair, `[-removed-]` and `{+added+}`, as the blind test's bundles showed it.
+// A word diff of a pair, `[-removed-]` and `{+added+}`.
 #[must_use]
 pub fn word_diff(old: &str, fresh: &str) -> String {
     let (a, b): (Vec<&str>, Vec<&str>) = (old.split(' ').collect(), fresh.split(' ').collect());
@@ -431,11 +433,10 @@ pub fn block_words(text: &str) -> HashSet<String> {
 static SENTENCE: LazyLock<Regex> = LazyLock::new(|| re(r"(?<=[.;:?!])\s+"));
 static WORD: LazyLock<Regex> = LazyLock::new(|| re(r"[a-z0-9']+"));
 
-// THE ADDITION RULE's phrase (451 T209, T212; the cascade test, 2026-11-24): how many of a word trigram's three words must name a thing
-// ([`NOT_SUBJECT`] none of them) for a sentence new on a page that repeats it to be sent on. A KNOB, measured 2026-11-24 by the landing
-// replay of 085f4598c3, cce80ca436 and 7fc9f06512 (the plan's T209 section): at 3, 18 of the 167 (pop-up, page) pairs the tool cleared
-// before are sent, the stables Depiction's miss among them, and none of the 17 page-caused corrections is missed; at 2 ("the main
-// gate", "a samurai house"), 65, most of them a page's own topic repeated.
+// The addition rule ([`addition`]) sends on a new sentence that shares a word trigram with what the reader states. This is how many of
+// the trigram's three words must name a thing, that is, not stand in [`NOT_SUBJECT`]. A knob, set by replaying past landings: at 3,
+// about one in nine of the pop-up and page pairs the tool had cleared are sent, and none of the corrections those landings' page edits
+// caused is missed; at 2 ("the main gate", "a samurai house"), more than a third are, most of them for a page's own topic repeated.
 pub const SUBJECT_WORDS: usize = 3;
 // Words that name no subject: function words, and the record's own words for its sources and its plans, which every page and pop-up
 // repeats ("no page we read", "our plans draw", "is a GUESS").
@@ -480,7 +481,7 @@ fn trigrams(w: &[String]) -> Vec<[&str; 3]> {
         .collect()
 }
 
-// The sentences of blocks' claim words, lower-cased, each of more than three words (needed.md's rule script).
+// The sentences of blocks' claim words, lower-cased, each of more than three words and listed once.
 fn sentences<'a>(blocks: impl Iterator<Item = &'a String>) -> Vec<String> {
     let mut out = Vec::new();
     for b in blocks {
@@ -495,9 +496,9 @@ fn sentences<'a>(blocks: impl Iterator<Item = &'a String>) -> Vec<String> {
     out
 }
 
-// THE ECHO RULE (the GM 2026-11-23, needed.md): a sentence `old` held that no page the reader reaches still holds, removed or
-// rewritten, whose changed words the pop-up repeats - a word trigram of the pop-up equal to one of the old sentence's that covers a
-// word changed against its nearest new sentence on the page; the sentence, or None.
+// The echo rule: a sentence `old` held that no page the reader reaches still holds, removed or rewritten, whose changed words the
+// pop-up repeats - a word trigram of the pop-up equal to one of the old sentence's that covers a word changed against its nearest new
+// sentence on the page or a page the reader reaches; the sentence, or None.
 #[must_use]
 pub fn echo<S: std::hash::BuildHasher>(
     old: &[String],
@@ -510,8 +511,8 @@ pub fn echo<S: std::hash::BuildHasher>(
         .into_iter()
         .chain(fresh.iter().cloned())
         .collect();
-    // the nearest new sentence is sought on the page and the pages the reader reaches (feature 451 T194: a sentence moved with a small
-    // edit is compared with its moved self), each candidate's words read once
+    // the nearest new sentence is sought on the page and the pages the reader reaches, so that a sentence moved with a small edit is
+    // compared with its moved self; each candidate's words are read once
     fresh.extend(
         standing
             .iter()
@@ -561,9 +562,9 @@ pub fn echo<S: std::hash::BuildHasher>(
     None
 }
 
-// THE ECHO RULE read from a rewrite's new side (feature 451 T191, the claims' measured miss): a sentence a rewritten block holds that
-// its old self did not, whose changed words `reader` repeats as a word trigram ([`echo`] with the pair's sides swapped); the sentence,
-// or None. A claim whose label a page rewrites ("a tree beside it ... is a GUESS") repeats the new words, not the dropped ones.
+// The echo rule read from a rewrite's new side: a sentence a rewritten block holds that its old self did not, whose changed words
+// `reader` repeats as a word trigram ([`echo`] with the pair's sides swapped); the sentence, or None. A claim whose label a page
+// rewrites ("a tree beside it ... is a GUESS") repeats the new words, not the dropped ones, so [`echo`] alone would miss it.
 #[must_use]
 pub fn echo_rewritten(c: &Change, reader: &str) -> Option<String> {
     let (old, new): (Vec<String>, Vec<String>) = c.pairs.iter().cloned().unzip();
@@ -585,7 +586,8 @@ fn stems(text: &str) -> Vec<String> {
         .collect()
 }
 
-// Whether a word names a thing: not one of [`NOT_SUBJECT`], read as stemmed.
+// Whether a word names a thing, that is, does not stand in [`NOT_SUBJECT`]. `w` comes from [`stems`], which may have cut a final `s`
+// (`has` stays, `gives` becomes `give`), so it is looked up with the `s` put back too.
 fn names_a_thing(w: &str) -> bool {
     !NOT_SUBJECT.contains(&w) && !NOT_SUBJECT.contains(&format!("{w}s").as_str())
 }
@@ -599,8 +601,8 @@ fn subject_trigrams(text: &str, words: usize) -> HashSet<String> {
         .collect()
 }
 
-// The phrases two texts share, sorted: each a word trigram of `words` words naming a thing, as the addition rule reads a phrase (451
-// T234: a split's target read against a Depiction, `split_links`).
+// The phrases two texts share, sorted: each a word trigram of `words` words naming a thing, as the addition rule reads a phrase.
+// `split_links` reads a split's target against a Depiction with it.
 #[must_use]
 pub fn shared_phrases(one: &str, other: &str, words: usize) -> Vec<String> {
     let mut shared: Vec<String> = subject_trigrams(one, words)
@@ -611,11 +613,10 @@ pub fn shared_phrases(one: &str, other: &str, words: usize) -> Vec<String> {
     shared
 }
 
-// THE ADDITION RULE (451 T209, T212; the cascade test, 2026-11-24): a sentence of a block new outright on the page that repeats a
-// phrase of what `reader` states - a word trigram holding [`SUBJECT_WORDS`] words naming a thing - so that it says something new of the
-// reader's own subject, whether it adds to it, narrows it or falsifies an absence or a single case it states; (the new sentence, the
-// phrase), or None. Only blocks new outright are read: a rewritten block is the echo's, and a block moved from a page the reader
-// reached, with an edit or none, is no addition.
+// The addition rule: a sentence of a block new outright on the page that repeats a phrase of what `reader` states - a word trigram
+// holding [`SUBJECT_WORDS`] words naming a thing - so that it says something new of the reader's own subject, whether it adds to it,
+// narrows it or falsifies an absence or a single case it states; (the new sentence, the phrase), or None. Only blocks new outright are
+// read: a rewritten block is the echo's, and a block moved from a page the reader reached, with an edit or none, is no addition.
 #[must_use]
 pub fn addition(c: &Change, reader: &str) -> Option<(String, String)> {
     let words = SUBJECT_WORDS;
@@ -631,12 +632,10 @@ pub fn addition(c: &Change, reader: &str) -> Option<(String, String)> {
     })
 }
 
-// Why a page's change, left after the tool's clears, still owes a pop-up reading `popup` its triage, or None (the GM's first filter,
-// 2026-11-23): a note key its Sources names gone from the page (rule C kept reachable), an echo, or an addition ([`addition`], 451
-// T209: a sentence new on the page that shares a subject with one the pop-up states). `_found`, the new findings' headlines, is read no
-// more: the three fixed phrases it was read with ("the one case", "only one case", "every plan") sent a pop-up stating one on any new
-// finding, related or not, and the addition rule reads every new block against what the pop-up states (451 T212); the parameter stays
-// while the claims crate's caller passes it.
+// Why a page's change, left after the tool's clears, still owes a pop-up reading `popup` its triage, or None: a note key its Sources
+// names gone from the page (so the agent's rule (C) is still reached), an echo ([`echo`]), or an addition ([`addition`]). `_found`,
+// the new findings' headlines, is not read, since the addition rule already reads every new block against what the pop-up states; the
+// parameter stands because the claims crate's caller passes it.
 #[must_use]
 pub fn fires<S: std::hash::BuildHasher>(
     c: &Change,
@@ -661,8 +660,8 @@ pub fn fires<S: std::hash::BuildHasher>(
         .map(|(s, t)| format!("a sentence new on the page, \"{s}\", repeats its phrase \"{t}\""))
 }
 
-// The tool's half of the triage replayed over recorded edits (feature 451 T186's replay): a JSON list of `{id, file, oldraw,
-// newraw}`, one changed block each; a line per edit, `<id>\tcleared|sent\t<why>`.
+// The tool's clears replayed over recorded edits: a JSON list of `{id, file, oldraw, newraw}`, one changed block each; a line per
+// edit, `<id>\tcleared|sent\t<why>`.
 //
 // # Errors
 //

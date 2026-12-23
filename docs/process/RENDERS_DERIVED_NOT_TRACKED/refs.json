@@ -1,0 +1,14 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [],
+  "named_by": [
+    "docs/guidance/maps/usage/part-2.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/RENDERS_DERIVED_NOT_TRACKED/why.md",
+      "name": "l7r/diagram/buildings/types.json"
+    }
+  ],
+  "rules": []
+}

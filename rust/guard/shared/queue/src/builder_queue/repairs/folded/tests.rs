@@ -1,5 +1,5 @@
-// 468 T60: a fix-up's head start read from the lane's `folded` lines - the parked commit, else the ref a late hand-in is parked
-// at; a carried commit, a fold into another fix-up and a line of another event none.
+// A fix-up's head start read from the lane's `folded` lines - the parked commit, else the ref a late hand-in is parked at; a
+// carried commit, a fold into another fix-up and a line of another event none.
 
 use serde_json::{json, Value};
 

@@ -1,11 +1,7 @@
-// THE CRATES' TESTS SIDE BY SIDE (feature 449 T160; the GM 2026-11-16: "performance improvements to how things are compiled or how
-// long unit tests take to run"): `make rust-test` ran each owed crate's `cargo test` one after another, so no two crates' tests
-// overlapped. After a one-line edit of the `owed` crate the 12
-// crates' tests took 9.8 s in a row for 5.3 s inside their binaries, cargo's freshness check and its doctest pass the rest (observed
-// 2026-11-17, a timing shim on cargo, `make rust-test`). The key's own build already named each crate's test binaries
-// (`kept::binary_key`), so they run here directly, as the coverage pass runs its own (T108), several crates at once. A crate whose
-// binaries were not named - a fresh run asks no key, a build that failed names none - is not here: it runs `cargo test` in
-// `answer`'s loop, one crate at a time as before, whose failure is cargo's to tell.
+// THE CRATES' TESTS SIDE BY SIDE: one `cargo test` after another overlaps no two crates' tests and adds cargo's freshness check to
+// each. The key's own build already names each crate's test binaries (`kept::binary_key`), so they are run here directly, as the
+// coverage pass runs its own, several crates at once. A crate whose binaries were not named - a fresh run asks no key, a build that
+// failed names none - is not here: it runs `cargo test` in `answer`'s loop, one crate at a time, and its failure is cargo's to tell.
 //
 // A PROMOTION'S TESTS BESIDE ITS BUILDS (516 T55). A critical run joins its builds a family (`kept/joined.rs`), `rust/gate`'s then
 // `rust/guard`'s, and its tests used to start when the last had ended: 127 promotions stood 1,013 minutes between the two in two days
@@ -108,12 +104,13 @@ pub(super) fn family_by_family<'a>(
 }
 
 // One crate's built test binaries run as `cargo test` runs them - from the crate's directory, with cargo's variables and the run's own
-// `TMPDIR` (`leak_checked`, T101) - in cargo's order, stopping at the first that fails as cargo does. No doctest runs (477 T574), and
-// none can stand since the one comment form's sweep (477 T580). Its `test` phase line is the whole crate's run (feature 451 T05).
+// `TMPDIR` (`leak_checked`) - in cargo's order, stopping at the first that fails as cargo does. No doctest runs, and none can stand,
+// since a doctest lives in a `///` or `//!` comment and this repository allows only plain `//`. Its `test` phase line is the whole
+// crate's run.
 fn run_built(world: &World, manifest: &Path, (exes, readers): Built) -> Ran {
     let dir = manifest.parent().unwrap_or(Path::new("."));
     let began = std::time::SystemTime::now();
-    // each binary watched: one run past its bound recorded alive, the first record named on the line (`alive.rs`, feature 451 T463)
+    // each binary watched: a run past its bound is recorded while alive, and the first record is named on the line (`alive.rs`)
     let bound = alive::Bound::of(world, manifest);
     let mut caught = None;
     let mut ran = leak_checked(&world.tmpfs, manifest, |tmp| {
@@ -121,8 +118,8 @@ fn run_built(world: &World, manifest: &Path, (exes, readers): Built) -> Ran {
             .target_override
             .clone()
             .unwrap_or_else(|| world.target.display().to_string());
-        // cargo's own bin directory first, as the coverage pass's runs have it (`cover_env`): a test that runs cargo finds it, as it
-        // did under `cargo test`, whose toolchain proxy puts it there
+        // cargo's own bin directory first, as the coverage pass's runs have it (`cover_env`), so that a test that runs cargo finds it,
+        // as it does under `cargo test`, whose toolchain proxy puts it there
         let path = format!(
             "{}:{}",
             world.path_dir.display(),
@@ -130,7 +127,7 @@ fn run_built(world: &World, manifest: &Path, (exes, readers): Built) -> Ran {
         );
         let mut env = BTreeMap::from([
             ("PATH".to_owned(), path),
-            // libtest's per-test times are unstable words (`alive::TIMES`, 451 T470)
+            // libtest's per-test times are unstable words (`alive::TIMES`), which a stable toolchain takes only under this variable
             ("RUSTC_BOOTSTRAP".to_owned(), "1".to_owned()),
             ("CARGO_TARGET_DIR".to_owned(), target),
             ("CARGO".to_owned(), world.cargo.clone()),
@@ -146,12 +143,12 @@ fn run_built(world: &World, manifest: &Path, (exes, readers): Built) -> Ran {
             stdout: String::new(),
             stderr: String::new(),
         };
-        // the per-test times' words, then a filtered run's (`only.rs`, feature 451 T435); a run past its bound has its times on the end
-        // of its record, and the test lines are taken out of the output the checks read (`alive::split`, 451 T470)
+        // the per-test times' words, then a filtered run's (`only.rs`); a run past its bound has its times on the end of its record,
+        // and the test lines are taken out of the output the checks read (`alive::split`)
         let mut words = own(&alive::TIMES);
         words.extend(world.only_of(manifest).iter().cloned());
-        // a crate whose binaries passed whole runs its readers of the tree alone where only its reads moved (477 T122,
-        // `kept/readers.rs`); a builder's filter is its own, never widened by them
+        // a crate whose binaries passed whole runs its readers of the tree alone where only its reads moved (`kept/readers.rs`); a
+        // builder's filter is its own, never widened by them
         if world.only_of(manifest).is_empty() {
             words.extend(readers.iter().cloned());
         }
@@ -159,7 +156,7 @@ fn run_built(world: &World, manifest: &Path, (exes, readers): Built) -> Ran {
             let (ran, got) = run_seen(Some(dir), exe, &words, &env, Some(&bound));
             let (stdout, tests) = alive::split(&ran.stdout);
             all.stderr.push_str(&ran.stderr);
-            // a run past its bound names its slowest tests in full after its `SLOW` line (497 T10)
+            // a run past its bound names its slowest tests in full after its `SLOW` line
             if let Some(at) = &got {
                 alive::times(at, &tests);
                 all.stderr.push_str(&alive::slowest(&tests));
@@ -173,7 +170,7 @@ fn run_built(world: &World, manifest: &Path, (exes, readers): Built) -> Ran {
         }
         all
     });
-    // a red run's output kept and named (`failed.rs`, feature 469 T15)
+    // a red run's output kept and named (`failed.rs`)
     let failed = super::failed::keep(world, manifest, &mut ran);
     super::phase::wrote_alive(
         world,

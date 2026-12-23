@@ -52,7 +52,7 @@ pub(super) fn keep(
         )?;
     }
     let said = format!(
-        "lane: the correctness tier's snapshot {id} ({}) ran green ({minutes} min) but does not merge with the filings develop took meanwhile: {why} - its green is kept, develop stays at {}; settle the conflict in the coordinator's tree and make file-staged MSG=\"<subject>\": the promotion is tried again as develop moves, or the next snapshot of staging takes both",
+        "lane: the correctness tier's snapshot {id} ({}) ran green ({minutes} min beside the builders) but does not merge with the filings develop took meanwhile: {why} - its green is kept, develop stays at {}; settle the conflict in the coordinator's tree and make file-staged MSG=\"<subject>\": the promotion is tried again as develop moves, or the next snapshot of staging takes both",
         short(s),
         short(stands)
     );

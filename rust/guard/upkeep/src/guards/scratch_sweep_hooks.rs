@@ -260,8 +260,7 @@ pub(crate) fn judge(event: &Event, c: &Config, now: SystemTime) -> Vec<Answer> {
         .and_then(Value::as_str)
         .unwrap_or("");
     disk::trigger(c, keep, now);
-    // a tree whose Cargo.lock or a crate's Cargo.toml was written since its dead builds were last swept (`sweep/dead.rs`): swept
-    // beside the prompt, at idle priority
+    // the dead builds (`sweep/dead.rs`), looked for and swept beside the prompt, at idle priority
     if sweep::dead_due(c, now) {
         let _ = Command::new("setsid")
             .args(["-f", "nice", "-n", "19", "ionice", "-c", "3"])
@@ -358,7 +357,15 @@ pub(crate) fn with(args: &[String], c: &mut Config, now: SystemTime) -> Reply {
         Some(mode @ ("dead" | "dead-dry")) => {
             let dry = mode == "dead-dry";
             let run = || dead_builds(c, dry, "dead-builds");
-            match if dry { Some(run()) } else { locked_by(c, run) } {
+            // the sweep's lock is taken only where a tree moved, so a look that finds none holds up no other sweep
+            let items = if dry {
+                Some(run())
+            } else if sweep::dead_moved(c) {
+                locked_by(c, run)
+            } else {
+                Some(Vec::new())
+            };
+            match items {
                 Some(items) => say(report(&items, if dry { "would remove" } else { "removed" }), 0),
                 None => say("dead: another sweep holds the lock\n".to_owned(), 1),
             }

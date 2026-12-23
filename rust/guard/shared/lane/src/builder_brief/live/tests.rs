@@ -1,4 +1,3 @@
-// GUARD_EDIT_OK: 477 T489 - the live builders' own tests
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
@@ -16,8 +15,8 @@ fn agent(dir: &Path, id: &str, first: &str, ago: u64) {
         .unwrap();
 }
 
-// A briefed agent moved within the bound is live, with its marker and silence; one past it, one with no marker, a meta file and
-// an unreadable directory are not.
+// A briefed agent whose transcript moved within the bound is live, with its marker and its silence. An agent past the bound, one with no
+// marker, a meta file and an unreadable directory give none.
 #[test]
 fn a_briefed_agent_whose_transcript_moved_within_the_bound_is_live() {
     let d = l7r_base::tempdir::TempDir::new("live-builders");

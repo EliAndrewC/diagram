@@ -1,7 +1,7 @@
-// The listing's closing line: its count and the pop-ups it owes, met by a read cut to the tail (451 T241).
+// The listing's closing line: its count and the pop-ups it owes.
 
-// A read cut to the listing's tail still meets its count and every pop-up it owes (451 T241: P15's coordinator read the listing
-// through `tail -6`, met two of its eleven pop-ups and briefed hamlet/marsh as not owed, where the listing owed it).
+// A read cut to the listing's tail still meets its count and every pop-up it owes: a reader who sees only the last lines would
+// otherwise take a pop-up listed above them for one not owed.
 #[test]
 fn a_cut_read_of_the_listing_still_meets_its_count_and_its_pop_ups() {
     let root = super::listed("owed-listing-tail");

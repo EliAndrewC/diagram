@@ -1,6 +1,5 @@
-// A feature's set-down since its last start, the active test's set-down alone (477 T66): the policy's unlisted walk asks it to say a
-// feature not put forward is set down only where `set-downs.jsonl` says so.
-// GUARD_EDIT_OK: feature 477 T66 - a feature said set down only where its log says so
+// A feature's set-down since its last start, read apart from the active test's other grounds: the policy's unlisted walk asks it,
+// to say that a feature not put forward is set down only where `set-downs.jsonl` says so.
 
 use std::path::Path;
 
@@ -15,8 +14,7 @@ pub(super) fn down_since(downs: &[Value], feature: &str, since: &str) -> bool {
         .any(|r| field(r, "feature") == feature && field(r, "utc") >= since)
 }
 
-// Is `feature` set down since its last task-start (the start of time where it has none), as `set-downs.jsonl` says - the active
-// test's set-down alone, asked by the walk that says why a feature is not put forward (477 T66).
+// Whether `feature` is set down since its last task-start (the start of time where it has none), as `set-downs.jsonl` says.
 //
 // # Errors
 // A start or set-down log that cannot be read.

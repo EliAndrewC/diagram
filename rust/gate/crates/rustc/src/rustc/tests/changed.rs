@@ -1,4 +1,4 @@
-// The correctness tier's crates (feature 461 T188, `changed.rs`): a `--own` run tests the crates whose own files changed since the
+// The correctness tier's crates (`changed.rs`): a `--own` run tests the crates whose own files changed since the
 // revision's merge base, not the crates built on them.
 
 use super::side::built;
@@ -64,7 +64,7 @@ fn the_revision_is_a_test_or_lint_run_s_alone_and_names_one() {
         Some("develop")
     );
     assert_eq!(super::super::changed::of(&args(&["test"])), None);
-    // the landing tier's lint takes it too (462 T581)
+    // the landing tier's lint takes it too
     assert_eq!(
         parse(&args(&["lint", "--own", "main"])),
         Some(("lint", Vec::new(), false))
@@ -214,7 +214,7 @@ fn linted(world: &World, from: usize) -> Vec<String> {
     got
 }
 
-// The lane's gates lint `--own origin/main` (468 T212): a change to what clippy reads for every crate - the toolchain, `clippy.toml`,
+// The lane's gates lint `--own origin/main`: a change to what clippy reads for every crate - the toolchain, `clippy.toml`,
 // the workspace manifest's `[workspace.lints]`, the lockfile - is every crate's own input, so it lints the whole workspace.
 #[test]
 fn a_lint_setting_or_toolchain_change_lints_every_crate() {
@@ -242,7 +242,7 @@ fn a_lint_setting_or_toolchain_change_lints_every_crate() {
 #[test]
 fn a_crate_s_own_edit_lints_it_and_not_the_crate_built_on_it_nor_a_declared_read() {
     let (root, world) = based("lint-own");
-    // b's declared read moved: a lint key reads no declared file, so no crate is owed a lint (462 T581)
+    // b's declared read moved: a lint key reads no declared file, so no crate is owed a lint
     std::fs::write(root.join("scripts/x.sh"), "two\n").unwrap();
     let done = answer(&world, "lint", &[], false);
     assert_eq!(done.code, 0, "{}", done.stderr);
@@ -301,7 +301,7 @@ fn a_crate_s_claude_md_is_no_input_of_its_own_unless_compiled_in_or_declared_rea
     let (root, world) = based("notes");
     let whole = world.map(|w| World { own: None, ..w });
     assert_eq!(answer(&whole, "test", &[], false).code, 0);
-    // a crate's notes on its code (477 T110: one CLAUDE.md per crate) move: its kept green stands (477 T117)
+    // a crate's notes on its code, its CLAUDE.md, move: its kept green stands
     std::fs::write(root.join("rust/a/CLAUDE.md"), "# a\n").unwrap();
     let before = calls(&whole).len();
     assert_eq!(answer(&whole, "test", &[], false).code, 0);
@@ -345,7 +345,7 @@ fn a_crate_s_guide_parts_are_notes_as_its_claude_md_is() {
     let (root, world) = based("guide");
     let whole = world.map(|w| World { own: None, ..w });
     assert_eq!(answer(&whole, "test", &[], false).code, 0);
-    // a row edit in a part its CLAUDE.md was split into (481 T04: `rust/guard/guide/NN-*.md`): its kept green stands (481 T21)
+    // a row edit in a part its CLAUDE.md was split into (as `rust/guard/guide/NN-*.md`): its kept green stands
     std::fs::create_dir_all(root.join("rust/a/guide")).unwrap();
     std::fs::write(
         root.join("rust/a/guide/01-crate.md"),

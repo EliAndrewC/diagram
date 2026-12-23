@@ -1,5 +1,3 @@
-// *Not to be confused with:* (feature 449 T144; each expected value `confusables.py`'s on the same record, 2026-11-16).
-
 use super::{definition, entries, load, title, write, Pair};
 use crate::fixture::{put, record};
 use crate::record::questions;

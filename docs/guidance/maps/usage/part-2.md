@@ -20,7 +20,7 @@ Finished diagrams live in **two trees**, each `<tree>/<tier>/<map>/` - one folde
 - `<subject>.spec.json` (a hamlet) or `<subject>.compound.json` (a generated compound) - the map's spec, which `make map MAP=pool/<tier>/<subject>` draws through the generation cache (the `.gen.py` wrappers went with feature 449 T221)
 - `<subject>.json` - the Mode B manifest: the record every rule, tool and interactive page reads
 
-What git tracks and why: [`docs/guidance/engine/pool.md`](../../engine/pool.md) and the comments in `.gitignore`.
+What git tracks and why: [`docs/process/RENDERS_DERIVED_NOT_TRACKED/`](../../../process/RENDERS_DERIVED_NOT_TRACKED/CLAUDE.md) and the comments in `.gitignore`.
 
 Subject names: lowercase-kebab-case, descriptive (e.g., `ochiba-magistracy`, `wasp-keep-hachinaga`, `kitsune-mori-pilgrimage-trail`).
 

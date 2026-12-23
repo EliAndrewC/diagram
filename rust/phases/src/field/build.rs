@@ -1,6 +1,6 @@
-// The comb stage end to end (feature 444 T16): the stage's own knobs rolled, the fields counted under the cap, and each field
-// built - fan, brook and weir, lattice held to its rules, channels, the water index, the plots drawn apart, beans, the dry hem,
-// the pocket pond and the grave - with the derivation's counts (D6).
+// The comb stage end to end: its own knobs rolled, the fields counted under the cap, and each field built - fan, brook and weir,
+// the lattice held to its rules, channels, the water index, the plots drawn apart, beans, the pocket pond and the grave - with
+// the counts of its work. The dry hem is only prepared here, since it is laid after the seat.
 //
 // Research:
 //     the comb - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: the fan of paddies, its basins and bunds
@@ -32,16 +32,15 @@ const SQ_FT_PER_ACRE: f64 = 43_560.0;
 //     the fallback - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html: four forms 1.5 to 5 ft thick; the fence's 1.5
 const WEIR_THIN_FT: f64 = 1.5;
 
-// One knob the stage rolls itself (D3): its name, its typing-filtered forms, their weights (empty for an even roll) and the
-// spec's pin, if any.
+// One knob the stage rolls itself: its name, its forms, their weights (empty for an even roll) and the spec's pin, if any.
 //
 // Research:
 //     a knob's record - NONE: the plan's knob as Python gathered it
 pub type KnobIn = (String, Vec<String>, Vec<f64>, Option<String>);
 
-// What the stage reads (T16 D1): the seed, the households, the fall, the fan's aspect, where the first field's middle sits, the
-// brook's flank and figures, the delivery ditches' fractions, the weir's figures by form, the rows' spacing and the basin's cell,
-// and the knobs.
+// What the stage reads: the seed, the households, the fall, the fan's aspect, where the first field's middle sits, the brook's
+// flank and figures, the delivery ditches' fractions, the weir's figures by form, the rows' spacing and the basin's cell, and the
+// knobs.
 //
 // Research:
 //     the stage's inputs - NONE: the plan's figures carried in; each is claimed where the plan sets it
@@ -76,26 +75,26 @@ pub struct Field {
     pub states: Vec<State>,
     pub channels: Vec<Channel>,
     pub beans: Vec<Vec<Pt>>,
-    // What the hem is laid from, for the hem stage after the seat (T28): the first field's only.
+    // What the hem stage lays the hem from, after the seat: the first field's only.
     pub hem: Option<HemIn>,
     pub pond: Option<(usize, Pond)>,
     pub grave: Option<Grave>,
-    // The water index of `segments`, each at its width: the field's beans and the hem ask it, filed once.
+    // The field's water, ditches and brook, each segment at its width: the hem stage reads its segments from here.
     pub water: Index,
-    // Each basin's box (x0, y0, x1, y1), middle and area (square feet), from one walk of its ring (`ring_stats`): the field's
-    // record and the barley's ground read them, no ring walked again (the work-budget audit, T16).
+    // Each basin's box (x0, y0, x1, y1), middle and area (square feet), taken in one walk of its ring (`ring_stats`), so that the
+    // field's area, its plots' box and the barley's ground need walk no ring again.
     pub stats: Vec<RingStats>,
-    // The field's plots' area (square feet), summed as their `stats` were read; the low row's plots (the last the lattice laid)
-    // and the resting plots (`states`), so the drained plots' area is the field's less theirs, with no walk of the basins.
+    // The field's plots' area (square feet). [`drained_area`] takes the wet and the resting plots off it, with no walk of the
+    // basins: only the low row (`low`, the last the lattice laid) can be wet, and `rested` names the resting ones.
     pub area: f64,
-    // The plots' box (x0, y0, x1, y1), the ink's floor's clip.
+    // The box round all the field's plots (x0, y0, x1, y1).
     pub plots_box: [f64; 4],
     pub low: std::ops::Range<usize>,
     pub rested: Vec<usize>,
 }
 
-// What the hem stage lays the dry hem from (T28): the canal's course it climbs from, the side it climbs to, the fall, the grain
-// it lays and the bands it may climb, and the roll's seed.
+// What the hem stage lays the dry hem from: the canal's course it climbs from, the side it climbs to, the fall, the grain it lays
+// and the bands it may climb, and the roll's seed.
 //
 // Research:
 //     the hem's inputs - NONE: the record's type, holding what `build` hands on
@@ -114,8 +113,7 @@ pub struct HemIn {
 //     the plot's figures - NONE: geometry of the ring, the record's type
 pub type RingStats = ([f64; 4], Pt, f64);
 
-// A ring's `RingStats` in one walk, each figure as the record has always taken it: the box's least and most, the points' mean,
-// the shoelace sum's half, unsigned.
+// A ring's [`RingStats`] in one walk. The area is half the shoelace sum, unsigned.
 //
 // Research:
 //     the plot's figures - NONE: geometry of the ring; what they record is the field record's
@@ -147,7 +145,8 @@ fn ring_stats(ring: &[Pt]) -> RingStats {
     (bx, (s.0 / m, s.1 / m), cross.abs() / 2.0)
 }
 
-// The stage's output: the knobs as rolled, the fields, the coarse grain's acres (drawn, needed, the room) and the counts.
+// The stage's output: the knobs as rolled, the fields, the coarse grain's acres (drawn, needed, the room) and the counts. The
+// drawn and the room are 0 here, since the hem is laid after the seat.
 //
 // Research:
 //     the stage's record - NONE: the record's type, holding what `build` decides
@@ -156,8 +155,8 @@ pub struct FieldOut {
     pub knobs: HashMap<String, String>,
     pub fields: Vec<Field>,
     pub grain: (f64, f64, f64),
-    // The paddy that drains (square feet) and whether the winter crop was rolled, no pin naming it: what a bare winter the dry
-    // ground cannot feed is rolled again from, or refused by (`barley_instead`).
+    // The paddy that drains (square feet), and whether the winter crop was rolled rather than pinned: `barley_instead` reads both
+    // where the dry ground cannot feed a bare winter.
     pub drained: f64,
     pub winter_rolled: bool,
     pub counts: HashMap<String, u64>,
@@ -201,8 +200,8 @@ fn winter_crop(seed: i64, forms: &[String], odds: f64, counts: &mut Counts) -> S
     forms[roll(seed, WINTER_CROP, n, &weights) as usize].clone()
 }
 
-// The stage's knobs: each pinned form taken, else rolled from its table as `Knob.roll` draws it - but for an unpinned winter crop,
-// rolled once the fields are built and what drains is known (`winter_crop`).
+// The stage's knobs: each pinned form taken, else rolled from its table. An unpinned winter crop is left to [`winter_crop`],
+// which rolls it once the fields are built and what drains is known.
 //
 // Research:
 //     knobs rolled from the seed - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: each knob's form rolled per hamlet, never chosen
@@ -237,7 +236,7 @@ fn rolled(seed: i64, knobs: &[KnobIn], counts: &mut Counts) -> HashMap<String, S
 //     the hem on the first field - GUESS: the record silent on which of several fields a hamlet's dry hem fringes; the first, on its flank away from the brook, its inputs handed on (`Field.hem`)
 //
 // # Errors
-// `FieldRefused` when a basin or a grave breaks a rule where it is decided (D7).
+// `FieldRefused` when a basin or a grave breaks its rule, or a field's outline stands within the brook's skirt.
 pub fn build(inp: &FieldIn) -> Result<FieldOut, FieldRefused> {
     let mut counts = Counts::default();
     let mut knobs = rolled(inp.seed, &inp.knobs, &mut counts);
@@ -248,8 +247,7 @@ pub fn build(inp: &FieldIn) -> Result<FieldOut, FieldRefused> {
     let need = f64::from(inp.households) * GRAIN_ACRES_PER_HOUSEHOLD * SQ_FT_PER_ACRE;
     let mut drained = 0.0;
     let area = paddy / f64::from(n);
-    // the first field's fan, laid once: the next fields step from it, and the first IS it (the work-budget audit at T16's
-    // landing: the same fan traced twice for the first field)
+    // the first field's fan, laid once: it is that field's own, and the next fields step from it
     let first = laid_fan(inp, area, inp.center, inp.seed, &mut counts);
     for k in 0..n {
         let tag = format!("f{k}");
@@ -268,12 +266,11 @@ pub fn build(inp: &FieldIn) -> Result<FieldOut, FieldRefused> {
             laid_fan(inp, area, center, inp.seed + i64::from(k), &mut counts)
         };
         let field = one(inp, &f, (&tag, k == 0), &knobs, &mut counts)?;
-        // the drained plots' area, read off the low row and the rested plots alone (the audit, T16: every roll walked every ring
-        // for it): the winter crop's odds on every roll, the barley's ground where it is rolled
+        // the drained plots' area, which sets the winter crop's odds and is the barley's ground
         drained += drained_area(&field, &mut counts);
         fields.push(field);
     }
-    // the winter crop, its odds the site's now that what drains is known (0009); a pin stands
+    // the winter crop, rolled only now because what drains sets its odds; a pin stands
     let unpinned = inp
         .knobs
         .iter()
@@ -281,7 +278,8 @@ pub fn build(inp: &FieldIn) -> Result<FieldOut, FieldRefused> {
     if let Some((_, forms, _, _)) = unpinned {
         let near = knobs.get("town_nearness").is_some_and(|x| x == "near");
         let laid: f64 = fields.iter().map(|f: &Field| f.area).sum();
-        // a cleared middle is drawn only as the one hem band, which cannot hold the whole need: always barley (0011)
+        // a cleared middle is drawn only as the one hem band, which cannot hold the whole need: always barley (research question
+        // 0011)
         let odds = if knobs.get("fan_middle").is_some_and(|x| x == "cleared") {
             1.0
         } else {
@@ -299,10 +297,9 @@ pub fn build(inp: &FieldIn) -> Result<FieldOut, FieldRefused> {
     } else {
         need
     };
-    // THE HEM IS LAID AFTER THE SEAT (T28, the round arbiter on ask:444-T27-seat-hem): the dry fields stand behind the houses
-    // where the settlement stands on the paddy's high edge (0006), and the field cannot know where that is - so the field
-    // hands on what the hem is laid from, and the hem stage lays it with the seat's ground kept (fields_for draws at least one
-    // field)
+    // the hem is laid after the seat: where the settlement stands on the paddy's high edge the dry fields stand behind the
+    // houses, and the field cannot know where that is. So the field hands on what the hem is laid from, and the hem stage lays it
+    // off the settlement's ground. There is always a first field, since `fields_for` gives at least one
     let hem = hem_in(
         inp,
         &fields[0],
@@ -327,9 +324,9 @@ pub fn build(inp: &FieldIn) -> Result<FieldOut, FieldRefused> {
     })
 }
 
-// What the hem is laid from on the first field `f`: the far flank's drawn course from the foot up, every edge step - to the head,
-// or only up the toe where a wild middle's paddy carries the barley, a cleared middle carrying on across the head - the side it
-// climbs to, the fall, and its bounds for the grain `dry_need` (`hem_bounds`).
+// What the hem is laid from on the first field `f`. Its line is the far flank's drawn course from the foot up: to the head, or
+// only up the toe where a wild middle's paddy carries the barley; where the middle is cleared it carries on across the head. With
+// it go the side the hem climbs to, the fall, and the hem's bounds for the grain `dry_need` (`hem_bounds`).
 //
 // Research:
 //     the hem's line - research/questions/0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html: where the middle is left wild and the paddy lies bare over the winter the dry plots climb from the toe into the middle, and where the paddy carries barley its dry fields stay on the toe; a cleared middle drawn only as the hem along the whole canal - the line canal A's, the first field's far flank up from its foot: to the head on a bare-winter wild middle, only up the toe (`TOE_SHARE`) on a barley one, and on across the head where cleared
@@ -375,10 +372,10 @@ pub enum Winter {
     Unfed,
 }
 
-// A bare winter the dry ground could not feed: where the winter crop is bare and the hem as laid drew `drawn` acres, under the
-// grain the hamlet needs, a ROLLED crop is rolled again as barley - the knob set to barley, the dry need to what the drained
-// paddy leaves owed, and the hem's inputs to a barley hamlet's, for the hem stage to lay again - and a PINNED one is named unfed,
-// for the driver to refuse. Which of the three it was.
+// What becomes of the winter crop once the hem is laid and has drawn `drawn` acres. A bare winter whose hem holds less than the
+// grain the hamlet needs does not stand. Where the crop was rolled it becomes barley: the knob is set, the dry need falls to what
+// the drained paddy leaves owed, and the hem's inputs become a barley hamlet's, for the hem stage to lay again. Where it was
+// pinned it is named unfed, for the driver to refuse.
 //
 // Research:
 //     a bare winter only where the dry ground feeds the hamlet - research/questions/0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html: a bare winter paddy is drawn only where the fan's dry ground can grow the hamlet's whole grain need, the toe and the whole wild middle together - asked of the hem as laid, the one place the room is known (the hem is laid after the seat, its columns ending where they pinch or meet): a rolled bare winter whose hem came out short is rolled again as barley, its grain on the drained paddy acre for acre and its dry fields on the toe (4 of 3,004 bare-winter wild rolls short before 449 T418, measured 2026-11-24 over seeds 1 to 1,500 at ten sizes and falls)
@@ -403,8 +400,7 @@ pub fn barley_instead(inp: &FieldIn, out: &mut FieldOut, drawn: f64) -> Winter {
     Winter::Barley
 }
 
-// The comb's angles tested once a row, at its two outermost basins, where the fan's taper makes them sharpest (D7): each row's
-// first and last basin found in one pass over the basins, not a search of them all per row.
+// The basins' rules asked once a row, at its two outermost basins, where the fan's taper makes the angles sharpest.
 //
 // Research:
 //     the basins' rules where decided - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: no basin sharper than 25 degrees, none under a quarter of its cell, none an arrowhead - asked of each row's two outermost basins, where the fan's taper makes them sharpest (D7)
@@ -417,7 +413,7 @@ fn rows_held(
     cell: f64,
     counts: &mut Counts,
 ) -> Result<(), FieldRefused> {
-    // the rows' ends as the lattice recorded them while it laid the comb (the work-budget audit, T16: two walks of the basins)
+    // the lattice recorded each row's ends as it laid the comb, so no basin is walked to find them
     counts.add("candidate@rows_held", 2 * ends.len() as u64);
     for &(first, last) in ends {
         for i in std::iter::once(first).chain((last != first).then_some(last)) {
@@ -434,9 +430,9 @@ fn rows_held(
 //     the segment - NONE: a tuple of the water index's, deciding nothing about the place
 type Seg = (Pt, Pt, f64);
 
-// The field's water index (D5): the brook filed first, so the outline - placed point by point, each point asked of the brook in
-// its cells - keeps outside the brook's skirt while the index holds only the brook (one index, not a second of the brook's own:
-// the MODE BUDGET, T16); then the ditches, each segment at the wider of its two ends. Returns the index and the segments.
+// The field's water index and the segments filed in it, each ditch's at the wider of its two ends. The brook is filed first and
+// the outline tested against it alone, which keeps the field outside the brook's skirt; the ditches are filed after, so that one
+// index serves both.
 //
 // Research:
 //     the field off the brook - research/questions/0059-where-the-ditch-leaves-the-brook-the-intake-and-its-weir-toshuko-and-seki.drawing.html: the fan of paddies is cut away from the brook, leaving the stream its margin - an outline point within the brook's skirt refuses the field
@@ -464,8 +460,8 @@ fn water(
         ix.file_w(*a, *b, *w);
     }
     for p in &f.ring {
-        // asked within the skirt itself: a segment nearer than the skirt crosses the box the skirt draws round the point, so the
-        // twice-the-skirt box this asked before read four times the cells for the same answer (the MODE BUDGET, T16)
+        // a box that reaches only the skirt's width round the point is enough: a segment nearer than the skirt crosses it, and a
+        // wider box would read more cells for the same answer
         let d = clearance(*p, inp.brook.skirt, &mut ix);
         if d < inp.brook.skirt - 1e-6 {
             return Err(FieldRefused {
@@ -513,7 +509,8 @@ fn one(
     counts.add("write@intake", 9);
     let mut work = 0;
     let mut ends = Vec::new();
-    // an organic field's bunds askew and some edge basins triangles (T25); a planned field's lattice regular (`plot_regularity`)
+    // an organic field's bunds are askew and some of its edge basins triangles; a planned field's lattice is regular
+    // (`plot_regularity`)
     let organic = knobs.get("plot_regularity").is_none_or(|v| v != "grid");
     let bs = basins_counted(
         f,
@@ -534,7 +531,7 @@ fn one(
         center,
         inp.seed,
     );
-    // the canals' courses as laid, each flank point a write, and each offtake's lean as it was asked (the work-budget audit, T16)
+    // the channels' courses as laid, each point a write, and how many points were tested for the offtakes' lean
     counts.add(
         "write@channel_pts",
         chans.iter().map(|c| c.pts.len() as u64).sum(),
@@ -575,7 +572,7 @@ fn one(
         &mut work,
     )?;
     counts.add("candidate@feature", work);
-    // the water index's cells and the segments its queries handed back, the beans' among them (the audit, T16)
+    // the water index's cells, and the segments the outline's queries handed back
     counts.add("write@water_index", ix.touched);
     counts.add("candidate@water_index", ix.examined);
     counts.add("write@feature", 6);
@@ -606,7 +603,7 @@ fn one(
 //     the plots' figures - NONE: geometry of the rings; what they record is the field record's
 fn plot_figures(bs: &[Basin], counts: &mut Counts) -> (Vec<RingStats>, f64, [f64; 4]) {
     let stats: Vec<RingStats> = bs.iter().map(|b| ring_stats(&b.ring)).collect();
-    // the field's area and its plots' box, read off each plot's figures once (the ink's floor takes the box: 444 T16's audit)
+    // the field's area and the box round its plots, from each plot's figures
     counts.add("candidate@plots_box", stats.len() as u64);
     let area: f64 = stats.iter().map(|x| x.2).sum();
     let plots_box = stats.iter().fold(
@@ -676,9 +673,9 @@ fn drained_area(field: &Field, counts: &mut Counts) -> f64 {
 //     the toe - GUESS research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: a fan's toe is taken to begin two-thirds of the way down the slope from its head, the page's own GUESS
 pub const TOE_SHARE: f64 = 2.0 / 3.0;
 
-// The hem's bounds, (the grain it holds, the bands it may climb): a wild middle's hem climbs until the grain is held where the
-// paddy lies bare over the winter, and is the one band of its line, the toe's (`build` hands it the toe alone), where it carries
-// barley; a cleared middle's is the one band along the whole canal - a one-band hem laid whatever the grain asks.
+// The hem's bounds: the grain it holds and the bands it may climb. Over a wild middle whose paddy lies bare over the winter it
+// climbs until the grain is held. Otherwise it is one band, laid in full whatever the grain asks: along the toe where a wild
+// middle's paddy carries barley (`build` hands it the toe alone), and along the whole canal where the middle is cleared.
 //
 // Research:
 //     the hem's climb - research/questions/0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html: where a hamlet's paddy lies bare over the winter its dry fields climb from the toe into the wild middle until they hold the grain; where it carries barley its dry fields stay on the toe; a cleared middle drawn only as the hem along the whole canal - the toe one band, the climb bounded only by `MAX_BANDS`, a guard far past any canvas
@@ -709,9 +706,8 @@ mod tests {
         assert_eq!(hem_bounds(false, true, 9.0), (f64::INFINITY, 1));
     }
 
-    // THE TOE'S HEM, WHATEVER THE GRAIN ASKS (449 T421): a wild-middle hamlet whose paddy carries its barley still draws its dry
-    // fields, one band of them, and every one on the fan's toe; before 449 T421 it drew none where the barley held the whole need
-    // (209 of 209 such rolls measured 2026-11-24, Mizuguchi among the pool's), and a need left over ran its band up the whole flank.
+    // A wild-middle hamlet whose paddy carries its barley still draws dry fields, though the barley may hold the whole need, and
+    // every one stands on the fan's toe, to within a twentieth of the fan's length.
     #[test]
     fn a_wild_middles_barley_hamlet_hems_its_toe_and_only_its_toe() {
         let mut i = inp(20, 4);
@@ -815,7 +811,7 @@ mod tests {
         assert!(f.states.contains(&State::Wet));
         assert!(f.weir.is_some(), "the pinned weir");
         assert!(!f.beans.is_empty());
-        // the hem handed on, not laid: the hem stage lays it after the seat (T28)
+        // the hem handed on, not laid: the hem stage lays it after the seat
         let h = f.hem.as_ref().unwrap();
         let (drawn, need, room) = out.grain;
         assert!(drawn == 0.0 && room == 0.0 && need > 0.0, "{:?}", out.grain);
@@ -839,8 +835,8 @@ mod tests {
         assert!(!f.water.segs.is_empty());
     }
 
-    // Split from the test above (feature 449 T167, FR-008's tenth of a second: its eight builds together took 108 ms), a build or two a
-    // test, every assertion kept.
+    // The builds from here on stand a few to a test: together they would pass the tenth of a second from which `make test-times`
+    // lists a test as slow.
 
     #[test]
     fn several_fields_past_the_cap() {
@@ -854,7 +850,8 @@ mod tests {
         barley.knobs[3].3 = Some("barley".to_owned());
         let b = build(&barley).unwrap();
         assert!(b.grain.1 < 1e-9 && b.fields[0].hem.is_some());
-        // ...and on an unsettled field the resting plots and the wet ones are taken out of the barley's ground
+        // ...and an unsettled field has resting and wet plots, its need above the settled one's by no more than the resting
+        // plots' area
         barley.knobs[2].3 = Some("unsettled".to_owned());
         let u = build(&barley).unwrap();
         let f0 = &u.fields[0];
@@ -898,13 +895,14 @@ mod tests {
         far.knobs[3].3 = None;
         far.knobs.push(town("far"));
         assert_eq!(build(&far).unwrap().knobs["winter_crop"], "none", "far");
-        // a draw just under a half is past a far town's halved odds, whatever drains; no town named is a far one
+        // a draw just under a half is past a far town's halved odds, since some of this field's plots are wet; no town named is a
+        // far one
         let mut under = inp(20, seed_drawing(0.5 - 1e-3, 0.5));
         under.knobs[3].3 = None;
         let unnamed = build(&under).unwrap();
         assert_eq!(unnamed.knobs["winter_crop"], "none");
         // a cleared middle's one hem band cannot hold the whole need, so its hamlet always grows its barley on its paddy
-        // (0011), whatever the draw; the same draw on a wild middle leaves the paddy bare
+        // (research question 0011), whatever the draw; the same draw on a wild middle leaves the paddy bare
         let top = seed_drawing(0.99, 1.0);
         let mut cleared = inp(20, top);
         cleared.knobs[3].3 = None;
@@ -929,7 +927,7 @@ mod tests {
 
     #[test]
     fn a_cleared_middle_and_an_open_head_are_built_as_their_knobs_say() {
-        // a cleared middle hems the whole canal, its far flank carried on across the head
+        // a pinned cleared middle is built and its knob recorded, and a pinned open intake builds no weir
         let mut cleared = inp(20, 4);
         cleared.knobs[4].3 = Some("cleared".to_owned());
         assert_eq!(build(&cleared).unwrap().knobs["fan_middle"], "cleared");

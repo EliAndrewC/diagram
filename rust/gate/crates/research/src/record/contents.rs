@@ -1,10 +1,10 @@
-// The record's vocabulary and its table of contents (`record/contents.py`, feature 303; ported by feature 449 T144). A question carries
-// TAGS from `research/tags.json`; `research/contents.json` declares the sections, their nesting and a RULE over the tags; a question lives
-// in the first section, depth-first, whose rule takes it (the GM, 2026-10-01: regrouping is *"just a straightforward change"*). Nothing
-// about grouping is written anywhere else, and every refusal names the file.
+// The record's vocabulary and its table of contents. A question carries TAGS from `research/tags.json`; `research/contents.json` declares
+// the sections, their nesting and a RULE over the tags; a question lives in the first section, depth-first, whose rule takes it. Nothing
+// about grouping is written anywhere else, so to regroup the questions is to change that one file. A refusal of the contract
+// (`ContentsError`) names the file or page at fault; a value of the wrong JSON type may be refused in Python's words alone.
 //
-// The Python's sections hold a parent pointer; here a section is owned by its parent, its ancestors found by [`path`], and a section is
-// named by its id (the ids are unique, refused otherwise), where the Python compared by identity.
+// A section is owned by its parent and holds no pointer back to it: [`path`] finds its ancestors, and its id, which no other section may
+// have, names it.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -122,8 +122,8 @@ impl Vocabulary {
 // One clause of a rule: each key it tests and the values any of which matches.
 pub type Clause = Vec<(String, Vec<String>)>;
 
-// A section of the table of contents: its words in each half, the rule it takes questions by, its subsections, and why its rule may
-// match nothing yet (`awaiting`, feature 389).
+// A section of the table of contents: its description for the research pages and its description for the drawing pages, the rule it takes
+// questions by, its subsections, and why its rule may match nothing yet (`awaiting`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Section {
     pub id: String,
@@ -241,8 +241,8 @@ pub fn load_vocabulary(record_dir: &Path) -> Result<Vocabulary> {
     })
 }
 
-// What Python iterates of a value: a list's items, a dict's keys, a string's characters - or, where the Python first wrapped a string
-// in a list (`[value] if isinstance(value, str)`), the string whole.
+// What Python iterates of a value: a list's items, a dict's keys, a string's characters. With `whole`, a string is one item, as where a
+// clause names a single tag.
 fn listed(v: &Value, whole: bool) -> Result<Vec<Value>> {
     match v {
         Value::Array(rows) => Ok(rows.clone()),
@@ -358,7 +358,7 @@ pub fn load_contents(record_dir: &Path, vocab: &Vocabulary) -> Result<Vec<Sectio
     rows.iter().map(|s| section(s, vocab, &mut seen)).collect()
 }
 
-// `contents.json`'s `opening`: the HTML the record's home page opens with (feature 424); absent, none.
+// `contents.json`'s `opening`: the HTML the record's home page opens with; "" where there is none.
 //
 // # Errors
 // A missing or broken file, or an opening that is not text.
@@ -403,13 +403,13 @@ pub fn takes(section: &Section, tags: &Tags) -> bool {
     section.takes.iter().any(|c| matches(c, tags))
 }
 
-// The first section, depth-first, whose rule takes these tags (spec FR-010).
+// The first section, depth-first, whose rule takes these tags.
 #[must_use]
 pub fn home<'a>(sections: &'a [Section], tags: &Tags) -> Option<&'a Section> {
     walk(sections).into_iter().find(|s| takes(s, tags))
 }
 
-// The tags a page states in its marker, checked against the vocabulary; None if it states none (spec FR-007).
+// The tags a page states in its marker, checked against the vocabulary; None if it states none.
 //
 // # Errors
 // Two markers, a facet missing, repeated or unknown, two levels, a tag stated twice or not in the vocabulary.
@@ -487,8 +487,8 @@ fn clause_json(c: &Clause) -> String {
     dumps(&sorted(&Value::Object(map)), None, true)
 }
 
-// A message for each clause that matches no question at all - a typo, not a regrouping; a section `awaiting` its first question is
-// exempt until a clause matches, and then its `awaiting` is stale (feature 389).
+// A message for each clause that matches no question at all: a typo, not a regrouping. A section `awaiting` its first question is exempt
+// until a clause matches, and then its `awaiting` is stale.
 #[must_use]
 pub fn idle_rules(sections: &[Section], every: &[Tags]) -> Vec<String> {
     let mut bad = Vec::new();

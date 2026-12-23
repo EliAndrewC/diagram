@@ -63,6 +63,7 @@ fn checkout(checkout: &Path) -> [(PathBuf, PathBuf); 2] {
 
 // No last run is a failed one: each row's reference map drawn and judged first; the first problem stops the run there, and the
 // record says it failed on it.
+// Asserts ONE_MAP_PROVEN_BEFORE_MANY.one_map_first.
 #[test]
 fn with_no_last_run_the_reference_maps_go_first_and_the_first_problem_stops_it() {
     let root = fixture("maps-first");
@@ -85,6 +86,7 @@ fn with_no_last_run_the_reference_maps_go_first_and_the_first_problem_stops_it()
 }
 
 // A clean reference run widens in the same run: every row's whole run follows, the reference first in each.
+// Asserts ONE_MAP_PROVEN_BEFORE_MANY.one_map_first.
 #[test]
 fn a_clean_reference_run_widens_to_every_tier() {
     let root = fixture("maps-widen");

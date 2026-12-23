@@ -1,10 +1,10 @@
-// The whole page as one string (`page.render_page`, `write_html`, `raster_wanted`, features 134, 156, 200, 208, 222, 262, 297, 319;
-// ported by feature 449 T150).
+// The whole page as one string, and its file.
 //
-// THE OFF-MAP INK IS DROPPED FIRST (feature 200, FR-001): invisible by construction. THE PICTURE AND THE ID MAP RENDER WHILE THE DATA IS
-// BUILT (features 222, 297): each a resvg process this one waits on. A HAMLET'S FEATURE MODALS ARE THE SAME ON EVERY MAP (feature 319,
-// plan D10): its notes' features and the per-map sentences go on the title card. NO HEADER ON THE PAGE (the GM, 2026-08-28: "we can get
-// rid of the entire header").
+// - The off-map ink is dropped first, since nobody can see it.
+// - The picture and the id map are each drawn on a thread of their own while this one builds the page's data, so that the page does not wait
+//   for the three in turn.
+// - A hamlet's feature modals are the same on every map: what its notes say of its features is left out, and the sentences about this one
+//   map go on the title card.
 //
 // Research:
 //     the page's assembly - NONE: the page's parts put together in their order, each part's decisions claimed where it is made
@@ -42,13 +42,13 @@ pub struct Page<'a> {
     pub within: Option<&'a [Vec<String>]>,
 }
 
-// Whether the page gets its picture: asked for (the render condition, feature 208) AND a viewBox to render.
+// Whether the page gets its picture: asked for, and with a viewBox to render.
 #[must_use]
 pub fn raster_wanted(with_raster: bool, vb: Option<Viewbox>) -> bool {
     with_raster && vb.is_some()
 }
 
-// `zip(a, b, strict=True)`'s refusal of two lists of different lengths.
+// Refuses two lists of different lengths, in the words of Python's `zip(a, b, strict=True)`.
 fn strict(a: usize, b: usize) -> Result<(), Error> {
     match a.cmp(&b) {
         std::cmp::Ordering::Equal => Ok(()),
@@ -63,8 +63,8 @@ fn strict(a: usize, b: usize) -> Result<(), Error> {
     }
 }
 
-// The per-map sentences on a hamlet's card and the defaults a non-hamlet's classes take where its notes say nothing (spec FR-021,
-// features 261, 291).
+// Fills in what a class says of this map where the notes say nothing: a lane, a windbreak and a farmstead grove. A hamlet is left alone,
+// its sentences going on the title card ([`hamlet_card`]).
 //
 // Research: a class's map default - CONVENTION: a lane's destination, a windbreak's side and a farmstead grove's sides filled only where the notes say nothing, never on a hamlet's modals (spec FR-021, features 261, 291, 319)
 fn defaults(
@@ -94,8 +94,8 @@ fn defaults(
     }
 }
 
-// The title card's choices and facts on a hamlet (plan D10): each choice the map made, its modal's entry riding in the data; then this
-// settlement's own sentences.
+// The title card's choices and facts on a hamlet: each choice the map made, its modal's entry riding in the data; then this settlement's own
+// sentences.
 //
 // Research: the hamlet's title card - CONVENTION: its choices, each value a modal, then its own facts (feature 319, plan D10)
 fn hamlet_card(
@@ -164,7 +164,7 @@ const DIALOG: &str = concat!(
     "<div id=\"tip\" role=\"tooltip\" hidden></div>\n",
 );
 
-// The picture and the id map, rendered at once while `build` runs on this thread (features 222, 297).
+// The picture and the id map, rendered at once while `build` runs on this thread.
 type Raster = (Vec<u8>, IdMap);
 
 // The two renders run on their own threads, each result set once; a render thread that panicked is the scope's panic, carried here.
@@ -200,10 +200,10 @@ fn rendered_beside<T>(
     Ok((data, Some((pic, id))))
 }
 
-// The whole page as one string (`page.render_page`); `tree` the repository its assets, record and vocabulary are read from.
+// The whole page as one string; `tree` is the repository its assets, record and vocabulary are read from.
 //
 // # Errors
-// What the Python raised: a figure its `float()` refused, a malformed modal condition, the assets unreadable, a render that failed.
+// Strings and tags of different lengths, a figure that is no number, a malformed modal condition, the assets unreadable, a render that failed.
 //
 // Research: the page's assembly - CONVENTION: the off-map ink dropped (invisible, feature 200), a hamlet's per-map facts on its title card so its modals are the same on every map (feature 319, plan D10), and no header (the GM 2026-08-28)
 pub fn render_page(tree: &Path, host: &Host, p: &Page<'_>) -> Result<String, Error> {
@@ -242,9 +242,9 @@ pub fn render_page(tree: &Path, host: &Host, p: &Page<'_>) -> Result<String, Err
     let picture_doc = wanted.then(|| {
         raster::without_text(&wrapped.join("\n").replacen("<svg ", "<svg id=\"map\" ", 1))
     });
-    // the hit regions right after the SHEET (the first ruled-out string), under everything drawn
+    // the hit regions go right after the sheet (the first ruled-out string), under everything drawn
     let sheet = p.tags.iter().position(ClsTag::is_ruled_out).unwrap_or(0);
-    // `list.insert` past the end appends
+    // a page of no strings has no place after the sheet: the regions go at its end
     let at = (sheet + 1).min(wrapped.len());
     wrapped.insert(at, hit_regions(p.manifest, &present)?);
     let close = wrapped
@@ -291,15 +291,14 @@ pub fn render_page(tree: &Path, host: &Host, p: &Page<'_>) -> Result<String, Err
     document(tree, p.name, &svg, &blob)
 }
 
-// The raster's payload and the page's map with the picture's image above the sheet (`render_page`'s, feature 200): `"r": 0` and the map
-// as it was where no picture was drawn. The image rides below the first class group, with no href: `page.js` sets it, so its `load`
-// cannot fire before anyone listens (FR-016).
+// The raster's payload and the page's map with the picture's image in it: `"r": 0` and the map as it was where no picture was drawn. The
+// image has no href: `page.js` sets it, so its `load` cannot fire before anyone listens.
 //
 // Research: the picture's place - CONVENTION: the image above the sheet and below the first class group (feature 200)
 fn with_raster(raster_out: Option<Raster>, vb: Option<Viewbox>, svg: String) -> (Value, String) {
     let mut payload = json!({"r": 0});
     let mut svg = svg;
-    // both are drawn together, so the picture is never carried without its id map (the Python asserts as much)
+    // both are drawn together, so the picture is never carried without its id map
     if let (Some((pic, (idpng, palette))), Some(vb)) = (raster_out, vb) {
         let palette: Map<String, Value> = palette
             .into_iter()
@@ -324,7 +323,7 @@ fn with_raster(raster_out: Option<Raster>, vb: Option<Viewbox>, svg: String) -> 
     (payload, svg)
 }
 
-// The page around its map and its data: the CSS and the script inlined, the title escaped (`render_page`'s return).
+// The page around its map and its data: the CSS and the script inlined, the title escaped.
 fn document(tree: &Path, name: &str, svg: &str, blob: &str) -> Result<String, Error> {
     let (css, js) = (asset(tree, "page.css")?, asset(tree, "page.js")?);
     Ok(format!(
@@ -335,8 +334,8 @@ fn document(tree: &Path, name: &str, svg: &str, blob: &str) -> Result<String, Er
     ))
 }
 
-// `<base>.html` beside the map's other outputs (`page.write_html`): the map's `<base>.notes.md` read from the output path alone, so a
-// stale or foreign notes file is never picked up.
+// Writes `<base>.html` beside the map's other outputs: the map's `<base>.notes.md` is found from the output path alone, so a stale or
+// foreign notes file is never picked up.
 //
 // # Errors
 // [`render_page`]'s, or the file unwritable.
@@ -348,9 +347,8 @@ pub fn write_html(tree: &Path, host: &Host, path: &Path, p: Page<'_>) -> Result<
     write_html_beside(tree, host, path, notes.as_deref(), p)
 }
 
-// The page written at `path`, the map's notes read from `notes` (none: no notes): what [`write_html`] does with the notes beside the
-// page, and what a sheet drawn into another folder asks with the notes beside its source (`--out`, feature 449 T221: the generation
-// cache draws a sheet into its entry's staging folder, the map's notes staying in the map's folder).
+// The page written at `path`, the map's notes read from `notes` (none: the page keeps the notes it came with). A sheet drawn into another
+// folder needs it: the generation cache draws into its entry's staging folder, while the map's notes stay in the map's own.
 //
 // # Errors
 // [`render_page`]'s, or the file unwritable.
@@ -365,10 +363,8 @@ pub fn write_html_beside(
     if let Some(notes) = notes {
         p.notes = crate::notes::read_map_notes(notes);
     }
-    // THE FILE IS OPENED BEFORE THE PAGE IS RENDERED, as the Python's `with open(path, "w")` opened it (feature 449 T150's differential),
-    // so an unwritable path refuses before any render - but NOT EMPTIED until the page is in hand (FIXED, feature 449 T183, T150's
-    // finding: the Python's open emptied it, and a render that refused left an empty page where the last good one had been). A refused
-    // render leaves the path as it found it: the last page, or no file where there was none
+    // The file is opened before the page is rendered, so an unwritable path refuses before any render, but it is not emptied until the page is
+    // in hand. A refused render therefore leaves the path as it found it: the last page, or no file where there was none.
     let io = |e: std::io::Error| crate::py::os_error(&e, &text);
     let existed = path.exists();
     let mut file = std::fs::OpenOptions::new()

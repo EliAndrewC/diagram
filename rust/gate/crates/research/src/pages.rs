@@ -1,9 +1,9 @@
-// The saved-page cache keyed by URL (`scripts/record/sources.py`'s cache half, feature 288; ported by feature 449 T145, phase 4's S2
-// under `ask:449-phase4-slices`): `page-cache/<h2>/<h>/` in the mirror's tooling home (`l7r_base::tooling_home`), `<h>` the SHA-256 of the normalized URL, holding the page's
-// visible text as fetched (`text.txt`), its saved form in parts (`page.txt`, or `page.p1.txt` ...) and `meta.json`; [`CachedPages`],
-// which asks the cache first, stores what it fetches, and reads the archive behind a page that cannot be read (feature 376). The ledger
-// half is the guard's `l7r_records::consulted`. `sources.py`'s cache half left with its last importers, `uncited.py` and `uncited_imports.py`
-// (feature 449 T147, S3b), so this is the cache's one implementation.
+// The saved-page cache, keyed by URL: `page-cache/<h2>/<h>/` in the mirror's tooling home (`l7r_base::tooling_home`), `<h>` the SHA-256 of
+// the normalized URL and `<h2>` its first two characters. An entry holds the page's visible text as fetched (`text.txt`), its saved form in
+// parts (`page.txt`, or `page.p1.txt` ...) and `meta.json`.
+//
+// [`CachedPages`] asks the cache first, stores what it fetches, and reads the archive behind a page that cannot be read. The ledger of what
+// was read is `l7r_records::consulted`.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -18,9 +18,10 @@ use crate::verbatim::fetch::{Got, Pages};
 use crate::{re, Error, Result};
 
 pub const CACHE: &str = "page-cache";
-// THE AGE RULE: a cached page older than this is fetched again (`REFRESH=1` fetches it at once); feature 288 R1's seven days.
+// A cached page older than this is fetched again (`REFRESH=1` fetches it at once). Nearly all repeated reads of a page come within a day of
+// the first, so a longer age would save little.
 pub const MAX_AGE_DAYS: f64 = 7.0;
-// The most characters one saved file holds (feature 250 D19).
+// The most characters one saved file holds, so that a hit of a search leads to one bounded read.
 pub const PART: usize = 20_000;
 
 static SENTENCES: LazyLock<Regex> = LazyLock::new(|| {
@@ -29,8 +30,8 @@ static SENTENCES: LazyLock<Regex> = LazyLock::new(|| {
     ))
 });
 static PART_NUMBER: LazyLock<Regex> = LazyLock::new(|| re(r"\.p(\d+)\.txt$"));
-// The words of a host's bot-check page served in place of the page (feature 449 T345: journals.openedition.org's Anubis challenge sat
-// in the cache for tajima-2007-night-soil, so quote-verbatim read every passage NOT-ON-PAGE though the archive's capture carries them).
+// The words of a host's bot-check page, served in place of the page asked for. Kept as the page, it would have `quote-verbatim` report
+// every passage as not on the page, though the archive's copy carries them.
 static BOT_CHECK: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)uses anubis|verifying that you.{0,3}re not a robot|checking your browser before|enable javascript and cookies to continue|verify you are (a )?human|attention required! \| cloudflare",
@@ -39,7 +40,7 @@ static BOT_CHECK: LazyLock<Regex> = LazyLock::new(|| {
 // A bot-check page is short; a page longer than this that names one is a page about it, read as a page.
 const BOT_CHECK_MAX: usize = 4_000;
 
-// `bot_check`: the text is a host's bot-check page, not the page asked for.
+// Whether the text is a host's bot-check page, not the page asked for.
 #[must_use]
 pub fn bot_check(text: &str) -> bool {
     text.chars().count() <= BOT_CHECK_MAX && BOT_CHECK.is_match(text).unwrap_or(false)
@@ -49,7 +50,7 @@ fn fault(f: l7r_base::blocked::Fault) -> Error {
     Error::new(f.kind, f.message)
 }
 
-// `wrapped`: one sentence to a line (Latin and CJK stops), so a grep returns a passage.
+// One sentence to a line (Latin and CJK stops), so that a search returns a passage and not the whole page.
 #[must_use]
 pub fn wrapped(text: &str) -> String {
     format!("{}\n", strip(&SENTENCES.replace_all(text, "\n")))
@@ -88,7 +89,7 @@ fn lines_kept(text: &str) -> Vec<&str> {
     out
 }
 
-// `parts`: `text` cut at line ends into pieces of at most `size` characters (a single longer line cut where it must).
+// `text` cut at line ends into pieces of at most `size` characters (a single longer line cut where it must be).
 #[must_use]
 pub fn parts(text: &str, size: usize) -> Vec<String> {
     let mut out = Vec::new();
@@ -116,7 +117,7 @@ pub fn parts(text: &str, size: usize) -> Vec<String> {
     out
 }
 
-// `entry_dir`: where a URL's page is kept.
+// Where a URL's page is kept.
 #[must_use]
 pub fn entry_dir(home: &Path, url: &str) -> PathBuf {
     let h = l7r_base::sha256::hex(norm(url).as_bytes());
@@ -157,10 +158,10 @@ fn read_text(path: &Path) -> Result<Option<String>> {
     Ok(Some(text.replace("\r\n", "\n").replace('\r', "\n")))
 }
 
-// `cached`: the cached page of `url`, or None - absent, older than the age, or (where `exact`) an imported copy.
+// The cached page of `url`, or None: absent, older than `max_age_days`, or, where `exact` is asked, a copy that was not stored as fetched.
 //
 // # Errors
-// What the Python raised: a file that is not UTF-8, a `meta.json` with no `fetched` or one `fromisoformat` refuses or a naive time.
+// A file that is not UTF-8, or a `meta.json` that is no object or whose `fetched` is missing, is no ISO time, or names no time zone.
 pub fn cached(home: &Path, url: &str, max_age_days: f64, exact: bool) -> Result<Option<Cached>> {
     let d = entry_dir(home, url);
     let Some(meta) = read_text(&d.join("meta.json"))? else {
@@ -226,7 +227,7 @@ pub fn cached(home: &Path, url: &str, max_age_days: f64, exact: bool) -> Result<
     }))
 }
 
-// `_write`: written to a temporary name and renamed, so a reader never sees half a file.
+// Written to a temporary name and renamed, so a reader never sees half a file.
 fn write_whole(path: &Path, text: &str) -> Result<()> {
     let name = path
         .file_name()
@@ -245,7 +246,7 @@ pub struct Stored<'a> {
     pub origin: &'a str,
 }
 
-// `put`: one page stored - its text, its saved form in parts, and `meta.json` last.
+// One page stored: its text, its saved form in parts, and `meta.json` last, since an entry without it reads as absent.
 //
 // # Errors
 // A blocked URL, the lock, or a write.
@@ -300,13 +301,13 @@ pub fn put(
     })
 }
 
-// `refresh_wanted`: `REFRESH=1` on any make target that saves or checks a page.
+// Whether `REFRESH=1` was given, on any make target that saves or checks a page.
 #[must_use]
 pub fn refresh_wanted() -> bool {
     !matches!(consulted::var("REFRESH").as_str(), "" | "0")
 }
 
-// `archived_text`: (the readable text of the archive's capture of `url`, its capture date), or None.
+// The readable text of the archive's copy of `url` and the date it was captured, or None.
 #[must_use]
 pub fn archived_text(url: &str, manifest_root: &Path, store: &Path) -> Option<(String, String)> {
     let uid = l7r_base::cited_url::url_id(url);
@@ -339,7 +340,7 @@ pub enum Inner {
     NotCached,
 }
 
-// `CachedPages`: asks the cache first and stores what it fetches (FR-008 - FR-010).
+// Asks the cache first, and stores what it fetches.
 pub struct CachedPages {
     pub inner: Inner,
     pub home: PathBuf,
@@ -382,7 +383,9 @@ impl CachedPages {
     }
 
     // PROCESS: ARCHIVE_READ_BEFORE_WEB.live_first_in_scripts
-    // `get`: a blocked URL never fetched; the cache, else the fetch (stored), else the archive behind a page that cannot be read.
+    // A blocked URL is never fetched. Any other page is taken from the cache, unless a refresh was asked for. Failing that it is fetched
+    // and stored, and where it cannot be read the archive's copy is taken. With no network ([`Inner::NotCached`]), a page the cache does
+    // not hold is answered `NOT-CACHED`.
     //
     // # Errors
     // The blocked list or the cache unreadable, a store that failed, or a URL `urlsplit` refuses.
@@ -424,7 +427,7 @@ impl CachedPages {
             ),
         };
         if got.state == "FETCHED" && bot_check(&got.text) {
-            // the host answered with a challenge, never stored: a public page behind a bot check is live, read from the archive
+            // the challenge is never stored: the page behind it is public and live, and is read from the archive
             got = Got::state(
                 "UNFETCHABLE",
                 "a bot-check page, not the page - the host answered with a challenge",

@@ -1,12 +1,12 @@
-// MANY SAME-STYLED LINES OR CIRCLES BECOME ONE `<path>` (`page.merge_primitives` and `extents.py`, features 134, 148, 153, 199, 278;
-// ported by feature 449 T150): the page's second serialization of the drawn strings, never the SVG or the PNG (feature 134 FR-010).
+// Gathers many same-styled lines, circles or ellipses into one `<path>`, so that the browser has fewer elements to hold. Only the page's
+// copy of the drawn strings is merged, never the map's own SVG or PNG.
 //
-// WHAT MAKES THE REORDER LEGAL (feature 148): two elements of one style paint the same ink in either order, so they may be gathered; one
-// moved BACKWARD past a different element it overlaps is not, so each bucket remembers the extents it skipped since its last member
-// (`skip`, at most [`SKIP_CAP`]) and an element joins only if it touches none. A translucent or outlined shape may not merge with a
-// member it overlaps (feature 153: a path paints every subpath fill, then its stroke). A big bucket is written one path per [`TILE`]
-// cell (feature 199: Chromium replays every display item whose box touches a tile). The extents are filed in grids of their boxes
-// ([`BoxGrid`], feature 278), which return every extent the overlap test could find.
+// What makes the reorder legal: two elements of one style paint the same ink in either order, so they may be gathered. One moved backward
+// past a different element it overlaps is not, so each bucket remembers the extents it skipped (at most [`SKIP_CAP`]), and an element
+// joins only if it touches none of them. A translucent shape may not merge with a member it overlaps, because one path paints the overlap
+// once where two shapes darken it; nor may an outlined one, because a path paints every subpath's fill first and its stroke after. A big
+// bucket is written one path per [`TILE`] cell, because Chromium replays every display item whose box touches a tile it repaints. The
+// extents are filed in grids of their boxes ([`BoxGrid`]), so that an element is tested only against those near it, with no overlap missed.
 //
 // Research:
 //     the merge's plumbing - NONE: the extents, the buckets and the paths written, which change no pixel of the drawing
@@ -21,24 +21,24 @@ use l7r_gate_research::Error;
 
 use crate::py::{fmt_g, max, min};
 
-// One element's attributes, as `dict(_ATTR.findall(body))`: each name once, at its first place, holding its last value.
+// One element's attributes: each name once, at its first place, holding its last value.
 pub type Attrs = Vec<(String, String)>;
 
-// `at.get(name)`.
+// The value of the attribute `name`, if the element has it.
 #[must_use]
 pub fn get<'a>(at: &'a Attrs, name: &str) -> Option<&'a str> {
     at.iter().find(|(k, _)| k == name).map(|(_, v)| v.as_str())
 }
 
 static ATTR: LazyLock<Regex> = LazyLock::new(|| py(r#"([a-z0-9-]+)="([^"]*)""#));
-// Every element the merge reasons about: the three it can MERGE, and the rest, which it locates well enough to know whether something
-// may be moved past them.
+// Every element the merge reasons about: the three it can merge, and the rest, which it locates well enough to know whether something may
+// be moved past them.
 static ELEM: LazyLock<Regex> = LazyLock::new(|| {
     py(r#"<(line|circle|ellipse|path|polygon|polyline|rect)\s((?:[a-z0-9-]+="[^"]*"\s*)+)/?>"#)
 });
 pub(crate) static NUM: LazyLock<Regex> = LazyLock::new(|| py(r"-?\d+(?:\.\d+)?"));
 
-// The attributes of an element's body, as the Python's `dict` builds them.
+// The attributes of an element's body.
 #[must_use]
 pub fn attrs(body: &str) -> Attrs {
     let mut out = Attrs::new();
@@ -52,7 +52,7 @@ pub fn attrs(body: &str) -> Attrs {
     out
 }
 
-// The coordinates of each tag the merge can merge: everything else is the STYLE.
+// The coordinates of each tag the merge can merge: every other attribute is the style.
 fn coords(tag: &str) -> Option<&'static [&'static str]> {
     match tag {
         "line" => Some(&["x1", "y1", "x2", "y2"]),
@@ -64,10 +64,11 @@ fn coords(tag: &str) -> Option<&'static [&'static str]> {
 
 // How many skipped extents one bucket holds before it gives up: a bound on the work, not a rule about the map.
 pub const SKIP_CAP: usize = 400;
-// The cell a big merged scatter is written by, in map px (feature 199): 200 px measured the same as 400 and tripled the nodes, 800 gave
-// part of the gain back (specs/199 research R3).
+// The cell a big merged scatter is written by, in map px. When measured, 200 px repainted a hover no faster than 400 and added three times as
+// many nodes, and 800 lost part of the speed.
 //
 // Research: the merged scatter's cell - CONVENTION: a big same-styled bucket is written one path per 400 px cell, measured to keep the ink unchanged (0-17 pixels of 1,400,000 at the cell seams, specs/199 research R4) while a hover repaints less; nothing physical is behind the size
+// PROCESS: PAGE_PICTURE_AT_LOW_ZOOM.scatter_in_cells
 pub const TILE: f64 = 400.0;
 // The bucket size below which one path is kept.
 //
@@ -82,7 +83,7 @@ pub enum Extent {
 }
 
 impl Extent {
-    // A disc's bounding box, or a box unchanged (`extents._box`).
+    // A disc's bounding box, or a box unchanged.
     #[must_use]
     pub fn bbox(self) -> (f64, f64, f64, f64) {
         match self {
@@ -92,8 +93,8 @@ impl Extent {
     }
 }
 
-// Do two painted areas touch (`extents._hits`)? An unknown one touches everything; two discs are tested as discs (feature 153: a box
-// lies most about round blobs).
+// Do two painted areas touch? An unknown one touches everything; two discs are tested as discs, since a box claims the corners a round
+// blob leaves empty.
 #[must_use]
 pub fn hits(a: Option<Extent>, b: Option<Extent>) -> bool {
     let (Some(a), Some(b)) = (a, b) else {
@@ -107,12 +108,12 @@ pub fn hits(a: Option<Extent>, b: Option<Extent>) -> bool {
     !(ba.2 < bb.0 || bb.2 < ba.0 || ba.3 < bb.1 || bb.3 < ba.1)
 }
 
-// `float(text)`, or `None` where Python's `float` raised.
+// The number `text` gives as Python's `float` reads it, or none.
 fn num(text: &str) -> Option<f64> {
     crate::py::float(text).ok()
 }
 
-// `float(at.get(name) or 0.0)`: an absent or empty attribute is zero.
+// The attribute as a number, an absent or empty one zero.
 fn or_zero(at: &Attrs, name: &str) -> Result<f64, Error> {
     match get(at, name) {
         None | Some("") => Ok(0.0),
@@ -127,11 +128,11 @@ fn span(values: &[f64]) -> (f64, f64) {
     (lo, hi)
 }
 
-// The area an element paints inside (`page._extent`): a SUPERSET IS SAFE, so a path's box is taken over every number of its geometry
-// (a curve's control points included); `None` where it cannot be known cheaply.
+// The area an element paints inside. A superset is safe, so a path's box is taken over every number of its geometry (a curve's control
+// points included); `None` where it cannot be known cheaply.
 //
 // # Errors
-// The `ValueError` of a stroke width that is no number on a line, ellipse or rect (read outside the Python's `try`).
+// A stroke width that is no number on a line, ellipse or rect; a circle with one has an unknown extent instead.
 pub fn extent(tag: &str, at: &Attrs) -> Result<Option<Extent>, Error> {
     let read = |k: &str| get(at, k).and_then(num);
     let (xs, ys) = match tag {
@@ -192,9 +193,9 @@ pub fn extent(tag: &str, at: &Attrs) -> Result<Option<Extent>, Error> {
     Ok(Some(Extent::Box(x0 - pad, y0 - pad, x1 + pad, y1 + pad)))
 }
 
-// Does this element paint a fill AND a stroke (`page._outlined`)? Those are painted in different passes once it is a subpath, so where
-// two overlap the merge changes which is on top. A line has no fill (feature 153: reading one as outlined cost 4,336 elements on
-// Kuwabata's scrub); an absent fill is black.
+// Does this element paint a fill and a stroke? The two are painted in different passes once it is a subpath, so where two such elements
+// overlap the merge changes which is on top. A line has no fill: reading one as outlined would leave thousands of a scrub's strokes unmerged.
+// An absent fill is black.
 #[must_use]
 pub fn outlined(tag: &str, at: &Attrs) -> bool {
     if tag == "line" || get(at, "fill").unwrap_or("black") == "none" {
@@ -206,8 +207,9 @@ pub fn outlined(tag: &str, at: &Attrs) -> bool {
     num(get(at, "stroke-width").unwrap_or("1")).is_none_or(|w| w > 0.0)
 }
 
-// Extents filed by their boxes in square cells (`extents._BoxGrid`, feature 278): `near` returns a superset of the filed extents whose
-// boxes touch the asked one's, since touching boxes share a cell; a box wider than [`BoxGrid::BIG`] cells is kept aside and always returned.
+// Extents filed by their boxes in square cells, so that a new element is not tested against every one before it. What the cells give is a
+// superset of the extents whose boxes touch the asked one's, since touching boxes share a cell; a box wider than [`BoxGrid::BIG`] cells is
+// kept aside and always tested.
 #[derive(Debug, Default)]
 pub struct BoxGrid {
     cells: HashMap<(i64, i64), Vec<Extent>>,
@@ -229,7 +231,7 @@ impl BoxGrid {
     // File `e`.
     //
     // # Errors
-    // The `OverflowError` or `ValueError` of a box whose edge is no finite number (`int()` of it).
+    // A box whose edge is no finite number, which falls in no cell.
     pub fn add(&mut self, e: Extent) -> Result<(), Error> {
         let (i0, j0, i1, j1) = Self::span(e)?;
         if i1 - i0 > Self::BIG || j1 - j0 > Self::BIG {
@@ -268,7 +270,7 @@ impl BoxGrid {
     }
 }
 
-// One style's open bucket (the Python's bucket dict, its four flags among its keys).
+// One style's open bucket: its members, and what a later element must not touch if it is to join them.
 #[expect(
     clippy::struct_excessive_bools,
     reason = "the Python bucket's four flags, each read where the Python reads it"
@@ -286,8 +288,8 @@ struct Bucket {
 }
 
 impl Bucket {
-    // May this bucket NOT take an element painting inside `ext` (`extents._refused`)? Blocked; a translucent or outlined bucket whose
-    // member it overlaps; or a skipped extent since its last member that it overlaps.
+    // May this bucket not take an element painting inside `ext`? It may not where the bucket is blocked, where it is translucent or outlined
+    // and a member overlaps the element, or where an extent it skipped does.
     fn refused(&self, ext: Option<Extent>) -> Result<bool, Error> {
         if self.blocked {
             return Ok(true);
@@ -319,7 +321,7 @@ impl Bucket {
     }
 }
 
-// Whether an attribute's opacity reads under one (`float(_st.get(k, 1) or 1) < 1.0`, the three in order).
+// Whether any of the element's three opacities is under one, an absent or empty one counting as one.
 fn translucent(at: &Attrs) -> Result<bool, Error> {
     for k in ["opacity", "fill-opacity", "stroke-opacity"] {
         let v = match get(at, k) {
@@ -333,14 +335,14 @@ fn translucent(at: &Attrs) -> Result<bool, Error> {
     Ok(false)
 }
 
-// A missing coordinate, as the Python's `KeyError`.
+// The attribute `k` of an element about to be merged, refused where it is missing.
 fn key(at: &Attrs, k: &str) -> Result<String, Error> {
     get(at, k)
         .map(str::to_owned)
         .ok_or_else(|| Error::new("KeyError", k))
 }
 
-// One element as a subpath of the merged `d` (`page._sub`).
+// One element as a subpath of the merged `d`.
 fn sub(tag: &str, at: &Attrs) -> Result<String, Error> {
     if tag == "line" {
         return Ok(format!(
@@ -371,21 +373,21 @@ fn sub(tag: &str, at: &Attrs) -> Result<String, Error> {
     ))
 }
 
-// The TILE cell of an element's anchor (`page._cell`).
+// The [`TILE`] cell of an element's anchor.
 fn cell(tag: &str, at: &Attrs) -> Result<(i64, i64), Error> {
     let (ax, ay) = if tag == "line" {
         ("x1", "y1")
     } else {
         ("cx", "cy")
     };
-    // both looked up before either is read, as the Python's tuple is
+    // both are looked up before either is read, so a missing one is refused before a malformed one
     let (ax, ay) = (key(at, ax)?, key(at, ay)?);
     let floor = |v: &str| crate::py::float(v).and_then(|v| crate::py::floor(v / TILE));
     Ok((floor(&ax)?, floor(&ay)?))
 }
 
-// A bucket's members as the runs that become one path each (`page._tiles`): one run per cell in order of each cell's first appearance,
-// or the whole bucket under [`TILE_MIN`].
+// A bucket's members as the runs that become one path each: one run per cell, in order of each cell's first appearance, or the whole bucket
+// under [`TILE_MIN`].
 fn tiles(tag: &str, members: &[usize], elems: &[Elem]) -> Result<Vec<Vec<usize>>, Error> {
     if members.len() < TILE_MIN {
         return Ok(vec![members.to_vec()]);
@@ -426,8 +428,8 @@ fn style_key(tag: &str, cs: &[&str], at: &Attrs) -> String {
     format!("{tag}\0{}", body.join(" "))
 }
 
-// What each merged element becomes (`merge_primitives`' second half): a bucket's first member its paths, one per run, the style its
-// first member's attributes but its coordinates (a line's fill `none` where it names none); its other members nothing.
+// What each merged element becomes: a bucket's first member its paths, one per run, its other members nothing. The style is the first
+// member's attributes but its coordinates, a line's fill `none` where it names none.
 fn replacements(buckets: &[Bucket], elems: &[Elem]) -> Result<HashMap<usize, String>, Error> {
     let mut repl: HashMap<usize, String> = HashMap::new();
     for b in buckets {
@@ -463,11 +465,11 @@ fn replacements(buckets: &[Bucket], elems: &[Elem]) -> Result<HashMap<usize, Str
     Ok(repl)
 }
 
-// The merged string (`page.merge_primitives`): runs of same-styled lines, circles or ellipses gathered into one `<path>` wherever the
-// reorder is invisible, a big bucket one path per cell.
+// The merged string: same-styled lines, circles or ellipses gathered into one `<path>` wherever the reorder is invisible, a big bucket one
+// path per cell.
 //
 // # Errors
-// A number the Python's `float()`, `int()` or `math.floor` refused, or a merged element missing a coordinate (its `KeyError`).
+// An attribute that is no number or no finite one where one is needed, or a merged element missing a coordinate.
 pub fn merge_primitives(s: &str) -> Result<String, Error> {
     if s.matches("/>").count() < 2 {
         return Ok(s.to_owned());
@@ -488,7 +490,7 @@ pub fn merge_primitives(s: &str) -> Result<String, Error> {
     if elems.len() < 2 {
         return Ok(s.to_owned());
     }
-    // one open bucket per style (feature 153 measured several open buckets at no gain); `keys` holds each style's position in the dict
+    // one open bucket per style: several gained nothing when measured; `open` holds each style's current bucket
     let mut buckets: Vec<Bucket> = Vec::new();
     let mut open: Vec<(String, usize)> = Vec::new();
     for (idx, e) in elems.iter().enumerate() {
@@ -533,7 +535,7 @@ pub fn merge_primitives(s: &str) -> Result<String, Error> {
         for &(_, b) in &open {
             let other = &mut buckets[b];
             if Some(b) == joined || other.blocked {
-                continue; // a blocked bucket never reads its skips again (feature 278)
+                continue; // a blocked bucket never reads its skips again
             }
             other.skip += 1;
             match ext {

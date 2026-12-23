@@ -1,6 +1,5 @@
-// What takes the pointer on the page (`page.py`'s hit copies, regions and layer, features 134, 153, 298; ported by feature 449 T150):
-// fat invisible copies of thin marks, a scatter's recorded footprint as an invisible region, and the layer of lifted boxes clipped clear
-// of every recorded structure.
+// What takes the pointer on the page: fat invisible copies of thin marks, a scatter's recorded footprint as an invisible region, and the
+// layer of lifted boxes clipped clear of every recorded structure.
 //
 // Research:
 //     the page's hit geometry - NONE: invisible copies and regions that only move the pointer, each sizing a CONVENTION claimed beside it
@@ -18,9 +17,8 @@ use super::value::{float_of, items, unpack2};
 use crate::py::{fixed, max};
 use crate::tags::{ClsTag, Key};
 
-// Per thin class, its FAT INVISIBLE HIT COPY: (stroke factor, stroke floor px, bead radius factor) - the GM, 2026-08-28: "very thin and
-// hard for me to move my mouse over very precisely"; testing the first cut, the bund and bean boxes "about twice as wide", the channels
-// and the stream could "stand to widen", the lanes "seem fine".
+// Per thin class, its fat invisible hit copy: (stroke factor, stroke floor px, bead radius factor). A mark drawn this thin is hard to keep
+// the pointer on; each class is widened by how hard it proved to hit when tried by hand.
 //
 // Research: the thin marks' hit widths - CONVENTION: the widening each thin class's invisible hit copy takes, tuned by the GM by hand on 2026-08-28; it changes what the pointer finds, never what is drawn
 pub const HIT_WIDEN: [(&str, (f64, f64, f64)); 7] = [
@@ -33,13 +31,13 @@ pub const HIT_WIDEN: [(&str, (f64, f64, f64)); 7] = [
     ("village lane", (4.0, 6.0, 3.0)),
 ];
 
-// WHOSE BOX RIDES ABOVE THE INK instead of inside its own class group (feature 153): only a mark that cannot be hit any other way. EMPTY
-// SINCE FEATURE 280 - the pond sluice it was built for is retired - and the mechanism stays, tested on a stand-in ([`hit_layer_with`]).
+// The classes whose hit box rides above the ink instead of inside its own class group: only for a mark that cannot be hit any other way.
+// None is needed today; the mechanism stays, tested on a stand-in ([`hit_layer_with`]).
 //
 // Research: the lifted boxes - CONVENTION: no class's hit box is lifted above the ink today; lifting every box was tried and blanketed the map (feature 153)
 pub const HIT_ON_TOP: [&str; 0] = [];
 
-// Among the lifted ones, hardest-to-hit last (it wins); a lifted class the list forgets sorts last.
+// The order among the lifted ones, the hardest to hit last, since the last drawn wins; a lifted class missing here comes after them all.
 //
 // Research: the lifted boxes' order - CONVENTION: the order a lifted box wins in, hardest to hit last
 pub const HIT_PRIORITY: [&str; 7] = [
@@ -52,8 +50,8 @@ pub const HIT_PRIORITY: [&str; 7] = [
     "pond canal",
 ];
 
-// THE STRUCTURES A LIFTED BOX MUST NOT SWALLOW: each a rect in the manifest, held clear as a hole of the layer's clip (feature 153: the
-// sluice box took 88.4% of a pig sty's own footprint). Every key listed records `x/y/w/h`.
+// The structures a lifted box must not swallow: each a rect in the manifest, held clear as a hole of the layer's clip, because a lifted
+// box can otherwise take the pointer over most of a small building beside it. Every key listed records `x/y/w/h`.
 //
 // Research: the keep-clear structures - CONVENTION: a lifted hit box may beat open ground and area fills, never another feature's drawn glyph
 pub const HIT_KEEP_CLEAR: [&str; 7] = [
@@ -66,8 +64,7 @@ pub const HIT_KEEP_CLEAR: [&str; 7] = [
     "kosatsuba",
 ];
 
-// Which recorded footprints become HIT REGIONS, by class (the GM, 2026-08-28: "moving my mouse over the scrublands is surprisingly
-// difficult because I need my mouse to be over one of these specific trees or little lines").
+// Which recorded footprints become hit regions, by class: without one, scrubland answers the pointer only on its single trees and strokes.
 //
 // Research: the scatter's hit regions - CONVENTION: a scatter feature takes the pointer over its recorded footprint wherever nothing drawn above it does
 pub const HIT_REGIONS: [(&str, &[(&str, &str)]); 4] = [
@@ -93,7 +90,7 @@ pub const HIT_REGIONS: [(&str, &[(&str, &str)]); 4] = [
     ),
 ];
 
-// The default widening, its floor and a bead's radius factor (`hit_copies`' defaults; the GM's "three or four times the width").
+// The widening of a mark whose class has none of its own: the stroke's factor, its floor and a bead's radius factor.
 //
 // Research: the default hit width - CONVENTION: four times the drawn width with a 6 px floor, the GM's "three or four times the width"
 pub const HIT_DEFAULT: (f64, f64, f64) = (4.0, 6.0, 3.0);
@@ -101,8 +98,8 @@ pub const HIT_DEFAULT: (f64, f64, f64) = (4.0, 6.0, 3.0);
 static STROKE_W: LazyLock<Regex> = LazyLock::new(|| py(r#"stroke-width="([\d.]+)""#));
 static GROUP_W: LazyLock<Regex> = LazyLock::new(|| py(r#"<g [^>]*stroke-width="([\d.]+)""#));
 static STROKED: LazyLock<Regex> = LazyLock::new(|| py(r"<(line|path|polygon|polyline) ([^>]*?)/>"));
-// AN ATTRIBUTE MATCHED AT ITS OWN NAME (FIXED, feature 449 T183, T150's finding): without the boundary `d="a"` was taken out of `id="a"`
-// (or `grid="a"`), and a copy of a path carrying an id had two `d`s
+// An attribute is matched only at its own name: without the boundary `d="a"` is taken out of `id="a"` or `grid="a"`, and the copy of a path
+// that carries an id gets two `d`s.
 static GEOM: LazyLock<Regex> =
     LazyLock::new(|| py(r#"(?<![\w:.-])(?:points|d|x1|y1|x2|y2)="[^"]*""#));
 static BEAD: LazyLock<Regex> =
@@ -116,10 +113,11 @@ pub fn widen(key: &str) -> Option<(f64, f64, f64)> {
     HIT_WIDEN.iter().find(|(k, _)| *k == key).map(|(_, w)| *w)
 }
 
-// The fat invisible copies of every stroked mark and every bead in one classed string (`page.hit_copies`).
+// The fat invisible copies of every open stroked mark and every bead in one classed string; a filled shape already takes the pointer over
+// its body.
 //
 // # Errors
-// A stroke width or radius the Python's `float()` refused (`[\d.]+` takes `1.2.3`).
+// A stroke width or radius that is no number: the patterns' `[\d.]+` also takes `1.2.3`.
 //
 // Research: the thin marks' hit copies - CONVENTION: a stroked mark's invisible copy its factor times its drawn width with a floor, a bead's its radius times its factor, never under half the floor; a filled shape takes the pointer over its own body
 pub fn hit_copies(s: &str, (factor, floor, bead): (f64, f64, f64)) -> Result<String, Error> {
@@ -167,7 +165,7 @@ pub fn hit_copies(s: &str, (factor, floor, bead): (f64, f64, f64)) -> Result<Str
     Ok(out)
 }
 
-// A class group's opening tag (`page._open`); `planted` adds the token that keeps a feature's greenery legible while it is lit.
+// A class group's opening tag; `planted` adds the token that keeps a feature's greenery legible while it is lit.
 #[must_use]
 pub fn open(key: &str, planted: bool) -> String {
     format!(
@@ -178,7 +176,7 @@ pub fn open(key: &str, planted: bool) -> String {
     )
 }
 
-// The widened copies that stay INSIDE their class group - every widened class but the lifted ones (`page._inline_hits`).
+// The widened copies that stay inside their class group: every widened class but the lifted ones.
 fn inline_hits(s: &str, key: &str) -> Result<String, Error> {
     match widen(key) {
         Some(w) if !HIT_ON_TOP.contains(&key) => hit_copies(s, w),
@@ -186,8 +184,8 @@ fn inline_hits(s: &str, key: &str) -> Result<String, Error> {
     }
 }
 
-// The HTML form of one drawn string (`page.wrap`): unchanged when unclassed or ruled out; inside its class group when classed; a fill
-// copy and a stroke copy for a `Split`; piece by piece for `Parts`.
+// The HTML form of one drawn string: unchanged when unclassed or ruled out; inside its class group when classed; a fill copy and a stroke
+// copy for a `Split`; piece by piece for `Parts`.
 //
 // # Errors
 // The merge's or the hit copies' refusal.
@@ -227,11 +225,11 @@ pub fn wrap(s: &str, tag: &ClsTag) -> Result<String, Error> {
     }
 }
 
-// A wrapped string that is a PART of other kinds carries them as `data-in` AFTER `data-k` (`page.part_of`, feature 264): the id map
-// finds a group by `class` then `data-k`, and a part whose `data-in` came between them was named as its parent.
+// A wrapped string that is a part of other kinds carries them as `data-in` after `data-k`: the id map finds a group by its `class` with
+// `data-k` directly behind it, and a `data-in` between the two would have the part named as its parent.
 //
 // # Errors
-// An opening that never closes (the Python's `str.index` refusal; a group [`wrap`] opened always closes).
+// An opening tag with no `>`; [`wrap`] always writes one.
 //
 // Research: a part lights with its parent - CONVENTION: the kinds a piece is part of ride as `data-in` after `data-k` (feature 264)
 pub fn part_of(wrapped: &str, kinds: &[String]) -> Result<String, Error> {
@@ -249,12 +247,12 @@ pub fn part_of(wrapped: &str, kinds: &[String]) -> Result<String, Error> {
     ))
 }
 
-// Invisible footprint polygons for the scatter classes present (`page.hit_regions`), at the bottom of the stack: `fill="none"` with
-// `pointer-events: fill` hit-tests the area without painting it. A cover's record carries the shape its tile fills (feature 298), holes
-// and all.
+// Invisible footprint polygons for the scatter classes present, at the bottom of the stack: `fill="none"` with `pointer-events: fill`
+// hit-tests the area without painting it. A record with a cover gives the shape its scatter really fills, holes and all; scrub with no cover
+// recorded gets no region.
 //
 // # Errors
-// A ring's point that is not a pair of numbers, as the Python's unpacking or `float()` refused it.
+// Records that are no list, or a ring's point that is not a pair of numbers.
 //
 // Research: the scatter's hit regions - CONVENTION: a recorded footprint, or its cover's own shape with its holes (feature 298), takes the pointer at the bottom of the stack
 pub fn hit_regions(
@@ -312,7 +310,7 @@ pub fn hit_regions(
     Ok(out)
 }
 
-// (class, the ink a widened copy is taken from) for one drawn string (`page._hit_pieces`): a `Split` widens its STROKE class only.
+// (class, the ink a widened copy is taken from) for one drawn string: a `Split` widens its stroke class only.
 fn hit_pieces(s: &str, tag: &ClsTag, out: &mut Vec<(String, String)>) {
     match tag {
         ClsTag::Key(k) => out.push((k.name.clone(), s.to_owned())),
@@ -333,8 +331,8 @@ fn hit_pieces(s: &str, tag: &ClsTag, out: &mut Vec<(String, String)>) {
     }
 }
 
-// Every widened hit copy of a lifted class in ONE layer, thinnest-drawn class last (`page.hit_layer`), clipped clear of the recorded
-// structures; `on_top` the lifted classes ([`HIT_ON_TOP`] on a page).
+// Every widened hit copy of a lifted class in one layer, the hardest to hit last, clipped clear of the recorded structures; `on_top` names
+// the lifted classes ([`HIT_ON_TOP`] on a page).
 //
 // # Errors
 // The hit copies' refusal, or the clip's.
@@ -392,7 +390,7 @@ pub fn hit_layer(
     hit_layer_with(strings, tags, manifest, &HIT_ON_TOP)
 }
 
-// A record's `x`, `y`, `w`, `h` and rotation, or none where the Python's `try` skipped it.
+// A record's `x`, `y`, `w`, `h` and rotation in radians, or none where one of them is no number: such a record is skipped, not refused.
 fn footprint(rec: &serde_json::Map<String, Value>) -> Option<[f64; 5]> {
     let f = |k: &str| rec.get(k).and_then(|v| float_of(v).ok());
     let rot = match rec.get("rot") {
@@ -402,12 +400,11 @@ fn footprint(rec: &serde_json::Map<String, Value>) -> Option<[f64; 5]> {
     Some([f("x")?, f("y")?, f("w")?, f("h")?, rot.to_radians()])
 }
 
-// (the clipPath, the attribute that applies it): the map less every recorded structure footprint (`page._keep_clear_clip`), each hole the
-// axis-aligned box of its rotated footprint padded by the tenth of a pixel the coordinates are rounded to, and any record's `poly` held
-// clear too.
+// (the clipPath, the attribute that applies it): the map less every recorded structure's footprint. Each hole is the axis-aligned box of
+// the rotated footprint, padded by the tenth of a pixel the coordinates are rounded to; the box of a record's `poly` is held clear too.
 //
 // # Errors
-// A `poly` point that is not a pair of numbers, as the Python's indexing or `float()` refused it.
+// Records that are no list, or a `poly` point that does not begin with two numbers.
 //
 // Research: the keep-clear clip - CONVENTION: each structure's rotated box padded by the tenth of a pixel its coordinates are rounded to, and any polygon its record carries, held clear of a lifted box
 pub fn keep_clear_clip(manifest: Option<&Value>) -> Result<(String, String), Error> {

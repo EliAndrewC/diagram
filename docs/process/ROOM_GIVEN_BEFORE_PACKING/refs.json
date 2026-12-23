@@ -28,17 +28,28 @@
     {
       "file": "docs/process/approach-checklist.md",
       "citation": "<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.room_asked -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "7. **What gets more room when nothing passes?** <!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.room_asked -->"
     }
   ],
   "named_by": [
     ".claude/agents/round-arbiter.md",
     "docs/guidance/research/research-doctrine/part-4.md",
-    "docs/process/approach-checklist.md"
+    "docs/process/approach-checklist.md",
+    "docs/process/map-work-checklist.md",
+    "docs/process/performance-checklist.md",
+    "l7r/diagram/CLAUDE.md"
   ],
   "names": [
     {
       "file": "docs/process/ROOM_GIVEN_BEFORE_PACKING/CLAUDE.md",
       "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/ROOM_GIVEN_BEFORE_PACKING/CLAUDE.md",
+      "name": "docs/process/map-work-checklist.md"
     },
     {
       "file": "docs/process/ROOM_GIVEN_BEFORE_PACKING/criteria.md",
@@ -57,8 +68,20 @@
       "name": "503 T43"
     },
     {
+      "file": "docs/process/ROOM_GIVEN_BEFORE_PACKING/history.md",
+      "name": "503 T44"
+    },
+    {
       "file": "docs/process/ROOM_GIVEN_BEFORE_PACKING/ident.json",
       "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/ROOM_GIVEN_BEFORE_PACKING/ident.json",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/ROOM_GIVEN_BEFORE_PACKING/ident.json",
+      "name": "rust/mode_a/src/compound/layout.rs"
     }
   ],
   "rules": [
@@ -88,6 +111,10 @@
     },
     {
       "file": "docs/process/approach-checklist.md",
+      "rule": "ROOM_GIVEN_BEFORE_PACKING.room_asked"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
       "rule": "ROOM_GIVEN_BEFORE_PACKING.room_asked"
     }
   ]

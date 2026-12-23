@@ -1,5 +1,5 @@
-// The screen against the full parse (feature 451 T383): what it keeps, what it never parses, and the paths JSON spells several ways;
-// and the log read a chunk at a time as bytes (451 T392): every chunk size, a failed read, and a line that is not UTF-8.
+// The full read against a parse of every line: what the search as text keeps, what it never parses, and the paths that JSON spells
+// in several ways; and the read a chunk at a time, at every chunk size, with a read that fails and with a line that is not UTF-8.
 
 use serde_json::{json, Value};
 
@@ -11,7 +11,7 @@ pub(super) fn row(ev: &str, tool: &str, path: &Value, old: &str) -> String {
         .to_string()
 }
 
-// The `old` digests the parse of EVERY line keeps for `path`: the read before the screen, the oracle.
+// The `old` digests that a parse of every line keeps for `path`: what the faster reads must equal.
 pub(super) fn parse_all(text: &str, path: &Value) -> Vec<Value> {
     text.lines()
         .filter_map(|l| serde_json::from_str::<Value>(l.trim()).ok())
@@ -24,7 +24,8 @@ pub(super) fn parse_all(text: &str, path: &Value) -> Vec<Value> {
         .collect()
 }
 
-// The paths a screen could get wrong: plain, a quote, a backslash, non-ASCII, a control character, DEL, empty, and no string at all.
+// The paths that a search as text could get wrong: plain, a quote, a backslash, non-ASCII, a control character, DEL, empty, and no
+// string at all.
 pub(super) fn odd_paths() -> Vec<Value> {
     vec![
         json!("/c/docs/guidance/maps/usage.md"),
@@ -78,7 +79,7 @@ fn a_path_json_spells_several_ways_is_screened_by_the_tool_alone_and_misses_no_l
             text.push('\n');
         }
     }
-    // lines another writer could have written: every non-ASCII and the quote as \u escapes, and spaces at the colons
+    // lines as another writer could have written them: non-ASCII and quotes as `\u` escapes, and spaces at the colons
     text.push_str("{\"ev\": \"PreToolUse\", \"tool\": \"Edit\", \"path\": \"/c/caf\\u00e9/\\u5c71.md\", \"old\": \"py\"}\n");
     text.push_str("{\"ev\":\"PreToolUse\",\"tool\":\"Edit\",\"path\":\"/c/a \\u0022quoted\\u0022 name.md\",\"old\":\"u22\"}\n");
     text.push_str("{\"ev\": \"PreToolUse\", \"tool\": \"Edit\", \"path\": \"/c/docs/guidance/maps/usage.md\", \"old\": \"spaced\"}\n");
@@ -229,7 +230,7 @@ fn a_line_that_is_not_utf8_costs_only_itself() {
     let mut bytes = row("PreToolUse", "Edit", &p, "A").into_bytes();
     bytes.extend_from_slice(b"\n{\"ev\":\"PreToolUse\",\"tool\":\"Edit\",\"path\":\"/c/docs/guidance/maps/usage.md\",\"old\":\"\xff\"}\n");
     std::fs::write(&log, bytes).unwrap();
-    // the earlier Edit's put-back is caught; the whole-string read found nothing in a log holding one bad byte
+    // one bad byte must not hide the rest of the log: the earlier Edit is still found
     assert!(reversal(&log, &p, &json!("B"), &json!("A")));
     let (olds, parsed) = replaced(std::fs::File::open(&log).unwrap(), &p, CHUNK);
     assert_eq!((olds, parsed), (vec![json!("A")], 1));

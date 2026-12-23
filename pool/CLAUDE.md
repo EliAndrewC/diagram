@@ -8,7 +8,8 @@
   map holds now is in `<map>.driver.json`, untracked, which `make map` writes. `rust/gate/crates/reviews/src/reviews/owed.rs`
   reads the old one as what the base drew, where `main`'s copy of the new one is missing or counts nothing.
 - No session adds or removes a map unasked: which maps the pool holds is the GM's decision.
-- More, the frozen maps among it: [`docs/guidance/engine/pool.md`](../docs/guidance/engine/pool.md).
+- The frozen maps: `docs/process/LEGACY_MAPS_FROZEN/`. Adding or removing a map: `docs/process/POOL_MAPS_CHOSEN_BY_GM/`. How maps are
+  drawn and cached: `rust/gate/crates/pool/cache.md`.
 
 <!-- the engine's dev loop applies to a map's spec too -->
 @../l7r/diagram/CLAUDE.md

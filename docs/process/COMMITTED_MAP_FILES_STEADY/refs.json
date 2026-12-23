@@ -1,0 +1,28 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: COMMITTED_MAP_FILES_STEADY.files_left_as_found -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/map-work-checklist.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/COMMITTED_MAP_FILES_STEADY/CLAUDE.md",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/COMMITTED_MAP_FILES_STEADY/ident.json",
+      "name": "docs/process/map-work-checklist.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "COMMITTED_MAP_FILES_STEADY.files_left_as_found"
+    }
+  ]
+}

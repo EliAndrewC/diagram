@@ -1,4 +1,5 @@
-// The bundles' shared helpers, and the scratch record every bundle test builds on: the record of `testkit` and a check state.
+// Tests of the bundles' shared helpers, and the scratch record every bundle test builds on: the record of `testkit` and a check
+// state.
 
 use std::path::Path;
 
@@ -9,8 +10,8 @@ use serde_json::json;
 use super::*;
 use crate::record::testkit::{put, record};
 
-// The testkit's record with the style guide, the variant index, and the knob registry and choices table the modal
-// bundles read in process (feature 449 T149, where the runner answered `knobs` and `knob_table`).
+// The testkit's record with what the modal bundles read besides: the style guide, the variant index, the knob registry and the
+// choices table.
 pub fn scratch(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = record(tag);
     put(&root, "research/STYLE.md", "# Style\n");
@@ -33,11 +34,7 @@ pub fn scratch(tag: &str) -> l7r_base::tempdir::TempDir {
     root
 }
 
-// The check state of `root`, written as `checks-open.json` in its git dir.
-//
-// # Panics
-//
-// Where the fixture cannot be made, which fails the test that asked for it.
+// Writes `value` as the check state of `root`, `checks-open.json` in its git directory.
 pub fn state(root: &Path, value: &serde_json::Value) {
     std::fs::write(
         root.join(".git").join("checks-open.json"),
@@ -176,7 +173,7 @@ fn every_unprintable_range_is_escaped() {
     ] {
         assert!(py_repr(&c.to_string()).starts_with("'\\"));
     }
-    // the repr is the guard's since feature 449 T83; it is held here too, as this crate's callers read it
+    // the repr is the guards' own; it is tested here too, as this crate's callers read it
     assert_eq!(py_repr(" \u{57a3}"), "' \u{57a3}'");
     assert!(hit(&pyre("a\\"), "a\\"));
 }
@@ -187,8 +184,8 @@ fn a_path_with_no_parent() {
     assert!(copy(Path::new("/no/such"), Path::new(""), Some("")).is_err());
 }
 
-// `f`'s answer, or a failure once it runs past 20 s (feature 449 T185: a quadratic search, or a scan over an error it repeats, must
-// fail the test rather than hang it).
+// `f`'s answer, or a failure once it runs past 20 s, so that a search that has turned quadratic, or a scan that repeats an error
+// for ever, fails its test and does not hang it.
 #[cfg(test)]
 fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
     let (tx, rx) = std::sync::mpsc::channel();
@@ -197,8 +194,8 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
         .expect("the search ran past its bound")
 }
 
-// A scan past a million steps (feature 449 T185): `pyre` built with `fancy_regex`'s old limit, past which `findall`'s and `split_on`'s
-// `.flatten()` repeated the error without advancing and spun; built unlimited, each reads to the end, bounded here so it cannot spin.
+// A scan past a million steps. At `fancy_regex`'s default limit the search errs there, and a scan that skipped the error without
+// advancing would spin; built with no limit, as `pyre` builds it, it reads to the end.
 #[test]
 fn a_scan_past_a_million_steps_reads_to_the_end() {
     let text = format!("{}x7 end", "plain words of a long text ".repeat(50_000));

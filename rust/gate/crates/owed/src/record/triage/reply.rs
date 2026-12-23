@@ -1,4 +1,4 @@
-// A pop-up triage reply read FAIL CLOSED (feature 451 T195, gap audit item 3): split from `triage.rs` for file scale.
+// Reads a pop-up triage's reply, and refuses the whole reply where any line of it cannot be read.
 
 use std::collections::HashSet;
 
@@ -12,10 +12,10 @@ pub(super) type Named = Vec<(String, Vec<(String, String)>)>;
 // The form of a reply line, as the refusal names it (the agent file's `## Your reply`).
 const FORM: &str = "`TOUCHES <uid> @ <page file name> - <A|B|C|D>: <which block>` (plain text: no bullet, no bold, an ASCII ` - `), or the one line `NONE`";
 
-// {uid: [(page, why)]} of a triage reply, FAIL CLOSED (feature 451 T195, gap audit item 3): a line that is not blank, not `NONE`
-// and not in the form, a uid not of this triage, an empty reply, or `NONE` beside a TOUCHES line, refuses the whole reply, each
-// line named with the form, so nothing is recorded. WHY: a `- TOUCHES` bullet, `**TOUCHES**` or a non-ASCII dash matched nothing,
-// and every pop-up it meant was answered `triage: untouched` - its checks skipped, durably, with no one told.
+// [(uid, [(page, why)])] of a triage reply. A line that is not blank, not `NONE` and not read by [`TOUCHES`] (which lets the page and
+// the rule's letter be left out), a uid not of this triage, an empty reply, or `NONE` beside a TOUCHES line refuses the whole reply,
+// each such line named with the form, so nothing is recorded. If such a line were passed over (a `- TOUCHES` bullet, `**TOUCHES**`, a
+// non-ASCII dash), the pop-up it means would be answered `triage: untouched`: its checks skipped for good, with no one told.
 pub(super) fn read_reply(reply: &str, uids: &HashSet<&str>) -> Result<Named, Fail> {
     let mut named: Named = Vec::new();
     let mut bad: Vec<String> = Vec::new();

@@ -79,3 +79,34 @@ performance-checklist answers.
 **Decided by a measurement?** No - the figures above are the task's own before and after; nothing adopted or declined.
 
 <!-- plan-archive: 477 T643 to 477 T643 moved to plan-done.md, 2026-12-17 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-23 -->
+### T08 (477 T540: the round arbiter's agent file names no road for a ruled hand-in, so a ruling can still say "commit by hand")
+
+- **Approach**: a paragraph in `.claude/agents/round-arbiter.md`, under the PROCESS QUESTION (`ask:<subject>`) bullet, the trigger such a ruling comes under. No code changes: `RULED=` exists (477 T537, `rust/gate/crates/land_hand_in/src/hand_in/waived.rs`). The cause: `RULED=` reads the waiver from the ruling's own `what`, and the one agent that writes `what` was never told so, nor that the command exists.
+  - **T08-D1, the road.** A hand-in `make builder-done` refused is still made by `make builder-done`, never by a commit by hand, because a hand commit skips every check the command asks. Where the refusal is of a file whose change was dropped because the base holds it already, the ruling is `continue` or `accept` (the two `waived.rs` takes) and its `what` says to run the command again with `RULED="<the trigger>"`.
+  - **T08-D2, the `what` names each waived file by path, and no other file of the work.** `waived.rs`'s `names_file` holds every file of the work, outside `specs/`, whose whole path or tail of two components or more stands anywhere in `what`; a bare file name matches nothing. So a file mentioned only in passing would be waived too, and the paragraph says to name no other.
+  - **T08-D3, no wider waiver.** `RULED=` waives a dropped change alone. For any other refusal the paragraph sends the ruling to the fix or the escape the refusal prints; it gives the arbiter no new power.
+  - Other sites of the cause, observed 2026-12-23, method: `git grep` for `RULED=` and for arbiter lines speaking of a commit by hand, over `docs/process`, `scripts/container`, `.claude`, the Makefile and `rust`: the builder's side names the road already (`relocated.rs`'s not-verified reply, the Makefile's `builder-done` help). The agent file alone lacked it.
+  - No rule of ROUND_ARBITER_RULES_AT_TRIPWIRE changes: its card's `asked_first` and `ruling_binds` stand as written.
+
+### T08 Approach (checklist part A)
+
+1. **The goal, in the world.** A ruling past a hand-in's refusal names a command that still runs every other check, so no ruled work reaches `staging` unchecked.
+2. **The constraints.** What `waived.rs` accepts; the md-size bar, which the agent file stays under (17,064 bytes after the edit, observed 2026-12-23, method: `wc -c`); the arbiter judges the process and gains no power here.
+3. **Where each comes from.** O: `ask:t515-hand-in`'s row in `arbiter.jsonl` (route (b), a commit by hand) and 477 T537's section; the code of `waived.rs`.
+4. **Do they describe the world here?** Yes: `waived.rs` read 2026-12-23 at this tree's base.
+5. **The order.** After 477 T537, landed; stands alone.
+6. **The exits.** Green: `make builder-checks` over the changed file and the plan review CLEAR. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
+8. **The budget.** One landing.
+9. **Done, measured.** The agent file names `make builder-done` with `RULED=`, the two rulings that waive and how `what` names a file, each as `waived.rs` reads it.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The defect: `ask:t515-hand-in` sent finished work to a commit by hand (90f1884a89), which skipped the audit register's delta check, and lane-474 to lane-478 landed nothing (477 T537).
+
+**Found and left?** none.
+
+**Performance work?** no.
+
+**Decided by a measurement?** no.
+

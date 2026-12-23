@@ -4,7 +4,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use super::super::staged_by;
+use super::super::{index_conflicted, marked, staged_by};
 use super::{refused, run, triple};
 use l7r_base::tool::ask;
 
@@ -77,4 +77,60 @@ fn a_merges_commit_over_a_half_resolved_file_is_refused() {
     std::fs::write(format!("{at}/a.md"), half).unwrap();
     assert!(git(at, &["add", "a.md"]));
     assert!(refused(&run("git commit --no-edit", at), "a.md"));
+}
+
+// One question to git gives the verdicts that reading each staged copy gives, whatever the file's name, bytes or place, and the
+// processes started do not grow with the files staged.
+// Asserts CONFLICT_MARKERS_NEVER_STAGED.asked_of_git.
+#[test]
+fn many_staged_files_are_judged_by_one_question_as_by_one_each() {
+    let r = repo("many");
+    let at = r.as_str();
+    let (open, mid) = ("<".repeat(7), "=".repeat(7));
+    let latin = [triple().as_bytes(), b"caf\xe9 \xff\n"].concat();
+    let binary = [b"\0\x01\n", triple().as_bytes()].concat();
+    let exempt = format!("CONFLICT_MARKERS_OK: a sample kept\n{}", triple());
+    let files: [(&str, Vec<u8>, bool); 9] = [
+        ("a.md", triple().into(), true),
+        ("sub/with space.md", triple().into(), true),
+        ("sub/*[x].md", triple().into(), true),
+        ("latin.txt", latin, true),
+        ("binary.bin", binary, true),
+        ("crlf.md", triple().replace('\n', "\r\n").into(), true),
+        ("exempt.md", exempt.into(), false),
+        ("lone.md", format!("Title\n{mid}\n").into(), false),
+        ("indented.md", format!(" {open} a\n {mid}\n").into(), false),
+    ];
+    for (name, bytes, _) in &files {
+        std::fs::write(Path::new(at).join(name), bytes).unwrap();
+    }
+    assert!(git(at, &["add", "."]));
+    let want: BTreeSet<String> = files
+        .iter()
+        .filter(|(_, _, bad)| *bad)
+        .map(|(name, _, _)| format!("{at}/{name}"))
+        .collect();
+    assert_eq!(index_conflicted("git commit -m x", at), want);
+    let got = run("git commit -m \"a.md named here\" && echo done", at);
+    assert!(refused(&got, "/a.md") && refused(&got, "/binary.bin"));
+    // asked from below the top, the names are still the top's
+    assert_eq!(
+        index_conflicted("git commit -m x", &format!("{at}/sub")),
+        want
+    );
+    let started = || l7r_base::spawn::SPAWNED.with(std::cell::Cell::get);
+    for (name, ..) in &files {
+        std::fs::write(Path::new(at).join(name), "clean\n").unwrap();
+    }
+    assert!(git(at, &["add", "."]));
+    let before = started();
+    assert!(index_conflicted("git commit -m x", at).is_empty());
+    assert_eq!(
+        started() - before,
+        4,
+        "top, the index's path, the diff, the grep"
+    );
+    // where git cannot answer, every file is read
+    let both = vec!["a".to_owned(), "b".to_owned()];
+    assert_eq!(marked("/nowhere/at/all", both.clone()), both);
 }

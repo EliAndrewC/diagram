@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T15:09:06+00:00",
+ "final_url": "https://web.archive.org/web/20241120155710id_/https://nagasaki-u.repo.nii.ac.jp/record/4083/files/toasia56_1.pdf",
+ "first": "49/4912b6c87ca0/20261223T150415Z",
+ "gm_copies": [],
+ "keys": [
+  "shibata-omura-zaisei"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "49/4912b6c87ca0/20261223T150901Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "c45e28ddafc0dcd52328b993955b544f88df2a45255a287e4cec6217f0b14683",
+ "url": "https://nagasaki-u.repo.nii.ac.jp/record/4083/files/toasia56_1.pdf"
+}

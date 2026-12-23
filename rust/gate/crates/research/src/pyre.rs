@@ -1,8 +1,8 @@
-// Python's own reading of a pattern's classes and of `str.casefold`, for the record tools ported by feature 449 T145 (phase 4's S2 under
-// `ask:449-phase4-slices`). Measured, not assumed (observed 2026-11-16, method: every code point through `CPython` 3.14.4's `re` and the
-// regex crate the gate builds): Python's `\w` is exactly `[\p{L}\p{N}_]` there, where the regex crate's `\w` also takes the marks; its
-// `\d` is the regex crate's; its `\s` adds `\x1c`-`\x1f` (`py_text::SPACE_CLASS`). `str.lower` matched `char::to_lowercase` on every code
-// point, and `casefold` differs from it on 297, held in `casefold.tsv`.
+// Python's reading of a pattern's classes, and its `str.casefold`, on which the record tools' patterns rest. Where the two differ was
+// settled by putting every code point through `CPython` 3.14.4's `re` and the regex crate. Python's `\w` is exactly `[\p{L}\p{N}_]`; the
+// regex crate's also takes marks and joining punctuation, and leaves out numbers such as `²` and `½`. `\d` is the same in both. Python's
+// `\s` adds `\x1c`-`\x1f` (`py_text::SPACE_CLASS`). `str.lower` agrees with `char::to_lowercase` on every code point, and `casefold`
+// differs from it on 297, held in `casefold.tsv`.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -17,11 +17,9 @@ pub fn boundary() -> String {
     format!(r"(?:(?<=[{WORD}])(?![{WORD}])|(?<![{WORD}])(?=[{WORD}]))")
 }
 
-// The characters Python's `re.IGNORECASE` holds one letter on a `str` pattern: `i`, `I`, `İ` (U+0130) and `ı` (U+0131), each matching
-// the other three (observed 2026-11-16, method: `re.fullmatch("(?i)" + a, b)` for every pair in `CPython` 3.14.4 - all sixteen true, as
-// `[a-z]` takes `İ` and `ı` and `[^i]` takes neither); the regex crate's Unicode simple case folding pairs only `i` and `I`, its other
-// folds (`k` and the Kelvin sign, `s` and the long s) the ones Python makes. Feature 449 T147 (the plan review: the port matches the
-// Python, no ruling).
+// The characters that Python's `re.IGNORECASE` holds to be one letter on a `str` pattern: `i`, `I`, `İ` (U+0130) and `ı` (U+0131), each
+// matching the other three; `[a-z]` takes `İ` and `ı`, and `[^i]` takes neither. The regex crate pairs only `i` and `I`. Its other folds
+// (`k` and the Kelvin sign, `s` and the long s) are the ones Python makes.
 const DOTTED_I: &str = "iI\u{130}\u{131}";
 
 // Whether a pattern opens with inline flags that hold `i` (`(?i)`, `(?im)`): Python's `re.I` over the whole pattern.
@@ -61,9 +59,9 @@ impl Class {
     }
 }
 
-// A Python pattern in the regex crate's terms: `\w`, `\W`, `\s`, `\S` and `\b` read as Python reads them, inside a class or out, and
-// `$` outside a class as Python's (the end, or before a final newline); under `(?i)`, the four letters `i`, `I`, `İ` and `ı` one letter
-// as Python's `re.I` holds them ([`DOTTED_I`]).
+// A Python pattern in the regex crate's terms: `\w` and `\s` read as Python reads them, inside a class or out, `\W`, `\S` and `\b` outside
+// one, and `$` outside a class as Python's (the end, or before a final newline); under `(?i)`, the four letters `i`, `I`, `İ` and `ı` are
+// one letter, as Python's `re.I` holds them ([`DOTTED_I`]). A `\W` or `\S` inside a class is passed on as it stands.
 #[must_use]
 pub fn translate(pattern: &str) -> String {
     let space = l7r_base::py_text::SPACE_CLASS;
@@ -221,7 +219,7 @@ mod tests {
 
     #[test]
     fn under_ignorecase_the_dotted_and_dotless_i_are_one_letter_as_python_holds_them() {
-        // `CPython` 3.14.4's answers, `bool(re.fullmatch("(?i)" + pattern, text))` (observed 2026-11-16, in the interpreter)
+        // the answers are `CPython` 3.14.4's, for the same pattern and text
         let four = ['i', 'I', '\u{130}', '\u{131}'];
         for p in four {
             for t in four {
