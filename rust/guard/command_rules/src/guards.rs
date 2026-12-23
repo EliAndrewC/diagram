@@ -1,4 +1,4 @@
-// This family's guards, one module each (501 T46).
+// This family's guards, one module each.
 
 pub mod context_cap_hooks;
 pub mod gate_hooks;
