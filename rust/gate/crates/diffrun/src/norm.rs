@@ -1,8 +1,8 @@
-// A side's outputs made comparable, and two sides compared (feature 449 T161).
+// A side's outputs made comparable, and two sides compared.
 //
-// WHY A SIDE IS KEPT NORMALIZED: a kept old side is compared against a new side run in another directory on a later day, so what is
-// kept is the comparable form - the world's path replaced by `<WORLD>` at capture, each named normalization applied, the ones that
-// changed something recorded as taken. The normalizations are in both keys, so a changed normalization reruns both sides.
+// A side is kept normalized because it is compared later against a new side run in another directory, perhaps on another day. So what is
+// kept is the comparable form: the world's path replaced by `<WORLD>`, each named normalization applied, and the ones that changed
+// something recorded as taken. The normalizations are in both keys, so a changed normalization reruns both sides.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -117,8 +117,8 @@ pub fn kept(raw: &Raw, norms: &[&Norm], max_text: usize) -> Kept {
             )
         })
         .collect();
-    // names that meet after normalization (two captures of one URL whose directories differ only by their stamp) are told apart by
-    // their order among the raw names, as T146's capture ranks were
+    // names that meet after normalization (two captures of one URL whose directories differ only by their stamp) are told apart by their
+    // order among the raw names
     let mut named: BTreeMap<String, Vec<&String>> = BTreeMap::new();
     for raw_name in raw.delta.keys() {
         named

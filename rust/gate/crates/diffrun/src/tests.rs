@@ -1,6 +1,4 @@
-// The runner's tests (feature 449 T161), on tiny shell sides in a temporary directory: no network, nothing left in `TMPDIR`. The plan's
-// exits are `an_input_moved_reruns_its_case_and_keeps_the_rest`, `a_declared_source_reruns_only_the_new_sides_that_declare_it`,
-// `verify_reruns_every_new_side`, `all_is_refused_without_a_reason`; the lint's are in the plan crate.
+// The runner's tests, on tiny shell sides in a temporary directory: no network, nothing left in `TMPDIR`.
 
 use std::path::{Path, PathBuf};
 
@@ -13,10 +11,9 @@ mod checkout;
 mod jobs;
 mod reuse;
 
-// A side of the runner's tests. Every program it starts costs a side about 2 ms, and a test runs up to fourteen sides (feature 449 T167,
-// FR-008's tenth of a second): `hello`'s stamp is one each side writes in the stamp's form, the two sides' different, where `date` gave
-// the clock's (the `stamp` normalization still has two different stamps to make equal, and no second's turn can split them), and
-// `out/` is made only where the setup did not make it.
+// A side of the runner's tests. It starts as few programs as it can, since each adds milliseconds to every side and a test runs up to
+// fourteen sides. The stamp that `hello` writes is fixed for each side and different between the two, so the `stamp` normalization always
+// has two stamps to make equal, which a clock would not promise; and `out/` is made only where the setup did not make it.
 const SIDE: &str = r#"#!/bin/sh
 # a side of the runner's tests: one mode a step, its outputs on stdout, stderr and under out/
 mode=$1; shift
@@ -73,13 +70,13 @@ impl Fx {
         json!({
             "vars": {"OUT": "{WORLD}/out"},
             "world": {
-                // one setup command where there were two, the flaky check in the same `sh` (feature 449 T167: a program a side less)
+                // one setup command, the flaky check in the same `sh`, since a second program would slow every side
                 "setup": [
                     ["sh", "-c", "[ -z \"$FAILSETUP\" ] && mkdir -p {OUT} && echo seed > {OUT}/seed.txt && echo st > {WORLD}/status && if [ -n \"$FLAKY\" ] && [ \"$DIFF_RUN_SIDE\" = old ]; then [ ! -e \"$ROOTDIR/flaky\" ] || exit 1; touch \"$ROOTDIR/flaky\"; fi"]
                 ],
                 "files": ["out", "server.log"],
                 "ignore": [".git"],
-                // the status read as a path, not by `cat` twice a side; the one test that reads it puts the `cmd` form back (feature 449 T167)
+                // the status is read as a path, not by a program; `outputs` puts the `cmd` form back for the tests that need it
                 "extras": [{"name": "status", "path": "{WORLD}/status"}, {"name": "kept log", "path": "{WORLD}/server.log"}],
                 "env": {"ROOTDIR": "{ROOT}", "DROPPED": null},
                 "env_drop_prefixes": ["L7R_TEST_NEVER_"],
@@ -437,9 +434,8 @@ fn every_output_is_compared_and_each_normalization_taken_is_listed() {
         .any(|k| k.contains(".git")));
 }
 
-// Split from the test above (feature 449 T167, FR-008's tenth of a second: the two together took 140 ms): the outputs case alone, its
-// new side differing from the start, where the test above ran it the same first and then verified - the old side's result is the one
-// the first run kept either way.
+// The outputs case alone, its new side differing from the start. Apart from the test above so that each stays within the tenth of a
+// second a unit test may take.
 #[test]
 fn the_new_side_differing_in_exit_and_stderr_is_said_step_by_step() {
     let fx = Fx::new();
@@ -481,19 +477,14 @@ fn a_side_that_fails_to_run_is_reported_and_kept_nowhere() {
     assert_eq!(reruns(&rep)[2], ("killed".to_owned(), false, false));
 }
 
-// Split from the test above (feature 449 T160): the timeout alone, the one case that waits, in the test build's seconds (`run::SECOND`);
-// the case it shared a run with took 4.3 s for its four waits of a second. One side waits, at a timeout of one of those seconds (feature
-// 449 T167, FR-008's tenth of a second: both sides waiting out three took 321 ms): the old side's `sleep` is a stand-in that returns at
-// once, and the only other commands under the timeout are `true` and the step's own start - at two seconds a two-command `sh` setup
-// outran it once under a load of other tests (2026-11-17), so the setup is `true` and there is no build.
+// A side that outruns its timeout, in a test of its own because it is the one that waits, in the test build's seconds (`run::SECOND`).
+// Only the new side waits: the old side's `sleep` is a stand-in that returns at once. The setup is a bare `true` and there is no build,
+// since every command runs under the same short timeout.
 //
-// THE WINDOW CALIBRATED (feature 449 T391): the one-second timeout's `true` setup itself timed out under the cover build at a load of
-// about nineteen on twenty-two cores (449 T351's second paired run, 2026-11-23), and again, 37 runs in 40, with the test pinned to one
-// core beside 48 busy loops (2026-11-23, `taskset -c 3`), where it passed 40 in 40 after. So the timeout is no hard-coded figure: a
-// calibration loop runs `true` five times through the runner's own `run::command` just before the case, and the timeout is ten of the
-// slowest of those starts, in the test build's seconds, at least one - a quiet machine keeps the one second (50 ms); a loaded one
-// widens it as its starts slow (l7r/diagram/CLAUDE.md: a CPU-time bound in a test is scaled by a calibration loop). The real `sleep`
-// the new side runs outlasts the window by a second.
+// The timeout is measured, not fixed, since on a loaded machine even `true` can take longer than one test second. Just before the case,
+// `true` is run five times through the runner's own `run::command`, and the timeout is ten times the slowest of them, rounded up to whole
+// test seconds. A quiet machine keeps it near one second (50 ms) and a loaded one widens it as its starts slow. The real `sleep` that the
+// new side runs outlasts it by at least a second.
 #[test]
 fn a_side_that_outruns_its_timeout_is_stopped_and_named() {
     let fx = Fx::new();
@@ -558,7 +549,7 @@ fn a_run_is_refused_before_anything_runs() {
     let mut v = Fx::base(&three());
     v["sides"]["new"]["build"] = json!([["/no/such/build"]]);
     assert!(fx.run(&v, &[]).0.stderr.contains("cannot start"));
-    // a bare name the side's `PATH` holds nowhere (feature 449 T167: `run::on_path` leaves it to the child's own lookup)
+    // a bare name the side's `PATH` holds nowhere: `run::on_path` leaves it to the child's own lookup
     v["sides"]["new"]["build"] = json!([["no-such-build-t167"]]);
     assert!(fx
         .run(&v, &[])
@@ -870,9 +861,8 @@ fn a_bare_world_compares_everything_under_it() {
         .as_str()
         .unwrap()
         .starts_with("made one <stamp> in <WORLD>"));
-    // no normalizations and no extras, on a step whose outputs hold no clock: `hello` writes a one-second `date` stamp into the bare
-    // world, which with no `stamp` normalization differed whenever the two sides ran either side of a second's turn - 28 of 200
-    // runs of this test failed here beside 30 busy loops, none after (feature 449 T164)
+    // no normalizations and no extras, on a step whose outputs are the same on both sides. `hello` would not do: it writes each side's
+    // own stamp, which only the `stamp` normalization makes equal
     v.as_object_mut().unwrap().remove("normalizations");
     v["world"].as_object_mut().unwrap().remove("extras");
     v["cases"] = json!([{"name": "one", "steps": [["{CMD}", "two"]]}]);

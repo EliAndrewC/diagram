@@ -1,4 +1,4 @@
-// `l7r-browser serve` (feature 449 T146): each op answered a line at a time, on the tests' Chromium.
+// `l7r-browser serve`: each op answered a line at a time, on the tests' Chromium.
 
 use std::io::Write;
 
