@@ -1,5 +1,5 @@
-// A taking of main stalled past the bound, on a bare directory's logs (491 T05, plan D1, D4): no git answers there, so a repair naming
-// both tips stays open, as one `develop` does not hold yet does.
+// A taking of main stalled past the bound, on a bare directory's logs: no git answers there, so a repair naming both tips stays
+// open, as one `develop` does not hold yet does.
 
 use l7r_base::tempdir::TempDir;
 
@@ -66,8 +66,7 @@ fn a_taking_is_stalled_once_its_decline_has_stood_the_bound() {
     assert_eq!(repairs::read(dir.path()).len(), 1);
 }
 
-// RED FIRST (477 T476): no repair naming the taking - ONE entry filed and said, once; said again for a new unheld spell; answered
-// moot, never filed again.
+// No repair naming the taking: one entry filed and said, once; said again for a new unheld spell; answered moot, never filed again.
 #[test]
 fn a_stalled_taking_no_repair_names_files_one_said_once_a_spell_and_never_filed_again() {
     let dir = TempDir::new("lane-stalled-file");
@@ -112,7 +111,7 @@ fn a_stalled_taking_no_repair_names_files_one_said_once_a_spell_and_never_filed_
     );
 }
 
-// r489's state: an open taking of an earlier tip, no builder on it, is said once; held, it keeps the step silent.
+// An open taking of an earlier tip, no builder on it, is said once; held, it keeps the step silent.
 #[test]
 fn an_open_taking_is_said_once_while_no_builder_holds_it_and_files_nothing_beside_it() {
     for held in [false, true] {
@@ -134,7 +133,7 @@ fn an_open_taking_is_said_once_while_no_builder_holds_it_and_files_nothing_besid
     }
 }
 
-// RED FIRST (477 T652, r577): the taking's own conflict repair answered on `staging` - nothing filed beside it, named once.
+// The taking's own conflict repair answered on `staging`: nothing filed beside it, named once.
 #[test]
 fn a_taking_whose_conflict_repair_was_answered_files_no_second_and_names_it_once() {
     let dir = TempDir::new("lane-stalled-answered");

@@ -1,10 +1,10 @@
-// What the ported Python said when it failed (feature 449 T168): an exception it did not catch ended the run with a traceback whose last
-// line is `<class>: <message>` and exit 1, so the port prints that line and exits 1 - the frames above it name Python files that no
-// longer exist. The differential (FR-002) compares the line byte for byte, the frames stripped.
+// How Python says that it failed: an exception that nothing catches ends the run with exit 1 and a last line of `<class>: <message>`. This
+// crate's commands print that line for their own errors.
 //
-// And what the ported Python computed and printed with its own built-ins (T170, T174, T175): `float()`, `min`, `max`, `sum`, `round`,
-// `int`, `//`, `%`, `** 0.5`, `math.hypot`, a fixed, grouped or `g` format - each as `CPython` reckons it, to the bit, so a port's figure
-// and its printing are the Python's (the locksteps hold them so).
+// And what Python computes and prints with its own built-ins: `float()`, `min`, `max`, `sum`, `round`, `int`, `//`, `%`, `** 0.5`,
+// `math.hypot`, a fixed, grouped or `g` format, each as `CPython` reckons it, to the bit. The engine was a Python program first, and some
+// of its answers are kept as the tests' expected values (`page/held/python.json`), so a figure and its printing must come out the same
+// here.
 //
 // Research:
 //     the ported Python's failures and arithmetic - NONE: how an error is printed, and Python's float arithmetic, rounding and formatting reproduced to the bit, deciding nothing about a building
@@ -13,7 +13,7 @@ use l7r_base::py_text::{py_float_text, repr};
 use l7r_gate_research::{digit_value, Error};
 use serde_json::Value;
 
-// The last line of the traceback `err` would have ended a Python run with: a `KeyError`'s message is its key's `repr`.
+// `err` as the last line of a Python traceback gives it: a `KeyError`'s message is its key's `repr`.
 #[must_use]
 pub fn uncaught(err: &Error) -> String {
     let message = if err.kind == "KeyError" {
@@ -28,12 +28,12 @@ pub fn uncaught(err: &Error) -> String {
     }
 }
 
-// The `OSError` subclass and message Python's `open(path)` raised for `err`: `[Errno N] <strerror>: '<path>'`.
+// The `OSError` subclass and message with which Python's `open(path)` fails for `err`: `[Errno N] <strerror>: '<path>'`.
 #[must_use]
 pub fn os_error(err: &std::io::Error, path: &str) -> Error {
     if err.kind() == std::io::ErrorKind::InvalidData {
-        // `l7r_gate_core::record::read_text`'s word for bytes that are not UTF-8; the codec's own words name a byte and a position the
-        // differential normalizes as the library's
+        // `l7r_gate_core::record::read_text` gives this for bytes that are not UTF-8. Python's message would name the byte and its
+        // position, which that error does not carry
         return Error::new(
             "UnicodeDecodeError",
             "'utf-8' codec can't decode the file: invalid utf-8",
@@ -58,7 +58,7 @@ pub fn os_error(err: &std::io::Error, path: &str) -> Error {
     )
 }
 
-// Python's type name of what `json.load` made of `value`, for a `TypeError` or `AttributeError`.
+// Python's name for the type of a JSON value, for a `TypeError` or `AttributeError`.
 #[must_use]
 pub fn type_name(value: &Value) -> &'static str {
     match value {
@@ -88,14 +88,14 @@ pub fn iterate(value: &Value) -> Result<Vec<Value>, Error> {
     }
 }
 
-// Python's `float(text)`: [`py_float_text`]'s reading, a decimal digit of any script read as its value (`float("\u{661}")` is 1.0 to
-// Python, and the regex's `\d` takes such digits where a sheet's pattern does).
+// Python's `float(text)`: [`py_float_text`]'s reading, with a decimal digit of any script read as its value (`float("\u{661}")` is 1.0).
+// The `\d` of a sheet's pattern takes such digits, so a figure it matched can hold them.
 //
 // # Errors
-// The `ValueError` Python raised, its message naming the text by its `repr`.
+// Python's `ValueError`, its message naming the text by its `repr`.
 pub fn float(text: &str) -> Result<f64, Error> {
-    // an ASCII text is read as it is: asking each character's digit value cost a pattern match per character (the parse of a pool
-    // sheet spent most of its time there, observed 2026-11-17, feature 449 T170)
+    // an ASCII text is read as it is: asking each character's digit value costs a pattern match per character, which was most of the time
+    // of a pool sheet's parse
     let ascii: std::borrow::Cow<'_, str> = if text.is_ascii() {
         text.into()
     } else {
@@ -155,8 +155,7 @@ pub fn sum(values: impl IntoIterator<Item = f64>) -> f64 {
     total
 }
 
-// Python's `f"{v:g}"`: [`l7r_base::py_text::fmt_g`], a NaN named as Python names it (feature 449 T174, the size table's pixel
-// positions).
+// Python's `f"{v:g}"`: [`l7r_base::py_text::fmt_g`], a NaN named as Python names it.
 #[must_use]
 pub fn fmt_g(v: f64) -> String {
     if v.is_nan() {
@@ -166,8 +165,8 @@ pub fn fmt_g(v: f64) -> String {
     }
 }
 
-// Python's `f"{v:.{places}f}"`: Rust's fixed formatting (the exact binary value rounded half to even, a negative zero signed), a NaN
-// named as Python names it (feature 449 T175, every figure the audit's findings print).
+// Python's `f"{v:.{places}f}"`: Rust's fixed formatting (the exact binary value rounded half to even, a negative zero signed), a NaN named
+// as Python names it.
 #[must_use]
 pub fn fixed(v: f64, places: usize) -> String {
     if v.is_nan() {
@@ -197,18 +196,17 @@ pub fn grouped(v: f64) -> String {
     format!("{sign}{out}")
 }
 
-// Python's `(a + b) / 2` of two floats: the sum rounded, then halved - not `f64::midpoint`, which halves first where the sum would
-// overflow and so parts from it at the range's ends (feature 449 T175, the audit's middles of gaps and openings).
+// Python's `(a + b) / 2` of two floats: the sum rounded, then halved. Not `f64::midpoint`, which halves first where the sum would overflow
+// and so parts from it at the range's ends.
 #[must_use]
 #[expect(clippy::manual_midpoint, reason = "Python's arithmetic, in its order")]
 pub fn half_sum(a: f64, b: f64) -> f64 {
     (a + b) / 2.0
 }
 
-// Python's `x ** 0.5` of a float: libm's `pow`, which differs from a square root in the last place about once in a thousand (observed
-// 2026-11-17, method: 6,970 floats through `CPython` 3.14.4, six differing, scratchpad `t175/a/pow_half_probe.py`) - the exponent passed through
-// `black_box` so the compiler cannot fold the call into `sqrt` (LLVM does for a constant 0.5). A negative base is no figure the audit
-// squares, and reads NaN where Python made a complex number.
+// Python's `x ** 0.5` of a float: libm's `pow`, which differs from a square root in the last place about once in a thousand floats. The
+// exponent is passed through `black_box` so that the compiler cannot fold the call into `sqrt`, as LLVM does for a constant 0.5. A
+// negative base reads NaN, where Python makes a complex number; the audit never has one.
 #[must_use]
 pub fn pow_half(x: f64) -> f64 {
     x.powf(std::hint::black_box(0.5))
@@ -228,7 +226,7 @@ pub fn modulo(a: f64, b: f64) -> f64 {
 }
 
 // Python's `round(x, n)`: the exact binary value rounded half to even at `n` places (Rust's fixed formatting rounds the same way), read
-// back as the nearest float, as `CPython`'s correctly rounded `round` returns it (feature 449 T174, the size table's feet).
+// back as the nearest float, as `CPython`'s correctly rounded `round` returns it.
 #[must_use]
 pub fn round_to(x: f64, n: usize) -> f64 {
     format!("{x:.n$}").parse().unwrap_or(x)
@@ -258,8 +256,8 @@ pub fn round_int(x: f64) -> Result<f64, Error> {
 // Python's `int(x)` of a float, as an index: toward zero.
 //
 // # Errors
-// An infinity or a NaN, as Python's; a whole number past `i64`, which Python held and then could not allocate a grid of
-// (its `MemoryError`).
+// An infinity or a NaN, as Python's; a whole number past `i64`, refused as a `MemoryError`: Python can hold such a number but not a grid
+// of that size.
 #[expect(
     clippy::cast_possible_truncation,
     reason = "the value is whole and inside i64's range, checked first"
@@ -275,7 +273,7 @@ pub fn int(x: f64) -> Result<i64, Error> {
     Ok(t as i64)
 }
 
-// Python's `math.floor(x)` of a float, as an index (feature 449 T150, the page's merge cells and raster tiles).
+// Python's `math.floor(x)` of a float, as an index.
 //
 // # Errors
 // As [`int`]: an infinity or a NaN, as Python's.

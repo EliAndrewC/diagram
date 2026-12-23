@@ -1,5 +1,5 @@
-// 499 T38: the task program's verbs reach the task crate's door, and its lane is `l7r-gate`'s, asked through the launcher - each step
-// a verb owes asked, with its input, and no step asked where the lane would pass the reply on unchanged.
+// The task program's verbs reach the task crate's door, and its lane is `l7r-gate`'s, asked through the launcher - each step a verb owes
+// asked, with its input, and no step asked where the lane would pass the reply on unchanged.
 
 use std::path::Path;
 

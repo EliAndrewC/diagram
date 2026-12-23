@@ -1,14 +1,13 @@
-// The join (497 T51's `tell.py`): each pool tree's one-crate `build` and `check` joined to the `slot-tell` line that told it - the
-// last such telling among the six lines before it and the two after - by its telling and the crates it compiled; then the builds
-// told wide that compiled one crate, by the reasons their `wide` field names and its first entry, and the told-short builds that
-// compiled more than one.
+// The join: each pool tree's one-crate `build` and `check` joined to the `slot-tell` line that told it - the last such telling among the
+// six lines before it and the two after - by its telling and the crates it compiled; then the builds told wide that compiled one crate,
+// by the reasons their `wide` field names and by its first entry, and the told-short builds that compiled more than one.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
 use super::{compiled, secs, stamp, tells, waited, Line, Tally, Trees};
 
-// The told-wide-on-its-sources-moved builds listed (`tell.py`'s first 12).
+// How many are listed of the builds told wide that compiled one crate and whose first reason is that a dependency's sources moved.
 // PROCESS: NONE (a measurement's listing length)
 const SOURCES_LISTED: usize = 12;
 
@@ -70,7 +69,7 @@ impl Join {
         }
     }
 
-    // A build told wide that compiled one crate: why its wide field says.
+    // A build told wide that compiled one crate, by the reasons its `wide` field gives.
     fn wide_one(&mut self, tree: &str, r: &Line, tell: &Line, wait: f64) {
         let w = &tell.wide;
         let Some(f0) = w.first() else {

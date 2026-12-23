@@ -1,7 +1,5 @@
-// A HAND-DRAWN SHEET'S READING (feature 449 T151, `l7r/diagram/labels/hand_sheet.py`'s reader ported): [`hand_sheet`] reads a building
-// map's drawn shapes and captions, which the caption placer rebuilt from its derivation (T202, [`crate::caption_place`]) seats. The old
-// placer ported from `l7r/diagram/labels/` (its search, obstacle index, geometry, layout and standard) was deleted by T202; the Python
-// package stays for `compound.py`'s two generated sheets until step 3b.
+// A hand-drawn sheet's reading: [`hand_sheet`] reads a building map's drawn shapes and captions, which the caption placer
+// ([`crate::caption_place`]) then seats.
 //
 // Research: the sheet reader's modules - NONE: the package's index, deciding nothing
 

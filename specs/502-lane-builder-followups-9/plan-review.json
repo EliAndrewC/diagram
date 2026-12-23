@@ -886,6 +886,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T67 (a promotion stood behind an older staging tip's tool build on 2026-12-22)": {
+   "sha256": "8ab3ce5f9bf1325f0bf0ec8af232bc210360590118ecac95a1966a13c74671a5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Approach (checklist part A)": {
+   "sha256": "46a66323c2adb6ee29f678f9d5ab8901ac05587d49bdcfb7d043ced20d4b9dad",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "12fbceb2f4774d8f08e06455cca3d3169d6162fd36aff8648290a8560c2d4f30",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2210,6 +2228,61 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "Physically impossible before the change has landed and been used for a day; the plan says so rather than putting the bench runs in its place."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T67 (a promotion stood behind an older staging tip's tool build on 2026-12-22)",
+    "### T67 Approach (checklist part A)",
+    "### T67 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T67-1",
+     "summary": "Staging's build in line takes a marked waiter's mark (asked again as critical) or gives up its place",
+     "class": "within",
+     "why": "The task line names both: the build in line takes the waiter's mark or gives up its lock."
+    },
+    {
+     "id": "T67-2",
+     "summary": "A marked run that finds an older tip already compiling builds its own, at the cost of one more compile",
+     "class": "within",
+     "why": "The task line: a marked waiter's own build runs at once; the promotion never waits behind an older tip's build."
+    },
+    {
+     "id": "T67-3",
+     "summary": "A build in line whose tip staging has passed starts over, at the tip a marked run waits for first, else staging's newer tip",
+     "class": "within",
+     "why": "The task line's last sentence; putting the marked run's tip first serves the promotion the task is for."
+    },
+    {
+     "id": "T67-4",
+     "summary": "The build in line does not start over where a tree still waits for its present tip",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line states the start-over without a condition. Its purpose is that no promotion waits behind an older tip's build, and that holds here: a marked waiter gives the build its mark, and builds its own if the older tip is compiling. Starting over would take the build from a tree that is waiting for exactly that tip, so the tip is not one nobody needs, and would make a new wait of the kind the task removes."
+    },
+    {
+     "id": "T67-5",
+     "summary": "A look that a waiter runs itself ends at its own tip",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from T67-4: here the builder is the waiter. Carrying it on to a newer tip would hold it, a promotion included, behind a build it does not need, which is the wait the task exists to end."
+    },
+    {
+     "id": "T67-6",
+     "summary": "Develop's refresh and the store's wait on another tree's compile of the same code are left as they are",
+     "class": "within",
+     "why": "The task is about a build of an older staging tip standing in line without the mark. The refresh is already critical, and the store's wait is on a running compile of the same code, not on a place in line or an older tip."
+    },
+    {
+     "id": "T67-7",
+     "summary": "Shown by new suite cases with every common token held, and by a falsifier read after landing; no live figure before landing",
+     "class": "within",
+     "why": "Neither the task line nor the spec asks for a live measurement before landing."
     }
    ]
   }

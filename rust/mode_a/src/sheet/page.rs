@@ -1,12 +1,9 @@
-// A hand-drawn sheet as an interactive page: the SVG's own `data-kind` tags are the class side list (`interactive/sheet.py`'s page half,
-// feature 262; ported by feature 449 T150, the engine port's step 2; since its part B the six pool generators' pages are written here, by
-// `l7r-mode-a sheet-page` ([`cli`]), and the Python's page half is deleted).
+// A building map's sheet as an interactive page: the SVG's own `data-kind` tags say which class each piece belongs to.
 //
-// The GM, 2026-09-26: *"the main important thing is that the labels and the features on the building diagram for each magistracy have a
-// common source, such that changing that source in one place is enough to change it downstream."* A subtree with no differently-tagged
-// descendant is one piece, verbatim; a group holding one is descended into and each piece emitted inside COPIES of its ancestors' opening
-// tags, so a `transform` or an inherited `fill` still applies, in the sheet's paint order. A part lights with what it is part of (feature
-// 264): each piece carries the kinds of its tagged ancestors and any `data-part-of`.
+// The labels and the features of a sheet have one source, the sheet itself, so that a change there is enough to change the page. A subtree
+// with no tagged descendant is one piece, verbatim. A group holding one is descended into, and each piece is emitted inside COPIES of its
+// ancestors' opening tags, so that a `transform` or an inherited `fill` still applies, in the sheet's paint order. A part lights with what
+// it is part of: each piece carries the kinds of its tagged ancestors and any `data-part-of`.
 //
 // Research:
 //     the sheet's pieces - NONE: the sheet's own bytes regrouped by their tags, deciding nothing about a building
@@ -27,10 +24,10 @@ use crate::tags::{ClsTag, NOT_HIGHLIGHTED};
 
 static ID: LazyLock<Regex> = LazyLock::new(|| py(r#"\sid="[^"]*""#));
 
-// One piece of the page: its drawn string, its kind, and the kinds it is a part of (`sheet.Piece`).
+// One piece of the page: its drawn string, its kind, and the kinds it is a part of.
 pub type Piece = (String, ClsTag, Vec<String>);
 
-// Whether any descendant carries a kind of its own - the one reason to descend rather than emit whole (`Node.tagged_below`).
+// Whether any descendant carries a kind of its own, the one reason to descend rather than emit whole.
 fn tagged_below(node: &Node<'_>) -> bool {
     node.children
         .iter()
@@ -41,7 +38,7 @@ fn tag(kind: Option<&str>) -> ClsTag {
     kind.map_or(ClsTag::Unruled, ClsTag::key)
 }
 
-// The kinds a piece of `kind` is a part of: every distinct kind of its lineage but its own and the ruling (`sheet._within`).
+// The kinds a piece of `kind` is a part of: every distinct kind of its lineage but its own and the not-highlighted one.
 fn within(kind: Option<&str>, lineage: &[String]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for k in lineage {
@@ -52,8 +49,8 @@ fn within(kind: Option<&str>, lineage: &[String]) -> Vec<String> {
     out
 }
 
-// `s` inside copies of its ancestors' opening tags; an ancestor's `id` rides on its FIRST copy only, so the page never carries an id
-// twice because of the reader (`sheet._wrapped`).
+// `s` inside copies of its ancestors' opening tags; an ancestor's `id` rides on its FIRST copy only, so that the copying never puts one id
+// on the page twice.
 fn wrapped(s: &str, chain: &[&Node<'_>], seen: &mut HashSet<String>) -> String {
     let mut out = String::new();
     for a in chain {
@@ -75,7 +72,7 @@ fn wrapped(s: &str, chain: &[&Node<'_>], seen: &mut HashSet<String>) -> String {
     out
 }
 
-// (fragment, kind, part of) for `node` in document order (`sheet._walk`).
+// (fragment, kind, part of) for `node` in document order.
 fn walk<'a>(
     node: &'a Node<'a>,
     chain: &mut Vec<&'a Node<'a>>,
@@ -125,8 +122,8 @@ fn walk<'a>(
     ));
 }
 
-// The sheet as the page's pieces in paint order (`sheet.pieces`): the `<svg>` opening tag first and its closing last, both ruled
-// not-highlighted - the page reads the viewBox from the first and inserts its layers before the one holding `</svg>`.
+// The sheet as the page's pieces in paint order: the `<svg>` opening tag first and its closing last, both ruled not-highlighted, since the
+// page reads the viewBox from the first and inserts its layers before the one holding `</svg>`.
 //
 // # Errors
 // The reader's refusal of a sheet that does not balance.
@@ -149,8 +146,7 @@ pub fn pieces(svg: &str) -> Result<Vec<Piece>, Error> {
     Ok(out)
 }
 
-// What a sheet's tags amount to (`sheet.Census`): drawn elements per kind, the ink with no kind (capped), and the kinds the registry
-// does not know.
+// What a sheet's tags amount to: drawn elements per kind, the ink with no kind (capped), and the kinds the registry does not know.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Census {
     pub counts: Vec<(String, i64)>,
@@ -158,7 +154,7 @@ pub struct Census {
     pub unregistered: Vec<String>,
 }
 
-// The completeness facts the pool holds every sheet to (`sheet.census`, spec FR-006).
+// The completeness facts that every sheet of the pool is held to.
 //
 // # Errors
 // [`pieces`]'s.
@@ -191,7 +187,7 @@ pub fn py_title(text: &str) -> String {
     out
 }
 
-// `ochiba-magistracy.svg` -> `Ochiba Magistracy`: the page's browser-tab title (`sheet.title_of`); the sheet's own title is drawn.
+// `ochiba-magistracy.svg` -> `Ochiba Magistracy`: the page's browser-tab title; the sheet's own title is drawn.
 #[must_use]
 pub fn title_of(path: &str) -> String {
     let base = path.rsplit('/').next().unwrap_or(path);
@@ -199,11 +195,11 @@ pub fn title_of(path: &str) -> String {
     py_title(&stem.replace('-', " "))
 }
 
-// `<map>.html` beside `<map>.svg` (or in `out`, the map's notes still read beside the sheet: the generation cache's staging folder, feature
-// 449 T221), from the sheet's own tags, and the sheet's census for the caller to report (`sheet.write_sheet_page`).
-// `with_raster` defaults to the render condition (no picture under `DIAGRAM_SKIP_RENDER=1`, feature 208); `svg` is the sheet's text when
-// it is not the file's (a hand sheet's captions placed, feature 286). THE SHEET MARKS ITSELF (the GM 2026-09-27: highlighted text became
-// unreadable): `data-sheet` keeps a sheet's lit text in the map's ink.
+// `<map>.html` written from the sheet's own tags, and the sheet's census for the caller to report. The page goes beside `<map>.svg`, or in
+// `out`, the generation cache's staging folder, with the map's notes still read beside the sheet. `with_raster` defaults to the render
+// condition (no picture under `DIAGRAM_SKIP_RENDER=1`). `svg` is the sheet's text when it is not the file's, as when a hand sheet's
+// captions have been placed. The page's `<svg>` is marked `data-sheet`, which keeps a sheet's lit text in the map's ink: lit in the
+// highlight color, it could not be read.
 //
 // # Errors
 // The sheet unreadable or refused, or the page's refusals.

@@ -1,16 +1,14 @@
-// THE SLOT TELLING OF ONE-CRATE BUILDS AND CHECKS, READ FROM THE EVENT LOGS (499 T46, promoting 497 T51's
-// `docs/records/measurements/2026-12-20/497-t51-wide-after/tell.py` and 497 T46's
-// `docs/records/measurements/2026-12-20/497-t46-wide-telling/why.py`, after 461 T211's `t582-why.py`): `make slot-tell [FROM=] [TO=]
-// [REPLAY=1]`.
+// `make slot-tell [FROM=] [TO=] [REPLAY=1]`: how the pool trees' one-crate builds and checks were told, read from the event logs. Before
+// such a build starts, `rust/gate/crates/rustc/src/rustc/kept/alone.rs` tells whether it will compile its one crate alone (the small
+// lane), nothing (no slot), or more (told wide: a wide slot, which it may wait for), and logs that as a `slot-tell` line. The first two
+// are counted here as told short. Builds told wide that then compiled one crate waited for a wide slot they did not need; this counts
+// them and says why.
 //
-// WHY: 497 T46 and T51 each read why `rustc/kept/alone.rs` told a one-crate build wide (its `slot-tell` line) with a script over the
-// logs; the next reading of the telling runs one command.
-//
-// - The join (`join.rs`, `tell.py`): each pool tree's one-crate `build` and `check` `Phase` line joined to the `slot-tell` line that
-//   told it, counted by its telling and the crates it compiled with the minutes it waited for a slot, and the told-wide-compiled-one
-//   by the reasons its `wide` field names.
-// - The replay (`replay.rs`, `why.py`; `--replay`): the telling replayed over the same lines, each tree's contents read from its reflog
-//   (`contents.rs`), as it was told before 497 T46 and by 497 T46's rule.
+// - The join (`join.rs`): each pool tree's one-crate `build` and `check` `Phase` line joined to the `slot-tell` line that told it, counted
+//   by its telling and the crates it compiled, with the minutes it waited for a slot; and those told wide that compiled one crate, by
+//   the reasons their `wide` field names.
+// - The replay (`replay.rs`; `--replay`): the telling replayed over the same lines by two rules, each tree's contents read from its
+//   reflog (`contents.rs`), to compare what each rule would have told.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -30,13 +28,13 @@ pub mod replay;
 
 const USAGE: &str =
     "usage: l7r-gate measure slot-tell --common <git common dir> [--from ISO] [--to ISO] [--replay]\n";
-// The window when no `--from` is given: the day before `--to`; a log last written a day before the window is not read (`tell.py`'s).
+// The window when no `--from` is given: the day before `--to`. A log last written more than a day before the window is not read.
 const DAY: f64 = 86_400.0;
-// The steps read: the telling, what it told, the waits and the pre-warm's builds (the replay's alone).
+// The steps read: the telling, the builds and checks it told, their waits, and the pre-warm's builds (which only the replay uses).
 const STEPS: [&str; 5] = ["slot-tell", "build", "check", "slot-wait", "prewarm"];
 
 // One `Phase` line of a pool tree: its step, `t0` as written, its span in epoch seconds, its exit code, the crates it compiled, the
-// crates it was for, its `wide` field (why it was told wide, 497 T46) and the make that asked it.
+// crates it was for, its `wide` field (why it was told wide) and the make that asked it.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Line {
     pub step: String,

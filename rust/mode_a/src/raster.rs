@@ -1,19 +1,13 @@
-// The low-zoom RASTER of the page and the CLASS ID MAP that answers the pointer while it shows (`interactive/raster.py`, feature 200;
-// ported by feature 449 T150, the engine port's step 2, the Python deleted by its part B with `picture_diff` and `page_lit`, now
-// `diagnostics/`).
+// The low-zoom PICTURE of the page, and the CLASS ID MAP that answers the pointer while it shows.
 //
-// THE GM, 2026-09-07: "all of the above feel slow, so please proceed with the hybrid approach". Below a screen scale the page shows ONE
-// IMAGE of the whole picture, rendered by resvg (the PNG's renderer) at [`RASTER_R`] px per map px, and the lit class alone drawn as
-// vector above it; hidden groups cannot answer the pointer, so a second render, the ID MAP, paints every class one flat color (its hit
-// geometry included, every opacity stripped, no anti-aliasing) and the page reads the class under the pointer from a canvas. The off-map
-// ink is dropped (specs/200 R2). Every number here is a rendering decision recorded in its spec with its measurement.
+// A page of vector ink alone is slow when the whole map is in view. So below a screen scale the page shows ONE IMAGE of the whole picture,
+// rendered by resvg (the renderer of the maps' PNGs) at [`RASTER_R`] px per map px, and the lit class alone drawn as vector above it.
+// Hidden groups cannot answer the pointer, so a second render, the ID MAP, paints every class one flat color (its hit geometry included,
+// every opacity stripped, no anti-aliasing), and the page reads the class under the pointer from a canvas. The ink that lies off the map
+// is dropped.
 //
-// THE RENDERER IS THE `resvg` CRATE IN PROCESS (feature 449 T150; FR-001's phase-4 paragraph, `ask:449-phase4-slices` Q7 as amended by
-// `ask:449-engine-order`), pinned to the version of the binary the Python ran and driven as that binary drove it ([`render`]): the
-// documents handed to it are built here byte for byte as the Python built them, and its PNGs were the binary's byte for byte on every
-// render of the six pool pages and part A's cases (39 renders, 2026-11-18), so the id map is the Python's (its colors answer the pointer).
-// The picture's tiles are pasted and encoded as a JPEG by [`encode`] in process, where the Python ran a PIL child - the one step whose
-// pixels differ, every channel within one level on the six pool pages' 13 pictures (part A's lockstep, 2026-11-18).
+// The renderer is the `resvg` crate in process ([`render`]). The documents handed to it are built here, and the picture's tiles are pasted
+// and encoded as a JPEG by [`encode`].
 //
 // Research:
 //     raster plumbing - NONE: tiling, the off-map drop, the id map's documents and encoding, each picture setting a CONVENTION claimed beside it
@@ -34,46 +28,45 @@ pub mod render;
 
 pub use docs::{assemble_offmap, drop_offmap, prepare_doc, prepare_offmap, tile_doc, Part};
 
-// Px per map px of the picture: feature 223 set it to 2 (the GM 2026-09-11, on feature 222's pattern - make it, look, reverse it in one
-// line if bad), 44% of the pixels of 3 for the render, the decode, the JPEG and the page's bytes; a DPR-2 reader's opening view is the
-// priced cost (spec 223 D3).
+// Px per map px of the picture. A value of 2 has 44% of the pixels of 3, for the render, the decode, the JPEG and the page's bytes. The
+// cost: on a screen with two pixels to each CSS pixel, the opening view of a large map is already past the scale at which the page changes
+// to vector ink, so that reader starts on the slow page.
 //
 // Research: the picture's resolution - CONVENTION: 2 px per map px, chosen for the render and page size (specs/223 research R2); to reverse, 3.0
 pub const RASTER_R: f64 = 2.0;
-// THE PICTURE IS A LOSSY JPEG (feature 222, the GM 2026-09-11: "I am willing to at least try the lossy JPEG compression for the final
-// image if that seems like it will gain us about four seconds"): quality 90, 4:4:4 so a thin colored stroke keeps its chroma.
+// The picture is a lossy JPEG, which is quicker than a lossless image: quality 90, and 4:4:4 so that a thin colored stroke keeps its
+// chroma.
 //
 // Research: the picture's encoding - CONVENTION: a JPEG at quality 90 with no chroma subsampling, the GM's choice for speed over a lossless WebP (specs/222 research R1)
 pub const PICTURE_QUALITY: u8 = 90;
-// The picture's format, as PIL named it.
-//
 // Research: the picture's encoding - CONVENTION: a JPEG, the GM's choice for speed (feature 222)
 pub const PICTURE_FORMAT: &str = "JPEG";
-// PIL's `subsampling=0`: 4:4:4, full chroma resolution on the map's thin colored strokes ([`encode::jpeg`] writes it so).
+// No chroma subsampling, 4:4:4: full chroma resolution on the map's thin colored strokes ([`encode::jpeg`] writes it so).
 //
 // Research: the picture's encoding - CONVENTION: no chroma subsampling, so a thin colored stroke keeps its color (feature 222)
 pub const PICTURE_SUBSAMPLING: u8 = 0;
-// The picture's media type.
 pub const PICTURE_MIME: &str = "image/jpeg";
-// THE PICTURE IS RENDERED IN TILES (feature 223): resvg is single-threaded and the cost is the pixel count, so the picture splits into the
-// smallest n x n grid of pixel-aligned tiles each under this many megapixels.
+// The picture is rendered in tiles: resvg is single-threaded and the cost is the pixel count, so the picture splits into the smallest n x
+// n grid of pixel-aligned tiles each under this many megapixels.
 //
 // Research: the picture's tiles - CONVENTION: tiles under 8 megapixels each, a hamlet at 2 x 2 and a city at 3 x 3 (specs/223 research R1)
 pub const TILE_MPX: f64 = 8.0;
-// AT MOST THREE TILES RENDER AT ONCE (feature 324: each tile's resvg parses the whole document, ~100 MB; three at once ~540 MB).
+// How many tiles render at once. Each render holds a parsed document of its own, so more at once means more memory; three was chosen by
+// measuring memory against time.
 //
 // Research: the tiles' concurrency - CONVENTION: three tiles at once, measured against memory and time (specs/324-render-memory research R2)
 pub const TILE_WORKERS: usize = 3;
-// AT MOST FOUR RESVG PROCESSES AT ONCE IN THIS PROCESS (feature 327: one shared cap over the tiles and the id map).
+// How many renders through [`Host::resvg_png`] run at once in this process: one cap shared by the tiles and the id map. A sheet's own PNG
+// does not pass through it.
 //
 // Research: the renders' concurrency - CONVENTION: four resvg processes at once in one process (specs/327-lean-site-fast-clip research R3)
 pub const RESVG_SLOTS: usize = 4;
-// How far past the viewBox an element may lie and still be kept - wider than any stroke width or blob radius the writer emits (spec 200 D6).
+// How far past the viewBox an element may lie and still be kept: wider than any stroke width or blob radius the writer emits.
 //
 // Research: the off-map margin - CONVENTION: 24 px past the viewBox, wider than any stroke or blob the writer emits, so nothing visible is dropped
 pub const OFFMAP_MARGIN: f64 = 24.0;
-// The id map's palette: class i paints red = ((i - 1) % 63 + 1) * 4 and green = ((i - 1) // 63) * 4 (feature 264: past 63, green counts
-// the rows), so a value one off the grid snaps back.
+// The id map's palette: class i paints red = ((i - 1) % 63 + 1) * 4 and green = ((i - 1) // 63) * 4, so a value that comes back from the
+// canvas one off the grid snaps back.
 //
 // Research: the id map's palette - CONVENTION: a step of 4 per class in red, rows of 63 in green, so a canvas round trip snaps back
 pub const PALETTE_STEP: i64 = 4;
@@ -83,11 +76,11 @@ pub const PALETTE_STEP: i64 = 4;
 pub const PALETTE_ROW: i64 = 255 / PALETTE_STEP;
 // Classes one page may hold.
 pub const PALETTE_MAX: i64 = PALETTE_ROW * (PALETTE_ROW + 1);
-// resvg names MS fonts for the generic families; 'serif' must be `DejaVu Serif` or every label changes face (`RESVG_FONT_ARGS`).
+// resvg names MS fonts for the generic families; 'serif' must be `DejaVu Serif` or every label changes face.
 //
 // Research: the renders' serif - CONVENTION: `DejaVu Serif` for resvg's serif family, the map PNG's own face
 pub const RESVG_FONT_ARGS: [&str; 2] = ["--serif-family", "DejaVu Serif"];
-// The widest raster a test may ask for while `DIAGRAM_SKIP_RENDER` is set (the deleted Python's `TEST_RENDER_PX`, feature 213).
+// The widest raster a test may ask for while `DIAGRAM_SKIP_RENDER` is set.
 pub const TEST_RENDER_PX: f64 = 1200.0;
 
 // A map's viewBox: x, y, width, height.
@@ -137,7 +130,7 @@ static WIDTH: LazyLock<Regex> = LazyLock::new(|| py(r#"width="([\d.]+)""#));
 // (x, y, w, h) from the page's `<svg>` open tag, or none when it carries none.
 //
 // # Errors
-// A figure `[\d.]+` took that the Python's `float()` refused.
+// A figure that `[\d.]+` takes and that is no number, such as `1.2.3`.
 pub fn viewbox_of(svg_open: &str) -> Result<Option<Viewbox>, Error> {
     let Some(c) = VIEWBOX.captures(svg_open).ok().flatten() else {
         return Ok(None);
@@ -146,7 +139,7 @@ pub fn viewbox_of(svg_open: &str) -> Result<Option<Viewbox>, Error> {
     Ok(Some((f(1)?, f(2)?, f(3)?, f(4)?)))
 }
 
-// The SVG less every `<text>` - what the PICTURE is rendered from (feature 201): text is never in the image and always the browser's.
+// The SVG less every `<text>`, which is what the PICTURE is rendered from: text is never in the image and always the browser's.
 //
 // Research: the picture carries no text - CONVENTION: every text stays the browser's, in both modes (feature 201)
 #[must_use]
@@ -154,7 +147,7 @@ pub fn without_text(svg_text: &str) -> String {
     TEXT.replace_all(svg_text, "").into_owned()
 }
 
-// Every class key on the page, in order of first appearance, unescaped (feature 262: `data-k` is written HTML-escaped).
+// Every class key on the page, in order of first appearance, unescaped, since `data-k` is written HTML-escaped.
 #[must_use]
 pub fn class_keys(svg_text: &str) -> Vec<String> {
     let mut keys: Vec<String> = Vec::new();
@@ -167,13 +160,13 @@ pub fn class_keys(svg_text: &str) -> Vec<String> {
     keys
 }
 
-// `regex.sub(f(m), text)`, a replacement built from each match's first group.
+// Each match of `re` replaced by what `f` makes of the match's first group.
 fn sub_with(re: &Regex, text: &str, f: impl Fn(&str) -> String) -> String {
     re.replace_all(text, |c: &fancy_regex::Captures| f(&c[1]))
         .into_owned()
 }
 
-// One class group painted flat in `c`, its HIT GEOMETRY painted as the DOM would hit it (`raster._recolor_group`).
+// One class group painted flat in `c`, its HIT GEOMETRY painted as the page would hit it.
 //
 // Research: the id map's paint - CONVENTION: each class flat in its palette color, its hit regions and widened copies painted as the page hits them
 #[must_use]
@@ -199,7 +192,7 @@ pub fn recolor_group(text: &str, c: &str) -> String {
     text.replacen('>', &format!(" fill=\"{c}\">"), 1)
 }
 
-// Text OUTSIDE every class group with its paints removed: nothing there may answer the pointer (`raster._unpaint`).
+// Text OUTSIDE every class group with its paints removed: nothing there may answer the pointer.
 //
 // Research: nothing outside a class answers - CONVENTION: the ink outside every class group is painted none in the id map
 #[must_use]
@@ -210,11 +203,11 @@ pub fn unpaint(text: &str) -> String {
         .into_owned()
 }
 
-// The id map's document and palette (`raster.id_map`'s text half): every class group recolored flat, the ink outside them unpainted,
-// every opacity stripped, crisp edges asked for.
+// The id map's document and palette: every class group recolored flat, the ink outside them unpainted, every opacity stripped, crisp edges
+// asked for.
 //
 // # Errors
-// More classes than the palette holds (the Python's `ValueError`), or a class group never closed (its `AssertionError`).
+// More classes than the palette holds, a class group never closed, or a class that `keys` does not name.
 pub fn id_map_doc(
     svg_text: &str,
     keys: &[String],
@@ -268,8 +261,8 @@ pub fn id_map_doc(
     ))
 }
 
-// The id map's resvg arguments: zoom 1, crisp edges, and (feature 264) a building map's text unblended, so a label never answers as its
-// neighbor in the palette - `crisp_text`, given only for a sheet's page.
+// The id map's resvg arguments: zoom 1 and crisp edges. With `crisp_text`, given only for a building map's page, its text is unblended
+// too, so that a label never answers as its neighbor in the palette.
 //
 // Research: the id map's crisp text - CONVENTION: a sheet's labels drawn unblended so a label never answers as its neighbor in the palette (feature 264); a hamlet's id map unchanged
 #[must_use]
@@ -284,7 +277,7 @@ pub fn id_map_args(crisp_text: bool) -> Vec<String> {
     args
 }
 
-// (the id map as PNG at 1 px per map px, {palette key: class key}) (`raster.id_map`).
+// (the id map as PNG at 1 px per map px, {palette key: class key}).
 //
 // # Errors
 // [`id_map_doc`]'s refusals, or the render's.
@@ -301,7 +294,7 @@ pub fn id_map(
 // The tiles per axis for a picture of `vb` at `r` px per map px - the smallest n with each tile under [`TILE_MPX`].
 //
 // # Errors
-// A viewBox whose area is no finite number (`math.ceil`'s refusal).
+// A viewBox whose area is negative or no finite number.
 pub fn tile_count(vb: Viewbox, r: f64) -> Result<i64, Error> {
     let area = vb.2 * r * vb.3 * r / (TILE_MPX * 1e6);
     if area < 0.0 {
@@ -365,8 +358,8 @@ pub fn picture_args(r: f64) -> Vec<String> {
     args
 }
 
-// The whole picture at `r` px per map px as a JPEG (`raster.picture`), rendered as `tiles` x `tiles` pixel-aligned tiles at most
-// [`TILE_WORKERS`] at once (none picks the count from the area; a fractional `r` renders single, never with a seam).
+// The whole picture at `r` px per map px as a JPEG, rendered as `tiles` x `tiles` pixel-aligned tiles at most [`TILE_WORKERS`] at once
+// (none picks the count from the area; a fractional `r` renders single, never with a seam).
 //
 // # Errors
 // The render's or the encode's.
@@ -409,7 +402,7 @@ pub fn picture(host: &Host, svg_text: &str, r: f64, tiles: Option<i64>) -> Resul
         .into_inner()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     rendered.sort_by_key(|(k, _)| *k);
-    // every tile's result taken in order before any is judged, as the Python's list of results was: a failed render raises first
+    // judged in the tiles' order, so that the error raised does not depend on which render finished first
     let results: Vec<Vec<u8>> = rendered
         .into_iter()
         .map(|(_, png)| png)
@@ -433,17 +426,16 @@ pub type IdMap = (Vec<u8>, Vec<(String, String)>);
 // One tile's render, by its place in the grid.
 type TileRender = (usize, Result<Vec<u8>, Error>);
 
-// The names of the variables a render reads: the test-render switch. (The roll census's, which a render appended a line to, left with the
-// census's Python writer and its last reader, feature 449 T221: nothing has opened a census since the Python gate's pytest left, T213.)
+// The environment variables a render reads: the test-render switch.
 pub const HOST_VARS: [&str; 1] = ["DIAGRAM_SKIP_RENDER"];
 
-// What a render reads of its host: [`HOST_VARS`] as they stand - handed in, so a test states its host rather than changing the process's.
-// (The `resvg` program the Python looked up on the PATH is gone: the renderer is the crate, feature 449 T150.)
+// What a render reads of its host: [`HOST_VARS`] as they stand, handed in so that a test states its host rather than changing the
+// process's.
 #[derive(Debug, Clone, Default)]
 pub struct Host {
     pub vars: Vec<(String, String)>,
-    // Where a caller that asks keeps every render: the document's and the PNG's sha256 and the arguments - how the crate's lockstep holds
-    // each document handed to resvg to the Python's, so equal documents through the one binary are equal images.
+    // Where a caller that asks keeps every render: the document's and the PNG's sha256 and the arguments. `page/held/call.rs` compares
+    // renders by it, without keeping the images.
     pub log: Option<std::sync::Arc<Mutex<Vec<Rendered>>>>,
 }
 
@@ -466,7 +458,6 @@ impl Host {
         }
     }
 
-    // A variable's value, as `os.environ.get`.
     #[must_use]
     pub fn var(&self, name: &str) -> Option<&str> {
         self.vars
@@ -475,11 +466,11 @@ impl Host {
             .map(|(_, v)| v.as_str())
     }
 
-    // The render guard (feature 213, the deleted Python's `refuse_render_in_a_test`): a raster wider than [`TEST_RENDER_PX`] while `DIAGRAM_SKIP_RENDER` is set is refused where it
-    // would be spawned (GM 2026-09-12: *"they keep getting added back in because we just forget and then don't notice"*).
+    // The render guard: a raster wider than [`TEST_RENDER_PX`] while `DIAGRAM_SKIP_RENDER` is set is refused here, where it would be
+    // drawn, because a test that renders a whole image is easily added and not noticed.
     //
     // # Errors
-    // That raster, a `RenderedInATest` (its Python module's name left with the module, feature 449 T221).
+    // That raster, as a `RenderedInATest`.
     //
     // Research: the render guard - NONE: test-suite bookkeeping, no map decision
     pub fn refuse_render_in_a_test(&self, what: &str, px: f64) -> Result<(), Error> {
@@ -503,7 +494,7 @@ impl Host {
         ))
     }
 
-    // The size a render asks for: the largest `--width`, or `--zoom` times the document's own width (`resvg_png`'s probe).
+    // The size a render asks for: the largest `--width`, or `--zoom` times the document's own width.
     fn asked_px(doc: &str, args: &[String]) -> Result<f64, Error> {
         let mut px = 0.0;
         for (i, a) in args.iter().enumerate() {
@@ -522,8 +513,7 @@ impl Host {
         Ok(px)
     }
 
-    // `doc` rendered by resvg with `args`, as PNG bytes (`raster.resvg_png`); at most [`RESVG_SLOTS`] at once - the memory bound the
-    // Python's processes kept, held for the renders now in this one.
+    // `doc` rendered by resvg with `args`, as PNG bytes; at most [`RESVG_SLOTS`] at once, which bounds the memory.
     //
     // # Errors
     // [`Host::refuse_render_in_a_test`]'s refusal, a size argument that is no number, or a render that failed.

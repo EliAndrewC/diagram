@@ -1,7 +1,7 @@
-// THE GATE'S PROGRAM FOR THE TASK VERBS (499 T38, step 2 of the split 499 T31 measured): `l7r-gate-task`, the task crate's verbs
-// through its lane door (499 T37, `l7r_gate_task::lane_door`). Its verbs ([`VERBS`]) are `scripts/gates/l7r-gate.sh`'s `task` arm of
-// `gate_program`, which hands each here. This program holds no lane crate: the lane's steps are asked of `l7r-gate` ([`Remote`],
-// `l7r_gate_program::lane_ask`), and `l7r-gate` answers the same verbs through [`dispatch_with`] with the lane in process.
+// `l7r-gate-task`, the gate's program for the task verbs: the task crate's verbs through its lane door (`l7r_gate_task::lane_door`). Its
+// verbs ([`VERBS`]) are the `task` arms of `gate_program` in `scripts/gates/l7r-gate.sh`, which hands each here. This program holds no lane
+// crate: the lane's steps are asked of `l7r-gate` ([`Remote`], `l7r_gate_program::lane_ask`), and `l7r-gate` answers the same verbs
+// through [`dispatch_with`] with the lane in process.
 
 use std::path::{Path, PathBuf};
 
@@ -13,8 +13,8 @@ use serde_json::json;
 // The program's name, its `[[bin]]`.
 pub const NAME: &str = "l7r-gate-task";
 
-// The verbs this program answers: `scripts/gates/l7r-gate.sh`'s `task` arm, word for word (`rust/gate/src/lib.rs`'s test holds the
-// two equal).
+// The verbs this program answers: those of the `task` arms of `gate_program` in `scripts/gates/l7r-gate.sh` (`rust/gate/src/tests.rs`
+// holds the two equal).
 pub const VERBS: &[&str] = &[
     "task-start",
     "task-unstart",

@@ -1,4 +1,4 @@
-// The compound generator's parts tests (feature 449 T152): each part's rule and each refusal on a small program - the bath, the wells and
+// The compound generator's parts tests: each part's rule and each refusal on a small program - the bath, the wells and
 // their rolls, the tubs, the privies, the board, the shrine's tree, the practice ground's gear, the roji, the garden's sun, the size
 // sweep, the knobs and the command (the open ground's void and cart route are `gen_tests_ground.rs`'s, the drawing tests `gen_tests_draw.rs`'s).
 //
@@ -137,9 +137,8 @@ fn each_well_by_its_use_and_its_gear_rolled() {
         .contains("no room for the stables' well"));
 }
 
-// The stables' well stands before their court face within the face's own span (449 T384: seated from 4 ft past the face's west end, the
-// county example's stables' well stood over the lane's mouth beside them, so a leader down the lane to the servants' privy met it); a
-// stable entered at its gable, its court face clear.
+// The stables' well stands before their court face within the face's own span: past the face's end it would stand over the mouth of the
+// lane beside them. The stable here is entered at its gable, so its court face is clear.
 #[test]
 fn the_stables_well_stands_within_its_court_face() {
     let stables = b(
@@ -502,7 +501,7 @@ fn a_kitchen_garden_wants_its_sun() {
     // in the open, nothing standing south of it: six hours and more
     garden_sun(&prog(bed), &laid(&prog(bed)), &Seated::default()).unwrap();
     // a 20 x 10 ft building 22.5 ft south of the bed: its 20 ft ridge throws 21 ft at noon and its longer morning and afternoon shadows
-    // fall aside, so the bed keeps more than half its ground lit for six hours - counted, not ruled by a strip (0109's six hours)
+    // fall aside, so the bed keeps more than half its ground lit for six hours (0109)
     let p = with(
         &[b(
             "shade",
@@ -671,7 +670,7 @@ fn the_command_draws_a_spec_whole_or_refuses_it() {
             )
     );
     assert!(dir.path().join("t.png").exists());
-    // `--out DIR` (feature 449 T221): the sheet and its page drawn there, the spec's folder left as it was
+    // `--out DIR`: the sheet and its page drawn there, the spec's folder left as it was
     let staged = dir.path().join("staged");
     std::fs::create_dir(&staged).unwrap();
     let to = staged.to_string_lossy().into_owned();
@@ -698,9 +697,8 @@ fn the_command_draws_a_spec_whole_or_refuses_it() {
     assert_eq!(super::cli::run(&[], &tree, &skip, &known).code, 2);
 }
 
-// The rest of each rule's branches: a sheet with no parts written; the divider's first building beside a blocked middle; an ell toward
-// the middle from either side; a gate's approach and another door's step in the way; the bath's tub on a column kitchen; the rack's
-// ground without its rack; and a sheet the command cannot write.
+// Branches the other tests leave: a sheet with no parts written; the divider's first building beside a blocked middle; and an ell toward
+// the middle from either side.
 #[test]
 fn each_rules_other_branches_hold() {
     let p = prog("");

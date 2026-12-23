@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T06:44:52+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588299/R0000051/full/2400,/0/default.jpg",
+ "first": "7c/7c52cd16ee14/20261223T064449Z",
+ "gm_copies": [],
+ "keys": [
+  "sanjusangendo-8-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "7c/7c52cd16ee14/20261223T064449Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "b74dc5a4bce7d9a757cb05c9e35625ca542ab225d0c91c7625de73542222901f",
+ "url": "https://dl.ndl.go.jp/api/iiif/2588299/R0000051/full/2400,/0/default.jpg"
+}

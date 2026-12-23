@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T02:37:37+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587637/R0000011/full/2400,/0/default.jpg",
+ "first": "6d/6d65da11d08b/20261223T023734Z",
+ "gm_copies": [],
+ "keys": [
+  "ryodame-fushin-3-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "6d/6d65da11d08b/20261223T023734Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "65621d89775a29b806dfd840a813cc2fa70de61aa9d8f1bbe208546541d48831",
+ "url": "https://dl.ndl.go.jp/api/iiif/2587637/R0000011/full/2400,/0/default.jpg"
+}
