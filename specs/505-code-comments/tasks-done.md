@@ -6,6 +6,9 @@
 - [x] T02 [kind: docs/tooling] (waits: T01 lands) the coordinating session's own, never a builder's: the GM is shown the trial's examples (specs/505-code-comments/trial-examples.md) and answers; his words go into request.md, a rule he changes into the spec first and the trial's files made to follow it, and this box is ticked only once he has said to go on and, where he changed a rule, the changed spec is FAITHFUL and the trial's files follow it, landed, since every phase 2 task waits on it (plan D1)
       research: rendering
       verify: DONE. the GM's go-ahead of 2026-12-22 is in request.md; the trial's thirteen examples read and judged to read well (1 to 9 the session, 10 to 13 the amending agent), no rule changed; the amended spec FAITHFUL at round 4, the plan accepted by the round arbiter (ask:505-plan-round-6)
+- [x] T03 [kind: docs/tooling] the comments of rust/gate/crates/archive made to follow the comment standard of spec 505, comments alone: row T03 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
 - [x] T04 [kind: docs/tooling] the comments of rust/gate/crates/pool made to follow the comment standard of spec 505, comments alone: row T04 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

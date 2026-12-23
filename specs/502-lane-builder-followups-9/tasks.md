@@ -45,3 +45,9 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T50 [perf] [benefit: 4 min/day, docs/records/measurements/2026-12-22/502-t40-guard-waits/results.md: 283 slow dispatch rows that day at the 0.9 s apart a wave still ends] [kind: speed/tooling] every check dispatch, launch and return reads and rewrites checks-open.json whole (6.0 MB: dispatches 2.3 MB, 3,507 of 3,532 rows answered or returned; versions 2.8 MB over 55 pages) under the one lock every tree shares: keep the settled rows apart, or split the state by unit, after listing what the arbiter's bundles and the counts read of an answered row (rust/guard/shared/check_rounds/src/checks/handle.rs, handle/part.rs)
       research: rendering
+- [ ] T79 [bugfix] [kind: local/tooling] rust/gate/crates/archive/src/ops.rs consulted settles the rows waiting at pending-upload even where its last push failed, so make archive-sources CONSULTED=1 records them as archived while the copy is not on GitHub; settle only after a push that went through, as backfill does (seen by 505 T03; the comment on settle in manifest.rs stands until then)
+      research: rendering
+- [ ] T82 [bugfix] [kind: local/tooling] rust/gate/crates/archive/src/ops.rs inbox reports every file placed as archived, pushed and removed, also one whose path on_github did not find and which so stays in the inbox; say which stayed, and test it: an_entry_placed_but_not_on_github_stays in ops/tests.rs names the case and does not make it (seen by 505 T03)
+      research: rendering
+- [ ] T84 [bugfix] [kind: local/tooling] rust/gate/crates/archive/src/capture.rs from_snapshot rejects only a dead snapshot: where the Wayback Machine answers 429, 403 or another refusing status, its refusal page is stored as archived-earlier-snapshot; reject every snapshot that failure does not pass (seen by 505 T03)
+      research: rendering
