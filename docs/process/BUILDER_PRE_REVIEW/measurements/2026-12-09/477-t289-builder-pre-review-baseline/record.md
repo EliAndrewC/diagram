@@ -10,7 +10,7 @@ into the ident's `measurements/results/<timestamp>/` by a rename once feature 48
 
 ## The command
 
-    UNTIL=2026-12-09T13:30:00Z HOURS=168 N=60 OUT=<dir> bash docs/records/measurements/2026-12-09/477-t289-builder-pre-review-baseline/baseline.sh
+    UNTIL=2026-12-09T13:30:00Z HOURS=168 N=60 OUT=<dir> bash docs/process/BUILDER_PRE_REVIEW/measurements/2026-12-09/477-t289-builder-pre-review-baseline/baseline.sh
 
 Run from any tree of the repository; read-only; 7 min 04 s wall on 2026-12-09 (most of it one jq and one `l7r-gate measure spent`
 start for each of the 1,074 builder transcripts). A check-in reruns it unchanged with its own `UNTIL` (and `HOURS=48` for a

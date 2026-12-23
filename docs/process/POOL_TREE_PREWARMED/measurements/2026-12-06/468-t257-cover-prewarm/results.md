@@ -87,8 +87,8 @@ build(s) go on until a coverage run starts").
 ## Reproduce
 
 ```
-dev/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.sh 2026-12-06T05:40 > fixups.txt
-dev/measurements/2026-12-05/468-t235-fixup-cover-prewarm/first_run.sh < fixups.txt > first_runs.txt
+docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.sh 2026-12-06T05:40 > fixups.txt
+docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/first_run.sh < fixups.txt > first_runs.txt
 make fixup-builders SINCE=2026-12-06T05:40:00Z > fixup-builders.txt
 make fixup-reruns SINCE=2026-12-06T05:40:00Z > fixup-reruns.txt
 for p in b2/prewarm-r274.log b1/prewarm-r277.log b1/prewarm-r279.log; do echo "=== /diagram/.git/worktrees/$p"; cat /diagram/.git/worktrees/$p; done > prewarm_logs.txt

@@ -5,7 +5,7 @@ Measured 2026-12-13 by 477 T486's builder, read-only, over `/diagram/.git/l7r-la
 
 ## Before
 
-T459's figure (`../477-t459-run-list-wakes/results.md`): **1.5 lane-wait-inclusive wakes per task ticked on origin/main** over
+T459's figure (`docs/records/measurements/2026-12-13/477-t459-run-list-wakes/results.md`): **1.5 lane-wait-inclusive wakes per task ticked on origin/main** over
 06:09:37Z..11:24:39Z, 15 of its 23 wakes the lane wait's; and 15 of the lane wait's 20 wakes run-list lines, 4 of them refusals.
 
 ## The replay
@@ -27,5 +27,5 @@ tonight - every blank heading had items - but each such wake now says what it ow
 ## After
 
 Not measurable from a builder's tree: the rules run once this lands and the runner and the wait are restarted on it. The
-after-reading is the same method as T459 (`../477-t421-run-dispatch-wakes/wakes.sh`) over a window after the landing, filed as
+after-reading is the same method as T459 (`docs/records/measurements/2026-12-13/477-t421-run-dispatch-wakes/wakes.sh`) over a window after the landing, filed as
 its own task.

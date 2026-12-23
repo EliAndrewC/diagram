@@ -82,8 +82,8 @@ figures here are the coverage build alone, so they are smaller.
 ## Reproduce
 
 ```
-dev/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.sh 2026-12-05T00:00 > fixups.txt
-dev/measurements/2026-12-05/468-t235-fixup-cover-prewarm/first_run.sh < fixups.txt > first_runs.txt
+docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.sh 2026-12-05T00:00 > fixups.txt
+docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/first_run.sh < fixups.txt > first_runs.txt
 awk -F'\t' '/^r[0-9]+\t/{if(seen[$1]++){skip=1;next} skip=0; st=substr($3,12,8); rep=$1; got=0; next} skip{next}
   $1=="  cover-build" && !got {got=1; split(st,a,":"); split($2,b,":"); d=(b[1]*3600+b[2]*60+b[3])-(a[1]*3600+a[2]*60+a[3]);
   if(d<0)d+=86400; printf "%s %.1f\n", rep, d/60}' fixups.txt > lead_minutes.txt
