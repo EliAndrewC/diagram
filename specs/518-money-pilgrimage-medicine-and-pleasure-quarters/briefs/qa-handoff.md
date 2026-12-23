@@ -127,3 +127,4 @@ STILL OWED:
 - source-reader on notes written or added after the readings: `kojima-2004-tabi-to-shohi-4`, `-5` and `nishigai-2010-dochu-nikki-10` (0531), `kojima-2004-tabi-to-shohi` and `nishigai-2010-dochu-nikki-4` (0532). S1 read each passage on its page image; no second reader has judged the notes.
 - quote-check, translation-check, record-format and intro-check on both questions; source-applicability on the ten new entries and `imes-2012-sankin-kotai`.
 - The archive searches KEY=518a-1 and KEY=518a-2, and an archive copy of Shinomura's PDF.
+Session S1b's section, later than all above, is in `qa-handoff-2.md` beside this file: 0531 and 0532 were split, and 0539 and 0540 hold the China day and how a pilgrim paid.
