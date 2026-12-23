@@ -1,6 +1,6 @@
-// 494 T96: the tier's move of a green snapshot whose finding is folded under a box `develop`'s filing rolled over into a part while
-// it ran - check-3272's shape: promoted, the box off tasks.md, the finding in the part. Two shapes: one git merges with no conflict
-// (and laid the finding under develop's new box), one it conflicts on (the tick's rule refused the finding's loss).
+// The tier's move of a green snapshot in which a finding is folded under a box that `develop`'s filing rolled over into a part while the
+// tier ran: promoted, the box off tasks.md, the finding in the part. Two shapes: one git merges with no conflict, laying the finding
+// under develop's new box, and one it conflicts on, where the tick's rule alone would refuse the finding's loss.
 
 use l7r_gate_core::ci::fixtures::git;
 use std::fmt::Write as _;
@@ -18,7 +18,7 @@ fn boxes(ids: &[&str]) -> String {
     })
 }
 
-// The tasks.md of 477 T220's shape holding `text`.
+// A tasks.md whose open boxes stand under its `## Dependencies` heading, holding `text`.
 fn tasks(text: &str) -> String {
     format!("# Tasks\n\n## Dependencies\n\n{text}")
 }

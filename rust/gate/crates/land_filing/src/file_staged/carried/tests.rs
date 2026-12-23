@@ -1,5 +1,5 @@
-// The session's uncommitted edits carried onto the tip a filing moved to (468 T139): each ground that leaves the clone where it
-// stands, its edits as they were.
+// The session's uncommitted edits carried onto the tip a filing moved to: each ground that leaves the clone where it stands, its edits
+// as they were.
 
 use std::path::Path;
 
@@ -82,7 +82,7 @@ fn a_checkout_another_file_stops_puts_the_edit_back_and_one_that_lays_moves_the_
 
 #[test]
 fn a_checkout_that_cannot_start_gives_the_session_its_edit_back() {
-    // review f206: the base was written over the edit before the checkout; its start failing returned with the edit lost
+    // the base is written over the edit before the checkout: where the checkout cannot start, the edit is put back
     let (_d, root, head, to) = world("carried-unstartable");
     put(&root, F, "s\na\n");
     let out =
@@ -109,8 +109,8 @@ fn a_file_that_cannot_be_written_is_said_and_its_edit_kept() {
 
 #[test]
 fn a_laid_write_that_fails_after_the_move_keeps_the_laid_text_and_says_the_clone_moved() {
-    // tier review f207: once the checkout had moved the clone to the tip, a failed laid write wrote every file's pre-move text
-    // back, undoing the tip's change to it, and the error never said the clone had moved
+    // once the checkout has moved the clone to the tip, a failed laid write must not write the files' pre-move text back, which would
+    // undo the tip's change to them, and the error says that the clone moved
     use std::os::unix::fs::PermissionsExt;
     let (_d, root, _, _) = world("carried-after-move");
     put(&root, "z.md", "a\n");
