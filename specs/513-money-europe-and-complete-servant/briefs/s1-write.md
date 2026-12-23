@@ -1,7 +1,7 @@
 <!-- page-load: kind=assertions -->
 # Brief - feature 513, London in the 1820s and the method (diagram#48, Q1 and Q4). Session S1: write
 
-You are a FRESH session for the record edits of one issue. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
+You are a FRESH session for the record edits of one issue. Work in this tree (`/diagram/.worktrees/pages6`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
 **FIRST, read `specs/513-money-europe-and-complete-servant/briefs/shared.md` whole**: the machine, the other queues, the rules of a figure and the procedure (its section 3) bind you and are not repeated here. Then `request.md` beside it, section "diagram#48, verbatim". With those and this brief you need not read the spec or plan. Your queue's letter is `a`; your handoff is `specs/513-money-europe-and-complete-servant/briefs/qa-handoff.md`. The issue's Q2 and Q3 are queue B's: leave them.
 

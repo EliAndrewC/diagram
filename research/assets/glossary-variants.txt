@@ -1,5 +1,6 @@
 10-mat	tatami
 1868	1868
+1951 base	base year
 21-strip sail	strip sail
 21-strip sails	strip sail
 28 knots	28 knots
@@ -289,6 +290,8 @@ barrier stations	sekisho
 barygaza	Barygaza
 basal area	basal area
 base flow	base flow
+base year	base year
+base years	base year
 bast cloth	bast cloth
 bast fiber	bast fiber
 bast fibers	bast fiber
@@ -542,6 +545,7 @@ butt	butt
 butts	butt
 buyi	Buyi
 buzen-no-kami	Buzen-no-kami
+by tale	by tale
 by-employment	by-employment
 by-employments	by-employment
 by-work	by-employment
@@ -663,6 +667,7 @@ chan buddhism	Chan
 chancellery	House Chancellery
 chancellery's	House Chancellery
 chancellor	chancellor
+chancellor of the exchequer	Chancellor of the Exchequer
 chancellor's	chancellor
 chancellors	chancellor
 chancellors'	chancellor
@@ -1477,6 +1482,9 @@ extension manual	extension advice
 extensive agriculture	extensive agriculture
 extensive farming	extensive agriculture
 extramural	extramural
+extrapolate	extrapolation
+extrapolated	extrapolation
+extrapolation	extrapolation
 ezo	Ezo
 fabric	building fabric
 fabric is later	building fabric
@@ -1577,6 +1585,9 @@ fillet	fillet
 fillets	fillet
 finance commissioner	finance commissioner
 finance commissioners	finance commissioner
+fine gold	fine metal
+fine metal	fine metal
+fine silver	fine metal
 finance magistrate	finance commissioner
 finance magistrate's	finance commissioner
 finance magistrates	finance commissioner
@@ -1853,6 +1864,9 @@ gannin	gannin
 gannin bozu	gannin
 garan	garan
 garans	garan
+garret	garret
+garret-room	garret
+garrets	garret
 gassho	gassho
 gassho-zukuri	gassho
 gasshozukuri	gassho
@@ -1963,6 +1977,7 @@ gokumon	gokumon
 gokura	gogura
 gokusoroi	gokusoroi
 gold paper	gold paper
+gold standard	gold standard
 gold-back	gold-back
 gold-back cash	gold-back
 golden terrace	golden terrace
@@ -2036,6 +2051,7 @@ great set nets	set net
 green manure	green manure
 green standard	Green Standard
 green standard army	Green Standard
+greenwich hospital	Greenwich Hospital
 groin	groyne
 groins	groyne
 gross-up	gross-up
@@ -2125,6 +2141,8 @@ hakka enclosed house	weilongwu
 hakka enclosed houses	weilongwu
 hakone barrier	Hakone barrier
 hakusan	hakusan
+half-crown	half-crown
+half-crowns	half-crown
 half-fold	half-fold
 half-fold type	half-fold
 half-river closure	half-river closure
@@ -2584,6 +2602,8 @@ imperial spine	Imperial spine
 imperial stud	Court of the Imperial Stud
 imperial waystation	Imperial waystation
 imperial waystations	Imperial waystation
+implied deflator	implied deflator
+implied deflators	implied deflator
 important cultural landscape	Important Cultural Landscape
 important cultural landscapes	Important Cultural Landscape
 important cultural properties	Important Cultural Property
@@ -2643,6 +2663,9 @@ internal-affairs squad	internal-affairs squad
 internal-affairs squads	internal-affairs squad
 internode	internode
 internodes	internode
+interpolate	interpolation
+interpolated	interpolation
+interpolation	interpolation
 interred	inter
 inters	inter
 intramural	intramural
@@ -3289,6 +3312,7 @@ labor service	labor service
 labour service	labor service
 labour services	labor service
 lacey	Lacey
+lady day	Lady Day
 lake biwa	Lake Biwa
 lake of ogura	Ogura lake
 lake poyang	Lake Poyang
@@ -3331,6 +3355,7 @@ leat	leat
 leats	leat
 lees	lees
 legacy of ieyasu	hundred articles
+legal tender	legal tender
 legation	legation
 legations	legation
 leping	Leping
@@ -3467,6 +3492,7 @@ loquat	loquat
 loquats	loquat
 lorcha	lorcha
 lorchas	lorcha
+lord mayor's day	Lord Mayor's Day
 lottery club	lottery club
 lottery clubs	lottery club
 lottery-club	lottery club
@@ -4047,6 +4073,9 @@ nogu benriron	Nogu benriron
 nogyo zensho	Nogyo Zensho
 noh	noh
 nokaji	nokaji
+nominal wage	nominal wage
+nominal wages	nominal wage
+nominal weekly wages	nominal wage
 nong shu	Nongshu
 nongshu	Nongshu
 nongzheng quanshu	Nongzheng Quanshu
@@ -4293,6 +4322,7 @@ pecks	peck
 pecul	picul
 peculs	picul
 peer-reviewed flora	flora
+peiping	Peiping
 pekin	Peking
 peking	Peking
 pelliot	Pelliot
@@ -4300,6 +4330,8 @@ penal servitude	penal servitude
 penghu	Penghu
 penning	penning
 penningen	penning
+pennyweight	pennyweight
+pennyweights	pennyweight
 pent roof	pent roof
 pent roofs	pent roof
 penthouse	penthouse
@@ -4395,6 +4427,8 @@ pongee	pongee
 pool map	the pool
 pool maps	the pool
 pooled replacement silver	pooled replacement silver
+poor law	poor laws
+poor laws	poor laws
 poor of the parish	parish poor
 poorly integrated	market integration
 post station	shukuba
@@ -4414,6 +4448,7 @@ postilion	postillion
 postilions	postillion
 postillion	postillion
 postillions	postillion
+pound troy	troy pound
 poyang	Lake Poyang
 ppp	PPP
 ppps	PPP
@@ -4434,6 +4469,7 @@ prefectures	prefectural city
 press log	press log
 press logs	press log
 pressed lees	pressed lees
+prewar-base	base year
 price index	consumer price index
 prince-abbot	prince-abbot
 prince-abbots	prince-abbot
@@ -4690,6 +4726,10 @@ rice-transit town	rice-transit town
 rice-transit towns	rice-transit town
 rick	rick
 ricks	rick
+ricksha	ricksha
+rickshas	ricksha
+rickshaw	ricksha
+rickshaws	ricksha
 ridge culture	ridge culture
 ridge raising	ridge-raising
 ridge span	ridge span
@@ -5380,6 +5420,7 @@ songluo	Songluo
 songluo tea	Songluo
 sonsha	sonsha
 soochow	Soochow
+sorghum	sorghum
 soroban	soroban
 sortie	sortie
 sorties	sortie
@@ -5405,6 +5446,9 @@ sparse rafters	sparse rafters
 spate	spate
 special historic site	Special Historic Site
 special historic sites	Special Historic Site
+specie	specie
+specie payment	specie
+specie payments	specie
 species richness	species richness
 sperm oil	sperm whale
 sperm whale	sperm whale
@@ -6088,6 +6132,8 @@ trigrams	eight trigrams
 troy ounce	troy ounce
 troy ounces	troy ounce
 troy oz	troy ounce
+troy pound	troy pound
+troy pounds	troy pound
 true duty	water duty
 true leaf	true leaf
 true leaves	true leaf
@@ -6286,6 +6332,7 @@ vicar	vicar
 vicar's	vicar
 vicars	vicar
 vicinage	vicinage
+victualling	victualling
 village ascetic	yamabushi
 village ascetics	yamabushi
 village district	village district
