@@ -32,7 +32,7 @@ fn a_feature_is_found_in_either_layout() {
     assert_eq!(dir(root, "498-y"), root.join("specs/open/features/498-y"));
     assert_eq!(rel(root, "12-z"), "specs/closed/features/12-z");
     assert_eq!(rel(root, "451-x"), "specs/451-x");
-    // none stands: today's layout's place, so a caller's `is_dir()` is false as before
+    // none stands: today's layout's place, so a caller's `is_dir()` is false
     assert_eq!(dir(root, "7-gone"), root.join("specs/7-gone"));
     assert_eq!(rel(root, "7-gone"), "specs/7-gone");
     assert_eq!(

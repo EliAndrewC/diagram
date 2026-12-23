@@ -1,10 +1,9 @@
-// NOTHING COMPILES IN A LIGHT BUILDER'S TREE (497 T09; the GM 2026-12-19, specs/497-lane-builder-followups-6/request.md, "builders set
-// aside that cannot compile"): a builder whose tree is a light one (`l7r_base::builder_pool::is_light`) is refused cargo, rustc and
-// each make target that builds ([`BUILDS`], held to the Makefile by a test), the refusal saying what to run instead. The first of
-// three layers: `l7r-gate rust`'s compiling steps refuse there too (the rustc crate's `light.rs`), and the tool wrappers run a kept
-// build and make none (`scripts/gates/l7r-gate.sh`), so a command this reading misses still compiles nothing. No escape: code is a
-// Rust builder's, and the hand-in gives it the task with the work kept.
-// GUARD_EDIT_OK: feature 497 T09 - adding an operation, a light builder's builds refused
+// NOTHING COMPILES IN A LIGHT BUILDER'S TREE: a light tree (`l7r_base::builder_pool::is_light`) has no build cache and is for documents and
+// comments. A builder that holds one is refused cargo, rustc and each make target that builds ([`BUILDS`], held to the Makefile by a
+// test), and the refusal says what to run instead. This is the first of three layers: the compiling steps of `l7r-gate rust` refuse there
+// too (`rust/gate/crates/rustc/src/rustc/light.rs`), and the tool wrappers run a kept build and make none (`scripts/gates/l7r-gate.sh`), so
+// a command this reading misses still compiles nothing. There is no escape: code is a Rust builder's, and the hand-in gives it the task
+// with the work kept.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -14,9 +13,9 @@ use fancy_regex::Regex;
 use l7r_base::make::{invoked, POS};
 use l7r_base::shape::{strip_heredocs, strip_quotes};
 
-// The make targets that build: a recipe running a compiling step of `l7r-gate rust`, an engine, the hook suites or cargo itself, or a
-// target that runs one of those. `builder-checks` and `format` are none: the first compiles nothing over comments and documents.
-// Nor is `comment-form-fix`: its `rust base` prints a commit (483 T67).
+// The make targets that build: a recipe that runs a compiling step of `l7r-gate rust`, an engine, the hook suites or cargo itself, or a
+// target that runs one of those. `builder-checks` and `format` are not among them: the first compiles nothing over comments and documents.
+// Nor is `comment-form-fix`, whose `rust base` prints a commit.
 pub(crate) const BUILDS: [&str; 32] = [
     "building-programs",
     "closing-checks",

@@ -1,5 +1,5 @@
-// THE SWEEPS BESIDE A RUNNER'S LOOP (511 T23 step 4): the threads that read the builders' ends and start the next ones while the
-// runner's own step runs, so a gate's minutes hold no free tree idle. What each sweep does is `run.rs`'s and its neighbors'.
+// THE SWEEPS BESIDE A RUNNER'S LOOP: the threads that read the builders' ends and start the next ones while the runner's own step runs, so
+// a gate's minutes hold no free tree idle. What each sweep does is `run.rs`'s and its neighbors'.
 
 use std::path::Path;
 

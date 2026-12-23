@@ -168,7 +168,7 @@ fn under_the_stand_in_a_pick_refused_again_and_again_waits_longer_each_time() {
     assert!(held(&refused(4), 119.0, "b") && !held(&refused(4), 120.0, "b"));
     assert!(held(&refused(5), 239.0, "b") && !held(&refused(5), 240.0, "b"));
     assert!(held(&refused(40), 599.0, "b") && !held(&refused(40), 600.0, "b"));
-    // one no time clears waits for the heads too
+    // a refusal that stands is not cleared by time: it waits until the heads move
     let stands = vec![line(REFUSED, STAND_IN, true); 4];
     assert!(held(&stands, 9000.0, "a") && !held(&stands, 9000.0, "b"));
     // a builder started: counted afresh

@@ -1,9 +1,9 @@
 // A wait that leaves a process behind, and the pause that takes its place.
 //
-// A session refused `sleep` in a loop wrote `read -t 5 < <(tail -f /dev/null)`: the `read` gives up after 5 s, but the `tail` has no
-// reason to end, so each pass left one running for good. 42 of them were found on 2026-12-23, taking 3.3 cores and the user's whole
-// inotify allowance. [`leaks`] finds such a `tail` where nothing ends it: in a process substitution, a pipe or a job put in the
-// background, with no `--pid` and no `timeout` before it.
+// `read -t 5 < <(tail -f /dev/null)` is the pause a session refused `sleep` in a loop reaches for: the `read` gives up after 5 s, but the
+// `tail` has no reason to end, so each pass leaves one running for good. A few dozen of them take whole cores and the user's inotify
+// allowance. [`leaks`] finds such a `tail` where nothing ends it: in a process substitution, a pipe or a job put in the background, with
+// no `--pid` and no `timeout` before it.
 //
 // `read -t 5 <> <(:)` pauses and leaves nothing: opened for reading and writing, the pipe never reaches its end, and the `:` is gone
 // at once. It is a `sleep` by another name, so [`as_sleeps`] writes it as one before the rules on `sleep` are asked; without that, the

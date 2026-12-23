@@ -1,35 +1,35 @@
-// `builder-stop-hooks` (feature 451 T84): A BUILDER STOPS READY TO LAND. WHY: over the night of 2026-11-20/21 (29 tasks, 43 builders)
-// about 16 builder reports asked the session to file a task and every MODE 4 plan review was left to it, each BLOCK answered by a fresh
-// builder re-reading a handoff; a builder can dispatch its own review (measured 2026-11-21, the session's subagent transcripts: 27 of 205
-// builders did, 35 calls, every one launched, none refused by a guard), so nothing but the briefs stood in the way.
+// A BUILDER STOPS READY TO LAND. A builder can file its own follow-ups and dispatch its own plan review. One that ends with either left
+// undone leaves it to the session, and each finding of a late review is then answered by a fresh builder that starts by re-reading a
+// handoff.
 //
-// WHO IS HELD: a `SubagentStop` of a builder - `agent_id` present, its `agent_type` no `.claude/agents/<type>.md` of the clone, as
-// `context_cap_hooks` reads one (D8) - dispatched by the session itself (its meta file's `spawnDepth` 1: a builder's own helper is not
-// held), whose brief names a feature and a task (its meta `description` opening `<feature> T<n>`, or a bundle's, its first member - 449 T268), that task started
-// (`<git common dir>/task-starts.jsonl`) and open in the feature's tasks.md. Every other stop passes once its own background work is
-// read (the rule at the end of this header).
+// FIRST, ANY AGENT (`background.rs`): its stop is held while a background shell it launched still runs, whatever its kind or task, and the
+// refusal names the foreground wait. `BACKGROUND_STOP_OK="<reason>"` and the context cap are its exits.
 //
-// WHAT HOLDS IT: the gate's own reading of the verdict store `make plan-verdict` writes, asked per task (`l7r-gate plan decided <root>
-// <feature> <task>`, `task::task_refusal`): the task's plan section carries no current CLEAR verdict (a wording-only section, its task
-// verdict typo aside, or every block CLEAR), or a found-and-left deferral in it names no filed open task. The stop is answered with
-// `decision: block` and that reason, so the builder keeps working: the refusal names `make decide F= T=` and the review to dispatch.
+// WHO IS HELD BY THE REST: a `SubagentStop` of a builder that the session itself dispatched (its meta file's `spawnDepth` is 1: a builder's
+// own helper is not held). Its `agent_type` is no defined check (`l7r_lane::builder_brief::defined_check`), its brief names a feature and a
+// task (the prompt's `BUILDER-BRIEF` marker, else the meta file's `description`; of a bundle the first member counts), and that task is
+// started (`<git common dir>/task-starts.jsonl`) and open in the feature's tasks.md. Every other stop passes.
 //
-// THE EXITS, in order: `STOP_OK="<reason>"` in the builder's final message (`last_assistant_message`), recorded; a builder past
-// `CONTEXT_CAP_TOKENS`, whose every call but its handoff is refused, passes, recorded; a spec-fidelity review the builder launched and
-// whose notification has not come passes, recorded - its notification wakes the builder, whose next stop is judged again (measured
-// 2026-11-21: T71's builder stopped at 12:20:50Z, its review's notification woke it at 12:21:24Z, it stopped again at 12:21:28Z); a
-// gate that cannot answer within [`ASK_LIMIT`] passes, recorded. Before the review in flight, a task handed in since its latest start
-// passes, recorded ([`handed_in`], 497 T03; GUARD_EDIT_OK: 497 T03 the header names the new exit).
+// WHAT HOLDS IT: the gate's own reading of the verdict store that `make plan-verdict` writes, asked per task (`l7r-gate plan decided <root>
+// <feature> <task>`, `task::task_refusal`). It refuses where the task's plan section carries no current CLEAR verdict (a wording-only
+// section, its task verdict typo aside, or every block CLEAR), or where a found-and-left deferral in it names no filed open task. The stop
+// is answered with `decision: block` and that reason, so the builder keeps working: the refusal names `make decide F= T=` and the review to
+// dispatch.
 //
-// ONLY AT REVIEW-TIER `builder` (464 T117): past it (`tiers::review_tier_at` of the tree) a builder writes no plan section and runs no
-// `make decide`, so the not-ready rule holds nothing and the gate is not asked; the background rule below still holds.
+// WHAT PASSES, each recorded, in this order:
+// - `STOP_OK="<reason>"` in the builder's final message (`last_assistant_message`);
+// - a builder past `CONTEXT_CAP_TOKENS`, whose every call but its handoff is refused;
+// - a task handed in since its latest start ([`handed_in`]);
+// - a spec-fidelity review the builder launched whose notification has not come: that notification wakes the builder, and its next stop is
+//   judged again;
+// - a gate that cannot answer within [`ASK_LIMIT`].
 //
-// FIRST, ANY AGENT (464 T83, every agent since 489 T78, `background.rs`): its stop is held while a background shell it launched
-// still runs, whatever its kind or task, naming the foreground wait; `BACKGROUND_STOP_OK="<reason>"` and the context cap its exits.
+// ONLY AT REVIEW-TIER `builder` (`tiers::review_tier_at` of the tree): past it a builder writes no plan section and runs no
+// `make decide`, so the gate is not asked. The background rule holds at every tier.
 //
-// A STOP THAT STANDS IS RECORDED (501 T09): a builder's stop this guard does not hold, no review it launched still out, is written to
-// the pool's log as its end (`l7r_queue::handout::idle::hand`), so the tree it leaves held is no builder's place of the count.
-// A HEADLESS BUILDER'S TOO (501 T68): a `claude -p` ends by its own session's Stop, which this guard records and never holds.
+// A STOP THAT STANDS IS RECORDED: a builder's stop that this guard does not hold is written to the pool's log as the builder's end
+// (`l7r_queue::handout::idle::hand`), except one passed because its review is still out. Until then the tree it holds counts as a builder
+// at work. A headless builder's end is recorded too: a `claude -p` ends by its own session's Stop, which this guard never holds.
 //
 // PROCESS: `BUILDER_STOPS_READY_TO_LAND`
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`
@@ -63,7 +63,7 @@ pub const GUARD: Guard = Guard {
 // PROCESS: BUILDER_STOPS_READY_TO_LAND.escapes_apart
 const TOKEN: &str = "STOP_OK";
 
-// How long the gate is given to answer: GUESS, 40 s - under the hook's 60 s, above the gate wrapper's rebuild of a changed plan crate.
+// How long the gate is given to answer: GUESS, 40 s, under the hook's 60 s. The query builds nothing, so this bounds the gate's own reading.
 // PROCESS: BUILDER_STOPS_READY_TO_LAND.gate_unanswered
 pub const ASK_LIMIT: Duration = Duration::from_secs(40);
 
@@ -76,7 +76,7 @@ pub(crate) enum Said {
     Passed(&'static str, String),
     // Held: (the reason the builder reads, the detail recorded).
     Held(String, String),
-    // Held while the builder's own background work runs (464 T83): (the reason, the detail recorded).
+    // Held while the agent's own background work runs: (the reason, the detail recorded).
     Running(String, String),
     // An escape token with no reason: held, its refusal the escape's - (the token, the refusal).
     NoReason(&'static str, String),
@@ -88,14 +88,14 @@ pub(crate) type Ask<'a> = &'a dyn Fn(&Path, &[&str]) -> (i32, String);
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let here = std::env::current_dir().unwrap_or_default();
     let clone = session.clone_dir().map(Path::to_path_buf);
-    // GUARD_EDIT_OK: 501 T68 - a new operation: a headless builder's end, its own session's Stop, recorded and never held
+    // a headless builder's end is its own session's Stop, recorded and never held
     if event.name == "Stop" {
         let lane = l7r_lane::lane_wake::agent::headless_here();
         session_end(&event.input, lane, session_tree(&event.input, &here, clone));
         return Vec::new();
     }
     let ask = |root: &Path, args: &[&str]| {
-        // through the shared gate asker, its walk shared with this hook process's other gate calls (451 T504)
+        // through the shared gate asker, so the walk of the tree is shared with this hook process's other gate calls
         let script = root.join("scripts/gates/l7r-gate.sh");
         let said = ask_gate_within(root, &script, args, ASK_LIMIT);
         (said.code, said.out)
@@ -105,7 +105,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         mine: std::process::id(),
     };
     let said = judge_at(&event.input, &here, clone.clone(), &ask, &procs);
-    // GUARD_EDIT_OK: 501 T09 - a new operation: the end of a builder whose stop stands, recorded for the builder count
+    // the end of a builder whose stop stands is recorded, for the count of builders at work
     if stands(&said) {
         let tree = session_tree(&event.input, &here, clone);
         record_end(agents_own(&event.input, tree.as_deref()), tree);
@@ -172,8 +172,8 @@ fn agents_own(input: &Value, tree: Option<&Path>) -> Option<PathBuf> {
     own_of(input).filter(|_| !tree.is_some_and(check))
 }
 
-// A session's own Stop with payload `input`: its end recorded where it is a headless builder's (501 T68; `lane`, whether this process is
-// one's: `lane_wake::agent::headless_here`).
+// A session's own Stop with payload `input`: its end is recorded where it is a headless builder's. `lane` says whether this process is
+// one's (`lane_wake::agent::headless_here`).
 fn session_end(input: &Value, lane: bool, tree: Option<PathBuf>) {
     record_end(headless(input, lane).map(|(_, own)| own), tree);
 }
@@ -187,7 +187,7 @@ fn record_end(own: Option<PathBuf>, tree: Option<PathBuf>) {
     }
 }
 
-// An id no path can take is no agent's.
+// Whether `name` is letters, digits, `-` and `_` alone, so that it can stand in a file's name; an id that is not is no agent's.
 fn plain(name: &str) -> bool {
     !name.is_empty()
         && name
@@ -222,8 +222,8 @@ pub(crate) fn judge(input: &Value, here: &Path, clone: Option<PathBuf>, ask: Ask
     judge_at(input, here, clone, ask, &procs)
 }
 
-// The verdict on one stop. `clone` is the session's clone (451 T60: a builder's shell may stand in the mirror); `ask` the gate;
-// `procs` the process table the builder's background shells are looked up in.
+// The verdict on one stop. `clone` is the session's clone, asked before the event's directory since a builder's shell may stand in the
+// mirror; `ask` is the gate; `procs` is the process table the agent's background shells are looked up in.
 pub(crate) fn judge_at(
     input: &Value,
     here: &Path,
@@ -241,7 +241,7 @@ pub(crate) fn judge_at(
     let Some(own) = own_of(input) else {
         return Said::Quiet;
     };
-    // GUARD_EDIT_OK: 489 T78 - a new operation: the background rule asked of every agent, before any test of a builder
+    // the background rule is asked of every agent, before any test of a builder
     let kind = field(input, "agent_type");
     let brief = brief_of(&own)
         .filter(|_| !(plain(kind) && l7r_lane::builder_brief::defined_check(&tree, kind)));
@@ -284,7 +284,7 @@ pub(crate) fn judge_at(
     if let Some(tokens) = past_cap() {
         return Said::Passed("past-cap", format!("{feature} {task}: {tokens} tokens"));
     }
-    // GUARD_EDIT_OK: 489 T27 - a new operation: a builder briefed by a moved task's old reference held where the task stands now
+    // a builder briefed by a moved task's old reference is held where the task stands now
     let (feature, task) =
         l7r_records::features::moved::moved_to(&tree, &feature, &task).unwrap_or((feature, task));
     let Some(dir) = spec_dir(&tree, &feature) else {
@@ -295,19 +295,19 @@ pub(crate) fn judge_at(
         return Said::Quiet;
     };
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.builder_tier_only
-    // past review-tier `builder` the task owes no plan section, no `make decide` and no plan review (461 T171, as `make decide` says):
-    // its review is the tier's batched one. WHY: 464 T113's builder was held asking for both and escaped with STOP_OK (464 T117)
+    // past review-tier `builder` the task owes no plan section, no `make decide` and no plan review, as `make decide` says: its review is the
+    // tier's batched one, and a builder held here for either could only escape
     if !l7r_lane::tiers::review_tier_at(&tree).at_builder() {
         return Said::Quiet;
     }
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.review_replaced
-    // GUARD_EDIT_OK: 485 T04 (plan D5) a task whose procedure replaces the plan review owes no plan section, `make decide` or plan
-    // review, and its close-out is the session's dispatch after the hand-in: the stop asks neither, the tick and the push hold it
+    // a task whose procedure replaces the plan review owes no plan section, `make decide` or plan review, and its close-out is the session's
+    // dispatch after the hand-in: the stop asks neither, the tick and the push hold it
     if replaces_plan_review(&tree, &dir, &task) {
         return Said::Quiet;
     }
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held
-    // GUARD_EDIT_OK: 497 T03 - a new operation: a task handed in since its start passes, its section judged by the hand-in's tick
+    // a task handed in since its start passes: the hand-in's tick has judged its section
     if let Some(commit) = handed_in(&tree, &feature, &task, &since) {
         return Said::Passed("handed-in", format!("{feature} {task}: {commit}"));
     }
@@ -333,10 +333,10 @@ pub(crate) fn judge_at(
 }
 
 // PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held
-// (feature, task) the builder's brief names, read from its meta file - only a builder the session dispatched (`spawnDepth` 1) - by the
-// Stop hook's own reader (`set_down_hooks::builder_brief`, 449 T268): a bundle's builder is held on its first member, whose section
-// is every member's (451 T141). WHY: this guard's `<feature> T<n>` brief matched no bundle description (`449 bundle T258, T268, T269:
-// ...`, `449 record bundle: ...`, both live on 2026-11-22), so a bundle's builder stopped unheld (found by 449 T268, fixed here).
+// (feature, task) the builder's brief names, by its prompt's marker or else its meta file's description, and only of a builder the session
+// dispatched (`spawnDepth` 1). The reader is the event log's `builder_brief`, which knows a bundle's description too (`449 bundle T258,
+// T268, T269: ...`): a pattern of `<feature> T<n>` here would leave a bundle's builder unheld. A bundle is held on its first member, whose
+// section is every member's.
 fn brief_of(own: &Path) -> Option<(String, String)> {
     let id = own
         .file_stem()?
@@ -360,8 +360,8 @@ fn spec_dir(tree: &Path, feature: &str) -> Option<PathBuf> {
 // and an open box in its tasks.md; None otherwise.
 fn started_and_open(tree: &Path, dir: &Path, task: &str) -> Option<String> {
     let name = dir.file_name().and_then(|n| n.to_str()).unwrap_or("");
-    // a start and its `make task-unstart` read as no start (451 T359)
-    // the common directory from the layout resolver (463 T015): a worktree's `.git` is a file, so none is joined onto the tree
+    // a start and its `make task-unstart` read as no start; the common directory is the layout resolver's, since a worktree's `.git` is a
+    // file, under which no path can be joined
     let starts = layout::common_dir(tree)
         .map(|c| l7r_records::features::marks::starts_text(&c))
         .unwrap_or_default();
@@ -380,7 +380,7 @@ fn started_and_open(tree: &Path, dir: &Path, task: &str) -> Option<String> {
         })
         .max()?;
     let open = format!("- [ ] {task} ");
-    // GUARD_EDIT_OK: 477 T330 the open box read whole, a rolled-over tasks.md's parts too
+    // the open boxes read whole, a rolled-over tasks.md's parts too
     l7r_records::features::tasks::open_text(dir)
         .unwrap_or_default()
         .lines()
@@ -389,13 +389,10 @@ fn started_and_open(tree: &Path, dir: &Path, task: &str) -> Option<String> {
 }
 
 // PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held
-// The commit of `task`'s hand-in of `feature` (`make builder-done`'s `done` line in the pool's log, `handed_in`) made at or after
-// `since`, its latest start; None where there is none. GUARD_EDIT_OK: 497 T03 (fixing a guard that fires on correct work): the
-// hand-in ran the tick's plan gate on the section the builder wrote and handed in, so its stop owes nothing more, while the clone
-// asked after it may stand behind `staging`, holding the task open with its unfilled stub. WHY: on 2026-12-19 495 T37's builder,
-// its filing checklist answered and handed in as e3ef35560f at 16:46:31Z, was held at its stop for a CLEAR review: the coordinator's
-// tree had not taken e3ef35560f and held T37's stub, whose checklist as filed leaves item 4 unanswered (`l7r-gate plan decided` on
-// 495's specs at e3ef35560f^: exit 1). Its section's archive was not the cause.
+// The commit of `task`'s hand-in of `feature` (`make builder-done`'s `done` line in the pool's log, `handed_in`) made at or after `since`,
+// its latest start; None where there is none. The hand-in ran the tick's plan gate on the section the builder wrote, so its stop owes
+// nothing more. The gate asked after it would be wrong: the clone may stand behind `staging`, where the task is still open with its
+// unfilled stub, and a builder whose work is done would be held for a review.
 fn handed_in(tree: &Path, feature: &str, task: &str, since: &str) -> Option<String> {
     let log = layout::common_dir(tree)?.join(l7r_base::names::POOL_LOG);
     let lines = l7r_lane::lane_log::lines_with(&log, &["\"handed_in\""]);
@@ -409,9 +406,8 @@ fn handed_in(tree: &Path, feature: &str, task: &str, since: &str) -> Option<Stri
 }
 
 // PROCESS: BUILDER_STOPS_READY_TO_LAND.review_replaced
-// Whether `task`'s open line in `dir` tags a procedure under `tree` whose file says `replaces: plan review` (485 T04): a tag with no
-// file, or a file the reader refuses, runs the default.
-// GUARD_EDIT_OK: 485 T04 (plan D5) the builder-stop hold quiet for a procedure task, read by T02's l7r_records::procedure
+// Whether `task`'s open line in `dir` tags a procedure under `tree` whose file says `replaces: plan review`. A tag with no file, or a file
+// the reader refuses, runs the default.
 fn replaces_plan_review(tree: &Path, dir: &Path, task: &str) -> bool {
     use l7r_records::procedure::{find, of, Replaces};
     let open = format!("- [ ] {task} ");
@@ -428,8 +424,8 @@ fn replaces_plan_review(tree: &Path, dir: &Path, task: &str) -> bool {
         })
 }
 
-// A spec-fidelity review the builder launched whose notification has not come: its id and, where the launch named it, its output
-// file, the transcript `make wait-reply` reads (477 T413).
+// A spec-fidelity review the builder launched whose notification has not come: its id and, where the launch named it, its output file,
+// the transcript `make wait-reply` reads.
 pub(crate) struct InFlight {
     pub(crate) id: String,
     pub(crate) output: Option<String>,
@@ -493,12 +489,10 @@ pub(crate) fn review_in_flight(own: &Path) -> Option<InFlight> {
 const NO_CLEAR_TAIL: &str =
     " and dispatch the MODE 4 review it prints yourself, then fix what it finds";
 
-// The block: the gate's why, which names the decide, the review to dispatch and the fix, then what it does not. 451 T177
-// (message-check): the block had said the decide and the review twice; "A builder ends ready to land (feature 451 T84)" and
-// "(recorded)" were cut - the feature is this module's, the record the guard log's. Its second round (the round arbiter's
-// ask:guard-wordings-third-round) put "its notification wakes you" back, since without it a builder may poll or end its turn, and
-// merged the why's review into one sentence; a why without that tail (a deferral alone, which names its own `make task-add`) owes
-// no review, so it is said as the gate gave it.
+// The block: the gate's why, which names the decide, the review to dispatch and the fix, then what it does not. The review's own words
+// ([`NO_CLEAR_TAIL`]) are put in place of the why's, so the block says the review once. "its notification wakes you" stays in them: without
+// it a builder may poll or end its turn. A why without that tail (a deferral alone, which names its own `make task-add`) owes no review, so
+// it is said as the gate gave it.
 fn refusal(why: &str, feature: &str, _task: &str) -> String {
     let review = format!(", then dispatch the MODE 4 review it prints (subagent_type spec-fidelity, in the background; its notification wakes you), fix its findings, and file each deferral with `make task-add F={feature} TITLE=\"...\"`");
     let said = why.replacen(NO_CLEAR_TAIL, &review, 1);

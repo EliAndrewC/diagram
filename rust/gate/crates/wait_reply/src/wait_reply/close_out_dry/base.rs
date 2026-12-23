@@ -34,8 +34,8 @@ fn asked(root: &Path, command: &str) -> Vec<String> {
     said.lines().map(str::to_owned).collect()
 }
 
-// Without the base each check reads everything main lacks, 1,847 commits on 2026-12-23. The base must not outlive the checks: the
-// commit or the hand-in that follows them in the same shell would read it.
+// Without the base each check reads everything main lacks, which can be well over a thousand commits. The base must not outlive the
+// checks: the commit or the hand-in that follows them in the same shell would read it.
 #[test]
 fn a_close_out_s_checks_read_what_staging_lacks() {
     let passes = json!([

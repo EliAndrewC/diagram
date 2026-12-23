@@ -1,5 +1,5 @@
-// 497 T09: a light builder's cargo, rustc and building make targets are refused, the checks that compile nothing pass, a Rust builder's
-// tree is never asked, and the list is the Makefile's.
+// A light builder's cargo, rustc and building make targets are refused, the checks that compile nothing pass, a Rust builder's tree is
+// never asked, and the list is the Makefile's.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -37,7 +37,7 @@ fn a_light_builder_s_builds_are_refused_and_a_rust_builder_s_pass() {
         assert!(
             text.contains(what)
                 && text.contains("light1 is a light tree")
-                // 501 T23: a measurement that needs a build is told its way out
+                // a measurement that needs a build is told its way out
                 && text.contains("or a measurement needs a build, run `make builder-done` as it stands"),
             "{text}"
         );
@@ -45,7 +45,7 @@ fn a_light_builder_s_builds_are_refused_and_a_rust_builder_s_pass() {
     for cmd in [
         "make builder-checks CRATE=x",
         "make format",
-        // 483 T67: the fix the hand-in names for a `///` a light builder wrote
+        // the fix the hand-in names for a `///` a light builder wrote
         "make comment-form-fix",
         "grep -rn 'cargo check' docs",
         "make builder-done T=T06",
@@ -60,9 +60,9 @@ fn a_mention_builds_nothing() {
     assert_eq!(builds("make quick").as_deref(), Some("make quick"));
 }
 
-// The Makefile's targets that build, read from its recipes, their sub-makes and prerequisites. A `rust` step is read as building
-// unless `mark` spares it by name: a new step that compiles nothing (483 T67: 490 T43's `rust base`, which prints a commit) is
-// spared there, never listed in BUILDS, which would refuse a light builder a command that builds nothing.
+// The Makefile's targets that build, read from its recipes, their sub-makes and prerequisites. A `rust` step is read as building unless
+// `mark` spares it by name. A new step that compiles nothing, as `rust base` does (it prints a commit), is spared there and never listed in
+// BUILDS, which would refuse a light builder a command that builds nothing.
 fn built(makefile: &str) -> BTreeSet<String> {
     let re = |p: &str| l7r_base::regex::build(p).unwrap();
     let head = re(r"^([A-Za-z0-9_. -]+):(?!=)(.*)$");

@@ -63,3 +63,38 @@ One block for the batches of this feature: they differ only in their files, a ro
 
 What a batch notices goes into its record (505's D7), never into this block.
 
+<!-- plan-archive: archived 2026-12-23 -->
+### T58 (T34's search for files no record names found more than one builder could hold)
+
+- **Approach**: the comments of every file of the row under `rust/guard`, and of each `.rs` file that T34's script still prints when this
+  batch is taken up and that no record names by another path, are read and kept, rewritten or removed to 505's standard, comments alone.
+  The row holds 36 files and the script printed 15 more, 11 of `rust/gate` and 4 of `rust/guard` (observed 2026-12-23, method: the row
+  counted, and the script of `batches/T34.md` run at 22bda146a1).
+
+### T58 Approach (checklist part A)
+
+1. **The goal, in the world.** Someone who opens any Rust file of ours reads why its code is as it is, and nothing of how it came to be.
+2. **The constraints.** The standard of 505's spec, S1 to S16, and its marker table; its FR-001, FR-002 (comments alone), FR-003, FR-006 (the
+   reader), FR-009 and FR-010; FR-001 and FR-002 here.
+3. **Where each comes from.** G: the GM's words of 2026-12-22 that 505's spec quotes. O: each point that spec marks CHOICE, and how a test
+   file is read (505's D2, step 4).
+4. **Do they describe the world here?** Every batch before this one was worked by them, and no rule had to change.
+5. **The order.** 505's D2 within the batch. After T34, whose record names the files left.
+6. **The exits.** Green: every file is named as read in the record, and `make builder-checks` reads the change as comments alone. Red: what
+   failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: each comment is read once and kept, rewritten or removed.
+8. **The budget.** One landing.
+9. **Done, measured.** `batches/T58.md`: every file named as read, the count before and after with the rule that allows each line left, the
+   markers unchanged, the reader's findings answered. T34's script, run again with that record written, prints no file but those that
+   505's T54 records by shorter paths. That closes FR-001 and SC-006 of 505 for the files that stood when the batch was taken up; a comment
+   written since is not the batch's (505's spec, Edge Cases).
+10. **Before moving a constant.** N/A: no code changes.
+11. **Before fitting things into room.** N/A.
+12. **Before any fix.** N/A: no defect is fixed; the comments are brought to a standard the GM asked for.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+

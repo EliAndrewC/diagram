@@ -36,7 +36,7 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-// The make targets known to be slow (the task's list): the first three ran past 15 s in 273 of 347, 186 of 234 and 96 of 178 calls.
+// The make targets known to be slow: most calls of the first three run past 15 s.
 pub(crate) const SLOW: [&str; 5] = ["file-staged", "task-add", "prioritize", "owe", "wait-for"];
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {

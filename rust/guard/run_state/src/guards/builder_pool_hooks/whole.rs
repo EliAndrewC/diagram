@@ -3,7 +3,7 @@
 // PROCESS: CONTAINER_KILL_REFUSED.no_escape
 //
 // A `kill` or `pkill` that can reach process 1, its children or every process stops the container, and every session with it: process
-// 1 runs a `sleep infinity` and ends when that does. `pkill -P $(pgrep -f '...' || echo 1)` did so when its pgrep found nothing.
+// 1 runs a `sleep infinity` and ends when that does. `pkill -P $(pgrep -f '...' || echo 1)` does so when its pgrep finds nothing.
 // Refused before it runs, naming the safe form: a `kill` whose target can be 1 or -1, and a `pkill` whose parent, group or session
 // (`-P`, `-g`, `-s`) can be.
 //
@@ -104,7 +104,7 @@ impl Reader {
         while let Some(at) = rest.find('$') {
             out = joined(&out, &[rest[..at].to_owned()]);
             rest = &rest[at + 1..];
-            // to the word's last brace, so `${a:-${b:-1}}` is whole; of `${a}${b}` only `a` is read, and no pid is written so
+            // to the word's last brace, so `${a:-${b:-1}}` is whole; of `${a}${b}` only `a` is read, a form nobody writes a pid in
             let inner = rest
                 .strip_prefix('{')
                 .and_then(|r| r.rfind('}').map(|e| &r[..e]));

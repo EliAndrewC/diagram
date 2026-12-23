@@ -3,7 +3,7 @@
 use super::{dollared, reaches_all, WHOLE};
 
 // Asserts CONTAINER_KILL_REFUSED.fallback_target.
-// The command of 2026-12-23 and every other way a fallback becomes the target.
+// A `pgrep` that finds nothing and falls back to 1, and every other way a fallback becomes the target.
 #[test]
 fn a_target_that_can_fall_back_to_1_is_refused() {
     for cmd in [

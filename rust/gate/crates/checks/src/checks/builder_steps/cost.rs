@@ -1,5 +1,6 @@
-// What each step of a builder took in a day, from the event logs' `Phase` lines, the builders' calls of the other commands they are told
-// of and the sampler's memory by tree, against what its row states. An author's figure is given before the step has run, so it is read against the real one every day.
+// What each step of a builder took in a day, from the event logs' `Phase` lines, the builders' calls of the other commands they are told of
+// and the sampler's memory by tree, against what its row states. An author's figure is given before the step has run, so it is read
+// against the real one every day.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -56,7 +57,8 @@ pub(super) fn common(root: &Path) -> Result<PathBuf, String> {
         .ok_or_else(|| format!("{} is in no git repository\n", root.display()))
 }
 
-// The lines written in or after `day` of each file of `dir` whose name `takes`, where `keeps` holds of the text.
+// The lines that `keeps` holds of, in each file of `dir` whose name `takes` and which was last written in or after `day`, each with its
+// file's name.
 fn lines(
     dir: &Path,
     day: &str,
@@ -93,7 +95,7 @@ fn at(stamp: &str) -> f64 {
     parse(stamp).unwrap_or_default()
 }
 
-// The gigabytes each task's tree held, by the second sampled.
+// The bytes each task's tree held, by the second sampled.
 fn memory(common: &Path, day: &str) -> BTreeMap<i64, Value> {
     let samples = lines(
         &common.join("l7r-events/samples"),
@@ -276,7 +278,8 @@ memory_stated(r),
     each.into_iter().map(|(_, l)| l).collect()
 }
 
-// What the coordinating session is told of a day; None where every step cost about what its row says.
+// What the coordinating session is told of a day; None where no step cost far more than its row says and the log holds no step without a
+// row that is worth naming.
 fn said(rows: &[Value], took: &BTreeMap<String, Took>, day: &str) -> Option<String> {
     let mut over: Vec<(f64, String)> = rows
         .iter()
@@ -310,7 +313,8 @@ fn said(rows: &[Value], took: &BTreeMap<String, Took>, day: &str) -> Option<Stri
     (!parts.is_empty()).then_some(line)
 }
 
-// The day before `now`, told once: its costs kept, and an owed line of the lane, which wakes the session, where a step is over.
+// The day before `now`, told once: its costs kept, and an owed line of the lane, which wakes the session, where a step is over or has no
+// row.
 //
 // # Errors
 //

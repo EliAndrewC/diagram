@@ -1,6 +1,6 @@
-// `builder-confine-hooks` (feature 470 T06) on a real clone and a linked pool tree: a builder's write outside its tree - in the
-// session's clone, elsewhere, in the git directory's other state - is refused naming its tree; its tree, the open places, its
-// handoff and report directories pass; the main session, an agent with no marker and a clone with no registry pass; the escapes.
+// `builder-confine-hooks` on a real clone and a linked pool tree: a builder's write outside its tree - in the session's clone, elsewhere,
+// in the git directory's other state - is refused naming its tree; its tree, the open places, its handoff and report directories pass;
+// the main session, an agent with no marker and a clone with no registry pass; the escapes.
 
 use std::path::{Path, PathBuf};
 
@@ -23,7 +23,7 @@ pub(crate) fn put(path: &Path, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-// A clone with a pool tree held by 470 T06, and the builder `a1`'s brief naming it (`extra` lines after the marker).
+// A clone with a pool tree held by task T06 of feature 470, and the builder `a1`'s brief naming it (`extra` lines after the marker).
 pub(crate) fn world(tag: &str, holder: &[&str], extra: &str) -> World {
     let dir = TempDir::new(&format!("guard-confine-{tag}"));
     let base = dir.path().canonicalize().unwrap();
@@ -136,8 +136,8 @@ fn its_tree_the_open_places_and_its_handoff_and_report_pass() {
     }
 }
 
-// 497 T81: the brief names `/tmp/<feature>-t<n>-*`, and the guard refused 87 such writes in 60 tasks. Catches its own refused, another
-// task's or feature's passed, and a link there that leads into a tree.
+// The brief names `/tmp/<feature>-t<n>-*`. Catches a builder's own such file refused, another task's or feature's passed, and a link there
+// that leads into a tree.
 // Asserts WHO_MAY_WRITE_WHERE.builder_confined.
 #[test]
 fn its_own_tasks_scratch_in_tmp_passes_and_another_s_is_refused_naming_its_own() {
@@ -214,7 +214,7 @@ fn the_escapes_pass_with_a_reason_and_the_bare_token_is_refused() {
     assert!(g.bash("echo x > notes.txt").is_empty());
 }
 
-// 490 T73: a directory a file tool names is written, where the command puts it and where a failed `cd` would have.
+// A directory a file tool names is written, where the command puts it and where a failed `cd` would have.
 // Asserts WHO_MAY_WRITE_WHERE.builder_confined and WHO_MAY_WRITE_WHERE.git_writes_placed.
 #[test]
 fn a_directory_a_file_tool_names_is_a_write_and_the_place_a_make_runs_in_is_not() {
@@ -245,8 +245,8 @@ fn a_directory_a_file_tool_names_is_a_write_and_the_place_a_make_runs_in_is_not(
     }
 }
 
-// 495 T72: 495 T68's builder's loop, its path built from `set --`'s words, and the other words the walk reads only in part, each
-// judged by its known start; one wholly unread names nothing.
+// A loop whose path is built from `set --`'s words, and the other words the walk reads only in part, are each judged by the known start;
+// a word wholly unread names nothing.
 // Asserts WHO_MAY_WRITE_WHERE.builder_confined.
 #[test]
 fn a_write_whose_path_is_known_in_part_is_judged_by_its_start() {
@@ -323,7 +323,7 @@ fn a_tree_the_registry_no_longer_holds_for_the_task_is_not_its_own() {
 fn who_is_not_a_builder_passes() {
     let w = world("who", &["T06"], "");
     let input = json!({"file_path": w.clone.join("x.txt"), "content": "x"});
-    // the main session, through the guard's own entry too (lane-74's fix-up r118)
+    // the main session, through the guard's own entry too
     assert!(w.ask("", "Write", &input, &w.clone).is_empty());
     let e = Event {
         name: "PreToolUse".to_owned(),
@@ -344,9 +344,7 @@ fn who_is_not_a_builder_passes() {
     assert!(w.write(&w.clone.join("x.txt")).is_empty());
 }
 
-// The closing half's replay (2026-12-01's 260 builders, 4,753 writes): two of the six refusals were a fixture in a fresh
-// `$(mktemp -d)` - a place no tree holds - and one a log in the clone's git directory, whose refusal named `<tree>/.git/...`, a
-// file in a linked tree's `.git` FILE.
+// A test fixture in a fresh `$(mktemp -d)` is in a place no tree holds, so its writes pass.
 // Asserts WHO_MAY_WRITE_WHERE.builder_confined.
 #[test]
 fn a_fresh_mktemp_place_in_no_git_tree_passes_and_one_in_a_tree_is_refused() {
@@ -373,7 +371,7 @@ fn a_file_in_the_clone_s_git_directory_is_pointed_at_the_scratchpad_not_the_tree
     assert!(!text.contains(&tree_git), "{text}");
 }
 
-// 472 T23: a builder's Read, Grep or shell read of a plan file is refused naming `make plan-section` for its task.
+// A builder's Read, Grep or shell read of a plan file is refused naming `make plan-section` for its task.
 #[test]
 fn a_builder_s_read_of_a_plan_file_is_refused_naming_make_plan_section() {
     let w = world("plan", &["T06"], "");
@@ -384,13 +382,13 @@ fn a_builder_s_read_of_a_plan_file_is_refused_naming_make_plan_section() {
     let text = refusal(&said).expect("refused");
     assert!(text.contains("make plan-section T=T06 F=470"), "{text}");
     assert!(text.contains(&plan.display().to_string()), "{text}");
-    // 472 T33: the escape states its reason rule, as the escape's own refusal does
+    // the escape states its reason rule, as the escape's own refusal does
     let rule = "<reason>`, the reason two words or more and eight characters.";
     assert!(text.contains(rule), "{text}");
     let grep = json!({"pattern": "T06", "path": plan, "output_mode": "content"});
     assert!(refusal(&w.ask("a1", "Grep", &grep, &w.tree)).is_some());
     assert!(refusal(&w.bash(&format!("sed -n 1,40p {}", plan.display()))).is_some());
-    // 477 T139: 481 T14's glob and a recursive search of the feature's directory reach its plan
+    // a glob and a recursive search of the feature's directory reach its plan
     let dir = w.tree.join("specs/470-x").display().to_string();
     assert!(refusal(&w.bash(&format!("grep -rn T06 {dir}/*.md"))).is_some());
     let search = json!({"pattern": "T06", "path": dir, "output_mode": "content"});
@@ -416,7 +414,7 @@ fn a_plan_read_escapes_with_a_reason_in_the_command_or_the_brief() {
     assert!(why.is_empty(), "{why:?}");
     let bare = w.bash(&format!("grep -n T06 {plan}  # PLAN_READ_OK"));
     assert!(refusal(&bare).is_some_and(|t| t.contains("no reason")));
-    // 490 T58: the form the refusal prints, before the searcher it refused
+    // the form the refusal prints, before the searcher it refused
     let said = w.bash(&format!(
         "PLAN_READ_OK=\"the section has no heading\" grep -n T06 {plan}"
     ));
@@ -434,8 +432,7 @@ fn a_plan_read_escapes_with_a_reason_in_the_command_or_the_brief() {
     assert!(g.ask("a1", "Read", &read, &g.tree).is_empty());
 }
 
-// The replay of 2026-12-01: 463's builders read `### Step <n>` sections plan-section cannot print, and others searched another
-// feature's archived plan - neither is refused.
+// plan-section cannot print a `### Step <n>` section of a plan with no task heading, nor another feature's plan: neither read is refused.
 #[test]
 fn a_plan_read_plan_section_cannot_serve_passes() {
     let w = world("plan-unserved", &["T06"], "");
@@ -446,7 +443,7 @@ fn a_plan_read_plan_section_cannot_serve_passes() {
         let said = w.ask("a1", "Read", &json!({ "file_path": file }), &w.tree);
         assert!(said.is_empty(), "{file:?}");
     }
-    // 497 T80: a design part with no task section passes; the task's own unfilled stub, in the next part, does not
+    // a design part with no task section passes; the task's own unfilled stub, in the next part, does not
     for (part, text, free) in [
         ("01-design.md", "### D1 - the map (T06)\n", true),
         (
@@ -492,8 +489,7 @@ fn a_plan_read_beside_a_write_outside_its_tree_is_still_confined() {
     assert!(text.contains(&format!("cd {}", w.tree.display())), "{text}");
 }
 
-// A builder resolving its hand-in's conflict reads the conflicted lines of its plan file: plan-section prints no conflict (463
-// T92 on 2026-12-01, `sed -n 1320,1340p` of 463's plan.md mid-resolution).
+// A builder resolving its hand-in's conflict reads the conflicted lines of its plan file: plan-section prints no conflict.
 #[test]
 fn a_plan_file_in_conflict_is_read_freely() {
     let w = world("plan-conflict", &["T06"], "");
@@ -509,9 +505,9 @@ fn a_plan_file_in_conflict_is_read_freely() {
     assert!(w.bash(&sed).is_empty());
 }
 
-// 468 T92: the lane runner's headless builder - no `agent_id`, `L7R_LANE_AGENT` on its process, its marker in its session
-// transcript's first prompt after rows that carry no message - is confined as a dispatched one; without the lane's marker the same
-// call is the main session's and passes.
+// The lane runner's headless builder - no `agent_id`, `L7R_LANE_AGENT` on its process, its marker in its session transcript's first
+// prompt after rows that carry no message - is confined as a dispatched one; without the lane's marker the same call is the main
+// session's and passes.
 // Asserts WHO_MAY_WRITE_WHERE.builder_confined.
 #[test]
 fn the_lane_runner_s_headless_builder_is_confined() {
@@ -546,17 +542,17 @@ fn the_lane_runner_s_headless_builder_is_confined() {
     let refused = ask();
     l7r_base::env::unset("L7R_LANE_AGENT");
     assert!(refusal(&refused).is_some_and(|t| t.contains(&w.tree.display().to_string())));
-    // 500 T25: a child session (`claude -p --agent builder`, no lane marker) is confined the same
+    // a child session (`claude -p --agent builder`, no lane marker) is confined the same
     let builder = l7r_lane::lane_wake::agent::testkit::hook(true);
     let child = ask();
     drop(builder);
     assert_eq!(child, refused);
-    // 502 T36: the main session, whose hooks carry the same variable, is no builder
+    // the main session, whose hooks carry the same variable, is no builder
     let _main = l7r_lane::lane_wake::agent::testkit::hook(false);
     assert!(ask().is_empty());
 }
 
-// A builder's Bash call of `cmd` with `run_in_background` (468 T263).
+// The answers to agent `agent`'s Bash call of `cmd` with `run_in_background`.
 fn background(w: &World, agent: &str, cmd: &str) -> Vec<Answer> {
     let input = json!({"command": cmd, "run_in_background": true, "description": "d"});
     w.ask(agent, "Bash", &input, &w.clone)
@@ -570,7 +566,7 @@ fn rewritten(a: &[Answer]) -> (Value, String) {
     (v.clone(), n.clone())
 }
 
-// The helper's own miss, so its give-back is a line a test reaches (repair r277).
+// The helper's own miss, tested so that the line it returns there is covered.
 #[test]
 fn rewritten_reads_no_pair_as_none() {
     assert_eq!(rewritten(&[]), (Value::Null, String::new()));
@@ -600,7 +596,7 @@ fn a_builder_s_long_make_in_the_background_is_run_in_the_foreground() {
         assert_eq!(ti["timeout"], json!(600_000));
         assert_eq!(ti["description"], json!("d"));
         assert!(text.contains(&format!("`make {target}`")), "{text}");
-        // a moved call is stopped 10 min later (489 T68): only the last-run checks outlive it, so each is waited on by itself (494 T95)
+        // a moved call is stopped 10 min later: only the last-run checks outlive it, so each is waited on by itself
         let again = text.contains(&format!("`timeout 170 make {target} <the same arguments>`"));
         assert_eq!(again, target != "lint-fix", "{text}");
         let wait = text.contains("timeout 170 tail --pid=<pid> -f /dev/null");
@@ -633,9 +629,9 @@ fn a_write_outside_its_tree_is_refused_before_the_background_rule() {
     assert!(refusal(&said).is_some(), "{said:?}");
 }
 
-// 477 T232 (477 T226's builder, 2026-12-08 20:58:52Z): its `cd <scratch>/477-t226-exp && ... git init r && cd r` failed (no such
-// directory), so the next lines' `> t.md`, `git add -A` and `git commit` ran in its reset shell, the session's clone, and made three
-// commits there. A git write is judged where it runs, and a line after a `cd` that may fail where the shell stood before it too.
+// Catches a commit in the session's clone: a `cd` to a scratch directory that is not there fails, and the next lines' `> t.md`, `git add
+// -A` and `git commit` run in the builder's reset shell. A git write is judged where it runs, and a line after a `cd` that may fail where
+// the shell stood before it too.
 // Asserts WHO_MAY_WRITE_WHERE.git_writes_placed.
 #[test]
 fn a_git_write_after_a_cd_that_may_fail_is_judged_in_the_clone_too() {
