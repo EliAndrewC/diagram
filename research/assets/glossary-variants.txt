@@ -352,6 +352,8 @@ board of works	Board of Works
 board wages	board wages
 board-clapper	clapper-board
 board-wages	board wages
+boat wholesaler	boat wholesaler
+boat wholesalers	boat wholesaler
 bobana	bobana
 bochi	bochi
 bocho	Bocho
@@ -485,6 +487,8 @@ calenderers	calenderer
 calibrated liberty	calibrated liberty
 calico	calico
 calicoes	calico
+calked	calking
+calking	calking
 calyx	calyx
 cambay cloth	Cambay cloth
 cambered beam	cambered beam
@@ -540,10 +544,10 @@ catchment	catchment
 catties	jin
 catty	jin
 caulk	caulking
-caulked	caulking
+caulked	calking
 caulker	caulking
 caulkers	caulking
-caulking	caulking
+caulking	calking
 causeway	causeway
 causeways	causeway
 cbot	CBOT
@@ -915,6 +919,7 @@ dake	dake
 dakyu	dakyu
 dali	Dali
 dango	dango
+danjo-no-daihitsu	Danjo-no-daihitsu
 danka	danna-dera
 danna-ba	kusaba
 danna-dera	danna-dera
@@ -1683,6 +1688,7 @@ gobunsho	Ofumi
 gobunshō	Ofumi
 god of government office	yamen-god
 god of land	tudi miao
+godairiki	godairiki
 godown	godown
 godowns	godown
 goemon-buro	goemon-buro
@@ -1731,6 +1737,8 @@ goyōba	goyoba
 goza-no-ma	goza-no-ma
 gpih	GPIH
 grain of the paddy	field grain
+grain soldier	grain soldiers
+grain soldiers	grain soldiers
 grand abbot	grand abbot
 grand abbots	grand abbot
 grand abbots'	grand abbot
@@ -2954,6 +2962,10 @@ lictor's	lictor
 lictors	lictor
 lifang	lifang
 light bamboo	light bamboo
+lightered	lighters
+lighterman	lighterman
+lightermen	lighterman
+lighters	lighters
 lijia	lijia
 lijin	lijin
 likin	likin
@@ -2999,6 +3011,7 @@ loess	loess
 log boom	boom
 lognormal	lognormal
 long bar	bar iron
+long cash	long cash
 long willow	long willow
 long-range spotting	spotting
 longan	longan
@@ -3181,6 +3194,7 @@ mexican	Mexican dollar
 mexican dollar	Mexican dollar
 mexican dollars	Mexican dollar
 mi	material index
+miao and zhuang	Miao and Zhuang
 miaohui	miaohui
 michaelmas	Michaelmas
 michikiri	michikiri
@@ -4008,6 +4022,7 @@ recension	recension
 recensions	recension
 recharge	recharge
 recharges	recharge
+reckoning money	reckoning money
 recoinage	recoinage
 recoinages	recoinage
 red chinquapin	chinquapin
@@ -4016,6 +4031,8 @@ red packets	red packet
 red pine	red pine
 red pine wood	red pine
 red pine woods	red pine
+red-seal letter	red-seal letter
+red-seal letters	red-seal letter
 reducing atmosphere	reducing firing
 reducing firing	reducing firing
 reel	reeling
@@ -4458,8 +4475,10 @@ sheaths	sheath
 shecang	shecang
 shed people	shed people
 sheer boom	boom
+sheet of silver	sheet of silver
 sheet pile	sheet pile
 sheet piles	sheet pile
+sheets of silver	sheet of silver
 shell keep	shell keep
 shell keeps	shell keep
 shelter belt	shelter belt
@@ -4613,6 +4632,8 @@ sill	sill
 silla	Silla
 sillok	sillok
 silver carp	silver carp
+silver note	silver note
+silver notes	silver note
 siming	Siming
 simple family household	simple family household
 simple family households	simple family household
@@ -4856,6 +4877,7 @@ sukiya	sukiya
 sukiya-style	sukiya
 sukiya-zukuri	sukiya
 sumigama	sumigama
+suminokura	Suminokura
 summer siege	summer siege
 summer siege of osaka	summer siege
 summer-green	summer-green
@@ -5019,6 +5041,8 @@ tea bureaus	tea bureau
 tea bureaus'	tea bureau
 tea garden	tea garden
 tea gardens	tea garden
+tea-boat	tea-boat
+tea-boats	tea-boat
 tea-factor	tea-factor
 tea-factors	tea-factor
 tea-factors'	tea-factor
@@ -5095,6 +5119,7 @@ text layers	text layer
 tezuki	tezuki
 thalweg	thalweg
 thalwegs	thalweg
+thank-money	thank-money
 thatch field	thatch field
 thatch fields	thatch field
 the pool	the pool
@@ -5250,6 +5275,8 @@ tozama daimyo	tozama
 tozamurai	tozamurai
 track out	track out
 track out's	track out
+tracker	tracker
+trackers	tracker
 training retreat	training retreat
 training retreats	training retreat
 transect	transect
@@ -5626,6 +5653,8 @@ wet-tint haze	wet-tint haze
 wetted perimeter	wetted perimeter
 whale-foot	whale-foot measure
 whale-foot measure	whale-foot measure
+wharf-head	wharf-head
+wharf-heads	wharf-head
 whipper-in	whipper-in
 whippers-in	whipper-in
 white charcoal	white charcoal
