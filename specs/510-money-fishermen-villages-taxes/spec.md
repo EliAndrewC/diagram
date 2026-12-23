@@ -115,6 +115,7 @@ In its own parts, under the 20,000-byte md-size bar:
 
 - 2026-12-22, round 1: CHANGES REQUIRED, 2 items (the setting's own lines on #44; a quotation given to the wrong file), applied, with its two
   asides.
+- 2026-12-22, round 2: FAITHFUL.
 
 ## Assumptions
 
