@@ -12,7 +12,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_base::py_text::strip;
 use l7r_check_rounds::checks::reply::{categorized, factual};
-use l7r_check_rounds::checks::{load, state_path};
+use l7r_check_rounds::checks::{state_path, store::load_all};
 use l7r_gate_bundle::arbiter::bundle::marks::reply_of;
 use serde_json::Value;
 
@@ -53,7 +53,7 @@ fn earlier(root: &Path, report: &str, files: &HashSet<PathBuf>) -> Vec<Earlier> 
     let Some(path) = state_path(&root.to_string_lossy()).filter(|p| p.is_file()) else {
         return Vec::new();
     };
-    let state = load(&path);
+    let state = load_all(&path);
     let mine = strip(report);
     let names: Vec<_> = files
         .iter()

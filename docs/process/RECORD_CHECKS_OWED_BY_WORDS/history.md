@@ -13,3 +13,9 @@ Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: t
 | guard | what it does | escape |
 |---|---|---|
 | `check_bundle_hooks.rs` (T043, T86) | a record check (`quote-check`, `record-format`, `source-applicability`, `source-reader`, `entry-drift`, `intro-check`, ...) dispatched into the repository instead of at a bundle is refused, with the `make check-bundle` command; and one its bundle's MANIFEST does not owe (feature 311: a check runs only where the words it reads changed, `make record-owed`) ; feature 375: none before the active task's decisions carry a verdict (`make decide`), none re-sent into a round still running, a record check's third round on a subject to the round arbiter | `CHECK_BUNDLE_OK`, `CHECK_NOT_OWED_OK`, `DECIDE_OK`, `FREEZE_OK`, `ARBITER_OK` |
+
+## 2026-12-23: the listing reads each page once a run (502 T88)
+
+No rule changed: the units owed and their fingerprints are the same. One run had listed, read and parsed the same pages again for each pop-up, each tagged item and each new page. On one page tree of 4,144 units, three runs of each build in turn at a load of 57 to 67, it went from 55-67 s to 20-33 s, and its processor time from 34-45 s to 14-15 s (measured 2026-12-23, `time`; `specs/502-lane-builder-followups-9/plan.md`, T88).
+
+DECLINED, a store of what a tree has not changed since its last run: it would spare the parse of the notes and one `git log`, 131 of the 1,033 samples of the profile taken after the change and 0.4 s of 4.4 s of git calls (measured 2026-12-23, a sampling profiler at 100 Hz and a `git` shim logging each call). What would reopen it: a working day's median still past ten seconds (GUESS: our reading of "in seconds") with those two the larger part of a run.

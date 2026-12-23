@@ -1,5 +1,5 @@
-// WHAT A TURN WAS FOR (494 T87; the GM, 2026-12-19: "what our turns were used for"): one class a turn, by its tool calls alone. The
-// rules, first match first, are the table in `docs/process/measurement/part-2.md`, "What a turn was for"; a change here changes it.
+// WHAT A TURN WAS FOR: one class a turn, by its tool calls alone. The rules, first match first, are the table in
+// `docs/process/measurement/part-2.md`, "What a turn was for"; a change here changes it.
 
 use l7r_base::make::invoked;
 use l7r_event_log::guards::event_log_hooks::bucket_of;

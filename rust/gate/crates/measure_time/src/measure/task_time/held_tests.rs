@@ -1,4 +1,4 @@
-// The pool's log read as holds, and a `Phase` line re-tasked by them (feature 451 T391, T393).
+// The pool's log read as holds, and a `Phase` line re-tasked by them.
 
 use serde_json::{json, Value};
 
@@ -82,7 +82,7 @@ fn the_log_is_read_as_holds_each_ended_by_its_release_or_the_next_handout() {
     let one = clone_with(&d, "one", &rows);
     // a second clone's own log, and the first named again (a worktree's base): each log read once
     let two = clone_with(&d, "two", &[row("11:00", "take", "/c/z", "451 T6")]);
-    // the checkout a report reads is of the develop branch layout: its registry names the coordinator's tree (476 T85)
+    // the checkout a report reads is of the develop branch layout: its registry names the coordinator's tree
     crate::layout_world::coordinator_of(&two);
     let hold = |from: &str, until: Option<&str>, tree: &str, feature: &str, tasks: &[&str]| Hold {
         from: secs(from),
@@ -151,7 +151,7 @@ fn a_phase_line_takes_its_tree_s_holder_s_first_task_and_keeps_its_own_elsewhere
     let mut bare = vec![phase("a", "10:25", "T9", "")];
     retask(&mut bare, &held, "451-x");
     assert_eq!(bare[0].get("task"), Some(&Value::String("T2".to_owned())));
-    // a held line names its holder's tasks for the tie, and one filed under no feature is the holder's (451 T522 (d))
+    // a held line names its holder's tasks for the tie, and one filed under no feature is the holder's
     assert_eq!(bare[0].get("held_for"), Some(&json!(["T2", "T3"])));
     let mut unfiled = vec![
         phase("a", "10:25", "", "_unassigned"),
@@ -167,8 +167,8 @@ fn a_phase_line_takes_its_tree_s_holder_s_first_task_and_keeps_its_own_elsewhere
 
 #[test]
 fn each_tree_s_lines_take_that_tree_s_latest_hold_among_others_interleaved() {
-    // 472 T29: the holds read by tree once - another tree's holds between, and two holds of one tree open at once (a second take
-    // with no release), the later written wins
+    // another tree's holds stand between, and two holds of one tree are open at once (a second take with no release): the later
+    // written wins
     let d = crate::checks::scratch("task-time-retask-trees");
     let rows = [
         row("10:00", "take", "/c/a", "451 T1"),
@@ -195,8 +195,8 @@ fn each_tree_s_lines_take_that_tree_s_latest_hold_among_others_interleaved() {
 
 #[test]
 fn a_task_qualified_by_its_own_feature_s_number_is_read_as_its_plain_id() {
-    // 471 T22: a fix-up batch's tree is held as `464 464:T48,464:T18,461:T189`, and its lines (and the writer's from the holder's
-    // first task) carry `464:T48`, a key no landed task has; read as `T48` under 464, another number's kept as it is
+    // a fix-up batch's tree is held as `464 464:T48,464:T18,461:T189`, and its lines carry `464:T48`, a key no landed task has:
+    // it is read as `T48` under 464, and another number's task is kept as it is
     let d = crate::checks::scratch("task-time-retask-own");
     let rows = [row("10:00", "take", "/c/f", "464 464:T48,464:T18,461:T189")];
     let held = holds(&[clone_with(&d, "one", &rows)]);

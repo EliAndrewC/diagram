@@ -1,23 +1,23 @@
-// STAGING'S CHANGES PER CORRECTNESS SNAPSHOT, BY KIND, AND THE TIER MINUTES EACH KIND COST (477 T620, promoting 477 T616's
-// `docs/records/measurements/2026-12-16/477-t616-bookkeeping-commits/count.py`, itself a repeat of 477 T278's `t278-count.py`):
-// `make check-changes`.
+// Staging's changes in each correctness snapshot, by kind, and the tier minutes each kind cost: `make check-changes`.
 //
-// The lane's log (`<git common dir>/l7r-lane/lane.jsonl`) writes, for the correctness tier (`tier` `check`), a `snapshot` line with
-// its `changes` (the first-parent chain `develop`..the snapshot) and a `run` line for each check run, a bisection's prefix runs
-// carrying `prefix`. Over a window (snapshots by their time; a re-check's further snapshot line under the same id skipped, as the
-// script did) this says:
-// - each change's KIND: a hand-in (a `done` line of the pool's log, `handed_in` true, names its commit), a merge (two parents), a
-//   `refs.json` regeneration, a revert, or other (filings, syncs, close-out records, fix-up carries; a commit the repository no
-//   longer holds is other, its subject `(not in the repository)`);
-// - by kind, the changes (snapshot-weighted: a commit is counted in each snapshot it stands in) and the distinct commits, the
-//   snapshots holding one and their whole-run minutes (an upper bound on what the kind cost), and the snapshots holding that kind
-//   alone and their minutes (what it cost beyond doubt);
-// - the snapshots holding no hand-in, split into those of `refs.json` and other changes alone (bookkeeping) and those holding a
-//   merge or revert (code carried);
-// - each bisection (a snapshot with prefix runs): its changes, hand-ins, prefix runs and minutes against the search's bound with
-//   every change, ceil(log2 changes), and were the chain hand-ins alone, ceil(log2 hand-ins);
+// The lane's log (`<git common dir>/l7r-lane/lane.jsonl`) holds, for the correctness tier (`tier` `check`), a `snapshot` line with its
+// `changes` (the first-parent chain from `develop` to the snapshot) and a `run` line for each check run, a bisection's prefix runs carrying
+// `prefix`. The window takes snapshots by their time; a re-check writes a further snapshot line under the same id, which is skipped. Each
+// change is of one KIND: a hand-in (a `done` line of the pool's log with `handed_in` true names its commit), a merge (two parents), a
+// `refs.json` regeneration, a revert, or other (filings, syncs, close-out records, fix-up carries; a commit the repository no longer holds
+// is other, its subject `(not in the repository)`).
+//
+// The report says:
+// - by kind, the changes (a commit counted in each snapshot it stands in) and the distinct commits, the snapshots holding one and their
+//   whole-run minutes (an upper bound on what the kind cost), and the snapshots holding that kind alone and their minutes (what it cost
+//   beyond doubt);
+// - the snapshots holding no hand-in, split into those of `refs.json` and other changes alone (bookkeeping) and those holding a merge or
+//   revert (code carried);
+// - each bisection (a snapshot with prefix runs): its changes, hand-ins, prefix runs and minutes, against the most runs a binary search
+//   needs, ceil(log2 changes), and what it would need were the chain hand-ins alone, ceil(log2 hand-ins);
 // - the whole-run minutes by the snapshot's change count, and the other kind's commonest subjects.
-// A snapshot's runs are its id's whatever their time: a run past the window's end is still that snapshot's cost.
+//
+// A snapshot's runs are found by its id, whatever their time: a run past the window's end is still that snapshot's cost.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
@@ -33,17 +33,17 @@ use serde_json::Value;
 use super::{median, reply};
 use crate::Reply;
 
-// The window when none is given: the three days before `--until` (477 T616 read three).
+// The window when none is given: the three days before `--until`.
 // PROCESS: NONE
 const DEFAULT_SECS: f64 = 3.0 * 86_400.0;
-// The other kind's subjects listed, and each cut to this many characters (`count.py`'s 25 and 70).
+// How many of the other kind's subjects are listed, and the characters each is cut to.
 // PROCESS: NONE
 const TOP: usize = 25;
 // PROCESS: NONE
 const SUBJECT_CHARS: usize = 70;
 // The kinds, in the report's order.
 const KINDS: [&str; 5] = ["hand-in", "merge", "refs.json", "revert", "other"];
-// The change-count bands of the whole-run minutes (`count.py`'s).
+// The change-count bands of the whole-run minutes.
 // PROCESS: NONE
 const BANDS: [(usize, usize); 5] = [(1, 1), (2, 3), (4, 7), (8, 15), (16, usize::MAX)];
 const MISSING: &str = "(not in the repository)";
@@ -70,7 +70,8 @@ pub fn commits(repo: &Path, shas: &[&str]) -> HashMap<String, Commit> {
         .collect()
 }
 
-// `git log`'s output over the named commits, fed on its standard input (git reads it whole before it writes).
+// `git log`'s output over the named commits, fed on its standard input. Writing them all before reading cannot deadlock: git reads its
+// input whole before it writes.
 fn log(repo: &Path, shas: &[&str]) -> Option<Vec<u8>> {
     let mut child = Command::new("git")
         .arg("-C")

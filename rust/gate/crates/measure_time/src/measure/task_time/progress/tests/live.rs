@@ -1,5 +1,5 @@
-// A background run listed only while it is live (471 T07): a builder's run whose end is read after the moment is still listed, and
-// one no stop line of its session names in flight any more - a shell that died with no notice - is not.
+// A background run is listed only while it is live: a builder's run whose end is read after the moment is still listed, and one no stop
+// line of its session names in flight any more - a shell that died with no notice - is not.
 
 use super::*;
 

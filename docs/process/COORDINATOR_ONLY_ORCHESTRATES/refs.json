@@ -326,7 +326,6 @@
     "rust/gate/crates/land_filing/src/file_staged/tests/paperwork.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/tick.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/uncommitted.rs",
-    "rust/gate/crates/measure_session/src/measure/guard_log/archive.rs",
     "rust/gate/crates/process_checks/src/checks/decision_quiz.rs",
     "rust/gate/crates/process_checks/src/checks/decision_quiz/blind.rs",
     "rust/gate/crates/process_checks/src/checks/decision_quiz/trace.rs",

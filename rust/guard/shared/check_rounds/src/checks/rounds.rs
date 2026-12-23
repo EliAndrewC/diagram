@@ -390,7 +390,7 @@ pub fn drop_run(cwd: &str, prefix: &str) {
     if let Some(ds) = state.get_mut("dispatches").and_then(Value::as_object_mut) {
         ds.retain(|t, _| !t.starts_with(prefix));
     }
-    let _ = super::save(&path, &state);
+    let _ = super::store::save_state(&path, &mut state, l7r_base::iso::now());
     drop(held);
 }
 
@@ -949,7 +949,7 @@ pub fn record_answer(root: &Path, check: &str, slugs: &[String]) {
         .collect();
     let subjects: Vec<String> = subjects.into_iter().collect();
     if answered_count(&mut state, check, &subjects) > 0 {
-        let _ = super::save(&path, &state);
+        let _ = super::store::save_state(&path, &mut state, l7r_base::iso::now());
     }
     drop(held);
 }

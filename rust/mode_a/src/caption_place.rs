@@ -1,17 +1,15 @@
-// THE HAND SHEETS' CAPTION PLACER, rebuilt from its derivation (feature 449 T202; `specs/449-rust-codebase/derivations/T198-placer.md`,
-// judged SOUND and budgeted per pool sheet by T201): a hand-drawn building map's declared captions seated as 0242 and 0330 require, by a
-// search doing the work its job needs and no more. Written from the derivation and the two drawing pages alone (the GM, 2026-10-30: "we
-// are not trying to re-implement the same algorithms"), never from the placer it replaces.
+// The caption placer of the hand-drawn building maps: seats each caption a sheet declares as 0242 and 0330 require, by a search that does
+// the work its job needs and no more.
 //
-// The sheet is read once ([`crate::labels::hand_sheet::read_sheet`]); its ink filed once in a grid of 48 px cells ([`index`]); each
-// declared caption ([`captions`]) seated in declaration order ([`search`]) - on its feature, else at the eight ranked places at the usual
-// gap, else swept outward a cell at a time, else where it covers least - its block and leader ([`leader`]) filed as it is seated, so no
-// later caption covers it; and the seats written into the sheet's text ([`write`]). Nothing is placed and then moved.
+// The sheet is read once ([`crate::labels::hand_sheet::read_sheet`]) and its ink filed once in a grid of 48 px cells ([`index`]). The
+// declared captions ([`captions`]) are seated one at a time, areas before points ([`nested_first`]), each at the first place that will do
+// ([`search`]): on its feature, else at the eight ranked places at the usual gap, else swept outward a cell at a time, else where it
+// covers least. Its block and leader ([`leader`]) are filed as it is seated, so that later captions keep off them, and the seats are
+// written into the sheet's text ([`write`]). Nothing is placed and then moved.
 //
-// The counted work (the crate's `counters` feature): the derivation's kinds, each `<kind>@<function>` - `seat`, `index_query`,
-// `index_cell`, `index_entry`, `exact_test`, `shape_distance`, `sweep_interval`, `sweep_compare`, `wrap_cut`, `index_insert`,
-// `shape_box`, `name_lookup`, `write` (`leader_crossing` budgeted 0 and never counted: no rule owes it). `l7r-mode-a caption-counts`
-// reads them per caption.
+// The work is counted under the crate's `counters` feature, each count keyed `<kind>@<function>`: `seat`, `index_query`, `index_cell`,
+// `index_entry`, `exact_test`, `shape_distance`, `sweep_interval`, `sweep_compare`, `wrap_cut`, `index_insert`, `shape_box`,
+// `name_lookup`, `write`. `l7r-mode-a caption-counts` reads them per caption.
 //
 // Research: the caption placer - research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html, research/questions/0330-how-a-leader-line-ties-a-caption-to-its-feature.drawing.html: every rule claimed where the search decides it
 
@@ -71,9 +69,9 @@ pub fn seat(src: &str, shapes: &[Shape], view: Bx) -> Result<Vec<(Caption, Seat)
     Ok(out)
 }
 
-// The order captions are seated in: the names that fit on their own feature first, the most nested of them first - a room before the
-// house that holds it, the house before its court - and then the names of points, seated beside them; each caption's depth the named
-// outlines holding its feature's middle (one point asked of the grid), ties in declaration order.
+// The order captions are seated in: the names that fit on their own feature first, the most nested of them first - a room before the house
+// that holds it, the house before its court - and then the names of points, seated beside them. A caption's depth is how many named
+// outlines' boxes hold its feature's whole box, found by asking the grid at the feature's middle; ties go in declaration order.
 //
 // Research: the most constrained first - CONVENTION: an area's name has only its area - a room's its room, the house's the house - while a point's name has eight places and a sweep beside it; seating the areas first, the most nested of them first, leaves each region's name the room its parts' names do not need (the coordinator's ruling 2026-11-19, the standard most-constrained-first order in place of a place-then-move repair; a house's name declared before its rooms took the middle of them, and a practice yard's posts' names, seated first, took the middle of the yard, on a pool sheet)
 fn nested_first(ix: &mut Index, caps: &[Caption]) -> Vec<usize> {
@@ -115,7 +113,8 @@ fn written_last(src: &str, shapes: &[Shape], caps: &mut [Caption]) {
             continue;
         }
         let children: Vec<usize> = cap.elems.iter().map(|e| byte(shapes[e.shape].at)).collect();
-        // a group holding a caption has an end; every line a child of the group itself, or the caption stays where it is declared
+        // the caption moves to its group's end only where every line of it is a child of the group itself; else it stays where it is
+        // declared
         let end = write::group_end(src, (byte(g), bytes[spans[g].1]), &children);
         let (subtree, move_to, at) = end.map_or((None, None, cap.at), |(close, direct)| {
             let last = spans.partition_point(|s| bytes[s.0] < close) - 1;

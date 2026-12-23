@@ -44,12 +44,14 @@ fn form_by(l: &Lane, asked: &mut Asked, refs: &Refs) -> Result<bool, String> {
     let filed = file_ruled(l)?;
     let lane = log::read(l.common);
     let batches = log::batches(&lane);
-    if let Some(open) = batches.iter().find(|b| b.open()) {
+    if let Some(open) = batches.iter().find(|b| b.open()).cloned() {
+        // no log held through a poll that may run the batch again, as through a new batch below
+        drop((batches, lane));
         // an open batch is run by its resume alone, but for three things a step takes up: a fix-up's commit that arrived, a tier
         // review's reply that was recorded, and a develop that has moved for a batch waiting on it
-        return Ok(fixup_poll::poll(l, open)?
-            || snapshot::review::poll(l, open)?
-            || unowned::develop::poll(l, open)?
+        return Ok(fixup_poll::poll(l, &open)?
+            || snapshot::review::poll(l, &open)?
+            || unowned::develop::poll(l, &open)?
             || filed);
     }
     let named = refs();
@@ -81,7 +83,7 @@ fn form_by(l: &Lane, asked: &mut Asked, refs: &Refs) -> Result<bool, String> {
         log: &lane,
         batches: &batches,
     };
-    let pool = log::lines_of(&l.common.join(l7r_base::names::POOL_LOG));
+    let pool = log::pool(l.common);
     let chain = pick(&w, &pool);
     if let Some(wait) = &chain.wait {
         chain_waits(l, &lane, wait)?;
@@ -97,13 +99,16 @@ fn form_by(l: &Lane, asked: &mut Asked, refs: &Refs) -> Result<bool, String> {
         held: hand_ins.iter().any(|h| off.contains(&h.commit)),
     };
     let id = batch::next_id(&lane);
+    // no log is held through the batch, which runs for minutes to hours: rows held here while a sweep's reading takes in an appended
+    // line become a second copy of the whole log
+    drop((batches, lane, pool));
     let fin = drive(&desc, step::next, |a| {
         let did = match a {
             Do::Snapshot => {
                 held.name(&format!(
                     "the lane's snapshot of develop (runner pid {pid})"
                 ));
-                snapshot::step(l, (&hand_ins, &all, &on_main), &lane, asked)?
+                snapshot::step(l, (&hand_ins, &all, &on_main), asked)?
             }
             Do::Outrun => outrun(l, &id, asked.current)?,
             Do::Run => {

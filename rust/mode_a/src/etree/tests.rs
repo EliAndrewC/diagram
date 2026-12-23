@@ -1,11 +1,11 @@
-// Its unit tests (feature 449 T174).
+// The tree reader's unit tests.
 //
 // Research:
 //     its tests - NONE: tests, deciding nothing about a building
 
 use super::{byte_at, fromstring, in_attribute, past_markup, start_tag, Element};
 
-// The refusal's class, as the traceback's last line names it.
+// The refusal's class.
 fn refusal(text: &str) -> &'static str {
     fromstring(text).unwrap_err().kind
 }
@@ -91,8 +91,8 @@ fn the_reading_s_helpers_find_their_place() {
 
 #[test]
 fn an_element_keeps_its_namespace_and_its_own_text_as_element_tree_does() {
-    // `el.text` is the text before the first child, a comment's two sides joined; `{uri}name` keys a tag by its namespace (feature 449
-    // T151, a caption's line and its `<tspan>`s)
+    // the text before the first child, a comment's two sides joined, is a caption's line; a tag keeps its namespace, by which its
+    // `<tspan>`s are found
     let el = fromstring(r#"<svg xmlns="http://www.w3.org/2000/svg"><text>a<!-- c -->b<tspan>c</tspan>d</text><p:x xmlns:p="urn:p"/></svg>"#).unwrap();
     let text = &el.children[0];
     assert_eq!(

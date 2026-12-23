@@ -1,5 +1,4 @@
-// The map's SVG, written as the deleted Python drew the stages through the cut (feature 444 T42; `t42-brief.md` section 4): one
-// foot a unit, the layers in draw order, the palette the Python held.
+// The map's SVG: one foot a unit, the shapes in the order they are drawn, and the palette.
 //
 // Research:
 //     the SVG writer - NONE: the document's plumbing, writing each shape in the ink and width it is handed; the palette and each
@@ -46,7 +45,7 @@ pub mod ink {
 //     (feature 444 T42, the partial map's look: a flat tint read as meadow)
 const REED_TILE: &str = r##"<pattern id="reed-ticks" patternUnits="userSpaceOnUse" width="48" height="48"><rect width="48" height="48" fill="#C3D0A4"/><g stroke="#7FA040" stroke-width="1.6" stroke-linecap="round"><path d="M8 20 L7 11 M11 20 L12 12 M32 42 L31 33 M35 42 L36 34 M24 8 L23 1 M27 8 L28 2"/></g></pattern>"##;
 
-// The denser reed tile of a bank band: the same reeds, their ticks four times as thick on the ground and a shade darker
+// The denser reed tile of a bank band: the same reeds, with four times as many ticks to the same ground, and a shade darker
 // (`Svg::reed_bank`).
 //
 // Research:
@@ -70,9 +69,8 @@ pub const ROW_FT: f64 = 5.0;
 // The census's key for a mark drawn with no kind named: a test holds every roll free of it.
 pub const UNNAMED: &str = "?";
 
-// An SVG under construction: the elements in draw order, the box of everything drawn (for the crop), and the ink census - each kind
-// of the registry the marks depict, with how many marks (feature 449 T230: the review owed lookup's legend of a hamlet, which the
-// deleted Python's manifest held as `ink_classes`).
+// An SVG under construction: the elements in draw order, the box of what frames the crop, and the ink census - each kind of the
+// registry the marks depict, with how many marks, which the lookup of owed map reviews reads as the hamlet's legend.
 #[derive(Debug, Default)]
 pub struct Svg {
     body: String,
@@ -184,7 +182,7 @@ impl Svg {
     }
 
     // A stroked line that does not frame the crop: a brook runs off the canvas both ways, and the map is framed to the features
-    // it serves, the crop cutting the rest (the deleted `content_view`).
+    // it serves, the crop cutting the rest.
     pub fn unframed(&mut self, pts: &[Pt], stroke: &str, w: f64) {
         if pts.len() < 2 {
             return;
@@ -221,9 +219,8 @@ impl Svg {
         );
     }
 
-    // A ground kept for what a later stage draws: its ring dashed, unfilled, and its name at its middle - the partial map's mark
-    // for the settlement the homesteads will fill (feature 444 amendment 11, the cut before them); it frames the crop, so the
-    // ground it keeps is on the sheet.
+    // A ground kept for what no stage draws yet, the settlement's houses: its ring dashed, unfilled, and its name at its middle. It
+    // frames the crop, so the ground it keeps is on the sheet.
     //
     // Research:
     //     the placeholder - CONVENTION: a dashed outline 4 ft wide (24 on, 16 off) and a serif label 56 ft high at its centroid
@@ -253,7 +250,8 @@ impl Svg {
     }
 
     // A channel tapering from `w0` at its head to `w1` at its tail: one piece a segment, each at the width its arc-length middle
-    // carries (`sqrt(w0^2 + (w1^2 - w0^2) t)`, the deleted `taper_w`), one path where the taper is under 0.2 ft.
+    // carries (`sqrt(w0^2 + (w1^2 - w0^2) t)`); one path at the wider width where the taper is under 0.2 ft or the channel is a
+    // single segment.
     //
     // Research:
     //     a channel's taper - UNRESEARCHED: its width squared growing linearly from head to tail, the deleted `taper_w`
@@ -279,8 +277,8 @@ impl Svg {
         }
     }
 
-    // A dry plot: its ring in the crop's fill with its edge, and its ridged rows `ROW_FT` apart at `theta` (radians), each cut
-    // to the plot by a clip path - the deleted `_draw_furrows`.
+    // A dry plot: its ring in the crop's fill with its edge, and its ridged rows `ROW_FT` apart at `theta` (radians), cut to the
+    // plot by a clip path.
     //
     // Research:
     //     furrowed rows - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: every dry plot drawn in ridged rows, `ROW_FT` apart (a GUESS there)
@@ -335,7 +333,6 @@ impl Svg {
         self.body.push_str("</g>\n");
     }
 
-    // An ellipse.
     pub fn ellipse(&mut self, c: Pt, rx: f64, ry: f64, fill: &str, stroke: Option<(&str, f64)>) {
         self.grow(&[(c.0 - rx, c.1 - ry), (c.0 + rx, c.1 + ry)], 0.0);
         self.inked();
@@ -398,13 +395,13 @@ impl Svg {
         self.body.push_str("</g>\n");
     }
 
-    // The box of everything drawn, if anything was.
+    // The box of everything that frames the crop, none where nothing does (`unframed`, `reed_bank` and `mottled` leave it alone).
     #[must_use]
     pub fn bbox(&self) -> Option<[f64; 4]> {
         self.bbox
     }
 
-    // The document, cropped to what was drawn and `margin` feet round it, inside the canvas `w` by `h`.
+    // The document, cropped to `bbox` and `margin` feet round it, inside the canvas `w` by `h`.
     //
     // Research:
     //     the ground's color - CONVENTION: the land drawn in `ink::LAND` beneath everything

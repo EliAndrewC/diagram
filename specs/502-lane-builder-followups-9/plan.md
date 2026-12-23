@@ -7,7 +7,6 @@
 - `plan/06-t15-to-t17.md`
 - `plan/07-t18.md`
 - `plan/08-t19-to-t25.md`
-- `plan/09-t26-to-t27.md`
 - `plan/10-t24-to-t30.md`
 - `plan/11-t31-to-t32.md`
 - `plan/12-t34-to-t36.md`
@@ -22,7 +21,6 @@
 - `plan/24-t67-to-t70.md`
 - `plan/26-t71.md`
 - `plan/27-t81-to-t72.md`
-- `plan/29-t88-to-t87.md`
 - `plan/30-t94.md`
 - `plan/31-t99-to-t92.md`
 - `plan/32-t91-to-t95.md`
@@ -115,3 +113,5 @@
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+
+<!-- plan-archive: T28 to T28 moved to plan-done.md, 2026-12-23 (feature 375 FR-044) -->

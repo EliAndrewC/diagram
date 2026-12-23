@@ -1,12 +1,13 @@
-// The tidy's archives read beside today's entries (483 T62): a day packed away is still listed, by its `--since`, in full, once
-// unpacked, and gone with its archive.
+// The packed days read beside today's entries: a day packed away is still listed, by its `--since`, in full, once unpacked, and gone with
+// its archive.
 
 use serde_json::{json, Value};
 use std::path::Path;
 
 use super::super::cli;
 
-// A guard log with today's entries `live` and one archive a day, each packed as the tidy packs it: flat `<name>.json` files.
+// A guard log with today's entries `live` and one archive a day, each packed as the host's nightly job packs it: flat `<name>.json`
+// files.
 fn log(live: &[(&str, Value)], days: &[(&str, &[(&str, Value)])]) -> l7r_base::tempdir::TempDir {
     let dir = crate::checks::scratch("guard-log-archive");
     for (n, r) in live {
@@ -150,8 +151,8 @@ fn an_unreadable_archive_lists_nothing_of_its_own() {
     assert_eq!(ask(&d, &[]), "(no matching firings)\n");
 }
 
-// The log's other readers (483 T66) are handed each archived `.json` entry whole, by name, on the days they keep, a live one and
-// any other file passed over; the listing reads past an entry that is not JSON text.
+// The log's other readers are handed each archived `.json` entry whole, by name, on the days they keep, a live one and any other file
+// passed over; the listing reads past an entry that is not JSON text.
 #[test]
 fn each_archived_hands_on_the_kept_days_entries_but_the_live_ones() {
     let d = log(&[], &[]);

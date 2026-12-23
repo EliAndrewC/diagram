@@ -1,6 +1,6 @@
-// A RED BATCH'S FIX-UP, end to end (feature 461 T120; US4, FR-004, FR-005 as amended 2026-11-28): the world its one kept real-git test
-// (`e2e`) runs in. What the fix-up decides is tested on descriptions held in memory since 491 T06 (plan D1, D4): `run/fixup/`'s and
-// `run/red.rs`'s own tests, each removed test's row in `specs/491-fast-tests/plan/map-runner-run.tsv`.
+// A red batch's fix-up, end to end: the world its one real-git test (`e2e`) runs in. What the fix-up decides is tested on
+// descriptions held in memory, in the tests of `rust/gate/crates/lane_batch/src/run/fixup/` and
+// `rust/gate/crates/lane_batch/src/run/red.rs`.
 
 use super::super::fixup::{self, Fix};
 use super::*;

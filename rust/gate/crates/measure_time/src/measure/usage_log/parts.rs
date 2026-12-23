@@ -1,5 +1,4 @@
-// WHAT A TASK'S TIME, TURNS AND TOKENS WENT ON (494 T87; the GM, 2026-12-19: "so that we can reconstruct where our time went, what our
-// turns were used for, and what generated our token spend"): the fields of a task's line beyond its totals, by rule and by no agent.
+// WHAT A TASK'S TIME, TURNS AND TOKENS WENT ON: the fields of a task's line beyond its totals, by rule and by no agent.
 //
 // - `parts`: one for each agent that worked on it - `agent` (a builder, a fix round, a fix-up, a repair, a plan review, a close-out's
 //   step, else the agent's type), what it ran as (`type`), its brief's `kind` or its close-out's `step`, its `model`, and its own

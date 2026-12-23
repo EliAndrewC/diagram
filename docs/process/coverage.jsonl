@@ -237,3 +237,4 @@
 {"id": "RN-237", "source": "docs/process/reviewer-notes.md", "anchor": "As much in parallel as possible: only the action measured to be the problem is throttled, never the workers", "status": "UNCOVERED", "returns": []}
 {"id": "RN-238", "source": "docs/process/reviewer-notes.md", "anchor": "A run far past its usual time fires an alarm by itself, the watcher itself watched, and the answer is a cause", "status": "UNCOVERED", "returns": []}
 {"id": "RN-239", "source": "docs/process/reviewer-notes.md", "anchor": "Work the GM names as critical is worked first and lands first, held by a tool and not by a session's word", "status": "UNCOVERED", "returns": []}
+{"id": "RN-240", "source": "docs/process/reviewer-notes.md", "anchor": "The measure of brittleness is how many new faults a given number of changes introduces, and whether that ratio is getting worse", "status": "UNCOVERED", "returns": []}

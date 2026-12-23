@@ -6,6 +6,9 @@
 //   first token the pool gives, so none is waited for. And IDLE TOKENS ARE LENT (`pool.rs`): a build grows by the critical path's and
 //   the lane's tokens while nobody entitled to them waits, and gives each back once it has no crate ready for it.
 //   A NINTH TOKEN (497 T96, `pool.rs`' `QUICK`) is a short build's first where every other it may start on is held.
+//   TWO ARE KEPT BACK (511 T14, `pool.rs`): the critical path's are lent to no ordinary build.
+// - `one`: `tokens` with only the first of those kept back, and `all`: with both lent. The back-outs:
+//   `echo one > ~/.cache/l7r-build-slots/policy`, or `all`.
 // - `eight`: `tokens` without the ninth. Its back-out: `echo eight > ~/.cache/l7r-build-slots/policy`.
 // - `places`: as before it - four wide places, nothing lent. The back-out, and the other candidate kept:
 //   `echo places > ~/.cache/l7r-build-slots/policy`. Every build started after it follows.
@@ -24,6 +27,13 @@ pub(in crate::rustc) const KNOB: &str = "L7R_BUILD_POLICY";
 const PLACES: &str = "places";
 // The word that takes the ninth token away (497 T96).
 const EIGHT: &str = "eight";
+// The words that keep back one of the critical path's tokens, and none (511 T14).
+const ONE: &str = "one";
+const ALL: &str = "all";
+// PROCESS: GUESS
+// How many of the critical path's tokens no ordinary build borrows: two, MEASURED 2026-12-23 by a replay of two days
+// (`docs/records/measurements/2026-12-23/511-t14-lent-places/results.md`). One costs ordinary builds less and may leave a critical build on it alone.
+const KEPT: usize = 2;
 
 // The word a run whose slots are under `dir` follows; empty where none is given.
 fn word(env: &dyn Fn(&str) -> Option<String>, dir: &Path) -> String {
@@ -41,4 +51,13 @@ pub(in crate::rustc) fn tokens(env: &dyn Fn(&str) -> Option<String>, dir: &Path)
 // Whether that run's short builds may start on the ninth token (497 T96): at any word but `places` and `eight`.
 pub(in crate::rustc) fn ninth(env: &dyn Fn(&str) -> Option<String>, dir: &Path) -> bool {
     ![PLACES, EIGHT].contains(&word(env, dir).as_str())
+}
+
+// How many of the critical path's tokens that run lends to no ordinary build: one at `one`, none at `all`.
+pub(in crate::rustc) fn kept(env: &dyn Fn(&str) -> Option<String>, dir: &Path) -> usize {
+    match word(env, dir).as_str() {
+        ALL => 0,
+        ONE => 1,
+        _ => KEPT,
+    }
 }

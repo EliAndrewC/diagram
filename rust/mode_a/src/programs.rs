@@ -1,14 +1,12 @@
-// `make building-programs` (feature 449 T168; `l7r/diagram/tools/building_programs.py` ported and deleted): the required-items table
-// of every declared building type, rendered into `docs/guidance/maps/building-programs.md` between markers (feature 254, plan D11).
+// `make building-programs`: the required-items table of every declared building type, rendered into
+// `docs/guidance/maps/building-programs.md` between markers.
 //
-// WHY. The GM's rule for the second type was that a type is declared ONCE and the docs render from it. The checks read
-// `buildings/types.json`; the reviewers read the programs page. Written separately the two drift - the tub check's fill list and its
-// docstring did exactly that (2026-07-25) - so the table the reviewer reads is DERIVED from the declaration, and `--check` fails the
-// gate when it is stale, as `make glossary CHECK=1` holds the glossary asset to its source.
+// A building type is declared ONCE, and the docs render from the declaration. The checks read `l7r/diagram/buildings/types.json` and the
+// reviewers read the programs page; written separately, the two drift apart. So the table the reviewer reads is DERIVED, and `--check`
+// fails the gate when it is stale.
 //
 // Each type's block sits between `<!-- types.json:<tier> -->` and `<!-- /types.json:<tier> -->`; the prose around it (knobs, anchors,
-// staffing, the composition rules) is hand-written and untouched. Every line this writes, and every refusal, is the Python's byte for
-// byte (FR-002: a docs generator's output is bound exactly).
+// staffing, the composition rules) is hand-written and untouched.
 //
 // Research:
 //     the programs page's tables - NONE: rendered from the declaration, deciding nothing; the page's own claims are in `docs/guidance/maps/building-programs.md`
@@ -28,9 +26,9 @@ use l7r_gate_research::Error;
 use crate::py::{os_error, uncaught};
 use crate::types::{classification, load_types, Band, BuildingType, Kinds};
 
-// The programs page, from the tree's root (the Python's `PROGRAMS`).
+// The programs page, from the tree's root.
 pub const PROGRAMS: &str = "docs/guidance/maps/building-programs.md";
-// The task each part's note names (484 T36: the page split within the 20,000-byte bar).
+// The task that the note in each file of the split page names as the one that split it.
 const TAG: &str = "484 T36";
 
 // One band as the table writes it: `presence`, or its w-by-h and its area, `:g` each.
@@ -83,7 +81,7 @@ pub fn render(btype: &BuildingType, kinds: &mut Kinds) -> Result<String, Error> 
             band += " - optional, a knob";
         }
         if let Some(site) = &it.site {
-            // a SITE item (feature 257): drawn where the declared map shows its class, and only there
+            // a SITE item: drawn where the declared map shows its class, and only there
             let _ = write!(
                 band,
                 " - a site item: drawn where the sheet's declared map shows a {} inside the frame",
@@ -114,7 +112,7 @@ static BLOCK: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-// Each tier's block body, by byte span; a tier marked twice keeps its last block, as the Python's dict did.
+// Each tier's block body, by byte span; a tier marked twice keeps its last block.
 fn blocks(text: &str) -> HashMap<String, (usize, usize)> {
     BLOCK
         .captures_iter(text)
@@ -128,8 +126,8 @@ fn blocks(text: &str) -> HashMap<String, (usize, usize)> {
         .collect()
 }
 
-// The page with every marked block rewritten from its declaration, and the tiers that have no block (`apply`). The blocks are
-// rewritten last first, so each span still holds; a type with no block renders nothing.
+// The page with every marked block rewritten from its declaration, and the tiers that have no block. The blocks are rewritten last first,
+// so that the spans still to come hold.
 //
 // # Errors
 // What [`render`] refuses.
@@ -145,7 +143,6 @@ pub fn apply(
         .map(|t| t.tier.clone())
         .collect();
     let mut order: Vec<&BuildingType> = types.iter().collect();
-    // a stable sort, descending, as Python's `sorted(..., reverse=True)` keeps equal keys in their order
     order.sort_by(|a, b| {
         let at = |t: &BuildingType| spans.get(&t.tier).map_or(0, |s| s.0);
         at(b).cmp(&at(a))
@@ -162,7 +159,7 @@ pub fn apply(
 const USAGE: &str = "usage: l7r-mode-a building-programs [-h] [--check] [--path PATH]\n";
 const PROG: &str = "l7r-mode-a building-programs";
 
-// argparse's `--help` for the Python's parser, wrapped as it wrapped it at 80 columns.
+// The help, laid out as Python's argparse lays it out at 80 columns.
 const HELP: &str = "
 `make building-programs`: the required-items table of every declared Mode A
 type, rendered into
@@ -182,7 +179,8 @@ enum Ask {
     Refused(String),
 }
 
-// argparse's taking of an argument as an option: a dash and more, not a negative number, not a phrase with a space.
+// Whether an argument reads as an option, by argparse's rule: a dash and more, and either one of the known long options or neither a
+// negative number nor a phrase with a space.
 fn optional(arg: &str) -> bool {
     let negative = arg.strip_prefix('-').is_some_and(|n| {
         let (int, frac) = n.split_once('.').unwrap_or((n, ""));
@@ -195,15 +193,15 @@ fn optional(arg: &str) -> bool {
     arg.starts_with('-') && arg.len() > 1 && (known || !(negative || arg.contains(' ')))
 }
 
-// A long option, exact or by a unique prefix (argparse's `allow_abbrev`): the three never share one past `--`.
+// A long option, in full or by a prefix. The three share no prefix past `--`, so the first that fits is the only one.
 fn long(word: &str) -> Option<&'static str> {
     ["--check", "--help", "--path"]
         .into_iter()
         .find(|o| word.len() > 2 && o.starts_with(word))
 }
 
-// The Python's `argparse` over `--check` and `--path`: an unknown argument is collected and refused at the end, a malformed known one
-// at once; `-h` anywhere before a refusal asks for the help.
+// The command line, read by argparse's rules: an unknown argument is collected and refused at the end, a malformed known one at once, and
+// `-h` anywhere before a refusal asks for the help.
 fn parse(args: &[String]) -> Ask {
     let (mut check, mut path, mut extras) = (false, None, Vec::new());
     let ignored = |name: &str, v: &str| {
@@ -228,8 +226,8 @@ fn parse(args: &[String]) -> Ask {
                 .map_or((arg.as_str(), None), |(w, v)| (w, Some(v)));
             (long(word), inline)
         } else {
-            // one dash: only `-h` is a short option, and a word it opens (`-hx`, `-help`) is short flags run together, whose first,
-            // `-h`, prints the help before the rest is read (observed 2026-11-17 in CPython 3.14.4's argparse, T168's differential)
+            // one dash: only `-h` is a short option, and a word it opens (`-hx`, `-help`) is short flags run together, whose first, `-h`,
+            // prints the help before the rest is read
             (arg.starts_with("-h").then_some("--help"), None)
         };
         match (name, inline) {
@@ -263,7 +261,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-// The command (`main`): render the blocks; with `--check`, refuse a stale page rather than write it.
+// The command: render the blocks; with `--check`, refuse a stale page rather than write it.
 #[must_use]
 pub fn main(args: &[String], tree: &Path) -> Reply {
     let (check, path) = match parse(args) {
@@ -283,7 +281,7 @@ pub fn main(args: &[String], tree: &Path) -> Reply {
 }
 
 fn run(check: bool, path: &str, tree: &Path) -> Result<Reply, Error> {
-    // read whole from its head and the parts a split left beside it, and written back split within the bar (484 T36)
+    // read whole, from its head and the parts a split left beside it, and written back split within the size bar
     let head = l7r_gate_core::record::read_text(Path::new(path)).map_err(|e| os_error(&e, path))?;
     let text = split_doc::whole(head, path, |p| {
         match l7r_gate_core::record::read_text(Path::new(p)) {
@@ -302,7 +300,8 @@ fn run(check: bool, path: &str, tree: &Path) -> Result<Reply, Error> {
         return Ok(reply(String::new(), why, 1));
     }
     let files = split_doc::split(&new, path, TAG);
-    // current where its words are, and, written, where its files are laid as the split lays them: a write splits a page past the bar
+    // a check asks only whether the words are current; a write asks too whether the files are laid as the split lays them, so that it
+    // splits a page grown past the bar
     let laid = || {
         files
             .iter()

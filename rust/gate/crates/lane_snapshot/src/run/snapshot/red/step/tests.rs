@@ -1,6 +1,4 @@
-// The red step's decisions on descriptions held in memory (491 T03, plan D1, D4): no git, no `make`. Each test names the decision it
-// checks; the real-git tests of `runner::run::tests::snapshot::red` it stands in for are its map's rows (`specs/491-fast-tests/plan/
-// map-runner-run.tsv`).
+// The red step's decisions on descriptions held in memory: no git, no `make`. Each test names the decision it checks.
 
 use super::*;
 use crate::run::fixup::head::Lint;
@@ -177,15 +175,15 @@ fn a_red_placed_on_no_change_and_no_review_is_bisected_unless_its_content_is_no_
     assert_eq!(next(&Desc::default(), &outs), Action::Do(Do::Foreign));
     let end = |o: Outcome| next(&Desc::default(), &[o]);
     assert_eq!(end(Outcome::Foreign(None)), Action::Do(Do::Bisect));
-    // 497 T84: a red on content no change wrote, `develop` past the snapshot: no bisection
+    // a red on content no change wrote, `develop` past the snapshot: no bisection
     let said = || "re-formed".to_owned();
     let ends = Action::End(Fin::Said(said()));
     assert_eq!(end(Outcome::Foreign(Some(said()))), ends);
 }
 
-// 499 T34 (lane-628: 15 attempts over two hours, its full set red at cargo's workspace load, which names no unit): a red that names no
-// unit is never bisected - one repair on the whole candidate, whose line ends the batch; a red on content no change wrote still ends it
-// first where `develop` is past the snapshot.
+// A red that names no unit, as when cargo cannot load the workspace, is never bisected, since it points at no change and a search
+// cannot find a fault that no change holds alone: one repair on the whole candidate, whose line ends the batch. A red on content no
+// change wrote still ends it first where `develop` is past the snapshot.
 #[test]
 fn a_red_that_names_no_unit_files_one_repair_on_the_whole_candidate_and_is_not_bisected() {
     let unnamed = Desc {
@@ -213,7 +211,7 @@ fn a_red_that_names_no_unit_files_one_repair_on_the_whole_candidate_and_is_not_b
     assert_eq!(foreign, Action::End(Fin::Said(said())));
 }
 
-// 489 T77: `staging` may have moved since the first re-check, so it is asked again before anything is ejected or bisected.
+// `staging` may have moved since the first re-check, so it is asked again before anything is ejected or bisected.
 #[test]
 fn a_red_staging_s_tip_mended_since_its_re_check_ends_the_batch_before_any_ejection() {
     let (asked, end) = walk(
@@ -233,7 +231,7 @@ fn a_red_staging_s_tip_mended_since_its_re_check_ends_the_batch_before_any_eject
 
 #[test]
 fn the_ejection_reads_the_red_as_the_fix_up_s_call_narrowed_it() {
-    // the fix-up's call narrows a red in both kinds to the changes holding one no fix-up answers (461 T165)
+    // the fix-up's call narrows a red in both kinds to the changes holding one no fix-up answers
     let outs = [
         Outcome::Flaky(false),
         Outcome::Own(None),
@@ -314,7 +312,7 @@ fn the_reader_reads_the_record_s_placement_and_a_red_review_s_changes() {
 fn a_prefix_s_landing_reads_pushed_green_red_gated_again_or_gated_alone() {
     let red = red_of(Verdict::Unplaced, Vec::new());
     assert_eq!(prefix(&Attempt::Pushed), Prefix::Landed);
-    // a green gate whose push failed, or refused only on the ledger row before the push (461 T117): no red prefix
+    // a green gate whose push failed, or refused only on the ledger row before the push: no red prefix
     let failed = Attempt::PushFailed {
         line: "l".to_owned(),
         attempt: "a".to_owned(),
@@ -325,9 +323,9 @@ fn a_prefix_s_landing_reads_pushed_green_red_gated_again_or_gated_alone() {
         prefix(&Attempt::Red(red_of(Verdict::Unplaced, Vec::new()))),
         Prefix::Red(vec!["u".to_owned()])
     );
-    // the gate lock's refusal (464 T88): gated again in the same tree
+    // the gate lock's refusal: gated again in the same tree
     assert_eq!(prefix(&Attempt::Waited), Prefix::Gate);
-    // a first-pass hold, refusal or row on files no change holds says nothing of the red sought (464 T12)
+    // a first-pass hold, refusal or row on files no change holds says nothing of the red sought
     let held = Attempt::Held {
         waiting: vec![0],
         rows: Vec::new(),

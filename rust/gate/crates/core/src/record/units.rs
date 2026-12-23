@@ -112,6 +112,40 @@ impl<V> Keyed<V> {
     }
 }
 
+// `<li data-<attr>="KEY">BODY</li>`, each as (KEY, BODY), as [`NOTE`] and [`ORIG_STORED`] match them: found by plain searches (502 T88:
+// the two patterns' captures, tried byte by byte over whole notes files, were a fifth of a `make record-owed`'s processor time).
+fn list_items(open: &str, text: &str) -> Vec<(String, String)> {
+    let (mut out, mut at) = (Vec::new(), 0);
+    while let Some(found) = text[at..].find(open) {
+        let key = at + found + open.len();
+        at = key;
+        let Some((name, rest)) = text[key..].split_once('"') else {
+            break;
+        };
+        let Some(body) = rest.strip_prefix('>').filter(|_| !name.is_empty()) else {
+            continue;
+        };
+        let Some(end) = body.find("</li>") else {
+            break;
+        };
+        out.push((name.to_owned(), body[..end].to_owned()));
+        at = text.len() - body.len() + end;
+    }
+    out
+}
+
+// A notes file's notes, each `(key, body)` as [`NOTE`] finds them.
+#[must_use]
+pub fn notes_in(text: &str) -> Vec<(String, String)> {
+    list_items(r#"<li data-note=""#, text)
+}
+
+// An originals file's stored originals, each `(key, text)` as [`ORIG_STORED`] finds them.
+#[must_use]
+pub fn originals_in(text: &str) -> Vec<(String, String)> {
+    list_items(r#"<li data-orig=""#, text)
+}
+
 // `hashlib.sha256("\x1f".join(parts).encode()).hexdigest()[:16]`.
 #[must_use]
 pub fn digest(parts: &[&str]) -> String {
@@ -128,7 +162,7 @@ fn digest_of<S: AsRef<str>>(parts: &[S]) -> String {
 // `dict(findall)` of a stored-originals file: the last of a key wins (also `originals.restore`'s table, the research crate's, feature 449 T144).
 #[must_use]
 pub fn stored_table(originals: &str) -> HashMap<String, String> {
-    pairs_of(&ORIG_STORED, originals).into_iter().collect()
+    originals_in(originals).into_iter().collect()
 }
 
 // The notes with their originals put back, token by token.
@@ -149,7 +183,7 @@ pub fn restored<S: std::hash::BuildHasher>(
 pub fn read_notes(notes: &str, originals: &str) -> Keyed<String> {
     let body = restored(notes, &stored_table(originals));
     let mut out = Keyed::default();
-    for (key, text) in pairs_of(&NOTE, &body) {
+    for (key, text) in notes_in(&body) {
         out.insert(key, words(&text));
     }
     out
@@ -197,7 +231,7 @@ fn notes_parse(text: &str, originals: &str) -> NotesParse {
     let table = stored_table(originals);
     let (mut cites, mut readings, mut links) =
         (Keyed::default(), Keyed::default(), Keyed::default());
-    for (key, body) in pairs_of(&NOTE, text) {
+    for (key, body) in notes_in(text) {
         let mut keys: Vec<String> = Vec::new();
         for c in CODE.captures_iter(&body).map_while(Result::ok) {
             if !keys.iter().any(|k| k == &c[1]) {
@@ -270,7 +304,9 @@ fn kept_or<K: std::hash::Hash + Eq, V: Clone>(
     value
 }
 
-fn page_kept(text: &str) -> Page {
+// A question page as its checks read it, its parse kept for the process.
+#[must_use]
+pub fn page_kept(text: &str) -> Page {
     kept_or(&PAGES, text.to_owned(), || read_page(text))
 }
 

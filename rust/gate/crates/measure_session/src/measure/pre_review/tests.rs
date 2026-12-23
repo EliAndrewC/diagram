@@ -1,4 +1,4 @@
-// The trial's five figures over a scratch clone, its lane logs and its builders' transcripts (477 T296).
+// The trial's five figures over a scratch clone, its lane logs and its builders' transcripts.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -199,7 +199,7 @@ fn the_five_figures_over_a_window_and_the_last_changes() {
     );
     assert!(out.join("tasks-window.tsv").is_file() && out.join("changes-last.tsv").is_file());
 
-    // the sample from a start: T1's first brief is before it, so its change and builders are out; a change naming no task is too
+    // the sample from a start: T1's first brief is before it, so its change and builders are out; so is a change naming no task
     let from = ask(&["--start", &h(5.0), "--hours", "48"]).stdout;
     for line in [
         "its sample the tasks first briefed at or after",
@@ -282,8 +282,8 @@ fn the_helpers_cut_and_count_as_the_baseline_did() {
     assert_eq!(task_keys("477 T1,2"), ["477 T1", "477 T2"]);
 }
 
-// A transcript's lines a builder's reading passes by - one not JSON, one with no timestamp, a timestamp later than the earliest
-// before its brief and one earlier than the latest after it - and a transcript with no user record, no builder and no brief.
+// The lines that a reading of a builder passes by - one not JSON, one with no timestamp, a timestamp later than the earliest before its
+// brief and one earlier than the latest after it - and a transcript with no user record, which is no builder and holds no brief.
 #[test]
 fn a_builder_s_reading_passes_by_what_is_no_record_of_its_times() {
     let dir = scratch("pre-review-builders");
@@ -326,8 +326,8 @@ fn a_builder_s_reading_passes_by_what_is_no_record_of_its_times() {
     );
 }
 
-// 495 T51: a builder a workflow started (a close-out's fix round) has its brief behind the harness's frame, each line indented, a
-// relay of the user's request before it; it is read as the builder its brief names.
+// A builder that a workflow started (a close-out's fix round) has its brief behind the harness's frame, each line indented, with a
+// relay of the user's request before it. It is read as the builder its brief names.
 #[test]
 fn a_workflow_builder_is_read_past_the_harness_frame() {
     let dir = scratch("pre-review-framed");
@@ -358,9 +358,8 @@ fn a_workflow_builder_is_read_past_the_harness_frame() {
     );
 }
 
-// 477 T343: figure (1) by the kind of change each landed change's tasks carry (`[kind: <kind>/<domain>]`, read from the tree's
-// tasks.md and its archive), its follow-ups counted under it, beside each kind's expected rate; a change whose tasks carry no tag
-// counted as untagged.
+// Figure (1) is counted by the kind that each landed change's tasks carry (`[kind: <kind>/<domain>]`, read from the tree's tasks.md and
+// its archive), the change's follow-ups under it, beside each kind's expected rate. A change whose tasks carry no tag is untagged.
 #[test]
 fn the_follow_ups_are_counted_by_the_kind_of_the_change_that_shook_them_out() {
     let dir = repo("pre-review-kinds");

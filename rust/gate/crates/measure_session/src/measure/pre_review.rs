@@ -1,30 +1,29 @@
-// `l7r-gate measure pre-review` (`make pre-review-figures`, 477 T296): the builder pre-review trial's five figures (ident
-// `BUILDER_PRE_REVIEW`, `docs/process/BUILDER_PRE_REVIEW/`) - (1) follow-up tasks filed a landed change, (2) tier-review
-// findings a landed change, (3) changes reaching main an hour, (4) builder wall minutes a task and (5) builder tokens a task - over
-// the `--hours` before `--until` and the last `--last` changes landed before it.
+// `l7r-gate measure pre-review` (`make pre-review-figures`): the five figures by which the builder pre-review trial is judged
+// (`docs/process/BUILDER_PRE_REVIEW/`): (1) follow-up tasks filed a landed change, (2) tier-review findings a landed change, (3) changes
+// reaching main an hour, (4) builder wall minutes a task and (5) builder tokens a task. They are read over the `--hours` before `--until`
+// and over the last `--last` changes landed before it.
 //
-// WHY. 477 T289 read them by `docs/process/BUILDER_PRE_REVIEW/measurements/2026-12-09/477-t289-builder-pre-review-baseline/baseline.sh`, 7
-// min 04 s a run, most of it a jq and an `l7r-gate measure spent` start for each of the week's 1,074 builder transcripts; the trial's two
-// check-ins (477 T304, T305) rerun it, and a repeat analysis is a command (461 T211). THE METHOD AND THE UNITS are that record's
-// (`record.md` beside the script), the output its `results.txt`'s lines:
+// THE METHOD AND THE UNITS are the baseline's, so that a check-in's figures can be set beside it: `record.md` and `results.txt` in
+// `docs/process/BUILDER_PRE_REVIEW/measurements/2026-12-09/477-t289-builder-pre-review-baseline/`.
 // - A CHANGE is a commit of a lane `landed` event's `landed` list (`<common>/l7r-lane/lane.jsonl`) before `--until`; its feature and
 //   tasks are its subject's opening `<feature> T<n>[,T<m>]`, else the last `(<feature> T<n>...` in it.
-// - (1) its builder-filed boxes (the `+- [ ] T<n>` lines its `specs/*/tasks.md` diff adds) and its carried findings (a `finding` of
-//   `l7r-lane/findings.jsonl` naming the change with a `deferred` line); (2) its `finding` lines; (3) changes over the window's
-//   hours, and over the last changes' span from the first landing to the last (N-1 over it), each cut to 2 places as `bc` cut it.
-// - (1) BY KIND (477 T343, `kinds.rs`): each change under the kind tag its tasks carry, its follow-ups rolled up to it, beside the
-//   kind's expected rate.
-// - (4), (5): a BUILDER is a transcript under a `-diagram*` project of `--projects` whose first user prompt carries a
-//   `BUILDER-BRIEF <feature> T<n> KIND=<kind>` line, last written at or after the window's start and starting in it: its wall
-//   minutes its last timestamp less its first, to the second, cut to a tenth; its tokens `measure spent`'s fold. A TASK's figure
-//   sums its builders by the brief's `<feature> <tasks>`; a `fixup` builder is a batch's and left out of the task rows.
+// - (1) counts, for each change, the boxes its builder filed (the `+- [ ] T<n>` lines its `specs/*/tasks.md` diff adds) and its carried
+//   findings (a `finding` of `l7r-lane/findings.jsonl` naming the change with a `deferred` line). It is also given by kind (`kinds.rs`):
+//   each change under the kind tag its tasks carry, beside the kind's expected rate.
+// - (2) counts the `finding` lines that name the change.
+// - (3) is the changes over the window's hours, and over the last changes' span from the first landing to the last (N-1 over it), each
+//   cut to 2 places as the baseline's `bc` cut it.
+// - (4) and (5): a BUILDER is a transcript under a `-diagram*` project of `--projects` whose first user prompt carries a `BUILDER-BRIEF
+//   <feature> T<n> KIND=<kind>` line, last written at or after the window's start and starting in it. Its wall minutes are its last
+//   timestamp less its first, to the second, cut to a tenth; its tokens are `measure spent`'s fold. A TASK's figure sums its builders by
+//   the brief's `<feature> <tasks>`; a `fixup` builder is a batch's and is left out of the task rows.
 //
-// `--start` (the round arbiter's `ask:pre-review-switch-blocks-old-ticks`: the trial's sample begins at the first builder-tier brief,
-// 477 T308's): the window opens at it where it is later than `--until` less `--hours`, and a change, a builder and a task row count
-// only where every task they name was first briefed at or after it (the earliest start of any builder transcript naming the task,
-// however long ago last written; a task with no builder, or a change naming none, is outside the sample). The review lines count
-// only the sample's changes (a reviewed change that did not land read from git for its tasks), their findings and those findings'
-// carries; the batch line counts a batch that landed none of the sample's changes with those that landed nothing.
+// `--start` keeps work begun before the trial out of its figures. The window opens at it where it is later than `--until` less `--hours`,
+// and a change, a builder and a task row count only where every task they name was first briefed at or after it: the earliest start of
+// any builder transcript naming the task, however long ago last written. A task with no builder, or a change naming none, is outside the
+// sample. The review lines count only the sample's changes (a reviewed change that did not land is read from git for its tasks), their
+// findings and those findings' carries; the batch line counts a batch that landed none of the sample's changes with those that landed
+// nothing.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -45,11 +44,11 @@ mod builders;
 mod kinds;
 pub use builders::Builder;
 
-// The window's hours where `--hours` is not given: the baseline's W7 (477 T289).
+// The window's hours where `--hours` is not given: the length of the baseline's window, a week.
 // PROCESS: BUILDER_PRE_REVIEW.five_figures
 pub const HOURS: f64 = 168.0;
 
-// The last changes read where `--last` is not given: the baseline's N60 (477 T289).
+// The last changes read where `--last` is not given: as many as the baseline read.
 // PROCESS: BUILDER_PRE_REVIEW.five_figures
 pub const LAST: usize = 60;
 
@@ -74,7 +73,7 @@ struct Change {
     filed: usize,
     findings: usize,
     carried: usize,
-    // The kind tag its tasks carry, written `<kind>/<domain>`, or `untagged` (477 T343).
+    // The kind tag its tasks carry, written `<kind>/<domain>`, or `untagged`.
     kind: String,
 }
 
@@ -143,7 +142,8 @@ pub fn cli(rest: &[String], root: &Path, projects: &Path, now: f64) -> Reply {
         jsonl(&std::fs::read_to_string(common.join("l7r-lane/findings.jsonl")).unwrap_or_default());
     let builders = builders::read(projects, ask.from.min(start.unwrap_or(f64::MAX)), ask.until);
     let out = p.has("--out").then(|| PathBuf::from(p.text("--out", "")));
-    // a task's first brief from every transcript, however old (477 T296's plan review), where a sample is asked
+    // a task's first brief is read from every transcript, however old, where a sample is asked: from the window's alone, a task begun
+    // long before would look new
     let first = if start.is_some() {
         builders::first_briefs(projects)
     } else {
@@ -222,7 +222,7 @@ fn subject_and_boxes(root: &Path, sha: &str) -> (Option<String>, usize) {
                 .last()
                 .map(|c| c[1].to_owned())
         });
-    // a file's section opens at its `diff --git` line; `specs/*/tasks.md` as git's pathspec read it, `*` across a `/`
+    // a file's section opens at its `diff --git` line; the file is a `tasks.md` of any feature, in either layout of `specs/`
     let mut in_tasks = false;
     let mut boxes = 0;
     for l in shown.lines().skip(1) {
@@ -292,7 +292,7 @@ fn stats(values: &[f64]) -> String {
     } else {
         f64::midpoint(v[n / 2 - 1], v[n / 2])
     };
-    // awk's v[int(0.9*NR+0.999)], 1-based
+    // the baseline script's awk formula, `v[int(0.9*NR+0.999)]`, 1-based
     #[expect(
         clippy::cast_precision_loss,
         clippy::cast_possible_truncation,

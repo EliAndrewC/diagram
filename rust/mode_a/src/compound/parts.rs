@@ -1,7 +1,6 @@
-// The parts seated (derivation T208, "The algorithm"): each part by its rule against its anchor, one face strip asked of the grid per
-// face tried, its faces in rank order, the first free span read off - the bath on the kitchen's service side, the wells by use, the
-// fire-water tubs beside the doors of the wooden buildings. The privies, the board, the shrine tree, the practice ground's gear and the
-// roji are [`super::fixtures`].
+// The bath, the wells and the fire-water tubs seated. Each part is sought against its anchor, the building or ground it belongs to: a
+// strip along each face tried, the faces in order of preference, and the free span nearest the point the part belongs at. The privies,
+// the board, the shrine tree, the practice ground's gear and the roji are [`super::fixtures`].
 //
 // Research: the parts' plumbing - NONE: the strips, gap rules and lookups each seat is asked through; each seat's rule is claimed on its unit
 
@@ -43,57 +42,49 @@ pub const KITCHEN_WELL_FT: f64 = 20.0;
 //
 // Research: tub within 10.5 ft of a door - research/questions/0100-fire-and-the-fireproof-storehouses-dozo.drawing.html: within about 10 ft, a CONVENTION of this project - the kitchen's two tubs side by side at one 6 ft door put the far one ~10.2 ft off
 pub const TUB_DOOR_FT: f64 = crate::compound::TUB_DOOR_MAX_FT;
-// The grounds no small part stands on: the roofed hearing court, the practice ground, a worked bed and the garden.
+// The grounds any small part may stand on. Every other ground is closed to it: the roofed hearing court, the practice ground, a worked
+// bed and the garden take only the parts that belong there.
 //
 // Research: parts off the spine's grounds - research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: the named courts stay open, so no part stands in the garden, the hearing court (roofed: a tub there is inside a building), the practice ground or a worked bed except a part that belongs there (a garden's well, the practice ground's gear); the yards and the bare court ground take parts
 pub const OPEN_ZONES: [&str; 4] = ["outer court", "inner court", "cart yard", "rear yard"];
 
-// A well seated: its curb, its use and its rolled gear and roof.
+// A well seated, its gear and roof rolled.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Well {
     // The curb.
     pub bx: Bx,
     // Its use: kitchen, garden or stables.
     pub use_: String,
-    // Its lifting gear.
+    // Its lifting gear: a sweep or a pulley frame.
     pub gear: String,
-    // Whether it is roofed.
     pub roof: bool,
 }
 
-// A privy: its box, whether it is the house's own, and the collection hatch through a wall it stands against.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Privy {
-    // Its box.
     pub bx: Bx,
     // Attached to the house.
     pub house: bool,
-    // The hatch through the compound wall.
+    // The collection hatch through the compound wall it stands against; None for the house's own.
     pub hatch: Option<Bx>,
 }
 
 // Every part seated, and the rolls the sheet took.
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct Seated {
-    // The bath.
     pub bath: Option<Bx>,
-    // The wells.
     pub wells: Vec<Well>,
     // The tubs' centers.
     pub tubs: Vec<(f64, f64)>,
-    // The privies.
     pub privies: Vec<Privy>,
-    // The notice board.
     pub board: Option<Bx>,
-    // The shrine tree: its trunk and its crown's radius.
+    // The shrine tree: its trunk's x and y and its crown's radius.
     pub tree: Option<(f64, f64, f64)>,
-    // The weapon rack.
     pub rack: Option<Bx>,
-    // The striking posts.
+    // The striking posts' centers.
     pub posts: Vec<(f64, f64)>,
-    // The roji's stones.
+    // The centers of the roji's stones.
     pub roji: Vec<(f64, f64)>,
-    // The shoe stone.
     pub shoe: Option<Bx>,
     // The rolls: key, value.
     pub rolls: Vec<(String, String)>,
@@ -101,8 +92,9 @@ pub struct Seated {
     pub notes: Vec<String>,
 }
 
-// The rule a part's strip keeps: its anchor and its host ground ignored, every building `bg` off, every well `wg` off, doors, gates and
-// the closed grounds edge to edge, other parts half a foot off.
+// The gaps a part's search keeps: every building `bg` off and every well `wg` off, other parts half a foot off, and the walls, doors,
+// gates and closed grounds edge to edge. Its anchor building, the ground it stands in, the open grounds and all held ground, a cart's
+// lane included, are no obstacle.
 pub fn part_rule(
     p: &Program,
     anchor: Option<usize>,
@@ -123,7 +115,7 @@ pub fn part_rule(
     }
 }
 
-// A face's strip: `off` out from the face, `depth` deep, over `[lo, hi]` along it.
+// The strip `off` out from a face and `depth` deep, over `[lo, hi]` along it.
 #[must_use]
 pub fn face_strip(a: Bx, f: Face, off: f64, depth: f64, lo: f64, hi: f64) -> Strip {
     let (along_x, p0) = match f {
@@ -151,7 +143,7 @@ pub fn along(a: Bx, f: Face) -> (f64, f64) {
     }
 }
 
-// A part of `len` along a strip, nearest `from` (a point along it): its box.
+// The box of a part `len` long in the strip's free span that centers it nearest `from`, a point along the strip.
 pub fn seat_in(
     grid: &mut Grid,
     strip: Strip,
@@ -174,7 +166,7 @@ fn refuse(message: String) -> Error {
     Error::new("ValueError", message)
 }
 
-// The index of the first building of `kind`.
+// The first building of `kind`: its index and its box; None where the program has none or it is not seated.
 #[must_use]
 pub fn of_kind(p: &Program, l: &Layout, kind: &str) -> Option<(usize, Bx)> {
     p.buildings
@@ -184,7 +176,6 @@ pub fn of_kind(p: &Program, l: &Layout, kind: &str) -> Option<(usize, Bx)> {
 }
 
 // The bath on the kitchen's service side: against its court face, from the end by the house.
-//
 //
 // # Errors
 // No kitchen, or no room on its service side.
@@ -219,7 +210,7 @@ pub fn bath(p: &Program, l: &mut Layout, out: &mut Seated) -> Result<(), Error> 
     Ok(())
 }
 
-// The water's depth: the landform the notes record, or rolled.
+// The water's depth, which the wells' gear follows: from the landform the program records, or rolled where it records none.
 //
 // Research: water depth from the landform - GUESS research/questions/0196-communal-wells-ido.drawing.html#valley-shallow-upland-deep: a valley floor or river plain shallow, an upland or terrace deep; a sheet whose notes record no landform rolls it
 fn depth(p: &Program, out: &mut Seated) -> String {
@@ -239,7 +230,6 @@ fn depth(p: &Program, out: &mut Seated) -> String {
 
 // The wells by use - the kitchen's past the bath within 20 ft of the kitchen, the garden's in the garden, the stables' just outside them
 // - each with its gear and roof rolled from the sheet's seed.
-//
 //
 // # Errors
 // A well's anchor missing, or no room by it.
@@ -386,9 +376,9 @@ pub fn tubs_owed(p: &Program, i: usize) -> usize {
     }
 }
 
-// The fire-water tubs: each beside a door of its building on the door's face, nearest the door, else round the nearer corner; the bath's on
-// its yard side. A building the audit names (`program_rules::TUB_KINDS`) with no seat refuses the program; another is reported.
-//
+// The fire-water tubs: each beside a door of its building on the door's face, nearest the door, else round the nearer corner; the
+// bath's on its yard side, else at one of its ends. Where a tub finds no seat, a building the audit names (`program_rules::TUB_KINDS`)
+// refuses the program and any other is reported in the notes.
 //
 // # Errors
 // A building the audit holds to a tub with no seat beside its door.
@@ -475,7 +465,7 @@ fn tub_by_door(p: &Program, l: &mut Layout, i: usize, bx: Bx, d: &Door) -> Optio
         (c - reach).max(a0),
         (c + reach).min(a1),
     );
-    // the audit's own two predicates: beside a door of its building, by its eaves
+    // the audit's own two predicates, so a tub seated here passes there: beside a door of its building, by its eaves
     let fits = |t: (f64, f64)| {
         count("rule_check@compound_tub", 2);
         crate::compound::tub_by_its_door(t, &[(dx, dy)]) && crate::compound::tub_by_its_eaves(t, bx)
@@ -512,7 +502,7 @@ fn tub_by_door(p: &Program, l: &mut Layout, i: usize, bx: Bx, d: &Door) -> Optio
     fits(t).then_some(t)
 }
 
-// The house's rear face: the face it turns to its wall.
+// A building's rear face: the face it turns to its wall.
 #[must_use]
 pub fn rear(p: &Program, i: usize) -> Face {
     back_face(&p.buildings[i])

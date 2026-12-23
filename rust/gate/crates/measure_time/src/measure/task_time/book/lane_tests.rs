@@ -1,4 +1,4 @@
-// Feature 461 T100: the lane's batch runs, read from its log, their tree's lines tagged and booked on the landings' side.
+// The lane's batch runs, read from its log, their tree's lines tagged and booked on the landings' side.
 
 use serde_json::json;
 
@@ -68,7 +68,7 @@ fn a_lane_logs_run_lines_are_read_their_span_back_from_their_end() {
     assert_eq!(runs[0].tree, "clone-land");
 }
 
-// 494 T89: in the worktree layout the lane's tree is `.worktrees/land`, and its lines are its runs'.
+// In the worktree layout the lane's tree is `.worktrees/land`, and the lines from it are its runs'.
 #[test]
 fn the_lanes_tree_is_the_layouts_and_its_lines_are_tagged() {
     let d = crate::checks::scratch("t89-lane");
@@ -87,7 +87,7 @@ fn the_lanes_tree_is_the_layouts_and_its_lines_are_tagged() {
 #[test]
 fn the_lanes_lines_are_tagged_by_tree_and_span_and_booked_as_minutes_of_their_batch() {
     let runs = [
-        // a snapshot batch: its `make done` first attempt, then a `make land` re-run whose end line is a landing's
+        // a batch whose first attempt was a `make done`, then a `make land` re-run whose end line is a landing's
         run("lane-13", 1, "09:00:00", "09:10:00"),
         run("lane-13", 2, "09:20:00", "09:30:00"),
         // a batch no landing line names
@@ -201,8 +201,8 @@ fn own_rows_sum_a_batchs_cells_and_leave_a_landings_key_and_other_keys_alone() {
 
 #[test]
 fn a_run_no_line_is_tagged_for_and_a_line_of_another_tree_book_nothing() {
-    // 472 T26: the lines are indexed by tag once; a run whose tag no line carries is passed over, and a line carrying a run's tag
-    // from another tree is still not that run's
+    // a run whose tag no line carries is passed over, and a line that carries a run's tag from another tree is still not that
+    // run's
     let runs = [
         run("lane-21", 1, "10:00:00", "10:05:00"),
         run("lane-22", 1, "11:00:00", "11:05:00"),
@@ -214,7 +214,7 @@ fn a_run_no_line_is_tagged_for_and_a_line_of_another_tree_book_nothing() {
     assert!(l.cells.is_empty());
 }
 
-// 468 T77: the runner's `move` lines read from a lane log and counted by move inside the window; none inside, no line.
+// The runner's `move` lines, read from a lane log and counted by move inside the window; with none inside, no line.
 #[test]
 fn the_lane_s_own_moves_are_counted_by_move_inside_the_window() {
     use super::lane::{moves_in, moves_line, moves_of};
@@ -256,7 +256,7 @@ fn the_lane_s_own_moves_are_counted_by_move_inside_the_window() {
 #[test]
 fn a_lane_runs_slot_waits_are_booked_as_waiting_on_a_build_slot_the_rest_its_gate() {
     use super::super::super::where_time::columns::SLOT_WAIT;
-    // 472 T35: a wait inside the gate's span is the slot's, not the gate's, as a session's own run books it
+    // a wait inside the gate's span is the slot's, not the gate's, as a session's own run books it
     let runs = [run("lane-21", 1, "10:00:00", "10:05:00")];
     let mut lines = vec![
         phase("c-land", "10:00:00", "10:04:00"),

@@ -1,5 +1,5 @@
-// `make coordinator-handover` (470 T59): the handover written from the sections, the briefs and the GM's messages, its log line,
-// and each place a reading fails said in its place.
+// `make coordinator-handover`: the handover written from the sections, the briefs and the GM's messages, its log line, and each place a
+// reading fails said in its place.
 
 use std::path::Path;
 
@@ -112,7 +112,7 @@ fn the_handover_holds_every_section_the_briefs_and_the_gm_s_words_and_is_logged(
     assert!(doc.contains(&format!("- {} (cut)\n", "x".repeat(2000))));
     let last = handover::last_of(&common, "s1").unwrap();
     assert_eq!(last["tokens"], 230_000);
-    // no threshold: handover-at is retired (477 T269)
+    // no threshold: a handover is asked for, never due at a number of tokens
     assert!(last.get("at").is_none());
     assert_eq!(last["file"], file.display().to_string());
 }
@@ -210,9 +210,9 @@ fn a_bad_ask_is_refused_with_its_usage_and_an_unwritable_record_fails() {
     assert!(r.stderr.contains("not written: "), "{}", r.stderr);
 }
 
-// Review f200: the GM's standing directions outlive a `/clear` - session s2's handover (a new id, a new transcript) carries s1's
-// handover's messages ahead of its own, under the same bound; a third with no transcript read still carries them. Each handover
-// is stamped after its own session's last words (12:30, 13:30, 14:30), so no session's transcript is read past its handover (470 T89).
+// The GM's standing directions outlive a `/clear`: session s2's handover (a new id, a new transcript) carries s1's handover's messages
+// ahead of its own, under the same bound, and a third with no transcript read still carries them. Each handover is stamped after its own
+// session's last words (12:30, 13:30, 14:30), so no session's transcript is read past its handover.
 #[test]
 fn the_previous_handover_s_gm_messages_are_carried_into_the_next_session_s() {
     let t = crate::checks::scratch("handover-carried");
@@ -275,8 +275,8 @@ fn the_previous_handover_s_gm_messages_are_carried_into_the_next_session_s() {
     );
 }
 
-// 470 T89 (review f202): the GM's words to session s1 after its handover was written and before `/clear` reach the next handover -
-// s2's carries s1's handover's messages, then s1's transcript from that handover's time on (named by its log line), then its own.
+// The GM's words to session s1 after its handover was written and before `/clear` reach the next handover: s2's carries s1's handover's
+// messages, then s1's transcript from that handover's time on (named by its log line), then its own.
 #[test]
 fn the_previous_session_s_words_after_its_handover_are_carried_too() {
     let t = crate::checks::scratch("handover-after");
@@ -301,7 +301,7 @@ fn the_previous_session_s_words_after_its_handover_are_carried_too() {
         let name = format!("{}.md", l7r_base::iso::utc(now).replace([':', '-'], ""));
         std::fs::read_to_string(handover::dir(&root.join(".git")).join(name)).unwrap()
     };
-    // s1 hands over at 2026-12-02T20:00:00Z, then the GM speaks to it again before /clear
+    // s1 hands over at 20:00, then the GM speaks to it again before `/clear`
     let first = t.path().join("s1.jsonl");
     put(
         &first,
@@ -328,8 +328,8 @@ fn the_previous_session_s_words_after_its_handover_are_carried_too() {
     // s2 handing over again reads its own transcript since its handover, never s1's a second time
     let doc = run(&second, "s2", 1_796_252_400);
     assert!(doc.ends_with("(the first 3 carried from the previous handover)\n\n- keep the builders at four\n- and land nothing tonight\n- s2's own\n"), "{doc}");
-    // review f209, A, B, A: s1 resumed hands over again - its words up to s2's first handover (22:00) came in s2's `gm`, so its own
-    // read starts there: its 20:30 words once, its 22:30 ones (after s2's first handover, before its second) and 23:30 ones kept
+    // s1 is resumed and hands over again. Its words up to s2's first handover (22:00) came in s2's `gm`, so its own read starts there:
+    // its 20:30 words once, its 22:30 ones (after s2's first handover, before its second) and 23:30 ones kept
     put(
         &first,
         &[
@@ -346,16 +346,16 @@ fn the_previous_session_s_words_after_its_handover_are_carried_too() {
     assert!(doc.ends_with("(the first 3 carried from the previous handover)\n\n- keep the builders at four\n- and land nothing tonight\n- s2's own\n- between s2's handovers\n- after s2's last\n"), "{doc}");
 }
 
-// 470 T93 (review f210): a session's own log line written before 470 T89 has no `transcript`, so the handover after it never read
-// that session's transcript and carried none of its words - the session resumed reads its own from its own handover's time, not the
-// later handover's, keeping its words between the two.
+// Where a session's log line names no `transcript`, the next session's handover could not read that session's later words and carried
+// none of them. The session resumed reads its own transcript from its own handover's time, not the later handover's, and so keeps its
+// words between the two.
 #[test]
 fn a_resumed_session_whose_own_line_names_no_transcript_reads_from_its_own_handover() {
     let t = crate::checks::scratch("handover-untranscribed");
     let root = t.path().join("clone");
     let common = root.join(".git");
     std::fs::create_dir_all(&common).unwrap();
-    // s1's line from before T89 (no `transcript`), then s2's, which therefore carried none of s1's words after 20:00
+    // s1's line with no `transcript`, then s2's, which therefore carried none of s1's words after 20:00
     handover::logged(&common, &json!({"utc": "2026-12-02T20:00:00Z", "session": "s1", "gm": ["keep the builders at four"]})).unwrap();
     handover::logged(&common, &json!({"utc": "2026-12-02T22:00:00Z", "session": "s2", "gm": ["keep the builders at four"]})).unwrap();
     let first = t.path().join("s1.jsonl");

@@ -1,10 +1,10 @@
-// A red that names no unit (499 T34, `red::whole`): ONE integrate repair `why` `develop` on the whole candidate, its `whole` line, and
-// the batch's end line - said with the preflight's refusal where the output holds one, its builder started or left to the session; on a
-// lane with no repository (491 T18).
+// A red that names no unit (`red::whole`), on a lane with no repository: one integrate repair `why` `develop` on the whole
+// candidate, its `whole` line, and the batch's end line, said with the preflight's refusal where the output holds one, its builder
+// started or left to the session.
 
 use super::*;
 
-// lane-628 (2026-12-20): its full set red at cargo's workspace load, no unit read, bisected 15 attempts over two hours.
+// Cargo failing to load the workspace is such a red.
 #[test]
 fn a_red_that_names_no_unit_files_one_develop_repair_on_the_whole_candidate() {
     let b = bare("lane-red-whole");
@@ -35,8 +35,8 @@ fn a_red_that_names_no_unit_files_one_develop_repair_on_the_whole_candidate() {
     assert_eq!(end["snapshot"], D);
 }
 
-// a preflight's red, no unit read: the line names its check and first refusal (477 T606's reading), and at `lane-dispatch=runner`
-// with no shell to brief, its builder is left to the session's line
+// a preflight's red, no unit read: the line names its check and first refusal, and at `lane-dispatch=runner` with no shell to
+// brief, its builder is left to the session's line
 #[test]
 fn a_preflight_red_s_repair_names_its_refusal_and_a_builder_not_started_is_the_session_s() {
     let b = bare("lane-red-whole-runner");

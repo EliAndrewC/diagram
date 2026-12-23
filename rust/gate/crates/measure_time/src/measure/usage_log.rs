@@ -1,26 +1,27 @@
-// THE USAGE LOG (494 T86; the GM, 2026-12-19: "it would be nice if when each task logged its final numbers, if it logged the current
-// percentage of weekly usage and the account that was currently logged in"): `<git common dir>/l7r-events/usage/usage.jsonl`, one
-// JSON line a finished task - the weekly percentage, its account and the task's own turns and tokens - and one without a task each
-// time the percentage moves, so hours with no hand-in, and work that is no task, stand on the line too. Never committed.
+// THE USAGE LOG, which ties the share of the week's usage that is spent to the work it went on: `<git common
+// dir>/l7r-events/usage/usage.jsonl`, one JSON line a finished task - the weekly percentage, its account and the task's own turns and
+// tokens - and one without a task each time the percentage moves, so that hours with no hand-in, and work that is no task, show in the
+// log too. Never committed.
 //
 // WRITTEN BY `make builder-done` at a hand-in that ended 0 ([`finished`]; `land`'s `hand_in/used.rs`); by the memory sampler after a
 // sample ([`moved`]) and, every few minutes, for the work a hand-in's line misses ([`after::sweep`]); and by `make usage-fill` for the
-// tasks with no line ([`after::fill`]). READ BY `make task-time-turns-and-tokens` ([`report`], 494 T84). No write can fail its
-// caller: a line that cannot be written is lost.
+// tasks with no line ([`after::fill`]). READ BY `make task-time-turns-and-tokens` ([`report`]). No write can fail its caller: a line that
+// cannot be written is lost.
 //
-// A LINE: `utc`; `feature` and `tasks` (a task's alone; a bundle is one line, its tokens not told apart); `percent`, the account's
-// 7-day figure; `resets`, when its week resets; `read`, when the figure was read; `account`, its `name` and the first 8 characters of
-// its `id`, never the email; `turns` and `tokens` (`fresh`, `cache_write`, `cache_read`, `output`, `total`); what they went on -
-// `parts`, `activity`, `minutes`, `builds` ([`parts`]); `for`, the tasks a repair or a fix round mended. What could not be read, and a
-// figure of a week since reset, is the word `unknown`. A line with no `cache_write` is from before 494 T87, its `fresh` holding both.
+// A LINE: `utc`; `feature` and `tasks` (a task's alone; a bundle is one line, its tokens not told apart); `percent`, the account's 7-day
+// figure; `resets`, when its week resets; `read`, when the figure was read; `account`, its `name` and the first 8 characters of its `id`,
+// never the email; `turns` and `tokens` (`fresh`, `cache_write`, `cache_read`, `output`, `total`); what they went on - `parts`,
+// `activity`, `minutes`, `builds` ([`parts`]); `for`, the tasks a repair or a fix round mended. What could not be read, and a figure of a
+// week since reset, is the word `unknown`. In an old line with no `cache_write`, `fresh` holds both.
 //
-// AN HOUR'S LINE (494 T84) holds no task and no percentage: `hour` and `sources` ([`sources`]' doc).
+// AN HOUR'S LINE holds no task and no percentage: `hour` and `sources` ([`sources`]' doc).
 //
 // A TASK'S WHOLE is its last line without `after`, plus the `after` lines that follow it ([`after`]'s doc, and what `filled` says).
 //
-// THE ACCOUNT is the login token's, as `~/.claude/hooks/usage_cap.py` reads it: a token's SHA-256 names its account in that hook's
-// `tokens.json`. Two accounts take turns here, and `/login` leaves `~/.claude.json` on the one before, so that file is never asked. A
-// token the hook has not met yet (it asks the network; this does not) is `unknown`.
+// THE ACCOUNT is the login token's, read as the user's own usage hook reads it: a token's SHA-256 names its account in that hook's
+// `tokens.json`. Accounts take turns here, and `/login` leaves the account that Claude Code records in its own state file, not its
+// settings, on the one before, so that file is never asked. A token the hook has not met yet (it asks the network; this does not) is
+// `unknown`.
 //
 // A TASK'S TOKENS are those of every transcript of its own ([`read`]'s doc): a builder, the one after its handoff, a repair's, its
 // close-out's, and every agent under one, each message once, up to the time of the line. So of two hand-in lines of one task the last
@@ -52,7 +53,7 @@ use read::{Head, Index};
 pub const FILE: &str = "l7r-events/usage/usage.jsonl";
 // What a line says where a reading is missing or of a week since reset.
 pub const UNKNOWN: &str = "unknown";
-// How far back [`last`] reads for the last percentage, in bytes: a line is about 350, so some 180 lines.
+// How far back [`last`] reads for the last percentage, in bytes: some two hundred lines.
 const TAIL: u64 = 64 << 10;
 
 // Where Claude Code and the user's usage hook keep what a line reads; none where no home is set.
@@ -160,8 +161,8 @@ fn log(common: &Path) -> Vec<Map<String, Value>> {
     rows.filter_map(Result::ok).collect()
 }
 
-// The line without a task, where the percentage or its account is not the last line's of that account that knew one; none while it
-// is unknown. A reading of another account's week is logged as that account's ([`weeks`]), so the column of each stays its own.
+// The line without a task, written where the percentage is not the one the log last knew for that account; none while it is unknown. A
+// reading of another account's week is logged as that account's ([`weeks`]), so the column of each stays its own.
 pub fn moved(common: &Path, homes: &Homes, now: u64) {
     let row = state(common, homes, now);
     let file = common.join(FILE);
@@ -172,9 +173,8 @@ pub fn moved(common: &Path, homes: &Homes, now: u64) {
     }
 }
 
-// A task's line's usage at `now` (a hand-in's, or an `after` one's): the login's, and where the hook's file holds another account's
-// week, the login's own reading the log last said, or unknown (497 T47: a fix-up builder's lines carried another account's 88% under
-// Eli's name).
+// A task's line's usage at `now` (a hand-in's, or an `after` one's): the login's. Where the hook's file holds another account's week, it
+// is the login's own reading the log last said, or unknown, so that no line gives one account's percentage under another's name.
 fn own(common: &Path, homes: &Homes, now: u64) -> Map<String, Value> {
     let file = &common.join(FILE);
     let row = state(common, homes, now);

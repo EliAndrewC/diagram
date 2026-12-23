@@ -1,6 +1,5 @@
-// The site plan (feature 444 T42, plan D5): what the deleted `plan_site` resolved before the first stage, in Rust - the canvas
-// from the acreage and the seat's room, the fall and the water frame's 21 knobs (`water_frame::roll_plan`), the field's own rolls.
-// Read from `specs/444-work-budget-program/t42-brief.md`, section 2; each table as the deleted `hamletgen/consts*.py` held it.
+// The site plan: what is settled before anything is placed - the canvas from the acreage and the seat's room, the fall and the
+// water frame's 21 knobs (`water_frame::roll_plan`), the fan's own rolls and a dike-pond's forms.
 //
 // Research:
 //     the plan's rolls - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: each knob's form rolled per hamlet from the seed, only where the map's form uses it
@@ -91,8 +90,6 @@ pub const POLDERS: [&str; 2] = ["polder_grid", "mulberry_dike_fishpond"];
 // Research:
 //     the dike-pond's layout - research/questions/0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html: two layouts recorded, a mosaic and a chessboard (`grid`), the mosaic about two hamlets in three - the odds a GUESS there
 const POND_LAYOUTS: [&str; 3] = ["mosaic", "mosaic", "grid"];
-// The dikes' crop.
-//
 // Research:
 //     the dike crop's shares - research/questions/0026-mulberry-and-other-crops-on-pond-dikes-sangji-guoji.drawing.html: half the hamlets plant mulberry, a third fruit and a sixth tea, a GUESS - three, two and one of six, one crop to a hamlet
 const DIKE_CROPS: [&str; 6] = ["mulberry", "mulberry", "mulberry", "fruit", "fruit", "tea"];
@@ -106,8 +103,6 @@ const LEFTOVER_FORMS: [&str; 2] = ["rice", "pond"];
 // Research:
 //     the fry ponds - GUESS: the page silent on them; one dike-pond hamlet in four (the deleted `FRY_FORMS`)
 const FRY_FORMS: [&str; 4] = ["none", "none", "none", "fry_village"];
-// The fan's aspect, rolled.
-//
 // Research:
 //     the fan's aspect - GUESS: rolled per hamlet from its table (the deleted `FAN_ASPECTS`)
 const FAN_ASPECTS: [f64; 5] = [0.88, 0.95, 1.0, 1.08, 1.16];
@@ -121,7 +116,7 @@ const HEAD_LEAD: [f64; 3] = [80.0, 105.0, 130.0];
 // Research:
 //     band area - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P7, 2026-10-25); households times this squared
 const HOMESTEAD_GROUND_FT: f64 = 104.0;
-// The seat's standoff (ft), the room the canvas keeps on every side.
+// The seat's standoff off the field (ft), one part of the room the canvas keeps on every side (`seat_room`).
 //
 // Research:
 //     the seat's room - GUESS: the deleted `SEAT_STANDOFF` 12 ft and `BELT_REACH` 146 ft, the belt's band 100 ft deep inside the drawn 80 to 120 ft (0071), a convention
@@ -136,14 +131,13 @@ const BELT_REACH: f64 = 146.0;
 // Research:
 //     the fan's overhang - GUESS: 0.22, the largest measured 0.20 with a plot row's margin (the deleted `FAN_OVERHANG`)
 const FAN_OVERHANG: f64 = 0.22;
-// The back within 45 degrees of the wind.
+// How far a seat's back may turn from the wind and still count as facing it: the least dot product of the two, the cosine of 45
+// degrees.
 //
 // Research:
 //     the back to the wind - GUESS research/questions/0072-shelter-belts-on-a-villages-windward-side-bofurin.drawing.html: the settlement laid out with its back to the wind, the page giving no tolerance; within 45 degrees, carried from the deleted Python `WIND_BACK_MIN_DOT`; it gates the seat's margin, not the fall
 pub const WIND_BACK_MIN_DOT: f64 = std::f64::consts::FRAC_1_SQRT_2;
 
-// The resolved plan.
-//
 // Research:
 //     the plan - NONE: the record's type
 #[derive(Debug, Clone)]
@@ -222,7 +216,7 @@ pub fn band_extent(households: u32, shape: &str) -> (f64, f64) {
 }
 
 // Whether a settlement of this form shelters behind a village belt: a clustered village does; a row or a scattered settlement,
-// its farms each in a grove of its own, does not (449 T417).
+// its farms each in a grove of its own, does not.
 //
 // Research:
 //     the belt a clustered village's alone - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: where farms carry their own groves no village shelter belt is drawn - a scattered or a row settlement draws a grove at each farm, a clustered village shelters behind one belt at its edge; a form this table does not name (a hand-written spec's) keeps the belt, the stage's behavior before 449 T417
@@ -263,8 +257,6 @@ fn rolled_or<'a>(rolled: &'a BTreeMap<String, String>, name: &str, or: &'a str) 
     rolled.get(name).map_or(or, String::as_str)
 }
 
-// The plan from the spec.
-//
 // Research:
 //     the fall backs the wind - DEVIATION research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: a rolled fall only from the falls that leave a windward margin (`water_frame::admitted`)
 //     regional wind - research/questions/0072-shelter-belts-on-a-villages-windward-side-bofurin.drawing.html: the northwest unless declared
@@ -393,7 +385,7 @@ mod tests {
         assert!(seat_room(15, "round", true) > lat);
         let side = canvas_side(15, "round", true);
         assert!(side > 0.0 && (side / 50.0).fract() == 0.0);
-        // a row or a scattered settlement keeps no belt, so its canvas keeps no belt's reach round the seat (449 T417)
+        // a row or a scattered settlement keeps no belt, so its canvas keeps no belt's reach round the seat
         assert!(
             keeps_belt("nucleated")
                 && keeps_belt("")

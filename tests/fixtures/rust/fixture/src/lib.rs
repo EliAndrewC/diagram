@@ -1,4 +1,4 @@
-//! The Rust tooling fixture (feature 444 T17): one stage-shaped function, its own test reaching it.
+// The Rust tooling fixture: one stage-shaped function, its own test reaching it.
 
 /// Sums a row of counts, as a stage sums its work.
 ///

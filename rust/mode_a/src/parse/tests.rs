@@ -1,5 +1,5 @@
-// The parse (feature 449 T170): the marks a caller read first, a room folded into its building, a path's rings, and each form of
-// `fixtures.rs` (the lockstep that held every field against the Python's deleted with it, T212).
+// The parse: the marks a caller has already read, a room folded into its building, a path's rings, a rect or a court that cannot be read,
+// and a caption's width.
 //
 // Research:
 //     the parse's tests - NONE: fixtures and assertions, deciding nothing about a building

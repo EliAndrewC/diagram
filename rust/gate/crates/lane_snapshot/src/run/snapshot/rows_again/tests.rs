@@ -1,5 +1,5 @@
-// The rows asked again, read beside the batch's fix-up (501 T15): git alone shows whose delta a row's file stands in. The rest is end to
-// end in `run/tests/snapshot/rows_again.rs`.
+// The rows asked again, read beside the batch's fix-up: git alone shows whose delta a row's file stands in. The rest is end to end
+// in `run/tests/snapshot/rows_again.rs`.
 
 use l7r_gate_core::ci::fixtures::{commit, git};
 use serde_json::json;

@@ -1,11 +1,9 @@
-// The map-notes block: facts a map's `.notes.md` hands its page (`interactive/notes.py`, feature 156; ported by feature 449 T150, the
-// engine port's step 2, the Python deleted by its part B, held by `page/held.rs`).
+// The map-notes block: facts a map's `.notes.md` hands its page. `## Map notes` holds `### Place` (the title card's keys) and
+// `### Features` (a sentence true of this map only, keyed by class key).
 //
-// THE READER HAS NO ERROR PATH, AND THAT IS THE REQUIREMENT (the GM, 2026-08-29: *"we should not presume that such sections exist and
-// our code that parses the notes file to find these special notes should be resilient against that formatting not being present, and
-// should default to simply not pulling anything in if the parsing fails"*): a missing file, a missing section, a bullet with no colon, a
-// nested list, a truncated line or a key nobody knows each contributes nothing, silently. `## Map notes` holds `### Place` (the title
-// card's keys) and `### Features` (a sentence true of this map only, keyed by class key).
+// The reader has no error path, by requirement: the block is optional, so notes without it, or with it malformed, must still give a
+// page. A missing file, a missing section, a bullet with no colon, a nested list, a truncated line or a key nobody knows each contributes
+// nothing, silently.
 //
 // Research: plumbing - NONE
 
@@ -32,7 +30,7 @@ pub fn get<'a>(dict: &'a Dict, key: &str) -> Option<&'a str> {
     dict.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str())
 }
 
-// What one map's notes offer its page; both halves optional and usually absent (`notes.MapNotes`).
+// What one map's notes offer its page; both halves optional and usually absent.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct MapNotes {
     pub place: Dict,
@@ -79,8 +77,9 @@ pub fn section(text: &str, heading: &str) -> String {
     body.join("\n")
 }
 
-// The `- **key**: value` entries of one section, in order, the first occurrence winning; an indented line that is no bullet, heading
-// or comment continues the entry above it; anything else ends it, and an entry whose value is empty is dropped.
+// The `- **key**: value` entries of one section, in order, the first occurrence winning. An indented line that is no bullet, heading,
+// comment or table row continues the entry above it, across blank lines too; any other line that is not blank ends it. An entry whose
+// value is empty is dropped.
 #[must_use]
 pub fn bullets(block: &str) -> Dict {
     fn close(out: &mut Dict, key: &str, parts: &[String]) {
@@ -131,8 +130,8 @@ pub fn parse_map_notes(text: &str) -> MapNotes {
     }
 }
 
-// `<base>.notes.md` beside a map's output, parsed: missing or unreadable is empty, undecodable bytes replaced (`errors="replace"`), and
-// its line ends read as Python's text mode reads them. This does not fail; that is the GM's requirement.
+// `<base>.notes.md` beside a map's output, parsed: missing or unreadable is empty, and undecodable bytes are replaced. It never fails, as
+// the opening comment requires.
 #[must_use]
 pub fn read_map_notes(path: &std::path::Path) -> MapNotes {
     crate::reads::note(path);
