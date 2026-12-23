@@ -166,10 +166,10 @@ build_slot_take() {
     # THE BINARY KEPT, OR COMPILING ELSEWHERE, SINCE THE CALL STOOD IN LINE (497 T90, `tool-store.sh`): where BUILD_SLOT_STORE is set the
     # line is left with no slot and BUILD_SLOT_OUT=1. THE BINARY'S LOCK COMES WITH THE COMPILER TOKEN, never with the slot: places are plenty and tokens are the line (494 T22), so a
     # lock held in it kept every tree, develop's refresh too, behind a build not begun. The mark follows the lock: one no Phase line closes reads as a killed build
-    if [ -n "${BUILD_SLOT_STORE:-}" ] && tool_store_settled; then
+    if _build_slot_leaves; then
       [ -n "$afd" ] && exec {afd}>&-
       [ -n "$wfd" ] && exec {wfd}>&-
-      BUILD_SLOT_OUT=1; return 0
+      return 0
     fi
     # ahead of the wide slots (477 T358): the coordinator's build takes `ahead` where it can; any call not holding it, where another holds it, is behind
     behind=
@@ -202,11 +202,12 @@ build_slot_take() {
         place=${f%%-*}
         # a room slot's mark names its place, as slot.rs's `mark_as` does: `room`, and `room-2` for any past the first
         if [ "$place" = slot ] && [ "${f#slot-}" -ge "$wide" ]; then place=room; [ "${f#slot-}" -gt "$wide" ] && place=room-2; fi
-        [ -n "${BUILD_SLOT_STORE:-}" ] || _build_slot_mark "$dir" "$place" "$who" "$tree" "$name" "$step"
+        [ -n "${BUILD_SLOT_STORE:-}${BUILD_SLOT_LEAVE:-}" ] || _build_slot_mark "$dir" "$place" "$who" "$tree" "$name" "$step"
         [ -n "$BUILD_SLOT_T0" ] && BUILD_SLOT_T1=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
         _build_slot_join "$tokens" "$critical" "$gate" "$tree"
-        [ -n "${BUILD_SLOT_STORE:-}" ] || return 0
-        if [ -n "${BUILD_SLOT_OUT:-}" ] || ! tool_store_claim; then build_slot_drop; BUILD_SLOT_OUT=1; return 0; fi
+        [ -n "${BUILD_SLOT_STORE:-}${BUILD_SLOT_LEAVE:-}" ] || return 0
+        # PROCESS: NONE - a word for why the line was left, no setting
+        if [ -n "${BUILD_SLOT_OUT:-}" ] || ! tool_store_claim; then build_slot_drop; BUILD_SLOT_OUT=${BUILD_SLOT_OUT:-1}; return 0; fi
         _build_slot_mark "$dir" "$place" "$who" "$tree" "$name" "$step"
         return 0
       fi
@@ -234,6 +235,14 @@ build_slot_take() {
     fi
     sleep "${L7R_BUILD_SLOT_POLL:-0.5}"
   done
+}
+
+# _build_slot_leaves: true where a build still in line, for its slot or its first token, leaves it with nothing taken, BUILD_SLOT_OUT saying
+# why: `1`, its binaries kept or compiling elsewhere (BUILD_SLOT_STORE, 497 T90), or the word the caller's own BUILD_SLOT_LEAVE, a
+# function asked at each look, sets there (502 T67, `tool-source.sh`'s `tools_leave`)
+_build_slot_leaves() {
+  if [ -n "${BUILD_SLOT_STORE:-}" ] && tool_store_settled; then BUILD_SLOT_OUT=1; return 0; fi
+  [ -n "${BUILD_SLOT_LEAVE:-}" ] && "$BUILD_SLOT_LEAVE"
 }
 
 # _build_slot_live <dir> <file>...: true where a held file's signature names the pid (`(pid <n>`) of another process in whose tree a
@@ -439,9 +448,9 @@ _build_slot_join() {
     done
     while _build_slot_first "$dir" "$own" "$from" "$count" "$after" "$ninth"; rc=$?; [ "$rc" -eq 1 ]; do
       # kept or compiling elsewhere since: the token's line is left as the slot's is (497 T90)
-      if [ -n "${BUILD_SLOT_STORE:-}" ] && tool_store_settled; then
+      if _build_slot_leaves; then
         for wfd in "${wfds[@]}"; do exec {wfd}>&-; done
-        BUILD_SLOT_OUT=1; return 0
+        return 0
       fi
       now=${EPOCHREALTIME/[.,]/}
       if [ $((now - began)) -ge "$next" ]; then
