@@ -79,3 +79,38 @@ FOR A CORRECTION TASK:
 - The entries of `bochum-zhili-wuliao-jiazhi` and `bochum-jiangsu-wuliao-jiazhi`: add the four files named above to their lists.
 
 DOWNLOAD LIST: Ozawa's study is entry 339 of `research/to-download/`.
+## Session S1b (2026-12-23): the ten sources left, and China's half of 0458 split off into 0464
+Nothing is left for a further continuation: no brief was written. The queue goes to its checks.
+SECTIONS:
+- SECTION=0458/what-did-stone-cost-at-the-quarry-and-what-did-masons-earn (changed: Japan only now)
+- SECTION=0464/what-did-stone-cost-in-china-and-what-did-its-masons-earn (NEW, by the split at the size cap: every China section S1 lists under 0458 moved here whole; new h3 stone-china-delta, stone-china-works, stone-china-empty; stone-paving widened)
+- SECTION=0459/how-far-were-stone-and-other-heavy-goods-carried (changed: heavy-japan, heavy-land, heavy-water, heavy-other-goods, heavy-empty)
+VERDICTS THAT CHANGE from S1's list (the rest stand; read 0464 for 0458 on every China line; every SILENT is still PROVISIONAL):
+- China, one stone: ATTESTED ONLY FOR official prices and estimates: S1's two of 1615; Danyang about 1577, 0.06 tael (3 by 0.8 by 0.8 chi) and 0.85 (5 by 4 by 1.2); Wuchang, 1730s, 0.086 (3 chi long, 1 thick, width not given). By arithmetic: Wujiang about 1605, 0.21-0.25; Songjiang 1725, 0.275.
+- China, dressed stone by size: S1's, and Danyang, Wujiang (0.45 cut to 0.42 tael a zhang), the river works (0.95, 1.425, 1.8; 1681), Songjiang.
+- China, rubble: S1's, and Danyang, 0.7 tael a fang, the fang not defined for stone.
+- Paving slabs: ATTESTED ONLY FOR two slabs of other use: Danyang's sluice floor (0.55 tael a zhang, 2 chi by 6 cun) and Likou's deck. An imperial road's, street's or courtyard's slab: SILENT. Two imperial roads as whole works: ATTESTED, about 27 taels a square zhang (arithmetic).
+- China, a mason's day: add 0.035 tael with food (Danyang), 0.036 a craftsman (Wujiang), 0.05 a craftsman (Wuchang); piece pay 0.08 and 0.15 a zhang (river works), 0.01 a cramp hole (Songjiang, 1730).
+- Freight of ordinary stone by boat: ATTESTED ONLY FOR the river office's rates, undated beside accounts of 1681: 0.14 to 0.27 tael a zhang, no distances. Delivered prices: ATTESTED ONLY FOR official sea-wall stone, Jiangnan 1732 and Zhejiang 1739.
+- A cart's hire: ATTESTED ONLY FOR one official's word in his own cause, 1580s, 12 taels a month.
+- Bricks, how far: still SILENT; a brick's freight against its firing price ATTESTED ONLY FOR the Ming tomb works, 1580s (0.054 against 0.024 tael), no distance.
+- Japan, castle stone: ATTESTED ONLY FOR one grant (Asano, 1604, 192 pieces 5 ryo for 385 ships) and one sum for cutting (Hosokawa, 1623, 70 kan, stones not counted). A stone from Izu, delivered or at the quarry: SILENT.
+- A limit made by a lord: Himeji's monopoly after 1837, no figure; a law's limit, not carriage's.
+GRID, now: 0464 China: before about 1577 -; about 1577 and 1605 F (lower Yangzi); 1615 F; 1681 F (river works); 1683-1736 F; 1725 F (Songjiang); 1730s F (Wuchang); 1769 and Qianlong F; 1879-80 F. 0459 China, ordinary stone: before the 1580s -; 1580s F (carts, brick); 1681, 1732, 1739 F. 0459 Japan: 1604, 1623 F; 1700s and 1800s no figure. 0458 Japan: as S1.
+CANON: no new line; no new contradiction.
+SEARCHES RUN (standard web search): the grant of 1604 and its 1,192 pieces, three times; the magistrate Liu Shijun's dates: nothing found. ARCHIVE SEARCHES OWED (on HOLD, not run): KEY=512a-1 (0458 and 0464), KEY=512a-2 (0459).
+NEW KEYS (10, the cap): sanwu-shuikao-11, juguan-shuijing, zhihe-zouji-shu-2, daqing-huidian-zeli-135, jiangnan-tongzhi-057, shizong-yuzhi-wenji-15, ji-yushanfang-gao-8, goto-shiwaku-ishiba, hattori-ishibune, osaka-museum-tatsuyama.
+READ BY THE PASS AND LEFT UNCITED (no price of a stone): the capital's roads relaid in 1784 (御製詩 五集 069: about 13,000 zhang, over 1.5 million taels); the Atami paper (Sagami, 1853: 3,794 stones offered in about 30 days, a cumulative 518 masons); xingshui-jinjian-175 (the same prices as zhihe-zouji-shu-2; adds a hired boat's 0.12 tael a zhang of single stone at Gaoyou and Baoying, not the hill-to-landing rates).
+CHECKS RUN: source-reader on all ten, each from its whole page; every finding applied and 15 notes recorded. `make record CHECK=1`, `make question-sizes` and `make money-candidates CHECK=1` are clean.
+CHECKS OWED: source-reader on four notes written from passages the readers reported (0459 daqing-huidian-zeli-135-3 and ji-yushanfang-gao-8-2; 0464 daqing-huidian-zeli-135 and jiangnan-tongzhi-057-2) and on what S1 lists; quote-check, record-format, intro-check (0458 and 0464), source-applicability (all twenty entries), translation-check. S1's source-reader answers were given on 0458: where 0464's moved notes come back owed, they are the same words. `make quote-verbatim` was not run.
+SCANS A CHECK MUST SEE: `goto-shiwaku-ishiba` PDF p. 4 (printed 84), archive 7b7900a13746, vertical columns the text layer breaks; `osaka-museum-tatsuyama` PDF pp. 3-4 (printed 43-44), the sentence running over the page, archive ec044eef218f; `hattori-ishibune` PDF p. 1, archive d4b9e0c28fec. `shiramine-2010-ishigaki`: archived again on 2026-12-23, refused again (HTTP 406); the archive still needs a true copy.
+LEADS NOT FOLLOWED:
+- The grant of 1604 in print: 御手傳覺書, 大日本史料 part 12 vol. 2 p. 576, https://dip.lab.hi.u-tokyo.ac.jp/xml/850/8500/02/1202/tei.xml (a very large file, not archived; a reader's extract has the handout's figures). A better source than hattori-ishibune, for a session with a key free. The "1,192 pieces to 31 lords" was found on no page.
+- 明史 20 and 227 date Ge Xin's cart letters to 1585 or 1586 (not archived, so the page says 1580s).
+- In ji-yushanfang-gao-8: a stone cart's round trip fixed at seven days; carters said to earn 40 to 50 taels (no period given).
+- In zhihe-zouji-shu-2: 0.3 tael a zhang for relaying old stone. In daqing-huidian-zeli-135: ice from Tongzhou at 0.038 tael a block, cut and carried, against 0.0074 from the capital's river (1652).
+IMPLEMENTATION-CHECK LINES:
+- 0464: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'quarry|stonemason|paving stone' l7r pool
+WAITS ON: as S1.
+FOR THE MERGE: `specs/413-money-tooltip-on-the-record/backfill.md` has new lines for 0464 and changed ones for 0458 and 0459. Queue B may cite `ji-yushanfang-gao-8` for the brick's freight and does not reserve it.
+FOR A CORRECTION TASK: as S1; the two pages it names now have their masons' wages in 0458 (Japan) and 0464 (China).
