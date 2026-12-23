@@ -303,6 +303,11 @@ impl Delta {
         })
     }
 
+    // Lets go of every text read at `rev`, for a caller done with that revision: asked for again, they are read again.
+    pub fn forget(&mut self, rev: &str) {
+        self.trees.remove(rev);
+    }
+
     // What `git ls-tree -r --name-only rev -- specs` prints (`specs` under [`Self::LISTED`]), filtered from one listing of them all.
     pub fn listing(&mut self, rev: &str, specs: &[&str]) -> String {
         filtered(&self.tree(rev).listing, specs)

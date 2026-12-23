@@ -152,8 +152,17 @@ fn covered(root: &Path, check: &str, q: &str, since: f64, until: f64) -> HashSet
         .collect()
 }
 
-// `{slug: fingerprint}` of the units as they stood at the last commit at or before `utc`, or None where no commit stands there.
-fn at_ruling(delta: &mut Delta, utc: &str) -> Result<Option<HashMap<String, String>>, Fail> {
+// The units' fingerprints, by slug, at each commit asked for so far.
+pub(super) type Stood = HashMap<String, HashMap<String, String>>;
+
+// `{slug: fingerprint}` of the units as they stood at the last commit at or before `utc`, or None where no commit stands there. A commit
+// is worked out once a run, and the texts read for it are let go of: a queue's rulings stand at many commits, and with each one's whole
+// record kept, one run held 983 MB of the container's 10 GB at its tenth minute (516 T02, 2026-12-23).
+pub(super) fn at_ruling<'a>(
+    delta: &mut Delta,
+    stood: &'a mut Stood,
+    utc: &str,
+) -> Result<Option<&'a HashMap<String, String>>, Fail> {
     let rev = git(
         delta.root(),
         &["rev-list", "-1", &format!("--before={utc}"), "HEAD"],
@@ -162,7 +171,12 @@ fn at_ruling(delta: &mut Delta, utc: &str) -> Result<Option<HashMap<String, Stri
     if rev.is_empty() {
         return Ok(None);
     }
-    fingerprints_at(delta, rev).map(Some)
+    if !stood.contains_key(rev) {
+        let at = fingerprints_at(delta, rev)?;
+        delta.forget(rev);
+        stood.insert(rev.to_owned(), at);
+    }
+    Ok(stood.get(rev))
 }
 
 // `record record-owed --ruled-since <epoch>`: the units this queue's ACCEPTs closed, answered; what was left owed, said.
@@ -188,17 +202,27 @@ pub fn run(root: &Path, since: &str) -> Result<Reply, Fail> {
     let rows = units_in(delta, None, None, &FAMILIES, "")?;
     let owed = unanswered_in(delta, rows)?;
     let mut out = String::new();
+    let mut stood = Stood::new();
     // For each check, the subjects each trigger closed: they are answered with one result, and one reason, for each trigger.
     let mut by_check: BTreeMap<String, BTreeMap<String, BTreeSet<String>>> = BTreeMap::new();
     for c in &closings {
-        let ran = covered(root, &c.check, &c.q, since, epoch(&c.utc));
-        let then = at_ruling(delta, &c.utc)?;
-        for u in owed
+        let units: Vec<_> = owed
             .iter()
             .filter(|u| u.check() == c.check && question(u.subject()) == c.q)
-        {
+            .collect();
+        if units.is_empty() {
+            continue;
+        }
+        let ran = covered(root, &c.check, &c.q, since, epoch(&c.utc));
+        // the record at the ruling is read only where a unit of it is still to be judged
+        let then = if units.iter().any(|u| ran.contains(&u.slug)) {
+            at_ruling(delta, &mut stood, &c.utc)?
+        } else {
+            None
+        };
+        for u in units {
             let left = if ran.contains(&u.slug) {
-                match &then {
+                match then {
                     None => Some("no commit stands at or before the ruling"),
                     Some(fps) if fps.get(&u.slug) != Some(&u.fingerprint) => {
                         Some("its text was edited since the ruling")
