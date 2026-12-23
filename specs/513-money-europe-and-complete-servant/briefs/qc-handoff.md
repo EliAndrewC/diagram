@@ -121,3 +121,4 @@ WAITS ON: queue A's London laborer's day of the 1820s, not in this tree on 2026-
 FOR A CORRECTION TASK: none.
 - S3, after the source-reader's round: four notes were lengthened by hand with the neighboring passage the reader quoted (0453 coach-load and post-town, 0454 savings-table, 0455 forty-shillings), so source-reader is owed again on those four; every quotation was re-run through make quote-verbatim after it.
 - S3 wrote no continuation: nothing of Q1 or Q2 is left.
+- Session S4 (Q3 and Q4; questions 0461, 0462, 0463 and 0465) goes on in `qc-handoff-2.md` beside this file.
