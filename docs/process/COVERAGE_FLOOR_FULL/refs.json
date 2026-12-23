@@ -328,10 +328,6 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/tests/caller_counts.rs"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/tests/ceiling.rs"
     },
     {
@@ -601,10 +597,6 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "tests/hooks/test-builder-brief-hooks.sh"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
-      "name": "502 T28"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/a-before-burners-writers.log",

@@ -78,4 +78,4 @@ FOR THE MERGE:
 - 0425, Satsuma's pay of 1727: the page set 0.49 monme of the new silver beside Kyoto's 1.19 of 1713, in coin a law of 1714 counted at half of it. At that legal rate the sailor's day is 0.82 of the laborer's, not 0.41. The other day counts of the five pages set two wages of one coinage side by side, or convert first.
 - 0424, Changning's rent beside Beijing's 75 cash of 1736: left as it was, 85 days. The official list counts large standard cash, 800 to the tael (0388's note `gao-shouxian-jiuqing-wuliao-4`), not the capital's local cash at half; only wages quoted in that local cash are halved. 0426's coal carter is already halved.
 - 0425 now cites the Chongqing haulers' claim of 1821 (chiu-pengsheng-chongqing-boats, pp. 18-19).
-- The whaling paper stands once here, `koga-2012-whaling-groups`; pages11's `koga-2012-chusho-kujiragumi` is the second key, for its landing to drop.
+- The whaling paper stands once, as `koga-2012-chusho-kujiragumi` (queue 508's key, on staging first); `koga-2012-whaling-groups` is retired and its limits are folded into that entry.

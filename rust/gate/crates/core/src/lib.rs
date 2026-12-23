@@ -19,6 +19,7 @@ pub mod own_tool;
 pub mod page_queue;
 pub mod pending_message;
 pub mod plan;
+pub mod program;
 pub mod quoted;
 pub mod record;
 pub mod regresses;
