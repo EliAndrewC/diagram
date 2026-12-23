@@ -7,9 +7,9 @@ use serde_json::{json, Value};
 
 use super::{
     answered_count, apply_refusal, batch_of, batch_root, changed_lines, close_dispatches, dispatch,
-    dispatches_since, drop_run, edit_refusal, launched, notes_of_manifest, open_round, oscillation,
-    pair_wave, record_answer, returned, running, sentences, subject_of_path, subject_of_unit,
-    subjects_of_manifest, wave_key, window_start, Dispatch,
+    dispatch_times, dispatches_since, drop_run, edit_refusal, launched, notes_of_manifest,
+    open_round, oscillation, pair_wave, record_answer, returned, running, sentences,
+    subject_of_path, subject_of_unit, subjects_of_manifest, wave_key, window, Dispatch,
 };
 use crate::checks::{load, save, state_path};
 use l7r_base::testkit::{clone_at, dir};
@@ -811,23 +811,23 @@ fn the_cascade_counts_dispatches_and_changed_lines() {
             "x",
         ],
     );
-    assert_eq!(window_start(&root), 0.0);
+    assert_eq!(window(&root).1, 0.0);
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    assert!(window_start(&root) > 0.0);
+    assert!(window(&root).1 > 0.0);
     std::fs::write(root.join("a.txt"), "1\n2\n").unwrap();
     std::fs::write(root.join("b.json"), "1\n").unwrap();
     git(&root, &["add", "-A"]);
-    assert_eq!(changed_lines(&root), 2);
+    assert_eq!(changed_lines(&root, &window(&root).0), 2);
     // a stale entry: the count leaves the clone's index as it was (451 T446)
     l7r_base::tool::stale(&root.join("c.txt"));
     let index = || std::fs::read(root.join(".git/index")).unwrap();
     let before = index();
-    assert_eq!(changed_lines(&root), 2);
+    assert_eq!(changed_lines(&root, &window(&root).0), 2);
     assert!(index() == before, "the count rewrote the index");
     let state = json!({"dispatches": {"a": {"t": 10.0}, "b": {"t": 1.0}, "c": {"t": 10.0, "prewrite": true}}});
-    assert_eq!(dispatches_since(&state, 5.0), 1);
+    assert_eq!(dispatches_since(&dispatch_times(&state), 5.0), 1);
     root = clone_at("no-commit");
-    assert_eq!(changed_lines(&root), 0);
+    assert_eq!(changed_lines(&root, &window(&root).0), 0);
 }
 
 #[test]

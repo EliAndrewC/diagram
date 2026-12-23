@@ -76,7 +76,8 @@
   "variants": [
    "Fortune",
    "Fortunes"
-  ]
+  ],
+  "cased": true
  },
  "GIS": {
   "def": "Mapping software that measures an area from a boundary drawn on a map.",
@@ -351,7 +352,8 @@
   "variants": [
    "Roju",
    "rōjū",
-   "senior councilor"
+   "senior councilor",
+   "senior councilors"
   ]
  },
  "Rokugan": {
@@ -2152,7 +2154,9 @@
    "upper residence",
    "upper residences",
    "upper estate",
-   "upper estates"
+   "upper estates",
+   "upper mansion",
+   "upper mansions"
   ]
  },
  "kamiza": {
@@ -2461,7 +2465,10 @@
  "kumigashira": {
   "def": "A village officer under the headman, in charge of a group of households.",
   "variants": [
-   "kumigashira"
+   "kumigashira",
+   "group head",
+   "group heads",
+   "heads of groups"
   ]
  },
  "kunugi": {
@@ -6183,7 +6190,8 @@
   "variants": [
    "gun-bugyo",
    "gun bugyo",
-   "district magistrate"
+   "district magistrate",
+   "district magistrates"
   ]
  },
  "kirisute-gomen": {
@@ -9329,7 +9337,7 @@
   ]
  },
  "Taiji": {
-  "def": "In Chinese thought, the one whole that divides into yin and yang - which is why the Hakka read a half-moon pond (yin) and the mound behind the house (yang) as the two halves of one arrangement. In Japan, Taiji is a different word: a whaling place on the coast of Kii.",
+  "def": "In Chinese thought, the one whole that divides into yin and yang - which is why the Hakka read a half-moon pond (yin) and the mound behind the house (yang) as the two halves of one arrangement.",
   "variants": [
    "Taiji"
   ]
@@ -10577,7 +10585,9 @@
  "terakoya": {
   "def": "An Edo-period writing school where a master taught commoners' children to read, write and reckon; it needed only a master and one room, in his house, the headman's or a temple, not a building of its own.",
   "variants": [
-   "terakoya"
+   "terakoya",
+   "temple school",
+   "temple schools"
   ]
  },
  "nokaji": {
@@ -14660,8 +14670,8 @@
  "tortoise-shell": {
   "def": "A Chinese planners' name for a mesh of streets and lanes crossing one another into blocks, like the plates of a tortoise's shell; Leping's old town has one of 14 lanes across and 9 along on either side of its main avenue.",
   "variants": [
-   "tortoise-shell",
-   "tortoise-shell net"
+   "tortoise-shell net",
+   "tortoise-shell texture"
   ]
  },
  "Jowa": {
@@ -21172,6 +21182,21 @@
    "pooled replacement silver"
   ]
  },
+ "kaimyo": {
+  "def": "The posthumous name (戒名) a temple gives a dead parishioner, written on the grave and the memorial tablet; its grade showed the household's standing.",
+  "variants": [
+   "kaimyo",
+   "kaimyō",
+   "hōmyō",
+   "homyo"
+  ]
+ },
+ "incense money": {
+  "def": "Money brought to a house in mourning by kin, neighbors and colleagues (koden, 香典), which helped to pay for the funeral.",
+  "variants": [
+   "incense money"
+  ]
+ },
  "mori soba": {
   "def": "Buckwheat noodles served plain, not in broth; Edo's shops returned an ordinary serving at 12 and then 11 mon in 1842.",
   "variants": [
@@ -21404,6 +21429,127 @@
    "Yongle reign"
   ]
  },
+ "Danjo-no-daihitsu": {
+  "def": "A Japanese court title, senior assistant head of the old board of censors, which by the Edo period was an honor with no duties. In the boatmen's contract of 1791 it is part of the style of Lord Uesugi, whose domain was Yonezawa.",
+  "variants": [
+   "Danjo-no-daihitsu"
+  ]
+ },
+ "lighters": {
+  "def": "Small cargo boats that take over the load of a larger vessel and carry it the last stretch, where the water is too shallow for the larger one or it cannot come to the landing. Goods moved this way are lightered.",
+  "variants": [
+   "lighters",
+   "lightered"
+  ]
+ },
+ "Miao and Zhuang": {
+  "def": "Two ethnic groups of southern China, each with its own language and distinct from the Han Chinese majority. In 1752 most of the men hired on the waterways of Guangxi, in the far south, came from them.",
+  "variants": [
+   "Miao and Zhuang"
+  ]
+ },
+ "calking": {
+  "def": "Stopping the seams between a wooden boat's planks with fiber and a sealing paste, so that water does not come in. It has to be renewed from time to time.",
+  "variants": [
+   "calking",
+   "caulking",
+   "calked",
+   "caulked"
+  ]
+ },
+ "grain soldiers": {
+  "def": "The soldiers of the Qing state's grain transport, who manned the boats that brought tribute grain north toward Beijing.",
+  "variants": [
+   "grain soldiers",
+   "grain soldier"
+  ]
+ },
+ "tea-boat": {
+  "def": "A small cargo boat of Japan's harbors and rivers, smaller than a lighter. In Osaka its hire was set at half a lighter's, and the number of tea-boats was fixed by the city's magistrates.",
+  "variants": [
+   "tea-boat",
+   "tea-boats"
+  ]
+ },
+ "red-seal letter": {
+  "def": "A letter under the shogun's vermilion seal, the mark of his own authority. In 1618 one confirmed that the old boat fares on the Yodo were to be kept.",
+  "variants": [
+   "red-seal letter",
+   "red-seal letters"
+  ]
+ },
+ "tracker": {
+  "def": "One of a gang of men who hauled a river boat along by a rope.",
+  "variants": [
+   "tracker",
+   "trackers"
+  ]
+ },
+ "sheet of silver": {
+  "def": "A unit of account for silver in Edo Japan, used to state large payments such as a guild's yearly due to the shogunate; it was counted in sheets, where ordinary prices were weighed in monme.",
+  "variants": [
+   "sheet of silver",
+   "sheets of silver"
+  ]
+ },
+ "wharf-head": {
+  "def": "In Qing China, the broker, or the broker's office, that hired out boats at a landing; the penal code required one to be chosen by the government from families with property.",
+  "variants": [
+   "wharf-head",
+   "wharf-heads"
+  ]
+ },
+ "lighterman": {
+  "def": "A man who loads and unloads cargo by lighter, a small cargo boat.",
+  "variants": [
+   "lighterman",
+   "lightermen"
+  ]
+ },
+ "godairiki": {
+  "def": "A large Japanese cargo boat that worked both the sea and the rivers. On the rivers around Edo it was measured along and across for its tax, and in 1869 one paid about 650 mon and 50 monme of silver a year.",
+  "variants": [
+   "godairiki"
+  ]
+ },
+ "thank-money": {
+  "def": "A due paid to a lord or the shogunate under the name of thanks for being allowed to carry on a trade, such as running boats on a river.",
+  "variants": [
+   "thank-money"
+  ]
+ },
+ "reckoning money": {
+  "def": "A money of account (ei) used in Edo-period Japan to state taxes and dues, not a coin in use: 1,000 mon of it made one ryo of gold, so it was worth several times as much as the same count of ordinary copper mon.",
+  "variants": [
+   "reckoning money"
+  ]
+ },
+ "long cash": {
+  "def": "Copper coin counted in full, a hundred coins to each hundred mon, as against the common Edo-period practice of passing a string of 96 coins as a hundred.",
+  "variants": [
+   "long cash"
+  ]
+ },
+ "silver note": {
+  "def": "Paper money stated in silver. In Edo-period Japan it was issued in monme, as at Okayama, and might pass for less than the silver it named; in China the Qing state issued notes in taels from 1853.",
+  "variants": [
+   "silver note",
+   "silver notes"
+  ]
+ },
+ "boat wholesaler": {
+  "def": "A business at a Japanese river landing that handled the goods passing through it and their carriage by boat, and took a charge on the freight.",
+  "variants": [
+   "boat wholesaler",
+   "boat wholesalers"
+  ]
+ },
+ "Suminokura": {
+  "def": "A merchant house of Kyoto that dug the Takase canal with the shogunate's leave. Its two branches ran the canal and a river above Kyoto, and paid the shogunate yearly silver for them.",
+  "variants": [
+   "Suminokura"
+  ]
+ },
  "letter-marked silver": {
   "def": "Silver money issued in Japan from 1736, stamped with a character from the name of the Genbun era. It held less silver than the coin before it, so wages and prices counted in silver were raised.",
   "variants": [
@@ -21418,198 +21564,437 @@
    "jinshi"
   ]
  },
- "year of the tiger": {
-  "def": "A year named for one of the twelve animals Japan and China counted years by: the rat, the ox, the tiger, the hare and so on to the pig. Each name comes round again every twelve years, so a paper dated only by it needs other evidence to fix its year.",
+ "bier": {
+  "def": "The stand or frame on which a dead body or its coffin is carried to the grave or the pyre. Kyoto's funeral dues were set by the kind of bier used.",
   "variants": [
-   "year of the tiger",
-   "years of the tiger",
-   "tiger year",
-   "year of the rat",
-   "years of the rat",
-   "year of the ox",
-   "ox year",
-   "year of the monkey",
-   "year of the cock",
-   "year of the hare",
-   "hare year",
+   "bier",
+   "biers"
+  ]
+ },
+ "full cash": {
+  "def": "Copper cash counted at full number, a hundred coins to the hundred, and not in the short strings that passed for a hundred with some coins missing.",
+  "variants": [
+   "full cash"
+  ]
+ },
+ "cloister title": {
+  "def": "The grandest grade of posthumous name in Edo Japan (院号), named from the cloister of a temple. Kengo and ango were two titles of the same kind, priced with it.",
+  "variants": [
+   "cloister title",
+   "cloister titles",
+   "in-title",
+   "in-title licenses",
+   "ingō",
+   "kengō",
+   "angō"
+  ]
+ },
+ "way title": {
+  "def": "An extra name (道号) set before a dead person's posthumous name, which raised its grade. At one temple west of Edo in the 1790s it cost 3 ryo to hold for ever, less than the layman's and laywoman's titles for a couple.",
+  "variants": [
+   "way title",
+   "way titles",
+   "do-title"
+  ]
+ },
+ "koji and daishi": {
+  "def": "The titles for a devout layman (koji, 居士) and a devout laywoman (daishi, 大姉) in a posthumous name. With \"inden\" before them they were the grander form given to daimyo and lords.",
+  "variants": [
+   "koji and daishi",
+   "koji or daishi",
+   "koji title",
+   "koji for one life",
+   "koji to one person",
+   "inden koji",
+   "inden daishi",
+   "daishi title",
+   "daishi to two people",
+   "kojigō",
+   "daishigō"
+  ]
+ },
+ "segaki": {
+  "def": "A Buddhist rite that offers food to the hungry ghosts, the dead who suffer hunger or have no family to feed them. A house could have it held for all its ancestors, and in China a charity paid monks to hold it for the lonely dead.",
+  "variants": [
+   "segaki",
+   "hungry ghosts",
+   "hungry ghost",
+   "feeding of the hungry ghosts",
+   "Feeding of the Flaming Mouths"
+  ]
+ },
+ "shinji and shinnyo": {
+  "def": "The plain titles for a believer in a posthumous name, shinji (信士) for a man and shinnyo (信女) for a woman, below the titles for a devout layman and laywoman.",
+  "variants": [
+   "shinji and shinnyo",
+   "shinji",
+   "shinnyo"
+  ]
+ },
+ "zenjomon": {
+  "def": "The humblest titles in a posthumous name, zenjomon (禅定門) for a man and zenjoni (禅定尼) for a woman. The Soto sect gave them to peasants and those below.",
+  "variants": [
+   "zenjomon",
+   "zenjōmon",
+   "zenjoni",
+   "zenjōni"
+  ]
+ },
+ "Ji sect": {
+  "def": "A Buddhist sect of Japan whose leader traveled about the country and granted names to laypeople. A list of 1712 gives the prices of those names by grade.",
+  "variants": [
+   "Ji sect"
+  ]
+ },
+ "memorial service": {
+  "def": "A Buddhist service held for a dead person after the funeral, on set days such as the 7th and the 49th and on set anniversaries.",
+  "variants": [
+   "memorial service",
+   "memorial services"
+  ]
+ },
+ "Liang repentance": {
+  "def": "A Buddhist text chanted to clear away the wrongs of the dead, named for an emperor of the Liang dynasty. An order of 1391 priced a reading at 1,000 cash.",
+  "variants": [
+   "Liang repentance",
+   "Liang Emperor's repentance"
+  ]
+ },
+ "Water Repentance": {
+  "def": "A shorter Buddhist text of repentance chanted for the dead in China. An order of 1391 priced a reading at 500 cash, the cheapest of the main scriptures.",
+  "variants": [
+   "Water Repentance"
+  ]
+ },
+ "Zhongyuan festival": {
+  "def": "The Chinese festival of the 7th month, when monks hold rites for the hungry ghosts and the lonely dead. Yulanpen is its Buddhist name.",
+  "variants": [
+   "Zhongyuan festival",
+   "Zhongyuan",
+   "yulanpen"
+  ]
+ },
+ "yoga order": {
+  "def": "The class of Buddhist monks in Ming China who performed rites for lay households. An order of 1391 gathered them into temples and fixed their pay.",
+  "variants": [
+   "yoga order"
+  ]
+ },
+ "Yugyo Shonin": {
+  "def": "The title of the leader of the Ji sect, who went about the country as a pilgrim and granted names to laypeople.",
+  "variants": [
+   "Yugyo Shonin",
+   "Yugyō Shōnin"
+  ]
+ },
+ "funeral household": {
+  "def": "A household whose funerals a temple performs, and which gives to it as its parishioner - as against one that comes to the temple only for prayers.",
+  "variants": [
+   "funeral household",
+   "funeral households"
+  ]
+ },
+ "prayer household": {
+  "def": "A household that asks a temple only for prayers, against sickness and for luck, and has its funerals elsewhere.",
+  "variants": [
+   "prayer household",
+   "prayer households"
+  ]
+ },
+ "soul tablet": {
+  "def": "A tablet that stands for a dead person; in China a family might place it in a monastery and have rites for the dead performed there.",
+  "variants": [
+   "soul tablet",
+   "soul tablets"
+  ]
+ },
+ "seven sevenths": {
+  "def": "The rites held for the dead on every seventh day after a death, seven times in all, ending on the forty-ninth day.",
+  "variants": [
+   "seven sevenths",
+   "seventh-day rites",
+   "seventh-day rite",
+   "49th day",
+   "forty-ninth day"
+  ]
+ },
+ "burial society": {
+  "def": "A voluntary association in Ming and Qing China whose members each paid in a set share or gift of money, so that a member or a poor household could bury its dead.",
+  "variants": [
+   "burial society",
+   "burial societies"
+  ]
+ },
+ "young men's company": {
+  "def": "A village's organized body of its young men, also called the young men's association. In some villages its rules set what a household owed it in money or sake when someone married.",
+  "variants": [
+   "young men's company",
+   "young men's companies"
+  ]
+ },
+ "horned cask": {
+  "def": "A sake cask with two tall upright handles like horns, given at weddings and other celebrations.",
+  "variants": [
+   "horned cask",
+   "horned casks"
+  ]
+ },
+ "adopted husband": {
+  "def": "A man who married into his wife's family and was adopted as its son. He moved to her house, so his own family sent the goods, as a bride's family otherwise would.",
+  "variants": [
+   "adopted husband",
+   "adopted husbands",
+   "adopted son-in-law",
+   "adopted sons-in-law"
+  ]
+ },
+ "lottery club": {
+  "def": "A savings club of Edo Japan (tanomoshi): the members paid in shares at each meeting, and one of them, often drawn by lot, took the pot.",
+  "variants": [
+   "lottery club",
+   "lottery-club",
+   "lottery clubs"
+  ]
+ },
+ "koto": {
+  "def": "A long Japanese zither laid flat and plucked.",
+  "variants": [
+   "koto"
+  ]
+ },
+ "noshi": {
+  "def": "A strip of dried abalone, or a folded paper standing for it, sent with a gift as a sign of good fortune. It was among the betrothal goods of an Osaka merchant house in 1827.",
+  "variants": [
+   "noshi"
+  ]
+ },
+ "sugoroku": {
+  "def": "A Japanese board game played with dice, in its older form a kind of backgammon.",
+  "variants": [
+   "sugoroku"
+  ]
+ },
+ "Great Guard": {
+  "def": "One of the standing guard units of the Tokugawa shogun, manned by his bannermen.",
+  "variants": [
+   "Great Guard"
+  ]
+ },
+ "fish money": {
+  "def": "Money a household taking a bride paid in place of a feast for the village's young men, by a rule of 1816 at Okkawa in Owari province.",
+  "variants": [
+   "fish money"
+  ]
+ },
+ "old count": {
+  "def": "The traditional way of counting age, in which the year of birth is the first year and the next year the second, so that a child of five by the old count is three or four by today's.",
+  "variants": [
+   "old count"
+  ]
+ },
+ "first festival": {
+  "def": "The first yearly children's festival after a child's birth, when gifts came to the house: dolls for a girl, and toy horses, bows and arrows for a boy.",
+  "variants": [
+   "first festival",
+   "first festivals"
+  ]
+ },
+ "Annaka": {
+  "def": "A domain in Kozuke province, north of Edo, whose lord kept mansions in the city.",
+  "variants": [
+   "Annaka"
+  ]
+ },
+ "Kuwana": {
+  "def": "A castle town on the Tokaido, on the far shore of the road's sea crossing from the post station of Miya.",
+  "variants": [
+   "Kuwana"
+  ]
+ },
+ "forelock": {
+  "def": "The front hair that a boy wore until his coming-of-age. Cutting it was the act that marked him as an adult.",
+  "variants": [
+   "forelock",
+   "forelocks"
+  ]
+ },
+ "hakama": {
+  "def": "The formal trousers of Japanese dress. A boy's first putting on of them, the hakamagi, was a rite of childhood.",
+  "variants": [
+   "hakama"
+  ]
+ },
+ "sasayu": {
+  "def": "A bath given to a child who had come through smallpox, to mark the recovery.",
+  "variants": [
+   "sasayu",
+   "sasayu bath"
+  ]
+ },
+ "yamabushi": {
+  "def": "A practitioner of Shugendo, the Japanese order that mixes Buddhism with the worship of mountain gods. Many lived settled in a village or town and said prayers there for a fee.",
+  "variants": [
+   "yamabushi",
+   "mountain ascetic",
+   "mountain ascetics",
+   "village ascetic",
+   "village ascetics"
+  ]
+ },
+ "sun-vigil": {
+  "def": "A gathering that stays awake together through the night to worship the rising sun, often with a priest or an ascetic to lead the prayers.",
+  "variants": [
+   "sun-vigil",
+   "sun-vigils"
+  ]
+ },
+ "first-fruits": {
+  "def": "An offering to a god, at first the earliest rice of the harvest. The name was kept for money given to a shrine, a priest or an ascetic, often for a prayer.",
+  "variants": [
+   "first-fruits"
+  ]
+ },
+ "hundredfold purification": {
+  "def": "A shrine rite in which the words of purification are recited a hundred times over, to clear away defilement or to strengthen a prayer.",
+  "variants": [
+   "hundredfold purification"
+  ]
+ },
+ "fire rite": {
+  "def": "A Buddhist rite, called goma in Japanese, in which a priest burns sticks of wood and offerings on an altar while praying for what the giver has asked.",
+  "variants": [
+   "fire rite",
+   "fire rites"
+  ]
+ },
+ "Hubei": {
+  "def": "A province of central China, on the middle Yangzi.",
+  "variants": [
+   "Hubei"
+  ]
+ },
+ "Ningbo": {
+  "def": "A port city on the east coast of China, in Zhejiang province, south of Shanghai.",
+  "variants": [
+   "Ningbo",
+   "Ningpo"
+  ]
+ },
+ "figured silk": {
+  "def": "Silk with a pattern woven into it, as against plain silk.",
+  "variants": [
+   "figured silk",
+   "figured silks"
+  ]
+ },
+ "Gioro": {
+  "def": "The collateral kin of the Qing emperors, outside the nearer imperial clan. An \"idle\" Gioro was one who held no office.",
+  "variants": [
+   "Gioro",
+   "idle Gioro"
+  ]
+ },
+ "Grand Preceptor": {
+  "def": "One of the highest titles of the Chinese court, given to a great minister. It was a rank of honor, not a religious office.",
+  "variants": [
+   "Grand Preceptor",
+   "Grand Preceptors",
+   "Grand Preceptor's"
+  ]
+ },
+ "loan club": {
+  "def": "A group whose members each pay into a common pot and take it in turn, so that a household can raise a large sum at once.",
+  "variants": [
+   "loan club",
+   "loan clubs"
+  ]
+ },
+ "Tsushima shrine": {
+  "def": "The shrine of the god Gozu Tenno at Tsushima, whose agents carried its talismans to households in other provinces. It is not the island of Tsushima.",
+  "variants": [
+   "Tsushima shrine",
+   "Tsushima Gozu Tenno"
+  ]
+ },
+ "Tozan school": {
+  "def": "One of the two main schools into which the mountain ascetics (yamabushi) of Edo-period Japan were organized.",
+  "variants": [
+   "Tozan school"
+  ]
+ },
+ "shrine-temple": {
+  "def": "A shrine and a Buddhist temple run as one establishment, as many were in Japan before the government separated them in 1868.",
+  "variants": [
+   "shrine-temple",
+   "shrine-temples"
+  ]
+ },
+ "horse day": {
+  "def": "One day in the repeating cycle of twelve, each named for an animal, by which the Japanese calendar counted days. The first horse day of the second month is the festival of Inari.",
+  "variants": [
+   "horse day",
+   "horse days"
+  ]
+ },
+ "year of the dog": {
+  "def": "One year in the repeating cycle of twelve, each named for an animal, by which East Asian calendars counted. It comes round every twelfth year, so a paper dated only by it could belong to any of several.",
+  "variants": [
    "year of the dog",
-   "dog year",
-   "year of the boar"
+   "years of the dog"
   ]
  },
- "Matsumae sanbutsu taigai kagami": {
-  "def": "A survey of the products of Matsumae, the domain in Ezo, which a history of Hokkaido's fisheries printed in 1897 quotes for the price and curing of salmon between 1804 and 1818.",
+ "Guan Wengong": {
+  "def": "The honorary name, given after death, of Guanwen, a former governor-general over Hubei whose limits on wedding spending a Shanghai newspaper praised in 1891.",
   "variants": [
-   "Matsumae sanbutsu taigai kagami"
+   "Guan Wengong"
   ]
  },
- "Yashu": {
-  "def": "Another name for Shimotsuke, a province of Japan inland to the north of Edo, whose hemp was bought for fishing nets.",
+ "Directorate of Ceremonial": {
+  "def": "An office of the Ming palace in Beijing, which passed the court's demands on to other offices, such as the county governments that had to supply the goods.",
   "variants": [
-   "Yashu"
+   "Directorate of Ceremonial"
   ]
  },
- "right whale": {
-  "def": "A large, slow whale rich in oil and baleen, the most valued kind in Edo-period Japanese whaling: other whales were reckoned as parts of one standard right whale.",
+ "copper rate": {
+  "def": "How much copper coin was exchanged for one ryo of gold; it moved from year to year.",
   "variants": [
-   "right whale",
-   "right whales"
+   "copper rate",
+   "copper rates"
   ]
  },
- "humpback": {
-  "def": "A large whale with long flippers and a low hump on its back. Whalers of Edo-period Kyushu reckoned one as worth 0.7 of a standard right whale.",
+ "face-opening": {
+  "def": "A Chinese wedding custom in which the fine hairs of a bride's face were plucked away, usually with a twisted thread, to mark her passing from girl to wife. In the Ningbo petition of 1897 it is the name of a charge asked of the groom's family before the wedding.",
   "variants": [
-   "humpback",
-   "humpbacks",
-   "humpback whale",
-   "humpback whales"
+   "face-opening",
+   "opening of the face"
   ]
  },
- "baleen": {
-  "def": "The tough, springy plates that hang in the mouth of some whales, such as the right whale and the humpback, and strain their food from the water. Whalers sold it apart from the oil and the meat.",
+ "assistant instructor": {
+  "def": "A minor official of the Qing government school in a county or prefecture, who helped oversee its students. One \"in waiting\" was qualified for such a post and was waiting to be appointed to it.",
   "variants": [
-   "baleen"
+   "assistant instructor",
+   "assistant instructor in waiting",
+   "assistant instructors"
   ]
  },
- "Goto islands": {
-  "def": "A chain of islands off the west coast of Kyushu, Japan, where the net-whaling group of Arikawa worked in the Edo period.",
+ "Tauist": {
+  "def": "An old English spelling of Daoist: belonging to Daoism, the Chinese religion whose priests performed rites to drive off evil spirits and protect a household.",
   "variants": [
-   "Goto islands"
+   "Tauist",
+   "Tauists"
   ]
  },
- "milt": {
-  "def": "The soft roe of a male fish, the part that holds its sperm. In Ezo it was one of the parts of the herring sold separately, beside the roe, the dried bodies and the pressed lees.",
+ "Da Yuan Tongzhi": {
+  "def": "A code of laws of the Yuan dynasty; its rules on betrothal gifts among commoners are quoted in the household encyclopedia Shilin Guangji.",
   "variants": [
-   "milt"
+   "Da Yuan Tongzhi"
   ]
  },
- "pressed lees": {
-  "def": "What is left of sardines or herring once the oil has been pressed out of them, sold as fertilizer for the fields.",
+ "manzai": {
+  "def": "A New Year's entertainment of lucky words, song and dance, performed from door to door for a gift of money or rice.",
   "variants": [
-   "pressed lees"
-  ]
- },
- "fish fillet": {
-  "def": "A side of a fish cut away from the bone. Herring was split and dried this way for eating, and bonito was smoked and dried hard, to be shaved for broth.",
-  "variants": [
-   "fish fillet",
-   "fish fillets",
-   "dried fillet",
-   "dried fillets",
-   "smoked fillet",
-   "smoked fillets",
-   "Tosa fillets",
-   "Satsuma fillets"
-  ]
- },
- "shi of silver": {
-  "def": "Tiny steps in a price in silver: a mo is a thousandth of a monme, and a shi is a tenth of a mo. So 9 rin 3 mo 1 shi is 0.0931 monme.",
-  "variants": [
-   "shi of silver",
-   "3 mo 1 shi",
-   "4 mo 1 shi"
-  ]
- },
- "Torii Kai no kami": {
-  "def": "The Edo magistrate who submitted the list of selling prices of everyday goods in the fifth month of 1842. Torii is his family name, and Kai no kami, governor of Kai, is a court title.",
-  "variants": [
-   "Torii Kai no kami"
-  ]
- },
- "Nanbu kelp": {
-  "def": "Kelp from Nanbu, a domain in the cold northeast of Japan's main island. In 1761 the Nagasaki trade office paid a little less for it than for kelp from Hakodate, on the northern island.",
-  "variants": [
-   "Nanbu kelp"
-  ]
- },
- "bonito": {
-  "def": "A sea fish related to the tuna and smaller than it, eaten fresh or dried.",
-  "variants": [
-   "bonito",
-   "bonitos"
-  ]
- },
- "kinoe-ne": {
-  "def": "One of the sixty named years of the cycle Japan used to date years beside its era names. 1864 (Genji 1) was a kinoe-ne year, a year of the rat.",
-  "variants": [
-   "kinoe-ne",
-   "kinoe ne"
-  ]
- },
- "sols": {
-  "def": "A small coin of account, twenty to the florin; the Dutch called it the stuiver.",
-  "variants": [
-   "sols"
-  ]
- },
- "blubber": {
-  "def": "The thick layer of fat under a whale's skin, boiled down to make whale oil.",
-  "variants": [
-   "blubber"
-  ]
- },
- "harpooner": {
-  "def": "A skilled whaleman who threw the harpoon, a barbed spear on a line, to make a whale fast to the boat.",
-  "variants": [
-   "harpooner",
-   "harpooners"
-  ]
- },
- "oil-money": {
-  "def": "Extra pay to a whaler's crew for each ton of oil the ship brought home, on top of their wages.",
-  "variants": [
-   "oil-money"
-  ]
- },
- "fish-money": {
-  "def": "Extra pay to some of a whaler's crew for each whale taken, on top of their wages; whalers called a whale a fish.",
-  "variants": [
-   "fish-money"
-  ]
- },
- "admeasurement": {
-  "def": "The measuring of a ship to find her size in tons, which was reckoned from her length and breadth and was not her weight.",
-  "variants": [
-   "admeasurement"
-  ]
- },
- "sperm whale": {
-  "def": "A large toothed whale with a huge square head, hunted for an oil that burned cleaner and sold for more than that of other whales.",
-  "variants": [
-   "sperm whale",
-   "sperm whales",
-   "sperm oil"
-  ]
- },
- "foremast hand": {
-  "def": "A common sailor, below the officers and the skilled men, who was lodged in the forward part of the ship.",
-  "variants": [
-   "foremast hand",
-   "foremast hands",
-   "fore-mast man",
-   "fore-mast men"
-  ]
- },
- "hatte": {
-  "def": "A large offshore fishing net of Edo-period Japan, worked from three boats. A handbook of the 1790s gives the great one 44 or 45 men, the middle one 34 or 35 and the small one 24 or 25 or more.",
-  "variants": [
-   "hatte",
-   "hatte net",
-   "hatte nets"
-  ]
- },
- "Yorozu oboe no nikki": {
-  "def": "One of the diaries kept by a farm on the Yodo river above Osaka, in which it noted, among other things, the dried sardines it bought to feed its fields.",
-  "variants": [
-   "Yorozu oboe no nikki"
-  ]
- },
- "oil cake": {
-  "def": "What is left of rapeseed or another oil seed once the oil has been pressed out of it, sold in cakes as fertilizer for the fields.",
-  "variants": [
-   "oil cake",
-   "oil cakes",
-   "oilcake"
+   "manzai",
+   "manzairaku"
   ]
  }
 }

@@ -1,5 +1,5 @@
-// Every reason the tick refuses (feature 449 T131): the plan gate unescaped, a spec waiting on an open feature, an open tooling fix,
-// several together, and a "landed" note over work not on main.
+// Every reason the tick refuses: the plan gate unescaped, a spec waiting on an open feature, an open tooling fix, several together, and a
+// "landed" note over work not on main.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use serde_json::json;
@@ -66,7 +66,7 @@ fn a_spec_that_waits_on_an_open_feature_refuses() {
     assert_eq!(waits(&root, &d).unwrap(), "");
     put(&d, "spec.md", "no wait\n");
     assert_eq!(waits(&root, &d).unwrap(), "");
-    // a feature state that cannot be read raises, as `--each-state` failing did
+    // a feature state that cannot be read raises
     put(&d, "spec.md", "**Waits on**: 9003\n");
     put(&root, ".tooling/affects.json", "not json");
     assert!(waits(&root, &d).unwrap_err().starts_with("open-features: "));
@@ -134,17 +134,17 @@ fn a_landed_note_over_work_off_main_refuses() {
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "records"]);
     assert_eq!(landed("LANDED"), "");
-    // ANOTHER task's work off main is no evidence against this one (464 T109: the staged clone stands at staging's tip, ahead of
-    // main with every other task's hand-in, and 13 ticks were refused so on 2026-11-30)
+    // another task's work off main is no evidence against this one: the staged clone stands at staging's tip, ahead of main by every other
+    // task's hand-in
     put(&root, "Makefile", "x:\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "9001 T02, T011: other work"]);
     assert_eq!(landed("landed"), "");
     // this task's own commit, named in its subject, refuses with its files alone
     put(&root, "scripts/a.py", "x = 2\n");
-    // a process record, moved out of dev/ by 484 T10, is a record still
+    // a process record is not work that has to land
     put(&root, "docs/process/A_RULE/history.md", "n\n");
-    // ...as is a record moved to docs/records/ by 484 T11
+    // ...nor is any other record
     put(&root, "docs/records/measurements/a.md", "n\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "9001 T02, T01: work"]);
@@ -171,8 +171,8 @@ fn a_landed_note_over_work_off_main_refuses() {
     assert_eq!(landed("landed"), "");
 }
 
-// The fixture with `scripts/a.py` changed and committed here, not on `origin/main`: where the landed note's other tests start (feature
-// 449 T167: each `landed` reading fetches `origin`, and the one test that read them all took over FR-008's tenth of a second).
+// The fixture with `scripts/a.py` changed and committed here, not on `origin/main`: where the landed note's other tests start. Each
+// `landed` reading fetches `origin`, so the readings are split among several tests to keep each one fast.
 fn worked(tag: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
     let dir = repo(tag);
     let root = root_of(&dir);
@@ -219,7 +219,7 @@ fn a_failed_tooling_run_s_files_off_main_refuse_and_a_later_run_lands_them() {
 fn tooling_rows_python_could_not_read_raise_and_the_whole_refusal_asks_the_note_last() {
     let (dir, root) = worked("landed-rows");
     let row = |task: &str, outcome: &str, files: serde_json::Value| json!({"feature": "9001-x", "task": task, "outcome": outcome, "log": "/l", "files": files});
-    // rows Python could not read raise
+    // rows that cannot be read raise
     tooling(&root, &[json!([1])]);
     assert!(landed_refusal(&root, "9001-x", "T01", "landed").is_err());
     tooling(&root, &[row("T01", "failed", json!(5))]);
@@ -287,8 +287,7 @@ fn python_s_reading_of_a_row() {
     assert!(files_of(&json!({"files": true})).is_err());
 }
 
-// A clone whose git fails (lane-74's fix-up r118): whether the lane ejected the task cannot be ruled out, so it is refused naming
-// git's words.
+// A clone whose git fails: whether the lane ejected the task cannot be ruled out, so it is refused naming git's words.
 #[test]
 fn an_ejection_unreadable_where_git_fails_refuses() {
     let dir = repo("tick-ejected-git-fails");
@@ -302,8 +301,8 @@ fn an_ejection_unreadable_where_git_fails_refuses() {
 
 #[test]
 fn a_landed_note_over_a_commit_its_task_branch_keeps_refuses_as_its_done_ref_s() {
-    // 463 T152 (step 9, unit B2e): a hand-in kept on its handout's task branch, here as its second task, is the task's own commit
-    // as its done ref is, whatever its subject says
+    // a hand-in kept on its handout's task branch, here as its second task, is the task's own commit as its done ref's is, whatever its
+    // subject says
     let dir = repo("landed-branch");
     let root = root_of(&dir);
     put(&root, "scripts/c.py", "z = 1\n");
@@ -318,8 +317,8 @@ fn a_landed_note_over_a_commit_its_task_branch_keeps_refuses_as_its_done_ref_s()
     assert!(landed().starts_with("the NOTE says landed, but scripts/c.py is committed"));
 }
 
-// 477 T653 (ask:r576-cannot-tick): T01 ejected, its repair r3 open as a fix-up's kind; a hand-in whose tree was briefed for r3 is
-// r3's own and passes, and any other is refused naming r3's kind in the brief that lands it.
+// T01 is ejected, its repair r3 open as an integrate repair. A hand-in whose tree was briefed for r3 is r3's own and passes; any other is
+// refused, naming r3's kind in the brief that lands it.
 #[test]
 fn an_ejected_task_passes_for_its_own_repair_s_hand_in_and_names_the_repair_s_kind_otherwise() {
     let dir = repo("tick-ejected-own-repair");

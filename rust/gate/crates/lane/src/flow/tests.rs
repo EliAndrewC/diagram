@@ -44,6 +44,7 @@ mod promotion;
 mod repair;
 mod replay;
 mod restart;
+mod rows_again;
 mod run_dry;
 mod run_repair;
 mod run_stop;

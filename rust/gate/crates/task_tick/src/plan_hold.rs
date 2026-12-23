@@ -1,14 +1,10 @@
-// A held feature's tasks refused at `make task-start` - feature 417 T02 (plan D4, D9; FR-010); `gates/plan_hold.py`, ported by feature
-// 449 T131.
+// A held feature's tasks refused at `make task-start`. A hold written only in a status line is a thing to remember, so it is asked for
+// here, at the one place a task becomes active.
 //
-// WHY. The GM, 2026-10-24: "we might want to put our claims work on hold and then open a new feature whose goal is 'all seeds passing'" -
-// and 417's FR-010: no task of a claims feature that changes the engine starts until 417 closes. A hold written only in a status line is
-// remembered, not made; `make task-start` is the one place a task becomes active, so the hold is asked there.
-//
-// A feature is HELD when its spec's `**Status**:` paragraph says `ON HOLD` and `until feature NNN`, while NNN is open by `make
-// open-features`'s own rule. A held feature's ENGINE task has no escape; any other starts with `HOLD_OK="<reason>"`. A task is NOT an
-// engine task only when it is sure: it names a path outside the engine and no engine path or module, and is not `research: physical`;
-// anything else - a task not found, a task that names nothing - is unsure, and unsure counts as engine (plan D9).
+// A feature is held when its spec's `**Status**:` paragraph says `ON HOLD` and `until feature NNN`, while NNN is open by `make
+// open-features`'s own rule. A held feature's engine task has no escape; any other starts with `HOLD_OK="<reason>"`. A task is not an
+// engine task only when that is sure: it names a path outside the engine and no engine path or module, and is not `research: physical`.
+// Anything else, a task not found or one that names nothing, counts as engine.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -24,13 +20,13 @@ use crate::tick::text::lstrip;
 use crate::tick::Raise;
 
 static HOLD: LazyLock<Regex> = LazyLock::new(|| re(r"(?s)ON HOLD\b.*?\buntil feature (\d{3,})"));
-// The status PARAGRAPH, not its first line: 384's wraps, and its hold is on the second.
+// The status paragraph and not its first line, since a status may wrap and say its hold on the second.
 static STATUS: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
         r"(?ms)^\*\*Status\*\*:[{SPACE_CLASS}]*(.*?)(?:\n[{SPACE_CLASS}]*\n|\z)"
     ))
 });
-// `rust/`: the rebuilt phases' crates (feature 444 T17).
+// `rust/` is there for the rebuilt phases' crates.
 static ENGINE: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\w/.-])(?:l7r|pool|rust)/"));
 static OUTSIDE: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?<![\w/.-])(?:scripts|tests|research|docs|specs|dev|\.claude)/|\bMakefile\b")
@@ -58,9 +54,9 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-// Every engine module's name, longer than three characters: `l7r/**/*.py` and `pool/**/*.py` stems (`fixture_seats`, a `.gen` suffix
-// dropped), packages included, `__init__` not; and the Rust phases' `rust/**/*.rs` stems, `lib`, `mod` and `main` not (feature 444
-// T17), read under the gate's own tree, where the Python file stood.
+// Every engine module's name, longer than three characters: the stems of `l7r/**/*.py` and `pool/**/*.py` (a `.gen` suffix dropped),
+// packages included and `__init__` not; and the stems of `rust/**/*.rs`, `lib`, `mod` and `main` not. They are read under the gate's own
+// tree.
 fn engine_modules(tree: &Path) -> BTreeSet<String> {
     let mut names = BTreeSet::new();
     let stem = |p: &Path| {
@@ -142,7 +138,7 @@ fn holder(d: &Path) -> Raise<Option<PathBuf>> {
 
 // The task's line in `tasks.md` and the indented lines under it ('' when the task is not there).
 fn task_lines(d: &Path, task: &str) -> Raise<String> {
-    // the whole open tasks, a rolled-over part's too (477 T330)
+    // the whole open tasks, a rolled-over part's too
     let text = l7r_records::features::tasks::open_text(d)?;
     let head = re(&format!(
         r"^[{SPACE_CLASS}]*- \[[ xX]\] {}\b",
@@ -167,7 +163,7 @@ fn task_lines(d: &Path, task: &str) -> Raise<String> {
 fn is_engine_task(tree: &Path, d: &Path, task: &str, section: Option<&str>) -> Raise<bool> {
     let lines = task_lines(d, task)?;
     if lines.is_empty() {
-        return Ok(true); // unsure counts as engine (plan D9)
+        return Ok(true); // unsure counts as engine
     }
     let text = format!("{lines}\n{}", section.unwrap_or_default());
     let names = engine_modules(tree);

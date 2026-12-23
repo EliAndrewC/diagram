@@ -23,7 +23,14 @@ static RECORD_FILE: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 // While a plan review holds text, the file an Edit could change it through.
-static PLAN_FILE: LazyLock<Regex> = LazyLock::new(|| re(r"(?:^|/)specs/[^/]+/plan\.md$"));
+static PLAN_FILE: LazyLock<Regex> = LazyLock::new(|| {
+    re(&[
+        r"(?:^|/)",
+        l7r_records::features::spec_dir::PATTERN,
+        r"[^/]+/plan\.md$",
+    ]
+    .concat())
+});
 
 fn found(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)

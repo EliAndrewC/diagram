@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T22:24:36+00:00",
+ "final_url": "https://web.archive.org/web/20240912112311id_/https://ncu.repo.nii.ac.jp/record/3299/files/B422-20220731-113.pdf",
+ "first": "8c/8c3254e53b1d/20261222T222417Z",
+ "gm_copies": [],
+ "keys": [
+  "hasegawa-2022-mitsumine-okami"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "8c/8c3254e53b1d/20261222T222417Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "3c85fed303802161e205fdcf55c2ea611acf0ce85eccf79a25c6e637abacd6a5",
+ "url": "https://ncu.repo.nii.ac.jp/record/3299/files/B422-20220731-113.pdf"
+}

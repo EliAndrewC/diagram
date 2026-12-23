@@ -98,19 +98,14 @@ pub(super) fn dir_of(clone: &Path, key: &str) -> Option<PathBuf> {
         .cloned()
 }
 
-// Every entry of `clone/specs` with its key, sorted by path: [`dir_of`]'s listing, kept for a ranking's length.
+// Every feature directory of `clone` with its key, in number order: [`dir_of`]'s listing, kept for a ranking's length.
 fn spec_dirs(clone: &Path) -> Vec<(String, PathBuf)> {
     #[cfg(test)]
     LISTED.set(LISTED.get() + 1);
-    let mut dirs: Vec<(String, PathBuf)> = std::fs::read_dir(clone.join("specs"))
+    l7r_records::features::spec_dir::all(clone)
         .into_iter()
-        .flatten()
-        .filter_map(Result::ok)
-        .map(|e| e.path())
         .map(|d| (super::super::key_of(&d), d))
-        .collect();
-    dirs.sort_by(|a, b| a.1.cmp(&b.1));
-    dirs
+        .collect()
 }
 
 #[cfg(test)]

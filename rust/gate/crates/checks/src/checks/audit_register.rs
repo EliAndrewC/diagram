@@ -461,7 +461,7 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     match args.first().map(String::as_str) {
         Some("--selftest") => selftest(),
         Some("--delta") => match args.get(1) {
-            Some(r) => delta(Path::new(r), std::env::var(ESCAPE).ok().as_deref(), &l7r_base::log::dir()),
+            Some(r) => l7r_base::untracked::held(|| delta(Path::new(r), std::env::var(ESCAPE).ok().as_deref(), &l7r_base::log::dir())),
             None => Outcome::usage("usage: l7r-gate check audit-register --delta ROOT\n"),
         },
         Some("--range") => match (args.get(1), args.get(2)) {

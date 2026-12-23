@@ -1,15 +1,14 @@
-// The engines a live map is drawn by, and each one's identity (feature 449 T221, from `specs/449-rust-codebase/derivations/T219-pipeline.md`,
-// Keep 4: the engine's identity is its binary, taken once a run, never its sources per map).
+// The engines a live map is drawn by, and each one's identity: its binary, taken once a run, and never its sources map by map.
 //
-// Two engines: the hamlet driver (`rust/phases`' `hamlet`, which reads its spec and nothing else) and the building-map engine (`l7r-mode-a`,
-// whose `hand-sheet` and `compound` draw the sheets and report every file they read). Each is identified by its binary's GNU build id, a
-// hash the linker takes over the linked output, so any change to the engine or to what is compiled into it (the hamlet's knobs and tables)
-// moves it; a binary with no such note is hashed whole (the derivation's assumption 4).
+// There are two: the hamlet driver (`rust/phases`' `hamlet`, which reads its spec and nothing else) and the building-map engine
+// (`l7r-mode-a`, whose `hand-sheet` and `compound` draw the sheets and report every file they read). Each is identified by its binary's GNU
+// build id, a hash the linker takes over the linked output, so any change to the engine or to what is compiled into it moves it. A binary
+// with no such note is hashed whole.
 //
-// A STALE BINARY IS NO ENGINE: an id read from a binary older than its sources would answer CACHED after an engine edit. The binary is asked
-// of `scripts/gates/l7r-gate.sh <engine>` with `L7R_GATE_PRINT_FRESH=1`, which builds it where it is stale and prints its path; a check
-// that must not build (the review gate's in-process question, [`super::is_current`]) asks with `L7R_GATE_STALE_OK=1` too, which builds
-// none and prints nothing for a stale binary - and a map whose engine cannot be named fresh is not current.
+// A stale binary is no engine: an id read from a binary older than its sources would answer `CACHED` after an engine edit. So the binary
+// is asked of `scripts/gates/l7r-gate.sh <engine>` with `L7R_GATE_PRINT_FRESH=1`, which builds it where it is stale and prints its path. A
+// check that must not build ([`super::is_current`]) sets `L7R_GATE_STALE_OK=1` and `L7R_GATE_NO_BUILD=1` too, so that neither a stale nor a
+// missing binary is built and no path is printed for either; and a map whose engine cannot be named fresh is not current.
 //
 // Research: plumbing - NONE: names and identifies the engine binaries, deciding nothing about a map
 
@@ -20,7 +19,6 @@ use std::process::Command;
 
 use crate::walk::Kind;
 
-// An engine that draws live maps.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Engine {
     Hamlet,
@@ -99,7 +97,7 @@ impl Binaries for Launcher {
     }
 }
 
-// Bytes 64 a block: the derivation's unit of hashing.
+// The bytes a counted block of hashing stands for.
 pub const BLOCK: u64 = 64;
 
 // A little-endian integer of `n` bytes at `at` of `b`.
@@ -176,7 +174,6 @@ pub fn identity(path: &Path) -> Result<(String, u64), String> {
     ))
 }
 
-// What an engine's run said.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Ran {
     pub code: i32,
@@ -202,16 +199,18 @@ pub fn run(root: &Path, binary: &Path, args: &[String]) -> Result<Ran, String> {
     })
 }
 
-// WHAT A LIVE MAP'S DRAWING IS DRAWN FROM (462 T590), as path prefixes from the tree's root: each engine's build sources (the
-// launcher's `SOURCES` for `mode-a` and `hamlet` in `scripts/gates/l7r-gate.sh`, the path crates `rust/mode_a`'s Cargo.toml names, and
-// the workspace's manifest, lock and linker config), and what the engines read that changes a drawing - the pool (its specs, hand
-// sheets and notes) and the building types' declaration. A crate's every file counts, not its `.rs` alone: what is compiled in (the
-// hamlet's knobs and tables) moves the binary's build id as its code does. What only the page reads (modal texts, `knobs.json`, the
-// research fragments, feature 188) changes no legend and is left out. The review gate redraws a map only for a delta holding one of
-// these: the route's engine list (`tree`'s `is_engine`, every `rust/**/*.rs`) counted a tooling crate's change, and 461 T169's hand-in
-// (rust/gate/crates/lane alone) drew every map a stale engine binary left not current, 23.6 of its 42 s. `rust/guard` is left whole
-// out but for `shared`, the one guard crate an engine links (the building-map engine's; the hamlet driver links none): the launcher's `mode-a` walk
-// counts all of `rust/guard`, which errs toward a rebuild, and its `hamlet` walk none of it (462 T591).
+// What a live map's drawing is drawn from, as path prefixes from the tree's root. The review gate redraws maps only for a change that holds
+// one of these, so that a change to a tooling crate draws none.
+//
+// They are each engine's build sources (the launcher's `SOURCES` for `mode-a` and `hamlet` in `scripts/gates/l7r-gate.sh`, the path crates
+// that `rust/mode_a/Cargo.toml` names, and the workspace's manifest, lock and linker config), and what the engines read that changes a
+// drawing: the pool (its specs, hand sheets and notes) and the building types' declaration. Every file of a crate counts, not its `.rs`
+// files alone, because a data file compiled in (the `research` crate's `.tsv` tables) moves the binary's build id as code does.
+//
+// Two things are left out. What only the page reads (modal texts, `l7r/diagram/knobs.json`, the research fragments) does not change which
+// elements a map draws, and that is all the review gate asks; the cache still draws the sheet again for it. And of `rust/guard` only
+// `shared` is listed, the one part of it an engine links (the building-map engine; the hamlet driver links none); the launcher's staleness
+// check for `mode-a` counts all of `rust/guard`, which errs toward a rebuild.
 pub const DRAWN_FROM: [&str; 12] = [
     "rust/mode_a/",
     "rust/phases/",

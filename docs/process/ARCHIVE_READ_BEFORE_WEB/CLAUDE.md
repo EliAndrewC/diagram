@@ -7,7 +7,8 @@ The record and its source archive are read before the web; the live page only wh
 - `second_fetch_live`: the same actor's next `WebFetch` of the same URL passes, and so does each one after it.
 - `each_actor_first`: an actor is a session and an agent id; each is refused once a page.
 - `held_fetch_told`: a `WebFetch`, or a Bash command that runs a fetcher or a source make target, of a page the archive has a copy of is
-  told of `make archive-find URL=<url>`. It is a notice: it refuses nothing.
+  told of `make archive-find URL=<url>`. It is a notice: it refuses nothing. Where one command fetches several URLs it may show the
+  first URL's lines alone and name the command that prints the others'.
 - `live_first_in_scripts`: `make quote-verbatim`, `make source-pages` and a check bundle's `pages/` take the live page first (or its
   saved copy in the page cache), and the archive's text when the page cannot be read: a PDF, a refused host, a bot-check page.
 - `archive_confirms_only`: a quotation a script finds in the archive's text is VERBATIM; one it does not find there is NOT-CHECKED, for

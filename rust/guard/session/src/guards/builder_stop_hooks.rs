@@ -60,9 +60,11 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
+// PROCESS: BUILDER_STOPS_READY_TO_LAND.escapes_apart
 const TOKEN: &str = "STOP_OK";
 
 // How long the gate is given to answer: GUESS, 40 s - under the hook's 60 s, above the gate wrapper's rebuild of a changed plan crate.
+// PROCESS: BUILDER_STOPS_READY_TO_LAND.gate_unanswered
 pub const ASK_LIMIT: Duration = Duration::from_secs(40);
 
 // What the guard says of one stop.
@@ -246,7 +248,9 @@ pub(crate) fn judge_at(
     let who = brief
         .as_ref()
         .map_or_else(|| format!("{kind} {agent}"), |(f, t)| format!("{f} {t}"));
+    // PROCESS: BUILDER_STOPS_READY_TO_LAND.cap_passes
     let past_cap = || context(&own).filter(|t| *t > CONTEXT_CAP_TOKENS);
+    // PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held
     let live = background::live(&own, procs);
     if !live.is_empty() {
         let ids = live
@@ -269,6 +273,7 @@ pub(crate) fn judge_at(
     let Some((feature, task)) = brief else {
         return Said::Quiet;
     };
+    // PROCESS: BUILDER_STOPS_READY_TO_LAND.escapes_apart
     // `BACKGROUND_STOP_OK` holds `STOP_OK`: it escapes the background rule alone, never the not-ready one
     let said = field(input, "last_assistant_message").replace(background::TOKEN, "");
     match escape_or_refuse(&said, TOKEN) {
@@ -285,23 +290,28 @@ pub(crate) fn judge_at(
     let Some(dir) = spec_dir(&tree, &feature) else {
         return Said::Quiet;
     };
+    // PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held
     let Some(since) = started_and_open(&tree, &dir, &task) else {
         return Said::Quiet;
     };
+    // PROCESS: BUILDER_STOPS_READY_TO_LAND.builder_tier_only
     // past review-tier `builder` the task owes no plan section, no `make decide` and no plan review (461 T171, as `make decide` says):
     // its review is the tier's batched one. WHY: 464 T113's builder was held asking for both and escaped with STOP_OK (464 T117)
     if !l7r_lane::tiers::review_tier_at(&tree).at_builder() {
         return Said::Quiet;
     }
+    // PROCESS: BUILDER_STOPS_READY_TO_LAND.review_replaced
     // GUARD_EDIT_OK: 485 T04 (plan D5) a task whose procedure replaces the plan review owes no plan section, `make decide` or plan
     // review, and its close-out is the session's dispatch after the hand-in: the stop asks neither, the tick and the push hold it
     if replaces_plan_review(&tree, &dir, &task) {
         return Said::Quiet;
     }
+    // PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held
     // GUARD_EDIT_OK: 497 T03 - a new operation: a task handed in since its start passes, its section judged by the hand-in's tick
     if let Some(commit) = handed_in(&tree, &feature, &task, &since) {
         return Said::Passed("handed-in", format!("{feature} {task}: {commit}"));
     }
+    // PROCESS: BUILDER_STOPS_READY_TO_LAND.review_awaited
     if let Some(review) = review_in_flight(&own) {
         return Said::Passed(
             "review-in-flight",
@@ -309,6 +319,8 @@ pub(crate) fn judge_at(
         );
     }
     let root = tree.to_string_lossy();
+    // PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held
+    // PROCESS: BUILDER_STOPS_READY_TO_LAND.gate_unanswered
     let (code, out) = ask(&tree, &["plan", "decided", &root, &feature, &task]);
     match code {
         0 => Said::Quiet,
@@ -320,6 +332,7 @@ pub(crate) fn judge_at(
     }
 }
 
+// PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held
 // (feature, task) the builder's brief names, read from its meta file - only a builder the session dispatched (`spawnDepth` 1) - by the
 // Stop hook's own reader (`set_down_hooks::builder_brief`, 449 T268): a bundle's builder is held on its first member, whose section
 // is every member's (451 T141). WHY: this guard's `<feature> T<n>` brief matched no bundle description (`449 bundle T258, T268, T269:
@@ -334,18 +347,11 @@ fn brief_of(own: &Path) -> Option<(String, String)> {
     Some((feature, tasks.into_iter().next()?))
 }
 
-// The one `specs/<feature>-*` directory with a tasks.md.
+// The one directory of feature `feature` with a tasks.md, in either layout.
 fn spec_dir(tree: &Path, feature: &str) -> Option<PathBuf> {
-    let mut found = std::fs::read_dir(tree.join("specs"))
-        .ok()?
-        .flatten()
-        .map(|e| e.path())
-        .filter(|p| {
-            p.file_name()
-                .and_then(|n| n.to_str())
-                .is_some_and(|n| n.starts_with(&format!("{feature}-")))
-                && p.join("tasks.md").is_file()
-        });
+    let mut found = l7r_records::features::spec_dir::matching(tree, feature)
+        .into_iter()
+        .filter(|p| p.join("tasks.md").is_file());
     let one = found.next()?;
     found.next().is_none().then_some(one)
 }
@@ -382,6 +388,7 @@ fn started_and_open(tree: &Path, dir: &Path, task: &str) -> Option<String> {
         .then_some(since)
 }
 
+// PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held
 // The commit of `task`'s hand-in of `feature` (`make builder-done`'s `done` line in the pool's log, `handed_in`) made at or after
 // `since`, its latest start; None where there is none. GUARD_EDIT_OK: 497 T03 (fixing a guard that fires on correct work): the
 // hand-in ran the tick's plan gate on the section the builder wrote and handed in, so its stop owes nothing more, while the clone
@@ -401,6 +408,7 @@ fn handed_in(tree: &Path, feature: &str, task: &str, since: &str) -> Option<Stri
         .map(|h| h.commit)
 }
 
+// PROCESS: BUILDER_STOPS_READY_TO_LAND.review_replaced
 // Whether `task`'s open line in `dir` tags a procedure under `tree` whose file says `replaces: plan review` (485 T04): a tag with no
 // file, or a file the reader refuses, runs the default.
 // GUARD_EDIT_OK: 485 T04 (plan D5) the builder-stop hold quiet for a procedure task, read by T02's l7r_records::procedure
@@ -427,6 +435,7 @@ pub(crate) struct InFlight {
     pub(crate) output: Option<String>,
 }
 
+// PROCESS: BUILDER_STOPS_READY_TO_LAND.review_awaited
 // The spec-fidelity review the builder launched whose notification has not come: its Agent call's result names the launched
 // agent (`agentId: <id>`) and its transcript (`output_file: <path>`), its completion a `<task-id><id></task-id>` notification
 // later in the transcript.

@@ -82,3 +82,10 @@
 - **Taken**: `held_fetch_told` counts as held a row that names a capture or a downloaded copy, never one that says unreachable.
 - **Reopens**: another kind of row that holds no copy.
 - **Measurements**: none of its own.
+
+## Where the code and the text disagreed at the close-out (502 T61, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `best_of` in `judge.rs` (511 T01): decided: "a quotation confirmed there but never sunk".
+- **Taken**: the text stands, decided before the conversion ("a quotation confirmed there but never sunk"), and the code is to follow, filed as 511 T01.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a sound quotation whose words the archive's extraction split is reported NOT-ON-PAGE and then NOT-READABLE, which quote-check takes as given.
+- **Reopens**: quotations missing from a live first link and from an archived second link are checked by hand and prove, nearly every time, to be on neither page (511 T01).

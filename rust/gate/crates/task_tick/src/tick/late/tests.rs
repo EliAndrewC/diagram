@@ -1,5 +1,5 @@
-// 477 T37, RED FIRST: a late note under the ticked task is taken out of its block and kept open as a box of its own, a letter of the
-// task's number no text of the feature names; a plain note stays; a note no letter is left for stays, said.
+// A late note under the ticked task is taken out of its block and kept open as a box of its own, a letter of the task's number that no text
+// of the feature names; a plain note stays; a note no letter is left for stays, and that is said.
 
 use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_plan::plan::folded::{FOLDED, LATE};
@@ -49,8 +49,8 @@ fn a_late_note_no_letter_is_left_for_stays_under_its_task_and_is_said() {
     assert!(said[0].contains("no letter of T05 is free"), "{}", said[0]);
 }
 
-// 477 T42: the task's last hand-in read from the pool's log - another feature's or task's line passed over; a commit git cannot
-// show, or one holding no open box of the task, leaves the text as it is; one holding the box marks the note it lacks late.
+// The task's last hand-in is read from the pool's log, another feature's or task's line passed over. A commit git cannot show, or one
+// holding no open box of the task, leaves the text as it is; one holding the box marks the note it lacks late.
 #[test]
 fn a_note_is_marked_late_only_against_a_hand_in_s_commit_that_holds_the_box() {
     use l7r_gate_core::ci::fixtures::git;

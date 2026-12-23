@@ -1,4 +1,4 @@
-// 463 T096 in the tick's own callers: a git that FAILED is no answer (the base's `tests.rs` holds the helpers' half).
+// A git that failed is no answer, tested here in the tick's own callers. The base crate's `tests.rs` tests its helpers for the same.
 
 use l7r_gate_core::ci::fixtures::{git, scratch};
 

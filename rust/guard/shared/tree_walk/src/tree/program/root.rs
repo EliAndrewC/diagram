@@ -1,10 +1,11 @@
-// Where a literal joined onto a root lands, by that root's binding (477 T55, the tier review of lane-257's f327 on 477 T51): a
-// temporary directory the program makes is scratch, so make-only (fail-closed) names nothing for a pair or a tail joined onto it -
-// `d = tempfile.mkdtemp()`, `(Path(d) / '.claude' / 'settings.json').write_text(s)` wrote no guard file, yet was read as
-// `<cwd>/.claude/settings.json`. Every other root is counted by name, as before: the home (`Path.home()`), where
-// `~/.claude/settings.json` is a guard file (`guard_files::named`) and 477 T52 keeps `issue_watch.py install` refused; a function's
-// parameter, which may be that home (`issue_watch.py`'s `install(source, home)`); and a root computed from the repository. Plain code
-// on the program's `mask` behind a gate on the tempfile functions' names: it builds no pattern (the module's note on what it builds).
+// Where a literal joined onto a root lands, by that root's binding: a temporary directory the program makes is scratch, so make-only,
+// which counts every other literal naming a guard file, names nothing for a pair or a tail joined onto it. `d = tempfile.mkdtemp()`,
+// `(Path(d) / '.claude' / 'settings.json').write_text(s)` writes no guard file, and must not be read as `<cwd>/.claude/settings.json`.
+//
+// Every other root is counted by name: the home (`Path.home()`), where `~/.claude/settings.json` is a guard file
+// (`guard_files::named`); a function's parameter, which may be that home (`issue_watch.py`'s `install(source, home)`); and a root
+// computed from the repository. It is plain code on the program's `mask` behind a gate on the tempfile functions' names, and builds no
+// pattern (`program.rs`'s opening comment says why).
 
 use super::parse::{closing, name, split, trimmed, word, Program};
 
@@ -36,7 +37,7 @@ pub(super) fn scratch_rooted(body: &str, at: usize) -> bool {
 
 // The root a literal at `at` is joined onto: the operand before its `/`, walked back past literals; or the first argument of the
 // call whose later argument it is. None where an absolute literal is joined - this one, one walked past, or any later argument of
-// the call: pathlib and `os.path.join` drop the root at an absolute part, so the write lands where that literal names (477 T58).
+// the call: pathlib and `os.path.join` drop the root at an absolute part, so the write lands where that literal names.
 fn operand(p: &Program, mut at: usize) -> Option<(usize, usize)> {
     let absolute = |(s, e)| p.literal((s, e)).is_some_and(|l| l.starts_with('/'));
     loop {

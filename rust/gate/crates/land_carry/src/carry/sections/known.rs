@@ -18,7 +18,7 @@ use super::{same_words, section_id, Section};
 
 // A plan's opening and its sections, a heading's later copies kept beside its first (a virtual base may hold one heading on both
 // sides of its conflict).
-fn loose(text: &str) -> (String, Vec<Section>) {
+pub(super) fn loose(text: &str) -> (String, Vec<Section>) {
     let mut opening = String::new();
     let mut sections: Vec<Section> = Vec::new();
     for line in text.split_inclusive('\n') {

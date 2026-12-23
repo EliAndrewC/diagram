@@ -1,6 +1,6 @@
-// The dry hem (feature 444 T28): the hamlet's dry plots laid after the seat, from what the field handed on, with the settlement's
-// ground kept - the houses between the paddy's canal and the dry fields where the settlement stands on the paddy's high edge, the
-// hem just upslope of the canal along the rest (0006).
+// The dry hem: the hamlet's dry plots laid after the seat, from what the field handed on, with the settlement's ground kept - the
+// houses between the paddy's canal and the dry fields where the settlement stands on the paddy's high edge, the hem just upslope of
+// the canal along the rest.
 //
 // Research:
 //     the hem's stage - NONE: the stage's machinery; each rule's claim is at the unit that keeps it (`field::dry`)
@@ -31,7 +31,7 @@ pub struct Laid {
     pub plots: Vec<DryPlot>,
     // The grain drawn and the room the hem did not take (acres).
     pub grain: (f64, f64),
-    // The counters (D5).
+    // The counted operations.
     pub counts: HashMap<String, u64>,
 }
 

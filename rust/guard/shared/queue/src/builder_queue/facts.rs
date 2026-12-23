@@ -237,13 +237,13 @@ impl Reads {
     }
 
     // Reads `tasks.md` and `plan.md` of each of the feature directories `dirs` (of one clone) not yet read, at `staged` in ONE
-    // `git cat-file --batch` ([`l7r_records::features::tasks::blobs`]), so a later [`Reads::spec`] of them starts no git (472 T13).
+    // `git cat-file --batch` ([`l7r_records::features::spec_dir::blobs`]), so a later [`Reads::spec`] of them starts no git (472 T13).
     // Elsewhere nothing: the clone's own files are read as asked, no git started.
     pub fn preload(&self, dirs: &[std::path::PathBuf]) {
         let Some(first) = dirs.first() else {
             return;
         };
-        let clone = first.parent().and_then(Path::parent).unwrap_or(first);
+        let clone = &l7r_records::features::spec_dir::tree_of(first).0;
         if !super::memo::knob_is(clone, l7r_lane::tiers::HAND_IN_BASE, "staged") {
             return;
         }
@@ -275,7 +275,7 @@ impl Reads {
                 .iter()
                 .flat_map(|(_, f)| [format!("{f}/{index}"), format!("{f}/{done}")]),
         );
-        let read = l7r_records::features::tasks::blobs(clone, STAGING, "specs", &rels);
+        let read = l7r_records::features::spec_dir::blobs(clone, STAGING, &rels);
         let first = |f: &str, rel: &str| read.get(&format!("{f}/{rel}")).cloned().flatten();
         let parts: Vec<String> = archived
             .iter()
@@ -285,7 +285,7 @@ impl Reads {
                     .map(move |p| format!("{f}/{p}"))
             })
             .collect();
-        let more = l7r_records::features::tasks::blobs(clone, STAGING, "specs", &parts);
+        let more = l7r_records::features::spec_dir::blobs(clone, STAGING, &parts);
         let mut texts = self.texts.borrow_mut();
         for (at, rel) in asked {
             texts.insert(at, read.get(&rel).cloned().flatten().unwrap_or_default());
@@ -334,7 +334,7 @@ impl Reads {
                 return;
             }
             let rels: Vec<&str> = asked.iter().map(|(_, r)| r.as_str()).collect();
-            let read = l7r_records::features::tasks::blobs(clone, STAGING, "specs", &rels);
+            let read = l7r_records::features::spec_dir::blobs(clone, STAGING, &rels);
             let mut texts = self.texts.borrow_mut();
             for (at, rel) in asked {
                 texts.insert(at, read.get(&rel).cloned().flatten().unwrap_or_default());
@@ -542,19 +542,20 @@ pub(super) fn promoted(
         l7r_records::features::tasks::DONE,
         l7r_records::features::archive::INDEX,
     );
-    let spec = format!(
-        "specs/{}",
-        dir.file_name().unwrap_or_default().to_string_lossy()
-    );
-    let develop = super::branches::DEVELOP;
-    let first = l7r_records::features::tasks::blobs(clone, develop, &spec, &[open, index, done]);
-    let read = |rel: &str| first.get(rel).cloned().flatten();
+    let spec = l7r_records::features::spec_dir::name(dir);
+    let at_develop = |rels: &[String]| {
+        let rels: Vec<String> = rels.iter().map(|r| format!("{spec}/{r}")).collect();
+        l7r_records::features::spec_dir::blobs(clone, super::branches::DEVELOP, &rels)
+    };
+    let first = at_develop(&[open, index, done].map(str::to_owned));
+    let read = |rel: &str| first.get(&format!("{spec}/{rel}")).cloned().flatten();
     let mut parts = l7r_records::features::archive::part_paths(&read, done);
     parts.extend(l7r_records::features::archive::tasks_parts::listed(
         &read(open).unwrap_or_default(),
     ));
-    let more = l7r_records::features::tasks::blobs(clone, develop, &spec, &parts);
-    let both = |rel: &str| read(rel).or_else(|| more.get(rel).cloned().flatten());
+    let more = at_develop(&parts);
+    let both =
+        |rel: &str| read(rel).or_else(|| more.get(&format!("{spec}/{rel}")).cloned().flatten());
     let open_md = l7r_records::features::archive::tasks_parts::full_with(&both);
     ticked_in(&(open_md + "\n" + &l7r_records::features::archive::text(&both, done)))
 }
@@ -667,24 +668,23 @@ pub fn filed_in(diff: &str) -> Vec<String> {
 // (464 T144, T154).
 pub const STAGING: &str = l7r_base::names::STAGING;
 
-// THE QUEUE'S READING OF A SPEC FILE: `name` of the feature directory `dir` (`<clone>/specs/<feature>`) - at `hand-in-base`
+// THE QUEUE'S READING OF A SPEC FILE: `name` of the feature directory `dir` - at `hand-in-base`
 // `staged` as [`STAGING`] holds it, where the coordinator files (`make file-staged`) and the brief reads (464 T144); else the
 // clone's own file. The knob is read from the clone's switch record (no git call); "" where the file or the rev holds nothing.
 // WHY [`STAGING`] (464 T154): 464 T61 read `develop`, so a task filed onto `staging` and not yet promoted was briefable but not
 // offered - the brief and the policy disagreed (lane-43's tier review, f77); `staging` holds every line `develop` does.
 #[must_use]
 pub fn spec_text(dir: &Path, name: &str) -> String {
-    let clone = dir.parent().and_then(Path::parent).unwrap_or(dir);
+    let clone = &l7r_records::features::spec_dir::tree_of(dir).0;
     let staged = super::memo::knob_is(clone, l7r_lane::tiers::HAND_IN_BASE, "staged");
     if !staged {
         return std::fs::read_to_string(dir.join(name)).unwrap_or_default();
     }
-    let feature = dir.file_name().unwrap_or_default().to_string_lossy();
-    git_ok(
-        clone,
-        &["show", &format!("{STAGING}:specs/{feature}/{name}")],
-    )
-    .unwrap_or_default()
+    let rel = format!("{}/{name}", l7r_records::features::spec_dir::name(dir));
+    l7r_records::features::spec_dir::blobs(clone, STAGING, &[rel])
+        .into_values()
+        .find_map(|t| t)
+        .unwrap_or_default()
 }
 
 // GUARD_EDIT_OK: feature 477 T22 - the archived tasks read where tasks.md is, so a box staging archived is never "no box"
@@ -694,13 +694,16 @@ pub fn spec_text(dir: &Path, name: &str) -> String {
 // tree taking it the ticked box stood in neither: 476 T60 read "waiting on T12 (no box of 476's ...)" on 2026-12-06, T12 landed.
 #[must_use]
 pub fn done_text(dir: &Path) -> String {
-    let clone = dir.parent().and_then(Path::parent).unwrap_or(dir);
+    let clone = &l7r_records::features::spec_dir::tree_of(dir).0;
     let staged = super::memo::knob_is(clone, l7r_lane::tiers::HAND_IN_BASE, "staged");
     if !staged {
         return l7r_records::features::tasks::done_text(dir).unwrap_or_default();
     }
-    let feature = dir.file_name().unwrap_or_default().to_string_lossy();
-    l7r_records::features::tasks::done_text_at(clone, STAGING, &format!("specs/{feature}"))
+    l7r_records::features::tasks::done_text_at(
+        clone,
+        STAGING,
+        &l7r_records::features::spec_dir::name(dir),
+    )
 }
 
 // [`spec_text`] of `name` for each of the feature directories `dirs` of one clone, in their order: at `staged` every file read by
@@ -711,7 +714,7 @@ pub fn spec_texts(dirs: &[std::path::PathBuf], name: &str) -> Vec<String> {
     let Some(first) = dirs.first() else {
         return Vec::new();
     };
-    let clone = first.parent().and_then(Path::parent).unwrap_or(first);
+    let clone = &l7r_records::features::spec_dir::tree_of(first).0;
     let staged = super::memo::knob_is(clone, l7r_lane::tiers::HAND_IN_BASE, "staged");
     if !staged {
         return dirs
@@ -732,7 +735,7 @@ pub fn spec_texts(dirs: &[std::path::PathBuf], name: &str) -> Vec<String> {
             format!("{feature}/{name}")
         })
         .collect();
-    let read = l7r_records::features::tasks::blobs(clone, STAGING, "specs", &rels);
+    let read = l7r_records::features::spec_dir::blobs(clone, STAGING, &rels);
     // GUARD_EDIT_OK: 477 T330 a rolled-over tasks.md read whole, the parts it lists in one more call
     let texts: Vec<String> = rels
         .iter()
@@ -751,7 +754,7 @@ pub fn spec_texts(dirs: &[std::path::PathBuf], name: &str) -> Vec<String> {
                 .map(move |p| format!("{feature}/{p}"))
         })
         .collect();
-    let more = l7r_records::features::tasks::blobs(clone, STAGING, "specs", &parts);
+    let more = l7r_records::features::spec_dir::blobs(clone, STAGING, &parts);
     rels.iter()
         .zip(texts)
         .map(|(r, t)| {
@@ -842,8 +845,10 @@ pub(super) fn ejections(
             }
         }
     }
-    let name = dir.file_name().unwrap_or_default().to_string_lossy();
-    let tasks_md = format!("specs/{name}/tasks.md");
+    let tasks_md = format!(
+        "{}/tasks.md",
+        l7r_records::features::lookup::place_of(dir).1
+    );
     // each ejected hand-in with its first unticked task and that task's newest hand-in; then whether `develop` holds each newest
     // that could answer it, asked in one [`held_by`] (472 T12), not a `git merge-base` each
     let waiting: Vec<_> = ours

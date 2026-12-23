@@ -73,6 +73,9 @@ fn a_file_is_held_by_whole_components_of_its_path_in_the_clone() {
     assert_eq!(at("specs/461-lane/spec.md"), Some(Rule::Spec));
     assert_eq!(at("specs/461-lane/plan.md"), Some(Rule::Spec));
     assert_eq!(at("specs/461-lane/plan/01-t01.md"), Some(Rule::Spec)); // 477 T329: a rolled-over part
+    let moved = "specs/open/features/461-lane/plan.md"; // 498 T05: named as it stands
+    let named = held(&clone.join(moved).to_string_lossy(), &clone);
+    assert_eq!(named, Some((Rule::Spec, moved.to_owned())));
     assert_eq!(at("rust/guard/src/lib.rs"), Some(Rule::Code));
     assert_eq!(at("scripts/new/file.sh"), Some(Rule::Code));
     for free in [

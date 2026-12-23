@@ -19,7 +19,7 @@ use super::{
     default_root, findall, head, py_path, py_repr, pyre, remove_tree, rstrip, shown, today, write,
     Run,
 };
-use crate::arbiter::bundle::marks::{transcript_of, transcripts_base};
+use crate::arbiter::bundle::marks::{Transcripts, MACHINE};
 use crate::record::args::{parse_with, Parsed, Spec};
 use crate::record::modals::{
     self, Modal, DEPICTION_CHECK, FORM_CHECK, MODAL_DIRS, ORDER, RESEARCH_AGENT, RESEARCH_CHECKS,
@@ -381,11 +381,11 @@ pub fn prepass(root: &Path, m: &Modal) -> String {
 // The wording `modal-research` rounds fixed on the pop-up `uid` that still stands in `text` (343's border-court ruling): `record apply-edits` (`apply_edits.rs`) refuses a modal-form EDIT that drops one.
 #[must_use]
 pub fn research_held(root: &Path, uid: &str, text: &str) -> Vec<String> {
-    research_held_in(root, uid, text, &transcripts_base())
+    research_held_in(root, uid, text, &MACHINE)
 }
 
-// [`research_held`], the transcripts under `base`.
-fn research_held_in(root: &Path, uid: &str, text: &str, base: &Path) -> Vec<String> {
+// [`research_held`], the transcripts `at`.
+fn research_held_in(root: &Path, uid: &str, text: &str, at: &Transcripts) -> Vec<String> {
     let state =
         load(&state_path(&root.to_string_lossy()).unwrap_or_else(|| PathBuf::from("/nonexistent")));
     let subject = format!("modal:{uid}");
@@ -406,15 +406,10 @@ fn research_held_in(root: &Path, uid: &str, text: &str, base: &Path) -> Vec<Stri
         let mut text_of = kept
             .filter(|p| p.is_file())
             .map_or_else(String::new, |p| read_text(p).unwrap_or_default());
-        let aid = v
-            .get("aid")
-            .map(super::py_str)
-            .filter(|a| !l7r_base::pyjson::falsy(v.get("aid")) && !a.is_empty());
         if text_of.is_empty() {
-            if let Some(aid) = aid {
-                text_of = transcript_of(base, &aid)
-                    .map_or_else(String::new, |t| reply::reply_of(&t.to_string_lossy(), ""));
-            }
+            text_of = at
+                .of(v)
+                .map_or_else(String::new, |t| reply::reply_of(&t.to_string_lossy(), ""));
         }
         for (_, _, new) in reply::blocks(&text_of) {
             if !strip(&new).is_empty() && text.contains(&new) && !out.contains(&new) {

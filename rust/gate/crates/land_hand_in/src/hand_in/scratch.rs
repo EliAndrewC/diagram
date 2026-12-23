@@ -15,8 +15,9 @@ use super::{io, must};
 
 // Where a run's scratch stands while it runs, in the tree's own git directory.
 const ASIDE: &str = "l7r-scratch-aside";
-// The scratch's paths, as `git ls-files` pathspecs: the scratch directory, and a root file ending `.out` (`glob`: `*` stops at a `/`).
-const SCRATCH: [&str; 2] = [".scratch", ":(glob)*.out"];
+// The scratch's paths: the scratch directory, and a root file ending `.out`.
+const SCRATCH_DIR: &str = ".scratch";
+const SCRATCH_OUT: &str = ".out";
 
 // THE SCRATCH OF A TREE SET ASIDE FOR ITS HAND-IN, until drop puts it back.
 pub(super) struct Aside {
@@ -29,8 +30,16 @@ pub(super) struct Aside {
 pub(super) fn set_aside(tree: &Path) -> Result<Aside, String> {
     let dir = git_dir(tree)?.join(ASIDE);
     put_back(tree, &dir);
-    let mut args = vec!["ls-files", "-z", "--others", "--"];
-    args.extend(SCRATCH);
+    // the root's `.out` files by name: a pathspec opening with `*` walks every directory of the tree, the ignored ones too (502 T21)
+    let named = io(std::fs::read_dir(tree))?.flatten();
+    let outs: Vec<String> = named
+        .filter(|e| e.file_type().is_ok_and(|t| !t.is_dir()))
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .filter(|n| n.ends_with(SCRATCH_OUT))
+        .map(|n| format!("./{n}"))
+        .collect();
+    let mut args = vec!["ls-files", "-z", "--others", "--", SCRATCH_DIR];
+    args.extend(outs.iter().map(String::as_str));
     let listed = must(tree, &args)?;
     // made before the first move, so a move that fails puts back the ones before it
     let mut aside = Aside {

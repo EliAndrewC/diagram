@@ -1,6 +1,5 @@
-// 494 T75: an open tooling fix whose task is being worked holds the ruling's own task, the fix's and the feature's closing, and no
-// other tick. The case is 490 T94's (2026-12-19): the ruling ask:t92-baseline-row-of-a-moved-file, on 490 T92, its fix built as
-// 495 T21, held T94's hand-in about 50 minutes though T94 had no part in it.
+// An open tooling fix whose task is being worked holds the ruling's own task, the fix's and the feature's closing, and no other tick.
+// Without the last part, a task of the ruling's feature that has no part in the fix waits for as long as the fix takes.
 
 use std::path::{Path, PathBuf};
 

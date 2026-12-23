@@ -1994,6 +1994,10 @@
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/written.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.carries"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/written.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_discards"
     },
     {

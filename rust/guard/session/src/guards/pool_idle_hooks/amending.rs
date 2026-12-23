@@ -58,7 +58,7 @@ static FORMS: LazyLock<[Regex; 4]> = LazyLock::new(|| {
         re(r"\bFEATURE=(\d+)"),
         re(r"\bSPECIFY_FEATURE=(\d+)-"),
         re(r"\b[Ff]eature (\d+)\b"),
-        re(r"\bspecs/(\d+)-"),
+        re(&[r"\b", l7r_records::features::spec_dir::PATTERN, r"(\d+)-"].concat()),
     ]
 });
 

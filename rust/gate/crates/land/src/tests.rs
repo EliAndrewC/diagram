@@ -46,7 +46,7 @@ fn each_verb_is_dispatched_to_its_own_piece() {
     assert_eq!(asked(&["only-one"], &root).code, 2);
 }
 
-// 461 T131's `--tiers-init` makes `staging` where it is missing.
+// `--tiers-init` makes `staging` where it is missing.
 #[test]
 fn the_tiers_are_made_through_the_command_line() {
     let fx = fx("land-tiers-init");
@@ -55,7 +55,7 @@ fn the_tiers_are_made_through_the_command_line() {
     assert!(git(&fx.root, &["branch", "--list", "staging"]).contains("staging"));
 }
 
-// No `MSG` given, in a directory that is no builder's tree: refused as `make builder-done` there is refused, nothing done (486 T01).
+// No `MSG` given, in a directory that is no builder's tree: refused as `make builder-done` is refused there, and nothing done.
 #[test]
 fn the_hand_in_door_reads_its_variables_from_its_caller() {
     let dir = TempDir::new("hand-in-door");
@@ -71,8 +71,8 @@ fn the_hand_in_door_reads_its_variables_from_its_caller() {
     assert!(asked.iter().any(|n| n == "MSG"), "{asked:?}");
 }
 
-// 486 T02: the landing's door runs the landing's own argument checks - no feature directory here, so nothing lands, given the lane's
-// variables or none (the flow test's case 3 runs it whole).
+// The landing's door runs the landing's own argument checks. No feature directory stands here, so nothing lands, whether it is given
+// the lane's variables or none.
 #[test]
 fn the_landing_door_runs_the_landing_s_own_checks() {
     let dir = TempDir::new("land-door");

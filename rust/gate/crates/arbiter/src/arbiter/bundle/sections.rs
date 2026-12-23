@@ -1,4 +1,5 @@
-// The arbiter bundle's sections (from `arbiter_bundle.py`, feature 375 FR-011): what owes a capped round, the cascade and the oscillation, the round counters, the red gates, the cited evidence, the claims a question names. The review and plan rounds and the feature's own files are [`super::reviews`].
+// The arbiter bundle's sections: what owes a capped round, the cascade and the oscillation, the round counters, the red gates, the
+// cited evidence, the claims a question names. The review and plan rounds and the feature's own files are [`super::reviews`].
 
 use std::collections::{BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
@@ -9,7 +10,6 @@ use fancy_regex::Regex;
 use l7r_base::env::Rooted;
 use l7r_base::layout::common_git_dir;
 use l7r_base::layout::log_path_in;
-// the event log's one reader, the guard's since feature 449 T119 (`ask:449-T83-scope`): `make feature-report` reads through it too
 use l7r_base::log::civil;
 use l7r_base::py_text::strip;
 use l7r_check_rounds::checks::rounds::ROUND_CAP;
@@ -24,9 +24,8 @@ use crate::record::repo::{fail, git, git_out, Fail};
 use crate::record::units::Unit;
 
 // The record's unanswered units, for a capped round's cause (`record::owed::unanswered`). In the test build a test may give them
-// instead ([`GIVEN`]): one computation is about 35 `git` calls and 0.1 s on a fixture repository, and the arbiter's bundle tests,
-// which test the bundle and not the owed list (the owed crate's own tests do), computed it up to four times each, six of them over
-// FR-008's 0.1 s (feature 449 T99, 2026-11-11). The build of the binary has no such seam.
+// instead ([`GIVEN`]): computing them takes about 35 `git` calls and 0.1 s, and the bundle's tests do not test that list, which the
+// owed crate's own tests do. The build of the binary has no such seam.
 fn owed_units(root: &Path) -> Result<Vec<Unit>, Fail> {
     #[cfg(test)]
     if let Some(given) = GIVEN.with(|g| g.borrow().clone()) {
@@ -41,7 +40,7 @@ thread_local! {
     pub(crate) static GIVEN: std::cell::RefCell<Option<Result<Vec<Unit>, Fail>>> = const { std::cell::RefCell::new(None) };
 }
 
-// A diff between two reds past this many lines is shown by its stat alone (the round arbiter's fix on red-gate@2026-10-19T02:31:38Z).
+// A diff between two reds past this many lines is shown by its stat alone. The number rests on no measurement.
 const BETWEEN_DIFF_LINES: usize = 1500;
 
 static ROUTES: LazyLock<Regex> = LazyLock::new(|| pyre(r"(?i)\broutes?\b|\bregress"));
@@ -59,7 +58,7 @@ static VALUE_UNIT: LazyLock<Regex> = LazyLock::new(|| pyre(r"^([\d,.]+)\s*(.*)")
 static MODAL_KEY: LazyLock<Regex> = LazyLock::new(|| pyre(r"^[+-]([A-Z][A-Za-z]*):"));
 static PAGE_IN: LazyLock<Regex> = LazyLock::new(|| pyre(r"research/questions/([^ ]+?\.html)"));
 
-// `_git`: stdout on success, else "".
+// stdout on success, else "".
 pub fn g(root: &Path, args: &[&str]) -> String {
     git(root, args)
 }
@@ -68,17 +67,17 @@ pub fn text<'a>(v: &'a Value, k: &str) -> &'a str {
     v.get(k).and_then(Value::as_str).unwrap_or("")
 }
 
-// Whether a value is what Python reads as true.
+// Whether a value is there and is not empty, zero or false.
 pub fn truthy(v: Option<&Value>) -> bool {
     !l7r_base::pyjson::falsy(v)
 }
 
-// `str(v.get(k, default))`.
+// The field `k` as text, or `default` where there is none.
 pub fn field(v: &Value, k: &str, default: &str) -> String {
     v.get(k).map_or_else(|| default.to_owned(), py_str)
 }
 
-// The commits touching `files`, oldest first, as cascade lines (feature 374's bridgehead ruling).
+// The commits touching `files`, oldest first, as cascade lines.
 fn git_flow(root: &Path, files: &[String]) -> Vec<String> {
     let mut args = vec!["log", "--reverse", "--format=%cI %h %s", "--"];
     args.extend(files.iter().map(String::as_str));
@@ -95,7 +94,7 @@ fn git_flow(root: &Path, files: &[String]) -> Vec<String> {
         .collect()
 }
 
-// Whether the round's diff shows what owes a unit (feature 374 wave 122).
+// Whether the round's diff shows what owes a unit.
 pub fn owe_evidence(slug: &str, diff: &str) -> String {
     let name = slug
         .split_once('#')
@@ -157,7 +156,7 @@ pub fn modal_changed_keys(name: &str, lines: &[&str]) -> Vec<String> {
     keys
 }
 
-// The earliest of each owing note's OWN last read (the round arbiter's fix on round:source-reader|q:0262@8).
+// The earliest of each owing note's own last read, since a round may read only some of the notes.
 fn key_since(rounds: &[Value], owing: &[Unit], since: f64) -> f64 {
     let mut starts = Vec::new();
     for u in owing {
@@ -185,15 +184,15 @@ fn key_since(rounds: &[Value], owing: &[Unit], since: f64) -> f64 {
     starts.into_iter().fold(since, f64::min)
 }
 
-// `int(x)` of an epoch.
+// Whole seconds of an epoch.
 #[expect(clippy::cast_possible_truncation, reason = "`int(since)`, an epoch")]
 fn int(x: f64) -> i64 {
     x.trunc() as i64
 }
 
-// `git log`'s window opening at `secs`, seconds since the epoch. The zone is written: `@<n>` alone is a timestamp to git only from
-// 100000000 up, and below that its date parser reads the number as a day of this month at this time of day (469 T13: `@1` on
-// 2026-12-01 opened the window at about now, and a commit a second old fell out of it).
+// `git log`'s window opening at `secs`, seconds since the epoch. The zone is written because git takes `@<n>` alone as a timestamp
+// only from 100000000 up: below that its date parser reads the number as a day of this month at this time of day, so `@1` would
+// open the window at about now.
 pub(super) fn since_arg(secs: i64) -> String {
     format!("--since=@{secs} +0000")
 }
@@ -205,7 +204,7 @@ fn with_files<'a>(mut args: Vec<&'a str>, files: &'a [String]) -> Vec<&'a str> {
     args
 }
 
-// What owes the CAPPED round itself (feature 374 wave 120): the record's owed reason now, and the commits since the last round.
+// What owes the capped round itself: the record's owed reason now, and the commits since the last round.
 pub fn capped_round_cause(
     root: &Path,
     out: &Path,
@@ -297,7 +296,7 @@ pub fn capped_round_cause(
     ])
 }
 
-// The cascade and the oscillation - for a unit, only the edits and reversals on its own files (343's rulings).
+// The cascade and the oscillation; for a unit, only the edits and reversals on its own files.
 pub fn flow_sections(
     root: &Rooted,
     out: &Path,
@@ -397,7 +396,7 @@ pub fn json_file(path: &Path) -> Result<Value, ()> {
     serde_json::from_str(&t).map_err(|_| ())
 }
 
-// What the record checks' guard counted for a record check's `unit` (feature 374 batch 7); none where it holds nothing.
+// What the record checks' guard counted for a record check's `unit`; none where it holds nothing.
 fn record_round_counter(root: &Path, unit: &str) -> Vec<String> {
     let state = match state_path(&root.to_string_lossy()) {
         Some(p) => match json_file(&p) {
@@ -427,7 +426,7 @@ fn record_round_counter(root: &Path, unit: &str) -> Vec<String> {
     vec![format!("## The round counter\n\nrecord check `{unit}`: {n} round(s) counted{since} (`rust/guard/shared/check_rounds/src/checks/rounds.rs`, the cap ROUND_CAP = {ROUND_CAP} past the rebase).\n")]
 }
 
-// What the pair guard counted for `unit`'s round cap (feature 374 batch 5); a record check's from `hm_checks.py`.
+// What the pair guard counted for `unit`'s round cap, or for a record check's what [`record_round_counter`] reads.
 pub fn round_counter(root: &Path, unit: &str) -> Vec<String> {
     let record = record_round_counter(root, unit);
     if !record.is_empty() {
@@ -458,7 +457,7 @@ pub fn round_counter(root: &Path, unit: &str) -> Vec<String> {
             "origin/main",
             "--",
             &format!("{feature}/tasks.md"),
-            // a rolled-over tasks.md's parts land with it (477 T330)
+            // a rolled-over tasks.md's parts land with it
             &format!(
                 "{feature}/{}/",
                 l7r_records::features::archive::tasks_parts::DIR
@@ -508,7 +507,7 @@ fn own_line(root: &Path) -> Option<HashSet<String>> {
     })
 }
 
-// What changed between two counted reds (feature 385 T49).
+// What changed between two counted reds.
 fn between(root: &Path, a: &Value, b: &Value) -> Vec<String> {
     let commit = |v: &Value| {
         v.get("commit")
@@ -544,7 +543,7 @@ fn between(root: &Path, a: &Value, b: &Value) -> Vec<String> {
     ]
 }
 
-// A red-gate trigger's evidence: the last four red `make done` runs of this feature's line, each with its own failed tests (feature 374 batch 10, 385).
+// A red-gate trigger's evidence: the last four red `make done` runs of this feature's line, each with its own failed tests.
 pub fn red_gate_runs(root: &Path) -> Vec<String> {
     let mut files: Vec<PathBuf> = Vec::new();
     for d in std::fs::read_dir(l7r_records::records::log_dir(
@@ -618,7 +617,7 @@ pub fn red_gate_runs(root: &Path) -> Vec<String> {
     )]
 }
 
-// Copy each file a question cites into `evidence/` beside the MANIFEST and name each (ask:b13-w149-strip-route).
+// Copy each file a question cites into `evidence/` beside the MANIFEST and name each.
 pub fn evidence_section(out: &Path, files: &[String]) -> Result<Vec<String>, Fail> {
     if files.is_empty() {
         return Ok(Vec::new());
@@ -660,7 +659,7 @@ pub fn evidence_section(out: &Path, files: &[String]) -> Result<Vec<String>, Fai
     )])
 }
 
-// What a route or regression question leaves unstated about the POOL (ask:b13-w149-route-matrix); none where nothing is owed.
+// What a route or regression question leaves unstated about the pool of maps; none where nothing is owed.
 pub fn pool_unstated(why: &str, files: &[String]) -> Vec<String> {
     if !hit(&ROUTES, why) || !hit(&MAP_WORDS, why) {
         return Vec::new();
@@ -696,7 +695,7 @@ pub fn pool_unstated(why: &str, files: &[String]) -> Vec<String> {
     gaps
 }
 
-// Each research claim on a name the question or its evidence cites, with its class and last verdict (ask:t06-scattered-single-file); the rows and index through the runner (Q1a, to Rust in T82).
+// Each research claim on a name or a number that the question or its evidence cites, with its class and last verdict.
 pub fn claims_section(root: &Path, texts: &[String]) -> Result<Vec<String>, Fail> {
     let names: HashSet<String> = texts
         .iter()

@@ -99,6 +99,20 @@ OUT=$(CI_ROUTE=GATED CI_MERGE="echo SKIP-VERIFIED > $(gitdir "$D/main/.worktrees
 expect_out "IN PROGRESS"
 }
 
+case_11m() {  # case_11d's first part with the feature in the new layout (498 T05)
+echo "7d (cont). a feature in specs/open/features/: its directory alone lands, its open tasks hold the push"
+D=$(topology fm)
+( cd "$D/main/.worktrees/c" && mkdir -p specs/open/features/140-x && printf -- '- [ ] T01 open\n' > specs/open/features/140-x/tasks.md && printf -- '**Status**: APPROVED by `spec-fidelity` - round 1 verdict FAITHFUL\n' > specs/open/features/140-x/spec.md && git add -A && git commit -qm "the claim" ); start "$D"
+OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "the moved feature's directory ALONE is allowed" 0 $?
+expect_out "the claim), allowed"
+( cd "$D/main/.worktrees/c" && mkdir -p .tooling && echo '{"feature_directory": "specs/140-x"}' > .tooling/feature.json && echo docs > note.md && git add -A && git commit -qm docs )
+OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a pointer from before the move still names the feature -> refused" 1 $?
+expect_out "specs/open/features/140-x"
+( cd "$D/main/.worktrees/c" && rm .tooling/feature.json && printf -- '- [ ] T01 open\n- [ ] T02 filed\n' > specs/open/features/140-x/tasks.md && git add -A && git commit -qm "the task's work" )
+OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: the task being worked + an unrelated file -> refused" 1 $?
+expect_out "note.md"
+}
+
 case_11b() {  # split from case_11 (feature 383 amendment 3, plan D27): its 17 pushes in a row were the suite's long pole
 # feature 330 (FR-002): ONE state rule with `make open-features` - a feature its status line closes is not in progress,
 # though a box is unticked; the same open box under a status that does not close it is still refused

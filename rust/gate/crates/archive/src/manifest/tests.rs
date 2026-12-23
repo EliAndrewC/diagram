@@ -1,4 +1,4 @@
-// The manifest and one URL archived (feature 449 T146), on the research crate's test record and a local archive.
+// The manifest and the archiving of one URL, on the research crate's test record and a local archive.
 
 use serde_json::{json, Value};
 
@@ -197,7 +197,7 @@ fn the_times_are_utc() {
     assert_eq!((s.len(), &s[8..9], &s[15..]), (16, "T", "Z"));
     let i = now_iso();
     assert!(i.ends_with("+00:00") && i.len() == 25, "{i}");
-    // a root that holds no repository: its own `.tooling`, unless the variable moves it (the old shape's `/m/.clones/c` gone, 476 T26)
+    // a root that holds no repository has its own `.tooling`, unless the variable moves it
     let home = home_of(&std::path::PathBuf::from("/m"));
     assert_eq!(
         home,
@@ -242,7 +242,8 @@ fn one_url_archived_its_capture_committed_its_gms_copies_placed_and_its_row_writ
         ]
     );
     assert!(git(&w.remote, &["log", "--format=%s"]).starts_with("the GM's"));
-    // again, dead now: no capture, the path and the first kept, the copies kept; the push fails, so the row waits on it
+    // the same URL, dead now: there is no new capture, so the path, the first capture and the copies stay. The push fails, so the row waits
+    // for it
     git(
         &store.dir,
         &["remote", "set-url", "origin", "/no/such/remote.git"],
@@ -270,16 +271,14 @@ fn one_url_archived_its_capture_committed_its_gms_copies_placed_and_its_row_writ
     assert_eq!(again["gm_copies"], json!(["gm-copies/g.pdf"]));
 }
 
-// What was the tail of the test above, on its world: a dead page with the page cache's text, a blocked URL, a table that will not read.
-// It reads nothing the capture above wrote, so it stands apart on a world of its own - the two together were past FR-008's tenth of a
-// second (feature 449 T167).
+// Apart from the test above, on a world of its own: the two together would take longer than the tenth of a second a test may.
 #[test]
 fn a_dead_page_keeps_the_caches_text_and_a_blocked_url_or_a_bad_table_is_refused() {
     let world = World::new("manifest-dead");
     let w = &world;
     let store = &w.store();
     let fake = &mut Fake::default();
-    // unpushed, with the page cache's text kept beside a dead page
+    // not pushed; the page cache's text is kept in place of a dead page
     let how = l7r_gate_research::pages::Stored {
         fetched: None,
         exact: true,
@@ -333,7 +332,7 @@ fn a_dead_page_keeps_the_caches_text_and_a_blocked_url_or_a_bad_table_is_refused
     .is_err());
 }
 
-// The three rows the copies' sync is told to: one partial, one archived, one keyed elsewhere.
+// The rows for the tests of the sync: one partial, one archived, and one of another key.
 fn three_rows(w: &World) {
     write_row(&w.root, "https://e.org/a", &json!({"url": "https://e.org/a", "keys": ["src-a"], "outcome": "partial", "gm_copies": ["old"]})).unwrap();
     write_row(
@@ -378,8 +377,7 @@ fn the_gms_copies_told_to_their_rows_the_held_rows_settled_and_the_coverage_repo
     assert_eq!(sync_gm_copies(&w.root, &store).unwrap(), 0);
 }
 
-// The sync's failures - a refused push, a row with no outcome, a row that will not read - apart from the test above on a world of
-// their own holding its rows: the four syncs' pushes together were past FR-008's tenth of a second (feature 449 T167).
+// Apart from the test above, on a world of its own: the pushes of both would take longer than the tenth of a second a test may.
 #[test]
 fn a_sync_whose_push_is_refused_or_whose_row_will_not_read_fails() {
     let w = World::new("manifest-sync-fails");
@@ -408,9 +406,7 @@ fn a_sync_whose_push_is_refused_or_whose_row_will_not_read_fails() {
     std::fs::remove_file(row_path(&w.root, "https://e.org/z")).unwrap();
 }
 
-// What was the tail of the test above: the held rows settled, what is owed, and the coverage table. None of it runs git, so it stands
-// apart on a world of its own holding the row the sync left standing - the two together were past FR-008's tenth of a second
-// (feature 449 T167).
+// Apart from the tests of the sync, on a world of its own: together they would take longer than the tenth of a second a test may.
 #[test]
 fn the_held_rows_settled_and_the_coverage_reported() {
     let world = World::new("manifest-settle");
@@ -421,7 +417,7 @@ fn the_held_rows_settled_and_the_coverage_reported() {
         &json!({"url": "https://e.org/y", "keys": ["other"], "outcome": "unreachable"}),
     )
     .unwrap();
-    // held rows: one waiting with its outcome held, one waiting with none, one done
+    // rows that wait for an upload, one with its outcome held and one with none, and a row that is done
     write_row(&w.root, "https://e.org/a", &json!({"url": "https://e.org/a", "outcome": "pending-upload", "held": "archived", "reason": "push failed"})).unwrap();
     write_row(
         &w.root,

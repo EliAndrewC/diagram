@@ -1,36 +1,27 @@
-// `l7r-gate measure sampler report` (`make sampler-report`, feature 451 T274): the samples of a window as one table, a row for
-// every count of pool trees held, so the builder count is read straight from it - anonymous memory median, 95th percentile and
-// peak against `memory.max`, the samples over the margin, the memory and CPU stall, the load against the cores, the most
-// `rustc` processes and the OOM kills.
+// `l7r-gate measure sampler report` (`make sampler-report`): the samples of a window as one table, a row for every count of pool
+// trees held, so that the question of how many builders fit is answered from it alone.
 //
-// - THE SOURCE is the clone's samples (every rotated file, oldest first, then `mem-samples.jsonl`: [`super::files`], 477 T630),
-//   or each `--log <file>`: a file of the sampler's JSON lines, or one of the hand loop's of 2026-11-26 (`<utc> anon=.. cur=..
-//   mem_some_us=.. load=.. [peak=..] [oom_kill=..] [rustc=..] [builders=..]`,
-//   `docs/records/measurements/2026-11-26/builder-count/mem-samples-*.log`), a table a file.
-// - THE WINDOW is `--since`/`--until`, ISO UTC, compared as text with each sample's `utc`.
-// - THE FIGURES: the median is the middle sample (the mean of the middle two), the 95th percentile the nearest rank (the
-//   sample at `ceil(0.95 n)`), which reproduce the figures recorded for the kept logs. A stall and the OOM kills are counters
-//   since the cgroup began, so a row's are the sum of the rises between one sample and the next, booked to the later sample's
-//   row; a pair more than [`GAP_S`] apart (the sampler was not running) or whose counter fell (the cgroup was made again) is
-//   booked to no row and counted as a gap.
-// - HELD IS NOT AT WORK: a row's count is the pool trees a task holds by the registry at the sample (`builders=` in a hand log,
-//   `?` where the log has none); a held tree's builder may be reading or idle, so a row is "at most N builders at work". So the
-//   same samples are rowed again by the trees AT WORK (471 T09): a pool tree with a build, test, lint or cover `Phase` span over
-//   the sample ([`beside::WORK`]), a builder count certified from work done and not from holds; no such rows where the event logs
-//   hold no work span (a hand loop's log).
-// - AGAINST `memory.peak`: the cgroup's own peak is of `memory.current`, page cache included, so the report sets the sampled
-//   `cur` peak beside it - a sampled peak over the cgroup's is a broken report - and says how far `memory.peak` rose in the
-//   window, which is what the samples can have missed between two of them.
-// - THE BUILDER-COUNT QUESTION IN ONE COMMAND (461 T163; what 461 T35's own script printed,
-//   `docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/t35-analyze.py`): a row is keyed by the trees held AND the
-//   code builders among them (`code`: a held tree whose brief's kind is not `measurement`, by the pool's log, [`beside`]) - a measurement's
-//   tree compiles nothing of its own - and beside each row the 90th percentile, the samples within 1 GiB of `memory.max`, the HOURS the row
-//   rests on (each counted pair's seconds, booked to the EARLIER sample's row - what the sampler saw over the span - so a gap rests on no
-//   row), the hand-ins (the pool's `done` lines) a clock hour, the pool trees' slot-wait minutes a tree-hour (hours times trees held), and
-//   the largest process outside the builds the samples name (`top`, `top_rss`, its pid `top_pid`: [`super::largest`]; the rust-analyzer
-//   went unseen for six hours on 2026-11-28). A hand-in or a wait is booked, as a span's seconds are, to the row of the sample before it,
-//   where that span is counted: a hand-in's `done` line is written the second before its tree's release, so booking it after would put most
-//   at a tree fewer.
+// - The source is the clone's samples (every rotated file, oldest first, then `mem-samples.jsonl`: [`super::files`]), or each
+//   `--log <file>`: a file of the sampler's JSON lines, or one of the lines `<utc> anon=.. cur=.. mem_some_us=.. load=.. [peak=..]
+//   [oom_kill=..] [rustc=..] [builders=..]` that older hand-made logs hold. Each file is a table.
+// - The window is `--since`/`--until`, ISO UTC, compared as text with each sample's `utc`.
+// - A row is keyed by the trees held and the code builders among them (`code`: a held tree whose brief's kind is not `measurement`,
+//   [`beside`]), because a measurement's tree compiles nothing of its own. Held is not at work: a held tree's builder may be
+//   reading or idle, so a row is "at most N builders at work", `?` where a log names no count. So the same samples are rowed again
+//   by the trees at work, those with a build, test, lint or cover `Phase` span over the sample ([`beside::WORK`]), where the event
+//   logs hold any.
+// - The median is the middle sample (the mean of the middle two), a percentile the nearest rank (for the 95th the sample at
+//   `ceil(0.95 n)`).
+// - A stall and the OOM kills are counters since the cgroup began, so a row's are the sum of the rises between one sample and the
+//   next, booked to the later sample's row. A pair more than [`GAP_S`] apart (the sampler was not running), or whose counter fell
+//   (the cgroup was made again), is booked to no row and counted as a gap.
+// - The hours a row rests on are its counted pairs' seconds, booked to the earlier sample's row, which is what the sampler saw over
+//   the span. A hand-in (the pool log's `done` lines) and a slot wait are booked in the same way: a hand-in's line is written the
+//   second before its tree's release, so booking it to the sample after would put most at a tree fewer.
+// - `top` is the largest process outside the builds that the samples name ([`super::largest`]).
+// - The cgroup's `memory.peak` is of `memory.current`, page cache included, so the report sets the sampled `cur` peak beside it: a
+//   sampled peak over the cgroup's own is a broken report. How far `memory.peak` rose in the window is what the samples can have
+//   missed between two of them.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -51,7 +42,7 @@ pub const GAP_S: f64 = 120.0;
 
 pub(super) const GIB: f64 = 1_073_741_824.0;
 
-// One line of either form as the sampler's fields: the hand loop's `load` is `load1` and its `builders` the count held.
+// One line of either form as the sampler's fields: a hand-made log's `load` is `load1` and its `builders` the count held.
 fn fields(line: &str) -> Option<Map<String, Value>> {
     if line.starts_with('{') {
         let mut row = serde_json::from_str::<Value>(line)
@@ -101,8 +92,8 @@ impl Sample {
     }
 }
 
-// The margin the sample `s` is counted over, bytes (489 T76): the knob's, else its own limit's - the lower of its `max` and its
-// shared slice's, else `max`, else the full one - less the headroom.
+// The margin the sample `s` is counted over, bytes: the knob's, else its own limit's (the lower of its `max` and its shared
+// slice's, else `max`, else the full one) less the headroom.
 fn margin_of(s: &Sample, env: &Env, max: Option<f64>) -> f64 {
     use l7r_base::mem_limit;
     #[expect(
@@ -184,7 +175,7 @@ impl Bucket {
             (s.row.get("top").and_then(Value::as_str), s.num("top_rss"))
         {
             if self.top.as_ref().is_none_or(|(_, was)| rss > *was) {
-                // its pid where the sample gives one (461 T209), so a process can be followed from row to row
+                // its pid where the sample gives one, so that a process can be followed from row to row
                 let pid = s.row.get("top_pid").and_then(Value::as_u64);
                 self.top = Some((
                     pid.map_or_else(|| comm.to_owned(), |p| format!("{comm} (pid {p})")),
@@ -243,8 +234,8 @@ fn opt(value: Option<f64>, unit: f64, places: usize) -> String {
     value.map_or_else(|| "-".to_owned(), |v| format!("{:.places$}", v / unit))
 }
 
-// Each hand-in and slot wait of `beside` booked by `booked` (each sample's counted span's row) into `all` and `rows`; the
-// tree-hours of the rows.
+// Each hand-in and slot wait of `beside` booked into `all` and `rows`. `booked` gives, for each sample, the row that its span from
+// the sample before is counted in. Returns the rows' tree-hours.
 fn book(
     window: &[Sample],
     booked: &[Option<Key>],
@@ -322,7 +313,7 @@ fn row_line(
     );
 }
 
-// THE TABLE over `list`, named `source`: the head line, a row for all and for each count held, then the lines beneath.
+// The table over `window`, named `source`: the head line, a row for all and for each count held, then the lines beneath.
 fn table(source: &str, window: &[Sample], skipped: usize, env: &Env) -> String {
     let mut out = String::new();
     let (Some(first), Some(last)) = (window.first(), window.last()) else {
@@ -394,9 +385,9 @@ fn table(source: &str, window: &[Sample], skipped: usize, env: &Env) -> String {
 // The columns after a row's key.
 const COLUMNS: &str = "samples | hours | anon GiB median / 90th / 95th / peak | peak of max | within 1 GiB of max | over margin | mem stall s some / full | cpu stall s | load median / 95th / max | max over cores | rustc max | OOM kills | hand-ins, a clock hour | slot-wait min a tree-hour | largest outside the builds";
 
-// THE ROWS BY TREES AT WORK (471 T09): the same samples keyed by the pool trees with a build, test, lint or cover span over each
-// ([`Beside::at_work`]), so a builder count is certified from work done and not from holds - on 2026-11-26, 65 samples at 4 held
-// showed `rustc` max 4 and an anonymous peak of 2.13 GiB, a batch mostly reading. None where no work span was read.
+// The rows by trees at work: the same samples keyed by the pool trees with a build, test, lint or cover span over each
+// ([`Beside::at_work`]), so that a builder count is certified from work done and not from holds, since a batch that is mostly
+// reading uses little memory however many trees it holds. None where no work span was read.
 fn at_work(
     out: &mut String,
     window: &[Sample],
@@ -433,8 +424,8 @@ fn bucketed(
     let mut rows: BTreeMap<Key, Bucket> = BTreeMap::new();
     let mut gaps = 0;
     let mut before: Option<&Sample> = None;
-    // each sample's pair with the one before, where counted: the row of the EARLIER sample (what the sampler saw over the span),
-    // which the span's seconds and any hand-in or wait inside it are booked to
+    // each sample's pair with the one before, where counted: the row of the earlier sample, to which the span's seconds and any
+    // hand-in or wait inside it are booked
     let mut booked: Vec<Option<Key>> = Vec::with_capacity(window.len());
     let mut was: Option<Key> = None;
     for s in window {

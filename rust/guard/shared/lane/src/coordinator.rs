@@ -17,6 +17,10 @@
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`
 #[must_use]
 pub fn kept(parts: &[&str]) -> bool {
+    // a feature's file by its place in the feature, in either layout (498 T05)
+    let path = l7r_records::features::spec_dir::as_today(&parts.join("/"));
+    let parts: Vec<&str> = path.split('/').collect();
+    let parts = &parts[..];
     match parts {
         // the review ledger's month files (484 T04, `ledger::folder`)
         ["docs", "records", "review-ledger", name] => {
@@ -96,6 +100,10 @@ mod tests {
         assert!(kept_path("specs/477-x/tasks/01-t01-to-t31.md"));
         assert!(!kept_path("specs/477-x/tasks/index.json"));
         assert!(!kept_path("specs/477-x/plan/01-t01.md"));
+        // in the new layout too (498 T05)
+        assert!(kept_path("specs/open/features/477-x/tasks.md"));
+        assert!(kept_path("specs/closed/features/477-x/tasks/01-t01.md"));
+        assert!(!kept_path("specs/open/features/477-x/plan/01-t01.md"));
     }
 
     // 483 T64: the session's own records - a queue line, a conversion's run figures - are kept, each a

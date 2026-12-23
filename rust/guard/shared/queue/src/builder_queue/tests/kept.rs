@@ -170,6 +170,14 @@ fn a_change_to_any_input_moves_the_print() {
     moved("a feature made", &|| {
         put(&clone.join("specs/452-y/queue.txt"), "T1 fix files=c\n");
     });
+    // a feature of the new layout stands two levels deeper (498 T05): its files and its plan parts are printed as today's are
+    let new = clone.join("specs/open/features/453-z");
+    moved("a feature made in the new layout", &|| {
+        put(&new.join("plan/01-t1.md"), "part\n");
+    });
+    moved("a moved feature's plan part", &|| {
+        put(&new.join("plan/01-t1.md"), "part two\n");
+    });
     moved("a source made", &|| {
         put(&clone.join("rust/guard/src/new.rs"), "\n");
     });

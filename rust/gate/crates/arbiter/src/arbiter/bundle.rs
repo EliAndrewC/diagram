@@ -1,4 +1,6 @@
-// The round arbiter's bundle (feature 449 T88, from `arbiter_bundle.py`, feature 375 FR-011, plan D11): what `round-arbiter` reads to rule on a trigger, built mechanically from the loop's own record and copied OUT of the repository. `l7r-gate arbiter bundle <trigger> [--root DIR] [--out DIR] [--missing-ok REASON] [--evidence "F F"]`, `--batch [--triggers "T T"]`, and `--check-ask WHY [--evidence ...]`.
+// The round arbiter's bundle: what `round-arbiter` reads to rule on a trigger, built mechanically from the loop's own record and
+// copied out of the repository. `l7r-gate arbiter bundle <trigger> [--root DIR] [--out DIR] [--missing-ok REASON] [--evidence "F F"]`,
+// `--batch [--triggers "T T"]`, and `--check-ask WHY [--evidence ...]`.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -25,7 +27,7 @@ pub use l7r_gate_bundle::arbiter::bundle::marks;
 mod reviews;
 mod sections;
 
-use marks::{last_edits, mark_rounds, reply_in, subject_files};
+use marks::{last_edits, mark_rounds, reply_in, subject_files, Transcripts};
 use reviews::{feature_section, plan_rounds, review_verdicts, spec_rounds, transcripts_base};
 use sections::{
     capped_round_cause, claims_section, evidence_section, field, flow_sections, g, red_gate_runs,
@@ -38,7 +40,7 @@ static TRIGGER_FEATURE: LazyLock<Regex> =
     LazyLock::new(|| pyre(r"\|(?:plan:)?(\d+-[a-z0-9][a-z0-9-]*)(?:#|@|$)"));
 static MADE_UP: LazyLock<Regex> = LazyLock::new(|| pyre(r"^round-\d+@"));
 
-// Why a bundle cannot be built: a refusal (`ValueError`), what the loop's record lacks (`MissingRecord`), or a failure the Python raised.
+// Why a bundle cannot be built: a refusal, what the loop's record lacks, or something it reads, writes or runs that failed.
 pub enum Stop {
     Value(String),
     Missing(Vec<String>),
@@ -51,7 +53,7 @@ impl From<Fail> for Stop {
     }
 }
 
-// (check, subject, files, unit) of a trigger; a reversal the EDIT wire caught names a FILE (368's ruling on 0047).
+// (check, subject, files, unit) of a trigger; a reversal caught at an edit names a file and no check.
 fn target(root: &Path, trigger: &str, owed: &Value) -> (String, String, Vec<String>, String) {
     let unit = owed
         .get("unit")
@@ -155,7 +157,7 @@ fn round_lines(
     Ok(parts)
 }
 
-// The Rounds section (`rounds_section`): each dispatch of the check (or of every check, for a reversal) on the subject.
+// The Rounds section: each dispatch of the check (or of every check, for a reversal) on the subject.
 fn rounds_section(
     root: &Path,
     out: &Path,
@@ -170,8 +172,8 @@ fn rounds_section(
             .and_then(Value::as_array)
             .is_some_and(|s| s.iter().any(|x| x.as_str() == Some(subject)))
     };
-    // a round's reply is read from the transcripts the spec rounds read: a test's own, never this machine's (451 T309)
-    let base = transcripts_base();
+    // a round's reply is read from the transcripts the spec rounds read, in a test its own and never this machine's
+    let at = Transcripts::new(&transcripts_base());
     let every: Vec<Value> = dispatches(&state).into_iter().filter(on).cloned().collect();
     let of = |v: &Value| v.get("check").and_then(Value::as_str).map(str::to_owned);
     let rounds: Vec<Value> = every
@@ -183,12 +185,12 @@ fn rounds_section(
         .iter()
         .filter(|v| !check.is_empty() && of(v).as_deref() != Some(check))
         .flat_map(|v| {
-            reply::blocks(&reply_in(v, &base))
+            reply::blocks(&reply_in(v, &at))
                 .into_iter()
                 .map(|(_, o, n)| (o, n))
         })
         .collect();
-    let replies: Vec<String> = rounds.iter().map(|v| reply_in(v, &base)).collect();
+    let replies: Vec<String> = rounds.iter().map(|v| reply_in(v, &at)).collect();
     let n = if trigger.starts_with("round:") {
         trigger.rsplit_once('@').map_or("", |p| p.1)
     } else {
@@ -234,10 +236,10 @@ fn rounds_section(
     })
 }
 
-// The feature directory a round trigger names, if it exists (round:spec-fidelity|413-money-tooltip-on-the-record#1@6).
+// The feature directory a round trigger names, if it exists (`round:spec-fidelity|413-money-tooltip-on-the-record#1@6`).
 fn trigger_feature_dir(root: &Path, trigger: &str) -> Option<PathBuf> {
     let c = TRIGGER_FEATURE.captures(trigger).ok().flatten()?;
-    // a plan round naming a task the map moved is read in the feature it moved to (489 T27, plan D10 (b))
+    // a plan round naming a task that the map moved is read in the feature it moved to
     let number: String = c[1].chars().take_while(char::is_ascii_digit).collect();
     let now = l7r_records::features::moved::feature_in(root, &number, trigger);
     if now != number {
@@ -250,7 +252,7 @@ fn trigger_feature_dir(root: &Path, trigger: &str) -> Option<PathBuf> {
     d.is_dir().then_some(d)
 }
 
-// The room table's questions, in this binary (feature 449 T068), run in the scripts' tree as the Python ran them.
+// The room table's questions, asked of the tree the scripts live in.
 fn cohort(tree: &Path, args: &[&str]) -> Reply {
     let args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
     crate::cohort::cli(&args, tree)
@@ -267,7 +269,7 @@ fn with_plan(
     let (plan_parts, plan) = plan_rounds(d, task);
     parts.extend(plan_parts);
     if files.is_empty() && plan.is_file() {
-        // plan.md and each rolled-over part it lists (477 T329), so the bundle carries the whole plan
+        // plan.md and each rolled-over part it lists, so that the edits shown are those to any part of the plan
         let whole = l7r_records::features::archive::plan_parts::files(d);
         files.extend(whole.iter().map(|f| relative(f, root)));
     }
@@ -330,8 +332,8 @@ fn plan_round_of(trigger: &str) -> Option<(&str, u64)> {
     Some((task, n.parse().ok()?))
 }
 
-// What the tree read lacks of a plan round's record (494 T63): its task's section written, and the rounds before it, which the
-// review-round guard counted in the tree that tripped the cap - fewer here is another tree's record.
+// What the tree read lacks of a plan round's record: its task's section written, and the rounds before it, which the review-round
+// guard counted in the tree that tripped the cap. Fewer here means that the record is another tree's.
 fn plan_gaps(d: &Path, trigger: &str) -> Vec<String> {
     let Some((task, n)) = plan_round_of(trigger) else {
         return Vec::new();
@@ -351,7 +353,7 @@ fn plan_gaps(d: &Path, trigger: &str) -> Vec<String> {
     gaps
 }
 
-// The MANIFEST's line naming the tree a plan review's trigger was read in, or None for any other trigger (494 T63).
+// The MANIFEST's line naming the tree a plan review's trigger was read in, or None for any other trigger.
 fn tree_line(root: &Rooted, trigger: &str, owed: &Value) -> Option<String> {
     let plan = trigger.starts_with("round:spec-fidelity|plan:") || text(owed, "review") == "plan";
     let why = if core::plan_tree(root, trigger, owed).is_some() {
@@ -484,7 +486,7 @@ fn subject_parts(
     Ok(found)
 }
 
-// What a plan round's record lacks, refused unless no builder's tree holds its task and `allow_missing` gives the reason (494 T63).
+// What a plan round's record lacks, refused unless no builder's tree holds its task and `allow_missing` gives the reason.
 fn short_of(
     root: &Rooted,
     trigger: &str,
@@ -510,11 +512,8 @@ fn short_of(
     Ok(short)
 }
 
-// The MANIFEST for `trigger`; `Missing` where a round kept no reply or a reversal has no record, unless `allow_missing` gives the reason.
-//
-// # Errors
-//
-// Where what it reads, writes or runs fails: the error says which and why.
+// The MANIFEST for `trigger`; `Missing` where a round kept no reply or a reversal has no record, unless `allow_missing` gives the
+// reason.
 pub fn bundle(
     root: &Rooted,
     trigger: &str,
@@ -527,9 +526,7 @@ pub fn bundle(
         .get(trigger)
         .cloned()
         .unwrap_or_else(|| Value::Object(Map::new()));
-    // the feature its ruling is filed in: the trigger's own, else where it was owed, else the active one (feature 451 T179)
-    // resolved as the ruling resolves it, so the bundle reads the feature the ruling is filed in (468 T50: `ask:spec-463-T028`'s
-    // bundle carried the active 474's request and spec)
+    // resolved as the ruling resolves it, so that the bundle reads the feature the ruling is filed in
     let d = super::home::resolve(root, trigger)
         .ok()
         .or_else(|| trigger_feature_dir(root, trigger));
@@ -550,8 +547,7 @@ pub fn bundle(
     let mut parts = vec![
         format!("# Round arbiter bundle (feature 375, FR-011)\n\ntrigger: {trigger}\n"),
         format!("Kind: {kind}. Fired: {fired}.\n"),
-        // the tree the ruling is recorded in: the coordinator's whatever tree asked (468 T50: the lane's check tree was named here),
-        // but a plan review's the tree that asked it (468 T59)
+        // the tree the ruling is recorded in, which need not be the one asked from
         format!(
             "Clone root (for `make arbiter-ruled`): {}\n",
             shown(&super::home::home_of(
@@ -620,15 +616,15 @@ pub fn bundle(
     Ok(manifest)
 }
 
-// A batch member's subdirectory: the tail of the trigger's slug, never starting with "-" (374 batch 4).
+// A batch member's subdirectory: the tail of the trigger's slug, never starting with "-".
 fn batch_dir(trigger: &str) -> String {
     let s = dashed(&trigger.to_lowercase());
     let tail = &s[s.len().saturating_sub(60)..];
     tail.trim_start_matches('-').to_owned()
 }
 
-// The rounds the dispatch counter holds for `unit`, whatever feature is active - the count follows its unit (451 T227); 0 where it
-// holds none.
+// The rounds the dispatch counter holds for `unit`, whatever feature is active, since the count follows its unit; 0 where it holds
+// none.
 fn counted(root: &Rooted, unit: &str) -> u64 {
     let state =
         load(&state_path(&root.to_string_lossy()).unwrap_or_else(|| PathBuf::from("/nonexistent")));
@@ -639,7 +635,7 @@ fn counted(root: &Rooted, unit: &str) -> u64 {
         .unwrap_or(0)
 }
 
-// Each round trigger the session NAMED whose `@N` is not the unit's next round, with the one to ask about (352's check session).
+// Each round trigger the session named by hand whose `@N` is not the unit's next round, with the one to ask about.
 fn misnumbered(root: &Rooted, triggers: &[String]) -> Vec<String> {
     let fired = core::owed(root);
     let mut out = Vec::new();
@@ -659,12 +655,11 @@ fn misnumbered(root: &Rooted, triggers: &[String]) -> Vec<String> {
     out
 }
 
-// Why a `red-gate@` trigger no guard owes is refused, or None (451 T477). WHY: the tripwire (`tree`'s `second_red_gate`) keys it
-// at its own clock, which neither the run log's `utc` nor the gate's Phase line shares - on 2026-11-27 the session derived
-// `red-gate@2026-11-27T09:39:16Z` from a Phase line where `red-gate@2026-11-27T09:39:13Z` was owed, the arbiter ruled on the
-// mis-keyed id, the ruling discharged nothing and the next landing was refused for the real one. Owed means a key of
-// `arbiter-owed.json`, under any feature; a ruled trigger is popped from it, so its second bundle is named as ruled. The ruling's
-// own door, `make arbiter-ruled` (`ruling_at`, `batch_at`), asks it too (451 T482).
+// Why a `red-gate@` trigger no guard owes is refused, or None. The tripwire (`tree`'s `second_red_gate`) keys it at its own clock,
+// which neither the run log's `utc` nor the gate's Phase line shares, so an id taken from either can be seconds off: a ruling on it
+// discharges nothing, and the next landing is refused for the real one. Owed means a key of `arbiter-owed.json`, under any feature;
+// a ruled trigger is popped from it, so its second bundle is named as ruled. The ruling's own door, `make arbiter-ruled` (`ruling_at`,
+// `batch_at`), asks this too.
 pub(super) fn unowed_red_gate(root: &Rooted, trigger: &str) -> Option<String> {
     let owed = core::owed(root);
     if !trigger.starts_with("red-gate@") || owed.contains_key(trigger) {
@@ -686,7 +681,8 @@ pub(super) fn unowed_red_gate(root: &Rooted, trigger: &str) -> Option<String> {
     Some(format!("{trigger} is owed by no guard (arbiter-owed.json holds no such key: the tripwire keys a red gate at its own clock, never the run log's or a Phase line's, so take the id from the landing's refusal), and a ruling on it would discharge nothing - {owed_now}"))
 }
 
-// ONE bundle for every owed round trigger (FR-017; the GM 2026-10-11), each trigger's own bundle beneath it.
+// One bundle for the round triggers owed together, each trigger's own bundle beneath it. A spec or plan review's round is never
+// among them, and one owed in another feature is only listed as left out.
 fn batch(
     root: &Rooted,
     out: &Path,
@@ -725,8 +721,8 @@ fn batch(
     let aside = core::aside_in(root, root.reader());
     let mut parts = vec![
         format!("# Round arbiter BATCH bundle (feature 375, FR-017)\n\n{} round triggers reached the cap together. Read each unit's own bundle below; they are likely related (one round of the same checks on related pop-ups or pages).\n", triggers.len()),
-        // the coordinator's tree, where the ruling is recorded whatever tree asked (468 T50: the lane's check tree was named here);
-        // a batch holds no spec-fidelity round (`batch_triggers_in`), so never a plan review's (468 T59)
+        // the coordinator's tree, where the ruling is recorded whatever tree asked: a batch holds no spec-fidelity round
+        // (`batch_triggers_in`), so never a plan review's, which would be recorded elsewhere
         format!(
             "Clone root (for `make arbiter-ruled`): {}\n",
             shown(&super::home::home_root(root))
@@ -767,7 +763,7 @@ fn reply_of_run(out: String, err: String, code: i32) -> Reply {
     }
 }
 
-// The bundle's reply: its MANIFEST, or the refusal the Python printed.
+// The bundle's reply: its MANIFEST, or the refusal.
 fn answer(mut run: Run, done: Result<PathBuf, Stop>) -> Reply {
     match done {
         Ok(manifest) => {
@@ -793,7 +789,7 @@ pub fn cli(args: &[String]) -> Reply {
     cli_in(args, &Rooted::process("."))
 }
 
-// [`cli`] with the environment its root is read with: `base`'s (feature 451 T38: a test's own, never a session's exports).
+// [`cli`] with the environment its root is read with: `base`'s, a test's own and never a session's exports.
 #[must_use]
 pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
     let p = match parse_with(args, &specs(), 1) {
@@ -839,8 +835,8 @@ pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
         .into_iter()
         .map(str::to_owned)
         .collect();
-    // a trigger naming a feature or a task that does not resolve is refused, naming the form (feature 451 T179:
-    // `round:spec-fidelity|plan:specs/449-rust-codebase#T377@3` was bundled, then ruled in 451's log)
+    // a trigger naming a feature or a task that does not resolve is refused here, naming the form, before it is bundled and ruled in
+    // another feature's log
     let named: Vec<&String> = if p.on("--batch") {
         extra.iter().collect()
     } else {

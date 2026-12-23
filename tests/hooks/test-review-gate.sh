@@ -274,6 +274,17 @@ printf 'tasks\n' > specs/900-x/tasks.md; git add -A; git commit -qm implement
 check "...and a LATER push into that directory still owes the verdict" n5 blocked
 
 echo
+# 498 T05: the features a push changes are asked of the one lookup, so one in specs/open/features/ is claimed and held as in specs/
+mkrepo nl; mkdir -p specs/open/features/901-new; echo "# spec" > specs/open/features/901-new/spec.md; git add -A; git commit -qm claim
+check "a new feature's directory in specs/open/features/ ALONE (the number claim)" nl ok
+echo work >> seed.txt; git add -A; git commit -qm work
+check "...with another file changed: its verdict is owed" nl blocked
+has "...named where the spec stands" nl 'grep -qF "specs/open/features/901-new/spec.md" <<<"$(said nl)"'
+# (the gate's script copied beside a stub launcher that fails: a named binary would be passed over for the tree's own)
+mkdir -p "$T/nogate/scripts/gates"; cp "$GATE" "$T/nogate/scripts/gates/"; ln -s "$(cd "$HERE/../../scripts/hooks" && pwd)" "$T/nogate/scripts/hooks"
+printf '#!/bin/sh\nexit 1\n' > "$T/nogate/scripts/gates/l7r-gate.sh"; chmod +x "$T/nogate/scripts/gates/l7r-gate.sh"
+has "a gate that cannot name the changed features: refused, saying so" nl \
+  'o=$("$T/nogate/scripts/gates/review-gate.sh" main..HEAD 2>&1); rc=$?; [ "$rc" != 0 ] && grep -q "the features this push changes are unknown" <<<"$o"'
 }
 
 case_2() {

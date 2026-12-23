@@ -140,10 +140,24 @@ pub fn handle(mode: &str, payload: &Value, at: Option<f64>) -> String {
     let Some(path) = state_path(&cwd_of(payload)) else {
         return String::new();
     };
+    let t = at.unwrap_or_else(now);
+    let mut cascade = None;
     let held = locked(&path);
-    let out = handle_locked(mode, payload, &path, at.unwrap_or_else(now));
+    let out = handle_locked(mode, payload, &path, t, &mut cascade);
     drop(held);
+    // THE LOCK IS EVERY TREE'S, SO NO WORK-TREE DIFF RUNS UNDER IT (502 T40): the cascade's question refuses nothing of this call (its
+    // trip holds the next dispatch), so it is asked once the lock is let go. WHY: on 2026-12-22 the diff, 1.2 to 22 s, ran inside it,
+    // and a wave's dispatches queued behind one another, 13 to 69 s each at 18:27Z to 18:29Z, every tree's guarded edit behind them.
+    if let Some(Cascade { root, times }) = cascade {
+        cascade_check(&times, &root, t);
+    }
     out
+}
+
+// What the cascade's question needs of a dispatch that went through: its tree, and when each check dispatch was made.
+struct Cascade {
+    root: std::path::PathBuf,
+    times: Vec<f64>,
 }
 
 // The feature a state counts under, its root read off where the state file sits.
@@ -172,6 +186,16 @@ fn str_values(ti: &Value) -> String {
         .map(|(_, v)| l7r_base::pyjson::py_text(v))
         .collect::<Vec<_>>()
         .join(" ")
+}
+
+// Where a launched agent's transcript is: beside its session's own (`transcript_path`, `<session>.jsonl`), at
+// `<session>/subagents/agent-<id>.jsonl`; "" where the payload names no session.
+fn launched_at(payload: &Value, agent_id: &str) -> String {
+    text(payload, "transcript_path")
+        .strip_suffix(".jsonl")
+        .map_or_else(String::new, |session| {
+            format!("{session}/subagents/agent-{agent_id}.jsonl")
+        })
 }
 
 // A launch's or a return's bookkeeping, the state saved by the caller.
@@ -206,6 +230,8 @@ fn book_keep(
                 &super::reply::response_text(&resp),
                 Some(&parent_of(path).join("check-replies")),
             );
+            let aid = text(&resp, "agentId");
+            rounds::placed(state, aid, &launched_at(payload, aid));
         }
         ("launched", "TaskStop") => {
             let stopped = if text(ti, "task_id").is_empty() {
@@ -242,11 +268,22 @@ fn book_keep(
                 &reply_text,
                 Some(&parent_of(path).join("check-replies")),
             );
+            rounds::placed(
+                state,
+                text(payload, "agent_id"),
+                text(payload, "agent_transcript_path"),
+            );
         }
     }
 }
 
-fn handle_locked(mode: &str, payload: &Value, path: &Path, t: f64) -> String {
+fn handle_locked(
+    mode: &str,
+    payload: &Value,
+    path: &Path,
+    t: f64,
+    cascade: &mut Option<Cascade>,
+) -> String {
     let booking = mode == "returned" || mode == "launched";
     if booking {
         passes::log_pass(parent_of(path), mode, payload, t);
@@ -266,7 +303,7 @@ fn handle_locked(mode: &str, payload: &Value, path: &Path, t: f64) -> String {
     let tool = text(payload, "tool_name");
     let mut out = String::new();
     match (mode, tool) {
-        ("dispatch", "Agent") => match dispatch_mode(&mut st, payload, &ti, path, t) {
+        ("dispatch", "Agent") => match dispatch_mode(&mut st, payload, &ti, path, t, cascade) {
             Flow::Return(msg) => return msg,
             Flow::Continue(said) => out = said,
         },
@@ -396,7 +433,14 @@ enum Flow {
     Continue(String),
 }
 
-fn dispatch_mode(st: &mut Part, payload: &Value, ti: &Value, path: &Path, t: f64) -> Flow {
+fn dispatch_mode(
+    st: &mut Part,
+    payload: &Value,
+    ti: &Value,
+    path: &Path,
+    t: f64,
+    cascade: &mut Option<Cascade>,
+) -> Flow {
     let check = text(ti, "subagent_type").to_owned();
     let root = clone_root(&cwd_of(payload));
     let prompt = text(ti, "prompt").to_owned();
@@ -483,9 +527,10 @@ fn dispatch_mode(st: &mut Part, payload: &Value, ti: &Value, path: &Path, t: f64
         row["wave_len"] = json!(collapsed_len(&prompt));
     }
     if out.is_empty() {
-        if let Some(r) = root.as_deref() {
-            cascade_check(state, r, t);
-        }
+        *cascade = root.map(|root| Cascade {
+            root,
+            times: rounds::dispatch_times(state),
+        });
     }
     Flow::Continue(out)
 }
@@ -537,15 +582,17 @@ fn versions(state: &mut Value, root: &Path, body: &str, t: f64) {
 }
 
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped
-fn cascade_check(state: &Value, root: &Path, t: f64) {
-    let since = rounds::window_start(root);
-    let n = rounds::dispatches_since(state, since);
+fn cascade_check(times: &[f64], root: &Path, t: f64) {
+    let (base, since) = rounds::window(root);
+    let n = rounds::dispatches_since(times, since);
     let (trigger, last) = arbiter::cascade_state(root, since);
     // the minimum first (451 T492): under it the trip cannot fire, so the work-tree diff (40 to 79 ms, 451 T388) is not run
     if !arbiter::cascade_can_trip(n, last) {
         return;
     }
-    let lines = rounds::changed_lines(root);
+    let Some(lines) = rounds::changed_lines_for(root, &base, n) else {
+        return;
+    };
     if arbiter::cascade(n, lines, last) {
         let _ = arbiter::trip(
             root,
@@ -742,3 +789,6 @@ pub fn close(
 mod hold_writes;
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod placed_tests;

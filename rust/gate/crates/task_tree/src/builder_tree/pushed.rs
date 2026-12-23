@@ -40,7 +40,7 @@ fn landed_work(p: &Pool, tree: &Tree, target: &str) -> bool {
     if tree.free() || tree.reserved() || !tree.tree.is_dir() {
         return false;
     }
-    let dirty = !text(&git(&tree.tree, &["status", "--porcelain", "-uall"]).1).is_empty();
+    let dirty = !text(&git(&tree.tree, &["status", "--porcelain"]).1).is_empty();
     // no git directory named: no base to read, so its work cannot be told landed
     let Ok(dir) = tree_git_dir(&tree.tree) else {
         return false;

@@ -29,13 +29,28 @@ pub const STRIPPED: [&str; 14] = [
     l7r_gate_rustc_base::BUILD_CRITICAL,
 ];
 
+// `c` with none of its caller's builder settings (502 T28): a runner started from a builder's shell serves the recorded counts and the
+// pool's default tokens. Asked at the runner's start and its own replacement, so nothing it runs inherits them.
+pub fn no_builder_settings(c: &mut Command) {
+    for k in l7r_gate_rustc_base::BUILDER_COUNTS {
+        c.env_remove(k);
+    }
+    c.env_remove(l7r_gate_rustc_base::BUILD_TOKENS);
+}
+
 // The attempts' directory, in the lane's directory.
 pub const ATTEMPTS: &str = "attempts";
 
 // A command in the lane's tree, its environment as the module's doc says.
 #[must_use]
 pub fn in_tree(tree: &Path, args: &[&str], env: &[(&str, &str)]) -> Command {
-    let mut c = Command::new("make");
+    program_in(tree, Path::new("make"), args, env)
+}
+
+// [`in_tree`] of another program than `make` (501 T15: the tree's gate launcher).
+#[must_use]
+pub fn program_in(tree: &Path, program: &Path, args: &[&str], env: &[(&str, &str)]) -> Command {
+    let mut c = Command::new(program);
     c.args(args).current_dir(tree).stdin(Stdio::null());
     for k in STRIPPED {
         c.env_remove(k);

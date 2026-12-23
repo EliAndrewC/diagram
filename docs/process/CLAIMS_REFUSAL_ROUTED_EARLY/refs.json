@@ -63,10 +63,15 @@
     }
   ],
   "named_by": [
+    "docs/process/audits/citation-trials/502-T76.md",
+    "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-23/citation-trials/CLAIMS_REFUSAL_ROUTED_EARLY.md",
+    "docs/records/review-ledger/2026-12-61.md",
+    "docs/records/review-ledger/2026-12-62.md",
     "rust/gate/crates/claims/src/claims/flight.rs",
     "rust/gate/crates/claims/src/claims/flight/tests.rs",
     "rust/gate/crates/land_run/src/cheap.rs",
@@ -89,6 +94,10 @@
     },
     {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "specs/430-faster-landings/request.md"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
       "name": "specs/440-iteration-tooling-five/request.md"
     },
     {
@@ -98,6 +107,10 @@
     {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
       "name": "405 T50"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "417 T45"
     },
     {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
@@ -125,7 +138,15 @@
     },
     {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "449 T152"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
       "name": "449 T166"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "449 T184"
     },
     {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
@@ -185,6 +206,38 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.introduced_stops"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.owed_unchecked_stops"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.stop_names_cure"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.stopped_before_gate"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.unported_stops"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.wait_ends_at_once"
+    },
     {
       "file": "rust/gate/crates/claims/src/claims/flight.rs",
       "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"

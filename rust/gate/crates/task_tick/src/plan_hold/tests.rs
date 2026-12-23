@@ -1,5 +1,4 @@
-// A held feature's task (feature 449 T131, from `gates/plan_hold.py`): the hold read from the status paragraph, the engine task told
-// from the sure non-engine one, and `HOLD_OK`.
+// A held feature's task: the hold read from the status paragraph, the engine task told from the sure non-engine one, and `HOLD_OK`.
 
 use l7r_gate_core::ci::fixtures::put;
 

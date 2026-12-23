@@ -1,5 +1,4 @@
-// The field's water index (feature 444 T16 D5): cells of 64 ft, each segment filed in every cell it crosses, a box asked of the
-// cells it overlaps. Written from the derivation's Indexes.
+// The field's water index: cells of 64 ft, each segment filed in every cell it crosses, a box asked of the cells it overlaps.
 //
 // Research:
 //     the water index - NONE: plumbing, cells of 64 ft (the derivations' Indexes), each segment filed in every cell it crosses
@@ -23,12 +22,12 @@ pub struct Index {
     cells: HashMap<(i64, i64), Vec<usize>>,
     // The widest segment filed (feet), kept as each is filed so a query's reach is never a scan of every width.
     pub widest: f64,
-    // The cells examined and written, for the counters (D6).
+    // The cells examined and written, for the counted operations.
     pub touched: u64,
-    // The segments a query handed back to be tested, for the counters (D6).
+    // The segments a query handed back to be tested, for the counted operations.
     pub examined: u64,
-    // The geometric tests asked of what the queries handed back - the hem's water, lap and row-direction tests - for the
-    // counters (S5: the work counted where it happens, the work-budget audit at T16's landing).
+    // The geometric tests asked of what the queries handed back - the hem's water, lap and row-direction tests - for the counted
+    // operations.
     pub tests: u64,
 }
 
@@ -41,7 +40,7 @@ pub struct Index {
 pub struct Boxes {
     cells: HashMap<(i64, i64), Vec<usize>>,
     n: usize,
-    // The cells examined and written, and the boxes handed back, for the counters (D6).
+    // The cells examined and written, and the boxes handed back, for the counted operations.
     pub touched: u64,
     pub examined: u64,
 }
@@ -71,7 +70,7 @@ impl Boxes {
                 }
             }
         }
-        // each id the cells handed back is sorted and deduplicated: counted as it is handed back, not after (the audit, T16)
+        // each id the cells handed back is sorted and deduplicated: counted as it is handed back, not after
         self.examined += out.len() as u64;
         out.sort_unstable();
         out.dedup();
@@ -79,9 +78,9 @@ impl Boxes {
     }
 }
 
-// A ring's edges binned by band of y, `CELL_FT` deep, each edge in every band its y-range covers: a point's inside test casts
-// its ray only across the edges of its own band, the only ones it can cross (the hem's tests against the field's outline, which
-// walked the whole ring a point - the audit, T16). The same crossing rule as `geom::inside`, edge for edge, so the same answer.
+// A ring's edges binned by band of y, `CELL_FT` deep, each edge in every band its y-range covers: a point's inside test casts its
+// ray only across the edges of its own band, the only ones it can cross, where a walk would ask the whole ring of every point. The
+// same crossing rule as `geom::inside`, edge for edge, so the same answer.
 //
 // Research:
 //     the bands - NONE: plumbing, the water index's 64 ft cells
@@ -89,7 +88,7 @@ impl Boxes {
 pub struct Bands {
     edges: Vec<(Pt, Pt)>,
     by_band: HashMap<i64, Vec<usize>>,
-    // The edges a test crossed its ray against, for the counters (D6).
+    // The edges a test crossed its ray against, for the counted operations.
     pub tested: u64,
 }
 
@@ -104,7 +103,7 @@ impl Bands {
             out.edges.push((a, b));
             for band in cell_of(a.1.min(b.1))..=cell_of(a.1.max(b.1)) {
                 out.by_band.entry(band).or_default().push(id);
-                out.tested += 1; // each edge filed in each band it spans, counted with the bands' tests (the audit, T16)
+                out.tested += 1; // each edge filed in each band it spans, counted with the bands' tests
             }
         }
         out
@@ -211,7 +210,7 @@ impl Index {
                 }
             }
         }
-        // each id the cells handed back is sorted and deduplicated: counted as it is handed back, not after (the audit, T16)
+        // each id the cells handed back is sorted and deduplicated: counted as it is handed back, not after
         self.examined += out.len() as u64;
         out.sort_unstable();
         out.dedup();

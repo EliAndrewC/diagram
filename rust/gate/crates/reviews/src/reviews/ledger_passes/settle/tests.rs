@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 
 use super::super::super::tests::put;
 use super::super::tests::{as_pass, pass, world};
-use super::{distinct, load_passes, same_stat, settled, unanswered, Pass};
+use super::{distinct, load_passes, same_stat, settled, unanswered, Pass, Transcripts};
 
 fn passes(lines: &[String]) -> Vec<Pass> {
     lines.iter().map(|l| as_pass(l)).collect()
@@ -284,4 +284,35 @@ fn a_pass_whose_transcript_was_not_found_is_not_looked_up_again() {
     );
     let there = settled(&ps, &other, Some(&kept_file)).unwrap();
     assert_eq!(there[0]["wall"], json!("12 s"));
+}
+
+// 502 T83: every wave unit's transcript is found by one listing a run - the directory gone, the next ask is answered all the same - the
+// last run by path where two hold one id, and `any` takes a wave's before a hand-dispatched agent's.
+#[test]
+fn the_wave_transcripts_are_listed_once_a_run() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
+    let (_d, env) = world("settle-waves", &[]);
+    let root = Path::new(&env.home).join("waves");
+    for at in [
+        "p/s/subagents/workflows/wf_a/agent-w1.jsonl",
+        "p/s/subagents/workflows/wf_b/agent-w1.jsonl",
+        "p/s/subagents/workflows/wf_b/journal.jsonl",
+        "p/s/subagents/workflows/wf_b/agent-w2.meta.json",
+        "p/s/subagents/agent-w1.jsonl",
+        "p/s/subagents/agent-h1.jsonl",
+    ] {
+        put(&root, at, "");
+    }
+    let mut index = Transcripts::new(&root);
+    let last = root.join("p/s/subagents/workflows/wf_b/agent-w1.jsonl");
+    assert_eq!(index.wave("w1"), Some(last.clone()));
+    assert_eq!(index.wave("w2"), None);
+    assert_eq!(index.any("w1"), Some(last.clone()));
+    assert_eq!(
+        index.any("h1"),
+        Some(root.join("p/s/subagents/agent-h1.jsonl"))
+    );
+    assert_eq!(index.any(""), None);
+    std::fs::remove_dir_all(&root).unwrap();
+    assert_eq!(index.wave("w1"), Some(last));
 }

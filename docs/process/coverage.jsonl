@@ -236,3 +236,4 @@
 {"id": "RN-236", "source": "docs/process/reviewer-notes.md", "anchor": "A code comment says why, never history or what the code does, and something checks it stays so", "status": "UNCOVERED", "returns": []}
 {"id": "RN-237", "source": "docs/process/reviewer-notes.md", "anchor": "As much in parallel as possible: only the action measured to be the problem is throttled, never the workers", "status": "UNCOVERED", "returns": []}
 {"id": "RN-238", "source": "docs/process/reviewer-notes.md", "anchor": "A run far past its usual time fires an alarm by itself, the watcher itself watched, and the answer is a cause", "status": "UNCOVERED", "returns": []}
+{"id": "RN-239", "source": "docs/process/reviewer-notes.md", "anchor": "Work the GM names as critical is worked first and lands first, held by a tool and not by a session's word", "status": "UNCOVERED", "returns": []}

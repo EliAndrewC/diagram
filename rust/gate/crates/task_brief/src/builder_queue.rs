@@ -559,7 +559,7 @@ fn boxes(p: &Pool, dir: &Path) -> (String, String) {
             &l7r_records::features::tasks::done_text_at(
                 &p.clone,
                 crate::builder_brief::STAGING,
-                &spec,
+                &name,
             ),
         );
     }

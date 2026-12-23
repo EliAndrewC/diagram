@@ -312,6 +312,16 @@ fn an_edit_of_its_own_plan_section_passes_and_a_code_edit_is_refused() {
         let want = no(&format!("an Edit of {}", file.display()));
         assert_eq!(edit(file, old), want, "{} {old:?}", file.display());
     }
+    // the feature moved to the new layout (498 T05): its plan and its part are its own still, another's is not
+    let open = tree.join("specs/open/features");
+    std::fs::create_dir_all(&open).unwrap();
+    for f in ["497-x", "498-y"] {
+        std::fs::rename(tree.join("specs").join(f), open.join(f)).unwrap();
+    }
+    assert!(allowed(&edit(&open.join("497-x/plan.md"), "my words")));
+    let part = open.join("497-x/plan/26-t81-to-t83.md");
+    assert!(allowed(&edit(&part, "stub words")));
+    assert!(!allowed(&edit(&open.join("498-y/plan.md"), "stub words")));
     assert!(super::plan::Own::of("no marker\nSTOP POINT (fix): x").is_none());
     assert_eq!(own.tasks, ["T82", "T84"]);
 }

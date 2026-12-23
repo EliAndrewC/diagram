@@ -349,16 +349,17 @@ pub(super) fn open_elsewhere(starts: &Path, feature: &str, numbers: &[u64]) -> V
     );
     // the coordinator's tree, the layout resolver's word on the git directory holding `starts` (463 T023): today the common
     // directory's parent, the clone; in the develop branch layout the registry's coordinator's tree, never the main checkout
-    let specs = Layout::from_common(starts.parent().unwrap_or(Path::new("")))
-        .coordinator()
-        .join("specs");
+    let tree = Layout::from_common(starts.parent().unwrap_or(Path::new(""))).coordinator();
     let id = |f: &str| f.split('-').next().unwrap_or_default().to_owned();
     let ours = |f: &str| id(f) == id(feature);
-    let dirs = children(&specs);
+    let dirs: Vec<(PathBuf, String)> = l7r_records::features::spec_dir::all(&tree)
+        .into_iter()
+        .map(|d| (d.clone(), l7r_records::features::spec_dir::name(&d)))
+        .collect();
     let open: Vec<u64> = dirs
         .iter()
-        .filter(|(_, name, _)| !ours(name))
-        .flat_map(|(d, _, _)| {
+        .filter(|(_, name)| !ours(name))
+        .flat_map(|(d, _)| {
             // GUARD_EDIT_OK: 477 T330 the open boxes read whole, a rolled-over tasks.md's parts too
             [
                 l7r_records::features::tasks::open_text(d).unwrap_or_default(),
@@ -369,8 +370,8 @@ pub(super) fn open_elsewhere(starts: &Path, feature: &str, numbers: &[u64]) -> V
         .collect();
     let unreadable = |f: &str| {
         dirs.iter()
-            .find(|(_, name, _)| id(name) == id(f))
-            .is_none_or(|(d, _, _)| !d.join("tasks.md").is_file())
+            .find(|(_, name)| id(name) == id(f))
+            .is_none_or(|(d, _)| !d.join("tasks.md").is_file())
     };
     numbers
         .iter()
