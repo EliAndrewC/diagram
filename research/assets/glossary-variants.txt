@@ -1714,6 +1714,7 @@ furo	furo
 furze	furze
 fuse	fuse
 fusekoshi	inverted siphon
+fustian	fustian
 fusuma	fusuma
 futanoki	double-layer eave
 futatsu-takara	Futatsuho
@@ -1975,6 +1976,7 @@ guilders	guilder
 guinea	guinea
 guineas	guinea
 gulou	gulou
+gum arabic	gum arabic
 gun bugyo	gun-bugyo
 gun-bugyo	gun-bugyo
 gun-dai	gundai
