@@ -42,9 +42,8 @@
   `rust/guard/run_state/src/guards/agent_stall_hooks.rs`). With that cut, 17 prompts still took 1.0 s or more from 2026-12-20 to
   2026-12-21 (501 T20), and 263 stale transcripts were read again at every prompt
   (`specs/501-lane-builder-followups-8/archive/plan-done/013-T20-T20.md`).
-- **Taken**: `moved_alone_read`. The read starts at 4 KiB and each further step doubles, up to 64 KiB a step, until the last line
-  is whole (477 T303: a median of 0.134 s down to 0.061 s, in
-  `specs/477-lane-builder-followups/archive/plan-done/069-T303-T303.md`). A type once read is kept until its file moves (501 T20).
+- **Taken**: `moved_alone_read`, its growing read (477 T303) and its kept types (501 T20), as `why.md` gives them. The growing read
+  took the median from 0.134 s to 0.061 s (`specs/477-lane-builder-followups/archive/plan-done/069-T303-T303.md`).
 - **Rejected**: the fixed step, since the last lines measured on 2026-12-09 were 2.1 KB at the median and 26.6 KB at most (the same
   plan of 477 T303).
 - **Reopens**: the guard's own reading, not a stalled machine, taking a prompt past 1 s.
@@ -60,3 +59,10 @@
   taken as a task of its own: over 2% of tasks, a bound from above, since the guard log names no task (a GUESS).
 - **Measurements**:
   - 2026-12-22T22-13-47Z: 13 reports of 13 agents since 2026-11-22; the 2 whose transcripts are kept wrote nothing more.
+
+## Where the code and the text disagreed at the close-out (502 T59, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `scan` in `agent_stall_hooks.rs` (502 T62): `std::fs::read_dir(dir)` lists the `subagents` directory alone and never the directories below it.
+- **Taken**: the text stands, decided before the conversion ("A background agent whose transcript ends on a tool result, unchanged for 5 minutes, is reported at the session's next prompt"), and the code is to follow, filed as 502 T62.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a stalled agent launched by a workflow is reported neither at a prompt nor by the watch, so the session goes on waiting for it.
+- **Reopens**: a workflow is found to tell the session itself of each of its agents that hangs, so a report at the prompt only repeats a stall already announced (502 T62).
