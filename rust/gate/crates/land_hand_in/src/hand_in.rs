@@ -491,19 +491,12 @@ impl Hand<'_> {
         self.ruled(&list)
     }
 
-    // A hand-in that moves `staging` waits its turn before it reads the base; one that only brings the work there needs none. One
-    // that builds its own tools waits only before its swap ([`Hand::waited`]): its build, its checks and its commit are made while
-    // the others go on, and in its turn the commit is carried onto the tip that stands, as after a lost swap. Otherwise a long
-    // build at the head of the line would hold up every hand-in behind it.
+    // A hand-in that moves `staging` waits its turn only before its swap ([`Hand::waited`]); one that only brings the work there needs
+    // none. Its apply, its checks and its commit are made while the others go on, and in its turn the commit is carried onto the tip
+    // that stands, as after a lost swap: nobody waits out another's checks (516 T01; the GM, 2026-12-23: "I'm not sure why a handin
+    // has to wait in line behind another handin").
     fn wait(&mut self) {
-        if staged::onto(self.f, self.knob) && !self.named.bring {
-            // the work uncommitted on HEAD, a fresh hand-in's or a resume's
-            let work = wording::against(&self.tree, "HEAD");
-            self.late = true;
-            if !own_check::writer_changed(&self.tree, &work, "HEAD") {
-                self.waited();
-            }
-        }
+        self.late = staged::onto(self.f, self.knob) && !self.named.bring;
     }
 
     // The turn [`Hand::wait`] put off, taken; none where it stands taken.

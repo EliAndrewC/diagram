@@ -1,15 +1,12 @@
-// Hand-ins take turns at the last step. A hand-in onto `staging` reads its tip, applies the work there, checks it and moves `staging`,
-// which takes a minute at the median and can take ten. Several at once would each send the others back to start again. So one at a time
-// does those steps, from the reading of the tip to the won swap, and the others wait in the order they came. A hand-in that stops, at a
-// conflict or a refusal, ends its turn as its process ends, so a builder resolving one holds nobody up.
+// Hand-ins take turns at the last step alone: the swap that moves `staging`, and the carry of the work's commit onto the tip that
+// stands then. Several swapping at once would each send the others back to carry again. Each applies its work, checks it and commits
+// it before its turn, while the others go on (`Hand::wait` in `hand_in.rs`), so nobody waits out another's checks or its compile. A
+// hand-in that stops, at a conflict or a refusal, ends its turn as its process ends, so a builder resolving one holds nobody up.
 //
 // The line is a directory of tickets, `<git common dir>/l7r-hand-in-turn/<n>`, each locked (`flock`) by its hand-in while it runs. A
 // new hand-in takes the number past the highest, under the directory's own lock, and waits for each lower ticket's lock in turn. A
 // hand-in that was killed holds no lock, so its ticket stops nobody. A number below a standing ticket is never given again, so a
 // waiter's open tickets are always those that came before it.
-//
-// A hand-in that builds its own tools takes its ticket only once they are built and its work is a commit, and reads the tip again in
-// its turn (`Hand::wait` in `hand_in.rs`), so that a compile, and the wait for a place to compile, stand in nobody's way.
 //
 // The turn saves work and guards nothing: `staging` still moves by the swap alone (`branches::advance`). So a hand-in that has waited
 // [`TURN_WAIT_S`], or whose ticket could not be made, says so and goes on without a turn, at worst losing a swap.
