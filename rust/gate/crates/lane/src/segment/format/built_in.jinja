@@ -42,3 +42,5 @@
   {% if validation_stuck %}({{ stuck(validation_stuck, validation_stuck_repair, validation_stuck_state) }}){% endif %}
   {% if validation_rebuilding %}(rebuilding tools{{ since(validation_rebuilding_since) }}){% endif %}
 {% endif %}
+{% if watchdog_down %}· watchdog down since {{ watchdog_down }}{% endif %}
+{% if watchdog_stopped %}· watchdog stopped on purpose since {{ watchdog_stopped }}{% endif %}

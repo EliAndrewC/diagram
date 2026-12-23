@@ -65,7 +65,14 @@ fn briefed_after(w: &World, last: &str) -> String {
         let mut c = Command::new("bash");
         c.arg(&own).args(["builder-checks", crates]);
         c.current_dir(&w.tree).env("MAKEFILES", &rules);
-        for name in ["MAKEFLAGS", "MAKELEVEL", "GIT_DIR", "GIT_WORK_TREE"] {
+        for name in [
+            "MAKEFLAGS",
+            "MAKELEVEL",
+            "GIT_DIR",
+            "GIT_WORK_TREE",
+            // a hook's gate query's own, which a session started under one hands its builder (502 T36)
+            "L7R_GATE_NO_BUILD",
+        ] {
             c.env_remove(name);
         }
         // every knob `last-run.sh` reads (its `knobs`), whoever runs the test: a batch gate sets some (lane-626), and a builder the

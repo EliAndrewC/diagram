@@ -1,7 +1,6 @@
-// Taking a page apart: the assembly's inverse (`record/split.py`, feature 258; ported by feature 449 T144). A heading inside an HTML
-// comment is not a section (`SOURCES.html` once held two whole `<h2>` groups in a comment), and a heading is recognized wherever it stands
-// on its line. Offsets here are BYTE offsets into the text, where the Python's were characters; a message that names one names the
-// character offset, as the Python's did.
+// Taking a page apart: the assembly's inverse. A heading inside an HTML comment is not a section, since a page may hold whole `<h2>`
+// groups commented out, and a heading is recognized wherever it stands on its line. Offsets here are BYTE offsets into the text; a
+// message that names one names the character offset.
 
 use std::sync::LazyLock;
 
@@ -50,7 +49,7 @@ pub fn comments(html: &str) -> Vec<(usize, usize)> {
         .collect()
 }
 
-// Is the byte at `at` the start of a word character, as `re`'s `\b` reads one?
+// Does a letter, a number or `_` stand at the byte `at`? After `<h2` it means a longer tag name, not a heading.
 fn word_at(html: &str, at: usize) -> bool {
     html[at..]
         .chars()
@@ -58,8 +57,8 @@ fn word_at(html: &str, at: usize) -> bool {
         .is_some_and(|c| c.is_alphanumeric() || c == '_')
 }
 
-// Where every `<hN` that opens a real section starts: not one inside a comment, wherever it sits on its line. By bisection over the
-// comments' starts (feature 383: comments never overlap, so only the last to open at or before a heading can hide it).
+// Where every `<hN` that opens a real section starts: not one inside a comment, wherever it sits on its line. The comment is found by
+// bisection over the comments' starts: comments never overlap, so only the last to open at or before a heading can hide it.
 #[must_use]
 pub fn headings(html: &str, level: usize) -> Vec<usize> {
     let hidden = comments(html);
@@ -78,7 +77,7 @@ pub fn headings(html: &str, level: usize) -> Vec<usize> {
 // The id of the heading opening at `at`; a heading without one is refused, never given a made-up name.
 //
 // # Errors
-// No `>` closes the tag (Python's `str.index`), or the tag carries no id.
+// No `>` closes the tag, or the tag carries no id.
 pub fn heading_id(html: &str, at: usize) -> Result<String> {
     let tag_end = html[at..]
         .find('>')
@@ -153,9 +152,9 @@ fn section(html: &str, start: usize, stop: usize, entry_level: Option<usize>) ->
     })
 }
 
-// Where the closing run begins (`_TAIL.search`, its `$` matching at the end or before a final newline): the closing tags, ended by at
-// most two newlines, and before them the citations pointer opened at the earliest place a `</section>` just before the tags can close.
-// Refused rather than guessed.
+// Where the closing run of a page begins: the closing tags, followed by at most two newlines, and before them the citations pointer where
+// there is one: where a `</section>` stands just before the tags and a citations section opens somewhere before it, the pointer begins at
+// the first such opening. A page without those closing tags is refused rather than guessed at.
 fn tail_start(html: &str) -> Result<usize> {
     let refused = || {
         Error::new(

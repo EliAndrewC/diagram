@@ -46,6 +46,10 @@
 //   lock with no batch formed (470 T156, [`tree_hold`]: the lane runner bringing its tree and building its tools before that line,
 //   its restart on a new build among them), since the hold's start - `validation: 5 queued (rebuilding tools since 8:22)`.
 //
+// THE WATCHDOG DOWN (502 T36): `watchdog down since H:MM` ends the line while the coordinator's watchdog has been down over ten minutes
+// with a runner of the lane alive (`l7r_lane::lane_wake::watchdog::down`, the stall watchdog's own reading): nothing would say a stuck
+// run then. Where a `make watchdog-stop` stands it reads `watchdog stopped on purpose since H:MM`, the stop's own time.
+//
 // EACH THING IS SAID ONCE (489 T87; the GM 2026-12-18: "I don't want to see the same information represented in two places"): what
 // a stage's phrase says is left out of the rest of the line ([`Said`]) - the mark of a repair the stuck phrase reads `r<n> running`
 // and of the fix-up the open batch's state names, the mark standing for a builder no phrase names; and the correctness tier's
@@ -235,6 +239,17 @@ fn fields(common: &Path, cwd: &Path) -> Fields {
         if let Some(r) = waits {
             f.set("main_waits_repair", r.id);
             f.set("main_waits_state", r.state);
+        }
+    }
+    // 502 T36: the coordinator's watchdog down while the lane runs, since when
+    let caps = l7r_base::soft_cap::cap_dir(&l7r_base::env::opt);
+    let down = l7r_lane::lane_wake::watchdog::down(common, hold::now(), caps.as_deref());
+    if let Some(d) = down {
+        let (name, t) = d.stop.map_or(("watchdog_down", d.since), |(_, at)| {
+            ("watchdog_stopped", at)
+        });
+        if let Some(at) = clock(&crate::watchdog::stamp(t), None) {
+            f.set(name, at);
         }
     }
     // the head last: its marks leave out the builders the phrases name

@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::{answer, cli, coordinator_tree, stand_by, GATE_VAR, STANDBY_VAR};
+use super::{answer, cli, coordinator_tree, killed, stand_by, GATE_VAR, STANDBY_VAR};
 use l7r_base::tempdir::TempDir;
 
 // A clone whose pool registry holds its own directory `c` as the coordinator's tree, and a builder's `b1` beside it.
@@ -95,10 +95,15 @@ fn the_coordinator_s_start_runs_the_watchdog_once_by_its_lock() {
     // a builder's session starts none
     assert_eq!(cli(&start(&builder).to_string()).code, 0);
     // nor does a child session (`claude -p --agent builder`, 500 T29), even in the coordinator's tree
-    l7r_base::env::set(l7r_lane::lane_wake::agent::CHILD_ENV, "1");
+    let builder = l7r_lane::lane_wake::agent::testkit::hook(true);
     let child = cli(&start(&coord).to_string());
-    l7r_base::env::unset(l7r_lane::lane_wake::agent::CHILD_ENV);
+    drop(builder);
     assert_eq!(child.code, 0, "{child:?}");
+    // 502 T36: the coordinator's own hook carries the same variable, and starts it: read from the hook, none started for 28.8 hours
+    let main = l7r_lane::lane_wake::agent::testkit::hook(false);
+    let own = cli(&start(&coord).to_string());
+    drop(main);
+    assert_eq!(own.stderr, want, "{own:?}");
     // one runs already (its lock held past the stand-by's bound, 477 T569): none started
     l7r_base::env::set(STANDBY_VAR, "0.2");
     let lock = coord.join(".git").join(l7r_base::names::LANE_DIR);
@@ -212,6 +217,56 @@ fn the_stand_by_restarts_only_a_watchdog_that_ended_on_a_wake() {
     assert!(began.elapsed() >= std::time::Duration::from_millis(300));
     drop(held);
     assert!(stand_by(&common, 0.3));
+}
+
+// 502 T36: a watchdog killed - itself, or under its launcher - is started again by the entry that ran it, and the session woken by
+// the next one's wake; one something kills each time is started three times more and left.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_killed_watchdog_is_started_again_and_its_wake_reaches_the_session() {
+    assert!(killed(None) && killed(Some(137)) && killed(Some(143)));
+    assert!(!killed(Some(0)) && !killed(Some(2)) && !killed(Some(1)));
+    let (dir, coord, _builder) = world("killed");
+    let gate = dir.path().join("gate.sh");
+    l7r_base::testkit::write_executable(
+        &gate,
+        "#!/bin/sh\necho x >> \"$PWD/runs\"\n[ $(wc -l < \"$PWD/runs\") -gt 1 ] || kill -9 $$\necho \"watchdog: up again\"\n",
+    );
+    l7r_base::env::set(GATE_VAR, &gate);
+    let said = cli(&start(&coord).to_string());
+    assert_eq!(
+        (said.code, said.stderr.as_str()),
+        (2, "watchdog: up again\n")
+    );
+    std::fs::remove_file(coord.join("runs")).unwrap();
+    l7r_base::testkit::write_executable(&gate, "#!/bin/sh\necho x >> \"$PWD/runs\"\nexit 137\n");
+    let said = cli(&start(&coord).to_string());
+    l7r_base::env::unset(GATE_VAR);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    let runs = std::fs::read_to_string(coord.join("runs")).unwrap();
+    assert_eq!(runs.lines().count(), 4);
+}
+
+// 502 T36: the stand-in the stall watchdog started holds the lock and wakes no one, so a turn end starts the session's own beside it.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_stand_in_s_lock_holds_no_start() {
+    let (dir, coord, _builder) = world("stand-in");
+    let gate = dir.path().join("gate.sh");
+    stub(&gate);
+    l7r_base::env::set(GATE_VAR, &gate);
+    l7r_base::env::set(STANDBY_VAR, "0.2");
+    let lane = l7r_base::names::lane_dir(&coord.join(".git"));
+    let _held = l7r_base::tool::flock_within(&lane.join(l7r_lane::lane_wake::WATCHDOG_LOCK), 5.0)
+        .unwrap()
+        .unwrap();
+    let log = lane.join("watchdog.jsonl");
+    std::fs::write(&log, "{\"event\":\"start\",\"unattended\":true}\n").unwrap();
+    assert_eq!(cli(&start(&coord).to_string()).code, 2);
+    std::fs::write(&log, "{\"event\":\"start\"}\n").unwrap();
+    assert_eq!(cli(&start(&coord).to_string()).code, 0);
+    l7r_base::env::unset(GATE_VAR);
+    l7r_base::env::unset(STANDBY_VAR);
 }
 
 // GUARD_EDIT_OK: feature 477 T597 - a recorded stop held across turn ends, its case

@@ -1,7 +1,7 @@
-// The registry's source tags and the sections they group the works into (`record/source_tags.py`, feature 305; ported by feature 449
-// T144). Every keyed work states `<!-- tags: period=...; region=...; kind=... -->` on its entry's last line, the first value of a facet
-// primary; `research/source-tags.json` holds every value with its label and its standard explanation, `research/source-sections.json`
-// the sections in order, each with a rule over a work's primary tags. The GM's own campaign notes are canon: no tags, one fixed label.
+// The registry's source tags and the sections they group the works into. Every keyed work states
+// `<!-- tags: period=...; region=...; kind=... -->` on its entry's last line, the first value of a facet primary.
+// `research/source-tags.json` holds every value with its label and its standard explanation, and `research/source-sections.json` the
+// sections in order, each with a rule over a work's primary tags. The GM's own campaign notes are canon: no tags, one fixed label.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::Path;
@@ -24,7 +24,7 @@ pub static MARKER: LazyLock<Regex> = LazyLock::new(|| re(r"\n?<!-- tags: (.*?) -
 // A section id's prefix, so no section heading can collide with a registry key in the one-page record.
 pub const SECTION_PREFIX: &str = "works-";
 static ID: LazyLock<Regex> = LazyLock::new(|| re(r"^[a-z0-9][a-z0-9-]*\n?\z"));
-// The markers of the vocabulary block derived into the `source-applicability` contract (spec FR-012).
+// The markers of the vocabulary block derived into the `source-applicability` contract.
 pub const CONTRACT_OPEN: &str = "<!-- source-tags: DERIVED by make source-tags-contract from research/source-tags.json - edit the vocabulary, never here -->";
 pub const CONTRACT_CLOSE: &str = "<!-- /source-tags -->";
 
@@ -94,7 +94,7 @@ impl Vocabulary {
             .map_or(&[], |(_, l)| l.as_slice())
     }
 
-    // A facet's values by id (`known`).
+    // A facet's values, each with its id.
     #[must_use]
     pub fn known(&self, facet: &str) -> Vec<(String, Label)> {
         // the loader refused a value declared twice, so each id is here once
@@ -127,8 +127,7 @@ pub struct Section {
 }
 
 fn read_json(record_dir: &Path, name: &str) -> Result<Value> {
-    // a file that is there but not UTF-8 is the Python's `UnicodeDecodeError`, which its `except OSError` lets through - never
-    // "missing" (feature 449 T145: the differential's broken-vocabulary case under `make reserve TAGS=`)
+    // a file that is there but not UTF-8 is refused as that, since `crate::read` gives nothing for it and it would be called missing
     if let Ok(bytes) = std::fs::read(record_dir.join(name)) {
         if let Err(e) = String::from_utf8(bytes) {
             return Err(Error::new("UnicodeDecodeError", e.to_string()));
@@ -203,7 +202,7 @@ pub fn load_vocabulary(record_dir: &Path) -> Result<Vocabulary> {
     Ok(Vocabulary { facets, canon })
 }
 
-// What Python iterates of a value: a list's items, a dict's keys, a string's characters.
+// A value read as a list: a list's items, an object's keys, a string's characters.
 fn listed(v: &Value) -> Result<Vec<Value>> {
     match v {
         Value::Array(rows) => Ok(rows.clone()),
@@ -485,13 +484,14 @@ pub fn synced_contract(text: &str, vocab: &Vocabulary) -> Result<String> {
     }
 }
 
-// The id of one kind's run inside a section (feature 307).
+// The id of one kind's run inside a section.
 #[must_use]
 pub fn kind_anchor(section: &Section, kind: &Label) -> String {
     format!("{}-{}", section.id, kind.id)
 }
 
-// A kind's heading inside a section's run of works, its explanation the heading's tooltip; `prefix` scopes its id (feature 312).
+// A kind's heading inside a section's run of works, its explanation the heading's tooltip. `prefix` goes before its id, so that the same
+// section and kind among the uncited sources has an id of its own.
 #[must_use]
 pub fn kind_heading(section: &Section, kind: &Label, level: usize, prefix: &str) -> String {
     format!(
@@ -513,8 +513,8 @@ pub struct Catalog {
     // key to its section's id.
     pub section: Vec<(String, String)>,
     pub errors: Vec<String>,
-    // Where each key's tags and section stand in the two lists: the site asks them once a work a page, and a scan of 2,900 entries a
-    // question made the build's registry pages quadratic (feature 449 T148, the site's port measured against the Python's dicts).
+    // Where each key's tags and section stand in the two lists. The site asks for them for every work, and a scan of the thousands of
+    // entries each time would make the build of the registry's pages quadratic.
     at: HashMap<String, usize>,
 }
 

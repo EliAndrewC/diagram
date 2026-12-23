@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 use super::modals::MODALS;
 use super::owed::ENTRY_READS;
-use super::repo::{cat_blobs, git, universal, Fail};
+use super::repo::{cat_blobs, git, git_show, universal, Fail};
 use super::units::{QUESTIONS, SOURCE_DIRS};
 
 // The revisions the families diff against, each asked once and only when needed: HEAD and the merge base of it with
@@ -310,6 +310,31 @@ impl Delta {
         filtered(&self.tree(rev).listing, specs)
     }
 
+    // Every path under [`Self::WATCHED`] that `head` (None: the working tree) may hold otherwise than `rev`: the diff's, a rename by
+    // both its names, and in the tree those git does not compare; None where git said neither, so nothing is called unchanged.
+    pub fn moved(&mut self, rev: &str, head: Option<&str>) -> Option<HashSet<String>> {
+        let mut moved: HashSet<String> = self
+            .status(rev, head)
+            .ok()?
+            .lines()
+            .map(|l| l.split_once('\t').map_or(l, |p| p.1).to_owned())
+            .collect();
+        if head.is_none() {
+            moved.extend(self.flagged()?.iter().cloned());
+        }
+        Some(moved)
+    }
+
+    // What reads a file `rev` and the working tree hold alike, for a reader that lets each text go (511 T04): the tree's copy, or the
+    // blob where the copy cannot stand for it ([`unchanged`]).
+    pub fn alike(&self, rev: &str) -> impl Fn(&str) -> String + Sync {
+        let (root, rev) = (self.root.clone(), rev.to_owned());
+        move |name| {
+            unchanged(&root.join(name))
+                .unwrap_or_else(|| git_show(&root, &rev, name).unwrap_or_default())
+        }
+    }
+
     // Reads the files `names` at `rev` not read yet, by one `git cat-file --batch`: a caller about to ask for several
     // families' files names them all here first. A file `rev` lists that the working tree holds unchanged (no line of
     // the cached diff of `rev` against the tree names it, nor does `ls-files -v` flag it) is read from the tree instead,
@@ -325,16 +350,7 @@ impl Delta {
             return;
         }
         let root = self.root.clone();
-        let moved: Option<HashSet<String>> = self.status(rev, None).ok().map(|status| {
-            status
-                .lines()
-                .map(|l| l.split_once('\t').map_or(l, |p| p.1).to_owned())
-                .collect()
-        });
-        let moved = moved.and_then(|mut moved| {
-            moved.extend(self.flagged()?.iter().cloned());
-            Some(moved)
-        });
+        let moved = self.moved(rev, None);
         let tree = self.tree(rev);
         let listed: HashSet<&str> = tree.listing.lines().collect();
         let mut seen = HashSet::new();

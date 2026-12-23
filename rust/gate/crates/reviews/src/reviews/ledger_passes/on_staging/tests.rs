@@ -1,4 +1,4 @@
-// 486 T09: a landing's refusal reads `staging`'s rows beside its own; the session's push does not.
+// A landing's refusal reads `staging`'s rows beside its own; the session's push does not.
 
 use serde_json::json;
 
@@ -21,9 +21,9 @@ fn a_row_filed_onto_staging_answers_a_landing_s_refusal_and_not_the_session_s_pu
     )];
     let (_d, env) = world("on-staging", &log);
     let landing = args(&[&L[..], &["--refuse", "--landing", "449-x", "--tasks", "T5"]].concat());
-    // no `staging`: the landing's refusal as before
+    // no `staging`: the landing refuses on its own ledger
     assert_eq!(cli(&landing, &env).code, 1);
-    // the row filed onto `staging` (`land`'s `rows_filed.rs`), the landing's own ledger still without it
+    // the row stands on `staging`, the landing's own ledger still without it
     put(
         &env.cwd,
         "docs/records/review-ledger/2026-11.md",

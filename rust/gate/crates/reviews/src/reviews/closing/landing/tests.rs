@@ -1,7 +1,6 @@
-// A fix's state read from its tracked rows (486 T16, plan D8): a pending row done where its task is ticked in the tree read, the
-// first pass's hold carrying a fix pending on a task it ticks and naming one pending elsewhere, and the clone's held homes. The
-// flow - the hand-in's done row on `staging`, `develop` and main, and the eject that reopens it - is the `lane` crate's flow case
-// `flow/tests/fix.rs`.
+// A fix's state read from its tracked rows: a pending row is done where its task is ticked in the tree read, the hold on a tick lets
+// pass a fix pending on a task it ticks and names one pending elsewhere, and the feature directories the coordinator's tree alone
+// holds. The whole flow, from the hand-in's done row to the eject that reopens it, is the `lane` crate's flow case `flow/tests/fix.rs`.
 
 use std::path::{Path, PathBuf};
 
@@ -38,7 +37,7 @@ fn clone(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
     root
 }
 
-// A pending row of `trigger` on `task` (`<feature> <task>`), as `make arbiter-fix-done LANDING=` writes it (486 T11).
+// A pending row of `trigger` on `task` (`<feature> <task>`), as `make arbiter-fix-done LANDING=` writes it.
 fn pending_row(trigger: &str, task: &str) -> Value {
     json!({"fix_of": trigger, "status": "pending", "note": format!("{trigger} built"), "test": "tests/t.sh", "task": task, "utc": "now"})
 }
@@ -84,9 +83,8 @@ fn a_row_s_task_is_found_by_its_feature_s_number_or_name() {
     assert_eq!(task_of(&json!({}), &root), None);
 }
 
-// RED FIRST (486 T16, plan D8): a fix PENDING on a task ticked in the tree read is done there - the hand-in that ticked the task
-// carries the fix (486 T05) - so neither the open fixes nor the closing check's hold name it; one pending on a task still open is
-// open. On T11's code the pending row was no state at all: the fix read open until a landing settled the git directory's entry.
+// A fix pending on a task ticked in the tree read is done there, since the hand-in that ticked the task carries the fix: neither the
+// open fixes nor the closing check's hold name it. One pending on a task still open is open.
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
 #[test]
 fn a_fix_pending_on_a_task_ticked_in_the_tree_is_done_there() {
@@ -117,10 +115,9 @@ fn a_fix_pending_on_a_task_ticked_in_the_tree_is_done_there() {
     assert_eq!(open_fixes(&loose).len(), 1);
 }
 
-// 477 T196 (lane-327, 2026-12-08: 484 T25-T27 and T29 refused for `ask:r376-t24-unrevertable`, made and pending on 477 T187): a fix
-// open here and pending on a task the tick does not carry is named with that task, and [`waiting`] returns its row; where every
-// fix the hold names is so, the hold tells no one to make it. One pending on a task the tick carries, of any feature (468 T167),
-// is carried and named by neither.
+// A fix open here and pending on a task the tick does not carry is named with that task, and [`waiting`] returns its row. Where every
+// fix the hold names is so, the hold tells no one to make it. One pending on a task the tick carries, of any feature, is named by
+// neither.
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
 #[test]
 fn a_fix_pending_on_a_task_the_tick_lacks_is_named_with_that_task_and_nothing_is_asked_made() {
@@ -151,8 +148,8 @@ fn a_fix_pending_on_a_task_the_tick_lacks_is_named_with_that_task_and_nothing_is
     assert!(waiting(&a, &root, &with, &[]).is_empty());
 }
 
-// 477 T254: the clone's feature directories a pool tree lacks (one `make file-staged` held back) are its held homes; the clone
-// itself has none.
+// The feature directories of the coordinator's tree that a pool tree lacks (one `make file-staged` held back) are its held homes; the
+// coordinator's tree itself has none.
 #[test]
 fn the_clone_s_directories_a_tree_lacks_are_its_held_homes() {
     let root = clone("landing-held-home");
@@ -169,8 +166,8 @@ fn the_clone_s_directories_a_tree_lacks_are_its_held_homes() {
     assert!(held_homes(&root).is_empty());
 }
 
-// 489 T27 (plan D10 (b)): a fix row naming a task the map moved is read as the task it moved to, in its new feature's directory,
-// its old one gone.
+// A fix row naming a task that was moved to another feature is read as the task it moved to, in its new feature's directory, its old
+// one gone.
 #[test]
 fn a_row_naming_a_moved_task_is_read_as_its_new_reference() {
     let root = clone("landing-task-moved");
@@ -194,8 +191,8 @@ fn a_row_naming_a_moved_task_is_read_as_its_new_reference() {
     assert_eq!(at("301 T1"), None);
 }
 
-// 494 T75: a fix whose own task a builder's tree holds leaves the feature's other ticks alone; it holds them again once no one works
-// it, and the feature's closing throughout.
+// A fix whose own task a builder's tree holds leaves the feature's other ticks alone. It holds them again once no one works it, and
+// holds the feature's closing throughout.
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
 #[test]
 fn a_fix_whose_task_is_worked_holds_no_other_tick() {

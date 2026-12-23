@@ -1,5 +1,3 @@
-// Source tags and the works sections (feature 449 T144; each expected value `source_tags.py`'s on the same record, 2026-11-16).
-
 use std::collections::BTreeSet;
 
 use super::{
@@ -8,7 +6,7 @@ use super::{
 };
 use crate::fixture::{put, record};
 
-// Each broken file and the refusal the Python gave; a "not JSON (" refusal quotes the parser.
+// Each broken file and the refusal it gets; a "not JSON (" refusal goes on to quote the parser, so only its opening is held.
 const CASES: &[(&str, Option<&str>, &str)] = &[
     ("source-tags.json", None, "SourceTagError: source-tags.json: missing - the record's source vocabulary is a file, and the build will not invent it"),
     ("source-tags.json", Some("x"), "SourceTagError: source-tags.json: not JSON ("),
@@ -55,7 +53,7 @@ fn every_broken_file_is_refused_as_the_python_refused_it() {
             );
         assert_eq!(got, *want, "{rel} {text:?}");
     }
-    // a vocabulary that is there but not UTF-8 is raised, as the Python's `json.load` raised it, never "missing" (feature 449 T145)
+    // a vocabulary that is there but not UTF-8 is refused as that, never as "missing"
     let dir = record();
     std::fs::write(dir.join("source-tags.json"), [0xff]).unwrap();
     assert_eq!(

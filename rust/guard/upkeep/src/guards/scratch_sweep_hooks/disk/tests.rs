@@ -620,3 +620,20 @@ fn a_tree_the_registry_names_free_is_never_named_as_scratch() {
     assert!(named.contains(&want), "{named}");
     assert!(!named.contains("/.worktrees/b1"), "{named}");
 }
+
+// A filing's standing tree (511 T29) stays for the next filing, so a landing's list never tells its reader to remove it; another scratch
+// worktree in the same git directory is still named.
+// Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
+#[test]
+fn a_filing_s_standing_tree_is_never_named_as_scratch() {
+    let (_base, c) = world();
+    let standing = c.mirror.join(".git/l7r-filing-0-diagram-.git");
+    let left = c.mirror.join(".git/l7r-rows-filed");
+    for (id, tree) in [("standing", &standing), ("left", &left)] {
+        register(&c.mirror, id, tree);
+    }
+    let named = trees(&c, now()).join("\n");
+    let want = format!("scratch worktree {} (", left.display());
+    assert!(named.contains(&want), "{named}");
+    assert!(!named.contains("l7r-filing-"), "{named}");
+}

@@ -1,5 +1,3 @@
-// The splitter against the Python's own answers (feature 449 T144; each expected value is `split.py`'s on the same text, 2026-11-16).
-
 use super::{comments, heading_id, headings, split};
 use crate::record::assemble;
 
@@ -26,7 +24,7 @@ fn a_page_splits_and_assembles_back() {
     let none = split(&format!("front{CLOSE}"), None, 2).unwrap();
     assert!(none.sections.is_empty());
     assert_eq!(none.front, "front");
-    // two newlines end it too, as `$` before a final newline reads; a `</section>` not opened as the pointer is no pointer
+    // at most two newlines may follow the closing tags; a `</section>` not opened as the pointer is no pointer
     assert_eq!(
         split(&format!("x</section>{CLOSE}\n"), None, 2)
             .unwrap()

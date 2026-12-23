@@ -935,10 +935,15 @@ fn a_session_the_lane_s_runner_started_is_not_the_coordinator() {
     assert!(code.is_empty(), "{code:?}");
     assert!(carry.is_empty(), "{carry:?}");
     // 500 T29: nor is a child session (`claude -p --agent builder`), which carries no runner's marker
-    l7r_base::env::set(l7r_lane::lane_wake::agent::CHILD_ENV, "1");
+    let builder = l7r_lane::lane_wake::agent::testkit::hook(true);
     let child = edit(&clone, "rust/guard/src/lib.rs");
-    l7r_base::env::unset(l7r_lane::lane_wake::agent::CHILD_ENV);
+    drop(builder);
     assert!(child.is_empty(), "{child:?}");
+    // 502 T36: the main session, whose hooks carry the same variable, is judged as ever
+    let main = l7r_lane::lane_wake::agent::testkit::hook(false);
+    let held = edit(&clone, "rust/guard/src/lib.rs");
+    drop(main);
+    assert!(!held.is_empty());
 }
 
 mod archive_merge;

@@ -1,5 +1,5 @@
-// A claims check's REPLY, read and recorded (`scripts/record/claims_reply.py`, ported by feature 449 T82): the verdict lines parsed, a
-// reply's elided page names restored, and the index rows it writes.
+// A claims check's REPLY, read and recorded: the verdict lines parsed, a reply's elided page names restored, and the index rows it
+// writes.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::LazyLock;
@@ -29,7 +29,7 @@ pub const VERDICTS: [&str; 6] = [
 ];
 pub const OUTSIDE: &str = "[outside the change]";
 
-// A verdict line, read where a reply sets the verdict off with a dash or closes it with a colon (feature 417 T50).
+// A verdict line, read also where a reply sets the verdict off with a dash or closes it with a colon.
 pub static VERDICT: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"\AVERDICT\s+(\S.*?)\s+(?:-\s+)?(IN-STEP|DRIFTED|NEEDS-RESEARCH|MISLABELED|UNCLAIMED|CANNOT-TELL)(?:\s+-\s+|:\s+)(.*)\z",
@@ -40,7 +40,7 @@ static UNCLAIMED: LazyLock<Regex> =
 static RESTS: LazyLock<Regex> = LazyLock::new(|| re(r"\[(§[^\]]*)\]\s*\z"));
 static ELIDED: LazyLock<Regex> =
     LazyLock::new(|| re(r"\b(\d{4})-[\w-]*\.\.\.?[\w-]*?((?:\.drawing)?\.html)"));
-// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
+// This module's patterns, for the command's start to compile side by side ([`super::warm`]).
 pub(super) static WARM: [&LazyLock<Regex>; 4] = [&VERDICT, &UNCLAIMED, &RESTS, &ELIDED];
 
 // A reply line as the readers take it: stripped of whitespace, then of backticks.
@@ -60,8 +60,8 @@ pub fn outside_tag(note: &str) -> (bool, String) {
 // A reply parsed: (verdict, note) by key, and each UNCLAIMED (uid, decision).
 pub type Parsed = (HashMap<String, (String, String)>, Vec<(String, String)>);
 
-// The verdicts by key, and each UNCLAIMED (uid, decision), from a check's reply; the notes in the house style a JSON record takes, a
-// straight-quoted word corrected too (the claims index is no prose file to the delta check, feature 449 T242).
+// The verdicts by key, and each UNCLAIMED (uid, decision), from a check's reply. The notes are put in the house style a JSON record
+// takes, where a straight-quoted word is corrected too: the delta check does not read the claims index as prose.
 // PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected
 pub fn parse_reply(text: &str) -> Parsed {
     let mut verdicts = HashMap::new();
@@ -121,7 +121,7 @@ pub fn rests_of(note: &str, numbered: &Map<String, Value>) -> (String, Option<Ve
     )
 }
 
-// The index with a check's reply applied, and the messages for the session (spec FR-009).
+// The index with a check's reply applied, and the messages for the session.
 pub fn record(
     index: &Index,
     units: &Map<String, Value>,
@@ -158,7 +158,8 @@ pub fn record(
             continue;
         };
         let mut row = verdict_row(key, fp, verdict, note, today, numbered, &mut msgs);
-        // a row carried across a port keeps its old key, so the push reads the finding against the Python's (feature 449 T166)
+        // a row re-keyed when its Python unit became a Rust one (`ports.rs`) names its old key in `ported`, under which the push looks its
+        // finding up at the base
         if let Some(from) = index.get(key).and_then(|r| r.get("ported")) {
             row.insert("ported".into(), from.clone());
         }
@@ -242,13 +243,13 @@ fn verdict_row(
         row.insert("rests".into(), json!(r));
     }
     if FINDINGS.contains(&verdict) {
-        // what a later correction of the claim is read against (feature 451 T221): the claim as said, its unit's claim labels
+        // what a later correction of the claim is read against: the claim as said, and its unit's claim labels
         for f in ["said", "siblings"] {
             if let Some(v) = fp.get(f) {
                 row.insert(f.into(), v.clone());
             }
         }
-        // the engine a section's `fix: code` drift was judged against (feature 451 T220)
+        // the engine a section's `fix: code` drift was judged against
         if let Some(v) = fp
             .get("drawn")
             .filter(|_| super::drawn::keeps(verdict, &note))

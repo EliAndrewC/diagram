@@ -8,7 +8,7 @@ use std::path::Path;
 use l7r_base::tempdir::TempDir;
 use serde_json::{json, Value};
 
-use super::{cli, lines, report_cli, stop, watch, Finding, Watch, RESTART};
+use super::{cli, lines, report_cli, state, stop, take, watch, Finding, Watch, RESTART};
 
 fn finding(kind: &'static str) -> Finding {
     Finding {
@@ -60,6 +60,7 @@ fn it_wakes_only_where_a_condition_holds_and_the_session_is_inactive() {
         active: &active,
         lane: &|| Ok(None),
         heal: &Vec::new,
+        unattended: false,
     };
     let said = watch(&w).unwrap();
     assert_eq!(checks.get(), 4);
@@ -107,6 +108,7 @@ fn a_stop_recorded_since_its_start_ends_it_and_a_stop_needs_a_reason() {
         active: &Option::default,
         lane: &|| Ok(None),
         heal: &Vec::new,
+        unattended: false,
     };
     assert_eq!(
         watch(&w).unwrap(),
@@ -130,7 +132,7 @@ fn a_stop_recorded_since_its_start_ends_it_and_a_stop_needs_a_reason() {
     // a log that opens but takes no write (a full disk) is the error too
     let full = t.path().join("full");
     lane(&full);
-    std::os::unix::fs::symlink("/dev/full", super::log_path(&full)).unwrap();
+    std::os::unix::fs::symlink("/dev/full", state::log_path(&full)).unwrap();
     let said = stop(&full, Some("nothing owed now"), 1.0);
     assert_eq!(said.code, 1);
     assert!(said.stderr.contains("watchdog: "), "{}", said.stderr);
@@ -264,7 +266,7 @@ fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
         json!({"event": "stop", "reason": "nothing owed"}),
     ];
     let text: String = log.iter().map(|l| l.to_string() + "\n").collect();
-    std::fs::write(l7r_base::names::lane_dir(common).join(super::LOG), text).unwrap();
+    std::fs::write(l7r_base::names::lane_dir(common).join(state::LOG), text).unwrap();
     let owed = json!({"note": "x", "state": "done", "done": "2026-12-12T00:05:00Z"});
     std::fs::write(common.join(l7r_lane::owed_due::FILE), format!("{owed}\n")).unwrap();
     let brief = json!({"utc": "2026-12-12T01:03:00Z", "event": "brief", "detail": "477 T5"});
@@ -331,7 +333,7 @@ fn the_report_names_the_runner_restarts_since_the_watch_s_start() {
     let none = said(now);
     assert!(!none.iter().any(|l| l.contains("restart")), "{none:?}");
     write(
-        super::LOG,
+        state::LOG,
         &[at("2026-12-17T08:00:00Z"), at("2026-12-17T10:00:00Z")],
     );
     let lines = said(now);
@@ -347,7 +349,7 @@ fn the_report_names_the_runner_restarts_since_the_watch_s_start() {
         ]
     );
     // a later start: none since it
-    write(super::LOG, &[at("2026-12-17T10:30:00Z")]);
+    write(state::LOG, &[at("2026-12-17T10:30:00Z")]);
     let later = said(now);
     let head = "watchdog: 0 runner restart line(s) since the watch's start at 2026-12-17T10:30:00Z";
     assert_eq!(later.last().map(String::as_str), Some(head));
@@ -396,6 +398,7 @@ fn the_wait_s_step_wakes_it_at_once_between_its_checks() {
         active: &|| Some(clock.get()),
         lane: &step,
         heal: &Vec::new,
+        unattended: false,
     };
     let said = watch(&w).unwrap();
     assert_eq!(
@@ -491,6 +494,7 @@ fn a_tree_freed_by_the_watch_is_recorded_and_the_watch_goes_on() {
         active: &Option::default,
         lane: &|| Ok(None),
         heal: &heal,
+        unattended: false,
     };
     assert_eq!(watch(&w).unwrap(), ["watchdog: pick holds", RESTART]);
     assert_eq!(checks.get(), 3);
@@ -628,6 +632,7 @@ fn a_runner_stop_restating_a_line_a_wake_said_wakes_no_one() {
         active: &|| Some(clock.get()),
         lane: &step,
         heal: &Vec::new,
+        unattended: false,
     };
     let said = watch(&w).unwrap();
     let want = crate::wake::step::stop_line("error: no tree");
@@ -685,6 +690,7 @@ fn lines_owing_nothing_alone_wake_no_one_and_ride_the_next_wake() {
         active: &|| Some(clock.get()),
         lane: &step,
         heal: &Vec::new,
+        unattended: false,
     };
     let said = watch(&w).unwrap();
     assert_eq!(steps.get(), 4, "{said:?}");
@@ -786,4 +792,122 @@ fn the_command_names_an_orphan_s_state_and_a_slow_run_s_log() {
     ] {
         assert!(woke.stdout.contains(want), "{want}: {}", woke.stdout);
     }
+}
+
+// 502 T36: the stall watchdog's stand-in wakes no one - what it finds is an `owed` line of the lane's log and it watches on - and it
+// ends once a session's own asks for its lock.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_stand_in_writes_what_it_finds_and_ends_when_a_session_s_own_asks() {
+    let t = TempDir::new("lane-watchdog-stand-in");
+    let common = t.path();
+    lane(common);
+    let clock = Cell::new(1_000.0);
+    let sleep = |s: f64| {
+        clock.set(clock.get() + s);
+        if clock.get() >= 1_180.0 {
+            let ask = json!({"t": clock.get(), "event": state::ATTEND});
+            state::record(common, &ask).unwrap();
+        }
+    };
+    let asked = Cell::new(0);
+    let find = || {
+        asked.set(asked.get() + 1);
+        vec![finding("slow-run")]
+    };
+    let w = Watch {
+        common,
+        poll_s: 60.0,
+        every_s: 60.0,
+        idle_s: 60.0,
+        now: &|| clock.get(),
+        sleep: &sleep,
+        find: &find,
+        active: &Option::default,
+        lane: &|| Ok(None),
+        heal: &Vec::new,
+        unattended: true,
+    };
+    let said = watch(&w).unwrap();
+    assert_eq!(
+        said,
+        ["watchdog: stopped (a session's own watchdog takes over)"]
+    );
+    assert_eq!(asked.get(), 2);
+    let owed = l7r_lane::lane_wake::take_unread(common);
+    assert_eq!(owed, ["lane: watchdog: slow-run holds"; 2]);
+    let log = lines(common);
+    assert!(log[0][state::UNATTENDED] == true && log[1][state::UNATTENDED] == true);
+    assert_eq!(log[1]["found"][0]["kind"], "slow-run");
+    // its wakes, which woke no session, are not judged
+    let report = report_cli(common, &|_| None, 1e12);
+    assert!(
+        report.stdout.contains("0 wake(s) judged"),
+        "{}",
+        report.stdout
+    );
+    // a lane's log that takes no line is the error
+    std::fs::remove_file(l7r_base::names::lane_dir(common).join("lane.jsonl")).unwrap();
+    std::fs::create_dir(l7r_base::names::lane_dir(common).join("lane.jsonl")).unwrap();
+    clock.set(2_000.0);
+    let quiet = |s: f64| clock.set(clock.get() + s);
+    let w = Watch { sleep: &quiet, ..w };
+    assert!(watch(&w).is_err());
+}
+
+// The lock handed over: a session's own that finds a stand-in holding it asks and has it once let go; one not let go, one held by
+// another session's own, and a second stand-in are refused.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_session_s_own_takes_a_stand_in_s_lock_over() {
+    let t = TempDir::new("lane-watchdog-take");
+    let common = t.path();
+    lane(common);
+    let start = json!({"t": 1.0, "event": "start", (state::UNATTENDED): true});
+    state::record(common, &start).unwrap();
+    let held = take(common, true, 0.0).unwrap();
+    assert_eq!(take(common, true, 5.0).unwrap_err().code, 2);
+    assert!(lines(common).iter().all(|l| l["event"] != state::ATTEND));
+    assert_eq!(take(common, false, 0.2).unwrap_err().code, 2);
+    assert_eq!(lines(common)[1]["event"], state::ATTEND);
+    let own = std::thread::scope(|s| {
+        let own = s.spawn(|| take(common, false, 10.0));
+        std::thread::sleep(std::time::Duration::from_millis(200));
+        assert!(l7r_base::tool::flock(&held, "-u"));
+        own.join().unwrap()
+    });
+    let _own = own.unwrap();
+    state::record(common, &json!({"t": 2.0, "event": "start"})).unwrap();
+    assert_eq!(take(common, false, 5.0).unwrap_err().code, 2);
+}
+
+// The stand-in's command run whole, by its variable: a due owed item, which its prompts say, is not its to say; a stop ends it.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn the_command_runs_a_stand_in_by_its_variable() {
+    let t = TempDir::new("lane-watchdog-cli-stand-in");
+    let common = t.path().join("repo/.git");
+    std::fs::create_dir_all(&common).unwrap();
+    let row = json!({"utc": "2026-12-01T00:00:00Z", "note": "brief T5", "when": "2026-12-01", "state": "open"});
+    std::fs::write(common.join(l7r_lane::owed_due::FILE), format!("{row}\n")).unwrap();
+    let env = |n: &str| match n {
+        "LANE_WATCHDOG_S" => Some("0.05".to_owned()),
+        "HOME" => Some(t.path().display().to_string()),
+        state::UNATTENDED_VAR => Some("1".to_owned()),
+        _ => None,
+    };
+    let done = std::thread::scope(|s| {
+        let run = s.spawn(|| cli(&common, &env));
+        while !state::unattended(&common) {
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        std::thread::sleep(std::time::Duration::from_millis(500));
+        assert_eq!(stop(&common, Some("the test is over"), 1e12).code, 0);
+        run.join().unwrap()
+    });
+    assert_eq!(
+        (done.code, done.stdout.as_str()),
+        (0, "watchdog: stopped (the test is over)\n")
+    );
+    assert!(lines(&common).iter().all(|l| l["event"] != "wake"));
 }

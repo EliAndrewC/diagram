@@ -1,6 +1,7 @@
 // The record checks a delta owes, decided over plain text (from `record_units.py`, feature 449 T87): what counts as changed, what each change owes, and each unit's fingerprint. A pure function of the record's text, read by [`crate::record::owed`], which reads the repository.
 
 use std::collections::{HashMap, HashSet};
+use std::hash::{Hash, Hasher};
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
@@ -387,25 +388,127 @@ impl Record {
     }
 }
 
-// Every heading, block and note's words in a record: what "stands nowhere at the base" is asked of.
+// A text's 128-bit mark, by two keyed hashes: what the whole base is held as, where its words took 18 MB a copy (511 T04).
+type Mark = (u64, u64);
+
+fn mark(text: &str) -> Mark {
+    let one = |salt: u8| {
+        let mut h = std::hash::DefaultHasher::new();
+        (salt, text).hash(&mut h);
+        h.finish()
+    };
+    (one(0), one(1))
+}
+
+// The marks of one question file: its heading, its blocks' words, its notes' words.
 #[derive(Default)]
-struct Index {
-    headings: HashSet<String>,
-    blocks: HashSet<String>,
-    notes: HashSet<String>,
+struct Marks {
+    heading: Option<Mark>,
+    blocks: Vec<Mark>,
+    notes: Vec<Mark>,
+}
+
+impl Marks {
+    // A page's file, or a notes file with its originals.
+    fn of(text: &str, originals: Option<&str>) -> Self {
+        if let Some(originals) = originals {
+            let notes = read_notes(text, originals);
+            return Self {
+                notes: notes.iter().map(|(_, w)| mark(w)).collect(),
+                ..Self::default()
+            };
+        }
+        let page = read_page(text);
+        Self {
+            heading: Some(mark(&page.heading)),
+            blocks: page.blocks.iter().map(|b| mark(&b.words)).collect(),
+            notes: Vec::new(),
+        }
+    }
+}
+
+// A file's marks, kept by the marks of its text and its originals, as the parses are (`PAGES`): a run asks the base's index again.
+type MarksKey = (Mark, Option<Mark>);
+static MARKS: LazyLock<std::sync::Mutex<HashMap<MarksKey, std::sync::Arc<Marks>>>> =
+    LazyLock::new(Default::default);
+
+fn marks_kept(text: &str, originals: Option<&str>) -> std::sync::Arc<Marks> {
+    kept_or(&MARKS, (mark(text), originals.map(mark)), || {
+        std::sync::Arc::new(Marks::of(text, originals))
+    })
+}
+
+// Every heading, block and note's words in a record, by their marks: what "stands nowhere at the base" is asked of.
+#[derive(Default)]
+pub struct Index {
+    headings: HashSet<Mark>,
+    blocks: HashSet<Mark>,
+    notes: HashSet<Mark>,
+}
+
+// The readers of [`Index::read`] at once: each holds one page, and the parse is the cost.
+// PROCESS: GUESS
+const READERS: usize = 8;
+
+impl Index {
+    // Adds the question files `names` (each by its own name, no folder), each read by `text` as it is asked for and let go: the
+    // whole base held as marks alone (511 T04: seven bundles held 208-228 MB each, 2026-12-23).
+    pub fn read(&mut self, names: &[String], text: &(dyn Fn(&str) -> String + Sync)) {
+        let read_part = |k: usize| {
+            let mut found = Vec::new();
+            for name in names.iter().skip(k).step_by(READERS) {
+                if name.ends_with(".originals.html") || question_file(name).is_none() {
+                    continue;
+                }
+                let originals = name
+                    .strip_suffix(".notes.html")
+                    .map(|stem| text(&format!("{stem}.originals.html")));
+                found.push(marks_kept(&text(name), originals.as_deref()));
+            }
+            found
+        };
+        let read_part = &read_part;
+        std::thread::scope(|s| {
+            let readers: Vec<_> = (0..READERS)
+                .map(|k| s.spawn(move || read_part(k)))
+                .collect();
+            for reader in readers {
+                for m in reader
+                    .join()
+                    .unwrap_or_else(|e| std::panic::resume_unwind(e))
+                {
+                    self.headings.extend(m.heading);
+                    self.blocks.extend(&m.blocks);
+                    self.notes.extend(&m.notes);
+                }
+            }
+        });
+    }
 }
 
 fn index_of(rec: &Record) -> Index {
     let mut ix = Index::default();
     for (_, page) in rec.pages.iter() {
-        ix.headings.insert(page.heading.clone());
-        ix.blocks
-            .extend(page.blocks.iter().map(|b| b.words.clone()));
+        ix.headings.insert(mark(&page.heading));
+        ix.blocks.extend(page.blocks.iter().map(|b| mark(&b.words)));
     }
     for (_, notes) in rec.notes.iter() {
-        ix.notes.extend(notes.iter().map(|(_, v)| v.clone()));
+        ix.notes.extend(notes.iter().map(|(_, v)| mark(v)));
     }
     ix
+}
+
+// The question and the slug a question file's name names, whichever of its files it is; None for no question's file.
+#[must_use]
+pub fn question_file(name: &str) -> Option<(String, String)> {
+    let stem = [".notes.html", ".originals.html"]
+        .iter()
+        .find_map(|end| name.strip_suffix(end));
+    let (subject, slug) = match stem {
+        Some(stem) => stem_of(&format!("{stem}.html"))?,
+        None => stem_of(name)?,
+    };
+    Some((question(&subject), slug))
 }
 
 // The question a subject belongs to: `0094.drawing#k` -> `0094`.
@@ -476,11 +579,11 @@ fn notes_of<'a>(rec: &'a Record, stem: &str) -> Option<&'a Keyed<String>> {
 
 fn owe_page(now: &Record, base: &Record, ix: &Index, stem: &str, page: &Page, owing: &mut Owing) {
     let q = question(stem);
-    if !stem.ends_with(".drawing") && !ix.headings.contains(&page.heading) {
+    if !stem.ends_with(".drawing") && !ix.headings.contains(&mark(&page.heading)) {
         owing.owe(format!("intro-check:{q}"), "the heading is new or changed");
     }
     for b in &page.blocks {
-        if ix.blocks.contains(&b.words) {
+        if ix.blocks.contains(&mark(&b.words)) {
             continue;
         }
         owing.owe(format!("record-format:{q}"), "visible words new or changed");
@@ -505,7 +608,7 @@ fn owe_page(now: &Record, base: &Record, ix: &Index, stem: &str, page: &Page, ow
     };
     let base_links = base.links.get(stem);
     for (k, w) in notes.iter() {
-        let is_new = !ix.notes.contains(w);
+        let is_new = !ix.notes.contains(&mark(w));
         let was = base_links.and_then(|l| l.get(k));
         let is = now.links.get(stem).and_then(|l| l.get(k));
         let link_moved =
@@ -536,10 +639,15 @@ fn owe_page(now: &Record, base: &Record, ix: &Index, stem: &str, page: &Page, ow
 
 // THE DECISION: every unit `now` owes against `base`, each with its occasion and fingerprint, sorted by slug (`record_units.owed`).
 pub fn owed(now: &Record, base: &Record) -> Vec<Unit> {
-    let ix = index_of(base);
+    owed_against(now, base, &index_of(base))
+}
+
+// [`owed`] where `now` and `base` hold the questions the delta touches alone, `ix` the whole base's words: a page the delta leaves
+// as the base has it owes nothing, each of its words standing at the base.
+pub fn owed_against(now: &Record, base: &Record, ix: &Index) -> Vec<Unit> {
     let mut owing = Owing::default();
     for (stem, page) in now.pages.iter() {
-        owe_page(now, base, &ix, stem, page, &mut owing);
+        owe_page(now, base, ix, stem, page, &mut owing);
     }
     let mut held: HashMap<&str, &str> = HashMap::new();
     for (s, _) in now.pages.iter().filter(|(s, _)| !s.ends_with(".drawing")) {

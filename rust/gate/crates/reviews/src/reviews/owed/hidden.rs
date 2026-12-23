@@ -1,10 +1,8 @@
-// THE UNITS A MAP NOT CURRENT HIDES (feature 451 T164). A live hamlet's or compound's legend is known only from a current drawing, so a
-// map the generation cache does not serve owes none of the reviews its new elements owe - and on 2026-11-22 the 449 T289 bundle's
-// reviews waited hours on a building-map engine binary another bundle's edit had left older than its sources, the new genkan's glyph-check and
-// size-audit dropped with no word but a generic "not current" line. So the problem line names the stale engine (the launcher's own
-// words, asked once an engine, building none) and the units the map's last drawing already shows it hides: the elements that drawing
-// holds and its base legend lacks. A drawing older than the change can hide more than it shows, which the line says too, so a reader
-// never takes the list for the whole.
+// The review units a map that is not current hides. A live hamlet's or compound's legend is known only from a current drawing, so a
+// map the generation cache does not serve owes none of the reviews its new elements owe, and with a generic "not current" line those
+// reviews are dropped unseen. So the problem line names the engine whose binary is stale, in the launcher's own words, and the units
+// the map's last drawing already shows it hides: the elements that drawing holds and its base legend lacks. A drawing older than the
+// change can hide more than it shows, which the line says too, so that no reader takes the list for the whole.
 //
 // Research: plumbing - NONE: says which owed units a stale drawing hides, deciding nothing about a map
 

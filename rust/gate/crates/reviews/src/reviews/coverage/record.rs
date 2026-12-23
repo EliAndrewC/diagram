@@ -1,5 +1,7 @@
-// A coverage-check reply recorded (479 T04, plan D7): each ruling one line of `docs/process/coverage-rulings.jsonl`, its `id` the
-// next `CR-<n>`; a reply that breaks its form is refused WHOLE, nothing written, so a wave's reply is never half recorded.
+// A coverage-check reply recorded: each ruling one line of `docs/process/coverage-rulings.jsonl`, its `id` the next `CR-<n>`. A reply
+// that breaks its form ([`parse`], [`wrong`]) is refused whole and nothing is written, so that no reply is ever half recorded. Among
+// what is refused: an item of its bundle left out, ruled twice or not in it; a ruling outside the three, or one with no `WHY`; a
+// `PARTIAL` that says neither `DISTINCT` nor `ONE`; and a concern that is not quoted from the item's words.
 //
 // The reply names its bundle (`BUNDLE: <path>`, copied from the bundle), whose `.json` beside it holds the items asked, their
 // idents, their words and the ledger's commit: so a reply is checked against what its agent was given, not the ledger as it stands
@@ -13,7 +15,7 @@ use serde_json::{json, Value};
 
 use super::RULINGS;
 
-// The three rulings (D7).
+// The three rulings.
 const RULINGS_ALLOWED: [&str; 3] = ["CAPTURED", "PARTIAL", "MISSED"];
 
 // One item's ruling as the reply gives it.
@@ -109,7 +111,7 @@ fn wrong(r: &Ruling, words: &str) -> Option<String> {
         Some("ONE") => None,
         Some("DISTINCT") if r.concerns.len() < 2 => Some(format!("{id}: a DISTINCT PARTIAL quotes two concerns or more, one CONCERN line each")),
         Some("DISTINCT") => {
-            // read as `check process-coverage` reads a split child's anchor (479 T26): the GM's blockquote marks dropped
+            // compared as `check process-coverage` compares a split child's anchor: blockquote marks dropped
             let whole = flat(words);
             r.concerns
                 .iter()

@@ -136,8 +136,8 @@ fn a_form_problem_in_a_changed_file_refuses_and_the_base_tree_is_read() {
     base_tree("git", &none, "HEAD", &none).unwrap();
 }
 
-// 461 T41: at a hand-in the form problems judged are the work's, read against the base it names with the work uncommitted on it - not
-// another task's staged batch below the base, which `origin/main...HEAD` judged while missing the work itself.
+// At a hand-in the form problems judged are the work's, read against the base it names with the work uncommitted on it, and not those of
+// another task's staged batch below the base: `origin/main...HEAD` would judge that batch and miss the work itself.
 #[test]
 fn at_a_hand_in_the_form_problems_are_the_work_s() {
     let root = fixture("claims-report-hand-in");
@@ -294,12 +294,11 @@ fn each_way_a_finding_is_read_against_the_base() {
     assert!(classify(&cur, &bad, &same_q).is_err());
 }
 
-// A finding recorded on a Rust unit whose code the delta left alone is PRE-EXISTING, as one on a `.py` unit is: the merge base's tree
-// holds the Rust units since feature 449 T165 (before it, `rust` was not read there, and the finding read as introduced).
+// A finding recorded on a Rust unit whose code the delta left alone is PRE-EXISTING: the merge base's tree holds the Rust units, without
+// which the finding would read as introduced.
 #[test]
 fn a_finding_on_unchanged_rust_code_is_pre_existing() {
     let root = fixture("claims-report-rust-base");
-    // no `.py` file, so no runner starts (FR-008's tenth of a second)
     put(&root, "docs/generated/claims-index.json", "{}");
     commit(&root, "no rows");
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
@@ -319,8 +318,8 @@ fn a_finding_on_unchanged_rust_code_is_pre_existing() {
     );
 }
 
-// Feature 451 T221: a MISLABELED finding its claim's relabel answered is counted apart and left off the list, which names what stands;
-// `ALL=1` lists it. Before it the report printed the corrected claim's old verdict beside `owed 0` (the shrine-tree trio, 2026-11-24).
+// A MISLABELED finding its claim's relabel answered is counted apart and left off the list, which names what stands; `ALL=1` lists it.
+// Listed, the corrected claim's old verdict would stand beside `owed 0`.
 #[test]
 fn a_finding_its_relabel_answered_is_counted_apart_and_not_listed() {
     let root = fixture("claims-report-answered");
@@ -356,8 +355,8 @@ fn a_finding_its_relabel_answered_is_counted_apart_and_not_listed() {
     );
 }
 
-// 484 T36: a form problem of a split procedure document's section refuses when only its part changed (the problem names the
-// document's own path, the change its part's), and the base tree holds the parts the document is read whole from.
+// A form problem of a split procedure document's section refuses when only its part changed (the problem names the document's own path,
+// the change its part's), and the base tree holds the parts the document is read whole from.
 #[test]
 fn a_split_procedure_document_s_part_carries_its_form_problems_and_its_base() {
     let root = fixture("claims-report-split");

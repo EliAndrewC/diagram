@@ -1,5 +1,4 @@
-// `l7r-gate reviews owed`'s command line (split from `owed.rs` by feature 451 T164, past the 1,000-line bar): the modes, their
-// parse and the run that answers each.
+// `l7r-gate reviews owed`'s command line: the modes, their parse and the run that answers each.
 //
 // Research: plumbing - NONE: parses and dispatches the owed tool's modes, deciding nothing about a map
 
@@ -31,13 +30,13 @@ fn usage(why: &str) -> Reply {
     reply(String::new(), format!("l7r-gate reviews owed: {why}\n"), 2)
 }
 
-// `review_owed.py`'s command line.
+// `l7r-gate reviews owed`'s command line, over the process's own environment.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     cli_in(args, &Rooted::process("."))
 }
 
-// [`cli`] with the environment its root is read with: `base`'s (feature 451 T38: a test's own, never a session's exports).
+// [`cli`] with the environment its root is read with, `base`'s, so that a test gives its own and never a session's exports.
 #[must_use]
 pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
     let specs = [
@@ -98,7 +97,7 @@ pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
 }
 
 fn run(root: &Rooted, p: &crate::record::args::Parsed, mark: &str) -> Reply {
-    // `make verify`'s bundle (451 T166), by the environment so a review tree's gate built before this reads as before
+    // `make verify`'s bundle comes by the environment, so a review tree whose gate does not know it reads the tree's own mark instead
     let started = root
         .opt("L7R_VERIFY_STARTED")
         .and_then(|t| Started::read(root, &t));

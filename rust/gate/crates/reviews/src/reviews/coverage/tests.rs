@@ -1,4 +1,4 @@
-// The coverage check's bundle and record (479 T04) on fixtures: no item of the real ledger is COVERED yet (plan D7, D23).
+// The coverage check's bundle and record, on fixtures.
 
 use std::path::Path;
 
@@ -235,7 +235,7 @@ fn two_covered_items_and_a_stand_in_ident_bundle_together() {
     // each ident's files once, a missing directory said
     assert_eq!(md.matches("The builder count is measured.").count(), 1);
     assert!(md.contains("### docs/process/MEASURED_MAX_BUILDERS/data/run.json"));
-    // the ident's measurement units (484 T10) are named, not bundled whole (484 T18)
+    // the ident's measurement units are named, not bundled whole
     assert!(!md.contains("A measured unit's long figures."));
     assert!(!md.contains("### docs/process/MEASURED_MAX_BUILDERS/measurements/"));
     assert!(md.contains("MEASUREMENTS NOT BUNDLED: docs/process/MEASURED_MAX_BUILDERS/measurements/ holds 2 file(s) in 2 unit(s) (2026-11-25/unit, 2026-12-01/other); named, not given: the decision and its measurements.jsonl stand for them.\n"));
@@ -252,7 +252,7 @@ fn two_covered_items_and_a_stand_in_ident_bundle_together() {
         .ends_with("Session text after the first block."));
 }
 
-// 484 T34: the notes split into a head and `reviewer-notes/part-<n>.md`: an item's words are read from the part that holds it.
+// The notes are a head and its parts, `reviewer-notes/part-<n>.md`: an item's words are read from the part that holds it.
 #[test]
 fn an_item_in_a_part_of_the_notes_is_bundled_with_its_words() {
     let d = world("cov-parts");
@@ -424,9 +424,9 @@ fn a_bad_reply_is_refused_whole_and_nothing_written() {
         .contains("bundle-01.md cannot be written"));
 }
 
-// A concern across two of the GM's quoted paragraphs stands in the words as `check process-coverage` reads them (479 T26, T03's
-// `flat`): the blockquote marks dropped, so written without them it is taken, and written with them it is refused here, where its
-// split child's anchor would fail T03's check.
+// A concern across two of the GM's quoted paragraphs is compared as `check process-coverage` compares it, the blockquote marks of the
+// item's words dropped. Written without them it is taken; written with them it is refused here, where its split child's anchor would
+// fail that check.
 #[test]
 fn a_concern_across_two_quoted_paragraphs_is_read_as_the_coverage_check_reads_it() {
     let d = world("cov-quoted");
@@ -519,8 +519,8 @@ fn a_split_child_is_marked_an_uncommitted_ledger_named_and_a_record_not_json_ref
         .contains("expected"));
 }
 
-// The GM's words moved to their home (484 T53, spec 484 FR-010): RN-001's block left in the notes as a pointer line, its words in a
-// rulings part, read there for the bundle as the block they were.
+// The GM's words kept in another file: RN-001's block in the notes is a pointer line, its words stand in a rulings part, and they are
+// read there for the bundle as the block they were.
 const MOVED: &str = "# Rulings, part 9\n\n## RN-001: First message\n\nMoved here from the notes.\n\n<!-- SOURCE: GM NOTES -->\n> First words of the GM.\n<!-- END SOURCE -->\n\n## RN-002: Another\n\n<!-- SOURCE: GM NOTES -->\n> First words, but not these.\n<!-- END SOURCE -->\n";
 
 fn pointed() -> String {
@@ -559,11 +559,11 @@ fn a_pointer_that_finds_no_words_says_why() {
     assert_eq!(alone, why());
 }
 
-// The tests kept on the real program (491 plan D4), each saying why no value stands in for it.
+// The tests kept on the real program, each saying why no value stands in for it.
 mod e2e {
     use super::*;
 
-    // KEPT ON REAL `git` (491 T44, `kept-slow/T44.tsv`): the command's one reading, the newest commit that changed the ledger.
+    // on real `git`: the command's one reading by it, the newest commit that changed the ledger
     #[test]
     fn a_bundle_names_the_commit_that_last_changed_the_ledger() {
         let d = world("cov-ledger-commit");

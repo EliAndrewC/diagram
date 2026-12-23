@@ -309,8 +309,10 @@ batavia	Batavia
 batik	batik
 battalion cities	guard city
 battalion city	guard city
+batten	batten
 batten ceiling	batten ceiling
 batten ceilings	batten ceiling
+battens	batten
 batter	batter
 battered	batter
 baulk	baulk
@@ -1044,6 +1046,8 @@ curtain	curtain
 curtain wall	curtain
 curtains	curtain
 cusped gable	kara-hafu
+cut pantile	cut pantile
+cut pantiles	cut pantile
 cutbank	cutbank
 cutbanks	cutbank
 cwt	hundredweight
@@ -1373,6 +1377,8 @@ eastern capital	Dongjing
 eastern han	Han dynasty
 eastern wei	Eastern Wei
 eave soffit	soffit
+eaves tile	eaves tile
+eaves tiles	eaves tile
 eaves wall	eaves wall
 eaves walls	eaves wall
 echelon	echelon
@@ -1648,6 +1654,8 @@ firebox	firebox
 fireboxes	firebox
 firebrand	firebrand
 firebrands	firebrand
+firebrick	firebrick
+firebricks	firebrick
 first festival	first festival
 first festivals	first festival
 first-fruits	first-fruits
@@ -2350,6 +2358,8 @@ hinoki	hinoki
 hinomi-yagura	hinomi-yagura
 hinoto-i	hinoto-i
 hio	hio
+hip rafter	hip rafter
+hip rafters	hip rafter
 hip roof	hip roof
 hip-and-gable	irimoya
 hip-and-gable roof	hip-and-gable roof
@@ -3223,6 +3233,8 @@ konara	konara
 kondo	kondo
 kong-fu	Congou
 konnyaku	konnyaku
+konnyaku brick	konnyaku brick
+konnyaku bricks	konnyaku brick
 konya	kon-ya
 konyamachi	Kon'yamachi
 koraimon	koraimon
@@ -3512,6 +3524,8 @@ long bar	bar iron
 long cash	long cash
 long chest	long chest
 long chests	long chest
+long eaves tile	eaves tile
+long eaves tiles	eaves tile
 long line	long line
 long lines	long line
 long willow	long willow
@@ -3751,6 +3765,8 @@ middle coat	middle coat
 middle coats	middle coat
 middle gate	nakamon
 middle gates	nakamon
+middle mansion	middle mansion
+middle mansions	middle mansion
 middle moat	middle moat
 middle moats	middle moat
 middle rowhouse	middle rowhouse
@@ -3987,11 +4003,13 @@ nagewatashi-zeki	throw-across weir
 naginata	naginata
 nago	nago
 nahb	NAHB
+naikaku bunko	Naikaku Bunko
 nail cover	nail cover
 nail covers	nail cover
 naka-bori	middle moat
 naka-oku	naka-oku
 naka-shoin	Naka-shoin
+naka-yashiki	middle mansion
 nakaboshi	nakaboshi
 nakai	nakai
 nakamon	nakamon
@@ -4170,6 +4188,8 @@ o-aza	ō-aza
 o-zashiki	o-zashiki
 oan	Oan
 oaza	ō-aza
+obaku	Obaku
+obaku school	Obaku
 oban	oban
 obans	oban
 oblique weir	oblique weir
@@ -4251,6 +4271,7 @@ onkura	kura
 onmyodo	onmyodo
 onna daigaku	Onna daigaku
 ons	Office for National Statistics
+onuki	batten
 ooka tadasuke	Ooka Tadasuke
 ooku	ooku
 oona	oona
@@ -4388,6 +4409,7 @@ penning	penning
 penningen	penning
 pennyweight	pennyweight
 pennyweights	pennyweight
+pent eaves	pent eaves
 pent roof	pent roof
 pent roofs	pent roof
 penthouse	penthouse
@@ -4859,6 +4881,8 @@ rough rice	rough rice
 round concrete divider	cylinder divider
 round divider	cylinder divider
 round dividers	cylinder divider
+round tile	round tile
+round tiles	round tile
 roundel	roundel
 roundels	roundel
 route book	route book
@@ -5025,6 +5049,8 @@ saya	saya
 scaffold man	scaffold man
 scaffold man's	scaffold man
 scaffold men	scaffold man
+scantling	scantling
+scantlings	scantling
 scattered farmstead	sankyoson
 scattered village	sankyoson
 scattered villages	sankyoson
@@ -5198,6 +5224,7 @@ shake-machi	shake-machi
 shaku	shaku
 shakudo	shakudo
 shakuhachi	shakuhachi
+shakujime	shakujime
 shakushina	shakushina
 shakyamuni	Shakyamuni
 shakyamuni buddha	Shakyamuni
@@ -6891,6 +6918,7 @@ zōkibayashi	zokibayashi
 ôban	oban
 ôsaka-shintô	Osaka-Shinto
 ō-aza	ō-aza
+ōbaku	Obaku
 ōdo	ōdo
 ōdoguchi	odoguchi
 ōdoko	odoko

@@ -37,6 +37,8 @@
 #   validation_off, validation_held   flags: the switch off; make lane-hold
 #   validation_stuck, validation_stuck_repair, validation_stuck_state   the main conflict validation stands for
 #   validation_rebuilding, validation_rebuilding_since, validation_rebuilding_minutes   its runner rebuilding (or the lane's tree held)
+#   watchdog_down               since when the coordinator's watchdog has been down while the lane runs (H:MM, 502 T36)
+#   watchdog_stopped            the same where a `make watchdog-stop` stands: the stop's H:MM, `watchdog_down` then empty
 #
 # A field the running build does not yet name reads as nothing (this file is read at staging, the build may be older: 501 T02).
 
@@ -126,3 +128,6 @@
   {% if validation_stuck %}(stuck - {{ cause(validation_stuck, validation_stuck_repair, validation_stuck_state) }}){% endif %}
   {% if validation_rebuilding %}(rebuilding tools{{ since(validation_rebuilding_since) }}){% endif %}
 {% endif %}
+# the coordinator's watchdog, while it is down
+{% if watchdog_down %}· watchdog down since {{ watchdog_down }}{% endif %}
+{% if watchdog_stopped %}· watchdog stopped on purpose since {{ watchdog_stopped }}{% endif %}

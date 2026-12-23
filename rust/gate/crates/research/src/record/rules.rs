@@ -1,9 +1,9 @@
-// The record's rules the site's build refuses that stood on Python tests until pytest went (496 T26; the research doctrine's rows 2, 3,
-// 8, 10, 12, 13, 16, 17, 19, 45, 46 and 57, `docs/guidance/research/research-doctrine/part-2.md` and `part-3.md`): a note of no form, a
-// citation quoting nothing, a foreign quotation left unmarked, a settled note without its two dated passes, a key bare or linked to the
-// wrong kind of target, a registry entry with no URL or READ date, a canon entry not linking the GM's notes on GitHub, a session note
-// shown, a Sources roster and an intro of the wrong shape. Each refusal names its place and what to write instead; [`site`] gathers them
-// with its own, so one run names them all.
+// The rules of the research doctrine that the site's build enforces by refusing a record that breaks them (its rows 2, 3, 8, 10, 12, 13,
+// 16, 17, 19, 45, 46 and 57, in `docs/guidance/research/research-doctrine/part-2.md` and `part-3.md`): a note of no form, a citation
+// quoting nothing, a foreign quotation left unmarked, a settled note without its two dated passes, a key bare or linked to the wrong kind
+// of target, a registry entry with no URL or READ date, a canon entry not linking the GM's notes on GitHub, a session note shown, a
+// Sources roster and an intro of the wrong shape. Each refusal names its place and what to write instead; [`site`] gathers them with its
+// own, so one run names them all.
 //
 // [`site`]: crate::record::site
 

@@ -1,6 +1,6 @@
-// The texts a triage shows a claim's removed blocks from (feature 375 T04; a procedure section's, feature 451 T210, T215): each page a
-// recorded snapshot was taken of kept as a git blob in the clone (git's history holds a page's), each section's words in the
-// repository ([`SECTION_WORDS`]), and the words of a block that no longer stands found in the kept text, then the history.
+// The texts a triage shows a claim's removed blocks from: each page a recorded snapshot was taken of, kept as a git blob in the clone;
+// each procedure section's words, kept in the repository ([`SECTION_WORDS`]); and the words of a block that no longer stands, found in
+// the kept text, then in the history.
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
@@ -24,7 +24,7 @@ fn blob_map(qdir: &Path) -> Option<std::path::PathBuf> {
     (!common.is_empty()).then(|| Path::new(common).join(BLOBS))
 }
 
-// Each page a recorded snapshot was taken of kept as a git blob, while the page still stands at it (feature 375 T04).
+// Each page a recorded snapshot was taken of kept as a git blob, while the page still stands at it.
 pub fn keep_texts(qdir: &Path, units: &Map<String, Value>) -> Result<usize, Fail> {
     let mut pages: BTreeMap<String, String> = BTreeMap::new();
     for u in units.values() {
@@ -80,7 +80,7 @@ fn keep_blobs(at: &Path, pick: &mut Pick) -> Result<usize, Fail> {
     Ok(kept)
 }
 
-// The key a bundle's procedure-section words are written under (feature 451 T210): `{section core: [its blocks]}`, beside its snapshots.
+// The key a bundle's procedure-section words are written under: `{section core: [its blocks]}`, beside its snapshots.
 pub const SECTION_TEXTS: &str = "section_texts";
 
 // The words of every procedure section `keys`' claims sit in, as a bundle reads them: `{its core: [its blocks]}` ([`SECTION_TEXTS`]).
@@ -95,11 +95,11 @@ pub fn section_texts(cur: &Cur, keys: &[String]) -> Map<String, Value> {
     out
 }
 
-// The repository's record of the procedure sections' kept words (feature 451 T215): one line a block, `{"block": its digest, "words":
-// its words}`, sorted by digest, holding every block of every section snapshot the index names. In the repository, not the clone's
-// `.git` (T210 kept them there): they can be the only copy of what was judged - a snapshot of words that never reached a commit - so
-// another clone, or a fresh one, found none and forced the section's claims. One line a block: a regenerated row adds its new block's
-// line and drops its old one, and two clones' lines never conflict (`merge=union` in `.gitattributes`; a line is its block's alone).
+// The repository's record of the procedure sections' kept words: one line a block, `{"block": its digest, "words": its words}`, sorted
+// by digest, holding every block of every section snapshot the index names. It is in the repository and not the clone's `.git` because
+// it can be the only copy of what was judged - a snapshot of words that never reached a commit - and a clone that found none would force
+// the section's claims. It is one line a block so that a regenerated row adds its new block's line and drops its old one, and two clones'
+// lines never conflict (`merge=union` in `.gitattributes`; a line is its block's alone).
 pub const SECTION_WORDS: &str = "docs/records/claims-section-words.jsonl";
 
 // The kept words of each block [`SECTION_WORDS`] holds, by digest; a line that does not parse, or whose words do not hash to its
@@ -119,10 +119,10 @@ fn blocks_of(text: &str) -> BTreeMap<String, String> {
         .collect()
 }
 
-// Each procedure section a recorded snapshot was taken of kept by its words, as the bundle read them, in [`SECTION_WORDS`] (feature
-// 451 T210, T215: a snapshot of words that never reached a commit - a generated row edited by hand, then regenerated - left the triage
-// no removed block to show, and it forced every claim of the section); `data` a bundle's `blocks.json` or `triage.json`, `index` and
-// `store` the rows and snapshots as recorded, whose named section snapshots the file is pruned to. How many blocks it holds.
+// Each procedure section a recorded snapshot was taken of kept by its words, as the bundle read them, in [`SECTION_WORDS`]. A snapshot
+// can hold words that never reach a commit (a generated row edited by hand, then regenerated); with those lost, a triage has no removed
+// block to show and forces every claim of the section. `data` is a bundle's `blocks.json` or `triage.json`; `index` and `store` are the
+// rows and snapshots as recorded, whose named section snapshots the file is pruned to. Returns how many blocks it holds.
 pub fn keep_sections(
     root: &Path,
     data: &Value,
@@ -205,8 +205,8 @@ pub fn removed_words(
 }
 
 // The words of the blocks `digests` of the procedure section `title` of `path` that no longer stand: the repository's kept words
-// ([`SECTION_WORDS`], feature 451 T210, T215), then its history, then the kept words' own history (T223: the file is pruned to the
-// snapshots the index names today, and a landing reads a row at an earlier answer, whose snapshot's words the file held then).
+// ([`SECTION_WORDS`]), then the section's history, then the kept words' own history. The last is needed because the file is pruned to
+// the snapshots the index names today, while a landing may read a row at an earlier answer, whose snapshot's words the file held then.
 pub fn section_words(
     root: &Path,
     path: &str,
@@ -220,7 +220,7 @@ pub fn section_words(
     if found.len() == digests.len() {
         return found;
     }
-    // a split document's parts too, read whole at each commit (484 T36): an edit of a part alone leaves its head untouched
+    // a split document's parts too, read whole at each commit: an edit of a part alone leaves its head untouched
     let parts = path.strip_suffix(".md").unwrap_or(path);
     for sha in git(root, &["log", "--format=%H", "-60", "--", path, parts]).split_whitespace() {
         let text = procedure_at(root, sha, path);

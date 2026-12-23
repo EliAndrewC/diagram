@@ -1,5 +1,4 @@
-// The GM-review queue's commands on scratch features: every verb, refusal and raise, and the queue's one writer (feature 449 T91). The
-// same outputs as `scripts/gm_review.py` are the differential's (`scratchpad/t91/diff.py`); these pin the branches.
+// The GM-review queue's commands on scratch features: every verb, refusal and fault, and the writing of the queue.
 
 use std::path::{Path, PathBuf};
 
@@ -17,7 +16,7 @@ pub(super) fn args(words: &[&str]) -> Vec<String> {
     words.iter().map(|w| (*w).to_owned()).collect()
 }
 
-// An implementation check that owes nothing (the closing check's, handed in since feature 449 T132).
+// An implementation check that owes nothing.
 #[expect(clippy::unnecessary_wraps, reason = "an `ImplCheck`")]
 pub(super) fn nothing(dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
     Ok(vec![Vec::new(); dirs.len()])
@@ -161,7 +160,7 @@ fn accept_adds_a_row_and_the_gms_box_once() {
     );
     assert!(!ensure_box(&d.join("specs/501-y")).unwrap());
     assert!(!ensure_box(&d.join("specs/502-none")).unwrap());
-    // a link to a directory that is not there: the append raises
+    // a link to a directory that is not there: the append fails
     std::fs::create_dir_all(d.join("specs/503-z")).unwrap();
     std::os::unix::fs::symlink(d.join("nowhere/x"), d.join("specs/503-z/gm-review.jsonl")).unwrap();
     let got = run(&d, &["accept", "503", "f", "two words"]);
@@ -210,7 +209,7 @@ fn a_question_is_written_owed_and_its_number_said() {
         rows(&d.join("specs/510-q")).unwrap()[2]["utc"],
         json!("2026-01-01T00:00:00Z")
     );
-    // the question in the house style, a straight-quoted word too: gm-review.jsonl is a JSON record (feature 449 T242)
+    // the question in the house style, a straight-quoted word too: gm-review.jsonl is a JSON record, not prose
     assert_eq!(
         rows(&d.join("specs/510-q")).unwrap()[2]["question"],
         json!("a b c - \"behavior\"")
@@ -326,7 +325,7 @@ fn escalation_checks_verdict_on_each_kind_of_row() {
     assert_eq!(rs[0]["escalation"], json!("his to make"));
     assert_eq!(rs[1]["status"], json!("cut"));
     assert_eq!(rs.len(), 7);
-    // escalation-check's reason in the house style, a straight-quoted word too: gm-review.jsonl is a JSON record (feature 449 T242)
+    // escalation-check's reason in the house style, a straight-quoted word too: gm-review.jsonl is a JSON record, not prose
     let brit = format!("behavio{}", "ur");
     let kept = escalated(
         &d.join("specs/520-q"),
@@ -416,7 +415,7 @@ fn another(dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
     Ok(vec![vec!["another".to_owned()]; dirs.len()])
 }
 
-// An implementation check that raises.
+// An implementation check that fails.
 fn raises(_: &[&Path]) -> Result<Vec<Vec<String>>, String> {
     Err("ValueError: the claims are unreadable".to_owned())
 }
@@ -499,7 +498,7 @@ fn the_closing_check_stands_before_the_gms_last_box() {
     let got = run_with(&d, &["reviewed", "530"], "", 100, another);
     assert_eq!(got.stderr, "gm-review: refused - the GM's box closes the feature, and: 530-x has no report.md - `make feature-report F=530 WRITE=1` writes it (FR-009); another\n");
     put(&d, "specs/530-x/report.md", "r");
-    // what the implementation check raised inside gm-review's message, as T91's by-path run of close_check.py showed a traceback
+    // the implementation check's failure is shown inside gm-review's message
     let got = run_with(&d, &["reviewed", "530"], "", 100, raises).stderr;
     assert!(got.contains("close_check.reasons raised:\nValueError: the claims are unreadable\nimpl_check.missing raised"));
     let got = run_with(&d, &["reviewed", "530"], "his own words", 100, nothing);
@@ -536,8 +535,8 @@ fn the_closing_check_stands_before_the_gms_last_box() {
     assert_eq!(got.stdout, "gm-reviewed: row 1 overturned - an open row of 531-to\ngm-reviewed: 2 row(s) of 534-one reviewed\n");
 }
 
-// The questions owed over the queues of these features changed, `on_ref` a ref's queue of 540-a (491 T44: a real repository's delta
-// until then, which `the_push_reads_its_delta_...` below keeps).
+// The questions owed over the queues of these features changed, `on_ref` a ref's queue of 540-a. No git repository is read here;
+// the test on the real program below reads one.
 fn owed_of(root: &Path, feats: &[&str], on_ref: &dyn Fn(&str) -> Option<String>) -> Vec<String> {
     let paths: Vec<String> = feats
         .iter()
@@ -586,9 +585,9 @@ fn the_push_refuses_a_question_still_owed() {
     assert!(named, "{said}");
 }
 
-// 468 T105 (the lane-123 livelock, 2026-12-03): a batch frozen with a question owed is settled by the verdict the session recorded
-// after it on develop or staging - the same row of the same feature asking the same question, no longer owed - so the lane's first
-// pass does not refuse it on every restart; a verdict on another question, or none, still refuses.
+// A lane batch frozen with a question owed is settled by a verdict recorded after it on develop or staging: the same row of the
+// same feature asking the same question, no longer owed. Without that the lane's first pass would refuse the batch on every
+// restart. A verdict on another question, or none, still refuses.
 #[test]
 fn a_verdict_recorded_on_develop_or_staging_after_the_snapshot_settles_the_question() {
     let d = dir("gm-owed-settled");
@@ -706,8 +705,8 @@ fn a_queue_with_no_ranking_and_nothing_for_the_gm() {
     assert_eq!(got.stdout, "WHAT NEEDS YOUR DECISION: nothing - no question kept for you and no fix declined to you\n\nThe other 1 row(s) are decisions already made that you may overturn; nothing waits on them. Each in\nfull: make gm-review F=NNN EXPLAIN=1 [ROW=n].\n");
 }
 
-// 477 T330: a tasks.md rolled over into `tasks/` parts holds open boxes there, so the GM's box in tasks.md is not the feature's
-// last open one and no closing check is asked; the box is ticked in tasks.md, where it stays.
+// A tasks.md rolled over into `tasks/` parts holds open boxes there, so the GM's box in tasks.md is not the feature's last open one
+// and no closing check is asked. The box is ticked in tasks.md, where it stays.
 #[test]
 fn an_open_box_in_a_rolled_over_part_keeps_the_gms_box_from_closing_the_feature() {
     use l7r_records::features::archive::tasks_parts::{END, MARK};
@@ -747,13 +746,13 @@ fn a_feature_path_joins_as_pathlib_joins_it() {
     );
 }
 
-// The tests kept on the real program (491 plan D4), each saying why no value stands in for it.
+// The tests kept on the real program, each saying why no value stands in for it.
 mod e2e {
     use super::*;
 
-    // KEPT ON REAL `git` (491 T44, `kept-slow/T44.tsv`): the push's own readings, once each. 461 T37: at a hand-in the push asks the
-    // features the work changes on the base it names - a question a staged batch below that base left owed is not the work's, and one the
-    // work adds, uncommitted on the base, is; and a ref's queue settles its row (468 T105).
+    // Kept on real `git`, for the push's own readings, once each. A hand-in's push asks the features its work changes on the base
+    // it names: a question that a staged batch below that base left owed is not the work's, and one the work adds, uncommitted on
+    // the base, is. A ref's queue settles its row.
     #[test]
     fn the_push_reads_its_delta_the_base_named_and_a_refs_queue() {
         let d = repo("gm-owed-hand-in");

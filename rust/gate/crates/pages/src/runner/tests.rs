@@ -16,14 +16,14 @@ pub(super) fn put(path: &Path, text: &str) {
 }
 
 pub(super) fn executable(path: &Path, text: &str) {
-    // written by `install` (`core::write_executable`), never this process: a file it wrote itself can be "Text file busy" when run
-    // while another test thread's fork holds it open (feature 449 T160)
+    // written by `install` (`core::write_executable`), never this process: a file it wrote itself can be "Text file busy" when run while
+    // another test thread's fork holds it open
     put(path, "");
     l7r_gate_core::write_executable(path, text);
 }
 
 // A tree `<checkout>/.worktrees/me` of the develop branch layout ([`crate::tests::layout_tree`]) with the two prompt files, its record
-// holding questions 0001-0003 (no real pointer: a scratch record); 476 T43: it was a session clone `<mirror>/.clones/me`.
+// holding questions 0001-0003 (no real pointer: a scratch record).
 pub(super) fn tree(d: &Path) -> String {
     let (_, root) = crate::tests::layout_tree(d, "me");
     put(
@@ -77,7 +77,7 @@ fn the_floor_s_flags_exclude_both_root_files_and_append_the_rules() {
             "Bash,Read,Edit,Write,Grep,Glob,Agent,WebFetch,WebSearch"
         ]
     );
-    // the tree is `<checkout>/.worktrees/me`: no `.clones` in it, so a name's reading left the checkout's CLAUDE.md loaded (463 T058)
+    // the main checkout's CLAUDE.md is excluded beside the tree's: it stands above the tree and would load with it
     assert_eq!(
         flags[5],
         format!("{{\"claudeMdExcludes\": [\"{main}/CLAUDE.md\", \"{root}/CLAUDE.md\"]}}")
@@ -179,7 +179,7 @@ fn a_session_s_command_and_its_feature() {
     let cmd = command(&c, "specs/2-y/b.md", "sid-1");
     assert_eq!(&cmd[..2], ["claude", "-p"]);
     assert!(cmd[2].starts_with("You are a fresh session started to do the work ONE brief describes. Read /specs/2-y/b.md first"));
-    // the page session works in the pages worktree, as `page-session-rules.md` says (476 T43: the prompt said "this clone")
+    // the page session works in a pages tree, as `page-session-rules.md` says
     assert!(cmd[2].contains("Commit in this tree as you finish each part"));
     assert_eq!(
         &cmd[3..9],
@@ -200,7 +200,7 @@ fn a_session_s_command_and_its_feature() {
         brief_feature("/r/specs/449-x/briefs/b.md", "/"),
         "specs/449-x"
     );
-    // the new layout's (498 T03)
+    // the same under `specs/open/features/`
     assert_eq!(
         brief_feature("/r/specs/open/features/449-x/briefs/b.md", "/"),
         "specs/open/features/449-x"
@@ -273,8 +273,8 @@ fn the_plan_admits_first_then_makes_each_item() {
     assert!(!queue[3]["cmd"][2].as_str().unwrap().contains("returned"));
     assert_eq!(queue[3]["write"], true);
     let sid = queue[0]["sid"].as_str().unwrap();
-    // the tree's `.git` is a FILE: each session's log is made in the checkout's common directory, where the event log's booking
-    // reads the index (463 T058)
+    // the tree's `.git` is a FILE: each session's log is made in the checkout's common directory, where the event log's booking reads the
+    // index
     assert!(out.starts_with(&format!(
         "page-session: w.md\n  session:    {sid}\n  transcript: {projects}/{sid}.jsonl\n  log:        {main}/.git/page-sessions/{sid}\n\
          page-session: then plan.sh - the sessions it plans are listed in .git/page-sessions/index.txt\npage-session: resume old-sid (c.md)\n"
@@ -332,8 +332,8 @@ fn the_queue_is_started_detached_with_its_own_command_line() {
         ),
     );
     detach("setsid", &exe, &root, &["a".to_owned(), "b c".to_owned()]).unwrap();
-    // Waited for in a closure that always runs at least once: a `while` body the detached child outran went unreached, and the
-    // crate's coverage failed on its two lines by timing alone (449 T218, `make static` 2026-11-19).
+    // Waited for in a closure that always runs at least once: a `while` body the detached child outran would go unreached, and the
+    // crate's line coverage would fail by timing alone.
     let _ = (0..500).find(|_| {
         std::thread::sleep(std::time::Duration::from_millis(20));
         seen.is_file()
@@ -383,7 +383,7 @@ fn the_launch_refuses_raises_or_starts_and_prints_the_wait() {
         .code,
         1
     );
-    // a queue of `then:` steps alone makes no session directory, so the run log has none to sit in: the Python's raise
+    // a queue of `then:` steps alone makes no session directory, so the run log has none to sit in, and the launch ends with an error
     let bare = d.join("bare").to_string_lossy().into_owned();
     assert!(launch(
         &a(&[&bare, "me", "/p", "--", "then:/x.sh"]),

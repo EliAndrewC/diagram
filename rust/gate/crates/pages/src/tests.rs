@@ -1,4 +1,4 @@
-// The crate's shared helpers: Python's path readings, each checked against what Python 3.14 answers for the same text.
+// The crate's shared helpers: Python's path readings, each expected value what Python 3.14 answers for the same text.
 
 use super::{
     abspath, basename, cwd, dirname, py_join, py_path, py_suffix_stem, raised, read_lossy,
@@ -113,10 +113,10 @@ fn realpath_resolves_each_link_as_it_meets_it() {
     assert_eq!(realpath("missing/../m", "/no/such"), "/no/such/m");
 }
 
-// The develop branch layout under `d` (463 plan D1): the main checkout `<d>/diagram` holding the common directory `.git`, and the
-// trees `coordinator` and `role` under its `.worktrees/`, each a worktree whose `.git` is a FILE naming its git directory (whose
-// `commondir` is `../..`, as git writes them); the registry names the coordinator's tree, the switch to the new shape (D3). The
-// checkout and the role's tree, canonical.
+// The develop branch layout under `d`: the main checkout `<d>/diagram` holding the common directory `.git`, and the trees `coordinator`
+// and `role` under its `.worktrees/`, each a worktree whose `.git` is a FILE naming its git directory (whose `commondir` is `../..`, as
+// git writes them). The registry names the coordinator's tree, which is what makes the layout read as this one. Returned: the checkout
+// and the role's tree, canonical.
 pub(crate) fn layout_tree(d: &Path, role: &str) -> (std::path::PathBuf, std::path::PathBuf) {
     use l7r_base::builder_pool::{write, Tree, COORDINATOR};
     let checkout = std::fs::canonicalize(d).unwrap().join("diagram");

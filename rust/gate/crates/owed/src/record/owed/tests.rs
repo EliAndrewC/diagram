@@ -10,7 +10,7 @@ use super::answers::{
     Named,
 };
 use super::answers::{keep_parts, store_given};
-use super::{cli, command, entry_units, entry_units_of, modal_classes, read_at, units, FAMILIES};
+use super::{cli, command, entry_report, entry_units_of, modal_classes, read_at, units, FAMILIES};
 use crate::record::delta::Delta;
 
 fn entry_base(root: &Path) -> String {
@@ -123,6 +123,8 @@ mod noted;
 mod rerun;
 // a unit answered only at develop's content (477 T127)
 mod at_develop;
+
+mod narrow;
 // the stores read through the layout resolver (463 T057)
 mod layout;
 // BETWEEN's answered units (477 T520)
@@ -449,26 +451,21 @@ fn the_entry_drift_units_and_their_commands() {
 fn the_entry_drift_report_runs_in_process() {
     let root = record("owed-entry-run");
     put(&root, "entry-real", "");
-    let now = read_at(&root, None, None).unwrap();
     // nothing moved: nothing named, and the registry is not loaded
-    assert!(entry_units(&mut Delta::new(&root), &now)
-        .unwrap()
-        .is_empty());
+    assert!(entry_report(&mut Delta::new(&root)).unwrap().is_empty());
     assert!(units(&root, None, None, &["entry-drift"], "")
         .unwrap()
         .is_empty());
     // the tests' seam: lines named, or none
     put(&root, "entry-lines.json", "not json");
     std::fs::remove_file(root.join("entry-real")).unwrap();
-    assert!(entry_units(&mut Delta::new(&root), &now).is_err());
+    assert!(entry_report(&mut Delta::new(&root)).is_err());
     std::fs::remove_file(root.join("entry-lines.json")).unwrap();
-    assert!(entry_units(&mut Delta::new(&root), &now)
-        .unwrap()
-        .is_empty());
+    assert!(entry_report(&mut Delta::new(&root)).unwrap().is_empty());
     // a tree with no modal files is a tree with no engine: refused, as the Python's import refused it
     put(&root, "entry-real", "");
     std::fs::remove_dir_all(root.join(crate::record::modals::MODALS)).unwrap();
-    assert!(entry_units(&mut Delta::new(&root), &now).is_err());
+    assert!(entry_report(&mut Delta::new(&root)).is_err());
     assert!(units(&root, None, None, &["entry-drift"], "").is_err());
     let fresh = crate::checks::scratch("owed-entry-empty");
     git(&fresh, &["init", "-q"]);
@@ -488,7 +485,7 @@ fn the_entry_drift_report_loads_the_registry_when_a_page_moved() {
         PAGE,
         "<h2 id=\"t\">Trade</h2>\n<p>A new finding.</p>\n",
     );
-    assert!(entry_units(&mut Delta::new(&root), &now).is_err());
+    assert!(entry_report(&mut Delta::new(&root)).is_err());
     // every kind's file, written in the working tree (no commit, FR-008): the registry loads and the report runs, and every kind it
     // names is About-form, owed the modal checks instead
     l7r_gate_registry::testkit::modals(&root, "research/questions/0094-trade.html");
@@ -497,9 +494,8 @@ fn the_entry_drift_report_loads_the_registry_when_a_page_moved() {
         PAGE,
         "<h2 id=\"t\">Trade</h2>\n<p>Another finding.</p>\n",
     );
-    assert!(entry_units(&mut Delta::new(&root), &now)
-        .unwrap()
-        .is_empty());
+    let lines = entry_report(&mut Delta::new(&root)).unwrap();
+    assert!(entry_units_of(&root, &now, lines).unwrap().is_empty());
 }
 
 #[test]

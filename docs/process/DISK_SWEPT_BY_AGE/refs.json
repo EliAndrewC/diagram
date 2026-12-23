@@ -606,6 +606,10 @@
       "rule": "DISK_SWEPT_BY_AGE.live_kept"
     },
     {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.scratch_by_age"
+    },
+    {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs",
       "rule": "DISK_SWEPT_BY_AGE.idle_profiles"
     },

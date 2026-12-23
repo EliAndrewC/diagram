@@ -234,7 +234,7 @@ fn the_live_orphan_reader_reads_the_pool_the_proc_and_the_session_s_briefs() {
         {"tree": tree.display().to_string(), "since": "2026-12-13T13:57:00Z"}
     ]}}]});
     std::fs::write(
-        l7r_base::names::lane_dir(&common).join(super::super::LOG),
+        l7r_base::names::lane_dir(&common).join(super::super::state::LOG),
         format!("{wake}\n"),
     )
     .unwrap();

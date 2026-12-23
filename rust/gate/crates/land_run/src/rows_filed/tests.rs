@@ -102,16 +102,13 @@ fn an_earlier_hand_in_s_owed_rows_go_onto_staging_by_the_filing_and_a_later_one_
         &subject,
         "449-x T1: the ledger rows owed at landing for hand-ins made before 486 T09",
     );
-    // the landing's own tree and HEAD as they were, both scratch trees gone
+    // the landing's own tree and HEAD as they were, its scratch tree gone, the filing's standing one alone left
     assert_eq!(tip(&fx.root, "HEAD"), head);
     assert_eq!(git(&fx.root, &["status", "--porcelain"]), "");
     assert!(!fx.root.join(".git/l7r-rows-filed").exists());
-    assert_eq!(
-        git(&fx.root, &["worktree", "list", "--porcelain"])
-            .matches("worktree ")
-            .count(),
-        1
-    );
+    let trees = git(&fx.root, &["worktree", "list"]);
+    let (standing, own): (Vec<_>, Vec<_>) = trees.lines().partition(|l| l.contains("l7r-filing-"));
+    assert_eq!((standing.len(), own.len()), (1, 1), "{trees}");
     has(&fx.said().0, "rows owed for 449-x T1, handed in before their hand-ins wrote rows, filed onto staging by the filing's own route");
     // both writes asked of the scratch tree's ledger for the earlier task alone - T2, whose hand-in has the mark, is no part of
     // them

@@ -1,16 +1,16 @@
-// A RESEARCH QUEUE'S OWN TREE (501 T97; the GM 2026-12-22: "we could have, like, several research tasks running"; "Why would we not have
-// research sessions just use, like, their own, uh, work tree"): `l7r-gate page-session --take <brief>...` prints the pages tree a queue
-// runs in, one of the numbered set `pages`, `pages2`, `pages3` (`l7r_base::builder_pool::pages_nth`), and `--idle` the trees with no
-// queue, which `make file-pages` files.
+// A RESEARCH QUEUE'S OWN TREE, so that several queues can run at once: `l7r-gate page-session --take <brief>...` prints the pages tree a
+// queue runs in, one of the numbered set `pages`, `pages2`, `pages3` and so on (`l7r_base::builder_pool::pages_nth`), and `--idle` the
+// trees with no queue, which `make file-pages` files.
 //
 // THE HOLD IS THE QUEUE'S OWN MARK (`l7r_gate_core::page_queue`), no second record: a tree is taken while a live runner's mark names it
 // and given back as the mark goes, so a runner killed outright frees its tree. Between the choice and the mark
 // `scripts/pages/page-session.sh` holds a lock, so two starts at once never choose one tree.
 //
-// AS MANY AT ONCE AS THE KNOB `research-trees` SAYS, every pages tree on disk counted, one past a lowered count too. The tree chosen: the
-// first idle one whose work `staging` holds, brought to `staging`'s tip (a queue that starts from an old page writes over a newer one);
-// else the first of the set not made yet, made there; else the first idle one that still holds work its last filing left, as the one
-// pages tree was taken before the set. A resumed session's tree is the one it ran in, since its transcript stands under that tree's name.
+// AS MANY AT ONCE AS THE KNOB `research-trees` SAYS. A queue counts in whichever pages tree it runs, also in one numbered past the knob
+// after the knob was lowered. The tree chosen: the first idle one whose work `staging` holds, brought to `staging`'s tip (a queue that
+// starts from an old page writes over a newer one); else the first of the set not made yet, made there; else the first idle one that
+// still holds work its last filing left. A resumed session's tree is the one it ran in, since its transcript stands under that tree's
+// name.
 
 use std::path::{Path, PathBuf};
 
