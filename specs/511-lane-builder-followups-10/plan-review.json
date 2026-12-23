@@ -156,6 +156,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T76 (every hand-in ran the coordinator's tree's own old build, so a landed fix reached no builder)": {
+   "sha256": "5d770bb10800f575ea41ac8d0e0fd39d2b5a6b00a745378c000d6a4b17bfa239",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T76 Approach (checklist part A)": {
+   "sha256": "431fa387dc09d252772c72c2c2f5a07dae366419b40a906152e5a85afe011058",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T76 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "950856b7d5bf0e9a7c27b438daceaaf3d3f7e843fc0b58d761bd292435ef4ee4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1456,6 +1474,174 @@
      "why": "No request or requirement in the bundle asks otherwise."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T76 (every hand-in ran the coordinator's tree's own old build, so a landed fix reached no builder)",
+    "### T76 Approach (checklist part A)",
+    "### T76 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "At staged, make builder-done runs develop's shared build through the coordinator's launcher; the tree's own build answers only where no shared one stands",
+     "class": "within",
+     "why": "The task line's first choice, as written."
+    },
+    {
+     "id": "D2",
+     "summary": "The checks a hand-in asks of a builder's own tools strip the variable and run the builder's tree's build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says builder-done runs the shared tools. A check of a builder's changed tool answered by develop's copy would judge code that is not the code handed in. The line's fault, the coordinator's old launcher, is still cured."
+    },
+    {
+     "id": "D3",
+     "summary": "Seven more recipe lines take the shared build, the research-claims family among them",
+     "class": "within",
+     "why": "The line asks for the arbiter's and record's targets; the research-claims lines are the same fault and add to the ask, never cut it."
+    },
+    {
+     "id": "D4",
+     "summary": "arbiter gate-held and record check stay on the tree's own build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Both are verdicts on a tree. Develop's copy would pass or refuse the tree by rules it does not carry, so a tree that changes the check would be judged without its change. By the plan's own account the own build is recompiled where a call builds, so the cost is a wait."
+    },
+    {
+     "id": "D5",
+     "summary": "The glossary, the site, sources mark-filled and the money targets stay on the tree's own build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Each writes a file that a check of the same tree compares. Written by develop's build and compared by the tree's, correct work is refused whenever the two differ. The literal reading would make a working target fail, not merely be awkward."
+    },
+    {
+     "id": "D6",
+     "summary": "The source-tags contract stays on the tree's own build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D5: it is the comparing check itself, so it must be the build that wrote what it compares, and it is a verdict on the tree as in D4."
+    },
+    {
+     "id": "D7",
+     "summary": "research-claims-move, the one-time move, stays on the tree's own build",
+     "class": "within",
+     "why": "The plan treats research-claims as a family apart from the arbiter's and record's, the two the line names, so leaving this one out cuts nothing asked."
+    },
+    {
+     "id": "D8",
+     "summary": "The coordinator's own copy is not rebuilt by itself when its code lands",
+     "class": "within",
+     "why": "The line offers it as the other side of an or; the first side is built."
+    },
+    {
+     "id": "D9",
+     "summary": "A builder's unlanded change of a switched command is tried by its crate's tests, not by the make target",
+     "class": "within",
+     "why": "It follows from running the shared tools, which the line asks for."
+    },
+    {
+     "id": "D10",
+     "summary": "The suite pins the hand-in's call and nine targets, and a scan refuses an unnamed arbiter, record or research-claims line without $(UNBUILT)",
+     "class": "within",
+     "why": "It holds what was asked in place; the exceptions must be named."
+    },
+    {
+     "id": "D11",
+     "summary": "No hand-in is timed after the change; the saving stays a guess and is said to be one",
+     "class": "within",
+     "why": "Neither the line nor the spec asks for a timing. The GM's before-and-after throughput words of 2026-12-23 are about dropping builder slots."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T76 (every hand-in ran the coordinator's tree's own old build, so a landed fix reached no builder)",
+    "### T76 Approach (checklist part A)",
+    "### T76 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "At staged, builder-done sets L7R_GATE_TOOLS=1 beside STALE_OK=1, so the coordinator's launcher runs develop's shared build and its own only where no shared one stands",
+     "class": "within",
+     "why": "The task line's first choice, and it serves the GM's words that a hand-in never recompiles (516 request, T01)."
+    },
+    {
+     "id": "D2",
+     "summary": "The checks a hand-in asks of a builder's own tools strip the variable and run the builder's tree's build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Only the tree's own build holds that builder's unlanded change; develop's build cannot answer for it, so the literal rule would confirm code the builder did not write. The hand-in still compiles nothing (constraint 2)."
+    },
+    {
+     "id": "D3",
+     "summary": "Seven more recipe lines take $(UNBUILT): check-bundle, notes, footnote-census, fragment-move, research-backlog, research-claim, research-claims",
+     "class": "within",
+     "why": "Carries the line's shared-build rule over the arbiter's, record's and research-claims recipes the earlier commit missed; none gives a verdict a landing takes."
+    },
+    {
+     "id": "D4",
+     "summary": "arbiter gate-held and record check stay on the tree's own build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line names the arbiter's and record's targets without exception. These two are verdicts on a tree, which another tree's code would give for rules the tree may have changed; the purpose, a landed fix reaching the hand-in, is met by D1 and does not turn on them. Both are named in the suite's scan, so the carve-out cannot grow unseen."
+    },
+    {
+     "id": "D5",
+     "summary": "The glossary, the site, sources mark-filled and the money targets stay on the tree's own build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Outside the targets the line names, though of the plan's own class. Each writes a file a check of the same tree compares: written by one build and compared by another, good work would be refused."
+    },
+    {
+     "id": "D6",
+     "summary": "The source-tags contract stays on the tree's own build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D5: it is the comparing check itself, so it must be of the build that wrote what it compares. Not an arbiter or record target."
+    },
+    {
+     "id": "D7",
+     "summary": "research-claims-move, the one-time move, is left on the tree's own build",
+     "class": "within",
+     "why": "Not a target the line names, and a one-time move has no recurring hand-in or wait to speed up."
+    },
+    {
+     "id": "D8",
+     "summary": "A builder's unlanded change of a switched command is tried by its crate's tests, not through the make target",
+     "class": "within",
+     "why": "The consequence of the shared build the line asks for; the change is still tested."
+    },
+    {
+     "id": "D9",
+     "summary": "The coordinator's own copy is not rebuilt by itself when its code lands",
+     "class": "within",
+     "why": "The line offers it as the other side of an 'or'; the first side is built, and the own copy answers only where no shared build stands."
+    },
+    {
+     "id": "D10",
+     "summary": "Suite cases 4 and 10 pin the switches, and a scan refuses an unnamed arbiter, record or research-claims line without $(UNBUILT)",
+     "class": "within",
+     "why": "Holds the asked behavior; narrows nothing."
+    },
+    {
+     "id": "D11",
+     "summary": "The hand-in's part and the 76 recipe lines were done by hand with no plan review, now sourced to RN-248 for the route alone",
+     "class": "within",
+     "why": "RN-248 (516 request, 2026-12-23) has the GM asking that small, easy fixes be expedited for the rest of that day. The block claims it for the route only and says 511's request holds no such word."
+    },
+    {
+     "id": "D12",
+     "summary": "The saving is left unmeasured after the change and said to be a guess",
+     "class": "within",
+     "why": "No words of the GM or requirement of the spec ask a measurement of this task, and the block states the gap openly."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1903,6 +2089,90 @@
      "summary": "Fake /proc cases and both formats' wording; no old-code run for the fault the GM saw, a red run first for the stopped reading.",
      "class": "within",
      "why": "No request or requirement in the bundle asks otherwise."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T76": {
+   "section_sha256": "e79b5e39efbf541b95a4c25eba50312e5c5533252229d8cb1a5ae63815b9baa2",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "At staged, builder-done sets L7R_GATE_TOOLS=1 beside STALE_OK=1, so the coordinator's launcher runs develop's shared build and its own only where no shared one stands",
+     "class": "within",
+     "why": "The task line's first choice, and it serves the GM's words that a hand-in never recompiles (516 request, T01)."
+    },
+    {
+     "id": "D2",
+     "summary": "The checks a hand-in asks of a builder's own tools strip the variable and run the builder's tree's build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Only the tree's own build holds that builder's unlanded change; develop's build cannot answer for it, so the literal rule would confirm code the builder did not write. The hand-in still compiles nothing (constraint 2)."
+    },
+    {
+     "id": "D3",
+     "summary": "Seven more recipe lines take $(UNBUILT): check-bundle, notes, footnote-census, fragment-move, research-backlog, research-claim, research-claims",
+     "class": "within",
+     "why": "Carries the line's shared-build rule over the arbiter's, record's and research-claims recipes the earlier commit missed; none gives a verdict a landing takes."
+    },
+    {
+     "id": "D4",
+     "summary": "arbiter gate-held and record check stay on the tree's own build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line names the arbiter's and record's targets without exception. These two are verdicts on a tree, which another tree's code would give for rules the tree may have changed; the purpose, a landed fix reaching the hand-in, is met by D1 and does not turn on them. Both are named in the suite's scan, so the carve-out cannot grow unseen."
+    },
+    {
+     "id": "D5",
+     "summary": "The glossary, the site, sources mark-filled and the money targets stay on the tree's own build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Outside the targets the line names, though of the plan's own class. Each writes a file a check of the same tree compares: written by one build and compared by another, good work would be refused."
+    },
+    {
+     "id": "D6",
+     "summary": "The source-tags contract stays on the tree's own build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from D5: it is the comparing check itself, so it must be of the build that wrote what it compares. Not an arbiter or record target."
+    },
+    {
+     "id": "D7",
+     "summary": "research-claims-move, the one-time move, is left on the tree's own build",
+     "class": "within",
+     "why": "Not a target the line names, and a one-time move has no recurring hand-in or wait to speed up."
+    },
+    {
+     "id": "D8",
+     "summary": "A builder's unlanded change of a switched command is tried by its crate's tests, not through the make target",
+     "class": "within",
+     "why": "The consequence of the shared build the line asks for; the change is still tested."
+    },
+    {
+     "id": "D9",
+     "summary": "The coordinator's own copy is not rebuilt by itself when its code lands",
+     "class": "within",
+     "why": "The line offers it as the other side of an 'or'; the first side is built, and the own copy answers only where no shared build stands."
+    },
+    {
+     "id": "D10",
+     "summary": "Suite cases 4 and 10 pin the switches, and a scan refuses an unnamed arbiter, record or research-claims line without $(UNBUILT)",
+     "class": "within",
+     "why": "Holds the asked behavior; narrows nothing."
+    },
+    {
+     "id": "D11",
+     "summary": "The hand-in's part and the 76 recipe lines were done by hand with no plan review, now sourced to RN-248 for the route alone",
+     "class": "within",
+     "why": "RN-248 (516 request, 2026-12-23) has the GM asking that small, easy fixes be expedited for the rest of that day. The block claims it for the route only and says 511's request holds no such word."
+    },
+    {
+     "id": "D12",
+     "summary": "The saving is left unmeasured after the change and said to be a guess",
+     "class": "within",
+     "why": "No words of the GM or requirement of the spec ask a measurement of this task, and the block states the gap openly."
     }
    ],
    "verdict": "CLEAR"
