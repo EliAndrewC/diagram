@@ -7,7 +7,7 @@ The command, before it takes a pool tree:
 - `bundle_whole`: `T=a,b` is one brief in one tree, held for every task it names.
 - `block_short`: prints the block, its marker line first, under 2,000 characters; it points to the rules, never quotes them.
 
-The guard, on an Agent call, a workflow's `agent()` call or a `SendMessage`:
+The guard, on an Agent call, a workflow's `agent()` call whose prompt is a string literal, or a `SendMessage`:
 
 - `block_required`: a builder's dispatch with no `BUILDER-BRIEF` line of its own is refused.
 - `builders_only`: a builder's dispatch is an ad-hoc or `builder` agent whose prompt names a pool tree, holds a marker or opens a line
@@ -16,7 +16,8 @@ The guard, on an Agent call, a workflow's `agent()` call or a `SendMessage`:
 - `marker_borne_out`: the marker's kind is `fix`, `measurement`, `build-half`, `closing-half` or `fixup`, its jobs within `JOBS_MAX`,
   its tree held in the pool for every task named.
 - `measurement_edits_nothing`: a `KIND=measurement` brief with a `Job`, `Part` or `Step <n>` line ordering a fix is refused.
-- `no_build_on`: a line asking the builder to build on another task's commit is refused.
+- `no_build_on`: a line asking the builder to build on another task's commit is refused, as is one that only reports a `git` merge,
+  checkout or the like of a named commit or task.
 - `builder_agent`: a marked builder goes as `subagent_type: "builder"`.
 - `one_builder_a_tree`: a tree the lane runner's live builder works is refused a second; the command refuses it for the session's own too.
 - `reuse_by_knob`: a brief sent to a builder that has reported is refused unless the knob `builder-reuse` is `warm`.
