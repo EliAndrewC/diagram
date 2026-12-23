@@ -326,6 +326,86 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T02": {
+   "section_sha256": "f277c6e4a17bdbd084bbb139118d1eefdcfb42032e598f50828a1477a00ce956",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The format file becomes a Jinja template read by the minijinja crate rather than our own syntax grown",
+     "class": "within",
+     "why": "The GM asked for 'if statements and math' at 'the templating level'; the crate gives both. The choice of engine was left open, and the plan says the render cost is not soundly measured rather than resting on it."
+    },
+    {
+     "id": "D2",
+     "summary": "Every site where Rust chose a word (states, stuck causes and repairs, filings, later runs, joins) hands the template plain values",
+     "class": "within",
+     "why": "This is his 'can you not just hard code it'."
+    },
+    {
+     "id": "D3",
+     "summary": "Every named value always has a default; minutes fields and lists are added; promoting is 0 for a snapshot of filings alone",
+     "class": "within",
+     "why": "Makes conditions and arithmetic usable; takes nothing asked for away."
+    },
+    {
+     "id": "D4",
+     "summary": "The coordinating session edits the file directly and files it with make file-staged",
+     "class": "within",
+     "why": "Delivers wording changes 'without us needing a new task'."
+    },
+    {
+     "id": "D5",
+     "summary": "A draft command prints the line and names errors over sample lines",
+     "class": "within",
+     "why": "Supports experimenting with the line, the stated purpose."
+    },
+    {
+     "id": "D6",
+     "summary": "A broken file shows the last good template with present values and says so, where the task line says the last good line is kept",
+     "class": "within",
+     "why": "The GM's words do not settle this; the task line is the session's build of them. Its aim, a usable line when the file is broken, is met and the counts stay current."
+    },
+    {
+     "id": "D7",
+     "summary": "The file is renamed; a build from before the task shows its built-in format with no note until develop has the new build",
+     "class": "within",
+     "why": "A passing state of the changeover; the finished result is what was asked."
+    },
+    {
+     "id": "D8",
+     "summary": "Promotion reads testing, retesting, retest #2; other words stay",
+     "class": "within",
+     "why": "He asked for testing and test in place of checking and check 'for promotion', on the status line only."
+    },
+    {
+     "id": "D9",
+     "summary": "A stuck promotion past its first run reads 'stuck - develop red' instead of 'recheck #2 - develop red'",
+     "class": "within",
+     "why": "The old wording said a recheck was running when none was. It is declared, removes a 'check' word from promotion, and can now be changed in the file."
+    },
+    {
+     "id": "D10",
+     "summary": "The built-in fallback template keeps the older default words",
+     "class": "within",
+     "why": "It is the fallback, not the tracked line he reads, which carries the new words; he said internal matters do not concern him."
+    },
+    {
+     "id": "D11",
+     "summary": "Order: after 501 T68, before 503's move of the settings files",
+     "class": "within",
+     "why": "States dependencies only and overrides nothing in his priority (behind the empty trees fixes and high priority throughput fixes)."
+    },
+    {
+     "id": "D12",
+     "summary": "The check runner's stop on a check that writes Cargo.lock is not fixed here but filed as T65",
+     "class": "within",
+     "why": "Not part of the status line request, and filed with an order rather than dropped."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -435,6 +515,12 @@
    "sha256": "2cf3169bce0f0769def0c8bd0dda5d13e064db9bb820483cb95ce56d963e870a",
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "7ab7de5fa6d0b7cfb94fd216889763658248cd5233500083e17cead18316397e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
   }
  },
@@ -1146,6 +1232,88 @@
      "summary": "Green: the run ends in seconds and the reversal tests pass. Red: the failure recorded, the task set down, and a claim that it cannot be done ruled by the arbiter",
      "class": "within",
      "why": "It matches the line's aim and its kept refusal, and gives the session no right to drop the task on its own word."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T02 (the status line's words change in one file, with ifs, comparisons and arithmetic, and no task)",
+    "### T02 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The format file becomes a Jinja template read by the minijinja crate rather than our own syntax grown",
+     "class": "within",
+     "why": "The GM asked for 'if statements and math' at 'the templating level'; the crate gives both. The choice of engine was left open, and the plan says the render cost is not soundly measured rather than resting on it."
+    },
+    {
+     "id": "D2",
+     "summary": "Every site where Rust chose a word (states, stuck causes and repairs, filings, later runs, joins) hands the template plain values",
+     "class": "within",
+     "why": "This is his 'can you not just hard code it'."
+    },
+    {
+     "id": "D3",
+     "summary": "Every named value always has a default; minutes fields and lists are added; promoting is 0 for a snapshot of filings alone",
+     "class": "within",
+     "why": "Makes conditions and arithmetic usable; takes nothing asked for away."
+    },
+    {
+     "id": "D4",
+     "summary": "The coordinating session edits the file directly and files it with make file-staged",
+     "class": "within",
+     "why": "Delivers wording changes 'without us needing a new task'."
+    },
+    {
+     "id": "D5",
+     "summary": "A draft command prints the line and names errors over sample lines",
+     "class": "within",
+     "why": "Supports experimenting with the line, the stated purpose."
+    },
+    {
+     "id": "D6",
+     "summary": "A broken file shows the last good template with present values and says so, where the task line says the last good line is kept",
+     "class": "within",
+     "why": "The GM's words do not settle this; the task line is the session's build of them. Its aim, a usable line when the file is broken, is met and the counts stay current."
+    },
+    {
+     "id": "D7",
+     "summary": "The file is renamed; a build from before the task shows its built-in format with no note until develop has the new build",
+     "class": "within",
+     "why": "A passing state of the changeover; the finished result is what was asked."
+    },
+    {
+     "id": "D8",
+     "summary": "Promotion reads testing, retesting, retest #2; other words stay",
+     "class": "within",
+     "why": "He asked for testing and test in place of checking and check 'for promotion', on the status line only."
+    },
+    {
+     "id": "D9",
+     "summary": "A stuck promotion past its first run reads 'stuck - develop red' instead of 'recheck #2 - develop red'",
+     "class": "within",
+     "why": "The old wording said a recheck was running when none was. It is declared, removes a 'check' word from promotion, and can now be changed in the file."
+    },
+    {
+     "id": "D10",
+     "summary": "The built-in fallback template keeps the older default words",
+     "class": "within",
+     "why": "It is the fallback, not the tracked line he reads, which carries the new words; he said internal matters do not concern him."
+    },
+    {
+     "id": "D11",
+     "summary": "Order: after 501 T68, before 503's move of the settings files",
+     "class": "within",
+     "why": "States dependencies only and overrides nothing in his priority (behind the empty trees fixes and high priority throughput fixes)."
+    },
+    {
+     "id": "D12",
+     "summary": "The check runner's stop on a check that writes Cargo.lock is not fixed here but filed as T65",
+     "class": "within",
+     "why": "Not part of the status line request, and filed with an order rather than dropped."
     }
    ]
   }
