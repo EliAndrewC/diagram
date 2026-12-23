@@ -91,3 +91,4 @@ money-candidates` reads every part.
 - 0440-what-did-the-women-of-fishing-villages-earn.notes | * | feature 510: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
 - 0445-what-did-woodcutters-and-charcoal-burners-earn | * | feature 504: sums restated from a marked figure, a rate per load of iron and this project's arithmetic; the headline wages are marked
 - 0445-what-did-woodcutters-and-charcoal-burners-earn.notes | * | feature 504: every amount is a source's own figure quoted in translation or read from its table, or this project's arithmetic in a session comment; the prose marks the headline figures
+- 0467-how-far-were-fresh-fish-and-other-goods-that-spoil-carried | 125 mon | an exchange rate, mon to the monme, not a price
