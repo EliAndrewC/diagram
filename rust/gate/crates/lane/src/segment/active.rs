@@ -5,9 +5,8 @@
 // the tree, or some other process in it, does not count: a tree whose builder has stopped would then read as busy and hide that
 // it stands empty.
 //
-// A held tree with no builder in which its own hand-in or filing still runs ([`own_work`]) is named by that work
-// ([`Active::handing_in`], [`Active::filing`]). The other held trees with no builder are named as empty ([`Active::empty`]),
-// whatever they wait for. Left out of those is a tree whose brief is under way, and, unless its builder's end is recorded, one that was taken or briefed within `stopped::GRACE_S`: its builder is being
+// The held trees with no builder are named ([`Active::empty`]), whatever they wait for. Left out is a tree whose brief is under
+// way, and, unless its builder's end is recorded, one that was taken or briefed within `stopped::GRACE_S`: its builder is being
 // started.
 //
 // The builders that the lane's runners started for a repair are outside the builder count (`repairs::runner_held_for`), so they
@@ -22,7 +21,6 @@ use std::time::SystemTime;
 use l7r_base::builder_pool::Tree;
 use l7r_lane::lane_wake::{briefing, Reading};
 use l7r_queue::builder_queue::repairs::{self, Repair};
-use l7r_queue::handout::idle::own_work::{self, Work};
 use l7r_queue::handout::idle::{at_work, held_idle_in, stopped};
 
 // The feature a pool tree held by a repair carries (`make builder-done T=r<n> F=main`).
@@ -51,10 +49,7 @@ pub(super) struct Active {
     pub(super) light: usize,
     // Those outside the count, by [`MARKS`].
     pub(super) outside: [usize; 3],
-    // The names of the held trees with no builder in them whose hand-in runs, then of those whose filing does.
-    pub(super) handing_in: Vec<String>,
-    pub(super) filing: Vec<String>,
-    // The names of the held trees with neither a builder nor such work in them.
+    // The names of the held trees with no builder in them.
     pub(super) empty: Vec<String>,
 }
 
@@ -85,18 +80,12 @@ pub(super) fn count(
         .collect();
     let readied = briefing::under_way(common);
     held.retain(|t| !working.contains(t));
-    let runs = own_work::runs(proc);
-    held.retain(|t| {
-        match own_work::of(t, &runs) {
-            Some(Work::HandIn) => out.handing_in.push(name(t)),
-            Some(Work::Filing) => out.filing.push(name(t)),
-            None => return true,
-        }
-        false
-    });
     out.empty = empty(common, now, &ended, &held)
         .filter(|t| !t.tasks.iter().any(|x| readied.contains(x)))
-        .map(name)
+        .map(|t| {
+            let name = t.tree.file_name().unwrap_or_default();
+            name.to_string_lossy().into_owned()
+        })
         .collect();
     let outside = repairs::runner_held_for(logs, &working);
     // the repair of a light task holds a light tree, and is counted by its mark alone
@@ -110,12 +99,6 @@ pub(super) fn count(
             .count();
     }
     out
-}
-
-// The name of `t`'s directory, `b1`.
-fn name(t: &Tree) -> String {
-    let name = t.tree.file_name().unwrap_or_default();
-    name.to_string_lossy().into_owned()
 }
 
 // The trees of `idle`, held with no builder at work, that stand empty at `now`: one whose builder's end is recorded (`ended`), and any

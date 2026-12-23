@@ -136,29 +136,6 @@ fn a_held_tree_with_no_builder_is_named_once_its_brief_is_past_the_grace() {
     );
 }
 
-// A held tree whose builder is gone while its own hand-in or filing still runs is named by that work, even where the builder's
-// end is recorded; `empty` names only a tree with neither. A tree with a builder in it is counted, whatever else runs there.
-#[test]
-fn a_held_tree_handing_in_or_filing_is_not_empty() {
-    let dir = repo("lane-segment-active-own-work");
-    let root = dir.path();
-    let tree = |name: &str| format!("{}/{name}", root.display());
-    let held = |name: &str, task: &str| json!({"tree": tree(name), "feature": "502", "tasks": [task], "since": stamp(9000)});
-    let registry = json!({"trees": [held("light4", "T1"), held("light6", "T2"), held("b1", "T3"), held("b2", "T4")]});
-    put(root, ".git/builder-pool.json", &format!("{registry:#}"));
-    let end = json!({"utc": stamp(20), "event": "builder-ended", "tree": tree("light6"), "started": stamp(90), "transcript": root.join("gone.jsonl")});
-    put(root, ".git/builder-pool.log", &format!("{end}\n"));
-    process(root, "12", "claude", &root.join("b2"));
-    process(root, "13", "make\0builder-done", &root.join("b2"));
-    process(root, "14", "make\0builder-done", &root.join("light6"));
-    process(root, "15", "make\0task-add", &root.join("light4"));
-    let a = read(root);
-    assert_eq!(a.counted, 1);
-    assert_eq!(a.handing_in, ["light6"]);
-    assert_eq!(a.filing, ["light4"]);
-    assert_eq!(a.empty, ["b1"]);
-}
-
 // A tree whose restart is under review, or whose review ruled STOP, has no builder in it, so it is named and not counted; else
 // more builders would be shown than are at work.
 #[test]
