@@ -1,4 +1,4 @@
-// An unfinished carry-over lands nothing (451 T292): the landing asks it before its first pass.
+// An unfinished carry-over lands nothing: the landing asks it before its first pass.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_land_base::testkit::{t270_state, TASKS};
@@ -7,8 +7,8 @@ use super::{fx, has, NOTE};
 
 #[test]
 fn t270s_unfinished_cherry_pick_is_refused_before_the_landing_runs() {
-    // RED FIRST (2026-11-26): without the check in `Land::land` the landing answered Ok(0) here, `land-alone.sh 449-x T1` in its log (the
-    // dirty-clone route 461 T30 retired)
+    // the carry-over is refused by name, with the command that finishes it, before the first pass meets it as mere uncommitted
+    // changes
     let fx = fx("unfinished-t270");
     put(&fx.root, "specs/451-x/tasks.md", TASKS);
     git(&fx.root, &["add", "-A"]);
