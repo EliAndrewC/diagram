@@ -1113,7 +1113,7 @@
   ]
  },
  "daikan": {
-  "def": "An intendant: the magistrate who administered a tract of the shogunate's own land from a local office. This record's translations from Qing Chinese sources also say \"intendant\" for the Su-Song-Tai intendant at Shanghai, who fixed the freight of the tribute grain shipped by sea in 1825.",
+  "def": "An intendant: the magistrate who administered a tract of the shogunate's own land from a local office. This record's translations from Qing Chinese sources also say \"intendant\" for the Su-Song-Tai intendant at Shanghai, who fixed the freight of the tribute grain shipped by sea in 1825, and for the coast-defense intendant of Qingzhou in Shandong, a Qing official and not a daikan.",
   "variants": [
    "daikan",
    "intendancy",
@@ -21206,6 +21206,63 @@
   "def": "A small, sour citrus fruit of Japan, used for its juice and rind.",
   "variants": [
    "yuzu"
+  ]
+ },
+ "bettaku": {
+  "def": "At the Konoike money house of Osaka, a senior clerk who had been granted a house of his own; other merchant houses called such a clerk a bekke.",
+  "variants": [
+   "bettaku"
+  ]
+ },
+ "division of the shop curtain": {
+  "def": "The grant by which a Japanese merchant house set up a senior clerk in a home of his own, as a bekke. At the Mitsui drapers' shop a model career reached it at 39, after entry at 13.",
+  "variants": [
+   "division of the shop curtain"
+  ]
+ },
+ "Genba-no-kami": {
+  "def": "An honorary court title, in origin the head of the old court's bureau for monks and foreign guests, which a samurai lord carried as part of their name. By the Edo period it carried no duty.",
+  "variants": [
+   "Genba-no-kami"
+  ]
+ },
+ "Seji kenbunroku": {
+  "def": "A book by an Edo-period writer complaining of the ways of the age. It says, among much else, that the men guarding the castle gates were mostly hired through townsmen contractors.",
+  "variants": [
+   "Seji kenbunroku"
+  ]
+ },
+ "seal fee": {
+  "def": "The cut a placement broker in Edo took out of a servant's wage for standing surety: for a chugen, 2 shu of gold for each ryo, an eighth.",
+  "variants": [
+   "seal fee",
+   "seal fees"
+  ]
+ },
+ "Shenbao": {
+  "def": "A Chinese newspaper of the late Qing. In 1883 it reported on the women who came from the country around Suzhou to seek service in the city.",
+  "variants": [
+   "Shenbao"
+  ]
+ },
+ "year hand": {
+  "def": "A farm laborer in China hired by the year, whose employer gave him food and lodging as part of his wage. A day hand was hired by the day.",
+  "variants": [
+   "year hand",
+   "year hands"
+  ]
+ },
+ "through-hired hand": {
+  "def": "A man hired for the whole road of a lord's journey to or from Edo, to carry baggage and do other work, rather than taken on from one post station to the next.",
+  "variants": [
+   "through-hired hand",
+   "through-hired hands"
+  ]
+ },
+ "letter-marked silver": {
+  "def": "Silver money issued in Japan from 1736, stamped with a character from the name of the Genbun era. It held less silver than the coin before it, so wages and prices counted in silver were raised.",
+  "variants": [
+   "letter-marked silver"
   ]
  }
 }
