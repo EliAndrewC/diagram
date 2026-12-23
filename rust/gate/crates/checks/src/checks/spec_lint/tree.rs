@@ -1,6 +1,6 @@
-// Where check 2 reads the tree (495 T82): the working tree, or a commit's when the lint runs at a delta's base. WHY: `at_base` linted
-// the base's spec directory against the CURRENT tree, so withdrawn text the change itself put back was counted as held at base and
-// subtracted, where SPEC_LINTED_BEFORE_REVIEW's `landed_spec_delta` judges a landed spec on the findings a change adds.
+// Where check 2 reads the tree: the working tree, or a commit's when the lint runs at a delta's base. A base's spec linted against the
+// working tree would count withdrawn text that the change itself put back as held at base and subtract it, where a landed spec is
+// judged on the findings a change adds.
 
 use std::path::{Path, PathBuf};
 

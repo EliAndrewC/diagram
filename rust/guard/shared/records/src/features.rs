@@ -2,38 +2,38 @@
 // PROCESS: LANDING_TAKES_FINISHED_WORK.landing_own_tasks
 // PROCESS: LANDING_TAKES_FINISHED_WORK.ready_beside
 //
-// A feature's state, what it affects and what holds its landing (feature 330; ported from a Python script by
-// feature 449 T118, the round arbiter's `ask:449-T83-scope`: "its Rust callers calling it in-process").
+// A feature's state, what it affects and what holds its landing.
 //
-// THE STATE RULE (feature 330 plan D1). A feature is CLOSED when its tasks (`tasks.md` and the ticked ones `make tick` archived in
-// `tasks-done.md`, feature 449 T142, [`tasks`]) hold at least one task and no open one, or when its
-// spec's `**Status**:` value begins with one of [`CLOSING`]. Otherwise it is OPEN: FILED (no tasks yet), PLANNED (tasks, none ticked)
-// or IN PROGRESS (some ticked). A task is a box at column 0 - the form `make tick` writes and `l7r-gate plan` counts; an indented box
-// is part of its task. `Implemented` closes nothing: features say it while holding open tasks, so only the tasks or a closing word
-// decide. A checkbox form this does not read leaves the feature OPEN - a parsing miss shows as open work, never as finished work.
+// THE STATE RULE. A feature is CLOSED when its spec's `**Status**:` value begins with one of [`CLOSING`], when its tasks
+// (`tasks.md` and the ticked ones archived in `tasks-done.md`, [`tasks`]) hold at least one task and no open one, or when the
+// one box still open is the GM's review, no row waits for that review ([`gm_box_open`]) and the feature's close check passes
+// ([`ask_close_check`]). Otherwise it is open: FILED (no tasks yet), PLANNED (tasks, none ticked), IN PROGRESS (some ticked),
+// or done with only rows for the GM to review. A task is a box at column 0, the form `make tick` writes and `l7r-gate plan`
+// counts; an indented box is part of its task. `Implemented` closes nothing, since features say it while they hold open tasks.
+// A form of checkbox this does not read leaves the feature open: a parsing miss shows as open work, never as finished work.
 //
-// WHAT IT AFFECTS, AND THE STAGE FROM THAT (the GM, 2026-10-10). Every open feature names what it affects in an `**Affects**:` line -
-// tags from `.tooling/affects.json` - and the stage it is owed at is DERIVED: the earliest stage among its tags (*"If something will be
-// required for both towns and cities, then it is owed at the towns stage"*). An `**Owed at**:` line naming a stage overrides it.
+// WHAT IT AFFECTS, AND THE STAGE FROM THAT. Every open feature names what it affects in an `**Affects**:` line, by tags from
+// `.tooling/affects.json`, and it is owed at the earliest stage among its tags: what towns and cities both need is owed at the
+// towns stage. An `**Owed at**:` line naming a stage overrides that.
 //
-// WHAT HOLDS A LANDING (feature 405 T32, D4; the GM, 2026-10-20: "I do not want each landing to owe a lands open line"). A feature in
-// progress holds a landing only through the tasks being worked - the started task of the pushing tree (`make task-start`, its own
-// mark, [`marks`], 451 T254), and another tree's started task only where the push's delta carries its edits ([`touch`]) - while that task is open and the landing does not tick it (`L7R_LAND_TICKS`, the ids `make land` sets, ticks of the feature `SPECIFY_FEATURE` names alone: another feature's task of the same id still holds, 451 T479). A task nobody has started holds
-// nothing, nor does the GM-review box. NOR DOES IT HOLD A LANDING THAT RULED ITS OWN TASKS READY (feature 451 T101): with builders
-// rolling (T88) the mark names whichever task started last, so a finished task was refused "held by" a task started after it - T81,
-// T88 and T93, each CLEAR, at 18:32:27Z on 2026-11-21, the mark moved by hand to land them and back after. `make land` rules each of
-// its tasks started, its plan section CLEAR and its delta's files its own (`rust/gate/crates/land_run/src/ready.rs`) and names
-// those it ruled in `L7R_LAND_READY`; the push and the CI merge ask this hold again under that export, so it is asked here, once.
-// The ruling is the landed feature's alone (`SPECIFY_FEATURE`, exported beside it): another feature's hold stands (451 T432).
+// WHAT HOLDS A LANDING. Only the tasks being worked do: a task nobody has started holds nothing, nor does the GM-review box. A
+// started task of the pushing tree (`make task-start`'s mark, [`marks`]) holds the landing, and another tree's only where the
+// push's delta carries its edits ([`touch`]), while the task is open and the landing does not tick it. The landing's ticks
+// (`L7R_LAND_TICKS`) are those of the feature `SPECIFY_FEATURE` names: another feature's task of the same id still holds.
 //
-// WHY HERE, IN THE GUARD (feature 449 T118): `set_down_hooks` asks whether a status line closes a feature and `feature_approval_hooks`
-// reads the same status line and boxes at a past revision, and the guard cannot build on the gate's crates; the gate's CI merge
-// (`ci::features`), the glyph hour (`reviews::glyph`) and `l7r-gate open-features` (the `cohort` crate) build on this one copy (FR-003),
-// as T117 put the review ledger's lint here.
+// Nor does a started task hold a landing that ruled its own tasks ready. With several builders at work the mark names whichever
+// task started last, so a finished task would otherwise be refused for one started after it. `make land` rules on each of its
+// tasks (started, its plan section CLEAR, its delta's files its own: `rust/gate/crates/land_run/src/ready.rs`) and names those
+// it ruled ready in `L7R_LAND_READY`. It is read here because the push and the CI merge ask this hold again. A ruling speaks
+// for the features it names alone, so another feature's hold stands.
 //
-// The reads keep Python's: a file read as `read_text(errors="replace")` (invalid UTF-8 replaced, `\r\n` and `\r` read as `\n`),
-// `str.splitlines`, `str.strip` and `re`'s `\s` (`py_text`). A read that raised in the Python is an `Err` carrying the reason, which
-// the command prints as the traceback did.
+// WHY HERE, IN THE GUARD. `feature_approval_hooks` and the builders' queue read the same status line and boxes, and the guard
+// cannot build on the gate's crates; the gate's CI merge (`ci::features`), its reviews and `l7r-gate open-features` build on
+// this one copy.
+//
+// A file is read as Python's `read_text(errors="replace")` reads it (invalid UTF-8 replaced, `\r\n` and `\r` read as `\n`), and
+// lines, blanks and `\s` are Python's (`py_text`). A file that cannot be read is an `Err` carrying the reason, which the
+// command prints.
 
 use std::path::{Component, Path, PathBuf};
 use std::sync::{LazyLock, OnceLock};
@@ -44,16 +44,17 @@ use serde_json::Value;
 use l7r_base::py_text::{split, strip, SPACE_CLASS};
 
 pub mod archive;
-pub mod lookup; // GUARD_EDIT_OK: feature 498 T02 - the one lookup of a feature or a task by its number (FR-006)
+pub mod lookup;
 pub mod marks;
-pub mod moved; // GUARD_EDIT_OK: feature 489 T04 - the task map's reader (plan D5)
-pub mod spec_dir; // GUARD_EDIT_OK: feature 498 T05 - the lookup's thin callers' module, moved from the gate's core crate
-pub mod task_file; // GUARD_EDIT_OK: feature 498 T06 - the one reading of a task's own file (FR-002 to FR-004)
+pub mod moved;
+pub mod spec_dir;
+pub mod task_file;
+pub mod task_view;
 pub mod tasks;
 pub mod touch;
-pub mod waits; // GUARD_EDIT_OK: feature 494 T60 - a task line's wait clause, its one reading shared with the gate
+pub mod waits;
 
-// What a `**Status**:` value begins with when a feature is closed without every task ticked (plan D1, D3).
+// What a `**Status**:` value begins with when a feature is closed without every task ticked.
 pub const CLOSING: [&str; 3] = ["done", "superseded by", "withdrawn"];
 // The open states, in the report's order.
 pub const STATES: [&str; 4] = [
@@ -62,9 +63,9 @@ pub const STATES: [&str; 4] = [
     "in progress",
     "done - GM review pending",
 ];
-// When an open feature is owed, in the order the work reaches it (the GM, 2026-10-10).
+// When an open feature is owed, in the order the work reaches it.
 pub const STAGES: [&str; 5] = ["now", "village", "town", "provincial city", "capital"];
-// The tag vocabulary, by its name in the tooling home (`l7r_base::tooling_home`, 496 T18).
+// The tag vocabulary, by its name in the tooling home (`l7r_base::tooling_home`).
 pub const AFFECTS: &str = "affects.json";
 
 fn re(pattern: &str) -> Regex {
@@ -220,7 +221,7 @@ fn line_value(pattern: &Regex, text: &str) -> Option<String> {
 // The tags and the stage of each, the aliases and the placeholders, from `.tooling/affects.json`; none when the file is absent.
 //
 // # Errors
-// What the Python raised: the file unreadable or not JSON, or a tag with no `stage`.
+// The file unreadable or not JSON, or a tag with no `stage`.
 pub fn vocabulary(root: &Path) -> Result<Vocabulary, String> {
     let path = l7r_base::tooling_home::path(root, AFFECTS);
     if !path.is_file() {
@@ -328,11 +329,10 @@ pub fn closes(status: &str) -> bool {
     CLOSING.iter().any(|w| lower.starts_with(w))
 }
 
-// Is `line` the box of a task closed by `make task-withdraw` (feature 451 T359): ticked, and carrying ` Withdrawn YYYY-MM-DD: ` - the
-// word a spec's status closes on ([`CLOSING`]), the day and a colon, as that command appends them to the task's line? THE ONE RULE OF
-// THE FORM: its writer's test holds its line to it, and a reader that must tell a withdrawn task from a landed one asks here (the
-// plan gate's scope: a withdrawn task decided nothing, so it owes no plan review). The word alone, or with no date, is no
-// withdrawal: a task's own title may say it (451 T359's quotes `'Withdrawn: <why>'`).
+// Is `line` the box of a task closed by `make task-withdraw`: ticked, and carrying ` Withdrawn YYYY-MM-DD: ` as that command
+// appends it to the task's line? This is the one rule of that form: its writer's test holds its line to it, and a reader that
+// must tell a withdrawn task from a landed one asks here (the plan gate's scope does, since a withdrawn task decided nothing
+// and owes no plan review). The word alone, or with no date, is no withdrawal, because a task's own title may say it.
 #[must_use]
 pub fn withdrawn_box(line: &str) -> bool {
     let boxed = line.trim_start();
@@ -399,29 +399,30 @@ pub fn feature(d: &Path, vocab: &Vocabulary) -> Result<Feature, String> {
 // The GM-review box open at column 0 (`- [ ] GM review (make gm-reviewed F=<n>) [lands-open]`, or its bare older form).
 static GM_BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[ \] GM review\b"));
 
-// Is the GM-review box open in `tasks`? Where it is the one open box and gm-review.jsonl holds no unreviewed row, the feature has
-// nothing left for the GM and reads closed (477 T04: 385, 413, 431, 450 and 453, every row reviewed or none written, sat under IN
-// PROGRESS on 2026-12-06). The state rule and the feature-approval guard's reading at a revision both ask it.
+// Is the GM-review box open in `tasks`? Where it is the one open box and `gm-review.jsonl` holds no unreviewed row, nothing is
+// left for the GM, and without this the feature would stand in progress for good. The state rule and the feature-approval
+// guard's reading at a revision both ask it.
 #[must_use]
 pub fn gm_box_open(tasks: &str) -> bool {
     GM_BOX.is_match(tasks).unwrap_or(false)
 }
 
-// What a feature directory owes its close check: `l7r-gate close-check`'s reasons for it (none: it may close), or what the check
-// raised. The check (`reviews::closing` with the claims crate's implementation check) lives in the gate's crates, above this one, so
-// the gate hands it in once a process ([`ask_close_check`]); a process that hands in none (the guard's) reads the arm as 477 T04 did.
+// What a feature directory owes its close check: `l7r-gate close-check`'s reasons for it (none: it may close), or what the
+// check raised. The check (`reviews::closing` with the claims crate's implementation check) lives in the gate's crates, above
+// this one, so the gate hands it in once a process ([`ask_close_check`]). In a process that was handed none, such as the
+// guard's, the state rule takes the feature as owing nothing.
 pub type CloseOwed = fn(&Path) -> Result<Vec<String>, String>;
 
-// The close check handed in by the gate's entry, asked by the state rule's GM-box arm (477 T07).
+// The close check handed in by the gate's entry, asked by the state rule where the GM-review box is the one open.
 static CLOSE_OWED: OnceLock<CloseOwed> = OnceLock::new();
 
-// Hand the state rule its close check (477 T07): the first one handed in holds for the process.
+// Hand the state rule its close check. The first one handed in holds for the process, so a later one is ignored.
 pub fn ask_close_check(owed: CloseOwed) {
     let _ = CLOSE_OWED.set(owed);
 }
 
-// The close check this process was handed, if any: the feature-approval guard's reading at a revision asks it in the gate's process
-// and the gate's launcher in the guard's (477 T10).
+// The close check this process was handed, if any. The feature-approval guard's reading at a revision asks it, and asks the
+// gate's launcher in a process that was handed none.
 #[must_use]
 pub fn close_check() -> Option<CloseOwed> {
     CLOSE_OWED.get().copied()
@@ -481,7 +482,7 @@ fn ticks(tasks: &str) -> (usize, usize) {
     (boxes.iter().filter(|b| **b).count(), boxes.len())
 }
 
-// Whether a feature's texts alone close it - its Status, or every task ticked: the state rule's reading of a revision (498 T02).
+// Whether a feature's texts alone close it - its Status, or every task ticked: the state rule's reading of a revision.
 fn closed_by_texts(spec: &str, tasks: &str) -> bool {
     let (ticked, total) = ticks(tasks);
     closed_text(spec) || (total > 0 && ticked == total)
@@ -489,8 +490,7 @@ fn closed_by_texts(spec: &str, tasks: &str) -> bool {
 
 // The state rule over the spec's text and the directory's tasks: (state, why, ticked, total).
 fn state_parts(d: &Path, spec: &str) -> Result<(String, String, usize, usize), String> {
-    // the ticked tasks archived in tasks-done.md count as they did in tasks.md (feature 449 T142): a feature whose every task moved
-    // there is closed, not filed
+    // the ticked tasks archived in tasks-done.md count too: a feature whose every task moved there is closed, not filed
     let tasks = tasks::all_text(d)?;
     let (ticked, total) = ticks(&tasks);
     let status = status_of(spec);
@@ -499,8 +499,9 @@ fn state_parts(d: &Path, spec: &str) -> Result<(String, String, usize, usize), S
     } else if total > 0 && ticked == total {
         ("closed", "every task ticked".to_owned())
     } else if total > 0 && ticked + 1 == total && gm_box_open(&tasks) && gm_rows(d)? == 0 {
-        // 477 T04: landed, the GM's box the one open and no row of his to review (none filed, or every one reviewed) - closed only
-        // when its close check passes too (477 T07: 385 and 413 owed implementation-check entries)
+        // landed, the GM's box the one open and no row left to review (none filed, or every one reviewed): closed only
+        // where its close check passes too, since a push that touches a closed feature is refused while the feature
+        // owes the check anything
         match owes(d) {
             None => (
                 "closed",
@@ -509,7 +510,7 @@ fn state_parts(d: &Path, spec: &str) -> Result<(String, String, usize, usize), S
             Some(why) => ("in progress", why),
         }
     } else if total > 0 && ticked + 1 == total && holding(d)?.is_empty() && gm_rows(d)? > 0 {
-        // feature 375 FR-012: landed, the GM's box open
+        // landed, the GM's box the one open and rows left to review
         (
             "done - GM review pending",
             format!("make gm-reviewed F={}", number_of(&py_name(d))),
@@ -524,9 +525,8 @@ fn state_parts(d: &Path, spec: &str) -> Result<(String, String, usize, usize), S
     Ok((state.to_owned(), why, ticked, total))
 }
 
-// One feature directory's state alone - what the glyph hour and the Python callers ask - as the Python's `feature(d).state` read it:
-// the vocabulary of the tree `d` stands in first, which raised where `.tooling/affects.json` was broken and so fails here too
-// (FR-002, the plan review of feature 449 T118, its decision D7); an absent vocabulary reads as none.
+// One feature directory's state alone, for a caller that needs nothing else. The vocabulary of the tree `d` stands in is read
+// first, so that a broken `.tooling/affects.json` is an error here as it is in [`features`]; an absent one reads as none.
 //
 // # Errors
 // The vocabulary above `d`, or a file of `d`, that cannot be read.
@@ -535,7 +535,7 @@ pub fn state(d: &Path) -> Result<String, String> {
     state_given_vocabulary(d)
 }
 
-// The state of `d` where the caller has read the vocabulary already (`feature(d, vocab)`): no vocabulary is read.
+// [`state`] for a caller that has read the vocabulary already: no vocabulary is read.
 //
 // # Errors
 // A file of `d` that cannot be read.
@@ -556,19 +556,19 @@ pub fn closed_by_status(d: &Path) -> Result<bool, String> {
     Ok(closes(&status_of(&read_text(&spec)?)))
 }
 
-// The most tasks a feature holds (489 D2, FR-001, FR-003): `make task-add` refuses a filing that would be a feature's TASK_CAP-th,
-// counting every id it holds, open, done or withdrawn - the GM's "no feature growing beyond 100 tasks or something" (489
-// request.md), held until the process reviewer rules on the number (RN-199). The one place it is set; the move (489 step 2) reads it.
-// PROCESS: GUESS - the GM's round number, no ident stands until RN-199's ruling.
+// The cap on a feature's tasks: `make task-add` refuses the filing that would be a feature's TASK_CAP-th, counting every id the
+// feature holds, open, done or withdrawn, so that features stay small. A feature already past it keeps its tasks and takes no
+// more. `make task-move` and the feature-approval guard read it too; it is set here alone.
+// PROCESS: GUESS - a round number.
 pub const TASK_CAP: usize = 100;
 
-// The most tasks `make task-move` fills a successor to, its own tasks among them, counted as [`TASK_CAP`] counts (489 D8, FR-011):
-// a successor is filled to the lesser of this and the task before the cap. The one place it is set, beside the cap (FR-012).
-// PROCESS: GUESS - the session's number in 489's spec (FR-011), no ident stands until the process reviewer rules.
+// The most tasks `make task-move` fills a successor to, its own tasks among them, counted as [`TASK_CAP`] counts: a successor
+// is filled to the lesser of this and the task before the cap. It is set here alone.
+// PROCESS: GUESS - a round number, half the cap.
 pub const TASK_FILL: usize = 50;
 
-// The features the spec text `text`'s `**Successors**:` line names, in order (489 D3): each run of digits on it, none without the
-// line. A closing feature's successors are recorded there by a spec amendment, and `make task-add`'s refusal names them.
+// The features the spec text `text`'s `**Successors**:` line names, in order: each run of digits on it, none without the line.
+// A closing feature's successors are recorded there by a spec amendment, and `make task-add`'s refusal names them.
 #[must_use]
 pub fn successors(text: &str) -> Vec<String> {
     let Some(line) = text
@@ -583,8 +583,8 @@ pub fn successors(text: &str) -> Vec<String> {
         .collect()
 }
 
-// GUARD_EDIT_OK: feature 470 T153 - the status line's closing word asked of spec text already read
-// Does the spec text `text`'s `**Status**:` line open with one of [`CLOSING`]? [`closed_by_status`] over text already read (470 T153).
+// Does the spec text `text`'s `**Status**:` line open with one of [`CLOSING`]? This is [`closed_by_status`] for a text already
+// read.
 #[must_use]
 pub fn closed_text(text: &str) -> bool {
     closes(&status_of(text))
@@ -608,7 +608,7 @@ fn py_str(v: &Value) -> (String, bool) {
 // The tree's started task (`make task-start`, this tree's newest mark, [`marks::of_tree`]) when it is this feature's, else "".
 //
 // # Errors
-// The mark naming a value that is not an object, which the Python's `.get` raised on, or a legacy mark that cannot be read.
+// A mark that is not an object, or a legacy mark that cannot be read.
 pub fn active_task(d: &Path) -> Result<String, String> {
     let got = marks::of_tree(d)?;
     if got.is_null() {
@@ -628,8 +628,8 @@ pub fn active_task(d: &Path) -> Result<String, String> {
         .unwrap_or_default())
 }
 
-// The GM's open review rows for the feature (`gm-review.jsonl`, plan D12): its GM-review box is shown while there is one. A row the GM
-// has reviewed carries `reviewed`.
+// The rows of the feature's `gm-review.jsonl` the GM has still to review: its GM-review box is shown while there is one. A row
+// the GM has reviewed carries `reviewed`.
 //
 // # Errors
 // A file that cannot be read.
@@ -641,18 +641,17 @@ pub fn gm_rows(d: &Path) -> Result<usize, String> {
         .count())
 }
 
-// The open boxes that hold the landing: each started task of this feature (a mark of any tree still there, [`marks::all`] but
-// [`marks::gone`], 451 T437), open, not ticked by
-// the landing (`L7R_LAND_TICKS`, where `SPECIFY_FEATURE` names this feature, 451 T479) nor ruled ready beside them
-// (`L7R_LAND_READY`, 451 T101, where `SPECIFY_FEATURE` names this feature, 451 T432, or the ruling names it itself,
-// `<feature>:<task>`, 461 T101) - this tree's own whatever the delta
-// carries (feature 405 D4), another tree's only where the push's delta carries its edits ([`touch`], 451 T254); every other open
-// box holds nothing.
+// The open boxes that hold the landing (this file's opening gives the rule): each started task of this feature that is open and
+// that the landing does not tick. The landing's ticks (`L7R_LAND_TICKS`) count where `SPECIFY_FEATURE` names this feature. This
+// tree's own started task holds whatever the delta carries, another tree's only where the push's delta carries its edits
+// ([`touch`]), and a mark of a tree that no longer stands is no start ([`marks::gone`]). Nothing holds where the landing ruled
+// this feature's tasks ready (`L7R_LAND_READY`), by their plain ids where `SPECIFY_FEATURE` names this feature, else as
+// `<feature>:<task>`.
 //
 // # Errors
 // A file that cannot be read, or an active-task mark that is not an object.
 pub fn holding(d: &Path) -> Result<Vec<String>, String> {
-    // `l7r_base::env`: a test's own environment, never a landing's export (feature 451 T32)
+    // `l7r_base::env`, so that a test reads its own environment and never a landing's export
     holding_for(
         d,
         &l7r_base::env::var("L7R_LAND_TICKS"),
@@ -660,9 +659,8 @@ pub fn holding(d: &Path) -> Result<Vec<String>, String> {
     )
 }
 
-// [`holding`], the landing's tasks handed in rather than read from `L7R_LAND_TICKS`, and taken as THIS feature's: the Rust land asks
-// it in process of the landed feature's own directory (feature 449 T121), where `land.py` set the variable on the one command it ran,
-// never in its own environment; another feature's directory is asked with no ticks (451 T479).
+// [`holding`] with the landing's tasks handed in, and taken as this feature's: for a caller that asks of the landed feature's
+// own directory.
 //
 // # Errors
 // A file that cannot be read, or an active-task mark that is not an object.
@@ -670,9 +668,9 @@ pub fn holding_with(d: &Path, ticks: &str) -> Result<Vec<String>, String> {
     holding_for(d, ticks, &py_name(d))
 }
 
-// [`holding`], the landing's `ticks` handed in with the feature `landed` they are ticked in: they exempt this feature's started tasks
-// only where `landed` names it, so feature 449's landing of T5 leaves feature 451's started T5 holding (451 T479, as T432 scoped the
-// ready ruling); a landing naming no feature exempts none.
+// [`holding`] with the landing's `ticks` handed in, and the feature `landed` they are ticked in. They exempt this feature's
+// started tasks only where `landed` names it, so one feature's landing of a task leaves another feature's started task of the
+// same id holding; a landing that names no feature exempts none.
 //
 // # Errors
 // A file that cannot be read, or an active-task mark that is not an object.
@@ -681,22 +679,23 @@ pub fn holding_for(d: &Path, ticks: &str, landed: &str) -> Result<Vec<String>, S
     if !tasks.is_file() {
         return Ok(Vec::new());
     }
-    // a mark this tree reads that is not an object fails the hold closed, as the one mark of before did
+    // asked for its error alone: a mark of this tree that is not an object fails the hold closed
     active_task(d)?;
     let Some((common, here)) = marks::places(d) else {
         return Ok(Vec::new());
     };
     let name = py_name(d);
-    // the ticks are the landed feature's: another feature's task of the same id is no task this landing ticks (451 T479)
+    // the ticks are the landed feature's: another feature's task of the same id is no task this landing ticks
     let ticked = split(if landed == name { ticks } else { "" });
-    // ...the landing ruled every task it ticks ready beside the started ones (451 T101): its own rule, made in `l7r-gate land` - and
-    // for ITS OWN feature alone, the one `make land` names to the push in `SPECIFY_FEATURE`; another feature the delta carries keeps
-    // its hold, and a ruling naming no feature exempts none (451 T432)
+    // the landing ruled every task it ticks ready to land although other tasks are started, so those do not hold it. The
+    // plain ids speak for the one feature `make land` names to the push in `SPECIFY_FEATURE`: another feature the delta
+    // carries keeps its hold, and a ruling that names no feature exempts none
     let ready = l7r_base::env::var("L7R_LAND_READY");
     let ready = split(&ready);
     let named = l7r_base::env::var("SPECIFY_FEATURE") == name;
-    // GUARD_EDIT_OK: 461 T101 - a landing of several features names one in `SPECIFY_FEATURE`, and tells each OTHER feature's ruling
-    // as `<feature>:<task>`: its group was ruled ready whole and its boxes are ticked by the push, so one such token exempts its hold
+    // a landing of several features can name only one in `SPECIFY_FEATURE`, so it names each other feature's tasks as
+    // `<feature>:<task>`. Each such group was ruled ready whole and the push ticks its boxes, so one such token lifts this
+    // feature's hold
     let also = format!("{name}:");
     if (named && !ticked.is_empty() && ticked.iter().all(|t| ready.contains(t)))
         || ready.iter().any(|t| t.starts_with(&also))
@@ -707,7 +706,7 @@ pub fn holding_for(d: &Path, ticks: &str, landed: &str) -> Result<Vec<String>, S
     // each started task, and whether THIS tree started it: a mark naming no tree is read as this tree's, so the hold fails closed
     let mut started: Vec<String> = Vec::new();
     let mut own: Vec<String> = Vec::new();
-    // a mark of a tree that no longer exists is no start (451 T437); `all` itself stays whole, for the edit lines' trees below
+    // a mark of a tree that no longer exists is no start; `all` itself stays whole, for the edit lines' trees below
     for m in all
         .iter()
         .filter(|m| m["feature"].as_str() == Some(name.as_str()) && !marks::gone(&common, m))
@@ -730,7 +729,8 @@ pub fn holding_for(d: &Path, ticks: &str, landed: &str) -> Result<Vec<String>, S
     if started.is_empty() {
         return Ok(Vec::new());
     }
-    // GUARD_EDIT_OK: 477 T330 a started task's open line read in its rolled-over part too
+    // read for its error alone: a tasks.md that cannot be read is an error, never an empty hold; `open_text` gives it with
+    // its rolled-over parts
     read_text(&tasks)?;
     let text = tasks::open_text(d)?;
     let open: Vec<(String, String)> = started
@@ -741,7 +741,7 @@ pub fn holding_for(d: &Path, ticks: &str, landed: &str) -> Result<Vec<String>, S
         return Ok(Vec::new());
     }
     let number = number_of(&name);
-    // `int(number) if number.isdigit()`: an ASCII run of digits, its leading zeros dropped
+    // the feature's number with its leading zeros dropped; a name that opens with no number is shown whole
     let shown = if !number.is_empty() && number.chars().all(|c| c.is_ascii_digit()) {
         number.trim_start_matches('0').to_owned()
     } else {
@@ -752,8 +752,8 @@ pub fn holding_for(d: &Path, ticks: &str, landed: &str) -> Result<Vec<String>, S
     } else {
         shown
     };
-    // THIS TREE'S OWN STARTED TASK HOLDS AS BEFORE (feature 405 T32's D4, kept by the plan review of 451 T254, round 2): open and
-    // not ticked by this landing, it holds the push whatever the delta carries
+    // THIS TREE'S OWN STARTED TASK holds the push whatever the delta carries, while it is open and this landing does not
+    // tick it
     let mut out: Vec<String> = open
         .iter()
         .filter(|(t, _)| own.contains(t))
@@ -765,8 +765,8 @@ pub fn holding_for(d: &Path, ticks: &str, landed: &str) -> Result<Vec<String>, S
     if others.is_empty() {
         return Ok(out);
     }
-    // ANOTHER TREE'S started task holds it only where the push carries its edits (451 T254: a builder in its own worktree holds no
-    // other tree's push by being started; `touch`, T101's rule)
+    // ANOTHER TREE'S started task holds it only where the push carries its edits, so that a builder in a worktree of its
+    // own holds no other tree's push merely by being started
     let (top, rel) = lookup::place_of(d);
     let Some(delta) = touch::delta_of(d, &rel) else {
         return Ok(out);
@@ -793,8 +793,8 @@ pub fn holding_for(d: &Path, ticks: &str, landed: &str) -> Result<Vec<String>, S
     Ok(out)
 }
 
-// The open line of `task` in a tasks.md: its own box's title where open, else the first open box nested under its line (a research
-// pass: the task is not done, feature 330's indented rule); none where neither is open.
+// The open line of `task` in a tasks.md: its own box's title where open, else the first open box nested under its line, since a
+// task is not done while a box under it is open; none where neither is open.
 fn open_line(text: &str, task: &str) -> Option<String> {
     let lines = splitlines(text);
     for (i, line) in lines.iter().enumerate() {

@@ -1,21 +1,20 @@
-// A CLOSE-OUT'S FIX ROUND, BRIEFED BY THE CLOSE-OUT ITSELF (485 T129; 485 T121 item b, from 485 T66's close-out): the saved
-// close-out workflow (`.claude/workflows/close-out.js`) files a fix round in the coordinator's tree and briefs it there, and each of
-// T66's three rounds (T106, T111, T118) was refused - on the scheduling policy's pick (a filed tooling task ranks below it), on the
-// builder count (`builder_tree/count.rs`, the runner's own briefs alone outside it) and as the run list's (a follow-up joins the
-// list's end, its brief the runner's) - so each cost a main-session resume. `CLOSE_OUT=<the procedure task>` names the brief a
-// close-out's: one task, `KIND=fix`, no repair, its line naming a round of that task (`<ident> <step> of T<n>: ...`, the
-// workflow's title) and that task's line carrying a `[procedure: <name>]` tag. Such a brief passes the departure test and the
-// count, as the lane's runner's own brief passes the count (468 T219): the close-out waits on its builder inside one turn, so a
-// round queued behind the pick or the pool is a round never run. It still meets every other refusal (the memory line, a tree a
-// live builder holds, the run list's builder at work, 477 T484).
+// A CLOSE-OUT'S FIX ROUND, BRIEFED BY THE CLOSE-OUT ITSELF. The saved close-out workflow (`.claude/workflows/close-out.js`) files a
+// fix round in the coordinator's tree and briefs it there. As an ordinary brief the round would be refused - on the scheduling
+// policy's pick (a filed tooling task ranks below it), on the builder count (`builder_tree/count.rs`) and as the run list's (a
+// follow-up joins the list's end, its brief the runner's) - and each refusal would cost a resume of the main session.
+// `CLOSE_OUT=<the procedure task>` names the brief a close-out's: one task, `KIND=fix`, no repair, its line naming a round of that
+// task (`<ident> <step> of T<n>: ...`, the workflow's title) and that task's line carrying a `[procedure: <name>]` tag. Such a
+// brief passes the departure test and the count, as the lane's runner's own brief passes the count: the close-out waits on its
+// builder inside one turn, so a round queued behind the pick or the pool is a round never run. It still meets every other refusal
+// (the handout pause, a full process table, a tree a live builder holds, the run list's builder at work).
 //
 // ONE BUILDER PER TASK: its brief line of the pool's log carries [`FIELD`], and while the tree it took is held for the task any
 // other brief of it is refused - the runner's ordinary brief of a run-list follow-up among them, which no session-scoped check
-// (`alive.rs`) sees. The close-out's own brief again (a restart) passes. A DECISION: no escape, as `run_held.rs` has none - the
+// (`alive.rs`) sees. The close-out's own brief again (a restart) passes. There is no escape, as `run_held.rs` has none: the
 // close-out's report, or its stop, frees the tree.
 //
-// A ROUND FILED IN A SUCCESSOR (494 T62): where the procedure task's feature is at the task cap or Closed, the close-out files its round
-// in the successor and names the procedure task with its feature, `CLOSE_OUT=<feature>:T<n>`, the line reading `of <feature> T<n>:`.
+// A ROUND FILED IN A SUCCESSOR: where the procedure task's feature is at the task cap or Closed, the close-out files its round in
+// the successor and names the procedure task with its feature, `CLOSE_OUT=<feature>:T<n>`, the line reading `of <feature> T<n>:`.
 // PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused
 
 use std::fmt::Write as _;
@@ -30,8 +29,9 @@ use crate::builder_tree::Env;
 pub(super) const FIELD: &str = "close_out";
 
 // What the brief of `bundle` of feature `key`, kind `kind`, asked as `close` (`CLOSE_OUT=`, empty for none) and as a repair or not
-// (`repair`), is, `all` the tasks of `key`, another feature's read in `clone` (`staged`: at `staging`): `Ok(true)` a close-out's round (its note pushed onto `notes`), `Ok(false)` an ordinary brief, else the refusal -
-// a malformed close-out, or any brief of a task a close-out's tree holds that is not that close-out's.
+// (`repair`), is. `all` is the tasks of `key`; another feature's are read in `clone` (`staged`: at `staging`). `Ok(true)` is a
+// close-out's round (its note pushed onto `notes`), `Ok(false)` an ordinary brief, else the refusal: a malformed close-out, or any
+// brief of a task a close-out's tree holds that is not that close-out's.
 pub fn asked(
     (close, kind, repair): (&str, &str, bool),
     key: &str,
@@ -84,14 +84,13 @@ pub fn asked(
     Ok(true)
 }
 
-// THE CLOSE-OUT'S OWN COMMITS FILED FIRST (500 T19): the close-out briefs its round from its own tree `cwd`, where verdict-apply
-// committed the findings it applied. Where that tree is not the clone (a pool tree the session holds for the close-out, 500 T06's
-// practice), no handout files it - `builder_tree/base.rs` files the clone's HEAD alone - so 500 T04's round (trial 13,
-// 2026-12-21T06:12Z) got a tree from `staging` lacking them, redid those findings, and its hand-in conflicted when the close-out
-// took it in. So at `staged` such a tree's HEAD, where `staging` lacks it, is filed onto `staging` by the held tree's door (`land
-// --file-onto-staging HEAD`, 464 T130) before the tree is taken, and the round's tree starts at `staging`'s tip
-// (`builder_tree/start.rs`'s `CLOSE_OUT_START`). Returned: what the door said, or the refusal where it could not file (the brief
-// takes no tree then: a round built without its close-out's commits is the fault).
+// THE CLOSE-OUT'S OWN COMMITS FILED FIRST. The close-out briefs its round from its own tree `cwd`, where verdict-apply committed
+// the findings it applied. Where that tree is not the clone (a pool tree the session holds for the close-out), no handout files
+// it - `builder_tree/base.rs` files the clone's HEAD alone - so the round's tree would start from a `staging` lacking those
+// commits, its builder would redo the findings, and its hand-in would conflict when the close-out took it in. So at `staged` such a
+// tree's HEAD, where `staging` lacks it, is filed onto `staging` by the held tree's door (`land --file-onto-staging HEAD`) before
+// the tree is taken, and the round's tree starts at `staging`'s tip (`builder_tree/start.rs`'s `CLOSE_OUT_START`). Returned: what
+// the door said, or the refusal where it could not file, no tree being taken then.
 pub fn filed(cwd: &Path, clone: &Path, env: &Env) -> Result<String, String> {
     let git = |args: &[&str]| {
         std::process::Command::new("git")

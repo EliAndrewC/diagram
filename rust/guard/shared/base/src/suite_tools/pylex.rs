@@ -1,6 +1,7 @@
-// The three facts `hookdeps.py` asked Python's `ast` for, read without Python (feature 449 T050): which lines hold a docstring, what a file imports, and
-// the string constants of its code. A lexer rather than a parser: every fact here is decided by tokens and logical lines, and the port was held to the
-// Python's own answers over the whole repository before that was deleted (`m:t050-deps-differential`).
+// Facts of a Python file, read without Python: which lines hold a docstring, what the file imports, the string constants of its
+// code, and its top-level classes that set a string `key`. A lexer rather than a parser, since tokens and logical lines decide each
+// of them. The answers are those of Python's own `ast`, except that a string's escape other than `\n`, `\t`, `\r`, a quote, a
+// backslash or a joined line is kept as it is written.
 
 use std::collections::BTreeSet;
 use std::mem::take;
@@ -343,7 +344,7 @@ fn from_import(rest: &[Tok], out: &mut Vec<String>) {
     }
 }
 
-// One top-level class that assigns a string `key`, as `ast` reads it (`modal_owed.kinds_in`).
+// One top-level class that assigns a string `key`, as `ast` reads it.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct KindClass {
     // The class's name.
@@ -423,7 +424,6 @@ fn unwrapped(mut toks: &[Tok]) -> &[Tok] {
     toks
 }
 
-// A statement's constant value as `ast.Constant` holds it: a string's text, any other constant, or None for anything else.
 // An `ast.Constant`: a string's text, or any other constant (a number, `None`, bytes).
 #[derive(Debug, PartialEq, Eq)]
 enum Constant {
@@ -562,7 +562,8 @@ fn body_statements<'a>(
         .collect()
 }
 
-// The classes of `src` that set a string `key` (`modal_owed.kinds_in`), or None where it is no Python a lexer can follow. The same lexer as [`read`], so a class's text is read the way a file's facts are.
+// The classes of `src` that set a string `key`, or None where it is no Python a lexer can follow. The same lexer as [`read`], so a
+// class's text is read the way a file's facts are.
 #[must_use]
 pub fn kinds(src: &str) -> Option<Vec<KindClass>> {
     let mut lexer = Lexer {

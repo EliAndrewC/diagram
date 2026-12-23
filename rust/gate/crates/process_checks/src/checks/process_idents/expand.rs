@@ -1,15 +1,16 @@
-// `--rule "<IDENT>[.<rule>] ..."` (485 T53, `make process-rule RULES=`; the GM 2026-12-15: "a command line tool which takes a list
-// of process rules like `NO_POLLING.busy_waits` ... and then prints: the title of the process decision; the rule summary bullet point
-// from the process decision's CLAUDE.md; the explanation bullet point from the process decision's why.md"): a citation expanded
-// without loading the decision's files whole.
+// `--rule "<IDENT>[.<rule>] ..."` (`make process-rule RULES=`): what a citation names, printed without loading the decision's files
+// whole. It gives a rule with its reason: the decision's title, the rule's line on its card and what why.md says of it.
 //
-// Per `<IDENT>.<rule>`, in the order given: the decision's title (a new-layout card's first line, its summary; an old layout's
-// decision.md heading, the ident's own name before it dropped), the card's list item `` - `<rule>`: `` and the why.md item whose
-// bold head names `` `<rule>` `` (a head may name several), each with its lines run on and its sub-items - every line indented
-// past the item's own, to the first blank line. A rule no why.md item names prints its card item and says so: the command prints,
-// and a decision's form is `check process-idents`' to judge. A bare `<IDENT>` prints its title alone. The rules are `rules.rs`'s
-// reading of the card, so a name it refuses is no rule here either. An unknown ident, or a rule its card does not name (an
-// old-layout decision names none), is refused naming its rules; the others still print.
+// Per `<IDENT>.<rule>`, in the order given:
+// - the decision's title: a new-layout card's first line, its summary; in the old layout, decision.md's heading without the ident;
+// - the card's list item `` - `<rule>`: ``;
+// - the why.md item whose bold head names `` `<rule>` `` (a head may name several).
+//
+// An item is printed with its continuation lines and sub-items: every line indented past its own, to the first blank line. A rule
+// that no why.md item names prints its card item and says so, since judging a decision's form is `check process-idents`' work and not
+// this command's. A bare `<IDENT>` prints its title alone. The rules are `rules.rs`'s reading of the card, so a name it refuses is no
+// rule here either. An unknown ident is refused, and so is a rule that the card does not name, with the rules it does name; an
+// old-layout decision names none. The others asked for still print.
 
 use std::path::Path;
 

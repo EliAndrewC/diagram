@@ -1,8 +1,9 @@
 # Editing, checking and reading for the record - the how-to
 
-**Load this file when:** you edit a question or a registry entry, add a term, check a page, run a write session, read a source page for the record, or meet a blocked, banned or uncited source.
+**Load this file when:** you write or edit a question or edit a registry entry, split a question over its size, add a term, check a page, run a write session, read a source page for the record, or meet a blocked, banned or uncited source.
 
-(moved VERBATIM from research/CLAUDE.md on 2026-10-17, feature 383 amendment 6, plan D44: the CLAUDE.md keeps one line per rule and an index)
+(moved VERBATIM from research/CLAUDE.md on 2026-10-17, feature 383 amendment 6, plan D44: the CLAUDE.md keeps one line per rule and an index; the
+sections from "A question has a size" on followed on 2026-12-23, 503 T79)
 
 **Editing.** Edit the file, then `make record` (and `make glossary` for a term) at the repository root;
 `make record CHECK=1` builds in memory and names every refusal (a link that lands nowhere, an id used twice, a note
@@ -73,3 +74,73 @@ else until the checks are answered. Record each answer with `make record-checked
 the change did not write - the check lists it under `OUTSIDE THE CHANGE` - is filed as an open row of the feature, not fixed in
 this change. A check's third round on one page goes to the `round-arbiter`, not the GM; `make check-closed` closes a check
 that went silent.
+
+## A question has a size (feature 250 D14, GM 2026-09-26)
+
+A question's PROSE stays under 20,000 bytes (`l7r-gate check question-size`; `make quick` fails on one a
+change touched; `make question-sizes` lists all). Its HTML comments count, since a check's bundle reads them (474 T06); its notes and originals do not: they are bounded where they
+are read (`make check-bundle ... FOR=quote-check` splits them into bundles of at most 12,000 bytes, one agent each). One
+over it is split along its topics: a finding stays with the decision it drove; each part is its own question with its
+heading and notes; the joins POINT at each other, never restate each other's evidence; the source page keeps a sentence
+pointing to where the moved section lives, in the one form the triage follows: `<a class="moved" href="NNNN-<slug>.html">`
+(a plain link makes the moved blocks owed as removed, and `check question-size` refuses it). Never trim a claim to fit (451 T184, the GM 2026-11-23: *"no edit to maintain
+entry size should ever be substantive"*): a size edit that drops a number, label, qualifier, quoted passage or name the
+page no longer holds is refused. A page that is one indivisible topic gets its own limit in `research/size-limits.json`,
+only with the `size-exception` check's INDIVISIBLE verdict.
+
+## Who the record is for (GM 2026-09-05, feature 180)
+
+The reader is a casual RPG enthusiast at the map, not the next session. They go map -> modal -> "See
+references" (the QUESTIONS we asked) -> the answer on the research page -> the sources. So:
+
+- **A title names the topic in plain English** ([`STYLE.md`](STYLE.md), section 1). The
+  bookkeeping (date, feature, task) is an HTML comment on the next line, never in the heading.
+- **An anchor is stable**: a renamed heading owes its inbound links - the class entries' `Entry:` tags
+  (`l7r-gate check entry-headings`, `rust/gate/crates/registry/src/headings.rs`, fails the gate on one that resolves to nothing). A section deliberately not
+  written is `research/contents.json#<section> (no dedicated entry - recorded as silent)`.
+- A class's explanation names the entries it was written from; that pointer is all that puts a question on a
+  modal. The pointer is exactly the questions the modal's statements rest on (`docs/guidance/maps/modals/references.md` M14), and
+  `modal-research` checks it both ways and searches the record for a question that answers what the modal leaves open.
+
+## Written for the reader (GM 2026-09-07, feature 209)
+
+1. **A term the reader would not know is a glossary tooltip** - one glossary for the map and the record, each
+   definition written from the record's own text; nothing is wrapped by hand.
+2. **A note for a session is an HTML comment**: the `Grounds:` and `Evidence:` fields, a feature, a task, a spec,
+   a test, a make target, an engine identifier, a fetch verdict. Visible: a source key's link, a decision and the
+   alternatives it declined - told as the project's choice, never as a GM ruling (feature 292, GM 2026-09-29: the
+   ruling, its date and words go in an HTML comment beside it) - the honest label on a claim (a GUESS; that a search
+   found nothing - its date and terms are a comment).
+3. **No history of the document in the document**: no "used to say", no correction dates, no "re-sourced by".
+   A changed finding is REWRITTEN; git holds the old wording. An absence note's provenance ("the passage came from
+   `key`") is an HTML comment inside its `<li>`.
+4. **A question a reader would not think to ask says why it is here** (GM 2026-10-02, feature 311): an intro paragraph,
+   `<p class="intro">`, first after the heading - what Rokugan or the map has, and that the research below shows what the
+   historical record holds instead. It cites nothing and adds no claim the findings below do not carry. The rule and its
+   form: `STYLE.md` section 2; the **`intro-check`** agent judges it.
+
+The **`record-format`** agent (after
+`make record-prepass`) holds these - VOCABULARY, SESSION NOTE, HISTORY - on the questions whose visible words
+`make record-owed` says changed. The registry is not under rules 2 and 3.
+
+## The record IS HTML (feature 194)
+
+The record is hand-authored HTML: the questions under `research/questions/`, the registry's fragments under
+`research/sources/`; a page's heading id is its anchor and its file's slug. `make record` builds the site from them
+(`rust/gate/crates/research/src/record/site.rs`): each page's `<head>` links the site's copy of `assets/record.css`, `site.css`, `glossary.js`,
+`nav.js`, `site.js`, `theme.js` and `record.js`. These rule files stay Markdown. The page mechanics are in
+[`../l7r/diagram/interactive/CLAUDE.md`](../l7r/diagram/interactive/CLAUDE.md).
+
+## The record is the ONE home per topic (GM 2026-09-12, feature 229)
+
+Per question a page holds the finding, the decision it drove (what was chosen and why, the alternatives declined - the
+GM's ruling, its date and words in an HTML comment, feature 292), and - for a rule no generator yet encodes - the
+**specification**, `<p class="spec"><strong>The rule the map follows:</strong> ...</p>` (or a `<div class="spec">` holding a list), in real feet at the tier's scale
+(the pixel figure in a comment beside it), naming no engine identifier or check in its visible text, and - where it rests
+on no finding - saying which it is: a convention, a calibration against the drawn exhibits, or a guess; it is retired once
+a generator encodes the rule with its reasoning. A rule the engine encodes with its reasoning is not written twice; a
+reason its code comment lacks goes on the page, and the comment points at the anchor. Nothing names a retired
+`settlements/*.md` rule file.
+
+How the maps DRAW a thing is its own page, the question's `.drawing.html`; `make record` writes the links between the two, both ways
+(`rust/gate/crates/research/src/record/xref.rs`).

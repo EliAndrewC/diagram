@@ -1,16 +1,13 @@
-// AN HOUR RANGE FOR THE WORK LEFT, WITH NO LIST OF WHAT REMAINS (470 T123; escalation-check's PROMISE ruling EXTEND, 2026-12-05):
-// a final message giving the GM an hour range for remaining work (`463 is about 6 to 12 hours from done`) is held unless it lists
-// the remaining pieces, two items or more under the estimate or under a lead-in that names what remains. WHY: for a week the
-// session answered "6 to 12 hours" for 463 while plan steps no task box covered yet - placeholder tasks such as 463 T034-T036 only
-// write later steps' tasks, and step 11 alone held ~68 units (463 plan.md:608-622) - were left out of the count. A line of the
-// final message that STARTS `ESTIMATE_OK: <reason>`, two words or more, recorded, is the escape.
+// AN HOUR RANGE FOR THE WORK LEFT, WITH NO LIST OF WHAT REMAINS: a final message giving the GM an hour range for remaining work (`463
+// is about 6 to 12 hours from done`) is held unless it lists the remaining pieces, two items or more under the estimate or under a
+// lead-in that names what remains. Without the list an estimate counts only the tasks that are filed, and leaves out the plan steps no
+// task box covers yet: a placeholder task that only files later steps' tasks counts as one task, however much those steps hold. A line
+// of the final message that STARTS `ESTIMATE_OK: <reason>`, two words or more, recorded, is the escape.
 //
-// Read from the FINAL MESSAGE alone, its fences, code spans, quotations and `>` lines blanked, as [`super::defer`] reads it. An
-// estimate is a range of hours (`6 to 12 hours`, `6-12h`, `between 6 and 12 hours`) on a line that speaks of work left (`left`,
-// `remaining`, `until`, `done`, `to go`, `finish`, ...); a range said of time spent (`took`, `spent`, `lasted`, `ran for`,
-// `waited`) is a measurement and none (GUESS: the past-tense words are the narrow list a measurement is written in; a miss costs
-// one `ESTIMATE_OK`).
-// GUARD_EDIT_OK: feature 470 T123 - an hour range for the work left held until its remaining pieces are listed
+// Read from the FINAL MESSAGE alone, its fences, code spans, quotations and `>` lines blanked. An estimate is a range of hours (`6 to
+// 12 hours`, `6-12h`, `between 6 and 12 hours`) on a line that speaks of work left (`left`, `remaining`, `until`, `done`, `to go`,
+// `finish`, ...); a range said of time spent (`took`, `spent`, `lasted`, `ran for`, `waited`) is a measurement and none (GUESS: the
+// past-tense words are the narrow list a measurement is written in; a miss costs one `ESTIMATE_OK`).
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -38,8 +35,8 @@ static LEFT: LazyLock<Regex> = LazyLock::new(|| {
 // Words of time already spent: the range is a measurement.
 static SPENT: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\b(?:took|spent|lasted|ran for|waited)\b"));
-// A lead-in that names what remains, over a list. Bare `pieces` and `steps` are not such a lead-in (470 T125): `Steps landed
-// today:` names work done; `remaining pieces` and `steps left` still match through `remaining` and `left`.
+// A lead-in that names what remains, over a list. Bare `pieces` and `steps` are not such a lead-in: `Steps landed today:` names work
+// done; `remaining pieces` and `steps left` still match through `remaining` and `left`.
 static REMAINS: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?i)\b(?:left|remaining|remains?|to go|to do|outstanding|still open|not yet)\b")
 });

@@ -1,7 +1,7 @@
-// The row village's streets (feature 444 T30, `rows.py`): a linear hamlet's farms stand in rows along their streets, never in ranks
-// behind a row. This module is the plane geometry of it - the first street (`best_row_line`, `street_on`), the streets set out
-// parallel to it (`parallel`), the frame centers along a street (`row_seats`), a far-row farm's holding (`holding_quad`,
-// `holding_clear`) and the tests a seat's frame meets (`door_clear`, `frame_refused`); `row_seat.rs` seats the farms on it.
+// The row village's streets: a linear hamlet's farms stand in rows along their streets, never in ranks behind a row. This module
+// is the plane geometry of it - the first street (`best_row_line`, `street_on`), the streets set out parallel to it (`parallel`),
+// the frame centers along a street (`row_seats`), a far-row farm's holding (`holding_quad`, `holding_clear`) and the tests a
+// seat's frame meets (`door_clear`, `frame_refused`); `row_seat.rs` seats the farms on it.
 //
 // Research:
 //     row geometry - NONE: lines, offsets, clipping and seat arithmetic; the units that decide carry their own claims
@@ -34,7 +34,7 @@ use crate::seat::exit::seg_seg;
 use crate::seat::index::area;
 use crate::ways::track::in_poly;
 
-// How far a row's street runs off its field's margin: the lane's room less the tread's half - a map drawing convention.
+// How far a row's street runs off its field's margin: the lane's room less the tread's half, a map drawing convention.
 //
 // Research:
 //     street off the field - research/questions/0081-village-lanes.drawing.html: 24 ft, the lane's room (homesteads/715) less the tread's half
@@ -46,7 +46,8 @@ pub const FIELD_KEEP_FT: f64 = 24.0;
 //     street tread - research/questions/0081-village-lanes.drawing.html: a 6 ft street; 0.5 ft pad (NONE: a tolerance)
 pub const STREET_HALF_FT: (f64, f64) = (3.0, 0.5);
 
-// The widest lot a row farm stands on along its street (Santome's 240 ft lots).
+// The widest a row farm's holding is along its street, and the widest lot the street's length and the holding's depth are reckoned
+// by (Santome's 240 ft lots); the farms themselves stand a whole frame apart, however wide.
 //
 // Research:
 //     farms one frame apart, never more than 240 ft - research/questions/0033-row-villages-resson.drawing.html: the row steps one frame, never past Santome's 240 ft lots
@@ -64,8 +65,8 @@ pub const MAX_STREETS: usize = 6;
 //     far-row dry-field share - research/questions/0033-row-villages-resson.html, research/questions/0033-row-villages-resson.drawing.html: a fixed depth behind the lot, 3 lots on a street laid first and 1 on the dry edge
 pub const HOLDING_DEPTH_FRAMES: (f64, f64) = (3.0, 1.0);
 
-// How far past the yard's front edge the door `door_clear` tests stands (`DOOR_STEP_FT`, 8 ft, and 4 ft), and the room it needs
-// off the hard ground.
+// How far past the yard's front edge the door `door_clear` tests stands (an 8 ft step and 4 ft more), and the room it needs off
+// the hard ground.
 //
 // Research:
 //     door point past the yard's front - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass B, 2026-10-25); 12 ft past the yard's front edge
@@ -100,7 +101,7 @@ pub enum Form {
     Edge,
 }
 
-// The exterior of the part of the hard ground grown by `d` nearest `anchor`, clockwise as shapely gives a buffer's; None where
+// The exterior of the part of the hard ground grown by `d` nearest `anchor`, wound so its signed area is negative; None where
 // there is no hard ground.
 #[must_use]
 pub fn ring_near(hard: &Hard, anchor: Pt, d: f64, tests: &mut Counts) -> Option<Vec<Pt>> {
@@ -131,7 +132,7 @@ fn normal_away(hard: &Hard, p: Pt, t: Pt, tests: &mut Counts) -> Pt {
     }
 }
 
-// `n` points `length` long along `ring`, centered on arc length `s0`.
+// Points about every 8 ft along `length` of `ring`, centered on arc length `s0`.
 fn arc_of(ring: &[Pt], s0: f64, length: f64) -> Vec<Pt> {
     let n = 2.max((length / STEP_FT.0) as usize + 1);
     (0..n)
@@ -528,18 +529,15 @@ pub(crate) fn offset_curve(pts: &[Pt], d: f64, tests: &mut Counts) -> Vec<Pt> {
             (b.0 + n.0 * r, b.1 + n.1 * r),
         );
     }
-    // ...ASKED OF THE LINE SIMPLIFIED to a hundredth of a foot, a fifth of the tolerance below, each sample asked of the
-    // segments filed within `r` of it, stopped at the first nearer (the GM 2026-11-07, on a test of 101 s: "498 seconds is still pretty crazy, right?!"): a street sampled
-    // every 2 ft filed 32 segments in each 64 ft cell, and every sample of its offset read the square of cells within `r` of it -
-    // 452 million segment tests in the row seating's one test; a field's edge traced on a 4 ft grid keeps its thousands of segments
-    // simplified, so asked whole by every sample it was 3.7 billion
-    // (a line of a few segments asked whole, each a test; a longer one through its cells, where a long segment filed in every cell
-    // of its box would be read once a cell)
+    // The samples are asked of the line simplified to a hundredth of a foot, a fifth of the tolerance below. Even simplified, a
+    // field's edge traced on a 4 ft grid keeps thousands of segments, and every sample asked of all of them runs to billions of
+    // tests, so a long line is asked through its cells, each sample stopped at the first segment nearer than `r`. A line of few
+    // segments is asked whole: in cells, a long segment, filed in every cell of its box, would be read once a cell.
     let simple = simplified(pts, STEP_FT.1 / 200.0, tests);
     let few: Vec<(Pt, Pt)> = simple.windows(2).map(|w| (w[0], w[1])).collect();
     let base = (few.len() > FEW_SEGMENTS).then(|| Hard::line(&simple, tests));
     // a sample short of `r` by less than a twentieth of a foot is on the curve: a 2 ft chord of a concave line ends inside its
-    // neighbor's offset by r * theta^2 / 2, a thousandth of a foot, and a tighter tolerance dropped every chord whole
+    // neighbor's offset by r * theta^2 / 2, a thousandth of a foot, and a tighter tolerance would drop every such chord whole
     let tol = STEP_FT.1 / 40.0;
     let mut runs: Vec<Vec<Pt>> = Vec::new();
     let mut open = false;
@@ -602,10 +600,10 @@ pub fn parallel(line: &[(Pt, Pt)], d: f64, radius: f64, tests: &mut Counts) -> L
         })
         .sum();
     let side = (if left >= 0.0 { 1.0 } else { -1.0 }) * d.signum();
-    // ...SET OUT FROM THE LINE SIMPLIFIED to 2 ft, half the 4 ft grid an edge is traced on and so within its error (`CELLS.0`; the
-    // GM 2026-11-07: "the literal most important thing here is making things FAST"): a field's edge traced on that grid is a
-    // staircase of some 1,400 segments, each corner a round join of up to 117 samples at a 300 ft offset - one call 14 s of the row
-    // seating's test; the second pass sets out the first's arcs as they are, which a 2 ft chord would cut 4 ft short at a corner
+    // The first pass sets out the line simplified to 2 ft, half the 4 ft grid an edge is traced on (`CELLS.0`) and so within its
+    // error: such an edge is a staircase of over a thousand segments, each corner a round join of up to a hundred samples or so, too
+    // slow to set out whole. The second pass sets out the first's arcs as they are, which a 2 ft chord would cut 4 ft short at a
+    // corner.
     let first = simplified(&pts, SET_OUT_TOL_FT, tests);
     let mut coords = offset_curve(&first, side * (d.abs() + radius), tests);
     if radius > 0.0 && coords.len() >= 2 {
@@ -620,9 +618,9 @@ pub fn parallel(line: &[(Pt, Pt)], d: f64, radius: f64, tests: &mut Counts) -> L
     let qs: Vec<Pt> = (0..=k)
         .map(|i| along(&coords, total * i as f64 / k as f64))
         .collect();
-    // ...EACH SAMPLE'S NEAREST POINT OF THE LINE WALKED ON FROM THE LAST ONE'S, to its nearest neighbor (S3, the GM 2026-11-07: "498
-    // seconds is still pretty crazy, right?!"): the samples and the line run the same way, and the parallel stands no nearer the line
-    // than its bends' rounding, so the nearest point only moves on - every sample asked of every point was 54 million tests in one test
+    // Each sample's nearest point of the line is walked on from the last one's, to its nearest neighbor, not sought among every
+    // point, which costs the product of the two: the samples and the line run the same way, and the parallel stands no nearer the
+    // line than its bends' rounding, so the nearest point only moves on.
     let mut at = 0usize;
     (0..qs.len())
         .map(|i| {
@@ -735,9 +733,8 @@ pub fn best_row_line(
 }
 
 // The first street ranked two ways over the same candidates: by its whole row's farms (`best_row_line`), and by its own clear
-// frames alone, the nearest the seat among equals (`rows.py` `best_row_line`) - each count a promise the seating may not keep, so
-// the row is seated from the second where the first falls short (the Rust stage gate, seed 290494: the whole row's count chose a
-// street whose frames the seating refused, 14 of 19, where the street Python chose seats all 19).
+// frames alone, the nearest the seat among equals. Each count is a promise the seating may not keep, so `row_seat.rs` asks the
+// room of both.
 #[must_use]
 pub fn row_lines(
     hard: &Hard,
@@ -753,7 +750,8 @@ pub fn row_lines(
         return (Vec::new(), Vec::new());
     };
     let (s0, total) = (project(&ring, anchor), ring_length(&ring));
-    // ...within one row's length of the seat along the edge (cohort seed 12: a stretch at the sheet's far side was refused)
+    // ...within one row's length of the seat along the edge, since a stretch farther off may lie at the sheet's far side, where it
+    // is refused
     let near = (total / 2.0).min(length);
     let tries = std::iter::once(anchor).chain((0..SAMPLES).map(|k| {
         interpolate(

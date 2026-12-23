@@ -1,5 +1,5 @@
-// The guard on fixture trees, never the live switch (451 T244): deferred refuses each start, open, missing and malformed are silent,
-// the escape passes with a reason and is refused bare.
+// The guard on fixture trees, never the live switch: deferred refuses each start; open, malformed and, in a tree that is none of this
+// project's, missing are silent; the escape passes with a reason and is refused bare.
 
 use serde_json::{json, Value};
 
@@ -128,10 +128,9 @@ fn the_hook_reads_the_switch_of_the_tree_it_runs_in() {
     ));
 }
 
-// 463 T022, RED FIRST (FR-008): in the develop branch layout the switch record is the coordinator's tree's (D2), never the main
-// checkout's. A hook with no session id falls back from the session's clone to the main checkout; the old fallback read the main
-// checkout's `docs/settings/switches.json`, so a switch deferred in the coordinator's tree read open. Today's shape is unchanged: the mirror's
-// own record (the test above).
+// In the develop branch layout the switch record is the coordinator's tree's, never the main checkout's. A hook with no session id has no
+// clone, so it starts from the main checkout, and the layout resolver leads it to the coordinator's tree. The main checkout's own record
+// could read open while the coordinator's is deferred.
 #[test]
 fn in_the_develop_branch_layout_the_switch_is_the_coordinators_tree() {
     l7r_base::log::quiet();

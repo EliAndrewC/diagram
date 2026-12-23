@@ -1,7 +1,6 @@
-// A PRE-WARM CUT SHORT KEEPS WHAT IT BUILT (468 T237): each build that ended green is kept as warm at the commit it built for
-// (`prewarm-jobs`, the tree's own git directory), so the next pre-warm from the same base asks only what is left and the tree's
-// warm commit advances once nothing is. Before it, b3 to b6 counted 35 crates moved since 454d97c622 on every handout from
-// 2026-12-02 and each pre-warm was cut short by its builder's own run, so none ever advanced.
+// A pre-warm cut short keeps what it built: each build that ended green is kept as warm at the commit it built for (`prewarm-jobs`, in
+// the tree's own git directory), so that the next pre-warm from the same base asks only what is left, and the tree's warm commit
+// advances once nothing is. Without the record, a tree whose builders' own runs keep cutting the pre-warm short would never advance.
 
 use std::path::Path;
 

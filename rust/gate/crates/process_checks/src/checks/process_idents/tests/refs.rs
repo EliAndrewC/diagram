@@ -1,7 +1,7 @@
-// An ident's references, a generated `refs.json` (feature 483 T06, T07; spec US5 scenario 8, FR-017, SC-011; plan D10): `check
-// process-idents --refs <IDENT>`, `make process-refs IDENT=`, writes each citation of it, each file outside its directory naming
-// it, and each path and feature and task id its own files name into `docs/process/<IDENT>/refs.json`, a second run writing the
-// same bytes; the check assembles it afresh and refuses a new-layout ident whose file is missing or differs.
+// An ident's references, a generated `refs.json`: `check process-idents --refs <IDENT>`, `make process-refs IDENT=`, writes each
+// citation of it, each file outside its directory and `specs/` naming it, and each path and feature and task id its own files name into
+// `docs/process/<IDENT>/refs.json`, a second run writing the same bytes; the check assembles it afresh and refuses a new-layout
+// ident whose file is missing or stale.
 
 use std::process::Command;
 
@@ -111,7 +111,7 @@ fn the_references_are_its_citers_its_namers_and_what_its_own_files_name() {
     assert_eq!(stored(&root, "NEW_RULE"), text);
     assert_eq!(porcelain(&root), before);
     commit(&root);
-    // refs.json fresh; its why.md naming task ids is the format's refusal alone (483 T14, `why_no_ids`)
+    // refs.json fresh; its why.md naming task ids is the format's refusal alone (`why_no_ids`)
     let out = run(&root, &[]);
     let refusals: Vec<&str> = out
         .stderr
@@ -173,7 +173,7 @@ fn the_check_refuses_a_new_layout_ident_whose_refs_json_is_missing_or_stale() {
     );
     // its own file newly naming an id
     std::fs::write(&file, &fresh).unwrap();
-    // history.md, the one own file that names ids (why.md's are refused: 483 T14's `why_no_ids`)
+    // history.md, the one own file that names ids (why.md's are refused: `why_no_ids`)
     let history = format!("{DIR}/NEW_RULE/history.md");
     let entry = std::fs::read_to_string(root.join(&history)).unwrap();
     put(&root, &history, &entry.replace("483 T06", "461 T1"));
@@ -262,8 +262,8 @@ fn run_refs_text(root: &std::path::Path, file: &std::path::Path, fresh: &str) ->
     now
 }
 
-// `named_by` is derived from the whole tree, so any change of a batch touching a file naming the ident moved it at the batch's
-// combined tree: never compared (483 T12, the round arbiter's process-fault ruling `ask:refs-json-cascade`).
+// `named_by` is derived from the whole tree, so any change of a batch touching a file naming the ident moves it at the batch's
+// combined tree: never compared, or one builder's hand-in would be refused for another's change.
 #[test]
 fn a_refs_json_differing_only_in_named_by_passes_and_one_differing_in_names_is_refused() {
     only_a_derived_list_differing_passes(
@@ -273,7 +273,7 @@ fn a_refs_json_differing_only_in_named_by_passes_and_one_differing_in_names_is_r
     );
 }
 
-// `citations` is read from the citing files outside the ident's directory, as derived as `named_by` (483 T17).
+// `citations` is read from the citing files outside the ident's directory, as derived as `named_by`, so it is never compared.
 #[test]
 fn a_refs_json_differing_only_in_citations_passes_and_one_differing_in_names_is_refused() {
     only_a_derived_list_differing_passes(
@@ -283,8 +283,8 @@ fn a_refs_json_differing_only_in_citations_passes_and_one_differing_in_names_is_
     );
 }
 
-// `rules` is every `<IDENT>.<rule>` outside the ident's directory: lane-400 ejected 483 T15 as r456 for it ("refs.json is stale,
-// its rules differing from what the files say now"), so it is derived and never compared (483 T17).
+// `rules` is every `<IDENT>.<rule>` outside the ident's directory, so it too is derived and never compared: a batch would be refused
+// as stale for a reference another of its tasks wrote.
 #[test]
 fn a_refs_json_differing_only_in_rules_passes_and_one_differing_in_names_is_refused() {
     only_a_derived_list_differing_passes(
@@ -347,7 +347,7 @@ fn a_file_of_its_own_that_is_no_text_names_nothing() {
     );
 }
 
-// 495 T45 (the GM, 2026-12-19): a file under `specs/` naming an ident or citing a rule of it adds nothing to its refs.json, and a
+// A file under `specs/` naming an ident or citing a rule of it adds nothing to its refs.json, and a
 // rule it names that the card lacks is no refusal; a path under `specs/` the ident's own file names stays in `names`.
 #[test]
 fn a_spec_file_s_references_are_left_out_and_a_decision_s_own_to_one_stays() {

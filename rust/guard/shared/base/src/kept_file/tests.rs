@@ -1,4 +1,3 @@
-// GUARD_EDIT_OK: 477 T371 - the kept lines' tests
 use std::path::{Path, PathBuf};
 
 use super::text_kept;
@@ -31,7 +30,7 @@ fn index_files(common: &Path) -> Vec<PathBuf> {
         .unwrap_or_default()
 }
 
-// 477 T371: a second reading scans only the bytes appended since the first, and serves the kept lines with the new ones, in order.
+// A second reading scans only the bytes appended since the first, and serves the kept lines with the new ones, in order.
 #[test]
 fn a_reading_scans_only_what_was_appended() {
     let t = TempDir::new("kept-append");
@@ -50,7 +49,7 @@ fn a_reading_scans_only_what_was_appended() {
     assert_eq!(index_files(&common).len(), 1);
 }
 
-// 477 T371: a last line with no `\n` yet is read but not kept: once it ends it is read whole, once.
+// A last line with no `\n` yet is read but not kept: once it ends it is read whole, once.
 #[test]
 fn an_unended_last_line_is_read_and_kept_once_it_ends() {
     let t = TempDir::new("kept-unended");
@@ -65,7 +64,7 @@ fn an_unended_last_line_is_read_and_kept_once_it_ends() {
     assert_eq!(kept(&log, &common), ["a", "b", "c"]);
 }
 
-// 477 T371: a log rewritten - shorter, its last kept bytes changed, or another file in its place - is scanned from its start.
+// A log rewritten - shorter, its last kept bytes changed, or another file in its place - is scanned from its start.
 #[test]
 fn a_rewritten_log_is_read_afresh() {
     let t = TempDir::new("kept-rewrite");
@@ -82,8 +81,8 @@ fn a_rewritten_log_is_read_afresh() {
     assert_eq!(kept(&log, &common), ["e"], "another file");
 }
 
-// 477 T371: a torn or foreign index is read as none and written again; a missing log reads as no lines; another token set keeps
-// an index of its own.
+// A torn or foreign index is read as none and written again; a missing log reads as no lines; another token set keeps an index of
+// its own.
 #[test]
 fn a_torn_index_or_another_token_set_is_read_afresh() {
     let t = TempDir::new("kept-torn");
@@ -136,8 +135,8 @@ fn fold_files(common: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
-// 477 T377: a fold folds only the lines appended since the last reading into its kept state, folds an unended last line into the
-// state it returns but keeps it only once it ends, and reads a missing log as the default state.
+// A fold folds only the lines appended since the last reading into its kept state, folds an unended last line into the state it
+// returns but keeps it only once it ends, and reads a missing log as the default state.
 #[test]
 fn a_fold_folds_only_what_was_appended() {
     let t = TempDir::new("kept-fold-append");
@@ -161,7 +160,7 @@ fn a_fold_folds_only_what_was_appended() {
     assert_eq!(fold_files(&common).len(), 1);
 }
 
-// 477 T377: a rewritten log (shorter, or its last folded bytes changed) and a torn or foreign kept state are folded afresh.
+// A rewritten log (shorter, or its last folded bytes changed) and a torn or foreign kept state are folded afresh.
 #[test]
 fn a_rewrite_or_a_torn_state_is_folded_afresh() {
     let t = TempDir::new("kept-fold-rewrite");

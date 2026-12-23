@@ -1,15 +1,14 @@
-// THE PROCEDURE TAG (485 T02, plan D1; `l7r_records::procedure`): `PROCEDURE=<name>` (`TASK_PROCEDURE`) written on the line as
-// `[procedure: <name>]` after its leading tags, its kind tag among them - the procedure the task's builder runs in place of the
-// default (`make builder-brief`, 485 T03). A name with a procedure file is accepted, as is one of US3's kinds with none yet (its task
-// runs the default); a name with neither, or one given beside a title carrying its own tag, refused with nothing written. A title's
-// own tag is held to the same names.
+// THE PROCEDURE TAG: `PROCEDURE=<name>` (`TASK_PROCEDURE`), written on the line as `[procedure: <name>]` after its leading tags, names the
+// procedure that the task's builder runs in place of the default. A name is accepted where it has a procedure file, or is one of the
+// known kinds with none yet, whose task runs the default. A name with neither, or one given beside a title that carries its own tag, is
+// refused and nothing is written; a title's own tag is held to the same names.
 //
-// A CONVERSION'S IDENT AT FILING (485 T17): a line running `process-decision-conversion` is held to its opening check's ident rule
-// (`builder_brief::procedure::backticked`, the brief's own reading) when it is filed, not first at its brief - 483 T59's brief was
-// refused for naming its ident bare (2026-12-13, "names 0 idents in backticks"). One ident in backticks with its `docs/process/<IDENT>/`
-// directory is written as given; none in backticks and one bare word that is an ident with that directory is put in backticks, said on
-// stderr (outside code spans alone, whose text is a command's); anything else refused with nothing written, what it needs said. The
-// scope is the brief's to build (490 T72); the queue entry is written at filing by [`queued`] (485 T18).
+// A CONVERSION'S IDENT IS CHECKED AT FILING. The opening check of `process-decision-conversion` asks that the line name one ident in
+// backticks, and the brief would refuse one that does not, long after its filer has gone. So the brief's own reading
+// (`builder_brief::procedure::backticked`) is asked here. A line with one ident in backticks that has its `docs/process/<IDENT>/`
+// directory is kept as given. Where none is in backticks and one bare ident has such a directory, that one is put in backticks, which
+// is said on stderr. Any other line is refused with what it needs. A bare ident is searched for outside code spans alone, since a
+// span's text is a command's.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -21,7 +20,6 @@ use crate::builder_brief::procedure::{apply_is_no_task, backticked, ident, APPLY
 use crate::tick::Env;
 use crate::{reply, Reply};
 
-// The refusal, nothing written, `why` said.
 fn refusal(why: &str) -> Reply {
     reply(
         String::new(),
@@ -30,7 +28,7 @@ fn refusal(why: &str) -> Reply {
     )
 }
 
-// `title` with its procedure tag, the names read under the tree `root`, and the note a conversion's wrapped ident says on stderr.
+// `title` with its procedure tag, the names read under the tree `root`, and the note that a conversion's ident was put in backticks.
 pub(super) fn written(title: &str, root: &Path, env: Env) -> Result<(String, String), Reply> {
     let given = env("TASK_PROCEDURE")
         .map(|w| strip(&w).to_owned())
@@ -52,7 +50,7 @@ pub(super) fn written(title: &str, root: &Path, env: Env) -> Result<(String, Str
         tagged(title, &given)
     };
     match of(&line) {
-        // 485 T132: the apply step is dispatched on a format verdict by the close-out cycle, nothing filed
+        // the apply step is run by the close-out cycle on a format verdict and is never a task
         Some(Ok(name)) if name == APPLY => Err(refusal(&format!(
             "{}; file a fix the step sets aside without the tag",
             apply_is_no_task()
@@ -66,8 +64,7 @@ pub(super) fn written(title: &str, root: &Path, env: Env) -> Result<(String, Str
     }
 }
 
-// A conversion's `line` naming its one ident in backticks, a bare one with its directory put in them (and the note saying so), or
-// what the line lacks.
+// A conversion's `line` naming its one ident in backticks, with the note where a bare one was put in them; or what the line lacks.
 fn idented(line: &str, root: &Path) -> Result<(String, String), String> {
     let dir = |id: &str| root.join("docs/process").join(id).is_dir();
     match backticked(line)[..] {
@@ -108,7 +105,6 @@ fn outside(line: &str) -> impl Iterator<Item = &str> {
     line.split('`').step_by(2)
 }
 
-// A character of an ident's word.
 fn word_char(c: char) -> bool {
     c.is_ascii_alphanumeric() || c == '_'
 }
@@ -144,17 +140,13 @@ fn wrapped(line: &str, id: &str) -> String {
     out
 }
 
-// A CONVERSION QUEUED AT FILING (485 T18): `said`, a filing of box `tid` with `line` kept, with the conversion's queue entry
-// written by `make queue-add`'s own code (`builder_queue::run`, its checks and its clone-only rule) - `<tid> fix crates=-
-// files=docs/process/<IDENT> procedure=process-decision-conversion`. The directory alone (490 T72): the files citing the ident and
-// their tests, listed here at filing until then (485 T18, T169), were stale by the first brief, which builds them itself
-// (`builder_brief::procedure`), and held a conversion behind every task touching one of them (490 T02, T03). The readers read the clone's
-// queue alone, so from any other tree the entry is not written and its command said for the clone. A line running anything else,
-// or a refused filing, passes as it is. `waits` (`make task-add WAITS=`, 477 T604) is the entry's `waits=`; a kept filing that
-// queues nothing says it went unused, with the `make queue-add` that queues it waiting. THE LINE IS THE FILING'S OWN (499 T82): the
-// text it put into the feature's queue (the whole file where it made one) goes into `wrote`, so the coordinator's commit of the box
-// takes it too - on 2026-12-21 495 T97's and 500 T04's queue lines stood uncommitted in the coordinator's tree and kept it behind
-// `staging`, which had taken them by hand.
+// A CONVERSION IS QUEUED AS IT IS FILED: `said`, a kept filing of box `tid` with `line`, with the conversion's queue entry written by
+// `make queue-add`'s own code. The entry names the ident's directory alone. The files that cite the ident are left for the brief to
+// list, since a list made here is stale by then and would hold the conversion behind every task that touches one of them. Only the
+// queue in the coordinator's tree is read, so from any other tree the entry is not written, and the command that writes it is said.
+//
+// The text put into the queue goes into `wrote`, so that the coordinator's commit of the box takes it too: left uncommitted, it would
+// keep that tree from taking `staging`'s changes. `waits` (`make task-add WAITS=`) is the entry's `waits=`.
 pub(super) fn queued(
     (root, d, feature): (&Path, &Path, &str),
     (tid, waits): (&str, &str),
@@ -163,7 +155,7 @@ pub(super) fn queued(
 ) -> Reply {
     let conversion = matches!(of(line), Some(Ok(name)) if name == CONVERSION);
     let (true, 0, [id]) = (conversion, said.code, &backticked(line)[..]) else {
-        // 477 T604: a filing that queues nothing says its `WAITS=` went unused, and how to queue it waiting
+        // a filing that queues nothing says that its `WAITS=` went unused, and how to queue the task waiting
         if said.code == 0 && !waits.trim().is_empty() {
             let _ = writeln!(said.stderr, "task-add: WAITS={waits} unused - {tid} is no conversion, the one filing task-add queues: make queue-add F={feature} T={tid} KIND=<kind> WAITS=\"{waits}\" queues it waiting");
         }

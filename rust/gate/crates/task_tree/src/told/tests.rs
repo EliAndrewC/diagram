@@ -292,7 +292,7 @@ fn asked(root: &Path) -> Vec<(String, String)> {
     a.out
 }
 
-// Stands on real `git` (491 plan D4): the one test that says the description answers as `git` does, for every test built on it.
+// Stands on real `git`: the one test that says the description answers as `git` does, for every test built on it.
 mod e2e {
     // Would catch: an answer of `told.rs` in another form than git's, or naming another commit, file, line or tree.
     #[test]

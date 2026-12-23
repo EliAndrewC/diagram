@@ -1,6 +1,6 @@
-// `budget-change-hooks` (feature 443 FR-005; ported from the shell of the same name and `lib/hm_budget.py`, feature 449 T026): A WORK BUDGET
-// CHANGES ONLY WITH THE GM'S OWN WORDS. `make budget-change` and `make budget-program` cannot read the session's transcript; a hook can, so
-// their `WORDS=` is checked here as an approval line is: three words or more, verbatim in a message the GM wrote in this session.
+// `budget-change-hooks`: A WORK BUDGET CHANGES ONLY WITH THE GM'S OWN WORDS. `make budget-change` and `make budget-program` cannot read
+// the session's transcript; a hook can, so their `WORDS=` is checked here as a feature's approval line is: three words or more, verbatim in
+// a message the GM wrote in this session.
 
 use std::sync::LazyLock;
 

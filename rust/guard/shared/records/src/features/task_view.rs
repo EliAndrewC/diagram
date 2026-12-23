@@ -1,0 +1,313 @@
+// GUARD_EDIT_OK: feature 498 T07 - a new operation: a feature's task files read as the lines and plan sections they stand for, no guard rule changes
+// A FEATURE'S TASK FILES AS ITS LISTS WOULD HOLD THEM (498 T07; spec FR-005, plan D1): each `tasks/F498.T06.md` as the box line of a
+// `tasks.md`, and its text as the section of a `plan.md`. The readers of a feature's whole tasks (`tasks::open_text`, `done_text`,
+// `TextsAt`) and of its whole plan (`plan_parts::full`) add these after the lists' own, so a tool that finds a task by its line finds
+// one filed as a file, and a feature may hold both forms.
+//
+// FOR READING ALONE: nothing here is written back. A writer changes the file itself ([`Listed::path`]).
+//
+// A MALFORMED FILE IS A LINE TOO (FR-004), tagged `[malformed]` with what is wrong, so no list drops it.
+
+use std::path::Path;
+
+use l7r_base::plan_text::leading_tasks;
+
+use super::archive::plan_parts::PLAN;
+use super::archive::tasks_parts;
+use super::lookup::{place_of, task_file, At, Feature, Folder};
+use super::py_name;
+use super::spec_dir::places;
+use super::task_file::{listed, listed_at, with_field, Listed, TaskFile};
+use super::tasks::{id_key, joined, OPEN};
+
+// The tag of a line whose file cannot be read as a task.
+pub const MALFORMED: &str = "[malformed]";
+// How the tag opens that says what a task's file touches. Every line of a well-formed file has it, `none` where the file names
+// nothing, so the overlap rule reads it in place of the prose.
+pub const TOUCHES: &str = "[touches: ";
+// What a file that names no path touches, as its line's tag says it.
+pub const NOTHING: &str = "none";
+// How the tag opens that says what the task waits on outside its own feature.
+pub const WAITS_ON: &str = "[waits-on: ";
+
+// The fields a line has as a line of their own under its box.
+const UNDER: [&str; 2] = ["research", VERIFY];
+// The field a tick writes: what was verified.
+pub const VERIFY: &str = "verify";
+// The field a tick writes of a task built inside another's section: that task's id.
+pub const BUILT_INSIDE: &str = "built-inside";
+// The field a withdrawal writes: its day and why.
+pub const WITHDRAWN: &str = "withdrawn";
+
+// The task files of the feature directory `d`; none where it has no `tasks/`, or it cannot be listed.
+#[must_use]
+pub fn of_dir(d: &Path) -> Vec<Listed> {
+    if !d.join(tasks_parts::DIR).is_dir() {
+        return Vec::new();
+    }
+    let (root, path) = place_of(d);
+    let home = Feature {
+        name: py_name(d),
+        path,
+        folder: None,
+    };
+    listed(At::Tree(&root), Some(&home)).unwrap_or_default()
+}
+
+// The task files of the features `homes`, each a directory's path from `specs/`, as the revision `rev` holds them, in that order.
+#[must_use]
+pub fn of_revision(dir: &Path, rev: &str, homes: &[&str]) -> Vec<Vec<Listed>> {
+    let homes: Vec<Feature> = homes
+        .iter()
+        .map(|home| Feature {
+            name: home.rsplit('/').next().unwrap_or_default().to_owned(),
+            path: format!("specs/{home}"),
+            folder: None,
+        })
+        .collect();
+    listed_at(dir, rev, &homes)
+}
+
+// The task files of each of the features named `names` as `rev` holds them, in whichever layout it keeps each: one `git ls-tree` for
+// them all.
+#[must_use]
+pub fn of_names(dir: &Path, rev: &str, names: &[&str]) -> Vec<Vec<Listed>> {
+    let homes: Vec<String> = names
+        .iter()
+        .flat_map(|n| places(n, ""))
+        .map(|p| p.trim_matches('/')["specs/".len()..].to_owned())
+        .collect();
+    let homes: Vec<&str> = homes.iter().map(String::as_str).collect();
+    let each = homes.len() / names.len().max(1);
+    let mut found = of_revision(dir, rev, &homes).into_iter();
+    names
+        .iter()
+        .map(|_| found.by_ref().take(each).flatten().collect())
+        .collect()
+}
+
+// [`of_names`] of the one feature `name`.
+#[must_use]
+pub fn of_named(dir: &Path, rev: &str, name: &str) -> Vec<Listed> {
+    of_names(dir, rev, &[name]).concat()
+}
+
+// Whether a feature's task files add to its file `name` ([`added`]).
+#[must_use]
+pub fn adds_to(name: &str) -> bool {
+    name == OPEN || name == PLAN
+}
+
+// The text `text` of a feature's file `name` with what its open task files `files` add to it: their lines to `tasks.md`, their sections
+// to `plan.md`, nothing to any other. For a reader that asks for a feature's files by name; a rolled-over text's parts are read
+// after, in their place.
+#[must_use]
+pub fn added(name: &str, text: String, files: &[Listed]) -> String {
+    match name {
+        OPEN => joined(&text, &lines(files, true)),
+        PLAN => with_sections(text, files, true),
+        _ => text,
+    }
+}
+
+// The open tasks of the feature directory `d`, a rolled-over tasks.md's parts and the files of their own among them; "" where it has
+// none, or its tasks.md cannot be read (`tasks::open_text` says so).
+#[must_use]
+pub fn open_tasks(d: &Path) -> String {
+    added(OPEN, tasks_parts::full(d), &of_dir(d))
+}
+
+// [`open_tasks`] of the feature directory `home` (`specs/<name>`, a `/` after it or not) as the revision `rev` of the repository at
+// `dir` holds it, its lists read by `read`.
+#[must_use]
+pub fn open_tasks_at(read: super::archive::Read, dir: &Path, rev: &str, home: &str) -> String {
+    let home = home.trim_end_matches('/');
+    let home = home.strip_prefix("specs/").unwrap_or(home);
+    let files = of_revision(dir, rev, &[home]).concat();
+    added(OPEN, tasks_parts::full_with(read), &files)
+}
+
+// The id a file's task has within its feature: `T06` of `F498.T06`.
+#[must_use]
+pub fn own_id(file: &Listed) -> &str {
+    task_file(file.id()).map_or(file.id(), |(_, id)| id)
+}
+
+// The file among `files` that is task `task`'s (`T6` finds `T06`).
+#[must_use]
+pub fn holding<'f>(files: &'f [Listed], task: &str) -> Option<&'f Listed> {
+    let key = id_key(task);
+    files.iter().find(|f| id_key(own_id(f)) == key)
+}
+
+// `file`'s box line, and its research line.
+#[must_use]
+pub fn line(file: &Listed) -> String {
+    let (mark, id) = (if file.open { ' ' } else { 'x' }, own_id(file));
+    let task = match &file.task {
+        Ok(task) => task,
+        Err(faults) => {
+            return format!(
+                "- [{mark}] {id} {MALFORMED} {} is no task's file: {}\n",
+                file.path,
+                faults.join("; ")
+            )
+        }
+    };
+    let mut out = format!("- [{mark}] {id} ");
+    for (key, value) in task.others.iter().filter(|(key, _)| is_tag(key)) {
+        // `[bugfix]` is filed as `bugfix: yes`
+        if value == "yes" {
+            out.extend(["[", key, "] "]);
+        } else {
+            out.extend(["[", key, ": ", value, "] "]);
+        }
+    }
+    let (own, others) = waits(file, task);
+    let touches = if task.touches.is_empty() {
+        NOTHING.to_owned()
+    } else {
+        task.touches.join(", ")
+    };
+    out.extend([TOUCHES, &touches, "] "]);
+    if !others.is_empty() {
+        out.extend([WAITS_ON, &others.join(", "), "] "]);
+    }
+    if !own.is_empty() {
+        let lands = if own.len() == 1 { "lands" } else { "land" };
+        out.extend(["(waits: ", &own.join(", "), " ", lands, ") "]);
+    }
+    out.push_str(&task.title);
+    let field = |name: &str| task.others.iter().find(|(key, _)| key == name);
+    if let Some((_, host)) = field(BUILT_INSIDE) {
+        out.extend([" built inside ", host]);
+    }
+    if let Some((_, why)) = field(WITHDRAWN) {
+        out.extend([" Withdrawn ", why]);
+    }
+    out.push('\n');
+    for (key, value) in UNDER.iter().filter_map(|name| field(name)) {
+        out.extend(["      ", key, ": ", value, "\n"]);
+    }
+    out
+}
+
+// Whether the field `key` is a tag of its line.
+fn is_tag(key: &str) -> bool {
+    key != BUILT_INSIDE && key != WITHDRAWN && !UNDER.contains(&key)
+}
+
+// The file `file` of the feature directory `d` moved to its `closed/`, its header saying `fields`: the tick of a task that is a file,
+// staged as the archive's new files are.
+// WHY MOVED HERE: a file is open or finished by its folder alone (FR-012), so no other mark would close it.
+//
+// # Errors
+// The file unreadable or its header with it, `closed/` that cannot be written, or git that cannot stage the move.
+pub fn close(d: &Path, file: &Listed, fields: &[(&str, &str)]) -> Result<(), String> {
+    let name = file.path.rsplit('/').next().unwrap_or_default();
+    let folder = d.join(tasks_parts::DIR);
+    let (from, to) = (folder.join(name), folder.join(Folder::Closed.name()));
+    let said = |e: std::io::Error| format!("{}: {e}", file.path);
+    let mut text = std::fs::read_to_string(&from).map_err(said)?;
+    for (key, value) in fields {
+        text = with_field(&text, key, value).map_err(|why| why.join("; "))?;
+    }
+    std::fs::create_dir_all(&to).map_err(said)?;
+    std::fs::write(to.join(name), text).map_err(said)?;
+    std::fs::remove_file(&from).map_err(said)?;
+    let old = format!("{}/{name}", tasks_parts::DIR);
+    let new = format!("{}/{}/{name}", tasks_parts::DIR, Folder::Closed.name());
+    super::archive::stage_paths(d, &[&old, &new])
+}
+
+// What the tag `open` of a box line says ([`TOUCHES`], [`WAITS_ON`]); none on a line without it. The tag is read among those the line
+// opens with, so a line that quotes one in its prose has none.
+fn tag<'l>(line: &'l str, open: &str) -> Option<&'l str> {
+    let mut rest = line.trim_start();
+    rest = ["- [ ] ", "- [x] "]
+        .iter()
+        .find_map(|mark| rest.strip_prefix(mark))
+        .map_or(rest, |r| r.split_once(' ').map_or("", |(_, r)| r));
+    while rest.starts_with('[') {
+        let (tag, after) = rest.split_once(']')?;
+        if let Some(said) = tag.strip_prefix(open) {
+            return Some(said);
+        }
+        rest = after.trim_start();
+    }
+    None
+}
+
+// The paths, parted by commas, that the box line `line` of a task's own file says it touches; none for a line of a list.
+#[must_use]
+pub fn touches_of(line: &str) -> Option<&str> {
+    tag(line, TOUCHES)
+}
+
+// What the box line `line`, or its title alone, waits on outside its own feature: `S118`, `F123.T118` or `F123`.
+#[must_use]
+pub fn waits_outside(line: &str) -> Vec<&str> {
+    tag(line, WAITS_ON).map_or_else(Vec::new, |said| said.split(", ").collect())
+}
+
+// What `task` waits on: the tasks of its own feature by their ids there, and the rest as its header names them.
+fn waits(file: &Listed, task: &TaskFile) -> (Vec<String>, Vec<String>) {
+    let home = task_file(file.id()).map(|(feature, _)| feature);
+    let (mut own, mut others) = (Vec::new(), Vec::new());
+    for word in &task.waits_on {
+        match task_file(word) {
+            Some((feature, id)) if Some(feature) == home => own.push(id.to_owned()),
+            _ => others.push(word.clone()),
+        }
+    }
+    (own, others)
+}
+
+// The lines of those of `files` that are open, or of those that are not.
+#[must_use]
+pub fn lines(files: &[Listed], open: bool) -> String {
+    files.iter().filter(|f| f.open == open).map(line).collect()
+}
+
+// `file`'s text as a plan's section: as it stands where it opens with a heading of the task's own, else under one.
+#[must_use]
+pub fn section(file: &Listed) -> String {
+    let Ok(task) = &file.task else {
+        return String::new();
+    };
+    let text = task.text.trim();
+    if text.is_empty() {
+        return String::new();
+    }
+    let id = own_id(file);
+    let first = text.lines().next().unwrap_or_default();
+    let title = first.trim_start_matches('#');
+    let headed = title.len() < first.len()
+        && leading_tasks(title.trim_start())
+            .iter()
+            .any(|t| id_key(t) == id_key(id));
+    if headed {
+        format!("{text}\n")
+    } else {
+        format!("### {id} ({})\n\n{text}\n", task.title)
+    }
+}
+
+// `plan` with the sections of those of `files` that are open, or of those that are not, after its own.
+#[must_use]
+pub fn with_sections(plan: String, files: &[Listed], open: bool) -> String {
+    let mut out = plan;
+    for text in files.iter().filter(|f| f.open == open).map(section) {
+        if text.is_empty() {
+            continue;
+        }
+        if !out.is_empty() {
+            out.push_str(if out.ends_with('\n') { "\n" } else { "\n\n" });
+        }
+        out.push_str(&text);
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests;

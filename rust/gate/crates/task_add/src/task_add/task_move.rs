@@ -1,29 +1,24 @@
-// `l7r-gate task-move <feature> [<successor> ...]` - `make task-move F=<closing> [TO="<successor> ..."]` (489 T05, plan step 2c;
-// D4, D6 to D9, D12; FR-004, FR-006, FR-011, FR-012): a closing feature's open tasks carried into its successors, so a feature
-// the GM asks to close (477's 600+ tasks, 485's 179) closes and its work goes on under new numbers. A feature at its cap is not
-// closed by it: it stays open and only stops taking tasks (494 T99; the GM, 2026-12-19).
+// `make task-move F=<closing> [TO="<successor> ..."]`: a closing feature's open tasks carried into its successors, so that the feature can
+// close while its work goes on under new numbers. It is for a feature that is to be closed. One at its cap is not: it stays open and only
+// stops taking tasks.
 //
-// WHAT IT CARRIES, each open task once ([`gather`]: every part file read, a duplicate box once, a box it cannot place refused by
-// name and nothing written), in the lane's order ([`fill::units`]: the run list's, the queue's, the boxes'):
-// - ITS LINE, renumbered by the successor's next id (`next_id`, each id reserved under the filing lock, D4), the old reference
-//   first, `(moved from 477 T241)`, every bare reference qualified ([`rewrite`], D6);
-// - ITS PLAN SECTION, its headings renumbered, appended to the successor's plan.md; the old one stays as history (D12);
-// - ITS REVIEW RECORD, under the new section's digest where it matched the old one, its decisions renumbered, `moved_from` beside
-//   (D7) - so the plan gate finds a matching record and the move asks no review again (FR-006); its block reviews the same way;
-// - ITS QUEUE ENTRY, whole into one successor, its `waits=` qualified, a wait on a task left done dropped and said (D6);
-// - ITS RUN-LIST PLACE AND HOLDS: every `<closing> T<n>` of `pool-hold.json` (the run list, its depths, the holds) renamed;
-// - ITS RULINGS AND REVIEWS: each line of the closing feature's `arbiter.jsonl` and `gm-review.jsonl` naming it copied into the
-//   successor's, its bare references qualified (D7; [`records`]);
-// - ITS OWED REPAIRS: each open entry of the lane's `repairs.jsonl` naming it renamed to its successor and new ids (D10(a));
-// - A MAP LINE of `specs/task-map.tsv`, old to new with the date (D5), written and checked through the map's reader
-//   (`features::moved`): a map that does not read, or a line that would close a loop, refused before anything is written.
+// WHAT IT CARRIES, each open task once ([`gather`]), in the lane's order ([`fill::units`]):
+// - ITS LINE, under the successor's next id, the old reference first, `(moved from 477 T241)`, and every bare reference qualified
+//   ([`rewrite`]);
+// - ITS PLAN SECTION, renumbered and put at the end of the successor's plan.md; the old one stays as history;
+// - ITS REVIEW RECORD, under the new section's digest where it matched the old one, so that the plan gate finds a matching record and the
+//   move asks for no second review; its block reviews the same way;
+// - ITS QUEUE ENTRY, whole into one successor, its `waits=` qualified, a wait on a task already done dropped and said;
+// - ITS RUN-LIST PLACE AND HOLDS: every `<closing> T<n>` of `pool-hold.json` renamed;
+// - ITS RULINGS, REVIEWS AND OWED REPAIRS ([`records`]);
+// - A MAP LINE of `specs/task-map.tsv`, old to new with the date, by which a reader follows an old reference. A map that does not read,
+//   or a line that would close a loop, is refused before the feature's files are written.
 //
-// THE FILL (D8, FR-011, FR-012): each successor to `min(TASK_FILL, TASK_CAP - 1)` by FR-001's count, its own tasks among them;
-// while units remain, a further successor is claimed (`make claim SLUG=<the first successor's slug>-<n>`, D9), the first
-// successor's request.md and its `request/` parts copied into it and its tasks.md, plan.md, plan-review.json and queue.txt written.
+// THE FILL ([`fill`]): the successors are filled in turn, and while tasks remain a further one is claimed by `make claim`, with a copy of
+// the first successor's request.md.
 //
-// THE OLD BOX, every copy of it, ticked `Withdrawn <date>: moved to <new>` (D12), the form `features::withdrawn_box` reads, its line
-// otherwise kept. Nothing is staged or committed: the session files the move (`make file-staged`).
+// THE OLD BOX, every copy of it, is ticked `Withdrawn <date>: moved to <new>`, the form `features::withdrawn_box` reads. Nothing is
+// staged or committed: the session files the move (`make file-staged`).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -50,18 +45,18 @@ use rewrite::Moved;
 
 const USAGE: &str = "usage: make task-move F=<closing feature> [TO=\"<successor> ...\"] - the successors default to the closing spec's **Successors**: line\n";
 
-// The map of moved tasks, outside every feature directory (D5).
+// The map of moved tasks. It stands outside every feature directory, so that it is read whichever of them close.
 pub const MAP: &str = "specs/task-map.tsv";
 
-// What a move is run with: the fill and the cap (FR-011, FR-012: the settings [`TASK_FILL`] and [`TASK_CAP`] in the CLI), the
-// date written on the map and the old boxes, the git common directory whose `pool-hold.json` it reads and rewrites (none: no run
-// list or hold), and how a further successor is claimed: from its slug, its new directory.
+// What a move is run with, apart so that a test can set it: the fill and the cap ([`TASK_FILL`] and [`TASK_CAP`] in the command), the
+// date written on the map and the old boxes, the git common directory whose `pool-hold.json` is rewritten (none: no run list or hold),
+// and how a further successor is claimed, from its slug to its new directory.
 pub struct Settings<'a> {
     pub fill: usize,
     pub cap: usize,
     pub date: String,
     pub common: Option<PathBuf>,
-    // The lane's open repair entries' ids (`l7r_queue::builder_queue::repairs::open`): those D10(a) renames.
+    // The lane's open repair entries, the only ones [`records`] renames.
     pub open_repairs: Vec<l7r_queue::builder_queue::repairs::Repair>,
     pub claim: &'a dyn Fn(&str) -> Result<PathBuf, String>,
 }
@@ -79,8 +74,8 @@ pub(crate) fn dir_name(d: &Path) -> String {
         .into_owned()
 }
 
-// The slug of a further successor, the `n`-th after the first successor `first` (D9): `lane-builder-followups-2` gives `-3`, `-4`;
-// a slug with no number gives `-2`, `-3`.
+// The slug of a further successor, the `n`-th after the first successor `first`: `lane-builder-followups-2` gives `-3`, `-4`; a slug with
+// no number gives `-2`, `-3`.
 pub(crate) fn further_slug(first: &Path, n: usize) -> String {
     let name = first
         .file_name()
@@ -97,7 +92,7 @@ pub(crate) fn further_slug(first: &Path, n: usize) -> String {
     format!("{base}-{}", at + n)
 }
 
-// The ids after `first` (`T07` gives `T08`, `T09`, kept at its width), `n` of them from `first` itself.
+// `n` ids from `first` on, kept at its width (`T07` gives `T07`, `T08`).
 fn ids_from(first: &str, n: usize) -> Vec<String> {
     let digits = first.trim_start_matches('T');
     let width = digits.len();
@@ -169,9 +164,8 @@ fn renamed(v: &Value, closing: &str, moved: &Moved) -> Value {
     }
 }
 
-// The map's text with each `(old, new)` appended, through the map's own reader (489 T04's `features::moved`): the map as it stands
-// read first, a malformed line refused; a line whose new reference already leads back to its old one (`moved::would_loop`)
-// refused; and the text it would write read again, so the move never writes a map its readers cannot read.
+// The map's text with each `(old, new)` added, or why it cannot be. The map is read as it stands, each line is asked whether it would
+// close a loop, and the new text is read again, so that the move never writes a map its readers cannot read.
 fn mapped(map: &str, lines: &[(String, String)], date: &str) -> Result<String, String> {
     let mut moves = moved::parse(map)?;
     let mut out = map.to_owned();
@@ -216,8 +210,8 @@ fn with_boxes(text: &str, boxes: &str) -> String {
     }
 }
 
-// The files a further successor `d` starts with (D9): the first successor's request.md copied with the `request/` parts its
-// index names (477 T294, 489 T51), and empty tasks, plan, review and queue for the move to fill.
+// The files a further successor `d` starts with: the first successor's request.md with its `request/` parts, and empty tasks, plan,
+// review and queue for the move to fill.
 fn started(d: &Path, first: &Path) -> Result<(), String> {
     let name = d
         .file_name()
@@ -265,7 +259,6 @@ struct OldPlan {
     review: Value,
 }
 
-// A JSON file's value, `or` where it does not stand or parse.
 fn json_at(path: &Path, or: Value) -> Value {
     std::fs::read_to_string(path)
         .ok()
@@ -273,9 +266,8 @@ fn json_at(path: &Path, or: Value) -> Value {
         .unwrap_or(or)
 }
 
-// The move of `d` into `to` settled: every box gathered (a refusal names what it cannot place), the units filled into the named
-// successors and those it claims, and every new id taken - all of them first, so a reference to a task another successor took is
-// qualified to it.
+// The move of `d` into `to` settled: every box gathered, the units filled into the named successors and those it claims, and every new
+// id taken before any text is rewritten, so that a reference to a task which another successor took is qualified to it.
 fn settle(d: &Path, to: &[PathBuf], s: &Settings) -> Result<Settled, String> {
     let closing = number(d);
     let found = gather::gather(d, &done_text(d).unwrap_or_default());
@@ -324,7 +316,8 @@ fn settle(d: &Path, to: &[PathBuf], s: &Settings) -> Result<Settled, String> {
     })
 }
 
-// The move of the closing feature at `d` into `to` (its named successors, in order): what it printed, or why it wrote nothing.
+// The move of the closing feature at `d` into `to` (its named successors, in order): what it printed, or why it stopped; only an
+// error that says `refused, nothing written` comes before the features' records are changed.
 pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String, String> {
     let refused = |e: String| format!("task-move: refused, nothing written - {e}");
     let map = root.join(MAP);
@@ -450,8 +443,8 @@ fn carry_into(m: &Settled, old: &OldPlan, k: usize, out: &mut String) -> Result<
     Ok(())
 }
 
-// Task `o`'s review record and block reviews carried into `rec` as `n`'s (D7): `secs` its old and new section, `how` the origin,
-// the closing feature and the moves its block headings are rewritten by.
+// Task `o`'s review record and block reviews carried into `rec` as `n`'s: `secs` is its old and new section, `how` the origin, the
+// closing feature and the moves its block headings are rewritten by.
 fn reviewed(
     rec: &mut Value,
     old: &OldPlan,
@@ -485,7 +478,7 @@ fn reviewed(
     }
 }
 
-// Every copy of each moved box, in every file it stands in, ticked `Withdrawn <date>: moved to <new>` (D12).
+// Every copy of each moved box, in every file it stands in, ticked as moved.
 fn ticked(d: &Path, found: &gather::Found, moved: &Moved, date: &str) -> Result<(), String> {
     let files: BTreeSet<&str> = found
         .copies
@@ -550,7 +543,7 @@ fn claim_in(root: &Path, slug: &str) -> Result<PathBuf, String> {
         .current_dir(root)
         .output()
         .map_err(|e| format!("{}: {e}", gate.display()))?;
-    // where `make claim` wrote it, in either layout (498 T04)
+    // where `make claim` made it, in either layout of `specs/`
     let made = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
         .find(|p| {
@@ -571,7 +564,6 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     cli_with(args, cwd, &|k| std::env::var(k).ok())
 }
 
-// [`cli`] with the environment read through `env`.
 pub(crate) fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
     let Some(feature) = args.first() else {
         return reply(String::new(), USAGE.to_owned(), 2);

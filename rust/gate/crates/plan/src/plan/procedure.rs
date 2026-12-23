@@ -1,10 +1,9 @@
-// A TASK WHOSE PROCEDURE REPLACES THE PLAN REVIEW (feature 485 T04, plan D5 and D6; spec US1 scenario 4, FR-004): its line tags a
-// procedure (`[procedure: <name>]`, [`l7r_records::procedure`]) whose file says `replaces: plan review`. Its plan review is judged on
-// its close-out record, the row `make procedure-close` writes into `plan-review.json` (`"as": "procedure"`), never on a CLEAR verdict:
-// the plan crate's judgment ([`super::status`]) holds the tick, the push and the landing's first pass (`l7r-gate plan decided`) until
-// that row is written, and leaves the task's own section out of every block it owes (`make plan-delta` bundles none of it). The
-// builder-stop hold and the hand-in ask neither: the close-out's process-format runs and triage are the session's dispatches after the
-// hand-in (483 T33's brief), so a hold there would wait on what cannot run yet.
+// A TASK WHOSE PROCEDURE REPLACES THE PLAN REVIEW: its line tags a procedure (`[procedure: <name>]`, [`l7r_records::procedure`]) whose
+// file says `replaces: plan review`. Its plan review is judged on its close-out record, the row `make procedure-close` writes into
+// `plan-review.json` (`"as": "procedure"`), never on a CLEAR verdict: the plan crate's judgment ([`super::status`]) holds the tick, the
+// push and the landing's first pass (`l7r-gate plan decided`) until that row is written, and leaves the task's own section out of every
+// block it owes (`make plan-delta` bundles none of it). The builder-stop hold and the hand-in ask neither: the close-out's
+// process-format runs and triage are the session's dispatches after the hand-in, so a hold there would wait on what cannot run yet.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 
 use std::collections::BTreeMap;
@@ -15,8 +14,8 @@ use serde_json::Value;
 
 use super::status::text_of;
 
-// The trailer a hand-in that wrote its ledger rows puts in its commit's message (486 T09; the landing's `hand_in/rows.rs` writes it):
-// what tells a hand-in from a session's commit once a carry has settled its ref away (490 T79).
+// The trailer a hand-in that wrote its ledger rows puts in its commit's message (`hand_in/rows.rs` of the `land_hand_in` crate writes
+// it): what tells a hand-in from a session's commit once a carry has settled its ref away.
 pub const HAND_IN_MARK: &str = "Ledger-rows: written by the hand-in (486 T09)";
 
 // A task line's box and id, ticked or open, at any indent.
@@ -41,13 +40,13 @@ pub(super) struct Replacing {
     pub number: String,
     // each such task and its procedure's name
     pub tasks: BTreeMap<String, String>,
-    // each close-out task among them and the conversion it closes, by its feature and task, whose record is its own (500 T62)
+    // each close-out task and the conversion it closes (its feature and task): `make procedure-close` of the conversion records both
     pub closes: BTreeMap<String, (String, String)>,
 }
 
 // Each task of `tasks` (feature `number`'s task lines) whose tag names a procedure under `root` that replaces the plan review, with
-// the procedure's name. A tag with no file (one of US3's kinds, its task running the default) or a file the reader refuses replaces
-// nothing here: the task runs the default, its plan review owed as before.
+// the procedure's name. A tag with no file, or a file the reader refuses, replaces nothing here: the task runs the default, its plan
+// review owed as any other's.
 pub(super) fn replacing(root: &Path, tasks: &str, number: &str) -> Replacing {
     let mut closes = BTreeMap::new();
     let tasks = tasks
@@ -112,10 +111,10 @@ pub(super) fn held(spec_dir: &Path, task: &str) -> Option<String> {
     Some(owed_reason(&found, task, &name))
 }
 
-// The tick's ask of a procedure task (485 T80): `(permitted, what to print)`. Its close-out owed and no `escaped` reason, refused on
-// [`held`]'s reason; a reason under the floor every escape shares, refused for it; one at the floor opens `procedure-close-owed` as
-// any row the gate holds (`escape_when_held`), logged and written to the bypass records with the hold, as `tick_gate_in` writes its
-// own. Nothing owed, the tick proceeds and a reason given is told to go, written nowhere.
+// The tick's ask of a procedure task: `(permitted, what to print)`. Its close-out owed and no `escaped` reason, refused on [`held`]'s
+// reason; a reason under the floor every escape shares, refused for it; one at the floor opens `procedure-close-owed` as any row the
+// gate holds (`escape_when_held`), logged and written to the bypass records with the hold, as `tick_gate_in` writes its own. Nothing
+// owed, the tick proceeds and a reason given is told to go, written nowhere.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.escape_when_held`
 pub fn gate_in(spec_dir: &Path, root: &Path, escaped: Option<&str>, task: &str) -> (bool, String) {
     let escaped = escaped.filter(|e| !e.is_empty());
@@ -148,10 +147,9 @@ pub(super) fn replaces_review(spec_dir: &Path, task: &str) -> bool {
     replacing_in(spec_dir).tasks.contains_key(task)
 }
 
-// The rows the push of `range` owes, each its file, rule and reason (`l7r-gate plan push`). At a review tier past the builder's
-// (461 T173) no builder's plan review is owed at the push: the tier's own batched review is asked in its place,
-// [`super::tier_review_owed`] - but a procedure task's close-out is no builder's review and is held at every tier: the push's
-// `procedure-close-owed` rows are asked beside it (485 T82).
+// The rows the push of `range` owes, each its file, rule and reason (`l7r-gate plan push`). At a review tier past the builder's no
+// builder's plan review is owed at the push: the tier's own batched review is asked in its place, [`super::tier_review_owed`]. But a
+// procedure task's close-out is no builder's review and is held at every tier: the push's `procedure-close-owed` rows are asked beside it.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
 pub(super) fn push_rows(root: &Path, range: &str) -> Vec<(String, &'static str, String)> {
     let tier = l7r_lane::tiers::review_tier_at(root);

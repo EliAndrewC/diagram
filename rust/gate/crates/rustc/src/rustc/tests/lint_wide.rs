@@ -1,6 +1,6 @@
-// Validation's lint in one wide slot (468 T225; the GM's option 2, 2026-12-05): `rust lint --wide`, which `make static` runs
-// (`make done`, `make land`), runs every owed crate's passes side by side under one wide build slot, each in a target directory
-// of its own, and never takes the small lane, which stays the builders'.
+// `rust lint --wide`, validation's lint, which `make static` runs (for `make done` and `make land`). With a width set, it runs every
+// owed crate's passes side by side under one wide build slot, each in a target directory of its own, and never takes the small lane,
+// which is left to the builders.
 
 use std::path::Path;
 
@@ -42,14 +42,14 @@ fn lines(path: &Path) -> Vec<String> {
         .collect()
 }
 
-// The start marks of the marks' file at `path`, its `Token` lines (499 T30) passed over.
+// The start marks of the marks' file at `path`, its `Token` lines passed over.
 fn holds(path: &Path) -> Vec<String> {
     let mut marks = lines(path);
     marks.retain(|m| m.contains("\"ev\":\"Hold\""));
     marks
 }
 
-// `world` with the knob `L7R_LINT_WIDE` set to `width` (the default is none since 468 T256).
+// `world` with the knob `L7R_LINT_WIDE` set to `width`; it is off by default.
 fn wide(world: Held<World>, root: &Path, width: &str) -> Held<World> {
     world.map(|w| World {
         root: l7r_base::env::Rooted::with(root, &[("L7R_LINT_WIDE", width)]),
@@ -91,8 +91,8 @@ fn validation_s_lint_runs_its_passes_side_by_side_in_one_wide_slot_and_never_the
         seen.iter().filter(|s| *s == "overlap").count() >= 2,
         "{seen:?}"
     );
-    // each in a target directory of its own under the tree's, under the one slot's mark, which nothing under it takes again, on
-    // the jobserver the one slot's take joined, shared among the three side by side (477 T700)
+    // each in a target directory of its own under the tree's, and under the one slot's mark, so that nothing beneath it takes a slot
+    // again; and on the jobserver that the one slot's take joined, shared among the three side by side
     for line in lines(&world.target.join("dirs")) {
         let (rest, jobs) = line.rsplit_once(' ').unwrap();
         assert_eq!(jobs, "pool", "{line}");
@@ -127,7 +127,7 @@ fn validation_s_lint_runs_its_passes_side_by_side_in_one_wide_slot_and_never_the
         again.stdout
     );
     assert_eq!(lines(&world.target.join("seen")).len(), 4);
-    // nothing owed takes no slot: the all-kept run writes no second mark (468 T233)
+    // nothing owed takes no slot: the all-kept run writes no second mark
     assert_eq!(holds(&dir.join(FILE)).len(), 1);
 }
 
@@ -185,7 +185,7 @@ fn a_width_of_none_and_a_lint_with_no_flag_keep_the_lane() {
     assert!(test.stderr.starts_with("usage:"), "{}", test.stderr);
 }
 
-// The width's default is none (468 T256, from 468 T231's measurement): `--wide` with no knob set keeps the lane, a pass at a time.
+// The width's default is none: `--wide` with no knob set keeps the lane, a pass at a time.
 #[test]
 fn a_wide_lint_with_no_knob_set_keeps_the_lane() {
     let (root, _) = fixture();

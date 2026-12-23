@@ -1,7 +1,7 @@
-// The GM's campaign notes as a citation's page (474 T42). A footnote citing an `l7r-*` key links its registry entry
-// (`../SOURCES.html#l7r-...`), a link into this project, so every passage of it was NOT-CHECKED and the note NOT-READABLE - though the
-// notes are canon, the one source the record never judges unreadable. Such a note is pointed instead at the GitHub sections of the
-// GM's notes its registry entry names, and each is read from the mounted checkout (`/host-l7r-repo`, `l7r` at its root and
+// The GM's campaign notes as a citation's page. A footnote citing an `l7r-*` key links its registry entry
+// (`../SOURCES.html#l7r-...`), a link into this project, which would leave every passage of it NOT-CHECKED and the note NOT-READABLE -
+// though the notes are canon, the one source the record never judges unreadable. Such a note is pointed instead at the GitHub sections of
+// the GM's notes its registry entry names, and each is read from the mounted checkout (`/host-l7r-repo`, `l7r` at its root and
 // `gm-assistant` under it), never fetched: the raw markdown keeps a table row a quotation copies (`| 100 | Total | 3000 | 600 |`)
 // that GitHub's rendered page would not. A section is its heading, GitHub's anchor for it, down to the next heading of its level or
 // above; a link with no anchor reads the whole file. The page text is the raw section and, after it, the same with its emphasis, code
@@ -107,7 +107,7 @@ pub fn section(markdown: &str, anchor: &str) -> Option<String> {
     start.map(|(from, _)| lines[from..].join("\n"))
 }
 
-// The page a GM's-notes URL names, read under `root`; None where the URL is not the GM's notes, which the caller fetches as before.
+// The page a GM's-notes URL names, read under `root`; None where the URL is not the GM's notes, which the caller then fetches.
 #[must_use]
 pub fn read(root: &Path, url: &str) -> Option<Got> {
     let (rel, anchor) = local_path(url)?;

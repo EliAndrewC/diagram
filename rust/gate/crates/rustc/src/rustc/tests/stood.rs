@@ -1,8 +1,7 @@
-// A STAND SAYS WHEN ITS GREEN WAS KEPT (477 T91): `<check> unchanged on <crate> - its last green result stands` names the time the
-// standing key was kept, read from that key's own kept line. WHY: 477 T86's builder read a stand on its own builder-checks run 1
-// green (12:48:29-34Z, its test lines cut off by `tail -8`, the log then overwritten by run 2) as stale and filed T87, which found
-// no stale key; the line gave no way to tell. The kept file's mtime would not do: a later key kept after it, or a stand on a passed
-// binary keeping its key again, moves the mtime past the standing key's own green.
+// A stand says when its green was kept: `<check> unchanged on <crate> - its last green result stands` names the time the standing key
+// was kept, so that its reader can tell a green of the last few minutes from a stale one. The time is read from that key's own kept line
+// and not from the kept file's mtime: a later key kept after it, or a stand on a passed binary keeping its key again, moves the mtime
+// past the standing key's own green.
 
 use super::kept::binary_world;
 use super::*;
@@ -40,7 +39,7 @@ fn a_stand_names_when_its_green_was_kept_from_the_key_s_own_line() {
     let want =
         "test unchanged on rust/a - its last green result stands (kept 2001-09-09T01:46:40Z, ";
     assert!(old.stdout.contains(want), "{}", old.stdout);
-    // a key kept before lines carried their time still stands, and says so
+    // a kept line with no time on it still stands, and says so
     std::fs::write(kept_file(&root, "test"), format!("{key}\n")).unwrap();
     let bare = answer(&world, "test", &[], false);
     let want =
@@ -92,8 +91,8 @@ case "$1 $2" in
 esac
 exit 0"#;
 
-// 501 T60: what a test depends on outside the tree changes under an unchanged crate. A kept green cannot see it and stands; a fresh run
-// is red, and drops that green, by its key and by its binary, so the next run that is not fresh runs the tests again.
+// What a test depends on outside the tree changes under an unchanged crate. A kept green cannot see it and stands; a fresh run is red,
+// and drops that green, by its key and by its binary, so that the next run that is not fresh runs the tests again.
 #[test]
 fn a_fresh_red_over_a_standing_green_drops_it() {
     let (root, _, _) = kept_crates();

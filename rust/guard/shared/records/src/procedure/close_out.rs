@@ -1,7 +1,5 @@
-// A CLOSE-OUT AS ITS OWN TASK (500 T62; the GM 2026-12-22: "making close-outs their own type of task as a top priority task"): a
-// conversion's hand-in files `[procedure: close-out] the close-out of <feature> T<n>, ...`, and every tool that asks which
-// conversion a close-out closes reads that line here.
-// GUARD_EDIT_OK: feature 500 T62 - adding an operation, the close-out task's line written and read
+// A close-out as its own task: a conversion's hand-in files a task tagged `[procedure: close-out]`, `the close-out of <feature> T<n>,
+// ...`, and every tool that asks which conversion a close-out closes reads that line here.
 
 use std::path::{Path, PathBuf};
 
@@ -48,8 +46,8 @@ pub fn task_for(text: &str, feature: &str, task: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
-// THE FEATURES A CLOSE-OUT OF ONE OF `feature`'S CONVERSIONS MAY STAND IN: its own, first, then the successors its spec under `root`
-// names, where a feature at its task cap files what it takes no more (489 D3).
+// The features a close-out of one of `feature`'s conversions may stand in: its own, first, then the successors its spec under `root`
+// names, which take the tasks a feature at its task cap can no longer hold.
 #[must_use]
 pub fn keys(root: &Path, feature: &str) -> Vec<String> {
     let spec = at(root, feature)

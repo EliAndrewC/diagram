@@ -1,7 +1,6 @@
-// `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits` THE SMALL DOC EDIT (477 T273; the GM 2026-12-09: "we have a LOT of markdown files and other doc files, so being able to tweak
-// wording in them without a full task seems important"): the main session's small Edit of a `.md` doc passes, its filing named; a
-// Write, a shell write, a large edit, a changed quotation, a generated file and a doc the engine or a test reads stay refused, the
-// refusal naming the direct route first.
+// `COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits`, the small doc edit: the main session's small Edit of a `.md` doc passes, its
+// filing named; a Write, a shell write, a large edit, a changed quotation, a generated file and a doc the engine or a test reads
+// stay refused, the refusal naming the direct route first where the doc can take it.
 
 use serde_json::json;
 
@@ -23,7 +22,7 @@ fn filed(got: &[Answer], rel: &str) -> bool {
 #[test]
 fn a_small_edit_of_a_md_doc_passes_and_is_told_its_filing() {
     let (_dir, clone) = world("doc-small");
-    // the live case (477 T272): a three-line note in the root CLAUDE.md, anchored on the line it follows
+    // a three-line note in the root CLAUDE.md, anchored on the line it follows
     let note = "anchor\n- one\n- two\n- three";
     assert!(filed(
         &edit_of(&clone, "CLAUDE.md", "anchor", note),
@@ -144,7 +143,7 @@ fn a_generated_doc_and_one_the_engine_or_a_test_reads_stay_refused() {
     ] {
         let got = edit_of(&clone, doc, "x", "y");
         assert!(refused(&got, &format!("BLOCKED: {doc} - {why}")), "{doc}");
-        // the file takes no small edit, so its refusal names none (message-check's FAIL), but what changes it and a builder
+        // the file takes no small edit, so its refusal names none, but what changes it and a builder
         assert!(!refused(&got, "make file-staged"), "{doc}");
         assert!(
             refused(&got, "Change its writer or reader instead."),
@@ -183,8 +182,8 @@ fn a_generated_doc_and_one_the_engine_or_a_test_reads_stay_refused() {
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits.
 #[test]
 fn a_part_of_a_quotation_in_the_file_is_refused_where_the_edit_names_only_the_part() {
-    // 477 T306 (the tier review's f427): the usual minimal Edit names a fragment of the GM's words, not the whole quotation, so the
-    // bar reads the file the edit lands in
+    // the usual minimal Edit names a fragment of the GM's words, not the whole quotation, so the bar reads the file the edit
+    // lands in
     let (_dir, clone) = world("doc-part");
     put(
         &clone.join("docs/why.md"),
@@ -225,7 +224,7 @@ fn a_part_of_a_quotation_in_the_file_is_refused_where_the_edit_names_only_the_pa
         &edit_of(&clone, "docs/why.md", "\" then, and", "\" at first, and"),
         "docs/why.md"
     ));
-    // the same words quoted twice are two quotations: one copy changed is refused (the plan review's note)
+    // the same words quoted twice are two quotations: one copy changed is refused
     put(
         &clone.join("docs/twice.md"),
         "first \"hold\" here\n\nthen \"hold\" there\n",
@@ -245,12 +244,12 @@ fn a_part_of_a_quotation_in_the_file_is_refused_where_the_edit_names_only_the_pa
     ));
 }
 
-// 483 T44: the pilot's quiz asked of a rewrap (2026-12-12T14-37-41Z, Q19) and no test asserted it - a quotation is compared with
-// each whitespace run made one space (`doc.rs`'s `one_spaced`), so a paragraph rewrapped keeps every quotation it holds.
+// A quotation is compared with each whitespace run made one space (`doc.rs`'s `one_spaced`), so a paragraph rewrapped keeps every
+// quotation it holds.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits.
 #[test]
 fn a_rewrap_of_a_quotation_over_new_lines_passes() {
-    // a quoted span's line breaks moved and its paragraph rewrapped: each whitespace run is one space, no quotation changed
+    // a quoted span's line breaks moved and its paragraph rewrapped
     let (_dir, clone) = world("doc-rewrap");
     put(
         &clone.join("docs/why.md"),
@@ -270,7 +269,8 @@ fn a_rewrap_of_a_quotation_over_new_lines_passes() {
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits.
 #[test]
 fn a_quotation_added_by_the_edit_alone_is_refused() {
-    // 477 T306: the decision "Adding a quotation passes" let a new, unchecked quotation of the GM be written as a small edit
+    // an added quotation is as much a bar as a changed one, or a new, unchecked quotation of the GM could be written as a small
+    // edit
     let (_dir, clone) = world("doc-add");
     let slipped: Vec<_> = [
         "x \"the GM's new words\"",
@@ -291,8 +291,8 @@ fn a_quotation_added_by_the_edit_alone_is_refused() {
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits.
 #[test]
 fn a_quote_in_code_is_no_quotation_and_a_blockquote_still_is() {
-    // 477 T334: a quoted shell command or JSON string in a fenced block - one holding a blank line, or a line opening `>` - or in
-    // inline code is code, not the GM's or a source's words, so a wording edit of it, or beside it, is the session's own
+    // a quoted shell command or JSON string in a fenced block - one holding a blank line, or a line opening `>` - or in inline
+    // code is code, not the GM's or a source's words, so a wording edit of it, or beside it, is the session's own
     let (_dir, clone) = world("doc-code");
     put(
         &clone.join("docs/how.md"),

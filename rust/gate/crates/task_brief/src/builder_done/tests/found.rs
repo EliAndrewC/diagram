@@ -1,5 +1,4 @@
-// The hand-in's door in (moved out of `tests.rs` with `found.rs`, 463 T101): the tree found, its commit made elsewhere kept as a
-// hand-in (461 T07), and the kind its builder was briefed as (461 T44).
+// The hand-in's door in: the tree found, its commit made elsewhere kept as a hand-in, and the kind its builder was briefed as.
 
 use std::path::Path;
 
@@ -8,7 +7,7 @@ use serde_json::json;
 use super::bare::HEAD;
 use super::{trailer, world, FREED, OLD, SHA};
 
-// 461 T07: the tree found as `make builder-done` finds it, and the words of its command and its commit.
+// The tree found as `make builder-done` finds it, and the words of its command and its commit.
 #[test]
 fn a_found_tree_says_its_command_and_its_commit_s_message() {
     let w = world("done-found", "T01");
@@ -23,8 +22,8 @@ fn a_found_tree_says_its_command_and_its_commit_s_message() {
     let command = "make builder-done T=T01 F=9001 MSG='the subject'";
     assert_eq!(f.command(), command);
     assert_eq!(f.message(), format!("the subject\n\n{}\n", trailer()));
-    // MSG's body after a blank line, the Decisions list (461 T171), kept between the subject and the trailer; a line ending of `\r\n`
-    // is a blank line too
+    // MSG's body after a blank line, the Decisions list, kept between the subject and the trailer; a line ending of `\r\n` is a blank
+    // line too
     let listed = found("the subject\n\nDecisions:\n- one: its why\n");
     let message = format!(
         "the subject\n\nDecisions:\n- one: its why\n\n{}\n",
@@ -32,7 +31,7 @@ fn a_found_tree_says_its_command_and_its_commit_s_message() {
     );
     assert_eq!(listed.message(), message);
     assert_eq!(found("the subject\r\n\r\nx").body, "x");
-    // 461 T176: a re-run carries MSG whole - the subject, a blank line and the body - so the Decisions list is not lost
+    // a re-run carries MSG whole (the subject, a blank line and the body), so that the Decisions list is not lost
     assert_eq!(
         listed.command(),
         "make builder-done T=T01 F=9001 MSG='the subject\n\nDecisions:\n- one: its why'"
@@ -65,8 +64,8 @@ fn a_found_tree_is_unready_with_nothing_to_commit_and_its_profile_files_are_swep
     assert_eq!(f.unready(), None);
 }
 
-// 461 T07: a commit made elsewhere than the tree's HEAD kept under the done ref with `"handed_in": true` on its `done` line, the
-// tree released; and a stop on a conflict's one line (461 T133).
+// A commit made elsewhere than the tree's HEAD kept under the done ref with `"handed_in": true` on its `done` line, the tree released;
+// and a stop on a conflict's one line.
 #[test]
 fn a_found_tree_s_commit_made_elsewhere_is_kept_as_a_hand_in() {
     let w = world("done-found-kept", "T01");
@@ -80,13 +79,13 @@ fn a_found_tree_s_commit_made_elsewhere_is_kept_as_a_hand_in() {
     );
     let said = f.kept(SHA, Some("staged"));
     assert_eq!(said.code, 0);
-    // 462 T604: the keep timed its parts, in order, each its span, taken out once
+    // the keep timed its parts, in order, each its span, taken out once
     let parts = f.parts();
     let names: Vec<&str> = parts.iter().map(|p| p.name).collect();
     assert_eq!(names, ["refs", "log", "release", "marks", "next"]);
     assert!(parts.iter().all(|p| p.began <= p.ended));
     assert_eq!(f.parts(), Vec::new());
-    // 461 T08: the lane's line where the landing's stood, the refs `staging` lacks after it
+    // the lane's line where the landing's would stand, the refs `staging` lacks after it
     let lane = "handed in to the lane (make lane for its place)\noff staging\n";
     assert!(said.stdout.ends_with(lane), "{}", said.stdout);
     assert!(said.stdout.contains(FREED), "{}", said.stdout);
@@ -100,8 +99,8 @@ fn a_found_tree_s_commit_made_elsewhere_is_kept_as_a_hand_in() {
     assert!(done.get("built_on").is_none(), "{done}");
 }
 
-// 461 T44: the kind a tree's builder was briefed as is its last `brief` line's since the take, for its own holder only; none where
-// no brief names one - the hand-in's section mode is read from it, never from the builder.
+// The kind a tree's builder was briefed as is its last `brief` line's since the take, for its own holder only; none where no brief
+// names one. The hand-in reads it from the log, never from the builder.
 #[test]
 fn the_kind_is_the_tree_s_last_brief_since_its_take() {
     let w = world("done-kind", "T01");
@@ -111,7 +110,7 @@ fn the_kind_is_the_tree_s_last_brief_since_its_take() {
     w.log("brief", "9001 T01", &json!({"kind": "build-half"}));
     w.log("brief", "9001 T09", &json!({"kind": "measurement"}));
     assert_eq!(f().kind().as_deref(), Some("build-half"));
-    // 468 T28: the last brief's time, as its line stamps it; none where no brief line holds one
+    // the last brief's time, as its line stamps it; none where no brief line holds one
     assert_eq!(f().briefed(), None);
     let stamp = "2026-12-01T19:25:01Z";
     let stamped = json!({"utc": stamp, "kind": "build-half"});
@@ -126,9 +125,8 @@ fn the_kind_is_the_tree_s_last_brief_since_its_take() {
     assert_eq!(w.last("done")["entry"], 3);
 }
 
-// 470 T36: a hand-in's `done` line names the commits of its start base that `origin/main` lacks (`built_on`, read by
-// `pool_log::base_held`), so the correctness tier can hold it while one of them is ejected and unrepaired; a commit that is no
-// hand-in names none.
+// A hand-in's `done` line names the commits of its start base that `origin/main` lacks (`built_on`), so that the correctness tier can
+// hold it while one of them is ejected and unrepaired; a commit that is no hand-in names none.
 #[test]
 fn a_hand_in_s_done_line_names_the_commits_its_base_held_beyond_main() {
     let w = world("done-built-on", "T01");
@@ -144,8 +142,8 @@ fn a_hand_in_s_done_line_names_the_commits_its_base_held_beyond_main() {
     assert!(kept(None).get("built_on").is_none());
 }
 
-// 497 T48: the same command finishes a fix-up's merge owed in its tree, its `done` line written already; with none owed the tree is
-// refused as handed in.
+// The same command finishes a fix-up's merge owed in its tree, its `done` line written already; with none owed the tree is refused as
+// handed in.
 #[test]
 fn a_tree_whose_fix_up_s_merge_is_owed_is_found_again_past_its_done_line() {
     let w = world("done-found-owed", "T01");
@@ -157,7 +155,7 @@ fn a_tree_whose_fix_up_s_merge_is_owed_is_found_again_past_its_done_line() {
     assert_eq!(w.found("T01", "x").ok().unwrap().tree(), w.b1);
 }
 
-// 497 T09: work that cannot be kept is not turned back, the reason said; kept, the tree's release is the reply.
+// Work that cannot be kept is not turned back, the reason said; kept, the tree's release is the reply.
 #[test]
 fn a_tree_whose_work_cannot_be_kept_is_not_turned_back() {
     let w = world("done-found-back", "T01");

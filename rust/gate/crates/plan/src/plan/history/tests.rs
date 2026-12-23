@@ -23,8 +23,7 @@ fn a_kept_text_is_found_by_its_digest_before_it_is_ever_committed() {
     assert_eq!(history.path(), plan);
 }
 
-// Each of `versions` a commit of `rel` on main, by one `git fast-import` where 30 commits took 30 processes (feature 449 T167); the
-// working copy the last.
+// Each of `versions` a commit of `rel` on main, by one `git fast-import` and not a process for each; the working copy the last.
 fn committed(root: &std::path::Path, rel: &str, versions: &[String]) {
     let mut stream = String::new();
     for (n, text) in versions.iter().enumerate() {
@@ -103,9 +102,8 @@ fn a_path_not_in_a_repository_knows_nothing_and_a_missing_version_reads_empty() 
     );
 }
 
-// 451 T457: a landing's first pass asked 69 questions a task of fresh Histories, each question parsing every version it walked
-// again (16,773 parses of a 1 MB plan.md for one task, 56 s). Every version is now fetched and parsed once a process, however many
-// questions and Histories ask - and each answer is the one the newest-first walk gave.
+// Every version is fetched and parsed once a thread, however many questions and Histories ask - a landing asks many of each - and each
+// answer is the one the newest-first walk gives.
 #[test]
 fn every_version_is_read_and_parsed_once_however_many_questions_ask() {
     let root = repo();
@@ -187,9 +185,8 @@ fn a_digest_two_versions_share_answers_with_the_newer_text() {
     );
 }
 
-// 451 T465: after T457 each process still fetched and parsed every version the first question walked, about 5 s of a landing's
-// tick checks and again in `plan push`. The versions' digests are now kept on disk in the clone's git directory: a second process
-// (a thread of its own, its thread-local stores fresh) answers from them, fetching only the one version whose text it returns.
+// The versions' digests are kept on disk in the clone's git directory: a second process (a thread of its own, its thread-local stores
+// fresh) answers from them, fetching only its canary, and the version whose text it returns only where that text is not kept.
 #[test]
 fn a_second_process_reads_the_versions_from_the_index_not_git() {
     let root = repo();
@@ -334,8 +331,8 @@ fn a_version_that_cannot_be_read_is_never_kept() {
     assert_eq!(ask(plan), (found, (2, 2)));
 }
 
-// 451 T474: an index another digest code wrote - its header's stamp another, though every digest in it is what this parser gives -
-// is read as nothing: every version is read from git again, and the index written anew under this code's stamp.
+// An index another digest code wrote - its header's stamp another, though every digest in it is what this parser gives - is read as
+// nothing: every version is read from git again, and the index written anew under this code's stamp.
 #[test]
 fn an_index_stamped_by_other_digest_code_is_read_again_from_git() {
     let root = repo();
@@ -375,7 +372,7 @@ fn a_kept_section_text_is_found_by_its_section_digest() {
         Some(body)
     );
     assert_eq!(super::kept_text(&file, "c0", false, "T1", "other"), None);
-    // 451 T478: a hit is a read, which touches the text so the prune keeps it; a miss touches nothing
+    // a hit is a read, which touches the text so the prune keeps it; a miss touches nothing
     let old = std::time::SystemTime::now() - std::time::Duration::from_secs(9 * 86_400);
     let file_at = std::fs::File::options().write(true).open(&at).unwrap();
     file_at.set_modified(old).unwrap();
@@ -386,9 +383,8 @@ fn a_kept_section_text_is_found_by_its_section_digest() {
     assert!(mtime() > old);
 }
 
-// RED FIRST (462 T543): a History looks its git directory up once, however many blocks it is asked for - `make plan-delta F=451`
-// started 413 `git rev-parse --git-common-dir` processes a call, one for each kept text it sought (observed 2026-11-28, an
-// `LD_PRELOAD` spawn logger on a copy).
+// A History looks its git directory up once, however many blocks it is asked for: a `git rev-parse` for each kept text it seeks would
+// be hundreds of processes a call on a long plan.
 #[test]
 fn a_history_looks_its_git_directory_up_once() {
     let root = repo();
@@ -404,8 +400,8 @@ fn a_history_looks_its_git_directory_up_once() {
     assert_eq!(git_dirs() - before, 1);
 }
 
-// 477 T331: a plan rolled over into `plan/` parts (477 T238) is read whole at each commit, its parts at that commit too, and a
-// commit that changed only a part is a version - so a section edited in its part has its earlier texts, as one in plan.md has.
+// A plan rolled over into `plan/` parts is read whole at each commit, its parts at that commit too, and a commit that changed only a
+// part is a version - so a section edited in its part has its earlier texts, as one in plan.md has.
 #[test]
 fn a_section_edited_in_a_rolled_over_part_has_its_earlier_texts() {
     use l7r_records::features::archive::plan_parts::{END, MARK};
@@ -467,8 +463,8 @@ fn a_section_edited_in_a_rolled_over_part_has_its_earlier_texts() {
     );
 }
 
-// A batch whose answers outgrow the pipe while its questions are still being written is read as it is written, never deadlocked
-// (477 T520: `make plan-delta F=477` sat 8 minutes on 2026-12-14, the gate and its `git cat-file --batch` both blocked writing).
+// A batch whose answers outgrow the pipe while its questions are still being written is read as it is written. Written whole first, it
+// would deadlock, the gate and its `git cat-file --batch` both blocked writing.
 #[test]
 fn a_batch_larger_than_the_pipe_is_read_whole() {
     let root = repo();
@@ -487,8 +483,7 @@ fn a_batch_larger_than_the_pipe_is_read_whole() {
     assert!(got.len() > 8192 * 1024, "{}", got.len());
 }
 
-// A batch still running at its limit is killed and fails the gate red naming the stuck command, never hangs it (477 T530:
-// lane-472's gate sat silent 2h24m, then 1h26m, in `plan push`'s `git cat-file --batch`, 2026-12-14).
+// A batch still running at its limit is killed and fails the gate red naming the stuck command, never hangs it.
 #[test]
 fn a_batch_past_its_limit_is_killed_and_named() {
     let mut stuck = std::process::Command::new("sleep");

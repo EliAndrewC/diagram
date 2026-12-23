@@ -388,3 +388,24 @@ fn an_eject_naming_a_moved_task_unticks_its_box_where_it_stands_now() {
     let revert = w.staging();
     assert_eq!(w.at(&revert, MOVED).as_deref(), Some(open));
 }
+
+// A task that is a file of its own (498 T07) stands among the open ones again, as it was before its tick, and no list is touched.
+// Asserts TASK_TICK_BRANCH.eject_unticks.
+#[test]
+fn an_eject_of_a_ticked_task_s_own_file_puts_it_back_among_the_open() {
+    const FILE: &str = "specs/451-x/tasks/F451.T7.md";
+    const CLOSED: &str = "specs/451-x/tasks/closed/F451.T7.md";
+    let text = "---\nid: F451.T7\ntitle: g\n---\n\nWhy.\n";
+    let done = "---\nid: F451.T7\ntitle: g\nverify: DONE. seen\n---\n\nWhy.\n";
+    let w = World::new("eject-untick-file", &[(TASKS_MD, OPEN), (FILE, text)]);
+    let change = w.on_staging("451 T7: g", &[("rust/g.rs", "fn g() {}\n")]);
+    w.on_staging("451 T7 ticked", &[(FILE, ""), (CLOSED, done)]);
+    let mut e = w.ejection(&change);
+    e.tasks = vec!["T7".to_owned()];
+    assert!(eject(&w.tree, NOW, &e).is_ok());
+    let revert = w.staging();
+    assert_eq!(w.at(&revert, "rust/g.rs"), None);
+    assert_eq!(w.at(&revert, FILE).as_deref(), Some(text));
+    assert_eq!(w.at(&revert, CLOSED), None);
+    assert_eq!(w.at(&revert, TASKS_MD).as_deref(), Some(OPEN));
+}

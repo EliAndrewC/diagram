@@ -189,6 +189,50 @@ fn a_hand_in_that_removes_a_tasks_part_puts_the_removal_on_staging() {
     assert_eq!(listed, "");
 }
 
+// 498 T07: a task that is a file of its own is handed in as a line's is: its file moved to `tasks/closed/` in the one commit, the lists as
+// they stood, the box read as ticked there and once promoted.
+#[test]
+fn a_hand_in_of_a_task_that_is_a_file_moves_it_to_closed_in_its_one_commit() {
+    let w = World::new("flow-hand-in-file");
+    let filing = w.root.parent().unwrap().join("filing");
+    let at = filing.to_string_lossy().into_owned();
+    git(
+        &w.root,
+        &["worktree", "add", "-q", "--detach", &at, STAGING],
+    );
+    let lists = format!("{SPEC}/tasks.md");
+    let text = std::fs::read_to_string(filing.join(&lists)).unwrap();
+    let left: String = text
+        .split_inclusive('\n')
+        .filter(|l| !l.starts_with("- [ ] T01 "))
+        .collect();
+    assert_ne!(left, text);
+    put(&filing, &lists, &left);
+    let (open, closed) = (
+        format!("{SPEC}/tasks/F900.T01.md"),
+        format!("{SPEC}/tasks/closed/F900.T01.md"),
+    );
+    let own = "---\nid: F900.T01\ntitle: the flow's first task\n---\n\nWhy.\n";
+    put(&filing, &open, own);
+    git(&filing, &["add", "-A"]);
+    git(&filing, &["commit", "-qm", "900: T01 a file"]);
+    let was = git(&filing, &["rev-parse", "HEAD"]).trim().to_owned();
+    git(&w.root, &["update-ref", STAGING, &was]);
+    git(&w.tree, &["checkout", "-q", "--detach", &was]);
+    assert!(!w.ticked_at(&was, "T01"));
+    handed(&w.hand_in());
+    let tip = w.tip(STAGING);
+    assert_eq!(w.tip(&format!("{tip}^")), was);
+    let changed = w.changed(&tip);
+    for path in [WORK, &open, &closed] {
+        assert!(changed.iter().any(|c| c == path), "{path}: {changed:?}");
+    }
+    assert!(!changed.contains(&lists), "{changed:?}");
+    assert!(w.ticked_at(&tip, "T01") && !w.ticked_at(&tip, "T02"));
+    assert!(w.promote());
+    assert!(w.ticked_at(&w.tip(DEVELOP), "T01"));
+}
+
 // 489 T85: a hand-in whose work first names an ident's rule in a test file - its older tests stating no rule, its `refs.json` as
 // the base held it - is refused, nothing committed; its tests stated, it goes on to `staging`. Red on the old code: 489 T60's
 // hand-in (96aa999967, 2026-12-18) regenerated the `refs.json` after the builder's checks had read it and judged nothing again,

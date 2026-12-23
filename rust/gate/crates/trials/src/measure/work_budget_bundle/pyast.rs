@@ -1,12 +1,10 @@
-// A Python module read as `ast.parse` reads it, as far as the work-budget audit asks of it (feature 449 T134, the port of
-// `work_budget_bundle.py`, which asked `CPython`'s `ast`): every function and class it defines, its module- and class-level names,
-// its imports and its calls, in the order `ast.walk` visits them.
+// A Python module read as `CPython`'s `ast.parse` reads it, as far as the work-budget audit needs: every function and class it defines,
+// its module- and class-level names, its imports and its calls, in the order `ast.walk` visits them.
 //
-// WHY A PARSER AND NOT THE GUARD'S `pylex`: `ast.walk` is breadth-first, so which module a call brings first - the order of the
-// audit bundle's `code/` list - follows each call's depth in the tree, and the depth needs every expression parsed; `pylex` is a
-// lexer for three facts that need neither indentation nor numbers (feature 449 T050), and it decides none of these. The tree
-// here keeps `CPython`'s shape and field order for every node that can hold a call, an import or a definition; a leaf (a constant,
-// an operator, a context, an alias, a match pattern) holds none, so leaving it out moves nothing `ast.walk` yields.
+// A lexer such as the guard's `pylex` would not do. The order of the audit bundle's `code/` list follows which module a call brings
+// first, and `ast.walk` is breadth-first, so that order follows each call's depth in the tree, which only a parse of every expression
+// gives. The tree here keeps `CPython`'s shape and field order for every node that can hold a call, an import or a definition. A leaf (a
+// constant, an operator, a context, an alias, a match pattern) holds none, so leaving it out changes nothing in the order of the rest.
 
 use std::collections::VecDeque;
 use std::sync::LazyLock;
@@ -59,7 +57,6 @@ pub struct Node {
     pub kids: Vec<Node>,
 }
 
-// A node.
 fn node(what: What, kids: Vec<Node>) -> Node {
     Node { what, kids }
 }
@@ -75,7 +72,7 @@ pub struct Module {
     pub body: Vec<Node>,
 }
 
-// Python's number literals, the tokenizer's check (`1_000`, `0x_ff`, `1e-3`, `2j`; never `007` or `1__0`).
+// Python's number literals, by its tokenizer's rules (`1_000`, `0x_ff`, `1e-3`, `2j`; never `007` or `1__0`).
 static NUMBER: LazyLock<Regex> = LazyLock::new(|| {
     let digits = "[0-9](?:_?[0-9])*";
     let exponent = format!("[eE][-+]?{digits}");
@@ -196,7 +193,7 @@ pub fn walk(m: &Module) -> Vec<&Node> {
     out
 }
 
-// The names a body's assignments bind at its own level (`x = ...`, `x: T`), as `targets` a module- or class-level scan reads.
+// The names a body's assignments bind at its own level (`x = ...`, `x: T`).
 fn own_names(body: &[Node]) -> Vec<String> {
     body.iter()
         .filter_map(|n| match &n.what {

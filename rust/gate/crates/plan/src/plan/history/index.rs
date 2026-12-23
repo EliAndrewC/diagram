@@ -1,29 +1,27 @@
-// The digest index of plan.md's versions kept on disk (451 T465): for each commit it covers, which (key, digest) each block and
-// task section had, so a process that asks where an earlier text is reads one file where it fetched and parsed every version.
-//
-// WHY: after T457 each process still indexed every version its first far-walking question reached - about 5 s of 477 versions
-// in each of a landing's tick checks, `plan push` and the push table's plan row, measured 2026-11-27, growing with every commit.
+// The digest index of plan.md's versions kept on disk: for each commit it covers, which (key, digest) each block and task section
+// had, so that a process asking where an earlier text is reads one file and need not fetch and parse every version. Without it each
+// process that asks (a landing's tick checks, `plan push`) spends seconds indexing the versions again, and more with every commit.
 //
 // WHAT IT HOLDS: digests only, never a text. One line a commit (its id is its line's place), then one line a distinct (key,
-// digest) with the ids of the commits holding it as runs (`0-24,30`): a 1 MB plan.md of 477 versions is about 79,500 (key, digest)
-// entries but only a few thousand distinct ones, so the file stays small where a row a version and key would be about 12 MB. A text
-// is read from git only for the one version a question returns.
+// digest) with the ids of the commits holding it as runs (`0-24,30`). A 1 MB plan.md of 477 versions has about 79,500 (key, digest)
+// entries but only a few thousand distinct ones, so the file stays small where a row a version and key would be about 12 MB.
 //
-// WHY IT IS NEVER STALE: a commit's plan.md never changes, so an entry, once true, stays true; the index can only be incomplete,
-// and an incomplete one costs a fetch. Two things could break that, and each is closed: a version that could not be read (a
-// failed or truncated `cat-file`, a commit where the path is gone) is never written, so a passing failure is not kept; and a
-// parser that digests differently (a later `blocks`, `task_sections` or archive rule) is caught by the file's header, the stamp
-// of the code that computes a digest (451 T474, `sections/digests.rs`: the hash of that file and of the files it compiles in,
-// `Cargo.lock` among them, held to reaching nothing else by its test), so a file another digest code wrote is read as nothing -
-// never merged, never mixed (pool trees share the git directory). Each load also re-parses one commit the file covers (the
-// canary) and drops the file on any difference: a sample of what no stamp names (the toolchain, a dependency's features).
+// WHY IT IS NEVER STALE: a commit's plan never changes, so an entry, once true, stays true; the index can only be incomplete, and an
+// incomplete one costs a fetch. Two things could break that, and each is closed:
+// - A version that could not be read (a failed or truncated `cat-file`, a commit where the path is gone) is never written, so a
+//   passing failure is not kept.
+// - A parser that digests differently is caught by the file's header, which carries the stamp of the code that computes a digest
+//   (`sections/digests.rs`: the hash of that file and of the files it compiles in, `Cargo.lock` among them; its test holds it to
+//   reaching nothing else). A file another digest code wrote is read as nothing, never merged: pool trees share the git directory.
+//   Each load also re-parses one commit the file covers (the canary) and drops the file on any difference, which samples what the
+//   stamp does not name: the toolchain, a dependency's features.
 //
-// WRITTEN by the reader, through a temporary file and a rename, after merging what is on disk then: two processes racing lose at
-// most the loser's additions, a re-index, never a wrong answer.
+// WRITTEN by the reader, through a temporary file and a rename, after merging what is on disk then: of two processes racing, the
+// loser's additions are lost at most and indexed again, and no answer is ever wrong.
 //
-// THE KEPT TEXTS (`texts/`, a question's answers) are BOUNDED (451 T478): each write prunes the directory to `TEXTS_CAP`, least
-// recently used first - a text's mtime is touched when a question reads it - so a text asked again and again stays; a dropped one
-// costs a fetch of that one version.
+// THE KEPT TEXTS (`texts/`, the answers of earlier questions) are BOUNDED: each write prunes the directory to `TEXTS_CAP`, least
+// recently used first - a text's mtime is touched when a question reads it - so a text asked again and again stays. A dropped one costs
+// a fetch of that one version.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -33,8 +31,8 @@ use super::super::sections::digest;
 use super::Version;
 
 const DIR: &str = "plan-index";
-// Format 2 (477 T331): a version is the WHOLE plan at its commit, its rolled-over parts read there too, and a commit that changed
-// only a part is one - a format-1 file read a split commit's plan.md alone, so it is read as nothing and indexed again.
+// The 2 is the format: a version is the WHOLE plan at its commit, its rolled-over parts included, and a commit that changed only a
+// part is one. A file of format 1, which covers plan.md alone, is read as nothing and indexed again.
 const HEADER: &str = "l7r plan-index 2";
 
 // The header line: the format and the stamp of the code that computes the digests.
@@ -265,9 +263,8 @@ pub(super) fn text_file(file: &Path, commit: &str, block: bool, key: &str) -> Pa
     file.with_file_name("texts").join(format!("{name}.txt"))
 }
 
-// The kept texts' most bytes, every plan's together: a GUESS knob (451 T478). WHY 4 MiB: one 35-task landing check and plan push
-// kept 60 texts, 728 KB (T465's scratch clone, measured 2026-11-27), and the clone's own directory held 108, 1.3 MB, that day, so
-// the cap holds about five such passes; a text past it costs one version's fetch when it is asked again, never a wrong answer.
+// The kept texts' most bytes, every plan's together: a GUESS knob. One landing check of 35 tasks with its plan push kept 728 KB of
+// texts, so 4 MiB holds about five such passes; a text past it costs one version's fetch when it is asked again, never a wrong answer.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
 pub(super) const TEXTS_CAP: u64 = 4 << 20;
 
@@ -287,9 +284,9 @@ pub(super) fn touch(path: &Path) {
     let _ = file.and_then(|f| f.set_modified(std::time::SystemTime::now()));
 }
 
-// Drop the files of `dir` read least recently until what is left, `kept` (the text just written, never dropped) counted first,
-// is at most `cap` bytes. Every file counts, a temporary one a killed process left too; a file another process removes first, or
-// reads as it goes, is a later fetch of its version, never a wrong answer (`kept_text` checks a text's digest).
+// Drop the files of `dir` read least recently until what is left is at most `cap` bytes; `kept`, the text just written, is counted
+// first and never dropped. Every file counts, a temporary one left by a killed process too. Where another process removes a file
+// first, or reads one as it goes, that costs a later fetch of its version, never a wrong answer (`kept_text` checks a text's digest).
 fn prune(dir: &Path, kept: &Path, cap: u64) {
     let mut files: Vec<(std::time::SystemTime, u64, PathBuf)> = std::fs::read_dir(dir)
         .into_iter()
@@ -316,8 +313,8 @@ fn prune(dir: &Path, kept: &Path, cap: u64) {
     }
 }
 
-// Write `index` at `path` merged with what is there now, through a temporary file and a rename; a failure leaves the index
-// incomplete. The merge is checked by the caller's canary first (`on_disk`).
+// Write `index` at `path` merged with `on_disk`, what the file holds now, which the caller has checked by its canary; through a
+// temporary file and a rename, and a failure to write leaves the index incomplete.
 pub(super) fn save(path: &Path, index: &mut Index, on_disk: Index) {
     index.absorb(on_disk);
     index.dirty = false;

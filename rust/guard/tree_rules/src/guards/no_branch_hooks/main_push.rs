@@ -1,15 +1,12 @@
-// UNDER THE TIERS NOBODY BUT THE LANE PUSHES TO MAIN (feature 464 T61; the GM 2026-11-29, evening: "Why not file tasks in
-// develop?" ... "Sounds good, I agree with your proposal, so please do that."). While the clone's `hand-in-base` is `staged`, main
-// moves only by the lane landing `develop`'s snapshot; a coordinator's filing goes onto `staging` by `make file-staged`, which the
-// correctness tier promotes to `develop` with the hand-ins. So a session's push to main is refused, naming that command: a
-// `git push` whose refspec writes `main`, `scripts/sync-with-main.sh done` or `push`, and `make land-tooling`. The lane's runner
-// pushes from its own process, never through a session's Bash call, so this hook never sees it; at `origin` and `clone` everything
-// passes as before. `MAIN_PUSH_OK` with a reason is the escape (a repair the GM asked for by hand).
+// UNDER THE TIERS NOBODY BUT THE LANE PUSHES TO MAIN. While the clone's `hand-in-base` is `staged`, main moves only by the lane landing
+// `develop`'s snapshot; a coordinator's filing goes onto `staging` by `make file-staged`, which the correctness tier promotes to
+// `develop` with the hand-ins. So a session's push to main is refused, naming that command: a `git push` whose refspec writes `main`,
+// `scripts/sync-with-main.sh done` or `push`, and `make land-tooling`. The lane's runner pushes from its own process, never through a
+// session's Bash call, so this hook never sees it; at any other `hand-in-base` everything passes. `MAIN_PUSH_OK` with a reason is the
+// escape (a repair the GM asked for by hand).
 //
 // The repository is read where the command stands - the event's `cwd`, a `cd`, a `git -C`, a `make -C`, an absolute script
 // path - and a command whose place the hook cannot tell (no `cwd` and no literal path) passes: the knob is a clone's.
-// GUARD_EDIT_OK: feature 464 T61 - a new operation: a session's push to main refused at hand-in-base staged, naming make file-staged
-// GUARD_EDIT_OK: feature 463 T011 - fixing a guard: the staged read's common directory from the layout resolver, both layouts
 
 use std::path::Path;
 
@@ -83,10 +80,9 @@ fn pushes(words: &[&str], dir: &str) -> Option<String> {
     None
 }
 
-// Whether the repository at `repo` is a tree of a clone whose `hand-in-base` is `staged`: its git common directory from the layout
-// resolver (463 T011, FR-008; it was `git rev-parse --git-common-dir`), so a builder's or the coordinator's tree under
-// `/diagram/.worktrees/` (its `.git` a file) reads the coordinator's record, and no git is started. A place that is no directory is
-// none, as `git -C` refused it.
+// Whether the repository at `repo` is a tree of a clone whose `hand-in-base` is `staged`. Its git common directory comes from the layout
+// resolver, so a builder's or the coordinator's tree under `/diagram/.worktrees/` (its `.git` a file) reads the coordinator's record,
+// and no git is started. A place that is no directory is no such tree.
 fn staged(repo: &str) -> bool {
     let at = Path::new(repo);
     at.is_dir()
@@ -96,7 +92,7 @@ fn staged(repo: &str) -> bool {
 // The first push to main of `cmd` from a staged clone, the shell standing in `standing` ("" where the event named none).
 #[must_use]
 pub fn hit(cmd: &str, standing: &str) -> Option<Push> {
-    // the cheap test first: a command naming none of the three never asks git
+    // the cheap test first: a command naming none of the three needs no parsing
     if !(cmd.contains("push") || cmd.contains("sync-with-main") || cmd.contains("land-tooling")) {
         return None;
     }

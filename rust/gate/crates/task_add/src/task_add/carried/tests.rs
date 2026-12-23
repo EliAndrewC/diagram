@@ -1,5 +1,5 @@
-// A finding carried once (468 T117): lane-125's f180 filed as 468 T114 by the fix-up check's carry, then as 468 T116 by repair
-// r178 - the line found by its deferral, by an open task line of the tree or of `staging`, and a second filing refused.
+// A finding is carried once: the task that carries it is found by its deferral, or by a task line of the tree or of `staging`,
+// and a second filing is refused.
 
 use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_reviews::reviews::tier_review::{self, Change};
@@ -9,7 +9,7 @@ use crate::tests::{env_of, repo, root_of};
 
 const T114: &str = "- [ ] T114 the tier review of batch lane-125: finding f180 (scope, left open by the fix-up 48c4a2da2d) - no after figure\n";
 
-// The fixture's findings log: lane-125's f1 and f2 (a finding id is one past the log's highest).
+// The fixture's findings log: two findings of one batch, `f1` and `f2`, since an id is one past the log's highest.
 fn found(common: &std::path::Path) {
     let changes = [Change {
         commit: "93b9c6eb54".to_owned(),

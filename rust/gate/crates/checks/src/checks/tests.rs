@@ -65,7 +65,7 @@ fn each_check_answers_by_name_and_its_run_is_recorded() {
     assert_eq!(cli(&owned(&["partial-citations", &tree]), &dir).code, 0);
     assert_eq!(cli(&owned(&["process-coverage", &tree]), &dir).code, 0);
     assert_eq!(cli(&owned(&["process-idents", &tree]), &dir).code, 0);
-    // an empty tree has no measure crate: not the measured tree, nothing to check (check-1612)
+    // an empty tree has no measure crate, so it is not the measured tree and there is nothing to check
     assert_eq!(cli(&owned(&["measurement-doc", &tree]), &dir).code, 0);
     put(&dir, "reply.md", "- [x] An item.\n  evidence: e\n  origin: o\n  verdict: NEEDS-MEASUREMENT\n\n## What is wrong that no item covers?\n");
     assert_eq!(
@@ -82,7 +82,7 @@ fn each_check_answers_by_name_and_its_run_is_recorded() {
     assert_eq!(cli(&[], &dir).code, 2);
     assert_eq!(cli(&owned(&["needs", "duplicate-defs"]), &dir).code, 0);
     assert_eq!(cli(&owned(&["needs"]), &dir).code, 0);
-    // 502 T86: the claims' own command, answered by this program
+    // the claims' own command, answered by this program
     let bad = cli(&owned(&["claims-rekey", "--root"]), &dir);
     let claims = l7r_gate_claims::claims::cli(&["--root".to_owned()]);
     assert_eq!((bad.code, bad.stderr), (claims.code, claims.stderr));
@@ -91,28 +91,28 @@ fn each_check_answers_by_name_and_its_run_is_recorded() {
     }
 }
 
-// The self-tests that read a record, a registry or a delta of their own, by name (split from the test above, feature 449 T167:
-// together they took 104 ms against FR-008's tenth of a second).
+// The self-tests that read a record, a registry or a delta of their own, by name. They stand apart from the test above because the two
+// together ran past the tenth of a second a test may take.
 #[test]
 fn the_record_registry_and_delta_checks_answer_their_self_tests_by_name() {
     let dir = repo("cli-selftests");
     for name in [
         "research-pointers",
         "house-style-delta",
-        // the registry's check (feature 449 T149): a tree with no engine runs its form half
+        // the registry's check: a tree with no engine runs its form half
         "entry-headings",
     ] {
         assert_eq!(cli(&owned(&[name, "--selftest"]), &dir).code, 0, "{name}");
     }
 }
 
-// The remaining checks by name, and each run recorded (split from the test above, feature 449 T167: the two halves together took
-// 104 ms against FR-008's tenth of a second); `file-scale` is asked here again so its run is recorded beside `rust-tooling`'s.
+// The remaining checks by name, and each run recorded, apart from the tests above for the same limit. `file-scale` is asked here again
+// so that its run is recorded beside `rust-tooling`'s.
 #[test]
 fn a_tree_whose_registry_does_not_load_is_refused_and_each_run_is_recorded() {
     let dir = repo("cli-recorded");
     assert_eq!(cli(&owned(&["file-scale", "--selftest"]), &dir).code, 0);
-    // a tree whose registry does not load: refused, and no run recorded, as the Python raised before it recorded one (feature 449 T149)
+    // a tree whose registry does not load is refused, and no run is recorded
     let engine = repo("cli-engine");
     std::fs::create_dir_all(engine.join("l7r")).unwrap();
     let crashed = cli(&owned(&["entry-headings", "--selftest"]), &engine);
@@ -145,8 +145,8 @@ fn a_refused_check_is_recorded_refused_and_a_failed_self_test_refuses() {
     );
 }
 
-// T58's rebuild count pinned (feature 451 T66): a gate crate whose manifest names `l7r_guard` is refused, the refusal naming
-// the shared crates and their path from that crate, and the real tree, where no crate but the guard names it, passes.
+// A crate that names the guard is rebuilt at every edit of a hook. So a gate crate whose manifest names `l7r_guard` is refused, the
+// refusal naming the shared crates and their path from that crate, and the real tree, where no crate but the guard names it, passes.
 #[test]
 fn a_crate_naming_the_guard_is_refused_naming_the_shared_crates_and_the_real_tree_passes() {
     let dir = repo("guard-deps");

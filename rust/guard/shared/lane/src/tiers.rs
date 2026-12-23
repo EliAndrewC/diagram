@@ -343,8 +343,8 @@ pub const KNOBS: [Knob; 28] = [
         default: "off",
         sets: "whether the lane's runner restarts the coordinating session (claude respawn) onto an installed Claude Code update, one try an update, once its turn is over, no agent or workflow or make run of its own runs and the GM has written nothing for 10 minutes; a terminal attached to it closes, claude attach <id> opens it again (on), or never (off)",
     },
-    // 499 T20: 8,000 bytes is 499 T16's row (docs/records/measurements/2026-12-20/499-t16-context-cut/results.md): 67 of 97 capped
-    // sessions kept under the cap and 6.5% of all tokens spent saved, with half the cut read back; re-measured once live
+    // 499 T20: 8,000 bytes is 499 T16's row (docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t16-context-cut/results.md): 67
+    // of 97 capped sessions kept under the cap and 6.5% of all tokens spent saved, with half the cut read back; re-measured once live
     Knob {
         name: BUILDER_READ_BAR,
         takes: Takes::Whole,

@@ -1,15 +1,9 @@
 // PROCESS: `NO_LOCAL_BRANCHES`
-// `no-branch-hooks` (ported from the shell of the same name, feature 449 T021): THIS PROJECT DOES NOT USE FEATURE BRANCHES, a feature's
-// work included (GM 2026-07-27). Isolation already comes from the session's own tree, so a branch is a second axis that buys nothing, and
-// it broke the stop-work push for a whole session. This is the backstop for a branch made by hand; `NO_BRANCH_OK` with a reason is the
-// escape (a throwaway bisect, another session's work), and another repository under `/host-l7r-repo` is not this guard's business.
-// It also keeps the lane's two branches, `staging` and `develop`, the tools' alone (feature 461 T132, plan D16: [`tiers`]), and,
-// while `hand-in-base` is `staged`, main the lane's alone (464 T61: [`main_push`]), and a handout's `task/` branch
-// `make builder-tree`'s alone (463 T157: [`task`]).
-// GUARD_EDIT_OK: feature 464 T61 - a new operation: a session's push to main refused at hand-in-base staged, naming make file-staged
-// GUARD_EDIT_OK: feature 464 T125 - fixing a guard that fired on correct work: a branch creation matched per simple command
-// GUARD_EDIT_OK: feature 464 T128 - lane-36's review: an unescaped update-ref --stdin of an unreadable input judged as an escaped one
-// GUARD_EDIT_OK: feature 463 T157 - a new operation: a hand-made task/ branch refused, naming make builder-tree as its one maker
+// `no-branch-hooks`: THIS PROJECT DOES NOT USE FEATURE BRANCHES, not even for a feature's work. Isolation already comes from the session's
+// own tree, so a branch is a second axis that buys nothing. This is the backstop for a branch made by hand; `NO_BRANCH_OK` with a reason
+// is the escape (a throwaway bisect, another session's work), and another repository under `/host-l7r-repo` is not this guard's business.
+// It also keeps the lane's two branches, `staging` and `develop`, the tools' alone ([`tiers`], [`descent`]), a handout's `task/` branch
+// `make builder-tree`'s alone ([`task`]) and, while `hand-in-base` is `staged`, main the lane's alone ([`main_push`]).
 
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::log;
@@ -32,7 +26,7 @@ const CREATES: [(&str, &[&str]); 2] = [
     ("switch", &["-c", "-C", "--create", "--force-create"]),
 ];
 
-// Does a simple command of `cmd` make a branch (464 T125)? Read per simple command (`l7r_tree_walk::tree::commands`), so a mover named
+// Does a simple command of `cmd` make a branch? Read per simple command (`l7r_tree_walk::tree::commands`), so a mover named
 // inside another command's quoted argument - a `make task-add` TITLE, a commit message - is a mention, never a move.
 fn creates(cmd: &str) -> bool {
     tree::commands(cmd).into_iter().any(|seg| {
@@ -45,10 +39,8 @@ fn creates(cmd: &str) -> bool {
     })
 }
 
-// The refusal (GM 2026-07-27; reworded for the develop branch layout and cut by message-check, 476 T11). What it no longer says:
-// a branch once broke the stop-work procedure for a whole session - sync-with-main.sh pushed the local ref NAMED main instead of
-// HEAD, so work committed on a branch was rejected as non-fast-forward while every diagnostic reported it strictly ahead; a feature
-// needs no branch because the gate takes `SPECIFY_FEATURE` as its name and reads no branch (`ci/features.rs`, `active_feature`).
+// The refusal. A feature needs no branch even for its name: the gate takes that from `SPECIFY_FEATURE`, else `.tooling/feature.json`, and
+// reads no branch (`rust/gate/crates/ci/src/ci/features.rs`, `active_feature`).
 const REFUSAL: &str =
     "BLOCKED (no-branch): this project does not use feature branches; your tree (.worktrees/<role>)
 already isolates you.
@@ -70,7 +62,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         return Vec::new();
     }
     let shown: String = cmd.chars().take(200).collect();
-    // 464 T61: at hand-in-base staged a session's push to main is the lane's, whatever NO_BRANCH_OK says
+    // at hand-in-base staged a session's push to main is refused before NO_BRANCH_OK is read, which does not excuse it
     if let Some(refused) = to_main(cmd, &shown, event, session) {
         return vec![refused];
     }
@@ -113,15 +105,15 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         );
         return vec![Answer::Refuse(tiers::refusal(&hit))];
     }
-    // 464 T128: what the tiers' words cannot see - an update-ref `--stdin` whose input the command does not write - is judged as an
-    // escaped one is: refused where either branch has a tip
+    // what the tiers' words cannot see - an update-ref `--stdin` whose input the command does not write - is judged as an
+    // escaped one is: refused where either branch has a tip, or the repository cannot be read
     if let Some(refused) = rewound(cmd, &shown, event, session) {
         return vec![refused];
     }
     if cmd.contains("/host-l7r-repo") {
         return Vec::new();
     }
-    // 463 T157: a task/ branch is a handout's, made by make builder-tree alone
+    // a task/ branch is a handout's, made by make builder-tree alone
     if task::made(cmd) {
         log::fire(
             "no-branch",
@@ -147,8 +139,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     vec![Answer::Refuse(REFUSAL.to_owned())]
 }
 
-// An escaped command's hand move of `staging` or `develop` that drops the ref's tip, refused unless `descent::TOKEN` escapes it
-// too (464 T35): `NO_BRANCH_OK` excuses a hand move, never one that loses a hand-in.
+// A command's hand move of `staging` or `develop` that drops the ref's tip, or may, refused unless `descent::TOKEN` escapes it:
+// `NO_BRANCH_OK` excuses a hand move, never one that loses a hand-in.
 fn rewound(cmd: &str, shown: &str, event: &Event, session: &Session) -> Option<Answer> {
     let standing = field(&event.input, "cwd");
     let hit = descent::rewind(cmd, if standing.is_empty() { "." } else { standing })?;
@@ -171,7 +163,7 @@ fn rewound(cmd: &str, shown: &str, event: &Event, session: &Session) -> Option<A
     answer.map(Answer::Refuse)
 }
 
-// A session's push to main from a staged clone (464 T61), refused unless `main_push::TOKEN` escapes it.
+// A session's push to main from a staged clone, refused unless `main_push::TOKEN` escapes it.
 fn to_main(cmd: &str, shown: &str, event: &Event, session: &Session) -> Option<Answer> {
     let hit = main_push::hit(cmd, field(&event.input, "cwd"))?;
     let (verdict, detail, key, answer) = match escape_or_refuse(cmd, main_push::TOKEN) {

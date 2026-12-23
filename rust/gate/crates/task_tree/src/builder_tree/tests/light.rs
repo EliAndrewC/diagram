@@ -1,5 +1,5 @@
-// 497 T07: the light builders' trees - a task whose tags say it compiles nothing takes one, by a count of its own, whatever the Rust
-// set holds; no Rust task ever does; and at a light count of 0 the pool hands out as it did before them.
+// The light builders' trees: a task whose tags say it compiles nothing takes one, by a count of its own, whatever the Rust set
+// holds; no Rust task ever does; and at a light count of 0 no light tree is handed out, and such a task takes a Rust one.
 
 use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::put;

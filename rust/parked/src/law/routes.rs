@@ -1,11 +1,6 @@
-// Every household's way out (feature 444 T30): the drawn lanes sampled every 10 ft into a graph whose samples within 7 ft are
-// one junction, each dwelling's nearest sample within its reach walked the shortest way to the track out's outer end; and the
-// ways out that cross one brook more than once, which a tree lane may not add (`structures/fixtures/_helpers.py`
-// `departure_routes`; `law/ends.py` `way_outs_crossing`, `adds_a_way_out_crossing`).
-//
-// The route starts from the track's end farthest from the houses, where Python reads it from the notice board's handover: a
-// handover stands wherever another way meets the track, which every admitted household's way does by construction, so a tree
-// with a household's way always has one.
+// Every household's way out: the drawn lanes sampled every 10 ft into a graph whose samples within 7 ft are one junction, each
+// dwelling's nearest sample within its reach walked the shortest way to the track out's outer end, which is its end farthest from
+// the houses; and the ways out that cross one brook more than once, which a tree lane may not add.
 //
 // Research:
 //     way out crosses each brook once - research/questions/0035-villages-beside-their-stream-one-bank-or-both.drawing.html

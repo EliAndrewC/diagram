@@ -421,12 +421,8 @@ fn reviewed(ctx: &Ctx, d: &Path, overturn: Option<(i128, &Path)>) -> R<Vec<Strin
     let last_box = re(&format!(
         r"(?m)^- \[ \] GM review \(make gm-reviewed F={f}\)"
     ));
-    // the open boxes counted whole, with the parts a rolled-over tasks.md continues in; the GM's box itself stays in tasks.md
-    let whole = if l7r_records::features::archive::tasks_parts::listed(&text).is_empty() {
-        text.clone()
-    } else {
-        l7r_records::features::archive::tasks_parts::full(d)
-    };
+    // the open boxes counted whole, with the parts a rolled-over tasks.md continues in and the tasks that are files; the GM's box itself stays in tasks.md
+    let whole = l7r_records::features::task_view::open_tasks(d);
     if last_box.is_match(&text).unwrap_or(false) && whole.matches("- [ ] ").count() == 1 {
         let why = close_reasons(ctx, d)?;
         if !why.is_empty() {

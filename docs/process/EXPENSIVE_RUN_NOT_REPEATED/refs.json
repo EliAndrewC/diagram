@@ -96,7 +96,6 @@
     "docs/records/review-ledger/2026-12-50.md",
     "docs/records/review-ledger/2026-12-51.md",
     "rust/gate/crates/land_run/src/ticks.rs",
-    "rust/gate/crates/process_checks/src/checks/process_idents/replaced.rs",
     "rust/guard/run_state/src/guards/measure_hooks.rs",
     "rust/guard/run_state/src/guards/measure_hooks/tests.rs",
     "tests/hooks/test-measure-hooks.sh"

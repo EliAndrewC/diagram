@@ -1,8 +1,7 @@
-// A REPAIR'S BRIEF ON A TREE A PLAIN BRIEF TOOK (477 T491): r498 (477 T464) was briefed into a tree its task already held from a
-// plain brief - taken at `develop`'s tip, no ejected change applied - and the take handed it back as it stood ("already holds
-// it"), so its builder re-based it on `staging` by hand and the hand-in then named `make carry` of the handout's `develop` commit.
-// A repair's take (`at=staging keep=...`) of a tree held from a take with no `at` hands it out again where it carries no work -
-// released and taken as the repair's handout, at `staging`'s tip with the ejected change applied - and refuses where it does.
+// A repair's brief on a tree a plain brief took. The plain brief takes its tree at `develop`'s tip with no ejected change applied, so
+// handed back as it stands it would leave the repair's builder to move it onto `staging` by hand. So a repair's take (`at=staging
+// keep=...`) of a tree held from a take with no `at` hands it out again where it carries no work - released and taken as the repair's
+// handout, at `staging`'s tip with the ejected change applied - and refuses where it does.
 
 use std::path::{Path, PathBuf};
 
@@ -26,8 +25,8 @@ fn brief(root: &Path, repair: &str, e: &Env) -> l7r_gate_core::Reply {
     )
 }
 
-// C1 (T01) committed on `develop`, ejected on `staging` (reverted there), T01 briefed PLAIN first and repair r1 then opened for it:
-// its tree taken at `develop`'s tip, C1 committed under it. The world's dir, its root, the tree, C1 and `staging`'s tip.
+// C1 (T01) committed on `develop`, ejected on `staging` (reverted there), T01 given a plain brief first and repair r1 then opened for
+// it: its tree taken at `develop`'s tip, C1 committed under it. The world's dir, its root, the tree, C1 and `staging`'s tip.
 fn plain_first(tag: &str) -> (Told, PathBuf, PathBuf, [String; 2]) {
     plain_in(layout_world(tag), staged)
 }
@@ -49,7 +48,7 @@ fn plain_in<D: std::ops::Deref<Target = l7r_base::tempdir::TempDir>>(
     git(&root, &["checkout", "-q", &back]);
     let r = brief(&root, "", &env(&dir));
     assert_eq!(r.code, 0, "{}", r.stderr);
-    // the repair filed after the plain brief: a brief naming no REPAIR= of a task an open repair names is refused (499 T77)
+    // the repair is filed after the plain brief, since a brief naming no REPAIR= of a task an open repair names is refused
     let lane = common_of(&root).join("l7r-lane");
     put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-12-13T14:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [\"{c1}\"], \"batch\": \"check-1\", \"why\": \"red\", \"units\": [\"a red\"], \"attempt\": \"a.log\"}}\n"));
     put(&lane, "lane.jsonl", &format!("{{\"utc\": \"2026-12-13T14:00:01Z\", \"event\": \"eject\", \"batch\": \"check-1\", \"change\": \"{c1}\", \"repair\": \"r1\", \"why\": \"red\"}}\n"));
@@ -65,7 +64,7 @@ fn plain_in<D: std::ops::Deref<Target = l7r_base::tempdir::TempDir>>(
 #[test]
 fn a_repair_s_brief_hands_a_clean_tree_a_plain_brief_took_out_again_at_staging_with_its_change_applied(
 ) {
-    // RED FIRST: handed back as it stood ("already holds it"), at develop's tip with nothing applied
+    // not handed back as it stood ("already holds it"), at develop's tip with nothing applied
     let (dir, root, _tree, [c1, s1]) = plain_first("pool-rehand");
     let r = brief(&root, "r1", &staged(&dir));
     assert_eq!(r.code, 0, "{}", r.stderr);
@@ -91,7 +90,8 @@ fn a_repair_s_brief_hands_a_clean_tree_a_plain_brief_took_out_again_at_staging_w
         .lines()
         .any(|l| l.contains("\"event\":\"builds-on\"") && l.contains(c1.as_str()));
     assert!(holds, "{log}");
-    // its start recorded as the repair's (no develop start), so its hand-in reads the knob, not develop's rule
+    // its start recorded as the repair's, so that its hand-in goes where the `hand-in-base` knob says and not by the rule for a tree
+    // started at `develop`
     let started = l7r_base::builder_pool::started(&common_of(&root), &held).unwrap();
     assert_eq!(started.start, "origin");
     // asked again, the repair's own hold: handed back as it stands
@@ -126,7 +126,7 @@ fn a_repair_s_brief_on_a_plain_brief_s_tree_holding_work_is_refused_its_work_unt
             .tasks
     };
     assert_eq!(held(), ["T01"]);
-    // clean, but moved off its base by hand (r498's builder's way): refused too, where it stands
+    // clean, but moved off its base by hand: refused too, where it stands
     git(&tree, &["checkout", "-q", "--", "scripts/n.py"]);
     git(&tree, &["checkout", "-q", "--detach", &s1]);
     let r = brief(&root, "r1", &staged(&dir));

@@ -1,13 +1,9 @@
-// THE WORKFLOW HARNESS'S FRAME ON AN AGENT'S PROMPT (495 T51): an agent a workflow starts gets its task in a user message that opens
-// with the harness's own line at column zero, `[Workflow harness - computed task] The task text below was computed at runtime by a
-// workflow script. ... The computed task text follows:` (an em-dash in the harness's own words), every line of the script's text after
-// it indented; a workflow a user prompt started gets first a message of its own relaying that request (`[Workflow harness - user
-// request] ...`), the computed task in the next. Every reader of an agent's first prompt line reads the task through this module:
-// the pass log's subject (`l7r_check_rounds::checks::passes`), `make ledger-owed`'s transcripts and `SUBJECT=`, the wave pairing
-// (`checks::rounds`), the builder measures and `make prompt-head`, which the close-out's figures step asks. WHY: trial 7 (495 T46,
-// 2026-12-19) logged every close-out pass under the frame line, so `SUBJECT="CLOSE-OUT <F> <T> <IDENT>"` took none and 0 rows were
-// written.
-// GUARD_EDIT_OK: feature 495 T51 - adding an operation, the one reading of the workflow harness's frame on an agent's prompt
+// What the workflow harness wraps around an agent's prompt. An agent that a workflow starts gets its task in a user message whose
+// first line is the harness's own, `[Workflow harness - computed task] ... The computed task text follows:` (with an em-dash for
+// the hyphen), and every line of the task after it is indented. Where a user's prompt started the workflow, a message that relays
+// that request comes first (`[Workflow harness - user request] ...`) and the task is in the next. Every reader of an agent's
+// first prompt line takes the task through this module; one that did not would take the harness's line for the prompt's subject,
+// and never find the pass or the row it looks for.
 
 // What the frame line opens with, and the words of the relay's.
 const FRAME: &str = "[Workflow harness";
@@ -66,7 +62,7 @@ mod tests {
 
     const COMPUTED: &str = "[Workflow harness \u{2014} computed task] The task text below was computed at runtime by a workflow script. The computed task text follows:";
 
-    // trial 7's prompt (495 T46): the close-out's own head is the task's first line, its indented lines given back flush.
+    // the close-out's own head is the task's first line, and its lines lose the harness's indent and keep their own
     #[test]
     fn a_framed_prompt_gives_its_task_flush() {
         let prompt =

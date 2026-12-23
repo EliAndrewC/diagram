@@ -1,6 +1,5 @@
-// A procedure task's close-out row is kept by every merge of the record (485 T174): 485 T136's row (`"as": "procedure"`, written by
-// `make procedure-close` in 3ea992d338) was lost when that commit was replayed onto `staging` (a03f5598ca holds none of its record
-// change) and again after its first restore, every later 485 tick and batch held on it until a third hand restore (9567d9abed).
+// A procedure task's close-out row (`"as": "procedure"`, written by `make procedure-close`) is kept by every merge of the record: lost
+// in one, every later tick and batch of its feature is held on it until a hand restores it.
 
 use serde_json::{json, Value};
 
@@ -32,9 +31,8 @@ fn merge(ours: &Value, theirs: &Value, carried: Option<&Carried>) -> Value {
 
 const PLAN: &str = "# Plan\n\n## Summary\n\nthe lane.\n\n";
 
-// RED FIRST: a carried commit that only writes the close-out row (its plan unchanged, no ref naming its task) lost it - the row is
-// not the commit's own by its plan, and an entry the clone lacks was kept only where the merged plan holds its digest, which a
-// close-out row has none of.
+// A carried commit that only writes the close-out row keeps it. Its plan is unchanged and no ref names its task, so the row is not the
+// commit's own by its plan; and it has no digest, by which alone the merged plan keeps an entry the clone lacks.
 #[test]
 fn a_carry_keeps_the_close_out_row_its_commit_adds() {
     let tasks: Vec<String> = Vec::new();
@@ -49,9 +47,8 @@ fn a_carry_keeps_the_close_out_row_its_commit_adds() {
     assert_eq!(got["tasks"]["T01"], base()["tasks"]["T01"]);
 }
 
-// RED FIRST: one side's close-out against the other's entry for the same task (a section verdict of a later day) went to the later
-// `reviewed`, which a close-out row lacks - so the section's entry won and the close-out was gone. A close-out stands on either side,
-// as git's driver and as a carry, and of two close-outs the later `recorded` stands.
+// One side's close-out against the other's entry for the same task: by the later day alone, a section verdict given after the close-out
+// would replace it. A close-out stands on either side, as git's driver and as a carry, and of two close-outs the later `recorded` stands.
 #[test]
 fn a_close_out_wins_over_the_other_side_s_entry_on_either_side() {
     let section = json!({"section_sha256": "t136", "verdict": "CLEAR", "reviewed": "2026-12-17"});

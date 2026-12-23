@@ -75,12 +75,12 @@ impl Kind {
 //   and its state where it is named;
 // - `validating`, `validating_run`, `validating_since`, `validating_minutes` the open batch's likewise, `validating_state` its gate's name
 //   (`gate`, `rechecking`) or end stage's (`pushing`, `splitting`, `ejecting`), empty where neither runs, `validating_also` the steps running
-//   beside it, a list (`review`, `fix-up`, `fix-up check`); `validation_queued` the hand-ins queued; `validation_off` the flag of the switch off (489 T08), `validation_held` of `make lane-hold`;
+//   beside it, a list (`review`, `fix-up`, `fix-up check`); `validation_queued` the hand-ins queued; `validation_off` the flag of the switch off (489 T08), `validation_held` of `make lane-hold`, `validation_held_since` its day and time;
 //   `validation_stuck`, `validation_stuck_repair`, `validation_stuck_state` the main conflict validation stands for (497 T31);
 //   `validation_rebuilding`, `_since`, `_minutes` its runner's rebuild, or a hold of the lane's tree (470 T156);
 // - `watchdog_down` the H:MM the coordinator's watchdog has been down since, while the lane runs, or `watchdog_stopped` that of the `make
 //   watchdog-stop` that stands (502 T36).
-pub(super) const NAMES: [(&str, Kind); 42] = [
+pub(super) const NAMES: [(&str, Kind); 43] = [
     ("builders", Kind::Number),
     ("doc", Kind::Number),
     ("fix", Kind::Number),
@@ -115,6 +115,7 @@ pub(super) const NAMES: [(&str, Kind); 42] = [
     ("validation_queued", Kind::Number),
     ("validation_off", Kind::Flag),
     ("validation_held", Kind::Flag),
+    ("validation_held_since", Kind::Text),
     ("validation_stuck", Kind::Text),
     ("validation_stuck_repair", Kind::Text),
     ("validation_stuck_state", Kind::Text),

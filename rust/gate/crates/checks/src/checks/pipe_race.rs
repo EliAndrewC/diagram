@@ -1,14 +1,14 @@
-// No shell file under `tests/` or `scripts/` pipes into an early-exit grep (feature 451 T253, from T252's self-grep in
-// `tests/hooks/test-closing-checks.sh`). Under pipefail, `printf '%s' "$OUT" | grep -q X` failed when grep matched early and exited
-// while its writer still had text to write: the writer died of SIGPIPE, the pipeline returned 141, a line the printed text showed read
-// absent and a negated check passed on a line that is there (T252: 1 in 3,000 at real size pinned to one CPU; 50 of 50 for every
-// writer, a variable, a list of arguments or a command, on a line followed by 1.3 MB, measured 2026-11-25). The fix is a here-string:
-// `seen VAR <args>` in a suite (`tests/hooks/seen.sh`), `grep <args> <<< "$x"` in a script, a command captured first.
+// No shell file under `tests/` or `scripts/` pipes into an early-exit grep. Under pipefail, `printf '%s' "$OUT" | grep -q X` can fail
+// though X is there: grep matches early and exits while its writer still has text to write, the writer dies of SIGPIPE and the pipeline
+// returns 141. A line that is there then reads as absent, and a negated check passes. It is a race, so a short text loses it rarely and a
+// long one nearly always. The fix is a here-string: `seen VAR <args>` in a suite (`tests/hooks/seen.sh`), `grep <args> <<< "$x"` in a
+// script, a command captured first.
 //
 // Every shell file is read, pipefail or not: a sourced file runs under its caller's (`scripts/hooks/lib/failed-open-log.sh`, sourced
-// by `l7r-guard.sh`), and a file that gains pipefail later would arm the race silently. `head` and `sed q` are not refused: every
-// such pipe in these files fed a failure message or an unchecked assignment, so its status was never read (451 T253, measured
-// 2026-11-25). Run by every `make hooks-test`, in its tail, which no unchanged suite skips. A run is recorded under `USAGE_LOG_TOOL`.
+// by `l7r-guard.sh`), and a file that gains pipefail later would arm the race silently. `head` and `sed q` exit early too and are not
+// refused, since these files do not read such a pipe's status; one that did would lose the same race, and this check would not say so.
+//
+// Run by every `make hooks-test`, in its tail, which no unchanged suite skips. A run is recorded under `USAGE_LOG_TOOL`.
 
 use std::fmt::Write as _;
 use std::path::Path;

@@ -1,7 +1,5 @@
-// The conditional waiter's commands (477 T397): `make wait-for` on a condition or an owed item, and `make owe` given a
-// condition for its `WHEN=` - recorded, read at once, and waited on; the list, the prompt and the Stop naming an item whose
-// condition holds as due.
-// GUARD_EDIT_OK: feature 477 T397 - adding an operation: the conditional waiter's commands' tests
+// The conditional waiter's commands: `make wait-for` on a condition or an owed item, and `make owe` given a condition for its
+// `WHEN=` - recorded, read at once, and waited on; the list, the prompt and the Stop naming an item whose condition holds as due.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -42,17 +40,14 @@ fn run(words: &[&str]) -> (String, String, i32) {
     (r.stdout, r.stderr, r.code)
 }
 
-// `text` opens with `head`.
 fn opens(text: &str, head: &str) {
     assert!(text.starts_with(head), "{text}");
 }
 
-// `text` holds `part`.
 fn has(text: &str, part: &str) {
     assert!(text.contains(part), "{text}");
 }
 
-// `text` ends with `tail`.
 fn ends(text: &str, tail: &str) {
     assert!(text.ends_with(tail), "{text}");
 }
@@ -80,8 +75,8 @@ fn a_wait_whose_condition_comes_to_hold_while_it_sleeps_says_so_without_already(
     let (d, _, b) = world("later");
     let at = d.to_string_lossy().into_owned();
     // develop reaches b after the wait's first reading, by one of its one-second polls; the ceiling is a minute, not world()'s
-    // second, so an update or reading slowed by load is read at a later poll, not taken for the ceiling (485 T09: once red,
-    // `left: 1`, under 485 T02's builder-checks run). The wait ends at the poll that reads it, so the minute is never waited.
+    // second, so an update or reading slowed by load is read at a later poll, not taken for the ceiling. The wait ends at the
+    // poll that reads it, so the minute is never waited.
     l7r_base::env::set("L7R_WAIT_FOR_CEILING_S", "60");
     let (repo, tip) = (PathBuf::from(&at), b.clone());
     let thread = std::thread::spawn(move || {

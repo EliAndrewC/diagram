@@ -1,4 +1,4 @@
-// The sources-consulted ledger (feature 449 T145; each expected value `sources.py`'s on the same input, 2026-11-16).
+// The sources-consulted ledger over scratch directories.
 
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
@@ -47,7 +47,6 @@ fn a_url_is_normalized_as_the_measurement_did() {
     );
 }
 
-// GUARD_EDIT_OK: feature 476 T09 - step 11 unit R-G7: the ledger's worlds built in the develop branch layout, the clone's cases gone
 #[test]
 fn the_ledger_lives_under_the_checkout() {
     clear();
@@ -77,7 +76,7 @@ fn the_ledger_lives_under_the_main_checkout_from_every_tree() {
         assert_eq!(home(&root), checkout.join(".tooling"), "{tree}");
     }
     assert_eq!(home(&checkout), checkout.join(".tooling"));
-    // a `.git` file naming no gitdir answers itself, a stale `.clones/` entry too: no tree stands there in this layout
+    // a `.git` file naming no gitdir answers itself, in a directory of trees or in any other
     for odd in [".worktrees/odd", ".clones/odd"] {
         let odd = checkout.join(odd);
         std::fs::create_dir_all(&odd).unwrap();

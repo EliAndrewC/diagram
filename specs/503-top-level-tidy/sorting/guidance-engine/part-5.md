@@ -33,7 +33,7 @@ Part of [guidance-engine.md](../guidance-engine.md), which says how a row is rea
 | lines | passage | kind | goes to | notes |
 |---|---|---|---|---|
 | 1-4 | Title and pointer | dead | - |  |
-| 5-20 | Maps may change for speed; output is held to the rules, never to being identical | decision, new | `OUTPUT_JUDGED_BY_USE_NOT_BYTES` |  |
+| 5-20 | Maps may change for speed; output is held to the rules, never to being identical | decision, joins | `DEFECT_IS_WRONG_OUTCOME.difference_stands` | question 6 of `docs/process/performance-checklist.md` asks it too |
 | 20-22 | A check is not made coarser | decision, new | `OVERLAP_SCAN_INDEXED_ONCE` |  |
 | 24-28 | Memory was bought with time on purpose; undoing it is put to the GM | decision, new | `RENDER_TIME_TRADED_FOR_MEMORY` |  |
 | 30-36 | The table of trades | decision, new | `RENDER_TIME_TRADED_FOR_MEMORY` | rows 33, 34 and 36 describe what is gone |
@@ -71,7 +71,7 @@ Part of [guidance-engine.md](../guidance-engine.md), which says how a row is rea
 | 136-147 | The third shape: an index beside the scan that does not use it | reference | `docs/process/performance-checklist.md` |  |
 | 149-157 | The table of what each change bought | dead | - | Python stages |
 | 159-168 | An index built and not asked is none; one grid a scatter | reference | `docs/process/performance-checklist.md` |  |
-| 169-178 | Exactness kept there, and what was left | dead | - | the first is said in `OUTPUT_JUDGED_BY_USE_NOT_BYTES`; the rest is Python's |
+| 169-178 | Exactness kept there, and what was left | dead | - | the first is said in `DEFECT_IS_WRONG_OUTCOME.difference_stands`; the rest is Python's |
 
 ## `docs/guidance/engine/performance/part-3.md`
 

@@ -1,20 +1,18 @@
-// WORK SAID TO BE UNDER WAY WITH NOTHING DOING IT (489 T55): a final message that says the session's own work goes on past the turn
-// (`I'm checking that now and will report the figures once it closes`) is held while nothing of the session runs and no open owed
-// item the line names would wake it. The ways out: start the work, register its wake (`make owe`), or say what is left. A line that
-// STARTS `UNDERWAY_OK: <reason>`, two words or more, recorded, is the escape. WHY: on 2026-12-18 at 14:26:42Z the coordinator ended
-// a turn on those words with no agent, background command or wake for the check (the Stop's list empty), only an idle watchdog,
-// and the GM caught it. `pool_idle_hooks` and the watchdog judge the lane, the builders and the owed list, never the words.
+// WORK SAID TO BE UNDER WAY WITH NOTHING DOING IT: a final message that says the session's own work goes on past the turn (`I'm
+// checking that now and will report the figures once it closes`) is held while nothing of the session runs and no open owed item the
+// line names would wake it. A session does nothing between its turns, so whoever read those words would wait for work no one is doing.
+// The ways out: start the work, register its wake (`make owe`), or say what is left. A line that STARTS `UNDERWAY_OK: <reason>`, two
+// words or more, recorded, is the escape. `pool_idle_hooks` and the watchdog judge the lane, the builders and the owed list, never the
+// words.
 //
 // Read from the FINAL MESSAGE alone, its fences, code spans, quotations and `>` lines blanked, as [`super::estimate`] reads it. Two
 // shapes, the session its own subject: `I'm <a verb of work> ... now` (`currently`, `still`, `at the moment`), and `I'll report ...
 // once <X>` (`tell you`, `let you know`, `get back to you`). Not read: another's work (`the builder will report once`), a hold
-// (`I'm keeping`, `leaving`, `letting`), and a report that waits on the GM's own act (`When you're back, I'll report`). Replayed over
-// the 291 final messages of 2026-12-12..18 whose Stop listed nothing running, the figures are in 489 T55's plan section.
+// (`I'm keeping`, `leaving`, `letting`), and a report that waits on the GM's own act (`When you're back, I'll report`).
 //
 // WHAT RUNS is the Stop's own `background_tasks`, the harness's list: an entry counts unless it is a shell that only watches
 // (`make watchdog`, `make lane-wait`), which does none of the work said. Any other entry passes, whatever it does: the words name
 // no task to match it by. A payload with no list says nothing of what runs, and is not judged.
-// GUARD_EDIT_OK: feature 489 T55 - work said to be under way with nothing of the session running, held at the Stop
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -32,7 +30,7 @@ use l7r_guard_run_state::guards::stall_watchdog_hooks::pass;
 use l7r_hooks::protocol::Event;
 
 // `I'm <a verb of work>` said of the present, the word of time before the verb, after it or before the `I`; `still` only before it
-// (2026-12-13 22:24Z: `I'm running the old lane-wait, which still wakes on every ...` says it of another thing).
+// (`I'm running the old lane-wait, which still wakes on every ...` says it of another thing).
 static WORKING: LazyLock<Regex> = LazyLock::new(|| {
     let verb = r"(?:check|runn|investigat|look|work|do|measur|test|fix|build|writ|read|verify|review|digg|trac|compar|go)ing\b";
     let now = r"\b(?:now|currently|still|at the moment)\b";
@@ -49,8 +47,8 @@ static REPORTS: LazyLock<Regex> = LazyLock::new(|| {
         r"(?i)(?:(?:{will}|\bI\b{GAP}\band\s+will\s+){says}{GAP}{TRIGGER}|{TRIGGER}{GAP}{will}{says})"
     ))
 });
-// A clause that waits on the GM's return, which [`ON_THE_GM`]'s verbs do not hold (2026-12-17 22:53Z: `When you're back, I'll report
-// where things stand`): its sentence is blanked.
+// A clause that waits on the GM's return, which [`ON_THE_GM`]'s verbs do not hold (`When you're back, I'll report where things
+// stand`): its sentence is blanked.
 static GM_BACK: LazyLock<Regex> = LazyLock::new(|| {
     let rest = r"(?:(?![.!?](?:\s|$)).)*";
     re(&format!(
@@ -71,8 +69,8 @@ fn own_words(raw: &str) -> String {
     blank(&QUOTED, &blank(&CODE, raw))
 }
 
-// The sentence of the line `raw` that says it, the one a refusal quotes: 14:26Z's stood past the 200 characters [`short`] keeps.
-// The whole line where no sentence alone does.
+// The sentence of the line `raw` that says it, the one a refusal quotes, since [`short`] cuts a long line and the sentence may stand past
+// the cut. The whole line where no sentence alone does.
 fn saying(raw: &str) -> &str {
     let mut each = SENTENCE.find_iter(raw).map_while(Result::ok);
     each.find(|m| underway(&own_words(m.as_str())))

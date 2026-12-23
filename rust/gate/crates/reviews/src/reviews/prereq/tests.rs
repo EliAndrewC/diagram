@@ -129,10 +129,8 @@ fn a_verdict_record_is_the_reviews_last_act() {
     );
 }
 
-// Feature 451 T219: an `outside` finding is recorded only where its `what` names the wrong outcome a reader of the sheet would meet.
-// The two are building-review's own of 2026-11-22 and 11-23: the garrison privy 0.5 ft off the granary (449 T331, a drawn fault), and
-// the Hayakawa notes' dated log entries with no `since mirrored` pointer (449 T380, moved to 452 T015, which the restatement audit
-// read as fine).
+// An `outside` finding is recorded only where its `what` names the wrong outcome a reader of the sheet would meet. The first finding, a
+// privy drawn against the granary, names one in its `effect:`; the second, on old log entries in the notes, names none.
 #[test]
 fn an_outside_finding_is_recorded_only_with_the_wrong_outcome_it_names() {
     let r = bare("verdict-outside");
@@ -256,8 +254,8 @@ fn a_review_is_recorded_only_at_its_engine_key() {
     assert_eq!(rec("settlement-review--m", "K"), 1);
 }
 
-// RED FIRST (451 T176): a review at an older engine key still answers for its sheet while the sheet's drawing and notes hash as the
-// review read them - `recorded` and `answered` (the review tree's busy check) as the push's review gate already reads it.
+// A review at an older engine key still answers for its sheet while the sheet's drawing and notes hash as the review read them, for
+// `recorded` and for `answered` (which the review tree's busy check and the push's review gate ask).
 // Asserts REVIEW_OWED_ON_OCCASION.ships_on_verdict.
 #[test]
 fn a_verdict_at_an_older_key_is_carried_while_its_sheet_hashes_as_reviewed() {
@@ -376,9 +374,9 @@ fn the_paired_gate_is_green_running_or_red() {
     assert_eq!(by_script(&r, &["gate-state"]).stdout, "green\n");
 }
 
-// A probe that failed to run is its own state, never red (474 T02): `finished-run-hooks.sh live` exiting 1 with no output - no guard
-// binary - read as red hid test-pair-hooks.sh's dead probe for a day (observed 2026-11-23, 451 T170's landing). It is named, with
-// its fix, and a verdict is not written beside it - neither recorded NOT-REVIEWABLE as on a red gate nor carried as on a running one.
+// A probe that failed to run is its own state, never red: `finished-run-hooks.sh live` exiting 1 with nothing on stdout, for want of a
+// guard binary, would otherwise read as a red gate and hide that the probe is dead. It is named, with its fix, and a verdict is not
+// written beside it - neither recorded NOT-REVIEWABLE as on a red gate nor carried as on a running one.
 #[test]
 fn a_probe_that_failed_to_run_is_named_never_red() {
     let r = bare("probe");
@@ -491,8 +489,7 @@ fn a_check_names_every_unmet_prerequisite() {
     std::fs::remove_file(r.join("pool/hamlets/m/.stale")).unwrap();
 }
 
-// A snapshot the dispatch names must be whole and of the pool's map (split from the test above, feature 449 T167: its seven checks,
-// each reading what is owed through seven git calls, took 120 ms under load against FR-008's tenth of a second).
+// A snapshot the dispatch names must be whole and of the pool's map.
 #[test]
 fn a_named_snapshot_must_be_whole_and_of_the_pools_map() {
     let (r, p) = checked("snapshot");
@@ -513,7 +510,7 @@ fn a_named_snapshot_must_be_whole_and_of_the_pools_map() {
         .contains("is of an older map than the pool's"));
 }
 
-// A map whose folder lacks a render, or that no live map bears, is refused; a whole one passes (split as above).
+// A map whose folder lacks a render, or that no live map bears, is refused; a whole one passes.
 #[test]
 fn a_map_missing_a_render_or_no_live_map_is_refused_and_a_whole_one_passes() {
     let (r, p) = checked("whole");
@@ -533,16 +530,15 @@ fn a_map_missing_a_render_or_no_live_map_is_refused_and_a_whole_one_passes() {
     put(&r, "pool/hamlets/m/m.png", "x");
     let clean = check(&["--maps", "m"]);
     assert_eq!((clean.code, clean.stdout.as_str()), (0, ""));
-    // a unit's slug no owed unit bears is no map name: it is refused as a unit not owed now, with how to see the owed ones (449 T312:
-    // a generated compound the cache did not serve had no legend, so its glyph-check and size-audit units were not owed and their
-    // slugs were refused as "no live pool map by that name")
+    // a unit's slug no owed unit bears is no map name: it is refused as a unit not owed now, with how to see the owed ones, and never as
+    // "no live pool map by that name", which would say nothing of a compound whose legend is missing until it is redrawn
     let gone = check(&["--maps", "size-audit--side-gate"]).stdout;
     assert!(gone.contains("size-audit--side-gate: no review unit of that name is owed now"));
     assert!(gone.contains("l7r-gate.sh reviews owed --root <clone> --units"));
     assert!(!gone.contains("no live pool map"));
 }
 
-// A building sheet has no manifest to miss; a unit names the map it is reviewed on (split from the test above, feature 449 T167).
+// A building sheet has no manifest to miss; a unit names the map it is reviewed on.
 #[test]
 fn a_sheet_is_checked_against_the_snapshot_its_unit_names() {
     let (r, p) = checked("sheet");
@@ -560,8 +556,8 @@ fn a_sheet_is_checked_against_the_snapshot_its_unit_names() {
     .contains("FR-005 s: the review snapshot the dispatch names lacks .svg .png .html"));
 }
 
-// The generation cache that cannot answer, and the figure pattern's failing, fail the check; through the command line the cache is
-// asked in process - a fixture with no cache serves nothing (feature 449 T221, where the fixture's `bundle_door.py` answered).
+// The generation cache that cannot answer, and the figure pattern's failing, fail the check; through the command line the cache is asked
+// in process, and a fixture with no cache serves nothing.
 #[test]
 fn the_cache_failing_or_the_figure_pattern_failing_fails_the_check() {
     let (r, p) = checked("broken");
@@ -646,7 +642,7 @@ fn the_figure_pattern_is_the_spec_lints() {
     assert!(re.is_match("12 px").unwrap() && !re.is_match("12 pxs").unwrap());
     let none = super::super::tests::dir("nopattern");
     assert!(figure_pattern(&none).is_err());
-    // written by `install`, never this process: a script it wrote itself can be "Text file busy" when run (451 T160)
+    // written by `install`, never this process: a script it wrote itself can be "Text file busy" when run
     std::fs::create_dir_all(none.join("scripts/gates")).unwrap();
     l7r_gate_core::write_executable(
         &none.join("scripts/gates/l7r-gate.sh"),
@@ -655,9 +651,9 @@ fn the_figure_pattern_is_the_spec_lints() {
     assert!(figure_pattern(&none).is_err());
 }
 
-// A one-shot label labels its own sentence or clause, not every figure of its paragraph (461 T185, as spec-lint's since 461 T175): a
-// figure in the next sentence is still unresolved; the label closing its clause in parentheses, with its semicolon, or capitalized,
-// still labels it; a label quoted in backticks names one and labels nothing.
+// A one-shot label labels its own sentence or clause, not every figure of its paragraph, as in the spec lint: a figure in the next
+// sentence is still unresolved; the label closing its clause in parentheses, with its semicolon, or capitalized, still labels it; a label
+// quoted in backticks names one and labels nothing.
 #[test]
 fn a_one_shot_label_labels_its_own_clause_not_the_paragraph() {
     let none = bare("oneshot");
@@ -676,7 +672,7 @@ fn a_one_shot_label_labels_its_own_clause_not_the_paragraph() {
         said("It took 17 s, `observed 2026-11-11, method: a stopwatch`."),
         vec!["17 s"]
     );
-    // 495 T81: the bare word says nothing of how the figure was measured
+    // the bare word says nothing of how the figure was measured
     assert_eq!(
         said("Observed 2026-11-11, the new method took 5 s."),
         vec!["5 s"]

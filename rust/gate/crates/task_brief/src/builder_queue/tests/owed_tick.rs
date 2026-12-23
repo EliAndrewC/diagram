@@ -1,9 +1,8 @@
-// The tasks `make builder-next` lists apart as owed their tick or their promotion (464 T37, T80), moved out of `tests.rs` at
-// the 1,000-line bar by 485 T143.
+// The tasks `make builder-next` lists apart as owed their tick or their promotion.
 
 use super::{ask, common_of, queued};
 
-// 464 T37: a task whose hand-in is already on origin/main, its box open, is passed over and listed apart as owed its tick.
+// A task whose hand-in is already on origin/main, its box open, is passed over and listed apart as owed its tick.
 // Asserts POOL_TREES_KEPT_BUSY.queue_file.
 // Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
@@ -33,8 +32,8 @@ fn a_task_whose_hand_in_is_on_origin_main_is_listed_as_owed_its_tick() {
     assert!(said.contains(&want), "{said}");
 }
 
-// 464 T80: a task whose hand-in is on staging, not origin/main, its box open, is passed over and listed apart - owed its promotion
-// since 477 T198 ticks a box when its work reaches develop (477 T203); once develop holds it, its box still open, it is owed its tick.
+// A task whose hand-in is on staging and not on origin/main, its box still open, is passed over and listed apart, owed its promotion;
+// once develop holds it, its box still open, it is owed its tick.
 // Asserts POOL_TREES_KEPT_BUSY.queue_file.
 // Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
@@ -75,7 +74,7 @@ fn a_task_whose_hand_in_is_on_staging_is_owed_its_promotion_and_on_develop_its_t
     let want = format!("  handed in, owed its promotion, passed over - its hand-in on staging alone, its box ticked when it reaches develop:\n    9001 T05: its done line's {} is on staging, not yet on develop\n", &sha[..10]);
     assert!(said.contains(&want), "{said}");
     assert!(!said.contains("make tick F=9001 T=T05"), "{said}");
-    // develop takes it, its box still open: the promotion's tick was refused, so it is owed its tick
+    // develop takes it, its box still open: it is owed its tick
     git(&["update-ref", "refs/heads/develop", "HEAD"]);
     let said = ask("builder-next", &["9001"], &root).stdout;
     let want = format!("    make tick F=9001 T=T05 NOTE=\"<what was verified>\"   (9001 T05: its done line's {} is on develop)\n", &sha[..10]);

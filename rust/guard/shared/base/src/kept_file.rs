@@ -1,18 +1,15 @@
-// A LOG'S LINES KEPT BY ITS GROWTH (477 T371; the GM 2026-12-10, 477 request.md: "an index that we consult ... check only the
-// still open features and new features since the last time"): the lane's log and the pool's are append-only, so which of their
-// lines a reader can read is kept at `<common>/l7r-cache/kept-<log>-<tokens>.idx` - each such line's byte span and the offset
-// scanned to - and each reading scans only the bytes appended since, then parses the kept lines alone. WHY: after 477 T356 a
-// pool-idle Stop with a tree free still parsed both logs whole (6.0 MB and 3.4 MB; `lane_log::objects` 460M of a 2.19G-instruction
-// Stop, callgrind 2026-12-10), though about 40% of their bytes (`owed`, `moved`, `knob`, `rebuilt`, `prewarm`, `lane`, `release`
-// lines) are read by no reader of the Stop.
+// What a reader wants of an append-only log, kept as the log grows. The lane's log and the pool's run to megabytes, the pool-idle
+// Stop hook reads them at each Stop, and many of their lines are read by nothing in it. So which lines a reader can use is kept
+// at `<common>/l7r-cache/kept-<log>-<stamp>.idx`, each such line's byte span and the offset scanned to; a reading scans only the
+// bytes appended since, then parses the kept lines alone.
 //
-// A REWRITE IS READ AFRESH: a log of another inode, shorter than its kept offset, or whose last kept bytes changed is scanned from
-// its start, as is a missing, torn or foreign index, and a token set of another stamp keeps an index of its own. A last line with
-// no `\n` yet (a writer mid-line) is scanned each reading and never kept, so its whole line is read once it ends.
-// Moved from `lane_log::kept` by 494 T39, so `transcript::grown` reads a rewrite so without naming the lane; `lane_log::kept` is the
-// lane's reader over it.
-// GUARD_EDIT_OK: feature 494 T39 - the kept index moved to a lower module, no behavior changed
-// GUARD_EDIT_OK: 477 T371 - a slow guard: a new operation, the logs' kept lines folded over their appended bytes
+// A rewritten log is read afresh: one of another inode, one shorter than its kept offset, or one whose last kept bytes changed is
+// scanned from its start, as it is where the index is missing, torn or foreign. Another set of tokens keeps an index of its own.
+// A last line with no `\n` yet, a writer being in the middle of it, is scanned at each reading and never kept, so it is read
+// whole once it ends.
+//
+// This module names no log of ours, so `transcript::grown` can tell a rewrite by the same test; `lane_log::kept` is the lane's
+// reader over it.
 
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
@@ -24,8 +21,8 @@ use serde_json::Value;
 // The kept index's directory under the git common directory.
 pub const CACHE: &str = "l7r-cache";
 
-// The bytes before the kept offset whose hash tells an appended log from a rewritten one (a GUESS knob, 477 T371: a rewrite that
-// keeps the length, the inode and these bytes alike is read as grown).
+// The bytes before the kept offset whose hash tells an appended log from a rewritten one. A GUESS: a rewrite that keeps the
+// inode, a length no shorter and these bytes is read as growth.
 // PROCESS: GUESS
 const TAIL: u64 = 64;
 
@@ -49,8 +46,8 @@ struct Index {
     spans: Vec<(u64, u64)>,
 }
 
-// The text of the lines of `file` holding one of `tokens` (as `lane_log::lines_with` keeps them), in order; the index of them kept
-// under `common`'s [`CACHE`] and folded over only the bytes appended since. Empty for a missing file.
+// The text of the lines of `file` that hold one of `tokens`, in order; their index is kept under `common`'s [`CACHE`] and
+// extended over only the bytes appended since. Empty for a missing file.
 #[must_use]
 pub fn text_kept(file: &Path, common: &Path, tokens: &[&str]) -> String {
     let opened = File::open(file).and_then(|f| f.metadata().map(|m| (f, m)));
@@ -99,13 +96,12 @@ pub fn text_kept(file: &Path, common: &Path, tokens: &[&str]) -> String {
     String::from_utf8_lossy(&text).into_owned()
 }
 
-// GUARD_EDIT_OK: 477 T377 - a slow guard: a reader's facts folded over the log's appended lines, kept beside the line index
-// A READER'S FACTS FOLDED BY THE LOG'S GROWTH (477 T377): the state `S` that `fold` makes of `file`'s lines holding one of
-// `tokens`, in order, kept at `<common>/l7r-cache/fold-<log>-<name>-<stamp>.json` with the offset folded to and each reading
-// folding only the complete lines appended since. A rewrite is folded afresh from the log's start, as [`text_kept`] reads one; a
-// kept state that does not parse (a torn file, or `S` of another shape: `name` carries its version) is folded afresh too. An
-// unended last line is folded into the state returned and never kept, so it is folded once more when it ends. The default state
-// for a missing file.
+// A reader's facts, folded as the log grows: the state `S` that `fold` makes of `file`'s lines holding one of `tokens`, in order.
+// It is kept at `<common>/l7r-cache/fold-<log>-<name>-<stamp>.json` with the offset folded to, and each reading folds only the
+// complete lines appended since. A rewritten log is folded afresh from its start, as [`text_kept`] reads one, and so is a kept
+// state that does not parse: a torn file, or `S` of another shape, which is why `name` should carry its version. An unended last
+// line is folded into the state returned and never kept, so it is folded again when it ends. The default state for a missing
+// file.
 pub fn folded<S>(
     file: &Path,
     common: &Path,
@@ -224,7 +220,6 @@ fn merged(spans: &[(u64, u64)]) -> Vec<(u64, u64)> {
 }
 
 // The hash of the [`TAIL`] bytes of `f` before `len` (0 where they cannot be read); `transcript::grown` tells a rewrite so too.
-// GUARD_EDIT_OK: 477 T373 - a slow guard: the rewrite test and its hash shared with the transcript's kept facts, unchanged
 #[must_use]
 pub fn tail_of(f: &File, len: u64) -> u64 {
     let from = len.saturating_sub(TAIL);
@@ -236,7 +231,6 @@ pub fn tail_of(f: &File, len: u64) -> u64 {
 // FNV-1a over `bytes`.
 #[must_use]
 pub fn fnv(bytes: &[u8]) -> u64 {
-    // GUARD_EDIT_OK: 477 T373 - shared with transcript::grown's stamp
     bytes.iter().fold(0xcbf2_9ce4_8422_2325, |h, b| {
         (h ^ u64::from(*b)).wrapping_mul(0x0100_0000_01b3)
     })
@@ -282,7 +276,7 @@ fn write_index(at: &Path, stamp: &str, index: &Index) {
         let _ = writeln!(text, "{s} {e}");
     }
     text.push_str("end\n");
-    write_atomic(at, text.as_bytes()); // GUARD_EDIT_OK: 477 T377 - shared with the folds
+    write_atomic(at, text.as_bytes());
 }
 
 // `bytes` written at `at` through a scratch file and a rename, so a reader never meets a torn file; a write that fails keeps

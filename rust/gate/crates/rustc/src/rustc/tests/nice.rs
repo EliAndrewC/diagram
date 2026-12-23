@@ -1,5 +1,5 @@
-// THE LANE'S BUILDS GET THE CPU FIRST (501 T37, `nice.rs`): a run in a builder's tree lowers its CPU priority at its start, one on the
-// critical path or in any other tree does not.
+// A run in a builder's tree lowers its CPU priority at its start, so that the lane's builds get the CPU first; one on the critical path,
+// or in any other tree, does not (`nice.rs`).
 
 use std::cell::RefCell;
 use std::path::Path;

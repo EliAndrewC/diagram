@@ -389,8 +389,8 @@ fn a_later_batch_starts_its_own_count() {
         ],
     );
     let earlier = git_out(&root, &["rev-parse", "HEAD"]);
-    // a later batch the reflog does not reach back to (`update-ref` logs no move from `earlier`): any change of the subject
-    // between the two batches restarts the count, whoever made it (451 T248)
+    // A later batch that the reflog does not reach back to (`update-ref` logs no move from `earlier`): any change of the subject between
+    // the two batches restarts the count, whoever made it.
     std::fs::create_dir_all(root.join("research/questions")).unwrap();
     std::fs::write(root.join("research/questions/0105-x.html"), "<p>A.</p>").unwrap();
     commit_all(&root);
@@ -487,7 +487,7 @@ fn first_looks_and_fresh_readings_are_no_repeat() {
         ""
     );
     assert_eq!(first["dispatches"]["n"]["counted"], json!([]));
-    // a sentence no check's EDIT carries was written by hand between rounds: the fix loop, a repeat (451 T227)
+    // A sentence no check's EDIT carries was written by hand between rounds: the fix loop, a repeat.
     let mut by_hand = json!({"seen": {"quote-check|q:0105": [key("one fact.")]}, "rounds": {"quote-check|q:0105": 2}, "notes_read": {"quote-check|q:0105": ["*"]}});
     assert_ne!(
         dispatch(
@@ -557,7 +557,7 @@ fn first_looks_and_fresh_readings_are_no_repeat() {
     );
 }
 
-// The harness's frame line a workflow agent's task follows, every line of it indented (495 T51, `l7r_base::harness`).
+// The harness's frame line, which a workflow agent's task follows with every line indented (`l7r_base::harness`).
 const FRAME: &str = "[Workflow harness \u{2014} computed task] The task text below was computed at runtime by a workflow script. The computed task text follows:";
 
 #[test]
@@ -599,7 +599,7 @@ fn a_wave_agent_is_paired_by_its_prompt() {
     pair_wave(&mut state, "ag1", &transcript.to_string_lossy(), 10.0);
     state["dispatches"]["w1"]["state"] = json!("returned");
     state["dispatches"]["w1"]["aid"] = json!("other");
-    // past its wait (451 T505) a row returned with no reply is paired no more
+    // Past its wait, a row returned with no reply is paired no more.
     pair_wave(
         &mut state,
         "ag2",
@@ -626,9 +626,9 @@ fn wave_agent(d: &Path, name: &str, prompt: &str) -> (String, Value) {
     (transcript.to_string_lossy().into_owned(), row)
 }
 
-// A wave's reading marks are applied as a single dispatch's launch applies them (451 T488): its seen sentences and notes read
-// written, its fresh round's edits reset - for the whole run at its first return, so a later return of the run never wipes an
-// earlier one's edits; another run's marks are left.
+// A wave's reading marks are applied as a single dispatch's launch applies them: its seen sentences and notes read written, its fresh
+// round's edits reset. They are applied for the whole run at its first return, so a later return of the run never wipes an earlier one's
+// edits; another run's marks are left.
 #[test]
 fn a_wave_applies_its_reading_marks_once_for_its_run() {
     let tmp = dir("wave-marks");
@@ -741,7 +741,7 @@ fn an_edit_is_frozen_while_its_checks_run() {
     assert!(edit_refusal(&state, path, "o", "n", 1000.0).contains("returned no edit"));
     state["edits"] = json!({"q:0105": [[path, "the old words", "the new words"], ["bad"]]});
     assert_eq!(edit_refusal(&state, path, "old", "new words", 1000.0), "");
-    // the returned-edits refusal names the command as its target takes it (477 T130: `REPLY=` was no variable of `make apply-edits`)
+    // The refusal names the command with the variable its target takes, or the session would be sent to a call that does nothing.
     assert!(edit_refusal(&state, path, "old", "other", 1000.0)
         .contains("`make apply-edits FROM=<the reply>`"));
     assert!(edit_refusal(&state, path, "old", "other", 1000.0).contains("none of the 1 edit(s)"));
@@ -758,7 +758,7 @@ fn make_apply_edits_is_read_from_its_reply() {
     let quoted = format!("make apply-edits FROM=\"{}\"", reply.display());
     let mut state = json!({});
     assert_eq!(apply_refusal(&state, "make quick", 1000.0), "");
-    // a call that names no reply has none to read (lane-74's fix-up r118)
+    // A call that names no reply has none to read.
     assert_eq!(apply_refusal(&state, "make apply-edits", 1000.0), "");
     assert_eq!(apply_refusal(&state, &cmd, 1000.0), "");
     state = json!({"dispatches": {"a": {"check": "quote-check", "subjects": ["q:0105"], "state": "running", "t": 1000.0}}});
@@ -818,7 +818,7 @@ fn the_cascade_counts_dispatches_and_changed_lines() {
     std::fs::write(root.join("b.json"), "1\n").unwrap();
     git(&root, &["add", "-A"]);
     assert_eq!(changed_lines(&root, &window(&root).0), 2);
-    // a stale entry: the count leaves the clone's index as it was (451 T446)
+    // A stale entry: the count leaves the clone's index as it was.
     l7r_base::tool::stale(&root.join("c.txt"));
     let index = || std::fs::read(root.join(".git/index")).unwrap();
     let before = index();
@@ -846,8 +846,7 @@ fn a_silent_check_is_closed_by_name_or_silence() {
     assert_eq!((empty.closed, empty.still_running), (0, 0));
 }
 
-// `f`'s answer, or a failure once it runs past 20 s (feature 449 T185: a quadratic search, or a scan over an error it repeats, must
-// fail the test rather than hang it).
+// `f`'s answer, or a failure once it runs past 20 s: a quadratic search must fail the test rather than hang it.
 fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
     let (tx, rx) = std::sync::mpsc::channel();
     let _run = std::thread::spawn(move || tx.send(f()));
@@ -855,9 +854,8 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
         .expect("the search ran past its bound")
 }
 
-// An `apply-edits` past a million steps, and after many `make` words (feature 449 T185): `APPLY` erred at `fancy_regex`'s old limit,
-// and unlimited it tried every `make` to its segment's end, its time the square of their count (15 s on 100 KB, measured 2026-11-18, scratchpad t185/sizecurve.log);
-// it now starts at its segment's first `make`.
+// An `apply-edits` is read past a million steps, `fancy_regex`'s default limit, and after many `make` words: `APPLY` starts at its
+// segment's first `make`, since trying each one to its segment's end would take the square of their count.
 #[test]
 fn an_apply_edits_past_a_million_steps_or_many_makes_is_read() {
     for lead in [
@@ -878,7 +876,7 @@ fn an_apply_edits_past_a_million_steps_or_many_makes_is_read() {
 
 #[test]
 fn a_reversal_refuses_its_own_builders_dispatch_and_lets_another_builders_through() {
-    // 449 arbiter fix: 449 T302's builder was refused over 451's builder's put-back on a file it never touched
+    // A reversal holds only the builder who made it: another builder never touched the file.
     let root = clone_at("reversal-dispatch");
     std::fs::write(
         root.join(".git/arbiter-owed.json"),
@@ -899,7 +897,7 @@ fn a_reversal_refuses_its_own_builders_dispatch_and_lets_another_builders_throug
     assert!(dispatch(&mut json!({}), &own).contains("reversal:/f"));
 }
 
-// One round of `modal-form` on the barracks pop-up as it ran on 2026-11-25: dispatched, launched and returned with `reply`.
+// One round of `modal-form` on the barracks pop-up: dispatched, launched and returned with `reply`.
 fn barracks_round(state: &mut Value, root: &Path, tid: &str, reply: &str) -> String {
     let mut ask = req(
         tid,
@@ -910,7 +908,7 @@ fn barracks_round(state: &mut Value, root: &Path, tid: &str, reply: &str) -> Str
     ask.manifest = "/tmp/l7r-check/modal-sheet-barracks-modal-form/MANIFEST.md";
     let said = dispatch(state, &ask);
     if said.is_empty() {
-        // what the dispatch counted, kept for the test: its return prunes it from a rounded row (451 T387)
+        // What the dispatch counted, kept for the test: its return prunes it from a rounded row.
         state["counted_at_dispatch"][tid] = state["dispatches"][tid]["counted"].clone();
         launched(state, tid, &format!("ag-{tid}"), true, "", None);
         returned(state, &format!("ag-{tid}"), reply, None);
@@ -921,9 +919,8 @@ fn barracks_round(state: &mut Value, root: &Path, tid: &str, reply: &str) -> Str
 
 #[test]
 fn a_session_s_own_fixes_between_rounds_count_the_next_round() {
-    // 451 T227's second case, 2026-11-25: modal-form ran three rounds on sheet/barracks in four minutes and none was held - the
-    // first round's EDIT was applied inside a longer sentence and the session added, then took out, a Guesses bullet by hand, and
-    // each round read its unread sentences as a first look; a first look is text OTHER checks' EDITs added (374 wave 120)
+    // The first round's EDIT is applied inside a longer sentence, and the session adds, then takes out, a Guesses bullet by hand. The
+    // later rounds read that text for the first time, yet they are repeats: a first look is text that other checks' EDITs added.
     let root = clone_at("barracks");
     let modal = root.join("l7r/diagram/interactive/assets/modals/sheet/barracks.md");
     std::fs::create_dir_all(modal.parent().unwrap()).unwrap();

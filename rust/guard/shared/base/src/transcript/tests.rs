@@ -63,8 +63,7 @@ fn answers_to_asked_questions_count_and_declines_do_not() {
     );
 }
 
-// 494 T91: one record is asked whether the GM wrote it - a typed prompt, a message queued while the session worked, an answer.
-// GUARD_EDIT_OK: feature 494 T91 - adding an operation, one record asked whether the GM wrote it
+// One record is asked whether the GM wrote it: a typed prompt, a message queued while the session worked, an answer.
 #[test]
 fn one_record_says_whether_the_gm_wrote_it() {
     let answer = |text: &str| json!({"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "q1", "content": text}]}});

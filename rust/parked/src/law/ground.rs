@@ -1,9 +1,6 @@
-// The ground half of the lane law (feature 444 T30): what a run keeps whatever lanes are drawn beside it - no kink or hook the
-// ground does not force, no foul of a farmhouse, another household's yard or garden, a building's box or a fixture, nothing the
-// overlap matrix forbids under it, no field, dry plot or marsh crossed, no building's wall crossed, and no crossing fault
-// (`settle/lawful.py` `Lawful.ground_fault`, `on_lawful_ground`, `blocked`; `forced.py` `forced_turn`; `law/shape.py`
-// `hooked`, `hook_faults`, `kink_faults`; `settle/shapes.py` `fouled_segment`, `theirs`; `fabric.py` `house_hit`;
-// `law/ends.py` `over_a_fixture`; `corridors.py` `through_a_building`, `GroundIndex.open_ground`).
+// The ground half of the lane law: what a run keeps whatever lanes are drawn beside it - no kink or hook the ground does not
+// force, no foul of a farmhouse, another household's yard or garden, a building's box or a fixture, nothing the overlap matrix
+// forbids under it, no field, dry plot or marsh crossed, no building's wall crossed, and no crossing fault.
 //
 // Research:
 //     bends like a path - research/questions/0081-village-lanes.drawing.html: no kink or hook
@@ -74,7 +71,8 @@ pub fn hooked(p: &[Pt]) -> Vec<i8> {
         .collect()
 }
 
-// A house as the fouls read it: its turned quad, its center and the reach within which a tread may meet it.
+// A house as the fouls read it: its turned quad, its center, and half its diagonal, which with the half-tread and the wall's setback
+// is as far off as a run can foul it.
 pub struct House {
     // Its quad.
     pub quad: Vec<Pt>,
@@ -181,7 +179,7 @@ const GRID_FT: f64 = 64.0;
 const GRID_PAD_FT: f64 = 1e-6;
 
 // Boxes filed in every 64 ft cell they cover, built once: a segment asks only the boxes of the cells its own box overlaps, so a
-// box it can meet is always among them (the audit at T30's landing: the outlines and the buildings walked whole per run).
+// box it can meet is always among them and the rest of the map is never walked.
 //
 // Research:
 //     the law's box grid - NONE: plumbing, the water index's 64 ft cells
@@ -275,7 +273,7 @@ impl LawGround {
         self.blocked(before, after, width, tests)
     }
 
-    // The run's kinks and hooks the ground does not force.
+    // Does the run kink or hook where the ground does not force it?
     pub fn bends(&self, p: &[Pt], width: f64, tests: &mut Counts) -> bool {
         let n = p.len();
         let hook = hooked(p).into_iter().any(|e| {

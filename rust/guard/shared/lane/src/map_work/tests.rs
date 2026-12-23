@@ -1,5 +1,4 @@
-// The map-work switch (477 T697): `off` only where the clone's record says so; the map crates named; the skip line names the switch.
-// GUARD_EDIT_OK: feature 477 T697 - the map-work reader's tests
+// The map-work switch: `off` only where the clone's record says so; the map crates named; the skip line names the switch.
 
 use super::{is_map_crate, off_at, skipped, MAP_CRATES};
 use l7r_base::tempdir::TempDir;

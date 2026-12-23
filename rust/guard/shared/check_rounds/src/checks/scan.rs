@@ -1,29 +1,20 @@
-// The Bash hooks' prefilters' read of the plan holds (feature 451 T508), `plan-holds.json` since 502 T44 took them out of the
-// 10 MB `checks-open.json`, the file the figures below are of: whether it holds one key, asked on every
-// Bash call by record-edit-hooks (`"plan_holds":` with a non-empty object after it) and checks-hooks (`"plan_snaps"` anywhere).
+// Whether the plan holds' file (`plan-holds.json`, `store::HOLDS`) holds one key, for two prefilters that run on every Bash call:
+// record-edit-hooks asks whether `"plan_holds":` has a non-empty object after it, checks-hooks whether `"plan_snaps"` stands anywhere.
 //
-// WHY A STREAM AND NOT A STRING: each prefilter read the whole 2.6 MB state into one string to find one key - 2.7 ms and 641 page
-// faults - and record-edit-hooks then searched it with `split_once` (1.9 ms where `contains` takes 0.25 on the same bytes): 4.8 ms of
-// a 7.1 ms `PreToolUse` and 2.7 of a 4.7 ms `PostToolUse` on every Bash call, measured 2026-11-27
-// (`docs/records/measurements/2026-11-27/t507-part-cost/results.md`). The file is now read [`CHUNK`] bytes at a time into one reused buffer
-// and the key found by `memchr`'s `memmem` over the bytes. Priced against the other two routes on the same arms
-// (`docs/records/measurements/2026-11-27/t508-prefilter-stream/results.md`), this saved the most outside a hold, the case of nearly every
-// Bash call. The key is searched in the WHOLE file, never a prefix: the writer sorts the top-level keys, so `plan_holds` and
-// `plan_snaps` sit after `dispatches`, the bulk of the file (byte 1,999,829 of 2,618,222 on 2026-11-27), and a key's place moves
-// with every other key's size.
+// The file is read [`CHUNK`] bytes at a time into one reused buffer and the key searched for in the bytes, so that the cost stays small
+// however large the held texts grow: a file of a few megabytes, read whole into a string, took more than half of each hook's time. The
+// whole file is searched, never a prefix, since the key's place moves with the size of what stands before it.
 //
-// THE ANSWER IS THE WHOLE-STRING READ'S on every file: the first `"plan_holds":` is the one tested, what follows it is trimmed as
-// `str::trim_start` trims, and every byte is checked to be UTF-8 as it is read, since `read_to_string` failed (no hold, no snapshot)
-// on a file with one bad byte anywhere. So the read stops early only on a no; a yes reads on to the end to check the rest. Not
-// checking it was measured to change an outcome: on a state with a bad byte, checks-hooks' `handle` then ran and wrote its empty
-// reading over the file (451 T508, `t508-nonutf8.txt`).
+// The answer is the one a read of the whole file as text would give. A file with one bad byte anywhere holds nothing, since a caller told
+// yes would load it as empty and could write that empty reading over it. So every byte read is checked to be UTF-8: a no may stop the
+// read early, but a yes reads on to the end to check the rest.
 
 use std::io::Read;
 use std::path::Path;
 
 use memchr::memmem::Finder;
 
-// The bytes read at a time: a GUESS knob (451 T508), small enough to stay in cache, large enough that the read calls are few.
+// The bytes read at a time: a guess, small enough to stay in cache, large enough that the read calls are few.
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.state_read_chunk
 pub const CHUNK: usize = 64 * 1024;
 
@@ -82,7 +73,7 @@ pub fn after_first(r: &mut dyn Read, needle: &[u8], chunk: usize, decide: &Decid
         if n < chunk {
             return false;
         }
-        // the last `keep` bytes may open the key: a key cut by the chunk's edge is found whole on the next read
+        // The last `keep` bytes may open the key: a key cut by the chunk's edge is found whole on the next read.
         buf.drain(..buf.len() - keep.min(buf.len()));
     }
 }
@@ -141,7 +132,7 @@ fn rest_utf8(r: &mut dyn Read, mut buf: Vec<u8>, chunk: usize, utf8: &mut Utf8) 
     }
 }
 
-// After `"plan_holds":`, a non-empty object, as `hm_checks._handle` asks (the key stays, empty, after every hold).
+// After `"plan_holds":`, a non-empty object; the key stays, empty, once the last hold has ended.
 #[must_use]
 pub fn held_after(rest: &str, end: bool) -> Option<bool> {
     let r = rest.trim_start();
@@ -158,7 +149,7 @@ pub fn held_after(rest: &str, end: bool) -> Option<bool> {
     Some(!inner.starts_with('}'))
 }
 
-// The snapshot prefilter's ask: the key alone.
+// What the snapshot prefilter asks of the text after its key: nothing, the key alone answers.
 #[expect(
     clippy::unnecessary_wraps,
     reason = "a `Decide`, whose answer is an Option"
@@ -167,14 +158,14 @@ fn found(_: &str, _: bool) -> Option<bool> {
     Some(true)
 }
 
-// Whether a plan review holds text in the state at `path`: its first `"plan_holds":` a non-empty object.
+// Whether a plan review holds text in the holds' file at `path`: its first `"plan_holds":` a non-empty object.
 #[must_use]
 pub fn holds(path: &Path) -> bool {
     std::fs::File::open(path)
         .is_ok_and(|mut f| after_first(&mut f, b"\"plan_holds\":", CHUNK, &held_after))
 }
 
-// Whether the state at `path` holds a plan snapshot: `"plan_snaps"` anywhere in it.
+// Whether the holds' file at `path` keeps a plan snapshot: `"plan_snaps"` anywhere in it.
 #[must_use]
 pub fn snaps(path: &Path) -> bool {
     std::fs::File::open(path)

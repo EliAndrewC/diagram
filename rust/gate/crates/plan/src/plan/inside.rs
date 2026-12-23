@@ -1,10 +1,9 @@
-// A TASK BUILT INSIDE ANOTHER TASK'S SECTION (feature 451 T307 part 2). A filed task whose work a builder did inside another task's
-// reviewed section - T393 in T391, T398 in T394, T366 in T359, T395 and half of T297 in T313, T410 in T308 (2026-11-26/27) - had no
-// way out: its plan stub stood unfilled, so its tick was refused (no review, no Approach block), and `make task-withdraw` refused it
-// for its carried code. Its way out: the host's section says so in a line of its own, `Built here: T<n> - <what>`, which `make decide`
-// holds to an open box with an unfilled stub ([`lint`](super::lint)'s `BuiltHere`) and the host's plan review therefore reads and
-// rules on; and a landing of both (or of the task alone, its host already ticked) ticks it with ` built inside T<host>` appended to its
-// box, its stub removed - the tick's own work, `l7r_gate_task_tick::tick`, which asks [`built_inside`] here.
+// A TASK BUILT INSIDE ANOTHER TASK'S SECTION: a filed task whose work a builder did inside another task's reviewed section. Its own plan
+// stub stands unfilled, so its tick would be refused (no review, no Approach block), and `make task-withdraw` refuses it for its
+// carried code. Its way out: the host's section says so in a line of its own, `Built here: T<n> - <what>`, which `make decide` holds to
+// an open box with an unfilled stub ([`lint`](super::lint)'s `BuiltHere`) and which the host's plan review therefore reads and rules on.
+// A landing of both (or of the task alone, its host already ticked) then ticks it with ` built inside T<host>` appended to its box, its
+// stub removed - the tick's own work, `l7r_gate_task_tick::tick`, which asks [`built_inside`] here.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -19,10 +18,9 @@ use super::template::without_stub;
 // Each `Built here:` line of a section ([`l7r_base::plan_text::built_here`], the form's one reading).
 pub(super) use l7r_base::plan_text::built_here as named;
 
-// Each `Built here: T<n> - ` of `section` that stands where no tick reads it - mid-line, or indented - outside a code span: (its span
-// to its line's end, the task it names, the words from it to there). WHY (477 T466): 477 T424's section named T437 mid-line ("... no
-// hand-in. Built here: T437 - the left count, filed by ..."), its hand-in no `make builder-done ALSO=`, so T437's tick found no host
-// ([`built_inside`]) and was refused for its unfilled stub; `make decide` names the own-line form instead.
+// Each `Built here: T<n> - ` of `section` that stands where no tick reads it - mid-line, or indented - outside a code span: (its span to
+// its line's end, the task it names, the words from it to there). Written so, the line leaves the named task's tick no host
+// ([`built_inside`]), and the tick is refused for the task's unfilled stub, so `make decide` asks for the own-line form.
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.built_here_stands`
 pub(super) fn mid_line(section: &str) -> Vec<((usize, usize), String, String)> {
     static AT: LazyLock<Regex> =
@@ -80,9 +78,9 @@ pub struct Host {
 }
 
 // The task whose section in `dir`'s plan.md - or plan-done.md, where its tick archived it before this task's - names `task` in a
-// `Built here:` line; None where no section does. A task's own section naming itself is no host. The first found: plan.md's
-// sections in id order, then plan-done.md's. Where none does, the task a hand-in carried under `make builder-done ALSO=` naming it
-// ([`carried_by`], 477 T455), its `what` [`ALSO`], its verdict its own section's (not CLEAR where it has none).
+// `Built here:` line. A task's own section naming itself is no host. The first found: plan.md's sections in id order, then
+// plan-done.md's. Where no section names it, the task whose hand-in carried it under `make builder-done ALSO=` ([`carried_by`]), its
+// `what` [`ALSO`], its verdict its own section's (not CLEAR where it has none); None where no hand-in did either.
 #[must_use]
 pub fn built_inside(dir: &Path, task: &str) -> Option<Host> {
     let by_line = |host: &str, section: &str| {
@@ -94,7 +92,7 @@ pub fn built_inside(dir: &Path, task: &str) -> Option<Host> {
     if let Some(host) = hosted(dir, by_line) {
         return Some(host);
     }
-    // 477 T455: no `Built here:` line, the hand-in that built it under `make builder-done ALSO=` names its carrier
+    // no `Built here:` line: the hand-in that built it under `make builder-done ALSO=` names its carrier
     let carrier = carried_by(dir, task)?;
     let by_also = |host: &str, _: &str| (host == carrier).then(|| ALSO.to_owned());
     Some(hosted(dir, by_also).unwrap_or(Host {
@@ -106,8 +104,8 @@ pub fn built_inside(dir: &Path, task: &str) -> Option<Host> {
 }
 
 // The tasks `host`'s section in `dir`'s open plan names as built inside it, in its order, where that section carries a current CLEAR
-// verdict; none where it does not, or no such section stands. Its hand-in ticks them with it (494 T79, the land crate's
-// `hand_in/section_built.rs`), as it does those `make builder-done ALSO=` names.
+// verdict; none where it does not, or no such section stands. Its hand-in ticks them with it (the
+// `land_hand_in` crate's `hand_in/section_built.rs`), as it does those `make builder-done ALSO=` names.
 #[must_use]
 pub fn builds(dir: &Path, host: &str) -> Vec<String> {
     let by_host = |h: &str, section: &str| (h == host).then(|| section.to_owned());
@@ -135,7 +133,7 @@ fn hosted(dir: &Path, pick: impl Fn(&str, &str) -> Option<String>) -> Option<Hos
             let Some(what) = pick(&host, &section) else {
                 continue;
             };
-            // an archived host's verdict may stand in the review's parts (462 T545), read for that host alone
+            // an archived host's verdict may stand in the review's parts, read for that host alone
             let merged;
             let review = if archived {
                 merged = l7r_records::features::archive::review(
@@ -159,11 +157,10 @@ fn hosted(dir: &Path, pick: impl Fn(&str, &str) -> Option<String>) -> Option<Hos
     None
 }
 
-// THE CARRIER OF A TASK BUILT UNDER `make builder-done ALSO=` (477 T455): the first task of the last `done` line of the pool's log
+// THE CARRIER OF A TASK BUILT UNDER `make builder-done ALSO=`: the first task of the last `done` line of the pool's log
 // (`l7r_base::names::POOL_LOG`, in the git common directory) whose `also` list names `task` of `dir`'s feature - bare, or as
-// `<feature>:T<n>` - its own task of that feature. WHY: ALSO writes its `Built here:` line in the commit alone, and 477 T436's
-// section named T441 and T442 only mid-line, so their ticks at promotion (check-2464, 2026-12-13) found no host and were refused
-// for their unfilled stubs, owed again at every promotion.
+// `<feature>:T<n>` - its own task of that feature. ALSO writes its `Built here:` line in the commit alone, so a host's section may hold
+// none, and the task's tick would then be refused for its unfilled stub.
 fn carried_by(dir: &Path, task: &str) -> Option<String> {
     also_lines(dir)
         .into_iter()
@@ -171,11 +168,11 @@ fn carried_by(dir: &Path, task: &str) -> Option<String> {
         .find_map(|(carrier, also)| also.iter().any(|t| t == task).then_some(carrier))
 }
 
-// THE TASKS `host`'S HAND-INS CARRIED UNDER `make builder-done ALSO=` (495 T73): each task of `dir`'s feature the `also` list of a
-// `done` line whose carrier ([`carried_by`]'s reading) is `host` names, in the log's order, once each. `make tick` of the host ticks
-// those still open after it: a procedure task's hand-in leaves its own box open for its close-out, and what it built with ALSO=
-// waits with it (the land crate's `hand_in/own_tick.rs`). WHY: 495 T68's hand-in on 2026-12-20 was refused for ALSO=T05, its tick
-// finding no host - the `done` line is written after the tick - and asking T05's own unfilled section; the session withdrew T05.
+// THE TASKS `host`'S HAND-INS CARRIED UNDER `make builder-done ALSO=`: each task of `dir`'s feature that the `also` list of a `done` line
+// names whose carrier ([`carried_by`]'s reading) is `host`, in the log's order, once each. `make tick` of the host ticks those still open
+// after it: a procedure task's hand-in leaves its own box open for its close-out, and what it built with ALSO= waits with it (the
+// `land_hand_in` crate's `hand_in/own_tick.rs`). They cannot be ticked at the hand-in: their tick asks for the host's close-out, which runs
+// only after it.
 #[must_use]
 pub fn carried(dir: &Path, host: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();

@@ -1,4 +1,4 @@
-// The resolver over seeded metadata, the gate's split told and its mends passed, and the real tree held (feature 497 T06).
+// The resolver over seeded metadata, the gate's split told and its mends passed, and the real tree held.
 
 use serde_json::{json, Value};
 
@@ -17,7 +17,7 @@ type Package<'a> = (
     Vec<Entry<'a>>,
 );
 
-// Seeded metadata: each package its directory (`None` an outside crate), proc macro, features and entries.
+// The packages as `cargo metadata` gives them.
 fn meta(pkgs: &[Package]) -> Value {
     let mut packages = Vec::new();
     let mut nodes = Vec::new();
@@ -54,7 +54,7 @@ fn plain<'a>(to: &'a str, features: &'a [&'a str]) -> Entry<'a> {
     (to, Value::Null, false, true, features, Value::Null, true)
 }
 
-// `aho` as 489 T47 found it: `gate` names it with `default`, `lane` reaches it through `rx`'s optional dependency by name.
+// One outside library in two sets: `gate` names `aho` with `default`, `lane` reaches it through `rx`'s optional dependency by name.
 fn aho(gate_aho: Entry) -> Vec<Pkg> {
     let rx_aho = ("aho", Value::Null, true, false, &[][..], Value::Null, true);
     let m = meta(&[

@@ -1,17 +1,14 @@
-// A TRANSCRIPT'S FACTS KEPT BY ITS GROWTH (477 T373; the GM 2026-12-10, 477 request.md: "an index that we consult ... check only
-// the still open features and new features since the last time"): a session's transcript is append-only, so a reading that folds its
-// lines in order into a few facts keeps them, with the offset folded to, and each later reading folds only the bytes appended
-// since. WHY: after 477 T371 the pool-idle Stop with a tree free still read the coordinator's transcript backward every Stop - the
-// newest launches (`launched::newest` 347M) and each asked agent's last word (`set_down_hooks::last_words` 223M) of a
-// 1.93G-instruction Stop (callgrind 2026-12-10).
+// A transcript's facts kept by its growth: a session's transcript is append-only, so a reading that folds its lines in order into a few
+// facts keeps them, with the offset folded to, and each later reading folds only the bytes appended since. Without this, a guard that
+// runs at every Stop would read hundreds of megabytes each time, even from the end.
 //
-// The facts are kept in the session's own directory beside its transcript (`<session>/`, where `subagents` and the
-// `engine-freeze-settled` of 477 T303 live), and only where that directory stands: a reading of a transcript with none (an
-// agent's own) keeps its facts for the process alone. Within a process they are kept in memory too, so the Stop's several asks
-// read the kept file once. A rewrite is read afresh as `lane_log::kept` reads one (another inode, shorter than the kept offset, or
-// its last kept bytes changed), as is a missing, torn or foreign file; a last line with no `\n` yet is folded into the answer and
-// never kept, so its whole line is folded once it ends.
-// GUARD_EDIT_OK: 477 T373 - a slow guard: a new operation, a transcript's facts folded over its appended bytes
+// The facts are kept in the session's own directory beside its transcript (`<session>/`, where its `subagents` are), and only where that
+// directory stands: a reading of a transcript with none (an agent's own) keeps its facts for the process alone. Within a process they
+// are kept in memory too, so that several readings in one Stop read the kept file once.
+//
+// A transcript that was rewritten (another inode, shorter than the kept offset, or its last kept bytes changed) is read afresh, as it is
+// where the kept file is missing, torn or foreign. A last line with no `\n` yet is folded into the answer and never kept, so its whole
+// line is folded once it ends.
 
 use std::any::Any;
 use std::cell::RefCell;
@@ -24,9 +21,8 @@ use std::path::{Path, PathBuf};
 use crate::kept_file::fnv;
 use crate::kept_file::tail_of;
 
-// The bytes folded a step: the whole first reading of a 788 MB transcript is never held at once.
-// PROCESS: GUESS - as `transcript::backward`'s step, it serves the GM's bar of "a fraction of a second in total" a hook (477
-// request.md), which no ident holds yet
+// The bytes folded a step, so that the whole first reading of a transcript of hundreds of megabytes is never held at once.
+// PROCESS: GUESS - as `transcript::backward`'s step, it serves the bar of a fraction of a second in total for a hook, which no ident holds yet
 const CHUNK: usize = 1 << 20;
 
 // The facts a reading folds and keeps: written as lines and read back from them.
@@ -53,12 +49,13 @@ struct Entry<F> {
 }
 
 thread_local! {
-    // Each kept file's facts as this process last folded them, by the kept file's path.
+    // Each kept file's facts as this process last folded them, by the kept file's path, or by one made from the transcript's where none
+    // is kept.
     // PROCESS: NONE (a process's own memory of what it read)
     static MEMO: RefCell<HashMap<PathBuf, Box<dyn Any>>> = RefCell::new(HashMap::new());
 }
 
-// Where `transcript`'s facts named `name` are kept: in its session's directory, or None where that stands not.
+// Where `transcript`'s facts named `name` are kept: in its session's directory, or None where there is no such directory.
 #[must_use]
 pub fn kept_at(transcript: &Path, name: &str) -> Option<PathBuf> {
     let dir = transcript.with_extension("");
@@ -196,8 +193,8 @@ fn write_kept<F: Kept>(at: &Path, stamp: &str, entry: &Entry<F>) {
     let _ = std::fs::write(&scratch, text).and_then(|()| std::fs::rename(&scratch, at));
 }
 
-// A search for `what`, built once a fold: a fold's test of a line before it is read as text, so a line naming nothing it reads
-// costs no UTF-8 check and no searcher built again (the first fold of a 788 MB transcript tests every line).
+// A search for `what`, built once a fold: a fold tests a line with it before reading the line as text, so a line naming nothing the fold
+// reads costs no UTF-8 check and no searcher built again. The first fold of a long transcript tests every line.
 #[must_use]
 pub fn finder(what: &[u8]) -> memchr::memmem::Finder<'_> {
     memchr::memmem::Finder::new(what)

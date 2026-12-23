@@ -1,15 +1,13 @@
-// WHICH WAITING HAND-INS `origin/main` ALREADY HOLDS, ASKED IN TWO SPAWNS (feature 477 T249). What the lane holds ([`super::holds`])
-// and the heartbeat's stall ([`super::heartbeat::stall_in`]) each asked `git merge-base --is-ancestor <commit> origin/main` once a
-// waiting hand-in: 576 spawns, 20.9 s of a 44 s pool-idle Stop on 2026-12-09 (the GM saw the Stop pass 45 s). Here the same
-// question is asked of them all at once, kept in the Stop's one reading ([`super::Reading::on_main`]):
+// Which commits (the waiting hand-ins', an open batch's changes) a ref already holds, asked in two spawns however many they are:
+// asked by one `git merge-base --is-ancestor` a commit, hundreds of waiting hand-ins took up half of a pool-idle Stop. The waiting
+// hand-ins' answers are kept in the Stop's one reading ([`super::Reading::on_main`], [`super::Reading::on_develop`]):
 //
-// - `git cat-file --batch-check` resolves each commit as written to its object, and says which are missing or no commit - a commit
-//   `merge-base` could not read is not held, as before;
+// - `git cat-file --batch-check` resolves each commit as written to its object, and says which are missing or no commit: one of
+//   those is not held;
 // - `git rev-list --stdin ^<main>` lists every commit the resolved ones reach that main does not: a commit is main's ancestor
 //   exactly when it is not listed (it reaches itself). One walk, from the hand-ins down to main, for all of them.
 //
-// A git that cannot be started or fails holds none, as a failed `merge-base` held none.
-// GUARD_EDIT_OK: feature 477 T249 - the Stop's ancestry questions asked in two spawns, not one a waiting hand-in
+// A git that cannot be started or fails holds none.
 
 use std::collections::HashSet;
 use std::path::Path;

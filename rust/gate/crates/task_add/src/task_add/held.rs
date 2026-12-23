@@ -1,16 +1,13 @@
-// A FILING FROM A TREE WHOSE HAND-IN KEEPS IT OFF `staging` (feature 464 T173). A builder files what it finds from its own tree
-// (451 T289) and its hand-in carries the box - onto `staging` for a fix, a closing half or a measurement. Two kinds' hand-ins do not:
-// a FIX-UP hands in ONE commit onto its batch's ref (`refs/l7r/batch/<id>`, `land/hand_in/fixup.rs`), which reaches main only with
-// the batch and is dropped with a batch ended as superseded (464 T175); a BUILD HALF at `hand-in-base` `staged` is kept off
-// `staging` on its own tree's HEAD (`land/hand_in/staged.rs`) until its closing half builds on it. On 2026-12-01 464 T163's build
-// half reported "filed as T164" and repair r84's fix-up "filed as T165": neither reached `staging`, `develop` or main, the
-// reservation file held both ids, the lane filed T166 onward, and each was refiled by hand (T171, T172).
+// A FILING FROM A TREE WHOSE HAND-IN KEEPS IT OFF `staging`. A builder files what it finds from its own tree, and most hand-ins carry
+// the box onto `staging`. Two kinds do not. A FIX-UP hands in one commit onto its batch's ref, which reaches main only with the batch
+// and is dropped with a batch that ends as superseded. A BUILD HALF, at `hand-in-base` `staged`, stays on its own tree's HEAD until
+// its closing half builds on it. A box filed in either would be reported as filed while no other tree could see it, and its id would
+// be lost to the next filings.
 //
-// So `make task-add` in a held pool tree whose last brief names either kind is refused before the id is read - nothing written,
-// no id reserved - naming the filing from the coordinator's tree, which the builder's report carries as a `NOT filed:` candidate
-// (its format's own line) for the session to file. Chosen over filing the box onto `staging` from the tree (as a released tree's is, [`super::released`]):
-// the box would stay in the tree's work too, so its hand-in would carry a second copy of the line, and a commit made in the tree would
-// change what a fix-up's ONE commit or a build half's handout holds.
+// So `make task-add` there is refused before the id is read, and the builder's report carries the task as a `NOT filed:` candidate for
+// the session to file from the coordinator's tree. The box is not filed onto `staging` from the tree, as a released tree's is
+// ([`super::released`]): it would stay in the tree's work as well, so its hand-in would carry the line a second time, and a commit
+// made there would change what the fix-up's one commit or the build half's handout holds.
 
 use std::path::Path;
 
@@ -20,12 +17,13 @@ use l7r_queue::builder_queue::repairs::FIXUP;
 
 use crate::{reply, Reply};
 
-// The kind a build half's brief names (`builder_brief.rs`; `land/hand_in/staged.rs` reads the same word).
+// The kind a build half's brief names. The brief (`rust/gate/crates/task_brief/src/builder_brief.rs`) and the hand-in
+// (`rust/gate/crates/land_hand_in/src/hand_in/staged.rs`) spell the word for themselves, so a change of it is made in all three.
 const BUILD_HALF: &str = "build-half";
 
-// The refusal, before anything is written, where `root` is a held pool tree briefed as a fix-up, or as a build half at `staged`.
+// The refusal, before anything is written, of a filing in a held tree whose brief is of one of the two kinds.
 pub(super) fn refusal(root: &Path, number: &str, title: &str) -> Option<Reply> {
-    // a git that did not start is no answer that this is no held tree (462 T640)
+    // a git that did not start has not said that this is no held tree, so the filing is refused
     let p = match crate::builder_tree::pool(root) {
         Ok(p) => p,
         Err(no) => return no.refusal("task-add"),

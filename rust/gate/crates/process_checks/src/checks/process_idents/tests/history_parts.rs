@@ -1,4 +1,4 @@
-// A process ident's history in parts (477 T695): history.md rolled over at the md-size bar, its oldest entries whole in
+// A process ident's history in parts: history.md rolled over at the size bar for a document, its oldest entries whole in
 // `history/<nn>.md`, and every reader of the history reading the parts and history.md as one text.
 
 use super::super::DIR;

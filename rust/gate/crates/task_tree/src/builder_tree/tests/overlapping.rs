@@ -1,6 +1,6 @@
-// THE OVERLAP AT A HANDOUT (451 T408, 470 T30, T35; `overlap.rs`), asked of the take itself: the notice naming each held tree a
-// task's queue entry, task line or brief's crates meet. `task_brief`'s `builder_queue/tests.rs` holds the same cases beside the
-// queue's own.
+// The overlap at a handout (`overlap.rs`), asked of the take itself: the notice naming each held tree whose paths, read from its
+// queue entry, its task lines or its brief's crates, meet those of the task handed out. `task_brief`'s `builder_queue/tests.rs`
+// holds the same cases beside the queue's own.
 
 use std::path::PathBuf;
 
@@ -11,7 +11,7 @@ use crate::world::{common_of, env, layout_world, words};
 
 const QUEUE: &str = "# the order\nT01 fix crates=rust/guard files=-\nT02 fix files=rust/guard/src/lib.rs\nT03 fix files=docs/a.md waits=T05\nT05 measurement measures=2 files=- waits=GM\nT08 fix files=docs/b.md\n";
 
-// An open GM question naming T01 and T05, row 0 of 9001's `gm-review.jsonl` (468 T90: a `waits=GM` holds only while one does).
+// An open question to the GM naming T01 and T05, row 0 of 9001's `gm-review.jsonl`: a `waits=GM` holds only while one does.
 const ASKED: &str =
     "{\"kind\": \"question\", \"status\": \"kept\", \"question\": \"may T01 and T05 go?\"}\n";
 
@@ -34,9 +34,9 @@ fn queued(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, Env, PathBuf) {
     (dir, root, e, tree)
 }
 
-// 451 T408: a tree handed out by hand - `make builder-tree`, or `make builder-brief T=<a task picked by hand>` through it -
-// names on stderr each task in flight its queue entry overlaps, a notice and never a refusal; nothing where it overlaps none or
-// the task has no entry.
+// A tree handed out by hand, by `make builder-tree` or by `make builder-brief T=<a task picked by hand>` through it, names on
+// stderr each task in flight that its queue entry overlaps. It is a notice and never a refusal; nothing is said where the entry
+// overlaps none.
 #[test]
 fn a_handout_by_hand_names_the_tasks_in_flight_its_entry_overlaps() {
     let (dir, root, mut e, held) = queued("queue-take-overlap");
@@ -65,12 +65,12 @@ fn a_handout_by_hand_names_the_tasks_in_flight_its_entry_overlaps() {
     drop(dir);
 }
 
-// 470 T30: the notice reads every held tree by the paths `policy::held` reads (470 T27) - a task no queue line names by its box line's
-// paths, a held tree no entry in flight names by its tasks' lines' - so an unlisted task briefed by hand beside a held tree says so.
+// The notice reads every tree by the paths that `policy::held` reads: a task no queue line names by its box line's, and a held tree
+// no entry in flight names by its tasks' lines. So an unlisted task briefed by hand beside a held tree says so.
 #[test]
 fn a_handout_by_hand_names_the_held_trees_its_task_line_overlaps() {
     let (dir, root, mut e, held) = queued("queue-take-unlisted");
-    // five builders: the count bounds the trees held (470 T66)
+    // five builders, since the count bounds the trees held
     (e.cap, e.builders) = (5, 5);
     let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
     put(
@@ -108,8 +108,8 @@ fn a_handout_by_hand_names_the_held_trees_its_task_line_overlaps() {
     drop(dir);
 }
 
-// 470 T35: a held tree whose task lines name no path is read by its brief's crates, kept on its registry entry, as the ranking
-// reads it (`policy::held`).
+// A held tree whose task lines name no path is read by its brief's crates, kept on its registry entry, as the ranking reads it
+// (`policy::held`).
 #[test]
 fn a_handout_by_hand_names_a_held_tree_its_brief_s_crates_overlap() {
     let (dir, root, mut e, _held) = queued("queue-take-brief-crates");

@@ -1,29 +1,29 @@
-// CLIPPY'S FUNCTION-LENGTH BAR, ASKED IN A BUILDER'S TREE WITH NO COMPILE (477 T677): `l7r-gate rust fn-length --base <rev>`, a
-// step of `make builder-checks` on a `code` delta. Every workspace denies clippy's `too_many_lines` (its default bar, 100 lines, no
-// `clippy.toml` raising it), but a builder's first tier runs no lint (464 T153), and `make lint-fix` has no machine fix for it: over
-// the lane's first attempts of 2026-12-14..17 it was left after the lint-fix in 10 of 30 lint reds (lane-484 485 490 531 534 539 542
-// 559 560 562), 101 to 157 lines, the only lint left in 6, each a fix-up builder's split
-// (`docs/records/measurements/2026-12-16/477-t672-first-attempt-reds/results.md`). This asks it before the hand-in, where the split
-// is the builder's own.
+// Clippy's bar on a function's length, asked in a builder's tree with no compile: `l7r-gate rust fn-length --base <rev>`, a step of
+// `make builder-checks` where the change is more than comments. Every workspace denies clippy's `too_many_lines` (at its default bar of
+// 100 lines), but a builder's checks run no lint, and `make lint-fix` has no machine fix for it. So this asks it before the hand-in,
+// where the split is still the builder's own to make; later it would fall to a fix-up builder who does not know the code.
 //
-// What it counts is clippy's count (`clippy_lints/src/functions/too_many_lines.rs`), its text rule ported line for line: the body
-// between its braces, a line counted where any code stands outside a `//` or `/* */` comment, so a blank or comment-only line is
-// not. Which functions, and where their bodies stand, is read from the file with its strings, chars and comments blanked
-// (`kept::blanked`): `fn <name>` with a `{` body, nested functions each their own and inside their outer one's count, a closure
-// never (clippy leaves it to its outer function). Judged: each function holding a line the delta since the merge base changed, or
-// every one of a file new to git (`kept::changed_lines`), read from the held tree's own start where the pool records one
-// (`comments::own_start`, 485 T69). Left alone: a function under `#[allow(clippy::too_many_lines` or `#[expect(...` in its
-// attributes (alone or in a list, over lines), a file whose inner attribute (`#![allow(` or `#![expect(`) names it, and a file of
-// no crate (`in_crate`: `rust/parked/`, which nothing compiles). Label: the algorithmically easier route, a text scan, not the
-// compiler's: what it can miss is an allow on an enclosing `impl` or `mod` (judged, so it errs toward refusing), and a function
-// written inside a `macro_rules!` with a literal name (counted, where clippy skips an expansion). `--all` judges every function of
-// every tracked `.rs` file under `rust/`: on develop of 2026-12-16 it found none past the bar, the workspace's lint green.
+// What it counts is clippy's count (`clippy_lints/src/functions/too_many_lines.rs`), whose rule over the text is copied line for line:
+// the body between its braces, a line counted where any code stands outside a `//` or `/* */` comment, so that a blank or
+// comment-only line is not. Which functions there are, and where their bodies stand, is read from the file with its strings, chars and
+// comments blanked (`kept::blanked`): `fn <name>` with a `{` body, a nested function on its own and also inside its outer one's
+// count, a closure never (clippy leaves it to its outer function).
 //
-// ONCE REFUSED, A LOWER BAR (497 T37, `fn_length/split.rs`): the tree remembers each function refused here or past the bar where the
-// tree started, and it, and each one split from it, is refused again past [`split::LOWER`] unless a comment directly above it states
-// why it is one step ([`split::ONE_STEP`]). `--held` is the same ask for `make lint-fix` and `make crate-checks`, a fix-up builder's
-// checks: it reads the delta from the held tree's own start, and judges nothing in a tree no builder holds, so the lane's lint head
-// start, which runs `make lint-fix` in the lane's tree, is answered as before.
+// Judged is each function that holds a line changed since the merge base, or every one of a file new to git
+// (`kept::changed_lines`), read from the held tree's own start where the pool records one (`comments::own_start`). Left alone are a
+// function under `#[allow(clippy::too_many_lines` or `#[expect(...` in its attributes (alone or in a list, over lines), a file whose
+// inner attribute (`#![allow(` or `#![expect(`) names it, and a file of no crate (`in_crate`: `rust/parked/`, which nothing compiles).
+//
+// It scans the text and does not read it as the compiler does, so it can refuse what clippy passes: for example, it does not see an
+// allowance on an enclosing `impl` or `mod`, and it counts a function written in a `macro_rules!` with a literal name, where clippy
+// skips an expansion. `--all` judges every function of every tracked `.rs` file under `rust/`: where the workspace's lint is green,
+// anything it finds is such a difference.
+//
+// Once refused, a lower bar (`fn_length/split.rs`): the tree remembers each function refused here, or past the bar where the tree started.
+// It, and each one split from it, is refused again past [`split::LOWER`] unless a comment directly above it states why it is one step
+// ([`split::ONE_STEP`]). `--held` asks the same for `make lint-fix` and `make crate-checks`, a fix-up builder's checks. It reads the
+// delta from the held tree's own start, and judges nothing in a tree that no builder holds, so it never refuses the lane's own run of
+// `make lint-fix`, which is there only to apply the machine fixes.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -158,7 +158,7 @@ fn allowed(code: &[&str], above: &[usize]) -> bool {
     allows(&joined.split_whitespace().collect::<String>(), "#[")
 }
 
-// Does a comment of the lines `above` state why the function is one step (497 T37)?
+// Does a comment of the lines `above` state why the function is one step?
 fn one_step(raw: &[&str], above: &[usize]) -> bool {
     above
         .iter()

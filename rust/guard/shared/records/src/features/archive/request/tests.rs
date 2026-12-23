@@ -1,4 +1,4 @@
-// The request's cut (477 T294) over scratch feature directories. `GUARD_EDIT_OK`: 477 T294 the request split's own tests.
+// The request's cut over scratch feature directories.
 
 use super::*;
 use l7r_base::tempdir::TempDir;

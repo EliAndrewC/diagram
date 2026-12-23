@@ -1,4 +1,4 @@
-// The tree's admission's unit tests (feature 444 T30).
+// The tree's admission's unit tests.
 //
 // Research:
 //     the tree's tests - NONE: fixtures and assertions, deciding nothing about the place

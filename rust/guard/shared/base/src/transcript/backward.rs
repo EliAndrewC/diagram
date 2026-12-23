@@ -1,15 +1,13 @@
-// A TRANSCRIPT READ FROM ITS END (477 T288): a session's lines, last first, until its reader has what it asks. WHY: the coordinator's
-// transcript was 765 MB on 2026-12-09, and a plain pass over it took 0.7 to 3.5 s (`grep -c`, load 40) - three Stop guards each read
-// it whole for what its last turn, or an agent's last word, holds (pair-hooks 1.6-6.6 s, finished-run-hooks 1.5-22 s, wakeup-hooks
-// 0.7-2.6 s a Stop), against the GM's bar of "a fraction of a second in total" a hook (477 request.md, 2026-12-09).
-// GUARD_EDIT_OK: 477 T288 - a reader for the Stop guards' transcript reads, no decision changed
+// A transcript read from its end: a session's lines, last first, until its reader has what it asks. A long session's transcript is
+// hundreds of megabytes, and a pass over the whole of it takes seconds, where a hook has a fraction of a second; what a Stop guard asks
+// - the last turn, an agent's last word - stands near the end.
 
 use std::fs::File;
 use std::io::{self, Read as _, Seek as _, SeekFrom};
 use std::path::Path;
 
-// The bytes read a step, as `escalation_hooks::backward` reads them; a knob unmeasured at its own size, any size reading the same lines.
-// PROCESS: GUESS - it serves the GM's bar of "a fraction of a second in total" a hook (477 request.md), which no ident holds yet
+// The bytes read a step. Any size reads the same lines, and this one is unmeasured.
+// PROCESS: GUESS - it serves the bar of a fraction of a second in total for a hook, which no ident holds yet
 const CHUNK: u64 = 1 << 20;
 
 // `path`'s lines, last first and each without its newline (an empty one skipped), handed to `visit` until it answers true; the bytes
@@ -48,10 +46,9 @@ pub fn lines(path: &Path, visit: &mut dyn FnMut(&[u8]) -> bool) -> io::Result<u6
     Ok(size)
 }
 
-// GUARD_EDIT_OK: 477 T323 - the backward readers' floor, shared by the pool-idle lane-wait reading and the owed dispatch's
-// Whether `line` is an assistant's record stamped before `since` (`YYYY-MM-DDTHH:MM:SS`, a trailing `Z` or fraction past it
-// ignored): where a backward reader stops. An assistant's record alone, which is written when it is said - a queued notice can be
-// written after a later record, stamped with its enqueue (477 T299).
+// Whether `line` is an assistant's record stamped before `since` (`YYYY-MM-DDTHH:MM:SS`, a trailing `Z` or fraction past it ignored):
+// where a backward reader stops. Only an assistant's record counts, since it is written when it is said; a queued notice can be written
+// after a later record, stamped with the time it was queued.
 #[must_use]
 pub fn said_before(line: &str, since: &str) -> bool {
     const STAMP: &str = r#""timestamp":""#;

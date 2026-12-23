@@ -1,25 +1,19 @@
-// THE OWED LIST AND THE PROMISE RULINGS (feature 461 T143): the two files the promise rules ([`super::promise`]) read, and the
-// commands that write them - `make owe`, `make owed`, `make owed-done`, `make promise-ruled` - with the proof's replay,
-// `l7r-guard --escalation promise-scan <transcript> <YYYY-MM-DD>`.
+// The owed list and the promise rulings: the two files the promise rules ([`super::promise`]) read, and their commands - `make
+// owe`, `make owed`, `make owed-done`, `make wait-for`, `make promise-ruled` - with the replay that shows what the detection
+// reads in a transcript, `l7r-guard --escalation promise-scan <transcript> <YYYY-MM-DD>`.
 //
-// Both files are in the clone's COMMON GIT DIRECTORY, one JSON line a row, so writing one is no tracked write and works while a
-// landing's gate runs (the filings of 2026-11-28 17:37Z waited on T125's gate, which is what the list is for):
-// `l7r-owed.jsonl` - `utc`, `at` (its seconds), `note`, `when`, `state` (`open` or `done`), `reminded` (the seconds it was last
-// named by a held Stop), and once closed `done` and `done_note`; an item's id is its line number. `l7r-promises.jsonl` - `utc`,
-// `ruling`, `promise`, `named`.
+// Both files are in the clone's common git directory, one JSON line a row, so writing one is no tracked write and works while a
+// landing's gate runs, which is when items are owed: `l7r-owed.jsonl` - `utc`, `at` (its seconds), `note`, `when`, `state`
+// (`open` or `done`), `reminded` (the seconds it was last named by a held Stop), and once closed `done` and `done_note`; an
+// item's id is its line number. `l7r-promises.jsonl` - `utc`, `ruling`, `promise`, `named`.
 //
-// ONLY A DUE ITEM IS NAMED (468 T106, the GM 2026-12-03: "I'm seeing this pop up so much that I expect it will be costing us a
-// lot of tokens"): an item is due once its `when` is a date, `YYYY-MM-DD` with an optional `THH:MM`, at or past ([`due`]). A `when`
-// that names an event is the session's to act on when the event comes - the hook cannot see it - and `make owed` lists it; a Stop
-// never names it. Before 468 T106 every open item held a Stop hourly (a whole extra turn; 5,289 bytes for the nine open on
-// 2026-12-03) and three items' full text rode every prompt and task notification (1,185 bytes).
-// THE HOLD INTERVAL: a Stop is held over a due item only when it was written, or last named, [`HOLD_MINUTES`] or more ago - once
-// an item an interval, never every turn of a long wait. The prompt's line ([`note`]) names the due items, holding nothing, or is
-// one short count while none is due: a `UserPromptSubmit`'s output is read by the session, where a Stop's word holds the turn.
-// GUARD_EDIT_OK: feature 461 T143 - the promise check and the owed list, a new module of the escalation Stop hook
-// GUARD_EDIT_OK: feature 468 T106 - a Stop and a prompt name only a due owed item
-// GUARD_EDIT_OK: feature 468 T132 - a promise an open owed item already holds passes the Stop
-// GUARD_EDIT_OK: feature 468 T142 - a dated item is due by the GM's date, and one a running agent holds is not named
+// Only a due item is named, since naming every open item at each Stop and prompt costs a turn and its text each time. An item is
+// due once its `when` is a date, `YYYY-MM-DD` with an optional `THH:MM`, at or past ([`due`]), or a condition that holds
+// (`wait_for`). A `when` that names an event in words is the session's to act on when the event comes - the hook cannot see it -
+// and `make owed` lists it; a Stop never names it. A Stop is held over a due item only when it was written, or last named,
+// [`HOLD_MINUTES`] or more ago - once an item an interval, never every turn of a long wait. The prompt's line ([`note`]) names
+// the due items, holding nothing, or is one short count while none is due: a `UserPromptSubmit`'s output is read by the session,
+// where a Stop's word holds the turn.
 
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
@@ -31,25 +25,24 @@ use super::promise::{boundary, detect, landing, parts, promises, read, Hit, Part
 use super::top_of;
 use l7r_base::log;
 use l7r_hooks::protocol::Reply;
-// GUARD_EDIT_OK: feature 470 T114 - the due rule, its knob and the stamp moved to l7r_lane::owed_due, which make lane-wait asks too
+
 use l7r_base::state::field;
 #[cfg(test)]
 pub(crate) use l7r_lane::owed_due::due;
 use l7r_lane::owed_due::{due_or_held, stamp};
-// GUARD_EDIT_OK: feature 477 T397 - the conditional waiter's conditions, read in one place
 use l7r_lane::wait_for;
 
 // GUESS knob (no measurement yet; `L7R_OWED_HOLD_MINUTES` overrides): how long an open item stands before a Stop is held over it,
-// and before it is named again. An hour is the order of a landing's gate on 2026-11-28, the wait most items were owed across.
+// and before it is named again. An hour is the order of a landing's gate, the wait most items are owed across.
 const HOLD_MINUTES: u64 = 60;
 // GUESS knob (`L7R_PROMISE_WAIT_MINUTES` overrides): how long a Stop passes for an `escalation-check` that is out over an open
-// promise before the check is taken as lost. Five times the longest of the session's 76 escalation-check runs (median 32 s, 90th
-// percentile 65 s, longest 110 s: each agent transcript's first to last record, read 2026-11-28).
+// promise before the check is taken as lost. About five times the longest run of that check found, 110 s; most take about half a
+// minute.
 const WAIT_MINUTES: u64 = 10;
 // CONVENTION: how many due items the prompt's note names before `and <n> more due`.
 const NOTED: usize = 3;
-// GUESS knob (468 T132): how many significant words a promise's line shares with an open item's note and trigger for the item
-// to hold it. The block of 2026-12-03 12:24Z shared five with #142 (t129, t130, record, round, start).
+// GUESS knob: how many significant words a promise's line shares with an open item's note and trigger for the item to hold it. A
+// promise and the item that recorded it have been seen to share five.
 const SHARED: usize = 3;
 // CONVENTION: words of four letters or more that say nothing of what a promise is about.
 const PLAIN: [&str; 24] = [
@@ -155,9 +148,9 @@ fn shown(id: usize, row: &Value) -> String {
     format!("#{id} {note} (when: {when}; owed {utc})")
 }
 
-// WORK IN HAND (468 T142: #140 was named again while the agent measuring it ran): an item is held by a running agent of the
-// session whose description or prompt names `#<id>`. Its words alone hold nothing: over the session's 3,029 dispatches #140's note
-// shared 18 significant words with its own agent's prompt and 17 and 14 with unrelated ones, so only the id is read.
+// Work in hand: an item is held by a running agent of the session whose description or prompt names `#<id>`. Its words alone hold
+// nothing: an item's note shares about as many significant words with unrelated agents' prompts as with its own agent's, so only
+// the id is read.
 fn in_hand(briefs: &[String], id: usize) -> bool {
     briefs.iter().any(|b| names(b, id))
 }
@@ -177,13 +170,12 @@ fn running(transcript: &str) -> Vec<String> {
 pub(crate) fn remind(clone: &Path, now: u64, transcript: &str) -> Vec<String> {
     let mut items = list(clone);
     let hold = hold_minutes() * 60;
-    // GUARD_EDIT_OK: feature 499 T23 - a due item named once under the soft cap's pause
     let capped = capped(clone);
     let mut late = Vec::new();
     let mut briefs: Option<Vec<String>> = None;
     for (i, row) in items.iter_mut().enumerate() {
         let last = secs(row, "at").max(secs(row, "reminded"));
-        // GUARD_EDIT_OK: 477 T397 - an item whose condition holds is due, the condition read last (a git run)
+        // the condition is read last, since reading it is a git run
         if field(row, "state") != "open"
             || now < last + hold
             || named_under(row, capped.as_deref())
@@ -206,11 +198,10 @@ pub(crate) fn remind(clone: &Path, now: u64, transcript: &str) -> Vec<String> {
     late
 }
 
-// GUARD_EDIT_OK: feature 499 T23 - adding an operation: the soft cap's pause names a due item once
-// THE SOFT CAP'S PAUSE (499 T23; the GM 2026-12-20: "Do any of our stop hooks need to be updated to not fire on every stop when
-// the soft cap is active?"): while `make pool-pause SOFT_CAP=1` stands, a due item is named once - at a Stop or a prompt, whichever
-// comes first - its row marked `cap_named` with the pause's `utc`, and not again until that pause lifts; a new pause names it once
-// more. WHY: on 2026-12-20 from 16:48Z, the session told to wind down, the same due rows were named at each stop and each prompt.
+// The soft cap's pause: while `make pool-pause SOFT_CAP=1` stands, a due item is named once - at a Stop or a prompt, whichever
+// comes first - its row marked `cap_named` with the pause's `utc`, and not again until that pause lifts; a new pause names it
+// once more. The session is told to wind down then, so once is enough: naming the item at each stop and each prompt would spend
+// what the cap is saving.
 const CAP_NAMED: &str = "cap_named";
 
 // The `utc` of the soft cap's pause standing over the clone's git directory, none under no pause or the GM's own.
@@ -224,7 +215,7 @@ fn named_under(row: &Value, capped: Option<&str>) -> bool {
     capped.is_some_and(|utc| field(row, CAP_NAMED) == utc)
 }
 
-// The rows `ids` marked named under the soft cap's pause made at `utc` (499 T23).
+// The rows `ids` marked named under the soft cap's pause made at `utc`.
 fn mark_named(clone: &Path, ids: &[usize], utc: &str) {
     let mut items = list(clone);
     for id in ids {
@@ -268,12 +259,11 @@ fn names(text: &str, id: usize) -> bool {
         .any(|(at, _)| !text[at + tag.len()..].starts_with(|c: char| c.is_ascii_digit()))
 }
 
-// THE PROMISES THE LIST ALREADY HOLDS (468 T132; on 2026-12-03 12:24Z and 12:25Z a Stop was held twice for a promise item #142
-// recorded half an hour before, each answered by an `OWED_OK`): each of `lines` is held by an open item not yet taken, in two
-// passes - first one whose `#<id>` the line names or whose note and trigger share [`SHARED`] significant words with it, then,
-// for the lines still unheld, one `message` names (a name in the final message holds any line, so it takes only what the words
-// left; review f198). Returns the indices of the lines no item holds, and how many items written at or after `start`, open or
-// closed (an item owed and done in one turn still counts; review f197), the matching did not take.
+// The promises the list already holds, which a Stop need not be held for: each of `lines` is held by an open item not yet taken,
+// in two passes - first one whose `#<id>` the line names or whose note and trigger share [`SHARED`] significant words with it,
+// then, for the lines still unheld, one `message` names (a name in the final message holds any line, so it takes only what the
+// words left). Returns the indices of the lines no item holds, and how many items written at or after `start`, open or closed (an
+// item owed and done in one turn still counts), the matching did not take.
 pub(crate) fn unheld(
     clone: &Path,
     lines: &[&str],
@@ -317,7 +307,7 @@ pub(crate) fn unheld(
     (loose, written(&left, start))
 }
 
-// GUARD_EDIT_OK: 477 T397 - make owed says an item whose condition holds now
+// The open items' lines, one whose condition holds now said so.
 fn open_items(clone: &Path) -> Vec<String> {
     open_rows(clone)
         .iter()
@@ -328,8 +318,8 @@ fn open_items(clone: &Path) -> Vec<String> {
         .collect()
 }
 
-// THE WAIT (477 T397, `make wait-for` and a conditional `make owe`): [`wait_for::wait`] on `cond` by the clock, said - exit 0 where
-// it holds (at once or at its event), 1 at its ceiling naming the wait to arm again (`again`, its `make wait-for` arguments), 2
+// The wait of `make wait-for` and a conditional `make owe`: [`wait_for::wait`] on `cond` by the clock, said - exit 0 where it
+// holds (at once or at its event), 1 at its ceiling naming the wait to arm again (`again`, its `make wait-for` arguments), 2
 // where it cannot be read; `item`, an owed item's id, is named for its `make owed-done`.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
 fn waited(clone: &Path, cond: &wait_for::Cond, item: Option<usize>, again: &str) -> Reply {
@@ -386,9 +376,9 @@ fn wait_cmd(clone: &Path, what: &str) -> Reply {
     }
 }
 
-// THE PROMPT'S NOTE (468 T106): one short count while no open item is due; else the due items on one line - [`NOTED`], then a
-// count - and the open count. Nothing while nothing is open. A due item a running agent of the session at `transcript` holds is
-// not named ([`in_hand`], 468 T142).
+// The prompt's note: one short count while no open item is due; else the due items on one line - [`NOTED`], then a count - and
+// the open count. Nothing while nothing is open. A due item a running agent of the session at `transcript` holds is not named
+// ([`in_hand`]).
 pub(crate) fn note(clone: &Path, transcript: &str) -> Option<String> {
     let open = open_rows(clone);
     if open.is_empty() {
@@ -396,8 +386,6 @@ pub(crate) fn note(clone: &Path, transcript: &str) -> Option<String> {
     }
     let now = now();
     let capped = capped(clone);
-    // GUARD_EDIT_OK: 477 T397 - an item whose condition holds is due
-    // GUARD_EDIT_OK: feature 499 T23 - one named under the soft cap's pause is not named again while it stands
     let dated: Vec<&(usize, Value)> = open
         .iter()
         .filter(|(_, r)| !named_under(r, capped.as_deref()))
@@ -433,7 +421,6 @@ pub(crate) fn note(clone: &Path, transcript: &str) -> Option<String> {
     ))
 }
 
-// GUARD_EDIT_OK: feature 477 T276 - the prompt names the round arbiter's owed triggers, a new notice holding nothing
 // The age a prompt says an owed trigger has stood: whole days past a day, hours past an hour, else minutes.
 fn age(seconds: u64) -> String {
     match seconds {
@@ -443,13 +430,11 @@ fn age(seconds: u64) -> String {
     }
 }
 
-// THE OWED ARBITER TRIGGERS (477 T276): the round arbiter's unruled triggers of `arbiter-owed.json`, oldest first - [`NOTED`],
-// then a count - each with its age, and the command that rules them; nothing while none is owed. WHY: `ask:lane-477-T241` sat
-// there unruled from 2026-12-09T03:53Z for some 7 h while every prompt said `none due` and no Stop named it. A builder's own
-// reversal (its row's `by`) is left out: it holds only that builder's dispatches (`checks::arbiter::blocking_for`), so it is not
-// the session's to rule, and the 43 such rows of 2026-12-09 would have ridden every prompt. So is a plan review's trigger while a
-// builder's tree holds its task (494 T63, `checks::arbiter::plan_tree`): that builder asks for its ruling itself.
-// GUARD_EDIT_OK: 494 T63 - a plan trigger a builder's tree holds is left to its builder; the line's words are unchanged
+// The owed arbiter triggers: the round arbiter's unruled triggers of `arbiter-owed.json`, oldest first - [`NOTED`], then a count
+// - each with its age, and the command that rules them; nothing while none is owed. Without this a trigger can stand unruled for
+// hours while every prompt says `none due`. A builder's own reversal (its row's `by`) is left out: it holds only that builder's
+// dispatches (`checks::arbiter::blocking_for`), so it is not the session's to rule. So is a plan review's trigger while a
+// builder's tree holds its task (`checks::arbiter::plan_tree`): that builder asks for its ruling itself.
 pub(crate) fn arbiter(clone: &Path) -> Option<String> {
     let now = now();
     let mut rows: Vec<(f64, String)> = l7r_check_rounds::checks::arbiter::owed(clone)
@@ -517,7 +502,7 @@ fn no(text: &str) -> Reply {
     }
 }
 
-// GUARD_EDIT_OK: 494 T51 - WHAT= was dropped unsaid: the item is WHAT and its NOTE, either alone
+// The item recorded is WHAT= and NOTE= joined, or whichever one is given: a note alone may not say what is owed.
 fn owe(clone: &Path, (what, note): (&str, &str), when: &str, why: &str) -> Reply {
     let said: Vec<&str> = [what.trim(), note]
         .into_iter()
@@ -528,21 +513,20 @@ fn owe(clone: &Path, (what, note): (&str, &str), when: &str, why: &str) -> Reply
     if note.trim().is_empty() || when.trim().is_empty() {
         return no("make owe: NOTE=\"<what is owed>\" and WHEN=\"<YYYY-MM-DD[THH:MM], or its trigger in words>\" are both required - only a dated WHEN is ever reminded");
     }
-    // GUARD_EDIT_OK: 494 T51 - a filing put off is refused, its command named
     if let Some(text) = filing::refused(note, when, why) {
         return no(&text);
     }
     // PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
-    // GUARD_EDIT_OK: 477 T397 - a WHEN= that is a condition is checked as written, then read at once and waited on
-    // GUARD_EDIT_OK: 489 T54 - a landing said in words, which nothing reads, is refused with its condition
+    // a WHEN= that is a condition is checked as written, then read at once and waited on; a landing said in words, which nothing
+    // reads, is refused with its condition
     let cond = match (wait_for::parse(when), landing::worded(when)) {
         (Some(Err(e)), _) => return no(&format!("make owe: WHEN={e}")),
         (Some(Ok(c)), _) => Some(c),
         (None, Some(read)) => return no(&format!("make owe: WHEN=\"{when}\" names a landing in words, which nothing reads; with run_in_background: true:\n  make owe NOTE=\"{note}\" WHEN=\"{read}\"\nAnything else it waits on goes in NOTE=.")),
         (None, None) => None,
     };
-    // GUARD_EDIT_OK: 477 T397 closing half - a condition git cannot read (an unknown ref or commit) is refused, nothing written: its
-    // item would never be due, with no date and a condition that never reads as holding
+    // a condition git cannot read (an unknown ref or commit) is refused, nothing written: its item would never be due, with no
+    // date and a condition that never reads as holding
     if let Some(Err(e)) = cond.as_ref().map(|c| wait_for::holds(&dir(clone), c)) {
         return no(&format!("make owe: WHEN={when} cannot be read: {e}"));
     }
@@ -565,7 +549,7 @@ fn owe(clone: &Path, (what, note): (&str, &str), when: &str, why: &str) -> Reply
 
 fn open_list(clone: &Path) -> Reply {
     let mut open = open_items(clone);
-    // GUARD_EDIT_OK: feature 494 T79 - and each task left open under the ticked host it was built inside
+    // and each task left open under the ticked host it was built inside
     open.extend(built_inside::lines(clone));
     if open.is_empty() {
         return ok("nothing is owed".to_owned());
@@ -603,7 +587,6 @@ fn ruled(clone: &Path, ruling: &str, promise: &str, named: &str) -> Reply {
     if ruling != "NOT-ENFORCED" && named.trim().is_empty() {
         return no(&format!("make promise-ruled: RULING={ruling} names its guard or its task: NAMED=\"<the guard file, or the task's id>\""));
     }
-    // GUARD_EDIT_OK: feature 461 T224 - a FILE ruling ranks the task it names, or is refused with the filing that does
     let ranked = if ruling == "FILE" {
         match rank(clone, promise, named.trim()) {
             Ok(said) => format!("\n{said}"),
@@ -626,12 +609,12 @@ fn ruled(clone: &Path, ruling: &str, promise: &str, named: &str) -> Reply {
     ok(format!("promise ruled {ruling}: {promise}{ranked}{tail}"))
 }
 
-// A FILE RULING RANKS ITS TASK (461 T224; 2026-11-30: `restart with make lane-stop NOW=1, never kill` was ruled FILE against 464
-// T89, which the scheduling policy ranked as ordinary work, built within the hour only because the session picked it): NAMED is
-// `<feature> T<n>`, an open box of that feature's tasks.md, and the box is tagged `[bugfix]` after its id - the policy's bugfix class
+// A FILE ruling ranks its task, so that the promise is not left to wait as ordinary work: NAMED is `<feature> T<n>`, an open box
+// of that feature's tasks.md, and the box is tagged `[bugfix]` after its id - the scheduling policy's bugfix class
 // (`builder_queue::policy::bugfix`), ranked before ordinary work of any feature. A box already `[bugfix]` or `[blocking]` is left
-// as it is. A title, a bare id or a task with no open box is refused, naming `make task-add ... BUGFIX=1` and the re-run: the
-// filing allots its id under the feature's lock (the gate's), which this command does not take, so it files nothing itself.
+// as it is. A bare id is refused, naming the re-run with its feature; a title or a task with no open box is refused, naming `make
+// task-add ... BUGFIX=1` and the re-run: the filing allots its id under the feature's lock (the gate's), which this command does
+// not take, so it files nothing itself.
 fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
     use l7r_queue::builder_queue::policy;
     let key = l7r_base::env::opt("SPECIFY_FEATURE").unwrap_or_default();
@@ -662,7 +645,7 @@ fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
     let Some(dir) = found.iter().find(|p| p.join("tasks.md").is_file()) else {
         return Err(filing());
     };
-    // GUARD_EDIT_OK: 477 T330 the box tagged in the file it stands in, a rolled-over tasks.md's part where one holds it
+    // the box is tagged in the file it stands in, a rolled-over tasks.md's part where one holds it
     let path = l7r_records::features::archive::tasks_parts::holding(dir, id);
     let text = std::fs::read_to_string(&path).unwrap_or_default();
     let open = format!("- [ ] {id} ");
@@ -697,9 +680,9 @@ fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
     Ok(format!("{f} {id} tagged [bugfix] in {shown}: the scheduling policy's bugfix class ranks it before ordinary work; {then}"))
 }
 
-// THE PROOF'S REPLAY: the main session's final messages of `day` in the transcript `path` (each assistant record that ends a
-// turn), with what the detection reads in each - in the final message alone, and in the whole turn as the Stop rule reads it. A hit
-// is counted once a turn.
+// The replay: the main session's final messages of `day` in the transcript `path` (each assistant record that ends a turn), with
+// what the detection reads in each - in the final message alone, and in the whole turn as the Stop rule reads it. A hit is
+// counted once a turn.
 fn scan(path: &str, day: &str) -> Reply {
     let Ok(file) = std::fs::File::open(path) else {
         return no(&format!("promise-scan: {path} cannot be read"));
@@ -760,7 +743,6 @@ pub(crate) fn cli(args: &[String]) -> Option<Reply> {
     if arg(0) == "promise-scan" {
         return Some(scan(arg(1), arg(2)));
     }
-    // GUARD_EDIT_OK: 477 T397 - the conditional waiter's command
     if !["owe", "owed", "owed-done", "promise-ruled", "wait-for"].contains(&arg(0)) {
         return None;
     }
@@ -776,12 +758,9 @@ pub(crate) fn cli(args: &[String]) -> Option<Reply> {
     })
 }
 
-// GUARD_EDIT_OK: feature 494 T79 - make owed names a task left open under its ticked host; no refusal changed
 mod built_inside;
-// GUARD_EDIT_OK: feature 494 T51 - a filing put off is refused, its own module
 mod filing;
 #[cfg(test)]
 mod tests;
-// GUARD_EDIT_OK: feature 477 T397 - the conditional waiter's commands' tests
 #[cfg(test)]
 mod wait_tests;

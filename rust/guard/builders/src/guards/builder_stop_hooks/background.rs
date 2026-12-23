@@ -1,28 +1,25 @@
-// GUARD_EDIT_OK: 489 T78 - the rule holds every agent and names the kill of a run that will never end
-// AN AGENT DOES NOT STOP ON ITS OWN BACKGROUND WORK (feature 464 T83, a builder's; every agent's since 489 T78, below; the GM 2026-11-30: "I'm still seeing a LOT of chatter in
-// this session for stuff like > Agent ... is waiting on its own background work ... Is that not a change we've made yet?"). WHY: a
-// builder that starts a check, census or profile in the background and ends its turn stops for nothing - each interim stop wakes the
-// coordinating session, and the background run's notification wakes the builder again (tonight's T617, T214, T219, r58 and T621);
-// 464 T68 put the checks in the foreground by the brief alone.
+// An agent does not stop on its own background work, a builder or any other. One that starts a check, census or profile in the
+// background and ends its turn stops for nothing: each interim stop wakes the coordinating session, and the background run's
+// notification wakes the agent again. A run that hangs is worse, since the ended agent then looks busy for as long as the run
+// stands.
 //
-// THE SIGNAL, both halves the harness's own: the builder's transcript names each background shell it launched - a Bash result
-// `Command running in background with ID: <id>. Output is being written to: <dir>/tasks/<id>.output`, or a foreground call the
-// harness moved there (`... moved to the background (ID: <id>) ... Output is being written to: ...`) - and `/proc` says whether the
-// shell still runs: a live process whose fd 1 or 2 is that file (`Procs::output_writer`). A launch whose shell has ended, or whose
-// file nothing holds, is no live work, so the notification's lag (it comes after the shell ends) never holds a stop.
+// How live work is known, both halves the harness's own: the agent's transcript names each background shell it launched - a Bash
+// result `Command running in background with ID: <id>. Output is being written to: <dir>/tasks/<id>.output`, or a foreground call
+// the harness moved there (`... moved to the background (ID: <id>) ... Output is being written to: ...`) - and `/proc` says
+// whether the shell still runs: a live process whose fd 1 or 2 is that file (`Procs::output_writer`). A launch whose shell has
+// ended, or whose file nothing holds, is no live work, so the notification's lag (it comes after the shell ends) never holds a
+// stop.
 //
-// THE WAIT IT NAMES: `timeout 170 tail --pid=<pid> -f /dev/null` in the foreground, repeated until it returns before its 170 s. NOT
-// a Bash timeout of 600000 ms alone: a subagent's foreground call is moved to the background at 180 s whatever its timeout (measured
-// 2026-11-29 over the session's last 400 subagent transcripts: 93 moves, every one at 180 s, 79 of them with `timeout` 600000), so a
-// longer wait becomes background work of its own.
+// The wait it names is `timeout 170 tail --pid=<pid> -f /dev/null` in the foreground, repeated until it returns before its 170 s.
+// A Bash timeout of 600000 ms alone would not do: a subagent's foreground call is moved to the background at 180 s whatever its
+// timeout, so a longer wait becomes background work of its own.
 //
-// EVERY AGENT (489 T78): on 2026-12-18 a measure-reader's first command, a `find` piped into `head`, hung; the agent reported and
-// ended at 15:26Z with it running, and the GM saw it "waiting on a shell command" until about 17:00Z. So an ad-hoc agent, a defined
-// one and an agent's own helper are held as a builder is, and the refusal names the kill of the shell's whole tree beside the wait:
-// a hung run has no end to wait for, and killing the shell alone leaves what hangs under it.
+// The refusal names the kill of the shell's whole tree beside the wait: a hung run has no end to wait for, and killing the shell
+// alone leaves what hangs under it.
 //
-// THE EXITS: [`TOKEN`] with a reason in the final message (no other: a builder whose next step needs only the run's end waits for
-// it in the foreground), recorded; past the context cap, recorded (its calls but the handoff are refused, so it cannot wait).
+// The exits, each recorded: [`TOKEN`] with a reason in the final message, and the context cap passed (a builder's calls but the
+// handoff are then refused, so it cannot wait; a defined agent, which the cap does not hold, passes too). Needing the run's end
+// is no exit: an agent whose next step needs only that waits for it in the foreground.
 //
 // PROCESS: `BUILDER_STOPS_READY_TO_LAND`
 

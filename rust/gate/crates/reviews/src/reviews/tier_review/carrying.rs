@@ -1,22 +1,20 @@
-// A CARRIED FINDING IS NEVER RED WHILE IT IS FILED (468 T180; lane-178, 2026-12-05): a batch review's finding of a class
-// [`CARRIED`](super::CARRIED) names is written with `"carrying": true` on its own `finding` line, in the same append as the reply,
-// and [`super::state`] reads it answered from that line on - its `deferred` or `folded` line, written once the lane's record has
-// filed it, answering it after. Where the carry fails (the filing, the deferral or the fold), the record writes an `uncarried` line
-// ([`uncarry`]) and the finding is red again, the fix-in-place route as before.
+// A CARRIED FINDING IS NEVER RED WHILE IT IS FILED: a batch review's finding of a class [`CARRIED`](super::CARRIED) names is written with
+// `"carrying": true` on its own `finding` line, in the same append as the reply, and [`super::state`] reads it answered from that line on
+// - its `deferred` or `folded` line, written once the lane's record has filed it, answering it after. Where the carry fails (the filing,
+// the deferral or the fold), the record writes an `uncarried` line ([`uncarry`]) and the finding is red again, to be fixed in place.
 //
-// WHY on the finding's own line: the lane's record wrote the finding first, then ran `make task-add` (seconds), and only then its
-// `deferred` line; the runner's poll between the two read f245 red and appended `review f245 edge` to the batch's fix-up r236,
-// which mended it, so its task 468 T179 was briefed and withdrawn as already built (0f1e7ca2b8). A mark written with the finding
-// leaves no window.
+// The mark is written with the finding because filing a task takes seconds: a poll of the lane's runner that read the finding red in
+// between would hand it to the batch's fix-up, and the task filed for it would then be found already built. A mark on the finding's own
+// line leaves no such window.
 //
-// A MARK HOLDS ONLY WHILE ITS RECORD LIVES (468 T182): the carrying record takes its batch's lock ([`Hold`], an `flock` on
-// `l7r-lane/carrying/<batch>.lock`) before it writes the marks and keeps it to the end of its carry; the log's [`super::read`]
-// reads a mark no `deferred`, `folded` or `uncarried` line closes as no mark where that lock is free ([`settle`]) - its record
-// ended (killed) between the finding and its filing - so the finding is red, the fix-in-place route, never answered with no task.
-// The next carrying record writes its `uncarried` line ([`stranded`]), so later reads take no lock for it - a record of the same
-// batch too, whose lock it holds, so its own read could never tell that mark dead (468 T183). WHY a lock and not the
-// record's process id or an age: the kernel frees an `flock` with its holder however it dies, a pid is reused and is another
-// namespace's in another container, and an age either opens T180's window again or leaves the finding answered for its length.
+// A MARK HOLDS ONLY WHILE ITS RECORD LIVES: the carrying record takes its batch's lock ([`Hold`], an `flock` on
+// `l7r-lane/carrying/<batch>.lock`) before it writes the marks and keeps it to the end of its carry. Where that lock is free, the log's
+// [`super::read`] takes a mark that no `deferred`, `folded` or `uncarried` line closes as no mark ([`settle`]): its record was killed
+// between the finding and its filing, so the finding is red, never answered with no task. The next carrying record writes its `uncarried`
+// line ([`stranded`]), so later reads take no lock for it. A new record of the same batch holds that very lock, which would make the dead
+// mark read live, so it counts every open carry of its own batch as stranded. It is a lock, not the record's process id or an age: the
+// kernel frees an `flock` with its holder however it dies, a pid is reused and means nothing in another container, and an age either
+// reopens the window above or leaves the finding answered for its length.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -27,9 +25,8 @@ use serde_json::{json, Value};
 pub const FIELD: &str = "carrying";
 // The seconds a carrying record waits for its batch's lock that another record of the batch holds.
 const WAIT: f64 = 30.0;
-// The seconds a lock must stay held before a reader reads its record live: a lock dropped reads held a moment longer, while a
-// child another thread forked before its exec holds its file (as `land`'s `backup.rs` says of its own). A GUESS knob; a reader pays it
-// only while some carry is open.
+// The seconds a lock must stay held before a reader reads its record live: a lock dropped reads held a moment longer, while a child
+// another thread forked before its exec holds its file. A GUESS knob; a reader pays it only while some carry is open.
 const LIVE: f64 = 0.2;
 
 // Each `finding` line of `lines` of a class [`CARRIED`](super::CARRIED) names marked [`FIELD`].
@@ -145,12 +142,12 @@ fn open(log: &[Value]) -> Vec<(String, String)> {
         .collect()
 }
 
-// Whether a batch's carrying record is live: [`live`], or a test's own answer (491 T44).
+// Whether a batch's carrying record is live: [`live`], or a test's own answer.
 pub(super) type Live<'a> = &'a dyn Fn(&str) -> bool;
 
-// The `(batch, id)` of each finding of `log` whose carry STRANDED: open ([`open`]) and its batch's record not `live` - it ended
-// before its carry did - or of batch `own`, whose lock the asking record holds: it read `log` after taking that lock and before
-// writing its own marks, so every open carry of its batch there is a dead record's (468 T183).
+// The `(batch, id)` of each finding of `log` whose carry STRANDED: open ([`open`]) and its batch's record not `live` - it ended before
+// its carry did - or of batch `own`, whose lock the asking record holds: it read `log` after taking that lock and before writing its own
+// marks, so every open carry of its batch there is a dead record's.
 fn stranded(live: Live, log: &[Value], own: &str) -> Vec<(String, String)> {
     let found = open(log);
     let batches: BTreeSet<&str> = found.iter().map(|(b, _)| b.as_str()).collect();

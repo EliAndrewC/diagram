@@ -1,4 +1,4 @@
-// A seeded run from seed to close on a scratch repository (479 T14's fixtures: FR-029, SC-022, plan D25).
+// A seeded run from seed to close on a scratch repository.
 
 use std::path::{Path, PathBuf};
 
@@ -573,7 +573,7 @@ fn a_seed_whose_key_cannot_be_written_and_a_close_whose_record_cannot_be_written
 
 #[test]
 fn a_seeded_run_in_a_clone_without_its_key_is_still_seeded_and_its_close_writes_no_finding() {
-    // 479 T36 (f341): the run committed, then read where its key is not - another clone, or a rebuilt common directory
+    // the run committed, then read where its key is not - another clone, or a rebuilt common directory
     let root = measured("psa-seed-no-key");
     // another seeded run listed already, its line left unended by a hand: kept whole
     put(&root, MARKS, "0123456789012345678901234567890123456789");

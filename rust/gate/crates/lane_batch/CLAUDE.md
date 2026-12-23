@@ -13,6 +13,7 @@ line, and its account goes there. A module of `run/` is named in the list below 
 |  | `halve.rs`: which half of a red batch runs next; `left.rs` which changes are still to run |  |
 |  | `eject_ask.rs`: `make lane-eject` |  |
 |  | `built.rs`: the runner's tools built, and whether its build is the tree's |  |
+|  | `lock_wait.rs`: a runner's wait on a lock past two minutes, and who holds it |  |
 |  | `fixup_carry.rs`: an ended batch's fix-up carried onto `staging`, or filed as a repair; `fixup_carry/onto.rs` its steps, `stands.rs` the hunks `staging` has already, `conflicts.rs` its conflicts, `scratch.rs` its git calls |  |
 
 The modules of `run/`, by what went wrong:

@@ -1,4 +1,4 @@
-// Fetching a page (feature 449 T145; each URL's expected parts and quoting `urllib.parse`'s and `quote_verbatim.quoted_url`'s, 2026-11-16).
+// Fetching a page; each URL's expected parts are those Python's `urllib.parse` gives.
 
 use std::io::{BufRead, BufReader, Write};
 use std::net::TcpListener;
@@ -242,7 +242,7 @@ fn curl_fetches_and_names_a_status() {
     .open("http://x")
     .unwrap_err()
     .starts_with("OSError"));
-    // a redirect without end: refused as `urlopen` refused it, after the ten it allows
+    // a redirect without end: refused after the ten that are allowed
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let url = format!(
         "http://127.0.0.1:{}/loop",

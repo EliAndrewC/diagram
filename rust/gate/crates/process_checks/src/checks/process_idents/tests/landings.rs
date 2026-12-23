@@ -1,6 +1,6 @@
-// The landings reader (490 T14): a task lands where its box is ticked on `origin/main`, whatever the commit's subject - read from the
-// task files' diff, each road a box takes (ticked in place, moved ticked to an archive part, withdrawn, amended, reverted, moved to
-// another feature) told apart; and a trigger counted from its `since` day, or from its ident's last measurement's base (479 T40).
+// The landings reader: a task lands where its box is ticked on `origin/main`, whatever the commit's subject - read from the task
+// files' diff, each road a box takes (ticked in place, moved ticked to an archive part, withdrawn, amended, reverted, moved to
+// another feature) told apart; and a trigger counted from its `since` day, or from its ident's last measurement's base.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -115,8 +115,8 @@ fn boxes(root: &Path, feature: &str, ids: &[&str], ticked: bool) {
     commit(root);
 }
 
-// Catches REVIEWER_CALIBRATION's trigger never owed (485 T138): the boxes ticked under any subject count, the trigger owed at its
-// count and not before; a count of 0 and a day to come owe nothing.
+// Catches a landings trigger never owed because its tasks were ticked under another commit subject: the boxes ticked under any
+// subject count, the trigger owed at its count and not before; a count of 0 and a day to come owe nothing.
 #[test]
 fn landings_are_counted_from_main_s_ticked_boxes() {
     let root = repo("pi-landed");
@@ -140,7 +140,7 @@ fn landings_are_counted_from_main_s_ticked_boxes() {
     based(&root);
     let after = judge(&root, "2026-12-07", None);
     assert_eq!(after.owed, vec!["SOME_RULE: 3 task(s) landed on origin/main since 2000-01-01, its trigger 3 - measure it again".to_owned()]);
-    // a run judging one change, its base named, reads no landings (511 T09)
+    // a run judging one change, its base named, reads no landings
     let asked = || judge(&root, "2026-12-07", None).owed;
     let one = l7r_gate_core::delta_base::with("HEAD", asked);
     assert!(one.is_empty(), "{one:?}");
@@ -157,7 +157,7 @@ fn head(root: &Path) -> String {
     String::from_utf8(out.stdout).unwrap().trim().to_owned()
 }
 
-// Catches a re-measure that leaves its trigger owed (479 T40): a landings trigger counts from its ident's last measurement's base
+// Catches a re-measure that leaves its trigger owed: a landings trigger counts from its ident's last measurement's base
 // commit whatever the day; with no base this clone holds, from its `since` day.
 #[test]
 fn a_landings_trigger_counts_from_its_last_measurement_s_base() {

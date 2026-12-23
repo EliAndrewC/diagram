@@ -1,4 +1,4 @@
-// A row village's seating: its unit tests (feature 444 T30).
+// A row village's seating: its unit tests.
 //
 // Research:
 //     the row seating's tests - NONE: fixtures and assertions, deciding nothing about the place

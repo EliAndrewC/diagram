@@ -1,8 +1,7 @@
-// A later round's previous verdict is a REVIEWER's (477 T431): the session's subagent directory also holds the spec-cycle that
-// dispatches the rounds, and the cycle's transcript names the feature and is the newest file while it waits on the round. Measured:
-// 485's first plan, round 2 (2026-12-12 19:38:49Z), was handed the cycle's own "spec-cycle 485: FAITHFUL at round 3" as its
-// previous verdict, called round 1 of a new pass, and returned unreviewed; re-sent with `REVIEW_ROUND_OK` 3.5 minutes later
-// (docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t391-frozen-spec-cycles/record.md).
+// A later round's previous verdict is a REVIEWER's. The session's subagent directory also holds the spec-cycle that dispatches
+// the rounds, and the cycle's transcript names the feature and is the newest file while it waits on the round. Its own "FAITHFUL
+// at round 3", taken as the previous verdict, would make round 2 the first round of a new pass, and the review would come back
+// with nothing reviewed.
 
 use std::path::Path;
 

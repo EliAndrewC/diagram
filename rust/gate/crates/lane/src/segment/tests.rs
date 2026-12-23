@@ -60,13 +60,26 @@ fn lines(dir: &Path, lines: &[serde_json::Value]) {
 
 // `utc`'s local 12-hour H:MM as `date` reads it, the machine's zone: the line's own reading, asked here of `date` alone.
 fn local(utc: &str) -> String {
+    said_by_date(utc, "+%-I:%M")
+}
+
+// What the line says of a lane held since [`HELD_AT`] (511 T19): off, with the day and time.
+fn held_off() -> String {
+    format!(
+        "validation off since {}",
+        said_by_date(HELD_AT, "+%a %-I:%M %p")
+    )
+}
+
+fn said_by_date(utc: &str, format: &str) -> String {
     let done = std::process::Command::new("date")
-        .args(["-d", utc, "+%-I:%M"])
+        .args(["-d", utc, format])
         .output()
         .unwrap();
     String::from_utf8_lossy(&done.stdout).trim().to_owned()
 }
 
+const HELD_AT: &str = "2026-12-05T00:00:00Z";
 const AT: &str = "2026-12-05T16:55:00Z";
 const BATCH_AT: &str = "2026-12-05T16:50:00Z";
 
@@ -616,10 +629,10 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
         ".git/l7r-lane/hold.json",
         r#"{"utc": "2026-12-05T00:00:00Z", "reason": "a hand landing", "who": "x"}"#,
     );
-    assert!(segment(root).ends_with(" · validation held\n"));
-    // a hold over an open batch: the batch, which still finishes
+    assert!(segment(root).ends_with(&format!(" · {}\n", held_off())));
+    // a hold over an open batch (511 T19; the GM 2026-12-22, of `118 validating since 8:42` a day after validation was switched off)
     lines(root, &[formed, json!({"event": "push", "batch": "lane-7"})]);
-    assert!(segment(root).ends_with(&format!(" · 2 validating since {since} (pushing)\n")));
+    assert!(segment(root).ends_with(&format!(" · {}, 2 queued\n", held_off())));
 }
 
 #[test]
@@ -635,7 +648,7 @@ fn hand_ins_on_develop_with_no_batch_read_waiting_or_held_waiting() {
         ".git/l7r-lane/hold.json",
         r#"{"utc": "2026-12-05T00:00:00Z", "reason": "a hand landing", "who": "x"}"#,
     );
-    assert!(segment(root).ends_with(" · validation held, 1 queued\n"));
+    assert!(segment(root).ends_with(&format!(" · {}, 1 queued\n", held_off())));
 }
 
 #[test]

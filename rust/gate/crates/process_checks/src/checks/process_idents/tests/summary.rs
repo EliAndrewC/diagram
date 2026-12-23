@@ -1,14 +1,12 @@
-// The summary (feature 483 T02; spec US2 scenarios 2 and 5, FR-006, SC-004; plan D5 as amended by 485 T54): ident.json's
-// `summary` one line, not empty, at most 120 characters and holding no `-->`; a new-layout CLAUDE.md opening with it; a citation
-// bare, `PROCESS: <IDENT>[.<rule>]`, one carrying its summary copied refused with the bare line and `make process-cite`; an ident
-// with none passing as today.
+// The summary: ident.json's `summary` one line, not empty, at most 120 characters and holding no `-->`; a new-layout CLAUDE.md
+// opening with it; a citation bare, `PROCESS: <IDENT>[.<rule>]`, one carrying its summary copied refused with the bare line and
+// `make process-cite`; an ident with none passing.
 
 use super::super::DIR;
 use super::layouts::{new_ident, new_json};
 use super::{cite, ident, refused, refused_for, run, with, GOOD};
 use crate::checks::tests::{put, repo};
 
-// The test summary.
 const SAYS: &str = "builders wait four minutes";
 
 fn summed() -> String {
@@ -48,8 +46,7 @@ fn a_summary_is_one_short_line_of_words_without_an_html_close() {
     assert_eq!(run(&root, &[]).code, 0);
 }
 
-// 485 T54 (the GM 2026-12-15: "Do we really need the whole thing?"):
-// a citation is bare; one carrying its ident's summary word for word is refused with the bare line, while a bare line, a line of
+// A citation is bare; one carrying its ident's summary word for word is refused with the bare line, while a bare line, a line of
 // several idents and words that are not the summary (a reason) pass.
 #[test]
 fn a_citation_is_bare_and_one_carrying_its_summary_is_refused() {
@@ -117,7 +114,7 @@ fn a_new_layout_card_opens_with_the_summary() {
     put(&root, &format!("{DIR}/NEW_RULE/ident.json"), &v.to_string());
     let says = format!("{DIR}/NEW_RULE/CLAUDE.md's first line is not its summary alone - open it with the summary as a plain line, no # and no ident: {SAYS}");
     refused(&run(&root, &[]), &says);
-    // the 2026-12-08 form, the ident before the summary, is refused too (483 plan D5 as amended 2026-12-09)
+    // the ident before the summary, as a title, is refused too
     put(
         &root,
         &format!("{DIR}/NEW_RULE/CLAUDE.md"),

@@ -1,5 +1,5 @@
-// 477 T25: a filing whose title (or `FILES=`) names paths an open task of its feature names - by its box line or its queue entry -
-// is told that task and the way to fold it there; never refused.
+// A filing whose title or `FILES=` names a path that an open task of its feature names, by its box line or its queue entry, is told of
+// that task and the way to fold it there, and is never refused.
 
 use std::fmt::Write as _;
 
@@ -24,7 +24,7 @@ fn a_filing_naming_an_open_task_s_files_is_told_that_task_and_filed() {
     let file = |title: &str, env: &[(&str, &str)]| {
         super::super::cli_with(&words(&["9001"]), &root, title, &env_of(env))
     };
-    // the title's path under T02's crate: T02 named by its line, the closed T01 never (ticked, 477 T588)
+    // the title's path is in the crate T02's line names; T01 is ticked, so it is never named
     let said = file(
         "tick.rs drops a note in rust/gate/crates/task_tick/src/tick.rs",
         &[],
@@ -51,7 +51,7 @@ fn a_filing_naming_an_open_task_s_files_is_told_that_task_and_filed() {
         "{}",
         said.stdout
     );
-    // FILES= alone: T03 by its queue entry
+    // `FILES=` alone, which the third task's queue entry names
     let said = file(
         "a script's exit",
         &[("TASK_FILES", "scripts/gates/l7r-gate.sh Makefile")],
@@ -67,7 +67,7 @@ fn a_filing_naming_an_open_task_s_files_is_told_that_task_and_filed() {
     let said = file("something in research/other.md", &[]);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(!said.stdout.contains("open T0"), "{}", said.stdout);
-    // each filed: three boxes past the fixture's four
+    // each filed: three open boxes beside the fixture's three
     let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
     assert_eq!(tasks.matches("- [ ] T").count(), 6, "{tasks}");
 }
@@ -97,8 +97,8 @@ fn a_refused_filing_or_one_naming_no_path_is_said_as_before_and_a_long_list_is_c
     assert!(ok, "{l}");
 }
 
-// 477 T26, RED FIRST: `FOLD_INTO=T<n>` writes the finding as a note under open T<n>'s box - after its own lines - and files no box,
-// no plan section and no id; refused, nothing written, where T<n> is no open box of the feature.
+// `FOLD_INTO=` writes the finding as a note under the open task's box, after the box's own lines, and files no box, no plan section and
+// no id. It is refused, nothing written, where the task it names is no open box of the feature.
 #[test]
 fn fold_into_writes_a_note_under_the_open_task_s_box_and_files_no_box() {
     let (_dir, root) = quick_repo("task-add-fold-into");
@@ -118,7 +118,7 @@ fn fold_into_writes_a_note_under_the_open_task_s_box_and_files_no_box() {
     let said = fold("the tick's note drops a quote", "T02");
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains("folded into T02"), "{}", said.stdout);
-    // the ticked T01 left where it stands, for the writer onto staging to archive (477 T588)
+    // the ticked box stays where it stands: only the writer onto `staging` archives
     let open = tasks.to_owned();
     let want = open.replace(
         "rendering\n",
@@ -135,8 +135,8 @@ fn fold_into_writes_a_note_under_the_open_task_s_box_and_files_no_box() {
     assert_eq!(std::fs::read_to_string(&path).unwrap(), want);
 }
 
-// 477 T26: a note goes through `make quick`'s checks as a box does - withdrawn and refused where they newly fail on it, kept under
-// `QUICK_OK` or where they were red before it - and a box with no line end at the file's end takes it on a line of its own.
+// A note goes through `make quick`'s checks as a box does: withdrawn and refused where they newly fail on it, kept under `QUICK_OK` or
+// where they were red before it. And where the file's last line has no line end, the note still goes on a line of its own.
 #[test]
 fn a_folded_note_is_checked_as_a_box_is() {
     let (_dir, root) = quick_repo("task-add-fold-quick");
@@ -193,8 +193,8 @@ fn a_folded_note_is_checked_as_a_box_is() {
     assert!(said.stderr.contains("tasks.md"), "{}", said.stderr);
 }
 
-// 477 T26: a note another writer took out while quick ran is raised, not lost silently; one whose box went while quick ran is
-// not put back, and says so.
+// A note that another writer took out while quick ran is raised, not lost silently; one whose box went meanwhile is not put back, and
+// that is said.
 #[test]
 fn a_note_or_a_box_gone_while_quick_ran_is_said() {
     for (edit, said_) in [

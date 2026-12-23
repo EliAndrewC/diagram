@@ -1,13 +1,15 @@
-// AN INTEGRATE REPAIR'S REST (461 T102): where a change before the last stops its handout in conflict, the changes after it are
-// not applied - `git cherry-pick -n` picks nothing over unmerged paths - but named, one command a line in the tree's git
-// directory, for the builder to run in order once the conflict is resolved and added, each `--stacked` over what the earlier left
-// staged. The block names the file (`make builder-brief`'s repair line); every handout that builds clears it first, so a stale one
-// never names another repair's changes.
+// What is left to apply after a handout stopped in conflict.
 //
-// THE HAND-IN ASKS IT (461 T193): every change of the rest is logged `builds-on`, so the one done supersedes its ref whether or not
-// the builder ran its line - a builder who resolved the first conflict and skipped the rest handed in a commit that dropped those
-// changes and deleted their done refs. So while the file stands, a change it names one of whose files outside `specs/` the tree
-// leaves unchanged against HEAD refuses the hand-in ([`unapplied`]); a change left out on purpose is the file removed, said in MSG.
+// Where a change before the last stops the handout in conflict, the changes after it are not applied, because `git cherry-pick -n`
+// picks nothing over unmerged paths. They are written to a file in the tree's git directory instead, one command a line, each
+// `--stacked` over what the earlier ones left staged, for the builder to run in order once the conflict is resolved and added. The
+// handout's own line names the file. [`super::build_on::build_on`] clears it first, so that an old file does not name another
+// handout's changes; the other handouts that write one only write over it.
+//
+// Every change named there is logged `builds-on`, so the hold's done supersedes its ref whether or not the builder ran its line,
+// and a skipped line would lose the change altogether. So while the file stands, the hand-in is refused where a named change has a
+// file outside `specs/` that the tree leaves unchanged against HEAD ([`unapplied`]). To leave a change out on purpose, the builder
+// removes the file and says so in MSG.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -35,11 +37,11 @@ pub fn clear(tree: &Path) {
     }
 }
 
-// The refusal of a hand-in from `tree` while its rest stands and a change it names is not in the tree (the module's doc):
-// `changed`, the tree's paths against HEAD. None where no rest stands or every change is there.
+// The refusal of a hand-in from `tree` while its rest stands and a change it names is not in the tree (this file's opening
+// comment); `changed` is the tree's paths against HEAD. None where no rest stands or every change is there.
 #[must_use]
 pub fn unapplied(tree: &Path, changed: &[(String, String)]) -> Option<String> {
-    // no git directory named: the hand-in's own ask of it (`unfit`) has refused already
+    // where no git directory is named, the hand-in's own ask for it (`unfit`) has refused already
     let at = path(tree).ok()?;
     let lines = std::fs::read_to_string(&at).ok()?;
     let held = |f: &str| changed.iter().any(|(_, p)| p == f);
@@ -60,8 +62,8 @@ pub fn unapplied(tree: &Path, changed: &[(String, String)]) -> Option<String> {
     None
 }
 
-// The `rest` of `shas` written for `tree`, one `make carry-stacked` line a change (`repairs::rest_line`: the no-commit carry's
-// door, stacked, through make - the binary's own line is refused by the make-only guard); what to say of it.
+// Writes the rest `rest` of `tree`, one `make carry-stacked` line a change (`repairs::rest_line`), and returns what to say of it.
+// The line goes through make because a guard refuses the binary's own command to a builder.
 #[must_use]
 pub fn write(tree: &Path, rest: &[String]) -> String {
     let lines = rest.iter().fold(String::new(), |mut all, sha| {

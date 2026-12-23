@@ -1,17 +1,15 @@
-// Python's `json.dumps`, byte for byte (moved from `rust/gate/src/logs.rs` by feature 449 T86, so the checks state's writer in this crate shares it): the file shapes every
-// state file, record and log of the repository was written in.
+// Python's `json.dumps`, byte for byte: the form that the repository's state files, records and logs are written in.
 
 use std::fmt::Write as _;
 
 use serde_json::{Map, Value};
 
-// A string as Python's `json.dumps` writes it: every non-ASCII character escaped.
+// A string as Python's `json.dumps` writes it: every non-ASCII character escaped where `ascii` is set.
 #[must_use]
 pub fn ascii_string(text: &str, ascii: bool) -> String {
     let mut out = String::with_capacity(text.len() + 2);
     for c in Value::String(text.to_owned()).to_string().chars() {
-        // DELETE IS ESCAPED TOO (feature 449 T143): Python's `ensure_ascii` writes every character outside space to `~` as `\uXXXX`,
-        // and serde_json leaves `\x7f` bare: the shell's guard-log entries escaped it, and the guard's own writer now shares this one
+        // Python's `ensure_ascii` escapes every character outside space to `~`, and serde_json leaves `\x7f` bare
         if ascii && c == '\u{7f}' {
             out += "\\u007f";
         } else if c.is_ascii() || !ascii {
@@ -26,8 +24,8 @@ pub fn ascii_string(text: &str, ascii: bool) -> String {
     out
 }
 
-// A float as Python's `repr` writes it: shortest digits, positional from 1e-4 up to 1e16, and a signed two-digit exponent outside that;
-// `inf`, `-inf` and `nan` as Python names them (feature 449 T139: `float("inf")` of a figure printed `inf.0` before).
+// A float as Python's `repr` writes it: shortest digits, positional from 1e-4 up to 1e16, and a signed two-digit exponent outside
+// that; `inf`, `-inf` and `nan` as Python names them.
 #[must_use]
 pub fn py_float(f: f64) -> String {
     if !f.is_finite() {
@@ -58,8 +56,8 @@ pub fn py_float(f: f64) -> String {
     )
 }
 
-// Python's `bool()` of what `json.loads` made of a value: `None`, `False`, a zero, and an empty string, list or dict are false - the
-// test a Python `x or y` makes (feature 449 T143: the guard log's fields were each `payload.get(k) or ""`).
+// Python's `bool()` of what `json.loads` makes of a value: `None`, `False`, a zero, and an empty string, list or dict are false. It
+// is the test that a Python `x or y` makes.
 #[must_use]
 pub fn truthy(value: &Value) -> bool {
     match value {
@@ -72,8 +70,7 @@ pub fn truthy(value: &Value) -> bool {
     }
 }
 
-// A JSON value as Python's `str()` prints what `json.loads` made of it (moved from the gate's `record::bundle` by feature 449 T119: the
-// event-log reader in this crate names an edit's path and time by it, and the gate's crates re-export this one).
+// A JSON value as Python's `str()` prints what `json.loads` makes of it.
 #[must_use]
 pub fn py_str(value: &Value) -> String {
     match value {
@@ -109,7 +106,8 @@ pub fn value_repr(value: &Value) -> String {
     }
 }
 
-// `value` as Python's `json.dumps(value, indent=indent)` writes it, byte for byte.
+// `value` as Python's `json.dumps(value, indent=indent, ensure_ascii=ascii)` writes it, byte for byte, from the nesting depth
+// `level`.
 fn write_value(value: &Value, indent: Option<usize>, level: usize, out: &mut String, ascii: bool) {
     let line =
         |depth: usize| indent.map_or_else(String::new, |n| format!("\n{}", " ".repeat(n * depth)));
@@ -158,14 +156,16 @@ fn python_number(s: &str) -> Option<&str> {
     (integer || matches!(text, "NaN" | "Infinity" | "-Infinity")).then_some(text)
 }
 
-// `json.loads(text)` as Python reads the numbers `serde_json` cannot hold (feature 449 T143, the plan review: the guard log's door wrote
-// `1.2345678901234568e+29` where `guard_log`'s Python kept `123456789012345678901234567890`): an integer past 64 bits keeps its digits,
-// `NaN`, `Infinity` and `-Infinity` are read (Python's extension to JSON), and a float past the double's range is Python's `inf`. Each is
-// held as a string carrying [`KEPT`] that [`dumps`] writes back as the number; [`plain`] drops them where a reader wants only the
-// strings. Scoped to this reader - `serde_json`'s `arbitrary_precision` is a feature of the whole build, and would change every
-// crate's numbers (`1.50` written as read, not as Python's `1.5`).
+// `json.loads(text)`, with the numbers that Python reads and `serde_json` cannot hold: an integer past 64 bits keeps its digits,
+// `NaN`, `Infinity` and `-Infinity` are read (Python's extension to JSON), and a float past the double's range is infinite. Each is
+// held as a string that opens with [`KEPT`], which [`dumps`] writes back as the number; [`plain`] drops them where a reader wants
+// only the strings.
+//
+// `serde_json`'s own `arbitrary_precision` would not do: it is a feature of the whole build, and would change every crate's numbers
+// (`1.50` written as read, not as Python's `1.5`).
 //
 // # Errors
+//
 // What `serde_json` says of text that is not JSON once the numbers are kept.
 pub fn loads(text: &str) -> Result<Value, serde_json::Error> {
     let mut out = String::with_capacity(text.len());
@@ -233,8 +233,7 @@ pub fn loads(text: &str) -> Result<Value, serde_json::Error> {
     serde_json::from_str(&out)
 }
 
-// `value` with each number [`loads`] kept as a string made `null`, for a reader that takes a field only when it is a string (the
-// session's resolver read `isinstance(v, str)`).
+// `value` with each number that [`loads`] kept as a string made `null`, for a reader that takes a field only where it is a string.
 #[must_use]
 pub fn plain(value: &Value) -> Value {
     match value {
@@ -349,7 +348,7 @@ mod tests {
         assert_eq!(py_float(f64::NAN), "nan");
     }
 
-    // The numbers `serde_json` cannot hold, read and written back as Python wrote them (feature 449 T143).
+    // The numbers `serde_json` cannot hold, read and written back as Python writes them.
     #[test]
     fn loads_keeps_what_python_keeps() {
         let text = r#"{"big": 123456789012345678901234567890, "neg": -99999999999999999999, "nan": NaN, "inf": Infinity,

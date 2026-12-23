@@ -1,9 +1,8 @@
-// 485 T129 (485 T121 item b, from 485 T66's close-out): A CLOSE-OUT'S FIX ROUND IS BRIEFED BY THE CLOSE-OUT ITSELF. The saved
-// close-out workflow files a fix round and briefs it from the coordinator's tree; T66's three rounds (T106, T111, T118) were each
-// refused there - on the scheduling policy's pick, on the builder count, and as the run list's - and each cost a main-session resume.
-// `CLOSE_OUT=<the procedure task>` (the brief's eleventh word) passes the departure test and the count for a fix whose line names
-// that task's round, and its brief line holds the tree for the close-out: any other brief of its task (the runner's ordinary brief
-// of a run-list follow-up among them) is refused while that tree is held, one builder per task kept.
+// A CLOSE-OUT'S FIX ROUND IS BRIEFED BY THE CLOSE-OUT ITSELF: as an ordinary brief it would be refused on the scheduling policy's
+// pick, on the builder count and as the run list's. `CLOSE_OUT=<the procedure task>` (the brief's eleventh word) passes the
+// departure test and the count for a fix whose line names that task's round, and its brief line holds the tree for the close-out:
+// any other brief of its task (the runner's ordinary brief of a run-list follow-up among them) is refused while that tree is held,
+// one builder per task kept.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -44,7 +43,7 @@ fn a_close_out_s_fix_round_is_briefed_past_the_pick_and_the_count_and_holds_its_
     assert_eq!(run(&ask("T01", "fix", ""), &root, &e, "").code, 0);
     e.sched.clear();
     e.builders = 1;
-    // with no CLOSE_OUT the round departs from the pick, as T66's did
+    // with no CLOSE_OUT the round departs from the pick
     let plain = run(&ask("T06", "fix", ""), &root, &e, "");
     assert_eq!(plain.code, 2, "{}", plain.stdout);
     assert!(
@@ -109,7 +108,7 @@ fn a_close_out_brief_is_refused_where_it_names_no_close_out_s_round() {
         .all(l7r_base::builder_pool::Tree::free));
 }
 
-// RED FIRST (494 T62): a round filed in its feature's successor, the feature at the task cap, is briefed there by `CLOSE_OUT=<feature>:T<n>`
+// A round filed in its feature's successor, the feature at the task cap, is briefed there by `CLOSE_OUT=<feature>:T<n>`.
 #[test]
 fn a_fix_round_filed_in_a_successor_names_its_close_out_by_feature() {
     let (dir, root) = world("brief-close-out-successor");
@@ -146,11 +145,10 @@ fn a_fix_round_filed_in_a_successor_names_its_close_out_by_feature() {
     assert_eq!(ask("T06", "9001:T05").code, 0);
 }
 
-// 500 T19 (500 T04's close-out, trial 13, 2026-12-21T06:12Z): the close-out briefed its round from a pool tree the session held for
-// it, where verdict-apply had committed the findings it applied; the round's tree came from `staging` without them, its builder
-// redid them and its hand-in conflicted in the close-out's tree. The closed-out tree's world at start-base `develop`: the round
-// filed and promoted, `staging` one commit ahead of `develop`, the clone on `develop`'s line; the land doors a script that logs
-// each ask (its words and where it was asked) and exits `code`.
+// The world of a close-out that briefs its round from a pool tree the session holds for it, where verdict-apply has committed the
+// findings it applied; a round's tree without those commits has its builder redo them, and its hand-in then conflicts when the
+// close-out takes it in. Start-base is `develop`: the round filed and promoted, `staging` one commit ahead of `develop`, the clone
+// on `develop`'s line; the land doors a script that logs each ask (its words and where it was asked) and exits `code`.
 fn staged_world(tag: &str, code: u8) -> (l7r_base::tempdir::TempDir, std::path::PathBuf, Env) {
     let (dir, root) = world(tag);
     closing(&root);

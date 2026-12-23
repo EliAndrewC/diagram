@@ -1,6 +1,5 @@
-// The report: the features by state, grouped by stage or by tag, and feature 444's row followed by the work budget's standing record
-// (feature 443 FR-007, plan D8). Ported from the Python script's `report` and `budget_under_444` (feature 449 T118); its rows of an
-// open feature as a session clone held it (feature 375 amendment 1) removed by 476 T75, no session clone standing since 463 step 13.
+// The report: the features by state, grouped by stage or by tag, with the work budget's standing record under the row of the
+// feature that builds the engine's stages (`444-`).
 
 use std::path::Path;
 
@@ -24,8 +23,8 @@ fn line(f: &Feature, extra: &str) -> String {
     format!("  {}", parts.join("  "))
 }
 
-// An open row's why: an in-progress feature's alone - what its close check owes, where its only open box is the GM review (477 T07);
-// the other open states' rows say none, as before.
+// The reason an open row gives. Only an in-progress feature's row gives one: what its close check owes, where its only open box is
+// the GM review.
 fn open_why(f: &Feature) -> &str {
     if f.state == "in progress" {
         &f.why
@@ -78,7 +77,7 @@ fn by_affects(group: &[&Feature], tags: &[String], out: &mut Vec<String>) {
 // The features by state, grouped by stage or by tag; `only` keeps the features carrying any of those tags.
 //
 // # Errors
-// A file the Python raised on.
+// A feature's file, the vocabulary or a work-budget record that cannot be read.
 pub fn report(
     root: &Path,
     show_closed: bool,
@@ -132,7 +131,7 @@ pub fn report(
     Ok(out.join("\n") + "\n")
 }
 
-// Feature 444's row followed, in place, by the work budget's standing record (feature 443 FR-007, plan D8).
+// Puts the work budget's standing record in place under the row of the feature that builds the engine's stages.
 fn budget_under_444(out: &mut Vec<String>, root: &Path) -> Result<(), String> {
     let Some(at) = out.iter().position(|l| {
         l.trim_start_matches(l7r_base::py_text::is_space)

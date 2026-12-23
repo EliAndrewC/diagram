@@ -1,14 +1,11 @@
-// What one review run COST, read off its transcript - the ledger's cost cells (feature 294, FR-010; `review_cost.py`, ported by feature
-// 449 T83 from the copy `checks::passes` held, which this replaces).
+// What one review run cost, read off its transcript: the ledger's cost cells.
 //
-// WHY (feature 294, GM 2026-10-01: the review's "time and tokens"; spec US7: the ledger measures every check by itself). A finished
-// agent's transcript (`<project>/<session>/subagents/agent-<id>.jsonl`) carries every model call's usage and every line's timestamp;
-// this sums them, so a ledger row's cost is copied from a measurement, never typed. A streamed reply is written as several lines
-// carrying the SAME call's usage, the last with the whole output count, so each call is counted once - its last line - by its
-// `requestId` (its message id where a line has none).
+// A finished agent's transcript (`<project>/<session>/subagents/agent-<id>.jsonl`) carries every model call's usage and every line's
+// timestamp. This sums them, so that a ledger row's cost is copied from a measurement and never typed. A streamed reply is written as
+// several lines carrying the same call's usage, the last with the whole output count, so each call is counted once, by its last line,
+// under its `requestId` (its message id where a line has none).
 //
-// What the Python raised, this answers as an `Err` (a line that is JSON but no object, a timestamp `fromisoformat` refuses, a token count
-// `int()` refuses, naive and aware times compared): `review-cost` fails on it as the Python's traceback did, and the pass log skips it.
+// A transcript that cannot be summed is an `Err`: `review-cost` fails on it, and the pass log skips it.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -24,7 +21,7 @@ fn message(d: &Value) -> Option<&serde_json::Map<String, Value>> {
     d.get("message").and_then(Value::as_object)
 }
 
-// A user record whose content is the agent's instructions - a string, or text parts only - not a tool result (`_is_prompt`).
+// Whether a line is a user record whose content is the agent's instructions - a string, or text parts only - and not a tool result.
 fn is_prompt(line: &str) -> bool {
     let Ok(d) = serde_json::from_str::<Value>(line) else {
         return false;
@@ -47,8 +44,8 @@ fn is_prompt(line: &str) -> bool {
     }
 }
 
-// The transcript split at each prompt after its first - one segment per RETURN (feature 371, plan review 2): an agent resumed after it
-// returned is given a new prompt, and each return is its own pass with its own cost.
+// The transcript split at each prompt after its first, one segment a return: an agent resumed after it returned is given a new prompt,
+// and each return is its own pass with its own cost.
 #[must_use]
 pub fn segments(lines: &[&str]) -> Vec<Vec<String>> {
     let mut out: Vec<Vec<String>> = vec![Vec::new()];
@@ -67,7 +64,7 @@ pub fn segments(lines: &[&str]) -> Vec<Vec<String>> {
     out
 }
 
-// What a transcript's calls summed to (`cost`'s dict).
+// What a transcript's calls summed to.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub struct Cost {
     pub wall_s: i64,
@@ -78,7 +75,7 @@ pub struct Cost {
     pub calls: i64,
 }
 
-// `str(value)` of a JSON scalar, as the Python hands a timestamp or a key to the next step.
+// A JSON scalar as text, a true one as Python's `True`.
 fn py_str(value: &Value) -> String {
     match value {
         Value::String(s) => s.clone(),
@@ -87,7 +84,8 @@ fn py_str(value: &Value) -> String {
     }
 }
 
-// `int(value or 0)`: a falsy value is 0, a float is cut toward zero, a string read as `int()` reads one; anything else is the raise.
+// A token count as Python's `int(value or 0)` reads it: a falsy value is 0, a float is cut toward zero, a string is read by [`int_text`];
+// anything else is an error.
 fn py_int(value: Option<&Value>) -> Result<i64, String> {
     if falsy(value) {
         return Ok(0);
@@ -124,7 +122,7 @@ pub(crate) fn int_text(text: &str) -> Option<i64> {
         .map(|n| sign * n)
 }
 
-// `round(micros / 1e6)`: to the nearest second, a tie to the even one, as Python rounds `timedelta.total_seconds()`.
+// Microseconds to the nearest second, a tie to the even one.
 fn round_seconds(micros: i64) -> i64 {
     let (whole, part) = (micros.div_euclid(1_000_000), micros.rem_euclid(1_000_000));
     if part > 500_000 || (part == 500_000 && whole % 2 != 0) {
@@ -134,12 +132,12 @@ fn round_seconds(micros: i64) -> i64 {
     }
 }
 
-// The calls and the wall time summed over a transcript's lines (`cost`).
+// The calls and the wall time summed over a transcript's lines.
 //
 // # Errors
 //
-// Where the Python raised: a line that is JSON but no object, a timestamp `fromisoformat` refuses, a token count `int()` refuses, or
-// naive and aware times compared. The text says which.
+// A line that is JSON but no object, a timestamp that is not ISO 8601, a token count [`py_int`] cannot read, or times with and without a
+// zone in one transcript. The text says which, worded as Python's exceptions are.
 pub fn cost(lines: &[String]) -> Result<Cost, String> {
     let mut last: BTreeMap<String, Value> = BTreeMap::new();
     let mut stamps: Vec<(i64, bool)> = Vec::new();
@@ -170,7 +168,7 @@ pub fn cost(lines: &[String]) -> Result<Cost, String> {
             .map(py_str)
             .unwrap_or_default();
         if let Some(u) = usage.filter(|_| !key.is_empty()) {
-            // a streamed call's lines repeat its usage, the last line's output count the whole
+            // A streamed call's lines repeat its usage, and only the last line's output count is the whole.
             last.insert(key, u.clone());
         }
     }
@@ -200,7 +198,7 @@ pub fn cost(lines: &[String]) -> Result<Cost, String> {
     Ok(total)
 }
 
-// The ledger's two cost cells, `wall s | Nk in (Mk cached) / P.Pk out` (`cells`).
+// The ledger's two cost cells, `wall s | Nk in (Mk cached) / P.Pk out`.
 #[must_use]
 pub fn cells(c: &Cost) -> String {
     #[expect(
@@ -217,8 +215,8 @@ pub fn cells(c: &Cost) -> String {
     )
 }
 
-// `os.stat(path).st_mtime` as `CPython` makes the float: the seconds plus the nanoseconds times 1e-9, so two times it cannot tell apart
-// tie here as they tied there.
+// The modification time as the float CPython's `st_mtime` is: the seconds plus the nanoseconds times 1e-9, so two times too close for the
+// float to tell apart tie.
 #[must_use]
 pub fn py_mtime(meta: &std::fs::Metadata) -> f64 {
     use std::os::unix::fs::MetadataExt as _;
@@ -240,8 +238,7 @@ fn listed(dir: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
-// Every `<root>/*/*/subagents/<name>` entry whose name `keep` takes, in the order the directories list them (`Path.glob`'s order),
-// with its modification time.
+// Every `<root>/*/*/subagents/<name>` entry whose name `keep` takes, in the order the directories list them, with its modification time.
 #[must_use]
 pub fn subagent_files(root: &Path, keep: &dyn Fn(&str) -> bool) -> Vec<(PathBuf, f64)> {
     let mut out = Vec::new();
@@ -261,13 +258,12 @@ pub fn subagent_files(root: &Path, keep: &dyn Fn(&str) -> bool) -> Vec<(PathBuf,
     out
 }
 
-// The newest transcript of agent `agent` under `root`, or none (`transcript`): sorted by time, the last of a tie the last listed.
+// The newest transcript of agent `agent` under `root`, or none: of several with the same time, the last listed.
 #[must_use]
 pub fn transcript(agent: &str, root: &Path) -> Option<PathBuf> {
-    // GUARD_EDIT_OK: 477 T303 - the same transcript found by name, no decision changed. Each session's one candidate path is asked by
-    // name, never every transcript listed: 22,620 files a lookup on the coordinator's machine, a commit notice's 14 plan-review
-    // lookups 35.5% of ledger-owed's instructions (callgrind, 2026-12-09). The hits come in the listing's order, as one `subagents`
-    // directory holds the one name at most.
+    // Each session's one candidate path is asked by name, and no `subagents` directory is listed: together they can hold tens of
+    // thousands of transcripts, and one commit's notice looks up many agents. The hits still come in the listing's order, since one such
+    // directory holds the name once at most.
     let name = format!("agent-{agent}.jsonl");
     let mut hits: Vec<(PathBuf, f64)> = listed(root)
         .iter()
@@ -282,11 +278,11 @@ pub fn transcript(agent: &str, root: &Path) -> Option<PathBuf> {
     hits.pop().map(|(p, _)| p)
 }
 
-// The latest return's cost cells of `agent` under `root` (`review_cost.py --last`), what `make append AGENT=` closes a row with.
+// The cost cells of the latest return of `agent` under `root`, which `make append AGENT=` closes a row with.
 //
 // # Errors
 //
-// Where the agent has no transcript, the transcript cannot be read, or its cost raises (`cost`).
+// Where the agent has no transcript, the transcript cannot be read, or [`cost`] refuses it.
 pub fn last_cells(agent: &str, root: &Path) -> Result<String, String> {
     let path = transcript(agent, root).ok_or_else(|| {
         format!(
@@ -298,11 +294,11 @@ pub fn last_cells(agent: &str, root: &Path) -> Result<String, String> {
     cost(parts.last().map_or(&[][..], Vec::as_slice)).map(|c| cells(&c))
 }
 
-// A transcript read and split into its returns, as `path.read_text(encoding="utf-8").splitlines()` reads it.
+// A transcript read and split into its returns.
 //
 // # Errors
 //
-// Where the file cannot be read or is not UTF-8 (the Python's raise).
+// Where the file cannot be read or is not UTF-8.
 pub fn read_segments(path: &Path) -> Result<Vec<Vec<String>>, String> {
     let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
     Ok(segments(&l7r_base::py_text::py_lines(&text)))

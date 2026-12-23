@@ -1,5 +1,5 @@
-// Which commits `origin/main` holds, asked at once (477 T249): the answer `merge-base --is-ancestor` gives each, a missing or
-// non-commit object and a missing main holding none.
+// Which commits `origin/main` holds, asked at once: the answer `merge-base --is-ancestor` gives each, a missing or non-commit
+// object and a missing main holding none.
 
 use std::path::Path;
 use std::process::Command;

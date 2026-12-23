@@ -1,6 +1,6 @@
-// Python's statements, as the grammar of `ast.parse` reads them (feature 449 T134): each in `CPython`'s shape and field order (a
-// function's arguments, body, decorators, returns and type parameters; a class's bases, keywords, body, decorators and type
-// parameters; an `elif` as an `If` in its parent's `orelse`).
+// Python's statements, by the grammar `ast.parse` follows, each in `CPython`'s shape and field order: a function's arguments, body,
+// decorators, returns and type parameters; a class's bases, keywords, body, decorators and type parameters; an `elif` as an `If` in its
+// parent's `orelse`.
 
 use super::expr::check_target;
 use super::lex::Tok;

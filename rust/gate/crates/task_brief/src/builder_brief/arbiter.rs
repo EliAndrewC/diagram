@@ -1,9 +1,9 @@
-// THE ROUND ARBITER'S TOOLING FIX A TASK BUILDS (468 T160): a task line citing `ask:<trigger>` whose fix is open - in any feature's
-// `arbiter.jsonl`, no `done` or `declined` row of `make arbiter-fix-done` since (`reviews`' `open_fixes_in`) - is briefed to hand it
-// in with `make builder-done ... ARBITER_FIX=` (461 T144). WHY: 468 T156 and T157 cited their rulings, their briefs named no
-// `ARBITER_FIX=`, neither hand-in recorded its fix, and at 04:05Z 2026-12-05 batch lane-170 refused 463's ticks on the open fix and
-// ejected 463's chain (9.2 min) until the coordinator recorded both by hand. Any feature's record, not the brief's own: 468 T156's
-// ruling stands in 463's. Read where the task lines are read - `staging` at `staged` ([`super::spec_of`]), else the clone's files.
+// THE ROUND ARBITER'S TOOLING FIX A TASK BUILDS. A task line citing `ask:<trigger>` whose fix is open - in any feature's
+// `arbiter.jsonl`, no `done` or `declined` row of `make arbiter-fix-done` since (`reviews`' `open_fixes_in`) - is briefed to hand
+// it in with `make builder-done ... ARBITER_FIX=`. Without that on its hand-in line the builder records no fix, and the landing
+// refuses the feature's ticks over the open one and ejects the batch's work behind it. Any feature's record is read, not the
+// brief's own alone, since a ruling can stand in another feature's. It is read where the task lines are: `staging` at `staged`
+// ([`super::spec_of`]), else the clone's files.
 
 use std::path::Path;
 
@@ -43,9 +43,9 @@ fn records(clone: &Path, staged: Option<&str>, trigger: &str) -> Vec<String> {
 }
 
 // Is `trigger`'s fix already made and pending on a task `ours` does not name - a `pending` row of it in `records`, read where the
-// task lines are, its task `<feature number> <task>` (486 T16, plan D8; 477 T190)? WHY: T190's line named
-// `ask:r376-t24-unrevertable` as the example of its gap, its brief put that trigger on its hand-in line, and that hand-in would have
-// moved the fix 477 T187 built and handed in onto T190. A row on the brief's own task (a repair's brief of it) is named again.
+// task lines are, its task `<feature number> <task>`? A task line can cite a trigger only as an example, and with it on that task's
+// hand-in line, the hand-in would move the fix another task built onto this one. A row on the brief's own task (a repair's brief of
+// it) is named again.
 fn pending_elsewhere(records: &[String], trigger: &str, ours: &dyn Fn(&str, &str) -> bool) -> bool {
     records
         .iter()

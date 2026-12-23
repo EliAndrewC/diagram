@@ -1,19 +1,18 @@
-// An ident's `untested_by_design` list as text (495 T29): what an entry covers, the list folded (`check process-idents
-// --fold-untested <IDENT>`, `make process-untested-fold IDENT=`) and two sides' lists merged (`land`'s carry rules).
+// An ident's `untested_by_design` list as text: what an entry covers, the list folded (`check process-idents --fold-untested
+// <IDENT>`, `make process-untested-fold IDENT=`) and two sides' lists merged (the `land_carry` crate's carry rules).
 //
 // An entry names a test (`<file>::<test>`), a file or a directory, and covers every test under it ([`covers`]).
 //
 // THE FOLD ([`run`]): two or more entries of one why become one naming their file, where every test of it that cites no rule of the
 // ident is listed for that why, or their `tests/` directory of a Rust crate, where no test under it cites a rule and all are listed
 // for that why - the outermost such directory, never one above a `tests/`, so no entry comes to cover a crate. A file holding a test
-// that cites a rule is folded too: 576 of the 983 entries standing on 2026-12-19 were in 59 such files, one reason a file. The
-// cost: a later test of a folded place that states nothing passes under its reason. A lone entry is never widened, and a second run
-// changes nothing.
+// that cites a rule is folded too, since many entries stand in such files, one reason a file. The cost: a later test of a folded
+// place that states nothing passes under its reason. A lone entry is never widened, and a second run changes nothing.
 //
 // THE MERGE ([`merged`]): by whole entry, keyed by the `tests` it names, as a set - one either side added kept, one either side took
 // out gone, one both changed differently stopped - and an added entry one of the other side's covers for the same why left out. The
-// rest of the file is merged as text by the caller. WHY: on 2026-12-19 lane-610's fix-up r642 added one line for a new test file
-// where `develop` had taken out its neighbors, and main did not merge until a repair mended it by hand (ff7261ef17).
+// out gone, one both changed differently stopped - and an added entry left out where another kept one covers it for the same why. The
+// out is a conflict, which only a hand could settle.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -204,7 +203,7 @@ fn units(
             .map(|e| e.field("why").to_owned())
             .filter(|w| !w.trim().is_empty() && !cites(t));
         let mut at = directories(&t.file);
-        // a test that cites a rule keeps its directories apart, not its file
+        // a test that cites a rule stops its directories being folded into one entry, but not its file
         if !cites(t) {
             at.push(t.file.clone());
         }

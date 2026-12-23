@@ -1,21 +1,16 @@
-// A TASK LINE'S WAIT CLAUSE (451 T102), `(waits: <when>)` right after its id's bracketed tags or ending the line (499 T41), so a line
-// that only quotes the clause inside its prose waits on nothing: the one reading of it ([`landing`]), which the set-down hook, the scheduling policy and the builders'
-// queue ask, and the refusal of one they cannot read ([`unread`]), which `make task-add` and spec-lint's check 10 ask (494 T60).
+// A TASK LINE'S WAIT CLAUSE, `(waits: <when>)` right after its id's bracketed tags or ending the line: the one reading of it
+// ([`landing`]), which the set-down hook, the scheduling policy and the builders' queue ask, and the refusal of one they cannot
+// read ([`unread`]), which `make task-add` and spec-lint's check 10 ask. The line's end counts too, since a clause is often written
+// last, and read as prose it would let the task start while the one it waits on still runs. In the middle of the line it is prose,
+// so a line that only quotes the clause waits on nothing.
 //
-// `<when>` is a landing, `T88 lands` or `T38, T39 land` (no task it names still open), or a day after one, `a full day after T02-T21
-// land` (24 hours past the latest landing of the tasks it names, a CONVENTION: the plain reading of 451 T22's "first full day of work
-// after T02-T21 land"). Anything else in the parentheses is no wait: it fails toward a start the session sees named, never a task
-// hidden for good. A bare date is deliberately not a form (451 T102's plan review, D7e): the clock against a typed date, with no
-// landing behind it, would take a performance task out of 461 FR-013's refusal with no reason recorded.
+// `<when>` is a landing, `T88 lands` or `T38, T39 land` (no task it names still open), or a day after one, `a full day after
+// T02-T21 land` (24 hours past the latest landing of the tasks it names, a CONVENTION: the plain reading of "the first full day of
+// work after"). Anything else in the parentheses is no wait: it fails toward a start the session sees named, never a task hidden
+// for good. A bare date is deliberately not a form: the clock against a typed date, with no landing behind it, would take a
+// performance task out of the scheduler's refusal with no reason recorded.
 //
-// WHY REFUSED WHERE IT IS WRITTEN (494 T60): a clause in no form was read as no wait and nobody was told - 490 T92's builder started
-// with T91 open, 2026-12-19.
-//
-// WHY THE LINE'S END TOO (499 T41): on 2026-12-20 `make builder-next` offered 499 T37, its line ending `(waits: T32 lands)`, while
-// T32's builder still ran - a clause written last was read as prose, and so were 499 T38's and T40's. A clause in the middle of the
-// line stays prose (499 T41's own line quotes one).
-// GUARD_EDIT_OK: feature 494 T60 - the clause's reading moved here whole from the set-down hook, so the gate's checks share it
-// GUARD_EDIT_OK: feature 499 T41 - a wait clause ending its line read as a wait, where it held nothing
+// WHY REFUSED WHERE IT IS WRITTEN: a clause in no form is read as no wait, so its task would be started too early and nobody told.
 
 use std::sync::LazyLock;
 
@@ -30,8 +25,7 @@ static WAITS: LazyLock<Regex> =
 static OPENS: LazyLock<Regex> =
     LazyLock::new(|| re(r"^(?:\[[^\]\n]*\] +)*(\(waits:[^)\n]*\)?)|(\(waits:[^)\n]*\))\s*$"));
 // A `<when>` that is a landing: one task (`T88`), a range of them (`T02-T21`, every task numbered in it) or a list of either, by
-// commas, `and` or both (`T38, T39`, `T01-T04 and T07`, 497 T02), a day after it or not. WHY THE LIST: on 2026-12-19 `make
-// builder-next` offered 495 T40, its line `(waits: T38, T39 land)`, with both open: the clause was read as no wait.
+// commas, `and` or both (`T38, T39`, `T01-T04 and T07`), a day after it or not.
 static LANDS: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"^(a full day after )?(T\d{1,9}[a-z]?(?:-T\d{1,9})?(?:(?:, and |, | and )T\d{1,9}[a-z]?(?:-T\d{1,9})?)*) lands?$",
@@ -55,7 +49,7 @@ pub fn unread(title: &str) -> Option<&str> {
 }
 
 // A line's `(waits: ...)` clause that is a landing (`WAITS`, `LANDS`): whether it is a day after it, and the test of a task id it
-// names - one task by its id, a range by every number in it, whatever its letter, a list by each of its tasks and ranges (497 T02).
+// names - one task by its id, a range by every number in it, whatever its letter, a list by each of its tasks and ranges.
 #[must_use]
 pub fn landing(title: &str) -> Option<(bool, impl Fn(&str) -> bool)> {
     let w = WAITS.captures(title).ok().flatten()?;
@@ -127,7 +121,7 @@ mod tests {
         assert!(landing("(waits: a full day after T1 lands)").unwrap().0);
     }
 
-    // 499 T41: a clause ending the line is a wait as one after the tags is; one inside the prose is none.
+    // A clause ending the line is a wait as one after the tags is; one inside the prose is none.
     #[test]
     fn a_clause_ending_the_line_is_a_wait_and_one_inside_the_prose_is_none() {
         let (day, named) = landing("[kind: local/tooling] step 1 (waits: T32 lands)").unwrap();

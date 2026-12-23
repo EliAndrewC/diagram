@@ -1,12 +1,11 @@
-// A TASK LEFT OPEN UNDER THE TICKED HOST IT WAS BUILT INSIDE (494 T79), a line of `make owed` beside the list's own items: `develop` holds
-// the host ticked, its plan section says `Built here: T<n> - <what>`, and T<n>'s box is open there. Its hand-in ticks such a task itself
-// (the land crate's `hand_in/section_built.rs`); this names one it did not, made before that or with a line added after its review. WHY:
-// 496 T25 stood so for 5 h 26 min on 2026-12-19, and 490 T99 beside it, with nothing to say so.
+// A task left open under the ticked host it was built inside, a line of `make owed` beside the list's own items: `develop` holds
+// the host ticked, its plan section says `Built here: T<n> - <what>`, and T<n>'s box is open there. The host's hand-in ticks such
+// a task itself (the land crate's `hand_in/section_built.rs`); this names one it did not, for instance where the line was added
+// after the host's review, which would otherwise stand open with nothing to say so.
 //
 // Read from `develop`, where a box says a task is done. One `staging` holds ticked already is passed over: its tick is filed and
 // reaches `develop` at the next promotion. Nothing is read where no `develop` stands.
 // PROCESS: TASK_TICK_BRANCH.done_on_develop
-// GUARD_EDIT_OK: feature 494 T79 - a new reading for make owed; nothing is refused by it
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;

@@ -1,5 +1,5 @@
-// The settings rule on scratch trees (479 T06's fixtures): each kind of setting uncited refused and cited passed, the baseline's
-// carry, its shrinking and its two writes, and the value match. A citation is written through [`mark`], never as a literal.
+// The settings rule on scratch trees: each kind of setting refused uncited and passed cited, the baseline's carry, its shrinking and
+// its two writes, and the value match. A citation is written through [`mark`], never as a literal.
 
 use std::path::Path;
 
@@ -108,8 +108,8 @@ fn what_is_no_setting_is_not_read() {
     passes(&root);
 }
 
-// 479 T22 (the session's ruling of 2026-12-07, D13 read literally): a `const` or `static` inside a function body is a setting, named
-// after the functions it stands in, at its own line, cited as a top-level item is, and its value matched through an `at` naming it.
+// A `const` or `static` inside a function body is a setting, named after the functions it stands in, at its own line, cited as a
+// top-level item is, and its value matched through an `at` naming it.
 #[test]
 fn a_const_inside_a_function_body_is_a_setting() {
     let root = repo("pi-infn");
@@ -137,8 +137,8 @@ fn a_const_inside_a_function_body_is_a_setting() {
     refused(&root, "the value 8 differs from the literal 7");
 }
 
-// 479 T22: a line the base's copy lacks for a setting that stood uncited, file, name and initializer alike, in the base's own tree is
-// the reader catching up (T22's settings in function bodies, seeded with it), never a new setting excused; one new since is refused.
+// A line that the base's copy lacks passes where its setting stood uncited in the base's own tree, file, name and initializer alike:
+// the reader has changed, not the setting. One that is new since the base is refused.
 #[test]
 fn a_gained_line_for_a_setting_standing_uncited_at_the_base_passes() {
     let root = repo("pi-caught");
@@ -322,14 +322,14 @@ fn a_listed_setting_moved_or_renamed_with_its_initializer_is_carried() {
 fn the_checklist_rules_lines_are_passed_over_and_kept_by_a_prune() {
     let root = repo("pi-checklist");
     put(&root, "rust/gate/a.rs", "const A: u32 = 4;\n");
-    // an untagged checklist its row stands for (479 T07's rule)
+    // an untagged checklist, which the baseline row below lists for the checklist rule
     put(
         &root,
         "docs/process/approach-checklist.md",
         "- [ ] a step\n",
     );
     assert_eq!(run(&root, &["--seed"]).code, 0);
-    // spaced as the doc writes it and 479 T07 seeded it: a prune keeps its text (481 T27)
+    // spaced as the document writes it: a prune keeps its text
     let row = r#"{"kind": "checklist", "file": "docs/process/approach-checklist.md"}"#;
     let text = std::fs::read_to_string(root.join(BASELINE)).unwrap();
     std::fs::write(root.join(BASELINE), format!("{row}\n{text}")).unwrap();
@@ -462,8 +462,8 @@ fn an_ident_value_is_matched_with_the_setting_it_names() {
     refused(&root, "ident.json does not parse");
 }
 
-// 479 T25 (tier finding f334): an initializer is read to its item's ending `;` at depth 0, not to its first closing brace, so a
-// change past that brace leaves the baseline and owes its marker, and the value match counts every literal.
+// An initializer is read to its item's ending `;` at depth 0, not to its first closing brace, so a change past that brace leaves the
+// baseline and owes its marker, and the value match counts every literal.
 #[test]
 fn an_initializer_is_keyed_whole_to_its_ending_semicolon() {
     let root = repo("pi-whole");
@@ -508,8 +508,8 @@ fn an_initializer_is_keyed_whole_to_its_ending_semicolon() {
     );
 }
 
-// 479 T25: a base line keyed again because the key is read differently now is no gained line (T22's `stood_at`: the base's own
-// source reads as that new key); a line whose setting changed too is still gained.
+// A base line keyed again because the reader now reads the key differently is no gained line, since the base's own source reads as
+// that new key; a line whose setting changed too is still gained.
 #[test]
 fn a_base_line_keyed_again_by_the_reader_is_not_gained() {
     let root = repo("pi-rekey");
@@ -521,7 +521,7 @@ fn a_base_line_keyed_again_by_the_reader_is_not_gained() {
             "{{\"file\":\"{file}\",\"name\":\"{name}\",\"kind\":\"{kind}\",\"init\":\"{init}\"}}\n"
         )
     };
-    // the base as the reader before T25 keyed it
+    // the base as a reader that stopped at the first closing brace keyed it
     let old = line("KEPT", "rust", "if cfg!(test) { 8 }", "rust/gate/a.rs")
         + &line("K", "knob", "3", "Makefile");
     put(&root, BASELINE, &old);
@@ -595,7 +595,7 @@ fn literals_are_read_outside_strings_chars_and_comments() {
     assert_eq!(number("1e"), None);
 }
 
-// 479 T31: an item's text read to its ending `;` at depth 0 - one with none (an initializer left open at a file's end) is read whole.
+// An item's text is read to its ending `;` at depth 0; one with none (an initializer left open at a file's end) is read whole.
 #[test]
 fn an_item_with_no_ending_semicolon_is_read_to_its_end() {
     let at = |s: &str| to_semicolon(&s.chars().collect::<Vec<_>>());
@@ -604,9 +604,9 @@ fn an_item_with_no_ending_semicolon_is_read_to_its_end() {
     assert_eq!(at("= ( 1; 2"), 8);
 }
 
-// 477 T126: a marker written mid-line, after a comment's sentence, is no citation (`cite.rs` counts one only opening its comment
-// line); the refusal names its line and says to move it to a line of its own, in the comment's own form - a marker that would cite
-// nothing even there (a placeholder) is not named.
+// A marker written mid-line, after a comment's sentence, is no citation (`cite.rs` counts one only opening its comment line). The
+// refusal names its line and says to move it to a line of its own, in the comment's own form; a marker that would cite nothing even
+// there (a placeholder) is not named.
 #[test]
 fn a_mid_line_marker_is_named_with_the_line_of_its_own_to_write() {
     let root = repo("pi-midline");

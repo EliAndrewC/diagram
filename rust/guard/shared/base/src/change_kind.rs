@@ -1,24 +1,20 @@
-// THE KIND OF CHANGE A TASK MAKES (477 T343; the GM 2026-12-10, `specs/477-lane-builder-followups/request.md`: "we should judge the
-// ratio of tasks closed to tasks opened not as a single number only, though the overall number does matter, but by category"):
-// `make task-add KIND=<kind>/<domain>` writes `[kind: <kind>/<domain>]` on the filed line, after its leading tags, and `make
-// pre-review-figures` counts the follow-ups each landed change shook out under the kind of its own tasks, beside the overall figure.
+// The kind of change a task makes. `make task-add KIND=<kind>/<domain>` writes `[kind: <kind>/<domain>]` on the filed line after
+// its leading tags, and `make pre-review-figures` counts the follow-ups each landed change shook out under the kind of its own
+// tasks: one figure over all of them would hide that some kinds are expected to leave work behind.
 //
-// THE KINDS are few on purpose, each with the follow-ups a landed change of it is expected to shake out ([`KINDS`]): a change to a
-// rule many parts rely on is expected to leave work behind, a local fix next to none. THE DOMAINS split the tooling (the lane,
-// builders, guards, reviews) from the map engine (the settlements, buildings, research and their pages), whose rates are read apart.
+// The kinds are few on purpose, each with the follow-ups a landed change of it is expected to shake out ([`KINDS`]): many for a
+// change to a rule that many parts rely on, next to none for a local fix. The domains split the tooling (the lane, builders,
+// guards, reviews) from the map engine (the settlements, buildings, research and their pages), whose rates are read apart.
 //
-// A FOLLOW-UP ROLLS UP TO ITS PARENT: a box a change's own diff adds (filed by its builder) and a tier-review finding on it carried as
-// a task are counted under the kind of the change that shook them out, never their own; the follow-up's own tag counts its own
-// follow-ups when it lands in turn.
+// A follow-up is counted under its parent: a task that a change's own diff adds, and a review finding on it that is carried as a
+// task, count under the kind of the change that shook them out, not under their own. The follow-up's own kind counts what it
+// shakes out when it lands in turn.
 //
-// EACH KIND'S FOLLOW LIMITS (477 T348; the GM 2026-12-10, split from 477 T344): under `make pool-run FOLLOW=1` a listed task's kind
-// sets how many levels of its follow-ups join the run and how many may join counted under it ([`follow`]); a task with no kind, or
-// a tag that does not read, takes the system-wide default it is handed (`make tiers`' `run-follow-depth`, `run-follow-cap`).
+// Under `make pool-run FOLLOW=1` a listed task's kind also sets how many levels of its follow-ups join the run, and how many may
+// join counted under it ([`follow`]).
 //
-// ONE READER (477 T344's run list, the gate's `make task-add` and `make pre-review-figures` read it): [`of`], a task line's tag. Here,
-// in the shared crate, so the pool's policy reads the kinds the gate writes (477 T348: the gate's core builds on this crate, never
-// the other way); `l7r_gate_core::change_kind` re-exports it beside its readers of the tasks files.
-// GUARD_EDIT_OK: feature 477 T348 - adding an operation, the kind tag's reader moved down from the gate's core for the run list's follow limits
+// [`of`] is the one reader of the tag. It stands in this crate because both the pool's policy and the gate read it, and the
+// pool's crate cannot depend on the gate's; `l7r_gate_core::change_kind` re-exports it beside its readers of the tasks files.
 
 // The tag's opening; it closes at the next `]`.
 pub const OPEN: &str = "[kind: ";
@@ -34,21 +30,20 @@ pub struct Kind {
     // PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind
     pub expected: f64,
     pub trend: &'static str,
-    // Levels of follow-ups a listed task of this kind takes into a `FOLLOW=1` run, counting down a level each (477 T348).
+    // Levels of follow-ups a listed task of this kind takes into a `FOLLOW=1` run, each follow-up counting down one.
     // PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind
     pub follow_depth: u64,
-    // Follow-ups that may join a run counted under this kind (the kind of the task that shook them out); past it the next is held as
-    // any filing and the run goes on, never stopped (490 T66).
+    // Follow-ups that may join a run counted under this kind, the kind of the task that shook them out. Past it the next one is
+    // held as any filing is, and the run goes on.
     // PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind
     pub follow_cap: u64,
 }
 
-// The kinds, in the order the figures print them. Each expected rate is a GUESS from 477 T343's task line on the GM's words of 2026-12-10
-// (structural high but falling fast, local fix near zero) and 477 T289's baseline of 0.62 follow-ups a landed change over every kind together;
-// the trial's check-ins (477 T304, T305) read each kind's measured rate against it and retune it. Each follow depth and cap is a GUESS
-// read off that rate (477 T348): a kind expected to shake out more follows deeper and further, a local fix or docs one level and
-// two tasks, a speed-up one level (its trend is the next cost found, which a run would chase without end); retuned on the same
-// check-ins' measured rates.
+// The kinds, in the order the figures print them. Each expected rate is a GUESS, set around a measured mean of 0.62 follow-ups a
+// landed change over all the kinds together. Each follow depth and cap is a GUESS read off that rate: a kind expected to shake
+// out more follows deeper and further, a local fix or docs one level and two tasks. A speed-up follows one level only, because
+// its follow-up is the next cost found, which a run would chase without end. The rates measured for each kind are what should
+// correct both.
 // PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind
 // PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind
 pub const KINDS: [Kind; 5] = [
@@ -161,8 +156,8 @@ pub fn of(line: &str) -> Option<Result<Tag, String>> {
     })
 }
 
-// The follow depth and count cap of the task whose line is `line` (477 T348): its kind's ([`Kind::follow_depth`],
-// [`Kind::follow_cap`]), else `default` - the system-wide pair - for a task with no line, no tag or a tag that does not read.
+// The follow depth and count cap of the task whose line is `line`: its kind's ([`Kind::follow_depth`], [`Kind::follow_cap`]),
+// else `default`, the system-wide pair, for a task with no line, no tag or a tag that does not read.
 #[must_use]
 pub fn follow(line: Option<&str>, default: (u64, u64)) -> (u64, u64) {
     line.and_then(of)
@@ -170,14 +165,14 @@ pub fn follow(line: Option<&str>, default: (u64, u64)) -> (u64, u64) {
         .map_or(default, |t| (t.kind.follow_depth, t.kind.follow_cap))
 }
 
-// `title` with `tag` written after its leading bracketed tags, as the regression tag is.
+// `title` with `tag` written after its leading bracketed tags.
 #[must_use]
 pub fn tagged(title: &str, tag: &Tag) -> String {
     placed(title, &format!("{OPEN}{}]", tag.written()))
 }
 
-// GUARD_EDIT_OK: feature 485 T02 - the placing shared with the procedure tag (`l7r_records::procedure::tagged`)
-// `title` with the written tag `tag` placed after its leading bracketed tags: the kind tag's place, and the procedure tag's (485 T02).
+// `title` with the written tag `tag` placed after its leading bracketed tags: the place of the kind tag and of the procedure tag
+// (`l7r_records::procedure::tagged`).
 #[must_use]
 pub fn placed(title: &str, tag: &str) -> String {
     let mut rest = title;

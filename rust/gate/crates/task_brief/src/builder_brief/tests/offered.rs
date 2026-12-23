@@ -1,8 +1,6 @@
-// 477 T602, red first: at 2026-12-16 ~04:14Z `make builder-next` and the watchdog offered 477 T587 (place 134 of the run list) while
-// `make builder-brief` refused it for 477 T600 (place 2): the offer passed T600 over as the lane's runner's and named T599, which the
-// brief refuses as already built, while the brief's departure test ranked the ranking whole. The pick `make builder-next` names is
-// the one the brief takes: a pick the brief refuses as built is passed over by both, and a run-list pick the runner takes is the
-// session's departure from nothing (the runner's own brief still ranks it).
+// The pick `make builder-next` names is the one the brief takes, or the offer would name work the brief refuses: a pick the brief
+// refuses as built is passed over by both, and a session's brief does not depart from a run-list pick that the runner takes (the
+// runner's own brief still ranks it).
 
 use l7r_gate_core::ci::fixtures::put;
 
@@ -112,9 +110,8 @@ fn a_run_list_pick_the_runner_takes_is_no_pick_a_session_s_brief_departs_from() 
     drop(dir);
 }
 
-// 497 T04, red first: on 2026-12-19 the lane's runner passed 495 T29 over as built already (its line named a repair on `staging`)
-// and `make builder-next` said nothing of it - a run-list pick the runner takes was said `the lane's runner takes it`, so the
-// built pick was named as the runner's own. A pick the brief refuses as built is said so, with its two ways on, runner or no.
+// Catches a built run-list pick said to be the lane runner's to take, when the runner passes it over as built and nobody works it.
+// A pick the brief refuses as built is said so, with its two ways on, runner or no.
 #[test]
 fn a_run_list_pick_the_brief_refuses_as_built_is_said_so_not_as_the_runner_s() {
     let (dir, root) = given("offered-runner-built");

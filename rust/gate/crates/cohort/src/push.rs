@@ -1,8 +1,7 @@
-// The push's checks (feature 383, 430; feature 449 T067, from `push_checks.py` and `push_gates.py`): what each push gate judges, so a push
-// whose delta holds none of it skips the gate (a push of records alone took 10.9 s, observed 2026-10-26, method: the push timed gate by
-// gate), and the push's own checks in order, the first refusal printing the shell's line and ending the run. The rows still in Python
-// run as their own processes until their tasks port them (`ask:449-T067-scope`); a passing self-test is kept per version of `scripts/`, and a
-// Rust one per gate binary too (T109).
+// The push's checks. [`judges`] says what each push gate judges, so that a push whose delta holds none of it skips the gate; run in
+// full, the gates cost a push of records alone about ten seconds. [`CHECKS`] are the push's own checks in order, where the first
+// refusal prints its line and ends the run. A self-test that passed is kept, and not run again until `scripts/` or the gate binary
+// changes.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -15,22 +14,22 @@ use serde_json::{json, Value};
 use crate::plan::{git_line, pretty};
 use crate::Reply;
 
-// Each run of a gate's skip is recorded for `make tool-yield`, as `usage_log` records a Python tool's.
+// The name each `push-gate` run is recorded under in the `usage_log`, which `make tool-yield` reads.
 const USAGE_LOG_TOOL: &str = "push_gates";
 
-// What each gate judges, read off the gate's own constants and pinned by `test_push_gates.py`.
+// What each gate judges: the paths its own code reads, pinned by this file's tests.
 #[must_use]
 pub fn judges(gate: &str) -> Option<(&'static [&'static str], &'static str)> {
     match gate {
         "claims" => Some((
             &[
                 "l7r/",
-                // the Rust engine and the program sections, whose claims the claims tools read (feature 449 T165): a delta of
-                // `rust/phases` alone said "nothing to judge" and pushed with its owed claims unrefused
+                // the Rust engine and the program sections, whose claims the claims tools read; without `rust/`, a delta of the
+                // engine alone would say "nothing to judge" and be pushed with its owed claims unrefused
                 "rust/",
                 "docs/guidance/maps/buildings.md",
                 "docs/guidance/maps/building-programs.md",
-                // each one's parts, which it is read whole from (484 T36)
+                // each one's parts, which it is read whole from
                 "docs/guidance/maps/buildings/",
                 "docs/guidance/maps/building-programs/",
                 "docs/buildings/",
@@ -38,9 +37,9 @@ pub fn judges(gate: &str) -> Option<(&'static [&'static str], &'static str)> {
                 "docs/generated/claims-index.json",
                 "docs/settings/claims-deferred.json",
                 "docs/generated/claims-pages.json",
-                // a procedure section's kept words, which the triage reads (451 T215)
+                // a procedure section's kept words, which the triage reads
                 "docs/records/claims-section-words.jsonl",
-                // the port map a slice's cut declares, which carries its claims to the Rust (feature 449 T166)
+                // the port map, which carries a claim from its old file to the Rust that replaced it
                 "docs/settings/claims-ports.json",
                 "specs/",
             ],
@@ -63,7 +62,8 @@ fn split(text: &str) -> impl Iterator<Item = String> + '_ {
 }
 
 // (the merge base, every path the delta holds, the uncommitted ones), or None with no merge base to read a delta from. At a hand-in
-// the base is the one it names (`l7r_gate_core::delta_base`, 461 T34), so the work applied on it is judged, not every staged batch.
+// the base is the one it names (`l7r_gate_core::delta_base`), so that the work applied on it is judged and not every batch staged
+// below it.
 fn delta(root: &Path) -> Option<(String, Vec<String>, Vec<String>)> {
     let base = l7r_gate_core::delta_base::of(root);
     if base.is_empty() {
@@ -102,7 +102,7 @@ fn store_key(root: &Path, gate: &str, base: &str, paths: &[String]) -> String {
     let mut args = vec!["ls-tree", "-r", "HEAD", "--"];
     args.extend(paths.iter().map(String::as_str));
     let tree = git_line(root, &args);
-    // git's listing ends in a newline that `git_line` trims: the key stays the Python's, so a pass stored before the switch holds.
+    // git's listing ends in a newline that `git_line` trims; it is put back because the stored passes are keyed with it
     let end = if tree.is_empty() { "" } else { "\n" };
     sha256::hex(format!("{gate}\n{base}\n{scripts}\n{tree}{end}").as_bytes())
 }
@@ -198,12 +198,13 @@ pub fn gate_cli(args: &[String], root: &Path) -> Reply {
 enum Tool {
     // `l7r-gate <args>`.
     Gate,
-    // A check asked in process, given the clone (`make-docs`, feature 449 T135, where it ran `scripts/make-docs.py`); its arguments
-    // are its command form, which make's timing runs.
+    // A check asked in process, given the clone. The row's arguments are its command form, which the push's timing runs.
     InProcess(fn(&Path) -> Reply),
 }
 
-// A row of the push: its name, what runs it, its arguments (`{root}` is the clone), the refusal, is it a self-test, what it needs.
+// A row of the push: its name, what runs it, its arguments (`{root}` is the clone), the refusal, whether it is a self-test, and
+// what must hold for it to run: a path the clone has, `delta:<check>` for a change that holds a file that check reads, or empty for
+// always.
 struct Row(
     &'static str,
     Tool,
@@ -248,8 +249,8 @@ const CHECKS: [Row; 29] = [
     Row("closing", Tool::Gate, &["close-check", "--push"], "REFUSED: a feature this push closes owes what closing owes (feature 375) - the reasons above; a case that is genuinely exempt: CLOSE_OK=\"<reason>\" (recorded)", false, ""),
 ];
 
-// The record's build check and the glossary's, in process (feature 449 T148, phase 4's S5): `memo_check.py record|glossary` ran each as a
-// Python process; the research crate's checks now, each run recorded in the usage log under `memo_check`'s name as before.
+// The record's build check and the glossary's, asked of the research crate in process, each run recorded in the usage log under
+// `memo_check`'s name.
 fn record_check(root: &Path) -> Reply {
     l7r_gate_research::tools::reply(l7r_gate_research::tools::memo::cli(
         &["record".to_owned()],
@@ -270,7 +271,8 @@ fn glossary_check(root: &Path) -> Reply {
 
 const STAMPS: &str = "l7r-cache/selftests.json";
 
-// A version of `scripts/`: what a kept self-test is kept against, so any change to the Python it could import runs it again.
+// A version of `scripts/`, which a kept self-test is kept against: its files as the index holds them, and any change not yet
+// staged.
 fn scripts_version(tree: &Path) -> String {
     let listed = git_line(tree, &["ls-files", "-s", "--", "scripts"]);
     let changed = git_line(tree, &["diff", "--name-only", "--", "scripts"]);
@@ -281,12 +283,12 @@ fn scripts_version(tree: &Path) -> String {
     sha256::hex(text.as_bytes())
 }
 
-// THE RUST SELF-TESTS KEPT PER BINARY (feature 449 T109; the GM 2026-11-11): the six ran on every push whether or not the binary had
-// changed, 0.28 s of a 3.7 s push at load 0.5 and about 0.4 s under the sync-with-main suite's load (2026-11-11). Each tests the binary
-// on fixtures of its own, but gate-stamp's, which hashed `.py` files through the tree's `codeid.py` until feature 449 T247 (the key
-// on `scripts/` kept since: a wider key only runs a self-test more often): so a Rust self-test is kept
-// against the version of `scripts/` and the binary as a file - its path, inode, size and time, which a rebuild writes anew. Hashing
-// its 15.6 MB took 33 ms, a ninth of what keeping it saves; a binary whose file cannot be read keeps nothing.
+// The gate binary as a file: its path, inode, size and time, which a rebuild writes anew. A Rust self-test that passed is kept
+// against this and the version of `scripts/`, because the self-tests cost every push about 0.3 s whether or not the binary has
+// changed. `scripts/` makes the key wider than most of them need, which only runs one more often.
+//
+// The binary is not hashed: that takes about a ninth of the time that keeping the self-tests saves. One whose file cannot be read
+// keeps nothing.
 fn binary_id(path: &Path) -> Option<String> {
     let meta = std::fs::metadata(path).ok()?;
     let at = meta
@@ -322,7 +324,7 @@ fn holds(root: &Path, needs: &str) -> bool {
 struct Tools {
     tree: PathBuf,
     off: bool,
-    // The gate binary the Rust self-tests run, this process's own: what a passed one is kept against (T109).
+    // The gate binary the Rust self-tests run, this process's own: what a passed one is kept against.
     binary: Option<PathBuf>,
 }
 
@@ -334,13 +336,14 @@ fn row_command(tools: &Tools, row: &Row, root: &Path) -> Command {
         .iter()
         .map(|a| a.replace("{root}", &root_text))
         .collect();
-    // every row is the gate's since the last Python row, `check-entry-headings.py`, ported (feature 449 T149)
     let mut command = Command::new(tools.tree.join("scripts/gates/l7r-gate.sh"));
     command.args(&args).current_dir(root);
     command
 }
 
-// The push's rows as `make`'s timing reads them: the one-process run, then each row its own process, a row the clone cannot run named with no command; a row the push would skip on this delta is timed all the same, the measure being what the checks cost.
+// The push's rows as the push's timing measures them: the whole run in one process, then each row as a process of its own. A row
+// the clone cannot run is named with no command. One the push would skip on this delta is timed all the same, since what is
+// measured is what the checks cost.
 #[must_use]
 pub fn timing_rows(tree: &Path, root: &Path) -> Vec<(String, Option<Command>)> {
     let tools = Tools {
@@ -361,8 +364,8 @@ pub fn timing_rows(tree: &Path, root: &Path) -> Vec<(String, Option<Command>)> {
     rows
 }
 
-// Run one row in the clone: its output passes through, but for a self-test's stdout.
-// Run one row in the clone, its output kept to be shown in the table's order (a self-test's stdout dropped); none where it cannot start.
+// Runs one row in the clone, its output kept to be shown in the table's order (a self-test's stdout dropped); None where it cannot
+// start.
 fn run_row(tools: &Tools, row: &Row, root: &Path) -> Option<std::process::Output> {
     if let Tool::InProcess(check) = row.1 {
         let said = check(root);
@@ -386,13 +389,14 @@ fn run_checks(tools: &Tools, rows: &[Row], root: &Path, skips: &[String]) -> Rep
     run_every(tools, rows, root, skips, false)
 }
 
-// The landing's word for every refusal in one run (`push-checks <root> --every`, feature 451 T307 part 2).
+// The landing's word for every refusal in one run (`push-checks <root> --every`).
 const EVERY: &str = "--every";
 
-// [`run_checks`], and with `every` the run that does not end at its first refusal: each refusing row's line, in the table's order,
-// its own last lines on it ([`own_lines`], 464 T152).
-// WHY: `make land`'s first pass asks the push's own table before its gate, so no row is met only at the push, and a landing is told
-// every refusal together (451 T307: the ledger rows of 2026-11-26 refused a landing once up front and once at the push, after its gate).
+// The run of the push's rows. It ends at its first refusal; with `every` it goes on, and each refusing row's line, in the table's
+// order, carries that row's own lines ([`own_lines`]).
+//
+// `make land`'s first pass asks the push's own table with `every`, before its gate, so that a landing hears every refusal together
+// and none for the first time at the push.
 fn run_every(tools: &Tools, rows: &[Row], root: &Path, skips: &[String], every: bool) -> Reply {
     let at = stamps_file(root, tools.off);
     let mut stamps: Value = at
@@ -414,9 +418,9 @@ fn run_every(tools: &Tools, rows: &[Row], root: &Path, skips: &[String], every: 
         .map(|row| (row, gate.as_ref().filter(|_| row.4)))
         .filter(|(row, key)| !key.is_some_and(|k| stamps[row.0] == k.as_str()))
         .collect();
-    // THE ROWS SIDE BY SIDE (feature 449 T115; the GM 2026-11-11): one after another they were 0.82 s of a fixture push's 1.33 s and
-    // 2.28 s of a real one (2026-11-12), each its own read-only process. All start at once; then, in the table's order, each row's output
-    // is shown and the first refusal ends the run as before - a row after it shows nothing and keeps nothing.
+    // the rows only read the clone and none waits on another, so all start at once: one after another they were more than half of a
+    // small push's time. Then, in the table's order, each row's output is shown and, without `every`, the first refusal ends the
+    // run: a row after it shows nothing and keeps nothing
     let ran: Vec<Option<std::process::Output>> = std::thread::scope(|s| {
         let runs: Vec<_> = owed
             .iter()
@@ -473,28 +477,26 @@ fn run_every(tools: &Tools, rows: &[Row], root: &Path, skips: &[String], every: 
     }
 }
 
-// The characters of each line of a refusing row's own output kept beside its line under `--every`: its head, where a finding names its
-// file and line first (a GUESS knob: lane-63's spec-lint path was 41 characters of a 330-character line).
+// The characters of each of a refusing row's own lines that are kept: its head, where a finding names its file and line first (a
+// GUESS knob: a path is far shorter).
 const OWN_LINE: usize = 240;
 // The first lines of a refusing row's own output kept before its last (summary) line; the rest counted (a GUESS knob).
 const OWN_FIRST: usize = 3;
 
-// A refusing row's own lines, as the landing shows a refusal (`land/cheap.rs`, `kept_lines`): each stripped, the empty and the
-// "pre-existing" ones dropped, then [`bounded`]. WHY (464 T152): the landing kept ONE 600-character tail over every row's output, so a
-// later row's lines cut a refusing row's own - lane-43 lost audit-register's item line, which names its file, and read the row as naming
-// no change; only here is each row's output still its own.
+// A refusing row's own lines as the landing shows a refusal ([`heads`]). They are cut here because only here is each row's output
+// still its own: in one cut over every row's output, a later row's lines would push out the line that names the file at fault, and
+// the lane would read the row as naming no change.
 fn own_lines(out: &std::process::Output) -> String {
     let text =
         String::from_utf8_lossy(&out.stdout).into_owned() + &String::from_utf8_lossy(&out.stderr);
     heads(&text)
 }
 
-// A refusal's text as the landing shows it: each line trimmed, the empty and the "pre-existing" ones dropped, then [`bounded`] - a
-// push-checks row's own lines and, since 468 T08 (462 T644), a refusing gate script's output (`land/cheap.rs`, `claims_wait.rs`),
-// whose 600-character tail cut lane-63's plan-gate.sh line away from its path.
+// A refusal's text as the landing shows it, a push row's or a refusing gate script's: each line trimmed, the empty and the
+// "pre-existing" ones dropped, then [`bounded`].
 //
-// THE OWED NOTICES LAST (494 T74), after every other line but the closing summary: a notice ([`NOTICE`]) refuses nothing, and on
-// lane-606 (2026-12-19) two of them and a count took the [`OWN_FIRST`] places, the one line naming the file at fault cut away.
+// The owed notices ([`NOTICE`]) come after every other line but the closing summary. A notice refuses nothing, and ahead of the
+// rest a few of them would take the [`OWN_FIRST`] places and cut away the one line that names the file at fault.
 pub fn heads(text: &str) -> String {
     let (notices, mut kept): (Vec<&str>, Vec<&str>) = text
         .lines()
@@ -507,14 +509,14 @@ pub fn heads(text: &str) -> String {
     bounded(&kept)
 }
 
-// An owed notice's mark (`check-process-idents: owed: <what>`): listed, never refused. The lane's attribution skips the same
-// (`lane_base/src/attribute.rs`'s `NOTICE`).
+// The mark of an owed notice (`check-process-idents: owed: <what>`), which is listed and never refuses. The lane's attribution
+// skips the same lines (`rust/gate/crates/lane_base/src/attribute/words.rs`).
 const NOTICE: &str = ": owed: ";
 
-// A row's lines bounded by their HEADS, never a blind tail: its first [`OWN_FIRST`] lines, a count of the rest, and its last line, each
-// cut to its first [`OWN_LINE`] characters, joined by " | ". WHY (462 T631): the row's last 300 characters were kept, so where a
-// finding's line names its file first and its explanation runs on - spec-lint's, lane-63 on 2026-12-01 - the path was cut away and the
-// lane read the row as naming no change; a check's findings come first and its summary last.
+// A row's lines bounded by their heads, never a blind tail: its first [`OWN_FIRST`] lines, a count of the rest, and its last line,
+// each cut to its first [`OWN_LINE`] characters, joined by " | ". A check's findings come first and its summary last, and a finding
+// names its file first and may explain at length, so a tail could cut the path away and the lane would read the row as naming no
+// change.
 fn bounded(lines: &[&str]) -> String {
     let head = |l: &str| {
         if l.chars().count() > OWN_LINE {

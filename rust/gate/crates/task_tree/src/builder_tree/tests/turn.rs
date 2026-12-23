@@ -1,7 +1,6 @@
-// THE REGISTRY'S TURN (477 T195): on 2026-12-08 the registry kept four released trees held for 1-2.7 hours, their releases on the
-// pool's log, because a command waited 10 s for the lock file, then took it from a holder that was alive and wrote over that
-// holder's read - a take reads the registry before a release and wrote it after. A turn is now waited for while its holder lives,
-// so a release behind a long turn, and two releases at once, are each kept.
+// The registry's turn is waited for while its holder lives. A command that took it from a live holder would write over that
+// holder's reading, and a holder that read the registry before a release would write the released tree back as held. So a release
+// behind a long turn, and two releases at once, are each kept.
 
 use std::path::Path;
 use std::time::Duration;
@@ -41,7 +40,8 @@ fn a_release_behind_a_long_turn_waits_for_it_and_is_kept() {
     let common = common_of(&root);
     let all = [coordinator_entry(&root), held(&dir.join("b1"), "T01")];
     builder_pool::write(&common, &all).unwrap();
-    // a take's turn: the registry read, then git calls on each free tree past the release's wait (1 tenth here, 10 s live)
+    // a take's turn: the registry read, then git calls on each free tree past the first tenth of a second, after which the release
+    // says that it waits
     let turn = lock(&common, 1);
     let read = builder_pool::read_all(&common);
     let release = release_beside(&dir, &root, "T01");
@@ -52,8 +52,7 @@ fn a_release_behind_a_long_turn_waits_for_it_and_is_kept() {
     assert_eq!(holders(&common), [Vec::<String>::new()]);
 }
 
-// 494 T49: a release takes the briefing lock the runner's resume of the task holds, so a tree is never freed under a brief: 496
-// T21's tree was freed twelve seconds after the runner had briefed it again there (2026-12-19).
+// A release takes the briefing lock that the runner's resume of the task holds, so that a tree is never freed under a brief.
 #[test]
 fn a_release_waits_for_the_task_s_briefing_and_is_refused_where_it_does_not_end() {
     use crate::run_held::{briefing, briefing_path};
@@ -88,7 +87,7 @@ fn a_release_waits_for_the_task_s_briefing_and_is_refused_where_it_does_not_end(
     let own = briefing(&common, "9001 T01", std::process::id());
     assert_eq!(release_beside(&dir, &root, "T01").join().unwrap(), 0);
     drop(own);
-    // 494 T78: a release that takes the lock names itself in it
+    // a release that takes the lock names itself in it
     builder_pool::write(&common, &all).unwrap();
     assert_eq!(release_beside(&dir, &root, "T01").join().unwrap(), 0);
     let stamp = std::fs::read_to_string(briefing_path(&common, "9001", "T01")).unwrap();
@@ -143,7 +142,7 @@ fn a_first_wait_with_no_flock_started_waits_on_for_a_turn_still_held() {
     let (_dir, root) = layout_world("pool-turn-unstarted");
     let common = common_of(&root);
     let turn = lock(&common, 1);
-    // the first wait ends with the file open but no `flock` child started by its deadline (464 T26, a load spike), the next asks
+    // the first wait ends with the file open but no `flock` child started by its deadline, as in a load spike; the next asks
     let asked = common.clone();
     let waiting = std::thread::spawn(move || {
         let first = std::cell::Cell::new(true);

@@ -1,5 +1,5 @@
-// An ident's reviewer criteria (479 T11; spec FR-020, SC-013; plan D17): the check of an enforcement `reviewer` entry against its
-// ident's `criteria.md` and its agent's file, the idents a diff cites, and the criteria an agent is fed.
+// An ident's reviewer criteria: the check of an enforcement `reviewer` entry against its ident's `criteria.md` and its agent's file,
+// the idents a diff cites, and the criteria an agent is fed.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -40,7 +40,7 @@ fn an_enforcement_reviewer_entry_names_an_agent_with_a_file_and_a_criterion_crit
     let root = tree("pi-crit-good", &reviewer(ENTRY), Some(CRITERIA));
     let out = run(&root, &[]);
     assert_eq!(out.code, 0, "{}", out.stderr);
-    // a self-assessment's reviewer is the assessor's (plan D18): no agent, no criterion asked
+    // a self-assessment's reviewer is the process assessor, so no agent and no criterion are asked of it
     let root = tree(
         "pi-crit-self",
         &with(

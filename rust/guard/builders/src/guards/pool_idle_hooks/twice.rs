@@ -1,15 +1,14 @@
-// ONE TIER-CYCLE A BATCH (477 T216): an `Agent` dispatch of `tier-cycle` whose prompt names a batch (`BATCH=<id>`) is refused at
-// `PreToolUse` where the lane already has that batch's review or fix-up check in hand - the batch's last `owed` line carrying a
-// bundle (the prompt's `BUNDLE=` where it names one, so a review and its fix-up's check are told apart) was MOVED by the lane's
-// runner and its agent still lives (`l7r_lane::lane_wake::agent::lives`), or its reply is recorded (`owed::replied`). The refusal
-// names the runner's agent (pid and output) or the record. WHY: on 2026-12-08 the runner's tier-cycle for lane-331 (17:56:14Z,
-// spec-fidelity 870 s) and the session's own (993 s, 6.95M tokens in) both reviewed the batch and recorded it (findings.jsonl
-// 18:11:01Z f398-f403, 18:18:15Z f404), the second overwriting `lane-331.reply.md`.
+// ONE TIER-CYCLE A BATCH. An `Agent` dispatch of `tier-cycle` whose prompt names a batch (`BATCH=<id>`) is refused at
+// `PreToolUse` where the lane already has that batch's review or fix-up check in hand. It reads the batch's last `owed` line that
+// carries a bundle, or the line of the prompt's `BUNDLE=` where it names one, which tells a review from its fix-up's check. The
+// work is in hand where the lane's runner took that line and its agent still lives (`l7r_lane::lane_wake::agent::lives`), or
+// where the reply is recorded (`owed::replied`). The refusal names the runner's agent (pid and output) or the record. A second
+// tier-cycle would review the batch again at full cost, and its reply would overwrite the first one's.
 //
-// IT PASSES: an ended runner agent with no reply recorded (the runner's sweep writes the line again unmoved, which wakes the session:
-// its dispatch is then the one asked), a line the runner did not move, another agent type, a prompt naming no batch or one with no
-// bundle line. THE ESCAPE: `TIER_CYCLE_OK: <why, two words or more>` in the prompt (`l7r_base::escape`), recorded.
-// GUARD_EDIT_OK: feature 477 T216 - adding an operation, a second tier-cycle of a batch refused
+// IT PASSES a runner's agent that ended with no reply recorded, since the runner's sweep then writes the line again for the
+// session, whose dispatch is the one asked for. It passes a line the runner did not take, another agent type, and a prompt that
+// names no batch or one with no line that carries a bundle. THE ESCAPE is `TIER_CYCLE_OK: <why, two words or more>` in the prompt
+// (`l7r_base::escape`), and it is recorded.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -47,8 +46,8 @@ enum Held {
     Recorded,
 }
 
-// The lane's hold, under `common` (`proc` its `/proc`), on batch `batch`'s last `owed` line carrying a bundle - `bundle`'s where
-// one is named - and that line's work (a review, or a fix-up check where it names its commit).
+// What the lane, under `common` (`proc` its `/proc`), has in hand on batch `batch`'s last `owed` line that carries a bundle -
+// `bundle`'s where one is named - and what that line's work is: a review, or a fix-up check where it names its commit.
 fn held(
     common: &Path,
     proc: &Path,
@@ -128,7 +127,6 @@ fn refusal(batch: &str, work: &str, hold: &Held) -> String {
         Held::Running { pid, log } => format!(
             "batch {batch}'s {work} is already dispatched: the lane's runner started its tier-cycle (pid {pid}, output {log}), which records the reply; if it ends with none, the lane wakes this session"
         ),
-        // GUARD_EDIT_OK: message-check a7434519940796cab - BREVITY: the second-review clause restated "already recorded"
         Held::Recorded => {
             format!("batch {batch}'s {work} reply is already recorded in the lane's findings.jsonl")
         }

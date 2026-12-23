@@ -8,10 +8,14 @@ Load this file when: you do T79, which puts these into the documents they belong
    `legacy-hand-authored-pool/`. The root's sentence, cut: "The delta picks the route: no engine code -> DIRECT; engine code
    (`l7r/diagram/buildings/types.json`, `rust/**/*.rs`, `pool/*.json|*.svg|*.notes.md`) -> GATED on a green `make done`." Its new place is these
    two, with the code's list.
+   **T79: placed 2026-12-23**, and in `part-5.md`, which listed `.py` too. Part 2 also named `pyproject.toml` and the lockfiles as no engine
+   code: the first is gone and `Cargo.lock` is engine code, so both came out.
 2. **`docs/process/worktrees/part-3.md`, "Concurrent sessions: coordinating feature numbers"**: the root's sentences, cut, and not found elsewhere
    under `docs/`: "**A feature is REPOSITORY + number.** This repository's numbers continue from 132 (gm-assistant restarts at 200)."
+   **T79: placed 2026-12-23**, at the head of that section.
 3. **`docs/process/audits/building-before-review-clears.md`**: says its rule "is a line in the root `CLAUDE.md` ("Development workflow")". No such
    line stood there before this sweep, and none does now; that clause goes, and the pointer to `docs/process/feature-work.md` after it stays.
+   **T79: done 2026-12-23**, the pointer naming its part 4, where the text is.
 4. **`.gitignore`, for T52**: two comments (lines 24 and 135) send a reader to the root's "Parallel ..." and "Concurrent sessions" sections, which
    it does not have.
 

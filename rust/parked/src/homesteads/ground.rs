@@ -1,6 +1,6 @@
-// The free ground (feature 444 T30): the seating's window painted once on a raster of cells - every no-build ring filled, every
-// watercourse's keep-out strip painted, the ground behind the paddy's facing chords - so a seat on ground a cell refuses is refused
-// by one lookup, and a rectangle by nine. The raster is the union of the members: nothing is unioned as a shape.
+// The free ground: the seating's window painted once on a raster of cells - every no-build ring filled, every watercourse's
+// keep-out strip painted, the ground behind the paddy's facing chords - so that a point is judged by one lookup and a rectangle
+// by nine. Each member is painted onto the same cells, so no union of their shapes is ever computed.
 //
 // Research:
 //     the free ground - NONE: the seating's machinery; each member's rule is claimed where the stage gathers it
@@ -55,8 +55,8 @@ impl Ground {
         }
     }
 
-    // A window from `x0, y0`, `nx` cells to a row of `cell` feet, its cells `taken` - row by row - taken, not snapped: the raster
-    // the door hands over at another raster's own cells; None where the flags are not one a cell.
+    // A window from `origin`, `nx` cells of `cell` feet to a row, its cells' `taken` flags given row by row. It is not snapped,
+    // since the caller's raster already has cells of its own. None where the flags do not fill whole rows.
     #[must_use]
     pub fn from_cells(origin: Pt, cell: f64, nx: usize, taken: Vec<bool>) -> Option<Self> {
         let ny = taken.len().checked_div(nx)?;
@@ -187,8 +187,9 @@ impl Ground {
             })
     }
 
-    // The taken cells grown by `LANE_GROW_FT` on every side (a square of cells, by a row pass then a column pass, each a running
-    // count read at the window's two ends): ground a lane cannot pass at its width is not free to the reach.
+    // The taken cells grown by `LANE_GROW_FT` on every side, since ground a lane cannot pass at its width is not free to the
+    // reach. The growth is a square of cells, made by a row pass and then a column pass, each a running count read at the two
+    // ends of its window.
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -220,11 +221,11 @@ impl Ground {
         out
     }
 
-    // The reach over the seating's WINDOW alone (`boundary.seating_window`, a cost window, never an answer - feature 318): the
-    // ground cropped to the window grown by a lane's room on every side (so the lane-blocked ground at its edges is the canvas's),
-    // flooded from `seeds` and from every free cell on the window's inner edges - where a way can run on to the rest of the
-    // canvas - and a box reaching out of it touches the reach (`Reach::touches`). The whole canvas flooded after every household
-    // was most of the stage's counted work (the work-budget run of 2026-11-05: 792 million of the reach's cells at 40).
+    // The reach over the seating's window alone, which spares flooding the rest of the canvas's cells. The ground is cropped to
+    // the window with a lane's room more on every side, so the lane-blocked ground at its edges is the canvas's, and it is
+    // flooded from `seeds` and from every free cell on an edge the canvas runs on past, where a way may lead on to the rest of
+    // the canvas. A box reaching out of the window touches the reach (`Reach::touches`). The window can therefore take ground as
+    // reached that the whole canvas would not, and never the other way.
     #[must_use]
     #[expect(
         clippy::cast_possible_truncation,
@@ -254,7 +255,7 @@ impl Ground {
             ny: wy,
             taken,
         };
-        // ...seeded at the inner edges too: a free cell on an edge the canvas runs on past leads on out of the window
+        // The flood starts at the inner edges too: a free cell on an edge the canvas runs on past leads out of the window.
         let mut all = seeds.to_vec();
         let edges = (i0 > 0, j0 > 0, i1 < self.nx, j1 < self.ny);
         for j in 0..wy {
@@ -273,16 +274,16 @@ impl Ground {
         reach
     }
 
-    // The free cells joined to any of `seeds` through free cells, 4-connected, the taken ground grown by a lane's room first
-    // (`lane_blocked`): every cell labeled in one pass reading its west and north neighbors (union-find over the labels), the seeds'
-    // labels kept - nothing changes the free ground while the houses are seated (no way stands, no house is painted: 0246), so the
-    // reach is labeled once.
+    // The reach over the whole raster (`flood`). It is labeled once: nothing changes the free ground while the houses are seated,
+    // since no way stands yet and no house is painted (research question 0246).
     #[must_use]
     pub fn reach(&self, seeds: &[Pt], tests: &mut Counts) -> Reach {
         self.flood(seeds, tests)
     }
 
-    // The free cells joined to any of `seeds` through free cells, the taken ground grown by a lane's room first (`lane_blocked`).
+    // The free cells joined to any of `seeds` through free cells, 4-connected, the taken ground grown by a lane's room first
+    // (`lane_blocked`). Every cell is labeled in one pass that reads its west and north neighbors (union-find over the labels),
+    // and the seeds' labels are kept.
     fn flood(&self, seeds: &[Pt], tests: &mut Counts) -> Reach {
         let n = self.nx * self.ny;
         let blocked = self.lane_blocked(&self.taken, tests);
@@ -361,7 +362,8 @@ impl Reach {
         reason = "cell indices clamped into the window"
     )]
     pub fn touches(&self, lo: Pt, hi: Pt, tests: &mut Counts) -> bool {
-        // ...a box reaching past a side of the window the canvas runs on past touches it: the window bounds a cost, never a seat
+        // A box reaching past a side of the window the canvas runs on past touches the reach, since the window bounds a cost and
+        // must not refuse a seat.
         let (x1, y1) = (
             self.x0 + self.nx as f64 * self.cell,
             self.y0 + self.ny as f64 * self.cell,

@@ -33,7 +33,7 @@ Part of [guidance-engine.md](../guidance-engine.md), which says how a row is rea
 | 30-34 | No generated render is tracked | decision, new | `RENDERS_DERIVED_NOT_TRACKED` |  |
 | 36-40 | Everything that walks the pool asks the one walk | decision, new | `POOL_SHAPE_ASKED_OF_WALK` |  |
 | 42-54 | A frozen map is never drawn again; one that breaks a later rule is converted, not mended | decision, new | `LEGACY_MAPS_FROZEN` | **mode**: line 44 |
-| 56-59 | An engine change needs no flag to keep output identical | decision, new | `OUTPUT_JUDGED_BY_USE_NOT_BYTES` |  |
+| 56-59 | An engine change needs no flag to keep output identical | decision, joins | `DEFECT_IS_WRONG_OUTCOME.difference_stands` |  |
 | 60-61 | 100% coverage of the Python wings above the hamlet | dead | - | the package is gone |
 | 62-64 | A frozen map's file may be read by a test, never run or judged | decision, new | `LEGACY_MAPS_FROZEN` |  |
 | 65-68 | A test that runs a live map leaves the committed files as it found them | decision, new | `COMMITTED_MAP_FILES_STEADY` |  |

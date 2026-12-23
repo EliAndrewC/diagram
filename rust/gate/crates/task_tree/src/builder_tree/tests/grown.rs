@@ -1,7 +1,7 @@
-// A REPAIR'S HOLD GROWN (468 T201), asked of the take itself: a later ejection joined repair r1 while its builder held its tree for
-// T01 alone, and the restart's take names T01 and T02 and both ejected changes (`at=staging keep=pick:<C1>,<C2>`, the words
-// `task_brief`'s brief sends; its own cases, through the brief and the hand-in, are its `tree_tests/grow.rs`) - the tree grown, its
-// edits carried onto `staging`'s tip as it now stands, the joined change applied there, the hold T01,T02.
+// A repair's hold grown, asked of the take itself. A later ejection joined repair r1 while its builder held its tree for T01 alone,
+// and the next take names T01 and T02 and both ejected changes (`at=staging keep=pick:<C1>,<C2>`, the words the brief sends). The
+// tree is grown: its edits carried onto `staging`'s tip as it now stands, the joined change applied there, the hold T01,T02. The
+// same through the brief and the hand-in is `task_brief`'s `tree_tests/grow.rs`.
 
 use std::path::{Path, PathBuf};
 
@@ -310,8 +310,8 @@ fn work_that_cannot_be_kept_as_a_commit_is_refused_and_grows_no_hold() {
     );
 }
 
-// 499 T77: a tree on its task branch whose growth is refused stands on that branch again, not detached: its index held by another
-// git, so its work cannot be kept as a commit.
+// A tree on its task branch whose growth is refused stands on that branch again, not detached. Its index is held by another git
+// here, so its work cannot be kept as a commit.
 #[test]
 fn a_refused_growth_leaves_the_tree_on_its_task_branch() {
     let (dir, root, tree, _) = joined("pool-grow-branch", false);

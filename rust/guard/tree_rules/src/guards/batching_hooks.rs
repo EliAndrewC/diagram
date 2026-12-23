@@ -1,12 +1,9 @@
 // PROCESS: `TOOL_CALLS_BATCHED`
-// `batching-hooks` (ported from the shell of the same name, feature 449 T020): A RUN OF SINGLE BARE READS IS REFUSED. Each turn is a
-// round trip of the whole context, so lookups a session already knows it needs go together, as parallel tool calls. History is one
-// entry a TURN, `1` for a bare quick read and `0` for anything else (GM 2026-09-26, option A); a notice speaks one turn before the bar
-// on any single call and costs no round trip (feature 249); a refusal clears the window and doubles the bar, which decays as turns
-// batch. An image Read is acting on a result, never recon (GM 2026-08-26).
-//
-// Plan T020's decisions: (a) the state line's format and path unchanged; (b) the notice's log line in-line; (c) a suite's `--only`
-// matches by event alone.
+// `batching-hooks`: A RUN OF SINGLE BARE READS IS REFUSED. Each turn is a round trip of the whole context, so lookups a session already
+// knows it needs go together, as parallel tool calls. History is one entry a TURN, `1` for a bare quick read and `0` for anything else. A
+// notice speaks from one turn before the bar, on a turn's first call, and costs no round trip. A refusal clears the window and doubles
+// the bar, which comes down again by one with each call that is not a quick bare read. Reading an image is looking at a result, so it
+// never counts as a lookup.
 
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -67,9 +64,8 @@ impl Config {
     }
 }
 
-// THE SUITE'S CLOCK (feature 449 T98): `BATCH_CLOCK` names a file holding the time in milliseconds, honored only beside a fixture's own
-// `BATCH_STATE_DIR`, so a session's hook never reads it. The suite slept 0.75 s before each simulated turn and 2.1 s in a slow one to
-// move the wall clock - 29.3 s of a suite run alone (2026-11-11) - and now advances this file instead.
+// THE SUITE'S CLOCK: `BATCH_CLOCK` names a file holding the time in milliseconds, honored only beside a fixture's own `BATCH_STATE_DIR`,
+// so a session's hook never reads it. The suite advances this file where it would otherwise have to sleep through each simulated turn.
 fn fixture_clock(env: &dyn Fn(&str) -> Option<String>) -> Option<u64> {
     env("BATCH_STATE_DIR").filter(|d| !d.is_empty())?;
     let file = env("BATCH_CLOCK")?;
@@ -163,7 +159,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     judge(
         event,
         session,
-        // `l7r_base::env`: a test's own environment (feature 451 T32)
+        // `l7r_base::env`, so a test can give its own environment
         &Config::from_env(&l7r_base::env::opt, now_ms),
     )
 }
@@ -230,7 +226,7 @@ Send the lookups you already know you need TOGETHER, as parallel tool calls in o
     let mut out = Vec::new();
     if st.calls == 1 && n + 1 >= st.rearm {
         out.push(Answer::Notice(format!(
-            // 451 T170: said 389 times over the coordinator's subagents and 48 in its own session, measured 2026-11-23
+            // short, since it is said often and each saying is text the agent must read
             "BATCHING NOTICE: {n} of your last {turns} turns were one bare read each (a folded command does not count); the next bare Read/Grep/Glob or single-command Bash alone is refused. Send the calls you already know you need as PARALLEL tool calls in one message."
         )));
         let detail = format!("{n} of the last {turns} turns were single bare reads - at or above one below the bar (history {}, bar {})", st.hist, st.rearm);

@@ -1,4 +1,5 @@
-// The decider on the shapes of its rules (`tests/hooks/test-repo-safety-hooks.sh`, replayed through the shim, is the verdict).
+// The decider on the shapes of its rules; `tests/hooks/test-repo-safety-hooks.sh` runs the guard's case table
+// (`rust/guard/src/guards/case_tables.rs`).
 
 use serde_json::json;
 
@@ -37,7 +38,7 @@ fn a_history_rewrite_is_refused_and_the_flag_forbidding_it_is_not() {
         assert_eq!(v(cmd), Some("history-rewrite"), "{cmd}");
     }
     assert_eq!(v("git pull --no-rebase origin main"), None);
-    // its abort rewrites nothing (451 T292: the landing's refusal of a rebase in progress prints it) - alone, never with more after it
+    // its abort rewrites nothing, and the landing's refusal of a rebase in progress prints it - alone, never with more after it
     assert_eq!(v("git -C x rebase --abort"), None);
     // ...and every other command that refusal prints (`rust/gate/crates/land/src/land/unfinished.rs`) is no rewrite
     for cmd in [
@@ -132,7 +133,7 @@ fn the_refusals_and_the_escape() {
     assert!(decide(&bare, &Session::from_input(&bare.input)).is_empty());
 }
 
-// 451 T295: git spelled by its path, behind a `\` or a wrapper is git; a program whose name only ends in git is not.
+// Git spelled by its path, behind a `\` or a wrapper is git; a program whose name only ends in git is not.
 #[test]
 fn git_is_read_however_it_is_spelled() {
     for s in [
@@ -172,7 +173,7 @@ fn git_is_read_however_it_is_spelled() {
     }
 }
 
-// 451 T453: a quoted git is git (`"git" push -f` was blanked as a payload and passed); a quoted word that is no command stays one.
+// A quoted git is git (`"git" push -f`), not a payload to blank; a quoted `git` that is not the command word stays payload.
 #[test]
 fn a_quoted_git_is_read_as_git() {
     for (cmd, rule) in [

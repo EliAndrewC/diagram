@@ -1,4 +1,4 @@
-// Which tasks a light builder takes (497 T07): by the line's tags alone, and never one turned back.
+// Which tasks a light builder takes: by the line's tags alone, and never one turned back.
 
 use std::path::{Path, PathBuf};
 
@@ -19,7 +19,7 @@ fn a_line_is_light_by_its_tags_and_never_by_its_prose() {
     assert!(line(
         "- [ ] T2 [procedure: process-decision-conversion] convert `X`"
     ));
-    // 501 T23: a measurement, its kind tag the follow-up's, compiles nothing itself
+    // a measurement, its kind tag the follow-up's, compiles nothing itself
     assert!(line(
         "- [ ] T7 [measurement] [kind: speed/tooling] the slot waits a day"
     ));
@@ -73,7 +73,8 @@ fn a_bundle_is_light_where_every_task_is_and_none_was_turned_back() {
     assert!(!read().takes("497", &ids(&["T2"])));
 }
 
-// 497 T09: the conversion's tag alone is a conversion, in a bundle or a repair's name of another feature too, at a count of 0.
+// A conversion's tag or its close-out's makes a conversion, whatever the kind tag, in a bundle or a repair's name of another feature
+// too, at a count of 0.
 #[test]
 fn a_conversion_is_told_by_its_procedure_tag_at_any_count() {
     let dir = l7r_base::tempdir::TempDir::new("queue-light-converts");
@@ -87,7 +88,7 @@ fn a_conversion_is_told_by_its_procedure_tag_at_any_count() {
     };
     assert!(asks("9001", &["T01", "T02"]) && asks("main", &["9001:T02"]));
     assert!(!asks("9001", &["T01"]) && !asks("9001", &["T09"]));
-    // 500 T62: its close-out too
+    // its close-out too
     assert!(asks("9001", &["T03"]));
 }
 
@@ -119,7 +120,7 @@ fn a_task_staging_alone_holds_is_read_there() {
     assert!(!lights.takes("497", &ids(&["T2"])));
 }
 
-// A light tree whose builder ended with its work kept there (477 T698) is no light builder at work.
+// A light tree whose builder ended with its work kept there is no light builder at work.
 #[test]
 fn a_held_idle_light_tree_is_no_place_of_the_light_count() {
     let dir = TempDir::new("queue-light-idle");

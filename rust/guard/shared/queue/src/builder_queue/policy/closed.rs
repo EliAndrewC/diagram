@@ -1,16 +1,13 @@
-// AN OPEN BOX IN A CLOSED FEATURE (470 T153, found 2026-12-05): 467 T60 [bugfix] and T61, filed into 467 after its spec's Status read
-// `Done 2026-12-04`, and 464 T179 and T180 (`Done 2026-12-01`), sat open where nothing offered them and nothing named them - the class
-// walk drops a feature its Status closes (`readings::active`'s `closed_by_status`), the unqueued walk one whose Status opens
-// Done, Superseded, Withdrawn, Deferred or Draft (`unqueued::ready`), and the passed-over list names only what a walk reached. Such a
-// box is not offered - the Status is the spec's word that the feature's work is over, and a builder handed its box would build what
-// the spec says is closed - but named here, passed over with its reason, so the session reopens the Status or ticks, withdraws or
-// moves it ([`passed`]). `make task-add` says the same at the filing. Only a box filed after the close is named (470 T159): one the
-// feature held when its Status closed it was left there on purpose, 181 such in 22 closed features on 2026-12-05 ([`at_close`]).
+// AN OPEN BOX IN A CLOSED FEATURE: a task filed into a feature after its spec's Status closed it is offered by nothing, since the
+// class walk drops a feature its Status closes (`readings::active`'s `closed_by_status`), the unqueued walk drops one whose
+// Status opens Done, Superseded, Withdrawn, Deferred or Draft (`unqueued::ready`), and the passed-over list names only what a
+// walk reached. Such a box is still not offered - the Status is the spec's word that the feature's work is over, and a builder
+// handed its box would build what the spec says is closed - but it is named here, passed over with its reason, so the session
+// reopens the Status or ticks, withdraws or moves it ([`passed`]). `make task-add` says the same at the filing. Only a box filed
+// after the close is named: one the feature held when its Status closed it was left there on purpose ([`at_close`]).
 //
-// WHO ASKS: `make builder-next` with no pick, beside the ranking's own passed-over list - not every ranking: it reads every closed
-// feature's `tasks.md` (some 250 of 392 directories, 2026-12-05), a cost the pool-idle Stop, which ranks every turn, should not pay
-// (a DECISION of T153).
-// GUARD_EDIT_OK: feature 470 T153 - open boxes of features their spec Status closes, named passed over
+// WHO ASKS: `make builder-next` with no pick, beside the ranking's own passed-over list, and not every ranking: it reads every
+// closed feature's `tasks.md`, hundreds of files, a cost the pool-idle Stop, which ranks every turn, should not pay.
 
 use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
@@ -28,7 +25,7 @@ pub fn passed(clone: &Path, r: &Ranking) -> Vec<Passed> {
     let mut dirs = l7r_records::features::spec_dir::all(clone);
     dirs.retain(|d| d.join("tasks.md").is_file());
     dirs.reverse();
-    // GUARD_EDIT_OK: feature 477 T356 - each Status from the task index, read only where its feature moved
+    // each Status from the task index, which reads a spec only where its feature moved
     let facts = super::super::task_index::spec_facts(&dirs);
     let closed: Vec<PathBuf> = dirs
         .into_iter()
@@ -93,18 +90,17 @@ pub fn passed(clone: &Path, r: &Ranking) -> Vec<Passed> {
     out
 }
 
-// THE BOXES A CLOSE LEFT BEHIND (470 T159, the tier review of lane-222, f287): for each of `features` (directory names under
-// `specs/`), the task ids its `tasks.md` held, open or ticked, at the newest commit that changed its spec's `**Status**:` line - the
-// close - on the rev the queue reads ([`super::super::facts::STAGING`] at `hand-in-base` `staged`, else `HEAD`). A box held then is
-// work the close left behind on purpose (181 boxes in 22 closed features on 2026-12-05: 42 in 126, 36 in 405, 18 in 021), not a
-// finding filed after it, so [`passed`] does not name it. A feature no commit closes has no entry and each of its open boxes is
-// named: no close dates it (a DECISION of T159 - naming a box no close dates over hiding it, the defect 470 T153 mended). ONE
-// `git log` over every feature's spec, then one `git cat-file --batch` a feature; asked only where an open box is left to name.
+// THE BOXES A CLOSE LEFT BEHIND: for each of `features` (directory names under `specs/`), the task ids its `tasks.md` held, open
+// or ticked, at the newest commit that changed its spec's `**Status**:` line - the close - on the rev the queue reads
+// ([`super::super::facts::STAGING`] at `hand-in-base` `staged`, else `HEAD`). A box held then is work the close left behind on
+// purpose, not a finding filed after it, so [`passed`] does not name it. A feature no commit closes has no entry and each of its
+// open boxes is named, since no close dates it and hiding a box is the worse mistake. ONE `git log` over every feature's spec,
+// then a few git reads a feature (its tasks.md, that file's parts, its task files); asked only where an open box is left to name.
 //
-// KEPT BY GENERATION (477 T640): at `staged` each feature's boxes at its close are kept in [`KEPT`] under its directory's tree id
-// at `staging` (the task index's generation, [`super::super::task_index`]), and the log walks only the features whose generation
-// moved: the walk over every commit cost some 6 s of a `make builder-next` of 11 (2026-12-17, 30,581 commits on `staging`),
-// whatever the features asked. A commit that changes the Status changes the directory, so a generation kept is a close unchanged.
+// KEPT BY GENERATION: at `staged` each feature's boxes at its close are kept in [`KEPT`] under its directory's tree id at
+// `staging` (the task index's generation, [`super::super::task_index`]), and the log walks only the features whose generation
+// moved, because a walk over every commit takes seconds whatever the features asked. A commit that changes the Status changes the
+// directory, so a generation kept is a close unchanged.
 fn at_close(clone: &Path, features: &[&str]) -> HashMap<String, BTreeSet<String>> {
     if features.is_empty() {
         return HashMap::new();
@@ -113,8 +109,8 @@ fn at_close(clone: &Path, features: &[&str]) -> HashMap<String, BTreeSet<String>
     if !staged {
         return closes(clone, "HEAD", features);
     }
-    // with no `staging` the features come here none (`task_index::spec_facts` reads no spec there, so none closed); were one to,
-    // the empty rev's log fails and no close dates its boxes, as a log at the missing `staging` did
+    // with no `staging` no feature comes here (`task_index::spec_facts` reads no spec there, so none is closed); were one to, the
+    // log at the empty rev fails and no close dates its boxes
     let (commit, gens) = super::super::task_index::generations(clone).unwrap_or_default();
     let file = super::super::common_of(clone).join(KEPT);
     let kept: Kept = std::fs::read_to_string(&file)
@@ -163,7 +159,7 @@ pub const KEPT: &str = "l7r-cache/at-close.json";
 // The kept closes, by feature.
 type Kept = std::collections::BTreeMap<String, (String, Option<BTreeSet<String>>)>;
 
-// [`at_close`] read from git alone: ONE `git log` of `rev` over `features`' specs, then one `git cat-file --batch` a closed one.
+// [`at_close`] read from git alone: ONE `git log` of `rev` over `features`' specs, then the reads of each closed one's tasks.
 fn closes(clone: &Path, rev: &str, features: &[&str]) -> HashMap<String, BTreeSet<String>> {
     let mut out = HashMap::new();
     if features.is_empty() {
@@ -199,7 +195,7 @@ fn closes(clone: &Path, rev: &str, features: &[&str]) -> HashMap<String, BTreeSe
         let read =
             l7r_records::features::spec_dir::blobs(clone, &sha, &[format!("{feature}/tasks.md")]);
         let open = read.into_values().flatten().next().unwrap_or_default();
-        // GUARD_EDIT_OK: 477 T330 a rolled-over tasks.md read whole, its parts at the closing commit
+        // a rolled-over tasks.md is read whole, its parts at the closing commit too
         let parts: Vec<String> = l7r_records::features::archive::tasks_parts::listed(&open)
             .iter()
             .map(|p| format!("{feature}/{p}"))
@@ -212,6 +208,9 @@ fn closes(clone: &Path, rev: &str, features: &[&str]) -> HashMap<String, BTreeSe
                 more.get(&format!("{feature}/{n}")).cloned().flatten()
             }
         });
+        // a task that is a file of its own is one of them
+        let files = l7r_records::features::task_view::of_named(clone, &sha, &feature);
+        let text = l7r_records::features::task_view::added("tasks.md", text, &files);
         out.insert(feature, ids(&text));
     }
     out

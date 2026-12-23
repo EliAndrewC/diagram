@@ -1,14 +1,12 @@
-// THE CLAUDE CODE SESSION A PROCESS RUNS UNDER, read from `/proc`: the nearest `claude` above it, and whether another session
-// started that one. (`pool_idle_hooks/solo.rs` until 502 T36, itself `solo.py` ported by 449 T051.)
+// The Claude Code session a process runs under, read from `/proc`: the nearest `claude` above it, and whether another session
+// started that one.
 //
-// WHY THE PROCESS AND NOT THE HOOK'S OWN ENVIRONMENT (502 T36): Claude Code sets `CLAUDE_CODE_CHILD_SESSION=1` in every hook and
-// shell a session starts, the coordinator's too, so the variable read there names every session a child; the `claude` process's own
-// environment holds it only where another session's shell started it (observed 2026-12-22, method: `/proc/<pid>/environ` of the
-// coordinator's process, which had none, and of two builders' and a page session's, which each had it).
+// The process is asked and not the hook's own environment: Claude Code sets `CLAUDE_CODE_CHILD_SESSION=1` in every hook and shell a
+// session starts, the coordinator's too, so the variable read there names every session a child; the `claude` process's own
+// environment holds it only where another session's shell started it.
 //
-// A BACKGROUND SESSION'S PROCESS IS NAMED FOR ITS VERSION (`2.1.354`, 451 T85), so a session is told by its arguments as well as its
-// name; read by the name alone, the coordinator's own hook found no session above it.
-// GUARD_EDIT_OK: 502 T36 - fixing guards that read the coordinator as a builder: the session's own process asked
+// A background session's process is named for its version (`2.1.354`), so a session is told by its arguments as well as its name:
+// read by the name alone, the coordinator's own hook finds no session above it.
 
 use std::path::Path;
 

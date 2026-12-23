@@ -1,4 +1,4 @@
-// The audit's readings that no bundle on a scratch tree reaches alone (feature 449 T134).
+// The audit's readings that no bundle on a scratch tree reaches.
 
 use std::path::Path;
 

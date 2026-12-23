@@ -28,8 +28,8 @@ fn the_rows_under_the_heading_are_read_by_line() {
     assert!(problems(&text).is_empty());
 }
 
-// 477 T336: a rule or blank row is read without copying the line, as `strip(line.replace("|", ""))` all dashes and spaces read
-// it - another space than ' ' passes at either end and not between dashes.
+// `rule` reads the line in place and must answer as the plain way does: take the pipes out of a copy, strip it, and ask whether only
+// dashes and spaces are left. So a space other than ' ' passes at either end and not between dashes.
 #[test]
 fn a_rule_is_read_as_the_copy_read_it() {
     let copied = |l: &str| {

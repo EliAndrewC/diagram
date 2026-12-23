@@ -1,4 +1,6 @@
-// The row village's street geometry: its unit tests, against the values `rows.py` gives with shapely (feature 444 T30).
+// The row village's street geometry: its unit tests. Most of the coordinates they expect were computed apart from this code, with
+// the shapely geometry library, and are matched within a tolerance; a straight further street's are the whole line set out, which
+// shapely cuts short.
 //
 // Research:
 //     the row geometry's tests - NONE: fixtures and assertions, deciding nothing about the place
@@ -111,7 +113,7 @@ fn a_further_street_is_a_true_parallel_rounded_at_its_corners() {
     let h = hard(&mut t);
     let anchor = (1200.0, 1250.0);
     let ring = ring_near(&h, anchor, 60.0, &mut t).expect("a ring");
-    // straight: the whole line set out 300 ft along its normal (shapely split it, and Python kept a part 8 ft short at its far end)
+    // straight: the whole line set out 300 ft along its normal
     let line = street_on(&ring, &h, anchor, 400.0, Form::Street, 0.0, &mut t);
     let par = parallel(&line, 300.0, street_bend_radius_ft(), &mut t);
     let base: Vec<Pt> = line.iter().map(|s| s.0).collect();
@@ -148,8 +150,8 @@ fn a_further_street_is_a_true_parallel_rounded_at_its_corners() {
         )
     );
     assert_eq!(parallel(&line, 0.0, 0.0, &mut t).len(), line.len());
-    // set inside a U wider than it is: nothing left, as shapely gives; round its outside 1,286 ft, 4 ft in a 14 ft curve resampled at the line's 10 ft to its two ends, as Python
-    // a line of no length: no curve
+    // a line of no length: no curve; a U set inside by more than its width: nothing left; round its outside, one long curve; set 4 ft
+    // inside, a 14 ft curve resampled at the line's own 10 ft, so its two ends alone
     assert!(parallel(
         &[((1.0, 1.0), (0.0, 1.0)), ((1.0, 1.0), (0.0, 1.0))],
         5.0,
@@ -274,8 +276,7 @@ fn the_sheet_keeps_the_longest_run_and_the_best_line_the_most_frames() {
         bounds: (30.0, 30.0, 2970.0, 2970.0),
         door: ((0.0, 1.0), 16.0, 16.0),
     };
-    // with no further street to weigh, the line holding the most clear frames itself (stepped at the frame's reach along it, where
-    // Python stepped at a 100 ft pitch and chose the line from (1063, 974) to (1082, 1474)): 500 ft straight, near the seat
+    // with no further street to weigh, the line holding the most clear frames itself: 500 ft straight, near the seat
     let none = |_: &[(Pt, Pt)], _: &mut Counts| 0;
     let best = best_row_line(
         &h,
