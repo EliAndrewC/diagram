@@ -28,6 +28,17 @@
 - **Measurements**: 376 `research.md` R2, five questions before and after: 41 passages became VERBATIM, 39 from NOT-CHECKED and 2 from
   UNFETCHABLE. 4 went from NOT-CHECKED to UNFETCHABLE, one PDF now asked for and refused.
 
+## 2026-10-10: web searches measured, and no guard put on them (376, FR-005 and FR-006)
+
+- **Weighed**: whether sessions and agents search the web before looking locally, or for what the record already answers, each gap the
+  measurement found to get a tooling fix (376 `spec.md`, FR-005 and FR-006).
+- **Taken**: no fix for web searches: `local_before_web` stays an instruction.
+- **Rejected**: a guard on web searches: the measurement found no gap for one to close.
+- **Reopens**: web searches made with no local search first.
+- **Measurements**: 376 `research.md` R2, over the calls made since the archive landed on 2026-10-02: all 23 main sessions that had
+  searched the web had looked locally before their first web call, and 618 of the 625 agents that went to the web started from a bundle.
+  None of 227 searches (207 by agents, 20 by main sessions) matched a record question's heading.
+
 ## 2026-10-10: an agent's own first fetch of a held page (376 T07)
 
 - **Weighed**: the 14 held pages that ad-hoc agents fetched for themselves, which the change to the scripts does not reach (376 plan D6).
