@@ -1,22 +1,24 @@
-// A CHANGE TO WHAT TOOLING REFUSES IS WRITTEN INTO ITS PROCESS DECISION (483 T19; the GM 2026-12-12, 477 request.md: "is this kind of
-// task something that will automatically do that going forward?"). Read from the delta alone, so nothing standing is refused.
+// A change to what tooling refuses is written into its process decision, in the same work: otherwise the decision and the code
+// drift apart unseen. Read from the delta alone, so nothing standing is refused.
 //
-// AN EXIT is a line that refuses: in `rust/gate/` and `rust/guard/`, outside test files, a function's code line opening a refusal
-// ([`REFUSES`]); in the root `Makefile` and under `scripts/`, a line of shell with `exit 1` or `exit 2`. It is CHANGED where the delta
-// adds or removes that line, or one of the condition it stands under, to the nearest `if`, `else`, `while` or `match` arm around it -
-// a removed line read in the base's text; a line both added and removed is a line moved, no change. A SETTING is `settings.rs`'s,
-// changed where no file of the delta held its name and initializer at the base, or none holds its name now.
+// An exit is a line that refuses: in `rust/gate/` and `rust/guard/`, outside test files, a function's code line opening a refusal
+// ([`REFUSES`]); in the root `Makefile` and under `scripts/`, a line of shell with `exit 1` or `exit 2`. It is changed where the
+// delta adds or removes that line, or one of the condition it stands under, to the nearest `if`, `else`, `while` or `match` arm
+// around it - a removed line read in the base's text; a line both added and removed is a line moved, no change. A setting is
+// `settings.rs`'s, changed where no file of the delta held its name and initializer at the base, or none holds its name now.
 //
-// ITS DECISIONS: the idents its own citations name - the comments above the function, setting or make target and the citations inside
-// it - else those its file's opening comments name. Two things are asked where one is a new-layout ident (an old-layout one names no
-// rules, FR-001):
-// - `--delta` refuses it, where it still stands, cited bare: `<IDENT>.<rule>`, which `rules.rs` refuses until the rule
-//   stands on the decision's card.
-// - the hand-in asks which rule it adds or changes ([`owed`]): the decision's history.md in the same work, naming the task, or the
-//   message's line `Rule unchanged: <IDENT> - <why>`. A Rust exit citing nothing, in a file whose opening cites nothing, is asked of
-//   every new-layout ident the file cites.
+// An exit's decisions are the idents its own citations name (in the comments above the function or make target, and inside it);
+// where it has none, those its file's opening comments name. A setting is governed by its own citation alone. Two things are asked
+// where one of them is a new-layout ident (an old-layout one names no rules):
 //
-// NOT SEEN: a refusal whose words are none of [`REFUSES`]', a condition worked out in another function, and an exit of a file citing no decision.
+// - `--delta` refuses it, where it still stands, cited bare: `<IDENT>.<rule>` is wanted, which `rules.rs` refuses until the rule
+//   stands on the decision's card, its directory's CLAUDE.md.
+// - The hand-in asks which rule it adds or changes ([`owed`]): the decision's history.md in the same work, naming the task, or the
+//   message's line `Rule unchanged: <IDENT> - <why>`. A Rust exit citing nothing, in a file whose opening cites nothing, is asked
+//   of every new-layout ident the file cites.
+//
+// Not seen: a refusal whose words are none of [`REFUSES`]', a condition worked out in another function, and an exit of a file
+// citing no decision.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -447,9 +449,9 @@ fn unanswered(
     out
 }
 
-// THE HAND-IN'S QUESTION: for each decision whose exits or settings the work in `root` changes, which rule it adds or changes, its
-// files owed in the same hand-in; none where each is answered. `feature` is its number; with no `tasks` (a lane's repair)
-// an entry of any task answers. `merged` is the other parent of a merge handed in, whose own exits are those neither parent holds.
+// The hand-in's question: for each decision whose exits or settings the work in `root` changes, which rule it adds or changes, its
+// files owed in the same hand-in; none where each is answered. `feature` is its number; with no `tasks` (a lane's repair) an entry
+// of any task answers. `merged` is the other parent of a merge handed in, whose own exits are those neither parent holds.
 #[must_use]
 pub fn owed(
     root: &Path,

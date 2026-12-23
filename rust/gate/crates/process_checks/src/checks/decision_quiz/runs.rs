@@ -1,14 +1,12 @@
-// A run's readers and whether a run is owed (483 T30, T28 folded in; spec US8 scenario 3, FR-030; plan D15).
+// A run's readers, and whether a run is owed.
 //
-// READERS: `READERS=` names a run's readers from the three. Unnamed, an ident's first run has them all (the pilot's three, another
-// ident's two) and a rerun the reader alone, "a rerun uses the reader and the grader alone" (US8 scenario 3), under the GM's cost
-// concern of 2026-12-11. Named, the reader is always one (it is the quiz), full-source stays the pilot's (FR-028), and a first
-// run keeps the no-history control (scenario 3's exception).
+// `READERS=` names a run's readers from the three. Unnamed, an ident's first run has them all (the pilot's three, another ident's
+// two) and a rerun the reader alone, to keep a rerun cheap. Named, the reader is always one, since it is the quiz; full-source
+// stays the pilot's; and a first run keeps the no-history control.
 //
-// OWED: a run is owed once any file of the decision or its questions has changed since the last run, by the blob ids `run.json`
-// keeps (`files`, `questions_md`). refs.json (generated), a measurement's script or runs, and the quiz's run directories are not
-// the decision's files (the plan's reading of scenario 3). A run recorded before 483 T30 kept no `files`: whether they changed
-// cannot be told, so a rerun is owed.
+// A run is owed once any file of the decision or its questions has changed since the last run, by the blob ids `run.json` keeps
+// (`files`, `questions_md`). refs.json (generated), a measurement's script or runs, and the quiz's run directories are not the
+// decision's files. An old `run.json` that keeps no `files` cannot tell whether they changed, so a rerun is owed.
 
 use std::path::Path;
 
@@ -16,7 +14,7 @@ use serde_json::{Map, Value};
 
 use super::{blob, Reader, PILOT};
 
-// The files of a decision whose change owes a rerun (plan D15): the new layout's, and an old layout's `decision.md`.
+// The files of a decision whose change owes a rerun: the new layout's, and an old layout's `decision.md`.
 const FILES: [&str; 6] = [
     "CLAUDE.md",
     "why.md",
@@ -24,9 +22,9 @@ const FILES: [&str; 6] = [
     "ident.json",
     "decision.md",
     "measurements/CLAUDE.md",
-]; // PROCESS: NONE - which of an ident's files are the decision a quiz tests, plan D15's list
+]; // PROCESS: NONE - which of an ident's files are the decision a quiz tests
 
-// The blob of each file of the decision `dir` holds, by its path in the directory; its history's parts (477 T695) among them.
+// The blob of each file of the decision `dir` holds, by its path in the directory, its history's parts among them.
 pub(super) fn files(root: &Path, dir: &Path) -> Value {
     let mut map = Map::new();
     let parts = crate::checks::process_idents::history::files(dir)

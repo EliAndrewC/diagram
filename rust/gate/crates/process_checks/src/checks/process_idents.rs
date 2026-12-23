@@ -1,27 +1,37 @@
-// `l7r-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --cite-all | --refs IDENT | --refresh-work BASE | --history-gaps IDENT | --fold-untested IDENT | --rule "IDENT[.rule] ..."] [ROOT]` (feature 479 T05; spec FR-007 to FR-012, FR-018, FR-019, SC-004, SC-011,
-// SC-012; plan D8 to D12, D16): the process decisions' idents, their directories and every citation of them.
+// `l7r-gate check process-idents [--owed | --delta | --prune | --seed | --view | --cite IDENT | --cite-all | --refs IDENT |
+// --refresh-work BASE | --history-gaps IDENT | --fold-untested IDENT | --rule "IDENT[.rule] ..."] [ROOT]`: the process decisions'
+// idents, their directories and every citation of them.
 //
-// WHY: a process decision has a stable name, an ident, and a directory of predictable files under `docs/process/<IDENT>/`; code
-// cites the name. This check says when a citation is dangling, a directory is incomplete or its `ident.json` malformed, and when a
-// decision is due to be measured again. The convention whole is `docs/process/process-idents.md`.
+// A process decision has a stable name, an ident, and a directory of predictable files under `docs/process/<IDENT>/`; code cites
+// the name. This check says when a citation is dangling, a directory is incomplete or its `ident.json` malformed, and when a
+// decision is due to be measured again. The whole convention is `docs/process/process-idents.md`. It runs in `make quick` and the
+// push's table, and a run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 //
-// What is read: each directory of `docs/process/` whose name is of D8's form, an ident (`ident.rs`) - one of another name holding an
-// `ident.json` refused, the rest (the coverage ledger's files at the top, D1) no ident; every citation under `CITED`
-// (`cite.rs`); each `COVERED` row's `by` idents of the coverage ledger; and what is owed (`owed.rs`): a `date` or `landings`
-// trigger due and each citer of a retired ident, on every run, and with `--owed` (`make process-owed`) each `figure` trigger's
-// make target run and read and each `event` trigger named, never due. What is owed is listed, never refused. In `make quick` and
-// the push's table. The settings rule (479 T06, plan D13): every tooling setting cites, or stands in the baseline, which `--prune`
-// shrinks and `--seed` writes where none exists, and an ident's value matches the setting its `at` names (`settings.rs`). A run
-// is recorded by `usage_log` under `USAGE_LOG_TOOL`. `--view` (`make guards`, 481 T17, plan D20) prints what is enforced, each citing
-// file with its idents and what each `ident.json` gives, and judges nothing (`view.rs`); `--refs <IDENT>` (`make process-refs`, 483 T06, T07,
-// plan D10) writes one ident's generated `refs.json` - its citers, the files naming it and what its own files name - which the check refuses missing or stale for a new-layout ident (`refs.rs`);
-// `--refresh-work BASE` writes those a hand-in's work moves ([`refresh_since`], 497 T20).
-// The GM's format standards (483 T14, plan D13), each a named rule of `docs/process/process-format.md`: the checked ones refused
-// (`format.rs`), the judged ones bundled for the `process-format` agent by `--format-owed` and `--format-bundle` (`review.rs`).
-// The capture rules (483 T29, plan D16): a ticked task line marked `changes <IDENT>.<rule>` refused where the ident's history.md
-// does not name its task, and each bundle carrying the text its history.md's entries name (`capture.rs`).
-// A change under `specs/` alone is judged by what reads `specs/`, no other file read (`specs_alone.rs`, 511 T26).
-// A changed exit is written into its decision (483 T19): the delta form refuses its bare citation, the hand-in asks its rule (`exits.rs`).
+// What is read:
+//
+// - each directory of `docs/process/` whose name is of an ident's form (`ident.rs`); one of another name holding an `ident.json` is
+//   refused, and any other is no ident;
+// - every citation under `CITED` (`cite.rs`);
+// - each `COVERED` row's `by` idents of the coverage ledger;
+// - every tooling setting (`settings.rs`): it cites, or stands in the baseline, which `--prune` shrinks and `--seed` writes where
+//   none exists, and an ident's value matches the setting its `at` names;
+// - the format standards, each a named rule of `docs/process/process-format.md`: the checked ones refused (`format.rs`), the judged
+//   ones bundled for the `process-format` agent by `--format-owed` and `--format-bundle` (`review.rs`);
+// - the ticked task lines marked `changes <IDENT>.<rule>`, refused where the ident's history.md does not name their task
+//   (`capture.rs`);
+// - what is owed (`owed.rs`), which is listed and never refused: a `date` or `landings` trigger due and each citer of a retired
+//   ident on every run, and with `--owed` (`make process-owed`) each `figure` trigger's make target run and read, and each `event`
+//   trigger named, never due.
+//
+// Under `--delta`, or where a base is named, a change under `specs/` alone is judged without reading the tree's citations and
+// settings (`specs_alone.rs`). The delta form also refuses a changed exit's bare citation of its decision, and the hand-in asks
+// which rule it changes (`exits.rs`).
+//
+// The other modes print or write, and judge nothing. `--view` (`make guards`) prints what is enforced, each citing file with its
+// idents and what each `ident.json` gives (`view.rs`). `--refs <IDENT>` (`make process-refs`) writes one ident's generated
+// `refs.json` - its citers, the files naming it and what its own files name - and that of each other ident its references move; the
+// check refuses one missing or stale for a new-layout ident (`refs.rs`). `--refresh-work BASE` writes those a hand-in's work moves
+// ([`refresh_since`]).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -61,15 +71,16 @@ pub use refs::Refreshed;
 pub use untested::merged as merge_ident_json;
 
 pub const USAGE_LOG_TOOL: &str = "check-process-idents";
-// Where the idents' directories live, beside the coverage ledger's files (plan D1, D10).
+// Where the idents' directories live, beside the coverage ledger's files.
 pub const DIR: &str = "docs/process";
-// The coverage ledger, whose `COVERED` rows name the idents that cover them (479 T03).
+// The coverage ledger, whose `COVERED` rows name the idents that cover them.
 const LEDGER: &str = super::process_coverage::LEDGER;
 
 #[cfg(test)]
 thread_local! {
-    // The tree-wide git calls a run asked - each `git grep` of the whole tree and each `git log origin/main` - counted for the tests
-    // that pin how often a run asks them (477 T363): a run's cost was a grep per list per new-layout ident.
+    // The tree-wide git calls a run asked - each `git grep` of the whole tree and each `git log origin/main` - counted for the
+    // tests that pin how often a run asks them, since a grep for each list of each new-layout ident makes the run's cost grow with
+    // the idents.
     static ASKED: std::cell::RefCell<Vec<&'static str>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
@@ -96,16 +107,16 @@ pub struct Verdict {
 // A figure trigger's reader: a make target's output, none where it did not run clean.
 pub type Figure<'a> = &'a dyn Fn(&str) -> Option<String>;
 
-// `make process-refs IDENT=`'s write, for a tool that adds files to an ident's directory (483 T16's decision quiz): its `refs.json`
-// lists what the ident's own files name, so it is written again after them; an old-layout ident exits 2 and is left as it stands.
+// `make process-refs IDENT=`'s write, for a tool that adds files to an ident's directory (the decision quiz): its `refs.json` lists
+// what the ident's own files name, so it is written again after them; an old-layout ident exits 2 and is left as it stands.
 pub(crate) fn write_refs(root: &Path, name: &str) -> Outcome {
     refs::run(root, name)
 }
 
-// THE REFERENCES REGENERATED WHERE A CHANGE MOVED THEM (483 T32, the GM's settling of T09 on 2026-12-12): the `refs.json` of each
-// new-layout ident `changed` (paths from the tree's top) touches written again where it differs, each file written returned - the
-// lane's landing and `make file-staged` commit them (`land`'s `process_refs`). Which idents, and why no full scan: `refs/refresh.rs`;
-// an ident whose references the tree's uncommitted or untracked change would move is held, not written (483 T35).
+// The `refs.json` of each new-layout ident `changed` (paths from the tree's top) touches, and of each ident a written one moves in
+// turn, written again where it differs, for `make file-staged` to commit (`land_filing`'s `process_refs`). Which idents, and why no
+// full scan: `refs/refresh.rs`. An ident whose references the tree's uncommitted or untracked change would move is held, not
+// written.
 //
 // # Errors
 // A `refs.json` that could not be written.
@@ -113,8 +124,8 @@ pub fn refresh_refs(root: &Path, changed: &[String]) -> Result<Refreshed, String
     refs::refresh(root, changed, true)
 }
 
-// [`refresh_refs`] where the tree IS the commit - a hand-in's work, applied uncommitted, every file of it taken by its one commit
-// (486 T10) - so none is held (495 T50: each list a written one moves is written too, a held one's among them); the files written.
+// [`refresh_refs`] where the tree is the commit - a hand-in's work, applied uncommitted, every file of it taken by its one commit -
+// so no ident is held; the files written are returned.
 //
 // # Errors
 // A `refs.json` that could not be written.
@@ -122,8 +133,8 @@ pub fn refresh_work(root: &Path, changed: &[String]) -> Result<Vec<String>, Stri
     Ok(refs::refresh(root, changed, false)?.written)
 }
 
-// Whether a new-layout ident is touched both by a hand-in's `work` and by `moved`, what its base gained since its lists were written,
-// `placed` the paths of it added or deleted (501 T75, `refs/refresh.rs`'s `shared`): where none is, the lists written stand.
+// Whether a new-layout ident is touched both by a hand-in's `work` and by `moved`, what its base gained since its lists were
+// written, `placed` the paths of it added or deleted (`refs/refresh.rs`'s `shared`): where none is, the lists written stand.
 #[must_use]
 pub fn refs_shared(root: &Path, work: &[String], moved: &[String], placed: &[String]) -> bool {
     refs::shared(root, work, moved, placed)
@@ -132,11 +143,11 @@ pub fn refs_shared(root: &Path, work: &[String], moved: &[String], placed: &[Str
 // What `--refresh-work` says of each `refs.json` it wrote, one a line, the path after it.
 pub const WRITTEN: &str = "check-process-idents: written: ";
 
-// THE HAND-IN'S LISTS (486 T10; 497 T20): [`refresh_work`] over what `root` changes against `base` - its uncommitted work and its
-// untracked files, the tree being the hand-in's commit - and the files written. `land_filing`'s `process_refs::written` asks it in
-// process; a hand-in whose work changes this crate or one it links asks it of the tree's own build by `--refresh-work BASE`, so the
-// lists are written by the code the work carries, not the coordinator's older build (495 T45's hand-in, 2026-12-19: 797 lines naming
-// a `specs/` file put back into 19 lists, no check refusing it).
+// [`refresh_work`] over what `root` changes against `base` - its uncommitted work and its untracked files, the tree being the
+// hand-in's commit - and the files written. `land_filing`'s `process_refs::written` asks it in process. A hand-in whose work
+// changes this crate or one it links asks it of the tree's own build by `--refresh-work BASE`, so that the lists are written by the
+// code the work carries: the coordinator's older build would put back what the work takes out of them, and no check would refuse
+// it.
 //
 // # Errors
 // A base git cannot read, or a `refs.json` that could not be written.
@@ -181,7 +192,7 @@ fn refreshed_since(root: &Path, base: &str) -> Outcome {
 }
 
 // The `refs.json` of each of `names` that is a new-layout ident written again where it differs, from one scan of the tree - for a
-// merge that met a conflict in one (`land`'s carry rules, 483 T32); each file written returned.
+// merge that met a conflict in one (`land_carry`'s rules); each file written returned.
 //
 // # Errors
 // A `refs.json` that could not be written.
@@ -190,7 +201,7 @@ pub fn regenerate_refs(root: &Path, names: &[&str]) -> Result<Vec<String>, Strin
 }
 
 // Whether `name` is a new-layout ident whose `refs.json` stands as [`regenerate_refs`] would write it, nothing written - for the
-// carry's end, which holds such a list though its text is the base's own (497 T24).
+// end of a carry, which holds such a list though its text is the base's own.
 #[must_use]
 pub fn refs_stand(root: &Path, name: &str) -> bool {
     refs::stands(root, name)
@@ -201,7 +212,7 @@ fn place(ident: &str) -> String {
     format!("{DIR}/{ident}/")
 }
 
-// Every `COVERED` row's `by` ident of D8's form with no directory (the form itself is `check process-coverage`'s).
+// Every `COVERED` row's `by` ident of an ident's form with no directory (the form itself is `check process-coverage`'s).
 fn ledger(root: &Path, idents: &BTreeMap<String, ident::Ident>, problems: &mut Vec<String>) {
     let text = std::fs::read_to_string(root.join(LEDGER)).unwrap_or_default();
     for (n, line) in text.lines().enumerate() {
@@ -236,7 +247,7 @@ fn ledger(root: &Path, idents: &BTreeMap<String, ident::Ident>, problems: &mut V
 #[must_use]
 pub fn judge(root: &Path, today: &str, figure: Option<Figure<'_>>) -> Verdict {
     let mut problems = Vec::new();
-    // read once, the new-layout idents' references reading the same (477 T363)
+    // read once here: the new-layout idents' references read the same citations
     let mut cited = cite::read(root);
     let idents = ident::read(root, &cited, &mut problems);
     let checklists = checklist::judge(root, &mut problems);
@@ -341,8 +352,9 @@ fn run_target(root: &Path, target: &str) -> Option<String> {
 }
 
 // Whether `problem` names one of `delta`'s files whole, or the ident whose directory `docs/process/<IDENT>/` holds one: an ident's
-// own problems name it, not its file (`SOME_RULE's summary is empty`). Its `refs.json` alone in the delta names only itself, not the
-// ident: the hand-in writes it wherever the work names the ident, so another task's red of that ident would be this work's (489 T85).
+// own problems name it, not its file (`SOME_RULE's summary is empty`). Its `refs.json` alone in the delta names only itself, not
+// the ident: the hand-in writes it wherever the work names the ident, so another task's red of that ident would otherwise be laid
+// to this work.
 #[must_use]
 pub fn named(problem: &str, delta: &[String]) -> bool {
     // a match whole: no part of a longer name on either side - a sentence's closing period is no part of a path (`rust/a.rs.`),
@@ -365,20 +377,22 @@ pub fn named(problem: &str, delta: &[String]) -> bool {
     })
 }
 
-// `--delta [ROOT]` (477 T292, `make builder-checks`): THE CHECK ASKED OF THE BUILDER'S OWN DELTA. A new setting with no `PROCESS:`
-// citation, a citation without its summary or the stale baseline row a removal leaves first met the lane's gate: on 2026-12-09 it
-// ejected 477 T241, T249 and T273 and left T283's for T291, each a red batch and a repair brief. The same judge runs, and only the
-// problems naming a file of the tree's delta (file-scale's: the hand-in's base, else the merge base, and the untracked) or an ident
-// whose directory holds one refuse; the rest are counted, the landing's, and nothing owed is listed. A `tested_behaviors_stated`
-// problem names the test file, not the code whose citation owes it, so it is read against the test files of the delta's files too
-// (489 T85): a citation added to a file, or taken out of one, is the delta's whichever test file it leaves unstated or unlisted.
-// Of the delta alone (483 T19, `exits.rs`): an exit or setting it changes citing a new-layout ident bare is refused, and a clean run
-// says which decisions the hand-in will ask a rule of.
+// `--delta [ROOT]` (`make builder-checks`): the check asked of the builder's own delta, so that a new setting with no `PROCESS:`
+// citation, or the stale baseline row a removal leaves, is refused in the builder's tree and not first at the lane's gate, where it
+// turns a whole batch red.
+//
+// The same judge runs. Only the problems naming a file of the tree's delta (file-scale's: the hand-in's base, else the merge base,
+// and the untracked) or an ident whose directory holds one refuse; the rest are only counted, since they are for the landing to
+// answer, and nothing owed is listed. A `tested_behaviors_stated` problem names the test file, not the code whose citation owes it,
+// so it is read against the test files of the delta's files too: a citation added to a file, or taken out of one, is the delta's
+// whichever test file it leaves unstated or unlisted.
+//
+// Two things are asked of the delta alone (`exits.rs`): an exit or setting it changes citing a new-layout ident bare is refused,
+// and a clean run says which decisions the hand-in will ask a rule of.
 fn delta(root: &Path) -> Outcome {
     let files = super::delta_files(root);
     let verdict = specs_alone::judged(root, &super::delta_base(root))
         .unwrap_or_else(|| judge(root, &l7r_gate_core::record::bundle::today(), None));
-    // 483 T19: an exit or setting the delta changes citing a new-layout ident bare
     let exits = exits::changed(root);
     let bare = exits::bare(root, &exits);
     let tests = l7r_gate_core::test_files::of(root, &files);
@@ -501,7 +515,7 @@ fn bare_mode(mode: Option<&str>, root: &Path) -> Option<Outcome> {
         },
         "--cite-all" => rewrite::run_all(root),
         "--view" => Outcome::out(view::print(root)),
-        // it writes nothing, so its seven asks for the untracked files are one scan (502 T21)
+        // it writes nothing, so all its asks for the untracked files can share one scan
         "--delta" => l7r_base::untracked::held(|| delta(root)),
         _ => return None,
     })
@@ -511,7 +525,7 @@ fn bare_mode(mode: Option<&str>, root: &Path) -> Option<Outcome> {
 fn judged(root: &Path, owed_flag: bool) -> Outcome {
     let figure = |target: &str| run_target(root, target);
     let today = l7r_gate_core::record::bundle::today();
-    // one scan of the untracked files, but where a figure trigger's make target may write one (502 T21)
+    // one scan of the untracked files, but where a figure trigger's make target may write one
     let verdict = if owed_flag {
         judge(root, &today, Some(&figure))
     } else {

@@ -37,3 +37,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T17 [kind: local/tooling] three small faults of rust/gate/crates/claims/src/claims: triage.rs manifest heads each code diff 'its diff against origin/main' where its base is checked_at's commit (origin/main only as the fallback); silent.rs STOP lists 'needs', which tokens() has already cut to 'need', so it never matches; commands.rs lines 495 and 614 print 'cx.owed in full' for 'owed in full'
       research: rendering
+- [ ] T15 [bugfix] [kind: local/tooling] rust/gate/crates/process_checks/src/checks/decision_quiz/trace.rs, traced(): the search for a decision's citing files looks for the ident in backticks alone, while make process-cite writes the bare form, so the question-writer's bundle traces no task from the code of an ident cited bare (BUILDER_CONTEXT_CAP: 9 files cite it bare under rust, scripts, Makefile and .claude, none in backticks); read the citations as cite.rs reads them; seen in 509 T03
+      research: rendering
+- [ ] T16 [bugfix] [kind: local/tooling] rust/gate/crates/process_checks/src/checks/process_idents/exits.rs, shell(): a changed condition above an unchanged exit 1 or exit 2 of a script or make recipe is not seen as a changed exit, though the file's opening comment says a condition counts and a Rust exit's does; read the condition, or say in the comment that shell is left out; seen in 509 T03
+      research: rendering

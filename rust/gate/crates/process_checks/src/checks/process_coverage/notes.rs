@@ -1,14 +1,15 @@
-// The reviewer notes read for their items (479 plan D3, D5): each GM block closed and with its id line immediately before it, each
-// `##` or `###` section holding no block with its id line immediately after its heading, ids unique, and each item's words.
+// The reviewer notes read for their items: each GM block closed and with its id line immediately before it, each `##` or `###`
+// section holding no block with its id line immediately after its heading, ids unique, and each item's words.
 //
 // A line inside a GM block is the GM's: a heading or an id line there is his text, not a mark of ours. An item's words run from its
-// id line to the next id line or the next heading (`#` to `###`), whichever comes first; a section's first item begins at its heading,
-// so the session's text before a section's first block joins that passage, and a blockless section's item is the whole section.
+// id line to the next id line or the next heading (`#` to `###`), whichever comes first; a section's first item begins at its
+// heading, so the session's text before a section's first block joins that passage, and a blockless section's item is the whole
+// section.
 //
-// A POINTER LINE (484 T53, `l7r_gate_core::quoted::pointer`) stands where a block stood before the GM's words moved to their home: it
-// is read as that block, its words the ones it finds (so a concern quoted from them stands in the item's words as before), and a
-// pointer that finds none is refused with its fix. A line after an id line that opens as a pointer and does not parse (489 T71)
-// is read as a block too, and refused by its malformed part: the id line before it stands where it should.
+// A pointer line (`l7r_gate_core::quoted::pointer`) stands where a block stood before the GM's words moved to another file. It is
+// read as that block, with the words it finds there, so that a concern quoted from them still stands in the item's words; a pointer
+// that finds none is refused with its fix. A line after an id line that opens as a pointer and does not parse is read as a block
+// too, so that the refusal names its malformed part and not the id line before it, which stands where it should.
 
 use std::collections::BTreeMap;
 
@@ -108,8 +109,8 @@ fn unclosed(file: &str, at: usize) -> String {
     format!("{file}:{}: a GM block opened here is not closed before the next opening or the file's end - write <!-- END SOURCE --> on the line after its last quoted line, outside his words", at + 1)
 }
 
-// `text` as words: each line's blockquote marks dropped, every run of whitespace one space - `core`'s, which `make
-// coverage-checked` compares a concern by too (479 T26).
+// `text` as words: each line's blockquote marks dropped, every run of whitespace one space. It is `core`'s, so that `make
+// coverage-checked` compares a concern in the same way.
 pub(super) use l7r_gate_core::quoted::flat;
 
 // A GM block or a pointer standing for one, a malformed one too.
@@ -202,8 +203,8 @@ pub(super) fn read(
     }
 }
 
-// The notes in `files` (a head and its parts, 484 T34), each `(path, text)` read as [`read`] reads one, in order: an id written in
-// an earlier file and again in a later one is refused at the later, and its words are the first file's.
+// The notes in `files` (a head and its parts), each `(path, text)` read as [`read`] reads one, in order: an id written in an
+// earlier file and again in a later one is refused at the later, and its words are the first file's.
 pub(super) fn read_all(
     files: &[(String, String)],
     next: &str,

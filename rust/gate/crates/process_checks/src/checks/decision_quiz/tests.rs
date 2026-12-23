@@ -1,5 +1,4 @@
-// The decision quiz from its writer's bundle to its recorded run on a scratch repository (483 T16; spec US7 scenario 6, FR-028,
-// SC-017; plan D14).
+// The decision quiz from its writer's bundle to its recorded run, on a scratch repository.
 
 use std::path::{Path, PathBuf};
 
@@ -45,7 +44,7 @@ fn ident(root: &Path, name: &str) {
         "# The decision\n",
     );
     put(root, &format!("{DIR}/{name}/history.md"), HISTORY);
-    // an older part of its history (477 T695), held from the control and the writer as history.md is
+    // an older part of its history, held from the control and the writer as history.md is
     put(
         root,
         &format!("{DIR}/{name}/history/01.md"),
@@ -82,7 +81,7 @@ fn at<'a>(
     stamp: &str,
     agents: Option<&'a str>,
 ) -> Step<'a> {
-    // a blind writer's transcript naming the bundle, laid once so a test's own later one is the newest (483 T58)
+    // a blind writer's transcript naming the bundle, laid once so a test's own later one is the newest
     if !out
         .join("transcripts/p/s/subagents/agent-blind.jsonl")
         .exists()
@@ -210,7 +209,7 @@ fn a_quiz_runs_from_its_writer_to_its_recorded_run_and_reruns_on_a_changed_histo
     assert!(!out.join("no-history/ident/history.md").exists());
     assert!(out.join("reader/ident/history/01.md").exists());
     assert!(!out.join("no-history/ident/history/01.md").exists());
-    // 485 T45: the bundle names each file ident/ holds, ident.json's triggers among them, never the held-back
+    // the bundle names each file ident/ holds, ident.json's triggers among them, never the held-back
     let told = std::fs::read_to_string(out.join("reader/bundle.md")).unwrap();
     for file in [
         "decision.md",
@@ -239,7 +238,7 @@ fn a_quiz_runs_from_its_writer_to_its_recorded_run_and_reruns_on_a_changed_histo
     );
     let said = step(&at(&root, "SOME_RULE", &out, "2026-12-12T10-00-00Z", None)).unwrap();
     assert!(said.contains("2026-12-12T10-00-00Z/ started") && !said.contains("taken in"));
-    // a rerun's readers: the reader alone (spec US8 scenario 3)
+    // a rerun's readers: the reader alone
     let alone = said.contains("1 reader(s)") && !said.contains("no-history");
     assert!(alone, "{said}");
     // a new run's bundles start empty
@@ -466,7 +465,7 @@ fn the_pilot_alone_takes_the_full_source_control_and_a_new_layout_ident_its_refs
     assert!(!control.contains("483 T06"), "{control}");
     let full = std::fs::read_to_string(out.join("full-source/bundle.md")).unwrap();
     assert!(full.contains("- specs/461-x/request.md") && full.contains("and those sources"));
-    // 483 T41: a source inside the decision's directory is read in ident/, never where it stands
+    // a source inside the decision's directory is read in ident/, never where it stands
     assert!(!full.contains(&format!("- {dir}/why.md")), "{full}");
     for r in ["reader", "no-history", "full-source"] {
         put(
@@ -565,7 +564,7 @@ fn the_command_line_steps_the_quiz_and_names_its_usage() {
     assert!(lost.code == 1 && lost.stderr.contains("is in no git repository"));
 }
 
-// A file whose directory cannot be made is refused with its path (lane-411's r458: the error was reached by no test).
+// A file whose directory cannot be made is refused with its path.
 #[test]
 fn a_file_that_cannot_be_written_is_named() {
     let root = repo("hq-write");
