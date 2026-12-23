@@ -25,7 +25,10 @@ pub mod regresses;
 pub mod spec_dir;
 pub mod split_doc;
 pub mod test_files;
-// The retried start (462 T638), moved down to what is now `l7r_base` by 462 T640 so its git readers start through it too.
+// The retried start (462 T638): a child's start made again where it failed for a passing reason (EINTR, EAGAIN, ENOMEM, EFAULT), at
+// most `SPAWN_TRIES` starts, its wait never asked twice. The gate's own git calls and the tests' start through it; why, and the
+// tries: `rust/guard/shared/base/src/spawn.rs` and `docs/process/audits/spawn-tries.md`. Moved down to what is now `l7r_base` by
+// 462 T640 so the git readers below the gate (`marks::places`, `tasks::all_text_at`) start through it too.
 pub use l7r_base::spawn;
 
 // Whether this process had given its freed memory back by the time a child it waits on looked (502 T26): 64 MB allocated and freed

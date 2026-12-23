@@ -26,6 +26,10 @@
 // that error, the caller's to say ([`Unmoved::Moved`]); a merge that stops is said with what conflicts ([`Unmoved::Conflict`], 489 T99). The merge is taken wherever the green commit lacks `develop`'s tip (468 T195), not only where
 // `develop` moved during the run: a filing taken before the snapshot leaves a bisection's first prefix without it, and its
 // spec-only test reads what the merge adds to the green commit.
+//
+// A TASK BLOCK WHOSE TWO COPIES DIFFER is a choice between the sides that no rule makes (`carry/once.rs`, 477 T234): a filing that
+// meets one waits for the promotion, unless it lays as an addition (`additions.rs`); a promotion that meets one leaves `develop`
+// where it stood, the conflict named ([`Unmoved::Conflict`]).
 
 use std::path::Path;
 
