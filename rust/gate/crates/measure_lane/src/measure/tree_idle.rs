@@ -1,18 +1,15 @@
-// `l7r-gate measure tree-idle` - each builder tree's busy and idle minutes over a window, the idle classed by what the coordinating
-// session was doing, and the HELD pass (472 T16, promoting `docs/records/measurements/2026-11-27/tree-idle/tree-idle.py` as 472 T04 changed
-// it in a scratch copy; the method: `docs/records/measurements/2026-11-27/tree-idle/results-2026-12-01.md`): `make tree-idle`.
-//
-// WHY: 472 T04 ran the script twice as a changed scratch copy; a repeat analysis is a `measure` subcommand, never another copy.
+// `l7r-gate measure tree-idle` (`make tree-idle`) - each builder tree's busy and idle minutes over a window, the idle classed by what
+// the coordinating session was doing, and the HELD pass.
 //
 // THE METHOD. A builder is an `Agent` dispatch of the session's transcript (`--transcript`, its file stem the session id) whose
 // prompt names a tree - its brief's `TREE=<path>`, else a `.clones/diagram-backlog-<t|b><n>` or `.worktrees/<t|b><n>` path - mapped
 // to the `agentId` its tool result names. Every feature's event log (`*.jsonl` of `--events`, or `l7r-events/` of `--common`) is
-// read: on 2026-12-01 the builders' `SubagentStart` and `SubagentStop` lines sat in 15 logs. A builder is busy from its first start
-// to its last stop; one with no `SubagentStop` ends at its last logged event (`aid` or `by`), never at the window's end (464 T148's
-// unstopped builder held t270 busy a whole window); each is clipped to the window, and one wholly outside it is dropped (a builder
-// starting past the window's end counted negative busy). A tree is busy while any builder of its is, idle otherwise; each idle 10 s
-// is classed: `a landing running` (a `make land` `Phase` span, spans under 90 s apart joined), else `session stopped, its turn ended`
-// (the session's last `Stop` or `UserPromptSubmit` before it a `Stop`), else `session in its own turn`.
+// read, since one session's builders write their `SubagentStart` and `SubagentStop` lines to many. A builder is busy from its first
+// start to its last stop. One with no `SubagentStop` ends at its last logged event (`aid` or `by`), not at the window's end, which would
+// hold its tree busy the whole window. Each is clipped to the window, and one wholly outside it is dropped, since it would count as
+// negative busy time. A tree is busy while any builder of its is, idle otherwise. Each idle 10 s is classed: `a landing running` (a
+// `make land` `Phase` span, spans no more than 90 s apart joined), else `session stopped, its turn ended` (the session's last `Stop` or
+// `UserPromptSubmit` before it a `Stop`), else `session in its own turn`.
 //
 // THE HELD PASS: each warm tree's (`--warm`, a comma list; every tree when not given) idle 10 s by how many of all the trees were
 // busy then, and with `--warm` whether a tree outside the warm ones was busy beside it.
@@ -34,7 +31,7 @@ use crate::Reply;
 
 const USAGE: &str = "usage: l7r-gate measure tree-idle --transcript <session.jsonl> (--common <git common dir> | --events <dir>) --from ISO --to ISO [--min-gap MIN] [--warm TREE,...]\n";
 
-// The step each idle stretch is classed by, as the script sampled it.
+// The seconds between the samples an idle stretch is classed at.
 const STEP: f64 = 10.0;
 // Two landing spans this close (seconds) are one run.
 const JOIN: f64 = 90.0;
@@ -123,8 +120,8 @@ fn at(v: &Value) -> Option<f64> {
     v.as_str().map(epoch_iso).filter(|t| *t > 0.0)
 }
 
-// Whether a log line can matter: a landing's `Phase` line, or one naming an agent or a session's prompt or stop (the logs held
-// 206 MB on 2026-12-03; a line none of these names is never parsed).
+// Whether a log line can matter: a landing's `Phase` line, or one naming an agent or a session's prompt or stop. Any other line is
+// never parsed, since the logs run to hundreds of megabytes.
 fn wanted(line: &[u8]) -> bool {
     let has = |n: &[u8]| memchr::memmem::find(line, n).is_some();
     if has(b"\"Phase\"") {
@@ -133,7 +130,7 @@ fn wanted(line: &[u8]) -> bool {
     has(b"\"aid\"") || has(b"\"by\"") || has(b"UserPromptSubmit") || has(b"\"Stop\"")
 }
 
-// Every event log's lines that matter, read a line at a time (the logs whole held 885 MB at once on the first real run).
+// Every event log's lines that matter, read a line at a time: the logs held whole took most of a gigabyte of memory.
 fn read_logs(logs: &[PathBuf], agents: &HashMap<String, String>, session: &str) -> Logged {
     let mut l = Logged::default();
     let lines = logs

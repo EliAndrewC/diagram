@@ -1,7 +1,7 @@
 <!-- page-load: kind=check -->
 # Brief - feature 507, session C2: check and apply
 
-You are a FRESH session for one feature's record checks. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all.
+You are a FRESH session for one feature's record checks. Work in this tree (`/diagram/.worktrees/pages2`). The research record's `CLAUDE.md` applies to you above all.
 
 **FIRST, read `specs/507-money-dues-upkeep-services/briefs/shared.md` whole**: its sections 1 and 2 bind you, and its section 4 is your procedure. Your queue's letter is `b`; name every bundle `OUT=/tmp/l7r-check/507b-<key or n>-<check>`.
 

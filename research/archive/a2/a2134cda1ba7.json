@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T02:53:28+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1210389/R0000075/full/2400,/0/default.jpg",
+ "first": "a2/a2134cda1ba7/20261223T025324Z",
+ "gm_copies": [],
+ "keys": [
+  "kokuji-zassho-1-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "a2/a2134cda1ba7/20261223T025324Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "d181b04214777c50fbf989365f21f4a5ab45db866fd3938bea63fa40c8532aae",
+ "url": "https://dl.ndl.go.jp/api/iiif/1210389/R0000075/full/2400,/0/default.jpg"
+}

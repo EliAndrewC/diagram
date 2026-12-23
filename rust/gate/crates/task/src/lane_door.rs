@@ -1,8 +1,7 @@
-// THE LANE'S DOOR (499 T37, step 1 of the split 499 T31 measured): what a task verb asks of the landing lane, named here as
-// [`LaneSteps`] so this crate, and a task program built on it, never names a lane crate. The binary hands in the lane's own
-// steps (`rust/gate/programs/lane/src/lane_steps.rs`); a program built without the lane hands in its own way to reach them (499 T38). Before
-// this, the binary's `task_verb` called the lane crates in place, so a task program cut from it held the lane: 89% of
-// `l7r-gate`'s lines (`docs/records/measurements/2026-12-20/499-t31-gate-split/results.md`).
+// What a task verb asks of the landing lane, named as the trait [`LaneSteps`], so that neither this crate nor the task program built on
+// it names a lane crate: a task program that held the lane would hold about nine tenths of the gate's lines. `l7r-gate`, which does hold
+// the lane, hands in the lane's own steps (`rust/gate/programs/lane/src/lane_steps.rs`); the task program hands in its own way to reach
+// them (`rust/gate/programs/task/src/lib.rs`).
 
 use std::path::Path;
 
@@ -10,17 +9,17 @@ use l7r_gate_core::Reply;
 
 // What a task verb asks of the lane.
 pub trait LaneSteps {
-    // Before `make builder-next`: each owed repair whose change origin/main already holds closed (477 T115), so it is never named.
+    // Before `make builder-next`: closes each owed repair whose change origin/main already holds, so that it is never named.
     fn before_next(&self, cwd: &Path);
-    // `make task-add` (477 T542): a filing in the coordinator's tree at `staged` committed alone and filed onto `staging` at once.
+    // `make task-add`: a filing in the coordinator's tree at `staged` is committed alone and filed onto `staging` at once.
     fn task_add(&self, args: &[String], cwd: &Path) -> Reply;
-    // After the verb answered `done` (477 T420): a run list set at `run-dispatch=runner` starts the lane's runner where none
-    // lives, as a hand-in does; `done` otherwise as it came.
+    // After the verb answered `done`: a run list set at `run-dispatch=runner` starts the lane's runner where none lives, as a hand-in
+    // does; in every other case `done` comes back as it was.
     fn after_verb(&self, verb: &str, done: Reply, cwd: &Path) -> Reply;
 }
 
-// The task crate's verb `verb` from `cwd`, the lane asked through `lane`: `builder-next` asks its close first, `task-add` is the
-// lane's filing, every other verb the task crate's [`crate::cli`], and each reply goes through the lane's after-step.
+// The task crate's verb `verb` from `cwd`, the lane asked through `lane`: before `builder-next` its close is asked, `task-add` is the
+// lane's filing, every other verb is the task crate's [`crate::cli`], and each reply goes through the lane's after-step.
 #[must_use]
 pub fn verb(verb: &str, args: &[String], cwd: &Path, lane: &dyn LaneSteps) -> Reply {
     if verb == "builder-next" {

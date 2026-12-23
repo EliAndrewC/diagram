@@ -3603,9 +3603,10 @@
   ]
  },
  "sill": {
-  "def": "The bottom edge of an opening in a bund: an intake's sill sits just above the field surface, an outlet's a little below. The word also names the level bearing course an abutment presents to the beam that lands on it.",
+  "def": "In a building, the horizontal timber along the foot of a wall, on which the posts stand. In a paddy, the bottom edge of an opening in a bund: an intake's sill sits just above the field surface, an outlet's a little below. The word also names the level bearing course an abutment presents to the beam that lands on it.",
   "variants": [
-   "sill"
+   "sill",
+   "sills"
   ]
  },
  "skimmer wall": {
@@ -13412,7 +13413,7 @@
   ]
  },
  "sen": {
-  "def": "A hundredth of a yen, the Meiji money unit between the yen and the rin; a land value in the Saitama temple register is given in yen, sen and rin.",
+  "def": "In Rokugan, the small copper piece: ten to a zeni, a thousand to a koku. In modern Japan, a hundredth of a yen, the Meiji money unit between the yen and the rin; a land value in the Saitama temple register is given in yen, sen and rin.",
   "variants": [
    "sen"
   ]
@@ -14678,7 +14679,7 @@
   ]
  },
  "Jowa": {
-  "def": "A Japanese era name; its second year, Jowa 2, is the year 835.",
+  "def": "Two Japanese era names spelled alike in English: in the earlier, Jowa 2 is the year 835; in the later, Jowa 3 is 1347.",
   "variants": [
    "Jowa"
   ]
@@ -22853,6 +22854,180 @@
    "Lueyang"
   ]
  },
+ "sleeper": {
+  "def": "One of the heavy horizontal timbers laid under a floor or veranda to carry the joists, or the boards directly.",
+  "variants": [
+   "sleeper",
+   "sleepers"
+  ]
+ },
+ "joist": {
+  "def": "One of the light parallel timbers that floorboards are nailed to. The joists rest in turn on the heavier sleepers below.",
+  "variants": [
+   "joist",
+   "joists"
+  ]
+ },
+ "seine net": {
+  "def": "A long net that hangs upright in the water and is drawn through it to gather fish or drive them along.",
+  "variants": [
+   "seine net",
+   "seine nets",
+   "seine"
+  ]
+ },
+ "zeli": {
+  "def": "The Qing state's written regulations and precedents for its offices. Some of them set the prices and wages that officials could check an account against.",
+  "variants": [
+   "zeli"
+  ]
+ },
+ "zodiac date": {
+  "def": "A date that names its year by one of twelve animals, such as the cock or the boar, taken in a fixed order. The same animal comes round every twelve years, so the name alone does not settle which year is meant: 1717 and 1729 were both years of the cock.",
+  "variants": [
+   "zodiac date",
+   "zodiac dates",
+   "zodiac year",
+   "zodiac years",
+   "year of the cock",
+   "year of the boar",
+   "year of the horse",
+   "year of the hare",
+   "year of the dog"
+  ]
+ },
+ "middle coat": {
+  "def": "The layer of earth plaster on a wall that goes over the rough coat and under coat and beneath the finishing top coat. A plainer wall could be left at this stage, without the white or colored plaster on top.",
+  "variants": [
+   "middle coat",
+   "middle coats",
+   "middle-coat",
+   "middle-coated"
+  ]
+ },
+ "shell white": {
+  "def": "A white pigment for paint, made from ground sea shells.",
+  "variants": [
+   "shell white"
+  ]
+ },
+ "foil ground": {
+  "def": "The coats of lacquer laid on a surface as the base for gold or other metal foil.",
+  "variants": [
+   "foil ground"
+  ]
+ },
+ "overlay matting": {
+  "def": "Loose matting spread on top of a room's floor mats, and renewed apart from the covers sewn onto the mats themselves.",
+  "variants": [
+   "overlay matting"
+  ]
+ },
+ "circuit intendant": {
+  "def": "In Qing China, an official set over a circuit, a group of prefectures within a province, or over one branch of its business such as grain or salt. They ranked below the province's treasurer and judge, and were not the Japanese daikan.",
+  "variants": [
+   "circuit intendant",
+   "circuit intendants",
+   "circuit intendant's",
+   "salt intendant",
+   "salt intendants",
+   "salt intendants'",
+   "grain intendant",
+   "grain intendants"
+  ]
+ },
+ "Mino paper": {
+  "def": "Paper of the kind made in Mino province in central Japan, pasted on sliding screens. An Edo estimate of 1837 allowed 1 monme for each screen re-papered in it.",
+  "variants": [
+   "Mino paper"
+  ]
+ },
+ "Ryukyu matting": {
+  "def": "A rough, cheap matting for covering floor mats, named for the Ryukyu islands. Edo's jail had it on mats without cloth edging, and in 1837 it cost about half as much as middling Bingo matting.",
+  "variants": [
+   "Ryukyu matting",
+   "Ryukyu mat",
+   "Ryukyu mats"
+  ]
+ },
+ "mat cover": {
+  "def": "The woven sheet sewn over the thick base of a tatami floor mat. It wears out before the base does, so it could be turned over to show its unworn face, and later replaced with a new one.",
+  "variants": [
+   "mat cover",
+   "mat covers"
+  ]
+ },
+ "mat base": {
+  "def": "The thick straw body of a tatami floor mat, under its woven cover. It outlasts the cover, and is replaced far less often.",
+  "variants": [
+   "mat base",
+   "mat bases"
+  ]
+ },
+ "Eitoku": {
+  "def": "A Japanese era name, 1381-1384. A year given as \"Eitoku 2\" is the second year of the era, 1382.",
+  "variants": [
+   "Eitoku"
+  ]
+ },
+ "Kosho": {
+  "def": "A Japanese era name, 1455-1457. A year given as \"Kosho 2\" is the second year of the era, 1456.",
+  "variants": [
+   "Kosho"
+  ]
+ },
+ "Bunmei": {
+  "def": "A Japanese era name, 1469-1487. A year given as \"Bunmei 9\" is the ninth year of the era, 1477.",
+  "variants": [
+   "Bunmei"
+  ]
+ },
+ "Daiei": {
+  "def": "A Japanese era name, 1521-1528. A year given as \"Daiei 8\" is the eighth and last year of the era, 1528.",
+  "variants": [
+   "Daiei"
+  ]
+ },
+ "Eisho": {
+  "def": "A Japanese era name, 1504-1521. A year given as \"Eisho 13\" is the thirteenth year of the era, 1516.",
+  "variants": [
+   "Eisho"
+  ]
+ },
+ "cylinder tile": {
+  "def": "A half-round roof tile, laid in rows over the joints between the flatter tiles beneath. In Yunnan these were bedded in lime and clay against the mountain wind.",
+  "variants": [
+   "cylinder tile",
+   "cylinder tiles"
+  ]
+ },
+ "Imperial City": {
+  "def": "The walled district of Beijing that surrounded the emperor's palace. Its wall was topped with tiles, which an order of 1743 had patched every year on the south side and every five years on the other three.",
+  "variants": [
+   "Imperial City"
+  ]
+ },
+ "scaffold man": {
+  "def": "A building worker of Edo who put up the scaffolding at a building site. Scaffold men were hired by the day, sometimes bringing their own tools, and were paid more than a plain laborer but less than a carpenter.",
+  "variants": [
+   "scaffold man",
+   "scaffold men",
+   "scaffold man's"
+  ]
+ },
+ "Buzen-no-kami": {
+  "def": "An honorary court title, \"governor of\" the old province named (Buzen or Kai), which a samurai official carried as part of their name. By the Edo period it carried no duty in that province.",
+  "variants": [
+   "Buzen-no-kami",
+   "Kai-no-kami"
+  ]
+ },
+ "Saemon-no-jo": {
+  "def": "An honorary court title, in origin an officer of the old court's left gate guards, which a samurai official carried as part of their name. By the Edo period it carried no duty.",
+  "variants": [
+   "Saemon-no-jo"
+  ]
+ },
  "single letter": {
   "def": "A letter written on one sheet of paper, the unit in which British postage was reckoned before 1840. Two sheets made a double letter and three a treble letter, paying two and three times the single rate.",
   "variants": [
@@ -23370,6 +23545,13 @@
   "def": "The dried sap of acacia trees, sold in hard lumps that dissolve in water. Cooks used it to thicken and set sweets, such as the marshmallow paste of an English household manual of 1825.",
   "variants": [
    "gum arabic"
+  ]
+ },
+ "tie beam": {
+  "def": "A horizontal timber fixed across a building's posts to tie them together. On a temple hall it can be coated along with the veranda and the board walls.",
+  "variants": [
+   "tie beam",
+   "tie beams"
   ]
  },
  "strip sail": {

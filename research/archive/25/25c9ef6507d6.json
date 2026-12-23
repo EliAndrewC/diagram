@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T04:01:34+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572785/R0000065/full/2400,/0/default.jpg",
+ "first": "25/25c9ef6507d6/20261223T040130Z",
+ "gm_copies": [],
+ "keys": [
+  "kyoho-senyo-ruishu-30-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "25/25c9ef6507d6/20261223T040130Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "bef8f40d447b19651d3617d4dc1b0bd450000e5df4815784291ec66f618cec7e",
+ "url": "https://dl.ndl.go.jp/api/iiif/2572785/R0000065/full/2400,/0/default.jpg"
+}

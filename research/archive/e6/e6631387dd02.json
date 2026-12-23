@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T06:46:38+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2547236/R0000154/full/2400,/0/default.jpg",
+ "first": "e6/e6631387dd02/20261223T064634Z",
+ "gm_copies": [],
+ "keys": [
+  "machi-nyuyo-kaikaku-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "e6/e6631387dd02/20261223T064634Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "1a2ec34119cd7a8b5818ea169c1f21c5c1f6306833f6bc3de5f9a783daa611bd",
+ "url": "https://dl.ndl.go.jp/api/iiif/2547236/R0000154/full/2400,/0/default.jpg"
+}
