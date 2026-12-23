@@ -1,28 +1,27 @@
-// (The landing log: these lines feed the task time breakdown, `make task-time`, 451 T243, which reads a landing's `end` for what landed.)
+// The landing's phase lines. Each step of a landing writes one `Phase` line to the event log at its end, so that its first pass,
+// its gate, the claims wait and its push can be timed apart, and the landing writes a last `end` line with its exit code, the
+// tasks it was asked to land and whether its push went out (`landed`), whether it landed, was refused or failed. The readers, the
+// task time breakdown of `make task-time` among them, count refused landings and the landings of a task from that one line. The
+// lines go through the writer the hooks use and are filed in the landed feature's log, also for a task never started in the
+// clone.
 //
-// THE LANDING'S PHASE LINES (feature 451 T06, plan D5, FR-003; the GM's approved "make land its phases' seconds"): a landing was one
-// span in the event log, so its first pass, its gate, the claims wait and its push could not be told apart, and a refused landing was
-// counted only by guessing from a tool response. Each step now writes one `Phase` line at its end, through the writer the hooks use
-// (`append_row_for`, filed in the landed feature's log, a task never started in the clone too), and the landing writes a last `end`
-// line with its exit code, the tasks it was asked to land and whether its push went out (`landed`), whether it landed, was refused or
-// raised - the readers count a refused landing (rework, FR-005) and a landing of a task (D10, D11) from that one line.
-//
-// The steps tile the landing, every part of it booked to one:
-// - `carry`: the landed tasks' done commits HEAD lacks, carried first ([`super::carry_done`], 451 T397) - written only where one waits;
+// Every part of the landing is booked to one step:
+// - `carry`: the landed tasks' done commits HEAD lacks, carried first ([`super::carry_done`]) - written only where one waits;
 // - `cheap`: the first pass (every cheap refusal, [`super::cheap`]);
-// - `gate`: the second pass whole ([`super::long_runs`]) - the delta's engine reads, the green-gate stamp, the gates it names or the
-//   machinery's guard suites, a landing cohort run alone, the records and maps they regenerated committed, the work-budget review;
-// - `cohort`: `make cohort-landing`, beside the gate or after it - NESTED in the `gate` line's span, never past it;
+// - `gate`: the second pass whole ([`super::long_runs`]) - the delta's engine reads, the green-gate stamp, the gates it names or
+//   the machinery's guard suites, a landing cohort run alone, what they regenerated filed, the work-budget review;
+// - `cohort`: `make cohort-landing`, beside the gate or after it - inside the `gate` line's span, never past it;
 // - `claims`: the wait for the claims round and the ledger rows its passes owe;
-// - `push`: the one push (a landing ticks nothing since 486 T07);
-// - `end`: the landing from its arguments read to its verdict - written THE MOMENT THE PUSH WENT OUT (exit 0, or 3 with other
-//   sessions' edits merged), `landed` true and its code the push's, so no later stop leaves a pushed landing reading unlanded (T06's plan review,
-//   T06-stop-after-push); else at the landing's exit, `landed` false;
-// - `after-push`: the push's tail, after the `end` - the fresh block's start and the work-budget view; a raise there is its own
-//   line's code, the landing's `end` standing.
+// - `push`: the one push;
+// - `end`: the landing from its arguments read to its verdict. Where the push went out (exit 0, or 3 with other sessions' edits
+//   merged) it is written at that moment, `landed` true and its code the push's, so no later stop leaves a pushed landing reading
+//   unlanded; else it is written at the landing's exit, `landed` false;
+// - `after-push`: the push's tail, after the `end` - the fresh block's start and the work-budget view. An error there is this
+//   line's code, and the landing's `end` stands.
 //
-// A step that did not run writes no line (a refused first pass writes `cheap` and `end`). A stopped landing (`make land-stop`, TERM)
-// writes none past its last finished step: its handler exits at once ([`super::stop`]), and a file write is no signal handler's work.
+// A step that did not run writes no line (a refused first pass writes `cheap` and `end`). A stopped landing (`make land-stop`,
+// TERM) writes none past its last finished step: its handler exits at once ([`super::stop`]), and a signal handler must not write
+// files.
 
 use std::path::Path;
 use std::time::SystemTime;
@@ -33,12 +32,10 @@ use serde_json::{json, Value};
 
 use super::Land;
 
-// The make target a landing runs under where no `make` is above it: `make land`'s (`land-batch` is the same command, plan D2's
-// bucket `land` both).
 use l7r_gate_land_base::run_target;
 
 impl Land {
-    // One step timed: `go` run, its line written at its end with its exit code - 1 where it raised, as the landing's own raise exits.
+    // One step timed: `go` run, its line written at its end with its exit code, 1 where it failed with an error.
     pub fn phase(
         &self,
         step: &str,
@@ -74,7 +71,7 @@ impl Land {
         self.landing_of(&[super::Group::one(d, tasks)], note, began)
     }
 
-    // [`Land::landing`] of several features' groups, or one's (461 T101, [`super::groups`]).
+    // The landing of one feature's group or several features' ([`super::groups`]), its `end` line written whatever it comes to.
     pub(super) fn landing_of(
         &self,
         groups: &[super::Group],
@@ -105,44 +102,51 @@ impl Land {
     }
 }
 
-// THE HAND-IN'S PHASE LINES (feature 462 T586; the GM 2026-11-28: "twenty minutes as the floor of a tiny change is unacceptable").
-// WHY: `make builder-done` held a builder 39 to 157 foreground seconds in the six smallest tasks of 2026-11-28 and the record could
-// not say on what - no cargo line lies under it (`docs/records/measurements/2026-11-28/small-task-floor/results.md`, cut 3). Each step of a
-// hand-in now writes one line, `src` [`HAND_IN`] - never `land`, whose lines the readers count as landings (`task_time.rs`, the
-// `end` line) - with the make target it ran under (`builder-done`), its first task and its feature:
-// - `found` (the pool tree found and its refusals asked), `ready` (the tree's start read, its scratch ref looked for and today's
-//   refusals asked, `Found::unready`; a fix-up's or an integrate repair's entry, HEAD and `Found::unfit`), `fetch` (`git fetch
-//   origin`), `base` (at `staged`, `staging`'s tip read), `resume` (a standing hand-in's stop read again: its base file, the paths
-//   still unmerged resolved by their rules, its end verified), `apply` (the scratch commit, the tree detached at the base, the work
-//   applied there), `settle` (the apply's outcome settled: the re-run's form, the rules' list, everything staged and the markers
-//   scanned; an integrate repair's Decisions list - its code the refusal's), `first-pass` (the landing's
-//   first pass whole, its code 1 where it refused), `compile` (501 T42: the crates the work and `staging`'s change meet in checked
-//   on its tip, its code the check's; none where they meet in none), `tick` (486 T05: the hand-in's own tick, its code 1 where it refused),
-//   `commit` (the work staged and committed on the base), `swap` (at `staged`, 461
-//   T133: `staging` moved to the commit, its code 1 where the swap was lost; a fix-up's batch ref moved), `carry` (a lost swap's
-//   commit applied onto the tip that stands, before its `settle` or `commit` again), `keep` (the commit kept, the tree released,
-//   the next dispatch printed), `lane-start` (the lane's runner started, written by the binary) and `end` (the hand-in whole, its
-//   exit code). `fetch` runs at the base `origin` alone: at `staged` the base is `staging`'s tip (`base`), at `clone` or a build
-//   half's `start` the tree's HEAD, and no hand-in of 2026-11-29 wrote one for that reason (462 T604). WHY the lines from `ready` to `carry` (462 T610): the time between the steps summed 32.2 s over 12 hand-ins on
-//   2026-11-29 (most 15.4 s), 2.4-3.5 s before `apply` and 2.4-3.7 s before `first-pass` under load, and a fix-up or integrate
-//   hand-in wrote only `found` and `end` (464 T05: 15.6 s with no step line);
-// - inside `first-pass`'s span, one line a check, `pass:<name>` ([`Land::pass_step`]): `history`, `task-rows`, `records`,
-//   `coverage-exempt`, `ledger`, `others`, each gate by its script's name, and `push-checks`;
-// - inside `apply`'s and `keep`'s spans, one line a part, `<step>:<part>`, each code 0 (462 T604; `Found::part`), written just
-//   before its step's: `apply:sweep` (the stray profraw files), `apply:scratch` (everything staged and the scratch commit made),
-//   `apply:detach` (the scratch refs and the base file written, the tree detached at the base) and `apply:pick` (the no-commit
-//   apply and its verified end); `keep:refs` (the done refs), `keep:log` (the pool log's `done` line), `keep:arbiter` (a round
-//   arbiter's pending fix kept on the commit), `keep:release` (the tree released), `keep:marks` (the tasks' starts ended) and
-//   `keep:next` (the next dispatch, the scheduling policy's pick) - a fix-up's or an integrate repair's keep its `log`, `release`
-//   and `marks` alone. WHY: on 2026-11-29 `apply` ran 0.6 s at its median and 12.6 s at its most, `keep` 0.7 s and 15.6 s, over
-//   134 and 136 lines, and neither step's length followed how far the base had moved (the 12.6 s apply's base 4 files on, a 2.1 s
-//   one's work 10,087 files): its line could not say which part ran long. And (477 T623) `tick`'s: `tick:stage` (everything staged
-//   and the staged paths read), `tick:index` (the index written), `tick:root` (the tree's root read), `tick:report` (a closing
-//   tick's feature report asked) and one `tick:tick` a task ticked. WHY: 477's hand-ins spent 200-490 s in `tick` on 2026-12-15..17
-//   (median 223 s where a swap was then lost) while the tick run alone over the same records took 3-6 s.
+// The hand-in's phase lines. `make builder-done` holds a builder in the foreground, for minutes at worst, and these lines say on
+// what. Each step writes one line, `src` [`HAND_IN`] - never `land`, whose lines the readers count as landings - with the make
+// target it ran under (`builder-done`), its first task and its feature:
+// - `found`: the pool tree found and its refusals asked;
+// - `ready`: the tree's start read, its scratch ref looked for and today's refusals asked (`Found::unready`); for a fix-up or an
+//   integrate repair its entry, its HEAD and `Found::unfit`;
+// - `fetch`: `git fetch origin`, at the base `origin` alone. At `staged` the base is `staging`'s tip, and at `clone` or a build
+//   half's `start` it is the tree's HEAD, so none of those writes one;
+// - `base`: at `staged`, `staging`'s tip read;
+// - `resume`: a standing hand-in's stop read again - its base file, the paths still unmerged resolved by their rules, its end
+//   verified;
+// - `apply`: the scratch commit, the tree detached at the base, the work applied there;
+// - `settle`: the apply's outcome settled - the re-run's form, the rules' list, everything staged and the markers scanned; for an
+//   integrate repair its Decisions list, its code the refusal's;
+// - `first-pass`: the hand-in's checks before its commit, its code 1 where they refused - at `staged` a few of its own, for a
+//   fix-up what reads the whole delta ([`Land::fixup_refusals`]), at another base the landing's first pass whole;
+// - `compile`: the crates that both the work and `staging`'s change reach, checked on `staging`'s tip, its code the check's; none
+//   where they share none;
+// - `tick`: the hand-in's own tick, its code 1 where it refused;
+// - `commit`: the work staged and committed on the base;
+// - `swap`: at `staged`, `staging` moved to the commit, its code 1 where another hand-in moved it first; for a fix-up its batch
+//   ref moved;
+// - `carry`: a lost swap's commit applied onto the tip that stands, before its `settle` or `commit` again;
+// - `keep`: the commit kept, the tree released, the next dispatch printed;
+// - `lane-start`: the lane's runner started, written by the binary;
+// - `end`: the hand-in whole, its exit code.
 //
-// A step that did not run writes none; a landing's own first pass writes none of these. Read them with
-// `jq 'select(.src=="hand-in")'` over `l7r-events/*.jsonl` in the git common directory, which every tree shares.
+// Where `first-pass` is the landing's first pass whole, there is one line a check inside its span, `pass:<name>`
+// ([`Land::pass_step`]): `history`, `task-rows`, `records`, `coverage-exempt`, `ledger`, `others`, each gate by its script's
+// name, and `push-checks`.
+//
+// Inside some steps' spans there is one line a part, `<step>:<part>`, each code 0 (`Found::part`), written just before its
+// step's. The time of these steps does not follow the size of the work, so their own line could not say which part ran long:
+// - `apply:sweep` (the stray profraw files), `apply:scratch` (everything staged and the scratch commit made), `apply:detach` (the
+//   scratch refs and the base file written, the tree detached at the base) and `apply:pick` (the no-commit apply and its verified
+//   end);
+// - `keep:refs` (the done refs), `keep:log` (the pool log's `done` line), `keep:arbiter` (a round arbiter's pending fix kept on
+//   the commit), `keep:release` (the tree released), `keep:marks` (the tasks' starts ended) and `keep:next` (the next dispatch,
+//   the scheduling policy's pick). A fix-up or an integrate repair writes `log`, `release` and `marks` alone;
+// - `tick:stage` (everything staged and the staged paths read), `tick:index` (the index written), `tick:root` (the tree's root
+//   read), `tick:report` (a closing tick's feature report asked) and one `tick:tick` for each task ticked;
+// - `turn`, the wait for the hand-in's turn to move `staging`, written under the step it was part of: `base:turn` or `swap:turn`.
+//
+// A step that did not run writes none, and a landing's own first pass writes none of these. Read them with `jq
+// 'select(.src=="hand-in")'` over `l7r-events/*.jsonl` in the git common directory, which every tree shares.
 pub(super) const HAND_IN: &str = "hand-in";
 
 // One line of a hand-in's, filed in `feature`'s log from `root`, the builder's tree.
@@ -162,7 +166,7 @@ pub fn hand_in_line(
     );
 }
 
-// [`hand_in_line`] of a span already ended: a step's part, timed where it ran (462 T604).
+// [`hand_in_line`] of a span already ended: a step's part, timed where it ran.
 pub fn hand_in_span(
     root: &Rooted,
     (feature, tasks): (&str, &[String]),
@@ -206,8 +210,8 @@ impl Land {
     }
 }
 
-// The `end` line of a landing refused before it began (`main`'s refusals: no note, no feature directory), filed in the feature its
-// `F=` names where it names one.
+// The `end` line of a landing refused before it began (no note, no feature directory), filed in the feature its `F=` names where
+// it names one.
 pub fn end(
     root: &Rooted,
     feature: &str,
@@ -221,12 +225,12 @@ pub fn end(
     let _ = append_row_with(root, Some(feature), line, root.reader());
 }
 
-// A step's exit code: its own, or 1 for a raise (the landing's raise exits 1, `finish`).
+// A step's exit code: its own, or 1 for an error, as the landing itself then exits (`finish`).
 fn code_of(done: &Result<i32, String>) -> i32 {
     done.as_ref().map_or(1, |c| *c)
 }
 
-// One line of the landing's, in the one form (`phase_row`, 451 T153).
+// One line of the landing's, in the one form (`phase_row`).
 fn row(
     root: &Path,
     step: &str,
