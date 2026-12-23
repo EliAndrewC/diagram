@@ -46,7 +46,7 @@ Every SILENT is PROVISIONAL: the archive searches KEY=507c-1 to 507c-4 (one a qu
 ### Canon beside the history
 
 - Q3's day scribe, 20-40 sen (estimated): no price of a letter found to set beside it.
-- Q4: the money skill's "GM 2013", 15-20% a year in cities and about 25% in the countryside with fees, stands in 0498's intro. Ordinary loans agree (15 lawful, 20 usual, 12 from 1842). The pawnbrokers do not: 48 percent a year on the smallest loan and 32 to 2 ryo in 1701, 24 and 15 at the end of 1842, but 8 on 10 to 100 ryo. Reported, not settled.
+- Q4: the money skill's "GM 2013", 15-20% a year in cities and about 25% in the countryside with fees, stands in 0498's intro. Ordinary loans agree (15 lawful, 20 usual, 12 from 1842). The pawnbrokers do not: 50 percent a year on the smallest loan and 32 to 2 ryo in 1701, 25 and 15 at the end of 1842, but 8 on 10 to 100 ryo. Reported, not settled.
 - "An illegally high rate of interest" has its match: a court cut the rate to 15 and collected the rest like principal. Copper lent for silver repaid: nothing found on it.
 
 ### The search's hits, sorted
@@ -73,7 +73,7 @@ Every SILENT is PROVISIONAL: the archive searches KEY=507c-1 to 507c-4 (one a qu
 
 ### FOR A CORRECTION TASK:
 
-- 0376 says that in 1701 interest was "about half the loan a year", from an encyclopedia. The scale of 1701 itself (NDL 1465941 frame 44) has 48 percent only for loans in copper under 1 bu; 32 to 2 ryo, 24 to 10 ryo, 8 to 100 ryo.
+- 0376 says that in 1701 interest was "about half the loan a year", from an encyclopedia. A magistrate's paper of 1842 (NDL 1465941 frame 42) has 50 percent only for loans in copper up to 1 bu; a little over 32 to 2 ryo, 24 to 10 ryo, 8 to 100 ryo. So "about half" holds for the smallest pledges alone.
 
 ### FOR THE MERGE:
 
@@ -91,3 +91,33 @@ Every SILENT is PROVISIONAL: the archive searches KEY=507c-1 to 507c-4 (one a qu
 ### New registry keys (ten)
 
 `mitamura-1930-edo-seikatsu-ndl`, `maruyama-fire-relief-1846-ndl`, `sento-tebikigusa-1851-ndl`, `oshioki-reiruishu-otsu-31-ndl`, `konakamura-1900-kansei-enkaku-ndl`, `kinri-chosa-1930-shichiri-ndl`, `anei-senyo-ruiju-7-ndl`, `shichu-torishimari-kakitome-29-ndl`, `washizaki-2023-samurai-loans`, `mitamura-1925-engyo-zuihitsu-ndl`. Standing entries edited: `komine-1939-medical-fees-ndl`, `koda-1928-nihon-keizaishi-kenkyu`, `osaka-shi-shi-2-ndl`, `morisada-manko-25-ndl`, `shichu-torishimari-29-ndl` (no other tree differed on 2026-12-23).
+
+### Checks run, and owed
+
+- source-reader, on the page images, READ for all notes of these four questions but those of `komine-1939-medical-fees-ndl` (0495, five notes), `sakai-nesage-1842-ndl` (0495, 0496, 0497, 0498, seven notes) and `shichiya-kotobank` (0498). Their corrections are in the pages.
+- OWED, source-reader on those thirteen notes. The two sources' bundles carry units of 0384 and 0402 too, whose rounds are capped or closed by the round arbiter, so the guard refused the dispatch. S3 read every one of the passages itself on its image. A check session needs a ruling for 0384 or a bundle of the new notes alone.
+- OWED, source-reader on the four arithmetic notes (`doctor-arithmetic`, `bath-arithmetic`, `services-arithmetic`, `interest-arithmetic`): their sums are in their comments.
+- OWED, a second look at what was changed after the readers: `kinri-chosa-1930-shichiri-ndl-3` (0498, a new note, read by S3 on the image) and `koda-1928-nihon-keizaishi-kenkyu-2` (0496, the date 1851 added from frame 179).
+- NOT run, all owed: quote-check, record-format, intro-check, source-applicability (ten new write-ups and five changed), translation-check, `make page-check`.
+- `make quote-verbatim` cannot read the library's scans (its text copy is the viewer's shell): each passage is checked on the image. The Washizaki report has a text layer.
+- One figure is hard to read: Sakai's child's hairdressing after the cut, 18 or 19 mon (NDL 2588495 frame 82); both are given.
+
+### Page images, archive id by frame
+
+  - NDL 1073181: 16 `bcbddd6c1dc4`, 17 `4d0550bf6406`, 18 `db88e1b7425a`, 19 `0a84ef5bcd7a`, 20 `5c9d5a610a73`
+  - NDL 1240670: 51 `c926cceb5e6e`, 53 `5bc9f5c01b3f`, 279 `e71d6ca69fee`
+  - NDL 2547239: 26 `fe578de9e420`, 76 `bd63c5ca2bb4`
+  - NDL 2539997: 25 `078633a7b27b`, 26 `2cd29591f04e`, 27 `d7a543ad1d77`, 28 `cec272528403`
+  - NDL 2550354: 36 `95f487ef5c20`, 37 `1678c6c710dc`
+  - NDL 786844: 136 `80d522e322d0`
+  - NDL 1465941: 42 `e1d2c17720b8`, 43 `9ce80cc3cc62`, 44 `9414aa9de219`
+  - NDL 2549809: 42 `d5e1e1d4e540`, 43 `33e8593a73ba`
+  - NDL 2572264: 7 `be7ddf78e87a`, 11 `04e94910fa15`, 31 `c22c4a5b3c5a`
+  - NDL 1021029: 184 `97318d757f13`, 185 `2e8b53936066`, 186 `c6a003c632c4`
+  - NDL 2588495: 48 `3f1bf623cbf8`, 66 `d8e98c7a63fd`, 82 `7ce85b008118`, 87 `415079c5cdb9`, 89 `54de557b244a`, 91 `909cc05e73fc`
+  - NDL 1061123: 176 `c539c03b90f2`, 179 `afe701f9e148`, 181 `44877642ec78`, 187 `c5da05df1598`, 188 `13143cd84a63`, 189 `66e30cd3bb52`, 193 `b9ea10ede076`
+  - NDL 980476: 334 `ee3bf3adef4d`
+  - NDL 2592411: 6 `8417d292b6fe`, 8 `b564ec49b7e0`, 13 `272aeee3c226`, 14 `c1c78259d70f`, 20 `6cb3e2837fa9`, 32 `4f7c48388f1c`, 33 `8a6099ccec35`, 42 `16458a1dd21a`
+  - NDL 2592395: 21 `cad1aeff4852`
+  - NDL 2572055: 80 `916640d61420`
+- PDF: Washizaki `a8c42dc048f6` p. 2.
