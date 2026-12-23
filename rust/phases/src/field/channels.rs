@@ -1,6 +1,5 @@
-// The comb's channels (feature 444 T16): the head race from the intake to the fork, the two supply canals along the fan's high
-// margins, the delivery ditches leaving them at their offtakes, and the drain down the low middle to the foot. Written from
-// `phases/field.md`'s "The comb's design, next" and the record's pages; the old field code unread.
+// The comb's channels: the head race from the intake to the fork, the two supply canals along the fan's high margins, the
+// delivery ditches leaving them at their offtakes, and the drain down the low middle to the foot.
 //
 // Research:
 //     the comb's layout - research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html: supply canals along the high margins, delivery ditches leaving them, one drain along the lowest line
@@ -13,8 +12,8 @@ use super::geom::{dist, unit};
 use super::lattice::Lines;
 use crate::pyrand::knob_rng;
 
-// One channel: its role (`main` for the head race and each leg of a supply canal, `branch` for a delivery ditch, `drain`; the
-// manifest's `field_ditches` roles), its course from head to tail, and its width at each end (feet).
+// One channel: its role (`main` for the head race and each leg of a supply canal, `branch` for a delivery ditch, `drain`), its
+// course from head to tail, and its width at each end (feet).
 //
 // Research:
 //     a channel's record - NONE: the record's type, holding what `channels` decides
@@ -61,7 +60,7 @@ pub const DRAIN_W: (f64, f64) = (1.2, 5.5);
 // Research:
 //     sweeps - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: a radius of about two and a half channel widths
 pub const SWEEP_WIDTHS: f64 = 2.5;
-// The points an arc of a sweep is drawn with (a CONVENTION of the drawing: enough that a quarter turn reads round).
+// The segments a sweep's arc is drawn with: enough that a quarter turn reads round.
 //
 // Research:
 //     the sweep's points - CONVENTION: four segments a turn
@@ -72,8 +71,9 @@ const SWEEP_STEPS: usize = 4;
 //     the sweep's limits - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: a turn of under about 8 degrees is left sharp, and a bend's radius is capped at 35% of the straight run on either side
 pub const SWEEP_LIMITS: (f64, f64) = (8.0, 0.35);
 
-// How a supply canal ends: running past its last offtake as a thread to the edge of the crop, or handing its whole flow to that
-// offtake's ditch and stopping at the junction; both attested, so a knob rolled from the seed's `canal_tail` stream.
+// How supply canal A ends: running past its last offtake as a thread to the edge of the crop, or handing its whole flow to that
+// offtake's ditch and stopping at the junction, as canal B always does. Both are attested, so a knob is rolled from the seed's
+// `canal_tail` stream.
 //
 // Research:
 //     the canal's tail - research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html: its tail narrows to a thread and ends at the edge of the crop (Inashiro, Kashikawa, Mizuguchi); where it ends at its offtake it stops at the junction (Sawada)
@@ -83,8 +83,8 @@ pub fn tail_runs_on(seed: i64) -> bool {
     knob_rng(seed, "canal_tail").randbelow(2) == 0
 }
 
-// `pts` with every interior corner rounded on a sweep of `SWEEP_WIDTHS` times `w`, cut back so it never overruns either leg's
-// middle.
+// `pts` with its interior corners rounded on a sweep of `SWEEP_WIDTHS` times `w`, cut back so that it never overruns either leg's
+// middle. A slight turn and a fold back are left sharp.
 //
 // Research:
 //     sweeps - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: every ditch turns on a sweep, never a sharp corner
@@ -104,8 +104,9 @@ pub fn swept(pts: &[Pt], w: f64) -> Vec<Pt> {
         let (l0, l1) = (dist(a, b), dist(b, c));
         let (u0, u1) = (unit(b, a), unit(b, c));
         let cos = (u0.0 * u1.0 + u0.1 * u1.1).clamp(-1.0, 1.0);
-        let half = cos.acos() / 2.0; // half the angle between the legs
-                                     // the turn's own angle, the deflection off straight on: a fold back has none to sweep, and a slight one is left sharp
+        // half the angle between the legs
+        let half = cos.acos() / 2.0;
+        // the turn's own angle, the deflection off straight on: a fold back has none to sweep, and a slight one is left sharp
         let turn = std::f64::consts::PI - 2.0 * half;
         if half.tan().abs() < 1e-9 || turn.to_degrees() < SWEEP_LIMITS.0 {
             out.push(b);
@@ -129,9 +130,10 @@ pub fn swept(pts: &[Pt], w: f64) -> Vec<Pt> {
     out
 }
 
-// Each offtake's row line: the one its fraction of the fan's length falls on, or the nearest where the flank leans in, so the
-// ditch leaves its canal leaning downstream (D7: the rule held where it is decided); a fraction with no such line within three
-// rows draws no ditch.
+// Each offtake's row line: the one its fraction of the fan's length falls on or, where the ditch would not leave its canal
+// leaning downstream along that one, the nearest where it does. The fan narrows downhill, so its flank mostly leans inward and a
+// ditch along a row's bund leaves it leaning downstream; the flank's wander or the bund's bow can undo that. A fraction with no
+// such line within three rows draws no ditch.
 //
 // Research:
 //     the lean - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: a delivery ditch in the comb follows its row's bund, leaving nearly square to its canal, drawn only where that bund leans downstream off the canal's flank; the 35 degrees a branch's where nothing on the ground sets the angle
@@ -163,8 +165,9 @@ fn offtake_lines(fan: &Fan, lines: &Lines, fracs: &[f64], s: f64, probes: &mut u
     lines_at
 }
 
-// The division point, where the head race forks into the two supply canals: the head corner on the brook's flank (`brook_side`
-// +1 the fan's right looking downhill, -1 its left), so the race is short and the brook keeps outside the crop beside it.
+// The division point, where the head race forks into the two supply canals: the middle of the fan's head where the intake stands
+// there (`center`), else the head corner on the brook's flank (`brook_side` +1 the fan's right looking downhill, -1 its left),
+// which keeps the race short and the brook outside the crop beside it.
 //
 // Research:
 //     the fork - research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html: the head race splits into a supply canal along the upper edge and one along the far edge - canal A along the head and down the far flank, canal B (the page's far-edge canal, the 4.0 ft one) down the brook's flank
@@ -174,10 +177,10 @@ pub fn division(fan: &Fan, brook_side: f64, center: bool) -> Pt {
     fan.at(0.0, if center { 0.0 } else { brook_side })
 }
 
-// The comb's channels on `fan`, its head race from `intake` to the `division`; `offtakes` are the delivery ditches' fractions down each flank
-// (canal A along the upper edge and down the far flank, B down the brook's flank), from the plan's `offtakes_a` and `offtakes_b`. A delivery ditch
-// leaves its canal along the bund of the row its fraction falls on and runs across the fall to the drain; the fan's taper turns
-// the flank inward, so the ditch leaves its canal leaning downstream.
+// The comb's channels on `fan`, its head race from `intake` to the `division`. `offtakes` are the delivery ditches' fractions
+// down each flank: canal A's, along the upper edge and down the far flank, then canal B's, down the brook's flank. A delivery
+// ditch leaves its canal along the bund of a row and runs across the fall to the drain. Returns the channels, and how many points
+// were tested for the offtakes' lean (for the counted work).
 //
 // Research:
 //     the comb - research/questions/0053-irrigation-canals-and-how-they-are-laid-out-yosuiro.drawing.html: supply canals along the high margins, delivery ditches leaving them nearly at right angles, one drain gathering the water along the lowest line - each delivery along its row's bund, leaning downstream as the bund does (research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: a delivery ditch in the comb follows its row's bund; `offtake_lines`)
@@ -210,7 +213,7 @@ pub fn channels(
         w: HEAD_W,
         w_tail: HEAD_W,
     }];
-    // each offtake's lean asked of its rows, counted where it is asked (the work-budget audit, T16)
+    // how many points are tested for the offtakes' lean, for the counted work
     let mut probes = 0_u64;
     let runs_on = tail_runs_on(seed);
     let lines = Lines::new(fan, seed, row_ft);
@@ -230,7 +233,8 @@ pub fn channels(
         .into_iter()
         .enumerate()
     {
-        // canal A on the far flank, along the upper edge first; canal B down the brook's flank from the fork
+        // canal A on the far flank, along the upper edge first; canal B down the brook's flank, from a middle fork along the head
+        // first
         let s = if side == 0 { -brook_side } else { brook_side };
         let mut lines_at = offtake_lines(fan, &lines, fracs, s, &mut probes);
         lines_at.sort_unstable();
@@ -242,8 +246,8 @@ pub fn channels(
             (None, _, 1) => fan.length / 2.0,
             _ => fan.length,
         };
-        // the canal's legs: the fork to its head corner (swept), then down the flank cut at each offtake, the width stepping down
-        // a leg from `w` to the thread (the manifest's `main` pieces, each with its own taper)
+        // the canal's legs: the fork to its head corner (swept), then down the flank cut at each offtake, each leg a `main`
+        // channel with its own taper, the width stepping down from `w` to the thread
         let mut stops: Vec<f64> = lines_at
             .iter()
             .map(|&r| lines.u(r, s))
@@ -264,9 +268,8 @@ pub fn channels(
         for pair in stops.windows(2) {
             legs.push(flank(pair[0], pair[1], s));
         }
-        // every canal narrows in equal steps to a thread AT ITS LAST OFFTAKE, and a canal running on past it to the crop's edge
-        // runs that leg flat (0068's drawing page); a canal with no offtake narrows over its one leg. That ditch's head is capped
-        // against it
+        // every canal narrows in equal steps to a thread at its last offtake, and a canal running on past it to the crop's edge
+        // runs that leg flat (research question 0068's drawing page); a canal with no offtake narrows over its one leg
         #[expect(clippy::cast_precision_loss, reason = "a handful of legs")]
         let n = if lines_at.is_empty() {
             legs.len()
@@ -376,7 +379,7 @@ mod tests {
             .any(|x| (x.w - THREAD_W).abs() < 1e-9 && (x.w_tail - THREAD_W).abs() < 1e-9));
         let short = channels(&f, intake, (&[0.5], &[]), 48.0, -1.0, false, 4).0;
         assert!(short.iter().filter(|x| x.role == "branch").count() == 1);
-        // canal A with no offtake runs on to the crop's edge
+        // canal A with no offtake: no ditch but canal B's one
         let bare = channels(&f, intake, (&[], &[0.5]), 48.0, -1.0, false, 4).0;
         assert!(bare.iter().filter(|x| x.role == "branch").count() <= 1);
     }
