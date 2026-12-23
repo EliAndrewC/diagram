@@ -3888,7 +3888,6 @@ overlays	overlay
 owaiya	owaiya
 owari	Owari
 ox year	year of the ox
-ox year	year of the tiger
 ox-bow lake	ox-bow lake
 ox-bow lakes	ox-bow lake
 ox-frame	ox-frame
@@ -6039,7 +6038,6 @@ year of the hare	year of the tiger
 year of the horse	year of the horse
 year of the monkey	year of the tiger
 year of the ox	year of the ox
-year of the ox	year of the tiger
 year of the rat	year of the tiger
 year of the tiger	year of the tiger
 years of the dog	year of the dog
