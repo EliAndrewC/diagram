@@ -55,6 +55,10 @@
     },
     {
       "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: LANDING_TAKES_FINISHED_WORK.active_task_holds"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
       "citation": "# PROCESS: LANDING_TAKES_FINISHED_WORK.spec_claim_passes"
     }
   ],

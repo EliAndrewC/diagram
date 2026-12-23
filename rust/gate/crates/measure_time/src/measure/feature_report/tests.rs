@@ -1,5 +1,4 @@
-// The report over a scratch feature (its git history, run log, event log, task starts and review passes), and its command line; the
-// differential holds it to the Python over the real ones (`diff.py`).
+// The report over a scratch feature (its git history, run log, event log, task starts and review passes), and its command line.
 
 use std::path::Path;
 use std::process::Command;
@@ -66,7 +65,7 @@ fn at(hms: &str) -> String {
 pub fn tree(tag: &str) -> TempDir {
     let d = crate::checks::scratch(tag);
     git(&d, "2026-11-01T08:00:00Z", &["init", "-q"]);
-    // the develop branch layout's checkout: the registry names the coordinator's tree (476 T85)
+    // the registry names this checkout as the coordinator's tree
     crate::layout_world::coordinator_of(&d);
     let s = "specs/901-s";
     put(&d, &format!("{s}/spec.md"), "- Round 1 (2026-11-01): CHANGES REQUIRED - x\n- spec-fidelity, Mode 2, round 2 (2026-11-01): FAITHFUL. ok\n");
@@ -260,7 +259,7 @@ fn a_feature_with_nothing_logged_still_reports() {
         matches!(report(&ask(&d, "903", &e)), Err(Stop::Exit(m)) if m == "feature-report: no feature 903")
     );
     assert!(matches!(report(&ask(&d, "x", &e)), Err(Stop::Raised(_))));
-    // the passes raise where the pass log is not UTF-8, as `ledger-passes` exited 1 under the Python's `check=True`
+    // a pass log that is not UTF-8 is an error
     std::fs::write(d.join(".git/check-passes.jsonl"), b"\xff").unwrap();
     assert!(matches!(report(&ask(&d, "902", &e)), Err(Stop::Raised(_))));
 }
@@ -320,11 +319,11 @@ fn the_command_line_prints_writes_and_refuses() {
         .stdout
         .ends_with("\nfeature-report: written to specs/901-s/report.md\n"));
     assert!(d.join("specs/901-s/report.md").is_file());
-    // a split feature's report under the bound is written whole (462 T555)
+    // a split feature's report under the size limit is written whole
     std::fs::create_dir_all(d.join("specs/901-s/archive")).unwrap();
     assert_eq!(cli(&args(&["--root", &root, "901", "--write"]), &e).code, 0);
     assert!(!d.join("specs/901-s/report").exists());
-    // a report that cannot be written is the OSError, the report still printed
+    // a report that cannot be written is an error, the report still printed
     std::fs::remove_dir_all(d.join("specs/901-s/archive")).unwrap();
     std::fs::remove_file(d.join("specs/901-s/report.md")).unwrap();
     std::fs::create_dir_all(d.join("specs/901-s/report.md/x")).unwrap();
@@ -338,7 +337,7 @@ fn the_command_line_prints_writes_and_refuses() {
     std::fs::write(d.join("specs/904-file.md"), "").unwrap();
     let failed = cli(&args(&["--root", &root, "904", "--write"]), &e);
     assert_eq!(failed.code, 1);
-    // a file of that number is no feature directory (498 T04: the one lookup lists directories alone)
+    // a file of that number is no feature directory
     assert!(
         failed.stderr.contains("feature-report: no feature 904"),
         "{}",
@@ -373,10 +372,9 @@ fn rounds_tree(tag: &str) -> TempDir {
     d
 }
 
-// Feature 451 T11 (FR-005, plan D7): the report reads `make where-time`'s columns through `where_time`, one reader and no copy - over
-// one feature's log, its critical path by task beside the agents' summed minutes, its rework and its runs table are where-time's own
-// lines, every one but the row per agent, which `make where-time` keeps; the plan re-rounds are the rounds table's rounds past the
-// first, SINCE cutting none.
+// The report's columns are `make where-time`'s own lines, every one but the rows per agent: over one feature's log, its critical
+// path by task beside the agents' summed minutes, its rework and its runs table. The plan re-rounds are the rounds table's rounds
+// past the first, where SINCE cuts none.
 #[test]
 fn the_report_shows_where_times_columns_for_the_feature() {
     let d = rounds_tree("measure-report-columns");
@@ -407,9 +405,8 @@ fn the_report_shows_where_times_columns_for_the_feature() {
     }
 }
 
-// T11's plan review (2026-11-21): where SINCE falls between a subject's rounds, the plan re-rounds count the round inside the window, its
-// first before SINCE, and the rounds table, counted inside the window, holds no row for it - and says so, so the two never silently
-// disagree.
+// Where SINCE falls between a subject's rounds, the plan re-rounds count the round inside the window, whose first was before SINCE,
+// and the rounds table, counted inside the window, holds no row for it. The report says so, or the two would seem to disagree.
 #[test]
 fn the_rounds_table_is_labeled_as_counted_inside_the_window() {
     let d = rounds_tree("measure-report-rounds-since");
@@ -431,9 +428,8 @@ fn the_rounds_table_is_labeled_as_counted_inside_the_window() {
     );
 }
 
-// 462 T630, RED FIRST: a split report's parts (`report/*.md`, which report.md links) were written but only report.md was said, so
-// 461's two parts sat untracked from 2026-12-01 01:54Z to ~12:00Z, report.md's links broken on main. WRITE=1 says every file it
-// wrote: report.md, then each part, and where there are parts, that `make file-staged` files them with it.
+// A write says every file it wrote: report.md, then each part, and where there are parts, that `make file-staged` files them with
+// it. With only report.md said, the parts it links to are left out of the commit and its links break.
 #[test]
 fn a_write_says_every_file_it_wrote_and_a_split_one_s_parts() {
     assert_eq!(
@@ -456,9 +452,8 @@ feature-report: report.md links its 2 parts - commit them with it (make file-sta
     );
 }
 
-// Feature 463 T054: the report asked from a tree of the develop branch layout (`<checkout>/.worktrees/<role>`, a linked worktree
-// whose `.git` is a file, named the coordinator's by the registry) reads the feature's events from the checkout's common directory,
-// every tree's one log.
+// The report asked for from a linked worktree (`<checkout>/.worktrees/<role>`, whose `.git` is a file), named the coordinator's by
+// the registry, reads the feature's events from the checkout's common directory, the one log of every tree.
 #[test]
 fn a_new_layout_tree_reports_from_the_checkout_s_log() {
     let d = tree("measure-report-layout");
@@ -468,7 +463,7 @@ fn a_new_layout_tree_reports_from_the_checkout_s_log() {
         &["worktree", "add", "-q", ".worktrees/coordinator"],
     );
     let wt = d.join(".worktrees/coordinator");
-    // the registry names the coordinator's tree: the new shape, as the resolver reads it (476 T39)
+    // the registry names the worktree as the coordinator's tree
     let entry = l7r_base::builder_pool::Tree {
         tree: wt.clone(),
         feature: String::new(),

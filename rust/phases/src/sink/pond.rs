@@ -1,5 +1,5 @@
-// The pond at the field's foot (feature 444 T26 D4): sized from the paddy it drains, seated on the drainage line below the
-// collector's outfall where its rim clears the crop and the brook, its ditch run downhill from the outfall, its reeds at the shore.
+// The pond at the field's foot: sized from the paddy it drains, seated on the drainage line below the collector's outfall where its
+// rim clears the crop and the brook, its ditch run downhill from the outfall, its reeds at the shore.
 //
 // Research:
 //     the pond's branch - NONE: the branch's machinery; each rule's claim is at the unit that keeps it

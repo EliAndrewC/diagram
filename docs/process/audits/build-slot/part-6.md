@@ -125,3 +125,19 @@ built ahead: the kept `l7r-gate` answers their commands.
 
 Price: about 21 more minutes of shared builds in 1.7 days, in a common build slot, never the critical one. Falsifier: `reach.py` there, run
 over two days after this lands, still finding more than 30 minutes of tree builds whose tip's shared build was never kept or kept later.
+
+## A promotion's test builds joined (502 T51)
+
+Adopted 2026-12-22, on `docs/records/measurements/2026-12-22/502-t51-tier-joined/results.md`. The two joins above served
+`--dependents` alone, so the correctness tier's `rust-changed` still built its crates one cargo call each and went back in line for a
+place at every one. Its 89 runs of the day waited 4,143 s, 3,346 of them at a build past its family's first. A `test` run on the
+critical path now joins its test builds a family (`joins` in `rustc/kept/joined.rs`): the tier's, and a repair's or a fix-up's that
+promotion waits for. Each crate's own ask after it still names a crate that does not compile and keeps its own pass.
+
+Joining was taken over holding the place between calls: the join holds it for the length of a family's compile, and nothing holds a
+place while a crate's sources are only being read. A builder's plain `rust-test` over several crates is left as it was: its crates told
+alone take the short lane, which a joined call would lose.
+
+Price: a red compile costs the joined call's time before each crate is asked alone. Falsifier: `waits.py` of that record over a day with
+this in the tier's tree, still finding more than 600 s of waiting past a family's first build, or a crate's own build after a green
+joined one compiling again.

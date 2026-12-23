@@ -154,10 +154,7 @@ impl Now {
         }
         for path in git_z(root, &["diff", "--name-only", "-z"])
             .into_iter()
-            .chain(git_z(
-                root,
-                &["ls-files", "--others", "--exclude-standard", "-z"],
-            ))
+            .chain(l7r_base::untracked::under(root, &[]))
         {
             let id = hash_file(&root.join(&path));
             ids.insert(path, id);

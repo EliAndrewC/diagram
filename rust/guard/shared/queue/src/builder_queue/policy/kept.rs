@@ -207,7 +207,10 @@ impl Print {
     #[must_use]
     pub fn take(clone: &Path, common: &Path, now: u64) -> Self {
         let mut paths = Vec::new();
-        walk(&clone.join("specs"), 3, &|_, _| true, &mut paths);
+        // each folder features stand in, the lookup's list (498 T05), so a feature's files are walked as deep in either layout
+        for home in l7r_records::features::spec_dir::folders() {
+            walk(&clone.join(home), 3, &|_, _| true, &mut paths);
+        }
         walk(&clone.join("rust"), usize::MAX, &crates, &mut paths);
         for d in FLAT {
             walk(&clone.join(d), 1, &|_, _| true, &mut paths);

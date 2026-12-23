@@ -1,5 +1,5 @@
-// Two steps of `walk_text`'s walk over a command's segments, split out of `tree.rs` at the 1,000-line bar (fix-up r406): a
-// `cd`, `pushd` or `popd` segment's move, and the Python program a segment runs from stdin or a script file.
+// Two steps of `walk_text`'s walk over a command's segments: a `cd`, `pushd` or `popd` segment's move, and the Python program a
+// segment runs from stdin or a script file.
 
 use super::python::{heredoc_written, script_program, stdin_program, Judge, Program, Stdin};
 use super::{cd_to, moved, path_write, place, redirects, Env, Target};
@@ -17,8 +17,8 @@ pub(super) fn cd_step(
     if !matches!(toks.first(), Some(&"cd" | &"pushd" | &"popd")) {
         return false;
     }
-    // 451 T436: bash opens a `cd`'s redirects before it moves, where the shell stood and with its `$PWD` (measured
-    // 2026-11-27 under bash 5.3: `cd b > out1` and `cd b > $PWD/out2` standing in `a` each made `a/...`, nothing in `b`)
+    // bash opens a `cd`'s redirects before it moves, where the shell stood and with its `$PWD`: `cd b > out` standing in `a`
+    // makes `a/out`
     let opened = redirects(seg)
         .into_iter()
         .map(|t| path_write(t, env, home, eff.as_deref()))
@@ -37,9 +37,9 @@ pub(super) fn cd_step(
     true
 }
 
-// The Python program a segment runs from stdin (451 T42) and, for make-only and gate-write, one it runs from a script file the
-// same way, an unread script failing open (467 T02), the scripts its heredocs write added to `written`; the script's word's
-// index beside it.
+// The Python program a segment runs from stdin and, for the callers that judge scripts, one it runs from a script file, where a
+// script that cannot be read is let pass. The scripts the segment's heredocs write are added to `written`; the index of the script's
+// word is returned beside the program.
 pub(super) fn run_program(
     (seg, toks, upstream): (&str, &[&str], Option<&str>),
     programs: &[Program],

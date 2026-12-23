@@ -8,7 +8,7 @@ measurement: docs/records/measurements/2026-12-22/501-t91-hand-in-turns/results.
 command: docs/records/measurements/2026-12-22/501-t75-carry-span/carry.sh <from> <to>; docs/records/measurements/2026-12-22/501-t91-hand-in-turns/spans.sh <from> <to>
 falsifier: a hand-in that waited the whole hour behind one still at work, or more than one swap lost for every five won over two days
 threshold: 1 such wait, or 0.2 lost for each won (GUESS)
-cost: three flock processes and one more commit a hand-in; one that builds its own tools holds the others up meanwhile
+cost: three flock processes and one more commit a hand-in; one that builds its own tools carries its commit once more, in its turn
 last-audited: 2026-12-22
 cadence-days: 30
 covers: TURN_WAIT_S
@@ -33,3 +33,11 @@ A hand-in that goes on after its builder ended stands outside the builder count 
 before: the apply, the builds and a conflict's files are in it. Moving it to another tree was declined, since its build cache would stay
 behind and each check would compile from nothing while the others wait. A hand-in that stops keeps its tree held. One stopped on lost
 swaps alone with its builder gone still waits for the session: a note under 501 T81, built if two days' count finds such stops.
+
+502 T86, 2026-12-23: a hand-in that builds its own tools takes its turn only before the swap. 501 T15's hand-in had held the head of the
+line for 22 minutes, building its tools a second time and waiting for a compile place, with ten hand-ins behind it. Its build, checks and
+commit are now made first, and in its turn the commit is carried onto the tip that stands, as after a lost swap; it builds again there only
+where `staging` changed the code of the program that answers the checks. That is one program, where two were built: on 2026-12-22 the
+second took 182 of the 442 minutes of builds inside `make builder-done` (138 builds; the `tool-build` lines of `l7r-events/`). A
+hand-in's builds go ahead of the builders' other builds for a common compiler token, and never take one kept for promotion. Owed: the
+minutes from a hand-in's start to its filing, and the builds of each, over a working day.

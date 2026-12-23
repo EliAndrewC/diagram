@@ -1,4 +1,4 @@
-// The beans sown on the bunds (feature 444 T16): runs of beads along the bunds between a row's basins, none drawn in the water.
+// The beans sown on the bunds: runs of beads along the bunds between a row's basins, none drawn in the water.
 //
 // Research:
 //     beans on the bunds - research/questions/0014-bunds-between-the-paddies-aze.drawing.html: some bunds carry a row of soybeans, drawn as dark green beads
@@ -33,7 +33,7 @@ pub const BEAD_R_FT: f64 = 1.5;
 // The runs of beans on `basins`' bunds: a basin's bund with the next in its row (never the flank's, nor the drain's at the fan's
 // middle), chosen at `BUND_SHARE` from the map's seed and the bund's place, its beads `BEAD_STEP_FT` apart about its middle. No
 // bead is asked of the water here: the bunds chosen run between two basins of a row, where no ditch is laid, and every bead meets
-// the map's final water once, at its finish (`settle`) - the test here dropped none on the reference rolls (the MODE BUDGET, T16).
+// the map's final water once, at its finish (`settle`).
 //
 // Research:
 //     no bead in the water - research/questions/0014-bunds-between-the-paddies-aze.drawing.html: in a single row on the bund - held at the map's finish (`settle`), against its final water
@@ -51,7 +51,7 @@ pub fn bean_runs(basins: &[Basin], seed: i64, tag: &str, work: &mut u64) -> Vec<
             continue;
         }
         let mut rng = knob_rng(seed, &format!("{tag}:beans:{}:{}", b.row, b.col));
-        // every bund's draw counted, kept or not (the audit, T16: only the kept were)
+        // every bund's draw counted, kept or not
         *work += 1;
         if rng.randbelow(BUND_SHARE.1) >= BUND_SHARE.0 {
             continue;
@@ -75,9 +75,9 @@ pub fn bean_runs(basins: &[Basin], seed: i64, tag: &str, work: &mut u64) -> Vec<
     runs
 }
 
-// The runs that survive the map's final water (finish's settling, feature 287 W33): each bead within a bead's radius past a
-// segment's half-width of `segs`, or inside one of `ponds` (x, y, rx, ry) grown by a bead's radius, drowned and dropped; a run
-// left with fewer than two dropped whole. `counts` takes the work, [the water segments filed and asked of, the beads dropped].
+// The runs that survive the map's final water: each bead within a bead's radius past a segment's half-width of `segs`, or inside
+// one of `ponds` (x, y, rx, ry) grown by a bead's radius, is dropped; a run left with fewer than two is dropped whole. `counts`
+// takes the work, [the water segments filed and asked of, the beads dropped].
 //
 // Research:
 //     a drowned bead alone - GUESS: research/questions/0014-bunds-between-the-paddies-aze.drawing.html silent on a row that meets water; the drowned bead dropped and the rest of its run left where it stands, the gap shown as the water crossing it
@@ -114,7 +114,7 @@ pub fn settle(
         })
         .filter(|r| r.len() >= RUN_BEADS.0 as usize)
         .collect();
-    // the index's own work, and every bead the water took (S4: placed, then dropped - the counter says how often)
+    // the index's own work, and every bead dropped, by the water or with its run
     counts[0] += ix.touched + ix.examined + segs.len() as u64;
     let beads = |rs: &[Vec<Pt>]| rs.iter().map(Vec::len).sum::<usize>() as u64;
     counts[1] += beads(runs) - beads(&kept);
@@ -157,7 +157,7 @@ mod tests {
         // a ditch along every bund drowns every bead at the finish
         let wet: Vec<_> = b.iter().map(|x| (x.ring[1], x.ring[2], 2.5)).collect();
         assert!(settle(&runs, &wet, &[], &mut [0; 2]).is_empty());
-        // finish's settling: a ditch through a run drowns it, a pond on a bead drowns that bead, a dry run stands
+        // a ditch through a run drowns it, a pond on a bead drowns that bead, a dry run stands
         let run = vec![(0.0, 0.0), (8.0, 0.0), (16.0, 0.0)];
         let kept = settle(&[run.clone()], &[], &[(16.0, 0.0, 3.0, 3.0)], &mut [0; 2]);
         assert_eq!(kept, vec![vec![(0.0, 0.0), (8.0, 0.0)]]);

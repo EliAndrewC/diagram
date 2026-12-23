@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T22:09:13+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/767100/R0000094/full/2400,/0/default.jpg",
+ "first": "7f/7f2d168a3bb0/20261222T220907Z",
+ "gm_copies": [],
+ "keys": [
+  "choko-benran-1909-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "7f/7f2d168a3bb0/20261222T220907Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "1d6a02abf897b81b81c4e1234de162c1eb14351e075412be81b85beb317d8d6d",
+ "url": "https://dl.ndl.go.jp/api/iiif/767100/R0000094/full/2400,/0/default.jpg"
+}

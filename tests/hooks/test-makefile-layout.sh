@@ -163,7 +163,6 @@ cat > "$Q/scripts/gates/l7r-gate.sh" <<EOF
 case \$1 in rust | check) ;; *) exit 0 ;; esac
 step="\$1 \$2"; case "\$*" in *--dependents*) step="\$step --dependents" ;; esac
 [ "\$step" != "rust comments" ] || { cat "$T/kind"; exit 0; }
-[ "\$step" != "rust base" ] || exit 0
 echo "\$step" >> "$T/steps"
 while read -r code red; do [ "\$red" != "\$step" ] || { echo "the \$step red" >&2; exit "\$code"; }; done < "$T/exits"
 EOF
@@ -197,6 +196,29 @@ steps comments ''
 ok "a comment-only delta: the quick checks but the function length, nothing compiled" '[ "$RC" = 0 ] && [ "$ASKED" = "${QUICK/rust fn-length,/}" ]'
 steps comments '1 check file-scale'
 ok "a comment-only delta's red: red, no build spoken of" '[ "$RC" != 0 ] && [ "$ASKED" = "${QUICK/rust fn-length,/}" ] && ! stops'
+
+echo "case: a feature's number is asked of the one lookup (498 T05): found-list, found-close and use-feature in the new layout"
+N="$T/number"; mkdir -p "$N/scripts/gates"; cp "$SRC/Makefile" "$N/"
+cat > "$N/scripts/gates/l7r-gate.sh" <<EOF
+#!/usr/bin/env bash
+case "\$1" in
+  find) [ "\$2" = 140 ] || { echo "find: no feature \$2" >&2; exit 3; }; echo specs/open/features/140-x ;;
+  record) echo "\$*" >> "$T/calls" ;;
+esac
+EOF
+chmod +x "$N/scripts/gates/l7r-gate.sh"; g init -q "$N"
+rm -f "$T/calls"; run "$N" found-list F=140
+ok "found-list reads the feature where it stands" '[ "$RC" = 0 ] && grep -qx "record found list --feature specs/open/features/140-x" "$T/calls"'
+rm -f "$T/calls"; run "$N" found-close F=140 ROWS=3 TASK=T61
+ok "found-close closes its rows there" '[ "$RC" = 0 ] && grep -qx "record found close --feature specs/open/features/140-x --rows 3 --task T61" "$T/calls"'
+run "$N" use-feature F=140
+ok "use-feature points at it, SPECIFY_FEATURE its bare name" '[ "$RC" = 0 ] && grep -qF "\"specs/open/features/140-x\"" "$N/.tooling/feature.json" && case $OUT in *"export SPECIFY_FEATURE=140-x") true ;; *) false ;; esac'
+rm -f "$T/calls"; cp "$N/.tooling/feature.json" "$T/pointer"
+for t in found-list "found-close ROWS=3 TASK=T61" use-feature; do
+  run "$N" $t F=141
+  ok "$t of a number no feature has: refused with the lookup's words" '[ "$RC" != 0 ] && [ ! -e "$T/calls" ] && case $OUT in *"find: no feature 141"*) true ;; *) false ;; esac'
+done
+ok "...the pointer left as it was" 'cmp -s "$N/.tooling/feature.json" "$T/pointer"'
 
 echo
 echo "$PASS passed, $FAIL failed"

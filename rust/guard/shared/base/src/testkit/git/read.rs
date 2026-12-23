@@ -1,7 +1,7 @@
 // The questions a repository in memory answers: `rev-parse`, `diff`, `status`, `show`, `cat-file`, `ls-tree`, `merge-base`,
 // `ls-files`, `hash-object`.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
@@ -90,6 +90,14 @@ fn patch(c: &Change, a: &Tree, b: &Tree) -> String {
         named("b", &c.path, now.is_some()),
         hunks(&text(was), &text(now))
     )
+}
+
+// The entry `ls-tree <dirs>` shows for the file `path` under one of them, each of `dirs` ending in `/`: git goes down into every
+// directory that is one of them or leads to one, and names what it meets there.
+fn shown<'a>(dirs: &[String], path: &'a str) -> &'a str {
+    let mut ends = path.match_indices('/').map(|(at, _)| at);
+    let cut = ends.find(|at| !dirs.iter().any(|d| d.starts_with(&path[..=*at])));
+    cut.map_or(path, |at| &path[..at])
 }
 
 impl Repo {
@@ -209,7 +217,13 @@ impl Repo {
         let mut rows: std::collections::BTreeMap<String, (char, char, String)> =
             changes(&head, &index)
                 .into_iter()
-                .map(|c| (c.path, (c.how, ' ', c.old)))
+                .flat_map(|c| match c.how {
+                    'R' if w.has("--no-renames") => vec![
+                        (c.old.clone(), ('D', ' ', c.old)),
+                        (c.path.clone(), ('A', ' ', c.path)),
+                    ],
+                    how => vec![(c.path, (how, ' ', c.old))],
+                })
                 .collect();
         for (p, text) in &index {
             let disk = match work.get(p) {
@@ -219,22 +233,21 @@ impl Repo {
             };
             rows.entry(p.clone()).or_insert((' ', ' ', p.clone())).1 = disk;
         }
-        let mut out = String::new();
+        let mut each = Vec::new();
         for (path, (staged, disk, old)) in rows {
-            let was = if staged == 'R' {
-                format!("{old} -> ")
-            } else {
-                String::new()
-            };
-            let _ = writeln!(out, "{staged}{disk} {was}{path}");
+            // with -z the name it had follows as a word of its own
+            each.push(match staged {
+                'R' if w.has("-z") => format!("R{disk} {path}\0{old}"),
+                'R' => format!("R{disk} {old} -> {path}"),
+                _ => format!("{staged}{disk} {path}"),
+            });
         }
         if !w.has("--untracked-files=no") {
-            let each = w.has("--untracked-files=all");
-            for path in self.untracked(&work, &specs, each) {
-                let _ = writeln!(out, "?? {path}");
-            }
+            let whole = w.has("--untracked-files=all");
+            let new = self.untracked(&work, &specs, whole);
+            each.extend(new.iter().map(|path| format!("?? {path}")));
         }
-        said(out)
+        listed(w, &each)
     }
 
     pub fn show(&self, spec: &str) -> Said {
@@ -254,21 +267,33 @@ impl Repo {
             return fails(128);
         };
         let asked: Vec<&str> = w.free[1..].iter().chain(&w.paths).copied().collect();
-        let mut out = BTreeSet::new();
-        for (spec, path) in asked
+        let dirs: Vec<String> = asked
             .iter()
-            .flat_map(|s| c.tree.keys().map(move |p| (s, p)))
-        {
-            let dir = spec.trim_end_matches('/');
-            if !under(&[dir.to_owned()], path) {
-                continue;
-            }
+            .map(|s| format!("{}/", s.trim_end_matches('/')))
+            .collect();
+        let specs: Vec<String> = dirs
+            .iter()
+            .map(|d| d.trim_end_matches('/').to_owned())
+            .collect();
+        let mut out = BTreeMap::new();
+        for (path, text) in c.tree.iter().filter(|(p, _)| under(&specs, p)) {
             // without -r, `specs/` lists what stands in the directory, not what stands below it
-            let next = path[dir.len()..].trim_start_matches('/').find('/');
-            let cut = next.filter(|_| !w.has("-r")).map(|n| dir.len() + 1 + n);
-            out.insert(&path[..cut.unwrap_or(path.len())]);
+            let cut = Some(shown(&dirs, path)).filter(|_| !w.has("-r"));
+            let name = cut.unwrap_or(path);
+            let kind = if name == path {
+                "100644 blob"
+            } else {
+                "040000 tree"
+            };
+            out.insert(name, format!("{kind} {}\t", blob_id(text)));
         }
-        said(out.into_iter().collect::<Vec<_>>().join("\n"))
+        let end = if w.has("-z") { '\0' } else { '\n' };
+        let mut all = String::new();
+        for (name, what) in out {
+            let what = Some(what).filter(|_| !w.has("--name-only"));
+            all += &format!("{}{name}{end}", what.unwrap_or_default());
+        }
+        said(all)
     }
 
     // `c` and every commit it descends from, the nearest first.

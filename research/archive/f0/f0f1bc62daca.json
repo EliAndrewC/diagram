@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T20:29:53+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1073181/R0000018/full/2400,/0/default.jpg",
+ "first": "f0/f0f1bc62daca/20261222T202948Z",
+ "gm_copies": [],
+ "keys": [
+  "komine-1939-medical-fees-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "f0/f0f1bc62daca/20261222T202948Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "7bdd7eb3931bf26ca1369a5cb680970a8c64ba85d052c77accd4df4b80074ece",
+ "url": "https://dl.ndl.go.jp/api/iiif/1073181/R0000018/full/2400,/0/default.jpg"
+}

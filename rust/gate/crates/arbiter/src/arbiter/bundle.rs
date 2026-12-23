@@ -27,7 +27,7 @@ pub use l7r_gate_bundle::arbiter::bundle::marks;
 mod reviews;
 mod sections;
 
-use marks::{last_edits, mark_rounds, reply_in, subject_files};
+use marks::{last_edits, mark_rounds, reply_in, subject_files, Transcripts};
 use reviews::{feature_section, plan_rounds, review_verdicts, spec_rounds, transcripts_base};
 use sections::{
     capped_round_cause, claims_section, evidence_section, field, flow_sections, g, red_gate_runs,
@@ -173,7 +173,7 @@ fn rounds_section(
             .is_some_and(|s| s.iter().any(|x| x.as_str() == Some(subject)))
     };
     // a round's reply is read from the transcripts the spec rounds read, in a test its own and never this machine's
-    let base = transcripts_base();
+    let at = Transcripts::new(&transcripts_base());
     let every: Vec<Value> = dispatches(&state).into_iter().filter(on).cloned().collect();
     let of = |v: &Value| v.get("check").and_then(Value::as_str).map(str::to_owned);
     let rounds: Vec<Value> = every
@@ -185,12 +185,12 @@ fn rounds_section(
         .iter()
         .filter(|v| !check.is_empty() && of(v).as_deref() != Some(check))
         .flat_map(|v| {
-            reply::blocks(&reply_in(v, &base))
+            reply::blocks(&reply_in(v, &at))
                 .into_iter()
                 .map(|(_, o, n)| (o, n))
         })
         .collect();
-    let replies: Vec<String> = rounds.iter().map(|v| reply_in(v, &base)).collect();
+    let replies: Vec<String> = rounds.iter().map(|v| reply_in(v, &at)).collect();
     let n = if trigger.starts_with("round:") {
         trigger.rsplit_once('@').map_or("", |p| p.1)
     } else {

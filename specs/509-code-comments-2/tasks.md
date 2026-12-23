@@ -1,0 +1,71 @@
+# Tasks - feature 509, the comments in the Rust code, second part
+
+## Tasks
+- [ ] T01 [kind: docs/tooling] the comments of part of rust/gate/crates/owed to the comment standard of spec 505, comments alone: row T01 of batch-files.tsv
+      research: rendering
+- [ ] T02 [kind: docs/tooling] the comments of rust/gate/crates/pages to the comment standard of spec 505, comments alone: row T02 of batch-files.tsv
+      research: rendering
+- [ ] T03 [kind: docs/tooling] the comments of part of rust/gate/crates/process_checks to the comment standard of spec 505, comments alone: row T03 of batch-files.tsv
+      research: rendering
+- [ ] T04 [kind: docs/tooling] the comments of part of rust/gate/crates/process_checks to the comment standard of spec 505, comments alone: row T04 of batch-files.tsv
+      research: rendering
+- [ ] T05 [kind: docs/tooling] the comments of part of rust/gate/crates/research to the comment standard of spec 505, comments alone: row T05 of batch-files.tsv
+      research: rendering
+- [ ] T06 [kind: docs/tooling] the comments of part of rust/gate/crates/research to the comment standard of spec 505, comments alone: row T06 of batch-files.tsv
+      research: rendering
+- [ ] T07 [kind: docs/tooling] the comments of part of rust/gate/crates/reviews to the comment standard of spec 505, comments alone: row T07 of batch-files.tsv
+      research: rendering
+- [ ] T08 [kind: docs/tooling] the comments of part of rust/gate/crates/reviews to the comment standard of spec 505, comments alone: row T08 of batch-files.tsv
+      research: rendering
+- [ ] T09 [kind: docs/tooling] the comments of part of rust/gate/crates/reviews to the comment standard of spec 505, comments alone: row T09 of batch-files.tsv
+      research: rendering
+- [ ] T10 [kind: docs/tooling] the comments of part of rust/gate/crates/rustc to the comment standard of spec 505, comments alone: row T10 of batch-files.tsv
+      research: rendering
+- [ ] T11 [kind: docs/tooling] the comments of part of rust/gate/crates/rustc to the comment standard of spec 505, comments alone: row T11 of batch-files.tsv
+      research: rendering
+- [ ] T12 [kind: docs/tooling] the comments of part of rust/gate/crates/rustc to the comment standard of spec 505, comments alone: row T12 of batch-files.tsv
+      research: rendering
+- [ ] T13 [kind: docs/tooling] the comments of part of rust/gate/crates/rustc to the comment standard of spec 505, comments alone: row T13 of batch-files.tsv
+      research: rendering
+- [ ] T14 [kind: docs/tooling] the comments of part of rust/gate/crates/rustc to the comment standard of spec 505, comments alone: row T14 of batch-files.tsv
+      research: rendering
+- [ ] T15 [kind: docs/tooling] the comments of part of rust/gate/crates/task_add to the comment standard of spec 505, comments alone: row T15 of batch-files.tsv
+      research: rendering
+- [ ] T16 [kind: docs/tooling] the comments of part of rust/gate/crates/task_brief to the comment standard of spec 505, comments alone: row T16 of batch-files.tsv
+      research: rendering
+- [ ] T17 [kind: docs/tooling] the comments of part of rust/gate/crates/task_brief to the comment standard of spec 505, comments alone: row T17 of batch-files.tsv
+      research: rendering
+- [ ] T18 [kind: docs/tooling] the comments of part of rust/gate/crates/task_tree to the comment standard of spec 505, comments alone: row T18 of batch-files.tsv
+      research: rendering
+- [ ] T19 [kind: docs/tooling] the comments of part of rust/gate/crates/task_tree to the comment standard of spec 505, comments alone: row T19 of batch-files.tsv
+      research: rendering
+- [ ] T20 [kind: docs/tooling] the comments of part of rust/gate/crates/task_tree to the comment standard of spec 505, comments alone: row T20 of batch-files.tsv
+      research: rendering
+- [ ] T21 [kind: docs/tooling] the comments of part of rust/gate/crates/trials to the comment standard of spec 505, comments alone: row T21 of batch-files.tsv
+      research: rendering
+- [ ] T22 [kind: docs/tooling] the comments of part of rust/gate/crates/trials to the comment standard of spec 505, comments alone: row T22 of batch-files.tsv
+      research: rendering
+- [ ] T23 [kind: docs/tooling] the comments of part of rust/gate/crates/reviews, rust/gate/src to the comment standard of spec 505, comments alone: row T23 of batch-files.tsv
+      research: rendering
+- [ ] T24 [kind: docs/tooling] the comments of rust/gate/crates/cohort, part of rust/gate/crates/claims to the comment standard of spec 505, comments alone: row T24 of batch-files.tsv
+      research: rendering
+- [ ] T25 [kind: docs/tooling] the comments of part of rust/gate/crates/process_checks, part of rust/gate/crates/bundle to the comment standard of spec 505, comments alone: row T25 of batch-files.tsv
+      research: rendering
+- [ ] T26 [kind: docs/tooling] the comments of part of rust/gate/crates/research, part of rust/gate/crates/task_tree to the comment standard of spec 505, comments alone: row T26 of batch-files.tsv
+      research: rendering
+- [ ] T27 [kind: docs/tooling] the comments of part of rust/gate/crates/owed, part of rust/gate/crates/rustc to the comment standard of spec 505, comments alone: row T27 of batch-files.tsv
+      research: rendering
+- [ ] T28 [kind: docs/tooling] the comments of part of rust/gate/crates/task_brief, part of rust/gate/crates/checks to the comment standard of spec 505, comments alone: row T28 of batch-files.tsv
+      research: rendering
+- [ ] T29 [kind: docs/tooling] the comments of rust/gate/crates/tree, rust/gate/crates/downloads to the comment standard of spec 505, comments alone: row T29 of batch-files.tsv
+      research: rendering
+- [ ] T30 [kind: docs/tooling] the comments of part of rust/gate/crates/task_add, part of rust/gate/crates/core to the comment standard of spec 505, comments alone: row T30 of batch-files.tsv
+      research: rendering
+- [ ] T31 [kind: docs/tooling] the comments of part of rust/parked to the comment standard of spec 505, comments alone: row T31 of batch-files.tsv
+      research: rendering
+- [ ] T32 [kind: docs/tooling] the comments of part of rust/parked to the comment standard of spec 505, comments alone: row T32 of batch-files.tsv
+      research: rendering
+- [ ] T33 [kind: docs/tooling] the comments of part of rust/parked to the comment standard of spec 505, comments alone: row T33 of batch-files.tsv
+      research: rendering
+- [ ] T34 [kind: docs/tooling] (waits: T01-T33 land) taken once 505's batches have landed too (FR-002): the comments of part of rust/parked to the comment standard of spec 505, comments alone: row T34 of batch-files.tsv, and every .rs file no record of 505 or 509 names as done, so that all of 505 is read (FR-002)
+      research: rendering

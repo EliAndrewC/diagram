@@ -180,15 +180,8 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
 // Every text file a withdrawn figure could be standing in: what git tracks or would keep, or, off a git tree, a walk.
 // PROCESS: SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone
 fn scanned_files(tree_root: &Path) -> Vec<PathBuf> {
-    let listed = git_text(
-        tree_root,
-        &["ls-files", "--cached", "--others", "--exclude-standard"],
-    );
-    let mut paths: Vec<PathBuf> = listed
-        .lines()
-        .filter(|n| !n.is_empty())
-        .map(|n| tree_root.join(n))
-        .collect();
+    let listed = l7r_base::untracked::with_tracked(tree_root, &[]).unwrap_or_default();
+    let mut paths: Vec<PathBuf> = listed.iter().map(|n| tree_root.join(n)).collect();
     if paths.is_empty() {
         walk(tree_root, &mut paths);
         paths.sort();
@@ -572,7 +565,7 @@ fn lint(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
 
 // [`lint`] with check 2 reading `tree`: the working tree, or the base's at [`at_base`].
 fn lint_in(spec_dir: &Path, tree: &Tree<'_>) -> Vec<String> {
-    l7r_base::held::held(|| lint_held(spec_dir, tree))
+    l7r_base::untracked::held(|| l7r_base::held::held(|| lint_held(spec_dir, tree)))
 }
 
 fn lint_held(spec_dir: &Path, tree: &Tree<'_>) -> Vec<String> {
@@ -682,15 +675,14 @@ fn at_base(root: &Path, base: &str, spec_dir: &Path) -> Option<Vec<String>> {
 // the delta against the base it names (`l7r_gate_core::delta_base`, 461 T37).
 fn touched_spec_files(root: &Path) -> (PathBuf, Vec<String>) {
     let top = std::fs::canonicalize(root).unwrap_or_default();
-    let base = l7r_gate_core::delta_base::named(&top)
-        .unwrap_or_else(|| git_text(&top, &["merge-base", "HEAD", "origin/main"]));
+    let base = l7r_gate_core::delta_base::of(&top);
     let base = if base.trim().is_empty() {
         "HEAD"
     } else {
         base.trim()
     };
     let mut names = git_text(&top, &["diff", "--name-only", base]);
-    names += &git_text(&top, &["ls-files", "--others", "--exclude-standard"]);
+    names += &l7r_base::untracked::lines(&top);
     let files = names
         .split_whitespace()
         .filter(|n| n.starts_with("specs/"))
@@ -907,8 +899,7 @@ pub(super) fn cli(args: &[String]) -> Outcome {
         .unwrap_or_default();
     // what the delta introduced, against the base it was read from (461 T37)
     let merged = if delta {
-        l7r_gate_core::delta_base::named(root)
-            .unwrap_or_else(|| git_text(root, &["merge-base", "HEAD", "origin/main"]))
+        l7r_gate_core::delta_base::of(root)
     } else {
         String::new()
     };

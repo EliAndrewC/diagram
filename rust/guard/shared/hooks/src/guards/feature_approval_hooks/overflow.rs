@@ -14,7 +14,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use l7r_records::features::{feature_dirs, moved, py_name, successors, tasks, TASK_CAP};
+use l7r_records::features::{feature_dirs, lookup, moved, py_name, successors, tasks, TASK_CAP};
 
 // The overflow line's form, for a refusal to print; the date is the GM's standing words'.
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.overflow_line
@@ -56,7 +56,7 @@ fn problem(top: &Path, number: &str, from: &str, read: &dyn Fn(&str) -> String) 
         .iter()
         .any(|m| m.from.0 == from && m.to.0 == number);
     let named = || {
-        successors(&read(&format!("specs/{}/spec.md", py_name(&dir))))
+        successors(&read(&format!("{}/spec.md", lookup::place_of(&dir).1)))
             .iter()
             .any(|n| n == number)
     };

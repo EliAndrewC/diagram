@@ -1,7 +1,8 @@
 # Measurements sorted: 1 to 16 December
 
 Every unit of `docs/records/measurements/2026-12-01` to `2026-12-16`, 2026-12-22 (503 T38, FR-022): 80 units, a line each. A unit is
-one folder or one loose file, and moves or goes whole. Nothing has moved: T48 and T68 do that.
+one folder or one loose file, and moves or goes whole. T48 took its 20 on
+2026-12-23, 12 moved and 8 deleted; 60 wait for T68.
 
 - **Cited by**: what sends a reader to it today. `index only` means the dated list in `docs/process/process-decisions/part-7.md` and
   `part-8.md`, one line for each unit saved, and finished specs: neither counts. `decision entry` is a section of its own in

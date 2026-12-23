@@ -105,6 +105,8 @@ pub fn banned(url: &str, record_dir: &Path) -> Result<Option<Rule>> {
     Lists::new(record_dir).banned(url)
 }
 
+// PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused
+// PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_never_stored
 // Refuse a URL on a blocked domain - the call every fetch route and store makes first.
 //
 // # Errors
@@ -116,6 +118,7 @@ pub fn check(url: &str, what: &str, record_dir: &Path) -> Result<()> {
     }
 }
 
+// PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_never_cited
 // One build refusal per cited URL - a registry entry's (its comments' too) or a footnote's link - on a blocked domain or matching a
 // banned pattern (FR-003, FR-004); the census is the archive's, so what the build calls cited is one thing everywhere.
 //

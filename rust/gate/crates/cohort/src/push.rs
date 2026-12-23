@@ -65,16 +65,12 @@ fn split(text: &str) -> impl Iterator<Item = String> + '_ {
 // (the merge base, every path the delta holds, the uncommitted ones), or None with no merge base to read a delta from. At a hand-in
 // the base is the one it names (`l7r_gate_core::delta_base`, 461 T34), so the work applied on it is judged, not every staged batch.
 fn delta(root: &Path) -> Option<(String, Vec<String>, Vec<String>)> {
-    let base = l7r_gate_core::delta_base::named(root)
-        .unwrap_or_else(|| git_line(root, &["merge-base", "HEAD", "origin/main"]));
+    let base = l7r_gate_core::delta_base::of(root);
     if base.is_empty() {
         return None;
     }
     let mut dirty: Vec<String> = split(&git_line(root, &["diff", "--name-only", "HEAD"])).collect();
-    dirty.extend(split(&git_line(
-        root,
-        &["ls-files", "--others", "--exclude-standard"],
-    )));
+    dirty.extend(l7r_base::untracked::under(root, &[]));
     let mut paths: Vec<String> = split(&git_line(root, &["diff", "--name-only", &base, "HEAD"]))
         .chain(dirty.iter().cloned())
         .collect();

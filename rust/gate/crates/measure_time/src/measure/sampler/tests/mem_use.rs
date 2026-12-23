@@ -1,5 +1,5 @@
-// The handout's memory reading on each sample (470 T25): `mem_use` from the row's `shared` where it has one, else from this
-// container's own anon + kernel, with the refusal's line under the runners' reserve (470 T38); nothing where neither reads.
+// The memory in use on each sample: `mem_use` from the row's `shared` where it has one, else from this container's own anon +
+// kernel, with the line the tier's revive waits under, lowered by the runners' reserve; nothing where neither can be read.
 
 use serde_json::json;
 
@@ -22,7 +22,7 @@ fn a_sample_records_the_shared_reading_else_the_own_and_none_unread() {
         json!({"used": 700, "max": 1000, "from": "own", "line": 700, "reserve": 0})
     );
     let mut shared = json!({"shared": {"used": 900, "max": 2000}});
-    // the lane gate's and the tier's unheld peaks lower the line (470 T38)
+    // the lane gate's and the tier's unheld peaks lower the line
     mem_use(&mut shared, cg, 300);
     assert_eq!(
         shared["mem_use"],
@@ -30,7 +30,7 @@ fn a_sample_records_the_shared_reading_else_the_own_and_none_unread() {
     );
 }
 
-// 489 T76: the live limit written beside the build slots each sample, where the slots' readers look.
+// The live limit written beside the build slots each sample, where the slots' readers look.
 #[test]
 fn the_sampler_writes_the_live_limit_beside_the_build_slots() {
     let (_dir, mut env) = world("limit-file");
@@ -46,7 +46,7 @@ fn the_sampler_writes_the_live_limit_beside_the_build_slots() {
         std::fs::read_to_string(env.slots.join(l7r_base::mem_limit::FILE)).unwrap(),
         "10737418240\n"
     );
-    // no shared slice read: no memory in use written, so the ninth compiler token stays untaken (497 T96)
+    // no shared slice read: no memory in use written, so the ninth compiler token stays untaken
     assert!(!env.slots.join(l7r_base::mem_limit::USED).exists());
     assert_eq!(
         slots_dir(" ", "/h"),
@@ -55,8 +55,7 @@ fn the_sampler_writes_the_live_limit_beside_the_build_slots() {
     assert_eq!(slots_dir("/s", "/h"), std::path::Path::new("/s"));
 }
 
-// 497 T96: the shared slice's memory in use, anon and kernel, written beside the limit. Catches: the ninth compiler token never taken,
-// its reading never written
+// The shared slice's memory in use, anon and kernel, written beside the limit. Without it the ninth compiler token is never taken.
 #[test]
 fn the_sampler_writes_the_shared_memory_in_use_beside_the_build_slots() {
     let (_dir, mut env) = world("used-file");

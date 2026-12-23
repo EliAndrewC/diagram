@@ -1,5 +1,5 @@
-// THE MEMORY LIMIT LOWERED WHILE WORK RUNS (489 T76): one builder fewer at once, a further one each gap while the use is over the
-// lowered limit's margin, each given back on its own reading, and the change said once to the coordinating session.
+// The memory limit lowered while work runs: one builder fewer at once, a further one each gap while the use is over the lowered
+// limit's margin, each given back on its own reading, and the change said once to the coordinating session.
 
 use serde_json::{json, Value};
 
@@ -98,7 +98,7 @@ fn a_further_step_waits_its_gap_and_the_margin_and_comes_back_on_its_own_reading
         tight(at, if at < 10_000 - MEM_UP_S / 2 { 6 } else { 4 }, 8)
     });
     assert_eq!(decide_owed(&lately, 4, 6, None, 10, mem(2)), None);
-    // at the whole limit a use over 7 GiB steps nothing (477 T631)
+    // at the whole limit a use over 7 GiB steps nothing
     let whole = super::hist(10_000, 2000, |at| tight(at, 9, 10));
     assert_eq!(decide_owed(&whole, 6, 6, None, 10, Owed::default()), None);
 }

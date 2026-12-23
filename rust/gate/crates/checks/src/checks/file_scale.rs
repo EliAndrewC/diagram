@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_base::layout::WORKTREES;
 
-use super::{delta_files, git_z, Outcome};
+use super::{delta_files, Outcome};
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-file-scale";
 const MAX_LINES: usize = 1000;
@@ -61,15 +61,7 @@ fn walk(dir: &Path, into: &mut Vec<PathBuf>) {
 
 // Files of the tree as repository-relative text: tracked and not ignored in a git tree, else a walk.
 fn listed(root: &Path, pathspec: &[&str]) -> Vec<String> {
-    let mut args = vec![
-        "ls-files",
-        "-z",
-        "--cached",
-        "--others",
-        "--exclude-standard",
-    ];
-    args.extend(pathspec);
-    git_z(root, &args).unwrap_or_else(|| {
+    l7r_base::untracked::with_tracked(root, pathspec).unwrap_or_else(|| {
         let mut found = Vec::new();
         walk(root, &mut found);
         found
@@ -251,8 +243,8 @@ fn over_said(over: &[(String, usize)], shown: &dyn Fn(&str) -> String) -> String
 // the one scan, the one refusal ([`over_said`]) - so another task's file is never this tree's red; the directory ceiling stays the
 // push's.
 fn delta(root: &Path, shown: &dyn Fn(&str) -> String) -> Outcome {
-    let named = delta_files(root);
-    let over: Vec<(String, usize)> = run(root)
+    let (named, scan) = l7r_base::untracked::held(|| (delta_files(root), run(root)));
+    let over: Vec<(String, usize)> = scan
         .over
         .into_iter()
         .filter(|(p, _)| named.contains(p))

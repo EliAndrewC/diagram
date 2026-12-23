@@ -1,7 +1,5 @@
-// EACH STEP IS GIVEN BACK ON ITS OWN READING (470 T62): on 2026-12-02 the sampler stepped 4 to 3 at 03:44:43Z and again at
-// 13:15:21Z on build-slot waits, and the all-calm up that alone gave such a step back held in 201 of 4,571 samples (the slot
-// reading under its line for ten minutes in 354, the host's io under 3% for twenty in 3,051): a step a busy container, the
-// host's io, the build-slot waits or the process slots took waited on every other reading as well.
+// Each step is given back on its own reading. All readings are seldom calm at once, so a step that a busy container, the host's io,
+// the build-slot waits or the process slots took would otherwise wait on every other reading as well.
 
 use serde_json::json;
 
@@ -24,7 +22,7 @@ fn a_step_on_build_slot_waits_comes_back_once_they_have_stayed_under_their_line_
     let dir = l7r_base::tempdir::TempDir::new("adjust-reasons");
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
-    // the record of 2026-12-02 13:15:21Z (before 470 T62: no owed reasons): its why names the slot waits, so one step is owed
+    // a record that holds no owed reasons: its why names the slot waits, so one step is owed
     let at0: u64 = 1_796_217_321;
     std::fs::write(
         builder_auto::path(&common),
@@ -38,7 +36,7 @@ fn a_step_on_build_slot_waits_comes_back_once_they_have_stayed_under_their_line_
         let mut r = row(SLOT_LINE - 2.0);
         said = a.after(&common, &mut r, at, 4, 10).or(said);
     }
-    // RED FIRST (the old rule): the host's io never under 3% here, so the all-calm up never holds and nothing is said
+    // the host's io is never under 3% here, so the all-calm up never holds: the step comes back on its own reading
     let said = said.unwrap();
     assert!(
         said.contains("builders 3 -> 4 (ceiling 4): a build-slot step given back (470 T62)"),
@@ -117,7 +115,7 @@ fn each_reason_s_step_comes_back_on_its_own_reading_and_none_while_a_down_readin
 
 #[test]
 fn a_step_down_is_owed_to_the_first_of_its_reasons() {
-    // memory first in Reason::ALL, but no memory reading steps the count since 477 T631: the busy container's
+    // memory is first in Reason::ALL, but at the whole limit no memory reading steps the count: the process slots'
     let both = hist(10_000, 30, |at| Seen {
         busy: vec![("442119b53894".to_owned(), 11.0, 0.1)],
         pids: Some((1500, 2048)),
@@ -218,9 +216,9 @@ fn a_record_s_owed_is_read_from_its_owed_its_mem_owed_or_its_why() {
     assert_eq!(of(json!({})), Owed::default());
 }
 
-// THE FLOOR'S OWN READING IS UNDER THE LINE (470 T65): on 2026-12-02 00:00-13:38Z the slot reading with 2 pool trees held had a
-// median of 3.9 min a tree-hour (615 samples) and with 3 a median of 5.2 (1,360), so a line of 3.0 held the count at the floor of
-// two on waits a step cannot remove. At those readings no slot step is taken, and a slot step owed is given back.
+// The floor's own reading is under the line. The slot reading's median was 3.9 min a tree-hour with 2 pool trees held and 5.2 with
+// 3, on waits that a step cannot remove, so a line under those would hold the count at the floor of two. At those readings no slot
+// step is taken, and a slot step owed is given back.
 #[test]
 fn the_floor_s_own_slot_reading_takes_no_step_and_gives_a_slot_step_back() {
     for floor in [3.9, 5.2] {
@@ -229,7 +227,7 @@ fn the_floor_s_own_slot_reading_takes_no_step_and_gives_a_slot_step_back() {
             slot: Some(floor),
             ..between(at)
         });
-        // RED FIRST (the line at 3.0): the slot down held, and no up (0 passed, 1 failed on the old line)
+        // at a line of 3.0 the slot down would hold here, and no up
         assert_eq!(decide(&calm, 4, 4, None, 10).map(|s| s.to), None, "{floor}");
         let back = decide_owed(&calm, 2, 4, None, 10, Owed::of(Reason::Slot, 1)).unwrap();
         assert_eq!(back.to, 3, "{floor}");

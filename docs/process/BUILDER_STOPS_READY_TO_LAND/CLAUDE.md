@@ -11,7 +11,6 @@ Judged at an agent's `SubagentStop`; a held agent keeps working.
 
 - `builder_tier_only`: past review-tier `builder`;
 - `review_replaced`: for a task whose procedure, or whose answered filing checklist, takes the plan review's place;
-- `handed_in_passes`: once the task was handed in at or after its latest start;
 - `review_awaited`: while a plan review the builder launched is out; its notification wakes the builder, judged again then;
 - `gate_unanswered`: when the gate gives no answer within `ASK_LIMIT`, 40 s (a GUESS).
 

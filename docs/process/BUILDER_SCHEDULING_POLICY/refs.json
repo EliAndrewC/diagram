@@ -739,6 +739,10 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/moved.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/on_main.rs"
     },
     {

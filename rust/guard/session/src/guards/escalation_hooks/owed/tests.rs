@@ -223,6 +223,16 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
         assert!(out.contains(&said), "{out}");
     }
     assert_eq!(std::fs::read_to_string(dir.join("tasks.md")).unwrap(), now);
+    // moved to the new layout (498 T05): tagged where it stands
+    let open = d.join("specs/open/features");
+    std::fs::create_dir_all(&open).unwrap();
+    let dir = open.join("461-landing-lane");
+    std::fs::rename(d.join("specs/461-landing-lane"), &dir).unwrap();
+    std::fs::write(dir.join("tasks.md"), tasks).unwrap();
+    let (out, _, code) = run(&["promise-ruled", &at, "FILE", "x y", "461 T89"]);
+    assert_eq!(code, 0);
+    let said = "461 T89 tagged [bugfix] in specs/open/features/461-landing-lane/tasks.md";
+    assert!(out.contains(said), "{out}");
     // no open box: ticked, absent, a feature with no directory
     for named in ["461 T92", "461 T93", "999 T1"] {
         let (_, err, code) = run(&["promise-ruled", &at, "FILE", "x y", named]);
@@ -247,7 +257,7 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
     let (_, err, _) = run(&["promise-ruled", &at, "FILE", "x y", "T89"]);
     assert!(err.contains("NAMED=\"461 T89\""), "{err}");
     // nothing refused was recorded
-    assert_eq!(rulings_since(&d, "").len(), 4);
+    assert_eq!(rulings_since(&d, "").len(), 5);
     // at hand-in-base staged the tag is filed onto staging; a tasks.md that cannot be written is refused, nothing recorded
     let more = format!("{now}- [ ] T94 at staged\n- [ ] T95 unwritable\n");
     std::fs::write(dir.join("tasks.md"), &more).unwrap();
@@ -274,7 +284,7 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
     std::fs::set_permissions(dir.join("tasks.md"), ro).unwrap();
     assert_eq!(code, 2);
     assert!(err.contains("cannot be written"));
-    assert_eq!(rulings_since(&d, "").len(), 5);
+    assert_eq!(rulings_since(&d, "").len(), 6);
 }
 
 // 468 T142: a date alone is the GM's date (UTC-5, the knob's seam beside it); a time is UTC; an agent of the session holds an item

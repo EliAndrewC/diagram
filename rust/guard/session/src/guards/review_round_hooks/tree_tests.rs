@@ -91,3 +91,18 @@ fn a_repair_section_is_read_from_the_tree_its_bundle_was_built_from() {
     write(&coordinator, &settled, &repaired);
     assert_eq!(ruled(), "other-mode");
 }
+
+// 498 T05: a spec named, and standing, in the new layout is its feature's, its rounds counted as before.
+#[test]
+fn a_spec_of_the_new_layout_is_its_feature_s() {
+    let d = world("moved-layout");
+    let c = plain(&d);
+    std::fs::create_dir_all(d.join("specs/open/features")).unwrap();
+    let to = "specs/open/features/301-x";
+    std::fs::rename(d.join("specs/301-x"), d.join(to)).unwrap();
+    let prompt = format!("MODE 2: review {to}/spec.md");
+    let o = super::tests::spec(&prompt, &d, &c);
+    assert_ne!(o.rule, "no-feature");
+    let _ = super::tests::passed(o);
+    assert!(super::tests::round_file(&d, "301-x").exists());
+}

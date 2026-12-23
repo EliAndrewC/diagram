@@ -1,5 +1,5 @@
-// The brook as the sink reads it (feature 444 T26 D4, D5): the course as drawn, its points in order along the fall, so the
-// stretch beside a pond or a run is found by bisection, and only the points read are read.
+// The brook as the sink reads it: the course as drawn, its points in order along the fall, so the stretch beside a pond or a run is
+// found by bisection, and only the points read are read.
 //
 // Research:
 //     the brook as read - NONE: its reading and geometry; each rule's claim is at the unit that keeps it
@@ -31,7 +31,7 @@ impl Stations for Vec<Pt> {
     }
 }
 
-// A course's half-width at which another channel's end meets it at a confluence (feet).
+// The share of a course's drawn width within which another channel's end meets it at a confluence.
 //
 // Research:
 //     a joiner meets the water - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: "a meeting is a junction when either channel's end lies inside the other's drawn width"
@@ -67,7 +67,7 @@ pub struct Brook<'a> {
     src: &'a mut dyn Stations,
     fall: Pt,
     seen: HashMap<usize, Pt>,
-    // Stations read, and segments tested, for the counters (D7).
+    // Stations read, and segments tested, for the counted operations.
     pub reads: u64,
     pub tests: u64,
     rising: bool,
@@ -168,8 +168,9 @@ impl<'a> Brook<'a> {
         best
     }
 
-    // Whether `run` crosses the brook away from a confluence (0054: a ditch meets the brook only at a confluence, never across
-    // it): neither end of the run within the brook's half drawn width `w`, and a leg crossing a brook segment properly.
+    // Whether `run` crosses the brook away from a confluence, the one place a ditch may meet it: a leg crossing a brook segment
+    // properly, but for a crossing beside an end of the run that lies within half the brook's drawn width `w`, which is the
+    // junction.
     //
     // Research:
     //     no crossing mid-run - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.html: a ditch meets the brook only at a confluence, never across it

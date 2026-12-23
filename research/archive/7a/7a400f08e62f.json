@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T20:31:27+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1208003/R0000294/full/2400,/0/default.jpg",
+ "first": "7a/7a400f08e62f/20261222T203124Z",
+ "gm_copies": [],
+ "keys": [
+  "yanagawa-kotsu-1939-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "7a/7a400f08e62f/20261222T203124Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "2ce1d10eecccbc27af631340aaa5234f629f8c51669737202754f39f3d425e4b",
+ "url": "https://dl.ndl.go.jp/api/iiif/1208003/R0000294/full/2400,/0/default.jpg"
+}

@@ -11,7 +11,9 @@
 //   is one compile of a crate family, and its red says only that one of them failed - read a unit a crate, an innocent change under
 //   another crate of the family was placed and ejected beside the culprit. Of the clone's 2,723 `cover-build` lines, 947 named 2 to 28
 //   crates; every `test`, `lint`, `build` and `cover-run` line named one (observed 2026-11-27, method: every `Phase` line of the
-//   clone's `l7r-events/*.jsonl` counted by step and crate count);
+//   clone's `l7r-events/*.jsonl` counted by step and crate count). A `build` line naming several is no unit (502 T51): it is the
+//   test builds joined ahead of each crate's own (rustc's `kept/joined.rs`), whose red says nothing of its own - the crate that does
+//   not compile has a red line of its own after it, and read here it would name every change under the family beside the culprit;
 // - a file with lines no test reaches, named in the attempt's output by the cover step's `<path> - lines no test reaches: <lines>`
 //   line, one unit a file, `<file> cover-run` (461 T86: batch 462-3's coverage red was in four files only 462 T545/T555's change
 //   touched, yet both crates' `cover-run` Phase lines were `code` 0, so the record held no unit and the batch of six was ejected
@@ -397,7 +399,8 @@ pub fn reds(events: &[Value], span: (&str, &str), place: &Place, output: &str) -
             .flatten()
             .filter_map(Value::as_str)
             .collect();
-        if crates.is_empty() {
+        // no crate, or a joined test build's, each crate's own line following it (the module's doc, 502 T51)
+        if crates.is_empty() || (step == "build" && crates.len() > 1) {
             continue;
         }
         let mut shown = crates[..crates.len().min(NAMED)].join(" ");

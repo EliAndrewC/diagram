@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T21:11:49+00:00",
+ "final_url": "https://web.archive.org/web/20250422094523id_/https://kobe-c.repo.nii.ac.jp/record/422/files/KJ00007812180.pdf",
+ "first": "36/3666ff7f8e6c/20261222T211147Z",
+ "gm_copies": [],
+ "keys": [
+  "yasuzawa-1966-buke-kakei"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "36/3666ff7f8e6c/20261222T211147Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "2c53724ebb39f9b1b21e118574cdb43d6b43c23610d40644a21ea0f35e1dc00c",
+ "url": "https://kobe-c.repo.nii.ac.jp/record/422/files/KJ00007812180.pdf"
+}

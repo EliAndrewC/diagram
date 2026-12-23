@@ -141,6 +141,7 @@ before its passage changes:
 
 ## Left for others
 
-- `research/CLAUDE.md` line 134 says of a bare key "No check holds it"; `rules.rs` refuses one in a note since 496 T26.
+- `research/CLAUDE.md` line 134 said of a bare key "No check holds it"; `rules.rs` refuses one in a note since 496 T26. The passage
+  is now in `sweep/documents-moves.md`, section 7, whose "Out of date" line corrects it (T99).
 - Pool notes and research pages cite `research-doctrine.md` by its bare name, so a search for the path alone misses them: 5 of the pool's
   hamlet notes and 11 files under `research/`.

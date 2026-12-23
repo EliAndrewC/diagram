@@ -1,5 +1,5 @@
 // The sampler on fixture cgroup and `/proc` files, its loop on a clock of the test's, its start and stop on a real process that
-// names itself as the sampler does, and the report's arithmetic on fixture samples and hand logs (feature 451 T274).
+// names itself as the sampler does, and the report's arithmetic on fixture samples and hand-made logs.
 
 use std::path::{Path, PathBuf};
 
@@ -25,9 +25,8 @@ pub(super) fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
 }
 
-// A git common directory with fixture cgroup and `/proc` files: 2 GiB anonymous of 10, two `rustc`, two pool trees held - and the
-// lane's tree, which `held` leaves out (461 T59: the sampler started 09:44:04Z on 2026-11-27, before T13 landed, listed `lane` in 215
-// samples).
+// A git common directory with fixture cgroup and `/proc` files: 2 GiB anonymous of 10, two `rustc`, two pool trees held, and the
+// lane's tree, which `held` leaves out.
 pub(super) fn world(tag: &str) -> (TempDir, Env) {
     let dir = TempDir::new(&format!("sampler-{tag}"));
     let (common, cgroup, proc) = (dir.join("git"), dir.join("cgroup"), dir.join("proc"));
@@ -66,7 +65,7 @@ pub(super) fn world(tag: &str) -> (TempDir, Env) {
             tree("b1", &["T274"]),
             tree("b2", &[]),
             tree("b3", &["T1", "T2"]),
-            // a light builder compiles nothing: no builder of the count this steps (497 T07)
+            // a light builder compiles nothing, so it is not one of the builders whose count these samples step
             tree("light1", &["T9"]),
             Tree {
                 feature: String::new(),
@@ -180,9 +179,9 @@ fn the_loop_samples_until_its_hours_are_up_and_removes_its_pid_file() {
     );
 }
 
-// Would catch the hours asked before the size bound: check-3476's red, the run test's first sample over its 2 s on a loaded runner
-// (499 T93). Here the clock reads :00 at the start, :10 at the one sample and :20 after it, the 20 s hours up and the file past
-// its bound together.
+// Would catch the hours asked before the size bound: on a loaded machine one slow sample can use up a short run's hours, and the
+// file past its bound would not be said. Here the clock reads :00 at the start, :10 at the one sample and :20 after it, the 20 s
+// hours up and the file past its bound together.
 #[test]
 fn a_file_past_its_bound_is_said_even_when_its_hours_are_up_too() {
     let (_dir, mut env) = world("both");
@@ -205,7 +204,7 @@ fn the_loop_ends_at_the_size_bound_and_when_the_pid_file_names_another() {
         why,
         "the samples file is past its size bound - the next start begins a new one"
     );
-    // each line is under 800 bytes and two are over (461 T230's host and others figures among them): the second sample passed the bound, the third was never taken
+    // each line is under 800 bytes and two are over: the second sample passed the bound, the third was never taken
     assert_eq!(lines(&env.samples()).len(), 2);
     assert!(!env.common.join(PID).exists());
     // another sampler writes the pid file during the first nap: this one ends and leaves the file to it
@@ -451,7 +450,7 @@ fn the_report_s_rows_are_the_counts_held_and_its_arithmetic_holds() {
     );
 }
 
-// 489 T76: the margin was 7.0 GiB whatever the limit, so a 6 GiB sample under a limit lowered to 8 was not counted over.
+// Would catch a margin that is the same whatever the limit: a 6 GiB sample under a limit lowered to 8 would not be counted over.
 #[test]
 fn the_margin_is_each_sample_s_own_limit_less_three() {
     let (_dir, mut env) = world("report-limit");
@@ -634,9 +633,9 @@ fn the_door_takes_the_first_start_and_the_real_re_run_says_why_it_failed() {
     );
 }
 
-// A tree of the develop branch layout (463 T055): `<checkout>/.git` the common directory holding the registry, whose coordinator's tree
-// is `<checkout>/.worktrees/coordinator`, and `<checkout>/.worktrees/<role>` a tree whose `.git` is a FILE naming its git directory,
-// whose `commondir` is `../..`. No git repository: the files alone say where everything is.
+// A linked worktree of a checkout: `<checkout>/.git` the common directory holding the registry, whose coordinator's tree is
+// `<checkout>/.worktrees/coordinator`, and `<checkout>/.worktrees/<role>` a tree whose `.git` is a file naming its git directory,
+// whose `commondir` is `../..`. It is no git repository: the files alone say where everything is.
 fn layout_world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let dir = TempDir::new(&format!("sampler-layout-{tag}"));
     let checkout = dir.join("diagram");
@@ -654,8 +653,8 @@ fn layout_world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     (dir, checkout, common)
 }
 
-// RED FIRST (463 T055): the door asked git for the common directory, and git refuses a tree its files alone describe; it now reads them
-// (`layout::common_dir`), so a layout tree's sampler is the checkout's one.
+// Would catch the common directory asked of git, which refuses a tree that its files alone describe: a worktree's sampler is the
+// checkout's one, read from the files (`layout::common_dir`).
 #[test]
 fn a_layout_tree_s_door_finds_the_checkout_s_common_directory() {
     let (_dir, checkout, common) = layout_world("door");
@@ -671,8 +670,7 @@ fn a_layout_tree_s_door_finds_the_checkout_s_common_directory() {
     );
 }
 
-// The ceiling is the builders' count the coordinator's tree records (463 T055): its switch record's home (the old shape's
-// clone, holding the common directory and its own record, removed by 476 T40).
+// The ceiling is the builders' count the coordinator's tree records, the switch record's home.
 #[test]
 fn the_ceiling_is_the_count_the_switch_record_s_home_holds() {
     let (_dir, checkout, common) = layout_world("ceiling");
@@ -696,9 +694,9 @@ mod pids;
 mod pss;
 mod stale;
 
-// 468 T189, T193: a stop or a start's replacement sends TERM to no pid that is not a sampler's - 0 (the caller's own group), 1 (init),
-// past `i32` (the `kill` program's -1, every process) - the target asked of `term_target` and read through the shared guard's `arg`,
-// so no signal is sent whatever the answer.
+// A stop or a start's replacement sends TERM to no pid that is not a sampler's - 0 (the caller's own group), 1 (init), past `i32`
+// (which could be read as -1, every process). The target is asked of `term_target` and read through the shared guard's `arg`, so no
+// signal is sent whatever the answer.
 #[test]
 fn a_sampler_s_term_targets_no_pid_but_its_own() {
     use l7r_base::signal::{arg, Target};
@@ -709,8 +707,8 @@ fn a_sampler_s_term_targets_no_pid_but_its_own() {
     assert_eq!(arg(super::term_target(4242)), Some(4242));
 }
 
-// A WEEK OF SAMPLES KEPT (477 T630): one rotation held 37.8 h where 477 T621 asked a week's compile peaks. Each start past the
-// bound shifts the rotated files on (`.1` to `.2` ...), drops only those last written over a week ago, and the report reads them all.
+// A week of samples is kept: each start past the bound shifts the rotated files on (`.1` to `.2` ...) and drops only those last
+// written over a week ago, and the report reads them all.
 #[test]
 fn a_rotation_keeps_the_files_before_it_for_a_week_and_the_report_reads_them_all() {
     let (_dir, mut env) = real("week");
@@ -763,7 +761,7 @@ fn a_rotation_keeps_the_files_before_it_for_a_week_and_the_report_reads_them_all
     assert!(text.contains(span), "{text}");
 }
 
-// 494 T86: the usage log's line without a task, written by the sampler when the percentage moves and only then.
+// The usage log's line without a task, written by the sampler when the percentage moves and only then.
 #[test]
 fn the_sampler_logs_the_weekly_percentage_when_it_moves() {
     use crate::measure::usage_log::tests::{homes, logged, login, reading, NOW};
@@ -796,7 +794,7 @@ fn the_sampler_logs_the_weekly_percentage_when_it_moves() {
     assert_eq!(got, [(Some(58), false), (Some(59), false)]);
 }
 
-// 494 T87: the work since a task's hand-in, written by the sampler once, at its first sample and every `EVERY_S` after.
+// The work since a task's hand-in, written by the sampler once, at its first sample and every `EVERY_S` after.
 #[test]
 fn the_sampler_logs_the_work_after_a_hand_in() {
     use crate::measure::usage_log::after::EVERY_S;

@@ -23,11 +23,51 @@ use super::{wording, Asked};
 // The crate that answers `l7r-gate check <name>`.
 const CHECKS: &str = "rust/gate/crates/checks";
 
+// What marks a hand-in's builds, so each goes ahead of the builders' other builds for a common compiler token (502 T86;
+// `scripts/hooks/lib/build-slot.sh`'s `_build_slot_gate`): it frees a tree, and one at the head of the line holds the others up. Never
+// the tokens or the slot kept for promotion.
+const HAND_IN: &str = "L7R_BUILD_HAND_IN";
+
+// `tree`'s own tools, what they build marked [`HAND_IN`].
+pub fn own(tree: &Path) -> Land {
+    let own = Land::own_tools(tree);
+    own.export(HAND_IN, "1");
+    own
+}
+
+// THE CHECKS' PROGRAM BUILT ONCE (502 T86): `tool` the program `land`'s launcher built, asked of it where `stands` is false or none is
+// named yet, and every call of `land` after this answered by it. `stands`: nothing the base gained since changes a source it is built
+// from but for comments. The launcher alone cannot tell that - it reads a checked-out source as newer, whatever changed in it - so a
+// move of comments alone built the program again. A build that fails is the error.
+pub fn named(land: &Land, tool: &mut String, stands: bool) -> Result<(), String> {
+    if !stands || tool.is_empty() {
+        tool.clear();
+        let gate = land.gate();
+        let (code, said) = land
+            .run(&[&gate, "check"], &[("L7R_GATE_PRINT_FRESH", "1")])
+            .map_err(|why| {
+                format!("the tree's own build could not be run to write the lists: {why}")
+            })?;
+        if code != 0 {
+            return Err(format!(
+                "the tree's own build could not write the lists (exit {code}): {}",
+                said.trim()
+            ));
+        }
+        let path = said.lines().find(|l| l.starts_with('/'));
+        path.unwrap_or_default().clone_into(tool);
+    }
+    if !tool.is_empty() {
+        land.export("L7R_GATE_FRESH", tool);
+    }
+    Ok(())
+}
+
 // The tree's own tools where the work changes a source the checks are built from; none where the hand-in's answer is the same. A
 // test file counts, as everywhere the closure is read ([`runs_in`]): its name is no proof it is compiled for tests alone.
 pub fn tools(asked: &Asked) -> Option<Land> {
     let source = source(asked.tree, wording::changed(asked), asked.base, None)?;
-    let own = Land::own_tools(asked.tree);
+    let own = own(asked.tree);
     own.warn(&format!("hand-in: the work changes what its checks are built from ({source}), so its tree's own build answers them, built first where stale (495 T16)"));
     Some(own)
 }
@@ -37,7 +77,7 @@ pub fn tools(asked: &Asked) -> Option<Land> {
 // asks its checks; none elsewhere, nothing built.
 pub fn writer(tree: &Path, base: &str) -> Option<Land> {
     let source = source(tree, wording::against(tree, base), base, None)?;
-    let own = Land::own_tools(tree);
+    let own = own(tree);
     own.warn(&format!("hand-in: the work changes what its refs.json lists are written by ({source}), so its tree's own build writes them, built first where stale (497 T20)"));
     Some(own)
 }

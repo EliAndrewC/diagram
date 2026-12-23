@@ -1,4 +1,4 @@
-// The brook as the map draws it (feature 444 T26 D2): its course with every bend rounded on an arc, laid once by the stage that
+// The brook as the map draws it: its course with every bend rounded on an arc, laid once by the stage that
 // lays the brook (the field); a channel that leaves or joins it starts or ends on that drawn course.
 //
 // Research:

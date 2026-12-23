@@ -64,11 +64,19 @@ fn the_open_sides_words_go_into_the_part_its_tail_kept() {
         into_part(&part, &open),
         Ok(Some(part.replace("one two three", "new")))
     );
-    // a part holding a heading twice
+    // a part holding a heading over two texts
     let twice = format!("{part}### T2 (b)\n");
     assert_eq!(
         into_part(&twice, &open),
-        Err("an archive part holds the heading `### T2 (b)` twice".to_owned())
+        Err(
+            "an archive part holds the heading `### T2 (b)` twice, over different texts".to_owned()
+        )
+    );
+    // the same section repeated is one: the open words go into it, written once
+    let same = format!("{part}\n### T2 (b)\n\none two three\n");
+    assert_eq!(
+        into_part(&same, &open),
+        Ok(Some(part.replace("one two three", "new")))
     );
 }
 

@@ -202,26 +202,16 @@ pub fn wait(clone: &Path, key: &str, task: &str) -> String {
         .unwrap_or_default();
     let range = format!("{DEVELOP}..{STAGING}");
     let added = format!("^- \\[.\\] {task} ");
-    let path = format!("specs/{dir}/tasks.md");
     // GUARD_EDIT_OK: 477 T330 a line a roll-over moved into a part is followed there too
-    let parts = format!(
-        "specs/{dir}/{}/",
-        l7r_records::features::archive::tasks_parts::DIR
-    );
-    let log = git_ok(
-        clone,
-        &[
-            "log",
-            "--format=%H%x09%s",
-            "-G",
-            &added,
-            &range,
-            "--",
-            &path,
-            &parts,
-        ],
-    )
-    .unwrap_or_default();
+    let files = [
+        l7r_records::features::tasks::OPEN,
+        l7r_records::features::archive::tasks_parts::DIR,
+    ]
+    .map(|f| l7r_records::features::spec_dir::places(&dir, f))
+    .concat();
+    let mut args = vec!["log", "--format=%H%x09%s", "-G", &added, &range, "--"];
+    args.extend(files.iter().map(String::as_str));
+    let log = git_ok(clone, &args).unwrap_or_default();
     // the oldest commit of the range touching the line: the one that added it
     let by = log
         .lines()

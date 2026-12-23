@@ -1,7 +1,7 @@
-// A sampler on code its tools' build has moved past (470 T32): the shared tools' build lives at `good.<commit>/l7r-gate` beside a
-// `good` link that each build moves, and a sampler's own path (`current_exe`, the kernel's link resolved) named the versioned file
-// no build writes again - so pid 19106, started 2026-12-02T02:02:57Z from `good.93f514a8c3`, never ran 470 T25's build and wrote no
-// `mem_use` in any of its samples. The loop follows the `good` link; a start finding a sampler whose program is deleted replaces it.
+// A sampler on code its tools' build has moved past. The shared tools' build lives at `good.<commit>/l7r-gate` beside a `good` link
+// that each build moves, and a sampler's own path (`current_exe`, the kernel's link resolved) names the versioned file, which no
+// build writes again: a sampler watching that would run its old code to the end. The loop follows the `good` link, and a start
+// finding a sampler whose program is deleted replaces it.
 
 use std::path::Path;
 
@@ -51,13 +51,13 @@ fn a_sampler_on_a_versioned_tools_build_runs_the_next_build_the_good_link_names(
 #[test]
 fn a_start_replaces_a_running_sampler_whose_program_was_deleted() {
     let (dir, mut env) = real("stale-start");
-    // its stand-in copies `sleep` before it names itself: under a coverage run's load that `cp` outlasted the 3 s default (lane-257,
-    // its `cp` still running at the run's end), so this world waits up to 30 s - a poll, ended at the pid file's write
+    // its stand-in copies `sleep` before it names itself, and under a coverage run's load that `cp` can outlast the 3 s default, so
+    // this world waits up to 30 s - a poll, ended at the pid file's write
     env.wait_tenths = 300;
     // a stand-in that names itself, then runs a copy of `sleep` that is deleted under it. The copy is made by `cp` inside the
     // stand-in, never by this test process: a file this process holds open for writing is inherited by whatever child a parallel
-    // test forks in that moment, and the stand-in's exec of it then fails `Text file busy` (ETXTBSY) - the stand-in exits, its
-    // pid file names a zombie and the first start reads not written (r134: 3 of 53 full runs of the crate under load)
+    // test forks in that moment, and the stand-in's exec of it then fails `Text file busy` (ETXTBSY), now and then under load - the
+    // stand-in exits, its pid file names a zombie and the first start reads not written
     let copy = dir.join("old/sleep");
     std::fs::create_dir_all(copy.parent().unwrap()).unwrap();
     let script =
@@ -94,8 +94,7 @@ fn a_start_replaces_a_running_sampler_whose_program_was_deleted() {
     );
     let new = super::super::running(&env).unwrap();
     assert_ne!(new, old);
-    // 468 T189: the old one ended, not left running beside the new (its TERM by kill(2), never a `kill` program that cannot start
-    // at the container's process limit); gone, or a zombie until reaped (one look every 20 ms, for 5 s at most)
+    // the old one ended, not left running beside the new; gone, or a zombie until reaped (one look every 20 ms, for 5 s at most)
     let ended = (0..250).any(|_| {
         std::thread::sleep(std::time::Duration::from_millis(20));
         super::super::began(&env.proc, old).is_none()

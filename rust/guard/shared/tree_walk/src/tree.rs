@@ -1,8 +1,6 @@
-// Where a command's writes land (`scripts/hooks/lib/hm_tree.py` - feature 449 T010 decision (a)): the effective directory walked
-// through the command's own `cd`s, variables and subshells, every write classified by where it lands - the mirror, a clone or
-// elsewhere - and a write that lands in the mirror by where the shell stands rewritten into the session's clone, the rewrite
-// re-judged so it never returns a command it would refuse. Each pattern is the Python's verbatim; the reasons stand in its
-// comments, kept in git history.
+// Where a command's writes land: the effective directory walked through the command's own `cd`s, variables and subshells, every write
+// classified by where it lands - the mirror, a clone or elsewhere - and a write that lands in the mirror by where the shell stands
+// rewritten into the session's clone, the rewrite judged again so that it never returns a command it would refuse.
 
 use std::collections::HashMap;
 
@@ -30,7 +28,6 @@ mod step;
 mod steps;
 mod unsure;
 mod verdict;
-// GUARD_EDIT_OK: feature 461 T129 - adding a guard, the coordinator's: the event log's write reader shared with it
 pub mod written;
 
 pub use carried::fed_by;
@@ -62,15 +59,14 @@ fn re(pattern: &str) -> Regex {
 const FILE_TOOLS_ALL: [&str; 12] = [
     "vim", "vi", "nano", "emacs", "tee", "touch", "mkdir", "rmdir", "rm", "mv", "chmod", "chown",
 ];
-// The tools whose LAST argument is what they write: `rsync`'s destination as `cp`'s (T227).
+// The tools whose last argument is what they write.
 const FILE_TOOLS_LAST: [&str; 4] = ["cp", "ln", "install", "rsync"];
 
-// Each pattern of the walk is built only for a text that could match it (`Lazy`, 451 T97): its gate a literal every match holds.
-// An assignment at a command's start - a loop's, an `if`'s and a function's body's too (451 T79's second round: `do
-// D=/tmp/k-$q; mkdir -p $D` was read as nothing known), `export`, `local`, `declare`, `typeset` and `readonly` alike. Its opening
-// was `(?:^|[;&|\n(]|(?<!\$)\{|\b(?:do|then|else)\s)`: the `(?<!\$)` and the `\b` are read by `assignments`, so the pattern runs
-// in the regex crate's automaton, not fancy-regex's backtracking machine, which takes a word boundary as it takes a lookaround
-// (451 T129; `tests/looks.rs` holds the two equal).
+// Each pattern of the walk is built only for a text that could match it (`Lazy`): its gate is a literal every match holds.
+// `ASSIGN` is an assignment at a command's start, a loop's, an `if`'s and a function's body's too, behind `export`, `local`,
+// `declare`, `typeset` or `readonly` alike. It should also ask that no `$` stands before its `{` and that `do`, `then` and `else` are
+// whole words, but a lookaround or a word boundary would put it on fancy-regex's slow backtracking machine instead of the regex
+// crate's automaton, so `assignments` asks both of each match (`tests/looks.rs` holds the two equal).
 static ASSIGN: Lazy = Lazy::new(
     |t| t.contains('='),
     || {
@@ -80,8 +76,8 @@ static ASSIGN: Lazy = Lazy::new(
     },
 );
 
-// Each assignment of `text`, in order, as `ASSIGN` with its `(?<!\$)` and `\b` read them: the leftmost match from where the last
-// ended, a match the look before its start refuses tried again a character on (its first is a `{`, `d`, `t` or `e`, one byte).
+// Each assignment of `text`, in order: the leftmost match of `ASSIGN` from where the last ended. A match that the look before its
+// start refuses is tried again a character on (its first character is a `{`, `d`, `t` or `e`, one byte).
 pub(super) fn assignments(text: &str) -> impl Iterator<Item = Captures<'_>> {
     let r = ASSIGN.on(text);
     let mut at = 0;
@@ -99,9 +95,9 @@ pub(super) fn assignments(text: &str) -> impl Iterator<Item = Captures<'_>> {
     })
 }
 
-// Whether the look before a match's start refuses it, for a pattern whose openings are a separator, a `{` and a `do`, `then` or
-// `else`, each told by the match's first character: the word's `\b`, refusing a word character before it, and with `brace` the
-// `{`'s `(?<!\$)`, refusing a `$` before it. The text's first character has nothing before it, so no look refuses there.
+// Whether what stands before a match's start refuses it, for a pattern that opens with a separator, a `{` or a `do`, `then` or
+// `else`, told apart by the match's first character: a word is refused behind a word character, as `\b` would, and with `brace` a
+// `{` is refused behind a `$`, as `(?<!\$)` would. The text's first character has nothing before it, so nothing refuses there.
 pub(super) fn look_refuses(text: &str, start: usize, brace: bool) -> bool {
     let before = text[..start].chars().next_back();
     match text.as_bytes().get(start) {
@@ -119,41 +115,40 @@ pub(super) fn is_word(c: char) -> bool {
         WORD.is_match(c.encode_utf8(&mut [0; 4]))
     }
 }
-// A word character beyond ASCII (`is_word`); no gate, a character `is_word` holds alone reaches it.
+// A word character beyond ASCII. It has no gate: `is_word` hands it a single character, so there is nothing to spare.
 static WORD: Lazy = Lazy::new(|_| true, || re(r"^\w$"));
-// A read: `${NAME}`, `$NAME` or (467 T19) `${NAME<op>WORD}` with a default op `-`, `:-`, `=`, `:=` (groups 3 to 5), its word
-// one the walk holds whole - no brace, `$` or backquote, a nested read resolved by the pass before.
+// A read: `${NAME}`, `$NAME` or `${NAME<op>WORD}` with a default op `-`, `:-`, `=`, `:=` (groups 3 to 5). Its word is one the walk
+// holds whole, with no brace, `$` or backquote, since a nested read is resolved by the pass before.
 static VAR: Lazy = Lazy::new(
     |t| t.contains('$'),
     || re(r"\$\{(\w+)\}|\$(\w+)|\$\{(\w+)(:?[-=])([^{}$`]*)\}"),
 );
-// A `\` and the newline after it, which bash drops so the line goes on, past an even run of `\` before it - an escaped backslash,
-// after which the newline ends the command (451 T79: the walk read `cp /tmp/a \` and the mirror's `b` on the next line as two
-// commands, the write of `b` unseen, observed 2026-11-21). It was `(?<!\\)((?:\\\\)*)\\\n`: the lookbehind is read by `joined`,
-// so the pattern runs in the regex crate's automaton (451 T129).
+// A `\` and the newline after it, which bash drops so the line goes on, past an even run of `\` before it: an escaped backslash,
+// after which the newline ends the command. Unread, `cp /tmp/a \` and the mirror's `b` on the next line are two commands, and the
+// write of `b` is unseen. That no `\` precedes the match is read by `joined`, so the pattern stays on the regex crate's automaton.
 static CONTINUED: Lazy = Lazy::new(|t| t.contains("\\\n"), || re(r"((?:\\\\)*)\\\n"));
-// An assignment's value that is a `$(mktemp ...)` (or backquoted), its arguments the capture (451 T79). It was `...mktemp\b(...`:
-// the `\b` is read by `mktemp_call`, so the pattern runs in the regex crate's automaton (451 T129).
+// An assignment's value that is a `$(mktemp ...)` (or backquoted), its arguments the capture. That `mktemp` ends its word is read by
+// `mktemp_call`, so the pattern stays on the regex crate's automaton.
 static MKTEMP: Lazy = Lazy::new(
     |t| t.contains("mktemp"),
     || re(r#"^["']?(?:\$\(|`)\s*mktemp([^()`\n]*?)\s*(?:\)|`)"#),
 );
 
-// The `$(mktemp ...)` a value opens with, as `MKTEMP` with its `\b` read it: none where a word character follows `mktemp`, the
-// pattern's one start (`^`) and the word's one place in it leaving nowhere else to try.
+// The `$(mktemp ...)` a value opens with, or None where a word character follows `mktemp`. The pattern can match at one place only,
+// so a refused match needs no second try.
 fn mktemp_call(value: &str) -> Option<Captures<'_>> {
     let c = MKTEMP.captures(value)?;
     let after = c.get(1).and_then(|m| value[m.start()..].chars().next());
     (!after.is_some_and(is_word)).then_some(c)
 }
-// An assignment's value that is a `$(dirname ...)` or `$(basename ...)`, its text the capture (451 T79's second round).
+// An assignment's value that is a `$(dirname ...)` or `$(basename ...)`, its text the capture.
 static DIR_BASE: Lazy = Lazy::new(
     |t| t.contains("dirname") || t.contains("basename"),
     || re(r#"^["']?(?:\$\(|`)\s*((?:dirname|basename)\s[^()`\n]*?)\s*(?:\)|`)"#),
 );
 static FUNCTION_DEF: Lazy = Lazy::new(|t| t.contains('('), || re(r"^\s*[\w-]+\s*\(\s*\)"));
 static ASSIGNMENT_WORD: Lazy = Lazy::new(|t| t.contains('='), || re(r"^[A-Za-z_]\w*="));
-// A chmod mode: octal, or symbolic clauses (`u+x`, `go-w,a+r`, `-x`); no gate, a chmod's words alone reach it.
+// A chmod mode: octal, or symbolic clauses (`u+x`, `go-w,a+r`, `-x`). It has no gate: only a chmod's words reach it.
 static CHMOD_MODE: Lazy = Lazy::new(
     |_| true,
     || re(r"^(?:[0-7]{1,4}|[ugoa]*[-+=][rwxXstugo]*(?:,[ugoa]*[-+=][rwxXstugo]*)*)$"),
@@ -166,8 +161,8 @@ fn sanitize(carried: &str, programs: Vec<Program>) -> (String, Vec<Program>) {
     (no_file_out(&text), programs)
 }
 
-// The text with each `\`-continued line joined to the next, as bash reads it (451 T79): each match of `CONTINUED` whose start no
-// `\` precedes gives way to its run of escaped backslashes, a match a `\` precedes tried again a character on.
+// The text with each `\`-continued line joined to the next, as bash reads it: each match of `CONTINUED` with no `\` before it gives
+// way to its run of escaped backslashes, and one with a `\` before it is tried again a character on.
 fn joined(text: &str) -> String {
     let Some(r) = CONTINUED.on(text) else {
         return text.to_owned();
@@ -188,12 +183,10 @@ fn joined(text: &str) -> String {
 
 type Env = HashMap<String, String>;
 
-// Where `mktemp` with these arguments makes its file or directory (451 T79): the temp directory - `$TMPDIR`, the command's own or
-// the process's, else `/tmp` - with no template, `-p DIR` or `--tmpdir=DIR` in its place (`-t` preferring `$TMPDIR` to `-p`), a
-// template with neither the path it names; None where that is relative - it lands where the shell stands as mktemp runs, which an
-// assignment's reading does not know. Measured 2026-11-21 (coreutils `mktemp -u` on each form, `TMPDIR` set and unset): no
-// template made `$TMPDIR/tmp.XXXXXXXXXX` (`/tmp/...` unset), `-p D` with or without one `D/...`, `-t` and `--tmpdir` with one
-// `$TMPDIR/...` (`-t -p D` too), a bare relative template a name in the cwd.
+// Where `mktemp` with these arguments makes its file or directory, as coreutils does it: in the temp directory - `$TMPDIR`, the
+// command's own or the process's, else `/tmp` - or in the one `-p DIR` or `--tmpdir=DIR` names (`-t` prefers `$TMPDIR` to `-p`); a
+// template given without `-p`, `-t` or `--tmpdir`, bare or with a directory, is itself the path. None where that path is relative: it
+// lands where the shell stands as mktemp runs, which the reading of an assignment does not know.
 fn mktemp_place(args: &str, env: &Env, home: &str) -> Option<String> {
     let mut words = args.split_whitespace().map(strip_quote_chars);
     let (mut dir, mut tmpdir, mut t_flag, mut template) = (None, false, false, None);
@@ -237,7 +230,7 @@ fn mktemp_place(args: &str, env: &Env, home: &str) -> Option<String> {
         .map(|p| normpath(&p))
 }
 
-// A token with its variables and `~` substituted, or None where something in it cannot be (`_expand`).
+// A token with its variables and `~` substituted, or None where something in it cannot be.
 fn expand(token: &str, env: &Env, home: &str) -> Option<String> {
     let token = substituted(token, env, home);
     (!token.contains('$') && !token.contains('`')).then_some(token)
@@ -246,7 +239,7 @@ fn expand(token: &str, env: &Env, home: &str) -> Option<String> {
 // A token with every variable the command sets, and `~`, substituted; the rest left as written.
 fn substituted(token: &str, env: &Env, home: &str) -> String {
     let word = unheld(token);
-    let word = marks::unmarked(&word); // 467 T18: a bare read's split marks, `py_c`'s alone
+    let word = marks::unmarked(&word); // drops the split marks of a bare read, which only `py_c` reads
     let token: &str = &word;
     let mut token = token
         .strip_prefix('~')
@@ -263,7 +256,7 @@ fn substituted(token: &str, env: &Env, home: &str) -> String {
                 let Some(value) = name.and_then(|n| env.get(n.as_str())) else {
                     return read.to_owned();
                 };
-                // a default (467 T19): `:-` and `:=` take it for an empty value, `-` and `=` only for an unset one, as bash does
+                // a default: `:-` and `:=` take it for an empty value, `-` and `=` only for an unset one, as bash does
                 match (c.get(4), c.get(5)) {
                     (Some(op), Some(word)) if value.is_empty() && op.as_str().starts_with(':') => {
                         strip_quote_chars(word.as_str()).to_owned()
@@ -276,7 +269,7 @@ fn substituted(token: &str, env: &Env, home: &str) -> String {
     token
 }
 
-// What the walk knows of a place it cannot resolve (451 T79), for `settled`; a resolved place carries `Shell`, never read.
+// What the walk knows of a place it cannot resolve, for `settled`; a resolved place carries `Shell`, which is never read.
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Known {
     // Its word is whole and relative: only where the shell stands is unknown (after a `cd` the walk cannot read).
@@ -287,8 +280,8 @@ enum Known {
     Nothing,
 }
 
-// What the walk knows of a write word it cannot resolve (451 T79): its part before the first variable the command does not set,
-// a relative one resolved where the shell stands.
+// What the walk knows of a write word it cannot resolve: its part before the first variable the command does not set, a relative
+// one resolved where the shell stands.
 fn known_place(token: &str, env: &Env, home: &str, eff: Option<&str>) -> Known {
     let word = substituted(strip_quote_chars(token), env, home);
     let Some(cut) = word.find(['$', '`']) else {
@@ -308,14 +301,12 @@ fn known_place(token: &str, env: &Env, home: &str, eff: Option<&str>) -> Known {
     }
 }
 
-// THE ONE RULE for a place the walk cannot resolve, the same for every tool - a redirect's, a `cp`'s and a git form's alike (451
-// T79; before, a `cp`'s went where the shell was last known whatever the walk knew of it, and one of T50's twelve git forms was
-// not placed at all): what the walk knows of it decides. A place it knows the start of lies where that start does; what it knows
-// nothing of - a word led by a substitution it cannot run, a name read from input, a start the mirror lies under (`/$X`) - lands
-// where the shell was last KNOWN to be (spec 204's D6, so the precision cannot become a bypass: `cd $(somewhere) && git commit`,
-// and `R=$(git rev-parse --show-toplevel); echo x > $R/f`, its plan review's probe of 2026-11-21). T79's first round read a word
-// nothing is known of as not the mirror's, which let five of its review's probes write the mirror standing in it; the scratch
-// writes it rescued are resolved from the text instead (`bind`: a loop's values, a name no one assigns empty, `$(dirname X)`).
+// The one rule for a place the walk cannot resolve, the same for every tool, a redirect's, a `cp`'s and a git form's alike: what the
+// walk knows of it decides. A place it knows the start of lies where that start does. One it knows nothing of - a word led by a
+// substitution it cannot run, a name read from input, a start the mirror lies under (`/$X`) - is the mirror's where the shell was last
+// known to be in the mirror, and elsewhere otherwise, in a clone too. Read as never the mirror's, it would be a way past the guards:
+// `cd $(somewhere) && git commit`, or `R=$(git rev-parse --show-toplevel); echo x > $R/f` standing in the mirror. What can be read
+// from the text is resolved before this rule is needed (`bind`: a loop's values, a name no one assigns read as empty, `$(dirname X)`).
 fn settled(path: Option<&str>, known: &Known, hint: &'static str, main: &str) -> &'static str {
     let last_known = if hint == "main" { "main" } else { "elsewhere" };
     match (classify(path, main), known) {
@@ -325,7 +316,7 @@ fn settled(path: Option<&str>, known: &Known, hint: &'static str, main: &str) ->
     }
 }
 
-// The start of a write the walk cannot place, absolute, up to the first part it cannot read, dots standing for the rest (495 T72):
+// The start of a write the walk cannot place, absolute, up to the first part it cannot read, dots standing for the rest:
 // `/tmp/f-...`. None for a placed write, and where nothing is known of the word or only its `/`.
 fn begins(path: Option<&str>, known: &Known) -> Option<String> {
     match (path, known) {
@@ -334,8 +325,8 @@ fn begins(path: Option<&str>, known: &Known) -> Option<String> {
     }
 }
 
-// Where a `cd` leaves the shell, for the hint (451 T79's one rule for the shell's own place): where it resolves, under the start
-// the walk knows, or None - nothing known of it - which leaves the hint where the shell was last known (spec 204's D6).
+// Where a `cd` leaves the shell, for the hint: the class of the place it resolves to, else of the start the walk knows, or None where
+// nothing is known, which leaves the hint where the shell was last known.
 fn cd_class(eff: Option<&str>, known: Option<Known>, main: &str) -> Option<&'static str> {
     match (eff, known) {
         (Some(_), _) => Some(classify(eff, main)),
@@ -344,21 +335,21 @@ fn cd_class(eff: Option<&str>, known: Option<Known>, main: &str) -> Option<&'sta
     }
 }
 
-// `NAME=value` assignments at command positions, resolved through each other in order (`_env_from`).
+// `NAME=value` assignments at command positions, resolved through each other in order.
 fn env_from(cmd: &str, start: Option<&str>, home: &str) -> Env {
-    // `OLDPWD` is unset in the Bash tool's shell until a `cd` sets it, which the walk does (read 2026-11-21)
+    // `OLDPWD` is unset in the Bash tool's shell until a `cd` sets it, which the walk does
     let mut env = Env::from([
         ("HOME".to_owned(), home.to_owned()),
         ("OLDPWD".to_owned(), String::new()),
     ]);
-    // the environment's `CDPATH`, which a `cd` reads as the command's own (467 T10); an assignment below overrides it
+    // the environment's `CDPATH`, which a `cd` reads as the command's own; an assignment below overrides it
     if let Some(cdpath) = l7r_base::env::opt("CDPATH") {
         env.insert("CDPATH".to_owned(), cdpath);
     }
     if let Some(c) = start {
         env.insert("PWD".to_owned(), c.to_owned());
     }
-    // shape's heredoc pattern built only where a heredoc could open: every match of it holds `<<` (451 T97)
+    // the heredoc pattern is built only where a heredoc could open: every match of it holds `<<`
     let text = joined(&if cmd.contains("<<") {
         strip_heredocs(cmd)
     } else {
@@ -366,10 +357,10 @@ fn env_from(cmd: &str, start: Option<&str>, home: &str) -> Env {
     });
     for c in assignments(&text) {
         let Some(named) = c.get(1) else { continue };
-        // the shell's word from the `=` on, its quoted parts held as the walk holds them (467 T08: a quoted blank mid-word was a cut)
+        // the shell's word from the `=` on, its quoted parts held as the walk holds them, so a quoted blank does not cut it
         let value = assigned_word(&text[named.end() + 1..]);
-        // a `$(mktemp ...)` is the place mktemp makes (451 T79: `T=$(mktemp -d); git clone -q . $T/clone` standing in the mirror,
-        // T50's tx#63, was read toward the mirror, observed 2026-11-21)
+        // a `$(mktemp ...)` is the place mktemp makes: unread, `T=$(mktemp -d); git clone -q . $T/clone` standing in the mirror
+        // would be a write of the mirror
         let made = mktemp_call(&text[named.end() + 1..])
             .and_then(|k| mktemp_place(k.get(1).map_or("", |m| m.as_str()), &env, home))
             .or_else(|| {
@@ -385,7 +376,8 @@ fn env_from(cmd: &str, start: Option<&str>, home: &str) -> Env {
     env
 }
 
-// Each `$(mktemp ...)` that stands inside a word, its place under the name of the `$__sub_<n>__` that stands for it (451 T79).
+// Each `$(mktemp ...)`, `$(dirname ...)` or `$(basename ...)` that stands inside a word, its place under the name of the
+// `$__sub_<n>__` that stands for it.
 fn mktemp_words(env: &mut Env, subs: &[String], home: &str) {
     for (n, sub) in subs.iter().enumerate() {
         let args = sub
@@ -402,7 +394,7 @@ fn mktemp_words(env: &mut Env, subs: &[String], home: &str) {
     }
 }
 
-// A path token as an absolute, normalized path, or None where it cannot be known (`_resolve`).
+// A path token as an absolute, normalized path, or None where it cannot be known.
 fn resolve(token: &str, env: &Env, home: &str, effective: Option<&str>) -> Option<String> {
     let expanded = expand(strip_quote_chars(token), env, home).filter(|e| !e.is_empty())?;
     if expanded.starts_with('/') {
@@ -411,19 +403,19 @@ fn resolve(token: &str, env: &Env, home: &str, effective: Option<&str>) -> Optio
     effective.map(|e| normpath(&join(e, &expanded)))
 }
 
-// The segment's words with leading wrappers and `VAR=value` prefixes removed (`_words`).
+// The segment's words with leading wrappers and `VAR=value` prefixes removed.
 fn words(seg: &str) -> Vec<&str> {
     let mut toks: Vec<&str> = seg.split_whitespace().collect();
     while let Some(t) = toks.first() {
         // a loop's, an `if`'s or a `while`'s keyword leads its body's command (`bind::KEYWORDS`)
-        // a wrapper spelled by its path is the wrapper (`/usr/bin/env git`, 451 T295)
+        // a wrapper spelled by its path is the wrapper (`/usr/bin/env git`)
         let name = l7r_base::spelled::name_of(t);
         if l7r_base::spelled::lookup(name, toks.get(1).copied()) {
             break;
         }
-        // `xargs` too, past its options (451 T306: `xargs -0 git add --` was no write), and `flock` past its lock file (467 T39)
+        // `xargs` too, past its options (`xargs -0 git add --`), and `flock` past its lock file
         if l7r_base::spelled::WRAPPERS.contains(&name) {
-            // with its own options (`env -i git`, `sudo -u x git`), and `timeout`'s duration (451 T295)
+            // with its own options (`env -i git`, `sudo -u x git`), and `timeout`'s duration
             let own = 1 + l7r_base::spelled::own_words(name, &toks[1..]);
             toks.drain(..own);
         } else if ASSIGNMENT_WORD.is_match(t) || bind::KEYWORDS.contains(t) {
@@ -435,15 +427,15 @@ fn words(seg: &str) -> Vec<&str> {
     toks
 }
 
-// A write's target, whether the command named it (`named`) or it lands where the shell stands (`shell`), and for a target the
-// walk cannot resolve what it knows of it (451 T79's `Known`).
+// A write's target, whether the command named it (`named`) or it lands where the shell stands (`shell`), and what the walk knows of a
+// target it cannot resolve.
 type Write = (Option<String>, &'static str, Known);
 
-// The paths a file tool writes (`_tool_paths`): `sed`'s files past its script, the last argument of a copy, else every argument.
+// The paths a file tool writes: `sed`'s files past its script, the last argument of a copy, else every argument.
 fn tool_paths<'a>(tool: &str, toks: &[&'a str]) -> Vec<&'a str> {
     let blank = |t: &str| matches!(t, "''" | "\"\"");
-    // a redirect's words are the redirect's (`redirects` reads them), no file of the tool's (461 T260: `tee -a a >> b` wrote a file
-    // named `>>`): an operator, with its target the next word where the operator stands alone
+    // a redirect's words are the redirect's (`redirects` reads them), no file of the tool's: an operator, with its target the next
+    // word where the operator stands alone (`tee -a a >> b` writes no file named `>>`)
     let mut target_next = false;
     let args: Vec<&str> = toks[1..]
         .iter()
@@ -472,9 +464,8 @@ fn tool_paths<'a>(tool: &str, toks: &[&'a str]) -> Vec<&'a str> {
     if tool == "sed" {
         let (mut keep, mut skip_next) = (Vec::new(), false);
         let mut script_seen = args.contains(&"-e") || args.contains(&"--expression");
-        // a quoted script that held a space or a shell character reaches here as one held word (451 T83; blanked to '' where its
-        // parentheses do not pair): it is still the script (or the argument of -e), never a path - dropped before this loop, it
-        // made the file the script (T227)
+        // a quoted script that held a space or a shell character reaches here as one held word. It is still the script, or the
+        // argument of -e: dropped before this loop, it would make the file the script
         for t in args {
             if skip_next {
                 skip_next = false;
@@ -489,8 +480,7 @@ fn tool_paths<'a>(tool: &str, toks: &[&'a str]) -> Vec<&'a str> {
         }
         return keep;
     }
-    // `chmod`'s mode and `chown`'s owner are its first operand, not a file, unless `--reference` stands for it (451 T33: its round-3
-    // gate replay refused `chmod +x $C/a.sh` as a write of `+x` where the shell stood, measured 2026-11-20); a mode may lead with
+    // `chmod`'s mode and `chown`'s owner are its first operand, not a file, unless `--reference` stands for it; a mode may lead with
     // `-` (`chmod -x F`), which no option of chmod's spells
     let mut args = args;
     if matches!(tool, "chmod" | "chown") && !args.iter().any(|t| t.starts_with("--reference")) {
@@ -501,9 +491,8 @@ fn tool_paths<'a>(tool: &str, toks: &[&'a str]) -> Vec<&'a str> {
             args.remove(k);
         }
     }
-    // `truncate -s 0 F` and `-r REF F` empty or resize F: the size and the reference file are its options' values, not files written (T227);
-    // so are `touch -d DATE`, `-t STAMP` and `-r REF` (451 T83: `touch -d "2 hours ago" $D/f.log`, its date held as one word, was a
-    // write of `2 hours ago` where the shell stood)
+    // `truncate -s 0 F` and `-r REF F` empty or resize F: the size and the reference file are its options' values, not files written.
+    // So are the values of `touch -d DATE`, `-t STAMP` and `-r REF`
     let mut value_next = false;
     let args: Vec<&str> = args
         .into_iter()
@@ -526,7 +515,7 @@ fn path_write(p: &str, env: &Env, home: &str, eff: Option<&str>) -> Write {
     let bare = strip_quote_chars(p);
     match expand(bare, env, home) {
         Some(e) if e.starts_with('/') => (Some(normpath(&e)), "named", Known::Shell),
-        // a word whose known part is absolute names its place, a variable the command sets included (451 T79: `$R/out.$n`)
+        // a word whose known part is absolute names its place, a variable the command sets included (`$R/out.$n`)
         None => (
             None,
             if substituted(bare, env, home).starts_with('/') {
@@ -541,7 +530,7 @@ fn path_write(p: &str, env: &Env, home: &str, eff: Option<&str>) -> Write {
 }
 
 // Whether a perl switch cluster edits in place (`-i`, `-pi`, `-i.bak`, `-pi.orig`): the switches before its `i` take no argument, so
-// `-Ilib` (an include path) and `-Mstrict` (a module) are not one (T227: `perl -pi -e` rewrote a file the walk never saw).
+// `-Ilib` (an include path) and `-Mstrict` (a module) are not one.
 fn perl_in_place(token: &str) -> bool {
     let Some(cluster) = token.strip_prefix('-').filter(|c| !c.starts_with('-')) else {
         return false;
@@ -551,7 +540,7 @@ fn perl_in_place(token: &str) -> bool {
         .starts_with('i')
 }
 
-// Every write in one segment (`_writes_in`).
+// Every write in one segment.
 fn writes_in(
     seg: &str,
     programs: &[Program],
@@ -562,24 +551,24 @@ fn writes_in(
     let mut found_writes = Vec::new();
     let toks = words(seg);
     if let Some(head) = toks.first() {
-        // the program by its name, however the command spells it (451 T295: git was read by its bare word alone, so
-        // `/usr/bin/git worktree add` and `\git checkout` wrote nothing the walk saw, and every guard reading it passed them)
+        // the program by its name, however the command spells it: read by its bare word alone, `/usr/bin/git worktree add` and
+        // `\git checkout` would pass every guard
         let base = l7r_base::spelled::name_of(head);
         if base == "git" {
             found_writes.extend(git::git_write(&toks, env, home, eff));
         } else if base == "make" {
-            // where its own `-C`s put it (451 T409)
+            // where its own `-C`s put it
             found_writes.push(make_dir::make_place(&toks, env, home, eff));
         } else if let Some(at) = python_c(&toks).filter(|_| PYTHON.is_match(base)) {
-            // 451 T31: a program that only reads stays in the walk MARKED "read" - no guard's verdict counts it a write, and the
-            // guards that read a walk's targets for where a command lands (house style, gm-tree) see what they saw before
-            // (`walk` makes it D5's write again beside a stdin program it cannot read, 451 T42)
+            // a program that only reads stays in the walk marked "read": no guard's verdict counts it as a write, but the guards that
+            // read a walk's targets for where a command lands (house style, gm-tree) still see it. `walk` makes it a write again beside
+            // a stdin program it cannot read
             let how = if program_reads(toks.get(at + 1), programs, eff) {
                 "read"
             } else {
                 "shell"
             };
-            // 451 T89: a program writing only through `sys.argv` reads where it stands and writes each word it names
+            // a program writing only through `sys.argv` reads where it stands and writes each word it names
             let placed = (how == "shell")
                 .then(|| py_c::argv_places(&toks, at, programs, env, home, eff))
                 .flatten();
@@ -598,7 +587,7 @@ fn writes_in(
                     .map(|p| path_write(p, env, home, eff)),
             );
         } else if base == "dd" {
-            // `dd of=F` writes F, named in its operand (T227)
+            // `dd of=F` writes F, named in its operand
             found_writes.extend(
                 toks[1..]
                     .iter()
@@ -623,35 +612,34 @@ fn writes_in(
 }
 
 // One write found by the walk: where it lands, its class, how it was reached, the segment it is in, and the Python program it
-// comes from (a `-c` program or one run from stdin, its body as the command line holds it; 451 T33: make-only reads which files a
+// comes from (a `-c` program, one run from stdin or, in `walk_scripts`, a script file's text, in which make-only reads the files a
 // writer names), None for any other write. `head` is the segment from its command on (`command_head`): `segment` is cut at 120
-// characters, so a command behind more than that of `VAR=value` prefixes was lost from it (451 T90).
+// characters, and a command behind long `VAR=value` prefixes is lost from it.
 #[derive(Debug, Clone)]
 pub struct Target {
     pub path: Option<String>,
     pub class: &'static str,
     pub how: &'static str,
     pub segment: String,
-    // The segment uncut (462 T570): make-only pairs a statement's words with it, a long statement's last word, its path, lost to
-    // `segment`'s cut; `segment` keeps the cut for `readme_hooks`' `SEGMENT_KEPT`.
+    // The segment uncut: make-only pairs a statement's words with it, and the cut loses a long statement's last word, its path.
+    // `segment` keeps the cut, which `readme_hooks`' `SEGMENT_KEPT` relies on.
     pub whole: String,
     pub program: Option<String>,
     pub head: String,
-    // Whether a redirect (`> f`, `>> f`) is the write, not its program (451 T427: the context cap's wrap-up band judges where a
-    // redirect lands, while `make`'s own write where it stands is the stop point's).
+    // Whether a redirect (`> f`, `>> f`) is the write, not its program: the context cap's wrap-up band judges where a redirect
+    // lands, while `make`'s own write where it stands is the stop point's.
     pub redirect: bool,
-    // Where the shell stood as the segment ran, if known (461 T203: a redirected `git diff`'s paths are its own directory's); a
-    // `cd`'s own redirects carry none.
+    // Where the shell stood as the segment ran, if known: the paths of a redirected `git diff` are read from there. A `cd`'s own
+    // redirects carry none.
     pub at: Option<String>,
-    // Where else the write lands, had a `cd` before it failed and the shell stood elsewhere (477 T232, `unsure`).
+    // Where else the write lands, had a `cd` before it failed and the shell stood elsewhere (`unsure`).
     pub elsewhere: Vec<String>,
-    // Where a write the walk cannot place begins (`begins`; 495 T72): `path` is None beside it.
+    // Where a write the walk cannot place begins (`begins`); `path` is None beside it.
     pub begun: Option<String>,
-    // Whether it is where an `mv` puts what it moves, not a file it takes away (490 T82, `moves`).
+    // Whether it is where an `mv` puts what it moves, not a file it takes away (`moves`).
     pub into: bool,
 }
 
-// The walk's answer (`walk`).
 #[derive(Debug, Clone)]
 pub struct Walk {
     pub targets: Vec<Target>,
@@ -660,31 +648,31 @@ pub struct Walk {
     pub standing: &'static str,
 }
 
-// The effective directory through the command, and every write with where it lands (`walk`), as the guards that read a walk's
-// paths see it (house style, make-only, the bench): a Python program run from stdin is no target, as before 451 T42 - house
-// style's D11 holds a program heredoc's writes unknowable, its case table pinning that one beside a `/tmp` log is left alone.
+// The effective directory through the command, and every write with where it lands, as the guards that read a walk's paths see it
+// (house style and the builder pool among them). A Python program run from stdin is no target here: house style holds that what a
+// program in a heredoc writes cannot be known, and leaves such a command alone.
 #[must_use]
 pub fn walk(cmd: &str, start: Option<&str>, main: &str, home: &str) -> Walk {
     walk_in(cmd, start, main, home, Judge::Plain)
 }
 
-// The walk as the tree guards judge it (main-tree, gm-tree; 451 T42): a Python program run from stdin whose body can write is a
-// write where the shell stands.
+// The walk as the guards that judge a write in a tree read it (main-tree, gm-tree and the coordinator's among them): a Python program
+// run from stdin whose body can write is a write where the shell stands.
 #[must_use]
 pub fn walk_judged(cmd: &str, start: Option<&str>, main: &str, home: &str) -> Walk {
     walk_in(cmd, start, main, home, Judge::Stdin)
 }
 
-// The judged walk with a program run from a script file (`python3 <path>.py`) read as one run from stdin is (467 T02, found by 451
-// T33): its text the command's own `cat > <path> <<EOF` before the run, else the file at the call; make-only and gate-write's
-// shell-write check read it, the other guards' walks unchanged.
+// The judged walk with a program run from a script file (`python3 <path>.py`) read as one run from stdin is. Its text is what the
+// command's own `cat > <path> <<EOF` wrote before the run, else the file as it stands at the call. Make-only and gate-write's
+// shell-write check read it.
 #[must_use]
 pub fn walk_scripts(cmd: &str, start: Option<&str>, main: &str, home: &str) -> Walk {
     walk_in(cmd, start, main, home, Judge::Scripts)
 }
 
-// The walk of each binding of the command's variables (`bind::bound_texts`), their writes together: a command judged by every
-// value its names take, a write landing in several places in each (451 T79's second round).
+// The walk of each binding of the command's variables (`bind::bound_texts`), their writes together: a command is judged by every
+// value its names take, so a write that lands in several places counts in each.
 fn walk_in(cmd: &str, start: Option<&str>, main: &str, home: &str, judge: Judge) -> Walk {
     let mut programs = Vec::new();
     let carried = carry_heredocs(cmd, &mut programs);
@@ -717,8 +705,8 @@ fn walk_in(cmd: &str, start: Option<&str>, main: &str, home: &str, judge: Judge)
     walk
 }
 
-// Where a `cd` moved the shell, for `$PWD` and `$OLDPWD` (451 T79's second round: `cd /tmp && echo x > $OLDPWD/f` writes where the
-// shell stood); a place the walk cannot resolve is unknown.
+// Where a `cd` moved the shell, for `$PWD` and `$OLDPWD` (`cd /tmp && echo x > $OLDPWD/f` writes where the shell stood); a place the
+// walk cannot resolve is unknown.
 fn moved(env: &mut Env, pwd: Option<String>, oldpwd: Option<String>) {
     for (name, place) in [("PWD", pwd), ("OLDPWD", oldpwd)] {
         env.insert(
@@ -728,9 +716,9 @@ fn moved(env: &mut Env, pwd: Option<String>, oldpwd: Option<String>) {
     }
 }
 
-// Every simple command `cmd` runs, as the walk splits it (451 T417, the context cap's wrap-up band): heredoc bodies carried out and
-// quoted strings stood in for, so neither a body's lines nor a quoted `make decide` is a command; a subshell's and a `$(...)`'s
-// commands among them. Each is its segment's text, its words as the walk reads them.
+// Every simple command `cmd` runs, as the walk splits it: heredoc bodies carried out and quoted strings stood in for, so neither a
+// body's lines nor a quoted `make decide` is a command; the commands of a subshell and of a `$(...)` are among them. Each is its
+// segment's text, its words as the walk reads them.
 #[must_use]
 pub fn commands(cmd: &str) -> Vec<String> {
     let mut programs = Vec::new();
@@ -739,8 +727,8 @@ pub fn commands(cmd: &str) -> Vec<String> {
     seg_texts(&segments(&text, &mut Vec::new()))
 }
 
-// Each of [`commands`] with the command whose output a pipe feeds it straight in, where one does (464 T132): `printf x | git ...`
-// pairs the git with the `printf`; a command after `;` or `&&`, or fed by a subshell's output (`(...) | git ...`), has none.
+// Each of [`commands`] with the command whose output a pipe feeds it straight in, where one does: `printf x | git ...` pairs the git
+// with the `printf`; a command after `;` or `&&`, or fed by a subshell's output (`(...) | git ...`), has none.
 #[must_use]
 pub fn fed(cmd: &str) -> Vec<(String, Option<String>)> {
     let mut programs = Vec::new();
@@ -762,7 +750,7 @@ pub fn fed(cmd: &str) -> Vec<(String, Option<String>)> {
     out
 }
 
-// One of [`commands`] as its command wrote it, for a message: the quoted text its stand-ins hold shown again (451 T417).
+// One of [`commands`] as its command wrote it, for a message: the quoted text its stand-ins hold shown again.
 #[must_use]
 pub fn shown(command: &str) -> String {
     quoted::shown(command)
@@ -787,14 +775,14 @@ fn cd_to(
     main: &str,
 ) -> (Option<String>, Option<&'static str>) {
     let arg = match cdpath::word(toks) {
-        // 467 T35: a `pushd -n`, or one bash refuses, leaves the shell, `$PWD` and `$OLDPWD` where they were
+        // a `pushd -n`, or one bash refuses, leaves the shell, `$PWD` and `$OLDPWD` where they were
         cdpath::Arg::Stays => return (eff, None),
         cdpath::Arg::Word(t) => Some(t),
         cdpath::Arg::Home => None,
         // a place of the directory stack, which the walk does not keep: unplaced, read as a `cd -` is
         cdpath::Arg::Stack => Some("-"),
     };
-    // 467 T10: a `CDPATH` the command sets or exports, else the environment's (`env_from`), takes the word as bash takes it
+    // a `CDPATH` the command sets or exports, else the environment's (`env_from`), takes the word as bash takes it
     let via = arg.filter(|t| *t != "-").map(|t| {
         let word = substituted(strip_quote_chars(t), env, home);
         cdpath::through(&word, env.get("CDPATH").map(String::as_str), eff.as_deref())
@@ -834,14 +822,14 @@ fn walk_text(
         .iter();
     mktemp_words(&mut env, &subs, home);
     let mut eff: Option<String> = start.map(str::to_owned);
-    let mut hint = classify(eff.as_deref(), main); // where the shell was last KNOWN to be (spec D6)
+    let mut hint = classify(eff.as_deref(), main); // where the shell was last known to be
     let (mut stack, mut targets, mut cd_into_main) = (Vec::new(), Vec::new(), false);
     let (mut prev, mut unread) = (None::<String>, false);
-    let mut written: Vec<(String, Program)> = Vec::new(); // the scripts the command's own heredocs write (467 T02)
-    let mut unsure = unsure::Unsure::at(start); // where else the shell may stand, a `cd` failed (477 T232)
+    let mut written: Vec<(String, Program)> = Vec::new(); // the scripts the command's own heredocs write
+    let mut unsure = unsure::Unsure::at(start); // where else the shell may stand, a `cd` failed
     for piece in pieces {
         let (seg, piped) = match piece {
-            // a substitution's segments are no upstream of its word's command: the segment before it is (451 T79)
+            // a substitution's segments are no upstream of its word's command: the segment before it is
             Piece::Push | Piece::SubPush => {
                 let feeds = matches!(piece, Piece::SubPush).then(|| prev.clone());
                 let dirs = (env.get("PWD").cloned(), env.get("OLDPWD").cloned());
@@ -859,7 +847,7 @@ fn walk_text(
                 }
                 continue;
             }
-            // a brace group runs in the shell itself: where it stands is the walk's as before (477 T549)
+            // a brace group runs in the shell itself, so its opening and close save and restore nothing: a `cd` in it holds after it
             Piece::Sep(_) | Piece::Group(_) => {
                 unsure.parted(&piece);
                 continue;
@@ -886,20 +874,19 @@ fn walk_text(
         }
         let mut writes = writes_in(&seg, &programs, &env, home, eff.as_deref());
         let own = writes.len();
-        // the `-c` program's write is the segment's first, as `writes_in` finds it (451 T33)
+        // the `-c` program's write is the segment's first, as `writes_in` finds it
         let mut program = c_program(&toks, &programs);
-        // 451 T42: a Python program run from stdin is judged by T31's reader as a `-c` program is - a writer is a write where
-        // the shell stands; a read is no target, as no stdin program was before; one the walk cannot read keeps every `-c`
-        // read of the command D5's write (T31's stdin rule, now for that case alone), since that write was what refused
-        // parse#72's and window#61's heredoc writers before their bodies were judged
+        // a Python program run from stdin is judged by the same reader as a `-c` program: a writer is a write where the shell
+        // stands, and a read is no target. One the walk cannot read makes every `-c` read of the command a write where it stands,
+        // since the program may be what writes
         let at = eff.as_deref();
         let run = (seg.as_str(), &toks[..], upstream.as_deref());
         let (stdin, script) = run_program(run, &programs, &mut written, &env, (home, at), judge);
         match stdin {
             Stdin::Unread => unread = true,
             Stdin::Program(q, body) if judge != Judge::Plain && !py_c::reads(&body, q, at) => {
-                // 467 T16: one run from stdin writing only through `sys.argv` reads where it stands and writes each word past
-                // its `-` it names, as a `-c` program does (451 T89); 467 T33: so does a script file's, each word past its path
+                // one run from stdin writing only through `sys.argv` reads where it stands and writes each word past its `-` that it
+                // names, as a `-c` program does; so does a script file's, each word past its path
                 let after = |d: usize| toks.get(d + 1..).unwrap_or_default();
                 let placed = stdin_dash(&toks)
                     .or(script)
@@ -911,8 +898,8 @@ fn walk_text(
             }
             Stdin::None | Stdin::Program(..) => {}
         }
-        let first_redirect = writes.len() - redirects(&seg).len(); // `writes_in` puts them last (451 T427)
-        let program = program.map(|b| with_argv(&b, &toks, &env, home, eff.as_deref())); // a root from argv (467 T06)
+        let first_redirect = writes.len() - redirects(&seg).len(); // `writes_in` puts them last
+        let program = program.map(|b| with_argv(&b, &toks, &env, home, eff.as_deref())); // a root it takes from argv
         let placing = (first_redirect, program, eff.as_deref(), moves::into(&toks));
         place(&mut targets, writes, placing, &showing, hint, main);
         unsure::mark(&mut targets, own, &elsewhere, |at| {
@@ -932,7 +919,7 @@ fn walk_text(
     }
 }
 
-// The body of the `-c` program a Python segment runs, if it runs one (`walk_text`; split out for clippy's function length).
+// The body of the `-c` program a Python segment runs, if it runs one.
 fn c_program(toks: &[&str], programs: &[Program]) -> Option<String> {
     python_c(toks)
         .filter(|_| {
@@ -946,8 +933,8 @@ fn c_program(toks: &[&str], programs: &[Program]) -> Option<String> {
 // What `place` is told of a segment beside its writes: its first redirect, its program, where the shell stood, an `mv`'s destination.
 type Placing<'a> = (usize, Option<String>, Option<&'a str>, Option<usize>);
 
-// One segment's writes as the walk's targets, each classed from the hint where the shell was last known: the writes from
-// `first_redirect` on its redirects, the first its `-c` program's (`walk_text`; a `cd`'s redirects too, 451 T436).
+// One segment's writes as the walk's targets, each classed from the hint where the shell was last known. The writes from
+// `first_redirect` on are its redirects, and the first is its `-c` program's; a `cd`'s redirects are placed here too.
 fn place(
     targets: &mut Vec<Target>,
     writes: Vec<Write>,

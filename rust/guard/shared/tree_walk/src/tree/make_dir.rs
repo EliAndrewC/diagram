@@ -1,13 +1,10 @@
-// Where a make runs (451 T409): where its shell stands, moved by each of make's own directory options in turn. WHY: the walk
-// placed every make where its shell stood, so `make -C <another tree> tick` was the gated tree's to the gate-write guard while
-// its gate ran, and every guard reading the walk placed such a make in the wrong tree (found by 451 T307, by reading).
+// Where a make runs: where its shell stands, moved by each of make's own directory options in turn. Placed where the shell stands
+// instead, `make -C <another tree> tick` would be read as this tree's make by every guard that reads the walk.
 //
-// The forms are GNU make 4.4.1's, measured 2026-11-26 on a scratch Makefile echoing `$(CURDIR)` (`t409-make` in the builders'
-// scratchpad): `-C D`, `-CD`, `--directory=D`, `--directory D` and an unambiguous prefix of it (`--di=D`; no other long option
-// opens `di`), each relative to the one before and an absolute one afresh, anywhere among the goals (`make x -C a`), inside a
-// cluster (`-sC a`); none past `--`. The value of another option is no directory: `-f -C a` reads `-C` as the makefile, and an
-// option whose value is optional takes only what is joined to it (`-j -C a` is `a`, `-j4C a` refuses). The option lists are
-// `make --help`'s.
+// The forms are GNU make 4.4.1's: `-C D`, `-CD`, `--directory=D`, `--directory D` and an unambiguous prefix of it (`--di=D`; no other
+// long option opens `di`), each relative to the one before and an absolute one afresh, anywhere among the goals (`make x -C a`), inside
+// a cluster (`-sC a`); none past `--`. The value of another option is no directory: `-f -C a` reads `-C` as the makefile, and an option
+// whose value is optional takes only what is joined to it (`-j -C a` is `a`, `-j4C a` refuses). The option lists are `make --help`'s.
 
 use super::{path_write, Env, Known, Write};
 
@@ -30,8 +27,8 @@ const LONG_VALUE: [&str; 10] = [
 ];
 
 // The place a make with these words (`toks[0]` the make) runs, as a write's target: the shell's place where no directory option
-// moves it; "named" once an absolute directory frees it from where the shell stands; a directory the walk cannot read judged by
-// what it knows of it, as git's `-C` is (451 T79's one rule).
+// moves it; "named" once an absolute directory frees it from where the shell stands; a directory the walk cannot read is judged by
+// what it knows of it, as git's `-C` is.
 pub(super) fn make_place(toks: &[&str], env: &Env, home: &str, eff: Option<&str>) -> Write {
     let mut place: Write = (eff.map(str::to_owned), "shell", Known::Shell);
     let mut named = false;

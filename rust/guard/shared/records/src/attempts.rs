@@ -66,6 +66,7 @@ pub fn read(root: &Path, rel: &str) -> Result<Vec<Value>, Fault> {
     consulted::read_lines(&base(root).join(rel))
 }
 
+// PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_never_stored
 // `write`: append under the ledger's kind of lock, each URL checked against the blocked list (read from `record_dir`) first.
 //
 // # Errors
@@ -169,31 +170,51 @@ pub fn add(
     more: &More<'_>,
     record_dir: &Path,
 ) -> Result<Value, Fault> {
-    let ctx = consulted::context(root)?;
-    let feature = if more.feature.is_empty() {
-        ctx.get("feature")
-            .and_then(Value::as_str)
-            .unwrap_or("")
-            .to_owned()
-    } else {
-        more.feature.to_owned()
-    };
-    let x = line(
-        url,
-        &json!(question),
-        sought,
-        outcome,
-        &More {
-            feature: &feature,
-            ..*more
-        },
-    )?;
-    write(root, std::slice::from_ref(&x), record_dir)?;
-    Ok(x)
+    let urls = [url.to_owned()];
+    let mut made = add_all(root, &urls, question, sought, outcome, more, record_dir)?;
+    Ok(made.remove(0))
 }
 
+// [`add`] for every one of `urls` in one write: the feature's context and the date are asked once, the ledger's lock taken once.
+fn add_all(
+    root: &Path,
+    urls: &[String],
+    question: &str,
+    sought: &str,
+    outcome: &str,
+    more: &More<'_>,
+    record_dir: &Path,
+) -> Result<Vec<Value>, Fault> {
+    let ctx = consulted::context(root)?;
+    let feature = if more.feature.is_empty() {
+        ctx.get("feature").and_then(Value::as_str).unwrap_or("")
+    } else {
+        more.feature
+    };
+    let date = if more.date.is_empty() {
+        today()
+    } else {
+        more.date.to_owned()
+    };
+    let more = More {
+        feature,
+        date: &date,
+        ..*more
+    };
+    let made = urls
+        .iter()
+        .map(|url| line(url, &json!(question), sought, outcome, &more))
+        .collect::<Result<Vec<_>, _>>()?;
+    write(root, &made, record_dir)?;
+    Ok(made)
+}
+
+// PROCESS: PAGE_FETCH_CHECKED_FIRST.every_read_recorded
+// PROCESS: PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told
 // `seen`: what the fetch guard asks, once a fetch - each URL's report when it says more than its head and the URL with every entity
-// decoded, and with `record` its attempt written (a failure to write never blocks the read).
+// decoded, and with `record` its attempt written (a failure to write never blocks the read). The log is read once a call and the
+// attempts written once, after every report (502 T40: a command naming ten URLs read the 11 MB log and the 1,057 uncited pages ten
+// times, inside the hook that holds the call).
 //
 // # Errors
 // A log that cannot be read.
@@ -205,19 +226,21 @@ pub fn seen(
     record: bool,
     record_dir: &Path,
 ) -> Result<Vec<Value>, Fault> {
+    let lines = read(root, LOG)?;
+    let filter = Filter::read(root)?;
     let mut out = Vec::new();
     for url in urls {
-        let got = report(root, Ask::Url(url))?;
+        let got = url_report(&lines, &filter, url)?;
         out.push(
             json!({"lines": if got.len() > 1 { got } else { Vec::new() }, "plain": unescape(url)}),
         );
-        if record {
-            let more = More {
-                route,
-                ..More::default()
-            };
-            let _ = add(root, url, "unknown", sought, "unknown", &more, record_dir);
-        }
+    }
+    if record {
+        let more = More {
+            route,
+            ..More::default()
+        };
+        let _ = add_all(root, urls, "unknown", sought, "unknown", &more, record_dir);
     }
     Ok(out)
 }
@@ -501,9 +524,39 @@ pub fn seed(root: &Path, dir: &Path, record_dir: &Path) -> Result<(String, Strin
 // # Errors
 // A list line or an entry Python could not read.
 pub fn verdict(root: &Path, url: &str) -> Result<String, Fault> {
-    let n = json!(norm(url));
-    for x in read(root, NOT_KEPT)?.iter().rev() {
-        if get(x, "url")? == Some(&n) {
+    Filter::read(root)?.verdict(url)
+}
+
+// The filter's two lists, read once for every URL a call asks of: the pages not kept, and each kept page's URLs.
+struct Filter {
+    not_kept: Vec<Value>,
+    uncited: Vec<(String, Vec<String>)>,
+}
+
+impl Filter {
+    fn read(root: &Path) -> Result<Self, Fault> {
+        Ok(Self {
+            not_kept: read(root, NOT_KEPT)?,
+            uncited: uncited::pages(root)?,
+        })
+    }
+
+    fn verdict(&self, url: &str) -> Result<String, Fault> {
+        let n = norm(url);
+        let refused = not_kept_said(&self.not_kept, &json!(n))?;
+        Ok(refused.unwrap_or_else(|| {
+            self.uncited
+                .iter()
+                .find(|(_, urls)| urls.contains(&n))
+                .map_or_else(String::new, |(name, _)| format!("KEPT, uncited: {name}"))
+        }))
+    }
+}
+
+// The last word of the not-kept list on the normalized URL `n`, or None.
+fn not_kept_said(rows: &[Value], n: &Value) -> Result<Option<String>, Fault> {
+    for x in rows.iter().rev() {
+        if get(x, "url")? == Some(n) {
             let note = match get(x, "note")?.filter(|v| truthy(v)) {
                 Some(v) => format!(" - {}", py_str(v)),
                 None => String::new(),
@@ -525,37 +578,13 @@ pub fn verdict(root: &Path, url: &str) -> Result<String, Fault> {
                 }
             }
             let date = get(x, "date")?.map(py_str).unwrap_or_default();
-            return Ok(format!("NOT KEPT {date} ({}{note})", reasons.join(", ")));
+            return Ok(Some(format!(
+                "NOT KEPT {date} ({}{note})",
+                reasons.join(", ")
+            )));
         }
     }
-    let d = base(root).join(UNCITED);
-    let mut pages: Vec<PathBuf> = std::fs::read_dir(&d)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path())
-        .filter(|p| p.extension().is_some_and(|x| x == "html"))
-        .collect();
-    pages.sort();
-    let n = py_str(&n);
-    for p in pages {
-        let raw = std::fs::read(&p).map_err(|e| Fault::new("OSError", e.to_string()))?;
-        let body =
-            String::from_utf8(raw).map_err(|e| Fault::new("UnicodeDecodeError", e.to_string()))?;
-        let body = body.replace("\r\n", "\n").replace('\r', "\n");
-        if consulted::URL
-            .find_iter(&body)
-            .map_while(Result::ok)
-            .any(|m| norm(m.as_str()) == n)
-        {
-            let name = p
-                .file_name()
-                .map(|s| s.to_string_lossy().into_owned())
-                .unwrap_or_default();
-            return Ok(format!("KEPT, uncited: {name}"));
-        }
-    }
-    Ok(String::new())
+    Ok(None)
 }
 
 // `show`: one attempt as a line.
@@ -579,43 +608,49 @@ pub enum Ask<'a> {
     Question(&'a str),
 }
 
+// The log's lines whose `name` is `want`.
+fn picked<'v>(lines: &'v [Value], name: &str, want: &Value) -> Result<Vec<&'v Value>, Fault> {
+    let mut hits = Vec::new();
+    for x in lines {
+        if get(x, name)? == Some(want) {
+            hits.push(x);
+        }
+    }
+    Ok(hits)
+}
+
+// One URL's report: its head, the filter's verdict where it has one, and each attempt.
+fn url_report(lines: &[Value], filter: &Filter, url: &str) -> Result<Vec<String>, Fault> {
+    let hits = picked(lines, "url", &json!(norm(url)))?;
+    let mut head = vec![format!(
+        "attempts: {url} - {}",
+        if hits.is_empty() {
+            "no earlier attempt".to_owned()
+        } else {
+            format!("{} earlier attempt(s):", hits.len())
+        }
+    )];
+    let v = filter.verdict(url)?;
+    if !v.is_empty() {
+        head.push(format!("  filter verdict: {v}"));
+    }
+    head.extend(hits.into_iter().map(show));
+    Ok(head)
+}
+
 // `report`: the attempts on a URL (with the filter's verdict), a registry key, or a question.
 //
 // # Errors
 // A log line that is not a mapping, or the verdict's reading.
 pub fn report(root: &Path, ask: Ask<'_>) -> Result<Vec<String>, Fault> {
     let lines = read(root, LOG)?;
-    let pick = |name: &str, want: &Value| -> Result<Vec<Value>, Fault> {
-        let mut hits = Vec::new();
-        for x in &lines {
-            if get(x, name)? == Some(want) {
-                hits.push(x.clone());
-            }
-        }
-        Ok(hits)
-    };
+    let pick = |name: &str, want: &Value| picked(&lines, name, want);
     match ask {
-        Ask::Url(url) => {
-            let hits = pick("url", &json!(norm(url)))?;
-            let mut head = vec![format!(
-                "attempts: {url} - {}",
-                if hits.is_empty() {
-                    "no earlier attempt".to_owned()
-                } else {
-                    format!("{} earlier attempt(s):", hits.len())
-                }
-            )];
-            let v = verdict(root, url)?;
-            if !v.is_empty() {
-                head.push(format!("  filter verdict: {v}"));
-            }
-            head.extend(hits.iter().map(show));
-            Ok(head)
-        }
+        Ask::Url(url) => url_report(&lines, &Filter::read(root)?, url),
         Ask::Key(key) => {
             let hits = pick("key", &json!(key))?;
             let mut head = vec![format!("attempts: key {key} - {} attempt(s)", hits.len())];
-            head.extend(hits.iter().map(show));
+            head.extend(hits.iter().map(|x| show(x)));
             Ok(head)
         }
         Ask::Question(q) => {
@@ -638,6 +673,8 @@ pub fn report(root: &Path, ask: Ask<'_>) -> Result<Vec<String>, Fault> {
         }
     }
 }
+
+mod uncited;
 
 #[cfg(test)]
 mod tests;

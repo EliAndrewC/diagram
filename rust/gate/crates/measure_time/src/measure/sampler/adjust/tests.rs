@@ -1,4 +1,4 @@
-// The builder count's own step (461 T231) on fixture histories, and its record written where the queue's count reads it.
+// The builder count's own step on fixture histories, and its record written where the queue's count reads it.
 
 use serde_json::{json, Value};
 
@@ -122,7 +122,7 @@ fn the_count_steps_back_up_once_quiet_and_calm_for_their_windows_never_past_the_
 fn a_row_is_read_for_its_host_and_its_busy_others() {
     let row = json!({"host": {"io_full": [1.0, 2.0, 7.5]}, "others": [
         {"id": "a", "io_full": [0.0, 1.0, 0.0], "cpu_cores": 0.5},
-        // b's io wait alone is reported, not busy (470 T144)
+        // b's io wait alone is reported, not busy
         {"id": "b", "io_full": [0.0, 3.5, 0.0]},
         {"id": "c", "cpu_cores": 2.5}]});
     assert_eq!(
@@ -317,7 +317,7 @@ fn a_sample_reads_the_pool_trees_slot_waits_a_tree_hour_from_the_event_logs_as_t
     let common = dir.join("git");
     pool_with(&common, &["c-t1", "c-t2"]);
     let log = common.join("l7r-events/461-landing-lane.jsonl");
-    // a wait written before the sampler started is not read back (the logs are about 150 MB)
+    // a wait written before the sampler started is not read back, since the logs are too large to read whole
     append(
         &log,
         &wait_line(
@@ -489,9 +489,8 @@ fn a_log_is_read_only_by_its_whole_lines_and_again_from_its_start_once_rewritten
     assert!(w.waits.is_empty());
 }
 
-// RED FIRST (477 T631): the shared cap short of a compile's peak and margin (461 T257: 9.80 of 10.00 GiB in use) and the handout's
-// reading past its line (470 T38) each stepped the count down at once or within 3 min; no memory reading steps it now - the
-// compiles that fill the cap wait on the build slots' fixed -j (477 T628), and a builder held adds 0.10 GiB on the mean.
+// Would catch a step on memory at the whole limit, with the shared cap nearly full or the handout's reading past its line: the
+// compiles that fill the cap wait on the build slots, and a builder held adds only about 0.1 GiB on the mean.
 #[test]
 fn no_memory_reading_steps_the_count_down() {
     let dir = l7r_base::tempdir::TempDir::new("adjust-mem");

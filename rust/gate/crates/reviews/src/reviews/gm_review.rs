@@ -600,8 +600,7 @@ fn delta(root: &Path) -> Vec<String> {
                 .map(str::to_owned),
         );
     }
-    let others = git(&["ls-files", "--others", "--exclude-standard"]).unwrap_or_default();
-    paths.extend(split(&others).into_iter().map(str::to_owned));
+    paths.extend(l7r_base::untracked::under(root, &[]));
     paths
 }
 

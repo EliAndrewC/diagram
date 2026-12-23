@@ -227,6 +227,18 @@ fn a_running_agent_passes_its_own_work_alone() {
         let got = stop(&d, "Done.", tasks);
         assert!(got.contains("494 T02: its line"), "{tasks}: {got}");
     }
+    // its feature's directory named, and its files standing, in the new layout (498 T05)
+    let new = of(
+        "a6",
+        "spec-cycle",
+        "drop a step",
+        "read specs/open/features/494-x/spec.md",
+    );
+    assert_eq!(stop(&d, "Done.", &new), "");
+    write(&d, "specs/open/features/494-x/notes.md", "one\n");
+    git(&d, &["add", "specs"]);
+    assert_eq!(stop(&d, "Done.", &mine), "");
+    git(&d, &["rm", "-qf", "specs/open/features/494-x/notes.md"]);
     // the same for an edit, and the cycle's ledger rows pass
     write(&d, TASKS, "- [ ] T02 two, corrected\n");
     write(&d, "docs/records/review-ledger/2026-12.md", "| a row |\n");

@@ -34,6 +34,7 @@ printf '{"trees": [{"tree": "%s", "feature": "463", "tasks": ["coordinator"], "s
 Q="$D/.worktrees/queue-3"
 echo q > "$Q/q.txt" && git -C "$Q" add q.txt && git -C "$Q" commit -q -m "queue work"
 mkdir -p "$Q/specs/f/briefs" && echo brief > "$Q/specs/f/briefs/b1.md"
+mkdir -p "$Q/specs/open/features/g/briefs" && echo brief > "$Q/specs/open/features/g/briefs/b2.md"
 echo w > "$D/.worktrees/queue-5/w.txt"
 
 echo "1. pull-queue.sh: the worktree .worktrees/queue-<n> merged into the coordinator's tree (D8)"
@@ -41,6 +42,7 @@ o=$(cd "$C" && "$PULL" 3 2>&1); rc=$?
 check "exit 0" 0 "$rc"; [ "$rc" = 0 ] || echo "$o" | sed 's/^/          /'
 check "the queue's commit is in the coordinator's tree" yes "$(has "$C/q.txt")"
 check "the queue's untracked check brief committed and pulled" yes "$(has "$C/specs/f/briefs/b1.md")"
+check "...and one of a feature in specs/open/features/ (498 T05)" yes "$(has "$C/specs/open/features/g/briefs/b2.md")"
 o=$(cd "$C" && "$PULL" 4 2>&1); rc=$?
 check "a queue that is not there: exit 2" 2 "$rc"
 check "...naming where it looked, .worktrees/queue-4" yes "$(grep -qF "$D/.worktrees/queue-4" <<<"$o" && echo yes || echo no)"
