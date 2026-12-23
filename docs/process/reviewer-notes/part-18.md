@@ -44,7 +44,7 @@ Process decisions sorted for the factory's extraction - core, per-repository, or
 <!-- item: RN-221 -->
 The GM's words: `specs/499-lane-builder-followups-7/request.md`, "2026-12-20: process decisions sorted for the factory's extraction, per-repository settings, and tags (RN-221)", from "Here's another thing I would like to talk about".
 
-For later, at the extraction of the process tooling into its own project (`docs/gm-rulings.md`, 2026-12-09), not now: no task is owed (his words). What he expects then:
+For later, at the extraction of the process tooling into its own project (`specs/477-lane-builder-followups/request/01-2026-12-08-a-task-s-box-ticks-when-it.md`, 2026-12-09), not now: no task is owed (his words). What he expects then:
 - each process decision is sorted as core to the general factory, specific to a repository (the maps ones are this repository's), or optional, pulled in by a project that wants it (as a shared library would be);
 - numbers, counts and toggles now hard-coded in the decisions become settings per repository, or per user, not global;
 - process decisions carry a tag or label saying what kind they are (maps-specific, for one); which tags are useful is open, and he expects they will pay for themselves in several ways.

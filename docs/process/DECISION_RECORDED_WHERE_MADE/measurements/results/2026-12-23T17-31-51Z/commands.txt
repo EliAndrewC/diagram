@@ -1,0 +1,3 @@
+# at 7b4152980e
+grep -l '^kind: adopted' docs/process/audits/*.md | wc -l     # 182
+grep -l '^kind: declined' docs/process/audits/*.md | wc -l    # 14

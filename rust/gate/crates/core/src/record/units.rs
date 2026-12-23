@@ -1,4 +1,5 @@
-// The record checks a delta owes, decided over plain text (from `record_units.py`, feature 449 T87): what counts as changed, what each change owes, and each unit's fingerprint. A pure function of the record's text, read by [`crate::record::owed`], which reads the repository.
+// The record checks a delta owes, decided over plain text: what counts as changed, what each change owes, and each unit's
+// fingerprint. It reads the record's text and nothing else; [`crate::record::owed`] reads the repository for it.
 
 use std::collections::{HashMap, HashSet};
 use std::hash::{Hash, Hasher};
@@ -17,13 +18,14 @@ pub const SOURCE_DIRS: [&str; 2] = [
     "research/sources/010-works-cited",
     "research/sources/040-uncited-works",
 ];
-// The words `record-owed --unanswered` opens its line with for units answered only at `develop`'s content (477 T127), which the
-// lane's runner reads in a record gate's refusal to end a snapshot batch frozen before that content: one string, writer and reader.
+// The words that open the line `record-owed --unanswered` prints for units answered only at `develop`'s content. The lane's runner
+// looks for them in a record gate's refusal, to end a snapshot batch frozen before that content; writer and reader share the one
+// string.
 pub const AT_DEVELOP: &str = "answered only at develop's content, not this";
 // An absence note's own words: it cites no page, so no source-reader round is owed on it.
 const ABSENCE: &str = "no publicly readable source";
 
-// Compiles a pattern the source spells out (`record_units`' own).
+// Compiles a pattern the source spells out, which therefore always compiles.
 #[must_use]
 pub fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
@@ -52,7 +54,7 @@ static QUOTED: LazyLock<Regex> = LazyLock::new(|| {
     re("\u{300c}([^\u{300c}\u{300d}]+)\u{300d}|\"([^\"]+)\"|\u{201c}([^\u{201d}]+)\u{201d}")
 });
 
-// `re.findall` of a one- or two-group pattern, each match's group 1 (and 2).
+// Every match of a pattern of one or two groups, as its group 1 and its group 2, "" for one it has not.
 #[must_use]
 pub fn pairs_of(pattern: &Regex, text: &str) -> Vec<(String, String)> {
     pattern
@@ -67,7 +69,7 @@ pub fn pairs_of(pattern: &Regex, text: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-// A dict: insertion order kept, a key set again keeps its place.
+// A map that keeps the order its keys were first set in, so that what is owed is listed in the record's order.
 #[derive(Debug, Clone)]
 pub struct Keyed<V> {
     keys: Vec<String>,
@@ -96,7 +98,6 @@ impl<V> Keyed<V> {
         self.map.insert(key, value);
     }
 
-    // Inserts each `(key, value)` in turn.
     pub fn extend<I: IntoIterator<Item = (String, V)>>(&mut self, items: I) {
         for (k, v) in items {
             self.insert(k, v);
@@ -113,8 +114,9 @@ impl<V> Keyed<V> {
     }
 }
 
-// `<li data-<attr>="KEY">BODY</li>`, each as (KEY, BODY), as [`NOTE`] and [`ORIG_STORED`] match them: found by plain searches (502 T88:
-// the two patterns' captures, tried byte by byte over whole notes files, were a fifth of a `make record-owed`'s processor time).
+// Each `<li data-<attr>="KEY">BODY</li>` as (KEY, BODY), the same items [`NOTE`] and [`ORIG_STORED`] match. It searches for the
+// plain text and uses neither pattern, since trying them byte by byte over whole notes files took a fifth of `make record-owed`'s
+// processor time.
 fn list_items(open: &str, text: &str) -> Vec<(String, String)> {
     let (mut out, mut at) = (Vec::new(), 0);
     while let Some(found) = text[at..].find(open) {
@@ -147,7 +149,8 @@ pub fn originals_in(text: &str) -> Vec<(String, String)> {
     list_items(r#"<li data-orig=""#, text)
 }
 
-// `hashlib.sha256("\x1f".join(parts).encode()).hexdigest()[:16]`.
+// The fingerprint of `parts`: 16 hex digits, a separator between the parts so that no two lists of them join into one text. The
+// answers already recorded hold it, so a change of its form would make every check owed again.
 #[must_use]
 pub fn digest(parts: &[&str]) -> String {
     sha256::hex(parts.join("\x1f").as_bytes())
@@ -160,7 +163,7 @@ fn digest_of<S: AsRef<str>>(parts: &[S]) -> String {
     digest(&parts.iter().map(AsRef::as_ref).collect::<Vec<_>>())
 }
 
-// `dict(findall)` of a stored-originals file: the last of a key wins (also `originals.restore`'s table, the research crate's, feature 449 T144).
+// A stored-originals file as a table, the last of a key winning.
 #[must_use]
 pub fn stored_table(originals: &str) -> HashMap<String, String> {
     originals_in(originals).into_iter().collect()
@@ -179,7 +182,7 @@ pub fn restored<S: std::hash::BuildHasher>(
         .into_owned()
 }
 
-// key -> the note's words, with its originals put back (a changed original is a changed note).
+// Each note's words by its key, its originals put back, so that a changed original counts as a changed note.
 #[must_use]
 pub fn read_notes(notes: &str, originals: &str) -> Keyed<String> {
     let body = restored(notes, &stored_table(originals));
@@ -254,7 +257,7 @@ fn notes_parse(text: &str, originals: &str) -> NotesParse {
     }
 }
 
-// The subject of a `STEM` match: its number, `.drawing` where it has it.
+// The subject of a [`STEM`] match: its number, with `.drawing` where it has it.
 fn subject_of(c: &Captures) -> String {
     format!(
         "{}{}",
@@ -263,7 +266,7 @@ fn subject_of(c: &Captures) -> String {
     )
 }
 
-// The subject a file name's stem names, and its slug, or None for no question page's name.
+// The subject and the slug a file's name holds, or None for a name that is no question page's.
 pub fn stem_of(name: &str) -> Option<(String, String)> {
     STEM.captures(name)
         .ok()
@@ -271,18 +274,20 @@ pub fn stem_of(name: &str) -> Option<(String, String)> {
         .map(|c| (subject_of(&c), c[2].to_owned()))
 }
 
-// THE PARSES OF A RUN, KEPT BY THEIR TEXT (feature 449 T87, measured 2026-11-10 on this clone: `record-owed` read the record four times -
-// the merge base and the tree, for the listing and again for what is unanswered - 7.5 s against the Python's 2.5 s with its disk cache;
-// the base and the tree share nearly every file). In memory only, for the process: a text is its own key, so nothing kept is stale.
+// THE PARSES OF A RUN, KEPT BY THEIR TEXT. A run asks for one text more than once, at the merge base and in the tree and again for
+// its listing, and nearly every file is the same in both, so each text is parsed once. The parses are kept in memory for the
+// process alone, and a text is its own key, so nothing kept is ever stale.
 static PAGES: LazyLock<std::sync::Mutex<HashMap<String, Page>>> = LazyLock::new(Default::default);
-// A notes file and its originals, the key of its kept parse.
+// A notes file's text and its originals'.
 type NotesKey = (String, String);
 static NOTES: LazyLock<std::sync::Mutex<HashMap<NotesKey, std::sync::Arc<NotesParse>>>> =
     LazyLock::new(Default::default);
-// Past this many texts a kept table starts again: the door lives a whole run, and a run reads two revisions.
+// A kept table holding this many texts is emptied before the next, so that it cannot grow without end. A run reads two revisions of
+// the record, far fewer texts than this.
 const KEPT: usize = if cfg!(test) { 8 } else { 20_000 };
 
-// A kept table, locked only to look a text up and to keep its parse, never while it parses (T115: the pages are parsed side by side).
+// The value kept for `key`, or the one `parse` gives, then kept. The table is locked only to look a text up and to keep its parse,
+// never while it parses, since the pages are parsed side by side.
 fn kept_or<K: std::hash::Hash + Eq, V: Clone>(
     table: &std::sync::Mutex<HashMap<K, V>>,
     key: K,
@@ -305,7 +310,7 @@ fn kept_or<K: std::hash::Hash + Eq, V: Clone>(
     value
 }
 
-// A question page as its checks read it, its parse kept for the process.
+// A question page as its checks read it, parsed once a process.
 #[must_use]
 pub fn page_kept(text: &str) -> Page {
     kept_or(&PAGES, text.to_owned(), || read_page(text))
@@ -318,16 +323,16 @@ fn notes_kept(text: &str, originals: &str) -> std::sync::Arc<NotesParse> {
     })
 }
 
-// The originals file beside a notes file's stem, or none.
+// The text of the originals file that goes with a notes file's stem, or "".
 fn originals_of<'a>(files: &'a Keyed<String>, stem: &str) -> &'a str {
     files
         .get(&format!("{stem}.originals.html"))
         .map_or("", String::as_str)
 }
 
-// THE PAGES PARSED SIDE BY SIDE (feature 449 T115; the GM 2026-11-11): every question page and notes page parsed into the kept tables,
-// the pages dealt round the cores, before `Record::of` reads them in order. One after another, a `record-owed` with nothing changed
-// took 1.45-1.51 s and each record gate of the entry-gate suite about 2 s, the record's 1,652 pages parsed on one core (2026-11-12).
+// THE PAGES PARSED SIDE BY SIDE: every question page and notes page given is parsed into the kept tables, dealt round the cores,
+// before [`Record::of`] reads them in order. Some callers read the whole record, and its well over a thousand pages take over a
+// second on one core.
 fn warm(files: &Keyed<String>) {
     let entries: Vec<(&String, &String)> = files.iter().collect();
     let cores = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
@@ -346,7 +351,7 @@ fn warm(files: &Keyed<String>) {
     });
 }
 
-// The record as the checks read it (`record_units.Record`): pages by their stem, notes by stem, write-ups by key.
+// The record as the checks read it: pages and notes by their subject, write-ups by key.
 #[derive(Default)]
 pub struct Record {
     pub pages: Keyed<Page>,
@@ -359,7 +364,7 @@ pub struct Record {
 }
 
 impl Record {
-    // From each question file's name and text, and each write-up's key and text (`record_units.Record.of`).
+    // From each question file's name and text, and each write-up's key and text.
     #[must_use]
     pub fn of(files: &Keyed<String>, sources: &Keyed<String>) -> Self {
         warm(files);
@@ -388,7 +393,7 @@ impl Record {
     }
 }
 
-// A text's 128-bit mark, by two keyed hashes: what the whole base is held as, where its words took 18 MB a copy (511 T04).
+// A text's 128-bit mark, by two keyed hashes. The whole base is held as marks, since its words would take megabytes in every run.
 type Mark = (u64, u64);
 
 fn mark(text: &str) -> Mark {
@@ -427,7 +432,8 @@ impl Marks {
     }
 }
 
-// A file's marks, kept by the marks of its text and its originals, as the parses are (`PAGES`): a run asks the base's index again.
+// A file's marks, kept as [`PAGES`] keeps the parses, but by the marks of its text and its originals: a run asks for the base's
+// index again.
 type MarksKey = (Mark, Option<Mark>);
 static MARKS: LazyLock<std::sync::Mutex<HashMap<MarksKey, std::sync::Arc<Marks>>>> =
     LazyLock::new(Default::default);
@@ -446,13 +452,13 @@ pub struct Index {
     notes: HashSet<Mark>,
 }
 
-// The readers of [`Index::read`] at once: each holds one page, and the parse is the cost.
+// How many threads [`Index::read`] reads with. Each holds one page at a time, and the parse is what takes the time.
 // PROCESS: GUESS
 const READERS: usize = 8;
 
 impl Index {
-    // Adds the question files `names` (each by its own name, no folder), each read by `text` as it is asked for and let go: the
-    // whole base held as marks alone (511 T04: seven bundles held 208-228 MB each, 2026-12-23).
+    // Adds the question files `names`, each a bare file name. Each is read by `text` when its turn comes and let go again, so that
+    // only marks are held of the whole base: bundles made at once, each holding the base's words, took some 200 MB apiece.
     pub fn read(&mut self, names: &[String], text: &(dyn Fn(&str) -> String + Sync)) {
         let read_part = |k: usize| {
             let mut found = Vec::new();
@@ -540,7 +546,7 @@ impl Unit {
         self.slug.split_once(':').map_or("", |p| p.1)
     }
 
-    // The unit for a Python caller; a slug with no colon has no `subject`, which the Python's raised on reading.
+    // The unit as JSON; one whose slug has no colon has no `subject`.
     #[must_use]
     pub fn json(&self) -> Value {
         let mut v = json!({
@@ -637,13 +643,13 @@ fn owe_page(now: &Record, base: &Record, ix: &Index, stem: &str, page: &Page, ow
     }
 }
 
-// THE DECISION: every unit `now` owes against `base`, each with its occasion and fingerprint, sorted by slug (`record_units.owed`).
+// THE DECISION: every unit `now` owes against `base`, each with its occasion and fingerprint, sorted by slug.
 pub fn owed(now: &Record, base: &Record) -> Vec<Unit> {
     owed_against(now, base, &index_of(base))
 }
 
-// [`owed`] where `now` and `base` hold the questions the delta touches alone, `ix` the whole base's words: a page the delta leaves
-// as the base has it owes nothing, each of its words standing at the base.
+// [`owed`] where `now` and `base` hold only the questions the delta touches, and `ix` the whole base's words. A page the delta
+// leaves as the base has it owes nothing, since each of its words stands at the base.
 pub fn owed_against(now: &Record, base: &Record, ix: &Index) -> Vec<Unit> {
     let mut owing = Owing::default();
     for (stem, page) in now.pages.iter() {
@@ -772,7 +778,7 @@ pub fn reading_of(rec: &Record, slug: &str) -> String {
     String::new()
 }
 
-// A quote-check note's QUOTATION AND ITS CLAIM, and nothing else (feature 399).
+// The fingerprint of a quote-check note's quotation, the sources it cites and the claim it backs, and of nothing else of the note.
 pub fn quotation_key(rec: &Record, slug: &str) -> String {
     let (stem, note) = stem_note(slug.split_once(':').map_or("", |p| p.1));
     let w = note_of(rec, stem, note);

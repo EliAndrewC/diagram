@@ -1,7 +1,5 @@
-// 468 T265: a fix-up hunk `staging` already holds at its place, read from the three texts and from a repository. Each side's
-// hunks are given as `git diff -U0` wrote them for the texts (491 T16, read 2026-12-20 with git 2.x's default diff, the headers
-// written whole): the decision runs on them with no git; the repository's own reading and the commit made are the kept test's
-// (`e2e`).
+// A fix-up hunk that `staging` already holds, decided on the three texts. Each side's hunks are given as `git diff -U0` writes them
+// for those texts, so the decision runs with no git; the reading of a repository and the commit made are tested in `e2e`.
 
 use super::{at, hunks, unheld, whole, Hunk};
 use std::fmt::Write as _;
@@ -59,7 +57,7 @@ fn a_base_gap_is_placed_before_or_after_the_other_side_s_lines_there() {
     assert_eq!(at(10, &by, false), 13);
 }
 
-// Lane-224's shape: the tip laid the fix-up's test before the base's last line, the fix-up after it - held, turned back.
+// `staging` laid the fix-up's test before the base's last line, the fix-up after it: held, turned back.
 #[test]
 fn an_insertion_the_tip_holds_beside_its_place_is_turned_back() {
     let base = "fn a() {\n    x;\n}\n";
@@ -146,12 +144,12 @@ fn only_the_held_hunk_is_turned_back() {
     assert_eq!(left(&base, &tip, &fix, &by_fix, &["-19,0 +20"]), Some(want));
 }
 
-// [`unheld`] over the three texts of a Rust file (468 T270), the sides' hunks as [`left`]'s.
+// [`unheld`] over the three texts of a Rust file, the sides' hunks as [`left`]'s.
 fn left_rs(base: &str, tip: &str, fix: &str, by_fix: &[&str], by_tip: &[&str]) -> Option<String> {
     unheld(base, tip, fix, &diff(by_fix), &diff(by_tip), true)
 }
 
-// 468 T270: in a Rust file, whole items the tip laid anywhere - 4 base lines off and further - are turned back.
+// In a Rust file, whole items that the tip laid anywhere, 4 base lines off and further, are turned back.
 #[test]
 fn whole_items_the_tip_holds_anywhere_in_a_rust_file_are_turned_back() {
     let item = "\n// t's doc\n#[test]\nfn t() {\n    y;\n}\n";
@@ -165,7 +163,7 @@ fn whole_items_the_tip_holds_anywhere_in_a_rust_file_are_turned_back() {
             left_rs(&base, &tip, &fix, &by_fix, &[by_tip]).as_deref(),
             Some(base.as_str())
         );
-        // the same text outside a Rust file is carried (T265's rule alone)
+        // the same text outside a Rust file is carried: only the place counts there
         assert_eq!(left(&base, &tip, &fix, &by_fix, &[by_tip]), None);
     }
     // the base holding it already: a second copy meant, carried
@@ -189,8 +187,8 @@ fn whole_items_the_tip_holds_anywhere_in_a_rust_file_are_turned_back() {
     );
 }
 
-// 468 T272: a hunk inserting several whole items, of which the tip holds only some anywhere, is split by item - each held item
-// turned back, the rest carried.
+// A hunk that inserts several whole items, of which the tip holds only some, is split by item: each held item is turned back and
+// the rest carried.
 #[test]
 fn a_hunk_s_whole_items_the_tip_holds_are_turned_back_one_by_one() {
     let (t, u) = (

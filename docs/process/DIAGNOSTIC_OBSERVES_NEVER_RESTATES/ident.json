@@ -1,0 +1,26 @@
+{
+  "label": "RULED",
+  "summary": "A diagnostic reads the engine's own answer and never works the rule out again beside it",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a finding withdrawn because the probe behind it had restated the rule it reported on"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "question 10 of docs/process/map-work-checklist.md"
+    },
+    {
+      "kind": "checklist",
+      "what": "the shared rule of l7r/diagram/tools/CLAUDE.md, read by whoever adds or extends a tool"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the findings on record as withdrawn or wrong because of the probe, found by the search in a run's commands.txt"
+    }
+  ]
+}

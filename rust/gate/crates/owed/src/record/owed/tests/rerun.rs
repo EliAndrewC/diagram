@@ -1,5 +1,5 @@
-// A re-run on text answered before is marked so (451 T232): its earlier result stands beside it, the same bundle recorded again
-// is no re-run, and the mark goes when the text moves.
+// A re-run on text answered before is marked so: its earlier result stands beside it, the same bundle recorded again is no re-run, and
+// the mark goes when the text moves.
 
 use super::super::answers::{answer_unit, keep_noted_rows, rerun_at, rerun_said, write_answer};
 

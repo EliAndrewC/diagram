@@ -1,4 +1,5 @@
-// The decider over a fixture file (`tests/hooks/test-source-block-hooks.sh`, replayed through the shim, is the verdict).
+// The decider over a fixture file; `tests/hooks/test-source-block-hooks.sh` runs the guard's case table
+// (`rust/guard/src/guards/case_tables.rs`).
 
 use serde_json::{json, Value};
 
@@ -78,8 +79,7 @@ fn the_refusal_and_the_escape() {
     assert!(decide(&bare, &Session::from_input(&bare.input)).is_empty());
 }
 
-// Shaped as the reviewer notes' lines 893 to 919 (479 T16, plan D27): two openings each met by the next before any closing,
-// then a closed block.
+// Two openings each met by the next before any closing, then a closed block, as a file of quoted messages can hold them.
 const OPEN: &str = "<!-- SOURCE: GM NOTES -->";
 const FIRST: &str = "> Okay, carry on then.";
 const OURS: &str = "The case (measured 2026-12-02): 106 open, 71 filed.";
@@ -122,7 +122,7 @@ fn an_unclosed_block_is_its_opening_and_its_quoted_lines() {
     assert!(judged(&path, "", &dropped)
         .unwrap()
         .contains("change or drop 1 SOURCE block(s)"));
-    // 479 T19: the file's last opening with no closing after it, its quoted words held, the text after them not
+    // the file's last opening with no closing after it, its quoted words held, the text after them not
     let trailing = file("trailing", &format!("ours\n{OPEN}\n{FIRST}\n\n{OURS}\n"));
     assert!(judged(&trailing, "carry on", "").is_some());
     assert_eq!(judged(&trailing, OURS, ""), None);
@@ -155,7 +155,7 @@ fn the_blocks_read() {
     );
 }
 
-// 496 T27: the Edit is made in memory, so where its anchor begins does not matter, only what it leaves of each block.
+// The Edit is made in memory, so where its anchor begins does not matter, only what it leaves of each block.
 #[test]
 fn an_edit_is_judged_by_what_it_leaves_of_each_block() {
     let path = file(
@@ -198,7 +198,7 @@ fn the_marker_named_in_prose_opens_no_block() {
     assert_eq!(super::blocks(&format!("a\n  {OPEN}\n  > his\n")).len(), 1);
 }
 
-// 496 T27: the shell's writes, a glob's files among them; a path that is no regular file is never read.
+// The shell's writes, a glob's files among them; a path that is no regular file is never read.
 #[test]
 fn a_shell_write_to_a_file_holding_a_block_is_named() {
     let path = file("shell", &format!("{BLOCK}\n"));

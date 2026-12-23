@@ -1,0 +1,27 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "The hand-drawn settlement maps are frozen exhibits, never drawn again and never mended",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a frozen map edited or drawn again, or a check made to pass over one"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/pool/src/walk.rs classes such a map as Frozen, which make map never draws"
+    },
+    {
+      "kind": "checklist",
+      "what": "question 12 of docs/process/map-work-checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the frozen maps still to be converted, and the commits that changed one since the freeze, counted by the searches in a run's commands.txt"
+    }
+  ]
+}

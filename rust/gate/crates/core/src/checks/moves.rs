@@ -1,4 +1,5 @@
-// Which of a delta's changed files only moved: same bytes, new path (feature 329, from `scripts/reviews/moves.py`). A byte-identical blob at the base is exactly the claim "nothing in it changed".
+// Which of a delta's changed files only moved: same bytes, new path. A byte-identical blob at the base is exactly the claim
+// "nothing in it changed".
 
 use std::collections::BTreeSet;
 use std::io::Write as _;
@@ -17,9 +18,8 @@ fn hash_objects(root: &Path, names: &[&String]) -> Option<Vec<String>> {
         .spawn();
     let mut child = spawned.ok()?;
     let input: String = names.iter().flat_map(|n| [n.as_str(), "\n"]).collect();
-    // Fed from its own thread while the output is read: written whole first, ~1,600 paths filled git's output pipe (64 KiB at
-    // 41 bytes an id) and both sides waited on each other forever (2026-12-21: a coordinator task-add hung 20 min on a delta of
-    // 1,945 files from a main that validation had left 22 hours behind).
+    // Fed from its own thread while the output is read: written whole first, some 1,600 paths fill git's output pipe (64 KiB at
+    // 41 bytes an id), and git and this process then wait on each other forever.
     let feeder = child
         .stdin
         .take()

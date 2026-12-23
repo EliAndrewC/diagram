@@ -1,16 +1,14 @@
-// A BUILD ITS PRE-WARM LEFT IS SWEPT (470 T84). The hung bound (470 T18) is enforced by the pre-warm that started the build, and
-// cargo is a process group of its own (the module's "never cuts"), so a pre-warm that goes - killed, its tree let go - leaves its
-// cargo running with nothing to bound it. On 2026-12-01 at 17:24:46Z a pre-warm's cargo test build of `rust/guard` (pid 2879791,
-// `diagram-backlog-t270`) went into a futex wait with no rustc under it and no cargo lock held; its pre-warm was ended after
-// 5h36m and the cargo ran on, orphaned, until the session read and killed it at 2026-12-03T06:36Z, 37 h 11 m after it began,
-// with no record under `alive/`. So every build a pre-warm starts carries `BY` (its pre-warm's pid), and each pre-warm, before
-// it starts anything, sweeps the machine: a marked build whose parent is not the pre-warm it names - and whose own parent is no
-// marked build, so a rustc under a stranded cargo is read inside its cargo's record - is, once older than the hung bound, read
-// from `/proc` into `alive/` as a hung build is (`hung.rs`: its process tree, then cargo's locks under the target directory its
-// own environment names) and killed with its group. One younger is left to finish: its JSON goes to a file (no reader to lose)
-// and a cut build can leave a link mixed (the module's "never cuts"). Label: the algorithmically easier route - the sweep rides
-// the pre-warm's own start, which every handout that moved a crate makes, rather than a watcher of its own; a stranded build is
-// read at the next such handout after its bound.
+// A BUILD ITS PRE-WARM LEFT IS SWEPT. The hung bound is enforced by the pre-warm that started the build, and cargo is a process group
+// of its own (`prewarm.rs`, "It never cuts a build in flight"), so a pre-warm that goes - killed, its tree let go - leaves its cargo
+// running with nothing to bound it: one that hung so sat for over a day with no record. So every build a pre-warm starts carries `BY`
+// (its pre-warm's pid), and each pre-warm, before it starts anything, sweeps the machine. It looks for a marked build whose parent is
+// not the pre-warm it names, and whose own parent is no marked build, so that a rustc under a stranded cargo is read inside its cargo's
+// record. Once older than the hung bound, such a build is read from `/proc` into `alive/` as a hung build is (`hung.rs`: its process
+// tree, then cargo's locks under the target directory its own environment names) and killed with its group. A younger one is left to
+// finish: its JSON goes to a file, so it has no reader to lose, and a cut build can leave a broken link.
+//
+// The sweep rides the pre-warm's own start, the simpler way, rather than a watcher of its own, so a stranded build is read at the first
+// pre-warm after its bound.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};

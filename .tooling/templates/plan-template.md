@@ -98,13 +98,14 @@ approval before the tasks are filed. Each gate names the file that holds its rul
   MUST NOT invent setting details that contradict them. A new
   name MUST NOT be one already used in them or in a campaign.
 
-- **Placed right, never repaired** (`docs/guidance/engine/placement/part-3.md`, "PLACED RIGHT, NEVER REPAIRED"): does the feature
+- **Placed right, never repaired** (`docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/`): does the feature
   place, move or remove anything on a map? If yes, the plan MUST name, for
   each rule the placement keeps, the ONE predicate its placer asks of every
   candidate before placing - and MUST NOT add a pass that moves, cuts, thins
   or drops what was placed, a finished-map check inside the generator's run,
   or a second copy of a rule. Where no candidate is admitted, the plan gives
-  more room; it never relaxes the rule or refuses the map.
+  more room; it never relaxes the rule or refuses the map. The other questions
+  of map work are in `docs/process/map-work-checklist.md`.
 
 Document each gate's status in a short bulleted Rules Check section
 in the plan output before proceeding to Phase 0.

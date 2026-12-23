@@ -1,6 +1,6 @@
-// `COORDINATOR_ONLY_ORCHESTRATES.archive_merge` THE HAND MERGE OF AN ARCHIVE (477 T451): while a merge is in progress in the
-// coordinator's tree (its `MERGE_HEAD`), a write under `specs/<feature>/archive/` is refused even with the escape or its permit,
-// the refusal naming `git merge --abort` then `make archive-split F=<feature>`; with no merge, the archive's rules are as before.
+// `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`, the hand merge of an archive: while a merge is in progress in the coordinator's
+// tree (its `MERGE_HEAD`), a write under `specs/<feature>/archive/` is refused even with the escape or its permit, the refusal
+// naming `git merge --abort` then `make archive-split F=<feature>`; with no merge, the guard's other rules judge it.
 
 use serde_json::json;
 
@@ -42,7 +42,7 @@ fn a_write_under_an_archive_while_a_merge_is_in_progress_is_refused_even_escaped
         &ask(&event("Write", &input, &clone), &clone, 1000.0),
         ROUTE
     ));
-    // an archive of the new layout (498 T05)
+    // an archive of a feature under `specs/closed/features/`
     let moved = "specs/closed/features/477-lane-builder-followups/archive/plan-03.md";
     put(&clone.join(moved), "x\n");
     assert!(refused(&edit(&clone, moved), ROUTE));
@@ -57,13 +57,13 @@ fn a_write_under_an_archive_while_a_merge_is_in_progress_is_refused_even_escaped
 #[test]
 fn with_no_merge_or_outside_an_archive_the_rules_stand_as_before() {
     let (_dir, clone) = merging("archive-no-merge");
-    // in a merge, a write outside an archive is judged as before: the escape passes it
+    // in a merge, a write outside an archive is judged by the other rules: the escape passes it
     let other = "COORDINATOR_EDIT_OK=\"one typo fixed\" sed -i 's/a/b/' specs/461-lane/plan.md";
     assert!(bash(&clone, other).is_empty());
     // a read of the archive is no write
     assert!(bash(&clone, &format!("grep -n T01 {PART}")).is_empty());
     std::fs::remove_file(own_git_dir(&clone).join("MERGE_HEAD")).unwrap();
-    // no merge: the escape passes the archive's write, and bare it is refused as before
+    // no merge: the escape passes the archive's write, and bare it is refused
     let escaped = format!("COORDINATOR_EDIT_OK=\"a hand fix\" sed -i 's/a/b/' {PART}");
     assert!(bash(&clone, &escaped).is_empty());
     let bare = bash(&clone, &format!("sed -i 's/a/b/' {PART}"));
@@ -71,9 +71,8 @@ fn with_no_merge_or_outside_an_archive_the_rules_stand_as_before() {
     assert!(!refused(&bare, ROUTE));
 }
 
-// 477 T562 (485 T47's process-drift DRIFTED): a git write naming the archive directory `specs/<f>/archive` itself - a checkout
-// of one side, an escaped one or a bare discard - hand-merges every part under it, so a merge in progress refuses it as it does
-// a file under it, naming the route.
+// A git write naming the archive directory `specs/<f>/archive` itself - a checkout of one side, an escaped one or a bare discard
+// - hand-merges every part under it, so a merge in progress refuses it as it does a file under it, naming the route.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.archive_merge.
 #[test]
 fn a_git_write_of_the_archive_directory_itself_while_a_merge_is_in_progress_is_refused() {

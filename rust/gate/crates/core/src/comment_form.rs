@@ -1,9 +1,9 @@
-// ONE RUST COMMENT FORM (477 T576, the GM 2026-12-15: "there are big costs over time to having multiple ways of doing things in a
-// project"): plain `//` everywhere, no `///` or `//!`. What a comment says is the same in any of the three - a reader takes the
-// comment lines directly above an item as its doc and a file's top-of-file comment block as its module header - so the readers
-// share `text`, `module_header` and `item_doc` here, and `doc_marks` finds a real `///` or `//!` (never one inside a string
-// literal) for `check comment-form`, which refuses a new one and rewrites it with `plain`. The workspace's old forms were swept
-// (477 T580), so the readers read `//` alone: a `///` or `//!` the check let through reads as a plain comment opening `/` or `!`.
+// ONE RUST COMMENT FORM: plain `//` everywhere, no `///` or `//!`, since several ways of writing one thing cost more with time.
+// What a comment says is the same in any of the three - a reader takes the comment lines directly above an item as its doc and
+// a file's top-of-file comment block as its module header - so the readers share `text`, `module_header` and `item_doc` here,
+// and `doc_marks` finds a real `///` or `//!` (never one inside a string literal) for `check comment-form`, which refuses a new
+// one and rewrites it with `plain`. The readers know `//` alone: a `///` or `//!` the check let through reads as a plain
+// comment opening `/` or `!`.
 
 use crate::codeid::{find, raw_open};
 

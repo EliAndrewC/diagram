@@ -30,6 +30,7 @@ use crate::record::repo::Fail;
 
 mod bundles;
 pub mod cite;
+pub mod each;
 mod found;
 mod owed;
 

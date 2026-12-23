@@ -1,6 +1,6 @@
-// The lint held to its decision's text where process-drift found it short: a repeated misquotation, the label's form, a task line's
-// place, a hyphenated number and a bundle's item 4 (495 T56); a wrapped quotation, a count with words before its noun, a number joined
-// to a letter or a hyphen in item 4 and a multiple after a bare "to" (495 T59).
+// The lint held to its process decision's text: a repeated misquotation, the label's form, a task line's place, a hyphenated number, a
+// bundle's item 4, a wrapped quotation, a count with words before its noun, a number joined to a letter or a hyphen in item 4 and a
+// multiple after a bare "to".
 
 use std::path::Path;
 
@@ -10,8 +10,8 @@ use super::{
     unlabeled_unit_figure,
 };
 
-// 495 T56 (1): the same misquotation written twice is named at both its places, so correcting the first leaves no second refusal; two
-// mentions of the GM before one quotation are still one finding.
+// The same misquotation written twice is named at both its places, so that correcting the first leaves no second refusal; two mentions
+// of the GM before one quotation are still one finding.
 // Asserts PLAN_LINTED_BEFORE_REVIEW.all_at_once and PLAN_LINTED_BEFORE_REVIEW.gm_words_held.
 #[test]
 fn a_misquotation_written_twice_is_named_at_both_places() {
@@ -28,7 +28,7 @@ fn a_misquotation_written_twice_is_named_at_both_places() {
     );
 }
 
-// 495 T56 (2): the label is `measured <YYYY-MM-DD> (<method>)`, its three parts together, wrapped or not.
+// The label is `measured <YYYY-MM-DD> (<method>)`, its three parts together, wrapped or not.
 // Asserts PLAN_LINTED_BEFORE_REVIEW.figures_labeled.
 #[test]
 fn a_measurement_s_label_is_its_word_date_and_method_together() {
@@ -51,8 +51,8 @@ fn a_measurement_s_label_is_its_word_date_and_method_together() {
     }
 }
 
-// 495 T56 (3): a fault on a task's line is placed by the file and line that line stands at - tasks.md's, or a part's where the open
-// tasks are rolled over (477 T330) - never by the plan section's heading.
+// A fault on a task's line is placed by the file and line that line stands at - tasks.md's, or a part's where the open tasks are rolled
+// over - never by the plan section's heading.
 // Asserts PLAN_LINTED_BEFORE_REVIEW.all_at_once and PLAN_LINTED_BEFORE_REVIEW.task_line_held.
 #[test]
 fn a_task_line_s_fault_is_placed_in_the_file_holding_it() {
@@ -85,7 +85,7 @@ fn a_task_line_s_fault_is_placed_in_the_file_holding_it() {
     assert!(!told.contains("plan.md:"), "{told}");
 }
 
-// 495 T56 (4): a hyphenated number is a count as its words are, and a limit stated in one is a limit still.
+// A hyphenated number is a count as its words are, and a limit stated in one is a limit still.
 // Asserts PLAN_LINTED_BEFORE_REVIEW.figures_labeled.
 #[test]
 fn a_hyphenated_number_is_a_count() {
@@ -108,7 +108,7 @@ fn a_hyphenated_number_is_a_count() {
     }
 }
 
-// 495 T56 (5): a bundle's Approach block, its heading listing every task, has its item 4 read as one task's is.
+// A bundle's Approach block, its heading listing every task, has its item 4 read as one task's is.
 // Asserts PLAN_LINTED_BEFORE_REVIEW.figures_labeled.
 #[test]
 fn a_bundle_s_item_4_is_read() {
@@ -126,8 +126,8 @@ fn a_bundle_s_item_4_is_read() {
     assert_eq!(unlabeled_figure(perf), []);
 }
 
-// 495 T59 (1): a mention of the GM inside a quotation attributes nothing, the quotation wrapped over a line break or not; the marks
-// of an earlier paragraph are not counted, and a mention after a wrapped quotation's close attributes still.
+// A mention of the GM inside a quotation attributes nothing, the quotation wrapped over a line break or not; the marks of an earlier
+// paragraph are not counted, and a mention after a wrapped quotation's close attributes still.
 // Asserts PLAN_LINTED_BEFORE_REVIEW.gm_words_held.
 #[test]
 fn a_mention_inside_a_wrapped_quotation_attributes_nothing() {
@@ -147,8 +147,8 @@ fn a_mention_inside_a_wrapped_quotation_attributes_nothing() {
     }
 }
 
-// 495 T59 (2): a count is read past the words that describe its noun; a limit, an id, a share and a number that counts another thing
-// are no count of it.
+// A count is read past the words that describe its noun; a limit, an id, a share and a number that counts another thing are no count
+// of it.
 // Asserts PLAN_LINTED_BEFORE_REVIEW.figures_labeled.
 #[test]
 fn a_count_is_read_past_a_word_before_its_noun() {
@@ -179,7 +179,7 @@ fn a_count_is_read_past_a_word_before_its_noun() {
     }
 }
 
-// 495 T59 (3): in item 4 any number is a figure, joined to a letter or a hyphen as it may be; an ordinal and a commit's hash name.
+// In item 4 any number is a figure, joined to a letter or a hyphen as it may be; an ordinal and a commit's hash name.
 // Asserts PLAN_LINTED_BEFORE_REVIEW.figures_labeled.
 #[test]
 fn a_number_joined_to_a_letter_or_a_hyphen_is_a_figure_in_item_4() {
@@ -202,7 +202,7 @@ fn a_number_joined_to_a_letter_or_a_hyphen_is_a_figure_in_item_4() {
     }
 }
 
-// 495 T59 (4): a multiple after a bare "to" is what a thing came to; after "up to" it is a limit.
+// A multiple after a bare "to" is what a thing came to; after "up to" it is a limit.
 // Asserts PLAN_LINTED_BEFORE_REVIEW.figures_labeled.
 #[test]
 fn a_multiple_after_a_bare_to_is_a_figure() {

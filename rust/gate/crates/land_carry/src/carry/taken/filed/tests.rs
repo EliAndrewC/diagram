@@ -1,5 +1,5 @@
-// 477 T619: a task filing whose every change the tip holds - its boxes by id and words, its plan lines - is held, so its replay
-// skips it; a filing of other words, of code, removing a box the tip keeps, or adding no box, is not.
+// A task filing whose every change the tip holds, its boxes by id and words and its plan lines, is held, so its replay skips it. A
+// filing with other words or with code, one that removes a box the tip keeps, and one that adds no box are not.
 
 use std::path::Path;
 
@@ -11,7 +11,7 @@ use super::{held, open_plan_at};
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 const PLAN_MD: &str = "specs/451-x/plan.md";
 
-// A commit on `base` writing `tasks` and `plan` (each left as it stands where `None`), and its sha; HEAD back at `base` after.
+// The sha of a commit on `base` that writes `tasks` and `plan`, each left as it stands where it is `None`. HEAD is left at `base`.
 fn filing(root: &Path, base: &str, tasks: Option<&str>, plan: Option<&str>) -> String {
     git(root, &["checkout", "-q", "--detach", base]);
     if let Some(t) = tasks {

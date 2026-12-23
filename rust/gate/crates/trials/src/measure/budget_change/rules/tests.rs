@@ -1,5 +1,4 @@
-// Each budget rule's refusal and its pin, on a scratch table (feature 449 T134; the same rules its differential ran against
-// `budget_change.py` over the real table, the 444 arbiter log and its derivations, 0 differing).
+// Each budget rule's refusal and its pin, on a scratch table.
 #![expect(
     clippy::float_cmp,
     reason = "figures Python computes exactly, compared as it compares them"
@@ -57,7 +56,7 @@ fn the_figures_python_computed() {
     assert_eq!(growth(10.0, 40.0, 4.0), 1.0);
     assert_eq!(growth(0.0, 40.0, 4.0), 0.0);
     assert_eq!(growth(10.0, 0.0, 4.0), 0.0);
-    // compensated, as CPython's sum() adds floats
+    // compensated: plain addition would give 0 for both
     assert_eq!(py_sum(&[1e16, 1.0, -1e16]), 1.0,);
     assert_eq!(py_sum(&[0.1, 1e100, -1e100]), 0.1);
     assert_eq!(py_sum(&[]), 0.0);
@@ -99,7 +98,7 @@ fn an_accept_names_the_stage_or_its_form() {
         "ask:p"
     )
     .unwrap());
-    // a derivation with no feature above it is Python's IndexError
+    // a derivation with no feature above it is an error
     assert!(accepted_by(Path::new("/"), "x", "web", "ask:p").is_err(),);
     put(
         &d,
@@ -300,7 +299,7 @@ fn a_form_is_budgeted_at_its_bounded_n() {
             .count(),
         1
     );
-    // a form's raise is judged at its top size, its bounded n
+    // a form's raise is judged at the top of its bounded n
     put(
         &d,
         "specs/x/phases/polder.derivation.md",
@@ -428,7 +427,7 @@ fn the_arbiters_accept_pins_a_first_budget() {
             .contains("holds no accept")
     );
     put(&d, "top.md", b"x\n");
-    // the log beside a derivation at the root is the root's parent's
+    // for a derivation at the repository's root, the arbiter's log is looked for in the folder above the repository, which has none
     assert!(pin("ask:a", "1-2 at 40", "top.md")
         .stderr
         .contains("holds no accept"),);
@@ -485,7 +484,7 @@ fn a_lowering_never_raises() {
             .unwrap()
             .shift_remove("items_at_80");
     });
-    // a budget short of its items is Python's KeyError
+    // a budget short of its items is an error
     assert_eq!(
         run(
             &d,
@@ -567,7 +566,7 @@ fn a_raise_names_its_missed_work_and_its_second_sound() {
     );
     let log = std::fs::read_to_string(d.join("docs/records/work-budget-changes.jsonl")).unwrap();
     assert!(log.lines().last().unwrap().ends_with("\"verdict\": \"specs/x/phases/seat.verdict-1.txt\", \"missed\": [\"the ribbon\", \"the  crossings\"]}"), "{log}");
-    // the first figure stands across raises, read as Python's truth reads it
+    // the first figure stands across raises
     assert_eq!(raise("15", &[]).code, 1, "15 is no raise on 300");
     assert!(raise("400", &["--second", "specs/x/phases/sound2.txt"])
         .stderr
@@ -581,12 +580,12 @@ fn a_raise_names_its_missed_work_and_its_second_sound() {
         json!({"20": 100.0, "40": 100.0, "80": 100.0})
     );
     edit(&d, |t| t["stages"]["web"]["first"] = json!({"40": 0}));
-    // a first of 0 is falsy: the standing budget is the first
+    // a first of 0 counts as none: the standing budget is the first
     assert_eq!(raise("95", &[]).code, 0,);
     edit(&d, |t| t["stages"]["web"]["first"] = json!({"40": "2000"}));
     assert_eq!(raise("100", &[]).code, 0);
     edit(&d, |t| t["stages"]["web"]["first"] = json!([1]));
-    // a first that is no mapping is Python's AttributeError
+    // a first that is no mapping is an error
     assert_eq!(raise("700", &[]).code, 1,);
     put(&d, "specs/x/phases/web_r.derivation.md", b"\xff");
     assert_eq!(raise("700", &[]).code, 1);
@@ -653,13 +652,12 @@ fn a_change_takes_the_gms_words_and_repoints() {
             .unwrap()
             .shift_remove("exponent");
     });
-    // a stage with no exponent is Python's KeyError
+    // a stage with no exponent is an error
     assert_eq!(run(&d, &["change", "web", "1", "--words", "a b c"]).code, 1,);
 }
 
-// 449 T250 (the round arbiter's tooling fix on ask:449-T250-raise-accepted): an accepted stage is raised on RAISE=1 with ARBITER=
-// naming a continue or accept ruling on that stage, its acceptance and audit dropped; the bare refusal stands without it, and a
-// ruling on another stage opens nothing.
+// An accepted stage is raised on RAISE=1 with ARBITER= naming a continue or accept ruling on that stage, its acceptance and audit
+// dropped; without a ruling it is refused, and a ruling on another stage opens nothing.
 #[test]
 fn an_arbiters_ruling_opens_an_accepted_stage_to_a_raise() {
     let d = scratch("bc-raise-accepted");
@@ -709,8 +707,7 @@ fn an_arbiters_ruling_opens_an_accepted_stage_to_a_raise() {
     let log = std::fs::read_to_string(d.join("docs/records/work-budget-changes.jsonl")).unwrap();
     let last = log.lines().last().unwrap().to_owned();
     assert!(last.ends_with("\"what\": \"raised\", \"phase\": \"field.polder\", \"from\": {\"10\": 5.0, \"20\": 5.0}, \"to\": {\"10\": 6.0, \"20\": 8.0}, \"verdict\": \"specs/x/phases/seat.verdict-1.txt\", \"missed\": [\"the bank bands\"], \"arbiter\": \"ask:r\"}"), "{last}");
-    // ONE RAISE A RULING (the MODE 4 review of 2026-11-22: "bound to this stage and these figures", "never a second raise on this
-    // ruling"): the stage accepted again, the same trigger opens nothing
+    // one raise a ruling: the stage accepted again, the same trigger opens nothing
     edit(&d, |t| {
         let st = t["stages"]["field.polder"].as_object_mut().unwrap();
         st.insert("status".to_owned(), json!("accepted"));
@@ -719,8 +716,7 @@ fn an_arbiters_ruling_opens_an_accepted_stage_to_a_raise() {
     assert_eq!(again, "budget-set: `field.polder` was raised on ask:r already - a ruling opens one raise; another owes a new ask (449 T250)\n");
 }
 
-// 449 T253: a form whose sizes start at 10 (`waterward.polder`) changes its items at 10 as at 20, and a change names only its
-// stage's own sizes.
+// A form whose sizes start at 10 (`waterward.polder`) changes its items at 10 as at 20, and a change names only its stage's own sizes.
 #[test]
 fn a_forms_change_takes_its_items_at_10() {
     let d = scratch("bc-change-form");
@@ -793,7 +789,7 @@ fn the_program_and_a_broken_table() {
     assert!(run(&d, &["change", "web", "1", "--words", "w"])
         .stderr
         .starts_with("budget-change: no stage `web`"));
-    // the program's sum reads every stage; one with no figure is Python's raise after the pin
+    // the program's sum, read after the pin, reads every stage: one with no figure is an error
     put(&d, "docs/settings/work-budget.json", b"{\"stages\": {\"seat\": {\"status\": \"unbudgeted\"}, \"web\": {\"status\": \"budgeted\", \"items_at_40\": 1}}}");
     assert_eq!(run(&d, &args(&SEAT, &ITEMS)).code, 1);
     put(
@@ -813,6 +809,6 @@ fn the_program_and_a_broken_table() {
     );
     std::fs::remove_file(d.join("docs/records/work-budget-changes.jsonl")).unwrap();
     std::fs::create_dir_all(d.join("docs/records/work-budget-changes.jsonl")).unwrap();
-    // a log that cannot be opened is Python's raise
+    // a log that cannot be opened is an error
     assert_eq!(run(&d, &["program", "1", "1", "--words", "w"]).code, 1,);
 }

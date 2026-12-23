@@ -1,6 +1,5 @@
-// A deliberate stop at the coordinator's Stop (477 T750): a recorded lane hold holds no Stop over the lane resting and prints its
-// one line; a pool pause alone silences no stall, and a hold no owed dispatch.
-// GUARD_EDIT_OK: feature 477 T750 - adding an operation, the deliberate stop's guard tests
+// A deliberate stop at the coordinator's Stop: a recorded lane hold holds no Stop over the resting lane and prints its one line.
+// A pool pause alone silences no stall, and a hold silences no owed dispatch.
 
 use serde_json::json;
 
@@ -36,9 +35,9 @@ fn now() -> String {
     l7r_base::iso::utc(l7r_base::iso::now() as u64)
 }
 
-// RED FIRST (477 T750; 2026-12-17's wind-down): the lane HELD and the pool PAUSED over work kept from develop past the heartbeat's
-// ceiling - `Lane::Stalled` held every Stop, asking for the watchdog and `LANE_WAIT_OK`. Now the Stop passes, printing the hold's
-// one line. The pool's pause alone holds the stall as before (it stops handouts, not the lane); released, the stall holds again.
+// The lane HELD and the pool PAUSED over work kept from `develop` past the heartbeat's ceiling: the Stop passes, printing the
+// hold's one line, and asks for no watchdog and no `LANE_WAIT_OK`. The pool's pause alone leaves the stall holding, since it
+// stops handouts and not the lane; released, the stall holds again.
 // Asserts COORDINATOR_KEPT_AWAKE.deliberate_stop.
 // Asserts COORDINATOR_KEPT_AWAKE.pause_holds_wake.
 #[test]
@@ -109,11 +108,10 @@ fn a_subagent_s_stop_says_nothing_of_a_deliberate_stop() {
     l7r_base::env::unset("POOL_IDLE_ROOT");
 }
 
-// RED FIRST (495 T75; found by process-drift in 495 T68's close-out, never seen in a run): the reminder was judged on the session's
-// clone, which in the develop branch layout answers the coordinator's tree from every tree - so a Stop of a session standing in
-// another tree (a review's, a builder's by hand) was held with it, and, the reminder recorded once a hold for the whole checkout,
-// the coordinator was then never held. Now a session outside the tree the pool names the coordinator's is neither held nor uses it
-// up; the coordinator's own Stop is held once.
+// The reminder is for the tree that the pool names the coordinator's. In the develop branch layout every tree resolves to that
+// one clone, so a reminder judged on the clone would hold a session standing in another tree (a review's, a builder's by hand)
+// and, recorded once a hold for the whole checkout, would never reach the coordinator. A session outside the coordinator's tree
+// is neither held nor uses the reminder up; the coordinator's own Stop is held once.
 // Asserts COORDINATOR_KEPT_AWAKE.coordinator_alone.
 // Asserts LANE_HOLD_RELEASED.reminded_once.
 #[test]

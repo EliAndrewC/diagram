@@ -26,7 +26,7 @@ PROMOTION moves `staging` onto `develop`: the correctness tier (`make lane-start
 `staging`, runs its checks (`check-tier-checks`) and moves `develop` on green; VALIDATION moves `develop` onto main: the lane
 freezes `develop`'s tip as one batch, runs its checks (the gate, the review) and lands it on main. "Land" and "check" stay generic
 (a hand-in, a promotion and a validation each land; each stage has its checks; `docs/process/process-decisions.md`, "The two stages are
-PROMOTION and VALIDATION"); no command, knob or code name changes. A
+PROMOTION and VALIDATION"; the GM's words: `specs/503-top-level-tidy/rulings-2026-12-05/part-2.md`); no command, knob or code name changes. A
 session never commits on either; "No feature branches" above is unchanged, and the no-branch guard never sees these two because
 no session creates them by hand.
 

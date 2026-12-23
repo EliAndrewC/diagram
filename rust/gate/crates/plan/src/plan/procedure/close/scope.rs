@@ -1,47 +1,40 @@
-// THE DIFF HELD TO THE OPENING CHECK'S SCOPE (485 T04, plan D6 as amended 2026-12-12): `make procedure-close` reads the task's
-// commits - the own commits of every hand-in ref (`l7r_lane::task_refs`) standing for `<number>-<task>`, read from where it left the integration branches (485 T29, [`own_commits`]), and (485 T21: a carry
-// settles the ref away, 483 T59's 7237f27e26) every commit but a merge on a branch, a remote branch or HEAD whose subject opens
-// `<number> <task>` ([`carries`]), each against its first parent - and refuses each touched file that is neither in scope by its
-// path nor a comment-only change of a file the task may touch.
+// The task's diff held to the scope its opening check declared. `make procedure-close` reads the task's commits and refuses each
+// touched file that is neither in scope by its path nor a comment-only change of a file the task may touch. The task's commits are
+// those of every hand-in ref (`l7r_lane::task_refs`) standing for `<number>-<task>`, from where it left the integration branches
+// ([`own_commits`]), and, because a carry settles the ref away, every commit but a merge, on any ref, whose subject opens `<number>
+// <task>` ([`carries`]). Each is read against its first parent.
 //
-// IN SCOPE BY ITS PATH ALONE: the ident's directory, `docs/process/<IDENT>/`; the records make targets write for the
-// conversion, which stand outside the builder's own edits - `make queue-add`'s `specs/<feature>/queue.txt` entry (485 T21: the
-// task's own commits carry its queuing, which declares the scope), `make task-add`'s `specs/<feature>/tasks.md` line and its
-// `plan.md` stub, `make procedure-close`'s `specs/<feature>/plan-review.json` row, and the rest a filing writes (485 T15): the
-// roll-over's `plan/` and `tasks/` parts, the archive step's `plan-done.md`, `tasks-done.md` and `archive/` parts - and the process
-// claims triage's records, `docs/process/claims-index.json` and `docs/process/claims-blocks.json` (the triage's `w.save` writes both; D6
-// names the index, the blocks file beside it this task's reading), the list `l7r_records::procedure::conversion_records` holds for
-// the opening check and this one alike (485 T14). The check tells a make target's write from a hand edit by
-// path alone (D6: "for the first cut that is enough"); the plan-text edit hold and the tick's line checks stand behind it.
+// In scope by path alone are the ident's directory, `docs/process/<IDENT>/`, and what make targets write for the conversion: its
+// queue entry, and the records `l7r_records::procedure` lists for the opening check and this one alike - its task lines and plan
+// stubs, its close-out row, the arbiter's rulings, the archives' parts and the process claims triage's records. The check tells a
+// make target's write from a hand edit by the path alone; the hold on edits of a plan's text and the tick's checks of a task line
+// stand behind it.
 //
-// ANY OTHER FILE is refused unless it cites `PROCESS: <IDENT>` at the commit or its parent (a citation taken out is the conversion's
-// too), is a test file of one that does, states a rule of it in an `Asserts` line (495 T60), or is in the queue entry's declared `files=` - built from the two commits as the opening
-// check builds it at the tree's base (`l7r_gate_core::ident_scope`, 490 T72), the entry naming the ident's directory alone - AND every line it adds or removes is a comment line: `//` in a `.rs` file, `#` in a shell, Makefile, Python, TOML or YAML file (a
-// script with no extension known by its `#!` line, 495 T66), `<!--` in a `.md` file (D6's GUESS of what a citing comment is). A blank line counts as no code (this task's reading); a
-// binary change, or a file of any other kind, is no comment-only change.
+// Any other file is refused unless every line it adds or removes is a comment line (or blank), of the opener its kind of file has
+// ([`opener`]), and the file is one the task may touch: it cites `PROCESS: <IDENT>` at the commit or its parent (taking a citation
+// out is the conversion's work too), is a test file of one that does, states a rule of it in an `Asserts` line, or is declared in
+// the queue entry's `files=`. `l7r_gate_core::ident_scope` finds those files, as it does for the opening check. A binary change, or
+// a change of a file whose kind has no opener, is never comment-only.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 
-// ASKED AT THE HAND-IN TOO (495 T60, [`at_hand_in`]): the same reading of the work before it is committed, so a file out of scope is
-// named to the builder who can still change it. WHY: trials 7 and 8 were each refused here after 30 to 45 review agents had run, their
-// commits on `develop` and beyond change, and each took a round arbiter (ask:495-T46-close-scope, ask:495-T52-close-scope).
+// The hand-in asks the same reading of the work before it is committed ([`at_hand_in`]), so a file out of scope is named to the
+// builder who can still change it. At the close-out the commits have landed, the review agents have run, and only a round arbiter's
+// ruling can let the file pass.
 
-// WHAT THE CONVERSION'S OWN CHECKS WRITE (485 T51, T87, T89; ask:t64-procedure-close's tooling fix, after 485 T47, T67 and T64 each
-// cost an arbiter ask for it) is in scope by what it changes, never by a ruling:
-// - [`BASELINE`], where its change is row removals alone, each row's `file` citing `PROCESS: <IDENT>` at the commit - or, that file
-//   gone there, its setting standing so cited in another ([`setting_cited`], 495 T21) - `check process-idents --prune`'s drop of the
-//   settings the conversion now cites (a cited setting still listed is refused);
-// - another ident's `docs/process/<OTHER>/refs.json`, where its bytes at the commit are what `make process-refs IDENT=<OTHER>`
-//   writes in a clean checkout of that commit (the hand-in's regeneration, 486 T10, of the citations the conversion moved), or
-//   (495 T50, ask:495-T46-close-scope) are that short of other idents' `refs.json` lines alone, which a later commit's copy holds
-//   ([`later`]): a list written before the file it lists stood;
-// - a month file of the review ledger, where its change is whole rows added ([`unlogged`], 490 T79): the hand-in writes them (486
-//   T09), another task's among them.
+// What the conversion's own checks write is in scope by what it changes, so no ruling is needed for it:
+// - [`BASELINE`], where its change only removes rows, and each row's `file` cites `PROCESS: <IDENT>` at the commit or, that file
+//   gone, its setting stands so cited in another ([`setting_cited`]). `check process-idents --prune` drops the settings the
+//   conversion now cites, since a cited setting still listed there is refused.
+// - Another ident's `docs/process/<OTHER>/refs.json`, where its bytes at the commit are what `make process-refs IDENT=<OTHER>`
+//   writes in a clean checkout of that commit: the hand-in regenerates the lists of the citations the conversion moved. A list
+//   short only of other idents' `refs.json` lines passes too, where a later commit's copy holds them ([`later`]): it was written
+//   before the file it lists stood.
+// - A month file of the review ledger, where its change is whole rows added ([`unlogged`]): the hand-in writes them, another task's
+//   among them.
 //
-// A SESSION'S COMMIT IS ABOUT THE TASK (490 T79): one read by its subject alone, with neither a hand-in ref nor the hand-in's mark
-// ([`HAND_IN_MARK`]), is the session's, and the specs and reviewer notes it changes ([`session_record`]) are its paperwork, never the
-// conversion's work; every other file it changes is read as a hand-in's is (a format fix round is such a commit). WHY: conversion
-// trials 1 to 3 each needed a round arbiter's waiver for a session's paperwork or a tool's ledger row (ask:490-T01-close-scope,
-// ask:490-T02-close-scope, ask:490-T03-close-scope), the subject's form (490 T56) telling one case of them.
+// A commit read by its subject alone, with neither a hand-in ref nor the hand-in's mark ([`HAND_IN_MARK`]), is a session's commit
+// about the task. The specs and reviewer notes it changes ([`session_record`]) are the session's paperwork and are passed over;
+// every other file it changes is read as a hand-in's is, since a session also commits fixes of the conversion's work.
 
 use std::path::Path;
 use std::process::Command;
@@ -60,8 +53,8 @@ fn session_record(path: &str) -> bool {
         || path.starts_with(&format!("{}/", l7r_lane::pool_hold::reviewer::DIR))
 }
 
-// What the task may touch: its ident, its feature directory's name and its queue entry's declared `files=` with the files
-// citing the ident and their tests.
+// What the task may touch: its ident, its feature directory's name, and in `declared` the paths its queue entry's `files=` names
+// with the files citing the ident and their tests.
 pub(super) struct Scope<'a> {
     pub ident: &'a str,
     pub feature: &'a str,
@@ -69,8 +62,8 @@ pub(super) struct Scope<'a> {
 }
 
 impl Scope<'_> {
-    // Whether `path` is in scope by its path alone: the ident's directory, or a record a make target writes - the one list the
-    // opening check reads too, `l7r_records::procedure::conversion_records` (485 T14), its directories' files with it (485 T15).
+    // Whether `path` is in scope by its path alone: the ident's directory, the feature's queue file, or a record a make target
+    // writes (`l7r_records::procedure::is_conversion_record`, the list the opening check reads too).
     fn by_path(&self, path: &str) -> bool {
         path.starts_with(&format!("docs/process/{}/", self.ident))
             || l7r_records::features::lookup::read(path).is_some_and(|r| {
@@ -96,15 +89,15 @@ impl Scope<'_> {
     }
 }
 
-// The citation baseline `check process-idents` reads (its `settings.rs`'s `BASELINE`; the plan crate builds on no `checks`).
+// The citation baseline `check process-idents` reads. Its name is repeated here because the plan crate cannot build on the checks,
+// which build on it.
 const BASELINE: &str = "docs/settings/process-citation-baseline.jsonl";
 
-// The first line of `f`, a change of [`BASELINE`], that is no prune of a setting the conversion cites: a line added, a binary
-// change, or a removed row whose `file` cites no `PROCESS: <ident>` at the commit (`text_of`); none where every line is one. A row
-// whose file is gone there is read at the file its setting moved to: one of the scope's `declared` files (the files citing the
-// ident among them) where the setting itself stands cited ([`setting_cited`]). WHY (495 T21, ask:t92-baseline-row-of-a-moved-file):
-// 494 T40 moved the conflict-marker guard to another crate, so 490 T92's right prune of its row was refused; 197 of the baseline's
-// 500 rows named a file no longer standing.
+// The first line of `f`, a change of [`BASELINE`], that does not belong to the prune of a setting the conversion cites; none where
+// every line does. What does not belong is a line added, a binary change, or a removed row whose `file` cites no `PROCESS: <ident>`
+// at the commit (`text_of`). A row whose file is gone there is looked for where its setting moved to: in one of the scope's
+// `declared` files, the setting itself cited ([`setting_cited`]). Code moves between crates more often than the baseline's rows are
+// rewritten, so many rows name a file that no longer stands.
 fn unpruned(
     f: &Touched,
     scope: &Scope,
@@ -139,10 +132,10 @@ fn squeezed(text: &str) -> String {
         .collect()
 }
 
-// Whether `text` holds the setting a baseline `row` lists - its `name` (past the functions it stands in, `run.STEP`) given its
-// `init` in its `kind`'s form, as `check process-idents` reads a setting (`checks::process_idents::settings`, which builds on this
-// crate) - cited under `ident` on its own line or in the comment and attribute lines directly above it. A spelling this reading
-// cannot match is none, so refused.
+// Whether `text` holds the setting a baseline `row` lists, cited under `ident` on its own line or in the comment and attribute
+// lines directly above it. The setting is its `name` (without the functions it stands in, `run.STEP`) given its `init` in the form
+// of its `kind`, as `check process-idents` reads a setting; that reader is in a crate that builds on this one, so its forms are
+// repeated here. A spelling this reading cannot match counts as not found, and so is refused.
 fn setting_cited(text: &str, row: &serde_json::Value, ident: &str) -> bool {
     let field = |k: &str| row[k].as_str().unwrap_or_default();
     let name = field("name").rsplit('.').next().unwrap_or_default();
@@ -187,9 +180,9 @@ fn setting_cited(text: &str, row: &serde_json::Value, ident: &str) -> bool {
     false
 }
 
-// The first line of `f`, a change of a review ledger month file, that is no row a tool appends (490 T79): a binary change, a line
-// removed, or a line added that is neither a whole measured row ([`ledger::problems`], the check every written row passes) nor the
-// opening of a new month file ([`folder::head`]); none where every line is one.
+// The first line of `f`, a change of a review ledger month file, that is no row a tool appends; none where every line is one. What
+// is no such row is a binary change, a line removed, or a line added that is neither a whole measured row ([`ledger::problems`],
+// the check every written row passes) nor part of the opening of a new month file ([`folder::head`]).
 fn unlogged(f: &Touched) -> Option<String> {
     if f.binary {
         return Some("a binary change".to_owned());
@@ -260,9 +253,9 @@ pub(super) fn out_of_scope(
         .collect()
 }
 
-// [`out_of_scope`], each refusal with the path it refuses (485 T31: a ruling's waiver is by path); `regenerated` says whether
-// another ident's `refs.json` is, at the commit, what `make process-refs` writes there ([`regenerated`]), and `session` whether the
-// commit is a session's, its own paperwork ([`session_record`]) passed over (490 T79).
+// [`out_of_scope`], each refusal with the path it refuses, since a ruling's waiver is by path. `regenerated` says whether another
+// ident's `refs.json` is, at the commit, what `make process-refs` writes there ([`regenerated`]); `session` whether the commit is a
+// session's, its own paperwork ([`session_record`]) passed over.
 fn out_of_scope_at(
     diff: &str,
     scope: &Scope,
@@ -299,7 +292,7 @@ fn out_of_scope_at(
             why.push((f.path.clone(), format!("{} is outside docs/process/{}/, cites no `PROCESS: {}`, is no test file of one that does, states no rule of it in an `Asserts` line and is not in its queue entry's files= - take the change out, or run it as a default task (the opening check's scope, plan D4)", f.path, scope.ident, scope.ident)));
             continue;
         }
-        // a `#!` line names what runs the file, so it is no comment (495 T66)
+        // a `#!` line names what runs the file, so it is no comment
         let form = opener(&f.path, &|| text_of(&f.path));
         let comment = form.filter(|_| !f.binary).is_some_and(|o| {
             f.added.iter().chain(&f.removed).all(|l| {
@@ -327,11 +320,10 @@ fn git(root: &Path, args: &[&str]) -> Option<String> {
         .then(|| String::from_utf8_lossy(&o.stdout).into_owned())
 }
 
-// Whether commit `subject` carries task `task` of feature `number`: it opens `<number> <task>` and no digit or letter follows
-// (`483 T59: ...`, `483 T59 (fix round 1): ...`; never `483 T590`), and it is no session's commit ABOUT the task (490 T56): its
-// possessive (`490 T01's pre-brief format runs ...`, 72a9aae008, whose review-ledger rows refused T01's close-out) or its filing
-// (`490 T01 filed from ...`; a `file-staged: ...` subject opens with no task). Any other form is read, so an odd one is refused,
-// never passed unread; a hand-in is read from its ref whatever its subject says ([`own_commits`]).
+// Whether commit `subject` carries task `task` of feature `number`: it opens `<number> <task>`, no digit or letter following (`483
+// T59: ...` or `483 T59 (fix round 1): ...`, never `483 T590`), and it is no session's commit about the task, told by the task's
+// possessive (`490 T01's format runs ...`) or its filing (`490 T01 filed from ...`). Any other form is read, so an odd one may be
+// refused but is never passed unread. A hand-in is read from its ref whatever its subject says ([`own_commits`]).
 pub(super) fn carries(subject: &str, number: &str, task: &str) -> bool {
     subject
         .strip_prefix(&format!("{number} {task}"))
@@ -343,18 +335,17 @@ pub(super) fn carries(subject: &str, number: &str, task: &str) -> bool {
         })
 }
 
-// The branches a task's work leaves from and lands on: a hand-in ref's own commits are those none of them holds (485 T29).
+// The branches a task's work leaves from and lands on: a hand-in ref's own commits are those none of them holds.
 const INTEGRATION: [&str; 3] = [
     "refs/heads/staging",
     "refs/heads/develop",
     "refs/remotes/origin/main",
 ];
 
-// The task's own commits on the hand-in ref at `commit` (485 T29, ask:t24-procedure-close's tooling fix (a)): every commit but a
-// merge reachable from it and from none of `tips`, the [`INTEGRATION`] branches the repository has - the diff from where it left
-// them, never its tip against its first parent, which for a task branch standing at its handout's base (485 T24's, a `take main`
-// merge) is another lane's merged work. With no tip, the commit itself alone (`--no-walk`), a merge none; the refusal where git
-// fails.
+// The task's own commits on the hand-in ref at `commit`: every commit but a merge that is reachable from it and from none of
+// `tips`, the [`INTEGRATION`] branches the repository has. Reading the tip against its first parent instead would be wrong for a
+// task branch that stands at a merge of the main line, whose diff is other tasks' work. With no tip, the commit itself alone
+// (`--no-walk`), and nothing where it is a merge; the refusal where git fails.
 fn own_commits(root: &Path, commit: &str, tips: &[&str]) -> Result<Vec<String>, String> {
     let mut args = vec!["rev-list", "--no-merges", commit];
     if tips.is_empty() {
@@ -367,8 +358,8 @@ fn own_commits(root: &Path, commit: &str, tips: &[&str]) -> Result<Vec<String>, 
     Ok(out.lines().map(str::to_owned).collect())
 }
 
-// The commits carrying `<number> <task>` under `root`: its hand-in refs' own ([`own_commits`]) and every commit but a merge on
-// any ref whose subject [`carries`] it, each once; the refusal where a read fails (462 T650's rule: never read as none).
+// The commits carrying `<number> <task>` under `root`: its hand-in refs' own ([`own_commits`]) and every commit but a merge on any
+// ref whose subject [`carries`] it, each once. A read that fails is a refusal, never an empty list.
 pub(in super::super) fn commits_of(
     root: &Path,
     number: &str,
@@ -378,8 +369,8 @@ pub(in super::super) fn commits_of(
     Ok(read.into_iter().map(|(c, _)| c).collect())
 }
 
-// [`commits_of`], each with whether it is a session's (490 T79): read by its subject, no hand-in ref standing for it and no
-// [`HAND_IN_MARK`] among its message's trailers.
+// [`commits_of`], each with whether it is a session's: read by its subject, no hand-in ref standing for it and no [`HAND_IN_MARK`]
+// among its message's trailers.
 fn read_commits(root: &Path, number: &str, task: &str) -> Result<Vec<(String, bool)>, String> {
     let name = format!("{number}-{task}");
     // both reads are `git for-each-ref` in `root`, so one fails where the other does: their refusals share one give-back
@@ -432,8 +423,9 @@ fn listed(dir: &Path, task: &str) -> Vec<String> {
         .collect()
 }
 
-// The `tasks.md` of each successor the spec of the feature directory named `feature` names, by its path in the tree `root`: a
-// conversion's hand-in files its close-out there where the feature is at its task cap (500 T62), a record as its own `tasks.md` is.
+// The `tasks.md` of each successor that the spec of the feature directory named `feature` names, by its path in the tree `root`:
+// where the feature is at its task cap, a conversion's hand-in files its close-out task there, so that file is a record of it as
+// the feature's own `tasks.md` is.
 fn successors(root: &Path, feature: &str) -> Vec<String> {
     let number = feature.split('-').next().unwrap_or_default();
     let homes = l7r_records::procedure::close_out::homes(root, number);
@@ -488,10 +480,10 @@ impl Work<'_> {
     }
 }
 
-// THE SCOPE AT THE HAND-IN (495 T60): the files out of `task`'s scope, each its refusal, where its work changes `base` into `work` (the
-// tree the hand-in is about to commit) under `root`, `dir` its feature directory; those `waived` names left out, as the close-out's
-// `RULED=` leaves them. Another ident's `refs.json` is not regenerated again: the hand-in writes each one the work touches into its commit
-// (`land`'s `hand_in/generated.rs`), and the close-out still compares it.
+// The files out of `task`'s scope, each its refusal, where its work changes `base` into `work` (the tree the hand-in is about to
+// commit) under `root`, `dir` its feature directory; those `waived` names left out, as the close-out's `RULED=` leaves them out.
+// Another ident's `refs.json` is not checked here: the hand-in writes each one the work touches into its commit (the `land_hand_in`
+// crate's `hand_in/generated.rs`), and the close-out still compares it.
 pub(super) fn at_hand_in(
     root: &Path,
     dir: &Path,
@@ -525,8 +517,8 @@ pub(super) fn refusals(root: &Path, dir: &Path, task: &str, ident: &str) -> Vec<
     waived_refusals(root, dir, task, ident, &|_| false).0
 }
 
-// [`refusals`], a file `waived` names (485 T31: a round arbiter's accept, `RULED=`) left out: (the refusals, the paths waived,
-// sorted, each once).
+// [`refusals`], the files `waived` names (a round arbiter's accept, `RULED=`) left out: (the refusals, the paths waived, sorted,
+// each once).
 pub(super) fn waived_refusals(
     root: &Path,
     dir: &Path,
@@ -579,11 +571,11 @@ pub(super) fn waived_refusals(
     (why, gone)
 }
 
-// THE OTHER IDENTS' `refs.json` AS REGENERATED (485 T89): of each other ident's `refs.json` `diff` (commit `commit`'s) touches,
-// those whose bytes at the commit are what `make process-refs IDENT=<OTHER>` writes - the tree's own `scripts/gates/l7r-gate.sh
-// check process-idents --refs <OTHER> <checkout>` run in a clean detached checkout of the commit under the common git directory,
-// removed after. None where nothing is touched (no checkout made), or the checkout cannot be made; a run that fails admits nothing.
-// WHY a checkout: the regeneration reads the whole tree at the commit, and the plan crate builds on no `checks` (which builds on it).
+// The other idents' `refs.json` files that `diff` (commit `commit`'s) touches and whose bytes at the commit are what `make
+// process-refs IDENT=<OTHER>` writes. The check runs the tree's own `scripts/gates/l7r-gate.sh check process-idents --refs <OTHER>
+// <checkout>` in a clean detached checkout of the commit, made under the git common directory and removed after, because the
+// regeneration reads the whole tree at the commit and the plan crate cannot build on the checks, which build on it. None where
+// nothing is touched (no checkout is made) or the checkout cannot be made; a run that fails admits nothing.
 fn regenerated(root: &Path, commit: &str, diff: &str, scope: &Scope) -> Option<Vec<String>> {
     let touched: Vec<(String, String, Vec<String>)> = files_of(diff)
         .into_iter()
@@ -618,14 +610,15 @@ fn regenerated(root: &Path, commit: &str, diff: &str, scope: &Scope) -> Option<V
                         now == stood || later(root, commit, path, removed, &stood, &now)
                     })
                 });
-            // each ident is asked of the commit as it stands: what this one's run wrote, other idents' lists too, put back
+            // each ident is asked of the commit as it stands, so whatever this one's run wrote, other idents' lists too, is put
+            // back
             let _ = git(&aside, &["checkout", "-q", "--", "."]);
             same
         })
         .map(|(_, path, _)| path)
         .collect();
     let _ = git(root, &["worktree", "remove", "--force", &place]);
-    // and what a command built in it, under its name in the build cache (494 T70, as the land crate's `scratch_tree.rs`)
+    // a command run in the checkout may have built into the build cache, in a directory named for the checkout: that is removed too
     let built = l7r_base::tool::gate_binary_in(&aside.join("scripts/gates/l7r-gate.sh"), None);
     if let Some(target) = built.as_deref().and_then(|b| b.ancestors().nth(2)) {
         let _ = std::fs::remove_dir_all(target);
@@ -633,7 +626,7 @@ fn regenerated(root: &Path, commit: &str, diff: &str, scope: &Scope) -> Option<V
     Some(same)
 }
 
-// The text of `refs`, a `refs.json`, as its writer lays it out (`checks`' `process_idents/refs.rs`'s `text`).
+// The text of `refs`, a `refs.json`, as its writer lays it out (`text` in the `process_checks` crate's `process_idents/refs.rs`).
 fn laid_out(refs: &serde_json::Value) -> String {
     serde_json::to_string_pretty(refs).unwrap_or_default() + "\n"
 }
@@ -644,11 +637,10 @@ fn named_by(refs: &serde_json::Value) -> Vec<&str> {
     files.filter_map(serde_json::Value::as_str).collect()
 }
 
-// Whether `stood`, the `refs.json` at `path` in `commit`, is `now`, what the regeneration writes there, short of `named_by` lines
-// alone, each another ident's `refs.json` and none a line `commit` took out (`removed`), and a commit made on it since holds them
-// all (495 T50). WHY: 495 T46's hand-in wrote two lists before the new `refs.json` they were to name; `make file-staged` added each
-// line ten minutes later, and the close-out, reading the task's commit, refused them until an arbiter ruled. Any other difference
-// is a hand edit's.
+// Whether `stood`, the `refs.json` at `path` in `commit`, differs from `now`, what the regeneration writes there, by missing
+// `named_by` lines alone, each naming another ident's `refs.json` and none of them a line `commit` took out (`removed`), and a
+// commit made on it since holds them all. A hand-in that adds a new `refs.json` can write the lists that are to name it before it
+// stands, and the missing lines come with a later commit. Any other difference is a hand edit's.
 fn later(
     root: &Path,
     commit: &str,

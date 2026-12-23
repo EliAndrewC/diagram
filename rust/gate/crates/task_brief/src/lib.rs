@@ -1,4 +1,4 @@
-// A builder's brief, its queue, its run list and its hand-in (497 T92): see `Cargo.toml`.
+// A builder's brief, its queue, its run list and its hand-in: see `Cargo.toml`.
 
 pub mod builder_brief;
 pub mod builder_done;

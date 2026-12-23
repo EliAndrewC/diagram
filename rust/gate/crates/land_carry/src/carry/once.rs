@@ -1,14 +1,13 @@
-// A TASK'S BLOCK THE UNION LAID TWICE, LAID ONCE (477 T231): a block both sides of a conflicted `specs/*/tasks.md` hold and their
-// base lacks - a filing laid onto `develop`, which a tick made there carries, met by `staging`'s own copy - is laid twice by git's
-// `merge-file` itself: a side that archived the box before it reads as REPLACING that box's line by the filed one, the
-// `      research:` line under both shared, and git takes that beside the other side's addition as a clean change, outside any
-// conflict hunk [`super::keep_both`] reads (measured 2026-12-08: 8 of 10 such shapes doubled). After the union, a task id on two
-// task lines that neither side holds twice is this merge's doubling:
+// A task's block that a merge laid twice, laid once. Both sides of a conflicted `specs/*/tasks.md` can hold a block their base lacks:
+// a filing laid onto `develop`, met by `staging`'s own copy. Git's `merge-file` may then lay it twice by itself. A side that archived
+// the box before it reads as replacing that box's line by the filed one, since the `      research:` line under both is shared, and
+// git takes that beside the other side's addition as a clean change, outside any conflict hunk [`super::keep_both`] reads. So after the
+// merge by the carry's rules ([`super::tasks_union`]), a task id on two task lines that neither side holds twice is this merge's doubling:
 //
-// - its two blocks the same (the box's line and the lines under it): the first kept where it stands, the later dropped;
-// - different (one side ticked or edited its copy): STOPS - a choice between the sides, as two edits of one box are.
+// - its two blocks the same (the box's line and the lines under it): the first is kept where it stands, the later dropped;
+// - different (one side ticked or edited its copy): stops, a choice between the sides as two edits of one box are.
 //
-// An id a side already holds twice is not this merge's, and stands (spec-lint's check 7 and `taken_ids::introduced` name it).
+// An id a side already holds twice is not this merge's, and stands (spec-lint's check of taken ids and `taken_ids::introduced` name it).
 
 use std::collections::BTreeMap;
 

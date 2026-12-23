@@ -37,8 +37,7 @@ fn edits_are_counted_under_both_rules_and_recorded() {
     assert_eq!(got["About-only edits (owed before, not now)"], json!(1));
 }
 
-// Split from the test above (feature 449 T167, FR-008's tenth of a second: its seven replays took 205 ms): the replay written into a
-// record under its key, over the record's own history.
+// The replay written into a record under its key, over the record's own history; apart from the test above, whose replays are slow enough.
 #[test]
 fn a_replay_is_recorded_under_its_key_and_a_record_it_cannot_write_is_refused() {
     let root = record("depiction-record");

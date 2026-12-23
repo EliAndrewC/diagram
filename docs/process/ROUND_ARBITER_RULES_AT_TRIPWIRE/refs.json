@@ -258,6 +258,10 @@
   "names": [
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-09-12.md"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "specs/503-top-level-tidy/rulings-2026-10-04.md"
     },
     {
@@ -367,6 +371,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "494 T75"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+      "name": "503 T43"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",

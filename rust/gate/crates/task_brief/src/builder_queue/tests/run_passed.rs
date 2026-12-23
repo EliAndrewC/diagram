@@ -1,7 +1,6 @@
-// 494 T67, red first: on 2026-12-19 07:16Z to 07:30Z the lane's runner filled five trees from places 2, 5, 6 and 53 of the run
-// list while place 1, 494 T62, stood unoffered, its line naming as evidence a path a held tree edits; `make builder-next` printed
-// the pick alone and `make pool-run` the bare list. Each now names every listed task ranked above the pick and passed over, with
-// its reason in one clause: the held tree, the path and that rewording the line frees it.
+// `make builder-next` and `make pool-run` name every task of the run list ranked above the pick and passed over, with its reason in one
+// clause (here the held tree, the path, and that rewording the line frees it), so that a task at the head of the list is not left
+// unoffered with nothing said of why.
 
 use l7r_gate_core::ci::fixtures::put;
 
@@ -52,7 +51,7 @@ fn a_listed_task_passed_over_above_the_pick_is_named_with_why() {
     assert!(!said.contains("passed over on the run list"), "{said}");
 }
 
-// 501 T62: with no run list, the priority's tasks left out of the offers named the same way, a pick standing.
+// With no run list, the priority's tasks left out of the offers are named the same way, a pick standing.
 // Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn a_prioritized_task_left_out_is_named_with_why_beside_the_pick() {

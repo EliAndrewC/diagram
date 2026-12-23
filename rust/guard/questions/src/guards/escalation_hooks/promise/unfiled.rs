@@ -1,22 +1,21 @@
-// A TURN ENDED ON FILINGS NOT FILED (494 T51; the GM 2026-12-19: "I keep seeing you say you need to wait to file things"): the
-// coordinating session's Stop is held while its tree holds commits `staging` lacks, or tracked edits of the files it keeps
-// (`l7r_lane::coordinator`), and no filing runs. A filing waits on nothing, so the block names the `make file-staged` to run; a line
-// of the final message that STARTS `UNFILED_OK: <reason>`, two words or more, recorded, is the escape.
+// A TURN ENDED ON FILINGS NOT FILED: the coordinating session's Stop is held while its tree holds commits `staging` lacks, or tracked
+// edits of the files it keeps (`l7r_lane::coordinator`), and no filing runs. A filing waits on nothing, yet a session tends to put it
+// off, so the block names the `make file-staged` to run; a line of the final message that STARTS `UNFILED_OK: <reason>`, two words or
+// more, recorded, is the escape.
 //
-// WHAT IS UNFILED: a commit of `HEAD` whose change `staging` lacks (git's patch id, or by content, [`held`], 499 T82, so one replayed
-// onto `staging` beside other boxes is filed), merges aside; and a changed tracked file `make file-staged` would commit as the
-// coordinator's. Another file's edit is an agent's draft, which the filing leaves where it stands. A TREE LEFT BEHIND (499 T82): with
-// none of those, a tree whose own commits `staging` holds but whose HEAD lacks `staging`'s tip - a filing that could not move it - is
-// held too where uncommitted files stop its checkout (`l7r_lane::behind`), naming them and the `make file-staged FILES=` that files
-// them. WHAT PASSES:
+// WHAT IS UNFILED: a commit of `HEAD` whose change `staging` lacks (git's patch id, or by content, [`held`], so one replayed onto
+// `staging` beside other boxes is filed), merges aside; and a changed tracked file `make file-staged` would commit as the
+// coordinator's. Another file's edit is an agent's draft, which the filing leaves where it stands. A TREE LEFT BEHIND: with none of
+// those, a tree whose own commits `staging` holds but whose HEAD lacks `staging`'s tip - a filing that could not move it - is held
+// too where uncommitted files stop its checkout (`l7r_lane::behind`), naming them and the `make file-staged FILES=` that files them.
+// WHAT PASSES:
 // - a commit a filing HELD BACK, whose directory owes its FAITHFUL or its closing: the filing keeps the tree's place in [`KEPT`]
-//   (`land`'s `file_staged/kept_ref.rs`), so what that ref holds has been through a filing;
+//   (`rust/gate/crates/land_filing/src/file_staged/kept_ref.rs`), so what that ref holds has been through a filing;
 // - a FILING RUNNING: a background shell of one of [`FILERS`], or another process holding the tree's commit lock ([`LOCK`]);
 // - what a running AGENT THAT COMMITS THERE ([`AGENTS`]) writes, its own to file at its end ([`Agent::owns`]): its feature's
 //   directory and the records, or a verdict-apply's decision directories - never the coordinator's own work beside it.
 // The coordinator's tree is the layout's, judged wherever in the repository the session stands as its turn ends (a `cd` switches
 // nothing off), in the develop branch layout and while filings go to `staging`.
-// GUARD_EDIT_OK: feature 494 T51 - a Stop on unfiled filings held
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -44,8 +43,8 @@ use l7r_lane::tiers;
 const FILERS: [&str; 4] = ["file-staged", "task-add", "task-withdraw", "tick"];
 // The agents that edit and commit in the coordinator's tree, each filing at its end.
 const AGENTS: [&str; 4] = ["spec-cycle", "spec-amend", "tier-cycle", "verdict-apply"];
-// The tree's place beside a filing that held a directory back (`land`'s `kept_ref::REF`), and the tree's commit lock (`reviews`'
-// `clone_lock::NAME`): the guard reaches neither crate.
+// The tree's place beside a filing that held a directory back (`land_filing`'s `kept_ref::REF`), and the tree's commit lock
+// (`reviews`' `clone_lock::NAME`): written out here because the guard reaches neither crate.
 const KEPT: &str = "refs/worktree/l7r-file-staged-kept";
 const LOCK: &str = "l7r-clone-commit.lock";
 
@@ -101,7 +100,7 @@ fn locked(tree: &Path) -> bool {
     let own = git_stdout(tree, &["rev-parse", "--absolute-git-dir"]);
     let taken = tool::flock_within(&Path::new(&own).join(LOCK), 0.0);
     if let Ok(Some(asked)) = &taken {
-        // let go by `flock -u`, not the close: a child another thread forks holds a copy of the descriptor (461 T14)
+        // let go by `flock -u`, not the close: a child another thread forks holds a copy of the descriptor
         let _ = tool::flock(asked, "-u");
     }
     matches!(taken, Ok(None))

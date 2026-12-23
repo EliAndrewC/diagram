@@ -1,45 +1,37 @@
-// A conflicted `specs/*/plan.md` merged BY SECTION (feature 451 T300), from its three whole sides - the carried commit's parent
-// (the base), the clone's, the builder's - never from the conflict's hunks. A section is a `### T<n>` heading line with everything
-// down to the next such line, KEYED BY ITS WHOLE HEADING LINE (451 T419), which is unique where a task id is not: a task's
-// `### T<n>`, `### T<n> Approach`, checklist, `part 2` and `part B` headings are sections of their own. What stands before the
-// first is the opening.
+// A conflicted `specs/*/plan.md` merged by section, from its three whole sides - the carried commit's parent (the base), the clone's, the
+// builder's - and never from the conflict's hunks. A section is a `### T<n>` heading line with everything down to the next such line. Its
+// key is its whole heading line, which is unique where a task id is not: a task's `### T<n>`, `### T<n> Approach`, checklist, `part 2` and
+// `part B` headings are sections of their own. What stands before the first is the opening.
 //
-// WHY: on 2026-11-26 most carries stopped on "a hunk both sides changed": a builder FILLS its task's stub and may REMOVE one (a
-// bundle's second section folded into the first), the clone meanwhile files other tasks' stubs or withdraws one, and the lines of
-// two stubs are near enough alike that the line merge sets one side's change against the other's addition (781644768b against
-// 1ceb830054's parent). The session resolved each by a script (`resolve3.py`, 2026-11-26), whose rule this is, its two silences
-// made stops. WHY BY HEADING (451 T419): keyed by task, a task whose sections stood in two places on any side stopped the carry,
-// and on 2026-11-27 two did - T355's on the clone's side and T308's on its commit's PARENT, which no later edit can fix - because
-// the session had appended three `part B` sections at the plan's end after a round arbiter's ruling. It resolved both by hand
-// (`resolve-heads.py`, kept at `/home/agent/.claude/jobs/c6fd72d1/tmp/`), whose rule this is.
+// A line merge will not do: a builder fills its task's stub and may remove one, the clone meanwhile files other tasks' stubs or withdraws
+// one, and the lines of two stubs are so alike that the line merge sets one side's change against the other's addition. A key of the task
+// alone will not do either: a task's sections can stand in two places of a plan.
 //
-// THE RULE, each section judged against the base with surrounding blank space ignored: the clone's order is kept; a section only
-// one side changed is that side's; one the builder removed is dropped and one the clone removed stays out, where the other side
-// left it alone; a section only the builder has is placed after the last section of its own task (at the end, for a task the
-// clone has none of). Then each task's sections are put together where its first stands, in their order: its heading, its
-// Approach, its performance checklist, then each `part <n>`'s the same way, then its `part B` ones - each kind in the order the
-// merge left it. It STOPS, saying which, where both sides changed one section differently, where each side added the same heading
-// differently, where both replaced one section with different headings (a stub filled on both sides), where one side removed a
-// section the other changed (but one that side ARCHIVED leaves the plan, the other's words carried into its archive part:
-// [`merged_with`], 477 T501), where both changed the opening's words (a split plan's parts list and markers, which both sides
-// change as they roll over and tick, merged as sets: [`opening`], 477 T427), or where a side holds one heading over two different texts.
+// The rule, each section judged against the base with surrounding blank space ignored: the clone's order is kept; a section only one side
+// changed is that side's; one the builder removed is dropped and one the clone removed stays out, where the other side left it alone; a
+// section only the builder has is placed after the last section of its own task (at the end, for a task the clone has none of). Then each
+// task's sections are put together where its first stands, in the order [`rank`] gives.
 //
-// A REPEATED SECTION IS ONE (502 T56): a section a text holds again under the same heading, its words the same (its markers and the
-// blank space around them aside), is read as its first copy, on any side and in an archive part, so the merge writes it once. A
-// repeated copy's marker that no text before it holds goes to the text before it, as a dropped section's does. WHY: on 2026-12-22
-// crossed filings (502 T46) left 502 T44's stub eleven times, the same bytes, in develop's plan.md and the merge base's, and the
-// stop on a doubled heading alone kept check-3588, green after 58.9 min, off develop until the arbiter's ruling ask:promote-3588.
+// It stops, saying which, where:
 //
-// ARCHIVE MARKERS ARE THE CLONE'S (461 T74): a landing's archive step moves finished sections to plan-done.md and writes a
-// `<!-- plan-archive: ... -->` line where they stood, on the TAIL of the section before them - often a hand-in's stub. Each
-// text is judged by its words, its markers aside; a section whose words only the builder changed takes the builder's words
-// and the clone's tail (its blank lines and markers); a section the builder removed hands the clone's markers in it to the
-// text before it. A section the clone archived and the builder left alone is dropped by the rule above, and one the builder
-// changed still stops. It stops where the clone's markers stand among a section's words, where the builder's are taken.
-// WHY: on 2026-11-28 the carry stopped five times on "both sides changed" a stub the builder filled and a landing had put a
-// marker on (461 T69, T22, T56/T64, T71), and stopped the lane's batch 461-1 at T71 (e26824a7a8); the session resolved each by
-// hand, keeping the clone's markers and the builder's filled stub. Merged by this rule, that case differs from the session's
-// hand resolution (d28a49d733) by two blank lines.
+// - both sides changed one section differently, or each side added the same heading differently;
+// - both replaced one section with different headings (a stub filled on both sides);
+// - one side removed a section the other changed. But one that side archived leaves the plan, and the other's words are carried into its
+//   archive part ([`merged_with`]);
+// - both changed the opening's words. The parts list and archive markers of a split plan, which both sides change as they roll over and
+//   tick, are merged as sets ([`opening`]);
+// - a side holds one heading over two different texts.
+//
+// A repeated section is one. Crossed filings can leave a section several times in a plan, in the merge base too, so a section a text
+// holds again under the same heading with the same words (its markers and the blank space around them aside) is read as its first copy, on
+// any side and in an archive part, and the merge writes it once. A repeated copy's marker that no text before it holds goes to the text
+// before it, as a dropped section's does.
+//
+// Archive markers are the clone's. A landing's archive step moves finished sections out of the plan and writes a
+// `<!-- plan-archive: ... -->` line where they stood, on the tail of the section before them, which is often a stub that a hand-in has
+// filled. So that this does not read as both sides changing the stub, each text is judged by its words, its markers aside. A section
+// whose words only the builder changed takes the builder's words and the clone's tail (its blank lines and markers), and stops where the
+// clone's markers stand among its words. A section the builder removed hands the clone's markers in it to the text before it.
 
 // The digits of the task a plan heading `### T<n> ...` names: a bundle's first.
 fn section_id(line: &str) -> Option<&str> {
@@ -53,8 +45,8 @@ fn section_id(line: &str) -> Option<&str> {
 // A section: its heading line (the key, its line end aside) and its text.
 type Section = (String, String);
 
-// A plan as its opening and its sections in order, a section repeated under its heading read once - or the heading it holds over
-// two different texts (the module's doc, A REPEATED SECTION IS ONE).
+// A plan as its opening and its sections in order, a section repeated under its heading read once; or the heading it holds over two
+// different texts.
 fn split(text: &str) -> Result<(String, Vec<Section>), String> {
     let (opening, every) = known::loose(text);
     let mut sections: Vec<Section> = Vec::new();
@@ -96,10 +88,9 @@ fn named(head: &str) -> String {
     }
 }
 
-// Where a section stands among its task's: `part B` ones last, then by part (the first part 0), then heading, Approach,
-// performance checklist (the session's order, `resolve-heads.py`) - or none, for a heading of another kind (a `Decisions`, a
-// `notes`), which keeps its place after the section before it: older plans write those after their Approach, and a carry
-// reorders no tidy plan (measured 2026-11-27 over every `specs/*/plan.md`).
+// Where a section stands among its task's: `part B` ones last, then by part (the first part 0), then heading, Approach, performance
+// checklist. None for a heading of another kind (a `Decisions`, a `notes`), which keeps its place after the section before it: older
+// plans write those after their Approach, and a plan already in its own order is not reordered.
 fn rank(head: &str) -> Option<(bool, u32, u8)> {
     // past the list of ids, `T1` or `T1, T2`
     let mut rest = head.trim_start_matches("### ");
@@ -136,8 +127,8 @@ fn same(a: &str, b: &str) -> bool {
     a.trim() == b.trim()
 }
 
-// A landing's archive marker, `<!-- plan-archive: T<a> to T<b> moved to plan-done.md ... -->` (feature 375 FR-044): the line it
-// writes where it moved finished sections out, which stands on the tail of the section before them.
+// Whether a line is a landing's archive marker, `<!-- plan-archive: ... -->`: the line it writes where it moved finished sections out, on
+// the tail of the section before them.
 fn marker(line: &str) -> bool {
     line.trim_start().starts_with("<!-- plan-archive:")
 }
@@ -152,8 +143,8 @@ fn same_words(a: &str, b: &str) -> bool {
     same(&unmarked(a), &unmarked(b))
 }
 
-// The clone's TAIL of a section: its blank lines and archive markers after its last line of words - or the heading of a
-// section whose markers stand among its words, which no rule places in another side's text.
+// The clone's tail of a section: its blank lines and archive markers after its last line of words. An error naming the section's heading
+// where its markers stand among its words, since no rule places those in another side's text.
 fn tail<'a>(text: &'a str, head: &str) -> Result<&'a str, String> {
     let mut end = 0;
     let mut amid = false;
@@ -264,8 +255,8 @@ fn replaced_twice(base: &[Section], ours: &[Section], theirs: &[Section]) -> Opt
         })
 }
 
-// The plan of the three sides merged by section, or why it is left to a hand: [`merged_with`] where no side archived anything
-// (the rule's own tests; every merge asks [`merged_with`], 477 T501).
+// The plan of the three sides merged by section, or why it is left to a hand: [`merged_with`] where no side archived anything, for the
+// rule's own tests.
 #[cfg(test)]
 pub fn merged(base: &str, ours: &str, theirs: &str) -> Result<String, String> {
     merged_with(base, ours, theirs, &mut |_, _| Ok(false)).map(|(text, _)| text)
@@ -278,8 +269,8 @@ pub enum Whose {
     Builder,
 }
 
-// A side's open words of a section the other side archived (477 T501), owed to that section's archive part: its heading, the
-// base's text where the base held it, and the open side's text.
+// A side's open words of a section the other side archived, owed to that section's archive part: its heading, the base's text where the
+// base held it, and the open side's text.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Carried {
     pub head: String,
@@ -287,13 +278,12 @@ pub struct Carried {
     pub open: String,
 }
 
-// The plan of the three sides merged by section, asking `archived(side, heading)` whether `side` archived the section during the merge (its archive holds the
-// heading, the other side's does not) where the rule would otherwise stop on a section one side removed and the other changed or
-// added (477 T501): there the ARCHIVED SECTION WINS - it leaves the merged plan, the open side's archive markers in it handed to
-// the text before it - and the open side's text is returned beside the plan, to be carried into its archive part
-// ([`archived::into_part`]). WHY: on 2026-12-13 `develop` ticked 477 T457 and 483 T58 at promotion, `origin/main` held their
-// sections open with a builder's change, and every handout's merge of main onto develop stopped here ("the builder changed the
-// section ..., which the clone removed") and froze landing; the GM: an archived section wins, and the merge never stops for a person.
+// The plan of the three sides merged by section. Where the rule would otherwise stop on a section one side removed and the other changed
+// or added, it asks `archived(side, heading)` whether `side` archived the section during the merge (its archive holds more copies of the
+// heading than the other side's). There the archived section wins: it leaves the merged plan, the open side's archive markers in it handed
+// to the text before it where that side is the clone, and the open side's text is returned beside the plan, to be carried into its archive
+// part ([`archived::into_part`]). A tick on one branch while another holds the section open is ordinary, and a stop on it would hold every
+// merge of the two until a person settled it.
 #[expect(
     clippy::too_many_lines,
     reason = "one walk of the three sides' sections, each section's rule and the archived one's carry read in place (477 T501)"
@@ -318,7 +308,7 @@ pub fn merged_with(
     let of = |sections: &[Section], head: &str| {
         sections.iter().find(|s| s.0 == head).map(|s| s.1.clone())
     };
-    // both sides changed it: a split plan's parts list and markers merged as sets, its other words one side's (477 T427)
+    // both sides changed it: a split plan's parts list and markers merged as sets, its other words one side's
     let one = chosen(&base_opening, &our_opening, &their_opening, "the opening")?;
     let Some(mut opening) =
         one.or_else(|| opening::merged(&base_opening, &our_opening, &their_opening))
@@ -333,7 +323,7 @@ pub fn merged_with(
     for (head, text) in &ours {
         let name = named(head);
         let was = of(&base, head);
-        // the builder archived it and the clone changed or added it: archived, the clone's words carried (477 T501)
+        // the builder archived it and the clone changed or added it: archived, the clone's words carried
         let lost = of(&theirs, head).is_none()
             && !was.as_ref().is_some_and(|w| same_words(text, w))
             && archived(Whose::Builder, head)?;
@@ -382,7 +372,7 @@ pub fn merged_with(
             continue;
         }
         let was = of(&base, head);
-        // the clone archived it and the builder changed or added it: archived, the builder's words carried (477 T501)
+        // the clone archived it and the builder changed or added it: archived, the builder's words carried
         if !was.as_ref().is_some_and(|w| same_words(text, w)) && archived(Whose::Clone, head)? {
             carried.push(Carried {
                 head: head.clone(),

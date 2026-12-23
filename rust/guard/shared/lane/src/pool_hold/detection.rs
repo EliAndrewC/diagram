@@ -1,13 +1,10 @@
-// A GAP FOUND BY HAND IS WORKED AT ONCE (477 T626; the GM 2026-12-16, 477 request.md 'a gap found by hand': "And then that task
-// gets, like, immediately worked, or at least immediately added to the queue of tasks that we are actively working now?"): a task
-// `make task-add DETECTION=1` files - its box tagged `[detection]`, by the session or by a builder - is held by no filing hold
-// ([`detected`] in place of [`super::hold_filed_as`]): not the pause's, not `make pool-hold FILINGS=on`'s, not the run list's end.
-// Under a run list it joins the list at once, after the names `make prioritize` put at its head and before every other; with
-// none the scheduling policy ranks it first after an owed repair (`builder_queue::policy`'s detection class). Its filing time is
-// recorded in [`FILE`] in the git common directory, which `make lane` reads for each open detection task's age ([`filed`]).
-// WHY: on 2026-12-16 477 T597, T606, T611, T613, T614, T617 and T625 were each put first by hand, several held as filed or ranked
-// behind the stall they detect.
-// GUARD_EDIT_OK: feature 477 T626 - adding an operation, a [detection] filing held by no filing hold, its time recorded
+// A gap found by hand is worked at once: a task `make task-add DETECTION=1` files - its box tagged `[detection]`, by the session or
+// by a builder - is held by no filing hold ([`detected`] in place of [`super::hold_filed_as`]): not the pause's, not `make
+// pool-hold FILINGS=on`'s, not the run list's end. Held or ranked as any filing, it would stand behind the very stall it detects.
+// Under a run list it joins the list at once, after the names `make prioritize` put at its head and the detection tasks before it,
+// ahead of every other; with none the scheduling policy ranks it first after an owed repair and the prioritized names
+// (`builder_queue::policy`'s detection class). Its filing time is recorded in [`FILE`] in the git common directory, which `make
+// lane` reads for each open detection task's age ([`filed`]).
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -33,8 +30,9 @@ pub fn filed(common: &Path) -> BTreeMap<String, String> {
 
 // PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind
 // The detection task `name` (`477 T626`) of the kind `kind` (its tag's word, none for no tag), filed at `utc`: its time recorded
-// (a name filed before keeps its first), and under a run list it joins the list after its prioritized head and the detection tasks filed before it - its kind and that
-// kind's follow depth recorded, `run-follow-depth`'s for no kind (490 T66) - never held. Its line for the filing's reply.
+// (a name filed before keeps its first), and under a run list it joins the list after its prioritized head and the detection tasks
+// filed before it - its kind and that kind's follow depth recorded, `run-follow-depth`'s for no kind - never held. Its line for the
+// filing's reply.
 //
 // # Errors
 // The record's or the hold file's path and the write's error, where it cannot be written.
@@ -72,7 +70,7 @@ pub fn detected(
             .count();
         r.tasks.insert(at, name.to_owned());
         let k = kind.and_then(|w| l7r_base::change_kind::KINDS.iter().find(|k| k.word == w));
-        // 490 T66: no kind takes run-follow-depth (the decision's default 2), as `make pool-run` gives a listed task of none
+        // no kind takes `run-follow-depth`, as `make pool-run` gives a listed task of none
         let depth = match k {
             Some(k) => k.follow_depth,
             None => crate::tiers::whole(common, crate::tiers::RUN_FOLLOW_DEPTH)?,

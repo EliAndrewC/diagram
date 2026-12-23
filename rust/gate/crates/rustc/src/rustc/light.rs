@@ -5,7 +5,7 @@
 
 use std::path::{Path, PathBuf};
 
-use super::{comments, fn_length, nice, slot, start};
+use super::{comments, fn_length, nice, phase, slot, start};
 use crate::Reply;
 
 // The answer of a step that runs no check and needs neither a lock nor a world, `tree` naming the tree asked of: whether a delta is
@@ -14,10 +14,10 @@ use crate::Reply;
 // light tree's [`refusal`]. None: the step goes on.
 pub(super) fn unbuilt(tree: &dyn Fn() -> PathBuf, cmd: &str, args: &[String]) -> Option<Reply> {
     match cmd {
-        comments::STEP => Some(comments::run(&tree(), args)),
+        comments::STEP => Some(phase::asked(&tree(), cmd, |t| comments::run(t, args))),
         fn_length::STEP => Some(fn_length::run(&tree(), args)),
         slot::critical::STEP => Some(slot::critical::answer(&tree())),
-        start::STEP => Some(start::run(&tree(), args)),
+        start::STEP => Some(phase::asked(&tree(), cmd, |t| start::run(t, args))),
         nice::STEP => Some(nice::answer(&l7r_base::env::Rooted::process(tree()), args)),
         _ => refusal(&tree(), cmd),
     }

@@ -1,11 +1,10 @@
-// A size edit never changes a claim (feature 451 T184; the GM 2026-11-23, request.md "the convergence talk": *"no edit to
-// maintain entry size should ever be substantive"*). The 2026-11-23 cuts of 0009 and 0059 under the cap (cce80ca436)
-// dropped a quantifier, a body's restatement of its source and a source's term; a page over its limit is split, never cut.
+// A size edit never changes a claim. Words cut to bring a page under its cap take claims with them - a quantifier, a source's term, a
+// body's restatement of its source - so a page over its limit is split, never cut.
 //
-// A SIZE EDIT is a change to a page whose prose (the one measure of the cap and `make question-sizes`, 451 T238) was over its
-// limit before it, or that the words it removed would put back over it -the add-then-trim of one session included, which a test of "the page shrank" would miss. Of such an edit the
-// CLAIM-BEARING tokens of every block it changed must still stand: a number, a label, a quoted passage and a proper name
-// anywhere on the page or on a page it now links to (a split's new page), a negation or qualifier in the block itself (a
+// A SIZE EDIT is a change to a page whose prose (the one measure of the cap and `make question-sizes`) was over its limit before it, or
+// that the words it removed would put back over it. The second case takes in one session's own add-then-trim, which a test of "the page
+// shrank" would miss. Of such an edit the CLAIM-BEARING tokens of every block it changed must still stand: a number, a label, a quoted passage
+// and a proper name anywhere on the page or on a page it now links to (a split's new page), a negation or qualifier in the block itself (a
 // "not" or an "every" stands somewhere on any page, so page-wide it would excuse every cut).
 
 use std::collections::BTreeMap;

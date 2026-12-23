@@ -1,7 +1,7 @@
-// The hand-in's apply (461 T07, plan D3 steps 1-3, 5, 6), on scratch clones with a pool tree held as a handout leaves it: the work
-// applied onto the clone's HEAD and landed there as one commit; a conflict with the base refused naming its files and resumed after
-// the builder's resolution, the paths a rule resolves resolved at the resume; a first-pass refusal committing nothing, its rules'
-// list read back at the resume; and each way it refuses with nothing done.
+// The hand-in's apply, on scratch clones with a pool tree held as a handout leaves it: the work applied onto the clone's HEAD and
+// landed there as one commit; a conflict with the base refused naming its files and resumed after the builder's resolution, the
+// paths a rule resolves resolved at the resume; a first-pass refusal committing nothing, its rules' list read back at the resume;
+// and each way it refuses with nothing done.
 
 use std::path::{Path, PathBuf};
 
@@ -80,8 +80,8 @@ pub(super) fn pool(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     (dir, root, tree)
 }
 
-// The registry of `root`'s repository holding `held` and naming `root` the coordinator's tree (476 T33): the develop branch layout,
-// whose resolver never reads the old shape's fallback (the common directory's parent), deleted by step 11's R0.
+// The registry of `root`'s repository holding `held` and naming `root` the coordinator's tree, which the layout resolver reads
+// there and never from the common directory's parent.
 fn register(root: &Path, held: builder_pool::Tree) {
     builder_pool::write(&root.join(".git"), &[held]).unwrap();
     super::super::tests::layout::coordinator(root);
@@ -102,7 +102,7 @@ pub(super) fn handed_out(root: &Path, tree: &Path) {
     git(tree, &["checkout", "-q", "--detach", &head]);
 }
 
-// Phase 1's base, the clone's HEAD: these worlds' landings stand in the clone.
+// The clone's HEAD as the base: these worlds' hand-ins stand on it.
 const CLONE: Result<l7r_base::builder_pool::Base, String> = Ok(l7r_base::builder_pool::Base::Clone);
 
 // `make builder-done T=T01 F=9001` as a hand-in, run in the tree, the base by `knob`.
@@ -212,7 +212,7 @@ fn a_hand_in_that_conflicts_with_its_base_is_refused_naming_the_files_and_resume
     // resolved by hand: the resume resolves tasks.md by its rule and lands one commit on the base
     put(&tree, "rust/lib.rs", "fn both() {}\n");
     git(&tree, &["add", "--", "rust/lib.rs"]);
-    // a file written while resolving and never added is committed too: everything is staged first (T05)
+    // a file written while resolving and never added is committed too: everything is staged first
     put(&tree, "rust/extra.rs", "fn extra() {}\n");
     let resumed = handed(&tree, "clone", &clear);
     landed(&resumed);
@@ -287,8 +287,8 @@ fn a_resolution_that_drops_the_work_is_not_verified() {
 
 #[test]
 fn a_file_a_rule_resolved_back_to_the_base_s_text_stays_resolved_past_a_failed_end() {
-    // 461 T39 (built inside T07): docs/a.md's words rule merges it to the clone's own text, which the working tree then holds -
-    // unchanged against HEAD and not at the scratch commit's blob - so only the `.resolved` list tells it from a file missing
+    // docs/a.md's words rule merges it to the clone's own text, which the working tree then holds: unchanged against HEAD and not
+    // at the scratch commit's blob, so only the `.resolved` list tells it from a file missing
     let (_dir, root, tree) = pool("hand-in-ruled-past-not-verified");
     commit(&root, "a page", &[("docs/a.md", "one two three\n")]);
     handed_out(&root, &tree);
@@ -419,7 +419,7 @@ fn the_base_is_origin_main_after_a_fetch_where_the_knob_says_origin() {
 
 #[test]
 fn an_unset_knob_is_phase_two_s_base_origin_main() {
-    // 461 T22: the default flipped, so a hand-in with HAND_IN_BASE unset builds on origin/main, not on the clone's staged commit
+    // with the knob `hand-in-base` unset a hand-in builds on origin/main, not on the clone's staged commit
     lands_on_origin_main("hand-in-unset", "");
 }
 
@@ -502,8 +502,8 @@ fn a_git_step_that_fails_is_said_with_nothing_done() {
 
 #[test]
 fn a_git_step_that_fails_after_the_scratch_commit_puts_the_work_back_uncommitted() {
-    // a reference-transaction hook vetoes the scratch ref: without the undo the scratch commit stood on the tree's HEAD with no
-    // ref, and the next run found nothing to commit
+    // a reference-transaction hook vetoes the scratch ref: without the undo the scratch commit would stand on the tree's HEAD with
+    // no ref, and the next run would find nothing to commit
     let (_dir, root, tree) = pool("hand-in-ref-vetoed");
     let veto = "#!/bin/sh\n[ \"$1\" = prepared ] || exit 0\ngrep -q refs/l7r/hand-in/ || exit 0\necho vetoed >&2\nexit 1\n";
     let at = root.join(".git/hooks/reference-transaction");
@@ -538,7 +538,7 @@ fn the_knob_the_arguments_and_today_s_refusals_are_asked_first() {
         2,
         "the hand-in base (hand-in-base) is origin (origin/main after a fetch, phase 2, the default), clone",
     );
-    // 461 T133, plan D17 step 2: staged with no staging branch - refused where the base is found, naming the command that makes it
+    // staged with no staging branch: refused where the base is found, naming the command that makes it
     let staged = handed(&tree, "staged", &clear);
     nothing_done(
         &root,
@@ -546,7 +546,7 @@ fn the_knob_the_arguments_and_today_s_refusals_are_asked_first() {
         2,
         "hand-in: refused - nothing done: hand-in-base is staged and refs/heads/staging does not exist - make tiers-init in the clone makes it",
     );
-    // the arm in land.rs: the arguments checked as make builder-done checks them
+    // `cli`, which `land --hand-in` calls, checks its arguments as make builder-done checks them
     let usage = super::cli(&[], &tree, &crate::NoHold);
     nothing_done(
         &root,
@@ -554,7 +554,7 @@ fn the_knob_the_arguments_and_today_s_refusals_are_asked_first() {
         2,
         "usage: make builder-done T=<task(s)> F=<n> MSG=",
     );
-    // today's refusals (builder_done::unready): a guard file with no GUARD=
+    // the tree's own refusals (`Found::unready`): a guard file with no GUARD=
     put(&tree, "Makefile", "all:\n");
     let guard = handed(&tree, "clone", &clear);
     nothing_done(
@@ -593,7 +593,7 @@ fn a_resolution_added_with_its_markers_standing_is_refused() {
 
 #[test]
 fn the_records_a_clear_first_pass_writes_are_committed_with_the_work() {
-    // D4: the first pass writes its records into the tree uncommitted, so the hand-in's commit carries them with the work
+    // the first pass writes its records into the tree uncommitted, so the hand-in's commit carries them with the work
     let (_dir, root, tree) = pool("hand-in-records");
     put(&tree, "rust/held.rs", "fn held() {}\n");
     let records = |at: &Asked| {

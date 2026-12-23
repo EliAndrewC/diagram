@@ -45,6 +45,8 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
   reading to the `source-reader` agent, in the background: give it each claim verbatim with its
   pointer and it returns READ with a quote, SUMMARY-ONLY, CONTRADICTED or NOT-FOUND; the session then
   writes the entry from the quotes.
+<!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.passage_quoted -->
+<!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.gm_notes_excepted -->
 - **Quote what you cite** (GM 2026-09-06, `specs/194-quoted-footnotes-html-record/request.md`, "Feature 194 - the GM's request, verbatim (2026-09-06, via /goal)"). A citation is a FOOTNOTE at the assertion carrying the key, its link and the
   quoted passage(s) verbatim, one per assertion, several in a sentence that makes several; the
   quote is confirmed to be on the page by a SCRIPT (`make quote-verbatim`, feature 251: a model reads
@@ -53,7 +55,7 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
   relevant assertion has one, before the entry lands. A foreign-language passage is quoted in
   English translation, marked as one (GM 2026-09-07, `specs/202-quote-the-translation/request.md`, "The GM's request, verbatim (2026-09-07, session "Diagram html")" - the note names the language and the translator, the original follows the note as
   the checker's anchor). The one exception is the GM's own campaign notes, canon rather than
-  evidence (GM 2026-09-07, `docs/gm-rulings.md`, "Quote what you cite (2026-09-07)").
+  evidence (GM 2026-09-07, `specs/503-top-level-tidy/rulings-2026-09-07.md`, "Quote what you cite (2026-09-07)").
 - **The record is HTML**, hand-authored as one stem per question (`research/questions/NNNN-<heading id>.html`, how
   our maps draw it as its `.drawing.html`, each page's notes beside it; feature 303), tagged and grouped by
   `research/tags.json` and `research/contents.json`, and BUILT by `make record` into the site a reader opens (feature 301, GM 2026-10-01):
@@ -94,6 +96,8 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
   `research/`, where the sources are; the third-party works themselves are one click further out,
   never in the reader's face. A research heading is therefore written as the question a reader would
   ask from the map, and its anchor is stable.
+<!-- PROCESS: RECORD_PAGE_WRITTEN_FOR_READER.session_note_hidden -->
+<!-- PROCESS: RECORD_PAGE_WRITTEN_FOR_READER.history_not_told -->
 - **The entry itself is written for that reader** (GM 2026-09-07): a term they would not know is a
   glossary tooltip exactly as on the map (one glossary, `rust/gate/crates/research/src/glossary.rs`, derived into the
   site's `glossary.js` by `make record`); anything addressed to a session - `Grounds:`,
@@ -102,8 +106,9 @@ counts as a readable source, when a guess may be recorded, how a two-form findin
   it up in our version control history"*). The `record-format` agent checks all three on every
   question whose visible words changed (`make record-owed`, feature 311) beside `quote-check`, the
   mechanical shapes raised for it by `make record-prepass`. The sensibility in full: the research directory's `CLAUDE.md`, "Who the record is for".
+<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.accepted_limit_recorded -->
 - **Record a decision to ACCEPT a limitation, and the alternatives that were declined (REQUIRED)**
-  (GM 2026-08-17, `docs/gm-rulings.md`, "Record a decision to ACCEPT a limitation, and the alternatives that were declined (2026-08-17)"). The rule above covers a decision that produced a
+  (GM 2026-08-17, `specs/503-top-level-tidy/rulings-2026-08-17.md`, "Record a decision to ACCEPT a limitation, and the alternatives that were declined (2026-08-17)"). The rule above covers a decision that produced a
   rule; this covers the other kind - where we looked at something imperfect and deliberately chose
   to leave it. Undocumented, those are indistinguishable from bugs, and the next session "fixes"
   them. So write down **what was accepted, what it costs in observable terms, which alternatives were

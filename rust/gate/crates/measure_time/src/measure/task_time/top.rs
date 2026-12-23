@@ -25,8 +25,8 @@ pub(super) fn folded(l: &Ledger, pick: &dyn Fn(&Key, &str) -> bool) -> Vec<(Stri
         .filter(|(_, v)| v.min + v.block > 0.0)
         .collect();
     rows.sort_by(|a, b| {
-        (b.1.block + b.1.min)
-            .total_cmp(&(a.1.block + a.1.min))
+        (b.1.block.total_cmp(&a.1.block))
+            .then(b.1.min.total_cmp(&a.1.min))
             .then(a.0.cmp(&b.0))
     });
     rows

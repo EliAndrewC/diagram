@@ -1,4 +1,4 @@
-// The hour-range Stop rule (470 T123), on the words of 2026-12-05's ruling and the shapes beside them.
+// The hour-range Stop rule, on an estimate a session gave and the shapes beside it.
 
 use std::path::{Path, PathBuf};
 

@@ -211,12 +211,12 @@ highlights into questions ... I think that we need to come up with a different n
 - **An absence note opens with one sentence, kept in one place.** The note is written `no publicly readable source`
   followed by an HTML comment holding the search - its date and its terms - and then, visibly, what the search found; the
   page shows "Our research of publicly-available sources couldn't find anything conclusive:" in place of the marker, from
-  `record/absence.py`, the one line to change. What was found is a list where it is several things - a finding with its
+  `record/absence.rs`, the one line to change. What was found is a list where it is several things - a finding with its
   sources nested under it. (GM, 2026-09-29: *"Instead of 'no publicly available source' our standard wording should be 'Our research of publicly-available sources couldn't find anything conclusive:' ... the date we searched and what the web searches were is not information the human reader needs to see ... This is another case where a bulleted list would be clearer"*)
 
 ## 8. What does not change
 
-Every other rule of the record holds: every assertion footnoted with a quoted passage; the four labels, visible
+Every other rule of the record holds: every assertion footnoted with a quoted passage; the five labels, visible
 (a GUESS stays a GUESS, said where the claim stands); absence notes; every decision and the alternatives it declined (as the project's choice, the ruling itself in a comment); the
 map's rule in real feet; nothing addressed to a session outside an HTML comment; no history of the document in the
 document. Restyling moves and rewords the prose around those; it never drops a footnote, a label or a decision except

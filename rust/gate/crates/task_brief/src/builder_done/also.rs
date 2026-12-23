@@ -1,18 +1,16 @@
-// A TASK BUILT IN FULL UNDER ANOTHER TASK'S HAND-IN (468 T161): `make builder-done ALSO=<Tnn ...>`. WHY: 470 T122's builder
-// (7e34483491, handed in 2026-12-05 ~04:12Z) reopened and built 470 T115 in full, but the hand-in took only the held task, so
-// T115's box stood open with nothing naming it handed in, and `make builder-next` and the pool-idle Stop offered it on every turn
-// until T122 landed - a `SCHED_OK` each time. ALSO names each such task:
+// A task built in full under another task's hand-in: `make builder-done ALSO=<Tnn ...>`. A hand-in takes only the held tasks, so
+// without it nothing names the other task as handed in, and its open box is offered to builders again until this one lands. ALSO names
+// each such task in two places:
 //
-// 1. in the commit's message, a `Built here: T<n> - <what>` line ([`into_msg`]) - 451 T307's form, the one the ranking already
-//    reads off a hand-in's message (`l7r_queue::builder_queue::policy::on_main::inside`), so a hand-in on `staging`, `develop` or
-//    `origin/main` passes the task over as handed in, owed its landing or its tick;
-// 2. a done ref of its own on the hand-in's commit and the `done` line's `also` list (`Found::kept`), so the ranking's done refs
-//    (`Reads::refs`) pass it over before its carry too, at a hand-in base off `staging`; and the lane's hand-in line names it.
+// 1. in the commit's message, a `Built here: T<n> - <what>` line ([`into_msg`]), which the ranking reads off the messages on `staging`,
+//    `develop` and `origin/main` (`l7r_queue::builder_queue::policy::on_main`), so it passes the task over;
+// 2. in a done ref of its own on the hand-in's commit, by which the ranking passes the task over before its carry too, at a hand-in
+//    base off `staging`; the `done` line's `also` list names it as well.
 //
-// Its box is ticked by the hand-in, in the one commit, as the held tasks' are (486 T05, the land crate's `hand_in/own_tick.rs`).
+// Its box is ticked by the hand-in, in the one commit, as the held tasks' are.
 //
-// A TASK THE PLAN SECTION NAMES IS ONE TOO (494 T79): at review-tier `builder` the builder writes `Built here: T<n> - <what>` in its own
-// section and no `ALSO=`, so the hand-in adds each such task here itself ([`Found::builds`], asked by `hand_in/section_built.rs`).
+// A task the plan section names is one too: at review-tier `builder` the builder writes `Built here: T<n> - <what>` in their own
+// section and gives no `ALSO=`, so the hand-in adds each such task here itself ([`Found::builds`]).
 
 use l7r_queue::builder_queue::policy::on_main;
 
@@ -31,8 +29,8 @@ pub fn into_msg(msg: &str, also: &str) -> Result<String, String> {
     let named = written(msg);
     let mut lines = Vec::new();
     for word in crate::builder_tree::task_list(also) {
-        // 477 T161: a late note's lettered box (`T07a`) is a task id too, and (review f373 of lane-300) another feature's task
-        // `481:T22`, written so, as a fix-up spanning features names it - each read by the queue's one reading, the whole word
+        // a late note's lettered box (`T07a`) is a task id too, and so is another feature's task written `481:T22`, as a fix-up
+        // spanning features names it; each is read by the queue's one reading, which must take the whole word
         let id = on_main::task_at(&word).map(|(f, t)| on_main::written(f.as_deref(), &t));
         if id.as_deref() != Some(word.as_str()) {
             return Err(format!("builder-done: refused - ALSO names {word:?}, no task id: ALSO=\"T<n> [<feature>:T<n> ...]\", each a task this hand-in built in full\n"));
@@ -61,15 +59,15 @@ fn above(lines: &[String], body: &str) -> String {
 }
 
 impl Found {
-    // Each of `named` - a task and the task whose plan section says it was built there, both as a message writes them - built by this
+    // Each of `named` (a task, and the task whose plan section says it was built there, both as a message writes them) built by this
     // hand-in as `ALSO=` says: its `Built here:` line in the commit's message, its done ref, its place on the `done` line. One the
-    // message or the hold names already is left as it is. The line says no word of the section's own, which a reader of the message
-    // could take for the hand-in's (`filed as T<n>`, `hand_in/completes.rs`).
+    // message or the hold names already is left as it is. The line quotes nothing of the section's own words, which a reader of the
+    // message could take for the hand-in's (`filed as T<n>`).
     pub fn builds(&mut self, named: &[(String, String)]) {
         self.built(named, &|host| format!("as {host}'s plan section says"));
     }
 
-    // [`Found::builds`] of each conversion and the close-out task of this hand-in that closes it (500 T62).
+    // [`Found::builds`] of each conversion that this hand-in's close-out task closes.
     pub fn closes(&mut self, named: &[(String, String)]) {
         self.built(named, &|host| format!("its close-out is {host}"));
     }

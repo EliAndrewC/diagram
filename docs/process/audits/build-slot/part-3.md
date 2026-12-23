@@ -77,7 +77,7 @@ same, so 451 T41's rule stands and nothing is said. Price: the crates a command 
 Falsifier: such a command found, or cause B's builds no fewer in the next like reading.
 
 T66 adopted 2026-12-19 on ruling `ask:t65-t66-kept-tool-build` (451 T41's rule relaxed within a bound): in a builder's tree - on its
-`task/` branch, its HEAD a commit of `develop` - that edited a crate `l7r-rust` only builds on, the launcher runs that commit's kept
+`task/` branch, its HEAD a commit of `develop` (or of `staging` since 516 T26, [part-7.md](part-7.md)) - that edited a crate `l7r-rust` only builds on, the launcher runs that commit's kept
 `l7r-rust` (cause E of the record: 56 builds, 2,871 s, and 2,496 s of slot wait in 18.3 h). An edit of the rustc, core or tree crate or
 of the workspace's files builds the tree's own; so does `L7R_GATE_OWN_BUILD=1`, which the launcher's line and every refusal name. The
 price: a fault the edit puts into `l7r-rust` itself is first met on staging, unless a test of the crates reaches it. Falsifier: rows D

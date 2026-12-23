@@ -732,6 +732,10 @@
       "name": "477 T486"
     },
     {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/CLAUDE.md",
+      "name": "477 T486"
+    },
+    {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/answers-reader.md",
       "name": "468 T140"
     },
@@ -1388,10 +1392,6 @@
     {
       "file": "rust/guard/shared/lane/src/deliberate.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.deliberate_stop"
-    },
-    {
-      "file": "rust/guard/shared/lane/src/deliberate.rs",
-      "rule": "COORDINATOR_KEPT_AWAKE.pause_holds_wake"
     },
     {
       "file": "rust/guard/shared/lane/src/deliberate/tests.rs",

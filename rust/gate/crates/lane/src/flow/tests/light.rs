@@ -1,5 +1,5 @@
-// 497 T07: a light task listed beside a full Rust set is the runner's next pick, in a light tree made for it, and is held back by the
-// light count alone; at a light count of 0 the full Rust set ends the walk, as before the set.
+// A light task listed beside a full Rust set is the runner's next pick, in a light tree made for it, and is held back by the light count
+// alone; at a light count of 0 the full Rust set ends the walk.
 
 use l7r_base::builder_pool::{self, Tree};
 use l7r_queue::builder_queue::Verdict;
@@ -38,7 +38,7 @@ fn a_light_task_listed_beside_a_full_rust_set_is_the_runner_s_next_pick() {
     assert_eq!(picked(3).map(|(_, tree)| tree), Some(light("light3")));
 }
 
-// 497 T09: a light task turned back at its hand-in is the runner's next pick for a RUST tree, no longer for a light one.
+// A light task turned back at its hand-in is the runner's next pick for a RUST tree, no longer for a light one.
 #[test]
 fn a_light_task_turned_back_is_offered_to_the_rust_builders() {
     let w = World::new("flow-light-back");
@@ -67,8 +67,8 @@ fn a_light_task_turned_back_is_offered_to_the_rust_builders() {
     assert_eq!(picked(), Some((vec!["T09".to_owned()], false)));
 }
 
-// 497 T72: with the Rust set full, the runner's pick for a light tree is named with its plain brief, which its own set's ranking passes;
-// a pick below a task the runner holds back, its brief refused, carries the ground its brief is asked for.
+// With the Rust set full, the runner's pick for a light tree is named with its plain brief, which its own set's ranking passes; a pick
+// below a task the runner holds back, its brief refused, carries the ground its brief is asked for.
 #[test]
 fn the_runner_s_pick_below_a_refused_one_is_briefed_on_its_ground() {
     let w = World::new("flow-light-ground");

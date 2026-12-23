@@ -1,4 +1,6 @@
-// The record and review tooling's leaf pieces, each one implementation here and reached through a verb (feature 449 T81, slice 1): `hm_record.py`'s routing of an edit aimed at an assembled page (`record edit-route`, feature 258) and its listing of a question's fragments (`fragments_for`, asked in process by the entry-drift report since feature 449 T149, which retired `record fragments` and `scripts/record_door.py` with their last caller), `reviews/moves.py` (`record moved-only`, the Rust is `checks/moves.rs`), and `hm_house.py`'s `americanize` (`record americanize`, the Rust is the guard's).
+// The record's small tools, each reached through a verb: `record edit-route`, which routes an edit aimed at an assembled page to the
+// fragment it is built from; `record moved-only` (`checks/moves.rs` does the work); and `record americanize`, which puts the strings of a
+// JSON value in the guard's house style. The listing of a question's fragments, which the entry-drift report asks for, is here as well.
 
 use std::io::Read;
 use std::path::{Component, Path};
@@ -29,7 +31,7 @@ fn number_of(name: &str) -> Option<u64> {
     caught.get(1)?.as_str().parse().ok()
 }
 
-// `os.path.abspath`: `path` made absolute against `cwd` and normalized in its text alone, a symlink left as it stands.
+// The parts of `path` made absolute against `cwd` and normalized in its text alone, a symlink left as it stands.
 fn abspath(path: &str, cwd: &Path) -> Vec<String> {
     let mut parts = Vec::new();
     for part in cwd.join(path).components() {
@@ -44,7 +46,7 @@ fn abspath(path: &str, cwd: &Path) -> Vec<String> {
     parts
 }
 
-// `os.path.relpath(os.path.abspath(path), root)`.
+// `path` relative to `root`, both made absolute first; `.` where they are the same.
 fn relpath(path: &str, root: &str, cwd: &Path) -> String {
     let (to, from) = (abspath(path, cwd), abspath(root, cwd));
     let same = to.iter().zip(&from).take_while(|(a, b)| a == b).count();
@@ -57,7 +59,7 @@ fn relpath(path: &str, root: &str, cwd: &Path) -> String {
     }
 }
 
-// Where the fragments behind a built or assembled page are, or None if this path is not one.
+// The directory of the fragments behind a built or assembled page, or None where this path is not one.
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "the Python tests the suffix case-sensitively, and a page is named in lower case"
@@ -92,7 +94,7 @@ pub(super) fn page_dir_for(rel: &str) -> Option<String> {
     Some(root + QUESTIONS)
 }
 
-// A file's text as Python's text mode reads it, a line end of any kind a `\n`; None where it is not UTF-8.
+// A file's text with every kind of line end read as `\n`; None where it cannot be read or is not UTF-8.
 fn read_universal(path: &Path) -> Option<String> {
     let text = std::fs::read_to_string(path).ok()?;
     Some(if text.contains('\r') {
@@ -119,7 +121,8 @@ fn walk_holders(dir: &Path, needle: &str, found: &mut Vec<std::path::PathBuf>) {
     }
 }
 
-// Every fragment of this page whose text contains `needle`, as repository-relative paths: the build's own directories are not the record.
+// Every fragment under `page_dir` whose text contains `needle`, as paths relative to `root`. The site's own build directories are
+// passed over: they are not the record.
 fn fragments_holding(page_dir: &str, needle: &str, root: &str, cwd: &Path) -> Vec<String> {
     let mut found = Vec::new();
     walk_holders(&Path::new(root).join(page_dir), needle, &mut found);
@@ -131,7 +134,8 @@ fn fragments_holding(page_dir: &str, needle: &str, root: &str, cwd: &Path) -> Ve
     out
 }
 
-// The files a check should read for the questions `q` names: each page and its notes, nothing else. `q` names a question by its number or a page by its file name, comma- or space-separated.
+// The files a check should read for the questions `q` names: each page and its notes, nothing else. `q` names a question by its number or
+// a page by its file name, separated by commas or spaces.
 #[must_use]
 pub fn fragments_for(q: &str, root: &Path) -> Vec<String> {
     let here = root.join(RECORD).join(QUESTIONS);
@@ -172,7 +176,7 @@ pub fn fragments_for(q: &str, root: &Path) -> Vec<String> {
     out
 }
 
-// What rebuilds this assembled file: named in a refusal, because a refusal a session cannot act on costs the same round trip as none.
+// What rebuilds this assembled file. A refusal names it, because one that a session cannot act on costs a round trip for nothing.
 fn rebuild(rel: &str) -> &'static str {
     if rel.ends_with("glossary.json") {
         "make glossary"
@@ -185,7 +189,7 @@ fn refused(rule: &str, page: &str, dir: &str, message: &str) -> Value {
     json!({"verdict": "refuse", "rule": rule, "page": page, "dir": dir, "message": message})
 }
 
-// What Python's `str()` makes of a payload's field.
+// A payload's field as text: empty where it is absent, `None` for a null, its JSON for any other value that is no string.
 fn py_str(value: Option<&Value>) -> String {
     match value {
         None => String::new(),
@@ -195,7 +199,7 @@ fn py_str(value: Option<&Value>) -> String {
     }
 }
 
-// `{"verdict": "pass"}`, or a rewrite carrying the fragment, or a refusal carrying its message.
+// The verdict on an edit: `{"verdict": "pass"}`, a rewrite carrying the fragment, or a refusal carrying its message.
 pub(super) fn decide(tool: &str, input: &Value, root: &str, cwd: &Path) -> Value {
     let file_path = py_str(input.get("file_path"));
     if !matches!(tool, "Edit" | "Write") || file_path.is_empty() {
@@ -233,7 +237,7 @@ pub(super) fn decide(tool: &str, input: &Value, root: &str, cwd: &Path) -> Value
     ))
 }
 
-// The hook's rewrite: the Edit re-aimed at the one fragment holding its text.
+// The hook's rewrite: the Edit aimed at the one fragment that holds its text.
 fn rewrite_hook(verdict: &Value, input: &Value, root: &str) -> Value {
     let fragment = verdict["fragment"].as_str().unwrap_or("");
     let page = verdict["page"].as_str().unwrap_or("");
@@ -263,12 +267,13 @@ fn is_falsy(value: &Value) -> bool {
 
 fn read_all(stdin: &mut dyn Read) -> String {
     let mut text = String::new();
-    // Input that is not UTF-8 stays as read so far, and fails as JSON does.
+    // The error needs no report of its own: input that is not UTF-8 leaves no JSON to parse, which the verbs that read JSON refuse.
+    // `moved-only` reads names and not JSON: such input gives it none, so it names nothing as moved.
     let _ = stdin.read_to_string(&mut text);
     text
 }
 
-// `record edit-route`: the hook's payload on stdin, the verdict as one `json.dumps` line, its `hook` key carrying a rewrite.
+// `record edit-route`: the hook's payload on stdin, the verdict as one line of JSON, its `hook` key carrying a rewrite.
 pub fn edit_route(stdin: &mut dyn Read, cwd: &Path) -> Reply {
     let text = read_all(stdin);
     let Some(payload) = serde_json::from_str::<Value>(&text)
@@ -311,7 +316,8 @@ pub fn edit_route(stdin: &mut dyn Read, cwd: &Path) -> Reply {
     reply(one_line(&verdict) + "\n", String::new(), 0)
 }
 
-// `record moved-only --root <dir> --base <rev>`: the names on stdin, one a line, whose content stood at the base; the moved ones, one a line.
+// `record moved-only --root <dir> --base <rev>`: of the names on stdin, one a line, those whose content some file already had at the
+// base, so that they were moved and not written.
 pub fn moved_only_cli(args: &[String], stdin: &mut dyn Read, cwd: &Path) -> Reply {
     let (root, base) = (flag(args, "--root"), flag(args, "--base"));
     if root.is_empty() {
@@ -327,7 +333,7 @@ pub fn moved_only_cli(args: &[String], stdin: &mut dyn Read, cwd: &Path) -> Repl
     reply(body, String::new(), 0)
 }
 
-// The leaf verbs by name.
+// The small verbs by name.
 pub fn cli(verb: &str, args: &[String], stdin: &mut dyn Read, cwd: &Path) -> Reply {
     match verb {
         "edit-route" => edit_route(stdin, cwd),
@@ -348,7 +354,7 @@ fn styled(value: &Value) -> Value {
     }
 }
 
-// `record americanize`: any JSON on stdin, the same JSON with every string value in the house style; keys are as written.
+// `record americanize`: any JSON on stdin, the same JSON with every string value in the house style; keys stay as written.
 pub fn americanize_cli(stdin: &mut dyn Read) -> Reply {
     let Ok(value) = serde_json::from_str::<Value>(&read_all(stdin)) else {
         return reply(

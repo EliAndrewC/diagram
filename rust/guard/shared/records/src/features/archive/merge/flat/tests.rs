@@ -1,6 +1,6 @@
-// The done files' merge (465 T13) on scratch repositories: two branches ticking into a feature's flat `tasks-done.md` and
-// `plan-done.md` (no archive yet), main's merge stopped on both; the incoming side's entries kept, the stopped side's added after
-// them; a file both sides created; a task ticked on both sides kept once; an edit of an older entry and a deletion left.
+// The done files' merge on scratch repositories: two branches ticking into a feature's flat `tasks-done.md` and `plan-done.md`
+// (no archive yet), main's merge stopped on both; the incoming side's entries kept, the stopped side's added after them; a file
+// both sides created; a task ticked on both sides kept once; an edit of an older entry and a deletion left.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -97,9 +97,9 @@ fn read(root: &Path, rel: &str) -> String {
     std::fs::read_to_string(root.join(rel)).unwrap()
 }
 
-// 465's own case of 2026-12-01 (merge e24b28c711): T01-T03 ticked before the branches parted, the session's tick of T09 on
-// staging, the lane's ticks of T04 and T05 on main - both done files stopped. Main's entries are kept as published, T09's after them,
-// each plan section whole (the hand resolution interleaved T09's headings with T05's), and no archive is made.
+// Three tasks ticked before the branches parted, then one by the session on staging and two by the lane on main, so both done
+// files stop the merge. Main's entries are kept as published, the session's after them, each plan section whole with no heading
+// of one task between another's, and no archive is made.
 #[test]
 fn two_branches_ticks_in_the_unarchived_done_files_are_united_the_incoming_sides_first() {
     let t = TempDir::new("flat-merge-case");
@@ -159,8 +159,8 @@ fn a_done_file_both_sides_created_keeps_one_header() {
     );
 }
 
-// A task ticked on both branches (465 T05's case, before an archive): main's copy alone kept, its plan section's lead-in mark
-// with it; the stopped side's other tick added after.
+// A task ticked on both branches, before an archive: main's copy alone kept, its plan section's lead-in mark with it; the
+// stopped side's other tick added after.
 #[test]
 fn a_task_ticked_on_both_sides_keeps_the_incoming_sides_entry_alone() {
     let t = TempDir::new("flat-merge-twice");

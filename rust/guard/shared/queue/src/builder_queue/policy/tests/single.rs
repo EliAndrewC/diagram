@@ -1,5 +1,4 @@
-// The handout names ONE task (494 T43): the standing bundle of small related tasks (461 T225) is retired, 489 T93's replay having
-// it cost more tokens than it saved.
+// The handout names ONE task: small related tasks are not bundled, since a bundle costs more tokens than it saves.
 
 use super::*;
 

@@ -1,109 +1,70 @@
-// THE BUILD SLOT (feature 451 T284; the GM 2026-11-26: "wouldn't it be better to address that with some synchronization rather than
-// pre-emptively limiting builders just in case?"): nothing kept two trees' compiles apart, so the number of builders at once was capped
-// by the chance that their compiles coincide. Measured 2026-11-26 over the three-builder run's samples and the checks' `Phase` lines
-// (`docs/records/measurements/2026-11-26/builder-count/slot-coincide.py`): every one of the twelve highest memory samples (5.9-6.4 GiB
-// anonymous of the container's 10) and seven of the eight highest counts of rustc (39-46) fell where all three trees were in a
-// coverage build at once, 1,396 of the window's 2,602 s; one tree's own checks never ran two compiling cargo calls at once.
+// THE BUILD SLOTS. Compiles of several trees at once can fill the machine's memory and share its cores for no gain: three coverage
+// builds together ran about 40 rustc on 22 cores and took more than half of the container's memory. So the compiles take turns
+// here, and the number of builders is not capped by the chance that theirs coincide. The figures behind the numbers in this module
+// and those under `slot/` are in `docs/process/audits/build-slot.md`.
 //
-// So each cargo call that compiles - a coverage build, a test build, a `cargo test`, clippy, a stage's `cargo run`; never `cargo fmt`,
-// which compiles nothing - holds one of `L7R_BUILD_SLOTS` slots for its length, machine-wide: the `flock` of a file `slot-<i>` under
+// Each cargo call that compiles - a coverage build, a test build, a `cargo test`, clippy, a stage's `cargo run`; never `cargo fmt`,
+// which compiles nothing - holds one slot for its length, machine-wide: the `flock` of a file `slot-<i>` under
 // `~/.cache/l7r-build-slots/` (`L7R_BUILD_SLOT_DIR`), outside every tree, so a builder's checks and a landing's gate take the same
 // ones. The lock is the open file's: a holder that dies, killed or not, frees its slot with no daemon and nothing to clear by hand.
 // (A slot just let go may read held for a moment more: a child another thread is starting holds a copy of the open file until its
-// exec. A waiter's next look finds it free; seen 2026-11-26 in the slot's own tests under three builders' load.)
+// exec. A waiter's next look finds it free.)
 //
-// NEVER A DEADLOCK, NEVER A REFUSAL: a call holds one slot and waits for no second (but a workspace coverage build, which takes
-// every slot in one order, so no two callers each hold one the other waits for: `take_every`, 470 T48); the cargo it starts carries `L7R_BUILD_SLOT_HELD`,
-// so a gate run inside it (a crate's tests that run the checks) takes none; and the slot is throughput, not correctness, so a
-// directory that cannot be made, a `flock` that cannot start and a wait past the ceiling - once no holder is a live compile of
-// another process, `slot/hung.rs` (477 T628) - each let the call run without one, said on stderr. `L7R_BUILD_SLOTS=0` is no slot at all.
+// WHAT BOUNDS WHAT. The slots bound the cargo calls; the rustc at once are bounded by the machine's one pool of compiler tokens
+// (`slot/pool.rs`), which every cargo a take starts joins, so a lone build takes every token its run may. By default the wide
+// places outnumber the first tokens the pool gives, so a build waits for its token alone; the policy word `places` brings back four
+// wide places (`slot/policy.rs`).
 //
-// THE WAIT IS BOOKED: a call that waited writes one `Phase` line, `slot-wait`, which `make task-time` books as `waiting on a build
-// slot` ahead of the compile it precedes, and says so on stderr each minute it lasts. A wait on a SCRATCH directory - `L7R_BUILD_SLOT_DIR`
-// set away from `~/.cache/l7r-build-slots`, as a measurement script sets it to hold slots on purpose - is marked `"scratch": true`, on
-// its `slot-small` line too, and booked to no category (feature 451 T426: 221.9 of 283.5 s booked as waiting from 2026-11-27 00:20Z
-// to 03:30Z were T355's scripted holds, `docs/records/measurements/2026-11-27/slot-waits/results.md`).
+// NEVER A DEADLOCK, NEVER A REFUSAL: a call holds one slot and waits for no second (but a workspace coverage build that is asked to
+// take every slot, which takes them in one order, so no two callers each hold one the other waits for: `take_every`); the cargo it
+// starts carries `L7R_BUILD_SLOT_HELD`, so a gate run inside it (a crate's tests that run the checks) takes none; and the slot is
+// throughput, not correctness, so a directory that cannot be made, a `flock` that cannot start and a wait past the ceiling - once
+// no holder is a live compile of another process, `slot/hung.rs` - each let the call run without one, said on stderr.
+// `L7R_BUILD_SLOTS=0` is no slot at all.
 //
-// THE SMALL LANE (feature 451 T347). A builder's test build of one crate after a body edit waited its turn behind coverage builds:
-// four runs of `rust/gate/crates/reviews` waited 57.3, 18.2, 2.5 and 34.9 s for a slot for compiles of 2.3 to 4.0 s. Measured
-// 2026-11-26 (`docs/records/measurements/2026-11-26/small-build-memory/results.md`): a test build that compiles ONE crate alone, its
-// dependencies fresh, is 0.19-0.64 GiB anonymous after a body edit and 1.42 GiB at the most (every source of the largest crate),
-// two rustc at once, where a slot's own kind of build is 2.0 GiB a tree and 12 rustc. So a build the
-// tool can tell is of that class before it starts (`kept/alone.rs`) takes a lane of its own, `L7R_BUILD_SLOTS_SMALL` wide
-// (files `small-<i>` beside the `slot-<i>`), and never a place in the wide queue: it waits only behind others of its kind (and,
-// since T425, below, takes a wide slot only where one is free). A lane, not a skip:
-// it bounds wrong tellings at one more large build a place, which no slot at all would not. A build the telling cannot vouch for takes a
-// wide slot as before, and so does every build where the lane is `0`; with no wide slots (`L7R_BUILD_SLOTS=0`, a run under a
-// holder) there is no lane either. A wait in the lane is a `slot-wait` line like any other; each build that took the lane writes a
-// `slot-small` line, its span the wait for it, which the readers book to no category, so it is there to count.
+// THE WAIT IS BOOKED: a call that waited writes a `slot-wait` `Phase` line, one for its slot and one for its first token, which
+// `make task-time` books as `waiting on a build slot` ahead of the compile they precede, and says so on stderr each minute it
+// lasts. A wait on a SCRATCH directory - `L7R_BUILD_SLOT_DIR` set away from `~/.cache/l7r-build-slots`, as a measurement script
+// sets it to hold slots on purpose - is marked `"scratch": true`, on its `slot-small` line too, and booked to no category: it would
+// read as a wait of the machine's.
 //
-// THE LANE IS TWO WIDE (489 T57, the GM's go-ahead of 2026-12-18; one wide until then). Measured 2026-12-17T21:00Z to 12-18T15:05Z
-// (`docs/records/measurements/2026-12-18/489-t57-lane-width/results.md`): 162 of 905 lane takers (18%) arrived with the
-// lane held, and a replay of their arrivals saves about 1.4k s of the 1.57k s they waited at two places and about 170 s more at
-// three (13 takers found two held). ITS MEMORY PRICE: the container's anonymous memory peaked at 5.91 GiB with two lane-class
-// builds in service at once, in whatever slots, both counted wide slots held among those samples, and at 6.03 in the whole window,
-// against memguard's kill at about 9.3 GiB. The price before it, a sum of ceilings over 470 T45's base (4.5 + 2 x 2.0 + 2 x 1.42 =
-// 11.3 GiB), refused the second place, and was never approached: holders do not peak together, and since the token pool (below) a
-// second place adds a cargo call and no rustc past the pool's count.
+// THE SMALL LANE. A test build of one crate after a body edit would wait behind coverage builds for many times its own length: for
+// a place at the policy `places`, for its first compiler token by default, where the lane has tokens of its own (`slot/pool.rs`).
+// One that compiles ONE crate alone, its dependencies fresh, takes 1.42 GiB at the most and two rustc, so a build the tool can tell
+// is of that class before it starts (`kept/alone.rs`) takes a lane of its own, `L7R_BUILD_SLOTS_SMALL` wide (files `small-<i>`
+// beside the `slot-<i>`). A lane, not a skip: it bounds a wrong telling at one more large build a place, which no slot at all would
+// not. A build the telling cannot vouch for takes a wide slot, and so does every build where the lane is `0`; with no wide slots
+// (`L7R_BUILD_SLOTS=0`, a run under a holder) there is no lane either. A wait in the lane is a `slot-wait` line like any other;
+// each build that took the lane writes a `slot-small` line, its span the wait for it, which the readers book to no category, so it
+// is there to count.
 //
-// THE LINT IN THE LANE (feature 451 T355, `lint.rs`). A clippy pass that compiles one crate alone is under that class - 0.08-0.37
-// GiB anonymous after a body edit, 0.66 GiB at the most, one to three `clippy-driver` at once, no link, measured 2026-11-27
-// (`docs/records/measurements/2026-11-27/lint-memory/results.md`) - so each pass told so by its own key takes the same lane, in a test
-// build's place: a pass adds no place of its own. Since 461 T258 every pass takes it, told
-// alone or not: a pass told wide ran 1.2 threads mean (3 at most, 0.30 GiB) and lint held 125.7 of 789.0 wide-held minutes in 7 h
-// (461 T249, corrected by 461 T259, 979c462f30; `docs/records/measurements/2026-11-30/build-slots/`). No other slot taker measured there runs under 2 threads mean (a test
-// build 7.4, a coverage build 7.3, a test run 4.1; a coverage run, 2.8, takes no slot, 461 T259; the tool build unmeasured), so the lint alone moved.
-// VALIDATION'S LINT (468 T225, `lint/wide.rs`): `make static`'s `rust lint --wide` takes ONE wide slot for every owed crate's passes, run
-// side by side, each in a target directory of its own, once `L7R_LINT_WIDE` asks a width (none by default since 468 T256, so the
-// lane); the lane stays the builders'.
+// THE LINT IN THE LANE (`lint.rs`): a clippy pass that compiles takes the lane, told alone or not: it links nothing, and even a
+// cold one, which compiles its dependencies too, stayed under the memory the lane is sized for. Two lints take ONE wide slot
+// instead: a family's joined fix (`lint/joined.rs`), and `make static`'s `rust lint --wide` where `L7R_LINT_WIDE` asks a width
+// (`lint/wide.rs`).
 //
-// THE LANE'S OVERFLOW (feature 451 T425). Of the 13 real lane waits from 2026-11-27 00:20Z to 03:56Z, 87.4 s, a wide slot stood
-// free for 85.7 s (`docs/records/measurements/2026-11-27/slot-waits/results.md`). A build of the lane's class (1.42 GiB at the most) fits a
-// wide slot's 2.0 GiB of the budget above, so a build or lint pass told alone that finds the lane held takes a wide slot FREE at
-// that instant, and never a place in the wide queue: with the lane and every wide slot held it waits on both at once - one loop,
-// the lane first and then the wide slots at each look (`take_or`), the lane's ceiling, notice and poll, no thread and no blocking
-// lock - and takes whichever frees first. Its `slot-small` line says which: code 0 the lane, 2 a wide slot (`OVERFLOW`), 1 none;
-// the readers book the line to no category, as before, and its wait is a `slot-wait` line like any other.
+// THE LANE'S OVERFLOW. Nearly all the time that builds waited for the lane, a wide slot stood free, and a build of the lane's class
+// fits one. So one that finds the lane held takes a wide slot FREE at that instant, and never a place in the wide queue: with both
+// held it waits on both at once - one loop, the lane first and then the wide slots at each look (`take_or`), by the lane's ceiling,
+// notice and poll, with no thread and no blocking lock - and takes whichever frees first. Its `slot-small` line says which: code 0
+// the lane, 2 a wide slot (`OVERFLOW`), 1 none.
 //
-// THE WORKSPACE COVERAGE BUILD (feature 470 T48, T76, `cover.rs`): the one holder past a wide slot's 2.0 GiB, 4.85-5.23 GiB at
-// cargo's -j 22 (470 T45), runs at a -j of its own (10) and under T48 took every wide slot in order (`take_every`, `around_every`),
-// priced at 4.5 + 2.9 + 1.42 = 8.8 GiB with the small lane beside it. At -j 10 it measured as a wide build like the others (470
-// T76: 1.63 GiB added at the median with no other wide holder; a cold build beside a tool build peaked at 7.70 GiB shared), so it
-// takes ONE wide slot; `L7R_COVER_EVERY_SLOT=1` gives back the hold of every one.
+// THE WORKSPACE COVERAGE BUILD (`cover.rs`) takes ONE wide slot, as any build does: with fewer compilers at once it was measured to
+// weigh no more than the others. `L7R_COVER_EVERY_SLOT=1` has it hold every counted one (`around_every`).
 //
-// THE HOLD'S START MARK (feature 470 T49, `slot/mark.rs`): each slot taken writes one line to `holds.jsonl` beside the slot files
-// at its take, since a holder the memguard kills writes no `Phase` line; the line names the step and crates its `Phase` line will.
+// The rest is each in its own file:
 //
-// THE TARGET LOCK FIRST (feature 461 T253, `target_lock.rs`). A call whose tree's build directory another cargo of the tree holds -
-// its pre-warm finishing a crate - held a wide slot with no thread running while its cargo waited (24 s of 63 in 461 T249's run A),
-// so `around` and `around_small` wait out that lock first, holding nothing, by these knobs, and only then take a slot.
+// - `slot/mark.rs`: each slot taken is written to `holds.jsonl` at its take, since a holder that is killed writes no `Phase` line.
+// - `target_lock.rs`: a call waits out its own tree's cargo lock before it takes a slot, so that no slot is held idle.
+// - `slot/room.rs`: the wide slots past the count, taken where every counted one is held.
+// - `slot/ahead.rs`: while the coordinating session's own tool build waits, no other one-slot taker takes a counted wide slot.
+// - `slot/critical.rs`: a slot kept for builds on the critical path. Such a build takes it or a free wide one, whichever comes
+//   first, and never the small lane.
+// - `slot/pool.rs`: the token pool; a lane build's first token may be one that no long build may start on.
 //
-// THE ROOM SLOTS (feature 472 T11, a trial, `slot/room.rs`): past the count, `L7R_BUILD_SLOTS_ROOM` wide slots - two since 489 T74's
-// trial of a fourth wide build at once - taken only where every counted slot is held, by the shell's tool builds too, their start
-// marks `room` and `room-2`. No memory reading gates them since 477 T631: the token pool bounds the rustc.
-//
-// THE COORDINATOR'S BUILD WAITS AHEAD (feature 477 T358, `slot/ahead.rs`): while a build waiting for a wide slot holds the `ahead`
-// file beside the slots - the coordinating session's own tool build, the GM's message waiting on its call - no other taker takes a
-// counted wide slot, so the next one freed is that build's; the lane and the room slots are not touched.
-//
-// THE TOKEN POOL (477 T700, `slot/pool.rs`; 477 T628's fixed -j a slot retired): every cargo a slot's take starts joins the
-// machine's one pool of compiler tokens through a jobserver fifo of its own, so a lone build takes every token and the rustc at
-// once are the pool's count however many slots are held; the slots bound the cargo calls alone.
-//
-// THE EXPRESS LANE (489 T47, `kept/alone.rs`, `slot/pool.rs`): a build whose changed dependencies another crate's build compiled is told
-// alone and takes the lane, a dependent's `cargo check` is told the same way, one with nothing to compile takes no slot and no token,
-// and a lane build's first token may be one no long build takes.
-//
-// A LOWERED MEMORY LIMIT (489 T76, `l7r_base::mem_limit`): a run's wide slots are counted at each look against the live limit, so
-// where the GM lowers it under what two wide builds need (8.91 GiB) the next take finds one, and no room slot; a build in flight keeps
-// its place. The token pool is cut the same way (`slot/pool.rs`). `L7R_BUILD_SLOTS` set by hand stands whatever the limit.
-//
-// NO PLACES (494 T22, `slot/policy.rs`): by default the wide places stand past every first token the pool gives, so a build waits for its
-// token alone, and the idle tokens of the lane and the critical path are lent. One word, `places`, brings the four places back.
-//
-// THE CRITICAL SLOT (feature 477 T676, `slot/critical.rs`): past the counted wide slots, `L7R_BUILD_SLOTS_CRITICAL` (one) that only
-// a build the correctness tier's runner marks `L7R_BUILD_CRITICAL` takes - its checks, the promotion - waiting on it
-// and a free counted slot at once (`take_or`), ahead of the small lane; its start mark `critical`.
+// A LOWERED MEMORY LIMIT (`l7r_base::mem_limit`): a run's wide slots are counted at each look against the live limit, so where it
+// is lowered under what two wide builds need the next take finds one, and no room slot; a build in flight keeps its place. The
+// token pool is cut the same way. `L7R_BUILD_SLOTS` set by hand stands whatever the limit.
 
 use std::collections::BTreeMap;
 use std::fs::File;
@@ -140,27 +101,28 @@ pub(super) const SMALL: &str = "L7R_BUILD_SLOTS_SMALL";
 // The `Phase` step of a build that took the small lane: its span is its wait for the lane, its code 1 where it ran without.
 pub(super) const USE: &str = "slot-small";
 
-// THE COUNT (GUESS, a knob: `L7R_BUILD_SLOTS`): two. Three compiles at once is the measured peak the slot is there to stop (6.4 GiB,
-// load median 42 on 22 cores, so the third added no throughput), and one cargo call then asked for a job a core (`-j` 22; a slot's
-// own -j since 477 T628, `slot/jobs.rs`): at the peaks each of three ran about 15 rustc, so two fill the cores. Two at once was the measured state at two builders
-// (peak 6.3 GiB only where a landing's gate made a third). One would also hold memory, and queue every tree behind every other;
-// unmeasured. Retuned from `make task-time`'s `waiting on a build slot` minutes against the compile minutes beside them. A third
-// and a fourth are the room slots (`slot/room.rs`, the trials of 472 T11 and 489 T74), never this count's.
+// THE COUNT (GUESS, a knob: `L7R_BUILD_SLOTS`): two, measured where each cargo runs a job for each core: two then fill the cores,
+// and a third adds memory and no throughput. One would also hold memory, but queue every tree behind every other; unmeasured. The
+// token pool bounds the rustc whatever this count, and at the default policy so many room slots stand past it that it holds no
+// build back; it does at `places`. Retuned from `make task-time`'s `waiting on a build slot` minutes against the compile minutes
+// beside them. Any wide place past these is a room slot (`slot/room.rs`), never this count's.
 pub(super) const DEFAULT: usize = l7r_base::mem_limit::WIDE;
 // PROCESS: GUESS
-// THE LANE'S WIDTH (a knob for RN-208's reviewer: `L7R_BUILD_SLOTS_SMALL`; `build-slot.sh` holds the same default): two, by the
-// module's figures (489 T57). What would move it (GUESS thresholds) is the audit's: back to one on an OOM kill or a sample over 7 GiB anonymous with two
-// `slot-small` builds running, to three where takers finding both places held reach the 18% that earned the second
+// THE LANE'S WIDTH (a knob: `L7R_BUILD_SLOTS_SMALL`; `build-slot.sh` holds the same default): two. At one, 18% of the lane's takers
+// found it held; a replay of their arrivals saved nine tenths of that wait at two places and little more at three. With two such
+// builds running at once the whole container peaked at 5.91 GiB, far under the memory at which memguard kills. What would move it
+// (GUESS thresholds) is the audit's: back to one on an OOM kill or a sample over 7 GiB anonymous with two `slot-small` builds
+// running, to three where takers finding both places held reach the 18% that earned the second
 // (`docs/process/audits/build-slot/part-3.md`).
 pub(super) const SMALL_DEFAULT: usize = 2;
-// THE CEILING (GUESS, a knob: `L7R_BUILD_SLOT_CEILING` seconds): past it the call runs without a slot - since 477 T628 only where
-// no holder is a live compile of another process (`hung.rs`), so a full pool of live compiles is waited out. Fifteen minutes outlasts the
+// THE CEILING (GUESS, a knob: `L7R_BUILD_SLOT_CEILING` seconds): past it the call runs without a slot, though only where no holder
+// is a live compile of another process (`hung.rs`), so slots full of live compiles are waited out. Fifteen minutes outlasts the
 // longest coverage build measured under three-way load (589 s), and is half the run lock's 1,800 s ceiling, which a slot's waiter
 // holds its target directory under: a hung holder costs a tree a quarter hour, never a refusal.
 const CEILING_S: u64 = 900;
 // Where a holder's process tree is read past the ceiling (`hung.rs`).
 const PROC: &str = "/proc";
-// A waiter says it waits once a minute (the task: "a notice when a wait passes a minute").
+// A waiter says once a minute that it waits.
 const NOTICE: Duration = Duration::from_secs(60);
 // How often a waiter looks again (GUESS: half a second, against compiles of tens of seconds; each look starts one `flock` a slot).
 const POLL: Duration = Duration::from_millis(500);
@@ -175,20 +137,20 @@ pub(super) struct Slots {
     // The `flock` program (a test names one that cannot start).
     pub(super) flock: String,
     pub(super) clock: Box<dyn Clock>,
-    // The slot files' name: `slot` the wide ones, `small` the lane's (feature 451 T347).
+    // The slot files' name: `slot` the wide ones, `small` the lane's, `critical` the critical path's.
     pub(super) stem: &'static str,
     // The knob that counts them, which a waiter's line names.
     pub(super) knob: &'static str,
-    // A SCRATCH directory (feature 451 T426): `L7R_BUILD_SLOT_DIR` set away from the home's default, as a measurement script sets it
-    // to hold slots on purpose (451 T355's `lint-wait.sh`). Its waits are the script's, not the machine's: the `slot-wait` and
-    // `slot-small` lines say `"scratch": true` (`phase.rs`), and the readers book them to no category.
+    // A SCRATCH directory: `L7R_BUILD_SLOT_DIR` set away from the home's default, as a measurement script sets it to hold slots on
+    // purpose. Its waits are the script's, not the machine's: the `slot-wait` and `slot-small` lines say `"scratch": true`
+    // (`phase.rs`), and the readers book them to no category.
     pub(super) scratch: bool,
-    // The room slots past `count` (feature 472 T11, `room.rs`); none on the lane, a test's world or a run under a holder.
+    // The room slots past `count` (`room.rs`); none on the lane, a test's world or a run under a holder.
     pub(super) room: Option<room::Room>,
-    // The machine's token pool each cargo a take of these slots starts joins (477 T700, `pool.rs`); none on a test's world, a run
-    // under a holder or at `L7R_BUILD_TOKENS=0`.
+    // The machine's token pool that each cargo a take of these slots starts joins (`pool.rs`); none on a test's world, a run under
+    // a holder or at `L7R_BUILD_TOKENS=0`.
     pub(super) pool: Option<pool::Pool>,
-    // The cgroup whose live memory limit may lower the count (489 T76); none on the lane, a test's world or a count set by hand.
+    // The cgroup whose live memory limit may lower the count; none on the lane, a test's world or a count set by hand.
     pub(super) cgroup: Option<PathBuf>,
 }
 
@@ -220,7 +182,7 @@ impl Slots {
         }
     }
 
-    // These slots and their token pool held to the live memory limit of `cgroup` (489 T76), each only where its knob is not set.
+    // These slots and their token pool held to the live memory limit of `cgroup`, each only where its knob is not set.
     pub(super) fn with_limit(self, env: &dyn Fn(&str) -> Option<String>, cgroup: &Path) -> Self {
         let free = env(COUNT).is_none_or(|v| v.trim().is_empty());
         Self {
@@ -251,7 +213,7 @@ impl Slots {
         })
     }
 
-    // These slots with the room slots the environment gives (feature 472 T11); a set with no slots stays off.
+    // These slots with the room slots the environment gives; a set with no slots stays off.
     pub(super) fn with_room(self, env: &dyn Fn(&str) -> Option<String>) -> Self {
         if self.count == 0 {
             return self;
@@ -262,8 +224,7 @@ impl Slots {
         }
     }
 
-    // The slots open: the count and the room slots (`room.rs`; no memory reading since 477 T631) - none of these under a limit that
-    // lowers the count (489 T76).
+    // The slots open: the count and the room slots (`room.rs`) - none of these under a limit that lowers the count.
     fn open(&self) -> usize {
         let counted = self.counted();
         if counted < self.count {
@@ -272,7 +233,7 @@ impl Slots {
         self.count + self.room.as_ref().map_or(0, room::Room::open)
     }
 
-    // The small lane (feature 451 T347) as the run's environment has it: `L7R_BUILD_SLOTS_SMALL` files `small-<i>` beside the
+    // The small lane as the run's environment has it: `L7R_BUILD_SLOTS_SMALL` files `small-<i>` beside the
     // wide slots, with their ceiling; none where there are no wide slots (`L7R_BUILD_SLOTS=0`, a run under a holder's mark).
     pub(super) fn small(env: &dyn Fn(&str) -> Option<String>, home: &Path) -> Self {
         let wide = Self::of(env, home);
@@ -293,8 +254,9 @@ impl Slots {
     }
 
     // The run's slots, from its environment: none under a holder's mark, else `L7R_BUILD_SLOTS` of them (the default where it is
-    // unset or no number) under `L7R_BUILD_SLOT_DIR`, or the home's cache. THE TOKENS ARE ALWAYS THE HOME'S (497 T54): under a
-    // scratch directory they were a second pool of eight beside the machine's, as `build-slot.sh`'s `build_slot_cargo` says.
+    // unset or no number) under `L7R_BUILD_SLOT_DIR`, or the home's cache. THE TOKENS ARE ALWAYS THE HOME'S: under a scratch
+    // directory they would be a second pool beside the machine's, and twice the rustc at once (`build-slot.sh`'s `build_slot_cargo`
+    // keeps the same rule).
     pub(super) fn of(env: &dyn Fn(&str) -> Option<String>, home: &Path) -> Self {
         let set = |k: &str| env(k).filter(|v| !v.trim().is_empty());
         if set(MARK).is_some() {
@@ -318,13 +280,13 @@ impl Slots {
     }
 }
 
-// A slot held: its open file, whose `flock` lasts as long as it does - or every wide slot, a workspace coverage build's
-// (`take_every`, feature 470 T48).
+// A slot held: its open file, whose `flock` lasts as long as it does - or every counted wide slot, a workspace coverage build's
+// (`take_every`).
 pub(super) struct Hold {
     _files: Vec<File>,
-    // The start mark's name of the room slot held (`room::place`, feature 472 T11); none for any other slot.
+    // The start mark's name of the room slot held (`room::place`); none for any other slot.
     room: Option<&'static str>,
-    // The call joined to the token pool (477 T700, `pool.rs`): its tokens and fifo, freed and removed with the hold.
+    // The call joined to the token pool (`pool.rs`): its tokens and fifo, freed and removed with the hold.
     _pool: Option<pool::Joined>,
 }
 
@@ -343,8 +305,9 @@ impl Hold {
         self.room.is_some()
     }
 
-    // The start mark's `slot` for this hold: `room` (`room-2` past the first) for a room slot's, whichever path took it (the checks' wide take, the lane's
-    // overflow, the pre-warm - lane-147's review f203), so the trial counts every room take; else `plain`, the taker's own name.
+    // The start mark's `slot` for this hold: `room` (`room-2` past the first) for a room slot's, whichever path took it (the
+    // checks' wide take, the lane's overflow, the pre-warm), so that every room take can be counted; else `plain`, the taker's own
+    // name.
     pub(super) fn mark_as<'a>(&self, plain: &'a str) -> &'a str {
         self.room.unwrap_or(plain)
     }
@@ -369,7 +332,7 @@ pub(super) fn try_lock(flock: &str, file: &File) -> Try {
 }
 
 // `try_lock` in a mode: `-x` a holder's exclusive lock, `-s` a look's shared one, which another look passes and only an
-// exclusive holder refuses (483 T26, `ahead.rs`'s `look`).
+// exclusive holder refuses (`ahead.rs`'s `look`).
 pub(super) fn try_lock_as(flock: &str, file: &File, mode: &str) -> Try {
     let asked = file.try_clone().and_then(|f| {
         Command::new(flock)
@@ -390,9 +353,8 @@ fn slot_file(slots: &Slots, i: usize) -> PathBuf {
     slots.dir.join(format!("{}-{i}", slots.stem))
 }
 
-// The first free slot, taken and signed with `who` - a room slot past the count only where every counted one is held
-// (feature 472 T11); none where every one is held; an error where there are no slots to ask. No counted wide
-// slot while a build waits ahead (477 T358, `ahead.rs`).
+// The first free slot, taken and signed with `who` - a room slot past the count only where every counted one is held; none where
+// every one is held; an error where there are no slots to ask. No counted wide slot while a build waits ahead (`ahead.rs`).
 fn first_free(slots: &Slots, who: &str) -> Result<Option<Hold>, String> {
     let counted = if ahead::waiting(slots) {
         0
@@ -439,9 +401,8 @@ pub(super) fn lock_at(slots: &Slots, i: usize, who: &str) -> Result<Option<File>
     }
 }
 
-// Who signed each slot, for a waiter's line.
-// Each slot HELD at this look, its signature after its class (477 T706: check-2996's line named a pre-warm and a tool build by their
-// signatures alone, and a free slot's old signer beside them).
+// Each slot HELD at this look, for a waiter's line: its signature after its class, since a signature alone does not say what kind
+// of work holds the slot. A free slot keeps its last signer's words, so it is left out.
 fn holders(slots: &Slots) -> String {
     (0..slots.open())
         .map(|i| slot_file(slots, i))
@@ -454,7 +415,7 @@ fn holders(slots: &Slots) -> String {
         .join("; ")
 }
 
-// A holder's class by its signature, as `build-slot.sh`'s `_build_slot_class` reads it (477 T706): `pre-warm` (`prewarm.rs` signs
+// A holder's class by its signature, as `build-slot.sh`'s `_build_slot_class` reads it: `pre-warm` (`prewarm.rs` signs
 // `, pre-warm)`), `tool build` (the launchers' `cargo build --profile tool`), else `check` - a run of the checks, a builder's, the
 // tier's or the gate's, its tree the signature's first word.
 fn class(signature: &str) -> &'static str {
@@ -467,11 +428,10 @@ fn class(signature: &str) -> &'static str {
     }
 }
 
-// Is a slot free at this instant (feature 451 T316)? Looked at, never held and never signed: what the pre-warm asks before it
-// starts a crate, and while it holds a slot itself (`prewarm.rs`) - with none spare it starts no further crate, the one in flight
-// finished first (feature 451 T336: a build is never cut). Every tree's holders are seen, whatever slot code they run: the lock
-// is the file's. The look holds the slot for the length of one `flock` start, so a call looking at that instant may wait a poll
-// more. No counted wide slot is spare while a build waits ahead (477 T358, `ahead.rs`).
+// Is a slot free at this instant? Looked at, never held and never signed: what the pre-warm asks before it starts a crate, and
+// while it holds a slot itself (`prewarm.rs`) - with none spare it starts no further crate. Every tree's holders are seen, whatever
+// slot code they run: the lock is the file's. The look holds the slot for the length of one `flock` start, so a call looking at
+// that instant may wait a poll more. No counted wide slot is spare while a build waits ahead (`ahead.rs`).
 pub(super) fn spare(slots: &Slots) -> bool {
     let from = if ahead::waiting(slots) {
         slots.count
@@ -489,25 +449,25 @@ pub(super) fn spare(slots: &Slots) -> bool {
     })
 }
 
-// A slot where one is free at this instant, never a wait (feature 451 T316, the pre-warm's take): none where every
-// one is held or there is none to ask.
+// A slot where one is free at this instant, never a wait (the pre-warm's take): none where every one is held or there is none to
+// ask.
 pub(super) fn free_now(slots: &Slots, who: &str) -> Option<Hold> {
     first_free(slots, who).ok().flatten()
 }
 
 // Take a slot for `who`, waiting while every one is held (said through `say` each `notice`); without one where there are none to
-// take or the wait passes the ceiling, said too. Every call of the checks takes through `take_or` (feature 451 T425); this is the
-// one-set form the tests hold and fill slots with.
+// take or the wait passes the ceiling, said too. Every one-slot call of the checks takes through `take_or`; this is the one-set
+// form the tests hold and fill slots with.
 #[cfg(test)]
 pub(super) fn take(slots: &Slots, who: &str, say: &mut dyn FnMut(&str)) -> Taken {
     take_or(slots, None, who, say).0
 }
 
-// `take` from `first`, or where `also` is given from it too (feature 451 T425, the lane's overflow into a free wide slot): at
-// each look `first` is asked, then `also`, and the first free slot of either is taken - so a wait on both is the one loop of
-// `first`'s own knobs (its ceiling, notice, poll and clock), a `flock -n` a file a look and a poll's sleep between looks, no
-// thread and no blocking lock, and it ends at whichever frees first. `also` is only ever an extra: its error is no slot of its
-// own, never a run without. The `bool` is true where the slot taken is `also`'s.
+// `take` from `first`, or where `also` is given from it too (the lane's overflow into a free wide slot, a critical build's wait on
+// both): at each look `first` is asked, then `also`, and the first free slot of either is taken - so a wait on both is the one loop
+// of `first`'s own knobs (its ceiling, notice, poll and clock), a `flock -n` a file a look and a poll's sleep between looks, no
+// thread and no blocking lock, and it ends at whichever frees first. `also` is only ever an extra: its error is no slot of its own,
+// never a run without. The `bool` is true where the slot taken is `also`'s.
 pub(super) fn take_or(
     first: &Slots,
     also: Option<&Slots>,
@@ -515,7 +475,7 @@ pub(super) fn take_or(
     say: &mut dyn FnMut(&str),
 ) -> (Taken, bool) {
     let mut waited = None;
-    // a critical build's wait mark, held while it waits (477 T706, `critical.rs`): a pre-warm yields to it
+    // a critical build's wait mark, held while it waits (`critical.rs`): a pre-warm yields to it
     let mut waiter: Option<File> = None;
     if first.count == 0 {
         return (Taken { hold: None, waited }, false);
@@ -555,7 +515,7 @@ pub(super) fn take_or(
         if waiter.is_none() && first.stem == "critical" {
             waiter = critical::wait_mark(first, who);
         }
-        // past the ceiling only where no holder is a live compile of another process (`hung.rs`, 477 T628)
+        // past the ceiling only where no holder is a live compile of another process (`hung.rs`)
         if so_far >= first.ceiling && !hung::live(&sets, Path::new(PROC)) {
             say(&format!(
                 "rust-checks: waited {} s on a build slot, the ceiling ({CEILING} seconds) - this cargo call runs without one; held by: {}\n",
@@ -578,11 +538,11 @@ pub(super) fn take_or(
     }
 }
 
-// EVERY SLOT, IN ORDER (feature 470 T48): slot 0, then slot 1 and on, each waited for while those before it are held, all signed
-// with `who` - the take of a workspace coverage build (`around_every`). Takers of every slot take them in one order and a one-slot
-// call never waits holding one, so no two calls ever hold one each and wait on the other's: the module's "never a deadlock" holds.
-// One wait over them all, by the set's knobs; past the ceiling, or where a slot cannot be asked, the call runs with what it holds,
-// said - a throughput rule, as every slot is, never a refusal.
+// EVERY COUNTED SLOT, IN ORDER: slot 0, then slot 1 and on, each waited for while those before it are held, all signed with `who` -
+// the take of a workspace coverage build asked to hold them all (`around_every`). Takers of every slot take them in one order and a
+// one-slot call never waits holding one, so no two calls ever hold one each and wait on the other's: the module's "never a
+// deadlock" holds. One wait over them all, by the set's knobs; past the ceiling, or where a slot cannot be asked, the call runs
+// with what it holds, said - a throughput rule, as every slot is, never a refusal.
 pub(super) fn take_every(slots: &Slots, who: &str, say: &mut dyn FnMut(&str)) -> Taken {
     let mut files = Vec::new();
     let mut waited = None;
@@ -652,7 +612,7 @@ pub(super) fn take_every(slots: &Slots, who: &str, say: &mut dyn FnMut(&str)) ->
 
 // A slot around the cargo call `args` that `env` is about to start: taken (its wait, where there was one, written as a `slot-wait`
 // `Phase` line and said on stderr), and the holder's mark put in `env` so nothing under the call takes a second. The slot is held
-// until what this returns is dropped. Its start mark (`mark.rs`, 470 T49) names the step and crate the call's words say.
+// until what this returns is dropped. Its start mark (`mark.rs`) names the step and crate the call's words say.
 pub(super) fn around(
     world: &World,
     args: &[String],
@@ -662,7 +622,7 @@ pub(super) fn around(
     around_marked(world, &mark::step_of(args), &crates, args, env)
 }
 
-// `around`, its start mark naming `step` and `manifests`' crates (a coverage build's `cover-build`, 470 T49).
+// `around`, its start mark naming `step` and `manifests`' crates (a coverage build's `cover-build`).
 pub(super) fn around_as<P: AsRef<Path>>(
     world: &World,
     step: &str,
@@ -685,7 +645,7 @@ fn around_marked(
     env: &mut BTreeMap<String, String>,
 ) -> Option<Hold> {
     target_first(world, args, env);
-    // a build on the critical path (477 T676, `critical.rs`): its own slot or a free counted one, whichever frees first
+    // a build on the critical path (`critical.rs`): its own slot or a free counted one, whichever frees first
     let critical = world.critical.count > 0;
     let (hold, wide) = around_of(world, args, env, &mut |who, say| {
         if critical {
@@ -703,8 +663,8 @@ fn around_marked(
     joined(world, &world.slots, env, hold)
 }
 
-// `around` with EVERY wide slot (`take_every`, feature 470 T48): a workspace coverage build's, 4.85-5.23 GiB at cargo's -j 22
-// where a wide slot is budgeted 2.0 (470 T45); its start mark `every`, naming `step` and `manifests`' crates (470 T49).
+// `around` with EVERY counted wide slot (`take_every`): a workspace coverage build's, where `L7R_COVER_EVERY_SLOT` asks it; its
+// start mark `every`, naming `step` and `manifests`' crates.
 pub(super) fn around_every<P: AsRef<Path>>(
     world: &World,
     step: &str,
@@ -727,28 +687,27 @@ pub(super) fn around_every<P: AsRef<Path>>(
     joined(world, &world.slots, env, hold)
 }
 
-// The tree's target lock waited out before any slot is asked (feature 461 T253, `target_lock.rs`): a cargo that would block on its
+// The tree's target lock waited out before any slot is asked (`target_lock.rs`): a cargo that would block on its
 // own tree's build directory holds no slot while it does.
 fn target_first(world: &World, args: &[String], env: &BTreeMap<String, String>) {
     let lock = super::target_lock::lock_of(args, env, &world.target);
     super::target_lock::wait_free(&world.slots, &lock, &mut |line| eprint!("{line}"));
 }
 
-// The `slot-small` line's code where the build took a wide slot the lane overflowed into (feature 451 T425); 0 is the lane, 1 none.
+// The `slot-small` line's code where the build took a wide slot the lane overflowed into; 0 is the lane, 1 none.
 pub(super) const OVERFLOW: i32 = 2;
 
-// `around`, for a test build or lint pass of `manifest`'s crate alone (feature 451 T347, T355, `kept/alone.rs`): a place in the
-// small lane, or where the lane is held a wide slot free at that instant (feature 451 T425: of 87.4 s of lane waits on
-// 2026-11-27, a wide slot stood free for 85.7 s), never a place in the wide queue; with both held it waits for whichever frees
-// first, by the lane's knobs. A `slot-small` line's span is its wait, its code 0 the lane, `OVERFLOW` a wide slot, 1 none. No lane
-// (`L7R_BUILD_SLOTS_SMALL=0`, no wide slots) is `around`.
+// `around`, for a test build of `manifest`'s crate alone (`kept/alone.rs`) or a lint pass of it: a place in the small lane, or
+// where the lane is held a wide slot free at that instant, never a place in the wide queue; with both held it waits for whichever
+// frees first, by the lane's knobs. A `slot-small` line's span is its wait, its code 0 the lane, `OVERFLOW` a wide slot, 1 none. No
+// lane (`L7R_BUILD_SLOTS_SMALL=0`, no wide slots) is `around`.
 pub(super) fn around_small(
     world: &World,
     manifest: &Path,
     args: &[String],
     env: &mut BTreeMap<String, String>,
 ) -> Option<Hold> {
-    // no lane, or a build on the critical path (477 T676), which takes its own slot ahead of the lane
+    // no lane, or a build on the critical path, which takes its own slot ahead of the lane
     if world.small.count == 0 || world.critical.count > 0 {
         return around(world, args, env);
     }
@@ -763,8 +722,8 @@ pub(super) fn around_small(
         (Some(_), true) => OVERFLOW,
         (Some(_), false) => 0,
     };
-    // its start mark (470 T49): the lane's directory and `small`, or the wide slot's and `overflow` - `room` where the slot it
-    // overflowed into is a room slot (472 T11)
+    // its start mark: the lane's directory and `small`, or the wide slot's and `overflow` - `room` where the slot it overflowed
+    // into is a room slot
     if let Some(h) = &hold {
         let (dir, slot) = if overflowed {
             (&world.slots.dir, h.mark_as("overflow"))
@@ -775,7 +734,7 @@ pub(super) fn around_small(
         mark::held(world, dir, slot, &mark::step_of(args), &crates);
     }
     super::phase::wrote(world, USE, &[manifest], began, code);
-    // the lane's share of the tokens wherever it found a place: it is the build that is short, not the slot (489 T47)
+    // the lane's share of the tokens wherever it found a place: it is the build that is short, not the slot
     joined(world, &world.small, env, hold)
 }
 
@@ -809,9 +768,9 @@ fn around_of(
     (taken.hold, overflowed)
 }
 
-// The cargo about to start in `env` joined to the machine's token pool (477 T700, `pool.rs`) as `slots` asks it, under `hold`, the slot it took: its
-// first token waited for by the slots' knobs - a wait written as a `slot-wait` `Phase` line, code 1 where none came - and the
-// join kept with the hold, or alone in a hold of no slot where the call took none (past the slots' ceiling).
+// The cargo about to start in `env` joined to the machine's token pool (`pool.rs`) as `slots` asks it, under `hold`, the slot it
+// took: its first token waited for by the slots' notice and poll - a wait written as a `slot-wait` `Phase` line, code 1 where none
+// came - and the join kept with the hold, or alone in a hold of no slot where the call took none (past the slots' ceiling).
 fn joined(
     world: &World,
     slots: &Slots,

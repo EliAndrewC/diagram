@@ -1,0 +1,74 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/quote-check.md",
+      "citation": "<!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.quote_verified -->"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine.md",
+      "citation": "<!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.gm_notes_excepted -->"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine.md",
+      "citation": "<!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.passage_quoted -->"
+    },
+    {
+      "file": "docs/guidance/research/research-record-rules/part-2.md",
+      "citation": "<!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.gm_notes_excepted -->"
+    },
+    {
+      "file": "docs/guidance/research/research-record-rules/part-2.md",
+      "citation": "<!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.readable_page -->"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/quote-check.md",
+    "docs/guidance/research/research-doctrine.md",
+    "docs/guidance/research/research-record-rules/part-2.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/criteria.md",
+      "name": ".claude/agents/quote-check.md"
+    },
+    {
+      "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/history.md",
+      "name": "specs/194-quoted-footnotes-html-record/request.md"
+    },
+    {
+      "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-09-07.md"
+    },
+    {
+      "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/history.md",
+      "name": "503 T43"
+    },
+    {
+      "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/measurements/results/2026-12-23T17-31-51Z/commands.txt",
+      "name": "docs/records/review-ledger"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/quote-check.md",
+      "rule": "CITATION_QUOTES_ITS_SOURCE.quote_verified"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine.md",
+      "rule": "CITATION_QUOTES_ITS_SOURCE.gm_notes_excepted"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine.md",
+      "rule": "CITATION_QUOTES_ITS_SOURCE.passage_quoted"
+    },
+    {
+      "file": "docs/guidance/research/research-record-rules/part-2.md",
+      "rule": "CITATION_QUOTES_ITS_SOURCE.gm_notes_excepted"
+    },
+    {
+      "file": "docs/guidance/research/research-record-rules/part-2.md",
+      "rule": "CITATION_QUOTES_ITS_SOURCE.readable_page"
+    }
+  ]
+}

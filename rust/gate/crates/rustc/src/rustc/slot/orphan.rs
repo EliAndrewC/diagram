@@ -1,14 +1,14 @@
-// A TOKEN NOBODY BUILDS ON IS TAKEN BACK (497 T12). WHY: on 2026-12-19 three tool launchers whose caller, a flow test, had been ended
-// and its scratch repository deleted stood from about 18:24Z to 19:22Z holding 3 of the 4 compiler tokens in use, no cargo under them,
-// each waiting on its own broker (`build-slot.sh`'s `_build_slot_broker`, blocked in a read, mended by the same task), so every build
-// on the machine shared one. A flock ends only with its holder, so taking the token back is ending the holder.
+// A TOKEN NOBODY BUILDS ON IS TAKEN BACK. A tool launcher whose caller was ended, and its scratch repository deleted, can stand for
+// an hour holding a compiler token with no cargo under it, and a few of them leave every build on the machine sharing one. A flock
+// ends only with its holder, so taking the token back is ending the holder.
 //
-// THE RULE: a call waiting for its first token looks at each `notice`. A holder is a process whose own descriptor holds the lock on a
-// token file of this pool (`/proc/<pid>/fdinfo`, so one that only looks at the file is none). It is ended, by SIGTERM, where its
-// working directory is deleted and no cargo, rustc or clippy-driver runs under it - nor under any process above it that holds a
-// token too, a launcher's broker being its child beside the cargo and a linker inheriting the cargo's token - at two looks running, so a holder between its take and its cargo is never
-// ended by the one look. A holder with a live directory is never touched, whatever it does: that wait is only said, as before.
-// `build-slot.sh`'s `_build_slot_orphans` is the same rule for the shell's waiters.
+// THE RULE: a call waiting for its first token looks at each `notice`. A holder is a process whose own descriptor holds the lock on
+// a token file of this pool (`/proc/<pid>/fdinfo`, so one that only looks at the file is none). It is ended, by SIGTERM, where its
+// working directory is deleted and no cargo, rustc or clippy-driver runs under it, at two looks running, so that a holder between
+// its take and its cargo is never ended by the one look. Nor may a compiler run under any process above it that holds a token too:
+// a launcher's broker is its child beside the cargo, and a linker inherits the cargo's token. A holder with a live directory is
+// never touched, whatever it does: that wait is only said. `build-slot.sh`'s `_build_slot_orphans` is the same rule for the shell's
+// waiters.
 
 use std::path::Path;
 

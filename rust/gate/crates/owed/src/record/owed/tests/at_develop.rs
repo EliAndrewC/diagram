@@ -1,6 +1,6 @@
-// A unit answered only at `develop`'s content (477 T127): lane-280's record gate refused source-reader:0359#oishi-...-2 at attempts
-// 3-5 while its answer stood at the coordinator's originals page 86d8ba3371 and the batch held 8911e1e6df, the refusal never saying
-// so. `--unanswered` now opens with the words the lane reads and the files that differ, and marks the unit.
+// A unit answered only at `develop`'s content: the lane's batch holds an older version of the unit's text, so its answer does not
+// count there though one stands. `--unanswered` gives, on its second line, the words the lane reads and the files that differ, and
+// marks the unit, so that the refusal says why.
 
 use l7r_gate_core::record::units::AT_DEVELOP;
 
@@ -34,7 +34,7 @@ fn a_unit_answered_only_at_develop_s_content_is_said_so_naming_the_file() {
     let before = run(&root, &["--unanswered"]).stdout;
     assert!(before.contains("quote-check:0094#k"), "{before}");
     assert!(!before.contains(AT_DEVELOP), "{before}");
-    // every unit answered at develop's content, as the coordinator's session answered lane-280's
+    // every unit answered at develop's content
     let s = store(&root);
     let theirs = units(&root, Some(&base), Some(DEVELOP), &["record"], "").unwrap();
     for u in &theirs {

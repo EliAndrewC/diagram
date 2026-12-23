@@ -16,7 +16,7 @@ the whole gate for after that map is green:
     make cohort N=24                                     # roll N seeds of the hamlet tier, fanned out (JOBS=<workers>)
     make rust-test CRATE=rust/mode_a                     # the pool sweep: every pool sheet through its tier's checks (`make maps` left with the Python engine, its name with 449 T223)
 
-`make map` (one Rust driver over the generation cache since feature 449 T221, [`docs/guidance/engine/cache.md`](cache.md)) draws a map only if
+`make map` (one Rust driver over the generation cache since feature 449 T221, [`rust/gate/crates/pool/cache.md`](../../../rust/gate/crates/pool/cache.md)) draws a map only if
 something that map depends on actually changed - its spec, a file its engine read or looked for, its engine's binary, the font set -
 and prints `CACHED`, `REGENERATED` with why, or (a frozen legacy map) `FROZEN`; `MAP=--all` does every live map in one run, the
 read table held once for all of them. A run holds the cache's lock, so two in one tree wait their turn. A whole-pool regen is an ITERATION convenience, never a pre-gate step: the gate

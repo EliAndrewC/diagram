@@ -86,7 +86,12 @@ fn the_tools_time_pairs_each_call_with_its_result() {
         result_at(101, "d"),
     ]);
     let got = tool_time(&r, t(0), t(60)).unwrap();
-    assert!((got.total - 26.0).abs() < 1e-9);
+    // the first three were sent at once: the session waited on the one that ended last, and on the others only before it began
+    assert!((got.total - 18.0).abs() < 1e-9);
+    let waited = |k: &str| got.waited.get(&k.to_owned());
+    assert!((waited("ls") - 15.0).abs() < 1e-9);
+    assert!((waited("make quick [background]") - 1.0).abs() < 1e-9);
+    assert!((waited("Read") - 1.0).abs() < 1e-9);
     assert_eq!(got.spent.most_common()[0].0, "ls");
     assert!((got.spent.get(&"make quick [background]".to_owned()) - 5.0).abs() < 1e-9);
     assert_eq!(got.longest["ls"], (9.0, "ls -a".to_owned()));
@@ -174,4 +179,21 @@ fn over_the_cap_commands_shrink_before_anything_is_cut() {
     assert!(!shrunk.contains("second line") && shrunk.starts_with("[08:00] SAID: said\n"));
     let cut = words(&r, t(0), t(60), 30).unwrap();
     assert!(cut.starts_with(CUT) && cut.chars().count() == CUT.chars().count() + 30);
+}
+
+// Two sessions side by side: neither waits on the other's call, so each holds its own clock.
+#[test]
+fn a_session_waits_on_its_own_calls_alone() {
+    let mut r = rows(&[
+        use_at(0, "a", "Read", json!({})),
+        result_at(9, "a"),
+        use_at(1, "b", "Grep", json!({})),
+        result_at(9, "b"),
+    ]);
+    for (row, session) in r.iter_mut().zip(["s1", "s1", "s2", "s2"]) {
+        row.insert("sessionId".to_owned(), json!(session));
+    }
+    let got = tool_time(&r, t(0), t(60)).unwrap();
+    assert!((got.waited.get(&"Read".to_owned()) - 9.0).abs() < 1e-9);
+    assert!((got.waited.get(&"Grep".to_owned()) - 8.0).abs() < 1e-9);
 }

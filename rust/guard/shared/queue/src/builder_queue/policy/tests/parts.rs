@@ -1,7 +1,6 @@
-// 477 T640, red first: `make builder-next` took 76 s (2026-12-16); after the run list's reads (`tests/run.rs`) a git shim on PATH
-// still counted 187 `git show` starts of its 307 (2026-12-17), each a part of a rolled-over `tasks.md` or `plan.md` (477 T330, T329)
-// read alone - the ranking's preload read `tasks.md` and `plan.md` at `staging` in one `git cat-file --batch` but none of the parts
-// they list. The parts are preloaded with them: the git starts a ranking makes do not grow with a feature's parts.
+// The git starts a ranking makes do not grow with a feature's parts, the files a long `tasks.md` or `plan.md` is split into: the
+// ranking's preload reads the files that list the parts, then all the parts together, in a few `git cat-file --batch` calls at
+// `staging` whatever the number of parts. A `git show` for each part would make `make builder-next` take over a minute.
 
 use super::*;
 use std::fmt::Write as _;
@@ -48,7 +47,8 @@ fn split(clone: &Path, n: usize) {
     );
 }
 
-// The git starts one ranking of the clone makes, after its `n` parts are made, each part's open task asserted read and offered, its ticked one never.
+// The git starts one ranking of the clone makes, after its `n` parts are made; it asserts that each part's open task is offered and
+// its ticked one never.
 fn starts(clone: &Path, n: usize) -> usize {
     split(clone, n);
     let before = l7r_base::spawn::SPAWNED.get();

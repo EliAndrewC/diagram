@@ -14,7 +14,9 @@ overnight, what is closed under the pre-approval, what is the GM's to decide, ho
 
 Every optimization or procedure that costs time or tokens has an entry under `docs/process/audits/` (one Markdown file each: what it is
 for, the measurement that justified it with its date and command, its falsifier and threshold, its cost source in `make task-time`,
-when it was last audited and its cadence). `make audits` lists them, the overdue first. A decision here that adds such a mechanism
+when it was last audited and its cadence). A `cost:` or `measurement:` that states time says of each figure whether work waits on it, it
+runs beside the work, or that was not measured, and never adds them (the GM, 2026-12-23, RN-243; an older entry says it at its next
+audit, and until then reads as not measured). `make audits` lists them, the overdue first. A decision here that adds such a mechanism
 adds its entry; the push refuses a new guard module, threshold constant, gate-chain target, landing step (a push check, a
 `make land` phase, a landing gate script, one more first-pass refusal, or a script newly called from `make land`'s or
 `make land-tooling`'s recipe or the push's scripts, 451 T269) or agent file without one. An option declined (the next section) gets a
@@ -121,7 +123,7 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
 **Question.** A builder's report enters the coordinating session's context and is re-read on every later turn (the talk's item
 14). Would a fixed short format be shorter with nothing lost?
 
-**Decided** - adopted: `scripts/container/builder-report-format.md`, read by a builder at its stop point. The GM, 2026-11-25, `specs/503-top-level-tidy/rulings-2026-11-25.md`, "The builders' report has a fixed format (2026-11-25)" (item 14's report format, adopted if shorter with nothing lost), and 2026-11-26, `docs/gm-rulings.md`, "The builders' report has a fixed format (2026-11-26)".
+**Decided** - adopted: `scripts/container/builder-report-format.md`, read by a builder at its stop point. The GM, 2026-11-25, `specs/503-top-level-tidy/rulings-2026-11-25.md`, "The builders' report has a fixed format (2026-11-25)" (item 14's report format, adopted if shorter with nothing lost), and 2026-11-26, `specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`, "The builders' report has a fixed format (2026-11-26)".
 
 **Measurement** (2026-11-26, read-only over the coordinating session's transcript; `docs/records/measurements/2026-11-26/report-format/`,
 `m14r-results.md` the tables, `m14r-reports.py` and the scripts beside it the method): 38 builder reports of 2026-11-25/26,

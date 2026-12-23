@@ -1,8 +1,6 @@
-// 468 T186, red first: on 2026-12-05 12:40Z `make builder-next` offered 468 T184 and 463 T163, filed onto `staging` by `make
-// file-staged` and not yet on `develop`, and their trees were handed out at `develop`'s tip lacking their lines; at 13:2xZ it
-// offered 463 T164, written by 463 T033's hand-in 0adcdaa3ff on `staging`, the same way. At `start-base` `develop` a task whose line
-// `develop` lacks is passed over, its wait named (on `staging`, filed or by a hand-in), unless its tree starts at `staging`'s tip
-// (468 T49: `[blocking]`, or naming what only `staging` holds), which holds its line.
+// At `start-base` `develop` a task whose line `develop` lacks is passed over, its wait named (on `staging`, filed or by a hand-in):
+// its tree would be handed out at `develop`'s tip without its line. It is offered where its tree starts at `staging`'s tip
+// (`[blocking]`, or naming what only `staging` holds), which holds the line.
 
 use super::*;
 
@@ -71,7 +69,7 @@ fn the_2026_12_05_case_a_task_whose_line_develop_lacks_is_passed_over_with_its_w
     );
     let r = ranked(&clone, "");
     let offered = names(&r.work);
-    // develop holds T81 and T82: offered as before; T92 starts at staging's tip, which holds its line
+    // develop holds T81 and T82, so they are offered; T92 starts at staging's tip, which holds its line
     for on in ["461 T81", "461 T82", "461 T92"] {
         assert!(offered.contains(&on.to_owned()), "{on}: {offered:?}");
     }
@@ -155,10 +153,9 @@ fn the_wait_of_a_line_on_neither_branch_names_its_filing_first() {
     );
 }
 
-// 477 T155, red first: on 2026-12-07 `make builder-next` offered 477 T154, naming `make file-pages` (477 T147's hand-in, then on
-// `develop`), as `KIND=build-half` - a new mechanism, for the clone's Makefile lacking it - and the brief refused T152, naming `make
-// lane-eject` on `staging` alone, the same way. At `start-base` `develop` a task whose line names a target `staging` holds and
-// `develop` lacks is passed over with its wait, the hand-in's promotion; once `develop` holds it, it is offered as a fix.
+// At `start-base` `develop` a task whose line names a make target `staging` holds and `develop` lacks is passed over with its wait,
+// the hand-in's promotion; once `develop` holds it, it is offered as a fix. It must not be offered as `KIND=build-half`, a new
+// mechanism, only because the clone's own Makefile lacks the target.
 // Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
 fn a_task_naming_a_target_only_staging_holds_waits_for_its_promotion_then_is_a_fix() {

@@ -1,9 +1,6 @@
-// The make invocations a command makes (`scripts/hooks/lib/hm_make.py`, the parts `gate-hooks` reads - feature 449 T007 decision
-// (a)): the targets it INVOKES, a mention never one; and the quick-and-done combination. `invoked` is the ONE reading of which make
-// targets a command runs (feature 451 D1, FR-001): the event log's writer and every guard asking "does this command run target T" read
-// it, so a timed, locked, backgrounded or subshelled run is read the same by all of them - two detectors disagreed before it (research
-// R1: `timeout 2400 make static` logged no target, `(make static) &` was invisible to the guards). `classify`'s verdict through a bare
-// pytest and the view it read a command by left with pytest (feature 449 T213).
+// The make targets a command runs, a mention never one, and the rewrite of a command that asks for `make quick` and `make done`
+// together. [`invoked`] is the one reading of which targets a command runs: the event log's writer and every guard that asks
+// "does this command run target T" read it, so that a timed, locked, backgrounded or subshelled run is seen alike by all of them.
 
 use std::collections::BTreeSet;
 use std::sync::LazyLock;
@@ -12,12 +9,10 @@ use fancy_regex::Regex;
 
 use super::shape::{strip_heredocs, strip_quotes};
 
-// A command position: the start, or after `;`, `|`, `&`, `&&`, `||`, `(`, `{ `, a newline or the quote opening a shell's `-c` string, past the words that run the command after
-// them - a further `(` or `{`, a shell keyword (`if`, `then`, `do`, `else`, `elif`, `while`, `until`, `!`), `timeout [opts] N`, `flock
-// [opts] <file>`, `nice [-n N]`, `nohup`, `setsid [opts]`, `time [-p]`, `env [opts]` and `VAR=value` (feature 451 D1: the event log's
-// writer took `(`, the keywords and `time`, the guards `timeout`, `env` and `VAR=`; `flock`, `nice`, `nohup`, `{` and a lone `&`
-// neither; `setsid` added by T15; `time`'s own options by 467 T03; `command [opts]`, `exec [opts]`, `builtin` and `sudo [opts]` by 451 T295, the wrappers the walk
-// reads past - `command make static` and `sudo make done` ran targets no guard saw, measured 2026-11-26).
+// A command position: the start, or after `;`, `|`, `&`, `&&`, `||`, `(`, `{ `, a newline or the quote that opens a shell's `-c`
+// string, and then past any words that run the command after them: a further `(` or `{`, a shell keyword, a wrapper with its
+// options (`timeout`, `flock`, `nice`, `nohup`, `setsid`, `time`, `env`, `command`, `exec`, `sudo`, `builtin`) or `VAR=value`. A
+// wrapper missing here hides the make behind it from every guard.
 pub const POS: &str = concat!(
     r#"(?:^|[\n;|&(]|\{\s|(?:^|[\s/])(?:ba|da|z)?sh\s+(?:-[a-z]+\s+)*-[a-z]*c\s+["'])\s*(?:"#,
     r"[({]\s*",
@@ -27,8 +22,8 @@ pub const POS: &str = concat!(
     r"|nice\s+(?:-n\s*\S+\s+|-\S+\s+)*",
     r"|nohup\s+",
     r"|setsid\s+(?:-\S+\s+)*",
-    // GNU time's options too, `-f`/`-o` and `--format`/`--output` with their value (467 T03: `/usr/bin/time -f "WALL %e s" make
-    // done` ran a gate `invoked` never saw); the value is never read as the make
+    // GNU time's options too, `-f`/`-o` and `--format`/`--output` with their value (`/usr/bin/time -f "WALL %e s" make done`);
+    // the value is never read as the make
     r"|time\s+(?:-[fo]\s*\S+\s+|--(?:format|output)(?:=|\s+)\S+\s+|-(?![fo]\s|-(?:format|output)\s)\S+\s+)*",
     r"|env\s+(?:-u\s*\S+\s+|-\S+\s+)*",
     // `command -v make` looks make up and runs nothing: only its `-p` is read past
@@ -47,9 +42,9 @@ fn re(pattern: &str) -> Regex {
     crate::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
 }
 
-// A call: make (or `$(MAKE)`) at a command position, its words read after it; or the gate's crate-scoped form
-// `l7r-gate.sh rust <cmd>`, which `make rust-<cmd>` runs (feature 451 D1). make by its path or behind a `\` is make (451 T295:
-// `/usr/bin/make static` and `\make static` ran targets no guard saw; `/tmp/mymake` is another program).
+// A call: make (or `$(MAKE)`) at a command position, its words read after it; or the gate's crate-scoped form `l7r-gate.sh rust
+// <cmd>`, which `make rust-<cmd>` runs. make by its path or behind a `\` is make (`/usr/bin/make static`, `\make static`), where
+// `/tmp/mymake` is another program.
 static CALL: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
         r"{POS}(?:(?:\$\(MAKE\)|\\?(?:[^\s;&|()=]*/)?make)(?=[\s;&|)`]|$)|(?:\S*/)?l7r-gate\.sh\s+rust\s+([a-z][\w-]*))"
@@ -62,8 +57,8 @@ static SEP: LazyLock<Regex> = LazyLock::new(|| re(r"\s*(?:&&|\|\||;|\n)\s*"));
 static MAKE_HEAD: LazyLock<Regex> =
     LazyLock::new(|| re(r"^(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*(?:\$\(MAKE\)|make)\b"));
 static QUICK: LazyLock<Regex> = LazyLock::new(|| re(r"\s+quick\b"));
-// A lone `&` (a job backgrounded, not `&&`, `>&` or `&>`): `POS` reads a call after it but `SEP` does not split there, so
-// `make quick & make done` would be rebuilt as a bare `make & make done` (feature 451 T02).
+// A lone `&` (a job backgrounded, not `&&`, `>&` or `&>`): `POS` reads a call after it but `SEP` does not split there, so `make
+// quick & make done` would be rebuilt as a bare `make & make done`.
 static LONE_AMP: LazyLock<Regex> = LazyLock::new(|| re(r"(?:^|[^&>])&(?:[^&>]|$)"));
 
 // The arguments `-C dir`, `-f file`, `-I dir`, `-o file` and `-W file` take, never goals.
@@ -82,9 +77,9 @@ const TAKES_ARG: [&str; 10] = [
 // The flags whose argument is optional, taken only when it is a number (`-j 4 done`).
 const TAKES_NUMBER: [&str; 4] = ["-j", "--jobs", "-l", "--load-average"];
 
-// The goals of one make call, read from the words after `make` up to the end of its simple command: a flag, its argument and a
-// `VAR=value` passed over, a path word too (`hm_make._goals`); any other word (a redirect, a stray number) ends the call. True where
-// the word that ended it may name a goal this reading cannot (`make $T`), so the call is not read as goal-less.
+// The goals of one make call, read from the words after `make` up to the end of its simple command. A flag, its argument, a
+// `VAR=value` and a path are passed over; any other word (a redirect, a stray number) ends the call. True where the word that
+// ended it may name a goal this reading cannot see (`make $T`), so that the call is not taken for one with no goal.
 fn goals_of(rest: &str, out: &mut Vec<String>) -> bool {
     let end = rest
         .find([';', '|', '&', '\n', ')', '`'])
@@ -108,8 +103,8 @@ fn goals_of(rest: &str, out: &mut Vec<String>) -> bool {
     false
 }
 
-// What a make call with no goal runs: the Makefile's default goal, named as make names it (feature 451 T15, T30 folded in - `make &`
-// read as no invocation at all, so a detached goal-less make was invisible to every guard).
+// What a make call with no goal runs: the Makefile's default goal, under make's own name for it. It is reported as a target,
+// because a call that showed none would look like no make at all.
 pub const DEFAULT_GOAL: &str = ".DEFAULT_GOAL";
 
 fn is_assignment(word: &str) -> bool {
@@ -119,13 +114,13 @@ fn is_assignment(word: &str) -> bool {
     })
 }
 
-// Every make target `cmd` RUNS, in command order (feature 451 D1): heredocs and quoted strings blanked (the string after `-c`, which
-// an interpreter runs, kept), a call counted only at a command position (`POS`), every goal of each call, and `l7r-gate.sh rust <cmd>`
+// Every make target `cmd` runs, in command order: heredocs and quoted strings blanked (but the string after `-c`, which an
+// interpreter runs), a call counted only at a command position ([`POS`]), every goal of each call, and `l7r-gate.sh rust <cmd>`
 // read as `rust-<cmd>`. A mention is never one (`rust/guard/guide/04-writing-a-guard.md`).
 #[must_use]
 pub fn invoked(cmd: &str) -> Vec<String> {
-    // NO `make`, NO PATTERN (T007, measured 2026-11-08): a hook call is a process, so each pattern compiles on every call - 4.6 ms
-    // of a plain `ls`'s 11.4 - and a target needs `make`, `$(MAKE)` or the gate spelled in the command
+    // no `make`, no pattern: a hook call is a process of its own, so each pattern compiles anew on every call, which took over a
+    // third of a plain `ls`'s hook time; a target needs `make`, `$(MAKE)` or the gate spelled in the command
     if !cmd.contains("make") && !cmd.contains("MAKE") && !cmd.contains("l7r-gate") {
         return Vec::new();
     }
@@ -145,7 +140,7 @@ pub fn invoked(cmd: &str) -> Vec<String> {
     out
 }
 
-// The set of make targets `cmd` runs (`targets`): `invoked`'s, order and repeats dropped.
+// The set of make targets `cmd` runs: [`invoked`]'s, with order and repeats dropped.
 #[must_use]
 pub fn targets(cmd: &str) -> BTreeSet<String> {
     invoked(cmd).into_iter().collect()
@@ -156,8 +151,8 @@ fn balanced(text: &str) -> bool {
     n('(') == n(')') && n('"') % 2 == 0 && n('\'') % 2 == 0
 }
 
-// `cmd` with its `make quick` work removed, where it invokes both quick and done (`combine`, feature 162): None leaves it alone,
-// a shape that cannot be rebuilt exactly going through unchanged rather than guessed at.
+// `cmd` with its `make quick` work removed, where it runs both quick and done, since done does quick's work too. None leaves the
+// command alone: a shape that cannot be rebuilt exactly goes through unchanged rather than guessed at.
 #[must_use]
 pub fn combine(cmd: &str) -> Option<String> {
     let has = |g: &BTreeSet<String>, k: &str| g.contains(k);
@@ -174,7 +169,7 @@ pub fn combine(cmd: &str) -> Option<String> {
     if !has(&all, "quick") || !has(&all, "done") {
         return None;
     }
-    // the segments and the separators between them (`re.split` with its group kept)
+    // the segments, and the separators between them
     let (mut segs, mut joints, mut at) = (Vec::new(), Vec::new(), 0);
     for m in SEP.find_iter(cmd).map_while(Result::ok) {
         segs.push(&cmd[at..m.start()]);
@@ -228,12 +223,18 @@ pub fn combine(cmd: &str) -> Option<String> {
     (!out.is_empty() && out != cmd && has(&left, "done") && !has(&left, "quick")).then_some(out)
 }
 
-// The run a process is part of (feature 451 T153, moved here from the landing's `phase.rs`, T06, so every Phase line's writer reads it
-// one way): the outermost `make` above `pid` under `proc_root` (`/proc`), its first goal; None where no `make` is above it or its
-// command line names no goal. A word holding a space (`NOTE=two words`) is an assignment, as the event log's writer reads a command
-// (D1); a goal-less make (`invoked`'s `.DEFAULT_GOAL`, 451 T15) names none.
+// The run a process is part of, as every writer of a Phase line names it: the outermost `make` above `pid` under `proc_root`
+// ([`outermost`]), by its first goal. None where no `make` is above it or its command line names no goal. A word that holds a space
+// (`NOTE=two words`) is taken for an assignment, since a goal holds none.
 #[must_use]
 pub fn outermost_goal(proc_root: &std::path::Path, pid: u32) -> Option<String> {
+    let cmdline = |p: u32| std::fs::read(proc_root.join(p.to_string()).join("cmdline"));
+    outermost(proc_root, pid).and_then(|p| goal_of(&cmdline(p).unwrap_or_default()))
+}
+
+// The pid of the outermost `make` from `pid` up, under `proc_root` (`/proc`); None where there is none.
+#[must_use]
+pub fn outermost(proc_root: &std::path::Path, pid: u32) -> Option<u32> {
     let mut outer = None;
     let mut at = pid;
     while let Ok(stat) = std::fs::read_to_string(proc_root.join(at.to_string()).join("stat")) {
@@ -251,8 +252,7 @@ pub fn outermost_goal(proc_root: &std::path::Path, pid: u32) -> Option<String> {
             break;
         }
     }
-    let cmdline = |p: u32| std::fs::read(proc_root.join(p.to_string()).join("cmdline"));
-    outer.and_then(|p| goal_of(&cmdline(p).unwrap_or_default()))
+    outer
 }
 
 // A make's first goal from its NUL-separated command line ([`outermost_goal`]).

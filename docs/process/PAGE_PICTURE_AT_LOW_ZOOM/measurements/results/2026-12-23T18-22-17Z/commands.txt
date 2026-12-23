@@ -1,0 +1,2 @@
+# at 15663200ac
+grep -nE "pub const (RASTER_R|TILE|TILE_MIN)\b" rust/mode_a/src/raster.rs rust/mode_a/src/page/merge.rs | wc -l    # 3

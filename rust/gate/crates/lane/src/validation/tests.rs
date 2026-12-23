@@ -1,5 +1,4 @@
-// `make lane`'s line of the validation switch (489 T08): none while it is on; off, its reason and age, the batch it parks and what
-// goes on.
+// `make lane`'s line of the validation switch: none while it is on; off, its reason and age, the batch it parks and what goes on.
 
 use l7r_gate_core::ci::fixtures::repo;
 use serde_json::json;
@@ -7,7 +6,6 @@ use serde_json::json;
 use crate::lane::tests::ask;
 use crate::log;
 
-// RED FIRST (489 T08): the old `make lane` said nothing of the switch.
 #[test]
 fn make_lane_opens_with_the_switch_and_the_batch_it_parks() {
     let dir = repo("lane-status-validation");

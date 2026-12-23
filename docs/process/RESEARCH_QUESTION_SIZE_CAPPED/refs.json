@@ -1,0 +1,123 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/size-exception.md",
+      "citation": "<!-- PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.own_limit -->"
+    },
+    {
+      "file": "docs/guidance/research/research-record-rules/part-4.md",
+      "citation": "<!-- PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.prose_capped -->"
+    },
+    {
+      "file": "docs/guidance/research/research-record-rules/part-4.md",
+      "citation": "<!-- PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.split_by_topic -->"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/question_size.rs",
+      "citation": "// PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.claim_not_trimmed"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/question_size.rs",
+      "citation": "// PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.own_limit"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/question_size.rs",
+      "citation": "// PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.prose_capped"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/size-exception.md",
+    "docs/guidance/research/research-record-rules/part-4.md",
+    "rust/gate/crates/checks/src/checks/question_size.rs",
+    "rust/gate/crates/checks/src/checks/question_size/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/RESEARCH_QUESTION_SIZE_CAPPED/CLAUDE.md",
+      "name": "research/size-limits.json"
+    },
+    {
+      "file": "docs/process/RESEARCH_QUESTION_SIZE_CAPPED/criteria.md",
+      "name": ".claude/agents/size-exception.md"
+    },
+    {
+      "file": "docs/process/RESEARCH_QUESTION_SIZE_CAPPED/history.md",
+      "name": "specs/292-research-presentation-style/request.md"
+    },
+    {
+      "file": "docs/process/RESEARCH_QUESTION_SIZE_CAPPED/history.md",
+      "name": "specs/451-time-retro-and-efficiency/request.md"
+    },
+    {
+      "file": "docs/process/RESEARCH_QUESTION_SIZE_CAPPED/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-09-26.md"
+    },
+    {
+      "file": "docs/process/RESEARCH_QUESTION_SIZE_CAPPED/history.md",
+      "name": "451 T184"
+    },
+    {
+      "file": "docs/process/RESEARCH_QUESTION_SIZE_CAPPED/history.md",
+      "name": "474 T06"
+    },
+    {
+      "file": "docs/process/RESEARCH_QUESTION_SIZE_CAPPED/history.md",
+      "name": "503 T43"
+    },
+    {
+      "file": "docs/process/RESEARCH_QUESTION_SIZE_CAPPED/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/question_size.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_QUESTION_SIZE_CAPPED/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/question_size/tests.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_QUESTION_SIZE_CAPPED/measurements/results/2026-12-23T17-31-51Z/commands.txt",
+      "name": "research/questions"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/size-exception.md",
+      "rule": "RESEARCH_QUESTION_SIZE_CAPPED.own_limit"
+    },
+    {
+      "file": "docs/guidance/research/research-record-rules/part-4.md",
+      "rule": "RESEARCH_QUESTION_SIZE_CAPPED.prose_capped"
+    },
+    {
+      "file": "docs/guidance/research/research-record-rules/part-4.md",
+      "rule": "RESEARCH_QUESTION_SIZE_CAPPED.split_by_topic"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/question_size.rs",
+      "rule": "RESEARCH_QUESTION_SIZE_CAPPED.claim_not_trimmed"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/question_size.rs",
+      "rule": "RESEARCH_QUESTION_SIZE_CAPPED.own_limit"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/question_size.rs",
+      "rule": "RESEARCH_QUESTION_SIZE_CAPPED.prose_capped"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/question_size/tests.rs",
+      "rule": "RESEARCH_QUESTION_SIZE_CAPPED.claim_not_trimmed"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/question_size/tests.rs",
+      "rule": "RESEARCH_QUESTION_SIZE_CAPPED.own_limit"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/question_size/tests.rs",
+      "rule": "RESEARCH_QUESTION_SIZE_CAPPED.prose_capped"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/question_size/tests.rs",
+      "rule": "RESEARCH_QUESTION_SIZE_CAPPED.split_by_topic"
+    }
+  ]
+}

@@ -118,8 +118,7 @@ fn modals_now_and_at_a_revision_and_what_they_owe() {
     assert!(all_new.iter().any(|r| r.1 == "new to the About form"));
 }
 
-// What a pop-up owes when a page its `Entry:` or `Drawing:` names moved, or its own text changed. Split from the test above with the
-// next, each on a record of its own (feature 449 T164: the one test took 127 ms, over FR-008's tenth of a second).
+// What a pop-up owes when a page its `Entry:` or `Drawing:` names moved, or its own text changed.
 #[test]
 fn a_moved_page_or_a_changed_text_owes_the_modal_checks() {
     let root = record("modals-owed-moved");

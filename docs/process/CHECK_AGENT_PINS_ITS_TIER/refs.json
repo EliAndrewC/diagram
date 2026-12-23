@@ -1,0 +1,65 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.judgment_on_opus -->"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
+      "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
+      "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.tier_pinned"
+    }
+  ],
+  "named_by": [
+    "docs/process/feature-work/part-2.md",
+    "rust/gate/crates/checks/src/checks/documents/agent_models.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-09-07.md"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "470 T103"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "503 T43"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/documents/agent_models.rs"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/results/2026-12-23T17-31-51Z/commands.txt",
+      "name": "rust/gate/crates/checks/src/checks/documents/agent_models.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.judgment_on_opus"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.tier_pinned"
+    }
+  ]
+}

@@ -1,6 +1,5 @@
-// What a call under a plan hold writes to the check state (451 T387): a Bash `true` wrote the whole 3.0 MB `checks-open.json`
-// twice - its snapshot at the `PreToolUse`, its removal at the `PostToolUse` - 97 to 118 ms of CPU a call (T373's lever E). The state
-// is saved now only where the call changed it; the hold still puts back held text a command overwrote.
+// What a call under a plan hold writes to the check state: a file is saved only where the call changed it, because the guard runs on every
+// Bash call and a save rewrites the whole file. The hold still puts back held text a command overwrote.
 
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
@@ -62,9 +61,9 @@ fn a_bash_true_during_a_hold_writes_nothing() {
     assert_eq!(inode(&root), first);
 }
 
-// Would catch a call that changes no held text waiting on another's lock (502 T44): with the state's and the holds' locks both held, a
-// call in the held tree and one in another tree each start and end, a page's edit is judged, and an Agent call no check names is
-// sent, launched and returned.
+// Would catch a call that changes no held text waiting on another's lock: with the state's and the holds' locks both held, a call in the
+// held tree and one in another tree each start and end, a page's edit is judged, and an Agent call no check names is sent, launched and
+// returned.
 #[test]
 fn a_call_that_changes_nothing_kept_takes_no_lock() {
     let root = held("hold-lock-free");
@@ -129,8 +128,8 @@ fn a_command_that_overwrote_held_text_is_still_written_back() {
     assert_eq!(plan(&root), PLAN);
 }
 
-// Would catch a review in flight losing its hold as this build takes over (502 T44's plan review): the hold and its kept text stand in the
-// state, where a build before it wrote them, and the held text a command overwrote is still written back.
+// Would catch the loss of a hold that stands in the state, where an earlier build kept it, with no holds' file beside it: the hold and its
+// kept text are carried over, and the held text a command overwrote is still written back.
 #[test]
 fn a_hold_an_earlier_build_took_still_holds() {
     let root = held("hold-carried");
@@ -191,9 +190,8 @@ fn an_agent_launch_no_check_or_hold_names_writes_nothing() {
     assert_ne!(inode(&root), waiting);
 }
 
-// A wave row that waits past its limit is waited on no more (451 T505): 14 rows `returned` with no reply, 861 to 863 hours old,
-// had every `SubagentStop` of the clone book and rewrite the whole 2.6 MB state. A return no row names then writes nothing; a row
-// inside the limit is still booked.
+// A wave row that waits past its limit is waited on no more: a row whose agent never comes would have every agent's stop book and rewrite
+// the whole state. A return no row names then writes nothing; a row inside the limit is still booked.
 #[test]
 fn a_wave_row_past_its_wait_is_not_booked() {
     let root = held("wave-aged");
@@ -209,7 +207,7 @@ fn a_wave_row_past_its_wait_is_not_booked() {
     assert_ne!(inode(&root), before);
 }
 
-// A return concerns the state where a wave's row still waits: pending, or returned with no reply yet (451 T387's `concerns`).
+// A return concerns the state where a wave's row still waits: pending, or returned with no reply yet.
 #[test]
 fn a_return_concerns_a_wave_row_that_waits_for_its_reply() {
     let row = |state: &str, reply: Value| {
@@ -223,13 +221,13 @@ fn a_return_concerns_a_wave_row_that_waits_for_its_reply() {
     assert!(at("pending", Value::Null, 1000.0));
     assert!(at("returned", Value::Null, 1000.0));
     assert!(!at("returned", json!("done"), 1000.0));
-    // past the wave's wait (451 T505), neither waits
+    // past the wave's wait, neither waits
     assert!(!at("pending", Value::Null, 1000.0 + 6.0 * 3600.0));
     assert!(!at("returned", Value::Null, 1000.0 + 6.0 * 3600.0));
 }
 
-// A call that reads no row parses no row (451 T490): a Bash call under a hold, its end, an Agent call no check or hold names and
-// its return each parsed the whole 3.0 MB state, the 2.29 MB of `dispatches` and 0.51 MB of `versions` none of them reads.
+// A call that reads no row does not parse the whole state, most of whose bytes it never uses: a Bash call under a hold, its end, an Agent
+// call no check or hold names and its return.
 #[test]
 fn a_call_that_reads_no_row_parses_no_row() {
     let root = held("part-rows");
@@ -248,8 +246,8 @@ fn a_call_that_reads_no_row_parses_no_row() {
     assert_eq!(crate::checks::PARSES.with(std::cell::Cell::get), 0);
 }
 
-// A running hold past `HOLD_MAX_S` is purged at the next call's start (451 T489): kept, every Bash call of the clone loaded the
-// state and held text stayed refused without `PLAN_EDIT_OK`. Purged, it puts nothing back, and its review's late return books nothing.
+// A running hold past `HOLD_MAX_S` is purged at the next call's start: kept, it would have every Bash call load the holds. Purged, it puts
+// nothing back, and its review's late return books nothing.
 #[test]
 fn a_running_hold_past_its_limit_is_purged() {
     let root = held("hold-purged");
@@ -273,9 +271,9 @@ fn a_running_hold_past_its_limit_is_purged() {
     assert_eq!(inode(&root), purged);
 }
 
-// A foreground review's `SubagentStop` fires BEFORE its Agent call's `PostToolUse` (494 T43; measured 2026-12-18 and 12-19 on reviews
-// ae45da53a27d9d3af and a1d75c68e523c65e5, 109 and 102 ms apart): the stop found a hold naming no agent yet, and the launch booked
-// after it set the hold running with no return to come, so the section a hand-in archived was written back into a released tree.
+// A foreground review's `SubagentStop` fires before its Agent call's `PostToolUse`, by about a tenth of a second, so the stop finds a hold
+// naming no agent yet. A launch booked after it as running would have no return to come, and the section a hand-in archives would be
+// written back into a released tree.
 #[test]
 fn a_foreground_review_s_hold_ends_with_its_call() {
     let root = held("hold-foreground");

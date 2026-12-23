@@ -1,0 +1,28 @@
+{
+  "label": "RULED",
+  "summary": "The status line shows the job line last made while a new one is made beside it, so it never drops out",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the GM reporting the line gone again, or one day's timeouts counted at any number under a load of builders"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "l7r-gate lane segment --cached, run by scripts/statusline-segment (rust/gate/crates/lane/src/segment/kept.rs)"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the status program's timeouts, counted by the search in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/lane/src/segment/tests/kept.rs",
+      "why": "the segment run outside a repository; a test that asserts a rule of this card names it"
+    }
+  ]
+}

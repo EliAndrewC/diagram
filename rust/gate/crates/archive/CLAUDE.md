@@ -1,7 +1,7 @@
 # `rust/gate/crates/archive/` - the source archive
 
 `record archive <verb>`: every source the record cites, copied into the private repository. It drives the browser as a program, `l7r-browser serve`, never as a dependency.
-Paths are under `src/`. What each crate builds on is `rust/gate/CLAUDE.md`'s table; how a module works and why is its head comment.
+Paths are under `src/`.
 
 | file | look here when |
 |---|---|

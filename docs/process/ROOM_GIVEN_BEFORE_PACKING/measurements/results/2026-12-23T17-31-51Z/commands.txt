@@ -1,0 +1,3 @@
+# at 7b4152980e
+git grep -il 'more room\|wider spacing\|larger homestead' -- 'specs/*/arbiter.jsonl' | wc -l    # 7
+ls specs/*/arbiter.jsonl | wc -l                                                                 # 100

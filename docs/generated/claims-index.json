@@ -2425,13 +2425,6 @@
  },
  "docs/guidance/maps/buildings.md::Adding a building type#type workflow": {
   "body": "d73c7d7eae8b7217",
-  "build": {
-   "commit": "a66811b4b0c7d1e8f294d40f45cb64968383321b",
-   "dirty": {
-    "rust/gate/crates/author/src/trial.rs": "566c4f1f690d22a014e1fcb6ad807e614ef4517b",
-    "rust/gate/crates/checks/src/checks/documents/agent_models.rs": "f0f95e45d65016eb9cb2539954957a30e37c0870"
-   }
-  },
   "claim": "type workflow - NONE",
   "cleared": "by the tool: no edit of the text it rests on is claim-bearing (feature 451 T191)",
   "code": "5786d60dfca21978",
@@ -2441,8 +2434,8 @@
   "pages": {},
   "research": "",
   "rests": [],
-  "section": "993b01e4ca5a0dda",
-  "triaged": "2026-12-19",
+  "section": "1ea97edf20b1f4a5",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings.md::Approaches and surroundings#boundary pillars": {
@@ -20307,6 +20300,7 @@
    "0082-moving-goods-carts-packhorses-and-river-landings-kashi.html:5605f900b65e8a4e",
    "0082-moving-goods-carts-packhorses-and-river-landings-kashi.html:6b735fae283c101e"
   ],
+  "triage": "touched",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/compound/ground.rs::reaches#the open ground": {
@@ -30344,6 +30338,7 @@
   "pages": {},
   "research": "",
   "rests": [],
+  "triage": "touched",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/programs.rs::band_text#the programs page's tables": {
@@ -30418,6 +30413,7 @@
   "pages": {},
   "research": "",
   "rests": [],
+  "triage": "touched",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/programs.rs::render#the programs page's tables": {
@@ -30430,6 +30426,7 @@
   "pages": {},
   "research": "",
   "rests": [],
+  "triage": "touched",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/programs.rs::reply#the programs page's tables": {
@@ -35218,6 +35215,7 @@
   "reads": "e6d7ceb997d0a939",
   "research": "",
   "rests": [],
+  "triage": "touched",
   "verdict": "IN-STEP"
  },
  "rust/mode_a/src/types.rs::kebab#the building types' reader": {

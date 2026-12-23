@@ -1,12 +1,12 @@
-// The session's facts, each read once a process and handed to every guard (plan D6): the mirror (`derive_main`), and the session's
-// clone ([`Session::clone_dir`]: the registry's coordinator tree, else the claim map, else the transcript's last `/rename`, else the sessions json). Each read is
-// counted, so a test pins it to once.
+// The facts of one hook event's session, each read once a process and handed to every guard: the mirror ([`Session::main`], the
+// repository's main checkout) and the session's clone ([`Session::clone_dir`]). The clone is given by the first of these that names
+// one: the registry's coordinator tree, the claim map, the transcript's last `/rename`, the sessions json. Each read is counted, so
+// a test pins it to once.
 //
-// THE ONE RESOLVER (feature 449 T143, `ask:449-phase4-slices` Q12): `scripts/hooks/lib/clone-resolve.sh` and its inline Python are deleted, and
-// the shell's guard log names its session through this module (`l7r-gate log guard`); each step reads its sources as the Python read
-// them - `str.isspace` for the kebab case, `str()` of a name that is not a string, a dot file not globbed, and a record that is no dict
-// ending the lookup with no name, as the Python's `AttributeError` did (in the transcript, read from its end since 451 T385, only one
-// standing after the last good record: [`last_title`]).
+// The gate's guard log names its session through this module too (`l7r-gate log guard`). A name is read as Python reads one:
+// whitespace is `str.isspace`'s where the name is made kebab case, a name that is not a string is its `str()`, a dot file is passed
+// over, and a record that is no JSON object ends the lookup with no name (in the transcript, only one standing after the last good
+// record: [`last_title`]).
 
 use std::cell::{Cell, OnceCell};
 use std::io::{Read as _, Seek as _, SeekFrom};
@@ -37,10 +37,9 @@ pub struct Session {
 }
 
 impl Session {
-    // The facts of the hook `input`, with the test seams and `HOME` taken from the environment as the guard reads it
-    // ([`crate::env::opt`]): the process's own, a test build's the test thread's map - so a test's `CLONE_MAIN` or
-    // `CLONE_SESSIONS_DIR` reaches it and the host's never does (468 T88: a status probe's cwd-`/` session resolved this host's
-    // coordinator tree through `/diagram`'s registry).
+    // The facts of the hook `input`, with the test seams and `HOME` read through [`crate::env::opt`]: the process's own
+    // environment, in a test build the test thread's map. So a test's `CLONE_MAIN` or `CLONE_SESSIONS_DIR` reaches it and the
+    // host's never does. With the host's, a test's session would resolve to the host's own coordinator tree.
     #[must_use]
     pub fn from_input(input: &Value) -> Self {
         Self::with_env(input, crate::env::opt)
@@ -55,7 +54,7 @@ impl Session {
                 .unwrap_or("")
                 .to_owned()
         };
-        // `${CLONE_SESSIONS_DIR:-${HOME:-/home/agent}/.claude/sessions}`: an empty seam is no seam (feature 449 T143)
+        // `${CLONE_SESSIONS_DIR:-${HOME:-/home/agent}/.claude/sessions}`: an empty seam is no seam
         let home = home_or_default(env("HOME"));
         let sessions_dir = match env("CLONE_SESSIONS_DIR").and_then(non_empty) {
             Some(d) => PathBuf::from(d),
@@ -78,10 +77,10 @@ impl Session {
         }
     }
 
-    // The mirror: `CLONE_MAIN`, else the top of the work tree `cwd` stands in, cut at `/.clones/` (`derive_main`) - found by
-    // walking up for `.git`, the answer `git rev-parse --show-toplevel` gives, with no process started. The walk starts from the
-    // directory's real path, as git's answer is one, and a `cwd` that is no directory has no top, as `git -C` fails on it (feature 449
-    // T143: an empty `cwd` walked up from the process's own directory).
+    // The mirror: `CLONE_MAIN`, else the main checkout of the work tree that `cwd` stands in. The tree is found by walking up for
+    // `.git`, which gives the answer of `git rev-parse --show-toplevel` with no process started. The walk starts from the
+    // directory's real path, as git's answer is one. A `cwd` that is no directory has no work tree, as `git -C` fails on it: an
+    // empty one would otherwise be walked up from the process's own directory.
     pub fn main(&self) -> &Path {
         self.main.get_or_init(|| {
             if let Some(m) = &self.main_seam {
@@ -94,8 +93,8 @@ impl Session {
                     .map(Path::to_path_buf)
             });
             match top {
-                // the layout resolver's main checkout (463 T003, D2): the common directory's parent cut at `/.clones/` today, the
-                // checkout itself for a tree `<checkout>/.worktrees/<role>`; a `.git` naming no common directory is cut as before
+                // the layout resolver's main checkout; for a `.git` that names no common directory, the tree itself cut at
+                // `/.clones/`
                 Some(t) => crate::layout::Layout::of(&t)
                     .filter(|l| l.common().is_dir())
                     .map_or_else(
@@ -107,25 +106,24 @@ impl Session {
                         },
                         |l| l.main_checkout(),
                     ),
-                // no work tree: the tree the guard runs from, as `derive_main` fell back to the script's own (`l7r_base::env`: a test
-                // reads its own environment, never a session's exported tree, feature 451 T32)
+                // no work tree: the tree the guard runs from (`crate::env`: a test reads its own environment, never the tree that a
+                // session exports)
                 None => crate::env::opt("L7R_GUARD_TREE")
                     .map_or_else(|| PathBuf::from("/diagram"), PathBuf::from),
             }
         })
     }
 
-    // The session's clone, or None where it does not resolve (`resolve`): the registry's coordinator tree first, the claim map and
-    // the session's name only where the registry names none (463 T003, D3).
+    // The session's clone, or None where it does not resolve: the registry's coordinator tree first, the claim map and the
+    // session's name only where the registry names none.
     pub fn clone_dir(&self) -> Option<&Path> {
         self.clone.get_or_init(|| self.resolve()).as_deref()
     }
 
-    // The clone's directory name, the guard log's `session_name` - or "" where it does not resolve. Named as `guard_log` named it from
-    // the text the shell's resolver printed (feature 449 T143): the claim map's text as it stands, its last line and that line's
-    // part after its last `/` (`tail -1`, `${name##*/}`), a byte that is not UTF-8 one character as Python's `surrogateescape` read it,
-    // and nothing for a map that cannot be read (the script's `cat` failing under `set -e`); else the clone the name gives. Where the
-    // registry names the coordinator's tree, that tree's own name, as `clone_dir` follows it there (463 T75, D3).
+    // The clone's directory name, which the guard log records as `session_name`, or "" where it does not resolve. Where the
+    // registry names the coordinator's tree it is that tree's own name, as [`Session::clone_dir`] follows it there. The two part
+    // where a claim map stands and is not UTF-8 or cannot be read: `clone_dir` goes on to the session's name, and this gives the
+    // map's own text, or "".
     pub fn name(&self) -> String {
         self.named
             .get_or_init(|| {
@@ -140,7 +138,9 @@ impl Session {
             .clone()
     }
 
-    // `name`'s answer where the registry names no coordinator: the claim map's last line's base, else the name's clone.
+    // `name`'s answer where the registry names no coordinator: the claim map's last line, its part after its last `/`, else the
+    // clone that the session's name gives. A byte that is not UTF-8 is kept as one character, as Python's `surrogateescape` reads
+    // it. A map that stands and cannot be read gives no name.
     fn claimed_or_named(&self) -> String {
         match self.map_entry() {
             MapEntry::Text(raw) => {
@@ -159,8 +159,8 @@ impl Session {
         }
     }
 
-    // The coordinator's tree where the registry names one (D3, `Shape::Layout`), read once and shared by `clone_dir` and `name`;
-    // None with no session id, as both answer nothing without one.
+    // The coordinator's tree where the registry names one (`Shape::Layout`), read once and shared by `clone_dir` and `name`; None
+    // with no session id, as both answer nothing without one.
     fn coordinator(&self) -> Option<&Path> {
         self.coordinator
             .get_or_init(|| {
@@ -214,7 +214,7 @@ impl Session {
         if self.id.is_empty() {
             return None;
         }
-        // the registry's word first (D3): once step 8 names the coordinator's tree, a session needs no particular name (US1)
+        // the registry's word first: where it names the coordinator's tree, a session needs no particular name
         if let Some(c) = self.coordinator() {
             return Some(c.to_path_buf());
         }
@@ -226,8 +226,8 @@ impl Session {
         self.canonical()
     }
 
-    // The clone the session's NAME gives (`canonical_clone`): the transcript's last `/rename`, else the sessions json - the claim
-    // map left out, as the pretool guard compares the two (T013).
+    // The clone that the session's name gives: the transcript's last `/rename`, else the sessions json. The claim map is left out,
+    // because the clone-sync guard asks which clone the name gives, and a claim must not answer for it.
     pub fn canonical(&self) -> Option<PathBuf> {
         if self.id.is_empty() {
             return None;
@@ -266,13 +266,13 @@ impl Session {
         if self.transcript.is_empty() || !path.is_file() {
             return Found::Nothing;
         }
-        // a file that stands and cannot be opened, or read, raised in the Python, which printed nothing
+        // a file that stands and cannot be opened, or read, ends the lookup with no name
         std::fs::File::open(path)
             .and_then(|mut f| last_title(&mut f, BLOCK))
             .unwrap_or(Found::Ended)
     }
 
-    // The sessions json naming this session: `glob("*.json")`'s files in the directory's order, a dot file not among them.
+    // The sessions json that names this session: the files of `glob("*.json")` in the directory's order, a dot file not among them.
     fn listed(&self) -> Found {
         let Ok(entries) = std::fs::read_dir(&self.sessions_dir) else {
             return Found::Nothing;
@@ -315,29 +315,28 @@ enum MapEntry {
     Text(Vec<u8>),
 }
 
-// What a lookup of the session's name found: a name and its source, nothing (the next source is asked), or a record that is no dict,
-// which ended the Python's lookup with no name at all (a transcript's only where the read from its end reaches it, [`last_title`]).
+// What a lookup of the session's name found: a name and its source, nothing (the next source is asked), or a record that is no JSON
+// object or a transcript that cannot be read, which end the lookup with no name at all.
 enum Found {
     Name((String, String)),
     Nothing,
     Ended,
 }
 
-// The bytes of a transcript read at a time from its end: a `custom-title` record recurred every 56 KB of the session's transcript
-// measured on 2026-11-26, so one block usually holds the last. A GUESS knob: any size reads the same name (the tests sweep it).
+// The bytes of a transcript read at a time from its end. GUESS: a `custom-title` record recurred every 56 KB of the transcript
+// measured, so one block usually holds the last. Any size reads the same name (the tests sweep it).
 const BLOCK: u64 = 64 * 1024;
 
-// The LAST `custom-title` record of a transcript, read BACKWARD a block at a time and stopped at the first line that answers
-// (feature 451 T385). WHY: the forward read took every line of the file for a record that stands near its end - 383 ms of every
-// Edit and Write in the session's clone, the transcript 274 MB, 1.4 ms a MB (`docs/records/measurements/2026-11-26/edit-hook/t373-results.md`,
-// lever C); a session's transcript reached 658 MB on 2026-11-08.
+// The last `custom-title` record of a transcript, read backward a block at a time and stopped at the first line that answers. The
+// record stands near the end, and a transcript grows to hundreds of megabytes: read whole, one of 274 MB cost every Edit and Write
+// 383 ms.
 //
-// What a line says is the forward read's, a line at a time ([`title_line`]): lines end as Python's text mode ends them (`\r` too),
-// only WHOLE lines are decoded - a block's unfinished head waits in `later` for the block before it, so a record or a character cut
-// by a block's edge is read whole - and the last line counts with no newline after it (one still being written parses as no JSON
-// and is passed over). The last record wins, as before. WHAT CHANGES, the one case: a line holding `custom-title` that is JSON and
-// no object ended the forward lookup with no name wherever it stood; read from the end, such a line BEFORE the last good record is
-// never reached, and one after it (or with no good record at all) ends the lookup as before.
+// Lines end as Python's text mode ends them (`\r` too), and only whole lines are decoded: a block's unfinished head waits in
+// `later` for the block before it, so a record or a character cut by a block's edge is read whole. The last line counts with no
+// newline after it; one still being written parses as no JSON and is passed over.
+//
+// A line that holds `custom-title` and is JSON but no object ends the lookup with no name where it stands after the last good
+// record, or where there is none. One before it is never reached.
 fn last_title(file: &mut std::fs::File, block: u64) -> std::io::Result<Found> {
     let ends = |b: &u8| matches!(*b, b'\n' | b'\r');
     let mut at = file.metadata()?.len();
@@ -372,8 +371,8 @@ fn last_title(file: &mut std::fs::File, block: u64) -> std::io::Result<Found> {
 }
 
 // What one whole line of a transcript says of the session's title: its name where it is a `custom-title` record with one, the
-// lookup's end where it holds `custom-title` and is JSON but no object (the Python's `AttributeError`), None for any other line.
-// Only a line holding `custom-title` is parsed; a title that is not a string is named by its `str()`.
+// lookup's end where it holds `custom-title` and is JSON but no object, None for any other line. Only a line holding `custom-title`
+// is parsed; a title that is not a string is named by its `str()`.
 fn title_line(part: &[u8]) -> Option<Found> {
     let line = String::from_utf8_lossy(part);
     if !line.contains("custom-title") {
@@ -389,7 +388,7 @@ fn title_line(part: &[u8]) -> Option<Found> {
     .then(|| Found::Name((title, "transcript".to_owned())))
 }
 
-// A name as the Python's `str(name or "")` wrote it: "" for a false value, a string as it is, `str()` of anything else.
+// A name as Python's `str(name or "")` writes it: "" for a false value, a string as it is, `str()` of anything else.
 fn named(v: &Value) -> String {
     if truthy(v) {
         py_str(v)
@@ -398,8 +397,8 @@ fn named(v: &Value) -> String {
     }
 }
 
-// `HOME`, else `/home/agent`, as the shell's `${HOME:-/home/agent}` - outside the generic `with_env`, so its one fallback is one line
-// to cover, not one an instantiation never reaches.
+// `HOME`, else `/home/agent`, as the shell's `${HOME:-/home/agent}`. It stands outside the generic `with_env` so that its fallback
+// is one line to cover, not one that some instantiation never reaches.
 fn home_or_default(home: Option<String>) -> String {
     home.and_then(non_empty)
         .unwrap_or_else(|| "/home/agent".to_owned())

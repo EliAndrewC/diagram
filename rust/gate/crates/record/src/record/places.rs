@@ -17,8 +17,20 @@ use std::io::{Read as _, Seek as _, Write as _};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-// The verbs that read the record whole, or a good part of it.
-const HEAVY: [&str; 4] = ["check-bundle", "record-owed", "apply-edits", "modal-bundle"];
+// The verbs that read the record whole, or a good part of it. The last four were outside it until 511 T93: two `record site` of 354 MB
+// stood beside a check-bundle on 2026-12-23, at 8.4 of the container's 10 GB, and a builder's test run was killed; the peaks measured
+// that day: open-questions 266 MB, translation-owed 238. glossary, footnote-census, record-prepass, style-prepass and canon stayed under
+// 70 and take none.
+const HEAVY: [&str; 8] = [
+    "check-bundle",
+    "record-owed",
+    "apply-edits",
+    "modal-bundle",
+    "site",
+    "translation-owed",
+    "open-questions",
+    "modal-triage",
+];
 
 pub const DIR_VAR: &str = "L7R_RECORD_PLACES_DIR";
 // The longest wait in seconds, set by the record gate's own call; unset or no number, the wait has no end.

@@ -1,4 +1,4 @@
-// What a `--own` run picks where the workspace's manifest or lock moved (502 T34, `changed/shift.rs`): the crates what changed in them
+// What a `--own` run picks where the workspace's manifest or lock moved (`changed/shift.rs`): the crates what changed in them
 // reaches, not every crate - a crate split off adds a line to each. A crate whose run reads the same at both ends is not run again.
 
 use super::*;
@@ -101,7 +101,7 @@ fn swapped(text: &str, from: &str, to: &str) -> String {
     text.replacen(from, to, 1)
 }
 
-// Catches: one crate split off testing every crate (check-3583, 110.8 min).
+// Catches: one crate split off testing every crate.
 // Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
 #[test]
 fn a_crate_split_off_picks_the_crates_it_touched_and_says_why_the_rest_were_left() {
@@ -157,7 +157,7 @@ fn a_lock_change_picks_the_crates_that_reach_what_moved() {
     assert_eq!(picks(&tree, MANIFEST, &said).0, "");
 }
 
-// Catches: a shared setting's move left untested, or a comment in the manifest testing every crate (check-3551).
+// Catches: a shared setting's move left untested, or a comment in the manifest testing every crate.
 // Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
 #[test]
 fn a_manifest_change_picks_the_crates_what_moved_reaches() {

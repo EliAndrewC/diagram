@@ -169,7 +169,7 @@ fn a_crowded_directory_fails_the_check() {
     let dir = repo("crowded");
     put(&dir, "a.rs", "x = 1\n");
     // one past the ceiling, placed in git's index by one `update-index` rather than written as 5,001 files: the check counts what git
-    // lists, and the writes alone were most of 173 ms against FR-008's tenth of a second (feature 449 T167)
+    // lists, and writing them would take most of the test's time
     let entries = (0..=super::MAX_DIR_FILES).fold(String::new(), |mut all, i| {
         let _ = writeln!(
             all,
@@ -197,8 +197,8 @@ fn a_crowded_directory_fails_the_check() {
     assert_eq!(ask(&["--list", &dir.display().to_string()]).code, 0);
 }
 
-// FR-008's one end-to-end test (ask:449-T167-realtree): the real tree's files and directories, read four times over - a test of the
-// live tree like the ruling's five, at 89 to 99 ms when T167 measured it, its time growing with the repository (feature 449 T167).
+// FR-008's one end-to-end test (ask:449-T167-realtree): the real tree's files and directories, read several times over; its time grows
+// with the repository.
 #[test]
 fn the_repository_itself_is_under_the_bar_and_a_relative_root_prints_relative_paths() {
     let real = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -258,8 +258,8 @@ fn git(dir: &Path, args: &[&str]) {
     assert!(done.status.success(), "{args:?}");
 }
 
-// Feature 462 T586: the first tier asks the bar of the delta's files - an untracked one and an edited one - and never of a file the
-// base already held; its last lines name each file, its lines and the fix.
+// `make builder-checks` asks the bar of the delta's files - an untracked one and an edited one - and never of a file the base already
+// held; its last lines name each file, its lines and the fix.
 #[test]
 fn the_delta_form_refuses_a_new_or_edited_file_past_the_bar_and_names_the_file_its_lines_and_the_split(
 ) {
@@ -290,7 +290,8 @@ fn the_delta_form_refuses_a_new_or_edited_file_past_the_bar_and_names_the_file_i
         "check-file-scale: {root}/new.rs is 1037{fix}check-file-scale: {root}/edit.rs is 1018{}",
         fix.replace("+37", "+18")
     )));
-    // the whole tree's form ends the same way, so the last 600 characters a landing's first pass shows name the file
+    // the whole tree's form ends the same way: a landing's first pass shows a refusal's last line, so that line must name the file (600
+    // characters hold it whole)
     let whole = ask(&[&root]).stderr;
     let tail: String = whole.chars().skip(whole.chars().count() - 600).collect();
     assert!(tail.contains("old.rs is 1009 lines (+9 past the bar) - split it"));
@@ -320,8 +321,8 @@ fn the_delta_is_read_from_the_merge_base_or_the_base_a_hand_in_names() {
     assert_eq!(ask(&["--delta", &bare.display().to_string()]).code, 0);
 }
 
-// Feature 496 T28 (T08's ruling on X-13b): the bar holds for every source file - a Makefile, a `.mk` and a shell file, a script
-// of any other language, by its extension or by its `#!` line alone - and for no document or record.
+// The bar holds for every source file - a Makefile, a `.mk` and a shell file, a script of any other language, by its extension or by its
+// `#!` line alone - and for no document or record.
 #[test]
 fn the_bar_reads_the_makefiles_and_the_shell_files_as_it_reads_the_rust() {
     let dir = repo("kinds");

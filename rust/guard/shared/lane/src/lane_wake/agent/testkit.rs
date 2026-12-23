@@ -1,5 +1,5 @@
-// THE HOOK OF A SESSION, STOOD IN FOR (502 T36): the test thread's environment and a scratch `/proc` as Claude Code leaves them for a
-// hook. The hook carries [`CHILD_ENV`] whatever its session; the session's own process carries it only where another started it.
+// The hook of a session, stood in for: the test thread's environment and a scratch `/proc` as Claude Code leaves them for a hook.
+// The hook carries [`CHILD_ENV`] whatever its session; the session's own process carries it only where another started it.
 
 use super::{CHILD_ENV, PROC_ENV};
 use l7r_base::tempdir::TempDir;

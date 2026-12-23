@@ -36,6 +36,7 @@ money-candidates` reads every part.
 - `backfill/13-0361-to-0416.md`
 - `backfill/14-0383-to-0381.md`
 - `backfill/15-0441-to-0412.md`
+- `backfill/16-0447-to-0472.md`
 <!-- the backfill's parts end here: a line below it was added since the last split -->
 
 - 0447-how-a-fishing-village-was-taxed | * | feature 510: sums of a village, county or guild and rates in the sources' own coin, wages restated from a marked place or another question, and this project's divisions, each with its place and date in the sentence; the headline sums are marked
@@ -93,6 +94,18 @@ money-candidates` reads every part.
 - 0440-what-did-the-women-of-fishing-villages-earn.notes | * | feature 510: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
 - 0445-what-did-woodcutters-and-charcoal-burners-earn | * | feature 504: sums restated from a marked figure, a rate per load of iron and this project's arithmetic; the headline wages are marked
 - 0445-what-did-woodcutters-and-charcoal-burners-earn.notes | * | feature 504: every amount is a source's own figure quoted in translation or read from its table, or this project's arithmetic in a session comment; the prose marks the headline figures
+- 0476-what-did-it-cost-to-have-a-garment-sewn-from-your-own-cloth | * | feature 514: the opening's range, sums in domain notes (Tokuyama 1861), wages restated from 0250, 0275, 0287 and 0402 and this project's arithmetic; the charges themselves are marked
+- 0476-what-did-it-cost-to-have-a-garment-sewn-from-your-own-cloth.notes | * | feature 514: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment
+- 0477-what-did-mending-clothes-cost-and-who-did-it | * | feature 514: a novel's big cash and Shanghai's cash of 1890 (neither count shown to be Beijing's), an agents' commission of 1757 in Aomori, wages restated from 0250, 0287 and 0402; the nearest charges are marked
+- 0477-what-did-mending-clothes-cost-and-who-did-it.notes | * | feature 514: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment
+- 0483-what-did-it-cost-to-have-clothes-sewn-in-ming-and-qing-china | * | feature 514: a novel's taels, Shanghai's cash of 1889-1906 (its count not shown to be Beijing's), wages restated from 0275 and 0402
+- 0483-what-did-it-cost-to-have-clothes-sewn-in-ming-and-qing-china.notes | * | feature 514: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment
+- 0485-what-did-washing-and-re-dyeing-a-garment-cost | * | feature 514: the opening's range, wages restated from 0250, 0275, 0287 and 0402, a charge restated from 0476 and this project's arithmetic; the sources' own charges are marked
+- 0485-what-did-washing-and-re-dyeing-a-garment-cost.notes | * | feature 514: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment
+- 0486-what-did-used-clothes-cost-in-japan-and-who-bought-them | * | feature 514: the opening's range, a duty in copper cash of 1711 (Hirosaki's count, no era built), a sale with no year, wages restated from 0287 and 0402, allowances a head and this project's arithmetic; the sources' own prices are marked
+- 0486-what-did-used-clothes-cost-in-japan-and-who-bought-them.notes | * | feature 514: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment
+- 0487-what-did-used-clothes-cost-in-ming-and-qing-china | * | feature 514: the opening and comparisons restate marked sums, a wage from 0261, and an official's purchases of 1876, more than 25 years from a built era
+- 0487-what-did-used-clothes-cost-in-ming-and-qing-china.notes | * | feature 514: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment
 - 0470-what-did-bricks-and-roof-tiles-cost | * | feature 512: table cells and sums restated beside a marked figure, or this project's arithmetic; the headline prices and wages are marked
 - 0470-what-did-bricks-and-roof-tiles-cost.notes | * | feature 512: every amount is a source's own figure quoted in translation or read from its table, or this project's arithmetic in a session comment; the prose marks the headline figures
 - 0471-what-did-lime-plaster-and-wall-clay-cost | * | feature 512: table cells and sums restated beside a marked figure, or this project's arithmetic; the headline prices and wages are marked
@@ -118,3 +131,15 @@ money-candidates` reads every part.
 - 0503-what-interest-was-charged-in-china-and-how-did-it-change.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
 - 0504-who-was-in-debt-in-japan-and-how-deep | * | feature 514: a rate's worked example on 1,000 monme or cash, the sums of silver by the kan and of gold by the ryo, and the installments, each with its place and date in the sentence; the headline sums are marked
 - 0504-who-was-in-debt-in-japan-and-how-deep.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0478-how-did-a-creditor-collect-a-debt-in-china | * | feature 514: the code's classes of debt, given under no year, a day wage restated from 0250, and a foreigner's dollars at Canton in 1779, before any dollar era
+- 0478-how-did-a-creditor-collect-a-debt-in-china.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0479-how-did-a-creditor-collect-a-debt-in-japan | * | feature 514: the classes and installments of a historian's table and terms of repayment, each spanning decades, and this project's arithmetic; the headline debt, demand and fine are marked
+- 0479-how-did-a-creditor-collect-a-debt-in-japan.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0480-what-happened-in-japan-when-a-debtor-could-not-pay | * | feature 514: sums of silver in kanme from novels and a merchant's book, dated only to within years, and shares of them
+- 0480-what-happened-in-japan-when-a-debtor-could-not-pay.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0481-what-happened-in-china-when-a-debtor-could-not-pay | * | feature 514: sums that divide a law's punishments, a day wage restated from 0250, foreigners' claims and dollars at Canton; the duty owed is marked
+- 0481-what-happened-in-china-when-a-debtor-could-not-pay.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0482-how-long-did-a-person-serve-against-a-debt-in-japan | * | feature 514: loans in rice, and in copper counted by the monme at a local 60 or 70 mon, two contracts of Iwaki, 1810 and 1860, whose exchange was not read, silver of 1627, a day wage restated from 0275, and this project's arithmetic
+- 0482-how-long-did-a-person-serve-against-a-debt-in-japan.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0500-when-did-japans-rulers-cancel-debts | * | feature 514: the 100 ryo that divides an order's terms, a debt of 200 ryo made up for this project's arithmetic, and the price in a deed of 1518, outside every era; the sums of 1840 to 1846 are marked
+- 0500-when-did-japans-rulers-cancel-debts.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment

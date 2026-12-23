@@ -1,20 +1,18 @@
-// `make procedure-apply IDENT=<ident> VERDICT=<file>` (`l7r-gate plan procedure-apply <ident> <verdict>`, 485 T132): THE
-// VERDICT-APPLY KIND'S OPENING CHECK (`docs/process/procedures/verdict-apply.md`). A process-format fix round was a whole builder's
-// task - its rules read, a plan section, `make decide`, a plan review and claims triage, the checks and the hand-in - though the
-// verdict already quotes each broken passage and its rule: on five close-outs each round took 14-59 turns and 220k-1,142k
-// weighted tokens, 35% of their cost (485 T132's line). The `verdict-apply` agent (`.claude/agents/verdict-apply.md`) applies the
-// verdict in its place, its input the verdict and the ident's files alone, and this is what it runs before its first edit.
+// `make procedure-apply IDENT=<ident> VERDICT=<file>` (`l7r-gate plan procedure-apply <ident> <verdict>`): THE VERDICT-APPLY KIND'S
+// OPENING CHECK (`docs/process/procedures/verdict-apply.md`). A process-format verdict already quotes each broken passage and its rule, so
+// a fix round needs no whole builder's task (its rules read, a plan section and review, the checks, the hand-in). The `verdict-apply`
+// agent (`.claude/agents/verdict-apply.md`) applies the verdict instead, its input the verdict and the ident's files alone, and this is
+// what it runs before its first edit.
 //
 // OPENS where the verdict file reads, its count line `process-format: <IDENT> - <n> finding(s)` names the ident with at least one
 // rule ruled BROKEN, and `docs/process/<IDENT>/` is in the new layout (`CLAUDE.md` and `why.md`, no `decision.md`); it prints
 // the directory's files, the apply step's scope, and each finding with where it was placed. A finding placed outside the
 // directory (a test whose behavior the card must state) is still applied in the directory's text, so it is said, not refused.
-// A CITATION A FINDING ASKS FOR (495 T34) is the one line the step may add outside the directory: the code file the finding names for it
-// is printed with it ([`citable`]). WHY: trial 6's one missing citation, in `scripts/gates/review-gate.sh`, was set aside and took a
-// builder's round of 13.64 min and 1,142,036 tokens (495 T28). The close-out's scope check (`close/scope.rs`) refuses a line added
-// there that is no comment.
+// A CITATION A FINDING ASKS FOR is the one line the step may add outside the directory: the code file the finding names for it is printed
+// with it ([`citable`]), since setting it aside would take a builder's round for one comment line. The close-out's scope check
+// (`close/scope.rs`) refuses a line added there that is no comment.
 // REFUSED otherwise, naming the route that stands: a fix-round builder (the close-out workflow's step 1) or the run again.
-// PROCESS: NONE - 485 T132's kind, which no process decision holds yet.
+// PROCESS: NONE - no process decision holds this kind yet.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -46,7 +44,7 @@ fn files_of(root: &Path, dir: &str) -> Vec<String> {
     out
 }
 
-// Each BROKEN block's `FIX:` and `READ:` text (the `fix-reader`'s evidence line, 490 T68), in the order [`findings`] returns them.
+// Each BROKEN block's `FIX:` and `READ:` text (the `fix-reader`'s evidence line), in the order [`findings`] returns them.
 fn fixes(text: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let mut inside = false;
@@ -70,10 +68,10 @@ fn fixes(text: &str) -> Vec<String> {
     out
 }
 
-// The code files `fix` asks a rule's citation in (495 T34): none where it speaks of no citation; else each of the `tracked` files it
-// names by its path, or by a name's end no other has, where a conversion's site can stand (`docs/process/conversion-sites.md`) - a
-// file with a comment form ([`opener`]), no test, no spec and nothing under `docs/process/`. A script with no extension is named by
-// its path alone (495 T66): its bare name is a plain word (`make`, of `scripts/gates/last-run/make`).
+// The code files `fix` asks a rule's citation in: none where it speaks of no citation; else each of the `tracked` files it names by its
+// path, or by a name's end no other has, where a conversion's site can stand (`docs/process/conversion-sites.md`) - a file with a
+// comment form ([`opener`]), no test, no spec and nothing under `docs/process/`. A script with no extension is named by its path alone:
+// its bare name is a plain word (`make`, of `scripts/gates/last-run/make`).
 fn citable(root: &Path, tracked: &[&str], fix: &str) -> Vec<String> {
     if !["cite", "citation", "PROCESS:"]
         .iter()

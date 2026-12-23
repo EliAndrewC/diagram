@@ -1,14 +1,13 @@
-// The ready-for-the-GM list's tests (501 T17), over a throwaway `specs/` alone: the list reads no git and no log for a landing clause.
+// The ready-for-the-GM list's tests, over a throwaway `specs/` alone: the list reads no git and no log for a landing clause.
 
 use serde_json::json;
 
 use super::{ready_for_gm, Ready};
 use l7r_base::state::field;
 
-// 501 T17: A TASK HELD FOR THE GM WHOSE WAITS HAVE LANDED IS READY FOR HIM. 495 T43 waited on T42's landing and on the GM; T42 landed and
-// nobody told him for two days. The list names it once its landing clause is met, the open question holding it alone; not while its
-// wait is open, not a named task with no clause, not one no question names, not after `make gm-reviewed`, and nothing of a closed
-// feature.
+// A TASK HELD FOR THE GM WHOSE WAITS HAVE LANDED IS READY FOR HIM. The list names it once its landing clause is met, the open
+// question holding it alone; not while its wait is open, not a named task with no clause, not one no question names, not after
+// `make gm-reviewed`, and nothing of a closed feature.
 #[test]
 fn a_gm_held_task_whose_waits_landed_is_ready_for_him() {
     l7r_base::log::quiet();

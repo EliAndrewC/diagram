@@ -1,8 +1,5 @@
-// 470 T156: a hold of the lane's tree with no batch formed reads `rebuilding tools since H:MM`. At ~01:30Z 2026-12-06 `make lane`
-// said "the lane's tree is held by the lane's runner (pid 10431), forming a batch" and "the runner (pid 10431) is the build of
-// 12e3c302f2; develop is at 4c7b99f06a ... the runner starts again on that build before its next batch", while the segment read a
-// bare `validation: 5 waiting`: the runner brings the lane's tree and builds its tools under that hold before it writes its
-// `rebuild` line, so 470 T134's reading of the log named nothing.
+// A hold of the lane's tree with no batch formed reads `rebuilding tools since H:MM`. The runner brings the lane's tree and
+// builds its tools under that hold before it writes its `rebuild` line, so the lane's log alone would name nothing.
 
 use std::path::Path;
 
@@ -172,8 +169,8 @@ fn a_hold_is_a_standing_name_whose_pid_lives_and_the_release_clears_it() {
     assert!(tree_lock::path(&common).is_file());
 }
 
-// 470 T161: the runner takes the tree's lock on every poll, before it knows there is a batch to form, and lets go at once where there
-// is none - a hold younger than a poll reads the queue's words alone, so an ordinary poll never reads as a rebuild.
+// The runner takes the tree's lock on every poll, before it knows there is a batch to form, and lets go at once where there is
+// none. A hold younger than a poll therefore reads the queue's words alone, so that an ordinary poll never reads as a rebuild.
 #[test]
 fn a_hold_younger_than_a_poll_reads_the_queue_words_alone() {
     let dir = repo("lane-segment-tree-hold-young");
@@ -190,8 +187,8 @@ fn a_hold_younger_than_a_poll_reads_the_queue_words_alone() {
     );
 }
 
-// 470 T161: the threshold itself - a hold reads as one from a whole poll (5 s) after its file's time, never before, nor at a `now`
-// before that time (a clock set back).
+// The threshold itself: a hold counts from a whole poll (5 s) after its file's time, never before, nor at a `now` before that
+// time (a clock set back).
 #[test]
 fn a_hold_stands_from_a_whole_poll_after_its_time() {
     let dir = repo("lane-segment-tree-hold-age");
@@ -212,9 +209,8 @@ fn a_hold_stands_from_a_whole_poll_after_its_time() {
     assert!(tree_hold::since(&common, &proc, at + secs(5)).is_some_and(|t| t.starts_with('@')));
 }
 
-// 489 T87 (the GM 2026-12-18: "I don't want to see the same information represented in two places"): the correctness tier's runner
-// builds the lane's tree's tool under the tree's lock, so its one rebuild read in both stages; promotion's phrase says it, and
-// validation's only where promotion's does not.
+// The correctness tier's runner builds the lane's tree's tool under the tree's lock, so both stages can see its one rebuild.
+// Promotion's phrase says it, and validation's only where promotion's does not.
 #[test]
 fn the_tier_s_runner_s_rebuild_under_the_tree_s_lock_is_said_by_promotion_alone() {
     let dir = repo("lane-segment-tree-hold-once");
@@ -246,7 +242,7 @@ fn the_tier_s_runner_s_rebuild_under_the_tree_s_lock_is_said_by_promotion_alone(
         reads(pid + 1, ""),
         format!("promotion queue empty (rebuilding tools since {since}) · validation: 5 queued (rebuilding tools since {since})\n")
     );
-    // a taking of main in conflict holds no promotion (494 T60): promotion's phrase says the rebuild, and no other
+    // a conflict of main's merge holds no promotion: promotion's phrase says the rebuild, and no other
     let conflict = json!({"event": "take-main", "main": "abc", "conflict": ["a.rs"]});
     assert_eq!(
         reads(pid, &format!("{conflict}\n")),

@@ -1,9 +1,7 @@
-// The per-page limits (feature 451 T184, the GM 2026-11-23: *"an audit-based process that permits us to go past the size
-// limit when an adversarial subagent check confirms that there don't seem to be a lot of good ways to do edits that would
-// allow us to maintain the current amount of useful information ... so that we record a new limit for this specific
-// entry"*). `research/size-limits.json` maps a question's path to its `limit`, the `date`, and the `size-exception`
-// check's `verdict` (INDIVISIBLE) with its `ledger` row; an entry with no INDIVISIBLE verdict, or a limit not above the
-// cap, is refused rather than read.
+// The per-page limits. A page that an adversarial check finds to be one indivisible topic, with no good way to cut or split it that keeps
+// what it says, gets a limit of its own above the cap. `research/size-limits.json` maps a question's path to its `limit`, the `date`, and
+// the `size-exception` check's `verdict` (INDIVISIBLE) with its `ledger` row; an entry with no INDIVISIBLE verdict, no date or no ledger
+// row, or with a limit not above the cap, refuses the whole run.
 
 use std::collections::BTreeMap;
 use std::path::Path;

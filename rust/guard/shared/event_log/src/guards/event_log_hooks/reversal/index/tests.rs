@@ -1,6 +1,6 @@
-// The derived index against the full parse (feature 451 T443): a log grown, cut anywhere and grown again, rotated, truncated,
-// rewritten in place at the same length, ending in a partial line; two hooks racing to write the index; an index unreadable, torn
-// or of another form - each answered as the full read answers, the index rebuilt where it is not true of the log.
+// The index against a parse of every line: a log grown, cut anywhere and grown again, replaced, cut short, rewritten in place at
+// the same length, or ending in a partial line; two hooks racing to write the index; and an index that is unreadable, torn or of
+// another form. Each is answered as the full read answers.
 
 use std::fs::{File, OpenOptions};
 use std::io::Write as _;
@@ -129,7 +129,7 @@ fn a_rotated_log_is_not_read_through_the_old_index() {
     let a = format!("{}\n", row("PreToolUse", "Edit", &p, "A"));
     let (d, log) = world("rotated", &a);
     assert_eq!(ask(&log, &p), [json!("A")]);
-    // refile's temporary file and rename: the same length, another inode
+    // as `make events-refile` replaces a log, by a temporary file and a rename: the same length, another inode
     let b = a.replace("\"A\"", "\"Z\"");
     let tmp = d.path().join("f.jsonl.refile");
     std::fs::write(&tmp, &b).unwrap();
@@ -198,7 +198,7 @@ fn a_log_rewritten_in_place_at_the_same_length_is_rebuilt() {
 
 #[test]
 fn a_change_in_place_between_the_windows_at_the_same_length_is_the_one_it_cannot_see() {
-    // the module's stated limit, pinned so a change to it is seen: no writer of the log does this (they append or rename)
+    // the module says that it cannot see this; the test holds that limit, so that a change to it is noticed
     let p = json!("/c/docs/guidance/maps/usage.md");
     let text = busy(40);
     let (_d, log) = world("between", &text);
@@ -271,7 +271,6 @@ fn an_index_unreadable_torn_or_of_another_form_is_rebuilt() {
     std::fs::create_dir_all(index_path(&log).unwrap()).unwrap();
     assert_eq!(ask(&log, &p), want);
     assert_eq!(covered(&log), None);
-    // the failed rename leaves no temporary file behind
     let dir = index_path(&log).unwrap().parent().unwrap().to_path_buf();
     let left: Vec<_> = std::fs::read_dir(dir)
         .unwrap()
@@ -389,8 +388,8 @@ fn an_unreadable_index_file_is_answered_by_the_full_scan() {
 
 #[test]
 fn the_build_parses_only_a_line_holding_both_the_tool_and_the_event_as_text() {
-    // 451 T458: a PostToolUse Edit line and another tool's line holding "Edit" are dropped as text; a PreToolUse Edit line is kept
-    // whatever the writer puts round the colon, as the full parse keeps it
+    // a `PostToolUse` Edit line and another tool's line that holds "Edit" are dropped as text; a `PreToolUse` Edit line is kept
+    // whatever the writer puts round the colon
     let p = json!("/c/docs/guidance/maps/usage.md");
     let mut text = String::new();
     for i in 0..5 {
@@ -427,9 +426,9 @@ fn a_parsed_line_that_is_no_pre_tool_use_edit_makes_no_row() {
     assert!(rows.is_empty());
 }
 
-// A hook killed between the temporary write and its rename leaves its temporary file, which the next write of an index in that
-// directory sweeps once it is older than [`super::SWEEP_AGE`] (451 T459); a younger one may be a running writer's, and is kept, as is
-// any file of another form, and nothing is swept by a hook that only reads.
+// A hook killed between the temporary write and its rename leaves its temporary file, and the next write of an index in that
+// directory removes it once it is older than [`super::SWEEP_AGE`]. A younger one may be a running writer's and is kept, as is a
+// file of any other form. A hook that only reads removes nothing.
 #[test]
 fn a_killed_hook_s_temporary_file_is_swept_at_the_next_write_once_it_is_old() {
     let p = json!("/c/docs/guidance/maps/usage.md");
@@ -458,7 +457,6 @@ fn a_killed_hook_s_temporary_file_is_swept_at_the_next_write_once_it_is_old() {
         aged(".f.idx.tmp", old),
         aged("f.idx.1.2.tmp", old),
     ];
-    // a hook that only reads the index sweeps nothing
     ask(&log, &p);
     assert!(killed.exists());
     std::fs::remove_file(index_path(&log).unwrap()).unwrap();

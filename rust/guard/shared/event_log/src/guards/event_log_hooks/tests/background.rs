@@ -1,5 +1,5 @@
-// Feature 451 T04 (FR-002, plan D3): a background run's start and end both in the log - `bg` on the launch's `PostToolUse`, a `BgEnd`
-// line from the main session's completion notice, `inflight` on every `Stop` and `SubagentStop`.
+// A background run's start and end, both in the log: `bg` on its launch's `PostToolUse`, a `BgEnd` line from the completion notice,
+// and `inflight` on every `Stop` and `SubagentStop`.
 
 use std::path::{Path, PathBuf};
 
@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 use super::super::{append, append_row_in};
 use super::{last_line, none, Builders};
 
-// R2's observed shell notice (the main session's queue, 2026-11-16, `-diagram/c6fd72d1-...jsonl`), its exit code and summary given.
+// A shell's completion notice in the form the harness writes it, its launching call and its summary given.
 fn shell_notice(tool_use: &str, summary: &str) -> String {
     format!(
         "<task-notification>\n<task-id>bx2d0japp</task-id>\n<tool-use-id>{tool_use}</tool-use-id>\n\
@@ -17,8 +17,7 @@ fn shell_notice(tool_use: &str, summary: &str) -> String {
     )
 }
 
-// An agent's notice as the queue holds it: it names the launching call's `<tool-use-id>` too (3,801 of the 3,986 agent notices,
-// measured 2026-11-20 (the `-diagram` and clone transcripts' queue rows tallied by summary and tags)).
+// An agent's notice, which names its launching call's `<tool-use-id>` too, as most agents' notices do.
 fn agent_notice(tool_use: &str) -> String {
     format!(
         "<task-notification>\n<task-id>a7edba00fee798166</task-id>\n<tool-use-id>{tool_use}</tool-use-id>\n\
@@ -57,9 +56,9 @@ fn ends(log: &Path) -> Vec<Value> {
         .collect()
 }
 
-// The shell's notice writes a `BgEnd` beside its launch - in the launch's feature's log, not feature.json's - with the launch's tool-use
-// id, its task id, its status and exit code, and the launch's `make`, `cat`, `task` and start (`t0`): the run's span. The prompt's own
-// line is kept.
+// A shell's notice writes a `BgEnd` beside its launch, in the log of the launch's feature and not of feature.json's, with the
+// launching call's id, the run's id, its status and exit code, and the launch's `make`, `cat`, `task` and start (`t0`). The
+// prompt's own line is written too.
 #[test]
 fn a_shell_notice_writes_its_end_beside_its_launch() {
     let b = Builders::new("bg-shell");
@@ -77,7 +76,7 @@ fn a_shell_notice_writes_its_end_beside_its_launch() {
         "Background command \"Run the prepass sweep\" completed (exit code -1)",
     );
     append(&b.prompt(&notice), "2026-11-20T09:05:00.000Z", &b.d, &none).unwrap();
-    // the prompt's line goes where it went before: feature.json's, marked
+    // the prompt's own line goes where any main session's line does: here feature.json's feature, marked
     let prompt = last_line(&b.log("449-b"));
     assert_eq!(
         (&prompt["ev"], &prompt["gm"]),
@@ -117,8 +116,8 @@ fn a_shell_notice_writes_its_end_beside_its_launch() {
     );
 }
 
-// Every exit form the notices take (the summaries of the `-diagram` and clone transcripts tallied, measured 2026-11-20): the code is
-// the summary's LAST `exit code N`, the quoted description being free text; none where the run was stopped or the session ended.
+// Every form of a notice's summary. The exit code is the last `exit code N`, since the description quoted before it is free text;
+// there is none where the run was stopped or the session ended.
 #[test]
 fn each_exit_form_is_read_and_a_launch_not_logged_ends_beside_the_prompt() {
     let b = Builders::new("bg-forms");
@@ -148,7 +147,8 @@ fn each_exit_form_is_read_and_a_launch_not_logged_ends_beside_the_prompt() {
             "killed",
             None,
         ),
-        // a workflow and a Monitor are background runs a session waits on too, and name their launch: each ends (T04's section)
+        // a workflow and a Monitor are background runs that a session waits on too, and their notices name their launch: each has
+        // an end
         (
             "Dynamic workflow \"check-wave\" completed",
             "completed",
@@ -169,9 +169,9 @@ fn each_exit_form_is_read_and_a_launch_not_logged_ends_beside_the_prompt() {
     assert_eq!(ends(&b.log("449-b")).len(), 7);
 }
 
-// An agent's notice writes no end - its `SubagentStop` is its end - though it names the launching call's tool-use id; nor does an
-// end named only inside its `<result>`, a notice whose launch was an Agent call, a prompt the GM typed that quotes a notice, or a notice
-// with no tool-use id (a Monitor's event).
+// An agent's notice writes no end, though it names its launching call: its `SubagentStop` is its end. Nor is one written for a
+// notice quoted inside an agent's `<result>`, a notice whose launch was an Agent call, a prompt the GM typed that quotes a notice,
+// or a notice that names no launching call (a Monitor's event).
 #[test]
 fn an_agent_notice_and_a_quoted_one_write_none() {
     let b = Builders::new("bg-agent");
@@ -202,8 +202,8 @@ fn an_agent_notice_and_a_quoted_one_write_none() {
     );
 }
 
-// Every `Stop` and `SubagentStop` names the background work in flight (the payload's `background_tasks`, research R2): each one's id
-// and type, and a shell's make target; an empty list is written (nothing in flight), a payload with none writes no field.
+// Every `Stop` and `SubagentStop` names the background runs still going, each by its id and type, and a shell's by its make target
+// too. An empty list is written; a payload with no list writes no field.
 #[test]
 fn a_stop_names_the_runs_in_flight() {
     let b = Builders::new("bg-inflight");
@@ -231,9 +231,9 @@ fn a_stop_names_the_runs_in_flight() {
     assert!(last_line(&log).get("inflight").is_none());
 }
 
-// `append_row` (D4), the writer a gate tool calls in process: filed by the task it carries as a hook's line is, stamped now and given the
-// session's id from `CLAUDE_CODE_SESSION_ID` where it names neither, under `L7R_EVENTS_DIR` where that is set; a row naming no event
-// writes nothing (T207).
+// `append_row`, by which a gate tool writes a line in its own process: filed by the task it carries as a hook's line is, stamped
+// now and given the session's id from `CLAUDE_CODE_SESSION_ID` where it has neither, and under `L7R_EVENTS_DIR` where that is set.
+// A row that names no event writes nothing.
 #[test]
 fn a_gate_tools_row_is_filed_stamped_and_named_by_its_session() {
     let b = Builders::new("bg-append-row");
@@ -266,7 +266,7 @@ fn a_gate_tools_row_is_filed_stamped_and_named_by_its_session() {
             None
         )
     );
-    // its own t and sid kept; a row naming no task goes to the session's feature, its task in force, marked
+    // its own `t` and `sid` are kept; a row that names no task goes to the session's feature and its last started task, marked
     let mut own = phase(None);
     own.insert("t".into(), json!("X"));
     own.insert("sid".into(), json!("s1"));
@@ -294,8 +294,9 @@ fn a_gate_tools_row_is_filed_stamped_and_named_by_its_session() {
     assert!(row["t"].as_str().unwrap().ends_with('Z'), "{row}");
 }
 
-// A row whose feature the tool names (451 T06, a landing's `F=`): filed in that feature's log whatever its task's starts say - a task
-// never started there is not the session's - its task kept and not marked; a word naming no one feature leaves T26's chain to file it.
+// A row whose feature the tool names, as a landing does by its `F=`, is filed in that feature's log whatever its task's starts say,
+// since the task may never have been started in this clone; its task is kept and it is not marked. A word that names no one feature
+// leaves the row to be filed as any other.
 #[test]
 fn a_gate_tools_row_names_its_feature() {
     let b = Builders::new("bg-append-row-for");
@@ -305,7 +306,7 @@ fn a_gate_tools_row_names_its_feature() {
         row.insert("task".into(), json!(task));
         row
     };
-    // T99 was never started anywhere: the chain alone would file it by feature.json's 449-b, marked
+    // T99 was never started anywhere: by itself it would be filed under feature.json's 449-b, marked
     let log = append_row_in(&b.d, Some("450-c"), row("T99"), "T", &none).unwrap();
     assert!(log.ends_with("450-c.jsonl"), "{}", log.display());
     let line = last_line(&log);
@@ -313,7 +314,7 @@ fn a_gate_tools_row_names_its_feature() {
     // the number alone names its one directory; T03, started in 451-a, still goes where the tool says
     let log = append_row_in(&b.d, Some("449"), row("T03"), "T", &none).unwrap();
     assert!(log.ends_with("449-b.jsonl"), "{}", log.display());
-    // a word naming no feature: the chain's own filing, T03 by its start
+    // a word that names no feature: filed as any other row, T03 by its start
     let log = append_row_in(&b.d, Some("7"), row("T03"), "T", &none).unwrap();
     assert!(log.ends_with("451-a.jsonl"), "{}", log.display());
     // a blank word names nothing, not `specs/` itself

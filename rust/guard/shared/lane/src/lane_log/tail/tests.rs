@@ -3,8 +3,7 @@ use std::path::Path;
 use super::enable;
 use l7r_base::tempdir::TempDir;
 
-// The bytes this thread has read by `read`-family calls (`/proc/thread-self/io`'s `rchar`): the figure 477 T730 measured the
-// runner's threads by.
+// The bytes this thread has read by `read`-family calls (`/proc/thread-self/io`'s `rchar`).
 fn rchar() -> u64 {
     std::fs::read_to_string("/proc/thread-self/io")
         .unwrap()
@@ -32,8 +31,8 @@ fn big(file: &Path, rows: usize) {
     std::fs::write(file, (0..rows).map(line).collect::<String>()).unwrap();
 }
 
-// 477 T733: with the tail reader on, a second reading of a grown log reads only what was appended (and a little to tell an
-// append from a rewrite), not the whole log again - and returns every line, the new ones last.
+// With the tail reader on, a second reading of a grown log reads only what was appended (and a little to tell an append from a rewrite),
+// not the whole log again, and returns every line, the new ones last.
 #[test]
 fn a_second_reading_reads_only_the_appended_bytes() {
     let t = TempDir::new("tail-append");
@@ -174,7 +173,7 @@ fn a_changed_start_is_a_rewrite() {
     assert_eq!(events(&crate::lane_log::lines_of(&file)), ["z", "b", "c"]);
 }
 
-// A byte no UTF-8 holds reads as the whole-file read reads it (`read_to_string` fails): no line, and nothing kept, so the log
+// Bytes that are not UTF-8 read as the whole-file read reads them (`read_to_string` fails): no line, and nothing kept, so the log once
 // mended is read whole again.
 #[test]
 fn a_byte_no_utf8_holds_reads_as_no_line() {
@@ -209,8 +208,8 @@ fn another_file_is_read_whole() {
     );
 }
 
-// 502 T26: released before a long wait, the kept rows are dropped - the next reading reads the whole file again - while a log a
-// reader still holds, and one under another directory, stay kept.
+// Released before a long wait, the kept rows are dropped, and the next reading reads the whole file again; a log that a reader still holds,
+// and one under another directory, stay kept.
 #[test]
 fn released_rows_are_dropped_unless_held_or_another_directory_s() {
     let (t, other) = (TempDir::new("tail-release"), TempDir::new("tail-beside"));

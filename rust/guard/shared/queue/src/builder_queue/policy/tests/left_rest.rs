@@ -1,6 +1,6 @@
-// 489 T31, the 2026-12-18 case: 489 T06's hand-in 4e509b75c1 said `Leaves open: T06 -> T27`, and T27's line opens `489 plan step
-// 2d's rest after T06`. Its `after T06` read as a wait on T06's open box, which ticks only once T27 closes, so each waited on the
-// other and `make builder-next` passed T27 over from 03:30Z to 04:20Z as held by "a ruling, a parked stage or a wait".
+// A hand-in that says `Leaves open: T06 -> T27` makes T27 the rest of T06, whose box ticks only once T27 closes. Where T27's own
+// line says `after T06`, that must not be read as a wait on T06's open box: each would wait on the other, and T27 would never be
+// offered.
 
 use super::on_main::{commit, done, git};
 use super::*;
@@ -48,7 +48,7 @@ fn the_2026_12_18_case_a_task_left_open_to_its_rest_holds_that_rest_by_no_wait()
     }
 }
 
-// The hold is said by the one that holds, where one line named all three and T27's could not be told from a ruling's.
+// A task held is said with the one hold that holds it - a ruling, a parked stage or a wait - so that they can be told apart.
 // Asserts BUILDER_SCHEDULING_POLICY.one_ranking.
 // Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]

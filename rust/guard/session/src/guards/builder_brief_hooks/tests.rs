@@ -1,5 +1,5 @@
-// The guard on a checkout whose registry holds a pool: a builder's dispatch held to its marker, a check, a reader of no pool tree and the
-// claims round passed, the escape taken only on a line of its own.
+// The guard over a fixture pool. A builder's dispatch is held to its marker; a check, a reader of no pool tree and the claims round
+// pass; the escape is taken only on a line of its own.
 
 use std::path::{Path, PathBuf};
 
@@ -13,7 +13,7 @@ use l7r_lane::builder_brief::Marker;
 
 const T271: &str = "/m/.worktrees/b1";
 
-// The pool under `.worktrees/`: `b1` held by 451 T334, `b2` free, `b3` held by a task that named no feature, `b4` by a bundle.
+// The pool under `.worktrees/`: `b1` held by one task, `b2` free, `b3` held by a task that named no feature, `b4` by a bundle.
 fn pool() -> Vec<Tree> {
     let tree = |name: &str, feature: &str, tasks: &[&str]| Tree {
         tree: PathBuf::from(format!("/m/.worktrees/{name}")),
@@ -60,7 +60,7 @@ fn brief(kind: &str, body: &str) -> String {
 #[test]
 fn only_a_builder_s_dispatch_is_judged() {
     let named = format!("Build 451 T334 in the pool worktree {T271} (work only there).");
-    // a builder: no type, general-purpose, claude or the builder's own defined agent (470 T103), naming a pool tree
+    // a builder: no type, general-purpose, claude or the builder's own defined agent, naming a pool tree
     for kind in ["", "general-purpose", "claude", "builder"] {
         let v = verdict(&call(kind, &named), &pool());
         let want = Said::NoMarker("T334".to_owned(), "451".to_owned());
@@ -102,7 +102,7 @@ fn only_a_builder_s_dispatch_is_judged() {
 // Asserts BUILDER_BRIEF_FROM_TOOLING.block_required.
 #[test]
 fn a_builder_s_brief_written_by_hand_into_the_coordinator_s_tree_is_held_to_the_marker() {
-    // 451 T353: a brief with the block's STOP POINT line and no marker, naming the coordinator's tree or no tree at all
+    // a brief with the block's STOP POINT line and no marker, naming the coordinator's tree or no tree at all
     let rule = |prompt: &str| refusal(&said(prompt)).map(|(_, rule)| rule);
     for prompt in [
         "Fix 451 T240 in /m/.worktrees/coordinator, the session's tree.\nSTOP POINT (fix): red-first, then the plan section.",
@@ -112,7 +112,7 @@ fn a_builder_s_brief_written_by_hand_into_the_coordinator_s_tree_is_held_to_the_
         let claude = refusal(&verdict(&call("claude", prompt), &pool()));
         assert_eq!(claude.map(|(_, rule)| rule), Some("stop-point-no-marker"));
     }
-    // a pool tree named is the no-marker rule's; a marker borne out passes; a check, the claims round, a mention and the escape pass
+    // a pool tree named falls under the no-marker rule; a marker borne out passes; a check, the claims round, a mention and the escape pass
     let pooled = format!("Work in {T271}.\nSTOP POINT (fix): red-first.");
     assert!(matches!(said(&pooled), Said::NoMarker(..)));
     assert_eq!(
@@ -237,7 +237,7 @@ fn the_escape_is_a_line_of_its_own_with_a_reason() {
     ] {
         assert_eq!(said(&format!("{named}\n{line}\n")), want, "{line}");
     }
-    // quoted in a sentence, as this task's own brief did: not taken
+    // quoted in a sentence, as a brief about this guard may do: not taken
     let quoted = format!(
         "{named} The escape is `BUILDER_BRIEF_OK=\"<reason of two words or more>\"` in the prompt."
     );
@@ -281,9 +281,9 @@ fn each_refusal_prints_the_command_that_makes_the_brief() {
     }
 }
 
-// The develop branch layout from the files alone (463 T014): a main checkout `m/` whose `.git` is the one registry - the
-// coordinator's entry first, then `b1` held by 451 T334 - and two worktrees under `.worktrees/`, each `.git` a FILE naming
-// `.git/worktrees/<id>`, whose `commondir` is `../..`. Returns the checkout, the coordinator's tree and `b1`.
+// A main checkout `m/` with two worktrees under `.worktrees/`, `coordinator` and `b1`, laid out as files alone so that no git is
+// started. The checkout's `.git` holds the one registry: the coordinator's entry first, then `b1` held by a task. Each worktree's `.git`
+// is a file naming `.git/worktrees/<id>`, whose `commondir` is `../..`. Returns the checkout, the coordinator's tree and `b1`.
 pub(super) fn layout_world(dir: &Path) -> (PathBuf, PathBuf, PathBuf) {
     let main = dir.join("m");
     let common = main.join(".git");
@@ -307,10 +307,9 @@ pub(super) fn layout_world(dir: &Path) -> (PathBuf, PathBuf, PathBuf) {
     (main, coordinator, tree)
 }
 
-// 463 T015 (FR-008), RED FIRST: in the develop branch layout a pool tree is `<checkout>/.worktrees/<role>` and the registry is the
-// checkout's own `.git/builder-pool.json`, the coordinator's tree a worktree whose `.git` is a file. A dispatch naming such a tree
-// with no marker is held; the old prefilter read only a prompt naming `.clones/`, so it passed unread. Through the hook the
-// escape passes, a marker the registry bears out passes and one for a tree it holds not is refused, the log written.
+// The whole guard where pool trees stand under `<checkout>/.worktrees/` and the registry is the checkout's own
+// `.git/builder-pool.json`. A dispatch naming such a tree with no marker is held, which catches a prefilter that looks only for clones
+// under `.clones/`. The escape passes, a marker the registry bears out passes, and one for a tree it does not hold is refused.
 // Asserts BUILDER_BRIEF_FROM_TOOLING.block_required.
 // Asserts BUILDER_BRIEF_FROM_TOOLING.marker_borne_out.
 #[test]
@@ -362,8 +361,8 @@ mod agent;
 mod coverage;
 mod resume;
 
-// RED FIRST (468 T242): on 2026-12-05 the session's brief told 468 T241's builder to build on 468 T240's commits, it moved its
-// tree's HEAD there, and its hand-in met T240's changes as its own. Such a line is refused for every kind.
+// A builder told to build on another task's commit moves its tree's HEAD onto work that is not its own, so such a line is refused for
+// every kind.
 // Asserts BUILDER_BRIEF_FROM_TOOLING.no_build_on.
 #[test]
 fn a_brief_line_that_asks_to_build_on_another_task_s_commit_is_refused() {
@@ -406,11 +405,9 @@ fn a_brief_line_that_asks_to_build_on_another_task_s_commit_is_refused() {
     }
 }
 
-// RED FIRST (477 T386): four Notes lines the session sent on 2026-12-10/12 were refused as asking to build on another task's
-// commit, each only naming one - a tag list "to build on", another task that "builds on" this one, the plan's "head" moved, a
-// tree another task is "building on" - and re-sent reworded or escaped (the guard log's build-on-commit firings, 477 T343's
-// brief, 483 T11's repair r448, 477 T384 twice, 477 T399). Each passes; the lines that did ask (468 T265 to 484 T11's
-// briefs) and a check-out, merge or cherry-pick of a named commit or task branch are still refused.
+// Lines on both sides of the rule, most of them from real briefs. The first group only names another task or commit - a list of tags
+// "to build on", a task that "builds on" this one, the plan's "head" moved, a tree another task is "building on" - and passes. The second
+// asks for it, or for a check-out, merge or cherry-pick of a named commit or task branch, and is refused.
 fn build_on_misreads() {
     let mut wrong = [
         "Notes: the GM's words are in specs/477-lane-builder-followups/request.md (2026-12-10, \"we should judge the ratio of tasks \
@@ -449,9 +446,8 @@ fn build_on_misreads() {
     assert_eq!(wrong, Vec::<&str>::new(), "{} misread", wrong.len());
 }
 
-// RED FIRST (477 T598): main r560's brief (2026-12-16 ~04:0xZ) was refused as asking to build on another task's commit for its
-// own integrate-repair line, which `make builder-brief` writes (the task crate's `builder_brief/repair_lines.rs`): where the tree
-// stands is said, not asked. Each integrate form passes, in a fix's block and a fix-up's.
+// An integrate repair's own line, which `make builder-brief` writes (`builder_brief/repair_lines.rs` of the crate `task_brief`), asks for
+// no move of the tree's HEAD, though it names commits. Five of its forms pass here, in a fix's block and a fix-up's.
 // Asserts BUILDER_BRIEF_FROM_TOOLING.no_build_on.
 #[test]
 fn an_integrate_repair_s_own_line_passes() {
@@ -474,9 +470,9 @@ fn an_integrate_repair_s_own_line_passes() {
     assert_eq!(said(&brief("fix", line)), want);
 }
 
-// RED FIRST (477 T611; 485 T126, 2026-12-16 ~08:44Z): a marker borne out by the pool, but its tree is one the lane's runner
-// launched a builder into that still lives (its launch record, its pid, its marker in its environment) - refused, naming that
-// builder; once it is gone, passed. The builder is this test's own child, its group killed by the test.
+// A marker the pool bears out is still refused where the lane's runner launched a builder into its tree that still lives, by its launch
+// record, its pid and the marker in its environment. The refusal names that builder, and once it is gone the marker passes. The builder
+// here is this test's own child, its process group killed by the test.
 // Asserts BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree.
 #[test]
 fn a_marker_whose_tree_the_runner_s_live_builder_works_is_refused_naming_it() {
@@ -511,7 +507,7 @@ fn a_marker_whose_tree_the_runner_s_live_builder_works_is_refused_naming_it() {
         tree: tree.clone(),
     };
     let prompt = format!("{}\nWork in {} only.\n", m.line(), tree.display());
-    // up to 5 s for the child's environment to read as the marker's
+    // until the child has started its program, `/proc` may not show the marker in its environment: wait up to 5 s
     let ms = std::time::Duration::from_millis;
     let _ = l7r_base::poll::until(ms(5_000), ms(5), || {
         l7r_lane::lane_wake::agent::lives(Path::new("/proc"), u64::from(pid), mark)
@@ -524,7 +520,7 @@ fn a_marker_whose_tree_the_runner_s_live_builder_works_is_refused_naming_it() {
     let (text, rule) = refusal(&got).unwrap();
     assert_eq!(rule, "runner-works-tree");
     assert!(text.starts_with(&format!("BLOCKED (builder-brief): builder {mark} (pid {pid}, launched 2026-12-16T08:44:47Z) works in {}: a second builder there\nwrites over its edits.\n\nWait: its report, or its end with none, wakes the session. Its output: /l/run.log\n", tree.display())), "{text}");
-    // the test's own child's group, its pid above 1
+    // the group is the test's own child's, so the signal reaches nothing else
     l7r_base::signal::send(
         l7r_base::signal::Target::Group(pid),
         l7r_base::signal::SIGKILL,

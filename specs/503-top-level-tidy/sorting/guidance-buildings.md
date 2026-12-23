@@ -1,7 +1,7 @@
 # The building, pop-up and package guidance sorted (T30, 2026-12-22)
 
 A line for each rule or passage of the two indexes and of `buildings`, `modals`, `modals-particular` and `package-boundary`, by FR-020's
-standard: 305 rows over 20 files. 139 name a decision, 8 one that exists, 123 are reference and 35 dead. Nothing has moved.
+standard: 305 rows over 20 files. 139 name a decision, 8 one that exists, 123 are reference and 35 dead. Moved so far: `package-boundary`, by T45.
 Corrected by T35 on the findings of [`readings/guidance-b-1.md`](../readings/guidance-b-1.md).
 
 - [part-1.md](guidance-buildings/part-1.md): the indexes; `buildings.md` and its parts 1 to 4
@@ -113,7 +113,7 @@ reproduces that generator and quotes the expression as the roll's definition. It
 | `maps/modals.md`, `modals/about.md`, `modals/references.md`, `modals/depiction.md` | by path: `reviews/agent_sync.rs`, which copies them into three agents; the first also by `bundle/modal.rs` and by messages in `registry/src/about.rs` and `conditions.rs`; the last two by `checks/documents/modal_split_pointer.rs` | T80 |
 | `maps/modals/older-maps.md`, `maps/modals/page-moved.md` | not by path; their folder is in the `reads` list of `rust/gate/crates/reviews/Cargo.toml` | T80, with the rest of their document |
 | `maps/modals-particular.md` | by path: `bundle/modal.rs`, which puts it in a particular modal's bundle | T80 |
-| `maps/package-boundary.md` | none; the root `CLAUDE.md` and `l7r/diagram/CLAUDE.md` link to it | T45 |
+| `maps/package-boundary.md` | none | T45, which deleted it with the links to it |
 
 `docs_mechanism.rs` lists none of these.
 

@@ -41,6 +41,7 @@ use serde_json::{json, Value};
 
 use super::{cite, DIR};
 use crate::checks::git_text;
+use l7r_gate_claims::claims::process::each::each;
 
 // The list of settings that stood uncited when the rule was first checked.
 pub const BASELINE: &str = super::checklist::BASELINE;
@@ -444,14 +445,14 @@ fn shell_settings(path: &str, text: &str, out: &mut Vec<Setting>) {
 pub(super) fn read(root: &Path) -> Vec<Setting> {
     let specs = [RUST[0], RUST[1], MAKEFILE, SCRIPTS];
     let paths = l7r_base::untracked::with_tracked(root, &specs).unwrap_or_default();
-    let mut out = Vec::new();
-    for path in paths {
-        let Ok(text) = std::fs::read_to_string(root.join(&path)) else {
-            continue;
-        };
-        of_file(&path, &text, &mut out);
-    }
-    out
+    let read = |path: &String| {
+        let mut out = Vec::new();
+        if let Ok(text) = std::fs::read_to_string(root.join(path)) {
+            of_file(path, &text, &mut out);
+        }
+        out
+    };
+    each(&paths, read).into_iter().flatten().collect()
 }
 
 // Whether `path` is a file whose settings and exits are read: no test file.

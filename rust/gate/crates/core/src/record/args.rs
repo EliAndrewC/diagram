@@ -1,4 +1,5 @@
-// The command lines the record's owed tools take, read as `argparse` reads them (feature 449 T87): a long flag exact or by a unique prefix, `--flag=value`, a value that looks like a flag refused with the exit 2 argparse gives.
+// The command lines the record's owed tools take, read as `argparse` reads them: a long flag exact or by a unique prefix,
+// `--flag=value`, a value that looks like a flag refused with the exit 2 argparse gives.
 
 use fancy_regex::Regex;
 use std::sync::LazyLock;

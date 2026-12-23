@@ -1,6 +1,6 @@
-// The carry of an ended batch's fix-up onto `staging` (464 T69 (4)), its decisions on values already read (491 T17, plan D1): the
-// road, the words, what `origin/main` holds but for the ejected files, the repair a stopped carry files. The carry's own steps are
-// `put`'s ([`put`]) and the conflicts' ([`conflicts`]); what stays end to end is [`e2e`].
+// The carry of an ended batch's fix-up onto `staging`, its decisions on values already read: the road, the words, what
+// `origin/main` holds but for the ejected files, and the repair that a stopped carry files. The carry's own steps are tested in
+// [`put`], the conflicts' in [`tasks`], and what needs a repository in [`e2e`].
 
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeSet;
@@ -24,8 +24,8 @@ fn asked(code: i32) -> Vec<serde_json::Value> {
     ]
 }
 
-// 463 T049: the ended batch's fix-up is carried in the coordinator's tree - in the develop branch layout the registry's entry,
-// never the main checkout that holds the git common directory (the old shape's clone answer removed by 476 T34).
+// The ended batch's fix-up is carried in the coordinator's tree, the layout registry's entry, never the main checkout that holds
+// the git common directory.
 #[test]
 fn the_fix_up_is_carried_in_the_coordinator_s_tree() {
     let dir = l7r_gate_core::ci::fixtures::scratch("end-carry-layout");
@@ -36,8 +36,8 @@ fn the_fix_up_is_carried_in_the_coordinator_s_tree() {
     assert_ne!(super::tree_of(&common), dir.path());
 }
 
-// 468 T111: the fix-up's delta held on a rev but for the named files is read so, those files named; one the rev lacks elsewhere, or
-// holds whole, is not - on merge-tree's and diff-tree's answers as git 2.53.0 gave them (2026-12-20).
+// A fix-up's delta held on a rev but for the named files is read so, and those files named; one that the rev lacks elsewhere, or
+// holds whole, is not. The answers of merge-tree and diff-tree are as git gives them.
 #[test]
 fn a_fix_up_held_but_for_the_ejected_files_names_only_those() {
     let files = |f: &[&str]| {
@@ -74,7 +74,7 @@ fn a_fix_up_held_but_for_the_ejected_files_names_only_those() {
     assert_eq!(super::only_in(failed, &files(&["rust/fix.rs"])), None);
 }
 
-// 468 T123: a file the fix-up's parent holds is put back as its mode and blob; one it lacks is removed (None), as `ls-tree` names it.
+// A file that the fix-up's parent holds is put back as its mode and blob; one it lacks is removed (None), as `ls-tree` names it.
 #[test]
 fn an_ejected_file_is_put_back_as_the_parent_holds_it() {
     let entry = "100644 blob 1191247b6d9a206f6ba3d8ac79e26d041dd86941\tx.txt\n";
@@ -117,9 +117,9 @@ fn none_made(_: &[String]) -> Option<String> {
     None
 }
 
-// 468 T123: an outside carry is made of the fix-up's files among the ejected ones; one that cannot be made (here no `staged` setting)
-// keeps the fix-up whole and says why, as any carry does; one whose delta is nothing but those files is kept, owing no carry; one
-// mending none of them is carried whole.
+// An outside carry is made of the fix-up's files among the ejected ones. One that cannot be made (here for want of the `staged`
+// setting) keeps the fix-up whole and says why, as any carry does. One whose delta is nothing but those files is kept and owes no
+// carry. One that mends none of them is carried whole.
 #[test]
 fn an_outside_carry_that_cannot_be_made_keeps_the_fix_up_and_says_why() {
     let fix = fix();
@@ -147,9 +147,9 @@ fn an_outside_carry_that_cannot_be_made_keeps_the_fix_up_and_says_why() {
     assert_eq!(refs, kept);
 }
 
-// 477 T29: a stopped carry whose repair entry cannot be written (here the lane's directory a file) is kept with the hand words and
-// says why, its delta still kept at its ref; one never tried files nothing and keeps no delta. The entry filed: an integrate repair
-// `why` `ended` whose attempt is the ref keeping the delta.
+// A stopped carry whose repair entry cannot be written (here the lane's directory is a file) is kept with the words for a carry by
+// hand and says why, its delta still kept at its ref. One never tried files nothing and keeps no delta. The entry filed is an
+// integrate repair, `why` `ended`, whose attempt is the ref that keeps the delta.
 #[test]
 fn a_stopped_carry_that_cannot_be_filed_keeps_the_hand_words() {
     let fix = fix();
@@ -201,8 +201,8 @@ fn an_ended_batch_s_fix_up_is_said_and_one_never_asked_is_not() {
     assert_eq!(refs, ["refs/l7r/fixup-ended/lane-13 c0ffee"]);
 }
 
-// 465 T19 (lane-54's r94): a fix-up a run of the batch dropped, the batch having landed nothing, is kept at the batch's end and said,
-// never carried. The batch's end read against a repository is `e2e`'s.
+// A fix-up that a run of the batch dropped, the batch having landed nothing, is kept at the batch's end and said, never carried.
+// The batch's end read against a repository is `e2e`'s.
 #[test]
 fn a_dropped_fix_up_is_kept_at_its_batch_s_end_and_said() {
     let fix = Ended {
@@ -219,9 +219,9 @@ fn a_dropped_fix_up_is_kept_at_its_batch_s_end_and_said() {
     assert_eq!(refs, ["refs/l7r/fixup-ended/lane-13 c0ffee"]);
 }
 
-// THE ROAD OF AN ENDED BATCH'S FIX-UP (491 T11): a batch that landed nothing keeps a dropped one (465 T19), carries it but for the ejected
-// files where it ejected (468 T123) and whole where it did not (468 T122), never reading the mend; one that landed keeps it where main
-// lacks only the ejected files' mend (468 T111), else carries it (464 T175).
+// The road of an ended batch's fix-up. A batch that landed nothing keeps a dropped one, carries it but for the ejected files where
+// it ejected a change, and carries it whole where it did not, never reading the mend. A batch that landed keeps it where main lacks
+// only the ejected files' mend, else carries it.
 #[test]
 fn an_ended_batch_s_fix_up_goes_by_what_landed_and_what_was_ejected() {
     use super::Road;
@@ -267,8 +267,8 @@ fn each_road_s_words_name_the_fix_up_and_where_it_is_kept() {
     assert_eq!(refs, ["refs/l7r/fixup-ended/lane-13 c0ffee"]);
 }
 
-// 497 T48: a fix-up its own hand-in merged into `staging` is not carried there again, whichever road its batch ended by: no carry, the
-// words say it stands there, and a fix-up another repair reads is still kept; one `staging` lacks is said nothing of here.
+// A fix-up that its own hand-in merged into `staging` is not carried there again, whichever road its batch ended by: the words say
+// it stands there, and one that another repair reads is still kept. Of one that `staging` lacks nothing is said here.
 #[test]
 fn a_fix_up_staging_holds_already_is_not_carried_again() {
     use super::Road;

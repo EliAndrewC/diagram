@@ -1,4 +1,4 @@
-// Every reader of source and every Python-only recipe has its row.
+// Every reader of source and every recipe that runs a Python or Rust tool has its row.
 
 use super::super::tests::{commit, put, repo};
 use super::{cli, fnmatches, keys, problems, tool_targets, unproven, INVENTORY, PROVEN};
@@ -9,10 +9,9 @@ fn say(dir: &std::path::Path) -> Vec<String> {
     problems(dir)
 }
 
-// One repository for every kind (feature 449 T167: a repository and two commits a kind took 230 ms against FR-008's tenth of a
-// second). The check lists the index (`ls-files`) and reads each listed file from disk, and the inventory under `dev/` is never a
-// reader, so `scripts/x.py` staged once is what each kind's two commits gave it: each kind is its text written there, its row added
-// and taken away again.
+// One repository serves every kind, since a repository and two commits a kind would take most of the test's time. The check lists the
+// index (`ls-files`) and reads each listed file from disk, and the inventory is never a reader, so `scripts/x.py` is staged once and each
+// kind is its text written there, its row added and taken away again.
 #[test]
 fn a_reader_of_each_kind_with_no_row_fails_and_a_row_clears_it() {
     let dir = repo("reader");
@@ -50,7 +49,7 @@ fn a_dotted_compile_a_mention_in_specs_and_another_kind_of_file_are_not_readers(
         "R = re.compile('x')\nthing.compile('x')\n",
     );
     put(&dir, "specs/1/y.py", "import ast\n");
-    // a measurement record under docs/ (484 T10 moved them out of dev/) is no tool
+    // a measurement record under docs/ is no tool
     put(
         &dir,
         "docs/process/A_RULE/measurements/d/u/k.py",
@@ -137,8 +136,7 @@ fn no_inventory_names_nothing_and_the_command_line_says_how_to_add_a_row() {
 }
 
 // FR-008's one end-to-end test (ask:449-T167-realtree): the check's detector over the live repository's tracked files, which must find
-// a real reader of source (`tests/hooks/test-make-only-hooks.sh`'s `*.rs` find, pinned since feature 449 T247 deleted
-// `scripts/gates/codeid.py`, the reader pinned before); its time grows with the tree, held by SC-003's suite total, not the bar.
+// a real reader of source (`tests/hooks/test-make-only-hooks.sh`'s `*.rs` find); its time grows with the tree.
 #[test]
 fn the_detector_finds_a_real_reader_on_the_real_tree() {
     let real = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -151,8 +149,8 @@ fn the_detector_finds_a_real_reader_on_the_real_tree() {
     assert!(pinned, "{found:?}");
 }
 
-// 500 T13: the "Proven on the fixture" table stands in the inventory's part, read after it; a row proven there alone clears it,
-// and with the part gone the row is unproven again.
+// The "Proven on the fixture" table stands in the inventory's part, read after it; a row proven there alone clears it, and with the part
+// gone the row is unproven again.
 #[test]
 fn the_proven_table_is_read_from_the_inventory_s_part() {
     let dir = repo("part");

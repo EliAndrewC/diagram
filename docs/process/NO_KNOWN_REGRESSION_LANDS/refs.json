@@ -1,0 +1,79 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/approach-checklist.md",
+      "citation": "<!-- PROCESS: NO_KNOWN_REGRESSION_LANDS.regression_asked -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "citation": "<!-- PROCESS: NO_KNOWN_REGRESSION_LANDS.baseline_measured -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "citation": "<!-- PROCESS: NO_KNOWN_REGRESSION_LANDS.older_failure_apart -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "citation": "<!-- PROCESS: NO_KNOWN_REGRESSION_LANDS.regression_blocks -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "citation": "<!-- PROCESS: NO_KNOWN_REGRESSION_LANDS.three_exits -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/DEFECTS_FIXED_WHERE_FOUND/refs.json",
+    "docs/process/DEFECT_IS_WRONG_OUTCOME/refs.json",
+    "docs/process/approach-checklist.md",
+    "docs/process/feature-work/part-2.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/CLAUDE.md",
+      "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/history.md",
+      "name": "docs/process/feature-work/part-2.md"
+    },
+    {
+      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-08-17.md"
+    },
+    {
+      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-10-01.md"
+    },
+    {
+      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/history.md",
+      "name": "503 T43"
+    },
+    {
+      "file": "docs/process/NO_KNOWN_REGRESSION_LANDS/ident.json",
+      "name": "docs/process/approach-checklist.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/approach-checklist.md",
+      "rule": "NO_KNOWN_REGRESSION_LANDS.regression_asked"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "rule": "NO_KNOWN_REGRESSION_LANDS.baseline_measured"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "rule": "NO_KNOWN_REGRESSION_LANDS.older_failure_apart"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "rule": "NO_KNOWN_REGRESSION_LANDS.regression_blocks"
+    },
+    {
+      "file": "docs/process/feature-work/part-2.md",
+      "rule": "NO_KNOWN_REGRESSION_LANDS.three_exits"
+    }
+  ]
+}

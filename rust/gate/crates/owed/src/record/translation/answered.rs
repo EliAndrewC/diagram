@@ -1,13 +1,12 @@
-// A PAIR CHANGED SINCE ITS CHECK ANSWERED IT (feature 454 T15, found by translation-check on 0358, C7 round 4): feature 292 owes a
-// translation-check when a translation or its original changes, but the listing read the change against the merge base alone. A
-// feature's work lands on main between its check rounds, so a translation fixed after its round (Liu #1's "by rough reckoning",
-// 74e9fdf2b2) stood in the base by the next round and was owed nothing. So a pair the base holds is owed too where its unit's
-// answers are all at other words than the note's now, and the latest commit of the note whose words one of them answered holds no
-// such pair in that notes file: only the changed pairs of a note, not every pair beside them.
+// The pairs changed since their check answered them. A translation or an original that changes owes a translation-check, but work can
+// land on main between two rounds of checks: a translation mended after its round then stands in the merge base, and a comparison with
+// the base alone would never ask for it again. So a pair the base holds is owed too where its unit's answers are all at other words
+// than the note's now, and the latest commit of the note whose words one of them answered holds no such pair in that notes file. Only
+// the changed pairs of a note are owed, not every pair beside them.
 //
 // The commit is found by the answered fingerprints, never by an answer's `builds`: those name the commit the gate binary was built
-// from, not the record it read (0018's `wuhurec-wanchun-5`, answered 2026-11-24 under a build of 686a56c2b4, whose notes file did not
-// hold that note yet). A note no commit holds at answered words (answered uncommitted, then changed) owes nothing more than the base.
+// from, not the record it read, and that commit may not hold the note at all. A note no commit holds at answered words (answered
+// uncommitted, then changed) owes nothing more than the base.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::Path;
@@ -44,8 +43,8 @@ fn read_of(slug: &str, notes: &str) -> Vec<String> {
     names[..read].to_vec()
 }
 
-// The notes files as `Record::of` reads them: each question file by its own name, its folder dropped, the pages parsed side by side
-// (one parse of the record, where one a unit cost more).
+// The notes files as `Record::of` reads them: each question file by its own name, its folder dropped. [`changed`] parses the whole
+// record once this way, since one parse for each unit costs more; [`last_read`] gives it one notes file at one commit.
 fn record_of(files: &[File]) -> Record {
     let mut texts: Keyed<String> = Keyed::default();
     for file in files {
@@ -65,8 +64,8 @@ fn fingerprint_in(now: &Record, file: &File, slug: &str) -> String {
     fingerprint(now, &stem, key)
 }
 
-// Each commit of HEAD's history touching `names`, newest first, with the names it touched: one walk for every stale unit, where
-// one a unit took 0.46 s each on the real record (measured 2026-12-07, a `rev-list` limited to one notes file).
+// Each commit of HEAD's history touching `names`, newest first, with the names it touched. One walk serves all the stale units
+// together, since a walk for each took about half a second on the real record.
 fn history(root: &Path, names: &[String]) -> Vec<(String, HashSet<String>)> {
     let mut args = vec![
         "log",

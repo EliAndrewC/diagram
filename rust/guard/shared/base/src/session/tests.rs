@@ -78,8 +78,8 @@ fn the_sessions_json_names_it_else_and_a_derived_name_is_the_mirrors() {
         .is_none());
 }
 
-// The mirror is the main checkout (463 D2; 476 T03, step 11's unit R-G1): from the checkout itself and from any of its trees under
-// `.worktrees/`; with no work tree, the tree the guard runs from.
+// The mirror is the main checkout, from the checkout itself and from any of its trees under `.worktrees/`; with no work tree, the
+// tree the guard runs from.
 #[test]
 fn the_mirror_is_the_checkout_from_any_tree_of_it() {
     let checkout = crate::testkit::new_layout("guard-session-main", true);
@@ -135,14 +135,13 @@ fn the_gms_messages_are_read_once_and_the_rename_a_line_at_a_time() {
     assert_eq!(s.name(), "named");
     assert_eq!(s.gm_messages(), ["go".to_owned()]);
     assert_eq!(s.gm_messages().len(), 1);
-    // the rename and the transcript; a claim map that is not there is no read (feature 449 T143: it was counted as one)
+    // the rename and the transcript; a claim map that is not there is no read
     assert_eq!(s.reads.get(), 2);
     assert!(session(&d, &d, "/no/such", "x").gm_messages().is_empty());
 }
 
-// The guard log's name as `guard_log` took it from the shell resolver's text (feature 449 T143): the claim map's last line after
-// its last `/`, a NUL dropped and a byte that is not UTF-8 Python's surrogate, nothing for a map that cannot be read - while the clone
-// itself still resolves as it did.
+// The guard log's name: the claim map's last line after its last `/`, a NUL dropped and a byte that is not UTF-8 one character,
+// Python's surrogate.
 #[test]
 fn the_logs_name_is_the_last_line_of_the_claim_maps_text() {
     let d = scratch("map-text");
@@ -162,7 +161,7 @@ fn the_logs_name_is_the_last_line_of_the_claim_maps_text() {
     let s = session(&d, &d.join("none"), "", "sid");
     assert!(
         s.clone_dir().is_none(),
-        // a map that is not UTF-8 is no clone, as before
+        // a map that is not UTF-8 is no clone: the session's name is asked next, and here there is none
     );
     std::fs::remove_file(map.join("sid")).unwrap();
     std::fs::create_dir(map.join("sid")).unwrap();
@@ -188,8 +187,8 @@ fn a_map_that_cannot_be_read_names_nothing() {
     std::fs::set_permissions(map.join("sid"), std::fs::Permissions::from_mode(0o644)).unwrap();
 }
 
-// What the Python's lookup did with odd records (feature 449 T143): a title or name that is not a string named by its `str()`, a dot
-// file not globbed, `\r` a line's end, Python's whitespace in the kebab case, and a record that is no dict ending the lookup.
+// The odd records, read as Python reads them: a title or name that is not a string named by its `str()`, a dot file not globbed,
+// `\r` a line's end, Python's whitespace in the kebab case, and a record that is no object ending the lookup.
 #[test]
 fn the_name_sources_read_as_the_python_read_them() {
     let d = scratch("odd-names");
@@ -235,7 +234,7 @@ fn the_name_sources_read_as_the_python_read_them() {
         // a dot file is not globbed
     );
     assert_eq!(session(&d, &sd, "", "sid-n").name(), "7");
-    // a name that is false (`0`) is no name: the mirror's own, as `str(name or "")` was blank
+    // a name that is false (`0`) is no name: the mirror's own, as `str(name or "")` is blank
     std::fs::write(sd.join("m.json"), r#"{"id": "sid-zero", "name": 0}"#).unwrap();
     assert_eq!(
         session(&d, &sd, "", "sid-zero").name(),
@@ -253,8 +252,8 @@ fn the_name_sources_read_as_the_python_read_them() {
         "",
         // a list ends the lookup
     );
-    // the list gone before the next lookup: the files are read in the directory's order, which on a tmpfs (newest first, 462 T565)
-    // puts `z.json` before `n.json` and ends the lookup there, where the disk's hash order happened to put it after
+    // the list removed before the next lookup: the files are read in the directory's order, which differs from one filesystem to
+    // another, and where `z.json` comes before `n.json` it would end the lookup
     std::fs::remove_file(sd.join("z.json")).unwrap();
     std::fs::create_dir(d.join("dir.jsonl")).unwrap();
     assert_eq!(
@@ -296,8 +295,8 @@ fn a_cwd_that_is_no_directory_has_no_top() {
     }
 }
 
-// Feature 451 T385: the transcript is read from its end, so a line that is no JSON object standing BEFORE the last good record no
-// longer ends the lookup; one standing after it still does, as the forward read's did.
+// The transcript is read from its end, so a line that is no JSON object ends the lookup only where it stands after the last good
+// record.
 #[test]
 fn a_line_that_is_no_object_ends_the_lookup_only_after_the_last_good_record() {
     let d = scratch("no-object-before");
@@ -332,8 +331,8 @@ fn said(f: &Found) -> String {
     }
 }
 
-// The read before feature 451 T385, kept as the oracle: every line from the transcript's start, the last record winning and a
-// line that is no object ending the lookup wherever it stands.
+// The test's oracle, a plain read forward: every line from the transcript's start, the last record winning and a line that is no
+// object ending the lookup wherever it stands.
 fn forward(text: &[u8]) -> String {
     let mut last = "nothing".to_owned();
     for part in text.split(|b| matches!(*b, b'\n' | b'\r')) {
@@ -439,9 +438,8 @@ fn worktree(common: &Path, tree: &Path, id: &str) {
     std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
 }
 
-// Feature 463 T003 (D2, D3): in the develop branch layout a tree is `<checkout>/.worktrees/<role>`, so the mirror is the common
-// directory's parent, never the tree's top; and once the registry names the coordinator's tree, the name routing answers it
-// before the claim map.
+// In the develop branch layout a tree is `<checkout>/.worktrees/<role>`, so the mirror is the common directory's parent, never the
+// tree's top; and once the registry names the coordinator's tree, that answers before the claim map.
 #[test]
 fn the_new_layout_s_mirror_is_the_checkout_and_its_clone_the_registry_s_coordinator() {
     let d = scratch("layout");
@@ -489,7 +487,7 @@ fn the_new_layout_s_mirror_is_the_checkout_and_its_clone_the_registry_s_coordina
     let after = session(&checkout, &d.join("none"), "", "sid-l");
     // the registry first
     assert_eq!(after.clone_dir(), Some(coord.as_path()));
-    // a session with no name at all: still the coordinator's tree, as no name is needed once step 8 has run
+    // a session with no name at all: still the coordinator's tree
     let unnamed = session(&checkout, &d.join("none"), "", "sid-unnamed");
     assert_eq!(unnamed.clone_dir(), Some(coord.as_path()));
     // no session id
@@ -497,8 +495,8 @@ fn the_new_layout_s_mirror_is_the_checkout_and_its_clone_the_registry_s_coordina
     assert!(none.clone_dir().is_none());
 }
 
-// Feature 463 T75: the guard log's name follows `clone_dir` - the claim map's (or the name's) clone while the registry names no
-// coordinator, the coordinator's tree's own name once it does, for a claimed session and an unnamed one alike; no id, no name.
+// The guard log's name follows `clone_dir`: the claim map's (or the name's) clone while the registry names no coordinator, the
+// coordinator's tree's own name once it does, for a claimed session and an unnamed one alike; no id, no name.
 #[test]
 fn the_new_layout_names_the_coordinator_s_tree_in_the_guard_log() {
     let d = scratch("layout-name");

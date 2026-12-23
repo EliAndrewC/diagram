@@ -1,22 +1,23 @@
-// A URL's host as the record's blocked-domain list reads it: `blocked.host`, `CPython`'s `urllib.parse.urlsplit(u).hostname` with the
-// record's fallback, ported exactly (feature 449 T148, the note T144's plan review owed: S1's `host` neither dropped tabs nor applied
-// NFKC as `urlsplit` does, and live fetch URLs reach it - the blocked-fetch guard's `WebFetch` and `curl` URLs, the sources' page fetch,
-// the archive's fetch and the uncited lane's list, each through [`super::blocked::blocked`]).
+// A URL's host as the record's blocked-domain list reads it: the host that `CPython`'s `urllib.parse.urlsplit(u).hostname` gives, with
+// three additions of our own - a URL with no scheme is read as https, the host's leading and trailing dots are trimmed, and a refused
+// URL has a fallback. URLs about to be fetched are judged by it ([`super::blocked::blocked`]), and a simpler reading - one that kept a
+// tab, or did not normalize by NFKC - would take some of them for another host than the one the list names.
 //
-// The steps, each `urlsplit`'s in `CPython` 3.14.4: the URL stripped of Python's whitespace and read as https where it names no scheme
-// (`^[a-z][a-z0-9+.-]*://`, case blind as `re.I` is, so `İ`, `ı`, `ſ` and the Kelvin sign pass as letters); then its leading C0 controls
-// and spaces dropped and every tab, CR and LF removed; the scheme split at the first colon when ASCII letters and scheme characters lead
-// to it; the network location up to the first `/`, `?` or `#`, refused (`ValueError`) for an unmatched bracket, a bracketed host that is
-// not an IPv6 address or an `IPvFuture` one, or characters that NFKC turns into `/?#@:`; the host the part after the last `@`, inside
-// its brackets or before its colon, lower-cased and its dots trimmed. A refused URL's host is the fallback's: the run of characters
-// after `://` up to `/?#:`, lower-cased, dots and brackets trimmed. Each answer is pinned against `CPython`'s own on 3,844 URLs
-// (`url_host/cpython.jsonl`).
+// The steps are `urlsplit`'s in `CPython` 3.14.4 but for those three. The URL is stripped of Python's whitespace and read as https where
+// it names no scheme (`^[a-z][a-z0-9+.-]*://`, case blind as `re.I` is, so `İ`, `ı`, `ſ` and the Kelvin sign pass as letters). Its
+// leading C0 controls and spaces are dropped and every tab, CR and LF removed. The scheme is split at the first colon when ASCII letters
+// and scheme characters lead to it. The network location runs to the first `/`, `?` or `#`; it is refused (`ValueError`) for an
+// unmatched bracket, for a bracketed host that is neither an IPv6 address nor an `IPvFuture` one, or for characters that NFKC turns into
+// `/?#@:`. The host is the part after the last `@`, inside its brackets or before its colon, lower-cased and its dots trimmed.
+//
+// A refused URL's host is the fallback's: the run of characters after `://` up to `/?#:`, lower-cased, dots and brackets trimmed. The
+// tests hold each answer to that of the same reading written in Python over `urlsplit`, on 3,844 URLs (`url_host/cpython.jsonl`).
 
 use unicode_normalization::UnicodeNormalization as _;
 
 use super::py_text;
 
-// Python's `str.lower` (which matched `char::to_lowercase` on every code point, the research crate's `pyre` measured) and `strip(chars)`.
+// Python's `str.lower`, which `char::to_lowercase` matches on every code point, then `strip(chars)`.
 fn lower_strip(text: &str, chars: &[char]) -> String {
     text.to_lowercase().trim_matches(chars).to_owned()
 }
@@ -226,7 +227,7 @@ fn hostname(net: &str) -> &str {
     }
 }
 
-// The URL's host, lower-cased; a URL written without its scheme is read as https (`blocked.host`).
+// The URL's host, lower-cased; a URL written without its scheme is read as https.
 #[must_use]
 pub fn host(url: &str) -> String {
     let stripped = py_text::strip(url);

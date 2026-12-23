@@ -1,6 +1,6 @@
-// A hand landing's own hold (461 T160) on scratch repositories: placed where none stands and lifted at the end, the runner started
-// where a hand-in waited under it; a hold placed by hand left standing, and so one that replaced the landing's own; nothing held
-// outside a repository or where the placing failed.
+// A hand landing's own hold on scratch repositories: placed where none stands and lifted at the end, the runner started where a hand-in
+// waited under it; a hold placed by hand left standing, and so one that replaced the landing's own; nothing held outside a repository or
+// where the placing failed.
 
 use std::cell::{Cell, RefCell};
 use std::path::Path;
@@ -170,8 +170,8 @@ fn nothing_is_held_outside_a_repository_or_where_the_placing_failed() {
     assert!(said.borrow().starts_with("lane: a hold states why"));
 }
 
-// `make land-stop`'s lift (461 T186): the hold a hand landing of this tree placed is released, starting the runner where work waits;
-// a hold of another reason or another tree stands, said; nothing standing, or no repository, says nothing.
+// `make land-stop`'s lift: the hold a hand landing of this tree placed is released, starting the runner where work waits; a hold of another
+// reason or another tree stands, said; nothing standing, or no repository, says nothing.
 // Asserts LANE_HOLD_RELEASED.hand_landing_holds.
 #[test]
 fn a_stopped_hand_landing_s_hold_is_lifted_and_no_other() {
@@ -239,8 +239,8 @@ fn a_stopped_hand_landing_s_hold_is_lifted_and_no_other() {
     assert_eq!(calls.get(), 1);
 }
 
-// RED FIRST (468 T143): the hand-in's seam answers a repair moot as `make repair-moot R= REASON=` answers it, over the clone's
-// common directory - an entry the lane does not hold refused by name - and outside a repository says so.
+// The hand-in's seam answers a repair moot as `make repair-moot R= REASON=` answers it, over the clone's common directory - an entry the
+// lane does not hold refused by name - and outside a repository says so.
 #[test]
 fn the_seam_s_moot_is_make_repair_moot_s_and_outside_a_repository_an_error() {
     let dir = repo("lane-hand-moot");

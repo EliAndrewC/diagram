@@ -17,6 +17,7 @@ use std::sync::LazyLock;
 
 use crate::Reply;
 use fancy_regex::Regex;
+use l7r_gate_core::measure::time_kind;
 
 mod across;
 mod alive;
@@ -607,9 +608,14 @@ fn answer_wide(
         left: 0,
     };
     // every crate's kept result is asked first, so that what the rest owe is built together and run side by side
-    let mut asked = asked_each(world, cmd, &found, inputs);
-    let kept_across = stood_across(world, cmd, &mut asked, inputs);
-    let mut together = owed_together(world, cmd, &asked, (inputs, wide));
+    // (a promotion's a family at a time, `side.rs`)
+    let (asked, kept_across, mut together) = side::family_by_family(world, cmd, &found, inputs)
+        .unwrap_or_else(|| {
+            let mut asked = asked_each(world, cmd, &found, inputs);
+            let kept_across = stood_across(world, cmd, &mut asked, inputs);
+            let together = owed_together(world, cmd, &asked, (inputs, wide));
+            (asked, kept_across, together)
+        });
     for (manifest, ask) in asked {
         let shown = shown(world, manifest);
         let Some((verdict, stands)) = ask else {
@@ -784,7 +790,8 @@ fn routed(world: &World, args: &[String]) -> Reply {
         let mut rest = args.to_vec();
         "test".clone_into(&mut rest[0]);
         if let Some((_, named, false)) = parse(&rest).filter(|_| only::of(&rest).is_empty()) {
-            return times::test_times(world, &named, times::BAR, times::RUNS);
+            let timed = times::test_times(world, &named, times::BAR, times::RUNS);
+            return time_kind::headed(args, false, timed);
         }
     }
     let Some((cmd, named, flag)) = parse(args) else {

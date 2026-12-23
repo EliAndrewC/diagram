@@ -1,6 +1,6 @@
-// 489 T02 (D2, D3; FR-001 to FR-003, FR-010, FR-013; SC-001): `make task-add` refuses a feature's 100th task, counting every id it
-// holds, and any task in a Closed feature, nothing written, naming the feature's successors or, with none, the claim of one; a
-// feature at its cap is said to stay open, and no close-out is asked of it (494 T99; the GM, 2026-12-19).
+// `make task-add` refuses a feature's 100th task, counting every id it holds, and any task in a Closed feature, nothing written. It
+// names the feature's successors or, with none, the claim of one; a feature at its cap is said to stay open, and no close-out is
+// asked of it.
 
 use l7r_gate_core::ci::fixtures::put;
 use std::fmt::Write as _;
@@ -85,8 +85,8 @@ fn a_reserved_id_counts_toward_the_cap() {
     assert!(said.stderr.contains(" holds 99 tasks "), "{}", said.stderr);
 }
 
-// 489 D2's last clause (T05): the ids the task map records as moved out of a feature are not counted - its 99 boxes, two moved
-// out, file a 100th; a map line of another feature, or one moving into it, subtracts nothing.
+// The ids the task map records as moved out of a feature are not counted: its 99 boxes, two of them moved out, let a 100th be
+// filed. A map line of another feature, or one moving a task into it, subtracts nothing.
 #[test]
 fn a_task_moved_out_does_not_count_toward_the_cap() {
     let (_dir, root) = feature_of(
@@ -126,7 +126,7 @@ fn a_closed_successor_is_passed_over_for_the_last_open_one() {
     assert!(said.stderr.ends_with(" - 9002, 9003 - every one of them Closed: claim a further successor (`make claim SLUG=<slug>`) and record it on that line by a spec amendment (489 D3). 9001-x stays open: it takes no more tasks and closes when its own are done (the GM, 2026-12-19)\n"), "{}", said.stderr);
 }
 
-// FR-003, US1 scenario 4: the cap moved, nothing else - a feature of 98 is refused its 99th at 99, filed at 100.
+// The cap moved and nothing else: a feature of 98 is refused its 99th at a cap of 99 and files it at 100.
 #[test]
 fn a_changed_cap_is_the_cap() {
     let (_dir, root) = feature_of("task-add-cap-moved", 98, "# X\n\n**Status**: Open\n");
@@ -152,8 +152,8 @@ fn ordinals_read_as_english_writes_them() {
     );
 }
 
-// 500 T62: a conversion's close-out counts toward the cap as any task does - filed in its feature while there is room, else in the last
-// successor with room, once - and with none it is refused, nothing written, the claim of a successor named.
+// A conversion's close-out counts toward the cap as any task does. It is filed in its feature while there is room, else in the last
+// successor with room, and once only; with room in none it is refused, nothing written, the claim of a successor named.
 #[test]
 fn a_close_out_is_filed_under_the_cap_or_in_the_last_successor_with_room() {
     let spec = "# X\n\n**Status**: Open\n**Successors**: 9002, 9003\n";

@@ -1,5 +1,5 @@
-// The one lookup (498 T02): the same reference asked of today's layout, of the new one and of a tree half moved, each from the working
-// tree and from its commit, so a reader gets one answer before the move, during it and after it.
+// The one lookup: the same reference asked of the flat layout, of the new one and of a tree half moved, each from the working tree
+// and from its commit, so a reader gets one answer before the move, during it and after it.
 
 use super::*;
 use l7r_base::tempdir::TempDir;
@@ -38,7 +38,7 @@ fn repo(tag: &str, files: &[(&str, &str)]) -> TempDir {
     d
 }
 
-// Today's layout: 498 open with a split task list and an archive, 042 withdrawn, the two 196s, a moved task's map.
+// The flat layout: 498 open with a split task list and an archive, 042 withdrawn, the two 196s, a moved task's map.
 fn flat() -> TempDir {
     use crate::features::archive::tasks_parts::{END, MARK};
     let list =

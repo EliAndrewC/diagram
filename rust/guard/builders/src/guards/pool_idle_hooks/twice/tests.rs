@@ -1,5 +1,6 @@
-// 477 T216: a `tier-cycle` dispatch for a batch whose runner-started tier-cycle still runs, or whose reply is recorded, is refused
-// at `PreToolUse`; a stranded or session-owed line, another type, another batch and the escape pass.
+// A `tier-cycle` dispatch for a batch whose runner-started tier-cycle still runs, or whose reply is recorded, is refused at
+// `PreToolUse`; a line whose agent ended with no reply or that the runner did not take, another type, another batch and the
+// escape pass.
 
 use std::path::Path;
 
@@ -53,11 +54,10 @@ fn owed(bundle: &str, moved: Option<u64>, fixup: Option<&str>) -> Value {
     l
 }
 
-// RED FIRST (477 T216, lane-331 on 2026-12-08): the runner's tier-cycle for lane-331 ran from 17:56:14Z and recorded its reply at
-// 18:11:01Z; the session's own, dispatched meanwhile, reviewed the batch again and recorded a second reply at 18:18:15Z. A session's
-// dispatch while the runner's agent lives is refused naming its pid and output, and one after the reply is recorded is refused
-// naming the record; an ended agent with no reply (the runner writes the line again for the session), a line the runner did not move,
-// another agent type and another batch pass; the escape passes with its reason and is refused bare.
+// Two tier-cycles of one batch would review it twice and record two replies. So a session's dispatch while the runner's agent
+// lives is refused, naming its pid and output, and one after the reply is recorded is refused, naming the record. An ended agent
+// with no reply (the runner writes the line again for the session), a line that the runner did not take, another agent type and
+// another batch pass; the escape passes with its reason and is refused bare.
 #[test]
 fn a_session_tier_cycle_over_the_runner_s_running_or_recorded_one_is_refused() {
     l7r_base::log::quiet();

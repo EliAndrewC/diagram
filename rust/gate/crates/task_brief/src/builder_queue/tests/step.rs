@@ -1,6 +1,6 @@
-// THE NEXT DISPATCH'S WORDS (`super::super::step`; 451 T313, T395, 461 T178, 470 T17) on what the policy offers and the done task's
-// own feature's queue as read. Which work is offered - an owed repair first, performance work of any queue, what is in flight or
-// built passed over - is the policy's own tests' (`l7r_queue`'s `policy/tests.rs`).
+// The next dispatch's words (`super::super::step`) on what the policy offers and the done task's own feature's queue as read. Which
+// work is offered (an owed repair first, performance work of any queue, what is in flight or built passed over) is for the policy's own
+// tests (`l7r_queue`'s `policy/tests.rs`).
 
 use super::super::{step, Own, Pick, Said, LISTED};
 
@@ -28,7 +28,7 @@ fn said(pick: Option<Pick>, own: &Own) -> String {
 
 const PICKED: &str = "make builder-brief T=T05 F=9002 KIND=fix   (9002 T05: the scheduling policy's pick - class perf first)\n     more\n     rest\n";
 
-// Catches a pick not named alone where the feature's queue was read or was never written (470 T17: no error of its missing file).
+// Catches a pick not named alone where the feature's queue was read, or was never written, which is no error.
 // Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn a_pick_is_named_alone_whether_or_not_the_feature_has_a_queue() {
@@ -58,7 +58,7 @@ fn a_queue_that_cannot_be_read_is_said_and_the_pick_still_named_under_it() {
     assert_eq!(said(Some(pick()), &own), both);
 }
 
-// 477 T134: catches a pick named while every take is refused for the clone's own commits.
+// Catches a pick named while every take is refused for the clone's own commits.
 // Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn a_refused_clone_is_said_in_place_of_any_pick() {

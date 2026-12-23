@@ -1,7 +1,5 @@
-// RED FIRST, 477 T604: `make queue-add WAITS=` on an entry already open amends that line's waits in place, adding to what it waits
-// on, never a second line; with no WAITS= it is refused as before, the refusal naming the amendment. WHY: 485 T136-T140 stood READY
-// for an hour on 2026-12-16 though the session had asked them to wait on T130-T135 - `make queue-add` refused a task already queued,
-// and only a guard-escaped plain edit of queue.txt set their waits.
+// `make queue-add WAITS=` on an entry already open amends that line's waits in place, adding to what it waits on, never a second line;
+// with no WAITS= it is refused, the refusal naming the amendment.
 
 use super::ask;
 use crate::told::layout_world;
@@ -54,7 +52,7 @@ fn waits_on_an_entry_already_queued_amend_its_line_in_place() {
         unboxed.stderr
     );
     assert_eq!(std::fs::read_to_string(&at).unwrap(), text);
-    // a bundle overlapping the entry is no amendment of it: refused as before
+    // a bundle overlapping the entry is no amendment of it: refused
     let bundle = ask(
         "queue-add",
         &["T01,T02", "9001", "fix", "", "", "", "", "T03"],
@@ -71,8 +69,7 @@ fn waits_on_an_entry_already_queued_amend_its_line_in_place() {
     assert_eq!(std::fs::read_to_string(&at).unwrap(), text);
 }
 
-// RED FIRST, 490 T60: `FILES="-<path> +<path>"` on an entry already open drops and adds paths of its `files=` in place. WHY: 490
-// T02's opening check had a file split out of its conversion's `files=`, and only a guard-escaped edit of queue.txt could.
+// `FILES="-<path> +<path>"` on an entry already open drops and adds paths of its `files=` in place.
 // Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn signed_files_on_an_entry_already_queued_amend_its_files_in_place() {
@@ -117,7 +114,7 @@ fn signed_files_on_an_entry_already_queued_amend_its_files_in_place() {
     assert!(text().ends_with("\nT03 fix crates=rust/a files=docs/k.md,docs/l.md waits=T02,GM,alone note=held, as asked\n"), "{}", text());
 }
 
-// 490 T60: what a signed or unsigned `FILES=` cannot amend is refused, the queue left as it is.
+// What a signed or unsigned `FILES=` cannot amend is refused, the queue left as it is.
 // Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn files_that_amend_no_open_entry_are_refused_and_nothing_is_written() {

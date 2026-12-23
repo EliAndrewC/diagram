@@ -57,7 +57,7 @@ needed afterwards retired. What changed in what the gate tests:
   with its writer: the settle's last resort drops only ordinary lanes and refuses by name (`ways/last_resort.py:WebRefused`)
   a web only the tree could mend or one that leaves a farmhouse or the reserved field unreached (research R9, R12).
 - **One predicate per rule, in the engine.** A rule coded in two places is a defect. The placer asks the predicate of each candidate
-  before placing it, and the check of the finished map calls the same one ([`placement/part-3.md`](placement/part-3.md), "PLACED RIGHT,
+  before placing it, and the check of the finished map calls the same one ([`MAP_RULE_KEPT_BY_ITS_PLACER`](../../process/MAP_RULE_KEPT_BY_ITS_PLACER/CLAUDE.md), "PLACED RIGHT,
   NEVER REPAIRED"). That check (`check` in `rust/phases/src/driver/check.rs`) is called by the cohort, the seed runs, `make maps`'
   judging of a spec and the tests, and never inside the run that generates a map. Nothing refuses a call there. In the Python
   engine (in git history since 2026-11-07, feature 444) a rule's test body was lifted into an engine predicate that its placer
@@ -203,8 +203,8 @@ could itself be waived, *"or the hatch would swallow its own guard"*.
 
 There is no gate to be exempt from, so there are no waivers. What survives is the rule they enforced,
 which is a project rule rather than a mechanism: **an exception is written down with its reason and
-its cost, or it is not an exception.** That is the root CLAUDE.md's "record a decision to ACCEPT a
-limitation" clause, and the worked example it points at
+its cost, or it is not an exception.** That is "Record a decision to ACCEPT a limitation" in
+`docs/guidance/research/research-doctrine.md`, and the worked example it points at
 ([`research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html`](../../../research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html), "What drawing at true size left open") is
 unaffected by any of this.
 

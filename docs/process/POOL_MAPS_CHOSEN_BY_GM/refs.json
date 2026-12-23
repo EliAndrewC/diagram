@@ -1,0 +1,37 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "run, mended or expected to pass. <!-- PROCESS: POOL_MAPS_CHOSEN_BY_GM.request_named -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/map-work-checklist.md",
+    "pool/CLAUDE.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/POOL_MAPS_CHOSEN_BY_GM/CLAUDE.md",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/POOL_MAPS_CHOSEN_BY_GM/history.md",
+      "name": "496 T09"
+    },
+    {
+      "file": "docs/process/POOL_MAPS_CHOSEN_BY_GM/history.md",
+      "name": "503 T44"
+    },
+    {
+      "file": "docs/process/POOL_MAPS_CHOSEN_BY_GM/ident.json",
+      "name": "docs/process/map-work-checklist.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "POOL_MAPS_CHOSEN_BY_GM.request_named"
+    }
+  ]
+}

@@ -84,11 +84,11 @@ mod times;
 mod tmpfs;
 mod under_load;
 
-// `dirname` and `basename` as the shell's own functions: a fake's every `$(dirname "$0")` started the program, about a millisecond each,
-// several a fake call and a dozen fake calls a test (feature 449 T167, FR-008's tenth of a second).
+// `dirname` and `basename` as the shell's own functions: as programs, each start costs about a millisecond, several in a fake call
+// and a dozen fake calls in a test.
 const SHELL_NAMES: &str = "dirname() { case \"$1\" in */*) printf '%s\\n' \"${1%/*}\";; *) echo .;; esac; }\nbasename() { printf '%s\\n' \"${1##*/}\"; }\n";
 
-// The fake cargo: `sh` where it was `env bash`, two programs' start a call less (feature 449 T167), its words noted in `calls`.
+// The fake cargo, its words noted in `calls`: run by `sh` and not by `env bash`, which starts two programs where this starts one.
 fn fake_cargo(dir: &Path, body: &str) -> String {
     let path = dir.join("cargo");
     crate::write_executable(
@@ -262,7 +262,7 @@ fn a_hamlet_run_takes_its_features_and_arguments_and_a_target_directory_can_be_n
         calls(&world)[0].starts_with("run --release --quiet --features counters --bin hamlet")
             && calls(&world)[0].ends_with("-- --budget x")
     );
-    // another binary of the crate, in the dev profile (feature 449 T224: the review's building-map counts)
+    // another binary of the crate, in the dev profile, as the review's counts of the building maps ask it
     let other = world.map(|w| World {
         hamlet_bin: "l7r-mode-a".to_owned(),
         hamlet_dev: true,
@@ -332,7 +332,7 @@ fn what_a_crate_s_tests_leave_in_their_tmpdir_fails_it_by_name_and_goes() {
     let (root, a, _) = two_crates();
     let world = world_with(
         &root,
-        // an empty `TempDir` subdirectory is not a leak (462 T371): every test process that makes a `TempDir` leaves one
+        // an empty `TempDir` subdirectory is not a leak: every test process that makes a `TempDir` leaves one
         "echo \"$TMPDIR\" > \"$(dirname \"$0\")/tmpdir\"; mkdir \"$TMPDIR/l7r-tmp\"\nexit 0",
     );
     let clean = check(&world, "test", &a, false);
@@ -373,8 +373,8 @@ fn what_a_crate_s_tests_leave_in_their_tmpdir_fails_it_by_name_and_goes() {
     assert_eq!(check(&cover, "cover", &a, false).code, 1);
 }
 
-// The floor reads the crate's own report (T108): a report directory holding the crate's test binary alone, gone after the run; the
-// tests run from the crate's directory with cargo's variables, quietly, their profiles written in that directory.
+// The floor reads the crate's own report: a report directory holding the crate's test binary alone, gone after the run; the tests
+// run from the crate's directory with cargo's variables, quietly, their profiles written in that directory.
 // Asserts COVERAGE_FLOOR_FULL.whole_gate_full.
 #[test]
 fn the_floor_reads_the_lines_from_the_crate_s_own_report_directory() {
@@ -460,7 +460,7 @@ fn the_arguments_are_parsed_and_each_failure_says_its_fix() {
     assert_eq!(parse(&args(&["nothing"])), None);
     assert_eq!(parse(&args(&["lint", "--crate"])), None);
     assert_eq!(parse(&args(&["lint", "--what"])), None);
-    // one `--crate` naming several, as `make rust-test CRATE="a b"` passes it, is each of them (461 T32); one naming none is refused
+    // one `--crate` naming several, as `make rust-test CRATE="a b"` passes it, is each of them; one naming none is refused
     let several = args(&["test", "--crate", " rust/a  rust/b ", "--crate", "rust/c"]);
     let each = vec![
         "rust/a".to_owned(),
@@ -470,7 +470,7 @@ fn the_arguments_are_parsed_and_each_failure_says_its_fix() {
     assert_eq!(parse(&several), Some(("test", each, false)));
     assert_eq!(parse(&args(&["test", "--crate", " "])), None);
     let (root, ..) = two_crates();
-    // a counting build is run only where the crate has counters (T97)
+    // a counting build is run only where the crate has counters
     std::fs::write(
         root.join("rust/a/Cargo.toml"),
         "[package]\n[features]\ncounters = []\n",
@@ -536,7 +536,7 @@ fn a_tree_s_content_is_its_index_and_what_differs_from_it() {
     std::fs::write(dir.join("b"), "3").unwrap();
     let after = content_ids(&dir);
     assert!(before["a"] != after["a"] && after.contains_key("b") && !before.contains_key("b"));
-    // one id for one content, edited, staged or committed (feature 449 T93); a deleted file's is empty
+    // one id for one content, edited, staged or committed; a deleted file's is empty
     git(&["add", "-A"]);
     assert_eq!(content_ids(&dir), after);
     git(&["commit", "-qm", "d"]);
@@ -571,8 +571,8 @@ fn a_nested_source_is_read_a_check_is_dispatched_and_cargo_is_found() {
     assert_eq!(super::cargo_exe(&a), a.display().to_string());
 }
 
-// The linker's flags are every build's input (feature 449 T96): a changed `.cargo/config.toml` runs every crate's checks again, though
-// no crate owns it and none declares it.
+// The linker's flags are every build's input: a changed `.cargo/config.toml` runs every crate's checks again, though no crate owns
+// it and none declares it.
 #[test]
 fn the_cargo_config_moves_every_check_s_key() {
     let (root, a, b) = two_crates();
@@ -586,9 +586,8 @@ fn the_cargo_config_moves_every_check_s_key() {
     }
 }
 
-// Every cargo call runs from the tree's root, where cargo finds `.cargo/config.toml` (rust-lld, feature 449 T96), whatever directory
-// started the check: the test, both lints, and the coverage run's show-env, build and report (its tests run from the crate's own
-// directory, T108).
+// Every cargo call runs from the tree's root, where cargo finds `.cargo/config.toml` (rust-lld), whatever directory started the
+// check: the test, both lints, and the coverage run's show-env, build and report (its tests run from the crate's own directory).
 #[test]
 fn every_cargo_call_runs_from_the_tree_s_root() {
     let (root, a, _) = two_crates();
@@ -606,8 +605,8 @@ fn every_cargo_call_runs_from_the_tree_s_root() {
     assert!(seen.lines().all(|l| l == want), "{seen}");
 }
 
-// The rust-lld `.cargo/config.toml` links with is the active toolchain's (feature 449 T96): no toolchain is pinned, and one that moves
-// leaves the `-B` path naming a directory that is gone, every link failing with gcc's "cannot find 'ld'".
+// The rust-lld `.cargo/config.toml` links with is the active toolchain's: no toolchain is pinned, and one that moves leaves the
+// `-B` path naming a directory that is gone, every link failing with gcc's "cannot find 'ld'".
 #[test]
 fn the_configured_rust_lld_is_the_active_toolchain_s() {
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -673,8 +672,8 @@ fn the_real_cargo_tests_a_real_crate() {
     assert!(got.stdout.contains("test result: ok"), "{}", got.stdout);
 }
 
-// The gate's shape (feature 449 T92): a binary crate `g` whose directory holds its crates, `g/crates/low` and `g/crates/mid`, the binary
-// building from `mid` and `mid` from `low`.
+// The gate's shape: a binary crate `g` whose directory holds its crates, `g/crates/low` and `g/crates/mid`, the binary building
+// from `mid` and `mid` from `low`.
 fn nested_crates() -> (TempDir, PathBuf, PathBuf, PathBuf) {
     let root = scratch("rustc-nested");
     let make = |dir: &str, manifest: &str, lib: &str| {
@@ -735,7 +734,7 @@ fn a_nested_crate_owns_its_files_and_a_dependency_s_dependency_moves_the_key() {
         assert_eq!(key(&low, &base), key(&low, &moved("rust/g/src/lib.rs")));
         assert_eq!(key(&mid, &base), key(&mid, &moved("rust/g/src/lib.rs")));
     }
-    // rustfmt reads the crate's own files alone (T110): the binary's key stands over low's edit, moves with its own file, with rustfmt's
+    // rustfmt reads the crate's own files alone: the binary's key stands over low's edit, moves with its own file, with rustfmt's
     // configuration and with the workspace's manifests
     let fmt = |ids: &BTreeMap<String, String>| {
         verdict_key(&root, &g, "format", Reads::Own, &all, ids, "c")
@@ -746,7 +745,7 @@ fn a_nested_crate_owns_its_files_and_a_dependency_s_dependency_moves_the_key() {
     assert_ne!(fmt(&base), fmt(&moved("rust/rustfmt.toml")));
     assert_ne!(fmt(&base), fmt(&moved("rust/Cargo.lock")));
     assert_eq!(fmt(&base), fmt(&moved("rust/other/src/lib.rs")));
-    // the dead check counts calls across the whole family (T100): low's dead key moves with the binary's file, which can drop the last
+    // the dead check counts calls across the whole family: low's dead key moves with the binary's file, which can drop the last
     // call to a low function; a file outside the family moves nothing
     let dead = |ids: &BTreeMap<String, String>| {
         verdict_key(&root, &low, "dead", Reads::Source, &all, ids, "c")

@@ -1,5 +1,5 @@
-// What a guard keeps between calls: a file a session under its state directory (`<DIR>/<session id>.<ext>`, the id made
-// file-safe as the shells' `${SID//[^A-Za-z0-9_-]/_}` made it), and a field of the hook input read as text.
+// What a guard keeps between calls: a file a session under its state directory (`<DIR>/<session id>.<ext>`, each character of the
+// id but a letter, a digit, `_` and `-` made `_`), and a field of the hook input read as text.
 
 use std::path::PathBuf;
 

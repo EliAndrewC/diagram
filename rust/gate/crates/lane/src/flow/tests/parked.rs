@@ -1,6 +1,6 @@
-// 499 T39: a batch whose step fails stops the landings, never the dispatch - at `run-dispatch` `runner` the runner's loop parks the
-// batch and lives on, so its run-list sweep beside it still briefs and starts the listed task on the free tree. On 2026-12-20
-// lane-628's first pass refused at attempts 4-17, each refusal ended the runner and its sweeps, and no builder started for hours.
+// A batch whose step fails stops the landings, never the dispatch: at `run-dispatch` `runner` the runner's loop parks the batch and lives
+// on, so its run-list sweep beside it still briefs and starts the listed task on the free tree. Were the runner to end on the failure, its
+// sweeps would end with it and no builder would start.
 
 use std::cell::Cell;
 use std::collections::BTreeSet;

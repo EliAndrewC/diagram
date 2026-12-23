@@ -1,5 +1,5 @@
-// The crates built on a changed crate, compiled (477 T281, `dependents.rs`): 477 T265 changed a function of `rust/guard/shared`
-// that `rust/gate/crates/task` calls, its builder's checks ran the changed crate alone, and the E0308 reached staging.
+// The crates built on a changed crate, compiled (`dependents.rs`): a changed signature breaks its callers in crates the builder did
+// not touch, and checks of the changed crate alone would let that through to staging.
 
 use std::path::Path;
 
@@ -11,7 +11,7 @@ fn words(w: &[&str]) -> Vec<String> {
     w.iter().map(|s| (*s).to_owned()).collect()
 }
 
-// The live case's shape: `guard/shared`, the guard building on it, a gate crate building on it from another family (`task`), the
+// The shape of the case: `guard/shared`, the guard building on it, a gate crate building on it from another family (`task`), the
 // gate's binary building on `task` alone, and a gate crate building on none of them (`core`).
 fn families() -> TempDir {
     let root = scratch("rustc-dependents");
@@ -36,7 +36,7 @@ fn families() -> TempDir {
     root
 }
 
-// The fake cargo: `task`'s compile fails as T265's caller did, every other passes.
+// The fake cargo: `task`'s compile fails as a caller of a changed function does, every other passes.
 const CALLER_BROKEN: &str = "case \"$*\" in *gate/crates/task/Cargo.toml*) echo 'error[E0308]: mismatched types' >&2; exit 101;; esac\nexit 0";
 
 // The crate directories the fake cargo was asked to check, in order.
@@ -131,7 +131,7 @@ fn the_flag_is_a_check_s_alone() {
     assert!(checked(&world, &root).is_empty(), "{:?}", calls(&world));
 }
 
-// An edit of a crate `l7r-rust` builds on is run by develop's kept build in a builder's tree (489 T66), so the real tree's dependents
+// An edit of a crate `l7r-rust` builds on is run by develop's kept build in a builder's tree, so the real tree's dependents
 // of each such crate name l7r-rust's own: its compile over the edit is this step's.
 #[test]
 fn a_shared_crate_s_dependents_name_the_checks_own_crate() {

@@ -93,6 +93,8 @@ space between farms is fine as long as it's in line with our research"*. Besides
 features into ground a number fixes - a homestead's size, a spacing, a reach, a band, a margin - where that number is
 UNRESEARCHED, a GUESS, a CONVENTION or a convenience (the claims and the session's own words say which).
 
+<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.room_first -->
+<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.room_asked -->
 - If adding room - a larger homestead, wider spacing, a looser band - would settle it while the map stays within the research,
   your `what` names that as the FIRST route, with the number to move; rule `continue` on an `ask:` whose routes are all packing
   routes. More room is not free license: a size or spacing the research does fix stays where the research puts it.
@@ -142,7 +144,8 @@ BATCH=1 FILE=<that file> AS=round-arbiter`. A batch `tooling_fix` is one fix for
 
 Any tooling change you recommend - under any ruling, whether or not it caused the loop you judged, and only past question 3's
 bar (a cost MEASURED of 10 minutes or more of session time, timed from the bundle, or a defect that reached main) - goes in `tooling_fix`: one sentence naming the tool, the change and the cost it measured (a guard that let a known hazard through, a command that misled, a bundle that hid
-what it needed). Beside it, `fix_minutes`, the cost you measured; the record refuses a fix without it, and `make fix-yield`
+what it needed). Beside it, `fix_minutes`, the cost you measured: the minutes the session waited, never minutes that ran beside its work (the GM, 2026-12-23, RN-243), which a sentence of
+`tooling_fix` may name apart; the record refuses a fix without it, and `make fix-yield`
 later reads what the fix's tools did since it was made (feature 385 T119, feature 406). Never leave one only in `why` or `what`: a fix written there was lost (feature 379). The session MAKES it,
 with its test, before its next tick; one that would overhaul a process is declined (`make arbiter-fix-declined`), which writes it as a question for the GM
 owed escalation-check. Nobody files it.

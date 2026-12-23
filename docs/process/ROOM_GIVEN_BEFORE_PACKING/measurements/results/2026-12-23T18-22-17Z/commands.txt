@@ -1,0 +1,2 @@
+# at 15663200ac
+git grep -hiE "more room|packing" -- "specs/*/arbiter.jsonl" | wc -l    # 471

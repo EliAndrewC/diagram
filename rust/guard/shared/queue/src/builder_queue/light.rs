@@ -1,14 +1,13 @@
-// WHICH TASKS A LIGHT BUILDER TAKES (497 T07; the GM 2026-12-19, specs/497-lane-builder-followups-6/request.md, "builders set aside
-// that cannot compile"): one whose line says its change compiles nothing - the kind tag `docs` (`l7r_base::change_kind`), the
-// process-decision conversion's `[procedure: ...]` tag (`l7r_records::procedure`) or a measurement (501 T23, [`line`]) - and nothing
-// else read from the prose, so a line with none of them is a Rust builder's. A bundle is light where every one of its tasks is.
+// WHICH TASKS A LIGHT BUILDER TAKES, one whose tree compiles nothing: a task whose line says its change compiles nothing - the kind
+// tag `docs` (`l7r_base::change_kind`), the process-decision conversion's `[procedure: ...]` tag (`l7r_records::procedure`) or a
+// measurement ([`line`]) - and nothing else read from the prose, so a line with none of them is a Rust builder's. A bundle is light
+// where every one of its tasks is.
 //
 // A TASK TURNED BACK STAYS BACK: a hand-in from a light tree that holds more than documents and comments is refused, and a
 // [`BACK`] line of the pool's log names its tasks; from then they are a Rust builder's, whatever their tags say.
 //
 // ONE READER, asked by the handout (`make builder-tree`), the walk of the ranked work and the hand-in, so a task is never offered to
 // one set and handed a tree of the other.
-// GUARD_EDIT_OK: feature 497 T07 - adding an operation, which tasks a light builder takes
 
 use std::cell::{OnceCell, RefCell};
 use std::collections::BTreeMap;
@@ -30,9 +29,9 @@ pub const CONVERSION: &str = "process-decision-conversion";
 const DOCS: &str = "docs";
 
 // Whether a task's `line` says its change compiles nothing: its kind tag `docs`, the conversion's procedure tag, or a measurement
-// (501 T23, the GM 2026-12-21: "measurement tasks and documentation tasks don't require a compiler"; read as the policy's class reads
-// one and briefed KIND=measurement, `l7r_lane::builder_brief::measurement`), whatever its kind tag, which names the kind of its
-// follow-up's change: it runs develop's tools on records, and one that needs a build hands back and is turned back ([`BACK`]).
+// (read as the policy's class reads one and briefed KIND=measurement, `l7r_lane::builder_brief::measurement`), whatever its kind tag,
+// which names the kind of its follow-up's change: a measurement runs develop's tools on records, and one that needs a build hands
+// back and is turned back ([`BACK`]).
 #[must_use]
 pub fn line(line: &str) -> bool {
     let docs = matches!(l7r_base::change_kind::of(line), Some(Ok(t)) if t.kind.word == DOCS);
@@ -87,9 +86,8 @@ impl Lights {
         self.takes(&pick.key, &pick.tasks)
     }
 
-    // Whether any of `tasks` of feature `key` converts a process decision or closes a conversion out (500 T62), read at any light count (497 T09): the hand-in turns none
-    // of them back.
-    // GUARD_EDIT_OK: feature 497 T09 - adding an operation, the conversion's tag read for the hand-in from a light tree
+    // Whether any of `tasks` of feature `key` converts a process decision or closes a conversion out, read at any light count: the
+    // hand-in turns none of them back.
     #[must_use]
     pub fn converts(&self, key: &str, tasks: &[String]) -> bool {
         tasks.iter().any(|t| {
@@ -142,7 +140,7 @@ pub fn text(clone: &Path, key: &str) -> String {
         .unwrap_or_default()
 }
 
-// The light trees of `trees` at work: held, and not held idle (477 T698, as the Rust count leaves such a tree out).
+// The light trees of `trees` at work: held, and not held idle, as the Rust count leaves such a tree out.
 #[must_use]
 pub fn held<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<&'a Tree> {
     let held: Vec<&Tree> = trees.iter().filter(|t| t.light() && !t.free()).collect();

@@ -1,5 +1,5 @@
-// A superseded batch's fix-up folded into the next one (468 T58): the fold read from the lane's log, and a kept commit parked off
-// the done refs a carry spends.
+// A superseded batch's fix-up folded into the next one: the fold is read from the lane's log, and a kept commit is parked off the
+// done refs that a carry spends.
 
 use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
 
@@ -34,7 +34,7 @@ fn a_kept_commit_is_parked_off_its_done_refs_and_one_a_carry_spent_is_left() {
     git(&dir, &["update-ref", "refs/l7r/done/9001-T01", &sha]);
     git(&dir, &["update-ref", "refs/l7r/done/9001-T02", &sha]);
     git(&dir, &["update-ref", "refs/l7r/done/9001-T03", "HEAD^"]);
-    // and its handout's task branch, moved as a done ref is (463 T153)
+    // the task branch of its handout is moved as a done ref is
     git(&dir, &["update-ref", "refs/heads/task/9001-T01+T02", &sha]);
     let moved = park(&dir, &sha, "lane-1");
     assert_eq!(
@@ -51,7 +51,7 @@ fn a_kept_commit_is_parked_off_its_done_refs_and_one_a_carry_spent_is_left() {
         &["for-each-ref", "--format=%(refname)", "refs/l7r/done/"],
     );
     assert_eq!(left, "refs/l7r/done/9001-T03");
-    // nothing at it now: nothing moved, nothing kept anew
+    // no ref stands at the commit now, so nothing is moved and nothing is kept anew
     assert!(park(&dir, &sha, "lane-2").is_empty());
     assert_eq!(
         git(&dir, &["for-each-ref", "--format=%(refname)", KEPT]),

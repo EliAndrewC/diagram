@@ -1,6 +1,6 @@
-// A REPAIR'S HOLD GROWN (468 T201): a later ejection joined repair r1 while its builder held its tree for T01 alone; the restart's
-// brief names T01 and T02 and both ejected changes. Today's refusal (`holder_of`: "a bundle is one hold, taken whole") becomes
-// the tree grown - its edits carried onto `staging`'s tip as it now stands, the joined change applied there, the hold T01,T02.
+// A repair's hold grown: a later ejection joins repair r1 while its builder holds its tree for T01 alone, and the restart's brief names
+// T01 and T02 and both ejected changes. A bundle is one hold, taken whole, so the tree would be refused for T02 (`holder_of`); it is
+// grown instead - its edits carried onto `staging`'s tip as it now stands, the joined change applied there, the hold T01,T02.
 
 use std::path::{Path, PathBuf};
 
@@ -90,7 +90,7 @@ fn joined_in<D: std::ops::Deref<Target = l7r_base::tempdir::TempDir>>(
 #[test]
 fn a_restart_s_brief_grows_its_tree_s_hold_and_carries_its_work_onto_staging_with_the_joined_change(
 ) {
-    // RED FIRST: refused by holder_of - the tree held by 9001 T01, which does not hold T02
+    // not refused by holder_of, though the tree is held by 9001 T01, which does not hold T02
     let (dir, root, tree, [c1, c2, _]) = joined("pool-grow", false);
     let r = brief(&root, "T01,T02", &staged(&dir));
     assert_eq!(r.code, 0, "{}", r.stderr);
@@ -278,9 +278,9 @@ fn at_ref(tree: &Path, name: &str) -> String {
 
 const T01_BRANCH: &str = "refs/heads/task/9001-T01";
 
-// 499 T77: a grow moves the tree to `staging`'s tip, which holds the joined change's revert; a tree standing on its task branch
-// (the handout's at `hand-in-ref` `branch`) took the branch there with it, so its hand-in read that revert as T01's done commit not
-// carried (r673's, 2026-12-20). Would catch: the branch moved by the grow's `reset --hard` to the revert.
+// A grow moves the tree to `staging`'s tip, which holds the joined change's revert. A tree standing on its task branch (as the handout
+// leaves it at `hand-in-ref` `branch`) must not take the branch there with it, by a `reset --hard`: its hand-in would read that revert
+// as T01's done commit not carried.
 #[test]
 fn a_grow_moves_no_task_branch_onto_staging_s_tip_and_drops_the_branch_its_hold_started_on() {
     let (dir, root, tree, [_, _, s1]) = joined("pool-grow-branch", false);
@@ -295,7 +295,7 @@ fn a_grow_moves_no_task_branch_onto_staging_s_tip_and_drops_the_branch_its_hold_
     assert_eq!(at_ref(&tree, T01_BRANCH), "");
 }
 
-// 499 T77: a grow refused puts the tree back on the task branch it stood on, the branch where it was.
+// A grow refused puts the tree back on the task branch it stood on, the branch where it was.
 #[test]
 fn a_refused_grow_leaves_the_tree_on_its_task_branch_where_it_stood() {
     let (dir, root, tree, [_, c2, s1]) = joined("pool-grow-branch-back", false);

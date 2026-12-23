@@ -1,6 +1,5 @@
-// 489 T87 (the GM 2026-12-18: "I don't want to see the same information represented in two places. So, like, if we say that there's a
-// fix-up running, then we shouldn't also say that there's a fix-up running elsewhere in the same status line"): a builder a stage's
-// phrase names as running has no mark in the head; one no phrase names keeps it. The tools' rebuild said once is `tree_hold.rs`'s.
+// The line says each thing once: a builder that a stage's phrase names as running has no mark in the head, and one that no phrase
+// names keeps it. The tools' rebuild said once is `tree_hold.rs`'s.
 
 use std::path::Path;
 
@@ -40,7 +39,7 @@ fn a_repair_the_stuck_phrase_names_as_running_has_no_mark_and_another_keeps_its_
     // the phrase says the repair waits: its builder at work is said by the mark alone
     assert!(whole(root).contains(" · main change waiting on r624 (queued) · "));
     assert_eq!(head(root), "1 + 2fix");
-    // the GM's case: the phrase says it runs, so its mark goes and r625's, which no phrase names, stands
+    // the phrase says that it runs, so its mark goes; r625's, which no phrase names, stands
     pool_log(root, &[brief(root, 1, "r624")]);
     assert!(whole(root).contains(" · main change waiting on r624 (running) · "));
     assert_eq!(head(root), "1 + 1fix");
@@ -64,8 +63,8 @@ fn the_fix_up_the_open_batch_s_state_names_has_no_mark_and_a_parked_batch_s_keep
     assert_eq!(head(root), "1 + 1fix");
 }
 
-// A red merge's entry answered as the same red as an open repair (468 T141) is no repair of its own: the phrase named the answered
-// entry `r5 queued` while the head's mark said the builder of the one red's repair, r4, at work.
+// A red merge's entry answered as the same red as an open repair is no repair of its own. Read as one, the phrase would name the
+// answered entry, `r5 queued`, while the head's mark said that the builder of the red's one repair, r4, was at work.
 #[test]
 fn a_red_filed_twice_names_the_one_open_repair_and_its_builder_once() {
     let dir = repo("lane-segment-once-duplicate");
@@ -92,8 +91,8 @@ fn a_red_filed_twice_names_the_one_open_repair_and_its_builder_once() {
     assert_eq!(head(root), "1");
 }
 
-// 497 T31: the conflict's repair held validation and an ejected change's held promotion (r653 and r654, 2026-12-20), and the line
-// said both under promotion. Each stage names the repair that holds it, once.
+// Each stage names the repair that holds it, once: here a conflict of main's merge holds validation, and an ejected change's
+// repair can hold promotion at the same time.
 #[test]
 fn a_taking_of_main_the_lane_declines_for_is_said_by_validation_and_not_by_promotion() {
     let dir = repo("lane-segment-once-validation");
@@ -115,7 +114,7 @@ fn a_taking_of_main_the_lane_declines_for_is_said_by_validation_and_not_by_promo
         let line = whole(root);
         assert!(line.contains(words), "{line}");
     };
-    // the lane declines nothing for it: it holds neither stage, and is said in its own words (494 T60)
+    // the lane declines nothing for it: it holds neither stage, and is said in its own words
     then(root, std::slice::from_ref(&conflict));
     says(&format!(" · {own} · validation queue empty"));
     assert!(!whole(root).contains("stuck"));

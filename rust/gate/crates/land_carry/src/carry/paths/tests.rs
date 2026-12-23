@@ -1,6 +1,6 @@
 use super::{feature_dir, plan_file, spec_file, tasks_md};
 
-// 498 T03: a feature's files are read alike in today's layout and the new one; a deeper or a standalone path is none of them.
+// A feature's files are read alike in both layouts of the spec directories; a deeper path or a standalone task's is none of them.
 #[test]
 fn a_features_files_are_read_in_either_layout() {
     for home in [

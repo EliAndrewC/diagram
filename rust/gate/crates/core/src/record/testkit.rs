@@ -1,11 +1,9 @@
-// A record on a scratch git repository, for the owed tools' tests: the questions, a write-up and the pop-ups.
+// A record on a scratch git repository, for the tests of the record's tools: the questions, a write-up and the pop-ups. A fixture
+// that cannot be made panics, which fails the test that asked for it.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-// # Panics
-//
-// Where the fixture cannot be made, which fails the test that asked for it.
 #[expect(
     clippy::must_use_candidate,
     reason = "a fixture runs git for what it does; most callers drop what it printed"
@@ -21,9 +19,6 @@ pub fn git(dir: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
-// # Panics
-//
-// Where the fixture cannot be made, which fails the test that asked for it.
 pub fn put(root: &Path, rel: &str, text: &str) {
     let p = root.join(rel);
     std::fs::create_dir_all(p.parent().unwrap()).unwrap();
@@ -54,16 +49,12 @@ pub fn record(tag: &str) -> crate::checks::TempDir {
 
 // [`record`], at `root`.
 #[must_use]
-//
-// # Panics
-//
-// Where the fixture cannot be made, which fails the test that asked for it.
 pub fn record_at(root: &Path) -> PathBuf {
     let root = root.to_path_buf();
     std::fs::create_dir_all(&root).unwrap();
     git(&root, &["init", "-q"]);
-    // the identity written into the repository's config file, not by three `git config` runs: a git process costs 2-3 ms here, and
-    // FR-008 holds each owed test to a tenth of a second (feature 449 T164)
+    // the identity is written into the config file and not by three `git config` runs: a git process costs 2-3 ms, and a test is
+    // held to a tenth of a second
     let config = root.join(".git/config");
     let mut text = std::fs::read_to_string(&config).unwrap();
     text.push_str("[user]\n\temail = t@example.org\n\tname = t\n[commit]\n\tgpgsign = false\n");
@@ -95,9 +86,9 @@ pub fn record_at(root: &Path) -> PathBuf {
         "research/sources/010-works-cited/README.md",
         "not a write-up\n",
     );
-    // an engine module, the one `.py` the claims walk of a scratch record reads (the class modules were it before feature 449 T149)
+    // an engine module, the one `.py` that the claims walk of a scratch record reads
     put(&root, "l7r/diagram/m.py", "ROUND_CAP = 12\n");
-    // the kinds are the registry's (feature 449 T149): a kind is a real key with its modal file, and no class carries a docstring
+    // the kinds come from the registry: a kind is a key there with its modal file
     put(
         &root,
         "l7r/diagram/interactive/assets/modals/hamlet/notice-board.md",
@@ -125,13 +116,13 @@ pub fn record_at(root: &Path) -> PathBuf {
         "No tags at all.\n",
     );
     let base = commit(&root, "base");
-    // origin/main as a loose ref written by hand, which is all `update-ref` writes in a fresh repository of git's default `files` ref
-    // backend (feature 449 T164, as above)
+    // origin/main as a loose ref written by hand, which saves a git process: `update-ref` would write no more in a fresh repository
+    // of git's default ref backend
     put(&root, ".git/refs/remotes/origin/main", &format!("{base}\n"));
     root
 }
 
-// Every kind of edit the owed rules read, in the working tree.
+// The working tree edited in every way the owed rules read.
 pub fn edit_everything(root: &Path) {
     put(root, PAGE, "<h2 id=\"t\">Trade routes</h2>\n<p class=\"intro\">Why it is asked now.</p>\n<p>A short distance apart.<sup class=\"fn\" data-note=\"k\"></sup> More here.</p>\n<p>An unmarked claim, reworded.</p>\n<p><!-- c --></p>\n");
     put(root, NOTES, "<ol>\n<li data-note=\"k\">\"a passage\" <a href=\"https://e.org/b\"><code>key-a</code></a></li>\n<li data-note=\"t\">\"the hedges\" \u{300c}\u{57a3}\u{6839}\u{300d} (translated)<span class=\"orig\" data-orig=\"o1\"></span></li>\n<li data-note=\"z\">no publicly readable source, still</li>\n<li data-note=\"n\">\"new\" \u{300c}more\u{300d} <a href=\"https://e.org/n\"><code>key-b</code></a> \u{6728}(ki, \"tree\")</li>\n</ol>\n");

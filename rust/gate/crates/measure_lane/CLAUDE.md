@@ -1,7 +1,7 @@
 # `rust/gate/crates/measure_lane/` - what the lane, the builder pool and their builds did
 
 Split from `measure`, which re-exports these modules and holds the command line. Each is one report under `measure/`; its head comment gives its method.
-Paths are under `src/`. What each crate builds on is `rust/gate/CLAUDE.md`'s table; how a module works and why is its head comment.
+Paths are under `src/`.
 
 | file | look here when |
 |---|---|

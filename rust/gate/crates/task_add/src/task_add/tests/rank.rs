@@ -1,7 +1,7 @@
-// 501 T23 (the GM 2026-12-21, 501 request.md 'the default order of the builders' work'): `make task-add` writes a KIND=speed/ box
-// `[perf]`, so its benefit is asked, and asks it whether it is [blocking] (BLOCKING=1 or 0); it asks a fix - KIND=local/ or BUGFIX=1 -
-// whether it is [blocking], [perf] or neither (BLOCKING=0), refusing with nothing written where either says none. 501 T09, T15 and
-// T16 were filed speed/ with no [perf] and ranked as plain work until tagged by hand; T15 and T16 were faults blocking all work.
+// `make task-add` asks a filing where the scheduling policy ranks it, since one that says nothing would be ranked as plain work. A
+// KIND=speed/ box is written `[perf]`, so its benefit is asked, and is asked whether it is [blocking] (BLOCKING=1 or 0). A fix -
+// KIND=local/ or BUGFIX=1 - is asked whether it is [blocking], [perf] or neither (BLOCKING=0). One that says none is refused,
+// nothing written.
 
 use l7r_gate_core::ci::fixtures::put;
 

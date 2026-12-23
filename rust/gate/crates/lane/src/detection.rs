@@ -1,7 +1,7 @@
-// THE OPEN DETECTION TASKS (477 T626; the GM 2026-12-16, 477 request.md 'a gap found by hand'): `make lane` lists each task filed
-// with `make task-add DETECTION=1` (its name and filing time in `l7r_lane::pool_hold::detection::FILE`) whose box `staging` does
-// not show ticked, with its age, on one line - a gap found by hand is worked at once, and the session sees one that is not. A box
-// `staging` does not hold yet (a builder's filing before its hand-in, or a hand-in base that is no `staging`) is listed as open.
+// THE OPEN DETECTION TASKS: a detection task is a gap found by hand that a tool should have caught, and it is to be worked at once. So
+// `make lane` lists on one line, with its age, each task filed with `make task-add DETECTION=1` (its name and filing time in
+// `l7r_lane::pool_hold::detection::FILE`) whose box `staging` does not show ticked. A box `staging` does not hold yet (a builder's filing
+// before its hand-in, or a hand-in base that is no `staging`) is listed as open.
 
 use std::fmt::Write as _;
 use std::path::Path;

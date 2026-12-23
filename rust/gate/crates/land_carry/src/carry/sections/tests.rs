@@ -1,5 +1,5 @@
-// A text both sides hold, judged by [`super::chosen`] alone (461 T74): the case the three-sided fixtures reach only through a whole
-// carry - the clone changed a section's words while the builder changed its archive markers alone - kept as the clone's.
+// A text both sides hold, judged by [`super::chosen`] alone. The three-sided fixtures reach this case only through a whole carry: the
+// clone changed a section's words while the builder changed its archive markers alone, and the clone's is kept.
 
 use super::{chosen, merged, split};
 
@@ -20,8 +20,8 @@ fn the_clone_s_words_are_kept_where_the_builder_changed_its_markers_alone() {
 // A stub as a filing appends it, two headings of one task.
 const STUB: &str = "### T44 (<why>)\n\n- fill me\n\n### T44 Approach\n\n1. a goal\n\n";
 
-// The case of 2026-12-22 (502 T56): a stub repeated in the base and on both sides, each side appending a section of its own, merges
-// with the stub written once; a side that repeats it alone does too.
+// A stub repeated in the base and on both sides, as crossed filings leave it, each side appending a section of its own, merges with the
+// stub written once; a side that repeats it alone does too.
 #[test]
 fn a_section_repeated_with_the_same_words_is_merged_as_one() {
     let head = "# Plan\n\n### T1 (a)\n\none\n\n";

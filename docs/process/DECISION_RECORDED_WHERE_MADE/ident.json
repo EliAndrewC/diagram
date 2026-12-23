@@ -1,0 +1,26 @@
+{
+  "label": "RULED",
+  "summary": "A decision is written down where it is made, an option declined or a limit accepted as much as one adopted",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a question measured or argued again whose answer an earlier session had reached and not recorded"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "l7r-gate check audit-register (rust/gate/crates/checks/src/checks/audit_register/measured.rs), at the push"
+    },
+    {
+      "kind": "checklist",
+      "what": "question 7 of docs/process/performance-checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the audit entries of each kind, counted by the search in a run's commands.txt"
+    }
+  ]
+}

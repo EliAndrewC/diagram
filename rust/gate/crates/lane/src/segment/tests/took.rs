@@ -1,14 +1,13 @@
-// 468 T214: lane-211's own lines (2026-12-05) read in turn. Its gate ran twice - beside its review (17:54:53-17:56:47Z) and again
-// after its fix-up (beside n 2, the stamp taken in 0.1 minutes) - and each landing attempt TOOK the gate beside it: attempt 1 read
-// beside n 1's output (`review::gated`, its 2.2 minutes that gate's 1.9 and its own first pass), attempt 2 ran the push checks alone
-// on beside n 2's stamp. It read `gate run #2` while its first landing ran and `gate run #4` while its second did.
+// The lines of a real batch read in turn. Its gate ran twice, beside its review and again after its fix-up, and each landing
+// attempt took the gate that had run beside it: the first read that gate's output, the second ran the push checks alone. Counted
+// as gate runs of their own, the two landings would make the line show runs that never were.
 
 use serde_json::json;
 
 use super::{lines, local, reply, segment, REPLY};
 use l7r_gate_core::ci::fixtures::{put, repo};
 
-// lane-211's lines in the order written, each with the reading after it - `None` where none is asked.
+// The batch's lines in the order written, each with the reading after it, `None` where none is asked.
 fn lane_211() -> Vec<(serde_json::Value, Option<&'static str>)> {
     let b = "lane-211";
     let (head, fix) = (
@@ -160,7 +159,7 @@ fn a_reply_is_red_as_the_runner_reads_its_review() {
             reviewed("FINDINGS")
         ]
     ));
-    // answered by its fix-up check; red again once that fix-up is voided; a finding filed on the fix-up's commit red (464 T28)
+    // answered by its fix-up check; red again once that fix-up is voided; a finding filed on the fix-up's commit red
     let answered = [
         finding("f1", "redo", "c1"),
         reviewed("FINDINGS"),
@@ -173,15 +172,16 @@ fn a_reply_is_red_as_the_runner_reads_its_review() {
     let mut on_fixup = answered.to_vec();
     on_fixup.push(finding("f2", "redo", "fx"));
     assert!(red(&[], &on_fixup));
-    // 468 T217: an edge finding carried - marked while its record runs, then deferred to its task - holds nothing
+    // an edge finding carried, marked while its record runs and then deferred to its task, holds nothing
     let edge = json!({"event": "finding", "batch": b, "id": "f1", "class": "edge", "commit": "c1", "carrying": true});
     assert!(!red(&[], &[edge.clone(), reviewed("FINDINGS")]));
     let deferred = json!({"event": "deferred", "batch": b, "id": "f1", "task": "468 T1"});
     let mut plain = edge;
     plain.as_object_mut().unwrap().remove("carrying");
     assert!(!red(&[], &[plain, reviewed("FINDINGS"), deferred]));
-    // a finding on a change the lane's log ejected is answered by the ejection, as `review::reply_units` reads it (468 T234): the
-    // batch's own ejection, another batch's of the same hash, a `landed` line's - and red again once a later `landed` line lands it
+    // a finding on a change that the lane's log ejected is answered by the ejection, as `review::reply_units` reads it: by the
+    // batch's own, by another batch's of the same hash, or by a `landed` line's; it is red again once a later `landed` line lands
+    // the change
     let c = "c1c1c1c1c1";
     let on_c1 = [finding("f1", "redo", c), reviewed("FINDINGS")];
     let eject = |batch: &str| json!({"event": "eject", "batch": batch, "change": c});
@@ -196,10 +196,10 @@ fn a_reply_is_red_as_the_runner_reads_its_review() {
     ));
 }
 
-// 468 T234 (review f276): a change batch lane-8 ejected, carried again under the same hash into lane-9, whose review files a finding
-// on it, the gate beside that review green. The runner answers the finding by the ejection anywhere in the lane's log
-// (`review::unejected`, `lane_log::ejected`) and takes that gate and pushes; the segment read only lane-9's own lines and said
-// `fix-up`.
+// A change that batch lane-8 ejected is carried again under the same hash into lane-9, whose review files a finding on it, and
+// the gate beside that review is green. The runner answers the finding by an ejection anywhere in the lane's log
+// (`review::unejected`, `lane_log::ejected`), takes that gate and pushes, so the line must not read only lane-9's own lines and
+// say `fix-up`.
 #[test]
 fn a_finding_on_a_change_another_batch_ejected_owes_no_fix_up_beside_an_unread_gate() {
     let c = "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a";
@@ -229,10 +229,9 @@ fn a_finding_on_a_change_another_batch_ejected_owes_no_fix_up_beside_an_unread_g
     );
 }
 
-// 468 T217 (review f264): lane-213's opening lines (2026-12-05) and its review's reply as recorded - one `edge` finding, carried
-// and deferred to a filed task (468 T165) - with a gate beside it that ended `done` (lane-213's own ended red in a lint, its fix-up
-// owed for that). The runner reads red by `tier_review::state`, where the deferred finding holds nothing, so it takes that gate and
-// pushes on a green one (splits on a red one); the segment read `fix-up` from the `FINDINGS` verdict alone.
+// A batch whose review's one finding is an `edge`, carried and deferred to a filed task, with a gate beside it that ended `done`.
+// The runner reads red by `tier_review::state`, where a deferred finding holds nothing, so it takes that gate and pushes on a
+// green one or splits on a red one. The `FINDINGS` verdict alone would read as a fix-up owed.
 fn lane_213(done: i64) -> Vec<serde_json::Value> {
     let b = "lane-213";
     let (c1, c2) = (
@@ -282,8 +281,8 @@ fn an_edge_only_reply_carried_to_a_task_owes_no_fix_up_beside_an_unread_gate() {
     }
 }
 
-// 470 T138 (finding f266): a `run` line written since 468 T215 took the gate beside it only where it says `took`; one written before
-// it is read as before - taken where it follows the unread `beside` of its attempt.
+// A `run` line took the gate beside it only where it says `took`. The lines of older logs, from before that field was written,
+// are read as taking it where they follow the unread `beside` of their attempt.
 #[test]
 fn a_run_line_since_t215_took_the_beside_only_where_it_says_so() {
     use crate::lines::gate_runs;
@@ -291,12 +290,12 @@ fn a_run_line_since_t215_took_the_beside_only_where_it_says_so() {
         |utc: &str| json!({"utc": utc, "event": "beside", "batch": "lane-9", "n": 1, "done": 0});
     let run = |utc: &str| json!({"utc": utc, "event": "run", "batch": "lane-9", "n": 1, "code": 0});
     let (old, new) = ("2026-12-05T17:57:18Z", "2026-12-06T01:00:00Z");
-    // since T215: no `took`, a gate of its own; `took`, none
+    // a newer line: with no `took` a gate of its own, with `took` none
     assert_eq!(gate_runs(&[beside(new), run(new)]).0, 2);
     let mut took = run(new);
     took["took"] = json!(1);
     assert_eq!(gate_runs(&[beside(new), took]).0, 1);
-    // before it, and a line with no time: inferred from the unread beside
+    // an older one, and one with no time: inferred from the unread beside
     assert_eq!(gate_runs(&[beside(old), run(old)]).0, 1);
     let mut bare = run(old);
     bare.as_object_mut().unwrap().remove("utc");

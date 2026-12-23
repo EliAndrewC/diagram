@@ -1,5 +1,5 @@
-// 485 T02 (plan D1): `make task-add PROCEDURE=<name>` writes `[procedure: <name>]` after the line's leading tags, its kind tag
-// among them, accepting a name with a procedure file or on US3's list with none, refusing one with neither.
+// `make task-add PROCEDURE=<name>` writes `[procedure: <name>]` after the line's leading tags, its kind tag among them. It accepts
+// a name with a procedure file, or one on the list of known kinds with no file yet, and refuses one that is neither.
 
 use l7r_gate_core::ci::fixtures::put;
 
@@ -21,7 +21,7 @@ fn procedure_is_written_beside_the_kind_and_a_name_with_neither_file_nor_list_is
         super::super::cli_kind_with(&words(&["9001"]), &root, title, &env_of(env))
     };
     let tasks = || std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
-    // neither a file nor US3's list: refused, nothing written, both named
+    // neither a file nor the list: refused, nothing written, both named
     let r = add(
         "the gate refuses",
         &[
@@ -66,7 +66,7 @@ fn procedure_is_written_beside_the_kind_and_a_name_with_neither_file_nor_list_is
         &[
             ("TASK_KIND", "local/tooling"),
             ("TASK_PROCEDURE", "conversion"),
-            // 501 T23: a fix says its rank, here neither blocking nor perf
+            // a fix says its rank, here neither blocking nor perf
             ("TASK_BLOCKING", "0"),
         ],
     );
@@ -78,7 +78,7 @@ fn procedure_is_written_beside_the_kind_and_a_name_with_neither_file_nor_list_is
         "{}",
         tasks()
     );
-    // US3's name with no file: written, its task running the default
+    // a name on the list with no file: written, its task running the default
     let r = add(
         "a research task",
         &[
@@ -95,8 +95,8 @@ fn procedure_is_written_beside_the_kind_and_a_name_with_neither_file_nor_list_is
     );
 }
 
-// 485 T17: a conversion's line is held to its opening check's ident rule at filing (483 T59's brief was refused for `names 0
-// idents in backticks`): a bare ident with its directory is wrapped in backticks, none, two or one with no directory refused.
+// A conversion's line is held at its filing to the ident rule of its opening check, which would else refuse its brief: a bare ident
+// with its directory is wrapped in backticks; none, two, or one with no directory is refused.
 #[test]
 fn a_conversion_names_its_one_ident_in_backticks_at_filing() {
     let (_dir, root) = quick_repo("task-add-conversion");
@@ -163,9 +163,9 @@ fn a_conversion_names_its_one_ident_in_backticks_at_filing() {
     assert!(!tasks().contains("T04"), "{}", tasks());
 }
 
-// 485 T18: a conversion's filing writes its queue entry with the `files=` its opening check reads (483 T59's second brief was
-// refused "its queue entries declare no files="): the ident's directory alone since 490 T72 (RED FIRST: each citing file was listed,
-// a list stale by the first brief of 490 T02 and T03), the rest of the scope built at the brief; the procedure copied; from a tree that is not the clone, whose queue every reader reads, the entry is not written and its command said.
+// A conversion's filing writes its queue entry with the `files=` its opening check reads: the ident's directory alone, since the
+// rest of the scope is built at the brief and a list of the citing files would be stale by then. The entry names the line's
+// procedure. From a tree that is not the clone, whose queue every reader reads, the entry is not written and its command is said.
 #[test]
 fn a_conversion_s_filing_queues_it_with_its_files() {
     let (_dir, root) = quick_repo("task-add-conversion-queue");
@@ -240,8 +240,8 @@ fn a_conversion_s_filing_queues_it_with_its_files() {
     );
 }
 
-// RED FIRST, 485 T132: a verdict-apply step is no task - the close-out cycle dispatches the `verdict-apply` agent on a format
-// verdict, nothing filed or briefed - so a filing naming it, by PROCEDURE= or its own tag, is refused with nothing written.
+// A verdict-apply step is no task: the close-out cycle dispatches the `verdict-apply` agent on a format verdict, nothing filed or
+// briefed. So a filing naming it, by PROCEDURE= or its own tag, is refused with nothing written.
 #[test]
 fn a_verdict_apply_filing_is_refused_as_no_task() {
     let (_dir, root) = quick_repo("task-add-procedure-apply");
@@ -269,8 +269,8 @@ fn a_verdict_apply_filing_is_refused_as_no_task() {
     }
 }
 
-// RED FIRST, 477 T604: `make task-add WAITS=` writes a conversion's queue entry waiting on the tasks named - 485 T136-T140, filed
-// while T130-T135 were open, were queued READY and stood an hour so; a filing that queues nothing says WAITS= went unused.
+// `make task-add WAITS=` writes a conversion's queue entry waiting on the tasks named; without the waits it would be queued ready
+// while they are open. A filing that queues nothing says WAITS= went unused.
 #[test]
 fn a_conversion_s_filing_queues_it_with_its_waits() {
     let (_dir, root) = quick_repo("task-add-conversion-waits");
@@ -314,9 +314,9 @@ fn a_conversion_s_filing_queues_it_with_its_waits() {
     );
 }
 
-// 499 T82: the queue line a conversion's filing writes is the filing's own text, so the coordinator's commit of its box takes it -
-// the whole file where the filing made it, its line alone where the queue stood; on 2026-12-21 495 T97's and 500 T04's lines stood
-// uncommitted in the coordinator's tree and kept it behind `staging`.
+// The queue line a conversion's filing writes is part of the filing's own text, so that the coordinator's commit of its box takes
+// it: the whole file where the filing made it, its line alone where the queue stood. Left out, it would stand uncommitted in the
+// coordinator's tree and keep that tree behind `staging`.
 #[test]
 fn a_conversion_s_queue_line_is_in_what_its_filing_wrote() {
     let (_dir, root) = quick_repo("task-add-conversion-wrote");

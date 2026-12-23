@@ -4,6 +4,8 @@ One program, `l7r-mode-a`; `make` runs its commands. A HAND SHEET is an SVG some
 GENERATED COMPOUND is drawn whole from a `<map>.compound.json`. Either gets an interactive page; a hamlet has none
 (`rust/phases/` draws hamlets). Paths are under `src/`.
 
+While `make switches` shows `map-work` at `off`, no check compiles or tests this crate.
+
 | file | look here when |
 |---|---|
 | `compound.rs`, `compound/` | `make compound`: a compound composed from its spec. `layout.rs` seats the buildings, `parts.rs` and `fixtures.rs` what stands among them, `ground.rs` finds the open ground, `roll.rs` rolls the choices, `emit.rs` writes the sheet |

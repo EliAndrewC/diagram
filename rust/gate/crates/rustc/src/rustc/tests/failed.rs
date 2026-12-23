@@ -1,4 +1,4 @@
-// A red test run's output is kept (feature 469 T15, `failed.rs`): its failing tests, its panics and its whole output in a file under
+// A red test run's output is kept (`failed.rs`): its failing tests, its panics and its whole output in a file under
 // the common git directory's event logs, named on the crate's FAILED output and on its `test` Phase line.
 
 use super::phases::phases;

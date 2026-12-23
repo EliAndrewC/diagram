@@ -1,16 +1,15 @@
-// A DELETION THE RESOLUTION KEPT (477 T65): a file the commit's parent held, the base (`before`) has deleted and the tree lacks
-// too - a modify/delete conflict, which git never merges, resolved by hand as the base's deletion (479 T18, scratch 0bb1beb9ab,
-// 2026-12-07) - is held: no rule names it, and the commit's change to it has no file left to stand in.
+// A deletion the resolution kept: a file the commit's parent held and both the base (`before`) and the tree lack. Git never merges such
+// a modify/delete conflict, so it is resolved by hand; where that was done as the base's deletion, the file is held, since the commit's
+// change to it has no file left to stand in.
 //
-// The base must have HELD it to delete it (477 T70, the tier review's f336): the merge base of `before` and the commit holds the
-// file, else a builder's edit to a file its start held and the landing tree never received would pass dropped; no merge base asks
-// nothing and holds nothing.
+// The base must have held the file to delete it: the merge base of `before` and the commit is asked for it. Otherwise a builder's edit
+// to a file that its start held and the landing tree never received would pass though it was dropped. Where there is no merge base,
+// nothing is held.
 //
-// A FILE THE WORK MOVED (494 T54): the commit holds it at a new path, which the base never held, so the deletion is looked for at
-// the path the commit moved it from. There the work's copy must be the merge base's own text re-pathed ([`repathed`]) - any other
-// change is the work's own, which no deletion of the old file answers for, and is refused as before. WHY: 494 T40's split moved
-// `policy/bundle.rs` and its tests into a new crate while 494 T43 deleted both at their old paths; the deletion kept, the hand-in
-// read T40 as dropping its own two files, and an arbiter's ruling let it by (ask:494-t40-bundle-deleted, 2026-12-19).
+// A file the work moved: the commit holds it at a new path, which the base never held, so the deletion is looked for at the path the
+// commit moved it from. A split of a crate meets this where another task deletes one of the moved files at its old path. The work's copy
+// must then be the merge base's own text with its paths alone changed ([`repathed`]): any other change is the work's own, which no
+// deletion of the old file answers for, and is refused.
 
 use std::path::Path;
 
@@ -70,7 +69,7 @@ fn moved_from(root: &Path, parent: &str, sha: &str, path: &str) -> Result<Option
 
 // Whether `new` is `old` with its paths alone changed: the same text, spaces and line breaks too, but for words that are a path in
 // both ([`same_kind`]). Strict on purpose: a line rewrapped, an import regrouped or a file that is no text is not read as moved
-// alone, and its hand-in is refused and answered by hand as before.
+// alone, and its hand-in is refused and answered by hand.
 fn repathed(old: &str, new: &str) -> bool {
     let (was, is) = (words(old), words(new));
     !old.contains('\u{FFFD}')
@@ -96,8 +95,8 @@ fn words(text: &str) -> Vec<&str> {
 }
 
 // Whether two words are the same kind of path, one re-pathed as the other: a Rust path from this project's crates (`crate`, `self`,
-// `super` or an `l7r_` crate) to an item of one name, or a file path of one top directory and one extension. `u32::MAX` made
-// `u64::MAX` is neither, nor is one item's name made another's.
+// `super` or an `l7r_` crate) to an item of one name, or a file path of one top directory and one extension. `u32::MAX` and
+// `u64::MAX` are neither, nor are the paths of two items with different names.
 fn same_kind(a: &str, b: &str) -> bool {
     let item = |w: &str| {
         let (root, rest) = w.split_once("::")?;

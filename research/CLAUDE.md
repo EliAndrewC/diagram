@@ -1,17 +1,17 @@
 # research/ - the historical record: its index and its rules
 
-This file loads with every research file a session reads, so each rule is short here. The rules as they stood in full, the note
-forms and their exceptions among them, are in
-[`specs/503-top-level-tidy/sweep/documents-moves.md`](../specs/503-top-level-tidy/sweep/documents-moves.md) until 503 T79 puts
-them in the documents below: read its passage before you write a footnote, a registry entry or a new question. Why each is the
-rule, in the GM's words: [`research-record-rules.md`](../docs/guidance/research/research-record-rules.md).
+This file loads with every research file a session reads, so each rule is short here; the documents below hold the rules in full.
+Why each is the rule, in the GM's words: [`research-record-rules.md`](../docs/guidance/research/research-record-rules.md).
 
 | when you | load |
 |---|---|
-| edit a question or registry entry, build a check's bundle, read a source page, meet a blocked, banned or uncited source | [`editing-the-record.md`](editing-the-record.md) |
+| write a footnote or a registry entry, or label a finding | [`citing.md`](citing.md) |
+| write or edit a question, edit a registry entry, split a question over its size, build a check's bundle, read a source page, meet a blocked, banned or uncited source | [`editing-the-record.md`](editing-the-record.md) |
 | write or restyle a section | [`STYLE.md`](STYLE.md) |
 | need a source only the GM can fetch, archive a cited URL, or the GM says "ingest" or "sync" | [`downloads.md`](downloads.md) |
 | push a change to the record: which checks it owes and how to record an answer | [`record-checks.md`](record-checks.md) |
+| choose or judge a source's tags | [`source-tags.md`](../docs/guidance/research/source-tags.md), derived by `make source-tags-contract` |
+| meet a question no rule here settles: what counts as a readable source, when a guess may be recorded, how a finding of two forms becomes a knob | [`research-doctrine.md`](../docs/guidance/research/research-doctrine.md) |
 | work a money request (a GitHub issue from gm-assistant's money skill) | [`money-requests.md`](money-requests.md) |
 
 `language.md` is about the engine (why its rebuilt phases are Rust), not about the record.
@@ -29,13 +29,15 @@ rule, in the GM's words: [`research-record-rules.md`](../docs/guidance/research/
 | two sections a reader could confuse | `confusables.json` |
 | the copy of a cited page | its row in `archive/`; the copy itself is in a private repository (`downloads.md`) |
 | the download list | `to-download/`, its `part-NNN.md` files read in order |
-| a glossary term | `l7r/diagram/interactive/assets/glossary/NNNN-<term>.json`; `assets/glossary-variants.txt` maps a word to its term |
+| a glossary term | `l7r/diagram/interactive/assets/glossary/NNNN-<term>.json`; `research/assets/glossary-variants.txt` maps a word to its term |
+| how a record page looks and behaves | `research/assets/`: `record.css`, `record.js`, `site.css`, `site.js`, `theme.js` |
+| the money conversions | `research/assets/money-conversions.json`, copied from gm-assistant by `make money-conversions`; `money-eras-awaiting.json` beside it, the eras it still lacks |
 | the page a reader opens | `site/`, built by `make record`: never committed, never edited |
 
 - `NNNN` is a question's identity, never its order. Find one by `ls research/questions/*-<words>*` or a grep over
   `research/questions/`.
 - Never print whole: a listing of `sources/010-works-cited/`, or `source-attempts.jsonl`, `not-kept.jsonl`, `confusables.json`
-  and `assets/glossary-variants.txt`. Grep them.
+  and `research/assets/glossary-variants.txt`. Grep them.
 - A pointer to a question names its FILE, `research/questions/NNNN-<heading id>[.drawing].html`, and to a section
   `research/contents.json#<section id>`. An older form is refused, the new one named from `moved-303.json`.
 

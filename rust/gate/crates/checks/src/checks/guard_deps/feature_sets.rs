@@ -1,8 +1,7 @@
-// ONE FEATURE SET A LIBRARY IN EVERY TEST BUILD (feature 451 T325). The gate builds a crate's tests one manifest a call and the
-// coverage build with `-p` for the crates that owe it, and cargo unifies features over what one call selects: a feature a
-// dev-dependency turns on - `testkit` of `core`, `research`, `registry`, `owed` and `archive` - was on in one call and off in the
-// next, so the library and every crate above it was compiled again under another hash. After a touch of `core` the 28 gate
-// manifests' test builds ran rustc 75 times for 58 targets (measured 2026-11-26, `docs/records/measurements/2026-11-26/feature-unify/`).
+// ONE FEATURE SET A LIBRARY IN EVERY TEST BUILD. The gate builds a crate's tests one manifest a call, and the coverage build with `-p`
+// for the crates that owe it, and cargo unifies features over what one call selects. So a feature that a dev-dependency turns on, such as
+// `testkit`, can be on in one call and off in the next, and then the library and every crate above it are compiled again under another
+// hash.
 //
 // THE RULE: over the test build of every crate under `rust/` - the crate, what it names in `[dependencies]` and
 // `[dev-dependencies]`, and what those name in `[dependencies]`, a feature turning on what its `[features]` line lists - a
@@ -19,9 +18,9 @@ use std::path::Path;
 
 use super::{manifests, uncommented};
 
-// A feature that is NOT one set across the workspace, on purpose: the crate, the feature, and the directory whose crates alone are
-// held to it. the shared crates' `test-env` (`l7r_queue` has none, 494 T40) makes `env` read a test thread's own map (feature 451 T32, T58): the guard's tests need
-// it, and a gate crate's tests read the process's environment, so only the guard's family is held to one set.
+// A feature that is NOT one set across the workspace, on purpose: the crate, the feature, and the directory whose crates alone are held
+// to it. The shared crates' `test-env` makes `env` read a test thread's own map. The guard's tests need that, and a gate crate's tests
+// read the process's environment, so only the guard's family is held to one set.
 const APART: [(&str, &str, &str); 6] = [
     ("l7r_base", "test-env", "rust/guard"),
     ("l7r_records", "test-env", "rust/guard"),

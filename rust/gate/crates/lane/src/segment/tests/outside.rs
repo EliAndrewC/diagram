@@ -1,6 +1,5 @@
-// 489 T72 (the GM 2026-12-18: "instead of saying e.g. `7 / 6 builders active` then when there is a lane repair builder running, I'd
-// prefer to see e.g. `6 + 1fix / 6 builders active`"): the builders the lane's runners started, which the builder count does not bound
-// (468 T219), stand apart from the rest, a mark for each kind - and the run list's tasks queued for a builder after them.
+// The builders that the lane's runners started, which the builder count does not bound, stand apart from the rest, so that they
+// do not make the line show more builders than the system allows; and the run list's tasks queued for a builder follow them.
 
 use std::path::Path;
 
@@ -144,7 +143,7 @@ fn each_kind_of_builder_outside_the_count_has_its_own_mark() {
         ("r10", "", "integrate", "main", "main-abc"),
     ];
     owed(root, &rows, &["r7", "r8", "r9", "r10"]);
-    // validation off, its batch parked: no phrase names the fix-up, so its mark stands (489 T87)
+    // validation off, its batch parked: no phrase names the fix-up, so its mark stands
     validation_off(root);
     assert_eq!(head(root), "1 + 4fix");
 }
@@ -180,8 +179,8 @@ fn the_run_list_s_tasks_queued_for_a_builder_follow_the_builders() {
 
 mod once;
 
-// 497 T07, the GM 2026-12-19: the light builders stand after the Rust ones, `6 + 2doc / 6`, before any builder outside the count;
-// none at work, no mark.
+// The light builders stand after the Rust ones, `6 + 2doc / 6`, and before any builder outside the count; with none at work there
+// is no mark.
 #[test]
 fn the_light_builders_stand_after_the_rust_ones() {
     let dir = repo("lane-segment-light");

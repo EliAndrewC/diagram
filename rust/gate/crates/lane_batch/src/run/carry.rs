@@ -1,5 +1,5 @@
-// STEP 2 OF A BATCH'S RUN (`run.rs`'s doc; out of it by 491 T08): each change carried onto the lane's tree, oldest first, by `make
-// carry COMMIT=`; one `carry` line, its `conflict` the paths of every change ejected.
+// Step 2 of a batch's run (the opening comment of `run.rs`): each change carried onto the lane's tree, oldest first, by `make carry
+// COMMIT=`, and one `carry` line, its `conflict` the paths of every change ejected.
 
 use std::path::Path;
 
@@ -21,8 +21,8 @@ struct Picked {
 #[derive(Debug, PartialEq, Eq)]
 enum Came {
     Carried,
-    // THE LANE'S OWN STOP (461 T25 Decision 4): a make that could not start, or the carry's refusal of a tree holding unfinished work
-    // before it picked anything, names no change - the runner stops with the batch open
+    // The lane's own stop: a `make` that could not start, or the carry's refusal before it picked anything ([`CARRY_REFUSED`]),
+    // names no change, so the runner stops with the batch open
     Tree,
     // any other failure of this one change's carry is its own and ejects it
     Out,
@@ -39,9 +39,9 @@ impl Picked {
     }
 }
 
-// Each of `todo` carried onto `tree`; those carried, returned. A CARRY THAT STOPS IN CONFLICT (461 T25, D7's table): the tree put back
-// where that carry found it, then the change ejected by [`conflicted`] and the next carried; a carry that failed with no unmerged path
-// (its verified end failed) is ejected the same way, `why` `carry`.
+// Each of `todo` carried onto `tree`; those carried are returned. Where a carry stops in conflict, the tree is put back where that
+// carry found it, the change is ejected by [`conflicted`], and the next is carried. A carry that failed with no unmerged path (its
+// verified end failed) is ejected the same way, `why` `carry`.
 //
 // # Errors
 //
@@ -58,9 +58,10 @@ pub fn carry<'h>(
         picked(tree, &h.commit)
     };
     let out = |h: &HandIn, p: &Picked| {
-        // the tree put back BEFORE any line is written: a runner killed after it leaves no conflict markers for the next start's
-        // build (T55 resets only after a carry line with a code not 0, which this path never writes); the reset, not the abort
-        // alone, since the real carry resolves some paths by rule before it stops
+        // The tree is put back before any line is written. A runner killed in between would leave the conflict's markers in the
+        // tree, where the next start's build fails on them, and that start clears a stopped pick only after a `carry` line whose
+        // code is not 0, which this path never writes. The reset is needed beside the abort, since the real carry resolves some
+        // paths by rule before it stops
         let _ = git(tree, &["cherry-pick", "--abort"]);
         let _ = git(tree, &["reset", "-q", "--hard", &before.borrow()]);
         conflicted(l, id, tree, h, &p.conflict, &p.output)

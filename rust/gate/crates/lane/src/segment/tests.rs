@@ -1,5 +1,5 @@
-// `l7r-gate lane segment` (470 T124, the GM's words by T127) on a real repository: an empty clone, a clone with builders, hand-ins
-// and an open batch, each promotion's and the batch's states, a standing hold, and a directory in no repository.
+// `l7r-gate lane segment` on a real repository: an empty clone, a clone with builders, hand-ins and an open batch, each state of
+// a promotion and of a batch, and a standing hold.
 
 use std::path::Path;
 
@@ -8,22 +8,21 @@ use serde_json::json;
 
 use crate::lane::tests::ask;
 
-// The line after its head, `<Y> / <X> builders` (470 T150, 499 T44, 477 T417; `slots`' own tests read its counts), nothing outside
-// a repository.
+// The line after its head, `<Y> / <X> builders`, whose counts `slots`' own tests read; nothing outside a repository.
 fn segment(dir: &Path) -> String {
     let said = ask(&["segment"], dir);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     let rest = said
         .stdout
         .split_once(super::SEP)
-        // the held trees with no builder named after it (501 T68)
+        // the held trees with no builder may be named after it
         .filter(|(head, _)| head.ends_with(" builders") || head.contains(" builders (empty: "));
     assert!(said.stdout.is_empty() || rest.is_some(), "{}", said.stdout);
     rest.map(|(_, r)| r.to_owned()).unwrap_or_default()
 }
 
-// 470 T162: a hand-in as `make lane` reads it - a commit with a subject of its own (one main's commit shares reads as carried
-// there), its task branch, and its `done` line appended to the pool's log - `feature_task` as `470 T1`.
+// A hand-in as `make lane` reads it, `feature_task` as `470 T1`: a commit with a subject of its own (one whose subject a commit
+// of main shares reads as carried there), its task branch, and its `done` line on the pool's log.
 pub(super) fn hand_in(root: &Path, feature_task: &str) -> String {
     let (feature, task) = feature_task.split_once(' ').unwrap();
     let head = git(root, &["rev-parse", "HEAD"]);
@@ -60,13 +59,26 @@ fn lines(dir: &Path, lines: &[serde_json::Value]) {
 
 // `utc`'s local 12-hour H:MM as `date` reads it, the machine's zone: the line's own reading, asked here of `date` alone.
 fn local(utc: &str) -> String {
+    said_by_date(utc, "+%-I:%M")
+}
+
+// What the line says of a lane held since [`HELD_AT`]: off, with the day and time.
+fn held_off() -> String {
+    format!(
+        "validation off since {}",
+        said_by_date(HELD_AT, "+%a %-I:%M %p")
+    )
+}
+
+fn said_by_date(utc: &str, format: &str) -> String {
     let done = std::process::Command::new("date")
-        .args(["-d", utc, "+%-I:%M"])
+        .args(["-d", utc, format])
         .output()
         .unwrap();
     String::from_utf8_lossy(&done.stdout).trim().to_owned()
 }
 
+const HELD_AT: &str = "2026-12-05T00:00:00Z";
 const AT: &str = "2026-12-05T16:55:00Z";
 const BATCH_AT: &str = "2026-12-05T16:50:00Z";
 
@@ -93,7 +105,7 @@ fn an_empty_clone_reads_both_queues_empty() {
     );
 }
 
-// 502 T36: the coordinator's watchdog down while the lane runs ends the line, and leaves it once one runs.
+// The coordinator's watchdog being down while the lane runs ends the line, and is gone from it once one runs.
 #[test]
 fn a_watchdog_down_while_the_lane_runs_is_shown() {
     use l7r_lane::lane_wake::{watchdog, CHECK_LOCK, WATCHDOG_LOCK};
@@ -135,7 +147,7 @@ fn a_promotion_and_an_open_batch_in_review_read_their_counts_and_starts_and_no_b
     // a builder in flight: its task branch at its base, on develop, is no hand-in
     git(root, &["update-ref", "refs/heads/task/470-T1", &b]);
     let c = hand_in(root, "463 T11");
-    // after the freeze: a hand-in and a filing - the hand-in alone queued (497 T89)
+    // after the snapshot was cut: a hand-in and a filing, of which the hand-in alone is queued
     hand_in(root, "463 T12");
     commit(root, "specs.txt", "filed\n");
     let e = git(root, &["rev-parse", "HEAD"]);
@@ -161,8 +173,8 @@ fn a_promotion_and_an_open_batch_in_review_read_their_counts_and_starts_and_no_b
         ".git/l7r-lane/lane.jsonl",
         &format!("{text}{{\"tier\":\"check\",\n{{\"batch\":\"lane-\n"),
     );
-    // 470 T129: no batch id, the state in parentheses - the gate beside the owed review runs with it; 494 T47: validation's
-    // queue T10, on develop, alone - T11, still on staging, is promotion's
+    // no batch id, the state in parentheses, the gate running beside the owed review; validation's queue is T10 on `develop`
+    // alone, T11 being promotion's while it is only on `staging`
     let want = format!(
         "1 promoting since {} (checking), 1 queued · 1 validating since {} (gate + review), 1 queued\n",
         local(AT),
@@ -173,10 +185,9 @@ fn a_promotion_and_an_open_batch_in_review_read_their_counts_and_starts_and_no_b
     assert_eq!(segment(root), want);
 }
 
-// 497 T89: PROMOTION COUNTS HAND-INS, as validation does. On 2026-12-20 at 11:25Z the line read `26 promoting`: 2 finished tasks, 8
-// filings, 11 merges and carries and 5 an ejected change with its revert - the GM read it as 26 tasks soon on develop. Here that
-// shape in small: the snapshot holds 2 hand-ins, a filing, a merge that took main, and an ejected hand-in with its revert; after it
-// one hand-in and one filing wait. Promotion reads 2 and 1; a round of filings alone says so.
+// Promotion counts hand-ins, as validation does: a count of commits would show far more tasks on their way to `develop` than
+// there are. The snapshot here holds two hand-ins, a filing, a merge that took main, and an ejected hand-in with its revert, and
+// after it one hand-in and one filing wait. Promotion reads 2 and 1, and a round of filings alone says so.
 #[test]
 fn promotion_counts_hand_ins_less_the_ejected_never_filings_merges_or_reverts() {
     let dir = repo("lane-segment-waiting");
@@ -262,7 +273,7 @@ fn promotion_reads_its_state_checking_finding_stuck_or_rechecking_and_empty_once
         ],
     );
     assert!(segment(root).starts_with("promotion queue empty · "));
-    // its checks under way; none waiting is said by no count (the GM: no '0 waiting')
+    // its checks under way; a queue of none is not mentioned
     lines(root, &[tier("check-1", "snapshot", 0)]);
     assert!(segment(root).starts_with(&reads("checking")));
     // red: placing and bisecting, until its ejection or its owed line
@@ -311,7 +322,7 @@ fn promotion_reads_its_state_checking_finding_stuck_or_rechecking_and_empty_once
         json!({"event": "eject", "batch": "check-1", "change": "p", "why": "red"}),
         owed,
     ];
-    // 470 T130: the re-check its run 2, past the first said (`run #2`, the GM's form, 470 T131)
+    // the re-check is run 2, and only a run past the first is said
     lines(root, &ejected);
     assert!(segment(root).starts_with(&reads("rechecking run #2")));
     let mut again = ejected.to_vec();
@@ -370,7 +381,7 @@ fn a_promotion_stopped_mid_snapshot_reads_stopped_until_its_runner_starts_again(
     let stop = json!({"event": "stop", "tier": "check", "pid": 9, "why": "make lane-stop NOW=1"});
     let start = json!({"event": "start", "tier": "check", "pid": 10, "why": "make lane-start"});
     let reads = |state: &str| format!("filings promoting since {} ({state}) · ", local(AT));
-    // f257: a snapshot with no run or move of its own, then the runner's stop - nothing runs
+    // a snapshot with no run or move of its own, then the runner's stop - nothing runs
     lines(root, &[tier("snapshot", json!({})), stop.clone()]);
     assert!(segment(root).starts_with(&reads("stopped")));
     // started again after the stop: it runs
@@ -439,7 +450,7 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
     let fixed = at("fixed", json!({"commit": "f", "code": 0}));
     let taken = |why: &str| at("taken", json!({ "why": why }));
     let run = |code: i32| at("run", json!({ "n": 1, "code": code }));
-    // lane-211's own lines (2026-12-05), each prefix of them read in turn, and the other stages' ends
+    // the lines of a real batch, each prefix of them read in turn, and the other stages' ends
     for (then, state) in [
         (vec![], "gate"),
         (vec![at("carry", json!({}))], "gate"),
@@ -449,8 +460,8 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
             vec![review.clone(), fixup.clone()],
             "gate + review + fix-up",
         ),
-        // the landing after the gate beside the review takes that gate, green, and gates nothing again (468 T214): pushing, no
-        // second run
+        // the landing after the gate beside the review takes that gate, green, and gates nothing again: pushing, and no second
+        // run
         (
             vec![review.clone(), beside.clone(), taken("review")],
             "pushing",
@@ -465,7 +476,7 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
             ],
             "fix-up",
         ),
-        // a re-run after a fix-up is never the first (470 T131)
+        // a re-run after a fix-up is never the first
         (
             vec![fixup.clone(), taken("fixup"), fixed.clone()],
             "rechecking run #2",
@@ -487,7 +498,7 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
             ],
             "pushing",
         ),
-        // a red gate beside a clear review: the landing reads that red, gating nothing again (468 T214)
+        // a red gate beside a clear review: the landing reads that red, gating nothing again
         (
             vec![
                 review.clone(),
@@ -538,7 +549,7 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
             vec![run(1), at("flaky", json!({"again": true}))],
             "gate run #2",
         ),
-        // 470 T130: the attempt under way past the first - a re-run after a fix-up, a third gate
+        // the attempt under way past the first: a re-run after a fix-up, a third gate
         (
             vec![run(1), fixup.clone(), fixed.clone()],
             "rechecking run #2",
@@ -558,8 +569,8 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
         ),
         (vec![run(1), at("flaky", json!({}))], "splitting"),
         (vec![at("owed", json!({"line": "info"}))], "gate"),
-        // the gate ended beside nothing else under way: the runner between its steps, its next the landing that takes that gate
-        // (468 T214)
+        // the gate ended with nothing else under way: the runner is between its steps, and its next is the landing that takes
+        // that gate
         (vec![beside.clone()], "pushing"),
         // ... and its run that took it no second gate run
         (vec![beside.clone(), taken("review"), run(0)], "pushing"),
@@ -576,8 +587,8 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
             format!("promotion queue empty · 2 validating since {since} ({state})\n")
         );
     }
-    // 470 T131: a review whose reply is recorded runs no more - a line with no time read as replied to, a check by its commit's
-    // reply, `fixed` or `voided`; another batch's reply is none of its
+    // a review whose reply is recorded no longer runs: a line with no time reads as replied to, a check is ended by its commit's
+    // `fixed` or `voided` line, and another batch's reply does not count
     put(
         root,
         ".git/l7r-lane/findings.jsonl",
@@ -616,10 +627,10 @@ fn a_batch_reads_its_state_from_its_lines_and_a_landed_batch_or_a_hold_its_queue
         ".git/l7r-lane/hold.json",
         r#"{"utc": "2026-12-05T00:00:00Z", "reason": "a hand landing", "who": "x"}"#,
     );
-    assert!(segment(root).ends_with(" · validation held\n"));
-    // a hold over an open batch: the batch, which still finishes
+    assert!(segment(root).ends_with(&format!(" · {}\n", held_off())));
+    // a hold over an open batch: nothing validates, so the batch's hand-ins read as queued
     lines(root, &[formed, json!({"event": "push", "batch": "lane-7"})]);
-    assert!(segment(root).ends_with(&format!(" · 2 validating since {since} (pushing)\n")));
+    assert!(segment(root).ends_with(&format!(" · {}, 2 queued\n", held_off())));
 }
 
 #[test]
@@ -635,7 +646,7 @@ fn hand_ins_on_develop_with_no_batch_read_waiting_or_held_waiting() {
         ".git/l7r-lane/hold.json",
         r#"{"utc": "2026-12-05T00:00:00Z", "reason": "a hand landing", "who": "x"}"#,
     );
-    assert!(segment(root).ends_with(" · validation held, 1 queued\n"));
+    assert!(segment(root).ends_with(&format!(" · {}, 1 queued\n", held_off())));
 }
 
 #[test]
@@ -645,7 +656,7 @@ fn a_start_reads_in_the_zone_given_in_12_hour_form_with_no_date_or_am_pm_and_non
         super::clock(AT, Some("America/New_York")).as_deref(),
         Some("11:55")
     );
-    // 470 T131 (the GM: "I would like to see 12-hour time instead of 24-hour time"): no leading zero, no am/pm
+    // no leading zero, no am or pm
     assert_eq!(
         super::clock("2026-12-05T23:05:00Z", Some("America/New_York")).as_deref(),
         Some("6:05")
@@ -662,7 +673,7 @@ fn a_start_reads_in_the_zone_given_in_12_hour_form_with_no_date_or_am_pm_and_non
     assert_eq!(super::clock("not a time", None), None);
 }
 
-// 470 T130: the pool's log, one line a value.
+// The pool's log, one line a value.
 fn pool_log(dir: &Path, lines: &[serde_json::Value]) {
     let text: String = lines.iter().map(|l| l.to_string() + "\n").collect();
     put(dir, ".git/builder-pool.log", &text);
@@ -677,7 +688,8 @@ fn reply(mut v: serde_json::Value) -> serde_json::Value {
 // The mark [`reply`] puts on a line, taken off before it is written.
 const REPLY: &str = "to-findings";
 
-// 470 T131: lane-214's own lines (2026-12-05) in the order written, each with the reading after it - `None` where none is asked.
+// The lines of a real batch in the order they were written, each with the reading after it, `None` where none is asked. Its
+// review ended long before the lane's log said so, and its re-run after the fix-up is a `beside` and no `run`.
 fn lane_214() -> Vec<(serde_json::Value, Option<&'static str>)> {
     let b = "lane-214";
     let fix = "66608815f9e54df1b411cd01613bc6c249ec6e07";
@@ -719,7 +731,7 @@ fn lane_214() -> Vec<(serde_json::Value, Option<&'static str>)> {
             json!({"utc": "2026-12-05T19:24:25Z", "event": "taken", "batch": b, "why": "fixup"}),
             None,
         ),
-        // the re-run after the fix-up: the gate's second run (the GM's '(gate run #2)')
+        // the re-run after the fix-up: the gate's second run
         (
             json!({"utc": "2026-12-05T19:24:25Z", "event": "fixed", "batch": b, "commit": fix, "code": 0}),
             Some("rechecking run #2"),
@@ -728,7 +740,7 @@ fn lane_214() -> Vec<(serde_json::Value, Option<&'static str>)> {
             json!({"utc": "2026-12-05T19:24:26Z", "event": "owed", "batch": b, "line": "waits", "review": "/r/lane-214-fixup.md", "fixup": fix, "moved": true}),
             None,
         ),
-        // ~19:25Z: it read '(rechecking + review + fix-up check)', the review long ended
+        // the review, long ended, is not named again
         (
             dispatch("2026-12-05T19:24:26Z"),
             Some("rechecking run #2 + fix-up check"),
@@ -740,8 +752,7 @@ fn lane_214() -> Vec<(serde_json::Value, Option<&'static str>)> {
             ),
             Some("rechecking run #2"),
         ),
-        // the re-run ended green, the fix-up check answered: the landing that takes it comes next, no third gate (468 T214: the
-        // run that took it gated nothing, its 1.4 minutes the push checks)
+        // the re-run ended green and the fix-up check is answered: the landing that takes that gate comes next, with no third run
         (
             json!({"utc": "2026-12-05T19:27:50Z", "event": "beside", "batch": b, "n": 1, "head": fix, "done": 0, "minutes": 3.4}),
             Some("pushing run #2"),

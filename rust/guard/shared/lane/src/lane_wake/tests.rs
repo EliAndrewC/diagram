@@ -1,6 +1,6 @@
-// The read mark (feature 461 T20) on a scratch common directory: each owed line taken once, the mark moved past complete lines
-// only, a mark past the log's end or no number read from the start, nothing created where there is no log, and a reader that cannot
-// get the lock taking nothing.
+// The read mark on a scratch common directory: each owed line taken once, the mark moved past complete lines only, a mark past the
+// log's end or no number read from the start, nothing created where there is no log, and a reader that cannot get the lock taking
+// nothing.
 
 use std::io::Write as _;
 use std::path::Path;
@@ -77,7 +77,7 @@ fn a_mark_past_the_end_or_no_number_reads_from_the_start() {
     assert_eq!(take_unread(t.path()), ["lane: one"]);
 }
 
-// 501 T20: only the bytes past the mark are read, never the log's head (the lane's log was 15 MB, the prompt reading it whole).
+// Only the bytes past the mark are read, never the log's head: the log grows to many megabytes.
 #[test]
 fn only_the_bytes_past_the_mark_are_read() {
     let t = TempDir::new("lane-wake-from");
@@ -116,8 +116,8 @@ fn a_reader_that_cannot_get_the_lock_takes_nothing() {
     assert!(unread(t.path()));
 }
 
-// 464 T168: an `owed` line written `shown` - the heartbeat the Stop rule's block already showed - is passed over, never taken; the
-// mark still moves past it, and the lines around it are taken as ever.
+// An `owed` line written `shown` - the heartbeat the Stop rule's block already showed - is passed over, never taken; the mark still
+// moves past it, and the lines around it are taken as ever.
 #[test]
 fn an_owed_line_written_shown_is_never_taken() {
     let t = TempDir::new("lane-wake-shown");
@@ -131,8 +131,8 @@ fn an_owed_line_written_shown_is_never_taken() {
 
 #[test]
 fn an_owed_line_the_runner_moved_is_never_taken_but_its_wake_is() {
-    // 468 T78: the lane's runner dispatched the agent itself, so its line is no wake; the line it writes once that agent ended with
-    // no reply recorded carries no mark and is taken
+    // the lane's runner dispatched the agent itself, so its line is no wake; the line it writes once that agent ended with no reply
+    // recorded carries no mark and is taken
     let t = TempDir::new("lane-wake-moved");
     let moved = serde_json::json!({"utc": "2026-12-02T03:00:00Z", "event": "owed", "batch": "468-1", "review": "/r.md", "moved": true, "line": "lane: moved"});
     append(t.path(), &format!("{moved}\n"));
@@ -140,8 +140,8 @@ fn an_owed_line_the_runner_moved_is_never_taken_but_its_wake_is() {
     assert_eq!(take_unread(t.path()), ["lane: woke"]);
 }
 
-// RED FIRST (468 T129): an `owed` line written `info` owes the session nothing - [`owes`] is false over it alone - and is taken
-// with the next owed line, summed up before it by [`wake_lines`]; the prompt's reader ([`take_unread`]) still shows it whole.
+// An `owed` line written `info` owes the session nothing - [`owes`] is false over it alone - and is taken with the next owed line,
+// summed up before it by [`wake_lines`]; the prompt's reader ([`take_unread`]) still shows it whole.
 #[test]
 fn an_info_line_owes_nothing_and_is_summed_up_with_the_next() {
     let t = TempDir::new("lane-wake-info");

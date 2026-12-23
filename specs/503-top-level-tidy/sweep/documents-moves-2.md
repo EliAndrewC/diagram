@@ -6,7 +6,7 @@ The rest of [`documents-moves.md`](documents-moves.md), which says how to place 
 
 - **Goes to**: `research/citing.md` (new; T79 makes it, "Load this file when: you write a footnote or a registry entry").
 - **Out of date in it**: `record/absence.py` is now `rust/gate/crates/research/src/record/absence.rs`. `sources.github_anchor` was never carried over from Python: only GitHub's own rule is left.
-- **Placed**:
+- **Placed**: 2026-12-23, `research/citing.md`, corrected. Also out of date: "the four not yet exemplified" - all six reasons are in use (`grep` over the notes, 2026-12-23), so it now says the first use on an existing note. Its last paragraph, "A check round", was already in full in `research/editing-the-record.md`.
 
 > ## A citation links to a page where its quote can be READ - or it is not a citation (GM 2026-09-06, feature 195)
 >
@@ -61,7 +61,7 @@ The rest of [`documents-moves.md`](documents-moves.md), which says how to place 
 
 - **Goes to**: `research/editing-the-record.md`.
 - **Out of date in it**: None.
-- **Placed**:
+- **Placed**: 2026-12-23, `research/editing-the-record.md`, whole.
 
 > ## Written for the reader (GM 2026-09-07, feature 209)
 >
@@ -88,7 +88,7 @@ The rest of [`documents-moves.md`](documents-moves.md), which says how to place 
 
 - **Goes to**: `research/citing.md` (new; T79 makes it, "Load this file when: you write a footnote or a registry entry").
 - **Out of date in it**: None.
-- **Placed**:
+- **Placed**: 2026-12-23, `research/citing.md`, whole.
 
 > ## A question's notes stand at its foot; every cited work says what it is (feature 301)
 >
@@ -123,7 +123,7 @@ The rest of [`documents-moves.md`](documents-moves.md), which says how to place 
 
 - **Goes to**: `research/editing-the-record.md`.
 - **Out of date in it**: None.
-- **Placed**:
+- **Placed**: 2026-12-23, `research/editing-the-record.md`; `theme.js`, which the build also links, added.
 
 > ## The record IS HTML (feature 194)
 >

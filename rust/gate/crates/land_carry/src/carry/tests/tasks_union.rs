@@ -1,5 +1,5 @@
-// A feature's tasks.md merged from three texts by the carry's rules (468 T174), the lane's carry of an ended batch's fix-up taking
-// it in process: both sides' boxes kept, a removal over an edit of the open box, two edits of one box left to a hand.
+// A feature's tasks.md merged from three texts by the carry's rules, as the lane's carry of an ended batch's fix-up does in process:
+// both sides' boxes are kept, a removal wins over an edit of the open box, and two edits of one box are left to a hand.
 
 use super::super::{tasks_md, tasks_union};
 use std::fmt::Write as _;
@@ -22,7 +22,7 @@ fn a_tasks_md_is_merged_as_its_sides_union() {
     assert!(!why.is_empty());
 }
 
-// One merge's task ids: the base's, ours, theirs and the ids the merge must hold.
+// The task ids of one merge: the base's, ours, theirs, and those that the merge must hold.
 type Shape = (
     [&'static str; 3],
     [&'static str; 5],
@@ -30,7 +30,7 @@ type Shape = (
     [&'static str; 5],
 );
 
-// Two-line task blocks under a head, a section after them.
+// Blocks of two lines each for the tasks named, under a head, with a section after them.
 fn blocks(ids: &[&str]) -> String {
     let each = ids.iter().fold(String::new(), |mut out, id| {
         let _ = write!(out, "- [ ] {id} filed\n      research: rendering\n");
@@ -39,10 +39,9 @@ fn blocks(ids: &[&str]) -> String {
     format!("# Tasks\n\n{each}\n## After\n")
 }
 
-// 477 T231, RED FIRST: a block BOTH sides hold and the base lacks (a filing laid onto develop, which a tick made there carries,
-// met by `staging`'s own copy) was laid twice - git's merge-file reads the side that archived the box before it as REPLACING that
-// box's line by the filed one, the research line under both as shared, and takes that beside the other side's addition as a clean
-// change, outside any conflict hunk the union reads. On the old code 8 of these 10 shapes held T10 twice.
+// A block that both sides hold and the base lacks must be laid once. git's merge-file may lay it twice: where one side archived the box
+// before it, git reads that side as replacing that box's line by the filed one and the research line under both as shared, and takes
+// this beside the other side's addition as a clean change, outside any conflict hunk that the union reads.
 #[test]
 fn a_block_both_sides_hold_is_laid_once() {
     let dir = l7r_base::tempdir::TempDir::new("l7r-land-union-once");
@@ -131,8 +130,8 @@ fn a_block_both_sides_hold_is_laid_once() {
     );
 }
 
-// 477 T231: the two copies differing (one side ticked or edited its copy) is a choice between them, left to a hand; an id a side
-// already holds twice is not this merge's doubling, and stands.
+// Two different copies, one side having ticked or edited its own, are a choice left to a hand. An id that a side already holds twice
+// was not doubled by this merge, and stands.
 #[test]
 fn two_different_copies_stop_and_a_side_s_own_duplicate_stands() {
     let dir = l7r_base::tempdir::TempDir::new("l7r-land-union-copies");

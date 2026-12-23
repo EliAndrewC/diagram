@@ -1,75 +1,62 @@
 // PROCESS: BUILDER_SCHEDULING_POLICY.policy_record
 // PROCESS: BUILDER_SCHEDULING_POLICY.rank_order
-// THE BUILDERS' SCHEDULING POLICY AND ITS ONE READER (feature 461 T81, US6, FR-011; the GM, 2026-11-28: "our scheduler probably
-// needs some tool-based enforcement of these kinds of prioritizations so that you don't need to remember to do the correct thing in
-// the future"). The record is [`FILE`] at the clone's top, read by [`read`]; [`ranked`] ranks every piece of work a free builder
+// THE BUILDERS' SCHEDULING POLICY AND ITS ONE READER: the order of the work is a record that the tooling follows, so that no session
+// has to remember it. The record is [`FILE`] at the clone's top, read by [`read`]; [`ranked`] ranks every piece of work a free builder
 // could take now - each queue's READY entries that overlap nothing in flight, the lane's open repairs, and the open tasks no queue
-// line names that a class or a feature's form puts forward - and every handout path asks it (461 T82 wires them).
+// line names that a class or a feature's form puts forward - and every handout path asks it.
 //
 // THE RECORD, one line each, a `#` line a comment; every line carries the GM's words after `note=`, dated, since only his words set
-// it (FR-011: "a change the GM directs changes the record"):
+// it:
 //
 // ```text
-// class measurement note=<his words> a measurement, right after a feature `first` - the first class line or none (477 T649, 501 T23)
-// class perf note=<his words>        performance work first, of any feature (451 FR-013's membership)
+// class measurement note=<his words> a measurement, right after a feature `first` - the first class line or none
+// class perf note=<his words>        performance work first, of any feature (its [perf] tag or its PERF=1 checklist)
 // class bugfix note=<his words>      a process bugfix - a box tagged [bugfix] (make task-add BUGFIX=1), a defect's fix
-// <key> first note=<his words>       its every task after the showstoppers, ahead of every class and form (491 T01)
+// <key> first note=<his words>       its every task after the showstoppers, ahead of every class and form
 // <key> all note=<his words>         the feature gets every builder it can use; others get what is left
 // <key> floor <n> note=<his words>   the feature always holds <n>; past them it fills only uncontended trees
 // <key> share note=<his words>       the default form of every feature the record does not name
 // ```
 //
-// A record with no class line keeps the default's three (measurement, perf, then bugfix): a line giving one feature its form never silently
-// drops the standing performance-first rule. `class none note=<his words>`, alone among class lines, ranks no class.
+// A record with no class line keeps the default's three (measurement, perf, then bugfix): a line giving one feature its form never
+// silently drops the standing performance-first rule. `class none note=<his words>`, alone among class lines, ranks no class.
 //
-// THE BLOCKING CLASS (461 T228), no record's line: a box tagged [`BLOCKING_TAG`] (make task-add BLOCKING=1) - a defect that breaks
-// the lane, a runner, a guard's named escape or the tools every session runs - ranks above every class the record names, `class
-// none` too (the GM's standing direct route, 2026-11-29: "if there are e.g. test failures, future runs will catch them and this is
-// blocking EVERYTHING"). The record cannot name or move it: `class blocking` is refused as a line.
+// THE BLOCKING CLASS, no record's line: a box tagged [`BLOCKING_TAG`] (make task-add BLOCKING=1) - a defect that breaks the lane, a
+// runner, a guard's named escape or the tools every session runs - ranks above every class the record names, `class none` too, since
+// it holds up all other work. The record cannot name or move it: `class blocking` is refused as a line.
 //
-// THE DETECTION CLASS (477 T626), no record's line either: a box tagged [`DETECTION_TAG`] (make task-add DETECTION=1) - a task
-// closing a gap the session found by hand - ranks above blocking, first after an owed repair (the GM 2026-12-16: "that task gets,
-// like, immediately worked"); `make prioritize`'s names stand before it.
+// THE DETECTION CLASS, no record's line either: a box tagged [`DETECTION_TAG`] (make task-add DETECTION=1) - a task closing a gap in
+// the tools that a session found by hand - ranks above blocking, first after an owed repair; `make prioritize`'s names stand before it.
 //
-// THE MEASUREMENT CLASS (477 T649), a record line: where `class measurement` is the record's first class line, a measurement -
-// a box tagged [`l7r_base::names::MEASUREMENT_TAG`] or `[measure]`, a line [`l7r_lane::builder_brief::measurement`] reads as one, a queue entry briefed
-// KIND=measurement ([`measurement`]) - ranks right after a feature `first`, ahead of every other class (the GM 2026-12-16, 489
-// request.md: "I would want measurement tasks to happen as the next priority down, even in advance of other bug fixes or tooling
-// tasks or process improvements"; 501 T23 put a `first` feature ahead of it, the GM 2026-12-21, 501 request.md: first "things that I
-// have said I want to come first", a compile-free measurement running at its rank in a light tree beside them). Its place is fixed, so the line must stand first among the class lines; the
-// default ranks it too, since his words set it as they set perf and bugfix (the plan review, 2026-12-17).
+// THE MEASUREMENT CLASS, a record line: where the record names `class measurement`, a measurement - a box tagged
+// [`l7r_base::names::MEASUREMENT_TAG`] or `[measure]`, a line [`l7r_lane::builder_brief::measurement`] reads as one, a queue entry
+// briefed KIND=measurement ([`measurement`]) - ranks right after a feature `first`, ahead of every other class the record names. Its
+// place is fixed, so the line must stand first among the class lines.
 //
 // THE RANK, the first difference decides ([`Ranked::key`]):
-// 0. AN OWED REPAIR OR FIX-UP of the lane (461 T234; its task line, 2026-11-30: "an owed fix-up or repair of an open batch is the
-//    batch's critical path and outranks every class, [blocking] included"): first of all, whatever its task's class, which it keeps
-//    and says beside (lane-34's fix-up r66 was refused at ~06:45Z as departing from the blocking pick 462 T614);
-// 1. THE CLASS: detection work first, then blocking, then a feature `first` (1d), then measurement (477 T649, 501 T23); then a class line's work before any other, in the record's order of class lines - "priority over everything else
-//    regardless of what feature they are attached to" (2026-11-28), so a class outranks every feature form;
-//    1b. A PERFORMANCE TASK'S EXPECTED BENEFIT (461 T220), within the perf class: its line's `[benefit: <n> min/day|turns/day,
-//        <source>]` ([`benefit`]), the larger first, an unestimated task after every estimated one, then the steps below as before;
-//    1c. A BUGFIX OVER SMALL PERFORMANCE WORK (461 T248): a perf estimate under [`benefit::PERF_OVER_BUGFIX_MIN`] ranks just after
-//    the bugfix class (where the record puts bugfix after perf), and a `[bugfix]` whose line names a stopped lane, runner or
-//    landing ([`stopped`]) ranks as blocking ([`ranks_blocking`]);
-//    1d. A FEATURE `first` (491 T01, plan D12; the GM 2026-12-16: "that should be our primary focus at the moment"): its every
-//        task ranks after the showstoppers (step 0, detection, blocking) and ahead of the measurement class (501 T23), every
-//        other class the record names and every other form, in [`Class::First`], its own tasks in class perf's order (benefit, the
-//        larger first; PERF_OVER_BUGFIX_MIN unread);
+// 0. AN OWED REPAIR OR FIX-UP of the lane: first of all, whatever its task's class ([`Ranked::class`] keeps it), since an open batch
+//    cannot land without it;
+// 1. THE CLASS: detection work first, then blocking, then a feature `first` (1d), then measurement; then a class line's work before
+//    any other, in the record's order of class lines, so a class outranks every form but `first`;
+//    1b. A PERFORMANCE TASK'S EXPECTED BENEFIT, within the perf class: its line's `[benefit: <n> min/day|turns/day, <source>]`
+//    ([`benefit`]), the larger first, an unestimated task after every estimated one, then the steps below;
+//    1c. A BUGFIX OVER SMALL PERFORMANCE WORK: a perf estimate under [`benefit::PERF_OVER_BUGFIX_MIN`] ranks just after the bugfix
+//    class (where the record puts bugfix after perf), and a `[bugfix]` whose line names a stopped lane, runner or landing
+//    ([`stopped`]) ranks as blocking ([`ranks_blocking`]);
+//    1d. A FEATURE `first`: its every task ranks after the showstoppers (step 0, detection, blocking) and ahead of the measurement
+//    class, every other class the record names and every other form, in [`Class::First`], its own tasks in class perf's order (benefit,
+//    the larger first; PERF_OVER_BUGFIX_MIN unread);
 // 2. THE FEATURE'S FORM: a floor not yet met (`floor <n>` holding fewer than `<n>` trees), then `all`, then `share`, then a floor met.
-//    A floor below `all` would let an `all` feature starve it, which the GM's "always gets 1 builder" rules out: the floor's guarantee
-//    ranks first, a DECISION of this task (the record is silent where both forms stand at once; the guarantee is the stronger word);
-// 3. THE CALLER'S OWN FEATURE (`prefer`: `make builder-done`'s and `make builder-next`'s tree, 451 T313), within one form;
+//    A floor below `all` would let an `all` feature starve it, and a floor is a guarantee;
+// 3. THE CALLER'S OWN FEATURE (`prefer`: `make builder-done`'s and `make builder-next`'s tree), within one form;
 // 4. THE FEATURE'S NAME ORDER (the pool-idle guard's walk over `queues()`), within one form;
 // 5. WITHIN ONE FEATURE: its queue's entries in their own order, then its unlisted tasks in `tasks.md`'s order; repairs, all at
-//    step 0, by their feature and then their number. Until 461 T234 a repair ranked by its own task's class and feature (FR-011:
-//    "below the classes"), which refused the brief of a fix-up the lane owed; `LANE_REPAIR_FIRST` is still not read here. A queue's own order
-//    (462 T549's `#! order=queue`) is this step and no more: it never puts an entry above a class, inside its feature or out.
+//    step 0, by steps 1b to 4 as other work is, and within one feature by their number. A queue's own order is this step and no
+//    more: it never puts an entry above a class, inside its feature or out.
 //
-// THE DEFAULT, where [`FILE`] is absent: `class measurement` (477 T649), then `class perf`, then `class bugfix`, every feature `share` - the GM's standing rules
-// (performance first, 2026-11-20, 451 FR-013; process bugfixes with it, 2026-11-28; measurement ahead of both, 2026-12-16). It ranks as the tooling did before it but in
-// three ways: the bugfix class; an owed repair first of all, its own class kept beside (step 0, 461 T234); and a listed performance entry before an unlisted
-// performance task of its feature, where the Stop block named the unlisted one first. A malformed record reads as the default too, with its errors in [`Read::why`] for every reader
-// to say: a broken record never silently hands out by an order nobody wrote.
-// GUARD_EDIT_OK: feature 461 T81 - a new operation, the scheduling policy record and the one reader that ranks the READY work by it
+// THE DEFAULT, where [`FILE`] is absent: `class measurement`, then `class perf`, then `class bugfix`, every feature `share`. A
+// malformed record reads as the default too, with its errors in [`Read::why`] for every reader to say: a broken record never silently
+// hands out by an order nobody wrote.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -77,52 +64,50 @@ use std::path::{Path, PathBuf};
 use super::{Board, Unlisted};
 use l7r_base::builder_pool::Tree;
 
-// GUARD_EDIT_OK: feature 464 T37 - work whose hand-in is already on origin/main is passed over and named owed its tick
+// work already handed in, passed over and named owed its tick or its promotion
 pub mod on_main;
-// GUARD_EDIT_OK: feature 477 T27 - a hand-in message's Completes:/Leaves open: reading, which on_main and the lane share
+// a hand-in message's `Completes:` and `Leaves open:` lines, which `on_main` and the lane share
 pub mod completes;
-// GUARD_EDIT_OK: feature 461 T220 - the benefit field performance work ranks by
+// the benefit field performance work ranks by
 pub mod benefit;
-// GUARD_EDIT_OK: feature 461 T248 - a bugfix line read for a stopped lane, runner or landing
+// a closed feature's open boxes, and a bugfix line read for a stopped lane, runner or landing
 pub mod closed;
-pub mod stopped; // GUARD_EDIT_OK: feature 470 T153 - open boxes of closed features, named passed over
-                 // GUARD_EDIT_OK: feature 470 T27 - work checked against every held tree by the paths its line names
+pub mod stopped;
+// work checked against every held tree by the paths its line names
 pub mod held;
-// GUARD_EDIT_OK: feature 470 T68 - the work passed over with why, and the sizing's set-aside beside it
+// the work passed over with why, and the sizing's set-aside beside it
 pub mod passed;
-// GUARD_EDIT_OK: feature 500 T62 - a close-out under way elsewhere
+// a close-out under way elsewhere
 pub mod closing;
-// GUARD_EDIT_OK: feature 477 T643 - a task whose hand-in its feature's open tooling fix would refuse, passed over
+// a task its run-list builder found too early, and one whose hand-in its feature's open tooling fix would refuse, passed over
 pub mod early;
-mod fix_wait; // GUARD_EDIT_OK: feature 499 T73 - a task its run-list builder found too early, held off till its reason can have changed
+mod fix_wait;
 use passed::refusal;
 pub use passed::{set_aside, Passed, Unsized};
 
 mod spec_reads;
 #[cfg(test)]
 use spec_reads::LISTED;
-use spec_reads::{boxes, boxes_by, dir_of}; // GUARD_EDIT_OK: 477 T356 r447 - dir_of moved to spec_reads at the 1,000-line bar
-mod blocked; // GUARD_EDIT_OK: feature 489 T31 - why an unlisted task cannot start, its own module
-mod half; // GUARD_EDIT_OK: feature 494 T81 - a task whose build half is handed in waits on its closing half
-mod ranked; // GUARD_EDIT_OK: feature 470 T148 - the one reader moved out for the file-scale bar
+use spec_reads::{boxes, boxes_by, dir_of};
+mod blocked;
+mod half;
+mod ranked;
 pub use ranked::{ranked, ranked_in};
-mod departure; // GUARD_EDIT_OK: 477 T376 - the hand-out group (asked, departs, departs_from, handout) moved out for the file-scale bar
+mod departure;
 pub use departure::{asked, departs, departs_from, handout};
-pub mod kept; // GUARD_EDIT_OK: 477 T335 - the pool-idle Stop's ranking kept across Stops while no input it reads changes
-pub mod queued; // GUARD_EDIT_OK: feature 489 T72 - the run list's tasks queued for a builder, for the status line
+pub mod kept;
+pub mod queued;
 pub mod run;
-pub(in crate::builder_queue) use run::feature_dir; // GUARD_EDIT_OK: feature 494 T48 - a wait on another feature's task finds its directory
-pub mod unpromoted; // GUARD_EDIT_OK: feature 468 T186 - work whose line develop lacks, passed over at start-base develop // GUARD_EDIT_OK: feature 477 T344 - the run list's allow-list and order (make pool-run)
+pub(in crate::builder_queue) use run::feature_dir;
+pub mod unpromoted;
 
 // The record, relative to the clone's top.
 pub const FILE: &str = "docs/settings/builder-policy.txt";
-// The bugfix class's tag on a task's box, among the bracketed tags after its id (FR-011).
+// The bugfix class's tag on a task's box, among the bracketed tags after its id.
 pub const BUGFIX_TAG: &str = "[bugfix]";
-// GUARD_EDIT_OK: feature 461 T228 - the blocking class, ranked above every class the record names
-// The blocking class's tag (461 T228), read as [`BUGFIX_TAG`] is.
+// The blocking class's tag, read as [`BUGFIX_TAG`] is.
 pub const BLOCKING_TAG: &str = "[blocking]";
-// GUARD_EDIT_OK: feature 477 T626 - the detection class, ranked first after an owed repair
-// The detection class's tag (477 T626): a task closing a gap the session found by hand, read as [`BUGFIX_TAG`] is.
+// The detection class's tag: a task closing a gap the session found by hand, read as [`BUGFIX_TAG`] is.
 pub const DETECTION_TAG: &str = "[detection]";
 
 // A class of task ranked before every feature's other work.
@@ -132,13 +117,13 @@ pub const DETECTION_TAG: &str = "[detection]";
 pub enum Class {
     Perf,
     Bugfix,
-    // A `[blocking]` box (461 T228): above every class the record names, never a record line.
+    // A task that ranks as blocking ([`ranks_blocking`]): above every class the record names, never a record line.
     Blocking,
-    // A `[detection]` box (477 T626): above blocking, first after an owed repair, never a record line.
+    // A `[detection]` box: above blocking, first after an owed repair, never a record line.
     Detection,
-    // A task of a feature whose form is `first` (491 T01): after blocking, above every class the record names; a form, no class line.
+    // A task of a feature whose form is `first`: after blocking, above every class the record names; a form, no class line.
     First,
-    // A measurement (477 T649), where the record's first class line names it: after a feature `first` (501 T23), ahead of perf.
+    // A measurement, where the record names the class: after a feature `first`, ahead of perf.
     Measurement,
 }
 
@@ -158,7 +143,7 @@ impl Class {
 // A feature's form.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Form {
-    // Every task after the showstoppers, ahead of every class and form (491 T01).
+    // Every task after the showstoppers, ahead of every class and form.
     First,
     All,
     Floor(usize),
@@ -191,7 +176,6 @@ impl Policy {
     }
 }
 
-// GUARD_EDIT_OK: feature 461 T81 - a record with no class line keeps the default classes; `class none` drops them
 // One line as a class or a feature's form, or why it is neither; `classed` says a class line came before (`class none` one too).
 fn line(p: &mut Policy, raw: &str, classed: &mut bool) -> Result<(), String> {
     let (head, note) = raw.split_once(" note=").unwrap_or((raw, ""));
@@ -206,7 +190,6 @@ fn line(p: &mut Policy, raw: &str, classed: &mut bool) -> Result<(), String> {
             let class = match c {
                 "perf" => Some(Class::Perf),
                 "bugfix" => Some(Class::Bugfix),
-                // GUARD_EDIT_OK: feature 477 T649 - the measurement class, its line the record's first class line
                 "measurement" if *classed => return Err("class measurement is the first class line: it ranks right after a feature `first`, ahead of every other class (477 T649, 501 T23)".to_owned()),
                 "measurement" => Some(Class::Measurement),
                 "none" => None,
@@ -275,7 +258,7 @@ pub fn parse(text: &str) -> Result<Policy, String> {
         p.classes = Policy::default().classes;
     }
     if errors.is_empty() {
-        Ok(p) // GUARD_EDIT_OK: feature 461 T81 - the default classes where no class line is given
+        Ok(p)
     } else {
         Err(errors.join("\n"))
     }
@@ -312,51 +295,46 @@ pub fn read(clone: &Path) -> Read {
     }
 }
 
-// Is a task a process bugfix (FR-011)? Its line carries [`BUGFIX_TAG`] among the bracketed tags right after its id (`- [ ] T85
-// [P] [bugfix] ...`), never one its title only quotes. `title` is the line after the id. By the tag alone: a task building a
-// mechanism is never in the class by its subject. The tags are read as `perf`' `PERF_TAG` reads them: each `[...]`,
-// a space inside one too, followed by one or more spaces or the line's end.
-// GUARD_EDIT_OK: feature 461 T81 - a tag holding a space before [bugfix] no longer ends the scan
+// Is a task a process bugfix? Its line carries [`BUGFIX_TAG`] among the bracketed tags right after its id (`- [ ] T85 [P] [bugfix]
+// ...`), never one its title only quotes. `title` is the line after the id. By the tag alone: a task building a mechanism is never in
+// the class by its subject. The tags are read as `perf`' `PERF_TAG` reads them: each `[...]`, a space inside one too, followed by one
+// or more spaces or the line's end.
 #[must_use]
 pub fn bugfix(title: &str) -> bool {
     tagged(title, BUGFIX_TAG)
 }
 
-// GUARD_EDIT_OK: feature 461 T228 - the blocking tag, read by the bugfix tag's one scan
-// Is a task blocking (461 T228)? Its line carries [`BLOCKING_TAG`] among the bracketed tags after its id, read as [`bugfix`] reads.
+// Is a task blocking? Its line carries [`BLOCKING_TAG`] among the bracketed tags after its id, read as [`bugfix`] reads.
 #[must_use]
 pub fn blocking(title: &str) -> bool {
     tagged(title, BLOCKING_TAG)
 }
 
-// GUARD_EDIT_OK: feature 461 T248 - a bugfix naming a stopped lane, runner or landing ranks as blocking
-// Does a task RANK as blocking (461 T248)? Its line is tagged [`BLOCKING_TAG`], or it is a [`bugfix`] whose line names a stopped
-// lane, runner or landing ([`stopped::names_a_stop`]). The ranking's reading; the direct route and the filing hooks read the tag.
+// Does a task RANK as blocking? Its line is tagged [`BLOCKING_TAG`], or it is a [`bugfix`] whose line names a stopped lane, runner or
+// landing ([`stopped::names_a_stop`]). The ranking's reading; the direct route and the filing hooks read the tag.
 #[must_use]
 pub fn ranks_blocking(title: &str) -> bool {
     blocking(title) || (bugfix(title) && stopped::names_a_stop(title))
 }
 
-// GUARD_EDIT_OK: feature 477 T626 - the detection tag, read by the bugfix tag's one scan
-// Is a task a detection (477 T626)? Its line carries [`DETECTION_TAG`] among the bracketed tags after its id, read as [`bugfix`]
-// reads: a gap the session found by hand, closed so a tool finds the next one.
+// Is a task a detection? Its line carries [`DETECTION_TAG`] among the bracketed tags after its id, read as [`bugfix`] reads: a gap the
+// session found by hand, closed so a tool finds the next one.
 #[must_use]
 pub fn detection(title: &str) -> bool {
     tagged(title, DETECTION_TAG)
 }
 
-// Is a task a measurement (477 T649)? Its line is read as one by [`l7r_lane::builder_brief::measurement`], the reading that briefs it
-// KIND=measurement: a `[measurement]` or `[measure]` tag, an opening `measure`, `re-measure` or `trace`, or `measure first`. `title`
-// is the line after the id.
+// Is a task a measurement? Its line is read as one by [`l7r_lane::builder_brief::measurement`], the reading that briefs it
+// KIND=measurement: a `[measurement]` or `[measure]` tag, an opening `measure`, `re-measure` or `trace`, or `first measure` or
+// `measure first` anywhere. `title` is the line after the id.
 #[must_use]
 pub fn measurement(title: &str) -> bool {
     l7r_lane::builder_brief::measurement(&format!("- [ ] T {title}")).is_some()
 }
 
 // Does `title` carry `mark` (`[word]`) among its leading bracketed tags ([`bugfix`]'s reading)?
-// GUARD_EDIT_OK: feature 489 T05 - a moved line's old reference before its tags is passed over, so a moved task keeps its class
-// A line's old reference (489 D4), `(moved from 477 T241)` or an earlier move's `(470 T86)`, stands right after the id, before the
-// tags: passed over, so a moved task keeps its class.
+// A moved line's old reference, `(moved from 477 T241)` or an earlier move's `(470 T86)`, stands right after the id, before the tags:
+// passed over, so a moved task keeps its class.
 fn tagged(title: &str, mark: &str) -> bool {
     let mut rest = title;
     if let Some((inside, after)) = rest.strip_prefix('(').and_then(|r| r.split_once(')')) {
@@ -378,15 +356,14 @@ fn tagged(title: &str, mark: &str) -> bool {
 }
 
 // Where a piece of work comes from, in its rank within one feature (the module's step 5).
-// GUARD_EDIT_OK: feature 461 T105 - a repair ranks by its number, so r2 stands before r10
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Source {
-    // The lane's repair entry `r<n>`, ranked by its number - its filing order - and never as text, which put r10 before r2 (461
-    // T105); an id that is no `r<n>` stands after the numbered ones, by its text.
+    // The lane's repair entry `r<n>`, ranked by its number - its filing order - and never as text, which would put r10 before r2; an id
+    // that is no `r<n>` stands after the numbered ones, by its text.
     Repair(String),
     // A queue entry, by its line.
     Entry(usize),
-    // An open task no queue line names, by its place among the feature's boxes: named with the `make builder-brief` that hands it out (461 T178).
+    // An open task no queue line names, by its place among the feature's boxes.
     Unlisted(usize),
 }
 
@@ -427,28 +404,27 @@ pub struct Work {
     pub key: String,
     pub tasks: Vec<String>,
     pub source: Source,
-    // The command that hands it out (`make builder-brief ...`), an unlisted task's too (461 T178).
+    // The command that hands it out: `make builder-brief ...`, or a tick-only task's `make tick`.
     pub command: String,
     // The classes its tasks are in.
     pub perf: bool,
     pub bugfix: bool,
-    // A `[blocking]` task among them (461 T228): above every class.
+    // A task among them that ranks as blocking ([`ranks_blocking`]): above every class the record names.
     pub blocking: bool,
-    // A `[detection]` task among them (477 T626): first after an owed repair, above blocking.
+    // A `[detection]` task among them: first after an owed repair, above blocking.
     #[serde(default)]
     pub detection: bool,
-    // A measurement among them (477 T649, [`measurement`], or a queue entry briefed KIND=measurement): after blocking, where the
-    // record names the class.
+    // A measurement among them ([`measurement`], or a queue entry briefed KIND=measurement): after a feature `first`, where the record
+    // names the class.
     #[serde(default)]
     pub measurement: bool,
-    // GUARD_EDIT_OK: feature 461 T220 - the expected benefit a [perf] task's line carries, the largest of its tasks'
     // The expected benefit its tasks' lines carry, the largest ([`benefit::of`]): its rank value ([`benefit::Benefit::milli`]) and
     // as a reader is told it; none where no task carries one.
     pub benefit: Option<(u64, String)>,
 }
 
-// The largest benefit of `titles`' lines (461 T220), as [`Work::benefit`] holds it. Over a `dyn` iterator so it is built once,
-// not once per caller's iterator type (whose copies a caller with no estimated line leaves unreached, 464 T155).
+// The largest benefit of `titles`' lines, as [`Work::benefit`] holds it. Over a `dyn` iterator so it is built once: with a copy for
+// each caller's iterator type, the copy of a caller with no estimated line would read as uncovered code.
 fn benefit_of(titles: &mut dyn Iterator<Item = &str>) -> Option<(u64, String)> {
     titles
         .filter_map(benefit::of)
@@ -483,12 +459,11 @@ pub struct Ranked {
     // Why it stands where it does, for a refusal or a list.
     pub why: String,
     // [`Ranked::why`] without its feature, for a reader the work's own name already tells it (`share`, `class perf first, then
-    // share`): the pool-idle block (461 T82's message review).
+    // share`): the pool-idle block.
     pub short: String,
 }
 
-// A form's tier within its rank and what it says, with `holds` the trees its feature holds (split from `rank_of` under clippy's
-// 100-line bar, 491 T01's fix-up).
+// A form's tier within its rank and what it says, with `holds` the trees its feature holds.
 fn form_tier(form: Form, holds: usize) -> (usize, String) {
     match form {
         Form::Floor(n) if holds < n => (0, format!("floor {n}, {holds} held: its guarantee")),
@@ -507,11 +482,7 @@ fn form_tier(form: Form, holds: usize) -> (usize, String) {
 
 // The rank of `w` under `p`, with `held` the trees each feature holds and `prefer` the caller's feature key.
 fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) -> Ranked {
-    // GUARD_EDIT_OK: feature 461 T228 - blocking work ranks 0, before the record's classes, which rank from 1
-    // GUARD_EDIT_OK: feature 461 T248 - a perf estimate under the line ranks just after the bugfix class: class slots are doubled
-    // (2(i+1) for the record's i-th class) so the odd slot after bugfix's holds it, every other order unmoved
-    // GUARD_EDIT_OK: feature 491 T01 - a feature `first` ranks 2, after blocking: the record's classes start at 3 (odd), the slot
-    // after bugfix's (even) a perf task under the line; its own perf tasks never under the line
+    // a feature's own perf tasks are never under the line where its form is `first`: the form outranks both classes
     let first = p.form(&w.key) == Form::First;
     let small = w.perf
         && !first
@@ -519,10 +490,9 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
             .as_ref()
             .is_some_and(|(m, _)| benefit::under_line(*m));
     let at = |c: Class| p.classes.iter().position(|x| *x == c);
-    // GUARD_EDIT_OK: feature 477 T626 - detection work ranks 1, blocking 2: the record's classes start at 3, so no slot moves
-    // 501 T23 (the GM 2026-12-21, 501 request.md 'the default order of the builders' work'): a feature `first` ranks 2, its
-    // measurements among its tasks, and a measurement 3 where the record names the class (its first class line), behind it
-    // (477 T649 had it ahead); the record's other classes from 4 (even), the slot after bugfix's (odd) a perf task under the line
+    // the slots: detection 0, blocking 1, a feature `first` 2 (its measurements among its tasks), a measurement 3 where the record names
+    // the class; the record's classes at 2i + 4 for its i-th, so every other slot stands empty and the one after bugfix's can hold a
+    // perf task under the line
     let class = if w.detection {
         Some((0, Class::Detection))
     } else if w.blocking {
@@ -534,7 +504,7 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
     } else {
         p.classes
             .iter()
-            // the blocking and measurement classes have their own branches above: matched by neither
+            // the measurement class has its own branch above, so it is matched by neither
             .position(|c| {
                 (*c == Class::Perf && w.perf && !small) || (*c == Class::Bugfix && w.bugfix)
             })
@@ -554,7 +524,6 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
             .is_some_and(|(b, f)| b > f);
     let form = p.form(&w.key);
     let (tier, said) = form_tier(form, held.get(&w.key).copied().unwrap_or(0));
-    // GUARD_EDIT_OK: feature 461 T220 - a perf task ranks by its benefit within its class, and says it
     let benefit = w
         .benefit
         .as_ref()
@@ -568,7 +537,7 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
         String::new()
     };
     let worth = benefit.map_or(String::new(), |(_, b)| format!(", benefit {b}{line}"));
-    // GUARD_EDIT_OK: feature 461 T234 - an owed repair or fix-up of the lane ranks first of all, its task's class kept and said beside
+    // an owed repair or fix-up of the lane ranks first of all, its task's class kept beside it
     let owed = match &w.source {
         Source::Repair(id) => Some(id.as_str()),
         _ => None,
@@ -599,8 +568,7 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
         class: class.map(|(_, c)| c),
         form,
         key: (
-            // 0 an owed repair; 1 detection (477 T626); 2 blocking; 3 a feature `first` (491 T01); 4 a measurement (501 T23); 5,
-            // 7.. the record's classes, the slot after bugfix's a perf task under the line (461 T248); then no class (461 T234)
+            // 0 an owed repair, then the class's slot plus one, then no class
             if owed.is_some() {
                 0
             } else {
@@ -633,7 +601,6 @@ pub fn rank(p: &Policy, work: Vec<Work>, held: &[Tree], prefer: &str) -> Vec<Ran
     out
 }
 
-// GUARD_EDIT_OK: feature 461 T200 - a READY entry whose own command the brief's sizing refuses is set aside, never ranked
 // Each board's READY entries that overlap nothing in flight ([`super::Next::free`]) as work, less those whose brief the sizing
 // refuses ([`set_aside`]).
 fn entries(boards: &[Board]) -> Vec<Work> {
@@ -645,7 +612,7 @@ fn entries(boards: &[Board]) -> Vec<Work> {
                 continue;
             }
             let title = |t: &String| b.facts.open.get(t).map_or("", String::as_str);
-            // GUARD_EDIT_OK: feature 477 T539 - an entry whose every task is a tick of others is the session's make tick
+            // an entry whose every task only ticks others is the session's make tick
             let ticks = e
                 .tasks
                 .iter()
@@ -663,7 +630,7 @@ fn entries(boards: &[Board]) -> Vec<Work> {
                 bugfix: e.tasks.iter().any(|t| bugfix(title(t))),
                 blocking: e.tasks.iter().any(|t| ranks_blocking(title(t))),
                 detection: e.tasks.iter().any(|t| detection(title(t))),
-                // 477 T649: a measurement by its line, or an entry briefed KIND=measurement
+                // a measurement by its line, or an entry briefed KIND=measurement
                 measurement: e.kind == "measurement"
                     || e.tasks.iter().any(|t| measurement(title(t))),
                 benefit: benefit_of(&mut e.tasks.iter().map(title)),
@@ -696,29 +663,28 @@ pub struct Ground<'a> {
     // The open performance tasks no queue line names ([`super::unlisted`]).
     pub unlisted: Vec<Unlisted>,
     // The open process bugfixes of every active feature, `<key> <task>` ([`crate::builder_queue::readings::open_bugfix`]), the
-    // blocking, detection and measurement boxes among them (461 T228, 477 T626, T649): the class ranks across every feature, so one no queue line names is named as T313
-    // names performance work.
+    // blocking, detection and measurement boxes among them: a class ranks across every feature, so one no queue line names is named as
+    // performance work is.
     pub bugfixes: BTreeSet<String>,
     // The Makefile's targets, by which an unlisted task's kind is read ([`l7r_lane::builder_brief::mechanism`]).
     pub known: BTreeSet<String>,
-    // The tasks handed in, `<key> <task>`, their box open: owed their tick, their hand-in on origin/main ([`on_main`], 464 T37), or
-    // their landing, on staging or develop only (464 T80).
+    // The tasks handed in, `<key> <task>`, their box open ([`on_main`]): owed their tick, their hand-in on origin/main or develop, or
+    // their promotion, on staging alone.
     pub on_main: BTreeSet<String>,
-    // GUARD_EDIT_OK: feature 477 T261 - a task a landed hand-in left open, its rest filed and open, waits on that rest
     // The tasks, `<key> <task>`, whose last hand-in on a branch leaves them open with their rest filed as a task still open, each
-    // by name ([`on_main::left`], 477 T261): passed over as waiting on that rest, which waits on none of them (489 T31).
+    // by name ([`on_main::left`]): passed over as waiting on that rest, which waits on none of them.
     pub left: BTreeMap<String, on_main::Left>,
-    // GUARD_EDIT_OK: feature 470 T16 - an open FAITHFUL feature with no queue is put forward at its form
     // The keys of the open features no queue names ([`crate::builder_queue::readings::open_unqueued`]): their boxes are their list.
     pub unqueued: BTreeSet<String>,
-    // Why [`Ground::unqueued`] could not be read, where it could not (477 T66): its features then named by this, never as set down.
+    // Why [`Ground::unqueued`] could not be read, where it could not: its features are then named by this, never as set down.
     pub unqueued_err: Option<String>,
-    // The ranking's shared reads, its spec files read once ([`super::Reads::spec`], 472 T13).
+    // The ranking's shared reads, its spec files read once ([`super::Reads::spec`]).
     pub reads: &'a super::Reads,
 }
 
-// The unlisted open tasks of a feature the policy puts forward (an `all` feature or a floor not met), and a class's unlisted ones:
-// open boxes no queue line names, no tree holds and no done ref keeps, each named by the `make builder-brief` that hands it out.
+// The unlisted open tasks of a feature the policy puts forward (`first`, `all`, a floor not met, or one no queue names), a class's
+// unlisted ones and the run list's: open boxes no queue line names, no tree holds and no done ref keeps, each named by the command
+// that hands it out.
 fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed>) -> Vec<Work> {
     let names = listed(boards);
     let mut count: BTreeMap<&str, usize> = BTreeMap::new();
@@ -736,9 +702,9 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
     let perf: BTreeSet<String> = g.unlisted.iter().map(|u| u.tasks.clone()).collect();
     let mut keys: BTreeSet<String> = p.features.keys().filter(|k| forward(k)).cloned().collect();
     keys.extend(g.unqueued.iter().cloned());
-    // GUARD_EDIT_OK: feature 477 T344 - a task the run list names is put forward whatever its feature's form or class
+    // a task the run list names is put forward whatever its feature's form or class
     let run: BTreeSet<String> = run::listed(g).into_iter().collect();
-    // GUARD_EDIT_OK: feature 461 T81 - an unlisted bugfix of any active feature named with its class, as performance's is
+    // an unlisted bugfix of any active feature is named with its class, as performance work is
     let classed = |t: &String| perf.contains(t) || g.bugfixes.contains(t) || run.contains(t);
     keys.extend(
         perf.iter()
@@ -754,8 +720,8 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
             continue;
         };
         let (open, plan) = boxes(&dir, g.reads);
-        // GUARD_EDIT_OK: feature 461 T94 - an unlisted task that cannot start is no pick: a feature a ruling holds names none, and a task
-        // a ruling holds by name, a parked stage's, or one that waits (the set-down hook's own reading) is skipped
+        // an unlisted task that cannot start is no pick: a feature a ruling holds names none, and a task a ruling holds by name, a
+        // parked stage's, or one that waits (the set-down hook's own reading) is passed over
         let name = dir
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
@@ -763,7 +729,8 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
         if crate::builder_queue::readings::holds::held(g.clone, &name).is_some() {
             continue;
         }
-        // GUARD_EDIT_OK: feature 489 T31 - each hold said by its own name, a left-open task no wait of its rest's
+        // each hold is said by its own name; where a hand-in left a task open and filed its rest as a new task, the new one does not
+        // wait on the one left open
         let holds = blocked::Holds::of(g, &key, &name, &open);
         for (k, (id, title)) in open.iter().enumerate() {
             let is_perf = perf.contains(&format!("{key} {id}"))
@@ -773,15 +740,14 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
                     .iter()
                     .any(|t| t.feature == key && t.tasks.contains(id))
                 || g.uncarried.contains(&format!("{key}-{id}"));
-            // GUARD_EDIT_OK: feature 470 T68 - an open task dropped here is said, with why
-            // GUARD_EDIT_OK: feature 477 T63 - a feature not put forward said by the one condition that holds it back
+            // an open task dropped here is said, with why; a feature not put forward by the one condition that holds it back
             let why = if quiet {
                 None
             } else if let Some(commit) = halves.get(&(key.as_str(), id.as_str())) {
-                // GUARD_EDIT_OK: feature 494 T81 - never offered as a second build half where its commit's ref is gone
+                // its build half is handed in: never offered as a second one, even where its commit's ref is gone
                 Some(half::why(&key, id, commit))
             } else if !(forward(&key) || classed(&format!("{key} {id}"))) {
-                // GUARD_EDIT_OK: feature 477 T66 - set down said only where its log says so, each other cause by its own name
+                // set down is said only where its log says so, each other cause by its own name
                 let held = super::unqueued::not_forward(
                     &g.reads.spec(&dir, "spec.md"),
                     super::unqueued::foreign_queue(&dir),
@@ -809,17 +775,14 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
     out
 }
 
-// GUARD_EDIT_OK: feature 477 T539 - adding an operation, a tick-only task offered with the session's make tick
-// The NOTE a tick-only task's `make tick` carries (477 T539).
+// The NOTE a tick-only task's `make tick` carries.
 pub const TICK_NOTE: &str =
     "<the owed ticks it names, each made first by its make tick line make builder-next lists>";
 
-// GUARD_EDIT_OK: feature 477 T539 - adding an operation, the session's command for a tick-only piece
 // PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging
-// THE SESSION'S COMMAND FOR A TICK-ONLY PIECE (477 T539, [`l7r_lane::builder_brief::tick_only`]): `make tick` of each of its `tasks`
-// in feature `key`, never a `make builder-brief` - a pool tree may not tick (486 T03), and the lane's runner takes only a brief
-// (`run::runners`, the lane crate's `dispatch::run::listed`), so the session's offer names it. WHY: on 2026-12-14 the run list
-// handed 486 T13, the owed ticks of hand-ins made before 486 T05, to a builder, which ticked them inside its hand-in by `ALSO=`.
+// THE SESSION'S COMMAND FOR A TICK-ONLY PIECE ([`l7r_lane::builder_brief::tick_only`]): `make tick` of each of its `tasks` in feature
+// `key`, never a `make builder-brief` - a pool tree may not tick, and the lane's runner takes only a brief (`run::runners`, the lane
+// crate's `dispatch::run::listed`), so the session's offer names it.
 fn tick_command(key: &str, tasks: &[String]) -> String {
     tasks
         .iter()
@@ -828,8 +791,7 @@ fn tick_command(key: &str, tasks: &[String]) -> String {
         .join(" && ")
 }
 
-// One unlisted open task as work, briefed by the kind its line implies (split out of [`unlisted_of`] for its length, 479 T21's
-// repair r316).
+// One unlisted open task as work, briefed by the kind its line implies.
 fn unlisted_work(
     g: &Ground,
     key: &str,
@@ -837,8 +799,8 @@ fn unlisted_work(
     is_perf: bool,
 ) -> Work {
     let line = format!("- [ ] {id} {title}");
-    // GUARD_EDIT_OK: feature 461 T237 - a line that implies a measurement is offered KIND=measurement with its MEASURES=, ahead
-    // of a mechanism (a measurement first is split off, the sizing rules say)
+    // a line that implies a measurement is offered KIND=measurement with its MEASURES=, ahead of a mechanism: the measurement is
+    // split off and comes first
     let measures = l7r_lane::builder_brief::measurement(&line);
     let kind = match measures {
         Some(n) => format!("measurement MEASURES={n}"),
@@ -852,9 +814,8 @@ fn unlisted_work(
         key: key.to_owned(),
         tasks: vec![id.clone()],
         source: Source::Unlisted(k),
-        // GUARD_EDIT_OK: feature 461 T178 - the brief that hands it out, as a READY entry's command is (FR-012's builder
-        // tier briefs a task directly; a queue line is written only to quiet one that waits)
-        // GUARD_EDIT_OK: feature 477 T539 - a tick-only task's the session's make tick, never a brief
+        // the brief that hands it out, as a READY entry's command is: an unlisted task needs no queue line first. A tick-only task's is
+        // the session's make tick, never a brief
         command: if l7r_lane::builder_brief::tick_only(&line) {
             tick_command(key, std::slice::from_ref(id))
         } else {
@@ -869,8 +830,7 @@ fn unlisted_work(
     }
 }
 
-// The lane's ready repairs as work, each classed by its own tasks' boxes - the class kept beside it, as it ranks first of all (step 0,
-// 461 T234; 490 T66: it ranked by that class and feature no more since).
+// The lane's ready repairs as work, each classed by its own tasks' boxes - the class kept beside it, as it ranks first of all (step 0).
 fn repairs_of(g: &Ground) -> Vec<Work> {
     let mut out = Vec::new();
     for r in &g.repairs {
@@ -910,27 +870,24 @@ pub fn gather(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
     gather_passed(p, g, boards).0
 }
 
-// [`gather`], with the open tasks it dropped and why (470 T68, [`passed`]).
+// [`gather`], with the open tasks it dropped and why ([`passed`]).
 #[must_use]
 pub fn gather_passed(p: &Policy, g: &Ground, boards: &[Board]) -> (Vec<Work>, Vec<Passed>) {
     let mut passed = Vec::new();
     let mut out = repairs_of(g);
     out.extend(entries(boards));
     out.extend(unlisted_of(p, g, boards, &mut passed));
-    // GUARD_EDIT_OK: feature 470 T27 - every held tree's paths
     held::unclash(&mut out, g.clone, g.reads, g.held, boards, &mut passed);
-    // GUARD_EDIT_OK: feature 464 T37 - an entry or unlisted task whose every task is on origin/main is owed its tick, not a builder;
-    // a repair stays: the lane's own entry, answered by its own hand-in
-    // GUARD_EDIT_OK: feature 464 T80 - and one whose every task is handed in onto staging or develop is owed its landing
-    // GUARD_EDIT_OK: feature 477 T203 - since 477 T198 one on develop is owed its tick, one on staging alone its promotion
+    // an entry or unlisted task whose every task is handed in is owed its tick or its promotion, not a builder; a repair stays: the
+    // lane's own entry, answered by its own hand-in
     let done = |w: &Work| {
         w.tasks
             .iter()
             .all(|t| g.on_main.contains(&format!("{} {t}", w.key)))
     };
     out.retain(|w| matches!(w.source, Source::Repair(_)) || !done(w));
-    // GUARD_EDIT_OK: feature 477 T261 - a piece with a task its landed hand-in left open, its rest filed and open, waits on the
-    // rest, said with why; a repair stays, as above
+    // a piece with a task its landed hand-in left open, its rest filed and open, waits on the rest, said with why; a repair stays, as
+    // above
     out.retain(|w| {
         let why = w
             .tasks
@@ -947,12 +904,12 @@ pub fn gather_passed(p: &Policy, g: &Ground, boards: &[Board]) -> (Vec<Work>, Ve
             _ => true,
         }
     });
-    // GUARD_EDIT_OK: feature 477 T18 - the held trees passed in, so a SCHED_OK pass on an owed repair ends once it holds a tree
-    passed::held_over(&mut out, g.clone, g.reads, g.held, &mut passed); // GUARD_EDIT_OK: feature 468 T130 - make pool-hold's tasks passed over
-    unpromoted::held_back(&mut out, g, &mut passed); // GUARD_EDIT_OK: feature 468 T186 - a line its tree's start lacks
-    fix_wait::held_back(&mut out, g, &mut passed); // GUARD_EDIT_OK: feature 477 T643 - a task waiting on its feature's tooling fix
+    // the held trees are passed in, so a SCHED_OK pass on an owed repair ends once it holds a tree
+    passed::held_over(&mut out, g.clone, g.reads, g.held, &mut passed);
+    unpromoted::held_back(&mut out, g, &mut passed); // a line its tree's start lacks
+    fix_wait::held_back(&mut out, g, &mut passed); // a task waiting on its feature's tooling fix
     closing::held_back(&mut out, g, &mut passed);
-    early::held_back(&mut out, g, &mut passed); // GUARD_EDIT_OK: feature 499 T73 - a task its builder found too early
+    early::held_back(&mut out, g, &mut passed); // a task its builder found too early
     (out, passed)
 }
 
@@ -965,28 +922,25 @@ pub struct Ranking {
     pub work: Vec<Ranked>,
     // A queue that could not be read, each.
     pub unread: Vec<String>,
-    // GUARD_EDIT_OK: feature 461 T82 - the boards and held trees the ranking was read from, so a handout path says each entry's flag and
-    // what it passed over, and asks a departure, with no second read
-    // The queues read, in name order.
+    // The queues read, in name order, kept so a handout path says each entry's flag and what it passed over with no second read.
     pub boards: Vec<Board>,
-    // The trees held when it was read.
+    // The trees held when it was read, by which a handout path judges whether a brief departs from the policy ([`departs`]).
     pub held: Vec<Tree>,
-    // The tasks passed over as owed their tick, their hand-in already on origin/main (464 T37) or develop (477 T203), or owed their
-    // promotion, on staging only (464 T80, [`on_main::Owed::promotion`]), in each feature's `tasks.md` order.
+    // The tasks passed over as owed their tick, their hand-in already on origin/main or develop, or owed their promotion, on staging
+    // only ([`on_main::Owed::promotion`]), in each feature's `tasks.md` order.
     pub owed: Vec<on_main::Owed>,
-    // The READY entries set aside, their own brief refused by the sizing rule (461 T200, [`set_aside`]).
+    // The READY entries set aside, their own brief refused by the sizing rule ([`set_aside`]).
     pub oversized: Vec<Unsized>,
-    // The open tasks the ranking would offer but for one reason, with why (470 T68, [`passed`]).
+    // The open tasks the ranking would offer but for one reason, with why ([`passed`]).
     pub passed: Vec<Passed>,
-    // The lane's repairs as offered when it was read: a handout path says them with no second read (472 T31, 7 git starts).
+    // The lane's repairs as offered when it was read: a handout path says them with no second read.
     pub offered: super::repairs::Offer,
-    // Every spec file read, by its path in the clone, which [`asked`] reads before the file (472 T31).
+    // Every spec file read, by its path in the clone, which [`asked`] reads before the file.
     pub specs: BTreeMap<PathBuf, String>,
-    // GUARD_EDIT_OK: feature 477 T344 - the run list standing when the ranking was read, and what is left of it
-    // The run list standing when it was read, with what is left of it (477 T344, [`run`]); none where none stands.
+    // The run list standing when it was read, with what is left of it ([`run`]); none where none stands.
     #[serde(default)]
     pub run: Option<run::State>,
-    // The tasks `make prioritize` ranks with no run standing, not ticked, each with its place (501 T62, [`run::priority_over`]).
+    // The tasks `make prioritize` ranks with no run standing, not ticked, each with its place ([`run::priority_over`]).
     #[serde(default)]
     pub priority: Vec<(usize, String)>,
 }

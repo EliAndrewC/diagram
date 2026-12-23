@@ -1,12 +1,12 @@
-// The glossary written one word per file and assembled back (`interactive/glossary_source.py`, feature 259; ported by feature 449 T148,
-// `ask:449-phase4-slices`). The GM, 2026-09-20: each word in the glossary the name of its file in the glossary directory, so a check asks
-// a directory listing whether a word is defined and reads one definition, never the whole file.
+// The glossary as one file a word, and `glossary.json` assembled from those files. A word is the name of its file, so a listing of the
+// folder says whether it is defined, and its one small file gives the definition: nobody has to read the whole glossary.
 //
-// The prefix orders the files (assembling in file order reproduces the committed key order, which keeps `glossary.json` byte for byte);
-// it is gapped by ten and four digits at least, a fifth read, never refused, and sorted by its NUMBER (`10020-` after `1290-`). What this
-// may not do is reformat: `glossary.json` is exactly `json.dumps(obj, ensure_ascii=False, indent=1) + "\n"`.
+// The prefix orders the files, and so the keys of `glossary.json`. It counts by ten, so that a term can be put between two others. It has
+// four digits at least, more where they are needed, and is sorted by its number (`10020-` after `1290-`). `glossary.json` is exactly what
+// `json.dumps(obj, ensure_ascii=False, indent=1) + "\n"` writes in Python.
 //
-// Every path here is under `base`, the Python's `_HERE` (`l7r/diagram/interactive`), and the messages name them as the Python did.
+// Every path here is under `base`, the folder [`HERE`] of the tree. A refusal of the glossary's form names a path from there; a failed read
+// or write names the path as it was opened.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -22,7 +22,7 @@ pub const TERMS: &str = "assets/glossary";
 pub const GAP: u64 = 10;
 // The prefix's minimum width.
 pub const DIGITS: usize = 4;
-// Where the engine sits in the tree: the Python's `_HERE`.
+// Where `base` is, from the tree's root.
 pub const HERE: &str = "l7r/diagram/interactive";
 static NAMED: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d{4,})-(.+)\.json\n?\z"));
 
@@ -30,7 +30,7 @@ fn refused(message: impl Into<String>) -> Error {
     Error::new("GlossaryError", message)
 }
 
-// A file that cannot be read or written: the Python's uncaught `OSError`, whose words no caller binds (`ask:449-usage-text`).
+// The result of reading or writing a file, its error made a refusal that names the file.
 fn io<T>(done: std::io::Result<T>, path: &Path) -> Result<T> {
     done.map_err(|e| Error::new("OSError", format!("{e}: '{}'", path.display())))
 }
@@ -145,7 +145,7 @@ pub fn assemble(terms: &[Map<String, Value>]) -> Result<String> {
     Ok(l7r_base::pyjson::dumps(&Value::Object(out), Some(1), false) + "\n")
 }
 
-// The one-time split: `glossary.json` into one file per term; refuses to leave a split that does not assemble back to the same bytes.
+// `glossary.json` split into one file a term. A split that does not assemble back to the same bytes is refused.
 //
 // # Errors
 // The source unreadable or not a glossary, a file it cannot write, or a split that does not assemble back.
@@ -206,7 +206,7 @@ pub fn term_files(base: &Path) -> Result<Vec<Map<String, Value>>> {
                 ),
             ));
         };
-        // COMPARED IN THE ENCODE DIRECTION (the plan review of feature 259): decoding a filename is not injective once a term holds a `%`
+        // the term is encoded and compared, not the filename decoded: two filenames can decode to one term, and only one of them is right
         let said = entry
             .get("term")
             .map_or_else(|| "None".to_owned(), l7r_base::pyjson::py_str);
@@ -218,7 +218,7 @@ pub fn term_files(base: &Path) -> Result<Vec<Map<String, Value>>> {
     Ok(out)
 }
 
-// The committed files that differ from what the term files assemble; none before the split has landed.
+// The committed files that differ from what the term files assemble; none where there is no folder of term files.
 //
 // # Errors
 // [`term_files`]'s, or the committed glossary unreadable.
@@ -239,8 +239,8 @@ pub fn check(base: &Path) -> Result<Vec<String>> {
     Ok(stale)
 }
 
-// Every variant and the term that owns it, one tab-separated line each in the variant's order: the one small derived file that answers
-// "is this word already defined, and by which term?" (22,564 bytes against 30,820 as `indent=1` JSON).
+// Every variant and the term that owns it, one tab-separated line each in the variants' order: the one small derived file that answers "is
+// this word already defined, and by which term?". As lines it is about a quarter smaller than as JSON.
 //
 // # Errors
 // An entry with no variants or term, or a variant that is not text.

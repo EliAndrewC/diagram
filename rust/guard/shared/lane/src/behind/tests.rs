@@ -1,5 +1,4 @@
-// The files that keep the coordinator's tree behind `staging` (499 T82).
-// GUARD_EDIT_OK: feature 499 T82 - adding an operation, its tests
+// The files that keep the coordinator's tree behind `staging`.
 
 use std::path::Path;
 use std::process::Command;
@@ -26,8 +25,8 @@ fn write(d: &Path, rel: &str, text: &str) {
     std::fs::write(at, text).unwrap();
 }
 
-// The 2026-12-21 case: a queue line the tip holds and an uncommitted copy of it in the tree, and a ruling's row in a file both change;
-// an edit of a file the tip does not change and an ignored or unrelated untracked file stop nothing.
+// Two files stop the checkout: a queue file that the tip holds and the tree has an uncommitted copy of, and a rulings file that both
+// change. An edit of a file the tip does not change, an ignored file and an unrelated untracked one stop nothing.
 #[test]
 fn the_files_a_checkout_of_the_tip_would_overwrite_are_named_and_no_other() {
     let t = TempDir::new("lane-behind");

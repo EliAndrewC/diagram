@@ -1,0 +1,2 @@
+# at 15663200ac
+sed -n "/^pub const TIERS/,/^];/p" rust/gate/crates/pool/src/maps.rs | grep -cE "Row \{|reference"    # 4

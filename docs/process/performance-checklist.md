@@ -40,7 +40,9 @@ the time, and it costs readability. Combining functions to lower the count is po
 
 ## The questions (answer each in the task's plan, in a sentence or two)
 
-1. **Where does the time go?** Not only the calls: `make perf-profile SEED=<n> STAGE=<stage> HOUSEHOLDS=<n>` (cumulative
+1. **Where does the time go, and does anything wait on it?** (the GM, 2026-12-23, RN-243) Say of each figure whether the work
+   waits on it, it runs beside the work, or that was not measured; rank by the first and never add the kinds. Minutes cut from what
+   runs beside the work save no time, though they may save memory, CPU or tokens. Then, not only the calls: `make perf-profile SEED=<n> STAGE=<stage> HOUSEHOLDS=<n>` (cumulative
    time) beside `make phase-calls` and `make perf-fanout` (calls and growth). Name the stage and the loop.
 2. **Does the change remove work, or only move it?**
    - Removes work: fewer candidates tried, a cheap screen before an expensive test, a result kept instead of computed again, an
@@ -58,7 +60,9 @@ the time, and it costs readability. Combining functions to lower the count is po
    full sweep (`FULL=1`) once before landing. A wider run with no quick one of the same engines is refused.
 6. **Did any map move, and does it still keep the research?** Speed work may move maps (the GM, 2026-10-18); hold them to the
    rules and the research claims, never to identical output.
-7. **What was decided, and where is it recorded?** (the GM, 2026-11-26, `docs/gm-rulings.md`, "A decision is recorded where it is made (2026-11-26)".) Whichever way it went - adopted, declined, or left for more data - the decision has its entry
+<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.declined_recorded -->
+<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.same_landing -->
+7. **What was decided, and where is it recorded?** (the GM, 2026-11-26, `specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`, "A decision is recorded where it is made (2026-11-26)".) Whichever way it went - adopted, declined, or left for more data - the decision has its entry
    in `docs/process/process-decisions.md` (the question, the GM's words if he decided it, the measurement with its date and command,
    the alternatives weighed, and its falsifier: what would reopen it) or a `docs/process/audits/` entry (`kind: adopted` or
    `declined`), written in the same landing as the measurement. An option DECLINED is recorded the same way as one adopted;
@@ -66,6 +70,31 @@ the time, and it costs readability. Combining functions to lower the count is po
    (451 T320: the `audit-register` row). The plan template asks it of every task (`**Decided by a measurement?**`), and of a
    `[perf]` task as its checklist's question 7.
    This holds for a tooling or process tweak as for engine speed work.
+
+## Shapes to look for
+
+Each cost a pass over a slow stage to learn. What a check or a placer owes its scans is `docs/process/OVERLAP_SCAN_INDEXED_ONCE/`.
+
+- **The scan inside a chosen shape.** An index picks the outline, and then every edge of it is walked for each candidate. Put the edges of
+  a long outline in a grid too.
+- **An index standing unused beside the scan.** Look at every caller for the one that passes none, and search a file for distance and
+  crossing tests inside a loop over candidates. Use one grid for a scatter, not one for each kind of obstacle, and share an index by what
+  it holds.
+- **A search with a shape you can predict.** Work out the answer from the curve, try the far end once, and stop when what is left is
+  narrower than what is being placed.
+- **A generate-and-test search for a seat.** Start from the ground that is free, ask the cheapest exact question first and the dearest, a
+  route, last, and settle a seat when it is offered.
+- **A search that seldom succeeds.** The lever is the room it searches in, not its order (`docs/process/ROOM_GIVEN_BEFORE_PACKING/`). A bar
+  above what the ground offers makes it try everything.
+- **A cheap test whose refusals each cost another search.** It shows as nothing in a profile. Time the stage with the test forced true.
+- **A check called far too often may be a wrong answer**, not a slow one.
+- **The same result worked out twice.** Judge what was added against a kept account of what stands, and build once what does not change.
+- **A memo whose key reads everything is the scan it was meant to save.** Key it on a version the registry counts up at each write, and
+  have the tests work the full key out again at each hit, so a write that forgot to count is caught. An index keyed by a value the caller
+  varies is an index for each value.
+- **A search for the nearest.** Take the candidates in widening bands and stop when no nearer one can win.
+- **An index is not free.** Measure it against the scan, and count the work beneath a function's entry as well as its calls: a named count
+  that falls while the total stands is work that moved.
 
 ## Tools
 

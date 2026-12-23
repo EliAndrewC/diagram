@@ -1,9 +1,6 @@
-// GUARD_EDIT_OK: feature 467 T23 - fixing a guard: the guard-file list in one place, read by the guard and by make builder-done
-// THE GUARD-FILE LIST BY NAME (467 T23): which paths are guard files, wherever they stand. `guard_file_hooks` reads it (its `held`
-// adds that a path in scratch is none) and so does the gate's `make builder-done`, whose commit is no tool call a hook could hold to
-// its `GUARD_EDIT_OK:` line. WHY HERE: the gate's crates may not read the guard's binary crate (`check guard-deps`), so the gate held
-// a copy of this rule, and the copy drifted - it freed a guard source under a `tests/` directory whose name holds a space, which the
-// guard held (its test rule: `/tests/` then no space to the end).
+// Which paths are guard files, by name alone, wherever they stand. `guard_file_hooks` reads this list to hold an edit, and `make
+// builder-done` reads it because its commit is no tool call that a hook could hold to a stated reason. It stands in this crate
+// because the gate's crates may not depend on the guard's binary, and a second copy there would drift from this one.
 
 use std::sync::LazyLock;
 
@@ -19,7 +16,8 @@ fn hit(pattern: &Regex, text: &str) -> bool {
 
 static HOOK_SCRIPT: LazyLock<Regex> = LazyLock::new(|| re(r"/scripts/.*-hooks\.sh$"));
 static HELD_SUITE: LazyLock<Regex> = LazyLock::new(|| re(r"/tests/hooks/test-.*-hooks\.sh$"));
-// The guards' own sources (T229, ask:449-guard-sources-held): every file under the `src/` of a crate of `rust/guard/` - the leaf, its seven families (494 T41, 501 T46, 501 T94), the shared pieces - (the `.rs` and the data files the guards read) but the test files, each crate's manifest, the dispatcher script and (451 T169) `scripts/hooks/l7r-hook`, the launcher every hook entry of the settings calls, which chooses the dispatcher the settings' commands chose before.
+// The guards' own sources: every file under the `src/` of a crate of `rust/guard/`, data files included, but the test files; each
+// crate's manifest; the dispatcher script; and `l7r-hook`, the launcher that every hook entry of the settings calls.
 static GUARD_SOURCE: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(/rust/guard/(?:[a-z_]+/){0,2}src/.+|/rust/guard/(?:[a-z_]+/){0,2}Cargo\.toml|/scripts/hooks/(?:l7r-guard\.sh|l7r-hook))$",
@@ -27,14 +25,16 @@ static GUARD_SOURCE: LazyLock<Regex> = LazyLock::new(|| {
 });
 static GUARD_TEST: LazyLock<Regex> = LazyLock::new(|| re(r"(/tests\.rs|/tests/[^ ]*)$"));
 
-// A guard's source: a file under the `src/` of a crate of `rust/guard/` (not its `tests.rs` or a `tests/` directory), such a crate's `Cargo.toml`, `scripts/hooks/l7r-guard.sh`, `scripts/hooks/l7r-hook`.
+// A guard's source: a file under the `src/` of a crate of `rust/guard/` (not its `tests.rs`, nor a file under a `tests/`
+// directory, unless its path holds a space after `/tests/`), such a crate's `Cargo.toml`, `scripts/hooks/l7r-guard.sh`,
+// `scripts/hooks/l7r-hook`.
 #[must_use]
 pub fn source(file: &str) -> bool {
     hit(&GUARD_SOURCE, file) && !hit(&GUARD_TEST, file)
 }
 
-// A guard file by its name alone, wherever it stands - the whole of `guard_file_hooks::held` before 451 T87. A path in a tree is
-// asked with a leading `/` (`/Makefile`).
+// A guard file by its name alone, wherever it stands; that a scratch path is none is `guard_file_hooks::held`'s to add. A path
+// within a tree is asked with a leading `/` (`/Makefile`).
 #[must_use]
 pub fn named(file: &str) -> bool {
     let guarded = file.ends_with("/Makefile")
@@ -46,10 +46,9 @@ pub fn named(file: &str) -> bool {
     (guarded && !hit(&HELD_SUITE, file)) || source(file)
 }
 
-// WHERE A GUARD'S MODULE STANDS (494 T41, 501 T46, 501 T94): the family crates `l7r_guard` was split into, the shared crates that hold guards the gate
-// reads (`event_log` since 497 T93, `set_down` since 499 T90; `queue` held both until then), and the guard crate's own directory, where
-// every guard stood before: a change or a commit of then still names it. The one list the suite selection, the bench, the lane's attribution and the audit register read; each held a copy
-// until the split.
+// Every directory a guard's module may stand in: the family crates, the shared crates that hold guards the gate reads, and two
+// where guards stood before, the binary's own directory and `queue`, so that an older commit still names its guard. The suite
+// selection, the bench, the lane's attribution and the audit register all read this one list.
 pub const MODULE_DIRS: [&str; 12] = [
     "rust/guard/run_state/src/guards/",
     "rust/guard/command_rules/src/guards/",

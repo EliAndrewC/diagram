@@ -1,4 +1,5 @@
-// What the remote path's tests share: a repository with an `origin/main`, a stand-in for Python, and the two boundaries faked, the `git` underneath real.
+// What the gate crates' tests share to make a repository: git itself, a file put or committed, a scratch directory, and a
+// repository with an `origin/main`.
 
 use std::path::Path;
 use std::process::Command;
@@ -11,7 +12,7 @@ use std::process::Command;
     reason = "a fixture runs git for what it does; most callers drop what it printed"
 )]
 pub fn git(dir: &Path, args: &[&str]) -> String {
-    // a start that failed for a passing reason is made again (462 T638: EFAULT under load, 1 of 16 whole-crate runs)
+    // a start that failed for a passing reason (EFAULT under load) is made again
     let done = crate::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).unwrap();
     assert!(done.status.success());
     String::from_utf8_lossy(&done.stdout).trim().to_owned()

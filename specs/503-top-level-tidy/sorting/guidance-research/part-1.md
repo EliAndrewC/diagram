@@ -6,9 +6,9 @@ The result, the decisions with their three answers, and the passages marked A1 t
 
 | lines | what it says | kind | new place, or why dead | mark |
 |---|---|---|---|---|
-| 1-2 | the folder's title | dead | goes with the folder |  |
-| 3-4 | the rules are in `research/CLAUDE.md`, the why here; a folder named as an `.md` holds its parts | dead | the arrangement ends with the folder |  |
-| 5-11 | the index of the three documents | dead | replaced by lines in `research/CLAUDE.md`'s table for the three files that move there |  |
+| 1-2 | the folder's title | dead | none; deleted by T46 |  |
+| 3-4 | the rules are in `research/CLAUDE.md`, the why here; a folder named as an `.md` holds its parts | dead | none; deleted by T46. The pointer to the why is line 4 of `research/CLAUDE.md` |  |
+| 5-11 | the index of the three documents | dead | deleted by T46. The first table of `research/CLAUDE.md` has a line for `research-doctrine.md` and one for `source-tags.md`, and its line 4 names `research-record-rules.md`; T66 changes each path as it moves the file |  |
 
 ## `docs/guidance/research/research-doctrine.md`, lines 1 to 179
 
@@ -62,11 +62,11 @@ The result, the decisions with their three answers, and the passages marked A1 t
 | 76-77 | where it was already applied | reference | `history.md` of `CHINA_FIRST_THEN_JAPAN` |  |
 | 78-82 | the GM's canon wins over the historical default; the Lion canals | decision | `CHINA_FIRST_THEN_JAPAN.canon_wins` |  |
 | 83-91 | nothing our own documents answer is put to the GM; a stale document is what to raise | decision | `GM_ESCALATIONS_FILTERED.documents_first` |  |
-| 92-95 | our documents, then the record, then a knob or the easier route; no rung skipped | decision | `RESEARCH_BEFORE_GUESS.ladder` |  |
+| 92-95 | our documents, then the record, then a knob or the easier route; no rung skipped | decision | `RESEARCH_BEFORE_GUESS.ladder`, the order of the rungs; the knob or the easier route to `MAPS_FOLLOW_RESEARCH_UNASKED.silent_record_easier` |  |
 | 96-97 | rung 1: search, and write the finding down whether or not code changes | decision | `RESEARCH_BEFORE_GUESS.ladder` |  |
-| 98-99 | rung 2: a decisive finding is implemented, and said to be decisive | decision | `RESEARCH_BEFORE_GUESS.ladder` |  |
+| 98-99 | rung 2: a decisive finding is implemented, and said to be decisive | decision | `MAPS_FOLLOW_RESEARCH_UNASKED.research_followed` |  |
 | 100-102 | rung 3: two forms make a knob whose value depends on the seed and its name alone | decision | `ATTESTED_FORMS_ROLLED.forms_rolled`, `.seed_and_name` (held by `roll` in `rust/phases/src/pyrand.rs`) |  |
-| 103-108 | rung 4: a silent record gives a knob or the easier route; what stays the GM's | decision | `RESEARCH_BEFORE_GUESS.silent_takes_easier`; what is the GM's to `GM_ESCALATIONS_FILTERED` |  |
+| 103-108 | rung 4: a silent record gives a knob or the easier route; what stays the GM's | decision | `MAPS_FOLLOW_RESEARCH_UNASKED.silent_record_easier`; what is the GM's to `GM_ESCALATIONS_FILTERED` |  |
 | 109-114 | the worked example: lane access required, its form a knob | reference | `why.md` of `ATTESTED_FORMS_ROLLED` |  |
 | 115-116 | where knob and drawing disagree the placer is wrong | decision | `MAP_RULE_KEPT_BY_ITS_PLACER` (the engine list's) |  |
 | 116-119 | a check measures the drawing, never the knob | decision | `CHECK_PROVEN_TO_FIRE.drawing_measured` (the engine list's) |  |

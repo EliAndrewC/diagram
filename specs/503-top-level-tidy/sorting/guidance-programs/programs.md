@@ -66,7 +66,7 @@ supports, since the claims tools key it by section.
 | 14, the rest | the same, as this type has it: which, where and how big | reference | MANOR, naming the decision |
 | 15, the rule | the office hall, its rooms and the hearing court | decision | `BUILDINGS_SIZED_FROM_RECORD`, each room at its own size; `ATTESTED_FORMS_ROLLED`, the court's floor: T30's or T32's, written there once. |
 | 15, the rest | the same, as this type has it: which, where and how big | reference | MANOR, naming the decision |
-| 16, the rule | the residence's size and doors, the rear strip, the kitchen garden | decision | `BUILDINGS_SIZED_FROM_RECORD`, `KITCHEN_GARDENS_GET_SUN`, `SHEET_BUILDINGS_RING_COURTS` for the rear: T30's or T32's, written there once. Checks `size_bands`, `garden_sun` |
+| 16, the rule | the residence's size and doors, the rear strip, the kitchen garden | decision | `BUILDINGS_SIZED_FROM_RECORD`, `KITCHEN_GARDENS_GET_SUN`, `SHEET_BUILDINGS_RING_COURTS` for the rear, `ATTESTED_FORMS_ROLLED` for the garden's site and its size: T30's or T32's, written there once. Checks `size_bands`, `garden_sun` |
 | 16, the rest | the same, as this type has it: which, where and how big | reference | MANOR, naming the decision |
 | 17, the rule | one shrine, smaller than the residence | decision | `COMPOUND_SHRINE_ONE_MODEST`: T30's or T32's, written there once. Checks `one_compound_shrine`, `shrine_tree` |
 | 17, the rest | the same, as this type has it: which, where and how big | reference | MANOR, naming the decision |
@@ -93,7 +93,8 @@ supports, since the claims tools key it by section.
 | 5-6 | the note under the table, written from `types.json` (`notes`), and the closing marker | reference | MANOR, by the same command. `MODE`, `STALE`: it names `interactive/compound_kinds/`, which is `rust/gate/crates/registry/src/kinds.rs` now. The words stand in `types.json`, line 29, and change there |
 | 7-8 | staffing and sizing anchors from the campaign notes | reference | MANOR |
 | 9-11 | heading of the knobs | reference | MANOR |
-| 12 | knob 1, tier | reference | MANOR |
+| 12, the rule | knob 1, tier: where a capital magistrate's staff live | decision | `ATTESTED_FORMS_ROLLED`: T30's or T32's, written there once. |
+| 12, the rest | the same, as this type has it: which, where and how big | reference | MANOR, naming the decision |
 | 13 | knob 2, posting wealth | reference | MANOR |
 | 14 | knob 3, granary weight | reference | MANOR. `MODE` |
 | 15, the rule | knob 4, the armory's site and the garrison | decision | `ATTESTED_FORMS_ROLLED`: T30's or T32's, written there once. Check `armory_site` |
@@ -130,10 +131,11 @@ supports, since the claims tools key it by section.
 | 9-10 | heading of the composition rules | reference | SHRINE |
 | 11, the rule | no fence round the precinct or the sanctuary | decision | `COUNTRY_SHRINE_LAYOUT`: T30's or T32's, written there once. Check `no_precinct_enclosure` |
 | 11, the rest | the same, as this type has it: which, where and how big | reference | SHRINE, naming the decision |
-| 12 | the precinct holds the grove; its size | reference | SHRINE |
+| 12, the rule | the kitchen garden where it gets its sun; the wood on the sides its knob gives | decision | `KITCHEN_GARDENS_GET_SUN`; `ATTESTED_FORMS_ROLLED`, the wood's sides: T30's or T32's, written there once. Check `garden_sun` |
+| 12, the rest | the same, as this type has it: the precinct holds the grove; its size | reference | SHRINE, naming the decision |
 | 13, the rule | arch, hall and sanctuary on one line; the arches' count and spacing | decision | `COUNTRY_SHRINE_LAYOUT`; `ATTESTED_FORMS_ROLLED`, the arches' count: T30's or T32's, written there once. Checks `sanctuary_on_axis`, `arch_on_approach`, `matches_map` |
 | 13, the rest | the same, as this type has it: which, where and how big | reference | SHRINE, naming the decision, with its quotation |
-| 14, the rule | the hall and the monk's home under one roof | decision | `COUNTRY_SHRINE_LAYOUT`: T30's or T32's, written there once. Check `hall_at_an_end` |
+| 14, the rule | the hall and the monk's home under one roof; the monk's garden gets its sun | decision | `COUNTRY_SHRINE_LAYOUT`; `KITCHEN_GARDENS_GET_SUN`: T30's or T32's, written there once. Checks `hall_at_an_end`, `garden_sun` |
 | 14, the rest | the same, as this type has it: which, where and how big | reference | SHRINE, naming the decision |
 | 15 | the basin by the innermost arch | reference | SHRINE. Check `well_clear_of_arch` |
 | 16 | the sacred tree; what is not drawn | reference | SHRINE |

@@ -1,10 +1,10 @@
-// The listing between two revisions says which of its units are answered (477 T520), beside `tests.rs` for the 1,000-line bar.
+// The listing between two revisions says which of its units are answered.
 
 use super::run;
 use crate::record::testkit::{commit, edit_everything, git, record};
 
-// `make record-owed BETWEEN=` listed every unit the delta owes and read '48 unit(s) owed', answered or not; the session took it
-// for unanswered and chased answers the store already held (2026-12-14). It marks the answered ones, and `--unanswered` drops them.
+// `make record-owed BETWEEN=` lists every unit the delta owes, answered or not, so it marks the answered ones, or its count would be
+// read as answers still to get; `--unanswered` drops them.
 #[test]
 fn the_listing_between_two_revisions_marks_its_answered_units() {
     let root = record("owed-between-answered");

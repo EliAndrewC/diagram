@@ -1,8 +1,8 @@
 # The engine guidance, sorted (T29, 2026-12-22)
 
-`docs/guidance/engine/`: 24 files, 2,616 lines, in 313 rows, each file from its first line to its last, measured 2026-12-22 (by script). Nothing has moved. Corrected
-by T35 on the findings of [`readings/guidance-a-1.md`](../readings/guidance-a-1.md). The rows are in six parts, a table a source file; the
-27 new decisions, with the standard's three answers, are in
+`docs/guidance/engine/`: 24 files, 2,616 lines, in 313 rows, each file from its first line to its last, measured 2026-12-22 (by script). T44 has moved its files (below); T66's wait. Corrected
+by T35 on the findings of [`readings/guidance-a-1.md`](../readings/guidance-a-1.md), and by T36 on those of [`readings/guidance-2.md`](../readings/guidance-2.md). The rows are in six parts, a table a source file; the
+26 new decisions, with the standard's three answers, are in
 [decisions.md](guidance-engine/decisions.md).
 
 | part | source files |
@@ -20,8 +20,8 @@ by T35 on the findings of [`readings/guidance-a-1.md`](../readings/guidance-a-1.
 
 | kind | rows | what it means |
 |---|---|---|
-| decision, new | 125 | part of one of the 27 new decisions, or of one another list answers, named under "goes to" |
-| decision, joins | 16 | a rule that belongs to a process decision which already stands |
+| decision, new | 123 | part of one of the 26 new decisions, or of one another list answers, named under "goes to" |
+| decision, joins | 18 | a rule that belongs to a process decision which already stands |
 | reference | 86 | moves to the file named: beside what it describes, or into a decision's own reasons or history |
 | dead | 86 | describes what is gone, or is a heading, a pointer or a second copy of what stands elsewhere; deleted |
 
@@ -107,6 +107,26 @@ These are T66's to move; every file not in this table is T44's.
 
 Two files carry a process citation, so `make process-refs` writes their paths: `loop.md` (`EXPENSIVE_RUN_NOT_REPEATED`) and `rust-code.md`
 (`COVERAGE_FLOOR_FULL`). `.tooling/templates/plan-template.md` names `loop.md` and `placement/part-3.md`.
+
+## Where each passage stands (T44, 2026-12-23)
+
+Every row of `decisions.md`, `cache.md`, `diagnostics.md`, `interactive-page.md`, `pool.md`, `placement.md` and its parts, `lessons.md` and
+its parts, and `performance/part-2.md` and `part-3.md` stands where its "goes to" says, a dead row deleted, but for these:
+
+- **Held where they were**: `decisions.md` 8-35 and `diagnostics.md` 77-86. They wait for `TASK_APPROACH_ANSWERED` and
+  `TOOL_CALLS_BATCHED` to be converted, and are now all that those two files hold.
+- **Beside the file named, not in it**: the rows for `l7r/diagram/interactive/CLAUDE.md` are in `page-drawing.md` in that folder, because that
+  file is past the size bar and may only shrink. It points there.
+- **`docs/guidance/engine/CLAUDE.md`** keeps the lines of the files that stay; the rest of its lines are gone.
+- **`pool.md` 56-59** is said already by `DEFECT_IS_WRONG_OUTCOME.difference_stands`, so nothing was added there.
+- **`placement/part-1.md` 45-62**: all of it is in `rust/parked/CLAUDE.md`, the stages never written in Rust named as such.
+- **Two research pages still name `docs/guidance/engine/placement.md`**, `0029-farmhouses-minka.drawing.html` and
+  `0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html`, in a note each. A documentation tree's hand-in takes no `.html`.
+- **Joined to a decision that T43 landed first**, under its name and not the one the row gives: `GAPS_MEASURED_FROM_FOOTPRINTS` is in
+  `CLEARANCE_JUDGED_BY_FOOTPRINT`, `KIND_DECLARES_ITS_OVERLAPS` in `NEW_KIND_NAMES_ITS_KEEPOUTS`, `ROOM_BEFORE_PACKING` in
+  `ROOM_GIVEN_BEFORE_PACKING`. Of `LEGACY_MAPS_FROZEN`'s rows, `pool.md` 70-79 is in `NEW_RULE_LANDS_IN_GENERATOR`; of
+  `PLACEMENT_STAGE_ORDER`'s, houses before lanes is in `HOMESTEADS_PLACED_BEFORE_LANES`.
+- **The GM's words of `placement/part-3.md` 47** are in `rulings-2026-10-25.md`.
 
 ## How the coverage was checked
 

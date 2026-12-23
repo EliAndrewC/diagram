@@ -1,0 +1,26 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [],
+  "named_by": [
+    "docs/guidance/engine/performance.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/CLAUDE.md",
+      "name": "docs/process/performance-checklist.md"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "specs/435-speed-aims-at-time/request.md"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
+      "name": "docs/process/performance-checklist.md"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/results/2026-12-23T18-22-17Z/commands.txt",
+      "name": "docs/settings/work-budget.json"
+    }
+  ],
+  "rules": []
+}

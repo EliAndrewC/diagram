@@ -1,0 +1,19 @@
+{
+ "captured": "2026-12-23T11:54:21+00:00",
+ "final_url": "https://dl.ndl.go.jp/pid/897692/1/58",
+ "first": "91/91d7d7c200b0/20261223T115418Z",
+ "gm_copies": [],
+ "keys": [
+  "koji-ruien-897692-ndl"
+ ],
+ "notes": [
+  "0480-what-happened-in-japan-when-a-debtor-could-not-pay.notes.html",
+  "0482-how-long-did-a-person-serve-against-a-debt-in-japan.notes.html"
+ ],
+ "outcome": "archived",
+ "path": "91/91d7d7c200b0/20261223T115418Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",
+ "url": "https://dl.ndl.go.jp/pid/897692/1/58"
+}

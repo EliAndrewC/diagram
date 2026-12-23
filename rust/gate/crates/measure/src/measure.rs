@@ -25,6 +25,7 @@ pub use l7r_gate_measure_session::measure::{
 };
 // The reports of task and gate time, and the sampler, are a crate of their own too, so that no one crate's test build passes 1 GB
 // of compiler memory.
+use l7r_gate_core::measure::time_kind;
 pub use l7r_gate_measure_time::measure::{
     events, feature_report, figures, lean, prompt_head, regressions, sampler, spent, task_phases,
     task_time, usage_log, where_time,
@@ -35,6 +36,10 @@ pub use l7r_gate_trials::measure::*;
 
 // `l7r-gate measure ...`.
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
+    time_kind::headed(args, false, report(args, root))
+}
+
+fn report(args: &[String], root: &Path) -> crate::Reply {
     let rest = args.get(1..).unwrap_or(&[]);
     match args.first().map(String::as_str) {
         Some("figures") => figures::cli(rest, root),
@@ -133,7 +138,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         ),
         _ => reply(
             String::new(),
-            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | task-time-turns-and-tokens | compare | tier-counts | handover | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | docs-audit | reads | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | fixup-prewarm | audit | spec\n"
+            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | work-budget-review | push-check-times | model-trial | depiction-replay | feature-report | task-time | task-time-turns-and-tokens | compare | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | docs-audit | reads | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | fixup-prewarm | audit | spec\n"
                 .to_owned(),
             2,
         ),
@@ -159,6 +164,20 @@ fn a_week_ago() -> String {
 #[cfg(test)]
 mod tests {
     use super::{cli, json_files, median};
+
+    // A report added here says which of its minutes block, or that it states none.
+    #[test]
+    fn each_subcommand_says_which_of_its_minutes_block_or_states_none() {
+        use super::time_kind::{NO_TIME, REPORTS};
+        let usage = cli(&[], &crate::checks::scratch("measure-kinds")).stderr;
+        let listed = usage.trim().trim_start_matches("usage: l7r-gate measure ");
+        let timed = |c: &str| REPORTS.iter().any(|(n, _)| n.split(' ').next() == Some(c));
+        for c in listed.split(" | ") {
+            // `sampler` is in both: its report states time, its other words none
+            assert!(timed(c) != NO_TIME.contains(&c) || c == "sampler", "{c}");
+        }
+        assert!(NO_TIME.iter().all(|c| listed.split(" | ").any(|l| l == *c)));
+    }
 
     #[test]
     fn the_door_says_how_to_use_it_and_the_helpers_hold() {
