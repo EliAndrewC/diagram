@@ -25175,5 +25175,130 @@
   "variants": [
    "renyin"
   ]
+ },
+ "matsutake": {
+  "def": "A prized wild mushroom of Japan that grows in pine woods and is gathered in autumn.",
+  "variants": [
+   "matsutake"
+  ]
+ },
+ "corner beam": {
+  "def": "In a Chinese timber building, the heavy timber that runs out diagonally to a corner of the roof, where two slopes meet, and carries the eaves there.",
+  "variants": [
+   "corner beam",
+   "corner beams"
+  ]
+ },
+ "hasp": {
+  "def": "A metal strap or ring on a door, gate or lid that fits over a staple, a metal loop fixed to the frame; a lock passed through the staple then holds it shut.",
+  "variants": [
+   "hasp",
+   "hasps"
+  ]
+ },
+ "pin-and-socket hinge": {
+  "def": "A hinge in two parts, an upright pin on one and a socket on the other that fits over the pin and turns on it.",
+  "variants": [
+   "pin-and-socket hinge",
+   "pin-and-socket hinges"
+  ]
+ },
+ "tangs": {
+  "def": "The spikes or tongues of metal fittings, driven or set into the wood to hold the fittings in place.",
+  "variants": [
+   "tangs"
+  ]
+ },
+ "hahaki": {
+  "def": "A metal collar or fitting; in a Kyoto temple's account of 1356, the metalwork that went with the locks of its gates.",
+  "variants": [
+   "hahaki"
+  ]
+ },
+ "kuginuki": {
+  "def": "A kind of barred gate, named among the gates of a Kyoto temple that were given locks in 1356.",
+  "variants": [
+   "kuginuki"
+  ]
+ },
+ "Myobudani": {
+  "def": "A place at Fushimi Inari, the great shrine just south of Kyoto, with an offering box and a house for offerings whose locks the shrine's accounts often record.",
+  "variants": [
+   "Myobudani",
+   "Myobu"
+  ]
+ },
+ "Myobudo": {
+  "def": "A place at Fushimi Inari, the great shrine just south of Kyoto, named in its accounts of 1787 for the lock of its offering box.",
+  "variants": [
+   "Myobudo"
+  ]
+ },
+ "Koei": {
+  "def": "A Japanese era name of the 14th century; Koei 4 is the year 1345.",
+  "variants": [
+   "Koei"
+  ]
+ },
+ "Enbun": {
+  "def": "A Japanese era name of the 14th century; its first year is 1356.",
+  "variants": [
+   "Enbun"
+  ]
+ },
+ "awl": {
+  "def": "A pointed hand tool for piercing holes, as in paper, leather or cloth.",
+  "variants": [
+   "awl",
+   "awls"
+  ]
+ },
+ "blind stitching": {
+  "def": "Sewing in which the stitches are hidden, so that the thread does not show on the outside of the cloth.",
+  "variants": [
+   "blind stitching",
+   "blind stitch",
+   "blind-stitch"
+  ]
+ },
+ "Cochinchina": {
+  "def": "The name European traders and missionaries of the 1600s gave to the southern of the two Vietnamese states of the time, in what is now central Vietnam.",
+  "variants": [
+   "Cochinchina",
+   "Cochin-China",
+   "Cochin China"
+  ]
+ },
+ "boiler": {
+  "def": "A metal vessel for boiling rice or water over a fire. Japanese price lists enter it apart from the cooking pot, and at a higher price for the same size.",
+  "variants": [
+   "boiler",
+   "rice boiler",
+   "tea boiler"
+  ]
+ },
+ "tinker": {
+  "def": "A mender of metal pots, kettles and pans, who often filled a crack or hole with melted scrap metal. Some traveled with their tools and others kept a shop. To tinker a pot is to mend it this way.",
+  "variants": [
+   "tinker",
+   "tinkers",
+   "tinker's",
+   "tinkering",
+   "tinkered"
+  ]
+ },
+ "si": {
+  "def": "A Chinese unit of account for silver, a hundred-thousandth of a tael (a tenth of a hao).",
+  "variants": [
+   "si"
+  ],
+  "cased": true
+ },
+ "shell-bent nail": {
+  "def": "A large square iron nail with its head bent at a right angle (kaiorekugi), used to join heavy planks.",
+  "variants": [
+   "shell-bent nail",
+   "shell-bent nails"
+  ]
  }
 }
