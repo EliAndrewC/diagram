@@ -5924,6 +5924,8 @@ suzaku-oji	Suzaku-oji
 suzaku-ōji	Suzaku-oji
 suzhou	Suzhou
 suzhou basket	bare-bones basket
+swallow's nest	swallow's nest
+swallow's nests	swallow's nest
 sward	sward
 swatow	Swatow
 sweep well	well-sweep
