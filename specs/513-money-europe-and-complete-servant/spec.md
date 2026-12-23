@@ -108,6 +108,7 @@ In its own parts, under the 20,000-byte md-size bar:
 - 2026-12-23, round 1: CHANGES REQUIRED, 2 items (the still-room's figures taken last and recorded in full, not by representative rows;
   "no figure there" struck as a reason to leave an item out, a term without a number recorded and a missing figure SILENT), applied, with
   its two asides.
+- 2026-12-23, round 2: FAITHFUL.
 
 ## Assumptions
 
