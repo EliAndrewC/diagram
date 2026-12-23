@@ -457,6 +457,10 @@ tools_may() {
 # coordinator trees stand detached
 tools_builder_tree() { case $(git -C "$1" symbolic-ref -q --short HEAD 2>/dev/null) in task/*) return 0 ;; esac; return 1; }
 
+# tools_check_tree <tree>: true where <tree> is the correctness tier's, whose HEAD is a promotion's snapshot (the layout's `check` role
+# tree; TOOLS_COMMON as `tools_clone_of` read it)
+tools_check_tree() { [ -n "$TOOLS_COMMON" ] && [ "$1" = "${TOOLS_COMMON%/.git}/.worktrees/check" ]; }
+
 # tools_beside_kept <tree> <name> <stamp> <own path>...: TOOLS_BIN, the <name> of the kept build `tools_beside` matched before, true while that build
 # stands, the tree's HEAD is the one matched and no <own path> is newer than the stamp: one `git rev-parse` and one `find` a call;
 # TOOLS_OLDER as `tools_beside` set it (the stamp's third line).
@@ -472,12 +476,15 @@ tools_beside_kept() {
 
 # tools_beside <tree> <name> <stamp> <own path>... -- <built-on path>...: TOOLS_BIN, the kept <name> of the commit a BUILDER'S
 # tree stands on, where the tree edited only crates the command builds on (489 T66, T65; ruling `ask:t65-t66-kept-tool-build`,
-# 2026-12-19). Its <own path>s - for l7r-rust the rustc, core and tree crates, for a paperwork command `tools_paperwork`'s, and for both
+# 2026-12-19). Its <own path>s - for l7r-rust the rustc, rustc_base, core and tree crates, for a paperwork command `tools_paperwork`'s, and for both
 # the workspace's files, the program's own flags and versions - are HEAD's,
 # uncommitted and untracked files included; HEAD is a commit of develop or of staging; and a kept build's commit holds HEAD's <own path>s and
 # <built-on path>s alike. WHY: 56 builds, 2,871 s and 2,496 s of slot wait in 18.3 h, of a program whose checks compile the edit anyway
-# (`docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md`, row E; the paperwork commands row D, 33 builds, 2,879 s). A BUILDER'S TREE ALONE, read from its `task/` branch:
-# the check and lane trees stand detached, so what promotes or lands a hand-in is judged by the build of the tree that holds it. l7r-rust's
+# (`docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md`, row E; the paperwork commands row D, 33 builds, 2,879 s). A BUILDER'S TREE, read from its `task/` branch,
+# and THE CHECK TREE FOR l7r-rust ALONE (516 T54, `docs/process/audits/build-slot/part-7.md`): 23 of 40 promotions that waited for tools or
+# built them, 90 min in two days, had changed none of its own crates. Its snapshot may stand off both branches (a change taken out), so
+# that is not asked of it: a kept build's own paths are held to HEAD's either way. Every other command there, and the lane's tree, run
+# the build of the tree that holds the hand-in. l7r-rust's
 # stamp is named `.tools-same.*`, so `tools_prune` keeps the build it names; a paperwork command's `.tools-closure.*`, one a crate, pins none.
 # AN OLDER DEVELOP BUILD OF THE SAME OWN CODE (499 T78): where no kept build holds HEAD's built-on paths too, the newest kept build of
 # a commit HEAD descends from whose <own path>s equal HEAD's runs, and TOOLS_OLDER says so for the launcher's line. WHY: of 29 builds
@@ -495,14 +502,15 @@ tools_beside_kept() {
 # `kept_why`, which `make tool-builds` classes by. WHY: 25 of 2026-12-19/20's 33 such builds (D 9, 1,529 s; E 16, 2,063 s) built
 # though the build log held a kept build of their HEAD among the newest 8, and no log said which of these asks had failed.
 tools_beside() {
-  local tree=$1 name=$2 stamp=$3 own=() sha head
+  local tree=$1 name=$2 stamp=$3 own=() sha head check=
   shift 3
   while [ "$1" != -- ]; do own+=("$1"); shift; done
   shift
   TOOLS_BIN= TOOLS_OLDER= TOOLS_BESIDE_WHY="no task branch"
-  tools_builder_tree "$tree" || return 1
+  [ "$name" = l7r-rust ] && tools_check_tree "$tree" && check=1
+  [ -n "$check" ] || tools_builder_tree "$tree" || return 1
   TOOLS_BESIDE_WHY="HEAD off develop and staging"
-  head=$(git -C "$tree" rev-parse HEAD 2>/dev/null) && { git -C "$tree" merge-base --is-ancestor HEAD refs/heads/develop 2>/dev/null \
+  head=$(git -C "$tree" rev-parse HEAD 2>/dev/null) && { [ -n "$check" ] || git -C "$tree" merge-base --is-ancestor HEAD refs/heads/develop 2>/dev/null \
     || git -C "$tree" merge-base --is-ancestor HEAD refs/heads/staging 2>/dev/null; } || return 1
   # the stamp's time is taken BEFORE the compare, so an edit made during it is newer than the stamp
   TOOLS_BESIDE_WHY="stamp unwritable"

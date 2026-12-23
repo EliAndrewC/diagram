@@ -33,7 +33,7 @@ while IFS=: read -r _ _ uid _ _ home _; do [ "$uid" = "$UID" ] && { real=$home; 
 TARGET=${L7R_GATE_TARGET:-$real/.cache/l7r-cargo-target/${TREE##*/}}
 # THE TOOL PROFILE (T95): incremental release, `[profile.tool]` in rust/Cargo.toml, shared with l7r-rust and l7r-guard, into `tool/`
 BIN="$TARGET/tool/l7r-gate"
-# THE RUST CHECKS ARE THEIR OWN PROGRAM (feature 449 T93): `rust <cmd>` runs `l7r-rust`, built from crates/{core,tree,rustc} alone, so an
+# THE RUST CHECKS ARE THEIR OWN PROGRAM (feature 449 T93): `rust <cmd>` runs `l7r-rust`, built from crates/{core,tree,rustc,rustc_base} alone, so an
 # edit of claims (say) no longer rebuilds the release `l7r-gate` before `make rust-test` runs a test - 9.4 s of a claims edit's 15.5 s, 40 s
 # of a core edit's 49 s (T92's after-figures, observed 2026-11-11).
 PKG=(-p l7r_gate)
@@ -42,7 +42,8 @@ SOURCES=("$TREE"/rust/gate)
 GUARD_SRC=("$TREE"/rust/guard)
 if [ "${1:-}" = rust ]; then
   shift; BIN="$TARGET/tool/l7r-rust"; PKG=(-p l7r_gate_rustc --bin l7r-rust)
-  SOURCES=("$TREE"/rust/gate/crates/core "$TREE"/rust/gate/crates/tree "$TREE"/rust/gate/crates/rustc)
+  # rustc_base beside rustc, which it was cut out of (501 T98): unnamed here, a tree that edited it alone ran a kept build without the edit
+  SOURCES=("$TREE"/rust/gate/crates/core "$TREE"/rust/gate/crates/tree "$TREE"/rust/gate/crates/rustc "$TREE"/rust/gate/crates/rustc_base)
 fi
 # THE BROWSER IS ITS OWN PROGRAM (feature 449 T146, `ask:449-phase4-slices` Q4): `browser <cmd>` runs `l7r-browser`, the one crate that
 # drives Chromium (`rust/browser/`), built alone from its own sources and the Chromium pin; neither `l7r-gate` nor `l7r-guard` depends
@@ -423,7 +424,9 @@ elif stale || { [ -n "$PREWARM" ] && [ -e "$BIN.served" ]; }; then
       # a tree standing at develop or at staging, its tools unedited, waits for that branch's shared build where it is not made yet
       # (489 T67, 495 T36); a hook's query waits for none (489 T01, below). The last look is for a build made since the first, whose
       # making neither wait finds owed any more (489 T66)
-      joined() { { tools_develop_wait "$TOOLS_CLONE" "$TREE" "${from[@]}" && same; } || { tools_staging_wait "$TOOLS_CLONE" "$TREE" "${from[@]}" && same; } || same; }
+      # A PROMOTION'S l7r-rust WAITS FOR NO SHARED BUILD OF STAGING'S (516 T54): its snapshot changed that program's own crates, or
+      # `tools_beside` had answered, and it builds at once
+      joined() { { tools_develop_wait "$TOOLS_CLONE" "$TREE" "${from[@]}" && same; } || { { [ "$SHARED" != l7r-rust ] || ! tools_check_tree "$TREE"; } && tools_staging_wait "$TOOLS_CLONE" "$TREE" "${from[@]}" && same; } || same; }
       # A BUILDER'S EDIT OF A CRATE l7r-rust ONLY BUILDS ON (489 T66, `tools_beside`): its develop commit's kept l7r-rust runs, and one
       # line says whose build judges - said once a make where the recipe sets `L7R_GATE_KEPT_SAID`, and handed to the program, which
       # repeats it under a refusal (`rust/gate/crates/core/src/own_tool.rs`). `L7R_GATE_OWN_BUILD=1` builds and runs the tree's own. A
