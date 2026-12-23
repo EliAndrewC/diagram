@@ -69,3 +69,43 @@ I think, based on my observations, is that you will see a problem that is, in fa
 > actually does need to be thrown away. And that will happen occasionally, but I think the waste from that is more than made up for by
 > the efficiency of running it in parallel, because that usually doesn't happen, right? I mean, I just want to make sure that we're on
 > the same page about what I'm talking about and what benefit we think we're gonna get, et cetera.
+
+## 2026-12-23: replaying the changes a bug slipped through, to try a review's prompts (RN-244)
+
+> Hmm. So, I don't think we need to make that change now. I mean, I was kind of just saying the types of things I thought it was
+> already doing, not things that I think it should do per se. I know that we have had the plan reviewers like kind of catch that sort
+> of thing, just basically because of my words or whatever kind of implying them. But, I guess that is a good question. I don't think
+> we need to make that change right now, but I think an open question that we should hand off to the process reviewer is kind of doing
+> a measurement of like, hey, when we find that there are bugs or follow-up tasks that we realize later could have been caught by our
+> plan reviewer kind of asking more questions up front, like, "Hey, are we sure that this is all of the places that need to be
+> modified?" Or like, "Are there other places in the code that we need to make sure to look at where we might need to also do
+> something in order to not have an integration bug slip through or an edge case not be handled or whatever?" Like, basically, when we
+> find those sorts of bugs, how many of them do we think would have been caught by that kind of upfront plan review? And then we could
+> even maybe run a trial and then see how many of them go away if we make that change. Or, I mean, I think like a really interesting
+> type of trial that we could potentially do is literally like if we're aware of bugs that have slipped through that are in this
+> category. And actually, come to think of it, this is a really interesting type of test for us to do about process changes when it
+> comes to adversarial reviewers. I know I'm rambling, but this actually seems like a good idea that I want to get out, so please bear
+> with me. We are able to look at our Git history and then find out kind of like here are examples of changes where something slipped
+> through. You know, there was a bug because we changed the code in some places but not others, for example or there was an edge case
+> that we didn't consider. So, we have the ability actually to create like a Git work tree that has that exact like kind of point in
+> time where the bug was introduced, checked out kind of where that builder was working. And then so we can reproduce the exact
+> circumstances where the bug slipped through, and then we could run like three trials in three different copies of that work tree
+> where we ask a new version of the plan reviewer, "Hey are there any edge cases or whatever?" And then see whether different versions
+> of these prompts and checklists will tend to catch the problem or not. And we can also not only look at that, we can look at how
+> much time they take and how many tokens they burn. And then that kind of thing allows us to then say, "Okay, great. Here are the
+> prompts that efficiently find a larger percentage of these problems in advance," and then improve our ratio of tasks closed to new
+> bugs open by kind of making the tooling more brittle or whatever. And we can do this not only on like one specific test. We can do
+> that on a sampling. You know, we could identify five of them or 20 or whatever number we think gives us a good sample, or you know,
+> maybe three from each of several different categories or something. You know what I mean? And I think that's the kind of thing that
+> I don't want to do that right now because we're in the middle of a bunch of other stuff. But our process reviewer should probably
+> have a process for doing that. Like, that should be part of the kind of way that it considers whether to make this kind of change.
+> And then obviously after it makes the change, it can see how well it seems to be working into the future. But like, that feels like
+> something that might be a good idea. Now, we have to be careful because if you go too far back in time, then your new prompt might
+> not apply. Like, it might not be applicable. So, for example, we still haven't finished our process decision rewrite, and I think
+> that once we have all of our process decisions in place with all the rules documented and all of the references to them strewn
+> throughout the code, that is the kind of thing that is meant to be load-bearing in terms of understanding what things need to be
+> updated, right? So, if we were to look at changes that were older than that, then those will not be necessarily comparable, and they
+> might not respond to the same prompts. Like, prompts and checklists that are effective under the new regime might not be valid under
+> the old one and vice versa. So, I think that with that in mind, we should hand this idea off to the process reviewer and make sure
+> that the process reviewer notes encompass it so that it can implement this kind of thing in the future. But not only do we not want
+> to spend the time on it now, I don't think that the project is in a state where it makes sense to do it now. Sound good?
