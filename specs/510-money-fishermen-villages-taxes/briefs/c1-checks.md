@@ -20,3 +20,16 @@ Round 2 and what followed, 2026-12-23.
 - record-format: 0437 and 0439 nothing, 0438 1 and 0440 2 VOCABULARY, applied.
 - source-applicability: `kotobank-fudo-chushinan` APPLICABLE-WITH-LIMITS, 1 limit added, its period tag corrected.
 - round-arbiter: ACCEPT on round 3 of source-reader 0437 and 0440, quote-check 0437, record-format 0437 and 0440, translation-check 0440; CONTINUE on translation-check 0437 (run). An arbiter this session sent also ruled four triggers of features 504 and 511 in the same batch, since the recorder takes only a batch.
+- source-applicability on `suo-fudoki-ndl-2560847`, second round: 1 limit MISSING, applied (Iwaishima is a farming island, 13 fishers' houses of 269; one of its levies is dated autumn and winter 1842, so that return is no earlier than late 1842).
+- round-arbiter, `ask:510-c1-closing-read`: ACCEPT, no further read for the notes changed after their last round, quote-check 0440's one gloss among them; the 22 units left were answered with that ruling as the reason. So no agent has compared the page's support with the new passages of 0437's `ushima-shellfish`, `survey-year` and `ushima-balance`; this session read each on its frame or saved page, and translation-check read their translations.
+
+FOR THE MERGE:
+- The handoff's lines of S1 and S1b stand, as they are there.
+- `l7r/diagram/interactive/assets/glossary/23980-Ise.json` (held by `pages10`): its definition is the shrines alone, and 0438 and 0440 mean the province. Its words "The great shrines at Ise, which travelers" become "An old province of Japan on the Pacific coast southeast of Kyoto, now part of Mie prefecture; also the great shrines there, which travelers".
+- `guangdong-xinyu-22` was edited both here (S1b, one clause of "Used for") and in `pages11`: keep both.
+- `docs/records/review-ledger/2026-12-65.md` conflicts in the coordinator's tree, as two arbiters reported; the first two batches of today's rulings (features 504, 510 and 511) had not reached staging for it when they ended.
+
+FOR A CORRECTION TASK:
+- As the handoff has it; none added.
+
+STILL OWED: archive searches KEY=510a-1 to 510a-4 (staging's HOLD line read ON at this session's start), on which every SILENT and NOT ATTESTED of 0437-0440 is PROVISIONAL, with the comments of `fishing-income-absence`, `choshu-day-wage-absence` and `fishing-women-absence` to update; a source for income by trade in this same survey, found by a check and not read here (Goto Yoshiko 1990, https://petit.lib.yamaguchi-u.ac.jp/25498/files/156908, and a review of Akimoto's book giving mean yearly incomes of 798 me for fishing and 595 me for day labor, https://econ-review.ier.hit-u.ac.jp/wp-content/uploads/files/1991/keizaikenkyu4001076.pdf), which bears on 0437's main question; Tanimoto's 2015 annotated translation of Iwaishima's return (https://ypir.lib.yamaguchi-u.ac.jp/tt/543/files/141349), which could settle the unread boat-cost character; `make page-check` for the 23 new glossary terms; the review ledger's rows for this session's checks.
