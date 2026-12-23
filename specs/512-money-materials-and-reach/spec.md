@@ -110,7 +110,8 @@ In its own parts, under the 20,000-byte md-size bar:
 
 ## Review history
 
-- none yet.
+- 2026-12-23, round 1: CHANGES REQUIRED, 2 items (the setting's own lines left out; the bar on subtracting prices), applied, with its two
+  asides.
 
 ## Assumptions
 
