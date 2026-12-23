@@ -1,4 +1,5 @@
-// The decider over a scratch tree and a pool tree of the develop branch layout, the attempts written in process to the pool tree's log (feature 449 T145; `tests/hooks/test-blocked-fetch-hooks.sh`, replayed through the shim, runs the binary).
+// The guard over a scratch tree and a pool tree of the develop branch layout, the attempts written in process to the pool tree's
+// log; `tests/hooks/test-blocked-fetch-hooks.sh` runs the binary.
 
 use std::path::{Path, PathBuf};
 
@@ -15,9 +16,9 @@ const LIST: &str = r#"{"domains": [{"domain": "Bad.Example.", "reason": "machine
 // The pool tree a session works in, whose attempts log the guard writes.
 const B1: &str = "main/.worktrees/b1";
 
-// The guard's tree `tree/` holding the list, and the develop branch layout from the files alone (463 T014): a main checkout
-// `main/` whose `.git` is the one registry, the coordinator's entry first, and two trees under `.worktrees/` - `coordinator` and
-// `b1` ([`B1`]), whose attempts log starts with `log`. Returns `b1`'s path as a `cwd`.
+// The guard's tree `tree/` holding the list, and the develop branch layout made of files alone: a main checkout `main/` whose
+// `.git` is the one registry, the coordinator's entry first, and two trees under `.worktrees/`, `coordinator` and `b1` ([`B1`]),
+// whose attempts log starts with `log`. Returns the directory and `b1`'s path as a `cwd`.
 fn world(tag: &str, log: &str) -> (l7r_base::tempdir::Held<PathBuf>, String) {
     l7r_base::log::quiet();
     let d = l7r_base::tempdir::TempDir::new(&format!("guard-fetch-{tag}"));
@@ -43,8 +44,8 @@ fn world(tag: &str, log: &str) -> (l7r_base::tempdir::Held<PathBuf>, String) {
     (keep.hold(d), tree)
 }
 
-// A worktree at `tree` of the repository whose common directory is `common`, as git writes one: its `.git` a FILE naming
-// `common/worktrees/<id>`, whose `commondir` is `../..` (463 T014: in the new layout a tree's `.git` is never a directory).
+// A worktree at `tree` of the repository whose common directory is `common`, as git writes one: its `.git` is a file naming
+// `common/worktrees/<id>`, whose `commondir` is `../..`.
 fn worktree(common: &Path, tree: &Path, id: &str) {
     let gd = common.join("worktrees").join(id);
     std::fs::create_dir_all(&gd).unwrap();
@@ -262,7 +263,7 @@ fn the_small_readers() {
             && call("make -Cdir reserve KEY=x").is_some()
     );
     assert!(call("echo curl").is_none());
-    // feature 451 T02: a fetching target read by the one make detector - a mention is none, a timed run is one
+    // a fetching target is read by the one make detector: a mention is none, a timed run is one
     assert!(call("echo make archive").is_none());
     assert!(call("(timeout 60 make reserve KEY=x) &").is_some());
     let e = event("Bash", &json!({"command": "ls"}), "/");
@@ -281,7 +282,7 @@ fn a_url_tried_many_times_says_its_first_attempt_and_the_command_for_the_rest() 
         "https://a.org/1",
         &[vec![head.clone(), verdict.clone()], tried.clone()].concat(),
     );
-    // 451 T177 (message-check): the notice's head says what an attempt's line holds
+    // the notice's head says what an attempt's line holds
     let shown = head.replace(
         " earlier attempt(s):",
         " earlier attempt(s) (date Q question: outcome - what was sought):",
@@ -301,8 +302,8 @@ fn a_url_tried_many_times_says_its_first_attempt_and_the_command_for_the_rest() 
     assert_eq!(super::attempts_said("https://a.org/1", &[]), "");
 }
 
-// 451 T170: a command fetching several URLs tried before says the first one's attempts and keeps every one's in a file (three
-// URLs, so the cap shortens whatever the temporary tree's path, 485 T125).
+// A command fetching several URLs tried before says the first one's attempts and keeps every one's in a file. Three URLs, so that
+// the cap shortens whatever the temporary tree's path.
 // Asserts GUARD_MESSAGE_TERSE.list_capped.
 #[test]
 fn several_urls_tried_before_say_the_first_and_keep_the_rest() {
@@ -333,7 +334,7 @@ fn several_urls_tried_before_say_the_first_and_keep_the_rest() {
     assert!(said, "{got:?}");
 }
 
-// 451 T170: a URL tried before and archived says both, the archive's pointer on a line of its own after the attempts.
+// A URL tried before and archived says both, the archive's pointer on a line of its own after the attempts.
 // Asserts ARCHIVE_READ_BEFORE_WEB.held_fetch_told.
 #[test]
 fn a_url_tried_before_and_archived_says_its_attempts_then_the_archive() {
@@ -355,8 +356,8 @@ fn a_url_tried_before_and_archived_says_its_attempts_then_the_archive() {
 
 #[test]
 fn a_tree_of_the_layout_is_the_one_a_fetch_is_recorded_in() {
-    // 463 T014 (FR-008): `/diagram/.worktrees/<role>` stands in no `.clones/`; the layout resolver names it a work tree, and the
-    // main checkout, which holds the common directory, stays the mirror nothing is recorded in
+    // a tree under `.worktrees/` stands in no `.clones/`, and the layout resolver names it a work tree; nothing is recorded in the
+    // main checkout, which holds the common directory
     let (d, _) = world("layout", "");
     let main = d.join("main");
     let (coordinator, b1) = (main.join(".worktrees/coordinator"), d.join(B1));
@@ -367,7 +368,7 @@ fn a_tree_of_the_layout_is_the_one_a_fetch_is_recorded_in() {
         Some(coordinator.clone())
     );
     assert_eq!(clone_of(&at(&b1), &d), Some(b1.clone()));
-    // the main checkout is the mirror
+    // nothing is recorded for the main checkout
     assert_eq!(clone_of(&at(&main), &d), None);
     let log = |t: &Path| {
         std::fs::read_to_string(t.join("research/source-attempts.jsonl")).unwrap_or_default()
@@ -378,9 +379,8 @@ fn a_tree_of_the_layout_is_the_one_a_fetch_is_recorded_in() {
     assert!(log(&main).is_empty() && log(&b1).is_empty());
 }
 
-// THE OLD SHAPE'S ONE CASE, kept until `clone_of`'s clones-directory arm goes (476 T101; step 11's R0 removes the
-// resolver's old arm first): in no develop branch layout a clone is a repository under `.clones/`, and the mirror is none - only
-// the old shape reaches it, and it is that arm's only test.
+// The older layout's one case, kept while `clone_of` has its `.clones/` arm, whose only test this is: a clone is a repository under
+// `.clones/`, and the main checkout is none.
 #[test]
 fn in_the_old_shape_a_clone_under_the_clones_directory_is_the_tree() {
     let d = l7r_base::tempdir::TempDir::new("guard-fetch-old");
@@ -399,7 +399,7 @@ fn in_the_old_shape_a_clone_under_the_clones_directory_is_the_tree() {
 // Asserts ARCHIVE_READ_BEFORE_WEB.held_fetch_told.
 #[test]
 fn a_row_that_holds_no_copy_is_not_called_archived() {
-    // 454 T17: the Ng 1980 scan's row said `unreachable` with no path, and the notice still said a copy was archived
+    // a page that could not be reached has a row that says so and names no path: no copy is archived
     let (d, at) = world("arch-none", "");
     let row = |url: &str, body: &str| {
         let uid = sha256::hex(url.as_bytes());
@@ -422,8 +422,8 @@ fn a_row_that_holds_no_copy_is_not_called_archived() {
     assert!(!archived(Path::new(&at), "https://held.org/junk"));
 }
 
-// 485 T125 (GUARD_MESSAGE_TERSE.list_capped, "whole where the cap saves nothing"): several URLs' attempts whose kept file's `cat`
-// line is no shorter than the rest of them are said whole - a cap that does not shorten only hides a URL's attempts.
+// Several URLs' attempts are said whole where the line naming the kept file is no shorter than the rest of them: a cap that does
+// not shorten only hides a URL's attempts.
 // Asserts GUARD_MESSAGE_TERSE.list_capped.
 #[test]
 fn several_urls_whose_cap_saves_nothing_are_said_whole() {

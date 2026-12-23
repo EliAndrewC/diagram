@@ -1,5 +1,5 @@
-// The guard on the suite's shapes (`tests/hooks/test-engine-freeze-hooks.sh`, replayed through the shim, is the verdict); the Python
-// answer is an `sh` stand-in that says yes while `yes` exists.
+// The guard on stand-in files, the gate an `sh` script that says yes while the file `yes` exists;
+// `tests/hooks/test-engine-freeze-hooks.sh` runs the binary.
 
 use std::path::{Path, PathBuf};
 
@@ -61,7 +61,7 @@ impl World {
         .unwrap();
     }
 
-    // A review dispatched to read `tree` (451 T164's prompt: `Review tree: <tree>, a worktree at <commit>`).
+    // A review dispatched to read `tree`, by its prompt's `Review tree: <tree>, a worktree at <commit>`.
     fn reviewing(&self, id: &str, kind: &str, tree: &Path) {
         let prompt = format!(
             "UNIT: u\nClone: {} ... Review tree: {}, a worktree at abc123def4, the bundle's own work on HEAD",
@@ -224,7 +224,7 @@ fn what_is_not_the_guards_business_passes() {
         json!({"tool_name": "NotebookEdit", "tool_input": {"notebook_path": notebook.to_string_lossy()}, "transcript_path": "not-a-transcript"}),
     );
     assert!(no_session.is_empty());
-    l7r_base::env::set("AGENT_STALE_S", "300"); // the test thread's own (feature 451 T32)
+    l7r_base::env::set("AGENT_STALE_S", "300"); // the test thread's own
     let e = Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_name": "Edit", "tool_input": {"file_path": "/tmp/x"}}),
@@ -232,7 +232,7 @@ fn what_is_not_the_guards_business_passes() {
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
-// 451 T175: a review that reads its own review tree holds only an edit inside that tree; one with no tree on record holds every tree.
+// A review that reads its own review tree holds only an edit inside that tree; one with no tree on record holds every tree.
 #[test]
 fn a_review_reading_its_own_tree_holds_that_tree_alone() {
     let w = world("tree");
@@ -328,8 +328,8 @@ fn a_prompt_naming_no_usable_tree_holds_every_tree() {
     );
 }
 
-// 451 T504, RED FIRST: the engine-edit question rides an earlier fresh gate call's proof in the same hook process (an Edit's
-// `preflight` and `edit-route` ask the same launcher): handed `L7R_GATE_FRESH` after an earlier call through it exited 0.
+// The engine-edit question rides on an earlier gate call's proof of freshness in the same hook process, since an edit's other
+// guards ask the same launcher: after a call through it exited 0, the next is handed `L7R_GATE_FRESH`.
 #[test]
 fn the_engine_edit_question_rides_an_earlier_fresh_gate_call() {
     let w = world("fresh");
@@ -347,10 +347,9 @@ fn the_engine_edit_question_rides_an_earlier_fresh_gate_call() {
     assert!(refused(&w.edit(&f), "a map review is still running"));
 }
 
-// 463 T017, the develop branch layout (D2): the main checkout holds the common directory and every tree is
-// `<checkout>/.worktrees/<role>`, the coordinator's named in its registry; a review reading `.worktrees/review` holds that tree
-// alone, and the coordinator's tree stays free. RED FIRST: a `.git` file that names no `gitdir:` resolves to no common directory,
-// so it is no worktree and its review holds every tree; the old `join(".git").exists()` took it for one.
+// The develop branch layout: the main checkout holds the common directory, every tree stands under `.worktrees/`, and the registry
+// names the coordinator's. A review reading `.worktrees/review` holds that tree alone, and the coordinator's stays free. A `.git`
+// file that names no `gitdir:` resolves to no common directory, so its tree is no worktree and its review holds every tree.
 #[test]
 fn in_the_develop_branch_layout_a_review_holds_its_own_worktree_alone() {
     let w = world("layout");
@@ -392,9 +391,9 @@ fn in_the_develop_branch_layout_a_review_holds_its_own_worktree_alone() {
     assert!(held, "{got:?}");
 }
 
-// RED FIRST (477 T303): an agent whose `meta.json` gives a type no map review has - a type a meta never changes - is read once and
-// kept in the session's `engine-freeze-settled`, never read again: the coordinator's 6,203 metas were read and parsed at every Edit
-// (2026-12-09). A review's meta is read every time, finished or not: a finished review may be resumed.
+// An agent whose `meta.json` gives a type no map review has is read once and kept in the session's `engine-freeze-settled`, since a
+// meta's type never changes and a long session has thousands. A review's meta is read every time, finished or not: a finished
+// review may be resumed.
 #[test]
 fn a_settled_agent_s_meta_is_read_once() {
     let w = world("settled");

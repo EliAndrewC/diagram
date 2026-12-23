@@ -1,13 +1,8 @@
 // PROCESS: `EXPENSIVE_RUN_NOT_REPEATED`
-// `measure-hooks` (features 146, 162, 328; ported from the shell of the same name, feature 449 T008): THE EXPENSIVE
-// MEASUREMENT IS BATCHED. A second `make done FULL=1` in a row with no engine edit and no commit between is
-// refused once; a full gate within three hours of a green one is refused once (a run after a red gate is fixing what it found).
-// `MEASURE_OK` with a reason stands it aside. The refusals' words are the shell's;
-// the reasons behind each rule stand in its comments, kept in git history.
 //
-// Plan T008's decisions: (a) the sanitized command and the last full gate are read in-process, and `l7r-gate measure gatecost`'s median, for
-// the first measurement's reminder, is asked by path; (b) the `git commit` reset reads the command as the shell's greedy `sed` did,
-// its verdict kept; (c) `status` prints the count, as it did.
+// `measure-hooks`: the expensive measurement is batched. A second `make done FULL=1` in a row with no engine edit and no commit
+// between is refused once. A full gate within three hours of a green one is refused once too, unless a gate has gone red since:
+// that run checks the fix. `MEASURE_OK` with a reason stands the guard aside.
 
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -24,7 +19,7 @@ use l7r_hooks::protocol::{Answer, Event, Guard};
 
 // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls
 // A make call that only prints its recipes: `-n` alone or in a cluster (`-sn`), `--dry-run`, `--just-print` or `--recon`, anywhere
-// among its words (`make -C /diagram -n done`; it read `make -n` and `make --dry-run` alone before 467 T03).
+// among its words (`make -C <tree> -n done`).
 static DRY_RUN: std::sync::LazyLock<fancy_regex::Regex> = std::sync::LazyLock::new(|| {
     l7r_base::regex::build(
         r"\bmake\b[^;&|\n]*?\s(?:-[a-zA-Z]*n|--dry-run|--just-print|--recon)(?=\s|$)",
@@ -32,7 +27,6 @@ static DRY_RUN: std::sync::LazyLock<fancy_regex::Regex> = std::sync::LazyLock::n
     .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-// The guard.
 pub const GUARD: Guard = Guard {
     name: "measure-hooks",
     events: &["PreToolUse", "status"],
@@ -146,8 +140,7 @@ pub(crate) fn judge(event: &Event, session: &Session, s: &Seams) -> Vec<Answer> 
         .unwrap_or_else(|| cmd.to_owned());
     let has = |a: &str| scan.contains(a);
     // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls
-    // the gate is a `make done` the command RUNS (467 T03: a comment naming it and `make done-precheck` were read as one, `make
-    // --no-print-directory done` was not), a dry run of it none
+    // the gate is a `make done` the command runs, not one a comment names nor `make done-precheck`; a dry run of it is none
     let gate = l7r_base::make::invoked(cmd).iter().any(|t| t == "done");
     if !DRY_RUN.is_match(&scan).unwrap_or(false) && gate {
         if let Some(refused) = cadence(event, s, &log) {
@@ -161,8 +154,8 @@ pub(crate) fn judge(event: &Event, session: &Session, s: &Seams) -> Vec<Answer> 
     Vec::new()
 }
 
-// The command as the shell's greedy `sed` read it (T008 decision (b)): from the input's last `"command"` key to its last quote, so
-// a later field's words are read with it - the `git commit` reset's one reader, kept so its verdict is the shell's (FR-002).
+// The command, read from the input's last `"command"` key to the input's last quote. Every later field is read with it, so a `git
+// commit` named in a call's description resets the streak too. That reset is its one reader.
 fn greedy_command(input: &Value) -> String {
     let raw = input.to_string().replace('\n', " ");
     let Some(key) = raw.rfind("\"command\"") else {
@@ -179,7 +172,7 @@ fn greedy_command(input: &Value) -> String {
         .map_or_else(String::new, |end| body[..end].to_owned())
 }
 
-// The last full gate's end, result and record, in the run records' store of the tree the hook stands in (its clone's, 462 T595).
+// The last full gate's end, result and record, from the store of run records that `root`'s clone shares among its trees.
 fn last_gate(root: &Path) -> Option<(i64, String, String)> {
     let months = std::fs::read_dir(l7r_records::records::log_dir(
         root,
@@ -205,7 +198,7 @@ fn last_gate(root: &Path) -> Option<(i64, String, String)> {
             continue;
         };
         if p.extension().is_some_and(|x| x == "json") && target == "done" {
-            // the record's seconds, as a number or a numeral (the shell's `float(r.get("seconds") or 0)`)
+            // the record's seconds, a number or a numeral
             let secs = r
                 .get("seconds")
                 .and_then(|v| {
@@ -274,7 +267,7 @@ fn tree_of(cwd: &Path) -> (PathBuf, PathBuf) {
 }
 
 // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence
-// A full gate within the cadence of a green one, refused once a green run (feature 328, the GM 2026-10-08).
+// A full gate within the cadence of a green one, refused once a green run.
 fn cadence(event: &Event, s: &Seams, log: &dyn Fn(&str, &str)) -> Option<Answer> {
     let cwd = Some(field(&event.input, "cwd"))
         .filter(|c| !c.is_empty())

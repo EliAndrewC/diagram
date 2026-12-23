@@ -1,8 +1,9 @@
-// `blocked-fetch-hooks` (feature 312, FR-002, FR-017, FR-018; ported from the shell of the same name and `lib/hm_fetch.py`, feature 449 T039): A
-// BLOCKED DOMAIN IS NEVER FETCHED (the GM, 2026-10-02: *"if we can literally block ourselves from even checking Grokopedia, that's good"*). The
-// Python routes ask `record/blocked.py`; this covers what Python never sees - an agent's `WebFetch`, a shell fetch, a make fetch target before it
-// starts. Every other `WebFetch` or shell fetch is an attempt on the clone's log, and the URL's earlier attempts come back as context. A mention is
-// not a fetch. There is no escape, deliberately: a domain leaves the list only by the GM's edit of `research/blocked-domains.json`.
+// `blocked-fetch-hooks`: a blocked domain is never fetched. The record's own commands ask the same list; this covers what they
+// never see: an agent's `WebFetch`, a shell fetch, and a make fetch target before it starts. Every other `WebFetch` or shell fetch
+// is written to the clone's log as an attempt, and the URL's earlier attempts come back as context. A mention of a domain is not a
+// fetch.
+//
+// There is no escape, on purpose: a domain leaves the list only by the GM's edit of `research/blocked-domains.json`.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -23,7 +24,6 @@ use l7r_check_rounds::checks;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_records::attempts;
 
-// The guard.
 pub const GUARD: Guard = Guard {
     name: "blocked-fetch-hooks",
     events: &["PreToolUse"],
@@ -31,7 +31,7 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-// CONVENTION: how much of what was sought an attempt keeps (`SOUGHT_CHARS`).
+// CONVENTION: how many characters of what was sought an attempt keeps.
 const SOUGHT_CHARS: usize = 300;
 
 fn re(pattern: &str) -> Regex {
@@ -41,7 +41,8 @@ fn re(pattern: &str) -> Regex {
 static FETCHER: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?:^|[\s;&|(`$])(?:curl|wget|lynx|w3m|xh|https?)\s|python3?\s+-m\s+urllib")
 });
-// The make targets that fetch, read by the one make detector (feature 451 D1 - its own pattern took `echo make archive` for one).
+// The make targets that fetch, looked for among the targets `l7r_base::make::invoked` reads: a pattern over the text would take
+// `echo make archive` for a run.
 const MAKE_FETCH: [&str; 6] = [
     "source-pages",
     "archive",
@@ -62,8 +63,8 @@ pub(crate) struct Ctx {
     pub(crate) tree: PathBuf,
 }
 
-// The list: a missing file is an empty list, and a list that cannot be trusted is None (the loader's refusal, under which every fetch
-// passed) - the record's one reader, `l7r_base::blocked` (feature 449 T144).
+// The list, through the one reader the record's commands share. A missing file is an empty list. A list that cannot be trusted is
+// None, and every fetch then passes here; the record's commands are the ones that refuse on it.
 fn rules(tree: &Path) -> Option<Vec<Rule>> {
     domains(&tree.join("research")).ok()
 }
@@ -138,9 +139,9 @@ fn fetch_of(event: &Event) -> Option<Fetch> {
     })
 }
 
-// The session clone a command runs in; None for the mirror and anything outside a clone. In the new layout (the resolver's
-// [`Shape::Layout`], 463 T014) the clone is the work tree `cwd` stands in - `/diagram/.worktrees/<role>`, its `.git` a file - and
-// the main checkout, which holds the common directory, is the mirror; today's shape keeps its `.clones/` rule.
+// The session clone a command runs in; None for the main checkout, where nothing is recorded, and for anything outside a clone. In
+// the develop branch layout ([`Shape::Layout`]) the clone is the work tree `cwd` stands in, and the main checkout is the one that
+// holds the common directory. In the older layout a clone is a repository under `.clones/`.
 fn clone_of(cwd: &str, here: &Path) -> Option<PathBuf> {
     let p = realpath(&here.join(cwd));
     if let Some(layout) = Layout::of(&p).filter(|l| l.shape() == Shape::Layout) {
@@ -161,9 +162,8 @@ fn clone_of(cwd: &str, here: &Path) -> Option<PathBuf> {
         .map(Path::to_path_buf)
 }
 
-// Whether the source archive holds a COPY of the URL: its row, by the archive's own id (`l7r_base::cited_url`, feature 449 T144: this
-// restatement had dropped `hm_fetch.archived`'s unescaping), names a capture's path or a GM's copy. A row alone is no copy (454 T17:
-// the Ng 1980 scan's row said `unreachable` with no path, and this notice called it archived).
+// Whether the source archive holds a copy of the URL: its row, found by the archive's own id ([`url_id`]), names a capture's path
+// or a copy the GM gave. A row alone is no copy: a page that could not be reached has one too.
 fn archived(root: &Path, url: &str) -> bool {
     let uid = url_id(url);
     let row: Value = std::fs::read_to_string(
@@ -184,8 +184,8 @@ fn archived(root: &Path, url: &str) -> bool {
 
 // PROCESS: PAGE_FETCH_CHECKED_FIRST.every_read_recorded
 // PROCESS: PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told
-// Each URL's earlier attempts, the attempts written: `l7r_records::attempts::seen` in process (feature 449 T145, where it ran `attempts.py` by
-// path, T039 decision (c)); a log it cannot read answers nothing, as the Python's failure did.
+// Each URL's earlier attempts, this fetch written to the log where the guard records it. A log that cannot be read gives None and
+// the fetch goes on with nothing said, since the notice only informs.
 fn earlier(
     root: &Path,
     urls: &[String],
@@ -288,8 +288,8 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
         return Vec::new();
     }
     // PROCESS: GUARD_MESSAGE_TERSE.list_capped
-    // one URL's said, every one's kept (451 T170: a command fetching several URLs said every one's); every one's said where the
-    // cap is no shorter (485 T125: "whole where the cap saves nothing", which `listed::capped_n` holds and this cap did not)
+    // the first URL's attempts are said and every URL's kept in a file; where that is no shorter, all are said, since a cap that
+    // does not shorten only hides them
     let all = blocks.join("\n");
     let rest = if blocks.len() > 1 {
         listed::kept(&checks::common_dir(&root), &blocks)
@@ -309,8 +309,8 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
     vec![Answer::Notice(said)]
 }
 
-// One URL's attempts as the notice says them: its head and the filter's verdict, then its first attempt and `make attempts` for
-// every one (451 T170: one URL's 30-odd attempts reached a builder at 6,077 characters, 2026-11-23).
+// One URL's attempts as the notice says them: its head and the filter's verdict, then its first attempt and the `make attempts`
+// that prints every one, since a URL can have dozens.
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
 #[must_use]
 pub fn attempts_said(url: &str, said: &[String]) -> String {
@@ -320,7 +320,7 @@ pub fn attempts_said(url: &str, said: &[String]) -> String {
     );
     let (head, tried) = said.split_at(heads.min(said.len()));
     let mut out = head.to_vec();
-    // 451 T177 (message-check): the head says what an attempt's line holds, since a line read bare (`Q unknown: unknown`) is cryptic
+    // the head says what an attempt's line holds, since a line read bare (`Q unknown: unknown`) is cryptic
     if let Some(first) = out.first_mut() {
         *first = first.replacen(
             " earlier attempt(s):",

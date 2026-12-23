@@ -1,13 +1,12 @@
-// THE LANE RUNNER'S RUNS ARE NOT THE SESSION'S (477 T461): the runner (`l7r-gate lane --work`, detached to init) runs `make
-// builder-brief` in the coordinator's tree for each run-list task (477 T416), and the Stop refused the coordinator's turn over it
-// as a run the session started (2026-12-13, pids 3825500 and 3441702).
+// The lane runner's runs are not the session's. The runner (`l7r-gate lane --work`, detached to init) runs `make builder-brief` in
+// the coordinator's tree for each task it hands out, and a Stop must not refuse the coordinator's turn over it.
 
 use std::path::Path;
 
 use super::{refused, world};
 
-// RED FIRST: the runner's brief, its make the child of the runner's `sh -c`, lets the turn close and is said nowhere; the
-// session's own detached make beside it is still refused, alone.
+// The runner's brief, its make the child of the runner's `sh -c`, lets the turn close and is said nowhere; the session's own
+// detached make beside it is still refused, alone.
 // Asserts LIVE_RUN_NOT_ABANDONED.runner_set_aside.
 #[test]
 fn a_make_the_lane_runner_started_is_not_the_session_s() {
