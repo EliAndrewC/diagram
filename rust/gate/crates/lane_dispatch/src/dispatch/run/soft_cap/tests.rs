@@ -85,6 +85,45 @@ fn at_the_cap_the_runner_pauses_once_and_the_pause_lifts_when_the_cap_is_raised(
     assert!(at_cap(&common, &|_| None, now).is_empty());
 }
 
+// Would catch the second week to reach the cap pausing nothing: the stand-in for a run list is never set anew, so a pause said once
+// for it would be said once for good.
+#[test]
+fn with_no_run_list_the_runner_pauses_once_in_each_week() {
+    use l7r_lane::tiers::{set, HAND_IN_BASE, RUN_DISPATCH};
+    let (t, common) = repo("soft-cap-weeks");
+    let by = crate::dispatch::run::tests::BY;
+    set(t.path(), HAND_IN_BASE, "staged", by).unwrap();
+    set(t.path(), RUN_DISPATCH, "runner", by).unwrap();
+    let dir = t.path().join("caps");
+    std::fs::create_dir_all(&dir).unwrap();
+    let caps = dir.to_string_lossy().into_owned();
+    let env = move |k: &str| (k == "USAGE_CAP_DIR").then(|| caps.clone());
+    std::fs::write(dir.join("caps.json"), r#"{"a": {"cap": 60}}"#).unwrap();
+    let at = |utc: &str| l7r_base::iso::parse(utc).unwrap();
+    reading(
+        &dir,
+        ("s1", Some("a")),
+        (61.0, at("2026-12-24T00:00:00Z")),
+        10,
+    );
+    let paused = |now: &str| {
+        let made = at_cap(&common, &env, now).len();
+        let _ = l7r_lane::pool_hold::resume(&common);
+        made
+    };
+    // said once in its week, a pause the session lifted not written again
+    assert_eq!(paused("2026-12-20T12:00:00Z"), 2);
+    assert_eq!(paused("2026-12-23T12:00:00Z"), 0);
+    reading(
+        &dir,
+        ("s1", Some("a")),
+        (61.0, at("2026-12-31T00:00:00Z")),
+        10,
+    );
+    assert_eq!(paused("2026-12-27T12:00:00Z"), 2);
+    assert_eq!(paused("2026-12-27T13:00:00Z"), 0);
+}
+
 // Would catch a pause being said that its file could not hold.
 #[test]
 fn a_pause_that_cannot_be_written_is_not_said() {

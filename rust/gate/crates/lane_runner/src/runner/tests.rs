@@ -699,12 +699,7 @@ fn the_runner_runs_the_lane_tree_s_own_wrapper_and_inherits_none_of_the_hand_in_
     }
     // Nor does it keep the caller's builder settings, at the start or where the runner replaces itself.
     let replaced = super::exec_command(&["l7r-gate.sh".to_owned(), "lane".to_owned()], 9);
-    let settings = [
-        "L7R_BUILDERS",
-        "L7R_BUILDER_POOL",
-        "L7R_BUILDERS_LIGHT",
-        "L7R_BUILD_TOKENS",
-    ];
+    let settings = ["L7R_BUILD_TOKENS"];
     for k in settings {
         let dropped = |c: &std::process::Command| c.get_envs().any(|(n, v)| n == k && v.is_none());
         assert!(dropped(&c) && dropped(&replaced), "{k}");

@@ -72,6 +72,21 @@ impl World {
         );
     }
 
+    // A run-list builder launched in the tree `name` at `utc`, its start on the lane's log under its sweep's time, from before the brief.
+    fn start(&self, name: &str, utc: &str, log: &str) {
+        self.launch(name, utc, log);
+        let line = json!({"utc": "2026-12-22T00:59:00Z", "event": "move", "move": "run-dispatch", "builder": self.tree(name), "agent_log": log});
+        let lane = l7r_base::names::lane_dir(self.common()).join(l7r_base::names::LANE_LOG);
+        std::fs::write(lane, format!("{line}\n")).unwrap();
+    }
+
+    fn launch(&self, name: &str, utc: &str, log: &str) {
+        let record = l7r_lane::lane_wake::launched::path(self.common());
+        std::fs::create_dir_all(record.parent().unwrap()).unwrap();
+        let line = json!({"utc": utc, "tree": self.tree(name), "agent_log": log});
+        std::fs::write(record, format!("{line}\n")).unwrap();
+    }
+
     fn claude_in(&self, name: &str) {
         self.process_in(name, "claude\0-p\0");
     }
@@ -175,6 +190,7 @@ fn a_run_list_builder_is_the_runner_s_and_its_repair_builder_is_not() {
         "b1",
         "2026-12-22T01:00:01Z",
     );
+    w.start("b1", "2026-12-22T01:00:02Z", "a.log");
     assert!(w.names().is_empty());
     w.hold("b2", "T19", "2026-12-22T01:00:00Z");
     w.line(
@@ -189,6 +205,32 @@ fn a_run_list_builder_is_the_runner_s_and_its_repair_builder_is_not() {
         found[0].command(),
         "make builder-brief T=T19 F=491 KIND=fixup REPAIR=r692 CRATE=\"rust/x\" ENTRY=2"
     );
+}
+
+// Catches a tree held empty for good: its runner killed after the brief took it and before its builder's start was logged, which leaves
+// `resume` no dispatch to know the builder by.
+#[test]
+fn a_run_list_brief_cut_off_before_its_builder_s_start_is_named_once_the_grace_is_over() {
+    let mut w = World::new("cut-off");
+    w.hold("b1", "T35", "2026-12-22T01:00:00Z");
+    let brief = json!({"event": "brief", "kind": "fix"});
+    w.line(brief.clone(), "b1", "2026-12-22T01:00:01Z");
+    assert!(w.at("2026-12-22T01:05:00Z").is_empty(), "within the grace");
+    let found = w.at("2026-12-22T01:05:01Z");
+    assert_eq!(found.len(), 1);
+    assert_eq!(
+        found[0].command(),
+        "make builder-brief T=T35 F=491 KIND=fix"
+    );
+    // launched, its start not logged: its end would be read by no one
+    w.launch("b1", "2026-12-22T01:00:02Z", "a.log");
+    assert_eq!(w.names().len(), 1);
+    // its start logged: the runner's to read
+    w.start("b1", "2026-12-22T01:00:02Z", "a.log");
+    assert!(w.names().is_empty());
+    // the next brief of it cut off: the start before that brief is not its own
+    w.line(brief, "b1", "2026-12-22T02:00:01Z");
+    assert_eq!(w.at(NOW)[0].briefs, 2);
 }
 
 // Catches a refused hand-in, the session's to answer, briefed round again, and a held task briefed over its hold.

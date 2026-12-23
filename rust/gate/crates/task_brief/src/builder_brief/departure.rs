@@ -6,6 +6,7 @@ use std::path::Path;
 use l7r_base::builder_pool;
 use l7r_queue::builder_queue::light::Lights;
 use l7r_queue::builder_queue::policy;
+use l7r_queue::sched_escape;
 
 use super::offered;
 use crate::builder_tree::Env;
@@ -40,8 +41,10 @@ fn waits_line(clone: &Path, pick: &policy::Work) -> Option<String> {
 }
 
 // THE DEPARTURE REFUSAL: `tasks` of the feature keyed `key`, in the clone at `clone` whose git common directory is `common`,
-// against the policy's pick: the pick's name where it departs and `ground` (`SCHED_OK`) passes it, none where it is no departure,
-// and the refusal where it departs with no ground of two words or more.
+// against the policy's pick: the pick's name where it departs and its ground (`SCHED_OK`) passes it, none where it is no departure,
+// and the refusal where it departs on no ground (`l7r_queue::sched_escape`): one that names this start and the pick, and, on a brief
+// by hand, that no earlier brief passed on (`own` is the runner's brief, whose text its walk makes for each pick afresh). The refusal
+// ends on `make prioritize`, the one way to put a task first.
 //
 // EACH SET OF BUILDERS RANKS ITS OWN WORK: the pick a light task is held to is the first LIGHT work of the ranking, a Rust task's
 // the first Rust work (`Lights`, the reader the handout and the walk ask). Otherwise, with the Rust trees full and a light tree
@@ -49,11 +52,11 @@ fn waits_line(clone: &Path, pick: &policy::Work) -> Option<String> {
 pub(super) fn departure(
     clone: &Path,
     common: &Path,
-    key: &str,
-    tasks: &[String],
-    ground: &str,
+    (key, tasks): (&str, &[String]),
+    own: bool,
     env: &Env,
 ) -> Result<Option<String>, String> {
+    let ground = env.sched.as_str();
     let holds = |t: &builder_pool::Tree| {
         !t.free() && t.feature == key && tasks.iter().all(|x| t.tasks.contains(x))
     };
@@ -74,18 +77,31 @@ pub(super) fn departure(
     else {
         return Ok(None);
     };
-    if l7r_base::escape::enough(ground) {
-        return Ok(Some(pick.work.name()));
+    let picked = pick.work.name();
+    let first = format!(
+        "To put {name} first of all: make prioritize T={} F={key}\n",
+        tasks.join(",")
+    );
+    if sched_escape::check(ground, &name, Some(&picked)) {
+        let spent = (!own).then(|| sched_escape::used(common, ground));
+        let Some(at) = spent.flatten() else {
+            return Ok(Some(picked));
+        };
+        return Err(format!(
+            "builder-brief: refused - SCHED_OK serves one start, and this text passed a brief at {at}: say why {picked} cannot run now, or brief it instead:\n  {}\n{first}",
+            pick.work.command
+        ));
     }
     // every pick's command is a brief, an unlisted one's too, so the message can say "Brief it instead" of any
     Err(format!(
-        "builder-brief: refused - {name} departs from the scheduling policy ({}, FR-011): its pick is {} ({}), and {} ranks below it ({}). Brief it instead:\n  {}\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"<why, two words or more>\"{}\n",
+        "builder-brief: refused - {name} departs from the scheduling policy ({}, FR-011): its pick is {} ({}), and {} ranks below it ({}). Brief it instead:\n  {}\nOr, where the pick cannot be worked yet for a reason the tool cannot see: {}{}\n{first}",
         policy::FILE,
-        pick.work.name(),
+        picked,
         pick.why,
         me.work.name(),
         me.why,
         pick.work.command,
+        sched_escape::form(&name, &picked),
         waits_line(clone, &pick.work).unwrap_or_default()
     ))
 }

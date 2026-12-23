@@ -14,7 +14,7 @@
 //   repair and unlisted task of the clone and split as the pool-idle Stop guard splits it. The pick is a READY entry, a repair, or an
 //   open task no queue line names, with its exact `make builder-brief` command; an unlisted pick is followed by the other unlisted work
 //   ranked above every entry. It says too what its queue passed over, each held tree whose task the queue does not list, and the pool's
-//   count against `L7R_BUILDERS`; with no work to hand out, why. `make queue` says the same pick after its listing. No command here
+//   count against the recorded one; with no work to hand out, why. `make queue` says the same pick after its listing. No command here
 //   keeps a rule of its own, so none names a brief that `make builder-brief` would turn away as a departure from the policy.
 // - [`dispatch`] is that pick as `make builder-done`'s step 1.
 // - A fix entry `make builder-brief` would refuse, because one of its tasks' lines names a new mechanism

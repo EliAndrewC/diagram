@@ -19,6 +19,7 @@ use crate::builder_queue::light::{self, Lights};
 use std::path::Path;
 
 use crate::builder_queue::repairs::{self, Repair};
+use crate::sched_escape;
 use l7r_base::builder_pool::Tree;
 use l7r_lane::clone_refused;
 
@@ -130,7 +131,7 @@ impl Refusal {
     pub fn said(&self) -> String {
         match self {
             Self::Count { held, builders } => format!("builder-tree refuses every tree: {held} builders' trees are held, at or past the builder count of {builders} (470 T66)"),
-            Self::Light { held, lights } => format!("builder-tree refuses a light tree: {held} light builders' trees are held, at or past their count of {lights} (L7R_BUILDERS_LIGHT, 497 T07)"),
+            Self::Light { held, lights } => format!("builder-tree refuses a light tree: {held} light builders' trees are held, at or past their count of {lights} (builders-light, make tiers)"),
             Self::Clone(r) => r.take(),
         }
     }
@@ -145,17 +146,21 @@ impl Refusal {
 }
 
 // A pick's `command` as it is briefed below the work `passed` that the handout refuses: a `make builder-brief` command carries
-// `SCHED_OK="<names> refused by the handout"`, since the brief's departure test ranks that work first and would refuse the pick
+// `SCHED_OK="<the task it starts> past <names>: refused by the handout"` (`crate::sched_escape`), the task read off the command, since the brief's departure test ranks that work first and would refuse the pick
 // without it; any other command, or none passed, as it is.
 #[must_use]
 pub fn sched_ok(command: &str, passed: &[&str]) -> String {
     if passed.is_empty() || !command.starts_with("make builder-brief ") {
         return command.to_owned();
     }
-    format!(
-        "{command} SCHED_OK=\"{} refused by the handout\"",
-        passed.join(", ")
-    )
+    let word = |k: &str| command.split(' ').find_map(|w| w.strip_prefix(k));
+    let started = format!(
+        "{} {}",
+        word("F=").unwrap_or_default(),
+        word("T=").unwrap_or_default()
+    );
+    let ground = sched_escape::text(&started, passed, sched_escape::REFUSED);
+    format!("{command} SCHED_OK=\"{ground}\"")
 }
 
 // THE HANDOUT'S DECISION over a warm tree for `pick` in `pool`, in the handout's order: the clone's own commits, then the count; none

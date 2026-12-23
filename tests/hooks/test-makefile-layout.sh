@@ -9,6 +9,7 @@
 # And make builder-checks' process-idents step (497 T28): a red of a binary older than its sources is asked again of a fresh one,
 #   and a tree that edits the gate's sources asks the fresh one first (495 T88).
 # And its order (497 T36): the checks that compile nothing first, all of them, and any red there ends it before a build.
+# And the arbiter's and the record's recipes (511 T76): each asked of develop's shared tools, but the judges case 10 names.
 # Run: tests/hooks/test-makefile-layout.sh   (exit 0 = all green)
 #
 # The world is the new shape: a main checkout $M (holding a .clones/ directory, as /diagram does while its live entries wait for
@@ -21,7 +22,8 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC="$HERE/../.."
 PASS=0; FAIL=0
 T=$(cd "$(mktemp -d)" && pwd -P); trap 'rm -rf "$T"' EXIT
-unset GIT_DIR GIT_WORK_TREE DIAGRAM_ALLOW_MAIN L7R_GATE_STALE_OK L7R_GATE_TOOLS SET REASON
+unset GIT_DIR GIT_WORK_TREE DIAGRAM_ALLOW_MAIN L7R_GATE_STALE_OK L7R_GATE_TOOLS SET REASON L7R_LAST_RUN
+PATH=$(printf %s "$PATH" | tr : "\n" | grep -v "/scripts/gates/last-run$" | paste -sd:)  # a wrapped call's own make shim answered 16 cases here
 export GIT_CONFIG_NOSYSTEM=1
 ok() { if eval "$2"; then echo "  ok      $1"; PASS=$((PASS+1)); else echo "  FAIL    $1"; echo "          rc=$RC out: $OUT"; FAIL=$((FAIL+1)); fi; }
 g() { git -c user.name=t -c user.email=t@example.invalid -c init.defaultBranch=main "$@"; }
@@ -95,6 +97,25 @@ echo "case 7: make help reads the gate's cost unbuilt (495 T36: 14 builds, 1,216
 answer 0; run "$C" help
 ok "the tools' kept build, else the tree's own as it stands" \
    '[ "$(cat "$T/calls" 2>/dev/null)" = "$C/scripts/gates/l7r-gate.sh TOOLS=1 STALE_OK=1 measure gatecost done" ]'
+
+echo "case 10: the arbiter's and the record's recipes run develop's shared tools (511 T76: a fix on develop reached no tree's own older build)"
+unbuilt() { # <what the launcher is to be handed> <make words>...
+  local want=$1; shift; answer 0; run "$C" "$@"
+  ok "make $1" '[ "$RC" = 0 ] && case $(cat "$T/calls" 2>/dev/null) in *"l7r-gate.sh TOOLS=1 STALE_OK=1 '"$want"'"*) true ;; *) false ;; esac'
+}
+unbuilt "arbiter bundle hour:1@1" arbiter-bundle TRIGGER=hour:1@1
+unbuilt "record apply-edits report" apply-edits FROM=report
+unbuilt "record check-bundle" check-bundle Q=0041
+unbuilt "record check-bundle" notes Q=0041 KEYS=a
+unbuilt "record footnote-census" footnote-census
+unbuilt "record fragment-move a b" fragment-move FROM=a TO=b
+unbuilt "research-backlog" research-backlog
+unbuilt "research-claims query 0060" research-claims Q=0060
+unbuilt "research-claims claim 0060" research-claim Q=0060 FEATURE=1
+# every other such line of the Makefile: a new one is unbuilt, or is named here as a judge, a writer of a file a check compares, or the one-time move
+built='arbiter gate-held|record (check |\$\(if \$\(CHECK\),check|sources mark-filled|money-|source-tags-contract)|research-claims move'
+OUT=$(grep -nE 'l7r-gate\.sh"? (arbiter|record|research-[a-z]+) ' "$SRC/Makefile" | grep -vF '$(UNBUILT)' | grep -vE "l7r-gate\\.sh\"? ($built)")
+RC=0; ok "no other arbiter or record recipe runs a tree's own build" '[ -z "$OUT" ]'
 
 echo "case 8: make builder-checks asks process-idents of the l7r-gate there is and builds none (516 T21: a median 92 s each, 78 in two days)"
 # the real launcher over a fake cargo, whose build would be a fresh one; each answer is logged to $T/asked

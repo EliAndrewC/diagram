@@ -8,7 +8,8 @@
 // order are a template's, `docs/settings/status-line.jinja` ([`format`]). The forms quoted here are those of the built-in
 // template.
 //
-// - The builders ([`head`]): `<Y> / <X> builders`. X is how many the system allows (`l7r_queue::builder_queue::builders`), Y how
+// - The builders ([`head`]): `<Y> / <X> builders`. X is how many the system allows (`l7r_queue::builder_queue::builders`: the
+//   recorded count, `make builders-set`, lowered to the living sampler's stepped one; no environment variable is over it), Y how
 //   many work now ([`active`]). The light builders, which compile nothing, follow as `6 + 2doc / 6 builders`, and those the count
 //   does not bound (of a lane repair, a batch's fix-up or a correctness-tier repair) as one sum, `6 + 1fix / 6 builders`. Then
 //   come the held trees with no builder in them, by what still runs there (`l7r_queue::handout::idle::own_work`), `(handing in: b1;

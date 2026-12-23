@@ -69,13 +69,15 @@ pub(super) enum Entry {
 }
 
 // Rule 2's entries: the reports that rule 1's two patterns miss.
-pub(super) const NAMED: [Entry; 8] = [
+pub(super) const NAMED: [Entry; 9] = [
     Entry::Subcommand("record agent-census"),
     Entry::Subcommand("budget-change sheets"),
     Entry::Subcommand("reviews census"),
     Entry::Subcommand("reviews review-cost"),
     Entry::Subcommand("reviews calibration"),
     Entry::Subcommand("rust test-times"),
+    // what each step of a builder cost on a day
+    Entry::Name("builder-steps-cost"),
     // the share of the coordinator watchdog's wakes the session acted on
     Entry::Subcommand("lane watchdog report"),
     // the restart reviews by verdict, and how many the session overrode

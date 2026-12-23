@@ -200,25 +200,26 @@ fn a_task_that_is_not_performance_work_waits_for_an_open_one() {
     assert!(
         refused
             .stderr
-            .contains("SCHED_OK=\"<why, two words or more>\""),
+            .contains("SCHED_OK=\"9001 T01 past 9001 T02: <why that pick cannot run now, two words or more>\" make task-start F=9001 T=T01. To put 9001 T01 first of all: make prioritize T=T01 F=9001"),
         "{}",
         refused.stderr
     );
     assert!(!root.join(".git/task-marks").exists());
     // the performance task itself starts
     assert_eq!(cli_with(&words(&["9001", "T02"]), &root, &env).code, 0);
-    // the escape: a reason of two words, recorded; one word refused
+    // the escape: this start and that pick named with a reason, recorded; a reason alone refused, recorded too
     let short = env_of(&[("L7R_GATE_TREE", &tree), ("PERF_LATER_OK", "later")]);
     let said = cli_with(&words(&["9001", "T01"]), &root, &short);
     assert_eq!(said.code, 2);
     assert!(
-        said.stderr.contains("PERF_LATER_OK needs a REASON"),
+        said.stderr
+            .contains("ranks below the scheduling policy's pick"),
         "{}",
         said.stderr
     );
     // unique to this run: the census directory outlives it
     let why = format!(
-        "waiting on the T18 landing (a start-perf test, {:?})",
+        "9001 T01 past 9001 T02: T02 waits on T18 (a start-perf test, {:?})",
         std::time::SystemTime::now()
     );
     let escaped = env_of(&[("L7R_GATE_TREE", &tree), ("PERF_LATER_OK", &why)]);
@@ -294,7 +295,7 @@ fn perf_1_s_checklist_and_another_active_feature_count_too() {
         ("L7R_GATE_TREE", &tree),
         (
             "SCHED_OK",
-            "the log is mended after, a start-perf-other test",
+            "9001 T01 past 9001 T02: the log is mended after, a start-perf-other test",
         ),
     ]);
     assert_eq!(cli_with(&words(&["9001", "T01"]), &root, &sched).code, 0);
@@ -339,7 +340,10 @@ fn a_parked_stage_s_task_is_refused_until_the_gm_s_words_resume_it() {
     let resumed = env_of(&[
         ("L7R_GATE_TREE", &tree),
         ("GM_RESUMED", &gm),
-        ("PERF_LATER_OK", "the GM resumed the stage"),
+        (
+            "PERF_LATER_OK",
+            "9001 T30 past 9001 T31: the GM resumed the stage",
+        ),
     ]);
     let said = cli_with(&words(&["9001", "T30"]), &root, &resumed);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -352,7 +356,10 @@ fn a_parked_stage_s_task_is_refused_until_the_gm_s_words_resume_it() {
         &root,
         &env_of(&[
             ("L7R_GATE_TREE", &tree),
-            ("PERF_LATER_OK", "the GM resumed the stage"),
+            (
+                "PERF_LATER_OK",
+                "9001 T30 past 9001 T31: the GM resumed the stage",
+            ),
         ]),
     );
     assert_eq!(again.code, 0, "{}", again.stderr);
@@ -378,7 +385,10 @@ fn a_resume_the_record_cannot_keep_is_raised_naming_the_record() {
     let env = env_of(&[
         ("L7R_GATE_TREE", &tree),
         ("GM_RESUMED", &gm),
-        ("PERF_LATER_OK", "the GM resumed the stage"),
+        (
+            "PERF_LATER_OK",
+            "9001 T30 past 9001 T31: the GM resumed the stage",
+        ),
     ]);
     let said = cli_with(&words(&["9001", "T30"]), &root, &env);
     assert_ne!(said.code, 0, "{}", said.stdout);
@@ -387,8 +397,8 @@ fn a_resume_the_record_cannot_keep_is_raised_naming_the_record() {
 }
 
 // `make task-start` asks the scheduling policy's one reader (`l7r_queue::builder_queue::policy::ranked`): a start whose work ranks below
-// the policy's class pick is refused naming it, a process bugfix (`[bugfix]`) as much as performance work, and `SCHED_OK="<ground>"` passes
-// it, recorded.
+// the policy's class pick is refused naming it, a process bugfix (`[bugfix]`) as much as performance work, and `SCHED_OK` naming
+// both passes it, recorded.
 #[test]
 fn a_start_below_the_scheduling_policy_s_class_pick_is_refused_naming_it() {
     let dir = repo("start-sched");
@@ -407,12 +417,13 @@ fn a_start_below_the_scheduling_policy_s_class_pick_is_refused_naming_it() {
     assert!(named, "{err}");
     assert!(err.contains("class bugfix first"), "{err}");
     assert!(err.contains("make task-start F=9001 T=T02"), "{err}");
-    assert!(err.contains("SCHED_OK=\"<"), "{err}");
+    let asked = err.contains("SCHED_OK=\"9001 T01 past 9001 T02: <");
+    assert!(asked, "{err}");
     assert!(!root.join(".git/task-marks").exists());
     // the pick itself starts, and SCHED_OK with a ground passes the departure, recorded
     assert_eq!(cli_with(&words(&["9001", "T02"]), &root, &env).code, 0);
     let why = format!(
-        "the bugfix waits on the GM (a start-sched test, {:?})",
+        "9001 T01 past 9001 T02: T02 waits on the GM (a start-sched test, {:?})",
         std::time::SystemTime::now()
     );
     let escaped = env_of(&[("L7R_GATE_TREE", &tree), ("SCHED_OK", &why)]);

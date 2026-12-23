@@ -89,6 +89,6 @@ fn the_runner_s_pick_below_a_refused_one_is_briefed_on_its_ground() {
         Some((format!("900 {t}"), cmd))
     };
     assert_eq!(briefed(&[]), brief("T09", ""));
-    let ok = " SCHED_OK=\"900 T09 refused by the handout\"";
+    let ok = " SCHED_OK=\"900 T10 past 900 T09: refused by the handout\"";
     assert_eq!(briefed(&["900 T09".to_owned()]), brief("T10", ok));
 }
