@@ -1,7 +1,9 @@
-// The tests' world (feature 449 T146): a repository holding the research crate's test record under `research/`, laid out as the
-// coordinator's tree of the develop branch layout (`<d>/m/.worktrees/c`, 476 T26) so the archive's home is `<d>/m/.tooling` with no
-// variable set; the archive's working copy cloned from a local bare repository there (never GitHub); the GM's downloads in `<d>/gm`;
-// and a browser that answers from tables.
+// The tests' world: a repository that holds the research crate's test record under `research/`, an archive with a local bare repository
+// for its remote (never GitHub), the GM's downloads in `<d>/gm`, and a browser that answers from tables. The repository is laid out as
+// the coordinator's tree of a main checkout is, at `<d>/m/.worktrees/c`, so that the archive's home is found at `<d>/m/.tooling` with no
+// variable set.
+//
+// A test may take a tenth of a second, and much of this file is as it is to spare git runs.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -18,7 +20,7 @@ pub const PDF: &[u8] = b"%PDF-1.4\n1 0 obj <</Type/Catalog/Pages 2 0 R>> endobj\
 4 0 obj <</Length 41>> stream\nBT /F1 12 Tf 20 100 Td (Hello PDF) Tj ET\nendstream endobj\n\
 5 0 obj <</Type/Font/Subtype/Type1/BaseFont/Helvetica>> endobj\ntrailer <</Root 1 0 R>>\n%%EOF\n";
 
-// A browser answering from tables: each request's [`Fetched`] (a URL not in the table is a dead one) and each render.
+// A browser that answers from tables: a [`Fetched`] for each request, where a URL in no table is dead, and what each render shows.
 #[derive(Default)]
 pub struct Fake {
     pub gets: HashMap<String, Fetched>,
@@ -27,7 +29,6 @@ pub struct Fake {
 }
 
 impl Fake {
-    // A page served with this type and body.
     pub fn serve(&mut self, url: &str, status: i64, content_type: &str, body: &[u8]) {
         self.gets.insert(
             url.to_owned(),
@@ -58,14 +59,13 @@ impl Client for Fake {
     }
 }
 
-// No automatic upkeep after a commit: git starts `git maintenance run --auto` after each one, 2.5 ms of a 6 ms commit, and the tests
-// commit often under FR-008's tenth of a second (feature 449 T167, observed 2026-11-17). A test's archive never grows to need it.
+// Turns off git's upkeep: git starts `git maintenance run --auto` after each commit, which took 2.5 ms of a 6 ms commit, and a test's
+// archive never grows to need it.
 const QUIET: &str = "[gc]\n\tauto = 0\n[maintenance]\n\tauto = false\n";
 
-// `tree` made the coordinator's tree of the main checkout `m` in the develop branch layout, as the layout resolver reads one: its
-// `.git` a FILE naming `<m>/.git/worktrees/<name>`, whose `commondir` names `<m>/.git`, and the registry there naming the tree as
-// the coordinator's (476 T26). Written, not made by `git worktree add`: no test reads the tree as a repository, and the git runs
-// would cost FR-008's tenth of a second (feature 449 T167).
+// Makes `tree` the coordinator's tree of the main checkout `m`, as the layout resolver reads one: its `.git` is a file that names
+// `<m>/.git/worktrees/<name>`, the `commondir` there names `<m>/.git`, and the registry in that names the tree as the coordinator's.
+// These files are written by hand and not by `git worktree add`, which would cost time: no test uses the tree as a repository.
 fn tree_of(m: &Path, tree: &Path) {
     let name = tree.file_name().unwrap();
     let own = m.join(".git/worktrees").join(name);
@@ -81,7 +81,7 @@ fn tree_of(m: &Path, tree: &Path) {
     l7r_base::builder_pool::write(&m.join(".git"), &[entry]).unwrap();
 }
 
-// Every file under `from` copied to the same place under `to`: a new repository's loose objects, each written once.
+// Copies every file under `from` to the same place under `to`.
 fn copy_objects(from: &Path, to: &Path) {
     for entry in std::fs::read_dir(from).unwrap().flatten() {
         let (src, dest) = (entry.path(), to.join(entry.file_name()));
@@ -94,7 +94,7 @@ fn copy_objects(from: &Path, to: &Path) {
     }
 }
 
-// `git` in `dir`, its output; a failure fails the test.
+// The output of `git` in `dir`.
 //
 // # Panics
 // git fails.
@@ -116,7 +116,6 @@ pub fn git(dir: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
-// The tests' world.
 pub struct World {
     pub dir: TempDir,
     pub root: PathBuf,
@@ -126,12 +125,11 @@ pub struct World {
 }
 
 impl World {
-    // A new world, its working copy cloned from a bare remote with one commit.
+    // A new world, its working copy tracking a bare remote with one commit.
     //
-    // The working copy is made as `git clone` leaves one - `origin` the remote, `main` tracking `origin/main`, the committer set - by
-    // `git init` and its config written here, the seed committed in it and its push done by hand: four git runs where a seed clone,
-    // its push and a second clone took twelve, about 65 ms of every test's FR-008 tenth of a second (feature 449 T167, observed
-    // 2026-11-17). `Archive::ensure`'s own tests clone.
+    // The working copy is left as `git clone` leaves one: `origin` is the remote, `main` tracks `origin/main`, and the committer is set.
+    // But it is made by `git init`, a config written here, a commit, and a push done by hand. That is four git runs, where cloning a
+    // seed, pushing it and cloning again takes twelve, about 65 ms. `Archive::ensure`'s own tests do clone.
     //
     // # Panics
     // The world cannot be made.
@@ -172,8 +170,8 @@ impl World {
         std::fs::write(wc.join("README"), "seed\n").unwrap();
         git(&wc, &["add", "-A"]);
         git(&wc, &["commit", "-q", "-m", "seed"]);
-        // the push the seed would take, done by hand: its loose objects copied into the bare remote and both refs written - a local
-        // push is 15 ms of the bar, and the tests of pushing push for themselves
+        // the push of the seed, done by hand: its objects copied to the remote and both refs written. A real push takes 15 ms, and the
+        // tests of pushing do their own
         copy_objects(&wc.join(".git/objects"), &remote.join("objects"));
         let head = std::fs::read_to_string(wc.join(".git/refs/heads/main")).unwrap();
         std::fs::write(remote.join("refs/heads/main"), &head).unwrap();
@@ -191,7 +189,7 @@ impl World {
         }
     }
 
-    // The store over the working copy: the process's environment, the local remote, the world's GM folder.
+    // The store over this world's working copy, remote and GM's folder, with the process's environment.
     #[must_use]
     pub fn store(&self) -> Archive {
         let mut a = Archive::new(&self.home, None);
@@ -200,7 +198,6 @@ impl World {
         a
     }
 
-    // The research record's directory.
     #[must_use]
     pub fn research(&self) -> PathBuf {
         self.root.join("research")

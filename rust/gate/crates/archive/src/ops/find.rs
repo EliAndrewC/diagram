@@ -1,6 +1,5 @@
-// `make archive-find` (`archive_ops.find`, feature 309 FR-015; ported by feature 449 T147): what the archive already holds - rows by
-// URL or key, and archived texts holding every term - each with its local path; exit 0 with hits, 1 with none, so a session knows to
-// go to the web.
+// `make archive-find`: what the archive already holds. It exits 0 where it finds something and 1 where it does not, so that a session
+// knows when to go to the web.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -17,14 +16,14 @@ use crate::manifest::{gm_table, load_row, research, row_files};
 use crate::store::Archive;
 use crate::{Error, Result};
 
-// `"\n".join(attempts.report(root, url=u))`, the attempts on a URL as `make attempts` prints them.
+// Prints the attempts made on a URL, as `make attempts` does.
 fn tried(root: &Path, url: &str, out: &mut String) -> Result<()> {
     let lines = attempts::report(root, Ask::Url(url))?;
     let _ = writeln!(out, "{}", lines.join("\n").trim_end_matches('\n'));
     Ok(())
 }
 
-// `str(base / rel)`: the path joined and normalized as `pathlib` writes it (repeated and trailing slashes and `.` parts dropped).
+// `base` joined with `rel`, with no repeated or trailing slash and no `.` part, so that two spellings of a path compare equal.
 fn joined(base: &Path, rel: &str) -> String {
     base.join(rel)
         .components()
@@ -33,7 +32,7 @@ fn joined(base: &Path, rel: &str) -> String {
         .into_owned()
 }
 
-// `f"{value:26}"` of a string: padded on the right to 26 characters.
+// A value in a column 26 characters wide: text stands at its left, a number or the like at its right. A null is an error.
 fn pad26(v: &Value) -> Result<String> {
     match v {
         Value::String(s) => Ok(format!("{s:26}")),
@@ -62,7 +61,7 @@ fn rows_hit(
     let mut hits = 0;
     for row in rows {
         let keys = strings(row.get("keys"));
-        // `row["url"]` read only where the Python's `and` reached it: a row with no URL is a refusal only when a URL is asked or it is a hit
+        // a row's URL is read only where it is needed, so here a row that has none fails only a search by URL, or by a key it carries
         let url_hit = !want.is_empty() && norm(&field(row, "url")?) == want;
         if !(url_hit || (!key.is_empty() && keys.iter().any(|k| k == key))) {
             continue;
@@ -90,14 +89,14 @@ fn rows_hit(
             let _ = writeln!(out, "  the GM's copy: {}", joined(&store.dir, &gm));
         }
         if want.is_empty() {
-            // feature 312 FR-018: a source found by its key shows what it was tried for, too
+            // a search by URL has printed the attempts already, before the rows
             tried(root, &url, out)?;
         }
     }
     Ok(hits)
 }
 
-// `grep -rlIiF` of one word over the archived texts: the files holding it, the git directory's left out.
+// The archive's text files that hold a word, in any case; git's own directory is left out.
 fn grep(word: &str, dir: &Path) -> Result<Vec<String>> {
     let done = Command::new("grep")
         .args([
@@ -120,7 +119,7 @@ fn grep(word: &str, dir: &Path) -> Result<Vec<String>> {
     )
 }
 
-// grep that would not start, as the Python's `subprocess.run` raised it.
+// The error where grep cannot be started.
 #[expect(
     clippy::needless_pass_by_value,
     reason = "a `map_err` adapter, named so its call stays one line"
@@ -141,7 +140,7 @@ fn parent(f: &str) -> String {
         .unwrap_or_default()
 }
 
-// The GM's copies of a key the table places, each a hit.
+// Prints the GM's copies of a key that the table places in the archive, and returns their number.
 fn gm_hits(root: &Path, store: &Archive, key: &str, out: &mut String) -> Result<usize> {
     let mut hits = 0;
     let table = gm_table(root)?;
@@ -167,8 +166,8 @@ fn gm_hits(root: &Path, store: &Archive, key: &str, out: &mut String) -> Result<
     Ok(hits)
 }
 
-// The archived texts holding every word, each a hit with its row's URL and what was tried for it; `each` counts the texts holding
-// each word alone.
+// Finds the directories with a text that holds every word, prints one such text for each with its row's URL and what was tried for it,
+// and returns their number. `each` takes, for each word by itself, the number of directories with a text that holds it.
 fn word_hits<'w>(
     root: &Path,
     store: &Archive,
@@ -203,7 +202,7 @@ fn word_hits<'w>(
     let shown = words.join(" + ");
     for (d, f) in &by_dir {
         hits += 1;
-        // the last row of a path, as the Python's dict kept it
+        // where two rows name one path, the last one's URL
         let row_url = url_of
             .iter()
             .rev()
@@ -221,12 +220,12 @@ fn word_hits<'w>(
     Ok(hits)
 }
 
-// What the archive already holds (FR-015): rows by URL or key, and archived texts holding every term; each with its local path. A URL
-// asked shows what was tried for it first, then records this look on the attempts log (feature 312 FR-017, FR-018). Exit 0 with
-// hits, 1 with none.
+// Prints what the archive holds: the rows of a URL or a key, and the texts that hold every one of the `terms`, which are separated by `|`;
+// each with its local path. For a URL, what was tried for it is printed first, and then this look is recorded on the attempts log.
+// Exit 0 where anything is found, 1 where nothing is.
 //
 // # Errors
-// A row, the table or the attempts log, as the Python raised them.
+// A row, the table or the attempts log.
 pub fn find(
     root: &Path,
     store: &Archive,
@@ -270,14 +269,14 @@ pub fn find(
         .map(l7r_base::py_text::strip)
         .filter(|t| !t.is_empty())
         .collect();
-    // texts holding each word alone, by word in the order first asked (a dict: a word asked twice counts once) - the tip when none holds them all
+    // for each word by itself, the number of directories with a text that holds it: the hint where no text holds them all
     let mut each: Vec<(&str, usize)> = Vec::new();
     if !words.is_empty() && store.dir.is_dir() {
         hits += word_hits(root, store, &rows, &words, &mut each, out)?;
     }
     if hits == 0 && words.len() > 1 && each.iter().any(|(_, n)| *n > 0) {
-        // THE TERMS ARE ALL REQUIRED (`a|b` is a and b, not a or b), and four research passes of feature 376 read "nothing held" as an
-        // empty archive and went to the web for texts the archive held under one word alone
+        // `a|b` asks for both words, though it looks like either: without this hint a session takes the miss for an empty archive, and goes to
+        // the web for a text that is held under one word alone
         let held: Vec<String> = each.iter().map(|(w, n)| format!("{w} {n}")).collect();
         let most = each
             .iter()

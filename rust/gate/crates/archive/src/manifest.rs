@@ -1,7 +1,10 @@
-// The manifest and one URL archived (`archive.py`'s third part; ported by feature 449 T146): THE MANIFEST is one row per cited URL in
-// this repository (`research/archive/<id[:2]>/<id>.json`), which the record build reads (the `research` crate's `record::archive`, which
-// also says what is cited - asked here, so they agree). And IN ADDITION, every file of `/host-l7r-repo/academic-sources/` that
-// `research/archive/gm-copies.json` matches to a key is copied to `gm-copies/<file>` (FR-012), whatever the live fetch did.
+// The manifest, and the archiving of one URL.
+//
+// The manifest is one row for each cited URL, `research/archive/<id[:2]>/<id>.json` in this repository. The record's build reads it
+// through the `research` crate's `record::archive`, and that module is asked here for what is cited, so that the two agree.
+//
+// Beside the live fetch, and whatever it brings, each of the GM's downloads that `research/archive/gm-copies.json` matches to a key
+// is copied to `gm-copies/<file>` in the archive.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -15,30 +18,29 @@ use crate::fetch::{pdf_text, Client};
 use crate::store::Archive;
 use crate::{Error, Result};
 
-// The page cache's text is a fallback copy at any age - an old copy of a dead page beats none.
+// The greatest age, in days, at which the page cache's text may stand in for a page that could not be had: a hundred years, which means
+// any age, since an old copy is better than none.
 pub const CACHE_ANY_AGE_DAYS: f64 = 365.0 * 100.0;
-// Where the GM's copies go in the archive.
+// The archive's folder for the GM's copies.
 pub const GM_DEST: &str = "gm-copies";
-// How long a capture waits for the archive's lock.
+// How long to wait for the archive's lock, in seconds.
 pub const LOCK_WAIT: f64 = 600.0;
 
 fn os_error(e: &std::io::Error, what: &Path) -> Error {
     Error::new("OSError", format!("{e}: '{}'", what.display()))
 }
 
-// The record's directory under the repository.
 #[must_use]
 pub fn research(root: &Path) -> PathBuf {
     root.join("research")
 }
 
-// `research/archive`.
 #[must_use]
 pub fn manifest_dir(root: &Path) -> PathBuf {
     research(root).join(rec::ARCHIVE_DIR)
 }
 
-// A URL's manifest row, sharded as the archive is: `research/archive/<id[:2]>/<id>.json`.
+// A URL's row, in a folder of the first two digits of its id as its captures are.
 #[must_use]
 pub fn row_path(root: &Path, url: &str) -> PathBuf {
     let uid = rec::url_id(url);
@@ -55,7 +57,7 @@ fn hex_name(name: &str, len: Option<usize>) -> bool {
     }
 }
 
-// Every row file, sorted (`sorted(glob("[0-9a-f][0-9a-f]/[0-9a-f]*.json"))`).
+// Every row file, sorted: `research/archive/<two hex digits>/<a hex digit>*.json`.
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "the glob's `*.json` matched the name's case exactly, as this does"
@@ -85,17 +87,15 @@ pub fn row_files(root: &Path) -> Vec<PathBuf> {
     out
 }
 
-// Where a URL's captures go in the archive: `<id[:2]>/<id>`.
+// The archive's directory for a URL's captures: `<id[:2]>/<id>`.
 #[must_use]
 pub fn capture_base(url: &str) -> String {
     let uid = rec::url_id(url);
     format!("{}/{uid}", &uid[..2])
 }
 
-// A row file read as JSON.
-//
 // # Errors
-// A file that is not UTF-8 or not JSON (the Python's `json.loads` raised), or unreadable.
+// A file that is unreadable, not UTF-8 or not JSON.
 pub fn load_row(path: &Path) -> Result<Value> {
     let text = std::fs::read(path).map_err(|e| os_error(&e, path))?;
     let text = String::from_utf8(text).map_err(|e| {
@@ -107,7 +107,7 @@ pub fn load_row(path: &Path) -> Result<Value> {
     l7r_base::pyjson::loads(&text).map_err(|e| Error::new("JSONDecodeError", e.to_string()))
 }
 
-// The URL's row, or none where it is missing or not JSON.
+// The URL's row; none where it is missing, or is no JSON object.
 #[must_use]
 pub fn read_row(root: &Path, url: &str) -> Option<Map<String, Value>> {
     let text = std::fs::read_to_string(row_path(root, url)).ok()?;
@@ -117,7 +117,7 @@ pub fn read_row(root: &Path, url: &str) -> Option<Map<String, Value>> {
     }
 }
 
-// The row written whole: keys sorted, indented by one, a newline, through a temporary file renamed over it.
+// Writes a row with its keys sorted, through a temporary file renamed over the old one so that no reader meets half a row.
 //
 // # Errors
 // A write.
@@ -135,9 +135,9 @@ pub fn write_row(root: &Path, url: &str, row: &Value) -> Result<()> {
     std::fs::rename(&tmp, &path).map_err(|e| os_error(&e, &path))
 }
 
-// The GM's files, by name: each one's keys and, once copied, where it is in the archive (`archived`). No table, no files; a table that
-// will not parse is an error, never an empty table - the first backfill ran on a malformed one and copied none of the GM's files while
-// every row looked normal (2026-10-02).
+// The table of the GM's files, by name: each one's keys and, once it is copied, its place in the archive (`archived`). No table means no
+// files, but one that will not parse is an error: read as empty, it would leave every one of the GM's files uncopied while the rows
+// looked normal.
 //
 // # Errors
 // The table is not JSON or has no `files`.
@@ -157,7 +157,7 @@ pub fn gm_table(root: &Path) -> Result<Map<String, Value>> {
     }
 }
 
-// key -> the GM's files that copy it (FR-012), the files in name order.
+// Each key with the GM's files that copy its source, the files in name order.
 //
 // # Errors
 // As [`gm_table`].
@@ -182,7 +182,7 @@ pub fn gm_copies(root: &Path) -> Result<Vec<(String, Vec<String>)>> {
     Ok(out)
 }
 
-// The GM's downloads (`L7R_GM_SOURCES`, else `/host-l7r-repo/academic-sources`).
+// The folder of the GM's downloads: `L7R_GM_SOURCES`, else `/host-l7r-repo/academic-sources`.
 #[must_use]
 pub fn gm_dir() -> PathBuf {
     std::env::var_os("L7R_GM_SOURCES").map_or_else(
@@ -191,7 +191,7 @@ pub fn gm_dir() -> PathBuf {
     )
 }
 
-// `PurePath.suffix` of a file name, lowercased.
+// The extension of a file name with its dot, in lower case; a leading dot starts no extension.
 fn suffix_lower(name: &Path) -> String {
     let n = name
         .file_name()
@@ -202,9 +202,10 @@ fn suffix_lower(name: &Path) -> String {
         .map_or_else(String::new, |i| n[i..].to_lowercase())
 }
 
-// The GM's file `name` in the archive (call under the lock): copied from the inbox to `gm-copies/<name>` once, its text beside a PDF
-// as `<name>.txt` so `make archive-find` reads it; returns its archive path, or empty where it is neither in the archive nor in the
-// inbox. A file the table already places (`archived`) is looked for there.
+// Puts the GM's file `name` in the archive and returns its path there; call it under the lock. Its place is the one the table gives
+// (`archived`), else `gm-copies/<name>`; where nothing stands there yet, it is copied from the inbox. A PDF's text is written beside it
+// as `<name>.txt`, which `make archive-find` searches. The path is empty where the file is neither in the archive nor in the inbox, or
+// is too large.
 //
 // # Errors
 // A copy or a commit.
@@ -214,14 +215,13 @@ pub fn place_gm(store: &Archive, name: &str, entry: &Value) -> Result<String> {
         .filter(|v| truthy(v))
         .map_or_else(|| format!("{GM_DEST}/{name}"), py_str);
     let source = store.gm.join(name);
-    // NEVER A FILE OVER GITHUB'S LIMIT (feature 449 T160, found measuring the inbox's test): the inbox leaves such an entry waiting
-    // (`process_inbox`), but the GM's copies told to their rows (`sync_gm_copies`) placed it anyway - a 100 MB commit that GitHub
-    // refuses, after which every push of the archive fails - and `archive.py` did the same; it waits here too, for LFS or a split
+    // a file over GitHub's limit is never placed: GitHub would refuse the commit, and every later push of the archive with it. The inbox
+    // leaves such a file waiting, but [`archive_url`] and [`sync_gm_copies`] come here without the inbox's check
     if !store.dir.join(&dest).exists() && source.exists() && crate::ops::too_big(&source).is_empty()
     {
         store.copy_in(&dest, &source)?;
         if source.is_file() && suffix_lower(&source) == ".pdf" {
-            // read after it was copied, so it reads: a file that vanished between is a PDF with no text, as `pdftotext` finds one
+            // a file that vanished after it was copied counts as a PDF with no text
             let text = pdf_text(&std::fs::read(&source).unwrap_or_default());
             if !text.is_empty() {
                 store.put_file(
@@ -239,7 +239,7 @@ pub fn place_gm(store: &Archive, name: &str, entry: &Value) -> Result<String> {
     })
 }
 
-// The UTC time as `%Y%m%dT%H%M%SZ`, a capture's directory name.
+// The UTC time in the form that names a capture's directory, `YYYYMMDDTHHMMSSZ`.
 #[must_use]
 pub fn stamp() -> String {
     let secs = std::time::SystemTime::now()
@@ -249,7 +249,7 @@ pub fn stamp() -> String {
     format!("{y:04}{mo:02}{d:02}T{h:02}{mi:02}{s:02}Z")
 }
 
-// `datetime.now(timezone.utc).isoformat(timespec="seconds")`.
+// The UTC time in ISO 8601, to the second.
 #[must_use]
 pub fn now_iso() -> String {
     let secs = std::time::SystemTime::now()
@@ -259,7 +259,7 @@ pub fn now_iso() -> String {
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}+00:00")
 }
 
-// Where the working copy and its lock live: beside the page cache (`L7R_SOURCES_HOME` moves both).
+// The folder that holds the working copy, its lock and the page cache; `L7R_SOURCES_HOME` moves them all.
 #[must_use]
 pub fn home_of(root: &Path) -> PathBuf {
     l7r_records::consulted::home(root)
@@ -269,14 +269,15 @@ fn strings(v: &[String]) -> Value {
     json!(v)
 }
 
-// Where a capture landed: its directory (none where it had no files), the GM's copies placed, and the push's failure.
+// What came of a capture: its directory (none where it had no files), the GM's copies placed, and git's complaint where the push failed.
 struct Landed<'a> {
     rel: Option<&'a str>,
     gm_paths: Vec<String>,
     failure: &'a str,
 }
 
-// The URL's manifest row after a capture: what it was before (`old`) kept where the capture brought nothing new.
+// The URL's row after a capture. Where the capture brought no files, the old row's path stays; its first capture and its copies always
+// do. A capture whose push failed is `pending-upload`, its real outcome under `held` until [`settle`] puts it back.
 fn row_of(
     url: &str,
     who: &Cited,
@@ -324,10 +325,10 @@ fn row_of(
     row
 }
 
-// Archive one cited URL, copy its keys' GM files, write its manifest row, and push when asked. Returns the row.
+// Archives one cited URL with the GM's files for its keys, writes its row, and pushes where `push` asks. Returns the row.
 //
 // # Errors
-// A blocked URL, the GM's table, the lock, a write or a commit - each as the Python raised it.
+// A blocked URL, the GM's table, the lock, a write or a commit.
 pub fn archive_url(
     root: &Path,
     url: &str,
@@ -351,7 +352,6 @@ pub fn archive_url(
     }
     mine.sort();
     mine.dedup();
-    // the page cache beside the working copy: `src.home(root)`, which is the store's home wherever the Python made one
     let cache = l7r_gate_research::pages::cached(&store.home, &url, CACHE_ANY_AGE_DAYS, false)?;
     let mut got = capture(
         client,
@@ -404,12 +404,12 @@ pub fn archive_url(
     Ok(row)
 }
 
-// Every GM file `gm-copies.json` matches copied into the archive, and every row of its key told so - without fetching anything
-// (FR-012). A row the live fetch left `partial` or `unreachable` becomes `archived-gm-copy` (plan D2: the GM's copy stands in where the
-// live page failed). Returns the rows changed (a row changed for two keys counts twice, as the Python counted it).
+// Copies every GM file that the table matches to a key into the archive, and names it in every row of that key; nothing is fetched. A row
+// whose live fetch left it `partial` or `unreachable` becomes `archived-gm-copy`. Returns the number of changes, in which a row
+// changed for two keys counts twice.
 //
 // # Errors
-// A row or the table that will not read, the lock, a copy; a failed push (`RuntimeError`).
+// A row or the table that will not read, the lock, a copy; a failed push (`RuntimeError`), when the rows are written already.
 pub fn sync_gm_copies(root: &Path, store: &Archive) -> Result<usize> {
     let copies = gm_copies(root)?;
     let table = gm_table(root)?;
@@ -470,7 +470,7 @@ pub fn sync_gm_copies(root: &Path, store: &Archive) -> Result<usize> {
     Ok(changed)
 }
 
-// Every cited URL with no row, or a row still waiting on its upload.
+// Every cited URL that has no row, or whose row still waits for its upload.
 //
 // # Errors
 // The record's or the manifest's refusal.
@@ -488,7 +488,7 @@ pub fn owed(root: &Path) -> Result<Vec<(String, Cited)>> {
         .collect())
 }
 
-// Rows waiting on an upload, once a push has gone through, get their real outcome back.
+// Gives the rows that waited for an upload their real outcome back; called once a push has gone through. Returns their number.
 //
 // # Errors
 // A row that will not read or write.
@@ -510,8 +510,8 @@ pub fn settle(root: &Path) -> Result<usize> {
     Ok(n)
 }
 
-// The coverage table (spec FR-004): counts per outcome, every URL with none, and every unreachable one's reason; exit 1 where a cited
-// URL has no row.
+// The coverage table: the count of each outcome, the reason of each `unreachable` or `partial` URL, and the first 50 cited URLs with no
+// row. Exit 1 where there is any such URL.
 //
 // # Errors
 // The record's or the manifest's refusal; a row with no outcome.
