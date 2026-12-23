@@ -1,20 +1,20 @@
-// A PREFLIGHT RED NO UNIT NAMES, SAID (477 T606): `make done` stopped at `make quick`'s preflight ([`super::PREFLIGHT`]) on a check
-// whose refusal is no unit - not md-size's, which [`super::reds`] reads - left a lane line `red in ` with nothing after it (lane-535,
-// 2026-12-16: `red in  on 485-task-procedures-by-kind T132`, where `check-procedures` refused
-// `docs/process/procedures/verdict-apply.md`). The line names the failing check and its first refusal line, read from the output;
-// attribution is unchanged (no unit read: the red is placed on no change, as before).
+// What a preflight red says of itself where no unit names it. `make done` can stop at `make quick`'s preflight
+// ([`super::PREFLIGHT`]) on a check whose refusal [`super::reds`] does not read; it reads only md-size's. The lane's line would
+// then say `red in ` and nothing after it, so it names the failing check and its first refusal line instead, read from the
+// output. No unit is made of it, so the red is still placed on no change.
 
 use super::{plain, PREFLIGHT};
 
-// make's line for `make quick`'s recipe failing (the Makefile's `_quick`): the check whose lines stand just above it is the one red,
-// the recipe's checks running one after another and stopping at the first.
+// make's line for the failure of `make quick`'s recipe (the Makefile's `_quick`). The recipe's checks run one after another and
+// stop at the first red, so the check whose lines stand just above it is the one that failed.
 const QUICK_FAILED: &str = "_quick] Error";
 // A refusal is cut to this many characters, so the owed line stays one readable line (GUESS knob, a reading aid).
 // PROCESS: GUESS
 const REFUSAL_CUT: usize = 240;
 
-// What a red is said red in: its `units`, or where none was read, the preflight's failing check and its first refusal line from
-// `output` (`preflight <check> (<refusal>)`, or `preflight (<line>)` where the line names no check); `units` joined, empty, otherwise.
+// What a red is said to be red in: its `units`, or, where none was read, the preflight's failing check and its first refusal line
+// from `output` (`preflight <check> (<refusal>)`, or `preflight (<line>)` where the line names no check). Empty where neither is
+// there.
 #[must_use]
 pub fn red_in(units: &[String], output: &str) -> String {
     if !units.is_empty() {
@@ -23,9 +23,9 @@ pub fn red_in(units: &[String], output: &str) -> String {
     said(&plain(output)).unwrap_or_default()
 }
 
-// Every line the preflight's failing check refused on in `output`, whole, the check's name ahead of each (497 T84: what a red no unit
-// names is red on, `lane_batch`'s `run/unowned/foreign.rs`); the one line above the failure where it names no check, none where the
-// gate did not stop at its preflight.
+// Every line the preflight's failing check refused on in `output`, whole, each with the check's name ahead of it: what a red that
+// no unit names is red on, line by line. The one line above the failure where it names no check, and none where the gate did not
+// stop at its preflight.
 #[must_use]
 pub fn refusals(output: &str) -> Vec<String> {
     let text = plain(output);
@@ -61,7 +61,8 @@ fn check_of(line: &str) -> Option<&str> {
         .filter(|c| !c.is_empty() && !c.contains(char::is_whitespace))
 }
 
-// The preflight's failing check and its first refusal line (the module's doc); none where the gate did not stop at its preflight.
+// The preflight's failing check and its first refusal line, as [`red_in`] writes them; none where the gate did not stop at its
+// preflight.
 fn said(text: &str) -> Option<String> {
     let before = above(text);
     let last = *before.last()?;

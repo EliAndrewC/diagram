@@ -1,20 +1,17 @@
-// THE COORDINATOR'S CALLS PER WAKE (feature 470 T77): the window's `coordinator-wake` `Phase` lines - one a wake's end, written by
-// 470 T60's `wake-calls-hooks` at the coordinating session's Stop, `step` the wake's kind (`task-notification`, `gm`, `stop`,
-// `compact`), `turns` its tool-calling turns and `calls` its model calls - read as ONE line of wakes by kind, each kind's median and
-// mean turns and calls a wake, and the window's all together. WHY: the reviewer notes' fiftieth entry measured 8.6-10.1 calls a wake
-// from the session's transcript by a hand script, and T60 wrote the count with no reader, so whether calls per wake fell could be
-// seen only by another hand script.
+// THE COORDINATOR'S CALLS PER WAKE, so that whether each wake costs fewer calls than before can be read from the report. The window's
+// `coordinator-wake` `Phase` lines - one at each wake's end, written by `wake_calls_hooks` at the coordinating session's Stop, `step` the
+// wake's kind (`task-notification`, `gm`, `stop`, `compact`), `turns` its tool-calling turns and `calls` its model calls - are read as
+// ONE line of wakes by kind, each kind's median and mean turns and calls a wake, and the window's all together.
 //
-// A WAKE is in the window by its line's `t` (stamped at the wake's end, the line having no `t1`). The lines are `Phase` lines and
-// so set aside from the stream every reader books (`events::ASIDE`): they book no minutes here either. A window with none prints
-// nothing, as the lane's moves line does.
+// A WAKE is in the window by its line's `t` (stamped at the wake's end, the line having no `t1`). The lines are `Phase` lines and so set
+// aside from the stream every reader books (`events::ASIDE`): they book no minutes here either. A window with none prints nothing.
 
 use std::fmt::Write as _;
 
 use super::super::events::{fixed, get, is, or_s, ts, Event, Raised};
 use super::reuse::median;
 
-// The `src` 470 T60's lines carry (`wake_calls_hooks::SRC`, in the guard crate this one does not depend on).
+// The `src` of those lines (`wake_calls_hooks::SRC`, in the guard crate this one does not depend on).
 pub const SRC: &str = "coordinator-wake";
 
 // One kind's wakes over the window.

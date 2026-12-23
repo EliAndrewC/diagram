@@ -1,4 +1,4 @@
-// The filings onto `staging` and `develop` (497 T92): see `Cargo.toml`.
+// The filings onto `staging` and `develop`: see `Cargo.toml`.
 
 pub mod fast_track;
 pub mod file_staged;

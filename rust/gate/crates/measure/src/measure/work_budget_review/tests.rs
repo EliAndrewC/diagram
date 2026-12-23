@@ -1,4 +1,4 @@
-// The push's ratchet on fixture trees: a fake `l7r-gate.sh` answers each counting run from the figures a test gives it.
+// The work-budget review on fixture trees: a fake `l7r-gate.sh` answers each counting run from the figures a test gives it.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -116,9 +116,8 @@ fn route(root: &Path, r: &str) -> crate::Reply {
     cli(&[r.to_owned()], root)
 }
 
-// THE DEFECT T224 FIXED: the review printed "suspended" and passed a push with an accepted stage over its figure. Red first on that
-// recipe, observed 2026-11-19: `make work-budget-review ROUTE=GATED` on a tree whose one accepted stage, field, stood at 10 against a
-// count of tens of thousands printed "suspended" and exited 0.
+// A review that only printed its findings would let a push through with a stage over its figure, so this asks for the exit code, the
+// figures and the fix.
 #[test]
 fn an_accepted_stage_over_its_figure_is_refused_with_the_fix() {
     let root = world(
@@ -160,8 +159,7 @@ fn every_held_stage_within_passes_printing_its_counts_and_what_it_could_not_coun
     assert!(out.contains("  waterward: not counted - the driver runs it on a polder alone"));
     assert!(out.contains("  placer: hand 90 (0.90x its budget 100); made 40 (0.80x its budget 50)"));
     assert!(out.contains("  compound: made 30 (0.75x its budget 40)"));
-    // T220, red first: the pipeline was printed `UNCOUNTED pipeline: budgeted per sheet (2), but nothing counts it` until the pool walk
-    // was built; each tree is counted by `l7r-pool counts <tree>`, the whole stage since T221 (no "counted:" part named)
+    // The pipeline has a counter, `l7r-pool counts <tree>`, so it is held on each pool tree and never printed as UNCOUNTED.
     assert!(out.contains("  pipeline: pool 30 (1.50x its budget 20); legacy-hand-authored-pool 12 (1.00x its budget 12)\n"));
     assert!(!out.contains("UNCOUNTED"));
     assert!(!out.contains("seat"), "a stage only budgeted is not held");
@@ -339,9 +337,8 @@ fn a_ratio_to_no_budget_is_a_dash() {
     assert_eq!(super::ratio(5, 4.0), "1.25x");
 }
 
-// The pipeline (feature 449 T220): held to twice its budget on each tree; a sheet the table names that is no pool tree is refused with
-// the trees named; and its count, which moves with the folders' entries, is counted again when a render appears, though no tracked
-// file moved.
+// The pipeline is held to twice its budget on each tree. A sheet the table gives it that is no pool tree is refused, with the trees named.
+// Its count moves with the folders' entries, so a new render has it counted again though no tracked file moved.
 #[test]
 fn the_pipeline_is_held_per_tree_and_recounted_when_a_folder_gains_a_render() {
     let mut t = table();
@@ -373,8 +370,8 @@ fn the_pipeline_is_held_per_tree_and_recounted_when_a_folder_gains_a_render() {
 
 #[test]
 fn an_accepted_sheet_over_its_accepted_figure_is_refused() {
-    // 449 T243: a pool-sheet stage accepted (`make budget-accept COUNTS=`) is held on each sheet to its accepted figure, as a
-    // hamlet stage is at its sizes
+    // An accepted pool-sheet stage (`make budget-accept COUNTS=`) is held on each sheet to its accepted figure, as a hamlet stage is at
+    // its sizes.
     let mut t = table();
     t["sheet_stages"]["placer"]["status"] = json!("accepted");
     t["sheet_stages"]["placer"]["accepted"] = json!({"hand": 90.0, "made": 50.0});

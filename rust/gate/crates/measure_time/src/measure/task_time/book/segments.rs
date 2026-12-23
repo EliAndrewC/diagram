@@ -1,5 +1,5 @@
-// An actor's SEGMENTS (the booking's doc, `book.rs`): its lines in time order cut into its turns, its runs and its waits, each
-// keyed to the task it is booked to. Moved out of `book.rs` whole when 472 T29 took that file past the 1,000-line bar.
+// An actor's segments: its lines in time order cut into its turns, its runs and its waits, each keyed to the task it is booked
+// to. The rules are in `book.rs`'s opening comment.
 
 use std::collections::HashSet;
 
@@ -7,7 +7,8 @@ use super::super::super::events::{is, or_s, t_of, Event, Raised, IDLE_CAP_S};
 use super::{fallback, gm_own, is_wait, key_of, program, tool_cat, Cand, Ix, Seg, What, STOPPED};
 
 impl Ix<'_> {
-    // An actor's turns' prefix: a builder's, a headless run-list builder's too (477 T746), else the main session's.
+    // The prefix of the categories of an actor's turns: a headless run-list builder's are a builder's, though it is a session
+    // of its own.
     fn prefix(&self, who: &str, builder: bool) -> &'static str {
         if builder || self.headless.contains_key(who) {
             "builders"
@@ -16,7 +17,6 @@ impl Ix<'_> {
         }
     }
 
-    // An actor's segments from its lines in time order (the module's doc).
     pub(super) fn segments(
         &self,
         who: &str,
@@ -52,9 +52,10 @@ impl Ix<'_> {
             let what = if let Some(stop) = between {
                 self.after_stop(who, stop, b, y - x)
             } else if ev == "SubagentStop" || is(b, "ev", "SubagentStart") {
-                // a builder's stop to its next line - its resumption's start, or its next call where no log read holds that start -
-                // and its last line before a start, where none holds the stop, is the builder STOPPED, never its model's turn (451 T345: booked by the tool its next call was, 21 resumed
-                // builders' gaps summed to 67.7 min of turns on 2026-11-26): a wait on its own work in flight, else on being resumed
+                // from a builder's stop to its next line (its resumption's start, or its next call where no log read holds that
+                // start), and from its last line to a start whose stop no log read holds, the builder is stopped. Read as a
+                // turn, the gap would be booked to the tool of its next call; it is a wait on its own work in flight, else on
+                // being resumed.
                 What::Wait(
                     self.owned.get(who).cloned().unwrap_or_default(),
                     STOPPED.to_owned(),
@@ -77,7 +78,8 @@ impl Ix<'_> {
                 } else {
                     String::new()
                 };
-                // a builder's turn that ends after its own background work did is a wait on it up to that end (the module's doc)
+                // where background work of a builder's own ended inside its turn, the turn up to that end is a wait on that
+                // work
                 let held: Vec<Cand> = if builder {
                     self.owned
                         .get(who)

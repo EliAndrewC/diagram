@@ -1,5 +1,5 @@
-// 500 T97: two trees' rows for one ledger part never stop on the size bar - the filing whose merge takes the part past it rolls its rows
-// over into the next part itself, and the next filing and check on both parts pass.
+// Two trees' rows for one part of the review ledger never stop on the size bar: the filing whose merge takes the part past it rolls its
+// rows over into the next part itself, and the next filing and check on both parts pass.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_records::ledger::folder::{head, CAP, DIR};

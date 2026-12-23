@@ -47,9 +47,9 @@ fn each_event_keeps_its_book() {
 #[test]
 fn a_call_with_no_cwd_reads_only_the_tree_its_test_names() {
     let root = clone_at("no-cwd");
-    let state_file = root.join(".git/checks-open.json");
+    let state_file = root.join(".git/plan-holds.json");
     std::fs::create_dir_all(root.join("specs/900-a")).unwrap();
-    let planted = json!({"feature": "999-x", "plan_holds": {"h": {"feature": "900-a", "task": "T01", "t": 1.0, "state": "running", "aid": "ag"}}, "plan_snaps": {"": {"h": ["## T01 x\n\nbefore\n"]}}}).to_string();
+    let planted = json!({"plan_holds": {"h": {"feature": "900-a", "task": "T01", "t": 1.0, "state": "running", "aid": "ag"}}, "plan_snaps": {"": {"h": ["## T01 x\n\nbefore\n"]}}}).to_string();
     let bare = json!({"tool_name": "Bash"});
     std::fs::write(root.join("specs/900-a/plan.md"), "# p\n\n## T01 x\n\nnow\n").unwrap();
     std::fs::write(&state_file, &planted).unwrap();
@@ -70,7 +70,7 @@ fn a_call_with_no_cwd_reads_only_the_tree_its_test_names() {
 #[test]
 fn a_state_that_is_not_utf8_is_left_as_it_is() {
     let root = clone_at("not-utf8");
-    let path = root.join(".git/checks-open.json");
+    let path = root.join(".git/plan-holds.json");
     let mut planted = b"{\"feature\": \"\xff\", ".to_vec();
     planted.extend_from_slice(br#""plan_holds": {"h": {"feature": "900-a", "task": "T01", "t": 1.0, "state": "running", "aid": "ag"}}, "plan_snaps": {"e": {"h": ["x"]}}}"#);
     std::fs::write(&path, &planted).unwrap();
@@ -87,8 +87,8 @@ fn a_write_back_is_refused_on_the_post_call() {
     std::fs::create_dir_all(root.join("specs/900-a")).unwrap();
     std::fs::write(root.join("specs/900-a/plan.md"), "# p\n\n## T01 x\n\nnow\n").unwrap();
     std::fs::write(
-        root.join(".git/checks-open.json"),
-        json!({"feature": "999-x", "plan_holds": {"h": {"feature": "900-a", "task": "T01", "t": 1.0, "state": "running", "aid": "ag"}}, "plan_snaps": {"e": {"h": ["## T01 x\n\nbefore\n"]}}}).to_string(),
+        root.join(".git/plan-holds.json"),
+        json!({"plan_holds": {"h": {"feature": "900-a", "task": "T01", "t": 1.0, "state": "running", "aid": "ag"}}, "plan_snaps": {"e": {"h": ["## T01 x\n\nbefore\n"]}}}).to_string(),
     )
     .unwrap();
     assert!(run(
@@ -112,12 +112,12 @@ fn a_write_back_is_refused_on_the_post_call() {
 #[test]
 fn a_failed_call_is_written_back_and_a_failed_launch_keeps_its_hold() {
     let root = clone_at("failure");
-    let state_file = root.join(".git/checks-open.json");
+    let state_file = root.join(".git/plan-holds.json");
     std::fs::create_dir_all(root.join("specs/900-a")).unwrap();
     std::fs::write(root.join("specs/900-a/plan.md"), "# p\n\n## T01 x\n\nnow\n").unwrap();
     std::fs::write(
         &state_file,
-        json!({"feature": "999-x", "plan_holds": {"h": {"feature": "900-a", "task": "T01", "t": 1.0, "state": "pending"}, "r": {"feature": "900-a", "task": "T01", "t": 1.0, "state": "running", "aid": "ag"}}, "plan_snaps": {"e": {"r": ["## T01 x\n\nbefore\n"]}}}).to_string(),
+        json!({"plan_holds": {"h": {"feature": "900-a", "task": "T01", "t": 1.0, "state": "pending"}, "r": {"feature": "900-a", "task": "T01", "t": 1.0, "state": "running", "aid": "ag"}}, "plan_snaps": {"e": {"r": ["## T01 x\n\nbefore\n"]}}}).to_string(),
     )
     .unwrap();
     let fail = |tool: &str, extra: serde_json::Value| {
@@ -165,13 +165,18 @@ fn a_failed_call_is_written_back_and_a_failed_launch_keeps_its_hold() {
 fn a_hold_kept_by_record_edit_is_written_back_by_checks_hooks() {
     use std::os::unix::fs::MetadataExt;
     let root = clone_at("two-guards");
-    let state_file = root.join(".git/checks-open.json");
+    let state_file = root.join(".git/plan-holds.json");
     let plan = root.join("specs/900-a/plan.md");
     std::fs::create_dir_all(root.join("specs/900-a")).unwrap();
     std::fs::write(&plan, "# p\n\n## T01 x\n\nbefore\n").unwrap();
     let now = l7r_base::iso::now();
-    std::fs::write(&state_file, json!({"feature": "999-x", "plan_holds": {"h": {"feature": "900-a", "task": "T01", "t": now,
-        "state": "running", "aid": "ag", "root": root.to_string_lossy()}}}).to_string()).unwrap();
+    std::fs::write(
+        &state_file,
+        json!({"plan_holds": {"h": {"feature": "900-a", "task": "T01", "t": now,
+        "state": "running", "aid": "ag", "root": root.to_string_lossy()}}})
+        .to_string(),
+    )
+    .unwrap();
     let call = |tid: &str| json!({"cwd": root, "tool_name": "Bash", "tool_use_id": tid, "tool_input": {"command": "true"}});
     let pre = |tid: &str| {
         let input = call(tid);

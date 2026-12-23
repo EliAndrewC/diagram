@@ -23,6 +23,7 @@ use l7r_gate_research::{Error, Result};
 use serde_json::{json, Value};
 
 use crate::conditions;
+use crate::items::Pages;
 use crate::kinds::{Registry, HAMLET_REGISTRY, SHEET_REGISTRY};
 
 // Where the modal files are, from the tree's root (`_base.MODALS_DIR`).
@@ -395,8 +396,19 @@ pub fn modal_text(tree: &Path, registry: &Registry, key: &str) -> Result<Option<
 // # Errors
 // What [`parse_explanation`] and [`about_feature`] refuse, an unreadable file, or a Guesses reference no tag answers (`items`).
 pub fn feature(tree: &Path, registry: &Registry, class: &str, key: &str) -> Result<FeatureClass> {
+    feature_in(&mut Pages::default(), tree, registry, (class, key))
+}
+
+// [`feature`], on the question pages one registry's build reads for all its kinds.
+fn feature_in(
+    pages: &mut Pages,
+    tree: &Path,
+    registry: &Registry,
+    (class, key): (&str, &str),
+) -> Result<FeatureClass> {
     let text = modal_text(tree, registry, key)?;
-    crate::items::resolve(
+    crate::items::resolve_in(
+        pages,
         tree,
         about_feature(class, key, &parse_explanation(text.as_deref(), class)?)?,
     )
@@ -481,10 +493,12 @@ fn build(
     registry: &Registry,
     pairs: &[((String, String), String)],
 ) -> Result<Vec<FeatureClass>> {
+    // read once for the registry (502 T88: each kind listed and read its references' pages again)
+    let mut pages = Pages::default();
     let defs = registry
         .kinds()
         .into_iter()
-        .map(|(_, k)| feature(tree, registry, k.class, k.key))
+        .map(|(_, k)| feature_in(&mut pages, tree, registry, (k.class, k.key)))
         .collect::<Result<Vec<_>>>()?;
     install_siblings(defs, pairs)
 }

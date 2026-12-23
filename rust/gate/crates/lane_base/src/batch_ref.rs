@@ -1,5 +1,5 @@
-// A BATCH'S REF AND WHAT IT HOLDS (494 T35, moved down from `lane_batch/src/run/fixup.rs`, whose header holds the rules): the batch step
-// takes the fix-up's commit there and the wake says why one is not taken, so both read it here.
+// A batch's ref and what it holds while the batch awaits its fix-up. The batch step takes the fix-up's commit from it, and the
+// wake says why a commit there is not taken, so both read it here.
 
 use std::path::Path;
 
@@ -7,7 +7,7 @@ use serde_json::Value;
 
 use crate::git::git;
 
-// Where a batch as carried is kept, its id after it (plan D22's candidate ref).
+// Where a batch is kept as it was carried, its id after it.
 pub const REF: &str = "refs/l7r/batch/";
 
 // The short sha a line names.
@@ -15,8 +15,8 @@ fn short(sha: &str) -> String {
     sha.chars().take(10).collect()
 }
 
-// WHAT BATCH `id`'S REF HOLDS while it awaits its fix-up (the module's doc, 461 T156), read from its `fixup` line `line` in the
-// clone's `common` directory: nothing yet, no ref, the one commit the lane takes, or what it holds and why that is not taken.
+// What the ref of batch `id` holds, in the words the wake says it: nothing yet, no ref, the one commit the lane takes, or a
+// commit it does not take and why. `line` is the batch's `fixup` line and `common` the clone's git common directory.
 pub fn holds(common: &Path, line: &Value, id: &str) -> String {
     let name = line["ref"]
         .as_str()

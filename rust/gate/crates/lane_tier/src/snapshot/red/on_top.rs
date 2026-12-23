@@ -1,22 +1,24 @@
-// A RED AN UNREVERTED CHANGE'S REPAIR ALREADY NAMES (497 T61; `unreverted.rs`): where every failing case of a red unit is one the change's
-// own red showed, the unit is that change's, and the record places it on no other ([`take`]).
+// A red that an unreverted change's repair already names (`unreverted.rs`): where every failing case of a red unit is one the
+// change's own red showed, the unit is that change's, and the record places it on no other ([`take`]).
 //
-// - Its repair not in the snapshot: nothing is ejected, one line that owes nothing said; the next snapshot waits for the repair.
-// - Its repair in the snapshot and the case still red: placed on no change by the record, and bisected (`red.rs`, step 2c) - the repair is
-//   ejected where it did not mend the case, a later change where that change broke it again.
+// - Its repair not in the snapshot: nothing is ejected for that unit, and one line that owes nothing is said; the next snapshot
+//   waits for the repair.
+// - Its repair in the snapshot and the case still red: placed on no change by the record, and bisected (`red.rs`, step 2c). The
+//   repair is ejected where it did not mend the case, and a later change where that change broke it again.
 //
-// A CASE, not a unit: check-3359's unit `hooks l7r-gate.sh` named 497 T09, the one placeable change of that suite, while its one failing
-// case was 494 T22's. A unit with no case read, or with one the change's red did not show, is placed as before.
+// It is asked of each case and not of the unit, because one suite's unit may name another change while its one failing case is
+// the unreverted change's. A unit with no case read, or with one the change's red did not show, is placed as any other.
 //
-// A SHELL CHECK'S FINDING (497 T44, `lane_base`'s `attribute/cases.rs`) is a case at its file and line: check-3344 to 3346 held 497 T30's
-// `pipe-race` line that r656 was filed for and bisected 23 to 33 changes. Its summary line, which names a path but no line, is a unit of
-// that check with no case ([`by_check`]): it goes with the check's cases where they are all the change's.
+// A shell check's finding (`lane_base`'s `attribute/cases.rs`) is a case at its file and line. Its summary line, which names a
+// path but no line, is a unit of that check with no case ([`by_check`]): it goes with the check's cases where they are all the
+// change's.
 //
-// THE CHANGE'S CASES ([`cases_of`]) are read from the run that charged it - its own prefix's where a bisection ended on it, else the
-// snapshot's - and, where the record placed it, of its entry's units alone: a red snapshot's output holds other changes' cases too.
+// The change's cases ([`cases_of`]) are read from the run that charged it: its own prefix's where a bisection ended on it, else
+// the snapshot's. Where the record placed it, only the cases of its entry's units are read, since a red snapshot's output holds
+// other changes' cases too.
 //
-// A CHANGE THAT WAITS ([`held`]) in a snapshot carried past its wait is missing what it was built on, so it is ejected for nothing here
-// and no prefix over it is bisected.
+// A change that waits ([`held`]), in a snapshot carried past its wait, is missing what it was built on. So it is ejected for
+// nothing here, and no prefix over it is bisected.
 
 use std::path::Path;
 

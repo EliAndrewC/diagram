@@ -1,6 +1,5 @@
-// `make cover-builds` over a fixture event log, sample files and memwatch notices (470 T73): which `cover-build` lines are
-// workspace builds, the peak in each and in the window, the OOM kills from the samples' counter and memguard's kill notices -
-// each figure worked by hand below.
+// `make cover-builds` over a fixture event log, sample files and memwatch notices: which `cover-build` lines are workspace builds, the peak
+// in each and in the window, the OOM kills from the samples' counter and memguard's kill notices - each figure worked by hand below.
 
 use super::{cli, report, Dirs};
 use l7r_check_rounds::checks::arbiter::epoch_iso;
@@ -58,8 +57,8 @@ fn samples(dir: &Path) {
     std::fs::write(s.join("mem-samples.jsonl"), new).unwrap();
 }
 
-// memwatch's notices, each at its file's time: 1.txt a kill at 10:15Z; 2.txt a warning at 10:20Z (no kill); 3.txt a kill at
-// 08:00Z (before the window); 4.txt a kill at 10:45Z; 1.mine.txt the killed session's own copy (not the notice - never counted).
+// memwatch's notices, each at its file's time: 1.txt a kill at 10:15; 2.txt a warning at 10:20 (no kill); 3.txt a kill at 08:00 (before the
+// window); 4.txt a kill at 10:45; 1.mine.txt the killed session's own copy (not the notice - never counted).
 fn memwatch(dir: &Path) {
     let e = dir.join("events");
     std::fs::create_dir_all(&e).unwrap();
@@ -186,7 +185,7 @@ fn the_cli_reads_its_window_and_refuses_a_bad_one() {
     );
     assert_eq!(r.code, 0);
     assert!(r.stdout.contains("): 3\n"), "{}", r.stdout);
-    // the default window opens at 470 T48's arrival on the lane and ends now: the fixture's builds are all before it
+    // the default window opens at its fixed start and ends now: the fixture's builds are all before it
     let r = cli(&args(&[]), epoch_iso("2026-12-03T00:00:00Z"));
     assert!(
         r.stdout

@@ -1,7 +1,7 @@
 ---
 kind: adopted
 title: a builder's stop held on its own background shell, and the 170 s wait it names
-for: a builder that started a check in the background does not end its turn on it - each such stop woke the coordinating session for nothing and the run's notice woke the builder again - so its SubagentStop is held while a shell it launched still runs, the refusal naming a foreground `timeout 170 tail --pid=<pid> -f /dev/null` repeated until it returns before 170 s (464 T83; rust/guard/session/src/guards/builder_stop_hooks/background.rs)
+for: a builder that started a check in the background does not end its turn on it - each such stop woke the coordinating session for nothing and the run's notice woke the builder again - so its SubagentStop is held while a shell it launched still runs, the refusal naming a foreground `timeout 170 tail --pid=<pid> -f /dev/null` repeated until it returns before 170 s (464 T83; rust/guard/builders/src/guards/builder_stop_hooks/background.rs)
 measured: 2026-11-29
 measurement: over the session's last 400 subagent transcripts, 93 foreground Bash calls moved to the background by the harness, every one at 180 s, 79 of them with a Bash timeout of 600000 ms (464 T83's Decisions, commit 61734172dd) - so WAIT_S = 170 s is a wait under that cap, which a 600000 ms foreground call alone is not; the live-shell signal read on one live background call (its bash -c, timeout and tail held fd 1 or 2 of the output file, the claude process none)
 command: make rust-test CRATE=rust/guard ONLY=builder_stop_hooks; bash tests/hooks/test-builder-stop-hooks.sh

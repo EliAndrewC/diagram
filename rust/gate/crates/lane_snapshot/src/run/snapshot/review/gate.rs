@@ -1,6 +1,6 @@
-// THE GATED ATTEMPT'S READING (feature 491 T04; plan D1, D6): what a snapshot batch's candidate gated alone under its review
-// ([`super::gated`]) and the gate run beside the review ([`super::beside_gate`]) come to, read from what the two `make`s returned - no
-// file, git or `make` call of its own, so each is tested on an attempt's text held in memory.
+// What a gated attempt comes to: a snapshot batch's candidate gated alone under its review ([`super::gated`]), or the gate run
+// beside the review ([`super::beside_gate`]), read from what the two `make`s returned. It makes no file, git or `make` call of its
+// own, so each reading is tested on an attempt's text held in memory.
 
 use crate::attribute::{self, Change, Red, Verdict};
 use crate::run::attempt::{stop_of, Stop};
@@ -22,11 +22,11 @@ pub(in crate::run) fn no_exit(first: i32, done: i32) -> Option<&'static str> {
     }
 }
 
-// THE ATTEMPT'S EXIT, the first pass's `first` and the gate's `done`: the gate's where it is red, else the first pass's - THE
-// BATCH'S OWN TIER-REVIEW ROW THE REVIEW'S (464 T113, T127): while batch `id`'s review is `red` (its state, not the row's text)
-// its findings ride as the review's units, so the plan gate's row naming batch `id` is dropped from `reds`, whatever of its wording
-// the first pass's cut left - never a refusal naming no change, which stopped lane-28, lane-31, lane-32 and lane-36 (2026-11-30) -
-// and a first pass that row alone refused reads as clean, 0.
+// The attempt's exit, from the first pass's `first` and the gate's `done`: the gate's where it is red, else the first pass's.
+//
+// While batch `id`'s review is `red` (its state, not the row's text), its findings ride as the review's units. So the plan gate's
+// row naming the batch is dropped from `reds`, whatever of its wording the first pass's cut left: kept, it would be a refusal
+// naming no change, which stops the runner. A first pass that this row alone refused reads as clean, 0.
 pub(in crate::run) fn code(
     red: bool,
     reds: &mut Vec<Red>,
@@ -80,7 +80,8 @@ impl Read {
         }
     }
 
-    // With the review's units `rides`: each one pass's (T120's fix-up answers it), and placed on the change its finding names.
+    // With the review's units `rides`: each is one that a single fix-up pass answers, and is placed on the change its finding
+    // names.
     pub(in crate::run) fn with(mut self, rides: &Rides) -> Self {
         let units = || rides.iter().map(|(_, u)| u.clone());
         self.units.extend(units());
@@ -133,10 +134,10 @@ pub(in crate::run) fn placements(
         .collect()
 }
 
-// THE REVIEW'S CHANGES EJECTED BEFORE A BISECTION (464 T20, T32): a red whose review units the gate's red leaves unplaced or on
-// several changes, and that no fix-up took, is not bisected while a finding names a change of the set - a bisection gates prefixes
-// and reads no review unit, so it pushed one with the finding open (batch lane-15, 2026-11-29) - but each such change ejected first,
-// its review units its own, and the rest run again. None such: the bisection goes on as before.
+// The review's changes, which are ejected before a bisection. A bisection gates prefixes and reads no review unit, so it could push
+// one with a finding open. A red that no fix-up took, and whose gate units are placed on no change or on several, therefore ejects
+// each change of the set that a finding names, with its review units, and the rest run again. Where no finding names a change of
+// the set, the bisection goes on.
 pub(in crate::run) fn first_out(r: &Redden) -> Vec<(usize, Vec<String>)> {
     let mut on = Vec::new();
     ride(&mut on, &r.review);
@@ -146,7 +147,7 @@ pub(in crate::run) fn first_out(r: &Redden) -> Vec<(usize, Vec<String>)> {
 // What a gated attempt that exited `code` with `output` is read as.
 #[derive(Debug, PartialEq, Eq)]
 pub(in crate::run) enum After<'a> {
-    // no red: the tree's gate lock (464 T88) or the disk floor (477 T755) refused the gate
+    // no red: the tree's gate lock or the disk floor refused the gate
     Stopped(Stop<'a>),
     // a red for its ejection or its fix-up
     Red,
@@ -166,9 +167,9 @@ pub(in crate::run) fn after<'a>(
     }
 }
 
-// The marks of the `beside` line of a gate that exited `done` with `output`, main holding the batch's every change by then (`over`,
-// 468 T166): `dropped` - read neither green nor red - where main took them all or the tree's lock or the disk floor refused the gate
-// (the attempt's landing gates afresh); `superseded` where main took them all.
+// The marks of the `beside` line of a gate that exited `done` with `output`, `over` where main held the batch's every change by
+// then. `dropped`, read neither green nor red, where main took them all, or where the tree's lock or the disk floor refused the
+// gate (the attempt's landing gates afresh); `superseded` where main took them all.
 pub(in crate::run) fn marks(done: i32, output: &str, over: bool) -> Vec<&'static str> {
     let refused = done != 0 && stop_of(output).is_some();
     let dropped = (refused || over).then_some("dropped");

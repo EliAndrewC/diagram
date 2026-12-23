@@ -1,6 +1,6 @@
-// THE CORRECTNESS TIER'S EJECT OF A CHANGE ALREADY REVERTED (477 T467, `eject_revert`'s `Ejected::Settled`): settled - one `owed`
-// line marked `info`, naming the revert, `staging` unmoved, nothing ejected or filed - never the error that stopped the lane's runner.
-// Its line names the change by its hand-in, or a lane repair's commit by the repair's `done` line (499 T67).
+// The correctness tier's eject of a change already reverted (`eject_revert`'s `Ejected::Settled`) is settled: one `owed` line
+// marked `info`, naming the revert, `staging` unmoved, nothing ejected or filed - never an error, which would stop the tier's
+// runner. Its line names the change by its hand-in, or a lane repair's commit by the repair's `done` line.
 
 use std::fmt::Write as _;
 
@@ -25,8 +25,8 @@ fn an_eject_of_a_change_reverted_by_hand_is_settled_and_said_once() {
     );
 }
 
-// check-3432 (2026-12-21T00:27:55Z) said `-   (d261d1567f) ejected` for repair r674's commit: its `done` line has no
-// `handed_in`, so it is no hand-in, and the line named neither feature nor task.
+// A lane repair's `done` line has no `handed_in`, so its commit is no hand-in; the line names the repair, and never a blank feature
+// and task.
 #[test]
 fn a_lane_repairs_commit_is_named_by_its_done_line() {
     let w = World::new("check-settled-repair");

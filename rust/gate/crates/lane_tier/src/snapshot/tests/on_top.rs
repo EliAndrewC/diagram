@@ -1,8 +1,7 @@
-// A RED CHANGE WHOSE REVERT CANNOT BE MADE (feature 497 T61): it stays on `staging` with its repair fixed on top. On 2026-12-20
-// check-3358 filed r660 for 494 T22 so; check-3359, cut before r660 was in, was red in the same one case and ejected 497 T09 for it,
-// and check-3360, cut short at T22 by a wait, ran T22 without r660 and was red a third time. Here the tier holds its snapshot short of
-// such a change until its repair is in, carries a cut through that repair, bisects with it applied, and charges the change's failing
-// case to no other change.
+// A red change whose revert cannot be made stays on `staging` with its repair fixed on top. The tier holds its snapshot short of
+// such a change until its repair is in, carries a cut through that repair, bisects with it applied, and charges the change's
+// failing case to no other change. Without that, a snapshot holding the change and not its repair is red in the same case again,
+// and a sound change behind it is ejected for it.
 
 use std::fmt::Write as _;
 
@@ -11,7 +10,7 @@ use serde_json::json;
 use super::pin::ASK;
 use super::*;
 
-// 497 T44's scripts: one a change's `pipe-race` finding stands in, its repair fixed on top, and another one.
+// Two scripts `pipe-race` finds: one a change brings, its repair fixed on top, and another change's.
 const RACE: &str = "scripts/hooks/lib/race.sh";
 const OTHER_RACE: &str = "scripts/hooks/lib/other.sh";
 
@@ -65,8 +64,9 @@ fn hand(w: &World, task: &str, files: &[&str], on: &[&str], of: &str) -> String 
     sha
 }
 
-// The checks: `x.sh`'s suite red in T22's case while `t22.txt` stands without `fix.txt`, or `broke.txt` stands; the crate test of `rust/z/src/lib.rs` red
-// while `z.txt` stands; red with nothing said while `quiet.txt` stands, or `uses.txt` without the `mod.txt` it was built on.
+// The checks: `x.sh`'s suite red in T22's case while `t22.txt` stands without `fix.txt`, or `broke.txt` stands; the crate test of
+// `rust/z/src/lib.rs` red while `z.txt` stands; red with nothing said while `quiet.txt` stands, or `uses.txt` without the `mod.txt`
+// it was built on.
 fn run(tree: &Path, target: &str, attempt: &Path) -> i32 {
     let has = |f: &str| tree.join(f).exists();
     let mut text = std::fs::read_to_string(attempt).unwrap_or_default();
@@ -76,7 +76,7 @@ fn run(tree: &Path, target: &str, attempt: &Path) -> i32 {
         text.push_str("\u{1b}[1mHOOK TESTS FAILED: x.sh.4 (whole log kept: /x)\u{1b}[0m\n  ok    one\n  FAIL  it waits\n        wanted [1]\n");
         code = 2;
     }
-    // 497 T44: `pipe-race` red on each script it finds, `RACE` while `race-fix.txt` is missing
+    // `pipe-race` red on each script it finds, `RACE` while `race-fix.txt` is missing
     let races: Vec<&str> = [RACE, OTHER_RACE]
         .into_iter()
         .filter(|f| has(f) && !(*f == RACE && has("race-fix.txt")))
@@ -166,7 +166,7 @@ fn no_snapshot_holds_an_unreverted_red_change_before_its_repair_is_in() {
     let (w, x) = filed("on-top-held", &["good.txt"]);
     let held = w.tip(DEVELOP);
     let ran = snapshots(&w).len();
-    // check-3359's 497 T09: a change of the suite whose case is red, handed in behind T22
+    // a change of the suite whose case is red, handed in behind T22
     hand(&w, "T09", &["tests/hooks/test-x.sh"], &[], "");
     assert!(!step_once(&w));
     assert_eq!(snapshots(&w).len(), ran, "nothing is run before r1 is in");
@@ -206,7 +206,7 @@ fn a_case_an_open_repair_names_ejects_no_other_change_and_a_red_of_its_own_still
     hand(&w, "T09", &["tests/hooks/test-x.sh"], &[], "");
     carried(&w, &x);
     step_once(&w);
-    // check-3359: the record alone places T22's case on T09, the one change of that suite
+    // by the record alone T22's case would be placed on T09, the one change of that suite
     assert_eq!(ejected(&w), [x.clone()]);
     assert_eq!(w.tip(DEVELOP), held);
     assert!(prefix_runs(&w, "check-2").is_empty(), "nothing bisected");
@@ -298,7 +298,7 @@ fn a_later_change_that_breaks_the_mended_case_again_is_ejected_and_the_repair_st
     assert!(holds(&w, DEVELOP, "tests/hooks/test-x.sh") && !holds(&w, DEVELOP, "broke.txt"));
 }
 
-// check-3360: a wait cuts the snapshot at T22, whose repair stands after the cut.
+// A wait cuts the snapshot at T22, whose repair stands after the cut.
 fn cut_at_the_change(tag: &str) -> (World, String, String, String) {
     let (w, x) = filed(tag, &[]);
     let module = hand(
@@ -339,9 +339,9 @@ fn a_cut_before_the_repair_of_an_unreverted_change_is_carried_through_it_and_the
     assert_eq!(ejected(&w).len(), 2, "{module}");
 }
 
-// 497 T44: check-3343 filed r656 on top for 497 T30's `pipe-race` finding in `scripts/hooks/lib/tool-source.sh`, and check-3344 to 3346,
-// each holding that line, named no change and bisected 23 to 33 changes. T30 handed in red and its other file swept over, so its revert
-// reaches past its files: r1 is filed on top. Returns the world and T30's commit.
+// A `pipe-race` finding whose repair is fixed on top: T30 is handed in red, and a later commit changes its other file together with
+// one T30 never touched, so T30's revert would reach past its own files and r1 is filed on top. Later snapshots hold the same
+// finding, which must not be bisected. Returns the world and T30's commit.
 fn raced(tag: &str) -> (World, String) {
     let w = world(tag);
     let x = hand(&w, "T30", &[RACE, "t30.txt"], &[], "");
@@ -383,7 +383,7 @@ fn a_check_s_finding_on_an_unreverted_change_s_file_and_line_is_its_repair_s_and
     assert_eq!(ejected(&w), [x]);
 }
 
-// The same check finding another file in the same snapshot is that file's change's own red: placed and ejected as before.
+// The same check finding another file in the same snapshot is that file's change's own red: placed and ejected.
 #[test]
 fn the_same_check_s_finding_on_another_file_is_still_its_own_change_s() {
     let (w, x) = raced("on-top-race-other");

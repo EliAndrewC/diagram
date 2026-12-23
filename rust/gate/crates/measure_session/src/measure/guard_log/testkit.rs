@@ -1,5 +1,5 @@
-// A day of the guard log packed as the host's nightly tidy packs it (483 T66), for the log's readers' tests: flat `<name>` files
-// in `<dir>/archive/<day>.tar.gz`.
+// A day of the guard log packed as the host's nightly job packs it, for the tests of the log's readers: flat `<name>` files in
+// `<dir>/archive/<day>.tar.gz`.
 
 use std::path::Path;
 use std::process::Command;

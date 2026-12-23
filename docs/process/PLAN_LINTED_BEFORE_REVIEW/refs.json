@@ -217,7 +217,6 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/review-ledger/2026-12-46.md",
     "rust/gate/crates/plan/src/plan.rs",
-    "rust/gate/crates/plan/src/plan/bundle/task_lines.rs",
     "rust/gate/crates/plan/src/plan/defer.rs",
     "rust/gate/crates/plan/src/plan/defer/tests.rs",
     "rust/gate/crates/plan/src/plan/inside.rs",

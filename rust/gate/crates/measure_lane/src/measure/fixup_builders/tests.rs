@@ -1,4 +1,4 @@
-// `measure fixup-builders` (468 T264) over a fixture git common directory and transcripts, each figure worked by hand below.
+// `measure fixup-builders` over a fixture git common directory and transcripts, each figure worked by hand below.
 
 use super::transcript::{crates, named_clean, phases, runs, steps, union, Lint, Phase, Run};
 use super::{cli, report};
@@ -58,7 +58,7 @@ fn notice(t: &str, id: &str, status: &str) -> Value {
 // -  u6 builder-done blocked by a hook; u7 tick with no result; a call and a result with no stamp: none a run.
 // 6. u8 builder-done 10:38-10:39, done, a repeat of 5.
 //
-// Its edits (468 T266): 10:05:30 an Edit of x/b; 10:05:40 an Edit of x/a its result refused (none); 10:05:45 a `NotebookEdit` under
+// Its edits: 10:05:30 an Edit of x/b; 10:05:40 an Edit of x/a its result refused (none); 10:05:45 a `NotebookEdit` under
 // the tree in no crate; 10:05:50 a Write outside the tree (none); 10:06:10 a `MultiEdit` with no result (none); 10:24 a `sed -i` of
 // x/a a hook blocked (none); 10:25 a `sed -i` of x/a.
 fn transcript() -> Vec<Value> {
@@ -324,8 +324,8 @@ fn world(dir: &Path) -> (std::path::PathBuf, std::path::PathBuf) {
     std::fs::write(tree.join("before.jsonl"), first("2026-12-05T09:59:59Z")).unwrap();
     std::fs::write(tree.join("bare.jsonl"), "{\"type\":\"x\"}\n").unwrap();
     std::fs::write(tree.join("s1.txt"), first("2026-12-05T10:00:01Z")).unwrap();
-    // the crate graph (468 T266): x/a builds on x/b, which names x/a back (a dev-dependency), x/c by a dotted path, and a `path`
-    // outside any dependency table
+    // the crate graph: x/a builds on x/b, which names x/a back (a dev-dependency), x/c by a dotted path, and a `path` outside any
+    // dependency table
     for (krate, manifest) in [
         ("x/a", "[package]\nname = \"a\"\n[dependencies]\nb = { path = \"../b\" }\n"),
         (
@@ -413,8 +413,8 @@ fn a_builder_not_yet_fixed_has_no_rest() {
     assert!(got.contains(rest), "{got}");
 }
 
-// 468 T273 (f297): the window's sums cover only builders fixed with their transcript read; an unfixed builder's runs and crate
-// lints stay on its own rows, and the window lines say how many builders they cover.
+// The window's sums cover only builders fixed with their transcript read; an unfixed builder's runs and crate lints stay on its own rows,
+// and the window lines say how many builders they cover.
 #[test]
 fn the_window_adds_up_finished_builders_only() {
     let dir = crate::checks::scratch("fixup-builders-window-finished");
@@ -488,8 +488,8 @@ fn a_run_with_no_end_and_no_lines_has_no_steps() {
         verdict: None,
     };
     let s = steps(&run, std::slice::from_ref(&seen));
-    // x/b, named clean, has no line in it
-    // its one crate's last line green, but the run never seen to end: not clean
+    // x/a's one line is there but the run was never seen to end, so it is not clean; x/b, named clean, has no line and is no lint of the
+    // run
     let want = Lint {
         krate: "x/a".to_owned(),
         secs: 1.0,
@@ -644,7 +644,8 @@ fn a_run_is_green_only_where_it_ended_so() {
     let (got, _) = runs(&rows);
     let green: Vec<bool> = got.iter().map(|r| r.green).collect();
     assert_eq!(green, [false, false, true, true, false, false]);
-    // a red run's result naming one crate clean and another red (rustc/lint/fix.rs's lines), and a line naming no crate
+    // a red run's result naming one crate clean and another red (the lines `rust/gate/crates/rustc/src/rustc/lint/fix.rs` writes), and a
+    // line naming no crate
     let text = "rust-checks: lint --fix on x/a: clippy's machine fixes applied, then formatted, and the crate lints clean\n\
         rust-checks: lint --fix FAILED on x/b (still red)\nit lints clean";
     assert_eq!(named_clean(text), ["x/a"]);
@@ -681,7 +682,8 @@ fn edits_follow_the_shell_s_directory() {
         ),
     ];
     let got: Vec<String> = edits(&rows, "/w/b9").into_iter().map(|(_, p)| p).collect();
-    // the background make's own place (where it stands, x/b) is listed, a directory no crate's owner reads as inside it
+    // the directory the background make runs in, x/b, is listed too; it is no crate's edit, since a crate owns only paths beneath its
+    // directory
     assert_eq!(
         got,
         ["x/a/src/lib.rs", "x/b", "x/a/src/two.rs", "x/b/src/lib.rs"]
@@ -702,8 +704,8 @@ fn said(step: &str, t0: f64, t1: f64, krate: &str, verdict: Option<&str>) -> Pha
 
 #[test]
 fn a_crate_s_verdict_line_tells_it_clean_in_a_red_run_and_shows_a_kept_crate() {
-    // 468 T269: a red lint-only run, its output not in the transcript - x/a's verdict line says clean, x/b's red, and x/c, kept by
-    // 468 T262's skip, ran no pass (no slot-small line) and is seen by its verdict line alone
+    // a red lint-only run, its output not in the transcript: x/a's verdict line says clean, x/b's red, and x/c, skipped, ran no pass (no
+    // slot-small line) and is seen by its verdict line alone
     let run = Run {
         start: 0.0,
         end: Some(100.0),

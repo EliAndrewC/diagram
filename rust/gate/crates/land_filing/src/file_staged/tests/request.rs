@@ -1,4 +1,4 @@
-// 477 T308: a filing splits a request.md past the md-size bar (`make request-split`'s step) and files its parts.
+// A filing splits a request.md past the md-size bar (`make request-split`'s step) and files its parts.
 
 use std::fmt::Write as _;
 
@@ -21,10 +21,9 @@ fn request_of(sections: usize, bytes: usize) -> String {
     text
 }
 
-// 477 T308, RED FIRST: `make request-split F=` (477 T294) was run by hand, so a request.md the session appended past the md-size
-// bar was filed onto `staging` whole and left for the next lane gate's md-size red. A filing that finds a request.md it commits
-// past the bar splits it first - its sections into request/ parts, the index within the bar, all of it in the filing's commit, said
-// - and a request.md within the bar is filed as it stands; another agent's draft is left alone either way.
+// A filing that finds a request.md it commits past the bar splits it first - its sections into request/ parts, the index within the bar,
+// all of it in the filing's commit, said - so that it is not filed whole; a request.md within the bar is filed as it stands, and another
+// agent's draft is left alone either way.
 #[test]
 fn a_filing_splits_a_request_past_the_md_size_bar_into_its_parts_and_files_them() {
     let w = with_a_foreign_draft("file-staged-request-split");
@@ -82,9 +81,9 @@ fn a_filing_splits_a_request_past_the_md_size_bar_into_its_parts_and_files_them(
     the_draft_stands(&w);
 }
 
-// 477 T411 (RN-190), RED FIRST: a request.md a commit on the clone's HEAD carried past the bar, `staging` not yet holding it (a
-// spec-cycle's own commit), is rolled over in a commit of its own before the filing - by a plain filing with nothing else to commit
-// and by `COMMITTED=1` alike - and the session's uncommitted edits elsewhere are left as they stand.
+// A request.md a commit on the clone's HEAD carried past the bar, `staging` not yet holding it (a spec-cycle's own commit), is rolled over
+// in a commit of its own before the filing - by a plain filing with nothing else to commit and by `COMMITTED=1` alike - and the session's
+// uncommitted edits elsewhere are left as they stand.
 #[test]
 fn a_request_a_commit_carried_past_the_md_size_bar_is_split_in_a_commit_of_its_own_before_the_filing(
 ) {
@@ -132,9 +131,9 @@ fn a_request_a_commit_carried_past_the_md_size_bar_is_split_in_a_commit_of_its_o
     }
 }
 
-// 477 T411: a carried request.md within the bar is filed as it stands; one past it that the session is still editing is the
-// session's, never rolled under the edit by `COMMITTED=1` - and since filed it would stand whole on `staging`, the filing is
-// refused, `staging` unmoved, the edit kept, the plain filing that rolls it named.
+// A carried request.md within the bar is filed as it stands; one past it that the session is still editing is the session's, never rolled
+// under the edit by `COMMITTED=1` - and since filed it would stand whole on `staging`, the filing is refused, `staging` unmoved, the edit
+// kept, the plain filing that rolls it named.
 #[test]
 fn a_carried_request_within_the_bar_or_with_an_uncommitted_edit_is_not_rolled_over() {
     let w = with_a_foreign_draft("file-staged-request-carried-left");
@@ -182,9 +181,9 @@ fn a_carried_request_within_the_bar_or_with_an_uncommitted_edit_is_not_rolled_ov
     assert!(w.root.join("specs/451-x/request").exists());
 }
 
-// 477 T411 (RN-190), RED FIRST: a .md no tool rolls that the clone's commits grew past the bar (a reviewer-notes part, a row-index
-// CLAUDE.md) was filed onto `staging` unjudged and first refused at the lane; md-size now judges the filing in its scratch tree and
-// refuses it, `staging` unmoved and the clone's commits kept - the session's uncommitted drafts never judged.
+// A .md no tool rolls that the clone's commits grew past the bar (a reviewer-notes part, say): md-size judges the filing in its scratch
+// tree and refuses it, `staging` unmoved and the clone's commits kept, where the lane would otherwise be the first to refuse it. The
+// session's uncommitted drafts are never judged.
 #[test]
 fn a_filing_whose_commits_grow_a_non_rolling_md_past_the_bar_is_refused_by_md_size() {
     let w = with_a_foreign_draft("file-staged-md-size");

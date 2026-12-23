@@ -8,7 +8,7 @@ use fancy_regex::Regex;
 use l7r_base::env::Rooted;
 use l7r_check_rounds::checks::arbiter as core;
 use l7r_check_rounds::checks::rounds::{notes_of_manifest, subjects_of_manifest, PAGE_CHECKS};
-use l7r_check_rounds::checks::{load, reply, state_path};
+use l7r_check_rounds::checks::{load, reply, state_path, store::load_all};
 use l7r_event_log::guards::event_log_hooks::verdict_of;
 use serde_json::Value;
 
@@ -378,7 +378,7 @@ fn parts_in(root: &Rooted, out: &Path, manifest: &str) -> Result<(String, Vec<St
         return Ok((String::new(), Vec::new()));
     }
     let (state, rulings, since) = (
-        load(&path),
+        load_all(&path),
         core::rulings_in(root, "", root.reader()),
         feature_start(root),
     );

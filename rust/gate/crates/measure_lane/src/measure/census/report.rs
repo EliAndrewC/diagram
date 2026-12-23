@@ -1,9 +1,13 @@
-// The census's tables (461 T162's `t162-census-report.py`, ported by 461 T210): by ORIGIN, the looks it was seen in, the most at
-// once, the most RSS its compilers held together at one look, whether under a slot, and its EPISODES - runs of looks with that origin
-// in one tree, a gap of up to three intervals bridged (the script's 6 s at its 2 s looks); then the looks where an unslotted compile
-// ran beside a slotted one; then each `l7r-* lane` process's RSS over the census and every other `l7r-*` over 200 MB; then the guard's
-// hook processes over 200 MB (`l7r-guard.good`) at their most at one look. A checks run's origin keeps its verb (`checks:test`),
-// every other's is cut at its first colon (`lane:tier` is `lane`), as the script's were.
+// The census's tables:
+// - by origin: its compiler-looks (each compiler counted once in each look it was seen in), the most of its compilers at once, the most RSS
+//   they held together at one look, whether they ran under a slot, and its EPISODES, the runs of looks with that origin in one tree, a gap
+//   of up to [`BRIDGE`] intervals bridged;
+// - the looks where an unslotted compile ran beside a slotted one;
+// - the RSS of the `l7r-*` processes over the census: a row each for some ([`lanes`] says which), then the count of all that are no lane's,
+//   with the highest and the median of their maxima;
+// - the guard's hook processes over [`BIG_KB`] (`l7r-guard.good`) at their most at one look.
+//
+// A checks run's origin keeps its verb (`checks:test`); every other's is cut at its first colon (`lane:tier` is `lane`).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -15,7 +19,7 @@ use super::BIG_KB;
 
 // The bridge between looks of one episode, in intervals.
 const BRIDGE: f64 = 3.0;
-// The RSS, in KiB, past which a process seen once is still listed (the script's 600 MB).
+// The RSS, in KiB, past which a process seen once is still listed.
 const LISTED_KB: u64 = 600_000;
 
 // An origin as the tables group it.
@@ -45,7 +49,7 @@ fn kb(v: &Value) -> u64 {
     v["rss_kb"].as_u64().unwrap_or(0)
 }
 
-// Per origin: its looks, the most at once, the most RSS at one look, its slot states, and its episodes by tree.
+// Per origin: its compiler-looks, the most at once, the most RSS at one look, its slot states, and its episodes by tree.
 #[derive(Default)]
 struct Origin {
     looks: usize,
@@ -165,8 +169,8 @@ pub fn render(text: &str) -> String {
     out
 }
 
-// The `l7r-*` processes: each `lane` one, any other seen more than once or past [`LISTED_KB`]; the others over [`BIG_KB`] summed;
-// the guard's hook processes at their most at one look.
+// The `l7r-*` processes: a row for each `lane` one and for any other seen more than once or past [`LISTED_KB`]; then the count of all that
+// are no lane's, with the highest and the median of their maxima; then the guard's hook processes at their most at one look.
 fn lanes(out: &mut String, looks: &[(f64, Value)]) {
     let mut seen: BTreeMap<(u64, String, String), Seen> = BTreeMap::new();
     let mut order: Vec<(u64, String, String)> = Vec::new();

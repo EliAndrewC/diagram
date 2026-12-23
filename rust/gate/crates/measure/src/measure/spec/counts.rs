@@ -1,5 +1,4 @@
-// Two counts recorded as inline Python one-liners, rewritten through the gate (feature 449 T248, FR-001: "to an equivalent command
-// through make, where it is inline or prose"): 374's `batch3-open-rows` and `batch4-open-rows`, and 449's `registered-guards`.
+// Two small counts: `374 open-rows` and `449 registered-guards`.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -24,8 +23,9 @@ fn is(v: &Value, key: &str, want: &str) -> bool {
     v.get(key).and_then(Value::as_str) == Some(want)
 }
 
-// `l7r-gate measure spec 374 open-rows` (`m:batch3-open-rows`, `m:batch4-open-rows`): the rows of 328's ranking no wave took and
-// not deferred, and how many of them are E3 DRIFTED, printed as `<n> open, <m> E3 DRIFTED`.
+// `l7r-gate measure spec 374 open-rows` (the figures `batch3-open-rows` and `batch4-open-rows`): the rows of the
+// `328-match-the-research` ranking that no wave (a batch of fixes) took and that are not deferred, and how many of them are of tier
+// E3 with the verdict DRIFTED, printed as `<n> open, <m> E3 DRIFTED`.
 pub(super) fn open_rows(root: &Path, out: &mut String) -> Ran {
     let ranking = load(&super::feature_file(
         root,
@@ -47,8 +47,8 @@ pub(super) fn open_rows(root: &Path, out: &mut String) -> Ran {
     Ok(0)
 }
 
-// `l7r-gate measure spec 449 registered-guards` (`m:registered-guards`): the distinct `<name>-hooks.sh` guard files the hook commands
-// of `.claude/settings.json` name, over every event.
+// `l7r-gate measure spec 449 registered-guards` (the figure `registered-guards`): the distinct `<name>-hooks.sh` guard files the
+// hook commands of `.claude/settings.json` name, over every event.
 pub(super) fn registered_guards(root: &Path, out: &mut String) -> Ran {
     let settings = load(&root.join(".claude/settings.json"))?;
     let mut names = BTreeSet::new();

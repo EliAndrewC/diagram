@@ -1,4 +1,4 @@
-// The session's uncommitted lines under a filing taken by ref (468 T139, 477 T355).
+// The session's uncommitted lines under a filing taken by ref.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -6,11 +6,10 @@ use super::super::super::branches::STAGING;
 use super::TASKS;
 use super::{at_tip, with_task, World, PLAN_MD, STAGED, TASKS_MD};
 
-// 468 T139 (lane-144, 2026-12-03 15:22Z: the tier-cycle's `COMMITTED=1` filing moved `staging` while the session held uncommitted
-// lines in a tasks.md and a plan.md the tip had also changed), as 477 T355 and T591 settle it: the filing replays the clone's
-// commits by ref and moves the clone onto the tip only by a plain checkout, which stops on those lines, so they stand exactly as
-// they were, the clone at its own commit beside the tip - nothing laid (the pages tree, where no session runs, still carries them:
-// `carried`). The next filing finds nothing of its own to file.
+// Another agent's `COMMITTED=1` filing moves `staging` while the session holds uncommitted lines in a tasks.md and a plan.md the tip has
+// also changed. The filing moves the clone onto the tip only by a plain checkout, which stops on those lines, so they stand exactly as they
+// were, the clone at its own commit beside the tip and nothing laid onto the tip's text (the pages tree, where no session runs, still
+// carries them: `carried`). The next filing finds nothing of its own to file.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn the_session_s_uncommitted_lines_stand_as_they_were_under_a_committed_filing() {

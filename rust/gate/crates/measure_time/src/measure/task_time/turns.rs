@@ -1,21 +1,20 @@
-// A task's TURNS (model calls) and TOKENS (feature 451 T512; the GM's fifth process-reviewer message, 2026-11-27, kept in
-// `specs/449-rust-codebase/port-talk-gm-goal.md`: token cost "just as important as task throughput"), read back from the
-// transcripts the report already reads - no new writer.
+// A task's TURNS (model calls) and TOKENS, whose cost matters as much as how fast tasks land, read back from the transcripts the report
+// already reads, so nothing more is written for them.
 //
-// AN AGENT's calls are its transcript's message ids over the read-back (`spent::Tokens`), all under the task its lines name, a
-// builder (an agent no review kind claims, `book::review_cat`) apart from a review agent - but a WARM builder's, sent a later
-// task's brief after it reported, each under the brief it fell in (`warm`, 471 T14). THE MAIN SESSION's calls are its own
-// transcript's, each booked to the first task its own tool calls NAME (451 T513): the `names` its `PreToolUse` line carries (the
-// writer's `event_log_hooks::session_names` - every `T=` a command gives, a done ref it names, a dispatch's description, marker or
-// `Blocks:` line), else for a line written before that field the same function over the transcript's own tool call; the line's log
-// is the task's feature. The `task` a session line is filed under is never read: an orchestrating session's lines carry its
-// `make task-start` mark while it dispatches others (T312's while it dispatched T512, 2026-11-27). WHY the call's own tool ids and
-// not, as T512 read it, the next own line by time: the session shares its id with every pool tree's check runs, whose `Phase` lines
-// carry no `by`, so 192 of the session's 1,267 calls from 2026-11-27T04:30Z were booked to a builder's `Phase` line (observed
-// 2026-11-27, method: the session transcript's calls joined to the next no-`by` line of the 451, 461, 462 and `_unassigned` logs, a
-// script). A session call after a landed task's own table ends (its carry) is the second tier's, not the task's. The calls booked
-// to no task are counted from the window's start only (the read-back before it carries a landed task's time, never the unbooked
-// figure), by why: a reply (no tool call), tool calls naming no task, a task named with no line to file it, past its task's carry.
+// AN AGENT's calls are its transcript's message ids over the read-back (`spent::Tokens`), all under the task its lines name, a builder
+// (an agent no review kind claims, `book::review_cat`) apart from a review agent - but a WARM builder's, sent a later task's brief after
+// it reported, each under the brief it fell in (`warm`).
+//
+// THE MAIN SESSION's calls are its own transcript's, each booked to the first task its own tool calls NAME: the `names` its `PreToolUse`
+// line carries (the writer's `event_log_hooks::session_names` - every `T=` a command gives, a done ref it names, a dispatch's
+// description, marker or `Blocks:` line), else, for an old line without that field, what the same function finds in the transcript's own
+// tool call; the line's log is the task's feature. The `task` a session line is filed under is never read: an orchestrating session's
+// lines carry its `make task-start` mark while it dispatches others. Nor is a call joined to the session's next line by time: the session
+// shares its id with every pool tree's check runs, whose `Phase` lines carry no `by`, so the next line can be a builder's.
+//
+// A session call after a landed task's own table ends (its carry) is the second tier's, not the task's. The calls booked to no task are
+// counted from the window's start only (the read-back before it carries a landed task's time, never the unbooked figure), by why: a reply
+// (no tool call), tool calls naming no task, a task named with no line to file it, past its task's carry.
 
 use std::collections::{HashMap, HashSet};
 
@@ -43,7 +42,7 @@ pub struct Turns {
 }
 
 impl Turns {
-    // The two summed (a bundle's tasks', 451 T514).
+    // The two summed, for a bundle's tasks.
     #[must_use]
     pub fn plus(self, o: &Self) -> Self {
         Self {
@@ -65,7 +64,7 @@ impl Turns {
     }
 }
 
-// Each actor's calls and tokens by model (451 T532), a task's or the window's: builders, review agents, the main session.
+// Each actor's calls and tokens by model, a task's or the window's: builders, review agents, the main session.
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct ByModel {
     // The builders'.
@@ -88,16 +87,16 @@ pub struct Read<'a> {
     pub tokens: &'a HashMap<String, Tok>,
     // Each session's own calls.
     pub session: &'a HashMap<String, Vec<Call>>,
-    // Each agent's calls by model (451 T532).
+    // Each agent's calls by model.
     pub models: &'a HashMap<String, Models>,
     // The page sessions' ids, whose transcripts are no main session's.
     pub paged: &'a HashSet<String>,
-    // The pool logs and each agent's calls timed, which split a warm builder's calls among its briefs (471 T14); none, every
-    // agent's calls under its own task.
+    // The pool logs and each agent's calls timed, which split a warm builder's calls among its briefs; none, every agent's calls under
+    // its own task.
     pub warm: Option<Warm<'a>>,
 }
 
-// The main session's calls booked to no task inside the window: their count and tokens, and the count by why (451 T513).
+// The main session's calls booked to no task inside the window: their count and tokens, and the count by why.
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
 pub struct Unbooked {
     // Every one.
@@ -114,8 +113,8 @@ pub struct Unbooked {
     pub carried: usize,
 }
 
-// Each key's turns, the session's calls booked to no task from `lo` on, and every figure by model ([`Split`], 451 T532): `ends`
-// is where a landed task's own table ends.
+// Each key's turns, the session's calls booked to no task from `lo` on, and every figure by model ([`Split`]): `ends` is where a landed
+// task's own table ends.
 #[must_use]
 #[expect(clippy::implicit_hasher, reason = "the report's own maps, one hasher")]
 #[expect(
@@ -131,7 +130,7 @@ pub fn of(
     let mut out: HashMap<Key, Turns> = HashMap::new();
     let (mut split, mut window): Split = (HashMap::new(), ByModel::default());
     let mut feature: HashMap<String, String> = HashMap::new();
-    // the session's own tool lines by tool-use id: (the line's feature, the tasks it names, none for a line before the field)
+    // the session's own tool lines by tool-use id: (the line's feature, the tasks it names, none for a line without the field)
     let mut own: HashMap<String, (String, Option<Vec<String>>)> = HashMap::new();
     for e in stream {
         let aid = or_s(e, "aid");
@@ -161,7 +160,7 @@ pub fn of(
                 a.task.clone()
             },
         );
-        // a warm builder's calls, each under the brief it fell in (471 T14)
+        // a warm builder's calls, each under the brief it fell in
         if let (Some(seg), Some(calls)) = (
             segs.get(&a.aid),
             read.warm.as_ref().and_then(|w| w.timed.get(&a.aid)),
@@ -205,7 +204,7 @@ pub fn of(
         if call.at >= lo {
             add_call(&mut window.session, &call.model, call.tok);
         }
-        // the first tool call naming a task: its line's names, else (a line before the field) the transcript's
+        // the first tool call naming a task: its line's names, else (a line without the field) the transcript's
         let named = call.uses.iter().find_map(|(id, said)| {
             let line = own.get(id);
             let names = line.and_then(|(_, n)| n.as_ref()).unwrap_or(said);

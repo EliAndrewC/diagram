@@ -1,39 +1,33 @@
-// `make task-progress` - THE TASKS IN FLIGHT (feature 451 T293; the GM 2026-11-26: "does their tooling that we have already built
-// allow you to see while a task is in progress where the time is going? ... I think that we should be able to see that kind of
-// thing"): one block per thing running NOW - each builder under its pool tree, each landing in flight, each page session - a
-// builder's with its minutes SO FAR by the task time breakdown's own categories, then a line each for the pool's free trees and
-// the tasks carried into the clone that no landing has placed.
+// `make task-progress`: the tasks in flight. One block for each thing running now - each builder under its pool tree, each
+// landing in flight, each page session - with its minutes so far by the task time breakdown's own categories; then a line each
+// for the pool's free trees and for the tasks carried into the clone that no landing has placed. `make task-time` books a task
+// only when it lands, so this is what shows where a task's time goes before then.
 //
-// WHY. `make task-time` books a task's categories when it lands, and `make where-time` showed a running task's agents but not its
-// split: on 2026-11-26 T285 had 0 minutes booked at 17 minutes in and T292 14 minutes, 12 of them in one column (T293's line in
-// tasks.md). The events are logged live; nothing read them before the tick.
+// IT REUSES THE BOOKING. A builder's minutes are [`super::book::book`]'s over a world of that builder's family alone - its own
+// lines, the agents it dispatched and theirs, their Bash runs - summed over every key, so they have the landed report's
+// categories and rules. The booking reads closed gaps only, so two things are added: a call open at this moment is closed at
+// `now` (by a line made here and never written), and the model turn open at this moment is a row of its own.
 //
-// IT REUSES THE BOOKING, IT DOES NOT COPY IT. A builder's minutes are [`super::book::book`]'s over a world of that builder's FAMILY
-// alone - its own lines, the agents it dispatched and theirs, their Bash runs - summed over every key, so they carry the same
-// categories and the same rules as the landed report. Two things are added, each named in the output, because the booking reads
-// closed gaps only: a call open at this moment is closed at `now` (a line of this module's making, never written), and the model
-// turn open at this moment is a row of its own.
+// WHAT IS RUNNING is read from the pool's registry first (`builder-pool.json`: one block a held tree), then from the lines. An
+// agent is running when no stop follows its last line and its session's latest `Stop` does not rule it out: that `Stop` names
+// it in flight, or is older than the agent's last line, or there is none. The second test is there because an agent that was
+// cut off also has no stop.
 //
-// WHAT IS RUNNING is read from the pool's registry first (`builder-pool.json`: one block a held tree), then from the lines: an agent
-// is running when it has a start and no stop AND its session's latest `Stop` names it in flight (or it began after that `Stop`). The
-// second test is there because a start with no stop is also an agent cut off: on 2026-11-26 at 20:27Z the 451 log held three such
-// agents since 08:00Z, two running builders and a `spec-fidelity` started at 15:19Z whose last line was 15:23Z, and the session's
-// latest `Stop` named exactly the two (measured with a Python pass over the log's start, stop and `Stop` lines).
+// NO PHASE IS EVER OPEN IN THE LOG: a `Phase` line is written when its step ends (`event_log/phase.rs` has no start form). So
+// the step a builder is in now is shown as its open make run with its last finished phase, and the time of the phase running at
+// this moment is in the run's own category until its line lands.
 //
-// NO PHASE IS EVER OPEN IN THE LOG: a `Phase` line is written when its step ends - the writer takes a span as
-// `<step>:<t0>:<t1>:<code>` (`event_log/phase.rs`) and has no start form. So the step a builder is in now is its open make run with
-// its last FINISHED phase, and the phase running at this moment sits in the run's own category until its line lands.
+// A builder that was RESUMED is read whole. It is running where a start or a call of its own follows its last stop, and stopped
+// at its last stop otherwise. Its minutes are its turns and runs in every span; the time it was stopped between them is a wait
+// and no turn.
 //
-// THE KNOWN GAPS, said in the output and not hidden:
-// - A RESUMED builder is no gap since 451 T324 and T345: every start and stop of an agent is read, so it is running where a start
-//   or a call of its own follows its last stop, and stopped at its last stop otherwise; its minutes are its turns and runs in every
-//   span, the time it was stopped between them a wait and no turn. (Before, the reader kept one start and one stop an agent, and
-//   such a builder's minutes were headed "at least".)
-// - A pool tree's `Phase` lines written before 451 T332 can name another task (the writer now reads the pool's registry, `event_log_hooks/filed.rs`): each is booked here to the task the pool's log
-//   (`builder-pool.log`) says held its tree at that time ([`held::retask`], which the landed report shares since 451 T391), and a builder's family reads only its own tree's lines.
+// A pool tree's `Phase` lines can name another task than its holder's. Each is booked to the task that the pool's log
+// (`builder-pool.log`) says held the tree at that time ([`held::retask`], as in the landed report), and a builder's family
+// reads only its own tree's lines.
 //
-// THE READ-BACK. Lines are read from the earliest held tree's take, or [`BACK_H`] hours, whichever is earlier (`--back <N>h`
-// reads further): a task staged for a landing keeps its tree until it lands, so its carry is inside that span.
+// THE READ-BACK. Lines are read from the earliest held tree's take or from [`BACK_H`] hours ago, whichever is earlier. With
+// `--back <N>h` they are read from N hours ago, whatever is held. A task carried before then is not listed as waiting for its
+// landing.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -56,7 +50,7 @@ mod scene;
 
 use scene::{Scene, Seen};
 
-// The hours read back where no held tree is older. GUESS, a knob (`--back`): unmeasured, set to hold a builder's whole run.
+// The hours read back where no held tree is older. A GUESS, a knob (`--back`): set to hold a builder's whole run.
 pub const BACK_H: f64 = 2.0;
 
 // The row a running builder's open model turn is listed under: its tool is not known until the turn ends.
@@ -65,9 +59,7 @@ pub const OPEN_TURN: &str = "builders: the turn open now (its tool not yet known
 // One agent of a block, as it stands now.
 #[derive(Debug, Clone, PartialEq)]
 pub struct AgentNow {
-    // Its id.
     pub aid: String,
-    // Its kind.
     pub kind: String,
     // Its dispatch: its first start in the lines read.
     pub t0: f64,
@@ -77,7 +69,7 @@ pub struct AgentNow {
     pub last: f64,
     // It stopped and ran on: a start or a call of its own after a stop.
     pub resumed: bool,
-    // Whether it is running now (the module's doc).
+    // Whether it is running now, by the test in the opening comment.
     pub running: bool,
     // Its context in tokens, and where the figure is from.
     pub ctx: Option<(u64, &'static str)>,
@@ -113,7 +105,7 @@ pub struct Landing {
     pub rows: Vec<(String, f64)>,
 }
 
-// One page session running (471 T08): its runner's line, the task its sessions' lines name, its open session's context and its
+// One page session's runner in flight: its own line, the task its sessions' lines name, its open session's context and its
 // sessions' minutes so far by category.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct PageNow {
@@ -138,7 +130,7 @@ pub struct View {
     pub blocks: Vec<Block>,
     // The landings in flight.
     pub landings: Vec<Landing>,
-    // One a page session running, booked as a builder's family is (471 T08).
+    // One entry for each page session's runner in flight, booked as a builder's family is.
     pub pages: Vec<PageNow>,
     // One line a review agent the session itself dispatched.
     pub others: Vec<String>,
@@ -218,8 +210,8 @@ impl Read<'_> {
             .collect()
     }
 
-    // A run as a reader meets it now: its make targets (every one a compound command runs, 451 T348: `make docs; make
-    // builder-checks` showed as `make docs` for the whole call) or program, how long it has run, and its last finished phase.
+    // A run as a reader meets it now: its make targets or its program, how long it has run, and its last finished phase. Every
+    // target of a compound command is named, or `make docs; make builder-checks` would show as `make docs` for the whole call.
     fn run_now(&self, r: &Run, phases: &[Event]) -> String {
         let makes = ran(r, &self.subs.commands);
         let name = if makes.len() > 1 {
@@ -254,12 +246,14 @@ impl Read<'_> {
     }
 }
 
-// Whether background run `r` is in flight at `now`, a builder's or a landing's alike (471 T07): no end found, or one at or after
-// `now` (the transcripts are read seconds after `now` is taken: the live run at 2026-11-26T20:36:52Z missed a landing on the first
-// test alone), AND named in flight by its session's latest stop line that lists its background tasks ([`Scene::shell_in_flight`]).
-// A SUBAGENT'S open background run is bounded by that line alone: its end is its transcript's `queued_command` row, and a shell that
-// died with no notice writes none, so it stood "in the background" for as long as its builder's block was shown; the session's `Stop` and every
-// agent's `SubagentStop` list the whole session's shells, so it is dropped at the first such line after it died.
+// Whether background run `r`, a builder's or a landing's, is in flight at `now`. Two tests must both hold:
+// - no end of it was found, or one at or after `now`: the transcripts are read seconds after `now` is taken, and can hold a
+//   later end;
+// - its session's latest stop line that lists background tasks does not rule it out ([`Scene::shell_in_flight`]).
+//
+// A subagent's open background run is bounded by the second alone. Its end is its transcript's `queued_command` row, and a
+// shell that died with no notice writes none. But the session's `Stop` and every agent's `SubagentStop` list all of the
+// session's shells, so a dead one is dropped at the first such line after it died.
 fn live(scene: &Scene, r: &Run, now: f64) -> bool {
     r.bg && (r.open || r.t1 >= now) && scene.shell_in_flight(&r.sid, &r.bg_id, r.t0)
 }
@@ -498,7 +492,7 @@ fn landings(
     Ok(())
 }
 
-// The view of the clone `root` at `now` (the module's doc).
+// The view of the clone `root` at `now`; `back_h` hours are read back where given.
 //
 // # Errors
 //
@@ -627,7 +621,8 @@ pub fn view(root: &Path, projects: &Path, now: f64, back_h: Option<f64>) -> Resu
     Ok(view)
 }
 
-// `l7r-gate measure task-progress [--root R] [--back <N>h]`, `now` the moment it describes.
+// `l7r-gate measure task-progress [--root R] [--back <N>h] [--at <ISO UTC>]`; `now` is the moment described where `--at` names
+// none.
 #[must_use]
 pub fn cli(args: &[String], projects: &Path, now: f64) -> Reply {
     let specs = [

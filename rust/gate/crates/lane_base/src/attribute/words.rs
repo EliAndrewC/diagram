@@ -1,18 +1,19 @@
-// A FIRST-PASS ROW'S OWN WORDS (494 T74, out of `attribute.rs` at the 1,000-line bar): its refusals without the documents they cite or
-// the notices beside them, the checks it names refusing, and the files of its failing lines (477 T194).
+// A first-pass row's own words: its refusals without the documents they cite or the notices beside them, the checks it names as
+// refusing, and the files of its failing lines.
 
 use std::collections::BTreeSet;
 
 use super::REFUSING;
 
-// What opens a refusing row's own lines after its fixed words, the lines joined by [`LINES`], and the mark of one that is an owed
-// notice, refusing nothing (`cohort/src/push.rs`'s `run_every`, `bounded` and `NOTICE`).
+// What opens a refusing row's own lines after its fixed words, what joins those lines, and the mark of a line that is an owed
+// notice and refuses nothing (`rust/gate/crates/cohort/src/push.rs`'s `run_every`, `bounded` and `NOTICE`).
 const SAID: &str = " - it said: ";
 const LINES: &str = " | ";
 const NOTICE: &str = ": owed: ";
 
-// Each refusal of a first-pass row in its own words (494 T74): a push row's every refusing check's, what it [`SAID`] where it said
-// anything; another row whole; the owed notices among its lines left out.
+// Each refusal of a first-pass row in its own words, the owed notices among them left out. Of a push row, what each refusing
+// check [`SAID`], since its fixed words cite documents that are not at fault, or those words where it said nothing; of any other
+// row, the whole of it.
 #[must_use]
 pub fn refusals(row: &str) -> Vec<String> {
     row.split(REFUSING)
@@ -24,7 +25,7 @@ pub fn refusals(row: &str) -> Vec<String> {
         .collect()
 }
 
-// The checks a first-pass row names refusing (494 T74): a push row's, each by its refusal's fixed words; another row's, its words up
+// The checks a first-pass row names as refusing: of a push row, each by its refusal's fixed words; of any other row, its words up
 // to the first `:`.
 #[must_use]
 pub fn checks(row: &str) -> Vec<String> {
@@ -46,8 +47,8 @@ pub(super) fn places(failing: &BTreeSet<String>, file: &str) -> bool {
     })
 }
 
-// The files of a row's failing lines (477 T194): each `<path>:<line>` of its text, a word of path characters holding a `/` with
-// a `:` and a digit after it - the place a check found wrong, beside the documents its message cites.
+// The files of a row's failing lines, the places a check found wrong as against the documents its message cites: each
+// `<path>:<line>` of its text, that is, a word of path characters holding a `/`, with a `:` and a digit after it.
 #[must_use]
 pub fn failing_lines(row: &str) -> BTreeSet<String> {
     let is_path = |c: char| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.' | '/');

@@ -1,11 +1,10 @@
-// THE FILE A SHELL CHECK'S FINDING NAMES (489 T99): `make hooks-test` runs checks that are no guard's suite (`check-tool-signals`,
-// `pipe-race`), each writing `<check>: <finding>` lines and named, where red, on the run's last line, `hooks-test FAILED: <check> ...`.
-// No unit was read of them, so check-3179 (2026-12-18), red on `scripts/gates/last-run.sh` which one change alone added, named no
-// change and was bisected. A finding that OPENS with a path is about that file, the paths after it cited (check-3179's names
-// `scripts/tool-registry.json`, where the cure is written); one that opens with words is read by every path it names, as a failing
-// test's message is (468 T48) - and as there, a file no change holds is dropped.
+// The file a shell check's finding names. `make hooks-test` also runs checks that are no guard's suite (`check-tool-signals`,
+// `pipe-race`). Each writes `<check>: <finding>` lines and, where red, is named on the run's last line,
+// `hooks-test FAILED: <check> ...`. A finding that opens with a path is about that file, and the paths after it are only cited,
+// such as the file where the cure is written. One that opens with words is read by every path it names, as a failing test's
+// message is. A file no change holds is dropped, there as here.
 //
-// Not read here: a guard's suite (`<name>.sh`), which has its own unit, and `guard-messages`, whose wordings have theirs.
+// Not read here: a guard's suite (`<name>.sh`) and `guard-messages`, which have units of their own.
 
 use std::collections::BTreeSet;
 use std::path::PathBuf;
@@ -14,7 +13,7 @@ use super::{under, Kind, Red};
 
 // `make hooks-test`'s last line where it is red, its failed suites and checks after it.
 const FAILED: &str = "hooks-test FAILED:";
-// The check whose findings are guard messages, each its own unit.
+// The check whose findings are guard messages, each a unit of its own.
 const MESSAGES: &str = "guard-messages";
 
 // The paths `text` names, from the tree's root: each word of path characters holding a `/` and a dotted last part.
@@ -37,7 +36,7 @@ pub(super) fn paths(text: &str, roots: &[PathBuf]) -> Vec<String> {
         .collect()
 }
 
-// The checks of `text`'s `hooks-test FAILED:` line this module reads, its colors taken out.
+// The checks that `text`'s `hooks-test FAILED:` line names and this module reads. `text` has its colors taken out.
 fn red_checks(text: &str) -> BTreeSet<&str> {
     text.lines()
         .filter_map(|l| l.strip_prefix(FAILED))
@@ -46,7 +45,7 @@ fn red_checks(text: &str) -> BTreeSet<&str> {
         .collect()
 }
 
-// Each finding of a red check in `text`, its colors taken out: the check and the finding's words.
+// Each finding of a red check in `text`, whose colors are taken out: the check and the finding's words.
 fn red_findings(text: &str) -> impl Iterator<Item = (&str, &str)> {
     let red = red_checks(text);
     text.lines()
@@ -54,8 +53,8 @@ fn red_findings(text: &str) -> impl Iterator<Item = (&str, &str)> {
         .filter(move |(check, _)| red.contains(check))
 }
 
-// A red check's finding that opens with `<path>:<line>` (497 T44), as its unit and its place: `<file> named by <check>` and
-// `<file>:<line>`. One that opens with words names no line, and is no case.
+// Each red check's finding that opens with `<path>:<line>`, as its unit and its place: `<file> named by <check>` and
+// `<file>:<line>`. A finding that opens with words names no line, so it is no case.
 pub(super) fn located(text: &str) -> Vec<(String, String)> {
     red_findings(text)
         .filter_map(|(check, finding)| {
@@ -72,7 +71,7 @@ pub(super) fn located(text: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-// The units of the red checks' findings in `text`, its colors taken out.
+// The units of the red checks' findings in `text`, whose colors are taken out.
 pub(super) fn units(text: &str, roots: &[PathBuf], add: &mut impl FnMut(Red)) {
     for (check, finding) in red_findings(text) {
         let opening = finding.split([':', ' ']).next().unwrap_or_default();

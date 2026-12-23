@@ -1,16 +1,20 @@
-// `measure fixup-reruns` (468 T251) over a fixture lane log and its attempt logs, each figure worked by hand below.
+// `measure fixup-reruns` over a fixture lane log and its attempt logs, each figure worked by hand below.
 
 use super::{cli, is_ancestor, report};
 use l7r_check_rounds::checks::arbiter::epoch_iso;
 use std::path::Path;
 use std::process::Command;
 
-// The lane's log: a fix-up before the window (lane-0, not counted); lane-5's fix-up in the window before any runner start (no
-// build, no repair, no units, no batch line of its own, its re-run never made); lane-1 whole - its reds the fixup line's unit, a
-// second fixup line's and its owed lines' appended (one twice, another batch's not), its red attempt (15.3 min, and an older
-// one before it), a red `fixed` line then its green one, a runner build started between them, its re-run on the fixed head (9.8
-// min); lane-2, next after lane-1, whose first gate goes red in a suite and a crate lane-1 kept, with no fix-up re-run; lane-3, a
-// batch with no gate yet; lane-4, the last batch, its re-run's log missing and its red attempt with no minutes.
+// The lane's log:
+// - lane-0: a fix-up before the window, not counted.
+// - lane-5: a fix-up in the window before any runner start, with no build, no repair, no units, no batch line of its own and its re-run
+//   never made.
+// - lane-1: whole. Its reds are the fixup line's unit, a second fixup line's and its owed lines' appended (one twice, another batch's not);
+//   its red attempt (15.3 min, and an older one before it); a red `fixed` line then its green one, then a runner build started, then its
+//   re-run on the fixed head (9.8 min).
+// - lane-2: next after lane-1, its first gate red in a suite and a crate lane-1 kept, with no fix-up re-run.
+// - lane-3: a fix-up re-run and no red attempt on the log.
+// - lane-4: the last batch, its re-run's log missing and its red attempt with no minutes.
 const LANE: &str = r#"{"utc":"2026-12-05T20:00:00Z","event":"fixup","batch":"lane-0","repair":"r1","units":["old lint"]}
 {"utc":"2026-12-05T22:00:00Z","event":"fixup","batch":"lane-5"}
 {"utc":"2026-12-05T22:01:00Z","event":"start","pid":1,"built":"aaaaaaaaaaaa1"}
@@ -89,7 +93,7 @@ fn lane(dir: &Path) {
     }
 }
 
-// The runner build bbbbbbbbbb holds T203 and not T222; any other git cannot say.
+// The runner build bbbbbbbbbbbb2 holds the first commit of `ASKED` and not the second; of any other build git cannot say.
 fn holds(commit: &str, built: &str) -> Option<bool> {
     (built == "bbbbbbbbbbbb2").then_some(commit == "40713d3ab9")
 }
@@ -205,7 +209,8 @@ fn the_door() {
     assert_eq!(none.code, 2, "{err}");
     assert!(err.contains("no lane.jsonl there"), "{err}");
     lane(&dir);
-    // the default window, from 468 T223's start to now; the repository the tree's root, which holds no such builds
+    // the default window, from its fixed start to now; the repository is the root handed in, here the fixture's directory, where git can
+    // say nothing of the builds
     let r = ask(&["--lane", &there], now);
     let (out, err) = (r.stdout, r.stderr);
     assert_eq!(r.code, 0, "{err}");

@@ -1,21 +1,19 @@
-// A PART'S RED THAT IS NOT THE WHOLE'S (501 T59; the round arbiter's tooling fix on `ask:501-tier-51ae244124-stuck`, 2026-12-21): a
-// bisection asks of each prefix whether the WHOLE's red is there, and a prefix red in another test alone, one the whole passes, answers
-// no - a later change cures that test, and the search goes on past it ([`another`]).
+// Whether a part of a set of changes is red in something else than the whole set is ([`another`]). A bisection asks of each
+// prefix whether the whole's red is there. A prefix that is red only in a test the whole passes answers no: a later change cures
+// that test, and the search goes on past it. Without this the search blames a change whose fault is already mended and never
+// reaches the one at fault.
 //
-// WHY: check-3486 and check-3488 each ended on 51ae244124, a notes edit whose `land_carry` test a later change mended, while the
-// snapshots failed other tests. The search read any red of `rust-changed` as its own, could neither eject nor revert that change, and
-// held 142 changes about 7 hours.
+// It is read only where the outputs show it: both runs red in failing cases ([`super::Case`]), and no red unit without one. A
+// crate that did not build, a lint, a first-pass row or a red the output does not name may hide the whole's test behind it, so a
+// prefix with one of those counts as red, and a build broken in a prefix and cured later still ends the search there.
 //
-// READ ONLY WHERE THE OUTPUTS SHOW IT: both runs red in failing cases ([`super::Case`]), and in no red unit without one. A crate that did
-// not build, a lint, a first-pass row or a red the output does not name may hide the whole's test behind it, so such a prefix is red
-// as before (the easier route: a build broken in a prefix and cured later still ends the search there).
-//
-// THE SAME CASE: a Rust test by its name (its panic may stand in a helper's file); any other case by its unit, the suite or the file of a
-// check - a suite's case that moves is the correctness tier's `stray.rs`'s, and a finding's line shifts as its file is edited.
+// Two cases are the same where they are Rust tests of one name, since a test's panic may stand in a helper's file. Any other case
+// is known by its unit, the suite or the file of a check: a finding's line shifts as its file is edited, and a suite whose
+// failing case moves is dealt with by the correctness tier (`rust/gate/crates/lane_tier/src/snapshot/red/stray.rs`).
 
 use super::{cases, Case};
 
-// Whether two runs' cases are the same red (the module's doc).
+// Whether two runs' cases are the same red, as this file's opening comment defines it.
 fn same(a: &Case, b: &Case) -> bool {
     if a.is_test() && b.is_test() {
         a.name == b.name
@@ -29,8 +27,8 @@ fn cased(read: &[Case], units: &[String]) -> bool {
     !read.is_empty() && units.iter().all(|u| read.iter().any(|c| c.is_of(u)))
 }
 
-// Whether the part whose output is `now` is red in other failing cases than the `whole`'s alone (the module's doc): the whole's output
-// and its red units, the part's `units` read only where its cases do not settle it.
+// Whether the part whose output is `now` is red only in failing cases the `whole` does not have. `red` is the whole's red units;
+// the part's own are asked of `units` only where its cases do not settle it.
 #[must_use]
 pub fn another(
     (whole, red): (&str, &[String]),
@@ -52,8 +50,8 @@ pub fn another_of(whole: &str, now: &str, unit: &str) -> bool {
     !first.is_empty() && !here.is_empty() && !here.iter().any(|h| first.iter().any(|f| same(f, h)))
 }
 
-// Whether `output` names failing Rust tests and no other case: the reading a gate that stops at its first red step can be asked by, its
-// tests run whole (the landing tier's bisection).
+// Whether `output` names failing Rust tests and no other case. The landing tier's bisection reads [`another`] only of such a red:
+// a gate stops at its first red step, so any other red of the whole could stand hidden behind the part's failing test.
 #[must_use]
 pub fn tests_alone(output: &str) -> bool {
     let read = cases(output);

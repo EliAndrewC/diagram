@@ -1,12 +1,18 @@
-// `l7r-mode-a compound <spec.compound.json>`: a generated compound sheet drawn whole (feature 449 T152) - the program read from its spec,
-// composed by the generator, written with its captions declared, the captions placed by the one placer (`crate::caption_place`, T202),
-// the placed sheet written beside the spec as `<map>.svg`, its picture rendered unless `DIAGRAM_SKIP_RENDER=1`, its page written and its
-// census judged - the hand sheet's driver's tail ([`crate::sheet::hand`]). The reply is the hand sheet's: one JSON line with the census, the
-// files read (the spec, the type declaration, the modal files) for the generation cache, and the sheet's rolls and reports; a refusal is
-// `{"error": ...}`, exit 1. `compound-counts <spec>` (the counting build alone) is the generator's counted work on its program, by the
-// derivation's kinds, before any caption is placed - the figure `make budget-sheets PHASE=compound` compares with each sheet's budget.
-// `--out DIR` writes the sheet, its picture and its page into DIR rather than beside the spec, the map's notes still read beside it: the
-// generation cache draws a sheet into its staging folder and publishes the entry from there (feature 449 T221).
+// `l7r-mode-a compound <spec.compound.json>`: a generated compound sheet drawn whole. The program is read from its spec, composed by the
+// generator and written with its captions declared; the captions are placed (`crate::caption_place`), and the placed sheet is written
+// beside the spec as `<map>.svg`, its picture rendered unless `DIAGRAM_SKIP_RENDER=1`. Its page is then written and its census judged as
+// a hand sheet's are ([`crate::sheet::hand`]).
+//
+// The reply is one JSON line: the census, the files read (the spec, the type declaration, the map's notes and whatever the page is built
+// from), by which the generation cache knows when a sheet is out of date, and the sheet's rolls and reports. A refusal is
+// `{"error": ...}`, exit 1.
+//
+// `--out DIR` writes the sheet, its picture and its page into DIR rather than beside the spec, the map's notes still read beside the spec:
+// the generation cache draws a sheet into its staging folder and publishes the entry from there.
+//
+// `compound-counts <spec>`, in the counting build alone, gives the generator's counted work on its program before any caption is placed:
+// by key, by kind (`crate::work_counts::KINDS`) and in total, the total being the figure `make budget-sheets PHASE=compound` compares
+// with each sheet's budget (`docs/settings/work-budget.json`).
 //
 // Research: the compound sheet driver - NONE: the generator's steps in their order, each deciding where it is claimed
 
@@ -21,7 +27,6 @@ use crate::raster::Host;
 use crate::sheet::hand::{py_list, sheet_registry, Registry};
 use crate::types::Band;
 
-// The command's usage line.
 pub const USAGE: &str = "usage: l7r-mode-a compound <map.compound.json> [--out DIR]\n";
 
 // The spec's suffix; the sheet is written beside it under the map's name.
@@ -104,13 +109,12 @@ fn draw(
     Ok((census, rolled))
 }
 
-// The command.
 #[must_use]
 pub fn main(args: &[String], tree: &Path, host: &Host) -> Reply {
     run(args, tree, host, &sheet_registry)
 }
 
-// The command run with `registry` for the sheets' own.
+// The command with the registry of kinds passed in, so that a test can give its own.
 //
 // Research: a sheet with untagged ink or an unknown kind fails - CONVENTION: every drawn element carries a kind the registry knows, else the generator exits 1 naming them (feature 262, FR-006)
 pub fn run(args: &[String], tree: &Path, host: &Host, registry: &Registry) -> Reply {
@@ -151,7 +155,7 @@ pub fn run(args: &[String], tree: &Path, host: &Host, registry: &Registry) -> Re
     }
 }
 
-// The generator's counted work on one program, by key and by the derivation's kinds, before any caption is placed (the counting build).
+// The generator's counted work on one program, by key and by kind, before any caption is placed.
 //
 // # Errors
 // The spec unreadable or the program refused.

@@ -1,5 +1,5 @@
-// A fix-up builder's make runs from its transcript, and each run's steps from its `Phase` lines (468 T264): the readers behind
-// [`super::report`], the method in the parent's header.
+// A fix-up builder's make runs from its transcript, and each run's steps from its `Phase` lines: the readers behind [`super::report`],
+// whose module says the method.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -7,20 +7,20 @@ use std::path::{Path, PathBuf};
 use l7r_check_rounds::checks::arbiter::epoch_iso;
 use serde_json::Value;
 
-// The latest a headless launch's first transcript line comes after its dispatch line and is still read as its own, in seconds: the
-// four of 2026-12-06 came 2.1 to 5.4 s after theirs.
+// The latest a headless launch's first transcript line comes after its dispatch line and is still read as its own, in seconds. The launches
+// measured came within 6 s of theirs.
 const LAUNCH_S: f64 = 300.0;
 
-// The step of a crate's verdict line, `lint --fix`'s (468 T269, `rustc/lint/fix.rs`'s `STEP`).
+// The `Phase` step of the line that gives a crate's `lint --fix` verdict (`STEP` in `rust/gate/crates/rustc/src/rustc/lint/fix.rs`).
 const VERDICT: &str = "lint-fix";
 
 // The steps that end a crate-checks run's `lint --fix`: its first build, test or cover line.
 const HEAVY: [&str; 4] = ["build", "test", "cover-build", "cover-run"];
 
-// One make run: its span (no end where its background task's notification never came), its targets, its `CRATE=` set, how it ended,
-// and whether it ended GREEN - a result no error, a notification `completed`, and nothing in its result saying it failed
-// ([`says_failed`]; a `timeout 170 make ...; echo exit=$?` is no error to the harness: r274's run 1, cut at exit 124) - and the crates its result's
-// text names clean (`lint --fix on <dir>: ... lints clean`, `rustc/lint/fix.rs`'s line, where the builder showed it).
+// One make run: its span (no end where its background task's notification never came), its targets, its `CRATE=` set, how it ended, whether
+// it ended GREEN, and the crates its result's text names clean ([`named_clean`]). A run in the foreground is green where its result is no
+// error, one in the background where its notification says `completed`, and either only where nothing in its result says make failed
+// ([`says_failed`]).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Run {
     pub start: f64,
@@ -36,8 +36,9 @@ pub struct Run {
 // What make prints on stderr when a target fails or is cut, and what a check prints of a crate it failed.
 const MAKE_FAILED: [&str; 2] = ["make: *** ", " FAILED on "];
 
-// Whether a result's `text` says its make failed: make's own line, a check's red line, or the exit a builder echoed (`echo exit
-// $?`, `echo exit=$?`) not 0 - r273's run 2 sent make's output to a file and echoed `exit 1`, no error to the harness.
+// Whether a result's `text` says its make failed: make's own line, a check's red line, or an exit other than 0 that the builder echoed
+// (`echo exit $?`, `echo exit=$?`). The text is read because a call that ends in such an echo is no error to the harness, whatever make's
+// exit; where make's output went to a file, the echoed exit is the only sign.
 fn says_failed(text: &str) -> bool {
     MAKE_FAILED.iter().any(|m| text.contains(m))
         || text.lines().any(|l| {
@@ -49,7 +50,7 @@ fn says_failed(text: &str) -> bool {
         })
 }
 
-// The crates `text` names lint-fixed clean, each line `... lint --fix on <dir>: ... lints clean`.
+// The crates `text` names lint-fixed clean, each on a line `... lint --fix on <dir>: ... lints clean`, as `make lint-fix` prints it.
 #[must_use]
 pub fn named_clean(text: &str) -> Vec<String> {
     text.lines()
@@ -262,7 +263,7 @@ pub struct Phase {
     pub t1: f64,
     pub krate: String,
     pub make: String,
-    // A `lint-fix` line's crate verdict - `clean`, `red` or `kept` (468 T269, `rustc/lint/fix.rs`) - None on any other line.
+    // A `lint-fix` line's crate verdict - `clean`, `red` or `kept` - None on any other line.
     pub verdict: Option<String>,
 }
 
@@ -340,13 +341,16 @@ pub struct Steps {
     pub parts: Vec<(&'static str, f64)>,
 }
 
-// One crate's `lint --fix` in a run (468 T266): its seconds, the span from its first `slot-small` line to the end of its last turn,
-// and whether it ended CLEAN - its strict lint green: the run's first build began (`make crate-checks` stops at its first red step,
-// so its whole lint step was green), the run itself ended green, or its result names the crate clean. A red lint-only run tells no
-// other crate clean, as its output mostly does not reach the transcript (a builder sends it to a file); a `slot-small` line's code
-// is no help, 2 there meaning a wait for a wide slot (451 T425), not a red. SINCE 468 T269 a crate's verdict line (`lint-fix`,
-// `rustc/lint/fix.rs`) is read first: its span is the crate's, and its verdict says clean, red or KEPT - 468 T262's skip, a crate
-// that ran no pass and so has no `slot-small` line - in place of the rules above.
+// One crate's `lint --fix` in a run: its seconds, its span and whether it ended CLEAN, its strict lint green.
+//
+// A crate with a verdict line (step `lint-fix`) is read from it: its span is the crate's, and its verdict says clean, red or KEPT, a crate
+// skipped because its strict lint stood green. A kept crate ran no pass, so that line is its only trace.
+//
+// A crate with none is spanned from its first `slot-small` line to the end of its last turn, and is clean where the run's first build began
+// (`make crate-checks` stops at its first red step, so its whole lint step was green), where the run itself ended green, or where its
+// result names the crate clean. Without one of these a red lint-only run tells no crate clean: its output mostly does not reach the
+// transcript, a builder sending it to a file. A `slot-small` line's code is no help, since it says which slot the pass took and not whether
+// the lint was red.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Lint {
     pub krate: String,
@@ -354,12 +358,12 @@ pub struct Lint {
     pub start: f64,
     pub end: f64,
     pub clean: bool,
-    // Kept by 468 T262's skip: its strict lint stood green and no pass ran (its verdict line says `kept`, 468 T269).
+    // Skipped: its strict lint stood green, so no pass ran (its verdict line says `kept`).
     pub kept: bool,
 }
 
-// The steps of `run` from its builder's `Phase` lines: those of its own make targets starting inside its span (no end: the last such
-// line's end), so a run beside it in the background lends it none.
+// The steps of `run` from its builder's `Phase` lines: those of its own make targets starting inside its span (with no end, any after its
+// start, the last such line's end taken for its own), so a run of another target beside it in the background lends it none.
 #[must_use]
 pub fn steps(run: &Run, all: &[Phase]) -> Steps {
     let (start, end) = (run.start, run.end);
@@ -380,7 +384,7 @@ pub fn steps(run: &Run, all: &[Phase]) -> Steps {
         .filter(|p| p.step == VERDICT)
         .filter(before)
         .collect();
-    // a crate with a verdict line is spanned by it (468 T269); the rest from their `slot-small` lines, as before it
+    // a crate with a verdict line is spanned by it, the rest by their `slot-small` lines
     let small: Vec<&&Phase> = inside
         .iter()
         .filter(|p| p.step == "slot-small" && !said.iter().any(|v| v.krate == p.krate))

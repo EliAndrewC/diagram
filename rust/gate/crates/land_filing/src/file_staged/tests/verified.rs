@@ -1,9 +1,5 @@
-// 477 T105, RED FIRST on 2026-12-07's drop (the coordinator's reflog, 09:46:29-30): `make file-staged` merged the clone's
-// 26d7e1fcd5 onto `staging`'s 4ad7e81852 (c56112a77b), the merge's end did not verify - a second writer in the clone, ledger-owed's
-// rows (467 T42), changed it in the same second - and the NOT VERIFIED end checked out `staging`'s tip: the clone's own commits
-// (481's request and spec, 477 T102 and T103's filings, a round-arbiter ruling) left HEAD, and the ledger's commit went onto that
-// tip. Since 477 T355 the filing runs in a scratch tree and never touches the clone; since 477 T591 it replays the clone's commits
-// there in place of a merge, and the replay's end is verified the same way: a writer under it files nothing, the clone untouched.
+// A second writer that changes the tree a filing replays in while it runs, so that the replay's end does not verify: the filing files
+// nothing. The replay runs in a scratch tree, so the clone's own commits stay at its HEAD whatever that end is.
 
 use std::path::Path;
 
@@ -50,8 +46,8 @@ fn chmod(path: &Path) {
     std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
 }
 
-// The ledger's rows written in the replay's second: NOT VERIFIED, `staging` unmoved, the clone untouched at its commits and its
-// ledger as it stands.
+// The ledger's rows written while the replay runs: NOT VERIFIED, `staging` unmoved, the clone untouched at its commits and its ledger as it
+// stands.
 #[test]
 fn an_unverified_replay_s_end_files_nothing_and_leaves_the_clone_as_it_stands() {
     let (w, head, handed) = raced(
@@ -73,8 +69,8 @@ fn an_unverified_replay_s_end_files_nothing_and_leaves_the_clone_as_it_stands() 
     assert_eq!(ledger, "# Ledger\n");
 }
 
-// The ledger's own commit made on the replay in its second (ledger-owed's swap of HEAD): NOT VERIFIED on the replay's line, the
-// clone untouched at its own commits.
+// A commit of the ledger's rows made on the replay while it runs: NOT VERIFIED on the replay's line, the clone untouched at its own
+// commits.
 #[test]
 fn a_commit_made_on_the_replay_under_the_filing_files_nothing() {
     let hook = format!("echo 'a row' >> {LEDGER} && git commit -qam 'the ledger row'");
@@ -91,11 +87,9 @@ fn a_commit_made_on_the_replay_under_the_filing_files_nothing() {
     assert_eq!(w.rev("HEAD"), head);
 }
 
-// 2026-12-07's second drop (the coordinator's reflog, 09:52:02-23): a filing run aside of a spec-amend's draft (462 T626) read the
-// clone's HEAD 9f4534b8a5, the spec-cycle committed its draft there as 2e9101c03d while the filing ran, and the filing's last
-// checkout moved the clone from 2e9101c03d to its own commit, dropping it. Since 477 T355 the filing takes the clone by ref, and
-// since 477 T591 moves it onto the tip only where its HEAD still stands where the filing read it: a commit made in the clone under
-// the filing stays at its HEAD, the reply saying so.
+// A commit made in the clone while a filing runs aside of another agent's draft stays at the clone's HEAD, the reply saying so: the filing
+// takes the clone by ref, and moves it onto the tip only where its HEAD still stands where the filing read it. A checkout made without
+// asking would drop that commit.
 #[test]
 fn a_commit_made_in_the_clone_under_a_filing_run_aside_is_kept() {
     let w = super::with_a_foreign_draft("file-staged-aside-raced");
@@ -129,9 +123,9 @@ fn a_commit_made_in_the_clone_under_a_filing_run_aside_is_kept() {
     );
 }
 
-// A swap lost to a hand-in while a commit was made in the clone: the next try runs in the filing's scratch tree from `staging`'s
-// new tip and the filing's own commit, never over the clone (477 T355), so it files, the commit made meanwhile at the clone's HEAD
-// and left for the next filing.
+// A swap lost to a hand-in while a commit was made in the clone: the next try runs in the filing's scratch tree from `staging`'s new tip
+// and the filing's own commit, never over the clone, so it files, the commit made meanwhile at the clone's HEAD and left for the next
+// filing.
 #[test]
 fn a_lost_swap_with_a_commit_made_under_it_files_and_keeps_the_commit() {
     let w = World::new("file-staged-lost-raced", STAGED);
@@ -164,7 +158,7 @@ fn a_lost_swap_with_a_commit_made_under_it_files_and_keeps_the_commit() {
             .status();
         out.unwrap().success()
     };
-    // the filing replayed on the tip that stands, the commit made meanwhile left at the clone's HEAD (477 T591)
+    // the filing replayed on the tip that stands, the commit made meanwhile left at the clone's HEAD
     assert_eq!(
         git(&w.root, &["log", "-1", "--format=%s", &tip]),
         "451: T10 filed"
@@ -173,8 +167,8 @@ fn a_lost_swap_with_a_commit_made_under_it_files_and_keeps_the_commit() {
     assert!(git(&w.root, &["ls-tree", "-r", "--name-only", &tip]).contains("rust/second.rs"));
 }
 
-// A swap lost while the filing's own scratch tree took a commit (477 T105's check kept by 477 T355, where the filing runs aside):
-// the next try never merges over it - the filing stops, `staging` as the hand-in left it, the clone untouched at its HEAD.
+// A swap lost while the filing's own scratch tree took a commit: the next try never merges over it - the filing stops, `staging` as the
+// hand-in left it, the clone untouched at its HEAD.
 #[test]
 fn a_lost_swap_with_a_commit_made_in_the_scratch_tree_stops_the_filing() {
     let w = World::new("file-staged-lost-aside", STAGED);
@@ -206,9 +200,8 @@ fn a_lost_swap_with_a_commit_made_in_the_scratch_tree_stops_the_filing() {
     );
 }
 
-// 477 T114 (f350), as the replay meets it (477 T591): a writer that moved the scratch tree back off the clone's filing in its
-// second - the replay's end lost the clone's own file, its line short - files nothing, the file named, the clone at its own commit;
-// the next filing, no writer, files it.
+// A writer that moves the scratch tree back off the clone's filing while the replay runs - the replay's end lost the clone's own file, its
+// line short - files nothing, the file named, the clone at its own commit; the next filing, no writer, files it.
 #[test]
 fn a_replay_that_lost_a_file_is_never_filed_and_the_next_filing_files_it() {
     let (w, head, handed) = raced(
@@ -232,8 +225,8 @@ fn a_replay_that_lost_a_file_is_never_filed_and_the_next_filing_files_it() {
     assert!(files.lines().any(|f| f == "rust/filed.rs"), "{files}");
 }
 
-// 494 T70: a filing's scratch tree takes its cargo target directory with it - what a make or an engine built there under the tree's
-// name in the machine's build cache, which no later command uses.
+// A filing's scratch tree takes its cargo target directory with it: what a make or an engine built there under the tree's name in the
+// machine's build cache, which no later command uses.
 #[test]
 fn a_filing_s_scratch_tree_takes_its_build_directory_with_it() {
     let w = World::new("file-staged-target", STAGED);

@@ -1,6 +1,7 @@
-// One hook event against the check state, the lock held (from `hm_checks.handle`, `_handle`, `close`, `main`).
+// One hook event against the check state (from `hm_checks.handle`, `_handle`, `close`, `main`).
 
-use std::path::Path;
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
@@ -12,6 +13,7 @@ use super::pages::subject_blocks;
 use super::passes;
 use super::planhold;
 use super::rounds::{self, Dispatch, PAGE_CHECKS};
+use super::store::{self, holds_path, save_state};
 use super::{clone_root, common_dir, load, locked, map_mut, name_of, save, state_path, text};
 use l7r_base::iso::now;
 use l7r_base::pyjson::falsy;
@@ -22,7 +24,7 @@ fn parent_of(p: &Path) -> &Path {
 use l7r_base::log;
 
 mod part;
-use part::{Part, Row};
+use part::Row;
 
 // Every check a dispatch is counted for: the page checks freeze their subject; `impl-drift` counts to FR-010 only.
 fn is_check_kind(check: &str) -> bool {
@@ -135,29 +137,64 @@ pub fn cwd_of(payload: &Value) -> String {
     }
 }
 
-// One hook event; a refusal message (the hook exits 2 with it) or "". Held under the state's lock.
+// One hook event; a refusal message (the hook exits 2 with it) or "". A lock is taken only where the event changes what it guards
+// (502 T44): every read is of a whole file, since `save` renames one into place.
 pub fn handle(mode: &str, payload: &Value, at: Option<f64>) -> String {
     let Some(path) = state_path(&cwd_of(payload)) else {
         return String::new();
     };
     let t = at.unwrap_or_else(now);
-    let mut cascade = None;
-    let held = locked(&path);
-    let out = handle_locked(mode, payload, &path, t, &mut cascade);
-    drop(held);
-    // THE LOCK IS EVERY TREE'S, SO NO WORK-TREE DIFF RUNS UNDER IT (502 T40): the cascade's question refuses nothing of this call (its
-    // trip holds the next dispatch), so it is asked once the lock is let go. WHY: on 2026-12-22 the diff, 1.2 to 22 s, ran inside it,
-    // and a wave's dispatches queued behind one another, 13 to 69 s each at 18:27Z to 18:29Z, every tree's guarded edit behind them.
-    if let Some(Cascade { root, times }) = cascade {
-        cascade_check(&times, &root, t);
+    let tool = text(payload, "tool_name");
+    match (mode, tool) {
+        ("dispatch", "Agent") => dispatch_call(payload, &path, t),
+        ("launched", "Agent" | "TaskStop") | ("returned", _) => {
+            book_call(mode, tool, payload, &path, t);
+            String::new()
+        }
+        ("after", _) => after_call(payload, &holds_path(&path)),
+        ("edit", _) => edit_call(payload, tool, &path, t),
+        _ => String::new(),
     }
-    out
 }
 
-// What the cascade's question needs of a dispatch that went through: its tree, and when each check dispatch was made.
-struct Cascade {
-    root: std::path::PathBuf,
-    times: Vec<f64>,
+// The holds' file at `path` put through `change`: asked first on a copy, and only where that changes it done again under the holds'
+// lock and saved, so a call that changes no hold waits for none (502 T44).
+fn change_holds(path: &Path, change: &dyn Fn(&mut Value)) {
+    let changed = |mut state: Value| {
+        let was = state.clone();
+        change(&mut state);
+        (state != was).then_some(state)
+    };
+    if changed(load(path)).is_none() {
+        return;
+    }
+    let held = locked(path);
+    if let Some(state) = changed(load(path)) {
+        let _ = save(path, &state);
+    }
+    drop(held);
+}
+
+// The end of a call: a held text it changed written back, and the refusal that says so. The lock is taken only where a text kept for
+// the call's tree differs from what stands there now.
+fn after_call(payload: &Value, path: &Path) -> String {
+    let root = call_root(payload);
+    let tid = text(payload, "tool_use_id");
+    if !planhold::owes_restore(&load(path), root.as_deref(), tid) {
+        return String::new();
+    }
+    let held = locked(path);
+    let mut state = load(path);
+    let was = state.clone();
+    let msg = planhold::restore(&mut state, root.as_deref(), tid);
+    if state != was {
+        let _ = save(path, &state);
+    }
+    drop(held);
+    if let Some(r) = root.filter(|_| !msg.is_empty()) {
+        l7r_base::usage::append(&common_dir(&r), USAGE_LOG_TOOL, "step", "changed");
+    }
+    msg
 }
 
 // The feature a state counts under, its root read off where the state file sits.
@@ -188,6 +225,54 @@ fn str_values(ti: &Value) -> String {
         .join(" ")
 }
 
+// An Agent call's response, and whether its agent runs in the background.
+fn response_of(payload: &Value) -> (Value, bool) {
+    let resp = payload
+        .get("tool_response")
+        .filter(|v| v.is_object())
+        .cloned()
+        .unwrap_or(json!({}));
+    let background = text(&resp, "status") == "async_launched";
+    (resp, background)
+}
+
+// The agent a `TaskStop` stopped, or "" where it names none.
+fn stopped_by(payload: &Value) -> String {
+    let ti = tool_input(payload);
+    let task = text(&ti, "task_id");
+    let id = if task.is_empty() {
+        text(&ti, "shell_id")
+    } else {
+        task
+    };
+    id.to_owned()
+}
+
+// A launch or a return: its hold, then its check's row. One that no hold or row names takes no lock and writes nothing (451 T387: 98 ms
+// on every Agent call's end, most of it a whole state compared).
+fn book_call(mode: &str, tool: &str, payload: &Value, path: &Path, t: f64) {
+    passes::log_pass(parent_of(path), mode, payload, t);
+    change_holds(&holds_path(path), &|holds| match (mode, tool) {
+        ("launched", "Agent") => {
+            let (resp, background) = response_of(payload);
+            let (tid, aid) = (text(payload, "tool_use_id"), text(&resp, "agentId"));
+            planhold::launched(holds, tid, aid, background);
+        }
+        ("launched", _) => planhold::returned(holds, &stopped_by(payload)),
+        _ => planhold::returned(holds, text(payload, "agent_id")),
+    });
+    if !concerns(mode, tool, &part::rows_at(path), payload, t) {
+        return;
+    }
+    let feature = current_feature(path, payload);
+    let held = locked(path);
+    let mut state = load(path);
+    switch_feature(&mut state, &feature);
+    book_keep(mode, tool, &mut state, payload, path, t);
+    let _ = save_state(path, &mut state, t);
+    drop(held);
+}
+
 // Where a launched agent's transcript is: beside its session's own (`transcript_path`, `<session>.jsonl`), at
 // `<session>/subagents/agent-<id>.jsonl`; "" where the payload names no session.
 fn launched_at(payload: &Value, agent_id: &str) -> String {
@@ -199,29 +284,10 @@ fn launched_at(payload: &Value, agent_id: &str) -> String {
 }
 
 // A launch's or a return's bookkeeping, the state saved by the caller.
-fn book_keep(
-    mode: &str,
-    tool: &str,
-    state: &mut Value,
-    payload: &Value,
-    ti: &Value,
-    path: &Path,
-    t: f64,
-) {
+fn book_keep(mode: &str, tool: &str, state: &mut Value, payload: &Value, path: &Path, t: f64) {
     match (mode, tool) {
         ("launched", "Agent") => {
-            let resp = payload
-                .get("tool_response")
-                .filter(|v| v.is_object())
-                .cloned()
-                .unwrap_or(json!({}));
-            let background = text(&resp, "status") == "async_launched";
-            planhold::launched(
-                state,
-                text(payload, "tool_use_id"),
-                text(&resp, "agentId"),
-                background,
-            );
+            let (resp, background) = response_of(payload);
             rounds::launched(
                 state,
                 text(payload, "tool_use_id"),
@@ -234,24 +300,15 @@ fn book_keep(
             rounds::placed(state, aid, &launched_at(payload, aid));
         }
         ("launched", "TaskStop") => {
-            let stopped = if text(ti, "task_id").is_empty() {
-                text(ti, "shell_id")
-            } else {
-                text(ti, "task_id")
-            };
-            planhold::returned(state, stopped);
+            let stopped = stopped_by(payload);
             for d in map_mut(state, "dispatches").values_mut() {
-                if !stopped.is_empty()
-                    && text(d, "aid") == stopped
-                    && matches!(text(d, "state"), "running" | "pending")
-                {
+                if text(d, "aid") == stopped && matches!(text(d, "state"), "running" | "pending") {
                     d["state"] = json!("answered");
                     d["closed"] = json!("stopped by the session (TaskStop)");
                 }
             }
         }
         _ => {
-            planhold::returned(state, text(payload, "agent_id"));
             rounds::pair_wave(
                 state,
                 text(payload, "agent_id"),
@@ -277,84 +334,9 @@ fn book_keep(
     }
 }
 
-fn handle_locked(
-    mode: &str,
-    payload: &Value,
-    path: &Path,
-    t: f64,
-    cascade: &mut Option<Cascade>,
-) -> String {
-    let booking = mode == "returned" || mode == "launched";
-    if booking {
-        passes::log_pass(parent_of(path), mode, payload, t);
-    }
-    // the rows are parsed only where this call reads them or saves (451 T490: 36 to 43 ms of CPU a hook, the 3.0 MB parsed whole)
-    let mut st = Part::read(path, booking);
-    if mode == "edit" && !falsy(st.value().get("plan_holds")) {
-        let was = hold_part(st.value());
-        planhold::snapshot(st.value_mut(), call_root(payload).as_deref(), t);
-        if hold_part(st.value()) != was {
-            let _ = save(path, st.whole());
-        }
-    }
-    let feature = current_feature(path, payload);
-    let switched = switch_feature(st.value_mut(), &feature);
-    let ti = tool_input(payload);
-    let tool = text(payload, "tool_name");
-    let mut out = String::new();
-    match (mode, tool) {
-        ("dispatch", "Agent") => match dispatch_mode(&mut st, payload, &ti, path, t, cascade) {
-            Flow::Return(msg) => return msg,
-            Flow::Continue(said) => out = said,
-        },
-        ("launched", "Agent" | "TaskStop") | ("returned", _) => {
-            // a launch or return no dispatch or hold names changes nothing: neither booked nor saved (451 T387: 98 ms on every Agent
-            // call's end; a clone and compare of the 3.0 MB state to find that out cost 55 ms of it, measured 2026-11-27)
-            if !switched && !concerns(mode, tool, &st, payload, t) {
-                return out;
-            }
-            book_keep(mode, tool, st.whole(), payload, &ti, path, t);
-        }
-        ("after", _) => {
-            let root = call_root(payload);
-            let was = hold_part(st.value());
-            let msg = planhold::restore(
-                st.value_mut(),
-                root.as_deref(),
-                text(payload, "tool_use_id"),
-            );
-            if switched || hold_part(st.value()) != was {
-                let _ = save(path, st.whole());
-            }
-            if !msg.is_empty() {
-                if let Some(r) = root.as_deref() {
-                    l7r_base::usage::append(
-                        &super::common_dir(r),
-                        USAGE_LOG_TOOL,
-                        "step",
-                        "changed",
-                    );
-                }
-            }
-            return msg;
-        }
-        ("edit", _) => {
-            return edit_mode(&mut st, payload, &ti, tool, t);
-        }
-        _ => return String::new(),
-    }
-    if out.is_empty() {
-        let _ = save(path, st.whole());
-    } else {
-        keep_trips(path, st.whole());
-    }
-    out
-}
-
-// A state counted under another feature than `feature` switched to it; whether it was. Reads and writes no row (451 T490).
-fn switch_feature(state: &mut Value, feature: &str) -> bool {
-    let switched = state.get("feature").and_then(Value::as_str) != Some(feature);
-    if switched {
+// A state counted under another feature than `feature` switched to it, by the next call that saves the state.
+fn switch_feature(state: &mut Value, feature: &str) {
+    if state.get("feature").and_then(Value::as_str) != Some(feature) {
         // A RECORD CHECK'S COUNT FOLLOWS ITS UNIT, whatever feature is active (451 T227): a change of feature wiped every count, so
         // record-format's rounds on 0097 in one feature were unseen in the next and no third round was held (2026-11-24). Nothing is
         // wiped now; a unit counted before keeps the feature it was counted in as its home, where its triggers are filed and ruled.
@@ -370,42 +352,28 @@ fn switch_feature(state: &mut Value, feature: &str) -> bool {
         }
         state["feature"] = json!(feature);
     }
-    switched
 }
 
-// What the plan hold reads and writes of the state - its holds and their kept text - compared around a call's snapshot and restore,
-// so the 3.0 MB state is saved only where one changed (451 T387).
-fn hold_part(state: &Value) -> (Option<Value>, Option<Value>) {
-    (
-        state.get("plan_holds").cloned(),
-        state.get("plan_snaps").cloned(),
-    )
-}
-
-// Whether a launch or a return books anything: an Agent launch whose call id is a dispatch's or a hold's; a return whose agent is
-// a dispatch's or a hold's, or that a wave dispatch still waiting for its agent at `now` could be paired with (`rounds::pair_wave`,
-// its wait bounded by `rounds::wave_waits`, 451 T505); a
-// `TaskStop`, always (451 T387).
-fn concerns(mode: &str, tool: &str, st: &Part, payload: &Value, now: f64) -> bool {
-    // the dispatches' rows as the partial read keeps them (451 T490), and the holds', read the same way
-    let holds: Vec<(&String, Row)> = st
-        .value()
-        .get("plan_holds")
-        .and_then(Value::as_object)
-        .into_iter()
-        .flatten()
-        .map(|(k, d)| (k, Row::of(d)))
-        .collect();
-    let mut rows = st.rows.iter().chain(holds.iter().map(|(k, r)| (*k, r)));
+// Whether a launch or a return books anything: an Agent launch whose call id is a dispatch's; a `TaskStop` or a return whose agent is a
+// dispatch's, or a return that a wave dispatch still waiting for its agent at `now` could be paired with (`rounds::pair_wave`, its
+// wait bounded by `rounds::wave_waits`, 451 T505).
+fn concerns(
+    mode: &str,
+    tool: &str,
+    rows: &HashMap<String, Row>,
+    payload: &Value,
+    now: f64,
+) -> bool {
     if mode == "launched" && tool == "Agent" {
-        let tid = text(payload, "tool_use_id");
-        return rows.any(|(k, _)| k == tid);
+        return rows.contains_key(text(payload, "tool_use_id"));
     }
     if mode == "launched" {
-        return true;
+        let stopped = stopped_by(payload);
+        return !stopped.is_empty() && rows.values().any(|d| d.aid == stopped);
     }
     let aid = text(payload, "agent_id");
-    rows.any(|(_, d)| d.aid == aid || (d.wave && rounds::wave_waits(&d.state, d.reply, d.t, now)))
+    rows.values()
+        .any(|d| d.aid == aid || (d.wave && rounds::wave_waits(&d.state, d.reply, d.t, now)))
 }
 
 // A REFUSED dispatch saves nothing of what it counted - but the footnote hold's own record must outlive its refusal: the trigger
@@ -413,7 +381,7 @@ fn concerns(mode: &str, tool: &str, st: &Part, payload: &Value, now: f64) -> boo
 // check session, 2026-11-24, ruling `ask:454-c1b-fixloop-retrip`): the trip was written into a state never saved, so a ruled
 // trigger was never matched to its footnote and the same footnote tripped a new round number at every dispatch - three trips and
 // three arbiter dispatches with no round run. `GUARD_EDIT_OK`: fixing a guard that fires on correct work.
-fn keep_trips(path: &Path, state: &Value) {
+fn keep_trips(path: &Path, state: &Value, now: f64) {
     // GUARD_EDIT_OK: the same fix, written with no branch a test cannot reach (the coverage floor)
     let trips = state.get("flag_trips").cloned().unwrap_or(Value::Null);
     let mut kept = load(path);
@@ -421,26 +389,14 @@ fn keep_trips(path: &Path, state: &Value) {
     if trips.is_object() && kept.is_object() && moved {
         kept["flag_trips"] = trips;
         kept["flags"] = state.get("flags").cloned().unwrap_or(Value::Null);
-        let _ = save(path, &kept);
+        let _ = save_state(path, &mut kept, now);
     }
 }
 
-// What the `dispatch` branch decided.
-enum Flow {
-    // `_handle` returns this now, nothing further saved.
-    Return(String),
-    // The dispatch went through its counter; `out` is its refusal or "".
-    Continue(String),
-}
-
-fn dispatch_mode(
-    st: &mut Part,
-    payload: &Value,
-    ti: &Value,
-    path: &Path,
-    t: f64,
-    cascade: &mut Option<Cascade>,
-) -> Flow {
+// An Agent call before it runs: a check's dispatch counted, or its refusal. The state and its lock are for a counted check alone (502
+// T44); what asks git of the whole tree, the cascade, runs once the lock is given back.
+fn dispatch_call(payload: &Value, path: &Path, t: f64) -> String {
+    let ti = &tool_input(payload);
     let check = text(ti, "subagent_type").to_owned();
     let root = clone_root(&cwd_of(payload));
     let prompt = text(ti, "prompt").to_owned();
@@ -456,10 +412,10 @@ fn dispatch_mode(
             if arbiter::ruled(r, &trig) {
                 let d = arbiter::feature_dir(r, &trig).map_or_else(String::new, |d| name_of(&d));
                 let _ = arbiter::pop_ruled(&common_dir(r), &d, &trig);
-                return Flow::Return(format!("{trig} is already ruled - one ruling per trigger, binding (feature 375 FR-011)"));
+                return format!("{trig} is already ruled - one ruling per trigger, binding (feature 375 FR-011)");
             }
         }
-        return Flow::Return(String::new());
+        return String::new();
     }
     if check == "spec-fidelity" {
         let tid = text(payload, "tool_use_id");
@@ -468,8 +424,9 @@ fn dispatch_mode(
         } else {
             tid.to_owned()
         };
-        planhold::hold(st.whole(), &id, &prompt, t, root.as_deref());
-        let _ = save(path, st.whole());
+        change_holds(&holds_path(path), &|holds| {
+            planhold::hold(holds, &id, &prompt, t, root.as_deref());
+        });
     }
     if check == "work-budget" && root.is_some() && !escaped("ARBITER_OK", &prompt) {
         let r = root.as_deref().map_or(Path::new("."), |d| d);
@@ -479,23 +436,18 @@ fn dispatch_mode(
             &prompt,
         );
         if !why.is_empty() {
-            return Flow::Return(why);
+            return why;
         }
     }
     if !is_check_kind(&check) {
-        return Flow::Return(String::new());
+        return String::new();
     }
-    // a counted check reads and writes the rows: the whole state from here (451 T490)
-    let state = st.whole();
     let (manifest, body) = manifest_of(&prompt);
     let freeze_ok = escaped("FREEZE_OK", &prompt);
     let arbiter_ok = escaped("ARBITER_OK", &prompt);
-    if let (Some(r), true) = (root.as_deref(), PAGE_CHECKS.contains(&check.as_str())) {
-        versions(state, r, &body, t);
-    }
     if !escaped("BATCH_OK", &prompt) {
         if let Some(held) = batch_refusal(root.as_deref(), &check, &body, t) {
-            return Flow::Return(held);
+            return held;
         }
     }
     let tid_given = text(payload, "tool_use_id");
@@ -504,35 +456,57 @@ fn dispatch_mode(
     } else {
         tid_given.to_owned()
     };
-    let out = rounds::dispatch(
-        state,
-        &Dispatch {
-            tid: &tid,
-            check: &check,
-            manifest: &manifest,
-            text: &body,
-            now: t,
-            root: root.as_deref(),
-            freeze_ok,
-            arbiter_ok,
-            who: arbiter::Who {
-                sid: text(payload, "session_id"),
-                by: text(payload, "agent_id"),
-            },
+    let ask = Dispatch {
+        tid: &tid,
+        check: &check,
+        manifest: &manifest,
+        text: &body,
+        now: t,
+        root: root.as_deref(),
+        freeze_ok,
+        arbiter_ok,
+        who: arbiter::Who {
+            sid: text(payload, "session_id"),
+            by: text(payload, "agent_id"),
         },
-    );
-    if out.is_empty() && tid.starts_with("wave:") {
-        let row = &mut map_mut(state, "dispatches")[&tid];
-        row["wave"] = json!(rounds::wave_key(&prompt));
-        row["wave_len"] = json!(collapsed_len(&prompt));
+    };
+    let feature = current_feature(path, payload);
+    let held = locked(path);
+    let mut state = load(path);
+    switch_feature(&mut state, &feature);
+    let out = count_dispatch(&mut state, &ask, &prompt, path);
+    drop(held);
+    if let Some(r) = root.as_deref().filter(|_| out.is_empty()) {
+        // THE LOCK IS EVERY TREE'S, SO NO WORK-TREE DIFF RUNS UNDER IT (502 T40): the cascade's question refuses nothing of this call (its
+        // trip holds the next dispatch), so it is asked once the lock is let go. WHY: on 2026-12-22 the diff, 1.2 to 22 s, ran inside it,
+        // and a wave's dispatches queued behind one another, 13 to 69 s each at 18:27Z to 18:29Z, every tree's guarded edit behind them.
+        cascade_check(&|since| times(&state, path, since, t), r, t);
     }
-    if out.is_empty() {
-        *cascade = root.map(|root| Cascade {
-            root,
-            times: rounds::dispatch_times(state),
-        });
+    out
+}
+
+// A counted check's dispatch put into the state and saved, its lock held by the caller; its refusal, or "".
+fn count_dispatch(state: &mut Value, ask: &Dispatch, prompt: &str, path: &Path) -> String {
+    let texts = match ask.root {
+        Some(r) if PAGE_CHECKS.contains(&ask.check) => versions(state, path, r, ask.text, ask.now),
+        _ => Vec::new(),
+    };
+    let out = rounds::dispatch(state, ask);
+    if !out.is_empty() {
+        keep_trips(path, state, ask.now);
+        return out;
     }
-    Flow::Continue(out)
+    if ask.tid.starts_with("wave:") {
+        let row = &mut map_mut(state, "dispatches")[ask.tid];
+        row["wave"] = json!(rounds::wave_key(prompt));
+        row["wave_len"] = json!(collapsed_len(prompt));
+    }
+    // before the state's save, which moves an earlier build's texts only to a page with no file yet
+    for (file, texts) in &texts {
+        let _ = save(file, texts);
+    }
+    let _ = save_state(path, state, ask.now);
+    out
 }
 
 fn collapsed_len(prompt: &str) -> usize {
@@ -544,14 +518,13 @@ fn collapsed_len(prompt: &str) -> usize {
         .count()
 }
 
-fn versions(state: &mut Value, root: &Path, body: &str, t: f64) {
+// Each of a bundle's pages whose text is not the last kept for it, with its file and texts to write once the dispatch is counted; a
+// block an earlier text held and a later one dropped, back again, trips its trigger.
+fn versions(state: &Value, path: &Path, root: &Path, body: &str, t: f64) -> Vec<(PathBuf, Value)> {
+    let mut out = Vec::new();
     for s in rounds::subjects_of_manifest(body) {
         let cur = subject_blocks(root, &s);
-        let vs = map_mut(state, "versions")
-            .entry(s.clone())
-            .or_insert_with(|| json!([]))
-            .as_array_mut()
-            .unwrap_or_else(|| unreachable!("versions is a list"));
+        let mut vs = store::versions_of(path, state, &s);
         let last_is_cur = vs.last().and_then(Value::as_array).is_some_and(|l| {
             l.iter().filter_map(Value::as_str).collect::<Vec<_>>()
                 == cur.iter().map(String::as_str).collect::<Vec<_>>()
@@ -577,14 +550,26 @@ fn versions(state: &mut Value, root: &Path, body: &str, t: f64) {
                 let detail = format!("{s}: a block dropped earlier is back - \"{back}...\"");
                 let _ = arbiter::trip(root, &trig, "reversal", &s, &detail, &json!(t), "");
             }
+            out.push((store::versions_path(path, &s), json!(vs)));
         }
+    }
+    out
+}
+
+// When each check dispatch of a window opened at `since` was made. A window opened before the ended checks' records began to leave the
+// state counts them from their log (502 T44).
+fn times(state: &Value, path: &Path, since: f64, t: f64) -> Vec<f64> {
+    if since < t - store::KEPT_S {
+        rounds::dispatch_times(&store::load_all(path))
+    } else {
+        rounds::dispatch_times(state)
     }
 }
 
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped
-fn cascade_check(times: &[f64], root: &Path, t: f64) {
+fn cascade_check(times: &dyn Fn(f64) -> Vec<f64>, root: &Path, t: f64) {
     let (base, since) = rounds::window(root);
-    let n = rounds::dispatches_since(times, since);
+    let n = rounds::dispatches_since(&times(since), since);
     let (trigger, last) = arbiter::cascade_state(root, since);
     // the minimum first (451 T492): under it the trip cannot fire, so the work-tree diff (40 to 79 ms, 451 T388) is not run
     if !arbiter::cascade_can_trip(n, last) {
@@ -665,24 +650,28 @@ pub fn batch_said(check: &str, kinds: &[String]) -> String {
     )
 }
 
-fn edit_mode(st: &mut Part, payload: &Value, ti: &Value, tool: &str, t: f64) -> String {
+// A call before it runs: the held texts of its tree kept, then its refusal, or "". It changes nothing of the state, so it reads it with no
+// lock, and only where its freeze is asked: for `apply-edits` (its pattern names it) or a page with a subject (451 T490).
+fn edit_call(payload: &Value, tool: &str, path: &Path, t: f64) -> String {
+    let ti = &tool_input(payload);
     let root = clone_root(&cwd_of(payload));
-    // the freeze reads the rows only for `apply-edits` (its pattern names it) or a page with a subject (451 T490)
-    let rows = match tool {
+    let tree = call_root(payload);
+    let holds = holds_path(path);
+    if !falsy(load(&holds).get("plan_holds")) {
+        change_holds(&holds, &|h| planhold::snapshot(h, tree.as_deref(), t));
+    }
+    let held = planhold::refusal(&load(&holds), tree.as_deref(), tool, ti, t);
+    if !held.is_empty() {
+        return held;
+    }
+    let frozen = match tool {
         "Bash" => text(ti, "command").contains("apply-edits"),
         "Edit" | "Write" | "MultiEdit" => {
             !rounds::subject_of_path(text(ti, "file_path")).is_empty()
         }
         _ => false,
     };
-    if rows {
-        st.whole();
-    }
-    let state = st.value();
-    let held = planhold::refusal(state, call_root(payload).as_deref(), tool, ti, t);
-    if !held.is_empty() {
-        return held;
-    }
+    let state = &if frozen { load(path) } else { super::empty() };
     if tool == "Bash" {
         let command = text(ti, "command");
         if let Some(r) = root
@@ -764,7 +753,7 @@ pub fn close(
     }
     let closed = rounds::close_dispatches(&mut state, subject, reason, at, agent);
     if let Some(p) = path.as_deref().filter(|_| closed.closed > 0) {
-        let _ = save(p, &state);
+        let _ = save_state(p, &mut state, at);
     }
     drop(lock);
     let tail = if closed.still_running > 0 {

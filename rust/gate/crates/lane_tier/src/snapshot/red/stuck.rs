@@ -1,23 +1,22 @@
-// A BISECTION STUCK ON A CHANGE IT CANNOT EJECT (feature 468 T76): where the first red prefix ends on a change the tier cannot eject
-// (an earlier ejection, its revert), every later snapshot's bisection ends there again while that change stands in the chain
-// (check-669, -670 and -671 on 2026-12-02, each on 475 T02 7207d05bfe, 3 to 5 minutes of prefixes each), `develop` holds, and the
-// reds that sit later on `staging` are never named (468 T74's pipe-race line, `tests/hooks/test-sync-with-main.sh:992`).
+// A bisection stuck on a change it cannot eject. Where the first red prefix ends on such a change (an earlier ejection, or its
+// revert), every later snapshot's bisection would end there again while that change stands in the chain, `develop` would hold,
+// and the reds that sit later on `staging` would never be named.
 //
-// 1. THE FIRST SUCH END names each red's own SOURCE - every `<path>:<line>` the snapshot's output names that the snapshot holds (a
+// 1. The first such end names each red's own source: every `<path>:<line>` the snapshot's output names that the snapshot holds (a
 //    pipe-race line's file, a clippy `-->` path read under `rust/`), with the chain's commit that last touched it and its hand-in
-//    ([`UNTOUCHED`] where none did) - asks the round arbiter ONCE (`make arbiter-ask SUBJECT=tier-<feature>-<tasks>-stuck` under
-//    the change's feature, the snapshot's output its file) and writes its one owed line with `stuck` (the change), `trigger` and `sources` - the mark a later snapshot reads (an owed line,
-//    not an event of its own: the lane log's events are the guard's list, `lane_log::write`). A file no change touched is not
-//    called develop's own (501 T59): no bisection starts on a red `develop` shows too (`red.rs`, step 4), and check-3488's two sources,
-//    each named so, had both just run green on `develop`.
-// 2. A LATER SNAPSHOT whose chain still holds a `stuck` change is not bisected again nor asked again (the arbiter's ruling on
-//    ask:tier-475-T02-stuck: "test a snapshot that runs through the fix, never re-blame or eject T02"): it is run whole, as every
-//    snapshot is, a red one's record placement still ejecting what it places, else its sources named on its one owed line; the
-//    snapshot that runs green through the fix moves `develop` over the change, and the chain no longer holds it.
+//    ([`UNTOUCHED`] where none did). It asks the round arbiter once (`make arbiter-ask SUBJECT=tier-<feature>-<tasks>-stuck`
+//    under the change's feature, the snapshot's output its file) and writes its one owed line with `stuck` (the change),
+//    `trigger` and `sources`. That line is the mark a later snapshot reads; it is no event of its own, since the lane log takes
+//    only the events that `lane_log::write` lists. A file no change touched is not called develop's own, since no bisection
+//    starts on a red `develop` shows too (`red.rs`, step 4).
+// 2. A later snapshot whose chain still holds a `stuck` change is not bisected again, and the arbiter not asked again: the way
+//    past the change is a snapshot that runs through its fix. It is run whole, as every snapshot is. Where it is red, what the
+//    record places is still ejected, and otherwise its sources are named on its one owed line. The snapshot that runs green
+//    through the fix moves `develop` over the change, and the chain no longer holds it.
 //
-// The cost, accepted: a red a bisection could have placed past the stuck change is named by its file, not ejected, until the whole
-// snapshot is green - a bisection there charges the first change after it with the stuck change's own red wherever that red
-// outlives it, an innocent change ejected.
+// The cost, accepted: a red that a bisection could have placed past the stuck change is named by its file and not ejected until
+// the whole snapshot is green. A bisection there would charge the first change after the stuck one with the stuck change's own
+// red wherever that red outlives it, and so eject an innocent change.
 
 use std::fmt::Write as _;
 use std::path::Path;

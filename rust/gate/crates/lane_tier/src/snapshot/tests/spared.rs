@@ -1,9 +1,7 @@
-// A SUITE'S RED STANDING BEFORE ITS PLACED CHANGE (feature 499 T04, `red/named.rs`). check-3378 (5931903489, 2026-12-20) was red in
-// `sync-with-main.sh`'s suite over a stale list 495 T77's close-out (c28b1759c6) wrote; `hooks-changed` ran that suite only where
-// 496 T20 (b09d4238ca) edited `scripts/sync-with-main.sh`, so the record placed the red there and ejected T20 as r667. Here, on that
-// snapshot's shape - a documents change that breaks a suite, then a change of the suite's hook - the prefix before the hook's change
-// runs the suite by name, red there too, so the hook's change is spared and the bisection charges the documents change; and where the
-// red stands on `develop` itself, nothing is ejected and develop's one repair is owed.
+// A suite's red standing before its placed change (`red/named.rs`). `hooks-changed` runs a suite only where its hook changed, so a
+// red that an earlier documents change caused first shows at a later change of the hook, and the record places it there. The prefix
+// before the hook's change therefore runs the suite by name: red there too, the hook's change is spared and the bisection charges
+// the documents change; and where the red stands on `develop` itself, nothing is ejected and develop's one repair is owed.
 
 use super::*;
 use std::fmt::Write as _;

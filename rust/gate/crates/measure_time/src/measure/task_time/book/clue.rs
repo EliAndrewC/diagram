@@ -1,10 +1,10 @@
-// The `Blocks:` clue read and each piece's blocked task (451 T243, amendment (l); the defaults are `book`'s doc).
+// The `Blocks:` clue read, and the task each piece of work blocks (the defaults are in `book.rs`'s opening comment).
 
 use super::{review_cat, Blocks, Cand, Ix, Key, PAGES};
 
 impl Ix<'_> {
-    // A clue read as the task it blocks: `none` none; `<feature> T<n>` that task (a feature's number read as the feature it opens);
-    // `T<n>` alone that task under the feature `home` (the work's own); "" (no clue) `default`.
+    // A clue read as the task it blocks: `none` is no task; `<feature> T<n>` that task (a feature's number read as the feature
+    // it opens); `T<n>` alone that task under the feature `home` (the work's own); "" (no clue) `default`.
     pub(super) fn resolve(&self, clue: &str, default: Option<&Key>, home: &str) -> Option<Key> {
         let words: Vec<&str> = clue.split_whitespace().collect();
         match words[..] {
@@ -23,13 +23,14 @@ impl Ix<'_> {
         }
     }
 
-    // The task a candidate's piece blocks, the waiter blocking `blocked` (451 T243's defaults, each the plan's): its clue where it gave
-    // one; else a page session or research pass none, a builder its own task (else the waiter's), a run or review agent the waiter's.
+    // The task a candidate's piece blocks, its waiter blocking `blocked`: its clue where it gave one. Without one, a page
+    // session or research pass blocks none, a builder its own task (else the waiter's), a review agent the waiter's, and a run
+    // what `run_blocks` says.
     pub(super) fn target(&self, c: Cand, piece: (f64, f64), blocked: Option<&Key>) -> Option<Key> {
         match c {
             Cand::Run(i) => {
-                // with no clue: its waiter's task, but a landing its batch, a session's own check or background command the
-                // session's own, and a detached wait loop none (451 T298)
+                // with no clue: its waiter's task, except that a landing blocks its batch, a session's own check or background
+                // command the session's own key, and a detached wait loop nothing
                 let default = match &self.run_blocks[i] {
                     Blocks::Waiter => blocked,
                     Blocks::Nothing => None,

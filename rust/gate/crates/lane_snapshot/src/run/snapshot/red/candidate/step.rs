@@ -1,5 +1,5 @@
-// THE CANDIDATE FORMED AGAIN, ITS SEAM (feature 491 T18; plan D1): [`super::reform`]'s rules as [`crate::run::seam`]'s loop - the
-// batch's `revert` lines read into [`Desc`], the decider [`next`], the actor [`super::act`]:
+// [`super::reform`]'s rules as [`crate::run::seam`]'s loop: the batch's `revert` lines read into [`Desc`], the decider [`next`],
+// the actor [`super::act`]:
 //
 // 1. the tree cleaned and checked out at the cut, an error where it cannot be;
 // 2. each `revert` line whose change the cut holds, in the log's order: its `commits` picked by `land`'s `pick_copy`, each in turn;

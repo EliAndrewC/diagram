@@ -141,3 +141,19 @@ alone take the short lane, which a joined call would lose.
 Price: a red compile costs the joined call's time before each crate is asked alone. Falsifier: `waits.py` of that record over a day with
 this in the tier's tree, still finding more than 600 s of waiting past a family's first build, or a crate's own build after a green
 joined one compiling again.
+
+## A promotion behind an older tip's tools (502 T67)
+
+Adopted 2026-12-23. Staging's shared tool build starts detached and unmarked, and held staging's lock while it stood in line for a common
+token; a promotion's wait, which is marked, could only ask for that lock. On 2026-12-22 the build of 4b99e5a2ac stood 1,140 s in line from
+22:26:21Z (`l7r-tools/build.log`), and check-3591 more than 10 minutes behind it. Now a waiting tree writes the tip it waits for beside the
+lock (`staging/wait`, or `wait-critical` for a marked run), and the build in line reads it at each look: it takes a marked run's mark, and it
+leaves the line for the tip a marked run waits for, or for staging's newer tip where nothing waits for its own. Where an older tip is
+compiling already, a marked run builds its own tree's at once. A look a waiter runs itself ends at that waiter's tip.
+
+Chosen over a marked waiter always building its own: the build in line is of the same code, so on the mark it serves every tree there. A tip
+that an unmarked tree still waits for keeps its place, or that tree would build it alone (495 T36).
+
+Price: a marked run beside an older tip's compile adds one compile to the machine, and a tip left in line is never kept where staging moved on.
+Falsifier: `build.log` over two days after this lands, still showing a staging build in line past 60 s while a check's attempt log says it
+waits for the shared build of staging's tools.

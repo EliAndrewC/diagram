@@ -1,4 +1,4 @@
-// The Python's readings and arithmetic, each against the value the Python gave (the differential's figures, `diff.py`).
+// The expected values here are what Python gives for the same input.
 
 use std::os::unix::process::ExitStatusExt as _;
 use std::path::{Path, PathBuf};
@@ -12,7 +12,6 @@ fn ev(v: &Value) -> Event {
     v.as_object().unwrap().clone()
 }
 
-// A scratch repository with one commit.
 fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
     let d = crate::checks::scratch(tag);
     let run = |args: &[&str]| {
@@ -62,7 +61,7 @@ fn an_event_is_read_as_the_python_read_its_dict() {
 fn a_time_reads_as_fromisoformat_reads_it() {
     assert!((ts("2026-11-01T08:00:00Z").unwrap() - 1_793_520_000.0).abs() < 1e-6);
     assert!((ts("2026-11-01T08:00:00.000123+01:00").unwrap() - 1_793_516_400.000_123).abs() < 1e-6);
-    // a naive time is the machine's local one, whatever its zone
+    // A time that names no zone is read in the machine's own, so only that it reads at all can be asserted.
     assert!(ts("2026-11-01T08:00:00").is_ok());
     assert!(ts("2026-13-01T08:00:00Z")
         .unwrap_err()
@@ -179,7 +178,6 @@ fn a_feature_and_its_logs_are_found() {
     std::fs::create_dir_all(log(&d).parent().unwrap()).unwrap();
     std::fs::write(log(&d), "").unwrap();
     assert_eq!(event_logs(&d, "012-a"), [log(&d)]);
-    // a feature with no log in the root's common directory has none (476 T79: the session clones read beside it removed)
     assert!(event_logs(&d, "012-b").is_empty());
 }
 
@@ -189,10 +187,9 @@ fn put(dir: &Path, name: &str, text: &str) -> PathBuf {
     p
 }
 
-// A line with a call's id is kept once an id, a session's turn line once a second - and an agent's start or stop once a SECOND of
-// that agent (feature 451 T324): a resumed agent stops again under its id, so its two stops a second apart are two lines (keyed by
-// the agent alone, the second was dropped and with it every span but the agent's first), while the same stop read from two logs,
-// in one second, is still one.
+// A line with a call's id is kept once an id, and a session's turn line once a second. An agent's stop is kept once a second too and not
+// once an agent: a resumed agent stops again under the same id, and without its second stop all but its first span would be lost. The
+// same stop read from two logs is still one line.
 #[test]
 fn events_load_deduplicated_and_in_time_order() {
     let d = crate::checks::scratch("measure-events-load");
@@ -258,8 +255,8 @@ fn events_load_deduplicated_and_in_time_order() {
         .starts_with("TypeError"));
 }
 
-// Feature 451 T04 (D3, D4): a `BgEnd` and a `Phase` line are set aside from the stream, returned in time order inside the window, two
-// `Phase` lines of one session and second both kept (the stream's key would have made them one), a line read twice kept once.
+// A `BgEnd` and a `Phase` line are set aside and come back in time order, the one outside the window left out. Two `Phase` lines of one
+// session and second are both kept, where the stream's key would make them one, and a line read twice is kept once.
 #[test]
 fn the_new_line_kinds_are_set_aside_from_the_stream() {
     let d = crate::checks::scratch("measure-events-aside");
@@ -282,8 +279,8 @@ fn the_new_line_kinds_are_set_aside_from_the_stream() {
     assert_eq!(s(&got.aside[0], "step"), "build");
 }
 
-// T09's turn reader: every feature's log of the root's common directory; a half line, another session's line, a tool line and a line
-// outside the window left out; and `with_turns` keeps a line it already has once.
+// Turn lines are read from every feature's log. Left out are half a line, another session's line, a tool's line and a line outside the
+// window. [`with_turns`] keeps a line it already has only once.
 #[test]
 fn the_turn_lines_come_from_every_features_log() {
     let d = repo("measure-events-turns");
@@ -314,10 +311,9 @@ fn the_turn_lines_come_from_every_features_log() {
     assert_eq!(with_turns(&stream, got).len(), 1);
 }
 
-// Feature 463 T054: the develop branch layout - the root a tree at `<checkout>/.worktrees/<role>`, whose `.git` FILE names
-// `<checkout>/.git/worktrees/<id>` and its `commondir` the checkout's `.git`, the registry naming it the coordinator's - reads the
-// checkout's log once, a repository of its own under `.clones` (the old shape's session clone) never read, and a root that is no
-// tree's top reads nothing (476 T39, T79: the old shape's session clones, read beside the root until T79, removed).
+// A tree at `<checkout>/.worktrees/<role>` has a `.git` file in place of a directory, naming `<checkout>/.git/worktrees/<id>`, whose
+// `commondir` leads to the checkout's `.git`. From such a tree the checkout's log is read, once; a root that is no tree's top reads
+// nothing.
 #[test]
 fn a_new_layout_tree_reads_the_checkout_s_log() {
     let d = repo("measure-events-layout");
@@ -346,7 +342,7 @@ fn a_new_layout_tree_reads_the_checkout_s_log() {
         "{\"ev\": \"Stop\", \"sid\": \"s\", \"t\": \"2026-12-01T00:00:00Z\"}\n",
     )
     .unwrap();
-    // a repository of its own under `.clones` (the old shape's session clone) is never read (476 T79)
+    // A repository of its own that stands under the checkout is never read.
     crate::layout_world::stray_clone(
         &d,
         "012-a.jsonl",
@@ -357,7 +353,7 @@ fn a_new_layout_tree_reads_the_checkout_s_log() {
     assert_eq!(turn_lines(&tree, &["s".to_owned()], ("", "")).len(), 1);
 }
 
-// A feature moved to the new layout is found there, and its history read at both of its paths (498 T04).
+// A feature whose directory has moved is found where it now stands, and its history is read at both paths.
 #[test]
 fn a_moved_feature_is_found_and_its_paths_named() {
     let d = repo("measure-events-moved");

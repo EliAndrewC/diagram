@@ -1,7 +1,6 @@
-// The armory site's tests (feature 449 T303): small yards drawing each site, and the pool's five magistracies - each read as the pool
-// sweep reads it ([`crate::sweep::sheet`]): a hand sheet as tracked, a declared generated exception composed in process from its
-// tracked `<map>.compound.json`, never read from its svg on disk, which git ignores and a tree that never drew it lacks (feature 451
-// T159: a fresh worktree's run failed `NotFound` on the two generated sheets, observed 2026-11-22 and 2026-11-26).
+// The armory site's tests: small yards drawing each site, and the pool's five magistracies, each read as the pool sweep reads it
+// ([`crate::sweep::sheet`]). A generated sheet is composed in process from its tracked `<map>.compound.json` and never read from its svg on
+// disk: git ignores that file, so a fresh worktree has none.
 //
 // Research:
 //     the armory site's test yards - NONE: test sheets, deciding nothing about a building
@@ -44,7 +43,7 @@ const SPLIT_ARMORY: &str =
     r##"<rect x="150" y="268" width="36" height="24" fill="#8C6F3E" data-kind="armory"/>"##;
 const IN_HALL: &str =
     r##"<rect x="100" y="180" width="42" height="30" fill="#DDB87A" data-kind="armory"/>"##;
-// The hall's east end bay (449 T367).
+// The armory in the hall's east end bay.
 const IN_HALL_EAST: &str =
     r##"<rect x="258" y="180" width="42" height="30" fill="#DDB87A" data-kind="armory"/>"##;
 const IN_RANGE: &str =
@@ -54,9 +53,8 @@ const STORE_OUTER: &str =
 const STORE_INNER: &str =
     r##"<rect x="40" y="60" width="54" height="36" fill="#DDB87A" data-kind="armory"/>"##;
 
-// The sites a sheet offers, in the roll's order (the round arbiter's ask:armory-store-ubame, route (a)): the gate range only where the
-// main gate is drawn as one; on that order every pool sheet keeps the site 449 T276 rolled it under the two-way roll - Ubame the gate
-// range, Hayakawa the hall, the three one-bay sheets the hall (measured 2026-11-22 against Python's `random`).
+// The sites a sheet offers, in the roll's order, and the site that this order gives each pool sheet. The expected rolls were computed apart
+// from this code, with Python's `random`.
 #[test]
 fn the_sites_and_the_pool_sheets_rolls() {
     assert_eq!(sites(true), [GATE_RANGE, HALL, STORE]);
@@ -71,7 +69,7 @@ fn the_sites_and_the_pool_sheets_rolls() {
     for (sheet, range, want) in rolls {
         assert_eq!(rolled(sheet, range), want, "{sheet}");
     }
-    // the store is rolled: a one-bay gate's `b` and a gate range's `a` (Python's `random`, 2026-11-22)
+    // a store can be rolled too: by `b` at a one-bay gate and by `a` at a gate range
     assert_eq!(rolled("b", false), STORE);
     assert_eq!(rolled("a", true), STORE);
     assert_eq!(stem("pool/x/ubame-magistracy.svg"), "ubame-magistracy");
@@ -97,7 +95,7 @@ fn every_pool_magistracy_draws_its_armory_where_its_seed_rolls_it() {
     ];
     let walked = l7r_gate_pool::walk(&tree);
     for ((sheet, range, site, generated), (_, end)) in sheets.into_iter().zip(ends) {
-        // as the sweep reads it: a hand sheet's tracked svg, a generated exception composed from its spec (451 T159)
+        // as the sweep reads it: a hand sheet's tracked svg, a generated sheet composed from its spec
         let read = crate::sweep::sheet(&tree, walked.folder(sheet).unwrap()).unwrap();
         // the two generated sheets are composed here, so no sheet a tree happened to draw stands in for the generator's
         assert_eq!(read.generated, generated, "{sheet}");
@@ -111,8 +109,8 @@ fn every_pool_magistracy_draws_its_armory_where_its_seed_rolls_it() {
     }
 }
 
-// The pool test goes red on a generated sheet whose armory is placed off its roll: the county example's spec with the armory moved
-// to the hall's east end, composed as the pool's is, reads east where its seed rolls west, and the check refuses it (451 T159).
+// A generated sheet whose armory is placed off its roll is refused, so the pool test above can fail on one. The county example's spec, with
+// the armory moved to the hall's east end and composed as the pool's is, reads east where its seed rolls west.
 #[test]
 fn a_generated_sheet_with_its_armory_off_its_roll_is_refused() {
     let tree = tree();
@@ -120,7 +118,8 @@ fn a_generated_sheet_with_its_armory_off_its_roll_is_refused() {
     let spec = format!("pool/magistracies/{name}/{name}.compound.json");
     let real = std::fs::read_to_string(tree.join(&spec)).unwrap();
     // the armory room as the spec places it, in the hall's west end bay, and the same room moved into the hall's east half, where it
-    // overlaps the official study: the generator composes overlapping rooms today, and a refusal of them would fail this at `compose`
+    // overlaps the official study: the generator composes overlapping rooms, and if it came to refuse them this test would fail at
+    // `compose`
     let room = r#"{"kind": "armory", "caption": "armory", "x": 0, "y": 0, "w": 14, "h": 20}"#;
     let moved = real.replace(room, &room.replace(r#""x": 0,"#, r#""x": 92.5,"#));
     assert_ne!(moved, real);
@@ -148,8 +147,8 @@ fn each_site_passes_where_its_seed_rolls_it() {
     assert!(gate_range_drawn(&split));
     assert_eq!(drawn_site(&split).map(|(s, _)| s), Some(GATE_RANGE));
     assert!(armory_site(&split, "e", Some(GATE_RANGE_FORM)).is_empty());
-    // the split range without its armory has one room, so no range; a gatehouse beside a one-bay gate is no gate range, so an armory
-    // in it reads as a store of its own and the gate range's form is refused (impl-drift 2026-11-22)
+    // the split range without its armory has one room, so it is no range; a gatehouse beside a one-bay gate is no gate range either, so an
+    // armory in it reads as a store of its own and the gate range's form is refused
     assert!(!gate_range_drawn(&plan(SPLIT_RANGE, IN_HALL)));
     let in_gatehouse =
         r##"<rect x="262" y="252" width="20" height="20" fill="#8C6F3E" data-kind="armory"/>"##;
@@ -182,10 +181,8 @@ fn an_armory_off_its_roll_or_its_form_is_refused() {
     assert!(armory_site(&plan(ONE_BAY, STORE_INNER), "b", Some(STORE_FORM)).is_empty());
 }
 
-// The hall's end bay is a second roll (449 T367; 0123: the armory's side varied across county offices - Pingyao's west end bay,
-// Jiexiu's both, Neixiang's on the left, Wuyang's to the right of its hall, Zhenping's east and west stores), keyed
-// `<sheet>:armory end bay` among west and east in that order, read only where the site is the hall: the pool's four hall-bay sheets
-// roll county and Ochiba west, Hayakawa and the round trip east (measured 2026-11-23 against Python's `random`).
+// The hall's end bay is a second roll, keyed `<sheet>:armory end bay` among west and east in that order, since the armory's side varied
+// across county offices (research question 0123). The expected rolls were computed apart from this code, with Python's `random`.
 #[test]
 fn the_end_bay_is_rolled_from_the_seed() {
     assert_eq!(end_bays(), [WEST, EAST]);

@@ -8,3 +8,7 @@
 - [x] T16 [kind: docs/tooling] BUILDER_STOPS_READY_TO_LAND process-format fix round 1 of 502 T66: /diagram/.git/l7r-close-out/502-T66-format1.md, the findings verdict-apply set aside: old_rules_kept at docs/process/BUILDER_STOPS_READY_TO_LAND/CLAUDE.md
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T48 [bugfix] [kind: local/tooling] the gate's tree check goes blind where a changed tracked file is deleted: preflight::hash_paths (rust/gate/crates/measure/src/preflight.rs) gives git hash-object --stdin-paths a path git diff --name-only lists but the disk lacks, git exits 128, and every changed file's hash becomes '?' in both snapshots, so an edit made to one while the gate runs is not seen; hash the files that exist and name a deleted one as absent Withdrawn 2026-12-23: folded into T47
+      research: rendering
+- [x] T49 [kind: local/tooling] the gate's tree check lets a change to the active feature's tasks.md and its parts through as a file no phase reads (FEATURE_RECORDS and plainly_unseen, rust/gate/crates/measure/src/preflight.rs; GATE_PREFLIGHT_FIRST.unseen_changes), but the static checks' spec-lint --delta reads them (rust/gate/crates/checks/src/checks/spec_lint.rs: stale tasks, duplicate ids): settle whether they are seen, or say why they may move Withdrawn 2026-12-23: folded into T47
+      research: rendering

@@ -1,5 +1,5 @@
-// The bisection's reading of a chain, and its actor on a bare directory, where every git call fails and the line written is the case
-// (491 T11, plan D1, D4).
+// The bisection's reading of a chain, and its actor on a bare directory, where every git call fails and the line written is the
+// case.
 
 use super::*;
 use crate::run::bare::{bare, hand_ins, sha, Bare, ID};
@@ -35,7 +35,7 @@ fn call(b: &Bare, red: &Redden, ask: Do) -> Result<Outcome, String> {
     act(&l, &on, &Desc::default(), &mut at, ask)
 }
 
-// 468 T170: a hold-out's copy is the change it was picked from; a filing is no change, a merge is marked, and an ejection with its revert
+// A hold-out's copy is the change it was picked from; a filing is no change, a merge is marked, and an ejection with its revert
 // behind it on the chain is a span, read through the copies too.
 #[test]
 fn a_chain_is_read_by_its_changes_merges_and_spans() {
@@ -77,7 +77,7 @@ fn a_chain_is_read_by_its_changes_merges_and_spans() {
     assert!(d.chains.is_empty());
 }
 
-// 499 T43: the changes a red's units name are read where it is placed on several; a red a unit of names none names nobody.
+// A red placed on several changes names those for the search; a red with a unit that names no change names nobody.
 #[test]
 fn a_red_placed_on_several_changes_names_them_for_the_search() {
     let all = hand_ins("abc");
@@ -94,8 +94,8 @@ fn a_candidate_git_cannot_list_is_bisected_to_an_error() {
     assert!(end.is_err(), "{end:?}");
 }
 
-// 477 T30: a red the base brings is ONE `integrate` entry keyed by main's tip, its line saying no change is blamed; a red merge's is
-// keyed by the merge.
+// A red the base brings is one `integrate` entry keyed by main's tip, its line saying no change is blamed; a red merge's is keyed
+// by the merge.
 #[test]
 fn a_red_base_and_a_red_merge_each_file_main_s_one_repair() {
     for (ask, key, words) in [
@@ -135,7 +135,7 @@ fn a_commit_the_tier_cannot_eject_is_said_and_a_change_not_of_the_batch_is_an_er
     assert!(b.entries().is_empty() && b.lines().is_empty());
 }
 
-// 477 T755: a gate the disk floor refused stops the runner where no free tree past the count is left to drop, no repair filed.
+// A gate the disk floor refused stops the runner where no free tree past the count is left to drop, no repair filed.
 #[test]
 fn a_gate_the_disk_floor_refused_stops_the_runner_and_files_no_repair() {
     let b = bare("lane-bisect-floor");
@@ -147,8 +147,8 @@ fn a_gate_the_disk_floor_refused_stops_the_runner_and_files_no_repair() {
     assert!(b.entries().is_empty());
 }
 
-// 464 T82: the fix-up rides a prefix that lacks it, once - none where the prefix has it, or where the batch has none (the real-git test
-// before 491 T18; its ride in a repository is the kept hunk test's, `red::tests::e2e`).
+// The fix-up rides a prefix that lacks it, once; none rides where the prefix has it, or where the batch has none. Its ride in a
+// repository is `red::tests::e2e`'s hunk test.
 #[test]
 fn a_fix_up_rides_a_prefix_that_lacks_it_alone() {
     let fix = sha("f");
@@ -157,8 +157,8 @@ fn a_fix_up_rides_a_prefix_that_lacks_it_alone() {
     assert_eq!(riding(None, &|_| unreachable!()), None);
 }
 
-// 501 T59: a part landed red in another test than the batch's is no red prefix and lands nothing; one red in the batch's own test, or
-// read against a batch red in more than tests, is red as before.
+// A part landed red in another test than the batch's is no red prefix and lands nothing; one red in the batch's own test, or read
+// against a batch red in more than tests, is red.
 #[test]
 fn a_part_red_in_another_test_than_the_batch_s_is_read_green_and_unlanded() {
     let b = bare("lane-bisect-another");

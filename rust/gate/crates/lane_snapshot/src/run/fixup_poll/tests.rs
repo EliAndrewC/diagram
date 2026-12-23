@@ -1,4 +1,4 @@
-// The step's ask of a batch awaiting its fix-up, its order walked on scripted outcomes (491 T06, plan D1, D4): no git, no `make`.
+// The step's ask of a batch awaiting its fix-up, its order walked on scripted outcomes: no git, no `make`.
 
 use super::*;
 

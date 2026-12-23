@@ -106,7 +106,7 @@ const ROUND_GAP_S: f64 = 600.0;
 // common directory's dispatch log, `checks-open.json`, each dispatch's owed units), as [`ROUND_GAP_S`] joins them.
 fn covered(root: &Path, check: &str, q: &str, since: f64, until: f64) -> HashSet<String> {
     let state = l7r_check_rounds::checks::state_path(&root.to_string_lossy())
-        .map(|p| l7r_check_rounds::checks::load(&p))
+        .map(|p| l7r_check_rounds::checks::store::load_all(&p))
         .unwrap_or_default();
     let subject = format!("q:{q}");
     let mut sent: Vec<(f64, &Value)> = state

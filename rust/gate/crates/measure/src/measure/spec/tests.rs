@@ -1,4 +1,4 @@
-// The door: each past measurement by its feature and name, a failure the Python's exit 1, and the one writer of their figures.
+// The command: each past measurement by its feature and name, a failure's exit 1, and the one writer of their figures.
 
 use serde_json::{json, Value};
 
@@ -90,7 +90,7 @@ fn the_figures_are_written_as_the_python_wrote_them() {
     );
 }
 
-// A past feature's file is found in either layout, and at today's path where its feature stands nowhere (498 T04).
+// A past feature's file is found in either layout of `specs/`, and at the plain path where its feature stands nowhere.
 #[test]
 fn a_past_features_file_is_found_in_either_layout() {
     let dir = crate::checks::scratch("spec-feature-file");

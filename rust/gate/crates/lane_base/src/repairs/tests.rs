@@ -1,4 +1,4 @@
-// The repairs' writer (feature 461 T15): data-model.md's line, the ids counting up, an entry filed once.
+// The repairs' writer: the line's fields, the ids counting up, an entry filed once.
 
 use l7r_gate_core::ci::fixtures::scratch;
 
@@ -70,8 +70,8 @@ fn a_file_that_cannot_be_written_is_an_error_naming_it() {
     assert!(err.contains("l7r-lane/repairs.jsonl"), "{err}");
 }
 
-// 468 T60: the queue's reader of a fix-up's head start (`l7r_queue`'s `repairs::folded`, under the land crate) reads the names the
-// land crate's `folded` writes and parks under, its copies held equal here, the one crate that builds on both.
+// The queue's reader of a fix-up's head start (`l7r_queue`'s `repairs::folded`) builds below the land crate, so it holds copies
+// of the names the land crate's `folded` writes and parks under. They are held equal here, in a crate that builds on both.
 #[test]
 fn the_head_start_reader_s_names_are_the_fold_s() {
     use l7r_gate_land_carry::folded;
