@@ -15,8 +15,7 @@ is paid for.
 - **`unported_stops`**: a check judges a claim on a unit that exists, so none can answer for a deleted one. Its cure is the unit's
   port named in `docs/settings/claims-ports.json`, or its `Research:` line carried onto the port, then `make claims-rekey`.
 - **`in_flight_waits`**: the check and the gate can run side by side, so an owed claim being checked costs the landing nothing until
-  the gate ends. In flight is seen from a mark, not guessed from the claim being owed: `make claims-bundle` and `make claims-triage`
-  write it, and recording the reply clears it. The mark lives in the git common directory, so a check started from any worktree
+  the gate ends. In flight is seen from a mark: `make claims-bundle` and `make claims-triage` write it, and recording the reply clears it. The mark lives in the git common directory, so a check started from any worktree
   counts. The 1,200 s wait (`CLAIMS_WAIT_S`) and the 15 s between asks (`CLAIMS_POLL_S`) are GUESSes, no source giving a reason for
   either. A mark's 1,200 s life (`MAX_AGE_S`) is the wait's own length, since past it the landing would have stopped waiting. The
   code falls short here too: any claims check in flight makes an owed claim wait, though that check may not judge the claim, which
