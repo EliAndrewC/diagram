@@ -119,3 +119,4 @@ SCANS (pid: frame hash; a hash is `research/archive/<its first two>/<hash>.json`
 - PDFs: 714c023c43be (Oishi 1966, no text layer), d7234ae5c7ec (Gao). Text: b10fbe859261 (Wanping), 82e8e4c96cb7 (the statutes, juan 130).
 NOT-CHECKED by `make quote-verbatim`: Oishi's passages (no text layer) and Gao's round bamboo lantern (not verbatim in the archived text): read both by hand. The live pages of dpm.org.cn and zh.wikisource.org refused it this time.
 LEADS NOT FOLLOWED: on the continuation (session S4b), its items 1 to 3.
+## Session S4b: its section is in `qb-handoff-3.md`
