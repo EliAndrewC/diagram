@@ -1,7 +1,7 @@
 # `rust/gate/crates/registry/` - the map's kinds and their pop-ups
 
 The kinds are the table in `kinds.rs`; each one's prose is a Markdown file under `l7r/diagram/interactive/assets/modals/`.
-Paths are under `src/`. What each crate builds on is `rust/gate/CLAUDE.md`'s table; how a module works and why is its head comment.
+Paths are under `src/`.
 
 | file | look here when |
 |---|---|

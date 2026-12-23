@@ -1,4 +1,4 @@
-// An assert's message a format pass put on a line of its own (feature 451 T114): named by `make format`, where it is written.
+// An assert's message a format pass put on a line of its own: named by `make format`, where it is written.
 
 use std::path::Path;
 
@@ -9,8 +9,8 @@ fn lines(text: &str) -> Vec<usize> {
     scan(text).iter().map(|h| h.line).collect()
 }
 
-// T108's three asserts as `make format` left them (`git show 9a11c3b6a4^`: `wait/tests.rs` 324-327 and 352-356,
-// `house_style_hooks/tests.rs` 375-379), each message on a line of its own; its landing's cover named 326, 357 and 378.
+// Three asserts as `make format` really left them, each message on a line of its own, which a coverage run then named as lines
+// never run.
 const T108: &str = r#"    let said = String::from_utf8_lossy(&out.stdout);
     assert!(
         done.is_some_and(|s| s.success()),
@@ -41,7 +41,7 @@ fn t108_s_three_messages_are_named_and_its_fold_is_not() {
         .map(|h| (h.line, h.mac, h.text.as_str()))
         .collect();
     assert_eq!(got, want);
-    // T108's second commit: the values bound first, each assert one line
+    // their repair: the values bound first, each assert one line
     let folded = "    let read = done.is_some_and(|s| s.success());\n    assert!(read, \"the loop was not read in 10 s: {said}\");\n    let got = super::cond_grammar(text);\n    assert_eq!(got.as_deref(), Some(&*want), \"{text:?}\");\n";
     assert!(scan(folded).is_empty());
 }

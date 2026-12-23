@@ -1,7 +1,5 @@
-// A file's content id (feature 449 T062, from `scripts/gates/codeid.py` and `l7r-gate stamp`): what a gate actually exercised, so that a comment's edit keeps the engine key. A `.rs` file's id is its
-// comment-free tokens; any other file's is its blob id. A `.py` file's id was Python's own `ast.dump` of its docstring-blind tree, asked of `codeid.py` once a run (the round arbiter's
-// `ask:449-T062-py-id`), until T247 deleted that script with the last `.py` file outside `specs/` (`ask:449-T158-codeid`): no tree the gate keys holds a `.py` file now, so its id is its bytes'.
-// The `.rs` ids are kept by raw blob id in one file.
+// A file's content id: what a gate actually exercised, so that an edit of a comment keeps the engine's key. A `.rs` file's id
+// is the sha256 of its comment-free tokens; any other file's is its blob id. The `.rs` ids are kept by raw blob id in one file.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -36,8 +34,8 @@ pub(crate) fn find(s: &[char], needle: &[char], from: usize) -> Option<usize> {
     (from..=s.len().saturating_sub(needle.len())).find(|&i| s[i..].starts_with(needle))
 }
 
-// The tokens [`rust_tokens`] writes, each into one buffer behind a `\0` - not a `String` each, joined at the end: the allocations were
-// half of the claims walk's tokenizing (462 T605).
+// The tokens [`rust_tokens`] writes, each into one buffer behind a `\0`. A `String` each, joined at the end, would double the
+// time: the allocations were half of the claims walk's tokenizing.
 struct Tokens<'a> {
     s: &'a [char],
     out: String,
@@ -165,7 +163,7 @@ fn suffix(name: &str) -> &str {
     name.rsplit_once('.').map_or("", |(_, e)| e)
 }
 
-// The ids kept beside a repository, by raw blob id (the file `codeid.py` shared until feature 449 T247).
+// The ids kept beside a repository, by raw blob id.
 pub struct Cache {
     path: Option<PathBuf>,
     table: BTreeMap<String, String>,
@@ -267,9 +265,8 @@ pub fn gate_tree(root: &Path) -> PathBuf {
     std::env::var_os("L7R_GATE_TREE").map_or_else(|| root.to_path_buf(), PathBuf::from)
 }
 
-// `(path, data)` of each file; each one's id, in order: a `.rs` file's the sha256 of its comment-free tokens, kept by its blob id;
-// any other file's, a `.py` file among them, its blob id (feature 449 T247: `codeid.py`'s docstring-blind `ast.dump` left with the
-// last `.py` file outside `specs/`, so a `.py` id is no longer looked up, and an AST id another tree kept for its blob is never read).
+// Each file's id, in order, of its `(path, data)`: a `.rs` file's from the cache where its blob is kept there, else worked out
+// and kept; any other file's its blob id.
 pub fn content_ids(files: &[(PathBuf, Vec<u8>)], cache: &mut Cache) -> Vec<String> {
     let mut out = Vec::with_capacity(files.len());
     for (path, data) in files {

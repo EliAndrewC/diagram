@@ -1,15 +1,14 @@
-// A UNIT ANSWERED ONLY AT `develop`'S CONTENT (477 T127): the record gate's units with no answer at the content being pushed whose
-// answer stands at `develop`'s tip, where the unit's text differs. WHY: lane-280 (2026-12-07) froze develop's snapshot holding the
-// 0359 originals page at 8911e1e6df; the session answered source-reader:0359#oishi-1966-tenpo13-bukka-kakiage-2 at 86d8ba3371
-// (the Oishi #5 comma fix), which develop then held; the gate refused attempts 3-5 on it, `make record-owed` in the coordinator's
-// tree showed 0 unanswered, and nothing said the answer stood at other content, so the runner stopped each time and the session
-// asked the round arbiter (`ask:lane-280-stale-originals`, route (a): end the batch, never record the answer against content its
-// reader did not read). The listing now says so on its second line - the one a refusal's row keeps (`cohort`'s `push::heads`, its
-// first three lines) - with the files that differ from `develop`, which the lane's runner reads to end the batch (`lane`'s
-// `lane_batch/src/run/unowned.rs`), and marks each such unit.
+// The units answered only at `develop`'s content: those with no answer at the content being pushed whose answer stands at `develop`'s tip,
+// where the unit's text differs. A lane batch frozen before `develop` took the answered text is refused for such a unit on every attempt,
+// though the check has been done. Its answer must not be recorded against content the check did not read. The batch has to end and form
+// again on a later snapshot, so the listing says where the answer stands. It says so on its second line, with the question pages that
+// differ from `develop`: a refusal keeps only a listing's first three lines and its last (`heads`, `rust/gate/crates/cohort/src/push.rs`),
+// and the lane's runner reads that line to end the batch (`rust/gate/crates/lane_batch/src/run/unowned.rs`). Each such unit is marked as
+// well.
 //
-// A DECISION: `develop` alone is asked (the tip a snapshot batch is frozen from and re-forms on) - an answer at a tree's uncommitted
-// content, or any other revision, is not looked for. A unit of no question page (a write-up's) is marked, its file not named.
+// Only the record family's units are looked for, never a pop-up's, a translation's or the entry-drift report's, and only at `develop`, the
+// branch a batch is frozen from and forms again on: an answer at any other revision, or at a tree's uncommitted content, is not looked for.
+// A unit of a write-up is marked, but its file is not named.
 
 use std::collections::HashMap;
 
@@ -24,15 +23,15 @@ use super::{units_in, zfill4};
 // The branch a snapshot batch is frozen from.
 pub const DEVELOP: &str = "refs/heads/develop";
 
-// Each of `rows` (units with no answer here) answered at `develop`'s content, which differs: its slug and the question pages of its
-// question that differ from `develop`'s; none where there is no `develop`.
+// The units of `rows`, which have no answer here, that are answered at `develop`'s content where it differs: each one's slug, and the files
+// of its question that differ from `develop`'s. None where there is no `develop`.
 //
 // # Errors
 //
 // Where what it reads fails: the error says which and why.
 pub fn units(delta: &mut Delta, rows: &[Unit]) -> Result<Vec<(String, Vec<String>)>, Fail> {
     let root = delta.root().to_path_buf();
-    // asked only where a unit is unanswered: a clean gate reads no develop
+    // `develop` is asked for only where a unit is unanswered: a clean gate reads nothing of it.
     let dev = rows.first().map_or_else(String::new, |_| {
         git(&root, &["rev-parse", "--verify", "-q", DEVELOP])
             .trim()
@@ -75,7 +74,7 @@ pub fn units(delta: &mut Delta, rows: &[Unit]) -> Result<Vec<(String, Vec<String
         .collect())
 }
 
-// The listing `text` with a second line saying what `found` holds, every file named once.
+// The listing `text` with a second line that says what `found` holds, every file named once.
 #[must_use]
 pub fn said(found: &[(String, Vec<String>)], text: String) -> String {
     if found.is_empty() {

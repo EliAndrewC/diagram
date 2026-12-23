@@ -13,12 +13,12 @@ is() { # label wanted got
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 unset L7R_GATE_FRESH L7R_GATE_PRINT_FRESH L7R_GATE_TOOLS L7R_GATE_STALE_OK L7R_GATE_NO_BUILD L7R_GATE_KEPT L7R_GATE_KEPT_SAID L7R_GATE_OWN_BUILD
 
-M="$TMP/main"; mkdir -p "$M/scripts/gates" "$M/scripts/hooks/lib" "$M/rust/gate/crates/core" "$M/rust/gate/crates/checks" "$M/rust/gate/crates/lane" "$M/rust/gate/crates/rustc" "$M/rust/guard" "$M/docs/settings" "$M/docs"
+M="$TMP/main"; mkdir -p "$M/scripts/gates" "$M/scripts/hooks/lib" "$M/rust/gate/crates/core" "$M/rust/gate/crates/checks" "$M/rust/gate/crates/lane" "$M/rust/gate/crates/rustc" "$M/rust/gate/crates/rustc_base" "$M/rust/guard" "$M/docs/settings" "$M/docs"
 cp "$ROOT/scripts/gates/l7r-gate.sh" "$M/scripts/gates/"
 cp "$ROOT/scripts/hooks/lib/tool-source.sh" "$ROOT/scripts/hooks/lib/tool-refresh.sh" "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/build-slot.sh" "$ROOT/scripts/hooks/lib/tool-store.sh" "$M/scripts/hooks/lib/"
 : > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; echo v1 > "$M/VERSION"; echo a > "$M/rust/gate/lib.rs"; echo a > "$M/rust/guard/lib.rs"
 echo a > "$M/rust/gate/crates/core/lib.rs"; echo a > "$M/docs/x.md"
-for k in checks lane rustc; do echo a > "$M/rust/gate/crates/$k/lib.rs"; done
+for k in checks lane rustc rustc_base; do echo a > "$M/rust/gate/crates/$k/lib.rs"; done
 # the manifests the switch home walks for a command's dependency closure (477 T74): checks builds on core, core on the guard's shared
 # crate (the table form too); lane is only a dev-dependency of checks, not in the binary
 mkdir -p "$M/rust/guard/shared"; echo a > "$M/rust/guard/shared/lib.rs"; : > "$M/rust/guard/shared/Cargo.toml"
@@ -82,6 +82,25 @@ chmod +x "$TMP/cargo-held"
 until_there() { local _; for _ in $(seq 300); do [ -e "$1" ] && return 0; sleep 0.1; done; return 1; }
 
 develop v11; refresh
+# A PROMOTION'S l7r-rust (516 T54): the check tree at a snapshot that leaves that program's own crates as develop has them runs develop's
+# kept one; at one that changes them it builds its own at once - rustc_base among them, whose edit no list named after 501 T98. Staging's
+# shared build is held open all the while, so an answer that waited for it would say so. Another detached tree still runs its own build
+K="$M/.worktrees/check"
+snapshot() { staging "$@"; git -C "$C" worktree remove --force "$K" 2>/dev/null; rm -rf "$K" "$TMP/check-target" "$OWN_CALLS"
+  git -C "$C" worktree add -q --detach "$K" staging 2>/dev/null; }
+kgate() { L7R_TOOLS_WAIT_SECS=2 L7R_TOOLS_CARGO="$TMP/cargo-held" L7R_GATE_TARGET="$TMP/check-target" "$K/scripts/gates/l7r-gate.sh" "$@" 2> "$TMP/k.err"; }
+waited() { grep -c "waiting for the shared build of staging's" "$TMP/k.err"; }
+snapshot c1 rust/guard/shared/lib.rs c1
+is "a snapshot of a crate l7r-rust only builds on: develop's kept one" "develop v11 l7r-rust y" "$(kgate rust y)"
+is "...no build of its own, no wait" "0 0" "$(owns) $(waited)"
+is "...and l7r-gate, of the same snapshot, is its own" "own x" "$(kgate x)"
+git -C "$K" commit -q --allow-empty -m "a change taken out"; rm -rf "$TMP/check-target" "$OWN_CALLS"
+is "a snapshot off both branches: the kept one still" "develop v11 l7r-rust y 0" "$(kgate rust y) $(owns)"
+for k in rustc rustc_base core; do
+  snapshot "c-$k" "rust/gate/crates/$k/lib.rs" c2
+  is "a snapshot of the $k crate: its own, at once" "own y 0" "$(kgate rust y) $(waited)"
+done
+for v in c1 c-rustc c-rustc_base c-core; do : > "$TMP/go.$v"; done; flock "$TOOLS/staging/lock" true
 staging s4 rust/gate/lib.rs s4; ST=$(git -C "$C" rev-parse staging)
 # staging's 4b99e5a2ac stood 1,140 s in line for a common compiler token on
 # 2026-12-22, holding staging's lock, a promotion over 10 minutes behind it. Every common token held here, the reserved ones free: a
@@ -137,5 +156,23 @@ slots9 L7R_BUILD_CRITICAL=1 L7R_TOOLS_DIR="$TOOLS" L7R_TOOLS_CARGO="$TMP/cargo-h
   bash "$C/scripts/hooks/lib/tool-source.sh" staging "$C" "$st15" >> "$TOOLS/build.log" 2>&1 & own9=$!
 until_there "$TMP/began.s15"; tip9 s16; : > "$TMP/go.s15"
 is "a waiter's own look ends at its tip, the newer one not begun" "ended no" "$(ended9 $own9) $([ -e "$TMP/began.s16" ] && echo yes || echo no)"
+flock "$TOOLS/staging/lock" true
+
+# A CHECK THAT COMPILES NOTHING WAITS FOR NO BUILD (516 T21): a builder's first call stood over three minutes behind staging's shared build
+printf '#!/usr/bin/env bash\necho "$*" >> "%s/phases"\n' "$TMP" > "$TMP/phase-gate"; chmod +x "$TMP/phase-gate"
+tip9 s17; look9 L7R_TOOLS_CARGO="$TMP/cargo-held"; until_there "$TMP/began.s17"; tree staging
+is "as built, staging's build compiling: the newest kept build its HEAD holds, at once" "ended develop s15 l7r-gate x" \
+  "$(at9 "$TMP/a17" L7R_GATE_AS_BUILT=1; ended9 $AT9) $(cat "$TMP/a17")"
+is "...nothing waited for" 0 "$(wc -c < "$TMP/a17.err")"
+at9 "$TMP/b17" L7R_TOOL_PHASE_GATE="$TMP/phase-gate"; said "waiting for the shared build of staging's tools" "$TMP/b17.err" > /dev/null
+: > "$TMP/go.s17"
+is "any other call waits for it" "ended develop s17 l7r-gate x" "$(ended9 $AT9) $(cat "$TMP/b17")"
+is "...and its wait is a Phase line of the tree's own" 1 "$(grep -c -- "--root $L .*tool-wait:[0-9.]*:[0-9.]*:0:l7r-gate" "$TMP/phases")"
+own17="$TMP/b1-target/tool/l7r-gate"; mkdir -p "${own17%/*}"; printf '#!/usr/bin/env bash\necho "own $*"\n' > "$own17"; chmod +x "$own17"
+at9 "$TMP/c17" L7R_GATE_AS_BUILT=1
+is "as built, the tree's own build current: that one" "ended own x" "$(ended9 $AT9) $(cat "$TMP/c17")"
+touch -d '-1 day' "$own17"; mv "$TOOLS/on" "$TMP/on"; at9 "$TMP/d17" L7R_GATE_AS_BUILT=1
+is "as built, the tools off: the tree's own, stale, and none built" "ended own x 0" "$(ended9 $AT9) $(cat "$TMP/d17") $(grep -c "" "$TMP/d17.err")"
+mv "$TMP/on" "$TOOLS/on"
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.15.sh: all passed"
 exit "$FAILED"

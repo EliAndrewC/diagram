@@ -30,6 +30,9 @@ learn a task's kind after its tree is released and to waive two asks every other
 them, so the lane's batch 462-2 stopped at 462 T278's tick (2026-11-28, its stub's Approach and its unreviewed blocks) and a
 closing half was sent to write the section.
 
+TIME IN A RECORD (the GM, 2026-12-23, RN-243): each figure of time says whether the work waits on it, it runs beside the work, or that was
+not measured; rows go by what the work waits on, and the kinds are never added (`docs/process/measurement/part-1.md`, section 3).
+
 A measurement's DECISION ENTRY (474 T31): each record it saves under `docs/records/measurements/` is named, by its path, in an entry of
 `docs/process/process-decisions.md` or `docs/process/audits/` in the same commit - the push's audit-register row refuses a record no entry names (474
 T15, `audit_register/measured.rs`). The block says so in its STOP POINT, and a fix whose line measures first (the shared

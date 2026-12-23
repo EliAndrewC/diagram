@@ -1,11 +1,10 @@
-// The hand-in's first pass asked by the hand-in itself, end to end (461 T08; moved out of `tests.rs` by 497 T48, which brought that
-// file past its scale bar): what refuses a hand-in - a plan review, a ledger row, a Decisions list owed - and what each kind of
-// builder still owes when it hands in (461 T44).
+// The hand-in's first pass asked by the hand-in itself, end to end: what refuses a hand-in - a plan review, a ledger row, a
+// Decisions list owed - and what each kind of builder still owes when it hands in.
 
 use super::*;
 
-// A landing's fixture (`fx`: its tools stubbed, its in-process asks faked) with a pool tree off its clone held by 449 T1, the landing
-// re-rooted at that tree, as [`super::super::first_pass`] roots it: T06's hand-in mode asked by the hand-in itself, end to end (461 T08).
+// A landing's fixture (`fx`: its tools stubbed, its in-process asks faked) with a pool tree off its clone held by 449 T1, the
+// landing re-rooted at that tree, as [`super::super::first_pass`] roots it.
 pub(super) fn at_hand_in(tag: &str) -> (Fx, PathBuf) {
     let mut fx = fx(tag);
     let tree = fx.dir.join("t1");
@@ -52,7 +51,7 @@ pub(super) const REFS_DONE: &str = "refs/l7r/done/";
 fn a_hand_in_whose_plan_review_is_owed_is_refused_with_its_command() {
     let (fx, tree) = at_hand_in("hand-in-plan-owed");
     let base = git(&fx.root, &["rev-parse", "HEAD"]);
-    // plan-gate.sh asked over the hand-in's delta: the working tree against the base it stands on (D4)
+    // plan-gate.sh asked over the hand-in's delta: the working tree against the base it stands on
     let line = format!("{} {base}", tool("gates/plan-gate.sh"));
     fx.answer(&line, "rc", "1");
     fx.answer(
@@ -94,8 +93,8 @@ fn a_hand_in_whose_ledger_row_is_owed_is_refused_with_its_command_and_runs_no_co
         &said,
         "review passes with no ledger row - make ledger-owed WRITE=",
     );
-    // FR-002: the first pass at hand-in asks no coverage run, nor the gate
-    // ...and the push's table over the builder's tree, never the clone's
+    // the first pass at a hand-in asks no coverage run, nor the gate, and asks the push's table over the builder's tree, never the
+    // clone's
     let log = fx.log();
     let clone = fx.root.display().to_string();
     has(
@@ -156,8 +155,8 @@ fn a_first_pass_that_cannot_be_asked_refuses_never_clears() {
     );
 }
 
-// 461 T44: the fixture's hand-in with T1's plan section the unfilled stub (`make task-add`'s), the approach checklist beside it and
-// the tree's builder briefed as `kind` on the pool's log (none where empty), as `make builder-brief` logs it.
+// The fixture's hand-in with T1's plan section the unfilled stub (`make task-add`'s), the approach checklist beside it and the
+// tree's builder briefed as `kind` on the pool's log (none where empty), as `make builder-brief` logs it.
 fn briefed_as(tag: &str, kind: &str) -> (Fx, PathBuf) {
     let (fx, tree) = at_hand_in(tag);
     let stub = l7r_gate_plan::plan::template::stubs("T1")[1].clone();
@@ -173,16 +172,15 @@ fn briefed_as(tag: &str, kind: &str) -> (Fx, PathBuf) {
     (fx, tree)
 }
 
-// The pool log's one line: the tree briefed as `kind` at the review tier in force, its `tier` (477 T309) and `utc` as `make
-// builder-brief` writes them, which the hand-in's tier reads (477 T313).
+// The pool log's one line: the tree briefed as `kind` at the review tier in force, its `tier` and `utc` as `make builder-brief`
+// writes them, which the hand-in's tier reads.
 fn brief(fx: &Fx, tree: &Path, kind: &str) {
     let tier = l7r_lane::tiers::review_tier_at(&fx.root).word();
     let line = serde_json::json!({"utc": "2026-12-09T15:00:00Z", "event": "brief", "tree": tree, "detail": "449 T1", "kind": kind, "tier": tier});
     put(&fx.root, ".git/builder-pool.log", &format!("{line}\n"));
 }
 
-// The two asks of a stub section (observed 2026-11-27 on 461 T44's own: `l7r-gate tick --land-check 461 <note> T44`, which left
-// item 12 of the real checklist unanswered; the fixture's checklist asks an item 13 no stub answers).
+// The two asks of a stub section. The fixture's checklist holds an item 13, which no stub answers.
 const UNREVIEWED: &str = "449-x's plan decisions have no current CLEAR review (feature 243)";
 const NO_APPROACH: &str = "T1's Approach block leaves part A item(s) 13 unanswered";
 
@@ -200,9 +198,8 @@ fn a_build_half_hands_in_with_its_section_still_to_come() {
     );
 }
 
-// 461 T60: a build half's hand-in of the feature's last open box is not asked the feature-close check (`report.md` owed), which its
-// closing half answers (451 T537's build half refused so at 22:06:03Z on 2026-11-27); a fix's and a measurement's hand-in (no closing
-// half follows a measurement) and the landing still ask it.
+// A build half's hand-in of the feature's last open box is not asked the feature-close check (`report.md` owed), which its closing
+// half answers. A fix's and a measurement's hand-in (no closing half follows a measurement) and the landing still ask it.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.build_half_later.
 #[test]
 fn a_build_half_of_the_feature_s_last_task_hands_in_with_its_close_still_to_come() {
@@ -238,8 +235,8 @@ fn a_build_half_of_the_feature_s_last_task_hands_in_with_its_close_still_to_come
 // The feature-close ask's refusal.
 const CLOSE: &str = "this tick would close the feature, and:\n  449-x has no report.md";
 
-// 461 T75: a measurement owes its section at hand-in as a fix does - its tick at the landing asks it (462 T278's batch stopped
-// there on 2026-11-28, its section a stub), so the hand-in asks it where the builder that holds the context answers it.
+// A measurement owes its section at the hand-in as a fix does. Its tick asks it all the same, so the hand-in asks it while the
+// builder that holds the context is there to answer.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.build_half_later.
 #[test]
 fn a_fix_a_closing_half_a_measurement_and_an_unbriefed_tree_still_owe_the_section_at_hand_in() {
@@ -307,8 +304,8 @@ fn a_measurement_s_record_that_cannot_be_looked_for_is_a_reason() {
     );
 }
 
-// 461 T130, plan D19: the base is the CLONE'S switch record's - not the tree's own checkout's copy, and not the environment's,
-// where a `HAND_IN_BASE=` is refused naming `make tiers`.
+// The base is the clone's switch record's, not the tree's own checkout's copy, and not the environment's, where a `HAND_IN_BASE=`
+// is refused naming `make tiers`.
 #[test]
 fn the_base_is_read_from_the_clone_s_record_by_every_tree_and_never_from_the_environment() {
     use l7r_base::builder_pool::Base;
@@ -317,7 +314,7 @@ fn the_base_is_read_from_the_clone_s_record_by_every_tree_and_never_from_the_env
         let entry = format!("{{\"hand-in-base\": {{\"state\": \"{base}\"}}}}");
         put(at, "docs/settings/switches.json", &entry);
     };
-    // no record: today's base, from the clone and from its tree
+    // no record: the default base, from the clone and from its tree
     assert_eq!(base_of(&root, None), Ok(Base::Origin));
     assert_eq!(base_of(&tree, None), Ok(Base::Origin));
     // the tree's own copy says nothing
@@ -347,8 +344,8 @@ fn the_base_is_read_from_the_clone_s_record_by_every_tree_and_never_from_the_env
     assert_eq!(super::super::base(&tree), Ok(Base::Origin));
 }
 
-// THE REVIEW TIER AT HAND-IN (461 T171, T173): a fix's hand-in with no plan section reviewed and a Decisions list in its message is
-// refused at `builder` for the section, and accepted past it; past it a message with no list is refused for the list.
+// The review tier at the hand-in: a fix's hand-in with no plan section reviewed and a Decisions list in its message is refused at
+// `builder` for the section, and accepted past it; past it a message with no list is refused for the list.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
 #[test]
 fn a_decisions_only_hand_in_is_refused_at_builder_and_accepted_at_develop_to_main() {
@@ -366,7 +363,7 @@ fn a_decisions_only_hand_in_is_refused_at_builder_and_accepted_at_develop_to_mai
         "docs/settings/switches.json",
         "{\"review-tier\": {\"state\": \"develop-to-main\"}}\n",
     );
-    // briefed at develop-to-main: the tier its hand-in is judged by (477 T313)
+    // briefed at develop-to-main: the tier its hand-in is judged by
     brief(&fx, &tree, "fix");
     let said = hand(&fx, &tree, "449 T1: the work");
     refused_by_the_first_pass(&fx, &said, "review-tier is develop-to-main (the task's brief line): the commit's message carries no Decisions: list");

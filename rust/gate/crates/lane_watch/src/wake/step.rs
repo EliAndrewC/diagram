@@ -1,12 +1,10 @@
 // PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 //
-// ONE POLL OF THE WAIT (477 T548): `make lane-wait`'s loop body, cut out of [`super::wait`] so the coordinator watchdog
-// (`crate::watchdog`) steps the same wait once a poll - the lines the wait writes (a dead runner's, a stall's, the heartbeat, a
-// hold gone stale, the promotion's) written and the wakes it gives (the lane's owed lines, an owed item come due, a pick
-// offered, the lane drained) given by the one process a session runs. WHY: two wake-ups, `make lane-wait`
-// and `make watchdog`, fired for the same lane line and were restarted apart, and on 2026-12-15 the pool-idle Stop trusted a
-// lane-wait's record whose process was gone (477 T543's bgd1vetek), the session's wake down unnoticed.
+// One poll of the wait: writes the lines the wait owes (a dead runner's, a stall's, the heartbeat's, a stale hold's, the
+// promotion's) and gives the lines that wake the session. It is apart from [`super::wait`] so that the coordinator's watchdog
+// (`crate::watchdog`) steps the same wait. One process then gives a session all its wakes. Two would both fire for the same line,
+// and the record of one that had died could still pass at the Stop for a wake that is coming.
 
 use std::collections::BTreeSet;
 
@@ -24,9 +22,9 @@ use crate::log;
 use crate::offer;
 use crate::tier::lane_only;
 
-// The opening of the line a runner's error stop is said by ([`stop_line`]).
+// How the line for a runner's error stop opens ([`stop_line`]).
 const STOP_HEAD: &str = "lane: the runner stopped (error: ";
-// The close of the line a runner's error stop is said by ([`stop_line`]).
+// How that line closes.
 const STOP_TAIL: &str = ") - make lane shows the lane's state; make lane-start resumes it";
 
 // The line the wait says a runner's error stop by, `why` its `stop` line's (`error: ...`).
@@ -35,29 +33,30 @@ pub fn stop_line(why: &str) -> String {
     format!("lane: the runner stopped ({why}{STOP_TAIL}")
 }
 
-// The line a runner's error stop restates, where `line` is said by [`stop_line`] (477 T570): a runner stopped on its own `owed`
-// line (`lane_batch/src/run/attempt.rs`'s `stopped`) stops with that line as its error, so the stop says it again.
+// The line that the runner's error stop in `line` says again, where [`stop_line`] made `line`. A runner that stops on its own
+// `owed` line (`stopped` in `rust/gate/crates/lane_batch/src/run/attempt.rs`) gives that line as its error, so the session would
+// hear it twice.
 #[must_use]
 pub fn restated(line: &str) -> Option<&str> {
     line.strip_prefix(STOP_HEAD)?.strip_suffix(STOP_TAIL)
 }
 
-// What a wait carries from one poll to the next, as it started.
+// What a wait carries from one poll to the next.
 pub struct Waiter {
     // When the runner was first seen gone over a batch it stranded; reset whenever it is seen again or nothing is stranded.
     since: Option<f64>,
-    // The runner's error stops as the wait started (464 T67).
+    // The runner's error stops as the wait started: one more than these happened while it ran.
     stops_before: usize,
-    // The owed items due as the wait started, which the session has seen (470 T114).
+    // The owed items due as the wait started, which the session has seen.
     due_before: BTreeSet<usize>,
-    // The pick offered as the wait started (468 T184).
+    // What was offered as the wait started.
     seen: offer::Seen,
-    // The lane idle as the wait started (468 T275).
+    // The `origin/main` tip that the lane was idle over as the wait started, if it was idle.
     drain: drained::Seen,
-    // When the open repairs were last asked (477 T104; never yet).
+    // When the open repairs were last asked; `f64::MIN` for never.
     asked: f64,
-    // When the heartbeat was last asked (477 T744; never yet): its stall read once each `promotion::ASK_S`, no longer gated by
-    // main's cheap two-spawn reading.
+    // When the heartbeat was last asked; `f64::MIN` for never. It is asked at most once each `promotion::ASK_S`, since reading
+    // its stall calls git several times.
     beat_asked: f64,
 }
 
@@ -79,18 +78,18 @@ impl Waiter {
         }
     }
 
-    // One poll: the lines that wake the session, where it wakes; none where the wait sleeps till the next poll. A line it writes
-    // is read again at once, as the wait's loop did.
+    // One poll: the lines to wake the session with, or none where the wait sleeps until the next poll. After writing a line it
+    // reads the log again at once, since that line may be what wakes.
     //
     // # Errors
     //
     // A line of the lane's log that could not be written.
     pub fn step(&mut self, w: &Wait) -> Result<Option<Vec<String>>, String> {
         loop {
-            // appended-red wakes alone, the oldest younger than the window, are held for another to join them (468 T45); lines that
-            // owe nothing wait past the mark for one that owes an action, summed up before it (468 T129, `INFO`)
-            // 477 T446: a quiet wait ends only on a line owed the session, the list's landing or a stall nothing alive works
-            // (`quiet`); the rest stay past the mark, printed ahead of the line that wakes it
+            // appended reds that stand alone are held a while for others to join them (`settling`), and lines that owe nothing
+            // (`INFO`) wait past the mark for one that asks something. A quiet wait ends only on the lines `quiet` names, and the
+            // rest stay past the mark. When a line wakes, all of them are printed with it: those that owe nothing summed up
+            // first, the rest in the log's order
             let quiet_owes = || {
                 w.quiet
                     .as_ref()
@@ -103,37 +102,36 @@ impl Waiter {
                     return Ok(Some(wake_lines(taken)));
                 }
             }
-            // 470 T114: what wakes the session from outside the lane's log - an owed item come due, a pick offered
+            // what wakes the session from outside the lane's log
             let outside = outside(w, &self.due_before, &mut self.seen, &self.drain);
             if !outside.is_empty() {
                 let mut lines = wake_lines(take_unread_split(w.common));
                 lines.extend(outside);
                 return Ok(Some(lines));
             }
-            // a batch awaiting its fix-up past its own bound: said once, the runner alive or ended (461 T120)
-            // 477 T104: the log whole, the correctness tier's lines kept, for the tier's freeze
+            // a batch too long without its fix-up is said whether the runner lives or not. `full` keeps the correctness tier's
+            // lines, which the tier's freeze is read from
             let full = log::read(w.common);
             let all = lane_only(&full);
-            // THE RUNNER STOPPED ON AN ERROR WHILE THIS WAIT RAN (464 T67): its own `owed` line may have been shown first at a prompt,
-            // which moves the same mark, and its `stopped` field tells the death, so nothing else would come - lane-24's runner stopped
-            // at 21:45Z on 2026-11-29 and the wait blocked on. Said as the wait's own line, never written: the log already holds the stop
-            // the lock asked once a poll, as every branch below reads it
+            // A runner that stopped on an error while this wait ran is said as the wait's own line and never written, since the
+            // log already holds the stop. Its own `owed` line may have been shown at a prompt, which moves the same mark, and
+            // that line's `stopped` field counts as telling the death, so without this nothing more would come. The lock is asked
+            // once a poll, for every branch below.
             let alive = (w.alive)();
             if !alive {
                 if let Some(why) = error_stops(&all).get(self.stops_before) {
                     return Ok(Some(vec![stop_line(why)]));
                 }
             }
-            // 489 T23: the switch `validation` off parks an open batch (489 T08), its silence by design - lane-571, parked, woke the
-            // session as stalled - so neither its silence nor its fix-up's wait is said while it stands
-            // 499 T88: so does the live runner's park on an error at `run-dispatch` `runner` (499 T39), the runner living on to
-            // dispatch builders - its batch's silence said 45 minutes on as a stall, the park's own `owed` line already told it
+            // A parked batch is silent by design, so neither its silence nor its wait for a fix-up is said. Two things park one:
+            // the switch `validation` off, and a live runner at `run-dispatch` `runner` that met an error and lives on to
+            // dispatch builders. The park's own `owed` line has told that error already.
             let parked = l7r_lane::validation::off(w.common) || (alive && runner_parked(&all));
             if owed_now::gave_up_or_awaiting(w, &full, &all, parked)? {
                 continue;
             }
             let stranded = if alive {
-                // a live runner's batch silent past the bound: said at once, no grace - the bound is the grace (461 T107)
+                // a live runner's silent batch is said at once: its bound is grace enough
                 let silent = stalled(&all, (w.now)(), w.stall_s).filter(|_| !parked);
                 if let Some((b, quiet)) = silent {
                     let said = stalled_line(w.common, &b, quiet);
@@ -145,10 +143,10 @@ impl Waiter {
                 }
                 None
             } else if let Some(h) = crate::hold::standing(w.common) {
-                // A HELD LANE IS A STATED STATE (461 T152): no runner is the hold's doing, so neither a batch it left open nor the
-                // hand-ins queued under it are said as a death; `make lane` and the prompt name the hold, and its release starts the
-                // runner, whose lines wake this wait. A hold gone STALE over waiting work is said once ([`held_stale`]): the log and
-                // the hand-ins are read only past the bound
+                // With the lane held, having no runner is the hold's doing, so neither a batch left open nor the hand-ins queued
+                // under it are said as a death. `make lane` and the prompt name the hold, and its release starts the runner,
+                // whose lines wake this wait. Only a hold gone stale over waiting work is said, once ([`held_stale`]). The log
+                // and the hand-ins are read only past that bound
                 if h.age_s((w.now)()).is_none_or(|s| s >= w.hold_s) {
                     let lane = lane_only(&log::read(w.common));
                     let waiting = w.waiting.map_or_else(Vec::new, |asked| asked());
@@ -181,17 +179,16 @@ impl Waiter {
                 }
             } else {
                 self.since = None;
-                // 477 T104: the correctness tier frozen, else a repair no builder holds, past their own bounds - asked ahead of
-                // the heartbeat since 477 T744, whose stall now holds `staging`'s lead too: the frozen line names why the tier stands
+                // the correctness tier frozen, or else a repair no builder holds, is asked ahead of the heartbeat: both may tell
+                // of the same waiting work, and the frozen line names why the tier stands
                 if let Some(p) = &w.promotion {
                     if promotion::step(w.common, p, &full, (w.now)(), &mut self.asked)? {
                         continue;
                     }
                 }
-                // THE HEARTBEAT (464 T160; 477 T744): the lane's work kept from `develop` past its ceiling, said once a ceiling -
-                // asked only here, with nothing stranded, so a death or unserved line that names the stall's cause is said first,
-                // after its grace, and the heartbeat fills only the silence (464 T169, lane-45's f79); asked at most once each
-                // `promotion::ASK_S`, a minute late at worst on an hour's ceiling
+                // The heartbeat is asked only here, with nothing stranded, so that a line naming the cause of the stall is said
+                // first and the heartbeat fills only the silence. Asked once each `promotion::ASK_S`, it is at worst a minute
+                // late on an hour's limit.
                 if (w.now)() - self.beat_asked >= promotion::ASK_S {
                     self.beat_asked = (w.now)();
                     if beat(w, &all, &full)? {

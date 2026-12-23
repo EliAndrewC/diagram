@@ -804,6 +804,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-20",
    "declared": "spec-fidelity"
+  },
+  "### T41 (the decision SHELL_COMMAND_CHECKED_FIRST says four rules, the guard holds seven)": {
+   "sha256": "138a19921acabccc00dedb1b970811393c3ff0f20df130bf67394c2783fee76c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T41 Approach (checklist part A)": {
+   "sha256": "086f852de88304240690b8e8916087028f18ee3fe1ac4a9032f01795ee08f7e4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -6357,6 +6369,46 @@
      "summary": "An old box ticked in the withdrawn form naming its new reference; every copy ticked",
      "class": "within",
      "why": "FR-004 and FR-008; no box dropped, as 477 FR-003."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T41 (the decision SHELL_COMMAND_CHECKED_FIRST says four rules, the guard holds seven)",
+    "### T41 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T41-1",
+     "summary": "The decision lists all seven rules the guard's verdict asks, not only the cut-conflict rule the task line names",
+     "class": "within",
+     "why": "Covers the task line's cut-conflict and the two later rules with the same omission; the GM (2026-12-16) said a procedural change needs its process decision updated."
+    },
+    {
+     "id": "T41-2",
+     "summary": "The replay figures are said of the first four rules only, which they measured",
+     "class": "within",
+     "why": "Limits a claim to what the plan says was measured; drops nothing asked."
+    },
+    {
+     "id": "T41-3",
+     "summary": "The account of commit-dash-m is corrected to rewrite-or-refuse, and the hook test's comment stops counting the rules",
+     "class": "within",
+     "why": "Corrects the document to the guard's behavior as the plan states it; no rule changes and the GM's quoted words stay."
+    },
+    {
+     "id": "T41-4",
+     "summary": "Documents and one comment only, no code",
+     "class": "within",
+     "why": "The task line asks for the decision's text and claims to name the rule; it asks for no behavior change."
+    },
+    {
+     "id": "T41-5",
+     "summary": "The ident stays in the old layout, left to the conversion roll-out, and the guide's line calling cut-conflict the fifth rule is left",
+     "class": "within",
+     "why": "Neither the task line nor the request asks this task for the layout conversion, and the guide's line is stated to be true, so nothing asked is left out."
     }
    ]
   }

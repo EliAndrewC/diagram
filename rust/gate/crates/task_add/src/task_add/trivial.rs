@@ -1,22 +1,16 @@
-// A TRIVIAL FINDING IS NO TASK OF ITS OWN (468 T152; the GM 2026-12-04: a defect counts "only if defect means a real defect and
-// not a lint error we're trivially fixing which shouldn't even be its own task"): 14 of the 103 tasks filed from 2026-12-03 02:00Z
-// were a lint, a wording, a doc line or a test nit, each costing a brief, a builder launch, a hand-in and a lane batch for a
-// one-line change. [`class`] reads a title as trivial by its words, and both filings ask it: `make task-add` refuses such a title,
-// nothing written ([`refusal`]: fix it in the filer's own commit, escape `TRIVIAL_TASK_OK="<why it cannot be done in place>"`),
-// and the tier review's carry (the lane crate's `review::carry`) FOLDS such a finding into the next fix-up's list in place of
-// filing it (`tier_review::fold`).
+// A TRIVIAL FINDING IS NO TASK OF ITS OWN. A lint, a wording, a doc line or a test nit is a one-line change, and as a task it would
+// cost a brief, a builder, a hand-in and a lane batch. [`class`] reads a title as trivial by its words, and both ways of filing ask
+// it. `make task-add` refuses such a title, nothing written ([`refusal`]): it is to be fixed in the filer's own commit, and the
+// escape is `TRIVIAL_TASK_OK="<why it cannot be done in place>"`. The tier review's carry (the lane's `review::carry`) folds such a
+// finding into the next fix-up's list and files no task for it (`tier_review::fold`).
 //
-// WHY THE TITLE'S HEAD ONLY ([`HEAD`] characters, its leading `[tag]`s dropped): a real defect names a lint in passing - 468 T93
-// ("a fix-up red only in lint/format ... waits for a builder"), T100 (a redo finding) and T109 ("a gate's lint list understates a
-// batch", `doc_markdown` deep in it) each say `clippy` past the head - while a trivial one opens with it (T96 "clippy `doc_markdown`
-// red in ...", 472 T36 "unused #[`must_use`] return ...", T135 "make pool-hold's usage line says ..."), and the carry's title states
-// its class within the head (`finding f172 (prose, ...`). Over the 103 lines as filed on `staging` (T152's builder, 2026-12-04):
-// 8 of the 14 trivial read so, none of the 89 others. The other six (T125, T128, T149, 470 T94, T96, 472 T38) are judgments no word
-// decides: their escape is the filer's own reading.
+// WHY THE TITLE'S HEAD ONLY ([`HEAD`] characters, its leading `[tag]`s dropped): a real defect may name a lint in passing further
+// on, while a trivial one opens with it, and the carry's titles state their class within the head (`finding f172 (prose, ...`).
+// Some trivial titles hold none of the words [`class`] looks for. No word decides them, so they are filed unless their filer judges
+// otherwise.
 //
-// WHY `typo` AND `wording` ONLY AS THE TITLE'S SUBJECT (`a typo in`, `the wording of`; 468 T152's fix-up, review f222): matched
-// anywhere in the head they refused real work - over every box in `specs/*/tasks.md` on 2026-12-04, 10 matched and at least 7 were
-// real (375 T05, 385 T65, T118, 405 T87, 311 T10, 318 T15 and 468 T152 itself, "wording" in its list of nits).
+// WHY `typo` AND `wording` ONLY AS THE TITLE'S SUBJECT (`a typo in`, `the wording of`): real work names them too, and matched
+// anywhere in the head they refused more real tasks than trivial ones.
 
 use std::sync::LazyLock;
 
@@ -27,7 +21,7 @@ use crate::re;
 use crate::tick::Env;
 use crate::{reply, Reply};
 
-// How many characters of a title, its leading tags dropped, [`class`] reads (the module's doc).
+// How many characters of a title, its leading tags dropped, [`class`] reads.
 pub const HEAD: usize = 140;
 
 // The escape that files a title [`class`] reads as trivial.
@@ -40,7 +34,8 @@ static WORDS: LazyLock<Regex> = LazyLock::new(|| {
 });
 static TAGS: LazyLock<Regex> = LazyLock::new(|| re(r"^(?:\s*\[[^\]]*\])*\s*"));
 
-// The word that reads `title` as a trivial finding (the module's doc), found in its first [`HEAD`] characters past its tags.
+// The word that makes `title` read as a trivial finding, found in its first [`HEAD`] characters past its tags; None for any other
+// title.
 #[must_use]
 pub fn class(title: &str) -> Option<String> {
     let start = TAGS.find(title).ok().flatten().map_or(0, |m| m.end());
@@ -49,8 +44,8 @@ pub fn class(title: &str) -> Option<String> {
     Some(found.as_str().trim_matches(['(', ',', ' ']).to_owned())
 }
 
-// `make task-add`'s refusal, nothing written, of a `title` [`class`] reads as trivial; [`ESCAPE`]`="<reason>"` files it anyway,
-// recorded (`make guard-log GUARD=task-add`).
+// `make task-add`'s refusal of a `title` that [`class`] reads as trivial, nothing written. [`ESCAPE`]`="<reason>"` files it anyway;
+// both are recorded (`make guard-log GUARD=task-add`).
 pub(super) fn refusal(title: &str, env: Env) -> Option<Reply> {
     let word = class(title)?;
     let escape = env(ESCAPE).map(|w| w.trim().to_owned()).unwrap_or_default();

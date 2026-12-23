@@ -1,5 +1,5 @@
-// THE TASKS.MD UNION (468 T174), out of `carry.rs` at the 1,000-line bar (486 T05), with the tasks.md pointer laid on each side
-// first where either side holds it.
+// The union of a feature's tasks.md where both sides changed it. The pointer line of tasks.md is laid on every side first where
+// either side holds it.
 
 use std::path::Path;
 
@@ -8,21 +8,23 @@ use l7r_records::features::tasks::POINTER;
 use super::{boxes, keep_both, merge_file, once, Kind};
 
 // PROCESS: TASK_TICK_BRANCH.tick_in_hand_in
-// A feature's tasks.md whose `base`, `ours` and `theirs` conflict, merged by the carry's own rules - their UNION (468 T174): every
-// list line either side added kept by block, a task's block one side removed or ticked winning over the other's edit of its open
-// box ([`super::settled`]), a bare box given back its lines ([`super::boxes`]), a block both sides hold and git laid twice laid
-// once ([`super::once`], 477 T231) - or why it is left to a hand: two edits of one box, a line that is no list line, two different
-// copies of one block. `root` is the repository git's `merge-file` runs in. The lane's carry of an ended batch's fix-up onto
-// `staging` takes it from here, so its tasks.md conflicts settle as a hand-in's do.
+// Merges the conflicting `base`, `ours` and `theirs` of a feature's tasks.md by the carry's own rules, so that the lane's carry of an
+// ended batch's fix-up onto `staging` settles a tasks.md as a hand-in does:
 //
-// THE POINTER (486 T05): a feature's first tick writes tasks.md's pointer line under its title ([`pointed`]); since each hand-in
-// commits its own tick, two hand-ins of a feature with none racing for `staging` both add it, beside the boxes each removed - one
-// hunk of a line that is no list line, which stopped. So where either side holds it, it is laid on all three first, and the sides
-// differ in their boxes alone.
+// - Every list line that either side added is kept, block by block.
+// - A task's block that one side removed or ticked wins over the other side's edit of its open box ([`super::settled`]).
+// - A box left without its lines is given them back ([`super::boxes`]).
+// - A block that both sides hold and git laid twice is laid once ([`super::once`]).
+//
+// `root` is the repository that git's `merge-file` runs in.
+//
+// The pointer: a feature's first tick writes tasks.md's pointer line under its title ([`pointed`]). Two hand-ins that race for
+// `staging`, of a feature with no pointer yet, both add it beside the box each of them removed. git gives that as one hunk with a line
+// that is no list line, which would stop. With the pointer laid on all three texts first, the sides differ only in their boxes.
 //
 // # Errors
 //
-// Why the three sides are not merged so.
+// Why the merge is left to a hand: two edits of one box, a line that is no list line, or two different copies of one block.
 pub fn tasks_union(root: &Path, base: &str, ours: &str, theirs: &str) -> Result<String, String> {
     let sides = pointed_sides(vec![base.to_owned(), ours.to_owned(), theirs.to_owned()]);
     let (base, ours, theirs) = (sides[0].as_str(), sides[1].as_str(), sides[2].as_str());
@@ -34,12 +36,12 @@ pub fn tasks_union(root: &Path, base: &str, ours: &str, theirs: &str) -> Result<
         files.push(file.to_string_lossy().into_owned());
     }
     let kept = keep_both(&merge_file(root, &files)?, Kind::Tasks)?;
-    // a block both sides hold that git laid twice, laid once (477 T231)
+    // git may lay a block twice where both sides hold it
     once::laid(&boxes::restored(&kept, [ours, theirs]), [ours, theirs])
 }
 
-// A tasks.md's three sides - base, ours, theirs - each [`pointed`] where ours or theirs holds the pointer, else as they are: the
-// carry's rule for an unmerged tasks.md (`carry.rs`'s `resolved`) and [`tasks_union`] both merge them so (486 T05).
+// The three sides of a tasks.md (base, ours, theirs), each [`pointed`] where ours or theirs holds the pointer, else as they are.
+// [`tasks_union`] and the carry's rule for an unmerged tasks.md (`resolved` in `carry.rs`) both merge the sides in this form.
 pub fn pointed_sides(sides: Vec<String>) -> Vec<String> {
     let laid = sides[1..].iter().any(|t| t.lines().any(|l| l == POINTER));
     if !laid {
@@ -48,8 +50,8 @@ pub fn pointed_sides(sides: Vec<String>) -> Vec<String> {
     sides.iter().map(|t| pointed(t)).collect()
 }
 
-// `text` with tasks.md's pointer line under its title (or at its top) and a blank after it, once - where the tick lays it
-// (`l7r_records`'s `features::tasks::archive_text`).
+// `text` with the pointer line of tasks.md once, under its title or at its top, and a blank line after it. This is where the tick
+// lays it (`features::tasks::archive_text` of `l7r_records`).
 pub(super) fn pointed(text: &str) -> String {
     if text.lines().any(|l| l == POINTER) {
         return text.to_owned();

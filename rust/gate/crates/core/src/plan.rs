@@ -1,5 +1,4 @@
-// What the plan gates share with the rest of the gate (feature 449 T066, from `plan.rs`, split out by T92): a record file's JSON, and
-// git's one line.
+// What the plan gates share with the rest of the gate: a record file's JSON, and git's one line.
 
 use std::path::Path;
 use std::process::Command;

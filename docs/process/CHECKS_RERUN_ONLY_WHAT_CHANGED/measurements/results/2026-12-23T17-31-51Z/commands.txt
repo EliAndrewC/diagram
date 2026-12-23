@@ -1,0 +1,5 @@
+# at 7b4152980e
+# the lane's log is in the common git directory and not versioned
+grep -A5 '"land-tier-checks"' docs/settings/switches.json    # fixup-partial, 2026-12-05T18:48:33Z
+G=$(git rev-parse --path-format=absolute --git-common-dir)
+grep -c '"event":"fixup"' $G/l7r-lane/lane.jsonl            # 374

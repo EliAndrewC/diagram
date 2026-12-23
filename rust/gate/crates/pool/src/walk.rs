@@ -15,6 +15,8 @@
 //
 // Each folder's entry names are kept with it, so a consumer asks [`Map::has`] of the listing rather than listing or stat-ing again.
 //
+// PROCESS: POOL_SHAPE_ASKED_OF_WALK.walk_asked
+//
 // Research: plumbing - NONE: finds and sorts the pool's map folders by their file names, and decides nothing about a place
 
 use std::collections::BTreeSet;

@@ -1,6 +1,6 @@
-// THE CARRY'S TESTS KEPT END TO END (491 T17, plan D4): four, each running git's own work that no description stands in for - the
-// carry's decisions are [`super::super::onto::next`]'s and [`super::super::conflicts::next`]'s, tested beside them on outcomes as
-// given. Each says below why it stays.
+// The carry's tests that run git, four of them, each on work of git's own that no value given in a test can stand in for. The
+// carry's decisions are those of [`super::super::onto::next`] and [`super::super::conflicts::next`], tested in the files beside
+// this one on outcomes as given. Each test says why it runs git.
 
 use std::path::Path;
 
@@ -35,11 +35,11 @@ fn ten(edits: &[(usize, &str)]) -> String {
         .collect()
 }
 
-// KEPT: the carry under the `staged` setting, whole and but for the ejected change's files - `staging` read and moved by the swap,
-// the outside delta made in a scratch index, the kept ref written, and the batch's end reading `origin/main` and `staging`: the
-// readers' and actors' every call against a repository at once.
-// Under the `staged` setting the fix-up is carried onto `staging`: whole, or but for the ejected change's files (468 T123), the commit
-// then kept for that change's repair; one that mends only those files is kept and owes no carry.
+// Runs git for the readers' and actors' calls at once: `staging` read and moved by the swap, the outside delta made in a scratch
+// index, the kept ref written, and the batch's end reading `origin/main` and `staging`.
+//
+// Under the `staged` setting the fix-up is carried onto `staging` whole, or but for the ejected change's files, the commit then
+// kept for that change's repair. One that mends only those files is kept and owes no carry.
 #[test]
 fn under_the_staged_setting_a_fix_up_is_carried_whole_or_but_for_the_ejected_files() {
     let staged = r#"{"hand-in-base": {"state": "staged"}}"#;
@@ -106,9 +106,11 @@ fn under_the_staged_setting_a_fix_up_is_carried_whole_or_but_for_the_ejected_fil
     );
 }
 
-// KEPT: the ejected change's files and the fix-up's own read by `diff-tree`, and `staging` read by `merge-base` - git's own answers.
-// A batch that landed nothing and ejected a change, its fix-up mending none of that change's files and no `staged` setting: kept whole
-// and said so, `staging` left where it was; once `staging` holds the fix-up, the batch ended on a ruling owes no carry.
+// Runs git because `diff-tree` reads the ejected change's files and the fix-up's own, and `merge-base` reads `staging`.
+//
+// A batch that landed nothing and ejected a change, its fix-up mending none of that change's files, with no `staged` setting: the
+// fix-up is kept whole and said so, and `staging` is left where it was. Once `staging` holds the fix-up, the batch ended on a
+// ruling owes no carry.
 #[test]
 fn an_outside_road_with_no_mend_keeps_the_fix_up_and_one_staging_holds_is_not_carried() {
     let kept = "refs/l7r/fixup-ended/lane-13";
@@ -140,11 +142,13 @@ fn an_outside_road_with_no_mend_keeps_the_fix_up_and_one_staging_holds_is_not_ca
     assert!(said.starts_with(on) && said.ends_with(standing), "{said}");
 }
 
-// KEPT: merge-tree's conflicts as git stages them (a path `staging` deleted, a hunk each side changed) and `git merge-file`'s hunk take,
-// with the ejected files taken out of the delta in a scratch index - git's own reading of three sides.
-// 468 T123: a carry with `hunks` takes each hunk of the fix-up that applies and leaves `staging`'s side where the two conflict, a
-// path `staging` deleted left absent; without `hunks` the same carry stops naming the paths. The ejected files are taken out of the
-// delta first ([`super::super::scratch::outside`]): a file the fix-up added as the parent's absence, one it changed as the parent's text.
+// Runs git for its own reading of three sides: merge-tree's conflicts as git stages them (a path that `staging` deleted, a hunk
+// that each side changed), and `git merge-file`'s hunk take.
+//
+// A carry with `hunks` takes each hunk of the fix-up that applies and leaves `staging`'s side where the two conflict, a path that
+// `staging` deleted left absent; without `hunks` the same carry stops, naming the paths. The ejected files are taken out of the
+// delta first ([`super::super::scratch::outside`]): a file that the fix-up added becomes the parent's absence, one it changed the
+// parent's text.
 #[test]
 fn a_carry_outside_the_ejected_files_takes_the_fix_up_hunk_by_hunk() {
     let dir = repo("lane-end-carry-hunks");
@@ -239,11 +243,12 @@ fn crate_carry(tag: &str, rule: &str, conflict: bool) -> (l7r_base::tempdir::Tem
     (dir, fix)
 }
 
-// KEPT: the carried tree checked out into a scratch repository and compiled there by `make rust-compiles` - the check's own run,
-// which the decider reads only as its outcome.
-// 468 T126: a carry onto `staging` taken hunk by hunk is committed only where the crates of the fix-up's `.rs` files compile in the
-// carried tree (`make rust-compiles`, as the lane's cut carry since 468 T124): a red one leaves `staging` where it was and says why,
-// for the fix-up to be kept; a green one is carried, each crate checked once; a carry with no stop is not checked.
+// Runs git, and `make rust-compiles` in the scratch repository the carried tree is checked out into, because the decider reads that
+// check only as its outcome.
+//
+// A carry onto `staging` taken hunk by hunk is committed only where the crates of the fix-up's `.rs` files compile in the carried
+// tree. A red check leaves `staging` where it was and says why, for the fix-up to be kept. A green one is carried, each crate
+// checked once. A carry with no stop is not checked.
 #[test]
 fn a_carry_taken_hunk_by_hunk_that_does_not_compile_is_not_committed() {
     let quiet = || ();
@@ -258,7 +263,7 @@ fn a_carry_taken_hunk_by_hunk_that_does_not_compile_is_not_committed() {
     assert_eq!(git(p, &["rev-parse", STAGING]), tip);
     let checked = l7r_gate_core::ci::fixtures::scratch("lane-end-carry-checked");
     let out = checked.path().join("checked");
-    // what the check runs under one build slot (497 T54) stands in the scratch repository, and its line is booked to the lane's tree
+    // the scratch repository holds what the check runs under one build slot, and its line is booked to the lane's tree
     let rule = format!(
         "@cat scripts/gates/rust-compiles.sh scripts/hooks/lib/build-slot.sh >> '{0}'; printf '%s\\n' '$(CRATE)' \"$$L7R_COMPILES_ROOT\" >> '{0}'",
         out.display()
@@ -325,9 +330,11 @@ fn tasks_world(
     (dir, fix)
 }
 
-// KEPT: a tasks.md conflict carried as the union - merge-tree's stages read and the union written by `git merge-file` (468 T174).
-// r231's case: `staging` archived T2 and filed T4 where the fix-up edited T2's open box and filed T5 - the union: T2's archive over
-// its edit, both filed boxes, the fix-up's code carried; with no `hunks` (a carry of the whole fix-up), no compile check.
+// Runs git because merge-tree's stages are read, and the union is written by `git merge-file`.
+//
+// `staging` archived one task and filed another where the fix-up edited the first one's open box and filed one of its own. The
+// union takes the archive over the edit, both filed boxes, and the fix-up's code. With no `hunks` (a carry of the whole fix-up)
+// there is no compile check.
 #[test]
 fn a_tasks_md_conflict_is_carried_as_the_union() {
     let ours = three().replace("- [ ] T2 the task T2\n      research: rendering\n", "")

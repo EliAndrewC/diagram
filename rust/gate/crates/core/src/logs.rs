@@ -1,5 +1,4 @@
-// The small records the gate's shell writes (feature 449 T069, from the inline Python of the Makefile's `LOGRUN` and `LOGBYPASS`, the three push
-// gates' bypass heredocs and `land-tooling.sh`): a run, a bypass, a landing's line, and the two reads the shell's branches take.
+// The small records the gate's shell writes: a run, a bypass, a landing's line, and the reads the shell's branches take.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -90,7 +89,7 @@ fn head(root: &Path) -> String {
         .to_owned()
 }
 
-// A record under the store's `<log>/<month>/` (`l7r_records::records`, 462 T595), named by its time and this process; its path.
+// A record under the store's `<log>/<month>/` (`l7r_records::records`), named by its time and this process; its path.
 fn write_dated(root: &Path, log: &str, now: &Now, record: &Value) -> Result<PathBuf, String> {
     let dir = l7r_records::records::log_dir(root, log).join(now.month());
     std::fs::create_dir_all(&dir).map_err(crate::measure::text_err)?;
@@ -158,7 +157,7 @@ fn run_record(args: &[String], env: &RunEnv, root: &Path) -> Result<(), String> 
             put(&k, v);
         }
     }
-    // the gate's run record feeds the task time breakdown (`make task-time`, 451 T243)
+    // the gate's run record feeds the task time breakdown (`make task-time`)
     let file = write_dated(
         root,
         l7r_records::records::RUN,
@@ -205,9 +204,9 @@ fn gate_bypass(args: &[String], root: &Path) -> Result<(), String> {
     std::fs::write(file, indented(&record)).map_err(crate::measure::text_err)
 }
 
-// `log land-tooling <git-dir> <files> <outcome>`: one line for a `make land-tooling`, naming the task the session had started - the
-// last start of the tree at `root` (451 T254: a start row naming another worktree is that tree's builder's, so it never labels this
-// tree's landing; a row naming no tree is from before rows named theirs, read as before; outside a repository every row is read).
+// `log land-tooling <git-dir> <files> <outcome>`: one line for a `make land-tooling`, naming the task the session had started -
+// the last start of the tree at `root`. A start row naming another worktree is that tree's builder's, so it never labels this
+// tree's landing; a row naming no tree counts as this one's, and outside a repository every row is read.
 fn land_tooling(args: &[String], root: &Path) -> Result<(), String> {
     let [git_dir, files, outcome] = args else {
         return Err("usage: l7r-gate log land-tooling <git-dir> <files> <outcome>".to_owned());

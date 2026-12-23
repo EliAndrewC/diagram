@@ -258,6 +258,7 @@ fn the_warm_run_holds_every_row_by_its_stat_and_hashes_nothing() {
 
 // A miss is a read: a file the engine looked for and did not find, created later, regenerates the sheet. A changed read that both sheets
 // share regenerates them both, a run of one map removing the other's entry too.
+// Asserts MAP_CACHE_SERVES_NO_STALE_MAP.miss_is_read.
 #[test]
 fn a_looked_for_file_created_later_and_a_shared_read_changed_regenerate() {
     let mut f = fixture("miss");
@@ -289,6 +290,7 @@ fn a_looked_for_file_created_later_and_a_shared_read_changed_regenerate() {
 
 // A file whose stat moved and whose content did not is hashed again, its row refreshed and the map served, and the same holds for the spec.
 // A spec edit alone regenerates its map.
+// Asserts MAP_CACHE_SERVES_NO_STALE_MAP.inputs_held.
 #[test]
 fn a_touched_file_is_rehashed_and_served_and_a_spec_edit_regenerates() {
     let mut f = fixture("touch");
@@ -310,6 +312,7 @@ fn a_touched_file_is_rehashed_and_served_and_a_spec_edit_regenerates() {
 }
 
 // A new engine binary, or the picture switch thrown, regenerates; an engine that cannot be named draws nothing and is not current.
+// Asserts MAP_CACHE_SERVES_NO_STALE_MAP.inputs_held.
 #[test]
 fn the_engine_and_the_picture_switch_key_the_map() {
     let mut f = fixture("engine");
@@ -355,6 +358,7 @@ fn a_lost_artifact_is_linked_back_and_an_edited_one_redrawn() {
 // A read changed while the engine ran: its digest, taken after the run, is not of the content the map was drawn from, and publishing it
 // would have the next run serve a stale map as cached. So the entry is not published; the map's folder shows what was drawn, and the next
 // run draws it again.
+// Asserts MAP_CACHE_SERVES_NO_STALE_MAP.late_change_unpublished.
 #[test]
 fn a_read_changed_while_the_engine_ran_is_never_recorded() {
     let mut f = fixture("racy");
@@ -372,6 +376,7 @@ fn a_read_changed_while_the_engine_ran_is_never_recorded() {
 
 // An absent read whose directory moved while the engine ran, a spec edited while it ran, and a read the table cannot hold are each not
 // published either.
+// Asserts MAP_CACHE_SERVES_NO_STALE_MAP.late_change_unpublished.
 #[test]
 fn an_absence_or_spec_unsettled_or_an_unholdable_read_is_not_published() {
     let mut f = fixture("unsettled");
@@ -418,6 +423,7 @@ fn a_refusal_a_failed_census_and_a_missing_artifact_fail_the_map() {
 }
 
 // The table gone, or not a table, throws every entry away: no entry is trusted whose reads nothing watches.
+// Asserts MAP_CACHE_SERVES_NO_STALE_MAP.published_whole.
 #[test]
 fn no_table_that_reads_throws_every_entry_away() {
     let mut f = fixture("table");
@@ -432,6 +438,7 @@ fn no_table_that_reads_throws_every_entry_away() {
 
 // A font added under a root moves its directory's stat, which removes every sheet's entry and walks the set again; a hamlet, whose engine
 // loads no font, is still served.
+// Asserts MAP_CACHE_SERVES_NO_STALE_MAP.inputs_held.
 #[test]
 fn a_font_added_regenerates_the_sheets_and_not_the_hamlet() {
     let mut f = fixture("fonts");
@@ -518,6 +525,7 @@ fn the_options_are_the_processes_and_a_frozen_map_has_no_spec() {
 
 // A run waits for another's lock only so long, then says so; a staging folder a crashed run left is cleared before the engine draws
 // into it; a verdict with no reason has none.
+// Asserts MAP_CACHE_SERVES_NO_STALE_MAP.one_run_at_once.
 #[test]
 fn a_held_lock_refuses_and_a_leftover_staging_folder_is_cleared() {
     let mut f = fixture("lock");

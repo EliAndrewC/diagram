@@ -1,0 +1,23 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "A village's homesteads are placed before its lanes, because its footpaths were worn after the houses stood",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the homestead stages of the hamlet generator begun again"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "item 5 of part A of docs/process/approach-checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the generator's homestead and lane stages, looked for by the command in a run's commands.txt"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-// The scan of the rows against the whole parse (451 T490): every shape's rows the same both ways.
+// The scan of the rows against the whole parse: every shape's rows the same both ways.
 
 use serde_json::Value;
 
@@ -6,7 +6,7 @@ use super::{rows_at, rows_in, rows_of, Row, Skip, Top};
 use crate::checks::parsed;
 use l7r_base::pyjson::falsy;
 
-// A dispatch's `wave` and `reply` read as their truth, for every kind of JSON value: the truth is `!falsy`, as `concerns` read it.
+// A dispatch's `wave` and `reply` read as their truth, for every kind of JSON value: the truth is `!falsy`.
 #[test]
 fn a_row_s_truths_are_the_whole_parse_s() {
     let values = [

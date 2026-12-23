@@ -1,5 +1,3 @@
-// Blocked domains and banned citations (feature 449 T144; each expected value `blocked.py`'s on the same record, 2026-11-16).
-
 use super::{banned, blocked, check, domains, patterns, refusals};
 use crate::fixture::{put, record};
 

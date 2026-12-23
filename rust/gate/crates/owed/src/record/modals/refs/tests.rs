@@ -1,5 +1,4 @@
-// Tagging a page and turning a written-out Guesses bullet into a reference owe no pop-up check; rewording a referenced tag's bullet
-// does (feature 451 T192).
+// Tagging a page, and turning a written-out Guesses bullet into a reference, owe no pop-up check; rewording a referenced tag's bullet does.
 
 use super::{references, resolved, tagged_now};
 use crate::record::modals::{fingerprints, modals_now, owed};
@@ -55,15 +54,15 @@ fn a_reference_is_filled_whatever_its_label_and_one_naming_no_item_is_left() {
     let refs = references(text);
     assert_eq!(refs.len(), 4);
     let tagged = tagged_now(&mut Pages::default(), &root, &refs);
-    // `{0095#g}` names an item 0095 does not tag: filled from the one other question tagging `g`, as the registry fills it (T200)
+    // `{0095#g}` names an item 0095 does not tag: it is filled from the one other question that tags `g`, as the registry fills it.
     assert_eq!(
         resolved(text, &tagged),
         "- a guess continued\n- [season=winter] a guess continued\n- {0094#nope}\n- {0095#x}\n- a guess continued\n- plain"
     );
 }
 
-// A reference to an item tagged on another question than its own is read from that question's page at the base too, so a
-// rewording there owes the pop-up its checks (451 T200's moved items).
+// A reference to an item tagged on another question than its own is read from that question's page at the base too, so a rewording there
+// owes the pop-up its checks.
 #[test]
 fn a_moved_item_s_reworded_bullet_owes_the_checks() {
     let root = record("modals-refs-moved");
@@ -78,8 +77,8 @@ fn a_moved_item_s_reworded_bullet_owes_the_checks() {
         .any(|r| r.0 == "modal-form:hamlet/well" && r.1 == "its About, Guesses or Entry changed"));
 }
 
-// Two pop-ups citing and referencing the same pages owe what each owes read alone (502 T88: one computation reads a page once for
-// them all), so an answer kept under a fingerprint of before still answers it.
+// Two pop-ups that cite and reference the same pages owe the same fingerprints as when each is read alone, though one computation reads a
+// page once for both. Otherwise an answer kept under the lone fingerprint would no longer count.
 #[test]
 fn pop_ups_sharing_pages_owe_the_fingerprints_each_has_alone() {
     let root = record("modals-refs-shared");

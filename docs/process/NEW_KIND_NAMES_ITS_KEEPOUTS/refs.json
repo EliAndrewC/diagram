@@ -1,0 +1,63 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/glyph-check.md",
+      "citation": "6. **Does it stand on anything it should miss?** <!-- PROCESS: NEW_KIND_NAMES_ITS_KEEPOUTS.keepouts_reviewed --> Asked of an element new to the"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: NEW_KIND_NAMES_ITS_KEEPOUTS.new_kind_questioned -->"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/glyph-check.md",
+    "docs/process/CLEARANCE_JUDGED_BY_FOOTPRINT/refs.json",
+    "docs/process/map-work-checklist.md",
+    "l7r/diagram/CLAUDE.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/NEW_KIND_NAMES_ITS_KEEPOUTS/CLAUDE.md",
+      "name": ".claude/agents/glyph-check.md"
+    },
+    {
+      "file": "docs/process/NEW_KIND_NAMES_ITS_KEEPOUTS/CLAUDE.md",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/NEW_KIND_NAMES_ITS_KEEPOUTS/criteria.md",
+      "name": ".claude/agents/glyph-check.md"
+    },
+    {
+      "file": "docs/process/NEW_KIND_NAMES_ITS_KEEPOUTS/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-07-25.md"
+    },
+    {
+      "file": "docs/process/NEW_KIND_NAMES_ITS_KEEPOUTS/history.md",
+      "name": "503 T43"
+    },
+    {
+      "file": "docs/process/NEW_KIND_NAMES_ITS_KEEPOUTS/history.md",
+      "name": "503 T44"
+    },
+    {
+      "file": "docs/process/NEW_KIND_NAMES_ITS_KEEPOUTS/ident.json",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/NEW_KIND_NAMES_ITS_KEEPOUTS/measurements/results/2026-12-23T18-22-17Z/commands.txt",
+      "name": "rust/phases/src/driver/check.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/glyph-check.md",
+      "rule": "NEW_KIND_NAMES_ITS_KEEPOUTS.keepouts_reviewed"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "NEW_KIND_NAMES_ITS_KEEPOUTS.new_kind_questioned"
+    }
+  ]
+}

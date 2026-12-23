@@ -8,6 +8,7 @@ use super::*;
 // guard suites, unscoped - and the rest of the partial set where its commit does not reach. With every check scoped `reach` it
 // would run more again than at `full`. A coverage gap's keeps stay its class's (`untouched`), and a red of no class keeps all in
 // `reach`.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.partial_rerun.
 #[test]
 fn at_fixup_partial_a_fix_up_keeps_what_its_class_or_the_partial_re_run_keeps_each_at_its_own_scope(
 ) {
@@ -54,6 +55,8 @@ fn at_fixup_partial_a_fix_up_keeps_what_its_class_or_the_partial_re_run_keeps_ea
 // The class table: a fix-up answering only lint and format reds keeps the crate checks' tests and coverage in every crate, and the
 // guard suites; one answering a test or coverage red keeps the crate checks only in the crates its commit does not touch; any red
 // of no class - a build, a first-pass row - keeps nothing, and so does no red at all.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.lint_fix_keeps_tests.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.other_red_keeps_nothing.
 #[test]
 fn a_fix_up_keeps_the_checks_its_reds_classes_share() {
     let units = |u: &[&str]| u.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
@@ -84,6 +87,7 @@ fn a_fix_up_keeps_the_checks_its_reds_classes_share() {
 // test or coverage red does, so one beside a lint red does not empty what is kept. An interface finding keeps nothing (a crate
 // built on the changed one is untouched yet reads the new interface), and neither does a review unit whose class is no word of the
 // table.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.test_fix_keeps_untouched.
 #[test]
 fn a_review_red_keeps_the_crate_checks_in_the_crates_its_fix_up_does_not_touch() {
     let units = |u: &[&str]| u.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
@@ -116,6 +120,7 @@ fn a_review_red_keeps_the_crate_checks_in_the_crates_its_fix_up_does_not_touch()
 }
 
 // The attempt's word: the fix-up's sha, the red attempt, the checks and their scope.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.own_attempt_only.
 #[test]
 fn a_fix_up_s_own_attempt_is_told_its_commit_the_red_attempt_and_what_its_reds_keep() {
     let line = json!({"n": 1, "units": ["lib/two lint"], "carried": ["c1", "c2"]});
@@ -143,6 +148,7 @@ fn a_fix_up_s_own_attempt_is_told_its_commit_the_red_attempt_and_what_its_reds_k
 }
 
 // Another set than the fix-up was asked over, a main that moved beneath it, and a base with no main keep nothing.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.own_attempt_only.
 #[test]
 fn an_attempt_that_is_not_the_fix_up_s_own_keeps_nothing() {
     let line = json!({"n": 1, "carried": ["c1"]});
@@ -158,6 +164,7 @@ fn an_attempt_that_is_not_the_fix_up_s_own_keeps_nothing() {
 }
 
 // The reds appended to the one fix-up are answered by it as the first ones are, each once.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.test_fix_keeps_untouched.
 #[test]
 fn a_red_appended_to_the_fix_up_narrows_what_its_attempt_keeps() {
     let line = json!({"units": ["lib/two lint"]});

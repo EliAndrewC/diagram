@@ -1,6 +1,6 @@
-// What the research record's tools share (feature 449 T79-T88, from `record.rs`, split out by T92): a reply, a flag's value, Python's
-// `splitlines` and `read_text`, and the modules every record tool reads through - the git and Python seams (`repo`), argparse's reading
-// (`args`), a delta's units (`units`), the bundles' helpers and runner (`bundle`).
+// What the research record's tools share: a reply, a flag's value, Python's `splitlines` and `read_text`, and the modules every
+// record tool reads through - the git seam (`repo`), argparse's reading (`args`), a delta's units (`units`), the bundles'
+// helpers and runner (`bundle`).
 
 use std::io::ErrorKind;
 use std::path::Path;
@@ -32,7 +32,8 @@ pub fn flag<'a>(args: &'a [String], name: &str) -> &'a str {
         .map_or("", |w| w[1].as_str())
 }
 
-// `text` split as Python's `str.splitlines` splits it, so a form feed still ends a line and a line number means what it did.
+// `text` split as Python's `str.splitlines` splits it: a form feed ends a line too, so a line number means what it does in
+// Python.
 #[must_use]
 pub fn py_lines(text: &str) -> Vec<&str> {
     let mut out = Vec::new();

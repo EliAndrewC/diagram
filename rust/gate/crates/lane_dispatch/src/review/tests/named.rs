@@ -1,5 +1,5 @@
-// What names a review's changes and its fix-up's commit: a tier snapshot's `owed` line (483 T55), a batch's review-only changes
-// and the repairs they answer (464 T28), and the fix-up a batch's check waits on (464 T57).
+// What names a review's changes and its fix-up's commit: a tier snapshot's `owed` line, a batch's review-only changes and the
+// repairs they answer, and the fix-up that a batch's check waits on.
 
 use l7r_gate_core::ci::fixtures::{git, put, repo, scratch};
 use serde_json::{json, Value};

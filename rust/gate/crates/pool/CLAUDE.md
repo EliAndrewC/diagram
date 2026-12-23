@@ -1,7 +1,7 @@
 # `rust/gate/crates/pool/` - the map pool, its index and its cache
 
 The walk every reader of the pool asks, and maps drawn or served. It names no other gate crate, because the engine for building and compound maps builds on it too; keep it so. Its own program, `l7r-pool`, does the work budget's counting run.
-Paths are under `src/`. What each crate builds on is `rust/gate/CLAUDE.md`'s table; how a module works and why is its head comment.
+Paths are under `src/`.
 
 | file | look here when |
 |---|---|

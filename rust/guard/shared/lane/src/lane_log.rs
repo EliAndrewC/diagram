@@ -1,41 +1,36 @@
-// THE LANE'S COMPUTED STATES, READ IN ONE PLACE (feature 461 T11's readers, moved here by 461 T63; plan D8, `data-model.md`): the
-// states of a hand-in and of a batch, COMPUTED from the pool log's `done` lines, the done refs, `origin/main` and the lane's log
-// (`l7r-lane/lane.jsonl` of the git common directory) - never typed into a file (the queue's rule, `l7r_queue::builder_queue`). The lane
-// crate (`rust/gate/crates/lane_base/src/log.rs`, which keeps the log's writer and re-exports these) and the Stop rule
-// (`crate::lane_wake::holds`, which the guard reaches where it reaches no gate crate) both read here, so a change to a batch's or
-// a hand-in's state moves the Stop rule with it. Until T63 the Stop rule held a parallel copy, which disagreed on one point (below).
+// The states of a hand-in and of a batch, read in one place. They are computed from the pool log's `done` lines, the done refs,
+// `origin/main` and the lane's log (`l7r-lane/lane.jsonl` of the git common directory), and never typed into a file. The lane's crates
+// (`rust/gate/crates/lane_base/src/log.rs`, which re-exports these) and the Stop rule (`crate::lane_wake::holds`, in the guard, which
+// reaches no gate crate) both read here, so a change to a state moves both; two copies of these rules would drift apart.
 //
-// A HAND-IN is a `done` line of the pool's log with `"handed_in": true`, one a commit (a bundle's tasks share it), that is still
-// the lane's: a done ref names its commit, or a line of the lane's log does (data-model.md, "A hand-in"; a done ref deleted by a
-// hand carry in phase 1 takes it off the lane). Its state, the first that holds ([`state`]): `landed` (`origin/main` holds its
-// author's time and subject - `task`'s `builder_done::held_by`, the carried rule, asked by the caller into [`World::on_main`] - or a
-// `landed` line lists it, which holds after the object is pruned), `in batch <b>` (an open batch names it and has not ejected it),
-// `superseded` (a later hand-in of its feature shares a task), `ejected -> repair <r>` (the last line of the log naming it is an
-// `eject`), `waiting on its closing half` (a build half's, [`HandIn::build_half`], 461 T90), else `waiting`. `in batch` is asked before `superseded`, against data-model.md's list (a deliberate deviation, 461 T53):
-// the open batch's `batch` line names this sha and lands it (D14, T52), so the batch carries it whatever later hand-in of its task
-// exists, and that later one waits - while the batch runs: a batch RESUMED (its runner stopped or killed) drops such a change first
-// (461 T77, the lane crate's `run::resume`, through [`superseded`]), since the hand-in that superseded it is the fix that answers
-// the stop; held to the batch, 462-2 ran 0075e5fa37 again after cf6a3887ee replaced it (2026-11-28).
+// A hand-in is a `done` line of the pool's log with `"handed_in": true`, one a commit (a bundle's tasks share it), that is still the
+// lane's: a done ref names its commit, or a line of the lane's log does. A done ref deleted by a carry made by hand takes it off the lane.
+// Its state is the first of these that holds ([`state`]):
+// - `landed`: `origin/main` holds it, by its author's time and subject or by having every one of its tasks ticked (the caller asks both,
+//   into [`World::on_main`]), or a `landed` line lists it, which holds after the object is pruned; and it is not ejected.
+// - `in batch <b>`: an open batch names it and has not ejected it.
+// - `superseded`: a later hand-in of the pool's log shares a task with it.
+// - `ejected -> repair <r>`: the last line that settles its fate ejects it ([`ejected`]).
+// - `waiting on its closing half`: it is a build half's ([`HandIn::build_half`]).
+// - `waiting`: none of these.
 //
-// LANDED BY ITS TICKS (461 T79): the lane's callers put into [`World::on_main`] each hand-in whose every task `origin/main` ticks
-// (the lane crate's `log::landed_on`), its commit carried or not - a task landed from another commit (462 T278's closing half)
-// refuses its first pass `already ticked`, which the lane read as a red and filed as a repair with nothing to repair.
+// `in batch` is asked before `superseded` because the open batch's `batch` line names this commit and lands it, whatever later hand-in of
+// its task exists; that later one waits while the batch runs. A batch that is resumed, its runner stopped or killed, first drops a
+// superseded change (`run::resume` of the lane's crates, through [`superseded`]), since the later hand-in is often the fix that answers the
+// stop.
 //
-// SUPERSEDED BY ANY LATER HAND-IN OF THE POOL'S LOG, the lane's or not ([`World::all`], 461 T63): a done ref is deleted only by a
-// carry's end, a landing's or a later hand-in of the task overwriting it, so a later hand-in off the lane has landed or been
-// superseded itself, and the earlier one's work rode in it (D14's handout half). The lane crate read the lane's hand-ins alone, so
-// an earlier hand-in kept on the lane by a stopped batch's line read as waiting after its successor was carried by hand - and
-// would have been batched again; the Stop rule's copy read every hand-in, as data-model.md's "a later hand-in of the same task
-// exists" words it. The Stop rule's reading kept, shown red first (`lane`'s `wake::tests`).
+// A hand-in counts as landed by its ticks, its commit carried or not, because a task landed from another commit would otherwise be refused
+// as already ticked, and the lane would file a repair with nothing to repair.
 //
-// A BATCH's state is read from its lines in order ([`state_of`]); every line of a batch carries `batch` (the data model's `run`
-// example does). The data model is silent on three points, each read the easier way and labeled here, the mapping kept in that
-// one function so T12 and T14 can move it:
-// - `forming` has no event before the `batch` line (D5's cut, `LANE_WAIT_S` = 0, takes no time), so a batch in the log is
-//   `carrying` from its `batch` line; were T14 to add a wait, it adds the event that shows it (a deliberate deviation, labeled).
-// - `stopped` is a `stop` line naming the batch (the arbiter owed, D6 step 4); a runner killed writes no line, and its batch is
-//   resumed (data-model.md, "Recovery"), not stopped - the data model's "or the runner killed" read as Recovery reads it.
-// - the hand-in scratch refs (`refs/l7r/hand-in/`) mark a hand-in not yet made, which is no lane entry: they add no state.
+// Any later hand-in of the pool's log supersedes, the lane's or not ([`World::all`]). A done ref is deleted only when a carry or a landing
+// ends, or when a later hand-in of the task overwrites it, so a later hand-in off the lane has landed or been superseded itself, and the
+// earlier one's work rode in it. Read from the lane's hand-ins alone, the earlier one would look as if it were waiting, and be batched
+// again.
+//
+// A batch's state is read from its lines in order ([`state_of`]); every line of a batch carries `batch`. Two things are no state of it:
+// - A runner killed writes no line, so its batch reads as open and is resumed. `stopped` comes only of a `stop` line that names the batch
+//   and is not marked [`OPEN_FIELD`].
+// - A hand-in's scratch refs (`refs/l7r/hand-in/`) mark one not yet made, which is not on the lane.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt;
@@ -44,33 +39,30 @@ use std::path::Path;
 use l7r_base::names::own;
 use serde_json::Value;
 
-pub mod kept; // GUARD_EDIT_OK: 477 T371 - a slow guard: the logs' lines a reader reads, kept by the logs' growth
-pub mod promotion; // GUARD_EDIT_OK: 494 T58 - the repair promotion waits for, read for the critical build slot
-pub mod tail; // GUARD_EDIT_OK: 477 T733 - the logs read once, their appended bytes alone after
+pub mod kept;
+pub mod promotion;
+pub mod tail;
 pub mod write;
 
-// A JSON-lines file's objects: none for a missing file, and a line that does not parse - the torn last line of a killed writer -
-// skipped. A file past [`PART_BYTES`] is parsed in parts on threads of their own ([`parse_lines`]).
+// The objects of a JSON-lines file: none for a missing file. A line that does not parse is skipped, since a killed writer can leave its
+// last line torn. A file past [`PART_BYTES`] is parsed in parts on threads of their own ([`parse_lines`]).
 #[must_use]
 pub fn lines_of(file: &Path) -> Vec<Value> {
     #[cfg(any(test, feature = "test-env"))]
-    PARSED.with_borrow_mut(|p| p.push(file.to_path_buf())); // GUARD_EDIT_OK: feature 470 T141 - a test build counts the parses
-                                                            // GUARD_EDIT_OK: 477 T733 - the runner's logs kept parsed, their appended bytes alone read after
+    PARSED.with_borrow_mut(|p| p.push(file.to_path_buf()));
     tail::lines(file)
         .unwrap_or_else(|| parse_lines(&std::fs::read_to_string(file).unwrap_or_default()))
 }
 
-// GUARD_EDIT_OK: feature 477 T356 - a slow guard: a JSON-lines file parsed in only the lines its reader can read
-// [`lines_of`] over only the lines of `file` whose text holds one of `tokens` (477 T356): the caller names a superset of what it
-// reads - a quoted key or value its readers match - so every line it could read is parsed and the rest, never read, cost a
-// substring search alone. A token is matched as written; a writer's spacing or escapes cannot hide a quoted key `serde_json`
-// writes, and an extra line kept only costs its parse.
+// [`lines_of`] over only the lines of `file` whose text holds one of `tokens`. The caller names a superset of what it reads, a quoted key
+// or value its readers match, so every line it could read is parsed, and the rest cost a substring search alone. A token is matched as
+// written; no spacing or escape can hide a quoted key that `serde_json` writes, and an extra line kept costs only its parse.
 #[must_use]
 pub fn lines_with(file: &Path, tokens: &[&str]) -> Vec<Value> {
     #[cfg(any(test, feature = "test-env"))]
     PARSED.with_borrow_mut(|p| p.push(file.to_path_buf()));
     if let Some(kept) = tail::lines_holding(file, tokens) {
-        return kept; // GUARD_EDIT_OK: 477 T733 - the runner's kept rows, filtered by the same tokens
+        return kept;
     }
     parse_lines(&kept_lines(
         &std::fs::read_to_string(file).unwrap_or_default(),
@@ -78,8 +70,8 @@ pub fn lines_with(file: &Path, tokens: &[&str]) -> Vec<Value> {
     ))
 }
 
-// The lines of `text` holding one of `tokens`, in order: each token searched over the whole text at once (searched a line at a
-// time they cost 51M instructions of the lane's 6 MB log; callgrind 2026-12-10), its finds mapped to their lines.
+// The lines of `text` holding one of `tokens`, in order. For speed each token is searched over the whole text at once, and not a line at a
+// time, and its finds are mapped to their lines.
 fn kept_lines(text: &str, tokens: &[&str]) -> String {
     let bytes = text.as_bytes();
     // each line's end, one past its `\n` (the last line's the text's end)
@@ -104,20 +96,16 @@ fn kept_lines(text: &str, tokens: &[&str]) -> String {
     out
 }
 
-// GUARD_EDIT_OK: feature 470 T142 - the logs' parse split across threads, the same lines in the same order
-// The least bytes a part of [`parse_lines`] holds (a GUESS knob, 470 T142): below twice this a text is parsed on the caller's
-// thread, where a thread's start (tens of microseconds) is not worth it.
+// The least bytes a part of [`parse_lines`] holds. GUESS: a knob; a text below twice this is parsed on the caller's thread, since the start
+// of a thread (tens of microseconds) is not worth it.
 pub const PART_BYTES: usize = 128 * 1024;
 
-// The most parts [`parse_lines`] splits a text into (a GUESS knob, 470 T142): eight parts parsed the logs 4 to 8 times faster
-// than one thread (2026-12-05).
+// The most parts [`parse_lines`] splits a text into. GUESS: a knob; eight parts parsed the logs 4 to 8 times faster than one thread.
 const MOST_PARTS: usize = 8;
 
-// [`lines_of`]'s parse of `text`: each line's object, in order. THE PARSE IS SPLIT ACROSS THREADS (470 T142): the pool's log
-// (1.6 MB, 9,342 lines) and the lane's (3.0 MB, 9,692) parsed into `serde_json` values were 0.31 of `make builder-next`'s 1.17
-// billion instructions (callgrind 2026-12-05); timed in the test build on 2026-12-05, 16.8 to 34.2 ms and 22.7 to 32.5 ms on
-// one thread, 3.5 to 4.3 ms and 4.9 to 6.0 ms in eight parts. Each part ends at a line's end ([`parts`]), so the lines and their
-// order are the one thread's; a part whose thread cannot start is parsed on the caller's.
+// [`lines_of`]'s parse of `text`: each line's object, in order. The parse is split across threads because the pool's and the lane's logs,
+// megabytes each, were over a quarter of the work of `make builder-next`. Each part ends at a line's end ([`parts`]), so the lines and
+// their order are those of one thread; a part whose thread cannot start is parsed on the caller's.
 #[must_use]
 pub fn parse_lines(text: &str) -> Vec<Value> {
     let parts = parts(text, PART_BYTES, MOST_PARTS);
@@ -135,16 +123,15 @@ fn objects(part: &str) -> Vec<Value> {
         .collect()
 }
 
-// GUARD_EDIT_OK: feature 468 T230 - fix-up r264 (lane-220): the threaded parse's two fallbacks reached by a test (`each` and the
-// thread's builder handed in), where no test could make a thread fail to start or a part panic
-// Each of `parts` through `each` on a thread of its own `builder` makes, their outputs in the parts' order: a part whose thread
-// cannot start is run on the caller's, and a part's panic is raised again on the caller's.
+// Runs each of `parts` through `each` on a thread of its own that `builder` makes, and returns their outputs in the parts' order. A part
+// whose thread cannot start is run on the caller's, and a part's panic is raised again there. `each` and `builder` are handed in so that a
+// test can reach both cases.
 fn on_threads(
     parts: &[&str],
     each: fn(&str) -> Vec<Value>,
     builder: fn() -> std::thread::Builder,
 ) -> Vec<Value> {
-    // GUARD_EDIT_OK: feature 468 T230 - fix-up r264: not generic, so the tests reach `parse_lines`' own instantiation
+    // not generic: line coverage counts each instantiation of a generic by itself, and the tests would reach only their own
     std::thread::scope(|s| {
         let started: Vec<_> = parts
             .iter()
@@ -157,8 +144,6 @@ fn on_threads(
     })
 }
 
-// GUARD_EDIT_OK: feature 468 T230 - fix-up r264: one instantiation, `Value`'s, so its coverage is the tests' (a generic's other
-// instantiation left the fallbacks unreached)
 // A part's lines from its thread, its panic raised again on the caller's.
 fn joined(h: std::thread::ScopedJoinHandle<'_, Vec<Value>>) -> Vec<Value> {
     h.join().unwrap_or_else(|e| std::panic::resume_unwind(e))
@@ -185,24 +170,21 @@ fn parts(text: &str, least: usize, most: usize) -> Vec<&str> {
     out
 }
 
-// GUARD_EDIT_OK: feature 470 T141 - the JSON-lines files parsed on a thread, kept in a test build
 #[cfg(any(test, feature = "test-env"))]
 thread_local! {
-    // The files [`lines_of`] parsed on this thread, in order: a test's count of the log parses a Stop makes (470 T141).
+    // The files [`lines_of`] parsed on this thread, in order, by which a test counts the log parses a Stop makes.
     pub static PARSED: std::cell::RefCell<Vec<std::path::PathBuf>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
-// GUARD_EDIT_OK: feature 477 T265 - the lane's batches formed, counted in a test build
 #[cfg(any(test, feature = "test-env"))]
 thread_local! {
-    // How many times [`batches`] formed a log's batches on this thread: a test's count of a Stop's forms (477 T265).
+    // How many times [`batches`] formed a log's batches on this thread, by which a test counts a Stop's.
     // PROCESS: NONE (a test build's counter)
-    // GUARD_EDIT_OK: feature 477 T265 - the counter's citation
     pub static FORMED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-// A hand-in, as the lane reads it from its `done` line (data-model.md, "A hand-in").
-#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)] // GUARD_EDIT_OK: 477 T377 - kept in the hand-ins' fold
+// A hand-in, as the lane reads it from its `done` line.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct HandIn {
     // The feature's key, as the done ref names it (`461`).
     pub feature: String,
@@ -212,13 +194,13 @@ pub struct HandIn {
     pub at: String,
     // The repair entry it answers, where the line names one.
     pub repair_of: Option<String>,
-    // A BUILD HALF'S hand-in (461 T90): its tree's builder was briefed as `build-half` ([`kinds`]).
+    // Whether it is a build half's: its tree's builder was briefed as `build-half` ([`DoneLines`]).
     pub build_half: bool,
 }
 
-// The name a ref keeps `task` of `feature`'s hand-in under, `<feature>-<task>` after the ref's prefix, its own feature's ([`own`]):
-// `490-489:T80` is no name git takes. Every ref named for one task is named here - the done refs (464 T129), the hand-in's scratch
-// refs (490 T69: repair r628's stopped on it, 2026-12-18) and each refusal naming one.
+// The name under which a ref keeps the hand-in of `task` of `feature`: `<feature>-<task>` after the ref's prefix, with the task's own
+// feature ([`own`]). A bundle's task may name its feature itself, and `490-489:T80` is no name git takes. Every ref named for one task gets
+// its name here (the done refs, the hand-in's scratch refs), as does each refusal that names one.
 #[must_use]
 pub fn ref_name(feature: &str, task: &str) -> String {
     let (f, t) = own(feature, task);
@@ -247,26 +229,22 @@ impl HandIn {
     }
 }
 
-// GUARD_EDIT_OK: 477 T377 - a slow guard: the hand-ins and the briefs' kinds as one fold over the pool's lines, kept by its growth
-// THE POOL'S HAND-INS AS A FOLD OVER ITS LINES (477 T377): each `done` line a hand-in's or a repair's ([`hand_ins_and_fix_ups`]),
-// with the kind its builder was briefed as, line by line, so a reading folds only the lines appended since the last
-// ([`kept::folded`]) and parses no brief line. WHY: the pool-idle Stop read the hand-ins twice over its kept lines (`done_lines`
-// 55M of a 1.93G-instruction Stop, callgrind 2026-12-10), and the `take`, `make`, `adopt` and `brief` lines it parsed for their
-// kinds alone were two thirds of the pool's lines it parsed (4,900 of 7,291).
+// The pool's hand-ins as a fold over its lines: each `done` line of a hand-in or a repair ([`hand_ins_and_fix_ups`]), with the kind its
+// builder was briefed as, taken line by line, so that a reading can fold only the lines appended since the last. The Stop guard for an idle
+// pool asks for the hand-ins at every Stop, and to parse the whole log again for them was a large part of its cost.
 //
-// THE KIND (461 T90): the last `brief` line's `kind` for the same tree and holder (`detail`) since that tree was last taken, made
-// or adopted - the reading `task`'s `builder_done::kind_of` makes for the hand-in's milder mode (461 T44). Why the brief's line
-// and not a field of the done line: `make builder-brief` writes it and the builder never names it, and it is on the log for every
-// build half handed in before T90 (462 T321's, 461 T36's), so no done line needs a new field or a migration.
+// The kind is that of the last `brief` line for the same tree and holder (`detail`) since that tree was last taken, made or adopted. It is
+// read from the brief's line, and not from a field of the `done` line, because `make builder-brief` writes it and the builder never names
+// it.
 #[derive(Debug, Default, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct DoneLines {
     // The kind briefed for each tree's holder, by tree and then holder; a tree's briefs dropped at each hold.
     briefed: BTreeMap<String, BTreeMap<String, String>>,
-    // The repair each tree's last brief since its hold names (499 T81): set by a `brief` line naming one, dropped by one naming
-    // none and at each hold.
+    // The repair that each tree's last brief since its hold names: set by a `brief` line naming one, dropped by one naming none and at each
+    // hold.
     #[serde(default)]
     repairs: BTreeMap<String, String>,
-    // Each `done` line a hand-in's or a repair's, in the log's order, every line of a commit (one a commit is chosen at a read).
+    // Each `done` line of a hand-in or a repair, in the log's order, every line of a commit (a read chooses one a commit).
     lines: Vec<(HandIn, bool)>,
 }
 
@@ -325,8 +303,8 @@ impl DoneLines {
         self.lines.push((h, handed_in));
     }
 
-    // The `done` lines folded with a commit, one a commit (the first kept): each hand-in's, and where `fix_ups` each repair's that
-    // is none, owning no task.
+    // The `done` lines folded, one a commit (the first kept): each hand-in's, and where `fix_ups` also each repair's that is no hand-in and
+    // owns no task.
     #[must_use]
     pub fn hand_ins(&self, fix_ups: bool) -> Vec<HandIn> {
         let mut seen = BTreeSet::new();
@@ -338,8 +316,8 @@ impl DoneLines {
             .collect()
     }
 
-    // The repair the last brief of the tree `tree` since its hold names (499 T81): a repair or fix-up briefed by hand or by the
-    // lane's runner alike; none where that brief named none, or no brief followed the hold.
+    // The repair that the last brief of the tree `tree` since its hold names, a repair or fix-up briefed by hand or by the lane's runner
+    // alike; none where that brief named none, or no brief followed the hold.
     #[must_use]
     pub fn repair_briefed(&self, tree: &str) -> Option<&str> {
         self.repairs.get(tree).map(String::as_str)
@@ -363,18 +341,16 @@ impl DoneLines {
 // Every hand-in of the pool's log, in its order, one a commit (the first line of a commit kept).
 #[must_use]
 pub fn hand_ins(pool: &[Value]) -> Vec<HandIn> {
-    DoneLines::of(pool).hand_ins(false) // GUARD_EDIT_OK: 477 T377 - the fold's reading
+    DoneLines::of(pool).hand_ins(false)
 }
 
-// GUARD_EDIT_OK: feature 477 T161 - a fix-up's done line read for its message's Built here: lines
-// [`hand_ins`] and, in the log's order among them, each REPAIR'S `done` line that is no hand-in (477 T161): a batch's fix-up or
-// an integrate repair (`repair_of` named, no `handed_in`, the task crate's `builder_done/answered.rs`), as a hand-in owning no
-// task (`tasks` empty) - its done line's tasks are the batch's, handed in already. The owed tick reads it for its message's
-// `Built here:` lines alone (`builder_queue::policy::on_main`). WHY: lane-283's fix-up r342 (beed8e9b3e) was no hand-in to
-// [`hand_ins`], so a task built inside a fix-up was never read built.
+// [`hand_ins`] and, among them in the log's order, each repair's `done` line that is no hand-in: a batch's fix-up or an integrate repair
+// (`repair_of` named, no `handed_in`), as a hand-in owning no task (`tasks` empty), since its line's tasks are the batch's and handed in
+// already. The owed tick reads it for the `Built here:` lines of its message alone (`builder_queue::policy::on_main`); without it a task
+// built inside a fix-up would never read as built.
 #[must_use]
 pub fn hand_ins_and_fix_ups(pool: &[Value]) -> Vec<HandIn> {
-    DoneLines::of(pool).hand_ins(true) // GUARD_EDIT_OK: 477 T377 - the fold's reading
+    DoneLines::of(pool).hand_ins(true)
 }
 
 // Those of `all` still the lane's: a done ref names the commit (`refs` holds the refs' commits), or a line of `log` does.
@@ -383,7 +359,6 @@ pub fn on_lane(all: Vec<HandIn>, refs: &BTreeSet<String>, log: &[Value]) -> Vec<
     on_lane_by(all, refs, log, &Mentions::new(log))
 }
 
-// GUARD_EDIT_OK: feature 477 T356 - a slow guard: the waiting hand-ins read through one index of the log's mentions
 // [`on_lane`] read through `index`, the [`Mentions`] of `log`.
 fn on_lane_by(
     all: Vec<HandIn>,
@@ -398,11 +373,9 @@ fn on_lane_by(
         .collect()
 }
 
-// THE LOG'S LINES BY THE COMMITS THEY NAME (470 T95): each line's index under the first seven bytes of every commit it
-// [`mentions`], so a question about one commit reads only the lines that could name it ([`names`] needs those seven to agree), in
-// the log's order - never the whole log once a hand-in. WHY: `make lane` asked [`mentions`] and [`ejected`] once a hand-in over
-// every line - 1,044 hand-ins by 7,355 lines, in `on_lane`, `repaired_on`, `landed_on`'s [`less_ejected`] and [`state`] - about
-// 2.2 s of its 4.2 s on 2026-12-04 (`l7r-gate lane status` timed by phase). Every line that names a commit is among its lines here.
+// The log's lines by the commits they name: each line's index under the first seven bytes of every commit it [`mentions`], since [`names`]
+// needs those seven to agree. A question about one commit then reads only the lines that could name it, in the log's order. To search the
+// whole log once a hand-in took about half of the time of `make lane`.
 pub struct Mentions {
     by: HashMap<[u8; 7], Vec<usize>>,
 }
@@ -446,11 +419,9 @@ impl Mentions {
         ejected_in(commit, self.lines(commit, log))
     }
 
-    // GUARD_EDIT_OK: feature 477 T257 - a task's newest hand-in, found by the caller, asked its ejection through the index (the
-    // index's ejected_task, which searched every hand-in of the pool once a task a hand-in, removed with its one caller's move)
-    // [`ejected_task`]'s reading of a task whose newest hand-in commit the caller found, `commit` (477 T257: a board finds it once a
-    // task from its own hand-ins, where each task searched every hand-in of the pool, 173M of a 2.42G-instruction pool-idle Stop):
-    // the repair its last `eject` line names, where it is ejected. `log` is the log this was built from.
+    // [`ejected_task`]'s reading of a task whose newest hand-in commit, `commit`, the caller has found: the repair its last `eject` line
+    // names, where it is ejected. A caller with many tasks finds each one's newest hand-in from its own list, where [`ejected_task`]
+    // searches every hand-in of the pool for each. `log` is the log this was built from.
     #[must_use]
     pub fn ejected_repair(&self, commit: &str, log: &[Value]) -> Option<String> {
         ejected_repair(commit, |c| self.lines(c, log))
@@ -482,8 +453,8 @@ fn listed<'a>(line: &'a Value, key: &str) -> impl Iterator<Item = &'a str> {
 // The list keys [`mentions`] reads, beside the one commit under `change`.
 const MENTIONS: [&str; 4] = ["changes", "set", "landed", "ejected"];
 
-// Whether a line of the log names `commit`:a batch's `changes`, a run's or a push's `set`, an ejection's `change`, a `landed`
-// line's `landed` or `ejected`.
+// Whether a line of the log names `commit`: a batch's `changes`, a run's or a push's `set`, an ejection's `change`, a `landed` line's
+// `landed` or `ejected`.
 fn mentions(line: &Value, commit: &str) -> bool {
     let mut all = MENTIONS
         .into_iter()
@@ -492,27 +463,26 @@ fn mentions(line: &Value, commit: &str) -> bool {
     all.any(|s| names(commit, s))
 }
 
-// The `owed` line's field that names the bundle of the tier review a snapshot batch waits for (464 T09, the lane crate's
-// `lane_snapshot::run::snapshot::review`): such a line holds the batch [`BatchState::Reviewing`].
+// The `owed` line's field that names the bundle of the tier review a snapshot batch waits for (`lane_snapshot::run::snapshot::review`): a
+// batch with such a line reads [`BatchState::Reviewing`].
 pub const REVIEW_FIELD: &str = "review";
 
-// The `stop` line's field, `true`, marking a stop that holds a change and not its batch (477 T244): a snapshot batch's change the
-// round arbiter holds (the lane crate's `lane_snapshot::run::snapshot::red`) leaves the batch and the rest runs again, its revert on the
-// candidate made or held out (468 T176) - such a stop reads [`BatchState::Gating`], never [`BatchState::Stopped`].
+// The `stop` line's field, `true`, that marks a stop which holds a change and not its batch: a change of a snapshot batch that the round
+// arbiter holds (`lane_snapshot::run::snapshot::red`) leaves the batch, and the rest runs again. Such a stop reads [`BatchState::Gating`],
+// never [`BatchState::Stopped`].
 pub const OPEN_FIELD: &str = "open";
 
-// A batch's state (data-model.md, "A batch").
+// A batch's state.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum BatchState {
     Carrying,
     // The gate's attempt under way, from 1.
     Gating(usize),
     Halving,
-    // Red only in what one pass fixes, nothing ejected: open, its changes carried, waiting for its fix-up builder's commit (461
-    // T120).
+    // Red only in what one pass fixes, nothing ejected: open, its changes carried, waiting for its fix-up builder's commit.
     Fixing,
-    // Held before its gate for its tier review (464 T09): an `owed` line carrying [`REVIEW_FIELD`], until the attempt's `run` line
-    // (464 T19; before it `make lane` read such a batch `carrying`).
+    // Held before its gate for its tier review: from an `owed` line carrying [`REVIEW_FIELD`] until a `taken` or `run` line, or another
+    // that [`state_of`] reads, moves it on.
     Reviewing,
     Pushing,
     Landed,
@@ -544,34 +514,35 @@ pub struct Batch {
 }
 
 impl Batch {
-    // Neither landed nor stopped: what Recovery resumes.
+    // Neither landed nor stopped: what a runner started again resumes.
     #[must_use]
     pub fn open(&self) -> bool {
         !matches!(self.state, BatchState::Landed | BatchState::Stopped)
     }
 }
 
-// THE ONE MAPPING of a batch's lines, in order, to its state (the module's doc): `batch` carrying; `carry` (its carries ended),
-// `eject` and a snapshot batch's `revert` (the rest runs again), a `flaky` line whose set runs again (461 T127) and an `again` line (461 T117) gating the next attempt; a green `run` pushing, a red one halving, as an `attribute`;
-// `push` pushing; a `fixup` line awaiting its fix-up (461 T120: until the `carry` of the attempt that takes the fix-up's commit);
-// an `owed` line carrying [`REVIEW_FIELD`] awaiting its tier review (464 T19: until the attempt's `run` line, the snapshot batch's
-// next line once the reply is recorded); `landed` and `stop` end it, but a `stop` marked [`OPEN_FIELD`] gates (477 T244); any other `owed` line and the runner's own change nothing.
+// The one mapping of a batch's lines, in order, to its state:
+// - `batch` is carrying.
+// - `carry` (its carries ended), `eject`, `again`, `taken`, a snapshot batch's `revert`, a `flaky` line whose set runs again and a `stop`
+//   marked [`OPEN_FIELD`] are gating the next attempt.
+// - A green `run` and a `push` are pushing; a red `run` and an `attribute` are halving.
+// - `fixup` awaits its fix-up, and an `owed` line carrying [`REVIEW_FIELD`] its tier review, each until another line of this list moves the
+//   batch on.
+// - `landed` and any other `stop` end it.
+// - Every other line changes nothing: a plain `owed`, `beside`, `fixed`, `recheck`, the runner's own.
 #[must_use]
 pub fn state_of(lines: &[Value]) -> BatchState {
     let mut runs = 0;
     let mut state = BatchState::Carrying;
     for l in lines {
         state = match l["event"].as_str().unwrap_or_default() {
-            // 461 T117: `again`, refused before the push on the ledger row, the set run again on main taken anew (`lane_batch::run::again`)
-            // 464 T82: `taken`, a step took the batch the session held (its reply recorded, its fix-up arrived) - the attempt under
-            // way, not still awaiting the session (lane-26 read `awaiting its tier review` through its attempt's gate, and its runner
-            // was killed as idle)
-            // 477 T242: `revert`, a snapshot batch's ejected change reverted on its candidate and the rest run again - after the round
-            // arbiter's `stop` line too (`lane_snapshot::run::snapshot::red`), which held the change, not the batch: read stopped, its next
-            // attempt's ledger ask was no longer the lane's (`left/lane.rs`) and refused it on the session's passes (lane-266,
-            // lane-309, lane-354)
+            // `again`: the lane answers a refusal itself (the ledger's row, a held gate lock, the disk floor) and runs the set again.
+            // `taken`: a step took up the batch the session held, its reply recorded or its fix-up arrived, so the attempt is under way.
+            // Read as still awaiting the session, its runner would look idle and be killed. `revert`: a snapshot batch's ejected change is
+            // reverted on its candidate and the rest runs again, after the round arbiter's `stop` line too, since that stop held the change
+            // and not the batch. Read as stopped, the batch would no longer be the lane's, and its next attempt would be refused.
             "carry" | "eject" | "again" | "taken" | "revert" => BatchState::Gating(runs + 1),
-            // 461 T127: the set runs again whole as its next attempt (the lane crate's `lane_batch::run::flaky`)
+            // the set runs again whole as its next attempt (`lane_batch::run::flaky`)
             "flaky" if l["again"] == true => BatchState::Gating(runs + 1),
             "run" if l["code"] == 0 => {
                 runs += 1;
@@ -586,8 +557,7 @@ pub fn state_of(lines: &[Value]) -> BatchState {
             "owed" if l[REVIEW_FIELD].is_string() => BatchState::Reviewing,
             "push" => BatchState::Pushing,
             "landed" => BatchState::Landed,
-            // 477 T244: a snapshot hold's stop marked [`OPEN_FIELD`] held its change, and the rest runs again - its revert on the
-            // candidate may never be written (468 T176's `held_out`, an `owed` line alone), so the stop itself gates
+            // the revert of a change held out may never be written on the candidate, so this stop itself starts the next attempt
             "stop" if l[OPEN_FIELD] == true => BatchState::Gating(runs + 1),
             "stop" => BatchState::Stopped,
             _ => state,
@@ -600,7 +570,7 @@ pub fn state_of(lines: &[Value]) -> BatchState {
 #[must_use]
 pub fn batches(log: &[Value]) -> Vec<Batch> {
     #[cfg(any(test, feature = "test-env"))]
-    FORMED.set(FORMED.get() + 1); // GUARD_EDIT_OK: feature 477 T265 - a test build counts the batches formed
+    FORMED.set(FORMED.get() + 1);
     let mut out: Vec<Batch> = Vec::new();
     for line in log {
         let Some(id) = line["batch"].as_str() else {
@@ -618,16 +588,15 @@ pub fn batches(log: &[Value]) -> Vec<Batch> {
             b.lines.push(line.clone());
         }
     }
-    // GUARD_EDIT_OK: feature 477 T257 - each batch's state read once from its whole lines, not again a line (the same state)
-    // 477 T257: `state_of` is of the lines alone, so a batch's state from its last line's push is its state from all its lines -
-    // asked once a batch, not once a line (70M of a 2.42G-instruction pool-idle Stop, callgrind 2026-12-09)
+    // The state is read once a batch from all its lines, not once a line: it depends on the lines alone, so the result is the same, and the
+    // logs are long.
     for b in &mut out {
         b.state = state_of(&b.lines);
     }
     out
 }
 
-// A hand-in's state (data-model.md, "A hand-in").
+// A hand-in's state.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum HandInState {
     Landed,
@@ -636,8 +605,8 @@ pub enum HandInState {
     Ejected(String),
     // The open batch naming it.
     InBatch(String),
-    // A build half's hand-in no later one supersedes yet (461 T90): it waits on its closing half, whose hand-in carries both
-    // halves' work (D14's handout half, T09), and is formed into no batch.
+    // A build half's hand-in that no later one supersedes yet. It is formed into no batch: it waits on its closing half, whose hand-in
+    // carries both halves' work.
     OnClosingHalf,
     Waiting,
 }
@@ -662,30 +631,28 @@ impl fmt::Display for HandInState {
 pub struct World<'a> {
     // The lane's hand-ins, in the pool log's order.
     pub hand_ins: &'a [HandIn],
-    // Every hand-in of the pool's log, the lane's or not, in its order: what a later hand-in supersedes over (the module's doc).
+    // Every hand-in of the pool's log, the lane's or not, in its order: a later one of these supersedes.
     pub all: &'a [HandIn],
-    // The commits of them `origin/main` holds (`builder_done::held_by`), and those whose every task it ticks (461 T79).
+    // The commits of `hand_ins` that `origin/main` holds, and those whose every task it ticks.
     pub on_main: &'a BTreeSet<String>,
     pub log: &'a [Value],
     pub batches: &'a [Batch],
 }
 
-// A hand-in's state, the first of the module doc's order that holds (data-model.md's, `in batch` moved before `superseded`).
+// A hand-in's state, the first that holds in the order of the file's opening comment.
 #[must_use]
 pub fn state(h: &HandIn, w: &World) -> HandInState {
     state_by(h, w, |_| Box::new(w.log.iter()), superseded(h, w.all))
 }
 
-// [`state`] of each of `w.hand_ins`, in its order, the log read through one [`Mentions`] and [`superseded`] through one pass of
-// `w.all` (470 T95): `make lane`, the batch's forming and the Stop rule ask every hand-in's state, and each [`state`] read the
-// whole log three times and `w.all` once with two allocations a pair - O(hand-ins x lines), 0.9 s of `make lane` at 1,044
-// hand-ins and 7,355 lines (2026-12-04).
+// [`state`] of each of `w.hand_ins`, in its order, the log read through one [`Mentions`] and [`superseded`] through one pass of `w.all`.
+// `make lane`, the batch's forming and the Stop rule ask every hand-in's state, and one [`state`] a hand-in would read the whole log and
+// `w.all` each time.
 #[must_use]
 pub fn states(w: &World) -> Vec<HandInState> {
     states_by(w, &Mentions::new(w.log))
 }
 
-// GUARD_EDIT_OK: feature 477 T356 - a slow guard: the states read through the caller's mentions index
 // [`states`] read through `index`, the [`Mentions`] of `w.log`.
 fn states_by(w: &World, index: &Mentions) -> Vec<HandInState> {
     let later = superseded_all(w.all);
@@ -716,14 +683,13 @@ fn state_by<'l>(
         .any(|l| l["event"] == "landed" && listed(l, "landed").any(|s| names(&h.commit, s)));
     // [`ejected`], read through `lines`
     let ejected = ejected_in(&h.commit, lines(&h.commit));
-    // EJECTED IS ASKED BEFORE LANDED (461 T136, plan D21's table): a change reverted on a shared branch stays in its ancestry
-    // ([`held_and_not_ejected`]'s reading)
+    // Ejected is asked before landed: a change reverted on a shared branch stays in its ancestry, so the branch still seems to hold it
+    // ([`held_and_not_ejected`]).
     if (w.on_main.contains(&h.commit) || landed_line) && !ejected {
         return HandInState::Landed;
     }
-    // the last line settling it an `eject`, or the `landed` line that ended its batch listing it as ejected (461 T15: read as
-    // `waiting` there, an ejected hand-in formed a batch again) - [`ejected`], whose later batch or snapshot line listing the chain
-    // undoes nothing (461 T136: the last line merely NAMING it was asked until then)
+    // An ejected hand-in is in no batch, though an open batch's line may list it: that line lists the whole chain of commits and undoes no
+    // ejection ([`ejected`]).
     let open = w
         .batches
         .iter()
@@ -734,8 +700,8 @@ fn state_by<'l>(
     if superseded {
         return HandInState::Superseded;
     }
-    // 461 T90: a build half batched alone was refused at its tick for the plan section its closing half writes, and the refusal,
-    // naming no change, stopped the runner with every later batch behind it (462-4, 2026-11-28)
+    // A build half batched alone would be refused at its tick, since its closing half writes the plan section the tick asks for, and that
+    // refusal, naming no change, would stop the runner with every later batch behind it.
     if !ejected {
         return if h.build_half {
             HandInState::OnClosingHalf
@@ -743,7 +709,7 @@ fn state_by<'l>(
             HandInState::Waiting
         };
     }
-    // to the repair its last `eject` line names, or the round arbiter's trigger it waits on (461 T18: the tripwire files no repair)
+    // the repair its last `eject` line names, or the round arbiter's trigger it waits on, where no repair is filed
     let ejection = lines(&h.commit)
         .rev()
         .find(|l| l["event"] == "eject" && mentions(l, &h.commit));
@@ -755,21 +721,18 @@ fn state_by<'l>(
     )
 }
 
-// WHETHER `commit` IS EJECTED (461 T136, plan D21): the last line of `log` that settles its fate - an `eject` line naming it as its
-// `change`, or a `landed` line listing it under `ejected` or `landed` - is an ejection. A `batch`, `run`, `carry`, `push` or
-// `revert` line settles nothing: under the staged setting a change reverted on `staging` stays in the first-parent chain a later
-// snapshot's or batch's line lists (D21, "the failing commit staying in the ancestry"), and stays ejected there; a `landed` line
-// listing it as landed (the origin lane's batch that took it again) ends the ejection. A decision where the plan is silent on a
-// commit ejected and then landed whole by its own sha: the later line wins.
+// Whether `commit` is ejected: the last line of `log` that settles its fate is an ejection, an `eject` line naming it as its `change` or a
+// `landed` line listing it under `ejected`. A `landed` line listing it under `landed` ends the ejection, so a commit ejected and later
+// landed whole by its own sha counts as landed. A `batch`, `run`, `carry`, `push` or `revert` line settles nothing: a change reverted on
+// `staging` stays in the chain of commits that a later batch's or snapshot's line lists, and stays ejected there.
 #[must_use]
 pub fn ejected(commit: &str, log: &[Value]) -> bool {
     ejected_in(commit, log.iter())
 }
 
-// GUARD_EDIT_OK: feature 470 T135 - the lane-log lines a ranking reads, counted in a test build
 #[cfg(any(test, feature = "test-env"))]
 thread_local! {
-    // The log lines [`ejected_in`] read on this thread: a test's count of the lane-log scans a ranking makes (470 T135).
+    // The log lines [`ejected_in`] read on this thread, by which a test counts how often a ranking scans the lane's log.
     pub static READ: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
@@ -783,7 +746,7 @@ fn read_one() {
 fn ejected_in<'l>(commit: &str, lines: impl DoubleEndedIterator<Item = &'l Value>) -> bool {
     lines
         .rev()
-        .inspect(|_| read_one()) // GUARD_EDIT_OK: feature 470 T135 - a test build counts the lines read
+        .inspect(|_| read_one())
         .find_map(|l| match l["event"].as_str().unwrap_or_default() {
             "eject" if l["change"].as_str().is_some_and(|c| names(commit, c)) => Some(true),
             "landed" if listed(l, "ejected").any(|s| names(commit, s)) => Some(true),
@@ -793,18 +756,15 @@ fn ejected_in<'l>(commit: &str, lines: impl DoubleEndedIterator<Item = &'l Value
         .unwrap_or(false)
 }
 
-// THE ONE QUESTION "DOES THE BRANCH HOLD THIS HAND-IN" (461 T136, plan D21's table of readers): `held` - the reader's own reading of
-// the ref (`builder_done::held_by`'s author time and subject, which ancestry implies, or a `landed` line) - AND not [`ejected`].
-// Every reader of D21's table asks it: [`state`], the lane's `landed_on` (its `on_main`, and so the step's deletion of a landed
-// change's done ref), the runner's `on_origin` and its batch-end deletion, `builder_done::uncarried` and the queue's `carried`.
-// Under the staged setting the failing commit and its revert are both in `develop`'s and main's ancestry (D21 step 3), so a
-// reader asking the ref alone would read an ejected change as landed.
+// The one question whether a branch holds this hand-in: `held`, the caller's own reading of the ref (its author's time and subject, or a
+// `landed` line), and not [`ejected`]. A change that failed and its revert are both in the ancestry of `develop` and main, so a caller that
+// asked the ref alone would read an ejected change as landed.
 #[must_use]
 pub fn held_and_not_ejected(commit: &str, held: bool, log: &[Value]) -> bool {
     held && !ejected(commit, log)
 }
 
-// [`held_and_not_ejected`] over a set the reader read held: those of `held` not [`ejected`].
+// [`held_and_not_ejected`] over a set that the caller read as held: those of `held` not [`ejected`].
 #[must_use]
 pub fn less_ejected(held: BTreeSet<String>, log: &[Value]) -> BTreeSet<String> {
     let index = Mentions::new(log);
@@ -813,11 +773,11 @@ pub fn less_ejected(held: BTreeSet<String>, log: &[Value]) -> BTreeSet<String> {
         .collect()
 }
 
-// THE EJECTED HAND-IN OF A TASK (461 T136, D21 step 3's rules (i), (ii) and (iii)): the newest hand-in of `all` (the pool log's, in
-// its order) of `feature`'s `task`, where it is [`ejected`] - with the repair its last `eject` line names (empty where none does).
-// A later hand-in of the task (its repair's, or any other) answers it: then none. Each hand-in's tasks are read by their own
-// feature ([`own`], 464 T129 f71): a repair spanning features (`462 T621,464:T82`) is 464 T82's hand-in and answers its ejection;
-// matched by the done line's feature, the ejected 464 T82 stayed the newest and the repair's tick of it was refused.
+// The ejected hand-in of a task: the newest hand-in of `all` (the pool log's, in its order) of `feature`'s `task`, where it is [`ejected`],
+// with the repair its last `eject` line names (empty where none does). A later hand-in of the task, its repair's or any other, answers the
+// ejection: then none. Each hand-in's tasks are read by their own feature ([`own`]), since a repair can span features (`462 T621,464:T82`
+// is a hand-in of 464 T82 too); matched by the line's feature alone, the ejected hand-in would stay the newest and the repair's tick would
+// be refused.
 #[must_use]
 pub fn ejected_task<'a>(
     all: &'a [HandIn],
@@ -828,7 +788,6 @@ pub fn ejected_task<'a>(
     ejected_task_by(all, feature, task, |_| log.iter())
 }
 
-// GUARD_EDIT_OK: feature 470 T135 - the ejected task read through the lane log's index, its rule unchanged
 // [`ejected_task`]'s rule, the lines that may name a commit read by `lines`: the whole log, or a [`Mentions`]' lines of it.
 fn ejected_task_by<'a, 'l, I: DoubleEndedIterator<Item = &'l Value>>(
     all: &'a [HandIn],
@@ -844,9 +803,8 @@ fn ejected_task_by<'a, 'l, I: DoubleEndedIterator<Item = &'l Value>>(
     Some((newest, ejected_repair(&newest.commit, lines)?))
 }
 
-// GUARD_EDIT_OK: feature 477 T257 - the ejection of a task's newest hand-in asked of the hand-in itself, its rule unchanged
-// Where the hand-in commit `commit` is [`ejected`], the repair its last `eject` line names (empty where none does): [`ejected_task`]'s
-// reading of a task's newest hand-in, the lines that may name it read by `lines`.
+// Where the hand-in commit `commit` is [`ejected`], the repair its last `eject` line names (empty where none does), the lines that may name
+// it read by `lines`.
 fn ejected_repair<'l, I: DoubleEndedIterator<Item = &'l Value>>(
     commit: &str,
     lines: impl Fn(&str) -> I,
@@ -863,10 +821,10 @@ fn ejected_repair<'l, I: DoubleEndedIterator<Item = &'l Value>>(
     Some(repair)
 }
 
-// The event of a pool-log line that answers a repair entry MOOT (464 T97, `make repair-moot`).
+// The event of a pool-log line that answers a repair entry as moot (`make repair-moot`).
 pub const MOOT: &str = "moot";
 
-// THE REPAIR ANSWERED MOOT (464 T97): the reason of the `moot` line of `pool` (the pool's log) that answers `repair`, where one does.
+// The reason of the `moot` line of `pool` (the pool's log) that answers `repair`, where one does.
 #[must_use]
 pub fn mooted<'a>(pool: &'a [Value], repair: &str) -> Option<&'a str> {
     pool.iter()
@@ -874,9 +832,8 @@ pub fn mooted<'a>(pool: &'a [Value], repair: &str) -> Option<&'a str> {
         .find_map(|l| l["moot"].as_str().filter(|m| !m.trim().is_empty()))
 }
 
-// GUARD_EDIT_OK: feature 470 T135 - the moots and the repairs' done commits gathered in one pass of the pool's log
-// Every repair a `moot` line of `pool` answers ([`mooted`]'s rule), gathered in one pass (470 T135: a ranking asked [`mooted`]
-// once an ejected hand-in or eject line, a pass of the pool's log each).
+// Every repair a `moot` line of `pool` answers ([`mooted`]'s rule), gathered in one pass: a ranking asks it of every ejected hand-in, and
+// [`mooted`] reads the whole log each time.
 #[must_use]
 pub fn moots(pool: &[Value]) -> BTreeSet<&str> {
     pool.iter()
@@ -887,8 +844,7 @@ pub fn moots(pool: &[Value]) -> BTreeSet<&str> {
         .collect()
 }
 
-// The commits of the `done` lines of `pool` answering each repair (their `repair_of`), in one pass: [`answered_on_main`]'s lines
-// by repair (470 T135).
+// The commits of the `done` lines of `pool` answering each repair (their `repair_of`), in one pass: [`answered_on_main`]'s lines by repair.
 #[must_use]
 pub fn answers(pool: &[Value]) -> BTreeMap<&str, Vec<&str>> {
     let mut by: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
@@ -900,11 +856,10 @@ pub fn answers(pool: &[Value]) -> BTreeMap<&str, Vec<&str>> {
     by
 }
 
-// THE REPAIR ANSWERED ON MAIN (465 T04): whether a `done` line of `pool` answering `repair` (its `repair_of`) names a commit
-// `on_main` holds. An `integrate` repair's builder commits its fix onto the base and hands nothing in to the lane (no
-// `"handed_in": true`, so [`ejected_task`] finds no later hand-in of its tasks): 464 T71 and T130's repair r75, whose commit
-// 7a4c2848d7 reached `origin/main` while the tick still refused both. The caller asks `on_main` (a git call a commit) only of the
-// lines that answer `repair`.
+// Whether a repair is answered on main: a `done` line of `pool` answering `repair` (its `repair_of`) names a commit `on_main` holds. An
+// `integrate` repair's builder commits its fix onto the base and hands nothing in to the lane, so [`ejected_task`] finds no later hand-in
+// of its tasks, and their ticks would stay refused after the fix reached main. `on_main`, a git call a commit, is asked only of the lines
+// that answer `repair`.
 pub fn answered_on_main(pool: &[Value], repair: &str, on_main: impl Fn(&str) -> bool) -> bool {
     !repair.is_empty()
         && pool
@@ -914,8 +869,8 @@ pub fn answered_on_main(pool: &[Value], repair: &str, on_main: impl Fn(&str) -> 
             .any(on_main)
 }
 
-// Whether a hand-in of `all` (the pool log's, in its order) later than `h` shares a task of its feature: [`state`]'s `superseded`,
-// which a resumed batch asks of its own changes too (461 T77, the module's doc).
+// Whether a hand-in of `all` (the pool log's, in its order) later than `h` shares a task with it: [`state`]'s `superseded`, which a resumed
+// batch asks of its own changes too.
 #[must_use]
 pub fn superseded(h: &HandIn, all: &[HandIn]) -> bool {
     all.iter()
@@ -924,8 +879,8 @@ pub fn superseded(h: &HandIn, all: &[HandIn]) -> bool {
         .any(|o| o.shares(h))
 }
 
-// The commits of `all` [`superseded`] reads superseded, in one pass from its end (470 T95): a commit's first hand-in is, where a
-// later one shares a task.
+// The commits of `all` that [`superseded`] reads superseded, in one pass from its end: a commit's first hand-in counts, where a later one
+// shares a task.
 fn superseded_all(all: &[HandIn]) -> BTreeSet<&str> {
     let mut later: BTreeSet<(String, String)> = BTreeSet::new();
     let mut first: BTreeMap<&str, bool> = BTreeMap::new();
@@ -942,16 +897,16 @@ fn superseded_all(all: &[HandIn]) -> BTreeSet<&str> {
 }
 
 // The hand-ins of `all` (the pool log's, [`hand_ins`]) on the lane (`refs`, the done refs' commits; `lane`, its log) whose state is
-// `waiting` with `origin/main` NOT ASKED: the caller asks it of these alone, or not at all (the Stop rule, which pays no git walk
-// a turn). One assembly the Stop rule's [`crate::lane_wake::holds`] and the lane crate's `wake::waiting_on` share (461 T63).
+// `waiting` with `origin/main` not asked. The caller asks it of these alone, or not at all: the Stop rule walks no git history at a turn's
+// end. The Stop rule ([`crate::lane_wake::holds`]) and the lane's own reader (`rust/gate/crates/lane_base/src/waiting.rs`) share this one
+// assembly.
 #[must_use]
 pub fn waiting_unasked(all: &[HandIn], refs: &BTreeSet<String>, lane: &[Value]) -> Vec<HandIn> {
     waiting_over(all, refs, lane, &batches(lane))
 }
 
-// GUARD_EDIT_OK: feature 477 T356 - a slow guard: the Stop's waiting hand-ins over its own batches and one mentions index
-// [`waiting_unasked`] over `batches`, the caller's [`batches`] of `lane` (477 T356: the Stop's reading formed them already), the
-// log's [`Mentions`] made once for the lane's hand-ins and their states, where each made its own.
+// [`waiting_unasked`] over `batches`, the caller's [`batches`] of `lane`, for a Stop whose reading has formed them already. The log's
+// [`Mentions`] is made once, for the lane's hand-ins and for their states.
 #[must_use]
 pub fn waiting_over(
     all: &[HandIn],

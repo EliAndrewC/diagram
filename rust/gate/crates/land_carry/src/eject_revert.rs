@@ -1,58 +1,55 @@
-// EJECTION BY A REVERT (feature 461 T136, plan D21 steps 3 to 5): a change ejected from a shared branch - `staging`, `develop`, or a
-// batch's candidate ref (D22) - is taken out by a REVERT COMMIT on that branch's tip, which moves it forward by the swap
-// ([`branches::advance`]); no branch is rewritten.
+// Ejection by a revert. A change ejected from a shared branch (`staging`, `develop` or a batch's candidate ref) is taken out by a
+// revert commit on that branch's tip, and the branch moves forward onto it by a swap ([`branches::advance`]). No branch is
+// rewritten.
 //
-// - `git revert --no-commit` of the failing commit in a clean tool-owned tree detached at the tip; then THE RECORD - everything
-//   under `specs/` and the review ledger's month files (`docs/records/review-ledger/`) - put back as the tip has it ([`kept`]), so the revert covers the code and not the
-//   record (the round arbiter's ruling of 2026-11-28, D21 step 3's measured ground). A file of the record a first-pass red was
-//   placed on ([`Ejection::record_red`]) is not put back: git's revert reverts it too. A record file the revert would move is the
-//   record at both its paths, and a revert leaving it at neither is refused (477 T168, [`kept`]).
-// - A revert that stops on a path (a code path, or such a record file) a LATER hand-in of the chain also changed reverts that hand-in
-//   with it, newest first ([`stops`]): the newest not yet taken that touches a stopping path, one at a time, until the reverts apply.
-//   A merge that took main is never reverted with it.
-// - THE REVERT TOUCHES ONLY ITS CHANGE'S OWN FILES (464 T77, [`foreign`]): a revert whose staged diff names a path the failing
-//   change never changed - a later hand-in reverted with it reaching past the change's files - is a revert that cannot be made,
-//   never a snapshot-wide revert (lane-25's b0bee691b2 reverted 90 files of 17 later hand-ins' work to eject one 6-file change).
-//   Since 477 T587 such a revert is no revert at all: ONE `integrate` entry `why` `on-top` ([`on_top`]) fixes the red on top of the
-//   branch, its handout at `staging`'s tip as develop's own red's.
-// - A CHANGE `develop` HOLDS (477 T644, [`develop_holds`]) is never reverted on any other branch: ONE `integrate` entry `why`
-//   `on-top` as above, nothing reverted, so no `staging` snapshot reverts what `develop` holds (`lane`'s `snapshot/reverts.rs`).
-// - A STOP ON THE COMMENT FORM ALONE (477 T587, [`form_merged`]): an unmerged Rust file that merges clean once its three sides are
-//   in the one form (`///` and `//!` read as `//`, 477 T576) is merged so, as 477 T580's sweep wrote it, and the revert goes on.
-// - ONE commit, naming the task, the snapshot and each change reverted with it, moves the branch; a lost swap builds the revert again
-//   on the tip that stands, at most [`TAKE_TRIES`] times (the taking of main's bound and reading).
-// - Each change reverted with it is then CARRIED BACK onto the new tip by the carry's no-commit form and its rules
-//   ([`carry::apply`]), oldest first: clean, it is committed there again under its own message (`git commit -C`), moved on by the
-//   swap and its done ref moved to the new commit, no repair and no pin; stopped, it truly rests on the failing change's lines, and
-//   is ejected `why` `with` UNDER THE FAILING CHANGE'S OWN REPAIR (497 T87): its `eject` line names that repair, so the entry's
-//   changes - its `eject` lines' (`builder_queue::repairs`) - are the failing change and each such commit in their order, applied in the
-//   repair's tree and named in its brief. WHY: each was an `integrate` entry of its own (464 T03), so r663 (495 T77, check-3375)
-//   started with its first commit alone, the task's three later ones laid by hand, and r664 to r666 each started a builder on nothing.
-// - The failing change is filed as D7's repair, unchanged: a `fix` entry (`why` the caller's, `red` at the tiers - an `eject` line
-//   with that `why` is a pin, `crate::tripwire`'s count), filed before its `eject` line; before both, ONE `revert` line (`branch`,
-//   `reverted`, `to`, `snapshot`, `with`), which names the change under `reverted` so the `eject` stays the last line naming it.
-// - A HELD CHANGE (461 T180, [`Ejection::hold`]: the caller's tripwire found the task's second pin): reverted and its `with`
-//   changes carried back as above, but NO repair filed - its `eject` line carries `repair` null and the trigger the round arbiter
-//   is owed (`arbiter`), as the lane's runner writes a held change's; a `with` change's line is written so too, and the caller holds
-//   it with the failing one ([`resting`]), so the ruling's one repair names both (497 T87).
-// - A REVERT THAT CANNOT BE MADE (a stop no later hand-in explains, D21 step 5): the tree back at the tip, the branch unmoved, ONE
-//   `integrate` entry (`why` `revert`, its units the paths the change's own revert leaves unmerged - what its repair's tree, which
-//   reverts the change alone, holds, 477 T20 - its `attempt` each stopping path with why) and its `eject` line.
+// How the revert is made:
 //
-// - A CHANGE ALREADY REVERTED (477 T467, [`Ejected::Settled`]): one with code outside the record whose revert stages nothing on the
-//   tip - an earlier ejection took it out - is settled, never an error: nothing reverted, filed or logged, the reverting commit named
-//   where a message names the change. lane-444's runner stopped three times on 483 T59, reverted from staging by db397c48e7.
-// - AN ENTRY ALREADY FILED (464 T103, [`Ejection::repair`]): the change is ejected under it - its `eject` line naming it, no new
-//   entry - so a red develop's ONE repair names every change ejected for that red.
+// - `git revert --no-commit` of the failing change runs in a clean tool-owned tree detached at the tip. Then the record, which is
+//   everything under `specs/` and the review ledger's month files, is put back as the tip has it ([`kept`]): the revert takes back
+//   the code and not the record of what was done. The exception is a record file that a first-pass red was placed on
+//   ([`Ejection::record_red`]), which is reverted with the code.
+// - A revert may stop on a path that a later hand-in of the chain also changed. That hand-in is then reverted with it, the newest one
+//   that touches a stopping path first ([`stops`]), one at a time until the reverts apply. A merge that took main is never reverted
+//   with it.
+// - An unmerged Rust file that merges clean once the doc comments of its three sides are read as plain `//` ones is merged so
+//   ([`form_merged`]), and the revert goes on.
+// - One commit moves the branch. It names the tasks, the snapshot and each change reverted with the failing one. Where the swap is
+//   lost to another writer, the revert is built again on the new tip, at most [`TAKE_TRIES`] times.
+// - Each change reverted with the failing one is then carried back onto the new tip by the carry's no-commit form
+//   ([`carry::apply`]), oldest first. Where it applies clean it is committed under its own message, and its hand-in refs move to the
+//   new commit. Where it stops it truly rests on the failing change's lines, and it is ejected `why` `with` under the failing
+//   change's own repair. That repair's changes are then the failing one and each of these, in their order. Were each given an entry of
+//   its own, the first repair would start without the changes that belong to it, and the others with nothing to build on.
 //
-// - A TASK TICKED ALREADY (477 T264, [`ticked_at`]): the tasks the kept record holds ticked - their promotion onto develop ticked
-//   them before the eject - are named on the `eject` line and the new repair entry as `ticked`, and the repair queue's LANDED rule
-//   closes no such entry, so the reverted work has its repair open (a held change's repair is the arbiter's ruling's, as before).
-// - ITS TICK TAKEN BACK (477 T354, [`untick`]): such a task whose tick is a commit after the change is unticked in the revert
-//   commit, its box open again and out of the archive, and the arbiter fix that tick settled reopened; the `eject` line names them
-//   (`unticked`, `reopened`), and `ticked` still names every task the tip held ticked.
+// When nothing is reverted:
 //
-// Its failing change's done ref is left for the repair to supersede (D21's table).
+// - A revert that would touch a file the failing change never changed ([`foreign`]) is not made, because ejecting one small change
+//   could take out the work of many later hand-ins. One `integrate` entry `why` `on-top` is filed instead ([`on_top`]): its repair
+//   fixes the red on top of the branch, in a tree at `staging`'s tip.
+// - A change that `develop` holds ([`develop_holds`]) is not reverted on any other branch, so that no snapshot of `staging` reverts
+//   what `develop` holds. It gets an `on-top` entry in the same way.
+// - A revert that stops where no later hand-in explains it cannot be made. The tree goes back to the tip and the branch stays. One
+//   `integrate` entry `why` `revert` is filed. Its units are the paths that the change's own revert leaves unmerged, since its
+//   repair's tree reverts that change alone; its `attempt` gives the stopping paths with why, as [`stop_list`] words them.
+// - A change with code outside the record whose revert stages nothing was taken out by an earlier ejection. It is settled
+//   ([`Ejected::Settled`]) and is no error: nothing is reverted, filed or logged.
+//
+// What is filed and logged for a revert that was made:
+//
+// - One `revert` line comes first. It names the change under `reverted`, so that the `eject` line stays the last one that names it as
+//   its `change`. The failing change's repair, a `fix` entry with the caller's `why`, is filed before its `eject` line. An `eject`
+//   line with that `why` is a pin that the tripwire counts (`rust/gate/crates/lane_base/src/tripwire.rs`).
+// - Where the caller names an entry already filed ([`Ejection::repair`]), the change is ejected under that one, so that one repair
+//   names every change ejected for the same red.
+// - Where the caller's tripwire holds the change ([`Ejection::hold`]), no repair is filed. The `eject` line has a null `repair` and
+//   the trigger that the round arbiter is owed (`arbiter`). The line of each change that could not be carried back is written the same
+//   way, and the caller holds those with the failing one ([`resting`]), so that the one repair the ruling files names them all.
+// - Tasks that the tip holds ticked are named as `ticked` on the `eject` line and in the new repair entry ([`ticked_at`]). The repair
+//   queue takes a repair whose tasks are ticked as answered, unless the entry names them so.
+// - Where the tick is in the change or came after it, the revert commit also takes it back ([`untick`]) and reopens the arbiter fix
+//   that the tick settled. The `eject` line names these as `unticked` and `reopened`.
+//
+// The hand-in refs of the failing change are left for its repair to supersede.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -73,10 +70,10 @@ use develop::develop_holds;
 use recorded::recorded;
 use untick::Untick;
 
-// The review ledger, the record's one folder outside `specs/`: its month files (484 T04, `l7r_records::ledger::folder`).
+// The review ledger's folder of month files, the one part of the record outside `specs/`.
 pub const LEDGER: &str = l7r_records::ledger::folder::DIR;
 
-// Whether `path` is of the record (D21 step 3): under `specs/`, or the review ledger.
+// Whether `path` is of the record: under `specs/`, or in the review ledger.
 #[must_use]
 pub fn of_record(path: &str) -> bool {
     path.starts_with("specs/") || l7r_records::ledger::folder::is_ledger(path)
@@ -85,40 +82,40 @@ pub fn of_record(path: &str) -> bool {
 // One ejection to make.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Ejection {
-    // The ref reverted on: `refs/heads/staging`, `refs/heads/develop` or a batch's candidate.
+    // The ref that is reverted on: `refs/heads/staging`, `refs/heads/develop` or a batch's candidate.
     pub branch: String,
     // The failing change: a commit of the branch's first-parent chain.
     pub change: String,
     // Its feature's spec directory and its tasks.
     pub feature: String,
     pub tasks: Vec<String>,
-    // The snapshot (or batch candidate) the red was found on, and the batch the entries name.
+    // The snapshot or batch candidate that the red was found on, and the batch that the entries name.
     pub snapshot: String,
     pub batch: String,
-    // The repair's `why` (`red`, `inferred`, ...), its units and attempt file.
+    // The repair's `why` (`red`, `inferred` and so on), its units and its attempt file.
     pub why: String,
     pub units: Vec<String>,
     pub attempt: String,
-    // The record's files a first-pass red was placed on: reverted with the code, not put back.
+    // The record's files that a first-pass red was placed on. They are reverted with the code and not put back.
     pub record_red: Vec<String>,
-    // The trigger the round arbiter is owed where the red-gate tripwire HOLDS the change (461 T180, the module's doc): reverted
-    // all the same, but no repair filed, its `eject` line naming the trigger with no repair.
+    // The trigger that the round arbiter is owed, where the tripwire holds the change. The change is reverted all the same, or fixed
+    // on top with nothing reverted ([`on_top`]), but no repair is filed, and its `eject` line names this trigger.
     pub hold: Option<String>,
-    // An entry already filed that this ejection is made under (464 T103: a red develop's ONE repair, filed by the caller before
-    // its first `eject` line, a later ejection for the same red attaching to it): no entry filed here, the `eject` line naming it.
+    // An entry the caller has filed already. An ejection that reverts the change is made under it and files no other, so that one repair
+    // names every change ejected for one red. A revert that is not made files an `integrate` entry of its own.
     pub repair: Option<String>,
 }
 
-// A change reverted with the failing one, and what its carrying back came to.
+// A change that was reverted with the failing one, and what carrying it back came to.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Back {
-    // On the branch again as `new`, its done refs moved there.
+    // On the branch again as `new`, with its hand-in refs moved there.
     Carried { old: String, new: String },
-    // Its carry stopped: ejected `why` `with` under the failing change's repair, the paths that stop.
+    // Its carry stopped on `stops`: it is ejected `why` `with`, under the failing change's repair.
     With { old: String, stops: Vec<String> },
 }
 
-// The changes of `with` whose carry back stopped, in their order: the ones laid back with the failing change (497 T87).
+// The changes of `with` that could not be carried back, in their order. They are laid back together with the failing change.
 #[must_use]
 pub fn resting(with: &[Back]) -> Vec<String> {
     with.iter()
@@ -132,34 +129,34 @@ pub fn resting(with: &[Back]) -> Vec<String> {
 // What the ejection came to.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Ejected {
-    // The revert commit `revert` moved the branch; the change filed as `repair`; each change reverted with it, carried back or not.
+    // The branch moved to the commit `revert`. `repair` is the id of the entry that the failing change is ejected under, and `with` is
+    // each change reverted with it.
     Reverted {
         revert: String,
         repair: String,
         with: Vec<Back>,
     },
-    // The revert could not be made: the branch unmoved, an `integrate` entry `repair` filed for `stops`.
+    // Nothing was reverted and the branch did not move. An `integrate` entry `repair` is filed for `stops`.
     Cannot {
         repair: String,
         stops: Vec<String>,
     },
-    // The revert `revert` moved the branch and the change is HELD for the round arbiter's `trigger` ([`Ejection::hold`]): no
-    // repair filed; each change reverted with it, carried back or not. `revert` empty and `with` none where a fix on top held it,
-    // nothing reverted ([`on_top`], 477 T644).
+    // The change is held for the round arbiter's `trigger` ([`Ejection::hold`]), and no repair is filed. The branch moved to `revert`,
+    // with each change of `with` reverted too. `revert` and `with` are empty where the hold met a fix on top ([`on_top`]), which
+    // reverts nothing.
     Held {
         revert: String,
         trigger: String,
         with: Vec<Back>,
     },
-    // ALREADY REVERTED (477 T467): the change's code is already out of the branch - an earlier ejection's revert (`revert`, the
-    // newest first-parent commit after the change whose message names it, none where no message does) took it out - so the eject
-    // is settled: nothing reverted, filed or logged, the branch unmoved.
+    // The change's code was already out of the branch, so nothing is reverted, filed or logged. `revert` is the newest first-parent
+    // commit after the change whose message names it, or None where no message does.
     Settled {
         revert: Option<String>,
     },
 }
 
-// A git call that must succeed: its output.
+// Runs a git call that must succeed, and returns its output.
 fn must(tree: &Path, args: &[&str]) -> Result<String, String> {
     let (rc, out) = git(tree, args)?;
     if rc != 0 {
@@ -168,7 +165,7 @@ fn must(tree: &Path, args: &[&str]) -> Result<String, String> {
     Ok(out)
 }
 
-// The tree back at `tip`, nothing of a revert or a pick standing.
+// Puts the tree back at `tip`, with nothing left of a revert or a pick.
 fn back_to(tree: &Path, tip: &str) -> Result<(), String> {
     git(tree, &["revert", "--quit"])?;
     must(tree, &["reset", "-q", "--hard"])?;
@@ -176,9 +173,9 @@ fn back_to(tree: &Path, tip: &str) -> Result<(), String> {
     Ok(())
 }
 
-// The paths `sha` changes against its first parent, a rename read as its two paths (`--no-renames`, as [`foreign`] reads the
-// staged revert): with rename detection a renamed file's old path was missing here, so [`foreign`] named it against the failing
-// change though the stacked revert of the renaming hand-in brought it (476 T14, repair r298).
+// The paths `sha` changes against its first parent. A rename counts as both its paths, as it does where [`foreign`] reads the staged
+// revert. With rename detection a renamed file's old path would be missing here, and [`foreign`] would blame the failing change for
+// a path that the revert of the renaming hand-in brings back.
 fn touched(tree: &Path, sha: &str) -> Result<Vec<String>, String> {
     Ok(lines(&must(
         tree,
@@ -196,7 +193,7 @@ fn is_merge(tree: &Path, sha: &str) -> Result<bool, String> {
     Ok(branches::tip(tree, &format!("{sha}^2"))?.is_some())
 }
 
-// `path` as `tip` has it, in the index and the working tree: checked out, or removed where `tip` lacks it.
+// Puts `path` in the index and the working tree as `tip` has it: checked out, or removed where `tip` lacks it.
 fn as_at(tree: &Path, tip: &str, path: &str) -> Result<(), String> {
     let spec = format!("{tip}:{path}");
     if git(tree, &["cat-file", "-e", &spec])?.0 == 0 {
@@ -207,9 +204,9 @@ fn as_at(tree: &Path, tip: &str, path: &str) -> Result<(), String> {
     Ok(())
 }
 
-// The moves the staged revert makes against `tip` that touch the record (477 T168): each a record file's path at `tip` and the path
-// the revert brings it back to, one of the two of the record. Read with rename detection asked by name (`--find-renames`, its
-// default 50% likeness), so a user's `diff.renames` changes nothing.
+// The moves of a record file that the staged revert makes against `tip`: each the file's path at `tip` and the path the revert brings
+// it back to, at least one of the two in the record. Rename detection is asked for by name, so that a user's `diff.renames` setting
+// changes nothing.
 fn moves(tree: &Path, tip: &str) -> Result<Vec<(String, String)>, String> {
     let out = must(
         tree,
@@ -226,11 +223,10 @@ fn moves(tree: &Path, tip: &str) -> Result<Vec<(String, String)>, String> {
         .collect())
 }
 
-// The record put back as `tip` has it (D21 step 3), but the files a first-pass red was placed on. A record file a change MOVED is
-// the record at both its paths (477 T168): the revert 71f5bbbad5 of 484 T11 put the ledger's record path back as the tip had it
-// (gone, moved away) and reverted its new path as code, so staging held the ledger at neither path (ask:ledger-lost-on-eject). A
-// revert that would still leave a moved record file at neither path - a red placed on one of its paths alone - is refused, the tree
-// back at `tip`.
+// Puts the record back as `tip` has it, except the files that a first-pass red was placed on (`red`). A record file that the change
+// moved is of the record at both its paths, even where one is outside it: with only one of the two put back, the file could end at
+// neither. A revert that would still leave it at neither path, because a red was placed on one of them alone, is refused, and the
+// tree goes back to `tip`.
 pub fn kept(tree: &Path, tip: &str, red: &[String]) -> Result<(), String> {
     let moved = moves(tree, tip)?;
     let record = |p: &str| of_record(p) || moved.iter().any(|(a, b)| a == p || b == p);
@@ -252,12 +248,11 @@ pub fn kept(tree: &Path, tip: &str, red: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-// Whether the unmerged Rust file `path` merges clean with its three sides in the one comment form (477 T587): each `///` and
-// `//!` read as `//`, as `make comment-form-fix` writes it (`l7r_gate_core::comment_form::plain`), and merged again by `git
-// merge-file`; clean, the merge is written and added, the form 477 T580's sweep left. A path not Rust, a side missing (a file one
-// side removed) or a conflict that stands in the one form is a stop as before. WHY: after T580 swept 2,905 files, a revert of a
-// change written before it stopped on each file whose doc lines the sweep rewrote beside the change's own, and stacking the sweep's
-// revert reached past the change's files (r554 for 485 T76: 2,917 files).
+// Merges the unmerged Rust file `path` again with its three sides in the one comment form, each `///` and `//!` read as `//`
+// (`l7r_gate_core::comment_form::plain`). Where that merges clean, the result is written and staged. Without this, the revert of a
+// change written in the old form stops on each file whose doc lines were rewritten since beside the change's own lines, and to revert
+// the commit that rewrote them would touch thousands of files. False, the file still unmerged, where it is no Rust file, where a side
+// lacks it, or where the conflict stands in the one form too.
 fn form_merged(tree: &Path, path: &str) -> Result<bool, String> {
     if std::path::Path::new(path)
         .extension()
@@ -290,7 +285,8 @@ fn form_merged(tree: &Path, path: &str) -> Result<bool, String> {
     Ok(true)
 }
 
-// One revert of the stack: applied (its record conflicts taken as the tip has them), or the paths that stop.
+// Makes one revert of the stack. Its conflicts in the record are taken as the tip has them, except in the files of `red`. The inner
+// error is the paths it stops on.
 pub fn one(
     tree: &Path,
     tip: &str,
@@ -320,27 +316,26 @@ pub fn one(
     Ok(if stops.is_empty() { Ok(()) } else { Err(stops) })
 }
 
-// Where a stack of reverts stopped: the later hand-in whose revert stopped (none, the failing change's), and the paths.
+// Where a stack of reverts stopped: the index of the later hand-in whose revert it was, None for the failing change's, and the paths.
 type Stop = (Option<usize>, Vec<String>);
 
-// A revert that cannot be made: the paths the change's own revert leaves unmerged - what its repair's tree holds, the handout's
-// keep reverting the change alone (477 T20) - and each stopping path with why it stops.
+// A revert that cannot be made: the paths that the change's own revert leaves unmerged, as they stand in its repair's tree, which
+// reverts that change alone; and each stopping path with why it stops.
 type Cannot = (Vec<String>, Vec<String>);
 
-// Why a revert was not made: it cannot be, or the change is already out of the branch (477 T467, [`Ejected::Settled`]: the revert that
-// took it out, where a message names it).
+// Why a revert was not made.
 enum Unmade {
     Cannot(Cannot),
-    // its stacked revert would reach past its change's own files ([`foreign`]'s words): fixed on top, nothing reverted (477 T587)
+    // Its revert would reach past the change's own files, each named by [`foreign`]. The red is fixed on top and nothing reverted.
     OnTop(Vec<String>),
     Settled(Option<String>),
 }
 
-// The revert made and its changes reverted with it (oldest first), or why it was not.
+// The revert commit, the changes reverted with the failing one (oldest first) and the ticks taken back, or why it was not made.
 type Made = Result<(String, Vec<String>, Untick), Unmade>;
 
-// The reverts of `change` and of `with` (chain indexes), newest first, made uncommitted on `tip`: none stopping, or the reverted
-// commit and the paths that stop.
+// Makes the reverts of `change` and of `with` (indexes into `later`) uncommitted on `tip`, newest first. The inner error is the one
+// that stopped.
 fn stack(
     tree: &Path,
     tip: &str,
@@ -360,8 +355,8 @@ fn stack(
     Ok(one(tree, tip, change, red)?.map_err(|stops| (None, stops)))
 }
 
-// The newest later hand-in, newer than the revert that stopped (`at`, none the failing change) and not yet taken, that changed a
-// stopping path - never a merge (D21: newest first, until it applies).
+// The newest later hand-in that changed one of the stopping `paths`, is not yet in `with` and is newer than the one whose revert
+// stopped (`at`, None for the failing change). A merge is never chosen.
 fn stops(
     tree: &Path,
     later: &[String],
@@ -381,14 +376,13 @@ fn stops(
     Ok(None)
 }
 
-// The paths the revert staged on `tip` that `change` itself never changed, each with why it stops (464 T77): an eject's revert
-// touches only its change's own files. lane-25's b0bee691b2 reverted T37 with 17 later hand-ins and so 90 files (3,441 lines) of
-// their work; a later hand-in reverted with it is allowed only where every file it changes is the change's own.
+// The paths that the revert staged on `tip` and that `change` itself never changed, each with why it stops. An eject's revert touches
+// only its change's own files. Without this check, a revert that takes later hand-ins with it can take back the work of many of them.
+// So a later hand-in may be reverted with the change only where every file it changes outside the record is one of the change's own;
+// the record has been put back before this is asked.
 //
-// Each is named against the stacked revert that brings it and the stop it was stacked for (`taken`: each later hand-in reverted
-// with it, and the stopping paths it touched) - 477 T20: lane-251's eject of 476 T56 worded T98's five files as ones "the revert of
-// 2575b63175 would touch", T98's revert stacked for T56's stop. [`touched`] reads each stacked hand-in without renames as this
-// diff does (476 T14); a path no stacked revert touches is worded against the change's own revert.
+// Each path is named with the stacked revert that brings it and the paths that one was stacked for (`taken` holds both), so that the
+// repair is not told that the change's own revert touches it.
 fn foreign(
     tree: &Path,
     tip: &str,
@@ -417,7 +411,7 @@ fn foreign(
                 ));
             }
         }
-        // a path no stacked revert touches is named against the change's own revert (477 T20)
+        // a path that no stacked revert touches is laid to the change's own revert
         let whose = if whose.is_empty() {
             format!("of {by}")
         } else {
@@ -428,8 +422,8 @@ fn foreign(
     Ok(out)
 }
 
-// The revert that took `change` out of `tip`'s chain (477 T467): the newest first-parent commit after it whose message names it - an
-// eject's (`eject: revert <feature> <tasks> (<short>)`) or git's own (`This reverts commit <sha>.`) - none where no message does.
+// The revert that took `change` out of `tip`'s chain: the newest first-parent commit after it whose message names it, an eject's
+// (`eject: revert <feature> <tasks> (<short>)`) or git's own (`This reverts commit <sha>.`). None where no message does.
 fn reverted_by(tree: &Path, tip: &str, change: &str) -> Result<Option<String>, String> {
     let range = format!("{change}..{tip}");
     let grep = format!("--grep={}", short(change));
@@ -440,8 +434,7 @@ fn reverted_by(tree: &Path, tip: &str, change: &str) -> Result<Option<String>, S
     Ok(lines(&out).into_iter().next())
 }
 
-// The revert made and committed on `tip`: the commit and the changes reverted with it (oldest first), or the paths that stop with
-// the revert's words (the tree back at `tip`).
+// Makes the revert and commits it on `tip`, or says why it was not made, with the tree back at `tip`.
 fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
     if git(tree, &["merge-base", "--is-ancestor", &e.change, tip])?.0 != 0 {
         return Err(format!(
@@ -457,8 +450,8 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
         &["rev-list", "--first-parent", "--reverse", &range],
     )?);
     let mut with: Vec<usize> = Vec::new();
-    // each later hand-in stacked, with the stopping paths it touched; and the paths the change's own revert stops on, the first
-    // stop's but the record
+    // `taken` is each later hand-in stacked, with the stopping paths it touched. `own` is the paths outside the record that the
+    // change's own revert stops on, which are those of the first stop.
     let mut taken: Vec<(String, Vec<String>)> = Vec::new();
     let mut own: Vec<String> = Vec::new();
     loop {
@@ -466,8 +459,8 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
             Ok(()) => break,
             Err((at, paths)) => {
                 if with.is_empty() {
-                    // the repair tree's keep reverts with no red (`one(.., &[])`), the record put back as the tip has it, so a
-                    // record file the red was placed on is never unmerged there (477 T23)
+                    // The repair's tree makes the revert with no red file named, and so has every record file put back as the
+                    // tip has it. A record file is therefore never unmerged there, even one the red was placed on.
                     own = paths.iter().filter(|p| !of_record(p)).cloned().collect();
                 }
                 if let Some(i) = stops(tree, &later, &with, at, &paths)? {
@@ -494,7 +487,7 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
     kept(tree, tip, &e.record_red)?;
     if git(tree, &["diff", "--cached", "--quiet", tip])?.0 == 0 {
         back_to(tree, tip)?;
-        // A CHANGE WITH CODE WHOSE REVERT STAGES NOTHING IS ALREADY OUT (477 T467): an earlier ejection reverted it - settled
+        // a change with code whose revert stages nothing was taken out by an earlier ejection
         if touched(tree, &e.change)?.iter().any(|p| !of_record(p)) {
             return Ok(Err(Unmade::Settled(reverted_by(tree, tip, &e.change)?)));
         }
@@ -508,7 +501,7 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
         back_to(tree, tip)?;
         return Ok(Err(Unmade::OnTop(other)));
     }
-    // the tick of a task ticked after the change taken back with its work (477 T354, [`untick`])
+    // a tick made in the change or after it is taken back with the work
     let undone = untick::untick(tree, tip, e).or_else(|why| back_to(tree, tip).and(Err(why)))?;
     with.sort_unstable();
     let withs: Vec<String> = with.iter().map(|i| later[*i].clone()).collect();
@@ -533,8 +526,8 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
     Ok(Ok((to, withs, undone)))
 }
 
-// The revert commit's message: what it reverts, the record kept, the hand-ins reverted with it (`named`, short) and the ticks taken
-// back (`undone`).
+// The message of the revert commit: what it reverts, that the record is kept, the hand-ins reverted with it (`named`) and the ticks
+// taken back (`undone`).
 fn message(e: &Ejection, tip: &str, named: &[String], undone: &Untick) -> String {
     let mut msg = format!(
         "eject: revert {} {} ({}) of snapshot {} - {}\n\nThe record (specs/, {LEDGER}) kept as {} has it",
@@ -573,7 +566,7 @@ fn message(e: &Ejection, tip: &str, named: &[String], undone: &Untick) -> String
     msg
 }
 
-// The hand-in refs naming `sha`: its done refs and its task branches (463 T154, `task_refs`).
+// The refs that keep the hand-in `sha`: its done refs and its task branches.
 fn done_refs(tree: &Path, sha: &str) -> Result<Vec<String>, String> {
     Ok(lines(&must(
         tree,
@@ -588,14 +581,14 @@ fn done_refs(tree: &Path, sha: &str) -> Result<Vec<String>, String> {
     )?))
 }
 
-// The commit `e`'s branch names, or that it names none.
+// The commit that `e`'s branch names, or an error where it names none.
 fn branch_tip(tree: &Path, e: &Ejection) -> Result<String, String> {
     branches::tip(tree, &e.branch)?.ok_or_else(|| format!("{} names no commit", e.branch))
 }
 
-// What a carry back's apply came to: verified (none), the paths that stop it (a conflict, or an end that did not verify), or why it
-// was refused. Its own function so the end that does not verify is asked by its answer handed in: no `-n` pick in a scratch
-// repository reaches it (as `hand_in::integrate::of`).
+// What the apply of a carry back came to: None where it is verified, else the paths that stop it, by a conflict or by an end that did
+// not verify. It is a function of its own so that a test can hand it the end that did not verify, which no pick in a scratch
+// repository reaches.
 fn stopped(applied: Applied) -> Result<Option<Vec<String>>, String> {
     match applied {
         Applied::Verified { .. } => Ok(None),
@@ -605,8 +598,9 @@ fn stopped(applied: Applied) -> Result<Option<Vec<String>>, String> {
     }
 }
 
-// One change reverted with the failing one carried back onto the branch's tip (the module's doc). `under` is the keys its `eject`
-// line shares with the failing change's: the `repair` it is laid back by, or null and the `arbiter` trigger that holds both.
+// Carries one change that was reverted with the failing one back onto the branch's tip (see the top of this file). `under` holds the
+// keys that its `eject` line shares with the failing change's: the `repair` that lays both back, or a null `repair` and the `arbiter`
+// trigger that holds both.
 fn carried_back(
     tree: &Path,
     common: &Path,
@@ -665,8 +659,8 @@ fn carried_back(
     ))
 }
 
-// The revert that could not be made, filed (D21 step 5): its units the paths its repair's tree holds unmerged (`unmerged`, which
-// the brief lists as in conflict, 477 T20), its attempt each stopping path with why.
+// Files the `integrate` entry of a revert that could not be made. Its units are the paths its repair's tree holds unmerged, which the
+// repair's brief lists as in conflict. Its attempt is the stopping paths with why, as [`stop_list`] words them.
 fn cannot(
     common: &Path,
     now: &str,
@@ -701,18 +695,16 @@ fn cannot(
     Ok(Ejected::Cannot { repair, stops })
 }
 
-// A revert whose stack would reach past its change's own files, filed as a fix on top (477 T587): nothing reverted, ONE `integrate`
-// entry `why` [`WHY_ON_TOP`] - its units the red's, its attempt the red's output and the files the revert would have touched - handed
-// out at `staging`'s tip as develop's own red is; its `eject` line ejects nothing (`why` `revert`, as [`cannot`]'s). WHY: after 477
-// T580's comment sweep the stacked revert of r554 (485 T76) would have touched 2,917 files, and check-2824/2825 on 485 T82 stood
-// stuck the same way (ask:tier-485-T82-stuck).
+// Files a red as a fix on top of the branch, with nothing reverted, because of `cause`: the revert would reach past its change's own
+// files, or `develop` holds the change. The one `integrate` entry has `why` [`WHY_ON_TOP`], the red's units, and as its attempt the
+// red's output with `stops`. Its repair starts at `staging`'s tip. The `eject` line has the `why` that is given.
 fn on_top(
     common: &Path,
     now: &str,
     e: &Ejection,
     (cause, why, stops): (&str, &str, Vec<String>),
 ) -> Result<Ejected, String> {
-    // a change the tripwire HOLDS (461 T180) is held for the round arbiter here too, nothing reverted and no repair filed (477 T644)
+    // a change that the tripwire holds is held here too, and no repair is filed for it
     if let Some(trigger) = &e.hold {
         write::append(
             common,
@@ -756,20 +748,19 @@ fn on_top(
     Ok(Ejected::Cannot { repair, stops })
 }
 
-// The stops an entry's attempt names before "(+k more, every one in <file>)" (a GUESS knob: one stop with its why runs to some 250
-// characters, and the brief's block keeps under the prefix guard's 2,000).
+// How many stops an entry's attempt names before "(+k more, every one in <file>)". One stop with its why can run to some 250
+// characters, and a repair's brief must stay under the 2,000 that the prefix guard allows.
 // PROCESS: GUESS
 const STOPS_NAMED: usize = 2;
 
-// A revert's stops as its entry's attempt names them (477 T187; the round arbiter's ruling ask:r376-t24-unrevertable): every one
-// where [`STOPS_NAMED`] or fewer, else the first of them, how many more and the file in the lane's directory that holds them all,
-// one a line (`l7r-lane/reverts/<batch>-<change>.txt`). WHY: lane-325's revert of 484 T24 stopped on 229 paths, its attempt ran to
-// 60,143 characters, and the brief of its repair r376 printed a 60,449-character REPAIR line that no dispatch could carry. The
-// lane's own line of the revert says them so too (477 T586: check-2820's named every one, 876,457 bytes).
+// A revert's stops as its entry's attempt and the lane's own line name them. [`STOPS_NAMED`] or fewer are all given. Of more, the
+// first are given, then how many more there are and the file in the lane's directory that holds every one, one a line
+// (`l7r-lane/reverts/<batch>-<change>.txt`). A revert can stop on hundreds of paths, and a brief that named them all would be too long
+// to dispatch.
 //
 // # Errors
 //
-// The file of them all that cannot be written.
+// The file of all the stops cannot be written.
 pub fn stop_list(common: &Path, e: &Ejection, stops: &[String]) -> Result<String, String> {
     if stops.len() <= STOPS_NAMED {
         return Ok(stops.join("; "));
@@ -787,17 +778,16 @@ pub fn stop_list(common: &Path, e: &Ejection, stops: &[String]) -> Result<String
     ))
 }
 
-// `e`'s change ejected from its branch by a revert, in the clean tool-owned tree `tree`, at `now` (the module's doc). The tree is
-// left detached at the branch's tip.
+// Ejects `e`'s change from its branch by a revert, in the clean tool-owned tree `tree`, at the time `now` (see the top of this file).
+// The tree is left detached at a tip of the branch, or as it was where `develop` holds the change.
 //
 // # Errors
 //
-// A tree that is not clean, a branch that names nothing, a change not on its chain or holding nothing outside the record (one with code already reverted is
-// [`Ejected::Settled`]), a revert
-// whose end did not verify, the swap lost [`TAKE_TRIES`] times, or the log or the repairs' file unwritable - each a line saying
-// which.
+// In one line: a tree that is not clean, a branch that names nothing, a change that is not on the branch's chain or changes nothing
+// outside the record, a revert that would leave a moved record file at neither of its paths, a revert whose end did not verify, a
+// carry back that is refused, a swap lost [`TAKE_TRIES`] times, or a log or repairs' file that cannot be written.
 pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
-    // the git common directory by the layout resolver, from the files (463 T047): the tree's `.git` is a FILE in every worktree
+    // the layout resolver finds the common directory, since the `.git` of a worktree is a file
     let common = l7r_base::layout::common_dir(tree)
         .ok_or_else(|| format!("{} is no git tree", tree.display()))?;
     let stops = refusals(tree)?;
@@ -809,7 +799,7 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
             [stops, lines(&dirty)].concat().join("; ")
         ));
     }
-    // the change leaves its batch all the same, so its `eject` line keeps the red's `why`, a pin of the tripwire (461 T18)
+    // the change leaves its batch all the same, so its `eject` line keeps the red's `why`, by which the tripwire counts it
     if let Some((cause, stops)) = develop_holds(tree, e)? {
         return on_top(&common, now, e, (cause, &e.why, stops));
     }
@@ -847,10 +837,9 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
     recorded(tree, &common, now, e, revert, &withs, undone)
 }
 
-// The tasks of `e` whose boxes the record of `rev` (the tip the revert was made on) holds ticked (477 T264): a box ticks
-// at its promotion onto develop (477 T198), so an eject after it leaves the tick standing over reverted work - named on the `eject`
-// line and its repair entry's `ticked`, which `l7r_queue`'s repair queue reads as no answer (477 T241, ticked at 9c4bc70f34,
-// reverted by 026e6863aa with nothing open).
+// The tasks of `e` whose boxes the record at `rev`, the tip that the revert was made on, holds ticked. Their ticks would stand over
+// reverted work, so the `eject` line and the repair entry name them as `ticked`, by which the repair queue knows not to take those
+// ticks for an answer to the repair.
 fn ticked_at(tree: &Path, rev: &str, e: &Ejection) -> Vec<String> {
     let mut texts = l7r_records::features::tasks::TextsAt::new(tree, rev);
     e.tasks
@@ -863,7 +852,7 @@ fn ticked_at(tree: &Path, rev: &str, e: &Ejection) -> Vec<String> {
         .collect()
 }
 
-// The test seam between a commit and its swap: a second writer moving the branch first.
+// A test's way in between a commit and its swap, to have a second writer move the branch first.
 #[cfg(test)]
 thread_local! {
     static BETWEEN: std::cell::RefCell<Option<Box<dyn Fn()>>> = const { std::cell::RefCell::new(None) };
@@ -888,8 +877,8 @@ mod untick;
 #[cfg(test)]
 mod tests;
 
-// Task `task` of an ejection of `feature` (a bare id, or `<key>:<id>` of another) as `texts`' rev holds it now: where that rev's task
-// map moved it (489 T27, plan D10 (b)), else as written - its feature key and id.
+// The feature key and id that `task` has now, `task` being an id of `feature` or `<key>:<id>` of another: where the task map at the
+// rev of `texts` moved it, its new place, else as it is written.
 pub(super) fn task_now(
     texts: &mut l7r_records::features::tasks::TextsAt,
     feature: &str,

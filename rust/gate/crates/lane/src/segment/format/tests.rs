@@ -1,5 +1,5 @@
-// 499 T44, 502 T02: the line's template - its fields filled, its ifs and its arithmetic, its free layout, a file that does not read
-// giving way to the last that did, and a draft's errors named.
+// The line's template: its fields filled, its ifs and its arithmetic, its free layout, a file that does not read giving way to
+// the last that did, and a draft's errors named.
 
 use std::path::Path;
 
@@ -49,7 +49,7 @@ fn a_field_with_nothing_to_say_is_false_and_reckons_as_nothing() {
         assert_eq!(said(&test, &f), "none", "{name}");
     }
     assert_eq!(said("{{ queued - 1 }}", &f), "-1");
-    // 501 T02: a name newer than the build reads as nothing, no error
+    // a name newer than the build reads as nothing, with no error
     assert_eq!(
         said(
             "{{ builders }}{% if newer %} + {{ newer }}fix{% endif %}{{ newer }}",

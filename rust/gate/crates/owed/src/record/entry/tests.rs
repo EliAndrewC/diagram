@@ -1,6 +1,6 @@
-// The entry-drift report on a scratch record (feature 449 T149; the lines and words `entry_owed.py`'s). FR-008's tenth of a second a
-// test: the fixture holds four kinds' files, not the registry's 160, built once a test binary and copied; the report is handed those
-// four kinds as its registries (`owed_from`'s `load`), and the two tests of the real loading write the other files uncommitted.
+// The entry-drift report on a scratch record. To keep each test short, the fixture holds four kinds' files and not the whole registry's,
+// built once a test binary and copied, and the report is handed those four kinds as its registries (`owed_from`'s `load`). Of the tests of
+// the real loading, one writes every kind's file and the others rely on its failing for want of them.
 
 use std::path::Path;
 
@@ -11,7 +11,7 @@ use l7r_gate_registry::kinds::{Registry, HAMLET_REGISTRY, SHEET_REGISTRY};
 
 const Q: &str = "research/questions";
 
-// The fixture's kinds: three of the hamlet vocabulary and one of the building-map kinds, the key both registries hold.
+// The fixture's kinds: three of the hamlet's and one of the building maps', whose key both registries hold.
 const HAMLET: [&str; 3] = ["alder", "barley", "byre"];
 const SHEET: [&str; 1] = ["well"];
 
@@ -52,15 +52,14 @@ fn few(root: &Path) -> Result<Loaded, Fail> {
     ])
 }
 
-// The repository every test starts from, built once a test binary (FR-006's fixture built once) in the directory the test runner
-// removes whole when the crate's run ends (`beside_binary`): the four kinds written from questions 0001, 0005 and 0006, committed once
-// and set as its own origin/main.
+// The repository every test starts from, built once a test binary, in the directory the test runner removes whole when the crate's run ends
+// (`beside_binary`): the four kinds written from questions 0001, 0005 and 0006, committed once and set as its own origin/main.
 fn template() -> &'static Path {
     static DIR: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
     DIR.get_or_init(|| {
         let root = l7r_base::tempdir::beside_binary("owed-entry-template");
         git(&root, &["init", "-q"]);
-        // the committer named in the config file itself: two `git config` processes fewer
+        // The committer is written into the config file itself, which spares two `git config` processes.
         let config = root.join(".git/config");
         let text = std::fs::read_to_string(&config).unwrap();
         std::fs::write(&config, text + "[user]\n\temail = t@t\n\tname = t\n").unwrap();
@@ -168,7 +167,7 @@ fn a_kind_is_named_when_its_section_s_findings_moved_and_its_prose_did_not() {
 
 #[test]
 fn a_registry_that_does_not_load_fails_the_report() {
-    // the real loading: the fixture holds four of the 160 kinds' files, so the import the Python made fails
+    // The real loading fails here, since the fixture holds only four kinds' files.
     let root = repo("entry-broken");
     move_findings(&root);
     assert!(owed(&root).is_err());
@@ -331,12 +330,12 @@ fn the_command_line_s_refusals() {
     let root = repo("entry-cli-broken");
     move_findings(&root);
     let failed = cli(&args(&["--root", &root.to_string_lossy(), "--why"]));
-    // the small fixture has no sibling table: the hamlet registry's first refusal, as the Python's import raised it
+    // The small fixture has no sibling table, which is the first thing the hamlet registry refuses.
     assert!(failed.code == 1 && failed.stderr.starts_with("OSError: "));
 }
 
-// 461 T42: at a hand-in the entries owed are read against the base it names, the work uncommitted on it - not another task's staged
-// batch below the base, whose moved findings the merge base with origin/main owed too.
+// At a hand-in the entries owed are read against the base it names, for the work uncommitted on it. The merge base with origin/main would
+// owe the moved findings of another task's staged batch below that base too.
 #[test]
 fn at_a_hand_in_the_entries_owed_are_the_work_s() {
     let root = repo("entry-hand-in");

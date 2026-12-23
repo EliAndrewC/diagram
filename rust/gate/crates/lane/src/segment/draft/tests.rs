@@ -1,4 +1,4 @@
-// 502 T02: `make status-line [DRAFT=<file>]` prints the line a draft would give now and names its errors, changing nothing.
+// `make status-line [DRAFT=<file>]` prints the line a draft would give now and names its errors, changing nothing.
 
 use l7r_gate_core::ci::fixtures::{put, repo, scratch};
 

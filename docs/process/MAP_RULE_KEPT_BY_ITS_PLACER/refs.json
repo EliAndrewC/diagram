@@ -1,0 +1,57 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "same test. <!-- PROCESS: MAP_RULE_KEPT_BY_ITS_PLACER.rule_named_in_plan -->"
+    }
+  ],
+  "named_by": [
+    ".tooling/templates/plan-template.md",
+    "docs/guidance/engine/gate.md",
+    "docs/guidance/research/research-doctrine/part-4.md",
+    "docs/process/map-work-checklist.md",
+    "l7r/diagram/CLAUDE.md",
+    "rust/phases/src/driver/check.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/CLAUDE.md",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-10-25.md"
+    },
+    {
+      "file": "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/ident.json",
+      "name": ".tooling/templates/plan-template.md"
+    },
+    {
+      "file": "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/ident.json",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/ident.json",
+      "name": "rust/phases/src/driver/check.rs"
+    },
+    {
+      "file": "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/ident.json",
+      "name": "rust/phases/src/driver/check/tests.rs"
+    },
+    {
+      "file": "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/measurements/results/2026-12-23T18-22-17Z/commands.txt",
+      "name": "rust/phases/src"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "MAP_RULE_KEPT_BY_ITS_PLACER.rule_named_in_plan"
+    },
+    {
+      "file": "rust/phases/src/driver/check.rs",
+      "rule": "MAP_RULE_KEPT_BY_ITS_PLACER.check_outside_the_run"
+    }
+  ]
+}

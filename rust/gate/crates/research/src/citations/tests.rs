@@ -1,5 +1,5 @@
-// The works a question cites and what kind of note each is (feature 449 T148): `expected.json` holds HEAD's `citations.py` on the same
-// bodies (the T148 scratch's `pycite.py`); the works block is pinned through the site's cases (`record/site/cases.json`).
+// `expected.json` holds the answers a separate Python implementation gave for its note bodies; the works block is pinned through the site's
+// cases (`record/site/cases.json`).
 
 use std::collections::BTreeSet;
 
@@ -35,8 +35,8 @@ fn the_keys_in_order_of_first_citation() {
     assert_eq!(cited_keys(bodies), ["b", "a"]);
 }
 
-// The record's own absence forms (496 T26): a word on the pass or a second date before the colon, a key or link named in the search's
-// comment alone; a search that says nothing of what was tried stays of no form.
+// The record's own forms of an absence note: a word on the pass or a second date before the colon, a key or link named in the search's
+// comment alone. A search that does not say what was tried stays of no form.
 #[test]
 fn an_absence_note_s_search_may_name_its_pass_and_its_keys() {
     let canon = BTreeSet::new();

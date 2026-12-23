@@ -1,11 +1,10 @@
-// CASE: A TASK NAMED BY ITS OLD REFERENCE AFTER A MOVE (489 T36; spec SC-002, FR-004 to FR-006; T27's readers end to end): feature
-// 900 closed by the real `make task-move` (`task_move::cli`) into its successor 901 and its directory removed, as SC-003's clone
-// removes 477's and 485's. Its T01, named `F=900 T=T01` throughout as a brief written before the move names it, is started, handed
-// in, promoted, landed and pushed by the make targets' own functions, each given its arguments as the binary gives them - read
-// through the task map (`features::moved::resolve_args`, the binary's `moved_args.rs`). At review-tier `builder` its CLEAR plan
-// review, carried by the move under the new section's digest, is found by the hand-in's tick and by the push's plan gate (`plan
-// push`, asked in process), and the review's pass, logged before the move under the old slug, is the hand-in's own row by the
-// ledger's `left.rs` reader - so the push's `ledger-owed --refuse` finds nothing owed.
+// A TASK NAMED BY ITS OLD REFERENCE AFTER A MOVE: feature 900 closed by the real `make task-move` (`task_move::cli`) into its successor 901
+// and its directory removed. Its T01, named `F=900 T=T01` throughout as a brief written before the move names it, is started, handed in,
+// promoted, landed and pushed by the make targets' own functions, each given its arguments as the binary gives them - read through the task
+// map (`features::moved::resolve_args`, the binary's `moved_args.rs`). At review-tier `builder` its CLEAR plan review, carried by the move
+// under the new section's digest, is found by the hand-in's tick and by the push's plan gate (`plan push`, asked in process), and the
+// review's pass, logged before the move under the old slug, is the hand-in's own row by the ledger's `left.rs` reader - so the push's
+// `ledger-owed --refuse` finds nothing owed.
 
 use std::path::Path;
 
@@ -32,9 +31,9 @@ const PLAN: &str = "# Plan - feature 900, the flow test's feature\n\n## Task sec
 const SUBJECT: &str =
     "MODE 4: PLAN REVIEW of one task's section - feature 900-flow, task T01 (the flow's first task)";
 
-// `make task-move F=900 TO=901` filed onto `staging` as `make file-staged` files it, 900's directory then removed where `removed`
-// (SC-003's clone; kept, it is T07's own push, its old boxes ticked `Withdrawn`); the pool tree brought to that tip. Returns 900
-// T01's new (feature, task) and the commit before the move.
+// `make task-move F=900 TO=901` filed onto `staging` as `make file-staged` files it, 900's directory then removed where `removed` (kept,
+// its old boxes stand ticked `Withdrawn`, as the move's own push has them); the pool tree brought to that tip. Returns 900 T01's new
+// (feature, task) and the commit before the move.
 fn moved_onto_staging(w: &World, removed: bool) -> (String, String, String) {
     let by = l7r_lane::tiers::By {
         why: "the flow test asks the plan review",
@@ -170,8 +169,8 @@ fn by_its_old_reference(tag: &str, removed: bool) {
     );
     // the plan review's ledger row carried by the hand-in: the old slug's pass read as this task's own
     let ledger = w.ledger_at(&tip);
-    // as the plan review's own row, its record found where the move carried it (`rows.rs`'s `Records`), and naming the task where it
-    // stands now, with its kind (489 T88, `rows.rs`'s `plan_place`)
+    // as the plan review's own row, its record found where the move carried it (`rows.rs`'s `Records`), and naming the task where it stands
+    // now, with its kind (`rows.rs`'s `plan_place`)
     let named = format!("feature 901-flow-2, task {task} (901 {task}, mechanism/tooling)");
     let row = ledger.lines().find(|l| l.contains(&named));
     let recorded = "the plan-verdict record (make plan-verdict)";
@@ -201,8 +200,8 @@ fn a_moved_task_named_by_its_old_reference_is_started_handed_in_landed_and_pushe
     by_its_old_reference("flow-moved", true);
 }
 
-// The move's own push (T07's): 900's directory kept with its boxes ticked `Withdrawn ...: moved to 901 T<n>` and its T01 section
-// still in its plan.md, which the push's plan gate answers for in 901, never in 900 (T27's `push_held`).
+// The move's own push: 900's directory kept with its boxes ticked `Withdrawn ...: moved to 901 T<n>` and its T01 section still in its
+// plan.md, which the push's plan gate answers for in 901, never in 900.
 #[test]
 fn the_same_with_the_closing_feature_s_directory_kept() {
     by_its_old_reference("flow-moved-kept", false);

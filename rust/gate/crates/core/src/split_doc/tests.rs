@@ -1,4 +1,4 @@
-// A document split within the bar reads back whole byte for byte, wherever its cuts fall (484 T36).
+// A document split within the bar reads back whole, byte for byte, wherever its cuts fall.
 
 use std::collections::HashMap;
 
@@ -16,7 +16,7 @@ fn document() -> String {
         t.push_str(&para(i));
     }
     t.push_str("### Gates\n\nGates [g](building-programs.md).\n\n## Checklist\n\n");
-    // a run of one-line comments with no blank line, over the budget: cut where a line starts free
+    // a run of one-line comments with no blank line, over the budget: cut between two of its lines
     t.push_str(
         &"<!-- Research: c - CONVENTION, a claim of some length to fill the line out -->\n"
             .repeat(300),
@@ -114,7 +114,7 @@ fn a_part_path_and_its_head() {
     }
 }
 
-// Each file's kept lines are the whole's lines its spans name, its others (the parts list, a part's header) none of them (484 T44).
+// Each file's kept lines are the whole's lines that its spans name; its others (the parts list, a part's header) are none of them.
 #[test]
 fn each_file_s_lines_fall_where_the_whole_holds_them() {
     let text = document();

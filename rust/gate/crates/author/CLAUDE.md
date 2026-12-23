@@ -1,7 +1,7 @@
 # `rust/gate/crates/author/` - the authoring tools
 
 Commands of `l7r-gate`, one module a tool.
-Paths are under `src/`. What each crate builds on is `rust/gate/CLAUDE.md`'s table; how a module works and why is its head comment.
+Paths are under `src/`.
 
 | file | look here when |
 |---|---|

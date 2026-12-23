@@ -1,6 +1,8 @@
 // PROCESS: `RECORD_CHECKS_OWED_BY_WORDS`
 //
-// Which record checks this delta owes, and which are still unanswered (from `record_owed.py`, feature 449 T87): the one scripted answer, read against the merge base and the working tree or between two revisions. `make record-owed`, the push's record gate and the check bundles ask it; `answers.rs` is its record of what was answered.
+// Which record checks a delta owes, and which are still unanswered: the one scripted answer, read against the merge base and the working
+// tree or between two revisions. `make record-owed`, the push's record gate and the check bundles ask it; `answers.rs` keeps the record of
+// what was answered.
 
 pub mod answers;
 pub mod at_develop;
@@ -44,7 +46,7 @@ fn usage(line: &str) -> Reply {
     }
 }
 
-// The merge base of HEAD with origin/main, else HEAD; at a hand-in, the base it names (`l7r_gate_core::delta_base`, 461 T34).
+// The merge base of HEAD with origin/main, else HEAD; at a hand-in, the base it names (`l7r_gate_core::delta_base`).
 #[must_use]
 pub fn merge_base(root: &Path) -> String {
     l7r_gate_core::delta_base::named(root).unwrap_or_else(|| own_merge_base(root))
@@ -65,7 +67,7 @@ fn own_merge_base(root: &Path) -> String {
         .to_owned()
 }
 
-// The write-ups that differ between `base` and `head` (None: the working tree, untracked files included).
+// The file names of the write-ups that differ between `base` and `head` (None: the working tree, untracked files included).
 fn changed_sources(
     delta: &mut Delta,
     base: &str,
@@ -98,7 +100,8 @@ fn html_files(dir: &Path) -> Vec<String> {
         .collect()
 }
 
-// The record at `rev` (None: the working tree), read with one listing and one batch; of the write-ups, only those named in `sources` (None: all).
+// The record at `rev` (None: the working tree), a revision read with one listing and one batch; of the write-ups, only those named in
+// `sources` (None: all).
 //
 // # Errors
 //
@@ -133,7 +136,7 @@ pub fn read_questions(
     read_at_in(&mut Delta::new(root), rev, Some(&none), Some(questions))
 }
 
-// Whether `name`, a question file's own, is one of the asked questions' (None: every file is).
+// Whether the question file `name` belongs to one of `questions` (None: every file does).
 fn asked_for(name: &str, questions: Option<&HashSet<String>>) -> bool {
     questions.is_none_or(|qs| units::question_file(name).is_some_and(|(q, _)| qs.contains(&q)))
 }
@@ -234,10 +237,9 @@ fn translation_units(rows: Vec<translation::Row>, now: &Record) -> Vec<Unit> {
     found.iter().map(|(_, u)| u.clone()).collect()
 }
 
-// What the entry-drift report reads (`entry.rs`, `entry_owed.py` ported by feature 449 T149): the record's question pages, the registry's
-// modal files and sibling table under `l7r/diagram/interactive/`, and the gate's own sources and wrapper, which build the binary that
-// answers it. A change to any of them starts it (the T065 clause, `ask:449-T87-entry-owed`); the Python's own scripts and doors, which
-// it read before the port, left with it.
+// What the entry-drift report (`entry.rs`) reads: the record's question pages, the registry's modal files and sibling table under
+// `l7r/diagram/interactive/`, and the gate's own sources and wrapper, which build the binary that answers it. A change to any of them
+// starts the report.
 pub(crate) const ENTRY_READS: [&str; 4] = [
     "l7r/diagram/interactive/",
     "research/",
@@ -245,8 +247,8 @@ pub(crate) const ENTRY_READS: [&str; 4] = [
     "rust/gate/",
 ];
 
-// Whether the entry-drift report must run for this delta: the family is asked, and a file it reads changed against the base, untracked
-// files included, or the tree holds no modal files - the tree with no engine, where the Python's import failed and the run with it.
+// Whether the entry-drift report must run for this delta: a file it reads changed against the base, untracked files included, or the tree
+// holds no modal files, a tree without the engine, whose report then fails and says so.
 fn entry_drift_owed(delta: &mut Delta) -> Result<bool, Fail> {
     let base = delta.entry_base();
     if base.is_empty() {
@@ -257,7 +259,7 @@ fn entry_drift_owed(delta: &mut Delta) -> Result<bool, Fail> {
     Ok(moved || !delta.root().join(modals::MODALS).is_dir())
 }
 
-// The report's lines, each a key and the pages its findings moved on.
+// The report's lines, each a key and the pages on which its findings moved; an error where the tree holds no modal files.
 fn entry_report(delta: &mut Delta) -> Result<Vec<String>, Fail> {
     let root = delta.root();
     if !root.join(modals::MODALS).is_dir() {
@@ -270,16 +272,15 @@ fn entry_report(delta: &mut Delta) -> Result<Vec<String>, Fail> {
     entry_lines(delta)
 }
 
-// The entry-drift report's lines, in process (feature 449 T149).
+// The entry-drift report's lines.
 #[cfg(not(any(test, feature = "testkit")))]
 fn entry_lines(delta: &mut Delta) -> Result<Vec<String>, Fail> {
     super::entry::owed_in(delta)
 }
 
-// The tests' seam, as the stub of `entry_owed.py` was before the port (this crate's tests, and those of the crates above it through the
-// `testkit` feature, whose scratch records hold a few modals and not the whole registry): a scratch record names its lines in
-// `entry-lines.json`, or asks for the real report with `entry-real`; else none. The report itself is `entry.rs`'s, tested there on a
-// tree holding every kind.
+// The report as the tests see it, those of this crate and, through the `testkit` feature, of the crates above it: their scratch records
+// hold a few modals and not the whole registry, on which the real report would fail. A scratch record names its lines in
+// `entry-lines.json`, or asks for the real report with a file `entry-real`; else there are none. `entry.rs` tests the report itself.
 #[cfg(any(test, feature = "testkit"))]
 fn entry_lines(delta: &mut Delta) -> Result<Vec<String>, Fail> {
     if delta.root().join("entry-real").exists() {
@@ -329,7 +330,8 @@ fn entry_units_of(root: &Path, now: &Record, lines: Vec<String>) -> Result<Vec<U
     Ok(out)
 }
 
-// Every owed unit, against the merge base and the working tree, or between two revisions; `families` and, for the pop-ups, `uid` scope it.
+// Every owed unit, against the merge base and the working tree, or between two revisions; `families` limits it, and `uid` limits the
+// pop-ups' units to one pop-up.
 //
 // # Errors
 //
@@ -344,9 +346,9 @@ pub fn units(
     units_in(&mut Delta::new(root), base, head, families, uid)
 }
 
-// Reads every file at `base` the asked families will read of it, by one `git cat-file --batch` for those the delta names
-// and the working tree for the rest ([`Delta::fetch`]): the record's pages and touched write-ups, translation's question
-// pages where its base is this one, the pop-ups' files.
+// Reads at once every file the asked families will read at `base` ([`Delta::fetch`]: the working tree for the unchanged ones, one batch of
+// git for the rest): the record's pages and touched write-ups, translation's question pages where its base is this one, and the pop-ups'
+// files.
 fn prefetch(
     delta: &mut Delta,
     base: &str,
@@ -367,9 +369,9 @@ fn prefetch(
     delta.fetch(base, &names);
 }
 
-// The questions `head` (None: the working tree) may hold otherwise than `base`: each with a file the diff names, git does not
-// compare or does not track, and each whose page bears such a file's slug, a renumbered page being judged against its old number's.
-// None where git could not say, so every question is read. Where the caller asks of `asked` alone, those are taken for the touched.
+// The questions `head` (None: the working tree) may hold otherwise than `base`: each with a file that the diff names, or that git does not
+// compare or does not track, and each whose page bears the slug of such a file, since a renumbered page is judged against its old
+// number's. Of `asked`, where it is given, only those count as touched. None where git could not say, so every question is read.
 fn touched_questions(
     delta: &mut Delta,
     base: &str,
@@ -443,12 +445,12 @@ fn record_units(
     Ok(units::owed_against(now, &was, &base_index(delta, base)))
 }
 
-// The questions the base's index reads of git at once.
+// How many questions the base's index reads of git at once, which bounds the texts held in memory.
 // PROCESS: GUESS
 const AT_ONCE: usize = 50;
 
-// The words of the whole record at `base`, as marks: a question whose files all stand unmoved is read off the working tree, a file at
-// a time, and the moved ones (every one, where git could not say) of git, [`AT_ONCE`] at a time, none kept.
+// The words of the whole record at `base`, as marks. A question whose files all stand unmoved is read off the working tree, a file at a
+// time. The moved ones (every one, where git could not say) are read of git, [`AT_ONCE`] at a time, and no text is kept.
 fn base_index(delta: &mut Delta, base: &str) -> units::Index {
     let moved = delta.moved(base, None);
     let moved: Option<HashSet<String>> = moved.map(|paths| {
@@ -492,8 +494,8 @@ fn base_index(delta: &mut Delta, base: &str) -> units::Index {
     ix
 }
 
-// The units of the `families` that bear on the questions `asked`, with whatever others those families add; no write-up is read. For a
-// caller of one question's units, where a long-lived branch touches most of the record (504's tree owed 5,086 units, 2026-12-23).
+// The units of the `families` that bear on the questions `asked`, with whatever others those families add; no write-up is read. It is for
+// a caller that wants one question's units, since a long-lived branch can touch most of the record and owe thousands of units.
 //
 // # Errors
 //
@@ -561,7 +563,7 @@ fn units_of(
         let asked = (has("record"), has("translation"), has("modal"));
         prefetch(delta, &base, (touched.as_ref(), only.as_ref()), asked);
     }
-    // the translation's and the entry-drift's units are fingerprinted on their questions' words, touched by this delta or not
+    // The translation's and the entry-drift's units are fingerprinted on their questions' words, whether this delta touched them or not.
     let rows = if head.is_none() && has("translation") {
         translation::owed_in(delta)?
     } else {
@@ -601,8 +603,8 @@ fn units_of(
     Ok(out)
 }
 
-// `{slug: fingerprint}` of the record and translation units as they stood at `rev` (477 T534: a unit unedited since its ruling holds
-// the same fingerprint now): the record family's owed against the merge base at `rev`'s text, the translation pairs owed now
+// `{slug: fingerprint}` of the record and translation units as they stood at `rev`: a unit nobody has edited since holds the same
+// fingerprint now. The record family's are those owed against the merge base at `rev`'s text; the translation pairs are those owed now,
 // fingerprinted on `rev`'s record. A unit absent here changed since `rev` or was owed only after it.
 //
 // # Errors
@@ -621,8 +623,8 @@ pub fn fingerprints_at(delta: &mut Delta, rev: &str) -> Result<HashMap<String, S
     Ok(out.into_iter().map(|u| (u.slug, u.fingerprint)).collect())
 }
 
-// The modal class(es) whose `key` is this one (the map's Well and the sheet's), as `make check-bundle KIND=` takes them: the registry's
-// kinds (feature 449 T149), in the order the lexing of `classes/*.py` then `compound_kinds/*.py` met them, `module.Class` where two match.
+// The modal class or classes whose key is this one, as `make check-bundle KIND=` takes them: a hamlet's kind and a building map's may
+// share a key, as the two `well`s do, and are then told apart as `module.Class`.
 fn modal_classes(key: &str) -> Vec<String> {
     let hits: Vec<(&str, &str)> = l7r_gate_registry::kinds::REGISTRIES
         .iter()
@@ -642,12 +644,12 @@ fn modal_classes(key: &str) -> Vec<String> {
         .collect()
 }
 
-// Owed only by a moved page and not yet marked touched at its fingerprint.
+// Whether a unit is owed only by a moved page and the triage has not yet sent it on at its fingerprint.
 fn triage_first(u: &Unit, triaged: &HashMap<String, String>) -> bool {
     u.occasion.starts_with("a page its ") && triaged.get(&u.slug) != Some(&u.fingerprint)
 }
 
-// What builds the bundle for a unit.
+// The command that builds the bundle for a unit, with the one that records its answer where that needs saying.
 fn command(u: &Unit, now: &Record, triaged: &HashMap<String, String>) -> String {
     let (q, check) = (question(u.subject()), u.check());
     if check == "source-applicability" {
@@ -712,7 +714,8 @@ fn command(u: &Unit, now: &Record, triaged: &HashMap<String, String>) -> String 
     format!("make check-bundle Q={q} FOR={check}")
 }
 
-// {pop-up agent: [kinds]} for each agent two or more unanswered pop-ups owe; a pop-up owed only by a moved page goes to `make modal-triage` first.
+// The pop-ups each agent can judge in one bundle, for each agent that two or more unanswered pop-ups owe. A pop-up owed only by a moved
+// page is left out: it goes to `make modal-triage` first.
 fn modal_batches(
     rows: &[Unit],
     answered_slugs: &HashSet<String>,
@@ -743,7 +746,7 @@ fn modal_batches(
     out
 }
 
-// The listing.
+// The listing `make record-owed` prints.
 fn report(
     rows: &[Unit],
     now: &Record,
@@ -789,8 +792,8 @@ fn report(
     lines.join("\n") + "\n"
 }
 
-// The listing's last line: its first again and every pop-up an unanswered unit owes, so a read cut to the tail still meets them
-// (451 T241: a `tail -6` of a 43-unit listing showed two of its eleven pop-ups, and a pop-up it owed was briefed as not owed).
+// The listing's last line: its first again, and every pop-up an unanswered unit owes. A long listing is often read by its tail alone, and
+// a pop-up named only above the cut would be taken for one that owes nothing.
 fn closing(head: &str, rows: &[Unit], answered_slugs: &HashSet<String>) -> String {
     let mut popups: Vec<&str> = rows
         .iter()
@@ -839,7 +842,7 @@ pub fn cli(args: &[String]) -> Reply {
     cli_in(args, &Rooted::process("."))
 }
 
-// [`cli`] with the environment its root is read with: `base`'s (feature 451 T38: a test's own, never a session's exports).
+// [`cli`] with the environment its root is read with given: a test gives its own, so that nothing a session exports reaches it.
 #[must_use]
 pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
     let parsed = match parse(args, &flags()) {
@@ -866,7 +869,7 @@ pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
     })
 }
 
-// The listing and answer modes of `record owed`, after the answer modes returned.
+// `record record-owed`'s listing, printed where no answer was asked for.
 //
 // # Errors
 //
@@ -878,7 +881,7 @@ pub fn listing(root: &Path, parsed: &Parsed) -> Result<Reply, Fail> {
         Some((a, b)) => units_in(delta, Some(a), Some(b), &FAMILIES, "")?,
         None => units_in(delta, None, None, &FAMILIES, "")?,
     };
-    // 477 T520: BETWEEN filters and marks its answered units as the working tree's listing does
+    // A listing between two revisions marks and filters its answered units as the working tree's does.
     let mut rows = if parsed.on("--unanswered") {
         answers::unanswered_in(delta, all.clone())?
     } else {
@@ -892,7 +895,7 @@ pub fn listing(root: &Path, parsed: &Parsed) -> Result<Reply, Fail> {
     if !skip.is_empty() {
         rows.retain(|u| u.check() != skip);
     }
-    // 477 T127: a unit answered only at develop's content, said so - the gate's mode alone
+    // A unit answered only at develop's content is said to be so, in the listing the record gate asks for.
     let elsewhere = if between.is_none() && parsed.on("--unanswered") {
         at_develop::units(delta, &rows)?
     } else {
@@ -910,7 +913,8 @@ pub fn listing(root: &Path, parsed: &Parsed) -> Result<Reply, Fail> {
     let done: HashSet<String> = if parsed.on("--unanswered") {
         HashSet::new()
     } else {
-        // the units of this same tree, computed once above: `unanswered` would compute them again (feature 449 T107)
+        // The units found above are passed on: `unanswered` would compute the working tree's again, and where two revisions are compared
+        // those are not the ones listed.
         let still: HashSet<String> = answers::unanswered_in(delta, all.clone())?
             .into_iter()
             .map(|u| u.slug)
@@ -921,8 +925,7 @@ pub fn listing(root: &Path, parsed: &Parsed) -> Result<Reply, Fail> {
             .collect()
     };
     let named = touched_of(&delta.store())?;
-    // what a line's command reads of the record is its notes' citations: no write-up is read for it (502 T88: every one was), and no
-    // question no line names
+    // A line's command needs only its notes' citations from the record, so no write-up is read, and no question that no line names.
     let asked: HashSet<String> = rows.iter().map(|u| question(u.subject())).collect();
     let now = read_at_in(
         delta,
@@ -945,13 +948,13 @@ pub fn listing(root: &Path, parsed: &Parsed) -> Result<Reply, Fail> {
     })
 }
 
-// `q.zfill(4)`.
+// A question's number padded with zeros to its four digits.
 #[must_use]
 pub fn zfill4(q: &str) -> String {
     format!("{q:0>4}")
 }
 
-// The units a door caller asks for with the common modes (`units(root, families=, uid=)`).
+// The slug and fingerprint of every unit the working tree owes of the checks `wanted`.
 //
 // # Errors
 //
@@ -964,7 +967,7 @@ pub fn fingerprints(root: &Path, wanted: &[String]) -> Result<Vec<(String, Strin
         .collect())
 }
 
-// What a stem's notes hold and cite, for a Record read at a revision.
+// The notes of a record and what they cite, each as JSON by page and note.
 #[must_use]
 pub fn notes_of(rec: &Record) -> (Value, Value) {
     let notes: serde_json::Map<String, Value> = rec

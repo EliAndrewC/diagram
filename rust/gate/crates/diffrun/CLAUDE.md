@@ -1,7 +1,7 @@
 # `rust/gate/crates/diffrun/` - the differential runner
 
 `l7r-gate diff-run` (`make diff-run`): an old and a new side of a tool compared case by case. Usage and the cases file's format: `docs/process/diff-run.md`.
-Paths are under `src/`. What each crate builds on is `rust/gate/CLAUDE.md`'s table; how a module works and why is its head comment.
+Paths are under `src/`.
 
 | file | look here when |
 |---|---|

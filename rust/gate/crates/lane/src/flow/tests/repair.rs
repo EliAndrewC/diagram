@@ -1,9 +1,9 @@
-// CASE 8, AN EJECTED TASK'S REPAIR HANDED IN FROM THE TREE ITS TASK HOLDS (477 T653, the round arbiter's ask:r576-cannot-tick): T01
-// handed in, ejected from `staging` (its repair filed), then its repair built in a pool tree held as 900 T01 whose last brief names
-// `REPAIR=<the repair>` - as `make builder-brief T=T01 F=900 KIND=fix REPAIR=` leaves it - hands in under `T=T01 F=900` and its tick
-// takes T01: that hand-in is the repair's. A tree whose brief names no repair is refused, the refusal naming the brief and the
-// hand-in that land the repair, and `T=<the repair> F=main` names the tree that holds it. Red on staging's 0977d3d99a: every hand-in
-// refused "T01 was ejected by the lane ... it is ticked only by its repair <r>'s hand-in landing", as r576's four were.
+// AN EJECTED TASK'S REPAIR HANDED IN FROM THE TREE ITS TASK HOLDS: T01 is handed in and ejected from `staging` (its repair filed), then its
+// repair is built in a pool tree held as 900 T01 whose last brief names `REPAIR=<the repair>`, as `make builder-brief T=T01 F=900 KIND=fix
+// REPAIR=` leaves it. It hands in under `T=T01 F=900` and its tick takes T01: that hand-in is the repair's. A tick of an ejected task is
+// otherwise refused, being its repair's alone, so without this such a repair could not be handed in at all. A tree whose brief names no
+// repair is refused, the refusal naming the brief and the hand-in that land the repair, and `T=<the repair> F=main` names the tree that
+// holds it.
 
 use std::path::Path;
 
@@ -82,7 +82,7 @@ fn hand_in_as(w: &World, task: &str, feature: &str) -> Reply {
     l7r_gate_land::hand_in_with(&args, &w.tree, &var)
 }
 
-// The file whose lack turns the crate `notes` red in CASE 8b.
+// The file whose lack turns the crate `notes` red.
 const MENDED: &str = "notes/mended.txt";
 
 // `file` committed on `staging`'s tip: a later hand-in.
@@ -121,9 +121,9 @@ fn repair_handed_in(w: &World, repair: &str) {
     handed(&hand_in_as(w, repair, "main"));
 }
 
-// CASE 8b, DEVELOP'S REPAIR HANDED IN WHILE A LATER SNAPSHOT'S SAME RED IS READ (489 T77; r621 and r622, 2026-12-18): the tier's red,
-// `develop`'s own, files r1; during the next snapshot's red r1's hand-in reaches `staging`, so the red joins it - no second repair -
-// and the snapshot after that, which holds the hand-in, is green and moves `develop`.
+// DEVELOP'S REPAIR HANDED IN WHILE A LATER SNAPSHOT'S SAME RED IS READ: the tier's red, `develop`'s own, files r1; during the next
+// snapshot's red r1's hand-in reaches `staging`, so the red joins it - no second repair - and the snapshot after that, which holds the
+// hand-in, is green and moves `develop`.
 #[test]
 fn develop_s_repair_handed_in_while_its_red_is_read_again_is_joined_and_the_next_snapshot_is_green()
 {
@@ -210,9 +210,9 @@ fn the_repair_s_id_names_the_handout_where_no_tree_holds_its_task_and_the_hand_i
     assert!(briefed.stderr.contains(&there), "{}", briefed.stderr);
 }
 
-// CASE 8c, DEVELOP'S OWN RED THAT A KEPT GREEN HIDES (501 T60; check-3488, 2026-12-21): the stand-in answers a run of one crate from its
-// kept green unless it is asked fresh, as a test red from the host's own state was. The probe asks fresh, so the red is owed as
-// `develop`'s one repair and the hand-in on `staging` is not ejected.
+// DEVELOP'S OWN RED THAT A KEPT GREEN HIDES: the stand-in answers a run of one crate from its kept green unless it is asked fresh, as the
+// real tool would for a test that turned red from the host's own state. The probe asks fresh, so the red is owed as `develop`'s one repair
+// and the hand-in on `staging` is not ejected.
 #[test]
 fn develop_s_own_red_is_found_by_a_fresh_probe_and_no_hand_in_is_blamed() {
     let w = World::new("flow-repair-kept");

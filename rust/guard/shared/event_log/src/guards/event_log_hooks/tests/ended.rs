@@ -1,6 +1,6 @@
-// 477 T312: a builder that ends without its own `make builder-done` (a context-cap handoff, a killed run) leaves its reversal rows,
-// which T278's sweep never reaches - its successor's `by` differs - so any builder's hand-in sweeps the rows whose author shows no
-// life: neither the row nor the author's transcript written for [`l7r_check_rounds::checks::arbiter::ENDED_S`].
+// A builder that ends without its own `make builder-done`, stopped at its context cap or killed, leaves its reversal rows, and no
+// sweep of its own ever comes. So any builder's hand-in sweeps the rows whose author shows no life: neither the row nor the
+// author's transcript written for [`l7r_check_rounds::checks::arbiter::ENDED_S`].
 
 use std::fs::File;
 use std::path::Path;
@@ -15,13 +15,14 @@ use l7r_base::iso::now;
 use l7r_check_rounds::checks::arbiter::{owed, ENDED_S};
 use l7r_check_rounds::checks::{common_dir, with_owed};
 
-// RED FIRST: the hand-in of builder `b2` sweeps the old row of `b1`, whose transcript is gone, and of `b3`, whose transcript is
-// stale; the old row of `b4`, whose transcript was written just now, a young row of `b5` with no transcript, and the session's
-// own old row (no `by`) stay. With no `HOME` to look in, nothing but the builder's own row goes.
+// With no `HOME` to look in, the hand-in of `b2` sweeps its own row alone. With one, the hand-in of `b5` sweeps its own, the old
+// row of `b1`, whose transcript is gone, and that of `b3`, whose transcript is old. The row of `b4`, whose transcript was written
+// just now, stays, and so does the session's own old row, which has no `by`.
 #[test]
 fn a_hand_in_sweeps_the_reversals_of_builders_that_ended() {
     let d = clone("reversal-ended");
-    // pages some check has rounds on, so their reversals owe a ruling (477 T726); `page` is each one's file, `short` its key here
+    // pages that some check has rounds on, or their reversals would owe no ruling and leave no row; `page` is each one's file,
+    // `short` its key here
     rounds_on(&d, &["q:0001"]);
     let page = |x: &str| format!("/research/questions/0001-{}.html", &x[1..]);
     let short = |k: &str| {

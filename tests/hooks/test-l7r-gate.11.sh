@@ -40,7 +40,7 @@ is "the kept build runs" "kept l7r-gate --version" "$(gate --version)"
 is "and its l7r-rust" "kept l7r-rust comments" "$(gate rust comments)"
 echo '// a comment' >> "$L/rust/gate/lib.rs"
 is "a tool source edited: the kept build still" "kept l7r-gate --version" "$(gate --version)"
-is "named where the fresh one is asked" "$TMP/tools/good/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 gate)"
+is "named where the fresh one is asked" "$TMP/tools/good.$sha/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 gate)"
 is "its guard is the kept one" "kept l7r-guard messages store" "$(HOME="$TMP/home" L7R_GATE_TARGET= bash "$L/scripts/hooks/l7r-guard.sh" messages store 2>/dev/null)"
 # 500 T18: A GUARD'S SUITE IN A LIGHT TREE RUNS THE KEPT GUARD - its shim names the tree's target and the real cargo, which made the
 # wrapper read a fixture and build (500 T04: 119 of 128 context-cap-hooks cases red); the shim, HOME moved as parts.sh moves it, the

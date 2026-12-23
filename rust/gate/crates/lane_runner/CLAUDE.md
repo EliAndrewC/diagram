@@ -3,9 +3,6 @@
 The two detached processes: validation's (`make lane-start`) and promotion's, each under a supervisor. Read `runner.rs`'s head comment first;
 its knobs are in `docs/process/audits/lane-runner.md`.
 
-What each crate builds on is in `rust/gate/CLAUDE.md`. How a module works, and why, is its head comment: a new module gets one row here, of one
-line, and its account goes there.
-
 | crate | look here when | builds on |
 |---|---|---|
 | `lane_runner` | a runner does not start, stop, resume or restart | `Cargo.toml` |

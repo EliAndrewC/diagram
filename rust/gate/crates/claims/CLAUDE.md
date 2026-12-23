@@ -5,9 +5,6 @@ page it rests on. This crate finds the claims, says which are owed a check, writ
 reply: `make claims-*`, `make impl-check`, `make research-backlog`, `make tunables`. The rows are in
 `docs/generated/claims-index.json`, which these tools write.
 
-How a module works, and why, is the comment at the top of its own file: this file says only which to open, and a new module gets one
-line here.
-
 | open (under `src/claims/`) | when |
 |---|---|
 | `commands.rs`, `commands/` | a command's body; `record.rs` is `make claims-checked` |

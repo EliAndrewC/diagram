@@ -1,9 +1,7 @@
-// How many rounds a clone's pop-up checks took - feature 375 amendment 3, SC-012 (`m:375-a3-popup-rounds-before`; feature 449 T77, from
-// `popup_rounds.py`).
-//
-// Amendment 3 orders a pop-up's checks (form, research, depiction) and lets a later check's applied edits settle the earlier ones, as a
-// speculative fix measured afterwards (the GM, 2026-10-11). The baseline was counted from the kept dispatch records of two clones; this is
-// that count, kept, so the after is counted by the same method. A UNIT is a (pop-up, check) pair and its rounds are its dispatches.
+// How many rounds a clone's pop-up checks took, counted from its kept dispatch records. A pop-up's checks run in order (form, research,
+// depiction), and a later check's applied edits settle the earlier ones. That order is meant to save rounds, and counting always by this
+// one method lets an earlier period be compared with a later one to see whether it did. A UNIT is a (pop-up, check) pair and its rounds
+// are its dispatches.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -18,7 +16,7 @@ pub use l7r_gate_core::measure::popup_rounds::iso;
 
 const MODAL_CHECKS: [&str; 3] = ["modal-form", "modal-research", "modal-depiction"];
 
-// Python's `round(x, 2)`: the nearest two-place decimal.
+// `x` rounded to two decimal places.
 fn two_places(x: f64) -> f64 {
     format!("{x:.2}").parse().unwrap_or(x)
 }
@@ -83,8 +81,8 @@ fn dispatches(state: &Value) -> Vec<&Value> {
         .map_or_else(Vec::new, |m| m.values().collect())
 }
 
-// The open checks' state in the git common directory of the tree holding `clone` - the resolver's, read from files alone (463 T067):
-// a worktree's `.git` is a file, so it is never joined onto the tree; with no repository above, no state.
+// The open checks' state, kept in the git directory that all worktrees share. It is asked of the resolver, since a worktree's own `.git`
+// is a file and no folder to join onto; with no repository above `clone`, no state.
 fn state_of(clone: &Path) -> Value {
     l7r_base::layout::common_dir(clone).map_or_else(
         || json!({}),

@@ -74,7 +74,7 @@ fn a_heavy_verb_alone_holds_a_place_and_only_where_the_wrapper_names_the_directo
         .unwrap()
         .map(|e| std::fs::read_to_string(e.unwrap().path()).unwrap())
         .collect();
-    let last = "(modal-bundle in /no/such/tree)";
+    let last = "(modal-triage in /no/such/tree)";
     assert!(marks.iter().any(|m| m.ends_with(last)), "{marks:?}");
     assert!(asked("search", &named).is_none());
     assert!(asked("check-bundle", &|_| String::new()).is_none());

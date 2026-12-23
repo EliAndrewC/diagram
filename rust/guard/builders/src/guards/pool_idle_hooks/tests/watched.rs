@@ -3,7 +3,6 @@
 // heartbeat written each ceiling.
 
 use std::path::Path;
-use std::time::{Duration, Instant};
 
 use super::{lane_world, stalled_world, stop};
 use crate::guards::pool_idle_hooks::{judge_lane, Lane};
@@ -65,13 +64,12 @@ fn a_watchdog_the_stop_is_starting_passes_an_open_batch_once_it_holds_its_lock()
     let (_dir, clone, proc) = lane_world("starting");
     let argv = "bash\0/diagram/scripts/hooks/l7r-guard.sh\0--watchdog-start\0";
     super::process(&proc, "40", argv, &clone);
-    let began = Instant::now();
+    // The turn end's check waits no time for the lock: its bound, not a clock, which a loaded machine moves.
+    assert_eq!(super::super::starting::START_WAIT_S.to_bits(), 0);
     assert_eq!(
         judge_lane(&stop("The batch runs."), Some(&clone), &proc),
         Lane::Quiet
     );
-    let took = began.elapsed();
-    assert!(took < Duration::from_secs(1), "{took:?}");
     // the starter gone with its lock taken: the running watchdog passes it
     std::fs::remove_dir_all(proc.join("40")).unwrap();
     let watch = hold(&clone, WATCHDOG_LOCK);

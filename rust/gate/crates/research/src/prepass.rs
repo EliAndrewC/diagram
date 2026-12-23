@@ -1,12 +1,9 @@
-// What a pattern can find on a research page, listed for `record-format` (`scripts/record/record_prepass.py`, features 251, 258, 260;
-// ported by feature 449 T145, phase 4's S2 under `ask:449-phase4-slices`): per section of the page's visible text, the session-note
-// shapes and the vocabulary candidates a regular expression finds, and the rare words the model rules on - words of the entry the
-// glossary does not define and at most two of the record's question fragments use. It decides nothing and never edits.
-// `l7r-gate record record-prepass` is the command (the `bundle` crate); `apply-edits` reads [`prepass`] in process.
+// What a pattern can find on a research page, listed for the `record-format` agent. Per section of the page's visible text these are the
+// session-note shapes and the vocabulary candidates that a regular expression finds, and the rare words the agent rules on: words of the
+// entry that the glossary does not define and that at most two of the record's fragments use. It decides nothing and edits nothing.
 //
-// The Python kept each fragment's words by its bytes in `record_cache.ParseCache` (`prepass-words`, feature 375 amendment 8); this port
-// keeps none (`ask:449-T81-slices`: each Rust caller keeps or drops caching on its own measurement - the T145 record), the counts the
-// same either way, and the Python's `functools.cache` of the derived inputs is a caller's (each run reads them once).
+// `l7r-gate record record-prepass` is the command (the `bundle` crate); `apply-edits` calls [`prepass_words`] in process. Nothing is kept
+// between runs: each reads the record once.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::hash::BuildHasher;
@@ -25,13 +22,12 @@ use crate::{re, Error, Result};
 
 pub const GLOSSARY: &str = "l7r/diagram/interactive/assets/glossary.json";
 pub const RESEARCH: &str = "research";
-// HOW RARE A WORD HAS TO BE (feature 260 FR-002, measured in specs/260 R2): the cheapest cutoff that catches what this filter can.
+// How rare a word has to be, in fragments that hold it. Measured on the record, a cutoff of one missed terms that two caught, and a higher
+// one listed more candidates and caught no more.
 pub const RARE_IN_AT_MOST: usize = 2;
 
-// THE PATTERNS COMPILED SIDE BY SIDE (feature 449 T167): each `\b` is four look-arounds over Python's Unicode `\w` ([`py`]), and the
-// regex crate compiles each anew - these seven took 35-40 ms one after another and 12 ms side by side, the longest alone 6-10 ms
-// (observed 2026-11-17, method: each timed in the crate's test build), which put every test of a record-format round over FR-008's tenth
-// of a second; the patterns and their order are as they were.
+// The patterns are compiled side by side. Each `\b` becomes four look-arounds over Python's Unicode `\w` ([`py`]), which the regex crate
+// compiles anew each time: the seven took 35-40 ms one after another and 12 ms side by side, and a test has a tenth of a second.
 static SESSION_NOTES: LazyLock<Vec<(&str, Regex)>> = LazyLock::new(|| {
     let patterns = [
         ("field", r"\b(?:Grounds|Evidence)\s*:"),
@@ -84,20 +80,19 @@ static REGISTRY_KEY: LazyLock<Regex> = LazyLock::new(|| re(r#"<h3 id="([a-z0-9][
 static PAGE_HEADING: LazyLock<Regex> = LazyLock::new(|| re(r#"<h[23] id="([^"]+)""#));
 static NOT_BARE: LazyLock<Regex> = LazyLock::new(|| re(r"[^a-z0-9]+"));
 
-// `strip_comments`.
 #[must_use]
 pub fn strip_comments(markup: &str) -> String {
     COMMENT.replace_all(markup, "").into_owned()
 }
 
-// `text_of`: the visible text, tags spaced out, entities read, whitespace collapsed.
+// The visible text: a space in place of each tag, entities read, whitespace collapsed.
 #[must_use]
 pub fn text_of(markup: &str) -> String {
     let spaced = TAG.replace_all(markup, " ");
     strip(&SPACES.replace_all(&unescape(&spaced), " ")).to_owned()
 }
 
-// `sections`: (heading, body markup) per `<h2>`/`<h3>`; what precedes the first heading is `(top)`.
+// The heading and the body markup of each `<h2>` or `<h3>` that has a body; what precedes the first heading is `(top)`.
 #[must_use]
 pub fn sections(markup: &str) -> Vec<(String, String)> {
     let body = strip_comments(&SCRIPT.replace_all(markup, ""));
@@ -120,7 +115,7 @@ pub fn sections(markup: &str) -> Vec<(String, String)> {
     out
 }
 
-// `sentence_around`: the sentence holding characters `start..end` of `text`, at most 240 characters.
+// The sentence holding characters `start..end` of `text`, at most 240 characters.
 #[must_use]
 pub fn sentence_around(text: &[char], start: usize, end: usize) -> String {
     let find_back = |stop: char| {
@@ -144,10 +139,10 @@ fn char_index(text: &str, byte: usize) -> usize {
     text[..byte].chars().count()
 }
 
-// `known_terms`: every glossary term and variant, case-folded.
+// Every glossary term and variant, case-folded.
 //
 // # Errors
-// An entry that is not a mapping, or variants that are not a list.
+// An entry that is not a mapping, or variants that are a number or `true`.
 pub fn known_terms(glossary: &Map<String, Value>) -> Result<HashSet<String>> {
     let mut known = HashSet::new();
     for (term, entry) in glossary {
@@ -178,7 +173,7 @@ fn item(class: &str, label: &str, matched: &str, sentence: &str) -> Value {
     json!({"class": class, "label": label, "match": matched, "sentence": sentence})
 }
 
-// `session_notes`: the session-note shapes in a section's visible text, then the engine identifiers in its `<code>`.
+// The session-note shapes in a section's visible text, then the engine identifiers in its `<code>`.
 #[must_use]
 pub fn session_notes(markup: &str) -> Vec<Value> {
     let text = text_of(markup);
@@ -217,8 +212,8 @@ pub fn session_notes(markup: &str) -> Vec<Value> {
     found
 }
 
-// `rare_words`: the words of one entry the glossary does not define and the record rarely uses, sorted - failing closed on a word the
-// corpus never saw.
+// The words of one entry that the glossary does not define and the record rarely uses, sorted, each with its count. A source's key is left
+// out, and so is a word the count does not hold, since nothing then shows it to be rare.
 #[must_use]
 pub fn rare_words<A: BuildHasher, B: BuildHasher, C: BuildHasher>(
     text: &str,
@@ -248,7 +243,7 @@ fn read_utf8(path: &Path) -> Result<Option<String>> {
     Ok(Some(text.replace("\r\n", "\n").replace('\r', "\n")))
 }
 
-// `defined_words`: every variant the glossary defines, from the variant index (each line's text before its first tab).
+// Every variant the glossary defines, from the variant index (each line's text before its first tab).
 //
 // # Errors
 // An index that is not UTF-8.
@@ -263,7 +258,7 @@ pub fn defined_words(record_dir: &Path) -> Result<HashSet<String>> {
         .collect())
 }
 
-// `registry_keys`: the source keys of `SOURCES.html`.
+// The source keys of the registry's page.
 //
 // # Errors
 // The registry's refusal.
@@ -298,7 +293,8 @@ fn walk(top: &Path, out: &mut Vec<(std::path::PathBuf, Vec<String>)>) {
     }
 }
 
-// `corpus_frequency`: in how many of the record's question fragments each word appears (the built site and the assets left out).
+// In how many of the record's HTML fragments each word appears: the questions, their notes, originals and drawing pages, and the registry's
+// groups and entries. The built site, the assets, the files at the record's top and those whose name opens with `_` are left out.
 //
 // # Errors
 // A fragment that is not UTF-8.
@@ -341,7 +337,7 @@ pub fn corpus_frequency(record_dir: &Path) -> Result<HashMap<String, usize>> {
     Ok(freq)
 }
 
-// `vocabulary`: the italic terms and the CJK runs of a section the glossary does not cover.
+// The italic terms and the CJK runs of a section that the glossary does not cover.
 #[must_use]
 pub fn vocabulary<S: BuildHasher>(markup: &str, known: &HashSet<String, S>) -> Vec<Value> {
     let text = text_of(markup);
@@ -385,20 +381,21 @@ pub fn vocabulary<S: BuildHasher>(markup: &str, known: &HashSet<String, S>) -> V
     found
 }
 
-// `without_code`: visible text with `<code>` spans removed.
+// The visible text with `<code>` spans removed.
 #[must_use]
 pub fn without_code(markup: &str) -> String {
     text_of(&CODE_ANY.replace_all(markup, " "))
 }
 
-// `_bare`: a heading reduced to its letters and digits, entities read.
+// A heading reduced to its letters `a-z` and its digits, entities read and case folded.
 #[must_use]
 pub fn bare(heading: &str) -> String {
     let text = unescape(&TAG.replace_all(heading, ""));
     NOT_BARE.replace_all(&casefold(&text), "").into_owned()
 }
 
-// `notes_index`: {question slug: the visible text of its notes}, keyed by the heading id of the page the notes belong to.
+// The visible text of each question's notes, keyed by the heading id of the page they belong to, as [`bare`] reduces it; where the page has
+// none, by the name in the notes' own file name.
 //
 // # Errors
 // A notes file or page that is not UTF-8.
@@ -458,8 +455,8 @@ impl Corpus {
     }
 }
 
-// Every pattern the pass reads, compiled side by side once a process before the pass reads the first (feature 449 T167, as
-// [`SESSION_NOTES`]: the look-around patterns 2-5 ms each one after another).
+// Every pattern the pass reads, compiled side by side before the pass reads the first, as [`SESSION_NOTES`]' are: one with look-arounds
+// takes 2-5 ms.
 static WARM: LazyLock<()> = LazyLock::new(|| {
     std::thread::scope(|scope| {
         scope.spawn(|| LazyLock::force(&SESSION_NOTES));
@@ -489,7 +486,7 @@ static WARM: LazyLock<()> = LazyLock::new(|| {
     });
 });
 
-// `prepass`: per section, its heading, the candidate lines, and the rare words the model must rule on (none without a record).
+// Per section, its heading, the candidate lines, and the rare words the agent must rule on (none without a record).
 //
 // # Errors
 // The glossary's or the record's refusal.
@@ -524,7 +521,7 @@ pub fn prepass(
     Ok(out)
 }
 
-// `render`: the listing as `record-format` is handed it.
+// The listing as `record-format` is handed it.
 #[must_use]
 pub fn render(page: &str, listing: &[Value]) -> String {
     let count = |s: &Value, k: &str| s[k].as_array().map_or(0, Vec::len);

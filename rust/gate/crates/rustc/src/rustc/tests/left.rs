@@ -1,4 +1,4 @@
-// A crate's test run that leaves a process behind fails by name, and the process is ended (feature 451 T363, `left.rs`).
+// A crate's test run that leaves a process behind fails by name, and the process is ended (`left.rs`).
 
 use super::*;
 

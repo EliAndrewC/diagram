@@ -279,3 +279,36 @@ fn the_run_s_target_is_its_make_s_first_goal_or_the_gate_s_own_form() {
     assert_eq!(step_of("test-counters"), Some("test"));
     assert_eq!(step_of("cover"), None);
 }
+
+// The steps with no world write their time too, but only for a builder, who waits on them: a script asks them as well.
+#[test]
+fn a_builder_s_base_and_comment_test_are_timed() {
+    use super::super::phase::asked_under;
+    let dir = l7r_base::tempdir::TempDir::new("516-t21-asked");
+    let events = dir.join("events").display().to_string();
+    let root = l7r_base::env::Rooted::with(dir.path(), &[("L7R_EVENTS_DIR", &events)]);
+    let go = |code| {
+        move |_: &Path| Reply {
+            stdout: "said".to_owned(),
+            stderr: String::new(),
+            code,
+        }
+    };
+    assert_eq!(
+        asked_under(&root, Some("done"), "base", go(0)).stdout,
+        "said"
+    );
+    asked_under(&root, None, "base", go(0));
+    asked_under(&root, Some("builder-checks"), "base", go(2));
+    assert!(!dir.join("events").exists());
+    let said = asked_under(&root, Some("builder-checks"), "comments", go(1));
+    assert_eq!((said.code, said.stdout.as_str()), (1, "said"));
+    let log = std::fs::read_dir(&events).unwrap().next().unwrap().unwrap();
+    let row: Value =
+        serde_json::from_str(std::fs::read_to_string(log.path()).unwrap().trim()).unwrap();
+    assert_eq!(row["ev"], "Phase");
+    assert_eq!(
+        (&row["step"], &row["make"], &row["code"]),
+        (&"comments".into(), &"builder-checks".into(), &1.into())
+    );
+}

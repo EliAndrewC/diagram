@@ -1,14 +1,11 @@
-// The review ledger's readers pinned (461 T136, plan D21 step 3's rule (v); split out of `tests.rs` at the 1,000-line bar, 477
-// T23).
+// The review ledger's readers, pinned.
 
 use std::path::Path;
 
-// 461 T136, plan D21 step 3's rule (v): A LEDGER ROW IS THE HISTORY OF A PASS THAT RAN, read by no check as a task's state - so the
-// kept rows of an ejected change stay that history and nothing more. Pinned over the ledger's readers: every non-test source under
-// `rust/` naming `review-ledger` (the file's own name, how each reader finds it; read 2026-11-28) or, since 484 T04, the folder's
-// accessors `ledger::folder`, each with what it reads the rows
-// for, none of them a task's state (ticked, landed, carried, on `develop`). A new reader fails this test until its reading is
-// written here - and a reader that would take a row as a task's state is the rule broken, not a line to add.
+// A ledger row is the history of a review pass that ran, and no check reads it as a task's state. The rows that an eject keeps are
+// therefore harmless. This list pins that over the ledger's readers: every source under `rust/` that is no test and names
+// `review-ledger` or the folder's accessors (`ledger::folder`), each with what it reads the rows for. A new reader fails this test
+// until its reading is written here. A reader that would take a row as a task's state breaks the rule, and is no line to add.
 const LEDGER_READERS: &[(&str, &str)] = &[
     (
         "rust/guard/shared/records/src/ledger/folder.rs",
@@ -179,14 +176,14 @@ fn no_reader_of_the_review_ledger_takes_a_row_as_a_task_s_state() {
             if is_test || path.extension().is_none_or(|ext| ext != "rs") {
                 continue;
             }
-            // Code alone: a comment that names the ledger reads nothing, and rewording one is no reader added or removed.
+            // Only code counts: a comment that names the ledger reads nothing, and rewording one adds or removes no reader.
             let text: String = std::fs::read_to_string(&path)
                 .unwrap_or_default()
                 .lines()
                 .filter(|line| !line.trim_start().starts_with("//"))
                 .collect::<Vec<_>>()
                 .join("\n");
-            // 484 T04: the ledger is a folder, which a reader finds through `l7r_records::ledger::folder`
+            // the ledger is a folder, which a reader finds by its name or through `l7r_records::ledger::folder`
             if text.contains("review-ledger") || text.contains("ledger::folder") {
                 let rel = path
                     .strip_prefix(&root)

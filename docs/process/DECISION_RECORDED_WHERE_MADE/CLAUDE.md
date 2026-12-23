@@ -1,0 +1,13 @@
+A decision is written down where it is made, an option declined or a limit accepted as much as one adopted
+
+- `accepted_limit_recorded`: a flaw looked at and left on purpose is recorded where the next reader meets it: what was accepted, what
+  it costs in terms a reader can see, which alternatives were priced, and who chose.
+- `declined_recorded`: an option declined is recorded as one adopted is: the question, the measurement with its date and command, the
+  alternatives, and what would reopen it.
+- `same_landing`: the record lands with the work or the measurement it decides, never later.
+
+**Refused:**
+
+- `measurement_named`: a push whose delta saves a measurement under `docs/records/measurements/` that no decision and no audit entry
+  names. Instead: write the entry, adopted, declined or left for more data, naming its path. **Escape**: `AUDIT_ENTRY_OK="<reason>"`,
+  two words and eight characters or more, for a measurement whose entry cannot come with it.

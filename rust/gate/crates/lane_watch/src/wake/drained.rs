@@ -1,19 +1,17 @@
-// THE LANE DRAINED (468 T275): on 2026-12-06 lane-228, lane-229 and lane-230 landed by 08:55Z, both queues emptied with no builder
-// in flight and no pick, and the coordinator's one `make lane-wait` (started 08:20Z) was still waiting at 13:19Z - 4.4 hours with
-// nothing owed, so the session never woke to report or move on. Every wake before this one names something the lane or the pool
-// still holds; a lane with nothing left holds nothing to name. So each poll the wait also asks whether the lane is IDLE ([`idle`]) -
-// no builder's tree held, no batch open, `staging` and `develop` both held by `origin/main`, no hand-in waiting, no repair open and
-// `make builder-next` offering nothing - and wakes once where it is idle over an `origin/main` it was not idle over as the wait
-// started ([`Seen`]). Keyed by main's tip, so a wait armed again over the same idle lane is quiet, and each batch landed that leaves
-// the lane idle wakes it once. A DECISION: a batch landed with work still in the lane wakes nothing (468 T129's ruling stands; the
-// landed line is summed up ahead of the next wake).
+// The lane drained: the one wake for a lane with nothing left to do. Every other wake names something the lane or the pool still
+// holds, and a drained lane holds nothing to name, so without this one the session would sleep on after its last batch landed.
+//
+// Each poll the wait asks whether the lane is idle ([`idle`]), and wakes once where it is idle over an `origin/main` it was not
+// idle over as the wait started ([`Seen`]). The key is main's tip, so a wait started again over the same idle lane is quiet, and
+// each batch whose landing leaves the lane idle wakes it once. A batch that lands with work still in the lane wakes nothing: its
+// landed line is summed up ahead of the next wake.
 
 use std::path::Path;
 use std::process::Command;
 
 use l7r_lane::clone_refused::{tip, MAIN};
 
-// The branches `origin/main` must hold for the lane to be drained: the hand-ins' and the correctness tier's (461 plan D16).
+// The branches `origin/main` must hold for the lane to be drained: the hand-ins' and the correctness tier's.
 const BRANCHES: [&str; 2] = ["refs/heads/staging", "refs/heads/develop"];
 
 // Whether `origin/main` (`main`) holds commit `c` under `common`.
@@ -27,9 +25,10 @@ fn holds(common: &Path, c: &str, main: &str) -> bool {
     .is_ok_and(|o| o.status.success())
 }
 
-// `origin/main`'s tip where the lane under `common` is idle - no builder's tree held, no batch of the lane's log open, `staging`
-// and `develop` held by `origin/main` (a branch not made is none to land), no hand-in waiting, no repair open, and `pick` (what
-// `make builder-next` offers, [`super::offer::pick`]) empty; none otherwise, or with no `origin/main`. Cheapest first.
+// `origin/main`'s tip where the lane under `common` is idle: no builder's tree held, no batch of the lane's log open, `staging`
+// and `develop` held by `origin/main` (a branch that does not exist has nothing to land), no hand-in waiting, no repair open, and
+// `pick` (what `make builder-next` offers, [`super::offer::pick`]) empty. None otherwise, or with no `origin/main`. The cheapest
+// questions come first, because this is asked at every poll.
 #[must_use]
 pub fn idle(common: &Path, pick: &dyn Fn() -> Vec<String>) -> Option<String> {
     let held = l7r_base::builder_pool::read(common)
@@ -53,7 +52,7 @@ pub fn idle(common: &Path, pick: &dyn Fn() -> Vec<String>) -> Option<String> {
     (quiet && pick().is_empty()).then_some(main)
 }
 
-// One wait's reading of the drain: the `origin/main` the lane was idle over as the wait started (the session has seen it), none
+// One wait's reading of the drain: the `origin/main` the lane was idle over as the wait started, which the session has seen; none
 // where it was not idle.
 pub struct Seen {
     before: Option<String>,

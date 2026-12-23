@@ -1,0 +1,26 @@
+{
+  "label": "RULED",
+  "summary": "A speed change aims at time, and the count of work is what refuses",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a speed change landed that lowered the count and not the time"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "make work-budget-review refuses a push past a stage's accepted count"
+    },
+    {
+      "kind": "checklist",
+      "what": "docs/process/performance-checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the hamlet stages held to a count, counted by the search in a run's commands.txt"
+    }
+  ]
+}

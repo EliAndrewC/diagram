@@ -1,5 +1,6 @@
 // The hamlet driver: a hamlet rolled from its spec through the plan and the stages that draw, in order, to its map as SVG and its
 // record as JSON. No stage draws the houses yet: the ground kept for them is marked on the map.
+// PROCESS: PLACEMENT_STAGE_ORDER.driver_is_authority
 //
 // Research:
 //     the driver - NONE: the stages' plumbing; each placement is claimed at the Rust that makes it

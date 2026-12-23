@@ -1,0 +1,78 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/process-decisions/part-9.md",
+      "citation": "<!-- PROCESS: EJECTED_COMMITS_ONE_REPAIR.later_joins -->"
+    },
+    {
+      "file": "docs/process/process-decisions/part-9.md",
+      "citation": "<!-- PROCESS: EJECTED_COMMITS_ONE_REPAIR.task_by_task -->"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red.rs",
+      "citation": "// PROCESS: EJECTED_COMMITS_ONE_REPAIR.later_joins"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red.rs",
+      "citation": "// PROCESS: EJECTED_COMMITS_ONE_REPAIR.open_whether_running"
+    }
+  ],
+  "named_by": [
+    "docs/process/process-decisions/part-9.md",
+    "rust/gate/crates/lane_tier/src/snapshot/red.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/joined.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/history.md",
+      "name": "docs/process/process-decisions/part-9.md"
+    },
+    {
+      "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-12-05/part-2.md"
+    },
+    {
+      "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/history.md",
+      "name": "468 T200"
+    },
+    {
+      "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/history.md",
+      "name": "503 T43"
+    },
+    {
+      "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/red.rs"
+    },
+    {
+      "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/red/tests.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/process-decisions/part-9.md",
+      "rule": "EJECTED_COMMITS_ONE_REPAIR.later_joins"
+    },
+    {
+      "file": "docs/process/process-decisions/part-9.md",
+      "rule": "EJECTED_COMMITS_ONE_REPAIR.task_by_task"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red.rs",
+      "rule": "EJECTED_COMMITS_ONE_REPAIR.later_joins"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red.rs",
+      "rule": "EJECTED_COMMITS_ONE_REPAIR.open_whether_running"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/joined.rs",
+      "rule": "EJECTED_COMMITS_ONE_REPAIR.later_joins"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/joined.rs",
+      "rule": "EJECTED_COMMITS_ONE_REPAIR.task_by_task"
+    }
+  ]
+}

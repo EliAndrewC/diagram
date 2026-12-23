@@ -1,0 +1,3 @@
+# at 15663200ac
+grep -cE "#\[test\]" rust/phases/src/driver/check/tests.rs    # 7
+git ls-files tests/fixtures | grep -c "\.svg$"    # 46

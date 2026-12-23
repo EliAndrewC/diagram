@@ -1,4 +1,4 @@
-// The one-shot observation's label and the clause it labels (495 T81, from `checks`' `spec_figures.rs` and `reviews`' `prereq.rs`).
+// The one-shot observation's label and the clause it labels.
 
 use std::sync::LazyLock;
 
@@ -6,10 +6,10 @@ use fancy_regex::{Captures, Regex};
 
 use super::re;
 
-// A one-shot observation's whole label, `observed <YYYY-MM-DD>, method: <how>` or its parts the other way round (495 T81: the bare
-// word `method` counted, so "observed 2026-12-01, the new method took 5 min" passed, saying nothing of how it was measured). The colon
-// and a word of how are asked for, and no word may lead into `method:` ("the new method: took"). It may hold a semicolon and a line's
-// wrap, never a sentence's end or the start of the next list item.
+// A one-shot observation's whole label, `observed <YYYY-MM-DD>, method: <how>` or its parts the other way round. The colon and
+// a word of how are asked for, and no word may lead into `method:`, since a sentence that only uses the word ("observed
+// 2026-12-01, the new method took 5 min") says nothing of how the figure was measured. The label may hold a semicolon and a
+// line's wrap, never a sentence's end or the start of the next list item.
 static ONE_SHOT_LABEL: LazyLock<Regex> = LazyLock::new(|| {
     let gap = r"(?:[^.!?\n]|[.!?](?!\s)|\n(?![ \t]*(?:[-*+]|\d+\.)\s))*?";
     let how = r"method:\s*[^\s.,;)]";
@@ -18,7 +18,7 @@ static ONE_SHOT_LABEL: LazyLock<Regex> = LazyLock::new(|| {
         r"(?i){date}(?:{gap}[^A-Za-z\s])?\s*{how}|(?<![A-Za-z]\s)\b{how}{gap}{date}"
     ))
 });
-// Where a figure's own sentence or clause ends: a sentence's stop, a semicolon, or the start of the next list item (461 T121).
+// Where a figure's own sentence or clause ends: a sentence's stop, a semicolon, or the start of the next list item.
 static CLAUSE_END: LazyLock<Regex> =
     LazyLock::new(|| re(r"[.!?;](?=\s)|\n(?=[ \t]*(?:[-*+]|\d+\.)\s)"));
 static CODE_SPAN: LazyLock<Regex> = LazyLock::new(|| re(r"`[^`\n]*`"));
@@ -32,9 +32,9 @@ pub fn mask_spans(text: &str) -> String {
         .into_owned()
 }
 
-// Each sentence or clause of `text` (a paragraph, its spans masked), with whether a one-shot label stands whole in it. No clause ends
-// inside a label, so `(observed <date>; method: <how>)` labels the clause it closes (461 T175). THE ONE READING OF THE LABEL, for the
-// spec lint and the review's precondition (495 T81: the second held a copy).
+// Each sentence or clause of `text` (a paragraph, its spans masked), with whether a one-shot label stands whole in it. No
+// clause ends inside a label, so `(observed <date>; method: <how>)` labels the clause it closes. THE ONE READING OF THE LABEL,
+// for the spec lint and the spec review's precondition.
 // PROCESS: SPEC_LINTED_BEFORE_REVIEW.figure_keyed
 #[must_use]
 pub fn clauses(text: &str) -> Vec<(&str, bool)> {

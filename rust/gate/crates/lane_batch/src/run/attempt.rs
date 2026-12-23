@@ -1,6 +1,6 @@
-// THE ATTEMPT (feature 461 T14, step 3 of the module's doc; moved out of `run.rs` by 468 T18 at the 1,000-line bar): `make land` run
-// in the lane's tree over a set - its own attempt file, its `run` line and its `push` line - the gate read as it runs (468 T18,
-// [`super::stream`]), and a red attempt's refusal read for the road it takes.
+// An attempt (step 3 of the opening comment of `run.rs`): `make land` run in the lane's tree over a set, with its own attempt file,
+// its `run` line and its `push` line. The gate is read as it runs ([`super::stream`]), and a red attempt's refusal is read for the
+// road it takes ([`read_refusal`]).
 
 use super::{
     again, attribute, before_push, change_of, disk_floor, fixup, gate_lock, git, in_tree, json,
@@ -36,13 +36,13 @@ pub fn attempt_file(
     attempt_named(l, &format!("{id}-{n}.log"))
 }
 
-// The attempts directory's file `name`, created, as [`attempt_file`] - for a gate whose file is named otherwise (468 T224: the gate
-// beside a fix-up's check, `snapshot::review::beside_gate`).
+// The attempts directory's file `name`, created, as [`attempt_file`], for a gate whose file is named otherwise, such as the gate
+// run beside a fix-up's check (`snapshot::review::beside_gate`).
 pub fn attempt_named(
     l: &Lane,
     name: &str,
 ) -> Result<(PathBuf, std::fs::File, std::fs::File), String> {
-    // 477 T751: the wind-down's safe point, before any gate starts
+    // a hold that winds the lane down parks the batch here, before any gate starts
     super::park::before(l, "a gate attempt")?;
     let attempt = l.common.join(log::DIR).join(ATTEMPTS).join(name);
     let (file, err) = std::fs::create_dir_all(attempt.parent().unwrap_or(l.common))
@@ -62,10 +62,10 @@ fn bar_asker<'a>(
     move |subject, why, files| crate::ask::ask_in(tree, spec, subject, why, files, kept)
 }
 
-// Step 3: `make land` in `tree` over `todo`, attempt `n`; its `run` line, and its `push` line where it pushed, or where its push
-// failed after a green gate (`"failed": true`, 461 T19: no red to read, so no attribution); a red attempt read against the gate's
-// record (`attribute`, T15) and handed back for its ejection. `took`: the `n` of the green gate beside the review it stands on, named
-// on its `run` line (468 T215).
+// Step 3: `make land` in `tree` over `todo`, attempt `n`. Its `run` line is written, and its `push` line where it pushed or where
+// its push failed after a green gate (`"failed": true`; there is no red to read then, so no attribution). A red attempt is read
+// against the gate's record (`attribute`) and handed back for its ejection. `took` is the `n` of the green gate beside the review
+// that this attempt stands on, named on its `run` line.
 pub fn land(
     l: &Lane,
     id: &str,
@@ -74,12 +74,12 @@ pub fn land(
     (n, halving): (usize, bool),
     took: Option<u64>,
 ) -> Result<Attempt, String> {
-    // the run's own minutes, from here: the batch's are their sum (`ended_batch`, 461 T99)
+    // the run's own minutes count from here; the batch's are their sum (`ended_batch`)
     let began = (l.now)();
     let args = LandArgs::of(tree, id, todo)?;
     let (spec, mixed) = (args.spec.as_str(), args.mixed);
     let shas: Vec<&str> = todo.iter().map(|h| h.commit.as_str()).collect();
-    // 499 T36: a set refused before on the same content is not run again, nor a batch past its bar ([`repeat`])
+    // a set refused before on the same content is not run again, nor a batch past its bar ([`repeat`])
     let content = repeat::content(tree);
     let kept = l
         .common
@@ -91,7 +91,7 @@ pub fn land(
     repeat::guard(l, id, n, (&shas, &content), &asker)?;
     let (attempt, file, err) = attempt_file(l, id, n)?;
     let t0 = now_stamp(SystemTime::now());
-    // the gate read as it runs (468 T18, [`stream`]): a red one pass fixes owes the batch's fix-up before the attempt ends
+    // the gate is read as it runs ([`stream`]): a red that one pass fixes owes the batch's fix-up before the attempt ends
     let watch = stream::Watch {
         id,
         tree,
@@ -105,7 +105,7 @@ pub fn land(
         also: &[],
         beside: false,
     };
-    // every attempt told its own, and a fix-up's what it keeps (468 T19, `fixup/across.rs`)
+    // every attempt is told its own name, and a fix-up's what it keeps (`fixup/across.rs`)
     let told = fixup::across::told(l, id, tree, &shas, n);
     let env: Vec<(&str, &str)> = told.iter().map(|(k, v)| (*k, v.as_str())).collect();
     let status = args
@@ -152,7 +152,7 @@ struct Ended<'a> {
     pushed: bool,
     output: &'a str,
     at: &'a str,
-    // the candidate's content, named on a red's `run` line (499 T36, [`repeat`])
+    // the candidate's content, named on a red's `run` line ([`repeat`])
     content: &'a str,
     reds: &'a dyn Fn() -> (Redden, Refusal),
 }
@@ -198,7 +198,7 @@ fn ended_as(
     let red = (came == Came::Red).then(|| (e.reds)());
     let units = red.as_ref().map_or(Vec::new(), |(r, _)| r.units.clone());
     let mut line = json!({"batch": id, "n": n, "set": set, "code": code, "minutes": e.minutes, "attempt": at, "red": units});
-    // the green gate beside the review this run stood on, `make land` on its stamp (468 T215, `review::TOOK`)
+    // the green gate run beside the review, on whose stamp this `make land` stood (`review::TOOK`)
     if let Some(b) = e.took {
         line[crate::lines::TOOK] = json!(b);
     }
@@ -231,8 +231,8 @@ fn ended_as(
     }
 }
 
-// A GATE REFUSED BEFORE IT JUDGED ANYTHING, no change's red: by the tree's gate lock (464 T88, [`gate_lock`]) or the build cache's
-// disk floor (477 T664 r604, [`disk_floor`]), each with its line.
+// A gate refused before it judged anything, which is no change's red: by the tree's gate lock ([`gate_lock`]) or by the disk floor
+// of the build cache ([`disk_floor`]), each with its line.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Stop<'a> {
     Lock(&'a str),
@@ -245,8 +245,9 @@ pub fn stop_of(output: &str) -> Option<Stop<'_>> {
     gate_lock::refusal(output).map(Stop::Lock).or_else(floor)
 }
 
-// Attempt `n` (its file `at`) of batch `id` so refused: the lock's holder waited out, the attempt run again; at the floor, run
-// again where free trees past the builder count gave space (494 T61), else the runner stopped, the batch open.
+// What follows where attempt `n` (its file `at`) of batch `id` is so refused. For the lock, its holder is waited out and the
+// attempt run again. At the floor, it runs again where freeing the trees past the builder count gave space, else the runner stops
+// with the batch open.
 pub fn stopped_by(
     l: &Lane,
     (id, tree): (&str, &Path),
@@ -261,8 +262,8 @@ pub fn stopped_by(
     waited.and(Ok(Attempt::Waited))
 }
 
-// A red attempt `n` (its file `at`) of batch `id` read against the gate's record over `t`, its span (`attribute`, T15): its
-// `Redden` for its ejection and its first-pass refusal.
+// A red attempt `n` (its file `at`) of batch `id` read against the gate's record over `t`, its span (`attribute`): its `Redden` for
+// its ejection and its first-pass refusal.
 fn reds_of(
     l: &Lane,
     (id, tree): (&str, &Path),
@@ -273,7 +274,7 @@ fn reds_of(
     (n, at): (usize, &str),
 ) -> (Redden, Refusal) {
     let events = log::lines_of(&log_path_in(tree, spec, l.env));
-    // a hooks-test killed before its summary still names its red suites (501 T77)
+    // a hooks-test killed before its summary still names its red suites
     let output = &format!("{output}{}", stream::hook_reds(l.common, (id, n), t.0));
     let reds = attribute::reds(&events, t, &Place::read(tree, &events), output);
     let changes: Vec<Change> = todo.iter().map(|h| change_of(tree, h, mixed)).collect();
@@ -289,18 +290,18 @@ fn reds_of(
         lint: fixup::head::of(&reds),
     };
     fixup::not_whole(&mut redden.units, &mut redden.one_pass, &reds, output);
-    // a failing line's file is its last writer's alone (494 T74)
+    // a failing line is blamed on the last writer of its file alone
     let shas: Vec<&str> = todo.iter().map(|h| h.commit.as_str()).collect();
     let changes = last_wrote::narrowed(tree, &reds, &changes, &shas);
     (redden, attribute::refusal(&reds, &changes))
 }
 
-// `make land`'s arguments over `todo`, as step 3 runs it in `tree` (and the snapshot's gated attempt its first pass, 464 T67).
+// `make land`'s arguments over `todo`, as step 3 runs it in `tree`; the snapshot's gated attempt runs its first pass with them too.
 pub struct LandArgs {
     // The filing feature's spec directory's name: every feature of the set has its spec directory in the tree, asked before
     // anything runs; the first is the filing feature.
     pub spec: String,
-    // The set holds several features' changes (461 T101).
+    // The set holds several features' changes.
     pub mixed: bool,
     pub f_arg: String,
     pub t_arg: String,
@@ -309,7 +310,7 @@ pub struct LandArgs {
 
 impl LandArgs {
     pub fn of(tree: &Path, id: &str, todo: &[&HandIn]) -> Result<Self, String> {
-        // the features and tasks it ticks, each hand-in's its message completes (461 T250): the first feature is the filing one
+        // the features and the tasks that each hand-in's message completes; the first feature is the filing one
         let (features, mixed, tasks) = ticked(tree, todo);
         let specs = features
             .iter()
@@ -325,7 +326,7 @@ impl LandArgs {
         })
     }
 
-    // `make land` in `tree` for batch `id`, its environment the module's doc's and `more`.
+    // `make land` in `tree` for batch `id`, its environment that of `run.rs`'s opening comment and `more`.
     #[must_use]
     pub fn command(&self, tree: &Path, id: &str, more: &[(&str, &str)]) -> Command {
         let spec_dir = l7r_gate_core::spec_dir::rel(tree, &self.spec);
@@ -348,8 +349,8 @@ impl LandArgs {
     }
 }
 
-// A red attempt's first-pass refusal and its landing's output read for the road it takes (the module's doc, 461 T15, T109): the
-// runner stopped, a hold's wait, a refusal routed, or a red for its ejection.
+// A red attempt's first-pass refusal and its landing's output read for the road it takes: the runner stopped, a hold's wait, a
+// refusal routed to its changes, or a red for its ejection.
 pub fn read_refusal(
     l: &Lane,
     (id, tree): (&str, &Path),
@@ -359,11 +360,12 @@ pub fn read_refusal(
     red: Redden,
 ) -> Result<Attempt, String> {
     let at = red.attempt.clone();
-    // THE FIX-UP OWED WHILE THE GATE RAN (468 T18, [`stream`]) answers the attempt, whatever its rows: read as its red, which waits
+    // a fix-up owed while the gate ran ([`stream`]) answers the attempt, whatever its rows say: it is read as a red, which waits
+    // for that fix-up
     if fixup::early_at(l.common, id, n, &at).is_some() {
         return Ok(Attempt::Red(red));
     }
-    // THE STAMP STILL REFUSING AFTER GREEN GATES IS THE LANE'S OWN RED (468 T218, [`again::stamp_refused`]): never halved or ejected
+    // the stamp still refusing after green gates is the lane's own red ([`again::stamp_refused`]), so never halved or ejected
     let stamp: Vec<&str> = red
         .units
         .iter()
@@ -373,7 +375,7 @@ pub fn read_refusal(
     if !stamp.is_empty() {
         return again::stamp_refused(l, id, n, &stamp, &at);
     }
-    // THE CLAIMS ROUND'S STOP AFTER GREEN GATES IS THE SESSION'S (477 T239, [`again::claims_stopped`]): never halved or bisected
+    // the claims round's stop after green gates is the session's to answer ([`again::claims_stopped`]), so never halved or bisected
     if let Some(line) = output
         .lines()
         .map(str::trim)
@@ -381,37 +383,36 @@ pub fn read_refusal(
     {
         return again::claims_stopped(l, id, n, line, &at);
     }
-    // A FIRST-PASS ROW OVER THE FIX-UP'S OWN DELTA IS THE FIX-UP'S (461 T168, `fixup`'s doc): read as its red, which drops it and runs
-    // the set again (`red::red`), before any row is routed to a change or stops the runner
+    // a first-pass row over the fix-up's own delta is the fix-up's: it is read as its red, which drops the fix-up and runs the set
+    // again (`red::red`), before any row is routed to a change or stops the runner
     if !matches!(refused, Refusal::None)
         && red.own.iter().any(|u| u.starts_with(attribute::ROW_UNIT))
     {
         return Ok(Attempt::Red(red));
     }
-    // A FIRST-PASS REFUSAL NAMING NO CHANGE EJECTS NOTHING (461 T15's plan review, round 1): a lock or an owed round is no change's
-    // fault and refuses their repairs again - and every half a halving ran, so halving it would eject every change one by one (461
-    // T24) - so the runner stops with the batch open, as at exit -1; a hold waits, and a refusal whose rows name changes routes them
-    // (461 T109, below); a split's part refused on rows naming files is that part's red (499 T35, [`unowned`])
+    // A first-pass refusal that names no change ejects nothing. A lock or an owed round is no change's fault, and it would refuse
+    // their repairs again, and every half of a halving, which would so eject every change one by one. Such a refusal stops the
+    // runner with the batch open, as a `make` with no exit code does, except in the cases below.
     if let Refusal::Unnamed(rows) = &refused {
-        // ... but a spec or archive row `staging` has fixed since the snapshot is taken from it, the attempt run again (465 T11)
+        // a spec or archive row that `staging` has fixed since the snapshot is taken from it, and the attempt runs again
         if spec_taken::took(l, id, tree, rows)? {
             return Ok(Attempt::Again);
         }
-        // ... and a bisection's prefix refused on a spec row a later commit of the batch fixed is no red of it: read as a refusal
-        // naming no change, which the bisection gates alone and never pushes (465 T16, lane-53's finding f88)
+        // a bisection's prefix refused on a spec row that a later commit of the batch fixed is no red of it: it is read as a
+        // refusal naming no change, which the bisection gates alone and never pushes
         if spec_taken::fixed_later(l, id, tree, rows) {
             return Ok(Attempt::Refused(red, Vec::new()));
         }
-        // ... and a refusal a fix-up can fix is the batch's one fix-up's (462 T627, [`fixup::refused`])
+        // a refusal that a fix-up can fix is the batch's one fix-up's ([`fixup::refused`])
         if !halving && fixup::refused(l, id, rows, &red) {
             return Ok(Attempt::Red(red));
         }
-        // ... and one on files no change holds ends a snapshot batch, naming each and its owner (468 T11, [`unowned`]); a split's part
-        // is red (499 T35); else it stops
+        // what is left is [`unowned`]'s: a snapshot batch ends, each file and its owner named, or waits on `develop`, a split part
+        // refused on files is red, and anything else stops the runner
         let read = unowned::read(l, (id, tree), (n, halving), rows, (output, &at))?;
         return Ok(read.unwrap_or(Attempt::Red(red)));
     }
-    // A HOLD IS A WAIT (461 T109): the changes it holds wait for the task holding them to land, the rest run again
+    // a hold is a wait: the changes it holds wait for the task that holds them to land, and the rest run again
     if let Refusal::Held {
         rows,
         commands,
@@ -425,16 +426,15 @@ pub fn read_refusal(
             attempt: at,
         });
     }
-    // A REFUSAL BEFORE THE PUSH IS BOOKKEEPING (461 T109, T117; the round arbiter's ruling on `ask:lane-T301`): its gate ran green, so
-    // it is no change's red - never halved, ejected or pinned; the ledger row's is run again once on main taken anew, any other stops
-    // the runner with the batch open ([`again`])
+    // A refusal before the push comes after a green gate, so it is no change's red and is never halved, ejected or pinned. The
+    // ledger row's is run again once on main taken anew; any other stops the runner with the batch open ([`again`]).
     if let Some(line) = output.lines().find(|x| before_push(x)) {
         return again::before_ticks(l, id, n, line.trim(), &at);
     }
-    // A FIRST-PASS ROW NAMING ITS CHANGE IS ROUTED, NOT RED (461 T109; the round arbiter's ruling on `ask:lane-T301`, batch 462-10's
-    // r15): each change any row names ejected `refusal` with those rows whole, their commands its builder's answer - never halved,
-    // never a pin; a row naming several changes routes each (the algorithmically easier route: a refusal is no judgment of the
-    // code, and a change it names wrongly answers it by handing in again, at no pin)
+    // A first-pass row that names its change is routed and is no red: each change that any row names is ejected (`why` `refusal`)
+    // with those rows whole, whose commands are its builder's answer. It is never halved and never a pin. A row that names several
+    // changes routes each, the algorithmically easier route: a refusal is no judgment of the code, and a change named wrongly
+    // answers it by handing in again, with no pin against it.
     if let Refusal::Named(named) = refused {
         return Ok(Attempt::Refused(red, named));
     }
@@ -452,13 +452,14 @@ pub fn stopped<T>(l: &Lane, id: &str, line: String) -> Result<T, String> {
     Err(line)
 }
 
-// How a stop's line says what the runner left (461 T15): the runner stopped, the batch open.
+// How a stop's line says what the runner left: the runner stopped, the batch open.
 pub const OPEN: &str = "the runner stopped, the batch open";
-// How it says it where the runner parks the batch and lives on (499 T88): at `run-dispatch` `runner` a failed step parks the batch
-// (`lane_runner/src/runner/parked.rs`, 499 T39), so a line that said the runner stopped told the session to start one that lives.
+// How it says it where the runner parks the batch and lives on, as it does where the runner dispatches the builders (`run-dispatch`
+// `runner`; `rust/gate/crates/lane_runner/src/runner/parked.rs`). Told that the runner had stopped, the session would start one
+// that is alive.
 pub const PARKED_OPEN: &str = "the batch parked, the runner on and builders still dispatched";
 
-// A stop's `line` as the runner of `l` says it: [`OPEN`] read [`PARKED_OPEN`] where it parks the batch (499 T88), as written.
+// A stop's `line` as the runner of `l` says it: [`OPEN`] replaced by [`PARKED_OPEN`] where it parks the batch, else as written.
 #[must_use]
 pub fn said(l: &Lane, line: String) -> String {
     if l7r_lane::tiers::run_dispatches(l.common) {

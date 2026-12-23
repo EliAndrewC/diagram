@@ -287,6 +287,7 @@
     ".claude/agents/spec-amend.md",
     ".claude/agents/spec-cycle.md",
     ".claude/workflows/close-out.js",
+    "CLAUDE.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/why.md",

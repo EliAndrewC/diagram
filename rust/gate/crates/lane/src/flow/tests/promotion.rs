@@ -1,7 +1,6 @@
-// CASE 2, THE PROMOTION (486 T01; spec US3 scenario 2, SC-002): the correctness tier's promotion moves `develop` to the hand-in, and
-// no commit of its own changes a tracked file - a merge it makes adds no change of its own - so the box is ticked on `develop`
-// because the hand-in's commit is there. Red on e935ac6d06's code: the promotion ticks the box on `develop` in a commit of its own
-// (`lane_tier/src/snapshot/promoted.rs`, 477 T198), the second writer of the task's state.
+// THE PROMOTION: the correctness tier's promotion moves `develop` to the hand-in, and no commit of its own changes a tracked file - a merge
+// it makes adds no change of its own - so the box is ticked on `develop` because the hand-in's commit is there, and the task's state has
+// one writer.
 
 use std::path::Path;
 
@@ -29,8 +28,8 @@ fn the_promotion_adds_no_change_of_its_own_and_develop_holds_the_hand_in_s_tick(
     assert!(w.ticked_at(&hand_in, "T01"), "{}", w.tasks_at(&hand_in));
 }
 
-// CASE: QUEUED FOR ONE STAGE AT A TIME (494 T47): `make lane` reads the hand-in as promotion's until the promotion moves `develop` to
-// it, and as validation's from then on.
+// QUEUED FOR ONE STAGE AT A TIME: `make lane` reads the hand-in as promotion's until the promotion moves `develop` to it, and as
+// validation's from then on.
 #[test]
 fn make_lane_says_the_hand_in_waits_for_promotion_and_once_promoted_for_validation() {
     let w = World::new("flow-promotion-queued");
@@ -43,9 +42,9 @@ fn make_lane_says_the_hand_in_waits_for_promotion_and_once_promoted_for_validati
     assert!(said.contains(", 1 waiting (1 for validation)\n"), "{said}");
 }
 
-// CASE: A FILING PUT ONTO `develop` WHILE THE SNAPSHOT RAN, `staging` MOVED ON SINCE (489 T99; check-3178, 2026-12-18): the hand-in
-// archives T01, the filing adds T03 where T01's box stood, `staging` takes both and then T04, which waits there. The promotion's
-// merge of the hand-in and the filing met `staging` over two merge bases and the green was thrown away.
+// A FILING PUT ONTO `develop` WHILE THE SNAPSHOT RAN, `staging` MOVED ON SINCE: the hand-in archives T01, the filing adds T03 where T01's
+// box stood, `staging` takes both and then T04, which waits there. The promotion's merge of the hand-in and the filing then meets `staging`
+// over two merge bases, and the green must not be thrown away for it.
 #[test]
 fn a_green_hand_in_is_promoted_over_a_filing_develop_took_while_it_ran_with_staging_further_on() {
     let w = World::new("flow-promotion-filings");
@@ -88,9 +87,9 @@ fn a_green_hand_in_is_promoted_over_a_filing_develop_took_while_it_ran_with_stag
     assert_eq!([held(&develop), held(STAGING)], [[1, 0], [1, 1]]);
 }
 
-// CASE: A TASK FILED WITH ITS QUEUE LINE WHILE THE SNAPSHOT RAN (497 T45; the GM, 2026-12-19: "new tasks straight onto develop"):
-// `staging` holds a queue `develop` lacks, so the filing conflicts there (497 T42's queue line, 2026-12-19). The task and its line are
-// on `develop` at once, and the promotion of the hand-in takes them, each thing once.
+// A TASK FILED WITH ITS QUEUE LINE WHILE THE SNAPSHOT RAN: a new task goes straight onto `develop`, but `staging` holds a queue `develop`
+// lacks, so the filing conflicts there. The task and its line are on `develop` at once all the same, and the promotion of the hand-in takes
+// them, each thing once.
 #[test]
 fn a_task_filed_with_its_queue_line_is_on_develop_at_once_and_the_promotion_takes_both() {
     let w = World::new("flow-promotion-additions");
@@ -134,8 +133,8 @@ fn a_task_filed_with_its_queue_line_is_on_develop_at_once_and_the_promotion_take
     assert!(w.ticked_at(DEVELOP, "T01"), "{tasks}");
 }
 
-// CASE: DOCUMENTS BUILT ON AN EJECTED CHANGE (494 T52; from 02:07Z 2026-12-19): T01 is ejected and its repair not yet in; a hand-in of
-// documents alone, its tree's base holding T01 and not the revert, is promoted at the next step and holds nothing after it.
+// DOCUMENTS BUILT ON AN EJECTED CHANGE: T01 is ejected and its repair not yet in; a hand-in of documents alone, its tree's base holding T01
+// and not the revert, is promoted at the next step and holds nothing after it.
 #[test]
 fn a_hand_in_of_documents_built_on_an_ejected_change_is_promoted_before_the_repair() {
     let w = World::new("flow-promotion-documents");
@@ -147,8 +146,8 @@ fn a_hand_in_of_documents_built_on_an_ejected_change_is_promoted_before_the_repa
     git(&w.root, &["merge-base", "--is-ancestor", &told, DEVELOP]);
 }
 
-// CASE: CODE BUILT ON AN EJECTED CHANGE (494 T58): the hand-in waits for the repair and holds `develop`, so the builder that holds the
-// repair is on the critical path - its tree's builds take the critical slot - and a builder that holds another task is not.
+// CODE BUILT ON AN EJECTED CHANGE: the hand-in waits for the repair and holds `develop`, so the builder that holds the repair is on the
+// critical path - its tree's builds take the critical slot - and a builder that holds another task is not.
 #[test]
 fn the_builder_of_a_repair_that_holds_promotion_is_on_the_critical_path() {
     use l7r_lane::lane_log::promotion::awaited;
@@ -169,9 +168,8 @@ fn the_builder_of_a_repair_that_holds_promotion_is_on_the_critical_path() {
     assert_eq!(awaited(&w.common, &w.tree), None);
 }
 
-// CASE: A RED CHANGE WHOSE REVERT CANNOT BE MADE (497 T61; check-3359, 2026-12-20): T01 is red, a sweep over its file keeps its revert from
-// being made, and its repair is filed on top. `develop` stands, nothing run and no other change ejected, until that repair is in; then
-// the whole of `staging` is promoted.
+// A RED CHANGE WHOSE REVERT CANNOT BE MADE: T01 is red, a sweep over its file keeps its revert from being made, and its repair is filed on
+// top. `develop` stands, nothing run and no other change ejected, until that repair is in; then the whole of `staging` is promoted.
 #[test]
 fn promotion_waits_for_the_repair_of_a_red_change_it_could_not_revert() {
     use l7r_lane::lane_log::write;
@@ -235,8 +233,8 @@ fn built_on_the_ejected(w: &World, file: &str) -> String {
     told
 }
 
-// CASE: MAIN IN CONFLICT WITH `staging` (497 T31): the tier files the taking's repair and goes on promoting, so its builder is on the
-// critical path only once the lane declines to form a batch for that main.
+// MAIN IN CONFLICT WITH `staging`: the tier files the taking's repair and goes on promoting, so its builder is on the critical path only
+// once the lane declines to form a batch for that main.
 #[test]
 fn the_builder_of_main_s_conflict_is_on_the_critical_path_once_validation_stands_for_it() {
     use l7r_lane::lane_log::{promotion::awaited, write};
@@ -264,9 +262,8 @@ fn the_builder_of_main_s_conflict_is_on_the_critical_path_once_validation_stands
     assert_eq!(awaited(&w.common, &w.tree), Some(repair));
 }
 
-// CASE: A RED MENDED ON `staging` WHILE IT IS BISECTED (497 T78; check-3370 and 497 T74, 2026-12-20): T01's repair of the red, its
-// subject naming the snapshot, is handed in during the first prefix; the search ends there, nothing ejected, and the next snapshot
-// holds both and moves `develop`.
+// A RED MENDED ON `staging` WHILE IT IS BISECTED: a hand-in that mends the red, its subject naming the snapshot, arrives during the first
+// prefix; the search ends there, nothing ejected, and the next snapshot holds both and moves `develop`.
 #[test]
 fn a_red_mended_by_a_hand_in_during_its_bisection_ejects_nothing_and_the_next_snapshot_is_green() {
     let w = World::new("flow-promotion-mended");
@@ -303,9 +300,8 @@ fn a_red_mended_by_a_hand_in_during_its_bisection_ejects_nothing_and_the_next_sn
     assert!(l7r_lane::lane_log::write::repairs(&w.common).is_empty());
 }
 
-// CASE: A HAND-IN WHOSE OWN RED A LATER CHANGE CURES (501 T59; check-3488 and 51ae244124, 2026-12-21): T01's work fails one test until
-// a later change mends it, and the change between them fails another, the snapshot's. The bisection goes past T01, the other change
-// is ejected, and T01 is promoted.
+// A HAND-IN WHOSE OWN RED A LATER CHANGE CURES: T01's work fails one test until a later change mends it, and the change between them fails
+// another, the snapshot's. The bisection goes past T01, the other change is ejected, and T01 is promoted.
 #[test]
 fn a_hand_in_red_alone_in_a_test_the_batch_cures_is_not_blamed_for_the_snapshot_s_red() {
     let w = World::new("flow-promotion-cured");
@@ -342,9 +338,8 @@ fn a_hand_in_red_alone_in_a_test_the_batch_cures_is_not_blamed_for_the_snapshot_
     assert!(!held.lines().any(|f| f == "notes/bad.txt"), "{held}");
 }
 
-// CASE: A PLAN STUB REPEATED ON `develop` AND `staging` (502 T56; check-3588, 2026-12-22): crossed filings left one stub three times,
-// the same bytes, on both. A section filed onto `develop` while the next snapshot runs meets the snapshot's own beside it, and the
-// green is promoted, the stub there once.
+// A PLAN STUB REPEATED ON `develop` AND `staging`: crossed filings can leave one stub several times, the same bytes, on both. A section
+// filed onto `develop` while the next snapshot runs meets the snapshot's own beside it, and the green is promoted, the stub there once.
 #[test]
 fn a_green_is_promoted_over_a_plan_stub_repeated_on_both_sides() {
     let w = World::new("flow-promotion-repeated-stub");

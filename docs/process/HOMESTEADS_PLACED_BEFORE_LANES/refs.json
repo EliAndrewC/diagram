@@ -1,0 +1,54 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/approach-checklist.md",
+      "citation": "<!-- PROCESS: HOMESTEADS_PLACED_BEFORE_LANES.order_asked -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/HOMESTEAD_PLACED_WHOLE/history.md",
+    "docs/process/HOMESTEAD_PLACED_WHOLE/refs.json",
+    "docs/process/PLACEMENT_STAGE_ORDER/refs.json",
+    "docs/process/PLACEMENT_STAGE_ORDER/why.md",
+    "docs/process/approach-checklist.md",
+    "l7r/diagram/CLAUDE.md",
+    "rust/parked/CLAUDE.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/HOMESTEADS_PLACED_BEFORE_LANES/CLAUDE.md",
+      "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/HOMESTEADS_PLACED_BEFORE_LANES/history.md",
+      "name": "research/questions/0081-village-lanes.html"
+    },
+    {
+      "file": "docs/process/HOMESTEADS_PLACED_BEFORE_LANES/history.md",
+      "name": "rust/phases/src"
+    },
+    {
+      "file": "docs/process/HOMESTEADS_PLACED_BEFORE_LANES/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-10-02.md"
+    },
+    {
+      "file": "docs/process/HOMESTEADS_PLACED_BEFORE_LANES/history.md",
+      "name": "503 T43"
+    },
+    {
+      "file": "docs/process/HOMESTEADS_PLACED_BEFORE_LANES/ident.json",
+      "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/HOMESTEADS_PLACED_BEFORE_LANES/measurements/results/2026-12-23T17-31-51Z/commands.txt",
+      "name": "rust/phases/src"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/approach-checklist.md",
+      "rule": "HOMESTEADS_PLACED_BEFORE_LANES.order_asked"
+    }
+  ]
+}

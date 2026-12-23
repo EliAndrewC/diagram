@@ -1,29 +1,29 @@
-// A HAND-IN CARRIED WITH THE CHANGES IT IS BUILT ON (feature 477 T175; the round arbiter's ruling `ask:t13-chain-split`,
-// process-fault): a batch carries each change by its own diff (`make carry COMMIT=`, a no-commit pick), so a hand-in whose base held
-// a change of the lane not yet landed - its `done` line's `built_on` (470 T36: the start base's first-parent commits `origin/main`
-// lacks) - cannot be carried without that change. For each hand-in [`super::form`] took, in order, each such change of the lane:
+// A hand-in carried with the changes it is built on. A batch carries each change by its own diff (`make carry COMMIT=`, a pick that
+// commits nothing). So a hand-in whose base held a change of the lane that has not landed cannot be carried without that change.
+// Its `done` line's `built_on` names what its base held: the first-parent commits that `origin/main` lacks. For each hand-in that
+// [`super::form`] took, in order, each such change is read by its state:
 //
-// - LANDED, already in the batch, or no hand-in of the lane at all (a filing, a merge, a change off the lane): nothing; nor one
-//   EJECTED whose repair `make repair-moot` answered (477 T177: its code is on `origin/main`, though its state stays ejected);
-// - SUPERSEDED with a later hand-in of its task IN THIS BATCH (formed or carried ahead - its repair among them, which answers its
-//   ejection): CARRIED AHEAD of the hand-in, in `built_on`'s order (oldest first), so the two land in order in one batch; its
-//   superseder put off, cut behind a held hand-in or itself ejected, nothing answers its red, and the hand-in WAITS (477 T178);
-//   a superseder formed but past a later wait's cut answers nothing either, and the cut moves back before that hand-in (477 T185);
-// - any other state (ejected with its repair not yet handed in, waiting on its closing half, ...): the hand-in WAITS - the batch is
-//   cut short of it, as [`super::form`] cuts at a held hand-in, so nothing lands ahead of it; the runner says the wait once.
+// - Landed, already in the batch, or no hand-in of the lane at all (a filing, a merge, a change made off the lane): nothing is
+//   added. Nor is anything for an ejected one whose repair `make repair-moot` answered: its code is on `origin/main`, though its
+//   state stays ejected.
+// - Superseded, with a later hand-in of its task in this batch: it is carried ahead of the hand-in, in `built_on`'s order (oldest
+//   first), so that the two land in order in one batch. The later hand-in, which may be its repair, answers its red. Where no later
+//   hand-in is in the batch - put off, cut behind a held hand-in, or itself ejected - nothing would answer that red, and the
+//   hand-in waits. One that was formed but is cut off by a later wait answers nothing either, and the cut moves back
+//   ([`cut_unanswered`]).
+// - In any other state, such as ejected with its repair not yet handed in, or waiting on its closing half: the hand-in waits. The
+//   batch is cut short of it, as [`super::form`] cuts at a held hand-in, so nothing lands ahead of it, and the runner says the wait
+//   once.
 //
-// WHY: 484 T13's b39f875c33 was ejected by lane-321 as r369; r369's builder handed in 91b6941ba5 on top of it (both T13's, so
-// b39f875c33 read superseded, "riding inside its successor's commit" - true of a handout that applies the predecessor's work
-// uncommitted, false of a commit built on it), lane-323 carried 91b6941ba5 alone and stopped in conflict (r371), and r371's hand-in
-// at a `staging` tip holding both could carry neither. Label: the literal rule the ruling names ("carry the two in order in one
-// batch"); the wait for an unanswered dependency the task line's other road ("or refuse the batch naming it"), a decision where the
-// ruling is silent - carried, the dependency's own red would eject it again and the dependent's carry stop as lane-323's did.
+// A superseded change is not simply passed over, though it often rides in its successor's commit: a successor built on it holds
+// only its own diff, and carried alone it stops in conflict. Nor is a dependency carried whose red nothing answers: that red would
+// eject it again, and the carry of what is built on it would then stop.
 
 use std::collections::BTreeSet;
 
 use crate::log::{self, HandIn, HandInState, World};
 
-// A hand-in the batch is cut short of: `change`, built on `on`, whose state keeps it out of any batch.
+// A hand-in the batch is cut short of: `change`, built on `on`, whose `state` lets it be neither passed over nor carried ahead.
 #[derive(Debug)]
 pub struct Wait<'a> {
     pub change: &'a HandIn,
@@ -38,8 +38,9 @@ pub struct Chained<'a> {
     pub wait: Option<Wait<'a>>,
 }
 
-// `formed` ([`super::form`]'s batch of `w`) with each hand-in's changes it is built on (`built_on`, by commit) carried ahead of it
-// or the batch cut short of it (the module's doc); `moots`, the repairs a `moot` line of the pool answers (`lane_log::moots`).
+// `formed` ([`super::form`]'s batch of `w`), with the changes each hand-in is built on (`built_on`, by commit) carried ahead of it,
+// or cut short of a hand-in that must wait (the opening comment). `moots` are the repairs that a `moot` line of the pool answers
+// (`lane_log::moots`).
 pub fn chained<'a>(
     w: &World<'a>,
     formed: Vec<&'a HandIn>,
@@ -93,8 +94,8 @@ pub fn chained<'a>(
     Chained { batch, wait: None }
 }
 
-// Whether a superseder of `on` is among the hand-ins `has` holds, by commit: a later one sharing its task (`log::superseded`), `later`
-// read by `w.all`'s order.
+// Whether a superseder of `on`, a later hand-in that shares its task, is among the hand-ins `has` holds, by commit. Which is later
+// is read from the order of `w.all`.
 fn answered(w: &World<'_>, on: &HandIn, has: &dyn Fn(&str) -> bool) -> bool {
     w.all
         .iter()
@@ -104,10 +105,10 @@ fn answered(w: &World<'_>, on: &HandIn, has: &dyn Fn(&str) -> bool) -> bool {
         .any(|o| has(&o.commit))
 }
 
-// A WAIT'S CUT KEEPS NO SUPERSEDED DEPENDENCY WITHOUT ITS SUPERSEDER (477 T185, the tier review of lane-325's f386): a dependency
-// was carried ahead because its superseder was formed, but a superseder formed past the wait is cut with it, and the dependency
-// would land with nothing to answer its red. `batch` is cut back to before the first dependent whose carried dependency has no
-// superseder left in it, again until every one kept has one (a cut can take an earlier one's superseder too).
+// Cuts `batch` back so that it keeps no superseded dependency without its superseder. A dependency is carried ahead because its
+// superseder was formed, but a superseder formed past the wait is cut with it, and the dependency would land with nothing to answer
+// its red. The cut goes to before the first dependent whose carried dependency has no superseder left, and is made again until
+// every one kept has one, since a cut can take an earlier one's superseder too.
 fn cut_unanswered<'a>(w: &World<'a>, batch: &mut Vec<&'a HandIn>, carried: &[(usize, &'a HandIn)]) {
     while let Some(&(start, _)) = carried.iter().find(|(start, on)| {
         let kept = |c: &str| batch.iter().any(|b| b.commit == c);
@@ -117,8 +118,8 @@ fn cut_unanswered<'a>(w: &World<'a>, batch: &mut Vec<&'a HandIn>, carried: &[(us
     }
 }
 
-// The commits of `changes` (a batch's, in order) a later one of them is built on (`built_on`): those [`chained`] carried ahead,
-// which a resume keeps though a later hand-in supersedes them (461 T77 drops the rest).
+// The commits of `changes` (a batch's, in order) that a later one of them is built on (`built_on`): those [`chained`] carried
+// ahead. A resume keeps them though a later hand-in supersedes them, since what is built on them cannot be carried without them.
 pub fn carried_ahead<'p>(
     changes: &[HandIn],
     built_on: &dyn Fn(&str) -> Vec<&'p str>,

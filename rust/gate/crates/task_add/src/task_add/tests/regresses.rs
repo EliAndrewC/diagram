@@ -1,6 +1,5 @@
-// 471 T18: `make task-add REGRESSES=<commit or task>` writes the regression tag (`[regresses: <ref>]`) after the line's leading
-// tags, the mark `make task-time` and `make feature-report` count a regression by (the GM 2026-12-02: "like all metrics it can be
-// misleading and gamed in unhealthy ways if we're not careful").
+// `make task-add REGRESSES=<commit or task>` writes the regression tag (`[regresses: <ref>]`) after the line's leading tags, the
+// mark by which `make task-time` and `make feature-report` count a regression.
 
 use l7r_gate_core::ci::fixtures::put;
 

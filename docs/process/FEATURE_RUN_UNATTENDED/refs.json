@@ -39,15 +39,15 @@
     },
     {
       "file": "docs/process/FEATURE_RUN_UNATTENDED/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-08-23.md"
+    },
+    {
+      "file": "docs/process/FEATURE_RUN_UNATTENDED/history.md",
       "name": "specs/503-top-level-tidy/rulings-2026-10-04.md"
     },
     {
       "file": "docs/process/FEATURE_RUN_UNATTENDED/history.md",
       "name": "503 T42"
-    },
-    {
-      "file": "docs/process/FEATURE_RUN_UNATTENDED/history.md",
-      "name": "503 T43"
     },
     {
       "file": "docs/process/FEATURE_RUN_UNATTENDED/ident.json",

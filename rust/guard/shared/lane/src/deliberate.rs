@@ -1,20 +1,13 @@
-// A DELIBERATE STOP (477 T750; the GM 2026-12-17 ~16:2xZ: "the stop hook itself does not have a way to detect the difference
-// between something that has been deliberately stopped for a reason and is currently stopped correctly, versus something that is
-// not functioning"): a recorded `make lane-hold` (`crate::lane_hold`, `l7r-lane/hold.json`) is a stop someone chose, its reason and
-// time on record, and it stops every runner (the lane crate's `hold.rs`). While one stands the lane's work not moving is the hold
-// working, not a stall: the pool-idle Stop's stall holds (`Lane::Stalled`, `Lane::Held`) are not asked over it, the watchdog finds
-// no stall, and the wait's heartbeat and the frozen tier's line are written as lines that owe nothing ([`held`]). What the hold did
-// not stop still stands: an owed review dispatch and the owed list's wake source. A pool pause is no deliberate stop of the LANE -
-// it stops handouts, not the lane (`COORDINATOR_KEPT_AWAKE.pause_holds_wake`, the GM 2026-12-13: "Stop assigning new tasks to
-// builders ... while the in-progress stuff promotes and validates its way to main") - so it silences none of this.
+// A deliberate stop. A recorded `make lane-hold` (`crate::lane_hold`, `l7r-lane/hold.json`) is a stop someone chose, its reason and time on
+// record, and it stops every runner. While it stands, a lane at rest is the hold working and no stall, and the guards must tell the two
+// apart: the Stop guard for an idle pool does not ask its stall holds (`Lane::Stalled`, `Lane::Held`), the watchdog finds no stall, and the
+// wait's heartbeat and the frozen tier's line are written as lines that owe nothing ([`held`]). What the hold did not stop still counts: an
+// owed review dispatch, and an owed list with nothing to wake the session. A pool pause is no deliberate stop of the lane, since it stops
+// handouts while the work in flight goes on to land, so it silences none of this.
 //
-// THE STALE-HOLD RULE GIVES WAY TO A REMINDER, SAID ONCE ([`remind_once`], `LANE_HOLD_RELEASED` as amended by 477 T750): a hold past
-// [`REMIND_S`], or with hand-ins waiting under it past `LANE_HOLD_STALE_S`, holds the coordinator's Stop ONCE with the hold's line
-// and its release command, never every Stop with an escape demanded. WHY: on 2026-12-17, the lane held for the GM's wind-down,
-// `Lane::Stalled` held every Stop ("the lane has stalled ... start the watchdog") beside the hold's own HELD line; the stale-hold
-// rule's `LANE_HOLD_OK` had been written 118 times from 2026-11-27 to 2026-12-12 (`make guard-log`'s counts,
-// `docs/process/COORDINATOR_KEPT_AWAKE/measurements/results/2026-12-12T14-52-43Z/counts.tsv`).
-// GUARD_EDIT_OK: feature 477 T750 - adding an operation, a recorded lane hold read as a deliberate stop
+// A hold that may be forgotten is named by a reminder said once ([`remind_once`]): one past [`REMIND_S`], or with hand-ins waiting under it
+// past `LANE_HOLD_STALE_S`, holds the coordinator's Stop once with the hold's line and its release command. To hold every Stop until an
+// escape is given would nag a session for a stop it was told to make, and the escape would become a habit.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
 // PROCESS: `LANE_HOLD_RELEASED`
 
@@ -25,10 +18,9 @@ use serde_json::json;
 use crate::lane_hold::Standing;
 use l7r_base::names::lane_dir;
 
-// GUESS knob (`DELIBERATE_STOP_REMIND_S`, 477 T750): how old a hold grows before the Stop is held once with a reminder. Two hours:
-// a hand landing's hold ends with its one gate run, and the gate's own attempts ran 0.3 to 28.5 minutes on 2026-11-28 (the lane's
-// `run` lines, as `lane_hold::STALE_S`'s doc records them), so a hold standing past it is more likely forgotten than in use; no
-// record states the figure, a knob to move.
+// GUESS knob (`DELIBERATE_STOP_REMIND_S`): how old a hold grows before the Stop is held once with a reminder. Two hours: a hold for a hand
+// landing ends with its one gate run, and the slowest gate attempt measured took under half an hour, so a hold past two hours is more
+// likely forgotten than in use.
 // PROCESS: GUESS
 // PROCESS: `LANE_HOLD_RELEASED.standing_bound`
 pub const REMIND_S: f64 = 2.0 * 60.0 * 60.0;

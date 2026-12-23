@@ -1,4 +1,4 @@
-// The hit geometry at its edges (feature 449 T150); part A's page lockstep held every copy, region, layer and clip to the Python's (its Python deleted by part B, the cases' answers held by `page/held.rs`).
+// The hit geometry at its edges; the copies, regions, layer and clip themselves are held by the page writer's cases (`page/held.rs`).
 //
 // Research: the hit geometry's tests - NONE: fixtures and assertions, deciding nothing about a building
 
@@ -29,8 +29,8 @@ fn a_group_opens_with_its_slug_and_its_escaped_key() {
     assert_eq!(wrap("<rect/>", &ClsTag::Unruled).unwrap(), "<rect/>");
 }
 
-// FIXED (feature 449 T183, T150's finding): the geometry's pattern took `d="a"` out of `id="a"`, so a copy of a mark carrying an id
-// gained a `d` - a path two of them, a line a `d` it never had. An attribute is matched only at its own name.
+// The geometry of a mark that carries an id: a pattern that takes `d="a"` out of `id="a"` gives the copy of a path a second `d`, and the
+// copy of a line a `d` it never had.
 #[test]
 fn a_copy_takes_no_d_out_of_an_id() {
     let copies = super::hit_copies(

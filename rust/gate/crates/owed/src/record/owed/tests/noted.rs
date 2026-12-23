@@ -1,10 +1,10 @@
-// A listed note, echoed with its unit and kept in the feature's `noted.jsonl` (451 T229).
+// A listed note, echoed with its unit and kept in the feature's `noted.jsonl`.
 
 use super::super::answers::file_outside_with;
 
-// Page session P7's cascade, 2026-11-24: impl-drift's reply on `build.rs` carried a `NOTED, NOT FILED` line and modal-research's an
-// OUTSIDE THE CHANGE note as prose, each filed nothing (T219) and neither echoed by the recording command. The two lines are the
-// saved replies' own, verbatim (`impl-5.txt`, `modal-research-reply-1.txt`), each in the frame it came in.
+// Two notes a check lists without a wrong outcome - impl-drift's under `NOTED, NOT FILED`, modal-research's as prose under OUTSIDE THE
+// CHANGE - are filed as nothing, so the recording command echoes and keeps them, or they would be lost. The lines are two real
+// replies' own, verbatim, each in the frame it came in.
 #[test]
 fn a_listed_note_is_echoed_with_its_unit_and_kept() {
     let root = crate::checks::scratch("owed-noted");
@@ -46,7 +46,7 @@ fn a_listed_note_is_echoed_with_its_unit_and_kept() {
             && !said.contains("e.rs"),
         "{said}"
     );
-    // a section saying it is empty is no note, and its paragraph ends it: the saved replies' own forms; `None of ...` is a note
+    // a section saying it is empty is no note, and its paragraph ends it: the forms real replies use; `None of ...` is a note
     for empty in [
         "OUTSIDE THE CHANGE\nNone.\n\nFiles:\n- /x/0295.html\n",
         "NOTED, NOT FILED\nnone (every block and note is listed under THE CHANGE).\n",
@@ -82,7 +82,8 @@ fn a_listed_note_is_echoed_with_its_unit_and_kept() {
     assert_eq!(again, kept);
 }
 
-// Which replies keep a note in `noted.jsonl` (477 T43): `make claims-checked` refuses one no feature names only where it does.
+// Which replies keep a note in `noted.jsonl`: `make claims-checked` with no feature to keep it under refuses a reply only where the
+// reply holds such a note.
 #[test]
 fn a_reply_keeps_a_note_only_where_it_lists_one_not_filed() {
     use super::super::answers::keeps_notes;

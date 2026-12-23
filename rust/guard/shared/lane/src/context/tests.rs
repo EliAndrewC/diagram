@@ -64,9 +64,8 @@ fn the_context_is_the_last_assistant_rows_usage() {
     assert_eq!(usage_of(b"{\"type\": \"assistant\"}"), None);
 }
 
-// A real advisor-carrying row's usage (a builder's of 2026-11-20, `agent-a8dade2aa6a99c5dd.jsonl` row 132, its counts alone): the
-// top level sums the builder's own two `message` iterations, 149,686 before the advisor call and 151,198 after it, to 300,884;
-// the `advisor_message` iteration's 140,114 is in neither (451 T68, measured 2026-11-21 on all 581 such rows of the session).
+// The usage of a real row that carries an advisor call, its counts alone. The top level sums the builder's own two `message` iterations,
+// 149,686 before the call and 151,198 after it, to 300,884; the `advisor_message` iteration's 140,114 is in neither.
 fn advisor_row() -> serde_json::Value {
     json!({"type": "assistant", "message": {"id": "msg_a", "usage": {
         "input_tokens": 4, "cache_creation_input_tokens": 3045, "cache_read_input_tokens": 297_835, "output_tokens": 982,
@@ -80,9 +79,9 @@ fn advisor_row() -> serde_json::Value {
              "type": "message"}]}}})
 }
 
-// RED FIRST (451 T68): a row carrying an advisor call is read as the builder's own last iteration, 151,198, not the top level's
-// 300,884 that refused 33 of the cap's 34 refusals since T12; a row with no `iterations`, none of type `message`, or a last own
-// iteration of zero is read at its top level; the call's cost (`call_of`, the event log's `tok`) stays the top level's.
+// A row that carries an advisor call is read as the builder's own last iteration, 151,198, and not as the top level's 300,884, which would
+// refuse a builder at half the cap. A row with no `iterations`, with none of type `message`, or with a last own iteration of zero is read
+// at its top level. The call's cost (`call_of`, the event log's `tok`) stays the top level's.
 #[test]
 fn an_advisor_rows_context_is_the_builders_own_last_iteration() {
     // Asserts BUILDER_CONTEXT_CAP.own_iteration.
@@ -129,8 +128,8 @@ fn a_call_is_its_ids_and_its_four_counts() {
     assert_eq!(call_of(b"no usage here"), None);
 }
 
-// A builder's brief is its transcript's first row's text, a string or the first text block of a list; empty where the file will not
-// read (470 T06's reader; lane-74's fix-up r118: no test of this crate reached it).
+// A builder's brief is the text of its transcript's first row, a string or the first text block of a list; empty where the file will not
+// read.
 #[test]
 fn a_brief_is_the_first_rows_text() {
     // Asserts BUILDER_CONTEXT_CAP.stop_point_split.
@@ -149,8 +148,8 @@ fn a_brief_is_the_first_rows_text() {
     assert_eq!(brief(&own), "");
 }
 
-// A headless session's transcript (`claude -p`, 468 T92) opens with rows carrying no `message` (the session's owner, the queue's
-// operations, measured 2026-12-02 on the scratchpad probes' sdk-cli transcripts): its brief is the first row that carries one.
+// A headless session's transcript (`claude -p`) opens with rows that carry no `message` (the session's owner, the queue's operations): its
+// brief is the first row that carries one.
 #[test]
 fn a_headless_transcripts_brief_is_its_first_message_row() {
     // Asserts BUILDER_CONTEXT_CAP.builders_only.
@@ -175,7 +174,7 @@ fn a_headless_transcripts_brief_is_its_first_message_row() {
     assert_eq!(brief(&own), "");
 }
 
-// THE BUILDER BEHIND A CALL (468 T92): a subagent's id and its own transcript; a session the lane's runner started (`lane`) with no
+// The builder behind a call: for a subagent, its id and its own transcript; for a session the lane's runner started (`lane`) with no
 // `agent_id`, its session id and the session's transcript, only where its first prompt holds a `BUILDER-BRIEF` marker.
 #[test]
 fn a_headless_lane_builder_is_known_by_its_marker_and_its_first_prompt() {

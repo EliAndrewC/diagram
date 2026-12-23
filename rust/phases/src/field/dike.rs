@@ -1,7 +1,6 @@
-// The polder's dike (feature 444 T16, the polder's seam): a band of heaped earth round the block, 14 to 40 ft across and changing
-// in width along its length, its outer face curved with the water's edge, its inner face along the fields; its crest; its gaps
-// where the sluices cut it; its willow row three quarters of the way out and its mulberry row a quarter of the way, both cut
-// along the channels that cross it there. Written from the record; the old placement unread.
+// The polder's dike: a band of heaped earth round the block, 14 to 40 ft across and changing in width along its length, its outer
+// face curved with the water's edge, its inner face along the fields; its crest; its gaps where the sluices cut it; its willow
+// row three quarters of the way out and its mulberry row a quarter of the way, both cut along the channels that cross it there.
 //
 // Research:
 //     the dike's band - research/questions/0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html: the band is drawn 14 to 40 ft across, between the breadths read, changing in width along its length
@@ -17,13 +16,14 @@ use crate::pyrand::knob_rng;
 // Research:
 //     the band - research/questions/0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html: the band is drawn 14 to 40 ft across
 pub const BAND_FT: (f64, f64) = (14.0, 40.0);
-// A station along the inner face, every this many feet: the band's mean breadth, so its width changes once a breadth.
+// The most two stations along the inner face stand apart (feet): the band's mean breadth, so its width is taken afresh at least
+// once a breadth.
 //
 // Research:
 //     the station - CONVENTION: the band's mean breadth, 27 ft (the polder's derivation)
 pub const STATION_FT: f64 = 27.0;
-// The two waves the band's breadth changes by along the face, in stations a wave (a GUESS: the record says it changes, not how
-// often).
+// The two waves the band's breadth changes by along the face, in stations a wave (a GUESS: the record says that it changes, not
+// how often).
 //
 // Research:
 //     the breadth's waves - GUESS: the record silent on how often the breadth changes; waves of 9 and 23 stations
@@ -69,8 +69,8 @@ pub struct Dike {
     pub widths: (f64, f64),
 }
 
-// The closed ring `ring` walked every `STATION_FT`: each station's point, its outward normal (the ring turning clockwise on the
-// map's axes, outward is the left of travel) and its distance along.
+// The closed ring `ring` walked at most `STATION_FT` a step: each station's point, its outward normal (the ring turning clockwise
+// on the map's axes, outward is the left of travel) and its distance along.
 //
 // Research:
 //     the stations - NONE: sampling, each corner's normal the mean of its sides' so the outer face turns it rounded; the breadth and the faces are `dike`'s
@@ -99,7 +99,8 @@ fn stations(ring: &[Pt]) -> Vec<(Pt, Pt, f64)> {
         }
         along += len;
     }
-    // each corner's normal the mean of the two sides', so the outer face turns the corner rounded rather than mitred
+    // each station's normal is the mean of its own and its two neighbors', so the outer face turns a corner rounded rather than
+    // mitred
     let m = out.len();
     let normals: Vec<Pt> = (0..m)
         .map(|i| {
@@ -173,7 +174,7 @@ pub fn dike(inner: &[Pt], sluices: &[Pt], courses: &[&[Pt]], seed: i64) -> Dike 
     let mut trees = Vec::new();
     for (k, (kind, share, step)) in ROWS.iter().enumerate() {
         let line: Vec<Pt> = st.iter().map(|s| at(s, *share)).collect();
-        // the row's own line, all the way round: pushed out from the inner face it is longer than it
+        // the length of the row's own line, all the way round: pushed out from the inner face, it is longer than that face
         let around: f64 = (0..line.len())
             .map(|i| dist(line[i], line[(i + 1) % line.len()]))
             .sum();
@@ -196,7 +197,7 @@ pub fn dike(inner: &[Pt], sluices: &[Pt], courses: &[&[Pt]], seed: i64) -> Dike 
                     )]
                     let span = ((hi - lo) * 10.0) as u32 + 1;
                     let r = lo + f64::from(rolls.randbelow(span)) / 10.0;
-                    // rolled, then left out where its crown would reach a sluice's frame (449 T427): the roll's stream unmoved
+                    // the crown is rolled even for a tree then left out for a sluice's frame, so that no other tree's roll moves
                     if sluices.iter().all(|&g| dist(p, g) >= FRAME_REACH_FT + r) {
                         row.push((p.0, p.1, r));
                     }
@@ -243,7 +244,7 @@ mod tests {
             .iter()
             .chain(mulberry)
             .all(|t| seg_dist((t.0, t.1), course[0], course[1]) >= GAP_HALF_FT - 1e-9));
-        // the rows stand on both sides of the cut, and each is cut: fewer trees than the row uncut
+        // each row is cut: fewer trees than the row uncut
         let whole = dike(&inner, &sluices, &[], 4);
         assert!(willow.len() < whole.trees[0].1.len() && mulberry.len() < whole.trees[1].1.len());
         assert_eq!(d.crest.len(), d.outer.len());

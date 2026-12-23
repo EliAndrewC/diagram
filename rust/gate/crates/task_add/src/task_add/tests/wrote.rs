@@ -1,12 +1,12 @@
-// What a filing says it WROTE (477 T132): the tier review's carry commits that alone on the coordinator's tree's HEAD (`lane`'s
-// `review/own.rs`), so a change a filing made and did not name is left there uncommitted, the case 468 T117 exists for.
+// What a filing says it WROTE: the lane commits that alone on the coordinator's tree's HEAD (`review/own.rs`), so a change that a
+// filing made and did not name would be left there uncommitted.
 
 use super::{quick_repo, words};
 use crate::tests::env_of;
 
-// 477 T132: a kept filing names each file and the exact text it put there (the tier review's carry commits those alone); a filing
-// quick refuses, withdrawn, names none, nor does a call refused before anything is written. 477 T588: neither moves a record - the
-// ticked T09 stays in tasks.md for the writer onto `staging` to archive.
+// A kept filing names each file and the exact text it put there. A filing quick refuses, withdrawn, names none, nor does a call
+// refused before anything is written. None moves a record: the ticked T09 stays in tasks.md for the writer onto `staging` to
+// archive.
 #[test]
 fn a_kept_filing_names_the_text_it_wrote_and_a_refused_one_none() {
     let (_dir, root) = quick_repo("task-add-wrote");

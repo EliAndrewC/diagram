@@ -1,5 +1,5 @@
-// 477 T587: an eject whose stacked revert would reach past its change's own files reverts nothing and files a fix on top (its
-// entry `why` `on-top`); its `eject` line ejects nothing, as a revert that cannot be made's, and a stuck promotion names the cause.
+// Where a revert would reach past its change's own files, nothing is reverted and a fix on top is filed (its entry's `why` is
+// `on-top`). The `eject` line then ejected nothing, as with a revert that cannot be made, and a stuck promotion names the cause.
 
 use serde_json::json;
 

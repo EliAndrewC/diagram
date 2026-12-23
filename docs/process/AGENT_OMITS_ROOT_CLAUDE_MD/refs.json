@@ -1,0 +1,53 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/builder.md",
+      "citation": "<!-- PROCESS: AGENT_OMITS_ROOT_CLAUDE_MD.launched_as_defined -->"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
+      "citation": "// PROCESS: AGENT_OMITS_ROOT_CLAUDE_MD.claude_md_omitted"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/builder.md",
+    "rust/gate/crates/checks/src/checks/documents/agent_models.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-12-04.md"
+    },
+    {
+      "file": "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/history.md",
+      "name": "470 T103"
+    },
+    {
+      "file": "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/history.md",
+      "name": "503 T43"
+    },
+    {
+      "file": "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/documents/agent_models.rs"
+    },
+    {
+      "file": "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/measurements/CLAUDE.md",
+      "name": "docs/process/audits/builder-agent.md"
+    },
+    {
+      "file": "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/measurements/results/2026-12-23T17-31-51Z/commands.txt",
+      "name": ".claude/agents"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/builder.md",
+      "rule": "AGENT_OMITS_ROOT_CLAUDE_MD.launched_as_defined"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
+      "rule": "AGENT_OMITS_ROOT_CLAUDE_MD.claude_md_omitted"
+    }
+  ]
+}

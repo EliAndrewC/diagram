@@ -8,6 +8,8 @@
 // notes shaped the page as much as their text would have. The cache holds its absence, so the file created later regenerates the sheet;
 // not noted, it would leave the sheet cached and stale.
 //
+// PROCESS: MAP_CACHE_SERVES_NO_STALE_MAP.miss_is_read
+//
 // Research: the page's reads - NONE: bookkeeping for the generation cache, no map decision
 
 use std::collections::BTreeSet;

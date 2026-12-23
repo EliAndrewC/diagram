@@ -1388,7 +1388,7 @@
   ]
  },
  "fen": {
-  "def": "A Chinese land unit, a tenth of a mu: about 67 square meters. In silver the same word is a hundredth of a tael (3 qian 2 fen is 0.32 tael); in an interest rate, a tenth (1 fen, 10%); in a length, a tenth of a cun (a few millimeters).",
+  "def": "A Chinese land unit, a tenth of a mu: about 67 square meters. In silver the same word is a hundredth of a tael (3 qian 2 fen is 0.32 tael); in an interest rate, a tenth when the rate is by the year (1 fen, 10%) and a hundredth when it is by the month (1 fen, 1%); in a length, a tenth of a cun (a few millimeters).",
   "variants": [
    "fen"
   ],
@@ -1816,7 +1816,7 @@
   ]
  },
  "hem": {
-  "def": "The band of dry ground above the paddy's supply canal where the dry crops grow.",
+  "def": "On a garment, the edge of the cloth folded over and sewn down, which can be taken up to shorten it or let down to lengthen it. Beside a paddy, the band of dry ground above its supply canal where the dry crops grow.",
   "variants": [
    "hem"
   ]
@@ -4234,7 +4234,9 @@
   "variants": [
    "yayi",
    "ya yi",
-   "runners"
+   "runners",
+   "yamen runner",
+   "yamen runners"
   ]
  },
  "yizhong": {
@@ -5426,7 +5428,7 @@
   ]
  },
  "town magistrate": {
-  "def": "In Edo, the shogunate's official over the townsmen's quarters; the machi-bikeshi fire companies were placed under the town magistrate's command.",
+  "def": "The shogunate's official over the townsmen's quarters of a great city such as Edo or Osaka; in Edo, the machi-bikeshi fire companies were placed under the town magistrate's command.",
   "variants": [
    "town magistrates",
    "South Town Magistrate",
@@ -16613,13 +16615,13 @@
   ]
  },
  "hiki": {
-  "def": "A count of money used for fees and gifts in Edo Japan. The Fushimi Inari shrine's fee lists from before and after 1864 match 100 hiki to 1 bu of gold, a quarter of a ryo.",
+  "def": "A count of money used for fees and gifts in Edo Japan. The Fushimi Inari shrine's fee lists from before and after 1864 match 100 hiki to 1 bu of gold, a quarter of a ryo. Of cloth, a hiki is a piece of silk about 36 cm wide and 22 m long, twice the cloth of a robe.",
   "variants": [
    "hiki"
   ]
  },
  "shu": {
-  "def": "The smallest unit of the Edo gold coinage: 4 shu made 1 bu and 16 shu made 1 ryo. Written after bu in a rate, where bu is a tenth, it is a hundredth, as in one bu five shu (15%).",
+  "def": "The smallest unit of the Edo gold coinage: 4 shu made 1 bu and 16 shu made 1 ryo. Written after bu in a rate, where bu is a tenth, it is a hundredth, as in one bu five shu (15%). In interest on loans, where a bu is 1%, it is a tenth of one percent, as in 6 shu a month (0.6%).",
   "variants": [
    "shu"
   ]
@@ -18500,7 +18502,7 @@
   ]
  },
  "araihari": {
-  "def": "Unpicking a robe and washing it, one of the farm household's unpaid tasks; no source read gives its time.",
+  "def": "Washing the cloth of an unpicked robe and stretching it to dry, before the robe is sewn up again. Farm households did it themselves, unpaid, and no source read gives its time; it could also be paid for, as a noble household of Kyoto did in 1768.",
   "variants": [
    "araihari"
   ]
@@ -24490,6 +24492,18 @@
    "garret-room"
   ]
  },
+ "kamishimo": {
+  "def": "The formal dress of a samurai in the Edo period: a stiff sleeveless shoulder piece and hakama of the same cloth, worn over a kosode. A townsman wore one at funerals and other solemn occasions.",
+  "variants": [
+   "kamishimo"
+  ]
+ },
+ "katabira": {
+  "def": "An unlined robe of hemp or ramie, worn in the heat of summer.",
+  "variants": [
+   "katabira"
+  ]
+ },
  "Sunzi": {
   "def": "The ancient Chinese master of war under whose name the Art of War is handed down; later writers quote its sayings on the cost of feeding an army far from home.",
   "variants": [
@@ -24849,6 +24863,94 @@
    "hip rafters"
   ]
  },
+ "chau silk": {
+  "def": "A kind of silk cloth used for linings: at Tsuyama in 1665 a kamishimo lined with it cost more to sew than one lined with cotton.",
+  "variants": [
+   "chau silk"
+  ]
+ },
+ "chief house elder": {
+  "def": "The first among a lord's karo, or house elders: the senior retainers who ran the affairs of the lord's household and domain.",
+  "variants": [
+   "chief house elder",
+   "chief house elders"
+  ]
+ },
+ "Suwa cloth": {
+  "def": "A cloth used for hakama. The samurai Yoshida Shoin entered some in his expenses before he reached Edo in 1851, at 2 shu of gold and 100 mon of copper.",
+  "variants": [
+   "Suwa cloth"
+  ]
+ },
+ "Yoshida Shoin": {
+  "def": "A young samurai who studied in Edo in 1851. His own book of expenses from that year records what he paid for cloth and for sewing.",
+  "variants": [
+   "Yoshida Shoin"
+  ]
+ },
+ "livery coat": {
+  "def": "A coat that marked its wearer as the servant of a particular house. In Japan the word was kanban, and a noble household's accounts at Kyoto in 1768 pay for washing and renewing the color of such coats for six servants.",
+  "variants": [
+   "livery coat",
+   "livery coats"
+  ]
+ },
+ "Koma district": {
+  "def": "A district of Kai province in Edo-period Japan; the village of Ryuo-shinmachi lay in it.",
+  "variants": [
+   "Koma district",
+   "Koma District"
+  ]
+ },
+ "Yanagiwara": {
+  "def": "The embankment along the south side of the Kanda River in Edo, where old clothes were sold from stalls and mats.",
+  "variants": [
+   "Yanagiwara",
+   "Yanagiwara bank"
+  ]
+ },
+ "Michinoku": {
+  "def": "An old name for the far northeast of Honshu, the main island of Japan.",
+  "variants": [
+   "Michinoku"
+  ]
+ },
+ "land of Koshi": {
+  "def": "An old name for the country along the Sea of Japan coast of central Honshu, later divided into Echizen, Kaga, Noto, Etchu and Echigo provinces.",
+  "variants": [
+   "land of Koshi"
+  ]
+ },
+ "copperas": {
+  "def": "Iron sulfate, a green salt of iron that contains no copper despite its name. Dyers added it to plant dyes such as gall and logwood to turn them black and fix them in the cloth.",
+  "variants": [
+   "copperas"
+  ]
+ },
+ "slop-shop": {
+  "def": "In England, a shop that sold cheap ready-made clothes, which were called slops. A slop thing is a garment of that kind.",
+  "variants": [
+   "slop-shop",
+   "slop-shops",
+   "slop shop",
+   "slop shops",
+   "slop thing",
+   "slop things"
+  ]
+ },
+ "gall and logwood": {
+  "def": "Two plant stuffs used together to dye cloth black or dark. Gall is the hard, round growth that insects cause on oak trees, rich in tannin; logwood is the dark red heartwood of a tropical American tree.",
+  "variants": [
+   "gall and logwood"
+  ]
+ },
+ "dress coat": {
+  "def": "A man's fitted coat cut away at the front to the waist, with tails only behind, where a frock coat has a full skirt all the way round.",
+  "variants": [
+   "dress coat",
+   "dress coats"
+  ]
+ },
  "compter": {
   "def": "An old English name for a city prison used largely to hold debtors, such as the Wood Street Compter in London.",
   "variants": [
@@ -25115,6 +25217,67 @@
    "Higo"
   ]
  },
+ "big cash": {
+  "def": "A name for copper coins in a Chinese novel printed in 1849, where a mending woman is paid in them. The record does not settle whether they were counted the same way as the cash in which wages near Beijing were paid.",
+  "variants": [
+   "big cash"
+  ]
+ },
+ "applied crest": {
+  "def": "A crest, the emblem of a family or house worn on formal clothes, that is made separately and then fixed onto the garment. The Sakai price list of 1842 that charges for one does not say how it was fixed on.",
+  "variants": [
+   "applied crest",
+   "applied crests"
+  ]
+ },
+ "collar turned": {
+  "def": "A repair to a worn collar: it is unpicked and sewn back the other way around, so that the worn side is hidden.",
+  "variants": [
+   "collar turned"
+  ]
+ },
+ "cotter": {
+  "def": "In the Scottish Highlands and elsewhere in Scotland, a poor country worker who had a cottage and often a small plot of land, usually in return for labor on a farm.",
+  "variants": [
+   "cotter",
+   "cotters"
+  ]
+ },
+ "kirk": {
+  "def": "The Scots word for a church.",
+  "variants": [
+   "kirk",
+   "kirks"
+  ]
+ },
+ "bonnet": {
+  "def": "In Scotland, a man's soft, flat woolen cap. In England the word more often meant a woman's hat tied under the chin.",
+  "variants": [
+   "bonnet",
+   "bonnets"
+  ]
+ },
+ "regular mechanic": {
+  "def": "In English of the 1700s, a mechanic was anyone who worked at a skilled manual trade, such as a tailor, weaver or shoemaker. A regular mechanic did it as their settled occupation.",
+  "variants": [
+   "regular mechanic",
+   "regular mechanics"
+  ]
+ },
+ "scavager": {
+  "def": "An old spelling of scavenger: in London about 1850, a worker who swept the streets and carted away the dirt, usually hired by a contractor.",
+  "variants": [
+   "scavager",
+   "scavagers"
+  ]
+ },
+ "ganger": {
+  "def": "The foreman of a gang of laborers, who worked with them and was paid a little more.",
+  "variants": [
+   "ganger",
+   "gangers"
+  ]
+ },
  "duns for debts": {
   "def": "Repeated demands that a debtor pay what they owe.",
   "variants": [
@@ -25174,6 +25337,88 @@
   "def": "The 39th name in the Chinese cycle of sixty by which days and years were counted; old chronicles date an event by the name of its day.",
   "variants": [
    "renyin"
+  ]
+ },
+ "modal value": {
+  "def": "The commonest value in a set of figures: where most of a village's loans were at 10 to 12% a year, that is the modal rate.",
+  "variants": [
+   "modal value",
+   "modal values"
+  ]
+ },
+ "collateralized": {
+  "def": "Of a loan, backed by a pledge, such as a house and its grounds or a piece of farmland, which the lender may claim if the money is not repaid.",
+  "variants": [
+   "collateralized",
+   "grounds-collateralized"
+  ]
+ },
+ "Uighur": {
+  "def": "A Turkic-speaking nation of Central Asia. Under the Mongols, who ruled China as the Yuan dynasty, Uighur merchants were known there as moneylenders.",
+  "variants": [
+   "Uighur",
+   "Uighurs",
+   "Uyghur",
+   "Uyghurs"
+  ]
+ },
+ "Henan": {
+  "def": "A province of north-central China, on the lower Yellow River, whose chief cities include Kaifeng and Luoyang.",
+  "variants": [
+   "Henan"
+  ]
+ },
+ "money changer": {
+  "def": "A dealer in gold, silver and copper coin. In Edo-period Osaka the great money changers also lent to the domains, and the smaller ones to merchants.",
+  "variants": [
+   "money changer",
+   "money changers"
+  ]
+ },
+ "Konoike": {
+  "def": "A merchant house of Osaka that lent on a great scale in the Edo period. Its own loans stood at about 40,000 kan of silver in 1816.",
+  "variants": [
+   "Konoike"
+  ]
+ },
+ "commuted salary": {
+  "def": "Pay owed in one thing and handed over in another: in a Ming law on the debts of military officers, their salary paid out in silver and goods.",
+  "variants": [
+   "commuted salary",
+   "commuted salaries"
+  ]
+ },
+ "Gansu": {
+  "def": "A province of northwestern China, west of Shaanxi.",
+  "variants": [
+   "Gansu"
+  ]
+ },
+ "officers of the guards": {
+  "def": "Officers of the guards of Ming China, the standing military units that garrisoned its walled guard cities; not watchmen.",
+  "variants": [
+   "officers of the guards",
+   "officer of the guards"
+  ]
+ },
+ "weather band": {
+  "def": "A projecting strip along a building's outside wall, set to throw rain clear of a joint, as where a lower roof meets the wall. On a fireproof storehouse it was finished in plaster like the wall itself.",
+  "variants": [
+   "weather band",
+   "weather bands"
+  ]
+ },
+ "wall plate": {
+  "def": "In a building, the horizontal timber along the top of a wall, resting on the posts and carrying the feet of the rafters.",
+  "variants": [
+   "wall plate",
+   "wall plates"
+  ]
+ },
+ "sawara cypress": {
+  "def": "A Japanese timber tree of the cypress family, a separate kind from the ordinary cypress, hinoki. On the Owari domain's price list of 1845 it sold for much less than hinoki.",
+  "variants": [
+   "sawara cypress"
   ]
  },
  "staio": {
@@ -25351,6 +25596,19 @@
   "variants": [
    "candeal bread",
    "candeal"
+  ]
+ },
+ "silver agent": {
+  "def": "A merchant house that handled a domain's silver for it. In Edo-period Osaka the great money changers, who lent to the domains, became their silver agents.",
+  "variants": [
+   "silver agent",
+   "silver agents"
+  ]
+ },
+ "beyond the passes": {
+  "def": "Out past the fortified mountain passes of China's northern frontier: in Ming law, where some offenders were sent to serve as soldiers.",
+  "variants": [
+   "beyond the passes"
   ]
  }
 }

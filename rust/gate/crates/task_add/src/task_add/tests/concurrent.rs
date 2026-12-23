@@ -1,5 +1,5 @@
-// `make task-add` beside other writers (split from `tests.rs` under the file-scale bar, 494 T60): filings at once, a withdrawal that
-// keeps another writer's lines, the lock, and an id no other tree or branch holds.
+// `make task-add` beside other writers: filings at once, a withdrawal that keeps another writer's lines, the lock, and an id no
+// other tree or branch holds.
 
 use l7r_gate_core::ci::fixtures::put;
 
@@ -17,10 +17,9 @@ fn own_lines(root: &std::path::Path, tid: &str, title: &str) -> (usize, usize) {
     )
 }
 
-// RED FIRST (feature 451 T84): two `make task-add` of one feature at once, its quick red already and slow. Measured 2026-11-21 with
-// the binary (`/tmp/t84/race.sh red 6 3`): 6 of 6 rounds lost both boxes and both sections, each run printing "filed ... already red
-// ... so it is kept" - each restored the whole-file copies it took before its quick runs over the other's filing. The second starts a
-// tenth of a second into the first's run of quick, which takes three tenths: both are kept, the second the next id.
+// Two `make task-add` of one feature at once, its quick red already and slow. The second starts a tenth of a second into the
+// first's run of quick, which takes three tenths: both are kept, the second under the next id. The second waits on the feature's
+// filing lock until the first's end; without it, each could write over the other's box and section.
 #[test]
 fn two_filings_at_once_keep_both_boxes_and_both_sections() {
     let (_dir, root) = quick_repo("task-add-two-at-once");
@@ -58,10 +57,9 @@ fn two_filings_at_once_keep_both_boxes_and_both_sections() {
 // appends its own line to tasks.md and to plan.md, numbered by the run, as a session's edit landing while quick runs would.
 const OTHER: &str = "n=$(( $(cat runs 2>/dev/null || echo 0) + 1 )); echo $n > runs\necho \"- another writer's line $n\" >> specs/9001-x/tasks.md\necho \"## another writer's section $n\" >> specs/9001-x/plan.md\n";
 
-// RED FIRST (feature 451 T84): a line quick refuses is withdrawn by taking out its own box and section, never by writing back the
-// files as they were before it - which threw away another writer's lines added while quick ran (measured 2026-11-21,
-// `/tmp/t84/midedit-refused.sh 3 0.5`: 3 of 3 rounds lost a line appended half a second in).
-// The other writer writes from the red check, the one the run without the line asks again (511 T09).
+// A line quick refuses is withdrawn by taking out its own box and section, never by writing back the files as they were before it,
+// which would throw away the lines another writer added while quick ran. The other writer writes from the red check, which the run
+// without the line asks again.
 #[test]
 fn a_refused_line_is_withdrawn_and_another_writer_s_lines_stay() {
     let (_dir, root) = quick_repo("task-add-withdrawn-other");
@@ -101,9 +99,8 @@ fn a_refused_line_is_withdrawn_and_another_writer_s_lines_stay() {
     );
 }
 
-// RED FIRST (feature 451 T84): a red already there keeps the line with no copy of the files written back - which threw away another
-// writer's edit made during the run without the line (measured 2026-11-21, `/tmp/t84/midedit.sh 3 1.5`: 3 of 3 rounds lost it; one
-// made during the run with the line, 0 of 3).
+// A red already there keeps the line, and no copy of the files is written back, which would throw away another writer's edit made
+// during the run without the line.
 #[test]
 fn a_red_already_there_keeps_another_writer_s_lines_made_while_quick_ran() {
     let (_dir, root) = quick_repo("task-add-already-other");
@@ -251,13 +248,13 @@ fn a_tree_outside_git_locks_in_its_own_git_directory() {
     let filed = cli(&words(&["9001"]), &root, "a line");
     assert_eq!(filed.code, 0, "{}", filed.stderr);
     assert!(root.join(".git/task-add-9001-x.lock").is_file());
-    // no git directory reads the default review tier, past `builder`: no plan stub (484 T56)
+    // with no git directory the review tier is the default, past `builder`: no plan stub
     assert_eq!(own_lines(&root, "T02", "a line"), (1, 0));
 }
 
-// RED FIRST (feature 451 T255; the parallel trials of 2026-11-25, T247 and T248 each filed twice): two trees of one checkout, each
-// filing a task of one feature with nothing committed between, take two ids - the second tree reads the first's reservation in the
-// shared git directory, not only its own tasks.md. A withdrawn filing gives its id back; an id only `main` holds is taken too.
+// Two trees of one checkout, each filing a task of one feature with nothing committed between, take two ids: the second tree reads
+// the first's reservation in the shared git directory, not only its own tasks.md. A withdrawn filing gives its id back; an id only
+// `main` holds is taken too.
 #[test]
 fn two_worktrees_never_take_one_id() {
     let (_dir, root) = quick_repo("task-add-two-trees");
@@ -278,9 +275,9 @@ fn two_worktrees_never_take_one_id() {
     assert_eq!(next_id(&other.join("specs/9001-x")).unwrap(), "T11");
 }
 
-// 463 T065, RED FIRST: a worktree whose git ask fails (its `.git` a FILE, git not answering for it - 462 T640's git that did not
-// start reads the same) still locks and reserves in the one shared common directory, read by the layout resolver from the files;
-// the old fallback `<tree>/.git` was a file, so the lock raised, and no id was reserved where the other trees read it.
+// A worktree that git does not answer for (its `.git` a FILE, and git failing or not started) still locks and reserves in the one
+// shared common directory, which the layout resolver reads from the files. A lock at `<tree>/.git` would be under a file, and an id
+// reserved there would be seen by no other tree.
 #[test]
 fn a_worktree_git_cannot_answer_for_locks_and_reserves_in_the_common_directory() {
     let (_dir, root) = quick_repo("task-add-tree-unanswered");
@@ -299,8 +296,8 @@ fn a_worktree_git_cannot_answer_for_locks_and_reserves_in_the_common_directory()
     assert_eq!(reserved, "9001-x T10\n");
 }
 
-// The reservation's two edges (451 T255): a tree git does not know keeps none and gives none back, and a reservation file that
-// cannot be written refuses the filing by its path.
+// The reservation's two edges: a tree git does not know keeps none and gives none back, and a reservation file that cannot be
+// written refuses the filing by its path.
 #[test]
 fn a_tree_outside_git_reserves_nothing_and_an_unwritable_reservation_is_named() {
     let outside = l7r_gate_core::ci::fixtures::scratch("task-add-no-git");
@@ -312,10 +309,9 @@ fn a_tree_outside_git_reserves_nothing_and_an_unwritable_reservation_is_named() 
     assert!(refused.contains(super::super::RESERVED), "{refused}");
 }
 
-// THE MEASUREMENT OF 451 T289 (2026-11-26), kept as a test: two trees of one checkout filing AT ONCE - the second starts while the
-// first holds the filing lock through its slow quick - take two ids, and each writes its box and its section into its own tree only.
-// Green on the code as T255 left it (the lock and the reservations are both in the git common directory), so T289 changed nothing
-// here: a builder's `make task-add` from its pool tree already takes an id no other tree of the checkout can.
+// Two trees of one checkout filing AT ONCE, the second starting while the first holds the filing lock through its slow quick, take
+// two ids, and each writes its box and its section into its own tree only: the lock and the reservations are both in the git common
+// directory.
 #[test]
 fn two_worktrees_filing_at_once_take_two_ids_each_in_its_own_tree() {
     let (_dir, root) = quick_repo("task-add-two-trees-at-once");
@@ -343,9 +339,9 @@ fn two_worktrees_filing_at_once_take_two_ids_each_in_its_own_tree() {
     assert_eq!(own_lines(&other, "T10", "the first tree's"), (0, 0));
 }
 
-// 477 T393: since 477 T355 a filing never moves the coordinator's tree to staging's tip, so an id a builder filed on `staging` - or
-// one `develop` took before the tree's sync-in - is not in the tree's tasks.md; the next id is past both branches' ids too, never
-// one the next `make file-staged` stops on as taken.
+// A filing never moves the coordinator's tree to staging's tip, so an id a builder filed on `staging`, or one `develop` took since
+// the tree was last brought up to it, is not in the tree's tasks.md. The next id is past both branches' ids too, since the next
+// `make file-staged` would stop on one already taken.
 #[test]
 fn the_next_id_is_past_staging_s_and_develop_s_ids() {
     let (_dir, root) = quick_repo("task-add-staging");
@@ -362,7 +358,7 @@ fn the_next_id_is_past_staging_s_and_develop_s_ids() {
     };
     // a builder's filing handed in onto staging: the tree, at main, holds T01 alone
     on("staging", "- [ ] T01 a\n- [ ] T10 filed by a builder\n");
-    // the old code handed out staging's T10 again
+    // staging's T10 is not handed out again
     assert_eq!(next_id(&d).unwrap(), "T11");
     // develop past staging: its id is taken too
     on("develop", "- [ ] T01 a\n- [ ] T12 taken into develop\n");

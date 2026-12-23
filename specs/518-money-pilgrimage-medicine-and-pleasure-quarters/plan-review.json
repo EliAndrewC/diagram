@@ -1,0 +1,201 @@
+{
+ "feature": "518-money-pilgrimage-medicine-and-pleasure-quarters",
+ "blocks": {
+  "preamble": {
+   "sha256": "2b59d1b341df4ec44ed0f5b2dea35e9f8f8c0d247db0d5eba291a383f43f1c90",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "ce428ff76547cb64e802e9f43c196f7aa2b46d9b55f362e98f464497690903d4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Technical Context": {
+   "sha256": "8cfc4efeaee3a2105aa8fa0b5ea54018d8285bc27a3e1097f97bd8a097fd72f6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Performance bookends": {
+   "sha256": "5ee1a0a30f4cf155051070f1dd713a06677d65c7603d3ea5e038eb92b501cbc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Constitution Check": {
+   "sha256": "611382cb573edff7e36d48ce68d615ac12db7193a97479ba2a8945297a2fcc2b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Decisions": {
+   "sha256": "8299f6856a0aedf0168705a54c0d130b0597865827bab74872542e273c8f350b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Task sections": {
+   "sha256": "4235c91434b7d7d87cdb6e7b21147772bee35b1882d1189eb1ab7412e0a6cc45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "fd66608d9dd489801a91837009a64e16e23c4f8ce8882586ac608da3f56fa720",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "b6113dcfadd0eef04794e87099428b0fe174fa8321a6535f09f7314257c22801",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "e3d8205d374d530cc90e38fd396fba31e49ecdf1ad185f5d9011706c1d91b533",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "f32c6d11b5c5bb014450860aa124534bb6482a21d66895c318faa3584156d556",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T05 Approach (checklist part A)": {
+   "sha256": "75bf07b872fbe17382826a0d2ba0c5d2224d1f9b2800995c770c69df64973741",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "ce69036a7926cfec520b396ef227a32e21b3fa71bb0d35fbf144daf2b0edaad6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T07 Approach (checklist part A)": {
+   "sha256": "baa564fb6d0ddd5e2763e2a32692b4b818b4671db645acb77f5a99bbf8c42a97",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T08 Approach (checklist part A)": {
+   "sha256": "d2d0375a630cb6d5a9cb42faa8cd2c6783f0b6d16ded9a528a79488ca0f6d268",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Approach (checklist part A)": {
+   "sha256": "da2aa387bf5121c7d28bc218dd38567be8041f5a3fb4afa2c37e18603f9cff47",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T10 Approach (checklist part A)": {
+   "sha256": "cc297654ac51b9ec5f3be48b113caead72950abea5d1154221c67bb45b9eb771",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "## Constitution Check",
+    "## Decisions",
+    "## Performance bookends",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "### T01 Approach (checklist part A)",
+    "### T02 Approach (checklist part A)",
+    "### T03 Approach (checklist part A)",
+    "### T04 Approach (checklist part A)",
+    "### T05 Approach (checklist part A)",
+    "### T06 Approach (checklist part A)",
+    "### T07 Approach (checklist part A)",
+    "### T08 Approach (checklist part A)",
+    "### T09 Approach (checklist part A)",
+    "### T10 Approach (checklist part A)",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Each queue opens with its own search session, which cites nothing; twelve archive searches are owed; under the memory hold none runs and a SILENT or NOT ATTESTED is provisional, named in the reply as still open",
+     "class": "within",
+     "why": "Ruled from plan/decisions-01-d1-to-d7.md (sha256 29f86619...), read whole. FR-004 puts each queue's search first; FR-001 and FR-006 require the leads not tried to be named under what is still open, so an unrun search is disclosed and no verdict is claimed final on it. Closing with one unrun is ruled apart (T10)."
+    },
+    {
+     "id": "D2",
+     "summary": "#56: four questions in S1 and S2; what 0259, 0386, 0403, 0274 and others hold is named by file; two diaries as first leads",
+     "class": "within",
+     "why": "Ruled from plan/decisions-01-d1-to-d7.md (sha256 29f86619...), read whole. One question for each of the issue's four; the held list agrees with acceptance scenario 5 (FR-009)."
+    },
+    {
+     "id": "D3",
+     "summary": "#57: four questions in S3 and S4; feature 507's questions are named and never written again; the ordinary doctor's course is written here",
+     "class": "within",
+     "why": "Ruled from plan/decisions-01-d1-to-d7.md (sha256 29f86619...), read whole. FR-009's answer by reference, and D5 keeps its fallback where a file is silent or will not land; the Dutch-style doctor's course is not taken as the townsman's, as Q4 asks."
+    },
+    {
+     "id": "D4",
+     "summary": "#58: four questions in S5 and S6; a courtesan's price is written here, an entertainer's is feature 517's; economic history only",
+     "class": "within",
+     "why": "Ruled from plan/decisions-01-d1-to-d7.md (sha256 29f86619...), read whole. The issue asks courtesans' fees with the house's and teahouse's charges, all kept here; the geisha's fee is 517's by acceptance scenario 5 and is named by file, with FR-009's fallback. The issue itself says 'Asked as economic history'."
+    },
+    {
+     "id": "D5",
+     "summary": "Each write session sorts the searches' hits as held or false in its handoff; unlanded files and keys go under WAITS ON, written in by T04, T06 and T08, or answered here",
+     "class": "within",
+     "why": "Ruled from plan/decisions-01-d1-to-d7.md (sha256 29f86619...), read whole. Scenario 5 gives the sorting to the plan, which assigns it to the write sessions: every hit is still sorted and no figure is dropped. The waits and the fallback are FR-009's."
+    },
+    {
+     "id": "D6",
+     "summary": "Three queues at once, one landing each; a source two queues want is taken by the one whose brief names it; the key cap sends work to continuations",
+     "class": "within",
+     "why": "Ruled from plan/decisions-01-d1-to-d7.md (sha256 29f86619...), read whole. FR-004's three queues; the cap moves work on and drops none; a part left for another queue's key goes under WAITS ON and is still owed."
+    },
+    {
+     "id": "D7",
+     "summary": "T10 joins the implementation-check lines; one reply an issue; prices given as history's own money beside the laborer's day; the canon quoted in replies only, contradictions said there and sent through escalation-check",
+     "class": "within",
+     "why": "Ruled from plan/decisions-01-d1-to-d7.md (sha256 29f86619...), read whole. FR-002, FR-005, FR-007, FR-008 and acceptance scenario 4; the issues ask for each figure beside the day wage 'so it converts at the laborer-day'."
+    },
+    {
+     "id": "Technical Context: comparative",
+     "summary": "At most one comparative question a queue, split when over 20,000 bytes",
+     "class": "within",
+     "why": "The issues call other cases 'welcome', not owed; FR-011 and FR-003 give the separate question and the split."
+    },
+    {
+     "id": "T04/T06/T08",
+     "summary": "The waiting parts are written in once the files named have landed; a file that will not land holds nothing and its part is answered here",
+     "class": "within",
+     "why": "FR-009 word for word in effect."
+    },
+    {
+     "id": "T05/T07/T09",
+     "summary": "Each reply follows its own queue and its own waiting task, whatever the other queues do",
+     "class": "within",
+     "why": "FR-002: an issue is answered without waiting for the others'."
+    },
+    {
+     "id": "T10: 'or its reason said'",
+     "summary": "The feature may close with an archive search still owed if its reason is said",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It lets the feature end with a search not run. While the hold is ON the search cannot be run in this container, and FR-006 already provides for leads not tried: the figure stays provisional and the reply names the search as still open (D1, D7), so the asker is never given an unsearched SILENT as final. The ruling reaches a search the hold still stops, or one whose question was answered without it; it does not reach a search that could be run and was merely skipped."
+    }
+   ]
+  }
+ ]
+}

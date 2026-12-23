@@ -46,11 +46,13 @@ The GM, `specs/194-quoted-footnotes-html-record/request.md`, "Feature 194 - the 
   cannot tell it from an original - held by hand); a source's own English needs no note. The same form holds in body
   prose and in a `SOURCES.html` entry. The record's 472 foreign-language passages were converted on 2026-09-07
   (`specs/202-quote-the-translation/`) - the key linked by feature 190's rule, the
-  passage VERBATIM from the page, or PASSAGES when one is not enough - verbatim INCLUDING the source's own spelling and dashes: the house-style guard holds quoted spans (「」, “”, a straight-quoted span in prose) out of its corrections (GM 2026-09-06, `docs/gm-rulings.md`, "A reference QUOTES the passage it rests on, and the quote is checked (2026-09-06)"), and a `quote-check` reports a hyphen for a dash or an Americanized spelling as `DIFFERS`. A SUMMARY-ONLY source is NOT cited (feature 195, below); the
+  passage VERBATIM from the page, or PASSAGES when one is not enough - verbatim INCLUDING the source's own spelling and dashes: the house-style guard holds quoted spans (「」, “”, a straight-quoted span in prose) out of its corrections (GM 2026-09-06, `specs/503-top-level-tidy/rulings-2026-09-06.md`, "A reference QUOTES the passage it rests on, and the quote is checked (2026-09-06)"), and a `quote-check` reports a hyphen for a dash or an Americanized spelling as `DIFFERS`. A SUMMARY-ONLY source is NOT cited (feature 195, below); the
   GM's own notes (`URL: none`) quote the note. Nothing is quoted from memory.
 - a section carries no `<p><strong>Sources:</strong> ...</p>` roster (feature 292): its sources are the keys its footnotes cite.
 
 ## A citation LINKS to a page where its quote can be READ - or there is no citation (GM 2026-09-06, feature 195)
+
+<!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.readable_page -->
 
 The GM: *"If we are linking to online sources whose content which is quotable from public sources does not support our claims then we should not cite it. For example, even if a given source is "known" to support a point we are making, if we are not able to simultaneously quote a relevant passage with a quote which actually backs up our assertion and then link to a page on the public internet where that quote can be read, then we should NOT be claiming that the source supports us."* Two halves, both or neither: the quoted passage that backs the assertion, and a link to a page on
 the public internet where that passage can be read. So a footnote is one of THREE forms:
@@ -85,7 +87,8 @@ the public internet where that passage can be read. So a footnote is one of THRE
   an HTML comment: a reader owed no source has no use for it, and it is the evidence the question was asked before
   the note left the backlog.
 
-The one exception, by KEY, RULED by the GM (2026-09-07, `docs/gm-rulings.md`, "Quote what you cite (2026-09-07)"): the GM's own campaign notes (`l7r.md`, `budgets.md`; today `l7r-median-domain`) are canon,
+<!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.gm_notes_excepted -->
+The one exception, by KEY, RULED by the GM (2026-09-07, `specs/503-top-level-tidy/rulings-2026-09-07.md`, "Quote what you cite (2026-09-07)"): the GM's own campaign notes (`l7r.md`, `budgets.md`; today `l7r-median-domain`) are canon,
 not a source claimed to support a historical point - they keep their registry link: *"it is correct to make L7R setting notes an exception to the citation rule, so that should indeed be a
 documented exception"*. Nothing else is carved out: not a
 `URL: none` print-only book, not a page that has gone away, not a SUMMARY-ONLY entry. This superseded the 2026-08-27

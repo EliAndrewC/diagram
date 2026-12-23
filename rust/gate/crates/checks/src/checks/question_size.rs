@@ -1,3 +1,6 @@
+// PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.prose_capped
+// PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.claim_not_trimmed
+// PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.own_limit
 // A research question's prose stays under a size cap, on the questions a change touches. The cap is about what a check reads in one turn,
 // and only unusually large questions are over it (`docs/guidance/research/research-record-rules/part-4.md`, "A question has a size"); each
 // one over it is split along its topics by the session that works its page. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.

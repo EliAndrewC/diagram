@@ -1,4 +1,4 @@
-// The edges of a tree brought onto `staging` (494 T56) the lane crate's flow test (`flow/tests/onto_staging.rs`) does not meet: the
+// The edges of a tree brought onto `staging` that the lane crate's flow test (`flow/tests/onto_staging.rs`) does not meet: the
 // trees that stand on a base of their own, markers left in a resolution, the first work remembered for the same hold alone.
 
 use std::path::Path;

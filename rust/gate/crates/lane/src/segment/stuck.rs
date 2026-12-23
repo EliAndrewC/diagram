@@ -1,39 +1,33 @@
-// WHY PROMOTION IS STUCK, AND WHERE ITS REPAIR STANDS (470 T130; the GM 2026-12-05: "If it's different things, then I probably
-// would want to see that"; the format the coordinator relayed the same day): a stuck promotion reads `(stuck - <cause>: <repair
-// state>)`, from the snapshot's `owed` lines, the repair entry each names (`repairs.jsonl`), the take-main line, the pool's log
-// and the registry - files and refs alone, never `ps` or `/proc`. THE CAUSES, each with what clears it:
+// Why promotion is stuck and where its repair stands, `stuck - <cause>: <repair state>`, so that the reader sees what it waits
+// for and whether anyone is on it. It is read from the snapshot's `owed` lines, the repair that each names, the `take-main` line,
+// the runner's `woke` lines, the pool's log and the registry of the trees; from files and refs alone, never `ps`.
 //
-// - `main merge red` - the merge that took main into `staging` fails the checks (`lane_tier/src/snapshot/red.rs`'s `main_red`: its `integrate`
-//   entry `why` `main`);
-// - `main conflict` - main's merge into `staging` conflicts (`land`'s `take_main`: its `take-main` line names a `conflict`, its
-//   entry `why` `main`). It holds no snapshot - the tier goes on over `staging` without main - so it stands until `staging` holds
-//   that tip of main, or a later tip merges clean (a `take-main` line with `to`). NEVER SAID AS PROMOTION STUCK (494 T60): it is a part
-//   of the line by itself, `main change waiting on r635 (running)`, but VALIDATION's cause while the lane declines to form a batch for
-//   that main ([`Conflict`], 497 T31), the stage it holds. WHY: on 2026-12-19 `stuck - main conflict: r635 running` told the GM for 80
-//   minutes that promotion was blocked by it, while promotion went on;
-// - `revert failed` - the change the red was placed on cannot be reverted (`eject_revert`'s `cannot`: its entry `why` `revert`);
-// - `revert too wide, fix on top` - its stacked revert would reach past its change's own files (477 T587, `eject_revert`'s `on_top`:
-//   its entry `why` `on-top`), so nothing is reverted and the red is fixed on top of `staging`;
-// - `develop red` - `develop` red alone, no change to blame (`lane_tier/src/snapshot/red.rs` step 4: its entry `why` `develop`);
+// The causes, with what clears each:
 //
-//   each of these five CLEARED AUTOMATICALLY at `lane-dispatch=runner`: the repair is owed through the tier's repair builder
-//   (`dispatch::builder::tier::owe`), started headless by the tier's runner (468 T98, 468 T150), whose hand-in moves `staging`, and
-//   the next snapshot runs it (at `session`, the coordinator briefs it). Where that builder ends with nothing handed in, the runner
-//   wakes the coordinator (`tier::wake`), and nothing more is automatic;
-// - `task ID clash` - the snapshot puts a task id on a second task line (464 T131, `snapshot::TAKEN`): NOTHING CLEARS IT
-//   AUTOMATICALLY - its owed line alerts the coordinator, who removes the second line and runs `make file-staged`;
-// - `can't eject` - the bisection ends on an earlier ejection or its revert (468 T76, `lane_tier/src/snapshot/red/stuck.rs`: its owed line's
-//   `stuck` or `sources`; not in the GM's four, kept so it is not read as no cause): the round arbiter is asked once; NOTHING
-//   CLEARS IT AUTOMATICALLY but a fix on `staging` whose snapshot runs green through it.
+// - `main merge red`: the merge that took main into `staging` fails the checks (`main_red` in
+//   `rust/gate/crates/lane_tier/src/snapshot/red.rs`).
+// - `hand-ins red`: a red that remains beside a red merge of main and is not the merge's own (`red/hand_ins.rs` there).
+// - `develop red`: `develop` is red by itself, with no change to blame.
+// - `revert failed`: the change that the red was placed on could not be reverted (`cannot` in
+//   `rust/gate/crates/land_carry/src/eject_revert.rs`).
+// - `revert too wide, fix on top`: its revert would have reached past the change's own files (`on_top` there), so nothing is
+//   reverted and the red is fixed on top of `staging`.
+// - `main conflict`: main does not merge into `staging` (`rust/gate/crates/land_carry/src/take_main.rs`). It holds no snapshot,
+//   since the tier goes on over `staging` without main, so it is never said as promotion's cause ([`Conflict`]). It stands until
+//   `staging` holds that tip of main or a later tip merges clean.
+// - `task ID clash`: the snapshot puts a task id on a second task line. Nothing clears it automatically: the coordinator removes
+//   the second line and runs `make file-staged`.
+// - `can't eject`: the bisection ends on an earlier ejection or on its revert (`red/stuck.rs` there). The round arbiter is asked
+//   once, and nothing clears it automatically but a fix on `staging` whose snapshot runs green.
+// - `ejected change`: a hand-in on `staging` was built on a change that has been ejected since, or is itself a red change that
+//   could not be reverted ([`super::waits`]). The repair's hand-in clears it.
 //
-// A STANDING WAIT IS A CAUSE TOO (494 T52, `waits.rs`): `ejected change` - a hand-in on `staging` was built on a change ejected since, and
-// promotion is held for that change's repair; cleared by the repair's hand-in.
+// The first six wait for a repair. With `lane-dispatch` at `runner`, the tier's runner starts its builder, whose hand-in moves
+// `staging`, and the next snapshot runs it; at `session` the coordinator briefs it. A builder that ends with nothing handed in
+// wakes the coordinator, and nothing more happens automatically.
 //
-// THE REPAIR STATE ([`Repairs::state`]), the newest of the repair's own lines deciding: `r<n> handed in` (a `done` line of the
-// pool's log answers it, `repair_of`: on `staging`, waiting for the next snapshot), `r<n> ended, coordinator alerted` (the lane's
-// `woke` move for it: its builder ended with nothing handed in), `r<n> running` (a `brief` line naming it, its tree still held in
-// the registry; the tree unnamed since 489 T72, the GM 2026-12-18: "I don't need to see which builder something is running in"), else `r<n> queued` (filed, no builder started). The clash reads `coordinator alerted` and the bisection's
-// end `arbiter asked`, having no repair.
+// A repair's state ([`Repairs::state`]) is what the newest of its own lines says: `handed in`, `ended, coordinator alerted` (its
+// builder ended with nothing handed in), `running` (it was briefed and its tree is still held), else `queued`.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -44,25 +38,27 @@ use serde_json::Value;
 
 use super::format::Value as Field;
 
-// The `why` of an `eject` line that ejected nothing: a revert that could not be made (`eject_revert`'s `cannot`).
+// The `why` of an `eject` line that ejected nothing, its revert having failed, or not made because it would reach past the
+// change's own files.
 pub(super) const NO_REVERT: &str = "revert";
 
-// A taking of main in conflict, by whether it holds validation (497 T31): validation's cause, or the line's own part - the repair
-// it waits on where one is named; the format's words around them (499 T44).
+// A conflict of main's merge into `staging`, by whether validation waits for it: validation's cause, or a part of the line by
+// itself, with the repair it waits on where one is named. Said as promotion's cause, it would tell the reader that promotion was
+// blocked while it went on.
 pub(super) enum Conflict {
     HoldsValidation(Held),
     MainWaits(Option<Repair>),
 }
 
-// A repair and its state as fields (499 T44): `r635` and `running`, `queued`, `handed in` or `ended, coordinator alerted`.
+// A repair and its state: `r635` and `running`, `queued`, `handed in` or `ended, coordinator alerted`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Repair {
     pub(super) id: String,
     pub(super) state: &'static str,
 }
 
-// What holds a stage's queue, as fields (499 T44): its cause - `ejected change`, `main conflict` - and the repair it waits on, or
-// what stands in for one (`arbiter asked`), where there is either.
+// What holds a stage's queue: its cause and the repair it waits on, or what stands in for one (`arbiter asked`), where there is
+// either.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Held {
     pub(super) cause: &'static str,
@@ -89,7 +85,7 @@ impl Held {
         [Field::from(self.cause), Field::from(id), Field::from(state)]
     }
 
-    // One of `promoting_causes`: `c.cause`, `c.repair`, `c.state` in the template (502 T02).
+    // One of `promoting_causes`: `c.cause`, `c.repair` and `c.state` in the template.
     pub(super) fn value(self) -> Field {
         Field::from_pairs(["cause", "repair", "state"].into_iter().zip(self.parts()))
     }
@@ -101,7 +97,7 @@ pub(super) struct Repairs<'a> {
     entries: Option<Vec<Value>>,
     pool: Option<Vec<Value>>,
     lane: Option<Vec<Value>>,
-    // The repairs read as running (489 T87): the line's head marks none of their builders.
+    // The repairs read as running, whose builders the line's head leaves out.
     pub(super) running: BTreeSet<String>,
 }
 
@@ -137,7 +133,7 @@ impl<'a> Repairs<'a> {
         format!("{repair} {}", self.status(repair))
     }
 
-    // Repair `repair` and its state as fields ([`Repair`]).
+    // Repair `repair` with its state.
     pub(super) fn repair(&mut self, repair: &str) -> Repair {
         Repair {
             id: repair.to_owned(),
@@ -145,7 +141,7 @@ impl<'a> Repairs<'a> {
         }
     }
 
-    // Repair `repair`'s state (the module's doc), its words alone.
+    // Repair `repair`'s state alone.
     fn status(&mut self, repair: &str) -> &'static str {
         let common = self.common;
         let pool = self
@@ -188,8 +184,8 @@ impl<'a> Repairs<'a> {
         }
     }
 
-    // The cause of owed line `x` with its repair state (the module's doc): none for a line naming nothing this reads. A red filed
-    // twice (468 T141, the line's `duplicate_of`) is its first repair's, the one a builder works (489 T87).
+    // The cause of owed line `x` with its repair's state; none for a line that names nothing this reads. Where the red was filed
+    // twice (`duplicate_of`), the repair is the first one, which a builder works on.
     pub(super) fn cause(&mut self, x: &Value) -> Option<Held> {
         if x["why"] == crate::tier::TAKEN {
             return Some(Held::on("task ID clash", "coordinator alerted"));
@@ -227,8 +223,8 @@ impl<'a> Repairs<'a> {
             .map(str::to_owned)
     }
 
-    // THE CAUSE OF A WAIT that holds promotion (494 T52, `waits.rs`), `v` its line: `ejected change` and its repair, or the round
-    // arbiter asked where the ejection named no repair - fields the format says as `ejected change: r634 running` (499 T44).
+    // The cause of the wait `v` that holds promotion: `ejected change` and its repair, or the round arbiter asked where the
+    // ejection named no repair.
     pub(super) fn waited(&mut self, v: &Value) -> Held {
         let repair = v["repair"].as_str().filter(|r| !r.is_empty());
         Held {
@@ -238,9 +234,8 @@ impl<'a> Repairs<'a> {
         }
     }
 
-    // A TAKING OF MAIN IN CONFLICT that stands (the module's doc): `main conflict` and its repair where it holds validation, else
-    // the repair alone for `main change waiting on ...` (fields, 499 T44), from `lines` (the lane's log, newest first) and `staging` read from `cwd`;
-    // none where the newest `take-main` line names no conflict or `staging` holds that tip of main.
+    // The conflict of main's merge that stands, from `lines` (the lane's log, newest first) and `staging` as read from `cwd`.
+    // None where the newest `take-main` line names no conflict, or `staging` holds that tip of main by now.
     pub(super) fn conflict(&mut self, lines: &[&str], cwd: &Path) -> Option<Conflict> {
         let v = lines
             .iter()

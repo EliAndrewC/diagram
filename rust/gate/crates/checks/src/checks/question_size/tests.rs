@@ -5,6 +5,7 @@ use super::{changed, cli, cli_with, every, is_question, question_of, size, CAP};
 
 const Q: &str = "research/questions/0001-a-question.html";
 
+// Asserts RESEARCH_QUESTION_SIZE_CAPPED.prose_capped.
 #[test]
 fn a_question_s_size_is_its_prose_and_a_money_mark_counts_as_its_words() {
     let dir = repo("size");
@@ -17,6 +18,7 @@ fn a_question_s_size_is_its_prose_and_a_money_mark_counts_as_its_words() {
 }
 
 // An item tag is data, not prose: tagging a page moves its size by nothing.
+// Asserts RESEARCH_QUESTION_SIZE_CAPPED.prose_capped.
 #[test]
 fn an_item_tag_counts_for_nothing() {
     let dir = repo("size-item");
@@ -28,6 +30,7 @@ fn an_item_tag_counts_for_nothing() {
     assert_eq!(size(&dir.join(Q)), "<li>A gate, a GUESS.</li>".len());
 }
 
+// Asserts RESEARCH_QUESTION_SIZE_CAPPED.prose_capped.
 #[test]
 fn only_questions_count_and_a_companion_names_its_question() {
     assert!(is_question(Q) && is_question("research/questions/0001-a.drawing.html"));
@@ -47,6 +50,7 @@ fn only_questions_count_and_a_companion_names_its_question() {
     assert_eq!(question_of(Q), Q);
 }
 
+// Asserts RESEARCH_QUESTION_SIZE_CAPPED.prose_capped.
 #[test]
 fn only_a_changed_question_over_the_cap_refuses_and_a_moved_one_changed_nothing() {
     let dir = repo("changed");
@@ -74,6 +78,7 @@ fn only_a_changed_question_over_the_cap_refuses_and_a_moved_one_changed_nothing(
 
 // `make static` runs `--all`, so a question over the cap is caught whoever touched it, where the delta check passes one that no change
 // touches.
+// Asserts RESEARCH_QUESTION_SIZE_CAPPED.prose_capped.
 #[test]
 fn every_question_over_the_cap_refuses_with_all_though_no_change_touched_it() {
     let dir = repo("all");
@@ -112,6 +117,7 @@ fn real() -> std::path::PathBuf {
 
 // FR-008's one end-to-end test (ask:449-T167-realtree): every question page of the live research record found, and the first split
 // page under the cap; its time grows with the record.
+// Asserts RESEARCH_QUESTION_SIZE_CAPPED.prose_capped.
 #[test]
 fn every_question_page_of_the_record_is_found_and_the_cap_admits_the_first_split_under_it() {
     let found = every(&real());
@@ -133,6 +139,7 @@ const KEPT: &str = "<li><strong>Old weirs.</strong><br>The intake works up to 15
 const CUT: &str = "<li><strong>Old weirs.</strong><br>The intake works up to 1590 were small.</li>";
 
 // A size edit that drops a claim-bearing token is refused, naming the split; the escape stands aside on a reason.
+// Asserts RESEARCH_QUESTION_SIZE_CAPPED.claim_not_trimmed.
 #[test]
 fn a_size_edit_that_drops_a_claim_is_refused_and_names_the_split() {
     let dir = repo("size-edit");
@@ -158,6 +165,8 @@ fn a_size_edit_that_drops_a_claim_is_refused_and_names_the_split() {
     assert_eq!(cli(&["--all".to_owned()], &dir).code, 0);
 }
 
+// Asserts RESEARCH_QUESTION_SIZE_CAPPED.claim_not_trimmed.
+// Asserts RESEARCH_QUESTION_SIZE_CAPPED.split_by_topic.
 #[test]
 fn a_split_whose_section_stands_on_the_moved_pointer_s_page_passes_a_plain_link_does_not_and_a_small_page_is_no_size_edit(
 ) {
@@ -231,6 +240,7 @@ fn a_base_that_does_not_resolve_is_a_usage_naming_it_not_a_pass() {
 }
 
 // A page's own limit is read only with the size-exception check's verdict, and only above the cap.
+// Asserts RESEARCH_QUESTION_SIZE_CAPPED.own_limit.
 #[test]
 fn a_page_limit_needs_its_verdict_and_raises_the_cap_for_that_page_alone() {
     let dir = repo("limits");
@@ -299,6 +309,7 @@ fn p12_page(block: &str) -> String {
 
 // The size-edit rule reads the page's prose, the measure the cap and `make question-sizes` read: an edit under the cap before and after by
 // it (and with its removed words put back) is no size edit, however many bytes its item tags add.
+// Asserts RESEARCH_QUESTION_SIZE_CAPPED.claim_not_trimmed.
 #[test]
 fn an_edit_under_the_cap_by_its_prose_is_no_size_edit_though_its_item_tags_put_the_file_over() {
     let dir = repo("size-edit-prose");
@@ -318,6 +329,7 @@ fn an_edit_under_the_cap_by_its_prose_is_no_size_edit_though_its_item_tags_put_t
 // An HTML comment counts toward the cap, since a check's bundle copies the page whole and its agent reads the comments
 // (an `Evidence:` or `Grounds:` line, a removed claim's history), and the refusal says so, so a comment-only fix that trips it
 // is split, not puzzled over.
+// Asserts RESEARCH_QUESTION_SIZE_CAPPED.prose_capped.
 #[test]
 fn an_html_comment_counts_and_the_refusal_says_why() {
     let dir = repo("size-comment");

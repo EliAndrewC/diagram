@@ -1,5 +1,4 @@
-// An eject of a change an earlier ejection already reverted (477 T467): settled, never an error - lane-444's runner stopped three
-// times on "7237f27e26 changes nothing outside the record - nothing to revert", 483 T59 reverted from staging by db397c48e7 (r488).
+// An eject of a change that an earlier ejection already reverted is settled. An error here would stop the lane's runner.
 
 use super::super::{eject, Ejected};
 use super::{events, World, NOW};
@@ -20,7 +19,7 @@ fn an_eject_of_a_change_already_reverted_is_settled_naming_the_revert() {
             revert: Some(revert)
         })
     );
-    // nothing reverted, filed or logged: staging unmoved, the repairs and the log as the first eject left them
+    // nothing is reverted, filed or logged: staging is unmoved, and the repairs and the log are as the first eject left them
     assert_eq!(w.staging(), tip);
     assert_eq!(events(&w), logged);
     assert_eq!(w.repairs().len(), 1);
@@ -30,7 +29,7 @@ fn an_eject_of_a_change_already_reverted_is_settled_naming_the_revert() {
 fn a_change_reverted_by_hand_is_settled_and_one_no_message_names_is_settled_with_none() {
     let w = World::new("eject-settled-hand", &[("rust/c.rs", "fn c() {}\n")]);
     let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() { 1 }\n")]);
-    // git's own revert message names the change whole
+    // git's own revert message names the change by its whole sha
     let by_git = w.on_staging(
         &format!("Revert c\n\nThis reverts commit {c}."),
         &[("rust/c.rs", "fn c() {}\n")],

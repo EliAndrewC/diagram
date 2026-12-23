@@ -1,4 +1,6 @@
-// The pop-up triage (from `modal_triage.py`, feature 449 T87): a drawing or question page's edit owes a pop-up's checks only where it bears on that pop-up. `make modal-triage` writes one bundle of each moved page's changed blocks and the pop-ups naming it; `make modal-triaged` applies a triage reply, answering what the reply leaves alone and marking what it names.
+// The pop-up triage: a drawing or question page's edit owes a pop-up's checks only where it bears on that pop-up. `make modal-triage`
+// writes one bundle of each changed page's blocks that changed and the pop-ups reading it; `make modal-triaged` applies a triage
+// reply, answering what the reply leaves alone and marking what it names.
 
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
@@ -31,7 +33,8 @@ const TOUCHED: &str = "modal-triage-touched.json";
 static TOUCHES: LazyLock<Regex> =
     LazyLock::new(|| re(r"^TOUCHES\s+`?(\S+?)`?(?:\s+@\s+`?(\S+?)`?)?\s+-\s+(.*)$"));
 
-// One clone's bundle directory, under the bundles' root (`/tmp/l7r-check`; a test's own, never the real one - feature 449 T101).
+// One checkout's bundle directory, named for its own directory, under the bundles' root (in a test a directory of the test run's own,
+// so a test never writes over a real bundle).
 fn default_out(root: &Path) -> PathBuf {
     let name = root
         .file_name()
@@ -142,8 +145,8 @@ fn baseline(store: &Path, slug: &str, path: &str) -> String {
         .to_owned()
 }
 
-// The pages a unit's triage reads: a depiction unit's, and a form unit's (owed only by a labeled item its drawing pages gained, 451
-// T226), its `Drawing:` pages; a research unit's its `Entry:` pages.
+// The pages a unit's triage reads: its `Drawing:` pages for a depiction unit and for a form unit (which a page can owe only by a
+// labeled item its drawing pages gained), its `Entry:` pages for a research unit.
 fn pages_of(root: &Path, m: &Modal, check: &str) -> Vec<String> {
     modals::followed(
         root,
@@ -173,7 +176,7 @@ type ByPage = std::collections::BTreeMap<
 // What a page changed for its readers, keyed as [`ByPage`] is.
 type Changed = std::collections::HashMap<(String, String, String), Change>;
 
-// A pop-up whole, as its checks read it: every tag in its file's order (feature 451 T186: never cut at 400 characters).
+// A pop-up whole, as its checks read it: every tag in its file's order, none cut short.
 fn whole(m: &Modal) -> String {
     m.tags
         .iter()
@@ -183,7 +186,8 @@ fn whole(m: &Modal) -> String {
         .join("\n")
 }
 
-// One change's lines in the MANIFEST: each changed block with its old self and a word diff, then the new and the removed.
+// One change's lines in the MANIFEST: each changed block with its old self and a word diff, then the new blocks, those moved with an
+// edit, the removed ones and the note keys gone.
 fn change_lines(c: &Change, parts: &mut Vec<String>) {
     for (old, new) in &c.pairs {
         parts.push(format!(
@@ -206,7 +210,7 @@ fn change_lines(c: &Change, parts: &mut Vec<String>) {
     }
 }
 
-// The bundle's `MANIFEST.md`, part by part: each moved page's change and the pop-ups it reaches, then each pop-up whole, once.
+// The bundle's `MANIFEST.md`, part by part: each changed page's change and the pop-ups it reaches, then each pop-up whole, once.
 fn manifest_parts(
     by_page: &ByPage,
     blocks: &Changed,
@@ -249,7 +253,8 @@ fn manifest_parts(
     parts
 }
 
-// Write the triage bundle (`MANIFEST.md`, `triage.json`); (its MANIFEST, how many units), or None for no unit owed one.
+// Write the triage bundle (`MANIFEST.md`, `triage.json`); (its MANIFEST, how many units), or None where no unit is left for the agent:
+// none was owed, or the tool cleared and answered them all.
 //
 // # Errors
 //
@@ -313,14 +318,14 @@ struct Unit<'a> {
     read: &'a mut modals::RevReader,
     elsewhere: &'a mut Option<Vec<(String, HashSet<String>)>>,
     unpointed: &'a mut Vec<String>,
-    // The pages the tool may not clear for this unit: a form unit's drawing pages that gained a labeled item it is owed for (451
-    // T226). The tool's filter reads what a pop-up states, and the item is what the pop-up does not state, so only the agent's rule
-    // (D) judges it.
+    // The pages the tool may not clear for this unit: a form unit's drawing pages that gained a labeled item it is owed for. The
+    // tool's filter reads what a pop-up states, and the item is what the pop-up does not state, so only the agent's rule (D) judges
+    // it.
     held: &'a HashSet<String>,
 }
 
-// Each page of a unit's that still owes it the agent: its key in the MANIFEST and its change, after the tool's clears and a split's
-// moves (feature 451 T185, T186).
+// Each page of a unit's that still owes it the agent: its key in the MANIFEST and its change, after the tool's clears, a split's moves
+// and the filter of [`change::fires`].
 fn unit_changes(
     u: &mut Unit<'_>,
     slug: &str,
@@ -395,8 +400,10 @@ fn unit_changes(
     Ok(owed_pages)
 }
 
-// One page's change for one pop-up reading `popup`, after the tool's clears and a split's moves, its note keys kept where `cited`,
-// and why it still owes the pop-up its triage, or None: the one judgment the bundle and the landing's replay share (feature 451 T194).
+// One page's change for one pop-up reading `popup`, after the tool's clears and a split's moves, its note keys kept where `cited`, and
+// why it still owes the pop-up its triage ([`change::fires`]), or None. The bundle and the landing's replay share this one judgment,
+// but not all they give it: the replay compares with the landing's parent, follows a pointer one step, keeps the cited keys for every
+// page, and holds no page for a new labeled item.
 fn judged(
     old: &str,
     fresh: &str,
@@ -453,8 +460,8 @@ fn popup_text(m: &Modal) -> String {
         .join("\n")
 }
 
-// The whole filter replayed over a landing (feature 451 T186's replay): each pop-up at its parent that reads a question or drawing
-// page the landing changed, and whether that page's change still owes it its triage; `<uid>\tfires|cleared\t<page>\t<why>`.
+// The whole filter replayed over a landing: each pop-up at its parent that reads a question or drawing page the landing changed, and
+// whether that page's change still owes it its triage; `<uid>\tfires|cleared\t<page>\t<why>`.
 //
 // # Errors
 //
@@ -496,7 +503,8 @@ pub fn replay_landing(root: &Path, commit: &str) -> Result<String, Fail> {
             .into_iter()
             .chain(m.drawing_files())
             .collect();
-        // the pages the pop-up reaches at each side: its own and their pointers' targets, as the bundle's `followed` reads them
+        // the pages the pop-up reaches at each side: its own and those their pointers name, one step (the bundle's `followed` goes on
+        // to a target's own targets)
         let mut reach = |at_commit: bool| -> Vec<(String, String)> {
             let mut pages: Vec<(String, String)> = reads
                 .iter()
@@ -540,9 +548,8 @@ pub fn replay_landing(root: &Path, commit: &str) -> Result<String, Fail> {
     Ok(out)
 }
 
-// [`bundle`] reading the answer records `store` (feature 451 T38: a landing's replay names its own store here, where it set
-// `RECORD_CHECKS_DIR` in the process's environment around the call); also how many units the tool cleared with no agent (feature
-// 451 T186), each answered as `triage: cleared by the tool`.
+// [`bundle`] reading the answer records `store`, which the caller names so that none has to set `RECORD_CHECKS_DIR` in the process's
+// own environment; also how many units the tool cleared with no agent, each answered as `triage: cleared by the tool`.
 //
 // # Errors
 //
@@ -648,7 +655,7 @@ pub fn bundle_in(
     Ok((Some((manifest, sent.len())), cleared))
 }
 
-// Each page's lines naming the labeled items a form unit is owed for (451 T226), one a pop-up and item.
+// Each page's lines naming the labeled items a form unit is owed for, one a pop-up and item.
 type Gained = std::collections::BTreeMap<String, Vec<String>>;
 
 // A form unit's drawing pages that gained a labeled item its Guesses tab does not reference, each item's line added to `gained`; none
@@ -735,7 +742,7 @@ pub fn record(
             .map_or(&[][..], |(_, v)| v.as_slice());
         let unit_pages = pages.and_then(|p| p.get(slug));
         // rule (D) - a labeled item new on a drawing page, on the pop-up's own subject, that its Guesses tab does not hold - owes its
-        // form check alone, and (A)-(C) every other check (451 T226)
+        // form check alone, and (A)-(C) every other check
         let by_d = slug.starts_with(&format!("{FORM_CHECK}:"));
         let hit: Vec<&str> = lines
             .iter()
@@ -794,8 +801,8 @@ pub fn refusal(
     refusal_in(root, &owed::store(root), m, check, owed)
 }
 
-// [`refusal`] reading the answer records `store` (feature 451 T38: `make modal-bundle` names the store its root's environment
-// gives, so a dependent's test never reads a session's exported one).
+// [`refusal`] reading the answer records `store`: `make modal-bundle` names the store its root's environment gives, so a test of a
+// crate built on this one never reads the store a session exported.
 //
 // # Errors
 //
@@ -865,7 +872,7 @@ fn run_bundle(root: &Path, parsed: &Parsed) -> Result<Reply, Fail> {
     })
 }
 
-// `replay --edits F`: the tool's half of the triage over recorded edits (feature 451 T186).
+// `replay --edits F`: the tool's clears over recorded edits; `replay --landing C`: the whole filter over a landing.
 fn run_replay(root: &Path, parsed: &Parsed) -> Result<Reply, Fail> {
     let landing = parsed.text("--landing", "");
     let stdout = if landing.is_empty() {
@@ -914,7 +921,7 @@ fn owed_reply(root: &Path, path: &str) -> Result<String, Fail> {
     super::owed::reply_of(root, path)
 }
 
-// `record modal-triage [--root DIR] bundle [--out DIR] | record --bundle DIR --reply F`.
+// `record modal-triage [--root DIR] bundle [--out DIR] | record --bundle DIR --reply F | replay --edits F | replay --landing C`.
 pub fn cli(args: &[String]) -> Reply {
     let main = [Spec::value("--root")];
     let mut i = 0;

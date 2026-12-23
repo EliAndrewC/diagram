@@ -1,23 +1,19 @@
-// THE PROMOTION'S HEARTBEAT (feature 477 T104): the lane's heartbeat (464 T160, `l7r_lane::lane_wake::heartbeat`) watches
-// `origin/main` alone, so a correctness tier that stops taking snapshots while `staging` stands ahead of `develop` wakes no one.
-// From 13:51Z to past 14:50Z on 2026-12-07 the tier took no snapshot after check-1636 while `staging` stood 70 commits ahead of
-// `develop` and its runner rebuilt in place 10 times (`l7r-lane/lane.jsonl`, the 26 `stop`/`start` pairs and 50 rebuilds between
-// check-1636 and check-1637 at 15:00:52Z), and the GM had to notice it. And the same day the lane sat with hand-ins waiting on a
-// repair no builder could be briefed for (r329, 477 T108). So, in `make lane-wait` beside the heartbeat, two more stalls are said as
-// `owed` lines, which end the wait and which the prompt hook (`clone-sync-hooks`, by the read mark) shows as it shows every one:
+// The promotion's heartbeat. The lane's own heartbeat (`l7r_lane::lane_wake::heartbeat`) says that work waits too long to reach
+// `develop` and what waits, but not why the correctness tier takes no snapshot, and nothing else tells of a repair that no
+// builder takes up. So `make lane-wait` also looks for two stalls, and writes each as an `owed` line, which ends the wait and
+// which the prompt hook (`clone-sync-hooks`) shows like any other:
 //
-// - THE TIER FROZEN ([`frozen`]): `staging` ahead of `develop` and no `snapshot` line of the tier for [`FROZEN_S`], its clock the
-//   later of the tier's last snapshot and the oldest waiting change's commit time (the heartbeat's reading of 468 T145: a change
-//   carried keeps the time it was made, so an old one reads older - a wake early, never one missed). Its line names the oldest wait
-//   and why the tier stands, read from the tier's own lines since that snapshot: its runner not running, a snapshot unfinished or
-//   ended red, a cut that waits on a repair, a repair it owes, its runner's restarts. Said once a ceiling the freeze lasts, keyed by
-//   the clock's start and the ceiling's count ([`FROZEN`]; not `develop`'s tip, which a filing moves, 477 T486).
-// - A REPAIR NO BUILDER HOLDS ([`unheld`]): an open repair entry no pool tree holds and the lane's runner does not own, filed
-//   [`UNHELD_S`] or more ago, with why `make builder-next` passes it over (or `ready` where it does not). Said once a repair: a repair
-//   set aside on purpose would otherwise wake the session each ceiling, and the GM's question is the one wake ([`UNHELD`]). The
-//   open entries are asked at most once each [`ASK_S`]: `repairs::offer` reads the lane's and the pool's logs.
+// - The tier frozen ([`frozen`]): `staging` is ahead of `develop` and the correctness tier has taken no snapshot for
+//   [`FROZEN_S`]. The clock starts at the later of its last snapshot and the oldest waiting change's commit time. A change
+//   carried onto `staging` keeps the time it was made, so the clock can start early, which costs an early wake and never a missed
+//   one. The line names the oldest wait and why the tier stands, read from the tier's own lines since that snapshot. It is said
+//   once for each period of [`FROZEN_S`] that the freeze lasts, keyed by the clock's start and the period's number and not by
+//   `develop`'s tip, which a filing moves.
+// - A repair no builder holds ([`unheld`]): an open repair entry, filed [`UNHELD_S`] or more ago, that no pool tree holds and the
+//   lane's runner does not own, with why `make builder-next` passes it over (or `ready` where it does not). It is said once a
+//   repair, because one set aside on purpose would otherwise wake the session again and again.
 //
-// Both are asked only where nothing is stranded and the heartbeat said nothing, as the heartbeat is (464 T169).
+// Both are asked only where nothing is stranded, so that a line naming a dead runner comes first.
 
 use std::path::Path;
 
@@ -27,32 +23,30 @@ use crate::log;
 use crate::tier::TIER;
 use crate::waiting::{ahead, Change};
 
-// GUESS knob (`LANE_TIER_FROZEN_S`, 477 T104): how long the correctness tier may take no snapshot while `staging` stands ahead of
-// `develop` before the wait says so, and the period it is said again. WHY half an hour: of the tier's 1,725 `run` lines (2026-11-29
-// to 2026-12-07, read 2026-12-07) a snapshot ran a median 1.2 minutes, 10.4 at the 95th percentile, 78.5 the longest; with
-// `check-tier-wait-s` at 0 a healthy tier starts one within a poll of `staging` moving, so 30 minutes is three times the 95th
-// percentile's run - and the freeze of 2026-12-07 would have been said by 14:21Z, half an hour before the GM saw it.
+// GUESS knob (`LANE_TIER_FROZEN_S`): how long the correctness tier may take no snapshot while `staging` stands ahead of `develop`
+// before the wait says so, and the period at which it says so again. A healthy tier starts a snapshot within a poll of `staging`
+// moving (`check-tier-wait-s` at 0). Over 1,725 runs measured, a snapshot took a median 1.2 minutes, 10.4 at the 95th percentile
+// and 78.5 at the longest, so half an hour is about three times the 95th percentile.
 // PROCESS: GUESS
 pub const FROZEN_S: f64 = 30.0 * 60.0;
-// The knob's variable.
 pub const FROZEN_KNOB: &str = "LANE_TIER_FROZEN_S";
-// GUESS knob (`LANE_REPAIR_UNHELD_S`, 477 T104): how long an open repair entry may stand with no builder's tree holding it before
-// the wait says so. WHY half an hour: of 280 entries briefed (`repairs.jsonl` against the pool log's `brief` lines, 2026-11-26 to
-// 2026-12-07, read 2026-12-07) the brief came a median 1 minute after the filing, 11 at the 90th percentile.
+// GUESS knob (`LANE_REPAIR_UNHELD_S`): how long an open repair entry may stand with no builder's tree holding it before the wait
+// says so. Over 280 entries measured, the brief came a median 1 minute after the filing and 11 at the 90th percentile, so half an
+// hour is well past an ordinary wait.
 // PROCESS: GUESS
 pub const UNHELD_S: f64 = 30.0 * 60.0;
-// The knob's variable.
 pub const UNHELD_KNOB: &str = "LANE_REPAIR_UNHELD_S";
-// GUESS: the least seconds between two askings of the open repairs ([`Watch::unheld`]), which read two logs and some git; a repair
-// waits its [`UNHELD_S`] anyway, so a minute more is nothing.
+// GUESS: the least seconds between two askings of the open repairs ([`Watch::unheld`]), which read two logs and call git. A
+// repair waits its [`UNHELD_S`] anyway, so a minute more is nothing. The heartbeat is asked no more often than this either
+// (`crate::wake::step`).
 // PROCESS: GUESS
 pub const ASK_S: f64 = 60.0;
-// The `why` of the frozen tier's `owed` line, the key - with `since` and `period` - of "said once a ceiling" (477 T486: not
-// `develop`, which a spec-only filing moves under one freeze - its 30-minute ceiling of 2026-12-13 14:04Z was said four times).
+// The `why` of the frozen tier's `owed` line. With the line's `since` and `period` it tells the wait that this period has been
+// said.
 pub const FROZEN: &str = "frozen";
 // What an unheld repair `make builder-next` would offer is said to wait on.
 pub const READY: &str = "ready: no builder briefed for it";
-// The `why` of the unheld repairs' `owed` line, its `repairs` the key of "said once a repair".
+// The `why` of the unheld repairs' `owed` line, whose `repairs` tell the wait which repairs have been said.
 pub const UNHELD: &str = "unheld";
 
 // What the wait asks for these wakes, handed in so a test drives them.
@@ -147,9 +141,9 @@ fn why(full: &[Value], tier_alive: bool, now: f64) -> Vec<String> {
     why
 }
 
-// The frozen tier's `owed` fields at `now` where one is owed: `changes` (`develop..staging`, oldest first, `develop` at `develop`)
-// not empty, no snapshot of the tier in `full` for `bound` seconds - counted from the later of its last snapshot and the oldest
-// change's commit time - and this ceiling of this freeze not yet said.
+// The fields of the frozen tier's `owed` line at `now`, where one is owed: `changes` (`develop..staging`, oldest first, `develop`
+// at `develop`) is not empty, the tier has taken no snapshot in `full` for `bound` seconds - counted from the later of its last
+// snapshot and the oldest change's commit time - and this period of this freeze has not been said.
 #[must_use]
 pub fn frozen(
     full: &[Value],
@@ -202,9 +196,9 @@ pub fn frozen(
     Some(json!({"why": FROZEN, "develop": develop, "since": since, "period": period, "line": line}))
 }
 
-// The unheld repairs' `owed` fields at `now` where one is owed: each of `open` (id, why it is not held) whose first entry in
-// `entries` (`repairs.jsonl`) was filed `bound` seconds or more ago and that no [`UNHELD`] line of `lane` has named. An entry whose
-// filing time does not read is not said.
+// The fields of the unheld repairs' `owed` line at `now`, where one is owed. It names each of `open` (id, why it is not held)
+// whose first entry in `entries` (`repairs.jsonl`) was filed `bound` seconds or more ago and that no [`UNHELD`] line of `lane`
+// has named. An entry whose filing time does not parse is not said.
 #[must_use]
 pub fn unheld(
     entries: &[Value],
@@ -250,7 +244,7 @@ pub fn unheld(
     Some(json!({"why": UNHELD, "repairs": ids, "line": said_line}))
 }
 
-// Whether the correctness tier's runner is alive under `common`: its lock held ([`Watch::tier_alive`]).
+// Whether the correctness tier's runner holds its lock under `common` ([`Watch::tier_alive`]).
 pub fn tier_alive_of(common: &Path) -> impl Fn() -> bool + '_ {
     move || l7r_lane::lane_wake::lock_held(common, l7r_lane::lane_wake::CHECK_LOCK)
 }
@@ -265,7 +259,7 @@ pub fn unheld_of(common: &Path) -> impl Fn() -> Vec<(String, String)> + '_ {
             .filter(|t| !t.free())
             .collect();
         let o = offer(common, &held);
-        // one chain over both, so every closure runs on any one entry: a ready one's words pass the filter
+        // both lists go through one chain, so that a test with either kind of entry runs every closure
         let ready = o.ready.into_iter().map(|r| (r, READY.to_owned()));
         ready
             .chain(o.passed)
@@ -280,8 +274,8 @@ fn entries(common: &Path) -> Vec<Value> {
     log::lines_of(&common.join(log::DIR).join(crate::repairs::FILE))
 }
 
-// One poll's step ([`super::wait`]'s, after the heartbeat): the frozen tier's line, else the unheld repairs' (asked where
-// [`ASK_S`] has passed since `asked`, which it moves), written to the lane's log as an `owed` line; whether one was.
+// One poll's step of the wait: writes the frozen tier's `owed` line, or else the unheld repairs', which are asked only once
+// [`ASK_S`] has passed since `asked`, and moves `asked` when it asks them. Whether it wrote one.
 //
 // # Errors
 //
@@ -303,7 +297,7 @@ pub fn step(
     let Some(mut fields) = fields else {
         return Ok(false);
     };
-    // 477 T750: under a recorded lane hold the tier resting is the hold working - the line kept, waking no one
+    // under a recorded lane hold the lane rests by choice: the line, whichever of the two it is, is kept but wakes no one
     if super::stopped(common) {
         fields[l7r_lane::lane_wake::INFO] = serde_json::json!(true);
     }

@@ -22,7 +22,7 @@ Answer each in writing in the task's plan section. One line each is enough where
 3. **Where each comes from - checked, not remembered.** For each constraint: **R** (research: name the question file its
    `Research:` claim cites), **G** (a GM ruling: quote and date it), or **O** (ours: an implementation detail or a
    convenience). Find it - grep the claim, `git log -S` the number - before answering. An **O** constraint is a knob to move,
-   never a target to defend (CLAUDE.md, "Room before packing"; *the 700 ft reach was O, and hours went into meeting it* -
+   never a target to defend (`docs/guidance/research/research-doctrine/part-4.md`, "Room before packing"; *the 700 ft reach was O, and hours went into meeting it* -
    audit #1, four cases). **A claim that cites a page is not R by that alone**: a `GUESS` (searched, the record silent), an
    `UNRESEARCHED` and a `CONVENTION` value is **O** - a goal, free to move when it makes placement easier or the map read
    better - and so is a number no claim states. `make tunables UNDER=<the files the task touches>` lists the first three,
@@ -37,6 +37,8 @@ Answer each in writing in the task's plan section. One line each is enough where
    OWN garden fence; nobody would call that wrong. The blind Approach listed the fallback but never asked this - SC-006.)
 5. **The order of operations.** Does the plan respect the order things arose in the world? Nothing placed earlier moves to
    suit something placed later (homesteads before lanes - GM 2026-10-02 and 2026-10-17; paved roads excepted).
+   <!-- PROCESS: HOMESTEADS_PLACED_BEFORE_LANES.order_asked -->
+   <!-- PROCESS: HOMESTEAD_PLACED_WHOLE.whole_asked -->
 6. **The exits, each weighed.** Before choosing to conform, name what each of these would be for this task, and pick with a
    reason:
    - (a) refine an **O** number;
@@ -49,7 +51,8 @@ Answer each in writing in the task's plan section. One line each is enough where
    construction? (Features 297 and 302 each won by construction over carve-and-repair; the GM's gap rule between homesteads
    dropped the lane access search entirely, 2026-10-03 - audit #2, #3 and the approaches kept.) Is anything reserved in
    advance that the space already provides? (The exit strip and field way, dropped 2026-10-04.)
-8. **The budget.** About how long should this task take? Twice that is a trigger for part B.
+8. **The budget.** About how long should this task take? Where its goal is time, which of the minutes it cuts does work wait on
+   (`docs/process/measurement/part-1.md`, section 3)? Twice that is a trigger for part B.
 9. **Done, measured.** What shows the task done - the test that is red now, the seeds, the map - and the baseline it is
    compared with (taken at HEAD, CLAUDE.md "No known regressions").
    **One goal.** It names ONE goal; a second goal found in the task becomes its own task (a new box, or a carried row) before
@@ -57,6 +60,7 @@ Answer each in writing in the task's plan section. One line each is enough where
    into arbiter rulings).
 10. **Before moving a constant.** List every use of it and what each one measures - or n/a. (*T09 moved BUNDLE_PITCH twice
    before reading what it measured: about 40 minutes and two cohort runs for what was a relabel* - step-back, 2026-10-18.)
+<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.room_asked -->
 11. **Before fitting things into room.** Write the capacity arithmetic - how many, how wide, against how much room - before
    rolling anything - or n/a. (*T06's 20-minute experiment was households x farmstead width against the margin's length,
    two minutes on paper* - step-back, 2026-10-18.)
@@ -115,3 +119,9 @@ step-back; the task past twice its budget; an approach about to change. Answer b
 9. **Every defect seen has an end.** Each one met on the way is fixed here with its test, or filed as a task in the same turn, and is
    named in the final report either way. Which were met, and where did each go?
    <!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.end_named -->
+10. **What passed before this change and fails after it?** A test, a map, a seed, a rate, compared with the unchanged code in a detached
+   worktree. Each one is mended, or the change is taken out, or the round arbiter has waived it; none lands otherwise.
+   <!-- PROCESS: NO_KNOWN_REGRESSION_LANDS.regression_asked -->
+11. **A new rule of drawing: is it in the generator, and which hand-drawn maps are behind it?** Say by how much, where the rule is recorded.
+   They get it when they are converted, not by hand.
+   <!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.lag_asked -->

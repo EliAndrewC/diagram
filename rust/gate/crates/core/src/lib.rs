@@ -1,7 +1,6 @@
-// The gate's shared core (feature 449 T92): what every other gate crate reads - the reply a subcommand gives, a file's content id, the
-// difference of two texts, the records the gate's shell writes (`logs`), and the small readers each tool once kept for itself, under the
-// module names they had in the one crate, so a path such as `crate::checks::py_repr` still names them. The `testkit` feature carries
-// the test helpers the other crates' tests build on.
+// The gate's shared core: what every other gate crate reads - the reply a subcommand gives, a file's content id, the difference
+// of two texts, the records the gate's shell writes (`logs`), and small readers several tools share. The `testkit` feature
+// carries the test helpers the other crates' tests build on.
 
 pub mod build;
 pub mod change_kind;
@@ -25,20 +24,20 @@ pub mod record;
 pub mod regresses;
 pub mod split_doc;
 pub mod test_files;
-// The retried start (462 T638): a child's start made again where it failed for a passing reason (EINTR, EAGAIN, ENOMEM, EFAULT), at
-// most `SPAWN_TRIES` starts, its wait never asked twice. The gate's own git calls and the tests' start through it; why, and the
-// tries: `rust/guard/shared/base/src/spawn.rs` and `docs/process/audits/spawn-tries.md`. Moved down to what is now `l7r_base` by
-// 462 T640 so the git readers below the gate (`marks::places`, `tasks::all_text_at`) start through it too.
+// A child's start made again where it failed for a passing reason; the landing's and the lane's git calls and the tests' start
+// through it, this crate's own git readers do not. Why, and how many tries: `rust/guard/shared/base/src/spawn.rs` and
+// `docs/process/audits/spawn-tries.md`.
 pub use l7r_base::spawn;
-// The lookup's thin module (498 T03), moved down to `l7r_records` by 498 T05 so the guard's callers ask it too.
+// A feature's directory, by the one lookup; it lives in `l7r_records` so that the guard's callers ask it too.
 pub use l7r_records::features::spec_dir;
 
-// Whether this process had given its freed memory back by the time a child it waits on looked (502 T26): 64 MB allocated and freed
-// below a live block, then `wait` runs the shell script it is given by the path under test and returns what it printed, this process's
-// own `RssAnon` line read by the child.
+// Whether this process had given its freed memory back by the time a child it waits on looked: 64 MB allocated and freed below
+// a live block, then `wait` runs the shell script it is given by the path under test and returns what it printed, this
+// process's own `RssAnon` line read by the child.
 //
-// The figure is the whole process's, and so is what `settle` holds its next trim to, so the tests beside this one moved both
-// (check-3650's false red, 502 T28): the test is run again alone, in a child marked [`ALONE`], and is measured there.
+// The figure is the whole process's, and so is what `l7r_base::arena::settle`, which gives the memory back, holds its next trim
+// to, so tests running beside this one would move both: the test is run again alone, in a child marked [`ALONE`], and is
+// measured there.
 //
 // # Panics
 //
@@ -47,8 +46,8 @@ pub use l7r_records::features::spec_dir;
 pub fn given_back(wait: impl FnOnce(&str) -> String) -> bool {
     let thread = std::thread::current();
     let test = thread.name().unwrap_or("main");
-    // the mark: a run made here never makes another. libtest gave the child a thread of its own in land_run, and at 4:42 AM ET on
-    // 2026-12-23 the test ran itself into 999 processes and 5.7 GB
+    // the mark: a run made here never makes another. libtest can give the child's test a thread of its own name too, so without
+    // the mark the test would start itself without end
     if test != "main" && std::env::var_os(ALONE).is_none() {
         return alone(test);
     }
@@ -91,7 +90,7 @@ fn alone(test: &str) -> bool {
     ran.status.success() && said.contains("ok. 1 passed")
 }
 
-// The remote path's test fixtures, shared by the cohort's and the route's tests.
+// The fixtures the gate crates' tests share: a repository, and the main checkout's layout.
 #[cfg(any(test, feature = "testkit"))]
 pub mod ci {
     pub mod fixtures;

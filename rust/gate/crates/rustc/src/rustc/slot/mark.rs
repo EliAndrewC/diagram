@@ -1,29 +1,30 @@
-// THE HOLD'S START MARK (feature 470 T49): a holder killed mid-run - the memguard's kill of the compile that put the machine past
-// its line - writes no `Phase` line, for a step's line is written at its end, so every census of holders read from the event logs
-// missed exactly the holder that mattered. At the 2026-12-02 01:40:20Z kill (9.53 GiB), from 01:38:42Z to 01:39:04Z 12 to 19 rustc
-// and 7.33-8.00 GiB had only a one-crate lint recorded (`docs/records/measurements/2026-12-02/470-t45-holder-peaks/results.md`).
+// THE HOLD'S START MARK. A step's `Phase` line is written at its end, so a holder killed mid-run - memguard's kill of the compile
+// that put the machine past its line - writes none, and a census of holders read from the event logs misses exactly the holder that
+// mattered.
 //
 // So each slot TAKEN writes one JSON line at its take, before the cargo starts, to `holds.jsonl` beside the slot files - in the
-// slot directory, so it is machine-wide as the slots are, and a scratch directory's holds (a test's, a measurement script's) stay in
-// that directory: `{"ev": "Hold", "src", "t0", "clone", "make", "step", "crates", "pid", "slot"}`, `slot` one of `wide`, `every` (a
-// workspace coverage build's every wide slot, 470 T48), `small` (the lane), `overflow` (a wide slot the lane overflowed into) or
-// `room` (a room slot past the count, 472 T11, `room.rs`, whichever path took it - a wide take, the lane's overflow or the pre-warm,
-// `Hold::mark_as`; `room-2` the second, 489 T74's fourth wide place); a pre-warm's build marks its slot as step `prewarm` (`prewarm.rs`). The shell's tool builds write the same line
-// (`scripts/hooks/lib/build-slot.sh`: step `tool-build`, `name` the binary, `who` the slot's signature). THE JOIN: a mark is closed by the first `Phase` line of its `clone`, `make`, `step` and `crates` (a tool build's by its
-// `name`) whose `t1` is at or after the mark's `t0`; a mark no such line closes is a holder killed, or one still running. A call
-// that holds no slot (past the ceiling, no slots, under a holder's mark) writes none: the mark is a hold's, not a compile's.
+// slot directory, so it is machine-wide as the slots are, and a scratch directory's holds (a test's, a measurement script's) stay
+// in that directory: `{"ev": "Hold", "src", "t0", "clone", "make", "step", "crates", "pid", "slot"}`. `slot` is one of `wide`,
+// `every` (a workspace coverage build's every counted slot), `small` (the lane), `critical` (`critical.rs`), `overflow` (a wide
+// slot the lane overflowed into) or `room` (a room slot past the count, `room.rs`, whichever path took it, `Hold::mark_as`;
+// `room-2` any past the first); a pre-warm's build marks its slot as step `prewarm` (`prewarm.rs`). The shell's tool builds write
+// the same line (`scripts/hooks/lib/build-slot.sh`: step `tool-build`, `name` the binary, `who` the slot's signature). THE JOIN: a
+// mark is closed by the first `Phase` line of its `clone`, `make`, `step` and `crates` (a tool build's by its `name`) whose `t1` is
+// at or after the mark's `t0`; a mark no such line closes is a holder killed, or one still running. A call that holds no slot (past
+// the ceiling, no slots, under a holder's mark) writes none: the mark is a hold's, not a compile's.
 //
-// THE TOKEN A HOLD STARTED ON (499 T30): the start mark is written before the call's first compiler token is taken (`pool.rs`), so it
-// cannot name it, and the 2026-12-20 after-measure of the ninth token (497 T96) could not say whether any build had run on `token-quick`.
-// So each FIRST token a call joins the pool on writes a second line, `{"ev": "Token", "src", "t0", "clone", "make", "pid", "token"}`,
-// to the `FILE` of the tokens' directory (the machine's, wherever the slots are), `token` the file's name - `token-quick` or
-// `token-<i>` - read back from the open file; a token whose name cannot be read writes none. It follows its hold's mark, the same
-// `pid`, which is the join: a hold's token is the first `Token` line of its pid at or after its `t0`. The shell's tool builds write
-// the same line (`build-slot.sh`'s `_build_slot_join`). A token a running build grew by writes none: the question is what it started on.
+// THE TOKEN A HOLD STARTED ON: the start mark is written before the call's first compiler token is taken (`pool.rs`), so it cannot
+// name it, and could not say whether the short builds' own token (`token-quick`) is ever used. So each FIRST token a call joins the
+// pool on writes a second line, `{"ev": "Token", "src", "t0", "clone", "make", "pid", "token"}`, to the `FILE` of the tokens'
+// directory (the machine's, wherever the slots are), `token` the file's name - `token-quick` or `token-<i>` - read back from the
+// open file; a token whose name cannot be read writes none. It follows its hold's mark, the same `pid`, which is the join: a hold's
+// token is the first `Token` line of its pid at or after its `t0`. The shell's tool builds write the same line (`build-slot.sh`'s
+// `_build_slot_join`). A token a running build grew by writes none: the question is what it started on.
 //
-// THE FILE'S SIZE (GUESS, a knob in this constant): past 4 MiB, about 20,000 marks of about 200 bytes - five days at the 4,000
-// holds a day of 2026-12-01 (T45's 3,939 spans of 20 s or more) - the writer moves it aside to `holds.1.jsonl` over the last such
-// file and begins again, so a reader has the last five to ten days. Never a refusal: a mark that cannot be written is skipped.
+// THE FILE'S SIZE (GUESS, a knob in this constant): past 4 MiB, about 20,000 lines of about 200 bytes, the writer moves it aside to
+// `holds.1.jsonl` over the last such file and begins again. A hold writes two lines, its mark and its token's, so at 4,000 holds a
+// day a file lasts two to three days, and a reader has at least the last of them. Never a refusal: a mark that cannot be written is
+// skipped.
 
 use std::fs::File;
 use std::io::Write as _;
@@ -79,7 +80,7 @@ pub(in crate::rustc) fn held(world: &World, dir: &Path, slot: &str, step: &str, 
     append(dir, &format!("{row}\n"));
 }
 
-// The first token a call took, `first`, named by one `Token` line in `dir`'s `FILE` (499 T30); none where its name cannot be read.
+// The first token a call took, `first`, named by one `Token` line in `dir`'s `FILE`; none where its name cannot be read.
 pub(in crate::rustc) fn token(world: &World, dir: &Path, first: &File) {
     if let Some(name) = token_name(first) {
         let row = json!({

@@ -1,7 +1,7 @@
 # `docs/guidance/` - how to do the work, by subject
 
-Each subject folder has its own index, and each file opens with "Load this file when:". The process guidance is not here: it
-sits with the process decisions in `docs/process/`.
+`engine/` and `maps/` have their own index, `research/` is indexed by the root's `research/CLAUDE.md`, and each file opens
+with "Load this file when:". The process guidance is not here: it sits with the process decisions in `docs/process/`.
 
 - `engine/` - the engine's development: the cache, the gate, the dev loop, diagnostics, performance, placement, the pool,
   the Rust tooling: when you change the engine, a pool generator or a test, or a map came out wrong.

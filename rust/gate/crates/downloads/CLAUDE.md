@@ -1,7 +1,7 @@
 # `rust/gate/crates/downloads/` - the download list and the access tags
 
 What only the GM can fetch, and how open each cited source is.
-Paths are under `src/`. What each crate builds on is `rust/gate/CLAUDE.md`'s table; how a module works and why is its head comment.
+Paths are under `src/`.
 
 | file | look here when |
 |---|---|

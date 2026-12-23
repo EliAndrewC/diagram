@@ -3,7 +3,7 @@
 Load this file when: you judge this sorting (T33, T36), correct it (T35), or move `docs/guidance/research/` by it (T46, T66, T74).
 
 **Result, 2026-12-22, at develop 0c5200a29f: 12 files, 1,256 lines, 286 passages - 217 decisions, 33 reference, 36 dead.** The
-decision passages say the same rules up to four times over; they come to 34 decisions, below. Nothing has moved. Corrected by
+decision passages say the same rules up to four times over; they come to 34 decisions, below. Gone so far: the index, `CLAUDE.md`, by T46. Corrected by
 T35 on the findings of [`readings/guidance-a-1.md`](../readings/guidance-a-1.md), and by T36 on those of [`readings/guidance-2.md`](../readings/guidance-2.md).
 
 - **A program names every document of the folder**, so nearly all of it is T66's and only the index is left to T46: "What names each file".
@@ -99,7 +99,7 @@ By `git grep` for the path over the tree without `specs/`, on 2026-12-22. A comm
 | `research-doctrine.md` and its four parts | `citation_inventory.rs` (`DOC`, and `PARTS`, whose `part-<n>.md` it walks in order to the first absent); `scripts/land-tooling.sh` line 43 (the folder by a pattern) and its refusal; `tests/hooks/test-land-tooling.sh`; `tests/hooks/test-blocked-fetch-hooks.sh`. `rules.rs` prints "doctrine row 17" and "row 57" with no path | T66's |
 | `research-record-rules.md`, with the parts that a reader sent there needs | `rust/gate/crates/checks/src/checks/question_size.rs` line 133: the refusal sends its reader to "A question has a size" | T66's |
 | `source-tags.md` | `rust/gate/crates/research/src/tools/contract.rs` (`CONTRACT`), which `bundle/keys.rs` copies as `tags.md`; three test fixtures; the Makefile's help | T66's |
-| `CLAUDE.md` | nothing | T46's |
+| `CLAUDE.md` | nothing | T46's, which deleted it |
 
 T66's plan names the doctrine and `source-tags.md`; the record rules are the third. The walk stops at the first part absent, so the doctrine's
 parts leave together or the inventory is read short. The check asks for 60 rows or more, and its file list must follow the table.

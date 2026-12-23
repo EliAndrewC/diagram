@@ -1,5 +1,4 @@
-// The units a delta owes, its touched questions read alone against the base's marks (511 T04), are those the whole record read twice
-// says.
+// Reading only the questions a delta touched, against the base's marks, owes the same units as reading the whole record at both sides.
 
 use std::collections::HashSet;
 use std::path::Path;
@@ -37,7 +36,8 @@ fn every_kind_of_edit_owes_what_the_whole_record_says() {
     let root = record("narrow-edits");
     assert!(same(&root, None).is_empty());
     edit_everything(&root);
-    // a block and a note moved from 0094 to a new page owe nothing there, a new one does; a page no question's is passed over
+    // a block and a note moved from 0094 to a new page owe nothing there, a new one does; a notes file that belongs to no question is
+    // passed over
     let page = "<h2>Moved</h2>\n<p>A short way apart.<sup class=\"fn\" data-note=\"k\"></sup> More here.</p>\n<p>New words.</p>\n";
     put(&root, "research/questions/0096-moved.html", page);
     let note = "<ol>\n<li data-note=\"k\">\"a passage\" <a href=\"https://e.org/a\"><code>key-a</code></a></li>\n</ol>\n";

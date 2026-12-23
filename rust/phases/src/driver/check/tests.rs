@@ -211,6 +211,7 @@ fn a_watercourse_through_a_plot_or_ending_in_it_is_named() {
 // each check asks the plot's whole area past the drawing's slack. Its corners alone would miss a plot that a paddy, the settlement's
 // ground or a reed bed crosses without holding a corner of (the first three), and a reed clump inside a plot. A plot lapping the
 // reeds by a foot and a half is named; one lapping them by half a foot, within the slack, is not.
+// Asserts CLEARANCE_JUDGED_BY_FOOTPRINT.gap_by_outline.
 #[test]
 fn a_field_ground_or_reeds_across_a_plots_middle_is_named() {
     use crate::field::fan::Pt;
