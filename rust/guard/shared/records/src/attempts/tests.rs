@@ -1,4 +1,4 @@
-// The attempts log (feature 449 T145; each expected value `attempts.py`'s on the same input, 2026-11-16).
+// The attempts log over a scratch clone.
 
 use std::path::{Path, PathBuf};
 
@@ -447,7 +447,7 @@ fn the_report_and_the_filter_verdict() {
     );
 }
 
-// 502 T40: a call's URLs are reported before any of its attempts is written, and all are written.
+// A call's URLs are reported before any of its attempts is written, and all are written.
 #[test]
 fn a_call_s_urls_are_reported_first_and_recorded_together() {
     let (_d, root, rec) = world("seen-many");

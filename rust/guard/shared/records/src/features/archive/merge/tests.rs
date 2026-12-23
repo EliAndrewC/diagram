@@ -1,5 +1,5 @@
-// The archive's merge rule (464 T133) on scratch repositories: two ticks' parts numbered alike, the incoming side's kept and the
-// stopped side's renumbered after them; a note alone unmerged written again; a side that is not JSON refused.
+// The archive's merge rule on scratch repositories: two ticks' parts numbered alike, the incoming side's kept and the stopped
+// side's renumbered after them; a note alone unmerged written again; a side that is not JSON refused.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -48,8 +48,8 @@ fn tick(root: &Path, branch: &str, from: Option<&str>, ticks: &[&str]) {
     git(root, &["commit", "-qm", "tick"]);
 }
 
-// A repository whose `main` holds parts 001 and 002, `ours` its tick of T92 and `main` its ticks of T240 and T193 after it, `ours`
-// checked out with `main`'s merge stopped: the unmerged paths.
+// A repository whose `main` holds parts 001 and 002, `ours` one tick and `main` two ticks after it, `ours` checked out with
+// `main`'s merge stopped: the unmerged paths.
 fn stopped(t: &TempDir) -> (std::path::PathBuf, Vec<String>) {
     let root = t.join("repo");
     std::fs::create_dir_all(&root).unwrap();
@@ -198,7 +198,7 @@ fn a_git_call_that_fails_is_none_where_it_may_and_else_named_and_a_non_object_si
     assert_eq!((out, renamed.len()), (Value::Null, 0));
 }
 
-// 464 T155: a renamed part whose first line is no part header is moved as it is, its text untouched.
+// A renamed part whose first line is no part header is moved as it is, its text untouched.
 #[test]
 fn a_renamed_part_with_no_part_header_is_moved_unchanged() {
     let t = TempDir::new("archive-merge-rename");
@@ -215,9 +215,9 @@ fn a_renamed_part_with_no_part_header_is_moved_unchanged() {
     );
 }
 
-// 465 T05: the T163 case - one task ticked on both branches (the session's tick on staging, the lane's on main, 2026-12-01), each
-// archiving its own part (028 and 036). The stopped side's copy is folded into the incoming side's: its part removed, the index
-// naming the incoming part alone, so the feature's tasks read as one hold the task's line once (464 T131's check 7).
+// One task ticked on both branches (the session's tick on staging, the lane's on main), each archiving its own part. The
+// stopped side's copy is folded into the incoming side's: its part removed, the index naming the incoming part alone, so the
+// feature's tasks read as one hold the task's line once, as the duplicate-id check asks.
 #[test]
 fn a_task_ticked_on_both_sides_keeps_the_incoming_sides_part_and_drops_the_stopped_sides() {
     let t = TempDir::new("archive-merge-twice");
@@ -272,7 +272,7 @@ fn a_task_ticked_on_both_sides_keeps_the_incoming_sides_part_and_drops_the_stopp
     assert_eq!(all.matches("- [x] T163").count(), 1);
 }
 
-// 465 T05: a stopped side's part holding a task the incoming side archived AND one it did not keeps the other task alone, renumbered.
+// A stopped side's part holding a task the incoming side archived AND one it did not keeps the other task alone, renumbered.
 #[test]
 fn a_part_holding_a_twice_ticked_task_and_another_keeps_the_other_alone() {
     let base = json!({"parts": {"tasks-done.md": ["tasks-done/001-T1-T1.md"]}});
@@ -309,8 +309,8 @@ fn a_part_holding_a_twice_ticked_task_and_another_keeps_the_other_alone() {
     assert_eq!(got, "- [x] T170 b\n");
 }
 
-// 465 T05: the stopped side ticked T163 and T170 in one part, the incoming side T163 alone - T170 stays, in its renumbered part, and
-// T163's line is cut from it on disk.
+// The stopped side ticked two tasks in one part and the incoming side one of them: the other stays, in its renumbered part, and
+// the twice-ticked one's line is cut from it on disk.
 #[test]
 fn a_shared_part_is_cut_on_disk_and_renumbered() {
     let t = TempDir::new("archive-merge-shared");
@@ -347,7 +347,7 @@ fn a_shared_part_is_cut_on_disk_and_renumbered() {
     assert_eq!(all.matches("- [x] T170").count(), 1);
 }
 
-// A repository with `main` at part 001 (T1), `ours` ticking `mine` and `main` ticking `incoming`, each tick's line worded by its
+// A repository with `main` at part 001, `ours` ticking `mine` and `main` ticking `incoming`, each tick's line worded by its
 // branch (so two parts of one name differ), `ours` checked out with `main`'s merge stopped: the root and the unmerged paths.
 fn stopped_worded(
     t: &TempDir,
@@ -385,9 +385,9 @@ fn stopped_worded(
     (root, unmerged.lines().map(str::to_owned).collect())
 }
 
-// 465 T06: both branches tick T5 as their next part, so both add `002-T5-T5.md` (an add/add conflict on the part itself), and
-// each ticks one more task as part 003. The same-name part is folded into the incoming side's, the other renumbered, nothing left
-// unmerged for the caller.
+// Both branches tick the same task as their next part, so both add a part of one name (an add/add conflict on the part itself),
+// and each ticks one more task as part 003. The same-name part is folded into the incoming side's, the other renumbered,
+// nothing left unmerged for the caller.
 #[test]
 fn a_same_name_part_both_sides_added_is_folded_into_the_incoming_sides_and_resolved() {
     let t = TempDir::new("archive-merge-same-name");
@@ -417,7 +417,7 @@ fn a_same_name_part_both_sides_added_is_folded_into_the_incoming_sides_and_resol
     assert_eq!(all.matches("- [x] T9").count(), 1, "{all}");
 }
 
-// 465 T06: the same-name part alone conflicts (both indexes alike, so neither the index nor the note is unmerged): the incoming
+// The same-name part alone conflicts (both indexes alike, so neither the index nor the note is unmerged): the incoming
 // side's copy is kept and the part reported resolved.
 #[test]
 fn a_same_name_part_alone_unmerged_keeps_the_incoming_sides_copy() {
@@ -435,8 +435,8 @@ fn a_same_name_part_alone_unmerged_keeps_the_incoming_sides_copy() {
         .contains("ticked on main"));
 }
 
-// 465 T06: a same-name part whose stopped-side copy holds a task the incoming side's does not (T5 to T7: ours T5, T6, T7, theirs
-// T5, T7) keeps the incoming copy at the name and the stopped side's other task, its twice-ticked pieces cut, renumbered after.
+// A same-name part whose stopped-side copy holds a task the incoming side's does not keeps the incoming copy at the name, and
+// the stopped side's other task, its twice-ticked pieces cut, is renumbered after.
 #[test]
 fn a_same_name_part_holding_another_task_keeps_it_renumbered() {
     let t = TempDir::new("archive-merge-same-mixed");
@@ -470,7 +470,7 @@ fn a_same_name_part_holding_another_task_keeps_it_renumbered() {
     }
 }
 
-// 465 T06: a same-name part both sides added whose incoming side's index newly names none of its tasks (its `tasks` entry gone):
+// A same-name part both sides added whose incoming side's index newly names none of its tasks (its `tasks` entry gone):
 // nothing folds, so the stopped side's copy is split out whole, renumbered after the incoming copy, which keeps the name.
 #[test]
 fn a_same_name_part_with_nothing_ticked_twice_is_split_out_whole() {
@@ -512,9 +512,8 @@ fn a_same_name_part_with_nothing_ticked_twice_is_split_out_whole() {
     assert!(moved.ends_with("- [x] T5 ticked\n"));
 }
 
-// 477 T381: a part the base held and one side renamed away (an earlier merge's renumbering) leaves the merged index; the side that
-// still holds it unchanged does not bring it back. WHY: merge 1c5a609aa4 kept `plan-done/097-T343-T343.md`, which staging had
-// renamed to 099 (then 102), in 477's index from the clone's side, a part with no file.
+// A part the base held and one side renamed away (an earlier merge's renumbering) leaves the merged index; the side that still
+// holds it unchanged does not bring it back, which would leave the index naming a part with no file.
 #[test]
 fn a_part_one_side_renamed_away_leaves_the_merged_index() {
     let (p96, p97, p98) = (
@@ -550,8 +549,8 @@ fn a_part_one_side_renamed_away_leaves_the_merged_index() {
     assert_eq!(out["tasks"]["plan-done.md"]["T343"], json!([p99]));
 }
 
-// 477 T381: a part one side dropped with its task (an eject's untick, 477 T380) takes the task's entry with it, whichever side
-// dropped it; an entry naming no part to begin with stands.
+// A part one side dropped with its task (an eject's untick) takes the task's entry with it, whichever side dropped it; an entry
+// naming no part to begin with stands.
 #[test]
 fn a_part_one_side_dropped_with_its_task_takes_the_tasks_entry_with_it() {
     let (p1, p2, p3) = (
@@ -580,9 +579,10 @@ fn a_part_one_side_dropped_with_its_task_takes_the_tasks_entry_with_it() {
     }
 }
 
-// 477 T428: the incoming side archived T163 into a part the base held, adding no part (so nothing collides), and the stopped side
-// ticked T163 and T170 into a new part of its own. That part is judged by the incoming side's index, not the merged one, which
-// names the stopped side's unrenamed part too: T163's piece is cut from it in place, its name kept, and T163 stands once.
+// The incoming side archived a task into a part the base held, adding no part (so nothing collides), and the stopped side
+// ticked that task and another into a new part of its own. That part is judged by the incoming side's index, not the merged
+// one, which names the stopped side's unrenamed part too: the twice-ticked task's piece is cut from it in place, its name kept,
+// and the task stands once.
 #[test]
 fn a_twice_ticked_task_in_a_part_the_incoming_side_never_added_is_cut_in_place() {
     let t = TempDir::new("archive-merge-in-place");
@@ -630,10 +630,10 @@ fn a_twice_ticked_task_in_a_part_the_incoming_side_never_added_is_cut_in_place()
     assert_eq!(all.matches("- [x] T170").count(), 1, "{all}");
 }
 
-// 477 T610: an archive part the incoming side deleted (main's eject revert of 485 T141, 2026-12-16) and the stopped side holds,
-// listed in the merged index: a modify/delete conflict with no stage 3. Its `checkout --theirs` failed and aborted every
-// develop-based handout; the stopped side's copy is kept (the ejected change comes back through its repair). A part with no side
-// left to check out is left unresolved, its caller naming it as a stop, never an error that stops the rest.
+// An archive part the incoming side deleted (by an eject's revert, say) and the stopped side holds, listed in the merged index:
+// a modify/delete conflict with no stage 3, on which `checkout --theirs` fails. The stopped side's copy is kept, since the
+// ejected change comes back through its repair. A part with no side left to check out is left unresolved, its caller naming it
+// as a stop, never an error that stops the rest.
 #[test]
 fn a_part_the_incoming_side_deleted_keeps_the_stopped_sides_copy_and_one_with_no_side_is_left() {
     let t = TempDir::new("archive-merge-deleted");
@@ -701,10 +701,9 @@ fn a_part_the_incoming_side_deleted_keeps_the_stopped_sides_copy_and_one_with_no
     assert!(staged(&root).ends_with(&format!(" 1\t{at}")));
 }
 
-// 477 T717: a part the stopped side added that is itself unmerged - the incoming side carrying a stray copy at its name, not in
-// its index (2026-12-17, 477 T706's hand-in after its base moved four times: the scratch commit carried an earlier base's
-// `plan-done/482-T651-T684.md` beside staging's rolled-over one). Its rename to the next number ran `git mv` on the conflicted
-// path, which git refuses (`fatal: conflicted`), and the hand-in stuck. The stopped side's copy is taken first, then moved.
+// A part the stopped side added that is itself unmerged: the incoming side carries a stray copy at its name, not in its index,
+// as where a hand-in's scratch commit holds an earlier base's copy of a part. Git refuses to move a conflicted path, so the
+// stopped side's copy is taken first, then moved to the next number.
 #[test]
 fn a_part_the_stopped_side_added_that_is_itself_unmerged_is_taken_and_renumbered() {
     let t = TempDir::new("archive-merge-unmerged-part");
@@ -741,9 +740,9 @@ fn a_part_the_stopped_side_added_that_is_itself_unmerged_is_taken_and_renumbered
     assert!(!root.join(&stray).exists());
 }
 
-// 499 T98: the base's `002-T45-T45.md` moved by BOTH sides (each an earlier carry's renumbering) beside a part each added. The
-// stopped side's moved copy folds into the incoming side's, whether the two moved it to one name or two, and is never renumbered
-// as a part of its own. WHY: 2eec0663c0 laid 499 T45's box twice (062 and 064) this way.
+// A part of the base moved by BOTH sides (each an earlier carry's renumbering) beside a part each added. The stopped side's
+// moved copy folds into the incoming side's, whether the two moved it to one name or two, and is never renumbered as a part of
+// its own, which would archive its task twice.
 #[test]
 fn a_base_part_both_sides_moved_folds_into_the_incoming_sides_copy() {
     let (p1, p2) = ("tasks-done/001-T1-T1.md", "tasks-done/002-T45-T45.md");
@@ -770,7 +769,7 @@ fn a_base_part_both_sides_moved_folds_into_the_incoming_sides_copy() {
     assert_eq!(out["tasks"]["tasks-done.md"]["T45"], json!([p4]));
     assert_eq!(renamed.keys().collect::<Vec<_>>(), [p85]);
     assert_eq!(folded, [(p4.to_owned(), vec!["T45".to_owned()], true)]);
-    // moved to two names: the stopped side's 004 folds, the incoming side's 005 alone names T45
+    // moved to two names: the stopped side's 004 folds, the incoming side's 005 alone names its task
     let p5 = "tasks-done/005-T45-T45.md";
     let theirs = json!({
         "parts": {"tasks-done.md": [p1, p89, p5]},
@@ -801,8 +800,8 @@ fn move_part(root: &Path, from: &str, to: &str) {
     git(root, &["commit", "-qm", "move"]);
 }
 
-// 499 T98, on a repository: both branches moved the base's T45 part to 004 beside their own 003; the stopped merge resolves with
-// T45 archived once, at 004, and the stopped side's 003 renumbered after it.
+// The same on a repository: both branches moved one part of the base to 004 beside their own 003; the stopped merge resolves
+// with its task archived once, at 004, and the stopped side's 003 renumbered after it.
 #[test]
 fn a_part_both_sides_moved_alike_is_archived_once_after_the_merge() {
     let t = TempDir::new("archive-merge-moved-both");

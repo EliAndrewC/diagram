@@ -1,20 +1,19 @@
-// Feature 413's `backfill.md` rolled over into parts (487 T08), as a feature's open tasks roll over ([`super::tasks_parts`], 477
-// T330): where it runs past [`MD_BOUND`](super::MD_BOUND), the md-size bar, its oldest passed-over lines (each a column-0 `- ` line,
-// `- <stem> | <amount> | <reason>`) move, whole and in order, to `backfill/<nn>-<first>-to-<last>.md` beside it, and `backfill.md`
-// keeps its head, a list of the parts where the lines stood, and its newer lines after the list's end mark, where a money write
-// session appends as before. WHY: every money write session appends its passed-over amounts there by hand, and nothing rolled it
-// over, so it reached 108,952 bytes and md-size refused each session's filing (487's queue run-ead0cd69, 2026-12-14).
+// The money tooltips' `backfill.md` ([`FEATURE`]'s) rolled over into parts, as a feature's open tasks roll over
+// ([`super::tasks_parts`]): where it runs past [`MD_BOUND`](super::MD_BOUND), the md-size bar, its oldest passed-over lines
+// (each a column-0 `- ` line, `- <stem> | <amount> | <reason>`) move, whole and in order, to
+// `backfill/<nn>-<first>-to-<last>.md` beside it, and `backfill.md` keeps its head, a list of the parts where the lines stood,
+// and its newer lines after the list's end mark, where a money write session appends as before. Every such session appends its
+// passed-over amounts there by hand, so without this the file grows past the bar and md-size refuses each session's filing.
 //
-// WHO READS IT: `make money-candidates` (the gate's `record/money.rs`) reads [`full`], byte for byte the file as it stood unsplit;
-// an amount is named wherever its line stands. WHO ROLLS IT OVER: `make file-staged`, the file it commits and the one a commit of
-// the clone carried, as it rolls a tasks.md ([`write`]).
-// GUARD_EDIT_OK: 487 T08 a new operation - the money backfill's roll-over into parts, beside the tasks', adding no refusal
+// WHO READS IT: `make money-candidates` (the gate's `record/money.rs`) reads [`full`], byte for byte the file as it stood
+// unsplit; an amount is named wherever its line stands. WHO ROLLS IT OVER: `make file-staged`, both a file it commits itself
+// and one that a commit it files already holds, as it rolls a tasks.md ([`write`]).
 
 use std::path::Path;
 
 use super::series::Series;
 
-// The one feature whose `backfill.md` this rolls (another feature's `backfill.md`, 311's, is a record of its own kind).
+// The one feature whose `backfill.md` this rolls (another feature's file of that name is a record of its own kind).
 pub const FEATURE: &str = "413-money-tooltip-on-the-record";
 // The file, feature-relative.
 pub const FILE: &str = "backfill.md";
