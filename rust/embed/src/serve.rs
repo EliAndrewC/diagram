@@ -1,10 +1,10 @@
-// The embedder's protocol (feature 449 T138): one request a line - a JSON array of texts - answered with `ok <rows> <dim>` and the
-// vectors as little-endian float32, row after row, or `err <message>`. The gate's `semantic` crate speaks it to `l7r-embed serve` over
-// the program's stdin and stdout for a build or a search; since 502 T27 `serve` holds no model and speaks it on to the container's one
-// server ([`crate::host`], asked by [`crate::relay`]).
+// The embedder's protocol: one request a line - a JSON array of texts - answered with `ok <rows> <dim>` and the vectors as little-endian
+// float32, row after row, or `err <message>`. The gate's `semantic` crate speaks it to `l7r-embed serve` over the program's stdin and
+// stdout for a build or a search; `serve`, which holds no model, speaks it on to the container's one server ([`crate::host`], asked by
+// [`crate::relay`]).
 //
-// A request's texts go through the network in batches of `BATCH`, in order, as `fastembed`'s `embed(texts, batch_size=8)` cut them:
-// a text's vector depends on its batch (`tok.rs` says why), so the batches are the Python's.
+// A request's texts go through the network in batches of `BATCH`, in order, as `fastembed` cut them for the stored index: a text's vector
+// depends on its batch ([`crate::tok`] says why).
 
 use std::io::{BufRead, Write};
 
@@ -12,7 +12,7 @@ use tokenizers::Tokenizer;
 
 use crate::Network;
 
-// `semantic_index.py`'s `BATCH`, the texts the network takes at once.
+// The texts the network takes at once: the size of the stored index's batches.
 pub const BATCH: usize = 8;
 
 // The vectors of some texts, `rows * dim` floats, and `dim` (0 for no texts); or why there are none.

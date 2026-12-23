@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T05:02:03+00:00",
+ "final_url": "https://web.archive.org/web/20251213220605id_/https://kanagawa-u.repo.nii.ac.jp/record/9805/files/12_10.pdf",
+ "first": "6c/6c613cc30bb1/20261223T045517Z",
+ "gm_copies": [],
+ "keys": [
+  "dazuo-hanyu-gyogyo-2018"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "6c/6c613cc30bb1/20261223T050158Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "d2cac9e0bc87d14c707604b86deaf988eb06035f67230e20381bb05cf9cfdd98",
+ "url": "https://kanagawa-u.repo.nii.ac.jp/record/9805/files/12_10.pdf"
+}

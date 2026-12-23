@@ -1,5 +1,5 @@
-// RED FIRST (489 T89): a measurement's section, or one of a task landing no code, carries a filled filing checklist and owes no plan
-// review; an answer missing, or code in the tree, and it owes one as before. Before T89 each such section was bundled for a review.
+// A measurement's section, or one of a task landing no code, carries a filled filing checklist and owes no plan review; an answer missing,
+// or code in the tree, and it owes one.
 
 use std::path::{Path, PathBuf};
 
@@ -88,8 +88,8 @@ fn an_answer_ends_at_an_html_comment() {
         let (root, _dir) = committed(section);
         run(&root, &["decide", "375", "T01"])
     };
-    // the marker a tick leaves on the section's tail names no task the checklist files, one marker or a run of them, a blank line
-    // before it or none (495 T55: refused as filing what is left as T58)
+    // the marker a tick leaves on the section's tail names no task the checklist files, one marker or a run of them, a blank line before it
+    // or none
     for tail in [format!("\n{marker}"), format!("{marker}{marker}")] {
         let said = decided(&format!("{nothing}{tail}"));
         assert_eq!(said.code, 0, "{tail}: {}", said.stderr);
@@ -105,8 +105,8 @@ fn an_answer_ends_at_an_html_comment() {
     assert!(!answered(&between.replace("Nothing left.", "")));
 }
 
-// RED FIRST (497 T49): a page read for the work appends to the attempts log, which is no work of the builder's - the checklist stands
-// beside it, and it alone asks for none. Before T49 each read as code (497 T42's 26 rows).
+// A page read for the work appends to the attempts log, which is no work of the builder's - the checklist stands beside it, and it alone
+// asks for none.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn the_attempts_log_a_fetch_writes_is_no_code() {
@@ -145,8 +145,7 @@ fn the_attempts_log_alone_is_no_work_done() {
     assert!(said.stderr.contains("lands no code"), "{}", said.stderr);
 }
 
-// A builder's tree whose work is no code is given the checklist, not a review's bundle; with code, or outside a builder's tree, the
-// bundle as before.
+// A builder's tree whose work is no code is given the checklist, not a review's bundle; with code, or outside a builder's tree, the bundle.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_builder_s_tree_with_no_code_is_given_the_checklist() {
@@ -181,8 +180,8 @@ fn a_builder_s_tree_with_no_code_is_given_the_checklist() {
 // T01's checklist as `make task-add` files it: the last answer still to come.
 const FILED: &str = "### T01 Filing checklist (in place of the plan review)\n\n1. **Every figure the line names.** both\n2. **The population and the share sampled.** all of it\n3. **What it must run before.** nothing waits\n4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>\n";
 
-// RED FIRST: a checklist as filed is part of the task's unfilled stub - withdrawn with it, owed by no other task's review - until its
-// builder answers the last item; and `make plan-section` prints what the filer answered, in the stub's lines (497 T80).
+// A checklist as filed is part of the task's unfilled stub - withdrawn with it, owed by no other task's review - until its builder answers
+// the last item; and `make plan-section` prints what the filer answered, in the stub's lines.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_checklist_as_filed_is_a_stub_whose_answers_are_still_printed() {

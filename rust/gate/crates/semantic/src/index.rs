@@ -1,9 +1,9 @@
-// The index built, searched and committed (feature 449 T138, `semantic_index.py`'s `build`, `find`, `preview` and `commit`).
+// The index built, searched and committed.
 //
-// THE INDEX IS STORED IN THE ARCHIVE (the GM, feature 447: "Do we check that in to the private GitHub repo where we store our research
-// corpus? that probably makes sense to me"): `semantic-index/<model>/<shard>.npz` in the archive's working copy, one shard a folder of
-// the archive and one a hundred questions of the record. A passage is keyed by a fingerprint of the model and its text, so an update
-// embeds only the passages that are new or changed and rewrites only their shards; a change of model is a new folder, a rebuild whole.
+// It is stored in the archive, the private repository that holds the research corpus: `semantic-index/<model>/<shard>.npz` in the archive's
+// working copy, one shard for each folder of the archive and one for each hundred questions of the record. A passage is keyed by a
+// fingerprint of the model and its text, so an update embeds only the passages that are new or changed and rewrites only their shards. A
+// change of model is a new folder, built whole.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -30,12 +30,14 @@ fn int(v: usize) -> i64 {
     i64::try_from(v).unwrap_or(i64::MAX)
 }
 
-// Bring every shard up to date: each passage's vector kept where its fingerprint is already in the shard, embedded where it is new; a
-// shard written only where its passages changed. `only` names the shards to do, `limit` stops after that many shards written (a run
-// killed or stopped resumes where it left off: each shard is written as it is done). Each shard written is told to `say`; returns them.
+// Bring every shard up to date: each passage's vector kept where its fingerprint is already in the shard, embedded where it is new; a shard
+// written only where its passages changed. `only` names the shards to do, all where it is empty. `limit` stops after that many shards
+// written, 0 for no limit; a run stopped early resumes where it left off, since each shard is written as it is done. Each shard written is
+// told to `say`; returns them.
 //
 // # Errors
-// A file cannot be read, a shard cannot be read or written, or the embedder failed.
+// A file cannot be read, a shard cannot be read or written or has no passage, a record page's number does not parse, or the embedder
+// failed.
 pub fn build(
     archive_dir: &Path,
     root: &Path,
@@ -47,8 +49,8 @@ pub fn build(
 ) -> Result<Vec<String>> {
     let out_dir = index_dir(archive_dir);
     let mut written = Vec::new();
-    // ONE SHARD IN MEMORY AT A TIME: the corpus comes in path order, so a shard's files are contiguous, and the whole corpus - about 106
-    // million characters - is never held at once
+    // one shard in memory at a time: the corpus comes in path order, so a shard's files are contiguous, and the whole corpus, over a
+    // hundred million characters, is never held at once
     for (shard, group) in groups(files(archive_dir, root)?) {
         if !only.is_empty() && !only.contains(&shard) {
             continue;
@@ -84,7 +86,7 @@ pub fn build(
             .collect();
         let texts: Vec<String> = todo.iter().map(|&i| items[i].text.clone()).collect();
         let new = embed.embed(&texts)?;
-        // a passage twice in the shard takes the vector of its LAST embedding, as `dict(zip(...))` kept it
+        // a passage twice in the shard takes the vector of its last embedding, so that both copies have one vector
         let got: HashMap<&str, &Vec<f32>> =
             todo.iter().map(|&i| fps[i].as_str()).zip(&new).collect();
         if fps.is_empty() {
@@ -123,7 +125,7 @@ pub fn build(
     Ok(written)
 }
 
-// The shards in the index folder, in name order (`sorted(out_dir.glob("*.npz"))`).
+// The shards in the index folder, in name order.
 #[must_use]
 pub fn shard_paths(out_dir: &Path) -> Vec<std::path::PathBuf> {
     let mut out: Vec<std::path::PathBuf> = std::fs::read_dir(out_dir)
@@ -141,10 +143,10 @@ pub fn shard_paths(out_dir: &Path) -> Vec<std::path::PathBuf> {
     out
 }
 
-// A shard that is there (`load_shard` then `assert z is not None`).
+// A shard that must be there.
 //
 // # Errors
-// It cannot be read.
+// It is not there, or cannot be read.
 pub fn must_read(path: &Path) -> Result<Shard> {
     read(path)?.ok_or_else(|| Error(format!("AssertionError: {} is not a shard", path.display())))
 }
@@ -186,7 +188,7 @@ pub fn find(
             ));
         }
     }
-    // `sorted(best, reverse=True)`: the similarity, then the path and the span, all descending
+    // the similarity, then the path and the span, all descending, so that the order never varies
     best.sort_by(|a, b| {
         b.0.partial_cmp(&a.0)
             .unwrap_or(std::cmp::Ordering::Equal)
@@ -198,7 +200,7 @@ pub fn find(
     Ok(best)
 }
 
-// A record page's or an archived text's text, as it was indexed (`_text_of`).
+// A record page's or an archived text's text, as it was indexed.
 //
 // # Errors
 // It cannot be read.
@@ -209,7 +211,7 @@ pub fn text_at(archive_dir: &Path, root: &Path, rel: &str) -> Result<String> {
     read_lossy(&archive_dir.join(rel))
 }
 
-// The passage's opening words, read again from its file (`preview`).
+// The passage's opening words, read again from its file: the index holds no text.
 //
 // # Errors
 // It cannot be read.
@@ -225,7 +227,8 @@ pub fn preview(
     Ok(first(&squeeze(&slice(&chars, start, end)), width))
 }
 
-// Commit the shards written and push, under the archive's lock: empty on success, else git's complaint.
+// Commit the shards written and push, under the archive's lock: empty on success or where nothing changed, else git's complaint about
+// the push.
 //
 // # Errors
 // The lock, a git step, or the push could not run.

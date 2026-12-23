@@ -1,4 +1,4 @@
-// 477 T238: a plan rolled over into `plan/` parts (`l7r_records::features::archive::plan_parts`) is read whole by `make plan-section`,
+// A plan rolled over into `plan/` parts (`l7r_records::features::archive::plan_parts`) is read whole by `make plan-section`,
 // `make plan-delta`, `make decide` and the verdict's record, and the tick's archive takes a finished section from the part holding it.
 
 use std::fmt::Write as _;
@@ -104,8 +104,8 @@ fn the_archive_takes_a_finished_section_from_the_part_holding_it() {
         .contains("### T05"));
 }
 
-// 477 T384: a plan whose head alone is past the bar (483's of 2026-12-11, its `## Decisions` 16,609 bytes) rolls its oldest
-// decisions into `plan/` parts, and `make plan-section T=D<n>` and the plan review read them there, nothing owed for the move.
+// A plan whose head alone is past the size limit rolls its oldest decisions into `plan/` parts, and `make plan-section T=D<n>` and the plan
+// review read them there, nothing owed for the move.
 #[test]
 fn plan_split_rolls_an_over_bar_head_s_decisions_and_its_readers_read_them() {
     let mut text = format!(

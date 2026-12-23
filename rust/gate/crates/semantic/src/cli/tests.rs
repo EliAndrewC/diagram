@@ -1,4 +1,4 @@
-// The command lines (feature 449 T138), with the world's working copy and the stand-in embedder.
+// The command lines, with the test world's working copy and the stand-in embedder.
 
 use std::cell::RefCell;
 use std::path::Path;
@@ -47,8 +47,8 @@ impl Run<'_> {
     }
 }
 
-// The index built in process, uncommitted: the setup of a test of what reads it, without the commit and push the command's build
-// adds (feature 449 T167, FR-008; the command's build is `build_and_find_through_the_command_line`'s).
+// The index built in process, uncommitted: the setup of a test of what reads it, which the commit and push of the command's build would
+// only slow (`build_and_find_through_the_command_line` tests that build).
 fn built(w: &World) {
     let dir = w.store().dir;
     corpus(&dir, &w.root);
@@ -108,8 +108,7 @@ fn build_and_find_through_the_command_line() {
     );
 }
 
-// Argparse's refusals, the embedder's, and a file gone (split from the test above, feature 449 T167: the two parts on one archive took
-// 128 ms against FR-008's tenth of a second).
+// The refusals of a bad argument, the embedder's, and a file gone, apart from the test above so that each stays fast.
 #[test]
 fn build_and_find_refuse_as_argparse_did_and_name_what_failed() {
     let w = World::new("sem-cli-refused");
@@ -119,7 +118,7 @@ fn build_and_find_refuse_as_argparse_did_and_name_what_failed() {
         fail: false,
     };
     built(&w);
-    // refusals: argparse's, the embedder's, a file gone
+    // refusals: a bad argument's, the embedder's, a file gone
     for (args, code) in [
         (&["build", "--limit", "x"][..], 2),
         (&["build", "--nope"], 2),
@@ -198,8 +197,8 @@ fn search_through_the_command_line() {
     );
 }
 
-// A search over a built index, under a key and limits, and argparse's refusals (split from the test above, feature 449 T167: the three
-// parts on one archive took 158 ms against FR-008's tenth of a second, a third of it the measure pattern's one compile).
+// A search over a built index, under a key and limits, and the refusals of a bad argument, apart from the test above so that each stays
+// fast.
 #[test]
 fn a_search_over_a_built_index_through_the_command_line() {
     let w = World::new("sem-cli-built");
@@ -238,7 +237,7 @@ fn a_search_over_a_built_index_through_the_command_line() {
     }
 }
 
-// An embedder that fails, a page moved to its notes and a copy gone (split as above).
+// An embedder that fails, a page moved to its notes and a copy gone.
 #[test]
 fn a_search_whose_embedder_fails_or_whose_copy_is_gone() {
     let w = World::new("sem-cli-gone");

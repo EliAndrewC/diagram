@@ -1,5 +1,5 @@
-// 500 T87: a code fault an open task holds is settled by that task, never filed again - the first two conversions closed filed 500 T77
-// beside T65 and 500 T82 and T83 beside T68, their builders' own tasks, though the session had passed both in `filed`.
+// A code fault an open task holds is settled by that task, never filed again: a close-out would otherwise file a second task beside one the
+// conversion's builder, or the session, had filed for the same fault.
 
 use serde_json::{json, Value};
 
@@ -107,16 +107,16 @@ fn an_entry_of_filed_that_matches_nothing_is_named_in_the_run_s_line() {
     has(&result, "STOPPED at step 4 - no space left");
 }
 
-// The test kept on the real program (491 plan D4).
+// The test kept on the real program.
 mod e2e {
     use super::*;
     use l7r_gate_core::ci::fixtures::{put, scratch};
     use std::path::Path;
     use std::process::Command;
 
-    // The open tasks' own command, run as the script sends it. KEPT ON REAL `bash`: the command's own
-    // text is what it tests. Catches a task of the builder's report, of `filed` or found by the conversion left out, and a closed
-    // one, the conversion, its close-out or another conversion's task put in.
+    // The open tasks' own command, run as the script sends it on real `bash`: the command's own text is what it tests. Catches a task of the
+    // builder's report, of `filed` or found by the conversion left out, and a closed one, the conversion, its close-out or another
+    // conversion's task put in.
     #[test]
     fn the_open_tasks_are_the_report_s_the_session_s_and_those_the_conversion_found() {
         let d = scratch("close-out-held");

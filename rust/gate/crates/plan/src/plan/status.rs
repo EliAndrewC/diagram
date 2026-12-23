@@ -1,7 +1,6 @@
-// Which blocks of a plan a review still owes, and what a feature owes before a tick (feature 449 T066, from `plan_sections.py` and
-// `plan_gate.py`). A review of a plan keeps a verdict per block (feature 375 amendment 11, D60), and only a block added or changed
-// since its CLEAR verdict is owed: sixteen whole-plan reviews of 374 cost 13.7 million input tokens (observed 2026-10-13, method: the
-// review ledger), each re-judging every earlier decision because one edit outside a task's section staled the whole plan's verdict.
+// Which blocks of a plan a review still owes, and what a feature owes before a tick. A review of a plan keeps a verdict per block, and only
+// a block added or changed since its CLEAR verdict is owed: with one verdict for the whole plan, an edit anywhere would send every earlier
+// decision to be judged again.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -29,7 +28,7 @@ pub(super) fn text_of<'v>(value: &'v Value, key: &str) -> Option<&'v str> {
     value.get(key).and_then(Value::as_str)
 }
 
-// A value as Python's `str()` prints it for a digest lookup: a string as itself, a missing one as `None`.
+// The digest `entry` records, as text; None where it is missing or empty.
 fn sha_of(entry: &Value) -> Option<String> {
     entry
         .get("sha256")
@@ -64,8 +63,7 @@ pub(super) fn task_current(
         .is_some_and(|section| section_current(review, plan, task, section, history))
 }
 
-// [`task_current`] of `task`'s `section`, as [`task_sections`] cut it from `plan`: a caller judging many sections parses them once
-// (451 T466).
+// [`task_current`] of `task`'s `section`, as [`task_sections`] cut it from `plan`, so that a caller judging many sections parses them once.
 pub(super) fn section_current(
     review: &Value,
     plan: &str,
@@ -102,7 +100,8 @@ pub(super) fn section_current(
     typo_only(&was, &now) || typo_only(&repointed(&was, &now, task, &format!("{plan}{done}")), &now)
 }
 
-// `{key: {sha256, verdict}}` the record holds: its `blocks`, or, a record from before amendment 11, its one verdict on each block.
+// `{key: {sha256, verdict}}` the record holds: its `blocks`, or, for an older record that keeps the whole plan's text and one verdict on
+// it, that verdict on each block.
 pub(super) fn reviewed_blocks(review: &Value) -> Map<String, Value> {
     if let Some(have) = review.get("blocks").and_then(Value::as_object) {
         return have.clone();
@@ -149,9 +148,10 @@ fn inside(spans: &[(usize, usize)], at: usize) -> bool {
     spans.iter().any(|(lo, hi)| *lo <= at && at < *hi)
 }
 
-// (the blocks owed a review, the blocks BLOCKED): every block outside a task section with its own current verdict, judged against the
-// record's verdict at its digest, a typo-scale change aside. A recorded block plan.md no longer has is owed too, as `(removed) <key>`,
-// unless `plan-done.md` holds it.
+// (the blocks owed a review, the blocks BLOCKED): every block, judged against the record's verdict at its digest, a typo-scale change
+// aside, but those inside a section with its own current verdict (`ruled`), those of a section that owes no plan review
+// ([`super::checklist::unreviewed`]) and those that decide nothing. A recorded block plan.md no longer has can be owed too, as
+// `(removed) <key>` ([`removed_blocks`]).
 pub(super) fn block_status(
     review: &Value,
     plan: &str,
@@ -162,7 +162,7 @@ pub(super) fn block_status(
     block_status_of(review, plan, &task_sections(plan), ruled, history, done)
 }
 
-// [`block_status`] over `plan`'s `sections`, parsed once by its caller (451 T466).
+// [`block_status`] over `plan`'s `sections`, parsed once by its caller.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
 pub(super) fn block_status_of(
     review: &Value,
@@ -234,7 +234,7 @@ pub(super) fn block_status_of(
 }
 
 // The tasks whose own blocks are, every one, a block of the task's unfilled `make task-add` stub ([`super::template::stub_block`]):
-// sections nobody has written (451 T462). A bundle's heading is no task's stub, and one block written makes the whole section written.
+// sections nobody has written. A bundle's heading is no task's stub, and one block written makes the whole section written.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
 #[must_use]
 pub fn unwritten(plan: &str) -> BTreeSet<String> {
@@ -252,10 +252,8 @@ pub fn unwritten(plan: &str) -> BTreeSet<String> {
         .collect()
 }
 
-// `keys` without the blocks of an unwritten section ([`unwritten`]) but those of `kept`'s tasks. WHY (the round arbiter's process-fault
-// on `round:spec-fidelity|plan:451-time-retro-and-efficiency#T448@3`, 2026-11-27): T448's section, the template verbatim, was owed
-// in every `make plan-delta F=451` bundle, four reviewers ruled that it decided nothing, and those four rounds held every plan-delta
-// dispatch of the feature. A stub decides nothing until it is written; the tick of its own task still owes it (`kept`).
+// `keys` without the blocks of an unwritten section ([`unwritten`]) but those of `kept`'s tasks. A stub decides nothing until it is
+// written, so a reviewer handed one spends a round on nothing; the tick of its own task still owes it (`kept`).
 pub(super) fn written_only(keys: Vec<String>, plan: &str, kept: &BTreeSet<String>) -> Vec<String> {
     let blank = unwritten(plan);
     if blank.is_empty() {
@@ -269,10 +267,10 @@ pub(super) fn written_only(keys: Vec<String>, plan: &str, kept: &BTreeSet<String
         .collect()
 }
 
-// Each recorded block plan.md no longer has and the archive does not hold, as `(removed) <key>`: an archived block is judged as a live
-// one is (feature 385 T65), and a re-dated heading is the same block (feature 444 T20, D4). The unfilled stub of a task
-// closed withdrawn or built inside another's is owed here and excused by the scope, [`in_scope`] (451 T359).
-// A stub removed beside its task's written section is owed by nobody ([`stubs`], 489 T90).
+// Each recorded block plan.md no longer has and the archive does not hold, as `(removed) <key>`: an archived block is judged as a live one
+// is, and a block whose heading alone was re-dated is the same block. The unfilled stub of a task closed withdrawn or built inside
+// another's is owed here and excused by the scope, [`in_scope`]. A stub removed beside its task's written section is owed by nobody
+// ([`stubs`]).
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
 fn removed_blocks(
     have: &Map<String, Value>,
@@ -329,9 +327,8 @@ fn removed_blocks(
     owed
 }
 
-// Every task whose section carries its own current verdict, each judged on its section of `sections`, `plan`'s parsed once. WHY
-// (451 T466): each task's judgment parsed every section again to find its own, about 1.8 s a whole-plan judgment over a 1 MB plan.md
-// of some 300 sections, measured 2026-11-27 (an Instant trace of `l7r-gate tick --land-check` over a scratch clone of diagram-backlog).
+// Every task whose section carries its own current verdict, each judged on its section of `sections`, which the caller parsed once: parsing
+// them again for each task took about 1.8 s a judgment on a 1 MB plan.md of some 300 sections.
 pub(super) fn ruled_tasks(
     review: &Value,
     plan: &str,
@@ -355,23 +352,20 @@ pub(super) fn judge(
     judge_in(plan, review_text, history, done, None)
 }
 
-// [`owed`] for a tick of `asked` alone (feature 451 T84): the blocks outside every task's section, and the sections of `asked` and of
-// the tasks ticked before it ([`scope_of`]).
+// [`owed`] for a tick of `asked` alone: the sections of `asked` and what they cite ([`cited_scope`]).
 pub(super) fn owed_for(spec_dir: &Path, asked: &[&str]) -> Option<(&'static str, String)> {
     held_for(spec_dir, asked).map(|(rule, reason, _)| (rule, reason))
 }
 
-// [`owed_for`] with the blocks the judgment listed ([`judge_held`]), which an honored escape's record carries (feature 451 T262).
+// [`owed_for`] with the blocks the judgment listed ([`judge_held`]), which an honored escape's record carries.
 pub(super) fn held_for(spec_dir: &Path, asked: &[&str]) -> Option<Held> {
     held_in(spec_dir, asked, None)
 }
 
-// The part of a tick's plan judgment that no task changes - the plan, its review record and plan-done.md read and judged
-// ([`Base`]) - kept for every tick asked through it (451 T464). WHY: the first pass of a landing (`tick::checks` in the task
-// crate) judged the whole plan again for each of its tasks, about 2.4 s a task over a 1 MB plan.md of 675 blocks: 92 s of the 06:43Z
-// batch's 35 tasks, measured 2026-11-27 (an Instant trace per call over a scratch clone of diagram-backlog). One is made for one
-// `checks` call, which writes nothing the judgment reads, and dropped with it; a tick that writes (the tick itself, its archive)
-// asks without one, so a judgment never outlives the files it read.
+// The part of a tick's plan judgment that no task changes - the plan, its review record and plan-done.md read and judged ([`Base`]) - kept
+// for every tick asked through it. WHY: a landing's first pass (`tick::checks` in the `task_tick` crate) asks once for each of its tasks,
+// and judging a 1 MB plan.md took about 2.4 s each time. One is made for one `checks` call, which writes nothing the judgment reads, and
+// dropped with it; a tick that writes (the tick itself, its archive) asks without one, so a judgment never outlives the files it read.
 #[derive(Default)]
 pub struct Shared(std::cell::OnceCell<Base>);
 
@@ -381,8 +375,8 @@ pub(super) fn held_in(spec_dir: &Path, asked: &[&str], shared: Option<&Shared>) 
 }
 
 // [`held_in`]'s answer, a tick's scope ([`cited_scope`]), and - `unasked` true and it holding nothing - the blocks the wider scope
-// of 451 T84 ([`scope_of`]: every ticked task's section, every block outside a task's section) still owes, which the tick names and
-// leaves to `make plan-delta` (477 T311).
+// ([`scope_of`]: every ticked task's section, every block outside a task's section) still owes, which the tick names and leaves to
+// `make plan-delta`.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_scope`
 pub(super) fn tick_held(
@@ -402,7 +396,7 @@ pub(super) fn tick_held(
         &owned
     };
     let tasks = l7r_records::features::tasks::joined(
-        // read whole, a rolled-over tasks.md's parts too (477 T330)
+        // read whole, a rolled-over tasks.md's parts too
         &super::once::tasks(spec_dir),
         &l7r_records::features::tasks::done_text(spec_dir).unwrap_or_default(),
     );
@@ -427,8 +421,8 @@ pub(super) fn tick_held(
     (held, rest)
 }
 
-// What [`in_scope`] reads of a plan and its record whatever the scope (451 T464): the recorded blocks, each task section's place and
-// whether it is its task's own (its first heading opens with the id) or a heading that only names it, and each block's offset.
+// What [`in_scope`] reads of a plan and its record whatever the scope: the recorded blocks, each task section's place and whether it is its
+// task's own (its first heading opens with the id) or a heading that only names it, and each block's offset.
 pub(super) struct Layout {
     have: Map<String, Value>,
     spans: Vec<(String, bool, (usize, usize))>,
@@ -454,14 +448,14 @@ impl Layout {
     }
 }
 
-// The keys a judgment `scope` answers for (feature 451 T84, D60's blocks read per task): a block outside every task's section always;
-// a block of a task's section only where `scope` holds the task; a `(removed)` block of a task's own (its heading opens with the id,
-// a filled template's old heading among them) only where `scope` holds the task and its section carries no CLEAR task verdict, which
-// answers for every block it had - and never where the task was withdrawn and the block was a block of its unfilled stub (451 T359,
-// `template::stub_block`; its earlier text unread, it is owed). WHY: measured 2026-11-21 (feature 451's 16 landings of 2026-11-20/21, each replayed on its tick's
-// tree): 14 were refused on the whole feature, 6 of them on other open tasks' sections or a filled template's old heading alone - an
-// open task's section is reviewed when its own task is decided (feature 375 FR-003a), not before another task's tick. A heading that
-// only names a task makes it the owner of no block inside another task's own section (451 T180).
+// The keys of `keys` that a judgment of the scope `held` answers for:
+// - a block outside every task's section, where `held.outside` names it or is None;
+// - a block of a task's section, only where the scope holds the task: an open task's section is reviewed when its own task is decided, not
+// before another task's tick;
+// - a `(removed)` block of a task's own (its heading opens with the id), only where the scope holds the task and its section carries no
+// CLEAR task verdict, which answers for every block it had - and never where the task was withdrawn and the block was a block of its
+// unfilled stub (its earlier text unread, it is owed).
+// A heading that only names a task makes it the owner of no block inside another task's own section.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_scope`
 fn in_scope(
@@ -495,20 +489,21 @@ fn in_scope(
             if let Some(gone) = key.strip_prefix(REMOVED) {
                 let title = heading_text(gone);
                 let own = leading_tasks(&title);
-                // a withdrawn task's removed block that was its unfilled stub: nothing decided, nothing owed (451 T359). The box's
-                // form alone exempts nothing (D15b): a filled block removed beside a hand-written `Withdrawn` box is a decision
+                // a withdrawn task's removed block that was its unfilled stub: nothing decided, nothing owed. The box's form alone exempts
+                // nothing: a filled block removed beside a hand-written `Withdrawn` box is a decision
                 let owes = |t: &&str| {
                     let stub = held.withdrawn.contains(*t) && stub_of(gone, t);
                     scope.contains(*t) && !cleared(t) && !stub
                 };
-                // a removed block outside every task's section: a tick's scope never holds it (477 T311), what it cites being read
-                // from the live plan; a push's where the push removes it (477 T317)
+                // a removed block outside every task's section: a tick's scope never holds it, what the tick cites being read from the live
+                // plan; a push's does where the push removes it
                 let shared = held.outside.as_ref().is_none_or(|keys| keys.contains(gone));
                 return (own.is_empty() && shared) || own.iter().any(owes);
             }
-            // a block inside no task's section always; inside several (a bundle's, 451 T141) where `scope` holds any of them; inside a
-            // task's own section, never for a task a heading there only names (451 T180: 449 T377's heading names T351, whose section
-            // the tick archived, so T351's "section" was T377's heading and every later tick of the landing was refused on it)
+            // a block inside no task's section where the scope answers for it; inside several (a bundle's) where `scope` holds any of them;
+            // inside a task's own section, never for a task a heading there only names: once that task's own section is archived, the
+            // heading that names it is all plan.md holds under its id, and every later tick answering for it would be refused on a section
+            // that is not its own
             offsets.get(key).is_none_or(|at| {
                 let owners: Vec<&(String, bool, (usize, usize))> = spans
                     .iter()
@@ -525,8 +520,8 @@ fn in_scope(
         .collect()
 }
 
-// Whether block `key` is one of the own blocks of a task of `tasks` (485 T04): inside its own section (its heading opens with the
-// id), or a removed block whose heading opened with it.
+// Whether block `key` is one of the own blocks of a task of `tasks`: inside its own section (its heading opens with the id), or a removed
+// block whose heading opened with it.
 fn procedure_block(key: &str, layout: &Layout, tasks: &BTreeMap<String, String>) -> bool {
     if let Some(gone) = key.strip_prefix(REMOVED) {
         return leading_tasks(&heading_text(gone))
@@ -541,14 +536,12 @@ fn procedure_block(key: &str, layout: &Layout, tasks: &BTreeMap<String, String>)
     })
 }
 
-// The blocks `make plan-delta` owes a review (FR-043): the whole plan's owed and BLOCKED keys, but an unwritten section's, read through
-// [`in_scope`] with every task in scope - so a `(removed)` block a task's CLEAR verdict answers for is owed there exactly as a tick
-// owes it. WHY (451 T487, 2026-11-27): the two readers asked different questions of one record - plan-delta owed `(removed) ### T475
-// (<why: ...>)`, T475's removed stub heading, which no tick held (T475's CLEAR task verdict answers for it), and a reviewer spent the
-// round bb51ce5d2c on it. ONE READER (477 T388): it reads the plan, its record and plan-done.md through the tick's own [`read_base`]
-// and [`owed_in`], a missing or unparsed record read as empty (a first review owes every block). WHY: 483 T17's tick was refused on
-// `### T17, ### T17 Approach` (2026-12-12) while plan-delta owed nothing, and a whole-plan record (`plan_sha256`, ten features'
-// records) owed plan-delta every block a tick held CLEAR - two readers of one record, each step of the judgment written twice.
+// The blocks `make plan-delta` owes a review: the whole plan's owed and BLOCKED keys, but an unwritten section's, read through [`in_scope`]
+// with every task in scope.
+//
+// ONE READER: it reads the plan, its record and plan-done.md through the tick's own [`read_base`] and [`owed_in`], a missing or unparsed
+// record read as empty (a first review owes every block). Two readers of one record would come to disagree: a tick refused on a block
+// plan-delta never bundles, or a reviewer sent a block no tick asks for.
 pub(super) fn delta_keys(spec_dir: &Path, history: &History) -> Vec<String> {
     let base = read_base(spec_dir, history, true);
     let Base::Judged {
@@ -572,8 +565,8 @@ pub(super) fn delta_keys(spec_dir: &Path, history: &History) -> Vec<String> {
             .tasks
             .extend(leading_tasks(&title).into_iter().map(str::to_owned));
     }
-    // a section still the `make task-add` template rides in no bundle (451 T462): no reviewer judges it, no round is counted for it;
-    // nor does a task whose procedure replaces the plan review (485 T04, plan D5): its close-out record stands for it
+    // a section still the `make task-add` template rides in no bundle: no reviewer judges it, no round is counted for it; nor does a task
+    // whose procedure replaces the plan review: its close-out record stands for it
     every.procedures = super::procedure::replacing_in(spec_dir);
     let (mut keys, blocked) = owed_in(&base, Some(history), Some(&every), &BTreeSet::new());
     for key in blocked {
@@ -584,9 +577,9 @@ pub(super) fn delta_keys(spec_dir: &Path, history: &History) -> Vec<String> {
     keys
 }
 
-// [`base`] of `spec_dir`'s whole plan, review record and plan-done.md, each read through [`super::once`] (the tick's and
-// plan-delta's one read, 477 T388); `delta`, plan-delta's read, takes a missing or unparsed record as `{}`, as `make plan-delta` bundles a
-// first review where a tick is held for it, and reads staging's verdicts at the plan's digests as its own (477 T425, [`staged`]).
+// [`base`] of `spec_dir`'s whole plan, review record and plan-done.md, each read through [`super::once`]: the tick's and plan-delta's one
+// read. `delta`, plan-delta's read, takes a missing or unparsed record as `{}`, as `make plan-delta` bundles a first review where a tick is
+// held for it, and reads staging's verdicts at the plan's digests as its own ([`staged`]).
 fn read_base(spec_dir: &Path, history: &History, delta: bool) -> Base {
     let plan = super::once::plan_bytes(spec_dir);
     let mut review = super::once::read(&spec_dir.join(RECORD));
@@ -615,8 +608,9 @@ pub(super) fn judge_in(
 }
 
 // (rule, reason, the blocks the judgment listed): every key owed a review under `plan-review-stale`, every BLOCKED key under
-// `plan-review-blocked`, none where the plan or its record is missing. The reason shows five keys cut to 60 characters; these are
-// all of them, whole, for the record of an honored escape (feature 451 T262).
+// `plan-review-blocked`, each task short of its close-out under `procedure-close-owed`, none where the plan or its record is missing. A
+// stale reason shows five keys cut to 60 characters and a BLOCKED one names none; these are all of them, whole, for the record of an
+// honored escape.
 pub(super) type Held = (&'static str, String, Vec<String>);
 
 // [`judge_in`] with the blocks it listed.
@@ -637,7 +631,7 @@ pub(super) enum Base {
     Judged {
         review: Value,
         text: String,
-        // the plan's task sections, parsed once for the judgment and its scoped asks (451 T466)
+        // the plan's task sections, parsed once for the judgment and its scoped asks
         sections: BTreeMap<String, String>,
         owed: Vec<String>,
         blocked: Vec<String>,
@@ -704,11 +698,11 @@ fn finish(base: &Base, history: Option<&History>, scope: Option<&Scope>) -> Opti
         Base::Missing(held) => return Some(held.clone()),
         Base::Judged { review, text, .. } => (review, text.as_str()),
     };
-    // an unwritten section is owed by no judgment but its own task's (451 T462): judged per scope, so after the shared base (451 T464)
+    // an unwritten section is owed by no judgment but its own task's, so it is judged here, by the scope, and not in the shared base
     let kept = scope.map_or_else(BTreeSet::new, |s| s.tasks.clone());
     let (owed_keys, blocked) = owed_in(base, history, scope, &kept);
-    // A TASK WHOSE PROCEDURE REPLACES THE PLAN REVIEW (485 T04, plan D5) is judged on its close-out record alone ([`owed_in`] owes
-    // none of its own blocks): a scoped task, unwithdrawn, with no close-out row is held for it
+    // A TASK WHOSE PROCEDURE REPLACES THE PLAN REVIEW is judged on its close-out record alone ([`owed_in`] owes none of its own blocks): a
+    // scoped task, unwithdrawn, with no close-out row is held for it
     if let Some(scope) = scope {
         let open: Vec<(&String, &String)> = scope
             .procedures
@@ -759,9 +753,9 @@ fn finish(base: &Base, history: Option<&History>, scope: Option<&Scope>) -> Opti
     None
 }
 
-// The keys a judged [`Base`] owes and holds BLOCKED, read only as far as `scope` reaches ([`in_scope`]; None, every block), an
-// unwritten section's dropped but `kept`'s tasks' ([`written_only`]): the one reading of what is owed that a tick, a push and `make
-// plan-delta` share (477 T388). A [`Base::Missing`] owes no key: its answer is the base's own.
+// The keys a judged [`Base`] owes and holds BLOCKED, read only as far as `scope` reaches ([`in_scope`]; None, every block), an unwritten
+// section's dropped but `kept`'s tasks' ([`written_only`]): the one reading of what is owed that a tick, a push and `make plan-delta`
+// share. A [`Base::Missing`] owes no key: its answer is the base's own.
 fn owed_in(
     base: &Base,
     history: Option<&History>,
@@ -786,8 +780,8 @@ fn owed_in(
             let layout = layout.get_or_init(|| Layout::of(review, text, sections));
             keys.0 = in_scope(keys.0, review, layout, scope, history);
             keys.1 = in_scope(keys.1, review, layout, scope, history);
-            // a task whose procedure replaces the plan review owes none of its own blocks (485 T04, plan D5): a CLEAR verdict on them
-            // stands for nothing, its close-out record for the review
+            // a task whose procedure replaces the plan review owes none of its own blocks, whatever verdict they carry: its close-out
+            // record stands for the review
             if !scope.procedures.tasks.is_empty() {
                 let theirs = |k: &String| !procedure_block(k, layout, &scope.procedures.tasks);
                 keys.0.retain(theirs);
@@ -798,10 +792,9 @@ fn owed_in(
     keys
 }
 
-// What a judgment held on `owed` says: the blocks changed since their review, which `make plan-delta` bundles, and apart from them
-// the blocks of a section still the unfilled stub, which it never bundles (451 T462) - those are its own task's to write, or to
-// close built inside another task's section (451 T307). WHY (477 T388): 483 T17's tick (2026-12-12) was told its two stub blocks
-// "changed" and that plan-delta builds their review, while plan-delta owed nothing.
+// What a judgment held on `owed` says: the blocks changed since their review, which `make plan-delta` bundles, and apart from them the
+// blocks of a section still the unfilled stub, which it never bundles - those are its own task's to write, or to close built inside another
+// task's section. Named together, a stub would be called "changed" and its builder sent to a plan-delta that owes nothing.
 fn stale_reason(owed: &[String], text: &str) -> String {
     let blank = unwritten(text);
     let stub_of = |k: &String| match leading_tasks(&heading_text(k))[..] {
@@ -854,7 +847,7 @@ pub(super) fn owed(spec_dir: &Path) -> Option<(&'static str, String)> {
     )
 }
 
-// How many whole-plan judgments ([`Base`]) this thread has made, for the tests (451 T464).
+// How many whole-plan judgments ([`Base`]) this thread has made, for the tests.
 #[cfg(test)]
 pub(super) fn judged() -> usize {
     JUDGED.with(std::cell::Cell::get)
@@ -865,7 +858,7 @@ thread_local! {
     static JUDGED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-// Every block of the section carries a CLEAR verdict at its digest, or at a text it differs from by a typo only (405 T81, D57).
+// Every block of the section carries a CLEAR verdict at its digest, or at a text it differs from by a typo only.
 pub(super) fn section_clear(review: &Value, section: &str, history: Option<&History>) -> bool {
     let have = reviewed_blocks(review);
     let empty = json!({});

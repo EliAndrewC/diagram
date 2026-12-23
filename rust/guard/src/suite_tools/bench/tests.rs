@@ -1,5 +1,6 @@
-// The bench, proven to fire: the prefilter, the four-way classification, the diff in both directions, and a baseline at a ref. The British forms are SPLIT so the house-style
-// guard cannot correct these cases as they are written (it did, the first time, and three of them then tested the American spelling they were meant to avoid).
+// The bench, proven to fire: the prefilter, the four-way classification, the diff in both directions, and a baseline at a ref. The
+// British forms are SPLIT so that the house-style guard cannot correct these cases as they are written, which would leave them testing
+// the American spelling they are meant to avoid.
 
 use std::time::SystemTime;
 

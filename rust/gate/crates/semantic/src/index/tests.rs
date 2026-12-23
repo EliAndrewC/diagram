@@ -1,5 +1,5 @@
-// The index built, searched and committed (feature 449 T138), on a world laid out as the real one: the record's fixture pages, the
-// archive's working copy cloned from a local bare remote.
+// The index built, searched and committed, on a world laid out as the real one: the record's fixture pages, the archive's working copy
+// cloned from a local bare remote.
 
 use std::path::Path;
 

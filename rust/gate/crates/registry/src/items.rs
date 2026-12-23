@@ -1,18 +1,19 @@
-// A pop-up's Guesses bullets filled from the record's item tags (feature 451 T187; the GM 2026-11-23, request.md "the convergence
-// talk": *"Shouldn't attested versus guess be something that cascades mechanically rather than requiring a review, though?"*).
+// A modal's Guesses bullets filled from the record's item tags, so that what is attested and what is a guess is said once, on the research
+// page, and the modal follows without a review.
 //
-// A Guesses bullet may be a REFERENCE, `- {NNNN#<id>}` (a knob condition before it as on any bullet), naming an item tagged on question
-// NNNN's research or drawing page (`l7r_gate_research::record::items`). At build ([`resolve`], which every reader of a kind's modal
-// goes through: `about::feature` and `choices::modal`) it becomes the tag's own bullet while the tag says GUESS, and is dropped while it
-// says anything else. So a relabel is one edit on the page: the pop-up's file is unchanged and owes nothing, and its Guesses tab follows.
+// A Guesses bullet may be a reference, `- {NNNN#<id>}` (a knob condition before it as on any bullet), to an item tagged on question NNNN's
+// research or drawing page (`l7r_gate_research::record::items`). [`resolve`], which every reader of a built modal goes through
+// (`about::feature` and `choices::modal`), puts the tag's own bullet in its place while the tag says GUESS or UNRESEARCHED, and drops it
+// while the tag says anything else. So relabeling an item is one edit, on the page: the modal's file is unchanged and its Guesses tab
+// follows.
 //
-// A reference's NNNN is the item's HOME, not a bond (451 T200, the gap audit's item 12b): an item moved to another question's page is
-// found there while exactly one other question tags its id, so moving a tagged item breaks no pop-up; two such questions make it
-// ambiguous, refused naming both. Every page read for a reference is told to the building maps' generation cache ([`take_read`], drained by
-// `l7r_mode_a::reads::take`, 451 T200 item 12d), so a relabel regenerates a cached sheet whose Guesses it fills.
+// NNNN is where the item is expected, not a bond: an item moved to another question's page is still found while exactly one other question
+// tags its id, so moving it breaks no modal. Where two do, the reference is refused, naming both. The home question's pages, and the page a
+// moved item is found on, are told to the building maps' generation cache ([`take_read`], drained by `l7r_mode_a::reads::take`), so that a
+// cached sheet is drawn again after a relabel.
 //
-// [`restated`] is the check that keeps the About honest beside it: a GUESS-tagged item of a page the pop-up cites, its bullet's head
-// (the words before the first `: `) appearing in an About sentence that does not call it a guess, states a guess as a fact.
+// [`restated`] keeps the About tab honest beside it. Where a page the modal cites tags an item as a guess, and an About sentence holds the
+// head of that guess's bullet (its words before the first `: `) without calling it a guess, the About states a guess as a fact.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
@@ -34,10 +35,11 @@ static PAGE: LazyLock<Regex> =
     LazyLock::new(|| py(r"research/questions/(\d{4})-[a-z0-9-]+?(?:\.drawing)?\.html"));
 static SENTENCE: LazyLock<Regex> = LazyLock::new(|| py(r"(?<=[.!?])\s+"));
 
-// The question pages a reference read, since the last [`take_read`]: the building-map page writer's reads for the generation cache.
+// The question pages that settled a reference since the last [`take_read`] - its home question's, and the page a moved item was found on -
+// for the building maps' generation cache.
 static READ: LazyLock<Mutex<BTreeSet<PathBuf>>> = LazyLock::new(|| Mutex::new(BTreeSet::new()));
 
-// Every question page a reference read since the last call, the log emptied (`l7r_mode_a::reads::take` drains it into its own).
+// The question pages noted since the last call, the log emptied.
 #[must_use]
 pub fn take_read() -> Vec<PathBuf> {
     std::mem::take(&mut *READ.lock().unwrap_or_else(PoisonError::into_inner))
@@ -48,10 +50,11 @@ pub fn take_read() -> Vec<PathBuf> {
 // A question's research and drawing pages, read once per question.
 #[derive(Default)]
 pub struct Pages {
-    // the record's research and drawing pages in name order, listed once (502 T88: a listing of some 1,900 names a question asked)
+    // the record's research and drawing pages in name order, listed once because the folder is large
     names: Option<Vec<PathBuf>>,
     read: HashMap<String, Vec<Item>>,
-    // every other question's tags, by number, read once and only where a reference missed its home
+    // every question's tags, by number, read once and only when first needed: for a reference that missed its home, or for
+    // [`Pages::tagging`]
     all: Option<BTreeMap<String, Vec<(PathBuf, Item)>>>,
 }
 
@@ -153,7 +156,7 @@ impl Pages {
         out
     }
 
-    // The item `{number#id}` names: on its home question's pages, else on the one other question whose pages tag `id` (451 T200).
+    // The item `{number#id}` names: on its home question's pages, else on the one other question whose pages tag `id`.
     //
     // # Errors
     // No question tags `id`, or several besides its home do: the message's tail, after the reference.
@@ -187,10 +190,10 @@ impl Pages {
     }
 }
 
-// The kind's class with each reference bullet filled from its tag, or dropped while the tag is no GUESS or UNRESEARCHED.
+// The kind's class with each reference bullet filled from its tag, or dropped while the tag is neither GUESS nor UNRESEARCHED.
 //
 // # Errors
-// A reference naming an item no page of its question tags.
+// A reference that [`Pages::locate`] cannot settle, or one to a guess whose tag carries no bullet.
 pub fn resolve(tree: &Path, fc: FeatureClass) -> Result<FeatureClass> {
     resolve_in(&mut Pages::default(), tree, fc)
 }
@@ -205,11 +208,11 @@ pub(crate) fn resolve_in(
     Ok(fc)
 }
 
-// Guesses bullets (each without its `- `) with each reference filled from its tag, or dropped while the tag is no GUESS: what
-// [`resolve`] does to a kind's, and what a modal check's bundle shows its agent (`l7r_gate_bundle`'s modal bundle).
+// Guesses bullets (each without its `- `) with each reference filled from its tag, or dropped while the tag is neither GUESS nor
+// UNRESEARCHED: what [`resolve`] does to a kind's, and what a modal check's bundle shows its agent (`l7r_gate_bundle`'s modal bundle).
 //
 // # Errors
-// A reference naming an item no page of its question tags.
+// A reference that [`Pages::locate`] cannot settle, or one to a guess whose tag carries no bullet.
 pub fn bullets(tree: &Path, key: &str, guesses: Vec<String>) -> Result<Vec<String>> {
     bullets_in(&mut Pages::default(), tree, key, guesses)
 }
@@ -235,8 +238,7 @@ fn bullets_in(
             )
         })?;
         if GUESSED.contains(&item.label.as_str()) {
-            // the bullet is owed from the first reference (451 T192): an unreferenced GUESS tag may carry none; an UNRESEARCHED tag is
-            // a guess to the reader as well (451 T236)
+            // a guess's tag owes its bullet only once a modal refers to it, so one that has none is refused here
             if item.guess.trim().is_empty() {
                 return Err(Error::new(
                     "ValueError",
@@ -266,7 +268,8 @@ fn head(guess: &str) -> String {
     h.strip_prefix("that ").unwrap_or(&h).to_owned()
 }
 
-// Every About sentence of the kind that states a GUESS-tagged item of a page it cites without calling it a guess.
+// Every About sentence of the kind that states an item tagged GUESS or UNRESEARCHED, on a page it cites, without calling it a guess. A
+// bullet's head of fewer than three words is passed over, as too short to match.
 #[must_use]
 pub fn restated(tree: &Path, fc: &FeatureClass, pages: &mut Pages) -> Vec<String> {
     let mut numbers: Vec<String> = PAGE
