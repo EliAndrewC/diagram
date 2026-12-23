@@ -1,4 +1,5 @@
-// The landing cohort, the seeds' standing and the seed report, on real repositories.
+// The landing cohort, the seeds' standing and the seed report, on real repositories. Some tests here are parts of one story, kept
+// apart because each test must end within a tenth of a second and every git question takes part of it.
 
 use std::path::Path;
 
@@ -13,12 +14,13 @@ use super::{int, rust_landing, text, truthy};
 use crate::ci::fixtures::{commit, git, put};
 use crate::fixture::{built, short};
 
-// `ci`'s `repo`, built in two git processes: one engine file, `origin/main` at it.
+// A repository of one engine file, with `origin/main` at it.
 fn bare(tag: &str) -> TempDir {
     built(tag, &[&[("pool/m.json", "x = 1\n")]], 0).0
 }
 
-// main's engine at the first return; a `work` commit changes it at the second.
+// A repository whose `origin/main` holds one engine and whose HEAD changes it, the port switch at `port`; and the short ids of the
+// two commits.
 fn work(tag: &str, port: Option<&str>) -> (TempDir, String, String) {
     let switches = port.map(|p| json!({"port": {"state": p}}).to_string());
     let mut commits: Vec<&[(&str, &str)]> = vec![&[("pool/m.json", "x = 1\n")]];
@@ -92,7 +94,7 @@ fn which_records_count() {
     assert!(rate_line(&fixed_only).contains("after the push"));
 }
 
-// Split from the test below (feature 449 T167, FR-008's tenth of a second): no landing record, and main's record ending the baseline owed.
+// With no landing record the landing is refused, and a record on main's engine ends the baseline owed.
 #[test]
 fn a_landing_with_no_record_is_refused_and_main_s_record_is_its_baseline() {
     let (root, base, _) = work("regress-none", Some("integrated"));
@@ -142,8 +144,7 @@ fn a_missing_cohort_names_the_pool_maps_the_gate_regenerated() {
     assert!(check(&r).0[0].contains("uncommitted pool maps (pool/hamlets/x/x.json)"));
 }
 
-// A pair is counter-only where every engine file it modifies is the same bytes (a mode change, below); a `.py` file equal but for its
-// counter blocks was too, asked of `codeid.py`, until feature 449 T247 deleted it with the last `.py` file.
+// A pair is counter-only where every engine file it modifies is the same bytes, as after a change of mode alone (below).
 #[test]
 fn counter_only_needs_every_engine_file_a_modification_of_the_same_bytes() {
     let (root, base, _) = work("counters", Some("integrated"));
@@ -181,8 +182,8 @@ fn the_rust_stage_gate_holds_every_engine_landing_and_the_port_switch_reads_it_a
         .starts_with("no Rust stage gate record"));
 }
 
-// Split from the test above (feature 449 T167, FR-008's tenth of a second: the three parts together took 117 ms, each answer reading
-// the work tree's engine key): a record of the engine's failing seeds refuses the landing, a rate at the port switch's `integrated`.
+// A record of the engine's failing seeds refuses the landing. The cohort's own refusals are notes here, a rate, because the landing
+// changes a Rust stage.
 #[test]
 fn a_failing_rust_stage_record_refuses_the_landing_and_is_read_as_a_rate() {
     let (root, _, _) = work("rust-failing", Some("integrated"));
@@ -214,8 +215,8 @@ fn a_failing_rust_stage_record_refuses_the_landing_and_is_read_as_a_rate() {
     assert_eq!(cli(&["rust-owed".to_owned()], &root).code, 0);
 }
 
-// Split from the test above (feature 449 T167, FR-008's tenth of a second): the same failing record, read at the port switch's
-// `rust-only` as a rate, and a passing record on the same engine ending the refusal.
+// The same failing record is a note and refuses nothing at the port switch's `rust-only`, and a passing record on the same engine
+// ends the refusal.
 #[test]
 fn at_rust_only_a_failing_rust_stage_record_is_a_rate_and_a_passing_one_ends_the_refusal() {
     let (root, _, _) = work("rust-only", Some("integrated"));
@@ -278,8 +279,7 @@ fn say(root: &Path, words: &[&str]) -> crate::Reply {
     cli(&owned, root)
 }
 
-// Split in five (feature 449 T167, FR-008's tenth of a second: the seventeen answers together took 179 ms): the check with no record
-// here, then with the records, the seed and key verbs, the rest, and a repository with nothing past main.
+// The check with no record here; the tests after this one ask the check with records and the other verbs.
 #[test]
 fn the_command_line_answers_every_verb() {
     let (root, _, _) = work("cli", Some("integrated"));
@@ -321,8 +321,7 @@ fn the_command_line_answers_the_switch_and_gate_verbs() {
     assert_eq!(say(&root, &["names-fit", "two knots here"]).code, 0);
 }
 
-// Split from the test above (feature 449 T167, FR-008's tenth of a second): a repository whose `origin/main` is its HEAD has no delta
-// that is counter-only.
+// A repository whose `origin/main` is its HEAD has no delta that is counter-only.
 #[test]
 fn the_command_line_finds_no_counter_only_delta_with_none_past_main() {
     let root = bare("nobase-cli");
@@ -476,7 +475,6 @@ fn a_cohort_with_a_newly_failing_seed_prints_what_is_owed_only_when_a_task_is_in
     assert!(got.stdout.contains("seed 5 NEWLY FAILING"));
 }
 
-// Split from the test above (feature 449 T167, FR-008's tenth of a second): a repository with no cohort record prints nothing owed.
 #[test]
 fn a_repository_with_no_cohort_prints_nothing_owed() {
     let root = bare("owed-none");
@@ -728,8 +726,7 @@ fn a_mode_change_alone_is_counter_only() {
     assert!(Repo::new(&root).counter_only(&before, "HEAD"));
 }
 
-// The landing's engine paths, the list `codeid.ENGINE` held path for path until feature 449 T247 deleted `codeid.py` (feature 449 T121:
-// the Rust land reads this one regex).
+// The paths the landing counts as engine code, and near misses that it does not.
 #[test]
 fn the_landing_engine_is_the_old_codeid_list() {
     use super::is_landing_engine;

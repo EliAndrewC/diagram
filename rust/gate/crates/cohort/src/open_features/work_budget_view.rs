@@ -1,9 +1,6 @@
-// The work budget's standing record, in view (feature 443 T04, FR-007, plan D8), under feature 444's row of the report: the whole roll's
-// line of `docs/generated/work-budget.md`, every stage's status, and the stages whose counted operations at 40 households moved between the two
-// newest runs in `docs/records/work-budget/`.
-//
-// Ported from `scripts/measure/work_budget_view.py` by feature 449 T118 because the report it prints in is ported here; the Rust land
-// prints it too (`l7r-gate land`, T121, `ask:449-T83-scope`), one implementation for both, the `.py` deleted with `land.py`.
+// The work budget's standing record as the report of features shows it: the whole roll's line of `docs/generated/work-budget.md`,
+// every stage's status, and the stages whose counted operations at 40 households moved between the two newest runs in
+// `docs/records/work-budget/`. `l7r-gate land` prints it too.
 
 use std::path::Path;
 
@@ -17,14 +14,14 @@ const RECORD: &str = "docs/generated/work-budget.md";
 const RUNS: &str = "docs/records/work-budget";
 const ROLL: &str = "| **the whole roll** |";
 
-// A file read as `read_text(encoding="utf-8")`: strict, every `\r\n` and `\r` a `\n`.
+// A file read strictly as UTF-8, every `\r\n` and `\r` a `\n`.
 fn read_utf8(path: &Path) -> Result<String, String> {
     let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let text = String::from_utf8(bytes).map_err(|e| format!("UnicodeDecodeError: {e}"))?;
     Ok(text.replace("\r\n", "\n").replace('\r', "\n"))
 }
 
-// A table row's cells: `line.strip().strip("|").split("|")`, each stripped.
+// A table row's cells, each stripped.
 fn cells(line: &str) -> Vec<String> {
     strip(line)
         .trim_matches('|')
@@ -74,7 +71,7 @@ fn ops40(run: &Value) -> Result<Vec<(String, Value)>, String> {
     Ok(out)
 }
 
-// `f"{x:,.0f}"`: the number rounded half to even, its thousands grouped.
+// The number rounded half to even, its thousands grouped with commas.
 fn grouped(v: &Value) -> Result<String, String> {
     let x = match v {
         Value::Number(n) => n.as_f64().unwrap_or_default(),
@@ -99,7 +96,7 @@ fn grouped(v: &Value) -> Result<String, String> {
     Ok(format!("{sign}{out}"))
 }
 
-// Python's `!=` between two numbers of a run (`1 == 1.0`), or two absent ones.
+// Whether two figures of a run differ. Numbers are compared by value, so that `1` and `1.0` are the same.
 fn differ(a: Option<&Value>, b: Option<&Value>) -> bool {
     match (a, b) {
         (Some(Value::Number(x)), Some(Value::Number(y))) => x.as_f64() != y.as_f64(),
@@ -154,7 +151,7 @@ fn moved(root: &Path) -> Result<Vec<String>, String> {
 // The record's summary, or one line saying there is none yet.
 //
 // # Errors
-// A record or run the Python raised on.
+// A record or run that cannot be read, or that lacks the shape its writer gives it.
 pub fn lines(root: &Path) -> Result<Vec<String>, String> {
     let path = root.join(RECORD);
     if !path.is_file() {
