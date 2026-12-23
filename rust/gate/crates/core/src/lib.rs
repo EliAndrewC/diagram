@@ -37,11 +37,21 @@ pub use l7r_records::features::spec_dir;
 // below a live block, then `wait` runs the shell script it is given by the path under test and returns what it printed, this process's
 // own `RssAnon` line read by the child.
 //
+// The figure is the whole process's, and so is what `settle` holds its next trim to, so the tests beside this one moved both
+// (check-3650's false red, 502 T28): the test is run again alone, in a child marked [`ALONE`], and is measured there.
+//
 // # Panics
 //
-// Where `wait` returns no such line.
+// Where `wait` returns no such line, or this test binary cannot be run.
 #[cfg(any(test, feature = "testkit"))]
 pub fn given_back(wait: impl FnOnce(&str) -> String) -> bool {
+    let thread = std::thread::current();
+    let test = thread.name().unwrap_or("main");
+    // the mark: a run made here never makes another. libtest gave the child a thread of its own in land_run, and at 4:42 AM ET on
+    // 2026-12-23 the test ran itself into 999 processes and 5.7 GB
+    if test != "main" && std::env::var_os(ALONE).is_none() {
+        return alone(test);
+    }
     let kb = |said: &str| -> usize {
         let line = said.lines().find(|l| l.starts_with("RssAnon")).unwrap();
         line.split_whitespace().nth(1).unwrap().parse().unwrap()
@@ -53,6 +63,32 @@ pub fn given_back(wait: impl FnOnce(&str) -> String) -> bool {
     let after = kb(&wait("grep RssAnon /proc/$PPID/status"));
     drop(pin);
     after + 32 * 1024 < before
+}
+
+// Set in the run [`alone`] makes, so that no copy makes another: libtest names a test's thread after it even on one thread, so the
+// thread's name alone does not tell a copy.
+#[cfg(any(test, feature = "testkit"))]
+const ALONE: &str = "L7R_TEST_ALONE";
+
+// Whether `test`, a test's full name, passes in a run of this test binary that holds it alone; a name it holds no test of is false.
+//
+// # Panics
+//
+// In such a run itself: a child starts no child.
+#[cfg(any(test, feature = "testkit"))]
+fn alone(test: &str) -> bool {
+    assert!(std::env::var_os(ALONE).is_none(), "a run alone starts none");
+    let mut run = std::process::Command::new(std::env::current_exe().unwrap());
+    run.args(["--exact", test, "--test-threads=1"]);
+    let ran = spawn::output(run.env(ALONE, "1")).unwrap();
+    let said = String::from_utf8_lossy(&ran.stdout);
+    // shown by libtest where the test is red: why its run alone was, a kill of it from outside included
+    println!(
+        "{test} alone: {}\n{said}{}",
+        ran.status,
+        String::from_utf8_lossy(&ran.stderr)
+    );
+    ran.status.success() && said.contains("ok. 1 passed")
 }
 
 // The remote path's test fixtures, shared by the cohort's and the route's tests.

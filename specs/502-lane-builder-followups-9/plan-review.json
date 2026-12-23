@@ -648,6 +648,56 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T28": {
+   "section_sha256": "c9c21716ea1c7ab1cfb63cd76c1de7939f6c998dab28745aba2547cc2a332b8d",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T28-R1",
+     "summary": "T28's own test asks each of its four names whole by printenv instead of listing the environment by the opening L7R_BUILD",
+     "class": "within",
+     "why": "The test still catches a count let through, and no longer reads L7R_BUILD_CRITICAL, a variable it was never about; nothing asked for is given up."
+    },
+    {
+     "id": "T28-R2",
+     "summary": "given_back runs its test again alone (--exact) in a child marked L7R_TEST_ALONE and answers by that run, showing its output when red",
+     "class": "within",
+     "why": "The measurement is of a figure the whole process shares, so isolating it removes the cause. Freed memory kept over a wait is still caught; no threshold is loosened and no test is skipped or retried until green."
+    },
+    {
+     "id": "T28-R3",
+     "summary": "502 T26's test and given_back's other callers are mended in the shared helper, within this repair; T28's other cases are left as they already name variables whole",
+     "class": "within",
+     "why": "Reaches every site the section names of both causes rather than only the two that went red; it widens, not narrows."
+    },
+    {
+     "id": "T28-R4",
+     "summary": "A marked run measures and alone refuses to start a child from it",
+     "class": "within",
+     "why": "Mends a fault of the repair's own first form (unbounded children) before hand-in; no defect is carried on."
+    },
+    {
+     "id": "T28-R5",
+     "summary": "New case: a wait giving nothing back is still red from its run alone, a marked run starts no other, a name with no test is never green",
+     "class": "within",
+     "why": "Shows the mended check still refuses bad work, including the silent pass an --exact name matching no test would give."
+    },
+    {
+     "id": "T28-R6",
+     "summary": "Done is measured by builder-checks over rustc and core with L7R_BUILD_CRITICAL=1 exported, plus loops stated as too few by themselves to rule out a red of 1 in 25",
+     "class": "within",
+     "why": "The limit of the loops is stated openly and the claim rests on the cause being removed; nothing is left unfixed under it."
+    },
+    {
+     "id": "T28-R7",
+     "summary": "T28's own change stands as reviewed; the repair touches only what the two reds came from",
+     "class": "within",
+     "why": "The earlier round judged that change CLEAR and this section alters none of its decisions."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -724,7 +774,7 @@
    "declared": "spec-fidelity"
   },
   "### T28 Approach (checklist part A)": {
-   "sha256": "4cfe7f7933ecc17f85355eeda2ecc48eff213733329be8f4a3b2e3aaa1618fb6",
+   "sha256": "9bcb89ea4796b0372e0811affd50e3c3bfdf7ed161df3d4b97a650a67b771ee4",
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
@@ -815,6 +865,12 @@
   },
   "### T26 Approach (checklist part A)": {
    "sha256": "f17149614bfa4e017e968bc8dc8907d414afae5ac71c694bcfbffb38e844ef31",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T28 repair r695 (check-3650 red: tests that read what stood around them)": {
+   "sha256": "84a4d5a7a930ebd2f4659d0ddd904a7ca92d0a304ff68578b50829324a114d47",
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
@@ -1987,6 +2043,58 @@
      "summary": "One new test pins the release; the holders dropped in the batch step and the tier are driven by the crates' existing tests",
      "class": "within",
      "why": "How the work is tested; nothing asked is left out."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T28 Approach (checklist part A)",
+    "### T28 repair r695 (check-3650 red: tests that read what stood around them)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T28-R1",
+     "summary": "T28's own test asks each of its four names whole by printenv instead of listing the environment by the opening L7R_BUILD",
+     "class": "within",
+     "why": "The test still catches a count let through, and no longer reads L7R_BUILD_CRITICAL, a variable it was never about; nothing asked for is given up."
+    },
+    {
+     "id": "T28-R2",
+     "summary": "given_back runs its test again alone (--exact) in a child marked L7R_TEST_ALONE and answers by that run, showing its output when red",
+     "class": "within",
+     "why": "The measurement is of a figure the whole process shares, so isolating it removes the cause. Freed memory kept over a wait is still caught; no threshold is loosened and no test is skipped or retried until green."
+    },
+    {
+     "id": "T28-R3",
+     "summary": "502 T26's test and given_back's other callers are mended in the shared helper, within this repair; T28's other cases are left as they already name variables whole",
+     "class": "within",
+     "why": "Reaches every site the section names of both causes rather than only the two that went red; it widens, not narrows."
+    },
+    {
+     "id": "T28-R4",
+     "summary": "A marked run measures and alone refuses to start a child from it",
+     "class": "within",
+     "why": "Mends a fault of the repair's own first form (unbounded children) before hand-in; no defect is carried on."
+    },
+    {
+     "id": "T28-R5",
+     "summary": "New case: a wait giving nothing back is still red from its run alone, a marked run starts no other, a name with no test is never green",
+     "class": "within",
+     "why": "Shows the mended check still refuses bad work, including the silent pass an --exact name matching no test would give."
+    },
+    {
+     "id": "T28-R6",
+     "summary": "Done is measured by builder-checks over rustc and core with L7R_BUILD_CRITICAL=1 exported, plus loops stated as too few by themselves to rule out a red of 1 in 25",
+     "class": "within",
+     "why": "The limit of the loops is stated openly and the claim rests on the cause being removed; nothing is left unfixed under it."
+    },
+    {
+     "id": "T28-R7",
+     "summary": "T28's own change stands as reviewed; the repair touches only what the two reds came from",
+     "class": "within",
+     "why": "The earlier round judged that change CLEAR and this section alters none of its decisions."
     }
    ]
   }

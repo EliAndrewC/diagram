@@ -60,9 +60,12 @@ pub(super) fn run_seen(
     // not at its pipes' end, which a process it left behind can hold (451 T364, `drain.rs`)
     // cargo's minutes are waited out with this process's freed memory given back (502 T26)
     l7r_base::arena::settle();
+    command.args(words).envs(env);
+    // the caller's builder counts are no test's (502 T28): here once, for every crate's test run
+    for k in l7r_gate_rustc_base::BUILDER_COUNTS {
+        command.env_remove(k);
+    }
     let started = command
-        .args(words)
-        .envs(env)
         .env_remove("L7R_GATE_TREE")
         .env_remove(tmpfs::WRAP)
         .stdin(Stdio::null())
