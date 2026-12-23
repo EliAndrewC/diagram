@@ -1,4 +1,5 @@
-// The parts a question bundle is built of beyond its pages (from `check_bundle.py`'s `entry_bundle`): each helper's output in the bundle's order, the quote-verbatim report and its residue pages, the registry entries the notes cite, the style guide, the variant index and the dispatcher's extra files.
+// The parts a question bundle is built of beyond its pages: each helper's output in the bundle's order, the quote-verbatim report and its
+// residue pages, the registry entries the notes cite, the style guide, the variant index and the dispatcher's extra files.
 
 use std::path::Path;
 
@@ -11,7 +12,7 @@ const STYLE_PREPASS: &str = "for record-style: the metric figures with no conver
 const TRANSLATIONS: &str =
     "for translation-check: each owed translated quotation, its translation and its original";
 
-// The quote-verbatim report, scoped where notes are named, and the residue pages; Some(exit) where it failed.
+// The quote-verbatim report, cut to the notes where some are named, and the residue pages; Some(exit) where the report failed.
 fn quote_part(
     run: &mut Run,
     root: &Path,
@@ -75,7 +76,7 @@ fn copied_parts(root: &Path, e: &Entry<'_>, rows: &mut Rows) -> Result<(), Fail>
     Ok(())
 }
 
-// The registry entries the notes cite, in first-cited order (the `registry` part).
+// The registry entries the notes cite, in first-cited order.
 fn registry_part(root: &Path, out: &Path, rows: &mut Rows, keys: &[String]) -> Result<(), Fail> {
     let mut seen: Vec<&String> = Vec::new();
     for key in keys {
