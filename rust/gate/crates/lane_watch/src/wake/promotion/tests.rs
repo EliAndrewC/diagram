@@ -1,6 +1,6 @@
-// The promotion's heartbeat (477 T104): a correctness tier that takes no snapshot while `staging` stands ahead of `develop`, and a
-// repair no builder holds, each past its bound, wake `make lane-wait` with one line - run on a scratch repository and the wait's own
-// clock, as the heartbeat's own tests run (`wake/tests/heartbeat.rs`).
+// The promotion's heartbeat, on a scratch repository and the wait's own clock: a correctness tier that takes no snapshot while
+// `staging` stands ahead of `develop`, and a repair no builder holds, each wake `make lane-wait` with one line once past its
+// bound.
 
 use std::cell::Cell;
 use std::path::Path;
@@ -43,10 +43,9 @@ fn tiers(name: &str) -> (TempDir, std::path::PathBuf, String, String, f64) {
     (t, common, develop, hand_in, ct)
 }
 
-// RED FIRST (477 T104): the freeze of 2026-12-07 - the tier's last snapshot check-1636, its runner restarted in place, a take of
-// main's repair r326 owed, `staging` ahead of `develop` - with `origin/main` absent, so the heartbeat says nothing: the wait wakes
-// with one line naming the oldest wait and why, written `owed`; a re-armed wait is quiet for the rest of that ceiling and says it
-// again at the next.
+// A frozen tier: its last snapshot long ago, its runner restarted in place, a repair of its take of main owed, and `staging`
+// ahead of `develop`. `origin/main` is absent, so the heartbeat says nothing. The wait wakes with one line that names the oldest
+// wait and why, written `owed`; a wait started again is quiet for the rest of that period and says it again at the next.
 #[test]
 fn a_tier_that_takes_no_snapshot_while_staging_is_ahead_wakes_the_wait_once_a_ceiling() {
     let (_t, common, develop, hand_in, ct) = tiers("lane-wake-frozen");
@@ -144,9 +143,8 @@ fn a_tier_that_takes_no_snapshot_while_staging_is_ahead_wakes_the_wait_once_a_ce
     assert!((355..=360).contains(&polls), "{polls}");
 }
 
-// RED FIRST (477 T104, the coordinator's addition: r329 sat unbriefable): an open repair no builder holds, filed past its bound,
-// wakes the wait with one line naming it and why it is passed over; said once a repair, so a re-armed wait waits for what comes
-// next, and the repairs are asked once a poll at most each `ASK_S`.
+// An open repair no builder holds, filed past its bound, wakes the wait with one line that names it and why it is passed over. It
+// is said once a repair, so a wait started again waits for what comes next, and the repairs are asked at most once each `ASK_S`.
 #[test]
 fn a_repair_no_builder_holds_past_its_bound_wakes_the_wait_once() {
     let t = TempDir::new("lane-wake-unheld");
@@ -314,7 +312,7 @@ fn the_readers_on_a_bare_clone_find_nothing() {
     assert!(unheld_of(&common)().is_empty());
     // no correctness tier's runner holds its lock
     assert!(!tier_alive_of(&common)());
-    // a feature-less integrate entry, ejected (r329's shape): offered or passed over, held by no tree
+    // a repair entry of an ejected change that names no feature: offered or passed over, held by no tree
     let dir = common.join(log::DIR);
     std::fs::create_dir_all(&dir).unwrap();
     let sha = "e".repeat(40);
@@ -334,9 +332,7 @@ fn the_readers_on_a_bare_clone_find_nothing() {
     assert_eq!(ids, ["r9"], "{found:?}");
 }
 
-// RED FIRST (477 T486): a ceiling said is not said again because `develop` moved under it by a filing - at 14:04Z to 14:35Z on
-// 2026-12-13 the 30-minute ceiling of one freeze (`since` 1797168885) was written four times, once each develop's spec-only
-// filings moved its tip (`l7r-lane/lane.jsonl`'s `frozen` lines).
+// A period already said is not said again because `develop` moved under it, as each spec-only filing moves it.
 #[test]
 fn a_ceiling_said_is_not_said_again_when_develop_moves_by_a_filing() {
     let c = [change(&"a".repeat(40), 0.0)];
@@ -355,8 +351,8 @@ fn a_ceiling_said_is_not_said_again_when_develop_moves_by_a_filing() {
     assert!(frozen(&[said], &"e".repeat(40), &c, true, 5500.0, 1800.0).is_some());
 }
 
-// 477 T750: under a deliberate stop - a recorded lane hold - the frozen tier's line is still written, once a ceiling, but `info`:
-// the tier resting is the hold working, so it wakes no one; under a pool pause alone (it stops handouts, not the lane) it owes.
+// Under a recorded lane hold the frozen tier's line is still written, once a period, but as `info`: the tier rests by choice, so
+// it wakes no one. Under a pause of the pool alone, which stops handouts and not the lane, it owes.
 #[test]
 fn a_freeze_under_a_lane_hold_is_written_owing_nothing_and_under_a_pause_alone_owes() {
     let (_t, common, _develop, _hand_in, ct) = tiers("lane-wake-frozen-stopped");

@@ -62,3 +62,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T85 [kind: local/tooling] two small faults of rust/gate/crates/lane read in 505 T81: lane.rs's USAGE leaves out the verbs tier-carry and moot and the target make run-stop, all three dispatched by cli; flow/tests/tick.rs's test name says puts_one_commit_on_staging where its body asserts two (the tick's, then the filing's archive move)
       research: rendering
+- [ ] T88 [bugfix] [kind: local/tooling] rust/gate/crates/lane_watch/src/watchdog/pick.rs finding: a tree long free is a finding at once when a task first becomes offerable and has no standing refusal, so the runner gets none of its bound (FREE_S, 600 s), against the bound's stated intent
+      research: rendering
+- [ ] T89 [bugfix] [kind: local/tooling] rust/gate/crates/lane_watch/src, three wakes that say too little: wake/promotion.rs step writes an unheld repair's line info under a lane hold, and unheld then counts it said for good, so it never wakes the session after the release; watchdog/progress/live.rs moved reads develop's last move from its reflog, which each spec-only filing moves, so develop-unmoved may not be said while promotion stands; watchdog.rs says each line below opens "lane:" where an owed item come due opens "owed:"
+      research: rendering

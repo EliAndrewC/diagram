@@ -1,5 +1,5 @@
-// The lane drained (468 T275): idle over `origin/main` only with nothing held, open, waiting, ahead or offered; the wake said once
-// a main the lane was not idle over as the wait started.
+// The lane drained: idle over `origin/main` only with nothing held, open, waiting, ahead or offered, and said once for each main
+// that the lane was not idle over as the wait started.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -46,7 +46,7 @@ fn a_landed_lane_with_nothing_offered_is_idle_over_main() {
     let t = TempDir::new("lane-drained-idle");
     let (c, main) = landed(&t);
     assert_eq!(idle(&c, &nothing), Some(main));
-    // a branch not made is none to land
+    // a branch that does not exist has nothing to land
     git(t.path(), &["update-ref", "-d", "refs/heads/staging"]);
     assert!(idle(&c, &nothing).is_some());
 }
