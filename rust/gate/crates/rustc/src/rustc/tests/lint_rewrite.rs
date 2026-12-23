@@ -1,5 +1,5 @@
-// THE LINT FIX'S OWN REWRITES (477 T680): `format_push_string` and `format_collect`, which clippy has no machine fix for, are
-// rewritten by the call to `write!` into the String at the sites the strict lint names, then formatted and linted again.
+// The lint fix's own rewrites: clippy has no machine fix for `format_push_string` and `format_collect`, so the call itself rewrites the
+// sites the strict lint names to a `write!` into the String, then formats and lints again.
 
 use super::{calls, dispatch, two_crates, world_with};
 use crate::rustc::lint::rewrite::{file, rewrite, rewritten, sites, Site};

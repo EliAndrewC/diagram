@@ -1,5 +1,6 @@
-// A family's lint fix in one call a pass (497 T98, `lint/joined.rs`): r662's builder fixed 14 crates in turn on 2026-12-20, each with a
-// wait of its own, and the five its gate found red stood among them in no order.
+// A family's lint fix made in one call a pass (`lint/joined.rs`), so that its crates do not each wait their own turn for a build slot.
+// The crates that a repair's gate found red in lint are fixed before the others, so that none waits its turn behind crates that were not
+// red.
 
 use serde_json::json;
 

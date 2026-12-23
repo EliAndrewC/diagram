@@ -1,7 +1,7 @@
-// A PRE-WARM YIELDS TO THE NEXT BUILDER (468 T240): a pool tree's pre-warm now starts at its release too, while the tree is idle,
-// so a handout can find one running. The handout brings the tree to its start, moving HEAD: a pre-warm whose tree's HEAD is no
-// longer the commit it builds for ends once its build in flight is done, and the handout's own pre-warm waits its turn on the
-// tree's `prewarm.lock` for as long as a pre-warm lasts, where it once gave up after a second and started nothing.
+// A pre-warm yields to the next builder. A pool tree's pre-warm also starts at its release, while the tree is idle, so a handout can
+// find one running. The handout moves the tree's HEAD to its start: a pre-warm whose tree's HEAD is no longer the commit it builds for
+// ends once its build in flight is done, and the handout's own pre-warm waits its turn on the tree's `prewarm.lock` for as long as a
+// pre-warm lasts, since one that gave up sooner would start nothing.
 
 use std::time::Duration;
 

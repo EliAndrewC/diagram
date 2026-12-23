@@ -1,8 +1,6 @@
-// THE COVERAGE BUILDS COUNT FROM THEIR OWN BASE (468 T239): a fix-up's `--cover` pre-warm (468 T229) counted the crates whose
-// coverage build to warm from the one base the test pre-warms advance (`prewarm-built`). Once 468 T237 let that base move, an
-// ordinary builder's pre-warm moved it past commits whose coverage builds no one warmed (builders run no coverage), so the next
-// fix-up asked a coverage build only of the crates moved since the tree's last test pre-warm. The coverage builds keep their own
-// base (`prewarm-cover-built`), advanced only where every coverage build asked ended green.
+// The coverage builds count from a base of their own (`prewarm-cover-built`), advanced only where every coverage build asked ended
+// green. An ordinary builder runs no coverage, so its pre-warm moves the test builds' base (`prewarm-built`) past commits whose coverage
+// builds no one warmed; counted from that base, a fix-up's `--cover` pre-warm would leave those crates out.
 
 use std::path::Path;
 
@@ -30,7 +28,7 @@ fn cover_built(root: &Path) -> String {
         .to_owned()
 }
 
-// The tree's record of the builds warm at a commit (468 T237), empty where none is kept.
+// The tree's record of the builds warm at a commit, empty where none is kept.
 fn jobs(root: &Path) -> String {
     std::fs::read_to_string(root.join(".git/prewarm-jobs")).unwrap_or_default()
 }
