@@ -345,8 +345,8 @@ fn pool_idle_counts_no_tree_the_runner_s_builder_holds() {
 // session's dispatch) or no tree held leaves it quiet.
 #[test]
 fn with_no_tree_free_a_fix_s_tree_outside_the_count_is_room_for_a_new_one() {
-    l7r_base::env::set("L7R_BUILDERS_LIGHT", "0");
     let (_dir, clone, common) = super::coordinator_with_queue("runner-fix-room");
+    crate::builder_queue::light::record(&common, 0);
     let b2 = common.parent().unwrap().join(".worktrees/b2");
     std::fs::create_dir_all(&b2).unwrap();
     // no tree free, none held: quiet
@@ -384,7 +384,6 @@ fn with_no_tree_free_a_fix_s_tree_outside_the_count_is_room_for_a_new_one() {
     let read = l7r_lane::lane_wake::Reading::new(common.clone());
     assert!(crate::builder_queue::fix_room(&read, &pool, 1));
     assert!(matches!(idle(&clone, 1), Verdict::Idle(_)));
-    l7r_base::env::unset("L7R_BUILDERS_LIGHT");
 }
 
 #[test]
@@ -551,11 +550,11 @@ fn the_runners_count_asks_only_the_entries_a_held_tree_could_hold() {
 #[test]
 fn with_no_tree_free_the_idle_rule_reads_no_repair() {
     // no light builder's place either: at the default count the walk reads on for one
-    l7r_base::env::set("L7R_BUILDERS_LIGHT", "0");
     let (_dir, clone, common) = super::coordinator_with_queue("runner-none-free");
     runner(&common, "runner");
     lane_with(&common, &[OWED_MOVED]);
     super::registry(&common, &[]);
+    crate::builder_queue::light::record(&common, 0);
     let r = l7r_lane::lane_wake::Reading::new(common.clone());
     super::super::OPENED.set(0);
     super::super::runner::OWNED_READS.set(0);

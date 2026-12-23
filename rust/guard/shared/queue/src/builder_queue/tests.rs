@@ -447,20 +447,14 @@ fn the_facts_are_read_from_the_clone() {
     assert_eq!(split.ticked, set(&["T1", "T2", "T9"]));
 }
 
-#[test]
-fn the_builder_count_is_a_knob() {
-    assert_eq!(builders(None), BUILDERS);
-    l7r_base::env::set("L7R_BUILDERS", "2");
-    assert_eq!(builders(None), 2);
-    l7r_base::env::set("L7R_BUILDERS", "many");
-    assert_eq!(builders(None), BUILDERS);
-    l7r_base::env::unset("L7R_BUILDERS");
-}
-
 // The count recorded in the clone (`make builders-set`) is read by the queue's count and the pool's cap alike, from any
-// tree of the clone, and the environment's knob is still over it.
+// tree of the clone, and no environment variable is over it (511 T23: 15 builders ran past a recorded 6 on one shell's export).
 #[test]
-fn the_recorded_builder_count_is_read_by_the_queue_and_the_pool_and_the_environment_is_over_it() {
+fn the_counts_are_the_record_s_whatever_the_environment_says() {
+    for name in ["L7R_BUILDERS", "L7R_BUILDER_POOL", "L7R_BUILDERS_LIGHT"] {
+        l7r_base::env::set(name, "15");
+    }
+    assert_eq!(builders(None), BUILDERS);
     let t = TempDir::new("queue-builders-recorded");
     std::fs::create_dir_all(t.path().join(".git")).unwrap();
     std::fs::create_dir_all(t.path().join("docs/settings")).unwrap();
@@ -471,23 +465,14 @@ fn the_recorded_builder_count_is_read_by_the_queue_and_the_pool_and_the_environm
     .unwrap();
     assert_eq!(builders(Some(t.path())), 6);
     assert_eq!(
-        l7r_base::builder_pool::cap("", l7r_lane::tiers::builders_at(t.path()), None),
+        l7r_base::builder_pool::cap(l7r_lane::tiers::builders_at(t.path()), None),
         6 + l7r_base::builder_pool::SPARE
     );
     assert_eq!(
-        l7r_base::builder_pool::cap("", None, None),
+        l7r_base::builder_pool::cap(None, None),
         l7r_base::builder_pool::CAP + l7r_base::builder_pool::SPARE
     );
-    assert_eq!(
-        l7r_base::builder_pool::cap("7", l7r_lane::tiers::builders_at(t.path()), Some(1)),
-        7
-    );
-    assert_eq!(l7r_base::env::count("3", Some(6), 9), 3);
-    assert_eq!(l7r_base::env::count("x", None, 9), 9);
     assert_eq!(recorded(None, 9), 9);
-    l7r_base::env::set("L7R_BUILDERS", "2");
-    assert_eq!(builders(Some(t.path())), 2);
-    l7r_base::env::unset("L7R_BUILDERS");
     // a count the clone's living sampler stepped to lowers the queue's count, never the pool's cap, and never raises it
     let common = t.path().join(".git");
     let pid = std::process::id();
@@ -500,14 +485,14 @@ fn the_recorded_builder_count_is_read_by_the_queue_and_the_pool_and_the_environm
     std::fs::write(common.join(l7r_lane::builder_auto::FILE), r#"{"count": 3}"#).unwrap();
     assert_eq!(builders(Some(t.path())), 3);
     assert_eq!(
-        l7r_base::builder_pool::cap("", l7r_lane::tiers::builders_at(t.path()), None),
+        l7r_base::builder_pool::cap(l7r_lane::tiers::builders_at(t.path()), None),
         6 + l7r_base::builder_pool::SPARE
     );
     std::fs::write(common.join(l7r_lane::builder_auto::FILE), r#"{"count": 9}"#).unwrap();
     assert_eq!(builders(Some(t.path())), 6);
-    l7r_base::env::set("L7R_BUILDERS", "5");
-    assert_eq!(builders(Some(t.path())), 5);
-    l7r_base::env::unset("L7R_BUILDERS");
+    for name in ["L7R_BUILDERS", "L7R_BUILDER_POOL", "L7R_BUILDERS_LIGHT"] {
+        l7r_base::env::unset(name);
+    }
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.

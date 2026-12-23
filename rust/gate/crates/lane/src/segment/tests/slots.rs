@@ -1,5 +1,5 @@
 // The line opens with the builders active over the builders the system allows: the recorded count (`make builders-set`) lowered
-// to the living sampler's stepped one, `L7R_BUILDERS` over both, as `builder_queue::builders` reads it. Active are the builders'
+// to the living sampler's stepped one, as `builder_queue::builders` reads it. Active are the builders'
 // trees that the pool's registry holds and a live builder works in, and the rest are named (`active.rs` holds the liveness
 // cases); one that the lane's runner briefed stands apart (`outside.rs`).
 
@@ -17,12 +17,8 @@ pub(super) fn whole(dir: &Path) -> String {
     said.stdout
 }
 
-// `active` of `n` builders as the line's head reads them, `L7R_BUILDERS` over `n` where the test's own process names one.
+// `active` of `n` builders as the line's head reads them.
 fn head(active: usize, n: usize) -> String {
-    let n = std::env::var("L7R_BUILDERS")
-        .ok()
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(n);
     format!("{active} / {n} builders{}", super::super::SEP)
 }
 

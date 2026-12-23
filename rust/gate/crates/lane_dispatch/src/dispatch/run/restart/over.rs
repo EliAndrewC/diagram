@@ -95,7 +95,8 @@ fn overruled(
             "its tree {tree} is no longer its task's: brief it afresh"
         ));
     }
-    if !l7r_lane::tiers::run_dispatches(common) || l7r_lane::pool_hold::run::read(common).is_none()
+    if !l7r_lane::tiers::run_dispatches(common)
+        || l7r_lane::pool_hold::run::dispatching(common).is_none()
     {
         return Err(
             "the runner serves no run list now (make pool-run lists it): brief it by hand"
@@ -105,7 +106,7 @@ fn overruled(
     let verdict = text(v, "verdict");
     let mv = json!({"move": OVERRIDE, "task": v["task"], "of": v["of"], "n": v["n"], "tree": tree, "verdict": verdict, "why": v["why"], "reason": reason});
     log::append(common, now, moves::MOVE, &mv)?;
-    let dead = if crate::locks::held(common) {
+    let dead = if l7r_lane::lane_wake::dispatcher_lives(common) {
         ""
     } else {
         " - no runner lives now: make lane-start"

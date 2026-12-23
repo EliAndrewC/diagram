@@ -122,6 +122,10 @@
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept"
     },
     {
+      "file": "rust/guard/shared/queue/src/sched_escape.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused"
+    },
+    {
       "file": "rust/guard/shared/queue/src/sched_pass.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept"
     },
@@ -206,6 +210,7 @@
     "rust/guard/shared/queue/src/builder_queue/readings.rs",
     "rust/guard/shared/queue/src/builder_queue/remember.rs",
     "rust/guard/shared/queue/src/builder_queue/repairs/set_aside.rs",
+    "rust/guard/shared/queue/src/sched_escape.rs",
     "rust/guard/shared/queue/src/sched_pass.rs",
     "scripts/container/builder-brief.md"
   ],
@@ -213,6 +218,18 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
       "name": "docs/settings/builder-policy.txt"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
+      "name": "511 T04"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
+      "name": "511 T40"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "rust/guard/shared/queue/src/sched_escape.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -317,6 +334,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "501 T23"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "511 T23"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
@@ -2935,6 +2956,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/repairs/set_aside.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.pass_kept"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/sched_escape.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
     },
     {
       "file": "rust/guard/shared/queue/src/sched_pass.rs",

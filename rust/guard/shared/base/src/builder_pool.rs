@@ -30,13 +30,12 @@ pub const CAP: usize = 4;
 // PROCESS: GUESS
 pub const SPARE: usize = 3;
 
-// The pool's cap: `var` (`L7R_BUILDER_POOL`'s value) where it names a number, else the builder count `recorded` in the clone
-// (`make builders-set`; else [`CAP`]) plus the `spare` trees it records (else [`SPARE`]). The caller reads both records
-// (`l7r_lane::tiers::builders_at`, `tree_spare_at`).
+// The pool's cap: the builder count `recorded` in the clone (`make builders-set`; else [`CAP`]) plus the `spare` trees it records
+// (else [`SPARE`]). The caller reads both records (`l7r_lane::tiers::builders_at`, `tree_spare_at`). No environment variable moves it:
+// one shell's exported count would stand over the recorded one for every program it starts.
 #[must_use]
-pub fn cap(var: &str, recorded: Option<usize>, spare: Option<usize>) -> usize {
-    var.parse()
-        .unwrap_or_else(|_| recorded.unwrap_or(CAP) + spare.unwrap_or(SPARE))
+pub fn cap(recorded: Option<usize>, spare: Option<usize>) -> usize {
+    recorded.unwrap_or(CAP) + spare.unwrap_or(SPARE)
 }
 
 // The landing lane's reserved holder: the lane's tree stands in the registry held by this one word as its task, with no feature.
@@ -88,12 +87,12 @@ pub fn pages_nth(n: usize) -> String {
 }
 
 // The light trees: a second set of builders' trees beside the Rust ones, named `light<N>`, for tasks that compile nothing. They
-// have no build cache and are counted on their own ([`lights`]), never against the Rust count. A light tree is a builder's:
+// have no build cache and are counted on their own (`l7r_lane::tiers::lights`), never against the Rust count. A light tree is a builder's:
 // [`read`] gives it, so its hold is found by its task as any other is, and whatever counts Rust builders leaves it out by
 // [`Tree::light`]. It is known by its directory's name, as [`Tree::role`]'s are, because the registry's entry has no field for
 // it.
 pub const LIGHT_NAME: &str = "light";
-// The light builders at once unless `L7R_BUILDERS_LIGHT` says otherwise. A GUESS: more than one was wanted, and two is the least
+// The light builders at once where the clone records no `builders-light`. A GUESS: more than one was wanted, and two is the least
 // that is. At 0 no task is light, and every handout, count and line is as if there were no such set.
 // PROCESS: GUESS
 pub const LIGHT: usize = 2;
@@ -106,13 +105,6 @@ pub fn is_light(path: &Path) -> bool {
     let role = name.rsplit_once('-').map_or(&*name, |(_, role)| role);
     role.strip_prefix(LIGHT_NAME)
         .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
-}
-
-// The light builders at once: `L7R_BUILDERS_LIGHT`, else [`LIGHT`]. No recorded or stepped count lowers it: a light builder compiles
-// nothing, which is what the sampler steps the Rust count for.
-#[must_use]
-pub fn lights() -> usize {
-    crate::env::count(&crate::env::var("L7R_BUILDERS_LIGHT"), None, LIGHT)
 }
 
 // The name of an environment variable that is refused where a command is given it (`l7r_lane::tiers::env_refusal`), because the
@@ -472,7 +464,6 @@ mod tests {
             assert!(!named(other).light(), "{other}");
         }
         assert!(!named("light1").reserved());
-        assert_eq!(lights(), LIGHT);
     }
 
     // Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
@@ -755,13 +746,12 @@ mod tests {
         );
     }
 
-    // Past the variable, the cap is the builder count plus the spare trees, each the recorded one else its default.
+    // The cap is the builder count plus the spare trees, each the recorded one else its default.
     #[test]
-    fn the_cap_is_the_variable_s_else_the_recorded_count_else_the_default() {
-        assert_eq!(cap("6", Some(2), Some(5)), 6);
-        assert_eq!(cap("x", Some(2), None), 2 + SPARE);
-        assert_eq!(cap("", Some(6), Some(0)), 6);
-        assert_eq!(cap("", None, None), CAP + SPARE);
+    fn the_cap_is_the_recorded_count_and_spare_trees_else_the_defaults() {
+        assert_eq!(cap(Some(2), None), 2 + SPARE);
+        assert_eq!(cap(Some(6), Some(0)), 6);
+        assert_eq!(cap(None, None), CAP + SPARE);
         assert_eq!(CAP + SPARE, 7);
     }
 }

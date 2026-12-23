@@ -487,6 +487,25 @@ fn a_ticked_task_is_refused_before_any_tree_is_taken_naming_the_repair_route() {
     assert_eq!(open.code, 0, "{}", open.stderr);
 }
 
+// [`run`], a departure refusal answered as it asks: the escape naming the start and the pick, `e.sched` its reason, numbered,
+// since one text serves one brief by hand. With no reason in `e` it is [`run`].
+fn past(args: &[String], cwd: &Path, e: &Env, sizing_ok: &str) -> l7r_gate_core::Reply {
+    static ASKS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let mut e = e.clone();
+    let why = std::mem::take(&mut e.sched);
+    let said = run(args, cwd, &e, sizing_ok);
+    let form = said.stderr.split("SCHED_OK=\"").nth(1);
+    let Some((names, _)) = form
+        .and_then(|f| f.split_once(": <why"))
+        .filter(|_| !why.is_empty())
+    else {
+        return said;
+    };
+    let n = ASKS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    e.sched = format!("{names}: {why}, ask {n}");
+    run(args, cwd, &e, sizing_ok)
+}
+
 // A task whose line's `(waits: ...)` clause names a task with an open box is refused before any tree is taken, naming the wait,
 // `SCHED_OK` or none, the clause after its tags or ending its line; a bundle's own task is no wait, and once the box is ticked the
 // task is briefed.
@@ -508,7 +527,7 @@ fn a_task_whose_wait_has_not_landed_is_refused_naming_the_wait() {
         ("T06", "T06", "T01, T04"),
         ("T04,T06", "T06", "T01"),
     ] {
-        let r = run(&words(&[t, "9001", "fix"]), &root, &e, "");
+        let r = past(&words(&[t, "9001", "fix"]), &root, &e, "");
         assert_eq!(
             (r.code, r.stdout.as_str(), r.stderr),
             (2, "", said(refused, on))
@@ -516,13 +535,13 @@ fn a_task_whose_wait_has_not_landed_is_refused_naming_the_wait() {
     }
     assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
     // a bundle holding what its task waits on, and a clause quoted in the prose, wait on nothing
-    let bundle = run(&words(&["T04,T05", "9001", "fix"]), &root, &e, "");
+    let bundle = past(&words(&["T04,T05", "9001", "fix"]), &root, &e, "");
     assert_eq!(bundle.code, 0, "{}", bundle.stderr);
-    let prose = run(&words(&["T07", "9001", "fix"]), &root, &e, "");
+    let prose = past(&words(&["T07", "9001", "fix"]), &root, &e, "");
     assert_eq!(prose.code, 0, "{}", prose.stderr);
     // T04 landed, its box ticked: T05 is briefed
     put(&root, "specs/9001-x/tasks.md", &tasks("x"));
-    let landed = run(&words(&["T05", "9001", "fix"]), &root, &e, "");
+    let landed = past(&words(&["T05", "9001", "fix"]), &root, &e, "");
     assert_eq!(landed.code, 0, "{}", landed.stderr);
 }
 

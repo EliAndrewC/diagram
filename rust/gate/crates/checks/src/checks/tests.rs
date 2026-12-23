@@ -191,3 +191,26 @@ fn a_crate_naming_the_guard_is_refused_naming_the_shared_crates_and_the_real_tre
             && usage.contains("\"outcome\": \"refused\"")
     );
 }
+
+// A builder's check leaves its time in the event log, by which its cost is read each day.
+#[test]
+fn a_builder_s_check_leaves_its_time_in_the_log() {
+    let dir = l7r_base::tempdir::TempDir::new("check-timed");
+    let events = dir.join("events").display().to_string();
+    let root = l7r_base::env::Rooted::with(dir.path(), &[("L7R_EVENTS_DIR", &events)]);
+    super::line(
+        &root,
+        ("builder-checks", "file-scale"),
+        std::time::SystemTime::now(),
+        1,
+    );
+    let log = std::fs::read_dir(dir.join("events"))
+        .unwrap()
+        .flatten()
+        .next()
+        .unwrap();
+    let said = std::fs::read_to_string(log.path()).unwrap();
+    let step = said.contains("\"step\":\"check:file-scale\"");
+    let make = said.contains("\"make\":\"builder-checks\"");
+    assert!(step && make, "{said}");
+}

@@ -6,14 +6,17 @@
 // FROM IT line). So its next stop is `resume`'s to read, which counts the hold's earlier briefs too ([`BEFORE`]).
 //
 // Passed over here: a task past the restart limit (`make builder-next` tells the session of it), one held back after a refused
-// brief ([`super::held_back`]), one whose dispatch's end is not read yet, and every task while no run list stands or the pool is
-// paused for the runner.
+// brief ([`super::held_back`]), one whose dispatch's end is not read yet, one with no place at the recorded builder count
+// ([`super::places`]), and every task while the runner works no list and no stand-in for one (`l7r_lane::pool_hold::run::dispatching`)
+// or the pool is paused for it. Under the stand-in a light tree is passed over too: its builder was started apart from the runner, with
+// its scripts' memory capped, and the runner's launch would start the next one with no cap.
 
 use std::path::Path;
 
+use l7r_queue::handout::idle::stopped::Stopped;
 use serde_json::{json, Value};
 
-use super::{heads, held_back, next_as, unread};
+use super::{heads, held_back, next_as, places, room, unread, RETRY_S};
 use crate::log;
 
 // The field of a dispatch's move: how many builders its hold had before it.
@@ -26,23 +29,47 @@ pub(super) fn again(
     (now, retry_s): (&str, f64),
     keyed: bool,
 ) -> Vec<Value> {
-    let Some(run) = l7r_lane::pool_hold::run::read(common) else {
-        return Vec::new();
-    };
     if crate::offer::runner_pause(common, keyed).is_some() {
         return Vec::new();
     }
-    let secs = l7r_base::iso::parse(now).unwrap_or(0.0).max(0.0);
-    let at = std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(secs);
-    let proc = Path::new("/proc");
-    let mut back = held_back(&log::read(common), &run.utc, secs, retry_s, &heads(common));
-    back.extend(unread(common));
-    l7r_queue::handout::idle::stopped::stopped(common, proc, at)
-        .iter()
-        .filter(|s| !s.over() && !back.contains(&s.name()))
-        .flat_map(|s| {
+    let due = due_at(common, l7r_base::iso::parse(now).unwrap_or(0.0), retry_s);
+    let mut made = Vec::new();
+    for (i, s) in due.iter().enumerate() {
+        if !room(env) {
+            break;
+        }
+        if places::has(common, &due[i..]) {
             let pick = Some((s.name(), s.command()));
-            next_as(common, env, now, pick, &json!({ BEFORE: s.briefs }))
-        })
-        .collect()
+            made.extend(next_as(
+                common,
+                env,
+                now,
+                pick,
+                &json!({ BEFORE: s.briefs }),
+            ));
+        }
+    }
+    made
+}
+
+// The stopped builders the runner is to brief again now, whatever the pause or the room.
+pub(super) fn due(common: &Path) -> Vec<Stopped> {
+    let now = std::time::UNIX_EPOCH.elapsed().unwrap_or_default();
+    due_at(common, now.as_secs_f64(), RETRY_S)
+}
+
+// [`due`] at `now`, epoch seconds, those refused under `retry_s` ago passed over.
+fn due_at(common: &Path, now: f64, retry_s: f64) -> Vec<Stopped> {
+    let Some(run) = l7r_lane::pool_hold::run::dispatching(common) else {
+        return Vec::new();
+    };
+    let at = std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(now.max(0.0));
+    let mut out = l7r_queue::handout::idle::stopped::stopped(common, Path::new("/proc"), at);
+    out.retain(|s| !s.over() && !(run.stands_in() && s.tree.light()));
+    if !out.is_empty() {
+        let mut back = held_back(&log::read(common), &run.utc, now, retry_s, &heads(common));
+        back.extend(unread(common));
+        out.retain(|s| !back.contains(&s.name()));
+    }
+    out
 }

@@ -6,7 +6,7 @@ use std::cell::Cell;
 use std::collections::BTreeSet;
 
 use l7r_base::builder_pool;
-use l7r_lane::tiers::{set, By, RUN_DISPATCH};
+use l7r_lane::tiers::{set, By, HAND_IN_BASE, RUN_DISPATCH};
 use serde_json::{json, Value};
 
 use super::World;
@@ -33,13 +33,10 @@ fn a_batch_whose_step_fails_is_parked_and_the_run_list_s_next_task_is_still_star
         who: "test",
         utc: "2026-12-21T00:00:00Z",
     };
-    set(
-        &l7r_lane::tiers::clone_of(&w.common),
-        RUN_DISPATCH,
-        "runner",
-        by,
-    )
-    .unwrap();
+    let clone = l7r_lane::tiers::clone_of(&w.common);
+    set(&clone, RUN_DISPATCH, "runner", by).unwrap();
+    // at `staged` promotion's runner starts the builders, and no batch of this one's holds it (`in_promotion.rs`)
+    set(&clone, HAND_IN_BASE, "origin", by).unwrap();
     let names = [("900 T02".to_owned(), None)];
     l7r_lane::pool_hold::run::set(
         &w.common,
@@ -106,7 +103,9 @@ fn a_batch_whose_step_fails_is_parked_and_the_run_list_s_next_task_is_still_star
         built: "",
         moved: &unmoved,
     };
-    let done = with_beside_as(&w.common, &env, 0.1, || work(&mut run));
+    let done = with_beside_as(&w.common, crate::supervised::Which::Lane, &env, 0.1, || {
+        work(&mut run)
+    });
     let started = moved(&w, DISPATCHED);
     for d in &started {
         if let Some(pid) = d["pid"].as_u64().and_then(|p| u32::try_from(p).ok()) {
