@@ -16,7 +16,8 @@
 // A run the harness cannot track - a make or cargo job detached by a lone `&` that no `wait` covers, started under `nohup` or `setsid`,
 // or disowned - is refused, naming the Bash tool's `run_in_background`; `DETACH_OK` escapes. The command is read by a small walk of its
 // shell structure (`Shell`), never by one pattern, since what covers a job is where its `wait` stands: in the same shell,
-// unconditional, not backgrounded.
+// unconditional, not backgrounded. The same walk finds a `tail -f /dev/null` that nothing ends (`leak.rs`), refused with the same
+// escape; the pause its refusal names, a timed `read` on an empty pipe, is judged as the `sleep` it is.
 //
 // A main-session wait slower than its check is refused too, on the two permitted paths: a wait escaped by `POLL_OK` and the
 // file-watching wait. `pace.rs` says how it is judged.
@@ -209,7 +210,9 @@ pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
                 cx.session,
             ),
             Escape::None => {
-                if let Some(period) = periodic(&ti, field(&cx.event.input, "cwd")) {
+                if let Some(period) =
+                    periodic(&leak::input_as_sleeps(&ti), field(&cx.event.input, "cwd"))
+                {
                     cx.log("blocked", "periodic-report");
                     let why = Some(poll_reason(&cx.cmd))
                         .filter(|w| !w.is_empty())
@@ -251,9 +254,9 @@ pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
         Escape::None => {}
     }
     // a loop's `sleep` given a variable (`sleep $N`) is a sleep in a loop too, which the patterns miss: they ask for a digit
-    if grep(&LOOP_WORD, &cx.scan)
-        && (grep(&SLEEP_RE, &cx.scan) && sleep_in_loop(&cx.scan)
-            || longest_wait_sleep(cx).is_some())
+    let scan = leak::as_sleeps(&cx.scan);
+    if grep(&LOOP_WORD, &scan)
+        && (grep(&SLEEP_RE, &scan) && sleep_in_loop(&scan) || longest_wait_sleep(cx).is_some())
     {
         if file_watching_loop(&cx.cmd) {
             return slow_poll(cx).unwrap_or_else(|| file_wait(cx, &ti));
@@ -271,13 +274,21 @@ pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
             "disguised-sleep",
         );
     }
+    if scan != cx.scan {
+        return block(
+            cx,
+            "a timed `read` on an empty pipe is a `sleep`, in a form that evades the harness's foreground-sleep block.",
+            "disguised-sleep",
+        );
+    }
     bracket_self_match(cx, "self-match", BRACKETED).unwrap_or_default()
 }
 
-// A run the harness cannot track refused, or let through by `DETACH_OK` and its reason; None where there is none.
+// A run the harness cannot track, or a wait that leaves a process behind, refused, or let through by `DETACH_OK` and its reason; None
+// where there is neither.
 // PROCESS: `NO_POLLING.untracked_runs`
 fn detach(cx: &Ctx) -> Option<Vec<Answer>> {
-    let rule = detached(&cx.cmd)?;
+    let rule = detached(&cx.cmd).or_else(|| leak::leaks(&cx.cmd).then_some("leaking-tail"))?;
     match escape_or_refuse(&cx.cmd, "DETACH_OK") {
         Escape::Refused(text) => {
             cx.log("blocked", "DETACH_OK-no-reason");
@@ -316,22 +327,8 @@ pub(crate) fn detached(cmd: &str) -> Option<&'static str> {
     {
         return None;
     }
-    // a line continuation is a blank to the shell, and to a nohup or setsid read at the start of its command
-    let joined = QUOTED_JOB
-        .replace_all(&strip_heredocs(cmd), "$2")
-        .replace("\\\n", "  ");
-    let scan = strip_quotes(&joined);
-    let mut sh = Shell {
-        src: &scan,
-        s: scan.as_bytes(),
-        i: 0,
-        lists: Vec::new(),
-        jobs: Vec::new(),
-        waits: Vec::new(),
-        disowns: Vec::new(),
-        started: false,
-    };
-    sh.list(None, Stop::Eof);
+    let scan = sanitized(cmd);
+    let sh = walk(&scan, holds);
     let held: Vec<usize> = (0..sh.jobs.len()).filter(|&j| sh.jobs[j].holds).collect();
     if sh.started {
         Some("detached-nohup")
@@ -345,6 +342,33 @@ pub(crate) fn detached(cmd: &str) -> Option<&'static str> {
             .any(|&j| !sh.covered(j))
             .then_some("detached-amp")
     }
+}
+
+// `cmd` as the walk reads it: heredocs and quoted strings blanked, and each line continuation the blank it is to the shell, and to a
+// nohup or setsid read at the start of its command.
+fn sanitized(cmd: &str) -> String {
+    let joined = QUOTED_JOB
+        .replace_all(&strip_heredocs(cmd), "$2")
+        .replace("\\\n", "  ");
+    strip_quotes(&joined)
+}
+
+// The walk over a whole sanitized command, `holds` saying which jobs it is asked about.
+fn walk(scan: &str, holds: fn(&str) -> bool) -> Shell<'_> {
+    let mut sh = Shell {
+        src: scan,
+        s: scan.as_bytes(),
+        i: 0,
+        lists: Vec::new(),
+        jobs: Vec::new(),
+        waits: Vec::new(),
+        disowns: Vec::new(),
+        started: false,
+        apart: Vec::new(),
+        holds,
+    };
+    sh.list(None, Stop::Eof);
+    sh
 }
 
 // Whether `text` runs make or cargo: a make goal that `invoked` reads, or a goal-less make or a cargo at a command position.
@@ -364,7 +388,7 @@ const IF: Stop = Stop::Words(&["then", "elif", "else", "fi"]);
 const LOOP: Stop = Stop::Words(&["do", "done"]);
 const ARM: Stop = Stop::Words(&[";;", ";&", "esac"]);
 
-// A job put in the background: where its `&` stands, the list and item it is, and whether it runs make or cargo.
+// A job put in the background: where its `&` stands, the list and item it is, and whether it runs what the walk looks for (`holds`).
 struct Job {
     amp: usize,
     list: usize,
@@ -391,6 +415,9 @@ struct Shell<'a> {
     waits: Vec<Wait>,
     disowns: Vec<usize>,
     started: bool,
+    // each pipeline of two commands or more and each process substitution, from its start to its end
+    apart: Vec<(usize, usize)>,
+    holds: fn(&str) -> bool,
 }
 
 impl Shell<'_> {
@@ -481,7 +508,7 @@ impl Shell<'_> {
             let amp = self.i;
             self.i += 1;
             self.unshell(mark, list, item);
-            let holds = holds(self.src.get(start..amp).unwrap_or_default());
+            let holds = (self.holds)(self.src.get(start..amp).unwrap_or_default());
             self.jobs.push(Job {
                 amp,
                 list,
@@ -500,7 +527,7 @@ impl Shell<'_> {
 
     // A pipeline: its first command's `wait` words where it is the only command; each part of a longer one its own shell.
     fn pipeline(&mut self, list: usize, item: usize, stop: Stop) -> Option<Vec<String>> {
-        let mark = self.lists.len();
+        let (start, mark) = (self.i, self.lists.len());
         let wait = self.command(list, item, stop);
         if !self.at(b'|') || self.at2(b"||") {
             return wait;
@@ -511,7 +538,17 @@ impl Shell<'_> {
             self.command(list, item, stop);
         }
         self.unshell(mark, list, item);
+        self.apart.push((start, self.i));
         None
+    }
+
+    // Whether something `holds` finds runs in a background job, a pipeline or a process substitution.
+    fn leaves_running(&self) -> bool {
+        self.jobs.iter().any(|j| j.holds)
+            || self
+                .apart
+                .iter()
+                .any(|&(from, to)| (self.holds)(self.src.get(from..to).unwrap_or_default()))
     }
 
     // One command: a compound's body walked as lists of this shell (a `( )` as one of its own), then its words; a simple command's
@@ -658,8 +695,13 @@ impl Shell<'_> {
                 b'>' | b'<' if matches!(self.s.get(self.i + 1), Some(b'&' | b'|')) => self.i += 2,
                 b'"' | b'\'' if !self.shell_runs() => self.skip_quote(b),
                 b'(' | b'`' | b'"' | b'\'' => {
+                    let open = self.i;
                     self.i += 1;
                     self.list(None, Stop::Close(if b == b'(' { b')' } else { b }));
+                    // `<( )` or `>( )`
+                    if b == b'(' && open > start && b"<>".contains(&self.s[open - 1]) {
+                        self.apart.push((open + 1, self.i));
+                    }
                 }
                 _ => self.i += 1,
             }
@@ -698,6 +740,9 @@ impl Shell<'_> {
 }
 
 fn detach_refusal(rule: &str) -> String {
+    if rule == "leaking-tail" {
+        return leak::REFUSAL.to_owned();
+    }
     let what = match rule {
         "detached-nohup" => "a make or cargo run is started under nohup or setsid, so it outlives the call and nothing tracks its end",
         "detached-disown" => "a make or cargo job is disowned: it leaves the shell's job table, so no `wait` covers it and nothing tracks its end",
@@ -845,6 +890,7 @@ nothing holds the file open and no live run names it; if it printed a line, the 
 const CEILING: &str = "A CEILING was added to the loop: past 90 minutes it prints WAIT TIMED OUT and exits 4, so a wait whose line \
 never comes still wakes you.";
 
+mod leak;
 mod pace;
 #[cfg(test)]
 mod tests;

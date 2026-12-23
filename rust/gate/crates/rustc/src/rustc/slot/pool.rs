@@ -64,7 +64,7 @@
 // mark for all three, as at `places`, stops every build's growth while one long build waits, the tokens it may not take idle.) A
 // wait is the slot's: booked as a `slot-wait` `Phase` line and said each minute, with no ceiling, since a call let go on without a
 // token would compile outside the count. A holder that dies frees its tokens, and one left with no compiler and no directory is
-// ended by the waiter (`orphan.rs`).
+// ended by the waiter (`orphan.rs`). Among waiters that may take the same tokens the longest waiter goes first (`ticket.rs`).
 
 use std::collections::BTreeMap;
 use std::ffi::CString;
@@ -78,6 +78,8 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
+
+use super::ticket::{self, Ticket};
 
 // How many compiler tokens the machine has; `0` is no pool (cargo's own -j: a back-out, never a setting).
 pub(in crate::rustc) const TOKENS: &str = "L7R_BUILD_TOKENS";
@@ -135,11 +137,11 @@ extern "C" {
     fn mkfifo(path: *const std::ffi::c_char, mode: u32) -> i32;
 }
 // PROCESS: NONE
-const LOCK_SH: i32 = 1;
+pub(super) const LOCK_SH: i32 = 1;
 // PROCESS: NONE
-const LOCK_EX: i32 = 2;
+pub(super) const LOCK_EX: i32 = 2;
 // PROCESS: NONE
-const LOCK_NB: i32 = 4;
+pub(super) const LOCK_NB: i32 = 4;
 // PROCESS: NONE
 const LOCK_UN: i32 = 8;
 // Linux's `O_NONBLOCK` (the same on x86_64 and aarch64).
@@ -291,8 +293,12 @@ impl Pool {
 
     // A call's first token free at this instant: a common one, else one of the lane's own, else the ninth. Where tokens are lent,
     // none for a long build while a short or critical one, or a builder's gate build, waits for its own; and for a short one the
-    // ninth alone, which no critical build takes, while a critical one waits for its own.
-    fn first_free(&self) -> Option<File> {
+    // ninth alone, which no critical build takes, while a critical one waits for its own. None at all while one of its kind that
+    // has waited longer than the call, whose ticket is `own`, still waits.
+    fn first_free(&self, own: Option<&Ticket>) -> Option<File> {
+        if ticket::behind(&self.dir, &self.kind(), own) {
+            return None;
+        }
         if self.lent.is_some() {
             if self.rank() == 0 && (self.waited_on(WANTS[LANE]) || self.waited_on(GATE)) {
                 return None;
@@ -304,6 +310,20 @@ impl Pool {
         self.take_free()
             .or_else(|| self.free_in(self.own()))
             .or_else(|| self.ninth_free())
+    }
+
+    // How the tickets of the calls that may start on the same tokens as this one begin (`ticket.rs`).
+    pub(in crate::rustc) fn kind(&self) -> String {
+        format!(
+            "wait-{}-{}-{}-{}-{}{}{}-",
+            self.rank(),
+            self.from,
+            self.express,
+            self.count,
+            u8::from(self.cgroup.is_some()),
+            u8::from(self.lent.is_some()),
+            u8::from(self.ninth)
+        )
     }
 
     fn free_in(&self, mut tokens: std::ops::Range<usize>) -> Option<File> {
@@ -356,19 +376,20 @@ impl Pool {
         &self,
         wait: Option<&Wait<'_>>,
     ) -> (Option<File>, Option<Duration>) {
-        if let Some(t) = self.first_free() {
+        if let Some(t) = self.first_free(None) {
             return (Some(t), None);
         }
         let Some(w) = wait else {
             return (None, None);
         };
-        // the waiter's mark, held for the wait
+        // the waiter's mark and its place in line, held for the wait
         let want = self.want();
+        let own = Ticket::new(&self.dir, &self.kind());
         let began = Instant::now();
         let mut said = Duration::ZERO;
         let mut idle = Vec::new();
         let got = loop {
-            if let Some(t) = self.first_free() {
+            if let Some(t) = self.first_free(own.as_ref()) {
                 break Some(t);
             }
             let waited = began.elapsed();
@@ -388,7 +409,7 @@ impl Pool {
             l7r_base::arena::settle();
             std::thread::sleep(w.poll);
         };
-        drop(want);
+        drop((want, own));
         (got, Some(began.elapsed()))
     }
 }
@@ -401,7 +422,7 @@ pub(in crate::rustc) struct Wait<'a> {
     pub(in crate::rustc) say: &'a dyn Fn(&str),
 }
 
-fn locked(file: &File, op: i32) -> bool {
+pub(super) fn locked(file: &File, op: i32) -> bool {
     // SAFETY: flock(2) on a descriptor this process holds open touches no memory
     unsafe { flock(file.as_raw_fd(), op) == 0 }
 }

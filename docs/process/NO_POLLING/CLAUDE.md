@@ -9,7 +9,10 @@ A wait the harness tracks is not polled: a sleeping loop is refused, a file wait
   judged first, past every escape and backgrounding;
 - `periodic_reports`: a backgrounded periodic report, answered with its `CronCreate` call;
 - `busy_waits`: a loop whose body runs `sleep`, but a `file_waits` loop;
-- `disguised_sleeps`: `sleep` behind `command`, `env`, `busybox`, `\` or a path, in a loop or not;
+- `leaking_waits`: a `tail -f /dev/null` with no `--pid` and no `timeout`, in a process substitution, a pipe or a background
+  job; judged with `untracked_runs`;
+- `disguised_sleeps`: `sleep` behind `command`, `env`, `busybox`, `\` or a path, in a loop or not; `read -t 5 <> <(:)`, a
+  pause, is a `sleep` to every rule;
 - `slow_waits`: the main session's permitted wait whose longest `sleep` is over `POLL_CHECK_S` (60 s, a GUESS).
 
 **Corrected:**
@@ -22,7 +25,7 @@ A wait the harness tracks is not polled: a sleeping loop is refused, a file wait
 - `make_waits_scoped`: a process wait on a make run becomes `l7r-gate.sh own-make <target>`, with no escape; another
   tree's run gets no wait.
 
-**Escapes**: `DETACH_OK` for `untracked_runs`, `CRON_OK` for `periodic_reports`, `SLOW_POLL_OK` for `slow_waits`, `POLL_OK`
+**Escapes**: `DETACH_OK` for `untracked_runs` and `leaking_waits`, `CRON_OK` for `periodic_reports`, `SLOW_POLL_OK` for `slow_waits`, `POLL_OK`
 for `busy_waits`, `disguised_sleeps` and `file_waits`' backgrounding. A reason under two words or eight characters, or none,
 is refused: `POLL_OK`'s, and a backgrounded call's `CRON_OK`, even where the call needs none; the others' where their rule
 fires.

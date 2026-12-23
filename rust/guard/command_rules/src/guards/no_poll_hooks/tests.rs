@@ -13,12 +13,12 @@ fn minute() -> u64 {
     13
 }
 
-fn run_with(cmd: &str, background: bool) -> Vec<Answer> {
+pub(super) fn run_with(cmd: &str, background: bool) -> Vec<Answer> {
     run_as(cmd, background, None)
 }
 
 // `cmd` judged from the main session (`agent` None: no `agent_id` in the payload) or from the subagent `agent`.
-fn run_as(cmd: &str, background: bool, agent: Option<&str>) -> Vec<Answer> {
+pub(super) fn run_as(cmd: &str, background: bool, agent: Option<&str>) -> Vec<Answer> {
     l7r_base::log::quiet();
     let mut ti = json!({"command": cmd});
     if background {
@@ -44,11 +44,11 @@ fn run_as(cmd: &str, background: bool, agent: Option<&str>) -> Vec<Answer> {
     })
 }
 
-fn run(cmd: &str) -> Vec<Answer> {
+pub(super) fn run(cmd: &str) -> Vec<Answer> {
     run_with(cmd, false)
 }
 
-fn refused(a: &[Answer]) -> String {
+pub(super) fn refused(a: &[Answer]) -> String {
     let [Answer::Refuse(w)] = a else {
         return String::new();
     };
@@ -413,6 +413,8 @@ fn the_frozen_corpora_replayed() {
         .filter_map(|c| super::detached(c).map(|r| (c.as_str(), r)))
         .collect();
     assert_eq!(all.len(), 1134);
+    // none of the real commands holds a `tail` that nothing ends
+    assert!(!all.iter().any(|c| super::leak::leaks(c)));
     assert_eq!(refused.len(), 16, "{refused:#?}");
     let read: Vec<bool> = refused
         .iter()
