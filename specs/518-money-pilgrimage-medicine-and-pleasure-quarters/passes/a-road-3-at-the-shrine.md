@@ -76,7 +76,7 @@ A pass is a lead, not a citation. **[IMG]** page image, **[TXT]** machine or web
 | Amulets by grade | ATTESTED ONLY FOR what an Ise guide's house asked of Kazusa households in 1865: 24, 50, 100 and 150 coppers. Bought at the shrine by grade: SILENT |
 | Gifts to the household | ATTESTED: a club's 10 ryo (1800); a custom without sums at Oyama |
 | Lodging by grade, as a tariff | SILENT before 1868; Oyama's of about 1885 is outside the window |
-| Fuji, Oyama, Tateyama | ATTESTED, as above. Koya: ATTESTED ONLY FOR one night, 1840 |
+| Fuji, Oyama, Tateyama | ATTESTED, as above; for Oyama also 2 bu for two nights with all the tips, 1862 (pass 4, F). Koya: ATTESTED ONLY FOR one night, 1840 |
 | Kumano, Hakusan, Konpira, Zenko-ji, Togakushi, Mitsumine; Haguro's lodging | SILENT; Kumano and Hakusan had no search of their own |
 | Ise in the 1700s | SILENT on prices |
 | China | ATTESTED ONLY FOR Mount Tai's inn package and tax (pass 1) |
