@@ -1,14 +1,10 @@
-// THE REVIEW LEDGER IS A FOLDER OF MONTH FILES (484 T04; spec US4 scenario 2, plan D7): `docs/records/review-ledger/<YYYY-MM>.md`,
-// then `<YYYY-MM>-2.md` and on when the next row would cross the bar, as the plan archive's chunks do; `CLAUDE.md` beside them says
-// what the columns mean and who writes them. A writer appends a row to the last file of the row's own month ([`append`]); a reader
-// reads the folder ([`read`]), the month files joined in order, so the measured table's rows run on across them
-// ([`super::measured_rows`] reads past a later file's own copy of the heading).
+// The review ledger is a folder of month files, `docs/records/review-ledger/<YYYY-MM>.md`, then `<YYYY-MM>-2.md` and on where the next
+// row would cross the bar, so that no file grows past what a session can read; `CLAUDE.md` beside them says what the columns mean and who
+// writes them. A writer appends a row to the last file of the row's own month ([`append`]). A reader reads the folder ([`read`]), the
+// month files joined in order, so the measured table's rows run on across them ([`super::measured_rows`] reads past a later file's own
+// copy of the heading).
 //
-// WHY: the one file had reached 4,150,179 bytes (2026-12-08), past what a session can read; the GM's defaults: "review-ledger.md
-// split by month" (484 request.md, "Go-ahead for the spec"), each file within the 20,000-byte bar (spec FR-009).
-//
-// A row goes to its own date's month, not today's (484 T04's choice, the plan silent): the split put each existing row by its date
-// cell, and a row written later for an earlier pass (46 such steps in the measured table, 2026-12-08) keeps every file to one month.
+// A row goes to its own date's month, not today's, so that a row written late for an earlier pass keeps every file to one month.
 
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
@@ -18,10 +14,9 @@ use super::MEASURED_HEADING;
 // The folder, from the clone's root.
 pub const DIR: &str = "docs/records/review-ledger";
 // PROCESS: GUESS
-// The bar a file stays within: the GM's "Something like 20 KB?" (484 request.md, "The size bar"), read as 20,000 bytes as
-// `check md-size` reads it.
+// The bar a file stays within, in bytes, the one `check md-size` holds documents to.
 pub const CAP: usize = 20_000;
-// The table before feature 294, its head and rule: the rows of 2026-08-26 to 2026-10-01 alone.
+// The older table's head and rule, whose rows were written before a pass's class and cost had columns.
 pub const LEGACY_HEAD: &str = "| date | agent | subject (wall) | verdict | found | author had missed? | acted on |\n|---|---|---|---|---|---|---|\n";
 // The measured table's head and rule.
 pub const MEASURED_HEAD: &str = "| date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |\n|---|---|---|---|---|---|---|---|---|---|\n";
@@ -198,11 +193,10 @@ pub fn append(dir: &Path, row: &str, today: &str) -> std::io::Result<PathBuf> {
     Ok(to)
 }
 
-// THE PART `file` OF THE FOLDER `dir` BROUGHT BACK WITHIN THE BAR (500 T97): its newest rows, those past the bar, moved in their order to
-// the month's last part or a new one, as [`append`] would have written them. The parts written, `file` first; none where it stands
-// within the bar, or ends in a line that is no row, or holds one row alone. WHY: two trees each append within the bar to one part and
-// their merge holds both (500 T60 and T61: 2026-12-50.md, 21,533 bytes), and the next change to that part was then refused by
-// `check md-size` and its rows moved by hand.
+// Brings the part `file` of the folder `dir` back within the bar: its newest rows, those past the bar, move in their order to the month's
+// last part or a new one, as [`append`] would have written them. Returns the parts written, `file` first; none where it stands within the
+// bar, ends in a line that is no row, or holds one row alone. A part can pass the bar though every append keeps within it, since two
+// trees may each append to the same part and their merge holds both; `check md-size` would then refuse the next change to it.
 //
 // # Errors
 //
@@ -227,7 +221,7 @@ pub fn roll(dir: &Path, file: &str) -> std::io::Result<Vec<String>> {
         return Ok(Vec::new());
     }
     let mut wrote = vec![file.to_owned()];
-    // the rows written before they leave `file`: a write that fails between loses none
+    // The rows are written before they leave `file`, so a write that fails between the two loses none.
     for row in past.iter().rev() {
         let to = append(dir, row, &month)?;
         let to = to.file_name().unwrap_or_default().to_string_lossy();

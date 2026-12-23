@@ -1,4 +1,5 @@
-// What a returned check said (from `hm_checks.py`): the reply itself, read off the hook's payload or the agent's transcript, and the EDIT blocks in it the round's apply pass may write.
+// What a returned check said: the reply itself, read off the hook's payload or the agent's transcript, and the EDIT blocks in it that the
+// round's apply pass may write.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -15,7 +16,7 @@ static EDIT: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-// A file read as text, undecodable bytes replaced (`errors="replace"`).
+// A file read as text, its undecodable bytes replaced; none where it cannot be read.
 #[must_use]
 pub fn read_lossy(path: &Path) -> Option<String> {
     std::fs::read(path)
@@ -23,12 +24,12 @@ pub fn read_lossy(path: &Path) -> Option<String> {
         .map(|b| String::from_utf8_lossy(&b).into_owned())
 }
 
-// The text of one transcript line when the line is the agent's own: an assistant's text block, or the `text` a wave agent hands back through its
-// `StructuredOutput` call.
+// The text of one transcript line when the line is the agent's own: an assistant's text block, or the `text` a wave agent hands back
+// through its `StructuredOutput` call.
 //
-// A line of another kind (a request blob or a user turn, whose text is a tool's output or the session's instructions) is never the reply: a wave's
-// agent ends on a `StructuredOutput` call with no text block, and the reverse scan took the request blob before it as the reply (449 T349: 334 of
-// the 341 wave replies kept were a truncated manifest view or the MCP instructions, so a check's next round saw no earlier round).
+// A line of another kind, such as a request blob or a user turn, is never the reply: its text is a tool's output or the session's
+// instructions. A wave's agent ends on a `StructuredOutput` call with no text block, so a scan from the end that took any text would
+// return the request blob before that call as the reply.
 fn last_text_of(line: &Value) -> Option<String> {
     if line
         .get("type")
@@ -56,13 +57,12 @@ fn last_text_of(line: &Value) -> Option<String> {
         })
 }
 
-// A returned agent's reply: `last`, else the last text of its own transcript (`hm_checks._reply_of`).
+// A returned agent's reply: `last`, else the last text of its own transcript.
 #[must_use]
 pub fn reply_of(transcript: &str, last: &str) -> String {
     if !last.is_empty() {
         return last.to_owned();
     }
-    // GUARD_EDIT_OK: 477 T322 - the same reply read from the transcript's end, no decision changed
     let Ok(mut file) = std::fs::File::open(transcript) else {
         return String::new();
     };
@@ -73,7 +73,8 @@ pub fn reply_of(transcript: &str, last: &str) -> String {
         let Some(tail) = tail_of(&mut file, from) else {
             return String::new();
         };
-        // a cut after a newline starts a line in both readings: the lines after it are the whole file's last lines, decoded alike
+        // The read may begin inside a line, so what stands before its first newline is dropped; the lines after it are the file's last
+        // lines, each whole.
         let whole = from == 0;
         let lines = if whole {
             &tail[..]
@@ -95,8 +96,8 @@ pub fn reply_of(transcript: &str, last: &str) -> String {
     }
 }
 
-// The first read of a transcript's end for its reply, quadrupled until the reply is found or the file read whole (477 T322: a commit's
-// notice read each of 45 plan reviews' transcripts whole, 276M of its 1.58G instructions). `GUARD_EDIT_OK`: 477 T322's knob, cited
+// The first read of a transcript's end for its reply, quadrupled until the reply is found or the file is read whole. One commit's notice
+// asks for the replies of dozens of plan reviews, and reading each transcript whole was a large part of its work.
 // PROCESS: GUESS (a reply line's size)
 const TAIL_STEP: u64 = 64 * 1024;
 
@@ -109,7 +110,7 @@ fn tail_of(file: &mut std::fs::File, from: u64) -> Option<Vec<u8>> {
     Some(out)
 }
 
-// `t`, each line losing its indent where it carries it (`hm_checks._blocks`' undent).
+// `t`, each line losing the indent `ind` where it carries it.
 fn undent(t: &str, ind: &str) -> String {
     t.split('\n')
         .map(|line| line.strip_prefix(ind).unwrap_or(line))
@@ -126,8 +127,7 @@ pub fn blocks(reply: &str) -> Vec<(String, String, String)> {
         .collect()
 }
 
-// `(path, old, new, category)` of every EDIT block of `reply`: the category the header names in brackets, `EDIT (LINKS) <path>`,
-// else "" (451 T188).
+// `(path, old, new, category)` of every EDIT block of `reply`: the category the header names in brackets, `EDIT (LINKS) <path>`, else "".
 #[must_use]
 pub fn categorized(reply: &str) -> Vec<(String, String, String, String)> {
     EDIT.captures_iter(reply)
@@ -145,19 +145,19 @@ pub fn categorized(reply: &str) -> Vec<(String, String, String, String)> {
         .collect()
 }
 
-// The line a check's finding ends with when it carries no EDIT block - the one form every check agent's contract under
-// `.claude/agents/` gives, and the one [`unread_edits`] reads as no block (451 T228: P7's modal-form reply was refused whole over
-// three of them; the test `every_check_agent_names_the_no_edit_line_the_parser_reads` holds the two sides to each other).
+// The line a check's finding ends with when it carries no EDIT block. It is the one form a check agent's contract under `.claude/agents/`
+// may give for it, and [`unread_edits`] takes it for no block. The test `every_check_agent_names_the_no_edit_line_the_parser_reads` holds
+// the two sides to each other.
 pub const NO_EDIT: &str = "EDIT: none - <why>";
 
 // The form of an EDIT block, as a refusal of an unread one names it.
 pub const EDIT_FORM: &str = "EDIT [(CATEGORY)] <path>, then the lines <<<, the old text, ===, the new text and >>>, each fence at the header's indent (plain text: no bullet or bold, the path alone or in one pair of backticks, the category before it)";
 
-// Each line of `reply` that is shaped as an EDIT block's header or its `<<<` fence but stands in no block the parser reads
-// (`line N: <text>`), FAIL CLOSED (feature 451 T195, gap audit item 12a). WHY: `` EDIT `p` (TRUTH) `` - its category after the
-// path - matched nothing and was dropped without a word, as were a bulleted or bold header and a fence at another indent; the
-// reader that writes refuses a reply holding one, the line and [`EDIT_FORM`] named. A header-shaped line is one whose first word,
-// past any bullet, quote or bold, is `EDIT` (not `EDITS`, `EDITED`); prose that merely holds the word is no header.
+// Each line of `reply` that is shaped as an EDIT block's header or its `<<<` fence but stands in no block the parser reads, as `line N:
+// <text>`. A header with its category after the path, a bulleted or bold header, or a fence at another indent matches nothing, and
+// without this its edit would be dropped without a word; `make apply-edits` refuses a reply holding one, naming the line and
+// [`EDIT_FORM`]. A header-shaped line is one whose first word, past any bullet, quote or bold, is `EDIT` (not `EDITS` or `EDITED`); prose
+// that merely holds the word is no header.
 #[must_use]
 pub fn unread_edits(reply: &str) -> Vec<String> {
     let spans: Vec<(usize, usize)> = EDIT
@@ -173,9 +173,8 @@ pub fn unread_edits(reply: &str) -> Vec<String> {
         let word = line.trim_start_matches(|c: char| {
             c.is_whitespace() || matches!(c, '-' | '*' | '>' | '#' | '+' | '\u{2022}')
         });
-        // [`NO_EDIT`] is the checks' own contract line for a finding with no block (every check agent that writes EDIT blocks): it
-        // opens no block, so it is not an unread one (feature 453's check session, 2026-11-24: nine replies were refused whole for
-        // it and applied from hand-altered copies; 451 T228, P7's modal-form reply). GUARD_EDIT_OK: fixing a guard that fires on correct work.
+        // [`NO_EDIT`] is the checks' own contract line for a finding with no block. It opens no block, so it is not an unread one, and a
+        // reply holding it must not be refused.
         let header = word.strip_prefix("EDIT").is_some_and(|rest| {
             !rest.starts_with(|c: char| c.is_alphanumeric() || c == '_')
                 && !rest
@@ -191,16 +190,16 @@ pub fn unread_edits(reply: &str) -> Vec<String> {
     out
 }
 
-// The checks whose every finding is one of form or wording, never of fact (451 T188, the GM 2026-11-23: "style edits are just a
-// different category of thing than factual inaccuracies"): modal-form's replacement "only rewords" (its contract), record-format's
-// VOCABULARY, SESSION NOTE and HISTORY are how a reader meets the words, record-style is presentation, intro-check a question's opening.
+// The checks whose every finding is one of form or wording, never of fact: modal-form's replacement only rewords, by its contract;
+// record-format's VOCABULARY, SESSION NOTE and HISTORY are how a reader meets the words; record-style is presentation; intro-check is a
+// question's opening.
 pub const WORDING_CHECKS: [&str; 4] =
     ["modal-form", "record-format", "record-style", "intro-check"];
 // (check, category) of the other checks' wording findings: modal-depiction's LINKS fixes a pointer to a drawing page and states no fact.
 const WORDING_CATEGORIES: [(&str, &str); 1] = [("modal-depiction", "LINKS")];
 
-// Whether an EDIT of `check`'s, of `category`, fixes a fact (and so may re-owe a round and what depends on it) rather than wording
-// (applied once, owing nothing): a category no table names, or none told, is factual, so a mislabel never skips a review (451 T188).
+// Whether an EDIT of `check`, of `category`, fixes a fact, and so may owe a round again with what depends on it, rather than wording,
+// which is applied once and owes nothing. A category that no table names, or none given, is factual, so a mislabel never skips a review.
 #[must_use]
 pub fn factual(check: &str, category: &str) -> bool {
     let cat = category.trim().to_uppercase();
@@ -247,8 +246,8 @@ mod tests {
     };
     use l7r_base::testkit::dir;
 
-    // An EDIT header or fence the parser does not read is named, never dropped (feature 451 T195, gap audit item 12a): the
-    // category after the path, a bullet, bold, a fence at another indent; a block read, prose naming EDIT and `EDITS:` are not.
+    // An EDIT header or fence the parser does not read is named, never dropped: the category after the path, a bullet, bold, a fence at
+    // another indent. A block that is read, prose naming EDIT and `EDITS:` are not named.
     #[test]
     fn an_edit_line_the_parser_cannot_read_is_named() {
         for (reply, line) in [
@@ -270,16 +269,14 @@ mod tests {
     // a real block beside it is still read; a bulleted header naming a path is still refused.
     #[test]
     fn the_contract_line_edit_none_is_not_an_unread_edit() {
-        // GUARD_EDIT_OK: the test of a fix to a guard that fired on correct work
         let reply = "FIX 1 needs a source.\nEDIT: none - a source to find\n- EDIT: none - a choice for the GM\n**EDIT: none** - research\nEDIT `l7r/m.md`\n<<<\na\n===\nb\n>>>\n";
         assert_eq!(unread_edits(reply), Vec::<String>::new());
         assert_eq!(blocks(reply).len(), 1);
         assert!(!unread_edits("- EDIT l7r/m.md\n<<<\na\n===\nb\n>>>\n").is_empty());
     }
 
-    // The reply page session P7's cascade got back from modal-form (2026-11-24), byte for byte: three findings ending
-    // `EDIT: none - <why>` beside three real blocks. `make apply-edits` refused it whole on a build without the contract line's
-    // exemption and the session applied it from a hand-altered copy (451 T228); it reads whole, its three blocks found.
+    // A real modal-form reply, byte for byte, with three findings ending `EDIT: none - <why>` beside three real blocks: it reads whole,
+    // its three blocks found.
     #[test]
     fn the_p7_modal_form_reply_is_read_whole() {
         let reply = include_str!("reply_p7_modal_form.txt");
@@ -288,12 +285,11 @@ mod tests {
         assert_eq!(reply.matches("\nEDIT: none - ").count(), 3);
     }
 
-    // The parser and the agent files agree on how a check says it has no edit (451 T228): every line of a check agent's contract
-    // that names a no-edit line names [`NO_EDIT`] itself, the checks that write EDIT blocks name it, and the parser reads it -
-    // plain, bulleted, indented or bold - as no block.
+    // The parser and the agent files agree on how a check says it has no edit: every line of a check agent's contract that names a
+    // no-edit line names [`NO_EDIT`] itself, the checks that write EDIT blocks name it, and the parser reads it - plain, bulleted,
+    // indented or bold - as no block.
     #[test]
     fn every_check_agent_names_the_no_edit_line_the_parser_reads() {
-        // GUARD_EDIT_OK: the test of the agreement T228 pins
         let named = l7r_base::regex::build(r"(?i)\bEDIT\W{0,4}(none|n/a|no edit)\b").unwrap();
         let agents =
             std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../.claude/agents");
@@ -383,8 +379,8 @@ mod tests {
         assert_eq!(reply_file(&no_text.to_string_lossy()), "");
     }
 
-    // 477 T322: the reply is read from the transcript's end, the read grown until a reply is found or the file read whole - a reply
-    // far before the end, a last line longer than the first read with no newline in it, and an earlier reply line cut by the read.
+    // The reply is read from the transcript's end, the read grown until a reply is found or the file is read whole: a reply far before
+    // the end, a last line longer than the first read with no newline in it, and an earlier reply line cut by the read.
     #[test]
     fn a_reply_read_from_the_end_is_the_whole_file_s_last() {
         let d = dir("reply-tail");
@@ -413,7 +409,7 @@ mod tests {
 
     #[test]
     fn a_wave_agent_s_reply_is_its_structured_output_never_a_request_blob() {
-        // the shape of 449 T349's inner-court round: the agent ends on a StructuredOutput call, with a request blob before it
+        // A wave agent's transcript: it ends on a StructuredOutput call, with a request blob before it.
         let d = dir("reply-wave");
         let t = d.join("agent.jsonl");
         std::fs::write(
@@ -447,7 +443,7 @@ mod tests {
         assert_eq!(reply_of(&other.to_string_lossy(), ""), "said");
     }
 
-    // `py_lines` as it read before 477 T336, char by char: the oracle its byte scan is held to.
+    // `py_lines` written char by char: the oracle its byte scan is held to.
     fn char_lines(text: &str) -> Vec<&str> {
         let mut out = Vec::new();
         let mut start = 0;
@@ -487,8 +483,8 @@ mod tests {
         );
         assert_eq!(l7r_base::py_text::py_lines("a\n"), ["a"]);
         assert!(l7r_base::py_text::py_lines("").is_empty());
-        // 477 T336's byte scan, against the char scan it replaced: every boundary, a CR at the end, and the characters sharing a
-        // boundary's lead byte (C2, E2 80) or ending in its last byte, which split nothing
+        // The byte scan against the char scan: every boundary, a CR at the end, and the characters that share a boundary's lead byte (C2,
+        // E2 80) or end in its last byte, which split nothing.
         for text in [
             "x\x0by\x0cz\x1cw\x1dv\x1eu\u{85}t\u{2029}s\r",
             "\r\r\n\n\u{a9}\u{2027}\u{202a}\u{80}\u{2018}é\u{2028}\u{2028}",
