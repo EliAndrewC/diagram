@@ -218,3 +218,4 @@ WAITS ON:
 - as in the first section; none is named in a page.
 FOR A CORRECTION TASK:
 - none
+(Third continuation, added last) The source-reader round on 0435's seven new notes IS recorded (make record-checked, 7 units answered), so it is not owed; the two passages added by hand after it, the date of 1846 and the penalty of 1854, wait for quote-check. No continuation brief was written: what is left waits on the archive searches and on the three sources of FOR THE MERGE.
