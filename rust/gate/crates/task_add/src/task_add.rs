@@ -1,41 +1,21 @@
-// `l7r-gate task-add <feature> [--section FILE] [--physical] [--performance] [--bugfix] [--blocking] [--detection]` - `make task-add`: a task box, and its plan section,
-// filed with the next free id (feature 385 T64, plan D83). Ported whole from `scripts/task-add.py` by feature 449 T135
-// (`ask:449-phase3-remainder`): the root and the feature's directory are the tick's own ([`crate::tick::repo_root`],
-// [`crate::tick::spec_dir`]), asked in process where the Python ran `l7r-gate tick --resolve`; the section's template is the plan
-// gate's ([`l7r_gate_plan::plan::template`]), which the approach gate reads too.
+// `make task-add`: a task box, and its plan section, filed under the next free id. It is a tool because a box inserted by hand costs a
+// session a thousand tokens or more and lets two filings pick one id.
 //
-// WHY. The GM, 2026-10-18: inserting a task "somewhere in the middle of the task list ... sounds like something that could potentially
-// eat up a lot of tokens if we are doing it by hand. And hence why it should get tooling." Tasks T41-T64 were each added by a
-// hand-written insertion script of 1-2k tokens, and two hand-picked ids (T47, T48) collided with an umbrella heading.
+// THE BOX goes before the GM-review box, else at the end of tasks.md, with its research line. THE SECTION is the SECTION= file, whose
+// `{T}` stands for the id; it goes into plan.md before the feature's `## T<n> - the close` heading, else at the end. With no file
+// given, the plan gate's template goes there. Past review-tier `builder` no section is written, unless there is a SECTION= file or
+// PERF=1 or the filing checklist gives it text ([`stubless`]). A task can also be filed as a file of its own ([`own_file`]).
 //
-// THE ID is one more than the highest id of the feature's own tasks in its tasks.md, tasks-done.md (the ticked tasks `make tick`
-// archives, feature 449 T142: an id there is taken), plan.md and plan-done.md. THE BOX goes before
-// the GM-review box (as `claims-carry` places its boxes), else at the end, with its research line. THE SECTION, given, is a file whose
-// text has `{T}` for the id; it goes into plan.md before the feature's `## T<n> - the close` heading, else at the end; none given, the
-// template stub goes there at review-tier `builder` alone, and past it no section at all (484 T56: `check md-size`). The title is
-// `TASK_TITLE`. THE BOX AND THE SECTION ARE ALL IT WRITES (477 T588): the finished sections and ticked boxes are archived, and a
-// file past the size bar rolled over, by the writer onto `staging` after its merge ("ONE WRITER" below). NO LANDS-OPEN MARK OR LINE (feature 405 T32, D4; the GM 2026-10-20): a task nobody has started holds no landing, so a
-// task filed mid-feature needs neither.
+// IT ARCHIVES NOTHING AND ROLLS NO FILE OVER. That is left to the writer onto `staging` ([`cli_into`] says why).
 //
-// MAKE QUICK OVER WHAT IT WROTE (feature 451 T19, D16; FR-011): the box and section written, quick's checks run over them
-// ([`quick`]); on a red they run again with the box and section taken out, and where the with-line run has a failure the other lacks,
-// they stay out and the filing is refused, naming those failures; a red the same without the line is reported as already there and
-// the line kept (put in again). `QUICK_OK="<reason>"` files it anyway, recorded by the tool in the guard log (`make guard-log
-// GUARD=task-add`), as `PERF_LATER_OK` is by `make task-start`.
+// `make quick` IS RUN OVER WHAT IT WROTE ([`quick`], [`checked`]), so a line that would fail the landing's checks is refused here. On
+// a red the checks run again with the box and section taken out: a failure only the filing brings refuses it, and a failure that was
+// there without it is said and the filing kept. `QUICK_OK="<reason>"` files it anyway, recorded in the guard log.
 //
-// A TASK OF ONE FILE (498 T06): `--form file` files the task as a file of its own, a feature's or a standalone one ([`own_file`]).
-//
-// ONE FILING AT A TIME, AND ONLY ITS OWN TEXT TAKEN OUT (feature 451 T84, measured 2026-11-21). The run snapshotted tasks.md and
-// plan.md before it wrote, ran quick, and on a red wrote the whole-file snapshots back - its `was`, then its `now` - so any
-// other edit of the two files made while quick ran went with them. Measured in a scratch tree, a stand-in quick sleeping 1 s and red
-// with a finding outside specs/: two `task-add` 0.3 s apart lost BOTH boxes and both sections in 6 of 6 rounds, each run printing
-// "filed ... already red ... so it is kept"; another writer's line appended during the run without the line was lost in 3 of 3 rounds,
-// during the run with it in 0 of 3 (it was in `now`), and on a refusal in 3 of 3. With a green quick and no stagger 0 of 6 were lost,
-// but the id's read then the write is an unlocked read-modify-write. So the run holds the feature's filing lock ([`lock`], an `flock`
-// under the git common directory) from the id's read to quick's last run, and a withdrawal takes out of the CURRENT text the exact box
-// and section this run put in ([`Insert::withdrawn`]), never a copy written back; a red already there runs quick without the line by
-// withdrawing it and putting it in again by the same rules ([`Filing::put_in`]) - not on a copy of the tree, as quick's lines run in the
-// root itself and read what they like of it.
+// ONE FILING AT A TIME, AND ONLY ITS OWN TEXT TAKEN OUT. The run holds the feature's filing lock ([`lock`]) from reading the id to its
+// end, since an unlocked read and write lets one filing overwrite another's. And a withdrawal takes the exact box and section out of
+// the files as they are then ([`Insert::withdrawn`]), never writing back a copy saved before the checks: that would lose every other
+// edit made while they ran. The checks run in the tree itself and not in a copy, because their lines read whatever they like of it.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -43,8 +23,8 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_gate_plan::plan::template::{PERFORMANCE, RED_EXIT, TEMPLATE};
-// the landing lane's feature, under which a `why` `main` repair's builder files what it finds (468 T153) - one constant with the
-// round arbiter's record of a lane batch's own ask (477 T36)
+// `LANE_FEATURE`, below, is the feature named to someone who files under `F=main`, a lane repair's holder; the round arbiter uses the
+// same constant
 use l7r_base::escape::enough;
 use l7r_base::layout::common_dir;
 use l7r_base::log::Entry;
@@ -75,9 +55,8 @@ fn add_section(plan: &str, tid: &str, section: &str) -> Insert {
             at: close.start(),
             text: body,
         },
-        // ONE blank line before it, the form the by-section merge (`land`'s `carry/sections.rs`, `append`) writes, so a filing that
-        // merge rebuilt and the filer's own text meet in a later merge as the same lines (477 T39: a second blank line before each
-        // section filed at the end conflicted on every carry of `staging` into the coordinator's tree)
+        // ONE blank line before it, as the by-section merge (`rust/gate/crates/land_carry/src/carry/sections.rs`) writes it: with
+        // any other spacing, a section that merge rebuilt and the filer's own copy conflict in the next merge
         None => Insert {
             at: plan.len(),
             text: format!("{}{body}", blank_before(plan)),
@@ -85,7 +64,7 @@ fn add_section(plan: &str, tid: &str, section: &str) -> Insert {
     }
 }
 
-// What puts one blank line between `plan`'s end and a section after it: none on an empty plan or one already ending in a blank line.
+// What leaves one blank line between `plan`'s end and a section after it.
 fn blank_before(plan: &str) -> &'static str {
     if plan.is_empty() || plan.ends_with("\n\n") {
         ""
@@ -96,44 +75,40 @@ fn blank_before(plan: &str) -> &'static str {
     }
 }
 
-// A section with an approach block whose item 6 routes a red result through neither `make arbiter-ask` nor `make budget-change`,
-// read by the plan lint's own rule (495 T58: a first-line search for `make arbiter-ask` alone warned of sections `make decide`
-// and `make plan-delta` pass); the file's `{T}` stands as a task id there.
+// Whether a section's approach block routes a red result (its item 6) through neither `make arbiter-ask` nor `make budget-change`. It
+// asks the plan lint's own rule, so that no section is warned of here which `make decide` and `make plan-delta` would pass.
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.red_exit_routed`
 fn lacks_red_exit(section: &str) -> bool {
     l7r_gate_plan::plan::red_exit_unrouted(&section.replace("{T}", "T0"))
 }
 
-// `l7r-gate task-add ...` from `cwd`, `title` what `TASK_TITLE` says; `QUICK_OK` from the environment.
+// `l7r-gate task-add ...` from `cwd`, the title handed in as the environment's `TASK_TITLE`.
 #[must_use]
 pub fn cli(words: &[String], cwd: &Path, title: &str) -> Reply {
     cli_kind_with(words, cwd, title, &process_env)
 }
 
-// [`cli`]'s own filing, with the environment's variables read through `env`: the kind tag asked of every box (477 T343,
-// [`kind`]), where `cli_with`, the older tests' entry, and [`cli_wrote`], the tier review's carry, ask none.
+// [`cli`] with the environment read through `env`. It asks every box for its kind tag ([`kind`]); [`cli_wrote`], the tier review's
+// carry, asks none.
 pub(crate) fn cli_kind_with(words: &[String], cwd: &Path, title: &str, env: Env) -> Reply {
     cli_into(words, cwd, title, env, &mut wrote::Wrote::default(), true)
 }
 
-// [`cli`], and what the filing wrote ([`wrote::Wrote`]): each file and the exact text a filing it KEPT put into it (its box, its
-// section), none where it kept nothing - what a caller committing only its own lines takes out of the file to find them (477 T132:
-// the tier review's carry). Its list of records an archive step changed (484 T62) is empty since 477 T588: a filing archives nothing.
+// [`cli`], and the exact text the filing put into each file ([`wrote::Wrote`]), so that a caller can commit the filing's own lines and
+// no other change of those files. A refused filing's text may stand in it, so the caller reads the reply's code first.
 #[must_use]
 pub fn cli_kind_wrote(words: &[String], cwd: &Path, title: &str) -> (Reply, wrote::Wrote) {
-    // 477 T542: `make task-add`'s own filing (its kind asked), what it wrote kept for the coordinator's commit of it alone
     let mut wrote = wrote::Wrote::default();
     let said = cli_into(words, cwd, title, &process_env, &mut wrote, true);
     (said, wrote)
 }
 
-// [`cli_kind_wrote`] without the kind tag asked: the tier review's carry (477 T132).
+// [`cli_kind_wrote`] for the tier review's carry, which is asked for no kind tag; a filing that is not kept gives no text.
 #[must_use]
 pub fn cli_wrote(words: &[String], cwd: &Path, title: &str) -> (Reply, wrote::Wrote) {
     cli_wrote_with(words, cwd, title, &process_env)
 }
 
-// [`cli_wrote`] with the environment's variables read through `env`.
 pub(crate) fn cli_wrote_with(
     words: &[String],
     cwd: &Path,
@@ -148,12 +123,11 @@ pub(crate) fn cli_wrote_with(
     (said, wrote)
 }
 
-// The process's environment, as the production entry reads it.
 fn process_env(k: &str) -> Option<String> {
     std::env::var(k).ok()
 }
 
-// One guard-log entry of quick's refusal or its escape (`make guard-log GUARD=task-add`, `make audit`); never fails.
+// One guard-log entry (`make guard-log GUARD=task-add`) of a refusal or an escape taken. A log that cannot be written stops no filing.
 fn record(event: &str, detail: &str, rule: &str) {
     let detail: String = detail.chars().take(400).collect();
     let _ = l7r_base::log::write(&Entry {
@@ -167,13 +141,11 @@ fn record(event: &str, detail: &str, rule: &str) {
     });
 }
 
-// A PERFORMANCE TASK'S EXPECTED BENEFIT (461 T220; the GM 2026-11-30: "you are appropriately prioritizing these efficiency /
-// performance tasks according to how important they are, i.e. how much benefit they are expected to grant?"): `title` as it is
-// filed. A task that is performance work - `PERF=1`, or a `[perf]` title (the set-down hook's reading) - carries the scheduling
-// policy's benefit field ([`l7r_queue::builder_queue::policy::benefit`]): its own, `BENEFIT=` (`TASK_BENEFIT`) written after its
-// leading tags, or, for an unknown, `BENEFIT_OK="<reason>"`, written `[benefit: unknown, GUESS]` and recorded; else it is refused,
-// nothing written, naming the form. A field the title already carries is read by `value`, refused with its error unless it is
-// [`UNKNOWN`] (461 T227). A `BENEFIT=` on any other task is written too, as given.
+// `title` with its expected benefit, by which the scheduling policy ranks performance work: without one the task would rank last as
+// unestimated, and nobody would know why. Performance work is `PERF=1` or a title the queue reads as such. Such a filing has its benefit
+// in the title already, or gives `BENEFIT=` (`TASK_BENEFIT`), written after the title's leading tags, or, where the benefit is unknown,
+// `BENEFIT_OK="<reason>"`, recorded and written `[benefit: unknown, GUESS]`. With none of the three it is refused and nothing is
+// written. A `BENEFIT=` on any other task is written too.
 // PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit
 fn benefit(title: &str, performance: bool, env: Env) -> Result<String, Reply> {
     use l7r_queue::builder_queue::policy::benefit::{tagged, value, FORM, OPEN, UNKNOWN};
@@ -200,8 +172,8 @@ fn benefit(title: &str, performance: bool, env: Env) -> Result<String, Reply> {
     if !perf {
         return Ok(title.to_owned());
     }
-    // 461 T227 (lane-31's review f52): a title's own field is read as the policy reads it (`benefit::of`, its first field), so a
-    // malformed one is refused here rather than filed to rank last as unestimated; `unknown, GUESS` is the one inside it stands
+    // a title's own field is read as the policy reads it, so that a malformed one is refused here and not filed to rank last;
+    // `unknown, GUESS` is the one value that is no number and stands
     if let Some((_, rest)) = title.split_once(OPEN) {
         let Some((inside, _)) = rest.split_once(']') else {
             return refuse(format!(
@@ -230,9 +202,9 @@ fn benefit(title: &str, performance: bool, env: Env) -> Result<String, Reply> {
     Ok(tagged(title, UNKNOWN))
 }
 
-// THE REGRESSION TAG (471 T18, `l7r_gate_core::regresses`): `REGRESSES=<commit or task>` (`TASK_REGRESSES`) written on the line as
-// `[regresses: <ref>]` after its leading tags, the mark `make task-time` and `make feature-report` count a regression by; a form
-// naming no commit and no task, or one given beside a title carrying its own tag, refused with nothing written.
+// `title` with the mark `make task-time` and `make feature-report` count a regression by: `REGRESSES=<commit or task>`
+// (`TASK_REGRESSES`), written `[regresses: <ref>]` after its leading tags. A value naming neither, or one given beside a title that
+// carries its own tag, is refused and nothing is written.
 fn regresses(title: &str, env: Env) -> Result<String, Reply> {
     use l7r_gate_core::regresses::{parse, tagged, OPEN};
     let given = env("TASK_REGRESSES")
@@ -259,8 +231,7 @@ fn regresses(title: &str, env: Env) -> Result<String, Reply> {
     }
 }
 
-// `title` with its class marks: `[bugfix]` where `fix` asks it, then `[blocking]` written first where `block` does - a mark it
-// already bears, or an empty title, left as it is.
+// `title` with the class marks the scheduling policy ranks by, `[blocking]` before `[bugfix]`; a mark it already bears is not doubled.
 fn tag(title: &str, fix: bool, block: bool) -> String {
     let tagged = format!("{} {title}", l7r_queue::builder_queue::policy::BUGFIX_TAG);
     let title = if fix && !title.is_empty() && !l7r_queue::builder_queue::policy::bugfix(title) {
@@ -276,7 +247,7 @@ fn tag(title: &str, fix: bool, block: bool) -> String {
     }
 }
 
-// `title` tagged `[detection]` first where `detect` asks it (477 T626) - a mark it already bears, or an empty title, left as it is.
+// `title` with the `[detection]` mark first, for a gap in the tools that was found by hand.
 fn detected(title: &str, detect: bool) -> String {
     use l7r_queue::builder_queue::policy::{detection, DETECTION_TAG};
     if detect && !title.is_empty() && !detection(title) {
@@ -286,16 +257,13 @@ fn detected(title: &str, detect: bool) -> String {
     }
 }
 
-// The command line's words read (split out of `cli_into` for clippy's function length): `--physical`, `--performance`, the words
-// left, `--section`'s file, and the title tagged by `--bugfix` and `--blocking`.
+// What the command line's words say: `--physical`, `--performance`, the words left, the `--section` file, and the title with the marks
+// that `--bugfix`, `--blocking` and `--detection` ask for.
 fn flags(words: &[String], title: &str) -> (bool, bool, Vec<String>, String, String) {
     let physical = words.iter().any(|a| a == "--physical");
     let performance = words.iter().any(|a| a == "--performance");
-    // 461 T81 (FR-011): BUGFIX=1 tags the box `[bugfix]`, the process-bugfix class's one mark, which the scheduling policy reads
     let fix = words.iter().any(|a| a == "--bugfix");
-    // 461 T228: BLOCKING=1 tags it `[blocking]`, written first, the class the policy ranks above every other
     let block = words.iter().any(|a| a == "--blocking");
-    // 477 T626: DETECTION=1 tags it `[detection]`, written first, the class the policy ranks first after an owed repair
     let detect = words.iter().any(|a| a == "--detection");
     let mut args: Vec<String> = words
         .iter()
@@ -325,7 +293,7 @@ fn flags(words: &[String], title: &str) -> (bool, bool, Vec<String>, String, Str
     )
 }
 
-// `QUICK_OK`'s reason, "" where none is given; a value too short to be a reason refused (feature 451 T19).
+// `QUICK_OK`'s reason, "" where none is given; a value too short to be a reason is refused.
 fn quick_reason(env: Env) -> Result<String, Reply> {
     let quick_ok = env("QUICK_OK")
         .map(|w| strip(&w).to_owned())
@@ -337,8 +305,8 @@ fn quick_reason(env: Env) -> Result<String, Reply> {
     Ok(quick_ok)
 }
 
-// The tree the filing is made in: a pool tree no task holds (464 T147), its filing committed and filed onto staging at the end, or
-// refused here where nothing would; a held tree whose hand-in keeps its filing off staging (464 T173), refused before the id is read.
+// The state of the tree the filing is made in: [`released::Released`] where no hand-in will carry the filing, so that it is committed
+// and filed onto `staging` at its end. Refused where the filing would reach no other tree, before an id is read.
 fn tree_of(root: &Path, feature: &str, title: &str) -> Result<Option<released::Released>, Reply> {
     let released = released::of(root);
     if let Some(refused) = released
@@ -354,14 +322,13 @@ fn tree_of(root: &Path, feature: &str, title: &str) -> Result<Option<released::R
         .map_or(Ok(released), Err)
 }
 
-// [`cli`] with the environment's variables read through `env` (a closure in the tests), asking no kind tag: the older tests' entry
-// (477 T343), whose filings keep their exact lines.
+// [`cli`] with the environment read through `env` and no kind tag asked, for the tests that check a filed line word for word.
 #[cfg(test)]
 pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> Reply {
     cli_into(words, cwd, title, env, &mut wrote::Wrote::default(), false)
 }
 
-// 477 T140: a title over lines (a carried finding's list) filed as one line, so its box stays whole; a one-line title as given.
+// A title over several lines, as a carried finding's list is, put on one: a box is one line, and the rest would fall out of it.
 fn one_line(title: &str) -> std::borrow::Cow<'_, str> {
     if title.contains('\n') {
         title
@@ -374,8 +341,7 @@ fn one_line(title: &str) -> std::borrow::Cow<'_, str> {
     }
 }
 
-// `title` with every mark a filing writes on its line, and the note a conversion's bare ident wrapped says; or the refusal, nothing
-// written (split out of `cli_into` for clippy's function length, 501 T23).
+// `title` with every mark a filing writes on its line, and the note said where a conversion's bare ident was put in backticks.
 fn marked(
     title: &str,
     root: &Path,
@@ -387,14 +353,13 @@ fn marked(
         .and_then(|m| kind::written(&m, env, need_kind))
         .and_then(waits::read)
         .and_then(|m| procedure::written(&m, root, env))
-        // 501 T23: a speed filing tagged [perf], a fix asked [blocking], [perf] or neither, before its benefit is asked
+        // before the benefit, since a speed filing is tagged [perf] here and is then asked for its benefit
         .and_then(|(m, note)| rank::asked(&m, performance, env, need_kind).map(|m| (m, note)))
         .and_then(|(m, note)| benefit(&m, performance, env).map(|t| (t, note)))
 }
 
-// Where filing `title` under `feature` goes - the feature's directory and the SECTION= file's path, `cwd`'s `section` - or the
-// refusal of a filing that cannot go: a finding already carried, a trivial one, F=main, no such feature, no such file (split out of
-// `cli_into` for clippy's function length, 501 T23).
+// Where filing `title` under `feature` goes: the feature's directory and the path of the SECTION= file. Refused where the filing
+// cannot go, or where the title is no task to file.
 fn placed(
     root: &Path,
     cwd: &Path,
@@ -406,7 +371,7 @@ fn placed(
     if let Some(refused) = no_task(root, title, env) {
         return Err(refused);
     }
-    // 468 T153: a `why` `main` repair's builder is briefed `F=main`, which no specs directory holds - the feature to file under named
+    // the builder of a repair to `main` is briefed `F=main`, which is no feature: one who files under it is told where to
     if feature == l7r_queue::builder_queue::repairs::staged::MAIN_KEY {
         return Err(reply(String::new(), format!("task-add: F=main is a lane repair's holder, no feature of its own: file a defect of the lane, its repairs or the builders' tooling under F={LANE_FEATURE} (the follow-ups of 468, the landing lane's, closed), and one in a feature's own code under that feature (`git log -1 --format=%s -- <path>` names it)\n"), 2));
     }
@@ -424,15 +389,14 @@ fn placed(
     Ok((d, section_file(cwd, section)?))
 }
 
-// The refusal of a title that is no task to file.
+// The refusal of a title that is no task to file: a finding some task already carries, or a small mend.
 fn no_task(root: &Path, title: &str, env: Env) -> Option<Reply> {
-    // a finding of a batch already carried as a task (468 T117): that line named, nothing written
     carried::refusal(root, title, env)
-        // a lint, a wording, a doc line (468 T152): fixed in the filer's own commit, nothing written
+        // a lint, a wording, a doc line: mended in the filer's own commit, which costs less than a task
         .or_else(|| trivial::refusal(title, env))
 }
 
-// The path of the SECTION= file `section`, `cwd` where none is given; refused where it is no file.
+// The path of the SECTION= file `section`; `cwd`, a directory, where none is given.
 fn section_file(cwd: &Path, section: &str) -> Result<std::path::PathBuf, Reply> {
     let path = cwd.join(section);
     if section.is_empty() || path.is_file() {
@@ -445,15 +409,14 @@ fn section_file(cwd: &Path, section: &str) -> Result<std::path::PathBuf, Reply> 
     ))
 }
 
-// `QUICK_OK`'s reason and make quick's check lines in `root`, or the refusal (split out of `cli_into` for clippy's function length,
-// 501 T23).
+// `QUICK_OK`'s reason, and the check lines of `make quick` in `root`.
 fn quick_of(root: &Path, env: Env) -> Result<(String, Vec<String>), Reply> {
     let quick_ok = quick_reason(env)?;
     let lines = quick::lines(root).map_err(|why| reply(String::new(), format!("task-add: refused, nothing written - make quick's checks cannot be listed, so what it writes cannot be checked (feature 451 T19): {why}\nRun it from the repository, whose Makefile has `quick:`.\n"), 2))?;
     Ok((quick_ok, lines))
 }
 
-// `cli_with`, what the filing wrote put into `wrote` ([`cli_wrote`]); `need_kind` where a box must carry its kind tag.
+// The filing every entry above runs: what it wrote goes into `wrote`, and `need_kind` says whether the box must carry its kind tag.
 fn cli_into(
     words: &[String],
     cwd: &Path,
@@ -463,7 +426,6 @@ fn cli_into(
     need_kind: bool,
 ) -> Reply {
     let joined = one_line(title);
-    // 498 T06: a task of one file
     match own_file::form(words) {
         Ok(None) => {}
         Ok(Some(rest)) => {
@@ -488,7 +450,7 @@ fn cli_into(
         Ok(placed) => placed,
         Err(refused) => return refused,
     };
-    // 489 T89: the filing checklist's first answers, written after the section as PERF=1's questions are
+    // the filing checklist's first answers, which go after the section as PERF=1's questions do
     let (into, list) = match fold::into::asked(env, &section, physical).and_then(|into| {
         checklist::asked((&root, &d), title, &section_path, env, need_kind).map(|l| (into, l))
     }) {
@@ -507,19 +469,17 @@ fn cli_into(
         Ok(held) => held,
         Err(refused) => return refused,
     };
-    // ONE WRITER (477 T588): the box and the section go into tasks.md and plan.md alone - no archive move (484 T59's first step) and
-    // no roll-over into `plan/` or `tasks/` parts (477 T328, T330). Only the writer onto `staging` (`make file-staged`, the hand-in's
-    // commit) archives and rolls over, after its merge, so a part is never named on two sides; `check md-size` leaves a side's open
-    // plan.md and tasks.md to it. WHY: 12 of the 27 merge episodes of 2026-12-15 were those parts and moves made on both sides, 82% of
-    // the coordinator's merge cost (477 T577).
+    // ONE WRITER: the box and the section go into tasks.md and plan.md alone. Only the writer onto `staging` (`make file-staged`, or a
+    // hand-in's commit) archives finished tasks and rolls a file over into parts, after its merge. Were each filing to do so, two trees
+    // would make the same part or move and their merge would conflict.
     let after = |mut said: Reply| {
-        // 485 T17: a conversion's bare ident put in backticks, said
+        // the note that a conversion's bare ident was put in backticks
         said.stderr.insert_str(0, &wrapped);
         said
     };
     let at = (root.as_path(), d.as_path(), args[0].as_str());
     let quick = (lines.as_slice(), quick_ok.as_str());
-    // 477 T26: the finding as a note under an open task's box, no box of its own
+    // the finding goes as a note under an open task's box, with no box of its own
     if let Some(into) = into {
         return after(fold::into::file(
             at,
@@ -530,7 +490,7 @@ fn cli_into(
             env,
         ));
     }
-    // 489 T02: a feature's TASK_CAP-th task, or any in a Closed feature, refused under the lock, nothing written
+    // asked under the lock, so that no other filing takes the last place meanwhile
     if let Some(refused) = cap::refusal(&d) {
         return after(refused);
     }
@@ -550,8 +510,8 @@ fn cli_into(
     )
 }
 
-// A box [`file`] wrote, taken to its end: each file it wrote put into `wrote`, `make quick`'s lines asked of it ([`checked`]), then
-// [`ended`], the fold told, a paused feature said. `at` and `quick` as [`fold::into::file`] takes them.
+// A box [`file`] wrote, taken to its end: its text put into `wrote`, `make quick`'s checks run over it ([`checked`]), its tree's end
+// made ([`ended`]), and what else is to say of it said. `at` and `quick` are as [`fold::into::file`] takes them.
 fn kept(
     at: (&Path, &Path, &str),
     (lines, quick_ok): (&[String], &str),
@@ -577,13 +537,13 @@ fn kept(
     let ended = ended(at, released, &filing.tid, || drop(marked), said, env);
     let ended = fold::told(root, d, &filing.tid, title, env, ended);
     let ended = paused(root, d, &filing.tid, ended, env);
-    let waits = env("TASK_WAITS").unwrap_or_default(); // 477 T604: `make task-add WAITS=`
-    procedure::queued(at, (&filing.tid, &waits), title, (ended, wrote)) // 485 T18: a conversion queued
+    let waits = env("TASK_WAITS").unwrap_or_default(); // `make task-add WAITS=`
+    procedure::queued(at, (&filing.tid, &waits), title, (ended, wrote)) // a conversion queued
 }
 
-// A filing's end under the tree's lock, after any hand-in that set it aside (468 T36), its in-flight mark removed by `unmark`: a
-// released tree's filing kept is committed and filed onto staging (464 T147), and so is one in a tree held at the start that its
-// hand-in released meanwhile. `at` is the tree, the feature's directory and the feature as named; `what` names the filing.
+// A filing's end. Under the tree's lock, and so after any hand-in that set the filing aside, its in-flight mark is removed by `unmark`.
+// A filing kept in a released tree is then committed and filed onto `staging`, and so is one whose tree was held at the start and
+// released by its hand-in meanwhile. `at` is the tree, the feature's directory and the feature as named; `what` names the filing.
 fn ended(
     (root, d, feature): (&Path, &Path, &str),
     released: Option<&released::Released>,
@@ -613,8 +573,8 @@ fn ended(
     ended
 }
 
-// A filing kept (`said` green) while the pool is paused (468 T140, `make pool-pause`) or `make pool-hold FILINGS=on` stands (468
-// T146): the task held as it is filed, its line after `said`'s; a hold that cannot be written said too, the filing kept.
+// A filing kept while the pool is paused, `make pool-hold FILINGS=on` stands or a run list stands, or a close-out's fix round: the task
+// held, or put on the run list, as it is filed, and that said. Where the hold cannot be written that is said too, and the filing is kept.
 fn paused(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) -> Reply {
     let Some(common) = common_dir(root).filter(|_| said.code == 0) else {
         return said;
@@ -622,22 +582,21 @@ fn paused(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) -> Reply 
     let name = d.file_name().unwrap_or_default().to_string_lossy();
     let number: String = name.chars().take_while(char::is_ascii_digit).collect();
     let utc = l7r_gate_core::record::repo::utc_now();
-    // 477 T344: the tasks the filing tree is held for, and those its caller names, a run list's FOLLOW=1 parents
+    // a run list taking its tasks' follow-ups takes this one by its parents
     let parents = parents(&common, root, env);
-    // 477 T360: the filed task's own kind, as its line tags it, counts its own follow-ups in a run under its kind
-    // 477 T464: and its domain, a session's own tooling or bug filing joining a run list
+    // a run list records the task's own kind, to count its follow-ups by, and takes a session's own filing by its domain
     let lines = l7r_gate_core::change_kind::lines(root, &number);
     let line = lines.get(&l7r_records::features::tasks::id_key(tid));
     let tag = line
         .and_then(|line| l7r_gate_core::change_kind::of(line))
         .and_then(Result::ok);
     let kind = tag.map(|t| t.kind.word);
-    // 477 T626: a [detection] box is held by no filing hold, joining a run list after its prioritized head
+    // no hold on filings holds a [detection] box, which joins a run list after its prioritized head
     let detection = line.is_some_and(|l| {
         l.split_once(tid)
             .is_some_and(|(_, t)| l7r_queue::builder_queue::policy::detection(t.trim_start()))
     });
-    // 490 T62: a close-out's fix round is held for the close-out's own brief, never joined to the run list
+    // a close-out's fix round is held for the close-out's own brief and never joins the run list
     let held = match close_out::held(&common, (&number, tid), &utc, env) {
         Ok(None) if detection => l7r_lane::pool_hold::detection::detected(
             &common,
@@ -664,15 +623,14 @@ fn paused(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) -> Reply 
     said
 }
 
-// How long a filing waits for another's lock, in seconds (GUESS, a knob: `L7R_TASK_ADD_LOCK_WAIT`, unmeasured): a filing holds it for
-// two runs of quick's checks - T19 measured its seven lines side by side at 0.12 s - so this outlasts a slow pair many times over and
-// still refuses a holder that hangs.
+// How long a filing waits for another's lock, in seconds (GUESS, a knob: `L7R_TASK_ADD_LOCK_WAIT`). A filing holds it for up to two runs
+// of quick's checks, the slowest measured near 15 seconds, and for its own filing onto `staging` where it makes one, which was not
+// measured. The wait is meant to outlast these and still refuse a holder that hangs.
 const LOCK_WAIT_S: f64 = 120.0;
 
-// The feature's filing lock (feature 451 T84), held from the id's read to quick's last run: an `flock` on
-// `task-add-<feature>.lock` in the git common directory, read by the layout resolver from the files (463 T065: a worktree's `.git`
-// is a FILE, so where git did not answer, the old fallback `<tree>/.git` raised and no id was reserved), `<root>/.git` only where no
-// repository stands; waited for up to [`LOCK_WAIT_S`]; refused past it with nothing written, naming the lock file.
+// The feature's filing lock, held from the id's read to the filing's end: an `flock` in the git common directory, so that
+// every worktree of the clone waits on the same one. Where no repository stands it is under `<root>/.git`. After [`LOCK_WAIT_S`] the
+// filing is refused with nothing written, and the lock file is named.
 pub(crate) fn lock(root: &Path, d: &Path, env: Env) -> Result<std::fs::File, Reply> {
     let name = d.file_name().unwrap_or_default().to_string_lossy();
     let path = common_dir(root)
@@ -688,10 +646,9 @@ pub(crate) fn lock(root: &Path, d: &Path, env: Env) -> Result<std::fs::File, Rep
     }
 }
 
-// One filing's own text: its id, its box's title and research line, and its section (`{T}` for the id), put into the CURRENT
-// tasks.md and plan.md by [`Filing::put_in`] and taken out of them again by [`Filing::take_out`].
+// One filing's own text, put into the files as they stand by [`Filing::put_in`] and taken out of them by [`Filing::take_out`].
 struct Filing<'a> {
-    // The tree the filing writes in, whose own git directory keeps its in-flight mark (468 T36, [`in_flight`]).
+    // The tree the filing writes in, whose own git directory keeps its in-flight mark ([`in_flight`]).
     root: &'a Path,
     d: &'a Path,
     tid: String,
@@ -707,16 +664,15 @@ struct Placed {
     plan_made: bool,
 }
 
-// A file's bytes as text, as they are now: no line ending rewritten, for only the filing's own text is taken out of them.
+// A file's text with its line endings as they are, since only the filing's own text may change when it is taken out.
 fn current(path: &Path) -> Result<String, String> {
     let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
     String::from_utf8(bytes).map_err(|e| format!("UnicodeDecodeError: {}: {e}", path.display()))
 }
 
 impl Filing<'_> {
-    // The box into tasks.md, before the GM's, and the section into plan.md, before the close, by the rules of [`add_box`] and
-    // [`add_section`] over the files as they are now.
-    // Under the tree's filing lock, its in-flight mark written first (468 T36), so a hand-in never stages the text half written.
+    // The box and the section put into the files as they are now. The in-flight mark is written first, under the tree's lock, so that a
+    // hand-in never stages the text half written.
     fn put_in(&self) -> Result<Placed, String> {
         let _tree = in_flight::hold(self.root)?;
         let (tasks_path, plan_path) = (self.d.join("tasks.md"), self.d.join("plan.md"));
@@ -734,7 +690,7 @@ impl Filing<'_> {
             "",
         )?;
         write_file(&tasks_path, boxed.applied(&tasks).as_bytes())?;
-        // no section to write (484 T56, [`file`]): plan.md untouched, its insert empty, which [`Filing::take_out`] passes over
+        // no section to write: plan.md is untouched, and the empty insert is one that [`Filing::take_out`] passes over
         if self.section.is_empty() {
             return Ok(Placed {
                 tasks: boxed,
@@ -761,7 +717,7 @@ impl Filing<'_> {
     }
 
     // The box and the section taken out of the files as they are now, whatever else was written meanwhile, and a plan.md the filing
-    // made removed when nothing else is in it; each file tried, then an error naming each that could not be.
+    // made removed when nothing else is in it. Both files are tried before an error is given, which names each that failed.
     fn take_out(&self, placed: &Placed) -> Result<(), String> {
         let _tree = in_flight::hold(self.root)?;
         let failed: Vec<String> = [
@@ -779,7 +735,6 @@ impl Filing<'_> {
         }
     }
 
-    // One file's text taken out, as [`Filing::take_out`] says.
     fn take_one(
         &self,
         name: &str,
@@ -799,7 +754,7 @@ impl Filing<'_> {
     }
 }
 
-// A filing's in-flight mark, removed when its run ends however it ends (468 T36).
+// Removes a filing's in-flight mark however its run ends, an early return included.
 struct Unmark<'a, 'b>(&'a Filing<'b>);
 
 impl Drop for Unmark<'_, '_> {
@@ -808,13 +763,13 @@ impl Drop for Unmark<'_, '_> {
     }
 }
 
-// A filing of feature directory `d` that writes plan.md nothing (484 T56): no SECTION= file, no PERF=1 and no filing
-// checklist (`extra`, what follows the section), past review-tier `builder`.
+// Whether a filing writes nothing into plan.md: it has no SECTION= file and nothing to add after one (`extra`, PERF=1's questions or the
+// filing checklist), and past review-tier `builder` a builder writes no plan section, so a template would never be filled.
 fn stubless(d: &Path, section: &str, extra: &str) -> bool {
     section.is_empty() && extra.is_empty() && !l7r_lane::tiers::review_tier_at(d).at_builder()
 }
 
-// What a filing's section opens with: nothing where it is `stubless`, the template with no SECTION= file, else that file's text.
+// What a filing's section opens with: the SECTION= file's text, or the template where none is given.
 fn base_text(stubless: bool, section: &str, path: &Path) -> Result<String, String> {
     if stubless {
         Ok(String::new())
@@ -825,12 +780,11 @@ fn base_text(stubless: bool, section: &str, path: &Path) -> Result<String, Strin
     }
 }
 
-// What is said of a SECTION= file that [`lacks_red_exit`].
 fn red_exit_note(section: &str) -> String {
     format!("task-add: SECTION={section}'s checklist item 6 routes no red exit through `make arbiter-ask` or `make budget-change` - the plan review will ask for: {RED_EXIT}\n")
 }
 
-// The box and the section written: what was printed, the filing and where its text went, or what raised after what was printed.
+// The box and the section written: what was printed, the filing and where its text went. The error holds what was printed before it.
 fn file<'a>(
     root: &'a Path,
     d: &'a Path,
@@ -841,9 +795,6 @@ fn file<'a>(
     extra: &str,
 ) -> Result<(String, String, Filing<'a>, Placed), (String, String)> {
     let mut err = String::new();
-    // NO STUB PAST REVIEW-TIER `builder` (484 T56): there a builder writes no plan section (461 T171, T173), so the template's
-    // 2,450 bytes were never filled - and `check md-size` (484 T08) holds a plan.md over the bar to its baseline row, which every
-    // stub's growth broke, refusing each filing. A SECTION= file, or PERF=1's checklist, is still written.
     let tier = l7r_lane::tiers::review_tier_at(d);
     let stubless = stubless(d, section, extra);
     let base = base_text(stubless, section, section_path).map_err(|why| (String::new(), why))?;

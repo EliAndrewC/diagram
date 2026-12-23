@@ -1,19 +1,15 @@
 // PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit
-// THE RANK ASKED AT FILING (501 T23; the GM 2026-12-21, 501 request.md 'the default order of the builders' work': after his named
-// first, "catastrophic bug fixes that are just kind of blocking our ability to do anything", ahead even of it, then "things that we
-// expect to have a significant permanent positive effect on our throughput"): a filing's class marks are what the scheduling policy
-// ranks it by (`l7r_queue::builder_queue::policy`), so `make task-add` asks them where the kind says the box is one of these.
+// THE RANK IS ASKED AT FILING. The scheduling policy (`l7r_queue::builder_queue::policy`) ranks a task by the class marks of its line, so
+// a speed-up or an urgent fix filed without its mark waits as plain work until someone notices. So `make task-add` asks for the mark
+// where the kind says the task is one of these, and refuses, nothing written, where the filing does not answer:
 //
-// - KIND=speed/... (the same outcome, faster) answers whether it is `[blocking]` (BLOCKING=1) or not (BLOCKING=0), and is performance
-//   work by its kind: its box is tagged `[perf]`, and the benefit step after this one asks its `BENEFIT=`. WHY: 501 T09, T15 and T16
-//   were filed speed/ with no `[perf]` and ranked as plain work until the session tagged them by hand at 16:45Z, and T15 and T16 were
-//   the faults the GM ranked ahead of his named first (the plan review, 2026-12-21: a speed filing's blocking is never silent).
-// - a fix - KIND=local/... ("a local fix") or a `[bugfix]` box (BUGFIX=1) - answers whether it is `[blocking]` (BLOCKING=1), `[perf]`
-//   (PERF=1, its BENEFIT= asked next) or neither (BLOCKING=0).
-// Either is refused with nothing written where it says none.
+// - KIND=speed/... says whether it is `[blocking]` (BLOCKING=1) or not (BLOCKING=0). It is performance work by its kind, so its box is
+//   tagged `[perf]`, and the benefit step after this one asks for its `BENEFIT=`.
+// - A fix, KIND=local/... or a `[bugfix]` box (BUGFIX=1), says whether it is `[blocking]` (BLOCKING=1), `[perf]` (PERF=1) or neither
+//   (BLOCKING=0).
 //
-// Asked nothing: a filing past `make task-add`'s own entry (the lane's carry, `need` false), a note under another box (`FOLD_INTO=`), a
-// close-out's fix round (`CLOSE_OUT=`), a box already marked `[blocking]` or `[detection]`; a fix marked `[perf]` or PERF=1.
+// Not asked: a filing that is not `make task-add`'s own (`need` false, as the tier review's carry is); a note under another box
+// (`FOLD_INTO=`); a close-out's fix round (`CLOSE_OUT=`); a box already marked `[blocking]` or `[detection]`; a fix that is `[perf]`.
 
 use l7r_base::py_text::strip;
 use l7r_gate_core::change_kind::of;
@@ -26,8 +22,7 @@ use crate::{reply, Reply};
 // The tag a speed filing is written with.
 const PERF: &str = "[perf]";
 
-// `title` with the class mark its kind implies, or the refusal of a speed or fix filing that answers no rank; `perf` where PERF=1 was
-// given, `need` where `make task-add` itself files.
+// `title` with the class mark its kind implies, or the refusal; `perf` where PERF=1 was given.
 pub(super) fn asked(title: &str, perf: bool, env: Env, need: bool) -> Result<String, Reply> {
     let given = |name: &str| strip(&env(name).unwrap_or_default()).to_owned();
     let elsewhere = ["TASK_FOLD_INTO", "TASK_CLOSE_OUT"]

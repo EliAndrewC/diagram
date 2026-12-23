@@ -1,14 +1,11 @@
-// A FINDING ALREADY CARRIED AS A TASK (468 T117; lane-125, 2026-12-03): the fix-up check of lane-125 carried f180 - T106's
-// after-figure, measurable only once T106 runs on main - as 468 T114, and the correctness tier's repair r178, whose tree held
-// no T114 (the carry's lines sat uncommitted in the coordinator's tree), filed 468 T116 for the same finding; T114 was withdrawn
-// by hand as its duplicate. So a finding of a batch is carried ONCE: [`line`] names the task that already carries it - the
-// findings log's `deferred` line for it (`tier_review::defer`, every tree's at once, in the git common directory), else an
-// open task line of the tree or of `staging` naming both the batch and the finding as words - and both filings ask it: the fix-up
-// check's carry (the lane crate's `review::carry`) names that line and defers to it in place of filing, and `make task-add`
-// refuses a title whose batch and finding it names ([`refusal`]), naming the line, escape `DUPLICATE_OK="<reason>"`.
+// A FINDING IS CARRIED ONCE. A finding of a batch's review can be filed from two sides, by the fix-up check's carry and by a builder
+// of a repair, and neither sees the other's box while it stands uncommitted in another tree. So both ask [`line`] for the task that
+// carries it already: the findings log's `deferred` line, which every tree of the clone shares, else a task line that is not
+// withdrawn, in the tree or on `staging`, naming both the batch and the finding. The carry then names that task in place of filing,
+// and `make task-add` refuses ([`refusal`]), the escape `DUPLICATE_OK="<reason>"`.
 //
-// WHY both words and not the finding's id alone: a finding id is `f<n>` (`tier_review`'s `filed`), and a title may say `f64` of a
-// float; the batch's `lane-<n>` beside it, and the findings log holding that finding of that batch, keep such a word out.
+// Both words are asked and not the finding's id alone, because an id is `f<n>` and a title may say `f64` of a float. The batch's
+// `lane-<n>` beside it, and the log holding that finding of that batch, keep such a word out.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -34,8 +31,7 @@ fn has_word(text: &str, word: &str) -> bool {
     })
 }
 
-// The task that carries `batch`'s finding `finding` (the module's doc), as `<feature> T<n>`: its `deferred` line in the findings
-// log of the git common directory `common`, else an open task line under `root`'s `specs/*/tasks.md` or `staging`'s naming both.
+// The task that carries `batch`'s finding `finding`, as `<feature> T<n>`; `common` is the git common directory, which holds the log.
 #[must_use]
 pub fn line(common: Option<&Path>, root: &Path, batch: &str, finding: &str) -> Option<String> {
     let log = common.map(tier_review::read).unwrap_or_default();
@@ -47,8 +43,7 @@ pub fn line(common: Option<&Path>, root: &Path, batch: &str, finding: &str) -> O
         return Some(task.to_owned());
     }
     let grep = ["grep", "-n", "-w", "-F", "-e", finding];
-    // the open tasks and their rolled-over parts (477 T330)
-    // ...in either layout (498 T04)
+    // the open tasks and the parts they roll over into, in either layout of `specs/`
     let specs = [
         lookup::pathspecs("tasks.md"),
         lookup::pathspecs("tasks/*.md"),
@@ -81,8 +76,7 @@ pub fn line(common: Option<&Path>, root: &Path, batch: &str, finding: &str) -> O
     })
 }
 
-// The batch and the finding a title names (its first `lane-<n>` and its first `f<n>`), where `common`'s findings log holds that
-// finding of that batch.
+// The batch and the finding a title names, its first word of each form, where the findings log holds that finding of that batch.
 fn named(common: &Path, title: &str) -> Option<(String, String)> {
     let first = |r: &Regex| Some(r.find(title).ok().flatten()?.as_str().to_owned());
     let (batch, finding) = (first(&BATCH)?, first(&FINDING)?);
@@ -92,8 +86,7 @@ fn named(common: &Path, title: &str) -> Option<(String, String)> {
     known.then_some((batch, finding))
 }
 
-// `make task-add`'s refusal, nothing written, of a `title` naming a finding [`line`] finds already carried; `DUPLICATE_OK=
-// "<reason>"` files it anyway, recorded (`make guard-log GUARD=task-add`).
+// `make task-add`'s refusal, nothing written, of a `title` naming a finding that a task already carries.
 pub(super) fn refusal(root: &Path, title: &str, env: Env) -> Option<Reply> {
     let common = l7r_base::layout::common_dir(root)?;
     let (batch, finding) = named(&common, title)?;
