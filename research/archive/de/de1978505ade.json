@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T18:38:52+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/988906/R0000555/full/2400,/0/default.jpg",
+ "first": "de/de1978505ade/20261223T183850Z",
+ "gm_copies": [],
+ "keys": [
+  "rikugun-rekishi-3-ndl-988906"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "de/de1978505ade/20261223T183850Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "e5913ce6821fb3611f84d37626b63696ea1758220a1df40cb317fcd88833efee",
+ "url": "https://dl.ndl.go.jp/api/iiif/988906/R0000555/full/2400,/0/default.jpg"
+}
