@@ -1,7 +1,9 @@
 10-mat	tatami
 1868	1868
+3 mo 1 shi	shi of silver
 3-mat	tatami
 4 mats	tatami
+4 mo 1 shi	shi of silver
 6 mats	tatami
 6-mat	tatami
 8 mats	tatami
@@ -24,6 +26,7 @@ across the beams	ridge span
 adept	adept
 adepts	adept
 adlittoral	adlittoral
+admeasurement	admeasurement
 administrative village	administrative village
 administrative villages	administrative village
 admiral's	Admiral's men
@@ -199,6 +202,7 @@ bakumatsu	bakumatsu
 bakushu	bakushu
 bald hill	bald hill
 bald hills	bald hill
+baleen	baleen
 balk	baulk
 balks	baulk
 bamboo grass	sasa
@@ -336,6 +340,7 @@ black-seal land	shuinchi
 black-seal lands	shuinchi
 block village	kaison
 block villages	kaison
+blubber	blubber
 blyxa	Blyxa
 bo	bo
 board feet	board foot
@@ -363,6 +368,8 @@ bon	Bon
 bondservant	bondservant
 bondservants	bondservant
 bondservants'	bondservant
+bonito	bonito
+bonitos	bonito
 book of songs	Book of Songs
 book-entry rice	book-entry rice
 boom	boom
@@ -1078,6 +1085,8 @@ draw-basins	draw-basin
 drawdown	drawdown
 dream of the red chamber	Hongloumeng
 dressed stone	dressed stone
+dried fillet	fish fillet
+dried fillets	fish fillet
 drift record	drift record
 drift records	drift record
 drill ground	drill ground
@@ -1364,10 +1373,13 @@ firebox	firebox
 fireboxes	firebox
 firebrand	firebrand
 firebrands	firebrand
+fish fillet	fish fillet
+fish fillets	fish fillet
 fish fry	fish fry
 fish landing	fry landing
 fish landings	fry landing
 fish mouth	fish mouth
+fish-money	fish-money
 fish-scale polder	yulin wei
 fish-scale polders	yulin wei
 fish-scale register	fish-scale register
@@ -1429,6 +1441,10 @@ footplank	footplank
 footplanks	footplank
 footslope	footslope
 footslopes	footslope
+fore-mast man	foremast hand
+fore-mast men	foremast hand
+foremast hand	foremast hand
+foremast hands	foremast hand
 forest litter	forest litter
 forest litters	forest litter
 forest stand	forest stand
@@ -1686,6 +1702,7 @@ gossypium arboreum	G. arboreum
 gossypium barbadense	G. barbadense
 gossypium herbaceum	G. herbaceum
 goten	goten
+goto islands	Goto islands
 gou	gou
 goulan	goulan
 goura	gogura
@@ -1854,6 +1871,8 @@ harappan	Harappan
 hardiness zone	hardiness zone
 hari-ma	hari-ma
 harima	Harima
+harpooner	harpooner
+harpooners	harpooner
 hasa	hazakake
 hasagi	hazakake
 hashi	hashi
@@ -2110,6 +2129,10 @@ hulled	hulling
 huller	hulling
 hullers	hulling
 hulling	hulling
+humpback	humpback
+humpback whale	humpback
+humpback whales	humpback
+humpbacks	humpback
 hundred articles	hundred articles
 hundred poets	Hundred Poets
 hundredweight	hundredweight
@@ -2629,7 +2652,9 @@ king's men	King's men
 king-post	king post
 kinki	Kinki
 kinki region	Kinki
+kinoe ne	kinoe-ne
 kinoe saru	kinoe-saru
+kinoe-ne	kinoe-ne
 kinoe-saru	kinoe-saru
 kinryuzan	Kinryuzan
 kinsei fuzokushi	Morisada manko
@@ -3081,6 +3106,7 @@ mats	mat
 matsu	matsu
 matsudaira tadaaki	Matsudaira Tadaaki
 matsumae	Matsumae
+matsumae sanbutsu taigai kagami	Matsumae sanbutsu taigai kagami
 mature harappan	Harappan
 mayasaki	mayasaki
 meander	meander
@@ -3160,6 +3186,7 @@ military farm-colony	military farm colony
 milling rate	milling rate
 milling rates	milling rate
 million btu	BTU
+milt	milt
 mimasaka	Mimasaka
 mimasaka province	Mimasaka
 mimizuka	ear mound
@@ -3373,6 +3400,7 @@ namban	Namban
 nanbokucho	Northern and Southern Courts
 nanbu country	Tohoku
 nanbu domain	Tohoku
+nanbu kelp	Nanbu kelp
 nanbu magariya	Tohoku
 nanbu region	Tohoku
 nando	nando
@@ -3550,6 +3578,7 @@ ogashoya	ogashoya
 ohaguro dobu	ohaguro-dobu
 ohaguro-dobu	ohaguro-dobu
 ohkaji	ōkaji
+oil-money	oil-money
 ojoya	ogashoya
 okabasho	okabasho
 okabe	okabe
@@ -3639,6 +3668,7 @@ overlay	overlay
 overlays	overlay
 owaiya	owaiya
 owari	Owari
+ox year	year of the tiger
 ox-bow lake	ox-bow lake
 ox-bow lakes	ox-bow lake
 ox-frame	ox-frame
@@ -3825,6 +3855,7 @@ prefecture	prefectural city
 prefectures	prefectural city
 press log	press log
 press logs	press log
+pressed lees	pressed lees
 price index	consumer price index
 principal axes	principal axis
 principal axis	principal axis
@@ -4038,6 +4069,8 @@ ridge-raising	ridge-raising
 riffle	riffle
 riffles	riffle
 right transmission commissioner	Right Transmission Commissioner
+right whale	right whale
+right whales	right whale
 rikuzen	Rikuzen
 rikuzen province	Rikuzen
 rin	rin
@@ -4216,6 +4249,7 @@ sasumata	sasumata
 satetsu	satetsu
 satoyama	satoyama
 satsuma	Satsuma
+satsuma fillets	fish fillet
 scattered farmstead	sankyoson
 scattered village	sankyoson
 scattered villages	sankyoson
@@ -4384,6 +4418,7 @@ shen kuo	Shen Kuo
 shen shi nongshu	Shen shi nongshu
 sheng	sheng
 shi	shi
+shi of silver	shi of silver
 shibai-goya	shibai-goya
 shibata domain	Shibata domain
 shiboku sanso	four trees
@@ -4558,6 +4593,8 @@ small rent	topsoil owner
 smashings	smashings
 smoke louvre	kemuridashi
 smoke louvres	kemuridashi
+smoked fillet	fish fillet
+smoked fillets	fish fillet
 snow-viewing lantern	yukimi
 so village	so village
 so villages	so village
@@ -4571,6 +4608,7 @@ soja	soja
 sokohi	sokohi
 solar time	solar time
 solidity	solidity
+sols	sols
 somokuka shasei zukan	Somokuka shasei zukan
 son of heaven	Son of Heaven
 song	Song dynasty
@@ -4605,6 +4643,9 @@ spate	spate
 special historic site	Special Historic Site
 special historic sites	Special Historic Site
 species richness	species richness
+sperm oil	sperm whale
+sperm whale	sperm whale
+sperm whales	sperm whale
 sphere	Sphere
 spillway	spillway
 spillways	spillway
@@ -5049,6 +5090,7 @@ tie-rails	tie-rail
 tientsin	Tientsin
 tier	tier
 tiers	tier
+tiger year	year of the tiger
 tiller	tillering
 tillered	tillering
 tillering	tillering
@@ -5109,6 +5151,7 @@ topsoil owner	topsoil owner
 topsoil owners	topsoil owner
 tori-niwa	toriniwa
 torii	torii
+torii kai no kami	Torii Kai no kami
 toriimoto	Toriimoto
 torimono mitsu dogu	three arresting tools
 toriniwa	toriniwa
@@ -5119,6 +5162,7 @@ torreya	torreya
 tortoise-shell	tortoise-shell
 tortoise-shell net	tortoise-shell
 tosa	Tosa
+tosa fillets	fish fillet
 tosa province	Tosa
 toshiyori	toshiyori
 tosho-gu	Toshogu
@@ -5613,6 +5657,7 @@ yashikigami	yashikigami
 yashikigami-sama	yashikigami
 yashikirin	yashikirin
 yashikiyama	yashikiyama
+yashu	Yashu
 yatai	yatai
 yatai stall	yatai
 yatai stalls	yatai
@@ -5624,8 +5669,15 @@ yayi	yayi
 yayoi	Yayoi period
 yayoi period	Yayoi period
 yazhou	Yazhou
+year of the cock	year of the tiger
 year of the dragon	year of the dragon
+year of the monkey	year of the tiger
+year of the ox	year of the tiger
+year of the rat	year of the tiger
+year of the tiger	year of the tiger
 years of the dragon	year of the dragon
+years of the rat	year of the tiger
+years of the tiger	year of the tiger
 yi dynasty	Joseon
 yi network	shukuba
 yiyou	sexagenary year
