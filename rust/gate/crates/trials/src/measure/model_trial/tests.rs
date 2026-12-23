@@ -1,4 +1,4 @@
-// The cases of `test_model_trial.py`, and every verb against a stand-in for `claude`.
+// Every verb of a model trial, against a stand-in for `claude`.
 
 use std::path::{Path, PathBuf};
 
@@ -35,9 +35,9 @@ fn lines(path: &Path, records: &[Value]) {
     .unwrap();
 }
 
-// The develop branch layout (463 T067): a main checkout `<scratch>/m` holding the common directory, with one commit and an agent
-// file; the coordinator's tree at `m/.worktrees/coordinator` (git's own `git worktree add`, so its `.git` is a FILE), the registry
-// naming it; and the stand-in `claude`. The trial reads from the coordinator's tree.
+// The develop branch layout: a main checkout `<scratch>/m` holding the common directory, with one commit and an agent file; the
+// coordinator's tree at `m/.worktrees/coordinator` (git's own `git worktree add`, so its `.git` is a FILE), the registry naming it; and
+// the stand-in `claude`. The trial reads from the coordinator's tree.
 fn world(tag: &str) -> (l7r_base::tempdir::TempDir, Trial) {
     let top = crate::checks::scratch(tag);
     let main = top.join("m");
@@ -153,7 +153,7 @@ fn the_omit_field_is_added_and_taken_away() {
     );
 }
 
-// A prompt recorded in a session clone, before 463 step 13: the record still holds such runs, so their text is still read.
+// Recorded runs from session clones are still in the record, so the paths their prompts name are still read.
 #[test]
 fn the_paths_a_prompt_names_outside_any_checkout() {
     let prompt = "Bundle: /tmp/l7r-check/x/MANIFEST.md. Read `/diagram/.clones/c/.git/review-snapshot/u/clone`, not /diagram/.clones/c/pool/m.";
@@ -442,8 +442,8 @@ fn prepare_builds_a_case_at_head_with_the_tested_model() {
     assert_eq!(meta(&out)["as_subagent"], true);
 }
 
-// 476 T52: a run recorded in a session clone `/diagram/.clones/<name>` names no tree - none stands since 463 step 13, and a stale
-// repository left under the main checkout's `.clones/` is not read - so its case is read at the trial tree's own HEAD of the time.
+// A run recorded in a session clone `/diagram/.clones/<name>` names no tree, even where a stale repository is left under the main
+// checkout's `.clones/`, so its case is read at the trial tree's own HEAD of the time.
 #[test]
 fn a_run_recorded_in_a_session_clone_is_read_at_the_trial_tree_s_head() {
     let (top, t) = world("mt-commit");
@@ -479,7 +479,7 @@ fn a_run_recorded_in_a_session_clone_is_read_at_the_trial_tree_s_head() {
     assert_eq!(meta(&out)["commit"].as_str().unwrap(), head);
 }
 
-// The commit given by hand, which reads no reflog, and one that names nothing (split from the reflog case by feature 449 T167).
+// The commit given by hand, which reads no reflog, and one that names nothing.
 #[test]
 fn prepare_takes_the_commit_by_hand_and_refuses_one_that_names_nothing() {
     let (top, t) = world("mt-at");
@@ -724,9 +724,8 @@ fn checkouts(out: &Path) -> Vec<String> {
     names
 }
 
-// Two arms never share a build target (451 T523): the launcher names a tree's target by its basename, so m14's eight arms, each
-// checkout named `tree`, shared one cargo lock and one tool binary. Two arms of one name under two trials get checkouts of their own
-// names, `prepare`, `snapshot` and `run` find the same one, and a re-prepare keeps it.
+// Two arms never share a build target, which the launcher names by a tree's basename: two arms of one name under two trials get checkouts
+// of their own names, `prepare`, `snapshot` and `run` find the same one, and a re-prepare keeps it.
 #[test]
 fn each_arm_checks_out_under_a_name_of_its_own() {
     let (top, mut t) = world("mt-arms");
@@ -879,8 +878,8 @@ fn in_the_develop_branch_layout_main_at_the_time_is_the_main_checkout_s_and_a_di
     );
 }
 
-// lane-72's fix-up r112 (463 T067): a case whose clone stands in no git tree takes the clone itself as the main checkout; its
-// snapshot then fails on the clone it cannot copy, said as an error, never a panic.
+// A case whose clone stands in no git tree takes the clone itself as the main checkout; its snapshot then fails on the clone it cannot
+// copy, said as an error, never a panic.
 #[test]
 fn a_snapshot_of_a_clone_in_no_git_tree_reads_the_clone_as_its_checkout() {
     let (top, mut t) = world("mt-snapshot-lone");
