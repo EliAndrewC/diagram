@@ -22,10 +22,10 @@ FOR T09 (0301): its sentence that no recorded price of fish in a Japanese city w
 - Sakai 1842, a port beside Osaka, as under FOR THE MERGE.
 FOR A CORRECTION TASK: none.
 
-FOR THE MERGE: (the handoff's, `qc-handoff.md` lines 87-89, 162-167 and 242-245, where the passages stand in full, and this session's)
+FOR THE MERGE: (the handoff's, `qc-handoff.md` lines 89-91 and `qc-handoff-2.md` lines 65-70 and 145-148, where the passages stand in full, and this session's)
 - Links once queue A lands: 0399 and 0401 are not in this tree. 0401 can name 0411 for the hatte outfit (600 to 700 ryo), the seine boats' timber (1807), the hemp (1808-65) and the Izu net shares (1862, 1866), and 0412 for the whalers' hemp (1856) and 222 oars. 0411 and 0412 can name 0425 and link 0399 and 0401.
 - `uchiura-gyomin-shiryo-1884975` was reserved here; queue A cites the same volume. Keep one entry.
-- Sakai 1842, `sakai-nesage-1842-ndl` (queue A): the handoff's line 163 has ready words for 0420, "And before the great rise?"; the verdicts of 0420 and 0414 and the note city-fish-silent change with it.
+- Sakai 1842, `sakai-nesage-1842-ndl` (queue A): `qc-handoff-2.md` line 66 has ready words for 0420, "And before the great rise?"; the verdicts of 0420 and 0414 and the note city-fish-silent change with it.
 - Izu's live bream, `izu-gyomin-ndl-1461544` (queue A): the handoff's next line has ready words for 0414, "What did fish cost where it was landed?".
 - Howell, `howell-1995-capitalism-from-within` (pages3): the handoff has ready words for 0411 on Ezo's leases, a loan and a debt.
 - `shen-bang-wanshu-zaji` (pages6): search its text for the fish a Beijing county bought in the 1590s.
