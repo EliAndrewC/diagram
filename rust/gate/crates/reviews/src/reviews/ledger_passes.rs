@@ -364,7 +364,7 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
     } else {
         String::new()
     };
-    let owed = trace::told(settle::unanswered(&passes, &text)?, &transcripts)?;
+    let owed = trace::told(settle::unanswered(&passes, &text)?, &mut found)?;
     // the ledger is `docs/records/review-ledger/` (484 T04; the one file `docs/records/review-ledger.md` from 484 T11,
     // `dev/review-ledger.md` before), so the repository is three up either way
     let repo = resolve(&ledger)
@@ -390,7 +390,7 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
             .cloned()
             .collect();
         let (kept, whose) = left::split(&reviews, &repo, &mut found, &landing);
-        let made = rows::plan_review_rows(&kept, &transcripts, &repo)?;
+        let made = rows::plan_review_rows(&kept, &mut found, &repo)?;
         if !made.is_empty() {
             for row in &made {
                 write_row(&ledger, row)?;
@@ -408,7 +408,7 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
         ));
     }
     if !o.write.is_empty() {
-        return write_owed(o, env, &owed, (&ledger, &repo, &transcripts));
+        return write_owed(o, env, &owed, (&ledger, &repo), &mut found);
     }
     // every reader leaves an open task's pass to that task's landing or session (451 T147, T157, `left.rs`): the refusals, and since
     // 451 T231 the listing and a commit's notice, which named such rows as owed with "WRITE=", which refuses them
@@ -511,10 +511,10 @@ fn outcome(nothing: bool) -> &'static str {
 // A write by hand's passes sorted (451 T105, 461 T166; `write_owed` says why): those it writes, the recorded plan reviews it refuses,
 // the open tasks it leaves passes to and how many it leaves. (Split from `write_owed` by lane-111's fix-up r159, clippy's 100-line
 // bar.)
-fn by_hand(
+fn by_hand<'a>(
     mine: &[Pass],
-    repo: &Path,
-    transcripts: &Path,
+    repo: &'a Path,
+    transcripts: &mut settle::Transcripts<'a>,
 ) -> Result<(Vec<Pass>, usize, Vec<String>, usize), String> {
     let (mut kept, mut refused, mut left_to, mut left_passes) = (Vec::new(), 0, Vec::new(), 0);
     let none = left::Landing {
@@ -537,15 +537,16 @@ fn by_hand(
 }
 
 // `--write`: each owed pass of the session (or, for a feature's specs directory, each traced to that feature) appended as a row
-// filled from its agent's reply; `at` is the ledger, its repository and the transcripts' directory.
+// filled from its agent's reply; its places are the ledger and its repository,
+// `transcripts` the run's one index of them (502 T83: a session's write looked each of the 693 owed passes up among every session).
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply
-fn write_owed(
+fn write_owed<'a>(
     o: &Opts,
     env: &Env,
     owed: &[Pass],
-    at: (&Path, &Path, &Path),
+    (ledger, repo): (&Path, &'a Path),
+    transcripts: &mut settle::Transcripts<'a>,
 ) -> Result<Reply, String> {
-    let (ledger, repo, transcripts) = at;
     let mut mine = Vec::new();
     // a filtered write's other passes stay owed for their own writes (464 T87, `pick.rs`)
     let mut outside = 0;

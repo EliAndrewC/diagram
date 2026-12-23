@@ -72,7 +72,7 @@ pub fn spec_facts(dirs: &[PathBuf]) -> Vec<Facts> {
     let Some(first) = dirs.first() else {
         return Vec::new();
     };
-    let clone = first.parent().and_then(Path::parent).unwrap_or(first);
+    let clone = &l7r_records::features::spec_dir::tree_of(first).0;
     let staged = super::memo::knob_is(clone, l7r_lane::tiers::HAND_IN_BASE, "staged");
     let Some((commit, gens)) = staged.then(|| generations(clone)).flatten() else {
         count(dirs.len());
@@ -105,7 +105,7 @@ pub fn spec_facts(dirs: &[PathBuf]) -> Vec<Facts> {
         .collect();
     let rels: Vec<String> = moved.iter().map(|n| format!("{n}/spec.md")).collect();
     count(rels.len());
-    let texts = l7r_records::features::tasks::blobs(clone, &commit, "specs", &rels);
+    let texts = l7r_records::features::spec_dir::blobs(clone, &commit, &rels);
     let mut index = Index {
         features: kept
             .features
@@ -135,21 +135,25 @@ pub fn spec_facts(dirs: &[PathBuf]) -> Vec<Facts> {
     out
 }
 
-// `staging`'s commit and its `specs/` directories' tree ids by name, read by one `rev-parse` and one `ls-tree`: `None` where
+// `staging`'s commit and its feature directories' tree ids by name, read by one `rev-parse` and one `ls-tree`: `None` where
 // either fails. GUARD_EDIT_OK: feature 477 T640 - read by the closes' cache (`policy::closed`) too
 pub(crate) fn generations(clone: &Path) -> Option<(String, BTreeMap<String, String>)> {
     let at = format!("{}^{{commit}}", super::facts::STAGING);
     let commit = super::facts::git_ok(clone, &["rev-parse", "--verify", "-q", &at])?
         .trim()
         .to_owned();
-    let listed = super::facts::git_ok(clone, &["ls-tree", &commit, "specs/"])?;
+    // the new layout's folders listed beside the spec root (498 T05): git names what stands in them, not the folders
+    let homes = l7r_records::features::spec_dir::folders();
+    let mut args = vec!["ls-tree", commit.as_str()];
+    args.extend(homes.iter().map(String::as_str));
+    let listed = super::facts::git_ok(clone, &args)?;
     let gens = listed
         .lines()
         .filter_map(|l| {
             let (head, path) = l.split_once('\t')?;
             let mut w = head.split_whitespace().skip(1);
             let (kind, id) = (w.next()?, w.next()?);
-            let name = path.strip_prefix("specs/")?;
+            let (name, _) = l7r_records::features::spec_dir::feature_of(path)?;
             (kind == "tree").then(|| (name.to_owned(), id.to_owned()))
         })
         .collect();

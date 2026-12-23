@@ -326,6 +326,86 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T02": {
+   "section_sha256": "f277c6e4a17bdbd084bbb139118d1eefdcfb42032e598f50828a1477a00ce956",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The format file becomes a Jinja template read by the minijinja crate rather than our own syntax grown",
+     "class": "within",
+     "why": "The GM asked for 'if statements and math' at 'the templating level'; the crate gives both. The choice of engine was left open, and the plan says the render cost is not soundly measured rather than resting on it."
+    },
+    {
+     "id": "D2",
+     "summary": "Every site where Rust chose a word (states, stuck causes and repairs, filings, later runs, joins) hands the template plain values",
+     "class": "within",
+     "why": "This is his 'can you not just hard code it'."
+    },
+    {
+     "id": "D3",
+     "summary": "Every named value always has a default; minutes fields and lists are added; promoting is 0 for a snapshot of filings alone",
+     "class": "within",
+     "why": "Makes conditions and arithmetic usable; takes nothing asked for away."
+    },
+    {
+     "id": "D4",
+     "summary": "The coordinating session edits the file directly and files it with make file-staged",
+     "class": "within",
+     "why": "Delivers wording changes 'without us needing a new task'."
+    },
+    {
+     "id": "D5",
+     "summary": "A draft command prints the line and names errors over sample lines",
+     "class": "within",
+     "why": "Supports experimenting with the line, the stated purpose."
+    },
+    {
+     "id": "D6",
+     "summary": "A broken file shows the last good template with present values and says so, where the task line says the last good line is kept",
+     "class": "within",
+     "why": "The GM's words do not settle this; the task line is the session's build of them. Its aim, a usable line when the file is broken, is met and the counts stay current."
+    },
+    {
+     "id": "D7",
+     "summary": "The file is renamed; a build from before the task shows its built-in format with no note until develop has the new build",
+     "class": "within",
+     "why": "A passing state of the changeover; the finished result is what was asked."
+    },
+    {
+     "id": "D8",
+     "summary": "Promotion reads testing, retesting, retest #2; other words stay",
+     "class": "within",
+     "why": "He asked for testing and test in place of checking and check 'for promotion', on the status line only."
+    },
+    {
+     "id": "D9",
+     "summary": "A stuck promotion past its first run reads 'stuck - develop red' instead of 'recheck #2 - develop red'",
+     "class": "within",
+     "why": "The old wording said a recheck was running when none was. It is declared, removes a 'check' word from promotion, and can now be changed in the file."
+    },
+    {
+     "id": "D10",
+     "summary": "The built-in fallback template keeps the older default words",
+     "class": "within",
+     "why": "It is the fallback, not the tracked line he reads, which carries the new words; he said internal matters do not concern him."
+    },
+    {
+     "id": "D11",
+     "summary": "Order: after 501 T68, before 503's move of the settings files",
+     "class": "within",
+     "why": "States dependencies only and overrides nothing in his priority (behind the empty trees fixes and high priority throughput fixes)."
+    },
+    {
+     "id": "D12",
+     "summary": "The check runner's stop on a check that writes Cargo.lock is not fixed here but filed as T65",
+     "class": "within",
+     "why": "Not part of the status line request, and filed with an order rather than dropped."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -417,6 +497,42 @@
    "sha256": "3efda4ce17d113197df650aac5c5785757a1ccc16bf81f062e62a1e3c388ccca",
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T83 (one lookup a dispatch, each listing every session folder: `make apply-edits` took minutes)": {
+   "sha256": "c15ab542cfb7f5815129f5875ce26d9f48f2883a46c4e3ecb998935e4641657a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T83 Approach (checklist part A)": {
+   "sha256": "827a516122499957c13e990a1c16be45511d218aaf2e9939f62ae8fb8630c38b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T83 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "2cf3169bce0f0769def0c8bd0dda5d13e064db9bb820483cb95ce56d963e870a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "7ab7de5fa6d0b7cfb94fd216889763658248cd5233500083e17cead18316397e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T68 (502 T61 found that the blocked-site refusal and the earlier-attempts notice had no process ident)": {
+   "sha256": "c8ecebc0737b95c7a8f9c50dbd1abe1f0dd3bee08b88a74ea14aa0d3de92262d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T68 Approach (checklist part A)": {
+   "sha256": "24a6f03367774423f42996d86a51b3f5866818634e84a546bc9e065e1a726e5f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   }
  },
@@ -1055,6 +1171,202 @@
      "summary": "The day's waits are measured first; the tier's minutes after the change are not measured, and a falsifier is left to read them",
      "class": "within",
      "why": "The task asks for a measurement of the last day's promotions before the change, which is given. The missing after-measurement is stated plainly, not claimed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T83 (one lookup a dispatch, each listing every session folder: `make apply-edits` took minutes)",
+    "### T83 Approach (checklist part A)",
+    "### T83 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "A dispatch records its transcript at launch and return, and the files its reply's EDITs name at return",
+     "class": "within",
+     "why": "The task line asks for a transcript found from what the dispatch names and for reading by the files edited; this records both."
+    },
+    {
+     "id": "A2",
+     "summary": "A dispatch that names no transcript is served from one listing made once a run",
+     "class": "within",
+     "why": "It covers the dispatches from before the task, so no earlier round is dropped, and ends the search made once a dispatch."
+    },
+    {
+     "id": "A3",
+     "summary": "An earlier dispatch is read only where its edited files meet the report's or it has no edited field; a reply that nowhere holds an edited file's name is not parsed",
+     "class": "within",
+     "why": "This is the line's 'of the files the report edits alone'; a dispatch without the field is still read, so the refusal is kept."
+    },
+    {
+     "id": "TREE",
+     "summary": "The line's 'of this tree' is not applied as a filter: every tree's rounds on the report's files are read",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It departs from the letter of the line, but the line also says the refusal of an edit reversing an earlier round's keeps working. A page moves between trees at its landing, so a tree filter would let another tree's settled words be put back. The line's own words imply the exception, it reads more and not less, and the file filter still gives the speed asked for (1.2 to 3.0 s on the plan's runs, with no dispatch yet holding the new fields)."
+    },
+    {
+     "id": "SUBJECTS",
+     "summary": "Dispatches are not screened by their subjects",
+     "class": "within",
+     "why": "The line asks for the files edited, not subjects; a subject screen would lose refusals the line keeps."
+    },
+    {
+     "id": "SITES",
+     "summary": "The other lookups made once a dispatch (bundle/earlier.rs, modal.rs, arbiter/bundle.rs) and the ledger's per-pass asks are put right in the same task",
+     "class": "within",
+     "why": "The line asks that the other callers be found and put right with it."
+    },
+    {
+     "id": "LEFT",
+     "summary": "passes.rs, ledger.rs, decision_quiz and ended.rs keep their lookups",
+     "class": "within",
+     "why": "The line's class is callers that look a transcript up once per dispatch. The first three ask once a hook call, a command or a named role. ended.rs, judged by itself, asks once a builder's reversal row older than ENDED_S, not once a dispatch, and the owed file held no such row; no wrong outcome is left."
+    },
+    {
+     "id": "AFTER",
+     "summary": "The working day's count and times are not taken in this task; a follow-up is handed to the session to file, 502 being at its task cap",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A working day's figures after the change cannot exist before the landing, so taking them inside the task is impossible, not awkward. The plan states the gap, keeps the measure as a named follow-up and gives before and after runs meanwhile. The ruling covers the deferral, not dropping the measure: the follow-up is owed."
+    },
+    {
+     "id": "LEDGER-OWED",
+     "summary": "make ledger-owed is not timed after the change",
+     "class": "within",
+     "why": "The line's After asks for make apply-edits' count and times only; the plan says plainly that this was not measured."
+    },
+    {
+     "id": "EXITS",
+     "summary": "Green: the run ends in seconds and the reversal tests pass. Red: the failure recorded, the task set down, and a claim that it cannot be done ruled by the arbiter",
+     "class": "within",
+     "why": "It matches the line's aim and its kept refusal, and gives the session no right to drop the task on its own word."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T02 (the status line's words change in one file, with ifs, comparisons and arithmetic, and no task)",
+    "### T02 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The format file becomes a Jinja template read by the minijinja crate rather than our own syntax grown",
+     "class": "within",
+     "why": "The GM asked for 'if statements and math' at 'the templating level'; the crate gives both. The choice of engine was left open, and the plan says the render cost is not soundly measured rather than resting on it."
+    },
+    {
+     "id": "D2",
+     "summary": "Every site where Rust chose a word (states, stuck causes and repairs, filings, later runs, joins) hands the template plain values",
+     "class": "within",
+     "why": "This is his 'can you not just hard code it'."
+    },
+    {
+     "id": "D3",
+     "summary": "Every named value always has a default; minutes fields and lists are added; promoting is 0 for a snapshot of filings alone",
+     "class": "within",
+     "why": "Makes conditions and arithmetic usable; takes nothing asked for away."
+    },
+    {
+     "id": "D4",
+     "summary": "The coordinating session edits the file directly and files it with make file-staged",
+     "class": "within",
+     "why": "Delivers wording changes 'without us needing a new task'."
+    },
+    {
+     "id": "D5",
+     "summary": "A draft command prints the line and names errors over sample lines",
+     "class": "within",
+     "why": "Supports experimenting with the line, the stated purpose."
+    },
+    {
+     "id": "D6",
+     "summary": "A broken file shows the last good template with present values and says so, where the task line says the last good line is kept",
+     "class": "within",
+     "why": "The GM's words do not settle this; the task line is the session's build of them. Its aim, a usable line when the file is broken, is met and the counts stay current."
+    },
+    {
+     "id": "D7",
+     "summary": "The file is renamed; a build from before the task shows its built-in format with no note until develop has the new build",
+     "class": "within",
+     "why": "A passing state of the changeover; the finished result is what was asked."
+    },
+    {
+     "id": "D8",
+     "summary": "Promotion reads testing, retesting, retest #2; other words stay",
+     "class": "within",
+     "why": "He asked for testing and test in place of checking and check 'for promotion', on the status line only."
+    },
+    {
+     "id": "D9",
+     "summary": "A stuck promotion past its first run reads 'stuck - develop red' instead of 'recheck #2 - develop red'",
+     "class": "within",
+     "why": "The old wording said a recheck was running when none was. It is declared, removes a 'check' word from promotion, and can now be changed in the file."
+    },
+    {
+     "id": "D10",
+     "summary": "The built-in fallback template keeps the older default words",
+     "class": "within",
+     "why": "It is the fallback, not the tracked line he reads, which carries the new words; he said internal matters do not concern him."
+    },
+    {
+     "id": "D11",
+     "summary": "Order: after 501 T68, before 503's move of the settings files",
+     "class": "within",
+     "why": "States dependencies only and overrides nothing in his priority (behind the empty trees fixes and high priority throughput fixes)."
+    },
+    {
+     "id": "D12",
+     "summary": "The check runner's stop on a check that writes Cargo.lock is not fixed here but filed as T65",
+     "class": "within",
+     "why": "Not part of the status line request, and filed with an order rather than dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T68 (502 T61 found that the blocked-site refusal and the earlier-attempts notice had no process ident)",
+    "### T68 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T68-1",
+     "summary": "One new ident, PAGE_FETCH_CHECKED_FIRST, owns both the blocked-site refusal and the earlier-attempts notice, stated as seven rules drawn from 312's request, FR-001 to FR-003, FR-017, FR-018 and its plan",
+     "class": "within",
+     "why": "The task asks for one process ident for these two behaviors, and both come from 312's request: citation rules enforced by tooling, and what a source was tried for recorded and consulted first."
+    },
+    {
+     "id": "T68-2",
+     "summary": "The guard, the list's reader, the stores and the source tools cite the rules by name, and their tests say which rule they assert",
+     "class": "within",
+     "why": "The task names the guard; citing the other sites of the same rules covers FR-002's and FR-003's own routes and stores and drops nothing."
+    },
+    {
+     "id": "T68-3",
+     "summary": "ARCHIVE_READ_BEFORE_WEB's card names the new owner in place of saying there is none",
+     "class": "within",
+     "why": "The task line names that statement as part of what is wrong."
+    },
+    {
+     "id": "T68-4",
+     "summary": "Comments and documents alone; no behavior changes",
+     "class": "within",
+     "why": "The task is docs/tooling and asks for an ident and its citations, not a change to what the guard does."
+    },
+    {
+     "id": "T68-5",
+     "summary": "The hook letting every fetch pass, silently, when research/blocked-domains.json cannot be trusted is not fixed here; filed as 511 T30, to land before 511 T05",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is a real defect against the GM's 'blacklisted across the board' and 'tool enforced', so leaving it is judged, not waved through. T68's ask is the ident, which is delivered whole; the fix is a code change that a tree compiling nothing cannot build or test; and the plan states the gap openly and files it with a landing order, so the GM's rule is deferred to a named task and not excepted. The ruling rests on that task and its order standing: dropping either would be a new narrowing."
     }
    ]
   }

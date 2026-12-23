@@ -108,13 +108,7 @@ pub fn features(clone: &Path) -> Vec<String> {
 
 // [`features`] read afresh.
 fn read_features(clone: &Path) -> Vec<String> {
-    let dirs: Vec<_> = std::fs::read_dir(clone.join("specs"))
-        .map(|d| {
-            d.filter_map(Result::ok)
-                .map(|e| e.path())
-                .collect::<Vec<_>>()
-        })
-        .unwrap_or_default()
+    let dirs: Vec<_> = l7r_records::features::spec_dir::all(clone)
         .into_iter()
         .filter(|d| d.join("tasks.md").is_file() && !foreign_queue(d))
         .collect();

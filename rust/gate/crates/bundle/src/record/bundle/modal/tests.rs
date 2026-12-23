@@ -532,7 +532,12 @@ fn a_particular_pop_up_and_the_wording_held_from_a_transcript() {
         &json!({"dispatches": {"a": {"check": "modal-research", "subjects": ["modal:hamlet/well"], "t": 1, "aid": "a1"}}}),
     );
     assert_eq!(
-        research_held_in(&root, "hamlet/well", "A well.", &root.join("home")),
+        research_held_in(
+            &root,
+            "hamlet/well",
+            "A well.",
+            &Transcripts::new(&root.join("home"))
+        ),
         vec!["A well."]
     );
 }

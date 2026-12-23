@@ -55,8 +55,10 @@ fn re(pattern: &str) -> Regex {
 
 static LINE: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?m)^\*\*Approved\*\*: the GM, (\d{4}-\d{2}-\d{2}), "(.+)"[ \t]*$"#));
-static SPEC: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?:^|/)specs/(\d{3,})-([a-z0-9][a-z0-9-]*)/spec\.md$"));
+static SPEC: LazyLock<Regex> = LazyLock::new(|| {
+    let name = r"(\d{3,})-([a-z0-9][a-z0-9-]*)/spec\.md$";
+    re(&[r"(?:^|/)", l7r_records::features::spec_dir::PATTERN, name].concat())
+});
 static FILED_FOR_GM: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^# Request: EliAndrewC/diagram#\d+"));
 static GIT_ADD: LazyLock<Regex> = LazyLock::new(|| re(r"\bgit(?:\s+-[Cc]\s+\S+)*\s+add\b"));
@@ -149,10 +151,10 @@ pub(crate) fn is_new(top: &str, rel: &str, slug: &str) -> bool {
         return false;
     }
     // a renumber not yet staged: HEAD's spec of the same slug has LEFT; one beside a spec still there is a copy, and new
-    let held = git(top, &["ls-tree", "--name-only", "HEAD", "specs/"]).out;
+    let held = l7r_records::features::spec_dir::all_at(Path::new(top), "HEAD");
     let gone = git(top, &["diff", "--cached", "--name-only", "--diff-filter=D"]).out;
-    let same_slug = re(&format!(r"^specs/\d{{3,}}-{}$", fancy_regex::escape(slug)));
-    !held.split_whitespace().any(|d| {
+    let same_slug = re(&format!(r"(?:^|/)\d{{3,}}-{}$", fancy_regex::escape(slug)));
+    !held.iter().any(|d| {
         let old = format!("{d}/spec.md");
         old != rel
             && same_slug.is_match(d).unwrap_or(false)
@@ -314,13 +316,13 @@ fn owes_close(
 ) -> Close {
     let root = Path::new(top);
     if let Some(check) = handed {
-        return match check(&root.join("specs").join(dir)) {
+        return match check(&l7r_records::features::spec_dir::dir(root, dir)) {
             Ok(r) if r.is_empty() => Close::Passes,
             _ => Close::Owes,
         };
     }
     let script = root.join("scripts/gates/l7r-gate.sh");
-    let d = format!("specs/{dir}");
+    let d = l7r_records::features::spec_dir::rel(root, dir);
     let args = ["close-check", "--reasons-json", d.as_str(), "specs"];
     let said = ask_gate_within(root, &script, &args, limit);
     if !said.ok() {
@@ -338,16 +340,12 @@ fn owes_close(
     }
 }
 
-// `specs/<dir>` at `rev` in the repository `top`, or None where it did not exist.
+// The feature whose directory is named `dir` as `rev` of the repository `top` holds it, in either layout, or None where it did not.
 #[must_use]
 pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
-    let prefix = format!("specs/{dir}");
-    if git(top, &["ls-tree", "-r", "--name-only", rev, "--", &prefix])
-        .out
-        .is_empty()
-    {
-        return None;
-    }
+    let prefix = l7r_records::features::spec_dir::all_at(Path::new(top), rev)
+        .into_iter()
+        .find(|d| d.rsplit('/').next() == Some(dir))?;
     let show = |name: &str| git(top, &["show", &format!("{rev}:{prefix}/{name}")]).out;
     // the ticked tasks archived in tasks-done.md are the feature's as they were in tasks.md (feature 449 T142): read alone, a feature
     // whose every task moved there would read open at HEAD and be refused as reopened
@@ -429,8 +427,9 @@ fn reopened<'m>(top: &str, messages: impl Fn() -> &'m [String]) -> Vec<(String, 
     let changed = git(top, &["diff", "--name-only", &base, "HEAD", "--", "specs/"]).out;
     let dirs: BTreeSet<&str> = changed
         .lines()
-        .filter(|n| n.matches('/').count() >= 2)
-        .filter_map(|n| n.split('/').nth(1))
+        .filter_map(l7r_records::features::spec_dir::feature_of)
+        .filter(|(_, file)| !file.is_empty())
+        .map(|(name, _)| name)
         .collect();
     let mut out = Vec::new();
     for dir in dirs {
@@ -472,7 +471,7 @@ fn reopened<'m>(top: &str, messages: impl Fn() -> &'m [String]) -> Vec<(String, 
             let (gm, unasked) = (by(|w| w.gm_box, GM_BOX), by(|w| w.unasked, UNASKED));
             out.push((
                 format!("{kind}{found}{gm}{unasked}"),
-                format!("specs/{dir}/spec.md"),
+                l7r_records::features::spec_dir::file_rel(Path::new(top), dir, "spec.md"),
             ));
         }
     }

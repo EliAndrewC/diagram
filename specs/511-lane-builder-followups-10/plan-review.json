@@ -1,0 +1,59 @@
+{
+ "feature": "511-lane-builder-followups-10",
+ "blocks": {
+  "### T16 (502 T66's format round 1: `handed_in_passes`, on BUILDER_STOPS_READY_TO_LAND's card, changes the old rule with no ruling)": {
+   "sha256": "e1f569bb9399bc5507e3e94939ae7850f1ca9c15b41cfab61ffc449077cf01fc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T16 Approach (checklist part A)": {
+   "sha256": "9895dd0248168f5b5bd573d137dddeb27564969ee692e4d8ce891bac498a8982",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T16 (502 T66's format round 1: `handed_in_passes`, on BUILDER_STOPS_READY_TO_LAND's card, changes the old rule with no ruling)",
+    "### T16 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T16-a",
+     "summary": "handed_in_passes comes off the card and not_ready_held stands as decided",
+     "class": "within",
+     "why": "This is the old_rules_kept finding the task line names: an unruled widening is removed and the decided rule restored. Nothing asked for is narrowed."
+    },
+    {
+     "id": "T16-b",
+     "summary": "why.md says how the code tells an open task and where it passes more than was decided; history.md's 497 T03 entry is restated and an entry of this task's added",
+     "class": "within",
+     "why": "It discloses the gap between rule and code instead of presenting the code's pass as a rule; it grants no exception."
+    },
+    {
+     "id": "T16-c",
+     "summary": "The two citations in builder_stop_hooks.rs and the Asserts line in tests.rs are repointed to not_ready_held, comments only",
+     "class": "within",
+     "why": "It follows from removing the rule id; no behavior changes."
+    },
+    {
+     "id": "T16-d",
+     "summary": "The guard's two over-wide passes (a task its hand-in left open; background_held past the cap for any agent) are not fixed here but filed as T20, to land before T14",
+     "class": "within",
+     "why": "The task line asks for the card finding alone, and FR-001 has each task worked as its own line says. The code defect is named with its visible effect, given its own task in this feature and ordered before T14, so it is neither dropped nor excused; FR-003 keeps 511 open until T20 is ticked or withdrawn."
+    },
+    {
+     "id": "T16-e",
+     "summary": "Two stale rows (ASK_LIMIT, WAIT_S) are pruned from process-citation-baseline.jsonl",
+     "class": "within",
+     "why": "The rows name paths the conversion left; dropping them removes stale allowances and turns the task's own check green, exempting nothing."
+    }
+   ]
+  }
+ ]
+}

@@ -474,6 +474,7 @@ fn source_refusal(
             2,
         ));
     }
+    // PROCESS: PAGE_FETCH_CHECKED_FIRST.every_read_recorded
     if ledger && (question.is_empty() || l7r_base::py_text::strip(sought).is_empty()) {
         return Some(reply(
             String::new(),
@@ -481,6 +482,7 @@ fn source_refusal(
             2,
         ));
     }
+    // PROCESS: PAGE_FETCH_CHECKED_FIRST.judged_page_needs_reason
     if !ledger
         || matches!(question.to_lowercase().as_str(), "" | "none")
         || source_pages::reason_ok(reread)

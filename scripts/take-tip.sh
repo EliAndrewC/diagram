@@ -27,13 +27,13 @@ TIP=${1:?usage: take-tip.sh [--owed] <tip>}
 
 read -r -d '' PYLIB <<'PY'
 import json, os, re, shutil, subprocess, sys, tempfile
-# a feature's sectioned files, under specs/<feature>/: merged piece by piece where the line merge conflicts
-SECTIONED = re.compile(r'specs/[^/]+/(plan\.md|plan/[^/]+\.md|tasks\.md|tasks/[^/]+\.md|plan-review\.json)$')
+# a feature's sectioned files, by their names in it (`in_features` below): merged piece by piece where the line merge conflicts
+SECTIONED = re.compile(r'(plan\.md|plan/[^/]+\.md|tasks\.md|tasks/[^/]+\.md|plan-review\.json)$')
 # the review ledger's month files (484 T04), merged at the take by line (451 T105): the tree's `make ledger-owed` rows and the tip's beside them
 LEDGER = (re.compile(r'docs/records/review-ledger/[0-9]{4}-[0-9]{2}(-[0-9]+)?\.md$'), 'review-ledger.md')
 # a feature's archive - its index, its note (464 T133) and a part (465 T06) - and its flat done files (465 T13): a merge of commits
 # conflicting only here is finished by the archive's rule and the done files' beside it
-ARCHIVE = re.compile(r'(specs/[^/]+)/(archive/.+|tasks-done\.md|plan-done\.md)$')
+ARCHIVE = re.compile(r'(archive/.+|tasks-done\.md|plan-done\.md)$')
 HEADING = re.compile(r'#{2,4}\s')
 # the line a tick leaves where a landed task's section was (`plan/sections.rs`'s ARCHIVE_MARK, feature 375 FR-044): a piece of its
 # own, never the tail of the section before it, which the tree may be editing (451 T105, T113's landing)
@@ -235,6 +235,20 @@ def merge_review(b, o, t):
             out[k] = o[k]
     return dump(out), None
 
+def in_features(root, paths):
+    # {a path: (its feature's directory, the file in it)} for each of `paths` in a feature, asked of the one lookup in either layout (498
+    # T05): `l7r-gate find --paths` reads the words alone, so a path no checkout holds is answered; the tree's own gate, run as it stands
+    asked = [p for p in paths if p.startswith('specs/')]
+    if not asked:
+        return {}
+    gate = os.path.join(root, 'scripts', 'gates', 'l7r-gate.sh')
+    r = subprocess.run(['bash', gate, 'find', '--paths'], cwd=root, input=''.join(p + '\n' for p in asked).encode(),
+                       capture_output=True, env=dict(os.environ, L7R_GATE_STALE_OK='1'))
+    if r.returncode:
+        sys.exit(r.stderr.decode(errors='replace') + 'take-tip: nothing moved: l7r-gate find --paths failed (above), so which files are a feature\'s is unknown')
+    rows = (line.split('\t') for line in r.stdout.decode().splitlines())
+    return {f'{d}/{f}': (d, f) for _, d, f in rows}
+
 def archive_merge(root, old, tip, msg, conflicted):
     # THE ARCHIVE'S MERGE RULE (464 T133, here by 464 T135): where the commits conflict only in features' archives and flat done
     # files (ARCHIVE) - two ticks' parts numbered alike (2026-11-30, merge 2901fef6cb), two ticks at a done file's end (465 T13) - the merge is made in a scratch worktree of the
@@ -244,7 +258,10 @@ def archive_merge(root, old, tip, msg, conflicted):
     # A scratch worktree, not a merge driver: the rule renames a part (git mv), which a driver cannot; the tree itself is never
     # touched, so a refusal moves nothing.
     gate = os.path.join(root, 'scripts', 'gates', 'l7r-gate.sh')
-    if not conflicted or not all(ARCHIVE.match(p) for p in conflicted) or not os.access(gate, os.X_OK):
+    if not conflicted or not os.access(gate, os.X_OK):
+        return None
+    feats = in_features(root, conflicted)
+    if not all(p in feats and ARCHIVE.match(feats[p][1]) for p in conflicted):
         return None
     # the common directory is the layout resolver's (463 T072, plan D2): `l7r-gate layout common`, asked in the tree
     r = subprocess.run(['bash', gate, 'layout', 'common'], cwd=root, capture_output=True)
@@ -263,8 +280,11 @@ def archive_merge(root, old, tip, msg, conflicted):
         git(root, 'worktree', 'add', '-q', '--no-checkout', '--detach', at, old)
         info = os.path.join(git(at, 'rev-parse', '--absolute-git-dir').stdout.decode().strip(), 'info')
         os.makedirs(info, exist_ok=True)
-        cone = ''.join(f'/{d}/\n' for d in sorted({ARCHIVE.match(p).group(1) for p in conflicted}))
-        open(os.path.join(info, 'sparse-checkout'), 'w').write('/*\n!/*/\n/specs/\n!/specs/*/\n' + cone)
+        dirs = sorted({feats[p][0] for p in conflicted})
+        # each directory above them with its own files alone, as cone mode words it: specs, and the new layout's folders
+        above = sorted({'/'.join(d.split('/')[:n]) for d in dirs for n in range(1, d.count('/') + 1)})
+        cone = ''.join(f'/{d}/\n!/{d}/*/\n' for d in above) + ''.join(f'/{d}/\n' for d in dirs)
+        open(os.path.join(info, 'sparse-checkout'), 'w').write('/*\n!/*/\n' + cone)
         git(at, 'read-tree', '-mu', 'HEAD', env=env)
         if git(at, 'merge', '-q', '--no-ff', '--no-edit', '-m', msg, tip, ok=(0, 1), env=env).returncode:
             r = subprocess.run(['bash', gate, 'land', '--merge-archive'], cwd=at, capture_output=True, env=env)
@@ -315,11 +335,12 @@ def take(root, tip):
             new = git(root, 'commit-tree', tree, '-p', old, '-p', tip, '-m', msg).stdout.decode().strip()
     changed = [p for p in git(root, 'diff', '--no-renames', '--name-only', '-z', old, new).stdout.decode().split('\0') if p]
     dirty = dirty_of(root)
+    feats = in_features(root, [p for p in changed if p in dirty])
     show = lambda c, p: git(root, 'show', f'{c}:{p}', ok=(0, 128)).stdout
     here = lambda p: open(os.path.join(root, p), 'rb').read() if os.path.isfile(os.path.join(root, p)) else b''
     def sectioned(p):
         # the name `units` cuts a sectioned file by, or None
-        m = SECTIONED.match(p)
+        m = SECTIONED.match(feats[p][1]) if p in feats else None
         # a rolled-over part of the plan (`plan/<n>.md`, 477 T238) is cut as plan.md is (477 T329), one of tasks.md (`tasks/<n>.md`)
         # as tasks.md is (477 T330)
         if m and '/' in m.group(1):
@@ -396,8 +417,10 @@ def owed(root, tip):
     if not base:
         return
     incoming = [p for p in git(root, 'diff', '--no-renames', '--name-only', '-z', base, tip).stdout.decode().split('\0') if p]
+    incoming = [p for p in incoming if p in dirty]
+    feats = in_features(root, incoming)
     for p in incoming:
-        if p in dirty and (SECTIONED.match(p) or LEDGER[0].match(p)):
+        if (p in feats and SECTIONED.match(feats[p][1])) or LEDGER[0].match(p):
             print(p)
 
 mode, args = sys.argv[1], sys.argv[2:]

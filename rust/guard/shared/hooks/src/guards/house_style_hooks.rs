@@ -134,8 +134,13 @@ static SOURCE_BLOCK: LazyLock<Regex> = LazyLock::new(|| re(GM_NOTES));
 static PROSE_FILE: LazyLock<Regex> = LazyLock::new(|| re(r"\.(?:md|html|txt)(\s|$)"));
 // a request split into parts (`make request-split`) holds the GM's words in each part, as `request.md` does
 // PROCESS: HOUSE_STYLE_CORRECTED.gm_words_reported
-static GM_REQUEST: LazyLock<Regex> =
-    LazyLock::new(|| re(r"specs/[^/\s]+/request(?:/[^/\s]+)?\.md"));
+static GM_REQUEST: LazyLock<Regex> = LazyLock::new(|| {
+    re(&[
+        l7r_records::features::spec_dir::PATTERN,
+        r"[^/\s]+/request(?:/[^/\s]+)?\.md",
+    ]
+    .concat())
+});
 // PROCESS: HOUSE_STYLE_CORRECTED.quotations_held
 const CODE_AND_QUOTE: &str = "(?s)```.*?```|`[^`]*`|\u{300c}[^\u{300d}]*\u{300d}|\u{300e}[^\u{300f}]*\u{300f}|\u{201c}[^\u{201d}]*\u{201d}|<q\\b[^>]*>.*?</q>|<blockquote\\b[^>]*>.*?</blockquote>";
 // The GM's notes first, so a span opening inside them never cuts one short.

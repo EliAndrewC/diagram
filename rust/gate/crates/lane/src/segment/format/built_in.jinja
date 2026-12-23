@@ -1,0 +1,44 @@
+# The built-in format of the status line, used where docs/settings/status-line.jinja is missing, or does not read and none that did
+# is kept; rust/gate/crates/lane/src/segment/format.rs holds its rules. Change the wording there, not here.
+{% macro since(at) %}{% if at %} since {{ at }}{% endif %}{% endmacro %}
+{% macro run(n) %}{% if n > 1 %} run #{{ n }}{% endif %}{% endmacro %}
+{% macro stuck(cause, repair, state) %}
+  stuck - {{ cause }}{% if state %}: {{ repair }} {{ state }}{% endif %}
+{% endmacro %}
+
+{{ builders }}{% if doc %} + {{ doc }}doc{% endif %}{% if fix %} + {{ fix }}fix{% endif %} / {{ max }} builders
+{% if empty %}(empty: {{ empty | join(", ") }}){% endif %}
+{% if queued %}, {{ queued }} queued{% endif %}
+·
+{% if promoting_state %}
+  {{ promoting or "filings" }} promoting{{ since(promoting_since) }}
+  ({{ promoting_state }}{{ run(promoting_run) }}
+  {% for c in promoting_causes %}{{ " - " if loop.first else "; " }}{{ c.cause }}: {{ c.repair }} {{ c.state }}{% endfor %}
+  {% if promotion_rebuilding %}; rebuilding tools{{ since(promotion_rebuilding_since) }}{% endif %})
+  {% if promotion_queued %}, {{ promotion_queued }} queued{% endif %}
+{% else %}
+  {% if promotion_queued %}promotion: {{ promotion_queued }} queued{% else %}promotion queue empty{% endif %}
+  {% if promotion_stuck %}({{ stuck(promotion_stuck, promotion_stuck_repair, promotion_stuck_state) }}){% endif %}
+  {% if promotion_rebuilding %}(rebuilding tools{{ since(promotion_rebuilding_since) }}){% endif %}
+{% endif %}
+{% if main_waits %}
+  · main change waiting on
+  {% if main_waits_repair %}{{ main_waits_repair }} ({{ main_waits_state }}){% else %}its conflict's repair{% endif %}
+{% endif %}
+·
+{% if validating %}
+  {{ validating }} validating{{ since(validating_since) }}
+  ({% if validating_state %}{{ validating_state }}{{ run(validating_run) }}{% if validating_also %} + {% endif %}{% endif %}
+  {{ validating_also | join(" + ") }}
+  {% if validation_stuck %}; {{ stuck(validation_stuck, validation_stuck_repair, validation_stuck_state) }}{% endif %}
+  {% if validation_rebuilding %}; rebuilding tools{{ since(validation_rebuilding_since) }}{% endif %})
+  {% if validation_queued %}, {{ validation_queued }} queued{% endif %}
+{% elif validation_off %}
+  validation off{% if validation_queued %}, {{ validation_queued }} queued{% endif %}
+{% else %}
+  {% if validation_held %}validation held{% if validation_queued %}, {{ validation_queued }} queued{% endif %}
+  {% elif validation_queued %}validation: {{ validation_queued }} queued
+  {% else %}validation queue empty{% endif %}
+  {% if validation_stuck %}({{ stuck(validation_stuck, validation_stuck_repair, validation_stuck_state) }}){% endif %}
+  {% if validation_rebuilding %}(rebuilding tools{{ since(validation_rebuilding_since) }}){% endif %}
+{% endif %}

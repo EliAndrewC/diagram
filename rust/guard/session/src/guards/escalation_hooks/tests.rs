@@ -432,6 +432,10 @@ fn a_kept_question_is_named_and_a_named_one_is_no_new_ask() {
     );
     let input = json!({"transcript_path": tr, "last_assistant_message": "done", "cwd": d});
     assert_eq!(unnamed(&d, &input), ["432#0: which road?"]);
+    // the feature moved to the new layout (498 T05)
+    std::fs::create_dir_all(d.join("specs/open/features")).unwrap();
+    std::fs::rename(d.join("specs/432-x"), d.join("specs/open/features/432-x")).unwrap();
+    assert_eq!(unnamed(&d, &input), ["432#0: which road?"]);
     assert!(refused(&stop_with(&input, &d), "QUESTION KEPT, NOT NAMED"));
     assert!(stop_with(&input, &d).is_empty());
     let named = json!({"transcript_path": tr, "last_assistant_message": "Should I take 432#0, which road?", "cwd": d});

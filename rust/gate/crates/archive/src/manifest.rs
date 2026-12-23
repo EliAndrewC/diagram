@@ -339,6 +339,7 @@ pub fn archive_url(
 ) -> Result<Map<String, Value>> {
     let url = rec::clean(url);
     let record_dir = research(root);
+    // PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_never_stored
     l7r_gate_research::record::blocked::check(&url, "the archive", &record_dir)?;
     let copies = gm_copies(root)?;
     let table = gm_table(root)?;

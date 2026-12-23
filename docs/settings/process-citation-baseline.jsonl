@@ -416,8 +416,6 @@
 {"file":"rust/guard/src/guards/agent_prefix_hooks.rs","name":"WAVE_S","kind":"rust","init":"10.0"}
 {"file":"rust/guard/src/guards/blocked_fetch_hooks.rs","name":"SOUGHT_CHARS","kind":"rust","init":"300"}
 {"file":"rust/guard/src/guards/builder_confine_hooks/background.rs","name":"TIMEOUT_MS","kind":"rust","init":"600_000"}
-{"file":"rust/guard/src/guards/builder_stop_hooks.rs","name":"ASK_LIMIT","kind":"rust","init":"Duration::from_secs(40)"}
-{"file":"rust/guard/src/guards/builder_stop_hooks/background.rs","name":"WAIT_S","kind":"rust","init":"170"}
 {"file":"rust/guard/src/guards/clone_sync_hooks.rs","name":"LISTINGS","kind":"rust","init":"const { std::cell::Cell::new(0) }"}
 {"file":"rust/guard/src/guards/escalation_hooks/owed.rs","name":"HOLD_MINUTES","kind":"rust","init":"60"}
 {"file":"rust/guard/src/guards/escalation_hooks/owed.rs","name":"WAIT_MINUTES","kind":"rust","init":"10"}

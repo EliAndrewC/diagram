@@ -266,6 +266,8 @@ fn style_prepass_reads_a_question_and_its_notes() {
     assert_eq!(style_prepass(&a(&["--root", &r, "0002"]), &root).code, 1);
 }
 
+// Asserts PAGE_FETCH_CHECKED_FIRST.every_read_recorded.
+// Asserts PAGE_FETCH_CHECKED_FIRST.judged_page_needs_reason.
 #[test]
 #[expect(
     clippy::too_many_lines,

@@ -8,7 +8,10 @@
 // compares each answer; a command or option this does not know panics, so a guard's new question is never answered wrongly.
 
 use std::cell::RefCell;
+use std::ffi::OsStr;
+use std::os::unix::process::ExitStatusExt as _;
 use std::path::{Path, PathBuf};
+use std::process::{Command, ExitStatus, Output};
 
 use crate::tempdir::TempDir;
 use crate::tool::Said;
@@ -77,6 +80,27 @@ pub(crate) fn answer(dir: &Path, args: &[&str]) -> Option<Said> {
         let from = at.strip_prefix(&repo.top).unwrap_or(Path::new(""));
         let from = from.to_string_lossy().into_owned();
         Some(repo.git(&from, words))
+    })
+}
+
+// What `cmd`, a `git ls-tree` made by hand and started through [`crate::spawn::output`], prints by [`answer`]: the listing the lookup of a
+// feature asks at a revision (498 T05). None where it is any other command - the run list's many questions there (`for-each-ref`,
+// `rev-list`) are still the real git's - or this thread holds no repository.
+pub(crate) fn output(cmd: &Command) -> Option<Output> {
+    if cmd.get_program() != "git" {
+        return None;
+    }
+    let words: Vec<_> = cmd.get_args().map(OsStr::to_string_lossy).collect();
+    let words: Vec<&str> = words.iter().map(AsRef::as_ref).collect();
+    let dir = cmd.get_current_dir().unwrap_or(Path::new("."));
+    if placed(dir, &words).1.first() != Some(&"ls-tree") {
+        return None;
+    }
+    let said = answer(dir, &words)?;
+    Some(Output {
+        status: ExitStatus::from_raw(said.code << 8),
+        stdout: said.out.into_bytes(),
+        stderr: said.err.into_bytes(),
     })
 }
 

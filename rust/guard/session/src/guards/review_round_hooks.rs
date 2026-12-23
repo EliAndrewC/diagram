@@ -57,7 +57,13 @@ fn hit(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
-static FEATURE: LazyLock<Regex> = LazyLock::new(|| re(r"specs/(\d{3}-[a-z0-9][a-z0-9-]*)"));
+static FEATURE: LazyLock<Regex> = LazyLock::new(|| {
+    re(&[
+        l7r_records::features::spec_dir::PATTERN,
+        r"(\d{3}-[a-z0-9][a-z0-9-]*)",
+    ]
+    .concat())
+});
 // A spec-cycle's ask frozen at its starting commit (477 T389; RN-187, the GM 2026-12-12): the round's diff leaves the request out.
 // PROCESS: GUESS
 static REQUEST_AT: LazyLock<Regex> = LazyLock::new(|| re(r"\bREQUEST_AT=([0-9a-f]{7,40})\b"));
@@ -474,7 +480,7 @@ fn named_subject(root: &Path, here: Option<&Path>, prompt: &str) -> Option<(Path
     let dir = [built.as_deref(), here, Some(root)]
         .into_iter()
         .flatten()
-        .map(|t| t.join("specs").join(&feature))
+        .map(|t| l7r_records::features::spec_dir::dir(t, &feature))
         .find(|d| d.is_dir())?;
     Some((dir, tasks))
 }
@@ -776,7 +782,7 @@ fn escaped(input: &Value, prompt: &str, feature: &str, root: Option<&Path>) -> O
     }
     let mut answer = Vec::new();
     if let Some(root) = root {
-        let feature_dir = root.join("specs").join(feature);
+        let feature_dir = l7r_records::features::spec_dir::dir(root, feature);
         if !feature.is_empty() && feature_dir.is_dir() {
             let state = rounds_home(root).join("review-round").join(feature);
             answer.push(
@@ -823,9 +829,9 @@ pub(crate) fn verdict(input: &Value, tool: &str, clone: &str, ctx: &Ctx) -> Opti
     if prompt.contains(TOKEN) {
         return Some(escaped(input, prompt, &feature, root));
     }
-    let Some(root) =
-        root.filter(|r| !feature.is_empty() && r.join("specs").join(&feature).is_dir())
-    else {
+    let Some(root) = root.filter(|r| {
+        !feature.is_empty() && l7r_records::features::spec_dir::dir(r, &feature).is_dir()
+    }) else {
         let detail = if feature.is_empty() {
             "no specs/NNN-slug in the prompt".to_owned()
         } else {
@@ -833,7 +839,7 @@ pub(crate) fn verdict(input: &Value, tool: &str, clone: &str, ctx: &Ctx) -> Opti
         };
         return Some(outcome("permitted", "no-feature", detail));
     };
-    let feature_dir = root.join("specs").join(&feature);
+    let feature_dir = l7r_records::features::spec_dir::dir(root, &feature);
     // the feature's rounds, so a linked worktree of the clone keeps them in the common git dir (451 T441)
     let state = rounds_home(root).join("review-round").join(&feature);
     let snap = state.join("snapshot");

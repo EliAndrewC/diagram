@@ -79,12 +79,9 @@ pub fn page_session_listed(root: &Path, sid: &str) -> Option<PathBuf> {
 #[must_use]
 pub fn page_session_brief(root: &Path, sid: &str) -> Option<(String, String)> {
     let brief = page_session_listed(root, sid)?;
-    let parts: Vec<String> = brief
-        .components()
-        .map(|c| c.as_os_str().to_string_lossy().into_owned())
-        .collect();
-    let at = parts.iter().rposition(|p| p == "specs")?;
-    let feature = parts.get(at + 1)?.clone();
+    let feature = l7r_records::features::spec_dir::feature_in(&brief.to_string_lossy())?
+        .0
+        .to_owned();
     let first = std::fs::read_to_string(&brief).unwrap_or_default();
     let line = first.lines().next().unwrap_or_default();
     let task = NAMED

@@ -1,0 +1,85 @@
+{
+  "label": "RULED",
+  "summary": "A page is checked before it is fetched: a blocked site is never read, and what the page was tried for before is told",
+  "values": [],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "of the WebFetch and shell fetches logged in the span of the last 50 landed tasks, more than a tenth are of a page an earlier read had closed as not-found or not-applicable (a GUESS; an upper bound, since the hook logs no question; 7% from 2026-11-22 to 2026-12-22): being told is not enough"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/run_state/src/guards/blocked_fetch_hooks.rs refuses a fetch of a blocked domain, logs every other fetch and tells the page's earlier attempts"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/guard/shared/base/src/blocked.rs reads the list for every route; rust/gate/crates/research/src/record/blocked.rs refuses a store and a citation; rust/gate/crates/bundle/src/record/helpers.rs refuses a read with no SOUGHT= and a judged page with no REREAD="
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "measurements/results/<run>/attempts.py over research/source-attempts.jsonl: the share of fetches of a page tried before, and of one already closed, by route; and make guard-log GUARD=blocked-fetch FULL=1; recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/guard/run_state/src/guards/blocked_fetch_hooks/tests.rs",
+      "why": "the archive's notice, the cut of a long list of attempts and which tree a command runs in; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "rust/guard/shared/base/src/blocked/tests.rs",
+      "why": "how the list's file is parsed; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "rust/guard/shared/records/src/attempts/tests.rs",
+      "why": "how the attempts log is seeded, read and printed; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "rust/guard/shared/records/src/consulted/tests.rs",
+      "why": "how the sources-consulted ledger is kept; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "rust/gate/crates/research/src/record/blocked/tests.rs",
+      "why": "how the two lists refuse a bad entry; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "rust/gate/crates/research/src/pages/tests.rs",
+      "why": "how a page is fetched, cached and cut into lines; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "rust/gate/crates/research/src/source_pages/tests.rs",
+      "why": "how saved pages are cut and listed; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "rust/gate/crates/archive/src/fetch/tests.rs",
+      "why": "how a page's bytes and text are taken; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "rust/gate/crates/archive/src/manifest/tests.rs",
+      "why": "how the archive's rows and captures are kept; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "rust/gate/crates/archive/src/cli/tests.rs",
+      "why": "the archive command's arguments and output; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "rust/gate/crates/archive/src/ops/tests.rs",
+      "why": "the archive's operations; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "rust/gate/crates/uncited/src/lists/tests.rs",
+      "why": "how the uncited filter's lists are kept; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "rust/gate/crates/bundle/src/record/helpers/tests.rs",
+      "why": "the record's helper commands; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "tests/hooks/test-blocked-fetch-hooks.sh",
+      "why": "the archive's notice; asserts no rule of this card but those its tests name"
+    }
+  ]
+}

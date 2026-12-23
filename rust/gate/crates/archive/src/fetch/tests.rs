@@ -114,6 +114,7 @@ fn a_failure_is_dead_or_refused_as_plan_d10_reads_it() {
     );
 }
 
+// Asserts PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused.
 #[test]
 fn a_fetch_renders_a_page_reads_a_pdf_and_a_text_and_refuses_a_blocked_url() {
     let w = World::new("fetch");

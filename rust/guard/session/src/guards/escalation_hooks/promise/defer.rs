@@ -51,21 +51,12 @@ pub(crate) fn deferred(text: &str) -> bool {
     matches_any(&DEFERS, text)
 }
 
-// The one `specs/<feature>-*/tasks.md` of the clone.
+// The `tasks.md` of feature `feature` in the clone, in either layout.
 fn tasks_of(clone: &Path, feature: &str) -> Option<PathBuf> {
-    let prefix = format!("{feature}-");
-    let mut found: Vec<PathBuf> = std::fs::read_dir(clone.join("specs"))
-        .ok()?
-        .flatten()
-        .map(|e| e.path())
-        .filter(|p| {
-            p.file_name()
-                .is_some_and(|n| n.to_string_lossy().starts_with(&prefix))
-        })
-        .filter(|p| p.join("tasks.md").is_file())
-        .collect();
-    found.sort();
-    found.first().map(|d| d.join("tasks.md"))
+    l7r_records::features::spec_dir::matching(clone, feature)
+        .iter()
+        .map(|d| d.join("tasks.md"))
+        .find(|p| p.is_file())
 }
 
 // GUARD_EDIT_OK: 477 T330 the open boxes read whole, a rolled-over tasks.md's parts too

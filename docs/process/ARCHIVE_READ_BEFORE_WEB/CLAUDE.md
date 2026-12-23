@@ -21,5 +21,4 @@ to seven days old, may be out of date. The other rules have none.
 **Instead**: `make research-search Q="<question>" TERMS="a|b" KEY=<key>` before a search; `make archive-find URL=<url>` before a fetch; on
 a refusal, `Read` the path it names.
 
-Owners: blocked sites, and the earlier attempts at a page told before a fetch, have no ident yet
-(502 T68 is to give them one).
+Blocked sites, and the earlier attempts at a page told before a fetch, are `PAGE_FETCH_CHECKED_FIRST`'s.
