@@ -607,9 +607,14 @@ fn answer_wide(
         left: 0,
     };
     // every crate's kept result is asked first, so that what the rest owe is built together and run side by side
-    let mut asked = asked_each(world, cmd, &found, inputs);
-    let kept_across = stood_across(world, cmd, &mut asked, inputs);
-    let mut together = owed_together(world, cmd, &asked, (inputs, wide));
+    // (a promotion's a family at a time, `side.rs`)
+    let (asked, kept_across, mut together) = side::family_by_family(world, cmd, &found, inputs)
+        .unwrap_or_else(|| {
+            let mut asked = asked_each(world, cmd, &found, inputs);
+            let kept_across = stood_across(world, cmd, &mut asked, inputs);
+            let together = owed_together(world, cmd, &asked, (inputs, wide));
+            (asked, kept_across, together)
+        });
     for (manifest, ask) in asked {
         let shown = shown(world, manifest);
         let Some((verdict, stands)) = ask else {
