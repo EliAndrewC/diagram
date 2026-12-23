@@ -465,3 +465,50 @@ None new: 0441 to 0444 and 0451 stand above. The split's new question takes its 
 
 - `specs/413-money-tooltip-on-the-record/backfill.md`: 0441's and 0443's lines are widened; keep both sides.
 - For `c2-check.md`: add 0451, and the split's new number once it stands.
+
+## Session S2e
+
+The split of 0441 (22.4 KB) and nothing else. **The new question is 0460**, `research/questions/0460-what-was-a-carpenter-paid-by-the-day-from-the-1600s-to-1867.html`, "What was a carpenter paid by the day, from the 1600s to 1867?" Both pages are under the 20,000-byte cap. No source was read, no registry key or glossary term reserved. The archive-search hold was ON at the start and at the end: 507b-1 to 507b-4 have not run, and every SILENT and NOT ATTESTED stays PROVISIONAL.
+
+- SECTION=0460/repair-edo-day (the whole section from 0441, its anchor kept), 0460/carpenter-day-castle, 0460/carpenter-day-nara-kaga, 0460/carpenter-day-gaps (new)
+- SECTION=0441/repair-standard-days (the castle bullet left; the pointer to 0460 stands after the section), 0441/repair-kyoto (was repair-kyoto-kaga, retitled "Shrine and temple repairs at Kyoto"; the Kasuga and Kaga bullets left), 0441/repair-pavilion-pagoda-veranda (one link added to its "What was not found" bullet)
+- 0441's intro and opening paragraph were read again against what stayed: both hold, and neither changed.
+- 0275 and 0365 were read, linked from 0460's intro, and not edited. No pair was added to `research/confusables.json`: no money question uses that list, and a pair would print on 0275 and 0365 too; 0460's intro tells the three apart.
+- 0442, 0443, 0444 and 0451 were not edited: none pointed to a carpenter's day in 0441, and no file outside 0441 linked to an anchor that moved.
+
+### Words that are new, not moved (what a check has not seen)
+
+- 0460's intro, its opening paragraph (each figure restated from a bullet, with that bullet's notes) and the section `carpenter-day-gaps`.
+- 0460's castle bullet: its title, and the sentence giving the standard of 1751 (from 0441's "What was the standard day's pay?", note `nishi-1966-daiku-honto` copied).
+- 0460's bullet of 1867: the clause giving the 4.2 monme of the gate's repair in 1857 (from 0441, note `ryodame-fushin-3-ndl-2` copied), which "quadrupled in ten years" rests on.
+- 0460's notes `carpenter-day-arithmetic` (0441's sums of 1729 and 1867, and 1846's added) and `carpenter-day-absence` (new). 0441's `repair-arithmetic` lost the sums of 1729 and 1867.
+- Every other note moved word for word with its original; the source-readers' answers on them are in `## Session S2d`, S2 and S2b.
+
+### Verdicts
+
+None changed. The carpenter's day of Q1 and its lines in the S2d table (Edo castle 1658; Edo 1789-1867) now stand in 0460, with Edo 1657 and 1729, Kasuga 1670 and Kaga 1659 and 1718. Empty, and said in 0460: about 1350 to 1600; Edo between 1729 and 1789 but for the standard of 1751; a townsman's or a retainer's own hiring. China's day rates are pointed to in 0275.
+
+### Canon beside the history
+
+The ledger's skilled day of 17 to 34 sen stands in both intros. No contradiction met.
+
+### Leads not followed
+
+- For 0460, once the searches run: the Omizukami shrine of 1254, 2,000 carpenter-days beside labor of 200 kanmon (`passes/b2-upkeep-4-searches-and-leads-2.md`, OCR of a modern compiler's quotation, https://dl.ndl.go.jp/pid/1227849/1/202 ), which may give a day rate; unread, so 0460 speaks only of the centuries after about 1350.
+
+### IMPLEMENTATION-CHECK LINES:
+
+- 0460: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'carpenter|craftsman|day.?wage' l7r pool
+- The grep's hits are glossary terms only; none sets a wage.
+
+### Checks run
+
+- `make record`, `make record CHECK=1`, `make glossary`, `make question-sizes` and `make money-candidates CHECK=1`: all clean. A script compared 0441 as it was with the two pages: every sentence stands on one of them but the joined ones named above.
+- NOT run: quote-check, record-format, intro-check, translation-check on 0460 and 0441, and `make page-check`. `make record-owed` also names 0460's moved notes for source-reader, since their number is new; only the new words above are unread.
+- The scans for 0460's notes, by the archive form in `## Session S2d`: 2547236 frames 152, 154; 2572055 frames 60, 71, 91, 92; 2587638 frames 24, 38, 56; 764118 frames 147, 159. The older ones: 2572785 frames 65, 66, 68; 11223190 frames 34, 36, 37; 1210389 frames 75, 76, 145, 146; 2587637 frame 16.
+
+### FOR THE MERGE:
+
+- `specs/413-money-tooltip-on-the-record/backfill.md`: two lines added for 0460 at the end, 0441's line narrowed; `pages11` has the file changed too, so keep both sides.
+- For `c2-check.md`: add 0451 and 0460.
+- The archive rows (`research/archive/`) of the sources that moved still name 0441's notes file under `notes`, as 0451's still name 0443's; no make target was found that rewrites them, and no check refused it.
