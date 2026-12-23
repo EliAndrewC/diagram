@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T04:03:07+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2550544/R0000031/full/2400,/0/default.jpg",
+ "first": "09/09c6719ff53e/20261223T040302Z",
+ "gm_copies": [],
+ "keys": [
+  "nansenyo-ruishu-135-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "09/09c6719ff53e/20261223T040302Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "3cd3312a68f5429a002b3be46ad9859ce92fd8ce756a1ac97ccf40b34e150f77",
+ "url": "https://dl.ndl.go.jp/api/iiif/2550544/R0000031/full/2400,/0/default.jpg"
+}
