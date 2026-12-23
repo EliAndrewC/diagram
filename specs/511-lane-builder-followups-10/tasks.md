@@ -40,3 +40,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T93 [bugfix] [kind: local/tooling] every heavy record subcommand takes a place, record site first: 511 T04's HEAVY names check-bundle, record-owed, apply-edits and modal-bundle alone, and on 2026-12-23 at 8:51 AM ET two runs of l7r-gate record site at 354 and 353 MB stood beside a check-bundle (228) and a record-checked (220), memory reached 8.4 GB of 10 and memguard killed 511 T04's own test run; since 8:55 AM the research sessions' make wrapper limits every record target from outside (two at once), which this replaces. Measure each subcommand's peak and name the ones past about 150 MB, or hold a place for all but the ones shown small
       research: rendering
+- [ ] T89 [kind: local/tooling] the light count's refusal keeps its task reference beside a passed pick: Refusal::passed (rust/guard/shared/queue/src/handout.rs) cuts only ' (470 T', so Refusal::Light is said with '(L7R_BUILDERS_LIGHT, 497 T07)'; found by 505 T66's reader
+      research: rendering

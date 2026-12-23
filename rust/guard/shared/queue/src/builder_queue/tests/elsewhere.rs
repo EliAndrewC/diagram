@@ -1,10 +1,9 @@
-// 489 T04 (plan D6): `waits=` takes a qualified `<feature>:T<n>` beside the bare form, resolved through the task map
-// (`features/moved.rs`): one that resolves to the line's own feature is read as its bare id, one of another feature by that
-// feature's box.
+// `waits=` takes a qualified `<feature>:T<n>` beside the bare form, resolved through the task map (`features/moved.rs`): one that
+// resolves to the line's own feature is read as its bare id, one of another feature by that feature's box.
 
 use super::*;
 
-// A moved line's `waits=477:T5` (D6's qualified form) is read, kept and written back as it was read.
+// A moved line's `waits=477:T5` is read, kept and written back as it was read.
 // Asserts POOL_TREES_KEPT_BUSY.queue_file.
 // Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
@@ -74,7 +73,7 @@ fn a_qualified_wait_resolves_through_the_map_and_reads_its_own_features_box() {
     );
 }
 
-// 494 T48: another feature's task clears a wait as the line's own feature's does - its done commit in the tree a handout starts from
+// Another feature's task clears a wait as the line's own feature's does - its done commit in the tree a handout starts from
 // meets it with its box still open, `develop`'s or, for an entry starting at `staging`'s tip, `staging`'s - and names what is owed.
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 // Asserts TASK_TICK_BRANCH.waits_read_develop.
