@@ -169,3 +169,83 @@ S3's lines stand; none added.
 - What the readers found wrong, now mended: Kyoto's townsfolk only CLAIMED to have joined Awazu's guild; the right to the stall due had already slipped to Awazu; the handbook's fishermen offered no sum, and its pond due is no lease for years; Haruta's own words had been given to the documents; the vicar's clergy were not said to know of the dodge; the Faroes' decked ships had never paid; Komatsu's rule binds fishmongers as well as pedlars.
 - Not re-read since: notes whose words were mended after their reading, `gerish-1898-christs-half-dole-5` (added after it) and `clark-wages` (0452, its cells read by this session). `make record-owed UNANSWERED=1 Q=<n>` names them.
 - OWED: quote-check, record-format, intro-check (0452), source-applicability (ten write-ups), translation-check (`make translation-owed`).
+
+## Session S3c
+
+**Sections**
+- SECTION=0447/how-a-fishing-village-was-taxed
+- SECTION=0449/what-the-fish-wholesalers-took-and-paid
+- SECTION=0450/how-much-fish-escaped-the-tax
+
+**Archive searches: ALL FOUR STILL OWED** (KEY=510c-1 to 510c-4): `launch.md` on staging said HOLD: ON at the start and later in the session. Every silence stays PROVISIONAL.
+
+**0448 is NOT touched**: zh.wikisource answered 429 to each of five reads, so neither Chinese text could be archived. Both were read in the pass's saved copies; what they say, exact passages with it, is in the continuation's brief (S3d).
+
+### Verdicts changed since S3b
+- Q1 (`0447`), share laid down: now with the 1600s in Iyo - Ozu a seventh from 1625, sardine nets a twentieth from 1641 - Uwajima a fifth of the catch or its goods, the shogunate's land in Iyo a hundredth of sales to 1769, Sakai a tenth of sales from 1763. Matsuyama NONE after 1761 (a historian's word). Shares turned into fixed sums: ATTESTED (Iyo 1769, Sakai 1787, Shishikui twice).
+- Q1, a whole village's bill: ATTESTED ONLY FOR Futtsu, 1811: 122 of 135.5 kan of ei on fishing, no catch beside it. Edo's fishing quarter: ATTESTED ONLY FOR Fukagawa, 1792, 66,700 mon in place of daily fish.
+- Q1, before 1600: also a net ground's 2,000 flying fish or 1 kan, 1332. No share.
+- Q1, burden as a share of a catch: UNCHANGED, Habu alone here.
+- Q3 (`0449`), the wholesaler's dues a year: also Sakai 1787, 1,500 monme from 20 houses (75 each, a division). Collecting the lord's due: on the shogunate's land in Iyo the historian infers it ("seems") from a rule of 1809.
+- Q3, the castle's fish: 59 percent above the fixed price granted in 1743 to a contractor who had asked to be released; live bream bought at 16 percent of the town's price in 1865, the dealers' own figure.
+- Q3, before 1600: Yodo's market paid a noble house 1,200, 1,000, 700 and 300 mon in 1520.
+- Q3, the fisherman's share of a city price: still SILENT, provisional. A landing price (live bream, 250 mon, 1751-1764, hearsay) and a town price (26.5 monme, 1865) are a century apart and no share is drawn.
+- Q4 (`0450`), known and answered: Shishikui's fixed sum because of sales on the side, the share still being collected at the office and the sum paid out of it ("half contract"); leave to sell at sea bought in Iyo, 25 monme a net boat. An untaxed share: still SILENT, provisional.
+
+**The GM's guess, met further**: "sell to a wholesaler and then they get taxed" - in Iyo the wholesaler gathered the tax itself; "a million ways to get around that" - Shishikui's domain fixed the sum it was owed, in part for that reason.
+
+### The canon beside it
+No contradiction found; nothing new quoted.
+
+### The pass's readings that were wrong on the page
+- Iyo's volume is the LAST (下巻). The fixed sum of Kawarazu and Sakurai is a due on outsiders' nets, whether they came in or not (入漁の有無): not used.
+- Sakai's 1,500 monme is the wholesalers' together by the settlement of 1787; the guild's record says 1,500 EACH, which the historians doubt. The page gives both.
+- Tsuchiura (KA1807) splits a commission and names no rate and no lake fish: not cited.
+- The Edo-Tokyo Museum paper holds much more than the pass took: the town's price of bream beside the castle's.
+- The Guangdong memorial is Wang Shijun's of 1729, and *Xu wenxian tongkao* 24 has the fish tax of 1578 by province (for S3d).
+
+### The grid's empty cells
+Periods: any burden before 1841 but Izu's (0425). Places: Kyushu; mainland China as S3 says. Kinds: lakes; a river's or pond's sum.
+
+### New keys (8)
+ehime-kenshiko-2-ndl-925916, fukagawa-kushi-1-ndl-1020207, shishikui-sonshi-ndl-918739, dai-nihon-shiryo-9-12-ndl, futtsu-gyogyoshi-ndl-802579, sakana-osamenin-shirabe-ndl-2587566, ota-2008-edojo-chotatsu, haruta-2010-seigyoreki. `sakai-shishi-1930-3` stood already and is cited again, its entry not changed: its "Used for" does not name the fish.
+
+### Scans a check must see (archive path; all read on the image by this session)
+- 925916 (Iyo): koma 436 `67/67479c378493`, 437 `6b/6b0a806ffdc7`
+- 1155035 (Sakai): koma 292 `29/29a14cd8e4fc`
+- 1020207 (Fukagawa): koma 113 `b4/b445d0ba052a`, 114 `89/89eefecfedaf`
+- 918739 (Shishikui): koma 34 `b5/b5ddbba17898`
+- 802579 (Futtsu): koma 84 `8c/8c18f871a5cb`, 85 `97/97e098ba6035`
+- 3450622 (Yodo): koma 49 `7a/7ae5bf7de777`
+- 2587566 (the contractor, CURSIVE): koma 16 `8a/8a1c1f3a2a49`, 17 `01/01f214d913a1`
+- Haruta 2010 `e0/e0cec46e09fb`: printed p. 59 is file page 9, vertical text its text layer breaks
+- Ota 2008 `9b/9b4b99b8ba78`: pp. 69 and 74 are file pages 7 and 12. THE ARCHIVE COPY MAY BE AN ERROR PAGE: the museum answered the archiver HTTP 406; see "Checks run and owed"
+- The NDL archive copies are the viewer's page, not the picture: render from `https://dl.ndl.go.jp/api/iiif/<PID>/R<koma, 7 digits>/full/2000,/0/default.jpg`.
+
+NOT-CHECKED or NOT-ON-PAGE by `make quote-verbatim`, to be read on the image: every passage of the seven NDL scans above and Haruta 2010's.
+
+### Implementation-check lines
+S3's stand; no new question.
+
+### Leads not followed
+- In the continuation's brief. Besides: Hiwasa in Awa paid the fifth through an office of its own whose boats and nets were lent and repaid (NDL 1176946 koma 139, image read), which adds no cell; its koma 151 not read. NDL 1020207 koma 114 shows Fukagawa's sum still paid for 1835.
+- NDL 2560885 koma 263: not pursued, the Choshu survey being queue A's and B's.
+
+### FOR THE MERGE:
+S3's lines stand, and:
+- To 0447, from `suisan-chosa-shiryo-3-ndl-1234176` (held in `pages4`): Shimizu's tenth of 1759 (koma 48), an Izu shore's 7 and 10 in the hundred (koma 45), Tanami's "a little over a tenth" in fish and Kushimoto's seventh with 200 mon a boat (koma 109), all answers written after 1868. The passages are in `passes/c-taxes-1-tax-japan.md`, S5; not re-read here. To 0450, the same volume's koma 48: the order of 1773 at Shimizu.
+- To 0449, from `koji-ruien-897690-ndl` (held in `pages11`), koma 34: Miyakoshi's later rates, 3.5, 6 and 8 percent; not re-read here.
+
+### WAITS ON:
+S3's lines stand.
+
+### FOR A CORRECTION TASK:
+S3's lines stand, and `ei-sen` in the glossary: see the end of this section.
+
+### Checks run and owed (Session S3c)
+- source-reader: run on all eight new keys from their bundles, and on `sakai-shishi-1930-3`'s two notes from the page images; every finding applied. Futtsu's rate of ei to gold now has a note of its own (`jawiki-sanka-seido`, question 0287's source).
+- What the readers found wrong, now mended: Matsuyama's dues are only told as taken BEFORE 1761, with no year for their end; Shishikui's share was still collected under the fixed sum; the 12,000 ryo is the fish wholesalers' guilds' own and not all the castle's fish; the bream's shore price names neither Izu nor who paid it; the contractor of 1743 was granted 59 percent and did not name it; Fukagawa's paper names no castle; Sakai's second paper is of the next month, not the next year; Futtsu's compiler regrets the loss of tax records only.
+- Not re-read since: notes whose words were mended after their reading, and `jawiki-sanka-seido` in 0447. `make record-owed UNANSWERED=1 Q=<n>` names them (it takes one to three minutes a question).
+- To weigh in the checks: 地小買 (Futtsu) read as small buying on the spot; 一乘込 (Iyo) read as a net boat's crew; the reading Tsurube for 汲部, which no page found gives.
+- OWED: quote-check, record-format, intro-check (0447, 0449, 0450), source-applicability (the eight write-ups), translation-check (`make translation-owed`).
+- Run clean: `make record`, `make glossary`, `make question-sizes`, `make money-candidates CHECK=1`. No new glossary term was made. The glossary's `ei-sen` says its rate is not in the record; 0287 and now 0447 give 1 ryo to 1 kan, so its definition wants a look (FOR A CORRECTION TASK: `l7r/diagram/interactive/assets/glossary/24710-ei-sen.json`).
