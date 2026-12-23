@@ -93,3 +93,9 @@ money-candidates` reads every part.
 - 0477-what-did-mending-clothes-cost-and-who-did-it.notes | * | feature 514: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment
 - 0483-what-did-it-cost-to-have-clothes-sewn-in-ming-and-qing-china | * | feature 514: a novel's taels, Shanghai's cash of 1889-1906 (its count not shown to be Beijing's), wages restated from 0275 and 0402
 - 0483-what-did-it-cost-to-have-clothes-sewn-in-ming-and-qing-china.notes | * | feature 514: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment
+- 0485-what-did-washing-and-re-dyeing-a-garment-cost | * | feature 514: the opening's range, wages restated from 0250, 0275, 0287 and 0402, a charge restated from 0476 and this project's arithmetic; the sources' own charges are marked
+- 0485-what-did-washing-and-re-dyeing-a-garment-cost.notes | * | feature 514: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment
+- 0486-what-did-used-clothes-cost-in-japan-and-who-bought-them | * | feature 514: the opening's range, a duty in copper cash of 1711 (Hirosaki's count, no era built), a sale with no year, wages restated from 0287 and 0402, allowances a head and this project's arithmetic; the sources' own prices are marked
+- 0486-what-did-used-clothes-cost-in-japan-and-who-bought-them.notes | * | feature 514: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment
+- 0487-what-did-used-clothes-cost-in-ming-and-qing-china | * | feature 514: the opening and comparisons restate marked sums, a wage from 0261, and an official's purchases of 1876, more than 25 years from a built era
+- 0487-what-did-used-clothes-cost-in-ming-and-qing-china.notes | * | feature 514: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment
