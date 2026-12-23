@@ -43,3 +43,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T46 [bugfix] [kind: local/tooling] make builder-next says a wrong moment for a box's tick: the line 'handed in, owed its promotion ... its box ticked when it reaches develop' in rust/gate/crates/task_brief/src/builder_queue.rs, pinned by builder_queue/tests/owed_tick.rs, though a box ticks inside its hand-in and no promotion ticks anything (rust/guard/shared/queue/src/builder_queue/policy/on_main.rs)
       research: rendering
+- [ ] T47 [kind: local/tooling] a failed git add inside a repository is dropped in silence where a rolled-over file is staged: rust/guard/shared/records/src/features/archive/request.rs (write) and archive/series.rs (write_room and tidy) discard the result of git add, though only 'no repository' is safe to ignore; archive.rs stage_paths treats the same failure as an error, and new parts left unstaged are missed by a filing of tracked changes
+      research: rendering
+- [ ] T48 [kind: docs/tooling] the Makefile's help of archive-split is stale: it says parts of at most 64 KiB where MD_BOUND is 20,000 bytes, and that it is the one way a feature is first split where a tick also splits a flat record past TRIGGER (Makefile:833)
+      research: rendering

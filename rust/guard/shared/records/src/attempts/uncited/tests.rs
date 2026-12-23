@@ -29,7 +29,7 @@ fn urls(root: &Path) -> Vec<String> {
         .collect()
 }
 
-// 502 T40: a page is read when it is new or changed and never again; the directory's own stamp answers alone once it has settled.
+// A page is read when it is new or changed and never again; the directory's own stamp answers alone once it has settled.
 #[test]
 fn a_page_is_read_once_and_again_only_where_it_changed() {
     let (_d, root, dir) = world("uncited-kept");
