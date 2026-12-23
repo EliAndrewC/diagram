@@ -221,6 +221,22 @@ impl Delta {
         ran(&self.root, &args)
     }
 
+    // Every path that differs between `base` and the working tree under `specs` ([`Self::WATCHED`]), one a line, a renamed file's old
+    // path among them: for a reader the old path changes nothing for, which spares [`Self::changed`]'s own diff with renames paired.
+    //
+    // # Errors
+    //
+    // As [`Self::changed`].
+    pub fn touched(&mut self, base: &str, specs: &[&str]) -> Result<Vec<String>, Fail> {
+        Ok(self
+            .status(base, None)?
+            .lines()
+            .filter_map(|l| l.split_once('\t'))
+            .filter(|(_, path)| specs.iter().any(|s| under(path, s)))
+            .map(|(_, path)| path.to_owned())
+            .collect())
+    }
+
     // `git diff --name-status --no-renames base [head] -- WATCHED`, asked once for each pair; the refusal where git failed
     // in a repository (a corrupt index), and nothing where there is no repository at all (`rev-parse --git-dir` fails,
     // asked only after a failed diff): nothing to judge, as before T43 (`land`'s replay runs the triage in a bare directory).
@@ -303,6 +319,11 @@ impl Delta {
     // fails both, nothing is called unchanged and every name goes to `cat-file`: their silence would read every page
     // from the tree and owe nothing for the edits (the session's ruling on T43, 2026-11-20: failing closed).
     pub fn fetch(&mut self, rev: &str, names: &[String]) {
+        // all read before: no set of the listing or of what moved is built to say so (502 T88)
+        let read = &self.tree(rev).blobs;
+        if names.iter().all(|n| read.contains_key(n)) {
+            return;
+        }
         let root = self.root.clone();
         let moved: Option<HashSet<String>> = self.status(rev, None).ok().map(|status| {
             status

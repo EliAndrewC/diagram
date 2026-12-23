@@ -1,5 +1,3 @@
-// 471 T15: the main session's time from the soft cap's stop to its raise booked as waiting on the soft cap, its own work kept.
-
 use std::collections::HashMap;
 
 use serde_json::json;
@@ -23,9 +21,9 @@ fn cap(
     line(&v)
 }
 
-// The session's run at 00:10-00:50 and its turns stay its own though the cap's note came at 00:30; its stop from 01:00 waits on the
-// cap until the raise at 03:00 - not at 02:00, which set the cap again unraised, nor at another account's raise at 01:30, and another
-// session's stop moves nothing - then on the GM until his prompt at 05:00. Without the cap's lines the four minutes are all the GM's.
+// The session's run from 00:10 to 00:50 and its turns stay its own, though the cap's stop came at 00:30. Its stop at 01:00 waits on the
+// cap until the raise at 03:00, and then on the GM until his prompt at 05:00. Three lines must change nothing: another account's raise at
+// 01:30, the cap set again to the same value at 02:00, and another session's stop. Without the cap's lines all four minutes are the GM's.
 #[test]
 fn the_time_from_the_soft_caps_stop_to_its_raise_is_waiting_on_the_soft_cap() {
     let none = json!({});
@@ -80,8 +78,8 @@ fn the_time_from_the_soft_caps_stop_to_its_raise_is_waiting_on_the_soft_cap() {
     }
 }
 
-// A stop's window: to the first raise of its account (a line naming no account raises any), else the week's end it names, else open;
-// a stop the week's end already passed is none.
+// A stop's window ends at the first raise for its account, where a line that names no account counts for any. Without a raise it ends
+// with the week, and a stop later than that has no window.
 #[test]
 fn a_stops_window_ends_at_its_raise_else_its_weeks_end() {
     let end = ts(&at("04:00")).unwrap();
@@ -117,8 +115,8 @@ fn a_stops_window_ends_at_its_raise_else_its_weeks_end() {
     );
 }
 
-// A wait and a second tier's piece inside a window: the wait booked to the cap, the tier's piece too and under no task; the session's
-// own run kept, and another actor's segments untouched.
+// Inside a window a wait is booked to the cap, and so is a piece of a batch's span, under no task. The session's own run is kept, and
+// another actor's segments are not touched.
 #[test]
 fn a_wait_and_a_tier_piece_inside_the_window_are_booked_to_the_cap_under_no_task() {
     use super::super::{Seg, What};

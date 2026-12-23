@@ -1,6 +1,4 @@
-// The waits and the blocking of `make task-time`'s booking: a wait past the depth bound, a command by what it runs, a wait with
-// nothing in flight, a page session's blocking, the defaults and clues, each task's piece, and a landing named (split out of
-// `tests.rs` at the 1,000-line bar, 471 T17).
+// How waits are booked and what blocks a task: the defaults, the clues, and the piece each task gets.
 
 use std::collections::HashMap;
 
@@ -42,8 +40,8 @@ fn a_wait_past_the_depth_bound_is_booked_to_its_fallback() {
 
 #[test]
 fn a_command_books_what_it_runs_not_what_it_mentions() {
-    // a run its log line names no target of, whose command runs one the table books: booked by the table, as a logged one is
-    // and one the table leaves unbooked, listed by name
+    // The log lines name no target here. The one whose target the guard's table knows is booked by the table, and the others are listed
+    // by name.
     let cmd = HashMap::from([
         ("y".to_owned(), "cd /c && make rust-test CRATE=x".to_owned()),
         (
@@ -69,7 +67,7 @@ fn a_wait_with_nothing_in_flight_is_classed_by_what_came_before_and_after_it() {
     let runs = Runs::default();
     let commands = HashMap::new();
     let key = ("451-x".to_owned(), "T1".to_owned());
-    // a detached page session ran 4-6 s, nothing tracking it
+    // A page session that nothing tracks runs from 4 to 6 s.
     let pages = [Page {
         t0: 4.0,
         t1: 6.0,
@@ -101,12 +99,12 @@ fn a_wait_with_nothing_in_flight_is_classed_by_what_came_before_and_after_it() {
     };
     class("UserPromptSubmit", NOTHING_WOKEN);
     class("SessionStart", NOTHING_RESTART);
-    // what the data does not yet class is named so, with the line that ended it
+    // A gap of no known class is named so, with the line that ended it.
     class(
         "PreToolUse",
         "waiting: nothing in flight - unexplained, then a PreToolUse line",
     );
-    // the gap's piece under the page session is the page session's class, the rest its own
+    // The part of the gap beside the page session gets that class, and the rest its own.
     let seg = Seg {
         t0: 0.0,
         t1: 10.0,
@@ -117,7 +115,7 @@ fn a_wait_with_nothing_in_flight_is_classed_by_what_came_before_and_after_it() {
     let mut l = Ledger::default();
     ix.book_seg(&mut l, &seg, (0.0, 10.0), Some(&seg.key), 0);
     let block = |c: &str| l.cells[&(key.clone(), c.to_owned(), String::new())].block;
-    // the piece under the page session blocks what it blocks: its brief names nothing, so nothing (451 T243)
+    // The page session's brief names no task, so the part beside it blocks nothing.
     assert!(
         (l.free[NOTHING_PAGES] - 2.0).abs() < 1e-9 && (block(NOTHING_WOKEN) - 8.0).abs() < 1e-9
     );
@@ -132,7 +130,7 @@ fn a_page_session_blocks_only_the_task_its_brief_names() {
     let runs = Runs::default();
     let commands = HashMap::new();
     let key = ("451-x".to_owned(), "T1".to_owned());
-    // a page session ran 0-10 s beside a plan review the session waited on, 0-4 s
+    // A page session runs 0-10 s beside a plan review that the session waits on, 0-4 s.
     let page = Page {
         t0: 0.0,
         t1: 10.0,
@@ -178,15 +176,15 @@ fn a_page_session_blocks_only_the_task_its_brief_names() {
             .map(|(_, v)| v.block)
             .sum::<f64>()
     };
-    // no `Blocks:` line: the page session blocks nothing though it ends last; the review blocks the waiter's task, 4 s
+    // With no `Blocks:` line the page session blocks nothing, though it ends last. The review blocks the waiter's task for 4 s.
     let free = booked(std::slice::from_ref(&page));
     assert_eq!(
         (block(&free, "plan review: agents"), block(&free, PAGES)),
         (4.0, 0.0)
     );
     assert_eq!(free.free[PAGES], 6.0);
-    // `Blocks: T7`: the page session blocks T7 its whole 10 s, and the review, the waiter's T1's, keeps its own 4 s beside it (each task
-    // its own piece, round 5's L4b): 14 s of blocking over a 10 s clock
+    // With `Blocks: T7` the page session blocks T7 for its whole 10 s, and the review still blocks the waiter's T1 for 4 s: 14 s of
+    // blocking over a clock of 10 s.
     let named = booked(&[Page {
         blocks: "T7".to_owned(),
         ..page
@@ -205,13 +203,10 @@ fn a_page_session_blocks_only_the_task_its_brief_names() {
         10.0
     );
     assert!(named.free.is_empty());
-    // two actors at once 0-4 s, one 4-10 s
     assert_eq!(named.at_once, [0.0, 6.0, 4.0, 0.0]);
 }
 
-// The defaults where no clue is given, and a clue over each (451 T243, the GM 2026-11-25: "if we need to decide which of two
-// implementations to perform, and ... that research must complete prior to us beginning our implementation work, then that research is
-// blocking"; "it doesn't have to be 100% exact").
+// What a wait blocks where no clue is given, and how a clue overrides each default.
 #[test]
 #[expect(
     clippy::float_cmp,
@@ -240,7 +235,7 @@ fn blocking_follows_each_default_and_each_clue() {
         agent("C", "spec-fidelity", ""),
         agent("B", "general-purpose", "T8"),
     ];
-    // the clues as the event log writes them: a dispatch's on its Agent lines, a command's on its call's
+    // The clues as the event log holds them: a dispatch's on its Agent line, a command's on its call's line.
     let stream = [
         line(&json!({"ev": "PostToolUse", "tool": "Agent", "id": "q", "aid": "Q", "blocks": "T4"})),
         line(
@@ -282,15 +277,15 @@ fn blocking_follows_each_default_and_each_clue() {
             ))
             .map_or(0.0, |c| c.block)
     };
-    // a research pass with no clue blocks nothing; with `Blocks: T4`, T4
+    // A research pass blocks nothing without a clue, and T4 with `Blocks: T4`.
     assert_eq!((l.free[PAGES], at("T4", PAGES)), (10.0, 10.0));
-    // a review agent `Blocks: none` blocks nothing
+    // A review agent with `Blocks: none` blocks nothing.
     assert_eq!(l.free["plan review: agents"], 10.0);
-    // a builder its own task (its brief's), its time no line of its covers
+    // A builder blocks its own task; none of its lines covers the time here.
     assert_eq!(at("T8", UNLINED), 10.0);
-    // a background run `L7R_BLOCKS=451:T9` that task; with none, the waiter's
+    // A background run blocks the task its clue names, and without one its waiter's.
     assert_eq!((at("T9", "tests"), at("T1", "tests")), (10.0, 10.0));
-    // and a clue's words read: none, a task alone under the work's own feature, a feature's number as the feature it opens
+    // The forms of a clue: none, a task of the work's own feature, and a feature's number, which is read as the feature it opens.
     let k = |f: &str, t: &str| Some((f.to_owned(), t.to_owned()));
     assert_eq!(ix.resolve("none", Some(&waiter), "451-x"), None);
     assert_eq!(ix.resolve("T5", None, "451-x"), k("451-x", "T5"));
@@ -298,9 +293,8 @@ fn blocking_follows_each_default_and_each_clue() {
     assert_eq!(ix.resolve("999 T5", None, ""), k("999", "T5"));
 }
 
-// Two tasks' blocking work in flight in one session at once (451 T243 round 5's L4b; the GM 2026-11-25: "that research would be blocking
-// even if there was a different unrelated task happening in a different subagent at the same time"): each task gets its own piece, so
-// the tasks' blocking may sum past the clock, and work blocking no task counts only where no task-blocking work is in flight.
+// Two tasks have blocking work in flight in one session. Each gets its own piece, so their blocking can add up past the clock, and work
+// that blocks no task counts only where nothing blocks one.
 #[test]
 fn each_task_with_blocking_work_in_flight_gets_its_own_piece() {
     let (runs, commands) = (Runs::default(), HashMap::new());
@@ -311,8 +305,8 @@ fn each_task_with_blocking_work_in_flight_gets_its_own_piece() {
         spans: vec![(0.0, end)],
         ..columns::Agent::default()
     };
-    // a T5 builder 0-10 s; research passes `Blocks: T4` 0-4, 0-6 and 0-3 s (T4's critical one, 0-6, met after a shorter and before
-    // one); a research pass with no clue 0-8 s - all the session's
+    // A builder of T5 runs 0-10 s. Three research passes with `Blocks: T4` run to 4, 6 and 3 s, the one that ends last listed between the
+    // others so that the order cannot pick it. Two passes without a clue run to 8 and 5 s.
     let agents = [
         agent("B", "general-purpose", "T5", 10.0),
         agent("Q2", "research-pass", "", 4.0),
@@ -359,8 +353,8 @@ fn each_task_with_blocking_work_in_flight_gets_its_own_piece() {
             .map(|(_, c)| c.block)
             .sum::<f64>()
     };
-    // the session WAITS on all of them, 0-10 s: the builder blocks T5 all 10 s, T4's passes block T4 its critical one's 6 s beside it,
-    // once (the ends-last pick within one task's work)
+    // The session WAITS on all of them. The builder blocks T5 for all 10 s, and beside it T4 is blocked once, for the 6 s of its longest
+    // pass.
     let mut waited = Ledger::default();
     let seg = Seg {
         t0: 0.0,
@@ -371,9 +365,9 @@ fn each_task_with_blocking_work_in_flight_gets_its_own_piece() {
     };
     ix.book_seg(&mut waited, &seg, (0.0, 10.0), Some(&t5), 0);
     assert_eq!((tasks(&waited, "T5"), tasks(&waited, "T4")), (10.0, 6.0));
-    // the unclued pass blocks no task, and counts so nowhere: task-blocking work was in flight its whole span
+    // A pass without a clue is not even counted as waited on here, since blocking work was in flight all the while.
     assert!(waited.free.is_empty());
-    // the session in its OWN T5 turn, 0-10 s: its turn blocks T5, and its T4 passes in flight still block T4, 6 s
+    // The session is in its OWN turn on T5. The turn blocks T5, and the passes in flight still block T4 for 6 s.
     let mut turn = Ledger::default();
     let own = Seg {
         what: What::Own(tool_cat("main session", "Read")),
@@ -382,7 +376,7 @@ fn each_task_with_blocking_work_in_flight_gets_its_own_piece() {
     ix.book_seg(&mut turn, &own, (0.0, 10.0), Some(&t5), 0);
     assert_eq!((tasks(&turn, "T5"), tasks(&turn, "T4")), (10.0, 6.0));
     assert!(turn.free.is_empty());
-    // the session waits on the two unclued passes alone: no task-blocking work in flight, so the one ending last is booked apart, 8 s
+    // The session waits on the two passes without a clue alone, so the one that ends last is booked as waited on, 8 s.
     let mut apart = Ledger::default();
     ix.descend(
         &mut apart,
@@ -393,7 +387,7 @@ fn each_task_with_blocking_work_in_flight_gets_its_own_piece() {
         0,
     );
     assert!(apart.cells.is_empty() && (apart.free[PAGES] - 8.0).abs() < 1e-9);
-    // the clock identity, restated: the tasks' blocking and the free time sum to the clock or past it
+    // Blocking and free time together never fall short of the clock.
     for l in [&waited, &turn] {
         let sum: f64 =
             l.cells.values().map(|c| c.block).sum::<f64>() + l.free.values().sum::<f64>();
@@ -401,7 +395,7 @@ fn each_task_with_blocking_work_in_flight_gets_its_own_piece() {
     }
 }
 
-// A landing is a landing whatever its command line ran first, and the first tier's and the pool's targets are named (451 T298).
+// A landing is one whatever its command line ran first, and the builder's checks and the pool's commands have names of their own.
 #[test]
 fn a_landing_the_first_tier_and_the_pool_are_named() {
     for (bucket, makes, want) in [
@@ -434,8 +428,8 @@ fn a_landing_the_first_tier_and_the_pool_are_named() {
     }
 }
 
-// 494 T89: what no run held of a slot wait is minutes of its tree's task, its side by side spans counted once and cut to the window,
-// and never blocking.
+// A slot wait that no run held is booked as minutes of its tree's task. Its overlapping spans are counted once and cut to the window, and
+// it never blocks.
 #[test]
 fn a_placed_slot_wait_is_its_task_s_minutes_and_blocks_nothing() {
     let key = ("451-x".to_owned(), "T9".to_owned());

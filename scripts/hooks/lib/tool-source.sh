@@ -262,17 +262,65 @@ tools_develop_wait() {
 # waits for staging's shared build where that is still owed, and true once it was looked at: the tree would else build the same program
 # at the same time. False, nothing waited on, for any other tree. The lock is asked a second at a time, as `tools_develop_wait` asks
 # develop's, since a look holds it on through any newer tip (501 T73): the tree leaves once its own tip is settled.
+# A PROMOTION WAITS BEHIND NO OLDER TIP'S BUILD (502 T67): the wait is written for the look to read (`tools_waited`), which builds a marked
+# run's tip next and on its mark (`tools_leave`); where an older tip is compiling already, a marked run is false too and builds its own.
 tools_staging_wait() {
-  local clone=$1 tree=$2 lib=${BASH_SOURCE[0]} tip end=$((SECONDS + ${L7R_TOOLS_WAIT_SECS:-1800}))
+  local clone=$1 tree=$2 lib=${BASH_SOURCE[0]} tip mark wfd rc=0 end=$((SECONDS + ${L7R_TOOLS_WAIT_SECS:-1800}))
   shift 2
   tools_staging_owed "$clone" && tools_unedited "$tree" "$TOOLS_REF" "$@" || return 1
   echo "l7r-gate: waiting for the shared build of staging's tools, ${TOOLS_REF:0:10}, in place of this tree's own (495 T36)" >&2
   tip=$TOOLS_REF; mkdir -p "$TOOLS/staging" || return 1
+  mark=${L7R_BUILD_CRITICAL:-}; mark=${mark//[[:space:]]/}
+  # (the descriptor closed in each child: a look left running would else read as this waiter)
+  { exec {wfd}<> "$TOOLS/staging/wait${mark:+-critical}"; } 2>/dev/null || return 1
+  flock -s "$wfd"; printf '%s\n' "$tip" > "$TOOLS/staging/wait${mark:+-critical}"
   while tools_tip_owed "$clone" "$tip" && [ "$SECONDS" -lt "$end" ]; do
-    L7R_TOOLS_DIR="$TOOLS" setsid -w flock -E 75 -w 1 "$TOOLS/staging/lock" bash "$lib" staging "$clone" < /dev/null >> "$TOOLS/build.log" 2>&1
+    L7R_TOOLS_DIR="$TOOLS" setsid -w flock -E 75 -w 1 "$TOOLS/staging/lock" bash "$lib" staging "$clone" "$tip" < /dev/null >> "$TOOLS/build.log" 2>&1 {wfd}>&-
     [ $? -eq 75 ] || break
+    [ -n "$mark" ] || continue
+    tools_first "$TOOLS/staging/compiling"
+    if [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" != "$tip" ]; then
+      echo "l7r-gate: staging's older ${TOOLS_LINE:0:10} is compiling, so this tree builds its own now (502 T67)" >&2
+      rc=1; break
+    fi
   done
+  exec {wfd}>&-
+  # a look this wait ran ended at its tip; one that came meanwhile is a detached look's
+  tools_staging "$clone"
+  return $rc
+}
+
+# tools_waited <file>: true where a `tools_staging_wait` holds <file> (`staging/wait`, or `wait-critical` for a run marked
+# `L7R_BUILD_CRITICAL`), TOOLS_LINE the tip it waits for - the last one's, where several do
+tools_waited() {
+  tools_first "$TOOLS/staging/$1"
+  [ -n "$TOOLS_LINE" ] && ! flock -n "$TOOLS/staging/$1" true 2>/dev/null
+}
+
+# tools_staging_next <clone> [<sha>]: TOOLS_NEXT, the tip staging's look takes now, empty for none: the one a marked run waits for, else
+# staging's own where it is owed. With <sha>, the tip whose build stands in line: that one while anything still waits for it
+tools_staging_next() {
+  TOOLS_NEXT=
+  if tools_waited wait-critical; then
+    TOOLS_NEXT=$TOOLS_LINE
+    [ "$TOOLS_NEXT" = "${2:-}" ] && return 0
+    tools_tip_owed "$1" "$TOOLS_NEXT" && return 0
+  fi
+  TOOLS_NEXT=${2:-}
+  [ -n "$TOOLS_NEXT" ] && tools_waited wait && [ "$TOOLS_LINE" = "$TOOLS_NEXT" ] && return 0
+  TOOLS_NEXT=
+  tools_staging_owed "$1" && TOOLS_NEXT=$TOOLS_REF
   return 0
+}
+
+# tools_leave: `build_slot_take`'s BUILD_SLOT_LEAVE for staging's build, asked at each look while it stands in line (502 T67), in
+# tools_build's names: `moved` where another tip is the one to build now, `marked` where a marked run came to wait for this one, which
+# then asks for its place again as a critical build. WHY: staging's 4b99e5a2ac stood 1,140 s in line for a common token from
+# 2026-12-22T22:26:21Z, holding staging's lock, and a promotion, marked, stood over 10 minutes behind it with the reserved tokens unasked
+tools_leave() {
+  tools_staging_next "$clone" "$sha"
+  if [ -n "$TOOLS_NEXT" ] && [ "$TOOLS_NEXT" != "$sha" ]; then BUILD_SLOT_OUT=moved; return 0; fi
+  [ -z "$critical" ] && tools_waited wait-critical && BUILD_SLOT_OUT=marked
 }
 
 # tools_use <clone> <name>: TOOLS_BIN, the good build's binary <name> where the tools are on for that clone and the good build is one
@@ -700,8 +748,14 @@ tools_passes() {
 # ON THE RESERVED TOKENS (477 T689, T707): the lane's runner waits on this build under the tools lock (6+ minutes at ~03:31Z
 # 2026-12-17, three hand-ins waiting, compiling at a wide slot's -j 3), so develop's joins the token pool as a critical run does
 # AND IN THE CRITICAL SLOT (497 T11): `critical` takes it too, or the refresh waits in line with every builder; staging's build,
-# which no runner waits on, passes none and takes it only where a marked run itself waits for it in the foreground
+# passes none and takes it only while a marked run waits for it (`tools_waited`, 502 T67), asked again at each look in line
 tools_slot() {
+  local BUILD_SLOT_LEAVE=
+  if [ "$branch" = staging ]; then
+    BUILD_SLOT_LEAVE=tools_leave
+    # PROCESS: NONE - the critical path's own word, no setting
+    if tools_waited wait-critical; then critical=1; fi
+  fi
   if [ -z "$BUILD_SLOT_REAL${L7R_BUILD_SLOT_DIR:-}" ]; then BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; return 0; fi
   # a move that touched no source of the three has nothing to compile: no slot (489 T47), told against this directory's own last build
   HOME=$TOOLS_REAL build_slot_tell "$tgt/tool/.refresh-began" "$src" "" "$tgt"/tool/{l7r-guard,l7r-gate,l7r-rust}
@@ -764,7 +818,13 @@ tools_build() {
     # compiling elsewhere is waited for, and cargo builds what is left
     STORE_PLAIN=1  # PROCESS: NONE - `tools_compile` clears the compiler flags itself
     tool_store_open "$src" "$tgt/tool" l7r-guard l7r-gate l7r-rust
-    until tool_store_turn tools_slot; do tools_compile || break; done
+    until tool_store_turn tools_slot; do
+      [ "${BUILD_SLOT_OUT:-}" != moved ] || { TOOLS_WHY=moved; break; }
+      # which tip compiles, for a marked run's wait (`tools_staging_wait`); in line, none does
+      [ "$branch" != staging ] || printf '%s\n' "$sha" > "$dir/compiling"
+      tools_compile || break
+    done
+    [ "$branch" != staging ] || rm -f "$dir/compiling"
   fi
   # from the store, or the target this call built in; checked where they are to be kept
   [ -n "$TOOLS_WHY" ] || { rm -rf "$new" && mkdir -p "$new"; } || TOOLS_WHY="could not be kept"
@@ -820,6 +880,7 @@ tools_staged() {
   if [ -z "$kept" ]; then
     if tools_build "$clone" "$sha" staging "$TOOLS/staging"; then
       kept=$sha; echo "l7r-tools: staging's ${sha:0:10} is kept for the trees that stand there"
+    elif [ "$TOOLS_WHY" = moved ]; then echo "l7r-tools: staging's ${sha:0:10} left the line, a newer tip to build in its place (502 T67)"; return 0
     else kept=failed; echo "l7r-tools: staging's ${sha:0:10} $TOOLS_WHY, so each tree there builds its own (495 T36)"; fi
   fi
   printf '%s\n%s\n' "$sha" "$kept" > "$TOOLS/staging/at.new" && mv -f "$TOOLS/staging/at.new" "$TOOLS/staging/at"
@@ -869,14 +930,15 @@ if [ "${1:-}" = check ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
   exit 0
 fi
 
-# `staging <clone>`, under staging's lock: staging's tip as it stands now; nothing where the look that held the lock before settled it.
+# `staging <clone> [<tip>]`, under staging's lock: the tip to look at now (`tools_staging_next`); nothing where the look that held the lock before settled it.
 # After each look the branch is read again and a newer tip looked at, as `refresh` does for develop: a move made meanwhile found the
-# lock held (`tools_staging`'s `flock -n`) and left (501 T73)
+# lock held (`tools_staging`'s `flock -n`) and left (501 T73). With <tip>, a waiter's own look: it ends once <tip> is settled (502 T67)
 if [ "${1:-}" = staging ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
   tools_at "$HOME"
-  sha=
-  while tools_develop "$2"; tools_staging_owed "$2" && [ "$TOOLS_REF" != "$sha" ]; do
-    sha=$TOOLS_REF; tools_staged "$2" "$sha"
+  sha=; rm -f "$TOOLS/staging/compiling"  # one a killed look left
+  while tools_develop "$2"; tools_staging_next "$2"; [ -n "$TOOLS_NEXT" ] && [ "$TOOLS_NEXT" != "$sha" ]; do
+    sha=$TOOLS_NEXT; tools_staged "$2" "$sha"
+    [ -z "${3:-}" ] || tools_tip_owed "$2" "$3" || break
   done
   exit 0
 fi

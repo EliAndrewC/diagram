@@ -185,7 +185,6 @@
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct/ticks.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/promoted.rs",
     "rust/gate/crates/measure_time/src/measure/task_time/ticked.rs",
-    "rust/gate/crates/measure_time/src/measure/task_time/ticked_tests.rs",
     "rust/gate/crates/task_brief/src/builder_queue.rs",
     "rust/gate/crates/task_brief/src/builder_queue/tests/owed_tick.rs",
     "rust/gate/crates/task_tick/src/tick.rs",

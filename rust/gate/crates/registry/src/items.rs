@@ -48,6 +48,8 @@ pub fn take_read() -> Vec<PathBuf> {
 // A question's research and drawing pages, read once per question.
 #[derive(Default)]
 pub struct Pages {
+    // the record's research and drawing pages in name order, listed once (502 T88: a listing of some 1,900 names a question asked)
+    names: Option<Vec<PathBuf>>,
     read: HashMap<String, Vec<Item>>,
     // every other question's tags, by number, read once and only where a reference missed its home
     all: Option<BTreeMap<String, Vec<(PathBuf, Item)>>>,
@@ -60,7 +62,8 @@ fn is_page(name: &str) -> bool {
             && !name.trim_end_matches(".html").contains('.'))
 }
 
-fn question_files(tree: &Path, number: &str) -> Vec<PathBuf> {
+// Every research and drawing page under `tree`, in name order.
+fn page_files(tree: &Path) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = std::fs::read_dir(tree.join(QUESTIONS))
         .into_iter()
         .flatten()
@@ -70,11 +73,18 @@ fn question_files(tree: &Path, number: &str) -> Vec<PathBuf> {
             let n = p
                 .file_name()
                 .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
-            (number.is_empty() || n.starts_with(&format!("{number}-"))) && is_page(&n)
+            is_page(&n)
         })
         .collect();
     out.sort();
     out
+}
+
+// A page's question number, the four characters its name opens with.
+fn number_of(path: &Path) -> String {
+    path.file_name().map_or_else(String::new, |n| {
+        n.to_string_lossy().chars().take(4).collect()
+    })
 }
 
 fn tags_of(path: &Path) -> Vec<Item> {
@@ -88,15 +98,59 @@ fn note(path: &Path) {
 }
 
 impl Pages {
+    // Question `number`'s research and drawing pages, in name order.
+    pub fn files(&mut self, tree: &Path, number: &str) -> Vec<PathBuf> {
+        let opens = format!("{number}-");
+        self.names
+            .get_or_insert_with(|| page_files(tree))
+            .iter()
+            .filter(|p| {
+                p.file_name()
+                    .is_some_and(|n| n.to_string_lossy().starts_with(&opens))
+            })
+            .cloned()
+            .collect()
+    }
+
     // Every tagged item of question `number`'s two pages.
     pub fn of(&mut self, tree: &Path, number: &str) -> &[Item] {
-        self.read.entry(number.to_owned()).or_insert_with(|| {
-            question_files(tree, number)
+        if !self.read.contains_key(number) {
+            let found = self
+                .files(tree, number)
                 .iter()
                 .inspect(|p| note(p))
                 .flat_map(|p| tags_of(p))
-                .collect()
+                .collect();
+            self.read.insert(number.to_owned(), found);
+        }
+        self.read.get(number).map_or(&[], Vec::as_slice)
+    }
+
+    // Every page's tags by its question's number, read at the first ask.
+    fn every(&mut self, tree: &Path) -> &BTreeMap<String, Vec<(PathBuf, Item)>> {
+        let names = self.names.get_or_insert_with(|| page_files(tree));
+        self.all.get_or_insert_with(|| {
+            let mut by: BTreeMap<String, Vec<(PathBuf, Item)>> = BTreeMap::new();
+            for p in names {
+                by.entry(number_of(p))
+                    .or_default()
+                    .extend(tags_of(p).into_iter().map(|i| (p.clone(), i)));
+            }
+            by
         })
+    }
+
+    // Every page that tags `id`, in name order.
+    pub fn tagging(&mut self, tree: &Path, id: &str) -> Vec<PathBuf> {
+        let mut out: Vec<PathBuf> = self
+            .every(tree)
+            .values()
+            .flatten()
+            .filter(|(_, i)| i.id == id)
+            .map(|(p, _)| p.clone())
+            .collect();
+        out.dedup();
+        out
     }
 
     // The item `{number#id}` names: on its home question's pages, else on the one other question whose pages tag `id` (451 T200).
@@ -112,19 +166,8 @@ impl Pages {
         if let Some(it) = self.of(tree, number).iter().find(|i| i.id == id) {
             return Ok(it.clone());
         }
-        let all = self.all.get_or_insert_with(|| {
-            let mut by: BTreeMap<String, Vec<(PathBuf, Item)>> = BTreeMap::new();
-            for p in question_files(tree, "") {
-                let n: String = p.file_name().map_or_else(String::new, |n| {
-                    n.to_string_lossy().chars().take(4).collect()
-                });
-                by.entry(n)
-                    .or_default()
-                    .extend(tags_of(&p).into_iter().map(|i| (p.clone(), i)));
-            }
-            by
-        });
-        let found: Vec<(&String, &(PathBuf, Item))> = all
+        let found: Vec<(&String, &(PathBuf, Item))> = self
+            .every(tree)
             .iter()
             .filter(|(n, _)| n.as_str() != number)
             .filter_map(|(n, tags)| tags.iter().find(|(_, i)| i.id == id).map(|t| (n, t)))
@@ -148,8 +191,17 @@ impl Pages {
 //
 // # Errors
 // A reference naming an item no page of its question tags.
-pub fn resolve(tree: &Path, mut fc: FeatureClass) -> Result<FeatureClass> {
-    fc.guesses = bullets(tree, &fc.key, std::mem::take(&mut fc.guesses))?;
+pub fn resolve(tree: &Path, fc: FeatureClass) -> Result<FeatureClass> {
+    resolve_in(&mut Pages::default(), tree, fc)
+}
+
+// [`resolve`], on the pages one caller reads for many kinds.
+pub(crate) fn resolve_in(
+    pages: &mut Pages,
+    tree: &Path,
+    mut fc: FeatureClass,
+) -> Result<FeatureClass> {
+    fc.guesses = bullets_in(pages, tree, &fc.key, std::mem::take(&mut fc.guesses))?;
     Ok(fc)
 }
 
@@ -159,7 +211,16 @@ pub fn resolve(tree: &Path, mut fc: FeatureClass) -> Result<FeatureClass> {
 // # Errors
 // A reference naming an item no page of its question tags.
 pub fn bullets(tree: &Path, key: &str, guesses: Vec<String>) -> Result<Vec<String>> {
-    let mut pages = Pages::default();
+    bullets_in(&mut Pages::default(), tree, key, guesses)
+}
+
+// [`bullets`], on the pages one caller reads for many kinds.
+fn bullets_in(
+    pages: &mut Pages,
+    tree: &Path,
+    key: &str,
+    guesses: Vec<String>,
+) -> Result<Vec<String>> {
     let mut out = Vec::new();
     for bullet in guesses {
         let Ok(Some(c)) = REFERENCE.captures(&bullet) else {

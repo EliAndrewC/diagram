@@ -1,4 +1,4 @@
-// THE LINES WRITTEN AFTER A HAND-IN (494 T87): the work a task's hand-in line misses, and the lines of the tasks that had none.
+// THE LINES WRITTEN AFTER A HAND-IN: the work a task's hand-in line misses, and the lines of the tasks that had none.
 //
 // AN `after` LINE holds what came since the task's line before it, and that alone: its builder's report, a close-out and its steps.
 // A task's whole is its last line without `after`, plus the `after` lines that follow it. The sampler writes them ([`sweep`]) once the
@@ -30,7 +30,7 @@ pub const QUIET_S: f64 = 600.0;
 // `make usage-fill`.
 // PROCESS: NONE (a record's reading, no process decision)
 const SWEEP_S: f64 = 2.0 * 86_400.0;
-// The seconds between two sweeps: one read 870 transcripts' openings.
+// The seconds between two sweeps: each reads the opening of every transcript written lately, which can be hundreds.
 // PROCESS: NONE (a record's reading, no process decision)
 pub const EVERY_S: u64 = 300;
 
@@ -48,7 +48,7 @@ fn time_of(row: &Row) -> Option<f64> {
     ts(row.get("utc")?.as_str()?).ok()
 }
 
-// Whether `row` says what its work went on: a line from before 494 T87, or one whose transcripts were not found, does not.
+// Whether `row` says what its work went on: an old line, or one whose transcripts were not found, does not.
 fn has_parts(row: &Row) -> bool {
     row.get("parts").is_some_and(Value::is_array)
 }

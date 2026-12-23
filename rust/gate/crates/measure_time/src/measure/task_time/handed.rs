@@ -1,21 +1,19 @@
-// THE HAND-INS' STEPS (feature 462 T587): `make builder-done`'s seconds by phase over the window's hand-ins, read from the `Phase`
-// lines a hand-in writes (`src` `hand-in`, 462 T586, `rust/gate/crates/land_run/src/phase.rs`): each step's lines, their median,
-// range and sum, the time inside a hand-in that no step's line covers, and the hand-in whole. WHY: T586 wrote the lines so the
-// hand-in's floor could be told apart (`make builder-done` held a builder 39 to 157 s in the six smallest tasks of 2026-11-28,
-// `docs/records/measurements/2026-11-28/small-task-floor/results.md`), and no table read them.
+// The hand-ins' steps: `make builder-done`'s seconds by phase over the window's hand-ins, read from the `Phase` lines a hand-in
+// writes (`src` `hand-in`, `rust/gate/crates/land_run/src/phase.rs`). For each step it gives the lines, their median, range and
+// sum; then the time inside a hand-in that no step's line covers, and the hand-in whole. A hand-in holds its builder even for
+// the smallest task, and this tells which step holds it.
 //
-// A HAND-IN is its `end` line: its span the hand-in whole, inside the window by its end. Its steps are the lines of the same task,
-// feature and session inside that span. A part's line nests in its step's span - `pass:<name>` in `first-pass`'s, `apply:<part>`
-// and `keep:<part>` in their step's (462 T604) - so it is left out of the time no step covers; that row is the hand-in less its
-// top-level steps, so a missing step's line shows there (`fetch` is no such gap: it runs at the base `origin` alone, and no
-// hand-in of 2026-11-29 had that base, 462 T604).
+// A hand-in is its `end` line, whose span is the hand-in whole, and it is in the window by its end. Its steps are the lines of
+// the same task, feature and session inside that span. A part's line (`pass:<name>` in `first-pass`, any `<step>:<part>` in the
+// step it names) nests in its step's span, so it is left out when the time no step covers is worked out. That row is the
+// hand-in less its top-level steps, so the time of a step that writes no line shows there.
 
 use std::fmt::Write as _;
 
 use super::super::events::{fixed, is, or_s, t_of, ts, Event, Raised};
 
-// The steps in the writer's order (`phase.rs`'s `HAND_IN` doc); a part follows the step it nests in ([`parent`]), a step not
-// named here follows `lane-start`.
+// The steps in the writer's order (`phase.rs`'s `HAND_IN` doc). A part is placed after the step it nests in, a step not named
+// here after `lane-start` ([`rank`]).
 const ORDER: [&str; 16] = [
     "found",
     "ready",
@@ -43,15 +41,10 @@ pub const BETWEEN: &str = "between the steps (no line)";
 pub struct Row {
     // The step's name, or [`BETWEEN`].
     pub step: String,
-    // Its lines.
     pub n: usize,
-    // Median seconds.
     pub median: f64,
-    // Fewest seconds.
     pub lo: f64,
-    // Most seconds.
     pub hi: f64,
-    // Every line's seconds summed.
     pub sum: f64,
 }
 
@@ -60,7 +53,7 @@ pub struct Row {
 pub struct HandIns {
     // Hand-ins ended in the window.
     pub runs: usize,
-    // Of them, those that ended on a nonzero code (a refusal, a conflict left to resolve).
+    // Of them, those that ended on a nonzero code: a refusal, or a conflict left to resolve.
     pub refused: usize,
     // One row a step, in [`ORDER`], [`BETWEEN`] before `end`.
     pub rows: Vec<Row>,
@@ -70,16 +63,15 @@ fn span(e: &Event) -> Result<(f64, f64), Raised> {
     Ok((ts(&or_s(e, "t0"))?, ts(&or_s(e, "t1"))?))
 }
 
-// The step a part's line nests in (462 T604): a `pass:<name>` in `first-pass`, an `<step>:<part>` in the step it names; `None` for a
+// The step a part's line nests in: `first-pass` for a `pass:<name>`, the step it names for a `<step>:<part>`; `None` for a
 // step's own line.
 fn parent(step: &str) -> Option<&str> {
     let (head, _) = step.split_once(':')?;
     Some(if head == "pass" { "first-pass" } else { head })
 }
 
-// A step's place: twice its index in [`ORDER`], a part just after the step it nests in ([`parent`]), another just after
-// `lane-start`. WHY by name, not index: the literal indices of `first-pass` and `lane-start` went stale when T610 added five
-// steps (462 T611).
+// A step's place: twice its index in [`ORDER`], a part just after the step it nests in ([`parent`]), any other just after
+// `lane-start`. The steps are found by name because a literal index goes stale as soon as [`ORDER`] gains one.
 fn rank(step: &str) -> usize {
     let place = |name: &str| ORDER.iter().position(|s| *s == name);
     match (place(step), parent(step).and_then(place)) {

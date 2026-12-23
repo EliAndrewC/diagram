@@ -1,8 +1,7 @@
-// The page sessions running, each booked as a builder's family is (471 T08; T293's task line asks a page session "its task,
-// context and minutes by category as a builder's"): the runner's log names each session it started (`started <sid> <brief>`), and
-// those sessions' own event-log lines - each session's, its agents' and their Bash runs, every line carrying its `sid` - are booked
-// by [`super::super::book::book`] through [`Read::booked`], a call open now closed at the moment as a builder's is. Before, a page
-// session was one line from the runner's log alone: no pool tree and no `SubagentStart` ties a detached session to a block.
+// The page sessions running, each booked as a builder's family is: its task, its context and its minutes by category. No pool tree and no
+// `SubagentStart` ties a detached session to a block, so the runner's log is what names each session it started (`started <sid>
+// <brief>`). Those sessions' own event-log lines - each session's, its agents' and their Bash runs, every line carrying its `sid` - are
+// booked by [`super::super::book::book`] through [`Read::booked`], a call open now closed at the moment as a builder's is.
 
 use std::collections::HashSet;
 use std::path::Path;
@@ -15,7 +14,7 @@ use super::{render, PageNow, Read};
 
 // A runner's log as read: its line, and the sessions it started (the session open now last, where one is).
 pub struct Runner {
-    // The line the report has always given it.
+    // Its line in the report: the brief it is in, and when its log was last written.
     line: String,
     // Every session its log started, in order.
     sids: Vec<String>,
@@ -30,9 +29,9 @@ impl Runner {
     }
 }
 
-// The page sessions running: each run log of the clone (`<git dir>/page-sessions/run-*.log`) written since the read-back that has
-// not said `ALL DONE`, with the brief it is in. A log untouched since the read-back is taken as a dead runner's: a runner killed
-// leaves its log without the line for good (73 of the directory's 299 entries held it on 2026-11-26, `grep -l`).
+// The page sessions running: each run log of the clone (`<git dir>/page-sessions/run-*.log`) written since the read-back that has not
+// said `ALL DONE`, with the brief it is in. A log untouched since the read-back is taken as a dead runner's, since a runner that was
+// killed leaves its log without that line for good.
 pub fn runners(common: &Path, (lo, now): (f64, f64)) -> Vec<Runner> {
     let dir = common.join("page-sessions");
     let mut out = Vec::new();

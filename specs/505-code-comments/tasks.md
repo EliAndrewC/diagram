@@ -7,23 +7,9 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T19 [kind: docs/tooling] the comments of part of rust/gate/crates/lane_snapshot, rust/gate/programs/lane to the comment standard of spec 505, comments alone: row T19 of batch-files.tsv
       research: rendering
-- [ ] T23 [kind: docs/tooling] the comments of part of rust/gate/crates/measure_lane to the comment standard of spec 505, comments alone: row T23 of batch-files.tsv
-      research: rendering
-- [ ] T24 [kind: docs/tooling] the comments of part of rust/gate/crates/measure_session to the comment standard of spec 505, comments alone: row T24 of batch-files.tsv
-      research: rendering
-- [ ] T25 [kind: docs/tooling] the comments of part of rust/gate/crates/measure_time to the comment standard of spec 505, comments alone: row T25 of batch-files.tsv
-      research: rendering
-- [ ] T26 [kind: docs/tooling] the comments of part of rust/gate/crates/measure_time to the comment standard of spec 505, comments alone: row T26 of batch-files.tsv
-      research: rendering
-- [ ] T27 [kind: docs/tooling] the comments of part of rust/gate/crates/measure_time to the comment standard of spec 505, comments alone: row T27 of batch-files.tsv
-      research: rendering
-- [ ] T28 [kind: docs/tooling] the comments of part of rust/gate/crates/plan to the comment standard of spec 505, comments alone: row T28 of batch-files.tsv
-      research: rendering
 - [ ] T29 [kind: docs/tooling] the comments of part of rust/gate/crates/plan to the comment standard of spec 505, comments alone: row T29 of batch-files.tsv
       research: rendering
 - [ ] T30 [kind: docs/tooling] the comments of part of rust/gate/crates/plan to the comment standard of spec 505, comments alone: row T30 of batch-files.tsv
-      research: rendering
-- [ ] T31 [kind: docs/tooling] the comments of part of rust/mode_a to the comment standard of spec 505, comments alone: row T31 of batch-files.tsv
       research: rendering
 - [ ] T32 [kind: docs/tooling] the comments of part of rust/mode_a to the comment standard of spec 505, comments alone: row T32 of batch-files.tsv
       research: rendering

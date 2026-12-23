@@ -22,17 +22,17 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 use std::sync::LazyLock;
 
-use fancy_regex::Regex;
-use l7r_check_rounds::checks::pages::read_page;
+use fancy_regex::{Captures, Regex};
 use l7r_gate_registry::about::{
     classes, compound_classes, get, modal_rel, parse_explanation, FeatureClass, DATA_TAGS, TAGS,
 };
 use l7r_gate_registry::kinds::{Registry, HAMLET_REGISTRY, SHEET_REGISTRY};
 
+use super::delta::Delta;
 use super::leaves::fragments_for;
-use super::modals::{read_at, MODAL_DIRS};
-use super::repo::{cat_blobs, git, git_show, read_universal, Fail};
-use super::units::re;
+use super::modals::{read_in, MODAL_DIRS};
+use super::repo::{git, read_universal, Fail};
+use super::units::{page_kept, re};
 use crate::Reply;
 
 const RESEARCH: &str = "research";
@@ -74,56 +74,56 @@ pub fn base_of(root: &Path) -> (String, String) {
 
 // What a modal is written FROM: the page's heading and the words of every block but its intro.
 fn findings(page: &str) -> Vec<String> {
-    let p = read_page(page);
+    let p = page_kept(page);
     std::iter::once(p.heading)
         .chain(p.blocks.into_iter().filter(|b| !b.intro).map(|b| b.words))
         .collect()
 }
 
-// The body a question's page had at `base` under another number in `questions/` (`make fragment-move`).
-fn renamed_from(root: &Path, base: &str, rel: &str, slug: &str, drawing: &str) -> Option<String> {
-    let dir = rel.rsplit_once('/').map_or("", |p| p.0);
-    let listing = git(root, &["ls-tree", "--name-only", &format!("{base}:{dir}")]);
+// The path a question's page had under another number (`make fragment-move`), where exactly one page of `listing`, the questions'
+// files at the base, has its slug.
+fn renamed_from(listing: &str, slug: &str, drawing: &str) -> Option<String> {
     let tail = format!("-{slug}{drawing}.html");
-    let was: Vec<&str> = l7r_base::py_text::split(&listing)
-        .into_iter()
-        .filter(|n| n.ends_with(&tail) && NUMBERED.is_match(n).unwrap_or(false))
+    let was: Vec<&str> = listing
+        .lines()
+        .filter(|n| {
+            let name = n.rsplit_once('/').map_or(*n, |p| p.1);
+            name.ends_with(&tail) && NUMBERED.is_match(name).unwrap_or(false)
+        })
         .collect();
     match was.as_slice() {
-        [one] => git_show(root, base, &format!("{dir}/{one}")),
+        [one] => Some((*one).to_owned()),
         _ => None,
     }
 }
 
-// The file name of every question page whose findings changed against `base` (feature 303); a page with no older file is new.
-fn moved_anchors(root: &Path, base: &str) -> Result<BTreeSet<String>, Fail> {
-    let listed = git(
-        root,
-        &["diff", "--name-only", base, "--", &format!("{RESEARCH}/")],
-    );
-    let names: Vec<&str> = l7r_base::py_text::split(&listed);
-    let olds = cat_blobs(
-        root,
-        &names
-            .iter()
-            .map(|n| format!("{base}:{n}"))
-            .collect::<Vec<_>>(),
-    );
+// The file name of every question page whose findings changed against `base` (feature 303); a page with no older file is new. A deleted
+// page names none, and only the questions' pages are read: a delta's archived sources, many times their bytes, name no finding.
+fn moved_anchors(delta: &mut Delta, base: &str) -> Result<BTreeSet<String>, Fail> {
+    let root = delta.root().to_path_buf();
+    let dir = format!("{RESEARCH}/questions");
+    let touched = delta.touched(base, &[&dir])?;
+    let pages: Vec<(&String, Captures)> = touched
+        .iter()
+        .filter_map(|n| {
+            let inside = n.strip_prefix(&format!("{RESEARCH}/")).unwrap_or(n);
+            Some((n, QUESTION.captures(inside).ok()??))
+        })
+        .collect();
+    let names: Vec<String> = pages.iter().map(|(n, _)| (*n).clone()).collect();
+    let olds = delta.texts(base, &names);
+    let listing = delta.listing(base, &[&dir]);
     let mut moved = BTreeSet::new();
-    for (rel, old) in names.iter().zip(olds) {
-        let inside = rel.strip_prefix(&format!("{RESEARCH}/")).unwrap_or(rel);
-        let Ok(Some(m)) = QUESTION.captures(inside) else {
-            continue;
-        };
+    for ((rel, m), old) in pages.iter().zip(olds) {
         let Some(new) = read_universal(&root.join(rel))? else {
             continue;
         };
         let old = if old.is_empty() {
             let drawing = m.get(3).map_or("", |g| g.as_str());
-            let Some(text) = renamed_from(root, base, rel, &m[2], drawing) else {
+            let Some(name) = renamed_from(&listing, &m[2], drawing) else {
                 continue;
             };
-            text
+            delta.texts(base, &[name]).concat()
         } else {
             old
         };
@@ -252,12 +252,34 @@ fn owed_from(
     if base.is_empty() {
         return Ok((desc, Vec::new()));
     }
-    let moved = moved_anchors(root, &base)?;
+    let lines = lines_in(&mut Delta::new(root), &base, cwd, load)?;
+    Ok((desc, lines))
+}
+
+// The lines [`owed`] reports, on one computation's reads: what the other families read at the base is not read again (502 T88).
+//
+// # Errors
+// As [`owed`].
+pub fn owed_in(delta: &mut Delta) -> Result<Vec<String>, Fail> {
+    let base = delta.entry_base();
+    let cwd = std::env::current_dir().unwrap_or_default();
+    lines_in(delta, &base, &cwd, &registries)
+}
+
+// One line for each named class against `base`.
+fn lines_in(
+    delta: &mut Delta,
+    base: &str,
+    cwd: &Path,
+    load: &dyn Fn(&Path) -> Result<Loaded, Fail>,
+) -> Result<Vec<String>, Fail> {
+    let root = delta.root().to_path_buf();
+    let moved = moved_anchors(delta, base)?;
     if moved.is_empty() {
-        return Ok((desc, Vec::new()));
+        return Ok(Vec::new());
     }
-    let registries = load(root)?;
-    let mut then = read_at(root, &base);
+    let registries = load(&root)?;
+    let mut then = read_in(delta, base);
     let mut known = HashMap::new();
     let mut pairs = Vec::new();
     // each registry against its own files: a compound's `well` and a hamlet's `well` are two modals under one key (feature 268)
@@ -284,7 +306,7 @@ fn owed_from(
             &moved, &anchors, &now, &was, &at, cwd, &mut known,
         ));
     }
-    Ok((desc, pairs))
+    Ok(pairs)
 }
 
 // The one-line ruling `--why` prints.

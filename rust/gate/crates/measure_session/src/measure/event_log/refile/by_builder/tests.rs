@@ -1,7 +1,7 @@
-// The within-log rule (471 T01) on a scratch clone, the sheet bundle's live shape: a builder described `449 sheet bundle (fresh 3):
-// ...`, its prompt `449 bundle T312, T313: ...`, its lines booked to the mark's T317; a review it launched likewise. Re-booked to T312;
-// its own later step's T313, a line off the mark, a main-session line, a builder whose description names a task, one whose reading
-// names another feature and a session with no `subagents` directory are left; a dry run writes nothing; a second run changes nothing;
+// The within-log rule on a scratch clone. A builder described `449 sheet bundle (fresh 3): ...`, whose prompt opens `449 bundle T312,
+// T313: ...`, has its lines booked to the mark, T317, and so has a review it launched; all are re-booked to T312. Left as they are: its
+// own later step's T313, a line from when T317 was not the mark, a main-session line, a builder whose description names a task, one whose
+// reading names another feature, and a session with no `subagents` directory. A dry run writes nothing, a second run changes nothing, and
 // the plain re-file (no `--by-builder`) re-tasks none.
 
 use std::path::Path;

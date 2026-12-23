@@ -1,25 +1,21 @@
-// WHETHER A CRATE'S `lint --fix` HAD ANYTHING NEW TO LINT (468 T266): each crate a fix-up builder's run lint-fixed, marked against
-// the same builder's last CLEAN `lint --fix` of that crate ([`super::transcript::Lint`]) by the edits its transcript shows between.
-//
-// WHY: 468 T264's `measure fixup-builders` counted 86.5 of 142.5 fix-up builder minutes in `lint --fix` steps and 14 runs again with
-// an earlier run's targets and crates, which cannot tell a fix iterated from waste; 468 T252 told them apart by hand for r273 alone
-// (`UNCHANGED` crates, 14.4 min). 468 T262 makes `lint --fix` skip a crate whose strict lint stands green, so its saving is the
-// UNCHANGED minutes this reads.
+// Whether a crate's `lint --fix` had anything new to lint: each crate a fix-up builder's run lint-fixed, marked against the same builder's
+// last CLEAN `lint --fix` of that crate ([`super::transcript::Lint`]) by the edits its transcript shows between. A run repeated with the
+// same targets and crates may be a fix worked on step by step or waste, and only the edits between tell the two apart.
 //
 // - AN EDIT is an `Edit`, `MultiEdit`, `Write` or `NotebookEdit` call its result did not refuse, or a write the guards' shell walk
-//   (`l7r_tree_walk::tree::walk`: `sed -i`, `perl -pi`, `cp`, `mv`, `tee`, a redirect, a git write that names a file) finds in a Bash
-//   call no hook blocked, at the call's stamp, under the builder's tree. A relative path is read from where the shell stood: the
-//   directory a foreground call's `cd` left, kept to the next call as the harness keeps it (r274 ran `cd .../lane/src && ...` and
-//   then a bare `sed -i ... wake/pair/tests.rs`), the tree's top again where it left the tree.
-// - It BELONGS to the crate whose directory is the longest that holds it, among the crates the builder lint-fixed and those they
-//   build on.
-// - A crate's lint is FIRST with no earlier clean lint of it ending by its start; CHANGED where an edit of its own falls from that
-//   clean lint's start to its own; else UNCHANGED - with `dep` where an edit of a crate it builds on (its manifests' `path`
-//   dependencies, every table, followed through) falls there, since a lint's kept key reads a dependency's interface
-//   (`rustc/kept.rs`), so its skip is the lower figure and UNCHANGED as a whole the upper.
-// - Not seen, so an UNCHANGED may hide one: a file a make target writes (its own place is the tree), a git write of the whole tree
-//   (`git checkout .`, `git apply`), and a hand-in's carry onto a moved base. Seen but not a change to a kept key: an edit of a
-//   comment alone (a lint key reads code, `kept.rs`'s `BY_CODE`), so a CHANGED may be one T262 would skip.
+//   (`l7r_tree_walk::tree::walk`: `sed -i`, `perl -pi`, `cp`, `mv`, `tee`, a redirect, a git write that names a file) finds in a Bash call
+//   no hook blocked, at the call's stamp, under the builder's tree. A relative path is read from where the shell stood: the directory a
+//   foreground call's `cd` left, kept to the next call as the harness keeps it, or the tree's top where the `cd` left the tree.
+// - It BELONGS to the crate whose directory is the longest that holds it, among the crates the builder lint-fixed and those they build on.
+// - A crate's lint is FIRST with no earlier clean lint of it ending by its start; CHANGED where an edit of its own falls from that clean
+//   lint's start to its own; else UNCHANGED, with `dep` where an edit of a crate it builds on (its manifests' `path` dependencies, every
+//   table, followed through) falls there. The key that lets a lint be skipped reads a dependency's interface
+//   (`rust/gate/crates/rustc/src/rustc/kept.rs`), so such an edit may or may not cost the skip: of the UNCHANGED minutes, those without
+//   `dep` are what a skip saves, as far as the edits seen tell, and those with it what it may save.
+// - Not seen, so an UNCHANGED may hide one: a file a make target writes (the walk names the directory it runs in alone), a git write of the
+//   whole tree (`git checkout .`, `git apply`), and a hand-in's carry onto a moved base.
+// - Seen, though it changes no such key: an edit of a comment alone (a lint's key reads the code without its comments), so a CHANGED may be
+//   a lint that would be skipped.
 
 use std::collections::BTreeSet;
 use std::path::Path;

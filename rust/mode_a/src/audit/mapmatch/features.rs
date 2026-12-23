@@ -1,7 +1,6 @@
-// A settlement map's recorded features as the map check reads them (feature 449 T175, `mapmatch.py`'s `MapFeature`, `_pairs`,
-// `_features` and `load_map`): each manifest list in map px, as a point, a circle, a rect or a line, in the shapes research.md R2 names -
-// read from the JSON as Python's `json.load` made it, so a `float()` of a string or a bool, a missing key and a value of the wrong type
-// fail or pass as they did.
+// A settlement map's recorded features as the map check reads them: each of a manifest's lists in map px, as points, circles, rects or
+// lines. A value is read by the rules of Python's `float()`: a string or a bool passes for a number where Python takes it, and a missing
+// key or a value of the wrong type is refused under Python's name for the error.
 //
 // Research:
 //     the map's features - NONE: a recorded manifest read into shapes, deciding nothing about a building
@@ -15,13 +14,14 @@ use serde_json::{Map, Value};
 use crate::audit::checks::min_of;
 use crate::py::{hypot, max, min};
 
-// The mark `pyjson::loads` keeps a number `serde_json` cannot hold under (an integer past 64 bits, a NaN, an infinity).
+// `pyjson::loads` keeps a number that `serde_json` cannot hold (an integer past 64 bits, a NaN, an infinity) as a string that starts with
+// this mark.
 const KEPT: char = '\u{10FE00}';
 
-// Python's `float()` of what `json.load` made of a value.
+// A manifest's value as a number, by the rules of Python's `float()`.
 //
 // # Errors
-// `float()`'s `ValueError` for a string it cannot read, its `TypeError` for `None`, a list or a dict.
+// A `ValueError` for a string that is no number, a `TypeError` for a null, a list or an object.
 pub fn json_float(v: &Value) -> Result<f64, Error> {
     match v {
         Value::Bool(b) => Ok(f64::from(u8::from(*b))),
@@ -40,15 +40,12 @@ pub fn json_float(v: &Value) -> Result<f64, Error> {
     }
 }
 
-// `rec[key]`, the Python's `KeyError` where it is missing.
-//
-// # Errors
-// The key is not there.
+// The value under `key`, a `KeyError` where it is missing.
 pub fn item<'v>(rec: &'v Map<String, Value>, key: &str) -> Result<&'v Value, Error> {
     rec.get(key).ok_or_else(|| Error::new("KeyError", key))
 }
 
-// `float(rec.get(key, 0.0))`.
+// The number under `key`, 0 where the key is missing.
 fn float_or_zero(rec: &Map<String, Value>, key: &str) -> Result<f64, Error> {
     rec.get(key).map_or(Ok(0.0), json_float)
 }
@@ -130,7 +127,7 @@ impl MapFeature {
     }
 }
 
-// From a point to a segment (`mapmatch._seg_distance`: the foot `a + t * d` taken first).
+// From a point to a segment. The foot `a + t * d` is taken first, so the last bits can differ from `roads::seg`'s.
 #[must_use]
 pub fn seg_distance(px: f64, py: f64, a: (f64, f64), b: (f64, f64)) -> f64 {
     let ((ax, ay), (bx, by)) = (a, b);
@@ -162,11 +159,10 @@ fn seg_crosses(a: (f64, f64), b: (f64, f64), frame: (f64, f64, f64, f64)) -> boo
     x0 <= qx && qx <= x1 && y0 <= qy && qy <= y1
 }
 
-// `_pairs(seq)`: every item of `seq` that is a list of at least two, as a point; iterating a string's characters or a dict's keys finds
-// none.
+// Every item of `seq` that is a list of at least two, as a point. A string or an object can be iterated too, and gives none.
 //
 // # Errors
-// `seq` is no iterable (a number, a bool, None), or a coordinate `float()` refuses.
+// `seq` cannot be iterated (a number, a bool, a null), or a coordinate `float()` refuses.
 pub fn pairs(seq: &Value) -> Result<Vec<(f64, f64)>, Error> {
     let mut out = Vec::new();
     for p in crate::py::iterate(seq)? {
@@ -185,7 +181,8 @@ pub const POLYLINE_KEYS: [&str; 3] = ["lane", "road", "ring_road"];
 // The manifest list `key` as features of class `cls`.
 //
 // # Errors
-// A coordinate `float()` refuses, a record missing the key its shape needs, a value that is not iterable where one is.
+// A coordinate `float()` refuses, a record missing the key its shape needs, or a value that cannot be iterated where a list of points is
+// needed.
 pub fn features(key: &str, cls: &str, recs: Option<&Value>) -> Result<Vec<MapFeature>, Error> {
     let mut out = Vec::new();
     let Some(Value::Array(recs)) = recs else {
@@ -204,7 +201,7 @@ pub fn features(key: &str, cls: &str, recs: Option<&Value>) -> Result<Vec<MapFea
     } else if key == "village_groves" {
         for g in recs {
             if let Value::Object(g) = g {
-                // `r` is read once a clump (none: never read)
+                // `r` is read inside the loop, so a grove with no clumps is never refused for its `r`
                 for (cx, cy) in pairs(g.get("clumps").unwrap_or(&empty))? {
                     let mut f = MapFeature::point(cls, cx, cy);
                     f.r = float_or_zero(g, "r")?;
@@ -231,7 +228,6 @@ pub fn features(key: &str, cls: &str, recs: Option<&Value>) -> Result<Vec<MapFea
     {
         // one rect: x, y, w, h
         if recs.len() >= 4 {
-            // `x, y, w, h = (float(v) for v in recs[:4])`: the first refusal, in order
             let (left, top) = (json_float(&recs[0])?, json_float(&recs[1])?);
             let (width, height) = (json_float(&recs[2])?, json_float(&recs[3])?);
             let mut feature = MapFeature::point(cls, left + width / 2.0, top + height / 2.0);
@@ -277,8 +273,7 @@ pub fn features(key: &str, cls: &str, recs: Option<&Value>) -> Result<Vec<MapFea
     Ok(out)
 }
 
-// The map's recorded manifest (`json.load` of the file; the Python's memo of 8 is not carried - a reading is a pure function of the file,
-// which nothing writes during a run).
+// The map's recorded manifest. It is not cached: nothing writes the file during a run, so a second reading gives the same.
 //
 // Research:
 //     the map's manifest - NONE: the recorded manifest read as `json.load` reads it, each time asked (the Python's memo of 8 not carried), deciding nothing about the place
@@ -292,10 +287,7 @@ pub fn load_map(path: &Path) -> Result<Value, Error> {
         .map_err(|e| Error::new("json.decoder.JSONDecodeError", e.to_string()))
 }
 
-// `m.get(key)` of a manifest: a dict's value, the Python's `AttributeError` for anything else `json.load` can make.
-//
-// # Errors
-// The manifest is not a dict.
+// The value under a manifest's `key`, an `AttributeError` where the manifest is no object.
 pub fn get<'v>(m: &'v Value, key: &str) -> Result<Option<&'v Value>, Error> {
     match m {
         Value::Object(map) => Ok(map.get(key)),

@@ -1,4 +1,4 @@
-// 472 T29: the batches' listings read once give every (feature number, task) the batches `Batch::listed` finds, in their order,
+// The batches' listings, read once, give every (feature number, task) the batches that [`Batch::listed`] finds, in their order,
 // each by the name it lists the task by.
 
 use super::tier::{listings, Batch};
@@ -15,7 +15,7 @@ fn batch(feature: &str, tasks: &[&str]) -> Batch {
 fn the_listings_find_what_a_scan_of_every_batch_finds() {
     let batches = [
         batch("451-x", &["T1", "T2"]),
-        // a develop-to-main batch: its own tasks plain, another feature's `<f>:T<n>`, one task named both ways
+        // a batch of several features' tasks: its own plain, another feature's as `<f>:T<n>`, one task named both ways
         batch("464-tier", &["462:T5", "T1", "451:T2", "464:T1"]),
         batch("451-y", &["T2", "451:T2"]),
         batch("", &["T9"]),

@@ -1,38 +1,32 @@
-// `l7r-gate measure event-log phase`: the shell's door to the ONE Phase writer (feature 451 T153; the GM 2026-11-22: "we want everything
-// measured so we know where our time goes, especially for compiling, running tests, and generating maps"). Only the checks' wrapper
-// (T05) and `make land` (T06) wrote `Phase` lines, so a hook suite, `make record`, `make quick`, `make preflight` and `make cohort`
-// were invisible to `make where-time`. A recipe or `hookrun.sh` times its own step and hands the spans here, one call for many (a
-// `hooks-test` run's 57 suites are one process after the fan-out, not 57: one call a suite cost 6.9 s on a loaded host, measured
-// 2026-11-20 for `hookrun.sh --jobs`), each written through `phase_row` and `append_row_with`. It feeds the task time breakdown
-// (`make task-time`, 451 T243).
+// `l7r-gate measure event-log phase`: how a shell script or a `make` recipe writes `Phase` lines to the event log, so that the time of
+// its steps is seen by `make where-time` and `make task-time`. The caller times its steps and can hand many spans over in one call: each
+// call starts a process, and a separate call for each suite of a `hooks-test` run took seconds on a loaded host. Each span is written
+// through `phase_row` and `append_row_with`, the one writer of such lines.
 //
 // ```text
 // l7r-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] [--wide <why>]
 //     [--cargo-json <file>] [--tokens-lent <n>] [--kept-why <why>] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...
 // ```
 //
-// `t0` and `t1` are UTC seconds since the epoch (`date +%s.%N`, bash's `$EPOCHREALTIME`); `--make` defaults to the outermost make above
-// this process (`l7r_base::make::outermost_goal`), as the landing's lines read theirs. `--task` files the lines under that task, where
-// the writer's own chain would read the tree's marks (451 T286: `closing-checks.sh`'s launch line carries its caller's `T=`, as the
-// call's `PreToolUse` line does: of 464 `make closing-checks` calls in 451's log, the Phase lines their session wrote before its next
-// such call named only other tasks after 198, measured 2026-11-27 - in a pool tree the chain read the tree's previous task).
-// `--nested` marks each line `"nested": true` (461 T219): a launcher's tool build under a holder's slot mark (`build-slot.sh`), a
-// test that ran a tree's launcher, whose span its holder's own step already holds - so a reader ties it inside that step and never
-// counts it loose beside it (`where_time::columns::ran::tie`).
-// `--wide` puts its words on each line of the call as `wide`: why a tool build was told to take a wide slot (497 T46, `build-slot.sh`'s
-// `build_slot_tell`).
-// `--finding` (repeated) puts its lines on each line of the call as `findings`, in order (468 T29: a red `make static` step's first
-// findings, `scripts/gates/static-run.sh`, one call a step); a call without one writes no `findings`.
-// `--cargo-json <file>` and `--tokens-lent <n>` go on the call's LAST line alone, the build's own (`build_slot_phase` writes its
-// `slot-wait` span first), as `rebuilt` and `tokens_lent` (499 T55): `rebuilt` the targets cargo compiled, each `compiler-artifact`
-// line of its `--message-format=json-render-diagnostics` output with `"fresh": false`, in order, once each (a build script named
-// `<its package's directory>/build`; no key where the file cannot be read, `[]` where nothing compiled), and `tokens_lent` the most
-// compiler tokens the build's jobserver broker held past its first at once. WHY: 499 T50 had to estimate both for the 208 builder-tree
-// l7r-gate builds of 2026-12-20 (44,208 s) from reflogs, task diffs and a one-hour census that saw 9 of them
-// (`docs/records/measurements/2026-12-20/499-t50-gate-build-seconds/results.md`).
-// `--kept-why <why>` goes on the LAST line alone too, as `kept_why` (499 T84): why the launcher ran no kept build in place of this one
-// (`tool-source.sh`'s `tools_beside`), which `make tool-builds` classes its leftovers by. WHY: 25 of 2026-12-19/20's 33 builds with only
-// a built-on crate edited built though a kept build of their HEAD stood, and no log said which ask had failed.
+// - `t0` and `t1` are UTC seconds since the epoch (`date +%s.%N`, bash's `$EPOCHREALTIME`).
+// - `--make` defaults to the outermost make above this process (`l7r_base::make::outermost_goal`), as the landing's lines read theirs.
+// - `--task` files the lines under that task. Without it the writer names the task the builder pool says holds the tree, else the last
+//   one started there, which need not be the caller's; `closing-checks.sh` passes its caller's `T=`.
+// - `--nested` marks each line `"nested": true`: a step whose span lies inside another recorded step, such as a launcher's tool build
+//   under a holder's slot mark (`build-slot.sh`). A reader ties it inside that step and does not count its time a second time
+//   (`where_time::columns::ran::tie`).
+// - `--wide` puts its words on each line as `wide`: why a tool build was told to take a wide slot (`build_slot_tell` in `build-slot.sh`).
+// - `--finding`, repeated, puts its lines on each line as `findings`, in order: the first findings of a red `make static` step
+//   (`scripts/gates/static-run.sh`). A call without one writes no `findings`.
+// - `--cargo-json`, `--tokens-lent` and `--kept-why` go on the call's last line alone, which is the build's own: `build_slot_phase`
+//   writes the span of its wait for a slot first.
+// - `--cargo-json <file>` becomes `rebuilt`, the targets cargo compiled, so that what a build cost can be read against what it had to
+//   compile. It reads the `compiler-artifact` lines with `"fresh": false` of cargo's `--message-format=json-render-diagnostics` output,
+//   in order, once each (a build script named `<its package's directory>/build`). There is no key where the file cannot be read, and `[]`
+//   where nothing compiled.
+// - `--tokens-lent <n>` becomes `tokens_lent`: the most compiler tokens the build's jobserver broker lent at once, past its first.
+// - `--kept-why <why>` becomes `kept_why`: why the launcher ran no kept build in place of this one (`tools_beside` in `tool-source.sh`),
+//   by which `make tool-builds` classes such builds.
 
 use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -44,14 +38,14 @@ use serde_json::Value;
 use super::super::reply;
 use crate::Reply;
 
-// The usage.
+// What a call that cannot be read is answered with.
 pub const USAGE: &str = "usage: l7r-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] [--wide <why>] [--cargo-json <file>] [--tokens-lent <n>] [--kept-why <why>] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...\n";
 
 // A span read: its step, start, end, exit code, name and kept log.
 type Span = (String, SystemTime, SystemTime, i32, String, String);
 
-// One span's `<step>:<t0>:<t1>:<code>[:<name>[:<log>]]`, the log the rest after the fifth colon: a failed hook suite's kept log,
-// relative to the common git directory (451 T414), which `hookrun.sh` names without a colon or a space.
+// One span's `<step>:<t0>:<t1>:<code>[:<name>[:<log>]]`. The log is all that follows the fifth colon: a failed hook suite's kept log,
+// relative to the common git directory, which `hookrun.sh` names without a colon or a space.
 fn span(word: &str) -> Option<Span> {
     let mut parts = word.splitn(6, ':');
     let step = parts.next().filter(|s| !s.is_empty())?.to_owned();
@@ -66,8 +60,8 @@ fn span(word: &str) -> Option<Span> {
     Some((step, t0, t1, code, name, log))
 }
 
-// The command: each span a line, exit 0; a span it cannot read, a `--tokens-lent` not a count, or no `--root` or `--src`, the usage
-// and exit 2, nothing written.
+// The command: each span a line, exit 0. A span it cannot read, a `--tokens-lent` that is no count, or a missing `--root` or `--src` is
+// the usage and exit 2, with nothing written.
 pub fn cli(args: &[String], env: &Reader) -> Reply {
     let (mut root, mut src, mut make, mut feature, mut task, mut spans) =
         (None, None, None, None, None, Vec::new());
@@ -149,8 +143,8 @@ pub fn cli(args: &[String], env: &Reader) -> Reply {
     reply(String::new(), String::new(), 0)
 }
 
-// The build's own fields (499 T55): `rebuilt` from cargo's JSON file, where it can be read, and `tokens_lent`; None where the count
-// is not a whole number.
+// The build's own fields: `rebuilt` from cargo's JSON file, where it can be read, and `tokens_lent`; None where the count is not a whole
+// number.
 fn build_fields(cargo_json: Option<&str>, lent: Option<&str>) -> Option<Vec<(String, Value)>> {
     let mut out = Vec::new();
     if let Some(text) = cargo_json.and_then(|p| std::fs::read_to_string(p).ok()) {
@@ -165,9 +159,9 @@ fn build_fields(cargo_json: Option<&str>, lent: Option<&str>) -> Option<Vec<(Str
     Some(out)
 }
 
-// The targets cargo compiled, in order, once each: every `compiler-artifact` line with `"fresh": false`, a target by its name and a
-// build script (kind `custom-build`, named `build-script-build` in every package) by its package's directory and `/build`. A line that
-// is not JSON (none is, but cargo's own) is passed over.
+// The targets cargo compiled, in order, once each: every `compiler-artifact` line with `"fresh": false`. A build script (kind
+// `custom-build`) is named by its package's directory and `/build`, since cargo names it `build-script-build` in every package. A line
+// that is not JSON is passed over.
 pub(super) fn rebuilt(text: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for line in text.lines() {

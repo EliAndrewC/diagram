@@ -1,5 +1,5 @@
-// The view over fixture logs and a fixture pool (feature 451 T293): a builder mid-compile, a builder stopped on its plan review, a
-// landing in its gate, a free tree, a staged task - and the gaps: a resumed builder, a cut-off agent, a pool tree's mis-tasked phase.
+// The view over fixture logs and a fixture pool: a builder mid-compile, a builder stopped on its plan review, a landing in its gate, a
+// free tree, a staged task - and the harder cases: a resumed builder, a cut-off agent, a pool tree's phase whose line names another task.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -54,11 +54,11 @@ fn phase(
            "clone": format!("/c/{tree}"), "sid": "s", "task": task})
 }
 
-// The moment 20:30:00: tree b1 held by T1, its builder `aaaaaaaa1` in a foreground `make builder-checks` since 20:28 whose build
-// phase ended 20:29 and test phase 20:29:30 (the lines mis-tasked T9, as 451 T332 finds them); tree b2 held by T2, its builder `bbbbbbbb2` stopped at 20:20
-// with its `spec-fidelity` child running; tree b3 free; b4 held by T8, no builder; a `make land` of T3 in the background since
-// 20:25, its claims phase ended 20:25:50 and its cheap phase 20:26; T4 carried from b2 at 20:05 (before T2 took the tree) and never landed; a `spec-fidelity`
-// cut off at 20:02.
+// The moment 20:30:00: tree b1 held by T1, its builder `aaaaaaaa1` in a foreground `make builder-checks` since 20:28 whose build phase
+// ended 20:29 and test phase 20:29:30 (the lines name T9, not the tree's holder); tree b2 held by T2, its builder `bbbbbbbb2` stopped at
+// 20:20 with its `spec-fidelity` child running; tree b3 free; b4 held by T8, no builder; a `make land` of T3 in the background since
+// 20:25, its claims phase ended 20:25:50 and its cheap phase 20:26; T4 carried from b2 at 20:05 (before T2 took the tree) and never
+// landed; a `spec-fidelity` cut off at 20:02.
 #[expect(clippy::too_many_lines, reason = "one moment's whole world, listed")]
 fn world() -> l7r_base::tempdir::TempDir {
     let d = crate::checks::scratch("task-progress");
@@ -186,7 +186,7 @@ fn world() -> l7r_base::tempdir::TempDir {
     );
     let usage = json!({"type": "assistant", "message": {"role": "assistant", "usage": {"input_tokens": 1000, "cache_read_input_tokens": 200_000, "cache_creation_input_tokens": 9000}}});
     put(&d, "home/p/s/subagents/agent-aaaaaaaa1.jsonl", &[usage]);
-    // the develop branch layout's world: the registry names the coordinator's tree (476 T85)
+    // the develop branch layout's world: the registry names the coordinator's tree
     crate::layout_world::coordinator_of(&d.join("root"));
     d
 }
@@ -210,7 +210,7 @@ fn a_builder_mid_compile_shows_its_open_run_its_last_phase_and_its_categories() 
     assert_eq!(a.ctx, Some((210_000, "its transcript's last call")));
     assert_eq!(b.steps, ["aaaaaaaa now: make builder-checks, 2.0 min in; its last finished phase: rust test, ended 20:29:30"]);
     let row = |cat: &str| b.rows.iter().find(|r| r.0 == cat).map(|r| r.1);
-    // the tree's own build phase, whatever task its line names (451 T332); the other tree's 40 s is not in it
+    // the tree's own build phase, whatever task its line names; the other tree's 40 s is not in it
     assert_eq!(row("compile"), Some(60.0));
     // the open run's other minute: the phase running now has no line yet
     assert_eq!(row("tests"), Some(60.0));
@@ -220,7 +220,7 @@ fn a_builder_mid_compile_shows_its_open_run_its_last_phase_and_its_categories() 
 
 #[test]
 fn a_compound_command_is_named_by_every_target_it_runs() {
-    // 451 T348: `make docs; make builder-checks` showed as `make docs` for the whole call, its line's `make` the first target alone
+    // the line's `make` field holds the first target alone, so read by it the whole call would show as `make docs`
     let d = world();
     let log = d.join("root/.git/l7r-events/451-x.jsonl");
     let text = std::fs::read_to_string(&log).unwrap();
@@ -236,7 +236,7 @@ fn a_compound_command_is_named_by_every_target_it_runs() {
     std::fs::write(&log, out).unwrap();
     let v = seen(&d);
     assert_eq!(v.blocks[0].steps, ["aaaaaaaa now: make docs then make builder-checks, 2.0 min in; its last finished phase: rust test, ended 20:29:30"]);
-    // 471 T19: the open run's remainder stays tests, not docs
+    // the open run's remainder stays tests, not docs
     let row = |cat: &str| v.blocks[0].rows.iter().find(|r| r.0 == cat).map(|r| r.1);
     assert_eq!(row("tests"), Some(60.0));
     assert!(row("record builds and docs").is_none());
@@ -345,7 +345,7 @@ fn a_resumed_builder_runs_its_stopped_time_no_turn_and_a_model_turn_is_a_row() {
     // no pool: the builder has a block of its own, no tree
     let b = &v.blocks[0];
     assert!(b.tree.is_none() && b.agents[0].running && b.agents[0].resumed);
-    // its stop is behind it; and 15:00 to 20:00 it was stopped, no turn of its model (451 T345): its reading is the call's 30 s
+    // its stop is behind it; and 15:00 to 20:00 it was stopped, no turn of its model: its reading is the call's 30 s
     assert_eq!(b.agents[0].stop, None);
     let reading = b.rows.iter().find(|r| r.0 == "builders: reading code");
     assert_eq!(reading.map(|r| r.1), Some(30.0));
@@ -596,8 +596,8 @@ fn with_no_read_back_given_the_lines_are_read_from_the_earliest_held_tree() {
     assert!(text.contains(head), "{text}");
 }
 
-// Every start and stop of an agent is read (feature 451 T324): resumed by a start it is running, with no stop behind it, and its
-// second stop is the one it stands stopped at - the reader kept the first of each, and such a builder read as stopped at 12:00.
+// Every start and stop of an agent is read: resumed by a start it is running, with no stop behind it, and its second stop is the one it
+// stands stopped at. A reader that kept the first of each would show it stopped at 12:00.
 #[test]
 fn a_resumed_agent_is_read_to_its_last_stop() {
     let line = |v: Value| v.as_object().unwrap().clone();

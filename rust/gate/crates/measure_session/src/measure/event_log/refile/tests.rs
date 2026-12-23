@@ -1,5 +1,5 @@
-// The re-filing (feature 451 T26) on a scratch clone: two features' logs, the misfiled lines each rule moves, the lines it leaves, the
-// counts, a dry run, a second run moving nothing, and the source written back with a hook's late line kept.
+// The re-filing on a scratch clone: two features' logs, the misfiled lines each rule moves, the lines it leaves, the counts, a dry run, a
+// second run moving nothing, and the source written back with a hook's late line kept.
 
 use std::path::Path;
 
@@ -8,7 +8,7 @@ use serde_json::Value;
 use super::write_back;
 use l7r_base::env::Rooted;
 
-// Each test reads its own environment, never the session's exports (feature 451 T38): these shadow the crate's.
+// Each test reads its own environment, never the session's exports: this `cli` shadows the module's.
 fn cli(args: &[String]) -> crate::Reply {
     super::cli_in(args, Rooted::with(".", &[]).reader())
 }
@@ -176,7 +176,7 @@ fn each_misfiled_line_moves_to_the_feature_of_its_task_once() {
         "{}",
         dry.stdout
     );
-    // where the left lines come from, by log and task id (471 T22)
+    // where the left lines come from, by log and task id
     assert!(
         dry.stdout
             .contains("refile: left in 449-b: 4 lines by task - T03 1, T50 1, T88 1, T99 1\n"),
@@ -232,8 +232,9 @@ fn each_misfiled_line_moves_to_the_feature_of_its_task_once() {
     );
 }
 
-// 451 T56's live shape: a 451 T47 builder's spec-fidelity rounds, briefed `T47 plan review`, filed in 385's log by 385's T47 start of
-// 2026-10-18 - 385 has no T47, 451 has (archived), and 451's T45 was the clone's last start before them (feature.json then).
+// A builder of 451's T47 dispatches a review, briefed `T47 plan review`, and the lines stand in 385's log because 385 had started a T47 a
+// month before. 385's tasks.md lists no T47 now, 451's archive does, and 451's T45 was the clone's last start before them, so
+// feature.json named 451 then.
 fn stale_world(d: &Path) {
     put(&d.join("specs/385-c/tasks.md"), "- [ ] T03 old\n");
     put(&d.join("specs/449-b/tasks.md"), "- [ ] T236 y\n");
@@ -321,10 +322,9 @@ fn a_task_whose_only_start_is_stale_falls_to_the_feature_of_the_last_start() {
     );
 }
 
-// 451 T76's live shape: the mirror's `_unassigned.jsonl`, written from /diagram before 451 T74 filed a call under its session's
-// clone, re-filed into the clone's logs (`--from`): each moved line appended there once - one already there in its re-filed form
-// (T74's merge) not twice - the source kept of only what no rule places, nothing created beside it, and the clone's own logs not
-// re-filed by the run.
+// A second directory's log, such as the mirror's `_unassigned.jsonl`, re-filed into the clone's logs (`--from`): each moved line is
+// appended there once, one already there in its re-filed form not twice; the source is kept of only what no rule places, with nothing
+// created beside it; and the clone's own logs are not re-filed by the run.
 #[test]
 fn a_second_directorys_log_is_refiled_into_the_clones_logs() {
     let d = crate::checks::scratch("measure-refile-from");
@@ -453,7 +453,7 @@ fn a_line_a_hook_appends_during_the_rewrite_is_kept() {
     assert_eq!(std::fs::read_to_string(&log).unwrap(), "a\nlate\n");
 }
 
-// A log's left line names its eight largest task ids, the most first, ties by id, and sums the rest (471 T22).
+// A log's left line names its eight largest task ids, the most first, ties by id, and sums the rest.
 #[test]
 fn a_left_line_names_the_largest_tasks_and_sums_the_rest() {
     let tasks: std::collections::BTreeMap<String, usize> =
@@ -465,7 +465,7 @@ fn a_left_line_names_the_largest_tasks_and_sums_the_rest() {
 }
 
 // A task written `<number>:T<n>` by its log's own number is that log's `T<n>`, neither moved nor left; one the feature lacks is left
-// under its written name (471 T22).
+// under its written name.
 #[test]
 fn a_task_qualified_by_its_log_s_own_number_is_its_own() {
     let d = crate::checks::scratch("measure-refile-own");
@@ -497,11 +497,11 @@ fn a_task_qualified_by_its_log_s_own_number_is_its_own() {
     );
 }
 
-// 471 T16: the task-id and fallback rules re-file only lines written before 451 T56's writer landed (2026-11-21T08:32:51Z); a later
-// line was filed by the writer's own chain (and since 451 T161 and T529 by its own words), so it is left where it is, counted apart.
-// On 2026-12-01 the unbounded rules, run DRY over the clone's 49 logs, would have moved 5,977 such lines by the fallback alone.
-// 471 T24: the brief rule is bounded the same way. On 2026-12-02 its 161 moves (DRY, the clone's 53 logs) were all written after both
-// writers (2026-11-24 to 12-02), 147 of them 451 T420 lines sent to 452, which has no T420, by a brief naming `(T420, T425, 452)`.
+// The task-id and fallback rules re-file only lines written before `WRITER_SINCE`, since a later line was filed by the writer's own
+// reading, first of all by its own words, and is left where it is and counted apart. The brief rule moves a later line only where its
+// log's feature lacks its task and the brief's has it. Unbounded, the fallback alone would move thousands of rightly filed lines, and a
+// brief naming several tasks and a feature's number, such as `(T420, T425, 452)`, would send a builder's lines to a feature that has no
+// such task.
 #[test]
 fn a_line_the_writer_filed_is_not_moved_by_brief_task_id_or_the_fallback() {
     let d = crate::checks::scratch("measure-refile-bound");
@@ -532,7 +532,7 @@ fn a_line_the_writer_filed_is_not_moved_by_brief_task_id_or_the_fallback() {
             // after it: a task-id move (449-b's fresh T236 start) and a fallback move, both left
             "{\"t\":\"2026-11-22T12:00:00Z\",\"sid\":\"m\",\"ev\":\"Stop\",\"id\":\"n1\",\"task\":\"T236\"}\n",
             "{\"t\":\"2026-11-22T12:00:00Z\",\"sid\":\"m\",\"ev\":\"Stop\",\"id\":\"n2\",\"task\":\"T47\"}\n",
-            // by brief after it (471 T24): left, counted apart
+            // by brief after it: left, counted apart
             "{\"t\":\"2026-11-22T12:00:00Z\",\"sid\":\"s1\",\"ev\":\"PreToolUse\",\"id\":\"n3\",\"by\":\"a452\"}\n",
         ),
     );
