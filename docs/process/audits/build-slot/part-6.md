@@ -112,7 +112,7 @@ the standing trees. The night of 22:00Z to 08:00Z had 4 of 330, at 33 builds an 
 T90's falsifier read literally fires 23 times, but none of those builds is a launcher missing a kept build:
 
 - 17 builds (2,428 s) repeated a key `tool_store_prune` had removed under its keep of 12. A keep of 48 would have avoided 13 of them;
-  the lever is filed as 501 T19.
+  501 T19 took the lever: `part-7.md`, "The tool store keeps by last use".
 - 7 builds (727 s) repeated a key whose earlier build had failed. Nothing was kept to serve them.
 
 The store stands. Falsifier: a `built` line whose key's earlier `built` line was neither pruned nor failed, read the same way.

@@ -486,6 +486,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T19 (499 T01 found the tool store removing builds asked for again the same day)": {
+   "sha256": "97f27180165844a289299f2c0572945e4ba20d4c10f346ce6abcc8f39e75dd52",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T19 Approach (checklist part A)": {
+   "sha256": "2049765d61352bb006efb8baab60caa054acf8bad336a37ec477a3606d629ec3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3805,6 +3817,115 @@
      "summary": "A hold until a time is refused without a REASON=",
      "class": "within",
      "why": "The time form keeps the hold's recorded reason; it refuses no task a date"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T19 (499 T01 found the tool store removing builds asked for again the same day)",
+    "### T19 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T19-1",
+     "summary": "Keep the store's builds by last use in place of a count of 12 alone",
+     "class": "within",
+     "why": "The task line offers this option (prune by age in place of a count), FR-001 has the task worked as its line says, and it serves the GM's 2026-12-22 words that performance comes before freed space."
+    },
+    {
+     "id": "T19-2",
+     "summary": "The age is 8 hours, not the line's 'used within a day'",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The day rule has no room: 17.5 GB against 3.5 now is 14 GB of growth, and 27 GB free over the 15 GB gate floor leaves 12. By the plan's replay 8 hours still avoids all 32 rebuilds, the longest gap being 6.9 hours, so the purpose is met whole."
+    },
+    {
+     "id": "T19-3",
+     "summary": "At most 64 builds a program, so a build used within 8 hours can still be removed on a busier day",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The disk is finite and an unbounded store would refuse gate runs, so some bound is physically needed. 64 is above the 62 the busiest replayed case needed, so it removes none of the builds the task is about."
+    },
+    {
+     "id": "T19-4",
+     "summary": "The floor kept whatever its age falls from 12 builds to the newest 6",
+     "class": "within",
+     "why": "The plan binds itself by its constraint 'No copy served today may be lost', so the lower floor may only drop builds nobody asks for again. The blocks do not state that the replay counted copies served at ranks 7 to 12 after more than 8 hours idle; reported to the session as a figure to confirm, not a ruling."
+    },
+    {
+     "id": "T19-5",
+     "summary": "tools_prune (8 builds by commit) is left as it is",
+     "class": "within",
+     "why": "The task line names the tool store only, and a build removed there is copied back from this store where its content is kept, so no compile is owed by leaving it."
+    },
+    {
+     "id": "T19-6",
+     "summary": "Done is the replay's 32 of 32, then no more than two such rebuilds a day on later days; the three values are labeled GUESS",
+     "class": "within",
+     "why": "A measure and a falsifier for the fix; neither removes anything asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T19 (499 T01 found the tool store removing builds asked for again the same day)",
+    "### T19 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T19-1",
+     "summary": "tool_store_prune keeps by last use in place of a count alone",
+     "class": "within",
+     "why": "The task line offers prune by age as one of its two options, and it serves the purpose: content already built is copied, not compiled again."
+    },
+    {
+     "id": "T19-2",
+     "summary": "The age is 8 hours, not the line's 'used within a day'",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "By the plan's figures a day's keep is 17.5 GB against 3.5 now, which takes 27 GB free to about 13, under the 15 GB a gate run needs. It avoids the same 32 rebuilds, the latest asked again at 6.9 hours, so 8 hours gives up no measured rebuild. The hours can be changed in the keep file."
+    },
+    {
+     "id": "T19-3",
+     "summary": "At most 64 builds a program, so a build used within 8 hours can still be removed on a busier day",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "An age rule with no ceiling has no bound on a finite disk. The most other builds used before a repeat was 61, so 64 removes none of the 32. The plan now says openly that 64 does not hold the 15 GB floor by itself with all 14 programs at it; that is a stated limit, not a further cut in what is kept, and the ceiling can be changed in the keep file."
+    },
+    {
+     "id": "T19-4",
+     "summary": "A program's newest 6 are kept whatever their age, where 12 were kept before",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It keeps fewer idle builds of a quiet program than today. The GM's test (2026-12-22, 501 T89) is that freeing space is bad if it makes compiles take longer; of the 3,157 copies served under the old 12, none was idle over 8 hours and past the newest 6, so no measured compile is added. The floor can be changed in the keep file."
+    },
+    {
+     "id": "T19-5",
+     "summary": "The three values live in one line of ~/.cache/l7r-tools/store/keep, read by every tree at each prune, changed with no task or commit; 6, 8 and 64 stand with no file or an unreadable one",
+     "class": "within",
+     "why": "This is what the GM asked for on 2026-12-21 (RN-222): a number the orchestrator tweaks in a config file without filing a task. The fallback only supplies the defaults."
+    },
+    {
+     "id": "T19-6",
+     "summary": "tools_prune's own count of 8 builds by commit is left as it is",
+     "class": "within",
+     "why": "The task names tool_store_prune only, and a build removed by tools_prune is copied back from this store where its content is kept."
+    },
+    {
+     "id": "T19-7",
+     "summary": "Section 8 of shard 13 tests the age, floor, ceiling and keep file, with the floor set to 2 in the test",
+     "class": "within",
+     "why": "It tests the behavior described and narrows nothing."
+    },
+    {
+     "id": "T19-8",
+     "summary": "Done is 32 of 32 avoided in the replay, then no more than two such rebuilds a day on later days",
+     "class": "within",
+     "why": "The later-day figure is the falsifier for three values labeled GUESS, a trigger to revisit them, not a limit on what the store keeps."
     }
    ]
   }

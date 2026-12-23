@@ -89,3 +89,15 @@ Reopen it if a day's looks by that record's `sample.sh` show five or more linker
 
 `BASE_MIB` was fitted again and left at 3.83 GiB. The samples since the waiting tools gave their memory back (502 T26) give 7.31, mostly
 extrapolated, and it moves by 5 GiB between days. At that figure one token would fit where eight stand, and the count is not lowered to meet it.
+
+## The tool store keeps by last use (501 T19)
+
+Adopted 2026-12-23, on `docs/records/measurements/2026-12-23/501-t19-tool-keep/results.md`. `tool_store_prune` kept a program's 12 most
+recently used builds, so on a busy day it removed builds that were asked for again the same day: 32 rebuilds in 3.44 days, 4,073 s. It now
+keeps every build used in the last 8 hours, up to 64 a program, and a program's newest 6 whatever their age. Replayed on the same log, that
+avoids all 32. A count that does the same is 73, at 14.1 GB.
+
+Price: 7.8 GB at the busiest, against 3.5. All three values are guesses, fitted to those 32 rebuilds. One line sets them for every
+tree at once, with no commit: `echo '6 8 64' > ~/.cache/l7r-tools/store/keep` (the newest, the hours, the most). A tree prunes by its own copy of the script, so the rule holds in full only once
+every tree has this commit. Falsifier, read by that record's `keep.py` over the days after: more than two rebuilds a day of a key kept
+before, or the store past 12 GB.
