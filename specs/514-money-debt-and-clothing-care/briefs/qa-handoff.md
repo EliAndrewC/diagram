@@ -126,3 +126,4 @@ LEADS not followed: Washizaki 16K03778, Asada 1795, Omiya, Yatabe, Usuki, Kaga a
 FOR THE MERGE: none new.
 WAITS ON: as S1 wrote; 0498, 0480, 0500, kasuya-2008-saiken and chonin-koken-roku-ndl are still in pages10 and pages5 only.
 FOR A CORRECTION TASK: none.
+- The section after this one, ## Session S1c, is in qa-handoff-2.md.
