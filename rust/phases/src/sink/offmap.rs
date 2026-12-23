@@ -1,7 +1,6 @@
-// The drain off the map (feature 444 T26 D5): joining the passing brook where it runs on within reach of the outfall, else run
-// out of the collector's exit off the map - the run searched nearest first, the first that keeps every rule taken, and where none
-// does, the sink refused by name (the round arbiter, ask:444-T26-constructed-turn: a route constructed round the field's hull
-// held 0060's 55-degree turn on its first leg only, and no seed of the Rust gate's 54 nor any pool map took it).
+// The drain off the map: joining the passing brook where it runs on within reach of the outfall, else run out of the collector's
+// exit off the map - the run searched nearest first, the first that keeps every rule taken, and where none does, the sink refused
+// by name.
 //
 // Research:
 //     the off-map branch - NONE: the branch's machinery; each rule's claim is at the unit that keeps it
@@ -109,9 +108,9 @@ fn keeps(
         && off_resting(run, &inp.resting, inp.run_w, anchored, tests)
 }
 
-// The confluence: the nearest point on the brook as drawn within `JOIN_REACH` of the outfall, fallen `JOIN_DESCENT` below it,
-// with the trunk's length (`SinkIn::join_trunk`) of brook on the canvas below it, reached without crossing the crop past the run's
-// lead - a point of the drawn course, so the drain's mouth lies in it (D2).
+// The confluence: the nearest point on the brook as drawn within `JOIN_REACH` of the outfall, fallen `JOIN_DESCENT` below it, with
+// the trunk's length (`SinkIn::join_trunk`) of brook on the canvas below it, reached without crossing the crop past the run's lead
+// - a point of the drawn course, so the drain's mouth lies in it.
 //
 // Research:
 //     the nearest fallen point, off the crop - GUESS: no source could speak to it, a value of ours (feature 417 T36 pass P2a, 2026-10-25); the nearest fallen candidate is the confluence
@@ -329,8 +328,8 @@ pub fn lay(
     }
     tally(counts, "candidate@offmap_run", tried);
     tally(counts, "test@offmap", tests);
-    // where none keeps every rule the sink refuses: the remedy is a finer `SWINGS` or a longer run, never a route constructed round
-    // the field (the round arbiter, ask:444-T26-constructed-turn)
+    // Where none keeps every rule the sink refuses. The remedy is a finer `SWINGS` or a longer run, never a route constructed round
+    // the field: such a route keeps the turn's limit on its first leg only.
     Err(SinkRefused(
         "no searched run off the map keeps every rule of the drain".to_owned(),
     ))

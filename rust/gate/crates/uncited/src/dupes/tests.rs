@@ -1,5 +1,5 @@
-// The kept pages that are one work with another (feature 449 T147; the scores the Python's formulas give these texts, observed 2026-11-16,
-// method: `uncited.py`'s `body_grams`, `boilerplate` and `overlap` as written, run on the same texts in the interpreter).
+// The kept pages that are one work with another. The scores expected here were computed in Python, by the same formulas on the same
+// texts.
 
 use serde_json::json;
 

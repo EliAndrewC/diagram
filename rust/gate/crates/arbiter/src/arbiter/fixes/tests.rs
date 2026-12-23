@@ -1,4 +1,4 @@
-// 489 T27 (plan D10 (b)): `LANDING=` naming a task the map moved is read as the task it moved to, its old feature's directory gone.
+// `LANDING=` naming a task that the map moved is read as the task it moved to, its old feature's directory gone.
 
 use l7r_base::tempdir::TempDir;
 

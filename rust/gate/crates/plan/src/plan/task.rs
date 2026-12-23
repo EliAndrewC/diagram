@@ -85,6 +85,7 @@ pub(super) fn decision_refusal(root: &Path) -> String {
     owed(&dir).map_or(String::new(), |(rule, reason)| format!("{name} {task}: the plan has no section for this task and its plan-stage review is not current and CLEAR ({rule}) - decide first (feature 375 FR-003a): {reason}"))
 }
 
+// PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held
 // Why a builder of `task` may not stop yet (feature 451 T84; `l7r-gate plan decided <root> <feature> <task>`, the builder-stop guard's
 // question), or "": its section carries no current CLEAR verdict - the three ways [`decision_refusal`] reads one, the blocks judged for
 // that task alone ([`owed_for`]) - or a found-and-left deferral in it names no filed open task (the decide lint's deferral findings,
@@ -94,6 +95,7 @@ pub(super) fn task_refusal(root: &Path, feature: &str, task: &str) -> String {
     let Some(dir) = resolve(feature, root) else {
         return String::new();
     };
+    // PROCESS: BUILDER_STOPS_READY_TO_LAND.review_replaced
     // a task whose procedure replaces the plan review is decided by its close-out record alone (485 T04, plan D5): no section, no
     // verdict and no deferral of a section asked
     if super::procedure::replaces_review(&dir, task) {
@@ -111,6 +113,7 @@ pub(super) fn task_refusal(root: &Path, feature: &str, task: &str) -> String {
     let review = review_of(&dir);
     let history = History::new(&plan, "HEAD");
     let mut whys = Vec::new();
+    // PROCESS: BUILDER_STOPS_READY_TO_LAND.review_replaced
     if !(super::checklist::unreviewed(&section)
         || task_current(&review, &text, task, Some(&history))
         || (owed_for(&dir, &[task]).is_none() && section_clear(&review, &section, Some(&history))))

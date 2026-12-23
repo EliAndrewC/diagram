@@ -2461,7 +2461,10 @@
  "kumigashira": {
   "def": "A village officer under the headman, in charge of a group of households.",
   "variants": [
-   "kumigashira"
+   "kumigashira",
+   "group head",
+   "group heads",
+   "heads of groups"
   ]
  },
  "kunugi": {
@@ -6183,7 +6186,8 @@
   "variants": [
    "gun-bugyo",
    "gun bugyo",
-   "district magistrate"
+   "district magistrate",
+   "district magistrates"
   ]
  },
  "kirisute-gomen": {
@@ -13057,7 +13061,9 @@
    "hinoe-inu",
    "guihai",
    "wuchen",
-   "yiyou"
+   "yiyou",
+   "dingwei",
+   "guichou"
   ]
  },
  "band": {
@@ -14194,7 +14200,8 @@
    "Liao dynasty",
    "Liao",
    "Liao dynasty's"
-  ]
+  ],
+  "cased": true
  },
  "tally": {
   "def": "An officially issued token or pass. At a Chinese walled city, it let its holder go in or out after the gates had shut for the night; slipping out without one was punished with the cangue.",
@@ -17794,7 +17801,8 @@
   "def": "Suo and Nagato provinces taken together, at the western tip of Honshu: the Mori family's domain, often called Choshu.",
   "variants": [
    "Bocho"
-  ]
+  ],
+  "cased": true
  },
  "correlation": {
   "def": "A measure, from -1 to 1, of how closely two price series rose and fell together: near 1 they moved in step, near 0 one told nothing about the other.",
@@ -21168,6 +21176,21 @@
    "pooled replacement silver"
   ]
  },
+ "kaimyo": {
+  "def": "The posthumous name (戒名) a temple gives a dead parishioner, written on the grave and the memorial tablet; its grade showed the household's standing.",
+  "variants": [
+   "kaimyo",
+   "kaimyō",
+   "hōmyō",
+   "homyo"
+  ]
+ },
+ "incense money": {
+  "def": "Money brought to a house in mourning by kin, neighbors and colleagues (koden, 香典), which helped to pay for the funeral.",
+  "variants": [
+   "incense money"
+  ]
+ },
  "mori soba": {
   "def": "Buckwheat noodles served plain, not in broth; Edo's shops returned an ordinary serving at 12 and then 11 mon in 1842.",
   "variants": [
@@ -21259,10 +21282,454 @@
    "through-hired hands"
   ]
  },
+ "scull": {
+  "def": "A long oar worked from side to side over the stern or the side of a boat to drive it forward, without being lifted from the water.",
+  "variants": [
+   "scull",
+   "sculls",
+   "stern scull",
+   "stern sculls"
+  ]
+ },
+ "turban shell": {
+  "def": "A large edible sea snail with a thick, coiled shell, taken from rocky shores by spearing or diving.",
+  "variants": [
+   "turban shell",
+   "turban shells"
+  ]
+ },
+ "gunwale": {
+  "def": "The upper edge of a boat's side, or the timber that runs along it.",
+  "variants": [
+   "gunwale",
+   "gunwales"
+  ]
+ },
+ "caulking": {
+  "def": "Driving fiber such as bark or hemp into the seams between a boat's planks to keep the water out; also the fiber itself.",
+  "variants": [
+   "caulking",
+   "caulk",
+   "caulked",
+   "caulker",
+   "caulkers"
+  ]
+ },
+ "sampan": {
+  "def": "A small, flat-bottomed Chinese boat, usually sculled or rowed, used for fishing, ferrying and carrying goods close to shore and on rivers.",
+  "variants": [
+   "sampan",
+   "sampans"
+  ]
+ },
+ "itago": {
+  "def": "The loose floor boards of a Japanese boat. When the city of Edo rebuilt its flood boats in 1767 and 1770, the old itago were kept and the rest was made new.",
+  "variants": [
+   "itago"
+  ]
+ },
+ "shallow boat": {
+  "def": "The Ming name for the boat that carried the state's tax grain on the inland waters. Its bottom was 52 chi long, about 17 m (~55 ft), by the book of the Qingjiang yard.",
+  "variants": [
+   "shallow boat",
+   "shallow boats"
+  ]
+ },
+ "Tianshun": {
+  "def": "A reign era of the Ming dynasty, 1457-1464.",
+  "variants": [
+   "Tianshun"
+  ]
+ },
+ "fathom": {
+  "def": "A length of about 1.8 m (~6 ft), the span of outstretched arms. For Japan it translates the hiro, reckoned at five or six shaku, used for the lengths of boats, sails and rope.",
+  "variants": [
+   "fathom",
+   "fathoms"
+  ]
+ },
+ "Izu": {
+  "def": "An old province of Japan, a mountainous peninsula on the Pacific coast southwest of Edo, now part of Shizuoka prefecture, with many fishing villages.",
+  "variants": [
+   "Izu"
+  ]
+ },
+ "ward headman": {
+  "def": "The townsman who headed one or more wards of a city such as Edo, passing on the city magistrates' orders and answering to them for the ward's affairs.",
+  "variants": [
+   "ward headman",
+   "ward headmen"
+  ]
+ },
+ "oil putty": {
+  "def": "A paste of tung oil and lime that Chinese boatbuilders pressed into the seams of a hull, with hemp fiber, to keep the water out.",
+  "variants": [
+   "oil putty"
+  ]
+ },
+ "Weihe boats": {
+  "def": "Grain boats of the Ming state under a second superintendency, Weihe, whose building was joined to the Qingjiang yard in 1524: 50 of them in 1544, against 537 of Qingjiang.",
+  "variants": [
+   "Weihe boats",
+   "Weihe boat"
+  ]
+ },
+ "flood boat": {
+  "def": "A boat that the city of Edo kept for use in floods; the one built in 1805 had eight sculls.",
+  "variants": [
+   "flood boat",
+   "flood boats"
+  ]
+ },
+ "shipwright": {
+  "def": "A carpenter who builds and repairs boats and ships; in Edo-period Japan called a boat carpenter, funadaiku.",
+  "variants": [
+   "shipwright",
+   "shipwrights",
+   "funadaiku"
+  ]
+ },
+ "oshiokuri": {
+  "def": "A fast Japanese boat that carried fresh fish to Edo; the usual kind in a Misaki handbook of 1812-1813 had seven sculls.",
+  "variants": [
+   "oshiokuri",
+   "oshiokuri boat",
+   "oshiokuri boats"
+  ]
+ },
+ "tenma boat": {
+  "def": "A small open service boat of Japan; one built at Hamura on the Tama river in 1863 was about 6.4 m long.",
+  "variants": [
+   "tenma boat",
+   "tenma boats"
+  ]
+ },
+ "coir": {
+  "def": "A coarse, tough plant fiber, from coconut husk or palm, used for rope and matting.",
+  "variants": [
+   "coir"
+  ]
+ },
+ "South Zhili": {
+  "def": "In Ming China, the metropolitan region around Nanjing, governed directly by the court instead of as a province.",
+  "variants": [
+   "South Zhili"
+  ]
+ },
+ "Yongle": {
+  "def": "The reign of the third Ming emperor, 1403-1424, during which the capital moved from Nanjing to Beijing.",
+  "variants": [
+   "Yongle",
+   "Yongle reign"
+  ]
+ },
+ "Danjo-no-daihitsu": {
+  "def": "A Japanese court title, senior assistant head of the old board of censors, which by the Edo period was an honor with no duties. In the boatmen's contract of 1791 it is part of the style of Lord Uesugi, whose domain was Yonezawa.",
+  "variants": [
+   "Danjo-no-daihitsu"
+  ]
+ },
+ "lighters": {
+  "def": "Small cargo boats that take over the load of a larger vessel and carry it the last stretch, where the water is too shallow for the larger one or it cannot come to the landing. Goods moved this way are lightered.",
+  "variants": [
+   "lighters",
+   "lightered"
+  ]
+ },
+ "Miao and Zhuang": {
+  "def": "Two ethnic groups of southern China, each with its own language and distinct from the Han Chinese majority. In 1752 most of the men hired on the waterways of Guangxi, in the far south, came from them.",
+  "variants": [
+   "Miao and Zhuang"
+  ]
+ },
+ "calking": {
+  "def": "Stopping the seams between a wooden boat's planks with fiber and a sealing paste, so that water does not come in. It has to be renewed from time to time.",
+  "variants": [
+   "calking",
+   "caulking",
+   "calked",
+   "caulked"
+  ]
+ },
+ "grain soldiers": {
+  "def": "The soldiers of the Qing state's grain transport, who manned the boats that brought tribute grain north toward Beijing.",
+  "variants": [
+   "grain soldiers",
+   "grain soldier"
+  ]
+ },
+ "tea-boat": {
+  "def": "A small cargo boat of Japan's harbors and rivers, smaller than a lighter. In Osaka its hire was set at half a lighter's, and the number of tea-boats was fixed by the city's magistrates.",
+  "variants": [
+   "tea-boat",
+   "tea-boats"
+  ]
+ },
+ "red-seal letter": {
+  "def": "A letter under the shogun's vermilion seal, the mark of his own authority. In 1618 one confirmed that the old boat fares on the Yodo were to be kept.",
+  "variants": [
+   "red-seal letter",
+   "red-seal letters"
+  ]
+ },
+ "tracker": {
+  "def": "One of a gang of men who hauled a river boat along by a rope.",
+  "variants": [
+   "tracker",
+   "trackers"
+  ]
+ },
+ "sheet of silver": {
+  "def": "A unit of account for silver in Edo Japan, used to state large payments such as a guild's yearly due to the shogunate; it was counted in sheets, where ordinary prices were weighed in monme.",
+  "variants": [
+   "sheet of silver",
+   "sheets of silver"
+  ]
+ },
+ "wharf-head": {
+  "def": "In Qing China, the broker, or the broker's office, that hired out boats at a landing; the penal code required one to be chosen by the government from families with property.",
+  "variants": [
+   "wharf-head",
+   "wharf-heads"
+  ]
+ },
+ "lighterman": {
+  "def": "A man who loads and unloads cargo by lighter, a small cargo boat.",
+  "variants": [
+   "lighterman",
+   "lightermen"
+  ]
+ },
+ "godairiki": {
+  "def": "A large Japanese cargo boat that worked both the sea and the rivers. On the rivers around Edo it was measured along and across for its tax, and in 1869 one paid about 650 mon and 50 monme of silver a year.",
+  "variants": [
+   "godairiki"
+  ]
+ },
+ "thank-money": {
+  "def": "A due paid to a lord or the shogunate under the name of thanks for being allowed to carry on a trade, such as running boats on a river.",
+  "variants": [
+   "thank-money"
+  ]
+ },
+ "reckoning money": {
+  "def": "A money of account (ei) used in Edo-period Japan to state taxes and dues, not a coin in use: 1,000 mon of it made one ryo of gold, so it was worth several times as much as the same count of ordinary copper mon.",
+  "variants": [
+   "reckoning money"
+  ]
+ },
+ "long cash": {
+  "def": "Copper coin counted in full, a hundred coins to each hundred mon, as against the common Edo-period practice of passing a string of 96 coins as a hundred.",
+  "variants": [
+   "long cash"
+  ]
+ },
+ "silver note": {
+  "def": "Paper money stated in silver. In Edo-period Japan it was issued in monme, as at Okayama, and might pass for less than the silver it named; in China the Qing state issued notes in taels from 1853.",
+  "variants": [
+   "silver note",
+   "silver notes"
+  ]
+ },
+ "boat wholesaler": {
+  "def": "A business at a Japanese river landing that handled the goods passing through it and their carriage by boat, and took a charge on the freight.",
+  "variants": [
+   "boat wholesaler",
+   "boat wholesalers"
+  ]
+ },
+ "Suminokura": {
+  "def": "A merchant house of Kyoto that dug the Takase canal with the shogunate's leave. Its two branches ran the canal and a river above Kyoto, and paid the shogunate yearly silver for them.",
+  "variants": [
+   "Suminokura"
+  ]
+ },
  "letter-marked silver": {
   "def": "Silver money issued in Japan from 1736, stamped with a character from the name of the Genbun era. It held less silver than the coin before it, so wages and prices counted in silver were raised.",
   "variants": [
    "letter-marked silver"
+  ]
+ },
+ "metropolitan graduate": {
+  "def": "A holder of the highest degree in the Chinese state's examinations, won by passing the metropolitan and palace examinations at the capital; it opened the way to a post as an official.",
+  "variants": [
+   "metropolitan graduate",
+   "metropolitan graduates",
+   "jinshi"
+  ]
+ },
+ "bier": {
+  "def": "The stand or frame on which a dead body or its coffin is carried to the grave or the pyre. Kyoto's funeral dues were set by the kind of bier used.",
+  "variants": [
+   "bier",
+   "biers"
+  ]
+ },
+ "full cash": {
+  "def": "Copper cash counted at full number, a hundred coins to the hundred, and not in the short strings that passed for a hundred with some coins missing.",
+  "variants": [
+   "full cash"
+  ]
+ },
+ "cloister title": {
+  "def": "The grandest grade of posthumous name in Edo Japan (院号), named from the cloister of a temple. Kengo and ango were two titles of the same kind, priced with it.",
+  "variants": [
+   "cloister title",
+   "cloister titles",
+   "in-title",
+   "in-title licenses",
+   "ingō",
+   "kengō",
+   "angō"
+  ]
+ },
+ "way title": {
+  "def": "An extra name (道号) set before a dead person's posthumous name, which raised its grade. At one temple west of Edo in the 1790s it cost 3 ryo to hold for ever, less than the layman's and laywoman's titles for a couple.",
+  "variants": [
+   "way title",
+   "way titles",
+   "do-title"
+  ]
+ },
+ "koji and daishi": {
+  "def": "The titles for a devout layman (koji, 居士) and a devout laywoman (daishi, 大姉) in a posthumous name. With \"inden\" before them they were the grander form given to daimyo and lords.",
+  "variants": [
+   "koji and daishi",
+   "koji or daishi",
+   "koji title",
+   "koji for one life",
+   "koji to one person",
+   "inden koji",
+   "inden daishi",
+   "daishi title",
+   "daishi to two people",
+   "kojigō",
+   "daishigō"
+  ]
+ },
+ "segaki": {
+  "def": "A Buddhist rite that offers food to the hungry ghosts, the dead who suffer hunger or have no family to feed them. A house could have it held for all its ancestors, and in China a charity paid monks to hold it for the lonely dead.",
+  "variants": [
+   "segaki",
+   "hungry ghosts",
+   "hungry ghost",
+   "feeding of the hungry ghosts",
+   "Feeding of the Flaming Mouths"
+  ]
+ },
+ "shinji and shinnyo": {
+  "def": "The plain titles for a believer in a posthumous name, shinji (信士) for a man and shinnyo (信女) for a woman, below the titles for a devout layman and laywoman.",
+  "variants": [
+   "shinji and shinnyo",
+   "shinji",
+   "shinnyo"
+  ]
+ },
+ "zenjomon": {
+  "def": "The humblest titles in a posthumous name, zenjomon (禅定門) for a man and zenjoni (禅定尼) for a woman. The Soto sect gave them to peasants and those below.",
+  "variants": [
+   "zenjomon",
+   "zenjōmon",
+   "zenjoni",
+   "zenjōni"
+  ]
+ },
+ "Ji sect": {
+  "def": "A Buddhist sect of Japan whose leader traveled about the country and granted names to laypeople. A list of 1712 gives the prices of those names by grade.",
+  "variants": [
+   "Ji sect"
+  ]
+ },
+ "memorial service": {
+  "def": "A Buddhist service held for a dead person after the funeral, on set days such as the 7th and the 49th and on set anniversaries.",
+  "variants": [
+   "memorial service",
+   "memorial services"
+  ]
+ },
+ "Liang repentance": {
+  "def": "A Buddhist text chanted to clear away the wrongs of the dead, named for an emperor of the Liang dynasty. An order of 1391 priced a reading at 1,000 cash.",
+  "variants": [
+   "Liang repentance",
+   "Liang Emperor's repentance"
+  ]
+ },
+ "Water Repentance": {
+  "def": "A shorter Buddhist text of repentance chanted for the dead in China. An order of 1391 priced a reading at 500 cash, the cheapest of the main scriptures.",
+  "variants": [
+   "Water Repentance"
+  ]
+ },
+ "Zhongyuan festival": {
+  "def": "The Chinese festival of the 7th month, when monks hold rites for the hungry ghosts and the lonely dead. Yulanpen is its Buddhist name.",
+  "variants": [
+   "Zhongyuan festival",
+   "Zhongyuan",
+   "yulanpen"
+  ]
+ },
+ "yoga order": {
+  "def": "The class of Buddhist monks in Ming China who performed rites for lay households. An order of 1391 gathered them into temples and fixed their pay.",
+  "variants": [
+   "yoga order"
+  ]
+ },
+ "Yugyo Shonin": {
+  "def": "The title of the leader of the Ji sect, who went about the country as a pilgrim and granted names to laypeople.",
+  "variants": [
+   "Yugyo Shonin",
+   "Yugyō Shōnin"
+  ]
+ },
+ "funeral household": {
+  "def": "A household whose funerals a temple performs, and which gives to it as its parishioner - as against one that comes to the temple only for prayers.",
+  "variants": [
+   "funeral household",
+   "funeral households"
+  ]
+ },
+ "prayer household": {
+  "def": "A household that asks a temple only for prayers, against sickness and for luck, and has its funerals elsewhere.",
+  "variants": [
+   "prayer household",
+   "prayer households"
+  ]
+ },
+ "soul tablet": {
+  "def": "A tablet that stands for a dead person; in China a family might place it in a monastery and have rites for the dead performed there.",
+  "variants": [
+   "soul tablet",
+   "soul tablets"
+  ]
+ },
+ "seven sevenths": {
+  "def": "The rites held for the dead on every seventh day after a death, seven times in all, ending on the forty-ninth day.",
+  "variants": [
+   "seven sevenths",
+   "seventh-day rites",
+   "seventh-day rite",
+   "49th day",
+   "forty-ninth day"
+  ]
+ },
+ "burial society": {
+  "def": "A voluntary association in Ming and Qing China whose members each paid in a set share or gift of money, so that a member or a poor household could bury its dead.",
+  "variants": [
+   "burial society",
+   "burial societies"
+  ]
+ },
+ "Directorate of Ceremonial": {
+  "def": "An office of the Ming palace in Beijing, which passed the court's demands on to other offices, such as the county governments that had to supply the goods.",
+  "variants": [
+   "Directorate of Ceremonial"
+  ]
+ },
+ "copper rate": {
+  "def": "How much copper coin was exchanged for one ryo of gold; it moved from year to year.",
+  "variants": [
+   "copper rate",
+   "copper rates"
   ]
  }
 }

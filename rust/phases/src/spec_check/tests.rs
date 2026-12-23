@@ -1,5 +1,4 @@
-// The spec check's tests (feature 449 T252): the reference hamlet clean, a spec that does not parse, and every refusal and broken
-// rule a problem.
+// The spec check's tests: the reference hamlet clean, a spec that does not parse, and every refusal and broken rule a problem.
 //
 // Research:
 //     the spec check's tests - NONE: fixtures and assertions, deciding nothing about a place

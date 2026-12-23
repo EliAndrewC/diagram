@@ -1,13 +1,12 @@
-// A BUNDLE OF SMALL TASKS STARTED AS ONE (feature 451 T141; the GM 2026-11-22, request.md "on bundling small tasks": "what set of tasks
-// is currently open? All of which are very tiny, such that they could all be worked basically at the same time?"). `make task-start
-// T=a,b,c` (commas or spaces, as `make land` takes them, 451 T18) marks the bundle: every member's refusal is asked before anything is
-// written, then the mark names the bundle's first task as `task` - the one task every reader of the mark already reads, so the event
-// log files the bundle's lines under it, the static-runs guard counts its runs once and the plan-round tripwire its rounds once - and
-// every member as `tasks`. Each member's start is logged, the first task's last, so it is the task in force (`filed::in_force`) and every
-// member counts as started for a landing beside the mark (451 T101).
+// A bundle of small tasks started as one, for tasks so small that they are worked together. `make task-start T=a,b,c` (commas or spaces, as
+// `make land` takes them) marks the bundle: every member's refusal is asked before anything is written, then the mark names the bundle's
+// first task as `task` and every member as `tasks`. The first task is the one that every reader of the mark reads, so the event log files
+// the bundle's lines under it, the static-runs guard counts its runs once and the plan-round tripwire its rounds once. Each member's start
+// is logged, the first task's last, so it is the task in force (`filed::in_force`) and every member counts as started for a landing beside
+// the mark.
 //
-// A phase task is never a bundle's member: its stage's old code is held for it alone ([`crate::phase_sources`]), and nothing in the
-// record says how one hold would serve several stages - so it is refused, named, and started by itself (the easier route, said here).
+// A phase task is never a bundle's member: its stage's old code is held for it alone ([`crate::phase_sources`]), and nothing in the record
+// says how one hold would serve several stages. It is refused, named, and started by itself.
 
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -34,8 +33,8 @@ pub fn members(words: &str) -> Vec<String> {
     out
 }
 
-// The mark, the feature named and each start logged, for one task or a bundle (`tasks[0]` its first); the tree's top, where the
-// phase hold is written. A single task's mark is written as it always was, with no `tasks`.
+// The mark, the feature named and each start logged, for one task or a bundle (`tasks[0]` its first). Returns the tree's top, where the
+// phase hold is written. A single task's mark has no `tasks`.
 pub fn mark(common: &Path, d: &Path, name: &str, tasks: &[&str]) -> Raise<PathBuf> {
     let lead = tasks.first().copied().unwrap_or_default();
     let value = if tasks.len() > 1 {
@@ -43,18 +42,18 @@ pub fn mark(common: &Path, d: &Path, name: &str, tasks: &[&str]) -> Raise<PathBu
     } else {
         json!({"feature": name, "task": lead})
     };
-    // THE TASK'S OWN MARK, in the tree that started it (451 T254): no start moves another task's or another worktree's
-    // the tree it stands in and its path there, in either layout (498 T04)
+    // the task's own mark, in the tree that started it, so no start moves another task's or another worktree's; the tree it stands in and
+    // its path there, in either layout
     let (top, home) = l7r_records::features::lookup::place_of(d);
     let utc = utc_text(now_secs());
     l7r_records::features::marks::write(common, &top, value, &utc)?;
-    // ...AND THE FEATURE NAMED where `active_task` reads it (405 T106): a mark naming another feature than `.tooling/feature.json` is
-    // ignored, so a session that started 405's task with 415 still named there had the cohort and `claims-carry` charge 405's work to 415
+    // the feature is named where `active_task` reads it, because a mark naming another feature than `.tooling/feature.json` is ignored, and
+    // the task's work would be charged to the feature still named there
     let pointer = json!({"feature_directory": home});
     l7r_base::tooling_home::point(&top, &format!("{}\n", dumps(&pointer, Some(2), true)))
         .map_err(|e| format!("{}'s feature.json: {e}", top.display()))?;
-    // ...AND WHEN, for the report's per-task split (feature 385 T02, plan D10): a bundle's other members first, its first task last
-    // ...each row naming its tree, so a reader asking for this tree's task in force reads only its own (451 T254)
+    // when each started, for the report's per-task split, the bundle's first task last; each row names its tree, so that a reader asking
+    // for this tree's task in force reads only its own
     let starts = common.join(l7r_records::features::marks::STARTS);
     let mut rows = String::new();
     let tree = top.to_string_lossy();
@@ -84,7 +83,7 @@ pub fn start(
     holds: Holds,
     out: &mut String,
 ) -> Raise<Option<String>> {
-    // a parked stage (449 T244) is named by its task's `phase:` line, so its task is a phase task, refused below with the rest
+    // a parked stage is named by its task's `phase:` line, so its task is a phase task, refused below with the rest
     let (hold_ok, perf_later, _) = holds;
     let root = crate::toplevel_or_dot(cwd)?;
     let Some(d) = l7r_gate_plan::plan::resolve_feature(feature, &root) else {
@@ -99,9 +98,9 @@ pub fn start(
             Ok(String::new())
         }
     };
-    // the whole open tasks, a rolled-over part's too (477 T330)
+    // the whole open tasks, a rolled-over part's too
     read("tasks.md")?;
-    // the whole plan, a rolled-over part's sections too (477 T238; left by T329, swept by T330)
+    // the whole plan, a rolled-over part's sections too
     read("plan.md")?;
     let plan = l7r_records::features::archive::plan_parts::full(&d);
     let text = l7r_records::features::tasks::open_text(&d)?;
@@ -139,8 +138,8 @@ pub fn start(
             why.join("\n  ")
         )));
     }
-    // ...THE SCHEDULING POLICY'S CLASS PICK FIRST (461 T104, FR-011), asked of the bundle as ONE piece of work, as 461 T82's brief
-    // asks it: a class any member is in is the bundle's, and a bundle holding the pick starts with it
+    // the scheduling policy's class pick is asked of each member, so that no task passes by being bundled with a class task; a bundle
+    // holding the pick starts with it
     if let Some(refused) = perf_first((&common, &root), &name, tasks, perf_later) {
         return Ok(Some(refused));
     }

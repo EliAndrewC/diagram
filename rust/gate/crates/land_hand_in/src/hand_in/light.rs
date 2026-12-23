@@ -36,7 +36,7 @@ pub fn judged(f: &Found, bring: bool) -> Result<Option<Reply>, String> {
         must(tree, &all).map(|out| lines(&out))
     };
     let mut files = named(&["diff", "--name-only", "--no-renames", &since])?;
-    files.extend(named(&["ls-files", "--others", "--exclude-standard"])?);
+    files.extend(l7r_base::untracked::files(tree).ok_or("git could not list the untracked files")?);
     let code = more_than(tree, &since, files.iter().map(String::as_str));
     if code.is_empty() {
         return Ok(None);

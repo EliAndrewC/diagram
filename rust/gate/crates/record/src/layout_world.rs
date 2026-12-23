@@ -1,7 +1,6 @@
-// The develop branch layout for the record crate's test worlds (feature 476 T45, step 11's unit R-T20; the measure crate's
-// `layout_world` of 476 T40, which this crate cannot reach): a main checkout whose `.git` is the common directory and whose
-// registry names the coordinator's tree, so the resolver reads [`Shape::Layout`]; with no such entry a world is the session
-// clone's old shape, whose answers step 11's R0 deletes.
+// The develop branch layout for this crate's test worlds: a main checkout whose `.git` is the common directory and whose registry
+// names the coordinator's tree, which is what makes the resolver read [`Shape::Layout`]. The measure crate has a `layout_world`
+// of its own, which this crate cannot reach.
 
 use std::path::{Path, PathBuf};
 

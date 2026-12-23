@@ -1,6 +1,6 @@
-// `l7r-gate land`'s verbs that are not a landing (477 T89, split out of `land.rs`'s `cli_held` at the 1,000-line bar): what stands
-// unfinished in a tree, asked by the push's scripts, a builder's commit carried into this one (451 T292), the hand-in, git's merge
-// drivers, the two branches, the filings onto `staging`, the taking of main and a builder's base. None is recorded as a landing.
+// `l7r-gate land`'s verbs that are not a landing: what stands unfinished in a tree, which the push's scripts ask, a builder's commit
+// carried into this one, the hand-in, git's merge drivers, the making of the two branches, the filings onto `staging`, the tick's
+// among them, the taking of main, and the handout of an integrate repair. None is recorded as a landing.
 
 use std::path::Path;
 
@@ -16,8 +16,8 @@ pub fn dispatch(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Option<Repl
     arm(args).map(|run| run(args, cwd, hold))
 }
 
-// Whether `args` names one of these verbs, not a landing (499 T38): the land program runs a verb itself and hands a landing, which
-// runs under the lane's hold, to `l7r-gate`.
+// Whether `args` names one of these verbs and not a landing: the land program runs a verb itself, and hands a landing, which runs
+// under the lane's hold, to the lane program.
 #[must_use]
 pub fn is_verb(args: &[String]) -> bool {
     arm(args).is_some()
@@ -26,7 +26,6 @@ pub fn is_verb(args: &[String]) -> bool {
 // A verb's arm: its reply to the whole command line `args` from `cwd`, the hold handed to a hand-in.
 type Arm = fn(&[String], &Path, &dyn HandHold) -> Reply;
 
-// The repository `cwd` is in.
 fn root(cwd: &Path) -> std::path::PathBuf {
     l7r_gate_task_base::place::repo_root(cwd)
 }
@@ -41,31 +40,31 @@ fn arm(args: &[String]) -> Option<Arm> {
         },
         Some("--carry") => |a, cwd, _| carry::cli(&a[1..], &root(cwd)),
         Some("--hand-in") => |a, cwd, hold| hand_in::cli(&a[1..], cwd, hold),
-        // git's union driver for the pulls of main (461 T187): the review ledger by row, every other union file git's union
+        // git's union driver for the pulls of main: the review ledger by row, every other union file as git's own union
         Some("--merge-union") => |a, _, _| carry::ledger::driver(&a[1..]),
-        // git's tasks driver for the pulls of main (461 T240): a tasks.md by the carry's rules
+        // git's tasks driver for the pulls of main: a tasks.md by the carry's rules
         Some("--merge-tasks") => |a, _, _| carry::pull_tasks::driver(&a[1..]),
-        // after a pull of main merged (468 T74): each plan.md's stale stub of a task a side closed, dropped and committed
+        // after a pull of main merged: in each plan.md, the stub of a task that a side closed is dropped, and the drop committed
         Some("--pull-stubs") if n == 2 => |a, cwd, _| carry::pull_stubs::cli(&root(cwd), &a[1]),
-        // a merge of main git stopped on a feature's archive, finished by the archive's rule (464 T133)
+        // a merge of main that git stopped on a feature's archive, finished by the archive's rule
         Some("--merge-archive") if n == 1 => |_, cwd, _| pull_archive::cli(&root(cwd)),
-        // the two branches made, and main taken into `staging` (461 T131)
+        // the two branches made, and main taken into `staging`
         Some("--tiers-init") if n == 1 => |_, cwd, _| branches::init_cli(cwd),
-        // the coordinator's filing onto `staging` under the tiers (464 T61), or the pages tree's at its queue's end (477 T88)
+        // the coordinator's filing onto `staging`, or the pages tree's at the end of its queue
         Some("--file-staged" | "--file-pages") if n == 1 => {
             |a, cwd, _| file_staged::cli(&a[0], &root(cwd))
         }
         // PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging
-        // `make tick`: at `staged` in the coordinator's tree, the tick committed and filed onto `staging` (486 T03)
+        // `make tick`: at `staged` in the coordinator's tree, the tick is committed and filed onto `staging`
         Some("--tick") => |a, cwd, _| file_staged::tick::cli(&a[1..], cwd),
-        // the clone's sync merge filed onto `staging` from a handout's held tree (464 T130)
+        // the clone's sync merge filed onto `staging` from a handout's held tree
         Some("--file-onto-staging") if n == 2 => {
             |a, cwd, _| file_staged::file_from(&root(cwd), &a[1])
         }
         Some("--take-main") if n == 1 => {
             |_, cwd, _| take_main::cli(&root(cwd), &l7r_gate_core::record::repo::utc_now())
         }
-        // a staged integrate repair's handout (464 T03): main merged, or a change reverted, uncommitted, its conflict kept
+        // the handout of a staged integrate repair: main merged, or a change reverted, uncommitted, its conflict kept
         Some("--keep") if n == 3 => |a, cwd, _| keep::cli(&root(cwd), &a[1], &a[2]),
         _ => return None,
     };

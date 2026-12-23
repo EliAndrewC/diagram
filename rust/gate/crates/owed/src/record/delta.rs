@@ -256,11 +256,9 @@ impl Delta {
     // corrupt index is refused by [`Self::changed`], which every family asks first wherever there is a base.
     pub fn others(&mut self, specs: &[&str]) -> String {
         let root = &self.root;
-        let all = self.others.get_or_insert_with(|| {
-            let mut args = vec!["ls-files", "--others", "--exclude-standard", "--"];
-            args.extend(Self::WATCHED);
-            git(root, &args)
-        });
+        let all = self
+            .others
+            .get_or_insert_with(|| l7r_base::untracked::lines(root));
         filtered(all, specs)
     }
 

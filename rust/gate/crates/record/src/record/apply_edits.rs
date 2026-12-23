@@ -1,12 +1,13 @@
 // PROCESS: `QUOTE_CHECK_SETTLED_BY_OTHER_FIX`
 //
-// Apply the ready-made edits a check agent's report ends its findings with (`scripts/record/apply_edits.py`, feature 250 D15; ported by
-// feature 449 T145, phase 4's S2 under `ask:449-phase4-slices`): `l7r-gate record apply-edits` (`make apply-edits`). An EDIT block is
-// applied only where its old text occurs exactly once in a record file or a modal's file, each new text in the house style where it
-// lands, the file's own quotations held out (477 T69); a GLOSSARY block reserves its file under the host-wide lock ([`super::reserve`], in process). The round settles: the owed units of the
-// reply's check are fingerprinted before and after the blocks go in, and a unit whose content moved by them alone settles with its round's
-// answer (feature 335's round arbiter; features 375, 385, 399). What the Python asked through `scripts/owed_door.py` and
-// `scripts/record_door.py` (the owed tools, the modal bundle's `research_held`, `americanize`) is asked in process here.
+// Apply the ready-made edits a check agent's report ends its findings with: `l7r-gate record apply-edits` (`make apply-edits`).
+//
+// - An EDIT block is applied only where its old text occurs exactly once in a record file or a pop-up's file.
+// - A GLOSSARY block reserves its file under the host-wide lock ([`super::reserve`]).
+//
+// Then the round settles. The owed units of the reply's check are fingerprinted before and after the blocks go in, and a unit
+// whose content only those blocks moved is settled with the round's answer. Without this, applying a check's own fix would owe
+// that check again.
 
 use std::collections::{BTreeMap, HashSet};
 use std::fmt::Write as _;
@@ -50,10 +51,12 @@ static QUESTION: LazyLock<Regex> =
     LazyLock::new(|| py(r"(?:^|/)research/questions/(\d{4})-[^/]*\.html$"));
 static MODAL: LazyLock<Regex> = LazyLock::new(|| py(r"modals/(\w+)/([^/]+)\.md$"));
 
-// An EDIT block: its file, its old and new text, whether its new text is a lone empty line (a paragraph break), the category its
-// header names (`EDIT (LINKS) <path>`, "" for none, 451 T188) and its finding - the reply's text since the block before it (451 T190:
-// a reversal's `REVERSES round <n>:` and evidence are read there). Its new text is put in the house style where it lands
-// (`apply_edit`, 477 T69), not here: a quotation the file holds around it is held out.
+// An EDIT block, its new text as the reply wrote it: the house style is applied where the text lands (`apply_edit`), since only
+// there can a quotation around it be seen and left alone.
+//
+// - `brk`: the new text is a lone empty line, which means a paragraph break.
+// - `category`: what its header names (`EDIT (LINKS) <path>`), empty for none.
+// - `finding`: the reply's text since the block before it, where a reversal states its `REVERSES round <n>:` and its evidence.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Edit {
     pub n: usize,
@@ -116,7 +119,7 @@ fn dedent(text: &str, indent: &str) -> String {
         .join("\n")
 }
 
-// `blocks`: every EDIT and GLOSSARY block, in the report's order.
+// Every EDIT and GLOSSARY block, in the report's order.
 #[must_use]
 pub fn blocks(report: &str) -> Vec<Block> {
     let mut found: Vec<(usize, Block)> = Vec::new();
@@ -173,9 +176,9 @@ pub fn blocks(report: &str) -> Vec<Block> {
         .collect()
 }
 
-// `resolve`: the origin file, if it lies under the record or a modal's files.
+// The file an EDIT names, if it lies under the record or a pop-up's files.
 fn resolve(root: &Path, path: &str) -> Option<PathBuf> {
-    // an absolute path replaces the root in `join`, as `pathlib`'s `/` does
+    // an absolute path replaces the root in `join`, and is then held to the same folders
     let p = l7r_gate_research::resolve(&root.join(path));
     ROOTS
         .iter()
@@ -189,7 +192,8 @@ fn read(p: &Path) -> Result<String, String> {
     Ok(text.replace("\r\n", "\n").replace('\r', "\n"))
 }
 
-// `held_dropped`: for a modal-form reply's EDIT on a pop-up, the research-fixed wording its old text holds and its new text drops.
+// For a modal-form reply's EDIT on a pop-up: the wording a research round fixed that its old text holds and its new text drops,
+// empty for none.
 fn held_dropped(root: &Path, path: &str, old: &str, new: &str) -> Result<String, String> {
     let Some(m) = MODAL.captures(path).ok().flatten() else {
         return Ok(String::new());
@@ -210,7 +214,7 @@ thread_local! {
     static HELD: std::cell::RefCell<Option<Vec<String>>> = const { std::cell::RefCell::new(None) };
 }
 
-// `modal_bundle.research_held`: the wording research rounds fixed on the pop-up `uid` that still stands in `text`.
+// The wording research rounds fixed on the pop-up `uid` that still stands in `text`.
 fn held_of(root: &Path, uid: &str, text: &str) -> Vec<String> {
     #[cfg(test)]
     if let Some(held) = HELD.with(|h| h.borrow().clone()) {
@@ -219,8 +223,8 @@ fn held_of(root: &Path, uid: &str, text: &str) -> Vec<String> {
     research_held(root, uid, text)
 }
 
-// `replaced`: the file with the block's one occurrence replaced - a break a blank line, an emptied whole line taking its newline - and
-// the byte range the new text takes in it.
+// The file with the block's one occurrence replaced, and the byte range the new text takes in it. A break becomes a blank line,
+// and a whole line that is emptied takes its newline with it.
 fn replaced(text: &str, old: &str, new: &str, brk: bool) -> (String, usize, usize) {
     let i = text.find(old).unwrap_or(0);
     let mut j = i + old.len();
@@ -245,7 +249,7 @@ fn replaced(text: &str, old: &str, new: &str, brk: bool) -> (String, usize, usiz
     )
 }
 
-// `apply_edit`: one EDIT block applied, skipped as already applied, or refused with why.
+// One EDIT block applied, skipped as already applied, or refused with why.
 // PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected
 fn apply_edit(root: &Path, b: &Edit, dry: bool, form: bool) -> Result<String, String> {
     let Edit {
@@ -289,13 +293,14 @@ fn apply_edit(root: &Path, b: &Edit, dry: bool, form: bool) -> Result<String, St
     }
     if !dry {
         let (out, at, end) = replaced(&text, old, new, *brk);
-        // the house style on the new text where it lands, the file's own quotations held out (477 T69)
+        // the new text is corrected once it stands in the file, not before, so that a quotation the file holds around it
+        // is seen and left alone
         std::fs::write(&target, americanize_within(&out, at, end)).map_err(os_error)?;
     }
     Ok(format!("applied to {name}"))
 }
 
-// `apply_term`: a GLOSSARY block's file reserved under the host-wide lock, or skipped where the term is on file.
+// A GLOSSARY block's file reserved under the host-wide lock, or skipped where the term is on file.
 fn apply_term(root: &Path, b: &Term, dry: bool) -> Result<String, String> {
     let Term {
         term,
@@ -351,7 +356,7 @@ fn apply_term(root: &Path, b: &Term, dry: bool) -> Result<String, String> {
     }
 }
 
-// `touched_questions`: the question numbers whose files the report's EDIT blocks name.
+// The question numbers whose files the report's EDIT blocks name.
 fn touched_questions(found: &[Block]) -> Vec<String> {
     let mut out: Vec<String> = found
         .iter()
@@ -369,7 +374,7 @@ fn touched_questions(found: &[Block]) -> Vec<String> {
     out
 }
 
-// `is_repo`: `root` is a clone's top level.
+// Whether `root` is a repository's top level.
 fn is_repo(root: &Path) -> bool {
     let (ok, top) = l7r_gate_core::cohort::git(root, &["rev-parse", "--show-toplevel"]);
     ok && l7r_gate_research::resolve(Path::new(strip(&top))) == l7r_gate_research::resolve(root)
@@ -393,8 +398,8 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     cli_in(args, &Rooted::process(cwd))
 }
 
-// [`cli`] in `cwd` with the environment it carries (feature 451 T38): a test's own, so a round settles into its own answer
-// records and never a session's exported `RECORD_CHECKS_DIR`.
+// [`cli`] in `cwd` with the environment it carries, so that a test's round settles into the test's own answer records and never
+// into those a session's exported `RECORD_CHECKS_DIR` names.
 #[must_use]
 pub fn cli_in(args: &[String], cwd: &Rooted) -> Reply {
     let specs = [
@@ -419,7 +424,8 @@ pub fn cli_in(args: &[String], cwd: &Rooted) -> Reply {
             }
         }
     };
-    // fail closed (451 T195): an EDIT line the parser cannot read refuses the reply before any block is applied or settled
+    // an EDIT line the parser cannot read refuses the whole reply before any block is applied or settled, since the round
+    // would otherwise settle with a fix left out
     let unread = l7r_check_rounds::checks::reply::unread_edits(&report);
     if !unread.is_empty() {
         return Reply { stdout: String::new(), stderr: format!("apply-edits: refused, nothing applied - each EDIT block is {} (451 T195); these lines stand in no block it reads:\n  {}\nput each in the form and run it again\n", l7r_check_rounds::checks::reply::EDIT_FORM, unread.join("\n  ")), code: 2 };
@@ -457,7 +463,8 @@ pub fn cli_in(args: &[String], cwd: &Rooted) -> Reply {
         }
     }
     let dry = p.on("--dry-run");
-    // a re-run's EDITs on text answered before are listed, not applied (451 T232)
+    // a re-run's wording EDITs on text answered before are listed, not applied, unless `--rerun-ok` gives a reason
+    // (`rerun.rs`)
     let held = rerun::held(&root, &report, &found, &skip);
     let said = if dry {
         String::new()
@@ -490,7 +497,7 @@ struct Tally {
 }
 
 impl Tally {
-    // Two passes' tallies together (a mixed round, 451 T188).
+    // The tallies of a round's two passes together.
     fn plus(&self, other: &Self) -> Self {
         Self {
             refused: self.refused + other.refused,
@@ -500,7 +507,8 @@ impl Tally {
     }
 }
 
-// `apply`: every block not skipped, each said on its own line.
+// Every block applied, skipped or refused, each reported on its own line. Those in `held` belong to the round's other pass and
+// are passed over.
 fn apply(
     root: &Path,
     found: &[Block],
@@ -532,7 +540,8 @@ fn apply(
     Ok(t)
 }
 
-// An EDIT already applied by hand is put back to its old text, so the settling sees the round's own blocks move the unit (385 T21).
+// An EDIT someone already applied by hand is put back to its old text, so that the settling sees the round's own blocks move the
+// unit.
 fn unapply_by_hand(
     root: &Path,
     found: &[Block],
@@ -585,7 +594,7 @@ fn words_of(
         .collect()
 }
 
-// A JSON value's text, `str()`.
+// A JSON value as text, or `default` where there is none.
 fn text(v: Option<&Value>, default: &str) -> String {
     v.map_or_else(|| default.to_owned(), py_str)
 }

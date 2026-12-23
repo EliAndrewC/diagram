@@ -1,0 +1,23 @@
+# 510-c2 file 5 - COMPARATIVE: European fish tithes (diagram#44, gap 5). No verdict for Japan or China
+
+**Y1. ENGLAND, Yarmouth and Lowestoft: "Christ's half-dole".** W. B. Gerish, "Christ's Half-Dole: An East Anglian Fishing Custom", *Folk-Lore* 9 (1898), https://en.wikisource.org/wiki/Folk-Lore/Volume_9/Christ%27s_Half-Dole . Page text read. A folklorist quoting vicars, an older survey of fisheries and a historian of the herring.
+- **What it came to by period**: "In the reign of Edward III., the half-dole at Yarmouth realised the large sum of 700 marks (about £466), but in the reign of Henry VIII. it had fallen as low as 60 marks."
+- **AFTER COSTS, NOT ON THE GROSS** (the witness Hammond in George Nail, *Statistics of the Fisheries of Yarmouth and Lowestoft*, 1866): "We pay tithe on both herring and mackerel. The clergymen value the herring at so much per last [...] Persons go round and ascertain the number each boat has caught, value them, and deduct a certain proportion for the boat's expense; the remainder is divided into eighty shares [...] of which he takes one. It amounts to between £2 and £3 each boat. The Yorkshire boats pay nothing." One in eighty is 1.25 percent of what was left after the boat's expense (arithmetic).
+- **HOW IT WAS DODGED, by the division itself** (Lowestoft, 1700s): the vicar's claim "was for a half-dole or half-share in the division of the produce of each fishing voyage"; for herring "privately compounded for by a payment of 10s. a year for each ship going to sea"; for mackerel "it seems that the shipowners were in the habit of varying the number of doles or shares into which the produce was divided, so that the value of the vicar's half-dole was reduced to the three-hundredth part of the total sum divided."
+- **By the boat, Gorleston, 1827**: "for every boat occupied or employed in the herring fishery and the owners whereof live within the parish 10s. 6d."
+- **Lowestoft's whole, 1831**: £47 17s. 4 1/2d.
+- **The end**: in 1845 a fisherman, John Roberts, was summoned; his lawyer argued "that the 'tithe did not arise,' as was stated in the information, 'in the parish of Lowestoft, but in the sea'"; the magistrates found for the vicar, 10s. 3d. and costs, and the feeling it raised ended the collection. The town of Yarmouth's own half-dole, for the haven, under a by-law of 1484, stopped in 1824.
+
+**Y2. ENGLAND, the Orford agreement (Tudor).** Percy Millican, *Norfolk Archaeology* 35, 154-157. EXTRACT ONLY, not citable: the page refused the first pass. The search engine's text says half went as a mixed tithe to the parson of the port, half as a personal tithe to the parsons where the fishermen lived, "for as they bear adventure for in the ship".
+
+**Y3. CORNWALL.** EXTRACT ONLY, not citable: the parish of Paul (Newlyn, Mousehole) has papers of fish-tithe suits from 1680 to 1892 in the county record office, a petition of parishioners of about 1730, and a crowd that met the vicar's agent in 1831. The newspaper page (history.angarrack.info/node/367) wants a password. No rate.
+
+**Y4. NORWAY.** EXTRACT ONLY, not citable: a Norwegian local-history lexicon ("Fisketiende", lokalhistoriewiki.no; the page did not answer) says the fish tithe fell on professional fishing only, NOT ON FISHING FOR THE HOME, and not on roe and liver oil; that in Nordland and Troms it was reckoned at the fishing station after the fish were hung; and that laws of 1845 and 1848 replaced it with a charge at the port of export. If read and confirmed, it answers the GM's question on fish eaten at home.
+
+**Y5. BRITTANY.** Claude Nieres, *Les villes de Bretagne au XVIIIe siecle* (2004), ch. 10, https://books.openedition.org/pur/11025 , read through a fetch tool's extract, not the page itself: the monks of Langonnet "recevaient 500 merlus par an des habitants de Concarneau" (translation) received 500 hake a year from the people of Concarneau. A FIXED DUE IN KIND, no share, no tithe of fish named.
+
+**Iceland:** nothing on a fish tithe. The first pass's Faroes (evasion widely accepted; repealed 1892) stands.
+
+## Reading
+Where a rate can be read it is England's: one share in eighty after the boat's costs, or a half-share of the crew's division, worn down to one in three hundred by owners who multiplied the shares; and money by the boat at the end. It was a custom of each port, not owed by law everywhere, and neighbors' boats paid nothing. Beside Japan's 5 to 20 percent of the gross it was light. The likeness is in the change: a share, resisted and gamed, became a fixed sum a boat (as in Awa, Sakai and shogunal Iyo, `c-taxes-1`).
+**Empty:** Breton, Icelandic and Norwegian rates; the English statute of 1548's clause on fishing parishes (the text found does not hold it).

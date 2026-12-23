@@ -7,8 +7,9 @@
   `builders_only`, `marker_borne_out` and `measurement_edits_nothing`. Label `RULED`; the two bounds are GUESS knobs.
 - **Rejected**: reading jobs from prose, which would refuse correct briefs; the guard reading the task's line for a mechanism, a second
   copy on every Agent call of a check the command has made; `MEASURES=` left optional, which never fires on a caller who did not
-  count; refusing a bundle, which the coordinating session ruled against since T299 and T282 were built as one that day; a block that
-  quotes the rules, which the prefix guard would refuse.
+  count; refusing a bundle, which the coordinating session ruled against on 2026-11-26, because T299 and T282 were built as one
+  bundle that day and an escape on every bundle would spend the audit's falsifier (T334-D7 in 451's
+  `archive/plan-done/058-T167-T334.md`); a block that quotes the rules, which the prefix guard would refuse.
 - **Reopens**: a builder at the context cap on a brief the command sized; `BUILDER_BRIEF_OK` taken on more than 1 in 50 of the last 500
   tasks (a GUESS: the first line, two escapes a day, over about 105 tasks a day). The guard log names no task, so each escape counts as
   a task of its own and the share is an upper bound.
@@ -147,5 +148,13 @@
 - **Weighed**: asking `mechanism_split` again when a task whose builder stopped at its context cap is briefed again in the tree it holds;
   asking it at the first brief alone.
 - **Taken**: the first brief alone, in `mechanism_split`.
-- **Rejected**: asking again, since the task was sized when it was first briefed.
+- **Rejected**: asking again, since the task was sized when it was first briefed (commit a237db333e, in its comment on the test in
+  `rust/gate/crates/task_brief/src/builder_brief.rs`; T68's plan section says only that the brief is not sized again).
 - **Reopens**: a task briefed again that stops at the cap a second time.
+
+## Where the code and the text disagreed at the close-out (502 T63, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `judge` in `builder_brief_hooks.rs` (502 T99): the coverage note's escape, `COVERAGE_ASK_OK`, ends the reading before `measurement_edits_nothing` is asked. `PULLED` in `builder_brief_hooks.rs` (502 T99): a line that only reports a `git` merge or checkout of a named commit is refused under `no_build_on`.
+- **Taken**: the text stands, decided before the conversion (451 T334 for `measurement_edits_nothing`; 477 T386, the order alone, for `no_build_on`), and the code is to follow, filed as 502 T99.
+- **Rejected**: the text brought to the code: it would let a measurement brief that orders a fix through on the coverage note's escape, and would take back 477 T386's choice of the order alone.
+- **Reopens**: the guard log shows measurement briefs sent on `COVERAGE_ASK_OK` whose `Job <n>` fix had to be made by that same builder for its coverage figure to be taken; a builder's HEAD moved on a `git` line that read as a report (502 T99).

@@ -5,7 +5,7 @@
 - **Taken**: `local_before_web`: the lookup, `make archive-find`, is the first step of a research pass, named in the page-session rules, the
   research index and the reading agents' contracts. The GM's ruling.
 - **Reopens**: a ruling of the GM's.
-- **Measurements**: none of its own; what sessions then did is in the next entry.
+- **Measurements**: none of its own; what sessions then did is in the 2026-10-10 entry on web searches.
 
 ## 2026-10-02: a fetch of a held page is told of the copy (312 T40)
 
@@ -34,16 +34,20 @@
   measurement found to get a tooling fix (376 `spec.md`, FR-005 and FR-006).
 - **Taken**: no fix for web searches: `local_before_web` stays an instruction.
 - **Rejected**: a guard on web searches: the measurement found no gap for one to close.
-- **Reopens**: web searches made with no local search first.
+- **Reopens**: in the span of the last 50 landed tasks, the sessions and agents that searched the web for research with no local search
+  first, each taken as a task of its own, come to more than a tenth of those tasks (a GUESS; the share is an upper bound).
 - **Measurements**: 376 `research.md` R2, over the calls made since the archive landed on 2026-10-02: all 23 main sessions that had
   searched the web had looked locally before their first web call, and 618 of the 625 agents that went to the web started from a bundle.
   None of 227 searches (207 by agents, 20 by main sessions) matched a record question's heading.
 
 ## 2026-10-10: an agent's own first fetch of a held page (376 T07)
 
-- **Weighed**: the 14 held pages that ad-hoc agents fetched for themselves, which the change to the scripts does not reach (376 plan D6).
+- **Weighed**: the 14 held pages that ad-hoc agents fetched for themselves, which the change to the scripts does not reach (376 plan D6);
+  how to reach those agents: by each agent's instructions, or by a refusal on the fetch.
 - **Taken**: `held_page_read_first`, with `second_fetch_live` for an actor that needs the live page and `each_actor_first` to tell the actors
-  apart. The GM asked in 376 `request.md` that existing findings be searched before new research.
+  apart. The GM asked in 376 `request.md` that existing findings be searched before new research. The reason is in `why.md`,
+  at `held_page_read_first`, as is the reason for its limit to pages with readable text; the guard's first version (80d893b8fc) drew
+  that limit, though the old `decision.md` did not state it.
 - **Reopens**: the trigger of `ident.json`.
 - **Measurements**: 376 `research.md` R2, over the calls made since the archive landed on 2026-10-02: 946 of agents' 1,213 web fetches
   were of held pages, and 572 of those were PDFs read through a summary. Since the guard, a run over the transcripts still kept, 2026-12-22:
@@ -78,3 +82,10 @@
 - **Taken**: `held_fetch_told` counts as held a row that names a capture or a downloaded copy, never one that says unreachable.
 - **Reopens**: another kind of row that holds no copy.
 - **Measurements**: none of its own.
+
+## Where the code and the text disagreed at the close-out (502 T61, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `best_of` in `judge.rs` (511 T01): decided: "a quotation confirmed there but never sunk".
+- **Taken**: the text stands, decided before the conversion ("a quotation confirmed there but never sunk"), and the code is to follow, filed as 511 T01.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a sound quotation whose words the archive's extraction split is reported NOT-ON-PAGE and then NOT-READABLE, which quote-check takes as given.
+- **Reopens**: quotations missing from a live first link and from an archived second link are checked by hand and prove, nearly every time, to be on neither page (511 T01).

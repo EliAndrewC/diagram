@@ -23,7 +23,12 @@ fn the_delta_form_refuses_what_the_delta_names_and_leaves_the_rest_to_the_landin
     );
     commit(&root);
     based(&root);
+    // every ask for the untracked files answered from one scan (502 T21), the whole check's too
+    let _ = l7r_base::untracked::scans();
     let clean = run(&root, &["--delta"]);
+    assert_eq!(l7r_base::untracked::scans(), 1);
+    let _ = run(&root, &[]);
+    assert_eq!(l7r_base::untracked::scans(), 1);
     assert_eq!(
         (clean.code, clean.stdout.as_str()),
         (0, "check-process-idents: no problem in the delta's 0 file(s); 1 elsewhere, the landing's\n"),

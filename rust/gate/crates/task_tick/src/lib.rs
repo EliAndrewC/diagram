@@ -1,4 +1,4 @@
-// The tick, the starts and the wording-only check (497 T92): see `Cargo.toml`.
+// The tick, the starts and the wording-only check: see `Cargo.toml`.
 
 pub mod closing_split;
 pub mod own_split;

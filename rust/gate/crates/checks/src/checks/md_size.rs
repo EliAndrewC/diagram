@@ -122,18 +122,7 @@ fn touched(root: &Path, base: &str) -> Vec<(String, Option<String>)> {
             out.push((first, None));
         }
     }
-    let new = git_z(
-        root,
-        &[
-            "ls-files",
-            "--others",
-            "--exclude-standard",
-            "-z",
-            "--",
-            "*.md",
-        ],
-    )
-    .unwrap_or_default();
+    let new = l7r_base::untracked::under(root, &["*.md"]);
     out.extend(new.into_iter().map(|n| (n, None)));
     out.retain(|(n, _)| root.join(n).is_file());
     out

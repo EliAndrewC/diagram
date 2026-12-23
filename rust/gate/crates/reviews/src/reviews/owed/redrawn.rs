@@ -690,11 +690,10 @@ pub(super) fn delta_paths(root: &Path, base: &str) -> BTreeSet<String> {
     } else {
         git(root, &["diff", "--name-only", base]).unwrap_or_default()
     };
-    let untracked = git(root, &["ls-files", "--others", "--exclude-standard"]).unwrap_or_default();
     diff.lines()
-        .chain(untracked.lines())
         .filter(|p| !p.is_empty())
         .map(str::to_owned)
+        .chain(l7r_base::untracked::under(root, &[]))
         .collect()
 }
 
@@ -713,19 +712,14 @@ fn sides_of(
     paths: &[&str],
     holds: &dyn Fn(&str) -> bool,
 ) -> (Files, Files) {
-    let mut args = vec![
-        "ls-files",
-        "--cached",
-        "--others",
-        "--exclude-standard",
-        "--",
-    ];
-    args.extend(paths);
-    let now: Files = git(root, &args)
+    let now: Files = l7r_base::untracked::with_tracked(root, paths)
         .unwrap_or_default()
-        .lines()
+        .into_iter()
         .filter(|p| holds(p))
-        .filter_map(|p| Some((p.to_owned(), std::fs::read_to_string(root.join(p)).ok()?)))
+        .filter_map(|p| {
+            let text = std::fs::read_to_string(root.join(&p)).ok()?;
+            Some((p, text))
+        })
         .collect();
     let mut args = vec!["ls-tree", "-r", "--name-only", base, "--"];
     args.extend(paths);

@@ -58,6 +58,7 @@ Q4
 
 Q1
 - Penghu, 1760s (澎湖紀略 3): 472 licensed small boats and 13 coves; "36 a cove" is arithmetic. A Ming county's six stations of 170 men (談氏筆乘) are men held to a duty. The Yangzi's hundred boats a creek is an adviser's round estimate. Dazuo's 500 boats is a gazetteer at second hand.
+- Hagi's north coast, about 1842, found by #42's second pass (`a2-living-1-who-farmed-and-what-the-ports-earned.md`, S1, and `a2-living-4`'s last lines): houses by trade in five places, read on the images; 65, 52, 65, 31 and 6 percent of hearths fished (sums), five places and no province; Kayoi's 248 hearths and 1,054 people and Senzaki's 505 and 2,091, and their boats (154 fishing, 21 net, 6 whale; 117 fishing), are machine text. NDL 2577662 to 2577665, keys `nagato-fudoki-ndl-<pid>`, **shared with queue A**.
 - Funakata, Awa, 1808 (946016 koma 77): 245 houses, 63 fishing boats, 33 fast boats. Suganoura on Lake Biwa, 1335 (NDL 1218211 koma 476): 72 houses, 5 entered as fishermen's; a historian's reading, a lake. Hiroshima's count of 1917 is after 1868.
 
 Q2

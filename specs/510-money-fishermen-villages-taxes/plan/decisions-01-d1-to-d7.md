@@ -22,12 +22,15 @@ Four new money questions, `subject=money` first, Japan then China.
 
 - **New in the passes** (leads): the Hagi domain's village survey of about 1842, with a man's, a boat's and a village's silver from fish
   beside other work and a farming village's; a rule of hands' pay in good and bad years, Awa 1726; seasons at seven shores; a net group's
-  debt, 1849; cloth woven by the women of fishing villages; divers' dues at Shima.
+  debt, 1849; cloth woven by the women of fishing villages; divers' dues at Shima; and from the
+  second pass houses by trade and the ports' gross on Hagi's north coast, China's catch shares at Swatow in 1883, the lord's price of an
+  abalone, two Shima villages' years in the 1680s, a merchant's loans in Hokkaido.
 - **Tested first**: gross silver for fish beside a boat's after costs; the domain's paper silver beside true silver; the ratio of fishing to
   farming, which rests on one farming village and on grain valued as rice, and is this project's arithmetic; a rule's classes of years
-  written as takings met; a due on divers written as earnings; every passage read by machine only.
+  written as takings met; a due on divers, or the price of a shell, written as earnings; five places' share of farming
+  fishers written as a province's; boats that "came to an end" written as lost at sea; every passage read by machine only.
 - **The passes' SILENTs stand unless S1 finds the source**, all provisional (D1): days at sea; the share of fishing households that also
-  farmed; boats or men lost per hundred; what was done for a widow or a lost boat; a diver's earnings; a household's year in China;
+  farmed outside Hagi; boats or men lost per hundred; what was done in Japan for a widow or a lost boat; a diver's earnings; a household's year in China;
   everything before 1600.
 - **Canon**: the issue's lines; the setting has none on a fisherman's income.
 - **Named by file**: scenario 5's list, with 0425 and 0411 to 0413, which are not landed (D6).
@@ -58,10 +61,15 @@ tagged `subject=comparative,money`, for the continuation (FR-011). Where nothing
 Four new money questions, Q1 on Japan alone and Q2 on China alone; and a fifth, comparative, on European fish tithes, tagged
 `subject=comparative,money`, for the continuation (FR-011), under D3's condition.
 
+- **New in the passes** (leads): shares of the catch laid down from a hundredth to a fifth, by domain; two Choshu shores where dues stand
+  beside a catch, about 1841; a Kii village's whole bill, 1781; Wakasa's dues of 1332 and 1513; China's fish-tax quotas, Lingao's charge on a
+  closed sea, Taiwan's rates by gear and its brokers' terms; wholesalers' commissions and the third held back at Esaki; orders against
+  selling round the market.
 - **By reference**: Izu's third of what was left after costs, 1750 (0425); boat taxes, China's fishing boats among them (0398); Uwajima's one
   in five on dried sardines (0413); Osaka's fish wholesalers' commission (0352) and their guilds' dues (0405).
 - **Tested first**: a rate laid down written as a burden borne; a due on a village written as a household's; a share of the gross beside a
-  share of what was left; a burden worked from two sources; a commission before rebates beside one after; a ban on selling outside the
+  share of what was left; a burden worked from two sources; a commission before rebates beside one after; repayment of an advance written as commission;
+  Taiwan's surveys of 1896-98 written as Qing custom; a ban on selling outside the
   market written as a measure of it; every passage read by machine only.
 - **The passes' SILENTs stand unless S3 finds the source**, all provisional (D1): the brief lists them.
 - **Canon**: the issue's lines, and the setting's own that acceptance scenario 4 quotes, for Q1 to Q4.
