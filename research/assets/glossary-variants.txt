@@ -353,6 +353,7 @@ bettō	bettō
 bettō-ji	bettō
 betula	Betula
 betweenness centrality	betweenness centrality
+beyond the passes	beyond the passes
 bezaisen	bezaisen
 biao	biao
 biao cloth	biao
@@ -5379,6 +5380,8 @@ sill	sill
 silla	Silla
 sillok	sillok
 sills	sill
+silver agent	silver agent
+silver agents	silver agent
 silver carp	silver carp
 silver note	silver note
 silver notes	silver note

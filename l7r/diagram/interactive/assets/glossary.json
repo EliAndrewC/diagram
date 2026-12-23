@@ -24909,5 +24909,18 @@
    "officers of the guards",
    "officer of the guards"
   ]
+ },
+ "silver agent": {
+  "def": "A merchant house that handled a domain's silver for it. In Edo-period Osaka the great money changers, who lent to the domains, became their silver agents.",
+  "variants": [
+   "silver agent",
+   "silver agents"
+  ]
+ },
+ "beyond the passes": {
+  "def": "Out past the fortified mountain passes of China's northern frontier: in Ming law, where some offenders were sent to serve as soldiers.",
+  "variants": [
+   "beyond the passes"
+  ]
  }
 }
