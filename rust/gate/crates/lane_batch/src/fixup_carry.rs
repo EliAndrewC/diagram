@@ -1,38 +1,33 @@
-// AN ENDED BATCH'S FIX-UP CARRIED ONTO `staging` (464 T69 (4); the GM 2026-11-29: "Are your process mistakes still things you need
-// to remember not to do ... If not that should be a task"). A batch's fix-up commit lives only at `refs/l7r/batch/<id>`, which
-// `make lane-end` deletes - so on 2026-11-29 the fix-ups of lane-22 (r45), lane-23 (r46) and lane-24 (r47) were each carried onto
-// `staging` or `develop` BY HAND, and the next snapshot batch met the same reds without them until they were. Now the verb carries it.
+// An ended batch's fix-up carried onto `staging`. The commit of a batch's fix-up stands only at `refs/l7r/batch/<id>`, which the
+// batch's end deletes. Carried nowhere, it would be lost, and the next snapshot batch would meet the same reds without it.
 //
-// The fix-up ([`crate::run::fixup::of_ended`]) is read before the ref goes: the commit that arrived, its repair, and whether a run
-// of the batch dropped it. At `hand-in-base` `staged` its DELTA ALONE (the commit against its parent, the batch as carried - never
-// the batch's own changes, which `staging` already holds as hand-ins) is merged onto `staging`'s tip in git's object store
-// (`git merge-tree --write-tree --merge-base=<fix>^`, no work tree touched, so neither the clone's checkout nor the lane's tree
-// moves), committed there as one commit whose parent is the tip, and `staging` moved by the swap (`branches::advance`, the one
-// function that moves it), a lost swap done again on the tip that stands at most [`TRIES`] times. The correctness tier then promotes
-// it with the hand-ins, so develop's next snapshot batch holds it.
+// The fix-up ([`of_ended`]) is read before the ref goes: the commit that arrived, its repair, and whether a run of the batch
+// dropped it. Where `hand-in-base` is `staged`, its delta alone is merged onto `staging`'s tip: the commit against its parent, the
+// batch as carried, never the batch's own changes, which `staging` already holds as hand-ins. The merge is made in git's object
+// store ([`onto`]), so no work tree moves, neither the clone's checkout nor the lane's. It is committed as one commit whose parent
+// is the tip, and `staging` is moved there by the swap (`branches::advance`, the one function that moves it); a lost swap is made
+// again on the new tip, at most [`TRIES`] times. The correctness tier then promotes the commit with the hand-ins, so `develop`'s
+// next snapshot holds it.
 //
-// NOT CARRIED, the batch ended all the same (the round arbiter's ruling is carried out either way) and the commit KEPT at
-// `refs/l7r/fixup-ended/<id>` ([`KEPT`]) and named in the `owed` line with why: a fix-up a run dropped (its own red, or a carry
-// of it that stopped - carrying it would bring that back), a setting other than `staged` (no `staging` to carry onto), no
-// `staging`, a merge that stops in conflict (its paths named), or past the tries. A conflict in a feature's `tasks.md` is no stop
-// (468 T174: lane-172's r229 and lane-174's r231 were each kept for a hand carry on one): it is two sides adding, ticking or
-// archiving task lines, merged as their union by the hand-in's own rules (`l7r_gate_land_carry::tasks_union`) - only a tasks.md
-// those rules leave to a hand (two edits of one box) stops, named with why. A carry onto `staging` that was TRIED and stopped is
-// no hand step since 477 T29 ([`kept_or_filed`]): its delta filed as an integrate repair, `why` `ended`, for a builder. A decision: the easier route, no done line
-// written - the commit reaches `staging` as `make file-staged`'s filings do, so no landing ticks the batch's tasks for it.
+// Every end of a batch carries it: `make lane-end` on the round arbiter's ruling ([`carried`]), and the runner's own ([`at_end`]).
+// The runner's does so only where `origin/main` lacks the delta ([`held`]), since a fix-up that the batch's own push landed is
+// there already. Main can also take the batch's changes by another route, one that never brings the fix-up. Holding the batch open
+// would then wait for nothing, so it is carried.
 //
-// EVERY BATCH'S END, NOT ONLY THE VERB'S (464 T175, [`at_end`]): lane-45's fix-up r84 (e0c5c5af22) arrived on its ref, the
-// session's direct route carried `develop` - which never held it - to main, and the batch ended with every change on main (the
-// snapshot run's ALREADY ON MAIN, 464 T77), its ref deleted: the fix-up reached neither `staging` nor main, and its two lint errors
-// charged 464 T169/T170 at lane-47. So the runner's end of a batch (`fixup::ended`) carries the fix-up the same way, wherever
-// `origin/main` lacks its delta ([`held`]: the delta merged onto main changes nothing) - a fix-up the batch's own push landed is held
-// there and said nothing of; one whose batch landed nothing having ejected a change is carried but for the ejected changes' files
-// and kept whole for that change's repair (468 T123, [`outside_carry`]), one whose batch landed nothing and ejected nothing carried
-// (468 T122). 465 T19 kept the first whole (lane-54's r94 had been kept nowhere), for it "may fix an ejected change `staging` no
-// longer holds"; RESTATED (`docs/process/feature-work/part-2.md`): only its hunks in that change's files can - the rest mends what `staging` still holds,
-// and lane-124's r175, kept whole, cost a hand carry that conflicted in 5 files. A DECISION: carry, not hold the batch open (the task line's
-// other route) - holding waits on a fix-up whose changes main already took by a route that will never bring it, where the carry
-// is the road `make lane-end` already runs.
+// The batch ends whether or not its fix-up can be carried. One that `staging` already holds needs no carry, and is kept only where
+// a repair may read it. One that main lacks only in the ejected changes' files, or that mends nothing else, is kept for their
+// repair, and no carry is owed. Any other that is not carried is kept at `refs/l7r/fixup-ended/<id>` ([`KEPT`]) and named in the
+// `owed` line with the reason: a run of the batch dropped it, for a red of its own or a carry of it that stopped, and carrying it
+// would bring that back; the setting is not `staged`; there is no `staging`; the merge stops in conflict, its paths named; the
+// merged tree does not compile; or the swaps were all lost. Where a carry was tried and stopped, its delta is also filed as an
+// integrate repair for a builder ([`kept_or_filed`]).
+//
+// A conflict in a feature's `tasks.md` does not by itself stop a carry. It is two sides adding, ticking or archiving task lines, so
+// it is merged as their union by the hand-in's own rules (`l7r_gate_land_carry::tasks_union`). Only one that those rules leave to a
+// hand (two edits of one box) stops, named with why.
+//
+// No `done` line is written for the commit carried. It reaches `staging` as `make file-staged`'s filings do, so nothing reads it as
+// a hand-in of the batch's tasks.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -44,8 +39,8 @@ use crate::run::fixup::{of_ended, Ended};
 
 // Where a fix-up not carried is kept, the batch's id after it.
 pub const KEPT: &str = "refs/l7r/fixup-ended/";
-// The swaps tried before the carry gives up (a GUESS knob, as `HAND_IN_TRIES`: a swap is lost only to a hand-in in one commit's
-// span).
+// The swaps tried before the carry gives up (a GUESS knob, as `HAND_IN_TRIES`: a swap is lost only to a hand-in that moves
+// `staging` while one commit is made).
 const TRIES: usize = 3;
 
 // `git -C dir args`: the exit code and stdout.
@@ -100,9 +95,9 @@ fn ejected_files(clone: &Path, lines: &[serde_json::Value]) -> BTreeSet<String> 
         .collect()
 }
 
-// Whether `rev` holds the fix-up `commit`'s delta outside `files` (468 T111): merged onto `rev` against the commit's parent, a
-// conflict or not, the result differs from `rev` only in some of `files` - those paths, or None where it differs elsewhere or
-// nowhere (where [`held`] reads it held whole).
+// Whether `rev` holds the fix-up `commit`'s delta outside `files`: merged onto `rev` against the commit's parent, in conflict or
+// not, the result differs from `rev` only in some of `files`. Returns those paths, or None where it differs elsewhere, or nowhere
+// (which [`held`] reads as held whole).
 fn held_outside(
     clone: &Path,
     rev: &str,
@@ -132,13 +127,9 @@ fn only_in((rc, diff): (Option<i32>, String), files: &BTreeSet<String>) -> Optio
     (rc == Some(0) && !paths.is_empty() && paths.iter().all(|p| files.contains(p))).then_some(paths)
 }
 
-// THE RUNNER'S END OF BATCH `id` (the module's doc, 464 T175), its `lines` read before its ref is deleted: where `origin/main`
-// lacks its fix-up's delta, the fix-up carried or kept as [`carried`] does - the words of the `owed` line to write, "" where no
-// fix-up arrived or main holds it. A batch that landed nothing having ejected a change (every change ejected, an ejection whose
-// revert on the candidate cannot be made) carries its fix-up's hunks outside the ejected changes' files and KEEPS the commit whole,
-// saying so (465 T19 kept it whole and carried nothing - lane-54's r94 had been kept nowhere, so lane-55 met the same lint reds -
-// restated by 468 T123: only the hunks in the ejected files may mend a change `staging` no longer holds); one that landed nothing
-// and ejected nothing (a hold, a stop) carries it (468 T122); one a run dropped is kept.
+// The runner's end of batch `id`, its `lines` read before its ref is deleted. Where `origin/main` lacks its fix-up's delta, the
+// fix-up goes down the [`road`] that the batch's end gives it. Returns the words of the `owed` line to write, "" where no fix-up
+// arrived or main holds it.
 pub(crate) fn at_end(common: &Path, lines: &[serde_json::Value], id: &str) -> String {
     let Some(fix) = of_ended(common, lines, id) else {
         return String::new();
@@ -171,8 +162,8 @@ pub(crate) fn at_end(common: &Path, lines: &[serde_json::Value], id: &str) -> St
     format!("lane: batch {id} ended{words}")
 }
 
-// The fix-up `fix` of batch `id` (its `lines`) taken down `road`, `on` reading whether `staging` holds it (asked but for a
-// [`Road::Mend`]): the words the `owed` line adds.
+// The fix-up `fix` of batch `id` (its `lines`) taken down `road`: the words the `owed` line adds. `on` reads whether `staging`
+// holds it already; it is not asked for a [`Road::Mend`], which owes no carry either way.
 fn taken(
     common: &Path,
     at: &At,
@@ -203,8 +194,9 @@ fn taken(
     }
 }
 
-// THE FIX-UP `staging` HOLDS ALREADY (497 T48), merged there by its own hand-in: nothing to carry - [`put`] would lay an empty commit
-// - so its words alone where it is `on` `staging`, the commit kept for the batch `keeps` names where another repair may read it.
+// The words for a fix-up that `staging` holds already (`on`), merged there by its own hand-in; None where it does not. There is
+// nothing to carry, and [`put`] would lay an empty commit. The commit is still kept for the batch that `keeps` names, where another
+// repair may read it.
 fn standing(at: &At, fix: &Ended, keeps: Option<&str>, on: bool) -> Option<String> {
     on.then(|| {
         let kept = keeps.map_or_else(String::new, |id| {
@@ -220,21 +212,21 @@ fn standing(at: &At, fix: &Ended, keeps: Option<&str>, on: bool) -> Option<Strin
     })
 }
 
-// WHERE AN ENDED FIX-UP IS TAKEN (491 T17, plan D1): its tree `clone`, and `keep`, the actor keeping a ref at a commit - [`keeper`] in
-// use, a test's record of the refs on values - so the words and the refs kept are decided with no git.
+// Where an ended fix-up is taken: its tree `clone`, and `keep`, which keeps a ref at a commit. `keep` is [`keeper`] in use and a
+// test's record of the refs, so that the words and the refs kept are decided without git.
 struct At<'a> {
     clone: &'a Path,
     keep: &'a dyn Fn(&str, &str),
 }
 
-// The actor keeping ref `name` at `commit` in `clone`: `git update-ref`, its failure unsaid as before.
+// Keeps ref `name` at `commit` in `clone` with `git update-ref`; a failure of it is not said.
 fn keeper(clone: &Path) -> impl Fn(&str, &str) + '_ {
     move |name, commit| {
         let _ = git(clone, &["update-ref", name, commit]);
     }
 }
 
-// Whether `staging` holds the fix-up `fix` (497 T48): its commit an ancestor of `staging`.
+// Whether `staging` holds the fix-up `fix`: its commit is an ancestor of `staging`.
 fn on_staging(clone: &Path, fix: &Ended) -> bool {
     let args = ["merge-base", "--is-ancestor", fix.commit.as_str(), STAGING];
     git(clone, &args).0 == Some(0)
@@ -253,8 +245,8 @@ enum Road {
     Carry(&'static str),
 }
 
-// THE ROAD, by whether the batch `landed` a change, a run `dropped` the fix-up, it `ejected` a change, and the ejected files' `mend` main
-// lacks, read only for a batch that landed.
+// The road, by whether the batch `landed` a change, whether a run `dropped` the fix-up, and whether the batch `ejected` a change.
+// `mend` gives the ejected files whose mend is all that main lacks, and is read only for a batch that landed.
 fn road(
     landed: bool,
     dropped: bool,
@@ -262,19 +254,20 @@ fn road(
     mend: impl FnOnce() -> Option<Vec<String>>,
 ) -> Road {
     match (landed, dropped, ejected) {
-        // LANDED NOTHING (465 T19, lane-54's r94): a fix-up a run dropped is kept, never carried (carrying it would bring its red back)
+        // landed nothing: a fix-up that a run dropped is kept and never carried, since carrying it would bring its red back
         (false, true, _) => Road::Dropped,
-        // EJECTED A CHANGE (468 T123, lane-124's r175 kept whole for a hand carry that conflicted in 5 files): every hunk outside the
-        // ejected changes' files carried, the commit kept whole for the ejected change's repair to read its mend
+        // ejected a change: only the hunks in that change's files can be a mend of it. The rest mends what `staging` still holds,
+        // so it is carried, and the commit is kept whole for the change's repair to read
         (false, false, true) => Road::Outside,
-        // EJECTED NOTHING (468 T122: a hold's cut red only in what its fix-up fixed, 468 T119): every change left on `staging`, so it
-        // is carried, kept only where the carry cannot be made
+        // ejected nothing, as at a hold or a stop: every change is still on `staging`, so the fix-up is carried, and kept only
+        // where the carry cannot be made
         (false, false, false) => Road::Carry(
             "by the lane's runner having landed nothing and ejected nothing (468 T122)",
         ),
-        // HELD BUT FOR THE EJECTED CHANGES' FILES (468 T111, lane-124's r175): a fix-up re-picked onto a candidate rebuilt without an
-        // ejected change (468 T110) lands all but its mend of that change's files, so main lacks only that part - a carry would stop
-        // in conflict on those files as the merge onto main does, so none is owed: kept, for the ejected change's repair to read
+        // a batch that landed. Where its fix-up was taken again without an ejected change, main lacks only the mend of that
+        // change's files. A carry would stop in conflict on those files, so none is owed, and the commit is kept for the change's
+        // repair to read. Otherwise main lacks the fix-up, because the changes landed by another route or because a run dropped it:
+        // it goes to the carry, which keeps a dropped one ([`to_staging`])
         (true, ..) => mend().map_or(
             Road::Carry("by the lane's runner with its fix-up not on origin/main (its changes there by another route, 464 T175)"),
             Road::Mend,
@@ -312,8 +305,8 @@ pub fn carried(common: &Path, lines: &[serde_json::Value], id: &str, trigger: &s
     carry(common, &at, &fix, id, &how)
 }
 
-// The tree the carry runs in: the layout resolver's carry tree (463 T049), the coordinator's - the registry's entry, never the
-// main checkout holding `common`.
+// The tree the carry runs in: the carry tree that the layout resolver names, which is the coordinator's and never the main checkout
+// that holds `common`.
 fn tree_of(common: &Path) -> std::path::PathBuf {
     l7r_base::layout::Layout::from_common(common).carry_tree()
 }
@@ -351,17 +344,18 @@ fn to_staging(
     put(clone, fix, delta, hunks, id, how, &|| ()).map_err(|why| (why, true))
 }
 
-// Where a stopped carry's delta is kept for its repair's handout to pick, the batch's id after it (477 T29): its own ref, beside
-// [`KEPT`]'s whole commit, so a delta made in the object store alone ([`scratch::outside`]) is not pruned before its builder takes it.
+// Where a stopped carry's delta is kept for its repair's handout to pick, the batch's id after it. It has a ref of its own beside
+// [`KEPT`]'s whole commit, because a delta made in the object store alone ([`scratch::outside`]) could be pruned before its builder
+// takes it.
 pub const CARRY: &str = "refs/l7r/fixup-carry/";
 
-// The fix-up `fix` of batch `id` not carried for `why`: kept, and where a carry onto `staging` was `tried` and stopped (a conflict,
-// a red compile, a lost swap, git's own failure), its `delta` FILED as one integrate repair, `why` `ended` (477 T29), kept at
-// [`CARRY`] for the handout to pick onto `staging` with its conflict left for the builder - `make builder-next` offers it, held under
-// `main` as a red merge's entry is. The words the `owed` line adds. WHY: lane-253's r298 (2026-12-07 00:05:26Z) was kept with "carry
-// it onto staging by hand", a cherry-pick the coordinator's guard refuses, so it cost a `[blocking]` task and a builder (477 T28).
-// A DECISION: filed, not started by the runner (the coordinator's brief said filing it as integrate repairs are filed is one
-// shape): the queue offers it to the next free builder; an entry the filing cannot write keeps the hand words, with why.
+// The fix-up `fix` of batch `id`, not carried for `why`, is kept. Where a carry onto `staging` was `tried` and stopped (a conflict,
+// a red compile, a lost swap, git's own failure), its `delta` is also filed as one integrate repair, `why` `ended`, and kept at
+// [`CARRY`] for the handout to pick onto `staging`, any conflict left for the builder. The session cannot carry it by hand itself:
+// that is a cherry-pick, which its guard refuses. `make builder-next` offers the repair to the next free builder, held under `main`
+// as a red merge's entry is.
+//
+// Returns the words the `owed` line adds. Where the entry cannot be written, they keep the hand step and say why.
 fn kept_or_filed(
     common: &Path,
     at: &At,
@@ -381,7 +375,7 @@ fn kept_or_filed(
     let (head, _) = kept.split_once(HAND).unwrap_or((&kept, ""));
     match crate::repairs::file(common, &now, &entry) {
         Ok(r) => {
-            // 477 T127 (lane-280's r331): the fix-up's own entry answered by this filing, its done refs parked
+            // the fix-up's own entry is answered by this filing, which carries its commit now, and its done refs are parked
             let moot = crate::moot::filed(common, &fix.repair, id, &r, &now)
                 .then(|| format!("; its fix-up {} answered moot by that filing", fix.repair))
                 .unwrap_or_default();
@@ -422,9 +416,10 @@ fn keep(at: &At, fix: &Ended, id: &str, why: &str) -> String {
     )
 }
 
-// A batch that landed nothing having ejected a change (468 T123; 465 T19's keep restated): the fix-up `fix`'s hunks outside the
-// ejected changes' `files` carried onto `staging` (a path in conflict taken hunk by hunk, `staging`'s side where the two conflict),
-// the commit kept whole at [`KEPT`] for the ejected change's repair to read its mend: the words the `owed` line adds.
+// For a batch that landed nothing and ejected a change: the fix-up `fix`'s hunks outside the ejected changes' `files` are carried
+// onto `staging` (a path in conflict taken hunk by hunk, `staging`'s side where the two conflict), and the commit is kept whole at
+// [`KEPT`] for the ejected change's repair to read its mend. A fix-up that touches none of those files is carried whole, and kept
+// only where the carry stops. Returns the words the `owed` line adds.
 fn outside_carry(
     common: &Path,
     at: &At,
@@ -454,7 +449,8 @@ fn outside_carry(
     })
 }
 
-// [`outside_carry`] on the `mend` read, the fix-up's changed files among the ejected ones, `outside` making its delta but for them.
+// [`outside_carry`] on `mend`, the fix-up's changed files that are among the ejected ones. `outside` makes the delta without them,
+// None where nothing is left of it.
 fn outside_carry_on(
     common: &Path,
     at: &At,

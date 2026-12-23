@@ -1,8 +1,7 @@
-// 468 T174: a fix-up carry onto `staging` meeting a conflict in a feature's `tasks.md` takes the union, never a stop - lane-174's
-// r231 (64585bd5df) edited 468 T165's open box where `staging` had archived it (the tick, `make land`), and lane-172's r229
-// (5405ca032a) edited 470 T122's where `staging` had filed others beside it: each kept at `refs/l7r/fixup-ended/` for a hand carry.
-// Here (491 T17) the conflicts' decider on outcomes as given; the union's own rules are `land_carry`'s tests, and a union carried
-// against a repository is [`super::e2e`]'s.
+// A carry onto `staging` that meets a conflict in a feature's `tasks.md` takes the union and does not stop, since the two sides
+// often edit neighboring boxes: one archives a box where the other edits it, or files others beside it. These tests run the
+// conflicts' decider on outcomes as given. The union's own rules are tested in `land_carry`, and a union carried against a
+// repository in [`super::e2e`].
 
 use crate::run::snapshot_base::hunks::Taken;
 
@@ -42,7 +41,8 @@ fn after(then: Vec<Outcome>) -> Vec<Outcome> {
     read().into_iter().chain(then).collect()
 }
 
-// r231's case: the union of a tasks.md's three sides is staged and the index written - no path taken hunk by hunk, so no compile check.
+// The union of a tasks.md's three sides is staged and the index written. No path is taken hunk by hunk, so no compile check is
+// owed.
 #[test]
 fn a_tasks_md_conflict_is_carried_as_the_union() {
     let stops = three(TASKS);
@@ -87,8 +87,8 @@ fn a_tasks_md_one_side_deleted_stops() {
     assert_eq!(next(&c, &read()), Step::End(Err(TASKS.to_owned())));
 }
 
-// 468 T177 (f242): with `hunks` (an ejected change's partial carry), a tasks.md the union cannot settle is taken hunk by hunk as
-// before 468 T174, never a stop - its text staged with `staging`'s mode - and a tasks.md `staging` deleted stays absent.
+// With `hunks` (an ejected change's partial carry), a tasks.md that the union cannot settle is taken hunk by hunk and never stops
+// the carry, its text staged with `staging`'s mode; a tasks.md that `staging` deleted stays absent.
 #[test]
 fn with_hunks_a_tasks_md_the_union_cannot_settle_is_taken_hunk_by_hunk() {
     let stops = three(TASKS);

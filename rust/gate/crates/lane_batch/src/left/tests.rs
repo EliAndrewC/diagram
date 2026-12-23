@@ -1,6 +1,5 @@
-// 477 T485: the changes of a batch still to run leave out those a hold-out took off its candidate - lane-446's attempt 3 ran its 10
-// changes on a fix-up ref holding 3, the 7 its attempt 1 held out with 83e1cadc4a (`built_on`) named in its `set`, so their ticks
-// were refused and ejected (r492-r498).
+// The changes of a batch still to run leave out those that a hold-out took off its candidate. Run again on a candidate that does
+// not hold them, they would be refused and ejected.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -45,7 +44,7 @@ fn a_change_held_out_as_built_on_an_ejected_one_is_not_run_again() {
                 "eject",
                 json!({"batch": "lane-446", "change": E83E1, "repair": "r490", "why": "revert"}),
             ),
-            // a commit no change of the batch names (a merge's own) is in `built_on` too, as lane-446's 6b105b3c39 was
+            // `built_on` also names a commit that is no change of the batch, such as a merge's own
             (
                 "held-out",
                 json!({"batch": "lane-446", "held": [E83E1], "built_on": [C7F6, D58DC, "6b105b3c39b125ba6bc8bf158ae75b787ba4a9e3"], "picked": [], "candidate": "ab"}),
@@ -99,8 +98,8 @@ fn a_change_already_on_main_is_not_run_again() {
     assert_eq!(remaining(&b, &on_main), [E906]);
 }
 
-// 461 T15: a runner killed after a repair entry was filed and before all its `eject` lines were written - only a change an `eject`
-// line names is the entry's, so the other runs again.
+// A runner killed after a repair entry was filed and before all its `eject` lines were written: only a change that an `eject` line
+// names is the entry's, so the other runs again.
 #[test]
 fn a_change_whose_eject_line_a_killed_runner_never_wrote_is_run_again() {
     let dir = l7r_base::tempdir::TempDir::new("lane-left-entry-kill");

@@ -305,6 +305,9 @@
       ],
       "T99": [
         "tasks-done/030-T99-T99.md"
+      ],
+      "T82": [
+        "tasks-done/031-T82-T82.md"
       ]
     }
   },
@@ -338,7 +341,8 @@
       "tasks-done/027-T76-T76.md",
       "tasks-done/028-T81-T81.md",
       "tasks-done/029-T89-T89.md",
-      "tasks-done/030-T99-T99.md"
+      "tasks-done/030-T99-T99.md",
+      "tasks-done/031-T82-T82.md"
     ]
   },
   "bound": 20000

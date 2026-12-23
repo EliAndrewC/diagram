@@ -68,3 +68,9 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T91 [kind: local/tooling] hook_guards in rust/gate/crates/core/src/measure/tool_inventory.rs finds no guard: its pattern scripts/hooks/<name>-hooks.sh matches 0 of the 12 hook commands in .claude/settings.json, all scripts/hooks/l7r-hook, so check tool-signals looks at no guard for a record of its runs and make tool-yield lists none from the wiring (read from the code, neither command run)
       research: rendering
+- [ ] T83 [bugfix] [kind: local/tooling] make lane-eject's reply says the runner 'reverts it on staging and the candidate' (asked() in rust/gate/crates/lane_batch/src/eject_ask.rs), but the runner holds the change out of the candidate and reverts nothing (rust/gate/crates/lane_snapshot/src/run/snapshot/asked.rs, red.rs): correct the reply and its test. Found by reading in 505 T82
+      research: rendering
+- [ ] T87 [bugfix] [kind: local/tooling] keeper() in rust/gate/crates/lane_batch/src/fixup_carry.rs drops a failure of git update-ref, while the owed line says the fix-up's commit is kept at refs/l7r/fixup-ended/<id>; the batch's ref is then deleted, so the commit could be lost unsaid: say the failure, or state why it is safe to ignore. Found by reading in 505 T82, not seen happen
+      research: rendering
+- [ ] T93 [kind: local/tooling] landed_on's comment in rust/gate/crates/lane_base/src/log.rs says a task main ticks would have its first pass refused as already ticked and be ejected, but a landing drops a ticked task and refuses nothing (rust/gate/crates/land_run/src/ticked.rs): correct the reason, and say whether reading such a hand-in as landed is still needed. Found by reading in 505 T82
+      research: rendering

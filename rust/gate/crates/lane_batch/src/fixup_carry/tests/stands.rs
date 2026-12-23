@@ -1,9 +1,6 @@
-// 468 T265: a fix-up carry onto `staging` lays no second copy of a hunk `staging` already holds at that place. Lane-224's r273
-// (e9df6482fe) appended a test to `repairs/tests/runner.rs` after its last `}`; `staging` had taken the same test from main, laid
-// before that `}` with another test and a `drop(lock);`, so git's merge saw two insertions one line apart and laid both - 7ed9cb4470
-// held the test twice (E0428), ejecting check-1352 and costing repair r275. Which hunks are held is `stands::unheld`'s, tested beside
-// it; the narrowing's git is `stands`' kept test. Here (491 T17) the carry's decider on the narrowing's outcome: the narrowed delta
-// merged, and the paths left out named in the commit.
+// A carry onto `staging` lays no second copy of a hunk that `staging` already holds. These tests run the carry's decider on the
+// narrowing's outcome: the narrowed delta is what is merged, and the paths left out are named in the commit. Which hunks are held
+// is `stands::unheld`'s to say, tested beside it, as is the narrowing's git.
 
 use super::super::onto::{next, Call, Carry, Outcome, Step};
 
@@ -18,8 +15,8 @@ fn carry() -> Carry<'static> {
     }
 }
 
-// Lane-224's shape: the delta narrowed against `staging`'s tip is what is merged onto it - never the fix-up's whole delta, whose test
-// `staging` holds at that place.
+// What is merged onto `staging`'s tip is the delta narrowed against it, never the fix-up's whole delta, whose test `staging` holds
+// at that place.
 #[test]
 fn a_hunk_staging_holds_at_that_place_is_carried_once() {
     let c = carry();
@@ -46,7 +43,7 @@ fn a_hunk_staging_holds_at_that_place_is_carried_once() {
     assert_eq!(next(&c, &done), Step::Do(commit));
 }
 
-// 468 T270: a whole test `staging` laid far from where the fix-up puts it is left out by the narrowing; the carry's commit names its
+// A whole test that `staging` laid far from where the fix-up puts it is left out by the narrowing, and the carry's commit names its
 // file.
 #[test]
 fn a_whole_item_staging_holds_far_from_that_place_is_carried_once() {
