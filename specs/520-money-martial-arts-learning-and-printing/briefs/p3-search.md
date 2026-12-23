@@ -8,8 +8,8 @@ You are a FRESH session for one queue's searches, the first of queue C. Work in 
 **What the record holds is not searched again** (read each before its pass; the figures are named so that a pass goes past them):
 - **Q1**: 0264 (paper by the sheet and ink by the *jin* in Beijing, 1736: 0.04 to 3.6 taels; no ink stick, no Japanese price), 0515, not landed on 2026-12-23 (`pages2`, feature 515: mending a brush case, 24 mon). No question prices a brush, a stick or a stone.
 - **Q2**: 0406 (a man fined for setting a seal to forged loan papers), 0364, 0382 and 0384 (a broker's "seal fee", a commission and no price of a seal), 0511, not landed ("seal money", a loan). No question prices a seal.
-- **Q3**: 0305 (what books sold for, by the leaf and set, and Bakin's own fee; nothing on the blocks). It rests on two standing sources whose cost figures it did not take: see the leads.
-- **Q4**: 0305 (the imperial copyists' 1,000 characters a day, unpaid; Mao Yi's hand copies at under 0.4 tael a volume; one fair copy of 1846, its copyist's share not told apart; no Japanese rate), 0307 (a plaint fair-copied at 100 cash a sheet; no scribe by the day in Japan), 0497, not landed on 2026-12-23 (`pages10`, feature 507: a letter written at Singapore, 3 to 6 cents). This question names them.
+- **Q3**: 0305 (what books sold for, by the leaf and set, and Bakin's own fee; nothing on the blocks). It rests on two standing sources whose cost figures it did not take: `sato-1994-bakin-junpitsuryo` and `chow-2010-mingqing-book-prices`.
+- **Q4**: 0305 (the imperial copyists' 1,000 characters a day, unpaid; Mao Yi's hand copies at no more than 0.4 tael for a copy in one volume; one fair copy of 1846, its copyist's share not told apart; no Japanese rate), 0307 (a plaint fair-copied at 100 cash a sheet; no scribe by the day in Japan), 0430 (a lawful scribe's fee for a complaint, no copying rate: 10 cash allowed in Hunan in 1741, 20 and 30 in Fujian in 1794), 0497, not landed on 2026-12-23 (`pages10`, feature 507: a letter written at Singapore, 3 to 6 cents). This question names them.
 
 The day wages: 0250, 0275 (Japan), 0288 (China); coin: 0287, 0277.
 

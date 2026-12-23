@@ -40,7 +40,7 @@ Four new questions in two write sessions, S3 (Q1, Q2) and S4 (Q3, Q4).
 Four new questions in two write sessions, S5 (Q1, Q2) and S6 (Q3, Q4).
 
 - **Held already, by file**: 0264 (paper by the sheet and ink by weight, Beijing 1736), 0305 (books sold, lent and copied), 0307 (scribes of legal
-  papers). Not landed: 0497 (`pages10`, a letter written).
+  papers), 0430 (a lawful scribe's fee for a complaint). Not landed: 0497 (`pages10`, a letter written).
 - **The nearest leads stand in the registry**: `sato-1994-bakin-junpitsuryo` and `chow-2010-mingqing-book-prices` hold what blocks and printing
   cost and were cited for sale prices alone; `shen-bang-wanshu-zaji` itemizes the supplies of examinations at Beijing in 1593.
 - **Two keys of other trees** hold Nara's scripture-copying office of the 700s (tools and copyists' pay): D5.

@@ -13,7 +13,7 @@ You are a FRESH session for the record edits of one queue. Work in this tree (`@
 **Canon beside the history** (for the HANDOFF ONLY; no fragment quotes it). The issue's: Q1 "terakoya-fee-year"; Q2 "the koku". In `/host-l7r-repo/gm-assistant/webapp/l7r/money/data/ledger.jsonl` and `estimates.jsonl` beside it, and in `/host-l7r-repo/setting/`, read only (figures in sen):
 
 - Q1: the ledger's `terakoya-fee-year` (150-560 a year); estimate E0434, a month of tea lessons, 25-75. The setting: `l7r.md` l. 222, musicians among the entertainers of the caste list; l. 5701, a garden for tea ceremonies; `budgets.md` l. 844, children's tutors in a lord's household line.
-- Q2: a koku by `conversions.json` beside the ledger; estimate E0435, a lower-grade certificate in tea or flowers, 100-500. The setting: `l7r.md` l. 7545, schools of the arts that pass their texts to one chosen heir, with no price.
+- Q2: a koku by `conversions.json` beside the ledger; estimate E0435, a lower-grade certificate in tea or flowers, 100-500. The setting: no line known. `l7r.md` l. 7545, on schools of the arts that pass their texts to one chosen heir, is that file's own note on Japan's history, never quoted as canon.
 
 Say how the history stands to each. Read each line before quoting it, and search again with a bounded `grep -nIiE`.
 
@@ -21,7 +21,7 @@ Say how the history stands to each. Read each line before quoting it, and search
 
 **What other questions hold**, by file, never repeated:
 
-- Q1: 0367 (a writing school's fees in Shinano, Edo and Osaka, and China's tutors: 2 to 20 dollars a pupil at Canton in 1833, 100 or more for a private tutor's; no Japanese household tutor's pay), 0206 (writing schools as places), 0308 (entertainers; no price of an instrument). Calligraphy at a writing school is 0367's; a calligraphy master's own pupils are this question's.
+- Q1: 0367 (a writing school's fees in Shinano, Edo and Osaka, and China's tutors: 2 to 20 dollars a pupil a year at Canton in 1833, 100 or more for a private tutor's; no Japanese household tutor's pay), 0206 (writing schools as places), 0308 (entertainers; no price of an instrument). Calligraphy at a writing school is 0367's; a calligraphy master's own pupils are this question's.
 - Q2: none. No question names a head school. A sword school's license is queue A's question (diagram#59 Q2).
 - Wages 0250, 0275, 0288; coin 0287, 0277.
 

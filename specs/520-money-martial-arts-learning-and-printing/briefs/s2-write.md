@@ -12,8 +12,8 @@ You are a FRESH session for the record edits of one queue. Work in this tree (`@
 
 **Canon beside the history** (for the HANDOFF ONLY; no fragment quotes it). The issue's: Q3 "#30's swords"; Q4 "#30's armor". In `/host-l7r-repo/gm-assistant/webapp/l7r/money/data/ledger.jsonl` and `estimates.jsonl` beside it, and in `/host-l7r-repo/setting/`, read only (figures in sen):
 
-- Q3: the ledger's `sword-polish` (125-225), `sword-scabbard-hilt` (50-230), `sword-katana-plain` (550-1,000), `sword-wakizashi-plain` (525), `sword-named-smith-new` (1,600-7,000); estimate E0432, polishing an ordinary blade, 100-400. The setting: `l7r.md` l. 266, sword polishers in the caste list; l. 7345, a temple's craftsmen who make the fittings; `budgets.md` l. 844, "daimyo-tier sword maintenance" in a lord's household line.
-- Q4: the ledger's `armor-fine` (39,000-134,000) and `armor-soldier-qing` (360-440); estimate E0433, relacing a suit, 100-500. The setting: `l7r.md` l. 7345, a temple's craftsmen who make "the lacing and the lacquered plates"; l. 892, licensed armor smithies.
+- Q3: the ledger's `sword-polish` (125-225), `sword-scabbard-hilt` (50-230), `sword-katana-plain` (550-1,000), `sword-wakizashi-plain` (525), `sword-named-smith-new` (1,600-7,000); estimate E0432, polishing an ordinary blade, 100-400. The setting: `l7r.md` l. 266, sword polishers in the caste list; l. 7345, a temple's craftsmen who make the fittings; `budgets.md` l. 687, 761 and 844, "sword maintenance" in a magistrate's, a governor's and a lord's household lines.
+- Q4: the ledger's `armor-fine` (39,000-134,000) and `armor-soldier-qing` (360-440); estimate E0433, relacing a suit, 100-500. The setting: `l7r.md` l. 7345, a temple's craftsmen who make "the lacing and the lacquered plates"; l. 892, licensed armor smithies; l. 5751, a legion company's upkeep of weapons and armor; `budgets.md` l. 652, 718 and 795, a samurai's equipment allowance, ~2 koku; l. 1143, smiths, weapon and armor maintenance; l. 1166, equipment maintenance.
 
 Say how the history stands to each. Read each line before quoting it, and search again with a bounded `grep -nIiE`.
 

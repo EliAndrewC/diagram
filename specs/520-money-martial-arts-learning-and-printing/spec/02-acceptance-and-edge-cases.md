@@ -23,23 +23,29 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
    Where the setting holds a line on the thing that the issue does not name, that line is quoted as the canon's too (this spec's choice, as
    518's). Those known are from three searches of 2026-12-23, by a script, any case, over `setting/l7r.md`, `setting/budgets.md`,
    `setting/RokuganHistory.md` and `gm-assistant/setting/government.md` in `/host-l7r-repo`:
-   - #59, terms `\bdojos?\b|sword ?school|swordsmanship|togishi|sword polish|swordsmiths?\b|armorer|scabbards?\b|the lacing|martial training|sword maintenance|weapon and armor smithies|arms and armor`: 26, 3, 0 and 1 lines;
+   - #59, terms `\bdojos?\b|sword ?school|swordsmanship|togishi|sword polish|swordsmiths?\b|\barmou?r(er)?s?\b|scabbards?\b|the lacing|martial training|sword maintenance|weapon maintenance|weapon and armor smithies|arms and armor|equipment (allowance|maintenance)`: 43, 14, 2 and 3 lines;
    - #60, terms `calligraph|\bpoetry\b|\bpoets?\b|tea ceremon|tea master|flower arrang|ikebana|\bkoto\b|shamisen|musicians?\b|\bpainters?\b|\bpaintings?\b|hanging scroll|silk hangings|folding screen|\btutors?\b`: 35, 3, 0 and 0;
    - #61, terms `\bink\b|inkstone|\bbrush(es)?\b|personal seal|the seal of|forged papers|woodblock|\bprinters?\b|copyists?\b|\bscribes?\b|copying|bookseller|pamphlets?\b|\bbooks?\b`: 117, 13, 0 and 4.
 
-   The list is not closed: a write session searches again for its own questions. The lines that bear, others speaking of another thing (a
-   festival, a story, a named person's taste):
+   The list is not closed: a write session searches again for its own questions, and the searches' other hits are left to it to sort. The
+   lines known to bear:
    - #59, `setting/l7r.md`: dojos where samurai train and test themselves (l. 1816, 4561, 4619, 4703, 4759, 4970); a farmer's son trained once
      a month (l. 326); sword polishers in the caste list (l. 266); licensed weapon and armor smithies (l. 892); a temple's craftsmen who make
-     "the fittings, the lacing and the lacquered plates" (l. 7345); schools that pass their texts to one chosen heir (l. 7545);
-     `setting/budgets.md` (l. 844), "daimyo-tier sword maintenance" in a lord's household line;
+     "the fittings, the lacing and the lacquered plates" (l. 7345); a legion company's "upkeep and replacements of weapons and armor" (l. 5751);
+     `setting/budgets.md`: "sword maintenance" in the household lines of a magistrate (l. 687), a governor (l. 761) and a lord (l. 844);
+     a samurai's equipment allowance, ~2 koku (l. 652, 718, 795); "Smiths, weapon and armor maintenance" (l. 1143); "Equipment maintenance"
+     (l. 1166). `l7r.md` l. 7545, on schools that pass their texts to one chosen heir, is that file's own note on Japan's history (it bears
+     on #60 Q2 too): it is never quoted as the canon's;
    - #60, `setting/l7r.md`: musicians (l. 222) and painters (l. 268) in the caste list; a garden for tea ceremonies (l. 5701); painted silk
      hangings (l. 7629); `setting/budgets.md`: "a piece of calligraphy by a renowned artist" as a gift to a magistrate (l. 665), children's
      tutors (l. 844), "patronage of artists and poets" (l. 845);
    - #61, `setting/l7r.md`: scribes in the caste list (l. 270); a temple's yearly money for books, ink and paper (l. 2313); a temple's
      monks who copy the Tao (l. 4325, 4351 to 4362); a sergeant's pamphlets (l. 5374); "widely-reproduced classics and cheap pillow books"
-     (l. 5705); a book found in many copies (l. 6657); pine-soot ink made under license (l. 7334); a senior copyist (l. 7518); a paper
-     bearing a household's seal (l. 7673); forged papers (l. 886); `setting/budgets.md`: a magistrate's clerks, scribes by caste (l. 654),
+     (l. 5705); a book found in many copies (l. 6657); pine-soot ink made under license (l. 7334); a senior copyist (l. 7518); a book "copied only by a
+     scriptorium licensed to do it" (l. 7403), and one copied there in two halves (l. 7488); many copies of one book ordered from a book
+     merchant (l. 5224); a paper
+     bearing a household's seal (l. 7673); forged papers (l. 886); `setting/budgets.md`: a magistrate's clerks, scribes by caste (l. 654), a manifest
+     clerk or scribe at 9 koku (l. 970), an army's scribes and clerks (l. 1149),
      an office's paper and ink (l. 1285).
 
    Where the history contradicts the canon, the reply says so and the contradiction goes to the GM through `escalation-check`
@@ -49,14 +55,14 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
    - **#59 Q2**: none. No question holds a license's price.
    - **#59 Q3**: 0374 holds much of it: Mimasaka's ceilings of 1665 (a new blade's polish 14.5 monme, an old one's 10; collars, scabbards, lacquer, hilt wraps), Uwajima's fee by length (1662), and three real jobs (Nagoya 1763, 12 monme; Tsugaru 1814, 2,280 mon; Edo 1840, 3 *bu* 2 *shu*); no guard maker's charge. 0373 (new swords), 0376 (used ones). This question names 0374 for all of these and writes what it does not hold: the polish by the blade's quality, other places and years, a guard, a whole mounting, the upkeep a sword needed.
    - **#59 Q4**: 0375 (new suits: an armorer's quote of 150 ryo, 1794; an owner's claim of 50, 1853; China's official prices), 0376 (used and pawned), 0193 (tanners and lacing). No question holds a repair.
-   - **#60 Q1**: 0367 (a writing school's fees in Shinano, Edo and Osaka, and China's tutors: 2 to 20 dollars a pupil at Canton in 1833, 100 or more for a private tutor's; no Japanese household tutor's pay), 0206 (writing schools as places), 0308 (entertainers; no price of an instrument). Calligraphy at a writing school is 0367's; a calligraphy master's own pupils are this question's.
+   - **#60 Q1**: 0367 (a writing school's fees in Shinano, Edo and Osaka, and China's tutors: 2 to 20 dollars a pupil a year at Canton in 1833, 100 or more for a private tutor's; no Japanese household tutor's pay), 0206 (writing schools as places), 0308 (entertainers; no price of an instrument). Calligraphy at a writing school is 0367's; a calligraphy master's own pupils are this question's.
    - **#60 Q2**: none. No question names a head school. A sword school's license is queue A's question (diagram#59 Q2).
    - **#60 Q3**: 0271 (Zheng Banqiao's price list, 1759: 6 taels a large piece, 2 a small, 1 a hanging scroll, half a tael a fan; no fee in Japan), 0305 (a book's illustrator lumped with its copyist, 1846), 0258 and 0268 (painting a shrine). This question names 0271 for that list.
    - **#60 Q4**: 0518, not landed on 2026-12-23 (`pages3`, feature 517: re-papering a shoji screen and a sliding door). Doors and walls are its; a scroll and a folding screen are this question's. No question holds a mounter's charge.
    - **#61 Q1**: 0264 (paper by the sheet and ink by the *jin* in Beijing, 1736: 0.04 to 3.6 taels; no ink stick, no Japanese price), 0515, not landed on 2026-12-23 (`pages2`, feature 515: mending a brush case, 24 mon). No question prices a brush, a stick or a stone.
    - **#61 Q2**: 0406 (a man fined for setting a seal to forged loan papers), 0364, 0382 and 0384 (a broker's "seal fee", a commission and no price of a seal), 0511, not landed ("seal money", a loan). No question prices a seal.
-   - **#61 Q3**: 0305 (what books sold for, by the leaf and set, and Bakin's own fee; nothing on the blocks). It rests on two standing sources whose cost figures it did not take: see the leads.
-   - **#61 Q4**: 0305 (the imperial copyists' 1,000 characters a day, unpaid; Mao Yi's hand copies at under 0.4 tael a volume; one fair copy of 1846, its copyist's share not told apart; no Japanese rate), 0307 (a plaint fair-copied at 100 cash a sheet; no scribe by the day in Japan), 0497, not landed on 2026-12-23 (`pages10`, feature 507: a letter written at Singapore, 3 to 6 cents). This question names them.
+   - **#61 Q3**: 0305 (what books sold for, by the leaf and set, and Bakin's own fee; nothing on the blocks). It rests on two standing sources whose cost figures it did not take: `sato-1994-bakin-junpitsuryo` and `chow-2010-mingqing-book-prices`.
+   - **#61 Q4**: 0305 (the imperial copyists' 1,000 characters a day, unpaid; Mao Yi's hand copies at no more than 0.4 tael for a copy in one volume; one fair copy of 1846, its copyist's share not told apart; no Japanese rate), 0307 (a plaint fair-copied at 100 cash a sheet; no scribe by the day in Japan), 0430 (a lawful scribe's fee for a complaint, no copying rate: 10 cash allowed in Hunan in 1741, 20 and 30 in Fujian in 1794), 0497, not landed on 2026-12-23 (`pages10`, feature 507: a letter written at Singapore, 3 to 6 cents). This question names them.
    - All: 0250 and 0275 (day wages), 0287 and 0277 (copper and silver), 0288 (China's day wage).
 
    What the issues' own questions share is written once (this spec's choice): a sword school's license is #59 Q2's and an art's #60 Q2's; a
@@ -80,7 +86,7 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
    - #61 Q1, terms `\bink(s|stones?| sticks?)?\b|硯|墨|\bbrush(es)?\b|毛筆|筆屋`, returns 15: 0073 0074 0077 0078 0090 0091 0190 0264 0276 0305 0367 0394 0497 0498 0515 (0073, 0074, 0077 and 0078 for brushwood, false hits);
    - #61 Q2, terms `\bseals?\b|hanko|印判|判子|印章|刻印|印形`, returns 29: 0023 0077 0138 0146 0165 0166 0176 0190 0206 0221 0230 0304 0364 0382 0384 0406 0409 0410 0418 0419 0422 0425 0430 0432 0433 0435 0477 0511 0516 (Hankou the city, *hanko* the domain school and a sealed bund among them, false hits);
    - #61 Q3, terms `wood-?blocks?|block[- ]cutt\w*|板木|版木|刻工|刻書|雕板|彫師|printing blocks?|publishers?\b|printed (book|copy|copies)`, returns 3: 0208 0305 0317;
-   - #61 Q4, terms `copyists?\b|cop(y|ied|ying) (a |the |out )?(book|manuscript|sutra|by hand)s?|sutras? cop\w*|写本|筆耕|寫書|抄書|傭書|写経|thousand characters`, returns 4: 0305 0307 0366 0378;
+   - #61 Q4, terms `copyists?\b|cop(y|ied|ying) (a |the |out )?(book|manuscript|sutra|by hand)s?|sutras? cop\w*|写本|筆耕|寫書|抄書|傭書|写経|thousand characters|\bscribes?\b`, returns 11: 0099 0113 0305 0307 0334 0362 0366 0378 0404 0430 0497;
    "school", "lesson", "copy", "print", "screen" and "license" alone are left out of the terms (this spec's choice: they match much of the
    record).
 6. **Range over time and place** (FR-010). Each question shows its figures by period and by place, and by the grades, arts, materials and

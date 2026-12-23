@@ -116,6 +116,12 @@ In its own parts, under the 20,000-byte md-size bar:
   anything in Rokugan; and no question without the tag `comparative` cites a source of that kind, as `make record` and the check rounds
   read them.
 
+## Review history
+
+- 2026-12-23, round 1: CHANGES REQUIRED, 6 items, all in the lists of what the record and the canon hold (the canon's sword, armor and
+  equipment upkeep; its scribes and licensed copying; a historical note taken for canon; 0430's scribe fees; two sources unnamed; two
+  figures misstated), applied.
+
 ## Assumptions
 
 - Which sources the passes try is the plan's choice; a lead still unreadable after one try is named as open.

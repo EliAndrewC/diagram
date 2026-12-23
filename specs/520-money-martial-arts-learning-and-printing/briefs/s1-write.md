@@ -13,7 +13,7 @@ You are a FRESH session for the record edits of one queue. Work in this tree (`@
 **Canon beside the history** (for the HANDOFF ONLY; no fragment quotes it). The issue's: Q1 "the skilled day; a samurai's stipend"; Q2 "the koku". In `/host-l7r-repo/gm-assistant/webapp/l7r/money/data/ledger.jsonl` and `estimates.jsonl` beside it, and in `/host-l7r-repo/setting/`, read only (figures in sen):
 
 - Q1: the ledger's `wage-skilled-day` (17-34 sen) and the row "foot soldier (okachi / ashigaru) stipend (Kanazawa)" (12,000-13,000 a year); estimates E0429, the entrance gift, 50-200, and E0430, a month's tuition, 20-100. The setting: `l7r.md` l. 1816, 4561, 4619, 4703, 4759, 4970, dojos where samurai train and test themselves, with no fee named; l. 326, a farmer's son trained once a month.
-- Q2: a koku by `conversions.json` beside the ledger; estimate E0431, a full license, gifts and banquet included, 2,000-10,000. The setting: `l7r.md` l. 7545, schools that pass their texts to one chosen heir, with no price.
+- Q2: a koku by `conversions.json` beside the ledger; estimate E0431, a full license, gifts and banquet included, 2,000-10,000. The setting: no line known. `l7r.md` l. 7545, on schools that pass their texts to one chosen heir, is that file's own note on Japan's history, never quoted as canon.
 
 Say how the history stands to each. Read each line before quoting it, and search again with a bounded `grep -nIiE`.
 

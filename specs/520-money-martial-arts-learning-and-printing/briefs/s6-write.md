@@ -13,7 +13,7 @@ You are a FRESH session for the record edits of one queue. Work in this tree (`@
 **Canon beside the history** (for the HANDOFF ONLY; no fragment quotes it). The issue's: Q3 "#19's book prices"; Q4 "wage-clerk-day". In `/host-l7r-repo/gm-assistant/webapp/l7r/money/data/ledger.jsonl` and `estimates.jsonl` beside it, and in `/host-l7r-repo/setting/`, read only (figures in sen):
 
 - Q3: the ledger's `book-printed-booklet` (1) and `book-printed-volume` (62-93); estimate E0441, the blocks for a thirty-leaf book, 3,000-8,000. The setting: `l7r.md` l. 5374, a sergeant who hands out pamphlets; l. 5705, "widely-reproduced classics and cheap pillow books"; l. 6657, a book found in many copies.
-- Q4: the ledger's `wage-clerk-day` (20-40), `book-copy-leaf` (1-4) and `book-copy-volume` (62-124); estimate E0442, a thousand characters, 3-10. The setting: `l7r.md` l. 270, scribes in the caste list; l. 4325 and 4351 to 4362, a temple's monks who copy the Tao; l. 7518, a temple's senior copyist; `budgets.md` l. 654, a magistrate's clerks.
+- Q4: the ledger's `wage-clerk-day` (20-40), `book-copy-leaf` (1-4) and `book-copy-volume` (62-124); estimate E0442, a thousand characters, 3-10. The setting: `l7r.md` l. 270, scribes in the caste list; l. 4325 and 4351 to 4362, a temple's monks who copy the Tao; l. 7518, a temple's senior copyist; l. 7403 and 7488, a scriptorium licensed to copy; l. 5224, many copies ordered from a book merchant; `budgets.md` l. 654, a magistrate's clerks; l. 970, a manifest clerk or scribe at 9 koku; l. 1149, an army's scribes.
 
 Say how the history stands to each. Read each line before quoting it, and search again with a bounded `grep -nIiE`.
 
@@ -21,8 +21,8 @@ Say how the history stands to each. Read each line before quoting it, and search
 
 **What other questions hold**, by file, never repeated:
 
-- Q3: 0305 (what books sold for, by the leaf and set, and Bakin's own fee; nothing on the blocks). It rests on two standing sources whose cost figures it did not take: see the leads.
-- Q4: 0305 (the imperial copyists' 1,000 characters a day, unpaid; Mao Yi's hand copies at under 0.4 tael a volume; one fair copy of 1846, its copyist's share not told apart; no Japanese rate), 0307 (a plaint fair-copied at 100 cash a sheet; no scribe by the day in Japan), 0497, not landed on 2026-12-23 (`pages10`, feature 507: a letter written at Singapore, 3 to 6 cents). This question names them.
+- Q3: 0305 (what books sold for, by the leaf and set, and Bakin's own fee; nothing on the blocks). It rests on two standing sources whose cost figures it did not take: `sato-1994-bakin-junpitsuryo` and `chow-2010-mingqing-book-prices`.
+- Q4: 0305 (the imperial copyists' 1,000 characters a day, unpaid; Mao Yi's hand copies at no more than 0.4 tael for a copy in one volume; one fair copy of 1846, its copyist's share not told apart; no Japanese rate), 0307 (a plaint fair-copied at 100 cash a sheet; no scribe by the day in Japan), 0430 (a lawful scribe's fee for a complaint, no copying rate: 10 cash allowed in Hunan in 1741, 20 and 30 in Fujian in 1794), 0497, not landed on 2026-12-23 (`pages10`, feature 507: a letter written at Singapore, 3 to 6 cents). This question names them.
 - Wages 0250, 0275, 0288; coin 0287, 0277.
 
 A question not landed is named if your tree has it, else it goes under `WAITS ON:`.
@@ -35,7 +35,7 @@ A question not landed is named if your tree has it, else it goes under `WAITS ON
 
 **How each is answered.** Q3: Open with one carved leaf in days of work, then the blocks of a thirty-leaf book, then a printed copy, by city and period, then China. Q4: Open with a thousand characters in parts of a day's work and the characters written in a day, China first, then Japan, a city and a temple apart.
 
-**The searches' hits**, sorted in your handoff (shared.md, section 3, step 6), on 2026-12-23, by a script over the visible text of every page tree's questions. Q3: 0208 0305 0317; terms `wood-?blocks?|block[- ]cutt\w*|板木|版木|刻工|刻書|雕板|彫師|printing blocks?|publishers?\b|printed (book|copy|copies)`. Q4: 0305 0307 0366 0378; terms `copyists?\b|cop(y|ied|ying) (a |the |out )?(book|manuscript|sutra|by hand)s?|sutras? cop\w*|写本|筆耕|寫書|抄書|傭書|写経|thousand characters`. New questions written since are sorted too.
+**The searches' hits**, sorted in your handoff (shared.md, section 3, step 6), on 2026-12-23, by a script over the visible text of every page tree's questions. Q3: 0208 0305 0317; terms `wood-?blocks?|block[- ]cutt\w*|板木|版木|刻工|刻書|雕板|彫師|printing blocks?|publishers?\b|printed (book|copy|copies)`. Q4: 0099 0113 0305 0307 0334 0362 0366 0378 0404 0430 0497; terms `copyists?\b|cop(y|ied|ying) (a |the |out )?(book|manuscript|sutra|by hand)s?|sutras? cop\w*|写本|筆耕|寫書|抄書|傭書|写経|thousand characters|\bscribes?\b`. New questions written since are sorted too.
 
 ## Your items
 
