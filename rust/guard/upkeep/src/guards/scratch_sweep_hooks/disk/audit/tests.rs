@@ -63,8 +63,9 @@ fn the_audit_names_every_place_its_size_owner_age_and_budget_and_the_disk_s_tota
         format!("{}/.git\n", wt.display()),
     )
     .unwrap();
-    // the smallest of the cache's five, so the four the audit names (`LARGEST`) are the four this test asks for by size, never by the
-    // directory's order: on a tmpfs (462 T565) the five tied at 8,000 and the worktree's came before the mirror's
+    // the smallest of the cache's five, so that the four the audit names (`LARGEST`) are the four this test asks for by size: were it
+    // 8,000 as three others are, four would tie for the last three places and the directory's order, which differs by filesystem,
+    // would choose
     put(&c.cargo.join("wt/debug/x"), 1_000);
     let out = audit(&c, SystemTime::now()).stdout;
     for want in [
@@ -161,7 +162,7 @@ fn the_audit_sizes_the_clones_leftovers_within_them_and_counts_only_this_project
     );
     // a name that only begins like the mirror's slug is another project's
     put(&c.projects.join(format!("{slug}x")).join("s.jsonl"), 8_000);
-    // the review tree's snapshot of sheet `s` (no copy, so its key is the empty sheet's), its verdict carried by it (473 T09)
+    // the review tree's snapshot of sheet `s` (no copy, so its key is the empty sheet's), its verdict carried by it
     let work = base.join("diagram/.clones/work/.git");
     std::fs::write(
         work.join("review-snapshot/glyph-check--a/tree.json"),
@@ -204,9 +205,9 @@ fn the_audit_sizes_the_clones_leftovers_within_them_and_counts_only_this_project
     assert_eq!(tasks, [true, false, false]);
 }
 
-// 463 T024 (FR-008): in the develop branch layout - the mirror's registry naming the coordinator's tree - the main checkout's own trees
-// under `.worktrees/` are a place of their own, not "the mirror", and a build directory named for one is that tree's; in today's
-// shape (no coordinator's entry) `.worktrees/` is the mirror's like any other directory, as before.
+// In the develop branch layout - the mirror's registry naming the coordinator's tree - the main checkout's own trees under
+// `.worktrees/` are a place of their own, not "the mirror", and a build directory named for one is that tree's; with no coordinator's
+// entry `.worktrees/` is the mirror's like any other directory.
 #[test]
 fn in_the_develop_branch_layout_the_audit_sizes_the_main_checkout_s_own_trees_apart_from_the_mirror(
 ) {
@@ -257,7 +258,7 @@ fn in_the_develop_branch_layout_the_audit_sizes_the_main_checkout_s_own_trees_ap
         assert!(out.contains(&want), "{want:?} in\n{out}");
     }
     assert!(!out.contains("/.worktrees  (the mirror"), "{out}");
-    // today's shape: no place of its own, `.worktrees/` the mirror's
+    // no coordinator's entry: no place of its own, `.worktrees/` the mirror's
     std::fs::remove_file(c.mirror.join(".git/builder-pool.json")).unwrap();
     let today = audit(&c, SystemTime::now()).stdout;
     assert!(today.contains("/.worktrees  (the mirror"), "{today}");
@@ -265,7 +266,7 @@ fn in_the_develop_branch_layout_the_audit_sizes_the_main_checkout_s_own_trees_ap
     assert!(!own_place, "{today}");
 }
 
-// 468 T243: the lane's head start's build directory, kept between head starts, is named for what builds into it.
+// The build directory of the lane's head start, kept between head starts, is named for what builds into it.
 #[test]
 fn the_lane_head_start_s_build_directory_is_named_its_own() {
     let base = TempDir::new("guard-disk-audit-land-head");

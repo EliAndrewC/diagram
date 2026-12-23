@@ -1,6 +1,6 @@
-// Keep a clone's untracked `.claude/settings.local.json` excluding the MIRROR's root CLAUDE.md (feature 250; ported from `clone_local_settings.py`, feature 449 T051). Every clone lives
-// inside the mirror, so a session working in one loads the root CLAUDE.md twice. Measured on a probe, 2026-09-26: excluding the mirror's copy took a session's first turn from
-// 28,590 tokens to 21,267, and every turn carries it. Only in a clone; other keys are kept; a file that is not JSON is left alone and reported, never overwritten.
+// Keep a tree's untracked `.claude/settings.local.json` excluding the main checkout's root CLAUDE.md. A session's tree lies inside
+// the main checkout, so a session working in one would load the root CLAUDE.md twice, about 7,000 tokens more at every turn. Only in
+// such a tree; other keys are kept; a file that is not JSON is left alone, never overwritten, and the line returned says so.
 
 use std::path::Path;
 
@@ -10,9 +10,9 @@ use l7r_base::layout::Layout;
 
 const KEY: &str = "claudeMdExcludes";
 
-// The main checkout's CLAUDE.md, for a tree inside it (463 T012, D2): the layout resolver's main checkout - the mirror above
-// `.clones/` today, the checkout holding `.worktrees/<role>` in the new layout - and None for the checkout itself, which loads its
-// own copy once. Where no `.git` stands above the tree, the path is cut at its `.clones` component, as before the resolver.
+// The main checkout's CLAUDE.md, for a tree inside it: the layout resolver's main checkout, above `.clones/` or `.worktrees/`. None for
+// the checkout itself, which loads its own copy once. Where no `.git` stands above the tree, the path is cut at its `.clones`
+// component.
 fn mirror_claude_md(clone: &Path) -> Option<String> {
     let real = clone.canonicalize().unwrap_or_else(|_| clone.to_path_buf());
     let mirror = if let Some(l) = Layout::of(&real) {
