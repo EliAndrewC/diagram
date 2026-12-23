@@ -49,7 +49,7 @@ N/A: no generator change.
 2. **The constraints.** D1, D2, D5 to D7; FR-001, FR-003, FR-004, FR-006 to FR-010, FR-012.
 3. **Where each comes from.** The FRs named, from `request.md`; the choices as D1 to D7 give them.
 4. **Do they describe the world here?** Yes.
-5. **The order.** `briefs/launch.md` filled in, then queue A in a free page tree: S1, its continuations, C1.
+5. **The order.** Once queue B has landed, or behind it in its own tree; beside it only where a tree would stand empty (D6): S1, its continuations, C1.
 6. **The exits.** Green: landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** None.
 8. **The budget.** One landing.
@@ -70,7 +70,7 @@ N/A: no generator change.
 2. **The constraints.** D1, D3, D5 to D7; FR-001, FR-003, FR-004, FR-006 to FR-011.
 3. **Where each comes from.** The FRs named, from `request.md`; the choices as D1 to D7 give them.
 4. **Do they describe the world here?** Yes.
-5. **The order.** As `briefs/launch.md` says: S2, its continuations, C2.
+5. **The order.** `briefs/launch.md` filled in, then queue B in a free page tree: S2, its continuations, C2.
 6. **The exits.** Green: landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** None.
 8. **The budget.** One landing.
@@ -112,7 +112,7 @@ N/A: no generator change.
 2. **The constraints.** D5, D7; FR-006, FR-009.
 3. **Where each comes from.** The FRs named, from `request.md`; the choices as D1 to D7 give them.
 4. **Do they describe the world here?** Yes.
-5. **The order.** Once queues A and C and feature 507's queue C have landed; skipped, and ticked with that said, where the queues' handoffs leave nothing under `WAITS ON:`.
+5. **The order.** Once this feature's three queues and feature 507's queue C have landed; skipped, and ticked with that said, where the queues' handoffs leave nothing under `WAITS ON:`.
 6. **The exits.** Green: the waiting parts landed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** None.
 8. **The budget.** One landing.

@@ -12,7 +12,7 @@ You are a FRESH session for one feature's record checks. Work in this tree (`@TR
 **Read against** (beside shared.md's section 2):
 - A cap, a rate in a note, a rate declared, a historian's average and a story's rate are each called what they are, with the lender, the borrower, the metal, and by the month, year or loan; a year's percent worked here is labeled simple.
 - What feature 507's question on borrowing holds is named by file and not written again; where it is not in this tree the page names none and the handoff says `WAITS ON:`.
-- Each of Goldsmith's four figures is borne out, contradicted or not checkable, with why; gm-assistant's summary of the book is cited nowhere.
+- Each of Goldsmith's four figures is borne out, contradicted or not checkable, with why, and the page says which of the works he cites were identified, read or not found, and that his book was not read; gm-assistant's summary of the book is cited nowhere.
 - A debt in years of revenue says which revenue, both ends and whose reckoning; one famous domain or memoirist is one case.
 - Each question gives its figures by period and by place and names what holds nothing.
 - An Edo sum of the 1800s beside a laborer's day stands beside BOTH Edo wages (0250's Mitsui laborer, 0275's tobi).

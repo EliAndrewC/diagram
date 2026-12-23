@@ -22,7 +22,7 @@ The question tasks are `research: physical` with their five boxes; the rest are 
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
       verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty periods, places and kinds; no question but one tagged `subject=comparative,money` cites a comparative source
-- [ ] T04 [kind: docs/map] What waited on feature 507's questions on borrowing and on small trades (diagram#38 Q4, Q3): each `WAITS ON:` line of the three handoffs written in by file, or searched and answered here where that question is silent; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
+- [ ] T04 [kind: docs/map] What waited on feature 507's questions on borrowing and on small trades (diagram#38 Q4, Q3), or on a key queue B or another tree was defining: each `WAITS ON:` line of the three handoffs written in by file, or searched and answered here where that question is silent; nothing waiting is said and ticked (D5, D7; FR-006, FR-009)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
       verify: no `WAITS ON:` line of the handoffs is left open; `make record-owed` names no unit of the changed questions
