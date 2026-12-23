@@ -117,6 +117,8 @@ annual cottons	annual cotton
 anpei	anpei
 ansei	Ansei
 anthropogenic	anthropogenic
+applied crest	applied crest
+applied crests	applied crest
 apron	apron
 aprons	apron
 aqueduct	aqueduct
@@ -360,6 +362,7 @@ bidens	Bidens tripartita
 bidens tripartita	Bidens tripartita
 bier	bier
 biers	bier
+big cash	big cash
 big door	ōdo
 bijapur	Bijapur
 bilberries	bilberry
@@ -439,6 +442,8 @@ bondservants'	bondservant
 bonito	bonito
 bonitos	bonito
 bonji	bonji
+bonnet	bonnet
+bonnets	bonnet
 book of songs	Book of Songs
 book-entry rice	book-entry rice
 boom	boom
@@ -850,6 +855,7 @@ coefficient of variation	coefficient of variation
 coir	coir
 coke	coke
 cold still	cold still
+collar turned	collar turned
 collateral kin	collateral kin
 collected statutes	Collected Statutes
 collective farm	collective farm
@@ -945,6 +951,8 @@ cosmopolitan	cosmopolitan lineage
 cosmopolitan lineage	cosmopolitan lineage
 cosmopolitan lineages	cosmopolitan lineage
 cost of living index	consumer price index
+cotter	cotter
+cotters	cotter
 cotton armor	cotton armor
 cotton beater	cotton beater
 cotton beaters	cotton beater
@@ -1873,6 +1881,8 @@ galleried mining	siege mining
 game master	GM
 gan	kanme
 gang salt	gang salt
+ganger	ganger
+gangers	ganger
 gangi	gangi
 gannin	gannin
 gannin bozu	gannin
@@ -3116,6 +3126,8 @@ kirimai	kirimai
 kirime-en	kirime-en
 kirisute-gomen	kirisute-gomen
 kirizuma	gabled roof
+kirk	kirk
+kirks	kirk
 kishu	Kishu
 kishu school	Kishu school
 kishu-school	Kishu school
@@ -4681,6 +4693,8 @@ regime theory	regime equation
 registered hongs	letter hong
 registered tangible cultural property	Tangible Cultural Property
 regression	regression
+regular mechanic	regular mechanic
+regular mechanics	regular mechanic
 regulator	regulator
 regulators	regulator
 rehe	Jehol
@@ -5009,6 +5023,8 @@ scattered farmstead	sankyoson
 scattered village	sankyoson
 scattered villages	sankyoson
 scattered-farmstead	sankyoson
+scavager	scavager
+scavagers	scavager
 scheffel	scheffel
 scheffels	scheffel
 schilling	schilling
@@ -6644,6 +6660,8 @@ yamato	Yamato
 yamato honzo	Yamato honzo
 yamen	yamen
 yamen god	yamen-god
+yamen runner	yayi
+yamen runners	yayi
 yamen-god	yamen-god
 yamen-god temple	yamen-god
 yamori	yamori
