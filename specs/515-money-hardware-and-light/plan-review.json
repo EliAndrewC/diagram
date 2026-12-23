@@ -30,6 +30,60 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "## Technical Context": {
+   "sha256": "d22ad1b8a44484abac43f9f81bd70571e8689e5629f2637ac70f20403d9e13ee",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Decisions": {
+   "sha256": "191ab5deebb198bc93883716c7a76790e8f1c4e9f1c5fd89c38c1f7f433e52a3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "2c58e60aaaa3a53133ee2d052ed4d864ac67b1631d5785fe68510530c5649161",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "91cf7f52b24e7b2b6b6c01215adac0a85292be92dcc7bb2bb01b3345c70d4329",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "a290f3aef4ed1426f08ca019621e9644b2e1f3db505b88f9d53b6ac89cc210c6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "49490532c21b731893400b30c28c32c2ba95431bad53ef7e428f8576689fcc92",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T05 Approach (checklist part A)": {
+   "sha256": "14949c6b23bd2679253fd889290cbd16d78e99b4250e869ecb13dc281a74afb8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "9f09336a5085bda8202c0cda552a7be16aaf1b1cd8b3b8cf084f10ed756a7b38",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T07 Approach (checklist part A)": {
+   "sha256": "97332f13e08410291c57d07793a7536edc53be3308e4b18f8cbc8b874c5d419b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -61,6 +115,125 @@
      "summary": "Question tasks are research: physical with their five boxes; the record check stays green; no generator change",
      "class": "within",
      "why": "Applies the record's own checks (FR-003) to the questions asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "## Decisions",
+    "## Technical Context",
+    "### T01 Approach (checklist part A)",
+    "### T02 Approach (checklist part A)",
+    "### T03 Approach (checklist part A)",
+    "### T04 Approach (checklist part A)",
+    "### T05 Approach (checklist part A)",
+    "### T06 Approach (checklist part A)",
+    "### T07 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-passes",
+     "summary": "One search pass for each two questions; what a second pass would seek becomes leads each write brief names",
+     "class": "within",
+     "why": "Every issue question has a pass, and the leads stay owed one try or named open; nothing asked is dropped."
+    },
+    {
+     "id": "D1-searches",
+     "summary": "All eight archive searches are on hold; a SILENT or NOT ATTESTED resting on one is PROVISIONAL and named open in the reply; no queue waits on one",
+     "class": "within",
+     "why": "The verdict is still given and marked as unsettled, which research/money-requests.md asks for ('a pass not yet run'); the searches stay owed until T07."
+    },
+    {
+     "id": "D2-matter",
+     "summary": "#52 in four questions over two sessions: leads, what is tested first, what is silent unless found, what is held by reference",
+     "class": "within",
+     "why": "All goods the issue names are carried (briefs S1 and S2 give each its own verdict); 'silent unless found' is a presumption to test, not a scope cut."
+    },
+    {
+     "id": "D3-matter",
+     "summary": "#53 in four questions over two sessions, in the same form; lantern hire and the brazier's kinds included",
+     "class": "within",
+     "why": "All parts of #53 Q1 to Q4 are carried, candle users and hours in brief S3, kindling in S4."
+    },
+    {
+     "id": "D3-hour",
+     "summary": "That no source compares the cost of an hour's light is said first, and the arithmetic, by lamp, comes after",
+     "class": "within",
+     "why": "FR-012's order: a source's own comparison first, arithmetic in its place where none compares. It is what the pass found, so provisional under D1 while 515c-2 is owed."
+    },
+    {
+     "id": "TC-comparative",
+     "summary": "At most one comparative question a queue, written last",
+     "class": "within",
+     "why": "The issues call other cases 'welcome', FR-011 says not owed; one question can hold every such source."
+    },
+    {
+     "id": "TC-questions",
+     "summary": "One question for each issue question, split along regions or things over 20,000 bytes, sources ranked under the key cap",
+     "class": "within",
+     "why": "FR-003 and FR-004; continuations take the rest and no finding is dropped."
+    },
+    {
+     "id": "D4-hits",
+     "summary": "Each write session sorts its own grep list as held or false in its handoff, rather than the plan sorting it",
+     "class": "within",
+     "why": "Acceptance scenario 5 leaves the sorting to the plan, and the plan assigns every listed hit; none is left out."
+    },
+    {
+     "id": "D4-507",
+     "summary": "What 507's small-trades question holds is named by file or waits under WAITS ON; the tinker's charge and the lantern's hire are searched here at once",
+     "class": "within",
+     "why": "Acceptance scenario 5 and FR-009. Checked in 507's passes: no tinker's price and no lantern hire, only a re-papering at 1.2 monme."
+    },
+    {
+     "id": "D5-queues",
+     "summary": "Two queues, one an issue, at once in two free trees, one check session each; standing pages' faults go to correction tasks",
+     "class": "within",
+     "why": "The request leaves grouping and order to the session; FR-004."
+    },
+    {
+     "id": "D6-impl-check",
+     "summary": "Handoffs carry the implementation-check lines and T07 joins them into the one file",
+     "class": "within",
+     "why": "FR-005; the greps still run in the write sessions."
+    },
+    {
+     "id": "D6-replies",
+     "summary": "One reply an issue; prices in the history's own money beside the laborer's day, for gm-assistant to convert, not in sen",
+     "class": "within",
+     "why": "The issue says 'each figure beside the same place and period's day wages ... so it converts at the laborer-day'; FR-008."
+    },
+    {
+     "id": "D6-canon",
+     "summary": "The canon is quoted in the replies alone; a contradiction goes to the GM",
+     "class": "within",
+     "why": "'Canon beside it' is met in the reply (acceptance scenario 4); FR-007 and research/money-requests.md."
+    },
+    {
+     "id": "T01-T02",
+     "summary": "Each queue runs write, continuation and check sessions and is done on SC-002 and SC-003, empty periods, places, sizes, kinds and grades named",
+     "class": "within",
+     "why": "FR-001, FR-003 to FR-012; the one wage exception is acceptance scenario 2's."
+    },
+    {
+     "id": "T03-T05",
+     "summary": "Waiting parts are written in by file once landed, or searched and answered here where that file is silent or will not land",
+     "class": "within",
+     "why": "FR-009. Their lists name FR-006 and FR-009 only, which exempts nothing: SC-003 still puts a day wage beside any new sum."
+    },
+    {
+     "id": "T04-T06",
+     "summary": "Each reply follows its own queue and waiting-parts task, not the other issue's",
+     "class": "within",
+     "why": "FR-002, SC-001."
+    },
+    {
+     "id": "T07-close",
+     "summary": "The feature closes after both queues, T03 and T05, with no archive search still owed or its reason said",
+     "class": "within",
+     "why": "The request asks for no archive search, and one left owed is stated, not hidden; launch.md has it run before T07."
     }
    ]
   }
