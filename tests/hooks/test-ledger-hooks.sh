@@ -9,7 +9,6 @@ HOOK="$HERE/ledger-hooks.sh"
 PASS=0; FAIL=0
 LOGROOT=$(mktemp -d); export GUARD_LOG_DIR="$LOGROOT"
 FIX=$(mktemp -d)
-export L7R_LEDGER_OWED_WAIT_SECS=60  # a commit waits 1 s for the list of what is owed; these cases read its words at that commit, whatever the load
 trap 'rm -rf "$LOGROOT" "$FIX"' EXIT
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }

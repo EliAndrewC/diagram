@@ -15,10 +15,6 @@ covers: rust/guard/command_rules/src/guards/readme_hooks.rs
 covers: rust/guard/command_rules/src/guards/shell_check_hooks.rs
 covers: rust/guard/run_state/src/guards/new_file_hooks.rs
 covers: rust/guard/tree_rules/src/guards/ledger_hooks.rs
-covers: KEPT_FOR
 ---
 
 474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. Rewriting where the fix is exact (house-style, shell-check's `-m` heredoc) costs the session nothing; a refusal costs a turn. The record's own house-style rules are the root CLAUDE.md's.
-
-`ledger_hooks.rs`'s `KEPT_FOR` (3600 s, a GUESS) is how long a slow owed listing's words are the notice of every commit and none is run
-again. The listing took 21.4 s and 6.4 s in the foreground of a commit at load 200 (2026-12-23); a commit now waits 1 s for it.
