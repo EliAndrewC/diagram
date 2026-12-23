@@ -121,3 +121,89 @@ Every SILENT is PROVISIONAL: the archive searches KEY=507c-1 to 507c-4 (one a qu
   - NDL 2592395: 21 `cad1aeff4852`
   - NDL 2572055: 80 `916640d61420`
 - PDF: Washizaki `a8c42dc048f6` p. 2.
+
+## Session S3b
+
+2026-12-23, write session 2 of queue C: the rest of Japan, added to all four questions. China in all four is owed by the continuations, with what is left of Japan below.
+
+- SECTION=0495/doctor-by-class
+- SECTION=0496/bath-price
+- SECTION=0496/mans-hair
+- SECTION=0497/massage-price
+- SECTION=0497/sewing-price
+- SECTION=0497/washing-mending-price
+- SECTION=0498/interest-law
+- SECTION=0498/interest-pawn
+- SECTION=0498/interest-land (new)
+- SECTION=0498/interest-temple-name
+
+### Verdicts, Japan, as they now stand
+
+Every SILENT is still PROVISIONAL (KEY=507c-1 to 507c-4 never run; the hold was ON at the start and at the end of this session).
+
+- 0495, by class: a craftsman's thanks for medicine, ATTESTED ONLY FOR one Edo engraver, 1862 (500 hiki, and 200 as "fish money"; the entry names neither patient nor illness, and that Ikeda was the doctor is a reading).
+- 0496, a bath in the country: ATTESTED ONLY FOR northern villages, 1843 (6 mon; 5 asked). Hair: the same villages (20; 18 asked), the road to Edo 1858 (32), Edo hearsay of 1866 (64). The villages are not named; they are put near Yamagata because the paper was kept at Hasedo.
+- 0497, a massage on the road: ATTESTED ONLY FOR one traveler, 1858 (48 mon, six times). Sewing: a tailor's bill to foreigners at Shimoda, late 1850s, no year on it. Mending an umbrella: ATTESTED ONLY FOR grand ones (a story of 1699; a diary of 1807 and 1813). A plain umbrella, a pot, a letter: SILENT.
+- 0498, a village's borrowing: ATTESTED (one lender's papers in Harima 1748-1868; Kanemaru in Bingo 1831-45). A town house as security: ATTESTED (Osaka, Edo). A temple's fund: ATTESTED ONLY FOR Takaoka 1654, a rate laid down. Kubota's 5, 7 and 10 percent a month of 1755 were ASKED and refused.
+- 0498, the 15 percent limit: two historians differ on its date (1724 and after; the end of 1736). Both stand in the page.
+
+### Grids: still owed
+
+- 0495: anything before 1600; China. 0496: a man's hair before the 1830s; China. 0497: a letter, a pot, a plain umbrella; China. 0498: a rate for rotating credit (a lead below has one); a village before 1748; China.
+- None of these is called empty in the questions: the last session writes the empty periods and classes.
+
+### Canon beside the history
+
+- Against the money skill's "GM 2013", about 25 percent a year in the countryside with fees: the villagers' rates found are 17 to 18 in the later 1700s and 12 by the 1840s, no dearer than a city's ordinary loan, with no word of fees. Reported, not settled.
+
+### New registry keys (ten)
+
+`mandai-2024-private-financing`, `kanamori-1995-kubota-pawnbrokers`, `takaoka-enkakushi-1895-ndl`, `ina-traveler-1858-ndl`, `koji-ruien-kasa-897883-ndl`, `koshoku-fumi-denju-1699-ndl`, `muramatsu-1930-tojin-okichi-ndl`, `horimono-saiku-hikae-1862-ndl`, `yamagata-keizai-shiryo-5-ndl`, `renjo-manpitsu-1866-ndl`. No standing entry was edited.
+
+### Corrections to the passes
+
+- The traveler's massage was 48 mon every time, and the year is 1858. Yamagata's list is a petition of villages of the 9th month of 1843, not a city's list of 1842. Takaoka's fund is of 1654. The tailor's bill has no year. The 1866 list closes with a word for "roughly", not "steep rises".
+
+### Checks run, and owed
+
+- source-reader, on all ten keys (22 notes), recorded; the faults found are mended in the pages and the entries.
+- OWED, source-reader: `yamagata-keizai-shiryo-5-ndl-3` (0496, a new note, read by S3b on the image), and the notes whose words the mending changed: `make record-owed Q=<n>` names them. S3's owed list still stands: thirteen notes of three standing sources and the arithmetic notes, `doctor-arithmetic` now with one more sum.
+- NOT run, all owed: quote-check, record-format, intro-check (S3's and S3b's), source-applicability (ten more write-ups), translation-check, `make page-check`.
+- For translation-check: the readers said the bundles do not carry the originals; each gave its own reading of the image, and all agree with the stored ones.
+- `make quote-verbatim` cannot read the library's scans. The Akita bulletin has a garbled text layer: read its image. Mandai's article is plain text.
+- Not shown by a source: that the diary known as 大江俊矩記 was kept in Kyoto (0497 sets its umbrella beside a Kyoto laborer's pay). The entry says so.
+
+### Page images, archive id by frame
+
+  - NDL 764672: 40 `346d6909e761`, 41 `8281c61f798c`
+  - NDL 897883: 47 `aaee0dfea4d8`
+  - NDL 941476: 52 `a3e342e66739`
+  - NDL 1179511: 55 `5ffb19bb2380`, 56 `c2ff9cb14c5c`, 57 `d63166bbb033`
+  - NDL 1189322: 141 `768ec16ad96e`, 142 `d5100f09ee1f`
+  - NDL 1884180: 13 `75ae7240fce3`, 245 `7bcb02f7407a`
+  - NDL 2390683: 39 `6741c7072a58`, 40 `924ce7e1fd90`
+  - NDL 2560709: 2 `7a01812c39c3`, 26 `b22fed09a307`
+- PDF: Kanamori `ba2a5e2cef2a` pp. 11 and 12. Web page: Mandai `a6edae61d15e`.
+
+### Leads
+
+- THE BEST: Kato Keiichiro's Kobe University thesis of 1998 (https://da.lib.kobe-u.ac.jp/da/kernel/D2002225/D2002225.pdf), found after the tenth key, seen only in its garbled text layer. PDF pages 177, 189 and 190 have tables of interest by the year in the villages of Umakoshi and Kaneda (13 to 14 percent about 1841, 10 to 11 in the 1860s; over 15 in the early 1800s); its chapter 5 and PDF page 230 have a mutual-loan club returning about 2.6 percent a year, on a rule of 5 percent, then 2.5, then none. It answers rotating credit and a second region's villages. Read the page images.
+- Shirakawabe Tatsuo on the Okamoto of Settsu, 1730s (https://toyo.repo.nii.ac.jp/record/12409/files/toyogakukenkyu_57_127-150.pdf): fertilizer bought on credit at 14.3 percent a year, about 1.2 a month.
+- Mandai rests on Uemura 1986 (an abstract only is public) and Hirashita 2012; Toby 2004 and Nakamura 1968 are not followed.
+- Saito and Settsu's draft on capital markets is headed "please do not cite", and is not cited.
+
+### FOR T07:
+
+- none
+
+### FOR T08:
+
+- 0251 (farmland) can point to 0498's new section on loans against land.
+
+### FOR THE MERGE:
+
+- `yoshida-shoin-zenshu-10-ndl` stands in tree `pages` (feature 514, frames 80, 81 and 86), so it is not cited here. Once merged, 0496's bath section takes this bullet: "**What did a student spend on baths in a month?** In 1851 the samurai Yoshida Shoin, studying in Edo, entered 100 mon a month for baths in the 4th, 5th, 6th, 7th and 9th months, about 12 visits at 8 mon." The lines read 「百文 風呂錢 四月分」, 「百文 同日 五月分風呂錢」, 「百文 同日 但し六月分風呂錢」, 「百文 同日 七月分風呂錢」 and 「百文 九月分風呂錢」, at https://dl.ndl.go.jp/pid/1048683/1/81, /84, /86, /88 and /95; frames 84, 88 and 95 are to be added to the entry and archived.
+
+### IMPLEMENTATION-CHECK LINES:
+
+- S3's four lines stand: no term was added.
