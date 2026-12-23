@@ -26,11 +26,14 @@ measured then was of the 5-minute kind, and a proxy capture of the requests show
   agent a workflow launches. So `workflow_hooks.rs` puts each unit of a `check-wave` run, and each verify
   step it declares, through the `Agent` hooks before the run starts, and a repeated block there refuses the whole run. The
   prompts of any other workflow's `agent()` calls are not compared; why the rule stops there is unexplained.
+  The code falls short of the rule in one way, a fault: in a headless session the fourth launch of a type within ten seconds
+  passes without its blocks being compared.
 - **`prompts_compared`: type and model, because the fix is that type's file.** Another type has another system prompt, so the two
   could share nothing whatever their prompts held. The guard keeps the prompts it passed under the git directory, in
   `l7r-agent-prompts/`, a file a session. `KEEP`, 30 prompts, and `CAP`, 65,536 characters of each, are GUESSES no measurement
   sized: a repeat of an older prompt, or past the cut, is not seen. Why the comparison also stops at the session and at the
-  model is unexplained. A store that cannot be read passes the prompt.
+  model is unexplained. A store that cannot be read passes the prompt. The headless fourth launch that
+  `repeated_block_refused` names is not kept for later comparison, a fault.
 - **`identical_prompt_passes`: the one repeat the cache does reuse.** A first message identical to the last byte is read back
   whole, so refusing it would save nothing. The cache keeps it five minutes, and the guard passes it at any age; no source weighs
   that difference. The code falls short of the rule in two ways, both faults: it refuses an identical prompt where another kept
@@ -38,4 +41,5 @@ measured then was of the 5-minute kind, and a proxy capture of the requests show
 - **`escape_with_reason`: for a repeat the file cannot take.** The cases met are a seeded measurement run, whose prompts must
   match, and a builder's printed brief sent again for a fix round. The reason is asked so the guard log shows which dispatches
   repeat a block by choice; a bare token is refused as if it were absent, and so is a one-word reason. Two words as the least
-  is a GUESS: the plan asked only for a reason.
+  is `GUARD_ESCAPE_STATES_REASON`'s floor for every guard's escape. The code falls short of this, a fault: its pattern crosses
+  line ends, so a bare token or a one-word reason followed by more text passes.

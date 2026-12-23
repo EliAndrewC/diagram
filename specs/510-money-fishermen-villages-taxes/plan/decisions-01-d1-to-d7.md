@@ -22,12 +22,15 @@ Four new money questions, `subject=money` first, Japan then China.
 
 - **New in the passes** (leads): the Hagi domain's village survey of about 1842, with a man's, a boat's and a village's silver from fish
   beside other work and a farming village's; a rule of hands' pay in good and bad years, Awa 1726; seasons at seven shores; a net group's
-  debt, 1849; cloth woven by the women of fishing villages; divers' dues at Shima.
+  debt, 1849; cloth woven by the women of fishing villages; divers' dues at Shima; and from the
+  second pass houses by trade and the ports' gross on Hagi's north coast, China's catch shares at Swatow in 1883, the lord's price of an
+  abalone, two Shima villages' years in the 1680s, a merchant's loans in Hokkaido.
 - **Tested first**: gross silver for fish beside a boat's after costs; the domain's paper silver beside true silver; the ratio of fishing to
   farming, which rests on one farming village and on grain valued as rice, and is this project's arithmetic; a rule's classes of years
-  written as takings met; a due on divers written as earnings; every passage read by machine only.
+  written as takings met; a due on divers, or the price of a shell, written as earnings; five places' share of farming
+  fishers written as a province's; boats that "came to an end" written as lost at sea; every passage read by machine only.
 - **The passes' SILENTs stand unless S1 finds the source**, all provisional (D1): days at sea; the share of fishing households that also
-  farmed; boats or men lost per hundred; what was done for a widow or a lost boat; a diver's earnings; a household's year in China;
+  farmed outside Hagi; boats or men lost per hundred; what was done in Japan for a widow or a lost boat; a diver's earnings; a household's year in China;
   everything before 1600.
 - **Canon**: the issue's lines; the setting has none on a fisherman's income.
 - **Named by file**: scenario 5's list, with 0425 and 0411 to 0413, which are not landed (D6).

@@ -4,7 +4,7 @@ Load this file when: you are about to start one of 510's three page queues (`mak
 
 | Queue | Issue | Briefs, in order | State | Starts |
 |---|---|---|---|---|
-| A | diagram#42, a fisherman's living | `s1-write.md`, `c1-check.md` | NOT | in any free page tree, beside the others; best once 0425 and 0411 to 0414 have landed |
+| A | diagram#42, a fisherman's living | `s1-write.md`, `c1-check.md` | READY | in any free page tree, beside the others; best once 0425 and 0411 to 0414 have landed |
 | B | diagram#43, fishing villages | `s2-write.md`, `c2-check.md` | READY | the same; waits on nothing |
 | C | diagram#44, how fishermen were taxed | `s3-write.md`, `c3-check.md` | NOT | the same; best once 0398, 0405, 0411 and 0413 have landed |
 
@@ -30,7 +30,7 @@ All six read `shared.md` first. Every queue is expected to run one continuation 
   - **A "nothing found" that rests on one is PROVISIONAL until it has run**, and the handoff says so with the KEY.
   - **The state of each goes in the queue's OWN handoff** (`done <date>`, or killed), its new finds beside it: no two queues write this file. The coordinating session brings the table up to date from the handoffs. One killed for memory stays owed and is not started again at that size.
   - **One still owed when its queue has landed**: before T07 closes the feature, the coordinating session has a page session run it, and a verdict it changes goes in the question and in a further comment on the issue.
-- **Sources other trees hold, not landed** (observed 2026-12-22, method: the page trees' registries searched by address): `awa-gun-suisan-1914` (NDL 946016; `pages8`, feature 508; queues A and B); `gyoson-ijiho-ndl-1038203` (A and B), `uchiura-gyomin-shiryo-1884975` and `kujukuri-amimoto-chronicle-ndl-1216587` (A), `sakana-osamenin-shirabe-ndl-2587569` (C), all in `pages11`, feature 508; `daqing-huidian-zeli-050` (C; `pages10`, feature 507). A queue whose tree does not have one leaves its finding under `FOR THE MERGE:`. The Hagi survey is cited by all three queues, one key a volume, `suo-fudoki-ndl-<pid>`.
+- **Sources other trees hold, not landed** (observed 2026-12-22, method: the page trees' registries searched by address): `awa-gun-suisan-1914` (NDL 946016; `pages8`, feature 508; queues A and B); `gyoson-ijiho-ndl-1038203` (A and B), `uchiura-gyomin-shiryo-1884975` and `kujukuri-amimoto-chronicle-ndl-1216587` (A), `sakana-osamenin-shirabe-ndl-2587569` (C), all in `pages11`, feature 508; `howell-1995-capitalism-from-within` (A; `pages3`, feature 504); `daqing-huidian-zeli-050` (C; `pages10`, feature 507). A queue whose tree does not have one leaves its finding under `FOR THE MERGE:`. The Hagi survey is cited by all three queues, one key a volume, `suo-fudoki-ndl-<pid>`.
 - **At each landing**: a figure a queue left under `FOR THE MERGE:` or `WAITS ON:` is written in, or the other question named by file, by a page session once both have landed, before the reply on that issue; what stands under `FOR A CORRECTION TASK:` the coordinating session makes a task.
 
 | Queue | KEY | Question | State |

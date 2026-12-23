@@ -47,3 +47,16 @@
 - **Taken**: the wave rule and its escape left to `docs/process/AGENT_WAVE_THROUGH_WORKFLOW/`; the identical prompt kept as it was
   decided, the code's two shortfalls filed as 502 T60.
 - **Reopens**: a ruling that an identical prompt is to be refused.
+
+## Where the code and the text disagreed at the close-out (502 T58, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. What the code
+  does is in `why.md`, at `repeated_block_refused`, `prompts_compared`, `identical_prompt_passes` and `escape_with_reason`.
+- **Taken**: the text stands, decided before the conversion ("a run of 2,000+ characters is refused wherever it sits"; "the last
+  30 that passed"; "a prompt identical as a whole passes"; "`AGENT_PREFIX_OK: <reason>` in the prompt, recorded"), and the code
+  is to follow, filed as 502 T60.
+- **Rejected**: the text brought to the code: it would accept a headless session's fourth launch repeating a block with no
+  escape, and a repeat passed on a token with no reason.
+- **Reopens**: a headless session's fourth launch in a burst whose repeated block the cache read back, not wrote fresh; an
+  escape whose reason stood on the line below its token, refused though it explained the repeat; an identical prompt resent
+  beside a sibling sharing its block, yet written to the cache fresh.
