@@ -225,7 +225,7 @@ Every SILENT is still PROVISIONAL (KEY=507c-1 to 507c-4 never run; the hold was 
 Every SILENT is PROVISIONAL (KEY=507c-4 never run; the hold was ON at the start and at the end).
 
 - The legal cap: ATTESTED (3 percent a month, never more than the principal), in the Qing code's English of 1810.
-- A pawnbroker, a month: ATTESTED about 1810 (1½ to 2, one translator's word), Fuzhou 1860s (3, 2.4, 2 by the sum), Canton 1870s (3), Jiangsu 1880 (2 to 3), Wuchang and Hanyang 1882 (3). Unlicensed small shops at Shanghai, 1880: 8 or 9, a newspaper's reckoning.
+- A pawnbroker, a month: ATTESTED about 1810 (1½ to 2, one translator's word), Fuzhou 1860s (3, 2.4, 2 by the sum), Canton 1870s (3), Jiangsu 1880 (2 to 3), Wuchang and Hanyang 1882 (3). Small shops outside the license at Shanghai, 1880: nearly 8 or 9, a newspaper's reckoning.
 - The winter reduction: ATTESTED, 2 percent, 1 percent or nothing, by place.
 - A moneylender, a year: ATTESTED, Canton about 1810 (12 to 18), North China's villages 1890s (24 to 48 and more). Seal money: ATTESTED ONLY FOR Shanghai 1881, one borrower's word in a dispute, with a novel's explanation. Suzhou 1680s has a daily "two parts" on a sum the order does not name.
 - A temple: ATTESTED ONLY FOR Fuzhou, 1860s (60 percent a month, now and then).
@@ -245,7 +245,7 @@ Every SILENT is PROVISIONAL (KEY=507c-4 never run; the hold was ON at the start 
 
 ### New registry keys (ten)
 
-`staunton-1810-ta-tsing-leu-lee`, `gray-1878-china-2`, `shenbao-1880-09-05`, `shenbao-1881-10-24`, `shenbao-1881-12-13`, `shenbao-1882-06-07`, `shenbao-1883-02-27`, `tang-bin-tangzi-yishu-9`, `zhao-yi-gaiyu-congkao-33`, `haigong-an-8`. Standing entries edited: `doolittle-1865-social-life-2`, `smith-1899-village-life` (no other page tree had touched either).
+`staunton-1810-ta-tsing-leu-lee`, `gray-1878-china-2`, `shenbao-1880-09-05`, `shenbao-1881-10-24`, `shenbao-1881-12-13`, `shenbao-1882-06-07`, `shenbao-1883-02-27`, `tang-bin-tangzi-yishu-9`, `zhao-yi-gaiyu-congkao-33`, `haigong-an-8`. Standing entries edited: `doolittle-1865-social-life-2`, `smith-1899-village-life`, `shenbao-1882-05-12` (no other page tree had touched them).
 
 ### What differs from the brief and the passes
 
@@ -260,6 +260,14 @@ Every SILENT is PROVISIONAL (KEY=507c-4 never run; the hold was ON at the start 
 
 - On 2026-12-23 `make source-pages` was refused there (HTTP 429, automated requests). `make archive URL=<u> KEY=<k>`, one page at a time, was not. Read the copy it saves (`make archive-find URL=<u>` names it, `text.txt`). Do not send several requests at once.
 
+### Checks run, and owed (S3c)
+
+- source-reader, on the ten new keys, recorded; the faults found are mended in 0511 and the entries. The largest: the lender of 1881 answered about another loan; Jiashan graded by the class of goods; the seal-money borrower kept a brothel, so she is no example of the poor; Gray writes of China in general, and "Canton" is an inference from his names and events; Gray's shops paid about 2 percent more to underlings.
+- OWED, source-reader on 0511's three Doolittle and three Smith notes: their bundles carry units of 0365 and 0367, closed by the round arbiter, so the guard refused the dispatch. S3c read each passage itself, Doolittle's p. 160 on its image, and matched every quotation to the saved text by a script. Also owed: `china-interest-arithmetic`, `shenbao-1882-05-12`, and the notes whose words the mending changed (`make record-owed Q=0511` names them).
+- `make check-bundle Q=0511` is refused in this tree until develop is merged (`research/assets/glossary-variants.txt` has moved on); a bundle by `KEY=` is not.
+- NOT run, all owed: quote-check, record-format, intro-check (0511's and 0498's intros), source-applicability (ten new write-ups, three changed: `doolittle-1865-social-life-2`, `smith-1899-village-life`, `shenbao-1882-05-12`), translation-check, `make page-check`.
+- The code's Chinese names pawned goods outright (chapter 14, `daqing-luli-14` in `pages5`); Staunton does not. Once merged, 0511's cap can say "on money lent and on goods pawned alike" and cite it.
+
 ### Page images
 
 - Staunton, https://archive.org/download/10622290bsb/page/n<leaf>_w900.jpg: leaf 243 is p. 158 (archive `86a5380d0036`), 615 is p. 530 (`e9ed02dbd94a`), 617 is p. 532 (`c9170b038848`); leaf 616, p. 531, was read and is not archived by itself. The machine text of p. 158 leaves out the law on usury, so `make quote-verbatim` cannot find it: read the image.
@@ -268,7 +276,7 @@ Every SILENT is PROVISIONAL (KEY=507c-4 never run; the hold was ON at the start 
 ### Leads
 
 - *Memoires concernant les Chinois*, vol. 4, pp. 299-391, on interest in China, which Staunton names as the full treatment: the 1700s, by the Beijing Jesuits. Not looked for.
-- The new pawnshop rules of Jiashan, graded by the sum, printed in *Shen bao* a few days before 27 February 1883.
+- The new pawnshop rules of Jiashan, graded by the class of goods, printed in *Shen bao* before 27 February 1883; a reader looked in the numbers of 22 to 26 February and did not find them.
 - The later hearing of the 1881 Shanghai case, in *Shen bao* of the days after 24 October.
 
 ### FOR T07:
