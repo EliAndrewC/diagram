@@ -61,8 +61,6 @@ pub const VERBS: &[&str] = &[
     "tunables",
     "research-backlog",
     "claim",
-    "trial-start",
-    "trial-review",
     "patch",
     "page-session",
     "brief-load",
@@ -159,17 +157,6 @@ fn arm_records(verb: &str) -> Option<Arm> {
 fn arm_tools(verb: &str) -> Option<Arm> {
     Some(match verb {
         "claim" => |a| author::claim::cli(a, &here()),
-        // the trials work on the tree that the wrapper names (`gate_tree`), not on the working directory, where `claim` starts
-        "trial-start" => |a| {
-            author::trial::start_cli(
-                a,
-                &gate_tree(),
-                &std::env::var("TRIAL_APPROVED").unwrap_or_default(),
-            )
-        },
-        "trial-review" => {
-            |a| author::trial::review_cli(a, &gate_tree(), Path::new("/tmp/l7r-check"))
-        }
         "patch" => |a| {
             author::patch::cli(
                 a,

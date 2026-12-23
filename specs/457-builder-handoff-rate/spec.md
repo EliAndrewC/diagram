@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-26
 
-**Status**: Running
+**Status**: Withdrawn 2026-12-22 (502 T20): never measured, the trial form dropped for measurement tasks on the GM's sign-off (`specs/495-task-procedures-by-kind-3/question-lists/checklists-in-use.md`, "Trial")
 
 **Affects**: tooling
 

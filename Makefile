@@ -1296,13 +1296,6 @@ figures:        ## [project] re-run every recorded measurement and report what m
 ##  a moved COUNT fails; a timing outside its band is reported and never fails; the file is restored after
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure figures $(SPEC)
 
-trial-review:   ## [project] a trial's ONE review: its brief, request and research bundled, and the dispatch printed - check each figure against its recorded output, re-run only what is missing (feature 442)   F=<trial number>
-	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" trial-review "$(F)"
-
-trial: export TRIAL_APPROVED = $(APPROVED)
-trial:          ## [project] start a TRIAL - a question a measurement answers: claims a number and writes the trial brief (**Form**: trial), measured first, reviewed once when Done (features 438, 440; docs/process/feature-work.md)   SLUG=kebab-slug [APPROVED="<the GM's words, verbatim>"]
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" trial-start "$(SLUG)"
-
 claim:          ## [project] claim the next feature number under the host-wide lock   SLUG=kebab-slug | RENUMBER=specs/NNN-slug [PEEK=1: look, claim nothing]
 ##  SLUG=<slug>          lower-case kebab; the directory becomes specs/NNN-<slug>/ in THIS tree
 ##  RENUMBER=<specs/dir> instead of a slug: MOVE that existing directory to the next number (a deduplication, GM 2026-09-07)

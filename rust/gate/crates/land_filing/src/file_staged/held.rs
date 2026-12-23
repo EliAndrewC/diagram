@@ -89,7 +89,6 @@ pub fn held(tree: &Path, tip: &str, to: &str) -> Result<Vec<Held>, String> {
         &["diff", "--no-renames", "--name-only", "-z", tip, to],
     )?;
     let paths: Vec<&str> = names.split('\0').filter(|p| !p.is_empty()).collect();
-    let engine_changed = paths.iter().any(|p| p.starts_with("l7r/"));
     let dirs: Vec<String> = paths
         .iter()
         .filter_map(|p| dir_of(p))
@@ -119,7 +118,7 @@ pub fn held(tree: &Path, tip: &str, to: &str) -> Result<Vec<Held>, String> {
         let f = feature(&d, &vocab)?;
         let why = if f.no_spec {
             Some(format!("no spec.md yet - feature {number}'s spec-cycle owes its first spec and its FAITHFUL verdict"))
-        } else if spec_owes(&d, engine_changed) {
+        } else if spec_owes(&d) {
             Some(format!("its spec.md's Review history records no FAITHFUL - feature {number}'s spec-cycle owes the spec-fidelity verdict (the review gate refuses it)"))
         } else {
             affects_problem(root, &f).map(|p| {

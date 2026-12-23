@@ -224,29 +224,21 @@ static STATUS_FILED: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\*\*Status\*\*
 // A spec's status line saying it was withdrawn or superseded.
 static STATUS_UNBUILT: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?mi)^\*\*Status\*\*:?[ \t]*(Withdrawn|Superseded by)\b"));
-// A spec's form line saying it is a trial.
-static FORM_TRIAL: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\*\*Form\*\*:?[ \t]*trial\b"));
-// A spec's status line saying it is done.
-static STATUS_DONE: LazyLock<Regex> = LazyLock::new(|| re(r"(?mi)^\*\*Status\*\*:?[ \t]*Done\b"));
 
 // Whether feature `d`'s spec owes its fidelity verdict. The review gate asks it (`scripts/gates/review-gate.sh`, `l7r-gate arbiter
-// spec-owes <dir> [--engine-changed]`), and so does `make file-staged` before it files a feature's directory, because an unreviewed
+// spec-owes <dir>`), and so does `make file-staged` before it files a feature's directory, because an unreviewed
 // spec on `staging` stops the lane at the review gate. Every spec owes one until [`spec_verdict`] finds it, except:
 //
 // - No spec.md: the Affects check (`open-features --check`) and `make file-staged` name that themselves.
 // - A spec filed, withdrawn or superseded, with no tasks.md: it implements nothing.
-// - A trial not yet Done while `engine_changed` is false, the delta changing nothing under `l7r/`.
 #[must_use]
-pub fn spec_owes(d: &Path, engine_changed: bool) -> bool {
+pub fn spec_owes(d: &Path) -> bool {
     let Ok(body) = std::fs::read_to_string(d.join("spec.md")) else {
         return false;
     };
     let says = |r: &Regex| r.is_match(&body).unwrap_or(false);
     let planned = d.join("tasks.md").is_file();
     if !planned && (says(&STATUS_FILED) || says(&STATUS_UNBUILT)) {
-        return false;
-    }
-    if says(&FORM_TRIAL) && !says(&STATUS_DONE) && !engine_changed {
         return false;
     }
     spec_verdict(d).is_empty()
@@ -781,7 +773,7 @@ fn cli_in(args: &[String], root: &Rooted) -> Reply {
             }
         }
         ("spec-verdict", 2) => Reply { code: i32::from(spec_verdict(Path::new(&args[1])).is_empty()), stdout: String::new(), stderr: String::new() },
-        ("spec-owes", 2 | 3) if args.get(2).is_none_or(|a| a == "--engine-changed") => Reply { code: i32::from(spec_owes(Path::new(&args[1]), args.len() == 3)), stdout: String::new(), stderr: String::new() },
+        ("spec-owes", 2) => Reply { code: i32::from(spec_owes(Path::new(&args[1]))), stdout: String::new(), stderr: String::new() },
         ("spec-ruled", 2) => Reply { code: i32::from(spec_ruled(Path::new(&args[1])).is_empty()), stdout: String::new(), stderr: String::new() },
         ("unit-ruled", 3) => Reply { code: i32::from(core::feature_dir_in(root, "", root.reader()).is_none_or(|d| unit_ruled(&d, &args[1], &args[2]).is_empty())), stdout: String::new(), stderr: String::new() },
         ("ask", 3 | 4 | 6) => ask_cli(root, &args[1..]),

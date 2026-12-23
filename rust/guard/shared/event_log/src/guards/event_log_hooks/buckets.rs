@@ -153,12 +153,13 @@ pub const BUCKETS: [(&str, &[&str]); 7] = [
             "task-add",
             "set-down",
             "plan-archive",
-            "trial",
-            "trial-review",
             "use-feature",
             "open-features",
             // the earlier name of `open-features`, for past logs
             "speckit-todo",
+            // the trial form's targets, dropped by 502 T20, for past logs
+            "trial",
+            "trial-review",
         ],
     ),
     // OTHER: every target not above, and a Bash call with none - `bucket_of`'s fallback, never a row.

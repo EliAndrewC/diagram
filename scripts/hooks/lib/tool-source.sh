@@ -598,7 +598,7 @@ tools_crate_of() {
     tick|task-*|set-down|phase-read|builder-*|queue|queue-add|closing-split|own-split|pool-hold|pool-pause|pool-resume) c=task ;;
     land|backup-push) c=land ;;
     page-session|brief-load|coord|research-claims) c=pages ;;
-    claim|trial-start|trial-review|patch) c=author ;;
+    claim|patch) c=author ;;
     stamp|delta|lock|own-make|state|coverage-exempt) c=tree ;;
     log|escape|json-field|content-ids) c=core ;;
     *) TOOLS_CRATE=rust/gate/src; return 0 ;;

@@ -112,7 +112,7 @@ verbs() {
   { awk '/^pub const VERBS/ { on = 1 } on { print } on && /\];/ { on = 0 }' "$ROOT"/rust/gate/programs/*/src/lib.rs; sed -n "/^fn lane_verb/,/^}/p" "$ROOT/rust/gate/src/lib.rs"; } \
     | sed "s|//.*||" | grep -oE "\"[a-z][a-z-]+\"" | tr -d "\"" | sort -u
 }
-builds=" lane-step rust check plan claims impl-check record registry reviews gm-review arbiter ci cohort preflight push-gate push-checks close-check checks-close pool stamp delta content-ids coverage-exempt diff-run work-budget-bundle make-docs claim patch budget-change tunables research-backlog trial-start trial-review builder-done land "
+builds=" lane-step rust check plan claims impl-check record registry reviews gm-review arbiter ci cohort preflight push-gate push-checks close-check checks-close pool stamp delta content-ids coverage-exempt diff-run work-budget-bundle make-docs claim patch budget-change tunables research-backlog builder-done land "
 sorted() { # the commands on neither list, or on both
   . "$ROOT/scripts/hooks/lib/tool-source.sh"; local c on
   for c in $(verbs); do

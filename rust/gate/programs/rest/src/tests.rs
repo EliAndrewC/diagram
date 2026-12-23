@@ -144,7 +144,7 @@ fn the_doors_read_stdin_to_its_end() {
 // Each authoring tool refuses an empty command line by its exit 2.
 #[test]
 fn the_authoring_tools_are_subcommands() {
-    for verb in ["claim", "trial-start", "trial-review", "patch"] {
+    for verb in ["claim", "patch"] {
         assert_eq!(ask(&[verb]).code, 2, "{verb}");
     }
     assert_eq!(ask(&["patch", "--selftest"]).code, 0);

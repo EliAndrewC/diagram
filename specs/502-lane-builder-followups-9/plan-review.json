@@ -698,6 +698,62 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T20": {
+   "section_sha256": "9a86a3945d489cc16d66631b17a27b894a5fd32eea147b802a07f2eb50010c7b",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The trial form is dropped whole, code as well as text, its question carried by the measurements list",
+     "class": "within",
+     "why": "The task line drops the trial checklist because the measurement list asks its best question; the GM signed 495's lists off on 2026-12-22 and accepted the recommendations. Dropping text alone would leave commands reading a deleted template."
+    },
+    {
+     "id": "D2",
+     "summary": "456, 457 and 458 are closed as Withdrawn, dated and naming this task, not as Done",
+     "class": "within",
+     "why": "The task line says the three open trials are closed; none was measured, so Withdrawn is the accurate way to close them."
+    },
+    {
+     "id": "D3",
+     "summary": "make trial, make trial-review, their verbs, trial.rs with its tests and the template are deleted, with the verb lists that name them",
+     "class": "within",
+     "why": "The way in to a dropped form; nothing else is served by them on the plan's account."
+    },
+    {
+     "id": "D4",
+     "summary": "The review gate's exemption for a running trial is removed from spec_owes and review-gate.sh with the engine-changed argument only it read",
+     "class": "within",
+     "why": "The exemption existed only for the dropped form. Removal makes the gate stricter, and the plan says no other exemption moves."
+    },
+    {
+     "id": "D5",
+     "summary": "The promise check no longer takes make trial for a filing",
+     "class": "within",
+     "why": "The target no longer exists."
+    },
+    {
+     "id": "D6",
+     "summary": "The form's section becomes a short note, the exemption leaves the SPEC_REVIEWED_BEFORE_BUILD card with a history entry, and process-decisions part-2 no longer says 458 will weigh anything",
+     "class": "within",
+     "why": "The text follows the dropped form and the closed trial; the card's rule itself is not loosened."
+    },
+    {
+     "id": "D7",
+     "summary": "The event log's bucket for trial and trial-review, and the history in the specs of 438, 440 and 442, are kept",
+     "class": "within",
+     "why": "Past logs and records only; no way to start a trial is left by them."
+    },
+    {
+     "id": "D8",
+     "summary": "Tests: a running brief of the old form owes its verdict, in spec_owes and in the gate's suite; deleted verbs leave the suites' lists",
+     "class": "within",
+     "why": "Shows the removal took effect; narrows nothing asked."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -927,6 +983,18 @@
    "sha256": "5077be8a59f4d57e2f2cebd7a4e8861bac626c1c28f039b13c7ad641784417ef",
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T20 (the GM's sign-off of 495's question lists, 2026-12-22)": {
+   "sha256": "067eb542d15272f5e7dff7bfa7b32e3e5801a785e19e84fb7426d7b43c1761bd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T20 Approach (checklist part A)": {
+   "sha256": "74e7b08a047ebf903d93d486f66391ee5fb455525d579aec75be253d8cf6e6a9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   }
  },
@@ -2624,6 +2692,64 @@
      "summary": "The refresh moves to its own file, and the tests stand in test-l7r-gate.16.sh with a case that staging's marked build is cut by neither rule.",
      "class": "within",
      "why": "File layout and test placement; nothing asked is reduced."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T20 (the GM's sign-off of 495's question lists, 2026-12-22)",
+    "### T20 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The trial form is dropped whole, code as well as text, its question carried by the measurements list",
+     "class": "within",
+     "why": "The task line drops the trial checklist because the measurement list asks its best question; the GM signed 495's lists off on 2026-12-22 and accepted the recommendations. Dropping text alone would leave commands reading a deleted template."
+    },
+    {
+     "id": "D2",
+     "summary": "456, 457 and 458 are closed as Withdrawn, dated and naming this task, not as Done",
+     "class": "within",
+     "why": "The task line says the three open trials are closed; none was measured, so Withdrawn is the accurate way to close them."
+    },
+    {
+     "id": "D3",
+     "summary": "make trial, make trial-review, their verbs, trial.rs with its tests and the template are deleted, with the verb lists that name them",
+     "class": "within",
+     "why": "The way in to a dropped form; nothing else is served by them on the plan's account."
+    },
+    {
+     "id": "D4",
+     "summary": "The review gate's exemption for a running trial is removed from spec_owes and review-gate.sh with the engine-changed argument only it read",
+     "class": "within",
+     "why": "The exemption existed only for the dropped form. Removal makes the gate stricter, and the plan says no other exemption moves."
+    },
+    {
+     "id": "D5",
+     "summary": "The promise check no longer takes make trial for a filing",
+     "class": "within",
+     "why": "The target no longer exists."
+    },
+    {
+     "id": "D6",
+     "summary": "The form's section becomes a short note, the exemption leaves the SPEC_REVIEWED_BEFORE_BUILD card with a history entry, and process-decisions part-2 no longer says 458 will weigh anything",
+     "class": "within",
+     "why": "The text follows the dropped form and the closed trial; the card's rule itself is not loosened."
+    },
+    {
+     "id": "D7",
+     "summary": "The event log's bucket for trial and trial-review, and the history in the specs of 438, 440 and 442, are kept",
+     "class": "within",
+     "why": "Past logs and records only; no way to start a trial is left by them."
+    },
+    {
+     "id": "D8",
+     "summary": "Tests: a running brief of the old form owes its verdict, in spec_owes and in the gate's suite; deleted verbs leave the suites' lists",
+     "class": "within",
+     "why": "Shows the removal took effect; narrows nothing asked."
     }
    ]
   }
