@@ -1,5 +1,5 @@
-// The shell's door to the one lookup (498 T02): a path for a reference, an exit code for each way it finds no one answer, and a list of
-// changed paths read without the disk.
+// The shell's door to the one lookup: a path for a reference, an exit code for each way it finds no one answer, and a list of changed
+// paths read without the disk.
 
 use std::io::{self, Read};
 use std::path::Path;
@@ -56,7 +56,7 @@ fn a_reference_prints_its_path_and_a_miss_its_code() {
     }
 }
 
-// 498 T06: every task's own file, a malformed one in its place with its fault.
+// Every task's own file is listed, a malformed one in its place with its fault.
 #[test]
 fn the_tasks_that_are_files_are_listed_the_malformed_ones_too() {
     let d = tree();

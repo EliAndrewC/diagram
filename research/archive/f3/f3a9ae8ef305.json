@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T02:51:12+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/1230204/R0000401/full/2400,/0/default.jpg",
+ "first": "f3/f3a9ae8ef305/20261223T025107Z",
+ "gm_copies": [],
+ "keys": [
+  "inari-jinja-shiryo-7-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "f3/f3a9ae8ef305/20261223T025107Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "85979d6aedfec6ccdcceda847f32de0ba6675f5c2b2cd109788868f86c35934e",
+ "url": "https://dl.ndl.go.jp/api/iiif/1230204/R0000401/full/2400,/0/default.jpg"
+}

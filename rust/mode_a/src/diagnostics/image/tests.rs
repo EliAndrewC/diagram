@@ -1,4 +1,4 @@
-// A render read as PIL read it (feature 449 T150): each PNG form, the refusals, base64 and the page's id map.
+// A render read as PIL reads it: each PNG form, the refusals, base64 and the page's id map.
 //
 // Research:
 //     the diagnostics' tests - NONE: fixtures and assertions, no map decision
@@ -140,7 +140,7 @@ fn a_page_s_id_map_decodes_and_a_row_past_the_first_refuses() {
         [((0, 8), "well".to_owned()), ((0, 4), "road".to_owned())]
     );
     assert!(decode_idmap("\"palette\": {}").unwrap().is_none());
-    // a row past the first, `red,green` (fixed: the Python's `int()` refused it), and a key of neither form
+    // a row past the first, `red,green`, and a key of neither form
     let rows = page.replace("\"8\":", "\"4,4\":");
     assert_eq!(decode_idmap(&rows).unwrap().unwrap().palette[0].0, (4, 4));
     let bad = page.replace("\"8\":", "\"x\":");
@@ -155,10 +155,9 @@ fn a_page_s_id_map_decodes_and_a_row_past_the_first_refuses() {
     );
 }
 
-// Each format and mode HEAD's PIL wrote and read (`pil.json`, written by PIL 12.3.0 in a scratch probe, 2026-11-18), read here as PIL
-// read it: every lossless one pixel for pixel; JPEG within its decoders' rounding (zune-jpeg against libjpeg-turbo: 2 levels at most
-// on these, measured). FIXED (feature 449 T183, T150's finding): the two TIFF forms the `image` crate does not read, gray with alpha
-// and a palette, were refused; they are read as PIL read them.
+// Each format and mode PIL wrote and read (`pil.json`, written by PIL 12.3.0), read here as PIL read it: every lossless one pixel for
+// pixel, the TIFF forms the `image` crate refuses among them; JPEG within its decoders' rounding (zune-jpeg against libjpeg-turbo: 2
+// levels at most on these, measured).
 #[test]
 fn every_format_reads_as_pil_reads_it() {
     let v: serde_json::Value = serde_json::from_str(include_str!("pil.json")).unwrap();
@@ -191,9 +190,8 @@ fn every_format_reads_as_pil_reads_it() {
     assert_eq!(jpeg.iter().filter(|(_, near)| *near).count(), 3);
 }
 
-// An 8-bit palette TIFF, 2 x 1, its indices 1 and 0 over (10, 20, 30) and (40, 50, 60), big-endian or little: PIL writes its palettes
-// little-endian, so a scratch probe wrote both forms by hand, and PIL 12.3.0 read each as `P`, RGB `28323c0a141e` (2026-11-18, feature
-// 449 T183).
+// An 8-bit palette TIFF, 2 x 1, its indices 1 and 0 over (10, 20, 30) and (40, 50, 60), big-endian or little. It is built by hand because
+// PIL writes its palettes little-endian alone; PIL 12.3.0 reads both forms as `P`, RGB `28323c0a141e`.
 fn palette_tiff(big: bool) -> Vec<u8> {
     let n = |v: u32, width: usize| {
         if big {
@@ -239,9 +237,8 @@ fn palette_tiff(big: bool) -> Vec<u8> {
     out
 }
 
-// FIXED (feature 449 T183): a palette TIFF big-endian or little reads through its color map; a palette form PIL
-// wrote but this port does not read is refused naming it, never read as something else; a TIFF the decoder cannot read is refused as
-// one that does not decode.
+// A palette TIFF big-endian or little reads through its color map; a palette form that is not read here is refused naming it, never read as
+// something else; a TIFF the decoder cannot read is refused as one that does not decode.
 #[test]
 fn a_palette_tiff_reads_in_either_order_and_another_palette_form_is_refused() {
     for big in [true, false] {

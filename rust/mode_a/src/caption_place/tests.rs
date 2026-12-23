@@ -1,5 +1,5 @@
-// The placer's rules (feature 449 T202), each on a small sheet where the rule decides: research/questions/0242's and 0330's drawing
-// pages, one test a rule.
+// The placer's rules, each on a small sheet where the rule decides, one test a rule. A test that opens with 0242 or 0330 holds a rule of
+// that question's drawing page (research/questions/).
 //
 // Research: the placer's rule tests - NONE: tests of the rules claimed where the placer decides them, deciding nothing themselves
 
@@ -134,8 +134,9 @@ fn at_the_usual_gap_a_caption_stands_nearer_its_own_feature() {
 // 0242 and 0330: every place at the usual gap taken, the same places are tried further out; within twice the gap no leader is drawn.
 #[test]
 fn a_step_out_within_twice_the_gap_has_no_leader() {
-    // every place at the usual gap taken - a lid 0.5 px under the place above, buildings on the other seven - and the place a step out
-    // (1.5 gaps) clear of the lid by 0.5 px: nearer the lid than its own disc, which a place at the usual gap may not be, and taken
+    // every place at the usual gap is taken, by a lid across the foot of the place above and buildings on the other seven. The place a
+    // step out (1.5 gaps) clears the lid by 0.5 px: it stands nearer the lid than its own disc, which a place at the usual gap may not,
+    // and is taken all the same.
     let walls = [
         block_at((150, 158, 100, 58)),
         block_at((150, 100, 40, 116)),
@@ -261,7 +262,7 @@ fn a_second_name_takes_the_nearest_free_row() {
     assert!(d > 0.0 && b.center.1 < a.center.1);
 }
 
-// 0242: among loose parts, a caption is seated beside the box holding them all, never on the bare ground between them.
+// Of loose parts, a caption is seated beside one part at the usual gap, never on the bare ground between them.
 #[test]
 fn loose_parts_are_named_beside_their_box() {
     let tubs = r##"<g data-kind="fire-water tubs"><circle cx="100" cy="150" r="4" fill="#7A9AB0"/><circle cx="260" cy="150" r="4" fill="#7A9AB0"/><text font-size="8">tubs</text></g>"##;
@@ -424,7 +425,7 @@ fn a_self_closed_text_is_rewritten() {
     assert!(out.contains("text-anchor=\"middle\""), "{out}");
 }
 
-// A leader point's helper: nothing further to check than the seat's own block.
+// A level block's corners stand evenly about the center it was given.
 #[test]
 fn a_blocks_corners_hold_its_center() {
     let q = block((1.0, 2.0), 4.0, 2.0, 0.0);
@@ -435,7 +436,6 @@ fn a_blocks_corners_hold_its_center() {
 // 0242: a place at the usual gap whose neighbor's box comes near but whose ink stands far off it is nearer its own feature.
 #[test]
 fn a_neighbor_a_full_gap_away_does_not_refuse_the_usual_gap() {
-    // a disc beside the place above, its box within a gap of the block's box but its curve a full gap off
     // an L whose box holds the place above, its ink 60 px off it
     let l = r##"<polygon points="100,60 300,60 300,70 110,70 110,135 100,135" fill="#555" data-kind="wall"/>"##;
     let all = seats(&sheet(400, 300, &format!("{l}{}", well(200, 150, "well"))));
@@ -530,8 +530,8 @@ fn a_place_in_an_outlines_notch_is_not_on_it() {
     assert!(super::geom::inside(s.center, outline), "{:?}", s.center);
 }
 
-// A feature whose every inside place is taken, and every place beside it: it covers least, its middle among the places scored; a
-// caption that cuts into lines clears the place with its cut.
+// A feature with every place on it and beside it taken: its caption covers least, on one line, the feature's middle among the places
+// scored. And where no ranked place is on the picture, the caption goes to the feature's middle, moved onto the picture.
 #[test]
 fn the_last_resort_scores_the_middle_and_cuts_where_that_clears() {
     let hall = r##"<g data-kind="hall"><rect x="10" y="10" width="40" height="20" fill="#DDB87A"/><text font-size="8">the hall</text></g><g data-kind="hearth"><rect x="20" y="10" width="20" height="20" fill="#333"/><text font-size="1">h</text></g>"##;
@@ -549,7 +549,7 @@ fn the_last_resort_scores_the_middle_and_cuts_where_that_clears() {
     let s = of(&all, "the hall");
     assert!(matches!(s.how, How::CoverLeast(c) if c > 0.0));
     assert!(s.cut.is_none());
-    // a picture narrower than the caption's one line, its feature near the foot: no place is on it, and the middle moved onto it
+    // a picture narrower than the caption's one line, its feature near the foot
     let src = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 40"><g data-kind="post"><circle cx="6" cy="38" r="1" fill="#555"/><text font-size="6">abcdefgh</text></g></svg>"##;
     let all = seats(src);
     let s = of(&all, "abcdefgh");
@@ -693,8 +693,8 @@ fn a_caption_is_not_seated_across_a_wall() {
     assert!(dist(s.center, (200.0, 136.0)) < 40.0);
 }
 
-// 0242 on loose parts: scattered tubs are named beside one of them, the nearest the middle of them all first - never on the bare
-// ground between; a house of two blocks is named on one of its blocks.
+// Scattered tubs are named beside one of them, the nearest the middle of them all first, never on the bare ground between; a house of
+// two blocks is named on one of its blocks.
 #[test]
 fn loose_parts_are_named_by_a_member() {
     let tubs = r##"<g data-kind="fire-water tubs"><circle cx="100" cy="150" r="4" fill="#7A9AB0"/><circle cx="300" cy="150" r="4" fill="#7A9AB0"/><circle cx="190" cy="150" r="4" fill="#7A9AB0"/><text font-size="8">tubs</text></g>"##;
@@ -838,7 +838,8 @@ fn a_name_lies_across_its_own_details_not_anothers() {
     ));
 }
 
-// A name as wide as its feature but not its feature's inside lies across the outline's own stroke, its feature's last pass.
+// A name that fits its feature's box but not the space inside the outline's stroke is set across that stroke, once every place beside
+// the feature at the usual gap is taken.
 #[test]
 fn a_name_as_wide_as_its_feature_lies_across_its_own_outline() {
     let shed = r##"<g data-kind="shed"><rect data-id="s" x="100" y="100" width="18" height="30" fill="#C9A57A" stroke="#333" stroke-width="4"/><text font-size="8" data-names="s">shed</text></g><g data-kind="other"><rect data-id="o" x="90" y="80" width="40" height="70" fill="none"/><text font-size="8" data-names="o">x</text></g>"##;

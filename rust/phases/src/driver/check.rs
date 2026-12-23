@@ -1,6 +1,5 @@
-// The finished map's checks (feature 444 T42; the GM 2026-11-07: "focus entirely on our Rust code ... until our Rust is solid"):
-// what a stage drew read back against the rules its research keeps, so the cohort finds a stage that draws a thing wrong, not
-// only one that refuses. Each check names what it found; none moves anything.
+// The finished map's checks: what a stage drew is read back against the rules its research keeps, so the cohort finds a stage that
+// draws a thing wrong, not only one that refuses. Each check names what it found; none moves anything.
 //
 // Research:
 //     the map's checks - NONE: read-only, each rule's claim at the Rust that keeps it while laying
@@ -11,8 +10,8 @@ use crate::field::fan::Pt;
 use crate::field::geom::{inside, seg_dist};
 use crate::field::index::{bbox, Index};
 
-// How far inside a ring a point must stand to count as on it, and how close to a line's water past its half-width (ft): a
-// drawing's slack, so two features sharing an edge read as neighbors.
+// How far one shape must reach into another to count as lying on it (ft): a drawing's slack, so two features sharing an edge read as
+// neighbors. The clearance from water is the hem's own (`hem::CLEAR_FT`).
 //
 // Research:
 //     the drawing's slack - CONVENTION: a foot, under a bund's 1.5 ft stroke, so a shared edge is not an overlap
@@ -125,7 +124,7 @@ fn boxes_meet(a: (Pt, Pt), b: (Pt, Pt)) -> bool {
 
 // Where the field `ring` lies over the settlement's band (the houses' ground the seat chose, `frame`'s), or `None`: the band
 // asked whole by `lies_over`, its near edge, on the field's side, drawn back by the seat's own `FIELD_IN_BAND_MAX` of its depth
-// first - the dip a straight band along a bending field edge is let make into the paddy (449 T435).
+// first - the dip into the paddy that a straight band along a bending field edge is allowed.
 //
 // Research:
 //     the band's whole area asked - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: the cluster beside its paddy, on the higher, drier ground - so no part of the houses' band lies over the field past the dip the seat allows a straight band along a bending margin (`seat::margins::FIELD_IN_BAND_MAX`, a tenth of its depth, a GUESS), the drawing's slack beyond it; the page gives no gap between the houses and the paddy (449 T435)
@@ -144,7 +143,7 @@ fn on_band(frame: &crate::seat::Frame, ring: &[Pt]) -> Option<Pt> {
 
 // Why the dry plot `poly` is not a plot's size, or `None`: its inner edge (`poly[0]`-`poly[1]`, on the canal's side) or its outer
 // edge (`poly[3]`-`poly[2]`) running past `STRETCH_SHARE` of a plot's length or under `PINCH_SHARE` of it - the hem's two bounds
-// on a strip, the stretch it cuts past and the pinch it ends a climb under (449 T435).
+// on a strip, the stretch it cuts past and the pinch it ends a climb under.
 //
 // Research:
 //     a plot's size held - GUESS: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html draws each plot roughly 92 ft across (`PLOT_FT`), never dwarfing the rice basins, and a strip's edge never under half a plot's length; the page is silent on how far past a plot's length a strip may run, so the bound is the hem's own `STRETCH_SHARE` (1.5 plots), a GUESS, and the pinch's `PINCH_SHARE` (half a plot), the page's GUESS - each edge's straight length, within a hundredth of a foot
@@ -203,7 +202,7 @@ const POND_AREA_POINTS: u32 = 64;
 const RIM_POINTS: u32 = 32;
 
 // The water the map draws, filed once in the water index at each line's drawn width, with what each segment is, and the ponds:
-// asked of each dry plot (449 T433).
+// asked of each dry plot.
 //
 // Research:
 //     the drawn water - NONE: the check's lookup; what it keeps a plot off is `Drawn::of`'s and `Drawn::meets`'
@@ -397,7 +396,8 @@ pub fn check(r: &Rolled) -> Vec<String> {
     out
 }
 
-// The tameike's reeds off the dry plots; the paddy is painted over them, the deleted `pond_reeds`' cut on the sheet (`roll`).
+// The dry plots off the tameike's reeds and off the settlement's ground. Reeds reaching into the paddy are no break: the field is
+// painted over them (`roll`).
 //
 // Research:
 //     no dry plot in the reeds - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: the dry fields drawn on the higher, drier ground along the paddy's high edge, where the paddy water stops - so none on the reed bed round the tameike at the field's foot; the plot's whole area asked of the reeds' ring past the drawing's slack (`lies_over`), not its corners (449 T434)
@@ -518,7 +518,7 @@ fn walled_by_reeds(r: &Rolled, s: &crate::field::staged::PolderStage, center: Pt
 }
 
 // A polder's own checks: its seat off its block, a dry way out of it past the waterside reeds, the settlement's ground off the dike
-// and the ring canal, its waterside reeds off its ground, the block on the canvas.
+// and the ring canal, the waterside reeds off the block, the block on the canvas.
 //
 // Research:
 //     the polder's checks - research/questions/0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html: the reeds outside the dike on the flanks that face the water, the settlement on the block's dry shore - each strip's and the houses' band's whole area asked of the block past the drawing's slack (`lies_over`, `on_band`), not their middles (449 T435)

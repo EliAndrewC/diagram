@@ -1,5 +1,5 @@
-// `make pool-count` over a small pool log (470 T67): the takes against the count, the hold past a hand-in, the time-weighted
-// trees held and the rule's deferrals, each figure worked by hand below.
+// `make pool-count` over a small pool log: the takes against the count, the hold past a hand-in, the time-weighted trees held and the
+// rule's deferrals, each figure worked by hand below.
 
 use super::{cli, report};
 use l7r_check_rounds::checks::arbiter::epoch_iso;
@@ -65,10 +65,10 @@ fn the_trees_held_are_weighted_actual_and_under_the_rule() {
     let out = report(LOG, window());
     // actual: 10:00-10:10 1, 10:10-10:20 2, 10:20-10:31 3, 10:31-10:35 2, 10:35-10:40 3, 10:40-10:50 2, 10:50-11:00 1,
     // 11:00-11:30 0, 11:30-12:00 1 = (10 + 20 + 33 + 8 + 15 + 20 + 10 + 0 + 30) / 120 = 1.217 tree-minutes a minute.
-    // under the rule: a 10:00-10:31; b waits (30 min); c, a repair, 10:20-10:50 past the count; d waits (25 min); a's release
-    // at 10:31 frees nothing under the count (c holds it); c's at 10:50 starts b to 11:20 (waited 40 min), whose end starts d to
-    // 11:45 (45 min); e at 11:30 waits behind d, 11:45 to 12:15 (15 min). 10:00-10:20 1, 10:20-10:31 2, 10:31-12:00 1 =
-    // (20 + 22 + 89) / 120 = 1.092.
+    // under the rule: a 10:00-10:31; b, a hold of 30 min, waits; c, a repair, 10:20-10:50 past the count; d, a hold of 25 min, waits;
+    // a's release at 10:31 frees nothing under the count (c holds it); c's at 10:50 starts b to 11:20 (waited 40 min), whose end
+    // starts d to 11:45 (waited 45 min); e at 11:30 waits behind d, 11:45 to 12:15 (waited 15 min). 10:00-10:20 1, 10:20-10:31 2,
+    // 10:31-12:00 1 = (20 + 22 + 89) / 120 = 1.092.
     assert!(out.contains("      1    2.0    1.22    1.09\n"), "{out}");
     let all = "  all         actual 1.22, under the rule 1.09\n";
     assert!(out.contains(all), "{out}");
@@ -121,8 +121,7 @@ fn an_empty_log_says_none_and_the_door_says_how_to_use_it() {
     assert_eq!(given.stdout, report(LOG, window()));
 }
 
-// A take with no count read yet waits on nothing (`replay.py`'s `or 99`), a count of 0 likewise, and a take still waiting at the
-// end of the log starts after the last hold ends.
+// A take with no count read yet waits on nothing, and a count of 0 bounds nothing either.
 #[test]
 fn a_take_with_no_count_is_unbounded() {
     let log = r#"{"utc":"2026-12-01T10:00:00Z","event":"take","tree":"/t/a","detail":"1 T1"}

@@ -1,12 +1,9 @@
-// The records `make tool-yield` counts (feature 406 T04; feature 449 T120, from `tool_yield.py`): the guard log, every clone's usage
-// and event logs, the review ledger, the round arbiter's rulings and the bypass log, each read as the Python read it - a line that is
-// not JSON skipped, a file that cannot be read skipped where the Python skipped it, and a bypass record that is no object the
-// Python's raise. The guard log and the clones are walked in the directory's own order, as `pathlib`'s and `glob`'s walks are: a time
-// `utc` cannot read is 0, which restarts a tool's first use (`Tally::use_at`), so the order is the Python's.
+// The records `make tool-yield` counts: the guard log, the main checkout's usage and event logs, the review ledger, the round
+// arbiter's rulings and the bypass log. A line that is not JSON is skipped, and so is a log that cannot be read; a ledger that cannot be
+// read, or a bypass record that is no object, is an error.
 //
-// EACH RECORD IS TALLIED AS IT IS READ AND KEPT NO LONGER (497 T18): the guard log, the usage log and the event logs were read
-// into whole vectors of rows first, which on 2026-12-19 stood at 2.8 GB over 628 MB of event logs when the laptop's memory watch
-// killed the run; a re-run on 2026-12-21 passed 4.76 GB resident in 44.8 s and was stopped at a 5 GB cap.
+// EACH RECORD IS TALLIED AS IT IS READ AND KEPT NO LONGER: the logs hold hundreds of megabytes, and held whole as rows they take several
+// gigabytes of memory, enough for the run to be killed.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::io::BufRead as _;
@@ -35,8 +32,8 @@ const GUARD_HIT: [&str; 6] = [
 ];
 const GUARD_MISS: [&str; 1] = ["escaped"];
 
-// A pass with a finding: a verdict word, a bare "findings" (not "0 findings"), or a count above 0 of a finding kind (measured
-// 2026-10-19 on the ledger: "findings" is the commonest verdict; "TRUTH 1", "1 FIX, 1 NOTE", "1 VOCABULARY" its counted forms).
+// A pass with a finding: a verdict word, a bare "findings" (the ledger's commonest verdict; not "0 findings"), or a count above 0 of a
+// finding kind (its counted forms are such as "TRUTH 1", "1 FIX, 1 NOTE" and "1 VOCABULARY").
 static FINDING: LazyLock<Regex> = LazyLock::new(|| {
     re(concat!(
         r"(?i)BLOCK|CHANGES|DRIFT|MISLABEL|NEEDS|TOUCHES|change-route|process-fault|FAIL|CONTRADICT|NOT-FOUND|DIFFERS",
@@ -46,19 +43,19 @@ static FINDING: LazyLock<Regex> = LazyLock::new(|| {
 });
 static DATE: LazyLock<Regex> = LazyLock::new(|| re(r"^\d{4}-\d\d-\d\d"));
 
-// Seconds since the epoch of an ISO time (`...Z` or with an offset); 0 where it is unreadable (`utc`).
+// Seconds since the epoch of an ISO time (`...Z` or with an offset); 0 where it is unreadable.
 #[must_use]
 pub fn utc(text: &str) -> f64 {
     ts(text).unwrap_or(0.0)
 }
 
-// Each JSON object of a JSONL file handed to `fold` as its line is read, none kept here (497 T18): a line decoded with
-// `errors="replace"` and split at every line break `splitlines` knows, one that is not a JSON object skipped; none where `path`
-// is no file. The step-back's readers read through it too.
+// Each JSON object of a JSONL file handed to `fold` as its line is read, none kept here. Bytes that are not UTF-8 are replaced, the text
+// is split at every line break `splitlines` knows, and a line that is not a JSON object is skipped; there is none where `path` is no
+// file. The step-back's readers read through it too.
 //
 // # Errors
 //
-// The file cannot be read (the Python's `OSError`), or `fold`'s own error, which ends the read.
+// The file cannot be read, or `fold`'s own error, which ends the read.
 pub fn each_object(
     path: &Path,
     mut fold: impl FnMut(Row) -> Result<(), Raised>,
@@ -66,8 +63,8 @@ pub fn each_object(
     read_objects(path, &mut fold)
 }
 
-// `each_object`'s read, compiled once rather than once a fold, so its error path is one code every caller shares (a generic
-// copy no caller's file fails to read was a line no test reached, lane-633).
+// `each_object`'s read, compiled once rather than once a fold, so that every caller shares its error path: in a copy of its own for
+// each fold, the path would be a line no test reaches wherever no caller's file fails to read.
 fn read_objects(
     path: &Path,
     fold: &mut dyn FnMut(Row) -> Result<(), Raised>,
@@ -91,7 +88,7 @@ fn read_objects(
     }
 }
 
-// A JSONL file's objects, none where it cannot be read (`jsonl`): for the small logs (the arbiter's rulings) alone.
+// A JSONL file's objects, none where it cannot be read. It keeps them all, so it is for the small logs (the arbiter's rulings) alone.
 #[must_use]
 pub fn jsonl(path: &Path) -> Vec<Row> {
     let mut out = Vec::new();
@@ -103,8 +100,9 @@ pub fn jsonl(path: &Path) -> Vec<Row> {
     out
 }
 
-// Every guard-log firing tallied as its file is read, in the directory's order (`guard_rows`), then every one the host's nightly tidy
-// packed into the log's `archive/` (483 T66: the directory holds only today's), an archived entry still in the directory read there.
+// Every guard-log firing tallied as its file is read, then every one that the host's nightly tidy packed into the log's `archive/` (the
+// directory holds only the day's own). An archived entry still in the directory is read there. The files come in the directory's own
+// order, unsorted, so where an entry's time is unreadable a tool's first use depends on that order (`Tally::use_at`).
 pub fn tally_guards(t: &mut Tools, guard_log: &Path) {
     let mut live = HashSet::new();
     for p in ending(guard_log, ".json") {
@@ -131,10 +129,8 @@ fn tally_bytes(t: &mut Tools, bytes: &[u8]) {
     }
 }
 
-// The main checkout's git directory, where the event and usage logs live (`git_dirs`): the layout resolver's main checkout (463
-// T056), whose `.git` every `.worktrees/<role>` names through its `.git` FILE. A directory is listed only where it owns its git
-// directory, as the Python's `.git` directory test kept it: a worktree, whose git directory is the checkout's, never. The session
-// clones under `<checkout>/.clones/`, read beside it until 476 T41, stand no more in the new shape (476 T79's reading).
+// The main checkout's git directory, where the event and usage logs live, from any of the repository's trees; none where that checkout
+// does not own its git directory. A worktree's git directory is the checkout's, so it is never listed.
 #[must_use]
 pub fn git_dirs(root: &Path) -> Vec<PathBuf> {
     let base = l7r_base::layout::Layout::of(root)
@@ -142,8 +138,8 @@ pub fn git_dirs(root: &Path) -> Vec<PathBuf> {
     own_git_dir(&base).into_iter().collect()
 }
 
-// The git directory `dir` owns - the resolver's common directory where `dir` is its owner - else None: a worktree (its `.git` a
-// file naming another's) and a directory in no repository of its own (one above it resolved) have none.
+// The git directory `dir` owns: the resolver's common directory where `dir` is its owner. A worktree (its `.git` a file naming
+// another's) and a directory in no repository of its own (one above it resolved) have none.
 fn own_git_dir(dir: &Path) -> Option<PathBuf> {
     let owner = std::fs::canonicalize(dir).ok()?;
     l7r_base::layout::common_dir(dir).filter(|c| c.parent() == Some(owner.as_path()))
@@ -155,7 +151,7 @@ fn own_git_dir(dir: &Path) -> Option<PathBuf> {
 //
 // The ledger is not UTF-8 or cannot be read.
 pub fn ledger_rows(root: &Path) -> Result<Vec<[String; 5]>, Raised> {
-    // the folder's month files joined, each read as the one file was (484 T04)
+    // the ledger folder's month files, read as one text
     let mut text = String::new();
     for f in l7r_records::ledger::folder::files(&root.join(l7r_records::ledger::folder::DIR)) {
         text.push_str(&read_text(&f)?);
@@ -194,7 +190,7 @@ fn tally_guard(t: &mut Tools, row: &Row) {
     tool.miss(when, GUARD_MISS.contains(&event.as_str()));
 }
 
-// `str(value or default)`.
+// The text of a value, or `default` where it is missing or falsy as Python has it (empty, 0, false, null).
 fn py_or(value: Option<&Value>, default: &str) -> String {
     value
         .filter(|v| truthy(v))
@@ -256,7 +252,7 @@ pub fn tally_events(t: &mut Tools, logs: &[PathBuf], usage_began: f64) {
 // The sessions' make runs: each PreToolUse's (id, (target, time)) and the ids that ended, or failed.
 #[derive(Default)]
 struct Runs {
-    // `pre` is a dict: a repeated id keeps its first place and takes the later value
+    // in the order they started; a repeated id keeps its first place and takes the later value
     pre: Vec<(String, (String, f64))>,
     at: HashMap<String, usize>,
     post: HashSet<String>,
@@ -265,7 +261,7 @@ struct Runs {
 
 impl Runs {
     fn event(&mut self, t: &mut Tools, row: &Row) {
-        // a line no hook wrote (feature 451 T05: a gate tool's `Phase` names its run's make target) is passed over before its time
+        // a line that marks no hook event (`events::ASIDE`) is passed over: a `Phase` span names its run's make target, and is no run
         if super::super::events::ASIDE.contains(&or_s(row, "ev").as_str()) {
             return;
         }
@@ -350,7 +346,7 @@ pub fn tally_ledger(t: &mut Tools, rows: &[[String; 5]]) -> BTreeSet<String> {
 pub fn tally_arbiter(t: &mut Tools, root: &Path) -> bool {
     let tool = entry(t, "review", "round-arbiter");
     let mut read = false;
-    // every feature, in either layout (498 T04)
+    // every feature, in either layout of `specs/`
     for d in l7r_records::features::feature_dirs(&root.join("specs")) {
         for row in jsonl(&d.join("arbiter.jsonl")) {
             if !row.get("ruling").is_some_and(truthy) {
@@ -372,7 +368,7 @@ pub fn tally_arbiter(t: &mut Tools, root: &Path) -> bool {
 //
 // # Errors
 //
-// A bypass record that is no object: the Python's `AttributeError`.
+// A bypass record that is no object.
 pub fn tally_bypass(t: &mut Tools, root: &Path) -> Result<(), Raised> {
     for e in std::fs::read_dir(l7r_records::records::log_dir(
         root,

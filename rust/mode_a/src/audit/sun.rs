@@ -1,18 +1,14 @@
-// A kitchen garden's sun on a hand-drawn sheet (feature 449 T175, `pack_audit/sun.py` whole; feature 283, research 0038's drawing page).
+// A kitchen garden's sun on a hand-drawn sheet (0038's drawing page): a garden needs a certain amount of sun a day, so every sheet that
+// draws one is checked for it.
 //
-// The GM, 2026-09-28: *"a garden needs a certain amount of sunlight per day ... That feels like it should be an automated check that gets
-// run on hand-drawn diagrams that have gardens"*. The record's sun - 38 degrees north in the autumn shoulder month - is walked through
-// the day in half hours; at each step every drawn thing that stands up casts its shadow away from the sun, as far as its height over the
-// tangent of the sun's elevation, and the half hour counts as lit when at least half the bed is out of every shadow. A sun bed needs 6
-// lit hours; a half-shade bed (`data-bed="half-shade"`) 3, a tree's shadow dappled light for it.
+// The record's sun - 38 degrees north in the autumn shoulder month - is walked through the day in half hours. At each step every drawn
+// thing that stands up casts its shadow away from the sun, as far as its height over the tangent of the sun's elevation, and the half hour
+// counts as lit when at least half the bed is out of every shadow. A sun bed needs 6 lit hours; a half-shade bed (`data-bed="half-shade"`)
+// 3, a tree's shadow being dappled light for it.
 //
-// THE GEOMETRY, FROM SHAPELY TO `geo` (feature 449 T175): every caster is a box or the 64-gon `Point.buffer(r, 16)` makes, so convex,
-// and a convex footprint swept along a line is the convex hull of it and its shifted copy - which is what the Python's union of the
-// footprint, the shifted footprint and that hull comes to. So a shadow is its [`hull`], its `intersects` read exactly on the hull's
-// input points (`geo`'s robust predicates), and a caster's overlap with the bed and the bed's area are the products GEOS's shoelace
-// gives an axis-aligned box, exactly. Only the bed's unshaded area is an overlay - `geo`'s union and difference, over `i_overlay` - and
-// it decides one comparison, at least half the bed lit; the port's lockstep (feature 449 T175, deleted with the Python by T212) held that
-// verdict, every half hour, equal to the Python's, the area's distance from GEOS's under the verdict's least distance from its threshold.
+// Every caster is a box or a 64-sided ring, so convex, and what a convex footprint sweeps along a line is the convex hull of it and its
+// shifted copy: a shadow is its [`hull`], with no union to compute. Only the bed's unshaded area needs an overlay of polygons, and all
+// that area decides is whether at least half the bed is lit.
 //
 // Research:
 //     the garden's sun - NONE: the sun walked and the shadows cast by the figures whose claims stand on each, deciding nothing more
@@ -31,7 +27,7 @@ use crate::grids::FTPX;
 use crate::parse::{ParsedPlan, Rect};
 use crate::py::{fixed, fmt_g, max, min, modulo};
 
-// The record's latitude for every shadow it casts (research 0038).
+// The record's latitude for every shadow it casts (0038).
 //
 // Research:
 //     sun latitude - research/questions/0038-sunlight-and-shade-on-the-farm.drawing.html: shadows are cast at 38 degrees north, the temperate middle of the empire the maps are set in.
@@ -46,27 +42,27 @@ pub const DECL_DEG: f64 = -8.5;
 // Research:
 //     sun step - NONE: the day is walked in half-hour steps, a measuring grain.
 pub const STEP_H: f64 = 0.5;
-// A half hour is lit when at least half the bed is out of shadow (research 0038's drawing page, a guess).
+// A half hour is lit when at least half the bed is out of shadow (0038's drawing page, a guess).
 //
 // Research:
 //     lit share of a bed - GUESS research/questions/0038-sunlight-and-shade-on-the-farm.drawing.html: an hour counts as lit when at least half the bed is out of shadow; the page records the counting as a guess.
 pub const LIT_SHARE: f64 = 0.5;
-// Sun crops - daikon, eggplant, cucumber, beans - want about 6 hours or more (research 0038's drawing page).
+// Sun crops - daikon, eggplant, cucumber, beans - want about 6 hours or more (0038's drawing page).
 //
 // Research:
 //     sun bed hours - research/questions/0038-sunlight-and-shade-on-the-farm.drawing.html: a kitchen bed of sun crops such as daikon must get 6 hours of direct sun in autumn.
 pub const SUN_BED_H: f64 = 6.0;
-// Half-shade crops do with 3 to 4 (research 0038's drawing page).
+// Half-shade crops do with 3 to 4 (0038's drawing page).
 //
 // Research:
 //     half-shade bed hours - research/questions/0038-sunlight-and-shade-on-the-farm.drawing.html: a bed of half-shade crops needs 3 hours of direct sun (3 to 4 for such crops).
 pub const HALF_SHADE_BED_H: f64 = 3.0;
-// The farmhouse ridge the record casts a building's shadow from (homesteads 043) - a least height.
+// The farmhouse ridge, the least height the record casts a building's shadow from.
 //
 // Research:
 //     building shadow height - research/questions/0038-sunlight-and-shade-on-the-farm.drawing.html: a building casts its shadow from the farmhouse ridge, about 20 ft, the least height the record gives.
 pub const BUILDING_FT: f64 = 20.0;
-// The surviving earth wall's 1.6 m (buildings 490).
+// A compound wall's height: the 1.6 m of the surviving earth wall that 0038's drawing page takes it from.
 //
 // Research:
 //     wall shadow height - research/questions/0038-sunlight-and-shade-on-the-farm.drawing.html: a compound wall casts its shadow from 1.6 m (~5 ft), the surviving earth wall's height, the least height the record gives.
@@ -81,13 +77,13 @@ pub const TREE_FT: f64 = 10.0 / 0.3048;
 // Research:
 //     small roofed thing height - GUESS: research/questions/0038-sunlight-and-shade-on-the-farm.drawing.html casts a building from the farmhouse ridge's 20 ft and names no smaller class; a roofed thing under `SMALL_BUILDING_SQFT` (a privy, a hokora, a covered way) casts its shadow from 6 ft, the least height a person stands under, so a bed the check fails is surely shaded; no page gives the 6 ft.
 pub const SMALL_BUILDING_FT: f64 = 6.0;
-// The small roofed thing's area.
+// A structure of less than this area casts from [`SMALL_BUILDING_FT`], not from the farmhouse ridge.
 //
 // Research:
 //     small roofed thing area - GUESS: research/questions/0038-sunlight-and-shade-on-the-farm.drawing.html casts a building from the farmhouse ridge's 20 ft and names no smaller class; a roofed thing under 100 sq ft counts as small for its shadow height; no page gives the cutoff.
 pub const SMALL_BUILDING_SQFT: f64 = 100.0;
-// What a sheet draws that does not stand up to cast a garden's shadow: ground and water features, a building's own parts (under its
-// roof, which casts for them) and furniture below head height. Everything else the parser counts as a structure casts.
+// What a sheet draws that casts no shadow on a garden: ground and water features, a building's own parts (under its roof, which casts for
+// them) and furniture whose heights no page gives. Everything else the parser counts as a structure casts.
 //
 // Research:
 //     ground features and a building's parts - GUESS: a basin, a tax barge on its water, and a building's door, veranda, hearth, dais, clerks' seats and altars cast no shadow of their own, the ground's being low and the parts standing under the roof that casts for them; no page gives it.
@@ -108,8 +104,8 @@ pub const NOT_STANDING: [&str; 12] = [
 ];
 // The kind a notice board is drawn under.
 pub const NOTICE_BOARD_KIND: &str = "notice board";
-// THE NOTICE BOARD CASTS (feature 449 T177): it stood in [`NOT_STANDING`], casting nothing, though 0190 measures the frame about 10 to
-// 11 ft high; it casts from the least of those, as every height here is the least the record gives, whatever its drawn footprint.
+// The notice board casts, whatever its drawn footprint: its frame stood about 10 to 11 ft high (0190). It casts from the least of those,
+// as a building, a wall and a tree cast from the least height the record gives.
 //
 // Research:
 //     the notice board's height - research/questions/0190-notice-boards-kosatsuba.html: the board casts its shadow from 10 ft, the least of the 10 to 11 ft the page measures for a post town's frame, drawn as a roofed frame 16 by 6 ft (research/questions/0190-notice-boards-kosatsuba.drawing.html).
@@ -128,8 +124,8 @@ pub const MIN_BED_PX: f64 = 300.0;
 pub const GARDEN_KIND: &str = "vegetable garden";
 static BED_ATTR: LazyLock<Regex> = LazyLock::new(|| py(r#"data-bed="([^"]+)""#));
 
-// One thing that stands up and casts a shadow: its footprint's ring (as shapely's exterior gives it, closed), its height in ft, what
-// it is, whether it is a tree.
+// One thing that stands up and casts a shadow: its footprint's ring (closed, the last point the first), its height in ft, what it is,
+// whether it is a tree.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Caster {
     pub ring: Vec<(f64, f64)>,
@@ -151,7 +147,7 @@ pub fn sun_at(hour: f64, lat_deg: f64, decl_deg: f64) -> (f64, f64) {
     (el.to_degrees(), modulo(az.to_degrees(), 360.0))
 }
 
-// `shapely.geometry.box(x0, y0, x1, y1)`'s ring: counter-clockwise from the lower x's far corner, closed.
+// A box's ring, closed, from its corner at (`x1`, `y0`).
 #[must_use]
 pub fn box_ring(x0: f64, y0: f64, x1: f64, y1: f64) -> Vec<(f64, f64)> {
     vec![(x1, y0), (x1, y1), (x0, y1), (x0, y0), (x1, y0)]
@@ -161,8 +157,7 @@ fn rect_ring(r: &Rect) -> Vec<(f64, f64)> {
     box_ring(r.x, r.y, r.x + r.w, r.y + r.h)
 }
 
-// `Point(cx, cy).buffer(r, 16)`'s ring: GEOS's circle, 64 points from (cx + r, cy) clockwise (`OffsetSegmentGenerator::createCircle`,
-// each angle `-i * (2 pi / 64)`), closed.
+// A circle's ring: 64 points from (cx + r, cy), closed.
 //
 // Research:
 //     its salts, guards and sentinels - NONE: they decide nothing about the place - 64 (circle buffer points, 16 a quarter)
@@ -178,13 +173,12 @@ pub fn circle_ring(cx: f64, cy: f64, r: f64) -> Vec<(f64, f64)> {
     out
 }
 
-// The area GEOS gives an axis-aligned box ([`box_ring`]): its shoelace from the first corner comes to `(x1 - x0) * (y1 - y0)` exactly.
 fn box_area(x0: f64, y0: f64, x1: f64, y1: f64) -> f64 {
     ((x1 - x0) * (y1 - y0)).abs()
 }
 
-// The ground a caster darkens with the sun at (el, az): its footprint and the footprint shifted away from the sun by its shadow's length,
-// and the hull of both - on a sheet north is up and a px is 1/FTPX ft, so the shadow runs (-sin az, +cos az) in px.
+// The ground a caster darkens with the sun at (el, az): the hull of its footprint and of the footprint shifted away from the sun by its
+// shadow's length. On a sheet north is up and a px is 1/FTPX ft, so the shadow runs (-sin az, +cos az) in px.
 #[must_use]
 pub fn hull(caster: &Caster, el_deg: f64, az_deg: f64) -> Polygon<f64> {
     let length = caster.height_ft / el_deg.to_radians().tan() * FTPX;
@@ -223,14 +217,13 @@ impl<'r> Bed<'r> {
         }
     }
 
-    // `bed.area`, GEOS's.
     #[must_use]
     pub fn area(&self) -> f64 {
         let r = self.rect;
         box_area(r.x, r.y, r.x + r.w, r.y + r.h)
     }
 
-    // The bed's area out of every shadow in `shade`: `bed.difference(unary_union(shade)).area`, `geo`'s overlay.
+    // The bed's area out of every shadow in `shade`.
     #[must_use]
     pub fn unshaded(&self, shade: &[Polygon<f64>]) -> f64 {
         if shade.is_empty() {
@@ -314,7 +307,7 @@ pub fn gardens<'p>(plan: &'p ParsedPlan, svg: &Sheet) -> Result<Vec<(&'p Rect, b
     let mut out = Vec::new();
     for r in &plan.fills {
         if kinds.get(&r.pos).map(String::as_str) == Some(GARDEN_KIND) && r.w * r.h >= MIN_BED_PX {
-            // `text[r.pos : text.find(">", r.pos)]`, a find that fails being -1: the text up to its last character
+            // the bed's opening tag, up to its `>`; with none, the text up to its last character
             let start = byte_of(text, r.pos);
             let last = text.char_indices().last().map_or(0, |(b, _)| b);
             let end = text[start..].find('>').map_or(last, |i| start + i);
@@ -346,7 +339,7 @@ pub fn casters(plan: &ParsedPlan, svg: &Sheet, bed: &Bed) -> Result<Vec<Caster>,
     let mut out = Vec::new();
     for r in &plan.structures {
         let kind = kinds.get(&r.pos).map(String::as_str);
-        // a box's intersection with the bed is a box, its area GEOS's product
+        // where a box overlaps the bed the overlap is itself a box, so its area is a plain product
         let (x0, y0) = (max(r.x, b.x), max(r.y, b.y));
         let (x1, y1) = (min(r.x + r.w, b.x + b.w), min(r.y + r.h, b.y + b.h));
         let over = if x1 > x0 && y1 > y0 {
@@ -436,7 +429,7 @@ pub fn garden_sun(plan: &ParsedPlan, svg: &Sheet) -> Result<Vec<String>, Error> 
         let got = lit_hours(&bed, &cs, half);
         let need = if half { HALF_SHADE_BED_H } else { SUN_BED_H };
         if got < need {
-            // a bed short of its hours has a shader, so the list is never empty (feature 449 T182: its "nothing drawn" could not show)
+            // the sun is up for longer than any bed needs, so a bed short of its hours is shaded by something and the list is never empty
             let what = shaders(&bed, &cs, half).join(", ");
             out.push(format!(
                 "the {}kitchen bed at ({},{}), {} by {} ft, has {} h of sun in the shoulder month and needs {} (research 0038's drawing page) - shaded by {what}",
@@ -458,7 +451,7 @@ mod tests {
     use super::{rect_ring, shaders, Bed, Caster};
     use crate::parse::Rect;
 
-    // A half-shade bed is shaded by what stands, never by a tree (feature 283: a bed sown for half shade wants the trees' shade).
+    // A half-shade bed is shaded by what stands, never by a tree: a bed sown for half shade wants the trees' shade.
     #[test]
     fn a_tree_shades_a_sun_bed_and_not_a_half_shade_one() {
         let r = Rect::new(0.0, 0.0, 30.0, 30.0, "", 0);

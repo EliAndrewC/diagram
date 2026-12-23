@@ -1,16 +1,15 @@
-// THE TIER REVIEW WIRED INTO THE SNAPSHOT BATCH end to end (feature 464 T09; FR-012 as amended 2026-11-28: "`main` moves only on
-// a green batch, the review included"): at `review-tier` `develop-to-main` an owed review holds the batch before its gate - its
-// bundle written, ONE `owed` line naming the dispatch, neither a step nor a resume running it and no death read while it waits - and a
-// CLEAR reply recorded lets the next step land it; a red review's findings join the gate's one-pass reds to ONE fix-up builder,
-// whose commit's arrival owes its CHECK (464 T28): answered, the batch lands whole; a finding left open ejects its change; and a
-// fix-up a hold-out drops is voided, so its findings are red again and their change ejected.
+// The tier review wired into the snapshot batch end to end: at `review-tier` `develop-to-main` an owed review holds the batch open
+// - its bundle written, one `owed` line naming the dispatch, neither a step nor a resume running it and no death read while it
+// waits - and a CLEAR reply recorded lets the next step land it; a red review's findings join the gate's one-pass reds to one
+// fix-up builder, whose commit's arrival owes its check: answered, the batch lands whole; a finding left open ejects its change;
+// and a fix-up a hold-out drops is voided, so its findings are red again and their change ejected.
 
 use super::*;
 use l7r_gate_lane_dispatch::review::cli as review_cli;
 use l7r_gate_reviews::reviews::tier_review::{self, State};
 
-// T120's stand-in cover step: red with the `gap` file's text while the tree holds no `fixed.txt` - in the landing and in the gate
-// (`make done`) alike.
+// A stand-in cover step: red with the `gap` file's text while the tree holds no `fixed.txt` - in the landing and in the gate (`make
+// done`) alike.
 const GAP: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/gap\" ] && [ ! -f fixed.txt ]; then cat \"$$c/gap\"; exit 1; fi\n";
 
 // A staged world at `review-tier` `develop-to-main` whose landing and gate read [`GAP`].
@@ -22,7 +21,7 @@ fn review_world(tag: &str) -> World {
 fn review_world_with(tag: &str, gap: &str) -> World {
     let w = world(tag);
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
-    // the landing's own branch, not its first pass alone (464 T67, `FIRST_LINES`)
+    // the landing's own branch, not its first pass alone (`FIRST_LINES`)
     let makefile = makefile.replacen("\nelse\n", &format!("\nelse\n{gap}"), 1);
     put(&w.clone, "Makefile", &format!("{makefile}done:\n{gap}"));
     git(&w.clone, &["commit", "-qam", "the gap's stand-in"]);
@@ -94,8 +93,8 @@ fn fix_up_with(w: &World, id: &str, files: &[(&str, &str)]) -> String {
     sha
 }
 
-// lane-25 (464 T77): a batch formed from develop's snapshot whose every change reached `origin/main` by another route while it waited
-// on its review ends at once - landed with no run and no gate, so its red gate ejects nothing and reverts nothing on `staging`.
+// A batch formed from develop's snapshot whose every change reached `origin/main` by another route while it waited on its review
+// ends at once - landed with no run and no gate after the review, so its red gate ejects nothing and reverts nothing on `staging`.
 #[test]
 fn a_batch_whose_every_change_reached_main_while_it_waited_ends_at_once_never_gated() {
     let w = review_world("lane-snapshot-stale");
@@ -104,7 +103,7 @@ fn a_batch_whose_every_change_reached_main_while_it_waited_ends_at_once_never_ga
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
     assert_eq!(w.events(), ["batch", "owed", "beside"]);
-    // the gate would be red, and main takes the whole snapshot by the GM's direct route
+    // the gate would be red, and main takes the whole snapshot by a push made outside the lane
     std::fs::write(w.common.join("gap"), "rust/x.rs cover-run\n").unwrap();
     git(&w.clone, &["push", "-q", "origin", &format!("{two}:main")]);
     let staging = git(&w.clone, &["rev-parse", "refs/heads/staging"]);
@@ -112,7 +111,7 @@ fn a_batch_whose_every_change_reached_main_while_it_waited_ends_at_once_never_ga
     assert_eq!(step(&l), Ok(true));
     let landed = of(&w, "landed");
     assert_eq!(landed[0]["landed"], json!([one, two]));
-    // its one gate run, beside the review, counted (470 T132), its red never read
+    // its one gate run, beside the review, counted, its red never read
     assert_eq!(landed[0]["runs"], 1);
     assert!(of(&w, "run").is_empty() && of(&w, "eject").is_empty());
     assert!(repairs::read(&w.common).is_empty());
@@ -125,7 +124,7 @@ fn a_batch_whose_every_change_reached_main_while_it_waited_ends_at_once_never_ga
     .lines()
     .all(|s| !s.starts_with("eject:")));
     assert!(log::batches(&w.lane()).pop().is_some_and(|b| !b.open()));
-    // 486 T06: both hand-ins, put on main by the direct route, ticked there by no lane tick (each commit holds its own, 486 T05)
+    // both hand-ins, put on main by that push, ticked there by no lane tick (each commit holds its own)
     let boxes = main_boxes(&w);
     assert!(
         boxes.contains("- [ ] T01 one") && boxes.contains("- [ ] T02 two"),
@@ -135,8 +134,8 @@ fn a_batch_whose_every_change_reached_main_while_it_waited_ends_at_once_never_ga
     assert_eq!(w.refs(), "");
 }
 
-// 464 T77: a batch ONE of whose changes reached `origin/main` by another route while it waited on its review lands that one with
-// no gate and gates the rest, landing both.
+// A batch one of whose changes reached `origin/main` by another route while it waited on its review lands that one with no gate and
+// gates the rest, landing both.
 #[test]
 fn a_batch_one_of_whose_changes_reached_main_while_it_waited_gates_the_rest() {
     let w = review_world("lane-snapshot-part-on-main");
@@ -153,11 +152,10 @@ fn a_batch_one_of_whose_changes_reached_main_while_it_waited_gates_the_rest() {
     assert_eq!(w.origin_holds("b.txt"), "b");
 }
 
-// A RESUMED SNAPSHOT BATCH RUNS THE SNAPSHOT ITS REVIEW READ (464 T78, the decision: FR-004's freeze kept, no re-forming at a
-// resume): develop moves while lane-1 waits on its review, as lane-25's develop moved about 20 times in its 78 minutes; the
-// reply recorded, a restarted runner's resume lands lane-1's two changes alone, and the next step forms lane-2 from develop's tip as
-// it now stands, with the later hand-in. WHY not re-formed: a new snapshot at each resume would void the review (and any fix-up)
-// the batch waited for, and develop moving faster than a review ends would land nothing; the stale snapshot's two harms are T77's.
+// A resumed snapshot batch runs the snapshot its review read, never a new one: develop moves while lane-1 waits on its review; the
+// reply recorded, a restarted runner's resume lands lane-1's two changes alone, and the next step forms lane-2 from develop's tip
+// as it now stands, with the later hand-in. A new snapshot at each resume would void the review (and any fix-up) the batch waited
+// for, and where develop moves faster than a review ends nothing would ever land.
 #[test]
 fn a_resumed_snapshot_batch_runs_the_snapshot_its_review_read_and_develop_s_new_tip_forms_the_next()
 {
@@ -181,8 +179,8 @@ fn a_resumed_snapshot_batch_runs_the_snapshot_its_review_read_and_develop_s_new_
     assert_eq!((next.id.as_str(), next.changes), ("lane-2", vec![three]));
 }
 
-// The kept test's stand-in gate: [`GAP`], each gate and what it was told kept in the common directory's `gates` file as
-// `<target>|<its attempt>|<what it keeps across a fix-up>`.
+// The gate of the test below: [`GAP`], each gate and what it was told kept in the common directory's `gates` file as `<target>|<its
+// attempt>|<what it keeps across a fix-up>`.
 const TOLD: &str = concat!(
     "\t",
     r#"@c=$$(git rev-parse --path-format=absolute --git-common-dir); echo "$@|$$L7R_LANE_ATTEMPT|$$L7R_KEPT_ACROSS" >> "$$c/gates""#,
@@ -228,10 +226,10 @@ fn refused_under(w: &World, other: &str, fixed: &str, reply: &str) {
     assert!(said.stderr.contains(&named), "{}", said.stderr);
 }
 
-// THE GROUP'S ONE TEST KEPT END TO END (491 T04, plan D4): the gate beside the owed review and the one beside the fix-up's check, each
-// told its attempt (468 T203) and read with no second gate (464 T66), its minutes its own (468 T215); the one fix-up for both sets
-// of reds; its check asked of its own commit alone and recorded under that commit's first ten characters (464 T57); the batch
-// landed whole. What each step decides is `snapshot/review/step.rs`'s and `gate.rs`'s unit tests.
+// A review and its fix-up from end to end: the gate beside the owed review and the one beside the fix-up's check, each told its
+// attempt and read with no second gate, its minutes its own; the one fix-up for both sets of reds; its check asked of its own
+// commit alone and recorded under that commit's first ten characters; the batch landed whole. What each step decides is tested in
+// `rust/gate/crates/lane_batch/src/run/snapshot_base/step.rs`'s unit tests and `snapshot/review/gate.rs`'s.
 #[test]
 fn a_red_review_joins_the_gate_s_one_pass_reds_to_one_fix_up_whose_arrival_records_it_fixed_and_the_batch_lands_whole(
 ) {
@@ -275,7 +273,7 @@ fn a_red_review_joins_the_gate_s_one_pass_reds_to_one_fix_up_whose_arrival_recor
         entry["units"],
         json!(["a.txt cover-run", "review f1 scope"])
     );
-    // its commit arrives: its check owed (464 T28), nothing recorded fixed and nothing run until its reply answers the finding
+    // its commit arrives: its check owed, nothing recorded fixed and nothing run until its reply answers the finding
     let fixed = fix_up(&w, "lane-1");
     assert_eq!(step(&l), Ok(true));
     assert!(tier_review::read(&w.common)
@@ -287,7 +285,7 @@ fn a_red_review_joins_the_gate_s_one_pass_reds_to_one_fix_up_whose_arrival_recor
         "{owed:?}"
     );
     assert_eq!(of(&w, "owed").last().unwrap()["fixup"], json!(fixed));
-    // its ONE dispatch is the tier-cycle agent's, the FULL commit in its prompt (464 T84)
+    // its one dispatch is the tier-cycle agent's, the full commit in its prompt
     let check_at = l7r_gate_lane_dispatch::review::check_path(&w.common, "lane-1");
     let prompt = format!(
         "its prompt `MODE check: TREE={} BATCH=lane-1 COMMIT={fixed} BUNDLE={}`",
@@ -339,9 +337,8 @@ fn a_red_review_joins_the_gate_s_one_pass_reds_to_one_fix_up_whose_arrival_recor
     );
 }
 
-// A FIX-UP A HOLD-OUT DROPS IS VOIDED (464 T28, the tier review's 8fce3dbb2f; a cut's until 468 T176): its `fixed` line answers
-// nothing, so the finding on a change of the rest is red again, the fix-up spent - that change ejected and the rest of the prefix landed, never the finding on main
-// with its fix gone.
+// A fix-up a hold-out drops is voided: its `fixed` line answers nothing, so the finding on a change of the rest is red again, the
+// fix-up spent - that change ejected and the rest landed, never the finding on main with its fix gone.
 #[test]
 fn a_fix_up_a_hold_out_drops_is_voided_and_its_finding_s_change_is_ejected() {
     let w = review_world("lane-snapshot-review-voided");
@@ -357,7 +354,7 @@ fn a_fix_up_a_hold_out_drops_is_voided_and_its_finding_s_change_is_ejected() {
     );
     assert_eq!(step(&l), Ok(true));
     // the fix-up edits T03's file, which the candidate formed without T03 does not hold: its pick there stops, and its hunks that
-    // apply (468 T119) cannot be committed - a hook refuses the fix-up's message - so the hold-out drops it
+    // apply cannot be committed - a hook refuses the fix-up's message - so the hold-out drops it
     let fixed = fix_up_with(
         &w,
         "lane-1",
@@ -394,9 +391,9 @@ fn a_fix_up_a_hold_out_drops_is_voided_and_its_finding_s_change_is_ejected() {
     assert_eq!(landed[0]["ejected"], json!([one]));
 }
 
-// AN INTEGRATE REPAIR'S COMMIT IS REVIEW-ONLY (464 T28, the tier review's 0118756191): its hand-in asked no first pass on the ground
-// that this review reads it, and with no `handed_in` it is no change of the batch - so the snapshot's batch line lists it under
-// `review_only`, the bundle shows it with its repair, a finding may name it, and it is never ticked.
+// An integrate repair's commit is review-only: its hand-in asked no first pass on the ground that this review reads it, and with no
+// `handed_in` it is no change of the batch - so the snapshot's batch line lists it under `review_only`, the bundle shows it with
+// its repair, a finding may name it, and it is never ticked.
 // Asserts TASK_TICK_BRANCH.promotion_ticks_nothing.
 #[test]
 fn an_integrate_repair_s_commit_in_the_snapshot_is_bundled_review_only_and_never_ticked() {
@@ -442,8 +439,9 @@ fn an_integrate_repair_s_commit_in_the_snapshot_is_bundled_review_only_and_never
         &format!("FINDING {} | scope | dependent: no | occurred: no | the merge kept a marker\nVERDICT: FINDINGS\n", &merge[..10]),
     );
     assert_eq!(tier_review::read(&w.common)[0]["commit"], json!(merge));
-    // left open by its fix-up's check it ends the batch as its one repair (468 T157): `snapshot/review/step.rs`'s and
-    // `spent/step.rs`'s unit tests, and the spent end of `review/spent.rs`
+    // left open by its fix-up's check it ends the batch as its one repair:
+    // `rust/gate/crates/lane_batch/src/run/snapshot_base/step.rs`'s and `snapshot/spent/step.rs`'s unit tests, and the spent end of
+    // `review/spent.rs`
 }
 
 mod beside;

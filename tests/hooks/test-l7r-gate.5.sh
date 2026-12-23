@@ -395,7 +395,8 @@ L7R_BUILD_TOKENS=0 gate x > /dev/null
 is "tokens: 0 is cargo's own" "cargo-jobs=unset cargo-flags=unset" "$(jobs_of cargo-jobs) $(jobs_of cargo-flags)"
 fresh; hold token-2 token-3 token-4 token-5 token-6 token-7
 ( gate x > /dev/null; echo done > "$TMP/tok-ended" ) & tokw=$!
-sleep 1
+# until it says it waits: a second was not enough on a loaded machine, and a token freed before its first look books no wait
+for _ in $(seq 400); do [ -e "$SLOTS/token-want" ] && ! flock -n "$SLOTS/token-want" true 2>/dev/null && break; sleep 0.05; done
 is "tokens: every token it may take held, it waits" "" "$(cat "$TMP/tok-ended" 2>/dev/null)"
 kill "$HELD_token_5"; wait "$tokw"
 is "tokens: built once a token freed" done "$(cat "$TMP/tok-ended" 2>/dev/null)"
@@ -502,13 +503,24 @@ is "no places: a fifth wide build waits for none" "mark=1" "$(last "$CALLS" | cu
 release; fresh; hold token-5 token-6 token-7
 PROBE_GROW=1 PROBE_TOKEN=2 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
 is "lent: with the common tokens held a build grows by the lane's" "grown=token-2:held" "$(jobs_of grown)"
+release; fresh; : > "$JOBSLOG"; hold token-2 token-3 token-5 token-6 token-7
+PROBE_GROW=1 PROBE_TOKEN=1 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
+# 511 T14: catches an ordinary build borrowing a token of the critical path's, a critical one kept off them, and a back-out's word unread
+is "kept back: an ordinary build never grows by the critical path's" "" "$(jobs_of grown)"
+fresh; : > "$JOBSLOG"
+L7R_BUILD_POLICY=one PROBE_GROW=1 PROBE_TOKEN=1 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
+is "kept back: at the word one it grows by the second" "grown=token-1:held" "$(jobs_of grown)"
+fresh; : > "$JOBSLOG"
+L7R_BUILD_POLICY=all PROBE_GROW=1 PROBE_TOKEN=0 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
+is "kept back: at the word all by the first" "grown=token-0:held" "$(jobs_of grown)"
+release; fresh; : > "$JOBSLOG"; hold token-2 token-3 token-4 token-5 token-6 token-7
+L7R_BUILD_CRITICAL=1 PROBE_GROW=1 PROBE_TOKEN=1 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
+is "kept back: a critical build starts and grows by them, every other held" "grown=token-1:held" "$(jobs_of grown)"
 release; fresh; hold token-2 token-3 token-5 token-6 token-7
-PROBE_GROW=1 PROBE_TOKEN=0 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
-is "lent: then by the critical path's" "grown=token-0:held" "$(jobs_of grown)"
 bash -c 'exec 9> "$1" && flock -s 9 && exec sleep 60' _ "$SLOTS/token-want-critical" & wanting=$!
 for _ in $(seq 100); do flock -n "$SLOTS/token-want-critical" true 2>/dev/null || break; sleep 0.05; done
 fresh; : > "$JOBSLOG"
-PROBE_GROW=1 PROBE_TOKEN=0 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
+L7R_BUILD_POLICY=all PROBE_GROW=1 PROBE_TOKEN=0 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
 is "lent: none while a critical build waits for its first" "" "$(jobs_of grown)"
 release
 bash -c 'exec 9> "$1" && flock -s 9 && exec sleep 60' _ "$SLOTS/token-want-lane" & wanting=$!

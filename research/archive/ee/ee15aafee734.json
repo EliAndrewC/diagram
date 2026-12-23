@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T02:32:43+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548348/R0000073/full/2400,/0/default.jpg",
+ "first": "ee/ee15aafee734/20261223T023239Z",
+ "gm_copies": [],
+ "keys": [
+  "kujirabune-shirabe-8-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "ee/ee15aafee734/20261223T023239Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "4f2c6d3127c171998085ec3d7405c2eff0fce91b9d4116f04687604c5c60ff49",
+ "url": "https://dl.ndl.go.jp/api/iiif/2548348/R0000073/full/2400,/0/default.jpg"
+}

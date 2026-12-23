@@ -1,16 +1,12 @@
-// An entrance board's ways out (feature 449 T171): every household's way out walked over the manifest's `lanes` from its `houses`,
-// and how many of those ways pass the board - the count the notes census's entrance-board line states.
+// An entrance board's ways out: every household's way out walked over the manifest's `lanes` from its `houses`, and how many of those
+// ways pass the board - the count the notes census's entrance-board line states. An entrance board stands where the approach meets the
+// settlement, so the houses near it say nothing about whether every departure passes it.
 //
-// WHY IT IS HERE (T171, the round arbiter's route (a), `ask:set-down-449-pilot`): feature 444 cut the census's entrance branch with
-// the Python hamlet engine, and the line fell back to a 250-ft farmhouse count, which feature 261 does not judge an entrance board by -
-// it stands where the approach meets the settlement, so the houses near it say nothing about whether every departure passes it (261
-// FR-015). The count is `rust/parked/src/law/routes.rs`'s `departure_routes` (the deleted `structures/fixtures/_helpers.py`'s), ported
-// here rather than depended on: `parked` compiles nothing until the GM resumes its stages.
+// `rust/parked/src/law/routes.rs` holds the same walk as `departure_routes`. It is written again here because nothing compiles the
+// parked crate, so nothing can depend on it.
 //
-// The walk starts from the connector's end farthest from the houses, as the parked port does: the Python started there too, and only
-// gated the walk on a handover (`kosatsuba_handover`), which stands wherever another way meets the track - every household's way
-// does, by construction, on an engine-drawn hamlet. A connector the router extends past the frame (`run_on`) is the road going on, not
-// the way out, and gives no end, as the Python's `departure_routes` read it.
+// The walk starts from the connector's end farthest from the houses, taken as the track's outer end. A connector the router extends
+// past the frame (`run_on`) is the road going on, not the way out, and gives no end.
 //
 // Research:
 //     an entrance board passed by every way out - research/questions/0190-notice-boards-kosatsuba.drawing.html: a board at a rolled settlement's entrance is set near where the households' ways have joined the way out, so every household passes it
@@ -49,7 +45,7 @@ pub const WALK: (f64, f64) = (10.0, 7.0);
 pub const REACH_FT: f64 = 150.0;
 
 // How far from a way out's points the board may stand and still be passed by it (ft): the board's own verge off the tread plus a
-// board's length either way along it (feature 261, `KOSATSUBA_HANDOVER_BAND_FT`).
+// board's length either way along it.
 //
 // Research:
 //     entrance board beside the handover - GUESS: searched, the record silent (feature 417 T36 pass P1, 2026-10-25); within 20 ft of where every departure passes - 20
@@ -121,7 +117,8 @@ fn cell(v: f64) -> i64 {
     (v / WALK.1).floor() as i64
 }
 
-// The drawn lanes sampled every step into a graph, its samples within the join of each other one junction.
+// The drawn lanes sampled every step into a graph: each sample is a node, joined to the next along its lane, and samples nearer than
+// the join are linked at no distance, as one junction.
 fn lane_graph(lanes: &[Lane]) -> (Vec<Pt>, Vec<Vec<(usize, f64)>>) {
     let (step, join) = WALK;
     let mut nodes: Vec<Pt> = Vec::new();
@@ -198,7 +195,7 @@ pub fn departure_routes(lanes: &[Lane], houses: &[Pt]) -> Vec<Vec<Pt>> {
     d[src] = 0.0;
     let mut heap = BinaryHeap::from([Q(0.0, src)]);
     while let Some(Q(du, u)) = heap.pop() {
-        // an entry passed over where a cheaper one already settled its node
+        // an entry is passed over where a cheaper one already settled its node
         let live = du <= d[u];
         for &(v, w) in edges[u].iter().filter(|_| live) {
             if du + w < d[v] {

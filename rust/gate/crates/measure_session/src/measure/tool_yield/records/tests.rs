@@ -46,8 +46,7 @@ fn the_arbiter_counts_from_its_first_dispatch() {
     );
 }
 
-// A line no hook wrote is passed over before its time is read (feature 451 T05): a gate tool's `Phase` line names the run's make
-// target, and is no run of it. A pin: `tally_events` branched on `ev` before it used the time, so no such line was ever counted.
+// A line that marks no hook event (`events::ASIDE`) is passed over: a `Phase` span names the run's make target, and is no run of it.
 #[test]
 fn a_phase_or_a_bgend_line_is_no_run_of_its_target() {
     let mut t = Tools::new();
@@ -62,10 +61,8 @@ fn a_phase_or_a_bgend_line_is_no_run_of_its_target() {
     assert!(t.is_empty());
 }
 
-// THE DEVELOP BRANCH LAYOUT (463 T056): every tree is a worktree under `<checkout>/.worktrees/`, its `.git` a FILE, so the old
-// derivation (a tree's parent named `.clones`, else the tree itself, its `.git` a directory) found no git directory at all. The
-// resolver's main checkout is read instead, its git directory once from any tree, a worktree never listed (476 T41: the session
-// clones' case, and the clones read beside the checkout, removed with that shape).
+// Every tree is a worktree under `<checkout>/.worktrees/`, its `.git` a FILE, so no tree's own `.git` is the directory that holds the
+// logs. The resolver's main checkout is read instead: its git directory, once, from any tree, a worktree never listed.
 #[test]
 fn a_layout_tree_reads_the_main_checkout_s_git_dir() {
     let d = crate::checks::scratch("ty-layout");
@@ -91,9 +88,9 @@ fn a_layout_tree_reads_the_main_checkout_s_git_dir() {
     assert!(git_dirs(&lone).is_empty());
 }
 
-// EACH RECORD IS READ A LINE AT A TIME AND KEPT NO LONGER (497 T18): the reader hands each line's object on as it reads it, a
-// `\r\n`, a line separator inside a line and bytes that are no UTF-8 read as the whole file's `splitlines` read them, and an
-// error of its fold ends the read.
+// Each record is read a line at a time and kept no longer: the reader hands each line's object on as it reads it. A `\r\n`, a line
+// separator inside a line and bytes that are not UTF-8 are read as `splitlines` over the whole file would read them, and an error of
+// the fold ends the read.
 #[test]
 fn each_object_hands_on_a_line_at_a_time() {
     let r = crate::checks::scratch("ty-each");
@@ -128,8 +125,8 @@ fn each_object_hands_on_a_line_at_a_time() {
     assert!(jsonl(unreadable).is_empty());
 }
 
-// The usage logs and the event logs are tallied across their files as the whole vectors were: the earliest usage time is when
-// the log began, and a make run's PreToolUse in one event log is settled by its PostToolUse in a later one.
+// The usage logs and the event logs are tallied across their files: the earliest usage time is when the log began, and a make run's
+// PreToolUse in one event log is settled by its PostToolUse in a later one.
 #[test]
 fn the_logs_are_tallied_across_their_files() {
     let r = crate::checks::scratch("ty-across");
@@ -169,7 +166,7 @@ fn the_logs_are_tallied_across_their_files() {
     assert_eq!((lint.uses.len(), lint.hits), (2, 1));
 }
 
-// The days the host's nightly tidy packed are tallied beside today's (483 T66), an entry in both read once.
+// The days that the host's nightly tidy packed are tallied beside today's, an entry in both read once.
 #[test]
 fn the_archived_days_firings_are_tallied_too() {
     let r = crate::checks::scratch("ty-archive");

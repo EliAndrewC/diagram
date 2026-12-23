@@ -56,13 +56,52 @@ fn wait(poll: u64, say: &dyn Fn(&str)) -> Wait<'_> {
 }
 
 #[test]
-fn a_lone_long_build_grows_to_every_token() {
+fn a_lone_long_build_grows_to_every_token_but_the_critical_paths() {
     let dir = scratch("borrow-lone");
     let (build, mut r) = joined(&wide(&dir));
-    let got = (0..7).filter_map(|_| one_byte(&mut r)).count();
-    assert_eq!(got, 7, "the idle tokens of the lane and the critical path");
+    let got = (0..5).filter_map(|_| one_byte(&mut r)).count();
+    assert_eq!(got, 5, "the common tokens and the lane's idle ones");
+    assert!(nothing(&mut r), "it borrowed one kept back");
+    // catches a critical build left on one token, or a second one on none, until a borrower runs out of crates (promotion's
+    // check-3636, 2026-12-23, 20 minutes)
+    let critical = Pool::of(&none, &dir, true).unwrap();
+    let (first, mut c) = joined(&critical);
+    assert_eq!(one_byte(&mut c), Some(b'+'));
+    drop(first);
+    assert!(comes_to(&dir, 8, 6));
+    let both = [critical.take_first(None).0, critical.take_first(None).0];
+    assert!(both.iter().all(Option::is_some));
+    drop(both);
     drop(build);
     assert!(comes_to(&dir, 8, 0));
+}
+
+#[test]
+fn a_word_lends_one_of_the_critical_paths_tokens_or_both() {
+    for (word, most) in [("one\n", 6), ("all\n", 7)] {
+        let dir = scratch("borrow-word");
+        std::fs::write(dir.join("policy"), word).unwrap();
+        let (build, mut r) = joined(&wide(&dir));
+        assert_eq!((0..most).filter_map(|_| one_byte(&mut r)).count(), most);
+        assert!(nothing(&mut r));
+        drop(build);
+    }
+}
+
+// Catches a critical build's own growth stopped short of the token kept for the critical path.
+#[test]
+fn a_critical_build_grows_by_a_token_kept_back() {
+    let dir = scratch("borrow-kept-critical");
+    let critical = Pool::of(&none, &dir, true).unwrap();
+    let first = critical.take_free().unwrap();
+    let second = critical.take_free().unwrap();
+    let mut env = BTreeMap::new();
+    let build = pool::join(&critical, second, &mut env).unwrap();
+    let mut r = reader(&fifo_of(&env));
+    // `token-0` freed
+    drop(first);
+    assert_eq!((0..7).filter_map(|_| one_byte(&mut r)).count(), 7);
+    drop(build);
 }
 
 #[test]
@@ -74,10 +113,11 @@ fn a_long_build_waiting_for_its_first_stops_no_growth_on_the_tokens_it_may_not_t
     let firsts: Vec<File> = std::iter::from_fn(|| p.take_free()).collect();
     std::thread::scope(|s| {
         let waiter = s.spawn(|| p.take_first(Some(&wait(5, &|_| {}))).0.is_some());
-        let got = (0..4).filter_map(|_| one_byte(&mut r)).count();
+        // the lane's two
+        let got = (0..2).filter_map(|_| one_byte(&mut r)).count();
         drop(firsts);
         assert!(waiter.join().unwrap());
-        assert_eq!(got, 4);
+        assert_eq!(got, 2);
     });
     drop(build);
 }
@@ -85,6 +125,8 @@ fn a_long_build_waiting_for_its_first_stops_no_growth_on_the_tokens_it_may_not_t
 #[test]
 fn a_critical_build_takes_the_first_token_a_borrower_gives_back() {
     let dir = scratch("borrow-critical");
+    // every token lent, the two kept back too
+    std::fs::write(dir.join("policy"), "all\n").unwrap();
     let (build, mut r) = joined(&wide(&dir));
     assert_eq!((0..7).filter_map(|_| one_byte(&mut r)).count(), 7);
     let critical = Pool::of(&none, &dir, true).unwrap();
@@ -157,6 +199,8 @@ fn asks_more(dir: &Path) -> bool {
 
 // Two long builds and a critical one in `dir`, every token held: the critical on its first alone, the first long grown by five.
 fn crowd(dir: &Path) -> [(Joined, File); 3] {
+    // the critical path's tokens lent too, so none is left for it
+    std::fs::write(dir.join("policy"), "all\n").unwrap();
     let critical = Pool::of(&none, dir, true).unwrap();
     let first = critical.take_free().unwrap();
     let second = wide(dir).take_free().unwrap();

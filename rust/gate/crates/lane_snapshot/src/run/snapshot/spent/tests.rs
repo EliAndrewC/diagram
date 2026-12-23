@@ -1,5 +1,5 @@
-// [`waits`]'s own reading of the lane's and the pool's logs (468 T157, step 4): a snapshot batch formed since the last spent end
-// holds nothing, and a repair answered holds until `develop`'s tip has its commit.
+// [`waits`]'s own reading of the lane's and the pool's logs: a snapshot batch formed since the last spent end holds nothing, and a
+// repair answered holds until `develop`'s tip has its commit.
 
 use super::{waits, waits_by, EVENT};
 use crate::lines::MODE;
@@ -17,8 +17,7 @@ fn a_snapshot_batch_formed_since_the_spent_end_holds_the_next_snapshot_no_longer
     assert!(!waits(nowhere, nowhere, (&[spent, formed], EVENT), "d1"));
 }
 
-// A repair answered by a commit `develop`'s tip lacks holds the next snapshot; one whose tip has it holds no longer (the real-git test
-// before 491 T18, the tip's holding as given).
+// A repair answered by a commit `develop`'s tip lacks holds the next snapshot; one whose commit the tip has holds it no longer.
 #[test]
 fn a_repair_answered_on_staging_alone_holds_the_next_snapshot_until_develop_has_its_commit() {
     let dir = l7r_base::tempdir::TempDir::new("lane-spent-answered");
@@ -33,7 +32,7 @@ fn a_repair_answered_on_staging_alone_holds_the_next_snapshot_until_develop_has_
     assert!(waits(at, at, (&spent, EVENT), "d1"));
 }
 
-// 499 T34: a red that named no unit ends its batch with a line of its own event, read by the same rule: its repair open holds the next
+// A red that named no unit ends its batch with a line of its own event, read by the same rule: its repair open holds the next
 // snapshot, a spent end's event does not stand for it, and a snapshot batch formed since holds nothing.
 #[test]
 fn the_end_of_a_red_that_names_no_unit_holds_the_next_snapshot_while_its_repair_is_open() {

@@ -1,8 +1,7 @@
-// The snapshot batch's red helpers on a lane with no repository (feature 464 T42's coverage debt; 491 T18, plan D1, D4: its common
-// directory and spec directories alone, so a red's writers are read on what they write): a merge that took main found red, its
-// repair's builder started or left to the session, the pool's line that cannot be written, the batch's own edges, and a preflight's
-// red named. The deciders' own tests sit beside each (`onto`, `hunks`, `candidate::step`, `bisect::gate`); what only git shows is
-// `e2e`'s.
+// The snapshot batch's red helpers on a lane with no repository, its common directory and spec directories alone, so that a red's
+// writers are read on what they write: a merge that took main found red, its repair's builder started or left to the session, the
+// pool's line that cannot be written, the batch's own edges, and a preflight's red named. The deciders' own tests sit beside each
+// (`onto`, `hunks`, `candidate::step`, `bisect::gate`); what only git shows is `e2e`'s.
 
 use std::path::Path;
 
@@ -54,7 +53,7 @@ fn red_of(units: &[&str]) -> Redden {
     }
 }
 
-// The knob `lane-dispatch` set to `runner` in `b`'s clone, as 468 T144's trial set it.
+// The knob `lane-dispatch` set to `runner` in `b`'s clone.
 fn runner_dispatches(b: &Bare) {
     use l7r_lane::tiers::{set, By, LANE_DISPATCH};
     let by = By {
@@ -76,7 +75,7 @@ fn a_merge_that_took_main_found_red_files_one_integrate_entry() {
     let entry = &crate::repairs::read(&b.common)[0];
     assert_eq!(entry["why"], "main");
     assert_eq!(entry["batch"], format!("main-{}", sha("y")).as_str());
-    // 468 T141: a second red merge while that repair is open is its duplicate - filed, mooted at once, said as owing nothing
+    // a second red merge while that repair is open is its duplicate - filed, mooted at once, said as owing nothing
     let again = main_red(&l, &snap(&b), &[&h], &sha("e"), &red).unwrap();
     assert!(again.contains(crate::moot::duplicate::SAID), "{again}");
     let pool = l7r_lane::lane_log::lines_of(&b.common.join(l7r_base::names::POOL_LOG));
@@ -195,7 +194,7 @@ fn the_batch_s_own_edges_no_develop_a_main_not_taken_and_a_hold_with_no_command(
     let b = bare("lane-red-batch-edges");
     let l = b.lane();
     let h = hand_in(&sha("e"));
-    // no develop: no batch, and its decline said (477 T314) where a change waits
+    // no develop: no batch, and its decline said where a change waits
     let mut asked = crate::run::Asked {
         current: true,
         declined: None,
@@ -233,11 +232,11 @@ fn the_batch_s_own_edges_no_develop_a_main_not_taken_and_a_hold_with_no_command(
     assert!(named, "{said}");
 }
 
-// lane-535 attempt 1's preflight red as `l7r-lane/attempts/lane-535-1.log` holds it (2026-12-16), its color kept: no unit read.
+// A preflight's red as a batch's attempt log held it, its color kept: no unit is read from it.
 const LANE_535: &str = "land: the green-gate stamp does not cover this content - make done\ncheck-process-idents: owed: BUILDER_PRE_REVIEW: its date trigger fell due on 2026-12-16 - measure it again\ncheck-process-idents: 109 ident(s), 638 citation(s) in 298 file(s); 2 owed\ncheck-procedures: docs/process/procedures/verdict-apply.md: `replaces: plan review`, and its `## Close-out` names no `make procedure-close`, which records it as the plan review's verdict is: name it, or write `replaces: nothing`\ncheck-procedures: 1 file(s) refused - each line above says the fix (485 T02, plan D2)\nmake[3]: *** [Makefile:1599: _quick] Error 1\nmake[2]: *** [Makefile:1583: quick] Error 2\npreflight: `make quick` failed - the gate stops here (feature 375 FR-004)\n\n\u{1b}[1mGATE FAILED: preflight\u{1b}[0m (fix it and re-run; nothing expensive has run)\nmake[1]: *** [Makefile:83: done] Error 1\nland: make done is red - nothing landed; fix it and run make land again\n";
 
-// 477 T606: an ejection's line over a red no unit names reads the preflight's failing check and its first refusal from the
-// attempt's output - lane-535 said `red in  on 485-task-procedures-by-kind T132`.
+// An ejection's line over a red no unit names reads the preflight's failing check and its first refusal from the attempt's output;
+// without them the line would say `red in` and name nothing.
 #[test]
 fn a_preflight_red_with_no_unit_names_its_check_and_first_refusal() {
     let dir = l7r_base::tempdir::TempDir::new("t606-cause");
@@ -248,7 +247,7 @@ fn a_preflight_red_with_no_unit_names_its_check_and_first_refusal() {
         cause("red", &[], &attempt),
         "red in preflight check-procedures (docs/process/procedures/verdict-apply.md: `replaces: plan review`, and its `## Close-out` names no `make procedure-close`, which records it as the plan review's verdict is: name it, or write `replaces: nothing`)"
     );
-    // units read are named as before, the attempt not read
+    // units read are named, the attempt not read
     assert_eq!(
         cause("red", &["rust/a test".to_owned()], &attempt),
         "red in rust/a test"

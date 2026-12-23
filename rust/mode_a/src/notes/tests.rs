@@ -1,4 +1,4 @@
-// The map notes' reader at its edges (feature 449 T150); part A's page lockstep held it to the Python's (its Python deleted by part B, the cases' answers held by `page/held.rs`) on every pool and legacy notes file.
+// The map notes' reader at its edges.
 //
 // Research: the notes reader's tests - NONE: fixtures and assertions, deciding nothing about a building
 

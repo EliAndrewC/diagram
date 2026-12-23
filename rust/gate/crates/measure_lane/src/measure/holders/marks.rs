@@ -1,18 +1,16 @@
-// THE HOLDS' START MARKS, JOINED (470 T75, the reader of 470 T49's `holds.jsonl`): `--slots <dir>` reads the slot directory's
-// `holds.1.jsonl` and `holds.jsonl`, one line a slot taken (`rust/gate/crates/rustc/src/rustc/slot/mark.rs`), and joins each mark
-// in the window to the `Phase` line that closes it: the first of its `step` and `crates` (a tool build's `name`, a mark with none
-// taking any) whose `t1` is at or after the mark's `t0`, its `clone` and `make` the mark's where both name one. WHY the loose
-// `clone` and `make`: on 2026-12-02 (19:13Z to 23:06Z, 1,218 marks) a tool build's mark named the outer make (`builder-brief`,
-// `guard-edit`) where its `Phase` line named none, and 10 of 274 tool builds stayed unclosed on the strict join; the loose one
-// closes all but the still running.
+// The holds' start marks, joined to the `Phase` lines: `--slots <dir>` reads the slot directory's `holds.1.jsonl` and `holds.jsonl`,
+// one line for each slot taken (`rust/gate/crates/rustc/src/rustc/slot/mark.rs`). A mark in the window is closed by a `Phase` line of
+// its `step` and `crates` (a tool build's `name`; a mark with neither takes any line of its step) whose `t1` is at or after the mark's
+// `t0`, and whose `clone` and `make` are the mark's where both name one. They are compared so loosely because a tool build's mark names
+// the outer make (`builder-brief`, `guard-edit`) where its `Phase` line names none, and a strict join leaves such builds unclosed.
 //
-// A mark no line closes is a holder KILLED, or one still running or stopped another way. It is read as killed - a span from its
-// mark to the kill - where a sample at or past `KILL_GIB` falls in its REACH: the kill is that run of samples' last (memory falls
-// after it), the reach the longest closed span of its step in the window (a killed holder ran no longer than its step's longest
-// that ended; GUESS, a knob - a stopped holder's mark would otherwise take a burst hours later). Its kind is its step's, marked
-// ` (killed)`, so the regression counts it in its group. Any other is OPEN and counted, no span: its end is unknown. A step no
-// `Phase` line ever closes (none of `WORK`; `guard-cases` was one until 470 T78 gave `tests/hooks/guard-cases.sh` its line) is
-// counted apart. So is a `check` mark taken before the logs' first `check` line (477 T629, `LINED_LATE`).
+// A mark no line closes is a holder that was KILLED, one still running, or one stopped another way. It is read as killed - a span from
+// its mark to the kill - where a sample at or past `KILL_GIB` falls in its REACH. The kill is the last of that run of samples, since
+// memory falls after it. The reach is the longest closed span of its step in the window: a guess, that a killed holder ran no longer
+// than the longest of its step that ended. Without it the mark of a holder stopped another way would take a burst hours later as its
+// kill. A killed holder's kind is its step's, marked ` (killed)`, so the regression counts it in its group. Any other mark is OPEN: it
+// is counted and gives no span, since its end is unknown. A mark of a step that no `Phase` line ever closes (none of `WORK`) is counted
+// apart, and so is a mark of a `LINED_LATE` step taken before the logs' first line of that step.
 
 use std::collections::HashMap;
 
@@ -21,12 +19,11 @@ use serde_json::Value;
 
 use super::{kind, text, Row, Span, WORK};
 
-// memguard's kill point on the sampler's `shared.used`, in GiB (about 9.3, 470 T40; `report.rs`'s last edge).
+// memguard's kill point on the sampler's `shared.used`, in GiB: about 9.3 (the last of `report.rs`'s `EDGES` too).
 const KILL_GIB: f64 = 9.3;
 
-// The steps whose marks were written before the step had a `Phase` line (477 T629: `check`, the dependents' compile of 477 T281,
-// its line written since 477 T629 - 2,043 marks of 2026-12-14..16 closed by none). A mark of one taken before the logs' first line
-// of its step could never be closed, so it is counted apart as before, never read as open or killed: those compiles ended.
+// The steps that took slots, and so wrote marks, before they had a `Phase` line. No line can close a mark of one taken before the logs'
+// first line of its step, so it is counted apart, never read as open or as killed: those holders ended.
 const LINED_LATE: [&str; 1] = ["check"];
 
 // A `Phase` line's closing: its `t1`, `clone` and `make`.
@@ -57,7 +54,7 @@ pub(super) struct Joined {
     pub(super) line: String,
 }
 
-// The marks in `(lo, hi)` joined to `logs`' `Phase` lines (every one, the window's or not), `spans` the window's closed spans.
+// The marks in `(lo, hi)` joined to `logs`' `Phase` lines (every one, in the window or not); `spans` are the window's closed spans.
 pub(super) fn join(
     holds: &[String],
     logs: &[String],

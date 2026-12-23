@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T06:47:28+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/764118/R0000147/full/2400,/0/default.jpg",
+ "first": "79/79354783261b/20261223T064724Z",
+ "gm_copies": [],
+ "keys": [
+  "tokyo-shishiko-kojo-2-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "79/79354783261b/20261223T064724Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "91123b4af1129f54f50cbab30912791ab0887a845b3a721311ac338bf8f9f529",
+ "url": "https://dl.ndl.go.jp/api/iiif/764118/R0000147/full/2400,/0/default.jpg"
+}

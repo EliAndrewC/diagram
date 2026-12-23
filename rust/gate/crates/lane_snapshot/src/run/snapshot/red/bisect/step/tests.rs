@@ -1,4 +1,4 @@
-// The bisection's decider on chains held in memory, and what a gate run alone says (491 T11, plan D1): no git, no `make`.
+// The bisection's decider on chains held in memory, and what a gate run alone says: no git, no `make`.
 
 use super::*;
 use crate::run::bare::strings;
@@ -69,7 +69,7 @@ fn gate(k: usize, again: bool) -> Do {
     }
 }
 
-// 464 T02: the green prefix landed at once and its changes never landed again, the bad change alone ejected after the re-check.
+// The green prefix is landed at once and its changes never landed again; the bad change alone is ejected, after the re-check.
 #[test]
 fn one_bad_change_among_four_is_ejected_past_the_green_prefix_landed() {
     let (calls, end) = walk(&desc(&["a", "b", "c", "d"]), landing("c", &red()));
@@ -90,7 +90,7 @@ fn one_bad_change_among_four_is_ejected_past_the_green_prefix_landed() {
     assert_eq!(end.end, None);
 }
 
-// 489 T77: a red `staging`'s tip no longer has by the bisection's end ejects nothing, the green prefix landed all the same.
+// A red `staging`'s tip no longer has by the bisection's end ejects nothing, the green prefix landed all the same.
 #[test]
 fn a_red_mended_on_staging_meanwhile_ejects_nothing_and_keeps_the_green_prefix() {
     let bad = red();
@@ -142,8 +142,8 @@ fn a_span_is_gated_with_its_revert_and_a_filing_or_a_merge_is_never_ejected() {
     }
 }
 
-// 477 T30: a red on the first change asks the base alone first, its own tip brought and gated: red there the red is the base's, nothing
-// ejected; green, or main not to be brought, the first change is ejected.
+// A red on the first change asks the base alone first, its own tip brought and gated. Red there, the red is the base's and nothing
+// is ejected; green, or main not to be brought, the first change is ejected.
 #[test]
 fn a_first_change_red_asks_the_base_before_it_is_blamed() {
     let bad = red();
@@ -166,9 +166,9 @@ fn a_first_change_red_asks_the_base_before_it_is_blamed() {
     }
 }
 
-// WHAT EACH LANDING OF THE FIRST PREFIX MAKES OF IT (`b` bad past it, or `a`): one that cannot take main is red; a push that failed is
-// green, its changes not landed; one the gate's lock refused is gated again in its tree, with no second bringing; one the first pass
-// refused is brought again and gated alone; one red only in what the fix-up fixed is green (468 T119).
+// What each landing of the first prefix makes of it (`b` bad past it, or `a`): one that cannot take main is red; a push that failed
+// is green, its changes not landed; one the gate's lock refused is gated again in its tree, with no second bringing; one the first
+// pass refused is brought again and gated alone; one red only in what the fix-up fixed is green.
 #[test]
 fn a_prefix_is_read_by_what_its_landing_said() {
     let mut d = desc(&["a", "b"]);
@@ -223,7 +223,7 @@ fn a_gate_is_green_refused_or_red() {
     );
 }
 
-// 497 T84: a part over with its batch ends the search there, the green prefix before it landed and nothing ejected.
+// A part over with its batch ends the search there, the green prefix before it landed and nothing ejected.
 #[test]
 fn a_part_that_ends_the_batch_ends_the_bisection_with_what_landed() {
     let over = Prefix::Over("re-formed".to_owned());
@@ -245,7 +245,7 @@ fn chain(first: usize, repair: usize, last: usize) -> Chain {
     }
 }
 
-// 499 T35: the cuts a split may take are a chain's ends - none inside a repair chain, the whole always one.
+// The cuts a split may take are a chain's ends: none inside a repair chain, the whole always one.
 #[test]
 fn a_split_cuts_only_at_a_chain_s_ends() {
     assert_eq!(cuts(6, &[]), [1, 2, 3, 4, 5, 6]);
@@ -255,9 +255,9 @@ fn a_split_cuts_only_at_a_chain_s_ends() {
     assert!(cuts(0, &[chain(0, 1, 2)]).is_empty());
 }
 
-// 499 T35 (lane-628): a chain of [b, c, d] - a change, its repair, the commit that mends it - is never cut: the search runs no prefix
-// ending at b or c, and a red in it is read on its repair (499 T43), never on the mender that closes it; a chain at the front asks the
-// base, as the first change does.
+// A chain of [b, c, d] (a change, its repair, the commit that mends it) is never cut: the search runs no prefix ending at b or c,
+// and a red in it is read on its repair, never on the mender that closes it. A chain at the front asks the base, as the first
+// change does.
 #[test]
 fn a_red_inside_a_repair_chain_is_searched_by_the_chain_s_ends_alone() {
     let mut d = desc(&["a", "b", "c", "d", "e", "f"]);
@@ -276,8 +276,8 @@ fn a_red_inside_a_repair_chain_is_searched_by_the_chain_s_ends_alone() {
     assert_eq!(end.unwrap().gone, ["b"]);
 }
 
-// 499 T43: which change of a red chain is ejected. The chain [E, R, r, y, m] (an ejected change, its revert, the repair, a bystander,
-// the mender) after the green `x`, a lone `z` past it.
+// Which change of a red chain is ejected. The chain [E, R, r, y, m] (an ejected change, its revert, the repair, a bystander, the
+// mender) stands after the green `x`, a lone `z` past it.
 #[test]
 fn a_red_over_a_repair_chain_is_read_on_its_repair_or_the_changes_its_units_name() {
     let mut d = desc(&["x", "E", "R", "r", "y", "m", "z"]);

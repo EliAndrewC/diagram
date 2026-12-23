@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T03:58:06+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/965735/R0000170/full/2400,/0/default.jpg",
+ "first": "d9/d9afb76024ae/20261223T035803Z",
+ "gm_copies": [],
+ "keys": [
+  "omi-gamo-gunshi-6-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "d9/d9afb76024ae/20261223T035803Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "64f942d5d368b131a1a04fa1637c1652b2bda4fb06d48181b082a31125fe1f96",
+ "url": "https://dl.ndl.go.jp/api/iiif/965735/R0000170/full/2400,/0/default.jpg"
+}

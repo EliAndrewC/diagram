@@ -1,5 +1,5 @@
-// The placer's rules of a caption's angle (feature 449 T202), split from the rule tests at the file-size bar: research/questions/0242's
-// drawing page, "A caption turns with the thing it names", one test a rule.
+// The placer's rules of a caption's angle, one test a rule. A test that opens with 0242 holds a rule of research/questions/0242's drawing
+// page.
 //
 // Research: the angle tests - NONE: tests of the angle rules claimed where the placer decides them, deciding nothing themselves
 

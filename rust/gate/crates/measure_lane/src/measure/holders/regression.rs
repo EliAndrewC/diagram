@@ -1,7 +1,7 @@
-// THE REGRESSION of `measure holders` (470 T50, `holders.py`'s): `shared.used` at each sample = a floor + the sum over the kinds'
-// groups (a kind less its parenthesis) of the group's live spans times its mean cost, by ordinary least squares solved by
-// Gauss-Jordan on the normal equations. A group's coefficient is the MEAN memory one live span of it adds, not its peak: the
-// cross-check of the readings' peaks over the whole window, where few spans ran alone.
+// The regression of `measure holders`: `shared.used` at each sample as a floor plus, for each group of kinds (a kind less its
+// parenthesis), the group's live spans times its mean cost, by ordinary least squares solved by Gauss-Jordan on the normal equations. A
+// group's coefficient is the MEAN memory one live span of it adds, not its peak. It checks the readings' peaks against the whole
+// window, since few spans ran alone.
 
 use std::fmt::Write as _;
 
@@ -25,8 +25,8 @@ fn solve(x: &[Vec<f64>], y: &[f64]) -> Vec<f64> {
         })
         .collect();
     for col in 0..width {
-        // the FIRST largest pivot (`max_by` keeps the last of a tie, so the range runs backward): a column all zero keeps its own row in
-        // place (a later row moved there is never solved)
+        // The FIRST largest pivot: `max_by` keeps the last of a tie, so the range runs backward. A column all zero then keeps its own
+        // row in place; a later row moved there would never be solved.
         let at = (col..width)
             .rev()
             .max_by(|&a, &b| aug[a][col].abs().total_cmp(&aug[b][col].abs()))

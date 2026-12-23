@@ -1,6 +1,5 @@
-// THE GATE'S PROGRAM FOR EVERY VERB NO OTHER AREA TAKES (499 T38, step 2 of the split 499 T31 measured): `l7r-gate-rest`. Its verbs
-// ([`VERBS`]) are `scripts/gates/l7r-gate.sh`'s `rest` arm of `gate_program`, which hands each here; `l7r-gate` answers them too,
-// through [`dispatch`]. Each verb's arm is the one `rust/gate/src/lib.rs` held before the split.
+// The gate's program for every verb that no other area's program takes, `l7r-gate-rest`: the verbs of [`VERBS`], which
+// `scripts/gates/l7r-gate.sh` hands to it. `l7r-gate` answers the same verbs, through [`dispatch`].
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -120,12 +119,12 @@ fn arm_tree(verb: &str) -> Option<Arm> {
         "coverage-exempt" => |a| exempt::cli(a, &top()),
         "content-ids" => |a| content_ids(a, Path::new(".")),
         "log" => |a| logs::log_cli(a, Path::new(".")),
-        // the reason floor's form (`escape take`, an escape taken outside a hook, left with `reserve-prefix.py`'s reservation, T145)
+        // whether an escape's reason clears the reason floor, for an escape taken outside a hook
         "escape" => |a| logs::usage::escape_cli(a, &mut std::io::stdin()),
         "json-field" => |a| logs::json_field(a),
-        // the layout resolver for the shell scripts (feature 463 T076, step 4's unit S0): one path for the tree it runs in
+        // the layout resolver for the shell scripts: one path for the tree it runs in
         "layout" => |a| layout::cli(a, &here()),
-        // a feature or a task found by its number, for the shell scripts and the Makefile (498 T02)
+        // a feature or a task found by its number, for the shell scripts and the Makefile
         "find" => |a| find::cli(a, &mut std::io::stdin(), &top()),
         _ => return None,
     })
@@ -154,8 +153,8 @@ fn arm_records(verb: &str) -> Option<Arm> {
 // The authoring tools, the page sessions' tools, the differential runner, the pool walk and the documents.
 fn arm_tools(verb: &str) -> Option<Arm> {
     Some(match verb {
-        // the authoring tools (feature 449 T135): the trials read the tree the wrapper names, as the Python read its own file's tree
         "claim" => |a| author::claim::cli(a, &here()),
+        // the trials work on the tree that the wrapper names (`gate_tree`), not on the working directory, where `claim` starts
         "trial-start" => |a| {
             author::trial::start_cli(
                 a,
@@ -173,21 +172,22 @@ fn arm_tools(verb: &str) -> Option<Arm> {
                 &l7r_base::tempdir::TempDir::new("gate-patch-selftest"),
             )
         },
-        // the page sessions' tools (feature 449 T137): the runner starts this binary again for its detached queue
+        // the page sessions' tools: the runner starts this binary again for its detached queue
         "page-session" => |a| pages::cli("page-session", a),
         "brief-load" => |a| pages::cli("brief-load", a),
         "coord" => |a| pages::cli("coord", a),
         "research-claims" => |a| pages::cli("research-claims", a),
-        // the shared differential runner (feature 449 T161): `--all`'s escape recorded in the guard log every escape writes to
+        // the shared differential runner
         "diff-run" => |a| diff_run(a),
-        // the pool walk and its index (feature 449 T220): `make pool-index`, and the review gate's `find`
+        // the pool walk and its index: `make pool-index`, and the review gate's `find`
         "pool" => |a| pool_cli(a),
         "make-docs" => |a| make_docs::cli(a, &here()),
         _ => return None,
     })
 }
 
-// `l7r-gate content-ids <path>...`: `<path> <id>` for each file (a tree's code ids, T062; in process since T247 deleted `codeid.py`).
+// `l7r-gate content-ids <path>...`: `<path> <id>` for each file. A `.rs` file's id is of its code without comments, so an edit of its
+// comments keeps it; any other file's is its git blob id (`codeid`).
 fn content_ids(paths: &[String], root: &Path) -> Reply {
     let mut files: Vec<(PathBuf, Vec<u8>)> = Vec::new();
     for path in paths {
@@ -214,7 +214,7 @@ fn content_ids(paths: &[String], root: &Path) -> Reply {
     }
 }
 
-// `l7r-gate diff-run ...` (feature 449 T161): `--all`'s escape recorded in the guard log every escape writes to, under the session.
+// `l7r-gate diff-run ...`: `--all`'s escape is recorded, under the session, in the guard log that every escape writes to.
 fn diff_run(args: &[String]) -> Reply {
     l7r_gate_diffrun::cli(
         args,
@@ -226,11 +226,10 @@ fn diff_run(args: &[String]) -> Reply {
     )
 }
 
-// `l7r-gate plan <verb>`, with `make plan-delta` and `make decide` (`plan delta <F>`, `plan decide <F> <T>`) running the push's
-// spec lint over the feature's every changed file first (451 T527). WHY: both linted plan.md alone where the push's `spec-lint
-// --delta` reads the feature's every file, so 461's three research.md figures passed `make plan-delta` and were refused at the
-// landing (observed 2026-11-27, method: that landing's refusal). Both run and are reported together (451 T25); a red lint turns
-// the verb's success into a refusal, its dispatch prompt withheld. `plan` and `check` are handed in (`plan::cli`, `checks::cli`), so a test asks them of fakes.
+// `l7r-gate plan <verb>`, where `make plan-delta` and `make decide` (`plan delta <F>`, `plan decide <F> <T>`) first run the push's
+// spec lint over the feature's every changed file: their own lint judges the plan's sections alone, so a fault in another file of the
+// feature (a figure in its research.md) would pass here and be refused at the landing. Both are run and reported together; a red lint turns the verb's success into a refusal, its dispatch
+// prompt withheld. `plan` and `check` are handed in (`plan::cli`, `checks::cli`), so a test asks them of fakes.
 // PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round
 fn linted_plan(
     words: &[String],
@@ -247,8 +246,8 @@ fn linted_plan(
     let Some(dir) = words.get(1).and_then(|f| plan::resolve_feature(f, root)) else {
         return plan(words);
     };
-    // ONE READER BOTH (462 T564): the lint and the verb read through `l7r_base::held`, so the tasks-done parts, the archive index
-    // and tasks.md both read are read once a call; neither writes a file it reads
+    // ONE READER FOR BOTH: the lint and the verb read through `l7r_base::held`, so a file they both read (tasks.md, its finished parts,
+    // the archive's index) is read once a call; neither writes a file it reads
     let (lint, done) = l7r_base::held::held(|| {
         let lint = check(
             &[
@@ -291,7 +290,7 @@ fn cache_off(value: Option<&str>) -> bool {
     value.is_some_and(|v| !v.is_empty() && v != "0")
 }
 
-// `pool`: the pool walk and its index (feature 449 T220), its triple made a reply.
+// `pool`: the pool walk and its index, its triple made a reply.
 fn pool_cli(args: &[String]) -> Reply {
     let (stdout, stderr, code) = l7r_gate_pool::cli(args, &top());
     Reply {

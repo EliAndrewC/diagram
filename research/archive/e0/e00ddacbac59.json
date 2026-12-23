@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T06:45:43+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2532623/R0000028/full/2400,/0/default.jpg",
+ "first": "e0/e00ddacbac59/20261223T064541Z",
+ "gm_copies": [],
+ "keys": [
+  "fukagawa-kura-ikken-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "e0/e00ddacbac59/20261223T064541Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "3e83cef5eecb9ea317dfdfcf31e7b729af2dd3796f5890447a7f79162ea76f23",
+ "url": "https://dl.ndl.go.jp/api/iiif/2532623/R0000028/full/2400,/0/default.jpg"
+}

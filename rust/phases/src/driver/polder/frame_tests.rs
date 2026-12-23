@@ -1,4 +1,4 @@
-// The sluices' frames kept clear of the dike's crowns (449 T427), apart from `tests.rs`, which stands at the file-size bar.
+// The sluices' frames kept clear of the dike's crowns, apart from `tests.rs`, which has no room for them under the file-size bar.
 //
 // Research:
 //     the frame's tests - NONE: fixtures and assertions; the rule's claim is at `field::dike::FRAME_REACH_FT`
@@ -7,14 +7,14 @@ use super::{sluice_channel, sluice_frame};
 use crate::driver::{roll, spec::parse};
 use crate::field::geom::{dist, inside, seg_dist};
 
-// NO CROWN ON A SLUICE'S FRAME (449 T427): the rows' 15 ft gap (`GAP_HALF_FT`) let the broadest willow (5.5 ft) reach 9.5 ft
-// from a channel's middle line, inside the post's outer face 10 ft out - on seed 66 of the dike-pond form a crown overlapped a
-// post by 0.17 ft, on seed 37 of the rice polder one touched it.
+// The rows' 15 ft gap (`GAP_HALF_FT`) is not enough alone: it lets the broadest willow (5.5 ft) reach 9.5 ft from a channel's middle
+// line, inside the post's outer face 10 ft out. Seed 66 of the dike-pond form and seed 37 of the rice polder are rolls where, with that
+// gap alone, a crown overlaps or touches a post.
 #[test]
 fn no_dike_crown_stands_on_a_sluices_frame() {
     use crate::field::dike::FRAME_REACH_FT;
     // the dike's keep-clear reaches every corner of a polder sluice's frame, on the feeder and on the outfall's run, a rice
-    // polder's or a dike-pond block's at up to its widest creek (449 T431): the span's 20 ft holds them all
+    // polder's or a dike-pond block's at up to its widest creek: the span's 20 ft holds them all
     let creeks = crate::field::polder::creeks::CREEK_FT;
     for w in [super::FEEDER_W, super::RUN_W, creeks.0, creeks.1] {
         let f = sluice_frame((0.0, 0.0), (0.0, 1.0), w);
