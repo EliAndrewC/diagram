@@ -356,6 +356,24 @@ fn a_build_half_off_staged_and_a_fix_file_for_their_hand_in() {
     }
 }
 
+// 502 T64: `make task-add` runs as `l7r-gate-task`, which has no `land`, so the filing goes through the launcher of the tree it was
+// started from.
+#[test]
+fn a_filing_by_the_task_program_goes_through_the_launcher() {
+    let (dir, root) = pool("released-task-program", &[], "staged", 0);
+    let tree = dir.join("gate-tree");
+    std::fs::create_dir_all(tree.join("scripts/gates")).unwrap();
+    std::fs::copy(dir.join("gate"), tree.join("scripts/gates/l7r-gate.sh")).unwrap();
+    let env = env_of(&[
+        ("L7R_GATE_BIN", "/x/l7r-gate-task"),
+        ("L7R_GATE_TREE", &tree.to_string_lossy()),
+    ]);
+    let said = super::super::cli_with(&words(&["9001"]), &root, "a late find", &env);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let ran = std::fs::read_to_string(dir.join("gate.log")).unwrap();
+    assert!(ran.contains("land --file-onto-staging HEAD"), "{ran}");
+}
+
 // With no `L7R_GATE_BIN` the door is the running binary itself - here the test binary, which refuses `land`'s flags - and its red
 // is said; a root that does not exist is no pool tree.
 #[test]

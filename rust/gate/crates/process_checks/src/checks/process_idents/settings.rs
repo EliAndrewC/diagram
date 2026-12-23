@@ -504,8 +504,7 @@ fn row(s: &Setting) -> String {
 // The merge base and its baseline keys, where the base has the file; at a hand-in, the base it names (as `check gm-attributions`
 // reads).
 fn base_keys(root: &Path) -> Option<(String, BTreeSet<Key>)> {
-    let base = l7r_gate_core::delta_base::named(root)
-        .unwrap_or_else(|| git_text(root, &["merge-base", "HEAD", "origin/main"]));
+    let base = l7r_gate_core::delta_base::of(root);
     let base = base.trim().to_owned();
     let spec = format!("{base}:{BASELINE}");
     if base.is_empty() || git_text(root, &["cat-file", "-t", &spec]).trim() != "blob" {

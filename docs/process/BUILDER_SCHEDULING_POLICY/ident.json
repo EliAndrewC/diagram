@@ -391,6 +391,10 @@
     {
       "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/fix_wait.rs",
       "why": "a task passed over for its feature's open tooling fix, ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held's: no card rule of this ident"
+    },
+    {
+      "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/moved.rs",
+      "why": "the readers finding a feature in either layout, no rule of the queue; a test that asserts one cites it"
     }
   ]
 }

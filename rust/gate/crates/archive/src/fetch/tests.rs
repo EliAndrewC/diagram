@@ -1,4 +1,4 @@
-// One fetch (feature 449 T146): each expected value `archive.py`'s on the same input (HEAD's Python, 2026-11-16).
+// One fetch, and the readers of types, texts and addresses it uses.
 
 use serde_json::json;
 
@@ -114,6 +114,7 @@ fn a_failure_is_dead_or_refused_as_plan_d10_reads_it() {
     );
 }
 
+// Asserts PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused.
 #[test]
 fn a_fetch_renders_a_page_reads_a_pdf_and_a_text_and_refuses_a_blocked_url() {
     let w = World::new("fetch");

@@ -65,9 +65,20 @@
 
 ## A task handed in, held on a tree behind it (2026-12-20, 497 T03)
 
-- **Weighed**: the gate's answer on the session's tree, against the hand-in on record.
+- **Weighed**: whether a task is open read from its box in the session's tree alone, or from the hand-in on record too.
 - **Rejected**: the tree alone: 495 T37's builder, handed in at 16:46:31Z on 2026-12-19, was held for a review, since the
   coordinator's tree had not taken the hand-in and still held the task's stub; the same would hold any task's builder (497 T03's
   plan section).
-- **Taken**: `handed_in_passes`, a later start holding again.
+- **Taken**: the hand-in since the latest start read as the tick it carries, a later start holding again; `not_ready_held` itself
+  stands as decided, a started, open task held.
 - **Reopens**: a task handed in whose section the hand-in had not judged.
+
+## The hand-in: a pass of its own, or the reading of an open task (2026-12-22, 511 T16)
+
+- **Weighed**: a rule passing every task handed in, as the conversion first wrote it from the code, against `not_ready_held` as
+  decided, a started, open task held.
+- **Rejected**: the pass as a rule: no ruling narrowed the hold, 497 T03 having only a plan review's CLEAR; and it would pass a task its
+  hand-in left open.
+- **Taken**: `not_ready_held` as decided. Where the code passes more, there and past the cap (`cap_passes`), it is to follow the text,
+  filed as 511 T20.
+- **Reopens**: a ruling that a task handed in and left open may stop unreviewed.

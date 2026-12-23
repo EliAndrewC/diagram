@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T22:27:26+00:00",
+ "final_url": "https://web.archive.org/web/20260202043851id_/https://kanagawa-u.repo.nii.ac.jp/record/11368/files/kana-8-9-1-0003.pdf",
+ "first": "d6/d6c0bbe5b20c/20261222T221915Z",
+ "gm_copies": [],
+ "keys": [
+  "yamaguchi-1992-kuryo-fishery"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "d6/d6c0bbe5b20c/20261222T222712Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "a856a5fdd849f7049247b395778be96e0e5f3951d2863455b94553361a95ed93",
+ "url": "https://kanagawa-u.repo.nii.ac.jp/record/11368/files/kana-8-9-1-0003.pdf"
+}

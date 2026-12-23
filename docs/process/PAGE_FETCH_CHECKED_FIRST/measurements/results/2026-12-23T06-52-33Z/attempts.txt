@@ -1,0 +1,8 @@
+since 2026-11-22; lines on the blocked domain, whole log: 0
+route	attempts	tried before	closed before
+source-pages	2295	1498	162
+webfetch	1920	1355	136
+source-outcome	1727	1426	133
+bash	1233	592	84
+archive-find	616	386	63
+archive	423	286	20

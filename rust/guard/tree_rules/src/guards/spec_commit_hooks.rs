@@ -246,13 +246,11 @@ pub(crate) fn carried(c: &Commit) -> Vec<String> {
     out
 }
 
-// The feature directory a path lies under (`specs/<dir>/...`), or None.
+// The name of the feature directory a path lies under, in either layout, or None.
 fn spec_dir(path: &str) -> Option<&str> {
-    let mut parts = path.split('/');
-    (parts.next() == Some("specs"))
-        .then(|| parts.next())
-        .flatten()
-        .filter(|_| path.matches('/').count() >= 2)
+    // a file of it, never a path naming the directory alone
+    let (name, file) = l7r_records::features::spec_dir::feature_of(path)?;
+    (!file.is_empty()).then_some(name)
 }
 
 fn of_feature(dir: &str, feature: &str) -> bool {
@@ -300,15 +298,11 @@ fn dir_named(repo: &str, feature: &str) -> String {
         .into_iter()
         .next()
         .unwrap_or_else(|| repo.to_owned());
-    let found = std::fs::read_dir(Path::new(&root).join("specs"))
-        .ok()
-        .and_then(|rd| {
-            rd.filter_map(Result::ok)
-                .map(|e| e.file_name().to_string_lossy().into_owned())
-                .filter(|n| of_feature(n, feature))
-                .min()
-        });
-    format!("specs/{}/", found.unwrap_or_else(|| format!("{feature}-*")))
+    let found = l7r_records::features::spec_dir::matching(Path::new(&root), feature);
+    found.first().map_or_else(
+        || format!("specs/{feature}-*/"),
+        |d| format!("{}/", l7r_records::features::lookup::place_of(d).1),
+    )
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {

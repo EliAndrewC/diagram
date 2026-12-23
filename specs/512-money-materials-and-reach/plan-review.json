@@ -1,0 +1,190 @@
+{
+ "feature": "512-money-materials-and-reach",
+ "blocks": {
+  "preamble": {
+   "sha256": "e35857efc6b266623ce57f29fcc25488d79d4fbafe0d386ce1763e81f96752cc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Summary": {
+   "sha256": "dad088d8219490f881c8aacf04628a8465027cd8e9c60cc2777934775acb0182",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Technical Context": {
+   "sha256": "52bf680551de3792cba170aebc90768511b2e9f9899f2a3ce007b18d54e99ea9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Performance bookends": {
+   "sha256": "5ee1a0a30f4cf155051070f1dd713a06677d65c7603d3ea5e038eb92b501cbc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Constitution Check": {
+   "sha256": "611382cb573edff7e36d48ce68d615ac12db7193a97479ba2a8945297a2fcc2b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Decisions": {
+   "sha256": "ccc9d76aed589f972c2364838409d83c0335e3354c4767076ebb39bdfd969dee",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "## Task sections": {
+   "sha256": "4235c91434b7d7d87cdb6e7b21147772bee35b1882d1189eb1ab7412e0a6cc45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "d14047cada32ce1611bf40804dfa19e2b7ea7880733bc798182dba3ffa36264d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "9b7d83f0fd41954936f28a2036a3e3569a03bae81991dd76b5d6b8173dc24aea",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "dadede9b106d0480e41b797b65e1f223c8520a5f7ad170929486e779b4d7c25e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "2ae3f0e24b6c49bbf2615e8e93be35eff4c14eac6d16137129aa0757b1ae4018",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T05 Approach (checklist part A)": {
+   "sha256": "b512e540a11445e87890cb7919265e729bf38c8e855a693c558d3c77bc211cbb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "9fa43accd62a3aada51e641eced9d9b6f18959363bfeb26e431cbf4d4b1c2686",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "## Constitution Check",
+    "## Decisions",
+    "## Performance bookends",
+    "## Summary",
+    "## Task sections",
+    "## Technical Context",
+    "### T01 Approach (checklist part A)",
+    "### T02 Approach (checklist part A)",
+    "### T03 Approach (checklist part A)",
+    "### T04 Approach (checklist part A)",
+    "### T05 Approach (checklist part A)",
+    "### T06 Approach (checklist part A)",
+    "preamble"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1a",
+     "summary": "One search pass a queue, copied whole into passes/; no second pass first; each write session gives each lead for an empty part one try",
+     "class": "within",
+     "why": "Read in plan/decisions-01-d1-to-d7.md sha256 57ad317ac3a7b0ce0937c506705bce6afecbc49a91708f922daf12eb0661a7ac, which no block digest covers. The spec leaves the passes to the plan and names a lead unreadable after one try as open (Assumptions); empty parts are still tried by the write sessions."
+    },
+    {
+     "id": "D1b",
+     "summary": "Nine archive searches owed and on hold; SILENT and NOT ATTESTED verdicts resting on one are provisional; a reply (T04, T05) or the close (T06's task line) may come with one still owed, named or its reason said",
+     "class": "within",
+     "why": "No question or figure is dropped: a killed search stays owed, and the reply says which remain. FR-006 and SC-001 already provide for leads not tried, named under what is still open; the request sets no search method."
+    },
+    {
+     "id": "D2",
+     "summary": "Queue A: two new questions, stone at the quarry (#46 Q1) and heavy goods (#47 Q2); what is tested first; the pass's SILENTs stand unless S1 finds the source",
+     "class": "within",
+     "why": "The split is acceptance scenario 5's; FR-001 still owes every part and figure a verdict; the tests apply the spec's edge cases. A stated distance is SILENT for Edo, Ming and Qing only: the Han rule stands by reference to 0281 (scenario 5)."
+    },
+    {
+     "id": "D3",
+     "summary": "Queue B: three new questions, bricks and tiles, lime with plaster and clay, timber; what is tested first; the pass's SILENTs stand unless S2 finds the source",
+     "class": "within",
+     "why": "Region orders are the issue's; every material asked is held; FR-001 still owes the figures D3 does not list, a kiln's output among them."
+    },
+    {
+     "id": "D4",
+     "summary": "Queue C: three new questions and a fourth, comparative, on von Thunen and value-to-weight; what is tested first; the pass's SILENTs stand unless S3 or S4 finds the source",
+     "class": "within",
+     "why": "FR-003 and FR-011 as written; the issue itself labels these comparative; the tests apply the spec's edge cases."
+    },
+    {
+     "id": "D5",
+     "summary": "The hits of the spec's eight searches are sorted held or false by each write session in its handoff, with questions written since",
+     "class": "within",
+     "why": "The spec makes the sorting the plan's; the plan assigns it to the session that reads them. Every hit is still sorted and a held one named by file."
+    },
+    {
+     "id": "D6a",
+     "summary": "Three queues split by what is read together, any free tree, any order, A then C then B preferred; two write sessions in C; continuations past the key cap",
+     "class": "within",
+     "why": "FR-004's three queues of two, three and three; the request leaves grouping and order to the session."
+    },
+    {
+     "id": "D6b",
+     "summary": "A queue does not wait for questions of 504, 507, 508 or 510: it leaves those parts under WAITS ON, and the reply waits until the file lands or the part is written here",
+     "class": "within",
+     "why": "FR-009's duty is kept whole: the reply waits, and a file that does not land or is silent has its part answered here."
+    },
+    {
+     "id": "D6c",
+     "summary": "A source bearing on two queues: the second to reserve its key leaves the figure for the merge",
+     "class": "within",
+     "why": "A deferral to avoid a duplicate key, not a drop: FR-003 trims no finding and the figure stays owed to its question."
+    },
+    {
+     "id": "D7",
+     "summary": "Implementation-check lines joined by T06; one reply an issue after its own two queues; 0278 and 0269 said in the replies; canon contradictions go to the reply and through escalation-check",
+     "class": "within",
+     "why": "FR-001, FR-002, FR-005, FR-007 and acceptance scenarios 4 and 5 as written; no canon is edited."
+    },
+    {
+     "id": "TC1",
+     "summary": "Passes are leads read on the page before citing; machine-read passages cited only once read on the page image",
+     "class": "within",
+     "why": "The spec's last edge case."
+    },
+    {
+     "id": "TC2",
+     "summary": "Day wages: a wage in the source's own list first, then 0250 and 0275, with an Edo sum of the 1800s beside both",
+     "class": "within",
+     "why": "FR-008 and acceptance scenario 2; disagreeing sources are both given."
+    },
+    {
+     "id": "TC3",
+     "summary": "One new question for each issue question, split by region or kind over 20,000 bytes; other societies' figures in a question of their own",
+     "class": "within",
+     "why": "FR-003 and FR-011."
+    },
+    {
+     "id": "TA",
+     "summary": "T01 to T06 exits: landed or posted, or the failure recorded, the task set down and an impossibility claim ruled by the arbiter; no code, map or canon change",
+     "class": "within",
+     "why": "A set-down task stays open; SC-001 to SC-003 are the measures, unreduced; FR-007 for the last."
+    }
+   ]
+  }
+ ]
+}

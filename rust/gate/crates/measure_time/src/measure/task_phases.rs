@@ -1,15 +1,15 @@
-// Whose time, each task's phases and its decision-log skeleton, for `make feature-report` (feature 385 amendment 4, plan D30-D33; ported
-// from `scripts/measure/task_phases.py` by feature 449 T119, `ask:449-T83-scope`, no door).
+// Whose time, each task's phases and the skeleton of its decision log, for `make feature-report`.
 //
-// WHY (the GM, 2026-10-18, asking T03's 2 h 25 min broken down before T04): the report put 64% of T03 under "thinking", but 202 of the 549
-// tool calls in T03's window were its SUBAGENTS' - a subagent's tool calls reach the session's hooks under the session's id with no
-// marker - so it could not say what the session did and what its reviewers did. And T03's decision log was written from memory.
+// A subagent's tool calls reach the session's hooks under the session's id. Taken as they stand they are counted as the session's
+// own work, and the report cannot say what the session did and what its reviewers did. So each call is told apart first: it is a
+// subagent's when its `tool_use` id is in a subagent transcript of its session
+// (`<projects>/<project>/<sid>/subagents/agent-<aid>.jsonl`), or when the hook recorded `by`. Where neither can say, a call inside
+// a subagent's start-to-stop window is taken as that subagent's, which is an estimate.
 //
-// WHOSE CALL (D30). A tool event is a subagent's when its `tool_use` id is in a subagent transcript of its session
-// (`<projects>/<project>/<sid>/subagents/agent-<aid>.jsonl`), or when the hook recorded `by`. Where neither can say, a call inside a
-// subagent's start-to-stop window is that subagent's, an ESTIMATE. THE PHASES (D31, D32): a task's segments between decision points, the
-// session's calls, its working, waiting and idle time, and the subagent runs started in each. THE SKELETON (D33): a task's start, every
-// agent returned, every cohort and gate run, every plan heading stamped `part B (<UTC>)` or `Approach (re-answered <UTC>)`, and its tick.
+// A task's phases are its segments between decision points: the session's calls, its working, waiting and idle time, and the
+// subagent runs started in each. The skeleton lists what happened in a task, so that its decision log need not be written from
+// memory: its start, every agent returned, every cohort and gate run, every plan heading stamped `part B (<UTC>)` or `Approach
+// (re-answered <UTC>)`, and its tick.
 
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
@@ -35,7 +35,7 @@ static STAMP: LazyLock<Regex> = LazyLock::new(|| {
 // (start, stop, a label) of a run or a span.
 pub type Span = (f64, f64, String);
 
-// A cohort or gate run, the skeleton's (D33): a make target starting `cohort`, one the event log files as a `gate`, or `verify`.
+// A run that the skeleton lists: a make target starting `cohort`, one the event log files as a `gate`, or `verify`.
 #[must_use]
 pub fn measured_run(e: &Event) -> bool {
     let target = or_s(e, "make");
@@ -43,9 +43,9 @@ pub fn measured_run(e: &Event) -> bool {
         && (target.starts_with("cohort") || is(e, "cat", "gate") || target == "verify")
 }
 
-// (`tool_use` id -> the subagent that made it, the subagent runs whose transcripts were found), from each session's subagent transcripts.
-// The sessions and their files are read in sorted order: the Python's set and `glob` gave theirs unordered, which only a tool id in two
-// transcripts could tell apart.
+// (`tool_use` id -> the subagent that made it, the subagent runs whose transcripts were found), from each session's subagent
+// transcripts. The sessions and their files are read in sorted order, so that a tool id in two transcripts always goes to the same
+// one.
 #[must_use]
 pub fn subagent_calls(
     sids: &[String],
@@ -83,9 +83,9 @@ pub fn subagent_calls(
     (out, found)
 }
 
-// sid -> (start, stop, aid) of every subagent run logged with both ends, sorted (`_windows`). A stop ENDS its run (feature 451
-// T324): a resumed agent stops again under its id, and with its first start kept for every later stop, each later window ran from
-// that first start - across the time between its runs, where a call is the session's own.
+// sid -> (start, stop, aid) of every subagent run logged with both ends, sorted. A stop ends its run, and a later start under the
+// same id begins another: a resumed agent stops again under its id, and one window from its first start would take in the time
+// between its runs, where a call is the session's own.
 fn windows(events: &[Event]) -> Result<HashMap<String, Vec<Span>>, Raised> {
     let mut started: HashMap<String, f64> = HashMap::new();
     let mut out: HashMap<String, Vec<Span>> = HashMap::new();
@@ -109,12 +109,12 @@ fn windows(events: &[Event]) -> Result<HashMap<String, Vec<Span>>, Raised> {
     Ok(out)
 }
 
-// The events, each subagent's tool event marked `by` its subagent and `how` it was told (D30): `transcript`, `hook`, or - inside the
-// window of a run whose own transcript was not `found` - `window`, the estimate.
+// The events, each subagent's tool event marked `by` its subagent and `how` that was told: `transcript`, `hook`, or, inside the
+// window of a run whose own transcript was not `found`, `window`, the estimate.
 //
 // # Errors
 //
-// An event time the Python could not read.
+// An event time that cannot be read.
 #[expect(clippy::implicit_hasher, reason = "the maps `subagent_calls` makes")]
 pub fn attribute(
     events: Vec<Event>,
@@ -147,7 +147,7 @@ pub fn attribute(
     Ok(out)
 }
 
-// How each subagent tool call was told from the session's (`attribution`).
+// How many of the subagents' tool calls were told from the session's in each way.
 #[must_use]
 pub fn attribution(events: &[Event]) -> Tally<String> {
     let mut out = Tally::default();
@@ -181,11 +181,11 @@ pub fn call_counts(events: &[Event]) -> (usize, usize) {
 // (start, stop, type, verdict) of every subagent run with both ends logged.
 pub type Run = (f64, f64, String, String);
 
-// Every subagent run with both ends logged (`subagent_runs`).
+// Every subagent run with both ends logged.
 //
 // # Errors
 //
-// An event time the Python could not read.
+// An event time that cannot be read.
 pub fn subagent_runs(events: &[Event]) -> Result<Vec<Run>, Raised> {
     let mut started: HashMap<String, (f64, String)> = HashMap::new();
     let mut out = Vec::new();
@@ -206,12 +206,12 @@ pub fn subagent_runs(events: &[Event]) -> Result<Vec<Run>, Raised> {
     Ok(out)
 }
 
-// (launch, return, type) of every session `Agent` call that ran in the foreground - its run's `SubagentStop` before the call returned
-// (D31): the session waits through it, no `Stop` marking the wait.
+// (launch, return, type) of every session `Agent` call that ran in the foreground, its run's `SubagentStop` coming before the call
+// returned. The session waits through such a call, and no `Stop` marks the wait.
 //
 // # Errors
 //
-// An event time the Python could not read.
+// An event time that cannot be read.
 pub fn foreground_spans(events: &[Event]) -> Result<Vec<Span>, Raised> {
     let pre: HashMap<String, &Event> = events
         .iter()
@@ -269,11 +269,11 @@ pub fn by_sid(events: &[Event]) -> Vec<Vec<&Event>> {
         .collect()
 }
 
-// (start, end, `work` | `wait` | `idle`) of every gap between two of the session's events, per session (D31, `_gaps`).
+// (start, end, `work` | `wait` | `idle`) of every gap between two of the session's events, per session.
 //
 // # Errors
 //
-// An event time the Python could not read.
+// An event time that cannot be read.
 pub fn gaps(events: &[Event]) -> Result<Vec<Span>, Raised> {
     let fg = foreground_spans(events)?;
     let own = session_events(events);
@@ -305,7 +305,7 @@ fn clip(spans: &[Span], lo: f64, hi: f64) -> Tally<String> {
     out
 }
 
-// The task's decision points as (time, what): the plan and arbiter rulings returned between `start` and `end` (`_cuts`).
+// The task's decision points as (time, what): the plan and arbiter rulings returned between `start` and `end`.
 fn cuts(
     events: &[Event],
     start: f64,
@@ -332,7 +332,7 @@ fn cuts(
     Ok(out)
 }
 
-// What the phases read once a report: the gaps and the runs (`phase_rows` computed both again for each task, the same each time).
+// What every task's phases and skeleton are read from, computed once for the report because it is the same for each task.
 pub struct Phases<'a> {
     // The events.
     pub events: &'a [Event],
@@ -345,11 +345,11 @@ pub struct Phases<'a> {
 }
 
 impl<'a> Phases<'a> {
-    // Read once.
+    // The gaps, the runs and the session's own calls of `events`.
     //
     // # Errors
     //
-    // An event time the Python could not read.
+    // An event time that cannot be read.
     pub fn new(events: &'a [Event]) -> Result<Self, Raised> {
         Ok(Self {
             events,
@@ -362,12 +362,12 @@ impl<'a> Phases<'a> {
         })
     }
 
-    // One row per phase of `task` (D32): span, what ended it, the session's calls, working, waiting and idle minutes, the subagents
-    // that started in it (`phase_rows`).
+    // One row per phase of `task`: its span, what ended it, the session's calls, working, waiting and idle minutes, and the
+    // subagents that started in it.
     //
     // # Errors
     //
-    // An event time the Python could not read.
+    // An event time that cannot be read.
     pub fn rows(
         &self,
         task: &str,
@@ -420,11 +420,11 @@ impl<'a> Phases<'a> {
         Ok(rows)
     }
 
-    // `task`'s decision-log skeleton (D33), in time order, each with an empty cell for what decided it (`skeleton_rows`).
+    // `task`'s decision-log skeleton in time order, each row with an empty cell for what decided it.
     //
     // # Errors
     //
-    // An event time, a plan stamp or a duration the Python could not read.
+    // An event time, a plan stamp or a duration that cannot be read.
     pub fn skeleton(
         &self,
         task: &str,

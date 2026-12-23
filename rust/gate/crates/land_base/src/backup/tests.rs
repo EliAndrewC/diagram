@@ -372,7 +372,7 @@ fn the_swap_starts_the_child_only_past_the_bound_and_only_as_l7r_gate() {
         &exe,
         &format!("#!/bin/sh\necho \"$@ $(pwd -P)\" > {}\n", mark.display()),
     );
-    assert!(!start_from(&bin.join("other"), &root, "staging"));
+    assert!(!start_from(&bin.join("other"), &exe, &root, "staging"));
     // started from a scratch tree a filing removes at its end (499 T60): the child runs in the clone's main tree
     let scratch = dir.join("scratch");
     git(
@@ -385,7 +385,13 @@ fn the_swap_starts_the_child_only_past_the_bound_and_only_as_l7r_gate() {
             &scratch.to_string_lossy(),
         ],
     );
-    assert!(start_from(&exe, &scratch, "develop"));
+    // the lane program's swap starts it too, by the program that answers the verb (502 T64)
+    assert!(start_from(
+        &bin.join("l7r-gate-lane"),
+        &exe,
+        &scratch,
+        "develop"
+    ));
     // slept first, so each line of the wait runs however soon the detached start writes its mark
     let _ = (0..250).any(|_| {
         std::thread::sleep(std::time::Duration::from_millis(20));

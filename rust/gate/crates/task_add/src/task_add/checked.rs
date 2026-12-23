@@ -54,7 +54,7 @@ impl Put for (&Filing<'_>, &Placed) {
 }
 
 // Quick's checks over what a filing wrote (D16): kept when green or red as before it; else withdrawn - its own text taken out
-// ([`Filing::take_out`]) - and refused, unless `QUICK_OK` gives a reason. On a red it is taken out for the run without it
+// ([`Filing::take_out`]) - and refused, unless `QUICK_OK` gives a reason. On a red it is taken out for the run of the red checks without it
 // and, kept, put in again.
 pub(super) fn checked(
     root: &Path,
@@ -74,7 +74,7 @@ pub(super) fn checked(
         return Ok(reply(out, err, 0));
     }
     put.take_out()?;
-    let without = quick::run(root, lines);
+    let without = quick::again(root, lines, &with);
     let added = quick::introduced(&with, &without);
     let logged = put.logged();
     let listed: String = added.iter().map(quick::Failure::shown).collect();

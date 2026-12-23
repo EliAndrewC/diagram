@@ -17,6 +17,11 @@ running check costs twice more: the stop wakes the session for nothing, and the 
   deferral is filed. A builder is an agent of no defined type but `builder`, launched by the session itself, its brief naming a
   feature and task; a bundle's is judged on its first member, whose section is every member's. A defined checker, a builder's own
   helper and a brief naming no task pass. So does a task never started or already ticked; no source says why the line falls there.
+  A hand-in ticks its task in its own commit, but the box is read in the session's tree, which may stand behind that commit and
+  still hold the task open with its unfilled stub. So a hand-in on record at or after the task's latest start is read as the tick,
+  and the stop passes, recorded; a later start, a repair's, is work that hand-in never judged, and is held again. The code falls
+  short of the rule here: it passes a hand-in that left the box open too, by a `Leaves open:` line or as a build half, though
+  such a task is open still and is to be held.
 - **What neither hold reaches.** `background_held` and `not_ready_held` hold a `SubagentStop`. A headless builder, a
   `claude -p` process of its own, ends by its session's `Stop`, which is recorded and never held; no source says why.
 - **`builder_tier_only`: past that tier nothing is owed.** The builder writes no plan section and runs no `make decide` there, its
@@ -26,9 +31,6 @@ running check costs twice more: the stop wakes the session for nothing, and the 
   `replaces: plan review` is judged by its close-out, the session's dispatch after the hand-in, which the builder cannot run. A
   task landing no code answers a filing checklist when it is filed. A tag naming no procedure file, or one that cannot be read,
   is held as any other task.
-- **`handed_in_passes`: the hand-in has judged the section already.** The gate is asked of the session's tree, which may stand
-  behind the hand-in and still hold the task's unfilled stub, so its answer there is out of date. A
-  later start, a repair's, is work the hand-in never judged, so it is held again.
 - **`review_awaited`: the wait costs nothing.** The builder has done its part, and the notification brings it back to a stop
   judged afresh. Only a `spec-fidelity` launch counts, the type of the plan review.
 - **`gate_unanswered`: a gate that does not answer holds no one.** `ASK_LIMIT`, 40 s, is a GUESS set under the hook's own 60 s, with

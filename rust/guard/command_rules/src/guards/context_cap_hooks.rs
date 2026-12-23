@@ -514,7 +514,8 @@ fn task_landed(
             .as_deref()
             .is_some_and(|d| stamp(text(l, "t")).as_str() > d)
     };
-    let ticked = all_text(&root.join("specs").join(&feature)).unwrap_or_default();
+    let ticked =
+        all_text(&l7r_records::features::spec_dir::dir(root, &feature)).unwrap_or_default();
     // a list (`T12,T13`, a runner's `T12-T13`) has landed once every task it names has, and not while any is open
     own.task.split([',', '-']).all(|task| {
         lines.iter().filter(since).any(|l| {

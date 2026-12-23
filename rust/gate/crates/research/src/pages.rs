@@ -387,6 +387,7 @@ impl CachedPages {
     // # Errors
     // The blocked list or the cache unreadable, a store that failed, or a URL `urlsplit` refuses.
     pub fn get(&mut self, url: &str) -> Result<Got> {
+        // PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused
         let rules = l7r_base::blocked::domains(&self.record_dir).map_err(fault)?;
         if let Some(rule) = l7r_base::blocked::blocked(url, &rules) {
             let mut got = Got::state(

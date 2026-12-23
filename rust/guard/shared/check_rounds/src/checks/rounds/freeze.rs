@@ -5,6 +5,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
+use super::super::{load, save};
 use super::reply;
 use super::text;
 use super::{
@@ -165,26 +166,34 @@ pub fn oscillation(versions: &[Vec<String>]) -> String {
     String::new()
 }
 
-// The `origin/main` merge-base commit time of the clone; 0 where it cannot be had (`hm_checks.window_start`).
+// The cascade's window: the clone's `origin/main` merge base and its commit time (`hm_checks.window_start`); HEAD and 0 where there
+// is no such base.
 #[must_use]
-pub fn window_start(root: &Path) -> f64 {
+pub fn window(root: &Path) -> (String, f64) {
     let base = git_stdout(root, &["merge-base", "HEAD", "origin/main"]);
     if base.is_empty() {
-        return 0.0;
+        return (git_stdout(root, &["rev-parse", "HEAD"]), 0.0);
     }
-    git_stdout(root, &["show", "-s", "--format=%ct", &base])
+    let since = git_stdout(root, &["show", "-s", "--format=%ct", &base])
         .parse()
-        .unwrap_or(0.0)
+        .unwrap_or(0.0);
+    (base, since)
 }
 
-// The check dispatches made at or after `since`; a pre-write source-reader read is not counted.
+// When each check dispatch was made, for [`dispatches_since`]; a pre-write source-reader read is not counted.
 #[must_use]
-pub fn dispatches_since(state: &Value, since: f64) -> u64 {
-    let n = dispatches(state)
-        .iter()
-        .filter(|d| t_of(d) >= since && d.get("prewrite").is_none_or(|p| falsy(Some(p))))
-        .count();
-    u64::try_from(n).unwrap_or(0)
+pub fn dispatch_times(state: &Value) -> Vec<f64> {
+    dispatches(state)
+        .into_iter()
+        .filter(|d| d.get("prewrite").is_none_or(|p| falsy(Some(p))))
+        .map(t_of)
+        .collect()
+}
+
+// The check dispatches made at or after `since`.
+#[must_use]
+pub fn dispatches_since(times: &[f64], since: f64) -> u64 {
+    times.iter().map(|t| u64::from(*t >= since)).sum()
 }
 
 #[cfg(test)]
@@ -198,17 +207,39 @@ pub(crate) fn counted() -> usize {
     COUNTED.with(std::cell::Cell::get)
 }
 
-// Hand-written lines the clone's delta changed against the merge base; the cascade ratio's base (FR-010).
+// The tree's last count of changed lines, in its own git directory: `{"base": <merge base>, "lines": <count>}`.
+const LINES_KEPT: &str = "cascade-lines.json";
+// PROCESS: NONE - how far past the dispatches a kept count must stand to be used unasked: a tree's lines fall below twice the
+// dispatches only by undoing work, so nearer than this it is counted again
+const KEPT_OVER: u64 = 2;
+// PROCESS: NONE - how long a check waits for another's count: past the instant a process being started holds a copy of the lock, never
+// for a count itself
+const COUNT_WAIT_S: f64 = 0.05;
+
+// [`changed_lines`] for a cascade of `dispatches`, the tree's kept count where one of the same base settles it; None where another
+// call is counting this tree now, whose answer serves both. WHY (502 T40): `origin/main` moves once a promotion, so a tree on develop
+// stood 2,900 files and 145,000 lines past it on 2026-12-22, and the diff took 1.2 to 1.8 s warm and 4.6 to 22 s cold (`git diff
+// --numstat`, ten runs over four trees), at every record-check dispatch.
 #[must_use]
-pub fn changed_lines(root: &Path) -> u64 {
+pub fn changed_lines_for(root: &Path, base: &str, dispatches: u64) -> Option<u64> {
+    let file = l7r_base::layout::own_git_dir(root).join(LINES_KEPT);
+    let kept = load(&file);
+    let lines = kept.get("lines").and_then(Value::as_u64).unwrap_or(0);
+    if text(&kept, "base") == base && lines >= dispatches.saturating_mul(KEPT_OVER) {
+        return Some(lines);
+    }
+    let lock = file.with_extension("lock");
+    let _counting = l7r_base::tool::flock_within(&lock, COUNT_WAIT_S).ok()??;
+    let lines = changed_lines(root, base);
+    let _ = save(&file, &json!({"base": base, "lines": lines}));
+    Some(lines)
+}
+
+// Hand-written lines the clone's delta changed against `base`, the window's; the cascade ratio's base (FR-010).
+#[must_use]
+pub fn changed_lines(root: &Path, base: &str) -> u64 {
     #[cfg(test)]
     COUNTED.with(|n| n.set(n.get() + 1));
-    let merge = git_stdout(root, &["merge-base", "HEAD", "origin/main"]);
-    let base = if merge.is_empty() {
-        git_stdout(root, &["rev-parse", "HEAD"])
-    } else {
-        merge
-    };
     let mut total = 0;
     // no refresh written back: a work-tree diff takes the clone's index lock where an entry is stale, and a commit there dies on
     // it; the count is the same, since a file whose content is unchanged adds 0 lines either way (451 T446)
@@ -217,7 +248,7 @@ pub fn changed_lines(root: &Path) -> u64 {
         "diff.autoRefreshIndex=false",
         "diff",
         "--numstat",
-        &base,
+        base,
     ];
     for raw in git_stdout(root, &diff).lines() {
         let parts: Vec<&str> = raw.split('\t').collect();

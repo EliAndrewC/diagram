@@ -1,4 +1,4 @@
-// The held-back reading's own failure paths and a delta that removes a feature directory (468 T22: lines no test reached).
+// The held-back reading's own failure paths and a delta that removes a feature directory.
 
 use l7r_gate_core::ci::fixtures::{commit, git, put, repo, scratch};
 
@@ -78,7 +78,7 @@ fn filed_then_handed_in(
 
 #[test]
 fn a_hand_in_on_the_tip_the_fast_track_read_stays_in_the_clone_s_commit() {
-    // f322 (477 T47): the hand-in moved staging between the filing's swap and the fast track's read of its tip
+    // the hand-in moved staging between the filing's swap and the fast track's read of its tip
     let (dir, [head, own, last]) =
         filed_then_handed_in("held-kept-handed", ("rust/handed.rs", "fn h() {}\n"));
     let at = super::kept(dir.path(), &head, &head, &last, &own).unwrap();
@@ -109,9 +109,8 @@ fn a_hand_in_that_conflicts_with_a_held_draft_leaves_the_clone_beside_its_own_fi
 #[test]
 fn a_held_file_whose_filed_copy_differs_from_both_the_working_file_and_head_is_still_held_back() {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
-    // 477 T255, RED FIRST: the scratch index's unstaging lacked --force, so where `to` held a held directory's file at content
-    // neither the clone's working file nor its HEAD had, git refused it ("staged content different from both the file and the
-    // HEAD") and every filing stopped (484's arbiter.jsonl, 2026-12-09)
+    // `to` holds a held directory's file at content neither the clone's working file nor its HEAD has: unless the scratch index's
+    // unstaging is forced, git refuses it ("staged content different from both the file and the HEAD") and every filing stops
     let dir = repo("held-without-forced");
     commit(&dir, "specs/9-a/arbiter.jsonl", "tip\n");
     let tip = git(&dir, &["rev-parse", "HEAD"]);
@@ -128,9 +127,8 @@ fn a_held_file_whose_filed_copy_differs_from_both_the_working_file_and_head_is_s
     assert_eq!(at, None);
 }
 
-// 497 T71 (4): a filing that holds a directory back keeps the size baseline's row of each file standing there, which the roll-over of
-// that directory took out, in its place; a row taken out for a filed directory stays out, and a baseline that lost no held row is
-// `to`'s own.
+// A filing that holds a directory back keeps the size baseline's row of each file standing there, which the roll-over of that directory
+// took out, in its place. A row taken out for a filed directory stays out, and a baseline that lost no held row is `to`'s own.
 #[test]
 fn a_held_directory_keeps_the_size_rows_of_the_files_it_keeps() {
     let dir = repo("held-size-rows");

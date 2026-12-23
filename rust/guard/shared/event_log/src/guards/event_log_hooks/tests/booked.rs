@@ -199,7 +199,7 @@ fn a_page_session_brief_names_its_feature_and_task_or_nothing() {
     std::fs::write(
         w.d.join(".git/page-sessions/index.txt"),
         format!(
-            "ps1 /tmp/no/brief.md\nps2 {0}/specs\nps3 {0}/specs/451-a/notes.md\nps4 {0}/specs/451-a/t08-x.md\n",
+            "ps1 /tmp/no/brief.md\nps2 {0}/specs\nps3 {0}/specs/451-a/notes.md\nps4 {0}/specs/451-a/t08-x.md\nps5 {0}/specs/open/features/451-a/t09-x.md\n",
             w.d.display()
         ),
     )
@@ -207,6 +207,11 @@ fn a_page_session_brief_names_its_feature_and_task_or_nothing() {
     assert_eq!(page_session_brief(root, "ps1"), None);
     assert_eq!(page_session_brief(root, "ps2"), None);
     assert_eq!(page_session_brief(root, "ps3"), None);
+    // a brief in the new layout (498 T05)
+    assert_eq!(
+        page_session_brief(root, "ps5"),
+        Some(("451-a".to_owned(), "T09".to_owned()))
+    );
     assert_eq!(
         page_session_brief(root, "ps4"),
         Some(("451-a".to_owned(), "T08".to_owned()))

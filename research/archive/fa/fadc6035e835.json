@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T21:14:19+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572560/R0000114/full/2400,/0/default.jpg",
+ "first": "fa/fadc6035e835/20261222T211416Z",
+ "gm_copies": [],
+ "keys": [
+  "taisha-shirabegaki-87-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "fa/fadc6035e835/20261222T211416Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "259e792ac2ab8fcbd1703b4f9fa2272b75bbbf2ff2c95be01522ac48eadc4a32",
+ "url": "https://dl.ndl.go.jp/api/iiif/2572560/R0000114/full/2400,/0/default.jpg"
+}

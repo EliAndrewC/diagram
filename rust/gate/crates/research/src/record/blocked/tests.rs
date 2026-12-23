@@ -3,6 +3,8 @@
 use super::{banned, blocked, check, domains, patterns, refusals};
 use crate::fixture::{put, record};
 
+// Asserts PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused.
+// Asserts PAGE_FETCH_CHECKED_FIRST.blocked_never_cited.
 #[test]
 fn a_url_is_blocked_banned_or_neither() {
     let dir = record();

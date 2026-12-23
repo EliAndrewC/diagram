@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T20:52:05+00:00",
+ "final_url": "https://web.archive.org/web/20241215120458id_/https://toyo.repo.nii.ac.jp/record/2000131/files/toyogakukenkyu_60_173-194.pdf",
+ "first": "d7/d70afe3c01c4/20261222T205202Z",
+ "gm_copies": [],
+ "keys": [
+  "shirakawabe-2023-hiryo"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "d7/d70afe3c01c4/20261222T205202Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "d406ecb081edd445ce4d1f5dbab38c225509049596cf637e4bc4890f1950a610",
+ "url": "https://toyo.repo.nii.ac.jp/record/2000131/files/toyogakukenkyu_60_173-194.pdf"
+}

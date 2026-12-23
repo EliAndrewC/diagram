@@ -410,3 +410,19 @@ fn landed_conditions_read_each_log_once_while_it_stands() {
     assert!(holds(&common, &other).unwrap().is_some());
     assert_eq!((parses(&pool_log), parses(&lane_log)), (2, 1));
 }
+
+// 498 T05: a task's line is found in a feature moved to the new layout, open or closed.
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+#[test]
+fn a_task_line_is_found_on_develop_in_the_new_layout() {
+    let t = TempDir::new("wait-for-on-develop-moved");
+    let (tree, common) = repo(&t);
+    let open = ("specs/open/features/483-x/tasks.md", "- [ ] T38 one\n");
+    let closed = ("specs/closed/features/484-y/tasks.md", "- [x] T40 x\n");
+    let sha = commit(&tree, &[open, closed], "moved");
+    set(&tree, "refs/heads/develop", &sha);
+    let held = |cond: &str| holds(&common, &parse(cond).unwrap().unwrap()).unwrap();
+    assert!(held("on-develop:483 T38").is_some());
+    assert!(held("on-develop:484 T40").is_some());
+    assert_eq!(held("on-develop:483 T40"), None);
+}

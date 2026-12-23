@@ -71,6 +71,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-23/citation-trials/CLAIMS_REFUSAL_ROUTED_EARLY.md",
     "docs/records/review-ledger/2026-12-61.md",
+    "docs/records/review-ledger/2026-12-62.md",
     "rust/gate/crates/claims/src/claims/flight.rs",
     "rust/gate/crates/claims/src/claims/flight/tests.rs",
     "rust/gate/crates/land_run/src/cheap.rs",

@@ -3,8 +3,8 @@
 // `usage_cap.py` every 15 s in each tree), in the GM's words and shape (470 T127, T129; `docs/process/process-decisions.md`, "The two stages
 // are PROMOTION and VALIDATION") - e.g.
 // `2 / 3 builders · 3 promoting since 11:55 (checking), 2 queued · 6 validating since 11:50 (gate + review)`. ITS WORDS AND ORDER
-// ARE A FORMAT STRING (499 T44, [`format`]): `docs/settings/status-line.txt`, its named fields this file fills, each conditional
-// part shown only where its fields have values; the forms below are the built-in format's.
+// ARE A TEMPLATE (499 T44, 502 T02, [`format`]): `docs/settings/status-line.jinja`, its named fields this file fills with plain
+// values - counts, flags, minutes, a state's name -, the words around them the template's; the forms below are the built-in one's.
 // No batch id, never "tier", a tier number or "b <n>";
 // `, <m> queued` only where m > 0 (the GM: no `0 waiting`; 470 T155, the GM 2026-12-05: "queued", not "waiting"):
 //
@@ -94,7 +94,7 @@ use serde_json::Value;
 
 use crate::lines::gate_runs;
 use crate::{hold, log};
-use format::Fields;
+use format::{Fields, Value as Field};
 
 // What joins the line's parts in the built-in format.
 pub const SEP: &str = " · ";
@@ -141,36 +141,62 @@ const VALIDATION_HELD: [&str; 3] = [
     "validation_stuck_state",
 ];
 
-// The fields of a stage's runner rebuilding its tools: the flag, the start.
-const PROMOTION_REBUILD: [&str; 2] = ["promotion_rebuilding", "promotion_rebuilding_since"];
-const VALIDATION_REBUILD: [&str; 2] = ["validation_rebuilding", "validation_rebuilding_since"];
+// The fields of a stage's runner rebuilding its tools: the flag, the start, the minutes since.
+const PROMOTION_REBUILD: [&str; 3] = [
+    "promotion_rebuilding",
+    "promotion_rebuilding_since",
+    "promotion_rebuilding_minutes",
+];
+const VALIDATION_REBUILD: [&str; 3] = [
+    "validation_rebuilding",
+    "validation_rebuilding_since",
+    "validation_rebuilding_minutes",
+];
 
 // What holds a stage's queue, `h`, into `f` under `names` ([`PROMOTION_HELD`], [`VALIDATION_HELD`]).
 fn held_fields(f: &mut Fields, names: [&'static str; 3], h: stuck::Held) {
-    f.set(names[0], &h.cause);
-    let state = match h.repair {
-        Some(r) => {
-            f.set(names[1], &r.id);
-            Some(r.state)
-        }
-        None => h.state,
-    };
-    f.maybe(names[2], state.map(str::to_owned));
+    for (name, value) in names.into_iter().zip(h.parts()) {
+        f.set(name, value);
+    }
 }
 
-// A rebuild begun at `at` (H:MM, where its line had one) into `f` under `names` ([`PROMOTION_REBUILD`], [`VALIDATION_REBUILD`]).
-fn rebuild_fields(f: &mut Fields, names: [&'static str; 2], at: Option<String>) {
-    f.set(names[0], &format::YES);
-    f.maybe(names[1], at);
+// A rebuild begun at `at` (a log line's `utc`, where it had one) into `f` under `names` ([`PROMOTION_REBUILD`], [`VALIDATION_REBUILD`]).
+fn rebuild_fields(f: &mut Fields, names: [&'static str; 3], at: Option<&str>) {
+    f.set(names[0], true);
+    times(f, [names[1], names[2]], at);
+}
+
+// A time `utc` into `f` under `names`: its H:MM ([`clock`]) and the whole minutes since it, each left empty where there is none or it
+// does not read.
+fn times(f: &mut Fields, names: [&'static str; 2], utc: Option<&str>) {
+    let Some(utc) = utc else { return };
+    if let Some(at) = clock(utc, None) {
+        f.set(names[0], at);
+    }
+    // the lane's tree's hold is `@<seconds>` ([`tree_hold`])
+    let at = utc
+        .strip_prefix('@')
+        .map_or_else(|| l7r_base::iso::parse(utc), |s| s.parse().ok());
+    if let Some(at) = at {
+        f.set(names[1], minutes(at, l7r_base::iso::now()));
+    }
+}
+
+// The whole minutes from `at` to `now` (seconds since the epoch), none below 0.
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "minutes between two times of this century"
+)]
+fn minutes(at: f64, now: f64) -> i64 {
+    ((now - at) / 60.0).max(0.0).floor() as i64
 }
 
 // The line under `common`, its refs read from `cwd`: its fields ([`fields`]) put into the format the switch home holds (499 T44,
-// [`format::read`]), and the note of a format that does not read after it.
+// [`format::line`]), and the note of a format that does not read after it.
 #[must_use]
 pub fn line(common: &Path, cwd: &Path) -> String {
     let fields = fields(common, cwd);
-    let (format, note) = format::read(&l7r_lane::tiers::clone_of(common));
-    let line = format::render(&format, &fields);
+    let (line, note) = format::line(&l7r_lane::tiers::clone_of(common), common, &fields);
     match note {
         Some(n) => format!("{line}{SEP}{n}"),
         None => line,
@@ -189,7 +215,7 @@ fn fields(common: &Path, cwd: &Path) -> Fields {
     promotion(&lines, (common, cwd), &stages.promotion, &mut said, &mut f);
     // 489 T08: validation switched off reads as off - a parked batch is no validating, the queue no wait on the lane's runner
     if l7r_lane::validation::off(common) {
-        f.set("validation_off", &format::YES);
+        f.set("validation_off", true);
         f.count("validation_queued", queued);
     } else {
         let tree = tree_hold::since(common, Path::new("/proc"), std::time::SystemTime::now())
@@ -205,20 +231,16 @@ fn fields(common: &Path, cwd: &Path) -> Fields {
         );
     }
     if let Some(MainWaits(waits)) = said.main_waits.take() {
-        f.set("main_waits", &format::YES);
+        f.set("main_waits", true);
         if let Some(r) = waits {
-            f.set("main_waits_repair", &r.id);
-            f.set("main_waits_state", &r.state);
+            f.set("main_waits_repair", r.id);
+            f.set("main_waits_state", r.state);
         }
     }
     // the head last: its marks leave out the builders the phrases name
     head(common, cwd, &said, &mut f);
     f
 }
-
-// What `promoting` says of an open snapshot that carries no hand-in (497 T89): its changes are filings, take-main merges or an
-// ejection's revert alone.
-const FILINGS: &str = "filings";
 
 // PROMOTION COUNTS HAND-INS (497 T89, as validation does): of `queue`, the hand-ins waiting on `staging` alone (an ejected one is
 // none, [`crate::lane::Stages`]), those a snapshot's `changes` names and those it does not - promoting and queued.
@@ -249,11 +271,6 @@ fn staged_after(cwd: &Path, from: &str) -> usize {
     .unwrap_or(0)
 }
 
-// A log line's `utc` as H:MM in local time ([`clock`]), or none where it has none `date` reads.
-fn started(v: &Value) -> Option<String> {
-    v["utc"].as_str().and_then(|t| clock(t, None))
-}
-
 // `utc`'s 12-hour H:MM, no am/pm (470 T131), in the machine's local time (the standard library reads no time zone, so `date` answers, as `reviews::local_time`
 // asks it), or in `zone` where one is given (a test's `TZ`); none where `date` did not read it.
 fn clock(utc: &str, zone: Option<&str>) -> Option<String> {
@@ -272,18 +289,16 @@ fn clock(utc: &str, zone: Option<&str>) -> Option<String> {
 // `queued` the run list's tasks waiting for one, `empty` the held trees with no builder in them (501 T68) - the built-in format's
 // `6 + 2doc + 1fix / 6 builders, 17 queued` (499 T44, the GM: no word `active`).
 fn slots(f: &mut Fields, active: &active::Active, n: usize, queued: usize) {
-    f.set("builders", &active.counted);
+    f.count("builders", active.counted);
     f.count("doc", active.light);
     // 499 T81 (the GM 2026-12-21, "5 + 3doc + 1fix / 6 builders"): the three marks' counts said as one, their sum
     f.count("fix", active.outside.iter().sum::<usize>());
     for (name, k) in ["lr", "fu", "cr"].into_iter().zip(active.outside) {
         f.count(name, k);
     }
-    f.set("max", &n);
+    f.count("max", n);
     // 501 T68: the held trees with no builder in them, by name
-    if !active.empty.is_empty() {
-        f.set("empty", &active.empty.join(", "));
-    }
+    f.set("empty", active.empty.clone());
     f.count("queued", queued);
 }
 
@@ -300,14 +315,6 @@ fn head(common: &Path, cwd: &Path, said: &Said, f: &mut Fields) {
     );
     let queued = builder_queue::policy::queued::queued(&crate::git::pool_tree(common), &logs);
     slots(f, &active, builder_queue::builders(Some(cwd)), queued.len());
-}
-
-// The run of a state's word (470 T130; the GM 2026-12-05, "which iteration are we on"), the format's `run #<k>` in the GM's form
-// (470 T131, `(gate run #2)`), into `f` as `name`: none for the first run.
-fn run_no(f: &mut Fields, name: &'static str, k: usize) {
-    if k > 1 {
-        f.set(name, &k);
-    }
 }
 
 // PROMOTION'S RUN: the snapshot `from[0]` (the tier's lines from it back, newest first) is run 1 plus one for each re-check
@@ -407,33 +414,32 @@ fn promotion_phrase(
             // then the causes, a list - `stuck run #2 - develop red: r2 queued`
             let said = match p {
                 Promoting::Stuck(owed) => {
-                    let mut causes: Vec<String> = Vec::new();
+                    let mut causes: Vec<stuck::Held> = Vec::new();
                     for x in owed.iter().filter_map(|x| repairs.cause(x)) {
                         if !causes.contains(&x) {
                             causes.push(x);
                         }
                     }
-                    f.set("promoting_causes", &causes.join("; "));
+                    let causes: Vec<Field> = causes.into_iter().map(|h| h.value()).collect();
+                    f.set("promoting_causes", causes);
                     "stuck"
                 }
                 Promoting::Is(s) => {
                     if let Some(at) = rebuilding() {
-                        rebuild_fields(f, PROMOTION_REBUILD, at);
+                        rebuild_fields(f, PROMOTION_REBUILD, at.as_deref());
                     }
                     s
                 }
             };
-            run_no(f, "promoting_run", runs);
+            // the run (470 T130; the GM 2026-12-05, "which iteration are we on"), 1 the first
+            f.count("promoting_run", runs);
+            // 0 promoting beside a state is a round of filings alone (497 T89): the template says so
             let (n, m) = hand_ins(&v["changes"], queue);
-            // a round of filings alone says so (497 T89), never `0 promoting` nor an empty queue
-            match n {
-                0 => f.set("promoting", &FILINGS),
-                n => f.set("promoting", &n),
-            }
+            f.count("promoting", n);
             // 501 T27: the earliest change's entry, kept over a red and its re-snapshot
             let since = entered::since(&ours, v, |x| x["event"] == "snapshot", tier_eject);
-            f.maybe("promoting_since", since.and_then(|t| clock(t, None)));
-            f.set("promoting_state", &said);
+            times(f, ["promoting_since", "promoting_minutes"], since);
+            f.set("promoting_state", said);
             f.count("promotion_queued", m);
             return;
         }
@@ -443,7 +449,7 @@ fn promotion_phrase(
         Some(h) => held_fields(f, PROMOTION_HELD, h),
         None => {
             if let Some(at) = rebuilding() {
-                rebuild_fields(f, PROMOTION_REBUILD, at);
+                rebuild_fields(f, PROMOTION_REBUILD, at.as_deref());
             }
         }
     }
@@ -526,29 +532,34 @@ fn validation(
             held_fields(f, VALIDATION_HELD, h);
         }
         if let Some(at) = rebuilding {
-            rebuild_fields(f, VALIDATION_REBUILD, at);
+            rebuild_fields(f, VALIDATION_REBUILD, at.as_deref());
         }
-        f.set("validating", &changes.len());
-        f.maybe("validating_since", validating_since(lines, &b.line));
+        f.count("validating", changes.len());
+        let since = validating_since(lines, &b.line);
+        times(
+            f,
+            ["validating_since", "validating_minutes"],
+            since.as_deref(),
+        );
         b.state.fields(f);
         f.count("validation_queued", queued);
         return;
     }
     f.count("validation_queued", queued);
     if held {
-        f.set("validation_held", &format::YES);
+        f.set("validation_held", true);
     }
     // a hold of the lane's tree with no batch formed (470 T156): the runner bringing the tree and building its tools before its
     // `rebuild` line, or another holder building the tree's tool
-    let rebuilding = rebuilding.or_else(|| tree.map(|t| started(&serde_json::json!({"utc": t}))));
+    let rebuilding = rebuilding.or_else(|| tree.map(|t| Some(t.to_owned())));
     match (told.holds_validation.take(), rebuilding) {
         (Some(h), _) => held_fields(f, VALIDATION_HELD, h),
-        (None, Some(at)) => rebuild_fields(f, VALIDATION_REBUILD, at),
+        (None, Some(at)) => rebuild_fields(f, VALIDATION_REBUILD, at.as_deref()),
         (None, None) => {}
     }
 }
 
-// An open batch's start (501 T27, [`entered`]): the earliest entry standing of its hand-ins into a batch, from the lane's log `lines`
+// An open batch's start, a line's `utc` (501 T27, [`entered`]): the earliest entry standing of its hand-ins into a batch, from the lane's log `lines`
 // (newest first) - a batch formed again on the same hand-ins keeps it, an ejection of one resets that one's.
 fn validating_since(lines: &[&str], batch: &Value) -> Option<String> {
     let ours: Vec<Value> = lines
@@ -558,7 +569,7 @@ fn validating_since(lines: &[&str], batch: &Value) -> Option<String> {
         .collect();
     let set = |x: &Value| x["event"] == "batch" && x["tier"].is_null();
     let eject = |x: &Value| x["event"] == "eject" && x["why"] != stuck::NO_REVERT;
-    entered::since(&ours, batch, set, eject).and_then(|t| clock(t, None))
+    entered::since(&ours, batch, set, eject).map(str::to_owned)
 }
 
 // The last batch formed, while it is open: its `batch` line, its state and the repair of the fix-up that names ([`validating`]).
@@ -568,7 +579,7 @@ struct LastBatch {
     fixup: Option<String>,
 }
 
-// An open batch's state as fields (499 T44): its gate's word (`gate`, `rechecking`) or end stage's, with its run, and the steps that
+// An open batch's state as fields (499 T44), each name a plain value the template words (502 T02): its gate's word (`gate`, `rechecking`) or end stage's, with its run, and the steps that
 // run beside it, a list - `review`, `fix-up`, `fix-up check`.
 pub(crate) struct BatchState {
     pub(crate) lead: Option<&'static str>,
@@ -577,15 +588,13 @@ pub(crate) struct BatchState {
 }
 
 impl BatchState {
-    // The state into `f`: `validating_state`, `validating_run` (none with no word to follow), `validating_also`.
+    // The state into `f`: `validating_state`, `validating_run` (none with no state to count), `validating_also`.
     fn fields(self, f: &mut Fields) {
         if let Some(lead) = self.lead {
-            f.set("validating_state", &lead);
-            run_no(f, "validating_run", self.run);
+            f.set("validating_state", lead);
+            f.count("validating_run", self.run);
         }
-        if !self.rest.is_empty() {
-            f.set("validating_also", &self.rest.join(" + "));
-        }
+        f.set("validating_also", self.rest);
     }
 
     // The state as `make lane-stop` says it (`in_flight.rs`), the status line's built-in words: `gate run #2 + review`.
@@ -818,6 +827,7 @@ fn replied(x: &Value, replies: &[Value]) -> bool {
 }
 
 mod active;
+pub(crate) mod draft;
 mod entered;
 mod format;
 pub(crate) mod in_flight;

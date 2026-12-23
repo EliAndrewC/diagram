@@ -1,4 +1,4 @@
-// Whose call, the phases and the skeleton over small event lists (the differential reads them over the real logs, `diff.py`).
+// Whose call, the phases and the skeleton over small event lists.
 
 use std::collections::{HashMap, HashSet};
 
@@ -27,7 +27,7 @@ fn a_cohort_or_gate_run_is_measured() {
         (json!({"make": "x", "cat": "gate"}), true),
         (json!({"make": "verify"}), true),
         (json!({"make": "quick"}), false),
-        // feature 451 T03: the writer's `tests` bucket is no gate run; its `gate` rows (`verify-wait`, `work-budget-review`, ...) are
+        // the `tests` category is no gate run; the `gate` category (`verify-wait`, `work-budget-review`, ...) is
         (json!({"make": "static", "cat": "tests"}), false),
         (json!({"make": "verify-wait", "cat": "gate"}), true),
         (json!({"cat": "gate"}), false),
@@ -66,8 +66,7 @@ fn a_subagent_call_is_told_by_its_transcript_hook_or_window() {
         json!({"t": at("08:00:09"), "sid": "s", "ev": "Stop", "aid": "", "tool": ""}),
         json!({"t": at("08:00:09"), "sid": "s", "ev": "UserPromptSubmit", "aid": "zz"}),
         json!({"t": at("08:00:09"), "sid": "s", "ev": "SubagentStop", "aid": "w9", "tool": "x"}),
-        // w1 is resumed at :11 (feature 451 T324: the reader now keeps a resumed agent's later starts and stops): the session's
-        // own call at :10, between its two runs, is inside neither window
+        // w1 is resumed at :11: the session's own call at :10, between its two runs, is inside neither window
         json!({"t": at("08:00:10"), "sid": "s", "ev": "PreToolUse", "tool": "Read", "id": "gap"}),
         json!({"t": at("08:00:11"), "sid": "s", "ev": "SubagentStart", "aid": "w1"}),
         json!({"t": at("08:00:12"), "sid": "s", "ev": "PreToolUse", "tool": "Read", "id": "again"}),

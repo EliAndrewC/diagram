@@ -1,6 +1,6 @@
-// How a literal of a Python program is used - read whole (opened, `Path(..).read_text()`, a `/` join read whole), run (an
-// element of a subprocess argv, a list bound to a name only run) or tested (`'x' in s`, `.endswith((..))`) - each naming no file
-// the program writes (451 T96, T118; split out of `program.rs` by 451 T118, file-scale's 1,000-line bar).
+// How a literal of a Python program is used: read whole (opened, `Path(..).read_text()`, a `/` join read whole), run (an element
+// of a subprocess's argv, or of a list bound to a name that is only run) or tested (`'x' in s`, `.endswith((..))`). The first two
+// name no file the program writes; a tested literal is text, though it may name one (`tested`).
 
 use std::cell::OnceCell;
 
@@ -10,12 +10,12 @@ use super::{
 };
 
 // Whether every use of the literal `lit` in `body` is a read: opened to read, read through `Path`, an element of a subprocess's
-// argv (a hook RUN, not written: window#56, #299, #312, each running `scripts/hooks/house-style-hooks.sh` - refused on T33's first
-// replay, measured 2026-11-20), or a value in a dict (a hook payload's `file_path`: window#267). Each use is `'lit'` or `"lit"`,
-// found as two plain searches where a pattern was built for each literal on every call (451 T96): what `(['"])lit\1` finds, as a
-// literal holds no quote and so no use of the one kind overlaps one of the other. A part of a path joined by `/` and read whole
-// (`chain_read`) and an element of an argv list bound to a name only run (`display_run`) are reads too (451 T118), read as plain code
-// on the program's `mask`, made once a program and only when one of them is asked.
+// argv (a hook that is run, not written), a value in a dict (a hook payload's `file_path`), a module's file loaded to run, or one
+// of the uses told by `chain_read`, `display_run`, `copy_source`, `wrapper_run`, `name_read` and `loop_read`.
+//
+// Each use is `'lit'` or `"lit"`, found by two plain searches, since a pattern would have to be built anew for each literal. They
+// find what `(['"])lit\1` finds: a literal holds no quote, so no use of the one kind overlaps one of the other. The program's
+// `mask` is made once, and only when a function that reads it is asked.
 pub(super) fn only_read(body: &str, lit: &str, masked: &OnceCell<String>) -> bool {
     let (single, double) = (format!("'{lit}'"), format!("\"{lit}\""));
     body.match_indices(&single)
@@ -42,9 +42,8 @@ pub(super) fn only_read(body: &str, lit: &str, masked: &OnceCell<String>) -> boo
         })
 }
 
-// Whether the text `before` a literal ends with a name's affix keyword, `prefix=` or `suffix=` (tempfile's and its kin's) - a piece
-// of a name the call makes, text and never a path (467 T17: t79's stdin probe, `tempfile.mkdtemp(prefix="run.", dir="/tmp/t79")`,
-// refused by gate-write as a write of `run.` where the shell stands).
+// Whether the text `before` a literal ends with a name's affix keyword, `prefix=` or `suffix=` (tempfile's and its kin's). Such a
+// literal is a piece of a name the call makes, never a path: `tempfile.mkdtemp(prefix="run.", dir="/tmp/x")` writes no `run.`.
 fn affix_keyword(before: &str) -> bool {
     let Some(head) = before.trim_end().strip_suffix('=') else {
         return false;
@@ -60,9 +59,9 @@ const COPIES: [&str; 6] = [
     "copytree", "copyfile", "copy2", "copy", "copymode", "copystat",
 ];
 
-// Whether a literal, `before` and `after` it, is a copy's source: the first argument of one of `COPIES`, another after it
-// (`shutil.copytree("scripts", d)` - 467 T17, as T33's window#68 and #69: the source read whole, refused by gate-write as a write
-// of `scripts` beside the copy's computed destination). The destination is no source, and a copy stays a computed write.
+// Whether a literal, `before` and `after` it, is a copy's source: the first argument of one of `COPIES`, followed by another
+// (`shutil.copytree("scripts", d)`). The copy only reads it. The destination is no source, and a `shutil.` copy, `copytree(` or
+// `copyfile(` still counts as a computed write.
 fn copy_source(before: &str, after: &str) -> bool {
     let call = before.trim_end().strip_suffix('(').map(str::trim_end);
     call.is_some_and(|f| {
@@ -80,7 +79,7 @@ fn callee(mask: &str, open: usize) -> Option<&str> {
     (name(n) && !head[..start].ends_with('.')).then_some(n)
 }
 
-// Each line of the mask binding the name `n` (`n = ..`, not `n == ..`): the text after its `=`.
+// Each line of the mask that opens by binding the name `n` (`n = ..`, not `n == ..`): the text after its `=`.
 fn bindings<'m>(mask: &'m str, n: &'m str) -> impl Iterator<Item = &'m str> + 'm {
     mask.lines().filter_map(move |l| {
         let v = l
@@ -92,11 +91,10 @@ fn bindings<'m>(mask: &'m str, n: &'m str) -> impl Iterator<Item = &'m str> + 'm
     })
 }
 
-// Whether the literal quoted at `from` is an argument of a call to a local wrapper of a subprocess - a name bound once to a lambda
-// whose body runs one of `RUNS` and writes nothing (`git = lambda *a: subprocess.run(["git", *a])`, `git("-C", MAIN, "add",
-// ".gitignore")`): its argv, a command RUN as `ARGV_BEFORE`'s (467 T17: t79's stdin probe, refused by gate-write as a write of the
-// `.gitignore` where the shell stands, which the program adds in another tree, and listed by the event log as one). A wrapper by
-// `def`, bound twice, or whose body opens or writes, is not read here and fails closed.
+// Whether the literal quoted at `from` is an argument of a call to a local wrapper of a subprocess: a name bound once to a lambda
+// whose body runs one of `RUNS` and writes nothing (`git = lambda *a: subprocess.run(["git", *a])`, then `git("-C", MAIN, "add",
+// ".gitignore")`). It is part of a command's argv, as after `ARGV_BEFORE`, and no file this program writes. A wrapper made by
+// `def`, bound twice, or whose body opens or writes is not read here, so its literals still count as written.
 fn wrapper_run(body: &str, masked: &OnceCell<String>, from: usize) -> bool {
     if !body.contains("lambda") {
         return false;
@@ -127,9 +125,8 @@ fn wrapper_run(body: &str, masked: &OnceCell<String>, from: usize) -> bool {
 
 // Whether the literal quoted at `from` is bound alone to a name (`FX = 'tests/hooks/fixtures'`, nothing else on its line) whose
 // every other use is a read: the name, or an f-string holding it as a placeholder, opened to read or read through `Path`
-// (`open(f"{FX}/x.json")`) - 467 T17: t79's stdin probe, a directory refused by gate-write beside the program's computed writes
-// (`open(f"{MAIN}/.gitignore", "w")`), which a directory only read cannot hold. A name bound twice, written, joined or handed on is
-// not read here and fails closed.
+// (`open(f"{FX}/x.json")`). Without this a directory the program only reads would count as written beside a computed write. A
+// name bound twice, written, joined or handed on is not read here, so its literal still counts.
 fn name_read(body: &str, masked: &OnceCell<String>, from: usize) -> bool {
     let line_at = body[..from].rfind('\n').map_or(0, |i| i + 1);
     let Some((lhs, rhs)) = body[line_at..from].split_once('=') else {
@@ -140,7 +137,7 @@ fn name_read(body: &str, masked: &OnceCell<String>, from: usize) -> bool {
         return false;
     }
     let mask = masked.get_or_init(|| mask(body));
-    // nothing after the literal's close on its line; a literal the mask never closes fails closed
+    // nothing stands after the literal's close on its line; a literal whose close the mask does not show still counts
     let alone = mask[from + 1..].find(['\'', '"']).is_some_and(|i| {
         mask[from + 2 + i..]
             .lines()
@@ -153,7 +150,7 @@ fn name_read(body: &str, masked: &OnceCell<String>, from: usize) -> bool {
         return false;
     }
     let bind = line_at + lhs.len() - lhs.trim_start().len();
-    // at least one use read: a name never used again fails closed, as a bound literal did (`q = 'b.rs'`)
+    // at least one use is a read: a literal bound to a name never used again (`q = 'b.rs'`) still counts
     let used = std::cell::Cell::new(false);
     let read = |span| {
         used.set(true);
@@ -193,10 +190,9 @@ fn read_whole(body: &str, (s, e): (usize, usize)) -> bool {
 }
 
 // Whether the literal quoted at `from` is an element of the list or tuple a `for` iterates (`for path in ['x.jsonl', ...]:`, or a
-// comprehension's), its variable bound nowhere else and every other use of it read whole (`read_whole`): 470 T23, 470 T06's replay
-// (agent a40c2e70, 2026-12-01), `for path in ["/home/agent/.claude/projects/x.jsonl"]: open(path)` beside `json.dump(out,
-// open("t.json","w"))`, refused by builder-confine as a write of the transcript. The variable written, rebound, handed on, never
-// used or in an f-string's placeholder, or the display wrapped in a call, is not read here and fails closed.
+// comprehension's), its variable bound nowhere else and every other use of it read whole (`read_whole`). So `for path in
+// ["x.jsonl"]: open(path)` beside `json.dump(out, open("t.json","w"))` does not write `x.jsonl`. Where the variable is written,
+// rebound, handed on, never used or in an f-string's placeholder, or the list is wrapped in a call, the literal still counts.
 fn loop_read(body: &str, masked: &OnceCell<String>, from: usize) -> bool {
     if !body.contains("for") {
         return false;
@@ -252,16 +248,15 @@ fn close_at(mask: &str, open: usize) -> Option<usize> {
     None
 }
 
-// Whether the literal quoted at `(from, to)` (its quotes too) is a part of a path joined by `/` and read whole: the join alone in
-// its own parenthesis or `Path(`'s, on one line, closed by `.read_text(` or `.read_bytes(` - `(root / 'scripts' /
-// 'house-style-hooks.sh').read_text()` (451 T118: window#305, #306 and #309 read the house-style hook so, refused by make-only and
-// gate-write as its write). A join bound to a name, opened, written, or in a tuple is not read here, and fails closed as before.
+// Whether the literal quoted at `(from, to)` (its quotes included) is a part of a path joined by `/` and read whole: the join
+// alone in its own parenthesis or `Path(`'s, on one line, followed by `.read_text(` or `.read_bytes(`, as in `(root / 'scripts' /
+// 'house-style-hooks.sh').read_text()`. The literals of a join bound to a name, opened, written or in a tuple still count.
 pub(super) fn chain_read(
     body: &str,
     masked: &OnceCell<String>,
     (from, to): (usize, usize),
 ) -> bool {
-    // the gate: a `/` beside the literal
+    // asked first, since it needs no mask: a `/` beside the literal
     if !(body[..from].trim_end().ends_with('/') || body[to..].trim_start().starts_with('/')) {
         return false;
     }
@@ -378,10 +373,11 @@ fn placeholder(body: &str, mask: &str, n: &str) -> bool {
     })
 }
 
-// Whether every use of the name `n`, bound at `bind`, is a subprocess's argv - `run_arg`, or an element of what a `for` iterates
-// whose variable is only so used (`for g in (old, new)` and `run(g, ...)`, one level) - or, with `tests`, what `in` tests (`w in
-// AB`); a program that never uses it again uses it for nothing. Its text in a string is text, but not in an f-string's placeholder.
-// A name bound again, or used any other way - an element taken, the list grown, handed on - is not.
+// Whether every use of the name `n`, bound at `bind`, is a subprocess's whole argv (`run_arg`), an element of what a `for`
+// iterates whose variable is only used so (`for g in (old, new)` and `run(g, ...)`, one level deep) or, with `tests`, what an
+// `in` tests (`w in AB`). A name never used again passes. The name's text in a string is text, but not in an f-string's
+// placeholder. A name bound again, or used in any other way (an element taken, the list grown, the name handed on), does not
+// pass.
 fn only_run(body: &str, mask: &str, (n, bind): (&str, usize), tests: bool, deep: bool) -> bool {
     uses(mask, n).all(|at| {
         at == bind
@@ -392,8 +388,8 @@ fn only_run(body: &str, mask: &str, (n, bind): (&str, usize), tests: bool, deep:
     }) && !placeholder(body, mask, n)
 }
 
-// The name a display holding the literal quoted at `from` is bound to - `NAME = [`, `(` or `{` on its line, the literal among the
-// display's elements on that line with no bracket, `:` or `=` between - and where the name stands.
+// The name that a list, tuple or set holding the literal quoted at `from` is bound to, and where the name stands: `NAME = [`, `(`
+// or `{` on the literal's line, with no bracket, `:` or `=` between that and the literal.
 fn display_name(mask: &str, from: usize) -> Option<(&str, usize)> {
     let line = mask[..from].rfind('\n').map_or(0, |i| i + 1);
     let (lhs, rhs) = mask[line..from].split_once('=')?;
@@ -403,10 +399,9 @@ fn display_name(mask: &str, from: usize) -> Option<(&str, usize)> {
         .then(|| (n, line + lhs.len() - lhs.trim_start().len()))
 }
 
-// Whether the literal quoted at `from` is an element of a display bound to a name only run as a subprocess's argv or, with `tests`,
-// only tested (`only_run`): `old = ['<clone>/scripts/hooks/l7r-guard.sh', '--only', ...]` then `subprocess.run(old, ...)` (451 T118:
-// t67's `corpus.py` and `replay-log.py`, 12 rows of T93's corpus on T51's script route, refused by make-only and gate-write as the
-// hook's write), read as plain code behind a gate: an `=` and an open bracket on the line before it.
+// Whether the literal quoted at `from` is an element of a list, tuple or set bound to a name that is only run as a subprocess's
+// argv or, with `tests`, only tested (`only_run`): `old = ['<clone>/scripts/hooks/l7r-guard.sh', '--only', ...]`, then
+// `subprocess.run(old, ...)`. The mask is made only where an `=` and an open bracket stand before the literal on its line.
 fn display_run(body: &str, masked: &OnceCell<String>, from: usize, tests: bool) -> bool {
     let line = &body[body[..from].rfind('\n').map_or(0, |i| i + 1)..from];
     if !line.contains('=') || !line.contains(['[', '(', '{']) {
@@ -416,12 +411,16 @@ fn display_run(body: &str, masked: &OnceCell<String>, from: usize, tests: bool) 
     display_name(mask, from).is_some_and(|bound| only_run(body, mask, bound, tests, false))
 }
 
-// Whether the literal quoted at `(from, to)` is what a test reads, text and not a path (451 T118, found by T51 on 2026-11-21: T93's
-// `moved.py`, `variants.py`, `reds.py`, `measure.py` and `resid.py` and T33's window#305 and #309, each refused by gate-write as the
-// write of a dotted word): `'plan.md' in cmd`, `'static.log' not in t`, an element of the display `in` tests (`w in {"e.g", ...}`) or
-// of a tuple `endswith` or `startswith` tests (`s.endswith(('.log', '.out'))`), on its line with no bracket between; or an element
-// of a display bound to a name only tested, run or never used (`display_run`). A `for`'s `in` iterates, and tests nothing. Placed
-// alone: make-only, fail-closed, counts a literal tested, as it counts one compared, since the name tested may be the name written.
+// Whether the literal quoted at `(from, to)` is text the program tests or builds a name from, and not a path:
+//
+// - a tempfile's affix (`affix_keyword`);
+// - what an `in` looks for: `'plan.md' in cmd`, `'static.log' not in t`;
+// - an element of the list, tuple or set an `in` tests against (`w in {"e.g", ...}`), but not of one a `for` iterates;
+// - what `startswith` or `endswith` takes, alone or in a tuple (`s.endswith(('.log', '.out'))`);
+// - an element of a list, tuple or set bound to a name that is only tested, run or never used (`display_run`).
+//
+// The last three are read only where the list, tuple, set or call opens on the literal's own line. A caller that fails closed
+// takes the answer only where the program writes no path it computes, since the text tested may name the file written.
 pub(super) fn tested(body: &str, masked: &OnceCell<String>, (from, to): (usize, usize)) -> bool {
     if affix_keyword(&body[..from]) {
         return true;
@@ -441,8 +440,7 @@ pub(super) fn tested(body: &str, masked: &OnceCell<String>, (from, to): (usize, 
     let display = line
         .rfind(['[', '(', '{'])
         .filter(|&o| !line[o + 1..].contains(['[', ']', '(', ')', '{', '}']));
-    // an affix test: the literal an argument of `.startswith(`/`.endswith(` (451 T118's plan review: T58's `commits.py`,
-    // `f.startswith('rust/guard/src/')`), or an element of the tuple one takes
+    // an affix test: the literal is an argument of `.startswith(` or `.endswith(`, or an element of the tuple one takes
     let affix = |f: &str| {
         let f = f.trim_end();
         f.ends_with(".endswith") || f.ends_with(".startswith")

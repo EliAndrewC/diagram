@@ -106,6 +106,7 @@ pub fn load(
     Ok((place, out))
 }
 
+// PROCESS: PAGE_FETCH_CHECKED_FIRST.gm_adds_a_domain
 // The GM's approval an entry carries, as `<date>: <words>` (`blocked._approval`).
 //
 // # Errors
@@ -154,6 +155,7 @@ pub fn domains(record_dir: &Path) -> Result<Vec<Rule>, Fault> {
 // [`super::url_host`] (feature 449 T148).
 pub use super::url_host::host;
 
+// PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused
 // The rule a URL falls under: its host is the domain or a subdomain of it, never a name that merely ends with the same letters.
 #[must_use]
 pub fn blocked<'r>(url: &str, rules: &'r [Rule]) -> Option<&'r Rule> {

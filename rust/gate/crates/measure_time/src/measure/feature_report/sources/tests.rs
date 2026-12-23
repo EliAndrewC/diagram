@@ -1,4 +1,4 @@
-// The report's git and run-log readers over the scratch feature, and the raises the Python's readers had.
+// The report's git and run-log readers over the scratch feature, and the errors they give.
 
 use std::collections::HashSet;
 
@@ -26,7 +26,7 @@ fn the_commits_their_lines_and_their_gates_are_read() {
     let g = gates(&d, &set, "", "").unwrap();
     assert_eq!(g.items().len(), 3);
     assert_eq!(plan_blocks(&d, "901-s", &set).unwrap(), 1);
-    // what the run log skips, and what it raises on
+    // what the run log's reader skips, and what it gives an error on
     put(&d, ".git/l7r-records/run-log/bad.json", "not json");
     std::fs::write(d.join(".git/l7r-records/run-log/latin.json"), b"\xff").unwrap();
     std::fs::create_dir_all(d.join(".git/l7r-records/run-log/dir.json")).unwrap();
@@ -46,7 +46,7 @@ fn the_commits_their_lines_and_their_gates_are_read() {
     assert!(gates(&d, &set, "", "")
         .unwrap_err()
         .starts_with("AttributeError"));
-    // a subject holding a line separator splits the Python's line, which then has no fields to unpack
+    // a subject holding a line separator is read as two lines, the second without the three parts asked for
     git(
         &d,
         "2026-11-01T12:00:00Z",
@@ -77,7 +77,7 @@ fn the_spec_tasks_and_starts_are_read() {
     put(&d, "specs/901-s/tasks.md", "- [x] T01\n- [x] T02\n");
     git(&d, "2026-11-01T12:00:00Z", &["commit", "-qam", "901 T02"]);
     assert_eq!(task_ticks(&d, "901-s").unwrap().len(), 2);
-    // feature 449 T142: a task ticked and archived in one write is found in tasks-done.md, and the archive counts as tasks.md did
+    // a task ticked and archived in one write is found in tasks-done.md, and the archive counts as tasks.md does
     put(
         &d,
         "specs/901-s/tasks.md",
@@ -92,7 +92,7 @@ fn the_spec_tasks_and_starts_are_read() {
         ["T01", "T02", "T03"]
     );
     assert_eq!(tasks_done(&d.join("specs/901-s")).unwrap(), (3, 4));
-    // 451 T537: split, the parts count as tasks-done.md did, and a tick folded into a new part in its write is found there
+    // once the archive is split its parts count too, and a tick that wrote a new part is found there
     let s = d.join("specs/901-s");
     l7r_records::features::archive::fold(&s, true).unwrap();
     git(&d, "2026-11-01T14:00:00Z", &["add", "-A"]);
@@ -121,7 +121,7 @@ fn the_spec_tasks_and_starts_are_read() {
         ),
     );
     assert_eq!(task_starts(&d, "901-s").unwrap().len(), 1);
-    // a start undone (`make task-unstart`, 451 T359) is no start
+    // a start undone by `make task-unstart` is no start
     put(
         &d,
         ".git/task-starts.jsonl",
@@ -149,8 +149,7 @@ fn the_spec_tasks_and_starts_are_read() {
     assert_eq!(task_starts(&bare, "901-s").unwrap(), Vec::new());
 }
 
-// A feature moved to the new layout keeps the BLOCKED reviews it was given at its old path, and adds those given at its new one
-// (498 T04).
+// A feature moved to the other layout keeps the BLOCKED reviews it was given at its old path, and adds those given at its new one.
 #[test]
 fn a_moved_features_blocked_reviews_are_read_at_both_paths() {
     let d = tree("measure-sources-moved");

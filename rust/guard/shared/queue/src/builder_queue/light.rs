@@ -136,13 +136,9 @@ pub fn text(clone: &Path, key: &str) -> String {
     if !staged.is_empty() {
         return staged;
     }
-    std::fs::read_dir(clone.join("specs"))
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path())
-        .find(|d| super::key_of(d) == key)
-        .and_then(|d| l7r_records::features::tasks::all_text(&d).ok())
+    l7r_records::features::spec_dir::matching(clone, key)
+        .first()
+        .and_then(|d| l7r_records::features::tasks::all_text(d).ok())
         .unwrap_or_default()
 }
 

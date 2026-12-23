@@ -1,6 +1,8 @@
-// One capture (`archive.py`'s second part; ported by feature 449 T146): a cited URL's outcome and the files that go in the archive for
-// it, in the order of plan D2 - the live fetch first; a DEAD page then a Wayback snapshot, then the GM's copy, else `unreachable`; a
-// REFUSED page the GM's copy first, then a snapshot, else `partial`.
+// One capture: the outcome for a cited URL, and the files that go in the archive for it.
+//
+// The live page is fetched first. One that came but would not render is `partial`, with its served HTML and text. Where the fetch failed,
+// the order of what stands in for the page depends on how. A dead page takes a Wayback snapshot, then the GM's downloaded copy, else it
+// is `unreachable`. A page that refused an automated reader takes the GM's copy first, then a snapshot, else it is `partial`.
 
 use std::path::Path;
 
@@ -10,10 +12,9 @@ use serde_json::{json, Map, Value};
 use crate::fetch::{ext_of, failure, fetch, revision, snapshot_raw, wayback, Client, Fetched};
 use crate::Result;
 
-// Files by name, in the order the Python's dict kept them.
+// The files of a capture by name, in the order they are written.
 pub type Files = Vec<(String, Vec<u8>)>;
 
-// One URL's outcome and the files that go in the archive for it, by name in the Python's order.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Capture {
     pub outcome: String,
@@ -22,7 +23,7 @@ pub struct Capture {
     pub reason: String,
 }
 
-// `served.<ext>`, `page.mhtml` where it rendered and `text.txt` where it has text.
+// The files a fetch gives: `served.<ext>`, then `page.mhtml` where the page rendered and `text.txt` where it has text.
 #[must_use]
 pub fn files_of(got: &Fetched) -> Vec<(String, Vec<u8>)> {
     let mut out = vec![(
@@ -38,7 +39,7 @@ pub fn files_of(got: &Fetched) -> Vec<(String, Vec<u8>)> {
     out
 }
 
-// The capture's record, its keys in the Python's order.
+// What `capture.json` says of a fetch. [`crate::manifest::archive_url`] adds the time, the citations, the outcome and the parts.
 #[must_use]
 pub fn record_of(url: &str, got: &Fetched, origin: &str) -> Map<String, Value> {
     let mut m = Map::new();
@@ -65,14 +66,14 @@ pub fn record_of(url: &str, got: &Fetched, origin: &str) -> Map<String, Value> {
     m
 }
 
-// `{**a, k: v}`: `a` with `k` set, an existing key keeping its place.
+// `a` with `k` set to `v`; a key that is there already keeps its place in the order.
 #[must_use]
 pub fn with(mut a: Map<String, Value>, k: &str, v: Value) -> Map<String, Value> {
     a.insert(k.to_owned(), v);
     a
 }
 
-// The newest Wayback snapshot of `url` captured, or none where there is none or it will not fetch.
+// A capture made from the newest Wayback snapshot of `url`; none where there is no snapshot, or the snapshot itself is dead ([`failure`]).
 //
 // # Errors
 // As [`fetch`] and [`wayback`].
@@ -108,10 +109,10 @@ pub fn from_snapshot(
     }))
 }
 
-// One cited URL captured in the order of plan D2 (see the module).
+// Captures one cited URL, in the order the module's comment gives.
 //
 // # Errors
-// As [`fetch`] and [`wayback`]: a blocked URL, or an answer the Python raised on.
+// As [`fetch`] and [`wayback`].
 pub fn capture(
     client: &mut dyn Client,
     url: &str,
@@ -183,7 +184,7 @@ pub fn capture(
         .unwrap_or_else(|| otherwise("unreachable", cached)))
 }
 
-// `{**a, **b}` of two file lists.
+// The files of `a`, then those of `b`; a name in both keeps its place and takes `b`'s bytes.
 fn merged(a: Vec<(String, Vec<u8>)>, b: Vec<(String, Vec<u8>)>) -> Vec<(String, Vec<u8>)> {
     let mut out = a;
     for (k, v) in b {
@@ -195,10 +196,11 @@ fn merged(a: Vec<(String, Vec<u8>)>, b: Vec<(String, Vec<u8>)>) -> Vec<(String, 
     out
 }
 
-// A file past this is stored in parts: GitHub refuses a file past 100 MB, and 95 leaves room.
+// The largest file stored whole, in bytes: GitHub refuses a file over 100 MB, and 95 MiB leaves a little room.
 pub const PART: usize = 95 * (1 << 20);
 
-// Files past `part` bytes cut into `<name>.partN`, with each whole file's SHA-256 and part count to join it by.
+// Cuts each file larger than `part` bytes into `<name>.part1`, `<name>.part2` and so on. Returns the files, and for each one cut its
+// number of parts, its SHA-256 and its size, by which it can be joined again and checked.
 #[must_use]
 pub fn split_large(files: Files, part: usize) -> (Files, Map<String, Value>) {
     let mut out = Vec::new();

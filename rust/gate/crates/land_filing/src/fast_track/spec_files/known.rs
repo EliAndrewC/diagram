@@ -1,7 +1,8 @@
-// The base a conflicted plan file of the promotion's merge is read against (499 T06, `carry/sections/known.rs`): git's own, each
-// section's taken from a side whose words equal a copy the merge knows - every real merge base's text of the file, where the two
-// commits have more than one (a criss-cross, whose stage 1 is git's virtual base), and the copy of a section one side holds and the
-// other does not in another plan file of the other side (a roll-over part, an archive part).
+// The base against which the promotion's merge reads a conflicted plan file (`carry/sections/known.rs`). It is git's own base, but a
+// section in it is taken from one side where that side's words equal a copy the merge knows, since that side then left the section
+// unchanged. The copies known are the file's text at every real merge base, where the two commits have more than one (git's stage 1 is
+// then a merge of them), and, for a section one side holds and the other does not, the copy in another plan file of the other side: a
+// roll-over part or an archive part.
 
 use std::path::Path;
 
@@ -16,7 +17,7 @@ fn heads(text: &str) -> Vec<&str> {
         .collect()
 }
 
-// The texts of the files under `dir` at `commit`, `path` aside, holding `head` as a line: a plan part or an archive part.
+// The texts of the plan parts and archive parts under `dir` at `commit`, `path` aside, that hold `head` as a line.
 //
 // # Errors
 // A git call that fails.
@@ -41,7 +42,7 @@ fn holding(
         let part = file.starts_with(&format!("{dir}plan/")) || file.contains("plan-done");
         if file != path && part {
             let text = git(tree, &["show", &format!("{commit}:{file}")])?.1;
-            // a longer heading it begins aside
+            // the grep also finds a longer heading that begins with `head`
             if text.lines().any(|l| l.trim_end() == head) {
                 texts.push(text);
             }
@@ -73,8 +74,8 @@ pub(super) fn real_bases(
     Ok(bases)
 }
 
-// `base` (git's stage 1 of the plan file `path`) as the section rule is to read it, `sides` each side's commit and text (the
-// module's doc).
+// `base` (git's stage 1 of the plan file `path`) as the section rule is to read it, `sides` each side's commit and text (the file's
+// opening comment).
 //
 // # Errors
 // A git call that cannot be started.

@@ -89,6 +89,11 @@ pub fn output(cmd: &mut Command) -> io::Result<Output> {
     if let Some(given) = answered(cmd, "") {
         return Ok(given);
     }
+    // a test's repository in memory answers here as it does through `tool` (498 T05): the lookup of a feature asks its listing so
+    #[cfg(any(test, feature = "test-env"))]
+    if let Some(given) = crate::testkit::git::output(cmd) {
+        return Ok(given);
+    }
     cmd.stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());

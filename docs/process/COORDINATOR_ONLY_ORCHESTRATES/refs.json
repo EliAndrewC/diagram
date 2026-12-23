@@ -368,6 +368,14 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "docs/settings/status-line.jinja"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "specs/502-lane-builder-followups-9/request.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "463 T003"
     },
     {
@@ -481,6 +489,10 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "500 T89"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "502 T02"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history/01.md",
@@ -1660,6 +1672,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "name": "docs/settings/status-line.jinja"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
       "name": "scripts/sync-with-main.sh"
     },
     {
@@ -1991,6 +2007,10 @@
     {
       "file": "rust/guard/shared/lane/src/lane_wake/agent.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/written.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.carries"
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/written.rs",
