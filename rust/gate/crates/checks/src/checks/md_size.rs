@@ -314,13 +314,7 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
         }
         at += 2;
     }
-    let base = base.unwrap_or_else(|| {
-        l7r_gate_core::delta_base::named(root).unwrap_or_else(|| {
-            git_text(root, &["merge-base", "HEAD", "origin/main"])
-                .trim()
-                .to_owned()
-        })
-    });
+    let base = base.unwrap_or_else(|| l7r_gate_core::delta_base::of(root));
     let mut err = String::new();
     let listed = baseline(
         &std::fs::read_to_string(root.join(BASELINE)).unwrap_or_default(),

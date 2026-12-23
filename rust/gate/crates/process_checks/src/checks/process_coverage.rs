@@ -131,8 +131,7 @@ pub fn judge(tree: &Tree<'_>, base: Option<&str>) -> Verdict {
 
 // The ledger at the base: the hand-in's named base, else the merge base of HEAD with `origin/main`; none where there is none.
 fn base_ledger(root: &Path) -> Option<String> {
-    let base = l7r_gate_core::delta_base::named(root)
-        .unwrap_or_else(|| git_text(root, &["merge-base", "HEAD", "origin/main"]));
+    let base = l7r_gate_core::delta_base::of(root);
     let spec = format!("{}:{LEDGER}", base.trim());
     if base.trim().is_empty() || git_text(root, &["cat-file", "-t", &spec]).trim() != "blob" {
         return None;
