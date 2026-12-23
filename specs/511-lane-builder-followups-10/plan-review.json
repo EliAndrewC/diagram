@@ -48,6 +48,36 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T26 a filing's `check process-idents` reads what a filing can turn red": {
+   "sha256": "a08697ad814d4e82a06acec971fa48328da10150b0a1a4f8488302134c2d8494",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Approach (checklist part A)": {
+   "sha256": "40c39d6a8cc37169755aa35a915be1b0a09d9bf445ca30f1ba7167f18c3d5402",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "db9a2b3679802d94e9441e424e10e70419f1c8792ddbd2dc4fbcad547d5fca47",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T37 (a page session's `pkill -P $(pgrep -f '...' || echo 1)` stopped the whole container on 2026-12-23)": {
+   "sha256": "e7e3db55af206485a0c1b93edb46bac6532a540e6e147c3919b220639e1c7667",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T37 Approach (checklist part A)": {
+   "sha256": "3bc14516e4282905da8d97a958d07dfa117cbfafe254eef54ed47adc023a37a5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -362,6 +392,131 @@
      "why": "The line asks for promotion's waits a day, which cannot exist before the rule has run for a day; the plan names where it is owed and does not claim it."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T26 Approach (checklist part A)",
+    "### T26 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)",
+    "### T26 a filing's `check process-idents` reads what a filing can turn red"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "at a named base, a change wholly under specs/ is judged by its ticked task lines (history_on_change) alone",
+     "class": "within",
+     "why": "This is what the task line asks for: find what the check can leave out for a change touching no ident, citation or named file. By the plan's reading, citations, settings, ledger, baselines and the grep all leave specs/ out, so no failure a new line introduces goes unread and 451 FR-011 holds."
+    },
+    {
+     "id": "D2",
+     "summary": "a specs/ path added or deleted that an ident's names list or directory covers, and any self-assessment.md, still ask the whole check",
+     "class": "within",
+     "why": "These are the named files the task line itself sets apart; keeping the whole check there keeps FR-011's refusal."
+    },
+    {
+     "id": "D3",
+     "summary": "the same shortcut applies to --delta (make builder-checks, the hand-in), beside the plain form at a named base",
+     "class": "within",
+     "why": "Same judgment, same cause and same condition; nothing a specs/-only change can turn red is dropped, and validation keeps the whole look."
+    },
+    {
+     "id": "D4",
+     "summary": "no base named, --owed, no change, a change git cannot list, or any path outside specs/ keeps the whole check; a rename counts as two paths",
+     "class": "within",
+     "why": "Removes no judgment. The line is about a filing's cost, and what a filing writes is under specs/; the remaining filing case is D6's."
+    },
+    {
+     "id": "D5",
+     "summary": "a red already at the base, and at a named base the dates owed, are no longer said on a specs/-only change",
+     "class": "within",
+     "why": "FR-011 refuses on a failure the new line introduces; neither is one. Runs with no base, validation and --owed still say them."
+    },
+    {
+     "id": "D6",
+     "summary": "a filing from a tree holding uncommitted code still pays the whole check; filed as T74, to land before T27",
+     "class": "within",
+     "why": "The cause named is the base task_add/quick.rs hands to every check, outside process_idents.rs, which the task line names as the place to look. The remainder is disclosed and ordered next in the same feature, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T37 (a page session's `pkill -P $(pgrep -f '...' || echo 1)` stopped the whole container on 2026-12-23)",
+    "### T37 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "refused-forms",
+     "summary": "Refuse a kill whose target can be 1 or -1 and a pkill whose -P, -g or -s value can be, in the builder-pool guard, before it runs",
+     "class": "within",
+     "why": "Covers every form in the task line's Refused list; -g and -s go beyond the list in the same direction."
+    },
+    {
+     "id": "how-target-is-read",
+     "summary": "Read the target as written, through echo/printf in a substitution, ${p:-1}, and names assigned, exported or looped over in the same command",
+     "class": "within",
+     "why": "The line names the echoed fallback; the other routes serve its 'can become 1 or -1'."
+    },
+    {
+     "id": "limit-sh-c",
+     "summary": "Strings handed to sh -c are not read",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line's opening clause has no such limit, so this narrows it. But its Refused list names direct forms, all still refused, the outage's included; neither the GM's request nor the spec asks for nested shells; and the plan cites this as the standing accepted limit of all the guards, not a carve-out made for this one. The guide it cites was not opened (bundle-only review)."
+    },
+    {
+     "id": "limit-pipe",
+     "summary": "What a pipe feeds xargs or read is not read",
+     "class": "within",
+     "why": "The line refuses a fallback that echoes 1 or -1 'inside a kill's arguments'; a value arriving on a pipe is not inside them."
+    },
+    {
+     "id": "passes-pid-hup-mention",
+     "summary": "Pass a pid the command found or started, kill -1 <pid> (HUP), and a mention",
+     "class": "within",
+     "why": "The line passes a plain kill of a started pid, and its safe form kills a found one; in kill -1 <pid> the -1 is a signal, not a target; a mention kills nothing."
+    },
+    {
+     "id": "passes-probe-list",
+     "summary": "Pass a probe (-0) and a list (-l), even where the operand is 1",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Literally a kill -0 1 has target 1, but neither form sends a signal, so neither can stop the container; refusing them would be a check refusing good work, which the project's rules call a defect."
+    },
+    {
+     "id": "no-escape",
+     "summary": "No escape token; LANE_KILL_OK does not let one through",
+     "class": "within",
+     "why": "The line gives no exception, and none is added."
+    },
+    {
+     "id": "safe-form-pattern",
+     "summary": "Print the safe form with <pattern> in place of '...'",
+     "class": "within",
+     "why": "Same command as the line's; only the placeholder changes, so that the printed line cannot match nearly every process."
+    },
+    {
+     "id": "new-ident",
+     "summary": "Record the decision under a new ident, CONTAINER_KILL_REFUSED",
+     "class": "within",
+     "why": "Bookkeeping; it narrows nothing asked."
+    },
+    {
+     "id": "tests",
+     "summary": "Tests judge command strings only, send no signal, and show no run on the old code",
+     "class": "within",
+     "why": "Neither the request, the spec nor the line asks for a live kill or a run on the old code."
+    },
+    {
+     "id": "kills-by-name-T71",
+     "summary": "pkill sleep, killall sleep and a kill of the keep-alive's own pid are left to T71, ordered before T38",
+     "class": "within",
+     "why": "The line covers targets that can become 1 or -1; these are other targets. The gap is stated and filed as the next work, not dropped."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -417,6 +572,126 @@
      "summary": "The live after-figure is taken a day after landing, under T60, and stands as NOT MEASURED until then.",
      "class": "within",
      "why": "The line asks for promotion's waits a day, which cannot exist before the rule has run for a day; the plan names where it is owed and does not claim it."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T26": {
+   "section_sha256": "3abfa872e8a84c61a56e1b87302b394d1e06ee101bef3370684dc89fcbb8564c",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "at a named base, a change wholly under specs/ is judged by its ticked task lines (history_on_change) alone",
+     "class": "within",
+     "why": "This is what the task line asks for: find what the check can leave out for a change touching no ident, citation or named file. By the plan's reading, citations, settings, ledger, baselines and the grep all leave specs/ out, so no failure a new line introduces goes unread and 451 FR-011 holds."
+    },
+    {
+     "id": "D2",
+     "summary": "a specs/ path added or deleted that an ident's names list or directory covers, and any self-assessment.md, still ask the whole check",
+     "class": "within",
+     "why": "These are the named files the task line itself sets apart; keeping the whole check there keeps FR-011's refusal."
+    },
+    {
+     "id": "D3",
+     "summary": "the same shortcut applies to --delta (make builder-checks, the hand-in), beside the plain form at a named base",
+     "class": "within",
+     "why": "Same judgment, same cause and same condition; nothing a specs/-only change can turn red is dropped, and validation keeps the whole look."
+    },
+    {
+     "id": "D4",
+     "summary": "no base named, --owed, no change, a change git cannot list, or any path outside specs/ keeps the whole check; a rename counts as two paths",
+     "class": "within",
+     "why": "Removes no judgment. The line is about a filing's cost, and what a filing writes is under specs/; the remaining filing case is D6's."
+    },
+    {
+     "id": "D5",
+     "summary": "a red already at the base, and at a named base the dates owed, are no longer said on a specs/-only change",
+     "class": "within",
+     "why": "FR-011 refuses on a failure the new line introduces; neither is one. Runs with no base, validation and --owed still say them."
+    },
+    {
+     "id": "D6",
+     "summary": "a filing from a tree holding uncommitted code still pays the whole check; filed as T74, to land before T27",
+     "class": "within",
+     "why": "The cause named is the base task_add/quick.rs hands to every check, outside process_idents.rs, which the task line names as the place to look. The remainder is disclosed and ordered next in the same feature, not dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T37": {
+   "section_sha256": "5a94761c450e6066b1def341b4b78f385d48e311bfaa6bd60023e00574270ec6",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "refused-forms",
+     "summary": "Refuse a kill whose target can be 1 or -1 and a pkill whose -P, -g or -s value can be, in the builder-pool guard, before it runs",
+     "class": "within",
+     "why": "Covers every form in the task line's Refused list; -g and -s go beyond the list in the same direction."
+    },
+    {
+     "id": "how-target-is-read",
+     "summary": "Read the target as written, through echo/printf in a substitution, ${p:-1}, and names assigned, exported or looped over in the same command",
+     "class": "within",
+     "why": "The line names the echoed fallback; the other routes serve its 'can become 1 or -1'."
+    },
+    {
+     "id": "limit-sh-c",
+     "summary": "Strings handed to sh -c are not read",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line's opening clause has no such limit, so this narrows it. But its Refused list names direct forms, all still refused, the outage's included; neither the GM's request nor the spec asks for nested shells; and the plan cites this as the standing accepted limit of all the guards, not a carve-out made for this one. The guide it cites was not opened (bundle-only review)."
+    },
+    {
+     "id": "limit-pipe",
+     "summary": "What a pipe feeds xargs or read is not read",
+     "class": "within",
+     "why": "The line refuses a fallback that echoes 1 or -1 'inside a kill's arguments'; a value arriving on a pipe is not inside them."
+    },
+    {
+     "id": "passes-pid-hup-mention",
+     "summary": "Pass a pid the command found or started, kill -1 <pid> (HUP), and a mention",
+     "class": "within",
+     "why": "The line passes a plain kill of a started pid, and its safe form kills a found one; in kill -1 <pid> the -1 is a signal, not a target; a mention kills nothing."
+    },
+    {
+     "id": "passes-probe-list",
+     "summary": "Pass a probe (-0) and a list (-l), even where the operand is 1",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Literally a kill -0 1 has target 1, but neither form sends a signal, so neither can stop the container; refusing them would be a check refusing good work, which the project's rules call a defect."
+    },
+    {
+     "id": "no-escape",
+     "summary": "No escape token; LANE_KILL_OK does not let one through",
+     "class": "within",
+     "why": "The line gives no exception, and none is added."
+    },
+    {
+     "id": "safe-form-pattern",
+     "summary": "Print the safe form with <pattern> in place of '...'",
+     "class": "within",
+     "why": "Same command as the line's; only the placeholder changes, so that the printed line cannot match nearly every process."
+    },
+    {
+     "id": "new-ident",
+     "summary": "Record the decision under a new ident, CONTAINER_KILL_REFUSED",
+     "class": "within",
+     "why": "Bookkeeping; it narrows nothing asked."
+    },
+    {
+     "id": "tests",
+     "summary": "Tests judge command strings only, send no signal, and show no run on the old code",
+     "class": "within",
+     "why": "Neither the request, the spec nor the line asks for a live kill or a run on the old code."
+    },
+    {
+     "id": "kills-by-name-T71",
+     "summary": "pkill sleep, killall sleep and a kill of the keep-alive's own pid are left to T71, ordered before T38",
+     "class": "within",
+     "why": "The line covers targets that can become 1 or -1; these are other targets. The gap is stated and filed as the next work, not dropped."
     }
    ],
    "verdict": "CLEAR"

@@ -1,8 +1,6 @@
-// GUARD_EDIT_OK: feature 468 T245 - RED FIRST, the automatic sync-in's merge that stops on a conflict is aborted by the hook
-// A SYNC-IN'S MERGE THAT DOES NOT FINISH IS ABORTED (468 T245): twice on 2026-12-05 the prompt's automatic sync-in (gone since 494 T93; the edit's stays) merged main into
-// the coordinator's tree, stopped on the main-vs-develop conflict promotion's integrate repair was already resolving, and left
-// `MERGE_HEAD` and conflicted files for the coordinator to abort by hand. The hook aborts the merge it began, the tree left as it was,
-// and says in one line which files stopped it and who resolves them.
+// A sync-in's merge that does not finish is aborted. An edit's automatic sync-in can stop on a conflict that promotion's integrate
+// repair is already resolving, and would leave `MERGE_HEAD` and conflicted files for someone to abort by hand. The hook aborts the
+// merge it began, the tree left as it was, and says in one line which files stopped it and who resolves them.
 
 use std::path::Path;
 

@@ -1,18 +1,18 @@
-// WHAT `staging` LACKS OF THE CLONE (477 T215, moved here from the land crate's `file_staged` by 477 T219 so the handout's count
-// reads it too): the clone's commits whose change `staging` lacks BY CONTENT, not every commit `staging..HEAD` lists. While a
-// directory is held back (468 T13, the land crate's `file_staged::held`), `staging` takes a one-parent copy of each filing and the
-// clone keeps its own commits beside it (`held::kept`), so `staging..HEAD` grows by the filing's commit and its merge every time
-// until the held directory files: 3891dc7f55's filing (2026-12-08) said "432 commit(s) of the clone filed" - 266 of the session's
-// own and 166 merges, 26 hours of filings since 482 was held on 2026-12-07 - where its change was the one commit and 482's three
-// held drafts. Read by `make file-staged`'s reply ([`lacked`]) and by a handout off a `develop` start (`builder_tree/settled.rs`'s
-// `drafts`, [`lacking`], 477 T219: the clone's 14 commits `staging..HEAD` there, 7 kept merges, refused every handout).
+// What `staging` lacks of the coordinator's clone, by content: the clone's commits whose change is not on `staging`.
 //
-// A commit's change is held by `staging` where, for every path it changes (from its first parent; a merge's change is what it
-// brought onto that parent), some commit of the clone at or above it agrees there with a commit `staging` holds that is that
-// commit's parent - the filing's own merge and the copy it was made beside (`held::kept`), a merge of `staging` or main, the first
-// commit over `staging`'s history - or with `staging`'s tip, the HEAD's pair. The pairs are the filing's own records, compared by
-// content, so a file `staging` changed again since (a task ticked on `tasks.md`) never makes the clone's earlier change read as
-// lacked, which comparing a commit's own copy with `staging`'s tip would.
+// That is far fewer than `staging..HEAD` lists. While a feature's directory is held back from filing
+// (`rust/gate/crates/land_filing/src/file_staged/held.rs`), `staging` takes a copy of each filing and the clone keeps its own commits
+// beside it, so the list grows with every filing until that directory is filed, to hundreds of commits of which a few are lacked. Three
+// commands need the true count: `make file-staged`, for its reply ([`lacked`]); the handout of a builder's tree that starts at `develop`,
+// which the full list would always refuse ([`lacking`], in `rust/gate/crates/task_tree/src/builder_tree/settled.rs`); and `make
+// paperwork-tree-drop`, which keeps a tree that holds an unfiled commit ([`crate::paperwork_tree`]).
+//
+// THE RULE. A commit's change is what it changed from its first parent; for a merge, what it brought onto that parent. `staging` holds
+// the change where, for every path in it, the clone agreed with `staging` at that commit or at a later one. The clone is compared at each
+// of its commits that has a parent `staging` holds, against that parent - the merge that keeps a filing's copy beside the clone's
+// commits, a merge of `staging` or of main, the first commit made on top of `staging` - and at its HEAD, against `staging`'s tip. The tip
+// alone would not do: where `staging` has changed a file again since (a task ticked in a `tasks.md`), the clone's earlier change, already
+// filed, would read as lacked.
 // PROCESS: GUESS - a change the clone itself undid later reads as held: nothing of it is left for `staging` to lack.
 
 use std::collections::{HashMap, HashSet};

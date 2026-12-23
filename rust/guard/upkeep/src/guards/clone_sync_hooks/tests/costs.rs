@@ -1,4 +1,4 @@
-// What a coordinator's Edit asks of git and the claim map (477 T324): the guard's cost, pinned by its calls.
+// What a coordinator's Edit asks of git and the claim map: the guard's cost, pinned by its calls.
 
 use super::super::claims::{CLAIMS_READ, GITS};
 use super::{git, told, World};
@@ -13,10 +13,9 @@ fn edit_costs(w: &World) -> (Vec<String>, u32, Vec<Answer>) {
     (gits, CLAIMS_READ.with(std::cell::Cell::get), got)
 }
 
-// 477 T324: the coordinator's Edit in a tree holding main and `develop` asks git twice - main's HEAD, and one walk for both tips -
-// and opens only a live session's claim: no `git status` (0.04-0.38 s, 477 T300's probe), no dead session's claim (1,289 of 2,869
-// opened), no third and fourth call of the behind check. A dirty tree behind main is still let through, and a stale clean one
-// still synced.
+// The coordinator's Edit in a tree holding main and `develop` asks git twice - main's HEAD, and one walk for both tips - and opens only
+// a live session's claim: no `git status`, which is slow on a large tree, no dead session's claim, and no question about each tip. A
+// dirty tree behind main is still let through, and a stale clean one still synced.
 #[test]
 fn a_current_trees_edit_asks_git_twice_and_opens_no_dead_claim() {
     let w = World::new("costs");

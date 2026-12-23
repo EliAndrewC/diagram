@@ -1,26 +1,18 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.no_handout_passes`
-// THE HANDOUT'S REFUSAL, ONE DECISION (470 T157): whether `make builder-tree` would refuse a new tree to a pick, asked by the
-// handout itself (the task crate's `builder_tree/count.rs`) and by the pool-idle Stop guard, so the two never
-// disagree. WHY: at 2026-12-06 ~01:35Z the Stop held the coordinator's Stops naming 468 T247, T245 and T243 while every handout was
-// refused for two reasons it did not read - 470 T140 had re-read the count and the memory line alone: the yield of an ordinary
-// handout to a lane repair owed that holds no tree ("the lane's owed repair main r266 holds no tree yet ... memory in use 3.91 of
-// 10.00 GiB"), and a refused base.
+// THE HANDOUT'S REFUSAL, ONE DECISION: whether `make builder-tree` would refuse a new tree to a pick. The handout itself asks it (the task
+// crate's `builder_tree/count.rs`), and so do `make builder-next` and the lane's offer, so none of them names a pick that no take would
+// serve.
 //
-// - NO MEMORY LINE (477 T631, retiring 470 T25, T28, T38, T47's line, yield and share): a builder held adds 0.10 GiB on the mean
-//   and the rustc-0 floor reads p50 3.23-3.77 GiB at 0 to 5 trees, while a reading's next five minutes rose up to 6.02 GiB, so no
-//   line on an instant reading bounds a handout; its compiles wait on the build slots' fixed -j (477 T628) instead
+// - THE CLONE'S OWN COMMITS ([`refusal`]), asked first, as the take asks it first: while `make builder-tree` stands refused for commits
+//   the clone holds and its hand-in's base lacks (`l7r_lane::clone_refused`), every pick is refused, a lane repair's too.
+// - THE COUNT ([`counted`]): the builders' trees held at or past the builder count refuse every handout but an owed repair's own, and
+//   that of the task building its feature's open tooling fix ([`passes`]). The handout itself also lets by a brief of the lane's runner
+//   and a close-out's fix round.
+// - NO MEMORY LINE: a held builder itself adds little, while the memory in use can rise by gigabytes in the minutes after a reading, so
+//   no line on an instant reading bounds a handout. Its compiles wait on the build slots instead
 //   (`docs/records/measurements/2026-12-16/477-t621-compile-memory/results.md`).
-// - THE COUNT ([`counted`], 470 T66): the builders' trees held at or past the builder count refuse every handout but an owed
-//   repair's own, and the task building its feature's open tooling fix ([`passes`], 477 T643).
-// - NO BASE (494 T83, retiring 470 T108's): a handout at `develop` merges nothing of main, so no pair of tips refuses one.
-// - THE CLONE'S OWN COMMITS ([`refusal`], 477 T134): asked first, as the take asks it first - while `make builder-tree` stands
-//   refused for commits the clone holds and its hand-in's base lacks (`l7r_lane::clone_refused`, 477 T133), every pick is refused, a
-//   lane repair's too. WHY: 477 T133 taught the pool-idle Stop alone to read it, so `make builder-next` and the lane's offer, both
-//   asking this decision, still named a pick no take would serve.
-// GUARD_EDIT_OK: feature 470 T157 - adding an operation, the handout's refusal decided once for make builder-tree and the pool-idle Stop
-// GUARD_EDIT_OK: feature 477 T134 - the take's standing refusal for the clone's own commits asked first of every pick
+// - NO BASE: a handout at `develop` merges nothing of main, so no pair of tips refuses one.
 
-// GUARD_EDIT_OK: feature 477 T698 - adding an operation: the held-idle trees, outside the count
 pub mod idle;
 
 use crate::builder_queue::light::{self, Lights};
@@ -31,12 +23,9 @@ use l7r_base::builder_pool::Tree;
 use l7r_lane::clone_refused;
 
 // THE REPAIRS THE LANE OWES A TREE NOW under `common`, `held` the trees not free: `repairs::offer`'s ready entries, then each
-// entry it passes over only as the lane's runner's (`repairs::runner_owned`, 468 T141) that no tree in `held` holds - the runner
-// briefs it, at its gate's end for a fix-up filed early, and that brief takes its tree (468 T155). WHY: a fix-up filed early is
-// written `owed` moved and deferred, so the queue passed it over and the count read it as no repair: at lane-168's gate's end
-// (2026-12-05 01:54:11Z, 2 trees held, 2 builders) the runner's own brief of r218 was count-refused. A repair the offer passes over
-// as held (`make pool-hold TASKS=r<n>`), set aside by a `SCHED_OK` or waiting on a tooling fix (468 T163) is owed nothing here.
-// (Moved from the task crate's `builder_tree/count.rs` by 470 T157, so the pool-idle Stop reads the same list.)
+// entry it passes over only because the lane's runner briefs it (`repairs::runner_owned`) and that no tree in `held` holds. The runner's
+// brief takes a tree like any other, so without the second kind the count would refuse the runner its own repair. A repair the
+// offer passes over as held (`make pool-hold TASKS=r<n>`), set aside by a `SCHED_OK` or waiting on a tooling fix is owed nothing here.
 #[must_use]
 pub fn owed(common: &Path, held: &[Tree]) -> Vec<Repair> {
     owed_in(
@@ -45,9 +34,8 @@ pub fn owed(common: &Path, held: &[Tree]) -> Vec<Repair> {
     )
 }
 
-// GUARD_EDIT_OK: feature 477 T249 - the owed repairs over the caller's one reading of the lane
-// [`owed`] over the caller's reading `read` (477 T249): the pool-idle Stop asked it twice, each call parsing the lane's and the
-// pool's logs twice more and building the open repairs again - 1.29G of a 5.1G-instruction Stop (callgrind, 2026-12-09).
+// [`owed`] over the caller's reading `read`: a reading parses the lane's and the pool's logs, which is too much work to do again for
+// each question of one command.
 #[must_use]
 pub fn owed_in(read: &l7r_lane::lane_wake::Reading, held: &[Tree]) -> Vec<Repair> {
     let offer = repairs::offer_in(held, read);
@@ -70,9 +58,8 @@ pub fn owed_in(read: &l7r_lane::lane_wake::Reading, held: &[Tree]) -> Vec<Repair
     owed
 }
 
-// GUARD_EDIT_OK: feature 477 T19 - adding an operation, whether a line names a repair's id, which the pass and the Stop both ask
-// Whether `line` names a lane repair's id, a word `r<digits>` (477 T18's `remember::Waits`, 477 T19's pool-idle Stop): a pass's line
-// with none waits on no repair.
+// Whether `line` names a lane repair's id, a word `r<digits>`: a pass whose line has none waits on no repair
+// (`builder_queue::remember`).
 #[must_use]
 pub fn names_id(line: &str) -> bool {
     line.split(|c: char| !c.is_ascii_alphanumeric()).any(|w| {
@@ -81,18 +68,16 @@ pub fn names_id(line: &str) -> bool {
     })
 }
 
-// The repair of `owed` whose handout `tasks` of `feature` is: its own, which yields to none and passes the count.
+// The repair of `owed` whose handout `tasks` of `feature` is: its own, which passes the count.
 #[must_use]
 pub fn own<'a>(owed: &'a [Repair], feature: &str, tasks: &[String]) -> Option<&'a Repair> {
     owed.iter()
         .find(|r| r.key == feature && tasks.iter().any(|t| r.tasks.contains(t)))
 }
 
-// GUARD_EDIT_OK: feature 477 T643 - the task that builds its feature's open tooling fix passes the count as an owed repair does
 // Whether a handout of `tasks` of `feature` passes the builder count: it is an owed repair's own ([`own`], over `owed`), or one of
-// its tasks builds its feature's open round-arbiter tooling fix (`repairs::builds_fix`, 477 T643), which every other hand-in of
-// the feature waits on. WHY: on 2026-12-16 477 T625, ask:lane-551-dead-attempt's fix, got no tree at the stepped count of 2, the
-// trees held by 477 builders whose hand-ins that fix refused.
+// its tasks builds its feature's open round-arbiter tooling fix (`repairs::builds_fix`). Every other hand-in of the feature waits on that
+// fix, so at the count, with the trees held by builders waiting to hand in, none would ever come free for it.
 pub fn passes(
     common: &Path,
     owed: impl FnOnce() -> Vec<Repair>,
@@ -123,11 +108,9 @@ pub struct Pool<'a> {
     pub held: &'a [Tree],
     pub counted: usize,
     pub builders: usize,
-    // GUARD_EDIT_OK: feature 477 T249 - the caller's one reading, the owed repairs read over it
     // The caller's reading of the lane under `common`, which the repairs owed are read over ([`owed_in`]); none reads afresh.
     pub read: Option<&'a l7r_lane::lane_wake::Reading>,
-    // GUARD_EDIT_OK: feature 497 T07 - a light pick asked against the light set alone
-    // Which picks are a light builder's (497 T07): asked against the light trees of `held`, never against `builders`.
+    // Which picks are a light builder's: asked against the light trees of `held`, never against `builders`.
     pub lights: &'a Lights,
 }
 
@@ -135,28 +118,24 @@ pub struct Pool<'a> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Refusal {
     Count { held: usize, builders: usize },
-    // The light builders' own count, `lights`, reached by the light trees `held` (497 T07).
+    // The light builders' own count, `lights`, reached by the light trees `held`.
     Light { held: usize, lights: usize },
-    // GUARD_EDIT_OK: feature 477 T134 - adding an operation, the take's standing refusal for the clone's own commits
-    // Every take refused for the clone's own commits (477 T134).
+    // Every take refused for the clone's own commits.
     Clone(clone_refused::Refused),
 }
 
 impl Refusal {
-    // The refusal as the pool-idle Stop records it, in the handout's words.
+    // The refusal in the handout's words.
     #[must_use]
     pub fn said(&self) -> String {
         match self {
             Self::Count { held, builders } => format!("builder-tree refuses every tree: {held} builders' trees are held, at or past the builder count of {builders} (470 T66)"),
             Self::Light { held, lights } => format!("builder-tree refuses a light tree: {held} light builders' trees are held, at or past their count of {lights} (L7R_BUILDERS_LIGHT, 497 T07)"),
-            // GUARD_EDIT_OK: feature 477 T134 - adding an operation, the clone's refusal in the take's words
             Self::Clone(r) => r.take(),
         }
     }
 
-    // GUARD_EDIT_OK: feature 470 T164 - the per-pick wording moved here from the pool-idle Stop, so make builder-next says it too
-    // The refusal as it is said beside a lower pick the walk named in its place (470 T160, T164): the handout's words less their
-    // task reference.
+    // The refusal as it is said beside a lower pick the walk named in its place: the handout's words less their task reference.
     #[must_use]
     pub fn passed(&self) -> String {
         let said = self.said();
@@ -165,10 +144,9 @@ impl Refusal {
     }
 }
 
-// GUARD_EDIT_OK: feature 470 T164 - adding an operation, the SCHED_OK's form moved from the pool-idle Stop for make builder-next
-// A pick's `command` as it is briefed below the work `passed` the handout refuses (470 T160, moved here by 470 T164): a `make
-// builder-brief` command carries `SCHED_OK="<names> refused by the handout"`, since the brief's departure test ranks that work
-// first and would refuse the pick without it; any other command, or none passed, as it is.
+// A pick's `command` as it is briefed below the work `passed` that the handout refuses: a `make builder-brief` command carries
+// `SCHED_OK="<names> refused by the handout"`, since the brief's departure test ranks that work first and would refuse the pick
+// without it; any other command, or none passed, as it is.
 #[must_use]
 pub fn sched_ok(command: &str, passed: &[&str]) -> String {
     if passed.is_empty() || !command.starts_with("make builder-brief ") {
@@ -180,22 +158,20 @@ pub fn sched_ok(command: &str, passed: &[&str]) -> String {
     )
 }
 
-// THE HANDOUT'S DECISION over a warm tree for `pick` in `pool`, in the handout's order: the clone's own commits, the count. None where it would hand the tree out.
+// THE HANDOUT'S DECISION over a warm tree for `pick` in `pool`, in the handout's order: the clone's own commits, then the count; none
+// where it would hand the tree out.
 #[must_use]
 pub fn refusal(pool: &Pool, pick: &Pick) -> Option<Refusal> {
     refusal_in(pool, pick, &mut None)
 }
 
-// GUARD_EDIT_OK: feature 470 T160 - the owed repairs read once over the pool-idle Stop's walk of the ranked work
-// [`refusal`], the repairs the lane owes read once into `owed` and kept there for the next pick asked of the same pool (470 T160:
-// the pool-idle Stop asks each ranked pick in turn).
+// [`refusal`], the repairs the lane owes read once into `owed` and kept there for the next pick asked of the same pool: a walk of the
+// ranked work asks each pick in turn.
 pub fn refusal_in(pool: &Pool, pick: &Pick, owed: &mut Option<Vec<Repair>>) -> Option<Refusal> {
-    // GUARD_EDIT_OK: feature 477 T134 - adding an operation, the clone's standing refusal asked first, as the take asks it first
     if let Some(r) = clone_refused::standing(pool.common) {
         return Some(Refusal::Clone(r));
     }
     let ask = || {
-        // GUARD_EDIT_OK: feature 477 T249 - over the caller's reading where it gave one
         owed.get_or_insert_with(|| match pool.read {
             Some(r) => owed_in(r, pool.held),
             None => self::owed(pool.common, pool.held),
@@ -203,7 +179,7 @@ pub fn refusal_in(pool: &Pool, pick: &Pick, owed: &mut Option<Vec<Repair>>) -> O
         .clone()
     };
     let passes = || passes(pool.common, ask, &pick.key, &pick.tasks);
-    // 497 T07: a light pick against the light count alone, an owed repair's own passing it as it does the Rust one
+    // a light pick is asked against the light count alone, which an owed repair's own passes as it does the other
     if pool.lights.pick(pick) {
         let held = light::held(pool.common, Path::new("/proc"), pool.held).len();
         let lights = pool.lights.count;

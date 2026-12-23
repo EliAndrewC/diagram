@@ -1,14 +1,13 @@
-// 470 T135: the pool-idle Stop's ranking reads the lane's log through its index, not once a hand-in.
+// The ranking reads the lane's log through its index, not once a hand-in.
 
 use std::fmt::Write as _;
 
 use super::*;
 use l7r_base::names::POOL_LOG;
 
-// 470 T135: a board's ejection reading asks the lane's log of each hand-in through one index by commit
-// ([`l7r_lane::lane_log::Mentions`]), so the lines read grow with the lines that name a hand-in, not with hand-ins times the log. Found
-// 2026-12-05 ~20:40Z: the pool-idle Stop's pick took 3.8-14.5 s on the coordinator's tree, two thirds of it here - every hand-in
-// of a feature asked `ejected` and `ejected_task` over the whole lane log, some 1,000 hand-ins by 7,000 lines a board.
+// A board's ejection reading asks the lane's log of each hand-in through one index by commit ([`l7r_lane::lane_log::Mentions`]), so the
+// lines read grow with the lines that name a hand-in, not with hand-ins times the log. Both number in the thousands, and asked over the
+// whole log for each hand-in, the reading took seconds.
 #[test]
 fn a_board_reads_the_lane_log_once_through_its_index_not_once_a_hand_in() {
     let (_dir, clone) = world("scale", "T3 fix files=a\n", POOL);
@@ -47,7 +46,7 @@ fn a_board_reads_the_lane_log_once_through_its_index_not_once_a_hand_in() {
     let want: std::collections::BTreeMap<String, String> =
         [("T10".to_owned(), "r1".to_owned())].into();
     assert_eq!(b.facts.ejected, want);
-    // the old reading: 200 hand-ins, each over 2,001 lines twice - some 800,000; through the index, a few a hand-in
+    // without the index: 200 hand-ins, each over 2,001 lines twice - some 800,000; through it, a few a hand-in
     assert!(
         read <= 4 * hand_ins,
         "{read} lane lines read, {hand_ins} hand-ins"

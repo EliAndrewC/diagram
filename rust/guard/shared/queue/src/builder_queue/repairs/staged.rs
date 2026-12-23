@@ -1,35 +1,34 @@
-// THE STAGED SETTING'S INTEGRATE REPAIRS, AS THE QUEUE READS THEM (feature 464 T03; 461 plan D18, D21 steps 2 and 5, D7's table;
-// US5: what the tools cannot do goes to a fresh agent, never the coordinator's context). Four writers file them, all built:
+// THE STAGED SETTING'S INTEGRATE REPAIRS, AS THE QUEUE READS THEM: what the lane's tools could not merge, revert or land by themselves
+// goes to a fresh builder, never into the coordinator's context. Most of these entries have no `eject` line in the lane's log, because
+// nothing was ejected, so the general rules (`repairs.rs`'s opening comment, rules 1-4) would never offer them; each such kind has its
+// own rule here. By the entry's `why`:
 //
-// - `why` `main`, filed by the taking of main (the land crate's `take_main.rs`, a merge the rules cannot finish: `batch`
-//   `main-<origin/main's tip>`, a `take-main` line naming the entry) or by the correctness tier's bisection (the lane's
-//   `snapshot/red.rs`, `main_red`: a merge that took main is where a prefix turns red, `batch` `main-<the merge>`, no `take-main`
-//   line). Neither names a task or a feature, and neither writes an `eject` line (nothing is ejected), so rule 1 of the module's
-//   doc never offered one - [`main_open`] is its own rule: OPEN while no done line answers it and, for a conflict the taking filed,
-//   while `staging` lacks that tip of main (a later taking or the repair's own merge closes it) and no later open taking names
-//   every file it conflicts in ([`uncovered`], 477 T426). A red merge is already on
-//   `staging`; it is open until answered. ITS HOLDER, a DECISION of T03 (the record silent): no task is its own, so the entry's id
-//   is its task and [`MAIN_KEY`] its feature - `make builder-brief REPAIR=r<n>`, 477 T108 - which the pool holds as
-//   any hold and frees at its hand-in (no tasks.md ticks it). A THIRD WRITER (464 T51), the lane's `unmerged` (develop's snapshot
-//   that does not merge clean with `origin/main`, `batch` `main-<snapshot>-<main>`), is closed once `staging` holds both ends - its
-//   `snapshot` and `main` keys, or the batch's two shas for an entry filed before them (r39) - and read as a conflict to merge again.
-// - `why` `revert` (`eject_revert.rs`, `cannot`): an `eject` line names it, so rules 1-4 read it as any fix's; briefed as a fix,
-//   read from the revert's output and its stopping paths ([`Repair::read`]).
-// - `why` [`WHY_ON_TOP`] (477 T587, `eject_revert.rs`, `on_top`): a revert whose stack reached past its change's files, nothing
-//   reverted; its `eject` line opens it as a `revert` entry's does, and it is handed out at `staging`'s tip keeping nothing.
-// - `why` `with` (a change reverted with a failing one whose carry back stopped; `eject_revert.rs` filed it an entry of its own until
-//   497 T87, and since then names it on the failing change's own repair, so this reads the log's older entries alone): open by rules 1-4, but READY
-//   only once the revert that ejected its failing change is on `develop` (T03's line): before, its fresh builder - branching from
-//   `develop` - would meet the failing change's lines still to come. The revert is the `revert` line whose `with` names the change
-//   (its `to`), set on the entry as [`Repair::revert`] by [`revert_of`]; [`waits`] asks `develop` for it, one git call an entry.
-// - `why` `hold` (464 T01, the lane's `lane_snapshot/src/run/snapshot.rs`: a first-pass hold that ended batches past `HOLD_WAIT_S`, `batch`
-//   `hold-<the first batch it ended>`): filed with NO `eject` line by design - the held change failed nothing and stays in the chain,
-//   and an eject line would read it ejected (`lane_log::less_ejected`) - so rule 1 never offered it (464 T07). [`hold_open`] is its
-//   own rule: OPEN while no done line answers it and its held change (the entry's `ejected`) is not on `origin/main` as the clone
-//   last fetched it (one git call a change; a clone with no `origin/main` reads it not landed). Its feature and tasks are the
-//   entry's (the held change's), briefed as a fix, read from the first pass's output with the rows and the commands they name
-//   ([`Repair::read`]).
-// GUARD_EDIT_OK: feature 464 T03 - a new operation, the staged setting's integrate repairs offered by the builders' queue
+// - `main`, open by [`main_open`]. Four kinds are filed:
+//   - by the taking of main (`rust/gate/crates/land_carry/src/take_main.rs`), for a merge the rules cannot finish. Its `batch` is
+//     `main-<origin/main's tip>`, and a `take-main` line names the entry. It is closed once `staging` holds that tip, which a later
+//     taking or the repair's own merge brings, or while a later open taking names every file it conflicts in ([`uncovered`]);
+//   - for a red that main brings, found by a bisection of the correctness tier (`main_red` in the lane's
+//     `lane_tier/src/snapshot/red.rs`) or of the landing's (`main_repair` in `lane_snapshot/src/run/snapshot/red.rs`). No `take-main`
+//     line names it and nothing left to merge would close it, so only an answer does;
+//   - by the lane's `unmerged`, for a snapshot of develop that does not merge clean with `origin/main`. It is closed once `staging`
+//     holds both ends, which its `snapshot` and `main` keys name, or its `batch` `main-<snapshot>-<main>` where it lacks them;
+//   - for a taking of main that `staging` holds and `develop` does not (the lane's `snapshot/stalled.rs`). It is closed once `develop`
+//     holds that main ([`CLOSES_ON_DEVELOP`]).
+//   Such an entry is no task's work, and a feature it names says only where it was filed. So its id stands as its task and [`MAIN_KEY`]
+//   as its feature: the pool holds its tree under those two, and frees it at the hand-in, there being no `tasks.md` to tick.
+// - `revert` (`cannot` in `rust/gate/crates/land_carry/src/eject_revert.rs`): an `eject` line names it, so rules 1-4 read it. It is briefed
+//   as a fix, read from the revert's output and the paths it stopped at ([`Repair::read`]).
+// - [`WHY_ON_TOP`] (`on_top` in the same file): a change that is mended on top and not reverted, because its revert would have reached
+//   past its own files or because `develop` holds it already. Its `eject` line opens it as a `revert` entry's does, and it is handed out
+//   at `staging`'s tip with no change picked onto it.
+// - `with`: a change that was reverted together with a failing one, and whose carry back stopped. Nothing files this kind now, but the
+//   log holds some. It is open by rules 1-4 and READY only once the revert that ejected its failing change is on `develop`: its builder
+//   branches from `develop`, and would otherwise meet the failing change's lines. That revert is the `revert` line whose `with` names
+//   the change (its `to`), found by [`revert_of`]; [`waits`] asks `develop` for it.
+// - `hold` (the lane's `lane_snapshot/src/run/snapshot.rs`), for a first-pass hold that kept ending batches past `HOLD_WAIT_S`: open by
+//   [`hold_open`]. It has no `eject` line by design, since the held change failed nothing and stays in the chain, and
+//   `lane_log::less_ejected` would read such a line as taking it out. Its feature and tasks are the held change's; it is briefed as a
+//   fix, read from the first pass's output with the rows and the commands they name ([`Repair::read`]).
 
 use std::path::Path;
 use std::process::Command;
@@ -40,15 +39,15 @@ use super::Repair;
 use l7r_base::names::STAGING;
 pub use l7r_lane::repair_type::{
     MAIN_KEY, WHY_DEVELOP, WHY_ENDED, WHY_HAND_INS, WHY_HOLD, WHY_ON_TOP, WHY_SPENT, WHY_UNNAMED,
-}; // the branch a taking's conflict is closed by holding that tip of main
+};
 
 // The branch a `with` entry's revert must be on before it is ready.
 const DEVELOP: &str = "refs/heads/develop";
-// Where the clone last fetched main: a `hold` entry's held change on it has landed.
+// Where the clone last fetched main: a `hold` entry whose held change is on it has landed. A clone without it reads the change as not
+// landed.
 const ORIGIN_MAIN: &str = "refs/remotes/origin/main";
-// GUARD_EDIT_OK: feature 477 T476 - adding an operation: a stalled taking's entry closed by develop
-// The `closes` key of the lane's entry for a taking of main stalled (477 T476, the lane's `snapshot/stalled.rs`): its ends are
-// `snapshot` and `main` as an unmerged snapshot's, but it is closed once `develop` holds that main, not once `staging` holds both.
+// The `closes` value of the entry the lane files for a stalled taking of main (`snapshot/stalled.rs`). Its ends are `snapshot` and
+// `main` as an unmerged snapshot's are, but `staging` holds both already when it is filed, so it is closed once `develop` holds that main.
 pub const CLOSES_ON_DEVELOP: &str = "develop";
 
 // Whether `e` is closed by `develop` holding its main ([`CLOSES_ON_DEVELOP`]).
@@ -68,10 +67,9 @@ fn holds(common: &Path, sha: &str, branch: &str) -> bool {
         .is_ok_and(|o| o.status.success())
 }
 
-// THE ANCESTRY THE OPEN ENTRIES ASK, ONE READ A BRANCH (472 T13): every commit a reading will ask of a branch, gathered first and
-// answered by `facts::held_by` in two git calls whatever their count - each entry asked `git merge-base --is-ancestor` a commit,
-// 22 of a `make builder-next`'s 118 git starts (observed 2026-12-02, a git shim on PATH logging every call). A commit not gathered
-// is asked alone, as before, so a reading never answers from a set that did not ask it.
+// THE ANCESTRY THE OPEN ENTRIES ASK, ONE READ FOR ALL: every commit a reading will ask of a branch is gathered first and answered by
+// `facts::held_by_each` together, since a `git merge-base --is-ancestor` for each entry was a fifth of the git starts of a
+// `make builder-next`. A commit that was not gathered is asked alone, so no answer comes from a set that did not ask for it.
 pub struct Ancestry<'a> {
     common: &'a Path,
     // By branch: the commits asked, and those it holds.
@@ -90,7 +88,6 @@ impl<'a> Ancestry<'a> {
                 v.push(c.clone());
             }
         }
-        // every branch's asks in one existence read and one ancestry read a branch (470 T97)
         let each: Vec<(&str, Vec<&str>)> = by
             .iter()
             .map(|(b, cs)| (*b, cs.iter().map(String::as_str).collect()))
@@ -113,10 +110,8 @@ impl<'a> Ancestry<'a> {
     }
 }
 
-// The commits [`hold_open`] and [`main_open`] will ask of the open entry `e` (unanswered: `answered` is whether a done or moot
-// line names a repair in `repair_of`, 470 T135), each with its branch.
-// GUARD_EDIT_OK: feature 477 T257 - the lane's take-main lines handed in once, not the whole lane an entry (the same lines read)
-// `took` is the lane's `take-main` lines, in its order ([`take_mains`]).
+// The commits [`hold_open`] and [`main_open`] will ask of the entry `e`, each with its branch; none for one that `answered` says a done
+// or moot line answers. `took` is the lane's `take-main` lines, in its order ([`take_mains`]).
 pub(super) fn asks(
     e: &Value,
     took: &[&Value],
@@ -137,7 +132,6 @@ pub(super) fn asks(
         );
     }
     if is_main(e) {
-        // GUARD_EDIT_OK: feature 477 T257 - the take-main lines handed in, the same lines read
         let took = took
             .iter()
             .filter(|l| {
@@ -145,7 +139,6 @@ pub(super) fn asks(
             })
             .filter_map(|l| l["main"].as_str());
         out.extend(took.take(1).map(|m| (STAGING, m.to_owned())));
-        // GUARD_EDIT_OK: feature 477 T476 - adding an operation: a stalled taking's entry asks develop for main
         if let Some((d, m)) = unmerged_ends(e) {
             if on_develop(e) {
                 out.push((DEVELOP, m));
@@ -156,20 +149,19 @@ pub(super) fn asks(
     }
 }
 
-// GUARD_EDIT_OK: feature 477 T257 - a new operation: the lane's take-main lines gathered once a reading of the repairs
-// The `take-main` lines of `lane`, in its order: all [`asks`] and [`main_open`] read of it (477 T257).
+// The `take-main` lines of `lane`, in its order. [`asks`] and [`main_open`] read nothing else of the lane, whose thousands of lines are
+// too many to walk again for each entry.
 pub(super) fn take_mains(lane: &[Value]) -> Vec<&Value> {
     lane.iter().filter(|l| l["event"] == "take-main").collect()
 }
 
-// Whether `e` is a `why` `hold` entry (464 T07).
+// Whether `e` is a `hold` entry.
 pub(super) fn is_hold(e: &Value) -> bool {
     e["kind"] == super::INTEGRATE && e["why"] == WHY_HOLD
 }
 
-// A `why` `hold` entry `e`, where it is open (the module's doc): unanswered, and its held change not on `origin/main`.
-// GUARD_EDIT_OK: feature 477 T265 - an entry's answer asked of the done lines gathered by repair, not a pass of them an entry
-// `answered` says whether a done (or `moot`) line answers a repair id (the caller's lines by `repair_of`, 477 T265).
+// The `hold` entry `e` as a repair, where it is open: not answered, and its held change not on `origin/main`. `answered` says whether a
+// done or `moot` line answers a repair's id.
 pub(super) fn hold_open(
     known: &Ancestry,
     e: &Value,
@@ -199,9 +191,8 @@ pub(super) fn hold_open(
     })
 }
 
-// GUARD_EDIT_OK: feature 477 T29 - a new operation, the `ended` entry read by the `main` rule
-// Whether `e` is a `why` `main` entry, or a `why` [`WHY_DEVELOP`] (468 T156), [`WHY_SPENT`] (468 T157), [`WHY_ENDED`] (477
-// T29) or [`WHY_HAND_INS`] (477 T79) one, read by the same rule.
+// Whether `e` is a `main` entry, or one of the `why`s read by the same rule: [`WHY_DEVELOP`], [`WHY_SPENT`], [`WHY_ENDED`] and
+// [`WHY_HAND_INS`].
 pub(super) fn is_main(e: &Value) -> bool {
     e["kind"] == super::INTEGRATE
         && [MAIN_KEY, WHY_DEVELOP, WHY_SPENT, WHY_ENDED, WHY_HAND_INS]
@@ -209,21 +200,18 @@ pub(super) fn is_main(e: &Value) -> bool {
             .any(|w| e["why"] == *w)
 }
 
-// A `why` `main` entry `e`, where it is open (the module's doc): its id its task, [`MAIN_KEY`] its feature, and for a conflict the
-// taking filed, `main` that tip of main.
+// The `main` entry `e` as a repair, where it is open (the module's doc): its id its task, [`MAIN_KEY`] its feature, and, for a conflict
+// the taking filed, `main` that tip of main. `took` and `answered` are [`asks`]'s.
 pub(super) fn main_open(
     known: &Ancestry,
     e: &Value,
     took: &[&Value],
-    answered: &dyn Fn(&str) -> bool, // GUARD_EDIT_OK: feature 477 T265 - as hold_open's
+    answered: &dyn Fn(&str) -> bool,
 ) -> Option<Repair> {
     let id = e["repair"].as_str().filter(|i| !i.is_empty())?;
     if answered(id) {
         return None;
     }
-    // GUARD_EDIT_OK: feature 477 T257 - the take-main lines handed in, the same lines read
-    // 477 T257: `took` is the lane's take-main lines ([`take_mains`]), not the whole lane an entry (136M of a 2.42G-instruction
-    // pool-idle Stop, 76 entries each over its 19,000 lines, callgrind 2026-12-09)
     let took = took
         .iter()
         .copied()
@@ -235,10 +223,8 @@ pub(super) fn main_open(
     if took.is_some() && known.holds(&main, STAGING) {
         return None;
     }
-    // 464 T51: develop's snapshot that did not merge clean with main is closed once `staging` holds both ends (the taking merged them)
-    // GUARD_EDIT_OK: feature 477 T476 - adding an operation: a stalled taking's entry closed once develop holds its main
-    // 477 T476: the lane's entry for a taking of main stalled (`closes` `develop`) is closed once `develop` holds that main - `staging`
-    // held both ends when it was filed (r489 closed so while develop stood unmoved 75+ minutes on 2026-12-13)
+    // a snapshot that did not merge clean is closed once `staging` holds both ends; a stalled taking, whose ends `staging` holds from the
+    // start, once `develop` holds its main
     let (snapshot, main) = match unmerged_ends(e) {
         Some((_, m)) if on_develop(e) && known.holds(&m, DEVELOP) => return None,
         Some((d, m)) if !on_develop(e) && known.holds(&d, STAGING) && known.holds(&m, STAGING) => {
@@ -257,7 +243,7 @@ pub(super) fn main_open(
         why: text("why"),
         units: super::strings(&e["units"]),
         attempt: text("attempt"),
-        // GUARD_EDIT_OK: feature 477 T29 - an ended batch's stopped carry names the delta its handout picks
+        // an ended batch's stopped carry names here the delta its handout picks
         changes: super::strings(&e["ejected"]),
         main,
         snapshot,
@@ -265,9 +251,8 @@ pub(super) fn main_open(
     })
 }
 
-// GUARD_EDIT_OK: feature 477 T426 - a taking a later open taking covers is closed, never offered or said unheld
-// A taking's conflicting files, each unit's path: its words before ` (` (the conflict's wording, which a later merge may word
-// otherwise for the same file).
+// A taking's conflicting files, the path of each unit: its words before ` (`, since a later merge may word the conflict otherwise for the
+// same file.
 fn paths(r: &Repair) -> Vec<&str> {
     r.units
         .iter()
@@ -275,17 +260,15 @@ fn paths(r: &Repair) -> Vec<&str> {
         .collect()
 }
 
-// Whether `r` is a taking of main's conflict ([`main_open`] with its `main` and no `snapshot`, `why` `main`).
+// Whether `r` is the conflict of a taking of main ([`main_open`] with its `main` and no `snapshot`, `why` `main`).
 fn taking(r: &Repair) -> bool {
     r.why == MAIN_KEY && !r.main.is_empty() && r.snapshot.is_empty()
 }
 
-// THE OPEN ENTRIES `open` (in the order filed) LESS EACH TAKING A LATER OPEN TAKING COVERS (477 T426): an earlier taking of main
-// whose every conflicting file a later open taking names is closed - the later's merge is of a later main, so its hand-in brings
-// the earlier's tip onto `staging` too ([`main_open`]'s own rule then closes it for good). Once the later is answered or closed
-// the earlier is read by its own rule again. A taking with no units is never covered. WHY: on 2026-12-12 r476 (21:40, main
-// 3a105acb21: `segment/active.rs`) stood open beside r477 (21:44, main 2c16efbc98: the same file and more), whose builder the
-// correctness tier's runner owned, so r476 was offered and said `owed with no builder` at 22:10 while r477's merge closed it.
+// The open entries `open` (in the order filed), less each taking of main that a later open taking covers, by naming every file it
+// conflicts in. The later one merges a later main, so its hand-in brings the earlier's tip onto `staging` too, and
+// [`main_open`]'s own rule then closes the earlier for good; without this the earlier was offered to a second builder for the same
+// conflict. If the later is answered or closed first, the earlier is read by its own rule again. A taking with no units is never covered.
 pub(super) fn uncovered(open: Vec<Repair>) -> Vec<Repair> {
     let covered: Vec<bool> = open
         .iter()
@@ -306,8 +289,8 @@ pub(super) fn uncovered(open: Vec<Repair>) -> Vec<Repair> {
         .collect()
 }
 
-// The two ends of a `why` `main` entry the lane's `unmerged` filed (464 T51): its `snapshot` and `main` keys, else - an entry filed
-// before it named them (r39) - its batch `main-<snapshot>-<main>`, two full shas; none for a red merge's or a taking's batch.
+// The two ends of an entry the lane's `unmerged` filed: its `snapshot` and `main` keys, or, where it lacks them, its batch
+// `main-<snapshot>-<main>`, two full shas; none for a red merge's or a taking's batch.
 fn unmerged_ends(e: &Value) -> Option<(String, String)> {
     let key = |k: &str| e[k].as_str().filter(|s| !s.is_empty()).map(str::to_owned);
     if let (Some(d), Some(m)) = (key("snapshot"), key("main")) {
@@ -347,11 +330,11 @@ pub(super) fn waits_ask(r: &Repair) -> Option<(&'static str, String)> {
     (r.why == "with").then(|| (DEVELOP, r.revert.clone()))
 }
 
-// Why the open entry `r` is not ready yet: a `with` entry whose revert is not on `develop` (a revert no line names never is); or
-// (477 T136) the lane's unmerged snapshot (`r.snapshot` set) while a taking of main is open among `open` (`main` set, no
-// `snapshot`): the correctness tier owns main's taking, and its hand-in brings main onto `staging`, which closes the snapshot's entry
-// or meets it again. WHY: on 2026-12-07 r339 was offered beside the tier's r337 and r340, a builder spent 13 minutes on it and was
-// refused at hand-in, r340's merge 287c3263b3 having answered it.
+// Why the open entry `r` is not ready yet, in one of two cases:
+// - a `with` entry whose revert is not on `develop`; one that no `revert` line names never is;
+// - a snapshot that did not merge (`r.snapshot` set) while a taking of main is open among `open` (`main` set, no `snapshot`). The
+//   correctness tier owns the taking, and its hand-in brings main onto `staging`, which closes the snapshot's entry or meets the
+//   conflict again; a builder on the snapshot meanwhile would do work that merge already answers, and be refused at its hand-in.
 pub(super) fn waits(known: &Ancestry, r: &Repair, open: &[Repair]) -> Option<String> {
     let taking = open
         .iter()
@@ -376,18 +359,17 @@ pub(super) fn waits(known: &Ancestry, r: &Repair, open: &[Repair]) -> Option<Str
     ))
 }
 
-// THE HANDOUT'S APPLY EMPTY (468 T53): at the `staged` hand-in base a repair's handout applies its ejected changes onto `staging`
-// uncommitted (464 T139, `make builder-brief`'s `keep=pick:`), and where `staging` already holds every one of them - r117's shape,
-// 463 T043's change put back on main by 467 T52 by hand - nothing is applied, and the fresh builder gets a tree with nothing to
-// repair (r117 offered first by `make builder-next`, passed on `SCHED_OK` by every handout). Asked as the apply is made: each change
-// merged onto `staging` against its own parent (`git merge-tree --write-tree --merge-base=<change>^`, a cherry-pick's merge) leaves
-// `staging`'s tree as it is. Each change alone against `staging`: a stack whose first ones apply empty stands at `staging` for the
-// next. None - offered - for an integrate entry or a fix-up (their own keep or base), an entry ejecting nothing, another hand-in
-// base, or any git read that fails (a conflict is no empty apply). The line names `make repair-moot`, which closes it on
-// `staging`'s evidence - so only an entry that command can close is passed over (lane-85's tier review, f135): an arbiter's repair
-// whose ruling asks work of the change ([`asks_no_process`] false: an empty apply does not do its fix) and a change that only
-// deletes code lines ([`deletions_only`]: `make repair-moot` finds no added line to measure and refuses it) stay offered, their
-// handout a tree at `staging` to do the work in - each command would otherwise name the other, the repair never closed.
+// Why the handout of `r` would give its builder nothing to repair, where that is so. At the `staged` hand-in base a repair's handout
+// applies its ejected changes onto `staging`, and where `staging` already holds them all, as after a hand put one back, nothing is
+// applied. Asked as the apply is made: each change merged onto `staging` against its own parent, as a cherry-pick does, leaves
+// `staging`'s tree as it is. Each is asked against `staging` alone, since a stack whose first changes apply empty still stands at
+// `staging` for the next.
+//
+// The line names `make repair-moot`, so only an entry that command can close is passed over. It refuses an arbiter's repair whose ruling
+// asks work of the change ([`asks_no_process`]) and a change that only deletes lines of code ([`deletions_only`]), so both stay
+// offered: otherwise each command would name the other and the repair would never close. None too for an integrate entry or a fix-up,
+// which have their own base, for an entry that ejects nothing, for another hand-in base, and for a git read that fails, a conflict
+// being one.
 pub(super) fn empty_apply(common: &Path, r: &Repair) -> Option<String> {
     if r.kind == super::INTEGRATE || r.kind == super::FIXUP || r.changes.is_empty() {
         return None;
@@ -428,11 +410,10 @@ pub(super) fn empty_apply(common: &Path, r: &Repair) -> Option<String> {
     ))
 }
 
-// A `continue:` ruling asks nothing beyond the resubmit only where it says so in these words (lower-cased): r117's "Resubmit 463
-// T043 as r115 with no repair", r19's "make NO code change". A `continue:` that asks work of the change - r116's "fix the hang and
-// resubmit" - says neither: the change standing on main shows its unfixed lines, not the fix (lane-75's tier review, f123). The
-// phrases are a CONVENTION read from the arbiter's rulings to date, a knob. `make repair-moot` (the lane's `moot.rs`) and
-// [`empty_apply`] read the one list (lane-85's tier review, f135).
+// The words, in lower case, by which a `continue:` ruling asks nothing beyond the resubmit ("resubmit it with no repair", "make NO code
+// change"). A `continue:` with neither asks work of the change ("fix the hang and resubmit"), and the change standing on main shows its
+// unfixed lines, not the fix. The phrases are a convention read from the arbiter's rulings so far, so another wording may have to be
+// added. `make repair-moot` (the lane's `moot.rs`) and [`empty_apply`] read this one list.
 pub const RESUBMIT_ONLY: [&str; 2] = ["no repair", "no code change"];
 
 // Whether one unit of an arbiter's ruling is answered by its change standing on main or staging: an `accept:`, or a `continue:`
@@ -447,15 +428,15 @@ pub fn unit_answered_by_its_change(unit: &str) -> bool {
         })
 }
 
-// Whether an arbiter's ruling, its `units`, asks nothing its change standing there does not answer (468 T52): some unit, and every
-// one [`unit_answered_by_its_change`]. A `process-fault` unit, a `continue:` asking work of the change, or no unit, asks more.
+// Whether an arbiter's ruling, its `units`, asks nothing that its change standing there does not answer: it has a unit, and every one is
+// [`unit_answered_by_its_change`]. A `process-fault` unit, a `continue:` asking work of the change, or no unit, asks more.
 #[must_use]
 pub fn asks_no_process(units: &[String]) -> bool {
     !units.is_empty() && units.iter().all(|u| unit_answered_by_its_change(u))
 }
 
-// Whether `path` is of the record: under `specs/`, or a review ledger month file (the land crate's `eject_revert::of_record`: a copy, since
-// this crate cannot build on the land's).
+// Whether `path` is of the record: under `specs/`, or a review ledger's month file. A copy of the land crate's
+// `eject_revert::of_record`, since this crate cannot build on the land's.
 fn of_record(path: &str) -> bool {
     path.starts_with("specs/") || l7r_records::ledger::folder::is_ledger(path)
 }

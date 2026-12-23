@@ -1,6 +1,6 @@
-// A reset world is a fresh one (feature 449 T179): after a case that writes, deletes, adds untracked and ignored files, changes modes,
-// the index and `.git`, commits and stashes, the reset world holds every path a fresh world holds, each with its bytes and mode, the
-// same index, HEAD, refs, stash and `git status`; and a world is made anew when the repository moved or a reset step fails.
+// A reset world is a fresh one: after a case that writes, deletes, adds untracked and ignored files, changes modes, the index and `.git`,
+// commits and stashes, the reset world holds every path a fresh world holds, each with its bytes and mode, the same index, HEAD, refs,
+// stash and `git status`; and a world is made anew when the repository moved or a reset step fails.
 
 use std::collections::BTreeMap;
 use std::os::unix::fs::PermissionsExt as _;
@@ -32,8 +32,8 @@ fn git(dir: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
-// The empty template directory every git of these tests starts its repositories from: a clone or `init` without git's sample hooks
-// writes, and the world copies, a dozen files fewer (FR-008's tenth of a second).
+// The empty template directory every git of these tests starts its repositories from: without git's sample hooks a clone or `init`
+// writes, and the world copies, a dozen files fewer, which keeps the tests fast.
 fn templates(root: &Path) -> PathBuf {
     let t = root.join("templates");
     std::fs::create_dir_all(&t).unwrap();
@@ -71,8 +71,8 @@ fn repo(root: &Path) -> String {
     git(&repo, &["rev-parse", "HEAD"]).trim().to_owned()
 }
 
-// Every path under `world`, its mode and its bytes (a link its target; an index and a reflog by name alone, their bytes holding the
-// times a world was made); and the checkout's index, HEAD, refs, stash and status as git reads them.
+// Every path under `world`, its mode and its bytes (a link its target; an index and a reflog by name alone, their bytes holding the times
+// a world was made); and the checkout's index, refs (the stash among them) and status as git reads them.
 fn snapshot(world: &Path) -> Vec<String> {
     let mut out = Vec::new();
     let mut stack = vec![world.to_path_buf()];
@@ -197,8 +197,8 @@ fn a_reset_world_is_a_fresh_one_after_a_case_that_writes_deletes_and_adds() {
 
 #[test]
 fn a_world_made_from_a_tree_whose_git_is_a_file_resets_to_a_fresh_one() {
-    // feature 463 T046: the develop branch layout's trees are worktrees, their `.git` a file. The world is a clone of one, so its own
-    // `.git` - the one the reset copies and restores - is a directory in either layout
+    // this project's own trees are worktrees, whose `.git` is a file. The world is a clone of one, so its own `.git` - the one the reset
+    // copies and restores - is a directory all the same
     let (mut w, _) = World::new("WORKTREE");
     let repo = w.tmp.path().join("repo");
     git(&repo, &["worktree", "add", "-q", "--detach", "../tree"]);
@@ -257,7 +257,7 @@ fn a_world_is_made_anew_when_the_repository_moved_or_a_reset_step_fails() {
     w.ready("w", &mut held);
     assert_ne!(held.as_ref().unwrap().made.refs, first);
     assert!(w.at("w/c/q.txt").is_file());
-    // a path the world did not hold when made: the reset refuses and the world is made anew
+    // a path the record names and the world does not hold: the reset refuses, and the world is made anew
     held.as_mut()
         .unwrap()
         .modes
@@ -273,8 +273,8 @@ fn a_world_is_made_anew_when_its_git_or_its_copy_is_gone_and_none_is_held_where_
     let (w, _) = World::new("");
     let mut held = None;
     w.ready("w", &mut held);
-    // the kept index keeps the checkout's time: git reads an entry changed within the second the index was written as one that may
-    // hide a change only by that time (a copy dated later left a file rewritten at its size in that second unrestored)
+    // the kept index keeps the checkout's time: a copy dated later would hide from git a file rewritten at its size in the second of the
+    // checkout, and the reset would leave it as it was rewritten
     let time = |p: PathBuf| std::fs::metadata(p).unwrap().modified().unwrap();
     assert_eq!(
         time(beside(&w.at("w"), ".git").join("index")),

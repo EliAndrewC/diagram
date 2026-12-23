@@ -1,27 +1,19 @@
-// The counted work of a run: basic operations by kind and by function (feature 449 T151, `l7r/diagram/work_counts.py`; feature 443,
-// D1-D3). The GM, 2026-10-27, `specs/443-work-budget-tooling/request.md`: the conversion is judged on "an algorithmically sensible number
-// of computations", so the work is counted in units that survive a port - a candidate tried, an index query - keyed `<kind>@<function>`.
+// The counted work of a run: basic operations by kind and by function, keyed `<kind>@<function>`. An algorithm is judged on whether it
+// makes a sensible number of computations, so its work is counted in units that do not depend on the language or the machine: a candidate
+// tried, an index query.
 //
-// WHY PER THREAD: the Python's `OPS` was one module-level dict, filled under `if __debug__:` and so never in a deployed run; here each
-// thread counts its own, so the crate's tests, which run in parallel, never read one another's counts. `BY_STAGE` is not carried: its
-// one filler was the hamlet engine's driver, deleted with the Python hamlet engine (feature 444); the Rust stages count their own
-// (`rust/phases`).
+// Each thread counts its own work, so the crate's tests, which run in parallel, never read one another's counts.
 //
-// COMPILED OUT BY DEFAULT (feature 449 T198, as `rust/phases`' `counters` feature, 444 FR-012; the GM 2026-11-07: "We should probably run
-// with counters compiled out by default"): [`count`] counts only in a build with the crate's `counters` feature, the Rust form of the
-// Python's `if __debug__:`; every other build's counts are empty. The caption placer's counters are statements gated on the feature, so a
-// drawing build compiles none of them; `l7r-mode-a caption-counts`, a command of the counting build alone, reads them per caption
-// ([`scope`], [`by_scope`]).
+// COMPILED OUT BY DEFAULT: [`count`] counts only in a build with the crate's `counters` feature, as in `rust/phases`. In every other
+// build the call does nothing and the counts are empty. `l7r-mode-a caption-counts`, a command of the counting build alone, reads the
+// caption placer's counts per caption ([`scope`], [`by_scope`]).
 //
 // Research: plumbing - NONE: it counts, and decides nothing about the place
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 
-// The kinds a key may open with: the Python's, and (T198) the caption placer's - a function's `call`, a `stage` of the search entered,
-// the seats `built` and those skipped (`skip`) or scored (`seat`), what an index holds when it is asked (`held`), the grid cells it reads
-// (`cell`), the entries it found measured exactly (`exact`), an index or ink `build`, a `leader` measured, and the greedy pass's `repair`;
-// and (T202) the rebuilt placer's, its derivation's counted kinds; and (T152) the compound generator's.
+// The kinds a key may open with. Of the first twenty, only `index_query` and `seat` are counted by the crate's code.
 pub const KINDS: [&str; 40] = [
     "pt_test",
     "seg_test",
@@ -43,8 +35,8 @@ pub const KINDS: [&str; 40] = [
     "repair",
     "cell",
     "exact",
-    // (T202) the kinds of the placer rebuilt from its derivation (`specs/449-rust-codebase/derivations/T198-placer.md`, "The counted
-    // kinds"), beside `seat` and `index_query` above: what `make budget-sheets` sums
+    // the caption placer's, as its derivation names them (`specs/449-rust-codebase/derivations/T198-placer.md`, "The counted kinds"),
+    // beside `seat` and `index_query` above: what `make budget-sheets` is given
     "index_cell",
     "index_entry",
     "exact_test",
@@ -57,8 +49,8 @@ pub const KINDS: [&str; 40] = [
     "shape_box",
     "name_lookup",
     "write",
-    // (T152) the compound generator's, its derivation's counted kinds (`specs/449-rust-codebase/derivations/T208-compound.md`, "The budget
-    // by counted kind") beside `seat`, `index_query`, `index_cell`, `index_entry`, `exact_test`, `index_insert` and `write` above
+    // the compound generator's, as its derivation names them (`specs/449-rust-codebase/derivations/T208-compound.md`, "The budget by
+    // counted kind"), beside `seat`, `index_query`, `index_cell`, `index_entry`, `exact_test`, `index_insert` and `write` above
     "span_query",
     "span_interval",
     "span_compare",
@@ -82,11 +74,11 @@ thread_local! {
     static SCOPES: RefCell<Scopes> = const { RefCell::new((Vec::new(), None)) };
 }
 
-// `OPS[key] += n` - and the open scope's too ([`scope`]) - in a build with the `counters` feature; nothing in any other (T198).
+// `n` more of `key`, in the run's counts and the open scope's ([`scope`]); nothing in a build without the `counters` feature.
 pub fn count(key: &str, n: u64) {
     #[cfg(feature = "counters")]
     {
-        // the key is copied only the first time it is counted: a strict search counts every seat it refuses (`Obstacles.blocked`)
+        // the key is copied only the first time it is counted, since a run counts one key many times
         fn add(ops: &mut BTreeMap<String, u64>, key: &str, n: u64) {
             match ops.get_mut(key) {
                 Some(v) => *v += n,
@@ -168,7 +160,7 @@ mod tests {
         assert!(KINDS.contains(&"candidate"));
     }
 
-    // Counted only in the counting build: a drawing build's counts stay empty (T198).
+    // Counted only in the counting build: a drawing build's counts stay empty.
     #[test]
     fn a_thread_counts_its_own_work_in_the_counting_build_alone() {
         reset();
@@ -186,7 +178,7 @@ mod tests {
         assert!(ops().is_empty());
     }
 
-    // A scope counts what is counted while it is open, the run's counts all of it; a scope opened again counts on (T198).
+    // A scope counts what is counted while it is open, the run's counts all of it; a scope opened again counts on.
     #[cfg(feature = "counters")]
     #[test]
     fn a_scope_counts_what_is_counted_while_it_is_open() {

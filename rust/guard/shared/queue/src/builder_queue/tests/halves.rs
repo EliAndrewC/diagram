@@ -1,12 +1,10 @@
-// 477 T538: a build half run with no queue line (the run list's `Unlisted` work) hands in with a done line naming no entry, and
-// that line ended the closing half's queue entry - the task's first line - so the closing half read `built` and was never READY.
-// GUARD_EDIT_OK: feature 477 T538 - a test of a build half's unentried done line ending no closing-half entry
+// A build half run with no queue line (the run list's `Unlisted` work) hands in with a done line naming no entry. That line must not end
+// the closing half's queue entry, though that entry is the first the queue holds for the task.
 
 use super::*;
 use l7r_base::names::POOL_LOG;
 
-// RED FIRST (477 T538; 486 T06 and T12, 2026-12-14): 486 T12's build half, briefed from the run list, wrote a done line with no
-// `"entry"`; its closing half, queued after, read `built` (the carry of T12's done commit owed), and the runner never briefed it.
+// Were it ended, the closing half would read `built`, never be READY, and never be briefed.
 // Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 #[test]
 fn a_build_halfs_unentried_done_line_ends_no_closing_half_entry() {
@@ -35,10 +33,10 @@ fn a_build_halfs_unentried_done_line_ends_no_closing_half_entry() {
         done("b2", "bbbb")
     );
     assert_eq!(with(&closing), vec![built.clone()]);
-    // a done line whose tree was briefed as no build half (a fix, or no brief read) counts as before
+    // a done line whose tree was briefed as no build half (a fix, or no brief read) ends the entry
     let fix = format!("{}{}", brief("b1", "fix"), done("b1", "cccc"));
     assert_eq!(with(&fix), vec![built.clone()]);
-    // a queue holding the build half too: the build half's done line ends it, as before
+    // a queue holding the build half too: the build half's done line ends it
     put(
         &dir.join("queue.txt"),
         "T3 build-half files=a\nT3 closing-half files=a\n",

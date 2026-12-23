@@ -36,17 +36,17 @@ pub fn plan(tasks: &[&str]) -> String {
     })
 }
 
-// A repository at its first commit, `origin/main` a bare clone's, with `specs/9001-x` (spec, tasks, a plan answering every task),
-// the approach checklist and `dev/`.
+// A repository at its first commit, `origin/main` a bare clone's, with `specs/9001-x` (spec, tasks, a plan answering every task), the
+// approach checklist, the switches file and one script.
 pub fn repo(tag: &str) -> TempDir {
     quiet_census();
     let dir = scratch(&format!("task-{tag}"));
     let root = dir.join("repo");
     let origin = dir.join("origin.git");
-    // the two repositories `git init -b main` and `git init --bare` make, with the settings and the remote `git config` and `git remote
-    // add` write, written as git writes them; the push below sets `origin/main` as the fetch did: eight of the fixture's eleven processes
-    // saved, about 25 ms of every test that builds it, and `maintenance.auto` off, the process each commit started (feature 449 T167,
-    // each test under FR-008's tenth of a second)
+    // the two repositories that `git init -b main` and `git init --bare` make, with their settings and the remote, written as git writes
+    // them; the push below sets `origin/main` as a fetch would. This saves eight of eleven processes, about 25 ms of every test that
+    // builds the fixture, and a test is to end within a tenth of a second. `maintenance.auto` is off because each commit would start a
+    // process for it.
     put(&root, ".git/HEAD", "ref: refs/heads/main\n");
     put(
         &root,
@@ -74,7 +74,8 @@ pub fn repo(tag: &str) -> TempDir {
     dir
 }
 
-// The files of a [`repo`] fixture's first commit, in its repository `root` (491 T36: `task_tree`'s described repository holds them too).
+// The files of a [`repo`] fixture's first commit, written in its repository `root`. The fixture that starts no git holds the same files
+// (`rust/gate/crates/task_tree/src/told.rs`), so it calls this too.
 pub fn written(root: &Path) {
     put(root, "specs/9001-x/spec.md", SPEC);
     put(root, "specs/9001-x/tasks.md", TASKS);
@@ -88,12 +89,12 @@ pub fn written(root: &Path) {
         "docs/process/approach-checklist.md",
         "## A. the approach\n\n1. one\n",
     );
-    // the builder's review tier, the process these tests were written for (461 T173): `at_tier` moves it
+    // the review by each builder, the process these tests are written for; [`at_tier`] sets another
     at_tier(root, "builder");
     put(root, "scripts/a.py", "x = 1\n");
 }
 
-// The clone record of `root` with the review tier `tier` (461 T173), uncommitted where the fixture is already committed.
+// The switches file of `root` with the review tier `tier`, uncommitted where the fixture is already committed.
 pub fn at_tier(root: &Path, tier: &str) {
     put(
         root,
@@ -117,8 +118,9 @@ pub fn env_of(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> {
     move |k: &str| owned.iter().find(|(n, _)| n == k).map(|(_, v)| v.clone())
 }
 
-// A feature's tasks.md split by hand as the roll-over writes it: T01 and T02 in part 1, T03 in part 2, T04 and the GM's box after
-// the list - the literal lines `tasks_parts` writes, so the readers' red-first tests hold on the old code.
+// A feature's tasks.md split as the roll-over splits it: T01 and T02 in part 1, T03 in part 2, T04 and the GM's box after the list. The
+// parts and the list's rows are spelled out, so a reader's test does not rest on the writer; only the list's two marker lines are the
+// writer's constants.
 pub fn rolled(d: &Path) {
     put(d, "tasks.md", &format!("# Tasks\n\n## Tasks\n\n{MARK}\n- `tasks/01-t01-to-t02.md`\n- `tasks/02-t03.md`\n{END}\n\n- [ ] T04 four\n      research: rendering\n- [ ] GM review (make gm-reviewed F=9001) [lands-open]\n"));
     put(d, "tasks/01-t01-to-t02.md", "<!-- Part 1 of specs/9001-x/tasks.md, its open tasks, whole and in order (477 T330); tasks.md lists every part -->\n\n- [ ] T01 one\n      research: rendering\n- [ ] T02 two\n      research: rendering\n");

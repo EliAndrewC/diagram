@@ -1,5 +1,5 @@
-// The handout's one decision (470 T157): the clone's own commits and the count, as `make builder-tree` and the pool-idle
-// Stop read them - no memory line since 477 T631, no base since 494 T83.
+// The handout's one decision: the clone's own commits and the count, as `make builder-tree` and the walks that offer a pick read them,
+// and neither the memory nor main's tip.
 
 use std::path::Path;
 
@@ -75,14 +75,13 @@ fn the_decision_asks_the_clone_then_the_count_and_never_the_memory_or_main() {
             builders: 2
         })
     );
-    // an owed repair waiting: the ordinary pick yields to it nowhere (477 T631: 470 T28's yield was the memory line's), and the
-    // repair's own passes the count
+    // an owed repair waiting: the ordinary pick yields to it nowhere, and the repair's own passes the count
     owe(&common);
     pool.counted = 0;
     assert_eq!(refusal(&pool, &plain), None);
     pool.counted = 2;
     assert_eq!(refusal(&pool, &pick(&["T9"], true)), None);
-    // 494 T83: main's and develop's tips, whatever they are, refuse nothing - a record an older handout left is read by none
+    // main's and develop's tips, whatever they are, refuse nothing: a record left in the clone is read by none
     pool.counted = 0;
     let (d, m) = ("1".repeat(40), "2".repeat(40));
     put(&common.join("refs/heads/develop"), &format!("{d}\n"));
@@ -95,7 +94,7 @@ fn the_decision_asks_the_clone_then_the_count_and_never_the_memory_or_main() {
         &format!("{{\"develop\": \"{d}\", \"main\": \"{m}\", \"said\": \"stops\"}}"),
     );
     assert_eq!(refusal(&pool, &plain), None);
-    // GUARD_EDIT_OK: feature 477 T134 - the take's standing refusal for the clone's own commits, asked first, a repair refused too
+    // the take's standing refusal for the clone's own commits, asked first: a repair is refused too
     l7r_lane::clone_refused::record(&common, "builder-tree: refused - file them\n").unwrap();
     let clone = refusal(&pool, &pick(&["T9"], true)).unwrap();
     assert!(matches!(clone, Refusal::Clone(_)));
@@ -103,8 +102,8 @@ fn the_decision_asks_the_clone_then_the_count_and_never_the_memory_or_main() {
     assert!(matches!(refusal(&pool, &plain), Some(Refusal::Clone(_))));
 }
 
-// GUARD_EDIT_OK: feature 470 T164 - the walk's shared wording and SCHED_OK form: their own tests
-// 470 T164: a refusal said beside the lower pick named in its place, in the handout's words less their task reference, and the pick's brief carrying the `SCHED_OK` its departure test asks.
+// A refusal said beside the lower pick named in its place, in the handout's words less their task reference, and the pick's brief
+// carrying the `SCHED_OK` its departure test asks.
 // Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn a_passed_pick_s_refusal_and_the_lower_pick_s_brief_are_said_as_the_walk_says_them() {
@@ -130,7 +129,7 @@ fn a_passed_pick_s_refusal_and_the_lower_pick_s_brief_are_said_as_the_walk_says_
     );
 }
 
-// 477 T249: over the caller's reading of the lane, the owed repair's own pick passes the count as it does read afresh.
+// Over the caller's reading of the lane, the owed repair's own pick passes the count as it does read afresh.
 // Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn the_owed_repairs_are_read_over_the_caller_s_reading_where_it_gave_one() {
@@ -158,10 +157,8 @@ fn the_owed_repairs_are_read_over_the_caller_s_reading_where_it_gave_one() {
     );
 }
 
-// GUARD_EDIT_OK: feature 477 T643 - the task building its feature's open tooling fix passes the count
-// 477 T643: at the count, the task whose line cites its feature's open round-arbiter tooling fix builds it and passes, as an owed
-// repair's own does; any other task of the feature is refused. WHY: on 2026-12-16 477 T625, the fix for
-// ask:lane-551-dead-attempt, got no tree at the stepped count of 2, the trees held by 477 builders that fix refused.
+// At the count, the task whose line cites its feature's open round-arbiter tooling fix builds it and passes, as an owed
+// repair's own does, since that fix refuses the hand-ins of the builders holding the trees; any other task of the feature is refused.
 // Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn the_task_that_builds_its_feature_s_open_tooling_fix_passes_the_count() {
@@ -218,8 +215,7 @@ fn the_task_that_builds_its_feature_s_open_tooling_fix_passes_the_count() {
     ));
 }
 
-// GUARD_EDIT_OK: feature 497 T07 - adding an operation, the light pick's own count: its own test
-// 497 T07: a light pick is asked against the light trees alone - served at a full Rust count, refused at the light one - and a
+// A light pick is asked against the light trees alone - served at a full Rust count, refused at the light one - and a
 // repair of a light task is light as its task is, passing the light count where the lane owes it, as it passes the Rust one.
 // Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]

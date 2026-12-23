@@ -1,6 +1,5 @@
-// 501 T09: a session's own builder, ended with its tree still held, leaves the tree held idle; one still at work, woken again or
+// A session's own builder, ended with its tree still held, leaves the tree held idle; one still at work, woken again or
 // of an earlier hold does not.
-// GUARD_EDIT_OK: feature 501 T09 - the hand-dispatched builders' ends' tests
 
 use std::path::PathBuf;
 use std::time::{Duration, SystemTime};

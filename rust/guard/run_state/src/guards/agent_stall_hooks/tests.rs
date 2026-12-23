@@ -1,4 +1,4 @@
-// The decider on the suite's shapes (`tests/hooks/test-agent-stall-hooks.sh`, replayed through the shim, is the verdict).
+// The guard over transcripts in a scratch directory; `tests/hooks/test-agent-stall-hooks.sh` runs the binary.
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -158,7 +158,7 @@ fn the_command_line_answers_each_mode() {
     );
     assert_eq!(cli(&args(&["pending", at])).stdout, "w\n");
     assert_eq!(cli(&args(&["ack", "/proc/nope/x", "i"])).code, 1);
-    // the test thread's own environment (feature 451 T32), not the process's
+    // the test thread's own environment, not the process's
     l7r_base::env::set("AGENT_WATCH_TICKS", "2");
     l7r_base::env::set("AGENT_TICK_S", "0");
     assert_eq!(cli(&args(&["watch", at])).code, 0);
@@ -166,9 +166,7 @@ fn the_command_line_answers_each_mode() {
     assert_eq!(cli(&args(&[])).code, 2);
 }
 
-// RED FIRST (477 T303): a short last record is found in a few kilobytes from the end, not a 64 KiB step - the 470 transcripts
-// past `AGENT_STALE_S` of a day's session (their last lines 2.1 KB at the median, 26.6 KB at most, 2026-12-09) were 30 MB read at
-// every prompt.
+// A short last record is found in a few kilobytes from the end, not a 64 KiB step: a prompt may read hundreds of transcripts.
 // Asserts AGENT_STALL_REPORTED.moved_alone_read.
 #[test]
 fn a_short_last_record_is_read_in_a_few_kilobytes() {
@@ -181,8 +179,8 @@ fn a_short_last_record_is_read_in_a_few_kilobytes() {
     assert!(read <= 4_096, "read {read} bytes");
 }
 
-// 501 T20: a stale transcript's last type is read once and kept while its time and size stand, read again once it moves; a kept
-// record that does not parse reads every transcript.
+// A stale transcript's last type is read once and kept while its time and size stand, and read again once it moves. Where the kept
+// file does not parse, every stale transcript is read again.
 // Asserts AGENT_STALL_REPORTED.moved_alone_read.
 #[test]
 fn a_stale_transcript_is_read_again_only_when_it_moves() {

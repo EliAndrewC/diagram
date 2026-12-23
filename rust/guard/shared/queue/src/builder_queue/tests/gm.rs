@@ -1,5 +1,5 @@
-// 468 T90: a `waits=GM` holds its entry only while an open GM question names it. Found 2026-12-03: 468 T87 sat held ~4 h
-// (2026-12-02T22:18Z to 12-03T02:10Z) on a `waits=GM` the coordinator wrote for a lane condition, no question open.
+// A `waits=GM` holds its entry only while an open GM question names it: written for a condition nobody asked the GM about, it would hold
+// the task with nothing to end it.
 
 use super::*;
 
@@ -39,12 +39,12 @@ fn a_gm_wait_with_no_open_question_holds_nothing_and_is_flagged() {
     let flag = flagged(&b, 0, &BTreeSet::new(), "  ");
     let want = "  FLAG: T3 waits=GM but no open GM question names it. Ask one (make gm-question F=<feature> Q=<question> SOURCE=<source>,";
     assert!(flag.starts_with(want), "{flag}");
-    // 468 T102: a lane condition is sent to its own word, never to `waits=session` only an edit ends
+    // a lane condition is sent to its own word, never to `waits=session`, which only an edit ends
     assert!(
         flag.contains("a lane wait is waits=lane:lane-<n> or waits=lane:r<n>"),
         "{flag}"
     );
-    // the Stop guard's block names it, flagged
+    // the idle verdict names it, flagged
     let Verdict::Idle(i) = idle(&clone, 3) else {
         panic!("idle")
     };
@@ -101,7 +101,7 @@ fn a_gm_wait_by_id_holds_while_that_row_is_an_open_question() {
         &format!("{ASKED}{}", rows.replace("kept", "answered")),
     );
     assert_eq!(board_of(&clone).states[0], State::Ready);
-    // 477 T507: reviewed by the GM (`make gm-reviewed`: a date, its status left kept): released
+    // reviewed by the GM (`make gm-reviewed`: a date, its status left kept): released
     let reviewed = rows.replace("\"kept\",", "\"kept\", \"reviewed\": \"2026-12-13\",");
     put(
         &clone.join("specs/468-y/gm-review.jsonl"),
@@ -120,7 +120,7 @@ fn an_entry_with_no_gm_wait_is_asked_nothing() {
     );
 }
 
-// 489 T27 (plan D10 (b), D7): a wait on a closed feature's question (`GM:<old>#<row>`, its directory gone) is held by the copy the
+// A wait on a closed feature's question (`GM:<old>#<row>`, its directory gone) is held by the copy the
 // move made of that row in a successor (`moved_from` naming the old feature and row), named by the copy's own row.
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]

@@ -1,5 +1,4 @@
-// A builder resumed past the cap or after its task landed, and the handoff a refusal names (split from `tests.rs`, which
-// passed the file-scale bar of 1,000 lines at 451 T417).
+// A builder resumed past the cap or after its task landed, and the handoff a refusal names.
 
 use super::*;
 
@@ -63,8 +62,8 @@ fn a_resume_of_a_builder_past_the_cap_or_landed_is_refused() {
     assert_eq!(sent(&outside), None);
 }
 
-// 494 T59: a resumed builder's task is its brief's alone. A repair's brief (`main r635`) names none, so neither the task its own
-// first line carries (T05, landed since and ticked) nor the tree's start in force (T05) refuses it: it passes as no task. A builder
+// A resumed builder's task is its brief's alone. A repair's brief names none, so neither the task its own first line
+// carries (T05, landed since and ticked) nor the tree's started one (T05) refuses it: it passes as no task. A builder
 // briefed for T06 is judged on T06 alone, landed after its dispatch.
 #[test]
 fn a_resumed_builders_task_is_its_briefs_alone() {
@@ -152,7 +151,7 @@ fn context_ok_in_the_summary_escapes_a_resume() {
         json!({"to": "a0000000000000000", "summary": "x", "message": "x"}),
     );
     own["agent_type"] = json!("general-purpose");
-    // in its wrap-up band (451 T417) a resume is no stop point's step; past the ceiling the cap's own refusal
+    // In its wrap-up band a resume is no stop point's step; past the ceiling the refusal is the cap's own.
     assert!(matches!(
         verdict(&own),
         Some(Said::BandRefused { what, .. }) if what == "a SendMessage call"
@@ -192,7 +191,7 @@ fn a_resumes_refusal_names_the_fresh_dispatch_and_the_handoff() {
         text.contains("CONTEXT_OK=\"<reason>\" (two words or more) in the SendMessage's summary")
     );
     assert!(text.contains(&format!("make context-ok AID={AID} WHY=")));
-    // 451 T428: what a resumed builder may still run, at each edge of its wrap-up band
+    // The refusal says what a resumed builder may still run, at each edge of its wrap-up band.
     let edges =
         "its stop point's steps and its handoff up to 340000 tokens,\nand only its handoff past";
     assert!(text.contains(edges), "{text}");
@@ -204,7 +203,8 @@ fn a_resumes_refusal_names_the_fresh_dispatch_and_the_handoff() {
     let text = refused(&ask(f.send(AID, "go on")));
     assert!(text.contains(&written.display().to_string()) && !text.contains("not written yet"));
     assert!(text.contains("Dispatch a fresh builder"), "{text}");
-    // 451 T352: a builder whose brief names its handoff: the brief's file, unwritten then written, before the agent-named one
+    // A builder whose brief names its handoff: the agent-named file is named while only that one is written, the
+    // brief's once that is written.
     f.transcript(
         AID,
         &[brief_row(&f.handoffs(), &["T05-build.md"]), call(310_000)],
@@ -235,8 +235,8 @@ fn a_resumes_refusal_names_the_fresh_dispatch_and_the_handoff() {
     assert!(ask(g.send("a0000000000000000", "go on")).is_empty());
 }
 
-// D9's permit, end to end: the resume escaped, `make context-ok`'s grant (the guard-edit permit's store, keyed
-// `<clone>/context-cap:<agent id>`), and the builder's next call past the cap passing, recorded; another agent's permit is no permit.
+// The permit end to end: the resume escaped, the grant as `make context-ok` makes it, keyed `<clone>/context-cap:<agent
+// id>`, and the builder's next call past the cap passing, recorded; another agent's permit is no permit.
 #[test]
 fn a_resume_escaped_then_permitted_lets_the_builders_next_call_through() {
     // Asserts BUILDER_CONTEXT_CAP.cap.
@@ -315,7 +315,7 @@ fn a_resume_escaped_then_permitted_lets_the_builders_next_call_through() {
     ));
 }
 
-// ---- 451 T60: the handoff under the session's tree, whatever the call's cwd ----
+// ---- the handoff under the session's tree, whatever the call's cwd ----
 
 impl Fixture {
     // The registry's coordinator entry pointed at `tree` (the session's tree as the layout resolver answers it).
@@ -342,10 +342,10 @@ impl Fixture {
     }
 }
 
-// RED FIRST (451 T60): a builder whose shell was reset to the main checkout is named its handoff for the task of the SESSION's
-// tree (the registry's coordinator tree, as `clone_sync_hooks` routes an edit) and its Write there passes; a resume sent from the
-// checkout names the same file, and `make context-ok`'s grant from the coordinator's tree lets the call through. Where the
-// registry's coordinator tree is no work tree, the call's cwd gives the tree, whose common directory holds the same file.
+// A builder whose shell was reset to the main checkout is still named the handoff of the session's tree, and its Write
+// there passes; a resume sent from the checkout names the same file, and `make context-ok`'s grant from the
+// coordinator's tree lets the call through. Where the registry's coordinator tree is no work tree, the call's cwd gives
+// the tree, whose common directory holds the same file.
 #[test]
 fn a_call_from_the_main_checkout_names_the_handoff_of_the_sessions_tree() {
     // Asserts BUILDER_CONTEXT_CAP.handoff_exit.

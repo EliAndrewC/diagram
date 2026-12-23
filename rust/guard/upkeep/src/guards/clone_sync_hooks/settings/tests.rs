@@ -1,6 +1,6 @@
 // In a tree of the main checkout the local settings gain the exclusion naming the checkout's root CLAUDE.md - once, and keeping
-// every other key; the checkout itself is never touched. Each world is the develop branch layout (476 T12, step 11's unit R-H2):
-// the checkout's `.git`, the coordinator's tree under `.worktrees/` (its `.git` a file naming it), the registry naming that tree.
+// every other key; the checkout itself is never touched. Each world is the develop branch layout: the checkout's `.git`, the
+// coordinator's tree under `.worktrees/` (its `.git` a file naming it), the registry naming that tree.
 
 use std::path::{Path, PathBuf};
 
@@ -90,8 +90,8 @@ fn the_checkout_is_left_alone_and_a_bad_file_is_reported() {
     );
 }
 
-// THE OLD SHAPE'S CUT, until R0 (476 T12): where no `.git` stands above the tree, its path is cut at its `.clones` component - the
-// session clone's fallback, which no tree of the develop branch layout reaches; a path in no `.clones/` names no checkout.
+// The session clone's fallback: where no `.git` stands above the tree, its path is cut at its `.clones` component. No tree of the
+// develop branch layout reaches it, and a path in no `.clones/` names no checkout.
 #[test]
 fn a_tree_with_no_git_above_it_is_cut_at_its_clones_component() {
     let dir = l7r_base::tempdir::TempDir::new("guard-settings-cut");

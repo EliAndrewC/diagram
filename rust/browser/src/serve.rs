@@ -1,6 +1,5 @@
-// `l7r-browser serve`: one browser context held open for a caller that asks it, a JSON line at a time, for a request or a render
-// (feature 449 T146) - the gate's `archive` crate, whose capture logic `archive.py` was, and the `uncited` crate's fetch (T147, where
-// Python's `archive.Browser` forwarder reached it). One process a context, as `archive.py` held one Playwright context a `Browser`.
+// `l7r-browser serve`: one browser context held open for a caller that asks it, a JSON line at a time, for a request or a render. Its
+// callers are the gate's `archive` crate and, through it, the `uncited` crate. One process is one context.
 //
 // In: `{"op": "get", "url", "headers": [[name, value], ...], "timeout_ms", "whole_ms", "max_redirects", "out"}` (the body written to `out`;
 // `timeout_ms` the longest wait for a connection or a byte, `whole_ms` the whole request's cap, never under `timeout_ms`),
