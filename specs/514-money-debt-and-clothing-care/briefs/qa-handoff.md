@@ -89,3 +89,40 @@ WAITS ON:
 - kasuya-2008-saiken (pages5): Konoike's assets by class, the ten named by 1670, instruments; chonin-koken-roku-ndl (pages5): Yoshinoya's 10%.
 - 0480 (pages5): Satsuma's 250 years, told here in one line; 0500 (pages5): cancellations.
 FOR A CORRECTION TASK: none.
+## Session S1b (2026-12-23): the first continuation
+SECTIONS changed
+- SECTION=0505/debt-china-village, 0505/debt-china-officials, 0505/debt-china-gaps
+- SECTION=0503/interest-china-law, 0503/interest-china-charged, 0503/interest-china-gaps
+- SECTION=0502/interest-japan-lords, 0502/interest-japan-country
+- SECTION=0504/debt-japan-domains, 0504/debt-japan-samurai, 0504/debt-japan-villages (new), 0504/debt-japan-lenders, 0504/debt-japan-gaps
+VERDICTS added (every silence stays PROVISIONAL on 514a-1 and 514a-2)
+- Banner soldiers' debt: ATTESTED that they were in debt, no sum of it. Relief 5,415,000 taels, then a gift of 6,554,000 not said to be for debt; told in the 4th month of 1727 (the brief's "1st month" is the item above it). 0505.
+- State loans to bannermen: ATTESTED, over 400,000 taels unpaid in 1732, 3,000-4,000 under one name; heirs excused on the 7th, living borrowers on the 17th of the 5th month. 0505.
+- Farmers borrowing for the tax, China: ATTESTED ONLY FOR the northwest and Sichuan (edict of 1730), no count. 0505.
+- Origin of "one principal, one interest": ATTESTED, Yuan (1229-41, 1269; Zhao Yi's reading, given as his), 3% by an order of 1282; renewed notes forbidden, Yuan penal treatise. 0503.
+- The state's loan of 1877: ATTESTED, 1.25% a month (15% a year), the bank's 10% by Zuo's later answer; an earlier letter of his said 1% a month. 0503.
+- Loans to lords by a lender's account of about 1811: ATTESTED ONLY FOR Kusama: 1-1.5 bu until about 1761, then 4-5 shu; he states no period (by the month 12-18, then 4.8-6). He was a child in 1761: hearsay, not memory. 0502.
+- Rescheduled rates: Choshu's three Osaka debts put off in 1845: 2, 3, 3.5% (1847). The table's 4 and 6.5% are not said to be rescheduled, so the brief's "2 to 6.5, RESCHEDULED" does not hold. 0502.
+- A lord borrowing of his villages: ATTESTED ONLY FOR Owari 1737, 15%, a levy on yield. 0502.
+- A village's rate: ATTESTED ONLY FOR Akabane, 15%, 1807-13. 0502.
+- Villages borrowing against tax: ATTESTED ONLY FOR Akabane (Tawara domain): 30 ryo 1807, 60 in 1808, 50 + 30 + 20 in 1813; lenders are men of other villages, shops, a temple. 0504.
+- Retainers in debt: ATTESTED ONLY FOR Okazaki 1744, 14,720 ryo lent, no count of men. Share: NOT ATTESTED. The domain was 60,000 koku, not the pass's 50,000. 0504.
+- A domain's debt in the 1600s: ATTESTED ONLY FOR Satsuma: over 1,000 kan (1616), 8,000 (1634), 181 (1637, if whole), 4,468 left of 12,911 (1667), 34,000 (1749). Hiraike's "20,000 in 1667" is the sum with interest before it was settled. This fills S1's empty cell; no income stands beside it. 0504.
+- Whose money a domain's debt was: ATTESTED ONLY FOR Choshu 1847: of 62,477 kan, 33,492 mostly to its own offices and the lord's household funds, 12,433 its retainers' debts, 9,750 at Osaka. 0504.
+GRID, still empty: Osaka to domains 1650-1706; any rate before 1687; a retainer's debt beside his stipend; China by province; China before the Ming for debtors; a Ming or early Qing state loan; a debt beside income in China.
+CANON: nothing found against it. Beside l7r.md l. 3897 (farmers in debt after a blight): Akabane's debt came from tax asked early. Beside budgets.md l. 1479 ("could not easily borrow at scale"): Satsuma could raise nothing at Kyoto and Osaka in one year about 1650 (Kagoshima history p. 200, read, not in the page).
+CHECKS RUN (source-reader, four agents, bundles /tmp/l7r-check/514a-<key>-s1b): the ten new sources and Kagoshima's five new notes. 31 passages as they counted them: all READ, none NOT-FOUND. One resting sentence was contradicted (the tax dates) and about 20 wordings loose; all are mended. CHECKS OWED: the sentences and notes mended after the reading, and every other check of the check session (record-owed was not run). S1's three unread bundles (osaka-shishi-1, akita, koda) are still owed.
+SEARCHES owed: KEY=514a-1, KEY=514a-2, on HOLD, as before.
+NEW KEYS (ten): shizong-shengxun-26, shangyu-neige-118, shaanxi-tongzhi-83, gaiyu-congkao-33, yuanshi-105, dezong-shilu-53, aichi-kenshi-2-ndl, osaka-shishi-5-ndl, okazaki-shishi-2-ndl, tanaka-bakumatsu-hagi-zaisei.
+SCANS a check must see (archive hash; NDL frame)
+- aichi-kenshi-2-ndl: f.167 6a/6aa4bedab3e9, f.228 f6/f6c7bff41e73, f.229 03/0397cbd92313
+- osaka-shishi-5-ndl: f.464 04/0467128641a1
+- okazaki-shishi-2-ndl: f.133 28/288d98eae49d
+- kagoshima-kenshi-2-ndl: f.108 71/7180818e87bd, f.111 be/be2544b2aeb7, f.117 8d/8dbadac60a05, f.118 20/201c713ef6c8, f.125 e7/e7cbaa12a6b5
+- tanaka-bakumatsu-hagi-zaisei: p. 3 of the PDF, table 2, 3f/3f485d6fdaa0
+QUOTE-VERBATIM was not run. It can read none of the NDL quotations; Tanaka's are table cells. The Chinese quotations were matched here, character for character, against the pages' own text.
+IMPLEMENTATION-CHECK LINES: S1's four stand; the same greps of l7r and pool find no code (2026-12-23).
+LEADS not followed: Washizaki 16K03778, Asada 1795, Omiya, Yatabe, Usuki, Kaga and Hiraike were read here but the key cap left them: they are the next continuation's, with S1's leads. Also: Yuan shi 2 dates Taizong's order to 1240, by a reader's fetch extract; Tang and Song statutes are said to have capped interest at the principal earlier (no text opened).
+FOR THE MERGE: none new.
+WAITS ON: as S1 wrote; 0498, 0480, 0500, kasuya-2008-saiken and chonin-koken-roku-ndl are still in pages10 and pages5 only.
+FOR A CORRECTION TASK: none.
