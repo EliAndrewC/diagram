@@ -4,9 +4,9 @@
 
 ## Summary
 
-A research-record feature answering the eight questions of #46 and #47 from three search passes, copied whole into `passes/`. Three
-page-session queues of two, three and three questions: write sessions, their continuations, a check session; each queue in any free
-page tree. Each issue's reply follows the two queues that hold its questions (FR-002). No code, map or canon change.
+A research-record feature answering every question of #46 and #47 from its search passes, copied whole into `passes/`. The
+page-session queues are split by what is read together (D6): write sessions, their continuations, a check session; each queue in any
+free page tree. Each issue's reply follows the two queues that hold its questions (FR-002). No code, map or canon change.
 
 ## Technical Context
 
