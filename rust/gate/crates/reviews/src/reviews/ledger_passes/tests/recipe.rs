@@ -1,6 +1,6 @@
-// THE REAL MAKEFILE'S `ledger-owed` RECIPE (484 T43): 484 T04 moved the ledger to a folder and left no space between its path and
-// `$(if $(WRITE),--write ...)`, so every `make ledger-owed WRITE=` handed the gate one glued word and failed `unrecognized
-// arguments`. Run here with a stub gate script that records each call's words, one bracketed word apiece.
+// The real Makefile's `ledger-owed` recipe, run with a stub gate script that records each call's words, one bracketed word apiece. The
+// ledger's path and `$(if $(WRITE),--write ...)` stand side by side there, and with no space between them the gate is handed one glued
+// word and refuses every write.
 
 use std::path::Path;
 

@@ -1,4 +1,4 @@
-// A drawn sheet read by kind (449 T377): what a kind's marks are, and which kinds two drawings differ in.
+// A drawn sheet read by kind: what a kind's marks are, and which kinds two drawings differ in.
 
 use super::*;
 

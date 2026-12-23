@@ -76,7 +76,7 @@ fn a_unit_set_aside_and_landed_is_owed_at_the_throw_back_until_its_review_is_rec
     .is_empty());
     assert_eq!(rows(&r).len(), 1);
     landed(&r);
-    // RED FIRST (T232): the delta holds nothing now, so without the record nothing is owed at the throw back
+    // the delta holds nothing now: what is owed at the throw back comes from the record alone
     port(&r, "integrated");
     let (_, units, _) = all_owed(&r);
     assert_eq!(units.len(), 1);
@@ -262,9 +262,8 @@ fn a_hamlet_whose_units_were_not_known_owes_what_it_draws_new_since() {
     assert!(owed_slugs(&r).is_empty());
 }
 
-// The settlement-review feature 444 FR-019 owes every pool hamlet the port moved (449 T233): a hamlet already in the pool, moved by a
-// Rust stage at rust-only, owes no unit the delta detects (a settlement-review is detected only for a map new to the pool), so nothing
-// was set aside and the throw back owed nothing (measured 2026-11-19 in scratch: `review-gate: clean`).
+// The settlement-review every pool hamlet the port moved owes: a hamlet already in the pool, moved by a Rust stage at rust-only, owes no
+// unit the delta detects (a settlement-review is detected only for a map new to the pool), so `--moved` records it.
 #[test]
 fn a_pool_hamlet_the_port_moved_owes_its_settlement_review_at_the_throw_back() {
     let r = repo("moved");
@@ -282,7 +281,7 @@ fn a_pool_hamlet_the_port_moved_owes_its_settlement_review_at_the_throw_back() {
     drawn(&r, "m", &["farmhouse"]);
     commit(&r, "a Rust stage moves the hamlets");
     assert!(owed_slugs(&r).is_empty());
-    // RED FIRST (T233): with no `--moved`, set-aside wrote no row, and at the throw back nothing was owed
+    // `--moved` writes a row for each
     let said = run(&r, "set-aside", "2026-11-19T10:00:00Z", &["--moved"]);
     assert_eq!(
         (said.code, said.stdout.as_str()),
@@ -358,10 +357,10 @@ fn a_pool_hamlet_the_port_moved_owes_its_settlement_review_at_the_throw_back() {
     assert_eq!(owed_slugs(&r), ["settlement-review--n2"]);
 }
 
-// RED FIRST (449 T233): a row is keyed by its hamlet's name, so a hamlet renamed at rust-only dropped every row it had - a glyph-check,
-// a settlement-review, a hamlet whose units were not known - and the throw back owed none (measured 2026-11-19 in a scratch fixture).
-// A rename is git's rename detection over the delta finding the folder's spec moved with it; each open row is owed under the new name
-// while the rename is in the delta, and set-aside writes it there, so it stands once the rename has landed.
+// A row is keyed by its hamlet's name, so a hamlet renamed at rust-only would drop every row it had: a glyph-check, a settlement-review, a
+// hamlet whose units were not known. A rename is git's rename detection over the delta finding the folder's spec moved with it; each
+// open row is owed under the new name while the rename is in the delta, and set-aside writes it there, so it stands once the rename has
+// landed.
 #[test]
 fn a_row_is_carried_across_its_hamlets_rename() {
     let r = repo("rename");
