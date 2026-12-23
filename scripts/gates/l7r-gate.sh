@@ -65,10 +65,11 @@ if [ "${1:-}" = embed ]; then
   export L7R_EMBED_PLACES_DIR=${L7R_EMBED_PLACES_DIR:-$real/.cache/l7r-embed-places}
 fi
 # GUARD_EDIT_OK: feature 511 T04 - adding an operation, the record's heavy commands' places
+# GUARD_EDIT_OK: 519 T07 - the push checks named among them, no refusal changed
 # THE RECORD'S HEAVY COMMANDS TAKE TURNS (511 T04, `rust/gate/crates/record/src/record/places.rs`), the places in the account's own home
 # (a page session's runner too, whose queue's end runs `record record-owed`: one of 983 MB once held no place; and
-# the arbiter's, whose bundle is one of the heavy commands, 511 T93)
-case ${1:-} in record|page-session|arbiter) export L7R_RECORD_PLACES_DIR=${L7R_RECORD_PLACES_DIR:-$real/.cache/l7r-record-places} ;; esac
+# the arbiter's, whose bundle is one of the heavy commands, 511 T93; and the push checks, which build the record in their own process, 519 T07)
+case ${1:-} in record|page-session|arbiter|push-checks) export L7R_RECORD_PLACES_DIR=${L7R_RECORD_PLACES_DIR:-$real/.cache/l7r-record-places} ;; esac
 # THE BUILDING-MAP ENGINE IS ITS OWN PROGRAM (feature 449 T168, the engine port's step 1): `mode-a <cmd>` runs `l7r-mode-a` (`rust/mode_a/`),
 # built from its own sources and the gate crates it reads (the registry, and what the registry builds on); neither `l7r-gate` nor
 # `l7r-guard` depends on it, so their builds never compile the geometry and rendering crates the engine will pull.

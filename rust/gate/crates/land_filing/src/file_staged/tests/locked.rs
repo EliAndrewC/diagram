@@ -16,9 +16,10 @@ fn lock_of(tree: &Path) -> PathBuf {
     PathBuf::from(git(tree, &["rev-parse", "--absolute-git-dir"])).join("l7r-clone-commit.lock")
 }
 
-// Whether another writer could take the tree's commit lock now.
-fn free(tree: &Path) -> bool {
-    l7r_base::tool::flock_within(&lock_of(tree), 0.0)
+// Whether another writer could take the tree's commit lock within `wait` seconds. A lock let go reads held a moment longer, while a
+// child another test's thread forked holds its file, so the ask after a filing waits; the ask inside one does not.
+fn free(tree: &Path, wait: f64) -> bool {
+    l7r_base::tool::flock_within(&lock_of(tree), wait)
         .unwrap()
         .is_some()
 }
@@ -29,11 +30,11 @@ fn a_filing_holds_the_clone_s_commit_lock_while_it_runs() {
     w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
     put(&w.root, TASKS_MD, &super::with_task("T10"));
     let (root, seen) = (w.root.clone(), Cell::new(None));
-    let writer = || seen.set(Some(free(&root)));
+    let writer = || seen.set(Some(free(&root, 0.0)));
     let said = file(&w.root, "451: T10 filed", &[], Some(&writer));
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(seen.get(), Some(false), "the lock was free mid-filing");
-    assert!(free(&w.root), "the lock outlived the filing");
+    assert!(free(&w.root, 10.0), "the lock outlived the filing");
     // COMMITTED=1, the tier-cycle's own filing, holds it too
     w.hand_in(&[("rust/second.rs", "fn s() {}\n")]);
     put(&w.root, TASKS_MD, &super::with_task("T11"));

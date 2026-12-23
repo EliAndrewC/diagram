@@ -8,9 +8,11 @@
 // `record-places` says (`make tiers`). Where nothing names the directory (a verb run in process, a test) no place is held. The
 // archive searches' places (`rust/embed/src/places.rs`) are the same means, kept apart: that crate builds on none of the gate's.
 //
+// The push checks build the record in their own process and no `record` command, so their row asks [`held_in_push`].
+//
 // A WAIT HAS NO END but a landing's: calls started together would run out of patience together, and start together, the burst the
-// places are there to stop. A longest wait ([`MOST_VAR`], seconds) is named by `scripts/gates/entry-gate.sh` and by the gate's preflight
-// (`rust/gate/crates/measure/src/preflight.rs`) alone, since a landing waits there with the lane held; past it that one call runs with
+// places are there to stop. A longest wait ([`MOST_VAR`], seconds) is named by `scripts/gates/entry-gate.sh`, by the gate's preflight
+// (`rust/gate/crates/measure/src/preflight.rs`) and by [`held_in_push`] alone, since a landing waits there with the lane held; past it that one call runs with
 // no place, saying so. A directory that cannot be used holds no place either.
 
 use std::fs::File;
@@ -41,6 +43,10 @@ const HEAVY: [&str; 12] = [
 pub const DIR_VAR: &str = "L7R_RECORD_PLACES_DIR";
 // The longest wait in seconds, set by a landing's own calls; unset or no number, the wait has no end.
 pub const MOST_VAR: &str = "L7R_RECORD_PLACES_MOST";
+
+// The longest wait of a landing's push checks, in seconds: 15 minutes, as `scripts/gates/entry-gate.sh`'s.
+// PROCESS: GUESS
+const PUSH_MOST: &str = "900";
 
 // How a call waits: its looks, its notices, its longest wait (None: no end), and where it says so.
 pub struct Wait<'a> {
@@ -142,16 +148,37 @@ pub fn held(
     take(&dir, l7r_lane::tiers::record_places_at(cwd), &who, &wait)
 }
 
+fn env(key: &str) -> String {
+    std::env::var(key).unwrap_or_default()
+}
+
 // [`held`] for this process: its own environment and directory, its waits said on stderr.
 #[must_use]
 pub fn held_here(area: &str, args: &[String]) -> Option<File> {
-    held(
-        area,
-        args,
-        &|k| std::env::var(k).unwrap_or_default(),
-        &std::env::current_dir().unwrap_or_default(),
-        &|line| eprintln!("{line}"),
-    )
+    let cwd = std::env::current_dir().unwrap_or_default();
+    held(area, args, &env, &cwd, &|line| eprintln!("{line}"))
+}
+
+// [`held_here`] for a row the push checks run in their own process, `words` its command form. A hand-in names its base in
+// `L7R_DELTA_BASE` and waits with no end; without one the call is a landing's, the lane held, and waits [`PUSH_MOST`].
+#[must_use]
+pub fn held_in_push(words: &[&str]) -> Option<File> {
+    let (area, args) = words.split_first()?;
+    let args: Vec<String> = args.iter().map(|&a| a.to_owned()).collect();
+    let cwd = std::env::current_dir().unwrap_or_default();
+    held(area, &args, &|k| push_var(&env, k), &cwd, &|line| {
+        eprintln!("{line}");
+    })
+}
+
+// `key` as the push checks read it from `var`: a landing's longest wait where the call names none.
+fn push_var(var: &dyn Fn(&str) -> String, key: &str) -> String {
+    let said = var(key);
+    if key == MOST_VAR && said.is_empty() && var(l7r_gate_core::delta_base::VAR).is_empty() {
+        PUSH_MOST.to_owned()
+    } else {
+        said
+    }
 }
 
 #[cfg(test)]

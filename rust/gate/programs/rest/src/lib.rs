@@ -109,6 +109,7 @@ fn arm_tree(verb: &str) -> Option<Arm> {
                 a,
                 &gate_tree(),
                 cache_off(std::env::var("L7R_CACHE_OFF").ok().as_deref()),
+                record::places::held_in_push,
             )
         },
         "lock" => |a| lock::cli(a, Path::new("/proc")),

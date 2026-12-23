@@ -5,7 +5,6 @@
 - `plan/04-t11-to-t12.md`
 - `plan/05-t14-to-t16.md`
 - `plan/06-t13-to-t18.md`
-- `plan/07-t07.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
 ### T19 (<why: the finding or measurement that files it>)
@@ -190,3 +189,4 @@
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
+<!-- plan-archive: T07 to T07 moved to plan-done.md, 2026-12-23 (feature 375 FR-044) -->

@@ -210,6 +210,7 @@ fn tools(tree: &Path, off: bool) -> Tools {
     Tools {
         tree: tree.to_owned(),
         off,
+        hold: |_| None,
         binary: Some(tree.join("gate-binary")),
     }
 }
@@ -280,7 +281,7 @@ fn a_run_of_every_row_says_each_refusal_and_keeps_what_passed() {
     // the command's word for it, beside a skip: every row skipped, the run passes; one left, it is run
     let cli = |words: &[&str]| {
         let words: Vec<String> = words.iter().map(|w| (*w).to_owned()).collect();
-        checks_cli(&words, &root, true)
+        checks_cli(&words, &root, true, |_| None)
     };
     let top = root.display().to_string();
     assert_eq!(cli(&[&top, "--every", "--skip", "nothing"]).code, 2);
@@ -521,6 +522,7 @@ fn a_tool_that_cannot_start_refuses() {
     let tool = Tools {
         tree: root.join("no/such/tree"),
         off: true,
+        hold: |_| None,
         binary: None,
     };
     assert_eq!(run_checks(&tool, &[OK], &root, &[]).code, 1);
@@ -535,6 +537,7 @@ fn the_table_lists_its_rows_and_the_arguments_are_checked() {
             &words.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>(),
             &root,
             true,
+            |_| None,
         )
     };
     assert!(run(&["--list"]).stdout.starts_with("file-scale selftest\n"));
@@ -553,9 +556,9 @@ fn the_table_lists_its_rows_and_the_arguments_are_checked() {
     for name in &all {
         args.extend(["--skip".to_owned(), name.clone()]);
     }
-    assert_eq!(checks_cli(&args, &root, true).code, 0);
+    assert_eq!(checks_cli(&args, &root, true, |_| None).code, 0);
     args[0] = "/no/such/root".to_owned();
-    assert_eq!(checks_cli(&args, &root, true).code, 0);
+    assert_eq!(checks_cli(&args, &root, true, |_| None).code, 0);
 }
 
 #[test]
@@ -695,4 +698,48 @@ fn the_record_and_glossary_rows_run_in_process() {
         (glossary.code, glossary.stderr.starts_with("OSError: ")),
         (1, true)
     );
+}
+
+// The words each in-process row asked a place for, and the one place this test hands out, held or not when the check runs.
+static ASKED: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+static PLACE: std::sync::Mutex<Option<PathBuf>> = std::sync::Mutex::new(None);
+
+// Whether another call could take the test's place within `wait` seconds. A place let go reads held a moment longer, while a child
+// another test's thread forked holds its file, so the ask after a row waits; the ask inside a row does not.
+fn place_free(wait: f64) -> bool {
+    let at = PLACE.lock().unwrap().clone().unwrap();
+    l7r_base::tool::flock_within(&at, wait).unwrap().is_some()
+}
+
+// A row asked in process holds what the caller hands it for its command form, from before its check to its end, and a row run as a
+// command asks for nothing: it takes its own place where it needs one.
+#[test]
+fn a_row_in_process_holds_its_place_while_its_check_runs() {
+    const HEAVY: Row = Row(
+        "heavy",
+        Tool::InProcess(|_| super::Reply {
+            stdout: String::new(),
+            stderr: String::new(),
+            code: i32::from(place_free(0.0)),
+        }),
+        &["record", "check", "record"],
+        "its check ran with no place held",
+        false,
+        "",
+    );
+    const COMMAND: Row = Row("command", Tool::Gate, &["ok"], "refused", false, "");
+    let root = tree();
+    *PLACE.lock().unwrap() = Some(root.join("place"));
+    let tools = Tools {
+        hold: |words| {
+            ASKED.lock().unwrap().push(words.join(" "));
+            let at = PLACE.lock().unwrap().clone()?;
+            l7r_base::tool::flock_within(&at, 0.0).unwrap()
+        },
+        ..tools(&root, true)
+    };
+    let ran = run_checks(&tools, &[HEAVY, COMMAND], &root, &[]);
+    assert_eq!((ran.code, ran.stderr.as_str()), (0, ""));
+    assert_eq!(*ASKED.lock().unwrap(), ["record check record"]);
+    assert!(place_free(10.0));
 }

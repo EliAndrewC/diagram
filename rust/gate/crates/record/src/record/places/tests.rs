@@ -2,7 +2,7 @@ use std::cell::RefCell;
 use std::path::Path;
 use std::time::Duration;
 
-use super::{heavy, held, take, Wait, DIR_VAR, HEAVY, MOST_VAR};
+use super::{heavy, held, held_in_push, push_var, take, Wait, DIR_VAR, HEAVY, MOST_VAR};
 use crate::checks::TempDir;
 
 // The record's verbs that hold no place, each with why: its peak in MB, measured 2026-12-23 on the whole record (`/usr/bin/time`), or
@@ -204,4 +204,25 @@ fn the_record_gate_s_longest_wait_alone_ends_a_wait() {
         holders.borrow_mut().clear();
     });
     assert!(waited.is_some() && lines.borrow()[0].contains("waiting - 3 of"));
+}
+
+// A landing's push checks, told no base, wait 15 minutes at most; a hand-in's, told one, wait with no end; a wait the call names
+// stands, and every other variable is read as it is.
+#[test]
+fn a_landing_s_push_checks_end_their_wait_and_a_hand_in_s_do_not() {
+    let read = |base: &'static str, most: &'static str, key: &str| {
+        let var = |k: &str| match k {
+            "L7R_DELTA_BASE" => base.to_owned(),
+            MOST_VAR => most.to_owned(),
+            _ => "as it is".to_owned(),
+        };
+        push_var(&var, key)
+    };
+    assert_eq!(read("", "", MOST_VAR), "900");
+    assert_eq!(read("abc123", "", MOST_VAR), "");
+    assert_eq!(read("", "60", MOST_VAR), "60");
+    assert_eq!(read("", "", DIR_VAR), "as it is");
+    // a light row of the push, and no words at all, need no place
+    assert!(held_in_push(&["record", "check", "glossary"]).is_none());
+    assert!(held_in_push(&[]).is_none());
 }

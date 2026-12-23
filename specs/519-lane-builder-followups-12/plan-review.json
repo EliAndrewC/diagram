@@ -24,6 +24,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T07 repair r700 (the test that a push row's place is let go read a lock a neighboring test's child still held)": {
+   "sha256": "be69d2f1dd392e758e5af6bcd7340ce0b1e0df2993540e88904b0be95e06c7a2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T07 repair r700 Approach (checklist part A)": {
+   "sha256": "cef902afea806b57f8f1915c448ecf4ba1649586fd9c35ccd1b11f04aa386e60",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -140,6 +152,52 @@
      "summary": "Comments, the crate's CLAUDE.md, the audit and the deleted test file's coverage entry are updated; dated measurement records keep the name.",
      "class": "within",
      "why": "Follows from the deletion; a dated record says what was measured then."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T07 repair r700 (the test that a push row's place is let go read a lock a neighboring test's child still held)",
+    "### T07 repair r700 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Only tests change; T07's own code stands as built and reviewed",
+     "class": "within",
+     "why": "The task's place around the record row is untouched; the red is attributed to the test's no-wait ask, so nothing asked for is reduced."
+    },
+    {
+     "id": "D2",
+     "summary": "The ask after the row waits up to 10 seconds for the place",
+     "class": "within",
+     "why": "The test still fails on a place never let go, so it still does its job; the wait covers a child's brief copy of the lock file. The 10 seconds is a test backstop taken from an existing helper."
+    },
+    {
+     "id": "D3",
+     "summary": "The ask made inside the row keeps no wait",
+     "class": "within",
+     "why": "Keeps the assertion that the place is held while the check runs, which is what T07 asks for."
+    },
+    {
+     "id": "D4",
+     "summary": "The same wait is given to two other test sites that ask for a just-dropped lock (land_filing locked.rs, lane_dispatch run/tests.rs)",
+     "class": "within",
+     "why": "The same fault at its other sites, fixed as found; test-only, and drops no requirement."
+    },
+    {
+     "id": "D5",
+     "summary": "Other no-wait lock asks in tests are left as they are",
+     "class": "within",
+     "why": "By the plan's account they take a lock nobody held, unlock explicitly or expect it held, so they do not carry the fault; no defect is left."
+    },
+    {
+     "id": "D6",
+     "summary": "Production callers are left alone: a waiting call looks again each second",
+     "class": "within",
+     "why": "No wrong outcome in use is described, and T07's line asks for nothing here."
     }
    ]
   }
