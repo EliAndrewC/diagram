@@ -1,7 +1,6 @@
-// Every done commit `staging` lacks is listed with what it waits on (465 T12; moved down from `task_brief`'s `builder_done` tests
-// by 497 T92 r672, where the split had left them, so this crate's own tests reach `whole.rs`): a lost hand-in, a fix-up its batch
-// carries or that its ended batch leaves, a task branch, a build half's branch, a held tree's branch, a take-main merge, a carried
-// copy; and the hand-in's line naming the tasks built here.
+// A done commit `staging` lacks is listed with what it waits on: a lost hand-in, a fix-up its batch carries or that its ended batch
+// leaves, a task branch, a build half's branch. A held tree's branch, a take-main merge and a fix-up whose carried copy `staging`
+// holds are not listed. And the hand-in's line names the tasks built here.
 
 use std::path::{Path, PathBuf};
 
@@ -51,8 +50,8 @@ fn every_done_ref_staging_lacks_is_listed_with_what_it_waits_on() {
 
 #[test]
 fn a_lane_fix_up_staging_lacks_waits_on_its_batch_never_lost_work() {
-    // lane-53's finding f90: r88's fix-up 05e00b3437 (a `done` line with `repair_of` and no base) stood on neither staging nor
-    // origin/main while lane-50 ran, and the batch's end carries it onto staging itself - LOST WORK ordered a duplicate carry
+    // a fix-up (a `done` line with `repair_of` and no base) stands on neither staging nor origin/main while its batch runs, and the
+    // batch's end carries it onto staging: called lost work, it would be carried twice
     let (_dir, root, _e, tree) = held("done-fixup-off", "T01");
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
     put(&tree, "scripts/c.py", "z = 1\n");
@@ -66,7 +65,7 @@ fn a_lane_fix_up_staging_lacks_waits_on_its_batch_never_lost_work() {
         super::super::off_staging(&root),
         format!("builder-done: 1 done commit(s) refs/heads/staging does not hold:\n  refs/l7r/done/9001-T03 {} (the lane's repair r88) - waits on its batch, which carries it: make lane\n", &fix[..10])
     );
-    // a repair handed in to staging (`base` `staged`) that staging lacks is lost work as before
+    // a repair handed in to staging (`base` `staged`) that staging lacks is lost work
     let line = json!({"event": "done", "tree": tree, "detail": "9001 T03", "commit": fix, "repair_of": "r89", "handed_in": true, "base": "staged"});
     builder_tree::log_in(&common_of(&root), &line);
     assert!(super::super::off_staging(&root).contains("NEVER REACHED STAGING (lost work)"));
@@ -74,8 +73,7 @@ fn a_lane_fix_up_staging_lacks_waits_on_its_batch_never_lost_work() {
 
 #[test]
 fn a_fix_up_whose_batch_the_lane_ended_is_named_closable_by_repair_moot_not_waiting_on_its_batch() {
-    // 468 T63 (lane-78's r124): lane-78 ended superseded at 04:17Z, and 468 T62's hand-in still listed r124's 02c17b77dc as
-    // "waits on its batch, which carries it" - no batch would; make repair-moot closes it (468 T62)
+    // no batch carries a fix-up whose batch has ended, so make repair-moot is what closes it
     let (_dir, root, _e, tree) = held("done-fixup-ended", "T01");
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
     put(&tree, "scripts/d.py", "w = 1\n");
@@ -100,7 +98,7 @@ fn a_fix_up_whose_batch_the_lane_ended_is_named_closable_by_repair_moot_not_wait
     .map(|l| format!("{l}\n"))
     .concat();
     std::fs::write(lane.join("lane.jsonl"), &log).unwrap();
-    // its batch still awaiting it: it waits on its batch, as before
+    // its batch still awaiting it: it waits on its batch
     assert!(super::super::off_staging(&root)
         .contains("(the lane's repair r124) - waits on its batch, which carries it: make lane"));
     // its batch ended: no batch carries it, and the command that closes it is named
@@ -115,7 +113,7 @@ fn a_fix_up_whose_batch_the_lane_ended_is_named_closable_by_repair_moot_not_wait
 
 #[test]
 fn a_hand_in_names_each_task_built_here_after_its_handed_in_line() {
-    // 468 T161: an `ALSO=` task is named where `handed in to the lane` stands, so the session sees it passed over until its tick
+    // an `ALSO=` task is named where `handed in to the lane` stands, so that the session sees it passed over until its tick
     let also = ["T115".to_owned(), "T116".to_owned()];
     let got = super::super::whole::lane_line(Some("staged"), "470", &["T122".to_owned()], &also);
     let line = |t: &str| {
@@ -131,7 +129,7 @@ fn a_hand_in_names_each_task_built_here_after_its_handed_in_line() {
 
 #[test]
 fn a_task_branch_staging_lacks_is_listed_once_by_its_full_name() {
-    // 463 T152 (step 9, unit B2e): a hand-in kept on a two-task branch is one ref, named in full, not `refs/l7r/done/` and a name
+    // a hand-in kept on a two-task branch is one ref, named in full, not `refs/l7r/done/` and a name
     let (_dir, root, _e, tree) = held("done-off-branch", "T09");
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
     put(&tree, "scripts/e.py", "v = 1\n");
@@ -158,7 +156,7 @@ fn a_task_branch_staging_lacks_is_listed_once_by_its_full_name() {
 
 #[test]
 fn a_build_half_s_branch_across_two_features_names_the_other_s_task_with_its_feature() {
-    // 463 T152: a task branch's second task of another feature is named `<feature>:<task>` in the closing half's brief
+    // a task branch's second task of another feature is named `<feature>:<task>` in the closing half's brief
     let (_dir, root, _e, tree) = held("done-off-two-features", "T01");
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
     put(&tree, "scripts/e.py", "v = 2\n");
@@ -212,8 +210,7 @@ fn take_main(root: &Path, tag: &str) -> String {
 
 #[test]
 fn a_task_branch_whose_builder_still_holds_its_tree_is_no_lost_work() {
-    // 468 T196: 470 T125's hand-in named task/463-T035+T190 at 01670440b3, a take-main merge, NEVER REACHED STAGING (lost work) -
-    // its builder was mid-hand-in (its tree held, detached), and its own hand-in 992e0eccd2 reached staging a minute later
+    // a task branch whose tree is held is not lost work: its builder may be in the middle of the hand-in, the tree detached
     let (_dir, root, _e, tree) = held("done-off-held", "T01");
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
     put(&tree, "scripts/f.py", "u = 1\n");
@@ -227,7 +224,7 @@ fn a_task_branch_whose_builder_still_holds_its_tree_is_no_lost_work() {
 
 #[test]
 fn a_released_task_branch_at_a_take_main_merge_carries_no_change_of_its_own() {
-    // 468 T196: a take-main merge's content reaches staging through the hand-in; only a change neither staging nor main holds is lost
+    // a take-main merge's content reaches staging through the hand-in; only a change neither staging nor main holds is lost
     let (_dir, root, _e, _tree) = held("done-off-merge", "T01");
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
     let merge = take_main(&root, "one");
@@ -269,9 +266,8 @@ fn a_released_task_branch_at_a_take_main_merge_carries_no_change_of_its_own() {
 
 #[test]
 fn an_ended_batch_s_fix_up_the_lane_carried_onto_staging_is_held_by_its_carried_copy() {
-    // RED FIRST (477 T40, lane-254's r299): `make lane-end` carried 00a315b30e onto staging as bdebc2702d - its delta committed on
-    // staging's tip, under the lane's own subject and a new author time - yet 477 T39's hand-in named 00a315b30e "its batch lane-254
-    // has ended, so none carries it" and owed make repair-moot: the carried rule (author time and subject) never meets the copy
+    // the lane's end carries a fix-up onto staging as a commit of its own, under another subject and author's time, so the carried
+    // rule (author's time and subject) never finds the copy, and the fix-up would be named as one that nothing carries
     let (_dir, root, _e, tree) = held("done-fixup-carried", "T01");
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
     put(&tree, "scripts/d.py", "w = 1\n");
@@ -325,7 +321,7 @@ fn an_ended_batch_s_fix_up_the_lane_carried_onto_staging_is_held_by_its_carried_
     );
     git(&root, &["update-ref", "refs/heads/staging", &copy]);
     assert_eq!(super::super::off_staging(&root), "");
-    // a carry of ANOTHER commit is no carry of this one: named as before
+    // a carry of another commit is no carry of this one: named
     git(
         &root,
         &["update-ref", "refs/heads/staging", &format!("{copy}^")],

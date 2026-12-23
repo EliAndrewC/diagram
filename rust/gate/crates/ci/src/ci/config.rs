@@ -60,7 +60,7 @@ fn load_from(places: &[PathBuf]) -> Result<Secrets, String> {
             .map(|p| p.display().to_string())
             .collect::<Vec<_>>()
             .join("\n  ");
-        return Err(format!("no development-secrets.ini found; looked in:\n  {looked}\n(copy development-secrets.ini.example at the repository root and fill the [github] key)"));
+        return Err(format!("no development-secrets.ini found; looked in:\n  {looked}\n(write one at the main checkout's root holding two lines, \"[github]\" and \"codebuild_pat = <the token>\"; git ignores it - docs/process/container.md, \"The secrets file, by hand\")"));
     };
     let parsed = ini(&text);
     let of = |section: &str, key: &str, default: &str| {

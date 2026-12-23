@@ -1,5 +1,5 @@
-// The appurtenances stage's door (feature 444 T33): the communal wells' and the shared row wells' seats from Python's gathered
-// state, each group's or mark's in the order the door asks them.
+// The appurtenances stage's door from Python: the seats of the communal and the shared row wells, in the order they are to be asked
+// of the engine, and the dispersed farms' channels, from the state Python gathers.
 //
 // Research:
 //     the door - NONE: plumbing, the seats' inputs and their lists
@@ -18,8 +18,8 @@ fn field<'py, T: FromPyObject<'py>>(d: &Bound<'py, PyDict>, key: &str) -> PyResu
         .extract()
 }
 
-// The communal wells' seats, group by group (`wells.cluster_seats`; on the lane-side form, given `track`, `wells.verge_seats`),
-// and the work counted.
+// The communal wells' seats, group by group, and the work counted: beside the track where `track` is given ([`verge_seats`]), else
+// among the houses ([`cluster_seats`]).
 //
 // # Errors
 // `KeyError` naming a field the dict lacks, or a `TypeError` where one does not convert.
@@ -50,7 +50,7 @@ pub fn well_seats<'py>(py: Python<'py>, inp: &Bound<'py, PyDict>) -> PyResult<Bo
     Ok(d)
 }
 
-// A row village's shared wells' seats, mark by mark (`wells.row_well_seats`), and the work counted.
+// A row village's shared wells' seats, mark by mark ([`row_well_seats`]), and the work counted.
 //
 // # Errors
 // `KeyError` naming a field the dict lacks, or a `TypeError` where one does not convert.
@@ -74,8 +74,7 @@ pub fn row_wells<'py>(py: Python<'py>, inp: &Bound<'py, PyDict>) -> PyResult<Bou
     Ok(d)
 }
 
-// Each grove farm's channel into its grounds, in the farms' order (`farm_water.farm_channels`), and the work counted: an empty
-// run for a farm no course reaches.
+// Each grove farm's channel into its grounds, in the farms' order and empty for a farm no course reaches, and the work counted.
 //
 // # Errors
 // `KeyError` naming a field the dict lacks, or a `TypeError` where one does not convert.

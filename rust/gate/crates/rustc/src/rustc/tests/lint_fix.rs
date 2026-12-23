@@ -1,6 +1,7 @@
-// THE LANE'S LINT FIX (feature 468 T73): `l7r-gate rust lint --fix --crate DIR...` runs every lint pass of each crate with clippy's
-// `--fix`, then formats it, then lints it strictly (468 T93), one crate after another; a crate whose fix fails, or that is still red
-// under `-D warnings` after it, is red and the next is still fixed.
+// `l7r-gate rust lint --fix --crate DIR...`, the lane's lint fix: it runs every lint pass of a crate with clippy's `--fix`, formats the
+// crate, then lints it strictly, one crate after another. A crate whose fix fails, or that is still red under `-D warnings` after it, is
+// red, and the next is still fixed. Where it can, it first fixes a family's crates together in one call a pass, which `lint_joined.rs`
+// tests; here each crate is fixed alone.
 
 use super::{calls, dispatch, parse, two_crates, world_with};
 
@@ -41,7 +42,7 @@ fn a_fix_runs_every_lint_pass_with_clippys_fix_then_formats_then_lints_each_crat
             format!("clippy --quiet --all-targets {with} @{c}"),
             format!("clippy --quiet --all-targets --all-features {with} @{c}"),
             format!("fmt @{c}"),
-            // the strict lint after it (468 T93): its exit 0 says the crate is clean, which the lane's head start reads
+            // the strict lint after it: its exit 0 says the crate is clean, which the lane's head start for a fix-up reads
             format!("clippy --quiet --all-targets --message-format=json-render-diagnostics @{c}"),
             format!("clippy --quiet --all-targets --all-features --message-format=json-render-diagnostics @{c}"),
         ]
@@ -83,8 +84,8 @@ fn a_crate_clippy_cannot_fix_is_red_and_the_next_crate_is_still_fixed() {
 
 #[test]
 fn a_crate_still_red_under_deny_warnings_after_its_fixes_is_red_and_named() {
-    // 468 T93: clippy's fix passes run without `-D warnings`, so a lint it cannot fix by machine leaves them green; the strict
-    // pass after the format is what says the crate is clean
+    // clippy's fix passes run without `-D warnings`, so a lint it cannot fix by machine leaves them green; the strict pass after the
+    // format is what says the crate is clean
     let (root, ..) = two_crates();
     let body = "case \"$*\" in *--fix*) exit 0;; clippy*json*/rust/a/*) echo 'error: this function has too many lines' >&2; exit 101;; esac\nexit 0";
     let world = world_with(&root, body);
@@ -138,7 +139,7 @@ fn a_crate_whose_format_fails_after_its_fix_is_red_and_named() {
     assert!(done.stdout.contains("rust-checks: lint --fix on rust/b:"));
 }
 
-// 468 T238: a fake cargo whose fix passes of `rust/a` rewrite its `lib.rs`, `then` the case arms after it.
+// A fake cargo whose fix passes of `rust/a` rewrite its `lib.rs`, with the case arms `then` before that one.
 fn rewriting(root: &std::path::Path, then: &str) -> String {
     let lib = root.join("rust/a/src/lib.rs");
     format!(
@@ -149,8 +150,8 @@ fn rewriting(root: &std::path::Path, then: &str) -> String {
 
 #[test]
 fn a_crate_whose_fixes_break_its_build_in_a_later_fix_pass_is_left_as_the_call_found_it() {
-    // 468 T238, lane-220's r264: the lib pass took an import out as unused that a test still used (E0432), so the crate failed and its
-    // broken fix went on as the builder's head start; now the call leaves it as it found it, and the red goes on as the gate named it
+    // a pass can take out as unused an import that a test still uses (E0432), which breaks the crate; the call then leaves the crate as
+    // it found it, so that no broken fix becomes the builder's head start, and the red goes on as the gate named it
     let (root, ..) = two_crates();
     let then =
         "*--all-features*--fix*/rust/a/*) echo 'error[E0432]: unresolved import' >&2; exit 101;;";
@@ -205,8 +206,8 @@ fn a_crate_still_red_in_a_lint_alone_keeps_its_fixes() {
 
 #[test]
 fn each_crate_s_verdict_is_written_on_a_phase_line_of_its_own() {
-    // 468 T269: `measure fixup-builders` reads a crate clean inside a red lint-only run from this line, not from the builder's output;
-    // its code the failed step's own, clippy's 101
+    // `measure fixup-builders` reads from this line, not from the builder's output, which crates came clean inside a red lint-only run;
+    // the line's code is the failed step's own, clippy's 101
     let (root, ..) = two_crates();
     let body = "case \"$*\" in clippy*/rust/a/*) exit 101;; esac\nexit 0";
     let world = world_with(&root, body);
@@ -237,7 +238,7 @@ fn a_verdict_is_clean_red_or_kept() {
     use crate::rustc::lint::fix::verdict;
     assert_eq!(verdict(0, false), "clean");
     assert_eq!(verdict(101, false), "red");
-    // 468 T262's skip of a crate whose strict lint stands green: kept, whatever code it was asked with
+    // a crate whose strict lint stands green is skipped: kept, whatever code it was asked with
     assert_eq!(verdict(0, true), "kept");
 }
 
@@ -249,7 +250,7 @@ fn clippies(world: &crate::rustc::World) -> usize {
         .count()
 }
 
-// Each crate's `lint-fix` verdict line so far (468 T269), in order.
+// Each crate's `lint-fix` verdict line so far, in order.
 fn verdicts(root: &std::path::Path) -> Vec<String> {
     let lines = super::phases::phases(root);
     let fixes = lines.iter().filter(|l| l["step"] == "lint-fix");
@@ -260,7 +261,7 @@ fn verdicts(root: &std::path::Path) -> Vec<String> {
 
 #[test]
 fn a_crate_whose_strict_lint_stands_green_on_its_kept_key_is_not_fixed_again() {
-    // 468 T262: lane-224's r273 spent 14.4 min of its 41.1 in make lint-fix re-linting crates unchanged since their last clean lint
+    // linting again the crates unchanged since their last clean lint took a third of one fix-up's `make lint-fix` time
     let (root, ..) = super::kept_crates();
     let world = world_with(&root, "exit 0");
     let fix = words(&["lint", "--fix", "--crate", "rust/a rust/b"]);
@@ -269,7 +270,7 @@ fn a_crate_whose_strict_lint_stands_green_on_its_kept_key_is_not_fixed_again() {
     let again = dispatch(&world, &fix);
     assert_eq!(again.code, 0, "{}", again.stderr);
     assert_eq!(clippies(&world), 8, "both crates' greens stand");
-    // 468 T269's line reads the skip `kept`
+    // the verdict line of a crate skipped so reads `kept`
     assert_eq!(verdicts(&root), ["clean", "clean", "kept", "kept"]);
     assert!(again.stdout.contains("rust-checks: lint --fix on rust/a: lint unchanged - its last green result stands, nothing to fix; formatted\n"), "{}", again.stdout);
     // a standing crate is formatted all the same: the lane's head start asks a fix of a crate red in format alone
@@ -373,8 +374,8 @@ fn formatting(root: &std::path::Path, then: &str) -> String {
 
 #[test]
 fn a_standing_crate_its_format_moved_is_linted_strictly_and_red_where_that_fails() {
-    // lane-227's tier review f300 (468 T274): a standing crate whose format moved its files said `kept` with no lint, so the
-    // lane's head start could take a lint-red crate whole as the fix-up
+    // a standing crate whose format moved its files is linted again: said `kept` with no lint, a lint-red crate could be taken whole as
+    // the fix-up by the lane's head start
     let (root, ..) = super::kept_crates();
     let fix = words(&["lint", "--fix", "--crate", "rust/a"]);
     assert_eq!(dispatch(&world_with(&root, "exit 0"), &fix).code, 0);

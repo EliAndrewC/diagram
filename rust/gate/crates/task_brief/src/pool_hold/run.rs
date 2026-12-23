@@ -1,13 +1,14 @@
-// `l7r-gate pool-run` - THE POOL'S RUN LIST (477 T344; the GM 2026-12-10): `make pool-run TASKS="<F> T<n>[:<depth>] ..."
-// [FOLLOW=1] [REASON=]` sets an allow-list over the guard's `l7r_lane::pool_hold::run` - the scheduling policy offers only those
-// tasks, in the order given, until every one is ticked or handed in, then nothing until a new list, `make pool-run CLEAR=1` or `make
-// pool-resume`; a bare `make pool-run` lists it. Setting it is the GM's go on what it names: the pause, if one stands, is lifted
-// (and put back by `CLEAR=1`) and each listed task's `make pool-hold` hold with it; a name with no box at all is refused, but one
-// the standing run lists or a builder's tree holds, and a ticked one is dropped, its open lane repair listed in its place (477 T424,
-// [`sorted`]), and a task the lane's runner was refused under the standing list, its box still open, carried onto the new one's end
-// (477 T477, `carried.rs`). `FOLLOW=1` lets a listed task's follow-ups join the list (its kind tag's
-// depth and cap, 477 T348 and T360; the knobs `run-follow-depth` and `run-follow-cap` of `make tiers` for a task with no kind; a
-// task's own `:<n>` over the depth).
+// `l7r-gate pool-run`: the pool's run list. `make pool-run TASKS="<F> T<n>[:<depth>] ..." [FOLLOW=1] [REASON=]` sets an allow-list over
+// the guard's `l7r_lane::pool_hold::run`: the scheduling policy offers only those tasks, in the order given, until every one is ticked
+// or handed in, then nothing until a new list, `make pool-run CLEAR=1` or `make pool-resume`. A bare `make pool-run` lists it.
+//
+// Setting a list is the GM's go on what it names, so a pause that stands is lifted (and put back by `CLEAR=1`) and each listed task's
+// `make pool-hold` hold with it. A new list is mostly the standing one edited, so its names are not all refused for want of an open box
+// ([`sorted`]): one the standing run lists or a builder's tree holds is kept, and a ticked one is dropped, its open lane repair listed
+// in its place. A task the lane's runner was refused under the standing list is carried onto the new one's end (`carried.rs`).
+//
+// `FOLLOW=1` lets a listed task's follow-ups join the list, to the depth and cap of its kind tag. A task with no kind takes the knobs
+// `run-follow-depth` and `run-follow-cap` of `make tiers`, and a task's own `:<n>` goes over the depth.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -86,9 +87,9 @@ pub fn run(cwd: &Path, w: &Words, utc: &str) -> Reply {
         Ok(n) => n,
         Err(no) => return refused(no),
     };
-    // 477 T477: the standing list's tasks the runner was refused, still open, carried onto the new one
+    // the standing list's tasks the runner was refused, still open, carried onto the new one
     let names = carried::carried(&p.common, &p.clone, was.as_ref(), names, &mut out);
-    // 477 T436: the names the standing run holds prioritized stay at its head, never re-typed
+    // the names the standing run holds prioritized stay at its head, so that nobody has to put them there again
     let first = pool_hold::run::standing_priority(&p.common);
     let names = prioritize::kept_first(names, was.as_ref(), &first, &mut out);
     let knob = |name: &str| tiers::whole(&p.common, name);
@@ -96,9 +97,9 @@ pub fn run(cwd: &Path, w: &Words, utc: &str) -> Reply {
         (Ok(d), Ok(c)) => (d, c),
         (Err(e), _) | (_, Err(e)) => return refused(format!("pool-run: {e}\n")),
     };
-    // 477 T360: each listed task's kind sets its depth where its own `:<n>` gives none, the knob's only for a task with no kind
+    // each listed task's kind sets its depth where its own `:<n>` gives none, the knob's only for a task with no kind
     let (names, mut kinds) = kinded(&p.clone, &names, (depth, cap));
-    // 477 T424: a follow-up joined, its line in no tasks.md yet, keeps the kind it joined with
+    // a follow-up joined, its line in no tasks.md yet, keeps the kind it joined with
     if let Some(was) = &was {
         for (n, _) in &names {
             if let (false, Some(k)) = (kinds.contains_key(n), was.kind.get(n)) {
@@ -173,14 +174,18 @@ fn clear(common: &Path) -> Reply {
     }
 }
 
-// THE NAMES A LIST KEEPS (477 T424; the GM 2026-12-12: six re-sets refused their own entries, each id dropped by hand): of
-// `names`, read under `clone` and the git common directory `common` with the run `was` standing, a name with an open box kept; a
-// name with no box read yet kept where `was` lists it (a follow-up joined from its builder's tree) or a builder's tree holds it (in
-// flight), each said on `out`, a joined one keeping the depth it joined with where it gives none; a ticked name dropped quietly,
-// each open lane repair of it listed by its id in its place, said; any other name refused, as a list of only ticked names is.
+// The names a new list keeps, of `names` read under `clone` and the git common directory `common` with the run `was` standing. A list
+// is set again by naming its own entries, some of which have no open box by then, so each is sorted by what became of it:
+//
+// - a name with an open box is kept;
+// - a name with no box read yet is kept where `was` lists it (a follow-up joined from its builder's tree) or a builder's tree holds
+//   it, and said on `out`; a joined one keeps the depth it joined with where it gives none;
+// - a ticked name is dropped, and each open lane repair of it is listed by its id in its place, said;
+// - any other name is refused, and so is a list whose names are all ticked with no lane repair of one open.
 //
 // # Errors
-// The refusal's line: a name with no box that is neither listed nor held (a wrong id or feature), or every name ticked.
+// The refusal's line: a name with no box that is neither listed nor held (a wrong id or feature), or every name ticked and no lane
+// repair of one open.
 fn sorted(
     common: &Path,
     clone: &Path,
@@ -263,8 +268,8 @@ pub(crate) fn next_line(r: &l7r_queue::builder_queue::policy::Ranking) -> String
         .map_or_else(String::new, |line| format!("builder-next: {line}\n"))
 }
 
-// 494 T67: `verb`'s lines of the run list's tasks `over` passed over above the pick, a line a reason in the list's order, every
-// task named with its place; empty where none is.
+// `verb`'s lines for the run list's tasks `over` that were passed over above the pick: one line for each reason, in the list's order,
+// naming every task with its place. Empty where there are none.
 pub(crate) fn over_lines(
     verb: &str,
     over: &[(usize, l7r_queue::builder_queue::policy::Passed)],
@@ -275,8 +280,7 @@ pub(crate) fn over_lines(
     )
 }
 
-// 501 T62: `verb`'s lines of the priority's tasks `over` left out of its offers, no run list standing, a line a reason as
-// [`over_lines`] says the run list's; empty where none is.
+// The same as [`over_lines`] for the priority's tasks `over` left out of its offers, where no run list stands.
 pub(crate) fn first_lines(
     verb: &str,
     over: &[(usize, l7r_queue::builder_queue::policy::Passed)],
@@ -287,7 +291,7 @@ pub(crate) fn first_lines(
     )
 }
 
-// `over` as lines opening `lead`, one a reason in order, every task named with its place.
+// `over` as lines opening `lead`, one line for each reason, in order, naming every task with its place.
 fn by_reason(lead: &str, over: &[(usize, l7r_queue::builder_queue::policy::Passed)]) -> String {
     let mut by: Vec<(&str, Vec<String>)> = Vec::new();
     for (n, p) in over {
@@ -304,9 +308,9 @@ fn by_reason(lead: &str, over: &[(usize, l7r_queue::builder_queue::policy::Passe
 }
 
 // PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind
-// The names `names` of the list with each one's depth given - its own `:<n>`, else its kind's, else the system-wide `default`'s
-// depth (477 T348's [`change_kind::follow`]) - and each one's kind of change by name, as its task line under `clone` tags it; a lane
-// repair's id, a task with no line or no tag, takes the default and names no kind (477 T360).
+// The names `names` of the list with each one's depth given - its own `:<n>`, else its kind's, else the system-wide `default`'s depth
+// ([`change_kind::follow`]) - and each one's kind of change by name, as its task line under `clone` tags it. A lane repair's id, and a
+// task with no line or no tag, takes the default and names no kind.
 fn kinded(clone: &Path, names: &[(String, Option<u64>)], default: (u64, u64)) -> Kinded {
     let mut lines: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
     let mut kinds = BTreeMap::new();

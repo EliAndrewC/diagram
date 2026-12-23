@@ -1,7 +1,7 @@
-// The task branch a handout stands on (463 T158, `task_branch.rs`), asked of its own steps: the knob `hand-in-ref` at `branch`,
-// the branch made or reset where it is the base's, a tree left detached where the branch keeps a commit the base lacks, said where
-// git cannot make it, and a batch's fix-up named by its batch (477 T513). The hand-ins that read it are `task_brief`'s
-// `builder_done/tests/e2e.rs`.
+// The task branch a handout stands on (`task_branch.rs`), asked of its own steps: the knob `hand-in-ref` at `branch`, the branch
+// made, or reset where the base holds its commit, a tree left detached where the branch keeps a commit the base lacks, the failure
+// said where git cannot make it, and a batch's fix-up named by its repair or its batch. The hand-ins that read the branch are
+// `task_brief`'s `builder_done/tests/e2e.rs`.
 
 use std::path::Path;
 

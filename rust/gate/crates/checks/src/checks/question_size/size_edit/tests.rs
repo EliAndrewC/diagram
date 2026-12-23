@@ -1,5 +1,5 @@
-// A size edit never changes a claim: the 2026-11-23 trims of 0009 and 0059 (cce80ca436), as excerpts of their real
-// blocks, red; the restore-and-split that repairs them, green.
+// A size edit never changes a claim: two trims that dropped claims, of pages 0009 and 0059, as excerpts of their real blocks, are caught;
+// the restore-and-split that repairs them passes.
 
 use super::{is_size_edit, lost, removed_bytes, Kind};
 
@@ -58,7 +58,7 @@ fn the_0059_trim_dropped_a_qualifier_and_changed_a_quoted_passage_and_is_refused
 
 #[test]
 fn a_token_standing_elsewhere_on_the_page_is_not_lost() {
-    // "1902" leaves the treatise's body but stands in its heading; a number is judged page-wide.
+    // "1902" leaves the treatise's block but stands in another paragraph; a number is judged page-wide.
     let old = page(&[
         r"<li><strong>A treatise put the head works there.</strong><br>The treatise of 1902 advised it.</li>",
         "<p>Written in 1902.</p>",

@@ -1,15 +1,15 @@
-// The ranking's spec reads (472 T13). `GUARD_EDIT_OK`: 477 T329 the plan read whole, its rolled-over parts too; 477 T330 the tasks likewise.
+// The ranking's spec reads: a rolled-over plan or tasks.md read whole, and which directory is a feature's.
 
 use l7r_records::features::archive::plan_parts::{END, MARK};
 
-// 477 T329: a plan rolled over into `plan/` parts is read whole, so a checklist heading in a part is the plan's.
+// A plan rolled over into `plan/` parts is read whole, so a checklist heading in a part is the plan's.
 #[test]
 fn a_rolled_over_plan_is_read_with_its_parts() {
     let plan = format!("# plan\n\n{MARK}\n- `plan/01-t5.md`\n{END}\n\n### T9 (why)\n");
     let read = |n: &str| match n {
         "tasks.md" => "- [ ] T5 perf\n".to_owned(),
         "plan.md" => plan.clone(),
-        // GUARD_EDIT_OK: 477 T329 fix-up r441 - the one other file read is the plan's part, so no arm stands unreached
+        // the one other file read is the plan's part, so no arm stands unreached
         n => {
             assert_eq!(n, "plan/01-t5.md");
             "<!-- Part 1 -->\n\n### T5 Performance checklist\n".to_owned()
@@ -23,7 +23,7 @@ fn a_rolled_over_plan_is_read_with_its_parts() {
     );
 }
 
-// 477 T330: a tasks.md rolled over into `tasks/` parts is read whole, so an open box in a part is ranked.
+// A tasks.md rolled over into `tasks/` parts is read whole, so an open box in a part is ranked.
 #[test]
 fn a_rolled_over_tasks_md_is_read_with_its_parts() {
     use l7r_records::features::archive::tasks_parts;
@@ -47,7 +47,7 @@ fn a_rolled_over_tasks_md_is_read_with_its_parts() {
     );
 }
 
-// 489 T04 (plan D5): the task map `specs/task-map.tsv`, a file beside the feature directories, is no feature's directory.
+// The task map `specs/task-map.tsv`, a file beside the feature directories, is no feature's directory.
 #[test]
 fn the_task_map_file_beside_the_features_is_no_feature_s_directory() {
     let dir = l7r_base::tempdir::TempDir::new("spec-reads-task-map");

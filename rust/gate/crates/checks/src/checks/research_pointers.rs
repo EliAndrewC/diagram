@@ -1,7 +1,8 @@
 // PROCESS: `RESEARCH_POINTER_NAMES_FRAGMENT`
 //
-// Pointers to the research resolve, and none is of a retired form (features 301, 303; feature 449 T065, from `check-research-pointers.py`). A pointer names a question's file or a section of `research/contents.json`, never a built
-// page. Only a line that can hold a pointer is asked. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
+// Pointers to the research resolve, and none is of a retired form. A pointer names a question's file or a section of
+// `research/contents.json`, never a built page. Only a line that can hold a pointer is asked. A run is recorded by `usage_log` under
+// `USAGE_LOG_TOOL`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -16,7 +17,7 @@ use super::{git_text, py_lines, Outcome};
 pub(super) const USAGE_LOG_TOOL: &str = "check-research-pointers";
 const RECORD: &str = "research";
 const MAPPING: &str = "moved-303.json";
-// `to-download` is the download list's parts folder (477 T202), never a retired page directory
+// `to-download` is the download list's parts folder, never a retired page directory
 const CURRENT_DIRS: [&str; 6] = [
     "questions",
     "sources",
@@ -38,12 +39,11 @@ const REFUSAL_DATA: [&str; 8] = [
 ];
 const FIXTURES: [&str; 22] = [
     "rust/gate/crates/plan/src/plan/",
-    // the claims tools' tests name records of a scratch repository (feature 449 T82)
+    // the claims tools' tests name records of a scratch repository
     "rust/gate/crates/claims_base/src/claims/",
     "rust/gate/crates/claims/src/claims/",
     "tests/",
-    // the record tools' tests and fragment-move's self-test name records of a scratch repository; the record's modules sit in six
-    // of the gate's crates (feature 449 T92)
+    // the record tools' tests and fragment-move's self-test, in these six crates, name records of a scratch repository
     "rust/gate/crates/core/src/record/",
     "rust/gate/crates/downloads/src/record/",
     "rust/gate/crates/owed/src/record/",
@@ -54,17 +54,17 @@ const FIXTURES: [&str; 22] = [
     "rust/gate/crates/checks/src/checks/",
     "rust/gate/crates/core/src/checks/",
     "rust/gate/crates/tree/src/checks/",
-    // the door's tests name fixture records (feature 449 T86)
+    // the door's tests name fixture records
     "rust/gate/crates/arbiter/src/checks_door/",
     "rust/gate/crates/core/src/checks_door/",
-    // the arbiter bundle's tests name records of a scratch repository (feature 449 T88), its round marks in the bundles' crate
+    // the arbiter bundle's tests name records of a scratch repository; its round marks sit in the bundles' crate
     "rust/gate/crates/arbiter/src/arbiter/bundle/",
     "rust/gate/crates/bundle/src/arbiter/bundle/",
-    "rust/gate/crates/trials/src/measure/depiction_replay/", // the replay's tests name records of a scratch repository (feature 449 T88)
+    "rust/gate/crates/trials/src/measure/depiction_replay/", // the replay's tests name records of a scratch repository
     "rust/guard/tree_rules/src/guards/check_bundle_hooks/", // a dispatch's fixture prompts name records of a scratch repository
     "rust/guard/tree_rules/src/guards/record_edit_hooks/",
     "rust/guard/shared/check_rounds/src/checks/", // the check state's tests name fixture records
-    // the pages tree filing's tests commit a fixture page in a scratch repository (feature 477 T88)
+    // the pages tree filing's tests commit a fixture page in a scratch repository
     "rust/gate/crates/land_filing/src/file_staged/tests/pages.rs",
 ];
 const EXEMPT_EXT: [&str; 5] = [".png", ".webp", ".jpg", ".pdf", ".gz"];
@@ -113,12 +113,11 @@ fn wordish(c: char) -> bool {
     c.is_alphanumeric() || c == '_' || c == '.' || c == '-'
 }
 
-// Whether a `research/` that follows `before` is the record's: the path it opens names it from the repository's root (467 T28).
+// Whether a `research/` that follows `before` is the record's: the path it opens names it from the repository's root.
 // A bare `research/` is; one below another directory only where what precedes it is a root - `.` and `..` alone, a shell variable,
-// or a path ending in the repository (`.../diagram/`, a worktree's `.../diagram/.worktrees/<name>/` in the develop
-// branch layout (463 T044), its GitHub `.../diagram/blob/<ref>/`).
-// So a crate's `rust/gate/crates/research/src/`, or a site's `/papers/research/`, is no pointer: the substring match read the
-// first as the retired page directory `research/src/`, red at the correctness tier's check-491 and check-498 (2026-12-01).
+// or a path ending in the repository (`.../diagram/`, a worktree's `.../diagram/.worktrees/<name>/`, its GitHub
+// `.../diagram/blob/<ref>/` or `.../diagram/tree/<ref>/`). So a crate's `rust/gate/crates/research/src/`, or a site's
+// `/papers/research/`, is no pointer, and is not read as the retired page directory `research/src/`.
 fn from_root(before: &str) -> bool {
     let Some(path) = before.strip_suffix('/') else {
         return true;
@@ -137,7 +136,8 @@ fn from_root(before: &str) -> bool {
             && matches!(at(2), Some(WORKTREES | "blob" | "tree")))
 }
 
-// `finditer` for a form anchored at `research/`: each occurrence not glued to what precedes it, tried once, so that a long line costs its occurrences rather than a scan per character (the look-behind, by hand).
+// Each match of a form anchored at `research/`: every occurrence not glued to what precedes it is tried once, so that a long line costs
+// its occurrences rather than a scan per character.
 fn at_research<'t>(re: &Regex, line: &'t str) -> Vec<Captures<'t>> {
     let (mut out, mut from) = (Vec::new(), 0);
     while let Some(found) = line[from..].find("research/") {
@@ -166,7 +166,7 @@ struct Mapping {
     questions: BTreeSet<String>,
     sections: BTreeSet<String>,
     heads: BTreeSet<String>,
-    // The lengths of `heads`, longest first: the longest name wins, as the alternation did.
+    // The lengths of `heads`, longest first, so that the longest name wins.
     lengths: Vec<usize>,
     old_md: Regex,
     old_dir: Regex,
@@ -189,9 +189,9 @@ fn walk_sections(list: &Value, into: &mut BTreeSet<String>) {
     }
 }
 
-// The alternation, longest first: a shorter name must not win over the longer one it opens.
-// One instantiation, a `Vec` (feature 449 T116): generic over its iterator, the caller's instantiation reached its sort's key only with two
-// names or more, which the real tree alone gave.
+// The alternation, longest first: a shorter name must not win over the longer one it opens. It takes a `Vec` and no generic iterator, so
+// there is one instantiation and a unit test covers its sort key. A generic one would be compiled again for its caller, and only the real
+// tree, whose test the coverage build leaves out, has the two names that run the key there.
 fn alternation(mut sorted: Vec<&str>) -> String {
     sorted.sort_by_key(|n| std::cmp::Reverse(n.len()));
     if sorted.is_empty() {
@@ -204,7 +204,8 @@ fn alternation(mut sorted: Vec<&str>) -> String {
         .join("|")
 }
 
-// Each `<page>[ /]<NNN>` of a line: `(whole, page, number)`. Found from the digits outward, since the alternation of every old page name, tried at each character of a long line, was quadratic (77 s, feature 383).
+// Each `<page>[ /]<NNN>` of a line: `(whole, page, number)`. Found from the digits outward, since trying the alternation of every old page
+// name at each character of a long line is quadratic.
 fn old_numbers<'t>(line: &'t str, mapping: &Mapping) -> Vec<(&'t str, &'t str, &'t str)> {
     let bytes = line.as_bytes();
     let mut out = Vec::new();
@@ -459,15 +460,15 @@ fn exempt(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path);
     VERBATIM.iter().any(|v| path.starts_with(v))
         || path.ends_with("/plan-review.json")
-        // its closed entries' parts since the split (462 T545), the same reviewers' text
+        // its closed entries' parts, the same reviewers' text
         || path.contains("/archive/plan-review/")
         || path == "research/moved-303.json"
-        // feature 303's migration record, wherever it stands (498 T04)
+        // the migration record that lists the retired forms, wherever its feature's directory stands
         || l7r_records::features::lookup::read(path).is_some_and(|r| {
             r.unit == l7r_records::features::lookup::Unit::Feature("303-research-organization") && r.file == "migration.md"
         })
         || name == "request.md"
-        // a split request's parts (477 T294), the GM's words as request.md is
+        // a split request's parts, the GM's words as request.md is
         || (path.starts_with("specs/") && path.contains("/request/"))
         || name == "README.md"
         || EXEMPT_EXT.iter().any(|e| path.ends_with(e))
@@ -508,8 +509,8 @@ fn file_problems(root: &Path, path: &str, forms: &Forms, mapping: &Mapping) -> V
     bad
 }
 
-// Every wrong pointer, in the order `git ls-files` names the files. On several threads: this reads every tracked file on
-// every push and preflight, and the Python it replaced did so in 0.41 s on its content cache (`m:t065-pointers-warm`).
+// Every wrong pointer, in the order `git ls-files` names the files. On several threads, because this reads every tracked file on every
+// push and preflight.
 fn check(root: &Path) -> Vec<String> {
     let record = root.join(RECORD);
     if !record.is_dir() {
@@ -586,9 +587,9 @@ const SELFTEST: [Row; 33] = [
     ("research/water/120-reservoir-ponds-tameike.html", true, false, false, "it is now"),
     ("research/water/120-reservoir-ponds-tameike.html", false, true, false, ""),
     ("specs/229-rule-files-into-research/audit/x.md", false, false, false, ""),
-    // a directory named research below another is no pointer into the record (467 T28): only a path from the repository's root is
+    // a directory named research below another is no pointer into the record: only a path from the repository's root is
     ("the crate rust/gate/crates/research/src/ and https://example.org/papers/research/water/", false, false, false, ""),
-    // a worktree of the develop branch layout is a root too (463 T044): a pointer written from one is still read
+    // a worktree is a root too: a pointer written from one is still read
     ("/diagram/.worktrees/x/research/water/", false, false, false, "name research/contents.json#water"),
     ("/diagram/research/questions/0499-gone.html", false, false, false, "no such question file"),
     ("../../research/water/", false, false, false, "name research/contents.json#water"),

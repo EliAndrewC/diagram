@@ -207,7 +207,7 @@ impl Repo {
     }
 
     // `ls-tree [-z] [--full-tree] [--name-only] <rev> <dir>/ ..`: what stands directly in each directory. Git goes down into every
-    // directory that is one of them or leads to one, and names what it meets there (498 T05).
+    // directory that is one of them or leads to one, and names what it meets there.
     fn under(&self, i: usize, args: &[&str]) -> Output {
         let (flags, named): (Vec<&str>, Vec<&str>) = args.iter().partition(|a| a.starts_with('-'));
         let [rev, dirs @ ..] = &named[..] else {

@@ -1,4 +1,4 @@
-// The lane's two writers (feature 461 T131, moved from the lane crate, whose own suites still read them through its re-exports).
+// The lane's two writers.
 
 use serde_json::json;
 
@@ -64,7 +64,7 @@ fn a_repair_entry_takes_the_next_id_and_the_same_batch_and_changes_are_filed_onc
     assert!(repairs_path(common).ends_with("l7r-lane/repairs.jsonl"));
 }
 
-// 464 T51: an unmerged snapshot's entry carries its two ends after the entry's own keys, filed once as any other.
+// An unmerged snapshot's entry carries its two ends after the entry's own keys, filed once as any other.
 #[test]
 fn a_repair_entry_filed_with_keys_carries_them() {
     let dir = TempDir::new("lane-write-repairs-keys");
@@ -90,8 +90,8 @@ fn a_repair_entry_filed_with_keys_carries_them() {
     );
 }
 
-// 468 T20, T30: a fix-up's entry amended in place with the units it lacks, once each; every other line kept; an unknown id or no
-// file amends nothing.
+// A fix-up's entry amended in place with the units it lacks, once each; every other line kept; an unknown id or no file amends
+// nothing.
 #[test]
 fn a_repair_entry_is_amended_in_place_with_the_units_it_lacks() {
     let dir = TempDir::new("lane-write-repairs-amend");
@@ -144,9 +144,9 @@ fn a_repair_entry_is_amended_in_place_with_the_units_it_lacks() {
     assert!(!repairs_path(common).with_extension("jsonl.amend").exists());
 }
 
-// lane-72's review f116: [`amend`] and [`file`] wait for the repairs' lock another writer holds (the taking of main's [`file`]), so
-// an entry appended between `amend`'s read and its rename is never lost; a lock held past the wait, or one that cannot be made, is
-// refused naming the lock file.
+// [`amend`] and [`file`] wait for the repairs' lock another writer holds (the taking of main's [`file`]), so an entry appended
+// between `amend`'s read and its rename is never lost; a lock held past the wait, or one that cannot be made, is refused naming the
+// lock file.
 #[test]
 fn a_repairs_writer_waits_for_the_lock_another_writer_holds() {
     let dir = TempDir::new("lane-write-repairs-lock");
@@ -196,8 +196,8 @@ fn a_repairs_writer_waits_for_the_lock_another_writer_holds() {
     assert!(no.contains("repairs.lock: "), "{no}");
 }
 
-// lane-72's fix-up r112: a repairs file that cannot be read (a directory in its place), and an amended copy that cannot be
-// written beside it (a directory where the copy goes), are each an error naming the repairs' file.
+// A repairs file that cannot be read (a directory in its place), and an amended copy that cannot be written beside it (a directory
+// where the copy goes), are each an error naming the repairs' file.
 #[test]
 fn an_amend_that_cannot_read_or_write_the_repairs_file_is_an_error_naming_it() {
     let dir = TempDir::new("lane-write-repairs-amend-errors");
@@ -222,8 +222,8 @@ fn an_amend_that_cannot_read_or_write_the_repairs_file_is_an_error_naming_it() {
     assert!(no.contains("repairs.jsonl"), "{no}");
 }
 
-// 489 T05: the repairs' file rewritten whole under its lock - an absent file and an edit that changes nothing write nothing; a
-// change is renamed into place; a file that cannot be read, or a rename that cannot be made, is said with the file's path.
+// The repairs' file rewritten whole under its lock - an absent file and an edit that changes nothing write nothing; a change is
+// renamed into place; a file that cannot be read, or a rename that cannot be made, is said with the file's path.
 #[test]
 fn the_repairs_file_is_edited_whole_under_its_lock() {
     let dir = TempDir::new("lane-write-repairs-edited");

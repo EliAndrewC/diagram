@@ -1,8 +1,6 @@
-// A TASK WHOSE BUILD HALF IS HANDED IN WAITS ON ITS CLOSING HALF (494 T81): the session briefs that, or queues its line. An
-// unlisted task was passed over for its hand-in's ref alone ([`super::Ground::uncarried`]), so when 494 T49's ref was lost
-// (2026-12-19) the runner briefed its build half a second time, 80 s after the first handed in. The pool's log is read here,
-// whatever the refs say.
-// GUARD_EDIT_OK: feature 494 T81 - adding an operation, the ranking passing over a task whose build half is handed in
+// A TASK WHOSE BUILD HALF IS HANDED IN WAITS ON ITS CLOSING HALF: the session briefs that, or queues its line. The pool's log is
+// read here, whatever the refs say: passed over for its hand-in's ref alone ([`super::Ground::uncarried`]), a task whose ref is
+// lost would have its build half briefed a second time.
 
 use std::collections::BTreeMap;
 

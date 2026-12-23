@@ -71,7 +71,7 @@ fn an_unclosed_literal_runs_to_the_end() {
     assert_eq!(code_text("\"\\"), "\"\\");
 }
 
-// A private body goes; a body another crate can reach stays (T113).
+// A private body goes; a body another crate can reach stays.
 #[test]
 fn an_interface_keeps_what_another_crate_can_see() {
     let text = "/// doc\npub fn f(x: u8) -> u8 {\n    x + 1 // why\n}\nstruct S { f: fn(u8) -> u8 }\npub const fn c() -> u8 { 1 }\npub async fn a() { b() }\npub fn i() -> impl Copy { 1 }\nfn m() { impl S {} }\nfn n() { macro_rules! q { () => {} } }\nmacro_rules! r { () => { fn g() { 2 } } }\ntrait T { fn d(); fn e() { 3 } }\nconst K: &str = \"fn z() { }\";\nlet q = '{';\n";
@@ -95,7 +95,7 @@ fn an_interface_keeps_what_another_crate_can_see() {
     );
 }
 
-// A text the lexer cannot read to its end keeps all its code (T113).
+// A text the lexer cannot read to its end keeps all its code.
 #[test]
 fn an_unclosed_text_keeps_its_code() {
     for text in [
@@ -108,8 +108,8 @@ fn an_unclosed_text_keeps_its_code() {
     }
 }
 
-// The module files a file loads, tagged (feature 464 T65): a test module's, a plain one's, a `#[path]` one's, beside a root or
-// under the file's own name; nothing for one inside an inline module, one a `cfg_attr` stands on, or a word in a comment or a string.
+// The module files a file loads, tagged: a test module's, a plain one's, a `#[path]` one's, beside a root or under the file's own name;
+// nothing for one inside an inline module, one a `cfg_attr` stands on, or a word in a comment or a string.
 #[test]
 fn a_file_s_module_declarations_are_read_and_tagged() {
     let text = "//! mod in_doc;\n#![allow(dead_code)]\n// mod commented;\n/* mod blocked; */\nconst S: &str = \"mod quoted;\";\nconst C: char = '{';\nlet r#type = 1;\npub(crate) mod plain;\n#[cfg(test)]\nmod tests;\n#[cfg( test )]\n#[path = \"../x_tests.rs\"]\nmod pathed;\n#[path = \"y.rs\"]\nmod other;\n#[cfg_attr(test, path = \"z.rs\")]\nmod ambiguous;\n#[cfg(test)]\nmod inline {\n    mod nested;\n}\n#[cfg(test)]\nfn f() {}\nmod after;\n";

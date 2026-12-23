@@ -83,7 +83,8 @@ pub fn rewind(cmd: &str, standing: &str) -> Option<Rewind> {
             return None;
         }
         let (sub, c) = git_sub(&words)?;
-        let args = &words[sub + 1..];
+        // a git with no subcommand (`git --version`) has none, and nothing past it
+        let args = words.get(sub + 1..).unwrap_or_default();
         let m = match words.get(sub) {
             Some(&"update-ref") => updated(args, cmd, written(&words, feeder.as_deref()))?,
             Some(&"branch") => branched(args)?,

@@ -1,5 +1,5 @@
-// THE MAP WORK SWITCHED OFF (477 T697): while the clone's record reads `map-work` `off`, a map-only change runs no map build or test -
-// `rust/mode_a` and `rust/phases` are left out of a run's crates, said by a line naming the switch - and `on` restores them.
+// The map work switched off: while the clone's record reads `map-work` `off`, a map-only change runs no map build or test. `rust/mode_a`
+// and `rust/phases` are left out of a run's crates, a line naming the switch says so, and `on` restores them.
 
 use std::path::Path;
 

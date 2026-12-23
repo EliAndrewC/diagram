@@ -14,7 +14,7 @@ set -uo pipefail
 unset CARGO_INCREMENTAL
 # and an area's verb is its program's (499 T38): `make hooks-test` exports L7R_GATE_FRESH_ALL, which hands every verb to the run's fresh
 # l7r-gate, so the neighbor case's `plan` named l7r-gate under hooks-test and l7r-gate-rest alone (snapshot check-3475, repair r680)
-unset L7R_GATE_FRESH_ALL
+unset L7R_GATE_FRESH_ALL L7R_GATE_STALE_OK
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STAMP="$HERE/../../scripts/gates/l7r-gate.sh"  # the Rust gate (a .py file's id its blob id since 449 T247 deleted codeid.py)
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT

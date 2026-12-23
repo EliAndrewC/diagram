@@ -1,5 +1,4 @@
-// The unfiled Stop rule (494 T51), on a coordinator's tree of the develop branch layout whose `staging` lacks its filings.
-// GUARD_EDIT_OK: feature 494 T51 - the unfiled Stop rule's tests
+// The unfiled Stop rule, on a coordinator's tree of the develop branch layout whose `staging` lacks its filings.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -200,8 +199,8 @@ fn another_tree_or_base_is_not_judged() {
     assert!(!got.contains("main's own"), "{got}");
 }
 
-// An agent that commits in the tree passes what its own work writes - its feature's directory, the review ledger, a tier-cycle's or
-// verdict-apply's decision records - and nothing beside it.
+// An agent that commits in the tree passes what its own work writes - its feature's directory, the records under `docs/records/`, a
+// verdict-apply's decision directories - and nothing beside it.
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn a_running_agent_passes_its_own_work_alone() {
@@ -227,7 +226,7 @@ fn a_running_agent_passes_its_own_work_alone() {
         let got = stop(&d, "Done.", tasks);
         assert!(got.contains("494 T02: its line"), "{tasks}: {got}");
     }
-    // its feature's directory named, and its files standing, in the new layout (498 T05)
+    // its feature's directory named, and its files standing, where open features stand, under `specs/open/features/`
     let new = of(
         "a6",
         "spec-cycle",
@@ -269,9 +268,8 @@ fn on_staging(main: &Path, rel: &str, text: &str, subject: &str) {
     git(main, &["commit", "-q", "-m", subject]);
 }
 
-// 499 T82, the 2026-12-21 case: `make file-staged` replayed the tree's box onto a `staging` that took another box beside it, so the
-// copy's context lines and git's patch id differ - the box is filed by content. A line the commit took out that `staging` still
-// holds is not filed.
+// `make file-staged` replays the tree's box onto a `staging` that took another box beside it, so the copy's context lines and git's
+// patch id differ - the box is filed by content. A line the commit took out that `staging` still holds is not filed.
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn a_commit_replayed_beside_another_box_is_filed_by_content() {
@@ -314,8 +312,8 @@ fn a_commit_replayed_beside_another_box_is_filed_by_content() {
     assert_eq!(idle(&d), "");
 }
 
-// 499 T82: a tree whose commits `staging` holds but which its filing could not move, uncommitted files of its own in the way, is held
-// naming them and the filing that takes them; with nothing in the way, or a held filing's place kept, it passes.
+// A tree whose commits `staging` holds but which its filing could not move, uncommitted files of its own in the way, is held naming
+// them and the filing that takes them; with nothing in the way, or a held filing's place kept, it passes.
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn a_tree_left_behind_names_the_files_that_hold_it_and_their_filing() {

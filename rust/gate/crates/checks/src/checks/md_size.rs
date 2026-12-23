@@ -1,13 +1,14 @@
-// The size bar on every tracked .md (feature 484 T02; spec FR-009, US4 scenarios 1, 3 and 4; plan D5): no .md a change touches
-// grows past what a session or the GM can read. Armed by 484 T08, which recorded the baseline (619 rows, every tracked .md over
-// the bar at its base): `make quick` judges the .md a change touches, `make static` (`--all`) every tracked .md. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
+// The size bar on every tracked .md: none grows past what a session or the GM can read. `make quick` judges the .md a change touches,
+// `make static` (`--all`) every tracked .md. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 //
-// THE FOUR RULES, on each .md the change adds or edits (a removed one is not judged): a file on neither list may not cross the bar;
-// a file in [`BASELINE`] may not grow past its row's bytes and may shrink and regrow to them; a file [`ROLLING`] declares whose
-// tool does not roll over yet (`rolls` false) follows those two, its message naming its roll-over `task`; each file of a series
-// whose tool rolls over (`rolls` true) is held within the bar, but for a merge's overflow ([`MERGED`], 484 T40). A file moved by `git mv` keeps its row, the row's path changed in
-// the same change. The baseline only shrinks against the change's base, as `docs/settings/process-citation-baseline.jsonl` does.
-// `--report` lists every tracked .md over the bar, judging nothing.
+// THE FOUR RULES, on each .md judged (a removed one is not): a file on neither list may not cross the bar; a file in [`BASELINE`], which
+// holds those that were over the bar when the check began, may not grow past its row's bytes, and may shrink and regrow to them; a file
+// [`ROLLING`] declares whose tool does not roll over yet (`rolls` false) follows those two, its message naming its roll-over `task`; each
+// file of a series whose tool rolls over (`rolls` true) is held within the bar, but for its baseline row and a merge's overflow
+// ([`MERGED`]). A feature's open `plan.md` and `tasks.md` are not judged ([`open_file`]).
+//
+// A file moved by `git mv` keeps its row, the row's path changed in the same change. The baseline only shrinks against the change's base,
+// as `docs/settings/process-citation-baseline.jsonl` does. `--report` lists every tracked .md over the bar, judging nothing.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -19,22 +20,22 @@ use super::rust_tooling::fnmatches;
 use super::{git_text, git_z, Outcome};
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-md-size";
-// The GM's bar, 20,000 bytes (`l7r_gate_tree::checks::MD_SIZE_CAP`, moved there by 499 T91 so the decision quiz reads it too).
+// The bar, shared with the decision quiz, whose parts are held to it. The tools that roll a file over read the same number as `MD_BOUND`
+// (`rust/guard/shared/records/src/features/archive.rs`).
 use super::MD_SIZE_CAP as CAP;
-// One row `{"file","bytes"}` per .md over the bar when the check arms (484 T08 records it); beside its twin [`ROLLING`] in
-// `docs/settings/`, where 484 T03 put `dev/`'s settings (484 T04).
+// One row `{"file","bytes"}` per .md that was over the bar when the check began.
 pub(super) use l7r_records::features::archive::size_row::BASELINE;
 // One row `{"file","rolls","task"}` per file or series a tool appends to, `file` a path or a glob (`*` crosses `/`).
 pub(super) const ROLLING: &str = "docs/settings/md-rolling.jsonl";
-// What a file of a rolling series whose tool rolls over may reach once, where its base copy was within the bar (484 T40): two
-// sides each appending within the bar to one part merge by row (the carry's `ledger::merged`, the pulls' `--merge-union` driver,
-// `scripts/take-tip.sh`) into a part over it - the series' last part, or one the other side already rolled past - and the next
-// append rolls over. Each side's copy within the bar, their merge holds at most both: twice the bar. A part already over the bar
-// at the base is grown no more, so a tool that stopped rolling is still refused on its second change. A part the base lacks is one
-// both sides may have appended to since it was born, so it is read as within the bar there (500 T45: 2026-12-48.md, 20,561 bytes at
-// merge 8bf8939a3d and absent on origin/main, was red in every tree judged against main until the next promotion). Since 500 T97 the
-// carry's merges and the filing onto `staging` roll such a part over themselves (`carry/ledger.rs`, `rolled`), so what is let through
-// is a pull's merge in a clone, whose driver writes one path alone, until its next filing.
+// What a file of a rolling series whose tool rolls over may reach once, where its base copy was within the bar. Two sides that each append
+// within the bar to one part are merged by row (the carry's `ledger::merged`, the `--merge-union` driver of `scripts/sync-with-main.sh`,
+// `scripts/take-tip.sh`) into a part that may be over it, and the next append rolls over. With each side's copy within the bar, their
+// merge holds at most both: twice the bar. A part already over the bar at the base gets no such allowance: a change that touches it must
+// bring it within the bar or its baseline row, so a tool that stopped rolling is refused on its second change. A part the base lacks is one
+// both sides may have appended to since it was born, so it is read as within the bar there. The carry's merges and the filing onto
+// `staging` roll a review-ledger part over themselves (`rust/gate/crates/land_carry/src/carry/ledger.rs`, `rolled`); a pull's merge in a
+// clone does not, since its driver writes one path alone. The check cannot tell a merge from an append, so an append up to this size passes
+// once too.
 // PROCESS: GUESS
 const MERGED: usize = 2 * CAP;
 const USAGE: &str = "usage: l7r-gate check md-size [--report | --all] [--base <rev>]\n";
@@ -140,9 +141,8 @@ fn size(root: &Path, rel: &str) -> usize {
     std::fs::metadata(root.join(rel)).map_or(0, |m| usize::try_from(m.len()).unwrap_or(usize::MAX))
 }
 
-// How to split `file`: a feature's request.md by `make request-split` (477 T294), whole dated sections into parts, the GM's
-// words never cut; a process ident's history.md rolled over into its `history/` parts (477 T695, `process_idents/history.rs`);
-// any other by `other`.
+// How to split `file`: a feature's request.md by `make request-split`, whole dated sections into parts, the GM's words never cut; a
+// process ident's history.md rolled over into its `history/` parts; any other by `other`.
 fn split(file: &str, other: &str) -> String {
     if let Some(ident) = file
         .strip_prefix("docs/process/")
@@ -151,7 +151,7 @@ fn split(file: &str, other: &str) -> String {
     {
         return format!("roll it over: move its oldest entries whole, each `## ` heading with its bullets, into docs/process/{ident}/history/<nn>.md, the next number from 01 - every reader of the history reads those parts before history.md");
     }
-    // a feature's request, in either layout (498 T04)
+    // a feature's request, wherever the feature's directory stands
     let feature = l7r_records::features::lookup::read(file)
         .filter(|r| r.file == "request.md")
         .map(|r| r.unit.name());
@@ -161,11 +161,11 @@ fn split(file: &str, other: &str) -> String {
     }
 }
 
-// How a feature's plan part rolls over by hand (477 T238, T521): `make plan-split`, its newest sections moved whole into a part listed
-// after it; "" for any other file. The open plan.md itself is its writer's to roll (477 T588, [`open_file`]), never judged here.
+// How a part of a feature's plan rolls over by hand: `make plan-split`, its newest sections moved whole into a part listed after it; ""
+// for any other file. The open plan.md is its writer's to roll and is never judged ([`open_file`]).
 fn by_hand(file: &str) -> String {
     let short = |feature: &str| feature.split('-').next().unwrap_or(feature).to_owned();
-    // a part a section was appended to (477 T521): the same roll-over moves its newest sections into a part listed after it
+    // a section can be appended to a part as well as to plan.md, and then the part is what passes the bar
     let read = l7r_records::features::lookup::read(file);
     let part = read.filter(|r| {
         r.file
@@ -178,13 +178,12 @@ fn by_hand(file: &str) -> String {
     }
 }
 
-// THE OPEN FILES THEIR ONE WRITER ROLLS (477 T588): whether `file` is a feature's own `specs/<feature>/plan.md` or `tasks.md`, which
-// `make task-add`, `make tick` and a builder write into alone and only the writer onto `staging` (`make file-staged`, the hand-in's
-// commit) rolls over, after its merge - so a clone's or a builder's copy past the bar is not judged; their parts are. WHY: each side
-// rolled them over itself, into parts named on each side, and 12 of the 27 merge episodes of 2026-12-15 were those parts meeting
-// (477 T577); held to the bar here, a side's own filing would be refused past it.
+// THE OPEN FILES THEIR ONE WRITER ROLLS: whether `file` is a feature's own `specs/<feature>/plan.md` or `tasks.md`. `make task-add`,
+// `make tick` and a builder write into them, and only the writer onto `staging` (`make file-staged`, the hand-in's commit) rolls them over,
+// after its merge. So a copy past the bar is not judged, though their parts are. WHY: if each side rolled them over itself, the numbered
+// parts of the two sides would collide when they merge; and if they were held to the bar here, a side's own filing would be refused.
 fn open_file(file: &str) -> bool {
-    // in either layout (498 T04)
+    // wherever the feature's directory stands
     l7r_records::features::lookup::read(file).is_some_and(|r| {
         matches!(r.unit, l7r_records::features::lookup::Unit::Feature(_))
             && (r.file == "plan.md" || r.file == "tasks.md")
@@ -210,9 +209,9 @@ fn judge(
         .find(|r| r.file == file || fnmatches(file, &r.file))
     {
         if r.rolls {
-            // a merge's overflow, let through once ([`MERGED`], 484 T40), a part the base lacks too (500 T45)
+            // a merge's overflow, let through once ([`MERGED`]), for a part the base lacks too
             let merged = was.is_none_or(|w| w <= CAP) && n <= MERGED;
-            // a part already over the bar when the check armed holds to its baseline row, as any baseline file does (484 T08)
+            // a part already over the bar when the check began holds to its baseline row, as any baseline file does
             let held = row.is_some_and(|b| n <= b);
             return (n > CAP && !merged && !held).then(|| format!("md-size: {file} is {bytes} bytes, over the {}-byte bar, a file of the rolling series {} whose tool rolls over - start its next file at the bar, as its tool does, and write the rest there{}.\n", with_commas(CAP), r.file, by_hand(file)));
         }
@@ -280,9 +279,9 @@ fn report(root: &Path) -> Outcome {
     Outcome::out(out)
 }
 
-// `l7r-gate check md-size [--report | --all] [--base <rev>]`: the .md a change touched since `--base` (the hand-in's base where
-// one is named, else the merge base with `origin/main`), each held to its rule (`make quick`); or with `--all` every tracked .md,
-// touched or not, held to it (`make static`, 484 T08).
+// `l7r-gate check md-size [--report | --all] [--base <rev>]`: the .md a change touched since `--base` (by default the hand-in's base
+// where one is named, else the merge base with `origin/main`), each held to its rule (`make quick`); or with `--all` every tracked .md,
+// touched or not (`make static`).
 pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     let mut base = None;
     let mut all = false;
@@ -296,8 +295,8 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
                 continue;
             }
             "--base" => match args.get(at + 1) {
-                // `^{commit}` keeps a rev from reading as an option and asks a commit; one that fails is refused, not the
-                // working tree's diff from HEAD with the ratchet skipped (484 T15).
+                // `^{commit}` keeps a rev from being read as an option and asks for a commit. One that fails is refused: an empty base
+                // would diff the working tree from HEAD and skip the check that the baseline only shrinks.
                 Some(b) => {
                     let rev = format!("{b}^{{commit}}");
                     let sha = git_text(root, &["rev-parse", "--verify", "--quiet", &rev]);
@@ -355,7 +354,7 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
             &listed,
             &rolling,
             from.as_deref(),
-            // a moved file's by its old path, so one past the bar there is no part the base lacks
+            // a moved file is asked of the base by its old path, so that one already past the bar is not taken for a part the base lacks
             base_size(
                 root,
                 if base.is_empty() { "HEAD" } else { &base },

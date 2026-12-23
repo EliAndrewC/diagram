@@ -1,6 +1,5 @@
-// `make builder-next`'s lines past the pick: the lane's runners' builders said outside the count (468 T219), and (477 T240) the
-// `SCHED_OK` set-asides kept over an hour, whatever its pick, so one outliving its reason is seen before its bound (477 T193, T197
-// and T206 sat passed over ~12 hours, unnamed while other picks were named) - only those the ranking still sets aside (477 T247).
+// `make builder-next`'s lines past the pick: the builders said outside the count, the run list, and the `SCHED_OK` set-asides kept over
+// an hour, whatever its pick, so that one outliving its reason is seen before its bound; only those the ranking still sets aside.
 
 use l7r_gate_core::ci::fixtures::put;
 
@@ -34,7 +33,7 @@ fn pass(common: &std::path::Path, name: &str, state: &str, line: &str, utc: &str
         .unwrap();
 }
 
-// RED FIRST (477 T240): a pass kept two hours is listed with its age, its line and the command that ends it; one kept a minute is not.
+// A pass kept two hours is listed with its age, its line and the command that ends it; one kept a minute is not.
 // Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn builder_next_lists_the_set_asides_kept_over_an_hour() {
@@ -56,8 +55,8 @@ fn builder_next_lists_the_set_asides_kept_over_an_hour() {
     assert!(!said.contains("9001 T06"), "{said}");
 }
 
-// RED FIRST (477 T247, the tier review of lane-355's finding f419): a pass kept two hours whose pick's state has changed since
-// stands no more - the ranking offers the pick - so it is not listed as set aside beside it; nor is one over work not offered.
+// A pass kept two hours whose pick's state has changed since stands no more, for the ranking offers the pick, so it is not listed as
+// set aside beside it; nor is one over work not offered.
 // Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn builder_next_lists_no_set_aside_whose_pick_has_changed() {
@@ -78,7 +77,7 @@ fn builder_next_lists_no_set_aside_whose_pick_has_changed() {
 // Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn the_lane_s_runners_builders_are_said_outside_the_count() {
-    // 468 T219: a tree the runner's fix-up builder holds is no place of the count's, said apart
+    // a tree the runner's fix-up builder holds is no place of the count's, said apart
     let (_dir, root, e, _tree) = queued("queue-next-runner");
     l7r_lane::tiers::set(
         &root,
@@ -98,7 +97,7 @@ fn the_lane_s_runners_builders_are_said_outside_the_count() {
     let said = run("builder-next", &words(&["9001"]), &root, "", 1).stdout;
     let name = took.stdout.trim().rsplit('/').next().unwrap().to_owned();
     assert!(said.contains(&format!("builder-next: 1 of 1 builders in flight (L7R_BUILDERS) (+1 repairs and fix-ups, outside the count: {name} repair r1), 0 pool tree(s) free\nbuilder-next: at the count - 1 builders' tree(s) held, the count 1")), "{said}");
-    // 497 T09: such a tree that is a light one is said once, among the light
+    // such a tree that is a light one is said once, among the light
     let common = common_of(&root);
     let mut trees = l7r_base::builder_pool::read_all(&common);
     for t in trees.iter_mut().filter(|t| t.tasks == ["T07"]) {
@@ -109,8 +108,8 @@ fn the_lane_s_runners_builders_are_said_outside_the_count() {
     assert!(!line.contains("repairs and fix-ups"), "{line}");
 }
 
-// 477 T247's other reading (lane-357's coverage red, repair r417): a lane repair a `SCHED_OK` set aside two hours ago, its entry
-// reading the same, is passed over by the repairs' offer rather than the ranking - and still listed as set aside.
+// A lane repair a `SCHED_OK` set aside two hours ago, its entry reading the same, is passed over by the repairs' offer and not by the
+// ranking, and is still listed as set aside.
 // Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn builder_next_lists_a_repair_set_aside_over_an_hour() {
@@ -132,8 +131,8 @@ fn builder_next_lists_a_repair_set_aside_over_an_hour() {
     assert!(said.contains(&want), "{said}");
 }
 
-// 477 T344: a run list standing is said by `make builder-next` with what is left of it, the pick its first left; done (every
-// listed task ticked), it is said done and nothing is picked.
+// A run list standing is said by `make builder-next` with what is left of it, the pick its first left; done (every listed task ticked),
+// it is said done and nothing is picked.
 // Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn builder_next_says_the_run_list_left_and_done() {
@@ -160,8 +159,8 @@ fn builder_next_says_the_run_list_left_and_done() {
     assert!(said.contains("builder-next: no pick"), "{said}");
 }
 
-// 477 T419: at `run-dispatch=runner`, while the lane's runner lives, `make builder-next` names no run-list pick that runner briefs
-// itself - it says it passed over, and names it again once no runner lives.
+// At `run-dispatch=runner`, while the lane's runner lives, `make builder-next` names no run-list pick that runner briefs itself: it
+// says it passed over, and names it again once no runner lives.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn builder_next_passes_over_the_run_list_s_pick_the_lane_s_runner_takes() {
@@ -203,7 +202,7 @@ fn builder_next_passes_over_the_run_list_s_pick_the_lane_s_runner_takes() {
 // Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn a_tree_held_idle_is_said_outside_the_count() {
-    // 477 T698: a tree whose run-list builder ended, briefed no more since, is no place of the count's, named with its end
+    // a tree whose run-list builder ended, briefed no more since, is no place of the count's, named with its end
     let (_dir, root, _e, tree) = queued("queue-next-idle");
     let b = tree.display();
     put(&common_of(&root), "l7r-lane/lane.jsonl", &format!("{{\"utc\":\"2026-11-26T12:01:00Z\",\"event\":\"move\",\"move\":\"run-dispatch\",\"task\":\"9001 T01\",\"agent_log\":\"/a/run.log\",\"builder\":\"{b}\"}}\n{{\"utc\":\"2026-11-26T12:30:00Z\",\"event\":\"move\",\"move\":\"run-ended\",\"agent_log\":\"/a/run.log\",\"owes\":true}}\n"));

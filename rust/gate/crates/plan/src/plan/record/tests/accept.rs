@@ -1,7 +1,5 @@
-// RED FIRST (feature 451 T92): the round arbiter's accept on one task's plan round is that task's verdict and no other's. Measured
-// 2026-11-21 (`ask:451-T79-third-plan-round`, plan-review.json's history): `make arbiter-ruled` recorded 28 blocks CLEAR where the
-// question was T79's section alone - T76's and T77's changed blocks among them - and left T79's task verdict BLOCKED, the one the
-// tick, the push and `l7r-gate plan decided` read.
+// The round arbiter's accept on one task's plan round is that task's verdict and no other's: it clears no block outside the task's
+// section, and it does write the task's own verdict, the one the tick, the push and `l7r-gate plan decided` read.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -21,7 +19,7 @@ const BEFORE: &str = "# plan\n\n## Shared\n\nthe shared rule.\n\n## T01 the bath
 // The shared block, T01's and T02's each changed since their CLEAR review.
 const AFTER: &str = "# plan\n\n## Shared\n\nthe shared rule, changed.\n\n## T01 the bath\n\n- one tub, by the door\n\n### T01 Approach (checklist part A)\n\n1. **The goal.** a bath\n\n## T02 the wells\n\n- a well, deeper\n";
 
-// Every block of BEFORE reviewed CLEAR, then AFTER written, T01's section reviewed BLOCKED and `trigger` accepted: T79's history.
+// Every block of BEFORE reviewed CLEAR, then AFTER written, T01's section reviewed BLOCKED and `trigger` accepted.
 fn accepted_on(trigger: &str, review: &str) -> (Held<PathBuf>, Value) {
     let dir = feature(Some(BEFORE), None);
     let all: serde_json::Map<String, Value> = blocks(BEFORE)
@@ -103,7 +101,7 @@ fn an_accepted_task_reads_as_decided_where_its_blocks_cannot_carry_it() {
     // the reviewer's BLOCKED entry is kept beside the accept, never lost
     assert_eq!(entry["accepted_over"]["verdict"], "BLOCKED");
     assert_eq!(entry["accepted_over"]["declared"], "spec-fidelity");
-    // the shared block is still owed, but a tick of T01 asks its own blocks alone (477 T311) and names the shared one unasked
+    // the shared block is still owed, but a tick of T01 asks its own blocks alone and names the shared one unasked
     assert_eq!(owed_for(&dir, &["T01"]), None);
     let unasked = tick_held(&dir, &["T01"], None, true).1;
     assert_eq!(unasked, ["## Shared"], "{unasked:?}");
@@ -142,8 +140,8 @@ fn the_question_names_its_scope_and_an_archived_section_clears_nothing() {
     let got = arbiter_accept(&dir, trigger, None).unwrap();
     assert!(got.blocks.is_empty() && got.tasks.is_empty() && !got.whole);
     assert!(!dir.join("plan-review.json").exists() || read(&dir).get("tasks").is_none());
-    // a task of this feature with no section anywhere is judged by the plan-stage review, as `plan decided` reads it: the whole plan
-    // (T92's ruling, kept by T179)
+    // a task of this feature with no section anywhere is judged by the plan-stage review, as `plan decided` reads it: the whole
+    // plan
     std::fs::write(
         dir.join("tasks.md"),
         "# Tasks\n\n- [ ] T01 a\n- [ ] T02 b\n- [ ] T09 c\n",
@@ -166,9 +164,8 @@ fn the_question_names_its_scope_and_an_archived_section_clears_nothing() {
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_task_this_feature_does_not_hold_clears_nothing() {
-    // RED FIRST (451 T179): `round:spec-fidelity|plan:specs/449-rust-codebase#T377@3`, filed in 451's log, named T377 - no task of 451,
-    // no section in its plan or its plan-done - and its accept recorded 18 of 451's owed blocks CLEAR as the whole plan's (observed
-    // 2026-11-23, 449 T377's builder). A named task outside the feature's tasks.md and tasks-done.md is no question about this plan.
+    // A trigger filed in one feature's log can name a task of another. Such a task, in neither tasks.md nor tasks-done.md, is no
+    // question about this plan: read as the whole plan's, its accept would clear blocks nobody asked about.
     let dir = feature(Some(AFTER), None);
     for trigger in [
         "ask:243-T377-third-round",
@@ -211,9 +208,8 @@ fn a_task_this_feature_does_not_hold_clears_nothing() {
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_task_named_in_lowercase_is_that_task() {
-    // RED FIRST (451 T179, the round arbiter's fix on 449): `ask:449-t383-plan-round3`'s accept read no task in "t383", so it was read
-    // as the whole plan's, marking 39 other tasks' blocks CLEAR and dropping 264 archived rows of 449's plan-review.json (observed
-    // 2026-11-23, restored by hand). A task id is read in either case: "t01" is T01.
+    // A task id is read in either case: "t01" is T01. Read as naming no task, the trigger would be the whole plan's, and its accept
+    // would mark every other task's blocks CLEAR.
     let (dir, got) = accepted_on("ask:243-t01-plan-round3", "plan");
     assert_eq!(got["blocks"], json!(["## T01 the bath"]));
     assert_eq!(got["tasks"], json!(["T01"]));
@@ -295,8 +291,8 @@ fn a_task_only_a_heading_names_is_read_as_its_section_and_a_second_accept_keeps_
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_range_of_tasks_is_every_task_in_it() {
-    // RED FIRST (474 T01, found by 451 T92's builder 2026-11-21): `ask:427-plan-T07-T11` was read as T07 and T11 alone, so its accept
-    // left T08 to T10's sections owed. A range `T<a>-T<b>` names every task from a to b.
+    // A range `T<a>-T<b>` names every task from a to b, not its two ends alone, so an accept on it leaves no section between them
+    // owed.
     assert_eq!(
         super::super::task_ids("427-plan-T07-T11"),
         ["T07", "T08", "T09", "T10", "T11"]

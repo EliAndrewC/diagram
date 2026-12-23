@@ -33,7 +33,7 @@ use l7r_base::names::LANE_LOG;
 // GUARD_EDIT_OK: feature 477 T500 - the event list grows by the carried-past event
 // GUARD_EDIT_OK: feature 486 T12 - adding an operation, the gave-up event of a runner's supervisor past its cap
 // GUARD_EDIT_OK: feature 499 T34 - adding an operation, the whole event of a snapshot batch red in no unit
-pub const EVENTS: [&str; 58] = [
+pub const EVENTS: [&str; 61] = [
     "start",
     "stop",
     "batch",
@@ -126,6 +126,12 @@ pub const EVENTS: [&str; 58] = [
     "rebuild",
     // that build ended (470 T134): `pid`, `tier` as above, `seconds`, `moved` (the runner goes on as the new build), `ok`
     "rebuilt",
+    // GUARD_EDIT_OK: feature 502 T38 - two new operations, a lane step's wait on a lock said with its holder, and that wait's end
+    // a process under a runner waiting on a lock file past two minutes (502 T38, the lane's `lane_batch/src/lock_wait.rs`): `pid` (the
+    // runner's), `tier` as above, `lock`, `holder` (its pid; null where none was found), `who` (its command line), `seconds`
+    "lock-wait",
+    // that wait over (502 T38): `pid`, `tier`, `lock`, `seconds` in all
+    "lock-waited",
     // GUARD_EDIT_OK: feature 477 T146 - a new operation, one change of an open batch asked ejected by hand on the arbiter's ruling
     // one change of an open snapshot batch asked ejected on the round arbiter's ruling (477 T146, the lane's `lane_batch/src/eject_ask.rs`, `make
     // lane-eject`): `batch`, `change`, `reason`, `ruling`, `units` - the runner ejects it by a revert before its next run
@@ -194,6 +200,10 @@ pub const EVENTS: [&str; 58] = [
     // (499 T04, the lane's `lane_tier/src/snapshot/red.rs`, `charge`): `id`, `snapshot`, `change`, `units`, `k` (the prefix's length),
     // `attempt` - the change is not ejected for those units, which are bisected for, or owed as develop's red where `develop` shows them
     "spared",
+    // GUARD_EDIT_OK: feature 516 T52 - a new operation, the change a failing test placed on several turns red at
+    // a failing test the correctness tier's record placed on several changes, its crate run again at one of them (516 T52, the lane's
+    // `lane_tier/src/snapshot/red/contested.rs`): `id`, `snapshot`, `change`, `k`, `crate`, `units`, `code`, `red`, `minutes`, `attempt`
+    "contested",
     // GUARD_EDIT_OK: feature 501 T03 - a new operation, a correctness tier snapshot's red run once more after a stray prefix
     // a correctness tier snapshot's red checks run once more after its bisection met a prefix red on another case of the snapshot's
     // hook suite (501 T03, the lane's `lane_tier/src/snapshot/red/stray.rs`): `id`, `snapshot`, `k`, `suite`, `first`, `prefix` (the

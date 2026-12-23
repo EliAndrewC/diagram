@@ -1,5 +1,5 @@
-// Which retained check a change starts (`ask:449-T065-scope`, from `checks.rs`, split out by T92 so the cohort asks it without the
-// checks): a check gated on its delta never starts on a change that holds none of what it reads ([`needs`]).
+// Which of the push's checks a change starts: a check is not run on a change that holds none of what it reads ([`needs`]). This is
+// apart from the checks themselves so that the cohort can ask it without building on them.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -11,11 +11,11 @@ use l7r_records::features::splitlines;
 pub use l7r_gate_core::checks::*;
 
 // PROCESS: GUESS
-// The GM's bar (484 request.md, "The size bar": "Something like 20 KB?"), read as 20,000 bytes as the research record's page bar is.
-// `check md-size`'s bar, which the decision quiz splits its parts within (moved here from `md_size.rs` by 499 T91, so both crates read it).
+// The most bytes a tracked document may have (`check md-size`); the decision quiz splits its parts to stay within it. The bar was set
+// as something like 20 KB, and is read as 20,000 bytes, as the research record's bar for a page is.
 pub const MD_SIZE_CAP: usize = 20_000;
 
-// What a check answered (moved here from `l7r_gate_checks`'s `checks.rs` by 499 T91: the text checks and the process checks both answer one).
+// What a check answers, a text check and a process check alike.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Outcome {
     pub stdout: String,
@@ -116,9 +116,9 @@ pub fn frontmatter(text: &str) -> Option<BTreeMap<String, String>> {
     )
 }
 
-// Does `check`, one of the four named here, read this path? `partial-citations` (T80) and `entry-headings` (T149) are Rust; the other
-// two, `duplicate-defs` and `function-cap`, read Python, of which none is left. Each set is that check's own, from its source and what it
-// imports. An unknown name reads everything: it runs.
+// Does `check`, one of the four named here, read this path? Each set is taken from that check's source and what it imports. The checks
+// `duplicate-defs` and `function-cap` read the project's Python, of which none is left, and nothing asks for them outside the tests. An
+// unknown name reads everything, so it runs.
 fn reads(check: &str, path: &str) -> bool {
     let python = has_ext(path, "py");
     let under = |trees: &[&str]| trees.iter().any(|t| path.starts_with(t));
@@ -149,8 +149,7 @@ fn reads(check: &str, path: &str) -> bool {
                 ]
                 .contains(&path)
         }
-        // a class's `Entry:` is parsed from its modal text, the registry's kinds from the Rust table and the sibling table (feature 449
-        // T149 ported it from `check-entry-headings.py`, which read the Python registry and so any Python module under `interactive/`)
+        // a class's `Entry:` is parsed from its modal text, the registry's kinds from the Rust table and the sibling table
         "entry-headings" => under(&[
             "research/questions/",
             "l7r/diagram/interactive/assets/",
@@ -167,7 +166,7 @@ pub fn needs_run(check: &str, root: &Path) -> bool {
 }
 
 // Does this change hold a file `check` reads? Exit 0 to run it, and when there is no base to compare with. At a hand-in the base is
-// the one it names (`l7r_gate_core::delta_base`, 461 T37), so the work applied on it starts a row, not every staged batch.
+// the one it names (`l7r_gate_core::delta_base`), so that only the work applied on it starts a check, not every batch staged before.
 #[must_use]
 pub fn needs(check: &str, root: &Path) -> i32 {
     let base = l7r_gate_core::delta_base::of(root);

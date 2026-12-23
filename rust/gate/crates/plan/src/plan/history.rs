@@ -1,22 +1,21 @@
-// The earlier texts of a plan's blocks (feature 449 T066): the digests a verdict was written at, kept in the clone's git directory
-// (feature 405 T102, `plan_seen.py`), and plan.md's versions read from git newest first, in chunks, only as far back as a question
-// needs (D63). Where nothing can be read it knows nothing, and a block's earlier text found nowhere is no typo: the conservative side.
+// The earlier texts of a plan's blocks, found by digest: the texts a verdict was written at, kept in the clone's git directory, and
+// plan.md's versions read from git newest first, in chunks, only as far back as a question needs. Where nothing can be read it knows
+// nothing, and a block whose earlier text is found nowhere is never taken for a typo's mend: that errs on the side of a review.
 //
-// A VERSION IS THE WHOLE PLAN AT ITS COMMIT (477 T331): a plan rolled over into `plan/` parts (477 T238) is read with each part it
-// lists at that commit (`plan_parts::full_with`), and the versions are the commits that changed plan.md or a part - so a section
-// edited in its part has its earlier texts, where reading plan.md's commits alone found none.
+// A VERSION IS THE WHOLE PLAN AT ITS COMMIT: a plan rolled over into `plan/` parts is read with each part it lists at that commit
+// (`plan_parts::full_with`), and the versions are the commits that changed plan.md or a part. From plan.md's commits alone, a section
+// edited in its part would have no earlier text.
 //
-// EACH VERSION IS FETCHED AND PARSED ONCE A PROCESS (451 T457): a version, a commit's plan.md, never changes, so its blocks and task
-// sections are indexed by digest the first time any History reads it, kept for the thread's life and shared by every History and
-// question after. WHY: a landing's first pass asked 69 questions a task, each over a fresh History, and each question parsed every
-// version it walked again - a block whose earlier text is found nowhere walks all of them - so one task cost 16,773 parses of a 1 MB
-// plan.md with 477 versions (63 s), and a batch of 35 tasks 34 minutes, growing with every commit. A History's own list of versions
-// is never shared: the landing commits between its questions, and its callers read at different references.
+// EACH VERSION IS FETCHED AND PARSED ONCE A THREAD: a commit's plan never changes, so its blocks and task sections are indexed by digest
+// the first time any History reads it, and every History and question after shares them. A landing asks many questions a task, each
+// over a fresh History, and a block whose earlier text is found nowhere walks every version, so parsing them anew each time takes
+// minutes and grows with every commit. The list of versions is shared only between Histories whose reference names the same commit:
+// the landing commits between its questions, and its callers read at different references.
 //
-// AND EACH VERSION'S DIGESTS ARE KEPT ON DISK FOR EVERY PROCESS AFTER (451 T465, `history/index.rs`): a walk over a commit the
-// index covers is a lookup, and only the version a question returns is fetched for its text, so a process reads from git only
-// the versions committed since the index last caught up, and those answers. WHY: after T457 the one indexing pass still cost
-// about 5 s in each process that asked - a landing's tick checks, `plan push`, the push table's plan row.
+// EACH VERSION'S DIGESTS ARE KEPT ON DISK for the processes after (`history/index.rs`): a walk over a commit the index covers is a lookup,
+// and only the version a question returns is fetched for its text, where no earlier process kept that. So a process reads from git one
+// version to check the index by (the canary, [`History::load`]), the versions committed since the index last caught up, and the answers not
+// yet kept.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -34,10 +33,10 @@ use l7r_records::features::archive::plan_parts;
 mod index;
 
 const DIR: &str = "plan-seen";
-// Versions of plan.md read per `cat-file --batch` while a block's earlier text is sought (D63).
+// Versions of plan.md read per `cat-file --batch` while a block's earlier text is sought.
 const CHUNK: usize = 25;
-// The wall-clock limit of one `cat-file --batch`, past which it is killed and the gate fails red naming it (477 T530); a knob,
-// UNRESEARCHED, 60 times the ~5 s indexing pass (451 T465).
+// The wall-clock limit of one `cat-file --batch`, past which it is killed and the gate fails red naming it; a knob, UNRESEARCHED,
+// 60 times the about 5 s that reading and indexing every version of a long plan takes.
 // PROCESS: GUESS
 const LIMIT: Duration = Duration::from_secs(300);
 
@@ -77,7 +76,7 @@ fn recall(store: Option<PathBuf>, sha: &str) -> Option<String> {
 struct Version {
     blocks: HashMap<Rc<str>, (Rc<str>, Rc<str>)>,
     sections: HashMap<Rc<str>, (Rc<str>, Rc<str>)>,
-    // Whether it was read whole from git (451 T465): only such a version is kept in the index on disk.
+    // Whether it was read whole from git: only such a version is kept in the index on disk.
     whole: bool,
 }
 
@@ -121,8 +120,8 @@ thread_local! {
     static LISTS: RefCell<HashMap<(PathBuf, String), Listed>> = RefCell::new(HashMap::new());
     // Each distinct string once: a key, digest, block or section unchanged across versions is held by all of them.
     static TEXTS: RefCell<std::collections::HashSet<Rc<str>>> = RefCell::new(std::collections::HashSet::new());
-    // The digest index of each plan path, by its file (451 T465): read from disk once a thread, and again where a walk meets a
-    // commit it does not cover.
+    // The digest index of each plan path, by its file: read from disk once a thread, and again where a walk meets a commit it does
+    // not cover.
     static INDEXES: RefCell<HashMap<PathBuf, Shared>> = RefCell::new(HashMap::new());
 }
 
@@ -166,8 +165,8 @@ pub(super) struct History {
     index: RefCell<Option<(Option<PathBuf>, Shared)>>,
     // Whether this History has read the file again since it met a commit the index did not cover.
     reread: std::cell::Cell<bool>,
-    // Its common git directory, looked up once (462 T543: `make plan-delta F=451` started a `git rev-parse` for each kept text it
-    // sought, 413 a call, about 2 s of its 2.4 s on a copy).
+    // Its common git directory, looked up once: each kept text sought asks for it, and a `git rev-parse` for each would be hundreds of
+    // processes a call, most of `make plan-delta`'s time.
     git_dir: std::cell::OnceCell<Option<PathBuf>>,
 }
 
@@ -213,9 +212,9 @@ impl History {
             .into_owned()
     }
 
-    // The versions at the reference's commit: listed once a thread for each commit the reference names when asked (`git log` over
-    // the path walks the whole repository's history, 0.3 s at 19,603 commits, measured 2026-11-27, and the first pass made 70
-    // Histories), so a commit made between two Histories gives the second its own list.
+    // The versions at the reference's commit, listed once a thread for each commit the reference names when asked: `git log` over the
+    // path walks the whole repository's history, and a landing makes many Histories. Keyed by the commit, so that a commit made
+    // between two Histories gives the second its own list.
     fn load_revisions(&self) {
         if self.revisions.borrow().is_some() {
             return;
@@ -246,7 +245,7 @@ impl History {
         if rel.is_empty() {
             rel = self.git(&["rev-parse", "--show-prefix"]).trim().to_owned() + &name;
         }
-        // a commit that changed only a rolled-over part is a version of the plan too (477 T331)
+        // a commit that changed only a rolled-over part is a version of the plan too
         let revs = self.git(&[
             "log",
             "--format=%H",
@@ -276,9 +275,9 @@ impl History {
         self.index.borrow().clone().unwrap_or_default()
     }
 
-    // The index on disk at `file`, kept only where one commit it covers, parsed now, has the digests it records - the first of
-    // `revs` it covers, else the one it took last (the canary: a parser that digests differently drops the file, never answers
-    // from it; an index that covers nothing is kept).
+    // The index on disk at `file`, kept only where one commit it covers, parsed now, has the digests it records: the first of `revs`
+    // it covers, else the one it took last. This is the canary: where the parser digests differently now, the file is dropped and
+    // never answers. An index that covers nothing is kept.
     fn load(&self, file: &Path, revs: &[String], rel: &str) -> Index {
         let read = index::read(file);
         let probe = revs
@@ -314,7 +313,7 @@ impl History {
                 Some(version) => index
                     .borrow_mut()
                     .add(commit, &remember(rel, commit, version)),
-                // a version that cannot be read is read as empty, as the walk read it, and never kept on disk: it may be a passing failure
+                // one that cannot be read counts as empty here and is never kept on disk, since the failure may be a passing one
                 None => drop(remember(rel, commit, Version::of(""))),
             }
         }
@@ -326,7 +325,7 @@ impl History {
         remember(rel, commit, got.unwrap_or(Version::of("")))
     }
 
-    // The text the first version, newest first, holding `key` (a block's key when `block`, else a task) at the digest `sha` had.
+    // The text of `key` (a block's key when `block`, else a task) in the newest version that holds it at the digest `sha`.
     fn first(&self, block: bool, key: &str, sha: &str) -> Option<String> {
         self.load_revisions();
         let store = self.revisions.borrow().clone()?;
@@ -396,8 +395,8 @@ impl History {
         self.first(true, key, sha)
     }
 
-    // A task section's text at `sha`: kept by its verdict's record (`record::record_task`, 467 T15 - T87's sections were judged
-    // uncommitted, so git never held them and each round's bundle said every block was new), else read from git.
+    // A task section's text at `sha`: kept by its verdict's record (`record::record_task`), else read from git. A section judged while
+    // uncommitted is in no version of git's, and without the kept text its next round's bundle would call every block new.
     pub(super) fn section(&self, task: &str, sha: &str) -> Option<String> {
         if let Some(kept) =
             recall(self.git_dir().map(|d| d.join(DIR)), sha).filter(|k| digest(k.as_bytes()) == sha)
@@ -417,13 +416,13 @@ fn kept_text(file: &Path, commit: &str, block: bool, key: &str, sha: &str) -> Op
     } else {
         digest(text.as_bytes())
     };
-    // a hit is a read: touched, so the texts' prune keeps it (451 T478)
+    // a hit is a read: touched, so the texts' prune keeps it
     (at == sha).then(|| index::touch(&path)).map(|()| text)
 }
 
-// Each of `revs`' version of `rel`, read WHOLE (477 T331: a plan rolled over into `plan/` parts read with each part it lists, at
-// the same commit, `plan_parts::full_with`) by two `cat-file --batch` at most - the plans, then the parts they list - and parsed;
-// None for one that could not be read whole, a listed part missing included.
+// Each of `revs`' version of `rel`, read WHOLE (a plan rolled over into `plan/` parts with each part it lists at the same commit,
+// `plan_parts::full_with`) by two `cat-file --batch` at most - the plans, then the parts they list - and parsed; None for one that
+// could not be read whole, a listed part missing included.
 fn fetch(dir: &Path, revs: &[&str], rel: &str) -> Vec<Option<Version>> {
     let heads = blobs(
         dir,
@@ -498,13 +497,13 @@ thread_local! {
     static COUNTS: std::cell::Cell<(usize, usize)> = const { std::cell::Cell::new((0, 0)) };
 }
 
-// (versions fetched, versions parsed) on this thread, for the tests (451 T457).
+// (versions fetched, versions parsed) on this thread, for the tests.
 #[cfg(test)]
 fn counted() -> (usize, usize) {
     COUNTS.with(std::cell::Cell::get)
 }
 
-// The common git directories looked up on this thread, for the tests (462 T543).
+// The common git directories looked up on this thread, for the tests.
 #[cfg(test)]
 fn git_dirs() -> usize {
     GIT_DIRS.with(std::cell::Cell::get)
@@ -526,9 +525,8 @@ fn batch(dir: &Path, input: &str) -> Option<Vec<u8>> {
     answered(git, input, LIMIT)
 }
 
-// `command`'s standard output, `input` its standard input; none where it could not start. STILL RUNNING AT `limit` IT IS KILLED AND
-// THE GATE FAILS RED, the panic naming the command (477 T530): lane-472's gate sat silent 2h24m, then 1h26m, in `plan push`'s
-// `git cat-file --batch` on 2026-12-14, its snapshot older than T520's deadlock fix; a hang of any cause now ends at the limit.
+// `command`'s standard output, `input` its standard input; none where it could not start. One still running at `limit` is killed and
+// the gate fails red, the panic naming the command: a hang of any cause ends there, where the gate would otherwise sit silent for hours.
 fn answered(mut command: Command, input: &str, limit: Duration) -> Option<Vec<u8>> {
     let spawned = command
         .stdin(Stdio::piped())
@@ -536,8 +534,8 @@ fn answered(mut command: Command, input: &str, limit: Duration) -> Option<Vec<u8
         .stderr(Stdio::null())
         .spawn();
     let mut child = spawned.ok()?;
-    // written on its own thread while the answers are read: written whole first, a batch past the pipe's buffer deadlocked, git
-    // blocked writing its answers and this blocked writing the rest (477 T520, `make plan-delta F=477` stuck 2026-12-14)
+    // written on its own thread while the answers are read: written whole first, a batch past the pipe's buffer deadlocks, git blocked
+    // writing its answers and this blocked writing the rest
     let writer = child.stdin.take().map(|mut pipe| {
         let input = input.to_owned();
         std::thread::spawn(move || {
@@ -557,7 +555,7 @@ fn answered(mut command: Command, input: &str, limit: Duration) -> Option<Vec<u8
             break true;
         }
         if start.elapsed() >= limit {
-            // std's kill(2) of this child alone, its pid its own (468 T190: never a computed pid)
+            // kills this child alone, by the pid std holds for it: a computed pid could reach other processes
             let _ = child.kill();
             break false;
         }

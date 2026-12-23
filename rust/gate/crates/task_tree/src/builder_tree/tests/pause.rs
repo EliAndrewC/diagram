@@ -1,6 +1,6 @@
-// THE HANDOUT PAUSE (463 T117, plan D7): `pause` refuses every new handout, naming the cutover and the unpause, while a tree a task
-// already holds is still handed back; a second pause keeps the first's start; `unpause` ends it, saying the minutes no handout was
-// taken (the drain's cost, D7), and each is a line on the pool's log; an unpause with no pause is a quiet exit 0.
+// The handout pause: `pause` refuses every new handout, naming the cutover and the unpause, while a tree a task already holds is
+// still handed back. A second pause keeps the first's start. `unpause` ends it, saying the minutes no handout was taken, and each
+// is a line on the pool's log; an unpause with no pause is a quiet exit 0.
 
 use super::{common_of, env, layout_world, words};
 use crate::builder_tree::run;

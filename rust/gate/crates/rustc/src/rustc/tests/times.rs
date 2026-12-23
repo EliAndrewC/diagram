@@ -1,4 +1,4 @@
-// `make test-times` (feature 449 T169): each test of a crate timed alone by T99's method, over a fake cargo and a stand-in test binary.
+// `make test-times`: each test of a crate timed alone, over a fake cargo and a stand-in test binary.
 
 use std::collections::BTreeSet;
 
@@ -121,8 +121,8 @@ fn a_build_that_fails_times_nothing_and_no_crate_is_a_usage_error() {
     assert_eq!(named.code, 1);
 }
 
-// On the tmpfs (462 T565), each run wraps and the wrap's own cost is measured, said and taken off: no time goes below zero, and a
-// test well under the bar stays under it.
+// On the tmpfs, each run wraps and the wrap's own cost is measured, said and taken off: no time goes below zero, and a test well under
+// the bar stays under it.
 #[test]
 fn on_the_tmpfs_the_wrap_s_own_cost_is_said_and_taken_off_each_time() {
     let (_root, world) = timed_world();

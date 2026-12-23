@@ -1,9 +1,9 @@
-// What the session's transcript says (`hm_approval.gm_messages`): every message the GM wrote - typed prompts, the messages he sent
-// while the session worked (`queued_command` attachments), and his answers to `AskUserQuestion` - each with its curly quotes made
-// straight and its whitespace collapsed (`norm`).
+// What the session's transcript says: every message the GM wrote - typed prompts, the messages he sent while the session worked
+// (`queued_command` attachments), and his answers to `AskUserQuestion` - each with its curly quotes made straight and its whitespace
+// collapsed ([`norm`]).
 
 pub mod backward;
-pub mod grown; // GUARD_EDIT_OK: 477 T373 - a slow guard: a transcript's facts kept by its growth
+pub mod grown;
 
 use std::collections::HashSet;
 use std::sync::LazyLock;
@@ -19,7 +19,7 @@ static ANSWERED: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap()
 });
 
-// `text` with curly quotes straightened and its whitespace collapsed to single spaces (`norm`).
+// `text` with curly quotes straightened and its whitespace collapsed to single spaces.
 #[must_use]
 pub fn norm(text: &str) -> String {
     let straight: String = text
@@ -48,7 +48,7 @@ fn truthy(v: Option<&Value>) -> bool {
     }
 }
 
-// A `user` record the GM typed, not one the harness or an SDK caller wrote (`_typed`).
+// A `user` record the GM typed, not one the harness or an SDK caller wrote.
 fn typed(rec: &Value) -> bool {
     if ["isMeta", "isSidechain", "isCompactSummary"]
         .iter()
@@ -141,9 +141,8 @@ pub fn gm_messages(text: &str) -> Vec<String> {
     out.iter().map(|m| norm(m)).collect()
 }
 
-// GUARD_EDIT_OK: feature 494 T91 - adding an operation, one record asked whether the GM wrote it
 // Whether the record `rec` holds words of the GM's own: a typed prompt, a message sent while the session worked, or an answer to a
-// question ([`gm_messages`]' three, read of one record with no look back, so any answered question counts as his).
+// question. These are [`gm_messages`]' three, read of one record with no look back, so any answered question counts as his.
 #[must_use]
 pub fn gm_wrote(rec: &Value) -> bool {
     let content = rec.get("message").and_then(|m| m.get("content"));

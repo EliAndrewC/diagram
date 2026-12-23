@@ -18,7 +18,7 @@ unset L7R_GATE_FRESH L7R_GATE_PRINT_FRESH L7R_GATE_TOOLS L7R_GATE_STALE_OK L7R_G
 
 M="$TMP/main"; mkdir -p "$M/scripts/gates" "$M/scripts/hooks/lib" "$M/rust/gate/crates/core" "$M/rust/gate/crates/checks" "$M/rust/gate/crates/lane" "$M/rust/gate/crates/rustc" "$M/rust/guard" "$M/docs/settings" "$M/docs"
 cp "$ROOT/scripts/gates/l7r-gate.sh" "$M/scripts/gates/"
-cp "$ROOT/scripts/hooks/lib/tool-source.sh" "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/build-slot.sh" "$ROOT/scripts/hooks/lib/tool-store.sh" "$M/scripts/hooks/lib/"
+cp "$ROOT/scripts/hooks/lib/"tool-{source,refresh}.sh "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/build-slot.sh" "$ROOT/scripts/hooks/lib/tool-store.sh" "$M/scripts/hooks/lib/"
 : > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; echo v1 > "$M/VERSION"; echo a > "$M/rust/gate/lib.rs"; echo a > "$M/rust/guard/lib.rs"
 echo a > "$M/rust/gate/crates/core/lib.rs"; echo a > "$M/docs/x.md"
 for k in checks lane rustc; do echo a > "$M/rust/gate/crates/$k/lib.rs"; done
@@ -402,7 +402,7 @@ is "an edit of the workspace's lockfile: its own" "own y" "$(lgate rust y)"
 tree; shared_edit
 is "a tree on no task branch (check, lane): its own" "own y" "$(lgate rust y)"
 btree; echo c > "$L/docs/x.md"; git -C "$L" commit -qam docs; shared_edit
-is "a HEAD outside develop: its own" "own y" "$(lgate rust y)"
+is "a HEAD outside develop and staging: its own" "own y" "$(lgate rust y)"
 btree; shared_edit; lgate rust y > /dev/null; git -C "$L" commit -qam shared
 is "the edit committed, after a kept answer: its own" "own y" "$(lgate rust y)"
 develop v31 rust/gate/crates/core/lib.rs v31; refresh; btree "$dev30"; shared_edit
@@ -419,7 +419,7 @@ is "the Phase line: own paths edited" "own paths edited" "$(why rust y)"
 tree; shared_edit
 is "the Phase line: no task branch" "no task branch" "$(why rust y)"
 btree; echo c > "$L/docs/x.md"; git -C "$L" commit -qam docs; shared_edit
-is "the Phase line: HEAD off develop" "HEAD off develop" "$(why rust y)"
+is "the Phase line: HEAD off develop and staging" "HEAD off develop and staging" "$(why rust y)"
 btree; shared_edit
 is "the Phase line: the tree's own build asked" "own build asked" "$(L7R_GATE_OWN_BUILD=1 why rust y)"
 btree; shared_edit
@@ -560,6 +560,36 @@ staging s6 rust/gate/lib.rs s6; tree staging; mkdir -p "$TMP/shim"
 printf '#!/usr/bin/env bash\ncase "$*" in "-C %s diff --quiet"*) for _ in $(seq 100); do [ "$(head -1 "%s/staging/at" 2>/dev/null)" = %s ] && break; sleep 0.1; done ;; esac\nexec %s "$@"\n' \
   "$L" "$TOOLS" "$(git -C "$C" rev-parse staging)" "$(command -v git)" > "$TMP/shim/git"; chmod +x "$TMP/shim/git"
 is "staging's shared build made during the tree's look: run, none its own" "develop s6 l7r-gate x 0" "$(PATH="$TMP/shim:$PATH" lgate x) $(owns)"
+
+# 13. A BUILDER'S TREE AT STAGING, AND THE COMPARE'S PRICE (516 T26). Trees are handed out at staging's tip, which develop lacks: the kept
+# build of that commit, or of one HEAD holds, answers there too - `make decide` stood in line for a compiler in a tree with no edit.
+develop v37 rust/gate/crates/core/lib.rs v37; refresh; staging s7 rust/guard/shared/lib.rs s7; tree staging; lgate x > /dev/null; look
+st7=$(git -C "$C" rev-parse staging)
+btree staging; shared_edit
+is "a builder's tree at staging, a shared-crate edit, make decide: staging's kept build, none its own" "develop s7 l7r-gate plan decide 0" "$(lgate plan decide) $(owns)"
+BASE=staging staging s8 rust/guard/shared/lib.rs s8; printf '%s\nfailed\n' "$(git -C "$C" rev-parse staging)" > "$TOOLS/staging/at"
+btree staging; shared_edit
+is "staging's tip has no kept build, make decide: the one of a commit it holds, none its own" "develop s7 l7r-gate plan decide 0" "$(lgate plan decide) $(owns)"
+btree staging; shared_edit; echo e > "$L/rust/gate/crates/plan/lib.rs"
+is "the same tree, the plan crate edited: its own" "own plan decide" "$(lgate plan decide)"
+# a tree brought to a kept build's sources by an edit not committed is that build's: a file changed, and one removed
+btree "$st7"; git -C "$L" show develop:rust/guard/shared/lib.rs > "$TMP/shared.rs"; cp "$TMP/shared.rs" "$L/rust/guard/shared/lib.rs"
+is "an uncommitted edit back to develop's: develop's build, none its own" "develop v37 l7r-gate x 0" "$(lgate x) $(owns)"
+develop v38 rust/gate/crates/core/extra.rs x; btree; rm "$L/rust/gate/crates/core/extra.rs"
+is "an uncommitted removal back to a kept build's: that build, none its own" "develop v37 l7r-gate x 0" "$(lgate x) $(owns)"
+# one git process reads every kept build's paths: a tree that matches none asks no `git diff` of any
+cat > "$TMP/shim/git" <<EOF
+#!/usr/bin/env bash
+for w in "\$@"; do [ -e "$TOOLS/good.\$w" ] && [[ "\$*" == *"diff --quiet"* ]] && echo "\$w" >> "$TMP/diffs"; done
+exec $(command -v git) "\$@"
+EOF
+btree; echo own > "$L/rust/gate/crates/plan/lib.rs"; rm -f "$TMP/diffs"
+is "a tree no kept build matches: its own" "own plan decide" "$(PATH="$TMP/shim:$PATH" lgate plan decide)"
+# (but the one of the good build, or of HEAD's, for a tree that differs from it in comments alone, 516 T51: two builds, however many are kept)
+is "a tree no kept build matches: no git diff but the good build's and HEAD's" "several yes" \
+  "$([ "$(ls -d "$TOOLS"/good.*/ | wc -l)" -gt 2 ] && echo several) $([ "$(sort -u "$TMP/diffs" 2>/dev/null | wc -l)" -le 2 ] && echo yes || sort "$TMP/diffs" | uniq -c | tr '\n' ' ')"
+btree; printf '%s\n// a word\n' "$(cat "$L/rust/gate/crates/plan/lib.rs")" > "$L/rust/gate/crates/plan/lib.rs"
+is "a tree that edited comments alone: the kept build, none its own" "0" "$(lgate plan decide > /dev/null; owns)"
 
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.6.sh: all passed"
 exit "$FAILED"

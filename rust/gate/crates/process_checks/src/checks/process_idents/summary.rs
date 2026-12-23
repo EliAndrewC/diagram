@@ -1,12 +1,13 @@
-// The summary (feature 483 T02; spec US2, FR-006, SC-004; plan D5, amended by 485 T54): `ident.json`'s optional `summary`, the
-// rule in one line, the first line of a new-layout ident's card. A citation no longer carries it (485 T54, the GM 2026-12-15:
-// "it's the wrong level of detail"): it is the bare `PROCESS: <IDENT>[.<rule>]`, and `make process-rule RULES=` (485 T53,
-// `expand.rs`) prints what it names.
+// The summary: `ident.json`'s optional `summary`, the decision's rule in one line, and the first line of a new-layout ident's card.
 //
-// The field is one line, not empty, at most `LONGEST` characters and holding no `-->`. A citation carrying its ident's summary
-// copied word for word is refused with the bare line and `make process-cite` (`rewrite.rs`), which strips every copy; a new-layout
-// ident's CLAUDE.md opens with the summary alone, its first line with no `#` and no ident (plan D5 as amended 2026-12-09). An ident
-// with no summary passes as before (US2's named exception: the summary is optional until the rollout gives every ident one).
+// The field is one line, not empty, at most `LONGEST` characters and holding no `-->`, which would end the HTML
+// comment of a citation it was copied into. A new-layout ident's CLAUDE.md opens with the summary alone, its first line with no `#`
+// and no ident.
+//
+// A citation does not carry it. A citation is the bare `PROCESS: <IDENT>[.<rule>]`, and `make process-rule RULES=` (`expand.rs`)
+// prints what it names. One with its ident's summary copied word for word is refused with the bare line to write and
+// `make process-cite` (`rewrite.rs`), which strips every copy. An ident with no summary passes here; `format.rs` refuses
+// a new-layout ident that has none.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -17,7 +18,7 @@ use super::cite::Citation;
 use super::ident::Ident;
 use super::place;
 
-// The longest summary (spec FR-006: a GUESS bound on "about 80 characters").
+// The longest summary: a guess at how far "about 80 characters" may stretch.
 // PROCESS: GUESS
 pub(super) const LONGEST: usize = 120;
 // What a summary is, as each refusal of the field says it.
@@ -41,8 +42,7 @@ pub(super) fn field(name: &str, v: &Value, problems: &mut Vec<String>) -> Option
     None
 }
 
-// A new-layout ident's CLAUDE.md opens with its summary alone, a plain line with no `#` and no ident (US5 scenario 3; plan D5 as
-// amended 2026-12-09); an old-layout ident has no card to ask it of.
+// A new-layout ident's CLAUDE.md opens with its summary alone, a plain line with no `#` and no ident.
 pub(super) fn card(name: &str, dir: &Path, summary: &str, problems: &mut Vec<String>) {
     let Ok(text) = std::fs::read_to_string(dir.join("CLAUDE.md")) else {
         return;
@@ -55,8 +55,8 @@ pub(super) fn card(name: &str, dir: &Path, summary: &str, problems: &mut Vec<Str
     }
 }
 
-// The bare line a citation of `written` (an ident, or a rule's `<IDENT>.<rule>`, each as the citation names it) carries, in the
-// comment form `marker` opens (485 T54) - a Rust doc marker (`///`, `//!`) as the one form, `//` (477 T576).
+// The bare line for a citation of `written` (an ident, or a rule's `<IDENT>.<rule>`, each as the citation names it), in the comment
+// form `marker` opens; a Rust doc marker (`///`, `//!`) becomes the one form used here, `//`.
 fn bare(marker: &str, written: &str) -> String {
     let close = if marker == "<!--" { " -->" } else { "" };
     let marker = if marker.starts_with("//") {
@@ -67,9 +67,8 @@ fn bare(marker: &str, written: &str) -> String {
     format!("{marker} PROCESS: {written}{close}")
 }
 
-// A citation is bare, `PROCESS: <IDENT>[.<rule>]` (485 T54, the GM 2026-12-15: "Do we really need the whole thing?"): one
-// carrying its ident's summary word for word after its names is refused with the bare line and `make process-cite`, which strips
-// every copy. Other words after the names (a reason) and a line of several idents pass.
+// A citation is bare, `PROCESS: <IDENT>[.<rule>]`: one carrying its ident's summary word for word after its names is refused with the
+// bare line to write. Other words after the names (a reason) and a line of several idents pass.
 pub(super) fn citations(
     cited: &[Citation],
     idents: &BTreeMap<String, Ident>,

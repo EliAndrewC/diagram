@@ -1,14 +1,11 @@
-// `bytes.decode(name)` for the charsets `quote_verbatim.decode` tries (feature 449 T145): `CPython`'s own strict decoders, read from
-// `codecs.tsv`, which was generated once from `CPython` 3.14.4's codecs (the `html5_entities.tsv` pattern). WHY NOT A CRATE: `encoding_rs`
-// decodes by the WHATWG tables, and measured over every one- and two-byte sequence it differed from `CPython` on 7,441 of them - 1,556
-// `cp932` sequences it refused, 457 `euc_jp`, 258 `gb18030` and 4,884 `big5` sequences `CPython` refuses that it read, and 286 read as
-// other characters (observed 2026-11-16, method: scratchpad `t145/encprobe`) - and a quotation decoded otherwise is judged otherwise.
+// The strict decoders of the charsets [`super::decode`] tries, as `CPython` has them: the tables of all but UTF-8, ASCII and Latin-1 are
+// `codecs.tsv`, generated from `CPython` 3.14.4's own codecs. WHY NOT A CRATE: `encoding_rs` decodes by the WHATWG tables, and over
+// every one- and two-byte sequence it differs from `CPython` on some 7,400, most of them `big5` sequences it reads and `CPython` refuses;
+// a quotation decoded otherwise is judged otherwise.
 //
-// The names: `CPython` lower-cases a name, folds each run of other characters than letters, digits and `.` to one `_`
-// (`encodings.normalize_encoding`), and looks it up among its aliases; held here are the aliases of the codecs below. A page declares a
-// charset outside them nowhere in the archive (3,364 captured pages, observed 2026-11-16: `utf-8`, `utf8`, `shift_jis`, `shift-jis`,
-// `x-sjis`, `windows-31j`, `iso-8859-1`, `euc-jp`, `gb2312`, `windows-1252`, `us-ascii`); such a name is read as one `CPython` cannot find,
-// and the next charset is tried, a difference from the Python only on a page that declares one.
+// The names: as in `CPython`, a name is lower-cased, each run of characters other than letters, digits and `.` is folded to one `_`, and
+// the result is looked up among the aliases. Only the aliases of the codecs held here are known. A page that declares another charset, as
+// none in the archive did when the table was made, has that name passed over and the next charset tried.
 
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -98,7 +95,7 @@ static CODECS: LazyLock<Codecs> = LazyLock::new(|| {
     Codecs { tables, aliases }
 });
 
-// `encodings.normalize_encoding` of a lower-cased name.
+// A charset's name as the aliases are keyed (`CPython`'s `encodings.normalize_encoding`, lower-cased).
 fn normalized(name: &str) -> String {
     let mut out = String::new();
     let mut punct = false;
@@ -129,7 +126,7 @@ pub fn lookup(name: &str) -> Option<&'static str> {
         .copied()
 }
 
-// `raw.decode(name)`, strict: None where `CPython` raises (`LookupError` or `UnicodeDecodeError`).
+// `raw` decoded by the charset `name`: None where the name is not known or a byte does not decode.
 #[must_use]
 pub fn decode(raw: &[u8], name: &str) -> Option<String> {
     match lookup(name)? {

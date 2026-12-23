@@ -1,11 +1,6 @@
-// A `sed -i` SCRIPT OPENING ON A BARE VARIABLE IS REFUSED (500 T17): `sed -i "${n}s/$/ text/" f`, its address a `$n`, `${n}` or
-// `$(...)` that may come back empty - a grep that found no line - is refused, naming `${n:?}`, which stops the command when `n` is
-// empty. An empty address is no address: sed then edits EVERY line of the file.
-//
-// WHY: twice a coordinating session appended one sentence to every line of a tasks.md so - on 2026-12-16 (8dff008b2a, 477's
-// tasks.md, 64 of 64 lines, its archive carrying it into T625's and T626's) and on 2026-12-21 (2bac65082b, 500's, 19 of 19 lines,
-// `n=$(grep -nE "^- \[ \] T09 " ...)` empty for a T09 already ticked), each time read as part of a task's line by its plan review.
-// GUARD_EDIT_OK: 500 T17 - adding a rule, a sed -i script opening on a bare variable address refused
+// A `sed -i` script that opens on a bare variable is refused: in `sed -i "${n}s/$/ text/" f` the address is a `$n`, `${n}` or `$(...)`
+// that may come back empty, as from a grep that found no line. An empty address is no address, so sed edits every line of the file, and
+// the damage reads like ordinary text of each line. The refusal names `${n:?}`, which stops the command when `n` is empty.
 
 use std::sync::LazyLock;
 
@@ -20,7 +15,7 @@ static BARE_OPENING: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-// The refusal; `{}` is the script as written.
+// The refusal; its first `{}` is the script as written.
 const MESSAGE: &str = "BLOCKED: `sed -i` with the script {} opens on a variable: if it is empty the address is gone and sed \
 edits EVERY line. Write `${n:?}` for `$n` or `${n}`, and assign a substitution's result first (`n=$(...)`) so an empty one stops \
 the command.";

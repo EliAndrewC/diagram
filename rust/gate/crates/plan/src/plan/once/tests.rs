@@ -1,5 +1,5 @@
-// RED FIRST (462 T543): `make plan-delta` reads each file once a call - plan.md, the review record, tasks.md, request.md, spec.md,
-// and every archived record, flat or in parts - where it read plan-done.md eleven times a call and plan-review.json twice.
+// `make plan-delta` reads each file once a call - plan.md, the review record, tasks.md, request.md, spec.md, and every archived record,
+// flat or in parts.
 
 use std::path::Path;
 
@@ -103,10 +103,8 @@ fn decided_once(root: &Path) {
     assert!(counted.values().all(|n| *n == 1), "{counted:?}");
 }
 
-// RED FIRST (462 T547): `make decide` reads each file once a call - plan.md, tasks.md, request.md, the review record and the
-// archived tasks, flat or in parts - where `make decide F=451` read the 10 tasks-done parts three times (twice for the deferral
-// rule's boxes, once for the `Built here:` rule), `archive/index.json` three times and plan.md three times (observed 2026-11-28, an
-// `LD_PRELOAD` read counter and a backtrace on each open, on a copy of 451's records).
+// `make decide` reads each file once a call - plan.md, tasks.md, request.md, the review record and the archived tasks, flat or in
+// parts - though several of its rules ask for the same ones.
 #[test]
 fn decide_reads_each_file_once_flat_and_split() {
     let root = repo();

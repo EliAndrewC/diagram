@@ -69,7 +69,7 @@ fn a_pointer_that_resolves_backs_it_and_one_that_does_not_is_named() {
     assert_eq!(out.stderr.lines().count(), 1);
     put(&root, "specs/001-a/request.md", "his words");
     assert_eq!(run(&root, &[]).code, 0);
-    // a split request's part backs it as request.md does (477 T294)
+    // a split request's part backs it as request.md does
     put(
         &root,
         PAGE,
@@ -82,8 +82,7 @@ fn a_pointer_that_resolves_backs_it_and_one_that_does_not_is_named() {
     assert_eq!(run(&root, &[]).code, 0);
 }
 
-// 484 T39: `docs/gm-rulings.md` is split into a head and `docs/gm-rulings/part-N.md`; a part that exists backs it, one that does
-// not is named.
+// `docs/gm-rulings.md` is split into a head and `docs/gm-rulings/part-N.md`: a part that exists backs it, one that does not is named.
 // Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.record_named.
 #[test]
 fn a_part_of_the_split_rulings_file_backs_it() {
@@ -103,7 +102,7 @@ fn a_part_of_the_split_rulings_file_backs_it() {
     assert_eq!(run(&root, &[]).code, 0);
 }
 
-// 451 T265: his verbatim words also stand in a feature's dated rulings file; a file that quotes him second-hand backs nothing.
+// The GM's verbatim words also stand in a feature's dated rulings file; a file that quotes him second-hand backs nothing.
 // Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.record_named.
 // Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.second_hand_refused.
 #[test]
@@ -144,7 +143,7 @@ fn a_dated_rulings_file_backs_it_and_a_second_hand_file_does_not() {
     assert_eq!(run(&root, &[]).code, 0);
 }
 
-// 451 T265: the wording that slipped past the pattern, on a claim line as `docs/guidance/maps/building-programs.md` carried it.
+// "A GM ruling" names a ruling as "the GM's ruling" does, here on a claim line.
 // Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.record_named.
 #[test]
 fn a_gm_ruling_is_read_as_the_gms_ruling_is() {
@@ -255,8 +254,8 @@ fn an_entry_the_merge_base_lacks_is_refused() {
     assert!(gone.lines().count() == 2);
 }
 
-// 461 T37: at a hand-in the baseline is held to the copy at the base it names - an entry a staged batch below that base added is
-// not the work's, and one the work adds, uncommitted on the base, is.
+// At a hand-in the baseline is held to the copy at the base it names: an entry a staged batch below that base added is not the work's, and
+// one the work adds, uncommitted on the base, is.
 // Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.baseline_shrinks.
 #[test]
 fn at_a_hand_in_the_baseline_is_held_to_the_base_it_names() {
@@ -297,8 +296,8 @@ fn a_bad_command_line_and_an_unwritable_baseline_are_told() {
     assert_eq!(run(&root, &["--prune"]).code, 0);
 }
 
-// 474 T08: a procedure doc's prose line is read, not only its CANON claim lines (`docs/guidance/maps/buildings.md` and
-// `docs/guidance/maps/building-programs.md` carried 22 such lines no check read); a line that says no record of his words backs it is not his.
+// A procedure document's prose line is read, not only its CANON claim lines; a line that says no record of the GM's words backs it is not
+// his.
 // Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.record_named.
 // Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.disclaimer_passes.
 #[test]
@@ -340,7 +339,7 @@ fn a_procedure_docs_prose_line_is_read_and_a_disclaimer_is_not_an_attribution() 
     assert_eq!(run(&root, &[]).code, 0);
 }
 
-// 484 T36: a split procedure document's parts are read with its head, each line at its own file and line.
+// A split procedure document's parts are read with its head, each line at its own file and line.
 // Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.record_named.
 #[test]
 fn a_split_procedure_document_s_parts_are_read() {

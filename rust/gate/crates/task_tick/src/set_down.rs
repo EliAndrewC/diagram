@@ -150,7 +150,7 @@ fn unruled(root: &Path, feature: &str) -> Result<Option<String>, String> {
     let d = dir_of(root, feature);
     // the whole open tasks, a rolled-over part's too
     let tasks = if d.join("tasks.md").is_file() {
-        crate::open_tasks::read(&d)?
+        crate::open_tasks::whole(&d)?
     } else {
         String::new()
     };

@@ -1,21 +1,19 @@
-// A TASK FILED AS A FILE OF ITS OWN (498 T06; spec FR-001 to FR-005, plan D1 and D2): `make task-add FORM=file`, a feature's with `F=`
-// (`tasks/F498.T06.md` in its directory), a standalone one without (`specs/open/standalone-tasks/S123.md`). One new file, and no
-// other tracked file changed. The file is `l7r_records::features::task_file`'s, read back by it before it is written, so none is filed
-// malformed.
+// A TASK FILED AS A FILE OF ITS OWN: `make task-add FORM=file`, a feature's with `F=` (`tasks/F498.T06.md` in its directory), a
+// standalone one without (`specs/open/standalone-tasks/S123.md`). It adds one file and changes no other tracked one. The file is written
+// by `l7r_records::features::task_file` and read back by it first, so that none is filed malformed.
 //
-// WHERE EACH THING GOES (plan D1's table). The title's leading tags, which the same rules ask and write as on a line ([`super::marked`]),
-// are fields: `[kind: speed/tooling]` is `kind: speed/tooling`, `[bugfix]` is `bugfix: yes`. `TYPE=`, `WAITS=` (each task by its id,
-// `S118` or `F123.T118`) and `FILES=` are `type`, `waits-on` and `touches`; the research line is `research`. What a line's plan section
-// holds is the text under the header, `{T}` its id. A SECTION= file may open with a header of its own, whose fields are added: one that
-// looks like a misspelling of a field a tool reads is warned of, and filed as written (FR-003).
+// WHERE EACH THING GOES. The title's leading tags, which the same rules ask for as on a line ([`super::marked`]), become fields: `[kind:
+// speed/tooling]` is `kind: speed/tooling`, `[bugfix]` is `bugfix: yes`. `TYPE=`, `WAITS=` (each task by its id, `S118` or `F123.T118`)
+// and `FILES=` are `type`, `waits-on` and `touches`; the research line is `research`. What a line's plan section would hold is the text
+// under the header, with `{T}` for the id. A SECTION= file may open with a header of its own, whose fields are added.
 //
-// THE SAME ROADS AS A LINE'S. The id under the feature's filing lock and in its reservations, so the two forms never give one id;
-// `make quick` over the file; and its end: a held pool tree's file its hand-in takes, a released one's committed and filed onto
-// `staging`, the coordinator's named in [`super::wrote::Wrote`] for the lane to commit. In place of an in-flight mark (468 T36) the
-// tree's lock is held from before the file is written until it is kept or gone, so a hand-in meanwhile waits and never takes it half
-// checked.
+// AS A LINE IS FILED, SO IS A FILE. The id is taken under the feature's filing lock and in its reservations, so the two forms never give
+// one id; `make quick` runs over the file; and its end is a line's: a held pool tree's hand-in takes it, a released tree's is committed
+// and filed onto `staging`, and the coordinator's is named in [`super::wrote::Wrote`] for the lane to commit. It keeps no in-flight
+// mark: the tree's lock is held from before the file is written until it is kept or gone, so a hand-in meanwhile waits and never takes
+// it half checked.
 //
-// Not here: a hold, a place on the run list and a conversion's queue entry, which no tool reads for a task's file yet (T07).
+// It is given no hold, no place on the run list and no conversion's queue entry, since no tool reads those for a task's file yet.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -33,7 +31,7 @@ use crate::insert::PHYSICAL;
 use crate::tick::{repo_root, Env};
 use crate::{raised, reply, Reply};
 
-// The fields a filing writes beside the known ones, a tag of a line each but the last.
+// The fields a filing writes beside the known ones: each is a tag on a line but the last, which is a line's research line.
 const TAGS: [&str; 9] = [
     "kind",
     "bugfix",
@@ -46,7 +44,6 @@ const TAGS: [&str; 9] = [
     "research",
 ];
 
-// The refusal, nothing written, `why` said.
 fn refusal(why: &str) -> Reply {
     reply(
         String::new(),
@@ -69,14 +66,14 @@ pub(super) fn form(words: &[String]) -> Result<Option<Vec<String>>, Reply> {
     }
 }
 
-// Every field a filing writes: what a misspelled one is told from.
+// Every field a filing writes, to tell a misspelled one by.
 fn known() -> Vec<&'static str> {
     [&task_file::KNOWN[..], &TAGS[..]].concat()
 }
 
-// The tags among the brackets `title` opens with, as fields, the title without them, and the warnings (FR-003). A bracket that is no
-// tag's form, or one that would give a field twice, stays the title's: warned of where it looks like a misspelled tag, which would
-// else be lost with nobody told.
+// The tags among the brackets `title` opens with, as fields; the title without them; and the warnings. A bracket that is no tag's form,
+// or one that would give a field twice, stays in the title. It is warned of where it looks like a misspelled tag, which would else be
+// lost with nobody told.
 fn tags(title: &str) -> (Vec<(String, String)>, String, String) {
     let mut fields: Vec<(String, String)> = Vec::new();
     let (mut kept, mut warned) = (String::new(), String::new());
@@ -96,8 +93,8 @@ fn tags(title: &str) -> (Vec<(String, String)>, String, String) {
     (fields, kept + rest, warned)
 }
 
-// Where the task goes and what it is called on the command: its feature's number (none for a standalone one), the directory its lock
-// and its reservations are kept under, and the one its file is written in.
+// Where the task goes: its feature's number (none for a standalone one), the directory its lock and its reservations are kept under, and
+// the one its file is written in.
 struct Home {
     number: Option<String>,
     d: PathBuf,
@@ -124,7 +121,7 @@ impl Home {
     }
 }
 
-// Where a filing under `feature`, none for a standalone one, goes; the refusal where it cannot.
+// Where a filing under `feature`, none for a standalone one, goes, and the path of its SECTION= file; the refusal where it cannot go.
 fn home(
     root: &Path,
     cwd: &Path,
@@ -190,7 +187,7 @@ impl Put for OwnFile<'_> {
         Ok(())
     }
 
-    // The file made, never one that stands written over.
+    // Makes the file, and fails where one already stands rather than write over it.
     fn put_back(&self) -> Result<(), String> {
         std::fs::create_dir_all(&self.home.dir)
             .and_then(|()| std::fs::File::create_new(&self.path))
@@ -211,8 +208,7 @@ impl Put for OwnFile<'_> {
     }
 }
 
-// What a filing says of its task: the title and its tags, whether its research is physical, and the text for under the header (`{T}`
-// its id), which may open with a header of its own.
+// What a filing says of its task; `text` goes under the file's header and may open with a header of its own.
 struct Said<'a> {
     title: String,
     tags: Vec<(String, String)>,
@@ -267,7 +263,8 @@ fn composed(said: &Said, id: &str, env: Env) -> Result<(String, String), String>
     }
 }
 
-// The title a filing's file has: refused where it holds what a file says in a field, or where the command gives what only a line takes.
+// Refuses what only a line takes: a value the command gives for a line in tasks.md, or a `(waits: ...)` in the title, which a file says
+// in a field.
 fn no_line_words(title: &str, env: Env) -> Result<(), Reply> {
     for (name, word) in [
         ("TASK_FOLD_INTO", "FOLD_INTO="),
@@ -285,8 +282,7 @@ fn no_line_words(title: &str, env: Env) -> Result<(), Reply> {
     Ok(())
 }
 
-// `make task-add FORM=file` with `words` left of the command line, `title` on one line, and whether its kind is asked: the filing's
-// reply, or its refusal. What it wrote goes into `wrote`.
+// `make task-add FORM=file`, with the `words` left of the command line and `title` on one line.
 pub(super) fn cli(
     words: &[String],
     cwd: &Path,

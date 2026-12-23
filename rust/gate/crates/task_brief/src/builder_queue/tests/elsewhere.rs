@@ -1,5 +1,4 @@
-// RED FIRST (494 T48): `make queue-add WAITS=494:T40` on 496 T21 was refused "a waits= task is its own feature's", though the queue's
-// format and policy read `<feature>:T<n>` (489 T04), so the session held 496 T21 by `make pool-hold` and its chain with it.
+// `make queue-add WAITS=<feature>:T<n>` takes a wait on another feature's task, as the queue's format and the policy read one.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 

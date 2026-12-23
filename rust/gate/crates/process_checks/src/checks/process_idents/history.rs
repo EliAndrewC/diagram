@@ -1,9 +1,7 @@
-// A process ident's history in parts (477 T695): history.md is held to the md-size bar as any .md is, so once an entry would carry
-// it past, its oldest entries move whole - each `## ` heading with its bullets - into `history/<nn>.md`, numbered from 01, oldest
-// first, history.md keeping the newest. Every reader of the history (the capture rule, `--history-gaps`, the measurement rule,
-// the format check, the process-format bundle and the decision quiz) reads the parts and history.md as one, in that order.
-// WHY: 477 T633's required entry took POOL_TREES_KEPT_BUSY/history.md to 21,606 bytes and its hand-in was refused, while every
-// one of those readers read history.md alone, so no split was accepted.
+// A process ident's history in parts. history.md is held to the size limit of any `.md` file, so once an entry would carry it past,
+// its oldest entries move whole - each `## ` heading with its bullets - into `history/<nn>.md`, numbered from 01, oldest first,
+// and history.md keeps the newest. A reader of the history as it stands takes the parts and history.md as one, in that order, from
+// here: one that read history.md alone would miss the moved entries.
 
 use std::path::Path;
 

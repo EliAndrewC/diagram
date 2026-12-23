@@ -1,4 +1,4 @@
-// 477 T611: the runner's launch record read for a tree - the last launch there whose builder lives, on a stand-in `/proc`.
+// The runner's launch record read for a tree - the last launch there whose builder lives, on a stand-in `/proc`.
 
 use std::path::Path;
 

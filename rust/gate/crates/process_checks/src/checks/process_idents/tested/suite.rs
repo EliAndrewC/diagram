@@ -1,15 +1,15 @@
-// A guard suite's cases, as `tested_behaviors_stated` reads them (490 T98: the `check "<label>" ok` form alone was read, so the
-// conflict suite's 28 cases, the pair suite's and every suite's of an `expect_block` helper were none found, and the rule held them
-// to nothing). The suites count a pass in many words, so the words are read from the suite itself: an ASSERTING HELPER is `ok`, and
-// each function of the suite whose body counts a pass (`pass=$((pass+1))`, a bare `ok`) or hands its own argument to another
-// helper's label (`ok "$1"`). A case is
+// A guard suite's cases, as `tested_behaviors_stated` reads them. The suites count a pass in many words, so those words are read from
+// the suite itself: a suite read only for the usual `check "<label>" ok` form would show few cases or none, and the rule would hold it
+// to nothing. An asserting helper is `ok`, and each function of the suite whose body counts a pass (`pass=$((pass+1))`, a bare `ok`) or
+// hands its own argument on as another helper's label (`ok "$1"`). A case is
 // - a call of a helper, one a line (a `case` line's two arms are one case), by its first argument where that is one quoted string,
 //   else by all its arguments;
 // - a pass counted in place, by the words the line prints for it (`ok <label>`, else `FAIL: <label>`), else by the line;
 // - a line in the form `check "<label>" <outcome>`, its helper the suite's own or a sourced one's.
 // A helper's own body is no case, its callers are; a `case_<nn>` function is a part of the suite, its lines read as any others.
-// A case's words are its section's heading and comments, and under no heading the `#` comment run directly above it (495 T90:
-// 7 of the 88 old-layout decisions' suites have cases under no heading, 175 in all, and a comment put above one was not read).
+//
+// A case's words are its section's heading and comments. Several suites have cases under no heading: such a case's words are the `#`
+// comment lines directly above it.
 
 use std::collections::BTreeSet;
 use std::sync::LazyLock;

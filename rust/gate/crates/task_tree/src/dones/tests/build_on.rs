@@ -1,7 +1,7 @@
-// A done commit not yet carried, asked of the take itself (`build_on.rs`; 451 T398, 461 T09, 470 T85): a handout waiting on its
-// carry with no apply program, building on it with one, refused where that apply does not end verified, the conflict kept for a
-// brief's builder; and what a landing carries. The done commit is made here as a hand-in leaves it - committed in the tree, kept
-// under its done ref, the tree released; `task_brief`'s `builder_done/tests/e2e.rs` hands one in and out again.
+// A done commit not yet carried, asked of the take itself (`build_on.rs`): a handout waiting on its carry with no apply program,
+// building on it with one, refused where that apply does not end verified, the conflict kept for a brief's builder; and what a
+// landing carries. The done commit is made here as a hand-in leaves it: committed in the tree, kept under its done ref, the tree
+// released. `task_brief`'s `builder_done/tests/e2e.rs` hands one in and out again.
 
 use std::path::Path;
 
@@ -30,8 +30,8 @@ fn handed(root: &Path, e: &Env, tree: &Path, task: &str, msg: &str) -> String {
     sha
 }
 
-// A stand-in for the no-commit carry's door (`l7r-gate land --carry --no-commit "" <sha>`, 461 T05), its words for the `Env`: it
-// writes the tree it ran in and its arguments to `apply.sh.args` beside it, then runs `body`.
+// A stand-in for the no-commit carry's door (`l7r-gate land --carry --no-commit "" <sha>`), its words for the `Env`: it writes the
+// tree it ran in and its arguments to `apply.sh.args` beside it, then runs `body`.
 fn applier(dir: &Path, body: &str) -> Vec<String> {
     let at = dir.join("apply.sh");
     write_executable(
@@ -203,8 +203,8 @@ fn the_commits_a_landing_carries_are_its_tasks_uncarried_ones_once_and_oldest_fi
     );
 }
 
-// Catches a brief's handout over its task's own done commit in conflict refused (470 T85: no builder could then be given the tree
-// to resolve it), or a bare take handed it.
+// Catches a brief's handout over its task's own done commit in conflict refused (no builder could then be given the tree to resolve
+// it), or a bare take handed it.
 #[test]
 fn a_brief_s_take_over_its_task_s_own_done_commit_in_conflict_keeps_the_conflict_in_the_tree() {
     let (dir, root, mut e, b1) = held("tree-done-own-conflict", "T01");
@@ -239,7 +239,7 @@ fn a_repair_s_ejected_changes_are_its_work() {
     assert!(crate::dones::build_on::ejected_by(&p, Some("r2")).is_empty());
 }
 
-// Catches a cold tree handed out without its task's done commit, or one whose build on that commit failed kept held (461 T96).
+// Catches a cold tree handed out without its task's done commit, or one whose build on that commit failed kept held.
 #[test]
 fn a_cold_handout_whose_build_on_fails_is_refused_and_its_new_tree_freed() {
     let (dir, root) = layout_world("tree-done-cold-fails");
@@ -276,7 +276,7 @@ fn a_cold_handout_whose_build_on_fails_is_refused_and_its_new_tree_freed() {
 }
 
 // Catches a waiting commit not named while its task holds a tree with a recorded start, or a done read that did not start read as
-// nothing waiting (462 T650), at a bare handout or a build.
+// nothing waiting, at a bare handout or a build.
 #[test]
 fn a_held_task_s_waiting_commit_is_named_and_an_unstarted_read_refuses() {
     let (dir, root, e, b1) = held("tree-done-waits", "T01");
@@ -311,7 +311,7 @@ fn a_held_task_s_waiting_commit_is_named_and_an_unstarted_read_refuses() {
 }
 
 // Catches a kept conflict at the first of two commits that applies the second over unmerged paths, or leaves it unnamed and
-// unlogged (461 T102).
+// unlogged.
 #[test]
 fn a_conflict_kept_at_the_first_commit_names_the_later_one_in_the_rest() {
     let (dir, root, mut e, b1) = held("tree-done-rest", "T01,T02");
@@ -353,7 +353,7 @@ fn a_conflict_kept_at_the_first_commit_names_the_later_one_in_the_rest() {
     assert!(kept.stderr.contains(&later), "{}", kept.stderr);
     let rest = std::fs::read_to_string(crate::dones::rest::path(&b1).unwrap()).unwrap();
     assert_eq!(rest, format!("make carry-stacked COMMIT={second}\n"));
-    // the conflict's cause gone, both apply: the second asked of the door `--stacked`, over the first's staged paths (461 T96)
+    // the conflict's cause gone, both apply: the second asked of the door `--stacked`, over the first's staged paths
     git(&b1, &["reset", "-q", "--hard"]);
     assert_eq!(take(&root, &e, &["release", "T01,T02", "9001"]).code, 0);
     git(&root, &["reset", "-q", "--hard", "HEAD~1"]);

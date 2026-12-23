@@ -1,4 +1,4 @@
-// 467 T23: the guard-file list by name, the one copy the guard and `make builder-done` read.
+// The guard-file list by name, which the guard and `make builder-done` share.
 
 use super::{named, source};
 
@@ -17,11 +17,11 @@ fn a_guard_file_is_named_by_its_path_and_a_suite_or_test_is_free() {
         "/rust/guard/shared/src/lib.rs",
         "/rust/guard/Cargo.toml",
         "/rust/guard/shared/Cargo.toml",
-        // each piece of the split shared crate (494 T40): its sources, its data files and its manifest
+        // a shared crate: its sources, its data files and its manifest
         "/rust/guard/shared/base/src/lib.rs",
         "/rust/guard/shared/hooks/src/guards/house_style_words.tsv",
         "/rust/guard/shared/queue/Cargo.toml",
-        // each family of the split guard crate (494 T41): the same three
+        // a family crate: the same three
         "/rust/guard/run_state/src/lib.rs",
         "/rust/guard/command_rules/src/guards/a.rs",
         "/rust/guard/upkeep/Cargo.toml",

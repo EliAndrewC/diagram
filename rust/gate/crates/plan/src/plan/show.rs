@@ -1,12 +1,9 @@
-// `l7r-gate plan section <feature> <task[,task]> [--cited]` (451 T501, `make plan-section`): exactly a task's plan sections - every
-// heading of its own, a bundle heading naming it included - from plan.md, or from plan-done.md for an archived task, and with `--cited`
-// the sections those name by task id, one level. WHY: builders read their sections by grep and sed over the whole plan, 3.68 MB of plan
-// text in their tool results over 2026-11-26/27, 14.7% of them (451 T499,
-// `docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/plan-reads/results.md`), and each result is paid again as cached input every
-// later turn (the GM 2026-11-27: token cost is as important as task throughput). A plan decision's id (`D21`) prints that decision's
-// section the same way (461 T181: it was read as the task `TD21` and refused). Any other words are a heading's opening text (`Step 2`, `The
-// steps`), printing each heading so opening to the next heading of its level or above (474 T22, 472 T32: a 463 step unit, which no task
-// heading opens, printed "`TStep`: no section of its own", 2026-12-01).
+// `l7r-gate plan section <feature> <task[,task]> [--cited]` (`make plan-section`): exactly a task's plan sections - every heading
+// of its own, a bundle heading naming it included - from plan.md, or from plan-done.md for an archived task, and with `--cited` the
+// sections those name by id, one level. It exists because a builder who reads their section by grep and sed over the whole plan
+// takes in far more text than the section holds, and pays for it again as cached input on every later turn. A plan decision's id
+// (`D21`) prints that decision's section the same way. Any other words are a heading's opening text (`Step 2`, `The steps`), for
+// the parts of a plan that no task heads, printing each heading so opening to the next heading of its level or above.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -20,8 +17,8 @@ use super::sections::{blocks, leading_tasks, re, strip_archive, task_sections};
 // The files a task's sections are looked for in, in order: the live plan, then its archive.
 const FILES: [&str; 2] = ["plan.md", "plan-done.md"];
 
-// Each file's sections, parsed on first need: plan-done.md only for a task plan.md has no section of, and of a split archive only the
-// parts the index names for that task (451 T537: never the 3.6 MB whole).
+// Each file's sections, parsed on first need: plan-done.md only for a task plan.md has no section of, and of a split archive only
+// the parts the index names for that task, since the whole can be megabytes.
 struct Plans<'a> {
     dir: &'a Path,
     parsed: [Option<BTreeMap<String, String>>; 2],
@@ -30,14 +27,27 @@ struct Plans<'a> {
 // The text of `name` a reader of `task` opens: plan.md whole, plan-done.md's parts holding the task (or the flat file).
 fn text_for(dir: &Path, name: &str, task: &str) -> String {
     if name == "plan.md" {
-        // the whole open plan, its rolled-over parts too (477 T238)
+        // the whole open plan, its rolled-over parts too
         return l7r_records::features::archive::plan_parts::full(dir);
     }
-    l7r_records::features::archive::task_text(
+    let archived = l7r_records::features::archive::task_text(
         &l7r_records::features::archive::files(dir),
         name,
         task,
-    )
+    );
+    with_closed(dir, archived)
+}
+
+// The whole archived plan of `dir`, `name`, with the text of each finished task that is a file of its own.
+fn archived(dir: &Path, name: &str) -> String {
+    use l7r_records::features::archive;
+    with_closed(dir, archive::text(&archive::files(dir), name))
+}
+
+// `archived` with the text of each finished task of `dir` that is a file of its own.
+fn with_closed(dir: &Path, archived: String) -> String {
+    use l7r_records::features::task_view;
+    task_view::with_sections(archived, &task_view::of_dir(dir), false)
 }
 
 impl Plans<'_> {
@@ -77,10 +87,10 @@ fn is_decision(id: &str) -> bool {
         && number.chars().all(|c| c.is_ascii_digit())
 }
 
-// Decision `id`'s section of `text`: a heading `### D21 - ...` to the next heading of its level or above; an older plan's bold line
-// `**D21 - ...`, or a bullet at the line's start `- **D21 <title>.** ...` (`- **D21** ...`, `- **D21, ...`; 477 T59: 49 plans write
-// their decisions so, 479's 27 of them), to the next heading or bold or bullet decision; None where `text` defines no such decision.
-// Also `process-format-bundle`'s reader of a spec's decision (`243 D1` is 243 spec.md's, 490 T41).
+// Decision `id`'s section of `text`; None where `text` defines no such decision. A heading `### D21 - ...` runs to the next heading
+// of its level or above. Many plans write their decisions otherwise, as a bold line `**D21 - ...` or a bullet at the line's start
+// (`- **D21 <title>.** ...`, `- **D21** ...`, `- **D21, ...`): one of those runs to the next heading or bold or bullet decision.
+// `make process-format-bundle` reads a spec's decision with this too (`243 D1` is that of 243's spec.md).
 #[must_use]
 pub fn decision_in(text: &str, id: &str) -> Option<String> {
     let opens = |rest: &str| rest.strip_prefix(id).is_some_and(|r| r.starts_with(" -"));
@@ -153,34 +163,35 @@ fn heading(dir: &Path, query: &str) -> Option<(&'static str, String)> {
         let text = if name == "plan.md" {
             l7r_records::features::archive::plan_parts::full(dir)
         } else {
-            l7r_records::features::archive::text(&l7r_records::features::archive::files(dir), name)
+            archived(dir, name)
         };
         let found = headings_in(&text, query);
         (!found.is_empty()).then(|| (name, found.concat()))
     })
 }
 
-// (the file, decision `id`'s section) from plan.md, else plan-done.md, of the feature directory `dir` (also `process-format-bundle`'s
-// source of a history entry's `<feature> D<n>`, 490 T41). A split archive's index names tasks alone - a decision rides in
-// the part of the task before it - so the archive is read whole, only for a decision plan.md does not hold.
+// (the file, decision `id`'s section) from plan.md, else plan-done.md, of the feature directory `dir`; `make process-format-bundle`
+// reads the source of a history entry's `<feature> D<n>` with it too. A split archive's index names tasks alone, a decision
+// standing in the part of the task before it, so the archive is read whole, and only for a decision plan.md does not hold.
 #[must_use]
 pub fn decision(dir: &Path, id: &str) -> Option<(&'static str, String)> {
     FILES.into_iter().find_map(|name| {
         let text = if name == "plan.md" {
             l7r_records::features::archive::plan_parts::full(dir)
         } else {
-            l7r_records::features::archive::text(&l7r_records::features::archive::files(dir), name)
+            archived(dir, name)
         };
         decision_in(&text, id).map(|s| (name, s))
     })
 }
 
-// A task's id or a decision's (`T5`, `D21`, `D3a`): `--cited` follows both (477 T59: a task's section names the decisions it builds).
+// A task's id or a decision's (`T5`, `D21`, `D3a`): `--cited` follows both, since a task's section names the decisions it builds.
 static CITED_ID: LazyLock<Regex> = LazyLock::new(|| re(r"\b([TD]\d+[a-z]?)\b"));
 
-// The task and decision ids `text` names, in order, once each, but `skip` and an id another feature's number qualifies (`449 T92` in 451's plan is
-// 449's task, not 451's T92), across a line break too, and across a list of its ids ("449 T92, T93 and T94": all three 449's; the
-// plan review's round 1 on T501) - a list's ids parted only by commas, dashes, spaces, line breaks, "and" or "or".
+// The task and decision ids `text` names, in order, once each, without those in `skip` and those another feature's number
+// qualifies: `449 T92` in feature 451's plan is 449's task, not 451's T92. The number may stand before a line break, and it
+// qualifies a whole list ("449 T92, T93 and T94" are all three 449's), whose ids are parted only by commas, dashes, spaces, line
+// breaks, "and" or "or".
 pub(super) fn cited(text: &str, feature: &str, skip: &[String]) -> Vec<String> {
     let mut named: Vec<String> = Vec::new();
     let (mut end, mut number) = (None, "");
@@ -234,7 +245,7 @@ fn ids(words: &str) -> Vec<String> {
         .collect()
 }
 
-// 477 T26: the findings `make task-add FOLD_INTO=` wrote under `task`'s box in `open` (its tasks.md), the task's work too.
+// The findings `make task-add FOLD_INTO=` wrote under `task`'s box in `open` (its tasks.md): they are the task's work too.
 fn folded_notes(out: &mut String, open: &str, task: &str) {
     for note in super::folded::notes(open, task) {
         _ = writeln!(
@@ -280,7 +291,7 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
     };
     let mut printed: Vec<String> = Vec::new();
     let mut out = String::new();
-    // read whole, a rolled-over tasks.md's parts too (477 T330)
+    // read whole, a rolled-over tasks.md's parts too
     let open = super::once::tasks(dir);
     let mut found: Vec<(&str, Vec<String>)> = Vec::new();
     if by_heading {
@@ -308,7 +319,7 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
                     out,
                     "{task}: no plan section for {task} ({file} holds only its unfilled stub; the task line is the brief)"
                 );
-                // the filer's checklist answers among its blocks (489 T89)
+                // the filer's checklist answers stand among its blocks
                 out += &stub_lines(dir, task);
             }
             Some((file, text)) => {
@@ -364,9 +375,9 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
     out
 }
 
-// `task`'s unfilled stub as it stands in plan.md or a rolled-over part, each run of its blocks under the Read that lets the Edit tool
-// fill it, its lines numbered as Read numbers them (497 T80). WHY: over 2026-12-19 01:35Z-13:35Z this command answered 126 times, in
-// 58 of 60 tasks, only that a stub stood there, and the builder then looked for it in the plan, which the builder's guard refuses.
+// `task`'s unfilled stub as it stands in plan.md or a rolled-over part, each run of its blocks under the Read that lets the Edit
+// tool fill it, its lines numbered as Read numbers them. A builder told only that a stub stands there would look for it in the
+// plan, which the builder's guard refuses.
 fn stub_lines(dir: &Path, task: &str) -> String {
     let feature = dir.file_name().unwrap_or_default().to_string_lossy();
     let mut out = String::new();
@@ -400,9 +411,9 @@ fn stub_lines(dir: &Path, task: &str) -> String {
     out
 }
 
-// Whether `task`'s section `text` is its unfilled stub alone - every block one of `make task-add`'s template blocks byte for byte
-// ([`super::template::stub_block`], the one stub test) - so it has no plan section to print (470 T83: the stub's placeholders were
-// printed as if they were the section, 2026-12-03). A section with any block filled in is printed whole.
+// Whether `task`'s section `text` is its unfilled stub alone, every block one of `make task-add`'s template blocks byte for byte
+// ([`super::template::stub_block`], the one stub test). Such a task has no plan section to print, and the template's placeholders
+// must not be printed as if they were one. A section with any block filled in is printed whole.
 fn only_stub(task: &str, text: &str) -> bool {
     let mut any = false;
     for (key, block, _) in blocks(text) {

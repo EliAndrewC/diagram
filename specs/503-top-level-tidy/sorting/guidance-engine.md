@@ -1,8 +1,8 @@
 # The engine guidance, sorted (T29, 2026-12-22)
 
 `docs/guidance/engine/`: 24 files, 2,616 lines, in 313 rows, each file from its first line to its last, measured 2026-12-22 (by script). Nothing has moved. Corrected
-by T35 on the findings of [`readings/guidance-a-1.md`](../readings/guidance-a-1.md). The rows are in six parts, a table a source file; the
-27 new decisions, with the standard's three answers, are in
+by T35 on the findings of [`readings/guidance-a-1.md`](../readings/guidance-a-1.md), and by T36 on those of [`readings/guidance-2.md`](../readings/guidance-2.md). The rows are in six parts, a table a source file; the
+26 new decisions, with the standard's three answers, are in
 [decisions.md](guidance-engine/decisions.md).
 
 | part | source files |
@@ -20,8 +20,8 @@ by T35 on the findings of [`readings/guidance-a-1.md`](../readings/guidance-a-1.
 
 | kind | rows | what it means |
 |---|---|---|
-| decision, new | 125 | part of one of the 27 new decisions, or of one another list answers, named under "goes to" |
-| decision, joins | 16 | a rule that belongs to a process decision which already stands |
+| decision, new | 123 | part of one of the 26 new decisions, or of one another list answers, named under "goes to" |
+| decision, joins | 18 | a rule that belongs to a process decision which already stands |
 | reference | 86 | moves to the file named: beside what it describes, or into a decision's own reasons or history |
 | dead | 86 | describes what is gone, or is a heading, a pointer or a second copy of what stands elsewhere; deleted |
 

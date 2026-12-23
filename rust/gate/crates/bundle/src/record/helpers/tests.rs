@@ -1,6 +1,5 @@
-// The four record helpers as commands (feature 449 T145; the T145 differential holds them to the Python on the real record, these
-// tests every branch on the `research` crate's test record). No test reaches the network: a page is read from an offline copy or the
-// page cache.
+// The four record helpers as commands, every branch, on the `research` crate's test record. No test reaches the network: a page is
+// read from an offline copy or the page cache.
 
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
@@ -114,7 +113,7 @@ fn quote_verbatim_reports_each_question_and_writes_its_json() {
     assert_eq!(quote_verbatim(&a(&["--root", &r, "0001"]), &root).code, 1);
 }
 
-// The registry the canon links are read from refused (a file in `sources/` no fragment name allows): said, exit 1 (474 T42's read).
+// The registry the canon links are read from refused (a file in `sources/` no fragment name allows): said, exit 1.
 #[test]
 fn quote_verbatim_stops_where_the_registry_is_refused() {
     let (_d, root) = world("helpers-quote-registry");
@@ -388,8 +387,8 @@ fn source_pages_saves_from_the_cache_and_refuses_without_a_reason() {
     std::fs::write(root.join("research/source-attempts.jsonl"), "").unwrap();
     std::fs::create_dir_all(root.join(".tooling")).unwrap();
     std::fs::write(root.join(".tooling/feature.json"), "[1]").unwrap();
-    // The ledger's context read from this thread's own environment, never the shell's (feature 451 T24): with no feature named, the
-    // pointer is read and refused; with one named, the pointer is never read and the save goes on.
+    // The ledger's context is read from this thread's own environment, never the shell's: with no feature named, the
+    // `.tooling/feature.json` pointer is read and refused; with one named, it is never read and the save goes on.
     let ctx = || {
         source_pages(
             &a(&[
@@ -452,8 +451,8 @@ fn the_residue_save_and_the_runner() {
     assert!(entry_dir(&root, "x").ends_with(entry_dir(Path::new(""), "x")));
 }
 
-// RED FIRST (451 T442): in a linked worktree `<root>/.git` is a file naming the tree's git directory, so the report is written in the
-// clone's COMMON git directory - before, its directory could not be made and the write failed.
+// In a linked worktree `<root>/.git` is a file naming the tree's git directory, so the report is written in the clone's COMMON git
+// directory; under `<root>/.git` its directory could not be made.
 #[test]
 fn quote_verbatim_writes_its_json_from_a_linked_worktree() {
     let (_d, root) = world("helpers-quote-linked");
@@ -474,9 +473,9 @@ fn quote_verbatim_writes_its_json_from_a_linked_worktree() {
     assert!(root.join(".git/quote-verbatim/0001.json").is_file());
 }
 
-// RED FIRST (474 T42): a footnote citing the GM's campaign notes (an `l7r-*` key, linked to its registry entry) was read as a link
-// into this project and marked NOT-READABLE; it is checked against the section of the GM's notes its registry entry names, read from
-// the mounted checkout (`--gm-notes`), and is never NOT-READABLE for being canon.
+// A footnote citing the GM's campaign notes (an `l7r-*` key, linked to its registry entry) is checked against the section of those
+// notes its registry entry names, read from the mounted checkout (`--gm-notes`). Would catch it read as a link into this project
+// and marked NOT-READABLE.
 #[test]
 fn quote_verbatim_checks_a_canon_note_against_the_gms_notes() {
     let (d, root) = world("helpers-quote-canon");

@@ -1,12 +1,12 @@
-// THE SOFT CAP'S PAUSE LIFTS ITSELF (477 T401): `make pool-pause SOFT_CAP=1` records, beside the pause's reason, what the weekly soft
-// cap (`~/.claude/hooks/usage_cap.py`, the user's own hook, read here and never written) stood at when it stopped the run - the
-// account, its 7-day figure and its cap ([`SoftCap`], the pause's `"soft_cap"`). Once the cap in force for that account (`caps.json`,
-// [`DEFAULT_CAP`] where it names none, as the hook reads it) is above the figure the pause was made at, the pause stands no more
-// (`l7r_lane::pool_hold::paused`), and the coordinator's next Stop takes it out of the file, said once (`l7r_lane::pool_hold::lift_raised`). A pause made with a
-// reason alone (`make pool-pause REASON=`, the GM's own stop) records nothing here and never lifts itself. WHY: the pause of
-// 2026-12-10T00:18:39Z still read "the weekly soft cap (60%) is reached" on 2026-12-12 with the cap raised to 85% (477 T400's
-// report), so handouts stayed stopped while the GM wanted work, its reason free text that nothing could compare.
-// GUARD_EDIT_OK: feature 477 T401 - adding an operation, the soft cap's pause lifting itself once the cap in force passes its usage
+// The weekly soft cap's pause of the pool, which lifts itself. The cap is kept by the user's own hook, `usage_cap.py`, whose files
+// are read here and never written. `make pool-pause SOFT_CAP=1` records, beside the pause's reason, what the cap stood at when it
+// stopped the run: the account, its 7-day figure and its cap ([`SoftCap`], the pause's `"soft_cap"`). Once the cap in force for
+// that account (`caps.json`, [`DEFAULT_CAP`] where it names none, as the hook reads it) is above that figure, the pause stands no
+// more (`l7r_lane::pool_hold::paused`), and the coordinator's next Stop takes it out of the file, said once
+// (`l7r_lane::pool_hold::lift_raised`). The figures are recorded because a reason in words can be compared with nothing, and the
+// pause would stand on after the cap was raised.
+//
+// A pause made with a reason alone (`make pool-pause REASON=`, the GM's own stop) records nothing here and never lifts itself.
 
 use std::path::{Path, PathBuf};
 
@@ -126,7 +126,6 @@ pub fn reading(dir: &Path, sid: &str, now: f64) -> Option<Reading> {
 // The cap in force under `dir` where it is above the figure the pause `s` was made at; none while it is not.
 #[must_use]
 pub fn raised(s: &SoftCap, dir: &Path) -> Option<f64> {
-    // GUARD_EDIT_OK: feature 477 T401 - the lift: the cap in force above the figure the pause was made at
     let now = cap_in_force(dir, &s.account);
     (now > s.usage).then_some(now)
 }

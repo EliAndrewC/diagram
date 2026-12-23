@@ -1,7 +1,7 @@
-// A later process-format run (485 T131, the GM 2026-12-16 as 485 tasks.md T131 records it): `--format-bundle --idents <IDENT>
-// --previous <the last run's verdict file>` carries that verdict and the diff of the ident's files since the bundle it names
-// (its `BUNDLE:` line), and the sources of the history.md entries changed since alone, so runs 2 and 3 judge the changed text and
-// the previous run's BROKEN items only; and no bundle carries the tests of the citing code, `tested_behaviors_stated` now checked.
+// A later process-format run: `--format-bundle --idents <IDENT> --previous <the last run's verdict file>` carries that verdict and the
+// diff of the ident's files since the bundle it names (its `BUNDLE:` line), and the sources of the history.md entries changed since
+// alone, so a later run judges the changed text and the previous run's BROKEN items only; and no bundle carries the tests of the
+// citing code, which the checked rule `tested_behaviors_stated` reads.
 
 use std::path::{Path, PathBuf};
 
@@ -285,9 +285,9 @@ fn a_bundle_ending_on_a_file_s_heading_carries_that_file_no_text() {
     assert_eq!(got["docs/process/X/why.md"], "Why.");
 }
 
-// RED FIRST (490 T68): a third run is diffed from the second's own text. The second bundle carries a changed file in its diff alone
-// and an unchanged one by name alone, so the third, reading the files it carried whole, marked every line of every file added
-// (WHO_MAY_WRITE_WHERE's 20261218T192337Z bundle).
+// A third run is diffed from the ident's files as the second read them, kept beside the second's bundle. That bundle carries a changed
+// file in its diff alone and an unchanged one by name alone, so a third run reading the bundle itself would mark every line of every
+// file added.
 #[test]
 fn a_run_after_a_later_run_carries_only_what_changed_since_it() {
     let root = repo("pf-later-third");
@@ -328,7 +328,7 @@ fn a_run_after_a_later_run_carries_only_what_changed_since_it() {
     assert!(md.contains(none), "{md}");
 }
 
-// RED FIRST (495 T22): `--changed` writes a later run's bundle only where a file of the ident but refs.json differs from what the
+// `--changed` writes a later run's bundle only where a file of the ident but refs.json differs from what the
 // previous run read - a file rewritten, added or gone - so a close-out judges the text it wrote after its last run, and only then.
 #[test]
 fn a_changed_run_is_bundled_only_where_the_text_moved_since() {

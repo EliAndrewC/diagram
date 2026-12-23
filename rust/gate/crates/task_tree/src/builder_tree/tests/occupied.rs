@@ -1,7 +1,5 @@
-// 477 T554: A TREE ITS BUILDER STILL WORKS IN IS NOT FREED BY HAND, AND ONE FREED SO IS HELD AGAIN BY ITS TASKS PAST THE GATES. At
-// 05:31Z on 2026-12-15 `make builder-tree-release` freed 486 T17's b4 while its runner resume worked there; its CLEAR hand-in was
-// refused (no pool tree held) and re-holding was refused by the memory and builder-count gates. Red on the old code: 3 of 3
-// (2026-12-15) - the release passed a process in the tree and a running brief naming it, and the re-hold was refused.
+// A tree its builder still works in is not freed by hand, because that builder's hand-in would then find no pool tree. One that was
+// freed so, its work still in it, is held again by its tasks even past the builder count.
 
 use std::path::Path;
 
@@ -52,7 +50,6 @@ fn a_hand_release_is_refused_while_a_process_stands_in_the_tree() {
             .holder(),
         "9001 T01"
     );
-    // a landing's release is never held to it
     // the asker standing in the tree is its own builder: freed
     process(&e.proc, std::process::id(), "l7r-gate", &b1, 901);
     let own = run(&words(&["release", "T01", "9001-x"]), &root, &e);
@@ -89,7 +86,7 @@ fn a_hand_release_is_refused_while_a_process_stands_in_the_tree() {
             .contains("\"event\":\"hand-release\""),
         "{log}"
     );
-    // the landing's release frees a tree in use, as ever
+    // the landing's release is never held to it: it frees a tree in use
     e.release_ok.clear();
     let r = run(&words(&["take", "T03", "9001-x"]), &root, &e);
     assert_eq!(r.code, 0, "{}", r.stderr);
@@ -158,7 +155,7 @@ fn a_tree_freed_by_hand_with_its_work_in_it_is_held_again_by_its_tasks_past_the_
     let head = git(&b1, &["rev-parse", "HEAD"]);
     let freed = run(&words(&["release", "T01", "9001-x"]), &root, &e);
     assert_eq!(freed.code, 0, "{}", freed.stderr);
-    // the count stepped to one and the memory past its line: a new task is refused, T01 held again
+    // the count stepped to one, and memory nearly full: a new task is refused by the count, T01 held again
     e.builders = 1;
     let gib = 1u64 << 30;
     put(
@@ -252,9 +249,9 @@ fn a_brief_names_a_tree_by_its_whole_path() {
     assert!(!named(&[], tree));
 }
 
-// 494 T76: a tree's own pre-warm, and the compile under it, is no builder at work - the hand release frees the tree, and a clean tree
-// so freed is no hold to put back - while a builder's process beside it still refuses; and it still stands in the tree (`cwd_in`),
-// which dropping one from disk waits for.
+// A tree's own pre-warm, and the compile under it, is no builder at work: the hand release frees the tree, and a clean tree so
+// freed is no hold to put back, while a builder's process beside it still refuses. The pre-warm does stand in the tree (`cwd_in`),
+// and dropping a tree from disk waits for that.
 #[test]
 fn a_tree_s_pre_warm_is_no_builder_at_work_in_it() {
     use crate::builder_tree::occupied::{builders, cwd_in};

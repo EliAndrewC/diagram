@@ -1,7 +1,6 @@
-// `l7r-gate record source-tags-contract [--check]` (`make source-tags-contract`; `tools/source_tags_contract.py`, feature 305 FR-012;
-// ported by feature 449 T148): the source vocabulary derived into the file the `source-applicability` agent's bundle carries as
-// `tags.md` (its contract's own section until 500 T66), so the agent - which launches without the record's CLAUDE.md files - judges tags against the same explanations the labels show; `--check` writes nothing and exits 1
-// while the block is stale.
+// `l7r-gate record source-tags-contract [--check]` (`make source-tags-contract`): the source vocabulary derived into the file the
+// `source-applicability` agent's bundle carries as `tags.md`, so the agent - which launches without the record's CLAUDE.md files -
+// judges tags against the same explanations the labels show; `--check` writes nothing and exits 1 while the block is stale.
 
 use std::path::Path;
 
@@ -14,10 +13,10 @@ use crate::Error;
 // The contract, from the tree.
 pub const CONTRACT: &str = "docs/guidance/research/source-tags.md";
 
-// The command in the repository `tree`; `--contract` and `--research-dir`, the Python's hidden test flags, kept.
+// The command in the repository `tree`. `--contract` and `--research-dir`, which name another contract and record, are for tests.
 //
 // # Errors
-// The contract unreadable or not writable (the Python's uncaught `OSError`).
+// The contract unreadable or not writable, or a vocabulary file that cannot be read as text.
 pub fn run(args: &[String], tree: &Path) -> Run {
     let parsed = match parse(
         args,

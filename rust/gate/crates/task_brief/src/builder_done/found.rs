@@ -1,5 +1,4 @@
-// THE HAND-IN'S DOOR IN (moved out of `builder_done.rs` by feature 463 T101, which brought that file past its scale bar):
-// `make builder-done`'s arguments checked and the pool tree its tasks hold found.
+// The hand-in's door in: `make builder-done`'s arguments checked and the pool tree its tasks hold found.
 
 use std::cell::RefCell;
 use std::collections::BTreeSet;
@@ -14,8 +13,9 @@ use crate::builder_tree::{self, feature_key, refused, task_list, Pool};
 // `make builder-done`'s arguments checked and the pool tree its tasks hold found ([`Found`]); the refusal where either fails.
 //
 // # Errors
-// The command's refusal, nothing done: no tasks, feature or subject, a guard reason too short, no repository, no tree held by
-// exactly these tasks (a subset of a repair's hold, 468 T202), a task handed in from that tree already, or that tree gone from disk.
+// The command's refusal, nothing done: no tasks, feature or subject, a body with no blank line before it, a guard reason too short, no
+// repository, no tree held by exactly these tasks (or, for a repair, by these and others), a task handed in from that tree already,
+// that tree gone from disk, a tree its batch's next fix-up moved on from, or done refs that could not be read.
 pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Found, Reply> {
     found_by(args, cwd, (msg, guard), Doors::live())
 }
@@ -78,8 +78,8 @@ fn asked(args: &[String], (msg, guard): (&str, &str)) -> Result<Asked, Reply> {
             "builder-done: refused - F=<feature> (or SPECIFY_FEATURE) names the feature whose tasks hold the tree\n{USAGE}"
         )));
     }
-    // MSG's first line is the subject; a body after a blank line is kept - the Decisions list a review tier past the builder's asks
-    // for (461 T171, `land/hand_in/decisions.rs`)
+    // MSG's first line is the subject; a body after a blank line is kept, the Decisions list that a review tier past the builder's asks
+    // for
     let (subject, body) = match msg.trim().split_once('\n') {
         Some((subject, rest)) => (subject.trim(), Some(rest)),
         None => (msg.trim(), None),
@@ -111,7 +111,7 @@ fn asked(args: &[String], (msg, guard): (&str, &str)) -> Result<Asked, Reply> {
 fn hold(p: &Pool, a: &Asked, doors: &Doors) -> Result<Tree, Reply> {
     let (tasks, feature) = (&a.tasks, &a.feature);
     let trees = builder_pool::read(&p.common);
-    // the refusal of a fix-up's command run in a tree its batch's next fix-up moved on from (497 T48)
+    // the refusal of a fix-up's command run in a tree its batch's next fix-up moved on from
     if let Some(no) = (doors.moved_on)(&p.top, &trees, (tasks, feature)) {
         return Err(no);
     }
@@ -126,7 +126,7 @@ fn hold(p: &Pool, a: &Asked, doors: &Doors) -> Result<Tree, Reply> {
         )));
     };
     let all = |a: &[String]| a.iter().cloned().collect::<BTreeSet<String>>();
-    // 468 T202: a repair's builder hands in a subset of its hold, the tree kept for the rest (`Found::rest`)
+    // a repair's builder may hand in a subset of its hold, the tree kept for the rest (`Found::rest`)
     let repair = || {
         super::briefs(p, &held.tree, &held.holder())
             .iter()
@@ -154,7 +154,7 @@ fn hold(p: &Pool, a: &Asked, doors: &Doors) -> Result<Tree, Reply> {
 // The hold's tasks neither this hand-in nor an earlier one from the tree answers; the refusal where an asked one was handed in
 // from it already.
 fn left(p: &Pool, a: &Asked, held: &Tree, doors: &Doors) -> Result<Vec<String>, Reply> {
-    // none handed in already where a fix-up's merge into `staging` is owed there (497 T48): its `done` line is written, and the same
+    // none counts as handed in already where a fix-up's merge into `staging` is owed there: its `done` line is written, and the same
     // command finishes the merge
     let handed = if (doors.owed)(&held.tree) {
         Vec::new()
@@ -179,7 +179,7 @@ fn left(p: &Pool, a: &Asked, held: &Tree, doors: &Doors) -> Result<Vec<String>, 
     Ok(rest)
 }
 
-// The done refs' read for [`found`], a failed one the hand-in's refusal (462 T650: never read as no done commit).
+// The done refs' read for [`found`]. A failed one is the hand-in's refusal, never read as no done commit.
 pub(super) fn dones_or_refused(read: Result<Vec<Done>, String>) -> Result<Vec<Done>, Reply> {
     read.map_err(|why| refused(format!("builder-done: refused - {why}\n")))
 }

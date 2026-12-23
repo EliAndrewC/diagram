@@ -1,4 +1,4 @@
-// 462 T564: a hold reads each file once, a hold inside it joins it, and a hold ends with its call, a panic's unwinding included.
+// A hold reads each file once, a hold inside it joins it, and a hold ends with its call, a panic's unwinding included.
 
 use super::{files, held, read, reads, text};
 

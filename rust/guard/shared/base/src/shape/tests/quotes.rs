@@ -1,8 +1,6 @@
-// 451 T103: a quoted string read in time. `QUOTED` (`(["'])(?:\\.|(?!\1).)*\1`) took a backslash and the character after it, or the
-// backslash alone, so a quote no later quote closes, followed by n backslashes, cost its backtracking search 2^n tries: a real
-// command of T93's corpus, a heredoc holding `T58's` and some 60 escapes, run in the background, held `no-poll-hooks` past 20 s,
-// killed (`wait::periodic` strips the command's quotes, its heredoc unstripped; measured 2026-11-21, the T103 plan section's Found and
-// left). The text is stripped here in a process of its own - this test run again as that process - under a deadline.
+// A quoted string read in time. The pattern `(?s)(["'])(?:\\.|(?!\1).)*\1` takes a backslash and the character after it, or the
+// backslash alone, so a quote no later quote closes, followed by n backslashes, costs its backtracking search 2^n tries; the scan
+// must not. The text is stripped here in a process of its own - this test run again as that process - under a deadline.
 
 use std::process::Command;
 use std::time::{Duration, Instant};
@@ -54,8 +52,8 @@ fn a_quote_no_later_quote_closes_is_read_in_time() {
     );
 }
 
-// The scan finds the spans the pattern it replaced (`QUOTED`, built here) found, on every text to 7 characters over a double and a
-// single quote, a backslash, a letter, a newline and a character of two bytes, and on the empty text.
+// The scan finds the spans that the pattern built here finds, on every text to 7 characters over a double and a single quote, a
+// backslash, a letter, a newline and a character of two bytes, and on the empty text.
 #[test]
 fn the_scan_finds_the_quoted_strings_the_pattern_found() {
     let pattern = crate::regex::build(r#"(?s)(["'])(?:\\.|(?!\1).)*\1"#).unwrap();
@@ -78,9 +76,9 @@ fn the_scan_finds_the_quoted_strings_the_pattern_found() {
     }
 }
 
-// `shell_quoted_spans` (470 T06) finds the spans of the shell's pattern its doc names, read leftmost-first - an escape no span, an
-// ANSI-C string from its quote - on every text to 6 pieces over a double and a single quote, a backslash, a dollar, a letter, a
-// newline and a character of two bytes, and on the empty text (lane-74's fix-up r118: no test of this crate reached it).
+// `shell_quoted_spans` finds the spans of the shell's pattern its doc names, read leftmost-first - an escape no span, an ANSI-C
+// string from its quote - on every text to 6 pieces over a double and a single quote, a backslash, a dollar, a letter, a newline
+// and a character of two bytes, and on the empty text.
 #[test]
 fn the_shell_scan_finds_the_spans_the_shells_pattern_found() {
     let pattern =

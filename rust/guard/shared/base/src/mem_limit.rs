@@ -1,23 +1,22 @@
-// THE CONTAINER'S MEMORY LIMIT, LOWERED WHILE WORK RUNS (489 T76; the GM 2026-12-18: "that same thing might happen if your maximum RAM
-// is lowered from 10 gigs to 8 gigs, because I'm doing something on the host machine ... I want your work to continue, but then have
-// it not interfere with what I am doing on the host"). Every figure the build slots, the token pool and the builder count were set
-// from was measured under 10 GiB; this module says what each becomes under less.
+// The container's memory limit, which the host may lower while work runs, and what the build slots and the compiler tokens become
+// under less; the sampler steps the builder count from the same margin
+// (`rust/gate/crates/measure_time/src/measure/sampler/adjust.rs`). The counts were all measured under [`FULL`]; under a lower
+// limit the work goes on with fewer compilers, so that it leaves the host its memory and is not killed.
 //
-// WHICH LIMIT: the lower of two. This container's own `memory.max`, and the containers' shared slice's, which the host's meeting mode
-// lowers (`/host-scripts/launch-container.sh`, "host-priority") and which no file in here shows: the sampler reads it through
-// `host-diag` (the measure_time crate's `sampler/others.rs`) and writes the lower of the two to [`FILE`] beside the build slots
-// each sample. A reader takes the lower of its own `memory.max` and that file, the file only while written within [`FRESH_S`], so a
-// sampler that stopped leaves no lowered limit behind.
+// Two limits hold, and the lower one counts: this container's own `memory.max`, and that of the slice the containers share, which
+// the host lowers and which no file in here shows. The sampler reads the shared one through `host-diag`
+// (`rust/gate/crates/measure_time/src/measure/sampler/others.rs`) and writes the lower of the two to [`FILE`] beside the build
+// slots at each sample. A reader takes the lower of its own `memory.max` and that file, and the file only while it was written
+// within [`FRESH_S`], so that a sampler that stopped leaves no lowered limit behind.
 //
-// WHAT FOLLOWS FROM IT, in whole MiB so `scripts/hooks/lib/build-slot.sh` reckons the same: process memory is to stay under the
-// limit less [`HEADROOM_MIB`]. Two wide builds fit while that is at least [`TWO_WIDE_MIB`]; the compiler tokens are those whose fit
-// ([`BASE_MIB`] and [`RUSTC_MIB`] each) stays under it. At 10 GiB both are the defaults; at 8 GiB one wide slot and 4 tokens.
+// The counts follow from the limit in whole MiB, so that `scripts/hooks/lib/build-slot.sh` can reckon the same in shell. Process
+// memory is to stay under the limit less [`HEADROOM_MIB`]. Two wide builds are allowed while that margin is at least
+// [`TWO_WIDE_MIB`]; the compiler tokens are as many as fit in it, [`BASE_MIB`] taken once and [`RUSTC_MIB`] for each token. At 10
+// GiB both are the defaults; at 8 GiB they are one wide slot and 4 tokens.
 //
-// THE MEMORY IN USE, BESIDE IT (497 T96): the sampler writes the shared slice's use to [`USED`] the same way, for the ninth compiler
-// token alone (`slot/pool.rs`), which is left untaken near the line memguard kills at ([`quick`]). No fresh figure is no room: the token
-// is an extra, and a sampler that stopped must not leave it open.
-// GUARD_EDIT_OK: feature 489 T76 - adding an operation, the live memory limit the sampler writes and the build slots read
-// GUARD_EDIT_OK: feature 497 T96 - adding an operation, the memory in use the sampler writes and the ninth token is held to
+// The sampler writes the shared slice's memory in use to [`USED`] the same way. It is read for the ninth compiler token alone
+// (`rust/gate/crates/rustc/src/rustc/slot/pool.rs`), which is left untaken near the line where memguard kills ([`quick`]). With
+// no fresh figure there is no room: that token is an extra, and a sampler that stopped must not leave it open.
 
 use std::path::Path;
 use std::time::SystemTime;
@@ -25,7 +24,7 @@ use std::time::SystemTime;
 use serde_json::{Map, Value};
 
 // PROCESS: GUESS
-// The limit the counts were measured under, bytes: under it the limit is LOWERED.
+// The limit the counts were measured under, bytes; any limit below it is a lowered one.
 pub const FULL: u64 = 10 << 30;
 // PROCESS: GUESS
 // The wide build slots at the full limit: the rustc crate's `slot.rs` takes its default from here and says why two; `build-slot.sh`
@@ -35,29 +34,28 @@ pub const WIDE: usize = 2;
 // The compiler tokens at the full limit, the default of `slot/pool.rs`, which says why eight; `build-slot.sh` holds the same.
 pub const TOKENS: usize = 8;
 // PROCESS: GUESS
-// The room kept under the limit, MiB. GUESS: 3 GiB, the margin the builder runs of 2026-11-26 were read against at 10 GiB.
+// The room kept under the limit, MiB. A GUESS: the builders' runs were judged against this margin at 10 GiB.
 pub const HEADROOM_MIB: u64 = 3 * 1024;
 // PROCESS: GUESS
-// The container's peak with two lane builds at once, MiB: 5.91 GiB, MEASURED (489 T56, T57;
-// `docs/records/measurements/2026-12-18/489-t57-lane-width/results.md`).
+// The margin that two wide builds need, MiB: the container's peak, measured at 5.91 GiB, with both wide slots held and two or
+// more builds of one crate running beside them.
 pub const TWO_WIDE_MIB: u64 = 6052;
-// PROCESS: GUESS - memory with no rustc, MiB: 3.83 GiB, MEASURED (477 T621's fit;
-// `docs/records/measurements/2026-12-16/477-t621-compile-memory/results.md`).
+// PROCESS: GUESS - memory with no rustc running, MiB: 3.83 GiB, from a line fitted to measured builds.
 pub const BASE_MIB: u64 = 3922;
 // PROCESS: GUESS
-// What each rustc adds, MiB: 0.235 GiB, MEASURED by the same fit.
+// What each rustc adds, MiB: 0.235 GiB, from the same line.
 pub const RUSTC_MIB: u64 = 241;
 // The file beside the build slots holding the limit the sampler read, bytes.
 pub const FILE: &str = "mem-limit";
-// The file beside it holding the shared slice's memory in use as the sampler read it, bytes (497 T96).
+// The file beside it holding the shared slice's memory in use as the sampler read it, bytes.
 pub const USED: &str = "mem-used";
 // PROCESS: GUESS
-// The room the ninth token asks under the limit, MiB: 2,171, so it is left untaken past 7.88 GiB in use at 10. Memguard kills at about 9.3
-// of 10 GiB (0.70 under the limit), and a build of one crate alone, the lane's class, is 1.42 GiB at the most (MEASURED, 451 T347;
-// `docs/records/measurements/2026-11-26/small-build-memory/results.md`).
+// The room the ninth token asks under the limit, MiB: about 0.70 GiB, the distance under the limit at which memguard kills, and
+// the 1.42 GiB that a build of one crate alone, the kind the token is for, was measured to take at the most. At 10 GiB the token
+// is left untaken past 7.88 GiB in use.
 pub const QUICK_ROOM_MIB: u64 = 2171;
 // PROCESS: GUESS
-// The seconds since [`FILE`] was written within which it is read. GUESS: six samples, as `memuse::FRESH_S`.
+// The seconds since [`FILE`] or [`USED`] was written within which it is read. A GUESS: six samples, as `memuse::FRESH_S`.
 pub const FRESH_S: u64 = 60;
 
 // The memory a sample is counted over at `limit`, bytes: the limit less the headroom.
@@ -125,8 +123,8 @@ pub fn live(cgroup: &Path, slots: &Path, now: SystemTime) -> Option<u64> {
         .min()
 }
 
-// Whether the memory in use at `now` leaves room for the ninth token (497 T96): a fresh [`USED`] under `slots` at least
-// [`QUICK_ROOM_MIB`] under the live limit; false where either is not known.
+// Whether the memory in use at `now` leaves room for the ninth token: a fresh [`USED`] under `slots` at least [`QUICK_ROOM_MIB`]
+// under the live limit; false where either is not known.
 #[must_use]
 pub fn quick(cgroup: &Path, slots: &Path, now: SystemTime) -> bool {
     live(cgroup, slots, now)
@@ -199,7 +197,7 @@ mod tests {
         assert_eq!(of_row(kept.as_object().unwrap()), Some(8));
     }
 
-    // 497 T96. Catches: the ninth token open near the kill line, or on a figure nobody writes any more
+    // Catches the ninth token given out near the kill line, or on a figure that nobody writes any more.
     #[test]
     fn the_ninth_token_has_room_only_under_its_line_and_on_a_fresh_reading() {
         let t = TempDir::new("mem-quick");

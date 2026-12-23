@@ -30,7 +30,7 @@ use l7r_base::py_text::strip;
 use l7r_event_log::guards::event_log_hooks::append_row_with;
 use l7r_gate_plan::plan::template::without_stub;
 use l7r_records::features::archive::{plan_parts, tasks_parts};
-use l7r_records::features::{marks, tasks as archive};
+use l7r_records::features::{marks, task_view, tasks as archive};
 use serde_json::{json, Value};
 
 use crate::tick::text::task_line;
@@ -203,7 +203,7 @@ fn read_of(root: &Path, d: &Path, own: Option<&Path>) -> Raise<Read> {
     };
     Ok(Read {
         // the whole open tasks, a rolled-over part's too (477 T330): a box in a part is withdrawn there
-        tasks: crate::open_tasks::read(d)?,
+        tasks: crate::open_tasks::whole(d)?,
         done: archive::done_text(d)?,
         review: std::fs::read_to_string(d.join("plan-review.json"))
             .ok()
@@ -276,9 +276,12 @@ fn withdraw(
     let mut out = String::new();
     let rel = |p: &Path| p.strip_prefix(&root).unwrap_or(p).display().to_string();
     let mut holders: Vec<PathBuf> = Vec::new();
+    let files = task_view::of_dir(&d);
     for t in tasks {
         text = ticked(&text, t, date, why);
-        let held = tasks_parts::holding(&d, t);
+        let own = task_view::holding(&files, t).filter(|f| f.open);
+        // a task that is a file of its own is closed as a tick closes it
+        let held = own.map_or_else(|| tasks_parts::holding(&d, t), |f| root.join(&f.path));
         let mut said = String::new();
         for (path, plan, changed) in &mut plans {
             if let Ok(Some(left)) = without_stub(plan, t) {
@@ -296,7 +299,16 @@ fn withdraw(
             holders.push(held);
         }
     }
-    crate::open_tasks::write(&d, &text)?;
+    crate::open_tasks::write(&d, crate::open_tasks::lists(&text))?;
+    let said = format!(
+        "{date}: {}",
+        why.split_whitespace().collect::<Vec<_>>().join(" ")
+    );
+    for file in tasks.iter().filter_map(|t| task_view::holding(&files, t)) {
+        if file.open {
+            task_view::close(&d, file, &[(task_view::WITHDRAWN, &said)])?;
+        }
+    }
     let mut changed = holders.iter().map(|h| rel(h)).collect::<Vec<_>>().join(" ");
     for (path, plan, _) in plans.iter().filter(|p| p.2) {
         write_file(path, plan.as_bytes())?;
@@ -322,7 +334,7 @@ fn open_boxes(text: &str) -> usize {
 #[must_use]
 pub fn last_boxes(cwd: &Path, feature: &str, tasks: &[String]) -> bool {
     spec_dir(&repo_root(cwd), feature)
-        .and_then(|d| crate::open_tasks::read(&d).ok())
+        .and_then(|d| crate::open_tasks::whole(&d).ok())
         .is_some_and(|text| every_open_named(&text, tasks))
 }
 

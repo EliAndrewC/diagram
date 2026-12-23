@@ -1,25 +1,24 @@
-// ONE SPEC-CYCLE A FEATURE (477 T295): the session's `Agent` dispatch of `spec-cycle` or `spec-amend` whose prompt names a feature
-// is refused at `PreToolUse` while a `spec-cycle` or `spec-amend` of the session's on that feature still runs. A running agent is
-// one whose meta file (`<session>/subagents/agent-<id>.meta.json`) carries no `"finished": true` - the harness writes it when the
-// agent stops, and drops it again when a `SendMessage` resumes the agent (both observed 2026-12-09 on a probe agent, its meta read
-// during and after each run) - and whose transcript moved within [`WINDOW_S`] (an agent killed with its session never writes the
-// flag). The feature is the prompt's first `FEATURE=<n>`, `SPECIFY_FEATURE=<n>-`, `Feature <n>` or `specs/<n>-`. The refusal names
-// the running agent's id, description and the age of its last write. WHY: on 2026-12-09 a `SendMessage` resumed 483's spec-cycle
-// (agent abb4c436946c34944, 13:16Z to 14:09Z), its completion notice repeated an old round-1 stop, and the session dispatched a
-// second spec-cycle on 483 at 13:51:35Z (a961ed2cc3f8db4ef); the two drafters met in `specs/483-process-ident-format/`
-// (d1f78d3de2 from one, the other backed off).
+// ONE SPEC-CYCLE A FEATURE: the session's `Agent` dispatch of `spec-cycle` or `spec-amend` whose prompt names a feature is refused at
+// `PreToolUse` while a `spec-cycle` or `spec-amend` of the session's on that feature still runs, since two drafters would write the
+// same `specs/` directory. A session can miss that one runs: an agent resumed by a `SendMessage` may end with a notice that repeats
+// an earlier stop.
 //
-// A RESUME TOO (477 T332): the session's `SendMessage` to a drafter of its own (`to` an agent id whose meta names a `spec-cycle` or
-// `spec-amend`, the feature its transcript's first prompt names) is refused while another drafter of that feature runs - the
-// resumed one itself is not counted. WHY: T295's plan review (spec-fidelity, 2026-12-09) saw that a resume is no `Agent` dispatch,
-// so the read above never met it; the escape is the same token in the message.
+// A running agent is one whose meta file (`<session>/subagents/agent-<id>.meta.json`) carries no `"finished": true` - the harness
+// writes it when the agent stops, and drops it again when a `SendMessage` resumes the agent - and whose transcript moved within
+// [`WINDOW_S`] (an agent killed with its session never writes the flag). The feature is the prompt's first `FEATURE=<n>`,
+// `SPECIFY_FEATURE=<n>-`, `Feature <n>` or feature directory (`specs/<n>-`), the forms tried in that order. The refusal names the
+// running agent's id, description and the age of its last write.
+//
+// A RESUME TOO: a `SendMessage` is no `Agent` dispatch, yet it sets a drafter to work as one does. So the session's `SendMessage` to
+// a drafter of its own (`to` an agent id whose meta names a `spec-cycle` or `spec-amend`, the feature its transcript's first prompt
+// names) is refused while another drafter of that feature runs - the resumed one itself is not counted. The escape is the same token
+// in the message.
 //
 // IT PASSES: a subagent's dispatch (a spec-cycle's own spec-amend: the payload carries `agent_id`), another agent type, a prompt
 // naming no feature, another feature's agent, a finished one. THE ESCAPE: `SPEC_CYCLE_OK: <why, two words or more>` in the prompt
 // (`l7r_base::escape`), recorded. ITS COST: only a spec-cycle or spec-amend dispatch reads anything - the subagents directory listed
 // once, each transcript's mtime from its entry, and the meta and first line of the few moved within the window; a session's
 // `SendMessage` reads its target's meta, and the rest only where that names a drafter.
-// GUARD_EDIT_OK: feature 477 T295 - adding an operation, a second spec-cycle on a feature refused while one runs
 
 use std::fs::File;
 use std::io::{BufRead, BufReader, Read};
@@ -49,7 +48,7 @@ const DRAFTERS: [&str; 2] = ["spec-cycle", "spec-amend"];
 const WINDOW_S: u64 = 3_600;
 
 // The longest first line (the prompt) read from a transcript.
-// PROCESS: GUESS - a knob: the largest spec-cycle prompt of the coordinator's session (2026-12-09) is a few KB.
+// PROCESS: GUESS - a knob: far above a spec-cycle prompt, the largest seen a few KB.
 const FIRST_LINE_MAX: u64 = 262_144;
 
 // The feature a prompt names, by its first match of each form in turn.
@@ -159,8 +158,8 @@ fn plain(id: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
 }
 
-// The drafter `event` starts from the subagents directory `dir`: an `Agent` dispatch of a drafter type naming a feature, or (477
-// T332) a `SendMessage` resuming a drafter of the session's whose meta and first prompt name its type and feature.
+// The drafter `event` starts from the subagents directory `dir`: an `Agent` dispatch of a drafter type naming a feature, or a
+// `SendMessage` resuming a drafter of the session's whose meta and first prompt name its type and feature.
 fn start<'a>(event: &'a Event, dir: &Path) -> Option<Start<'a>> {
     let input = event.input.get("tool_input")?;
     match event.tool() {
@@ -197,7 +196,7 @@ fn start<'a>(event: &'a Event, dir: &Path) -> Option<Start<'a>> {
 }
 
 // The verdict on one `PreToolUse` call: a refusal where the session dispatches a second drafter on a feature, or resumes one
-// beside another of its feature that runs (477 T332).
+// beside another of its feature that runs.
 pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let transcript = field(&event.input, "transcript_path");
     if !field(&event.input, "agent_id").is_empty() || transcript.is_empty() {
@@ -242,7 +241,6 @@ pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
 }
 
 // The refusal of `what` (a dispatch, or a resume where `resume`) on `feature` while `first` runs.
-// GUARD_EDIT_OK: feature 477 T332 - adding an operation, a resume of a drafter refused beside another of its feature that runs
 fn refusal(feature: &str, what: &str, resume: bool, first: &Running) -> String {
     let Running {
         id,

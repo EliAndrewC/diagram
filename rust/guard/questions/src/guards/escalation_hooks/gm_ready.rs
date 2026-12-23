@@ -1,11 +1,9 @@
-// A TASK HELD FOR THE GM WHOSE WAITS HAVE LANDED IS NAMED TO HIM, ONCE (501 T17): the session's Stop reads the tasks ready for him
-// (`l7r_queue::builder_queue::readings::ready_for_gm`: an open GM question their one hold left, their own `(waits: ...)` landed) and
-// refuses the turn once for each one not yet told, naming it, its question and the command that records his review. A task the
-// final message names (`495 T43`) is told by it. Told is kept in the escalation state until the task leaves the list - `make
-// gm-reviewed` or its question's hold cleared - so it is said once, never every Stop. WHY: 495 T43 became the GM's when 495 T42
-// landed (2026-12-19 21:08Z), and nobody told him for two days, until he asked on 2026-12-21 (the GM 2026-12-19: "a task that, like,
-// waits on me where you as the orchestrator would let me know when that is ready").
-// GUARD_EDIT_OK: feature 501 T17 - a GM-held task whose waits have landed named to the session once
+// A task held for the GM whose waits have landed is named to him, once: nothing else tells him that a task has become his. The
+// session's Stop reads the tasks ready for him (`l7r_queue::builder_queue::readings::ready_for_gm`: an open GM question their one
+// hold left, their own `(waits: ...)` landed) and refuses the turn once for each one not yet told, naming it, its question and
+// the command that records his review. A task the final message names (`495 T43`) is told by it. That it was told is kept in the
+// escalation state until the task leaves the list - `make gm-reviewed` or its question's hold cleared - so it is said once, not
+// at every Stop.
 
 use std::path::Path;
 

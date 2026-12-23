@@ -1,4 +1,4 @@
-// The dispersed farmstead's layout: its unit tests, against values the Python layout gives the same input (feature 444 T30).
+// The dispersed farmstead's layout. The rectangles expected were worked out by a separate implementation of it, not by this one.
 //
 // Research:
 //     the dispersed layout's tests - NONE: fixtures and assertions, deciding nothing about the place
@@ -105,7 +105,7 @@ fn a_ring_with_its_well_pocket_turned_southwest_and_northeast_is_pythons() {
         (435.96, 499.1, 92.08, 17.0),
     ];
     assert!(ne.groves.iter().zip(want).all(|(&a, b)| near(a, b)));
-    // a ring's well pocket stands below a shallow yard's middle, its wellhead clear of the house's front wall
+    // A ring's well pocket stands below a shallow yard's middle, so that its wellhead is clear of the house's front wall.
     let deep = Spec {
         yard: (20.0, 6.0),
         ..spec(4, false, 55.6)
@@ -233,11 +233,11 @@ fn a_grove_farm_is_laid_round_its_bands_and_turned_with_its_house() {
     assert!(b.unlaid.is_none(), "{:?}", b.unlaid);
     assert_eq!(b.groves.len(), 5);
     assert!(b.groves.iter().any(|g| g.2 == Depth::Deep));
-    // the yard and the bed turned with the house about its center; the bands unraked
-    // (at 8 degrees a yard 28 ft or more south of the house's center stands over 3.5 ft sideways of it)
+    // The yard and the bed turn with the house about its center. At 8 degrees a yard 28 ft or more south of the house's center stands
+    // over 3.5 ft sideways of it.
     assert!((b.yard.0 - 500.0).abs() > 3.5);
     assert!(b.well.is_some() && b.boxes.len() == 2 + b.gardens.len() + b.fixtures.len());
-    // every part and the grove's frame inside the box round them
+    // Every part and every band is inside the box round them from west to east.
     let inside = |r: Rect| {
         r.0 - r.2 / 2.0 >= b.bbox.0 - b.bbox.2 / 2.0 - 1e-9
             && r.0 + r.2 / 2.0 <= b.bbox.0 + b.bbox.2 / 2.0 + 1e-9
@@ -252,7 +252,7 @@ fn a_grove_farm_is_laid_round_its_bands_and_turned_with_its_house() {
         .iter()
         .filter(|(k, _)| *k != Kind::Persimmon)
         .all(|&(_, f)| b.groves.iter().all(|g| !meets(f, g.0))));
-    // a two-sided grove with no well: no way in to keep, no pocket
+    // A two-sided grove with no well has no way in to keep and no pocket.
     let open = grove_bundle(
         &lot,
         (500.0, 400.0),
@@ -270,7 +270,7 @@ fn a_grove_farm_is_laid_round_its_bands_and_turned_with_its_house() {
         &mut t,
     );
     assert!(open.well.is_none() && open.groves.len() == 2);
-    // a lot whose bath room finds no wall clear inside a closed ring is not the household's
+    // Of these crowded lots inside a closed ring, at least one finds no seat for a fixture, and its layout is not the household's.
     let crowded = Lot {
         fixtures: vec![
             Kind::Retirement,
@@ -298,7 +298,6 @@ fn a_grove_farm_is_laid_round_its_bands_and_turned_with_its_house() {
         )
     });
     assert!(tight.into_iter().any(|b| b.unlaid.is_some()));
-    // a lot with no fixtures lays none
     let bare = Lot {
         fixtures: vec![],
         ..lot

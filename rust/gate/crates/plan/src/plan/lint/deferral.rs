@@ -1,10 +1,11 @@
-// The deferral's form (feature 451 T17, D15; FR-009): a `**Found and left?**` item that defers a defect states why it is not fixed in
-// this task, the task it is filed as and the open task it lands before, and a fix of a class of defect says how every instance was
-// found. Two of the window's first-round plan-review blocks were deferrals with no order (the spec's User Story 5).
+// The deferral's form: a `**Found and left?**` item that defers a defect states why it is not fixed in this task, the task it is filed as
+// and the open task it lands before, and a fix of a class of defect says how every instance was found. A deferral with no order is one
+// a plan review blocks a round on.
 //
-// An item passes untouched when it says `fixed here` or `not a defect` (`docs/process/feature-work/part-2.md`), and the whole answer when it opens with
-// `none` (the template's `<none - ...>` placeholder among them). Every other item is a deferral and owes its three parts: one that
-// says when it is mended ("before its tick", "before T<own> lands") is no exception (495 T57).
+// The whole answer passes untouched when it opens with `none` (the template's `<none - ...>` placeholder among them), and an item when
+// it says `fixed here` or `not a defect` (`docs/process/feature-work/part-2.md`) and names no task it is filed as or lands before. Every
+// other item is a deferral and owes its three parts: one that says when it is mended ("before its tick", "before T<own> lands") is no
+// exception.
 //
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW`
 
@@ -37,7 +38,7 @@ static REASON: LazyLock<Regex> = LazyLock::new(|| {
         r"(?i)\bnot fixed (?:here|in this task)\b\s*(?:[:(;,-]|because\b|since\b|as\b)\s*[^\s.]+\s+[^\s.]+",
     )
 });
-// A task id, its feature's number before it where it is filed in another feature (`489 T16`, 489 T22).
+// A task id, its feature's number before it where it is filed in another feature (`489 T16`).
 const TASK: &str = r"(?:\d{3}\s+)?T\d+[a-z]?";
 static FILED: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
@@ -53,10 +54,9 @@ static ORDER: LazyLock<Regex> = LazyLock::new(|| {
 static ID: LazyLock<Regex> = LazyLock::new(|| re(TASK));
 // A feature-qualified id's two halves: `489 T16`.
 static QUALIFIED: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d{3})\s+(T\d+[a-z]?)$"));
-// A class of defect (D15: "every writer", "each of the forms", "all the files"): the nouns a defect's class is named by, after each of
-// the three openings ("each of the tests" names none, 495 T57). "every crate", "every test" and "every suite" name what a tool or a
-// run covers, not a defect's reach - the throwaway replay read T14's "`make format` formats every crate" as a class fix (measured
-// 2026-11-20), so they are left out.
+// A class of defect ("every writer", "each of the forms", "all the files"): the nouns a defect's class is named by, after each of
+// the three openings ("each of the tests" names none). "every crate", "every test" and "every suite" name what a tool or a run covers,
+// not a defect's reach ("`make format` formats every crate"), so they are left out.
 static CLASS: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)\bevery\s+(?:\w+\s+)?(?:writers?|readers?|forms?|files?|callers?|instances?|cop(?:y|ies)|sites?|guards?)\b|\b(?:each of|all(?: of)?) the\s+(?:\w+\s+)?(?:writers|readers|forms|files|callers|instances|copies|sites|guards)\b",
@@ -66,7 +66,7 @@ static OBSERVED: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\bobserved\s+20\d\d-\d\d-\d\d\s*,\s*method:"));
 
 // The feature's task boxes: each id filed in `tasks.md` or `tasks-done.md`, and those an unticked box of `tasks.md` holds; and its
-// directory, whose number makes `477 T16` its own `T16` and whose siblings hold another feature's boxes (489 T22).
+// directory, whose number makes `477 T16` its own `T16` and whose siblings hold another feature's boxes.
 pub(super) struct Boxes {
     pub(super) filed: BTreeSet<String>,
     pub(super) open: BTreeSet<String>,
@@ -103,10 +103,9 @@ impl Boxes {
         name.split_once('-').map_or("", |(n, _)| n)
     }
 
-    // `id` as this feature reads it (489 T22; spec FR-005): a qualified id resolved through the task map
-    // (`l7r_records::features::moved`, `specs/task-map.tsv` under the repository root two levels above `dir`), so a moved task's old
-    // `477 T241` reads as its `489 T07`; one standing in this feature bare (`477 T16` in feature 477 is `T16`), another's kept,
-    // its space made one.
+    // `id` as this feature reads it: a qualified id resolved through the task map (`l7r_records::features::moved`, `specs/task-map.tsv`
+    // under the repository root two levels above `dir`), so that a moved task's old `477 T241` reads as its `489 T07`; one that then stands
+    // in this feature is bare (`477 T16` in feature 477 is `T16`), another feature's keeps its number, its space made one.
     fn canon(&self, id: &str) -> String {
         let Some(c) = QUALIFIED.captures(id).ok().flatten() else {
             return id.to_owned();
@@ -126,8 +125,8 @@ impl Boxes {
 
     // Whether `id` (canonical) is open, where it is filed: a bare id in this feature's boxes, a qualified one in the boxes of the
     // feature directory beside this one whose name opens with its number. Not filed: why. A feature closed by its Status line
-    // (`l7r_records::features::closed_by_status`, the read `make task-add`'s refusal makes) has its tasks read no more (spec FR-008):
-    // an id there the map moves nowhere is refused.
+    // (`l7r_records::features::closed_by_status`, the read `make task-add`'s refusal makes) has its tasks read no more: an id there that
+    // the map moves nowhere is refused.
     // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.deferral_formed`
     fn state(&self, id: &str) -> Result<bool, &'static str> {
         const NOWHERE: &str = "is filed in no tasks.md or tasks-done.md";
@@ -161,7 +160,7 @@ impl Boxes {
 }
 
 // The task ids `text` names, joined, where it names some and none is open in its feature's boxes; None where one is, or it names none
-// (a filing checklist's last answer, 489 T89).
+// (a filing checklist's last answer).
 pub(in super::super) fn none_open(spec_dir: &Path, text: &str) -> Option<String> {
     let boxes = boxes(spec_dir);
     let ids: Vec<&str> = ID
@@ -173,7 +172,7 @@ pub(in super::super) fn none_open(spec_dir: &Path, text: &str) -> Option<String>
     (!ids.is_empty() && !ids.iter().any(open)).then(|| ids.join(", "))
 }
 
-// Each item of each found-and-left answer that is not `none`: (its start, its end, its text) in `section`. An answer's `- ` items
+// Each item of each found-and-left answer that is not `none`: (its start, its end, its text) in `section`. An answer's `- ` or `* ` items
 // each, and its words before the first; an answer with no list, one item.
 fn items(section: &str) -> Vec<(usize, usize, &str)> {
     let mut out = Vec::new();
@@ -241,7 +240,7 @@ fn deferrals<'s>(section: &'s str, boxes: &Boxes) -> Vec<Deferral<'s>> {
             ((a, z), text, canon(filed), canon(order))
         })
         // an item naming a task it is filed as or lands before defers, whatever else it says: a paragraph holding a deferral and a
-        // note of no defect is judged as the deferral (449's T226 and T234 read so, measured 2026-11-20, the throwaway replay)
+        // note of no defect is judged as the deferral
         .filter(|(_, text, filed, order)| {
             !filed.is_empty() || !order.is_empty() || !not_deferred(text)
         })
@@ -285,7 +284,7 @@ pub(super) fn unformed(section: &str, boxes: &Boxes) -> Vec<((usize, usize), Str
 }
 
 // Every deferral whose task id or "lands before" id names a task filed but not OPEN - `make decide`'s half, judged once, at the
-// decision (D15).
+// decision, since a task open then may rightly close before the section is read again.
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.deferral_open`
 pub(super) fn closed(section: &str, boxes: &Boxes) -> Vec<((usize, usize), String)> {
     let mut out = Vec::new();

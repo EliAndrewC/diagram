@@ -1,6 +1,6 @@
-// The checks' phase lines (feature 451 T05, plan D4, FR-003): each step a check runs - a test binary's build, its run, a family's
-// coverage build, a crate's coverage run, a lint, a format - writes one `Phase` line to the event log with its wall-clock span, so a
-// `make static`'s compile and tests are told apart; a kept result ran nothing and writes none.
+// The checks' phase lines: each step a check runs - a test binary's build, its run, a family's coverage build, a crate's coverage run, a
+// lint, a format - writes one `Phase` line to the event log with its wall-clock span, so that a `make static`'s compile and its tests
+// can be told apart. A kept result ran nothing and writes none.
 
 use serde_json::Value;
 
@@ -104,8 +104,8 @@ fn a_fresh_test_run_books_its_build_apart_and_lint_and_format_one_line_a_crate()
         no_reuse: true,
         ..w
     });
-    // a fresh run compiles from cold: its `cargo test`'s build is asked first, `--no-run`, and booked `build`; the run that follows
-    // compiles nothing and is booked `test` (the plan review, 2026-11-20: the GM asked how much time goes to recompiling)
+    // a fresh run compiles from cold, so its `cargo test`'s build is asked first, `--no-run`, and booked `build`; the run that follows
+    // compiles nothing and is booked `test`. Booked as one, the time that goes to recompiling could not be read
     let (done, lines) = during(&root, 0, || {
         answer(&fresh, "test", &["rust/a".to_owned()], false)
     });
@@ -142,9 +142,8 @@ fn a_fresh_test_run_books_its_build_apart_and_lint_and_format_one_line_a_crate()
     assert_eq!(lines, Vec::<Value>::new());
 }
 
-// THE DEPENDENTS' COMPILE WRITES ITS LINE (477 T629): `check --dependents`' `cargo check` of each crate (477 T281) takes a build
-// slot and writes its start mark as step `check`, so it writes a `check` Phase line a crate, which closes that mark for `make
-// holder-peaks`; with none, 2,043 marks of 2026-12-14..16 were "of a step no Phase line closes" and their compiles unread.
+// `check --dependents` runs a `cargo check` of each crate in a build slot and writes the slot's start mark as step `check`. Its `check`
+// Phase line, one a crate, is what closes that mark for `make holder-peaks`; without it the compile cannot be read.
 #[test]
 fn a_dependents_check_writes_a_check_line_a_crate() {
     let (root, world) = built("phases-check");
@@ -193,8 +192,8 @@ fn a_counting_free_run_books_its_build_apart_and_a_failed_build_runs_nothing() {
     assert_eq!(calls(&broken).len(), 1, "{:?}", calls(&broken));
 }
 
-// A build that named no binary (feature 451 T05): the binary key's build passed and wrote its `build` line, so the `cargo test` after
-// it compiles nothing, is booked `test` alone, and no build is asked again.
+// A build that named no binary: the binary key's build passed and wrote its `build` line, so the `cargo test` after it compiles nothing,
+// is booked `test` alone, and no build is asked again.
 #[test]
 fn a_build_that_named_no_binary_is_booked_once_and_its_run_alone() {
     let (root, _, _) = kept_crates();
@@ -231,7 +230,7 @@ fn a_coverage_run_writes_its_family_s_build_and_each_crate_s_run() {
             step("cover-run", "rust/a", 0)
         ]
     );
-    // the family's build names the crates cargo compiled (451 T528), a run none
+    // the family's build counts the crates cargo compiled, a run none
     let counted: Vec<&Value> = lines.iter().map(|l| &l["compiled"]).collect();
     assert_eq!(counted, [&Value::from(1), &Value::Null]);
     // a failing crate's run says its code
@@ -275,7 +274,7 @@ fn the_run_s_target_is_its_make_s_first_goal_or_the_gate_s_own_form() {
         run_target("/home/u/.cache/l7r-rust test --crate a", "test"),
         "rust-test"
     );
-    // a goal-less make names no goal (feature 451 T15: `invoked` reads it as `.DEFAULT_GOAL`)
+    // a goal-less make names no goal
     assert_eq!(run_target("make -j 4", "lint"), "rust-lint");
     assert_eq!(step_of("test-counters"), Some("test"));
     assert_eq!(step_of("cover"), None);

@@ -1,5 +1,4 @@
-// The edit lines read, the touched files found, and a delta with nothing to judge (451 T254: the reader moved here from
-// `land/ready.rs`, its edges pinned by this crate's own tests).
+// The edit lines read, the touched files found, and a delta with nothing to judge.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -83,8 +82,8 @@ fn a_delta_of_only_sectioned_files_judges_nothing() {
     assert!(delta.judged.is_empty() && delta.committed.is_empty());
 }
 
-// 468 T02: an Edit's full lines read from its file after the edit - the text around it on its first and last line taken in - and
-// none where its place is not known (empty, not found, found twice).
+// An Edit's full lines read from its file after the edit - the text around it on its first and last line taken in - and none where
+// its place is not known (empty, not found, found twice).
 #[test]
 fn an_edit_names_the_full_lines_it_added_and_cut() {
     use super::{edit_lines_of, line_digest};
@@ -119,7 +118,7 @@ fn a_diff_is_read_per_file_by_its_changed_lines() {
 }
 
 // An edit naming its lines touches a file only where the delta's diff adds or cuts one; a shell write, a line naming none, and a
-// file the diff read names nothing of are held by time as before.
+// file the diff read names nothing of are held by time alone.
 #[test]
 fn an_edit_naming_its_lines_touches_only_a_diff_carrying_one() {
     use super::{line_digest, Lines};
@@ -184,7 +183,7 @@ fn a_delta_carries_its_diff_by_lines() {
     assert_eq!(delta.lines["m"].adds, [super::line_digest("mine")].into());
 }
 
-// 477 T329: a feature's plan rolled over into `plan/` parts - a part is sectioned as plan.md is, so no task's edit holds it; another
+// A feature's plan rolled over into `plan/` parts - a part is sectioned as plan.md is, so no task's edit holds it; another
 // feature's part and another file under the feature are judged.
 #[test]
 fn a_rolled_over_plan_s_part_is_sectioned() {
@@ -209,7 +208,7 @@ fn a_rolled_over_plan_s_part_is_sectioned() {
     );
 }
 
-// 477 T330: a rolled-over tasks.md's part is sectioned as tasks.md is; another feature's, or a file beside the parts, is judged.
+// A rolled-over tasks.md's part is sectioned as tasks.md is; another feature's, or a file beside the parts, is judged.
 #[test]
 fn a_rolled_over_tasks_md_s_part_is_sectioned() {
     let names = [

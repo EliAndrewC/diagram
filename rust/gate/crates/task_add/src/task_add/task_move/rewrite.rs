@@ -1,10 +1,10 @@
-// The moved material rewritten (489 D4, D6, D7): a moved task's line, plan section, review record and queue entry, renumbered and
-// with every bare reference qualified, so a bare `T<n>` never reads as the successor's own task of that number.
+// The moved material rewritten: a moved task's line, plan section, review record and queue entry, renumbered and with every bare
+// reference qualified, since a bare `T<n>` would read as the successor's own task of that number.
 //
-// D6: each bare `T<n>` is qualified - to its new reference where `T<n>` moved, whichever successor took it; to `<closing> T<n>`
-// where it did not; and in a line or section that itself came into the closing feature by an earlier move (its old reference
-// first, `(470 T86)`), to that origin feature. A qualified reference (`477 T241`, `477:T241`) is left as it is; a decision id
-// (`T621-D1`) is the record's to renumber (D7), so in prose it is left too.
+// A bare `T<n>` is qualified to its new reference where it moved, whichever successor took it, and to `<closing> T<n>` where it did not.
+// A line or section that came into the closing feature by an earlier move, and so opens with its old reference, `(470 T86)`, is
+// qualified to that feature. A qualified reference (`477 T241`, `477:T241`) is left as it is, and so is a decision id (`T621-D1`), which
+// only the review record, and a heading that opens with it, renumbers.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -74,8 +74,8 @@ pub(crate) fn qualify(text: &str, from: &str, closing: &str, moved: &Moved) -> S
     out + &text[last..]
 }
 
-// The box block `block` of `old` (its line and the lines under it) as the successor carries it: the new id, the old reference
-// first (D4), the rest qualified.
+// The box block `block` of `old`, its line and the lines under it, as the successor carries it: the new id, the old reference first, and
+// the rest qualified.
 pub(crate) fn box_line(block: &str, old: &str, new: &str, closing: &str, moved: &Moved) -> String {
     let from = origin(block, closing);
     let head = format!("- [ ] {old}");
@@ -118,9 +118,9 @@ pub(crate) fn section(
         .collect()
 }
 
-// A review record of `old` carried as `new`'s (D7): where its digest was the old section's (`old_sha`), under the new section's
-// (`new_sha`) with its decisions renumbered; where it was not, under its old digest, so a stale review stays stale. Either way a
-// `moved_from` names the old reference and digest.
+// A review record of `old` carried as `new`'s. Where its digest was the old section's (`old_sha`) it goes under the new section's
+// (`new_sha`), its decisions renumbered; where it was not, it keeps its digest, so that a stale review stays stale. A `moved_from` names
+// the old reference and digest.
 pub(crate) fn record(
     entry: &Value,
     old_ref: &str,
@@ -154,7 +154,7 @@ pub(crate) fn record(
 }
 
 // A queue entry `line` of the closing feature carried into successor `to`: its tasks renumbered, each `waits=` task qualified
-// (`<feature>:T<n>`, bare where the same successor took it), a wait on a task left behind done dropped and said in `note=`, the
+// (`<feature>:T<n>`, bare where the same successor took it), a wait on a task done before the move dropped and said in `note=`, and the
 // note's bare references qualified.
 pub(crate) fn queue_entry(line: &str, to: &str, closing: &str, moved: &Moved) -> String {
     let (head, note) = match line.find(" note=") {

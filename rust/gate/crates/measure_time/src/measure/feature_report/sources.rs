@@ -246,7 +246,7 @@ pub fn tasks_done(d: &Path) -> Result<(usize, usize), Raised> {
     super::super::events::text_if_file(&d.join("tasks.md"))?;
     // the open tasks, with the parts of a `tasks.md` that was split
     let text = l7r_records::features::tasks::joined(
-        &l7r_records::features::archive::tasks_parts::full(d),
+        &l7r_records::features::task_view::open_tasks(d),
         &l7r_records::features::tasks::done_text(d)?,
     );
     Ok((

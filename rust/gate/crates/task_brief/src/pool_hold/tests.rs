@@ -1,5 +1,5 @@
-// `make pool-hold` (468 T130): a hold set with its reason, listed, lifted by name or whole, refused without a reason or with words
-// that name no task, outside a repository; and a builder's tree taken for a held task - cold, then warm - lifting it.
+// `make pool-hold`: a hold set with its reason, listed, lifted by name or whole, refused without a reason or with words that name no
+// task, outside a repository; and a builder's tree taken for a held task - cold, then warm - lifting it.
 
 use l7r_lane::pool_hold;
 
@@ -52,7 +52,7 @@ fn a_hold_is_set_listed_and_lifted() {
         .stdout
         .ends_with("pool-hold: r5 held since 2026-12-05T05:00:00Z - waits on its fix\n"));
     assert!(r("r5", "", true).stdout.contains("lifted r5"));
-    // 470 T158: a SCHED_OK's pass is listed apart, as no hold, and CLEAR=1 naming it ends it
+    // a SCHED_OK's pass is listed apart, as no hold, and CLEAR=1 naming it ends it
     l7r_queue::sched_pass::record(
         &common,
         &[("9001 T03".to_owned(), "cmd".to_owned())],
@@ -120,8 +120,8 @@ fn a_tree_taken_for_a_held_task_lifts_it() {
     assert_eq!(super::go(&common, &["T09".to_owned()], "9001"), "");
 }
 
-// 468 T140: `make pool-pause` refused without a reason and outside a repository, set and listed; `make pool-resume` lifts it once,
-// naming the tasks filed under it, which stay held.
+// `make pool-pause` refused without a reason and outside a repository, set and listed; `make pool-resume` lifts it once, naming the
+// tasks filed under it, which stay held.
 #[test]
 fn the_pool_is_paused_listed_and_resumed() {
     let (_dir, root) = layout_world("pool-pause-verb");
@@ -183,8 +183,8 @@ fn the_pool_is_paused_listed_and_resumed() {
     assert_eq!(super::resume(&none).code, 2);
 }
 
-// 468 T146: `make pool-hold FILINGS=on REASON=` set and listed, refused without a reason, a word neither on nor off, or outside a
-// repository; `FILINGS=off` lifts it once, the tasks held kept; unwritable, said.
+// `make pool-hold FILINGS=on REASON=` set and listed, refused without a reason, a word neither on nor off, or outside a repository;
+// `FILINGS=off` lifts it once, the tasks held kept; unwritable, said.
 #[test]
 fn the_hold_on_filing_is_set_listed_and_lifted() {
     let (_dir, root) = layout_world("pool-hold-filings-verb");
@@ -257,9 +257,9 @@ fn the_hold_on_filing_is_set_listed_and_lifted() {
     );
 }
 
-// RED FIRST (477 T401): `make pool-pause SOFT_CAP=1` reads this session's usage reading and records the account, its 7-day figure
-// and its cap with the pause, its reason saying so where none is given; the pause lifts itself once that account's cap is raised
-// above the figure. Refused where the session has no live reading or its figure is under the cap.
+// `make pool-pause SOFT_CAP=1` reads this session's usage reading and records the account, its 7-day figure and its cap with the pause,
+// its reason saying so where none is given; the pause lifts itself once that account's cap is raised above the figure. Refused where
+// the session has no live reading or its figure is under the cap.
 #[test]
 fn the_soft_cap_s_pause_records_its_reading_and_lifts_itself() {
     let (dir, root) = layout_world("pool-pause-soft-cap");
@@ -301,7 +301,7 @@ fn the_soft_cap_s_pause_records_its_reading_and_lifts_itself() {
     );
     let s = z.soft_cap.unwrap();
     assert_eq!((s.account.as_str(), s.usage, s.cap), ("u", 61.0, 60.0));
-    // the GM raises the cap: the pause stands no more
+    // the cap raised: the pause stands no more
     put("caps.json", serde_json::json!({"u": {"cap": 85}}));
     assert_eq!(pool_hold::paused_in(&common, Some(&caps)), None);
     // under the cap: refused; a reason given is kept, and an account with no name said as this account's
@@ -335,8 +335,8 @@ fn the_soft_cap_s_pause_records_its_reading_and_lifts_itself() {
     assert_eq!(crate::pool_hold::pause_cli(&root).code, 2);
 }
 
-// 494 T49: a hold waits for a brief of its task under way, whose handout would lift it as the GM's go acted on: it is written only
-// once its task's turn is taken, and that turn is held till it is. What the wait itself does is `run_held`'s own tests'.
+// A hold waits for a brief of its task under way, whose handout would lift it as the GM's go acted on: it is written only once its
+// task's turn is taken, and that turn is held till it is. What the wait itself does is `run_held`'s own tests'.
 #[test]
 fn a_hold_set_during_a_brief_of_its_task_is_written_after_it() {
     use crate::run_held::{briefing_path, turn, HOLDS, TURN_WAIT_S};
@@ -357,14 +357,14 @@ fn a_hold_set_during_a_brief_of_its_task_is_written_after_it() {
         assert_eq!((set.code, asked.get()), (0, true), "{}", set.stderr);
         assert_eq!(pool_hold::clear(&common, &[]), [name.to_owned()]);
     }
-    // 494 T78: the hold names itself in the lock it takes, by the verb itself
+    // the hold names itself in the lock it takes, by the verb itself
     assert_eq!(run(&root, "9001 T02", "waits its turn", false, utc).code, 0);
     let stamp = std::fs::read_to_string(briefing_path(&common, "9001", "T02")).unwrap();
     assert_eq!(stamp, format!("{} make pool-hold", std::process::id()));
 }
 
-// 494 T76: a hold of a task whose tree is held names that tree and what ends its builder: `make run-stop` for the runner's whose end
-// is unread, by its repair's id for a repair, else the release; a task with no tree, or whose tree is its repair's, names none.
+// A hold of a task whose tree is held names that tree and what ends its builder: `make run-stop` for the runner's whose end is unread,
+// by its repair's id for a repair, else the release; a task with no tree, or whose tree is its repair's, names none.
 #[test]
 fn a_hold_of_a_task_with_a_tree_names_the_command_that_stops_its_builder() {
     use l7r_base::names::{lane_dir, LANE_LOG, POOL_LOG};

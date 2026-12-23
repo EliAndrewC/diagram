@@ -3,13 +3,13 @@
 Load this file when: you judge this sorting (T33, T36), correct it (T35), or move `docs/guidance/research/` by it (T46, T66, T74).
 
 **Result, 2026-12-22, at develop 0c5200a29f: 12 files, 1,256 lines, 286 passages - 217 decisions, 33 reference, 36 dead.** The
-decision passages say the same rules up to four times over; they come to 32 decisions, below. Nothing has moved. Corrected by
-T35 on the findings of [`readings/guidance-a-1.md`](../readings/guidance-a-1.md).
+decision passages say the same rules up to four times over; they come to 34 decisions, below. Nothing has moved. Corrected by
+T35 on the findings of [`readings/guidance-a-1.md`](../readings/guidance-a-1.md), and by T36 on those of [`readings/guidance-2.md`](../readings/guidance-2.md).
 
 - **A program names every document of the folder**, so nearly all of it is T66's and only the index is left to T46: "What names each file".
 - **Twelve passages are at odds with a later ruling, or stale**: A1 to A12, below.
 - **Five passages of the GM's words stand in no request, rulings file or `docs/gm-rulings`**: "His words", below.
-- **Ten of the decisions exist but are still to be converted**, and what joins one waits for its conversion. Twenty-one are new, one is converted.
+- **Nine of the decisions exist but are still to be converted**, and what joins one waits for its conversion. Twenty-one are new, four are converted.
 
 **How to read a line.** `lines` are the source file's, first to last with no gap; a line two passages share is in both. A decision's line names
 the decision and, after the dot, a proposed name for the rule. `why.md`, `history.md` or `enforcement` after a name: that part of the decision
@@ -41,7 +41,7 @@ today; where a question has still to be written, the row says so.
 
 | decision | else | broken | held by |
 |---|---|---|---|
-| `RESEARCH_BEFORE_GUESS` | guess, or ask the GM, and search later | a guess stands where the record has an answer | `docs/process/approach-checklist.md` item 3; `make research-backlog`, which lists what was drawn unsearched; `impl-drift`, which refuses an UNRESEARCHED a page answers |
+| `RESEARCH_BEFORE_GUESS`: the search comes first, and the order of the rungs. What follows the search, a finding implemented or a silent record given a knob or the easier route, is `MAPS_FOLLOW_RESEARCH_UNASKED` | guess, or ask the GM, and search later | a guess stands where the record has an answer | `docs/process/approach-checklist.md` item 3; `make research-backlog`, which lists what was drawn unsearched; `impl-drift`, which refuses an UNRESEARCHED a page answers |
 | `GROUNDING_AT_BOTH_ENDS` | trust the checks, which prove only that a map agrees with itself | a map of something that never was: rice and rape in flower side by side | the plan template's question, "The historical grounding bookends" |
 | `ATTESTED_FORMS_ROLLED` (one with T30's) | pick the likelier form, or pick by hand | maps alike where history allowed them to differ | `impl-drift` (IN-STEP asks that attested forms be rolled); `settlement-review`; for the seed and the name alone, `roll` in `rust/phases/src/pyrand.rs` and `rust/mode_a/src/compound/roll.rs`; on a sheet, what T30's row names |
 | `CHINA_FIRST_THEN_JAPAN` | Japan first, the better documented | land and settlements of the wrong country | the `research-pass` agent's rules; the plan template |
@@ -72,13 +72,15 @@ stand with the five labels because the choice is one: what is written down when 
 | decision | else | broken | held by |
 |---|---|---|---|
 | `HOUSE_STYLE_CORRECTED` | correct quotations too | a source's words changed | `house_style_hooks.rs`; it has the rule, so nothing joins |
+| `ARCHIVE_READ_BEFORE_WEB` | search the web each time | a page is paid for twice, or read through a summary | `archive_first_hooks.rs`; `make source-pages` refuses a second read with no reason |
+| `MAPS_FOLLOW_RESEARCH_UNASKED` | ask the GM before a map is moved, or where the record is silent | the map stays wrong until he answers | `escalation-check`, tests 4 and 5 |
+| `DEFECT_IS_WRONG_OUTCOME` | mend the code for each mismatch | work that is right is sent back | item 12 of `docs/process/approach-checklist.md`; `impl-drift`, which names a fix and its effect |
 
 ### Standing, still to be converted: what joins one waits
 
 | decision | else | broken | held by |
 |---|---|---|---|
 | `GM_ESCALATIONS_FILTERED` | ask the GM whenever in doubt | the GM decides again what was decided, and the work waits | `escalation-check`, tests 2, 4 and 5 |
-| `ARCHIVE_READ_BEFORE_WEB` | search the web each time | a page is paid for twice, or read through a summary | `archive_first_hooks.rs`; `make source-pages` refuses a second read with no reason |
 | `DOWNLOAD_COPY_MARKED_BY_GM` | write in the GM's copy, or insert in the middle | his marks are lost, or he misses an entry above where he stopped | `download_copy_hooks.rs`; `make download-add`; the push |
 | `RECORD_CHECKS_OWED_BY_WORDS` | run every check on every change | tokens wasted, or a changed claim unchecked | `make record-owed`; `scripts/gates/entry-gate.sh`; `research_boxes.rs` for a task's boxes |
 | `RESEARCH_CLAIMS_CHECKED` | close when the research is written | a map goes on contradicting a finding | `make impl-check`; `scripts/gates/claims-gate.sh` |

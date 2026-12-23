@@ -1,5 +1,5 @@
-// The commit a builder's delta is read from (490 T43, `start.rs`): a held tree's own start, else develop's merge base, over a scratch
-// repository - the readers `make builder-checks` hands it to, and `test --reaching` and `test --dependents` (`dependents::base_of`).
+// The commit a builder's delta is read from (`start.rs`): a held tree's own start, else develop's merge base, over a scratch repository.
+// Its readers are `make builder-checks`, `test --reaching` and `test --dependents` (`dependents::base_of`).
 
 use std::path::Path;
 use std::process::Command;
@@ -32,7 +32,8 @@ fn repo(name: &str) -> (l7r_base::tempdir::TempDir, std::path::PathBuf) {
 
 #[test]
 fn a_held_tree_s_delta_is_read_from_its_own_start_not_develop_s_merge_base() {
-    // b3 on 2026-12-15: taken on staging's tip past develop, its 3-file change read against develop's merge base named 155 files
+    // a tree taken on staging's tip past develop: read against develop's merge base, its own small change would name every file staged
+    // since
     let (_dir, root) = repo("490-t43-start");
     let develop = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["branch", "develop"]);

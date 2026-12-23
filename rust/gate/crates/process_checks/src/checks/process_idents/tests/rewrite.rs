@@ -1,7 +1,7 @@
-// `check process-idents --cite <IDENT>` and `--cite-all`, `make process-cite [IDENT=]` (feature 483 T02, plan D6; turned round
-// by 485 T54): every citation of the ident, or of every ident with a summary, rewritten to the bare `PROCESS: <IDENT>[.<rule>]`,
-// the summary copied after it stripped - backticks, a rule, an HTML close and what follows the comment kept, other words (a
-// reason) left - and a second run changing nothing; an ident with no summary, or none at all, refused.
+// `check process-idents --cite <IDENT>` and `--cite-all`, `make process-cite [IDENT=]`: every citation of the ident, or of every
+// ident with a summary, rewritten to the bare `PROCESS: <IDENT>[.<rule>]`, the summary copied after it stripped - backticks, a rule,
+// an HTML close and what follows the comment kept, other words (a reason) left - and a second run changing nothing; an ident with
+// no summary, or none at all, refused.
 
 use super::super::DIR;
 use super::{cite, ident, run, with, GOOD};

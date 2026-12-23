@@ -58,6 +58,6 @@ Part of [guidance-engine.md](../guidance-engine.md), which says how a row is rea
 | 49-58 | What draws a map again: its spec, every file read or missed, the engine's binary, the fonts, the picture switch | decision, new | `MAP_CACHE_SERVES_NO_STALE_MAP` | **mode**: lines 54 and 57 |
 | 60-76 | How no stale map is served: one read table, reads held against the engine's start, published whole, one run at a time | decision, new | `MAP_CACHE_SERVES_NO_STALE_MAP` |  |
 | 78-81 | What the cache cannot see: a file put back with its old times, a library loaded at run time | reference | `rust/gate/crates/pool/cache.md` |  |
-| 82-84 | Every read an engine makes is reported through `reads::note`; one that is not serves a stale map; the audit for it | decision, new | `MAP_CACHE_SERVES_NO_STALE_MAP` | **mode**: line 82 |
+| 82-84 | Every read an engine makes is reported through `reads::note`; one that is not serves a stale map; the audit for it | decision, new | `MAP_CACHE_SERVES_NO_STALE_MAP`, held by a question for a new read | **mode**: line 82; the audit, `strace`, cannot be run in this container (`PTRACE_TRACEME: Operation not permitted`, 2026-12-23) |
 | 86-91 | The trap: a miss rebuilds the entry, so a trial starts from `CACHED` | reference | `rust/gate/crates/pool/cache.md` |  |
 | 93-96 | Its counted work and what holds it | reference | `rust/gate/crates/pool/cache.md` |  |

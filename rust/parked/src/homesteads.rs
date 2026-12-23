@@ -1,6 +1,6 @@
-// The homesteads (feature 444 T30): every household seated on its own ground while no way stands, then the track out chosen and
-// each household's way laid in the gaps (0246). Ported piece by piece behind the stage's Python door, which it replaces when whole
-// (T30 D1); until then nothing calls it but its tests.
+// The homesteads: every household seated on its own ground while no way stands, then the track out chosen and each household's way
+// laid in the gaps (`research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html`). The stage is not whole,
+// so parts of it have no caller but their tests, and `dead_code` is expected.
 //
 // Research:
 //     the homesteads' stage - NONE: the stage's machinery; each rule's claim is at the unit that keeps it

@@ -1,4 +1,4 @@
-// The text checks and the spec lint (feature 449 T065-T066): `l7r-gate check <name> ...`, each one module that records its run.
+// The text checks and the spec lint: `l7r-gate check <name> ...` (`checks.rs`).
 
 pub mod checks;
 

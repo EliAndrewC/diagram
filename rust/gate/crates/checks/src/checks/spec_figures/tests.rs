@@ -97,7 +97,7 @@ fn a_round_label_passes_in_the_review_history_only() {
 // Asserts SPEC_LINTED_BEFORE_REVIEW.figure_keyed.
 #[test]
 fn a_round_label_covers_its_own_clause_not_the_whole_list() {
-    // 461 spec.md's Review history: one item's labeled figure let another item's bare `4 h 51 min` pass (461 T121).
+    // A list is one paragraph, so one item's labeled figure must not let another item's bare one pass.
     let got = check("## Review history\n\n- round 2: the baseline\n  (32 min over 130 tasks, round 2's own run of `make x`), taken.\n- later, on the 4 h 51 min stall: one round.\n");
     assert!(got.len() == 1 && got[0].contains("'4 h"), "{got:?}");
     let got =
@@ -134,8 +134,8 @@ fn a_labeled_one_shot_passes_and_its_label_may_open_a_sentence() {
     );
 }
 
-// A one-shot label covers its own clause, as T121 made the round label do: one `observed <date>` and the word `method` anywhere in a
-// paragraph let every figure of it pass, a whole Review history list included (461 T175).
+// A one-shot label covers its own clause, as a round's label does. Read over the whole paragraph, one `observed <date>` and the word
+// `method` would let every figure of a list pass.
 // Asserts SPEC_LINTED_BEFORE_REVIEW.figure_keyed.
 #[test]
 fn a_one_shot_label_covers_its_own_clause_not_the_whole_paragraph() {
@@ -149,7 +149,7 @@ fn a_one_shot_label_covers_its_own_clause_not_the_whole_paragraph() {
     assert_eq!(check("## Review history\n\n- round 2: 32 min (observed 2026-11-27; method: a stopwatch); then 9 s on this round's own run.\n- method: a stopwatch, observed 2026-11-28, 3 s.\n"), Vec::<String>::new());
 }
 
-// 495 T81: the label's `method: <how>` is asked for, not the bare word `method` beside a date.
+// The label's `method: <how>` is asked for, not the bare word `method` beside a date.
 // Asserts SPEC_LINTED_BEFORE_REVIEW.figure_keyed.
 #[test]
 fn a_dated_clause_that_only_mentions_a_method_is_unlabeled() {
@@ -166,8 +166,7 @@ fn a_dated_clause_that_only_mentions_a_method_is_unlabeled() {
     }
 }
 
-// The refusal prints the label's form, and the form it prints passes (451 T519: "date and method" was refused four pushes running,
-// since only the literal `observed YYYY-MM-DD` with the word `method` in the same paragraph passes).
+// The refusal prints the label's form, and the form it prints passes. A writer told only to give "date and method" cannot guess it.
 // Asserts SPEC_LINTED_BEFORE_REVIEW.figure_keyed.
 #[test]
 fn the_refusal_prints_the_one_shot_label_it_accepts() {

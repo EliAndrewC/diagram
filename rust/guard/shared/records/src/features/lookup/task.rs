@@ -1,4 +1,4 @@
-// A task found by its reference: a line of its feature's lists, or a file of its own (498 T02).
+// A task found by its reference: a line of its feature's lists, or a file of its own.
 
 use super::words::own_id;
 use super::{feature, no_word, one, word, At, Feature, Folder, Missed, Word};

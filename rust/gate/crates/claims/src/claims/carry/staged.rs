@@ -15,7 +15,12 @@ pub(super) fn carried(d: &Path) -> (String, String) {
         let text = git(d, &["show", &format!("{STAGING}:./{rel}")]);
         (!text.is_empty()).then_some(text)
     };
-    let tasks = l7r_records::features::archive::tasks_parts::full_with(&read);
+    let name = l7r_records::features::spec_dir::name(d);
+    let files = l7r_records::features::task_view::of_named(d, STAGING, &name);
+    let tasks = l7r_records::features::tasks::joined(
+        &l7r_records::features::archive::tasks_parts::full_with(&read),
+        &l7r_records::features::task_view::lines(&files, true),
+    );
     (tasks, read(super::RECORD).unwrap_or_default())
 }
 

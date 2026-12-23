@@ -1,5 +1,4 @@
 // `conflict.rs`'s cases: the shapes it refuses and the near misses it passes.
-// GUARD_EDIT_OK: 477 T549 - the new rule's own tests
 
 use super::cut_conflict;
 
@@ -7,7 +6,6 @@ fn cut(cmd: &str) -> bool {
     cut_conflict(cmd).is_some()
 }
 
-// The coordinator's carry of 477 T515 (2026-12-14) and the shapes the transcripts since 2026-12-01 hold.
 #[test]
 fn a_merge_cherry_pick_or_revert_piped_into_a_cutter_is_refused() {
     for cmd in [
@@ -20,7 +18,7 @@ fn a_merge_cherry_pick_or_revert_piped_into_a_cutter_is_refused() {
         "timeout 60 git merge x | egrep CONFLICT",
         "git merge x 2>&1 | tail -3; git log --oneline -1",
         "git cherry-pick --continue 2>&1 | tail -3",
-        // a group's output: a subshell's or a brace group's, past a later stage too (its plan review, 2026-12-18)
+        // a group's output: a subshell's or a brace group's, past a later stage too
         "(git merge x) | tail",
         "(cd /t && git merge x 2>&1) | tail -3",
         "{ git merge x; } 2>&1 | head -5",

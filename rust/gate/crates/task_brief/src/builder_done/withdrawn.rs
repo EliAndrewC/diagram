@@ -1,8 +1,7 @@
-// A TASK ITS BUILDER FOUND ALREADY BUILT, CLOSED FROM ITS OWN TREE (468 T104; the GM 2026-12-03 asked it prioritized): 3 of the
-// first 9 verification tasks that day (474 T20, 475 T07, 475 T08) and 7+ handouts the day before ended "already built", each
-// costing the session `make builder-tree-release`, `make task-withdraw` (refused while the tree was held) and `make file-staged`.
-// The land crate's `hand_in/already_built.rs` writes the withdrawal onto `staging`; this is its end: a `withdrawn` line on the
-// pool's log (no done ref - the lane has nothing of it to land), the tree released, the tasks' starts in it ended, ONE line.
+// A task its builder found already built, closed from its own tree, which saves the session a release, a withdrawal and a filing by
+// hand. The hand-in (`rust/gate/crates/land_hand_in/src/hand_in/already_built.rs`) writes the withdrawal onto `staging`; this is its
+// end: a `withdrawn` line on the pool's log (no done ref, since the lane has nothing of it to land), the tree released, the tasks'
+// starts in it ended, one line said.
 
 use std::path::Path;
 
@@ -23,8 +22,8 @@ impl Found {
         let line = json!({"utc": env.now, "event": "withdrawn", "tree": tree, "detail": self.holder(), "commit": sha, "evidence": evidence});
         builder_tree::log_line(p, &line);
         let freed = (self.doors.release)(p, (&self.tasks, &self.feature), &env);
-        // how many starts ended is not reported: the withdrawal's reply is ONE line (468 T104), and a start left (0 ended) holds
-        // nothing once the tasks are withdrawn - answered.rs's hand-in drops the count the same way
+        // how many starts ended is not reported: the withdrawal's reply is one line, and a start left holds nothing once the tasks are
+        // withdrawn
         let _ended =
             l7r_records::features::marks::end_in(&p.common, tree, &self.feature, &self.tasks);
         let out = one_line(&self.feature, &self.tasks, sha, said, tree);
@@ -33,9 +32,9 @@ impl Found {
 }
 
 impl Found {
-    // A LANE REPAIR FOUND ALREADY BUILT (468 T143), answered moot as `make repair-moot` answers it (`said` its line): a `withdrawn`
-    // line on the pool's log naming the repair, no commit and no done ref, the tree released, the starts ended, ONE line - its end
-    // `owed` (468 T169: `nothing owed`, or the tick its tasks still owe where the hand-in could not tick them).
+    // A lane repair found already built, answered moot as `make repair-moot` answers it (`said` its line): a `withdrawn` line on the
+    // pool's log naming the repair, no commit and no done ref, the tree released, the starts ended, one line said. The line ends with
+    // `owed`: `nothing owed`, or the tick its tasks still owe where the hand-in could not tick them.
     #[must_use]
     pub fn mooted(&self, repair: &str, evidence: &str, said: &str, owed: &str) -> Reply {
         let env = (self.doors.env)();

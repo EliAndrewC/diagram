@@ -1,11 +1,11 @@
-// A REFUSED TASK CARRIED (477 T477): a list set over a standing one carries onto its end each task the standing list holds whose
-// brief the lane's runner was refused under it (a `run-refused` move, `l7r_queue::builder_queue::policy::run::RUNNER_REFUSED`,
-// keyed by the list's `utc`) and whose box is still open, the new list naming it nowhere - each said once, with the depth it
-// stood with. A list set again without it drops it: its refusal was under the list before. WHY: on 2026-12-13 477 T450, refused at
-// 07:42:51Z for memory under the list of 04:52:52Z, was in none of the lists set at 09:02:53Z or 10:51:24Z - never briefed
-// again, nothing said, and that list's landing (477 T468) waiting on it (`docs/records/measurements/2026-12-13/477-t459-run-list-wakes/results.md`).
-// LABEL: carrying it, rather than only naming it, is a decision (unmeasured): the runner tries a refused task again under its
-// list (477 T453), and a re-set is how the session works a list, not a choice to drop what the runner gave back.
+// A refused task carried. A list set over a standing one carries onto its end each task of the standing list whose brief the lane's
+// runner was refused under it (a `run-refused` move, `l7r_queue::builder_queue::policy::run::RUNNER_REFUSED`, keyed by the list's
+// `utc`), whose box is still open and which the new list does not name. Each is said and keeps the depth it stood with. Otherwise a task
+// refused for a passing want, such as memory, and left off the next list would never be briefed again, with nothing said. A list set
+// again without the task drops it, because its refusal was under the list before.
+//
+// Carrying it, and not only naming it, is a decision that rests on no measurement: the runner tries a refused task again under its
+// list, and setting a list again is how the session works one, not a choice to drop what the runner gave back.
 
 use std::fmt::Write as _;
 use std::path::Path;

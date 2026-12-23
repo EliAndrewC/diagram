@@ -2,70 +2,49 @@
 // PROCESS: `LANE_HOLD_RELEASED`
 // PROCESS: `POOL_TREES_KEPT_BUSY.wake_elsewhere`
 //
-// `pool-idle-hooks` (feature 451 T313): the coordinating session's `Stop`, held where the lane or its hold needs the session's act,
-// and the `PreToolUse` refusals of a second wait, tier cycle or spec cycle. The name is the first rule's, which is gone.
+// `pool-idle-hooks`: the coordinating session's `Stop`, held where the lane or its hold needs the session's act, and the `PreToolUse`
+// refusals of a second wait, watchdog, tier cycle or spec cycle. A free pool tree holds no Stop, whatever the guard's name says: the
+// watchdog's `pick` wake (`rust/gate/crates/lane_watch/src/watchdog/find.rs`) names its task to a session that has gone idle.
 //
-// THE POOL RULE'S DEMAND IS RETIRED (477 T633; the GM 2026-12-16, 477's request, "the per-turn scheduler demand"): from 451 T313
-// to 477 T633 a Stop over a free pool tree and the scheduling policy's pick was held, naming the pick's `make builder-brief`, and
-// passed by a `SCHED_OK: <pick> <why>` or `POOL_IDLE_OK: <why>` line of the final message. Each such Stop was a turn of the
-// session's whole context. WHY RETIRED: over 2026-12-10 to 12-17 it held 66 Stops, 45 of them after the lane's runner took the run
-// list (`run-dispatch` = `runner`, 2026-12-13T03:48Z); of those 45, 32 were answered by a `SCHED_OK` or a recorded wait restating
-// what the runner or the handout already knew (the runner briefs it, memory or the count refuses it, the soft cap, a refused
-// base), 8 by a brief the runner had made, was about to make or had been refused (its refusal waking the session itself), 2 by
-// nothing, and 3 by the lane repairs the session briefed at 13:58-14:01Z on 12-13 - before the runner briefed repairs, from
-// 17:21Z that day; none since (`docs/process/POOL_TREES_KEPT_BUSY/measurements/`). What a Stop alone covered is the watchdog's:
-// its `pick` wake (`l7r-lane`'s `watchdog::find`, the same walk) names a free tree's pick to a session idle a minute, and a pick
-// the session sets aside is recorded by `make pool-hold` or the queue line's `waits=`.
+// IT DOES NOT FIRE: in a builder or any subagent (a payload with an `agent_id` passes); in a session the lane's runner started or a
+// child session (`l7r_lane::lane_wake::agent`); in a session with no clone, but for the refusal of a second spec cycle ([`amending`]),
+// which reads the session's transcript alone. Two refusals are asked of a subagent's call too, a second lane-wait's or watchdog's
+// ([`again`]) and a second tier cycle's ([`twice`]), since whoever makes it doubles the work.
 //
-// IT DOES NOT FIRE: in a builder or any subagent (a payload with an `agent_id` passes); in a session the lane's runner started
-// (468 T78: its environment marker, `l7r_lane::lane_wake::agent`); in a session whose tree has no clone.
-// GUARD_EDIT_OK: feature 477 T633 - the module's doc: the pool rule's Stop demand retired, its count and where it moved
+// THE POOL'S PAUSE (`l7r_lane::pool_hold::paused`): while `make pool-pause REASON=` stands, the lane hold's bound for waiting hand-ins
+// (`LANE_HOLD_STALE_S`, below) is not read, and the pause is recorded (`pool-paused`). The hold's bound on age
+// (`DELIBERATE_STOP_REMIND_S`) still holds the coordinator's Stop, paused or not (`LANE_HOLD_RELEASED.standing_bound`), and under a
+// pause the GM made so does the lane rule, every part of it: such a pause stops handouts, not the lane.
 //
-// THE POOL'S PAUSE (468 T140; `l7r_lane::pool_hold::paused`): while `make pool-pause REASON=` stands the hold rule's stale bound is not
-// read, the pass recorded (`pool-paused`) - its standing bound still holds the coordinator's Stop, paused or not (495 T75,
-// `LANE_HOLD_RELEASED.standing_bound`); the lane rule, every wake layer, still holds it (477 T400). WHY: from
-// 15:40Z on 2026-12-03, the run stopped, each newly filed task held a Stop once, ~10 forced turns of the coordinator's whole context.
-// The coordinator's Stop is still noted for `make coordinator-handover` under it (`handover`; its hold retired by 477 T269).
-// GUARD_EDIT_OK: feature 477 T633 - the module's doc: the pause silences the hold rule, the pool rule gone
-// GUARD_EDIT_OK: feature 477 T401 - the module's doc: a soft cap's pause lifted at the Stop once its cap passes its usage
 // A soft cap's pause (`make pool-pause SOFT_CAP=1`) whose account's cap is raised above the figure it was made at stands no more,
-// and the Stop takes it out of the file, said once (`paused`, 477 T401); the GM's own pause never lifts itself.
-// GUARD_EDIT_OK: feature 499 T23 - the module's doc: a soft cap's pause silences the lane rule too
-// While a soft cap's pause stands the lane rule is not asked either (499 T23; the GM 2026-12-20: "Do any of our stop hooks need
-// to be updated to not fire on every stop when the soft cap is active?"): the Stop ends the turn quietly, asking no watchdog and
-// no `LANE_WAIT_OK`, and both return once it lifts; the GM's own pause leaves the lane rule standing. WHY: on 2026-12-20 from
-// 16:48Z, the session told to wind down, each Stop named the open batch's watchdog and the stalled lane, a LANE_WAIT_OK a turn.
+// and the Stop takes it out of the file, said once ([`paused`]); a pause the GM made never lifts itself. While a soft cap's pause
+// stands the lane rule is not asked: the session has been told to wind down, and a block at every Stop would spend what the cap
+// saves.
 //
-// THE LANE'S HOLD (461 T152; `l7r_lane::lane_hold`), A DELIBERATE STOP (477 T750, `deliberate`): a standing `make lane-hold` is a
-// stop someone chose, and it stops every runner, so while it stands the lane rule's stall holds are not asked (`Lane::Stalled`,
-// `Lane::Held`) and a passing Stop prints the hold's one line; the owed dispatch and the owed list's wake source still hold. Where
-// hand-ins wait under it past `LANE_HOLD_STALE_S` (30 minutes, a GUESS knob; not read under the pool's pause), or it has stood
-// `DELIBERATE_STOP_REMIND_S` (two hours, a GUESS knob), the Stop is held ONCE a hold with a reminder naming it and `make
-// lane-release`, so a hold placed for a hand landing is not forgotten once the landing ends; no escape is asked (477 T750 retired
-// 461 T152's `LANE_HOLD_OK`, a block every Stop). The reminder is for the session standing in the coordinator's tree alone (495
-// T75, `deliberate::coordinators`): another session's Stop is not held by it and does not use it up. The standing hold is also
-// named at the PROMPT, once (`clone-sync-hooks`).
-// GUARD_EDIT_OK: feature 495 T75 - the module's doc: the reminder read for the coordinator's tree alone, the pause's bound named
-// GUARD_EDIT_OK: feature 477 T750 - the module's doc: a recorded hold is a deliberate stop, its stale rule a reminder said once
+// THE LANE'S HOLD, A DELIBERATE STOP (`l7r_lane::lane_hold`, [`deliberate`]): a standing `make lane-hold` is a stop someone chose, and it
+// stops every runner, so while it stands the lane rule's stall holds are not asked (`Lane::Stalled`, `Lane::Held`) and a passing Stop
+// prints the hold's one line. An owed dispatch, or an owed list with nothing to wake the session, still blocks the Stop, since the lane's
+// hold stopped neither. Where hand-ins wait under it past `LANE_HOLD_STALE_S` (30 minutes, a GUESS knob), or it has stood
+// `DELIBERATE_STOP_REMIND_S` (two hours, a GUESS knob), the Stop is held ONCE a hold with a reminder naming it and `make lane-release`,
+// so a hold placed for a hand landing is not forgotten once the landing ends; no escape is asked. The reminder is for the session
+// standing in the coordinator's tree alone ([`deliberate::coordinators`]): another session's Stop is not held by it and does not use it
+// up. The standing hold is also named at the PROMPT, once (`clone-sync-hooks`).
 //
-// AN OWED REVIEW DISPATCH (464 T66; FR-012 as amended 2026-11-29): while the lane's open batch awaits a tier review or a fix-up
-// check whose reply is not recorded and neither this session's transcript nor the clone's event logs (464 T85) hold a dispatch of
-// its bundle (`l7r_lane::lane_wake::owed`), the Stop is held naming the `owed` line - a `make lane-wait` running or not, since that line was already shown and wakes nothing
-// again - and `LANE_WAIT_OK` passes it only with a reason naming a stop the GM asked for or the soft cap's set-down, recorded.
+// AN OWED REVIEW DISPATCH: while the lane's open batch awaits a tier review or a fix-up check whose reply is not recorded and neither
+// this session's transcript nor the clone's event logs hold a dispatch of its bundle (`l7r_lane::lane_wake::owed`), the Stop is held
+// naming the `owed` line. A `make lane-wait` running does not pass it, since that line was already shown and wakes nothing again, and
+// `LANE_WAIT_OK` passes it only with a reason naming a stop the GM asked for or the soft cap's set-down, recorded.
 //
-// THE HEARTBEAT (464 T160, T158's part 3; 477 T744): while the lane's work has waited `LANE_HEARTBEAT_S` (an hour, a GUESS knob) to
-// reach `develop` - `staging` ahead of it, a batch open, a hand-in `develop` lacks (`l7r_lane::lane_wake::heartbeat`; `origin/main`
-// unmoved behind `develop` holds nothing, a report line of `make lane`) - the Stop is held naming
-// what the lane waits on, unless a `make watchdog` (477 T548: it steps the wait) or a `make lane-wait` of the clone runs (it
-// writes the stall's line each ceiling, and so wakes the session); `LANE_WAIT_OK` passes it only on the GM's stop or the soft cap's set-down, never on a claim that the runners will wake
-// the session - lane-43 held the lane 12 h with no runner's line said.
+// THE HEARTBEAT: while the lane's work has waited `LANE_HEARTBEAT_S` (an hour, a GUESS knob) to reach `develop` - `staging` ahead of it,
+// a batch open, a hand-in `develop` lacks (`l7r_lane::lane_wake::heartbeat`) - the Stop is held naming what the lane waits on, unless a
+// `make watchdog` or a `make lane-wait` of the clone runs (either writes the stall's line again each time `LANE_HEARTBEAT_S` passes, and
+// so wakes the session). `LANE_WAIT_OK` passes it only on the GM's stop or the soft cap's set-down, never on a claim that the runners
+// will wake the session: a lane can stand still for hours with no runner writing a line.
 //
-// THE OWED LIST NEEDS A WAKE SOURCE (477 T385; `unwoken`): where the lane is otherwise quiet and the owed list holds an open item,
-// the Stop is held naming `make watchdog` alone (477 T398; first by 477 T488, alone by 477 T548), unless a wait or watchdog of the clone, or an agent or
-// background task of the session, runs to wake it; `LANE_WAIT_OK: <reason>` passes it, under the pool's pause and a lane hold too (477 T400, T750). WHY:
-// the coordinator idle about 15 hours from 2026-12-11 ~12:50Z over owed #234 with nothing running to wake it; all 78 coordinator
-// Stops after it landed passed under a pause.
-// GUARD_EDIT_OK: feature 477 T385 - the module's doc names the owed list's wake source
+// THE OWED LIST NEEDS A WAKE SOURCE ([`lane`]'s `unwoken`): where the lane is otherwise quiet and the owed list holds an open item, the
+// Stop is held naming `make watchdog`, unless a wait or watchdog of the clone, or an agent or background task of the session, runs to
+// wake it; else the session would sit idle over the item until someone wrote to it. `LANE_WAIT_OK: <reason>` passes it. It holds under a
+// pause the GM made and under a lane hold too.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -76,7 +55,7 @@ use l7r_base::layout;
 use l7r_base::log::fire;
 use l7r_base::session::Session;
 use l7r_base::state::field;
-use l7r_hooks::protocol::timing::part; // GUARD_EDIT_OK: 477 T627 - the Stop's parts timed
+use l7r_hooks::protocol::timing::part;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_lane::lane_hold;
 use l7r_lane::lane_wake;
@@ -84,27 +63,22 @@ use l7r_lane::lane_wake;
 // The guard.
 pub const GUARD: Guard = Guard {
     name: "pool-idle-hooks",
-    // GUARD_EDIT_OK: feature 468 T216 - PreToolUse: a second make lane-wait of the clone refused while one runs
-    // GUARD_EDIT_OK: feature 477 T269 - SessionStart dropped with the /clear hand-off it served
     events: &["Stop", "PreToolUse"],
     matcher: "*",
     decide,
 };
 
-// GUARD_EDIT_OK: feature 451 T313 - adding a guard, the pool-idle Stop check: its pattern's builder on one line, as builder_brief_hooks' is
 fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// GUARD_EDIT_OK: feature 463 T021 - the clone's git common directory asked of the layout resolver, never `.git` joined onto it
-// The git common directory of the session's clone or coordinator's tree, from the layout resolver (463 T021): `<clone>/.git` today,
-// the checkout's `.git` in the develop branch layout, whose trees' `.git` is a file; `<clone>/.git` where no repository holds it.
+// The git common directory of the session's clone or coordinator's tree, asked of the layout resolver, since in the develop branch
+// layout a tree's `.git` is a file and the directory is the checkout's. Only where no repository holds the clone is it `<clone>/.git`.
 fn common_of(clone: &Path) -> PathBuf {
     layout::common_dir(clone).unwrap_or_else(|| clone.join(".git"))
 }
 
 // The work tree the directory `cwd` stands in (the nearest ancestor holding a `.git`), or None for an empty `cwd` or none above it.
-// GUARD_EDIT_OK: feature 470 T88 - the handover rule's reading of the session's own tree
 fn own_tree(cwd: &str) -> Option<PathBuf> {
     Path::new(cwd)
         .ancestors()
@@ -129,9 +103,7 @@ fn reason(escape: &Regex, message: &str) -> Option<String> {
     Some(why.trim_matches(['"', '\'']).to_owned())
 }
 
-// The coordinator's Stop noted for `make coordinator-handover` (470 T59; its hold retired by 477 T269). (Out of `decide`, which
-// outgrew clippy's line bar: lane-161's fix-up r210.)
-// `here` the session's own tree ([`decide`]'s reading).
+// The coordinator's Stop noted for `make coordinator-handover`; `here` is the session's own tree ([`decide`]'s reading).
 fn handover_stop(event: &Event, here: Option<&Path>, clone: Option<&Path>) {
     let now = l7r_base::iso::now();
     #[expect(
@@ -148,8 +120,8 @@ fn handover_stop(event: &Event, here: Option<&Path>, clone: Option<&Path>) {
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    // GUARD_EDIT_OK: feature 468 T78 - a session the lane's runner started (its environment marker) is no coordinator, as a
-    // subagent is not: its Stop held over the lane or the heartbeat would hold the runner's own dispatch
+    // a session the lane's runner started, or a child session, is no coordinator, as a subagent is not: its Stop held over the lane or
+    // the heartbeat would hold the runner's own dispatch
     // PROCESS: `COORDINATOR_KEPT_AWAKE.coordinator_alone`
     if lane_wake::agent::headless_here() {
         return Vec::new();
@@ -158,39 +130,32 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let root = l7r_base::env::opt("POOL_IDLE_ROOT").map(std::path::PathBuf::from);
     // (said eagerly: the suites always name their clone, so a closure here is a line no test reaches)
     let clone = root.as_deref().or(session.clone_dir());
-    // GUARD_EDIT_OK: feature 468 T216 - a second make lane-wait of the clone refused while one runs
-    // GUARD_EDIT_OK: feature 477 T401 - lane-433 fix-up r472: the PreToolUse rules in `pre_tool`, `decide` under clippy's line bar
     if event.name == "PreToolUse" {
         return pre_tool(event, session, clone);
     }
-    // GUARD_EDIT_OK: feature 477 T401 - the pause read in its own module, a soft cap's lifted there once its cap passes its usage
-    // GUARD_EDIT_OK: 477 T627 - the Stop's reads timed as parts, each a row of stop-timing.tsv beside the guard's (`timing::part`)
     let (paused, lifted) = part("paused", || paused::read(event, session, clone));
-    // GUARD_EDIT_OK: feature 477 T400 - the pause silences the hold rule alone (quiet with no clone); the lane rule reads it
-    // GUARD_EDIT_OK: feature 477 T633 - the pool rule's Stop demand retired: no queue, walk or SCHED_OK read at the Stop
+    // a pause silences the hold's stale bound; a soft cap's pause silences the lane rule too, below
     // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
     // PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`
     let ruled = clone.filter(|_| paused.is_none());
-    // GUARD_EDIT_OK: feature 470 T143 - one reading of the clone's lane and pool logs for every rule of the Stop
+    // one reading of the clone's lane and pool logs for every rule of the Stop, so each log is parsed once
     let read = part("reading", || {
         clone.map(|c| lane_wake::Reading::new(common_of(c)))
     });
     let log = |kind: &str, detail: &str, rule: &str| {
         fire("pool-idle", kind, detail, rule, &event.input, session);
     };
-    // the lane rule (461 T21, D9): a suite names its `/proc`
+    // a suite names its `/proc`
     let proc = l7r_base::env::opt("POOL_IDLE_PROC").unwrap_or_else(|| "/proc".to_owned());
-    // GUARD_EDIT_OK: feature 470 T141 - the lane and hold rules share one reading of the clone's lane, its logs parsed once a Stop
     // PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
     // PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop`
     // PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
-    // GUARD_EDIT_OK: feature 477 T750 - a recorded hold is a deliberate stop: the lane rule's stall holds not asked while it stands
     // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
     let now = l7r_base::iso::now();
     let held = part("hold", || {
         deliberate::read(&event.input, clone, read.as_ref(), now)
     });
-    // GUARD_EDIT_OK: feature 499 T23 - the soft cap's pause ends the turn quietly: the lane rule not asked while it stands
+    // a soft cap's pause ends the turn quietly: the lane rule is not asked while it stands
     // PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`
     let capped = paused.as_ref().is_some_and(|z| z.soft_cap.is_some());
     let lane = if capped {
@@ -217,17 +182,13 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         Lane::Held { why, .. } => log("blocked", why, "lane-unwatched"),
         Lane::Owed(owed) => log("blocked", owed, "lane-dispatch-owed"),
         Lane::Stalled { line, .. } => log("blocked", line, "lane-stalled"),
-        // GUARD_EDIT_OK: feature 477 T385 - open owed items with no wake source recorded as held
         Lane::Unwoken { ids, .. } => log("blocked", &format!("{ids:?}"), "owed-unwoken"),
     }
-    // GUARD_EDIT_OK: feature 470 T88 - the session's own tree, the work tree its `cwd` stands in (a suite's: its named clone): in the
-    // new layout `clone_dir` answers the coordinator's tree from every tree, so it cannot tell the coordinator from another session
-    // GUARD_EDIT_OK: feature 495 T75 - read once, for the handover note and the hold's reminder alike
+    // The session's own tree, the work tree its `cwd` stands in (a suite's: its named clone). In the develop branch layout `clone_dir`
+    // answers the coordinator's tree from every tree, so it cannot tell the coordinator from another session.
     let here = root.clone().or(own_tree(field(&event.input, "cwd")));
     part("handover", || handover_stop(event, here.as_deref(), clone));
-    // GUARD_EDIT_OK: feature 477 T750 - the stale-hold rule (461 T152) gives way to a reminder said once a hold, no LANE_HOLD_OK
-    // asked; its stale bound unread under a pause, which silences that rule (468 T140)
-    // GUARD_EDIT_OK: feature 495 T75 - the reminder for the session in the coordinator's tree alone, as the handover note
+    // the reminder's stale bound is not read under a pause, which silences it
     // PROCESS: `LANE_HOLD_RELEASED.reminded_once`
     let reminder = held
         .as_ref()
@@ -239,21 +200,20 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     if let Some(r) = &reminder {
         log("blocked", r, "lane-held-remind");
     }
-    // ONE block for every rule: each refused stop is a wake of the coordinator's whole context (540k-966k tokens, D9)
+    // one block for every rule: each refused stop is a wake of the coordinator's whole context
     let mut block: String = [lane_refusal(&lane), reminder]
         .into_iter()
         .flatten()
         .collect();
-    // GUARD_EDIT_OK: feature 477 T401 - a soft cap's pause lifted this Stop ends its block, else is printed
+    // the line saying that this Stop lifted a soft cap's pause goes last in the block, or is printed where nothing blocks
     let lifted = lifted.filter(|one| block.is_empty() || writeln!(block, "{one}").is_err());
-    // GUARD_EDIT_OK: feature 477 T750 - a passing Stop under a hold prints its one line
+    // a passing Stop under a hold prints its one line
     let said = held
         .zip(clone)
         .filter(|_| block.is_empty())
         .map(|(s, c)| format!("pool-idle: {}", l7r_lane::deliberate::line(&s, c)));
-    // GUARD_EDIT_OK: feature 477 T257 - the Stop's reading left to the process's exit, its decisions unchanged
-    // THE READING IS NOT FREED (477 T257): freeing the two logs' parsed values was 113M of a 2.42G-instruction Stop (callgrind,
-    // 2026-12-09), and the hook's process ends with its answer; it holds no file or lock, so leaving it to the exit loses nothing.
+    // THE READING IS NOT FREED: freeing the two logs' parsed values was a measurable share of the whole Stop's work, and the hook's
+    // process ends with its answer; it holds no file or lock, so leaving it to the exit loses nothing.
     std::mem::forget(read);
     (!block.is_empty())
         .then_some(Answer::StopBlock(block))
@@ -262,44 +222,35 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         .collect()
 }
 
-// GUARD_EDIT_OK: feature 477 T401 - lane-433 fix-up r472: moved out of `decide`, past clippy's line bar
-// The `PreToolUse` rules of [`decide`]: a second make lane-wait, a tier-cycle over the runner's, a second spec-cycle.
+// The `PreToolUse` rules of [`decide`]: a second make lane-wait or watchdog, a tier-cycle over the runner's, a second spec-cycle.
 fn pre_tool(event: &Event, session: &Session, clone: Option<&Path>) -> Vec<Answer> {
-    // GUARD_EDIT_OK: feature 477 T216 - a session's tier-cycle over the runner's running or recorded one refused
     let mut answers = again::decide(event, session, clone);
     answers.extend(twice::decide(event, session, clone));
-    // GUARD_EDIT_OK: feature 477 T295 - a session's second spec-cycle on a feature refused while one runs
     answers.extend(amending::decide(event, session));
     answers
 }
 
-// GUARD_EDIT_OK: feature 468 T216 - a second lane-wait's refusal, its own module
 mod again;
 
-// GUARD_EDIT_OK: feature 470 T33 - the transcript's reading of a background lane-wait, its own module
 mod launched;
-// GUARD_EDIT_OK: feature 477 T216 - adding an operation, a second tier-cycle of a batch refused
 mod twice;
-// GUARD_EDIT_OK: feature 477 T295 - adding an operation, a second spec-cycle on a feature refused
+
 mod amending;
 
-// GUARD_EDIT_OK: feature 477 T398 - the lane rule, its own module, moved whole past the 1,000-line bar
 mod lane;
 #[cfg(test)]
 pub(crate) use lane::judge_lane;
 use lane::{judge_lane_in, process, waiter, LANE_TOKEN};
 pub(crate) use lane::{lane_refusal, Lane};
 
-// GUARD_EDIT_OK: feature 470 T59 - the handover rule, its own module
 mod handover;
 use handover::note_stop;
-// GUARD_EDIT_OK: feature 477 T401 - the pause's reading, its own module, the soft cap's lift beside it
+
 mod paused;
-// GUARD_EDIT_OK: feature 477 T750 - adding an operation: a recorded hold or pause read as a deliberate stop, its own module
+
 mod deliberate;
-// GUARD_EDIT_OK: feature 477 T488 - adding an operation: the coordinator's watchdog started at session start, its own module
+
 pub mod autostart;
-// GUARD_EDIT_OK: feature 477 T560 - adding an operation: a watchdog the Stop is starting waited for, its own module
 mod starting;
 
 #[cfg(test)]

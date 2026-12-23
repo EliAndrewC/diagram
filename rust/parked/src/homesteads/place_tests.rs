@@ -1,4 +1,4 @@
-// The seating's unit tests (feature 444 T30).
+// The seating's unit tests.
 //
 // Research:
 //     the seating's tests - NONE: fixtures and assertions, deciding nothing about the place
@@ -176,7 +176,7 @@ fn a_household_on_a_tight_seat_is_reached_across_its_neighbors_yard() {
         ..Seating::default()
     };
     assert!(st.offer(&site, 500.0, 400.0, None));
-    // ...then no lane ground reached anywhere: a seat against the first household's land is taken only by passage across its yard
+    // With no lane ground reached anywhere, a seat against the first household's land is taken only by passage across its yard.
     let landlocked = Site {
         reach: &shut,
         ..site
@@ -186,8 +186,8 @@ fn a_household_on_a_tight_seat_is_reached_across_its_neighbors_yard() {
     'seek: for ang in [1.0, 2.0] {
         for dx in (-15..=10).map(|k| f64::from(k) * 4.0) {
             for dy in (-10..=10).map(|k| f64::from(k) * 4.0) {
-                // within a quarter turn of its yard (east-southeast, then southeast): there its footprint ends at its box, and the seat
-                // laps it at some offset toward the house
+                // The seats tried lie within a quarter turn of its yard, 30 and then 60 degrees south of east: there its
+                // footprint ends at its box, and the seat laps it at some offset toward the house.
                 let q = seat_toward(c, fp, fp, std::f64::consts::FRAC_PI_6 * ang, TIGHT.0);
                 let tight = Tight {
                     nb: 0,
@@ -230,9 +230,10 @@ fn a_household_on_a_tight_seat_is_reached_across_its_neighbors_yard() {
         (0, 1, Some(1), 0)
     );
     assert_eq!(p.parts(), (p.walk.clone(), 0, 1));
-    // ...its walk kept clear of every later homestead: a box over it is refused
+    // Its walk is kept clear of every later homestead: a box over it is refused.
     let w = p.walk[p.walk.len() / 2];
-    // ...and with a third lot, a tight seat asked again against the first: the passage household stands among what its walk keeps off
+    // With a third lot, a tight seat is asked again against the first household: the one reached by passage stands among what its
+    // walk keeps off.
     let three = Lots::deal(4, 3, 0.0, &[]);
     let wider = Site {
         lots: &three,
@@ -304,8 +305,9 @@ fn a_cluster_with_lane_ground_only_at_its_first_house_tries_its_tight_seats_and_
         shade: 50.0,
         rules: &rules,
     };
-    // ...its tight seats queued, settled and offered, each refused: one parted from its neighbor's whole footprint (its sun and its
-    // wood) laps no box to be moved off, and a seat it is not moved from asks the lane ground, which it does not reach
+    // Its tight seats are queued, settled and offered, and each is refused. One parted from its neighbor's whole footprint (its
+    // sun and its wood) laps no box to be moved off, and a seat it is not moved from asks the lane ground, which it does not
+    // reach.
     let st = grow(&site, (500.0, 500.0), 3);
     assert_eq!((st.seated.len(), st.passage_left), (1, 1));
     assert!(st.seated[0].passage.is_none() && st.search.0 > 1);
@@ -378,7 +380,7 @@ fn a_seat_is_refused_off_the_canvas_unlaid_or_unreached_and_a_full_ground_stops_
         others: 1.0,
         tight: None,
     };
-    // (the first household's wood seats would close the second's yard off the reach here: this asks the move, not the wood)
+    // Clearing `seats` changes nothing here, since the placer reads the reserved wood from `wood`.
     pair.seats.clear();
     assert!(pair.offer(&site_two, a.0 - a.2 / 2.0 - 25.0, 400.0, Some(&keep)));
     // a move that would break the growth's distance is refused

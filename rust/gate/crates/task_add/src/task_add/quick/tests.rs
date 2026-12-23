@@ -1,5 +1,5 @@
-// Quick's checks over what `make task-add` wrote (feature 451 T19): the mask, the comparison, a check that cannot run or is killed, and
-// `QUICK_OK` - refused without a reason, taken and recorded with one.
+// Quick's checks over what `make task-add` wrote: the mask, the comparison, a check that cannot run or is killed, and `QUICK_OK`, refused
+// without a reason, taken and recorded with one.
 
 use super::{failed, introduced, mask, Failure};
 use crate::task_add::cli_with;
@@ -97,8 +97,8 @@ fn make_that_cannot_start_lists_nothing() {
     assert!(none.unwrap_err().starts_with("make -n quick: "));
 }
 
-// A file that cannot be put back raises: a check that leaves the feature's directory read-only, so the plan.md task-add created
-// cannot be removed.
+// A filing that cannot be taken out raises: a check leaves the feature's directory read-only, so the plan.md task-add made cannot be
+// removed.
 #[test]
 fn a_file_that_cannot_be_put_back_raises() {
     let (_dir, root) = quick_repo("task-add-quick-raise");
@@ -118,10 +118,8 @@ fn a_file_that_cannot_be_put_back_raises() {
     assert!(raised.stderr.contains("plan.md"), "{}", raised.stderr);
 }
 
-// The tests' escapes go to the crate's scratch log, never the real one (451 T19: a probe of `QUICK_OK` on the real tree left two rows
-// for T37 in `~/.claude/guard-log`; a test that recorded there would leave one at every run). The log is the crate's census BEFORE
-// anything records and the escape lands there; the test reads no `$HOME/.claude/guard-log` (451 T312: the machine's log is no test's to
-// read - the census being the log `write` writes to is the pin).
+// A test's escapes go to the crate's scratch log, never the real guard log, where each run would leave rows for tasks that do not exist.
+// The scratch log is shown to be the one `write` writes to before anything is recorded; the real one is not read, being the machine's.
 #[test]
 fn an_escape_taken_by_a_test_lands_in_the_scratch_log_and_not_the_real_one() {
     let (_dir, root) = quick_repo("task-add-quick-log");
@@ -147,11 +145,9 @@ fn an_escape_taken_by_a_test_lands_in_the_scratch_log_and_not_the_real_one() {
     assert!(logged, "not in the scratch log");
 }
 
-// RED FIRST (477 T359): `make quick` timed whole into its Phase line (451 T153) is one wrapper line, `$(MAKE) _quick` between its
-// clock reads, and `make -n quick` lists that line before the sub-make's own. Read as a check, it ran every check again one after
-// another beside the side-by-side run, wrote quick's green stamp, ran the check set aside ([`super::UNREAD`]) and logged a `quick`
-// Phase line for every filing: on 2026-12-10 the phase took 10-23 s of each `make task-add`. And `make -n` runs that line for real,
-// so the listing logged a Phase line of its own. The checks alone are listed, and run, and nothing else.
+// `make quick` is one wrapper line, `$(MAKE) _quick` between two clock reads, and `make -n quick` lists that line before the sub-make's
+// own. Taken for a check it would run every check again, write the stamp and run the check set aside; and as `make -n` runs that line for
+// real, the listing would log a Phase line. The checks alone are listed and run.
 #[test]
 fn a_timed_quick_lists_its_checks_and_not_the_make_that_runs_them() {
     let (_dir, root) = quick_repo("task-add-quick-timed");
@@ -174,8 +170,8 @@ fn a_timed_quick_lists_its_checks_and_not_the_make_that_runs_them() {
     assert_eq!(ran, ["ruffed"]);
 }
 
-// THE CHECKS OF A FILING READ WHAT `staging` LACKS (511 T09), and the run without the filing asks the red ones alone: each check notes
-// the base it was handed, none where there is no `staging`, and the green one runs once where the red one runs twice.
+// A filing's checks read what `staging` lacks, and the run without the filing asks the red ones alone: each check notes the base it was
+// handed, none where there is no `staging`, and the green one runs once where the red one runs twice.
 #[test]
 fn a_filing_s_checks_are_handed_staging_s_base_and_its_second_run_is_the_red_ones() {
     let (_dir, root) = quick_repo("task-add-quick-base");

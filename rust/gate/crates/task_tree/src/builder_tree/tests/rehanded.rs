@@ -1,8 +1,7 @@
-// A REPAIR'S BRIEF ON A TREE A PLAIN BRIEF TOOK (477 T491): r498 (477 T464) was briefed into a tree its task already held from a
-// plain brief - taken at `develop`'s tip, no ejected change applied - and the take handed it back as it stood ("already holds
-// it"), so its builder re-based it on `staging` by hand and the hand-in then named `make carry` of the handout's `develop` commit.
-// A repair's take (`at=staging keep=...`) of a tree held from a take with no `at` hands it out again where it carries no work -
-// released and taken as the repair's handout, at `staging`'s tip with the ejected change applied - and refuses where it does.
+// A repair's brief on a tree that a plain brief took. The tree its task already holds stands at `develop`'s tip with no ejected
+// change applied, so handed back as it stands it would leave the builder to move it onto `staging` by hand. A repair's take
+// (`at=staging keep=...`) of a tree held from a take with no `at` therefore hands it out again where it carries no work - released,
+// and taken as the repair's handout, at `staging`'s tip with the ejected change applied - and refuses where it does carry work.
 // Asked of the take itself here; `task_brief`'s `tree_tests/rehand.rs` asks the same through the brief and the hand-in.
 
 use std::path::{Path, PathBuf};
@@ -17,7 +16,7 @@ const MAIN: &str = "refs/remotes/origin/main";
 const DEVELOP: &str = "refs/heads/develop";
 const STAGING: &str = "refs/heads/staging";
 
-// The gate binary's doors: main already taken, a merge of main a checkout of develop's tip.
+// A stand-in for the gate binary's `land` doors that refuses every ask (exit 2), since these worlds need none of them.
 fn doors(dir: &Path) -> Vec<String> {
     let script = dir.join("land-doors");
     write_executable(&script, "#!/bin/sh\ncase \"$2\" in\nesac\nexit 2\n");
@@ -153,7 +152,7 @@ fn a_repair_s_brief_on_a_plain_brief_s_tree_holding_work_is_refused_its_work_unt
             .tasks
     };
     assert_eq!(held(), ["T01"]);
-    // clean, but moved off its base by hand (r498's builder's way): refused too, where it stands
+    // clean, but moved off its base by hand: refused too, where it stands
     git(&tree, &["checkout", "-q", "--", "scripts/n.py"]);
     git(&tree, &["checkout", "-q", "--detach", &s1]);
     let r = brief(&root, "r1", &staged(&dir));
@@ -163,9 +162,9 @@ fn a_repair_s_brief_on_a_plain_brief_s_tree_holding_work_is_refused_its_work_unt
     assert_eq!(held(), ["T01"]);
 }
 
-// 497 T48: a batch's next fix-up, its tasks' tree still held for the last one's stopped merge into `staging`, is handed out at the
-// batch, never in that merge and never made to wait on it: another tree while that merge's builder is at work there, the first one
-// left to them under a hold of its own name.
+// A batch's next fix-up, its tasks' tree still held for the last one's stopped merge into `staging`, is handed out at the batch,
+// never in that merge and never made to wait on it: another tree while that merge's builder is at work there, the first one left to
+// them under a hold of its own name. Where that builder is gone, the merge is put back and its tree released.
 #[test]
 fn a_next_fix_up_s_take_never_waits_on_the_last_one_s_stopped_merge() {
     use crate::builder_tree::stopped_merge::{mark, of, release, stands, Owed};
@@ -176,7 +175,7 @@ fn a_next_fix_up_s_take_never_waits_on_the_last_one_s_stopped_merge() {
         let at = format!("at={AT}");
         crate::builder_tree::run(&words(&["take", "T01", "9001", &at]), &root, e)
     };
-    // no merge owed: the hold handed back as it stands, as before
+    // no merge owed: the hold handed back as it stands
     let same = take(&staged(&dir));
     assert!(same.stderr.contains("already holds it"), "{}", same.stderr);
     git(&tree, &["checkout", "-q", "-f", "--detach", &s1]);

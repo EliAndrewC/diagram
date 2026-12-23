@@ -17,7 +17,7 @@ fn a_sleep_inside_a_loop_is_one_and_before_it_is_not() {
     assert!(!sleep_in_loop("echo hi"));
 }
 
-// 470 T165: a loop word read only at a command position - prose before a sleep is no loop head (`LOOP_KW`, beside 467 T60's heads)
+// A loop word is read only at a command position: prose before a sleep is no loop head.
 // Asserts NO_POLLING.busy_waits.
 #[test]
 fn a_loop_word_in_prose_holds_no_sleep_in_a_loop() {
@@ -121,13 +121,12 @@ fn a_file_wait_is_given_a_proof_of_life_where_it_lacks_one() {
     )
     .unwrap();
     assert!(quoted.contains("{ w \\\"/tmp/a.log\\\" || exit 3; false; }"));
-    // the guard's own clause is still a file watch, and gets no second one (feature 451 T16: fed back, the wait was refused)
+    // the guard's own clause is still a file watch, and gets no second one: a rewrite given back must not be refused
     for given in [&until, &whiles, &quoted] {
         assert!(file_watching_loop(given), "{given}");
         assert_eq!(proof_of_life(given, "w"), None, "{given}");
     }
-    // ...and the whole command still parses: the no-poll suite's feature-295 case, which asked `hm_shape.py proof` by path until
-    // feature 449 T129 deleted it (the guard reaches this shape only through `bash -c "..."`, whose quoted body it does not scan)
+    // ...and the whole command still parses, its clause escaped for the double quotes it stands in
     let lit = proof_of_life(
         "setsid --fork bash -c \"until grep -q X /tmp/q295.log; do sleep 5; done\"",
         "/h/_writer-alive.sh",
@@ -174,7 +173,7 @@ fn a_pattern_that_matches_its_own_command_is_found() {
         ["sleep 30"]
     );
     assert!(self_matching("pgrep -f '[s]leep 30'").is_empty());
-    // 501 T77: a quoted pattern of alternatives, read whole
+    // a quoted pattern of alternatives, read whole
     assert_eq!(
         self_matching("pkill -f 'wages\\?|paid|pay|fee|earn' 2>/dev/null; ls"),
         ["wages\\?|paid|pay|fee|earn"]
@@ -259,7 +258,7 @@ fn a_periodic_report_has_its_period() {
     let d = crate::tempdir::TempDir::new("guard-wait");
     std::fs::write(d.join("r.sh"), "while true; do date; sleep 120; done\n").unwrap();
     assert_eq!(periodic(&bg("bash r.sh"), &d.to_string_lossy()), Some(120));
-    // 467 T24: a loop in a script's single quotes is data, not its own; one an interpreter's -c runs, and double quotes, still count
+    // a loop in a script's single quotes is data, not its own; one an interpreter's -c runs, and double quotes, still count
     std::fs::write(
         d.join("suite.sh"),
         "# the suite's own comment\ncase 'until [ $SECONDS -ge 1800 ]; do sleep 60; done' x\necho \"it's \\\" $#\"; echo \\'\n'unclosed",
@@ -341,11 +340,11 @@ fn a_loop_held_by_a_file_is_no_period() {
     assert_eq!(periodic(&bg, "."), None);
 }
 
-// The variable that makes a child run read the loop (451 T108).
+// The variable that makes a child run read the loop.
 const LOOP_CHILD: &str = "L7R_WAIT_QUOTE_IN_TIME";
 
-// A file-watching loop whose condition holds a quote no later quote closes, then forty escapes: 2^40 tries for the backtracking
-// search `cond_grammar` once neutralized its quotes with (`QUOTED`, the pattern shape's `quoted_spans` replaced - 451 T103).
+// A file-watching loop whose condition holds a quote no later quote closes, then forty escapes: 2^40 tries for a backtracking search of
+// quoted strings.
 fn unclosed_loop() -> String {
     format!(
         "until grep -q it's {} /tmp/a.log; do sleep 5; done",
@@ -353,8 +352,8 @@ fn unclosed_loop() -> String {
     )
 }
 
-// 451 T108: the loop is read in a process of its own - this test run again as that process - under T103's deadline (a GUESS: the
-// fixed read answers in milliseconds). Before the fix it gave no answer in 10 s (measured 2026-11-21, the T108 plan section).
+// The loop is read in a process of its own - this test run again as that process - under a deadline, a guess: the scan answers in
+// milliseconds, where a backtracking search gives no answer in 10 s.
 // Asserts NO_POLLING.every_session.
 #[test]
 fn a_loop_whose_quote_nothing_closes_is_read_in_time() {
@@ -390,9 +389,9 @@ fn a_loop_whose_quote_nothing_closes_is_read_in_time() {
     assert!(said.contains("T108 read true"), "{said}");
 }
 
-// 451 T108: a condition is neutralized as the pattern the scan replaced (`QUOTED`, built here) neutralized it - each quoted
-// string its body, its punctuation dropped - on every text to 6 characters over a double and a single quote, a backslash, a letter,
-// a pipe and a character of two bytes (none of them a ceiling's, a proof's or a discarded stderr's, which the grammar drops first).
+// A condition is neutralized as the pattern built here neutralizes it - each quoted string its body, its punctuation dropped - on every
+// text to 6 characters over a double and a single quote, a backslash, a letter, a pipe and a character of two bytes (none of them a
+// ceiling's, a proof's or a discarded stderr's, which the grammar drops first).
 // Asserts NO_POLLING.patterns_bracketed.
 // Asserts WAIT_BOUNDED_BY_PRODUCER.no_self_match.
 #[test]
@@ -435,8 +434,8 @@ fn run_under(shell: &str, script: &str, env: &[(&str, &str)]) -> (i32, String, S
     )
 }
 
-// 464 T121: the ceiling was `[ "$SECONDS" -ge N ]`, which only bash sets - under `sh -c` (dash) every loop printed
-// `[: Illegal number:` and the ceiling never fired; its clause is POSIX now, so it ends the wait under either shell
+// Only bash sets `$SECONDS`: under `sh -c` (dash) a ceiling that used it would print an error on every loop and never fire. The clause
+// is POSIX, so it ends the wait under either shell.
 // Asserts WAIT_BOUNDED_BY_PRODUCER.wait_ceiling.
 #[test]
 fn the_ceiling_fires_under_sh_as_under_bash() {
@@ -455,8 +454,8 @@ fn the_ceiling_fires_under_sh_as_under_bash() {
     }
 }
 
-// 464 T121: the POSIX clause carries `$(`, which the grammar reads as a command substitution - it drops the guard's own clause
-// first, so a ceiled file watch is still one
+// The ceiling's clause carries `$(`, which the grammar reads as a command substitution. It drops the guard's own clause first, so a
+// ceiled file watch is still one.
 // Asserts NO_POLLING.file_waits.
 // Asserts WAIT_BOUNDED_BY_PRODUCER.wait_ceiling.
 #[test]
@@ -467,7 +466,7 @@ fn a_ceiled_file_watch_is_still_a_file_watch() {
     assert!(file_watching_loop(&ceiled));
 }
 
-// 467 T60: the coordinator's wait of 2026-12-05 ~18:55Z, its reason holding the word `until`.
+// A wait whose escape gives a reason that holds the word `until`.
 const FOR_WAIT: &str = r#"POLL_OK="retry turning on fixup-partial until the tools' build includes 468 T203" bash -c 'for i in $(seq 1 30); do out=$(make tiers SET="land-tier-checks=fixup-partial" REASON="the GM 2026-12-05, Validation re-runs only what the fix-up touched (468 T203)" 2>&1); case "$out" in *committed:*) echo "set after ${i} tries"; echo "$out" | tail -1 | cut -c1-200; exit 0;; esac; sleep 30; done; echo "still refused after 15 min"; echo "$out" | tail -2'"#;
 
 // The script a command runs by `bash -c '...'`, its single-quoted string.
@@ -476,8 +475,8 @@ fn inner_script(cmd: &str) -> &str {
     &cmd[open..cmd.len() - 1]
 }
 
-// 467 T60: a `while` or `until` read only at a command position - the word in a POLL_OK's reason took the `for` header's `; do`
-// for its condition's end, and the ceiling written there was a syntax error (bash exit 2)
+// A `while` or `until` is read only at a command position: the word in a `POLL_OK`'s reason would take the `for` header's `; do` for its
+// condition's end, and a ceiling written there is a syntax error (bash exit 2).
 // Asserts WAIT_BOUNDED_BY_PRODUCER.wait_ceiling.
 #[test]
 fn a_for_loop_is_ceiled_in_its_body_never_its_header() {
@@ -497,7 +496,7 @@ fn a_for_loop_is_ceiled_in_its_body_never_its_header() {
     assert_eq!(add_ceiling(&looped, 60), None);
 }
 
-// 467 T60: the words `until`, `while` and `for` in prose are no loop
+// The words `until`, `while` and `for` in prose are no loop.
 // Asserts NO_POLLING.busy_waits.
 // Asserts WAIT_BOUNDED_BY_PRODUCER.wait_ceiling.
 #[test]

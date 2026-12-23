@@ -1,23 +1,22 @@
-// THE PRE-WARM, STARTED (451 T316; moved out of `builder_tree.rs` at the 1,000-line bar by 468 T240): a handout's, and since 468
-// T240 a release's, while the freed tree is idle.
+// The pre-warm, started: the crates that moved since a tree's build cache was last warm are built in the background, at a handout
+// while the builder reads and at a release while the freed tree is idle.
 //
-// A RELEASE PRE-WARMS THE IDLE TREE (468 T240): a handout's pre-warm ends at its builder's first run of the checks, and on
-// 2026-12-05 the last handout pre-warm of each of b1, b2, b4, b5 and b6 built 0 to 1 of the 34 or 35 crates it was asked before a
-// run took the build (each tree's `prewarm.log`; 468 T236's record: 12 of 27 fix-ups compiled while their pre-warm still ran). So
-// a release starts one too, from the commit the tree's cache was last warm for (`prewarm-built`) at the commit it was parked at,
-// its log `prewarm-idle.log` (a handout's `File::create` of `prewarm.log` cannot cut it, 468 T241), its pool-log line
-// `prewarm-idle`. It passes what any build passes, and more:
-// - NO MEMORY LINE (477 T631): it started only where the memory in use left a compile's room under the handout's line, retired
-//   with that line - its compiles, as every build's, are bounded by the slots' fixed -j (477 T628).
-// - THE BUILD SLOTS: the pre-warm's own rule (`rustc/prewarm.rs`) - a crate started only while a slot is free and a second spare
-//   beside it, never a wait in the slots' queue - so it never makes a builder's compile wait but for the one crate in flight.
-// - IT YIELDS TO THE NEXT BUILDER: the handout brings the tree to its start, and a pre-warm whose tree's HEAD moved ends before its
-//   next build, the one in flight finished (a build is never cut, 451 T336); at the same commit it goes on building what the
-//   builder needs until the builder's first run ends it. The handout's own pre-warm waits its turn on the tree's lock for as long
-//   as a pre-warm lasts, then counts from the commit the idle one advanced to, leaving out what it kept warm (468 T237).
+// A handout's pre-warm ends at its builder's first run of the checks, often before it has built much. So a release starts one
+// too, counting from the commit the tree's cache was last warm for (`prewarm-built`) to the commit the tree was parked at. Its
+// log is `prewarm-idle.log`, apart from a handout's, and its line on the pool's log is `prewarm-idle`. It keeps out of the
+// builders' way:
 //
-// A tree left holding work not in the clone's HEAD is not pre-warmed (the build would be of that work), nor one gone from disk.
-// `L7R_PREWARM_IDLE=0` (or `L7R_PREWARM=0`) starts none at a release, and neither does the pool's pause (477 T751).
+// - It has no memory check of its own: its compiles, as every build's, are bounded by the build slots' fixed `-j`.
+// - By the pre-warm's own rule (`rustc/prewarm.rs`) it starts a crate only while a build slot is free and a second is spare
+//   beside it, and never waits in the slots' queue. So a builder's compile waits at most for the one crate in flight.
+// - It yields to the next builder. The handout brings the tree to its start, and a pre-warm whose tree's HEAD moved ends before
+//   its next build, the one in flight finished, since a build cut short can leave the crate unable to link. At the same commit it
+//   goes on building what the builder needs, until the builder's first run ends it. The handout's own pre-warm waits its turn on
+//   the tree's lock for as long as a pre-warm lasts, then counts from the commit the idle one advanced to, leaving out what that
+//   one kept warm.
+//
+// A tree left holding work not in the clone's HEAD is not pre-warmed, since the build would be of that work; nor is one gone from
+// disk. `L7R_PREWARM_IDLE=0` (or `L7R_PREWARM=0`) starts none at a release, and neither does the pool's pause.
 
 use std::fmt::Write as _;
 use std::os::unix::process::CommandExt as _;
@@ -37,24 +36,23 @@ const LOG: &str = "prewarm.log";
 // A release's, beside it.
 const IDLE_LOG: &str = "prewarm-idle.log";
 
-// Whose pre-warm: a handout's - a fix-up's warming the coverage builds too (468 T229), `fixup` the name its log is kept by
-// (468 T255) and the gate's red crates, whose coverage builds it asks first (468 T254) - or a release's.
+// Whose pre-warm: a handout's, where a fix-up's warms the coverage builds too, or a release's.
 pub enum By {
     Handout { fixup: Option<Fixup> },
     Release,
 }
 
-// A fix-up's pre-warm: the name its log is kept by and the gate's red crates.
+// A fix-up's pre-warm: the name its log is kept by, and the gate's red crates, whose coverage builds it asks first.
 pub(super) struct Fixup {
     id: String,
     red: Vec<String>,
-    // Whether an open entry names it: the pre-warm reads that entry again for the reds its gate finds later (468 T276).
+    // Whether an open entry names it: the pre-warm reads that entry again for the reds its gate finds later.
     entry: bool,
 }
 
-// A fix-up's pre-warm, from the open repair entry of the lane handed out at the batch's ref `at`: its log kept by that entry's id
-// (468 T255), `r267` - else the batch's own id, where no open entry names it - and its red units' crates (`Repair::crates`), whose
-// coverage builds it asks first (468 T254) - none where no entry names it.
+// A fix-up's pre-warm, from the open repair entry of the lane handed out at the batch's ref `at`: the entry's id names its log,
+// and the crates of its red units (`Repair::crates`) are asked first. Where no open entry names the batch, the batch's own id
+// names the log and there are no red crates.
 pub(super) fn kept_by(p: &Pool, at: &str) -> Fixup {
     repairs::open(&p.common)
         .into_iter()
@@ -73,15 +71,15 @@ pub(super) fn kept_by(p: &Pool, at: &str) -> Fixup {
         )
 }
 
-// Whether the pre-warm's `git diff` says nothing a build reads moved: a diff that did not start says nothing of the kind (462 T647:
-// it read as an empty answer, and the tree's cache was written down as warm for a head it never built).
+// Whether the pre-warm's `git diff` says that nothing a build reads moved. A diff that did not start says nothing of the kind:
+// read as an empty answer, it would have the tree's cache written down as warm for a head it never built.
 pub(super) fn moved_none(diff: &std::io::Result<std::process::Output>) -> bool {
     diff.as_ref().is_ok_and(|o| text(&o.stdout).is_empty())
 }
 
-// A PRE-WARM'S LOG, NEW (468 T241): the last run's log is set aside as `<log>.1` before a new one is made - never cut. A
-// `File::create` truncated it while an earlier pre-warm of the tree still held it open and wrote at its old offset, so the log lost
-// that run's lines and gained a hole (b3, 2026-12-05 18:37); a rename leaves the earlier run writing whole to the file set aside.
+// A pre-warm's log, new: the last run's log is renamed `<log>.1` before a new one is made, never cut. An earlier pre-warm of the
+// tree may still hold it open. If the file were truncated, it would lose that run's lines and gain a hole, since the run writes
+// on at its old offset; a renamed file is still written whole.
 fn fresh(log: &Path) -> std::io::Result<std::fs::File> {
     let mut aside = log.as_os_str().to_owned();
     aside.push(".1");
@@ -92,9 +90,8 @@ fn fresh(log: &Path) -> std::io::Result<std::fs::File> {
     std::fs::File::create(log)
 }
 
-// THE PRE-WARM AT A RELEASE (468 T240, the module's note): the freed `tree`, at the commit its release parked it at, pre-warmed from
-// the commit its cache was last warm for, under the memory line; what was said, empty where it is off or nothing is known to count
-// from.
+// The pre-warm at a release (the module's doc): the freed `tree`, at the commit its release parked it at, pre-warmed from the
+// commit its cache was last warm for. What was said, empty where the pre-warm is off or nothing is known to count from.
 pub fn idle(p: &Pool, tree: &Path, env: &Env) -> String {
     let read = |dir: &Path, name: &str| {
         Some(
@@ -110,8 +107,8 @@ pub fn idle(p: &Pool, tree: &Path, env: &Env) -> String {
         .ok()
         .and_then(|dir| read(&dir, BUILT).or_else(|| read(&dir, BASE)));
     let on = env.prewarm && env.prewarm_idle;
-    // 477 T751: NONE UNDER THE POOL'S PAUSE - the GM's run is stopped (a wind-down for a filesystem cutover, 2026-12-17: b3's
-    // release after 477 T735 started one at 17:1xZ, killed by hand), and an idle tree's build is no builder's need
+    // none under the pool's pause: the run is stopped, perhaps for work on the machine itself, and an idle tree's build is no
+    // builder's need
     if let Some(z) = on.then(|| l7r_lane::pool_hold::paused(&p.common)).flatten() {
         return format!(
             "builder-tree: not pre-warmed while it is idle - the pool is paused ({}); make pool-resume, and the next handout warms it\n",
@@ -124,10 +121,10 @@ pub fn idle(p: &Pool, tree: &Path, env: &Env) -> String {
     start(p, tree, (&base, &text(&head)), &By::Release, env)
 }
 
-// THE PRE-WARM, STARTED (451 T316): where the commits `base..head` moved a file a crate's build reads, the tree's own gate starts
-// `rust prewarm --since <base>` in a process group of its own, its output to the tree's log for `by`, and is not waited for - the
-// handout or release returns at once. The line said of it; nothing here fails either. A fix-up's (`cover`) starts whatever moved
-// since `base`: its coverage builds count from their own base (468 T239).
+// Starts the pre-warm: where the commits `base..head` moved a file that a crate's build reads, the tree's own gate runs `rust
+// prewarm --since <base>` in a process group of its own, its output to the tree's log for `by`. It is not waited for, so the
+// handout or release returns at once. The line said of it is returned; nothing here fails either of them. A fix-up's (`cover`)
+// starts whatever moved since `base`.
 pub fn start(p: &Pool, tree: &Path, (base, head): (&str, &str), by: &By, env: &Env) -> String {
     if !env.prewarm {
         return "builder-tree: no pre-warm (L7R_PREWARM=0)\n".to_owned();
@@ -139,7 +136,8 @@ pub fn start(p: &Pool, tree: &Path, (base, head): (&str, &str), by: &By, env: &E
     let cover = fixup.is_some();
     let mut diff = vec!["diff", "--name-only", base, head, "--"];
     diff.extend(BUILT_FROM);
-    // a fix-up's coverage builds count from their own base (468 T239), which no builder's pre-warm moves on: the pre-warm decides
+    // a fix-up's coverage builds count from a base of their own, which no builder's pre-warm moves on, so the pre-warm decides
+    // what they need
     if !cover && moved_none(&crate::git_out(tree, &diff)) {
         // nothing a build reads moved between them: the cache warm for `base` is warm for `head`
         if let Ok(dir) = tree_git_dir(tree) {
@@ -150,8 +148,8 @@ pub fn start(p: &Pool, tree: &Path, (base, head): (&str, &str), by: &By, env: &E
             base.get(..10).unwrap_or(base)
         );
     }
-    // a fix-up's log kept by its repair id (468 T255): `prewarm.log` is set aside at the next handout and cut at the one after, so
-    // r267's (b1, 2026-12-06T01:46Z) was gone by 02:27Z and 468 T235 could not read whether its coverage builds were asked
+    // a fix-up's log is kept under its repair's id: `prewarm.log` is set aside at the tree's next handout and lost at the one
+    // after, often before anyone reads whether the coverage builds were asked
     let kept = fixup.map(|f| format!("prewarm-{}.log", f.id));
     let (name, event) = match by {
         By::Handout { .. } => (kept.as_deref().unwrap_or(LOG), "prewarm"),
@@ -165,14 +163,14 @@ pub fn start(p: &Pool, tree: &Path, (base, head): (&str, &str), by: &By, env: &E
         Command::new(tree.join("scripts/gates/l7r-gate.sh"))
             .args(["rust", "prewarm", "--since", base])
             .args(cover.then_some(PREWARM_COVER))
-            // its repair entry, read again as it goes: the gate's later reds asked next (468 T276)
+            // its repair entry, read again as it goes, so that the gate's later reds are asked next
             .args(
                 fixup
                     .iter()
                     .filter(|f| f.entry)
                     .flat_map(|f| [PREWARM_REPAIR, f.id.as_str()]),
             )
-            // the gate's red crates, their coverage builds asked first (468 T254)
+            // the gate's red crates, their coverage builds asked first
             .args(fixup.iter().flat_map(|f| &f.red))
             .current_dir(tree)
             // the handout's own tree, target directory and make are not the pre-warm's: it builds in the tree it warms, as that
@@ -190,7 +188,7 @@ pub fn start(p: &Pool, tree: &Path, (base, head): (&str, &str), by: &By, env: &E
     });
     match started {
         Ok(child) => {
-            // the pool log's line says whether `--cover` was asked, and a fix-up's log by name (468 T255)
+            // the pool log's line says whether `--cover` was asked, and names a fix-up's log
             let asked = kept.map_or_else(|| "no --cover".to_owned(), |k| format!("--cover, log {k}"));
             note(p, env, event, tree, &format!("since {base}, {asked}, pid {}", child.id()));
             let mut said = String::new();

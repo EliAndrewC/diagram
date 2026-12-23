@@ -1,10 +1,8 @@
-// A LANE-WAIT THE TRANSCRIPT SAYS STILL RUNS (470 T33): `/proc` alone is read a moment too late. On 2026-12-02 the coordinator's
-// `make -C <clone> -s lane-wait` (bdiqxf6em, pid 2370469) read lane-84's 05:38:19Z owed line and exited; the Stop's block was
-// recorded 05:38:24.865Z, the task's completion notice 05:38:26.5Z - so pool-idle, reading `/proc` after the make had gone, said "no
-// make lane-wait of this clone runs" while the harness's notice that wakes the session was already on its way, a wasted wake of the
-// whole context. A background Bash call of this session that runs the clone's `make lane-wait` and has no notice yet (its
-// `backgroundTaskId` read by `set_down_hooks::still_running`, the reading `finished-run` makes) counts as the wait running.
-// GUARD_EDIT_OK: feature 470 T33 - fixing a guard that fires on correct work: a lane-wait whose notice is on its way read as none
+// A LANE-WAIT THE TRANSCRIPT SAYS STILL RUNS. `/proc` alone is read a moment too late: the wait reads the lane's owed line and
+// exits, and until the harness delivers its completion notice, which wakes the session, `/proc` shows no wait. A Stop judged in
+// that moment would be held for nothing, at the cost of a turn over the session's whole context. So a background Bash call of
+// this session that runs the clone's `make lane-wait` and has no notice yet counts as the wait running
+// (`set_down_hooks::still_running`, the reading `finished-run` makes too).
 
 use std::borrow::Cow;
 use std::path::{Path, PathBuf};
@@ -14,12 +12,13 @@ use serde_json::Value;
 use l7r_base::shape::shlex;
 use l7r_base::transcript::grown::{self, Kept};
 use l7r_guard_run_state::guards::stall_watchdog_hooks::pass;
-use l7r_set_down::guards::set_down_hooks::still_running; // GUARD_EDIT_OK: 477 T373 - the newest calls kept by the transcript's growth
+use l7r_set_down::guards::set_down_hooks::still_running;
 
-// A request blob re-emits the history sent to the model, a call's copy among it: not read (as `set_down_hooks` reads none).
+// A request blob repeats the history sent to the model, copies of its calls included, so it is not read; `set_down_hooks` passes
+// it over too.
 const BLOB: &[u8] = br#"{"type":"api-request-blob""#;
 
-// How many of the latest launches are asked whether they still run, newest first: each ask reads the transcript again, and a
+// How many of the latest launches are asked whether they still run, newest first. Each ask reads the transcript again, and a
 // coordinator starts a wait only once the last has delivered (a CONVENTION).
 const NEWEST: usize = 3;
 
@@ -29,8 +28,7 @@ pub(crate) fn launched(transcript: &Path, clone: &Path, proc: &Path) -> bool {
     running(transcript, clone, proc).is_some()
 }
 
-// GUARD_EDIT_OK: feature 468 T216 - the running wait's task id, which a second start's refusal names
-// The background task id of the newest such call still running, if any.
+// The background task id of the newest such call still running, if any. The refusal of a second wait names it.
 pub(crate) fn running(transcript: &Path, clone: &Path, proc: &Path) -> Option<String> {
     newest(transcript, proc, ("lane-wait", clone), &|call, cwd| {
         call["input"]["run_in_background"] == true && runs_wait(command(call), cwd, clone)
@@ -42,9 +40,8 @@ fn command(call: &Value) -> &str {
     call["input"]["command"].as_str().unwrap_or_default()
 }
 
-// GUARD_EDIT_OK: feature 477 T633 - the running brief's reading gone with the pool rule; its matcher kept for the reader's tests
-// Whether `argv` is a `make builder-brief`: its one target `builder-brief`, past its flags and `VAR=` words (477 T253). The pool
-// rule that asked it is retired (477 T633); the tests ask it of the transcript reader as a second matcher beside the lane-wait's.
+// Whether `argv` is a `make builder-brief`: its one target `builder-brief`, past its flags and `VAR=` words. No rule asks it: the
+// tests give it to the transcript's reader as a second matcher beside the lane-wait's.
 #[cfg(test)]
 pub(crate) fn brief_make(argv: &[String]) -> bool {
     let Some((exe, rest)) = argv.split_first() else {
@@ -53,10 +50,9 @@ pub(crate) fn brief_make(argv: &[String]) -> bool {
     exe.rsplit('/').next() == Some("make") && pass::make_targets(rest) == ["builder-brief"]
 }
 
-// GUARD_EDIT_OK: feature 477 T253 - the transcript's reading shared by the lane-wait and the brief, each naming the call it wants
-// The task id of the newest of the transcript's Bash calls that `wanted` takes (the call's block, its record's `cwd`) and whose
-// background task has not yet ended - only lines naming `needle` or a background task parsed.
-// GUARD_EDIT_OK: 477 T300 - read back no further than the session's own process began (`proc` its `/proc`)
+// The task id of the newest of the transcript's Bash calls that `wanted` takes (it is given the call's block and its record's
+// `cwd`) and whose background task has not yet ended. It asks no call from before the session's own process began, which it reads
+// from `proc`, its `/proc`.
 fn newest(
     transcript: &Path,
     proc: &Path,
@@ -67,8 +63,8 @@ fn newest(
     newest_read(transcript, (needle, clone), wanted, since.as_deref()).0
 }
 
-// The newest wanted calls kept (477 T373), oldest first, at most [`NEWEST`]: each call's id, its record's time and its background
-// task and its output file once its result is read - a line a call, `<id> <time|-> <task|-> <output|->` (477 T543: the output).
+// The newest wanted calls, oldest first, at most [`NEWEST`]. In the kept file each is a line,
+// `<id> <time|-> <task|-> <output|->`; the task and its output file are known once the call's result is read.
 #[derive(Clone, Default)]
 struct Calls(Vec<Call>);
 
@@ -79,7 +75,6 @@ impl Kept for Calls {
     fn save(&self, out: &mut String) {
         for (id, at, task, output) in &self.0 {
             let word = |w: &Option<String>| w.clone().unwrap_or_else(|| "-".to_owned());
-            // GUARD_EDIT_OK: lane-398 fix-up r454 - clippy format_push_string, the same line pushed in parts
             for part in [
                 id.clone(),
                 " ".to_owned(),
@@ -106,26 +101,25 @@ impl Kept for Calls {
     }
 }
 
-// The kept reading's version: a change to what [`Calls`] keeps, or how, reads every kept file as foreign.
+// The version of what is kept: a change to what [`Calls`] keeps, or how, takes a new one, so that every older kept file reads as
+// foreign.
 const VERSION: &str = "launched-2";
 
-// GUESS knob (477 T543): how long after its output file's last write a lane-wait the transcript reads as running, with none in
-// `/proc`, still counts as running - its notice on its way. 470 T33's notice came 7 s after the make exited; a minute is ample.
+// How long after its output file was last written a lane-wait that the transcript reads as running, with none in `/proc`, still
+// counts as running, its notice on its way. A notice has been seen to come 7 s after the make exited, so a minute is ample.
 // PROCESS: GUESS
 pub(crate) const GONE_S: u64 = 60;
 
-// Whether the needle's launches are held to their output's last write ([`written_lately`]): a `make lane-wait`'s, which every
-// caller asks only where `/proc` shows none (`lane.rs`'s `waits`, `again.rs`'s `waiter`); never a brief's, which `/proc` does not
-// read first and which may sit silent at work.
+// Whether the needle's launches are held to their output's last write ([`written_lately`]). A `make lane-wait`'s are, since every
+// caller asks for one only where `/proc` shows none (`waits` in `lane.rs`, `waiter` in `again.rs`). Any other needle's are not:
+// `/proc` was not asked first, and a live call may sit silent at work.
 fn bounded(needle: &str) -> bool {
     needle == "lane-wait"
 }
 
-// GUARD_EDIT_OK: 477 T543 - fixing a guard that trusted a dead wait: a lane-wait's output stale or gone is no running wait
-// Whether the background output file `output` was written within [`GONE_S`]; true where the result named none (a harness that
-// gives no path, read as before). WHY (477 T543): on 2026-12-15 the pool-idle hook named background task bgd1vetek as the
-// session's running lane-wait, its process gone and its output last written 2026-12-14T10:25Z, so no wait was started (a second
-// start refused naming it) and the session's wake-up was down unnoticed.
+// Whether the background output file `output` was written within [`GONE_S`]; true where the result named no file, since there is
+// nothing to judge by. A wait that died without a notice reads as running in the transcript for good, and trusting it would leave
+// the session with no wake-up, a second start refused in the dead one's name.
 fn written_lately(output: Option<&str>) -> bool {
     let Some(path) = output else {
         return true;
@@ -137,18 +131,14 @@ fn written_lately(output: Option<&str>) -> bool {
         .is_some_and(|age| age.as_secs() <= GONE_S)
 }
 
-// GUARD_EDIT_OK: 477 T300 - fixing a slow guard: the transcript read from its end, the newest launches asked as before
-// GUARD_EDIT_OK: 477 T373 - a slow guard: the newest calls kept by the transcript's growth, the same ones asked
-// [`newest`] and the bytes of the transcript folded for it: the newest [`NEWEST`] calls `wanted` takes (of `clone`'s, by
-// `needle`), each with its result's background task, kept by the transcript's growth (`transcript::grown`, 477 T373), then asked
-// newest first whether its task still runs - a call with no background task (it ended in the foreground) asked and not running
-// (477 T346), a call stamped before `since` (the session's own process start, 477 T300) not asked. Only a line naming `needle` or a
-// background task, outside a request blob, is parsed.
-// WHY: the coordinator's 770 MB transcript was read whole from its start at every Stop (1.6-7.2 s of a 3.1-15 s pool-idle Stop,
-// 14.3G of its 16.3G instructions, 2026-12-09); read from its end (477 T300) it was still read back to the newest launches every
-// Stop (347M of a 1.93G-instruction Stop, callgrind 2026-12-10). The launches are taken newest by their call, where the whole
-// reading took them by their result: the two differ only where two background results came back in the other order from their
-// calls.
+// [`newest`], and how many bytes of the transcript were read for it. The newest [`NEWEST`] calls that `wanted` takes are kept
+// with the background task their results name, and then asked, newest first, whether the task still runs. A call with no
+// background task ended in the foreground: it takes a place among the newest and is not running. A call stamped before `since` is
+// not asked.
+//
+// A coordinator's transcript grows to hundreds of megabytes and this runs at every Stop, so the calls are kept by the
+// transcript's growth (`transcript::grown`), only the bytes appended since the last reading are read, and only a line that names
+// `needle` or a background task, outside a request blob, is parsed.
 fn newest_read(
     transcript: &Path,
     (needle, clone): (&str, &Path),
@@ -208,21 +198,18 @@ fn newest_read(
     grown::folded(transcript, kept.as_deref(), &stamp, step, asked).unwrap_or((None, 0))
 }
 
-// Whether a record of time `at` was said before `since` (`YYYY-MM-DDTHH:MM:SS`, a trailing `Z` or fraction past either ignored),
+// Whether a record of time `at` was said before `since` (`YYYY-MM-DDTHH:MM:SS`; a trailing `Z` or fraction of either is ignored),
 // as `transcript::backward::said_before` reads an assistant's record.
 fn before(at: &str, since: &str) -> bool {
     at.get(..19).unwrap_or(at) < since.get(..19).unwrap_or(since)
 }
 
-// GUARD_EDIT_OK: 477 T300 - the reading's floor: the session's own process start
-// The second (UTC, `YYYY-MM-DDTHH:MM:SS`) the session's own `claude` process began - the nearest `claude` above the process `own`,
-// read from `proc` (`/proc`) - or None where none stands above it (a suite's, or a hook run by hand). WHY (477 T300): a background
-// task belongs to the process that launched it, whose notice reaches it alone; one launched before this process began is no
-// running call of this session, and a make it ran that still runs is read in `/proc`. So [`newest_read`] reads back no further:
-// the coordinator's newest background briefs, fewer than [`NEWEST`], had it read its 770 MB transcript to the start every Stop
-// (6-12 s, 2026-12-09 17:30Z, load 41-55).
+// The second (UTC, `YYYY-MM-DDTHH:MM:SS`) in which the session's own `claude` process began - the nearest `claude` above the
+// process `own`, read from `proc` (`/proc`) - or None where none stands above it, as in a test or a hook run by hand. A
+// background task belongs to the process that launched it, whose notice reaches that process alone. So a call from before this
+// process began is no running call of this session, and a make it ran that still runs is read in `/proc`.
 pub(crate) fn session_began(proc: &Path, own: u32) -> Option<String> {
-    // 502 T36: a background session's process, named for its version, is found too
+    // A background session's process is named for its version, not `claude`; this finds it too.
     let pid = l7r_lane::lane_wake::session_proc::session(proc, own)?;
     let boot: u64 = std::fs::read_to_string(proc.join("stat"))
         .ok()?
@@ -232,7 +219,7 @@ pub(crate) fn session_began(proc: &Path, own: u32) -> Option<String> {
         .parse()
         .ok()?;
     let stat = std::fs::read_to_string(proc.join(pid.to_string()).join("stat")).ok()?;
-    // the fields after the name in parentheses, the state first: the start, in ticks of 1/100 s since boot, is the twentieth
+    // The fields after the name in parentheses, the state first: the twentieth is the start, in ticks of 1/100 s since boot.
     let ticks: u64 = stat[stat.rfind(')')? + 1..]
         .split_whitespace()
         .nth(19)?
@@ -242,7 +229,6 @@ pub(crate) fn session_began(proc: &Path, own: u32) -> Option<String> {
     Some(format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}"))
 }
 
-// GUARD_EDIT_OK: 477 T323 - the reading's floor (`before`) moved to transcript::backward::said_before, the owed dispatch's too
 // The record's content blocks.
 fn blocks(record: &Value) -> impl Iterator<Item = &Value> {
     record
@@ -252,7 +238,7 @@ fn blocks(record: &Value) -> impl Iterator<Item = &Value> {
         .flatten()
 }
 
-// The ids of a record's Bash calls that `wanted` takes, the record's `cwd` their start.
+// The ids of a record's Bash calls that `wanted` takes; it is given each call and the record's `cwd`, where the call starts.
 fn called(record: &Value, wanted: &dyn Fn(&Value, &Path) -> bool) -> Vec<String> {
     let cwd = Path::new(record["cwd"].as_str().unwrap_or_default());
     blocks(record)
@@ -262,10 +248,9 @@ fn called(record: &Value, wanted: &dyn Fn(&Value, &Path) -> bool) -> Vec<String>
         .collect()
 }
 
-// The background task a record's result gives, by the id of each call its result blocks answer (a call is read after its result),
-// with the file its output is written to (`backgroundOutputPath`, 477 T543) - none where the result names none, or one with a
-// space, which [`Calls`]' kept line cannot hold.
-// GUARD_EDIT_OK: 477 T300 - the results read before their calls (from the end): each kept by the id of the call it answers
+// The background task that a record's result names, under the id of each call its result blocks answer, with the file its output
+// is written to (`backgroundOutputPath`). No file is given where the result names none or one with a space, which the kept line
+// of [`Calls`] cannot hold.
 fn results(record: &Value) -> Vec<(String, String, Option<String>)> {
     let Some(task) = record
         .pointer("/toolUseResult/backgroundTaskId")
@@ -284,25 +269,22 @@ fn results(record: &Value) -> Vec<(String, String, Option<String>)> {
         .collect()
 }
 
-// Whether `command`, run in `cwd`, runs a `make lane-wait` whose directory lies in `clone`: its words split at `|`, `||`, `&&`, `;`
-// and `&`, a redirection and a leading `VAR=` word dropped, a `cd <dir>` before it moving where it runs, its `-C <dir>` (or
-// `--directory <dir>`) taken from there.
-// GUARD_EDIT_OK: feature 468 T216 - the matcher shared with a second start's refusal (`again`)
+// Whether `command`, run in `cwd`, runs a `make lane-wait` whose directory lies in `clone`. Its words are split at `|`, `||`,
+// `&&`, `;` and `&`, a redirection and a leading `VAR=` word are dropped, a `cd <dir>` before it moves where it runs, and its
+// `-C <dir>` (or `--directory <dir>`) is taken from there.
 pub(crate) fn runs_wait(command: &str, cwd: &Path, clone: &Path) -> bool {
     runs_make(command, cwd, clone, pass::lane_wait_make)
 }
 
-// GUARD_EDIT_OK: feature 494 T44 - adding an operation: a hand start of make watchdog beside a running one refused
-// [`runs_wait`] for a `make watchdog` (`pass::watchdog_make`: its one target `watchdog`, never `watchdog-stop` or `watchdog-report`).
+// [`runs_wait`] for a `make watchdog`: its one target is `watchdog`, never `watchdog-stop` or `watchdog-report`
+// (`pass::watchdog_make`).
 pub(crate) fn runs_watchdog(command: &str, cwd: &Path, clone: &Path) -> bool {
     runs_make(command, cwd, clone, pass::watchdog_make)
 }
 
-// GUARD_EDIT_OK: feature 477 T253 - the matcher's make asked of `is`: a lane-wait's, or a brief's
-// GUARD_EDIT_OK: 477 T346 - fixing a guard that misses correct work: a `;` against a word ends its command, as bash reads it
-// `command` with each unquoted run of `;`, `|` and `&` set apart by spaces, so [`shlex`] gives it as a word of its own (477 T346):
-// `x.md; S=/s; make builder-brief` is three commands, where shlex alone read one headed by its first word. A redirect's `&`
-// (`2>&1`, `&>`) is the redirect's.
+// `command` with each unquoted run of `;`, `|` and `&` set apart by spaces, so that [`shlex`] gives it as a word of its own. Bash
+// ends a command at a `;` written against a word, as in `x.md; S=/s; make builder-brief`, where shlex alone reads one command
+// headed by its first word. The `&` of a redirection (`2>&1`, `&>`) stays with it.
 fn spaced(command: &str) -> String {
     let (mut out, mut quote, mut escaped) = (String::with_capacity(command.len() + 8), None, false);
     let mut chars = command.chars().peekable();
@@ -330,7 +312,7 @@ fn spaced(command: &str) -> String {
     out
 }
 
-// [`runs_wait`] for the make `is` takes (`pass::lane_wait_make`, [`brief_make`]).
+// [`runs_wait`] for the make that `is` takes (`pass::lane_wait_make`, [`brief_make`]).
 fn runs_make(command: &str, cwd: &Path, clone: &Path, is: fn(&[String]) -> bool) -> bool {
     let Some(words) = shlex(&spaced(command)) else {
         return false;
@@ -338,7 +320,7 @@ fn runs_make(command: &str, cwd: &Path, clone: &Path, is: fn(&[String]) -> bool)
     let mut at: PathBuf = cwd.to_path_buf();
     let mut found = false;
     for piece in words.split(|w| ["|", "||", "&&", ";", "&"].contains(&w.as_str())) {
-        // a redirection dropped, and its target where it stands as the next word (`> /dev/null`)
+        // A redirection is dropped, and its target too where that stands as the next word (`> /dev/null`).
         let mut bare = Vec::new();
         let mut target = false;
         for w in piece {

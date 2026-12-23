@@ -1,16 +1,12 @@
-// THE COORDINATOR'S WATCHDOG AS ITS LOG AND LOCK SHOW IT (502 T36): whether it runs, whether the one that runs is a session's own or
-// the stand-in the stall watchdog started, whether a recorded stop stands, and since when it has been DOWN while the lane runs. Read
-// by its start at a session's Stop (`pool_idle_hooks::autostart`), the stall watchdog's pass, the status line and the watch itself.
+// The coordinator's watchdog as its log and lock show it: whether it runs, whether the one that runs is a session's own or the
+// stand-in the stall watchdog started, whether a recorded stop stands, and since when it has been down while the lane runs. Read by
+// its start at a session's Stop (`pool_idle_hooks::autostart`), the stall watchdog's pass, the status line and the watch itself.
+// Its being down must be said, since nothing else reports that the one process watching for a stall is itself gone.
 //
-// WHY (502 T36; the GM, 2026-12-22: "surely that should be something that, like, fires an alarm"): `watchdog.jsonl` holds no line
-// from 2026-12-21T13:35Z to 2026-12-22T18:25Z, 28.8 hours in which promotion's check ran past 100 minutes, and nothing said that
-// the one process that watches for it was itself down.
-//
-// THE STAND-IN ([`UNATTENDED_VAR`]): a watchdog wakes its session by ending, its hook's exit read by the harness
-// (`asyncRewake`). One the stall watchdog starts has no session to wake, so it watches on instead: it takes none of the lane's
-// `owed` lines, writes what it finds as such a line, which the coordinator's next prompt shows, and gives its lock over to a
-// session's own watchdog that asks ([`ATTEND`]). It is no wake source: [`attended`] is what the Stop rules read.
-// GUARD_EDIT_OK: 502 T36 - adding an operation: the watchdog's being down read in one place
+// The stand-in ([`UNATTENDED_VAR`]): a watchdog wakes its session by ending, its hook's exit read by the harness (`asyncRewake`).
+// One the stall watchdog starts has no session to wake, so it watches on instead: it takes none of the lane's `owed` lines, writes
+// what it finds as such a line, which the coordinator's next prompt shows, and gives its lock over to a session's own watchdog that
+// asks ([`ATTEND`]). It is no wake source: [`attended`] is what the Stop rules read.
 
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
@@ -30,12 +26,11 @@ pub const UNATTENDED_VAR: &str = "L7R_WATCHDOG_UNATTENDED";
 pub const UNATTENDED: &str = "unattended";
 // The event a session's own watchdog writes for the stand-in to end.
 pub const ATTEND: &str = "attend";
-// CONVENTION (502 T36's task line: "down over 10 min"): how long it may be down before that is said, in seconds. A session's turn
-// after a wake runs with it down by design; 16 of 725 such gaps ran past ten minutes from 2026-12-13 to 12-22 (`watchdog.jsonl`,
-// each `wake` to the next `start`), so a long turn is said about twice a day at most.
+// CONVENTION: how long it may be down before that is said, in seconds. A session's turn after a wake runs with it down by design;
+// over ten days 16 of 725 such gaps ran past ten minutes, so a long turn is said about twice a day at most.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 pub const DOWN_S: f64 = 600.0;
-// CONVENTION (the task line: "once and then hourly").
+// CONVENTION: how long until its being down is said again, in seconds.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 pub const AGAIN_S: f64 = 3600.0;
 
@@ -84,11 +79,10 @@ pub fn attended(common: &Path) -> bool {
     lock_held(common, WATCHDOG_LOCK) && !unattended(common)
 }
 
-// A STOP STANDS (477 T597): the reason and the time of the stop `make watchdog-stop` recorded under `common`, where the log's last start or stop
-// is that stop and no soft cap was set in `caps.json` under `caps` (its accounts' `set_at`) after it; none otherwise. A start
-// (`make watchdog`, by hand) or a cap change lifts it. WHY: after `make watchdog-stop REASON='the weekly soft cap is reached'`
-// (2026-12-16 ~02:5xZ and again ~03:5xZ) the Stop's entry started the watchdog again at the next turn end, and it woke the session
-// on free trees each turn (T586, T587, r560) while no new work could start.
+// A stop stands: the reason and the time of the stop `make watchdog-stop` recorded under `common`, where the log's last start or
+// stop is that stop and no soft cap was set in `caps.json` under `caps` (its accounts' `set_at`) after it; none otherwise. A start
+// (`make watchdog`, by hand) or a cap change lifts it. If the Stop's entry did not read it, it would start the watchdog again at
+// the next turn end, and the watchdog would wake the session over free trees, though the soft cap lets no new work start.
 #[must_use]
 pub fn stop_standing(common: &Path, caps: Option<&Path>) -> Option<(String, f64)> {
     let log = lines(common);
@@ -135,8 +129,8 @@ pub fn lane_runs(common: &Path) -> bool {
 pub struct Down {
     // Since when, as far as is known: the later of its log's last line and a pass's last sight of it.
     pub since: f64,
-    // The stop that stands, its reason and time ([`stop_standing`]): it is said, as every absence is, and nothing is started over it. WHY
-    // (502 T36's plan review): a stop forgotten while the lane runs is as silent as the 28.8 hours were.
+    // The stop that stands, its reason and time ([`stop_standing`]): it is said, as every absence is, and nothing is started over
+    // it. A stop forgotten while the lane runs is as silent as a dead watchdog.
     pub stop: Option<(String, f64)>,
 }
 

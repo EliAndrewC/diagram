@@ -1,7 +1,6 @@
-// The decision a conversion replaced, in its process-format bundle (500 T85, the GM 2026-12-22: no new conversion starts until a
-// wrong one's cause is fixed): `decision.md` as it stood at the conversion's base commit, found in git, for the standards' rule
-// `old_rules_kept`. WHY: 500 T58's conversion narrowed EXPENSIVE_RUN_NOT_REPEATED's reset from an engine edit to a `.py` edit and
-// passed process-format four times, its bundles never holding the text it replaced, so no reader could see the change.
+// The decision a conversion replaced, in its process-format bundle: `decision.md` as it stood at the conversion's base commit, found
+// in git, for the standards' rule `old_rules_kept`. Without the old text no reader of the bundle could see that a conversion had
+// narrowed or lost a rule, since the new files read well on their own.
 
 use std::path::Path;
 use std::process::Command;

@@ -1,7 +1,6 @@
-// `l7r-gate record footnote-census` (`make footnote-census`; `tools/footnote_census.py`, feature 235; ported by feature 449 T148): the
-// record's footnotes counted BY KIND - the number that says what is owed (the GM, 2026-09-12: *"if we're counting things that are not
-// actually problems in a category that is meant to denote problems, then we're just gonna keep getting confused"*). Of the four columns
-// only ABSENT is a backlog; the classifier is the record's own ([`crate::citations::footnote_form`]).
+// `l7r-gate record footnote-census` (`make footnote-census`): the record's footnotes counted BY KIND, so that a note that is no problem is
+// never counted among the problems. Of the four columns only ABSENT is a backlog; the classifier is the record's own
+// ([`crate::citations::footnote_form`]).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -124,7 +123,7 @@ pub fn render(rows: &[(String, Counts)], total: &Counts) -> String {
 // The command, over the repository `tree`'s record.
 //
 // # Errors
-// The record's or the registry's refusal, which the Python let through.
+// The record's or the registry's refusal.
 pub fn run(args: &[String], tree: &Path) -> Run {
     if let Err(complaint) = parse(args, &[]) {
         return Ok(usage("footnote-census", &complaint));

@@ -1,6 +1,5 @@
-// 477 T489: A HAND BRIEF INTO A TREE WHOSE HOLDER IS ALIVE IS REFUSED. At 14:26:53Z on 2026-12-13 the session briefed repair r497
-// (477 T440) into b4 a second time while its first builder (`a10d640d6a839a86a`, briefed 14:01:04Z) still wrote its transcript, to
-// 14:48Z; `make builder-status` had said nothing was live. Red on the old code: 1 of 1 (2026-12-13), the second brief passed.
+// A hand brief into a tree whose holder is alive is refused: the first builder can still be writing its transcript when `make
+// builder-status` says nothing is live.
 
 use std::time::{Duration, SystemTime};
 
@@ -66,7 +65,7 @@ fn a_second_brief_into_a_tree_a_live_builder_holds_is_refused() {
         past.stderr
     );
     e.holder_ok.clear();
-    // another session's builders are not this one's; the runner's brief is the runner's (477 T484's side)
+    // another session's builders are not this one's; the runner's brief is the runner's, held by `run_held`
     e.session = "s2".to_owned();
     assert_eq!(brief(&e).code, 0);
     e.session = "s1".to_owned();

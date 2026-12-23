@@ -1,12 +1,13 @@
-// spec-lint's check 5: a measured figure is derived, not typed (feature 239 section C; feature 449 T066, from `spec_figures.py`). A
-// figure with a unit carries `m:<key>` in its paragraph, the key is in the feature's `measurements.json`, and the recorded value
-// appears in that paragraph, numerically (FR-009a). The reach is the operative sections, all of `research.md` and the Review history
-// (FR-009b); a backtick span names a figure rather than asserting it (FR-009c); a one-shot observation passes with its date and method
-// (FR-010); `varies` belongs to a timing (FR-011b), and a timing names its sample (FR-011e).
+// spec-lint's check 5: a measured figure is derived, not typed. A figure with a unit carries `m:<key>` in its paragraph, the key is in
+// the feature's `measurements.json`, and the recorded value appears in that paragraph as a number. It reads the spec's operative
+// sections, its Review history and all of `research.md`, because stale figures have stood in each.
 //
-// THE ONE DEFINITION OF A FIGURE (spec D4): check 1, check 5, the plan lint and feature 240's reviewer precondition read this pattern,
-// so they cannot drift apart. It reads every touched spec, whatever its number: a cutoff at feature 239 was ruled NOT LEGITIMATE,
-// because the case that motivated the rule was a feature below it.
+// What passes without a key: a figure in a backtick span, which is named and not asserted; a one-shot observation that gives its date
+// and method, since no command can produce it again; and, in the Review history, a round's own run. In `measurements.json`, only a
+// timing, a percentage or a ratio may say `varies`, and it must name its sample.
+//
+// What counts as a figure is the one pattern [`FIGURE`]. Checks 1 and 5 and the spec reviewer's precondition all read it, so that they
+// cannot drift apart. The check spares no spec for its age, because the case that prompted the rule was an old one.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -24,7 +25,8 @@ const OPERATIVE: [&str; 4] = [
     "success criteria",
     "decisions recorded",
 ];
-// The shapes of check 5's own messages, so a test of checks 1 to 4 can set them aside by what they say.
+// The shapes of check 5's own messages, so that the lint's self-test and the tests of checks 1 to 4 can set them aside by what they
+// say.
 const CHECK5_MARKS: [&str; 6] = [
     "carries no `m:<key>`",
     "is not in measurements.json",
@@ -61,7 +63,8 @@ fn recorded_numbers(value: &Value) -> Vec<f64> {
     }
 }
 
-// FR-009a: some number token equals a recorded value, exactly or at the token's own precision.
+// Whether some number in the paragraph equals a recorded value, exactly or once that value is rounded to the places the paragraph
+// writes.
 fn appears(value: &Value, paragraph: &str) -> bool {
     let numbers = recorded_numbers(value);
     TOKEN.find_iter(paragraph).map_while(Result::ok).any(|raw| {
@@ -163,8 +166,8 @@ fn check_paragraphs(spec_dir: &Path, recorded: &Value) -> Vec<String> {
 }
 
 // The first figure of a paragraph whose own sentence or clause carries no label: a one-shot observation's `observed <date>, method:
-// <how>`, or in the Review history a round's own run. A label labels its clause, not every figure of the list or paragraph it
-// stands in (461 T121, the `4 h 51 min` an earlier item's round label let pass; 461 T175, the one-shot label likewise).
+// <how>`, or in the Review history a round's own run. A label covers its own clause alone, because a whole list is one paragraph and
+// one item's label says nothing of another item's figure.
 // PROCESS: SPEC_LINTED_BEFORE_REVIEW.figure_keyed
 fn unlabeled_figure(visible: &str, review: bool) -> Option<&str> {
     clauses(visible).into_iter().find_map(|(clause, one_shot)| {
@@ -189,7 +192,8 @@ fn truthy(value: Option<&Value>) -> bool {
     }
 }
 
-// FR-011b and FR-011e, on the measurements file itself.
+// The faults of the measurements file itself: `varies` on an entry whose unit counts things, which would repeat exactly, and an entry
+// that varies but names no sample.
 fn check_entries(spec_dir: &Path, recorded: &Value) -> Vec<String> {
     let where_ = spec_dir.join("measurements.json");
     let where_ = where_.display();

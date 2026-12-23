@@ -46,7 +46,7 @@ fn the_runner_s_and_the_open_repairs_are_made_at_the_first_ask_alone() {
     assert_eq!(asked.get(), 2);
 }
 
-// 477 T323: lent while a later ask's features are among the first's, made again and unkept for another's.
+// Lent while a later ask's features are among the first's, made again and unkept for another's.
 #[test]
 fn the_runners_repairs_are_lent_to_an_ask_within_the_first_and_made_again_for_another() {
     let r = Reading::new(PathBuf::new());

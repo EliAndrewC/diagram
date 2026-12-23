@@ -1,5 +1,4 @@
-// The archive's cut, its index and its readers over scratch feature directories (451 T537). `GUARD_EDIT_OK`: 451 T537 the new archive
-// module's own tests.
+// The archive's cut, its index and its readers over scratch feature directories.
 
 use std::path::Path;
 
@@ -7,15 +6,16 @@ use super::*;
 use l7r_base::plan_text::task_sections;
 use l7r_base::tempdir::TempDir;
 
-// A plan section of about `bytes` bytes under `heading`, in lines of 100 bytes as a record's prose stands (its longest line 11,222
-// bytes on 2026-12-08, 477 T201).
+// A plan section of about `bytes` bytes under `heading`, in lines of 100 bytes as a record's prose stands, since a cut falls at a
+// line break.
 fn section(heading: &str, bytes: usize) -> String {
     let line = "word ".repeat(19) + "word\n";
     format!("{heading}\n\n{}\n", line.repeat(bytes / 100))
 }
 
-// A flat plan-done.md: its title, an archive marker, tasks out of id order (a part's name its lowest and highest id), a bundle heading, an Approach heading apart from its
-// task's, a heading with no id, and two sections large enough that the cut makes several parts.
+// A flat plan-done.md: its title, an archive marker, tasks out of id order (a part's name its lowest and highest id), a bundle
+// heading, an Approach heading apart from its task's, a heading with no id, and two sections large enough that the cut makes
+// several parts.
 fn flat_plan() -> String {
     let mut t = String::from("# 999-scratch - the plan's finished sections\n\n<!-- plan-archive: archived 2026-11-20 -->\n");
     t += &section("### T10 (the tenth)", 200);
@@ -120,8 +120,8 @@ fn a_split_moves_every_task_whole_and_a_reader_of_one_task_opens_only_its_part()
 
 #[test]
 fn a_piece_whose_lead_continues_the_run_before_it_joins_that_run() {
-    // a bundle heading followed by its member's part B (as 451 T352's were): one run, so one part, and the next task, which would fit
-    // beside the member's part B alone, in a part of its own
+    // a bundle heading followed by its member's part B: one run, so one part, and the next task, which would fit beside the
+    // member's part B alone, in a part of its own
     let mut t = section("### T3, T4 (bundle)", 9_000);
     t += &section("### T4 Approach (checklist part B)", 9_000);
     t += &section("### T5 (the fifth)", 5_000);
@@ -137,9 +137,8 @@ fn plan_done_is(d: &Path, before: &[(String, String)]) -> bool {
     own(&plan_done(d)) == before
 }
 
-// 477 T383: a tick numbers its part after the highest number the index or the disk holds, never by the count of parts. On 2026-12-12
-// the merge f01e2e0a06 renumbered 142-T403 to 144 (a gap at 142), and the next tick, at `parts.len() + 1`, wrote 144-T407 beside
-// it; ten numbers stood twice in 477's plan-done by then.
+// A tick numbers its part after the highest number the index or the disk holds, never by the count of parts: a merge that renumbers
+// a part leaves a gap, and a number taken from the count would then stand twice.
 #[test]
 fn a_tick_numbers_its_part_after_the_highest_held_never_by_the_count() {
     let (_t, d) = scratch("gap");
@@ -154,7 +153,7 @@ fn a_tick_numbers_its_part_after_the_highest_held_never_by_the_count() {
     let text = serde_json::to_string(&idx).unwrap().replace(&last, &moved);
     idx = serde_json::from_str(&text).unwrap();
     std::fs::write(d.join(INDEX), serde_json::to_string(&idx).unwrap()).unwrap();
-    // a part on disk the index does not list (477 T381's kind) is a number taken too
+    // a part on disk the index does not list is a number taken too
     std::fs::write(d.join(DIR).join("plan-done/011-T98-T98.md"), "stray\n").unwrap();
     std::fs::write(
         d.join(PLAN_DONE),
@@ -200,7 +199,7 @@ fn a_flat_feature_is_left_flat_unasked_and_a_task_over_the_bound_stands_alone() 
     std::fs::write(d.join(PLAN_DONE), &small).unwrap();
     assert!(fold(&d, false).unwrap().is_empty());
     assert!(d.join(PLAN_DONE).is_file() && !d.join(DIR).exists());
-    // the flat layout reads as before: no index, the file whole
+    // a feature with no archive is read from its flat file, whole
     let read = files(&d);
     assert_eq!(text(&read, PLAN_DONE), small);
     assert_eq!(task_text(&read, PLAN_DONE, "T2"), small);
@@ -218,8 +217,8 @@ fn a_flat_feature_is_left_flat_unasked_and_a_task_over_the_bound_stands_alone() 
     );
 }
 
-// 473 T01 (462 T546): a flat record past [`TRIGGER`] folds at a tick unasked, where none stands yet - 449's plan-done.md stood at
-// 1.9 MB on 2026-11-27, waiting on a `make archive-split` nobody ran; one at the trigger, or a small tasks-done.md beside, waits.
+// A flat record past [`TRIGGER`] folds at a tick unasked where no archive stands yet, since nobody is sure to run `make
+// archive-split` for it; one at the trigger, or a small tasks-done.md beside, waits.
 #[test]
 fn a_flat_record_past_the_trigger_is_folded_unasked() {
     let (_t, d) = scratch("trigger");
@@ -273,8 +272,8 @@ fn a_part_that_cannot_be_written_is_named_and_the_flat_file_kept() {
     assert!(d.join(PLAN_DONE).is_file());
 }
 
-// 462 T545: a closed task's review entries added as JSON parts are read back for that task beside the flat (live) record, the flat
-// entry over a part's; the index, the note and the paths name them; a part that does not parse is passed over.
+// A closed task's review entries added as JSON parts are read back for that task beside the flat (live) record, the flat entry over
+// a part's; the index, the note and the paths name them; a part that does not parse is passed over.
 #[test]
 fn a_review_part_is_read_for_its_task_beside_the_live_record() {
     let (_t, d) = scratch("review");
@@ -333,8 +332,8 @@ fn git_in(at: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
-// 464 T81: what the archive steps wrote is staged - new parts, the index, the note, a first flat tail and a folded tail's removal -
-// nothing outside a repository, and a held index lock said.
+// What the archive steps wrote is staged - new parts, the index, the note, a first flat tail and a folded tail's removal - nothing
+// outside a repository, and a held index lock said.
 #[test]
 fn what_the_archive_wrote_is_staged() {
     // outside a repository: nothing to do
@@ -402,9 +401,9 @@ fn an_io_error_names_its_path() {
     assert_eq!(io(Path::new("b"), ran).err(), Some("b: no git".to_owned()));
 }
 
-// 477 T201 (484 spec US4 scenario 3): a feature's records are held within the md-size bar (`l7r-gate check md-size`, 20,000
-// bytes) - a flat record past it folds at a tick unasked, and every part a fold writes is within it, its header line counted: a
-// task larger than the bar is cut at line breaks into parts of its own, each named for it, so its reader still opens it whole.
+// A feature's records are held within the md-size bar (`l7r-gate check md-size`, 20,000 bytes): a flat record past it folds at a
+// tick unasked, and every part a fold writes is within it, its header line counted. A task larger than the bar is cut at line
+// breaks into parts of its own, each named for it, so its reader still opens it whole.
 #[test]
 fn every_part_a_fold_writes_is_within_the_md_size_bar() {
     let (_t, d) = scratch("bar");
@@ -440,8 +439,8 @@ fn every_part_a_fold_writes_is_within_the_md_size_bar() {
 
 #[test]
 fn the_note_stays_within_the_bar_however_many_parts_a_feature_has() {
-    // 477 T214: a row a part ran past the md-size bar as 477 T201's 20,000-byte parts tripled a feature's count (461's note 12,714
-    // bytes on 2026-12-08); a row a record holds it whatever the count, index.json listing every part
+    // a row a part would take the note past the md-size bar in a feature of many parts; a row a record holds it whatever the count,
+    // index.json listing every part
     let (_t, d) = scratch("note-cap");
     let names = |record: &str| -> Vec<String> {
         (1..=2_000)
@@ -466,8 +465,8 @@ fn the_note_stays_within_the_bar_however_many_parts_a_feature_has() {
     assert!(!bare.contains("| tasks-done.md |"));
 }
 
-// 477 T354: an eject's untick takes a task out of its tasks-done part - the part kept while another task's piece stands in it, its
-// index entry for that task alone dropped; removed with its index rows and its note row once no piece is left.
+// An eject's untick takes a task out of its tasks-done part - the part kept while another task's piece stands in it, its index
+// entry for that task alone dropped; removed with its index rows and its note row once no piece is left.
 #[test]
 fn a_task_taken_out_of_a_part_drops_its_entry_and_an_emptied_part_goes() {
     let (_t, d) = scratch("take-out");

@@ -1,9 +1,7 @@
-// The access tree drawn as lanes, and the one question asked of each household's way before it is admitted (feature 444 T30):
-// would the tree, the way added as a lane, keep the lane law - the new lane's own ground and its meetings with the lanes near it
-// (`settle/lawful.py` `Lawful.fault`), in the whole tree and in the chain the web draws for it alone; no needle of grass among the
-// tree's lanes or with its ends joined; no farmhouse discharging more than two free ends; its way out crossing each brook at most
-// once; no way beside another past a pitch (`ways/tree.py` `admits`, `laid_run`, `rejoined`, `lane_record`, `hosts`, `chain_of`,
-// `lanes_chain`, `way_out_once`, `records_of`; `tree_base.py` `TreeBase`).
+// The access tree drawn as lanes, and the one question asked of each household's way before it is admitted: would the tree, the
+// way added as a lane, keep the lane law - the new lane's own ground and its meetings with the lanes near it, in the whole tree
+// and in the chain the web draws for it alone; no needle of grass among the tree's lanes or with its ends joined; no farmhouse
+// discharging more than two free ends; its way out crossing each brook at most once; no way beside another past a pitch.
 //
 // Research:
 //     tree keeps the lane law - research/questions/0081-village-lanes.drawing.html, research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: each household's way, laid once the last house stands, admitted with no hook, fold, hairpin or dangling end among the tree's lanes
@@ -133,7 +131,7 @@ pub fn carried_onto(mut pts: Vec<Pt>, host: &[Pt]) -> Vec<Pt> {
 // Each run laid, by its points' bits.
 type Laid = std::collections::HashMap<Vec<(u64, u64)>, Vec<Pt>>;
 
-// A household's way in the tree: its run as reserved, its household, its host (-1 the track out) and its lane as drawn.
+// A household's way in the tree: its run as reserved, its host (-1 the track out) and its lane as drawn, which names its household.
 #[derive(Clone)]
 struct Record {
     pts: Vec<Pt>,
@@ -220,7 +218,7 @@ impl<'a> Tree<'a> {
         usize::try_from(h).map_or(&self.root, |k| &self.recs[k].lane.pts)
     }
 
-    // The lane a run of household `of`, hosted on `h`, is drawn as: laid, rounded, its end set on its host's foot within reach.
+    // The lane a run of household `of`, hosted on `h`, is drawn as: laid, rounded, its end carried onto its host.
     fn lane_for(&self, run: &[Pt], of: Pt, h: i64, tests: &mut Counts) -> Lane {
         let pts = carried_onto(rounded(&self.laid(run, tests)), self.drawn_of(h));
         Lane {
@@ -312,8 +310,7 @@ impl<'a> Tree<'a> {
     }
 
     // The first rule the tree refuses the way `run` of household `of` by, named, or None where it admits it - its threshing yard
-    // `yard` (as the least that will be drawn of it) standing among the steadings a lane's end reaches while it is asked, as
-    // `tree.admits` judges a corridor against its household's records-to-be (`records_of`).
+    // `yard` (as the least that will be drawn of it) standing among the steadings a lane's end reaches while it is asked.
     pub fn refusal(
         &mut self,
         run: &[Pt],

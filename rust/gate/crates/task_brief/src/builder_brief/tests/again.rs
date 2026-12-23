@@ -1,5 +1,5 @@
-// 501 T68: the brief made again for a tree its task still holds names the handoff the builder before it left and says to go on from it;
-// on 2026-12-22 498 T06's and 491 T36's fresh builders did not read theirs. Its line in the pool's log keeps the arguments it was briefed
+// The brief made again for a tree its task still holds names the handoff the builder before it left and says to go on from it,
+// since a fresh builder does not read a handoff its brief leaves out. Its line in the pool's log keeps the arguments it was briefed
 // with, which `make builder-next` and the lane's runner brief it again by.
 
 use std::path::Path;
@@ -101,8 +101,7 @@ fn a_brief_again_is_not_sized_again_and_its_line_keeps_its_arguments() {
     assert!(last()["args"].is_null());
 }
 
-// Catches a fix-up's brief again left without its handoff: its hold is of a batch's tasks, its handoff named by its session alone
-// (r692's, 2026-12-22).
+// Catches a fix-up's brief again left without its handoff: its hold is of a batch's tasks, its handoff named by its session alone.
 #[test]
 fn a_fix_up_s_hold_finds_the_handoff_its_session_named() {
     let dir = l7r_base::tempdir::TempDir::new("brief-again-fixup");

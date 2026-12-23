@@ -1,4 +1,4 @@
-// A task's file (498 T06): what a good one says, each way it can be malformed, and the list no malformed one drops out of.
+// A task's file: what a good one says, each way it can be malformed, and the list no malformed one drops out of.
 
 use super::super::lookup::{feature, At};
 use super::*;
@@ -19,7 +19,7 @@ fn a_task_s_file_gives_its_fields_and_the_text_under_them() {
     assert_eq!(task.work_type.as_deref(), Some("mechanism"));
     assert_eq!(task.waits_on, ["F498.T04", "S118", "F123"]);
     assert_eq!(task.touches, ["rust/a", "rust/b"]);
-    // a field no tool knows is kept, no fault (FR-003)
+    // a field no tool knows is kept, no fault
     let other = |k: &str, v: &str| (k.to_owned(), v.to_owned());
     assert_eq!(
         task.others,

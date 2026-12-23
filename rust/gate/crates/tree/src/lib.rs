@@ -1,5 +1,5 @@
-// The gate's view of the tree (feature 449 T92): the green-gate stamps, the delta and the engine paths, the verification state, the
-// coverage exemptions, the host-wide lock, the time ratchets, and which retained check a change starts.
+// The gate's view of the tree: the green-gate stamps, the delta and the engine paths, the verification state, the coverage
+// exemptions, the lock that keeps a tree to one `make done` at a time, the time ratchets, and which checks a change starts.
 
 pub mod checks;
 pub mod delta;
