@@ -1,4 +1,4 @@
-// The lane's `make`: its environment, its outcome, and what an owed line says of each end of the arbiter's ask (494 T35).
+// The lane's `make`: its environment, its outcome, and what an owed line says of each end of the arbiter's ask.
 
 use std::collections::BTreeMap;
 

@@ -10,7 +10,7 @@ threshold: one wrong answer, or more than one in five answers escaped in thirty 
 cost: on a builder's builder-checks, crate-checks or rust-test alone, the key's git reads and hashes before and after the run and around each rewrite of the checks' own, and up to 20 kept outputs (GUESS) in the tree's git directory
 last-audited: 2026-12-18
 cadence-days: 30
-covers: rust/guard/session/src/guards/last_run_hooks.rs
+covers: rust/guard/builders/src/guards/last_run_hooks.rs
 covers: scripts/gates/last-run.sh
 covers: rust/gate/crates/rustc/src/rustc/own_writes.rs
 covers: rust/gate/crates/lane_dispatch/src/dispatch/run/resume/last_check.rs

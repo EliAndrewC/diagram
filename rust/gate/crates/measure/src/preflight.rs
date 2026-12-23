@@ -1,14 +1,14 @@
 // PROCESS: `GATE_PREFLIGHT_FIRST`
 //
-// The gate's first phase and its tree check (feature 375, FR-004, plan D14; feature 449 T071, from `preflight.py`, `ask:449-T071-scope`).
+// The gate's first phase, and its check that the tree held still.
 //
-// Measured from 372's wave 106 (2026-10-10): its gate went red about six times, every cause one a cheap check finds - a file edited mid-gate,
-// `building-programs.md` stale twice, stub pointers in found rows, two untested lines. So `make done` begins here and stops here on a failure: the
-// derived files regenerated, the record built and its pointers resolved, the quick tier run. And THE TREE HELD STILL: the gate hashes every tracked file
-// that differs from HEAD when it starts and again before it reports green, and a difference fails it, naming the file.
+// What turns a gate red is often something a far cheaper check finds: a stale derived file, or a research pointer that does not resolve.
+// So `make done` begins here and stops here on a failure: leftover probe tests are refused, the derived files are regenerated, the record
+// is built and its pointers resolved, and the quick tier is run.
 //
-// Whether two versions of a `.py` file differed only where the gate does not look was `codeid.py`'s, asked in one batch, until feature 449
-// T247 deleted it with the last `.py` file: a change is unseen now on its path and bytes alone.
+// A green says something only of the tree the gate read. So the gate hashes every tracked file that differs from HEAD once this phase is
+// done, and again before it reports green, and a difference fails it, naming the file. The changes `unseen` names are let through, each
+// judged on its path and bytes alone.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::Write as _;
@@ -26,30 +26,28 @@ use crate::Reply;
 // PROCESS: `GATE_PREFLIGHT_FIRST.derived_in_quick`
 const DERIVED: [&str; 3] = ["docs", "building-programs", "glossary"];
 // PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`
-// Tracked files the gate itself writes, measured on a gate run (feature 375 T23): the known-failing seeds `make seeds` rewrites at rust-only.
+// Tracked files the gate itself writes: `make seeds`, which the gate runs while the port switch is at rust-only, rewrites the seeds known
+// to fail.
 const GATE_WRITES: [&str; 1] = ["docs/settings/known-seeds.txt"];
-// The records the claims round writes, which no phase of the gate reads (405 T41, D15), beside the active feature's own.
+// The records the claims round writes, which no phase of the gate reads. `FEATURE_RECORDS` are the active feature's own.
 const RECORDS: [&str; 3] = [
     "docs/generated/claims-index.json",
     "docs/generated/claims-pages.json",
-    // a procedure section's kept words, beside its snapshot (451 T215)
+    // a procedure section's kept words, beside its snapshot
     "docs/records/claims-section-words.jsonl",
 ];
 const FEATURE_RECORDS: [&str; 5] = [
     "found.jsonl",
-    // the notes a check listed and did not file (451 T229)
+    // the notes a check listed and did not file
     "noted.jsonl",
     "arbiter.jsonl",
     "claims-carried.jsonl",
     "tasks.md",
 ];
-// The landing cohort's records were seen here as unseen when new (405 T48, D21); they are written to the run records' store,
-// outside the tree, since 462 T595, so no change of the tree is one.
-
-// Each run is recorded for `make tool-yield`, as `usage_log` records a Python tool's.
+// The name each run is recorded under in the `usage_log`, which `make tool-yield` reads.
 const USAGE_LOG_TOOL: &str = "preflight";
 
-// What the phase starts.
+// The `make` the phase runs, which a test replaces with a stand-in.
 pub struct Tools {
     pub make: String,
 }
@@ -73,8 +71,8 @@ fn hash_paths(root: &Path, paths: &[String]) -> Option<Vec<String>> {
         .stderr(Stdio::null())
         .spawn()
         .ok()?;
-    // Fed from its own thread while the output is read: written whole first, ~1,600 paths fill git's output pipe and both
-    // sides wait forever (core's checks/moves.rs, 2026-12-21).
+    // Fed from its own thread while the output is read. Written whole first, about 1,600 paths are enough to fill git's output pipe,
+    // and then both sides wait forever.
     let mut pipe = child.stdin.take()?;
     let input = paths.join("\n");
     let feeder = std::thread::spawn(move || pipe.write_all(input.as_bytes()));
@@ -89,15 +87,16 @@ fn hash_paths(root: &Path, paths: &[String]) -> Option<Vec<String>> {
 }
 
 // PROCESS: `GATE_PREFLIGHT_FIRST.tree_still`
-// HEAD and every tracked file that differs from it, by content hash; each blob is kept, so a later check can read what the file held (405 T41, D15).
+// HEAD and every tracked file that differs from it, but for `GATE_WRITES`, by content hash; each blob is kept, so a later check can read
+// what the file held.
 pub fn tree(root: &Path) -> BTreeMap<String, String> {
     let mut out = BTreeMap::new();
     out.insert(
         "HEAD".to_owned(),
         git(root, &["rev-parse", "HEAD"]).trim().to_owned(),
     );
-    // on a private index: the gate-write guard asks this of the clone while the gate runs, and a work-tree diff takes the clone's
-    // index lock where an entry is stale, so the gate's own commit there died on it (451 T446)
+    // Read on a private copy of the index. The gate-write guard asks this of a tree while its gate runs, and a plain work-tree diff
+    // takes that tree's index lock where an entry is stale, so a commit made there at that moment would be refused.
     let at = root.to_string_lossy();
     let listed = ask_git_private(Path::new("/"), &at, &["diff", "--name-only", "HEAD"]).out;
     let paths: Vec<String> = listed
@@ -134,7 +133,7 @@ fn blob(root: &Path, spec: &str) -> Option<Vec<u8>> {
     done.status.success().then_some(done.stdout)
 }
 
-// The claims round's record files of the active feature (`.tooling/feature.json`).
+// `FEATURE_RECORDS` as paths in the active feature's folder (`.tooling/feature.json`).
 fn active_records(root: &Path) -> BTreeSet<String> {
     let parsed: Option<Value> = std::fs::read_to_string(l7r_base::tooling_home::pointer(root))
         .ok()
@@ -157,16 +156,15 @@ fn active_records(root: &Path) -> BTreeSet<String> {
 // One changed file: its path and the bytes before and after (none: absent).
 type Change = (String, Option<Vec<u8>>, Option<Vec<u8>>);
 
-// Is a change one the gate does not see, on its path and bytes alone? (A `.py` file outside the byte-hashed areas whose semantic id and
-// statement lines were unchanged was one too, asked of `codeid.py`, until feature 449 T247 deleted it with the last `.py` file.)
+// Is a change one the gate does not see, on its path and bytes alone?
 fn plainly_unseen(change: &Change, active: &BTreeSet<String>) -> bool {
     let (path, old, new) = change;
     old == new
         || RECORDS.contains(&path.as_str())
-        // the review ledger's month files (484 T04)
+        // the review ledger's month files
         || l7r_records::ledger::folder::is_ledger(path)
         || active.contains(path)
-        // the active feature's tasks.md rolled over into parts (477 T330): a part is a record as tasks.md is
+        // a part the active feature's tasks.md was rolled over into, a record as tasks.md is
         || (l7r_records::features::archive::tasks_parts::is_part(path)
             && path
                 .rsplitn(3, '/')
@@ -175,7 +173,7 @@ fn plainly_unseen(change: &Change, active: &BTreeSet<String>) -> bool {
 }
 
 // PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`
-// The paths of `changes` the gate does not see (405 T41, D15): the same bytes; one of the claims round's records.
+// The paths of `changes` the gate does not see: those whose bytes are the same, and the records no phase of the gate reads.
 #[must_use]
 pub fn unseen(root: &Path, changes: &[Change]) -> BTreeSet<String> {
     let active = active_records(root);
@@ -293,7 +291,8 @@ fn snapshot(path: &str) -> Option<BTreeMap<String, String>> {
     serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()
 }
 
-// The gate-write guard's question for an Edit or a Write (405 T41, D15): 0 when writing the path to those bytes is unseen by the gate.
+// The gate-write guard's question for an Edit or a Write: would the gate see this path written to these
+// bytes? 0 is no, so the write may go ahead; 1 is yes, or that the snapshot does not read.
 fn would_write(root: &Path, a: &Asked) -> i32 {
     let Some(snap) = snapshot(&a.tree_check) else {
         return 1;
@@ -314,9 +313,8 @@ fn tree_check(root: &Path, a: &Asked, say: &mut dyn std::io::Write) -> i32 {
         return 0;
     };
     let moved = seen_moves(root, &before, &tree(root));
-    // NO ROLL CENSUS (feature 449 T222): a move the gate's own roll made was excused by the census `_census.py` wrote, read here. The
-    // Python roll that wrote it is gone, and the Rust driver writes only gitignored renders (a hamlet's `.driver.svg` and `.driver.json`,
-    // a sheet's picture and page), which this snapshot never holds; so every tracked move is the tree moving, with nothing to excuse.
+    // A move of a map's file is never excused as the gate's own work: the engine's driver writes only gitignored renders (a hamlet's
+    // `.driver.svg` and `.driver.json`, a sheet's picture and page), which the snapshot never holds.
     if moved.is_empty() {
         return 0;
     }
@@ -410,7 +408,6 @@ fn cheap_steps(root: &Path, tools: &Tools, say: &mut dyn std::io::Write) -> (boo
 }
 
 // PROCESS: `GATE_PREFLIGHT_FIRST.cheap_first`
-// The phase itself.
 fn phase(root: &Path, tools: &Tools, a: &Asked, say: &mut dyn std::io::Write) -> i32 {
     let probes = stray_probes(root);
     if !probes.is_empty() {
@@ -448,7 +445,6 @@ fn phase(root: &Path, tools: &Tools, a: &Asked, say: &mut dyn std::io::Write) ->
     0
 }
 
-// One run; its exit.
 pub fn run(a: &Asked, tools: &Tools, say: &mut dyn std::io::Write) -> i32 {
     let root = std::fs::canonicalize(&a.root).unwrap_or_else(|_| PathBuf::from(&a.root));
     let code = if !a.would_write.is_empty() && !a.tree_check.is_empty() {
@@ -469,7 +465,8 @@ pub fn run(a: &Asked, tools: &Tools, say: &mut dyn std::io::Write) -> i32 {
     code
 }
 
-// `l7r-gate preflight ...`; the output is live, a phase taking minutes.
+// `l7r-gate preflight ...`. It writes straight to stdout and not into the `Reply`, so that its lines and `make quick`'s are seen while the
+// phase runs.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let tools = Tools {

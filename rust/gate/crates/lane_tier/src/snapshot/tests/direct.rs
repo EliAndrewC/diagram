@@ -1,9 +1,9 @@
-// THE BLOCKING CLASS'S DIRECT ROUTE (feature 461 T232, `direct.rs`): a move of `develop` over a `[blocking]` task's hand-in
-// fast-forwards main (a fixture bare origin, never the real one) to `develop`'s tip at once - a green snapshot's move and a
-// bisection's green prefix alike - the mirror refreshed and one `direct` line written; a non-blocking move pushes nothing; a
-// non-blocking change main lacks, or main moved ahead (no ancestor), makes it a pick of the blocking change alone (468 T199), one
-// that does not apply left to the batch; main already holding the tip or the change is nothing, and main gone and a refused push
-// each leave it to the batch, the line saying why.
+// The blocking class's direct route (`direct.rs`): a move of `develop` over a `[blocking]` task's hand-in fast-forwards main (a
+// fixture bare origin, never the real one) to `develop`'s tip at once - a green snapshot's move and a bisection's green prefix
+// alike - the mirror refreshed and one `direct` line written; a non-blocking move pushes nothing. A non-blocking change main lacks,
+// or main moved ahead (no ancestor), makes it a pick of the blocking change alone, and one that does not apply is left to the
+// batch. Main already holding the tip or the change is nothing to do; main gone and a refused push each leave it to the batch, the
+// line saying why.
 
 use std::cell::Cell;
 
@@ -129,7 +129,7 @@ pub(super) const BLOCKING: &str = "- [ ] T01 [blocking] the lane is broken";
 fn a_green_move_over_a_blocking_hand_in_fast_forwards_main_and_refreshes_the_mirror() {
     let (w, origin) = world("direct-green");
     let before = bare_main(&origin);
-    // every change main lacks is blocking, so main takes develop's whole tip (468 T199: a non-blocking one is left to the batch,
+    // every change main lacks is blocking, so main takes develop's whole tip (a non-blocking one is left to the batch,
     // `a_blocking_hand_in_behind_a_change_develop_already_holds_reaches_main_alone`)
     let s = handed_in(&w, "T01", BLOCKING, "");
     let mirrored = Cell::new(0);
@@ -154,9 +154,9 @@ fn a_green_move_over_a_blocking_hand_in_fast_forwards_main_and_refreshes_the_mir
     assert!(l["why"].is_null());
 }
 
-// 468 T199, RED FIRST (2026-12-05, check-1199): a blocking hand-in reaching `develop` behind a non-blocking change `develop` took
-// in an earlier move (463 T194 there, its develop-to-main batch lane-208 still gating) carried that change to main with it,
-// ungated and unreviewed. Main now takes a pick of the blocking change alone, and the change ahead is left to the batch.
+// A blocking hand-in reaches `develop` behind a non-blocking change `develop` took in an earlier move, its develop-to-main batch
+// not landed yet. A push of `develop`'s tip would carry that change to main ungated and unreviewed, so main takes a pick of the
+// blocking change alone, and the change ahead is left to the batch.
 // Asserts COVERAGE_FLOOR_FULL.direct_route_unasked.
 #[test]
 fn a_blocking_hand_in_behind_a_change_develop_already_holds_reaches_main_alone() {
@@ -186,7 +186,7 @@ fn a_blocking_hand_in_behind_a_change_develop_already_holds_reaches_main_alone()
     };
     assert!(stepped(&w, &|_, _| 0, &direct::push, &mirror));
     assert_eq!(w.tip(DEVELOP), s);
-    // main: its old tip and the blocking change picked onto it, no tick commit of the route's own (486 T06)
+    // main: its old tip and the blocking change picked onto it, no tick commit of the route's own
     let main = bare_main(&origin);
     let picked = main.clone();
     assert_ne!(picked, s);
@@ -239,8 +239,8 @@ fn other_clone(w: &World, origin: &Path) -> PathBuf {
     other
 }
 
-// 468 T199: main moved since `staging` took it (no ancestor of the tip, so no fast-forward) takes a pick of the blocking change
-// alone, where until then the route left it to the batch.
+// Main moved since `staging` took it: it is no ancestor of the tip, so nothing can be fast-forwarded, and it takes a pick of the
+// blocking change alone.
 // Asserts COVERAGE_FLOOR_FULL.direct_route_unasked.
 #[test]
 fn main_moved_since_staging_took_it_takes_a_pick_of_the_blocking_change() {
@@ -282,8 +282,8 @@ fn main_moved_since_staging_took_it_takes_a_pick_of_the_blocking_change() {
     assert!(l["why"].is_null(), "{l}");
 }
 
-// 468 T199: a blocking change built on the change it would leave does not apply to main alone - nothing pushed, the `why` naming
-// it, the batch landing both.
+// A blocking change built on the change it would leave does not apply to main alone: nothing is pushed, the `why` names it, and the
+// batch lands both.
 // Asserts COVERAGE_FLOOR_FULL.direct_route_unasked.
 #[test]
 fn a_blocking_change_built_on_a_change_it_leaves_is_left_to_the_batch() {
@@ -293,7 +293,7 @@ fn a_blocking_change_built_on_a_change_it_leaves_is_left_to_the_batch() {
     let s = handed_in_to(&w, "78-y", "T01", BLOCKING, "");
     let pushed = |_: &Path, _: &str| -> Result<(), String> { panic!("no push owed") };
     assert!(stepped(&w, &|_, _| 0, &pushed, &|_| Ok(())));
-    // develop: the move, and the promotion's tick of both on it (477 T198)
+    // develop is at the move itself, and main where it stood
     assert_eq!(develop_at(&w), s);
     assert_eq!(bare_main(&origin), before);
     let l = &of(&w, direct::EVENT)[0];
@@ -310,7 +310,7 @@ fn a_blocking_change_built_on_a_change_it_leaves_is_left_to_the_batch() {
     );
 }
 
-// 468 T199: main already holding the blocking change by a pick (another route's, made while the checks ran) is nothing to do.
+// Main already holding the blocking change by a pick (another route's, made while the checks ran) is nothing to do.
 #[test]
 fn a_blocking_change_main_holds_by_a_pick_is_nothing_to_do() {
     let (w, origin) = world("direct-held-pick");
@@ -355,7 +355,7 @@ fn a_refused_push_and_a_failed_mirror_are_each_recorded() {
     );
     let mirror = |_: &Path| Err("mirror busy".to_owned());
     assert!(stepped(&w, &|_, _| 0, &direct::push, &mirror));
-    // main took the tip, and no tick commit on it (486 T06)
+    // main took the tip, and no tick commit on it
     assert_eq!(bare_main(&origin), s);
     let l = &of(&w, direct::EVENT)[1];
     assert_eq!(l["pushed"], true);
@@ -454,20 +454,21 @@ fn done_refs_left(w: &World) -> String {
     )
 }
 
-// Every `owed` line of the lane's log: the route owes the session no tick (486 T06).
+// Every `owed` line of the lane's log: the route owes the session no tick.
 fn owed_lines(w: &World) -> Vec<Value> {
     of(w, "owed")
 }
 
-// The route ticks nothing (486 T06): main takes each hand-in's own tick with its work, a fast-forward's or a pick's.
+// The route ticks nothing: main takes each hand-in's own tick with its work, a fast-forward's or a pick's.
 mod ticks;
 
-// A picked hand-in whose box main lacks (468 T278): picked, and ticked by no one but its own hand-in (486 T06).
+// A picked hand-in whose box main lacks: picked, and ticked by no one but its own hand-in.
 mod carried;
 
-// THE BLOCKING CHANGES' PICK ONTO MAIN LAYS NO BOX MAIN HOLDS AGAIN (477 T186): main holds T27 mid-file, and a filing (T26 appended)
-// then the change (T27 appended after it) picked onto it are git's clean merge laying T27 at the end again - `pick` goes through
-// `land`'s `pick_copy` as the hold-out's does (477 T183), the change's subject kept.
+// The blocking changes' pick onto main lays no box main holds again. Main holds T27 mid-file; picked onto it, a filing (T26
+// appended) and then the change (T27 appended after it) would merge cleanly in git and leave T27 a second time at the end. So
+// `pick` goes through `land`'s `pick_copy`, as the lane does when it picks a batch again without a red change; the change's subject
+// is kept.
 // Asserts TASK_TICK_BRANCH.promotion_ticks_nothing.
 #[test]
 fn the_blocking_pick_lays_no_box_main_already_holds_again() {

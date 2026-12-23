@@ -2,7 +2,7 @@
 // "what you are doing sounds like something that we want our tooling to actually enforce. Because otherwise you just have to
 // remember to keep our tasks in flight"): THE BUILDERS' QUEUE LISTED, WRITTEN AND ASKED FOR ITS NEXT TASK. The format, each
 // state, the overlap rule and the next entry are `l7r_queue::builder_queue`'s, which the Stop guard reads too
-// (`rust/guard/session/src/guards/pool_idle_hooks.rs`); this module is the three commands over it and `make builder-done`'s first line.
+// (`rust/guard/builders/src/guards/pool_idle_hooks.rs`); this module is the three commands over it and `make builder-done`'s first line.
 //
 // - `make queue [F=<feature>]` lists `specs/<feature>/queue.txt` (every queue of this repository where no feature is named), each
 //   entry with its state computed: landed, built, in flight, waiting on what, READY. A malformed line is an error naming the

@@ -1,20 +1,17 @@
-// A TICK A FIX PENDING ELSEWHERE HOLDS, HELD BEFORE THE GATE (477 T196): a change whose feature has a round-arbiter tooling fix
-// open in the candidate, made and pending on a task this batch does not carry - its `pending` row in the candidate's own
-// `arbiter.jsonl` naming that task (486 T16, plan D8; `reviews::closing::landing::waiting`) - would have its ticks refused by the
-// first pass for the fix - an ordering wait (468 T164), held out after a whole attempt. It is held out before the gate the same
-// way ([`super::out::hold_out`]), its row naming the task the fix is pending on, and stays on `staging` for the batch that carries that task. WHY: lane-327 (2026-12-08 14:30Z) ran 3.5
-// minutes, nothing landed, to have 484 T25-T27 and T29 refused for `ask:r376-t24-unrevertable`, made and pending on 477 T187 at
-// f90e39e56b, which develop's snapshot f712f523da lacked (the ruling reached develop by a spec-only lay).
+// A tick held by a fix that is pending elsewhere, found before the gate. A feature may have a round-arbiter tooling fix open in the
+// candidate that is made and pending on a task this batch does not carry: its `pending` row in the candidate's own `arbiter.jsonl`
+// names that task (`reviews::closing::landing::waiting`). The first pass would refuse the ticks of a change of that feature, and
+// the change would be held out only after a whole attempt. It is held out before the gate the same way ([`super::out::hold_out`]),
+// its row naming the task the fix is pending on, and stays on `staging` for the batch that carries that task.
 //
-// A fix open and not yet made is left to the first pass: no batch is known to carry it.
+// A fix open and not yet made holds nothing here: the first pass refuses the ticks, since no batch is known to carry it. This hold
+// must agree with the first pass, so it lets through two kinds of change which that pass lands:
 //
-// A CHANGE WHOSE TASKS ARE ALL TICKED IN THE CANDIDATE IS NOT HELD (477 T210, the tier review of lane-331's f404): promoted and
-// ticked on develop (477 T198), it ticks nothing at its landing - `land`'s `ticked::drop_ticked` drops its tasks before the first
-// pass (461 T254) - so the first pass would land it, and the hold, which must agree with that pass, lets it through too.
+// - A change whose tasks are all ticked in the candidate, promoted and ticked on develop, ticks nothing at its landing: `land`'s
+//   `ticked::drop_ticked` drops its tasks before the first pass.
+// - A change of two features may have its task ticked in the one a fix holds and open in the other. It ticks only the other, so
+//   only the features of its still-open tasks are asked.
 //
-// Nor is one held by a feature whose tasks of it are all ticked (477 T218, seen by 477 T209): a change of two features, its task in
-// the feature a fix holds ticked and its task in the other open, ticks only the other at its landing - the first pass drops the
-// ticked feature's group and asks its fix hold nothing - so only the features of its still-open tasks are asked.
 // PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing
 
 use std::collections::BTreeMap;
@@ -25,8 +22,8 @@ use serde_json::Value;
 
 use super::HandIn;
 
-// Each change of `todo` whose ticks wait on a fix pending outside the batch, by its index, and one row a change - the candidate in
-// `tree`, its HEAD the one rule of what the batch carries (`builder_done::holds`).
+// Each change of `todo` whose ticks wait on a fix pending outside the batch, by its index, and one row a change. The candidate is
+// in `tree`, and its HEAD says what the batch carries, as everywhere (`builder_done::holds`).
 pub(super) fn held(tree: &Path, todo: &[&HandIn]) -> Vec<(usize, String)> {
     let dir = |f: &str| l7r_gate_task_base::place::spec_dir(tree, f);
     let name = |d: &Path| {
@@ -40,7 +37,7 @@ pub(super) fn held(tree: &Path, todo: &[&HandIn]) -> Vec<(usize, String)> {
         .collect();
     let mut out = Vec::new();
     for (i, h) in todo.iter().enumerate() {
-        // each feature it still ticks tasks of, with those tasks: a fix being worked holds only some of them (494 T75)
+        // each feature it still ticks tasks of, with those tasks: a fix that a builder is working on holds only some of them
         let mut dirs: BTreeMap<PathBuf, Vec<String>> = BTreeMap::new();
         for (f, t) in h.owned().into_iter().filter(|o| !ticked(o, &dir)) {
             if let Some(d) = dir(&f) {
@@ -68,9 +65,9 @@ pub(super) fn held(tree: &Path, todo: &[&HandIn]) -> Vec<(usize, String)> {
     out
 }
 
-// Whether the task `(f, t)` is ticked in the candidate, as `land`'s `ticked::drop_ticked` reads a box (tasks.md and the archived
-// tasks, flat or folded into `archive/` parts - `l7r_records::features::tasks::all_text`, 477 T227): the first pass drops it from the
-// landing's tick, so its feature is asked nothing.
+// Whether the task `(f, t)` is ticked in the candidate, by the same reading as `land`'s `ticked::drop_ticked`: `tasks.md` and the
+// archived tasks, flat or in parts under `archive/` (`l7r_records::features::tasks::all_text`). The first pass drops such a task
+// from the landing's tick, so its feature is asked nothing.
 fn ticked((f, t): &(String, String), dir: &dyn Fn(&str) -> Option<std::path::PathBuf>) -> bool {
     dir(f).is_some_and(|d| {
         l7r_records::features::tasks::archived(
@@ -80,7 +77,7 @@ fn ticked((f, t): &(String, String), dir: &dyn Fn(&str) -> Option<std::path::Pat
     })
 }
 
-// A pending row as the hold's row says it: its fix and the task it is pending on (`<feature number> <task>`, 486 T11).
+// A pending row as the hold's row says it: its fix and the task it is pending on (`<feature number> <task>`).
 fn said(e: &Value) -> String {
     let s = |k: &str| e[k].as_str().unwrap_or_default().to_owned();
     format!(

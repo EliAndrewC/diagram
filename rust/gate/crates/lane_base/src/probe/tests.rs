@@ -1,5 +1,5 @@
-// The probe (462 T639): a `flock` that gave no answer - not started, or ended with a code that is neither taken nor held - is no
-// answer, asked again and then none, never the lock held; a free lock is free, one another open file holds is held.
+// The probe: a `flock` that gave no answer (not started, or ended with a code that is neither taken nor held) is no answer, asked
+// again and then none, never the lock held; a free lock is free, one that another open file holds is held.
 
 use super::{answered, free};
 
@@ -37,7 +37,7 @@ fn a_lock_another_open_file_holds_is_not_free() {
     assert!(free(&other));
 }
 
-// 461 T14: let go before the file closes, so a copy of the descriptor still open holds nothing.
+// Let go before the file closes, so a copy of the descriptor still open holds nothing.
 #[test]
 fn a_released_lock_is_free_though_a_copy_of_its_descriptor_stays_open() {
     let dir = l7r_gate_core::ci::fixtures::scratch("lane-probe-release");

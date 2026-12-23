@@ -1,7 +1,7 @@
-// WHERE AN ATTEMPT RAN, READ (491 T12, plan D1's reader): the lane's tree and the clones its event log names, each as given and in
-// its canonical form - the file calls the attribution (`crate::attribute`) once made itself, which now reads only this description.
-// WHY the canonical forms: an event's `clone` and the runner's tree can name one directory by two paths (a symlink on the way), and
-// a red of the lane's own tree is told from another tree's by the directory, not the spelling.
+// Where an attempt ran, read from the disk once: the lane's tree and the clones its event log names, each as given and in its
+// canonical form. The attribution ([`crate::attribute`]) then reads this description and makes no file call of its own. The
+// canonical forms are needed because an event's `clone` and the runner's tree can name one directory by two paths (a symlink on
+// the way), and a red of the lane's own tree is told from another tree's by the directory, not the spelling.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

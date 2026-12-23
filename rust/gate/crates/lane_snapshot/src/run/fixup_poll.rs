@@ -1,5 +1,5 @@
-// THE STEP'S ASK OF A BATCH AWAITING ITS FIX-UP, BEHIND THE SEAM (feature 491 T06; plan D1, D6): [`super::poll`]'s order as a decider
-// - each [`Do`] one call, its outcome whether it did or found what its name says - in the order the calls had inline, unchanged.
+// What the step does with an open batch that awaits its fix-up: the order of the calls is decided by [`next`], a function of their
+// outcomes alone, so it is tested with no git and no `make`; [`act`] makes each call.
 
 use std::collections::BTreeSet;
 
@@ -10,35 +10,35 @@ use crate::run::fixup::{head, late, reply_after, stuck, unbriefed, waits, KIND};
 use crate::run::seam::{drive, Action};
 use crate::run::{again, orphan, snapshot, Lane};
 
-// What the actor does, one call each, and what its outcome says.
+// The calls. The outcome of each is whether it did, or found, what its comment says.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(in crate::run) enum Do {
-    // an attempt a killed runner left, its end written first (477 T646, `orphan`): adopted
+    // the end of an attempt that a killed runner left is written first (`orphan`)
     Adopt,
-    // a red reply recorded after the fix-up's commit arrived owes it again on that commit, and the second is squashed (468 T40): the
-    // batch still readable. One `settle` has just written is read again; were none read (a log `lane_log::lines_of` cannot read
-    // gives no line), stop: the batch as it was lacks the lines settle wrote, and would run the attempt the re-owed fix-up must wait
-    // for (lane-77 f125)
+    // A red reply recorded after the fix-up's commit arrived asks for the fix-up again on that commit. The outcome is whether the
+    // batch can still be read. Where it cannot (a log that cannot be read gives no line), the step stops: the batch as it was lacks
+    // the lines just written, and would run the very attempt that must wait for the new fix-up.
     Settle,
-    // a red reply recorded after a fix-up owed beside the review joins that one repair (468 T30, [`reply_after`])
+    // a red reply recorded after a fix-up was asked for beside the review joins that one repair ([`reply_after`])
     Reply,
-    // a head start made beside the review and whole, taken once that gate and the reply are in (468 T207, f262): held still
+    // a head start, the lane's own lint fixes where they answer the whole repair, is kept back until the gate and the review are
+    // both in, and then taken as the fix-up
     Held,
-    // a fix-up the runner held for its brief at a gate's end that never briefed it (468 T97, [`unbriefed`]): briefed now
+    // a fix-up whose brief the runner put off to the gate's end, and never wrote, is briefed now ([`unbriefed`])
     Brief,
-    // the fix-up's commit still waited for
+    // the fix-up's commit is still waited for
     Waits,
-    // ended where main holds every change (464 T158, [`stuck`])
+    // the batch is ended, because main holds every change of it ([`stuck`])
     Supersede,
-    // ... else said again past the ceiling
+    // past the ceiling of the wait, the fix-up is asked for again
     Reowe,
-    // the tier review's reply still waited for (468 T25), so the attempt reads both
+    // the tier review's reply is still waited for, so that the attempt has both the reply and the fix-up
     Reviewing,
-    // the attempt run, the batch reading `gating` from here (464 T82)
+    // the attempt is run; the batch reads `gating` from here
     Run,
 }
 
-// THE DECIDER: the next call after `outs`, or whether the step's turn went to the batch. `fixing`: it awaits its fix-up at all.
+// The next call after `outs`, or the end: whether the step's turn went to the batch. `fixing` is whether the batch awaits a fix-up.
 #[expect(
     clippy::trivially_copy_pass_by_ref,
     reason = "a decider `drive` calls, which hands every description by reference"
@@ -65,9 +65,9 @@ pub(in crate::run) fn next(fixing: &bool, outs: &[(Do, bool)]) -> Action<Do, boo
     }
 }
 
-// THE STEP'S ASK of the open batch `b` (the lane's tree's lock the step's): where it awaits its fix-up and the commit arrived, its
-// changes run as its next attempt, the commit on top; true where it ran - or where, still waiting, every change is on `origin/main`
-// and it ended as superseded ([`stuck`], 464 T158; a wait past the ceiling said again there).
+// The open batch `b` asked, under the step's lock of the lane's tree: where it awaits its fix-up and the commit has arrived, its
+// changes are run as its next attempt with the commit on top. True where that ran, where the end of a killed runner's attempt was
+// written, or where every change is on `origin/main` already and the batch was ended as superseded.
 //
 // # Errors
 //
@@ -79,7 +79,7 @@ pub(in crate::run) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
     })
 }
 
-// THE ACTOR: one call over the batch as last read (`fresh`, once `settle` wrote a line of it, else `was`).
+// One call, over the batch as last read: `fresh` once [`Do::Settle`] has read it again, `was` until then.
 fn act(l: &Lane, was: &Batch, fresh: &mut Option<Batch>, a: Do) -> Result<bool, String> {
     let b = fresh.as_ref().unwrap_or(was);
     match a {

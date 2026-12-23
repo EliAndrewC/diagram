@@ -1,4 +1,4 @@
-# One of the five families `l7r_guard` is split into (501 T46, out of `run_state` by its module graph): the guards that keep the machine and the trees: the scratch and cache sweep, the tree's base and holds, the idle tests.
+# One of the seven families `l7r_guard` is split into (501 T46, out of `run_state` by its module graph): the guards that keep the machine and the trees: the scratch and cache sweep, the tree's base and holds, the idle tests.
 # WHY: `l7r_guard_run_state` stood at 42.8k lines, every one recompiled by an edit of any guard in it
 # (docs/records/measurements/2026-12-21/501-t46-run-state-split/results.md). `l7r_guard` runs every family's guards in its fixed order.
 # GUARD_EDIT_OK: 501 T46 - a guard family split by its module graph; no guard's check changes

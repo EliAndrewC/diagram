@@ -1,15 +1,14 @@
-// THE ONE WRITER'S ROLL-OVER AND ARCHIVE (477 T588): a feature's open plan.md and tasks.md are archived and rolled over by the
-// writer onto `staging` alone, after its merge. The clone's `make task-add` and `make tick` write into plan.md and tasks.md
-// alone, and the filing - on the commit `staging` would take, its merge with the tip done - moves each finished plan section and
-// ticked box to the archive (the tick's own step, `l7r_gate_task_tick::tick::archived`, which rolls tasks.md over too) and rolls a
-// plan.md past the md-size bar over into its `plan/` parts (`make plan-split`'s step, `plan_parts::write`), in a commit of its
-// own on that merge, in the filing's scratch tree. The clone's own commit keeps what it wrote, below `staging`'s. The hand-in, the
-// other writer onto `staging`, does the same on the tip it applies onto (`hand_in/plan.rs`, its own tick's archive).
+// A feature's finished plan sections and ticked boxes archived, and its open plan.md and tasks.md rolled over, by one writer: the filing,
+// on the commit `staging` would take, once the clone's commits are laid on its tip. The clone's `make task-add` and `make tick` write into
+// plan.md and tasks.md alone (but for `make tick`'s `--archive`, which archives in the clone), and the clone's own commit keeps what they
+// wrote, below this one. The archive move is the tick's own step (`l7r_gate_task_tick::tick::archived`, which rolls tasks.md over too) and
+// the plan's roll-over that of `make plan-split` (`plan_parts::write`), both in a commit of its own in the filing's scratch tree. The
+// hand-in, the other writer onto `staging`, does the same on the tip it applies onto (in `rust/gate/crates/land_hand_in/src/hand_in/`,
+// `plan.rs` rolls over and `own_tick.rs` archives).
 //
-// WHY: each side rolled over and archived itself, so two sides held the same sections in parts each had named (add/add), or an
-// edit of a section met its move to the archive: 12 of the 27 merge episodes of 2026-12-15, 82% of the coordinator's merge cost
-// (66 messages, 15.2 minutes, 43.9M cache-read tokens; 477 T577,
-// `docs/records/measurements/2026-12-15/477-t577-merge-stops/results.md`). A part made by one writer, after the merge, is made once.
+// Were each side to roll over and archive for itself, two sides would hold the same sections in parts each had named (an add/add conflict),
+// or an edit of a section would meet its move to the archive; while each side did, those two kinds took most of what settling merges by
+// hand cost. A part made by one writer, on `staging`'s tip, is made once.
 
 use std::path::Path;
 
@@ -27,20 +26,22 @@ fn size(aside: &Path, rev: &str, p: &str) -> usize {
         .unwrap_or(0)
 }
 
-// Whether the filing from `tip` to `to` gives the writer something to settle in feature `f` (497 T71 (2)), `changed` its paths: a task
-// it ticks, or one a hand-in ticked on `staging` since `develop` (a task withdrawn as already built, 489 T95), whose box and section
-// are the archive's; a flat archive record it made longer, which the fold takes into parts (464 T95); or a file of the open plan or
-// tasks it made longer and left past the md-size bar. Any other feature is left alone, one with finished boxes that stand in its
-// tasks.md on `develop` too.
-// WHY: `make file-staged` of one line of 476 put back, 3 bytes longer and its tasks.md 15,401 bytes, split 476 into 30 changed files
-// (102d68ff39, 2026-12-20), so the line put back could not take 476 out of the lane's batch.
+// Whether the filing from `tip` to `to` gives the writer something to settle in feature `f`, `changed` being the paths it changes:
+// - a task it ticks, or one a hand-in ticked on `staging` since `develop` (a task withdrawn as already built), whose box and section belong
+//   in the archive;
+// - a flat archive record it made longer, which the archive step folds into parts;
+// - a file of the open plan or tasks it made longer and left past the md-size bar.
+//
+// Any other feature is left alone, one with finished boxes that stand in its tasks.md on `develop` too among them. Otherwise a filing that
+// changes one line of an old feature would split its whole archive and plan into parts, and that one line could no longer be told from the
+// rest.
 fn owed(aside: &Path, tip: &str, to: &str, f: &str, changed: &str) -> bool {
     let size = |rev: &str, p: &str| size(aside, rev, p);
     let grown = changed
         .lines()
         .filter(|p| features(p).iter().any(|of| of == f))
         .any(|p| size(to, p) > MD_BOUND.max(size(tip, p)));
-    // where `to` holds the feature, either layout (498 T03)
+    // where `to` holds the feature, in either layout of `specs/`
     let home = l7r_gate_core::spec_dir::rel_at(aside, to, f);
     let recorded = RECORDS.iter().any(|r| {
         let record = format!("{home}/{r}");
@@ -83,15 +84,16 @@ fn features(changed: &str) -> Vec<String> {
     out
 }
 
-// `to`, the commit `staging` would move to from `tip`, with each feature whose open plan or tasks it changes and leaves something to
-// settle in ([`owed`]) archived and rolled over, in the scratch tree `aside` (checked out at `to` for it): a commit of its own on `to`
-// where anything moved, with the line that says what; `to` itself and "" where nothing did. A roll-over that fails is the filing's
-// error, `staging` unmoved.
+// `to`, the commit `staging` would move to from `tip`, with each feature whose open plan or tasks it changes and leaves something to settle
+// in ([`owed`]) archived and rolled over, and each part of the review ledger it brings past the md-size bar rolled over, in the scratch
+// tree `aside` (checked out at `to` for it): a commit of its own on `to` where anything moved, with the line that says what; `to` itself
+// and "" where nothing did. A roll-over of a plan or of the ledger that fails is the filing's error, `staging` unmoved; an archive move or
+// a roll-over of tasks.md that fails is said in the line, and the filing goes on.
 pub fn after(aside: &Path, tip: &str, to: &str) -> Result<(String, String), String> {
     let changed = must(aside, &["diff", "--name-only", "--no-renames", tip, to])?;
     let mut features = features(&changed);
     features.retain(|f| owed(aside, tip, to, f, &changed));
-    // a ledger part the filing brings past the bar - two sides' rows a pull merged in the clone (500 T97)
+    // a part of the review ledger the filing brings past the bar, as where a pull merged two sides' rows in the clone
     let ledgers: Vec<&str> = changed
         .lines()
         .filter(|p| l7r_records::ledger::folder::is_ledger(p) && size(aside, to, p) > MD_BOUND)
@@ -102,7 +104,7 @@ pub fn after(aside: &Path, tip: &str, to: &str) -> Result<(String, String), Stri
     must(aside, &["checkout", "-q", "--detach", to])?;
     let mut said = Vec::new();
     for f in &features {
-        // where the feature stands, either layout (498 T03)
+        // where the feature stands, in either layout of `specs/`
         let (d, home) = (
             l7r_gate_core::spec_dir::dir(aside, f),
             l7r_gate_core::spec_dir::rel(aside, f),

@@ -106,6 +106,12 @@ run again on the day's develop (`60b880cf9e`, 699 commits, 73 of them to `review
 a commit to either crate rebuilding 240.4k lines against 404.0k. Declined: parting `tier_review`,
 what a delta owes and the ledger from `reviews` as well (0.89M lines more). Compile seconds after the cut were not measured.
 
+The guard's `session` family cut in three, weighed again and built by 501 T94
+(`docs/records/measurements/2026-12-22/501-t94-session-split/results.md`, 2026-12-22): `l7r_guard_session` (29.2k lines) gave the builders' and
+the pool's guards to `l7r_guard_builders` (11.0k) and the questions to `l7r_guard_questions` (7.7k), keeping 10.5k. None of the three builds on
+another, where 501 T90's cut had the questions build on `session` (1.48M lines a week not recompiled, against 1.35M). Over 48 commits a
+commit's own crates recompile 13.7k lines against 29.2k. Compile memory and seconds were not measured.
+
 The tests that are their own code's compute, measured by 477 T735 (`docs/records/measurements/2026-12-17/477-t735-opt-level-cpu-crates/results.md`,
 2026-12-17, configs o0/o1/o2, HEAD and HEAD with `l7r_shared` at 2): at opt-level 0 `l7r_shared`'s tests take about 3x the user CPU
 (58-63 s against 19-22 s) and `l7r_guard`'s, the guard itself at 2, 36-43 s against 18 s with `l7r_shared` at 2;

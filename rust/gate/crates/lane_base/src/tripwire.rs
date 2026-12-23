@@ -1,35 +1,30 @@
-// THE TRIPWIRE BY TASK (feature 461 T18, plan D6 step 4, D7's table; data-model.md, "A batch"): inside the lane the red-gate
-// tripwire fires on repeated reds of the same TASK, which T17's stand-down leaves to it. A red counts against a task only where the
-// lane PINS it: an `eject` line of `lane.jsonl` with `why` `red`, `inferred` or `unplaced` ([`PINS`]) whose change is a hand-in of
-// that task's (keyed by feature and task: `T01` is every feature's). A `conflict` ejection pins nothing, nor does the ruling's own
-// ejection (`arbiter`), nor a red half of two changes or more (the halving, `crate::halve`, writes no `eject` line for one). A red of
-// a set holding RIDERS (461 T78: the batch's changes no red unit named, riding with a narrowed halving's sets) pins only its
-// candidates: a lone candidate so run red is ejected `red` and pinned, and a rider gets no `eject` line from the halving, so it is
-// never pinned by one. Pins are counted
-// by BATCH: each batch ejects a task at most once, and a kill between a repair entry and its `eject` lines (461 T15 Decision 7) is
-// never read as a second pin.
+// The tripwire by task: the same task red again in another batch goes to the round arbiter, not to one more repair.
 //
-// At a task's SECOND pin - a repair's hand-in red again, or one task ejected from two batches - the runner ([`l7r_gate_lane_batch::run`])
-// files no repair: it writes the change's `eject` line with no repair and the trigger it waits on (`arbiter`), which holds the
-// hand-in off every batch (`log::state` reads it ejected); a `stop` line naming the batch (`why` `arbiter`, the `trigger`, the
-// `held` changes); runs `make arbiter-ask SUBJECT=<subject> FILES="<the two attempt files>"` in the lane's tree; and owes the
-// coordinator ONE line, the runner's own stop (`run.rs`'s `stopped()`). Once `make arbiter-ruled` records the ruling, the runner's
-// next step files its ONE repair entry (`why` `arbiter`, `attempt` the trigger) and an `eject` line naming it ([`awaiting`]).
+// A red counts against a task only where the lane pins it: an `eject` line of the lane's log whose `why` is in [`PINS`] and whose
+// change is a hand-in of that task. A task is known by its feature and its id, since every feature has a `T01`. Nothing else
+// pins: not a `conflict`, not the ruling's own ejection (`arbiter`), and not a red set of several changes, for which a halving
+// (`l7r_gate_lane_batch::halve`) writes no `eject` line. Nor is a rider ever pinned by a halving, a rider being a change that no
+// red unit named and that only runs along with the halved set.
 //
-// Each choice the plan is silent on, labeled:
-// - THE SUBJECT is `lane-<feature>-<task>` (D6's `lane-<task>`, the feature's key added by 461 T128), the tasks of a bundle joined
-//   by `-`, and from a third pin on `lane-<feature>-<task>-<n>`, n the pin: one ruling a trigger is binding (`arbiter-ask` refuses a
-//   ruled trigger), so a third pin's ask needs a trigger of its own, and the earlier ruling, read under its own trigger, files nothing
-//   for it. The easier route. WHY the feature (461 T128): since T101 a batch of several features asks once a feature, and two
-//   features' tasks of one id asked under one subject, the second ask's bundle (`arbiter-<subject>`) and `<attempt>.arbiter.log`
-//   overwriting the first's; the key is named in every batch, one feature's or several, the easier route than reading the batch.
-// - THE RULING IS READ in the clone's `specs/<spec>/arbiter.jsonl`, where `make arbiter-ruled` run there writes it (uncommitted
-//   until the coordinator's push) - not the lane's tree, which every batch resets to `origin/main`. The easier route.
-// - THE RUNNER STOPS at the trip (the task's "the lane stops") and its next start - `make lane-start`, which the owed line names,
-//   or a hand-in's own - files the ruling's repair: no runner waits on a ruling the coordinator dispatches. The changes of the
-//   stopped batch the tripwire did not hold read `waiting` and form the next batch; only the held ones wait on the ruling.
-// - THE RULING'S `eject` LINE carries `of_batch`, not `batch`: the batch ended at its `stop`, and every reader of a batch's lines
-//   (`log::state_of`, `tree`'s stand-down, `builder_tree`'s open check) would read a later `eject` of it as the batch reopened.
+// Pins are counted by batch. A batch ejects a task at most once, and a runner killed between a repair entry and its `eject` lines
+// may write a second line for the same ejection, which must not count as a second pin.
+//
+// At a task's second pin the runner files no repair. It writes the change's `eject` line with the trigger it waits on and no
+// repair, which keeps the hand-in off every batch; a `stop` line naming the batch, the trigger and the changes held; and one owed
+// line. It runs `make arbiter-ask SUBJECT=<subject> FILES="<the two attempt files>"` in the lane's tree. Once `make
+// arbiter-ruled` records the ruling, the runner's next step files the one repair entry and an `eject` line naming it
+// ([`awaiting`]).
+//
+// - The subject is `lane-<feature>-<task>`, a bundle's tasks joined by `-`. The feature is in it because one batch can ask for
+//   two features' tasks of the same id, and the second ask would overwrite the first one's bundle and log. From a third pin on it
+//   ends in the pin's number: a ruling binds its trigger, so a third ask under the same one would be refused.
+// - The ruling is read in the coordinator's tree, where `make arbiter-ruled` writes it uncommitted. The lane's own tree is reset
+//   for every batch.
+// - The runner never waits for the ruling, which a session has to dispatch: a later step files the repair. A carried batch stops
+//   at the trip, and its other changes read `waiting` and form the next batch. A snapshot batch holds the change out and runs the
+//   rest, its `stop` line marked open, and the correctness tier takes the change off `staging` and goes on.
+// - The ruling's `eject` line carries `of_batch` and not `batch`. Its batch may have ended at the `stop` line, and every reader
+//   of a batch's lines would read a later one naming it as the batch opened again.
 
 use std::collections::BTreeSet;
 
@@ -128,7 +123,7 @@ pub fn trips(
         .collect()
 }
 
-// The ask's SUBJECT for `trips` of `feature` (the module's doc): `lane-<feature>-<task>[-<task>...]`, with `-<n>` from a third pin on.
+// The ask's subject for `trips` of `feature`: `lane-<feature>-<task>[-<task>...]`, with `-<n>` from a third pin on.
 #[must_use]
 pub fn subject(feature: &str, trips: &[Trip]) -> String {
     let tasks: Vec<&str> = trips.iter().map(|t| t.task.as_str()).collect();
@@ -186,10 +181,10 @@ fn strings(v: &Value) -> Vec<String> {
         .collect()
 }
 
-// The holds of `lane` whose ruling's repair is not yet filed: a `stop` line naming a batch and a trigger, and no `eject` line of
-// that batch (`of_batch`) with `why` `arbiter` naming a change it holds - a batch of several features stops once for each
-// feature's held task (461 T101), and one's ruling filed leaves the other's awaited; a stop line holding no change, or an `eject`
-// line naming none, is read by the batch alone, as before.
+// The holds of `lane` whose ruling's repair is not yet filed: a `stop` line naming a batch and a trigger, with no `eject` line of
+// that batch (`of_batch`, `why` `arbiter`) naming a change it holds. The change is asked as well as the batch, because a batch of
+// several features stops once for each feature's held task, and the filing of one ruling must leave the other awaited. Where the
+// stop line holds no change, or the `eject` line names none, the batch alone decides.
 #[must_use]
 pub fn awaiting(lane: &[Value]) -> Vec<Held> {
     let filed: BTreeSet<(&str, &str)> = lane
