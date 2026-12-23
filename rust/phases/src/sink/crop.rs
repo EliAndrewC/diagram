@@ -1,5 +1,5 @@
-// The field's outline as the sink reads it (feature 444 T26 D4, D5): read once, its area summed and the segments below the
-// outfall kept - the only ones a pond seated below the outfall can meet.
+// The field's outline as the sink reads it: read once, its area summed and the segments below the outfall kept - the only ones a
+// pond seated below the outfall can meet.
 //
 // Research:
 //     the outline as read - NONE: its reading and geometry; each rule's claim is at the unit that keeps it
@@ -134,8 +134,8 @@ pub fn meets_ellipse(a: Pt, b: Pt, c: Pt, rx: f64, ry: f64) -> bool {
     seg_dist((0.0, 0.0), s(a), s(b)) <= 1.0
 }
 
-// How far past its drawn half-width a run keeps off a resting basin's edge (feet): the 0.2 the registry asks a stroked candidate
-// past its width, as a placer stricter by a hair.
+// How far past its drawn half-width a run keeps off a resting basin's edge (feet), so that rounding never brings the drawn line
+// onto it.
 //
 // Research:
 //     a placer stricter by a hair - NONE: the registry's rounding margin, 0.2 ft
@@ -152,10 +152,9 @@ fn seg_seg(a0: Pt, a1: Pt, b0: Pt, b1: Pt) -> f64 {
         .min(seg_dist(b1, a0, a1))
 }
 
-// Whether a run's legs keep off every resting basin: no leg within its drawn half-width (`run_w`) and `RUN_MARGIN` of a basin's ring, no point of the run past its
-// first inside one (the overlap matrix: a drain never runs across a resting basin) - the first leg exempt where `anchored`, the
-// run starting inside the field: that leg is the collector's own continuation through its field, a sibling of the field's own
-// plots as the collector is (its record names the field).
+// Whether a run's legs keep off every resting basin: no leg within its drawn half-width (`run_w`) and `RUN_MARGIN` of a basin's
+// ring, no point of the run past its first inside one - the first leg exempt where `anchored`, the run starting inside the field:
+// that leg is the collector's own continuation through its field, and lies among the field's plots as the collector does.
 //
 // Research:
 //     no drain across a resting basin - GUESS: no source could speak to it, a value of ours; a resting basin is one of its field's plots (research/questions/0013-paddies-left-to-rest-kataarashi.drawing.html: resting plots scattered through the fields), kept clear by the run's drawn half-width and a margin, its first leg exempt as the collector's own

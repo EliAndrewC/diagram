@@ -1,5 +1,5 @@
-// The anchored edits: each its own write, a stale or doubled anchor skipped, a wrapped one found, the payload's two shapes and what
-// the Python refused or raised.
+// The anchored edits: each its own write, a stale or doubled anchor skipped, a wrapped one found, the payload's two shapes, and
+// what is refused or fails.
 
 use std::path::Path;
 
@@ -73,7 +73,7 @@ fn what_the_python_refused_or_raised() {
     );
     assert_eq!(run(&[path], "[[1, 2]]", &dir).code, 1);
     assert!(run(&[path], "not json", &dir).stderr.contains("Traceback"));
-    // a value that is not text raises where the Python's did: the anchor at once, the replacement only when it would be written
+    // a value that is not text is an error: the anchor at once, the replacement only when it would be written
     let anchor = run(
         &[path],
         r#"[["alpha", "beta"], {"anchor": 3, "replacement": "x"}]"#,

@@ -1,7 +1,6 @@
-// 485 T04 (plan D5): a task whose procedure replaces the plan review is held at the tick on its close-out record at every review
-// tier - past the builder's the plan gate is not asked, so its close-out is asked by itself - and put off at a hand-in
-// (`Section::Closing`, and `Section::HandIn` for a hand-in mixing it with a default task, 485 T77); once `make procedure-close`
-// writes its row the tick passes it.
+// A task whose procedure replaces the plan review is held at the tick on its close-out record at every review tier: past the builder's tier
+// the plan gate is not asked, so the close-out is asked by itself. It is put off at a hand-in (`Section::Closing`, and `Section::HandIn`
+// for a hand-in mixing it with a default task). Once `make procedure-close` writes its row the tick passes it.
 
 use l7r_gate_core::ci::fixtures::put;
 use serde_json::json;
@@ -13,8 +12,8 @@ use crate::tests::{env_of, repo, root_of};
 const OWED: &str =
     "T06 runs procedure conv, which replaces the plan review: its close-out is unrecorded";
 
-// RED FIRST: at review-tier `develop-to-main` and `builder` alike the tick of an unrecorded procedure task names its close-out; a
-// hand-in's ask puts it off; the record lets it through.
+// At review-tier `develop-to-main` and `builder` alike the tick of an unrecorded procedure task names its close-out; a hand-in's ask puts
+// it off; the record lets it through.
 #[test]
 fn a_procedure_task_s_tick_asks_its_close_out_at_every_tier() {
     let dir = repo("procedure-tick");
@@ -51,9 +50,8 @@ fn a_procedure_task_s_tick_asks_its_close_out_at_every_tier() {
     }
 }
 
-// 485 T80 (process-drift DRIFTED on `refusal`@2, PLAN_REVIEWED_BEFORE_TICK's `escape_when_held`): PLAN_REVIEW_OK opens a procedure
-// task's `procedure-close-owed` at the tick as any row the gate holds, recorded - a bare token refused for its reason, a reason
-// honored and written to the bypass records with the hold.
+// PLAN_REVIEW_OK opens a procedure task's `procedure-close-owed` at the tick as it opens any row the gate holds: a bare token is refused
+// for its reason, and a reason is honored and written to the bypass records with the hold.
 #[test]
 fn plan_review_ok_opens_a_procedure_task_s_close_out_at_the_tick_recorded() {
     let dir = repo("procedure-escape");
@@ -92,9 +90,9 @@ fn plan_review_ok_opens_a_procedure_task_s_close_out_at_the_tick_recorded() {
     );
 }
 
-// RED FIRST (485 T102): a task built inside a procedure task's section closes on the host's close-out row, its stand-in for a CLEAR
-// section verdict - 485 T35, built inside 485 T64's, was refused at the tick on 2026-12-15 for T64's missing CLEAR. Before the
-// row both are held on T64's close-out alone, never a CLEAR verdict; a hand-in asks neither; the row lets both through.
+// A task built inside a procedure task's section closes on the host's close-out row, its stand-in for the CLEAR section verdict that a
+// procedure task never has. Before the row both are held on T06's close-out alone, never on a CLEAR verdict; a hand-in asks neither; the
+// row lets both through.
 #[test]
 fn a_task_built_inside_a_procedure_task_closes_on_its_close_out_row() {
     let dir = repo("procedure-host");
@@ -141,10 +139,9 @@ fn a_task_built_inside_a_procedure_task_closes_on_its_close_out_row() {
     assert!(through.iter().all(String::is_empty), "{through:?}");
 }
 
-// 495 T73: a task a procedure task's hand-in built under ALSO= - its box left open, as the hand-in leaves its host's for the
-// close-out - is ticked by `make tick` of the host, after it, built inside it: held with the host before its close-out row, both
-// ticked once the row stands; a carried task whose own section was filled is refused after the host's tick, named, exit 2; one
-// already ticked is passed over.
+// A task that a procedure task's hand-in built under ALSO=, its box left open as the hand-in leaves its host's for the close-out, is ticked
+// by `make tick` of the host, after it, as built inside it. Both are held before the host's close-out row and ticked once the row stands. A
+// carried task whose own section was filled is refused after the host's tick, named, exit 2; one already ticked is passed over.
 #[test]
 fn make_tick_of_a_procedure_host_ticks_what_its_hand_in_built_with_also() {
     let dir = repo("procedure-also");
@@ -203,8 +200,8 @@ fn make_tick_of_a_procedure_host_ticks_what_its_hand_in_built_with_also() {
     assert!(named, "{said}");
 }
 
-// 500 T62: `make tick` of a conversion closed out elsewhere (the rollout's script) ticks its open close-out task after it, on the row
-// `make procedure-close` wrote for both, so nothing is left to offer.
+// `make tick` of a conversion closed out elsewhere (the rollout's script) ticks its open close-out task after it, on the row `make
+// procedure-close` wrote for both, so nothing is left to offer.
 #[test]
 fn make_tick_of_a_conversion_ticks_its_close_out_task_after_it() {
     let dir = repo("procedure-closing");

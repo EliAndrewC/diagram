@@ -135,6 +135,129 @@
     ],
     "verdict": "CLEAR"
    }
+  },
+  "T59": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-23T02:27:31Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/502-T59-format-close.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-paperwork-close-out-502-T59/reply.md",
+    "ruled": "ask:502-T59-close-scope",
+    "waived": [
+     "research/source-attempts.jsonl"
+    ]
+   }
+  },
+  "T57": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-23T01:30:53Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/502-T57-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/502-T57-triage1.md"
+   }
+  },
+  "T58": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-23T01:31:07Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/502-T58-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/502-T58-triage2/reply.md"
+   }
+  },
+  "T63": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-23T03:22:35Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/502-T63-BUILDER_BRIEF_FROM_TOOLING-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/502-T63-triage3/reply.md",
+    "ruled": "ask:BUILDER_BRIEF_FROM_TOOLING-format-close",
+    "waived": []
+   }
+  },
+  "T70": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-23T04:15:02Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/502-T70-CHECK_PASS_OWES_LEDGER_ROW-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/502-T70-triage2/reply.md",
+    "ruled": "ask:502-T70-close-scope",
+    "waived": [
+     "docs/process/reviews/part-1.md"
+    ]
+   }
+  },
+  "T76": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-23T04:13:27Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/502-T76-format-close2.md",
+    "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-paperwork-close-out-502-T76/reply.md"
+   }
+  },
+  "T21": {
+   "section_sha256": "fa36a116f73860f2c62b5b2d583199a65e225f5eaedaad95106653ef3d98ecaa",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One reader, l7r_base::untracked, asks git status of the whole tree, lists by name only the directories status names whole, and picks each caller's paths from that",
+     "class": "within",
+     "why": "The line asks for one shared reader by the faster command, timed first in turn on trees not read lately. Status was faster in every timing given. Reading the whole tree and then picking paths gives each caller only its own paths, and is what lets one scan serve several callers."
+    },
+    {
+     "id": "D2",
+     "summary": "last-run.sh does the same in shell, a second reader beside the Rust one",
+     "class": "within",
+     "why": "The line names places in rust/; the count found this script to be 666 of the 860 scans and 497.8 of the 624.6 minutes. Covering it adds to the line and serves its purpose."
+    },
+    {
+     "id": "D3",
+     "summary": "One scan is held only in checks that write nothing; the hand-in, the filing and check process-idents --owed scan at each ask",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Departs from 'one scan a process'. Judged separately: the hand-in and the filing add files between two asks, so a kept answer would miss a file just written; --owed runs make targets that may write, the same hazard. The rule is there to save time without a wrong answer, and applied literally here it would give one. These callers still get the faster command."
+    },
+    {
+     "id": "D4",
+     "summary": "file_staged.rs over_its_own and scratch.rs stay on ls-files --others",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Both need ignored files, which the shared reader's status leaves out, so moving them to it would lose files they must see. Asking status for ignored files too makes git set its untracked cache aside, so the speed the move is for would not follow. scratch.rs is now limited to its own paths, which the line also asks."
+    },
+    {
+     "id": "D5",
+     "summary": "The git status -uall reads are not fixed here; filed as T33, before T37",
+     "class": "within",
+     "why": "The line's subject is git ls-files --others. These are a different command, found by this task's count, at 24.8 minutes against 624.6, and are filed with an order."
+    },
+    {
+     "id": "D6",
+     "summary": "The after count of an hour and Host's git-disk-wait.py run are moved to T37",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line asks for both under 'After'. An hour's count across every tree cannot be taken until every tree runs the landed code, so it is impossible inside this task before its landing. It is filed as its own task with an order, and a before and after of the largest caller is given here."
+    },
+    {
+     "id": "D7",
+     "summary": "The before count is given as one hour by caller; no separate figure for a gate run, nor minutes a day, is stated in the section",
+     "class": "within",
+     "why": "The hour sampled every process, so gate runs in it are counted, and it names the callers that cost most, which is what the count was for. FR-001 has a task worked as its line and its plan section say. The missing separate figures change nothing that is built."
+    },
+    {
+     "id": "D8",
+     "summary": "Order of work: count, reader, callers, shell reader, checks, in one landing; the hook guards' place is not stated",
+     "class": "within",
+     "why": "The line puts the hook guards' callers first. With every caller landing together the order among them has no effect on the result."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -173,6 +296,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "round-arbiter"
+  },
+  "### T21 Approach (checklist part A)": {
+   "sha256": "cdb40e498d4c983ec1a3bc3cdf3de32dda7230e401cf5f6b2f8cd2337692b4d8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T56 (a plan section repeated with the same words is merged as one; two texts under one heading are still refused)": {
+   "sha256": "d94055ab139129505f8a24d358422f827f16345e011895697c39241e42415dad",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T56 Approach (checklist part A)": {
+   "sha256": "633e88461e0fe4a6a671a77cb17c524526e36e93ea4e7bdfcf2b949f1f8ab3cb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -509,6 +650,125 @@
    ],
    "tasks": [
     "T27"
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T21 (git's scans for untracked files held builders' commands 625 process-minutes in one hour)",
+    "### T21 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One reader, l7r_base::untracked, asks git status of the whole tree, lists by name only the directories status names whole, and picks each caller's paths from that",
+     "class": "within",
+     "why": "The line asks for one shared reader by the faster command, timed first in turn on trees not read lately. Status was faster in every timing given. Reading the whole tree and then picking paths gives each caller only its own paths, and is what lets one scan serve several callers."
+    },
+    {
+     "id": "D2",
+     "summary": "last-run.sh does the same in shell, a second reader beside the Rust one",
+     "class": "within",
+     "why": "The line names places in rust/; the count found this script to be 666 of the 860 scans and 497.8 of the 624.6 minutes. Covering it adds to the line and serves its purpose."
+    },
+    {
+     "id": "D3",
+     "summary": "One scan is held only in checks that write nothing; the hand-in, the filing and check process-idents --owed scan at each ask",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Departs from 'one scan a process'. Judged separately: the hand-in and the filing add files between two asks, so a kept answer would miss a file just written; --owed runs make targets that may write, the same hazard. The rule is there to save time without a wrong answer, and applied literally here it would give one. These callers still get the faster command."
+    },
+    {
+     "id": "D4",
+     "summary": "file_staged.rs over_its_own and scratch.rs stay on ls-files --others",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Both need ignored files, which the shared reader's status leaves out, so moving them to it would lose files they must see. Asking status for ignored files too makes git set its untracked cache aside, so the speed the move is for would not follow. scratch.rs is now limited to its own paths, which the line also asks."
+    },
+    {
+     "id": "D5",
+     "summary": "The git status -uall reads are not fixed here; filed as T33, before T37",
+     "class": "within",
+     "why": "The line's subject is git ls-files --others. These are a different command, found by this task's count, at 24.8 minutes against 624.6, and are filed with an order."
+    },
+    {
+     "id": "D6",
+     "summary": "The after count of an hour and Host's git-disk-wait.py run are moved to T37",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line asks for both under 'After'. An hour's count across every tree cannot be taken until every tree runs the landed code, so it is impossible inside this task before its landing. It is filed as its own task with an order, and a before and after of the largest caller is given here."
+    },
+    {
+     "id": "D7",
+     "summary": "The before count is given as one hour by caller; no separate figure for a gate run, nor minutes a day, is stated in the section",
+     "class": "within",
+     "why": "The hour sampled every process, so gate runs in it are counted, and it names the callers that cost most, which is what the count was for. FR-001 has a task worked as its line and its plan section say. The missing separate figures change nothing that is built."
+    },
+    {
+     "id": "D8",
+     "summary": "Order of work: count, reader, callers, shell reader, checks, in one landing; the hook guards' place is not stated",
+     "class": "within",
+     "why": "The line puts the hook guards' callers first. With every caller landing together the order among them has no effect on the result."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T56 (a plan section repeated with the same words is merged as one; two texts under one heading are still refused)",
+    "### T56 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "approach",
+     "summary": "split reads a repeated section with the same words as the earlier one and still refuses one heading over two different texts",
+     "class": "within",
+     "why": "It is the arbiter's tooling_fix for ask:promote-3588 and T56's own line, both halves kept."
+    },
+    {
+     "id": "a",
+     "summary": "'The same' is the section rule's own same_words: archive markers and surrounding blank space are set aside, rather than strict byte equality",
+     "class": "within",
+     "why": "The ruling and the task line say byte for byte. This merges slightly more, never less: the words must still be equal, so no two texts are chosen between, and the last copy in a file ends without the blank line the others have, so strict bytes would miss the very case the task is for."
+    },
+    {
+     "id": "b",
+     "summary": "A repeated copy's archive marker held by no earlier text moves to the text before it; one already held is not written again",
+     "class": "within",
+     "why": "Keeps what decision (a) sets aside in the comparison from being lost."
+    },
+    {
+     "id": "c",
+     "summary": "The first copy's place is kept, and a text whose last section was a repeat ends as it did",
+     "class": "within",
+     "why": "Placement of one section; nothing asked is reduced."
+    },
+    {
+     "id": "d",
+     "summary": "The refusal now ends 'twice, over different texts'",
+     "class": "within",
+     "why": "The refusal stands; only its wording says which fault it is."
+    },
+    {
+     "id": "e",
+     "summary": "split cuts the text by the existing known::loose instead of a second copy of the loop",
+     "class": "within",
+     "why": "Implementation only."
+    },
+    {
+     "id": "A12-notes",
+     "summary": "The reviewer notes' keyed split (carry/notes.rs) is left as it is",
+     "class": "within",
+     "why": "The ruling and T56 name only sections.rs split over plan.md sections. The plan also states, with date and method, that a doubled note item is refused before filing, so no known defect is left by it."
+    },
+    {
+     "id": "A9",
+     "summary": "Done is shown by the unit tests, the promotion flow test and a replay of the real merge whose test is not kept",
+     "class": "within",
+     "why": "The kept tests hold the behavior; the replay read live plans, and nothing asked for it to be kept."
+    }
    ]
   }
  ]

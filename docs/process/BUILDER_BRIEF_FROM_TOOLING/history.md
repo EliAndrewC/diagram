@@ -7,8 +7,9 @@
   `builders_only`, `marker_borne_out` and `measurement_edits_nothing`. Label `RULED`; the two bounds are GUESS knobs.
 - **Rejected**: reading jobs from prose, which would refuse correct briefs; the guard reading the task's line for a mechanism, a second
   copy on every Agent call of a check the command has made; `MEASURES=` left optional, which never fires on a caller who did not
-  count; refusing a bundle, which the coordinating session ruled against since T299 and T282 were built as one that day; a block that
-  quotes the rules, which the prefix guard would refuse.
+  count; refusing a bundle, which the coordinating session ruled against on 2026-11-26, because T299 and T282 were built as one
+  bundle that day and an escape on every bundle would spend the audit's falsifier (T334-D7 in 451's
+  `archive/plan-done/058-T167-T334.md`); a block that quotes the rules, which the prefix guard would refuse.
 - **Reopens**: a builder at the context cap on a brief the command sized; `BUILDER_BRIEF_OK` taken on more than 1 in 50 of the last 500
   tasks (a GUESS: the first line, two escapes a day, over about 105 tasks a day). The guard log names no task, so each escape counts as
   a task of its own and the share is an upper bound.
@@ -88,13 +89,15 @@
 
 - **Weighed**: the hand-in taking a moved tree's work from the commit it stands on; the brief refused the line that moves it.
 - **Taken**: both; the refusal is `no_build_on`.
-- **Rejected**: leaving the brief's line to the session, whose "build on their commits" had made 468 T241's hand-in conflict in three files.
+- **Rejected**: leaving the brief's line to the session, whose order to build on another task's commits had made 468 T241's
+  hand-in conflict in three files.
 - **Reopens**: a builder that must work on another task's unlanded commit, which `BLOCKS=` cannot order.
 
 ## 2026-12-07: a target handed in is no new mechanism (477 T155)
 
 - **Weighed**: `mechanism_split` sizing a target that `staging` holds and `develop` lacks as new; saying the task waits for its promotion.
-- **Taken**: such a target counts as known, in `mechanism_split`.
+- **Taken**: such a target counts as known, in `mechanism_split`, so the task is not split; where its tree starts at `develop`, the
+  command says it waits for that hand-in's promotion.
 - **Rejected**: two builders for a mechanism already built.
 - **Reopens**: a task's line refused as a mechanism for a target some branch of the lane holds.
 
@@ -125,7 +128,7 @@
 - **Weighed**: refusing by the lane's dispatch line alone (477 T484), which is written only once the builder has started; a lock over the
   runner's briefing, with the launch record read at the brief and at the dispatch.
 - **Taken**: the lock and both readings: `one_builder_a_tree`. The two at the command have no escape.
-- **Rejected**: the dispatch line alone, which left a window of about 20 seconds in which 485 T126 got a second builder; an escape at the
+- **Rejected**: the dispatch line alone, under which 485 T126 got a second builder while the runner's was still starting; an escape at the
   command, since briefing beside a live builder is the defect itself.
 - **Reopens**: two builders found in one tree.
 
@@ -135,7 +138,8 @@
 - **Taken**: neither: `bundle_whole` stays the session's to ask and `JOBS_MAX` stays 3, in `sized_first`.
 - **Rejected**: offering them, which would have saved 1.6 to 6.4 hours of 285, with more tokens spent carrying the first task's context than
   the saving is sure to return.
-- **Reopens**: a small task's fixed steps passing 17 minutes, or half the small tasks having an open partner, both GUESSes.
+- **Reopens**: a small task's fixed steps passing 17 minutes, or half the small tasks among the last 500 landed having an open
+  partner, the minutes, the share and the window all GUESSes.
 - **Measurements**:
   - 2026-12-18, 406 one-task builders of a week (`docs/records/measurements/2026-12-18/489-t93-fixed-cost/`).
 
@@ -144,5 +148,13 @@
 - **Weighed**: asking `mechanism_split` again when a task whose builder stopped at its context cap is briefed again in the tree it holds;
   asking it at the first brief alone.
 - **Taken**: the first brief alone, in `mechanism_split`.
-- **Rejected**: asking again, since the task was sized when it was first briefed.
+- **Rejected**: asking again, since the task was sized when it was first briefed (commit a237db333e, in its comment on the test in
+  `rust/gate/crates/task_brief/src/builder_brief.rs`; T68's plan section says only that the brief is not sized again).
 - **Reopens**: a task briefed again that stops at the cap a second time.
+
+## Where the code and the text disagreed at the close-out (502 T63, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `judge` in `builder_brief_hooks.rs` (502 T99): the coverage note's escape, `COVERAGE_ASK_OK`, ends the reading before `measurement_edits_nothing` is asked. `PULLED` in `builder_brief_hooks.rs` (502 T99): a line that only reports a `git` merge or checkout of a named commit is refused under `no_build_on`.
+- **Taken**: the text stands, decided before the conversion (451 T334 for `measurement_edits_nothing`; 477 T386, the order alone, for `no_build_on`), and the code is to follow, filed as 502 T99.
+- **Rejected**: the text brought to the code: it would let a measurement brief that orders a fix through on the coverage note's escape, and would take back 477 T386's choice of the order alone.
+- **Reopens**: the guard log shows measurement briefs sent on `COVERAGE_ASK_OK` whose `Job <n>` fix had to be made by that same builder for its coverage figure to be taken; a builder's HEAD moved on a `git` line that read as a report (502 T99).

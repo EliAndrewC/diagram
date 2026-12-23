@@ -38,6 +38,8 @@ const GATES: [&str; 4] = [
     "entry-gate.sh",
 ];
 
+// The gate whose refusal a check in flight may still answer.
+const CLAIMS: &str = "claims-gate.sh";
 // The gates of [`GATES`] that take a range as their first argument (`origin/main...HEAD` unset), given the hand-in base at hand-in.
 const RANGED: [&str; 2] = ["review-gate.sh", "plan-gate.sh"];
 // The variable the checks that read their own delta take the hand-in base in (461 T34): `push-checks`, `entry-gate.sh`'s
@@ -482,21 +484,22 @@ impl Land {
             if rc == 0 {
                 continue;
             }
-            let said = format!("{gate}: {}", l7r_gate_cohort::push::heads(&out));
+            let said = gate_said(gate, &out);
+            // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.stopped_before_gate
             // ...BUT A CLAIMS REFUSAL NO WAIT CAN CURE IS A STOP NOW (feature 440 T01, the GM 2026-10-27): an owed claim with no check
             // in flight, or an introduced finding, cannot be answered while the gate runs - feature 438's landing ran its whole gate
             // (about 19 min) and then refused on a claim never dispatched
+            // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too
             // ...and at hand-in only an owed claim with a round in flight is the lane's to wait on (D4): said to `deferred` if given,
             // else quiet; any other claims refusal is the builder's
-            let (to_defer, why) =
-                if gate == "claims-gate.sh" && (deferred.is_some() || base.is_some()) {
-                    let flight = self.in_flight()?;
-                    let (wait, why) = super::claims_wait::claims_route(&out, &said, &flight);
-                    let lane_s = !flight.is_empty() && out.contains("owed (");
-                    (wait && (base.is_none() || lane_s), why)
-                } else {
-                    (false, said)
-                };
+            let (to_defer, why) = if gate == CLAIMS && (deferred.is_some() || base.is_some()) {
+                let flight = self.in_flight()?;
+                let (wait, why) = super::claims_wait::claims_route(&out, &said, &flight);
+                let lane_s = !flight.is_empty() && out.contains("owed (");
+                (wait && (base.is_none() || lane_s), why)
+            } else {
+                (false, said)
+            };
             match deferred.as_deref_mut() {
                 Some(later) if to_defer => later.push(why),
                 _ if to_defer => {}
@@ -514,10 +517,8 @@ impl Land {
     // skips it, the closing row under a `CLOSE_OK` that states a reason. Run with what the push is told: the tasks and the feature.
     fn push_refusal(&self, d: &Path, ticks: &str) -> Result<String, String> {
         let (gate, root) = (self.gate(), self.root.to_string_lossy().into_owned());
-        let mut cmd = vec![gate.as_str(), "push-checks", root.as_str(), "--every"];
-        for row in AFTER_GATE.iter().chain(&OWN_FORM) {
-            cmd.extend(["--skip", row]);
-        }
+        let mut cmd = vec![gate.as_str()];
+        cmd.extend(push_rows(&root));
         if l7r_base::escape::enough(strip(&self.root.var("CLOSE_OK"))) {
             cmd.extend(["--skip", "closing"]);
         }
@@ -531,7 +532,7 @@ impl Land {
         if rc == 0 {
             return Ok(String::new());
         }
-        Ok(format!("push-checks: {}", every_row_said(&out)))
+        Ok(push_row(&out))
     }
 
     // The records the first pass writes: the carries and the known drifts, and the ledger rows owed for a landing's tasks handed in
@@ -610,6 +611,41 @@ impl Land {
         }
         Ok(format!("{task} is a Rust stage's landing with {} open claim finding(s) in its own code - close each (fix the code or the claim, then re-check it) before it lands (FR-021): {shown}", own.len()))
     }
+}
+
+// The first pass's words for the push's own table over the clone `root`: `push-checks <root> --every` less the rows it cannot ask or
+// asks in its own form ([`AFTER_GATE`], [`OWN_FORM`]). The lane asks the same rows again over a candidate a refusal's ejections formed
+// anew (501 T15, `lane_snapshot`'s `run/snapshot/rows_again.rs`).
+#[must_use]
+pub fn push_rows(root: &str) -> Vec<&str> {
+    let mut words = vec!["push-checks", root, "--every"];
+    for row in AFTER_GATE.iter().chain(&OWN_FORM) {
+        words.extend(["--skip", row]);
+    }
+    words
+}
+
+// The first pass's row of a refused [`push_rows`] that said `out`.
+#[must_use]
+pub fn push_row(out: &str) -> String {
+    format!("push-checks: {}", every_row_said(out))
+}
+
+// A refused gate as the first pass says it.
+fn gate_said(gate: &str, out: &str) -> String {
+    format!("{gate}: {}", l7r_gate_cohort::push::heads(out))
+}
+
+// The landing's first-pass row of the gate script `gate` that refused saying `out`, the claims checks `in_flight`: none for a claims
+// refusal one of them may still answer, which the landing waits on. Asked by the lane as [`push_rows`] is (501 T15).
+#[must_use]
+pub fn gate_row(gate: &str, out: &str, in_flight: &[String]) -> Option<String> {
+    let said = gate_said(gate, out);
+    if gate != CLAIMS {
+        return Some(said);
+    }
+    let (wait, why) = super::claims_wait::claims_route(out, &said, in_flight);
+    (!wait).then_some(why)
 }
 
 // What `push-checks --every` said, as the first pass shows it: EVERY refusing row's `sync-with-main:` line whole (451 T307 part 2: one

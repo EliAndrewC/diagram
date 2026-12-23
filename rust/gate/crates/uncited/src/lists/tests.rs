@@ -1,5 +1,3 @@
-// The filter's lists and their one writer (feature 449 T147; the port's answers on hand-made input, read against the Python's code; the T147 differential (`make diff-run`) holds them to the Python on the real record).
-
 use serde_json::json;
 
 use super::*;
@@ -172,7 +170,7 @@ fn unkeep_and_the_requeue_rewrite_the_lists() {
             .message,
         "https://k.org/1 is not on the kept list"
     );
-    // the kept list rewritten before the reasons are checked, as the Python did
+    // the page leaves the kept list before the reasons are checked
     assert_eq!(
         unkeep(w.root(), "https://k.org/2", &s(&["bad"]), "s", "")
             .unwrap_err()

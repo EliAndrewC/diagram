@@ -1,5 +1,5 @@
-// The sink (feature 444 T26): where the field's runoff ends - a pond at the field's foot with its ditch and reeds, or, on the
-// off-map roll, the drain joining the passing brook or run off the map - laid once, every rule asked before anything is written.
+// The sink: where the field's runoff ends - a pond at the field's foot with its ditch and reeds, or, on the off-map roll, the drain
+// joining the passing brook or run off the map - laid once, every rule asked before anything is written.
 //
 // Research:
 //     the sink - NONE: the stage's machinery; each rule's claim is at the unit that keeps it
@@ -25,7 +25,7 @@ use crop::Crop;
 //     the collector's heading - NONE: a measuring chord, 40 ft
 pub const HEADING_SPAN: f64 = 40.0;
 
-// Why the sink lays nothing: a run no rule allows, refused by name, never drawn in breach (S4).
+// Why the sink lays nothing: no run keeps every rule, so it is refused by name, never drawn in breach.
 #[derive(Debug, PartialEq, Eq)]
 pub struct SinkRefused(pub String);
 
@@ -35,7 +35,7 @@ impl fmt::Display for SinkRefused {
     }
 }
 
-// What the thin Python gathered (D1).
+// What the sink is handed by the driver.
 pub struct SinkIn {
     // The plan's sink form: a pond, or off the map.
     pub pond: bool,
@@ -55,14 +55,13 @@ pub struct SinkIn {
     pub run_w: f64,
     // The resting basins' rings, which no run crosses.
     pub resting: Vec<Vec<Pt>>,
-    // The reeds' width out from the pond's shore (feet; Python's `SINK_FRINGE`, which the pond's bank reads too).
+    // The reeds' width out from the pond's shore (feet).
     pub reed_ft: f64,
-    // The brook's length on the canvas below a confluence, so the junction reads (feet; Python's `BROOK_JOIN_TRUNK`, which the
-    // hinterland's frame reads too).
+    // The brook's length on the canvas below a confluence, so the junction reads (feet).
     pub join_trunk: f64,
 }
 
-// What the sink laid (D1): the run and what it ends at, the pond and its reeds, the confluence and the brook as drawn round it.
+// What the sink laid: the run and what it ends at, the pond and its reeds, and the confluence.
 #[derive(Debug, Default)]
 pub struct Sunk {
     // "pond" or "offmap", as drawn.
@@ -77,7 +76,7 @@ pub struct Sunk {
     pub reeds: Vec<Pt>,
     // Where the run joins the brook.
     pub confluence: Option<Pt>,
-    // The counters (D7).
+    // The counted operations.
     pub counts: HashMap<String, u64>,
 }
 
@@ -98,8 +97,7 @@ pub fn heading(drain: &[Pt]) -> Option<Pt> {
 
 pub use crate::counts::tally;
 
-// The sink: the pond where the plan rolls one and its seat is found, else the off-map run (0060: "A map whose pond would have to
-// sit far below the fields sends its drain off the map as well"). None where the field has no collector.
+// The sink: the pond where the plan rolls one and its seat is found, else the off-map run. None where the field has no collector.
 //
 // # Errors
 // `SinkRefused` where no run the rules allow exists.

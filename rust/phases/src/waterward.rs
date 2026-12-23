@@ -1,6 +1,6 @@
-// The waterward fringe (feature 444 T29): a polder's reed strips outside its dike, on the flanks that face the water it was
-// reclaimed from - laid once the seat names the flank the village stands on, before the houses and the track, so both treat it as
-// the wet ground it is. Nothing on a valley hamlet.
+// The waterward fringe: a polder's reed strips outside its dike, on the flanks that face the water it was reclaimed from - laid
+// once the seat names the flank the village stands on, before the houses and the track, so both treat it as the wet ground it is.
+// Nothing on a valley hamlet.
 //
 // Research:
 //     the waterward fringe - NONE: the stage's machinery; each rule's claim is at the unit that keeps it
@@ -90,8 +90,8 @@ fn slot(side: char) -> usize {
     }
 }
 
-// The corners of `ring` filed to the sides of the box `bbox` round it, once for all the flanks (449 T250, audit-4 of
-// `waterward.polder`: each flank's face had filed the whole ring again), a test a corner.
+// The corners of `ring` filed to the sides of the box `bbox` round it, once for all the flanks, so no flank's face files the whole
+// ring again; a test a corner.
 //
 // Research:
 //     the corners filed once - NONE: work, not the place - each corner's nearest side does not hang on the flank asked, so it is filed once; which flank a corner faces is `face`'s claim
@@ -107,10 +107,10 @@ pub fn file(ring: &[Pt], bbox: (f64, f64, f64, f64), tests: &mut u64) -> Filed {
 }
 
 // The dike's outer face along one flank, as a polyline spanning `lo` to `hi` along the flank's axis: the outline `ring`'s corners
-// that stand nearest the flank (of the box `bbox` round the ring, as `filed` filed them) in order along the axis - the face itself, point for point -
-// carried at each end one corner on round the dike's corner, then to the box's own corner and on along its side, so the strip
-// meets the next flank's at the corner's diagonal without turning onto its next face; each depth rounded outward to a tenth of a
-// foot.
+// that stand nearest the flank (of the box `bbox` round the ring, as `filed` filed them) in order along the axis - the face itself,
+// point for point - carried at each end one corner on round the dike's corner, then to the box's own corner and on along its side,
+// so the strip meets the next flank's at the corner's diagonal without turning onto its next face; each depth rounded outward to a
+// tenth of a foot.
 //
 // Research:
 //     strip at the dike's outer face - GUESS: searched, the record silent (feature 417 T36 pass P2a, 2026-10-25); the reeds stop at the outermost face, meeting it point for point and never on the band (research/questions/0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html: the maps curve the dike's outer face with the water's edge)
@@ -544,7 +544,7 @@ pub struct Fringe {
     pub flanks: Vec<char>,
     // The strips, flank by flank in the order the flanks are asked, a flank's strip in as many pieces as the channels leave it.
     pub strips: Vec<Vec<Pt>>,
-    // The counters (D5).
+    // The counted operations.
     pub counts: HashMap<String, u64>,
 }
 

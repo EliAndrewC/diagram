@@ -1,34 +1,28 @@
-// `l7r-gate claim` - the next feature number claimed under a host-wide lock: `make claim SLUG=<slug>` (feature 197).
-// Ported whole from `scripts/claim-feature.py` by feature 449 T135 (`ask:449-phase3-remainder`).
+// `l7r-gate claim`: the next feature number, claimed under a host-wide lock (`make claim SLUG=<slug>`). Sessions work side by
+// side in trees of their own, so without the lock two of them take the same number and one has to be renumbered.
 //
-// WHY (GM 2026-09-07): *"I believe that I have noticed there being times when two different sessions each end up claiming the same
-// spec kit feature number ... we could have a makefile target that selects the next feature number ... using some file locking or
-// other kind of multiprocess locking just to make sure that we always grab the next available feature number."* Measured before it
-// existed (specs/197/research.md R2): fourteen numbers claimed twice, eight renumber commits in a week; a sibling session's claim lived
-// in `<mirror>/.clones/<other>/specs/` until it pushed, and nothing read that directory.
+// A number is taken when any of these holds it, all read under the lock:
 //
-// WHAT "NEXT AVAILABLE" MEANS. A number is taken when any of these holds it, all read UNDER THE LOCK: the mirror's working tree
-// `specs/` (main as this container last saw it), the mirror's `origin/main` tree (`git ls-tree`, fetched but not fast-forwarded; no
-// network), every tree's `specs/` under `<mirror>/.worktrees/` (the other trees' unpushed claims; 463 T041 - the old shape's session
-// clones under `.clones/` no source since 476 T77), and the ledger of every claim this
-// tool made. Next is one more than the maximum. THE CLAIM IS THE DIRECTORY: `specs/NNN-slug/` is made in the caller's clone before the
-// lock is released, so the next caller's scan sees it.
+// - the mirror's `specs/` (the mirror is the main checkout, as this container last saw main);
+// - the mirror's `origin/main`, which may have been fetched but not merged; it is read with no network;
+// - the `specs/` of every tree under `<mirror>/.worktrees/`, where another session's claim stands until it lands;
+// - the ledger of every claim this tool made.
 //
-// WHERE THE STATE LIVES, AND WHY IT NEEDS NO REGENERATING. The lock and the ledger sit in the mirror's tooling home (`tooling_home::path`; the host volume,
-// gitignored). The ledger is a record and a safety net, never the only source: the other three give the right number in every case but
-// a number claimed and then abandoned before any push, which only the ledger holds; with the ledger gone it is reused, which is
-// harmless (a number that never reached main identifies nothing). Nobody should "fix" that with a counter file, which WOULD need
-// regenerating (spec D1/D2).
+// The next number is one more than the highest. The claim is the directory itself, made in the caller's tree before the lock is
+// released, so the next caller's scan sees it.
 //
-// The lock is `flock` on a file (`core`'s [`flock_within`], the one `make download-add` takes too), so a shell holding `flock(1)` on
-// the same path serializes with it. No fetch happens under it: the push that lands moves `origin/main`, which every tree shares (spec D4; 494 T93).
+// The ledger is a safety net and never the only source. It alone holds a number claimed and then abandoned before it reached
+// main; should the ledger be lost, that number is used again, which harms nothing, since it identifies nothing. A counter file in
+// its place would have to be rebuilt whenever it was lost. The lock and the ledger sit in the mirror's tooling home, which git
+// ignores.
 //
-// Refusals (exit 2, nothing made, nothing appended): run from the mirror itself (main is never a workspace; the refusal names the
-// trees under `.worktrees/`); a slug that is not
-// lower-case kebab; a slug already in use anywhere the scan reads; the lock not taken within the timeout (a held lock is a hung
-// process, not a queue). A number main holds twice is REPORTED on every claim and never renumbered by one (spec D3); `--renumber`
-// (`make claim RENUMBER=specs/NNN-slug`) is how the GM's call to renumber is carried out, under the same lock - the 195 duplicate's
-// resolution on 2026-09-07. The messages keep the Python's `claim-feature:` label, which the sessions read.
+// The lock is `flock` on a file, so a shell holding `flock(1)` on the same path waits its turn with it. Nothing is fetched under
+// it, and nothing need be: the push that lands a feature moves `origin/main`, which every tree shares.
+//
+// A refusal exits 2 with nothing made and nothing appended: the command run from the mirror itself, a slug that is not lower-case
+// kebab or is already in use, a `--renumber` that names no existing feature directory, or the lock not taken within the timeout,
+// since a lock held so long means a hung process. A number main holds twice is reported on every claim and moved only by
+// `--renumber` (`make claim RENUMBER=specs/NNN-slug`), because which of the two moves is a person's decision.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -56,15 +50,14 @@ fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// Python's `$` also matches before a final newline, so `\n?\z` stands for it; `\d` read as ASCII digits (Python's would take any decimal
-// digit, which no directory name here carries)
+// One newline at the end of a name is allowed, and only ASCII digits make a number.
 static SLUG: LazyLock<Regex> = LazyLock::new(|| re(r"^[a-z0-9]+(?:-[a-z0-9]+)*\n?\z"));
 static NUMBERED: LazyLock<Regex> = LazyLock::new(|| re(r"^([0-9]{3,})-(.+)\n?\z"));
 const LEDGER_NAME: &str = "feature-numbers.jsonl";
 const LOCK_NAME: &str = "feature-numbers.lock";
 const USAGE: &str = "usage: l7r-gate claim [-h] [--renumber specs/NNN-slug] [--dry-run] [--root ROOT] [--main MAIN] [--lock-timeout LOCK_TIMEOUT] [slug]\n";
 
-// Why a claim stopped: a refusal (exit 2, nothing written) or what the Python raised (exit 1).
+// Why a claim stopped: a refusal (exit 2, nothing written) or an unexpected failure (exit 1).
 enum Stop {
     Refusal(String),
     Raised(String),
@@ -74,8 +67,8 @@ fn raise<E: std::fmt::Display>(e: E) -> Stop {
     Stop::Raised(e.to_string())
 }
 
-// Where a new feature is written in the tree at `root`, from its root: the one lookup's answer (498 T04), the new layout as soon as one
-// feature stands there.
+// The folder a new feature is written in, from the root of the tree at `root`. The one lookup answers it, so that every tool
+// agrees on the layout.
 fn home_of(root: &Path) -> Result<String, Stop> {
     lookup::home(lookup::At::Tree(root), lookup::Kind::Feature).map_err(Stop::Raised)
 }
@@ -86,23 +79,23 @@ fn numbered(name: &str) -> Option<(i128, String)> {
     Some((caps[1].parse().ok()?, name.to_owned()))
 }
 
-// `(number, name)` for every `NNN-*` directory under `specs`, in name order, or nothing when it does not exist.
+// `(number, name)` for every feature directory of `specs`, whether it stands directly there or under `open/features/` or
+// `closed/features/`, in name order; nothing when `specs` does not exist.
 fn numbered_dirs(specs: &Path) -> Vec<(i128, String)> {
-    // in either layout (498 T04)
     let mut names: Vec<String> = feature_dirs(specs).iter().map(|d| py_name(d)).collect();
     names.sort();
     names.iter().filter_map(|n| numbered(n)).collect()
 }
 
-// The numbered features of the mirror's fetched `origin/main`, in either layout (498 T04): best effort (a mirror without the ref
-// contributes nothing).
+// The numbered features of the mirror's fetched `origin/main`. A mirror without that ref contributes nothing.
 fn origin_main_dirs(mirror: &Path) -> Vec<(i128, String)> {
     let at = lookup::At::Rev(mirror, "origin/main");
     let listed = lookup::features(at, lookup::Which::All).unwrap_or_default();
     listed.iter().filter_map(|f| numbered(&f.name)).collect()
 }
 
-// `int(value)` of what `json.loads` made: an integer as it is, a float truncated, a bool one or zero, a string as `int(str)` reads it.
+// A ledger row's number: an integer as it is, a float cut to its whole part, a bool as one or zero, a string by the number it
+// writes.
 fn py_int(v: &Value) -> Result<i128, String> {
     match v {
         Value::Bool(b) => Ok(i128::from(*b)),
@@ -130,8 +123,8 @@ fn py_int(v: &Value) -> Result<i128, String> {
     }
 }
 
-// Every ledger row's `(number, name)`, as `ledger_rows` and its reader in `collect` took them: a torn line skipped, `"number" in row`
-// asked of whatever the row is.
+// Every ledger row's `(number, name)`. A torn line is skipped, and so is an object, a list or a string that does not hold
+// `number`. A list or a string that does hold it, and any other value, is an error.
 fn ledger(path: &Path) -> Result<Vec<(i128, String)>, String> {
     if !path.is_file() {
         return Ok(Vec::new());
@@ -169,7 +162,7 @@ fn ledger(path: &Path) -> Result<Vec<(i128, String)>, String> {
     Ok(out)
 }
 
-// The Python type name of a JSON value.
+// A JSON value's type by the name Python gives it, which this tool's error messages use.
 fn kind(v: &Value) -> &'static str {
     match v {
         Value::Null => "NoneType",
@@ -185,11 +178,11 @@ fn kind(v: &Value) -> &'static str {
 // Each source's name and the `(number, name)`s it holds.
 type Sources = Vec<(&'static str, Vec<(i128, String)>)>;
 
-// Every source by its name, in the Python's order - read under the lock.
+// Every source by its name, main's first, where [`claim`] looks for a number held twice. Read under the lock.
 fn collect(root: &Path, mirror: &Path) -> Result<Sources, String> {
     let mut trees = Vec::new();
     let mut seen = BTreeSet::new();
-    // every tree of the develop branch layout (463 T041): an unpushed claim stands in any; the old shape's `.clones/` no more (476 T77)
+    // an unpushed claim may stand in any tree
     let mut each: Vec<PathBuf> = std::fs::read_dir(mirror.join(layout::WORKTREES))
         .into_iter()
         .flatten()
@@ -223,7 +216,7 @@ struct Ask<'a> {
     move_from: Option<PathBuf>,
 }
 
-// The claim: its directory's name, or why it stopped; `err` holds what it printed on the way, as the Python's stderr did.
+// The claim: its directory's name, or why it stopped; `err` takes the lines it says on the way.
 #[expect(
     clippy::too_many_lines,
     reason = "the Python's `claim`, one function, kept in its order"
@@ -312,7 +305,7 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
     }
     let mut renamed = None;
     if let Some(from) = &moving {
-        // where it stands, in either layout; renumbered in place (498 T04)
+        // renumbered in the folder it stands in
         let old = l7r_gate_core::spec_dir::dir(root, from);
         let new = old.parent().unwrap_or(root).join(&name);
         renamed = Some((lookup::place_of(&old).1, lookup::place_of(&new).1));
@@ -364,7 +357,7 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
     // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted
     // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.overflow_line
     // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.proposed_last
-    // feature 377 (the GM, 2026-10-10): a feature is filed only with the GM's approval, and the commit guard holds it
+    // said at the claim, before the spec is written, because the commit guard takes no feature without the GM's approval
     let _ = writeln!(
         err,
         "claim-feature: its spec.md needs the GM's approval, verbatim, on a line of its own - **Approved**: the GM, {}, \"<their words>\" - or no commit will take it (feature-approval-hooks.sh); a successor of a feature at its task cap carries {} instead. Not approved yet? Propose it in your final message instead.",
@@ -376,7 +369,7 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
     Ok(name)
 }
 
-// `git rev-parse --show-toplevel` from `cwd`, as `repo_root` ran it with `check=True`.
+// The top level of the repository `cwd` stands in.
 fn repo_root(cwd: &Path) -> Result<PathBuf, String> {
     let out = Command::new("git")
         .args(["rev-parse", "--show-toplevel"])
@@ -395,7 +388,7 @@ fn repo_root(cwd: &Path) -> Result<PathBuf, String> {
 // `l7r-gate claim [--dry-run] [--root DIR] [--main DIR] [--lock-timeout S] [--renumber specs/NNN-slug] [--] [slug]` from `cwd`.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
-    // argparse's `--`: what follows is positional; the parser below takes up to one positional before it
+    // what follows `--` is positional; the parser below takes up to one positional before it
     let (head, tail) = args
         .iter()
         .position(|a| a == "--")

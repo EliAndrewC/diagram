@@ -1,6 +1,6 @@
-// `l7r-gate closing-split` (451 T311): the split the closing checks' embedded Python made, on the clone `tests/hooks/test-closing-checks.sh`
-// section 6 builds - two tasks mid-edit beside each other, another feature's task of the same number, a landed task's line - and its
-// feature's four sources, its two refusals and its command line.
+// `l7r-gate closing-split`: the split of the closing checks, on the clone that section 6 of `tests/hooks/test-closing-checks.sh` builds
+// (two tasks mid-edit beside each other, another feature's task of the same number, a landed task's line), and its feature's four sources,
+// its two refusals and its command line.
 
 use std::collections::BTreeSet;
 use std::path::Path;

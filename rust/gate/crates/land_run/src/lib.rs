@@ -52,7 +52,7 @@ mod ticked;
 mod ticks;
 mod writers;
 
-pub use cheap::Pass;
+pub use cheap::{gate_row, push_row, push_rows, Pass};
 use groups::Group;
 pub use route::{HandHold, NoHold, HAND_HOLD};
 
@@ -80,6 +80,7 @@ pub const FIRST_PASS: &str = "L7R_LAND_FIRST_PASS";
 // as no change's red (477 T239).
 pub const CLAIMS_STOPPED: &str = "land: the gates are green, but the claims round ";
 // How long the landing waits for the claims round after its gate, asking every `CLAIMS_POLL_S` (405 T50, D23).
+// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits
 const CLAIMS_WAIT_S: f64 = 1200.0;
 const CLAIMS_POLL_S: f64 = 15.0;
 

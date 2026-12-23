@@ -1,11 +1,13 @@
-// ONE MAP KEYED, AND DRAWN ON A MISS (feature 449 T221, the derivation's `key:` and `miss:` steps).
+// One map keyed, and drawn on a miss.
 //
-// The key: the entry's meta read, its engine id and picture switch compared with the run's, its spec held by its record (stat, or digest
-// on a moved stat), each artifact in the map's folder held by its record and linked back from the entry where it is not there - a HIT when
-// all held, the reads having been held by the table. A miss: the old entry removed, the spec hashed, the filesystem's clock taken, the
-// engine run into a staging folder, its reported reads held by the racy-file rule against that start, hashed, the key folded, each
-// artifact renamed into the entry and linked into the map's folder, the map added to its reads' rows, its meta written under a temporary
-// name the run renames after the table.
+// The key: the entry's engine id and picture switch are compared with the run's, its spec with its record (by stat, or by digest where the
+// stat moved), and each artifact in the map's folder with its record; one that is missing, or is not the file published, is replaced by a
+// link from the entry. The map is served where all of them hold; its reads were already held by the table.
+//
+// A miss, in this order, which is what keeps a stale map from being published: the old entry is removed, the spec hashed, the filesystem's
+// clock taken, and the engine run into a staging folder. The reads it reports are held by the racy-file rule against that clock, and
+// hashed. Then the key is folded, each artifact renamed into the entry and linked into the map's folder, the map added to its reads' rows,
+// and its meta written under a temporary name, which the run renames after the table is written.
 //
 // Research: plumbing - NONE: the cache's bookkeeping, deciding nothing about a map
 
@@ -37,8 +39,8 @@ fn owed(m: &Map, skip_render: bool) -> Vec<String> {
     out
 }
 
-// The nearest directory above `path` that stands, and whether it settled before `t0`: a file gone or never there was looked for in a
-// directory that did not change while the engine ran.
+// Whether the nearest standing directory above `path` settled before `t0`: then a file that is not there was not there at any time while
+// the engine ran.
 fn absence_settled(path: &Path, t0: i128) -> bool {
     path.ancestors()
         .skip(1)
@@ -66,7 +68,7 @@ impl Run<'_> {
             verdict,
             said,
         };
-        // the legacy tree is frozen whatever its folders hold (Keep 6): an svg there in a declared tier is an exhibit, never drawn
+        // the legacy tree is frozen whatever its folders hold: an svg there in a declared tier is an exhibit, never drawn
         let e = Engine::of(m.kind).filter(|_| m.tree == LIVE);
         let Some(e) = e else {
             return Ok(outcome(
@@ -244,7 +246,8 @@ impl Run<'_> {
         }
         let artifacts = staged(staging, &staged_spec).map_err(&io)?;
         if ran.code != 0 {
-            // a census that failed: the page shows what the census named, so it is linked into the folder, and nothing is published
+            // the sheet was drawn but its census failed (ink with no tag, or a kind the registry does not know): its files are linked into
+            // the folder so that the fault can be seen, and nothing is published
             for name in &artifacts {
                 entry::link(&staging.join(name), &m.dir.join(name)).map_err(&io)?;
             }

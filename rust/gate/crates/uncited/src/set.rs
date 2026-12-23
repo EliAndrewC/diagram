@@ -1,7 +1,8 @@
-// THE SET (feature 312 FR-006): computed, never listed - the ledger's and the page cache's URLs with no archive manifest row
-// (`archive_ops.consulted_urls`), less any URL a registry entry carries (a cited URL under another spelling, or an uncited entry
-// already written), less any URL with a verdict, less a blocked domain; plus the manifest rows that no key and no footnote cite.
-// Re-run it after later research and it holds only the pages read since.
+// The pages still to judge. The set is computed and never stored, so that a run after more research holds only the pages read since.
+//
+// It is every URL of the sources ledger and the page cache that has no archive manifest row, and every manifest row that nothing
+// cites. Left out are a URL that a registry entry carries (cited under another spelling, or an uncited entry already written), one
+// that the ledger marks as cited, one with a verdict, one on a blocked domain, and the GM's own notes.
 
 use std::collections::HashSet;
 use std::path::Path;
@@ -14,19 +15,18 @@ use l7r_records::consulted::{self, norm};
 use crate::lists::{field, get, read, urls_of};
 use crate::{key_of, name_of, py, read_text, registry_files, Result, KEPT, NOT_KEPT};
 
-// The GM's own campaign notes are canon, never an uncited source (the GM, 2026-10-02: *"we should probably never do that, just as a
-// general rule"*): no page of theirs enters the set.
+// The GM's own campaign notes are canon and never a source, so no page of theirs enters the set.
 static CANON: LazyLock<Regex> =
     LazyLock::new(|| py(r"(?i)^github\.com/eliandrewc/|^raw\.githubusercontent\.com/eliandrewc/"));
 static KOTOBANK: LazyLock<Regex> = LazyLock::new(|| py(r"^kotobank\.jp/word/[^/]*-(\d+)$"));
 static OPENALEX: LazyLock<Regex> = LazyLock::new(|| py(r"^api\.openalex\.org/works/doi:(.+)$"));
 static GITHUB_RAW: LazyLock<Regex> =
     LazyLock::new(|| py(r"^raw\.githubusercontent\.com/([^/]+)/([^/]+)/([^/]+)/"));
-// Wikisource too: the Zuo zhuan's Duke Cheng was kept under /zh-hant/ beside its cited /wiki/ page (2026-10-02).
+// Chinese Wikipedia and Wikisource serve one page under a path for each variant of the script.
 static ZH_VARIANT: LazyLock<Regex> = LazyLock::new(|| {
     py(r"^zh\.(wikipedia|wikisource)\.org/(?:zh-(?:hans|hant|cn|tw|hk|sg|mo)|wiki)/")
 });
-// One file server under two names (Yannopoulos 2015 on both, 2026-10-02).
+// Hosts that serve one file under two names: the first name is read as the second.
 const HOST_ALIASES: [(&str, &str); 2] = [
     ("mdpi-res.com/", "res.mdpi.com/"),
     ("online.bunka.go.jp/", "bunka.nii.ac.jp/"),
@@ -58,7 +58,7 @@ pub fn registry_norms(root: &Path) -> Result<HashSet<String>> {
     Ok(out)
 }
 
-// The manifest rows nothing cites - no key, no footnote: the captures made before the GM held the backfill.
+// The manifest rows that nothing cites, neither a key nor a footnote: pages archived before anyone had judged them.
 //
 // # Errors
 // A row that will not read.
@@ -73,12 +73,11 @@ pub fn prehold(root: &Path) -> Result<Vec<String>> {
     Ok(out)
 }
 
-// The URLs the ledger marks `cited:<key>` whose key still has a registry entry: a page cited under another spelling of its URL (FR-022,
-// research.md R4 - six of the eight, each covered by its key's archived copy). A mark whose key no entry holds is not a citation, and
-// its page is judged like any other.
+// The URLs that the ledger marks `cited:<key>` where the registry still has an entry for the key: pages cited under another spelling
+// of their URL, which no entry carries. A mark whose key has no entry is not a citation, and its page is judged like any other.
 //
 // # Errors
-// The ledger that will not read, a row no mapping or with no URL.
+// The ledger that will not read, a row that is no mapping or has no URL.
 pub fn cited_marks(root: &Path) -> Result<HashSet<String>> {
     let keys: HashSet<String> = registry_files(root)
         .iter()
@@ -96,16 +95,16 @@ pub fn cited_marks(root: &Path) -> Result<HashSet<String>> {
     Ok(out)
 }
 
-// One work under one key: a normalized URL with Chinese Wikipedia's script variants folded into `/wiki/` - the same article served as
-// `/zh-hans/X`, `/zh-tw/X` and `/wiki/X` was judged and written up twice (Pingyao's wall, 2026-10-02).
+// One key for one work: the known spellings of a page's normalized URL made one, so that a page served under several of them is
+// judged and written up once.
 #[must_use]
 pub fn work(n: &str) -> String {
     let n = ZH_VARIANT.replace(n, "zh.${1}.org/wiki/");
-    // a file by its raw URL and its page URL (daizhige, 2026-10-02)
+    // a file's raw URL is read as the URL of its page
     let n = GITHUB_RAW.replace(&n, "github.com/${1}/${2}/blob/${3}/");
-    // Kotobank serves an entry by its number, whatever word is in front (2026-10-02)
+    // Kotobank serves an entry by its number, whatever word is in front of it
     let n = KOTOBANK.replace(&n, "kotobank.jp/word/${1}");
-    // OpenAlex's record of a DOI is that DOI's work: a check read the cited Northampton abstract there (2026-10-02)
+    // OpenAlex's record of a DOI is read as the work the DOI names
     let n = OPENALEX.replace(&n, "doi.org/${1}").into_owned();
     for (alias, host) in HOST_ALIASES {
         if let Some(rest) = n.strip_prefix(alias) {
@@ -115,13 +114,13 @@ pub fn work(n: &str) -> String {
     n
 }
 
-// Whether a normalized URL is the GM's own canon.
+// Whether a normalized URL is one of the GM's own notes.
 #[must_use]
 pub fn canon(n: &str) -> bool {
     CANON.is_match(n).unwrap_or(false)
 }
 
-// The set: each work once, by its first spelling read, sorted.
+// The set, sorted: each work once, under the first spelling of its URL that was met.
 //
 // # Errors
 // A list, the registry, the ledger, the cache or the blocked list that will not read.

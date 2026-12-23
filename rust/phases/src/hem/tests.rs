@@ -1,4 +1,4 @@
-// The hem stage's unit tests (feature 444 T28).
+// The hem stage's unit tests.
 //
 // Research:
 //     the hem's tests - NONE: fixtures and assertions, deciding nothing about the place
@@ -38,7 +38,7 @@ fn the_hem_keeps_off_the_settlement_s_ground_and_stands_behind_it() {
         .poly
         .iter()
         .all(|c| c.0 < -300.0 && c.1 > 300.0 && c.1 < 700.0)));
-    #[cfg(feature = "counters")] // a count, kept by the counting build alone (FR-012)
+    #[cfg(feature = "counters")] // a count, kept by the counting build alone
     assert!(kept.counts["write@dry_plot"] > 0);
     // water filed at its width keeps the plots off it
     let wet = lay(&h, &field, &[((-40.0, 0.0), (-40.0, 1200.0), 4.0)], &[]);
@@ -74,9 +74,9 @@ fn a_ground_no_strip_clears_pushes_its_columns_past_its_reach() {
         .all(|p| !p.poly.iter().any(|c| inside(*c, &ground))));
 }
 
-// THE BANDS BEHIND THE SETTLEMENT STACK UNBROKEN (449 T421, on 444's found row 388): on a straight canal with the settlement's
-// ground on it and grain enough for several bands, every plot's inner edge stands on the bank, on the outer edge of the plot
-// before it in its column, or within a strip's depth behind the ground - a band laid after a pushed column leaves no gap in it.
+// The bands behind the settlement stack unbroken: on a straight canal with the settlement's ground on it and grain enough for
+// several bands, every plot's inner edge stands on the bank, on the outer edge of the plot before it in its column, or within a
+// strip's depth behind the ground - a band laid after a pushed column leaves no gap in it.
 #[test]
 fn the_bands_behind_a_pushed_column_stack_with_no_gap() {
     let line: Vec<(f64, f64)> = (0..=24).map(|k| (0.0, 50.0 * f64::from(k))).collect();

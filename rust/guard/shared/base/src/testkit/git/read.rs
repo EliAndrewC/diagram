@@ -209,7 +209,13 @@ impl Repo {
         let mut rows: std::collections::BTreeMap<String, (char, char, String)> =
             changes(&head, &index)
                 .into_iter()
-                .map(|c| (c.path, (c.how, ' ', c.old)))
+                .flat_map(|c| match c.how {
+                    'R' if w.has("--no-renames") => vec![
+                        (c.old.clone(), ('D', ' ', c.old)),
+                        (c.path.clone(), ('A', ' ', c.path)),
+                    ],
+                    how => vec![(c.path, (how, ' ', c.old))],
+                })
                 .collect();
         for (p, text) in &index {
             let disk = match work.get(p) {
@@ -219,22 +225,21 @@ impl Repo {
             };
             rows.entry(p.clone()).or_insert((' ', ' ', p.clone())).1 = disk;
         }
-        let mut out = String::new();
+        let mut each = Vec::new();
         for (path, (staged, disk, old)) in rows {
-            let was = if staged == 'R' {
-                format!("{old} -> ")
-            } else {
-                String::new()
-            };
-            let _ = writeln!(out, "{staged}{disk} {was}{path}");
+            // with -z the name it had follows as a word of its own
+            each.push(match staged {
+                'R' if w.has("-z") => format!("R{disk} {path}\0{old}"),
+                'R' => format!("R{disk} {old} -> {path}"),
+                _ => format!("{staged}{disk} {path}"),
+            });
         }
         if !w.has("--untracked-files=no") {
-            let each = w.has("--untracked-files=all");
-            for path in self.untracked(&work, &specs, each) {
-                let _ = writeln!(out, "?? {path}");
-            }
+            let whole = w.has("--untracked-files=all");
+            let new = self.untracked(&work, &specs, whole);
+            each.extend(new.iter().map(|path| format!("?? {path}")));
         }
-        said(out)
+        listed(w, &each)
     }
 
     pub fn show(&self, spec: &str) -> Said {

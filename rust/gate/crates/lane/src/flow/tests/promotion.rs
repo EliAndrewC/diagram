@@ -341,3 +341,57 @@ fn a_hand_in_red_alone_in_a_test_the_batch_cures_is_not_blamed_for_the_snapshot_
     assert!(held.lines().any(|f| f == super::WORK), "{held}");
     assert!(!held.lines().any(|f| f == "notes/bad.txt"), "{held}");
 }
+
+// CASE: A PLAN STUB REPEATED ON `develop` AND `staging` (502 T56; check-3588, 2026-12-22): crossed filings left one stub three times,
+// the same bytes, on both. A section filed onto `develop` while the next snapshot runs meets the snapshot's own beside it, and the
+// green is promoted, the stub there once.
+#[test]
+fn a_green_is_promoted_over_a_plan_stub_repeated_on_both_sides() {
+    let w = World::new("flow-promotion-repeated-stub");
+    let by = l7r_lane::tiers::By {
+        why: "the flow test files onto develop at once",
+        who: "t",
+        utc: "2026-12-22T00:00:00Z",
+    };
+    let clone = l7r_lane::tiers::clone_of(&w.common);
+    l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
+    handed(&w.hand_in());
+    let path = format!("{SPEC}/plan.md");
+    let stub = "\n### T02 (<why>)\n\n- fill me\n";
+    let planned = |more: &str| {
+        git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+        let text = format!("{}{}{more}", super::PLAN, stub.repeat(3));
+        l7r_gate_core::ci::fixtures::put(&w.tree, &path, &text);
+        git(&w.tree, &["add", &path]);
+        git(&w.tree, &["commit", "-qm", "900: a plan section"]);
+        let to = git(&w.tree, &["rev-parse", "HEAD"]);
+        git(&w.root, &["update-ref", STAGING, &to]);
+    };
+    planned("");
+    assert!(w.promote());
+    assert_eq!(w.tip(DEVELOP), w.tip(STAGING), "the repeats on both");
+    let three = "\n### T03 (three)\n\n- the snapshot's\n";
+    planned(three);
+    let snapshot = w.tip(STAGING);
+    assert!(w.promote_during(&|| {
+        planned(&format!("{three}\n### T04 (four)\n\n- filed\n"));
+        let to = w.tip(STAGING);
+        let track = l7r_gate_land_filing::fast_track::filed(&w.root, &snapshot, &to).unwrap();
+        assert!(
+            track.said().contains("put onto develop at once"),
+            "{track:?}"
+        );
+    }));
+    let develop = w.tip(DEVELOP);
+    git(
+        &w.root,
+        &["merge-base", "--is-ancestor", &snapshot, &develop],
+    );
+    let plan = git(&w.root, &["show", &format!("{develop}:{path}")]);
+    let held = |head: &str| plan.matches(head).count();
+    assert_eq!(
+        ["### T02 (", "### T03 (", "### T04 ("].map(held),
+        [1, 1, 1],
+        "{plan}"
+    );
+}

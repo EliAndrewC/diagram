@@ -6,8 +6,8 @@ use super::*;
 use crate::record::bundle::tests::scratch;
 use crate::record::testkit::{commit, git, put};
 
-// A fixture transcript's modified time, set: the spec rounds sort on it, and the kernel stamps back-to-back writes from one coarse
-// clock tick - 300 of 300 triples tied here on 2026-11-26 - so a time left to the clock ties or not by the machine's load (451 T309).
+// A fixture transcript's modified time, set. The spec rounds sort on it, and the kernel stamps writes made one after another from one
+// coarse clock tick, so a time left to the clock would tie or not by the machine's load.
 fn aged(root: &std::path::Path, rel: &str, secs: u64) {
     std::fs::File::options()
         .write(true)
@@ -110,10 +110,9 @@ fn plans_specs_reviews_and_the_feature() {
     assert!(feature_section(&root, &out, Some(&d), "x").is_err());
 }
 
-// 451 T309: two spec review dispatches of one modified time keep their paths' order - the sort's tie-break, which the crate's
-// coverage reached only when the clock gave two of the fixture's transcripts one time (red at 451 T295's landing gate on 2026-11-26,
-// green on the re-run). The transcripts arrive sorted by path and the sort is stable, so the tie-break restates that order; this
-// pins the order, and the times are set so that the tie is the fixture's.
+// Two spec review dispatches of one modified time keep their paths' order. The transcripts arrive sorted by path and the sort is
+// stable, so its tie-break only restates that order; this pins the order and covers the tie-break, with times that are set so that the
+// tie does not depend on the clock.
 #[test]
 fn spec_rounds_of_one_time_keep_their_paths_order() {
     let root = scratch("arbiter-spec-ties");
@@ -146,8 +145,8 @@ fn spec_rounds_of_one_time_keep_their_paths_order() {
     );
 }
 
-// 451 T309: a test's spec rounds and replies read the transcripts it names and, where it names none, no directory at all - never
-// this machine's `~/.claude/projects`.
+// A test's spec rounds and replies read the transcripts it names and, where it names none, no directory at all, never this machine's
+// `~/.claude/projects`.
 #[test]
 fn a_test_reads_its_own_transcripts_or_none() {
     assert_eq!(transcripts_base(), PathBuf::new());
@@ -213,8 +212,8 @@ fn a_verdict_record_outside_a_repository() {
     );
 }
 
-// RED FIRST (451 T275): in a linked worktree, a builder's pool tree, the verdict record the review wrote in the clone's common git
-// directory is read; joined onto the tree's own `.git` it was passed over and the bundle said the unit had no earlier round.
+// A builder's pool tree is a linked worktree, and the review wrote the verdict record in the clone's common git directory. Looked for
+// under the tree's own `.git`, it is passed over and the bundle says that the unit had no earlier round.
 #[test]
 fn a_linked_worktree_reads_the_clones_verdict_record() {
     let root = scratch("arbiter-review-linked");

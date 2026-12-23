@@ -123,14 +123,12 @@ pub fn content_ids(root: &Path, prefixes: &[String]) -> BTreeMap<String, String>
             ids.insert(path.to_owned(), parts[1].to_owned());
         }
     }
-    for args in [
-        &["diff", "--name-only", "-z"][..],
-        &["ls-files", "--others", "--exclude-standard", "-z"][..],
-    ] {
-        for path in git_z(root, &with(args)) {
-            let id = hash_file(&root.join(&path));
-            ids.insert(path, id);
-        }
+    let mut moved = git_z(root, &with(&["diff", "--name-only", "-z"]));
+    let under: Vec<&str> = prefixes.iter().map(String::as_str).collect();
+    moved.extend(l7r_base::untracked::under(root, &under));
+    for path in moved {
+        let id = hash_file(&root.join(&path));
+        ids.insert(path, id);
     }
     ids
 }

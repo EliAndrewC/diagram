@@ -138,7 +138,7 @@ fn lines(one: impl Fn(usize) -> String) -> String {
     (0..30).map(one).collect::<Vec<_>>().join("\n") + "\n"
 }
 
-// 451 T170: the hand listing prints every candidate, where it stopped at 25 with no way to the rest.
+// The listing asked for by hand prints every candidate, however many: it is the command the shortened report names.
 #[test]
 fn the_report_says_none_and_lists_every_candidate() {
     assert!(render(&[], "").starts_with("stale-terms: no candidate"));
@@ -244,8 +244,8 @@ fn the_guards_question_gives_the_count_and_the_report_or_nothing() {
     assert_eq!(dirs_cli(&[]).code, 2);
 }
 
-// 451 T170: the guard's refusal showed up to 25 candidates and reached a session at 10,345 characters; given the command that lists
-// them all, the report shows the first few and names it, and the hand listing shows every one.
+// Given the command that lists them all, the report shows the first few candidates and names it, so that a guard's refusal stays
+// short; without it, every one is shown.
 // Asserts GUARD_MESSAGE_TERSE.list_capped.
 #[test]
 fn the_guards_report_shows_a_few_candidates_and_the_command_for_the_rest() {
@@ -280,10 +280,9 @@ fn the_guards_report_shows_a_few_candidates_and_the_command_for_the_rest() {
         .starts_with("1\n"));
 }
 
-// 451 T54: the FR-013 amendment's spec review was refused with 66 candidates, every one the backticked `end` (the event log's `end`
-// line) found as the word "end" or inside another word - Independent, `append_row`, a sentence's end - and among them one line still
-// saying the definition the change replaced: `contracts/refusals.md:12`, a landing as "D5's `end` line of code 0". The lines are the
-// feature's own, verbatim (reconstructed 2026-11-21 from commits 76635031f1 and 62a9b98d44: 67 candidates, 56 of them `end`).
+// A plain word names its subject only as a code span. The lines are a real amendment's, whose changed line named `end` in a span:
+// "end" stands in most of them as the ordinary word or inside another (Independent, `append_row`), and one still gives the
+// definition the change replaced.
 const LANDING_OLD: &str = "- **A landing** (one definition, D11's too) is a `make land` of the task that SUCCEEDED: D5's `end` line of code 0 whose `tasks` names\ntask; the REWORK counts refused landings (D5's `end` lines with a non-zero code) and plan re-rounds (a task's `spec-fidelity` and\n";
 const LANDING_NEW: &str = "- **A landing** (one definition, D11's too) is a `make land` of the task that SUCCEEDED: D5's `end` line whose `landed` is true (its\ntask; the REWORK counts refused landings (D5's `end` lines whose `landed` is false: a push that went out with a later raise, or\n";
 const HISTORY: &str = "  - the unit figure's unit is the clause, cut at `;` too and even inside a code span, so a label at a sentence's end does not
@@ -314,9 +313,8 @@ fn a_plain_word_subject_is_named_only_as_its_code_span_and_the_real_catch_stands
     assert_eq!(found[0].old_values, ["0", "code"]);
 }
 
-// The catches the log shows on BARE text, which a code-span-only rule would lose: 283's `780 sq ft` (a phrase, the sheet's old
-// size, rewritten at the next dispatch) and 285's `GUESS` (a capitalized name, "The word GUESS" rewritten "The label GUESS"),
-// reconstructed 2026-11-21 from the commits at the snapshot and the refusal (the guard log's 2026-09-28T17:13 and 18:49 refusals).
+// What a rule that read code spans alone would lose: a phrase (`780 sq ft`) and a capitalized name (`GUESS`) left standing as
+// bare text. Both lines were real catches.
 #[test]
 fn a_phrase_or_a_capitalized_name_is_named_bare_but_not_inside_a_longer_word() {
     let size = (
@@ -354,9 +352,8 @@ fn a_phrase_or_a_capitalized_name_is_named_bare_but_not_inside_a_longer_word() {
     assert_eq!(inside("- The word GUESS.\n").len(), 1);
 }
 
-// 274's line, rewritten by the change from one that wrote "the split" in prose, names `split` with its new list: revisited on
-// purpose, so not a candidate, though the old block never wrote the span (the guard log's 2026-09-27T23:07 refusal, reconstructed
-// 2026-11-21; reading the old block by `names` added this candidate and no real one over the 82 reconstructed refusals).
+// A line the change rewrote from one that wrote "the split" in prose now names `split` with its new list. It was revisited on
+// purpose, so it is no candidate, though its old text never wrote the span.
 #[test]
 fn a_line_rewritten_from_one_writing_the_word_in_any_form_was_revisited_on_purpose() {
     let before = "  counting more than four, or counting none without an exempt kind, naming the split and the escape. Only three named\n  kinds are exempt, and feature 250's `brief.py` MUST declare them on the briefs that are those kinds.\n";
@@ -386,9 +383,8 @@ fn a_line_rewritten_from_one_writing_the_word_in_any_form_was_revisited_on_purpo
     assert_eq!(stale_candidates(&fresh, &new).len(), 1);
 }
 
-// 451's plan.md:107 opens inside a span wrapped from the line before, so pairing its backticks in order reads its `end` as prose:
-// the plain word's span is found as the literal `` `end` `` (451 T54, found 2026-11-21 comparing the reconstruction's 17 spans of
-// `end` with the binary's 16).
+// A line that opens inside a span wrapped from the line before: pairing its backticks in order reads its `end` as prose, so the
+// plain word is looked for as the literal `` `end` ``.
 #[test]
 fn a_plain_words_span_is_read_on_a_line_that_opens_inside_a_wrapped_span() {
     let wrapped = "done`), `cohort` (`make cohort-landing`), `claims` (the wait), `push` - and a last `end` line with its exit code and `tasks`, the task\n";
@@ -403,12 +399,9 @@ fn a_plain_words_span_is_read_on_a_line_that_opens_inside_a_wrapped_span() {
     );
 }
 
-// 451 T73: after T54, 28 of 451's 67 candidates still refused. Twelve were a word re-wrapped onto the next line - `tasks`, `names`,
-// `plan` - which the line-by-line reading took for an old value. Two were real stale uses: the contract's "D5's `end` line of code
-// 0" and plan.md:329's "a landing `end` with code 1 ... count as rework", each later restated, and each caught by `code`, a word
-// the rewritten passage still writes but in a rewritten clause. So reading the values from the whole passage loses them; a word
-// kept in place with both its neighbors does not. The passages and lines are 451's own, verbatim (the reconstructions at
-// 2026-11-20T12:37 and 2026-11-21T02:55 of the guard log's refusal).
+// A word that was only wrapped onto the next line (`tasks`, `names`, `plan`) is no old value. `code` is one, though the rewritten
+// passage still writes it, because it stands there in a rewritten clause; the two lines that still use it in the old sense are
+// caught by it alone, so reading the values from the whole passage would lose them. The passages and lines are a real spec's.
 const REWORK_OLD: &str = "task; the REWORK counts refused landings (D5's `end` lines with a non-zero code) and plan re-rounds (a task's `spec-fidelity` and\n";
 const REWORK_NEW: &str = "task; the REWORK counts refused landings (D5's `end` lines whose `landed` is false: a push that went out with a later raise, or\nexit 3 with its ticks standing, is a landing whatever its code) and plan re-rounds (a task's `spec-fidelity` and\n";
 const DEFINED_OLD: &str = "- **A landing** (one definition, D11's too) is a `make land` of the task that SUCCEEDED: D5's `end` line of code 0 whose `tasks` names\n  it. The `end` line names its own tasks, so no span is matched: a `run_in_background` landing's call returns at once and its `end`\n";
@@ -462,8 +455,8 @@ fn a_word_re_wrapped_onto_the_next_line_is_no_old_value_and_the_real_catches_sta
     .is_empty());
 }
 
-// RED FIRST (451 T442): the review-round guard snapshots the feature into its clone's git directory, so `--clone` naming a linked
-// worktree of that clone (a builder's pool tree) reads the snapshot from the COMMON git directory, not `<tree>/.git`, a file there.
+// The review-round guard snapshots the feature into the common git directory, so `--clone` naming a linked worktree must read the
+// snapshot from there and not from `<tree>/.git`, which is a file.
 #[test]
 fn a_linked_worktree_reads_the_clones_snapshot() {
     let root = clone("stale-linked");

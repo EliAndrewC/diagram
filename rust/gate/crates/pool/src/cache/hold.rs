@@ -1,7 +1,6 @@
-// HOLDING THE TABLE (feature 449 T221, the derivation's `hold the table:` step): each row the run needs is held against its file - the
-// stat equal and the file settled before the row's hashing, nothing more; else the file hashed, and a digest that moved removes every
-// entry the row names, durably, before the row takes the new digest (Keep 3). A font row has no digest: any move of its stat removes the
-// sheets' entries and the font set is walked again.
+// Holding the table: each row the run needs is compared with its file. The row stands where the stat is equal and the file settled before
+// the row's hashing. Otherwise the file is hashed, and where the digest moved, every entry the row names is removed, durably, before the
+// row takes the new digest. A font row has no digest: any move of its stat removes the sheets' entries, and the font set is walked again.
 //
 // Research: plumbing - NONE: the cache's bookkeeping, deciding nothing about a map
 

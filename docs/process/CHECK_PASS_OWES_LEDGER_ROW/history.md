@@ -1,9 +1,11 @@
 ## 2026-10-01: a measured row carries its cells (294)
 
 - **Weighed**: whether the ledger's total can be read by a script or stays an impression: 7 of 133 settlement-review rows had a wall
-  time and none a token count (294 spec, User Story 7).
-- **Taken**: `row_complete`, a commit of a row without cost, class or check refused.
-- **Reopens**: `LEDGER_LINT_OK` used on more than 2% (a GUESS) of the last 100 landed tasks.
+  time and none a token count (294 spec, User Story 7), and the author-missed column was empty from 2026-09-27 (294 spec, R0).
+- **Taken**: `row_complete`, a commit of a row without cost, class or check refused (294 spec, User Story 7), and one whose
+  author-missed cell is not filled with it (294 T31).
+- **Reopens**: `LEDGER_LINT_OK` used more than 2 times over the span of the last 100 landed tasks (2%, a GUESS; a bound from above,
+  each use taken as a task of its own).
 
 ## 2026-10-10: every pass owes its row (371)
 
@@ -14,7 +16,8 @@
 - **Rejected**: the map reviews alone, since record and plan checks were 60% of the table's rows (371 spec, round 1).
 - **Rejected**: a match on date and subject, which cannot tell two rounds of one day apart (371 spec, round 1).
 - **Rejected**: one pass an agent, which dropped a resumed agent's first return (371 plan review, round 2).
-- **Reopens**: `LEDGER_ROWS_OK` used on more than 2% (a GUESS) of the last 100 landed tasks.
+- **Reopens**: `LEDGER_ROWS_OK` used more than 2 times over the span of the last 100 landed tasks (2%, a GUESS; a bound from above,
+  each use taken as a task of its own).
 - **Measurements**:
   - `measurements/results/2026-12-22T23-18-52Z/` - of 9,710 passes logged since 2026-10-11, 547 had no row in `staging`'s ledger, 436 of them the day's own and 111 from
     2026-12-12 to 2026-12-21; `LEDGER_ROWS_OK` was used 5 times and `LEDGER_LINT_OK` once since 2026-10-10.
@@ -48,7 +51,8 @@
 - **Weighed**: a page session's pass, whose brief named its task by a session step and not by its id, so 19 passes of one open task
   refused another's landing (477 T95).
 - **Taken**: `own_tasks_only`, a pass owed by the landing of the task it ran for, read the same way by the refusals, the writes and the
-  listing (451 T231).
+  listing (451 T231). No ruling allows a push to let such a pass by, so `push_refuses` stands as decided (371 FR-004), the code's
+  difference filed in 502 T71.
 - **Rejected**: `LEDGER_ROWS_OK` as the route, which the landing's first pass does not take (451 T157).
 - **Reopens**: a landing is refused on a pass of a task it does not land.
 
@@ -76,8 +80,9 @@
 
 ## 2026-11-29: a write takes the passes it names (461 T166, 464 T87)
 
-- **Weighed**: `WRITE=` writing every owed pass under one description: 58 rows repeated an earlier row's pass (461 T166), and the
-  `spec-cycle` and `tier-cycle` agents could write theirs only when every listed pass was their own (464 T87).
+- **Weighed**: 58 rows repeated an earlier row's pass under another acted-on cell, a pass written by two writers (461 T166); and
+  `WRITE=` wrote every owed pass under one description, so the `spec-cycle` and `tier-cycle` agents could write theirs only when
+  every listed pass was their own (464 T87).
 - **Taken**: `row_from_reply`, a write by hand leaves another open task's pass, and `SUBJECT=` or `AGENT=` names the passes.
 - **Reopens**: one pass stands in two rows again.
 
@@ -90,8 +95,9 @@
 
 ## 2026-12-07: a knob of the check state's read kept here (481 T15)
 
-- **Weighed**: where the knob table's row for `CHUNK` goes; 481 T15 moved it here with its label.
-- **Taken**: `state_read_chunk`, 64 KiB, a GUESS (451 T508): kept, since a conversion drops no rule of the decision it replaces.
+- **Weighed**: the knob kept here, where 481 T15 sorted it by its folder, or moved to the decision that owns the check state's read,
+  which 502 T75 is filed to do.
+- **Taken**: `state_read_chunk`, 64 KiB, a GUESS (451 T508), kept here until 502 T75 moves it.
 - **Reopens**: 502 T75, which moves it to the decision that owns the check state.
 
 ## 2026-12-09: the notice builds nothing (477 T284)
@@ -123,8 +129,9 @@
 
 ## 2026-12-22: the card states the decision where the code does less (502 T70)
 
-- **Weighed**: three places where the code does less than the decision: the session's own passes refused nowhere, a log line that is no
-  JSON ending the logging, and judging agents newer than `CHECKS` left out of it.
-- **Taken**: `push_refuses`, `own_tasks_only` and `return_logged` stand as decided, the code's faults filed as 502 T71, 502
-  T72 and 502 T73.
-- **Reopens**: one of the three is answered by a ruling and not by code.
+- **Weighed**: five places where the code does less than the decision: the session's own passes refused nowhere, another open task's
+  pass left unasked at a push, a log line that is no JSON ending the logging, one row on `staging` answering two passes of
+  equal cells, and judging agents newer than `CHECKS` left out of it.
+- **Taken**: `push_refuses`, `own_tasks_only`, `return_logged` and `row_answers_pass` stand as decided, the code's faults filed as
+  502 T71, 502 T72, 502 T73 and 511 T07.
+- **Reopens**: one of the five is answered by a ruling and not by code.

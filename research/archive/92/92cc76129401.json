@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T19:18:25+00:00",
+ "final_url": "https://web.archive.org/web/20251112105131id_/https://glim-re.repo.nii.ac.jp/record/3283/files/shigaku_51_56_81.pdf",
+ "first": "92/92cc76129401/20261222T191823Z",
+ "gm_copies": [],
+ "keys": [
+  "higurashi-2013-daihiganji"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "92/92cc76129401/20261222T191823Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "32ba4149a0d86725734a00cbda70ae90ebe7e0437b20e3b44daad48f858e6bfb",
+ "url": "https://glim-re.repo.nii.ac.jp/record/3283/files/shigaku_51_56_81.pdf"
+}

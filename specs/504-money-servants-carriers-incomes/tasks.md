@@ -10,13 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T01 [kind: docs/map] S1+C1, queue A: servants live-in and live-out, diagram#32 Q1-Q3 (D1, D2, D5-D7; FR-001 to FR-011) - briefs/s1-write.md, then briefs/c1-check.md, in a free page tree (a continuation and its checks where the key cap or a split sends them)
-      research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the three new questions; `make record CHECK=1` passes; every servant's wage says how board stood; each question gives its figures by period and by employer where the sources allow
-- [ ] T02 [kind: docs/map] The reply on diagram#32, after queue A lands: each part and figure of Q1-Q3, Japan then China, its fragment file, verdict and what is still open, the canon beside (D2, D7; FR-001, FR-002, FR-006, FR-009)
-      research: rendering
-      verify: the reply is on diagram#32
 - [ ] T03 [kind: docs/map] S2+C2, queue B: hired carriers, diagram#33 Q1-Q4 (D1, D3, D5-D7; FR-001 to FR-009, FR-011) - briefs/s2-write.md, then briefs/c2-check.md, in a free page tree (a continuation and its checks where the key cap or a split sends them)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
