@@ -30,3 +30,6 @@
 - [x] T15 [kind: docs/tooling] the comments of part of rust/gate/crates/task_add to the comment standard of spec 505, comments alone: row T15 of batch-files.tsv
       research: rendering
       verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)
+- [x] T16 [kind: docs/tooling] the comments of part of rust/gate/crates/task_brief to the comment standard of spec 505, comments alone: row T16 of batch-files.tsv
+      research: rendering
+      verify: DONE. ticked by its hand-in, in the commit holding its work (486 T05, plan D2)

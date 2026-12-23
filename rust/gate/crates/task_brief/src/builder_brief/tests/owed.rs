@@ -1,7 +1,6 @@
-// 461 T234: THE BRIEF OF A REPAIR OR FIX-UP THE LANE OWES IS NO DEPARTURE. Lane-34's fix-up r66 was refused at ~06:45Z on
-// 2026-11-30 as departing from the blocking pick 462 T614, and the session escaped it with `SCHED_OK`: an owed fix-up or repair of an
-// open batch is the batch's critical path and outranks every class, `[blocking]` included. Two owed entries stand here - a fix
-// repair r1 and a fix-up r2 - beside a `[blocking]` box: either brief is taken with no ground, and a task's brief departs from them.
+// THE BRIEF OF A REPAIR OR FIX-UP THE LANE OWES IS NO DEPARTURE: an owed fix-up or repair of an open batch is the batch's critical
+// path and outranks every class, `[blocking]` included. Two owed entries stand here - a fix repair r1 and a fix-up r2 - beside a
+// `[blocking]` box: either brief is taken with no ground, and a task's brief departs from them.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -53,9 +52,9 @@ fn an_owed_repair_s_brief_is_no_departure_and_other_work_departs_from_it() {
     drop(dir);
 }
 
-// 464 T111 (T90's case): a repair whose ejected changes span features is filed under the first change's feature, the other's task
-// named `<feature>:<task>` - briefed so, its line read from its own feature's tasks; the bare id it was briefed by before refused,
-// as the entry is not that brief's.
+// A repair whose ejected changes span features is filed under the first change's feature, the other's task named
+// `<feature>:<task>` - briefed so, its line read from its own feature's tasks; a brief by the bare id is refused, as the entry is
+// not that brief's.
 #[test]
 fn a_repair_spanning_features_is_briefed_with_the_other_feature_s_task_qualified() {
     let (dir, root) = world("brief-span");
@@ -112,8 +111,8 @@ fn a_repair_spanning_features_is_briefed_with_the_other_feature_s_task_qualified
     drop(dir);
 }
 
-// 462 T627: a fix-up owed by a first-pass refusal names each refusing row whole in its block, one a line - its unit cuts it, and
-// lane-63's cut lost the path it named; a fix-up with none adds nothing.
+// A fix-up owed by a first-pass refusal names each refusing row whole in its block, one a line, since its unit cuts the row and the
+// cut can lose the path it names; a fix-up with none adds nothing.
 #[test]
 fn a_fix_up_owed_by_a_refusal_names_its_rows_whole() {
     let r = l7r_queue::builder_queue::repairs::Repair {

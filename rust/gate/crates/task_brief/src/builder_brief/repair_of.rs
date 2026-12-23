@@ -1,5 +1,4 @@
-// The lane's repair entry a brief serves (461 T16) and its one builder (468 T153), moved out of `builder_brief.rs` by 485 T03
-// to keep that file under the 1,000-line bar.
+// The lane's repair entry a brief serves and its one builder.
 
 use std::path::{Path, PathBuf};
 
@@ -8,9 +7,9 @@ use l7r_queue::builder_queue::repairs::{self, Repair};
 use super::Ask;
 use crate::builder_tree::Env;
 
-// THE LANE'S REPAIR ENTRY `REPAIR=` names (461 T16): none where it names none; refused where no open entry has that id (an
-// answered or superseded one included: its fresh builder was dispatched), or where the entry is not this brief's - its feature,
-// its tasks and its kind as `make builder-next` printed them.
+// THE LANE'S REPAIR ENTRY `REPAIR=` names: none where it names none; refused where no open entry has that id (an answered or
+// superseded one included: its fresh builder was dispatched), or where the entry is not this brief's - its feature, its tasks and
+// its kind as `make builder-next` printed them.
 pub(super) fn repair_of(
     a: &Ask,
     key: &str,
@@ -23,24 +22,23 @@ pub(super) fn repair_of(
     let Some(r) = repairs::open(common).into_iter().find(|r| r.id == a.repair) else {
         return Err(format!("builder-brief: refused - REPAIR={} is no open repair entry of the lane: answered, superseded or never ejected. make builder-next names the open ones\n", a.repair));
     };
-    // an integrate entry is a fix's brief (461 T95): `brief_kind`, as its offer's command names it
+    // an integrate entry is a fix's brief: `brief_kind`, as its offer's command names it
     if r.key != key || r.tasks != tasks || r.brief_kind() != a.kind {
         return Err(format!("builder-brief: refused - REPAIR={} is {} of kind {}, not this brief's: brief it as filed\n  {}\n", r.id, r.name(), r.kind, r.command()));
     }
     Ok(Some(r))
 }
 
-// The field of a `brief` line of the pool's log marking the lane's runner's own brief (468 T153).
+// The field of a `brief` line of the pool's log marking the lane's runner's own brief.
 pub(super) const RUNNER: &str = "runner";
 
-// ONE REPAIR, ONE BUILDER (468 T153; r213 on 2026-12-04, r197/r198 on 12-03: the session and the lane's runner each briefed one
-// repair into one tree, and both builders resolved its conflict): a hand brief of repair `r` the lane's runner owns
-// (`repairs::runner_owned_why`: its builder started or due, or its lint head start running) is refused, `REPAIR_HAND_OK="<why>"` its escape, said in the note this
-// returns; the runner's own brief (`env.lane_agent`, its marker set by the lane's `dispatch::builder::brief`) of a repair whose
-// pool tree is held where the last brief of it was no runner's is refused - that builder is the session's. The runner's brief
-// of a tree its own brief holds (a restart, 468 T100) passes. 477 T207 (r385, 2026-12-08): a hand brief of a repair whose held
-// tree the runner's own brief holds is refused too, `REPAIR_HAND_OK` its escape - the runner writes its moved `owed` line only
-// after its brief (r385: briefed 17:40:47Z, owed 17:42:09Z), and the hand brief at 17:41:19Z between them passed.
+// ONE REPAIR, ONE BUILDER: where the session and the lane's runner each brief one repair into one tree, two builders resolve its
+// conflict. So a hand brief of repair `r` the lane's runner owns (`repairs::runner_owned_why`: its builder started or due, or its
+// lint head start running) is refused, and so is one whose held tree the runner's own brief holds, since the runner logs that its
+// builder has started only some time after its brief, and a hand brief made between the two would pass the first test.
+// `REPAIR_HAND_OK="<why>"` is the escape of both, said in the note this returns. The runner's own brief (`env.lane_agent`, its
+// marker set by the lane's `dispatch::builder::brief`) of a repair whose pool tree is held where the last brief of it was no
+// runner's is refused: that builder is the session's. The runner's brief of a tree its own brief holds (a restart) passes.
 pub(super) fn one_builder(r: &Repair, common: &Path, env: &Env) -> Result<String, String> {
     let held = held_by(r, common);
     if env.lane_agent {
@@ -91,11 +89,10 @@ fn held_by(r: &Repair, common: &Path) -> Option<(PathBuf, String, bool)> {
     Some((t.tree.clone(), t.holder(), runner))
 }
 
-// A TASK OF AN OPEN REPAIR IS BRIEFED WITH IT (499 T77): a brief naming no `REPAIR=` of a task in `bundle` (of feature `key`) that an
-// open repair entry of the lane names - not a batch's fix-up, whose tasks are its batch's - is refused, the entry's own command
-// said: why, or none. A task another feature's entry names is matched by its own feature (`<feature>:T<n>`). WHY: on 2026-12-21 at
-// 01:57:44Z 497 T26's tree (b1) was briefed by hand as `T=T26,490:T49,499:T55` with no `REPAIR=r673`, so the brief named no
-// repair and its tick was refused for the ejection r673 still answered.
+// A TASK OF AN OPEN REPAIR IS BRIEFED WITH IT: a brief naming no `REPAIR=` of a task in `bundle` (of feature `key`) that an open
+// repair entry of the lane names - not a batch's fix-up, whose tasks are its batch's - is refused, the entry's own command said:
+// why, or none. Otherwise the brief names no repair, and the task's tick is refused for the ejection the repair still answers. A
+// task another feature's entry names is matched by its own feature (`<feature>:T<n>`).
 pub(crate) fn unbriefed(key: &str, bundle: &[String], common: &Path) -> Option<String> {
     let own = |feature: &str, t: &str| {
         t.split_once(':')
