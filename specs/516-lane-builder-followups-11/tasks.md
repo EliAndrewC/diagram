@@ -57,3 +57,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T38 [kind: local/tooling] two small faults in rust/gate/crates/cohort: close-check's USAGE (src/close_check.rs) names the deleted close_check.py and says --carries tells whether each carry is met, which the command does not print; and the test two_pairs_in_one_run_each_read_their_own_versions (src/cohort/tests.rs) asks (head, head) as its second pair, which prime never reads, so nothing shows that a second pair starts at its own versions
       research: rendering
+- [ ] T39 [kind: local/tooling] quote-verbatim never judges the later runs of an original that has several: passages (rust/gate/crates/research/src/verbatim.rs) keeps them in Passage.more, but judge_note (rust/gate/crates/research/src/verbatim/judge.rs) matches original alone and render does not name the rest, so a misquoted second run passes as VERBATIM (noticed by 509 T26's reader; nothing else in rust/ reads more)
+      research: rendering
