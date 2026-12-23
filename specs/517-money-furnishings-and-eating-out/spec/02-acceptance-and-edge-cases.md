@@ -47,17 +47,21 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
    (`research/money-requests.md`).
 5. What the record already holds is answered by reference, named by file and not repeated (FR-009). The overlaps:
    - **#54 Q1 and Q2**: 0444 (Edo, 1837: a mat re-covered by three grades of facing, an old cover turned over, a new mat base, a screen and a
-     sliding door re-papered; a mat-stitcher's day; a shrine hall's re-coverings and re-paperings by year; two shops' yearly mats), 0441
+     sliding door re-papered; a mat-stitcher's day; a shrine hall's re-coverings and re-paperings by year; two shops' yearly mats; and Edo's
+     jail compound, January 1824: about 50 of its 145 edged mats and about 60 of its 114 rough ones re-covered each year's end, so a new
+     cover every two or three years on average, and its covers' prices, about 5 monme an edged mat and 2.6 a rough one), 0441
      (four mats, new sliding doors and paneled shoji in a repair), 0337 (thin matting by the ten sheets; straw mats, which are not tatami),
      0259 and 0396 (bedding lent or hired at an inn and on a boat), 0308 (a troupe's hired bedding), 0264 (paper), 0261 (cloth and
      clothing), 0265 (rents). Not landed on 2026-12-23, in the page trees: 0485 (washing a hospital's bedding) and 0503 with 0505 (a pawned
      quilt in China). What these hold is named by file; #54 Q1 and Q2 write what they do not: a whole new mat, other grades, places and
-     periods, the interval between re-coverings, a futon set bought or made, China's bedding.
+     periods, the interval between re-coverings in a home, a shop or an inn and at other places and periods (0444 itself says "A jail is
+     not a home"), a futon set bought or made, China's bedding.
    - **#54 Q3**: 0391 and 0392 (chests in a bride's goods), 0384 (what a palanquin cost, with its fittings), 0409 (China's sedan chairs).
      Not landed: 0494 (a chest's lock and a traveling box's metal fittings, feature 515) and 0497 (an umbrella's re-papering, feature 507).
      An umbrella mended is 0497's; a chest's lock is 0494's.
-   - **#54 Q4**: 0337 says "No price was found" for straw sandals, and 0312 with 0335 that farm households made them; 0276 (a shop's price
-     list by the ten); not landed: 0497 (new teeth for a pair of clogs). #54 Q4 writes the prices and the wear.
+   - **#54 Q4**: 0337 says "No price was found" for straw sandals, and 0312 with 0335 that farm households made them; not landed: 0497 (new
+     teeth for a pair of clogs). 0276, which the search below returns, is a false hit: its price list is of knives, and its one match is a
+     note on a mender of *geta* teeth with no fee given. #54 Q4 writes the prices and the wear.
    - **#55 Q1**: 0377 (a night seller's noodles, a shop's soba cut by order in 1842, tea over rice and a fuller set meal at an eating house),
      0262 (an Edo soba shop's whole price board, Osaka's and Kyoto's, and the rise after 1865), 0378 (what a stall keeper earned), 0405
      (cookshop shares). #55 Q1 names these with their figures and writes what they do not hold: earlier years, other places, what came with a
@@ -68,8 +72,11 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
    - Both: 0250 and 0275 (day wages), 0287 and 0277 (copper and silver), 0288 (China's day wage).
 
    What the issues' own questions share is written once (this spec's choice): a restaurant's dear meal is #55 Q2's or Q3's by the source's own
-   ranking of the house, and Q3's where the source does not rank it but the bill passes a skilled worker's week; sake with a meal goes with
-   the meal; a party's food and its entertainers are Q4's where one bill holds both. A futon's cotton is Q2's with the set.
+   ranking of the house. Where the source does not rank it, the meal is Q3's only if its price PER PERSON, as the source states it or as
+   the bill divided by the number of guests the source gives, passes a skilled worker's week's pay (GUESS), and Q2's if not. A house placed
+   in Q3 this way is this project's sorting, labeled as such, and does not by itself make the fine-restaurant figure ATTESTED. A bill with
+   no guest count and no ranking stays under Q2, named as unsorted. Sake with a meal goes with the meal; a party's food and its entertainers
+   are #55 Q4's where one bill holds both. A futon's cotton is #54 Q2's with the set.
 
    Numbers not landed are read off the page trees by the write session that needs them. If one does not land, or is silent on the
    part, this feature searches and answers that part itself.

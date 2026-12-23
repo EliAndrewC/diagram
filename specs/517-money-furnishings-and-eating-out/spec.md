@@ -89,10 +89,11 @@ In its own parts, under the 20,000-byte md-size bar:
   comparative question by file, cites none of its sources and holds no comparative block. A comparative figure carries no verdict and lifts
   none. Such figures are "welcome", not owed: none found is no gap in an answer.
 - **FR-012**: The two lengths of time (#54 Q1 and Q4). "how often was it done" and "years between re-coverings" are answered by a source
-  that states the interval, or by dated re-coverings of the same rooms, the building named; "how many days did sandals last on the road" by a
-  source that states the wear, or by a traveler's account that counts pairs over a stated journey. A rule of thumb in a modern book is named
-  as that. An interval or a wear worked here from dated entries is this project's arithmetic, both ends shown, and speaks for that house or
-  that traveler alone.
+  that states the interval, by dated re-coverings of the same rooms, the building named, or by a yearly share of a counted number of mats
+  (0444's jail is one, answered by reference), which is labeled as arithmetic and speaks for that institution alone; "how many days did
+  sandals last on the road" by a source that states the wear, or by a traveler's account that counts pairs over a stated journey. A rule of
+  thumb in a modern book is named as that. An interval or a wear worked here from dated entries is this project's arithmetic, both ends
+  shown, and speaks for that house or that traveler alone.
 - **FR-013**: What a meal's price holds (#55). Each price says what came with it ("what came with it"; "with and without sake") as the source
   has it, or that the source does not say; "what made it expensive" (Q3) is answered from what a source itself gives as the cause, a cause
   inferred here labeled; "how were the entertainers paid" (Q4) names the unit the fee was reckoned in, who kept what share where a source
@@ -112,6 +113,10 @@ In its own parts, under the 20,000-byte md-size bar:
   read them.
 
 ## Review history
+
+- 2026-12-23, round 1: CHANGES REQUIRED, 3 items (0444's jail interval and cover prices named as held, and a yearly share of counted mats
+  admitted as evidence; 0276 struck from the footwear overlaps as a false hit; an unranked restaurant's meal sorted by its price per person,
+  labeled this project's sorting), applied.
 
 ## Assumptions
 
