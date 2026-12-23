@@ -1,28 +1,25 @@
-// `l7r-guard deps --own <changed-paths file> <guard>...` (feature 461 T182; the GM 2026-11-29: "if we do change a hook, then we
-// should rerun the tests for that specific hook ... we certainly don't need to run all 72 every time"): the guards among those
-// named whose OWN sources a delta changed, one a line - the correctness tier's suite selection (`make hooks-changed`).
+// `l7r-guard deps --own <changed-paths file> <guard>...`: the guards among those named whose OWN sources a delta changed, one a line -
+// the correctness tier's suite selection (`make hooks-changed`).
 //
-// The freshness key (`deps --keys`) holds a suite to everything it reaches, the guard and gate binaries' whole sources among
-// them, so nearly every task moved nearly every key: a promotion re-ran 34 to 136 suites (measured 2026-11-29 from the hook-suite
-// Phase lines under make=check-tier). Here a suite is selected by its hook's own sources alone:
+// The freshness key (`deps --keys`) holds a suite to everything it reaches, the guard and gate binaries' whole sources among them, so
+// nearly every task moves nearly every key and would rerun nearly every suite. Here a suite is selected by its hook's own sources alone:
 //
-// - the hook itself: a file of `scripts/` or `tests/hooks/` with the guard's name (a ported guard's shim link among them);
+// - the hook itself: a file of `scripts/` or `tests/hooks/` with the guard's name (its shim link among them);
 // - its suite: `tests/hooks/test-<stem>.sh`, or a shard `test-<stem>.<k>.sh`;
-// - its Rust module, in a directory of `guard_files::MODULE_DIRS` (the families' and the shared crates'): the entry whose name is the guard's
-//   words (`pool-idle-hooks.sh`: `pool_idle`) followed by `_` or `.rs` - its `.rs`, its directory, a resource beside it. A
+// - its Rust module, in a directory of `guard_files::MODULE_DIRS` (the families' and the shared crates'): the entry whose name is the
+//   guard's words (`pool-idle-hooks.sh`: `pool_idle`) followed by `_` or `.rs` - its `.rs`, its directory, a resource beside it. A
 //   longer module sharing the words (`gate_write_hooks` for `gate-hooks.sh`) selects it too: an over-run, the safe side;
 // - a helper or fixture under `scripts/` or `tests/hooks/` that is no roster hook and no suite: the guards whose hook or suite
 //   files name it;
-// - a module of a shared crate its Rust module's code reads directly (`crate::m`, `l7r_<piece>::m`; `own/readers.rs`, 467 T38:
-//   467 T36's `l7r_tree_walk::tree::program` ran none of its four readers' suites);
+// - a module of a shared crate its Rust module's code reads directly (`crate::m`, `l7r_<piece>::m`; `own/readers.rs`);
 // - the harness every suite runs under (`hookrun.sh`, `guard-shim.sh`): every guard;
-// - a shell source the suite's key holds (`Tree::key_paths`, 464 T74): a helper reached only through another helper, and every
-//   `scripts/` file and the Makefile for `sync-with-main.sh`, whose suite copies them into its fixtures - the tier writes the hooks
-//   stamp only where no suite whose key moved went unrun, and these two moved on most shell edits.
+// - a shell source the suite's key holds (`Tree::key_paths`): a helper reached only through another helper, and every `scripts/` file
+//   and the Makefile for `sync-with-main.sh`, whose suite copies them into its fixtures. The tier writes the hooks stamp only where no
+//   suite whose key moved went unrun, so a suite left out here on a shell edit would cost it the stamp.
 //
-// A roster hook that another suite names (`l7r-gate.sh`, the launcher nearly every suite calls) selects only its own suite (and
-// `sync-with-main.sh`'s, as any `scripts/` file does): the Rust behind a launcher is the crates' tests' at this tier, and every suite runs at the develop-to-main promotion.
-// GUARD_EDIT_OK: feature 461 T182 - the own-source selection of the correctness tier's hook suites
+// The launcher that nearly every suite names, `l7r-gate.sh`, selects only its own suite (and `sync-with-main.sh`'s, as any `scripts/`
+// file does): at this tier the Rust behind a launcher is checked by the crates' own tests, and every suite runs at the develop-to-main
+// promotion. A guard's link in `tests/hooks/` that another suite names is in that suite's key, and selects it too.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -127,7 +124,7 @@ pub(super) fn select(tree: &Tree, changed: &[String], guards: &[String]) -> Vec<
         .filter(|p| !guards.iter().any(|g| own(p, g)))
         .map(base)
         .collect();
-    // 467 T38: a shared module its direct readers' own source
+    // a shared module is its direct readers' own source
     let shared = readers::named(changed);
     guards
         .iter()
@@ -139,8 +136,8 @@ pub(super) fn select(tree: &Tree, changed: &[String], guards: &[String]) -> Vec<
                     helpers.iter().any(|h| t.contains(h))
                 })
                 || {
-                    // 464 T74: a shell source its key holds - a helper reached through another, a scripts/ file the held suite copies -
-                    // so a suite the tier leaves unrun moved its key by Rust alone
+                    // a shell source its key holds - a helper reached through another, a scripts/ file the held suite copies - so a
+                    // suite the tier leaves unrun moved its key by Rust alone
                     let held = tree.key_paths(g);
                     changed.iter().any(|p| held.contains(p))
                 }

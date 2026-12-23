@@ -1,5 +1,5 @@
-// The budget and review check over a fixture corpus (451 T170): an unreviewed change fires, a reviewed or baselined one passes, a
-// fixture's paths, ids and numbers do not move a key.
+// The budget and review check over a fixture corpus: an unreviewed change fires, a reviewed or baselined one passes, a fixture's paths,
+// ids and numbers do not move a key.
 
 use std::path::Path;
 
@@ -23,8 +23,8 @@ fn run(args: &[&str]) -> l7r_hooks::protocol::Reply {
     cli(&args.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>())
 }
 
-// 451 T282: the line an escalation refusal quotes from the session's message is the case under test, not the guard's wording - two
-// quoted lines are one message, a changed sentence of the guard's is another, and no other text's key moves.
+// The line an escalation refusal quotes from the session's message is the case under test, not the guard's wording: two quoted lines are
+// one message, a changed sentence of the guard's is another, and no other text's key moves.
 // Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn the_line_an_escalation_refusal_quotes_does_not_move_its_key() {
@@ -79,7 +79,7 @@ fn the_line_an_escalation_refusal_quotes_does_not_move_its_key() {
             .wording("QUESTION UNFILTERED: no check has read it:\n  Shall I file 3?\nDispatch it."),
         "QUESTION UNFILTERED: no check has read it: <the line> Dispatch it."
     );
-    // 461 T143: the promise rules' quoted line is masked the same way
+    // the promise rules' quoted line is masked the same way
     assert_eq!(
         masks.wording("OWED, DUE:\n  #1 tag it (when: r9 lands)\nDo each."),
         "OWED, DUE: <the line> Do each."
@@ -202,7 +202,7 @@ fn an_unreviewed_change_fires_and_a_reviewed_or_baselined_wording_passes() {
     assert!(run(&["baseline", &cs, &rs, "again"])
         .stderr
         .contains("already holds the baseline"));
-    // THE PROOF: the same guard's message changed, with no recorded PASS, fails, printing the message, its length, budget and fix
+    // the same guard's message changed, with no recorded PASS, fails, printing the message, its length, budget and fix
     put(
         &c,
         "s.jsonl",
@@ -276,8 +276,8 @@ fn an_unreviewed_change_fires_and_a_reviewed_or_baselined_wording_passes() {
     );
 }
 
-// 451 T177, the round arbiter's tooling fix (ask:guard-wordings-sleep-and-slot): a SECOND review failing on brevity alone - a failed
-// wording of the same guard and kind superseded in the record - leaves the text as reviewed and passes it; a first review's is refused.
+// A SECOND review failing on brevity alone - a failed wording of the same guard and kind superseded in the record - leaves the text as
+// reviewed and passes it; a first review's is refused.
 // Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn a_second_review_failing_on_brevity_alone_passes_and_a_first_is_refused() {
@@ -315,7 +315,7 @@ fn a_second_review_failing_on_brevity_alone_passes_and_a_first_is_refused() {
     assert!(run(&["check", &cs, &rs]).stderr.contains(&tip));
     one("BLOCKED: no. Fix: make x");
     let k2 = key();
-    // a bare BREVITY names no failed wording, so no second review: refused with the form (MODE 4 on T177's plan, round 2, D6c)
+    // a bare BREVITY names no failed wording, so no second review: refused with the form
     let bare = run(&["verdict", &cs, &rs, &k2, "BREVITY", "agent-2"]);
     let form = "VERDICT=BREVITY:<the key of the failed wording this text replaced>";
     assert!(
@@ -335,10 +335,10 @@ fn a_second_review_failing_on_brevity_alone_passes_and_a_first_is_refused() {
             && by.starts_with("agent-2 (a second review")
             && by.ends_with(&first)
     );
-    // the row names the ruling that set the rule, as the rows it ruled by hand do (MODE 4 on T177's plan, round 1, D6b)
+    // the row names the ruling that set the rule, as the rows recorded by hand under it do
     assert!(by.contains("the round arbiter's standing rule, ask:guard-wordings-sleep-and-slot"));
     assert_eq!(run(&["check", &cs, &rs]).code, 0);
-    // a sibling wording of the same guard and kind is no second review of k1: its first FAIL was another's, now spent (D6c)
+    // a sibling wording of the same guard and kind is no second review of k1: its first FAIL was another's, now spent
     put(
         &c,
         "s.jsonl",
@@ -372,8 +372,8 @@ fn a_second_review_failing_on_brevity_alone_passes_and_a_first_is_refused() {
     }
 }
 
-// 451 T174: a wording a suite renders newly - one sessions already read, brought to the check - is baselined where T177's break-even
-// says its review would not repay, with the measured figure; a reviewed wording, or one past its budget, is not.
+// A wording a suite renders newly - one sessions already read, brought to the check - is baselined where its review would not repay
+// itself, with the measured figure; a reviewed wording, or one past its budget, is not.
 // Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn a_newly_rendered_wording_is_baselined_with_its_figure_and_a_reviewed_or_long_one_is_not() {
@@ -497,9 +497,8 @@ fn past_its_budget_a_wording_passes_only_on_a_review_that_ruled_every_word_neede
     }
 }
 
-// 451 T170, MODE 4's N3: a message that grows with a list is held at its worst case, many items, not at the few its suite renders -
-// static-runs' refusal reached builders at 7,909 characters over 25 crates while its suite rendered 738. Each is within its kind's
-// budget, shows few of its many items, and keeps its fix command and escape.
+// A message that grows with a list is held at its worst case, many items, not at the few its suite renders. Each is within its kind's
+// budget and keeps its fix command and escape, and shows few of its many items, but for the two whose list is the fix command's argument.
 // Asserts GUARD_MESSAGE_TERSE.worst_case_held.
 #[test]
 fn every_list_growing_message_at_its_worst_case_is_within_its_budget() {
@@ -523,7 +522,7 @@ fn every_list_growing_message_at_its_worst_case_is_within_its_budget() {
             assert!(m.text.contains("crate_40\"\n") && m.text.contains("STATIC_OK"));
             assert!(keyed.contains("CRATE=\"rust/a rust/b rust/c\""));
         } else if m.guard == "check-bundle-hooks" {
-            // 451 T177: the pop-ups' batch refusal names every pop-up, its list its fix command's argument
+            // the pop-ups' batch refusal names every pop-up, its list its fix command's argument
             assert!(
                 m.text.contains("common40\" FOR=modal-depiction, batched")
                     && m.text.contains("BATCH_OK="),
@@ -533,8 +532,7 @@ fn every_list_growing_message_at_its_worst_case_is_within_its_budget() {
             assert_eq!(&m.text, keyed);
         } else {
             assert!(m.text.contains(" more: `"), "{}", m.text);
-            // 451 T177 (the round arbiter's ask:guard-wordings-third-round): a run with no output file is held here, waited on by
-            // its pid, a line no suite renders
+            // a run with no output file is held here, waited on by its pid, a line no suite renders
             assert!(
                 m.guard != "finished-run-hooks"
                     || m.text.contains("  pid 950002 `make static`, no output file: wait on it in the background: while kill -0 950002"),
@@ -546,8 +544,8 @@ fn every_list_growing_message_at_its_worst_case_is_within_its_budget() {
     }
 }
 
-// 463 T025 (FR-008): in the develop branch layout the coordinator's tree is a worktree whose `.git` is a FILE; the lists a worst
-// case keeps go under the git common directory the resolver names, never under a `.git` joined onto the tree.
+// In the develop branch layout the coordinator's tree is a worktree whose `.git` is a FILE; the lists a worst case keeps go under the git
+// common directory the resolver names, never under a `.git` joined onto the tree.
 // Asserts GUARD_MESSAGE_TERSE.worst_case_held.
 #[test]
 fn a_worktree_s_worst_cases_keep_their_lists_in_the_common_dir() {
@@ -611,9 +609,9 @@ fn the_worst_cases_are_checked_in_the_tree_holding_the_record() {
     assert_eq!(run(&["check", &c, &r]).code, 0);
 }
 
-// A stored head names no path (451 T170, at its landing): record-edit's notice rendered with its fixture's edited path, a built
-// page, put a research pointer in the record that the gate's pointer check refused. The key leaves a relative path in the wording,
-// so two such messages keep their two keys; the record's head masks it, and `rehead` re-masks a record written before.
+// A stored head names no path: a notice rendered with its fixture's edited path, a built page, would put a research pointer in the
+// record that the gate's pointer check refuses. The key leaves a relative path in the wording, so two such messages keep their two keys;
+// the record's head masks it, and `rehead` masks a record's heads again.
 // Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn a_stored_head_masks_a_relative_path_and_its_key_does_not_move() {
@@ -660,7 +658,7 @@ fn a_stored_head_masks_a_relative_path_and_its_key_does_not_move() {
     );
     assert!(n == 2 && kept, "{heads:?}");
     assert!(!std::fs::read_to_string(&rec).unwrap().contains(page));
-    // a record written before the mask: `rehead` re-masks its heads and moves no other column
+    // a record whose head holds a path: `rehead` masks its heads again and moves no other column
     let text = std::fs::read_to_string(&rec).unwrap();
     let old = text.replacen("<path> is assembled", &format!("{page} is assembled"), 1);
     std::fs::write(&rec, &old).unwrap();
@@ -679,9 +677,9 @@ fn a_stored_head_masks_a_relative_path_and_its_key_does_not_move() {
     assert_eq!(cut(&now), cut(&old));
 }
 
-// 470 T09: `make guard-messages SUITE=<guard>` judges one suite's renderings alone, so the worst cases rendered beside them are
-// that guard's only (`--only=<guard>`): another guard's unreviewed worst case - discard's of 467 T05 on 2026-12-01 - is not the
-// builder's who changed this one. Without the flag every worst case is held, as before.
+// `make guard-messages SUITE=<guard>` judges one suite's renderings alone, so the worst cases rendered beside them are that guard's only
+// (`--only=<guard>`): another guard's unreviewed worst case is not asked of the builder who changed this one. Without the flag every
+// worst case is held.
 // Asserts GUARD_MESSAGE_TERSE.worst_case_held.
 #[test]
 fn a_check_of_one_guard_holds_that_guard_s_worst_cases_alone() {
@@ -718,9 +716,9 @@ fn a_check_of_one_guard_holds_that_guard_s_worst_cases_alone() {
     assert!(owed.stdout.contains("1 unit(s)"), "{}", owed.stdout);
 }
 
-// 474 T33: a wording only a suite another tree ran has rendered - `test-layout-world.sh`'s, absent from a store filled before that
-// suite was rostered - is recorded from the clone's keyed renderings, the common dir's `hooks-test/rendered`, so a tree whose own
-// store lacks it can still settle the key every other tree's gate names; a key no rendering holds is still refused.
+// A wording that only a suite another tree ran has rendered - one rostered after this tree's store was filled - is recorded from the
+// clone's keyed renderings, the common dir's `hooks-test/rendered`, so a tree whose own store lacks it can still settle the key every
+// other tree's gate names; a key no rendering holds is still refused.
 // Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn a_verdict_finds_a_wording_another_tree_rendered_in_the_common_dir() {
@@ -776,10 +774,9 @@ fn a_verdict_finds_a_wording_another_tree_rendered_in_the_common_dir() {
         .contains("no message rendered has key 0000"));
 }
 
-// 477 T21: `make guard-messages BUNDLE=1` wrote every bundle to the one path `/tmp/l7r-check/guard-messages/MANIFEST.md`, so a
-// second builder's bundle, written while the first's message-check had yet to read it, replaced it (476 T15's builder copied
-// each to scratch). Given a bundles root and its tree, `owed` writes under a directory of that tree and suite: two bundles written
-// back to back - two trees, then one tree's two suites - each keep their own units, and each run names its own path.
+// Given a bundles root and its tree, `owed` writes under a directory of that tree and suite, so that a second builder's bundle does not
+// replace the first's before its message-check has read it: two bundles written back to back - two trees, then one tree's two suites -
+// each keep their own units, and each run names its own path.
 // Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn two_bundles_written_back_to_back_each_keep_their_own_units() {
@@ -837,8 +834,8 @@ fn two_bundles_written_back_to_back_each_keep_their_own_units() {
     );
 }
 
-// 477 T137: `prune`'s kept dir - another suite's rendering at no key of this tree's content, a guess - keeps the rows it renders,
-// and its own unreviewed wording owes nothing there and is recorded nowhere.
+// `prune`'s kept dir - another suite's rendering at no key of this tree's content, a guess - keeps the rows it renders, and its own
+// unreviewed wording owes nothing there and is recorded nowhere.
 // Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn a_kept_dir_keeps_its_rows_and_owes_nothing() {
@@ -863,9 +860,9 @@ fn a_kept_dir_keeps_its_rows_and_owes_nothing() {
     assert!(dropped.contains("1 row(s) dropped"), "{dropped}");
 }
 
-// 477 T101: a recorded wording no suite renders now - workflow-hooks' three UNTYPED BASELINE rows from before 451 T216's cut, which
-// 477 T96's audit read as live findings - is named by the check, of a guard the store holds (one it lacks is unknown here, never
-// stale), and `prune` drops such rows once the guard owes nothing, so the record holds live wordings alone.
+// A recorded wording no suite renders now is named by the check, of a guard the store holds (one it lacks is unknown here, never stale),
+// and `prune` drops such rows once the guard owes nothing, so that the record holds live wordings alone and no old one is read as a live
+// finding.
 // Asserts GUARD_MESSAGE_TERSE.review_owed.
 #[test]
 fn a_recorded_wording_no_suite_renders_is_named_and_pruned_once_nothing_is_owed() {
