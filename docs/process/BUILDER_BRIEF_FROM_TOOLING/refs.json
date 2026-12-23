@@ -165,6 +165,7 @@
   "named_by": [
     ".claude/agents/builder.md",
     "Makefile",
+    "docs/process/AGENT_MODEL_BY_WORK_KIND/refs.json",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
@@ -176,6 +177,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
+    "docs/records/measurements/2026-12-23/citation-trials/AGENT_MODEL_BY_WORK_KIND.md",
     "rust/gate/crates/measure_session/src/measure/hook_output.rs",
     "rust/gate/crates/task_base/src/run_held.rs",
     "rust/gate/crates/task_base/src/run_held/held_tests.rs",
