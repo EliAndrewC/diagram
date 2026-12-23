@@ -23,6 +23,12 @@ Round 2 and what followed, 2026-12-23.
 - source-applicability on `suo-fudoki-ndl-2560847`, second round: 1 limit MISSING, applied (Iwaishima is a farming island, 13 fishers' houses of 269; one of its levies is dated autumn and winter 1842, so that return is no earlier than late 1842).
 - round-arbiter, `ask:510-c1-closing-read`: ACCEPT, no further read for the notes changed after their last round, quote-check 0440's one gloss among them; the 22 units left were answered with that ruling as the reason. So no agent has compared the page's support with the new passages of 0437's `ushima-shellfish`, `survey-year` and `ushima-balance`; this session read each on its frame or saved page, and translation-check read their translations.
 
+At the landing, 2026-12-23.
+
+- Two day counts of 0440 divided a sum in one silver by Kyoto's wage of 1713, paid in silver half as pure (508 T10's fault), and are reckoned by the pure silver in the coin (0287; 1.50 g for 1713, the money table's osaka-1712): a day was worth about one abalone of 4 sun in 1726, not two; Osatsu's duty of 30 monme was about 50, 40 or 30 days, by the coin, not 25. The day counts of 0437 and 0439 were looked through and hold none; 0438 has none.
+- record-format 0440, round 3, the changed sentences: nothing. source-applicability on `guangdong-xinyu-22` as joined from the two trees: limits HONEST, nothing to apply.
+- The merge's lines below are done: Ise's definition is taken as `pages10` words it, `guangdong-xinyu-22` keeps both uses. This queue's terms "year of the cock" and "year of the rat" were dropped, staging's "year of the tiger" holding both.
+
 FOR THE MERGE:
 - The handoff's lines of S1 and S1b stand, as they are there.
 - `l7r/diagram/interactive/assets/glossary/23980-Ise.json` (held by `pages10`): its definition is the shrines alone, and 0438 and 0440 mean the province. Its words "The great shrines at Ise, which travelers" become "An old province of Japan on the Pacific coast southeast of Kyoto, now part of Mie prefecture; also the great shrines there, which travelers".
