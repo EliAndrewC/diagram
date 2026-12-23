@@ -299,6 +299,7 @@ berm	berm
 berms	berm
 betel palm	areca
 betsugi	betsugi
+bettaku	bettaku
 betto	bettō
 bettō	bettō
 bettō-ji	bettō
@@ -1023,6 +1024,7 @@ diversion weirs	diversion weir
 divided-residence retirement	divided-residence retirement
 division flume	division flume
 division flumes	division flume
+division of the shop curtain	division of the shop curtain
 division point	bunsuiguchi
 division points	bunsuiguchi
 division works	bunsuiguchi
@@ -1622,6 +1624,7 @@ gempukku	gempukku
 gempuku	gempukku
 genan	genan
 genba	genba
+genba-no-kami	Genba-no-kami
 genba-oke	genba
 genbun	Genbun
 gengshen	gengshen
@@ -2895,6 +2898,7 @@ legacy of ieyasu	hundred articles
 legation	legation
 legations	legation
 leping	Leping
+letter-marked silver	letter-marked silver
 levee	levee
 levees	levee
 levy horse	levy horse
@@ -4283,6 +4287,8 @@ scuttles	scuttle
 se	se
 se-machi	se-machi
 sea ban	sea ban
+seal fee	seal fee
+seal fees	seal fee
 seam	seam
 seams	seam
 season word	season word
@@ -4319,6 +4325,7 @@ seiryoki	Seiryoki
 seiryoki's	Seiryoki
 seisatsu	kosatsuba
 seisatsuba	kosatsuba
+seji kenbunroku	Seji kenbunroku
 sekai daihyakka jiten	Sekai Daihyakka Jiten
 seki	Seki
 seki-juku	Seki
@@ -4431,6 +4438,7 @@ shelterbelt	shelter belt
 shen family farm manual	Shen shi nongshu
 shen kuo	Shen Kuo
 shen shi nongshu	Shen shi nongshu
+shenbao	Shenbao
 sheng	sheng
 shi	shi
 shibai-goya	shibai-goya
@@ -5085,6 +5093,8 @@ throat	throat
 throats	throat
 through passage	through-passage plan
 through-earth-floor	toriniwa
+through-hired hand	through-hired hand
+through-hired hands	through-hired hand
 through-lane	through-lane
 through-lanes	through-lane
 through-passage	through-passage plan
@@ -5686,6 +5696,8 @@ yayi	yayi
 yayoi	Yayoi period
 yayoi period	Yayoi period
 yazhou	Yazhou
+year hand	year hand
+year hands	year hand
 year of the dragon	year of the dragon
 years of the dragon	year of the dragon
 yi dynasty	Joseon

@@ -1,0 +1,556 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/spec-cycle.md",
+      "citation": "<!-- PROCESS: CHECK_PASS_OWES_LEDGER_ROW -->"
+    },
+    {
+      "file": ".claude/agents/spec-cycle.md",
+      "citation": "<!-- PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply -->"
+    },
+    {
+      "file": ".claude/agents/tier-cycle.md",
+      "citation": "<!-- PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply -->"
+    },
+    {
+      "file": "docs/process/reviews/part-1.md",
+      "citation": "<!-- PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses -->"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/push.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/plan_rows.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/rows.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/left.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/left/hand_in.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/left/lane.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/on_staging.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.staging_row_counts"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/rows.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/settle.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_answers_pass"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/passes.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.return_logged"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/scan.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.state_read_chunk"
+    },
+    {
+      "file": "rust/guard/shared/records/src/ledger.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.return_logged"
+    },
+    {
+      "file": "rust/guard/shared/records/src/ledger.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_complete"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.commit_told"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_complete"
+    },
+    {
+      "file": "scripts/land-tooling.sh",
+      "citation": "# PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/spec-cycle.md",
+    ".claude/agents/tier-cycle.md",
+    "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
+    "docs/process/reviews/part-1.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "rust/gate/crates/cohort/src/push.rs",
+    "rust/gate/crates/land_filing/src/file_staged/plan_rows.rs",
+    "rust/gate/crates/land_filing/src/file_staged/plan_rows/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/rows.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/rows/tests.rs",
+    "rust/gate/crates/land_run/src/cheap.rs",
+    "rust/gate/crates/land_run/src/cheap/tests/hand_in.rs",
+    "rust/gate/crates/land_run/src/cheap/tests/push_parity.rs",
+    "rust/gate/crates/reviews/src/reviews/ledger_passes.rs",
+    "rust/gate/crates/reviews/src/reviews/ledger_passes/left.rs",
+    "rust/gate/crates/reviews/src/reviews/ledger_passes/left/hand_in.rs",
+    "rust/gate/crates/reviews/src/reviews/ledger_passes/left/hand_in/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/ledger_passes/left/lane.rs",
+    "rust/gate/crates/reviews/src/reviews/ledger_passes/left/lane/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/ledger_passes/left/pool/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/ledger_passes/left/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/ledger_passes/on_staging.rs",
+    "rust/gate/crates/reviews/src/reviews/ledger_passes/on_staging/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/ledger_passes/rows.rs",
+    "rust/gate/crates/reviews/src/reviews/ledger_passes/rows/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/ledger_passes/settle.rs",
+    "rust/gate/crates/reviews/src/reviews/ledger_passes/settle/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/ledger_passes/tests.rs",
+    "rust/gate/crates/reviews/src/reviews/ledger_passes/tests/recipe.rs",
+    "rust/guard/shared/check_rounds/src/checks/passes.rs",
+    "rust/guard/shared/check_rounds/src/checks/passes/tests.rs",
+    "rust/guard/shared/check_rounds/src/checks/scan.rs",
+    "rust/guard/shared/check_rounds/src/checks/scan/tests.rs",
+    "rust/guard/shared/records/src/ledger.rs",
+    "rust/guard/shared/records/src/ledger/tests.rs",
+    "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
+    "rust/guard/tree_rules/src/guards/ledger_hooks/tests.rs",
+    "scripts/land-tooling.sh",
+    "scripts/sync-with-main.sh",
+    "tests/hooks/sync-with-main-cases.land.sh",
+    "tests/hooks/test-land-tooling.sh",
+    "tests/hooks/test-ledger-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/CLAUDE.md",
+      "name": "docs/records/review-ledger"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/CLAUDE.md",
+      "name": "rust/guard/shared/records/src/ledger.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "385 T53"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "385 T72"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "451 T105"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "451 T147"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "451 T151"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "451 T157"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "451 T170"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "451 T231"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "451 T305"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "451 T508"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "461 T122"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "461 T124"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "461 T166"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "464 T87"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "477 T80"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "477 T95"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "477 T284"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "481 T15"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "485 T147"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "486 T09"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "495 T51"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "502 T70"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "502 T71"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "502 T73"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "502 T75"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "rust/gate/crates/cohort/src/push/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/plan_rows/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/rows/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "rust/gate/crates/land_run/src/cheap/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "rust/gate/crates/land_run/src/cheap/tests/hand_in.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "rust/gate/crates/land_run/src/cheap/tests/push_parity.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/ledger_passes/left/hand_in/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/ledger_passes/left/lane/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/ledger_passes/left/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/ledger_passes/on_staging/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/ledger_passes/rows/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/ledger_passes/settle/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/ledger_passes/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "rust/guard/shared/check_rounds/src/checks/passes.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "rust/guard/shared/check_rounds/src/checks/scan.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "rust/guard/shared/records/src/ledger/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/ledger_hooks.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/ledger_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/ledger_hooks/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "tests/hooks/sync-with-main-cases.land.sh"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/CLAUDE.md",
+      "name": "docs/records/review-ledger"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/results/2026-12-22T23-18-52Z/firings.txt",
+      "name": "docs/records/review-ledger"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/results/2026-12-22T23-18-52Z/firings.txt",
+      "name": "449 T244"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/results/2026-12-22T23-18-52Z/firings.txt",
+      "name": "451 T141"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/results/2026-12-22T23-18-52Z/measure.sh",
+      "name": "docs/records/review-ledger"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/why.md",
+      "name": "docs/process/WHO_MAY_WRITE_WHERE"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/spec-cycle.md",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
+      "file": ".claude/agents/tier-cycle.md",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
+      "file": "docs/process/reviews/part-1.md",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/push.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/plan_rows.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/plan_rows/tests.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/rows.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/rows/tests.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap/tests/hand_in.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap/tests/push_parity.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap/tests/push_parity.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/left.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/left/hand_in.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/left/hand_in/tests.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/left/lane.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/left/lane/tests.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/left/pool/tests.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/left/tests.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/left/tests.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/on_staging.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.staging_row_counts"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/on_staging/tests.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.staging_row_counts"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/rows.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/rows/tests.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/settle.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_answers_pass"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/settle/tests.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_answers_pass"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/tests.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/tests.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/tests/recipe.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/passes.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.return_logged"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/passes/tests.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.return_logged"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/scan.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.state_read_chunk"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/scan/tests.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.state_read_chunk"
+    },
+    {
+      "file": "rust/guard/shared/records/src/ledger.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.return_logged"
+    },
+    {
+      "file": "rust/guard/shared/records/src/ledger.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_complete"
+    },
+    {
+      "file": "rust/guard/shared/records/src/ledger/tests.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_complete"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.commit_told"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_complete"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/ledger_hooks/tests.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.commit_told"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/ledger_hooks/tests.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_complete"
+    },
+    {
+      "file": "scripts/land-tooling.sh",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
+    },
+    {
+      "file": "tests/hooks/sync-with-main-cases.land.sh",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
+    },
+    {
+      "file": "tests/hooks/test-land-tooling.sh",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
+    },
+    {
+      "file": "tests/hooks/test-ledger-hooks.sh",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.commit_told"
+    },
+    {
+      "file": "tests/hooks/test-ledger-hooks.sh",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_complete"
+    }
+  ]
+}

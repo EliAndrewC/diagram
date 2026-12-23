@@ -452,6 +452,7 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
         let _ = writeln!(said, "  ... `make ledger-owed` lists all {}", owed.len());
     }
     said += "  (its cost cells: `make review-cost`; the push refuses until each pass has its row, or LEDGER_ROWS_OK=\"<reason>\")\n";
+    // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses
     Ok(if o.refuse {
         reply(note, said, 1)
     } else {
@@ -537,6 +538,7 @@ fn by_hand(
 
 // `--write`: each owed pass of the session (or, for a feature's specs directory, each traced to that feature) appended as a row
 // filled from its agent's reply; `at` is the ledger, its repository and the transcripts' directory.
+// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply
 fn write_owed(
     o: &Opts,
     env: &Env,

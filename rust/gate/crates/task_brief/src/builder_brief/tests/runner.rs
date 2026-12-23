@@ -143,6 +143,7 @@ fn dispatched(root: &std::path::Path, proc: &std::path::Path, tree: &std::path::
 // marks as no runner's, and the session's hand brief at ~14:05Z was handed the same tree - two builders wrote two fixes into it.
 // A hand brief of a task whose run-list builder still lives is refused, naming that builder; once it is gone, or its end is
 // logged, the brief passes again.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree.
 #[test]
 fn a_hand_brief_of_a_task_the_runner_s_live_builder_holds_is_refused_naming_it() {
     let (dir, root) = world("brief-run-held");
@@ -174,6 +175,7 @@ fn a_hand_brief_of_a_task_the_runner_s_live_builder_holds_is_refused_naming_it()
 // line written after; the session's hand brief at 08:44:28Z read no dispatch line and printed a block for b2. While the runner
 // holds a task's briefing lock a hand brief of it is refused, naming the runner; its own brief (a process under the holder)
 // passes, and once the lock is let go so does any.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree.
 #[test]
 fn a_hand_brief_while_the_runner_briefs_the_task_is_refused_and_the_runner_s_own_passes() {
     let (dir, root) = world("brief-run-briefing");
@@ -230,6 +232,7 @@ fn a_hand_brief_refused_on_the_briefing_lock_names_the_command_that_holds_it() {
 
 // 477 T611: a hand brief of a task whose held tree the runner's launch record names with its builder alive is refused naming it,
 // though no dispatch line is written yet; the builder gone, it passes.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree.
 #[test]
 fn a_hand_brief_into_a_tree_the_runner_s_launched_builder_works_is_refused_naming_it() {
     let (dir, root) = world("brief-run-launched");

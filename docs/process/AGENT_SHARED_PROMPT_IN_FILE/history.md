@@ -7,7 +7,8 @@
 - **Taken**: the agent file (`shared_text_in_agent_file`): the guidelines written into the three modal agents' files by `make
   agent-sync`, held in step with their source, and the claims and modal triage made defined agents.
 - **Reopens**: a launch whose first message has a cache breakpoint inside it, so that a prompt's shared start is read back.
-- **Measurements**: 383 research R13, 1,312 subagent runs from 2026-10-10 to 2026-10-17; `measurements.jsonl` line 1.
+- **Measurements**: 383 research R13, 1,312 subagent runs from 2026-10-10 to 2026-10-17; `measurements.jsonl` line 1; 383
+  research R17, the sweep of launch families.
 
 ## What a repeat is, and what it is compared with (2026-10-17, 383 T39)
 
@@ -23,6 +24,7 @@
 - **Measurements**:
   - `measurements/results/2026-12-22T22-07-03Z/`: the guard's firings on a repeated block over the last 200 landed tasks: 2 refused,
     2 passed on the escape (1%), so the bar stands.
+  - 383 research R20, which launches the `Agent` hook sees.
 
 ## A shared block placed first: passed, or refused as any other (2026-10-17, 383 T46)
 
@@ -45,3 +47,16 @@
 - **Taken**: the wave rule and its escape left to `docs/process/AGENT_WAVE_THROUGH_WORKFLOW/`; the identical prompt kept as it was
   decided, the code's two shortfalls filed as 502 T60.
 - **Reopens**: a ruling that an identical prompt is to be refused.
+
+## Where the code and the text disagreed at the close-out (502 T58, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. What the code
+  does is in `why.md`, at `repeated_block_refused`, `prompts_compared`, `identical_prompt_passes` and `escape_with_reason`.
+- **Taken**: the text stands, decided before the conversion ("a run of 2,000+ characters is refused wherever it sits"; "the last
+  30 that passed"; "a prompt identical as a whole passes"; "`AGENT_PREFIX_OK: <reason>` in the prompt, recorded"), and the code
+  is to follow, filed as 502 T60.
+- **Rejected**: the text brought to the code: it would accept a headless session's fourth launch repeating a block with no
+  escape, and a repeat passed on a token with no reason.
+- **Reopens**: a headless session's fourth launch in a burst whose repeated block the cache read back, not wrote fresh; an
+  escape whose reason stood on the line below its token, refused though it explained the repeat; an identical prompt resent
+  beside a sibling sharing its block, yet written to the cache fresh.

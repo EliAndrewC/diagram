@@ -30,6 +30,7 @@ use l7r_lane::lane_log;
 // What the process says of the lane: the batch it runs (`L7R_LANE_BATCH`), the feature (`SPECIFY_FEATURE`) and the tasks it lands
 // (`L7R_LAND_TICKS`), each "" where unset.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
+// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only
 pub struct Lane {
     pub batch: String,
     pub feature: String,

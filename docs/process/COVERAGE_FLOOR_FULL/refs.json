@@ -121,6 +121,8 @@
   "named_by": [
     "Makefile",
     "docs/guidance/engine/rust-code.md",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-index.json",

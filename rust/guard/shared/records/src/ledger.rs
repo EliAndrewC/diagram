@@ -27,6 +27,7 @@ pub const MEASURED_HEADING: &str = "## Review checks, measured (feature 294 on)"
 // The checks a row may name - the five map reviews (feature 294's occasions) and the record and plan checks the ledger also logs:
 // `intro-check` (feature 311), `impl-drift` (feature 316), `work-budget` (feature 443 T05), and every agent that judges the work
 // (feature 371, spec round 2: the three modal checks and `source-filter`).
+// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.return_logged
 pub const CHECKS: [&str; 26] = [
     "building-review",
     "entry-drift",
@@ -59,6 +60,7 @@ pub const CHECKS: [&str; 26] = [
     "work-budget",
 ];
 // A finding's class, in the sorted order the refusal lists them.
+// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_complete
 const CLASSES: [&str; 4] = ["geometric", "judgment", "nothing", "paperwork"];
 const MISSED: [&str; 3] = ["yes", "no", "-"];
 // The table's columns, in order.

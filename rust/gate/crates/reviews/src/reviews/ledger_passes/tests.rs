@@ -131,6 +131,7 @@ const L: [&str; 2] = ["--ledger", "docs/records/review-ledger.md"];
 
 #[test]
 fn the_owed_passes_are_reported_refused_and_kept() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.push_refuses.
     let log = [
         pass(
             "quote-check",
@@ -182,6 +183,7 @@ fn the_owed_passes_are_reported_refused_and_kept() {
 
 #[test]
 fn a_write_traces_its_passes_to_the_feature_and_records_the_step() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
     let log = [
         pass(
             "quote-check",
@@ -237,6 +239,7 @@ fn a_write_traces_its_passes_to_the_feature_and_records_the_step() {
 
 #[test]
 fn a_sessions_write_takes_only_its_own_agents() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
     let log = [
         pass("quote-check", "a1", "one", &json!({})),
         pass("quote-check", "gone", "two", &json!({})),
@@ -256,6 +259,7 @@ fn a_sessions_write_takes_only_its_own_agents() {
 // answer their passes.
 #[test]
 fn a_sessions_write_takes_its_own_check_wave_units_from_the_journal() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
     let framing = "[Workflow harness \u{2014} computed task] The task text below was computed at runtime by a workflow script.";
     let log = [
         pass("impl-drift", "w2", framing, &json!({})),
@@ -306,6 +310,7 @@ fn a_sessions_write_takes_its_own_check_wave_units_from_the_journal() {
 
 #[test]
 fn a_plan_review_that_recorded_itself_gets_its_row() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
     let log = [
         pass(
             "spec-fidelity",
@@ -339,6 +344,7 @@ fn a_plan_review_that_recorded_itself_gets_its_row() {
 // logged subject is cut at 100 characters and names no task of a block review); a CLEAR is no finding, a BLOCKED one.
 #[test]
 fn a_plan_review_s_row_names_its_tasks_and_their_kinds() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
     let one = "MODE 4: PLAN REVIEW of one task's section - feature 449-long-enough-to-be-cut-short-at-eighty, task T8 (a";
     let blocks = "MODE 4: PLAN REVIEW of 2 changed block(s) of feature 449-long-enough-to-be-cut-short-at-eighty's plan";
     let plan = "MODE 4: PLAN REVIEW of 1 changed block(s) of feature 449-long-enough-to-be-cut-short-at-eighty's plan";
@@ -382,6 +388,7 @@ fn a_plan_review_s_row_names_its_tasks_and_their_kinds() {
 // route writing it itself, and writes the rest; the same write without it (the landing's, the page-session runner's) writes both.
 #[test]
 fn a_hand_write_refuses_the_landing_s_plan_review_rows() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
     let log = [
         pass(
             "spec-fidelity",
@@ -502,6 +509,7 @@ fn a_path_resolves_as_pathlib_resolves_it() {
 // tier-cycle agent (464 T84) writes its own rows beside the session's.
 #[test]
 fn a_filtered_write_takes_only_the_passes_it_names() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
     let prompt_head = format!(
         "MODE review: CLONE=/c BATCH=lane-9 BUNDLE=/b.md {}",
         "x ".repeat(60)
@@ -606,6 +614,7 @@ fn a_filter_is_refused_without_a_write() {
 // its row under the task's own line; one whose transcript is gone keeps the frame and stays owed.
 #[test]
 fn a_pass_logged_under_the_harness_frame_is_taken_by_its_task_head() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
     let framing = "[Workflow harness \u{2014} computed task] The task text below was computed at runtime by a workflow script.";
     let log = [
         pass("process-format", "f1", framing, &json!({})),

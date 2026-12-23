@@ -25,7 +25,7 @@ use l7r_gate_task_tick::{
 };
 use l7r_gate_task_tree::builder_tree;
 
-// `l7r-gate tick|task-start|task-unstart|task-withdraw|task-add|task-tag|set-down|phase-read|builder-tree|builder-brief|builder-done|queue|queue-add|builder-next|closing-split|own-split|pool-hold|pool-pause|pool-resume <args>` from `cwd`, as the binary dispatches them.
+// `l7r-gate tick|task-start|task-unstart|task-withdraw|task-add|task-tag|task-move|set-down|phase-read|builder-tree|paperwork-tree|builder-brief|builder-done|queue|queue-add|builder-next|closing-split|own-split|pool-hold|pool-pause|pool-resume|pool-run|prioritize <args>` from `cwd`, as the binary dispatches them.
 #[must_use]
 pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
     match verb {

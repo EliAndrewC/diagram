@@ -13,8 +13,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T14 [kind: docs/tooling] (waits: T13 lands) the last reading of the CLAUDE.md sweep, by a reader that wrote none of it: the corrected files and each answered finding ruled on
       research: rendering
-- [ ] T78 [kind: docs/tooling] (waits: T04-T08, T15-T17 land) the accounts the crates' CLAUDE.md sweeps cut written into the modules they are about, as comments
-      research: rendering
 - [ ] T79 [kind: docs/tooling] (waits: T01-T03, T18, T19, T25 land) the passages the root's and the documents' CLAUDE.md sweeps cut put into the documents they belong to
       research: rendering
 - [ ] T36 [kind: docs/tooling] (waits: T35 lands) the last reading of the guidance sorting, by a reader that did none of it; nothing moves before its verdict is clean
@@ -30,8 +28,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
 - [ ] T48 [kind: docs/tooling] (waits: T38, T47 land) the measurements of 1 to 16 December moved or deleted the same way
       research: rendering
 - [ ] T49 [kind: docs/tooling] (waits: T39, T48 land) the measurements of 17 December on moved or deleted the same way
-      research: rendering
-- [ ] T50 [kind: docs/tooling] (waits: T40 lands) the one-time records that only documents name deleted, their mentions changed first
       research: rendering
 - [ ] T51 [kind: local/tooling] a documentation tree may delete a script, or the data that served one, where nothing in the tree names it; a file the build compiles never - rust/gate/crates/land_hand_in/, rust/gate/crates/core/src/comment_form/
       research: rendering

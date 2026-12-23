@@ -9,6 +9,12 @@ fn ticks() -> Vec<String> {
     vec!["T1".to_owned()]
 }
 
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.stopped_before_gate.
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.introduced_stops.
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.owed_unchecked_stops.
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.unported_stops.
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits.
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.stop_names_cure.
 #[test]
 fn what_waiting_cannot_cure_is_said_with_its_cure() {
     let flight = vec!["b".to_owned()];
@@ -41,12 +47,14 @@ fn what_waiting_cannot_cure_is_said_with_its_cure() {
     assert!(claims_stop_line("claims-gate.sh: x").starts_with(super::super::CLAIMS_STOPPED));
 }
 
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits.
 #[test]
 fn the_wait_ends_when_the_gate_passes_on_a_clean_tree() {
     let fx = fx("wait-pass");
     assert_eq!(fx.land.wait_for_claims(&ticks(), &[]), Ok(String::new()));
 }
 
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.wait_ends_at_once.
 #[test]
 fn a_carry_met_while_waiting_is_filed_and_the_gate_asked_again() {
     let fx = fx("wait-carry");
@@ -59,6 +67,7 @@ fn a_carry_met_while_waiting_is_filed_and_the_gate_asked_again() {
     assert!(asked.contains("claims carry") && asked.contains("claims known"));
 }
 
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.wait_ends_at_once.
 #[test]
 fn a_refusal_no_wait_can_cure_ends_the_wait_at_once() {
     let fx = fx("wait-cure");
@@ -72,6 +81,7 @@ fn a_refusal_no_wait_can_cure_ends_the_wait_at_once() {
     assert!(why.starts_with("claims-gate.sh refuses on a finding"));
 }
 
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits.
 #[test]
 fn the_wait_runs_out_naming_what_still_stands() {
     let mut fx = fx("wait-out");
@@ -92,6 +102,7 @@ fn the_wait_runs_out_naming_what_still_stands() {
 
 // The wait running out on a dirty tree, apart from the refusing gate above (feature 449 T167: the two waits in one test ran over
 // FR-008's tenth of a second); the fixture's clock moves only when the wait sleeps.
+// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits.
 #[test]
 fn a_passing_gate_over_a_dirty_tree_waits_on_the_tree() {
     let fx = fx("wait-dirty");
