@@ -1882,6 +1882,8 @@ hachiku	hachiku
 hachiman	Hachiman
 hachure	hachure
 hachures	hachure
+hackney coach	hackney coach
+hackney coaches	hackney coach
 hageyama	bald hill
 hagi	Hagi
 haibutsu kishaku	haibutsu kishaku
@@ -2180,6 +2182,7 @@ hour of you	hour of you
 house chancellery	House Chancellery
 house manager	yamori
 house manager's	yamori
+house of correction	house of correction
 house pad	house pad
 house pads	house pad
 house steward	steward
@@ -2188,6 +2191,7 @@ household-register district	household-register district
 household-register districts	household-register district
 houseman	gokenin
 housemen	gokenin
+houses of correction	house of correction
 houzhaofang	houzhaofang
 hsien	hsien
 huai salt district	Huai salt district
@@ -4425,6 +4429,8 @@ screen hills	screen hill
 screen wall	screen wall
 screen walls	screen wall
 scull	scull
+sculler	sculler
+scullers	sculler
 scullery maid	scullion
 scullery-maid	scullion
 scullion	scullion
@@ -5600,6 +5606,7 @@ uwadori	uwadori
 uzen	Uzen
 uzen province	Uzen
 uzumimon	umon
+vails	vails
 vaiśravaṇa	Bishamon
 valley fan	valley fan
 valley fans	valley fan
