@@ -1,0 +1,2 @@
+- The timeouts in the status program's log, `~/.cache/usage-cap-segment/failures.log`: a run's `commands.txt`.
+- The bound: the log counts every tree on the machine and says only that a redraw ran out of time, not where the time went.

@@ -7,6 +7,8 @@ omitClaudeMd: true
 tools: Read, Grep
 ---
 
+<!-- PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.own_limit -->
+
 ## When to dispatch this agent
 
 A question over the cap is split along its topics, never cut (the GM 2026-11-23: *"no edit to maintain entry size should

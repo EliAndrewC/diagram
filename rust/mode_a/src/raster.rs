@@ -51,6 +51,7 @@ pub const PICTURE_MIME: &str = "image/jpeg";
 //
 // Research: the picture's tiles - CONVENTION: tiles under 8 megapixels each, a hamlet at 2 x 2 and a city at 3 x 3 (specs/223 research R1)
 pub const TILE_MPX: f64 = 8.0;
+// PROCESS: MEMORY_BOUGHT_WITH_TIME.width_measured
 // How many tiles render at once. Each render holds a parsed document of its own, so more at once means more memory; three was chosen by
 // measuring memory against time.
 //

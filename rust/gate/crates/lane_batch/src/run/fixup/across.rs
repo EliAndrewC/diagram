@@ -1,3 +1,9 @@
+// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.lint_fix_keeps_tests
+// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.test_fix_keeps_untouched
+// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.other_red_keeps_nothing
+// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.partial_rerun
+// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.own_attempt_only
+// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.no_green_kept
 // A check that passed stays passed across its fix-up. A passed check's kept result is keyed by its inputs, and a lint fix moves
 // them, so without this a batch would run every test and coverage check again after a fix that can hardly change their answer. The
 // next landing's gate runs them again over the fixed code, and that is the backstop.

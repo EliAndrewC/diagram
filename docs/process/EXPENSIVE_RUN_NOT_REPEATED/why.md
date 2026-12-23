@@ -41,3 +41,5 @@ has its rule: the same run with nothing changed (`streak_refused_once`), and a g
   red one is refused, and passes on the same command again or under `reasoned_escape`. No source gives a reason for that difference.
 - **`reasoned_escape`**: some repeats are worth their time and only the session knows which. It also restarts the streak. What
   counts as a use of the word, and how long a reason must be, are `docs/process/GUARD_ESCAPE_STATES_REASON/`'s.
+- **`every_run_recorded`**: a refusal acts on one session at one moment, and cannot say whether full gates are being kept for finished work. The
+  record can. A gate stopped at preflight writes none, and what it leaves instead is under `red_rerun_free`.

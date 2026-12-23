@@ -4,7 +4,9 @@ Part 2 of [placement.md](../placement.md), which lists every part; split by its 
 
 ## Centers, footprints, and aggregates: which one a rule is allowed to use
 
-The GM, 2026-07-27, after the boundary-stone defect, `docs/gm-rulings.md`, "Centers, footprints, and aggregates: which one a rule is allowed to use (2026-07-27)". An audit of all 42 center-distance sites
+<!-- PROCESS: CLEARANCE_JUDGED_BY_FOOTPRINT.center_where_right -->
+
+The GM, 2026-07-27, after the boundary-stone defect, `specs/503-top-level-tidy/rulings-2026-07-27.md`, "Centers, footprints, and aggregates: which one a rule is allowed to use (2026-07-27)". An audit of all 42 center-distance sites
 and 29 `point_in_poly`-on-a-center sites says: a blanket ban would break three things that are
 right, and would still have missed the defect that prompted it. **Four families. Say which one your
 rule is in, in a comment, at the point of the test.**
@@ -68,7 +70,9 @@ check `all_ink_is_ruled_on` fails a scripted hamlet on ink with no class and on 
 registry does not know, so a new glyph without its class shows up at the next reference roll.
 Index: [`../l7r/diagram/interactive/CLAUDE.md`](../../../../l7r/diagram/interactive/CLAUDE.md).
 
-The GM's observation, 2026-07-25, after a new building shipped sitting on a ring road, `docs/gm-rulings.md`, "Each new kind of thing names what it must not overlap (2026-07-25)". That is now a solved problem, and this is the whole of what you have
+<!-- PROCESS: NEW_KIND_NAMES_ITS_KEEPOUTS.keepouts_named -->
+<!-- PROCESS: NEW_KIND_NAMES_ITS_KEEPOUTS.overlap_forbidden_unless -->
+The GM's observation, 2026-07-25, after a new building shipped sitting on a ring road, `specs/503-top-level-tidy/rulings-2026-07-25.md`, "Each new kind of thing names what it must not overlap (2026-07-25)". That is now a solved problem, and this is the whole of what you have
 to do.
 
 **One registry, and everything follows from it.** A new footprint feature goes in
@@ -94,6 +98,7 @@ research R8). `tests/settlement/test_homestead_parts.py` censuses the roster. A 
 classification guard before it ever reaches the matrix. **A permission or a prohibition in the class matrix extends
 the contract to every existing feature at once** - that is the cheap way to answer the next "should not overlap with X".
 
+<!-- PROCESS: NEW_KIND_NAMES_ITS_KEEPOUTS.captions_too -->
 **The same contract covers CAPTIONS** (GM 2026-07-26). A feature protected from every solid
 neighbor is still not protected from a label dropped on top of it, and a hand-written list of caption-protected
 keys fell behind twice in two days. `_LABEL_GROUP` now maps each manifest key to the caption GROUP a
@@ -105,7 +110,8 @@ The permission side is derived from the same registry - a group's name IS its ca
 no second list to remember. The named branches in `_label_allows` survive only for SYNONYMS: a
 caption reads "Temple of Benten" or "Governor's Mansion", not "temple" or "governor".
 
-**RECORD A FOOTPRINT THE EXTRACTOR CAN READ - classification is only half.** GM, 2026-07-27, `docs/gm-rulings.md`, "RECORD A FOOTPRINT THE EXTRACTOR CAN READ - classification is only half (2026-07-27)" `matrix_extents` reads `x`+`w`/`vw`,
+<!-- PROCESS: CLEARANCE_JUDGED_BY_FOOTPRINT.outline_recorded -->
+**RECORD A FOOTPRINT THE EXTRACTOR CAN READ - classification is only half.** GM, 2026-07-27, `specs/503-top-level-tidy/rulings-2026-07-27.md`, "RECORD A FOOTPRINT THE EXTRACTOR CAN READ - classification is only half (2026-07-27)" `matrix_extents` reads `x`+`w`/`vw`,
 a `poly`/`outline` ring, a stroked polyline, or a `parts` list of rotated quads. A record matching
 NONE of those is extracted as nothing, and a feature the extractor never reaches is invisible to
 every matrix check in both directions no matter how carefully it is classified and mounted - which

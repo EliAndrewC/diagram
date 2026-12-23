@@ -37,6 +37,8 @@ Answer each in writing in the task's plan section. One line each is enough where
    OWN garden fence; nobody would call that wrong. The blind Approach listed the fallback but never asked this - SC-006.)
 5. **The order of operations.** Does the plan respect the order things arose in the world? Nothing placed earlier moves to
    suit something placed later (homesteads before lanes - GM 2026-10-02 and 2026-10-17; paved roads excepted).
+   <!-- PROCESS: HOMESTEADS_PLACED_BEFORE_LANES.order_asked -->
+   <!-- PROCESS: HOMESTEAD_PLACED_WHOLE.whole_asked -->
 6. **The exits, each weighed.** Before choosing to conform, name what each of these would be for this task, and pick with a
    reason:
    - (a) refine an **O** number;
@@ -57,6 +59,7 @@ Answer each in writing in the task's plan section. One line each is enough where
    into arbiter rulings).
 10. **Before moving a constant.** List every use of it and what each one measures - or n/a. (*T09 moved BUNDLE_PITCH twice
    before reading what it measured: about 40 minutes and two cohort runs for what was a relabel* - step-back, 2026-10-18.)
+<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.room_asked -->
 11. **Before fitting things into room.** Write the capacity arithmetic - how many, how wide, against how much room - before
    rolling anything - or n/a. (*T06's 20-minute experiment was households x farmstead width against the margin's length,
    two minutes on paper* - step-back, 2026-10-18.)
@@ -115,3 +118,9 @@ step-back; the task past twice its budget; an approach about to change. Answer b
 9. **Every defect seen has an end.** Each one met on the way is fixed here with its test, or filed as a task in the same turn, and is
    named in the final report either way. Which were met, and where did each go?
    <!-- PROCESS: DEFECTS_FIXED_WHERE_FOUND.end_named -->
+10. **What passed before this change and fails after it?** A test, a map, a seed, a rate, compared with the unchanged code in a detached
+   worktree. Each one is mended, or the change is taken out, or the round arbiter has waived it; none lands otherwise.
+   <!-- PROCESS: NO_KNOWN_REGRESSION_LANDS.regression_asked -->
+11. **A new rule of drawing: is it in the generator, and which hand-drawn maps are behind it?** Say by how much, where the rule is recorded.
+   They get it when they are converted, not by hand.
+   <!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.lag_asked -->

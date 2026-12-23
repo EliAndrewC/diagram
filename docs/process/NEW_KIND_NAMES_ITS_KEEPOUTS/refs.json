@@ -1,0 +1,65 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/glyph-check.md",
+      "citation": "6. **Does it stand on anything it should miss?** <!-- PROCESS: NEW_KIND_NAMES_ITS_KEEPOUTS.keepouts_reviewed --> Asked of an element new to the"
+    },
+    {
+      "file": "docs/guidance/engine/placement/part-2.md",
+      "citation": "<!-- PROCESS: NEW_KIND_NAMES_ITS_KEEPOUTS.captions_too -->"
+    },
+    {
+      "file": "docs/guidance/engine/placement/part-2.md",
+      "citation": "<!-- PROCESS: NEW_KIND_NAMES_ITS_KEEPOUTS.keepouts_named -->"
+    },
+    {
+      "file": "docs/guidance/engine/placement/part-2.md",
+      "citation": "<!-- PROCESS: NEW_KIND_NAMES_ITS_KEEPOUTS.overlap_forbidden_unless -->"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/glyph-check.md",
+    "docs/guidance/engine/placement/part-2.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/NEW_KIND_NAMES_ITS_KEEPOUTS/CLAUDE.md",
+      "name": ".claude/agents/glyph-check.md"
+    },
+    {
+      "file": "docs/process/NEW_KIND_NAMES_ITS_KEEPOUTS/criteria.md",
+      "name": ".claude/agents/glyph-check.md"
+    },
+    {
+      "file": "docs/process/NEW_KIND_NAMES_ITS_KEEPOUTS/history.md",
+      "name": "docs/guidance/engine/placement/part-2.md"
+    },
+    {
+      "file": "docs/process/NEW_KIND_NAMES_ITS_KEEPOUTS/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-07-25.md"
+    },
+    {
+      "file": "docs/process/NEW_KIND_NAMES_ITS_KEEPOUTS/history.md",
+      "name": "503 T43"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/glyph-check.md",
+      "rule": "NEW_KIND_NAMES_ITS_KEEPOUTS.keepouts_reviewed"
+    },
+    {
+      "file": "docs/guidance/engine/placement/part-2.md",
+      "rule": "NEW_KIND_NAMES_ITS_KEEPOUTS.captions_too"
+    },
+    {
+      "file": "docs/guidance/engine/placement/part-2.md",
+      "rule": "NEW_KIND_NAMES_ITS_KEEPOUTS.keepouts_named"
+    },
+    {
+      "file": "docs/guidance/engine/placement/part-2.md",
+      "rule": "NEW_KIND_NAMES_ITS_KEEPOUTS.overlap_forbidden_unless"
+    }
+  ]
+}

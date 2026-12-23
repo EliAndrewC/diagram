@@ -82,6 +82,7 @@ fn outside_a_repository_neither_the_redraw_nor_the_refresh_says_anything() {
     }
 }
 
+// Asserts STATUS_SEGMENT_KEPT.kept_line_shown.
 #[test]
 fn a_fresh_line_is_shown_and_no_refresh_started() {
     let dir = repo("lane-segment-kept-fresh");
@@ -97,6 +98,8 @@ fn a_fresh_line_is_shown_and_no_refresh_started() {
     assert_eq!(ask(&["segment", "--cached"], root).stdout, "old\n");
 }
 
+// Asserts STATUS_SEGMENT_KEPT.kept_line_shown.
+// Asserts STATUS_SEGMENT_KEPT.refresh_beside.
 #[test]
 fn an_older_line_is_shown_at_once_and_a_refresh_started_beside_it() {
     let dir = repo("lane-segment-kept-older");
@@ -109,6 +112,8 @@ fn an_older_line_is_shown_at_once_and_a_refresh_started_beside_it() {
     assert_eq!(std::fs::read_to_string(kept_file(root)).unwrap(), "new\n");
 }
 
+// Asserts STATUS_SEGMENT_KEPT.waits_when_empty.
+// Asserts STATUS_SEGMENT_KEPT.stale_not_shown.
 #[test]
 fn with_no_line_to_show_the_redraw_waits_for_its_refresh_and_past_stale_shows_none_without_one() {
     let dir = repo("lane-segment-kept-none");
@@ -152,6 +157,7 @@ fn with_no_line_to_show_the_redraw_waits_for_its_refresh_and_past_stale_shows_no
     ended(bin.path());
 }
 
+// Asserts STATUS_SEGMENT_KEPT.refresh_beside.
 #[test]
 fn the_refresh_keeps_the_line_as_made_and_makes_none_while_another_holds_its_lock() {
     let dir = repo("lane-segment-kept-refresh");
@@ -192,6 +198,7 @@ fn aged(line: &str) -> String {
     format!("the line kept is 600 s old{tail}")
 }
 
+// Asserts STATUS_SEGMENT_KEPT.blank_logged.
 #[test]
 fn a_blank_redraw_logs_its_cause_beside_the_kept_line() {
     // without this log a blank segment leaves no cause anywhere: `usage_cap.py` sees only an empty answer
@@ -250,6 +257,7 @@ fn a_blank_redraw_logs_its_cause_beside_the_kept_line() {
     assert_eq!(blanks(root).len(), 7);
 }
 
+// Asserts STATUS_SEGMENT_KEPT.blank_logged.
 #[test]
 fn the_blank_log_is_rolled_over_past_its_bound() {
     let dir = repo("lane-segment-kept-blank-roll");
@@ -275,6 +283,7 @@ fn the_blank_log_is_rolled_over_past_its_bound() {
     assert!(log.with_extension("log.old").exists());
 }
 
+// Asserts STATUS_SEGMENT_KEPT.blank_logged.
 #[test]
 fn the_refresh_says_by_its_exit_why_it_kept_no_line() {
     let dir = repo("lane-segment-kept-refresh-exit");

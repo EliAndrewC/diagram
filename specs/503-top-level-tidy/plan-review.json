@@ -560,15 +560,15 @@
    "declared": "spec-fidelity"
   },
   "### T43 (rulings moved: parts 3 and 12)": {
-   "sha256": "385b9778a073b4816bbb52ade1c2f7012f119adc6004377b52dd254b2053e3ea",
+   "sha256": "bda976a7e96ff187fedfb2a54f778c810b915206a809cb5169d4ee3e1e89c553",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
+   "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
   "### T42, T43 Approach (checklist part A)": {
    "sha256": "6f8c54f1c0a95019b3b91f1d8fa9dad3dc3007400b0b8251661ab7511be6873f",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
+   "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
   "### T42 Filing checklist (in place of the plan review)": {
@@ -2715,6 +2715,76 @@
      "why": "It narrows SC-006 and the old Done, not the GM's request. At 10:47 AM he told the session to proceed on its judgment and left to it whether an adversarial check was needed; the check then settled, a reader who did not do the sort looking for misfiled, doubled or lost rules, was made twice over the lists. The purpose holds: all six remaining findings are applied as the reader wrote them before any move starts, sources are not deleted until their passages are moved, and T65 carries the ruling's search for doubled decisions into each move. Only a second person's reading of the corrected rows is given up. It stands on the ruling's own terms: T36 and SC-006 recorded as closed by the ruling, not as a CLEAN verdict."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T42, T43 Approach (checklist part A)",
+    "### T43 (rulings moved: parts 3 and 12)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "words-to-dated-file",
+     "summary": "His words go whole into this feature's rulings-<date>.md unless a request.md already holds them; decision files and documents name that file and do not quote him",
+     "class": "within",
+     "why": "10:45 asks that the separate rulings setup go and that a decision carry its source, why and history; the words are kept whole in specs/ (SC-003) and the history names the file"
+    },
+    {
+     "id": "rule-to-decision",
+     "summary": "Each rule joins the decision it belongs to, or becomes a new one; entries that make the same choice share one (18 new decisions)",
+     "class": "within",
+     "why": "10:45: 'anything that is not already a process decision can become a process decision'; one decision per choice is the standard told him and settled at 10:47"
+    },
+    {
+     "id": "checklist-enforcement",
+     "summary": "A new decision no check holds is asked by a checklist item (approach-checklist part C items 10 and 11, glyph-check item 6)",
+     "class": "within",
+     "why": "10:42: 'even if that enforcement is just, like, part of our checklist or whatever'"
+    },
+    {
+     "id": "setting-facts",
+     "summary": "A fact about the setting is stated in the Markdown document that applies it; one whose home is a research page is left to T64",
+     "class": "within",
+     "why": "10:42 agrees that such facts go to other places, such as research; T64 is another task of the same feature, so the fact is assigned and not dropped"
+    },
+    {
+     "id": "held-entries",
+     "summary": "7 of 54 entries, each joining a decision still to be converted, stay where they are until it is converted; T73, which removes the source, names their tasks",
+     "class": "within",
+     "why": "An order of work and not a carve-out: request.md's 10:45 entry already says this part waits for the conversions, the source stays until T73, and SC-001 still requires docs/gm-rulings to be gone"
+    },
+    {
+     "id": "held-filed-in-516",
+     "summary": "The seven follow-up tasks are filed in feature 516 and not in 503, which takes no more tasks; each says no task converts its decision yet",
+     "class": "within",
+     "why": "Where a task is filed does not change what was asked, so long as T73 stays in 503 and waits for them; the removal of gm-rulings is still owed by 503"
+    },
+    {
+     "id": "copy-compared",
+     "summary": "Words are copied by script and compared, the result on the sorting's line; the source stays until T73",
+     "class": "within",
+     "why": "Keeps his words from being lost in the move (SC-003); it is a comparison of quotations, which is properly exact"
+    },
+    {
+     "id": "code-comments-only",
+     "summary": "Code takes comment lines alone (PROCESS: and Asserts); nothing it does changes",
+     "class": "within",
+     "why": "11:15 makes code comments documentation work, and 10:42 expects such decisions cited in the code"
+    },
+    {
+     "id": "status-line-left",
+     "summary": "The status line's job segment, still past its limit, is not fixed here and is filed as 516 T86",
+     "class": "within",
+     "why": "The request is to move the rulings, not to repair the status line; the repair is code, and 11:10 puts documentation work first with code work queued. It is filed with an id, not dropped"
+    },
+    {
+     "id": "order-and-landing",
+     "summary": "T43 runs after the sorting, T25, T28 and T42, one landing a task",
+     "class": "within",
+     "why": "Order of work only; 11:10 leaves the planning of what lands when to the session"
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3220,6 +3290,74 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "The plan says the deletion needs a build this tree lacks, and the GM himself split what compiles nothing from what compiles, the latter queued separately. The sweep's own purpose, CLAUDE.md files that describe what is there, is met by the mark; the deletion is handed on openly, not declined. The ruling covers leaving it out of T13 only, not leaving it undone"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T43": {
+   "section_sha256": "b87d79060c2ec6fd3dfacfead76520e23055c24c7e8dcfdf3d601775903c71c4",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "words-to-dated-file",
+     "summary": "His words go whole into this feature's rulings-<date>.md unless a request.md already holds them; decision files and documents name that file and do not quote him",
+     "class": "within",
+     "why": "10:45 asks that the separate rulings setup go and that a decision carry its source, why and history; the words are kept whole in specs/ (SC-003) and the history names the file"
+    },
+    {
+     "id": "rule-to-decision",
+     "summary": "Each rule joins the decision it belongs to, or becomes a new one; entries that make the same choice share one (18 new decisions)",
+     "class": "within",
+     "why": "10:45: 'anything that is not already a process decision can become a process decision'; one decision per choice is the standard told him and settled at 10:47"
+    },
+    {
+     "id": "checklist-enforcement",
+     "summary": "A new decision no check holds is asked by a checklist item (approach-checklist part C items 10 and 11, glyph-check item 6)",
+     "class": "within",
+     "why": "10:42: 'even if that enforcement is just, like, part of our checklist or whatever'"
+    },
+    {
+     "id": "setting-facts",
+     "summary": "A fact about the setting is stated in the Markdown document that applies it; one whose home is a research page is left to T64",
+     "class": "within",
+     "why": "10:42 agrees that such facts go to other places, such as research; T64 is another task of the same feature, so the fact is assigned and not dropped"
+    },
+    {
+     "id": "held-entries",
+     "summary": "7 of 54 entries, each joining a decision still to be converted, stay where they are until it is converted; T73, which removes the source, names their tasks",
+     "class": "within",
+     "why": "An order of work and not a carve-out: request.md's 10:45 entry already says this part waits for the conversions, the source stays until T73, and SC-001 still requires docs/gm-rulings to be gone"
+    },
+    {
+     "id": "held-filed-in-516",
+     "summary": "The seven follow-up tasks are filed in feature 516 and not in 503, which takes no more tasks; each says no task converts its decision yet",
+     "class": "within",
+     "why": "Where a task is filed does not change what was asked, so long as T73 stays in 503 and waits for them; the removal of gm-rulings is still owed by 503"
+    },
+    {
+     "id": "copy-compared",
+     "summary": "Words are copied by script and compared, the result on the sorting's line; the source stays until T73",
+     "class": "within",
+     "why": "Keeps his words from being lost in the move (SC-003); it is a comparison of quotations, which is properly exact"
+    },
+    {
+     "id": "code-comments-only",
+     "summary": "Code takes comment lines alone (PROCESS: and Asserts); nothing it does changes",
+     "class": "within",
+     "why": "11:15 makes code comments documentation work, and 10:42 expects such decisions cited in the code"
+    },
+    {
+     "id": "status-line-left",
+     "summary": "The status line's job segment, still past its limit, is not fixed here and is filed as 516 T86",
+     "class": "within",
+     "why": "The request is to move the rulings, not to repair the status line; the repair is code, and 11:10 puts documentation work first with code work queued. It is filed with an id, not dropped"
+    },
+    {
+     "id": "order-and-landing",
+     "summary": "T43 runs after the sorting, T25, T28 and T42, one landing a task",
+     "class": "within",
+     "why": "Order of work only; 11:10 leaves the planning of what lands when to the session"
     }
    ],
    "verdict": "CLEAR"

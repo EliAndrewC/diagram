@@ -1,3 +1,8 @@
+// PROCESS: STATUS_SEGMENT_KEPT.kept_line_shown
+// PROCESS: STATUS_SEGMENT_KEPT.refresh_beside
+// PROCESS: STATUS_SEGMENT_KEPT.stale_not_shown
+// PROCESS: STATUS_SEGMENT_KEPT.waits_when_empty
+// PROCESS: STATUS_SEGMENT_KEPT.blank_logged
 // The line kept in a file and made beside the redraw. The status line runs `scripts/statusline-segment` with a timeout of 0.5 s
 // (`SEGMENT_TIMEOUT` of `usage_cap.py`) and shows no segment for a run that passes it. Making the line starts six or more
 // processes in turn (`git`, `date`), and while builders compile, each start is slow enough that the whole can pass the timeout,

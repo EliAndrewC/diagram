@@ -93,6 +93,8 @@ space between farms is fine as long as it's in line with our research"*. Besides
 features into ground a number fixes - a homestead's size, a spacing, a reach, a band, a margin - where that number is
 UNRESEARCHED, a GUESS, a CONVENTION or a convenience (the claims and the session's own words say which).
 
+<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.room_first -->
+<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.room_asked -->
 - If adding room - a larger homestead, wider spacing, a looser band - would settle it while the map stays within the research,
   your `what` names that as the FIRST route, with the number to move; rule `continue` on an `ask:` whose routes are all packing
   routes. More room is not free license: a size or spacing the research does fix stays where the research puts it.

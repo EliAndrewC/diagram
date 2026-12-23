@@ -1,0 +1,94 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/round-arbiter.md",
+      "citation": "<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.room_asked -->"
+    },
+    {
+      "file": ".claude/agents/round-arbiter.md",
+      "citation": "<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.room_first -->"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-4.md",
+      "citation": "<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.never_forced -->"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-4.md",
+      "citation": "<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.own_number_moves -->"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-4.md",
+      "citation": "<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.room_first -->"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-4.md",
+      "citation": "<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.within_research -->"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
+      "citation": "<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.room_asked -->"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/round-arbiter.md",
+    "docs/guidance/research/research-doctrine/part-4.md",
+    "docs/process/approach-checklist.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/ROOM_GIVEN_BEFORE_PACKING/CLAUDE.md",
+      "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/ROOM_GIVEN_BEFORE_PACKING/criteria.md",
+      "name": ".claude/agents/round-arbiter.md"
+    },
+    {
+      "file": "docs/process/ROOM_GIVEN_BEFORE_PACKING/history.md",
+      "name": "specs/405-engine-findings-from-385/request.md"
+    },
+    {
+      "file": "docs/process/ROOM_GIVEN_BEFORE_PACKING/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-10-12.md"
+    },
+    {
+      "file": "docs/process/ROOM_GIVEN_BEFORE_PACKING/history.md",
+      "name": "503 T43"
+    },
+    {
+      "file": "docs/process/ROOM_GIVEN_BEFORE_PACKING/ident.json",
+      "name": "docs/process/approach-checklist.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/round-arbiter.md",
+      "rule": "ROOM_GIVEN_BEFORE_PACKING.room_asked"
+    },
+    {
+      "file": ".claude/agents/round-arbiter.md",
+      "rule": "ROOM_GIVEN_BEFORE_PACKING.room_first"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-4.md",
+      "rule": "ROOM_GIVEN_BEFORE_PACKING.never_forced"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-4.md",
+      "rule": "ROOM_GIVEN_BEFORE_PACKING.own_number_moves"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-4.md",
+      "rule": "ROOM_GIVEN_BEFORE_PACKING.room_first"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-4.md",
+      "rule": "ROOM_GIVEN_BEFORE_PACKING.within_research"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
+      "rule": "ROOM_GIVEN_BEFORE_PACKING.room_asked"
+    }
+  ]
+}

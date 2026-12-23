@@ -20,6 +20,8 @@ when the thing judged is new or changed, so that is when it is asked.
   - The message a commit will carry is read before the commit exists, so a hand-in can answer with its `Occasion:` line.
 - **`hand_drawn_exempt`: those maps are to be redrawn by the engine**, so a review of one is spent on a drawing about to go. The
   hand-drawn sheets, magistracies and shrines, stay as they are and keep their review.
+- **`map_handed_back_first`: the GM looking at a map sooner teaches more than a reviewer's extra pass over it.** The map is his to see at
+  once; the push is where a fault would spread, so the verdict is waited for there and not before. No tool holds a session to it.
 - **`undeclared_refused`: silence is the case to stop**, such as a tannery moved from the town to the waterside with nobody asked to
   look.
   - The line must be the started task's own, so that a landed feature's old lines never pass new code.
