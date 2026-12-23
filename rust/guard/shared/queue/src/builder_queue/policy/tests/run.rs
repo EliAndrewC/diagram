@@ -1,8 +1,6 @@
-// 477 T344, red first: the GM (2026-12-10) asked for the pool to be handed a set of tasks to schedule "without just turning back on
-// and scheduling every open task"; until this only deny-lists existed (`make pool-pause`, `make pool-hold`). Under `make pool-run
-// TASKS=` the ranking offers only the listed tasks, in the order given, put forward whatever their feature's form; every other piece
-// of work is passed over said as off the list; a listed task's own repair stays; and once every listed task is ticked or handed in
-// the run is done, said by its line.
+// Under `make pool-run TASKS=` the ranking offers only the listed tasks, in the order given, put forward whatever their feature's
+// form; every other piece of work is passed over said as off the list. A lane repair stays offered; and once every listed task is
+// ticked or handed in the run is done, said by its line.
 
 use super::*;
 use crate::builder_queue::policy;
@@ -36,8 +34,8 @@ fn only_the_run_list_s_tasks_are_offered_in_the_gm_s_order() {
     let r = ranked(&clone, "");
     assert!(r.run.is_none());
     assert!(names(&r.work).iter().all(|n| n != "461 T81"));
-    // the run: 461 T81 first though its feature is not put forward, then 462's queue entry T533 (the owed repair r1 answered: a lane
-    // repair is never off the list, 477 T493's test below)
+    // the run: 461 T81 first though its feature is not put forward, then 462's queue entry T533 (the owed repair r1 is answered
+    // first, since a lane repair is offered whatever the list)
     answered(&clone);
     run(&clone, "461 T81 462 T533");
     let r = ranked(&clone, "");
@@ -59,7 +57,7 @@ fn a_listed_task_s_own_repair_stays_offered_first() {
     let (_dir, clone) = world("run-repair", "");
     run(&clone, "461 T81 462 T301");
     let r = ranked(&clone, "");
-    // r1 repairs 462 T301, a listed task: an owed repair first, as ever, then the list's order
+    // r1 repairs 462 T301, a listed task: an owed repair first, then the list's order
     assert_eq!(names(&r.work), ["462 T301", "461 T81", "462 T301"]);
     assert!(matches!(r.work[0].work.source, Source::Repair(_)));
     // a repair listed by its id is offered too
@@ -67,10 +65,9 @@ fn a_listed_task_s_own_repair_stays_offered_first() {
     assert_eq!(names(&ranked(&clone, "").work), ["462 T301", "461 T81"]);
 }
 
-// 477 T493, red first: on 2026-12-13 the lane's fix-up r499 (batch lane-447, its tasks on no run list) was passed over as off the
-// list from 14:56Z, so the runner's walk never named it and the count's pass (470 T66) did not read it as owed - refused at
-// 15:35:15Z with 3 of 3 trees held by run-list picks, `origin/main` still for 4 h. A lane repair owed is the lane's own work,
-// never the run list's to confine: offered first, as an owed repair is with no run.
+// A lane repair owed is the lane's own work, never the run list's to confine: offered first, as an owed repair is with no run.
+// Passed over as off the list, it would get no builder from the runner's walk and no pass at the builder count, and the lane would
+// stand still behind it.
 // Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn an_owed_lane_repair_off_the_list_is_offered_first() {
@@ -104,7 +101,7 @@ fn a_brief_off_the_list_or_out_of_its_order_departs_from_the_pick() {
 #[test]
 fn the_run_is_done_once_every_listed_task_is_ticked_or_handed_in() {
     let (_dir, clone) = world("run-done", "");
-    // the owed repair r1 answered: a lane repair is offered whatever the list (477 T493)
+    // the owed repair r1 answered: a lane repair is offered whatever the list
     answered(&clone);
     // T09 is ticked; T83 is handed in (its done ref); nothing of the run is left, and nothing else is offered
     run(&clone, "461 T09 T83");
@@ -153,8 +150,7 @@ fn a_follow_up_past_the_cap_is_held_and_the_run_goes_on() {
 
 use super::super::run as run_mod;
 
-// A plan review of 477 T344: `make pool-run` refuses a name with no open box, read as the ranking reads the boxes; a repair's id is
-// the lane's, always taken.
+// `make pool-run` refuses a name with no open box, read as the ranking reads the boxes; a repair's id is the lane's, always taken.
 // Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn a_listed_name_is_open_where_its_box_is() {
@@ -169,8 +165,8 @@ fn pool_run_open(clone: &Path, name: &str) -> bool {
     super::super::run::open(clone, name)
 }
 
-// 477 T424: `make pool-run`'s reading of a listed name's box - open, ticked or absent, a repair's id open - and a feature whose
-// directory the clone's tree lacks found on `staging`, where the ranking reads its tasks at `hand-in-base` `staged`.
+// `make pool-run`'s reading of a listed name's box - open, ticked or absent, a repair's id open - and a feature whose directory the
+// clone's tree lacks found on `staging`, where the ranking reads its tasks at `hand-in-base` `staged`.
 // Asserts POOL_TREES_KEPT_BUSY.run_list.
 // Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
@@ -181,7 +177,7 @@ fn a_listed_name_s_box_is_read_open_ticked_or_absent_a_feature_staging_alone_hol
     assert_eq!(mark(&clone, "461 T09"), Mark::Ticked);
     assert_eq!(mark(&clone, "461 T999"), Mark::Absent);
     assert_eq!(mark(&clone, "r1"), Mark::Open);
-    // 477 T436: `make prioritize` reads a feature's open boxes where mark reads a box
+    // `make prioritize` reads a feature's open boxes where mark reads a box
     let (open, _queue) = run_mod::feature(&clone, "461").unwrap();
     assert!(open.iter().any(|(id, _)| id == "T81"), "{open:?}");
     assert!(!open.iter().any(|(id, _)| id == "T09"));
@@ -218,8 +214,8 @@ fn a_listed_name_s_box_is_read_open_ticked_or_absent_a_feature_staging_alone_hol
     assert!(run_mod::open(&clone, "9002 T01"));
 }
 
-// 477 T424: a listed name with no box read yet - a follow-up joined from its builder's tree, a task a builder holds - is left,
-// so the run never reads done while it waits; a ticked one is not.
+// A listed name with no box read yet - a follow-up joined from its builder's tree, a task a builder holds - is left, so the run
+// never reads done while it waits; a ticked one is not.
 // Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn a_listed_name_with_no_box_read_yet_is_left_a_ticked_one_is_not() {
@@ -234,10 +230,9 @@ fn a_listed_name_with_no_box_read_yet_is_left_a_ticked_one_is_not() {
     assert_eq!(s.left, ["9999 T01"]);
 }
 
-// 477 T419, red first: at `run-dispatch=runner`, while the lane's runner lives, the session's offers pass over the run list's
-// picks the runner briefs itself within its poll - its lane repairs too since 477 T482, said `<name> (repair <id>)` - never a
-// piece that runner gave back (`run-refused` under this list); with the knob at `session`, or no runner living, every piece is
-// kept as before.
+// At `run-dispatch=runner`, while the lane's runner lives, the session's offers pass over the run list's picks the runner briefs
+// itself within its poll - its lane repairs too, said `<name> (repair <id>)` - never a piece that runner gave back (`run-refused`
+// under this list); with the knob at `session`, or no runner living, every piece is kept.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn the_run_list_s_picks_the_runner_takes_are_passed_over_while_it_lives() {
@@ -259,7 +254,7 @@ fn the_run_list_s_picks_the_runner_takes_are_passed_over_while_it_lives() {
         l7r_base::tool::flock_within(&lane.join(l7r_lane::lane_wake::RUNNER_LOCK), 1.0).unwrap();
     let held = held.unwrap();
     assert_eq!(asked(), (all.clone(), Vec::new()));
-    // runner, the runner living: the two listed tasks and the run's repair passed over (477 T482: the repair is the runner's too)
+    // runner, the runner living: the two listed tasks and the run's repair passed over
     let by = l7r_lane::tiers::By {
         why: "477 T419's test",
         who: "test",
@@ -289,7 +284,7 @@ fn the_run_list_s_picks_the_runner_takes_are_passed_over_while_it_lives() {
     assert!(l7r_base::tool::flock(&held, "-u"));
     drop(held);
     assert_eq!(asked(), (all.clone(), Vec::new()));
-    // 486 T23: a supervisor restarting the runner (its lock held, the runner's free): the runner's picks passed over as before
+    // a supervisor restarting the runner (its lock held, the runner's free): the runner's picks passed over still
     let sup = l7r_base::tool::flock_within(&lane.join("supervise-lane.lock"), 1.0).unwrap();
     let sup = sup.unwrap();
     let (kept, passed) = asked();
@@ -313,9 +308,9 @@ fn names_of(r: &[&Ranked]) -> Vec<String> {
     r.iter().map(|r| r.work.name()).collect()
 }
 
-// 477 T419: the session's walk (the pool-idle Stop's, `make lane-wait`'s offer, the watchdog's) passes the runner's picks over -
-// quiet with a tree free where the run list is all the runner's - while the runner's own walk names the list's first; and `make
-// builder-next` says each one passed over.
+// The session's walk (the pool-idle Stop's, `make lane-wait`'s offer, the watchdog's) passes the runner's picks over - quiet with a
+// tree free where the run list is all the runner's - while the runner's own walk names the list's first; and `make builder-next`
+// says each one passed over.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn the_session_s_walk_passes_the_runner_s_picks_over_and_the_runner_s_walk_names_them() {
@@ -366,9 +361,8 @@ fn the_session_s_walk_passes_the_runner_s_picks_over_and_the_runner_s_walk_names
     drop(held);
 }
 
-// GUARD_EDIT_OK: feature 477 T436 - merge with T419's tests, both kept
-// 477 T436: with no run standing, a priority set by `make prioritize` ranks first after an owed repair, the rest in the policy's
-// order behind it, nothing passed over; cleared, the policy's order again.
+// With no run standing, a priority set by `make prioritize` ranks first after an owed repair, the rest in the policy's order behind
+// it, nothing passed over; cleared, the policy's order again.
 #[test]
 fn a_priority_with_no_run_standing_ranks_first_after_an_owed_repair() {
     let (_dir, clone) = world("run-priority", "");
@@ -397,11 +391,9 @@ fn a_priority_with_no_run_standing_ranks_first_after_an_owed_repair() {
     assert!(pool_run::standing_priority(&common).is_empty());
 }
 
-// 477 T496, red first: a lane repair the session's offers pass over as the runner's (`make builder-next`'s `passed over: ... - the
-// lane's runner takes it`) is named by the runner's own walk at a full builder count too - the handout's own rule lets an owed
-// repair past the count (`handout::own`), and the runner's walk asks it of each pick as `make builder-next` does, never going
-// quiet at the count before asking. WHY: on 2026-12-13 16:21Z-16:51Z lane-447's repairs r500-r503 were said the runner's while
-// its walk stood quiet - the count 2, run builders in b2 and b3, b1 and b4 free - until the session briefed them by hand.
+// A lane repair the session's offers pass over as the runner's is named by the runner's own walk at a full builder count too: the
+// handout's own rule lets an owed repair past the count (`handout::own`), and the runner's walk asks it of each pick. Going quiet
+// at the count before asking, it would leave the repair to nobody, since the session was told it is the runner's.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_repair_the_session_passes_to_the_runner_is_named_by_the_runner_s_walk_at_a_full_count() {
@@ -453,9 +445,9 @@ fn a_repair_the_session_passes_to_the_runner_is_named_by_the_runner_s_walk_at_a_
     drop(held);
 }
 
-// 495 T15, red first: at a full builder count, a tree free, the session's walk names the owed lane repair `make builder-tree` serves
-// past it - alone, no ordinary pick after it - and is quiet with that repair passed over. It went quiet at the count unasked,
-// so the watchdog woke no session for a repair `make builder-next` named.
+// At a full builder count, a tree free, the session's walk names the owed lane repair `make builder-tree` serves past it - alone,
+// no ordinary pick after it - and is quiet with that repair passed over. Quiet at the count unasked, the watchdog would wake no
+// session for a repair `make builder-next` names.
 // Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]
 fn an_owed_repair_is_named_by_the_session_s_walk_at_a_full_count() {
@@ -493,10 +485,10 @@ fn an_owed_repair_is_named_by_the_session_s_walk_at_a_full_count() {
     l7r_base::env::unset("L7R_BUILDERS_LIGHT");
 }
 
-// 477 T594: a listed task built and ticked inside another task's hand-in (`make builder-done ALSO=`, 485 T94's c0d2e7a01d ticking
-// 485 T92) is never offered, whatever the tree's own tasks.md still says: at `hand-in-base` `staged` its box is read as `staging`
-// holds it - archived there - and its done ref passes it over while it stands and after the carry deletes it; a listed task
-// whose done ref stands, its box still open on `staging`, is passed over too.
+// A listed task built and ticked inside another task's hand-in (`make builder-done ALSO=`) is never offered, whatever the tree's
+// own tasks.md still says: at `hand-in-base` `staged` its box is read as `staging` holds it - archived there - and its done ref
+// passes it over while it stands and after the carry deletes it; a listed task whose done ref stands, its box still open on
+// `staging`, is passed over too.
 // Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn a_listed_task_ticked_on_staging_or_kept_by_its_done_ref_is_never_offered() {
@@ -544,10 +536,8 @@ fn a_listed_task_ticked_on_staging_or_kept_by_its_done_ref_is_never_offered() {
     assert_eq!(r.run.unwrap().left, ["462 T533"]);
 }
 
-// 477 T640, red first: `make queue` took 37-46 s and `make builder-next` 76 s (2026-12-16); a git shim on PATH counted 2,969 `git
-// show` and 460 `git cat-file --batch` starts in one `make queue` (2026-12-17), each listed name of the run list the ranking did
-// not read open asking `mark`, which read its feature's tasks part by part and its archive afresh - 477's 23 parts 107 times. A
-// listed name is read from the ranking's own reads: the git starts a ranking makes do not grow with the run list's ticked names.
+// A listed name is read from the ranking's own reads: the git starts a ranking makes do not grow with the run list's ticked names.
+// Each name asking git for its feature's tasks afresh would start thousands of git processes in one `make queue`.
 // Asserts POOL_TREES_KEPT_BUSY.run_list.
 // Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
@@ -592,9 +582,8 @@ fn a_run_list_s_ticked_names_start_no_git_of_their_own() {
     assert_eq!(twelve, two);
 }
 
-// 494 T67, red first: on 2026-12-19 07:16Z to 07:30Z the runner filled five trees from places 2, 5, 6 and 53 on while place 1 of the
-// run list, 494 T62, stood unoffered and no reader said so or why. Each listed task above the pick that the ranking does not offer
-// is named by its place, with the reason that holds it.
+// Each listed task above the pick that the ranking does not offer is named by its place, with the reason that holds it, so that the
+// list's head cannot stand unoffered with nobody told.
 // Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn each_listed_task_passed_over_above_the_pick_is_named_with_its_reason() {
@@ -655,7 +644,7 @@ fn each_listed_task_passed_over_above_the_pick_is_named_with_its_reason() {
     assert_eq!(said, [format!("1. 462 T2: {}", run_mod::UNSAID)]);
 }
 
-// 494 T67: an owed repair is ranked ahead of the list, so it marks no place: the list's first offered task does.
+// An owed repair is ranked ahead of the list, so it marks no place: the list's first offered task does.
 // Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn an_owed_repair_as_the_pick_cuts_the_list_at_its_first_offered_task() {
@@ -668,10 +657,9 @@ fn an_owed_repair_as_the_pick_cuts_the_list_at_its_first_offered_task() {
     assert_eq!(named, [(1, "462 T99")]);
 }
 
-// 499 T41: a task `make prioritize` puts first with no run standing and no queue line still waits on the `(waits: <task> lands)`
-// clause ending its line while that task's box is open: the priority reorders the offers, never one a wait held back. Found
-// 2026-12-20: `make builder-next` offered 499 T37, its line ending `(waits: T32 lands)`, while 499 T32's builder still ran - the
-// clause, not after the tags, was read as prose (`l7r_records::features::waits`).
+// A task `make prioritize` puts first with no run standing and no queue line still waits on the `(waits: <task> lands)` clause
+// ending its line while that task's box is open: the priority reorders the offers, never one a wait held back. A clause at the
+// line's end is read as one after the tags is (`l7r_records::features::waits`).
 // Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 #[test]
 fn a_prioritized_task_with_no_queue_line_still_waits_on_its_line() {
@@ -708,9 +696,8 @@ fn a_prioritized_task_with_no_queue_line_still_waits_on_its_line() {
     assert!(p.why.starts_with("place 2 of the priority"), "{}", p.why);
 }
 
-// 501 T62: with no run standing nothing said why a prioritized task was left out - `make builder-next` named the reasons only where
-// it had no pick at all, so 501 T49 stood at the priority's head for three hours of 2026-12-21, its absence unsaid. Each one left
-// out is named by its place, wherever the pick stands; a ticked one is not; one whose feature is not put forward is offered.
+// With no run standing, each prioritized task left out is named by its place, wherever the pick stands, so that its absence does
+// not go unsaid; a ticked one is not; one whose feature is not put forward is offered.
 // Asserts POOL_TREES_KEPT_BUSY.next_named.
 #[test]
 fn every_prioritized_task_left_out_is_named_with_its_reason() {

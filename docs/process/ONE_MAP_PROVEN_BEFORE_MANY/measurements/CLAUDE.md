@@ -1,0 +1,2 @@
+- The tiers with a reference map of their own, counted by the search in a run's commands.txt.
+- The bound: that a reference exists does not show that it was run first.

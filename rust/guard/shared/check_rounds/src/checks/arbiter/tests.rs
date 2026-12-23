@@ -47,15 +47,15 @@ fn the_feature_is_read_in_its_order() {
         asked_feature(&d, "round:x|spec:414-a#1@3"),
         Some(d.join("specs/414-a"))
     );
-    // a spec review's round names its feature as the review-round guard writes it (451 T179: its ruling is filed there, so read there)
+    // a spec review's round names its feature as the review-round guard writes it: its ruling is filed there, so read there
     assert_eq!(
         asked_feature(&d, "round:spec-fidelity|414-a#1@6"),
         Some(d.join("specs/414-a"))
     );
     assert_eq!(asked_feature(&d, "ask:415-x"), None);
     assert_eq!(asked_feature(&d, "ask:9x"), None);
-    // 468 T50: a subject naming its feature behind a word - the lane's `lane-<feature>-<task>`, the session's `spec-463-T028` - names
-    // it too; a lane batch's own number (`lane-24-fixup`, `lane-130-end`) is no feature: only a task after it makes one
+    // a subject naming its feature behind a word - the lane's `lane-<feature>-<task>`, the session's `spec-463-T028` - names it too; a lane
+    // batch's own number (`lane-24-fixup`, `lane-130-end`) is no feature: only a task after it makes one
     assert_eq!(
         asked_feature(&d, "ask:lane-414-T043"),
         Some(d.join("specs/414-a"))
@@ -67,7 +67,7 @@ fn the_feature_is_read_in_its_order() {
     assert_eq!(asked_feature(&d, "ask:lane-414-end"), None);
     assert_eq!(asked_feature(&d, "ask:lane-414-t25"), None);
     assert_eq!(asked_feature(&d, "ask:lane-124-fixup"), None);
-    // tier review lane-84 f132: any number of words before it, as `ask:glyph-occasions-emit-449-T351` was asked
+    // any number of words may stand before it
     for subject in [
         "ask:lane-done-414-T1",
         "ask:glyph-occasions-emit-414-T351",
@@ -77,8 +77,8 @@ fn the_feature_is_read_in_its_order() {
         assert_eq!(got, want, "{subject}");
     }
     assert_eq!(asked_feature(&d, "ask:lane-24-414-fixup"), None);
-    // 477 T36: a lane batch's own ask (`ask:lane-254-closing`) is the lane's record, its feature's directory where the tree has
-    // one, never the active feature's (lane-254's ruling went into 479's file after `make claim` pointed the tree at 479)
+    // a lane batch's own ask (`ask:lane-254-closing`) is the lane's record, its feature's directory where the tree has one, never the
+    // active feature's
     std::fs::create_dir_all(d.join(format!("specs/{LANE_FEATURE}-lane"))).unwrap();
     let lane = Some(d.join(format!("specs/{LANE_FEATURE}-lane")));
     for subject in [
@@ -128,8 +128,8 @@ fn the_feature_is_read_in_its_order() {
 
 #[test]
 fn the_feature_pointers_are_the_test_threads_own() {
-    // feature 451 T32: `feature_dir` reads its two pointers through `l7r_base::env`, the test thread's own map - so a session's
-    // exported `L7R_FEATURE_DIRECTORY` (a page session's) never reaches a test, and a test that names one sees exactly it
+    // `feature_dir` reads its two pointers through `l7r_base::env`, the test thread's own map, so a session's exported
+    // `L7R_FEATURE_DIRECTORY` (a page session's) never reaches a test, and a test that names one sees exactly it
     use l7r_base::env::{set, unset};
     let d = clone_at("feature-env");
     std::fs::create_dir_all(d.join("specs/414-a")).unwrap();
@@ -179,8 +179,8 @@ fn rulings_and_owed_triggers_read_back() {
     assert_eq!(closed(&d, "round:c|q:9@", None), "");
     assert_eq!(lapsed(&d, "round:c|q:2@", Some("other")), 1);
     assert_eq!(lapsed(&d, "round:c|q:2@", None), 0);
-    // 451 T240: a plan round's rulings are read from the feature its prefix names, where `make arbiter-ruled` files them, not the
-    // active feature's (the clone's pointer names 999-x)
+    // a plan round's rulings are read from the feature its prefix names, where `make arbiter-ruled` files them, not the active feature's
+    // (the clone's pointer names 999-x)
     std::fs::create_dir_all(d.join("specs/386-y")).unwrap();
     std::fs::write(
         d.join("specs/386-y/arbiter.jsonl"),
@@ -217,7 +217,7 @@ fn a_held_gate_and_a_batch_are_told_apart() {
             "round:e|q:5@3 (feature 000-other)"
         ]
     );
-    // a record check's round follows its unit (451 T227): another feature's holds that unit's dispatch and joins the batch
+    // a record check's round follows its unit: another feature's holds that unit's dispatch and joins the batch
     owe(
         &d,
         &json!({"round:record-format|q:7@3": {"kind": "round", "unit": "record-format|q:7", "feature": "000-other"}}),
@@ -416,8 +416,8 @@ fn a_trigger_is_recorded_once_under_its_lock() {
     assert!(!owed(&d).contains_key("cascade@1"));
     pop_owed(&common_dir(&d), "missing").unwrap();
     assert!(pop_owed(Path::new("/proc/nonexistent/x"), "a").is_err());
-    // RED FIRST (451 T179): a trigger no feature resolves is refused at filing, never filed as feature "", which every feature's
-    // dispatches read as their own - the mirror's `reversal:...context_cap_hooks.rs` held every builder for days (observed 2026-11-23)
+    // a trigger no feature resolves is refused at filing, never filed as feature "", which every feature's dispatches would read as their
+    // own
     let orphan = clone_at("trip-orphan");
     std::fs::remove_file(orphan.join(".tooling/feature.json")).unwrap();
     assert!(!trip(&orphan, "x", "k", "", "d", &json!(0), ""));
@@ -458,7 +458,7 @@ fn a_trigger_is_recorded_once_under_its_lock() {
 
 #[test]
 fn a_reversal_holds_only_the_dispatches_of_the_session_and_builder_that_put_it_back() {
-    // 449 arbiter fix (451's rulings on reversal:<file>, 2026-11-22): a put-back by one builder refused every builder in the clone
+    // a put-back by one builder holds that builder alone, not every builder in the clone
     let d = clone_at("reversal-who");
     let b1 = Who {
         sid: "s1",
@@ -509,7 +509,7 @@ fn a_reversal_holds_only_the_dispatches_of_the_session_and_builder_that_put_it_b
         (Some("s1"), Some("b1"))
     );
     assert!(rows["reversal:/g"].get("by").is_none() && rows["reversal:/h"].get("sid").is_none());
-    // its own builder is held; the session's own put-back holds the session; an authorless row holds everyone, as before
+    // its own builder is held; the session's own put-back holds the session; an authorless row holds everyone
     assert_eq!(blocking_for(&d, "", b1), ["reversal:/f", "reversal:/h"]);
     assert_eq!(
         blocking_for(&d, "", Who { sid: "s1", by: "" }),
@@ -545,7 +545,7 @@ fn a_reversal_holds_only_the_dispatches_of_the_session_and_builder_that_put_it_b
     );
 }
 
-// 451 T170: a refusal's list of triggers reached a session at 1,358 characters; past the first few it names the file holding them all.
+// A refusal's list of triggers past the first few names the file holding them all.
 // Asserts GUARD_MESSAGE_TERSE.list_capped.
 #[test]
 fn a_long_list_of_triggers_names_its_first_few_and_the_file_holding_them_all() {
@@ -570,9 +570,8 @@ fn a_long_list_of_triggers_names_its_first_few_and_the_file_holding_them_all() {
     assert!(super::refusal(&many, None).contains("f12.rs"));
 }
 
-// Tier review lane-84 f133: since 468 T50 every ruling is recorded in the coordinator's tree, so a worktree of it - a builder's
-// `b<N>`, the lane's check tree - reads its rulings there beside its own file (the ones recorded before), the home tree's row winning
-// a trigger both hold; the coordinator's tree reads its own once.
+// Rulings are recorded in the coordinator's tree, so a worktree of it - a builder's `b<N>`, the lane's check tree - reads them there beside
+// its own file, the home tree's row winning a trigger both hold; the coordinator's tree reads its own once.
 #[test]
 fn a_worktree_reads_the_rulings_its_coordinator_holds() {
     let git = |at: &Path, args: &[&str]| {
@@ -636,8 +635,8 @@ fn a_worktree_reads_the_rulings_its_coordinator_holds() {
     assert_eq!(continues(&tree, "round:x|q:1@", 0), 3);
 }
 
-// The open tooling fixes (468 T163, moved here from the reviews crate): a line not JSON skipped, a trigger missing or null read
-// empty and a number read as its text, a later open row of the same trigger its fix, and a `done` or `declined` row closing it.
+// The open tooling fixes: a line not JSON is skipped, a trigger missing or null reads as empty and a number as its text, a later open row
+// of the same trigger is its fix, and a `done` or `declined` row closes it.
 #[test]
 fn open_fixes_read_each_trigger_s_last_open_fix_until_it_is_done() {
     let rows = [
@@ -663,8 +662,8 @@ fn open_fixes_read_each_trigger_s_last_open_fix_until_it_is_done() {
     );
 }
 
-// 477 T278: a builder's sweep takes its own reversal rows alone - not another builder's, not the session's own (no `by`), not an
-// authorless row, not another kind; a call with no builder sweeps nothing.
+// A builder's sweep takes its own reversal rows alone - not another builder's, not the session's own (no `by`), not an authorless row, not
+// another kind; a call with no builder sweeps nothing.
 #[test]
 fn a_builder_s_sweep_takes_its_own_reversals_alone() {
     let d = clone_at("reversal-sweep");
@@ -700,8 +699,8 @@ fn a_builder_s_sweep_takes_its_own_reversals_alone() {
     assert!(super::sweep_own(Path::new("/proc/nonexistent/x"), who("s", "b")).is_err());
 }
 
-// RED FIRST (477 T321): a trigger ruled in any tree is noted in the common directory, and no tree writes it owed again - in its own
-// feature alone, so another feature's trigger of the same name is still owed.
+// A trigger ruled in any tree is noted in the common directory, and no tree writes it owed again - in its own feature alone, so another
+// feature's trigger of the same name is still owed.
 #[test]
 fn a_trigger_ruled_in_any_tree_is_never_owed_again_in_its_feature() {
     let d = clone_at("t321-ruled");
@@ -736,8 +735,8 @@ fn a_trigger_ruled_in_any_tree_is_never_owed_again_in_its_feature() {
     assert!(owed(&held).is_empty());
 }
 
-// 489 T27 (plan D10 (b)): an ask or a plan round naming a task the map moved is read in the feature it moved to, its old directory
-// gone; one naming an unmoved task, or no task, in the feature it names.
+// An ask or a plan round naming a task that moved is read in the feature it moved to, its old directory gone; one naming an unmoved task,
+// or no task, in the feature it names.
 #[test]
 fn a_trigger_naming_a_moved_task_is_read_in_its_new_feature() {
     let root = l7r_base::tempdir::TempDir::new("arbiter-moved");
@@ -762,7 +761,7 @@ fn a_trigger_naming_a_moved_task_is_read_in_its_new_feature() {
     );
 }
 
-// 477 T643: the `ask:` triggers a line cites, once each, a closing `.` or `-` not their own.
+// The `ask:` triggers a line cites, once each, a closing `.` or `-` not their own.
 #[test]
 fn a_line_s_cited_triggers_are_read_once_each_in_order() {
     let line =
@@ -771,7 +770,7 @@ fn a_line_s_cited_triggers_are_read_once_each_in_order() {
     assert!(cited("no trigger").is_empty());
 }
 
-// 477 T312: a builder's reversal row goes once neither it nor its author's transcript was written in six hours.
+// A builder's reversal row goes once neither it nor its author's transcript was written in six hours.
 #[test]
 fn an_ended_builder_s_reversal_rows_are_swept_and_a_live_one_s_and_every_other_row_kept() {
     let d = clone_at("sweep-ended");
@@ -806,7 +805,7 @@ fn an_ended_builder_s_reversal_rows_are_swept_and_a_live_one_s_and_every_other_r
     assert!(super::sweep_ended(Path::new("/proc/nonexistent/x"), &projects, now).is_err());
 }
 
-// 494 T63: a plan review's trigger, a round's or an ask's, is judged in the builder's tree holding its task, and no other trigger is.
+// A plan review's trigger, a round's or an ask's, is judged in the builder's tree holding its task, and no other trigger is.
 #[test]
 fn a_plan_review_s_trigger_names_the_builder_s_tree_that_holds_its_task() {
     let root = clone_at("plan-tree");

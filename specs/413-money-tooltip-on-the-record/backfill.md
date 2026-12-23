@@ -37,6 +37,8 @@ money-candidates` reads every part.
 - `backfill/14-0383-to-0381.md`
 - `backfill/15-0441-to-0412.md`
 - `backfill/16-0447-to-0472.md`
+- `backfill/17-0447-to-0464.md`
+- `backfill/18-0458-to-0478.md`
 <!-- the backfill's parts end here: a line below it was added since the last split -->
 
 - 0413-what-did-dried-salted-and-fertilizer-fish-cost-and-how-far-did-it-go | * | feature 508: the opening account's round sums, the other cells of a table whose first cells are marked, quantities bought for a ryo, a sum restated from another question, and this project's arithmetic, each with its place and date in the sentence; the headline sums are marked
@@ -115,6 +117,8 @@ money-candidates` reads every part.
 - 0459-how-far-were-stone-and-other-heavy-goods-carried.notes | * | feature 512: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment; the prose marks the headline sums
 - 0478-how-did-a-creditor-collect-a-debt-in-china | * | feature 514: the code's classes of debt, given under no year, a day wage restated from 0250, and a foreigner's dollars at Canton in 1779, before any dollar era
 - 0478-how-did-a-creditor-collect-a-debt-in-china.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0512-what-did-timber-cost-near-the-forest-in-japan | * | feature 512: table cells and sums restated beside a marked figure, or this project's arithmetic; the headline prices and wages are marked
+- 0512-what-did-timber-cost-near-the-forest-in-japan.notes | * | feature 512: every amount is a source's own figure quoted in translation or read from its table, or this project's arithmetic in a session comment; the prose marks the headline figures
 - 0479-how-did-a-creditor-collect-a-debt-in-japan | * | feature 514: the classes and installments of a historian's table and terms of repayment, each spanning decades, and this project's arithmetic; the headline debt, demand and fine are marked
 - 0479-how-did-a-creditor-collect-a-debt-in-japan.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
 - 0480-what-happened-in-japan-when-a-debtor-could-not-pay | * | feature 514: sums of silver in kanme from novels and a merchant's book, dated only to within years, and shares of them

@@ -2,28 +2,25 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/guidance/engine/placement/part-1.md",
-      "citation": "<!-- PROCESS: CLEARANCE_JUDGED_BY_FOOTPRINT.gap_by_outline -->"
-    },
-    {
-      "file": "docs/guidance/engine/placement/part-1.md",
-      "citation": "<!-- PROCESS: CLEARANCE_JUDGED_BY_FOOTPRINT.one_outline -->"
-    },
-    {
-      "file": "docs/guidance/engine/placement/part-2.md",
-      "citation": "<!-- PROCESS: CLEARANCE_JUDGED_BY_FOOTPRINT.center_where_right -->"
-    },
-    {
-      "file": "docs/guidance/engine/placement/part-2.md",
-      "citation": "<!-- PROCESS: CLEARANCE_JUDGED_BY_FOOTPRINT.outline_recorded -->"
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: CLEARANCE_JUDGED_BY_FOOTPRINT.measure_named -->"
     }
   ],
   "named_by": [
-    "docs/guidance/engine/placement/part-1.md",
-    "docs/guidance/engine/placement/part-2.md",
-    "rust/mode_a/src/audit/checks.rs"
+    "docs/process/NEW_KIND_NAMES_ITS_KEEPOUTS/refs.json",
+    "docs/process/NEW_KIND_NAMES_ITS_KEEPOUTS/why.md",
+    "docs/process/map-work-checklist.md",
+    "l7r/diagram/CLAUDE.md",
+    "pool/hamlets/kashikawa/kashikawa.notes.md",
+    "rust/mode_a/src/audit/checks.rs",
+    "rust/phases/src/driver/check.rs",
+    "rust/phases/src/driver/check/tests.rs"
   ],
   "names": [
+    {
+      "file": "docs/process/CLEARANCE_JUDGED_BY_FOOTPRINT/CLAUDE.md",
+      "name": "docs/process/map-work-checklist.md"
+    },
     {
       "file": "docs/process/CLEARANCE_JUDGED_BY_FOOTPRINT/history.md",
       "name": "specs/503-top-level-tidy/rulings-2026-07-26.md"
@@ -37,8 +34,24 @@
       "name": "503 T43"
     },
     {
+      "file": "docs/process/CLEARANCE_JUDGED_BY_FOOTPRINT/history.md",
+      "name": "503 T44"
+    },
+    {
+      "file": "docs/process/CLEARANCE_JUDGED_BY_FOOTPRINT/ident.json",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
       "file": "docs/process/CLEARANCE_JUDGED_BY_FOOTPRINT/ident.json",
       "name": "rust/mode_a/src/audit/checks.rs"
+    },
+    {
+      "file": "docs/process/CLEARANCE_JUDGED_BY_FOOTPRINT/ident.json",
+      "name": "rust/phases/src/driver/check.rs"
+    },
+    {
+      "file": "docs/process/CLEARANCE_JUDGED_BY_FOOTPRINT/ident.json",
+      "name": "rust/phases/src/driver/check/tests.rs"
     },
     {
       "file": "docs/process/CLEARANCE_JUDGED_BY_FOOTPRINT/measurements/results/2026-12-23T17-31-51Z/commands.txt",
@@ -47,27 +60,27 @@
     {
       "file": "docs/process/CLEARANCE_JUDGED_BY_FOOTPRINT/measurements/results/2026-12-23T17-31-51Z/commands.txt",
       "name": "rust/mode_a/src/audit/checks/walls.rs"
+    },
+    {
+      "file": "docs/process/CLEARANCE_JUDGED_BY_FOOTPRINT/measurements/results/2026-12-23T18-22-17Z/commands.txt",
+      "name": "rust/phases/src"
     }
   ],
   "rules": [
     {
-      "file": "docs/guidance/engine/placement/part-1.md",
-      "rule": "CLEARANCE_JUDGED_BY_FOOTPRINT.gap_by_outline"
-    },
-    {
-      "file": "docs/guidance/engine/placement/part-1.md",
-      "rule": "CLEARANCE_JUDGED_BY_FOOTPRINT.one_outline"
-    },
-    {
-      "file": "docs/guidance/engine/placement/part-2.md",
-      "rule": "CLEARANCE_JUDGED_BY_FOOTPRINT.center_where_right"
-    },
-    {
-      "file": "docs/guidance/engine/placement/part-2.md",
-      "rule": "CLEARANCE_JUDGED_BY_FOOTPRINT.outline_recorded"
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "CLEARANCE_JUDGED_BY_FOOTPRINT.measure_named"
     },
     {
       "file": "rust/mode_a/src/audit/checks.rs",
+      "rule": "CLEARANCE_JUDGED_BY_FOOTPRINT.gap_by_outline"
+    },
+    {
+      "file": "rust/phases/src/driver/check.rs",
+      "rule": "CLEARANCE_JUDGED_BY_FOOTPRINT.gap_by_outline"
+    },
+    {
+      "file": "rust/phases/src/driver/check/tests.rs",
       "rule": "CLEARANCE_JUDGED_BY_FOOTPRINT.gap_by_outline"
     }
   ]

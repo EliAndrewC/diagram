@@ -180,8 +180,7 @@ fn a_prompt_after_noise_and_two_transcripts_of_one_agent() {
     ));
 }
 
-// 485 T121 (e): a close-out's process-drift dispatch is a check whose pass owes its ledger row, as impl-drift's does - T66's
-// close-out wrote 3 rows for its 10 dispatches, process-drift's among those the log never kept
+// A close-out's process-drift dispatch is a check whose pass owes its ledger row, as impl-drift's does.
 #[test]
 fn a_returned_process_drift_logs_its_pass() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.return_logged.
@@ -194,9 +193,9 @@ fn a_returned_process_drift_logs_its_pass() {
     assert!(logged.contains("\"check\": \"process-drift\""), "{logged}");
 }
 
-// 485 T147: a close-out stage run as general-purpose under 485 T145's fallback is the check it stands in for - its pass logged
-// under that type and the close-out's own line, so make ledger-owed SUBJECT= takes it; a stand-in for a type that is no check
-// (the runner, verdict-apply), and a general-purpose agent with no such opening, logs nothing
+// A close-out stage run as general-purpose, its own type missing, is the check it stands in for: its pass is logged under that type and the
+// close-out's own line, so `make ledger-owed SUBJECT=` takes it. A stand-in for a type that is no check (the runner, verdict-apply), and a
+// general-purpose agent with no such opening, log nothing.
 #[test]
 fn a_general_purpose_stand_in_for_a_check_logs_the_check_under_its_close_out_line() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.return_logged.
@@ -240,9 +239,9 @@ fn a_general_purpose_stand_in_for_a_check_logs_the_check_under_its_close_out_lin
     assert_eq!(row["check"], json!("quote-check"));
 }
 
-// 495 T51: a close-out stage a workflow started has its task behind the harness's frame line (trial 7, 2026-12-19: every pass logged
-// under that line, so SUBJECT="CLOSE-OUT ..." took none); its pass is logged under the task's own first line, a stand-in's under the
-// line after its opening, and a relay of the user's request before it passed over. A prompt with no frame stays as it was.
+// A close-out stage that a workflow started has its task behind the harness's frame line, which is the same for every stage. Its pass is
+// logged under the task's own first line, a stand-in's under the line after its opening, and a relay of the user's request before it is
+// passed over. A prompt with no frame stays as it is.
 #[test]
 fn a_workflow_agent_is_logged_under_its_task_past_the_harness_frame() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.return_logged.

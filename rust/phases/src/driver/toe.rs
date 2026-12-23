@@ -1,5 +1,5 @@
-// What the seat is handed that the deleted Python derived (feature 444 T42; `t42-brief.md` section 3, stage 4a): the wet toe
-// below the fields (`toe_band`), and a ring grown outward by the lane's width (`wet_grown_by_the_lane`).
+// What the seat is handed that no stage has laid out: the wet toe below the fields ([`toe_band`]), and a wet ring grown outward
+// by the lane's width ([`grow`]).
 //
 // Research:
 //     toe band edge - research/questions/0057-marshes-and-wetlands-shitchi.drawing.html: 90 ft above the local lowest field between the fields' lower corners, smoothed over three stations
@@ -24,12 +24,13 @@ pub const PAD: f64 = 90.0;
 //     its bleed - CONVENTION: 120 ft past the canvas edge, sizes on the sheet, not in the world
 const BLEED: f64 = 120.0;
 
-// The reed-marsh toe: the wet band below the fields, laid across the fall, its inner edge `PAD` above the local lowest field
-// point at each cross-slope station (smoothed over three), across the fields' foot from one lower corner to the other plus `PAD`
-// each side, its edge past a corner at that corner's own level, its ends flaring downhill and off the canvas - the deleted
-// `toe_band`, read from the fields' rings. `foot`, the fields' two lower corners (a comb's fan), stops it there: before 449 T432
-// each station past a corner of a fan narrowing downhill found its lowest field up the side, and the band climbed the whole
-// side. With none (a polder's ring) the band spans the rings and reads each station's lowest point, as before.
+// The reed-marsh toe: the wet band below the fields, laid across the fall. Its inner edge stands `PAD` above the lowest field
+// point near each cross-slope station, smoothed over three stations, and its ends flare downhill and off the canvas. It spans the
+// fields' foot from one lower corner to the other, and `PAD` past each.
+//
+// `foot` is the fields' two lower corners (a comb's fan). Past a corner the edge stays at that corner's level: on a fan that
+// narrows downhill the lowest field there is up its side, and a band that followed it would climb the whole side. With no `foot`
+// (a polder's ring) the band spans the rings, and every station reads its lowest point.
 //
 // Research:
 //     toe band edge - research/questions/0057-marshes-and-wetlands-shitchi.drawing.html: the inner edge `PAD` above the local lowest field within a pad each way, smoothed over three stations, between the fields' lower corners - where the foot runs slantwise across the fall the edge follows it
@@ -92,8 +93,8 @@ pub(crate) fn toe_band(
     by_u.sort_by(|a, b| a.0.total_cmp(&b.0));
     let m = by_u.len() as u64;
     let log_m = u64::from(u64::BITS - m.leading_zeros());
-    // THE TOE'S COUNTED WORK (feature 443's unit, the deleted `toe_band`'s keys): each field point projected three ways and the
-    // sort, then at each station two binary searches and the points in its window, and the edge's three-station smoothing
+    // the counted work: each field point projected three ways and the sort, then at each station two binary searches, the points
+    // in its window and the smoothing over three stations
     tally(counts, "pt_test@toe_band", 3 * m + 3 * n as u64);
     tally(
         counts,
@@ -177,8 +178,8 @@ fn span(pts: &[Pt], foot: Option<[Pt; 2]>, (dx, dy): Pt) -> (Corners, f64, f64) 
     (corners_uv, u_lo - PAD, u_hi + PAD)
 }
 
-// `ring` grown outward by `d` (ft): each vertex moved along the mean of its two edges' outward normals - the deleted
-// `ring_offset`'s round-joined offset, kept to a vertex a corner.
+// `ring` grown outward by `by` feet: each vertex is moved that far along the mean of its two edges' outward normals, so a corner
+// stays one vertex.
 //
 // Research:
 //     the ring's offset - NONE: geometry, the ring grown by the width its caller hands it (the lane's 8 ft is `driver::LANE_FT`'s claim)
@@ -191,7 +192,7 @@ pub(crate) fn grow(ring: &[Pt], by: f64, counts: &mut HashMap<String, u64>) -> V
     let twice_area: f64 = (0..len)
         .map(|i| ring[i].0 * ring[(i + 1) % len].1 - ring[(i + 1) % len].0 * ring[i].1)
         .sum();
-    // each corner's two edge normals read and its offset written, and the winding's pass (the deleted `exit_walls`' key)
+    // each corner's two edge normals read and its offset written, and the walk that finds which way the ring winds
     tally(counts, "write@exit_walls", 4 * len as u64);
     let side = if twice_area > 0.0 { 1.0 } else { -1.0 };
     let normal = |from: Pt, to: Pt| {
@@ -232,9 +233,9 @@ mod tests {
         assert!(toe_band(&[], None, 90.0, (10.0, 10.0), &mut HashMap::new()).is_empty());
     }
 
-    // THE WET GROUND STOPS AT THE FIELDS' LOWER CORNERS (449 T432): a fan whose head is wider than its foot, falling south;
-    // before T432 each station past a lower corner found its lowest field up the narrowing side, so the band's inner edge
-    // climbed both sides to the head (0057.drawing's DEVIATION `toe-on-tapering-flank`).
+    // A fan whose head is wider than its foot, falling south: the wet ground stops at the fields' lower corners. A band that read
+    // the lowest field past them would climb both narrowing sides to the head (the item `toe-on-tapering-flank` of research
+    // question 0057's drawing page).
     #[test]
     fn the_toe_stops_at_a_narrowing_fans_lower_corners() {
         let fan: Vec<(f64, f64)> = vec![(300.0, 0.0), (700.0, 0.0), (560.0, 800.0), (440.0, 800.0)];
@@ -246,19 +247,19 @@ mod tests {
             (2000.0, 2000.0),
             &mut HashMap::new(),
         );
-        // no point of the band above the corners' level, nor across the slope past a corner and its 90 ft shoulder before it
-        // flares downhill
+        // no point of the band above the corners' level, nor, over the first stretch downhill, farther across the slope past a
+        // corner than its 90 ft shoulder and the whole of its flare
         assert!(toe.iter().all(|p| p.1 >= 800.0 - PAD - 1e-6), "{toe:?}");
         let inner: Vec<_> = toe.iter().filter(|p| p.1 < 1000.0).collect();
         let (lo, hi) = (440.0 - 2.5 * PAD, 560.0 + 2.5 * PAD);
         let strays: Vec<_> = inner.iter().filter(|p| p.0 < lo || p.0 > hi).collect();
         assert_eq!(strays, Vec::<&&(f64, f64)>::new());
-        // a polder's ring hands no corners: its band as before, across the ring's whole span
+        // a polder's ring hands no corners: its band spans the whole ring and reads the lowest field up the narrowing sides
         let open = toe_band(&[&fan], None, 90.0, (2000.0, 2000.0), &mut HashMap::new());
         assert!(open.iter().any(|p| p.1 < 400.0));
     }
 
-    // ...BUT ALONG A SLANTED FOOT THE EDGE STILL FOLLOWS THE FIELDS POINT BY POINT (0057.drawing, the GM on Inashiro 2026-08-26).
+    // Between the corners the edge follows the fields point by point, so along a slanted foot it slants with it.
     #[test]
     fn between_the_corners_the_edge_follows_a_slanted_foot() {
         let fan: Vec<(f64, f64)> =

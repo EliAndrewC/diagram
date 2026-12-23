@@ -1,5 +1,5 @@
-// 494 T58: r635's `make builder-checks` stood 720, 180 and 900 s in single waits for a wide slot, the critical slot kept from every
-// builder. A builder whose held repair promotion waits for is told apart from an ordinary one and from an integrate repair's.
+// A builder whose held repair the promotion waits for is told apart from an ordinary builder, and from one with an `integrate` repair that
+// holds nothing up.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -145,7 +145,7 @@ fn the_repair_of_a_red_snapshot_is_awaited_until_develop_moves() {
     let moved = json!({"utc": SINCE, "event": "moved", "id": "check-2900"});
     for why in ["main", "hand-ins", "revert", "on-top"] {
         filed(&w, "r570", "integrate", why);
-        // no red snapshot names it: a landing batch's repair, which holds no promotion (r631)
+        // no red snapshot names it: a landing batch's repair, which holds no promotion
         lane(&[]);
         assert!(!is(), "{why}");
         lane(&[owed("check-red")]);
@@ -159,7 +159,7 @@ fn the_repair_of_a_red_snapshot_is_awaited_until_develop_moves() {
         lane(&[moved.clone(), owed("check-red")]);
         assert!(is(), "{why}");
     }
-    // main's conflict (r635), the same `why` as a red merge: its line is the taking's own
+    // main's conflict, the same `why` as a red merge: its line is the taking's own
     filed(&w, "r570", "integrate", "main");
     lane(&[owed("main")]);
     assert!(!is());
@@ -188,7 +188,7 @@ fn an_ordinary_builder_and_an_integrate_repair_are_not_awaited() {
     filed(&w, "r634", "integrate", "develop");
     write(&path(&w.common), &[waits("r634", &w.develop)]);
     assert_eq!(awaited(&w.common, &w.tree), None);
-    // main's conflict (r635): promotion goes on without main's change
+    // main's conflict: promotion goes on without main's change
     let w = world("awaited-main", Some("r635"));
     filed(&w, "r635", "integrate", "main");
     assert_eq!(awaited(&w.common, &w.tree), None);
@@ -203,7 +203,7 @@ fn an_ordinary_builder_and_an_integrate_repair_are_not_awaited() {
     assert_eq!(awaited(&w.common, &w.tree), None);
 }
 
-// 494 T52: the newest wait stands until a snapshot since has taken its dependent; an older wait never stands in its place.
+// The newest wait stands until a snapshot since has taken its dependent; an older wait never stands in its place.
 #[test]
 fn the_newest_wait_stands_until_a_later_snapshot_takes_its_dependent() {
     use super::{standing, WAITS};
@@ -218,8 +218,7 @@ fn the_newest_wait_stands_until_a_later_snapshot_takes_its_dependent() {
     assert_eq!(of(&[snapshot(&["a", "b"]), wait("b"), wait("c")]), None);
 }
 
-// 497 T31 (r653, 2026-12-20): the lane formed no batch from 01:32Z while the repair of main 5ae3ba2036's conflict was built, ten
-// changes waiting for validation, and that builder's test run waited 600 s and more for a counted slot.
+// The commit of main whose conflict a repair takes, while the lane forms no batch until that repair is built.
 const MAIN: &str = "5ae3ba203679ea7d545dab5b67f14ccc0f48725c";
 
 fn declines(why: &str) -> Value {
@@ -285,7 +284,7 @@ fn the_lane_s_own_entry_for_main_s_conflict_is_awaited_by_the_main_it_names() {
     assert_eq!(awaited(&w.common, &w.tree), None);
 }
 
-// r662 (2026-12-20): lane-626 held 43 changes while its fix-up's builder linted 14 crates as an ordinary builder, 945 s of it waiting.
+// A batch holds its changes while it waits for its fix-up, so that builder's tree is awaited until the batch takes the fix-up or ends.
 #[test]
 fn a_batch_s_fix_up_is_awaited_until_the_batch_takes_it_or_ends() {
     let w = world("awaited-fixup", Some("r662"));

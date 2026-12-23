@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T15:26:35+00:00",
+ "final_url": "https://memdb.libraries.rutgers.edu/index.php/spufford-currency?field_spuffordcurr_place_value%5B%5D=Florence&field_spuffordcurr_from_curr_value%5B%5D=Florence%2C%20florin%20of&field_spuffordcurr_to_curr_value%5B%5D=Florence%2C%20soldo%20of&items_per_page=500&order=field_spuffordcurr_st_date&sort=asc&page=1",
+ "first": "01/01f0e3077693/20261223T152631Z",
+ "gm_copies": [],
+ "keys": [
+  "spufford-memdb-currency"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "01/01f0e3077693/20261223T152631Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "6ea2ad8a1346a94b91daf13e2a32b6b683cf901028344eeb8f47740144ec33ba",
+ "url": "https://memdb.libraries.rutgers.edu/index.php/spufford-currency?field_spuffordcurr_place_value%5B%5D=Florence&field_spuffordcurr_from_curr_value%5B%5D=Florence%2C%20florin%20of&field_spuffordcurr_to_curr_value%5B%5D=Florence%2C%20soldo%20of&items_per_page=500&order=field_spuffordcurr_st_date&sort=asc&page=1"
+}

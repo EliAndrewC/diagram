@@ -1,6 +1,5 @@
-// The dike-pond's conversion (feature 444 T16, the polder's seam): which parcels are ponds, nursery ponds or rice; each pond's
-// bank and water rounded from its parcel at the village's split; and the crop on the banks. Written from the record; the old
-// overlay's placement unread.
+// The dike-pond's conversion: which parcels are ponds, nursery ponds or rice; each pond's bank and water rounded from its parcel
+// at the village's split; and the crop on the banks.
 //
 // Research:
 //     ponds ringed by banks - research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html: ponds of uneven shape, each ringed by a bank of its own mud planted with rows of low mulberry bushes
@@ -28,12 +27,13 @@ pub const RICE_IN: u32 = 10;
 // Research:
 //     the fry ponds - research/questions/0024-fish-fry-and-nursery-ponds-yumiao.drawing.html: the smallest ponds are given to fry until they hold up to seven-tenths of its pond water
 pub const FRY_SHARE: f64 = 0.7;
-// A bank's reach (the corner's rounding) and a pond's (feet).
+// How far back a corner is cut to round it: a bank's, and its water's (feet).
 //
 // Research:
 //     the rounding - GUESS research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html#pond-corners-rounded: the bank's corner is cut back about 8 ft and the water's about 16 ft, both figures the page's GUESS
 pub const REACH_FT: (f64, f64) = (8.0, 16.0);
-// The mulberry on a bank: a row a this many feet of the bank's width, its bushes this far apart (feet), each crown's radius.
+// The mulberry on a bank: a row to every this many feet of the bank's width, its bushes this far apart (feet), each crown's
+// radius.
 //
 // Research:
 //     mulberry on the bank - research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html: one row to every 5.5 ft of the bank's width, the bushes about 4.4 ft apart in the row; crowns 4.4 to 7 ft across
@@ -74,8 +74,8 @@ pub struct Crops {
 }
 
 // The banks' crowns kept off the block's water: a crown whose center lies on a channel of `channels` (each its course and its
-// drawn width) - nearer its middle line than half that width - is dropped, the rest left as they were rolled; returns the
-// operations counted, the channels' index's own and each crown's tests.
+// drawn width), nearer its middle line than half that width, is dropped, the rest left as they were rolled. Returns the
+// operations counted: the channels' index's own and each crown's tests.
 //
 // Research:
 //     never over a canal - research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html: a bush's center always stands on the bank, never over a canal, while a crown's edge may lean over the water - where a canal grazes a bank's foot the bush whose center would stand in its water is not drawn; a crown is dropped after every row is rolled, so no other crown moves
@@ -100,9 +100,9 @@ pub fn off_the_water(crops: &mut Crops, channels: &[(&[Pt], f64)]) -> u64 {
 }
 
 // A bank's crop kept off its own pond: of the crowns and hedges grown since `from` (their counts before the bank was planted), a
-// crown whose center lies in the pond's `water` is dropped, and a hedge is cut where it runs into the water, a piece of fewer than
-// two points left out. Where the water's corner is rounded into a bend of its bank, a row run at the bank's own depth can cross it
-// (seed 47 of a rolled mosaic, 449 T430).
+// crown whose center lies in the pond's `water` is dropped, and a hedge is cut where it runs into the water, a piece of fewer
+// than two points left out. Where the water's corner is rounded into a bend of its bank, a row run at the bank's own depth can
+// cross it.
 //
 // Research:
 //     no bush in its pond - research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html: the bank is a ring, the pond showing through the middle, and the mulberry planted on the dike - no crown's center and no hedge over the pond's water
@@ -154,7 +154,8 @@ fn along(ring: &[Pt], step: f64) -> Vec<Pt> {
 }
 
 // The village's inset: the bank's width at which the parcel of median area, pushed in that far on every side, keeps the water's
-// `share` of itself - for a four-sided parcel of area A and perimeter P its water is A - P d + 4 d^2, solved for d.
+// `share` of itself. A four-sided parcel with square corners, of area A and perimeter P, has water of A - P d + 4 d^2, and this
+// is solved for d.
 //
 // Research:
 //     the inset - research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html: one inset holds for the whole village, measured on its parcel of median area; a drier split draws a wider bank
@@ -184,8 +185,9 @@ pub fn left_in_rice(seed: i64, i: usize, leftover: &str) -> bool {
 }
 
 // The block's `parcels` converted: each rolled from its own stream - rice at one in `RICE_IN` where `leftover` is rice, else a
-// pond, each pond's bank and water rounded at `inset` and its bank planted with the `crop`; a fry village's smallest ponds its
-// nursery while their water stays within `FRY_SHARE` of the ponds'. Returns the parcels and the crops.
+// pond, its bank rounded on the parcel's own line and its water `inset_ft` in from that, the bank planted with the `crop`. A fry
+// village's smallest ponds are its nursery while their water stays within `FRY_SHARE` of the ponds'. Returns the parcels and the
+// crops.
 //
 // Research:
 //     the leftover form - research/questions/0020-cash-crops-on-rice-land-dike-ponds-lotus-fields-and-tea-rows.drawing.html: every parcel a pond, or about one parcel in ten left in standing rice
@@ -338,8 +340,8 @@ mod tests {
     use super::{convert, inset, off_the_water, Crops, TEA_FT};
     use crate::field::geom::{inside, signed_area};
 
-    // NO BUSH IN A CREEK'S WATER (449 T420): a crown whose center lies within half a channel's width of its middle line is
-    // dropped, one whose edge only leans over the water and one on the bank are kept, and the work is counted.
+    // A crown whose center lies within half a channel's width of its middle line is dropped, one whose edge only leans over the
+    // water and one on the bank are kept, and the work is counted.
     #[test]
     fn a_crown_whose_center_is_in_a_channels_water_is_dropped() {
         let mut crops = Crops {
@@ -358,8 +360,8 @@ mod tests {
         assert!(work > 4);
     }
 
-    // NO BUSH IN ITS OWN POND (449 T430): a crown whose center lies in the pond's water is dropped and a hedge is cut where it
-    // runs into it, a piece of one point left out; what was grown before the bank was planted is left alone.
+    // A crown whose center lies in the pond's water is dropped and a hedge is cut where it runs into it; what was grown before
+    // the bank was planted is left alone.
     #[test]
     fn a_bank_s_crop_is_kept_off_its_own_pond() {
         let water = [(10.0, 10.0), (20.0, 10.0), (20.0, 20.0), (10.0, 20.0)];

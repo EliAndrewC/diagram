@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T15:27:21+00:00",
+ "final_url": "https://memdb.libraries.rutgers.edu/index.php/spufford-currency?field_spuffordcurr_from_curr_value%5B%5D=Papacy%2C%20florin%20sentencie%20of&field_spuffordcurr_to_curr_value%5B%5D=Provence%2C%20money%20of&field_spuffordcurr_to_curr_value%5B%5D=Provence%2C%20parva%20moneta%20of&field_spuffordcurr_to_curr_value%5B%5D=Provence%2C%20royal%20coronat%20reforciat%2C%20sou%20of&items_per_page=500&order=field_spuffordcurr_st_date&sort=asc",
+ "first": "2a/2a935ada00b6/20261223T152719Z",
+ "gm_copies": [],
+ "keys": [
+  "spufford-memdb-currency"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "2a/2a935ada00b6/20261223T152719Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "294b175a41aacc492693890fba3ff4c89282d8c8cc20c4d55de27e60237f9a7c",
+ "url": "https://memdb.libraries.rutgers.edu/index.php/spufford-currency?field_spuffordcurr_from_curr_value%5B%5D=Papacy%2C%20florin%20sentencie%20of&field_spuffordcurr_to_curr_value%5B%5D=Provence%2C%20money%20of&field_spuffordcurr_to_curr_value%5B%5D=Provence%2C%20parva%20moneta%20of&field_spuffordcurr_to_curr_value%5B%5D=Provence%2C%20royal%20coronat%20reforciat%2C%20sou%20of&items_per_page=500&order=field_spuffordcurr_st_date&sort=asc"
+}

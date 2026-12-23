@@ -1,13 +1,14 @@
-// The research record's core (feature 449 T144, phase 4's S1, `ask:449-phase4-slices`): the port of `l7r/diagram/interactive/record/`'s
-// reading half and of `interactive/sources.py` and `content.py`, under the Python's module names (`record::split`, `record::store`,
-// `sources`, ...). It is the implementation: the Python is deleted, and the record's tools (`make record`, `make quote-verbatim`) and the
-// gate's record checks run on it. What the Rust already read of the record is reused, never copied (FR-003): the notes' and originals'
-// patterns and the stored-originals table are `core::record::units`', a cited URL's id and the blocked-domain list the guard's
-// `l7r_base::cited_url` and `l7r_base::blocked`, `html.escape` and `html.unescape` the guard's `l7r_base::html_text`, Python's whitespace its
-// `l7r_base::py_text`.
+// The library under the research record's tools: it reads the record, builds its site and checks its pages. `make record`, `make
+// quote-verbatim` and the gate's record checks run on it.
 //
-// No process cache: the Python's `@cache`, `clear_caches` and the store's `MEMO` are a caller's to keep or drop on its own measurement
-// (`ask:449-T81-slices`); a reader here takes the record's directory and a loaded [`record::questions::Record`] explicitly.
+// Much of it answers as Python does: what counts as whitespace or a letter, on which the record's patterns rest, how a number is rounded,
+// and the words of many refusals. A comment here therefore names the Python function whose behavior the code has.
+//
+// What the guards also need stands in `l7r_base`: a cited URL's id, the blocked-domain list, HTML escaping. The patterns of a stored
+// original and of its placeholder stand in `core::record::units`.
+//
+// There is no cache for the whole process. A reader takes the record's directory and a loaded [`record::questions::Record`], and a caller
+// that wants a result kept keeps it.
 
 use std::fmt;
 
@@ -24,7 +25,8 @@ pub mod style;
 pub mod tools;
 pub mod verbatim;
 
-// A refusal, as the Python raised it: the exception's class name and its message, which every caller prints.
+// A refusal: its kind, by which a caller tells refusals apart, often the name of the Python exception for the same fault, and its message,
+// which every caller prints.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Error {
     pub kind: &'static str,
@@ -53,15 +55,13 @@ impl From<l7r_base::blocked::Fault> for Error {
     }
 }
 
-// A result of this crate.
 pub type Result<T> = std::result::Result<T, Error>;
 
-// Compiles a pattern the source spells out.
+// A pattern that the source spells out, compiled; one that does not compile is a bug here, so it panics.
 #[must_use]
 pub(crate) fn re(pattern: &str) -> fancy_regex::Regex {
-    // NO BACKTRACK LIMIT IN PRACTICE (feature 449 T145): Python's `re` has none, and the regex crate's default of a million steps panicked
-    // the record-prepass of the whole registry (`SOURCES.html`, a page of about two megabytes) where an `<em>` met no `</em>` and the
-    // lazy scan to the end ran past it (observed 2026-11-16, the T145 differential's sweep); a pattern here runs to its answer as Python's did
+    // `l7r_base::regex` lifts the regex crate's limit of a million steps, past which a search fails instead of answering. The registry's
+    // page is several megabytes, and a lazy scan from an `<em>` that no `</em>` closes runs to its end, past that limit.
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
@@ -87,8 +87,8 @@ pub fn digit_value(c: char) -> Option<u32> {
     Some((u32::from(c) - start) % 10)
 }
 
-// `Path.resolve()` (`os.path.realpath`): the longest part that exists resolved through its links, the rest joined after it, `.` and
-// `..` read first as the path's own text (feature 449 T145; the guard's `finished_run_hooks::runs::realpath` reads them the same way).
+// The path made absolute: the longest part of it that exists resolved through its links, the rest joined after it. Unlike Python's
+// `Path.resolve()`, it takes `.` and `..` out first, by the path's own text, so `link/..` is the folder the link stands in.
 #[must_use]
 pub fn resolve(p: &std::path::Path) -> std::path::PathBuf {
     use std::path::{Component, PathBuf};
@@ -124,12 +124,11 @@ pub fn resolve(p: &std::path::Path) -> std::path::PathBuf {
 // Python's `\s`, as a regex class body.
 pub(crate) use l7r_base::py_text::SPACE_CLASS;
 
-// `re.sub(pattern, "", text)`.
 pub(crate) fn drop_all(pattern: &fancy_regex::Regex, text: &str) -> String {
     pattern.replace_all(text, "").into_owned()
 }
 
-// Every match of `pattern` in `text`, as `finditer`.
+// Every match of `pattern` in `text`; a search that fails ends the list.
 pub(crate) fn caps<'t>(
     pattern: &fancy_regex::Regex,
     text: &'t str,
@@ -145,7 +144,7 @@ pub(crate) fn read(path: &std::path::Path) -> Option<String> {
     l7r_gate_core::record::read_text(path).ok()
 }
 
-// The `(line, column)` text a JSON parse error names, `JSONDecodeError`'s words being the library's (`ask:449-T066-json-message`).
+// The JSON parsed, or what is wrong with it, in the JSON library's own words.
 pub(crate) fn json(text: &str) -> std::result::Result<serde_json::Value, String> {
     serde_json::from_str(text).map_err(|e| e.to_string())
 }
@@ -153,8 +152,8 @@ pub(crate) fn json(text: &str) -> std::result::Result<serde_json::Value, String>
 #[cfg(any(test, feature = "testkit"))]
 pub mod fixture;
 
-// `name.endswith("." + ext)`, case and all as Python compares it: a page's or a fragment's suffix is the record's own spelling, never a
-// user's, so a case-blind test would take a file the Python skips (feature 449 T145).
+// Whether `name` ends in `.<ext>`, its case as written: a page's or a fragment's suffix is the record's own spelling, never a user's, so a
+// name with the suffix in other letters is none of the record's files.
 #[must_use]
 pub fn has_ext(name: &str, ext: &str) -> bool {
     name.rsplit_once('.').is_some_and(|(_, e)| e == ext)

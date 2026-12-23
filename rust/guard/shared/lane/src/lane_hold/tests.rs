@@ -1,6 +1,5 @@
-// The lane's hold (feature 461 T152): the file written whole, read and removed; a file that does not parse still a hold; its age
-// and words; and the Stop rule's reading - the hand-ins waiting under it, stale only with one waiting past the bound.
-// GUARD_EDIT_OK: feature 461 T152 - adding an operation, the lane's recorded hold: its tests
+// The lane's hold: its file written whole, read and removed; a file that does not parse, still a hold; its age and words; and the Stop
+// rule's reading, the hand-ins waiting under it, stale only with one waiting past the bound.
 
 use std::path::Path;
 use std::process::Command;
@@ -131,10 +130,8 @@ fn the_stop_rule_reads_the_hand_ins_waiting_under_the_hold_and_its_bound() {
     assert!(standing(&common, AT + STALE_S).unwrap().stale(STALE_S));
 }
 
-// GUARD_EDIT_OK: feature 477 T751 - tests of the hold's wind-down
-// THE WIND-DOWN (477 T751): a hold written with it reads it back and is said by `winding`; a plain hold is no wind-down unless the
-// pool is paused beside it; a pause with no hold winds nothing down; a hold's file without the field (every hold before T751) a
-// plain one.
+// The wind-down: a hold written with it reads it back, and `winding` says it; a plain hold is no wind-down unless the pool is paused beside
+// it; a pause with no hold winds nothing down; a hold's file without the field is a plain hold.
 // Asserts LANE_HOLD_RELEASED.wind_down_parks.
 #[test]
 fn a_wind_down_is_a_hold_that_says_so_or_one_standing_under_the_pool_s_pause() {
@@ -151,7 +148,7 @@ fn a_wind_down_is_a_hold_that_says_so_or_one_standing_under_the_pool_s_pause() {
         Some("the lane is held (by the tree diagram-backlog: the hand landing of T101) under the pool's pause (the GM's cutover)")
     );
     crate::pool_hold::resume(common).unwrap();
-    // a plain hold with no pause: the batch in flight finishes, as before
+    // a plain hold with no pause: the batch in flight finishes
     assert_eq!(super::winding(common), None);
     let wound = Hold {
         wind_down: true,

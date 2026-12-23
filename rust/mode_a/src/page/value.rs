@@ -1,5 +1,6 @@
-// What the page writer's Python did with a value `json.load` made (feature 449 T150): `float()` of it, `for x in v or []`, `x, y = p`,
-// `q[0]`, and `min`/`max` over a list - each failing as the Python failed.
+// Python's handling of a value read from JSON - `float()` of it, `for x in v or []`, `x, y = p`, `q[0]`, and `min`/`max` over a list. A
+// value of the wrong shape is refused with Python's own exception, since the page writer's refusals are held to the recorded answers of a
+// Python program (`page/held/python.json`).
 //
 // Research: plumbing - NONE
 

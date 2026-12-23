@@ -1,5 +1,5 @@
-// `l7r-gate task-withdraw` (451 T359): a filed task ticked `Withdrawn`, its unfilled plan stub removed, who and why in the event
-// log; every refusal together and nothing written while one stands.
+// Tests of `l7r-gate task-withdraw`: a filed task ticked `Withdrawn`, its unfilled plan stub removed, who and why in the event log;
+// every refusal together and nothing written while one stands.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_plan::plan::template::{PERFORMANCE, TEMPLATE};
@@ -19,8 +19,9 @@ fn stub(task: &str, perf: bool) -> String {
 
 const WHY: &str = "a duplicate of T01";
 
-// RED FIRST: two filed tasks withdrawn at once - each box ticked with its text kept and the withdrawal appended, each unfilled
-// stub (one with the performance checklist) out of plan.md and the rest of both files as they were, a line a task in the event log.
+// Two filed tasks and one with no section withdrawn at once: each box ticked with its text kept and the withdrawal appended, each
+// unfilled stub (one with the performance checklist) out of plan.md, the rest of both files as they were, and a line a task in the
+// event log.
 #[test]
 fn a_filed_task_is_ticked_withdrawn_and_its_stub_removed() {
     let dir = repo("withdraw");
@@ -101,7 +102,7 @@ fn a_filed_task_is_ticked_withdrawn_and_its_stub_removed() {
         .contains("task-withdraw: changed specs/9001-x/tasks.md - nothing"));
 }
 
-// RED FIRST: each refusal, all of a run's together, and neither file touched.
+// Each refusal, all of a run's together, and neither file touched.
 #[test]
 fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
     let dir = repo("withdraw-refused");
@@ -161,11 +162,11 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
     let tree = root.to_string_lossy();
     assert_eq!(started.stderr, format!("task-withdraw: refused, nothing written (451 T359):\n  T02 is started in {tree} (make task-start): unstart it there first - make -C {tree} task-unstart F=9001 T=T01\n"));
     std::fs::remove_dir_all(root.join(".git/task-marks")).unwrap();
-    // 451 T437: a mark of a tree that no longer exists is no start - the refusal is the carried code's alone
+    // a mark of a tree that no longer exists is no start: the refusal is the one for the carried code, alone
     let gone = dir.join("removed-tree").to_string_lossy().into_owned();
     put(&root, ".git/task-marks/9001-x/T02.json", &format!("{{\"feature\": \"9001-x\", \"task\": \"T02\", \"tree\": \"{gone}\", \"utc\": \"2026-11-26T00:00:00Z\"}}\n"));
-    // 464 T156: a commit naming the task that changes only specs/, docs/process/audits/ and the ledger is a filing or a move, never its code
-    // (461 T251's "461 T251 moved to 462 T625; ..." touched only tasks.md and request.md): T77 holds the run, so nothing is written
+    // a commit naming the task that changes only specs/, docs/process/audits/ and the ledger is a filing or a move, never its code;
+    // T77, never filed, refuses the whole run, so that nothing is written
     put(&root, "specs/9001-x/request.md", "moved\n");
     put(&root, "docs/process/audits/x.md", "audit\n");
     put(&root, "docs/records/review-ledger/2026-11.md", "row\n");
@@ -209,8 +210,8 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
     assert!(locked.stderr.contains("still holds"), "{}", locked.stderr);
 }
 
-// RED FIRST (451 T366): a task a builder holds a pool tree for, with no start made, is refused with the release named; a tree held
-// for another feature's task of that id, and a free one, hold nothing; a hold naming no feature is any feature's.
+// A task a builder holds a pool tree for, with no start made, is refused with the release named. A tree held for another feature's
+// task of that id, and a free one, hold nothing; a hold naming no feature is any feature's.
 #[test]
 fn a_task_a_builder_holds_a_pool_tree_for_is_refused() {
     let dir = repo("withdraw-pooled");
@@ -243,8 +244,8 @@ fn a_task_a_builder_holds_a_pool_tree_for_is_refused() {
     assert!(named);
 }
 
-// RED FIRST (468 T104): the withdrawal a builder makes of its own task from its own tree (`make builder-done ALREADY_BUILT=`) passes
-// over the hold and the start that are that tree's - which `make task-withdraw` refuses - and every other refusal stands.
+// The withdrawal a builder makes of its own task from its own tree (`make builder-done ALREADY_BUILT=`) passes over that tree's
+// hold and start, which `make task-withdraw` refuses, and every other refusal stands.
 #[test]
 fn a_builder_s_own_tree_withdraws_its_own_held_and_started_task() {
     let dir = repo("withdraw-own");
@@ -289,7 +290,7 @@ fn a_subject_names_its_task_and_a_stub_is_the_template_alone() {
     assert!(!names("4510 T359: another feature", "451", "T359"));
     assert!(!names("the sampler's log, and T359 filed", "451", "T359"));
     assert!(!names("451 T1: it mentions T359 after", "451", "T359"));
-    // 464 T156: a commit counts as code only by a path outside specs/, docs/process/audits/ and the ledger; a merge lists none
+    // a commit counts as code only by a path outside specs/, docs/process/audits/ and the ledger; a merge lists none
     let log = "\u{1}451 T359: built\n\nspecs/451-x/tasks.md\nrust/a.rs\n\u{1}451 T359 moved to 462 T1\n\nspecs/451-x/tasks.md\nspecs/451-x/request.md\n\u{1}451 T359: audited\n\ndocs/process/audits/a.md\ndocs/records/review-ledger/2026-11.md\n\u{1}Merge main\n\u{1}451 T359: the ledger's neighbor\n\ndocs/records/review-ledger/2026-11.md.bak\n";
     assert_eq!(
         code_subjects(log),
@@ -310,7 +311,7 @@ fn a_subject_names_its_task_and_a_stub_is_the_template_alone() {
     );
 }
 
-// A tree whose git fails (lane-74's fix-up r118): nothing is recorded in the event log, and that is said with git's words.
+// Where git fails, nothing is recorded in the event log, and that is said with git's words.
 #[test]
 fn a_withdrawal_where_git_fails_is_not_recorded_and_says_so() {
     let dir = repo("withdraw-git-fails");
@@ -328,8 +329,8 @@ fn a_withdrawal_where_git_fails_is_not_recorded_and_says_so() {
     assert!(words, "{said}");
 }
 
-// RED FIRST (468 T143): whether the tasks named are the feature's last open boxes - which a withdrawal refuses and `make builder-done
-// ALREADY_BUILT=` ticks in its place; no spec directory is never the last.
+// Whether the tasks named are the feature's last open boxes, which a withdrawal refuses and `make builder-done ALREADY_BUILT=`
+// ticks in its place; where there is no spec directory, they never are.
 #[test]
 fn the_last_open_boxes_are_told_from_the_rest() {
     let dir = repo("withdraw-last");
@@ -341,13 +342,13 @@ fn the_last_open_boxes_are_told_from_the_rest() {
     );
     assert!(!super::last_boxes(&root, "9001", &words(&["T01"])));
     assert!(super::last_boxes(&root, "9001", &words(&["T01", "T03"])));
-    // 477 T187: a task with no open box here (its box in a lane batch's snapshot alone) closes nothing, though the count matches
+    // a task with no open box here (its box in a lane batch's snapshot alone) closes nothing, though the count matches
     assert!(!super::last_boxes(&root, "9001", &words(&["T01", "T09"])));
     assert!(!super::last_boxes(&root, "9002", &words(&["T01", "T03"])));
 }
 
-// 477 T329: a plan rolled over into `plan/` parts (477 T238) - an unfilled stub in a part is removed from the part, and a filled
-// section in a part refuses the withdrawal as one in plan.md does.
+// In a plan rolled over into `plan/` parts, an unfilled stub in a part is removed from the part, and a filled section in a part
+// refuses the withdrawal as one in plan.md does.
 #[test]
 fn a_rolled_over_plan_s_stub_is_removed_from_its_part_and_a_filled_section_there_refuses() {
     use l7r_records::features::archive::plan_parts::{END, MARK};
@@ -391,8 +392,7 @@ fn a_rolled_over_plan_s_stub_is_removed_from_its_part_and_a_filled_section_there
     );
 }
 
-// RED FIRST (477 T330): a task whose box a roll-over moved into a `tasks/` part is withdrawn there, tasks.md left as it stood. Old
-// code: refused, "T03 is no open task of 9001-x/tasks.md".
+// A task whose box a roll-over moved into a `tasks/` part is withdrawn there, tasks.md left as it stood.
 #[test]
 fn a_task_in_a_rolled_over_tasks_part_is_withdrawn_there() {
     let dir = repo("withdraw-tasks-parts");
@@ -414,8 +414,7 @@ fn a_task_in_a_rolled_over_tasks_part_is_withdrawn_there() {
     assert_eq!(std::fs::read_to_string(d.join("tasks.md")).unwrap(), open);
 }
 
-// A task that is a file of its own is withdrawn in it: the file closed, its line read as a withdrawn one, and tasks.md as it was
-// (498 T07).
+// A task that is a file of its own is withdrawn in it: the file closed, its line read as a withdrawn one, and tasks.md as it was.
 #[test]
 fn a_task_s_own_file_is_withdrawn_to_closed() {
     let dir = repo("withdraw-file");

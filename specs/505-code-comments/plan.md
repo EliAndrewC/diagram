@@ -160,27 +160,7 @@ A possible bug (FR-009) is filed with `make task-add` in the open follow-ups fea
 3. **What it must run before.** Nothing stands behind it yet: it files what comes after.
 4. **What is left and where filed.** Nothing is left once its batches are filed.
 
-### T13, T14, T15, T16, T17, T18, T19, T20, T21, T22, T23, T24, T25, T26, T27, T28, T29, T30, T31, T32, T33, T34, T35, T36, T37, T38, T39, T40, T41, T42, T43, T44, T45, T46, T47, T48, T49, T50, T51, T52, T53, T54, T55, T56, T57, T58, T59, T60, T61, T62, T63, T64, T65, T66, T67, T68, T69, T70, T71, T72, T73, T74, T75, T76, T77, T78, T79, T80, T81, T82, T83, T84, T85, T86, T87, T88, T89, T90, T91, T92, T93, T94, T95, T96, T97, T98, T99 Approach (checklist part A)
-
-One block for the batches of this feature after the first wave: they differ only in their files, a row each in `batch-files.tsv`.
-
-1. **The goal, in the world.** Someone who opens a file of the batch reads why its code is as it is, and nothing of how it came to be.
-2. **The constraints.** The spec's standard, S1 to S16, and its marker table; FR-002 (comments alone), FR-003, FR-006 (the reader), FR-009 and FR-010.
-3. **Where each comes from.** G: the GM's words of 2026-12-22 that the spec quotes, and "just proceed with the rest of the rollout". O: each
-   point the spec marks CHOICE, the size of a batch (D6), and how a test file is read (D2, step 4).
-4. **Do they describe the world here?** The first wave says so: its readers' findings were mended or answered and no rule had to change.
-5. **The order.** D2's within a batch, D8's between them. No batch here waits on another; the scheduler does not hand out two of one crate at once.
-6. **The exits.** (e) conform as the rules stand. A batch too large for its builder: D2, step 7. Red: what failed recorded and the task
-   set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None: each comment is read once and kept, rewritten or removed.
-8. **The budget.** One landing a batch.
-9. **Done, measured.** Its record in `batches/`: every file of its row named as read or as left, the count before and after with the rule that
-   allows each line left, the markers unchanged, the reader's findings answered; and `make builder-checks`, which reads the change as comments alone.
-10. **Before moving a constant.** N/A: no code changes.
-11. **Before fitting things into room.** N/A.
-
-What a batch notices goes into its record (D7), never into this block.
-
+<!-- plan-archive: T13 to T99 moved to plan-done.md, 2026-12-23 (feature 375 FR-044) -->
 ## Review history
 
 - 2026-12-22, round 1: CHANGES REQUIRED, 4 items (whole-file bound, build halves' bugs, T02's tick, unnamed files), applied.

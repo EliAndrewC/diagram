@@ -10,6 +10,10 @@
       "citation": "<!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.built_here_stands -->"
     },
     {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "is left out on purpose. <!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.open_decision_sketched -->"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan.rs",
       "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.before_review`"
     },
@@ -212,10 +216,12 @@
     "docs/process/claims-index.json",
     "docs/process/diff-run.md",
     "docs/process/feature-work/part-3.md",
+    "docs/process/map-work-checklist.md",
     "docs/process/process-decisions/part-3.md",
     "docs/records/measurements/2026-12-19/citation-trials/PLAN_LINTED_BEFORE_REVIEW.md",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/review-ledger/2026-12-46.md",
+    "l7r/diagram/CLAUDE.md",
     "rust/gate/crates/plan/src/plan.rs",
     "rust/gate/crates/plan/src/plan/defer.rs",
     "rust/gate/crates/plan/src/plan/defer/tests.rs",
@@ -236,6 +242,10 @@
     "scripts/container/builder/common-end.md"
   ],
   "names": [
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/CLAUDE.md",
+      "name": "docs/process/map-work-checklist.md"
+    },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
       "name": "specs/385-approach-checklist/step-back-2026-10-18.md"
@@ -359,6 +369,10 @@
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
       "name": "495 T59"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "503 T44"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
@@ -517,6 +531,14 @@
     {
       "file": "docs/process/feature-work/part-3.md",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.built_here_stands"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.open_decision_sketched"
+    },
+    {
+      "file": "l7r/diagram/CLAUDE.md",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.open_decision_sketched"
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",

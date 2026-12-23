@@ -17,3 +17,12 @@
 - **Reopens**: the hamlet generator's homestead stages begun again, if they place by a rule that leaves nothing to pack.
 - **Measurements**: how often the arbiter's rulings speak of room
   - `2026-12-23T17-31-51Z`: of the 100 features' arbiter records, 7 speak of more room or wider spacing
+
+## A second decision on the same choice, or this one (2026-12-23, 503 T44)
+
+- **Weighed**: the engine guide's line on room made a decision of its own, against joined to this one.
+- **Taken**: joined: no rule is added, and `room_asked` is put to each new rule of placement too.
+- **Rejected**: the least bad candidate kept when none passes.
+- **Reopens**: a kind of place whose ground the research shows to have been short.
+- **Measurements**: the arbiter's rulings that speak of packing or of more room
+  - `2026-12-23T18-22-17Z`: 471

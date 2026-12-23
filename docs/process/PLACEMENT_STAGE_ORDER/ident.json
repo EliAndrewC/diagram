@@ -1,0 +1,33 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "A map is laid in the order the place came to be: water and fields, then farmhouses, then every lane",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a feature found to fight another for ground because of where its stage runs"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "item 5 of part A of docs/process/approach-checklist.md, the order things arose in the world"
+    },
+    {
+      "kind": "checklist",
+      "what": "question 4 of docs/process/map-work-checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the stages in the order the driver names them, listed by the search in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/phases/src/driver/tests.rs",
+      "why": "what each stage draws, counts and refuses; the order is the code's own, and no test states it again"
+    }
+  ]
+}

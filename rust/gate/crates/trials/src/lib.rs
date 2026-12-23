@@ -1,5 +1,6 @@
-// The model trials and what the subagents cost (feature 449 T75, T88): `measure model-trial`, `subagent-cache`, `depiction-replay`,
-// `popup-rounds`, `work-budget`; the work budget's own tools, `work-budget-bundle` and `budget-change` (T134); and `record agent-census`.
+// What a review check or a subagent costs, and the work budgets of the hamlet roll and the building maps: `measure model-trial`,
+// `subagent-cache`, `depiction-replay`, `popup-rounds` and `work-budget`, the budgets' own tools `work-budget-bundle` and
+// `budget-change`, and `record agent-census`.
 
 // The cost tools held here, beside the shared helpers of the core.
 pub mod measure {

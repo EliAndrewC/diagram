@@ -27,3 +27,12 @@
 - **Reopens**: a check of the code that can tell a gap measured from a center.
 - **Measurements**: the building maps' rules that speak of a center
   - `2026-12-23T17-31-51Z`: 6 lines of two files name one, and none of them takes a gap between two buildings from it
+
+## A second decision on the same choice, or this one (2026-12-23, 503 T44)
+
+- **Weighed**: the engine guide's other passages on distance made a decision of their own, against joined to this one.
+- **Taken**: joined, with `no_average_stands_in`, `both_shapes_asked` and `measure_named` added. The first answers the GM's words on
+  aggregates: `specs/503-top-level-tidy/rulings-2026-07-27.md`. The finished hamlet's check cites `gap_by_outline` too.
+- **Reopens**: a rule of distance that fits none of the kinds told apart here.
+- **Measurements**: the hamlet stages' lines that speak of a centroid
+  - `2026-12-23T18-22-17Z`: 4, tests left out; they were counted and not opened

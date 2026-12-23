@@ -1,7 +1,6 @@
-// 461 T220: `make task-add` asks a performance task for its expected benefit (the GM 2026-11-30: "you are appropriately
-// prioritizing these efficiency / performance tasks according to how important they are, i.e. how much benefit they are expected to
-// grant?") - `BENEFIT="<n> min/day|turns/day, <source>"` written on its line, refused without it, `BENEFIT_OK="<reason>"` the escape
-// for an unknown, written `[benefit: unknown, GUESS]`.
+// `make task-add` asks a performance task for its expected benefit, since such tasks are ranked by it: `BENEFIT="<n>
+// min/day|turns/day, <source>"` is written on its line, and it is refused without. `BENEFIT_OK="<reason>"` is the escape for an
+// unknown one, written `[benefit: unknown, GUESS]`.
 
 use l7r_gate_core::ci::fixtures::put;
 
@@ -55,7 +54,7 @@ fn a_performance_task_is_refused_without_its_benefit_and_filed_with_it() {
         "{}",
         r.stderr
     );
-    // given beside a title carrying its own field: refused, one estimate asked for (464 T155)
+    // given beside a title carrying its own field: refused, one estimate asked for
     let r = add(
         &["9001"],
         "[perf] [benefit: 2 min/day, GUESS] a faster loop",
@@ -105,8 +104,8 @@ fn a_performance_task_is_refused_without_its_benefit_and_filed_with_it() {
     assert_eq!(add(&["9001"], "a plain task", &[]).code, 0);
 }
 
-// 461 T227 (lane-31's review f52): a `[perf]` title carrying its own field is read by `value`, so a malformed one is refused with
-// its error, never filed to read as unestimated; `unknown, GUESS` is the one inside `value` refuses that stands.
+// A `[perf]` title carrying its own field is read by `value`, so a malformed one is refused with its error, and never filed to read
+// as unestimated; `unknown, GUESS` is the one that `value` refuses and that stands.
 #[test]
 fn a_performance_title_s_own_field_is_read_and_a_malformed_one_refused() {
     let (_dir, root) = quick_repo("task-add-benefit-own");

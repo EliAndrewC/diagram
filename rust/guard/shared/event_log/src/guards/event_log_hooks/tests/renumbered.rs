@@ -1,7 +1,5 @@
-// Feature 451 T106: a builder the coordinator re-numbers mid-task. T101's builder was briefed as `451 T100` and told by a `SendMessage`
-// "Your task is T101, not T100" 20 s into its run; every one of its 230 lines, its Write and Edit lines of `features.rs`, `ready.rs` and
-// `land-alone.sh` among them, was filed under T100, so land-alone's list and the closing checks' split read those files as T100's
-// (observed 2026-11-21, method: the 451 log's lines by its `by`, against the session transcript's `SendMessage` calls).
+// A builder that the coordinator gives another number while it works. Were its later lines still filed under the task of its brief,
+// its edits would be taken for that task's by the closing checks and by the landing.
 
 use serde_json::{json, Value};
 
@@ -57,8 +55,8 @@ const T101: &str = "From the session, a correction: the task your brief describe
     the wrong number. T100 is a different task (the set-down guard's 'nothing is running' miss); leave it. Read T101's line, write T101's \
     plan section, and run `make decide F=451 T=T101`; T101 is now the clone's active task. Everything else in your brief stands.";
 
-// T101's case, replayed: the brief, the correction, then the builder's edit-tool ends of the three files - each filed under T101 in
-// 451's log, unmarked, which is what both splits key on (`ev` `PostToolUse`, `cat` edit, `path`, `task`, no `fallback`).
+// The brief, the correction, then the ends of the builder's edits to three files, each filed under the new task and not marked a
+// fallback: those are the fields by which a landing and the closing checks tell whose an edit is.
 #[test]
 fn a_builder_corrected_by_a_sendmessage_files_its_later_lines_under_the_new_task() {
     let b = Builders::new("t106-send");
@@ -67,7 +65,7 @@ fn a_builder_corrected_by_a_sendmessage_files_its_later_lines_under_the_new_task
         "a30ac",
         r#"{"agentType":"general-purpose","description":"451 T100: land any ready task, its own section alone"}"#,
     );
-    // its orientation, before the correction: the brief's, and it stays so (earlier lines are not re-filed)
+    // its first calls come before the correction: they are the brief's task's, and stay so
     assert_eq!(task_of(&b, "a30ac"), json!("T100"));
     let sent = send(&b, "a30ac", "Your task is T101, not T100", T101);
     assert_eq!(
@@ -116,10 +114,9 @@ fn a_builder_corrected_by_a_sendmessage_files_its_later_lines_under_the_new_task
     assert_eq!(task_of(&b, "a30ac"), json!("T102"));
 }
 
-// A message naming another task is not a correction (40 of the night's 108 messages to a briefed agent named one, and one was):
-// "T43, not T42" told T40's builder where a deferral went, the old task not its own; a fold names T06 to T06's own builder; a summary
-// naming a correction in a `SendMessage`'s Pre half, a recipient that is a name and not an agent id, or one with no meta file, all
-// change nothing.
+// A message that names another task is not a correction. "T43, not T42" tells T40's builder where some other work went, and the old
+// task is not its own; a message may name T06 to T06's own builder. The `PreToolUse` of a `SendMessage`, a recipient that is a name
+// and not an agent's id, and one with no meta file change nothing either.
 #[test]
 fn a_message_that_only_names_a_task_corrects_nothing() {
     let b = Builders::new("t106-mention");
@@ -172,7 +169,7 @@ fn a_message_that_only_names_a_task_corrects_nothing() {
     let _ = send(&b, "../a06", "Your task is T07, not T06", "");
     let _ = send(&b, "anometa", "Your task is T07, not T06", "");
     assert_eq!(task_of(&b, "a06"), json!("T06"));
-    // an agent whose brief names no task carries none, never the clone's mark (451 T161)
+    // an agent whose brief names no task carries none, never the clone's last started task
     assert_eq!(task_of(&b, "anometa"), Value::Null);
     // a builder's own message to another agent (the coordinator is the main session), and one with no input at all, correct nothing
     let theirs = call(
@@ -191,9 +188,8 @@ fn a_message_that_only_names_a_task_corrects_nothing() {
     assert_eq!(task_of(&b, "a40"), json!("T40"));
 }
 
-// The builder's own closing step names its task: `make closing-checks T=` (which the line did not carry), `make decide T=` and `make
-// task-start T=` file that call's line and every later one, in any shape the shell runs it; a `T=` inside a heredoc's body, or another
-// target's, is no call of its own.
+// A builder's own closing step names its task: `make closing-checks T=`, `make decide T=` and `make task-start T=` file that call's
+// line and every later one, however the shell runs them. A `T=` inside a heredoc's body, or another target's, does not.
 #[test]
 fn a_builders_own_closing_step_files_its_later_lines() {
     let b = Builders::new("t106-own");
@@ -238,8 +234,8 @@ fn a_builders_own_closing_step_files_its_later_lines() {
         json!("T103")
     );
     assert_eq!(task_of(&b, "a30ac"), json!("T103"));
-    // a task its brief names is no re-numbering: a `T28+T29` builder's `decide T=T29` is that line's alone (the night's one such
-    // builder, whose 64 later lines, 6 of them writes, the rule would otherwise have moved)
+    // a task that its brief names is no new number: the `make decide T=T29` of a builder of `T28+T29` is T29's on that line alone,
+    // and its later lines stay T28's
     session_files(
         &b.d,
         "a2829",
@@ -280,8 +276,8 @@ fn a_correction_is_read_only_where_it_names_a_task() {
     }
 }
 
-// A corrected builder's Agent call is filed by its own words first - its description's `T<n>`, else its prompt's first line's - and
-// by the correction only where they name none; the correction comes before the builder's brief.
+// A corrected builder's Agent call that has a description is filed by its own words first, the `T<n>` of that description, else of
+// its prompt's first line, and by the correction only where they name none. The correction comes before the builder's brief.
 #[test]
 fn a_corrected_builders_dispatch_is_filed_by_its_own_words_first() {
     let b = Builders::new("t106-agent");

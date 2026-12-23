@@ -284,7 +284,7 @@ fn pushed(
     }
     l.append("landed", &fields)?;
     let line = format!(
-        "lane: batch {id} moved main to develop {} - develop's own commits with no hand-in, reviewed and gated ({n} run(s), {minutes} minutes; no tick)",
+        "lane: batch {id} moved main to develop {} - develop's own commits with no hand-in, reviewed and gated ({n} run(s), {minutes} minutes beside the builders; no tick)",
         short(s.d)
     );
     // marked as information: it asks nothing of the session, so it need not wake it

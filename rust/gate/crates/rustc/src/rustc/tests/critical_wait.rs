@@ -1,7 +1,6 @@
-// A BUILD ON THE CRITICAL PATH NEVER WAITS ON A PRE-WARM (477 T706; the GM 2026-12-17 ~06:0xZ: "more than half an hour to promote
-// one single commit"): a critical build that finds its own slot and every counted wide slot held holds `critical-wait` beside the
-// slots while it waits; a pre-warm starts nothing while it is held and yields the build it has in flight, killed, asked again once
-// no critical build waits; and a waiter's line names each holder's class.
+// A BUILD ON THE CRITICAL PATH NEVER WAITS ON A PRE-WARM: a critical build that finds its own slot and every counted wide slot held
+// holds `critical-wait` beside the slots while it waits; a pre-warm starts nothing while it is held and yields the build it has in
+// flight, killed, asked again once no critical build waits; and a waiter's line names each holder's class.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -33,8 +32,8 @@ fn held(file: &Path) -> bool {
 }
 
 // Whether `held(file)` came to read `want` within 20 s (a bound no load reaches) - said, never asserted here, so a red test first
-// lets go what its waiter waits on and the scope's join never sits out the waiter's ceiling (the old code's red held 15 minutes).
-// A mark just let go can read held a moment: a child another test's thread forks keeps a copy of its open file until its exec.
+// lets go what its waiter waits on and the scope's join never sits out the waiter's 15-minute ceiling. A mark just let go can read
+// held a moment: a child another test's thread forks keeps a copy of its open file until its exec.
 fn came(file: &Path, want: bool) -> bool {
     let began = Instant::now();
     while held(file) != want {
@@ -66,7 +65,7 @@ fn a_critical_build_that_waits_holds_the_wait_mark_until_it_holds_a_slot() {
             )
             .is_some()
         });
-        // every slot it may take held: it waits, holding the mark (the old code held none)
+        // every slot it may take held: it waits, holding the mark
         let waited = came(&dir.join(WAIT), true);
         others.remove(0);
         assert!(going.join().unwrap());
@@ -85,7 +84,7 @@ fn a_pre_warm_starts_nothing_while_a_critical_build_waits() {
     let waiter = l7r_base::tool::flock_within(&dir.join(WAIT), 5.0).unwrap();
     assert!(waiter.is_some());
     let done = run(&world, &since(&from), &knobs(300));
-    // both wide slots free, yet nothing built (the old code built `b`)
+    // both wide slots free, yet nothing built
     assert!(builds(&world).is_empty(), "{:?}", builds(&world));
     assert!(
         done.stdout.contains("stopped at its ceiling"),
@@ -104,7 +103,7 @@ fn a_pre_warm_yields_its_build_in_flight_to_a_critical_build_that_waits_and_asks
         let slow = Slow::lay(&world);
         let going = s.spawn(|| run(&world, &since(&from), &knobs(60_000)));
         until_calls(&world, 1);
-        // a critical build starts waiting while `a`'s build is in flight: the build is killed at once (the old code ran it on)
+        // a critical build starts waiting while `a`'s build is in flight: the build is killed at once
         let waiter = l7r_base::tool::flock_within(&dir.join(WAIT), 5.0).unwrap();
         let began = Instant::now();
         while !phases(&root).iter().any(|l| l["step"] == STEP) {

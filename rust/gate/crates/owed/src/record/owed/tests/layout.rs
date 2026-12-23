@@ -1,6 +1,5 @@
-// 463 T057: the answer store, read through the layout resolver (`l7r_base::layout`) in the
-// develop branch layout (476 T42: the session clone shape's world gone with it). The worlds are files alone - a `.git`
-// directory, or a worktree's `.git` FILE naming its git directory - so no git runs.
+// The answer store, read through the layout resolver (`l7r_base::layout`) in the develop branch layout. The worlds are files alone - a
+// `.git` directory, or a worktree's `.git` FILE naming its git directory - so no git runs.
 
 use std::path::{Path, PathBuf};
 
@@ -36,8 +35,7 @@ fn registered(common: &Path, coordinator: &Path) {
     builder_pool::write(common, &[entry]).unwrap();
 }
 
-// A record committed at `<base>/diagram`, the main checkout of the develop branch layout, for the answer tests' worlds (476 T42:
-// they stood under a session clone's `.clones`).
+// A record committed at `<base>/diagram`, the main checkout of the develop branch layout, for the answer tests' worlds.
 pub(super) fn checkout_at(base: &Path) -> PathBuf {
     let root = record_at(&base.join("diagram"));
     registered(
@@ -78,7 +76,7 @@ fn a_repository_with_no_coordinator_keeps_its_own_store() {
     assert_eq!(store_given(root, None), alone.join("record-checks"));
 }
 
-// Where no `.git` stands above the root the store is today's `<root>/.git/record-checks`.
+// Where no `.git` stands above the root the store is `<root>/.git/record-checks`.
 #[test]
 fn no_repository_keeps_today_s_store() {
     let top = crate::checks::scratch("owed-layout-none");

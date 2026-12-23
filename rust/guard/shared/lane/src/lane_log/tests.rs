@@ -1,4 +1,4 @@
-// The lane's computed states (feature 461 T11, moved here by T63): each state of data-model.md for a hand-in and a batch.
+// The lane's computed states: each state of a hand-in and of a batch.
 
 use std::collections::BTreeSet;
 
@@ -91,7 +91,7 @@ fn a_batch_s_state_is_read_from_its_lines_in_order() {
     assert_eq!(states(&lines), BatchState::Gating(2));
     lines.push(ev("owed", json!({"line": "x"})));
     assert_eq!(states(&lines), BatchState::Gating(2));
-    // held for the session, then taken by a step (464 T82): gating, never still awaiting
+    // held for the session, then taken by a step: gating, no longer awaiting its review
     lines.push(ev("owed", json!({"line": "x", "review": "r.md"})));
     assert_eq!(states(&lines), BatchState::Reviewing);
     lines.push(ev("taken", json!({"why": "review"})));
@@ -113,8 +113,8 @@ fn a_batch_s_state_is_read_from_its_lines_in_order() {
 
 #[test]
 fn a_snapshot_batch_s_arbiter_hold_stays_open() {
-    // 477 T242: a snapshot batch's change ejected and held for the round arbiter writes a `stop` line, then its `revert` on the
-    // candidate, and the rest runs again - open, gating its next attempt (lane-354's lines, 2026-12-09T03:51Z-03:53Z)
+    // a snapshot batch's change ejected and held for the round arbiter writes a `stop` line, then its `revert` on the candidate, and the
+    // rest runs again: open, gating its next attempt
     let held = [
         ev("batch", json!({"mode": "snapshot", "changes": [A, B]})),
         ev("owed", json!({"line": "x", REVIEW_FIELD: "r.md"})),
@@ -134,8 +134,8 @@ fn a_snapshot_batch_s_arbiter_hold_stays_open() {
     assert_eq!(states(&held), BatchState::Gating(2));
     // the hand-in path's arbiter stop, no revert after it, still ends the batch
     assert_eq!(states(&held[..6]), BatchState::Stopped);
-    // 477 T244: the snapshot hold's own `stop` line is marked [`OPEN_FIELD`] - the batch goes on, its revert on the candidate made
-    // or not (`held_out`, 468 T176, writes only an `owed` line after it): gating, never stopped
+    // the snapshot hold's own `stop` line is marked [`OPEN_FIELD`]: the batch goes on, whether its revert on the candidate is made or not
+    // (a change held out writes only an `owed` line after it), so it is gating, never stopped
     let mut marked = held[..6].to_vec();
     marked[5][OPEN_FIELD] = json!(true);
     marked.push(ev("owed", json!({"line": "x"})));
@@ -150,7 +150,7 @@ fn a_batch_s_later_attempts_are_read_from_their_lines() {
         ev("carry", json!({"code": 0})),
         ev("run", json!({"code": 1})),
     ];
-    // 461 T120: a `fixup` line awaits the fix-up's commit, its owed line changes nothing, and the next attempt's carry gates again
+    // a `fixup` line awaits the fix-up's commit, its owed line changes nothing, and the next attempt's carry gates again
     let mut fixing = lines[..3].to_vec();
     fixing.push(ev("fixup", json!({"n": 1, "repair": "r1"})));
     fixing.push(ev("owed", json!({"line": "x"})));
@@ -158,18 +158,17 @@ fn a_batch_s_later_attempts_are_read_from_their_lines() {
     fixing.push(ev("carry", json!({"code": 0})));
     assert_eq!(states(&fixing), BatchState::Gating(2));
     assert_eq!(BatchState::Fixing.to_string(), "awaiting its fix-up");
-    // 461 T127: a `flaky` line whose set runs again gates the next attempt; one that only narrowed the red changes nothing
+    // a `flaky` line whose set runs again gates the next attempt; one that only narrowed the red changes nothing
     let mut flaky = lines[..3].to_vec();
     flaky.push(ev("flaky", json!({"n": 1, "again": false})));
     assert_eq!(states(&flaky), BatchState::Halving);
     flaky.push(ev("flaky", json!({"n": 1, "again": true})));
     assert_eq!(states(&flaky), BatchState::Gating(2));
-    // 461 T117: an `again` line (the ledger row's refusal before the push) gates the next attempt
+    // an `again` line (refused before the push for the ledger row) gates the next attempt
     let mut again = lines[..3].to_vec();
     again.push(ev("again", json!({"n": 1, "why": "ledger"})));
     assert_eq!(states(&again), BatchState::Gating(2));
-    // 464 T19: an `owed` line carrying `review` (464 T09's hold) awaits the tier review; a plain owed line does not, and the
-    // attempt's `run` line reads as any other
+    // an `owed` line carrying `review` awaits the tier review; a plain owed line does not, and the attempt's `run` line reads as any other
     let mut reviewing = lines[..1].to_vec();
     reviewing.push(ev(
         "owed",
@@ -233,7 +232,7 @@ fn hand_in(feature: &str, tasks: &[&str], commit: &str) -> HandIn {
     }
 }
 
-// Each of data-model.md's five states of a hand-in, and the order they are asked in.
+// Each state of a hand-in, and the order they are asked in.
 #[test]
 fn a_hand_in_s_state_is_the_first_of_the_data_model_s_order_that_holds() {
     let ask = |h: &HandIn, all: &[HandIn], main: &[&str], log: &[Value]| {
@@ -254,7 +253,7 @@ fn a_hand_in_s_state_is_the_first_of_the_data_model_s_order_that_holds() {
     let b = hand_in("461", &["T02"], B);
     let all = vec![a.clone(), b.clone()];
     assert_eq!(ask(&a, &all, &[], &[]), HandInState::Waiting);
-    // on origin/main by the carried rule, or listed by a landed line though its object is gone
+    // held by origin/main, or listed by a landed line though its object is gone
     assert_eq!(ask(&a, &all, &[A], &[]), HandInState::Landed);
     let landed = json!({"event": "landed", "batch": "461-1", "landed": [&A[..10]], "ejected": []});
     assert_eq!(ask(&a, &all, &[], &[landed.clone()]), HandInState::Landed);
@@ -271,7 +270,7 @@ fn a_hand_in_s_state_is_the_first_of_the_data_model_s_order_that_holds() {
         HandInState::Waiting
     );
     assert_eq!(ask(&a, &[a.clone(), other], &[], &[]), HandInState::Waiting);
-    // in an open batch; ejected once the last line naming it is its ejection
+    // in an open batch; ejected once the last line settling its fate is its ejection
     let formed = json!({"event": "batch", "batch": "461-1", "changes": [A, B]});
     let eject =
         json!({"event": "eject", "batch": "461-1", "change": A, "repair": "r1", "why": "red"});
@@ -281,7 +280,7 @@ fn a_hand_in_s_state_is_the_first_of_the_data_model_s_order_that_holds() {
     );
     let log = [formed.clone(), eject.clone()];
     assert_eq!(ask(&a, &all, &[], &log), HandInState::Ejected("r1".into()));
-    // still ejected once its batch's `landed` line lists it among the ejected (461 T15); a landed line not listing it changes nothing
+    // still ejected once its batch's `landed` line lists it among the ejected; a landed line not listing it changes nothing
     let ended = json!({"event": "landed", "batch": "461-1", "landed": [], "ejected": [A]});
     let ended_log = [formed.clone(), eject.clone(), ended];
     assert_eq!(
@@ -309,7 +308,7 @@ fn a_hand_in_s_state_is_the_first_of_the_data_model_s_order_that_holds() {
         ask(&b, &all, &[], &[formed.clone(), stop.clone()]),
         HandInState::Waiting
     );
-    // held by the tripwire (461 T18): its ejection names no repair but the round arbiter's trigger, and the stop holds it no less
+    // held by the round arbiter: its ejection names no repair but the arbiter's trigger, and the stop holds it no less
     let held = json!({"event": "eject", "batch": "461-1", "change": A, "repair": null, "why": "red", "arbiter": "ask:lane-T01"});
     assert_eq!(
         ask(&a, &all, &[], &[formed, held, stop]),
@@ -341,9 +340,9 @@ fn a_hand_in_s_state_is_the_first_of_the_data_model_s_order_that_holds() {
     );
 }
 
-// 461 T90: a hand-in is a build half's where its tree's last brief for its holder since the tree was held says `build-half` - a
-// brief of another holder, of another tree, or before the tree was taken again says nothing - and a build half's state is
-// `waiting on its closing half` until a later hand-in of its task supersedes it, an open batch or an ejection still read first.
+// A hand-in is a build half's where its tree's last brief for its holder, since the tree was held, says `build-half`; a brief of another
+// holder, of another tree, or from before the tree was taken again says nothing. A build half's state is `waiting on its closing half`
+// until a later hand-in of its task supersedes it; an open batch or an ejection is still read first.
 #[test]
 fn a_build_half_s_hand_in_waits_on_its_closing_half() {
     let line = |event: &str, tree: &str, detail: &str, kind: Option<&str>| {
@@ -388,7 +387,7 @@ fn a_build_half_s_hand_in_waits_on_its_closing_half() {
     };
     let half = &all[0];
     assert_eq!(ask(half, &all, &[]), HandInState::OnClosingHalf);
-    // an open batch that formed before T90 still holds it; an ejection is still read as one
+    // an open batch that names it still holds it; an ejection is still read as one
     let formed = json!({"event": "batch", "batch": "461-1", "changes": [A]});
     assert_eq!(
         ask(half, &all, &[formed.clone()]),
@@ -414,8 +413,8 @@ fn a_build_half_s_hand_in_waits_on_its_closing_half() {
     assert!(waiting_unasked(&hand_ins(&pool), &refs, &[]).is_empty());
 }
 
-// 461 T53: an earlier hand-in an open batch names stays `in batch` though a later hand-in of its task exists - the batch's line
-// carries the earlier sha and lands it (D14) - and the later one waits; once the batch ejects or stops it, the later one supersedes it.
+// An earlier hand-in that an open batch names stays `in batch` though a later hand-in of its task exists, since the batch's line carries
+// the earlier commit and lands it, and the later one waits. Once the batch ejects it or stops, the later one supersedes it.
 #[test]
 fn an_open_batch_s_change_is_in_batch_though_a_later_hand_in_of_its_task_exists() {
     let a = hand_in("461", &["T01"], A);
@@ -446,7 +445,7 @@ fn an_open_batch_s_change_is_in_batch_though_a_later_hand_in_of_its_task_exists(
     assert_eq!(ask(&a, &[formed, stop]), HandInState::Superseded);
 }
 
-// A sha is named by its whole or a prefix of seven characters or more, never a shorter one.
+// A commit is named by its whole sha or a prefix of seven characters or more, never a shorter one.
 #[test]
 fn a_commit_is_named_by_a_prefix_of_seven_or_more() {
     assert!(names(A, &A[..7]));
@@ -455,8 +454,8 @@ fn a_commit_is_named_by_a_prefix_of_seven_or_more() {
     assert!(!names(A, B));
 }
 
-// 461 T63: a later hand-in of the task supersedes an earlier one though it has left the lane (its ref deleted by its carry), and
-// the waiting ones with `origin/main` not asked are the lane's, read through the one assembly the Stop rule and the wake share.
+// A later hand-in of the task supersedes an earlier one though it has left the lane (its ref deleted by its carry). The ones waiting, with
+// `origin/main` not asked, are the lane's, read through the one assembly that the Stop rule and the lane's own reader share.
 #[test]
 fn a_later_hand_in_off_the_lane_supersedes_and_the_waiting_are_read_with_origin_main_not_asked() {
     let pool = [
@@ -490,9 +489,8 @@ fn a_later_hand_in_off_the_lane_supersedes_and_the_waiting_are_read_with_origin_
     assert_eq!(waits, [B, C]);
 }
 
-// 461 T136, plan D21: EJECTED IS ASKED BEFORE LANDED. A change reverted on `staging` stays in the ancestry, so the ref reads it held;
-// the last line settling its fate is its `eject`, which a later batch or snapshot line listing the chain does not undo, and a
-// `landed` line listing it as landed does.
+// Ejected is asked before landed. A change reverted on `staging` stays in the ancestry, so the ref reads it as held. The last line settling
+// its fate is its `eject`, which a later batch or snapshot line listing the chain does not undo; a `landed` line listing it as landed does.
 #[test]
 fn an_ejected_change_is_not_landed_though_the_ref_holds_it() {
     use super::{ejected, held_and_not_ejected, less_ejected};
@@ -535,9 +533,9 @@ fn an_ejected_change_is_not_landed_though_the_ref_holds_it() {
     assert_eq!(state(&a, &w), HandInState::Ejected("r7".to_owned()));
 }
 
-// 470 T95: the reads through one [`super::Mentions`] and one pass for `superseded` - `states`, `Mentions::ejected`, `on_lane`,
-// `less_ejected` - answer as the plain scans of the whole log do, over a log naming its commits whole, by a ten-character prefix,
-// by a prefix shorter than seven (which names nothing) and under every key `mentions` reads, with a commit handed in twice.
+// The reads through one [`super::Mentions`] and one pass for `superseded` (`states`, `Mentions::ejected`, `on_lane`, `less_ejected`) answer
+// as plain scans of the whole log do. The log names its commits whole, by a ten-character prefix, by a prefix shorter than seven (which
+// names nothing) and under every key `mentions` reads, with a commit handed in twice.
 #[test]
 fn the_indexed_reads_answer_as_the_plain_scans_do() {
     use super::{ejected, less_ejected, states, superseded, Mentions};
@@ -552,7 +550,7 @@ fn the_indexed_reads_answer_as_the_plain_scans_do() {
         json!({"event": "eject", "batch": "461-2", "change": &D[..10], "arbiter": "ask:lane-T04"}),
         json!({"event": "landed", "batch": "461-3", "landed": [A], "ejected": []}),
         json!({"event": "stop", "batch": "461-2", "why": "arbiter"}),
-        // an open batch: the indexed read's in-batch step (lane_log.rs's `state_by`, as `states` asks it) is reached
+        // an open batch, so that the indexed read's in-batch step is reached
         json!({"event": "batch", "batch": "461-4", "changes": [&F[..10]]}),
     ];
     let all = vec![
@@ -617,7 +615,7 @@ fn the_indexed_reads_answer_as_the_plain_scans_do() {
     assert!(seen.contains("in batch 461-4"), "{seen:?}");
 }
 
-// 461 T136, D21 step 3's rules (i)-(iii): a task's NEWEST hand-in, ejected, with its repair; a later hand-in of the task answers it.
+// A task's newest hand-in, ejected, with its repair; a later hand-in of the task answers it.
 #[test]
 fn a_task_s_ejected_hand_in_is_its_newest_one_ejected() {
     use super::ejected_task;
@@ -636,8 +634,8 @@ fn a_task_s_ejected_hand_in_is_its_newest_one_ejected() {
     assert!(ejected_task(&again, &log, "461", "T02").is_some());
 }
 
-// 464 T97: a repair answered moot is named by its `moot` line of the pool's log - the line's reason - and by nothing else: a done
-// line's `repair_of` (a repair built) is no moot answer, and a moot line of another repair or with no reason answers none.
+// A repair answered moot is named by its `moot` line of the pool's log, with the line's reason, and by nothing else: a done line's
+// `repair_of` (a repair built) is no moot answer, and a moot line of another repair or with no reason answers none.
 #[test]
 fn a_moot_repair_is_named_by_its_moot_line() {
     use super::mooted;
@@ -654,8 +652,8 @@ fn a_moot_repair_is_named_by_its_moot_line() {
     assert_eq!(mooted(&pool, ""), None);
 }
 
-// 465 T04: a repair is answered on main by a done line naming it in `repair_of` whose commit main holds - an integrate repair's,
-// handed nothing in - and by no other line: a hand-in of no repair, a moot line, a done line of another repair or none.
+// A repair is answered on main by a done line that names it in `repair_of` and whose commit main holds, an integrate repair's that handed
+// nothing in; and by no other line: a hand-in of no repair, a moot line, a done line of another repair or none.
 #[test]
 fn a_repair_is_answered_on_main_by_its_done_commit_on_main() {
     use super::answered_on_main;
@@ -675,7 +673,7 @@ fn a_repair_is_answered_on_main_by_its_done_commit_on_main() {
     assert!(!answered_on_main(&pool, "", all));
 }
 
-// 464 T129: a hand-in's `<feature>:<task>` is that feature's task, a bare id the hand-in's own; a malformed one is left as written.
+// A hand-in's `<feature>:<task>` is that feature's task, a bare id the hand-in's own; a malformed one is left as written.
 #[test]
 fn a_qualified_task_of_a_hand_in_is_read_as_its_own_feature_s() {
     let h = hand_in("462", &["T621", "464:T82", "462:T05"], A);
@@ -697,9 +695,8 @@ fn a_qualified_task_of_a_hand_in_is_read_as_its_own_feature_s() {
     assert_eq!(own("462", "464:"), ("462", "464:"));
 }
 
-// 464 T129, finding f71 of lane-41's review: a repair spanning features (`462 T621,464:T82`, filed under 462 once 464's T82 was
-// ejected, 464 T111) is the newest hand-in of 464's T82, so it answers that ejection - and the tick of 464 T82 it lands is not
-// refused - while 462's own T82 is none of its tasks.
+// A repair spanning features (`462 T621,464:T82`, filed under 462 once 464's T82 was ejected) is the newest hand-in of 464's T82, so it
+// answers that ejection, and the tick of 464 T82 it lands is not refused; 462's own T82 is none of its tasks.
 #[test]
 fn a_repair_spanning_features_answers_the_other_feature_s_ejected_task() {
     use super::ejected_task;
@@ -727,7 +724,6 @@ fn a_repair_spanning_features_answers_the_other_feature_s_ejected_task() {
     assert_eq!(ejected_task(&after, &again, "462", "464:T82"), None);
 }
 
-// GUARD_EDIT_OK: feature 470 T142 - the split parse's tests
 // A JSON-lines text past two parts: objects, a torn line, a line not an object, a blank, CRLF ends and a multi-byte character.
 fn log_text(lines: usize) -> String {
     let mut text = String::new();
@@ -793,7 +789,6 @@ fn every_part_ends_at_a_line_s_end_and_the_parts_are_the_text() {
     assert!(super::parts("", 1, 8).is_empty());
 }
 
-// GUARD_EDIT_OK: feature 468 T230 - fix-up r264 (lane-220): the threaded parse's fallbacks, which no test reached
 // A thread no machine can start: a stack of 1 EiB (its `pthread_create` refused, `EAGAIN`).
 fn unstartable() -> std::thread::Builder {
     std::thread::Builder::new().stack_size(1 << 60)
@@ -801,7 +796,6 @@ fn unstartable() -> std::thread::Builder {
 
 // A part's lines as numbers, each line's length.
 fn lengths(part: &str) -> Vec<Value> {
-    // GUARD_EDIT_OK: feature 468 T230 - fix-up r264: `on_threads` takes `Value`s alone
     part.lines().map(|l| Value::from(l.len())).collect()
 }
 
@@ -820,7 +814,6 @@ fn a_part_whose_thread_cannot_start_is_run_on_the_caller_s_thread_in_its_place()
 
 // A part's parse that panics on the part `boom`.
 fn panics_on_boom(part: &str) -> Vec<Value> {
-    // GUARD_EDIT_OK: feature 468 T230 - fix-up r264: `on_threads` takes `Value`s alone
     assert_ne!(part, "boom", "the part's own panic");
     vec![Value::from(part.len())]
 }
@@ -835,9 +828,8 @@ fn a_part_s_panic_on_its_thread_is_raised_again_on_the_caller_s() {
     assert!(said.contains("the part's own panic"), "{said}");
 }
 
-// GUARD_EDIT_OK: feature 477 T356 - a slow guard: the lines a reader names kept whole, in order, the rest never parsed
-// 477 T356: the lines holding a token are kept whole and in order - a token twice in a line, two tokens in one, the torn last line
-// with no newline - and a text with none keeps nothing.
+// The lines holding a token are kept whole and in order (a token twice in a line, two tokens in one, the torn last line with no newline),
+// and a text with none keeps nothing.
 #[test]
 fn the_lines_holding_a_token_are_kept_whole_in_order() {
     let text = "{\"batch\":\"b\",\"set\":[]}\n{\"event\":\"run\"}\n{\"set\":1,\"set\":2}\n{\"change\":\"x\"";
@@ -856,15 +848,14 @@ fn the_lines_holding_a_token_are_kept_whole_in_order() {
     );
 }
 
-// 490 T69: a ref's name for a task is its own feature's, with no `:` in it, which git refuses.
-// GUARD_EDIT_OK: feature 490 T69 - a test of the ref's name alone
+// A ref's name for a task is its own feature's, with no `:` in it, which git refuses.
 #[test]
 fn a_task_s_ref_is_named_by_its_own_feature() {
     assert_eq!(super::ref_name("490", "T69"), "490-T69");
     assert_eq!(super::ref_name("490", "489:T80"), "489-T80");
 }
 
-// 477 T161: a repair's done line that hands nothing in is read among the hand-ins, owning no task.
+// A repair's done line that hands nothing in is read among the hand-ins, owning no task.
 #[test]
 fn a_fix_up_s_done_line_is_a_hand_in_of_no_task_where_fix_ups_are_asked() {
     let mut fix = done("u2", "461 T01,T02", B);
@@ -878,7 +869,7 @@ fn a_fix_up_s_done_line_is_a_hand_in_of_no_task_where_fix_ups_are_asked() {
     assert_eq!(all[1].repair_of.as_deref(), Some("r4"));
 }
 
-// 470 T135: the pool's moots and its repairs' commits, each gathered in one pass.
+// The pool's moots and its repairs' commits, each gathered in one pass.
 #[test]
 fn the_moots_and_the_repairs_commits_are_gathered_in_one_pass() {
     let moot = |r: &str, why: &str| json!({"event": "moot", "repair_of": r, "moot": why});
@@ -897,7 +888,7 @@ fn the_moots_and_the_repairs_commits_are_gathered_in_one_pass() {
     assert_eq!(answers["r4"], [A, B]);
 }
 
-// 477 T257: the repair a commit's last `eject` line names, read through the log's index.
+// The repair a commit's last `eject` line names, read through the log's index.
 #[test]
 fn an_ejected_commit_s_repair_is_read_through_the_index() {
     let eject =
@@ -908,7 +899,7 @@ fn an_ejected_commit_s_repair_is_read_through_the_index() {
     assert_eq!(index.ejected_repair(B, &log), None);
 }
 
-// 499 T81: the repair a tree's last brief names is read till a brief naming none, or a new hold of the tree.
+// The repair a tree's last brief names is read till a brief naming none, or a new hold of the tree.
 #[test]
 fn a_tree_s_briefed_repair_is_its_last_brief_s_since_its_hold() {
     let line = |event: &str, tree: &str, repair: &str| json!({"event": event, "tree": tree, "detail": "499 T1", "kind": "fix", "repair": repair});

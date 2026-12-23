@@ -148,7 +148,7 @@ fn lane_13_ended_lands_nothing_ejects_nothing_and_every_reader_reads_it_ended_it
     assert_eq!(
         words,
         "lane: batch lane-13 ended by make lane-end on the round arbiter's ruling ask:lane-13-t25 - nothing landed, nothing ejected \
-         (3 run(s), 27.9 minutes): its 2 change(s) wait again, and develop's next snapshot forms a new batch"
+         (3 run(s), 27.9 minutes beside the builders): its 2 change(s) wait again, and develop's next snapshot forms a new batch"
     );
     assert_eq!(said.stdout, format!("{words}\n"));
     // every reader: the batch's state, whether a resume finds it open, each hand-in's state

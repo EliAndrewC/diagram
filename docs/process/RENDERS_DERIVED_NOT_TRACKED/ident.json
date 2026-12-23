@@ -1,0 +1,27 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "A picture the engine can draw again is never committed",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a generated picture found tracked, or a hand-drawn sheet's source left out of git"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": ".gitignore leaves out every generated picture of both pool trees"
+    },
+    {
+      "kind": "tool",
+      "what": "the render-sync recipe of the Makefile draws the live maps of main again"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the pictures and pages tracked under the two pool trees, counted by the search in a run's commands.txt"
+    }
+  ]
+}

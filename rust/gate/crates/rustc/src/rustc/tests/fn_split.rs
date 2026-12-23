@@ -1,4 +1,4 @@
-// A function refused as too long is split by its steps, not trimmed to just under the bar (497 T37, `fn_length/split.rs`): the tree
+// A function refused as too long is split by its steps, not trimmed to just under the bar (`fn_length/split.rs`): the tree
 // remembers the refusal, and the function and each one split from it pass again only at the lower bar, or with a stated reason.
 
 use std::path::{Path, PathBuf};
@@ -74,7 +74,7 @@ fn a_refused_function_trimmed_to_just_under_the_bar_is_refused_again() {
     let (code, said) = asked(&root);
     assert_eq!(code, 1, "{said}");
     assert!(said.contains("name its steps"), "{said}");
-    // 494 T63's own fix: one 15-line step moved out, 91 left
+    // trimmed: one 15-line step moved out, 91 left
     put(
         &root,
         &format!("{}{}", of("bundle", 15..106), of("step", 0..15)),

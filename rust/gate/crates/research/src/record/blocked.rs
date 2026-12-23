@@ -1,8 +1,9 @@
-// Blocked domains and banned citations: the one decision every fetch route, every store and the build ask (`record/blocked.py`, feature
-// 312; ported by feature 449 T144). A BLOCKED DOMAIN (an AI-generated site) is refused everywhere; a source forbidden for any other reason
-// is BANNED AT THE CITATION by URL pattern, never by domain (the GM, 2026-10-02). Every entry carries the GM's approval, or the list is
-// refused. The domain half - the list, a URL's host, the rule and its message - is the guard's `l7r_base::blocked`, which the
-// `blocked-fetch` guard reads too (FR-003); the patterns and the build's census are here.
+// Blocked domains and banned citations: the one decision that every fetch route, every store and the build ask for. A blocked domain (an
+// AI-generated site) is refused everywhere. A source forbidden for any other reason is banned at the citation, by URL pattern and never by
+// domain. Every entry carries the GM's approval, or the list is refused.
+//
+// The domain half - the list, a URL's host, the rule and its message - is `l7r_base::blocked`, which the `blocked-fetch` guard reads too;
+// the patterns and the build's refusals are here.
 
 use std::cell::OnceCell;
 use std::path::Path;
@@ -17,7 +18,7 @@ use crate::{Error, Result};
 
 pub const CITATIONS: &str = "banned-citations.json";
 
-// Every blocked domain (`blocked.domains`).
+// Every blocked domain.
 //
 // # Errors
 // The list's refusal: no approval, no domain or reason, not JSON.
@@ -25,7 +26,7 @@ pub fn domains(record_dir: &Path) -> Result<Vec<Rule>> {
     Ok(l7r_base::blocked::domains(record_dir)?)
 }
 
-// Every banned pattern, each compiled (`blocked.patterns`).
+// Every banned pattern, each compiled.
 //
 // # Errors
 // The list's refusal, or a pattern that does not compile (its message the regex library's words).
@@ -50,7 +51,7 @@ pub fn patterns(record_dir: &Path) -> Result<Vec<(Regex, Rule)>> {
     Ok(out)
 }
 
-// The two lists of one record, each read the first time it is needed, as the Python's cached readers were.
+// The two lists of one record, each read the first time it is needed and then kept, since the build asks about every cited URL.
 struct Lists<'d> {
     dir: &'d Path,
     domains: OnceCell<Vec<Rule>>,
@@ -119,8 +120,8 @@ pub fn check(url: &str, what: &str, record_dir: &Path) -> Result<()> {
 }
 
 // PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_never_cited
-// One build refusal per cited URL - a registry entry's (its comments' too) or a footnote's link - on a blocked domain or matching a
-// banned pattern (FR-003, FR-004); the census is the archive's, so what the build calls cited is one thing everywhere.
+// One build refusal per cited URL - one in a registry entry (its comments' too) or in a notes file - on a blocked domain or matching a
+// banned pattern. The census is the archive's, so what the build calls cited is one thing everywhere.
 //
 // # Errors
 // The registry's or a list's refusal.

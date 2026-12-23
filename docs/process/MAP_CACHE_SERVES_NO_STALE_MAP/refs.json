@@ -1,0 +1,92 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: MAP_CACHE_SERVES_NO_STALE_MAP.new_read_reported -->"
+    },
+    {
+      "file": "rust/gate/crates/pool/src/cache.rs",
+      "citation": "// PROCESS: MAP_CACHE_SERVES_NO_STALE_MAP.inputs_held"
+    }
+  ],
+  "named_by": [
+    "docs/process/map-work-checklist.md",
+    "rust/gate/crates/pool/cache.md",
+    "rust/gate/crates/pool/src/cache.rs",
+    "rust/gate/crates/pool/src/cache/tests.rs",
+    "rust/mode_a/src/reads.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/MAP_CACHE_SERVES_NO_STALE_MAP/CLAUDE.md",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/MAP_CACHE_SERVES_NO_STALE_MAP/CLAUDE.md",
+      "name": "rust/mode_a/src/reads.rs"
+    },
+    {
+      "file": "docs/process/MAP_CACHE_SERVES_NO_STALE_MAP/history.md",
+      "name": "specs/449-rust-codebase/derivations/T219-pipeline.md"
+    },
+    {
+      "file": "docs/process/MAP_CACHE_SERVES_NO_STALE_MAP/history.md",
+      "name": "449 T219"
+    },
+    {
+      "file": "docs/process/MAP_CACHE_SERVES_NO_STALE_MAP/ident.json",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/MAP_CACHE_SERVES_NO_STALE_MAP/ident.json",
+      "name": "rust/gate/crates/pool/src/cache.rs"
+    },
+    {
+      "file": "docs/process/MAP_CACHE_SERVES_NO_STALE_MAP/ident.json",
+      "name": "rust/gate/crates/pool/src/cache/tests.rs"
+    },
+    {
+      "file": "docs/process/MAP_CACHE_SERVES_NO_STALE_MAP/ident.json",
+      "name": "rust/mode_a/src/reads.rs"
+    },
+    {
+      "file": "docs/process/MAP_CACHE_SERVES_NO_STALE_MAP/measurements/results/2026-12-23T18-22-17Z/commands.txt",
+      "name": "rust/mode_a/src"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "MAP_CACHE_SERVES_NO_STALE_MAP.new_read_reported"
+    },
+    {
+      "file": "rust/gate/crates/pool/src/cache.rs",
+      "rule": "MAP_CACHE_SERVES_NO_STALE_MAP.inputs_held"
+    },
+    {
+      "file": "rust/gate/crates/pool/src/cache/tests.rs",
+      "rule": "MAP_CACHE_SERVES_NO_STALE_MAP.inputs_held"
+    },
+    {
+      "file": "rust/gate/crates/pool/src/cache/tests.rs",
+      "rule": "MAP_CACHE_SERVES_NO_STALE_MAP.late_change_unpublished"
+    },
+    {
+      "file": "rust/gate/crates/pool/src/cache/tests.rs",
+      "rule": "MAP_CACHE_SERVES_NO_STALE_MAP.miss_is_read"
+    },
+    {
+      "file": "rust/gate/crates/pool/src/cache/tests.rs",
+      "rule": "MAP_CACHE_SERVES_NO_STALE_MAP.one_run_at_once"
+    },
+    {
+      "file": "rust/gate/crates/pool/src/cache/tests.rs",
+      "rule": "MAP_CACHE_SERVES_NO_STALE_MAP.published_whole"
+    },
+    {
+      "file": "rust/mode_a/src/reads.rs",
+      "rule": "MAP_CACHE_SERVES_NO_STALE_MAP.miss_is_read"
+    }
+  ]
+}

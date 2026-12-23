@@ -1,6 +1,5 @@
-// A WAIT CLAUSE'S DAY (477 T526, moved out of `set_down_hooks.rs` under the file-scale bar): the day after a landing that a `(waits: a
-// full day after ...)` clause names, the clause read by `l7r_records::features::waits` (494 T60).
-// GUARD_EDIT_OK: feature 477 T526 - the day reading's own file
+// A WAIT CLAUSE'S DAY: the day after a landing that a `(waits: a full day after ...)` clause names, the clause read by
+// `l7r_records::features::waits`.
 
 use std::path::Path;
 
@@ -8,10 +7,9 @@ use l7r_records::features::waits::landing;
 
 use super::{landings, now, Lands, DAY_MICROS};
 
-// GUARD_EDIT_OK: feature 477 T526 - the day form shared with the builders' queue
-// A DAY-AFTER CLAUSE STILL WITHIN ITS DAY (477 T526): `title`'s `(waits: a full day after ...)` clause, its tasks' latest landing in
-// `feature`'s event log less than a day ago - whatever their boxes say, which the caller reads by its own rules (the builders' queue
-// joins the clause's tasks to an entry's `waits=`, `builder_queue/lined.rs`). False for any other line; `lands` read once a ranking.
+// Whether `title`'s `(waits: a full day after ...)` clause is still within its day: its tasks' latest landing in `feature`'s event
+// log is less than a day ago. The tasks' boxes are not asked: the caller reads them by its own rules (the builders' queue joins the
+// clause's tasks to an entry's `waits=`, `builder_queue/lined.rs`). False for any other line; `lands` is read once a ranking.
 //
 // # Errors
 // An event log that cannot be read.

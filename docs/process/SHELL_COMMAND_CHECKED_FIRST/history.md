@@ -13,3 +13,7 @@ Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: t
 | guard | what it does | escape |
 |---|---|---|
 | `shell_check_hooks.rs` | a command that does not parse, an executing backtick, a `-m` with a quote or newline, a foreign co-author | `SHELL_CHECK_OK` |
+
+## 2026-12-23: the decision names all seven rules (489 T41)
+
+The decision said "Four rules" while the guard held seven: `cut-conflict` (477 T549), `heredoc-prompt` (497 T83) and `sed-address` (500 T17) had been added without it. It also called `commit-dash-m` "a refusal rather than a rewrite", though the guard rewrites a message it can move exactly. The rules moved out of the table's cell into a list of their own, each read against the guard's source. No rule's behavior changed.

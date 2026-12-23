@@ -1,5 +1,5 @@
-// 468 T36, RED FIRST: a filing keeps its in-flight mark in the tree's git directory while it runs, for a hand-in to leave its text
-// out; a filing kept on a quick already red says so last.
+// A filing keeps its in-flight mark in the tree's git directory while it runs, for a hand-in to leave its text out; a filing kept
+// on a quick already red says so last.
 
 use l7r_gate_core::ci::fixtures::put;
 
@@ -41,7 +41,7 @@ fn a_filing_s_mark_names_its_text_while_it_runs_and_is_gone_at_its_end() {
 
 #[test]
 fn a_title_an_open_box_holds_is_filed_again() {
-    // 468 T41 (lane-73 f120): the duplicate-title refusal T36 added, which no task asked for, is taken out
+    // a title that an open box holds already is no reason to refuse
     let (_dir, root) = quick_repo("in-flight-twice");
     assert_eq!(cli(&root, "the same find").code, 0);
     let again = cli(&root, "the same find");

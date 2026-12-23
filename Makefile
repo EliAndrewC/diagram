@@ -369,7 +369,7 @@ hooks-changed: hooks-test
 hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each guard still has a companion; HOOKS_OWN=<rev> runs only the suites whose hook's own sources changed since its merge base with HEAD (l7r-guard deps --own, 461 T182), and each suite HOOKS_NAMED names besides (499 T04), writing the hooks stamp only where every suite is green or unchanged at its key and the messages check green (464 T65); SUITE=<guard> runs that one guard's suite, every shard, stamped at its key, and nothing else (477 T182)   [HOOKS_ALL=1] [HOOKS_OWN=<rev> [HOOKS_NAMED=<guard>,...]] [SUITE=<guard>]
 	@root=$$(git rev-parse --show-toplevel); gitdir=$$(git rev-parse --path-format=absolute --git-common-dir); fail=""; n=0; skipped=0; unpicked=0; across=0; \
 	: "SUITE=<guard> RUNS THAT ONE GUARD'S SUITE (477 T182): hooks-test took no SUITE=, so 484 T28's builder, briefed to run one suite with it, got '0 guard suites green, 74 unchanged' and nothing run; it runs as make guard-messages SUITE= runs it (hookrun.sh --suite: every shard, even at a stamped key, stamped green), its wordings left to that target"; \
-	if [ -n "$(SUITE)" ]; then st=$$("$$root/scripts/hooks/l7r-guard.sh" messages store "$$root") && [ -n "$$st" ] || { echo "hooks-test: no store of rendered messages (l7r-guard messages store $$root said nothing)" >&2; exit 1; }; \
+	if [ -n "$(SUITE)" ]; then export L7R_SUITE_BUILD="$${L7R_SUITE_BUILD:-kept}"; st=$$("$$root/scripts/hooks/l7r-guard.sh" messages store "$$root") && [ -n "$$st" ] || { echo "hooks-test: no store of rendered messages (l7r-guard messages store $$root said nothing)" >&2; exit 1; }; \
 	  exec "$$root/tests/hooks/hookrun.sh" --suite "$$gitdir" "$$st" "$(SUITE)" hooks-test; fi; \
 	work=$$(mktemp -d); trap 'rm -rf "$$work"' EXIT; \
 	roster=$$(for h in $$root/scripts/hooks/*-hooks.sh $$root/scripts/gates/review-gate.sh $$root/scripts/gates/entry-gate.sh $$root/scripts/gates/claims-gate.sh $$root/scripts/gates/cohort-gate.sh $$root/scripts/gates/plan-gate.sh $$root/scripts/gates/closing-checks.sh $$root/scripts/gates/static-run.sh $$root/scripts/gates/review-tree.sh $$root/scripts/gates/l7r-gate.sh $$root/scripts/sync-with-main.sh $$root/scripts/land-tooling.sh $$root/scripts/state-sync.sh $$root/scripts/container/setup-dev-env.sh $$root/scripts/git-hooks/pre-commit $$root/scripts/records-move.sh $$root/scripts/pages/page-session.sh $$root/scripts/hooks/l7r-guard.sh $$root/tests/hooks/parts.sh $$(for s in layout-world queue-and-wait-layout makefile-layout check-tool-signals; do [ -f $$root/tests/hooks/test-$$s.sh ] && echo $$root/tests/hooks/$$s.sh; done) $$(find $$root/tests/hooks -maxdepth 1 -lname guard-shim.sh | sort); do basename $$h; done | sort -u); \
@@ -393,7 +393,7 @@ hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each 
 	export HOOKS_SHIM="$$("$$root/scripts/hooks/l7r-guard.sh" trace shim "$$gitdir" 2>/dev/null)" HOOKS_ROOT="$$root"; \
 	: "THE LAUNCHERS' BINARIES BUILT AND CHECKED ONCE A RUN (feature 449 T205): each call of l7r-gate.sh or l7r-guard.sh walked its Rust sources to see whether to build, about 1,400 and 2,000 paths, and under the read recorder each path was a line of the suite's log - sync-with-main's run wrote 1,260,877 lines; with the fresh binaries named here a call skips the walk and hookrun.sh records the sources once a suite (an empty gate name, where its build failed, leaves every call to walk as before; the guard's is never empty here, the run having stopped above, 451 T449)"; \
 	: "ITS l7r-gate ANSWERS EVERY VERB OF THE RUN (499 T38): L7R_GATE_FRESH_ALL tells the launcher the fresh l7r-gate is the run's, so an area's verb runs it, never a program of its own"; \
-	export L7R_GATE_FRESH="$$(L7R_GATE_PRINT_FRESH=1 "$$root/scripts/gates/l7r-gate.sh" 2>/dev/null </dev/null)" L7R_GUARD_FRESH="$$gfresh" L7R_GATE_FRESH_ALL=1; \
+	export L7R_GATE_FRESH="$$(L7R_GATE_PRINT_FRESH=1 "$$root/scripts/gates/l7r-gate.sh" 2>/dev/null </dev/null)" L7R_GUARD_FRESH="$$gfresh" L7R_GATE_FRESH_ALL=1 L7R_SUITE_BUILD=own; \
 	: "THIS TREE'S STORE OF RENDERED MESSAGES (feature 451 T281), under its own git directory: a green job writes it (hookrun.sh), the check below reads it"; \
 	HOOKS_MESSAGES="$$("$$root/scripts/hooks/l7r-guard.sh" messages store "$$root")"; export HOOKS_MESSAGES; [ -n "$$HOOKS_MESSAGES" ] || { echo "hooks-test: no store of rendered messages (l7r-guard messages store $$root said nothing)" >&2; exit 1; }; \
 	: "A SPLIT SUITE'S SHARDS ARE KEYED TOO (feature 451 T20, plan D17): deps seeds a guard's key from test-<name>.sh, which a split suite no longer has, so each shard is keyed as a name of its own and the suite's sha is its guard's key and its shards' keys hashed together - an edited shard reruns the suite"; \
@@ -830,7 +830,7 @@ plan-archive:   ## [project] move a plan's finished sections (every task ticked,
 	@if [ -z "$(F)" ]; then printf 'make plan-archive: F=<feature> is required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan archive "$(F)"
 
-archive-split:  ## [project] cut a feature's plan-done.md and tasks-done.md into parts of at most 64 KiB under specs/<feature>/archive/, whole task by whole task, with index.json and the reader's note INDEX.md (451 T537); rerunnable, a flat tail written since folded in; the one way a feature is first split, after which the tick folds its tail on its own   F=<feature>
+archive-split:  ## [project] cut a feature's finished records into parts under specs/<feature>/archive/, with index.json and the reader's note INDEX.md: plan-done.md and tasks-done.md in parts of at most 20,000 bytes, whole task by whole task (a longer task cut at line breaks), and the closed tasks' plan-review.json entries in parts of at most 64 KiB (451 T537); rerunnable, a flat tail written since folded in; the tick folds plan-done.md and tasks-done.md on its own once archive/ stands or either is past 20,000 bytes   F=<feature>
 	@if [ -z "$(F)" ]; then printf 'make archive-split: F=<feature> is required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan split "$(F)"
 
@@ -1004,7 +1004,7 @@ builder-brief:  ## [project] the standing block of a builder's brief, printed to
 	$(if $(SCHED_OK),$(LOGESCAPE) SCHED_OK "$$SCHED_OK",@:)
 	$(if $(BUILT_OK),$(LOGESCAPE) BUILT_OK "$$BUILT_OK",@:)
 	$(if $(HOLDER_OK),$(LOGESCAPE) HOLDER_OK "$$HOLDER_OK",@:)
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" builder-brief "$(T)" "$(or $(F),$(SPECIFY_FEATURE))" "$$KIND" "$(JOBS)" "$(MEASURES)" "$(CRATE)" "$(BLOCKS)" "$(LOAD)" "$(ENTRY)" "$(REPAIR)" "$(CLOSE_OUT)"
+	@[ -z "$${L7R_LANE_AGENT:-}" ] || export L7R_GATE_TOOLS=1; "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" builder-brief "$(T)" "$(or $(F),$(SPECIFY_FEATURE))" "$$KIND" "$(JOBS)" "$(MEASURES)" "$(CRATE)" "$(BLOCKS)" "$(LOAD)" "$(ENTRY)" "$(REPAIR)" "$(CLOSE_OUT)"
 
 # A POOL TREE GOES TO ITS NEXT TASK AS SOON AS ITS BUILDER'S WORK IS COMMITTED (451 T394; the GM, 2026-11-27: "if our tooling
 # indicates that we have spent over 2 hours blocking on the second tier then that's a HUGE problem"): the three warm trees stood
@@ -1999,12 +1999,13 @@ CPU_COUNT ?= $(shell nproc 2>/dev/null || echo 8)
 # recipe, from a script or from the idle timer left no trace. Each parse records its goals `ran` in <git dir>/tool-usage.jsonl
 # (the default goal's name when none is given); `make -n` and `make -q` run nothing and record nothing. `make tool-yield` counts
 # a target's runs from these lines alone and reads their outcomes from the event log. The line is the gate's (`l7r-gate log goals`,
-# feature 449 T129), where a Python start on every parse was `usage_log.py`'s; a build the gate owes runs here first, as for any target.
+# feature 449 T129), where a Python start on every parse was `usage_log.py`'s. It runs on develop's shared build and starts none: a parse
+# that waited for a build held every command of a tree behind it, a filing for over six minutes on 2026-12-23.
 
 # THE OUTERMOST MAKE'S GOAL, FOR WHAT A RECIPE LOGS (499 T33): set by the first make and kept by every make under it (`?=` leaves the
 # environment's), so the tool store's asks.log (`scripts/hooks/lib/tool-store.sh`) names the target a build was asked for, which 499
 # T31 could join only from holds.jsonl after the fact.
 export L7R_MAKE_GOAL ?= $(firstword $(or $(MAKECMDGOALS),$(.DEFAULT_GOAL)))
 ifeq (,$(findstring n,$(filter-out --%,$(firstword $(MAKEFLAGS))))$(findstring q,$(filter-out --%,$(firstword $(MAKEFLAGS)))))
-_TOOL_YIELD_RAN := $(shell L7R_GATE_STALE_OK=1 "$(dir $(abspath $(firstword $(MAKEFILE_LIST))))scripts/gates/l7r-gate.sh" log goals $(or $(MAKECMDGOALS),$(.DEFAULT_GOAL)) >/dev/null 2>&1)
+_TOOL_YIELD_RAN := $(shell L7R_GATE_STALE_OK=1 L7R_GATE_NO_BUILD=1 L7R_GATE_TOOLS=1 "$(dir $(abspath $(firstword $(MAKEFILE_LIST))))scripts/gates/l7r-gate.sh" log goals $(or $(MAKECMDGOALS),$(.DEFAULT_GOAL)) >/dev/null 2>&1)
 endif

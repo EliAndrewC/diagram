@@ -1,4 +1,4 @@
-// A test run past its bound has its program's live state recorded once beside its `test` Phase line (feature 451 T463, `alive.rs`):
+// A test run past its bound has its program's live state recorded once beside its `test` Phase line (`alive.rs`):
 // a stand-in test binary starts a child and stays until the record appears, so the record catches both alive whatever the load.
 
 use std::time::Duration;
@@ -21,9 +21,9 @@ exit 0"#;
 // The knob a test shortens the bound with (`alive.rs`).
 const KNOB: &str = "L7R_RUST_ALIVE_MS";
 
-// The shortened bound, in ms: any bound will do, as the record is held until the stand-in's child runs (`gate`, 468 T80). It was
-// 100 ms, then 5000 ms (468 T79): at 100 ms the record held the stand-in's shell alone (age 0.1 s, its `sleep 46.3` not yet forked) in
-// 1 of 40 crate runs under make under-load, and no clock rules that race out; at 1 ms without the gate 1 of 5 unloaded runs was red.
+// The shortened bound, in ms: any bound will do, as the record is held until the stand-in's child runs (`gate`). Without the gate
+// no bound rules out the race, since on a loaded machine the record can hold the stand-in's shell alone, its `sleep 46.3` not yet
+// forked.
 const SHORT: &str = "1";
 
 // Where a tree's records go: beside its event logs.
@@ -104,8 +104,8 @@ fn a_built_binary_past_its_bound_is_caught_once_and_named_on_its_test_line() {
     assert_eq!(done.code, 0, "{}", done.stderr);
     let lines = phases(&root);
     caught(&root, test_line(&lines, "rust/a"), &root.join("rust/a"));
-    // 497 T10: the green crate's output names the run past its bound, what it stood in and its record; a stand-in printing no
-    // per-test times has no slowest tests to name
+    // the green crate's output names the run past its bound, what it stood in and its record; a stand-in printing no per-test times
+    // has no slowest tests to name
     let out = &done.stdout;
     let named = test_line(&lines, "rust/a")["alive"]
         .as_str()
@@ -122,7 +122,7 @@ fn a_built_binary_past_its_bound_is_caught_once_and_named_on_its_test_line() {
     );
 }
 
-// 451 T470: a built binary is asked libtest's per-test times (`-Z unstable-options --report-time`, under `RUSTC_BOOTSTRAP=1`), and a
+// A built binary is asked libtest's per-test times (`-Z unstable-options --report-time`, under `RUSTC_BOOTSTRAP=1`), and a
 // run past its bound has them on the end of its record, slowest first, a test with no time (ignored) last; the test lines are out of
 // the crate's output, its summary kept.
 // Asserts COMPILER_RUNS_SUPERVISED.slow_runs_recorded.
@@ -152,14 +152,14 @@ fn a_caught_binary_s_per_test_times_end_its_record_slowest_first() {
     let text = std::fs::read_to_string(&named).unwrap();
     let times = "=== per-test times, slowest first (libtest --report-time)\ntest t::slow ... ok <31.250s>\ntest t::fast ... ok <0.001s>\ntest t::off ... ignored\n";
     assert!(text.ends_with(times), "{text}");
-    // 497 T10: the slowest tests named in full on the check's output, after the bound's line, an ignored test never
+    // the slowest tests named in full on the check's output, after the bound's line, an ignored test never
     let slowest = "rust-checks: SLOW: its slowest tests: t::slow 31.250 s, t::fast 0.001 s\n";
     assert!(out.contains(slowest), "{out}");
     assert!(super::super::alive::slowest(&["test t::off ... ignored".to_owned()]).is_empty());
     assert!(text.contains("sleep 46.3"), "{text}");
 }
 
-// 451 T473: a record written prunes the directory to the newest 50 (`alive.rs`'s `KEEP`), oldest first by mtime, never the one
+// A record written prunes the directory to the newest 50 (`alive.rs`'s `KEEP`), oldest first by mtime, never the one
 // just written.
 // Asserts COMPILER_RUNS_SUPERVISED.slow_runs_recorded.
 #[test]
@@ -206,7 +206,7 @@ fn a_record_written_keeps_only_the_newest_records() {
 fn a_cargo_test_run_past_its_bound_is_caught_through_cargo() {
     let (root, _, _) = kept_crates();
     // the stand-in is the crate's test run alone: cargo is asked `--version` too, unwatched, where a stand-in would make the gate
-    // before the watched run starts and wait out its cap for a record never written (468 T80: 1 of 6 runs red, 98 s)
+    // before the watched run starts and wait out its cap for a record never written
     let body = format!(
         "case \"$*\" in *--no-run*) exit 0;; \"test \"*) ;; *) exit 0;; esac\n{}",
         lingering(&alive_dir(&root))
@@ -223,7 +223,7 @@ fn a_cargo_test_run_past_its_bound_is_caught_through_cargo() {
     caught(&root, test_line(&lines, "rust/a"), &root);
 }
 
-// 468 T80: a run that ends before its gate is made records nothing, though past its bound.
+// A run that ends before its gate is made records nothing, though past its bound.
 // Asserts COMPILER_RUNS_SUPERVISED.slow_runs_recorded.
 #[test]
 fn a_run_ended_before_its_gate_records_nothing() {
@@ -305,7 +305,7 @@ fn the_record_reads_a_process_s_tree_from_proc_and_is_cut_at_its_cap() {
     assert!(text.contains(&detail), "{text}");
     assert!(text.contains("    thread t-11 R do_wait\n"), "{text}");
     assert!(!text.contains("pid 20 "), "{text}");
-    // the ceiling's names (461 T107): each thread but a process's first, once, and each process by its command line
+    // the ceiling's names: each thread but a process's first, once, and each process by its command line
     for (tid, comm) in [
         ("15", "batch::tests::a"),
         ("16", "batch::tests::a"),
@@ -318,7 +318,7 @@ fn the_record_reads_a_process_s_tree_from_proc_and_is_cut_at_its_cap() {
         )
         .unwrap();
     }
-    // 497 T10: each with the wait it stands in, where it stands in one (a thread with no `wchan`, or `0`, says none)
+    // each with the wait it stands in, where it stands in one (a thread with no `wchan`, or `0`, says none)
     std::fs::write(proc.join("10/task/17/wchan"), "pipe_read").unwrap();
     std::fs::write(proc.join("10/task/16/wchan"), "0").unwrap();
     // a command line's newline (a `sh -c` script's) read as a space, so the one line naming it is not cut
@@ -330,7 +330,7 @@ fn the_record_reads_a_process_s_tree_from_proc_and_is_cut_at_its_cap() {
         "11 prog --11 x in hrtimer_nanosleep",
     ];
     assert_eq!(procs, procs_in);
-    // the bound's `SLOW` line (497 T10) names them, the bound and the record
+    // the bound's `SLOW` line names them, the bound and the record
     let said = super::super::alive::slow(
         &proc,
         (10, "prog", ""),
@@ -357,9 +357,9 @@ fn the_record_reads_a_process_s_tree_from_proc_and_is_cut_at_its_cap() {
     );
 }
 
-// 497 T10's plan review: the bound's line names the tests still running in full - a test binary's own list (its program under
-// `deps/`, run from its directory with its filters and none of its output's words) kept to the names a running thread's cut name
-// begins, less those the output so far reports ended; one started but not ended (one test thread's `test <name> ... `) still runs.
+// The bound's line names the tests still running in full - a test binary's own list (its program under `deps/`, run from its
+// directory with its filters and none of its output's words) kept to the names a running thread's cut name begins, less those the
+// output so far reports ended; one started but not ended (one test thread's `test <name> ... `) still runs.
 // Asserts COMPILER_RUNS_SUPERVISED.slow_runs_recorded.
 #[test]
 fn the_bound_s_line_names_the_tests_still_running_in_full() {

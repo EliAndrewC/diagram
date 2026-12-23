@@ -418,7 +418,7 @@ fn went(out: &mut String, sum: &Sum, level: &str) {
         &[
             "agent",
             "model",
-            "min",
+            "min (agents overlap)",
             "tokens",
             "share",
             "turns",

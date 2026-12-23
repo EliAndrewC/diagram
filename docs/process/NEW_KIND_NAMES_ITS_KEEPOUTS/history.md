@@ -9,7 +9,7 @@
 ## Things alone, or their captions too (2026-07-26)
 
 - **Weighed**: labels left to a list of their own, against the one register.
-- **Taken**: `captions_too`. `docs/guidance/engine/placement/part-2.md` dates it to the GM.
+- **Taken**: `captions_too`. The guide to placement, since deleted, dated it to the GM.
 - **Reopens**: a caption that has to lie across what it names.
 
 ## A passage on placement, or a decision about maps (2026-12-23, 503 T43)
@@ -19,3 +19,11 @@
 - **Reopens**: the hamlet generator given a table of pairs again, which can refuse them.
 - **Measurements**: whether a table of pairs stands in the generator
   - `2026-12-23T17-31-51Z`: none does
+
+## A second decision on the same choice, or this one (2026-12-23, 503 T44)
+
+- **Weighed**: the guide's passages on the older engine's registry made a decision of their own, against joined to this one.
+- **Taken**: joined, with `one_registry`, `every_builder_writes` and `new_kind_questioned` added.
+- **Reopens**: a pair whose answer depends on more than the two kinds.
+- **Measurements**: the overlap checks of the finished hamlet
+  - `2026-12-23T18-22-17Z`: 8 lines name the test of whole areas

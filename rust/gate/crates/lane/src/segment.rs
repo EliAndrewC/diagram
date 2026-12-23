@@ -415,6 +415,10 @@ fn promotion_phrase(
             f.count("promoting", n);
             let since = entered::since(&ours, v, |x| x["event"] == "snapshot", tier_eject);
             times(f, ["promoting_since", "promoting_minutes"], since);
+            // a prefix that moved `develop` is a landing too, of the changes it held
+            let landed = ours.iter().find(|x| x["event"] == "moved");
+            let landed = landed.and_then(|x| x["utc"].as_str());
+            times(f, ["landed_at", "landed_minutes"], landed);
             f.set("promoting_state", said);
             f.count("promotion_queued", m);
             return;

@@ -659,7 +659,7 @@ pub fn report(
             let count = |k: &str| l[k].as_array().map_or(0, Vec::len);
             let _ = writeln!(
                 out,
-                "lane: the last landed batch {}: {} landed, {} ejected, {} run(s), {} minutes",
+                "lane: the last landed batch {}: {} landed, {} ejected, {} run(s), {} minutes beside the builders",
                 l["batch"].as_str().unwrap_or_default(),
                 count("landed"),
                 count("ejected"),

@@ -76,6 +76,7 @@ back: file the code change with `make task-add`, take it out and hand in the res
 THE KINDS: `fix`, `measurement`, `build-half`, `closing-half` and `fixup` (never chosen by hand), each with its file here. Every
 kind that changes source stops at the FIRST TIER's checks.
 
+<!-- PROCESS: COVERAGE_FLOOR_FULL.unrun_message_named -->
 - An assertion's failure MESSAGE stays on the assertion's own line or is left out: on a line of its own it is never reached while
   the assertion holds, and the batch gate's coverage refuses it (451 T343).
 - A FUNCTION REFUSED AS TOO LONG IS SPLIT BY ITS STEPS, not trimmed to just under the bar (497 T37, the GM 2026-12-19): name its steps,

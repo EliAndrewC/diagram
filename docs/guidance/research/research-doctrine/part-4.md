@@ -36,7 +36,7 @@ auto-loads when a session edits the record; the archive and the download list ar
   `.claude/agents/round-arbiter.md`, no request.md holds it; his recorded words for the rule are 2026-10-21's, in
   `specs/405-engine-findings-from-385/request.md`, Amendment 8: *"adding more space between farms is fine as long as it's in
   line with our research"*). Where a placer admits no candidate the answer is that room, never a relaxed rule, a dropped
-  feature or a refused map ([`placement/part-3.md`](../../engine/placement/part-3.md), "PLACED RIGHT, NEVER REPAIRED"). A number set only to implement against
+  feature or a refused map ([`MAP_RULE_KEPT_BY_ITS_PLACER`](../../../process/MAP_RULE_KEPT_BY_ITS_PLACER/CLAUDE.md), [`ROOM_GIVEN_BEFORE_PACKING`](../../../process/ROOM_GIVEN_BEFORE_PACKING/CLAUDE.md)). A number set only to implement against
   (an UNRESEARCHED or convenience size, reach or band) is a knob to move, never a target to defend; the round arbiter asks this
   of every ruling. So is a `GUESS` (searched, the record silent) and a `CONVENTION`, and a number no claim states at all: `make
   tunables` lists the first three, `make tunables INLINE=1` the last (feature 417 T28; the GM, 2026-10-25, `specs/417-all-seeds-pass/request.md`, "Feature 417 - the GM's request, verbatim (2026-10-24)"). A fixing pass that moves one

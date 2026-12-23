@@ -1,5 +1,5 @@
-// RED FIRST (489 T89): `make task-add` asks the filing checklist's first three questions of a measurement task and of a `docs` one as
-// it is filed (the GM 2026-12-18: "the checklist at filing replacing the plan review"); before T89 it filed both unasked.
+// `make task-add` asks the filing checklist's first three questions of a measurement task and of a `docs` one as it is filed: such
+// a task lands no code, and the checklist takes the place of a plan review.
 
 use l7r_gate_core::ci::fixtures::put;
 
@@ -71,7 +71,7 @@ fn a_filing_that_lands_code_says_so_and_any_other_kind_is_asked_nothing() {
     assert!(!tasks.contains("T02"), "{tasks}");
     // a fix is asked nothing; one its filer knows to land no code carries the answers given, all three or none
     let local = "[kind: local/tooling] the gate refuses";
-    // 501 T23: a fix says its rank, here neither blocking nor perf
+    // a fix says its rank, here neither blocking nor perf
     let neither = ("TASK_BLOCKING", "0");
     let (said, _, plan) = filed(local, &[neither], "");
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -99,7 +99,7 @@ fn a_filing_whose_checklist_stands_elsewhere_is_not_asked_again() {
         let (said, ..) = filed(DOCS, &[env], "");
         assert_eq!(said.code, 0, "{env:?}: {}", said.stderr);
     }
-    // and one that runs the default, its plan reviewed
+    // one whose procedure runs the default, its plan reviewed, is asked all the same
     let (said, ..) = filed(DOCS, &[("TASK_PROCEDURE", "documentation")], "");
     assert_eq!(said.code, 2, "{}", said.stdout);
 }

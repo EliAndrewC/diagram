@@ -1,21 +1,17 @@
-// THE TREE'S TARGET LOCK BEFORE THE SLOT (feature 461 T253). Cargo holds its build directory (`<target>/<profile>/.cargo-lock`,
-// an exclusive `flock`) for the length of a call, so a second cargo of the same tree waits on it - and a call of the checks took
-// its build slot first and then started cargo, so it held a wide slot with no thread running while the tree's background pre-warm
-// (`prewarm.rs`) finished the crate in flight: in 461 T249's run A 24 s of 63 (`docs/records/measurements/2026-11-30/build-slots/
-// results.md`, section 2). Counted from the Phase lines of the clone's event logs and `/diagram`'s, 2026-11-26 22:00Z to
-// 2026-12-01 02:43Z: 125 compiling steps (121 `build`, 2 `test`, 1 `lint`, 1 `cover-build`) started inside a `prewarm` line of
-// their own tree, 1,794 s of overlap, of which up to 705 s fell in a `slot-wait` (no slot held) - so about 1,090 s of a held slot
-// idle, an estimate (the overlap is the step's start to the pre-warm line's end; `tool-build`'s 22, under `target/tool`, wait on no
-// lock the pre-warm takes and are left out).
+// THE TREE'S TARGET LOCK BEFORE THE SLOT. Cargo holds its build directory (`<target>/<profile>/.cargo-lock`, an exclusive `flock`)
+// for the length of a call, so a second cargo of the same tree waits on it. A call of the checks that took its build slot first and
+// then started cargo would hold that slot with no thread running while the tree's background pre-warm (`prewarm.rs`) finished the
+// crate in flight, and other trees would wait for a slot nobody used.
 //
 // So a call waits for its build directory's lock to be free FIRST, holding nothing, and then takes its slot (`slot::around`,
-// `slot::around_small`). A look is `flock -n` on the lock file, opened read only and never made, dropped at once: it holds the
-// lock for the length of one `flock` start, so a cargo asking at that instant waits that long. The wait is the slot's own
-// throughput rule, never a refusal: its ceiling, notice and poll are the slot's knobs, past the ceiling the call goes on to its
-// slot as before (said), and a lock file missing, a `flock` that cannot start, or no slots on the machine (a run under a holder,
+// `slot::around_small`). A look is `flock -n` on the lock file, opened read only and never made, dropped at once: it holds the lock
+// for the length of one `flock` start, so a cargo asking at that instant waits that long. The wait is the slot's own throughput
+// rule, never a refusal: its ceiling, notice and poll are the slot's knobs, past the ceiling the call goes on to its slot all the
+// same (said), and a lock file missing, a `flock` that cannot start, or no slots on the machine (a run under a holder,
 // `L7R_BUILD_SLOTS=0`) is no wait. The lock taken free is not kept: another cargo may take it between the look and this call's
-// cargo, which then waits as before - the pre-warm starts no crate once a real run is in its tree, so that is a race of a poll.
-// The wait writes no `Phase` line of its own: it falls in its step's span (`build`, `lint`), where cargo's own wait fell before.
+// cargo, which then waits holding its slot - the pre-warm starts no more builds in this directory once a real run is in its tree,
+// so that is a race of a poll. The wait writes no `Phase` line of its own: it falls in its step's span (`build`, `lint`); a
+// coverage build's falls in none, its clock starting after its slot is taken.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

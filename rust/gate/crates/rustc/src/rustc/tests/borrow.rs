@@ -1,5 +1,6 @@
-// NO PLACES, AND IDLE TOKENS LENT (494 T22, `slot/pool.rs`, `slot/policy.rs`): a long build grows by the critical path's and the lane's
-// tokens while nobody entitled to them waits, gives each back, and lets a short build's first token go before its own and a critical build's further ones before its further ones.
+// NO PLACES, AND IDLE TOKENS LENT (`slot/pool.rs`, `slot/policy.rs`): a long build grows by the tokens lent to it while nobody
+// entitled to them waits, gives each back, and lets a short build's first token go before its own and a critical build's further
+// ones before its further ones.
 
 use std::collections::BTreeMap;
 use std::fs::File;
@@ -62,8 +63,7 @@ fn a_lone_long_build_grows_to_every_token_but_the_critical_paths() {
     let got = (0..5).filter_map(|_| one_byte(&mut r)).count();
     assert_eq!(got, 5, "the common tokens and the lane's idle ones");
     assert!(nothing(&mut r), "it borrowed one kept back");
-    // catches a critical build left on one token, or a second one on none, until a borrower runs out of crates (promotion's
-    // check-3636, 2026-12-23, 20 minutes)
+    // catches a critical build left on one token, or a second one on none, until a borrower runs out of crates
     let critical = Pool::of(&none, &dir, true).unwrap();
     let (first, mut c) = joined(&critical);
     assert_eq!(one_byte(&mut c), Some(b'+'));
@@ -217,8 +217,7 @@ fn crowd(dir: &Path) -> [(Joined, File); 3] {
     [critical, long, on(&wide(dir), second)]
 }
 
-// Catches a critical build left on its first token while the long builds beside it take each one freed (develop's refresh of
-// cfbf9df60f, 13.2 min on 2026-12-20).
+// Catches a critical build left on its first token while the long builds beside it take each one freed.
 #[test]
 fn a_critical_build_that_is_building_takes_each_token_freed_before_a_long_one_grows() {
     let dir = scratch("borrow-critical-grows");
@@ -262,7 +261,7 @@ extern "C" {
     fn flock(fd: i32, operation: i32) -> i32;
 }
 
-// A builder's gate build's mark `name` (499 T57) as `build-slot.sh` holds it: a shared lock on the file beside the tokens, held while
+// A builder's gate build's mark `name` as `build-slot.sh` holds it: a shared lock on the file beside the tokens, held while
 // the file returned is.
 fn gate_mark(dir: &Path, name: &str) -> File {
     use std::os::unix::io::AsRawFd as _;
@@ -278,8 +277,8 @@ fn gate_mark(dir: &Path, name: &str) -> File {
     file
 }
 
-// Catches a test, lint or pre-warm build growing by a token freed while a builder's `l7r-gate` build is short of one (499 T57: 200 of
-// 2026-12-20's 208 ran beside other compiles at 3.5 to 4.8 times the rate of the 8 alone), and a critical build held back by it.
+// Catches a test, lint or pre-warm build growing by a token freed while a builder's `l7r-gate` build, which its builder waits on,
+// is short of one, and a critical build held back by it.
 #[test]
 fn a_builder_gate_build_short_of_a_token_stops_every_growth_but_a_critical_ones() {
     let dir = scratch("borrow-gate-more");
@@ -298,8 +297,8 @@ fn a_builder_gate_build_short_of_a_token_stops_every_growth_but_a_critical_ones(
     assert!(comes_to(&dir, 8, 0));
 }
 
-// Catches a long build taking its first token while a builder's `l7r-gate` build waits for its own (499 T57), and a short build's held
-// back by it.
+// Catches a long build taking its first token while a builder's `l7r-gate` build waits for its own, and a short build's held back
+// by it.
 #[test]
 fn a_builder_gate_build_waiting_for_its_first_holds_back_a_long_builds_first_alone() {
     let dir = scratch("borrow-gate-first");
