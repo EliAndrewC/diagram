@@ -4,17 +4,18 @@ rules and prints the standing block, and the guard asks only that the block's ma
 
 ## The command
 
-- `sized_first`: `JOBS_MAX` is 3, where the measured hand-off rate steps up: 52% of briefs of four or more jobs handed off, 22% of
+- `sized_first`: `JOBS_MAX` is 3, a GUESS sized from the measured hand-off rate: 52% of briefs of four or more jobs handed off, 22% of
   three, 16% of one or two. `MEASURES_MAX` is 6, a GUESS set under the seven crates one "job" timed before it ended at 308,000 tokens.
   The count is required, since a caller who did not think to count is the case the bound is for. A refusal prints the split to run.
-  It stops at the caller's own counts: reading jobs out of a brief's prose would refuse correct briefs. So a brief whose text holds more jobs
-  than it says passes. A measurement of two or three jobs passes, as the one seen in a week was a sound bundle. The scheduling policy's ranking asks the same test, so its pick is never a brief the
+  It stops at the caller's own counts (the 2026-11-26 entry weighs reading the prose), so a brief whose text holds more jobs than it
+  says passes. A measurement of two or three jobs passes (weighed in the 2026-12-01 entry). The scheduling policy's ranking asks the same test, so its pick is never a brief the
   sizing refuses. It runs before the
   handout so a refused brief holds no tree. No escape: split the brief.
 - `mechanism_split`: three of three such tasks briefed as one reached the cap before closing. The command holds it, not the guard,
   because it already reads the task's line. The test is four phrases ("a new command", "a new guard", "a guard refuses", "a PreToolUse
   check") or a hyphenated `make` target no Makefile knows, the hyphen being what tells a target from "make sure"; a target handed in and not yet on `develop` is
-  known, and a flag is no target. It misses a mechanism in other words. `SIZING_OK` is for a line that names a command or guard the
+  known, so the task is not split; where its tree starts at `develop`, the command says it waits for that hand-in's promotion.
+  A flag is no target. It misses a mechanism in other words. `SIZING_OK` is for a line that names a command or guard the
   task only repairs. A lane repair, and a brief again in the tree its task holds, are not asked: they were sized once.
 - `bundle_whole`: tasks one builder builds in one tree are one brief, since an escape on every bundle would spend the escape on correct
   work. Its jobs together are at most three. Where the tree is held for only some of them the command refuses, naming a brief for each,
@@ -30,14 +31,15 @@ rules and prints the standing block, and the guard asks only that the block's ma
   reader of a pool tree's log, or a case the block cannot fit, such as a resume in a tree already held. It is read on a line of its own, so a
   brief that quotes it has not taken it; one with no reason is refused.
 - `builders_only`: a pool tree is known by the pool's registry, not by a name's shape, and a hand brief by its `STOP POINT` line, which 23
-  of a week's builders' dispatches carried and none of its 107 readers did. A guard that fires on a reader teaches the session to
-  bypass it, so a check told the builder's tree passes. It misses a hand brief with no tree, marker or stop line, which
+  of a week's builders' dispatches carried and none of its 107 readers did. A check is told the builder's tree in order to read it, so
+  naming the tree does not make it a builder, and it passes. It misses a hand brief with no tree, marker or stop line, which
   `COORDINATOR_ONLY_ORCHESTRATES` holds at the builder's first edit.
-- `marker_borne_out`: a marker edited by hand, or one whose tree went to another task, is no sizing. It cannot tell a marker typed by hand
+- `marker_borne_out`: a marker edited by hand, or one whose tree went to another task, is no sizing. The kind `fixup` is for the lane's
+  entry alone, because its tree starts at the batch as carried. It cannot tell a marker typed by hand
   with a true tree. Instead: run the command again.
 - `measurement_edits_nothing`: a measurement's report is the next builder's brief. It is narrow on purpose, those three openings and six
-  words (`fix`, `fixes`, `implement`, `patch`, `build it`, `red-first`), a GUESS: the numbered form `(n)` would have refused 4 of a week's 31
-  measurement briefs, none ordering an edit. It reads the prompt alone, not a brief kept in a file. Instead: send the measurement
+  words (`fix`, `fixes`, `implement`, `patch`, `build it`, `red-first`), a GUESS; a numbered form `(n)` is not read (the
+  2026-12-01 entry). It reads the prompt alone, not a brief kept in a file. Instead: send the measurement
   alone, then a `fix` brief.
 - `no_build_on`: a builder told to build on another task's commits moved its tree's HEAD, and its hand-in met that task's changes as its
   own. The hand-in carries `staging` forward itself. Only an order is read, never a line that names a task, nor the command's own line on an
@@ -52,6 +54,3 @@ rules and prints the standing block, and the guard asks only that the block's ma
 - `reuse_by_knob`: the knob says whether a reported builder may take another task; at `fresh`, the default, it may not. At `warm` the
   marker is held to `marker_borne_out` and the rules after it. A message with no marker passes, being a question or a resume. Instead:
   dispatch the block anew.
-
-A note asking the builder for a coverage run is refused by the same guard; that rule is `COVERAGE_FLOOR_FULL`'s
-(`docs/process/COVERAGE_FLOOR_FULL/`).

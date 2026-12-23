@@ -88,13 +88,15 @@
 
 - **Weighed**: the hand-in taking a moved tree's work from the commit it stands on; the brief refused the line that moves it.
 - **Taken**: both; the refusal is `no_build_on`.
-- **Rejected**: leaving the brief's line to the session, whose "build on their commits" had made 468 T241's hand-in conflict in three files.
+- **Rejected**: leaving the brief's line to the session, whose order to build on another task's commits had made 468 T241's
+  hand-in conflict in three files.
 - **Reopens**: a builder that must work on another task's unlanded commit, which `BLOCKS=` cannot order.
 
 ## 2026-12-07: a target handed in is no new mechanism (477 T155)
 
 - **Weighed**: `mechanism_split` sizing a target that `staging` holds and `develop` lacks as new; saying the task waits for its promotion.
-- **Taken**: such a target counts as known, in `mechanism_split`.
+- **Taken**: such a target counts as known, in `mechanism_split`, so the task is not split; where its tree starts at `develop`, the
+  command says it waits for that hand-in's promotion.
 - **Rejected**: two builders for a mechanism already built.
 - **Reopens**: a task's line refused as a mechanism for a target some branch of the lane holds.
 
@@ -125,7 +127,7 @@
 - **Weighed**: refusing by the lane's dispatch line alone (477 T484), which is written only once the builder has started; a lock over the
   runner's briefing, with the launch record read at the brief and at the dispatch.
 - **Taken**: the lock and both readings: `one_builder_a_tree`. The two at the command have no escape.
-- **Rejected**: the dispatch line alone, which left a window of about 20 seconds in which 485 T126 got a second builder; an escape at the
+- **Rejected**: the dispatch line alone, under which 485 T126 got a second builder while the runner's was still starting; an escape at the
   command, since briefing beside a live builder is the defect itself.
 - **Reopens**: two builders found in one tree.
 
@@ -135,7 +137,8 @@
 - **Taken**: neither: `bundle_whole` stays the session's to ask and `JOBS_MAX` stays 3, in `sized_first`.
 - **Rejected**: offering them, which would have saved 1.6 to 6.4 hours of 285, with more tokens spent carrying the first task's context than
   the saving is sure to return.
-- **Reopens**: a small task's fixed steps passing 17 minutes, or half the small tasks having an open partner, both GUESSes.
+- **Reopens**: a small task's fixed steps passing 17 minutes, or half the small tasks among the last 500 landed having an open
+  partner, the minutes, the share and the window all GUESSes.
 - **Measurements**:
   - 2026-12-18, 406 one-task builders of a week (`docs/records/measurements/2026-12-18/489-t93-fixed-cost/`).
 

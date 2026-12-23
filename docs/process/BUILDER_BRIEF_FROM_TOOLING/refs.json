@@ -1696,10 +1696,6 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/why.md",
-      "name": "docs/process/COVERAGE_FLOOR_FULL"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/why.md",
       "name": "scripts/container/builder"
     }
   ],

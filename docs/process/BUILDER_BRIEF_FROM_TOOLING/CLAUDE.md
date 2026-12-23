@@ -12,7 +12,8 @@ The guard, on an Agent call, a workflow's `agent()` call or a `SendMessage`:
 - `block_required`: a builder's dispatch with no `BUILDER-BRIEF` line of its own is refused.
 - `builders_only`: a builder's dispatch is an ad-hoc or `builder` agent whose prompt names a pool tree, holds a marker or opens a line
   `STOP POINT`; a defined check, the claims round and a mention pass.
-- `marker_borne_out`: the marker's kind is known, its jobs within `JOBS_MAX`, its tree held in the pool for every task named.
+- `marker_borne_out`: the marker's kind is `fix`, `measurement`, `build-half`, `closing-half` or `fixup`, its jobs within `JOBS_MAX`,
+  its tree held in the pool for every task named.
 - `measurement_edits_nothing`: a `KIND=measurement` brief with a `Job`, `Part` or `Step <n>` line ordering a fix is refused.
 - `no_build_on`: a line asking the builder to build on another task's commit is refused.
 - `builder_agent`: a marked builder goes as `subagent_type: "builder"`.
