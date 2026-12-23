@@ -15,7 +15,7 @@ covers: STALE_S
 covers: REMIND_S
 ---
 
-461 T152 (`rust/guard/shared/lane/src/lane_hold.rs`, `rust/gate/crates/lane/src/hold.rs`, `rust/guard/session/src/guards/pool_idle_hooks.rs`).
+461 T152 (`rust/guard/shared/lane/src/lane_hold.rs`, `rust/gate/crates/lane/src/hold.rs`, `rust/guard/builders/src/guards/pool_idle_hooks.rs`).
 STALE_S = 1800 s (the knob `LANE_HOLD_STALE_S`) is a GUESS: the lane's own gate attempts of 2026-11-28 ran 0.3 to 28.5 minutes (the
 `run` lines of its log, as `wake.rs`'s STALL_S records them) and a landing by hand runs that gate once, so a hold past 30 minutes
 with hand-ins queued behind it is more likely forgotten than in use. No record states the figure: it is a knob to move, never a

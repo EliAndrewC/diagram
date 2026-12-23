@@ -17,6 +17,7 @@ use serde_json::{json, Value};
 
 use crate::guards::workflow_hooks::WAVE_JOBS;
 use l7r_base::log;
+use l7r_base::py_text::lines_kept;
 use l7r_base::session::Session;
 use l7r_base::sha256;
 use l7r_base::state::field;
@@ -54,39 +55,6 @@ static ESCAPE: LazyLock<Regex> = LazyLock::new(|| re(r#"AGENT_PREFIX_OK\s*[=:]\s
 
 fn matches(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
-}
-
-// `str.splitlines(keepends=True)`.
-#[must_use]
-pub fn lines_kept(text: &str) -> Vec<&str> {
-    let (mut out, mut start) = (Vec::new(), 0);
-    let mut chars = text.char_indices().peekable();
-    while let Some((at, c)) = chars.next() {
-        let mut end = at + c.len_utf8();
-        if c == '\r' && chars.peek().is_some_and(|(_, n)| *n == '\n') {
-            chars.next();
-            end += 1;
-        }
-        if matches!(
-            c,
-            '\n' | '\r'
-                | '\x0b'
-                | '\x0c'
-                | '\x1c'
-                | '\x1d'
-                | '\x1e'
-                | '\u{85}'
-                | '\u{2028}'
-                | '\u{2029}'
-        ) {
-            out.push(&text[start..end]);
-            start = end;
-        }
-    }
-    if start < text.len() {
-        out.push(&text[start..]);
-    }
-    out
 }
 
 fn width(line: &str) -> usize {

@@ -1,7 +1,7 @@
 // A TASK HELD FOR THE GM WHOSE WAITS HAVE LANDED IS READY FOR HIM (501 T17): an open box of an open feature that an open GM question
 // names (`asks_the_gm`, `make gm-review`'s open reading) and whose own `(waits: ...)` clause names tasks that have
 // all landed, so that question is the one thing left holding it ([`super::waits`] says so and nothing else). The session's Stop names
-// each one to the GM (`l7r_guard_session`'s `escalation_hooks::gm_ready`); `make gm-reviewed` (the row given a `reviewed` date) or
+// each one to the GM (`l7r_guard_questions`' `escalation_hooks::gm_ready`); `make gm-reviewed` (the row given a `reviewed` date) or
 // the question's hold cleared takes it off this list. A box with no wait clause is not listed: it was the GM's from the turn its
 // question was kept, which the kept-question rule names that turn. WHY: 495 T43 (the GM 2026-12-19: "a task that, like, waits on
 // me where you as the orchestrator would let me know when that is ready") became his when 495 T42 landed (2026-12-19 21:08Z), and

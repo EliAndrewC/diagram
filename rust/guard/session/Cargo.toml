@@ -1,4 +1,4 @@
-# One of the five families `l7r_guard` is split into (494 T41, by 494 T16's module graph): the guards on the session's own conduct: the coordinator, the builders' briefs and stops, the questions, the reviews, the workflows.
+# One of the seven families `l7r_guard` is split into (494 T41, by 494 T16's module graph; the builders' guards and the questions split from it by 501 T94): the guards on the session's own conduct: the coordinator, its dispatches (briefs, models, shared prompts, workflows) and the reviews.
 # WHY: the one crate's test harness compiled at 1.09 GB, and an edit of one guard recompiled every guard
 # (docs/records/measurements/2026-12-18/494-t16-shared-guard-split/results.md). `l7r_guard` runs every family's guards in its fixed order.
 # GUARD_EDIT_OK: 494 T41 - the guard crate split by family; no guard's check changes
@@ -10,14 +10,10 @@ publish = false
 
 # What the tests read of the tree at run time (feature 449 T93): a change there runs them again.
 [package.metadata.l7r]
-reads = ["Makefile", "scripts/", ".claude/settings.json", ".claude/workflows/", ".claude/agents/"]
+reads = [".claude/settings.json", ".claude/workflows/", ".claude/agents/"]
 # The tests that read them (477 T246, `rustc/kept/readers.rs`): a test that names the tree outside them is refused by `make rust-test`
 # until it is named here.
 readers = [
-  "guards::builder_confine_hooks::tests::light::the_list_is_the_makefile_s",
-  "guards::last_run_hooks::tests::",
-  "guards::pool_idle_hooks::autostart::tests::a_session_start_entry_runs_it_with_async_rewake",
-  "guards::pool_idle_hooks::autostart::tests::a_stop_entry_restarts_the_watchdog_after_its_wake",
   "guards::workflow_hooks::tests::the_repositorys_close_out_passes_the_guard",
 ]
 
@@ -25,7 +21,6 @@ readers = [
 name = "l7r_guard_session"
 
 [dependencies]
-l7r_guard_run_state = { path = "../run_state" }
 l7r_base = { path = "../shared/base" }
 l7r_records = { path = "../shared/records" }
 # the walk of a command and its parked stages, out of `l7r_records` (499 T97)
@@ -34,10 +29,6 @@ l7r_tree_walk = { path = "../shared/tree_walk" }
 l7r_check_rounds = { path = "../shared/check_rounds" }
 l7r_hooks = { path = "../shared/hooks" }
 l7r_lane = { path = "../shared/lane" }
-l7r_queue = { path = "../shared/queue" }
-# the set-down's Stop guard and its transcript readers, out of the queue (499 T90)
-l7r_set_down = { path = "../shared/set_down" }
-l7r_event_log = { path = "../shared/event_log" }
 serde = "1"
 # `float_roundtrip`: the workspace's set (feature 449 T139, `rust/Cargo.toml`)
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }

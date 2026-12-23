@@ -1,12 +1,11 @@
-// A resume's early return on its runner's compare (491 T15), moved here from the run's `bring` tests with `resume` (499 T99).
+// A resume that stops because the runner's build is behind the tree's tool.
 
 use serde_json::json;
 
 use crate::run::bare::{bare, sha, ID};
 use crate::run::Lane;
 
-// A RESUME WHOSE RUNNER'S TOOL MOVED (461 T153; 491 T15, from `run::tests::outrun`'s real-git resume): it resumes nothing - no
-// attempt, no line - and the batch stays open for the tree's build.
+// It writes no line and runs no attempt, so the batch stays open for the runner of the tree's build.
 #[test]
 fn a_resume_whose_runner_s_tool_moved_runs_nothing_and_leaves_the_batch_open() {
     let b = bare("lane-bring-resume");

@@ -1,21 +1,21 @@
-// `make audit`'s guard firings less the test fixtures' rows already on the live guard log (feature 451 T444).
+// `make audit`'s guard firings, less the rows that tests wrote into the live guard log.
 //
-// WHY: until 451 T143 three crates' tests wrote rows into `~/.claude/guard-log`, and those rows remain. No field marks one - its
-// session is `unknown` and its `cwd` and `transcript` empty, as every row a gate tool writes outside a hook - so only content
-// tells a class apart, measured 2026-11-27 over a copy of the live log (127,416 rows): `checks` `check-closed` rows whose reason
-// is the tests' "nothing to close here" (2,230 of 2,234; the other four carry a session's own reason), and `plan-gate` and
-// `task-add` rows naming a feature with no `specs/` directory (`449-x`, `600-x`, `444-x`: 982 blocked and 15 escaped, the 15
-// carrying a session's exported `PLAN_REVIEW_OK` into the fixture; `9001-x`: 9). With them the plan gate read 48% escaped; without,
-// 69% (1,560 of 2,262). Label: CONVENTION - a content rule over a closed set of rows, which 451 T143's fix stopped adding to.
+// Tests of three crates once wrote rows into `~/.claude/guard-log`, and those rows remain. Counted, they would lower the plan
+// gate's escape rate from 69% to 48%. No field marks one: its session is `unknown` and its `cwd` and `transcript` are empty, as in
+// every row a gate tool writes outside a hook. So a row is told by its content:
 //
-// What a real firing could match: a session closing checks with the reason "nothing to close here" word for word, and a plan-gate
-// or task-add row of a feature whose `specs/` directory the reading tree lacks (a clone behind main) - so the left-out line names
-// each slug with its count, and a tree with no `specs/` directory at all leaves out none of those. The `sync-with-main`
-// `closing-owes` rows (1,017 on the same copy) are a real refusal's byte for byte, so a signal from outside the row tells them (451
-// T468, `runs.rs`): one inside a cohort crate's test run is left out; one before the event logs' first `Phase` line cannot be told,
-// stays counted and makes the guard's escape rate unknown; any other, and any after `FIXTURES_END`, is a real refusal's. Beside the
-// unknown rate the guard's line gives the rate over its TOLD rows - those the audit keeps, written at or after the first `Phase`
-// line - once there are `TOLD_ENOUGH`, or how many it is short (451 T480: 2 blocked and 3 escaped on the copy of 2026-11-27).
+// - a `checks` `check-closed` row whose reason is the tests' own "nothing to close here";
+// - a `plan-gate` or `task-add` row that names a feature with no `specs/` directory.
+//
+// A real firing could match either: a session closing checks with those very words, or a feature the reading tree does not have
+// yet. So the line that says what was left out names each feature with its count, and a tree with no `specs/` directory at all
+// leaves out none of the second kind.
+//
+// The `sync-with-main` `closing-owes` rows that tests wrote are byte for byte a real refusal's, so a signal from outside the row
+// tells them: the times of the cohort crate's test runs (`runs.rs`). A row inside such a run is left out. A row older than the
+// event logs cannot be told: it stays counted, and makes the guard's escape rate unknown. Any other row, and any row after
+// `FIXTURES_END`, is a real refusal's. Beside the unknown rate the guard's line gives a rate over its told rows, those that are
+// kept and are as new as the event logs, once there are `TOLD_ENOUGH` of them; until then it says how many are missing.
 
 use std::path::Path;
 
@@ -32,18 +32,18 @@ pub(super) struct LeftOut {
     closed: usize,
     plan: Vec<(String, usize)>,
     task: Vec<(String, usize)>,
-    // The cohort crate's test runs, the signal for the `closing-owes` rows (451 T468).
+    // The cohort crate's test runs, the signal for the `closing-owes` rows.
     runs: Runs,
     // `closing-owes` rows inside one of those runs, left out.
     in_run: usize,
     // `closing-owes` rows before the event logs' first `Phase` line, counted, which no signal tells apart.
     untold: usize,
-    // The guard's kept rows at or after that line, `(blocked, escaped)`: the rows a signal can tell (451 T480).
+    // The guard's kept rows at or after that line, `(blocked, escaped)`: the rows a signal can tell.
     told: (usize, usize),
 }
 
-// The told rows a rate is given over (451 T480). GUESS: below 20 one row moves the rate by five points or more, so it would read
-// as a measurement it is not; a knob to move.
+// The told rows a rate is given over. GUESS: below 20 one row moves the rate by five points or more, so it would read as a
+// measurement it is not; a knob to move.
 // PROCESS: `GUARD_FIRINGS_LOGGED`
 pub(super) const TOLD_ENOUGH: usize = 20;
 
@@ -67,7 +67,7 @@ fn feature_like(name: &str) -> bool {
 // `<feature> T<n>: ...`.
 fn named(guard: &str, detail: &str) -> Option<String> {
     let name = match guard {
-        // its directory's path, in either layout (498 T04)
+        // its directory's path, in either layout of `specs/`
         "plan-gate" => l7r_records::features::lookup::read(detail)
             .filter(|r| r.file.is_empty() && !detail.contains(' '))
             .map(|r| r.unit.name())
@@ -95,7 +95,7 @@ impl LeftOut {
         }
     }
 
-    // Whether `guard`'s escape rate rests on rows no signal tells apart (451 T468).
+    // Whether `guard`'s escape rate rests on rows no signal tells apart.
     pub(super) fn untold(&self, guard: &str) -> bool {
         guard == SYNC && self.untold > 0
     }
@@ -115,7 +115,7 @@ impl LeftOut {
         false
     }
 
-    // What beside the guard's unknown rate the told rows say: a rate over them, or how many it is short (451 T480).
+    // What the told rows say beside the guard's unknown rate: a rate over them, or how many it is short.
     pub(super) fn told_rate(&self) -> String {
         let (blocked, escaped) = self.told;
         let n = blocked + escaped;

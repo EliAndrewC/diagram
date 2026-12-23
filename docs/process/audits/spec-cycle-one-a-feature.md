@@ -10,10 +10,10 @@ threshold: 1 prompt past FIRST_LINE_MAX, or 1 such pair (GUESS)
 cost: at a spec-cycle or spec-amend dispatch only, one listing of the session's subagents directory and a read of at most FIRST_LINE_MAX bytes and one meta file for each transcript moved within the window
 last-audited: 2026-12-09
 cadence-days: 30
-covers: rust/guard/session/src/guards/pool_idle_hooks/amending.rs
+covers: rust/guard/builders/src/guards/pool_idle_hooks/amending.rs
 covers: FIRST_LINE_MAX
 ---
-477 T295 (`rust/guard/session/src/guards/pool_idle_hooks/amending.rs`): the session's `Agent` dispatch of `spec-cycle` or `spec-amend` on a
+477 T295 (`rust/guard/builders/src/guards/pool_idle_hooks/amending.rs`): the session's `Agent` dispatch of `spec-cycle` or `spec-amend` on a
 feature is refused while another of its drafters of that feature runs (its meta file not `"finished": true`, its transcript moved
 within `WINDOW_S`, 3,600 s, which `event-log-attribution-windows.md` names by name; the knob is this guard's, a GUESS past
 spec-cycle's 45-minute ceiling). The feature is read from the running agent's prompt, the first line of its transcript, read at

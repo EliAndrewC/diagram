@@ -1,9 +1,9 @@
-// A BISECTION STUCK ON A CHANGE IT CANNOT EJECT (feature 468 T76): check-669, -670 and -671 on 2026-12-02 each ended on 475 T02
-// (7207d05bfe, an earlier ejection whose revert could not be made), so `develop` held while the real reds - 468 T74's pipe-race
-// line among them - sat later on `staging`, never named. The first such end names each red's own source (a line naming a file and
-// its line, the chain's commit that last touched it), asks the round arbiter once and marks its owed line `stuck`; a later snapshot whose
-// chain still holds the change is run whole, never bisected again nor asked again, and moves `develop` once it is green (the
-// arbiter's ruling on ask:tier-475-T02-stuck: test a snapshot that runs through the fix, never re-blame or eject T02).
+// A bisection stuck on a change it cannot eject (one ejected already, or a tier's revert, with no open repair to wait for): every
+// later bisection would end on it again, so `develop` would be held while the real reds later on `staging` are never named. The
+// first such end names each red's own source (a line naming a file and its line, the chain's commit that last touched it), asks the
+// round arbiter once and marks its owed line `stuck`. A later snapshot whose chain still holds the change is run whole, never
+// bisected again nor asked again, and moves `develop` once it is green: what is tested is a snapshot that runs through the fix, and
+// the change is never blamed or ejected again.
 
 use std::fmt::Write as _;
 
@@ -35,8 +35,8 @@ fn hand_in_as(w: &World, feature: &str, task: &str, file: &str) -> String {
     sha
 }
 
-// The checks as the case had them: `rust-test` red on T02's own file until its fix lands (T02 alone red, the whole tip not), and
-// `hooks-test` red on the pipe-race line of `tests/hooks/race.sh` until `race-fix.txt` lands, the line naming its file.
+// The checks: `rust-test` red on T02's own file until its fix lands (T02 alone red, the whole tip not), and `hooks-test` red on the
+// pipe-race line of `tests/hooks/race.sh` until `race-fix.txt` lands, the line naming its file.
 fn run(tree: &Path, target: &str, attempt: &Path) -> i32 {
     let has = |f: &str| tree.join(f).exists();
     let mut text = std::fs::read_to_string(attempt).unwrap_or_default();

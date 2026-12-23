@@ -1,7 +1,6 @@
-// THE PROMOTION TICKS NOTHING (486 T06, plan D3; `promoted.rs`): a green move of `develop` writes one `promoted` line where it
-// promoted a hand-in main does not hold, and no tick commit - a hand-in's commit holds its own tick (486 T05), so `develop` holds it
-// with the work. A hand-in main already holds, a repair's and a bisection's red change write no line. Before 486 T06 the move
-// ticked each promoted hand-in on `develop` in a commit of its own (477 T198).
+// The promotion ticks nothing (`promoted.rs`): a green move of `develop` writes one `promoted` line where it promoted a hand-in
+// main does not hold, and no tick commit - a hand-in's commit holds its own tick, so `develop` holds it with the work. A hand-in
+// main already holds, a repair's and a bisection's red change write no line.
 
 use super::direct::{bare_main, handed_in, stepped, world, BLOCKING};
 use super::*;
@@ -61,8 +60,8 @@ fn staging_holds(w: &World, rev: &str) -> bool {
     .is_empty()
 }
 
-// 486 T06, the promotion ticks nothing (plan D3): a green move writes its `promoted` line - `id`, `develop` - with no `ticked`, no
-// tick commit and no `owed` line; `develop` is the hand-in itself, main untouched and the done ref kept for the batch.
+// A green move writes its `promoted` line - `id`, `develop` - with no `ticked`, no tick commit and no `owed` line; `develop` is the
+// hand-in itself, main untouched and the done ref kept for the batch.
 // Asserts TASK_TICK_BRANCH.promotion_ticks_nothing.
 #[test]
 fn a_green_move_writes_its_promoted_line_and_ticks_nothing() {
@@ -91,8 +90,8 @@ fn a_green_move_writes_its_promoted_line_and_ticks_nothing() {
     assert_eq!(of(&w, "owed"), Vec::<Value>::new());
 }
 
-// 486 T05's hand-in ticks its own box, and the task it builds inside it (`Built here: T03`): the promotion moves `develop` to that
-// commit, so `develop` holds both ticks by the hand-in's commit and the promotion adds none.
+// A hand-in ticks its own box, and the task it builds inside it (`Built here: T03`): the promotion moves `develop` to that commit,
+// so `develop` holds both ticks by the hand-in's commit and the promotion adds none.
 // Asserts TASK_TICK_BRANCH.promotion_ticks_nothing.
 #[test]
 fn a_hand_in_s_own_ticks_reach_develop_with_it() {
@@ -115,8 +114,8 @@ fn a_hand_in_s_own_ticks_reach_develop_with_it() {
     assert_eq!(of(&w, promoted::EVENT).len(), 1);
 }
 
-// A blocking hand-in the direct route put on main is ticked by neither route nor promotion (486 T06): main is the hand-in itself,
-// `develop` stays at the move and no promotion line is written.
+// A blocking hand-in the direct route put on main is ticked by neither route nor promotion: main is the hand-in itself, `develop`
+// stays at the move and no promotion line is written.
 // Asserts TASK_TICK_BRANCH.promotion_ticks_nothing.
 #[test]
 fn a_hand_in_main_already_holds_is_not_ticked_again_on_develop() {
@@ -146,8 +145,8 @@ fn a_repair_s_hand_in_ticks_nothing() {
     assert!(of(&w, promoted::EVENT).is_empty());
 }
 
-// A bisection's green prefix (`red.rs`) writes its `promoted` line as it moves `develop`, ticking nothing (486 T06); the red
-// change, ejected, ticks nothing either.
+// A bisection's green prefix (`red.rs`) writes its `promoted` line as it moves `develop`, ticking nothing; the red change, ejected,
+// ticks nothing either.
 // Asserts TASK_TICK_BRANCH.promotion_ticks_nothing.
 #[test]
 fn a_bisections_green_prefix_writes_its_line_and_ticks_nothing() {

@@ -1,6 +1,6 @@
-// `make tiers` on a real repository (461 T130): the record shown; a set written in the coordinator's tree with its `knob` line on
-// the lane's log; each refusal, nothing written. Every world in the develop branch layout (476 T38, step 11's unit R-T13): the
-// main checkout holding the common directory, the coordinator's tree under its `.worktrees/` named in the registry.
+// `make tiers` on a real repository: the record shown; a set written in the coordinator's tree with its `knob` line on the lane's
+// log; each refusal, nothing written. Every world is in the develop branch layout: the main checkout holding the common directory,
+// the coordinator's tree under its `.worktrees/` named in the registry.
 
 use l7r_gate_core::ci::fixtures::{git, repo};
 use serde_json::json;
@@ -54,7 +54,7 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
         NOW,
     );
     assert_eq!(staged.code, 0);
-    // built since 461 T133: no note (464 T05 took it out)
+    // the change and the record, no note between them
     assert!(
         staged
             .stdout
@@ -63,7 +63,7 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
         staged.stdout
     );
     let develop = super::set(&common, &coordinator, "start-base=develop", "w", NOW);
-    // built since 461 T134: no note
+    // the change and the record, no note between them
     assert!(
         develop
             .stdout
@@ -151,9 +151,9 @@ fn a_set_is_refused_with_nothing_written_outside_the_clone_and_on_a_pair_or_a_va
     );
 }
 
-// THE CORRECTNESS TIER LINTS ITS DELTA'S OWN CRATES (464 T101): lane-26, -27 and -29 each reached `develop` with a lint red the tier
-// never ran, turning a whole batch red at the landing. Every target of `check-tier-checks`' default is a rule of the real Makefile,
-// a lint among them, and `make check-tier lint-changed` runs `l7r-gate rust lint --own develop` - 462 T609's own-crate lint, the
+// The correctness tier lints its delta's own crates, so that a lint red, which it reports and never ejects, is named before the
+// develop-to-main batch meets it at the landing. Every target of `check-tier-checks`' default is a rule of the real Makefile, a
+// lint among them, and `make check-tier lint-changed` runs `l7r-gate rust lint --own develop` - the changed crates' own lint, the
 // crates built on them not linted - and nothing else.
 #[test]
 fn the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates() {
@@ -198,11 +198,10 @@ fn the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates() {
     assert_eq!(called, ["rust lint --own develop"], "{calls}");
 }
 
-// A WHOLE TEST RUN IS LEFT ONLY TO A COVERAGE RUN THAT COMES (489 T61): `--cover-next` lets the test step leave a crate's whole run to
-// the coverage after it, so a recipe passing it with no coverage step behind would end green on tests nobody ran - 489 T69 turned
-// `make builder-checks`' coverage off by default while the flag was being added. With no coverage behind it the first tier runs the
-// tests the change reaches (`--reaching`, 489 T80), the correctness tier each changed crate whole. The real recipes over a gate that
-// notes its calls.
+// A whole test run is left only to a coverage run that comes: `--cover-next` lets the test step leave a crate's whole run to the
+// coverage after it, so a recipe passing it with no coverage step behind would end green on tests nobody ran. With no coverage
+// behind it the first tier runs the tests the change reaches (`--reaching`), the correctness tier each changed crate whole. The
+// real recipes over a gate that notes its calls.
 #[test]
 fn the_first_tier_s_recipes_leave_the_whole_run_only_where_their_coverage_follows() {
     let dir = repo("lane-cover-next");
@@ -240,10 +239,9 @@ fn the_first_tier_s_recipes_leave_the_whole_run_only_where_their_coverage_follow
     }
 }
 
-// 483 T55 (its plan review, rounds 1 and 2): `review-tier=staged-to-develop` is refused while `develop`'s first-parent line past
-// `origin/main` holds a commit, no merge, whose message carries a `Decisions:` list - a hand-in past the builder's tier, owed its
-// review at the develop-to-main batch - whatever paths it touches; a filing (no list) holds nothing, and once main holds develop's
-// commits the switch is taken.
+// `review-tier=staged-to-develop` is refused while `develop`'s first-parent line past `origin/main` holds a commit, no merge, whose
+// message carries a `Decisions:` list - a hand-in past the builder's tier, owed its review at the develop-to-main batch - whatever
+// paths it touches; a filing (no list) holds nothing, and once main holds develop's commits the switch is taken.
 #[test]
 fn the_switch_to_staged_to_develop_is_refused_while_develop_holds_unreviewed_commits() {
     let dir = repo("lane-tiers-staged");

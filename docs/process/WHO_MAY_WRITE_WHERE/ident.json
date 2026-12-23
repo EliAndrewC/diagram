@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/session/src/guards/builder_confine_hooks.rs refuses a pool builder's write outside its tree and places its git writes where git runs"
+      "what": "rust/guard/builders/src/guards/builder_confine_hooks.rs refuses a pool builder's write outside its tree and places its git writes where git runs"
     },
     {
       "kind": "tool",
@@ -59,51 +59,9 @@
       "tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/own_commit/tests.rs::a_commit_waits_on_the_tree_s_commit_lock",
       "why": "plumbing: the tree's commit lock, held against a filing, which no rule of this card holds"
     },
-    {
-      "tests": "rust/guard/session/src/guards/builder_confine_hooks/tests.rs::the_guard_takes_the_writing_tools_before_a_call",
-      "why": "plumbing: the guard's event and matcher, no rule's outcome"
-    },
-    {
-      "tests": "rust/guard/session/src/guards/builder_confine_hooks/tests.rs::a_builder_s_read_of_a_plan_file_is_refused_naming_make_plan_section",
-      "why": "the same guard's plan-read refusal (plan.rs), a builder's plan read by make plan-section, which no rule of this card holds"
-    },
-    {
-      "tests": "rust/guard/session/src/guards/builder_confine_hooks/tests.rs::a_plan_read_escapes_with_a_reason_in_the_command_or_the_brief",
-      "why": "the same guard's plan-read refusal (plan.rs), a builder's plan read by make plan-section, which no rule of this card holds"
-    },
-    {
-      "tests": "rust/guard/session/src/guards/builder_confine_hooks/tests.rs::a_plan_read_plan_section_cannot_serve_passes",
-      "why": "the same guard's plan-read refusal (plan.rs), a builder's plan read by make plan-section, which no rule of this card holds"
-    },
-    {
-      "tests": "rust/guard/session/src/guards/builder_confine_hooks/tests.rs::at_review_tier_builder_a_read_with_a_limit_passes_before_its_section_s_edit",
-      "why": "the same guard's plan-read refusal (plan.rs), a builder's plan read by make plan-section, which no rule of this card holds"
-    },
-    {
-      "tests": "rust/guard/session/src/guards/builder_confine_hooks/tests.rs::a_plan_file_in_conflict_is_read_freely",
-      "why": "the same guard's plan-read refusal (plan.rs), a builder's plan read by make plan-section, which no rule of this card holds"
-    },
-    {
-      "tests": "rust/guard/session/src/guards/builder_confine_hooks/tests.rs::rewritten_reads_no_pair_as_none",
-      "why": "the same guard's plan-read refusal (plan.rs), a builder's plan read by make plan-section, which no rule of this card holds"
-    },
-    {
-      "tests": "rust/guard/session/src/guards/builder_confine_hooks/tests.rs::a_builder_s_long_make_in_the_background_is_run_in_the_foreground",
-      "why": "the same guard's background rewrite (background.rs), a builder's long make run in the foreground, which no rule of this card holds"
-    },
-    {
-      "tests": "rust/guard/session/src/guards/builder_confine_hooks/tests.rs::a_background_call_the_rule_does_not_name_passes",
-      "why": "the same guard's background rewrite (background.rs), a builder's long make run in the foreground, which no rule of this card holds"
-    },
-    {"tests": "rust/guard/session/src/guards/builder_confine_hooks/tests/light.rs", "why": "the same guard's build refusal (light.rs, 497 T09), nothing compiled in a light builder's tree, which no rule of this card holds"},
     {"tests": "tests/hooks/test-builder-confine-hooks.sh::a1 Bash \"$(b 'make rust-test CRATE=rust/guard')\" 'is a light tree, where nothing does'", "why": "the same guard's build refusal (light.rs, 497 T09), nothing compiled in a light builder's tree, which no rule of this card holds"},
     {"tests": "tests/hooks/test-builder-confine-hooks.sh::a1 Bash \"$(b 'cargo check')\" '`cargo` compiles'", "why": "the same guard's build refusal (light.rs, 497 T09), nothing compiled in a light builder's tree, which no rule of this card holds"},
     {"tests": "tests/hooks/test-builder-confine-hooks.sh::a1 Bash \"$(b 'make builder-checks CRATE=rust/guard')\"", "why": "the same guard's build refusal (light.rs, 497 T09), nothing compiled in a light builder's tree, which no rule of this card holds"},
-    {
-      "tests": "rust/guard/session/src/guards/builder_confine_hooks/tests/sleep.rs",
-      "why": "the same guard's sleep refusal (sleep.rs), a builder's wait on its plan review, which no rule of this card holds"
-    },
-    {"tests": "rust/guard/session/src/guards/builder_confine_hooks/tests/whole.rs", "why": "the same guard's whole-read refusal (whole.rs, 499 T20), a builder's large file read by its part, which no rule of this card holds"},
     {"tests": "tests/hooks/test-builder-confine-hooks.sh::a1 Read \"$(jq -nc --arg f \"$T/big.txt\" '{file_path:$f}')\" '9000 of its 9000 bytes, 0 lines'", "why": "the same guard's read bar (whole.rs, 499 T20, 501 T84), one call's file reads counted together, which no rule of this card holds"},
     {"tests": "tests/hooks/test-builder-confine-hooks.sh::a1 Bash \"$(b \"cd $T && cat big.txt\")\" \"sed -n '<a>,<b>p'\"", "why": "the same guard's whole-read refusal (whole.rs, 499 T20), a builder's large file read by its part, which no rule of this card holds"},
     {"tests": "tests/hooks/test-builder-confine-hooks.sh::a1 Bash \"$(b \"cat $T/big.txt  # WHOLE_READ_OK\")\" 'with no reason'", "why": "the same guard's whole-read refusal (whole.rs, 499 T20), a builder's large file read by its part, which no rule of this card holds"},
@@ -146,6 +104,48 @@
     {
       "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/light.rs",
       "why": "the brief's line saying nothing compiles in a light tree (497 T07); the brief's tree line instructs builder_confined, whose outcome the guard's tests assert"
-    }
+    },
+    {
+      "tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs::the_guard_takes_the_writing_tools_before_a_call",
+      "why": "plumbing: the guard's event and matcher, no rule's outcome"
+    },
+    {
+      "tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs::a_builder_s_read_of_a_plan_file_is_refused_naming_make_plan_section",
+      "why": "the same guard's plan-read refusal (plan.rs), a builder's plan read by make plan-section, which no rule of this card holds"
+    },
+    {
+      "tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs::a_plan_read_escapes_with_a_reason_in_the_command_or_the_brief",
+      "why": "the same guard's plan-read refusal (plan.rs), a builder's plan read by make plan-section, which no rule of this card holds"
+    },
+    {
+      "tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs::a_plan_read_plan_section_cannot_serve_passes",
+      "why": "the same guard's plan-read refusal (plan.rs), a builder's plan read by make plan-section, which no rule of this card holds"
+    },
+    {
+      "tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs::at_review_tier_builder_a_read_with_a_limit_passes_before_its_section_s_edit",
+      "why": "the same guard's plan-read refusal (plan.rs), a builder's plan read by make plan-section, which no rule of this card holds"
+    },
+    {
+      "tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs::a_plan_file_in_conflict_is_read_freely",
+      "why": "the same guard's plan-read refusal (plan.rs), a builder's plan read by make plan-section, which no rule of this card holds"
+    },
+    {
+      "tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs::rewritten_reads_no_pair_as_none",
+      "why": "the same guard's plan-read refusal (plan.rs), a builder's plan read by make plan-section, which no rule of this card holds"
+    },
+    {
+      "tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs::a_builder_s_long_make_in_the_background_is_run_in_the_foreground",
+      "why": "the same guard's background rewrite (background.rs), a builder's long make run in the foreground, which no rule of this card holds"
+    },
+    {
+      "tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs::a_background_call_the_rule_does_not_name_passes",
+      "why": "the same guard's background rewrite (background.rs), a builder's long make run in the foreground, which no rule of this card holds"
+    },
+    {"tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests/light.rs", "why": "the same guard's build refusal (light.rs, 497 T09), nothing compiled in a light builder's tree, which no rule of this card holds"},
+    {
+      "tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests/sleep.rs",
+      "why": "the same guard's sleep refusal (sleep.rs), a builder's wait on its plan review, which no rule of this card holds"
+    },
+    {"tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests/whole.rs", "why": "the same guard's whole-read refusal (whole.rs, 499 T20), a builder's large file read by its part, which no rule of this card holds"}
   ]
 }

@@ -1,5 +1,5 @@
-// 494 T50: a filing is asked the audit register's delta check over what it would put on `staging`, as a hand-in is (474 T40): a
-// measurement or a mechanism no entry names stops it, `staging` unmoved; one carrying its entry files; a spec-only one is not asked.
+// A filing is asked the audit register's delta check over what it would put on `staging`, as a hand-in is: a measurement or a mechanism no
+// entry names stops it, `staging` unmoved; one carrying its entry files; a spec-only one is not asked.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -11,7 +11,7 @@ const FIGURES: &str = "docs/records/measurements/2026-12-18/trials/results.md";
 const ENTRY: &str = "docs/process/audits/trials.md";
 const FIELDS: &str = "kind: adopted\ntitle: t\nfor: f\nmeasured: 2026-12-18\nmeasurement: m\ncommand: c\nfalsifier: f\nthreshold: t\ncost: c\nlast-audited: never\ncadence-days: 7\n";
 
-// RED FIRST: the trial figures of 2026-12-18 were filed with no entry, and stopped lane-602 whole at its first pass.
+// Figures filed with no entry would stop a whole lane batch at its first pass.
 #[test]
 fn a_filing_of_a_measurement_no_entry_names_is_refused_and_one_with_its_entry_files() {
     let w = World::new("file-staged-register", STAGED);
@@ -52,7 +52,7 @@ fn a_filing_of_a_measurement_no_entry_names_is_refused_and_one_with_its_entry_fi
     );
 }
 
-// RED FIRST: a mechanism the filing adds with no `covers:` line stops it too, with the line to write.
+// A mechanism the filing adds with no `covers:` line stops it too, with the line to write.
 #[test]
 fn a_filing_of_a_mechanism_no_entry_covers_is_refused() {
     let w = World::new("file-staged-register-agent", STAGED);

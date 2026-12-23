@@ -1,5 +1,5 @@
-// 494 T52: a poll after a pass that ran nothing rests until a branch tip or a log moves. While `develop` waited for r634 the runner
-// passed whole every 5 s, 346 s of CPU in 6 minutes.
+// A poll after a pass that ran nothing rests until a branch tip or a log moves. The runner polls every few seconds, and a whole
+// pass at each poll would keep a processor busy for as long as `develop` waits.
 
 use std::cell::Cell;
 

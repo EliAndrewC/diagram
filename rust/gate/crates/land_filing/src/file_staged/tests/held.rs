@@ -1,6 +1,6 @@
-// 468 T13, RED FIRST on lane-68's shape: the session's filing of new features' drafts - a spec with no FAITHFUL, a feature
-// directory with only its request.md - put on `staging` what the landing's first pass refuses there (the review gate, the Affects
-// check), and every lane batch stopped. Each such directory is held back, the rest filed, the clone keeping the drafts.
+// A filing of new features' drafts - a spec with no FAITHFUL, a feature directory with only its request.md - holds each such directory
+// back, files the rest, and the clone keeps the drafts. On `staging` the landing's first pass would refuse them (the review gate, the
+// Affects check) and stop every lane batch.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -16,8 +16,8 @@ fn on_staging(w: &World, rel: &str) -> bool {
     git(&w.root, &["ls-tree", "--name-only", STAGING, "--", rel]).trim() == rel
 }
 
-// lane-68's shape: a spec-amend's commit of two new features' drafts (467's unreviewed spec, 468's request.md alone) and a
-// request.md beside a FAITHFUL spec, then the session's own tasks.md filing.
+// A spec-amend's commit of two new features' drafts (467's unreviewed spec, 468's request.md alone) and a request.md beside a FAITHFUL
+// spec, then the session's own tasks.md filing.
 fn drafted(tag: &str) -> World {
     let w = World::new(tag, STAGED);
     put(&w.root, "specs/467-a/spec.md", DRAFT);
@@ -139,7 +139,7 @@ fn a_spec_the_review_gate_exempts_is_filed_and_the_affects_check_holds_a_spec_na
     assert!(said.stdout.contains("specs/471-d (the Affects check: no **Affects** line - feature 471's spec-cycle owes the line)"), "{}", said.stdout);
 }
 
-// 468 T10's door - the clone's spec-cycle commits filed from a held tree at a handout - holds the same back.
+// The clone's spec-cycle commits filed from a held tree at a handout: the same directories are held back.
 #[test]
 fn a_filing_from_a_held_tree_holds_the_same_back() {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
@@ -154,16 +154,15 @@ fn a_filing_from_a_held_tree_holds_the_same_back() {
     assert!(on_staging(&w, "rust/handed.rs"));
     assert!(!on_staging(&w, "specs/467-a/spec.md"));
     assert_eq!(w.rev(&format!("{STAGING}^1")), handed);
-    // the clone beside the held filing (477 T44) by its own ref, never moved (477 T355), its drafts kept
+    // the clone's place beside the held filing kept by its own ref: the clone never moved, its drafts kept
     assert_eq!(w.rev("HEAD"), head);
     assert_eq!(w.rev(&format!("{REF}^1")), head);
     assert_eq!(w.rev(&format!("{REF}^2")), w.rev(STAGING));
     assert!(w.root.join("specs/467-a/spec.md").is_file());
 }
 
-// 477 T34, RED FIRST on lane-254's shape: 449's closing commit (its last box ticked, its report) was filed spec-only while it
-// still owed what closing owes, and the closing check was first asked by the lane's push, which refused the whole batch. A closing
-// the push would refuse is held back where it is filed, naming the same reasons; once paid, the next filing files it.
+// A closing the lane's push would refuse for what it still owes is held back where it is filed, naming the same reasons, so that it does
+// not stop a whole batch at the push; once paid, the next filing files it.
 #[test]
 fn a_closing_that_owes_what_closing_owes_is_held_back_with_the_push_s_reasons() {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
@@ -192,11 +191,9 @@ fn a_closing_that_owes_what_closing_owes_is_held_back_with_the_push_s_reasons() 
     assert!(on_staging(&w, "specs/449-r/tasks.md"));
 }
 
-// 477 T41, RED FIRST on staging's 12792fc41d: the clone's 626047a1d5 (479's amendment 1) was filed onto a tip a hand-in had moved
-// while another directory was held back, so `staging` took 479's spec.md in a commit of its own, the clone's commit not its
-// ancestor; the clone's next round on the same lines (606365254d) then stopped the following filing on that spec.md, staging's
-// copy and the clone's each a change from their older common ancestor. The clone now stands at its own commit merged with the
-// held filing, so what was filed is common ground and the next round files.
+// A file filed beside a held directory files again when the clone changes it further. `staging` takes such a filing in a commit of its own
+// that the clone's commit is no ancestor of, so the clone's next change to the same lines would meet `staging`'s copy as a second change
+// from their older common ancestor, and stop. The clone's commit merged with the held filing is kept, so what was filed is common ground.
 #[test]
 fn a_file_filed_beside_a_held_directory_files_again_once_the_clone_changes_it_further() {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
@@ -206,7 +203,7 @@ fn a_file_filed_beside_a_held_directory_files_again_once_the_clone_changes_it_fu
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "479: FAITHFUL"]);
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
-    // 479's amendment 1, and a draft the review gate would refuse beside it
+    // 479's amendment, and a draft the review gate would refuse beside it
     let amended =
         format!("{FAITHFUL_SPEC}\n## Amendment 1\n\nEvery ident declares its enforcement.\n");
     put(&w.root, SPEC, &amended);
@@ -223,7 +220,7 @@ fn a_file_filed_beside_a_held_directory_files_again_once_the_clone_changes_it_fu
         amended.trim()
     );
     assert!(!on_staging(&w, "specs/467-a/spec.md"));
-    // the clone keeps its drafts at its own commit, untouched (477 T355); its place beside staging's tip kept as its ref
+    // the clone keeps its drafts at its own commit, untouched; its place beside staging's tip kept as its ref
     assert!(w.root.join("specs/467-a/spec.md").is_file());
     assert_eq!(w.rev("HEAD"), own);
     assert_eq!(
@@ -252,9 +249,8 @@ fn a_file_filed_beside_a_held_directory_files_again_once_the_clone_changes_it_fu
     assert!(w.root.join("specs/467-a/spec.md").is_file());
 }
 
-// 477 T41 beside another agent's draft (462 T626's filing aside), as 477 T355 settles it: the clone never moves - its own commit
-// merged with the held filing is kept as its ref, the draft untouched - and where a hand-in changed the drafted file, nothing
-// changes for the clone: no checkout to name.
+// A held filing beside another agent's draft: the clone never moves - its own commit merged with the held filing is kept as its ref, the
+// draft untouched - and where a hand-in changed the drafted file, nothing changes for the clone: no checkout to name.
 #[test]
 fn a_filing_aside_that_holds_back_keeps_the_clone_s_merge_as_its_ref() {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
@@ -309,10 +305,9 @@ fn a_filing_aside_that_holds_back_keeps_the_clone_s_merge_as_its_ref() {
     super::the_draft_stands(&w);
 }
 
-// 477 T44, RED FIRST: T41's shape filed from a held tree (`land --file-onto-staging`, a `develop` handout filing the clone's HEAD,
-// 468 T10's door): the clone was left at its own commit, `staging` holding its amendment in a commit of its own, so the clone's
-// next round on the same lines stopped the next filing. The clone now moves to its own commit merged with the held filing, its
-// uncommitted edit carried, and the next round files.
+// A file filed beside a held directory, filed from a held tree (`land --file-onto-staging`, a `develop` handout filing the clone's HEAD):
+// the clone's own commit merged with the held filing is kept as its ref, the clone and its uncommitted edit untouched, and its next round
+// on the same lines files.
 #[test]
 fn a_held_filing_from_a_held_tree_keeps_the_clone_beside_staging_by_ref_and_its_next_round_files() {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
@@ -330,7 +325,7 @@ fn a_held_filing_from_a_held_tree_keeps_the_clone_beside_staging_by_ref_and_its_
     git(&w.root, &["commit", "-qm", "479: amendment 1"]);
     let own = w.rev("HEAD");
     hand_in_at(&w.tool, &[("rust/handed.rs", "fn h() {}\n")]);
-    // the session's uncommitted filing in the clone, staged: untouched by the filing (477 T355)
+    // the session's uncommitted filing in the clone, staged: untouched by the filing
     put(&w.root, TASKS_MD, &with_task("T10"));
     git(&w.root, &["add", "--", TASKS_MD]);
     let said = file_from(&w.tool, &own);
@@ -381,10 +376,9 @@ fn a_held_filing_from_a_held_tree_keeps_the_clone_beside_staging_by_ref_and_its_
     assert!(!on_staging(&w, "specs/467-a/spec.md"));
 }
 
-// 477 T394, RED FIRST: T44's held filing from a held tree keeps the clone's place beside `staging` as its ref (477 T355), but the
-// clone's next round filed through the same door (`land --file-onto-staging`, the next `develop` handout) took the clone's HEAD
-// alone, so its change to the lines filed beside the held directory stopped there as before T44 - the door merges the ref first,
-// as `make file-staged` does, and drops it once a filing holds nothing back.
+// The clone's next round filed through the held tree's door again (the next `develop` handout): the door merges the clone's kept ref first,
+// as `make file-staged` does, and drops it once a filing holds nothing back. The clone's HEAD taken alone would stop on the lines filed
+// beside the held directory.
 #[test]
 fn a_held_tree_s_filing_of_the_clone_s_next_round_takes_its_kept_ref_and_drops_it_once_nothing_is_held(
 ) {
@@ -440,8 +434,8 @@ fn a_held_tree_s_filing_of_the_clone_s_next_round_takes_its_kept_ref_and_drops_i
     );
 }
 
-// 477 T44 beside the clone's other states: another agent's draft in the clone - the clone untouched all the same (477 T355), its
-// merge kept as its ref; a released pool tree filing its own HEAD (`make task-add`'s, 464 T147) moves itself, the clone untouched.
+// A held filing from a held tree beside the clone's other states: with another agent's draft in the clone, the clone is untouched all the
+// same, its merge kept as its ref; a released pool tree filing its own HEAD (`make task-add`'s) moves itself, the clone untouched.
 #[test]
 fn a_held_filing_from_a_held_tree_keeps_the_clone_s_merge_or_moves_the_tree_that_filed_its_own_head(
 ) {
@@ -494,10 +488,9 @@ fn a_held_filing_from_a_held_tree_keeps_the_clone_s_merge_or_moves_the_tree_that
     assert_eq!(w.rev("HEAD"), own);
 }
 
-// 477 T215, RED FIRST on 3891dc7f55's filing ("432 commit(s) of the clone filed", 2026-12-08): while a directory is held, every
-// filing leaves the clone's own commits beside `staging`'s copy of them, so `staging..HEAD` grew by two a filing (the commit and
-// its [`super::super::held::kept`] merge). The count is of the commits whose change `staging` lacks by content: the draft's, held
-// still, and the one just committed - the same two at every filing while the hold lasts.
+// The commits a filing counts are those whose change `staging` lacks by content: the draft's, held still, and the one just committed - the
+// same two at every filing while the hold lasts. A count of `staging..HEAD` would grow at each, since a held filing leaves the clone's own
+// commits beside `staging`'s copies of them.
 #[test]
 fn a_held_filing_counts_only_the_commits_whose_change_staging_lacks() {
     let w = drafted("file-staged-held-count");
@@ -520,8 +513,8 @@ fn a_held_filing_counts_only_the_commits_whose_change_staging_lacks() {
             said.stdout
         );
     }
-    // by reachability the clone's HEAD stands ahead of staging by its own commits since the hold alone - the draft's and the four
-    // filings' - no merge among them, the clone never moved (477 T355; 9 when each filing moved it to its merge)
+    // by reachability the clone's HEAD stands ahead of staging by its own commits since the hold alone - the draft's and the four filings'
+    // - no merge among them, the clone never moved
     let ahead = git(
         &w.root,
         &["rev-list", "--count", &format!("{STAGING}..HEAD")],
@@ -529,9 +522,9 @@ fn a_held_filing_counts_only_the_commits_whose_change_staging_lacks() {
     assert_eq!(ahead.trim(), "5");
 }
 
-// 486 T26, RED FIRST: a landing's filing (`file_rows`, which `rows_filed.rs`, `pool_filed.rs` and `carry_filed.rs` file by) that
-// holds a directory back is a stop naming it, never `None` (filed) - `staging` took nothing of it, and the scratch tree that holds
-// it is removed with its kept ref.
+// A landing's filing (`file_rows`, which `rows_filed.rs`, `pool_filed.rs` and `carry_filed.rs` of `rust/gate/crates/land_run/src/` file by)
+// that holds a directory back is a stop naming it, never `None` (filed): `staging` took nothing of it, and the scratch tree that holds it
+// is removed with its kept ref.
 #[test]
 fn a_landing_s_filing_that_holds_a_directory_back_is_a_stop_naming_it() {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
