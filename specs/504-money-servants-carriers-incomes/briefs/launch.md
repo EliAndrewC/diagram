@@ -18,18 +18,18 @@ All six read `shared.md` first. Every queue is expected to run one continuation 
 
 ## State to fill in
 
-- **Other trees' questions** (`git -C /diagram worktree list`; the newest files of each `pages*` tree's `research/questions/`). On 2026-12-22, at noon Eastern: `pages2` 0369 to 0372 (horses), `pages` 0373 to 0376 (swords, armor), `pages3` 0377 to 0379 (street food, fruit), all of feature 488 and none landed.
+- **Other trees' questions** (`git -C /diagram worktree list`; the newest files of each `pages*` tree's `research/questions/`). On 2026-12-22, at noon Eastern: `pages2` 0369 to 0372 (horses), `pages` 0373 to 0376 (swords, armor), `pages3` 0377 to 0379 (street food, fruit), all of feature 488 and none landed. Queue A runs in `pages4` from 1:40 PM that day; `make reserve` keeps the numbers of every tree apart.
 - **488's stall keeper question**, for queue C: `0378-what-did-a-food-stall-keeper-earn`, written in `pages3` and not yet through its checks (observed 2026-12-22, method: the file read there). It holds the Edo vegetable peddler's day (1,200 to 1,300 mon taken; 580 or 400 kept; a modern estimate of 200 to 300), the tags of 1659 with no fee found, the Yokkaichi stall's rent, and for China rents and a carrier's pay; it is silent on what a food stall took and kept. Read it as it lands, and correct this line.
 - **Keys 488 wrote that 504 also needs** (cite them once landed; until then `make reserve` refuses them): `morisada-manko-5-ndl` (NDL 2592394; queues A and B), `morisada-manko-6-ndl` (NDL 2592395); `ehara-foodculture-edo-vegetables` (queue C).
 - **The archive searches owed**: all eight, none with a result (observed 2026-12-22, method: the run's log and its one output file read; it was stopped at 12:40 PM Eastern that day because the container was out of memory).
-  - **HOLD: ON since 2026-12-22.** Memory is short: while this line says ON, no session runs one, and the verdicts that rest on it stay provisional. The coordinating session writes OFF here when they may run.
+  - **HOLD: ON again since 2026-12-22, 1:47 PM Eastern**: the container hit its memory cap and searches were killed. No session starts or restarts one until the coordinating session writes OFF here; go on without, the verdicts that rest on it provisional.
   - **When it says OFF**: the queue's write session runs its own queue's searches first, one at a time, in the background, each as `export L7R_GATE_STALE_OK=1; flock /home/agent/.cache/l7r-archive-search.lock <the command below>` (the export stops a rebuild of the search program while the lock is held). It reads the result and settles each "nothing found" verdict of that question. If the hold is lifted only after S has run, the queue's next continuation does it, and the check session never.
   - **One that ends**: its new finds go in the handoff, and its state here becomes `done <date>`. **One killed for memory** stays owed and is not started again at that size.
   - **One still owed when its queue has landed**: before T07 closes the feature, the coordinating session has a page session run it, and a verdict it changes goes in the question and in a further comment on the issue.
 
 | Queue | KEY | Question | State |
 |---|---|---|---|
-| A | 504a-broker | #32 Q3 | owed |
+| A | 504a-broker | #32 Q3 | done 2026-12-22 |
 | B | 504b-3 | #33 Q3, letters | owed |
 | B | 504b-4 | #33 Q4, ferries | owed |
 | B | 504b-1 | #33 Q1, porters | owed |

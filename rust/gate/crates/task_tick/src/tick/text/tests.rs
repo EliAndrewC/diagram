@@ -1,5 +1,5 @@
-// The tick's text and its research boxes (feature 449 T131): each refusal, the verify note replaced or added, the boxes kept and
-// ticked, and Python's line boundaries.
+// The tick's text and its research boxes: each refusal, the verify note replaced or added, the boxes kept and ticked, and Python's line
+// boundaries.
 
 use super::{boxes_refusal, is_boxes_line, lines_kept, tick, Refused};
 
@@ -23,7 +23,7 @@ fn a_task_with_no_verify_line_gets_one_before_the_blank_lines() {
     // a last line with no newline gets one
     let (end, _) = tick(TASKS, "T10", "n", false).unwrap();
     assert!(end.ends_with("- [x] T10 last\n      verify: DONE. n\n"));
-    // a `###` heading ends the task too, and the prose under it is not the task's (feature 449 T142: 449's T001 took both)
+    // a `###` heading ends the task too, and the prose under it is not the task's
     let phased =
         "- [ ] T01 one\n      research: rendering\n\n### Phase 2\n\nprose\n- [ ] T02 two\n";
     let (new, _) = tick(phased, "T01", "n", false).unwrap();
@@ -84,8 +84,8 @@ fn an_open_research_box_refuses_a_physical_task_unless_this_tick_ticks_it() {
     );
 }
 
-// 451 T244: while the research switch is deferred, a box answered `deferred: UNRESEARCHED` on its own line is no refusal and is not
-// ticked by `BOXES=1` (a tick would say a pass ran); while it is open, the answer is refused, `BOXES=1` or not, naming the switch.
+// While the research switch is deferred, a box answered `deferred: UNRESEARCHED` on its own line is no refusal and is not ticked by
+// `BOXES=1` (a tick would say a pass ran); while it is open, the answer is refused, `BOXES=1` or not, naming the switch.
 #[test]
 fn a_box_answered_deferred_lands_only_while_research_is_deferred() {
     let answered = "- [ ] T03 p\n      research: physical\n      - [ ] research pass  - [ ] source-reader confirmed  deferred: UNRESEARCHED (the ford's width, on make research-backlog)\n      - [x] recorded and cited\n";

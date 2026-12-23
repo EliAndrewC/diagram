@@ -242,7 +242,7 @@
    "declared": "spec-fidelity"
   },
   "### T78 (the crates' cut passages placed)": {
-   "sha256": "b57544d1a586cb4d9b8f0e8b42a312624d33ba0c18c6295990f60d1c88153b94",
+   "sha256": "cf04740a35141334eaa0f1eea5cfc10876ed3c0e152252aead0c3112305f50fb",
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
@@ -632,7 +632,7 @@
    "declared": "spec-fidelity"
   },
   "### T50 (one-time records only documents name)": {
-   "sha256": "dcc258a3aade3f91f81e3b1cbd8ad483d0b8bca4f26e0b0c6350cbdd64ef32a5",
+   "sha256": "5a88e90be756951eed794a3fb7ee1ab773d741e0be6730eb25ba656419461262",
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
@@ -2302,6 +2302,140 @@
      "why": "It ends the separate setup outside the decisions, which is what he asked for."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T78 (the crates' cut passages placed)",
+    "### T78, T79 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "where-and-wording",
+     "summary": "Each cut passage goes into the head comment of the module it is about, worded as that comment needs and by no mode name",
+     "class": "within",
+     "why": "The GM asked for CLAUDE.md files that say only what a reader needs, for the mode names to go, and ruled that code comments are documentation work"
+    },
+    {
+     "id": "three-endings",
+     "summary": "A line of the lists ends placed, already there, or no longer true with what shows it; an untrue passage is not placed",
+     "class": "within",
+     "why": "He asked that the text describe the project accurately; every line is accounted for with its evidence, and the lists keep each passage whole, so nothing is lost"
+    },
+    {
+     "id": "callers-as-kinds",
+     "summary": "The callers of the retried start are named as kinds, not listed",
+     "class": "within",
+     "why": "A wording choice that avoids the drift he complained of; the search that gives the list is named"
+    },
+    {
+     "id": "task-reason-to-task_tick",
+     "summary": "The reason the task crate stood by itself is written in task_tick/Cargo.toml, not in the crate the list named",
+     "class": "within",
+     "why": "It stands where it is true today; the passage is kept"
+    },
+    {
+     "id": "guards-rs-clarified",
+     "summary": "rust/guard/src/guards.rs is judged not untrue and its comment now says what its number counts",
+     "class": "within",
+     "why": "Clarifies a comment, removes nothing"
+    },
+    {
+     "id": "corrected-beside",
+     "summary": "Two further comments in tree/src/checks.rs that call checks Python, and one in rust/guard/src/lib.rs, are corrected too",
+     "class": "within",
+     "why": "The same stale Python-era text the feature exists to clear, in files already open, comments alone"
+    },
+    {
+     "id": "left-lane-records-heads",
+     "summary": "The heads of the lane and records crates, telling how many crates l7r_shared was first split into, stay as they are",
+     "class": "within",
+     "why": "True as history of that split, so no wrong statement is left; rewording true comments was not asked"
+    },
+    {
+     "id": "order",
+     "summary": "Works after the sweeps and the start-now tasks that may change the same files, merging with T28 and T42 to T46",
+     "class": "within",
+     "why": "Sequencing only; keeps the documentation work able to start at once, as he asked"
+    },
+    {
+     "id": "exits-and-landing",
+     "summary": "One landing a task, handed in as comments and documents; an empty list ends its task; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Matches his words that comment edits need no compiling task; drops no work"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T47, T48, T49, T50 Approach (checklist part A)",
+    "### T50 (one-time records only documents name)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T50-scope",
+     "summary": "Deletes the finished Markdown records no string in code names; timings.md and idle-log.md judged by a first look",
+     "class": "within",
+     "why": "GM 11:10: remove the records folder, moving what's still useful and deleting the rest; what compiles nothing goes first"
+    },
+    {
+     "id": "T50-mentions",
+     "summary": "Each citing document says what it needs in its own words or drops the pointer",
+     "class": "within",
+     "why": "The settled proposal deletes one-time files once what still cites them is changed"
+    },
+    {
+     "id": "T50-not-lost",
+     "summary": "A figure still in force moves to the document that uses it before its record goes",
+     "class": "within",
+     "why": "This is 'moving what's still useful'"
+    },
+    {
+     "id": "T50-seven-deleted",
+     "summary": "timings.md with 3 parts, idle-log.md, bypass-log.md and run-log.md deleted, each read first, none holding a figure in force",
+     "class": "within",
+     "why": "'deleting the rest'; the GM's words they led to are stated to stand in gm-rulings/part-3.md"
+    },
+    {
+     "id": "T50-session-records-moved",
+     "summary": "11 session-records files that open tasks of 452 cite move under specs/452 and the tasks' paths change",
+     "class": "within",
+     "why": "GM 10:44 names an actual feature's subdirectory as a place for what is worth salvaging"
+    },
+    {
+     "id": "T50-four-rules",
+     "summary": "The notes' four rules go to the headers of records.rs and runstats.rs as comments, not to a docs/instructions page",
+     "class": "within",
+     "why": "Still-useful text is moved, not dropped; GM 11:15 has documentation tasks editing code comments; the choice of home was left open"
+    },
+    {
+     "id": "T50-left",
+     "summary": "perf-log.md, the phase closes and the remaining session-records, which code or a code comment names, are left to T69",
+     "class": "within",
+     "why": "Deferred to a named task of the same feature, not kept; the GM asked for some right away and the larger rest queued"
+    },
+    {
+     "id": "A-hand-in",
+     "summary": "Measurement files of kinds the documentation hand-in refuses are marked for T68",
+     "class": "within",
+     "why": "Same work in a later task; nothing is dropped from the request"
+    },
+    {
+     "id": "A-order-exits",
+     "summary": "T47 to T49 in turn, T50 beside them, one landing a task; a red is recorded and the task set down, a cannot-be-done claim goes to the arbiter",
+     "class": "within",
+     "why": "Order and procedure only; no part of the request is excused"
+    },
+    {
+     "id": "A-done",
+     "summary": "Done when moved files' checksums are equal and git grep for old paths finds only records of the past",
+     "class": "within",
+     "why": "An integrity hash on moved files, not an exactness standard on outputs; leaving past records as written loses nothing asked for"
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2508,6 +2642,136 @@
      "summary": "The roll-over in land_filing/src/guides.rs stays, and the rows index it reads must still read",
      "class": "within",
      "why": "Keeps a working tool working; nothing the GM asked for is left undone by it."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T78": {
+   "section_sha256": "e6e93d7cb06ec2d26b9c2a21e223ff0f3beca379abe2ca3ede1fc3f09ff930e7",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "where-and-wording",
+     "summary": "Each cut passage goes into the head comment of the module it is about, worded as that comment needs and by no mode name",
+     "class": "within",
+     "why": "The GM asked for CLAUDE.md files that say only what a reader needs, for the mode names to go, and ruled that code comments are documentation work"
+    },
+    {
+     "id": "three-endings",
+     "summary": "A line of the lists ends placed, already there, or no longer true with what shows it; an untrue passage is not placed",
+     "class": "within",
+     "why": "He asked that the text describe the project accurately; every line is accounted for with its evidence, and the lists keep each passage whole, so nothing is lost"
+    },
+    {
+     "id": "callers-as-kinds",
+     "summary": "The callers of the retried start are named as kinds, not listed",
+     "class": "within",
+     "why": "A wording choice that avoids the drift he complained of; the search that gives the list is named"
+    },
+    {
+     "id": "task-reason-to-task_tick",
+     "summary": "The reason the task crate stood by itself is written in task_tick/Cargo.toml, not in the crate the list named",
+     "class": "within",
+     "why": "It stands where it is true today; the passage is kept"
+    },
+    {
+     "id": "guards-rs-clarified",
+     "summary": "rust/guard/src/guards.rs is judged not untrue and its comment now says what its number counts",
+     "class": "within",
+     "why": "Clarifies a comment, removes nothing"
+    },
+    {
+     "id": "corrected-beside",
+     "summary": "Two further comments in tree/src/checks.rs that call checks Python, and one in rust/guard/src/lib.rs, are corrected too",
+     "class": "within",
+     "why": "The same stale Python-era text the feature exists to clear, in files already open, comments alone"
+    },
+    {
+     "id": "left-lane-records-heads",
+     "summary": "The heads of the lane and records crates, telling how many crates l7r_shared was first split into, stay as they are",
+     "class": "within",
+     "why": "True as history of that split, so no wrong statement is left; rewording true comments was not asked"
+    },
+    {
+     "id": "order",
+     "summary": "Works after the sweeps and the start-now tasks that may change the same files, merging with T28 and T42 to T46",
+     "class": "within",
+     "why": "Sequencing only; keeps the documentation work able to start at once, as he asked"
+    },
+    {
+     "id": "exits-and-landing",
+     "summary": "One landing a task, handed in as comments and documents; an empty list ends its task; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Matches his words that comment edits need no compiling task; drops no work"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T50": {
+   "section_sha256": "376d0f9ec6263b1513dcd2b95b3a415ff0ff4fe5a254c49486c6b81096b60f51",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T50-scope",
+     "summary": "Deletes the finished Markdown records no string in code names; timings.md and idle-log.md judged by a first look",
+     "class": "within",
+     "why": "GM 11:10: remove the records folder, moving what's still useful and deleting the rest; what compiles nothing goes first"
+    },
+    {
+     "id": "T50-mentions",
+     "summary": "Each citing document says what it needs in its own words or drops the pointer",
+     "class": "within",
+     "why": "The settled proposal deletes one-time files once what still cites them is changed"
+    },
+    {
+     "id": "T50-not-lost",
+     "summary": "A figure still in force moves to the document that uses it before its record goes",
+     "class": "within",
+     "why": "This is 'moving what's still useful'"
+    },
+    {
+     "id": "T50-seven-deleted",
+     "summary": "timings.md with 3 parts, idle-log.md, bypass-log.md and run-log.md deleted, each read first, none holding a figure in force",
+     "class": "within",
+     "why": "'deleting the rest'; the GM's words they led to are stated to stand in gm-rulings/part-3.md"
+    },
+    {
+     "id": "T50-session-records-moved",
+     "summary": "11 session-records files that open tasks of 452 cite move under specs/452 and the tasks' paths change",
+     "class": "within",
+     "why": "GM 10:44 names an actual feature's subdirectory as a place for what is worth salvaging"
+    },
+    {
+     "id": "T50-four-rules",
+     "summary": "The notes' four rules go to the headers of records.rs and runstats.rs as comments, not to a docs/instructions page",
+     "class": "within",
+     "why": "Still-useful text is moved, not dropped; GM 11:15 has documentation tasks editing code comments; the choice of home was left open"
+    },
+    {
+     "id": "T50-left",
+     "summary": "perf-log.md, the phase closes and the remaining session-records, which code or a code comment names, are left to T69",
+     "class": "within",
+     "why": "Deferred to a named task of the same feature, not kept; the GM asked for some right away and the larger rest queued"
+    },
+    {
+     "id": "A-hand-in",
+     "summary": "Measurement files of kinds the documentation hand-in refuses are marked for T68",
+     "class": "within",
+     "why": "Same work in a later task; nothing is dropped from the request"
+    },
+    {
+     "id": "A-order-exits",
+     "summary": "T47 to T49 in turn, T50 beside them, one landing a task; a red is recorded and the task set down, a cannot-be-done claim goes to the arbiter",
+     "class": "within",
+     "why": "Order and procedure only; no part of the request is excused"
+    },
+    {
+     "id": "A-done",
+     "summary": "Done when moved files' checksums are equal and git grep for old paths finds only records of the past",
+     "class": "within",
+     "why": "An integrity hash on moved files, not an exactness standard on outputs; leaving past records as written loses nothing asked for"
     }
    ],
    "verdict": "CLEAR"

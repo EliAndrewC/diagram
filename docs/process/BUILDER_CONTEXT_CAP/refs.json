@@ -92,8 +92,13 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/why.md",
+    "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
+    "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
     "docs/process/audits/builders-context-cap.md",
     "docs/process/audits/citation-trials.md",
+    "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/procedures/process-decision-conversion.md",
     "docs/process/process-decisions/part-3.md",

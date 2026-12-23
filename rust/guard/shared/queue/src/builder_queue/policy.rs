@@ -842,6 +842,7 @@ fn unlisted_work(
     let measures = l7r_lane::builder_brief::measurement(&line);
     let kind = match measures {
         Some(n) => format!("measurement MEASURES={n}"),
+        // PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split
         None if l7r_lane::builder_brief::mechanism(&line, &g.known).is_some() => {
             "build-half".to_owned()
         }

@@ -1,0 +1,7 @@
+# Run 2026-12-22T23-06-08Z (502 T63): the brief guard's firings in the guard log, by day and outcome (counts.tsv: day, outcome, count).
+# The log's first firing is of 2026-11-27.
+make guard-log GUARD=builder-brief SINCE=2026-11-20 > /tmp/502-t63-logall.txt
+awk '$3=="builder-brief"{print substr($1,1,10)"\t"$4}' /tmp/502-t63-logall.txt | sort | uniq -c
+# The tasks of the window: distinct "<feature> T<n>" opening a commit subject on staging, 840 since 2026-12-15 and 626 since 2026-12-18.
+git log staging --since=2026-12-15T00:00Z --format=%s | grep -oE '^[0-9]{3} T[0-9]+' | sort -u | wc -l
+git log staging --since=2026-12-18T00:00Z --format=%s | grep -oE '^[0-9]{3} T[0-9]+' | sort -u | wc -l

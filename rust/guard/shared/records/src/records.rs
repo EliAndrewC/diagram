@@ -5,15 +5,27 @@
 // GM's ruling of 2026-08-24 keeps them. The common directory is the clone's for a pool worktree too, so every tree of a clone and
 // the lane's tree write ONE store and nothing is merged at a landing; `scripts/state-sync.sh` carries it to the private
 // tooling-state repository beside `l7r-events` and `record-checks`. Every reader and writer of the four logs asks this module for
-// the path - never `dev/<log>` - and nothing commits a record any more. The store's documentation is `docs/records/`. Feature 484
-// T12 moved two more logs in the same way: the Rust stage gate's records and the idle runs' verdicts.
+// the path - never `dev/<log>` - and nothing commits a record any more. Feature 484 T12 moved two more logs in the same way: the
+// Rust stage gate's records and the idle runs' verdicts.
+//
+// ONE FILE A RECORD, never one shared file: several sessions append at once, and lines added at the same place of one file conflict
+// at every merge, where new files never do. A FOLDER A MONTH, because the bypasses and the gate runs came to about a thousand files a
+// week with no end; every reader searches the folders within, so a record written flat before the months still counts.
+//
+// NO RECORD IS EDITED OR DELETED, to make the history look better or to tidy it: it is the measurement. `make audit` reads the
+// bypasses and the gate runs. The gate runs are kept so that how often the full gate runs, and whether a target slowly gets slower,
+// can be asked afterwards (the GM 2026-08-24, `docs/gm-rulings/part-3.md`); what a `make done` run adds to its record is said in the
+// gate's `measure/runstats.rs`.
 
 use std::path::{Path, PathBuf};
 
 // The store's directory under the clone's git common directory.
 pub const STORE: &str = "l7r-records";
 
-// The bypass records: every escape a gate or a `make` recipe honored, refused or saw cancelled (`make audit` lists them).
+// The bypass records: every escape a gate or a `make` recipe honored, refused or saw cancelled (`make audit` lists them), with its
+// target, the reason written and the commit. The outcomes: `permitted`, the expensive path ran; `refused`, it was not let; `cancelled`,
+// the session read the warning and backed out, which without its own word would look like never having tried. A rising count of
+// `cancelled` is the first sign that the cheap path has stopped being enough: the answer is a better cheap path, not more refusals.
 pub const BYPASS: &str = "bypass-log";
 // The gate runs' records (`make done`, `make quick`, the Rust gate's run-log entries).
 pub const RUN: &str = "run-log";
@@ -24,7 +36,9 @@ pub const COHORT: &str = "cohort-log";
 // The Rust stage gate's records (2026-10-31 to 11-06; nothing writes one since 444 T39), read by the cohort's `rust_refusal`; moved
 // out of the tree's `dev/` by 484 T12.
 pub const RUST_GATE: &str = "rust-gate";
-// The idle runs' verdicts (`idle_tests_hooks.rs`), moved out of the tree's `dev/` by 484 T12.
+// The idle runs' verdicts (`idle_tests_hooks.rs`), moved out of the tree's `dev/` by 484 T12: when, session, commit, target, exit
+// code, seconds, suspends and deferrals, the failing checks and the log's path. The next prompt prints the newest once, and the
+// session acts on a red: it is a regression found the night it was made.
 pub const IDLE: &str = "idle-log";
 
 // The logs the store holds, in the order the move and the documentation name them.

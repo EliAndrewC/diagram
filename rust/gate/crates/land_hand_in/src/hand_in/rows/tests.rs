@@ -19,6 +19,7 @@ fn tree(tag: &str) -> TempDir {
 
 #[test]
 fn the_hand_in_s_own_plan_review_row_is_written_into_its_tree() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
     let dir = tree("hand-in-rows");
     let tasks = vec!["T01".to_owned()];
     // T01's plan review, open as its task is before the tick: the hand-in's own row

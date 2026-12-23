@@ -1,16 +1,13 @@
 // `l7r-gate closing-split <root> <events dir> <git common dir> <F=> <T=> <run dir> <SPECIFY_FEATURE>` - the caller's files and another
-// task's, for `make closing-checks T=<task>` (451 T86, T93, T141, T303; ported from the Python block `scripts/gates/closing-checks.sh`
-// carried, 451 T311: the repository holds no Python since feature 449). The rules are the script's header's; this is their one copy.
+// task's, for `make closing-checks T=<task>`. The rules are told in the header of the script, `scripts/gates/closing-checks.sh`; this is
+// their one copy in code.
 //
 // It writes `<run dir>/caller-files` (a path a line) and `<run dir>/others` (`<path>\t<task>@<feature> ...`), then, unless refused,
-// `feature` and `judged`; it prints the split, or a refusal, on stdout, which the script keeps as `split.txt`. Exit 0: split; 3: REFUSED
-// (no feature for the task, or none of the uncommitted files is one the task's own edits name); 1: git could not be read, and the
-// script judges every file as the caller's.
+// `feature` and `judged`. It prints the split, or a refusal, on stdout, which the script keeps as `split.txt`. Exit 0: split. Exit 3:
+// refused, with no feature for the task, or none of the uncommitted files one the task's own edits name. Exit 1: git could not be read, and
+// the script judges every file as the caller's.
 //
-// Where the Python did otherwise, on cases no run met (observed 2026-11-27, the fixture suite `tests/hooks/test-closing-checks.sh`
-// green on both): an edit line whose time does not parse claims nothing, where the Python stopped with a traceback and the run fell
-// back to judging every file as the caller's; a task named by a non-string value claims nothing; the start marks are read through
-// `marks::all`, which also reads the main worktree's one-mark file of before 451 T254.
+// An edit line whose time does not parse, or whose task is no string, claims nothing.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -66,8 +63,8 @@ pub struct Split {
 // One claim on a file: the feature (an event log's stem) and the task.
 pub(crate) type Claim = (String, String);
 
-// The task's feature and where it came from (451 T303): `F=`, `SPECIFY_FEATURE`, the pool registry's holder of this tree, this tree's
-// newest start mark naming one of the tasks; none of them, `("", "")`.
+// The task's feature and where it came from: `F=`, `SPECIFY_FEATURE`, the pool registry's holder of this tree, or this tree's newest start
+// mark naming one of the tasks; `("", "")` where none of them says.
 fn feature_of(w: &World, tasks: &BTreeSet<String>) -> (String, &'static str) {
     let root = Path::new(w.root);
     let here = |p: &str| !p.is_empty() && marks::same_tree(Path::new(p), root);
@@ -81,7 +78,7 @@ fn feature_of(w: &World, tasks: &BTreeSet<String>) -> (String, &'static str) {
         })
         .map(|t| t.feature.clone())
         .unwrap_or_default();
-    // the newest by `utc`, the first of a tie, as Python's max kept
+    // the newest by `utc`, the first of a tie
     let mut marked: Option<&Value> = None;
     for m in &w.marks {
         let feature = m["feature"].as_str().unwrap_or_default();
@@ -147,7 +144,7 @@ pub(crate) fn claims(w: &World) -> BTreeMap<String, BTreeSet<Claim>> {
     let mut out: BTreeMap<String, BTreeSet<Claim>> = BTreeMap::new();
     for (stem, text) in &w.events {
         for l in text.lines() {
-            // an edit tool's end names its path; a Bash call's end its `writes`, the files the tree walk says it wrote (451 T93)
+            // an edit tool's end names its path; a Bash call's end its `writes`, the files the tree walk says it wrote
             let edit = l.contains("\"PostToolUse\"") && l.contains("\"cat\":\"edit\"");
             if !edit && !l.contains("\"writes\":") {
                 continue;
@@ -207,7 +204,7 @@ fn listed(by: &BTreeMap<String, Vec<String>>) -> String {
 #[must_use]
 pub fn split(w: &World) -> Split {
     let task = w.task;
-    // a bundle, T=a,b,c (451 T141): its tasks' files judged together, as one task's
+    // a bundle, T=a,b,c: its tasks' files are judged together, as one task's
     let tasks: BTreeSet<String> = task
         .split(|c: char| c == ',' || c.is_whitespace())
         .filter(|t| !t.is_empty())
@@ -258,8 +255,8 @@ pub fn split(w: &World) -> Split {
     let named = caller.iter().filter(|r| claims.contains_key(**r)).count();
     let (n, o, d) = (caller.len(), others.len(), w.dirty.len());
     if !others.is_empty() && named == 0 {
-        // each with its feature here: the same number under another feature is the likely cause; nothing of the task's own would be
-        // judged (451 T303), so refused before a check runs, never a GREEN over none of its files
+        // refused before a check runs, since nothing of the task's own would be judged and a GREEN would speak for none of its files. Each
+        // file is named with its feature: the same task number under another feature is the likely cause
         let apart = listed(&by(&|(f, t)| format!("{t}@{f}")));
         let stdout = format!("closing-checks: REFUSED - no uncommitted file here is one {task}'s own edits name under feature {mine_f} (from {source}), while {o} of the clone's {d} are set apart as another task's:{apart}\na run that judges none of the task's own files says nothing of it. If those are {task}'s under another feature, run:\n  make closing-checks T={task} F=<feature>\nor judge every file here as yours:\n  make closing-checks\n");
         return Split {

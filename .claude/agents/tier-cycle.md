@@ -82,7 +82,7 @@ that command.
    line (the fix-up's Decisions list saying why one pass could not fix it, carried in the task's title) and the fix-up's own
    `stops: no` findings - save one a task line already carries, which it names (`already carried as <task>`, 468 T117). Never
    `make task-add` a finding yourself: the record files it, and a second filing doubles it.
-   <!-- PROCESS: CHECK_PASS_OWES_LEDGER_ROW -->
+   <!-- PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply -->
 5. **The ledger row.** `cd <TREE> && make ledger-owed WRITE="the tier review of <BATCH>, recorded with make tier-review
    DO=record" SUBJECT="<your step-2 prompt, exactly>"` (check: `WRITE="the fix-up check of <BATCH>, recorded with make tier-review
    DO=fixed"`). `SUBJECT=` writes only the passes whose prompt opens with it - your dispatches, the re-dispatch's too - and leaves the

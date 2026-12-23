@@ -1,5 +1,3 @@
-// The filter's bundles and its verdicts (feature 449 T147; the port's answers on hand-made input, read against the Python's code; the T147 differential (`make diff-run`) holds them to the Python on the real record).
-
 use serde_json::json;
 
 use super::*;
@@ -121,7 +119,7 @@ fn the_sets_pages_bundled_by_host() {
         bundle(w.root(), &["https://[bad/x".to_owned()], &out, 1, &c).unwrap(),
         Vec::<std::path::PathBuf>::new()
     );
-    // a saved page whose URL will not split (written as the import once saved it: the cache's writer checks the host first)
+    // a saved page whose URL will not split, written here by hand because the cache's writer checks the host first
     let bad = l7r_gate_research::pages::entry_dir(w.home(), "https://[bad/y");
     std::fs::create_dir_all(&bad).unwrap();
     std::fs::write(

@@ -1,5 +1,4 @@
-// The imported copies (feature 449 T147; the port's answers on hand-made input, read against the Python's code; the T147 differential (`make diff-run`) holds them to the Python on the real record), on a browser
-// answering from tables.
+// The imported copies, on a browser that answers from tables.
 
 use l7r_gate_archive::testkit::Fake;
 use serde_json::json;
@@ -100,7 +99,7 @@ fn verify_reads_each_imported_copy_live() {
     let checks = w.read(MISFILED);
     assert_eq!(checks.lines().count(), 4);
     assert!(checks.contains("\"result\": \"misfiled\""));
-    // the lanes summed; a blocked page is the run's error, as the Python's pool raised it
+    // the lanes summed; a blocked page is the run's error
     w.page(
         "https://i.org/same",
         &"alpha beta gamma ".repeat(150),
@@ -115,7 +114,7 @@ fn verify_reads_each_imported_copy_live() {
     )
     .unwrap();
     assert_eq!(total, json!({"same": 1, "misfiled": 0, "unread": 0}));
-    // a blocked page the import once saved (the cache's writer refuses one now, so it is written as it was)
+    // a blocked page that the import saved, written here by hand because the cache's writer refuses one
     let d = l7r_gate_research::pages::entry_dir(w.home(), "https://grokipedia.com/p");
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(

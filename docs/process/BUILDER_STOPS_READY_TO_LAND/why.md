@@ -1,0 +1,41 @@
+A builder that gives its last steps back, a task to file or a plan review to ask, leaves them to the session, and a blocked review
+to a fresh builder re-reading a handoff. It can do both itself, so it is held until they are done. A builder that stops on its own
+running check costs twice more: the stop wakes the session for nothing, and the run's notification wakes the builder again.
+
+- **`background_held`: the shell is looked up, not remembered.** The agent's transcript names each shell it launched, by a
+  background call or by a foreground one the harness moved, and `/proc` says whether a live process still writes its output file.
+  The wait named is
+  `timeout 170 tail --pid=<pid> -f /dev/null`, repeated: the harness moves an agent's foreground call to the background at 180 s
+  whatever its timeout (measured, 93 moves of 93), so `WAIT_S`, 170 s, keeps the wait itself from being moved. The `kill` names
+  the shell's whole tree, since killing the shell alone leaves what hangs under it. It holds every agent, not builders alone,
+  because any agent's hung command goes unseen once its agent has ended. A command that hangs while its agent is still at work
+  is not this rule's but `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`'s. An agent it launched is no shell and is not held here;
+  a plan review is `review_awaited`'s. It comes before the other hold; no source says why.
+- **`not_ready_held`: the verdict store is read.** The gate
+  answers for the one task (`l7r-gate plan decided <root> <feature> <task>`). The deferral's form is `PLAN_LINTED_BEFORE_REVIEW`'s
+  (`docs/process/PLAN_LINTED_BEFORE_REVIEW/`), asked again here so that a section decided under an escape is held until its
+  deferral is filed. A builder is an agent of no defined type but `builder`, launched by the session itself, its brief naming a
+  feature and task; a bundle's is judged on its first member, whose section is every member's. A defined checker, a builder's own
+  helper and a brief naming no task pass. So does a task never started or already ticked; no source says why the line falls there.
+- **What neither hold reaches.** `background_held` and `not_ready_held` hold a `SubagentStop`. A headless builder, a
+  `claude -p` process of its own, ends by its session's `Stop`, which is recorded and never held; no source says why.
+- **`builder_tier_only`: past that tier nothing is owed.** The builder writes no plan section and runs no `make decide` there, its
+  review being the tier's batched one, so the hold would ask for what its brief forbids. `BUILDER_PRE_REVIEW` sets the tier; a
+  setting that cannot be read counts as `builder`, the stricter reading.
+- **`review_replaced`: another judgment takes the review's place.** A procedure whose opening check says
+  `replaces: plan review` is judged by its close-out, the session's dispatch after the hand-in, which the builder cannot run. A
+  task landing no code answers a filing checklist when it is filed. A tag naming no procedure file, or one that cannot be read,
+  is held as any other task.
+- **`handed_in_passes`: the hand-in has judged the section already.** The gate is asked of the session's tree, which may stand
+  behind the hand-in and still hold the task's unfilled stub, so its answer there is out of date. A
+  later start, a repair's, is work the hand-in never judged, so it is held again.
+- **`review_awaited`: the wait costs nothing.** The builder has done its part, and the notification brings it back to a stop
+  judged afresh. Only a `spec-fidelity` launch counts, the type of the plan review.
+- **`gate_unanswered`: a gate that does not answer holds no one.** `ASK_LIMIT`, 40 s, is a GUESS set under the hook's own 60 s, with
+  room for the gate to rebuild a changed crate. The stop passes, recorded; no source says why it
+  passes and is not held.
+- **`cap_passes`: past the cap the agent can do nothing else.** Every call but its handoff is refused, so it could neither wait
+  nor ask for a review. The cap, 300,000 tokens, is `BUILDER_CONTEXT_CAP`'s, measured there. The pass is recorded.
+- **`escapes_apart`: a reason to leave a review undone is none to leave a run going.** `STOP_OK` is for a builder that truly
+  cannot finish, its next step being someone else's; `BACKGROUND_STOP_OK` for an agent that must stop with its run going, as
+  when it is told to stop. Each use is recorded.

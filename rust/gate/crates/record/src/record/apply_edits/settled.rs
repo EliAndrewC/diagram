@@ -1,8 +1,9 @@
-// Settled choices stay settled (451 T190, the GM 2026-11-23, request.md "the convergence talk"): an EDIT that puts back the words an
-// earlier round's EDIT replaced - the A -> B -> A the event log's reversal wire names, here read off the rounds' own EDIT blocks - is
-// refused before it is applied, unless its finding states the factual error with its evidence. Measured 2026-11-23 over the 1,670 EDIT
-// blocks the clone's kept replies hold: 3 put back an earlier EDIT's words exactly. The looser test the round marks use (`near_reversal`,
-// two content words back) named 17 more, most of them a factual round widening a sentence, so it marks a round and never refuses one.
+// Settled choices stay settled: an EDIT that puts back the words an earlier round's EDIT replaced is refused before it is
+// applied, unless its finding states the factual error with its evidence. Otherwise two rounds could turn the same wording back
+// and forth.
+//
+// Only an exact reversal is refused. The looser test that marks a round (`near_reversal` in the bundle crate, which asks only
+// that some of the replaced words come back) also catches a factual round that widens a sentence, so it marks and never refuses.
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -81,8 +82,8 @@ fn reversed<'a>(root: &Path, e: &Edit, earlier: &'a [Earlier]) -> Option<&'a Ear
     })
 }
 
-// Whether `e`'s finding states a factual error with its evidence: `REVERSES round <n>:`, an `evidence:` quoting the words or naming
-// the page, and a factual category of its reply's check (a reply naming no check counts as factual, as T188 reads it).
+// Whether `e`'s finding states a factual error with its evidence: `REVERSES round <n>:`, an `evidence:` quoting the words or
+// naming the page, and a category that is factual by its reply's check. A reply naming no check counts as factual.
 fn stated(e: &Edit, checks: &[String]) -> bool {
     let hit = |r: &Regex| r.is_match(&e.finding).unwrap_or(false);
     hit(&REVERSES)

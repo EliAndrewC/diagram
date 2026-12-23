@@ -34,9 +34,11 @@ use serde_json::Value;
 
 use l7r_guard_run_state::guards::finished_run_hooks::runs::Procs;
 
+// PROCESS: BUILDER_STOPS_READY_TO_LAND.escapes_apart
 // The escape: its own token, not the not-ready rule's `STOP_OK`.
 pub(super) const TOKEN: &str = "BACKGROUND_STOP_OK";
 
+// PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held
 // How long one wait runs: under a subagent's 180 s foreground cap, so the wait itself is never moved to the background.
 const WAIT_S: u32 = 170;
 
@@ -55,6 +57,7 @@ pub(super) struct Live {
     pub tree: Vec<u32>,
 }
 
+// PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held
 // Each background shell the agent's transcript `own` launched that a live process still writes, in launch order.
 pub(super) fn live(own: &Path, procs: &Procs) -> Vec<Live> {
     let text = std::fs::read_to_string(own).unwrap_or_default();
@@ -93,6 +96,7 @@ pub(super) fn live(own: &Path, procs: &Procs) -> Vec<Live> {
         .collect()
 }
 
+// PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held
 // The block: what still runs, and the foreground wait for each.
 pub(super) fn refusal(live: &[Live]) -> String {
     let runs = live

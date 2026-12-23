@@ -1,6 +1,6 @@
 // THE LANE'S DOOR (499 T37, step 1 of the split 499 T31 measured): what a task verb asks of the landing lane, named here as
 // [`LaneSteps`] so this crate, and a task program built on it, never names a lane crate. The binary hands in the lane's own
-// steps (`rust/gate/src/lane_steps.rs`); a program built without the lane hands in its own way to reach them (499 T38). Before
+// steps (`rust/gate/programs/lane/src/lane_steps.rs`); a program built without the lane hands in its own way to reach them (499 T38). Before
 // this, the binary's `task_verb` called the lane crates in place, so a task program cut from it held the lane: 89% of
 // `l7r-gate`'s lines (`docs/records/measurements/2026-12-20/499-t31-gate-split/results.md`).
 

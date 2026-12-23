@@ -95,6 +95,7 @@ kind that changes source stops at the FIRST TIER's checks.
   tests with the intention of achieving 100% coverage, but we do not actually run our tests with coverage enabled"): best effort,
   every line you add driven by a test you wrote; the landing tier alone measures it. `BUILDER_COVER=1` is the opt-in no brief
   names; a red batch gate's coverage repair (`fix.md`) and a fix-up (`fixup.md`) run theirs.
+<!-- PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held -->
 - FOREGROUND (464 T68, T86): a builder runs its checks in the foreground, never in the background with its turn ended - each
   interim stop wakes the coordinating session for nothing. The harness moves a subagent's foreground call to the background at
   180 s whatever its timeout, and STOPS it 10 minutes after the move. THE ONE WAIT FOR A CHECK (494 T95): ask `builder-checks`,

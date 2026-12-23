@@ -301,6 +301,7 @@ berm	berm
 berms	berm
 betel palm	areca
 betsugi	betsugi
+bettaku	bettaku
 betto	bettō
 bettō	bettō
 bettō-ji	bettō
@@ -355,6 +356,8 @@ board of works	Board of Works
 board wages	board wages
 board-clapper	clapper-board
 board-wages	board wages
+boat wholesaler	boat wholesaler
+boat wholesalers	boat wholesaler
 bobana	bobana
 bochi	bochi
 bocho	Bocho
@@ -490,6 +493,8 @@ calenderers	calenderer
 calibrated liberty	calibrated liberty
 calico	calico
 calicoes	calico
+calked	calking
+calking	calking
 calyx	calyx
 cambay cloth	Cambay cloth
 cambered beam	cambered beam
@@ -544,6 +549,11 @@ catalpas	catalpa
 catchment	catchment
 catties	jin
 catty	jin
+caulk	caulking
+caulked	calking
+caulker	caulking
+caulkers	caulking
+caulking	calking
 causeway	causeway
 causeways	causeway
 cbot	CBOT
@@ -718,6 +728,7 @@ coaching-inn	coaching inn
 coarse grain	coarse grain
 coarse grains	coarse grain
 coefficient of variation	coefficient of variation
+coir	coir
 coke	coke
 collateral kin	collateral kin
 collective farm	collective farm
@@ -921,6 +932,7 @@ dake	dake
 dakyu	dakyu
 dali	Dali
 dango	dango
+danjo-no-daihitsu	Danjo-no-daihitsu
 danka	danna-dera
 danna-ba	kusaba
 danna-dera	danna-dera
@@ -999,6 +1011,7 @@ diluvial	diluvial upland
 diluvial upland	diluvial upland
 diluvial uplands	diluvial upland
 dinghai	Dinghai
+dingwei	sexagenary year
 dioecious	dioecious
 dioscorea	Dioscorea
 diospyros kaki	Diospyros kaki
@@ -1038,6 +1051,7 @@ diversion weirs	diversion weir
 divided-residence retirement	divided-residence retirement
 division flume	division flume
 division flumes	division flume
+division of the shop curtain	division of the shop curtain
 division point	bunsuiguchi
 division points	bunsuiguchi
 division works	bunsuiguchi
@@ -1315,6 +1329,8 @@ farriers	farrier
 farriery	farrier
 fascine	fascine
 fascines	fascine
+fathom	fathom
+fathoms	fathom
 fault scarp	fault scarp
 fault scarps	fault scarp
 feather	feather
@@ -1433,6 +1449,8 @@ floating-leaf	floating-leaf plant
 floating-leaf plant	floating-leaf plant
 floating-leaf plants	floating-leaf plant
 floating-leaved	floating-leaf plant
+flood boat	flood boat
+flood boats	flood boat
 flood stage	river stage
 floodway	floodway
 floodways	floodway
@@ -1556,6 +1574,7 @@ fully-involved	fully-involved
 fumiguruma	treadle wheel
 fumoto	fumoto
 funabansho	funabansho
+funadaiku	shipwright
 funadama	funadama
 funairi-bori	funairi-bori
 funeral household	funeral household
@@ -1644,6 +1663,7 @@ gempukku	gempukku
 gempuku	gempukku
 genan	genan
 genba	genba
+genba-no-kami	Genba-no-kami
 genba-oke	genba
 genbun	Genbun
 gengshen	gengshen
@@ -1690,6 +1710,7 @@ gobunsho	Ofumi
 gobunshō	Ofumi
 god of government office	yamen-god
 god of land	tudi miao
+godairiki	godairiki
 godown	godown
 godowns	godown
 goemon-buro	goemon-buro
@@ -1738,6 +1759,8 @@ goyōba	goyoba
 goza-no-ma	goza-no-ma
 gpih	GPIH
 grain of the paddy	field grain
+grain soldier	grain soldiers
+grain soldiers	grain soldiers
 grand abbot	grand abbot
 grand abbots	grand abbot
 grand abbots'	grand abbot
@@ -1802,6 +1825,7 @@ guard city	guard city
 guardian deities	thirty guardian deities
 guardian dog	lion-dog
 guardian dogs	lion-dog
+guichou	sexagenary year
 guihai	sexagenary year
 guilder	guilder
 guilders	guilder
@@ -1812,6 +1836,8 @@ gun bugyo	gun-bugyo
 gun-bugyo	gun-bugyo
 gun-dai	gundai
 gundai	gundai
+gunwale	gunwale
+gunwales	gunwale
 guoji	guoji
 gwanghae	Gwanghaegun
 gwanghaegun	Gwanghaegun
@@ -2337,6 +2363,7 @@ island fields	island field
 isshu-gin	isshu-gin
 ita-bune	ita-bune
 itabashi	itabashi
+itago	itago
 itami	Itami
 itami sake	Itami
 iwakura	rock seat
@@ -2344,6 +2371,7 @@ iwami	Iwami
 iwami-no-kami	no-kami
 iyo	Iyo
 iyo-no-kami	no-kami
+izu	Izu
 izu islands	Izu islands
 izumi	Izumi
 izumi province	Izumi
@@ -2407,6 +2435,7 @@ jinja	jinja
 jinrin kinmo zui	Jinrin kinmo zui
 jinrin kinmozui	Jinrin kinmo zui
 jinshang	Shanxi merchants
+jinshi	metropolitan graduate
 jinya	jin'ya
 jishinban	jishinban
 jito	jito
@@ -2940,6 +2969,7 @@ legacy of ieyasu	hundred articles
 legation	legation
 legations	legation
 leping	Leping
+letter-marked silver	letter-marked silver
 levee	levee
 levees	levee
 levy horse	levy horse
@@ -2979,6 +3009,10 @@ lictor's	lictor
 lictors	lictor
 lifang	lifang
 light bamboo	light bamboo
+lightered	lighters
+lighterman	lighterman
+lightermen	lighterman
+lighters	lighters
 lijia	lijia
 lijin	lijin
 likin	likin
@@ -3024,6 +3058,7 @@ loess	loess
 log boom	boom
 lognormal	lognormal
 long bar	bar iron
+long cash	long cash
 long willow	long willow
 long-range spotting	spotting
 longan	longan
@@ -3202,10 +3237,13 @@ meso-scale	meso scale
 metamorphosis fengshui	metamorphosis fengshui
 metropolitan examination	metropolitan examination
 metropolitan examinations	metropolitan examination
+metropolitan graduate	metropolitan graduate
+metropolitan graduates	metropolitan graduate
 mexican	Mexican dollar
 mexican dollar	Mexican dollar
 mexican dollars	Mexican dollar
 mi	material index
+miao and zhuang	Miao and Zhuang
 miaohui	miaohui
 michaelmas	Michaelmas
 michikiri	michikiri
@@ -3631,6 +3669,7 @@ ogashoya	ogashoya
 ohaguro dobu	ohaguro-dobu
 ohaguro-dobu	ohaguro-dobu
 ohkaji	ōkaji
+oil putty	oil putty
 ojoya	ogashoya
 okabasho	okabasho
 okabe	okabe
@@ -3686,6 +3725,9 @@ origake	origake
 oroshi	oroshi
 osaka-shinto	Osaka-Shinto
 oshi	oshi
+oshiokuri	oshiokuri
+oshiokuri boat	oshiokuri
+oshiokuri boats	oshiokuri
 oshirasu	oshirasu
 oshu	Oshu
 ossuaries	ossuary
@@ -4031,6 +4073,7 @@ recension	recension
 recensions	recension
 recharge	recharge
 recharges	recharge
+reckoning money	reckoning money
 recoinage	recoinage
 recoinages	recoinage
 red chinquapin	chinquapin
@@ -4039,6 +4082,8 @@ red packets	red packet
 red pine	red pine
 red pine wood	red pine
 red pine woods	red pine
+red-seal letter	red-seal letter
+red-seal letters	red-seal letter
 reducing atmosphere	reducing firing
 reducing firing	reducing firing
 reel	reeling
@@ -4248,6 +4293,8 @@ salt convoys	official convoy
 salt road	Salt Road
 salt-advance rice	salt-advance rice
 salvage excavation	salvage excavation
+sampan	sampan
+sampans	sampan
 samurai ground	buke-chi
 san no torii	ichi-no-torii
 san'in	San'in
@@ -4325,15 +4372,19 @@ screen hill	screen hill
 screen hills	screen hill
 screen wall	screen wall
 screen walls	screen wall
+scull	scull
 scullery maid	scullion
 scullery-maid	scullion
 scullion	scullion
 scullions	scullion
+sculls	scull
 scuttle	scuttle
 scuttles	scuttle
 se	se
 se-machi	se-machi
 sea ban	sea ban
+seal fee	seal fee
+seal fees	seal fee
 seam	seam
 seams	seam
 season word	season word
@@ -4371,6 +4422,7 @@ seiryoki	Seiryoki
 seiryoki's	Seiryoki
 seisatsu	kosatsuba
 seisatsuba	kosatsuba
+seji kenbunroku	Seji kenbunroku
 sekai daihyakka jiten	Sekai Daihyakka Jiten
 seki	Seki
 seki-juku	Seki
@@ -4452,6 +4504,8 @@ shakuhachi	shakuhachi
 shakushina	shakushina
 shakyamuni	Shakyamuni
 shakyamuni buddha	Shakyamuni
+shallow boat	shallow boat
+shallow boats	shallow boat
 shallow-water lotus	shallow-water lotus
 shamisen	shamisen
 shamisens	shamisen
@@ -4476,8 +4530,10 @@ sheaths	sheath
 shecang	shecang
 shed people	shed people
 sheer boom	boom
+sheet of silver	sheet of silver
 sheet pile	sheet pile
 sheet piles	sheet pile
+sheets of silver	sheet of silver
 shell keep	shell keep
 shell keeps	shell keep
 shelter belt	shelter belt
@@ -4486,6 +4542,7 @@ shelterbelt	shelter belt
 shen family farm manual	Shen shi nongshu
 shen kuo	Shen Kuo
 shen shi nongshu	Shen shi nongshu
+shenbao	Shenbao
 sheng	sheng
 shi	shi
 shibai-goya	shibai-goya
@@ -4543,6 +4600,8 @@ shinshintô	Shinshinto
 shinshu	Jodo Shinshu
 shinshū	Jodo Shinshu
 shippoku	shippoku
+shipwright	shipwright
+shipwrights	shipwright
 shirakashi	shirakashi
 shirasaya	saya
 shirasu	oshirasu
@@ -4631,6 +4690,8 @@ sill	sill
 silla	Silla
 sillok	sillok
 silver carp	silver carp
+silver note	silver note
+silver notes	silver note
 siming	Siming
 simple family household	simple family household
 simple family households	simple family household
@@ -4709,6 +4770,7 @@ south range	south range
 south ranges	south range
 south seas agency	South Seas Agency
 south town magistrate	town magistrate
+south zhili	South Zhili
 southern song	Song dynasty
 sovereign temple	sovereign temple
 sovereign temples	sovereign temple
@@ -4778,6 +4840,8 @@ stele	stele
 steles	stele
 stem density	stem density
 stem family	stem family
+stern scull	scull
+stern sculls	scull
 steward	steward
 stewards	steward
 stewardship province	stewardship province
@@ -4873,6 +4937,7 @@ sukiya	sukiya
 sukiya-style	sukiya
 sukiya-zukuri	sukiya
 sumigama	sumigama
+suminokura	Suminokura
 summer siege	summer siege
 summer siege of osaka	summer siege
 summer-green	summer-green
@@ -5036,6 +5101,8 @@ tea bureaus	tea bureau
 tea bureaus'	tea bureau
 tea garden	tea garden
 tea gardens	tea garden
+tea-boat	tea-boat
+tea-boats	tea-boat
 tea-factor	tea-factor
 tea-factors	tea-factor
 tea-factors'	tea-factor
@@ -5058,6 +5125,8 @@ tenei	Tenei
 tenjin	Tenjin
 tenjin shrine	Tenjin
 tenjogawa	raised-bed river
+tenma boat	tenma boat
+tenma boats	tenma boat
 tenma-cho	tenma-cho
 tenmacho	Tenmacho
 tenmacho jail	Tenmacho
@@ -5110,6 +5179,7 @@ text layers	text layer
 tezuki	tezuki
 thalweg	thalweg
 thalwegs	thalweg
+thank-money	thank-money
 thatch field	thatch field
 thatch fields	thatch field
 the pool	the pool
@@ -5145,6 +5215,8 @@ throat	throat
 throats	throat
 through passage	through-passage plan
 through-earth-floor	toriniwa
+through-hired hand	through-hired hand
+through-hired hands	through-hired hand
 through-lane	through-lane
 through-lanes	through-lane
 through-passage	through-passage plan
@@ -5155,6 +5227,7 @@ thsian	copper cash
 tian'geng	bund
 tiangeng	bund
 tiangong kaiwu	Tiangong kaiwu
+tianshun	Tianshun
 tiao	tiao
 tiaos	tiao
 ticket salt	ticket salt
@@ -5262,6 +5335,8 @@ tozama daimyo	tozama
 tozamurai	tozamurai
 track out	track out
 track out's	track out
+tracker	tracker
+trackers	tracker
 training retreat	training retreat
 training retreats	training retreat
 transect	transect
@@ -5345,6 +5420,8 @@ tumu crisis	Tumu crisis
 tung	tung
 tung tree	tung
 tung trees	tung
+turban shell	turban shell
+turban shells	turban shell
 tutelary shrine	chinju
 tutelary shrines	chinju
 twankay	Twankee
@@ -5529,6 +5606,8 @@ warazuka	warazuka
 warazukas	warazuka
 ward gate	kido
 ward gates	kido
+ward headman	ward headman
+ward headmen	ward headman
 ward-and-market	ward-and-market system
 ward-and-market system	ward-and-market system
 warehouse-residence	kurayashiki
@@ -5597,6 +5676,8 @@ weblio	weblio
 weft	weft
 wefts	weft
 wei-tian	weitian
+weihe boat	Weihe boats
+weihe boats	Weihe boats
 weilongwu	weilongwu
 weir	weir
 weirs	weir
@@ -5635,6 +5716,8 @@ wet-tint haze	wet-tint haze
 wetted perimeter	wetted perimeter
 whale-foot	whale-foot measure
 whale-foot measure	whale-foot measure
+wharf-head	wharf-head
+wharf-heads	wharf-head
 whipper-in	whipper-in
 whippers-in	whipper-in
 white charcoal	white charcoal
@@ -5749,6 +5832,8 @@ yayi	yayi
 yayoi	Yayoi period
 yayoi period	Yayoi period
 yazhou	Yazhou
+year hand	year hand
+year hands	year hand
 year of the dragon	year of the dragon
 years of the dragon	year of the dragon
 yi dynasty	Joseon
@@ -5768,6 +5853,8 @@ yomikudashi	yomikudashi
 yonabe	yonabe
 yonai	yonai
 yonai money	yonai
+yongle	Yongle
+yongle reign	Yongle
 yongzheng	Yongzheng
 yonin	yonin
 yonnomaru	yonnomaru

@@ -31,7 +31,7 @@ fn text_is_plain_with_macrons_dropped() {
     assert_eq!(plain("<b>1 ryō</b>   2 shū"), "1 ryo 2 shu");
 }
 
-// Each answer below is `CPython`'s `html.unescape` on the same text (observed 2026-11-10).
+// Each answer below is what Python's `html.unescape` gives for the same text.
 #[test]
 fn entities_are_read_as_html_unescape_reads_them() {
     for (text, want) in [
@@ -182,8 +182,8 @@ fn the_context_is_at_most_its_two_windows() {
     assert_eq!(found[0].context.chars().count(), 240 + 9 + 60);
 }
 
-// RED FIRST (487 T08): backfill.md rolled over into its `backfill/` parts holds its oldest lines there; an amount named in a part
-// is passed over as one named in backfill.md is. Old code: read backfill.md alone, so the part's amount was owed.
+// backfill.md keeps its oldest lines in parts under `backfill/`; an amount named in a part is passed over as one named in
+// backfill.md is.
 #[test]
 fn a_line_rolled_over_into_a_backfill_part_still_passes_its_amount_over() {
     let root = record("mon-parts");

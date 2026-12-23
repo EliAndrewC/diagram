@@ -1,5 +1,6 @@
-// THE RULE (feature 312 FR-007): the verdicts that need no judgment, with no agent - a search, listing, API or raw URL (`no-substance`);
-// a page whose text is the same as one already judged or cited (`duplicate`); a URL no route can fetch (`unreadable`).
+// The verdicts that need no judgment and so no agent: a search, listing, API or raw URL (`no-substance`), a page whose text is that
+// of a page some registry entry carries, cited or not, or of one earlier in the set (`duplicate`), and a malformed URL that no route
+// can fetch (`unreadable`).
 
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -14,8 +15,7 @@ use crate::lists::{line, not_kept};
 use crate::set::registry_norms;
 use crate::{py, squeeze, strip, text_of, Result, SHELL_CHARS};
 
-// The no-substance rule: `prep.md`'s two regexes, measured over the ledger 2026-10-02, and the forms the plan review found they missed -
-// 44 `MediaWiki` search pages (`index.php?search=...&title=Special:...`) and a wiki category listing.
+// The URLs of searches and listings, in the forms met in the sources ledger.
 static SEARCH: LazyLock<Regex> = LazyLock::new(|| {
     py(concat!(
         r"(?i)duckduckgo|google\.[a-z.]+/search|bing\.com/search|baidu\.com/s\?|search\?|/search/|advancedsearch",
@@ -24,8 +24,8 @@ static SEARCH: LazyLock<Regex> = LazyLock::new(|| {
 });
 static API: LazyLock<Regex> =
     LazyLock::new(|| py(r"(?i)/api/|api\.php|action=raw|output=json|\.json\b"));
-// Not a URL at all: a shell fragment the ledger's seed took from a command line (`https://kotobank.jp/word/${enc}`, `...?title=$(python3`,
-// `.../wiki/$u`, a regex `[^` - observed 2026-10-02).
+// Not a URL at all but a piece of a shell command or a pattern, which the ledger took from a command line:
+// `https://kotobank.jp/word/${enc}`, `...?title=$(python3`, `[^`.
 static SHELL: LazyLock<Regex> = LazyLock::new(|| py(r"[$`{}\s]|\[\^"));
 
 // A URL a fetch can be aimed at: it parses, has a dotted host, and is no shell fragment.
@@ -34,7 +34,7 @@ pub fn wellformed(url: &str) -> bool {
     let Ok(parts) = l7r_gate_research::verbatim::fetch::urlsplit(url) else {
         return false;
     };
-    // `.hostname`: the netloc after its last `@`, the bracketed host's inside or the part before the port
+    // the host alone: what follows the last `@`, without its port, or without its brackets
     let info = parts[1]
         .rsplit_once('@')
         .map_or(parts[1].as_str(), |(_, h)| h);
@@ -51,7 +51,7 @@ pub fn no_substance(url: &str) -> bool {
     SEARCH.is_match(url).unwrap_or(false) || API.is_match(url).unwrap_or(false)
 }
 
-// A failed fetch's access state (feature 313's vocabulary).
+// The access state that a failed fetch shows, one of [`crate::ACCESS`].
 #[must_use]
 pub fn access_of(got: &Fetched) -> &'static str {
     match got.status {
@@ -62,14 +62,14 @@ pub fn access_of(got: &Fetched) -> &'static str {
     }
 }
 
-// `sha256` of a text, its whitespace squeezed and stripped.
+// A hash of a text that is the same however its whitespace is laid out.
 #[must_use]
 pub fn digest(text: &str) -> String {
     l7r_base::sha256::hex(strip(&squeeze(text)).as_bytes())
 }
 
-// The verdicts no agent is needed for: no-substance by URL; duplicate by the text of a cited page or of a page earlier in the set.
-// Returns the counts `make uncited DO=rule` prints.
+// Writes the not-kept line of each URL that needs no agent, and passes over a page with no saved text. Returns the counts that
+// `make uncited DO=rule` prints, which leave out the malformed URLs.
 //
 // # Errors
 // The registry, the cache or the not-kept list.
@@ -136,7 +136,7 @@ pub fn rule(root: &Path, urls: &[String]) -> Result<serde_json::Value> {
     Ok(json!({"no-substance": substance, "duplicate": duplicate}))
 }
 
-// No saved text, or a shell of one.
+// Whether a page has no saved text, or only a shell of one ([`SHELL_CHARS`]).
 //
 // # Errors
 // The cache's read.

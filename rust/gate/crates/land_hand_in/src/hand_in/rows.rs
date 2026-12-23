@@ -36,6 +36,7 @@ pub fn stamped(message: &str, wrote: bool) -> String {
 
 // The rows the hand-in of `tasks` under `feature` owes, written into `tree`'s ledger; "" where both writes ran, else one line a
 // write that failed.
+// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply
 pub fn written(tree: &Path, feature: &str, tasks: &[String]) -> String {
     let Some(dir) = l7r_gate_task_base::place::spec_dir(tree, feature) else {
         return String::new();

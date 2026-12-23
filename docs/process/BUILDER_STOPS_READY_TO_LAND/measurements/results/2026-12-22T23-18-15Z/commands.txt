@@ -1,0 +1,1 @@
+bash docs/process/BUILDER_STOPS_READY_TO_LAND/measurements/results/2026-12-22T23-18-15Z/firings.sh    # its output kept as firings.txt

@@ -98,6 +98,7 @@ ok "a .py file is not linted by default: no Python is started for a landing (449
 setup
 
 echo "1d. owed ledger rows are refused before any check runs (385 T53)"
+# Asserts CHECK_PASS_OWES_LEDGER_ROW.push_refuses.
 setup
 LAND_TOOLING_LEDGER="echo owed-row-here >&2; false" LAND_TOOLING_CHECKS="touch $T/checks-ran" land scripts/a.sh; rc=$?
 ok "an owed pass refuses at once, naming the rows and the command" '[ "$rc" -ne 0 ] && grep "owed-row-here" "$T/out" >/dev/null && grep "make ledger-owed WRITE" "$T/out" >/dev/null'

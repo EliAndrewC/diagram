@@ -99,6 +99,7 @@ fn a_kept_cost_is_served_while_its_transcript_stands() {
 
 #[test]
 fn the_newest_transcript_its_segment_and_a_raise() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_answers_pass.
     let (_d, env) = world("settle-find", &[]);
     let root = projects(&env);
     let older = root.join("q/t/subagents/agent-a1.jsonl");
@@ -131,6 +132,7 @@ fn the_newest_transcript_its_segment_and_a_raise() {
 
 #[test]
 fn a_repeat_is_one_pass_and_a_row_answers_by_its_cells() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_answers_pass.
     let ps = passes(&[
         pass("c", "a", "s", &json!({})),
         pass("c", "a", "other", &json!({})),
@@ -161,6 +163,7 @@ fn a_repeat_is_one_pass_and_a_row_answers_by_its_cells() {
 
 #[test]
 fn a_row_answers_one_pass_of_its_cells_not_every_one() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_answers_pass.
     // 477 T80: message-checks a1e5c4cfa51d2edf4 and a42ef66db0870edce (6 s, 16k in (11k cached) / 0.5k out) went unrowed beside two
     // older rows of the same check and cells; each row answers one pass, oldest first
     let cost = json!({"wall": "6 s", "tokens": "16k in (11k cached) / 0.5k out"});
@@ -195,6 +198,7 @@ fn a_row_answers_one_pass_of_its_cells_not_every_one() {
 
 #[test]
 fn a_row_with_its_subject_cut_at_80_answers_its_pass() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_answers_pass.
     // 477 T212: lane-331's two tier-review passes (870 s and 993 s) logged the whole prompt, their rows its 80-character head;
     // the 993 s one stayed owed because its row's commit (27c441fab1) was stranded on no ref (477 T211), not for the cut
     let subject =
@@ -224,6 +228,7 @@ fn a_row_with_its_subject_cut_at_80_answers_its_pass() {
 
 #[test]
 fn a_line_is_its_pass_by_check_and_cost_whatever_its_other_cells() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_answers_pass.
     // 461 T149: the carry's merge of the ledger asks the writer's own identity of a row, line by line
     let row = |acted: &str, cost: &str| {
         format!("| 2026-11-28 | spec-fidelity | a plan | CLEAR | words | judgment | - | {acted} | {cost} |")

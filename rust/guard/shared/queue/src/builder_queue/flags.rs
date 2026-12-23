@@ -18,6 +18,7 @@ use super::{gm, lane, Board, Entry, State};
 // `make -C`; 451 T431 mends the `make -` half). A flag that hid or retyped the entry would hold back a task the brief takes with
 // `SIZING_OK=`; this one leaves the state and the pick alone and quotes what it read, so a misread is told at a glance and costs a
 // line, and a true one names the command that runs. It goes quiet for a misread when T431's fix lands, since it asks the one test.
+// PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split
 #[must_use]
 pub fn flag(
     e: &Entry,

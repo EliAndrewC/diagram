@@ -141,7 +141,8 @@ impl Land {
 //   tick's feature report asked) and one `tick:tick` a task ticked. WHY: 477's hand-ins spent 200-490 s in `tick` on 2026-12-15..17
 //   (median 223 s where a swap was then lost) while the tick run alone over the same records took 3-6 s.
 //
-// A step that did not run writes none; a landing's own first pass writes none of these.
+// A step that did not run writes none; a landing's own first pass writes none of these. Read them with
+// `jq 'select(.src=="hand-in")'` over `l7r-events/*.jsonl` in the git common directory, which every tree shares.
 pub(super) const HAND_IN: &str = "hand-in";
 
 // One line of a hand-in's, filed in `feature`'s log from `root`, the builder's tree.

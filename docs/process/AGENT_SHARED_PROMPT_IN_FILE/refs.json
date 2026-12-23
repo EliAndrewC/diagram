@@ -75,12 +75,16 @@
     }
   ],
   "named_by": [
+    "docs/process/audits/citation-trials/502-T58.md",
+    "docs/process/claims-index.json",
     "docs/process/feature-work/part-2.md",
     "docs/process/feature-work/part-4.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-23/citation-trials/AGENT_SHARED_PROMPT_IN_FILE.md",
+    "docs/records/review-ledger/2026-12-61.md",
     "rust/gate/crates/reviews/src/reviews/agent_sync.rs",
     "rust/gate/crates/reviews/src/reviews/agent_sync/tests.rs",
     "rust/guard/session/src/guards/agent_prefix_hooks.rs",
@@ -143,6 +147,26 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.escape_with_reason"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.identical_prompt_passes"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.prompts_compared"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file"
+    },
     {
       "file": "docs/process/feature-work/part-2.md",
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused"
