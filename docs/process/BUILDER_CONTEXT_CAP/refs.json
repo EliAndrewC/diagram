@@ -96,6 +96,7 @@
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/why.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
+    "docs/process/audits/builder-read-bar.md",
     "docs/process/audits/builders-context-cap.md",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
@@ -111,6 +112,7 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
     "docs/records/review-ledger/2026-12-48.md",
+    "rust/guard/builders/src/guards/builder_confine_hooks/whole.rs",
     "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
     "rust/guard/command_rules/src/guards/context_cap_hooks/band.rs",
     "rust/guard/command_rules/src/guards/context_cap_hooks/band/tests.rs",
@@ -122,6 +124,7 @@
     "rust/guard/command_rules/src/guards/context_cap_hooks/tests/resume.rs",
     "rust/guard/shared/lane/src/context.rs",
     "rust/guard/shared/lane/src/context/tests.rs",
+    "rust/guard/shared/lane/src/tiers.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/stalls.rs",
     "scripts/container/builder/common.md",
@@ -891,6 +894,1818 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/results.md",
       "name": "472 T19"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/analyze.py",
+      "name": "499 T15"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/measure.py",
+      "name": "scripts/container/builder"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/measure.py",
+      "name": "499 T15"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/results.md",
+      "name": "scripts/container/builder"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/results.md",
+      "name": "489 T47"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/results.md",
+      "name": "494 T41"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/results.md",
+      "name": "494 T65"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/results.md",
+      "name": "494 T83"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/results.md",
+      "name": "494 T90"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/results.md",
+      "name": "494 T98"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/results.md",
+      "name": "495 T35"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/results.md",
+      "name": "499 T15"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": ".claude/workflows/close-out.js"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "rust/gate/crates/lane_batch/src/run.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "rust/gate/crates/measure_time/src/measure/task_time.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "rust/gate/crates/plan/src/plan/procedure/close/scope.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "rust/gate/crates/rustc/src/rustc/slot.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T620"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T623"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T627"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T628"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T629"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T630"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T631"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T633"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T636"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T637"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T640"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T643"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T648"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T649"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T651"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T652"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T656"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T661"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T664"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T665"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T672"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T676"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T677"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T678"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T679"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T680"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T684"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T687"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T689"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T691"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T693"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T694"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T697"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T700"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T703"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T706"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T707"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T711"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T716"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T717"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T718"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T726"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T730"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T732"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T733"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T735"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T740"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T744"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T745"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T746"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T750"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T751"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T752"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T753"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "477 T755"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "486 T20"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "486 T21"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "486 T23"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "486 T24"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T01"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T02"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T03"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T04"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T05"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T06"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T07"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T08"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T09"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T19"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T22"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T23"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T24"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T26"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T30"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T31"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T36"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T45"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T47"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T51"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T53"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T54"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T55"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T56"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T57"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T58"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T60"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T61"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T62"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T63"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T64"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T65"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T66"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T67"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T68"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T69"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T70"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T71"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T72"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T73"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T74"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T76"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T77"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T78"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T79"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T80"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T81"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T82"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T84"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T85"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T86"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T87"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T88"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T89"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T90"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T92"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T93"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T95"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T98"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "489 T99"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T03"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T51"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T54"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T56"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T57"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T58"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T59"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T60"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T61"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T62"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T65"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T67"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T68"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T69"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T72"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T77"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T79"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T80"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T81"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T82"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T86"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T87"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T90"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T91"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T92"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T93"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T94"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T95"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T96"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "490 T98"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "491 T02"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "491 T03"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "491 T04"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "491 T05"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "491 T06"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "491 T07"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "491 T08"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "491 T09"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "491 T11"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "491 T12"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T16"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T22"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T35"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T39"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T40"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T41"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T43"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T45"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T46"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T47"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T48"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T49"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T50"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T51"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T52"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T53"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T54"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T56"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T58"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T60"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T61"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T62"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T63"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T64"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T65"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T67"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T68"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T70"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T71"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T72"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T73"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T74"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T75"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T76"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T77"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T78"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T79"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T80"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T81"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T82"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T83"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T84"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T86"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T87"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T88"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T89"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T90"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T91"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T92"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T93"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T94"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T95"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "494 T97"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T16"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T19"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T20"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T21"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T22"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T23"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T24"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T25"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T29"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T30"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T31"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T32"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T33"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T34"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T35"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T38"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T39"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T40"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T41"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T42"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T45"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T46"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T50"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T52"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T55"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T56"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T57"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T59"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T60"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T61"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T62"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T64"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T65"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T66"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T67"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T68"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T71"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T77"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T80"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T81"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T84"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T85"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T87"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "495 T88"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T01"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T02"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T03"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T04"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T05"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T06"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T07"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T09"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T10"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T11"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T12"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T13"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T14"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T15"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T16"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T17"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T18"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T20"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T21"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T22"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T23"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T27"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T28"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T30"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T31"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T33"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T34"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "496 T38"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T02"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T07"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T08"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T09"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T11"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T12"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T14"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T15"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T16"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T22"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T24"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T28"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T29"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T30"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T31"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T36"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T37"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T38"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T40"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T41"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T42"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T46"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T49"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T54"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T55"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T61"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T62"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T66"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T67"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T71"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T72"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T73"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T76"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T78"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T80"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T81"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T84"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T85"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T86"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T90"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T91"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T92"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T94"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T96"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "497 T98"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "498 T01"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "498 T02"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/tables.txt",
+      "name": "499 T09"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t16-context-cut/estimate.py",
+      "name": "499 T15"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t16-context-cut/estimate.py",
+      "name": "499 T16"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t16-context-cut/results.md",
+      "name": "494 T98"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t16-context-cut/results.md",
+      "name": "499 T15"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t16-context-cut/results.md",
+      "name": "499 T16"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t16-context-cut/results.md",
+      "name": "499 T20"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/analyze.py",
+      "name": "501 T80"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/measure.py",
+      "name": "501 T80"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/results.md",
+      "name": "491 T35"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/results.md",
+      "name": "491 T36"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/results.md",
+      "name": "498 T06"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/results.md",
+      "name": "499 T16"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/results.md",
+      "name": "499 T28"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/results.md",
+      "name": "500 T61"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/results.md",
+      "name": "500 T62"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/results.md",
+      "name": "501 T32"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/results.md",
+      "name": "501 T46"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/results.md",
+      "name": "501 T51"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/results.md",
+      "name": "501 T68"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/results.md",
+      "name": "501 T80"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/results.md",
+      "name": "501 T84"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/results.md",
+      "name": "501 T85"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "489 T47"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "489 T77"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "489 T78"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "489 T84"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "489 T99"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "490 T81"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "491 T04"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "491 T05"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "491 T06"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "491 T07"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "491 T08"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "491 T11"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "491 T24"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "491 T35"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "491 T36"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "491 T44"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "491 T58"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "494 T40"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "494 T41"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "494 T48"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "494 T51"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "494 T52"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "494 T56"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "494 T58"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "494 T61"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "494 T63"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "494 T74"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "494 T75"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "494 T79"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "494 T81"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "494 T83"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "494 T84"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "494 T87"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "494 T90"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "494 T91"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "494 T93"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "494 T95"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "495 T22"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "495 T23"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "495 T29"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "495 T46"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "495 T52"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "496 T01"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "496 T02"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "496 T03"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "496 T06"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "496 T09"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "496 T10"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "496 T12"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "496 T13"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "496 T18"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "497 T07"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "497 T08"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "497 T09"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "497 T16"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "497 T46"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "497 T54"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "497 T59"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "497 T67"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "497 T71"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "497 T72"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "497 T86"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "497 T90"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "497 T92"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "497 T98"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "498 T01"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "498 T02"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "498 T03"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "498 T04"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "498 T06"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "499 T28"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "499 T34"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "499 T38"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "499 T82"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "499 T83"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "500 T61"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "500 T62"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "501 T32"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "501 T42"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "501 T46"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "501 T51"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/tables.txt",
+      "name": "501 T68"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/results/2026-12-21T04-17-49Z/commands.txt",

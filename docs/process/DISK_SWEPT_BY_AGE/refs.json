@@ -266,6 +266,7 @@
     "Makefile",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/audits/citation-trials.md",
+    "docs/process/audits/dead-builds.md",
     "docs/process/audits/measurement-report-bounds.md",
     "docs/process/claims-index.json",
     "docs/process/process-decisions/part-7.md",
@@ -486,6 +487,10 @@
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t515-prune/results.md",
       "name": "451 T518"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-12-19/dead-builds/results.md",
+      "name": "494 T97"
     }
   ],
   "rules": [
