@@ -6388,9 +6388,7 @@ year of the cock	zodiac date
 year of the dog	zodiac date
 year of the dragon	year of the dragon
 year of the fire boar	year of the fire boar
-year of the hare	year of the tiger
 year of the hare	zodiac date
-year of the horse	year of the horse
 year of the horse	zodiac date
 year of the monkey	year of the tiger
 year of the ox	year of the ox
