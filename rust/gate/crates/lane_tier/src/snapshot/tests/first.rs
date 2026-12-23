@@ -1,7 +1,7 @@
-// A `[blocking]` HAND-IN FIRST IN THE SNAPSHOT ORDER (feature 468 T44, `first.rs`): where the chain `develop`..`staging` holds a
-// blocking hand-in behind other changes, the tier runs the prefix through it before the whole snapshot, so a red that only the
-// blocking change cures is cured on `develop`, and main by the direct route, before any prefix lacking it is bisected - the
-// bootstrap deadlock of 2026-12-01 (469 T11 queued behind the tier whose red it fixed, 2.5 hours).
+// A `[blocking]` hand-in first in the snapshot order (`first.rs`): where the chain `develop`..`staging` holds a blocking hand-in
+// behind other changes, the tier runs the prefix through it before the whole snapshot. So a red that only the blocking change cures
+// is cured on `develop`, and on main by the direct route, before any prefix lacking it is bisected; otherwise the fix would queue
+// behind the tier whose red it fixes.
 
 use super::super::direct;
 use super::direct::{bare_main, handed_in, handed_in_to, stepped, world, BLOCKING};
@@ -23,7 +23,7 @@ fn ejected(w: &World) -> Vec<String> {
 fn a_red_only_the_blocking_hand_in_cures_is_cured_on_develop_and_main_first_and_ejects_no_change_before_it(
 ) {
     let (w, origin) = world("first-cures");
-    // the change before it of another feature: main takes the blocking change alone (468 T199), so a pick of it must apply
+    // the change before it of another feature: main takes the blocking change alone, so a pick of it must apply
     let before = handed_in_to(&w, "78-y", "T02", "- [ ] T02 an ordinary task", "x.txt");
     let b = handed_in(
         &w,
@@ -39,8 +39,8 @@ fn a_red_only_the_blocking_hand_in_cures_is_cured_on_develop_and_main_first_and_
     let snaps = of(&w, "snapshot");
     assert_eq!(snaps[0]["snapshot"], b.as_str(), "{snaps:?}");
     assert_eq!(snaps[0]["first"], "77 T01");
-    // main took it by the direct route at once - a pick of it alone, the change before it left to the batch (468 T199), no tick commit on
-    // top (486 T06) - and nothing after it
+    // main took it by the direct route at once - a pick of it alone, the change before it left to the batch, no tick commit on top
+    // - and nothing after it
     let main = bare_main(&origin);
     let landed = &of(&w, direct::EVENT)[0];
     assert_eq!(main, landed["picked"].as_str().unwrap());
@@ -87,9 +87,9 @@ fn a_blocking_prefix_already_red_is_not_run_again_and_the_whole_snapshot_runs() 
     assert_eq!(develop_at(&w), staging_at(&w));
 }
 
-// 468 T47: the prefix through the blocking hand-in red for an earlier change's own red - the bisection's shorter prefixes run
-// with the blocking change applied uncommitted, so the change before the red one is not charged with the red only the fix cures,
-// and `develop` is moved to no prefix that lacks the fix.
+// The prefix through the blocking hand-in is red for an earlier change's own red: the bisection's shorter prefixes run with the
+// blocking change applied uncommitted, so the change before the red one is not charged with the red only the fix cures, and
+// `develop` is moved to no prefix that lacks the fix.
 #[test]
 fn a_red_before_the_blocking_hand_in_is_bisected_with_the_fix_applied_to_each_prefix_lacking_it() {
     let (w, _origin) = world("first-cure");
@@ -115,7 +115,7 @@ fn a_red_before_the_blocking_hand_in_is_bisected_with_the_fix_applied_to_each_pr
     assert!(!moved_a);
 }
 
-// 468 T47: a blocking hand-in red itself - the prefix before it red with it applied, green alone - is the change charged.
+// A blocking hand-in red itself - the prefix before it red with it applied, green alone - is the change charged.
 #[test]
 fn a_blocking_hand_in_red_itself_is_charged_not_the_change_before_it() {
     let (w, _origin) = world("first-cure-red");
@@ -137,9 +137,9 @@ fn a_blocking_hand_in_red_itself_is_charged_not_the_change_before_it() {
         .ends_with("check-1-p1-alone.log"));
 }
 
-// 468 T47: a cure that does not apply onto a shorter prefix - it changes a file a change after that prefix added - is left out
-// there: the prefix run without it, its tree put back at the prefix with the cures that did apply, and the cure named on no run
-// it was not applied to.
+// A cure that does not apply onto a shorter prefix - it changes a file a change after that prefix added - is left out there: the
+// prefix is run without it, its tree put back at the prefix with the cures that did apply, and the cure is named on no run it was
+// not applied to.
 #[test]
 fn a_cure_that_does_not_apply_onto_a_prefix_is_left_out_of_its_run() {
     let (w, _origin) = world("first-cure-unapplied");

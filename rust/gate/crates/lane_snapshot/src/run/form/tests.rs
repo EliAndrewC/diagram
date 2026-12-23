@@ -1,5 +1,5 @@
-// The step over a lane with no repository, and the batch it picks from lines held in memory (491 T08, plan D4): no git, no `make` - the
-// hand-ins' refs are git's, so a hand-in is on the lane here by a line of its log.
+// The step over a lane with no repository, and the batch it picks from lines held in memory: no git, no `make`. The hand-ins' refs
+// are git's, so a hand-in is on the lane here by a line of its log.
 
 use super::super::bare::{bare, hand_in, sha, Bare, ID};
 use super::super::{kept, step as run_step};
@@ -48,7 +48,6 @@ fn what_waits_is_one_batch_whatever_its_feature_less_what_main_holds() {
     assert_eq!(picked(&b, &["b"]), ("ac".to_owned(), None));
 }
 
-// 477 T175: a repair is carried with the ejected change it is built on, and a hand-in on an unanswered ejection waits.
 #[test]
 fn a_repair_is_batched_behind_the_change_it_is_built_on_and_a_hand_in_on_an_unanswered_one_waits() {
     let b = bare("lane-form-chain");
@@ -108,7 +107,6 @@ fn a_wait_is_said_once_with_the_repair_an_ejection_is_owed() {
     }
 }
 
-// 461 T77, 477 T175: what a resume runs.
 #[test]
 fn a_resume_drops_a_superseded_change_unless_a_later_one_of_the_batch_is_built_on_it() {
     let (x, y) = (hand_in("461", &["T01"], "a"), hand_in("461", &["T02"], "b"));
@@ -201,7 +199,6 @@ fn a_lock_or_a_switch_record_that_cannot_be_read_stops_the_step_before_it_writes
     assert!(b.lines().is_empty());
 }
 
-// 489 T08: validation off, a step reads and writes nothing, an open batch parked as it stands.
 #[test]
 fn validation_off_forms_no_batch_and_writes_no_line() {
     use l7r_lane::tiers;
@@ -221,8 +218,7 @@ fn validation_off_forms_no_batch_and_writes_no_line() {
     assert_eq!(b.events()[2..], ["batch"]);
 }
 
-// 477 T175: a hand-in on the lane by its ref alone, built on an unanswered ejection, is said to wait and the step declines for it.
-// The refs are git's `for-each-ref` (491 T19): handed in as the values it reads.
+// The hand-in is on the lane by its ref alone, built on an ejected change whose repair is still open.
 #[test]
 fn a_step_whose_one_hand_in_waits_on_an_ejection_says_so_and_forms_no_batch() {
     let b = bare("lane-form-waits-step");

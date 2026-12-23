@@ -1,23 +1,22 @@
-// THE LANE'S TREE HAS ONE LOCK (feature 461 T113): `land-alone.lock` of the git common directory, the lock `scripts/land-alone.sh`
-// took from 451 T88 until 461 T30 retired that script - the file's name kept, so a runner started before the retirement and one
-// after take the same lock. WHY: a hand landing ran land-alone in the lane's tree (`<clone>-land`, D1's) while the runner carried and
-// gated its batches in the same tree, with nothing between them. Observed 2026-11-28 ~13:30Z: the hand landing of 462 T563 exited 2
-// after 39 s with the tree's guard build stamped failed while batch 461-6 carried there; the session stopped the runner by hand
-// (`make lane-stop NOW=1`) three times overnight for the same. WHY NOT `lane.lock`: the runner holds that for its whole life, its
-// idle hour included, and `make lane-start` and `make lane-stop` read it as "a runner lives".
+// The lane's tree has one lock, `land-alone.lock` of the git common directory. Without it a start, of the lane's runner or the
+// correctness tier's, could reset and build the tree while a runner carries and gates a batch in it. The runner's own `lane.lock`
+// cannot serve: a runner holds that for its whole life, idle or not, and `make lane-start` and `make lane-stop` read it as "a
+// runner lives".
 //
-// Who takes it: the runner's batch step (a try each poll: held, the step is put off to the next poll, so the loop still reaches its
-// stop request), the runner's resume of an open batch (a wait: the batch is open and only the resume runs it) and a start's reset
-// and build of the tree (a try: held, both are left to the runner, which brings the tree itself once it holds the lock). The holder
-// writes what it is into the file, which a waiter names. The landing a holder runs as its child (`make land` with
-// `L7R_LAND_ALONE=1`) never takes it: it would wait on its parent.
+// The runner's batch step tries it at each poll, and where it is held puts the step off to the next, so the loop still sees a
+// stop request. The runner's resume of an open batch waits for it, since only the resume can run that batch. A start's reset and
+// build of the tree try it, and where it is held leave both to the runner, which brings the tree itself once it has the lock.
+//
+// The holder writes what it is into the file, for a waiter to name. The landing a holder runs as its child (`make land` with
+// `L7R_LAND_ALONE=1`) never takes it: it would wait on its own parent.
 
 use std::io::{Seek as _, Write as _};
 use std::path::{Path, PathBuf};
 
 use l7r_base::tool::flock;
 
-// The lock's file, in the git common directory (named for the retired `land-alone.sh`, which took it too).
+// The lock's file, in the git common directory. Its name is that of a script since retired, `land-alone.sh`; nothing else is
+// meant by it.
 pub const LOCK: &str = "land-alone.lock";
 
 // The lock's path under the git common directory `common`.
@@ -26,8 +25,8 @@ pub fn path(common: &Path) -> PathBuf {
     common.join(LOCK)
 }
 
-// The lock held: let go by `flock -u` when dropped (the runner's `release`, for its reason: a copy of the descriptor in a forked
-// child would otherwise keep it).
+// The lock held. It is let go by `flock -u` when dropped, not by the file's close, which a copy of the descriptor in a forked
+// child would outlast.
 #[derive(Debug)]
 pub struct Held(std::fs::File);
 
@@ -43,8 +42,8 @@ impl Held {
 }
 
 impl Drop for Held {
-    // The holder's name cleared, still held, then the lock let go (470 T156): the status line's segment reads a standing name whose
-    // pid lives as a hold (`lane/src/segment/tree_hold.rs`), never trying the lock itself.
+    // The holder's name is cleared while the lock is still held, then the lock is let go. The status line's segment reads a
+    // standing name whose pid lives as a hold (`rust/gate/crates/lane/src/segment/tree_hold.rs`) and never tries the lock itself.
     fn drop(&mut self) {
         let _ = self.0.set_len(0);
         let _ = flock(&self.0, "-u");
@@ -110,10 +109,10 @@ pub fn wait(common: &Path, who: &str) -> Result<Held, String> {
     held_by(got, f, common, who)
 }
 
-// What `make lane` says of the lock (461 T116): its holder where one holds it now - asked by a try that names nothing and lets go at
-// once, so the file's text stays the holder's - and, where that is no runner's own name (`the lane's ...`), that the runner forms no
-// batch until it lets go; empty where it is free or its file cannot be opened. WHY: a hand-in showed `waiting` while a hand landing
-// held the tree, the batch step put off each poll, with no word of why.
+// What `make lane` says of the lock: its holder, where one holds it now, and, where that is not the lane's own runner or start,
+// that the runner forms no batch until it lets go; otherwise a hand-in would show `waiting` with no word of why. It asks by a try
+// that names nothing and lets go at once, so the file's text stays the holder's. Empty where the lock is free or its file cannot
+// be opened.
 #[must_use]
 pub fn status_line(common: &Path) -> String {
     let Ok(f) = open(common) else {
@@ -132,8 +131,7 @@ pub fn status_line(common: &Path) -> String {
     format!("lane: the lane's tree is held by {who}{wait}\n")
 }
 
-// How each of the runner's own holders' names opens (`lane_batch/src/run.rs`'s step and resume, the start's reset): `make lane` names no wait
-// where the runner itself holds the tree.
+// How the name of a holder that is the lane's own runner, or its start, opens. `make lane` says no wait for these.
 pub const RUNNER: &str = "the lane's ";
 
 #[cfg(test)]

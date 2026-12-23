@@ -1,4 +1,4 @@
-// Feature 462 T587: a hand-in's `Phase` lines read as one table a step - median, range and sum over the window's hand-ins.
+// A hand-in's `Phase` lines read as one table row a step: the median, range and sum over the window's hand-ins.
 
 use serde_json::json;
 
@@ -106,9 +106,8 @@ fn no_hand_in_is_one_line_and_an_unnamed_step_comes_last() {
     assert!(of(&[bad_end], (0.0, f64::MAX)).is_err());
 }
 
-// 462 T611: every step the writer names (`phase.rs`'s `HAND_IN` doc, T610's `ready`, `base`, `resume`, `settle` and `carry`
-// among them) ranks in the writer's order, wherever its line falls in the log; a `pass:<name>` still follows `first-pass`
-// and a step the writer does not name still follows `lane-start`.
+// Every step the writer names (`phase.rs`'s `HAND_IN` doc) ranks in the writer's order, wherever its line falls in the log,
+// with a `pass:<name>` after `first-pass`. Were a step missing from the order, it would be placed as an unnamed one.
 #[test]
 fn every_step_the_writer_names_is_in_its_order() {
     let writer = [
@@ -143,8 +142,8 @@ fn every_step_the_writer_names_is_in_its_order() {
     assert_eq!(steps, want);
 }
 
-// 462 T604: a step's own parts (`apply:<part>`, `keep:<part>`), as a first pass's checks, nest in their step - each just after
-// it, in the order written, and out of the time no step covers - so a long `apply` or `keep` says which part of it ran long.
+// A step's own parts (`apply:<part>`, `keep:<part>`), like a first pass's checks, nest in their step: each just after it, in
+// the order written, and out of the time no step covers. So a long `apply` or `keep` says which part of it ran long.
 #[test]
 fn a_steps_parts_nest_in_it_as_the_first_pass_s_checks_do() {
     let aside = [

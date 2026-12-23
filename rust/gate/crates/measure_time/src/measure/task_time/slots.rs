@@ -1,9 +1,8 @@
-// THE BUILD SLOT WAITS, RECONCILED (feature 472 T35): `make task-time` booked 805.0 of the 1,923.2 minutes of `slot-wait` lines over
-// 2026-12-02T06:00Z-12-03T06:00Z (472 T15's record), and nothing said where the rest went. The footnote now names every line's
-// fate: booked as `waiting on a build slot` (a session's run, the correctness tier, the lane, or - a wait no one run holds - its
-// tree's task at its time, 494 T89), tied to no run and no task, or the rest - waits
-// that ran side by side in one call or runner, whose spans are unioned so a second is counted once, and a measurement's scratch
-// holds (booked to no category, 451 T426).
+// THE BUILD SLOT WAITS, RECONCILED: the minutes booked to waiting on a build slot are fewer than the `slot-wait` lines add up to, and the
+// footnote says where the rest went. A line is booked as `waiting on a build slot` (a session's run, the correctness tier, the lane, or -
+// a wait no one run holds - its tree's task at its time), or tied to no run and no task, or among the rest: waits that ran side by side
+// in one call or runner, whose spans are unioned so a second is counted once, and a measurement's scratch holds, which are booked to no
+// category.
 
 use super::super::events::fixed;
 use super::super::where_time::columns::{Runs, SLOT_WAIT};

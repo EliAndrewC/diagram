@@ -1,5 +1,5 @@
 // The state of the record checks in flight and the round arbiter's owed triggers (feature 449 T86, from `scripts/hooks/lib/hm_checks.py`, `hm_arbiter.py`, `hm_planhold.py`, `hm_fixloop.py` and
-// `hm_budget_rounds.py`): the one implementation that writes `<git common dir>/checks-open.json` and `arbiter-owed.json`. The guards (`check_bundle_hooks`, `checks_hooks`, `record_edit_hooks`,
+// `hm_budget_rounds.py`): the one implementation that writes `<git common dir>/checks-open.json`, what stands beside it (`store`) and `arbiter-owed.json`. The guards (`check_bundle_hooks`, `checks_hooks`, `record_edit_hooks`,
 // `event_log_hooks`, `pair_hooks`, `review_round_hooks`, `workflow_hooks`) call it directly, `l7r-gate arbiter` and `l7r-gate checks` from the shell, and the Python callers through `scripts/checks_door.py`.
 
 pub mod arbiter;
@@ -12,6 +12,7 @@ pub mod planhold;
 pub mod reply;
 pub mod rounds;
 pub mod scan;
+pub mod store;
 
 use std::fs::File;
 use std::path::{Path, PathBuf};
@@ -81,19 +82,21 @@ pub fn clone_root(cwd: &str) -> Option<PathBuf> {
 // A JSON file, `{}` where it is missing or unreadable (`hm_checks.load`, `hm_arbiter._load`).
 #[must_use]
 pub fn load(path: &Path) -> Value {
+    #[cfg(test)]
+    if path.ends_with(STATE) {
+        PARSES.with(|n| n.set(n.get() + 1));
+    }
     parsed(&std::fs::read_to_string(path).unwrap_or_default())
 }
 
 // `text` parsed whole, `{}` where it is not JSON (an unreadable file reads as "", so as `{}`).
 pub(crate) fn parsed(text: &str) -> Value {
-    #[cfg(test)]
-    PARSES.with(|n| n.set(n.get() + 1));
     serde_json::from_str::<Value>(text).unwrap_or_else(|_| empty())
 }
 
 #[cfg(test)]
 thread_local! {
-    // The whole parses of a state on this thread, which a test counts (451 T490).
+    // The whole parses of a state file, and of no other, on this thread, which a test counts (451 T490).
     pub(crate) static PARSES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 

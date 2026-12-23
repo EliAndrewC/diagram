@@ -1,4 +1,4 @@
-// What names a red (497 T78): a whole word of a subject, and the repair entries a hand-in may answer.
+// What names a red: a whole word of a subject, and the repair entries a hand-in may answer.
 
 use serde_json::json;
 

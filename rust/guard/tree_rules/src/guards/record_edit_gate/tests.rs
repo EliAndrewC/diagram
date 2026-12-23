@@ -49,22 +49,22 @@ fn a_plain_call_concerns_nothing_and_a_record_call_does() {
         edit("/r/l7r/diagram/interactive/assets/glossary.json"),
         Some("pretool")
     );
-    std::fs::write(d.join(".git/checks-open.json"), r#"{"dispatches": {}}"#).unwrap();
+    std::fs::write(d.join(".git/plan-holds.json"), r#"{"dispatches": {}}"#).unwrap();
     assert_eq!(bash("ls"), None);
     std::fs::write(
-        d.join(".git/checks-open.json"),
+        d.join(".git/plan-holds.json"),
         "{\n \"plan_holds\": {},\n \"x\": 1\n}",
     )
     .unwrap();
     assert_eq!(bash("ls"), None, "the key stays, empty, after every hold");
     std::fs::write(
-        d.join(".git/checks-open.json"),
+        d.join(".git/plan-holds.json"),
         r#"{"plan_holds": {}, "plan_snaps": {"a": "the state's \"plan_holds\": {\"t\": 1}"}}"#,
     )
     .unwrap();
     assert_eq!(bash("ls"), None);
     std::fs::write(
-        d.join(".git/checks-open.json"),
+        d.join(".git/plan-holds.json"),
         r#"{"plan_holds": {"t": {}}}"#,
     )
     .unwrap();
@@ -90,7 +90,7 @@ fn a_worktree_is_resolved_and_no_repository_holds_nothing() {
     let ls = event("Bash", &json!({"command": "ls"}), &d);
     assert_eq!(mode_for(&ls, &d), None);
     std::fs::write(
-        main_git.join("checks-open.json"),
+        main_git.join("plan-holds.json"),
         r#"{"plan_holds": {"t": {}}}"#,
     )
     .unwrap();

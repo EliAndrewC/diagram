@@ -1,7 +1,5 @@
-// `make guard-log`: the guard firings, listed so a refusal can be audited after the fact (feature 204; feature 449 T76, from `guard-log.py`).
-//
-// WHY (GM 2026-09-07): "anytime we block a command invocation, we can see what specifically was happening and whether the command was
-// rewritable safely." A reader, not a report generator: filters and columns, nothing derived.
+// `make guard-log`: the guard firings, listed so that a refusal can be looked into afterward: what the blocked command was doing, and
+// whether it could have been rewritten safely. It is a reader, not a report generator: filters and columns, nothing derived.
 
 use std::collections::{HashMap, HashSet};
 use std::io::Write;
@@ -12,16 +10,17 @@ use serde_json::Value;
 
 use super::reply;
 
-// `passed`: a call a guard let through by a rule of its own, or under an escape's token no rule held it for (483 T65); never an escape.
+// `passed` is a call a guard let through by a rule of its own, or one that carried an escape's token though no rule would have stopped
+// it; it is never counted as an escape.
 const EVENTS: [&str; 5] = ["blocked", "rewrote", "escaped", "reminded", "passed"];
 
-// THE INDEX (477 T408, the GM's cut of 2026-12-12 in 483's request): one JSON line a firing, beside the entries, holding what a listing
-// filters by and its short line, so a listing reads this one file and only the entries written since the last; `--full` reads the
-// matched entries alone. WHY: reading and parsing every entry took `make guard-log GUARD=no-poll` about 121 s twice in 483 T33's trial
-// (221,841 entries, 40.1 s cold and 32.9 s warm here on 2026-12-12). Safe because an entry is linked into place whole and never
-// rewritten (`l7r_base::log`'s `place`); one removed drops out (only the directory's own names are listed), and a line cut by a
-// crash or written twice by two listings at once is read past or read once. Its version is in its name: a change of its fields is a
-// new file, the old one ignored.
+// THE INDEX: one JSON line a firing, beside the entries, holding what a listing filters by and its short line, so that a listing reads
+// this one file and only the entries written since the last; `--full` reads the matched entries alone (for a packed day, its whole
+// archive). Without it every listing read and parsed every entry, which took about two minutes for some 200,000 of them.
+//
+// It is safe because an entry is linked into place whole and never rewritten (`l7r_base::log`'s `place`). An entry that was removed drops
+// out, since only the directory's own names are listed; a line cut by a crash is read past, and one written twice by two listings at once
+// is read once. The version is in the file's name: a change of its fields is a new file, the old one ignored.
 const INDEX: &str = "guard-log-index.v1.jsonl";
 
 // One firing as the index holds it: its file's name, its time, its guard and event where each is text, its short line, and for an
@@ -117,7 +116,7 @@ fn load(dir: &Path) -> Vec<Indexed> {
     rows
 }
 
-// `row.get(key)` as text, empty when absent.
+// Field `key` of `row` as text, empty when absent.
 fn text(row: &Value, key: &str) -> String {
     match &row[key] {
         Value::Null => String::new(),

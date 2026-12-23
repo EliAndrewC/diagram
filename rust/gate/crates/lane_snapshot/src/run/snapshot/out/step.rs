@@ -1,38 +1,38 @@
-// THE HOLD-OUT'S SEAM (feature 491 T11; plan D1, D6): the candidate made again without the held changes ([`super`]'s doc), as
-// [`crate::run::seam`]'s loop - the chain [`Desc`], the decider [`next`], the actor [`super::act`]. Each commit of the chain in order:
+// The order in which a candidate is made again without the held changes ([`super`]). [`next`] decides each call from the chain and
+// the outcomes so far, so it is tested with no git; [`super::act`] makes the call. Each commit of the chain in order:
 //
-// 1. a commit whose change is held is passed by, and so is a merge that brings one, named as built on it; any other is picked, a
-//    merge as what it changes against its first parent (497 T62);
-// 2. a pick that stops is read by whose commit it is: the batch's fix-up is taken hunk by hunk, dropped where it cannot be; a revert of an
-//    earlier ejection is passed by where its change left with the held ones, else made again, the hold-out's error where it cannot be;
-//    any other commit is BUILT ON the held changes and leaves with them;
-// 3. the fix-up whose change touches what a held change made (`bare`) is never picked whole: it is taken hunk by hunk at once, those
-//    paths left out (499 T59, `super::rests`).
+// 1. One whose change is held is passed by, and so is a merge that brings a held one or a commit that touches what one made, named
+//    as built on it. Any other is picked, a merge as what it changes against its first parent.
+// 2. A pick that stops is read by whose commit it is. The batch's fix-up is taken hunk by hunk, and dropped where it cannot be. A
+//    revert of an earlier ejection is passed by where its change left with the held ones, else made again; where it cannot be, the
+//    hold-out ends in an error. Any other commit is built on the held changes and leaves with them.
+// 3. A fix-up that touches what a held change made (`bare`) is never picked whole. It is taken hunk by hunk at once, those paths
+//    left out (`super::rests`).
 //
-// The chain is replayed over the outcomes at each call, so the decider keeps no state of its own.
+// The chain is replayed over the outcomes at each call, so that [`next`] keeps no state of its own.
 
 use super::HeldOut;
 use crate::run::seam::Action;
 
-// A commit of the candidate's chain: its sha, the change it is (or a copy of), and whether it is held: its change is, or it is a merge
-// that brings a held one, or it touches what a held one made (`super::rests`).
+// A commit of the candidate's chain: its sha, the change it is (or is a copy of), and whether it leaves as held: its change is
+// held, it is a merge that brings a held one, or it touches what a held one made (`super::rests`).
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub(in crate::run) struct Link {
     pub sha: String,
     pub from: String,
     pub held: bool,
-    // the batch's fix-up whose change touches what a held change made: taken hunk by hunk, never picked whole (499 T59)
+    // the batch's fix-up, where it touches what a held change made: taken hunk by hunk, never picked whole
     pub bare: bool,
 }
 
-// THE DESCRIPTION the reader reads before the first pick: the chain from that pick on.
+// What is read before the first pick: the chain from that pick on, and the changes held.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub(in crate::run) struct Desc {
     pub chain: Vec<Link>,
     pub held: Vec<String>,
 }
 
-// What the actor does, one call each.
+// The calls.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(in crate::run) enum Do {
     Pick(String),
@@ -60,14 +60,14 @@ pub(in crate::run) enum Outcome {
     Reverted(bool),
 }
 
-// What the hold-out made, with each commit picked and its copy (468 T170).
+// What the hold-out made, with each commit picked and its copy.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(in crate::run) struct Made {
     pub out: HeldOut,
     pub picked: Vec<[String; 2]>,
 }
 
-// THE DECIDER: the next call after `outs`, or what was made; an error naming the change whose revert cannot be made again.
+// The next call after `outs`, or what was made; the error names the change whose revert cannot be made again.
 pub(in crate::run) fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Result<Made, String>> {
     let mut outs = outs.iter();
     let mut made = Made::default();
@@ -78,7 +78,7 @@ pub(in crate::run) fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, Result<Made
             }
             continue;
         }
-        // the bare fix-up asks no pick: it is read as stopped
+        // the bare fix-up is never picked, so it is read as a pick that stopped
         let stopped = if c.bare {
             &Stopped::Fix
         } else {

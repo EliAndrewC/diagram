@@ -1,4 +1,4 @@
-// A filing that moves an ident's references commits them regenerated with it (483 T32).
+// A filing that moves an ident's references commits them regenerated with it.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -7,14 +7,14 @@ use super::super::super::tests::has;
 use super::super::{file, file_from};
 use super::{with_task, World, STAGED, TASKS_MD};
 
-// A path under `specs/` an ident's own files name, and its why.md naming it: the one way a filing of `specs/` alone moves an
-// ident's references (its `names`), a spec file naming the ident adding none (495 T45).
+// A path under `specs/` an ident's own files name, and its why.md naming it: the one way a filing of `specs/` alone moves an ident's
+// references (its `names`), a spec file naming the ident adding none.
 const SAID: &str = "specs/451-x/said.md";
 const WHY: &str = "His words: specs/451-x/said.md.\n";
 
 #[test]
 fn a_filing_that_moves_an_ident_s_refs_commits_them_regenerated_with_it() {
-    // RED FIRST (483 T32; the GM 2026-12-12 settling T09): a filing that moved an ident's references left staging's refs.json stale
+    // a filing that moved an ident's references alone would leave staging's refs.json stale
     let w = World::new("file-staged-refs", STAGED);
     put(&w.root, "docs/process/HELD_RULE/CLAUDE.md", "the summary\n");
     put(&w.root, "docs/process/HELD_RULE/why.md", WHY);
@@ -30,7 +30,7 @@ fn a_filing_that_moves_an_ident_s_refs_commits_them_regenerated_with_it() {
     assert_eq!(w.rev(STAGING), w.rev("HEAD"));
     let stored = git(&w.root, &["show", "HEAD:docs/process/HELD_RULE/refs.json"]);
     assert!(stored.contains("\"specs/451-x/said.md\""), "{stored}");
-    // a filing that moves none, its new spec file naming the ident, commits none (495 T45)
+    // a filing that moves none, its new spec file naming the ident, commits none
     put(&w.root, "specs/451-x/new.md", "under HELD_RULE\n");
     let said = file(
         &w.root,
@@ -44,7 +44,7 @@ fn a_filing_that_moves_an_ident_s_refs_commits_them_regenerated_with_it() {
 
 #[test]
 fn the_handout_s_filing_of_the_clone_s_head_commits_the_refs_it_moved_and_leaves_the_clone() {
-    // RED FIRST (477 T395): file_from filed the clone's HEAD with no regeneration, so staging's refs.json stood stale
+    // the clone's HEAD filed from a held tree with no regeneration would leave staging's refs.json stale
     let w = World::new("file-staged-refs-from", STAGED);
     put(&w.root, "docs/process/HELD_RULE/CLAUDE.md", "the summary\n");
     put(&w.root, "docs/process/HELD_RULE/why.md", WHY);
@@ -84,8 +84,8 @@ fn the_handout_s_filing_of_the_clone_s_head_commits_the_refs_it_moved_and_leaves
 
 #[test]
 fn a_draft_in_the_clone_never_enters_the_refs_json_a_filing_commits() {
-    // RED FIRST (483 T35): the refs were written from the clone's working tree, so another agent's untracked draft in the ident's
-    // own directory, or an untracked file its own files name, entered the committed `names` - staging's check refused it stale
+    // refs written from the clone's working tree would take another agent's untracked draft in the ident's own directory, or an untracked
+    // file its own files name, into the committed `names`, and staging's check would refuse them as stale
     let w = World::new("file-staged-refs-draft", STAGED);
     put(&w.root, "docs/process/HELD_RULE/CLAUDE.md", "the summary\n");
     put(&w.root, "docs/process/HELD_RULE/why.md", WHY);

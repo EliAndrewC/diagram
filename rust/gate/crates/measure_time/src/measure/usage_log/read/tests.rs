@@ -1,4 +1,4 @@
-// Which transcripts are a task's, and what each holds (494 T87).
+// Which transcripts are a task's, and what each holds.
 
 use super::super::tests::{brief_at, put, result, row, said as prompt, tasks, turn_at, NOW};
 use super::*;

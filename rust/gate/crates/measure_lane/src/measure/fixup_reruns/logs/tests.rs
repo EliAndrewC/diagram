@@ -1,4 +1,4 @@
-// The attempt-log readers of `measure fixup-reruns` (468 T251) over lines in the forms the gate prints, each figure worked by hand.
+// The attempt-log readers of `measure fixup-reruns` over lines in the forms the gate prints, each figure worked by hand.
 
 use super::{checks, cover, hooks, plain, priced, shards, suite_of, Spent};
 use std::collections::BTreeSet;
@@ -27,7 +27,8 @@ fn shards_their_suites_and_their_price() {
     let p = priced(&ran, &kept);
     assert_eq!(p.shards, 2);
     assert!((p.seconds - 544.8).abs() < 1e-9 && (p.longest - 530.3).abs() < 1e-9);
-    // one instantiation over a slice, so its fold's closure is reached by the shards given and its seed by none
+    // both calls hand over a slice, so they share one instantiation of `of`: the empty one reaches the fold's seed, the other its closure,
+    // and coverage counts each instantiation on its own
     let none: &[f64] = &[];
     assert_eq!(Spent::of(none), Spent::default());
     let two: &[f64] = &[2.0, 1.0];

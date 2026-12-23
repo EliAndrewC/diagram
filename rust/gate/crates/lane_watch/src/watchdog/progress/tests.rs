@@ -224,6 +224,8 @@ fn the_token_pool_read_at_two_counts_is_said() {
     assert_eq!(f.kind, SPLIT);
     let (line, want) = (&f.line, "read at 2 counts - unset (the pool's default): 1 process(es) (l7r-gate 12); L7R_BUILD_TOKENS=12: 2 process(es) (make 10, cargo 11)");
     assert!(line.contains(want), "{line}");
+    // 502 T28: a runner's start drops the variable, so the mend is to unset it, never to set the runner's alike
+    assert!(line.contains("start the side that sets L7R_BUILD_TOKENS again with it unset"));
     assert!(token_split(&takers, &woke(&f), now, &bounds()).is_none());
     assert!(split(&takers[..2]).is_none());
     assert!(token_split(&[], &[], now, &bounds()).is_none());

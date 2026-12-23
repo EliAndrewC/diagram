@@ -1,17 +1,13 @@
-// `l7r-gate measure hook-output` - a session transcript's hook-output firings and bytes per window: the `l7r-hook` notes a
-// `UserPromptSubmit` added and the holds a `Stop` raised (468 T133, promoting `docs/records/measurements/2026-12-03/468-t116-owed-after/replay.py`;
-// the method: that directory's `results.md`): `make hook-output`.
-//
-// WHY: 461 T211's hand-in flag named the script the same shape as
-// `docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-26/builder-brief-replay/t334-replay.py`; a repeat analysis is a `measure`
-// subcommand, never another scratch copy.
+// `l7r-gate measure hook-output` (`make hook-output`): how many blocks of hook output reached a session in a window, and their bytes. The
+// blocks are the `l7r-hook` notes a `UserPromptSubmit` added and the holds a `Stop` raised. Every such block is read by the session, and
+// a hold costs it a turn, so a change to a reminder is judged by these figures before and after.
 //
 // THE METHOD. Main-session records (no sidechain) with `--from <= timestamp < --to` are read. A PROMPT is an `l7r-hook`
 // `UserPromptSubmit` `hook_success` attachment; a NOTE is the first match of `--note` in its text (`stdout`, else `content`). A HOLD is
-// the first match of `--hold` in an `l7r-hook Stop]` error of a `stop_hook_summary`; it is ALONE when that error says nothing else (the
-// hold alone cost the extra turn). A block's bytes are its UTF-8 bytes plus one closing newline, as the session reads it. Each block is
+// the first match of `--hold` in an `l7r-hook Stop]` error of a `stop_hook_summary`; it is ALONE when that error says nothing else, and
+// then it alone cost the extra turn. A block's bytes are its UTF-8 bytes plus one closing newline, as the session reads it. Each block is
 // also counted by its FORM: its text up to the first ` - `, `:` or newline, digits read as `N`. The patterns default to the owed
-// reminders', old and new (468 T106), so T116's windows replay with none given.
+// reminders'.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -28,9 +24,10 @@ use crate::Reply;
 
 const USAGE: &str = "usage: l7r-gate measure hook-output --transcript <session.jsonl> --from ISO --to ISO [--note REGEX] [--hold REGEX] [--list] [--json]\n";
 
-// The owed note, old (`OWED, OPEN - `, before 468 T106) and new (`OWED, DUE - `, `owed: N open, none due`).
+// The owed note in both its wordings, `OWED, OPEN - ` in older transcripts and `OWED, DUE - ` or `owed: N open, none due` in newer ones,
+// so that windows on both sides of the change are counted alike.
 pub const NOTE: &str = r"(OWED, OPEN - [^\n]*\n(?:  [^\n]*(?:\n|$))*|OWED, DUE - [^\n]*\n(?:  [^\n]*(?:\n|$))*|owed: \d+ open, none due - `make owed`)";
-// The owed Stop hold, old (`OWED, STILL OPEN:`) and new (`OWED, DUE:`).
+// The owed Stop hold, likewise: `OWED, STILL OPEN:` in older transcripts and `OWED, DUE:` in newer ones.
 pub const HOLD: &str = r"(OWED, (?:STILL OPEN|DUE):\n(?:  [^\n]*\n)*Do each[^\n]*\nOne [^\n]*`make owed` lists them\.)";
 
 // One kind of block's tally: how many, their bytes, and both by form.
@@ -96,7 +93,7 @@ fn first<'t>(pattern: &Regex, text: &'t str) -> Option<&'t str> {
     c.get(1).or_else(|| c.get(0)).map(|m| m.as_str())
 }
 
-// The record's `"timestamp"` value read off the raw line, so a record outside the window is never parsed.
+// The record's `"timestamp"` value read off the raw line, so that a record outside the window is never parsed.
 fn stamp(line: &str) -> Option<&str> {
     let key = "\"timestamp\":\"";
     let at = line.find(key)? + key.len();

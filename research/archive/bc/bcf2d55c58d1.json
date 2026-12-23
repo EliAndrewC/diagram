@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T01:46:47+00:00",
+ "final_url": "https://web.archive.org/web/20231215171755id_/https://mie-u.repo.nii.ac.jp/record/13368/files/2019BH0258.pdf",
+ "first": "bc/bcf2d55c58d1/20261223T014642Z",
+ "gm_copies": [],
+ "keys": [
+  "tsukamoto-shima-ama-sources"
+ ],
+ "notes": [],
+ "outcome": "archived-earlier-snapshot",
+ "path": "bc/bcf2d55c58d1/20261223T014642Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "a0395c13264d22a76c224f6aaa1cf9a9521a2ad80b5a41436300ac27f59b9c3f",
+ "url": "https://mie-u.repo.nii.ac.jp/record/13368/files/2019BH0258.pdf"
+}

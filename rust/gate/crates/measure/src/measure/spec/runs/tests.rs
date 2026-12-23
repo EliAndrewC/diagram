@@ -27,8 +27,8 @@ fn git_at(dir: &Path, date: &str, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
-// Everything committed at `date`, and the commit's short id: read from its branch's ref file rather than asked of `rev-parse`
-// (feature 449 T167: a third of the git calls of a test that commits nine times, against FR-008's tenth of a second).
+// Everything committed at `date`, and the commit's short id. It is read from its branch's ref file rather than asked of
+// `rev-parse`, which would be a third of the git calls of a test that commits nine times.
 fn commit(dir: &Path, date: &str) -> String {
     git_at(dir, date, &["add", "-A"]);
     git_at(dir, date, &["commit", "-qm", "c", "--allow-empty"]);

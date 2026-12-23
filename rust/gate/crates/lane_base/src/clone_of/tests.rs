@@ -34,7 +34,7 @@ fn a_git_that_failed_is_asked_again_and_only_git_s_own_no_repository_is_no_clone
         none("fatal: cannot change to '/gone': No such file or directory"),
         Ok(None)
     );
-    // 462 T641's red: git's first answer a failure under load - asked again, the clone found, never "no repository"
+    // git's first answer a failure under load: asked again, the clone found, never "no repository"
     let n = Cell::new(0);
     let flaky = || {
         n.set(n.get() + 1);
@@ -89,9 +89,9 @@ fn the_hand_in_is_told_a_git_that_never_answered_and_no_clone_only_where_asked()
     assert_eq!(lost.stderr, "lane: git could not say which clone /t is in (exit Some(128): x) - the tier's runner is not started; run make lane-start\n");
 }
 
-// A hand-in in the coordinator's tree - a linked worktree under the checkout's `.worktrees/`, its `.git` a file - starts in the one
-// common directory every tree shares, the answer the layout resolver reads from the files; the main checkout's is the same (463
-// T068); a path in no repository is no clone, and said.
+// A hand-in in the coordinator's tree, a linked worktree under the checkout's `.worktrees/` whose `.git` is a file, starts in the
+// one common directory every tree shares, the answer the layout resolver reads from the files. The main checkout's is the same. A
+// path in no repository is no clone, and said.
 #[test]
 fn every_tree_s_clone_is_the_shared_common_directory_and_none_outside_one() {
     let dir = l7r_gate_core::ci::fixtures::repo("clone-of-layout");

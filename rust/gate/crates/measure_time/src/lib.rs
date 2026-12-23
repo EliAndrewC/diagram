@@ -1,6 +1,6 @@
-// What a task's and a gate's time went to (477 T703, split from `l7r_gate_measure` for compile memory: that crate's test build peaked
-// at 1.14 GB of rustc, 477 T664): `measure task-time | where-time | feature-report | ...`'s readers, the event lines they read, and
-// the sampler. `l7r_gate_measure` re-exports each module under its old path and keeps the command line.
+// What a task's and a gate run's time went to: the readers behind `measure task-time`, `where-time`, `feature-report` and their like, the
+// event lines they read, and the sampler. They are a crate of their own because compiling them together with `l7r_gate_measure` took too
+// much memory. That crate re-exports these modules and holds the command line.
 
 pub mod measure;
 

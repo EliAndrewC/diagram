@@ -1,18 +1,16 @@
-// THE REPAIR ENTRIES, their writer `l7r_lane::lane_log::write`'s since 461 T131 and re-exported here (feature 461 T15, plan D7; data-model.md, "A repair entry"): `l7r-lane/repairs.jsonl` in the git common
-// directory, one JSON line an ejected change - or, for a whole batch ejected as unplaced, one line for every change of it - which
-// `make queue` and `make builder-next` hand to a fresh builder before `queue.txt`'s entries (T16, `builder_queue/repairs.rs`). The
-// lane is its one writer (the runner, under `l7r-lane/lane.lock`), so the next id is read and written without a lock of its own.
+// The repair entries, `l7r-lane/repairs.jsonl` in the git common directory, re-exported from their one writer,
+// `l7r_lane::lane_log::write`. One JSON line a repair: of an ejected change, of a group ejected together, or of a fault no change
+// is ejected for. `make queue` and `make builder-next` hand them to a fresh builder ahead of the queue's own entries.
 //
-// THE LINE, data-model.md's: `utc`, `repair` (`r<n>`, n one past the file's highest), `feature` (the spec directory's name,
-// `461-landing-lane`, as the example writes it - not the done ref's `461`), `tasks`, `kind` (`fix`, or `integrate` for a green set whose push failed twice, 461 T19, or a change whose carry stopped in conflict, T25),
-// `ejected`, `batch`, `why`, `units` and `attempt` (the attempt file's path). `ejected` is ALWAYS A LIST of the ejected done commits'
-// full shas, one for a change placed by the record, every change of the batch for an `unplaced` one (data-model.md's example showed
-// one sha as a string; a list is the one form both cases share, so T16 reads one shape - the data model's example amended to match).
+// A line holds `utc`; `repair` (`r<n>`, n one past the file's highest); `feature` (the spec directory's whole name, such as
+// `461-landing-lane`, not the bare number a done ref has); `tasks`; `kind`, `fix`, or `integrate` where the work is made on top
+// of the branch (a carry, push, revert or merge that could not be made, or a red that is no one change's); `ejected`, always a
+// list of full shas, even of one or of none, so that every reader reads one shape; `batch`, `why` and `units`; and `attempt`, the
+// attempt file's path.
 //
-// FILED ONCE: an entry of the same batch and the same `ejected` set is not written again - its id is returned - so a runner killed
-// between the entry and its `eject` lines files no second repair when the batch is resumed. Why the entry is written before the
-// `eject` lines: a kill between them leaves an entry the lane log does not yet name, which the resume answers with the same id; the
-// other order would leave an ejection naming a repair no file holds.
+// An entry of the same batch and the same `ejected` set is not written again: its id is returned. The entry is written before the
+// `eject` lines that name it. A runner killed between the two leaves an entry the log does not name yet, and the resumed batch
+// gets the same id for it; in the other order it would leave an ejection naming a repair that no file holds.
 
 pub use l7r_lane::lane_log::write::{
     amend, file, file_with, repairs as read, repairs_path as path, Entry, REPAIRS as FILE,

@@ -1,5 +1,5 @@
-// 477 T463: a filing rolls a crate's row index (`rust/gate/crates/<crate>/CLAUDE.md`) past the md-size bar over by topic into its
-// `guide/` parts (`hand_in/plan/guides.rs`, 477 T423), as it rolls request.md, plan.md and tasks.md.
+// A filing rolls a crate's row index (`rust/gate/crates/<crate>/CLAUDE.md`) past the md-size bar over by topic into its `guide/` parts
+// (`rust/gate/crates/land_filing/src/guides.rs`).
 
 use std::fmt::Write as _;
 
@@ -33,8 +33,7 @@ fn size_at(w: &World, rev: &str, path: &str) -> usize {
         .unwrap()
 }
 
-// 477 T463, RED FIRST: a crate index the session grew past the bar and filed by name was committed whole, md-size holding the filing
-// (MERGED) or the next hand-in touching the crate rolling it. The filing's own commit rolls it over by topic, its new part in it.
+// A crate index the session grew past the bar and files by name: the filing's own commit rolls it over by topic, its new part in it.
 #[test]
 fn a_filing_rolls_a_crate_index_it_commits_past_the_bar_over_by_topic() {
     let w = with_a_foreign_draft("file-staged-guides-own");
@@ -59,9 +58,9 @@ fn a_filing_rolls_a_crate_index_it_commits_past_the_bar_over_by_topic() {
     the_draft_stands(&w);
 }
 
-// 477 T463, RED FIRST: a crate index a commit on the clone's HEAD carried past the bar was refused by the filing's md-size (477
-// T411); it is rolled over in a commit of its own before the filing, by both doors; one with an uncommitted edit is left as it
-// stands, md-size refusing the filing.
+// A crate index a commit on the clone's HEAD carried past the bar is rolled over in a commit of its own before the filing, by both doors;
+// one with an uncommitted edit is left as it stands, and md-size refuses the filing (no `docs/settings/md-rolling.jsonl` here lets it run
+// over once).
 #[test]
 fn a_crate_index_a_commit_carried_past_the_bar_rolls_over_in_a_commit_of_its_own() {
     for committed in [false, true] {

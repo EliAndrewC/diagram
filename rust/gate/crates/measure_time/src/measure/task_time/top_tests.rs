@@ -1,5 +1,5 @@
-// 471 T04: the second tier's lines sum to its total - a batch none of whose attempts is in the window, its time booked inside it
-// from its carries on, and the correctness tier's checks each a line of their own.
+// The second tier's lines sum to its total: a batch none of whose attempts is in the window, its time booked inside it from its carries
+// on, and the correctness tier's checks each have a line of their own.
 
 use super::super::super::events::ts;
 use super::super::book::tier::{Attempt, CHECK_TIER, TIER};

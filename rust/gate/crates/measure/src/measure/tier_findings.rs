@@ -1,6 +1,6 @@
-// `l7r-gate measure tier-findings` (`make tier-findings`; feature 464 T06, FR-012 as amended 2026-11-28): the tier review's
-// findings a class at a time, each with how many a dependent had to change for and how many had occurred before the fix - the
-// process reviewer's figures, never a bare count. The log and its reading are the reviews crate's `tier_review`.
+// `l7r-gate measure tier-findings` (`make tier-findings`): the tier review's findings a class at a time, each with how many a
+// dependent had to change for and how many had occurred before the fix, since a bare count does not say what a finding was worth.
+// The log and its reading are the reviews crate's `tier_review`.
 
 use std::path::{Path, PathBuf};
 

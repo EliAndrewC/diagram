@@ -1,4 +1,4 @@
-// The correctness tier's runner's lock, stop request and command line (494 T35, moved down from `lane_runner/src/runner/check.rs`).
+// The correctness tier's runner's lock, stop request and command line.
 
 use std::path::{Path, PathBuf};
 

@@ -1593,11 +1593,11 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
     "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
     "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
@@ -1657,11 +1657,11 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
     "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
     "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
@@ -1721,11 +1721,11 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
     "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
     "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
@@ -1785,11 +1785,11 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
     "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
     "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
@@ -1849,11 +1849,11 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
     "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
     "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
@@ -1913,11 +1913,11 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
     "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
     "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
@@ -1977,11 +1977,11 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
     "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
     "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
@@ -2041,11 +2041,11 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
     "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
     "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
@@ -9650,11 +9650,11 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
     "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
     "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
@@ -17815,11 +17815,11 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
     "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
     "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
@@ -17879,11 +17879,11 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
     "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
     "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
@@ -23073,7 +23073,7 @@
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
- "rust/guard/session/src/guards/builder_confine_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
+ "rust/guard/builders/src/guards/builder_confine_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined",
   "code": "d0bb78c325e301b4",
@@ -23105,7 +23105,7 @@
   "research": "7d0b2fa8889a2a3e",
   "verdict": "DRIFTED"
  },
- "rust/guard/session/src/guards/builder_confine_hooks/stray.rs::(file)#WHO_MAY_WRITE_WHERE": {
+ "rust/guard/builders/src/guards/builder_confine_hooks/stray.rs::(file)#WHO_MAY_WRITE_WHERE": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed",
   "code": "33c0615ff55be502",
@@ -23137,7 +23137,7 @@
   "research": "7d0b2fa8889a2a3e",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/builder_stop_hooks.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
+ "rust/guard/builders/src/guards/builder_stop_hooks.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`",
   "code": "c4e0fa2d9b468786",
@@ -26319,7 +26319,7 @@
   "research": "04f6ebd78d0e0a64",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/escalation_hooks/owed.rs::owe#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/questions/src/guards/escalation_hooks/owed.rs::owe#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "bedf1018bbdd5fcd",
@@ -26354,7 +26354,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/escalation_hooks/owed.rs::waited#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/questions/src/guards/escalation_hooks/owed.rs::waited#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "e965d9b797c7056c",
@@ -26389,7 +26389,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks.rs::(file)#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/builders/src/guards/pool_idle_hooks.rs::(file)#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "31b80268ee56e793",
@@ -26424,7 +26424,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks.rs::(file)#LANE_HOLD_RELEASED": {
+ "rust/guard/builders/src/guards/pool_idle_hooks.rs::(file)#LANE_HOLD_RELEASED": {
   "checked": "2026-12-20",
   "claim": "// PROCESS: `LANE_HOLD_RELEASED`",
   "code": "1a91447edcf72973",
@@ -26453,7 +26453,7 @@
   "research": "07a7069a4b9fc1c0",
   "verdict": "DRIFTED"
  },
- "rust/guard/session/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/builders/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.pause_holds_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "a43f2aec23aa9ffa",
@@ -26488,7 +26488,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE@2": {
+ "rust/guard/builders/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE@2": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "a43f2aec23aa9ffa",
@@ -26523,7 +26523,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE@3": {
+ "rust/guard/builders/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE@3": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "a43f2aec23aa9ffa",
@@ -26558,7 +26558,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE@4": {
+ "rust/guard/builders/src/guards/pool_idle_hooks.rs::decide#COORDINATOR_KEPT_AWAKE@4": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "a43f2aec23aa9ffa",
@@ -26593,7 +26593,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks.rs::decide#LANE_HOLD_RELEASED": {
+ "rust/guard/builders/src/guards/pool_idle_hooks.rs::decide#LANE_HOLD_RELEASED": {
   "checked": "2026-12-20",
   "claim": "// PROCESS: `LANE_HOLD_RELEASED.reminded_once`",
   "code": "df95270d26c5aab5",
@@ -26622,18 +26622,18 @@
   "research": "07a7069a4b9fc1c0",
   "verdict": "DRIFTED"
  },
- "rust/guard/session/src/guards/pool_idle_hooks.rs::decide#POOL_TREES_KEPT_BUSY": {
+ "rust/guard/builders/src/guards/pool_idle_hooks.rs::decide#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
     "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
     "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
@@ -26686,7 +26686,7 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks.rs::stale_s#LANE_HOLD_RELEASED": {
+ "rust/guard/builders/src/guards/pool_idle_hooks.rs::stale_s#LANE_HOLD_RELEASED": {
   "checked": "2026-12-20",
   "claim": "// PROCESS: `LANE_HOLD_RELEASED.stale_bound`",
   "code": "0d042d0728c7e021",
@@ -26715,7 +26715,7 @@
   "research": "07a7069a4b9fc1c0",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks/again.rs::(file)#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/builders/src/guards/pool_idle_hooks/again.rs::(file)#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.one_wake_up` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "7e83f5183f7ed62a",
@@ -26750,7 +26750,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks/autostart.rs::(file)#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/builders/src/guards/pool_idle_hooks/autostart.rs::(file)#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "0c5bfbe523142916",
@@ -26785,7 +26785,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks/autostart.rs::(file)#COORDINATOR_KEPT_AWAKE@2": {
+ "rust/guard/builders/src/guards/pool_idle_hooks/autostart.rs::(file)#COORDINATOR_KEPT_AWAKE@2": {
   "checked": "2026-12-15",
   "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "0c5bfbe523142916",
@@ -26820,7 +26820,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks/deliberate.rs::(file)#LANE_HOLD_RELEASED": {
+ "rust/guard/builders/src/guards/pool_idle_hooks/deliberate.rs::(file)#LANE_HOLD_RELEASED": {
   "checked": "2026-12-20",
   "claim": "// PROCESS: `LANE_HOLD_RELEASED`",
   "code": "3e3ae8e56bb830c5",
@@ -26849,7 +26849,7 @@
   "research": "07a7069a4b9fc1c0",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks/deliberate.rs::remind#LANE_HOLD_RELEASED": {
+ "rust/guard/builders/src/guards/pool_idle_hooks/deliberate.rs::remind#LANE_HOLD_RELEASED": {
   "checked": "2026-12-20",
   "claim": "// PROCESS: `LANE_HOLD_RELEASED.reminded_once`",
   "code": "36766954444f69fd",
@@ -26878,7 +26878,7 @@
   "research": "07a7069a4b9fc1c0",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::(file)#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::(file)#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "//! PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "a1c68da28d9b6ba9",
@@ -26913,7 +26913,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::excuses#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::excuses#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "613dc5719e8cc82a",
@@ -26948,7 +26948,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::excuses#COORDINATOR_KEPT_AWAKE@2": {
+ "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::excuses#COORDINATOR_KEPT_AWAKE@2": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "613dc5719e8cc82a",
@@ -26983,7 +26983,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::judge_lane_in#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::judge_lane_in#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "a96ff327a8df65f0",
@@ -27018,7 +27018,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::judge_lane_in#COORDINATOR_KEPT_AWAKE@2": {
+ "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::judge_lane_in#COORDINATOR_KEPT_AWAKE@2": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "a96ff327a8df65f0",
@@ -27053,7 +27053,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::judge_lane_in#COORDINATOR_KEPT_AWAKE@3": {
+ "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::judge_lane_in#COORDINATOR_KEPT_AWAKE@3": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "a96ff327a8df65f0",
@@ -27088,7 +27088,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::lane_refusal#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::lane_refusal#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "4060959e70525f4f",
@@ -27123,7 +27123,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::lane_refusal#COORDINATOR_KEPT_AWAKE@2": {
+ "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::lane_refusal#COORDINATOR_KEPT_AWAKE@2": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.owed_dispatch_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "4060959e70525f4f",
@@ -27158,7 +27158,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::lane_refusal#COORDINATOR_KEPT_AWAKE@3": {
+ "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::lane_refusal#COORDINATOR_KEPT_AWAKE@3": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "4060959e70525f4f",
@@ -27193,7 +27193,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::unwoken#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::unwoken#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "42a0aa9ed76be962",
@@ -27228,7 +27228,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::unwoken#COORDINATOR_KEPT_AWAKE@2": {
+ "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::unwoken#COORDINATOR_KEPT_AWAKE@2": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "42a0aa9ed76be962",
@@ -27263,7 +27263,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks/lane.rs::waits#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs::waits#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "e65178a1972cf57a",
@@ -27298,7 +27298,7 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks/launched.rs::launched#COORDINATOR_KEPT_AWAKE": {
+ "rust/guard/builders/src/guards/pool_idle_hooks/launched.rs::launched#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "/// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running` - The coordinating session never ends a turn with work owed and nothing set to wake it",
   "code": "15c09caf538726f6",
@@ -27333,18 +27333,18 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
- "rust/guard/session/src/guards/pool_idle_hooks/paused.rs::(file)#POOL_TREES_KEPT_BUSY": {
+ "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs::(file)#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
    "dirty": {
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
     "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
     "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
@@ -29896,11 +29896,11 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
     "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
     "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
@@ -30815,11 +30815,11 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
     "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
     "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
@@ -30879,11 +30879,11 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
     "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
     "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
@@ -31011,11 +31011,11 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
     "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
     "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
@@ -31075,11 +31075,11 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
     "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
     "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
@@ -31277,11 +31277,11 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
     "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
     "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
@@ -31341,11 +31341,11 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
     "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
     "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
@@ -32009,11 +32009,11 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
     "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
     "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
@@ -36216,11 +36216,11 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
     "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
     "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
@@ -36280,11 +36280,11 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
     "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
     "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
@@ -36344,11 +36344,11 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
     "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
     "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/session/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/session/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/session/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/session/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/session/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
     "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
     "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
     "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",

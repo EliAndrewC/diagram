@@ -1,7 +1,7 @@
-// A PREFIX RED ON ANOTHER CASE OF THE SNAPSHOT'S SUITE (501 T03; the round arbiter's `ask:check-3479-frozen`, 2026-12-21): check-3479
-// went red on `l7r-gate.sh` case 1 and its prefix p56 on case 12, and bisecting them held 37+ hand-ins off `develop` for about 8 hours.
-// Here such a prefix ends the bisection, the snapshot's red check is run once more, and the snapshot is held only where the same case
-// fails twice (or the run again is red beyond its suite's cases); else it ends as a green one, `develop` moved to it.
+// A prefix red on another case of the snapshot's suite: the suite is unsteady, and bisecting it would hold every hand-in off
+// `develop` for hours and find nothing. Such a prefix ends the bisection and the snapshot's red check is run once more. The
+// snapshot is held only where the same case fails twice (or the run again is red beyond its suite's cases); else it ends as a green
+// one, `develop` moved to it.
 
 use super::*;
 
@@ -57,7 +57,7 @@ fn ended(
     (w, shas, ended)
 }
 
-// The `owed` lines of the tier but the unplaced red's wake (489 T99).
+// The tier's `owed` lines, less the one marked `unnamed`, which only tells the session that a bisection has started.
 fn owed(w: &World) -> Vec<Value> {
     of(w, "owed")
         .into_iter()

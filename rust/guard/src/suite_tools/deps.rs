@@ -19,8 +19,8 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use crate::suite_tools::pylex;
+use l7r_base::py_text::lines_kept;
 use l7r_base::sha256;
-use l7r_guard_session::guards::agent_prefix_hooks::lines_kept;
 use l7r_hooks::protocol::Reply;
 
 fn re(pattern: &str) -> Regex {

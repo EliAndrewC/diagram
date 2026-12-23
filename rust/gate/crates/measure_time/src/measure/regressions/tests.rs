@@ -1,6 +1,3 @@
-// 471 T18: the regression rate - tagged lines by where their change landed, the untagged `[bugfix]` lines naming a commit of the
-// window counted apart, and every line that cannot be classed listed, never dropped.
-
 use std::path::Path;
 
 use super::super::events::ts;
@@ -16,7 +13,7 @@ fn commit(root: &Path, when: &str, files: &[(&str, &str)]) -> String {
     git(root, when, &["rev-parse", "HEAD"])
 }
 
-// The world: an old commit and a commit inside the window, then the window's filings (the test's doc lines each).
+// An old commit, one inside the window, and then the window's filings.
 fn world(root: &Path) -> (String, String) {
     git(root, "2026-12-01T10:00:00Z", &["init", "-q", "-b", "main"]);
     let old = commit(
@@ -74,7 +71,7 @@ fn the_window_classes_each_filing_and_drops_none() {
         ts("2026-12-01T23:00:00Z").unwrap(),
     );
     let filed = filed_in(root, window, "").unwrap();
-    // T1's restatement is an amendment, not a filing; T0 was filed before the window
+    // T1 was only restated, and T0 was filed before the window.
     assert_eq!(
         filed.iter().map(|f| f.id.as_str()).collect::<Vec<_>>(),
         ["T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10"]
@@ -91,7 +88,7 @@ fn the_window_classes_each_filing_and_drops_none() {
     assert_eq!(r.filed, 9);
     assert_eq!(ids(&r.tagged), ["471 T2", "471 T10"]);
     assert_eq!(ids(&r.named), ["471 T3"]);
-    // a task still open, a sha no commit holds, an unreadable tag: listed, never dropped
+    // A task still open, a commit that does not exist, and a tag that cannot be read are listed and not dropped.
     assert_eq!(ids(&r.unclassified), ["471 T4", "471 T6", "471 T9"]);
     assert_eq!(ids(&r.outside), ["471 T5"]);
     let text = window_text(root, window, &landed);
@@ -104,8 +101,8 @@ fn the_window_classes_each_filing_and_drops_none() {
     ] {
         assert!(text.contains(want), "{want} in {text}");
     }
-    // the feature report: every line, a change known anywhere inside (T5's T0 is ticked, T7's old commit named), T2 not ticked
-    // so T10's tag resolves nowhere
+    // The feature's own report has no window: T0 is ticked and the old commit exists, so T5 and T7 count, but T2 is not ticked, so T10's
+    // tag finds nothing.
     let line = feature(root, &root.join("specs/471-x"), 4).unwrap();
     assert!(line.contains(": 2 of 4 (0.500, about 1 in 2.0) tagged of 4 tasks ticked; untagged `[bugfix]` lines naming a commit: 2; unclassified: 4 (all three counted: 8 of 4"), "{line}");
 }

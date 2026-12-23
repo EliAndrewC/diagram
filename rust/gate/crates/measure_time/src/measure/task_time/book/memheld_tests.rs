@@ -1,5 +1,5 @@
-// 472 T30: a handout held past the memory line booked as blocking of its task, from the refusal to its next handout;
-// 494 T89: one never handed out is held to its last refusal, never to the window's end.
+// A handout held past the memory line, booked as blocking of its task from the refusal to its next handout; one never handed
+// out is held to its last refusal, never to the window's end.
 
 use serde_json::json;
 
@@ -86,7 +86,7 @@ fn a_task_s_holds_book_once_as_blocking_cut_to_the_window() {
     // no feature named: the number itself; no handout: held to the last refusal, so one refused once books nothing
     assert!((cell("474", "T47").block - 120.0).abs() < 1e-6);
     assert!(cell("474", "T46").block.abs() < f64::EPSILON);
-    // a window after every refusal books nothing for a task never handed out (the 8 x 720 min of 2026-12-19)
+    // a window after every refusal books nothing for a task never handed out
     let mut after = Ledger::default();
     book(&mut after, &held, &features, (t("09:00:00"), t("21:00:00")));
     assert!(after.cells.is_empty());

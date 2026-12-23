@@ -1,8 +1,7 @@
-// THE STEP AND THE SNAPSHOT BATCH (499 T99, cut from `l7r_gate_lane_batch` along its module graph): the lane's batch step - a batch
-// formed ([`run::step`]), a resumed one run again ([`run::resume`]), a fix-up's and a review's poll - and the develop-to-main tier's
-// snapshot batch it lands ([`run::snapshot`]), over the run `l7r_gate_lane_batch` holds. The run's modules keep their paths here
-// (`crate::run::<module>` reads `l7r_gate_lane_batch::run::<module>`), so a module moved between the two crates is re-pathed by its
-// crate's name alone.
+// The lane's batch step - a batch formed ([`run::step`]), a resumed one run again ([`run::resume`]), a fix-up's and a review's poll
+// - and the snapshot batch that carries `develop` to main ([`run::snapshot`]). Both work over the run that `l7r_gate_lane_batch`
+// holds. That run's modules are read here by the paths they have there (`crate::run::<module>`), so a module moved between the two
+// crates changes only the crate's name in its paths.
 
 pub mod run;
 
@@ -12,6 +11,6 @@ use l7r_gate_lane_base::{
 use l7r_gate_lane_batch::{batch, fixup_carry, left};
 use l7r_gate_lane_dispatch::{dispatch, moot, review};
 use l7r_gate_lane_tier::snapshot;
-// the tests' own reading
+// read by the tests alone
 #[cfg(test)]
 use l7r_gate_lane_dispatch::moves;
