@@ -445,3 +445,55 @@ FOR A CORRECTION TASK: none
 FOR T07: none
 FOR T08: none
 S5, AFTER THE READERS WERE RECORDED: owed now, quote-check 0403 22, 0404 21, 0415 17, 0430 15; translation-check 21, 19, 15, 13; record-format and intro-check one each on all four; source-applicability on the ten new entries. source-reader owes 18 notes: `0403#tokyo-shi-shiko-shigai-19-ndl-3`, `0404#ikeda-1979-daimon-juku-5`, `0404#kobayakawa-1942-minji-saiban-ndl-3`, `0415#koda-1928-nihon-keizaishi-kenkyu`, and all 14 of 0430, which only moved from 0404 with their words unchanged (S4 lists the passages among them no reader saw). The tool counts the passages S5 added to notes already read as read, but no reader saw them: they are listed under Checks above.
+## Session S6
+Written 2026-12-22: ward levies in five cities, the service of Edo's craftsmen's wards, and a domain's road fine of 1596 (Q4), from seven new sources. Nothing is pushed. One question reserved: 0431, split from 0406.
+- SECTION=0406/what-did-fines-commuted-service-and-ward-levies-come-to (its visible title is now "What did fines and commuted service come to?", id and file name kept; ward levies MOVED whole to 0431, pointer left; new: `service-crafts`; longer: `fines-1600s`, now headed "What a domain fined its villages, 1596-1640"; the opening; `dues-arithmetic`)
+- SECTION=0431/what-did-a-town-house-owe-its-ward-each-year (new question: `ward-levies` and `ward-levies-edo` moved under the same anchors; new `ward-levies-azabu`, `ward-levies-kyoto`, `ward-levies-osaka`, `ward-levies-sunpu`; its arithmetic note is `ward-arithmetic`)
+- SECTION=0423/what-did-fines-commuted-labor-and-the-watch-cost-in-china (its pointer to Japan's pages only)
+### S6: verdicts
+Every SILENT is PROVISIONAL: KEY=507a-1 to 507a-5 have never run (HOLD read ON at the start and at the end of this session).
+- Q4, a commoner's lot at Edo before 1800 (0431, `ward-levies-azabu`): ATTESTED ONLY FOR one ward, Azabu Nagasakacho, in 1789, a year of 13 months. Three lots paid 69, 99 and 210 monme, 9 to 22% of their rents.
+- Q4, Kyoto by house unit (0431): ATTESTED, 1.2 monme for service from 1726, and up to 1.2 or 1.3 for fires, guards and the clerks' station. It is the city's part only.
+- Q4, Osaka's city dues (0431): ATTESTED as totals, 778 kan a year for hire in 1783-85 and a limit of 568 for all dues in 1786. The sum by unit is this record's arithmetic, on 19,187.5 units that an undated slip on a notice of 1730 gives. Its dredging charge of 1730: ATTESTED as a plan, not as paid.
+- Q4, Sunpu (0431): ATTESTED as the city's total for 1867, 2,032.5 ryo on 2,199.5 units; the 55 monme a unit is arithmetic. The rates by the ken are of 1871, after the shogunate, and the page says so.
+- Q4, craftsmen's service at Edo (0406, `service-crafts`): ATTESTED, 1792; 2 to 2.935 monme a day by craft, and 10 monme a ken in the coopers' ward.
+- Q4, a fine before 1600 (0406, `fines-1600s`): ATTESTED ONLY FOR Tosa's house law of 1596, 1 kanmon for a bad road, quoted at second hand.
+- Q4, a third fine in use after those of 1793 and 1804: none stands in the passes. SILENT so far.
+- Grid, empty so far: Q4's ward levies in the 1600s, and in the 1700s outside Sakai, Edo, Osaka and Kyoto; fines in use beside the two; China's as S4 left it. Q1 to Q3 as S5 left them. No page names an empty cell.
+### S6: corrections to the passes and the briefs
+- S55: the report is of 1792, its coopers' slip of 1793 or after. The mat makers' rate is 2.935 monme, not 2.93.
+- S59: 1842 is written on frame 64, no guess, but it dates the file into which three articles of the Kyoto paper were copied. The rate for fires and guards is "up to" 1.2 or 1.3 (frame 68, first line).
+- S60: its rates are of 1871. The same chapter gives 1867, which is used instead.
+- The ward of 1789 is Azabu Nagasakacho; 37.41 monme a unit is only the regular half by the unit, and the ground pays besides. Frame 53 writes it 37.401 and sums it so.
+- S46 (Echigo, NDL 1048144, frame 400): the ei 1 kanmon per 100 koku is a NEW rate of 1869, not an old due abolished. Outside the window, so uncited.
+- S35: no sum in it, uncited. Osaka's cap is of the 7th month of 1786.
+- Osaka's hire of laborers was laid wholly by the house unit, and inside a ward the silver by yield was usually shared by the unit too (NDL 1218100, frame 341).
+### S6: not reached
+- China's three leftovers (S51's code table, S38, the 25 taels of 1902): not tried in this session. They stay leads.
+### S6: the canon beside the history
+No contradiction met. The setting names no ward levy; 0431's opening says so. The corvee of 10 to 20 days a year stands in 0406's opening.
+### S6: the search's hits, sorted
+None written in this tree since S5 but this session's own 0431.
+### S6: new keys (seven of ten)
+chukan-manroku-24-ndl, machi-nyuyo-kakiage-2-ndl, shichu-torishimari-ruishu-300-ndl, shizuoka-shishi-shiryo-4-ndl, nihon-sanrinshi-hogorin-1-ndl, osaka-shi-shi-3-ndl, osaka-shi-shi-1-ndl. No glossary term.
+### S6: checks
+- source-reader: run on all seven, every finding tested on the page image and applied by hand. NOT seen by a reader since, all passages added or changed: `chukan-manroku-24-ndl` #3 and #7 and `-3` #2, #4 and #5; `shichu-torishimari-ruishu-300-ndl` #1, `-2` #2 and #4, `-3` #1; `osaka-shi-shi-1-ndl` #2 and the first of `-2`; `shizuoka-shishi-shiryo-4-ndl` #4.
+- The notes moved from 0406 to 0431 (Sakai, Yushima and Hongo) have their words unchanged but for one clause on Osaka in `ward-levies`.
+- The site builds clean; money marks 0 owed (two lines added to feature 413's backfill list for 0431, 0406's amended); question sizes none over (0406 16,452 bytes, 0431 16,122).
+- NOT run: quote-verbatim, quote-check, translation-check, source-applicability, record-format, intro-check. The scans have no text layer, so quote-verbatim is expected to leave every passage of the seven keys NOT-CHECKED.
+### S6: scans, archive hash and frame
+- Chukan manroku, 2536565: 5 `7df4b00aa020`; 6 `770f760098bf`; 7 `80dc7d7cc2cd`.
+- Machi nyuyo, 2587557: 6 `d6ea32547133`; 7 `d2e81971887b`; 23 `45a8e9c379e9`; 24 `cd03f6042011`; 29 `489c42fb5ff3`; 30 `3904750483c1`; 53 `45751fd0035c`. Frames 22, 28 and 52, quoted as "the frame before", are read at the image address.
+- Shichu torishimari, 2588492: 64 `e506280f2519`; 66 `f0c10a1d7f5c`; 67 `38cf3a9958aa`. Frame 68 is read at the image address.
+- Shizuoka, 1176947: 107 `61313780bb3c`; 109 `3ae64b8ce59f`. Nihon sanrinshi, 1235392: 428 `e380035b6e2e`.
+- Osaka 3, 1939655: 167 `1f7d55576d4e`; 168 `9bc57ec2bd19`. Osaka 1, 1218100: 341 `0408567ccc23`; 460 `5181d5c5a70d`; 461 `4c1a39f3c6e5`.
+### S6: leads not followed
+- For S56 (S7): Kyoto's Kamo River works came out of the city's silver in 1772 and were laid on the five home provinces (NDL 2588492, frames 66-67).
+- The other ward returns, NDL 2587558 to 2587563, unread. Three carpenters' wards also sent men for the jail's executions, at 1.6 and 1.264 monme (NDL 2536565, frame 6).
+IMPLEMENTATION-CHECK LINES:
+- 0431: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'ward levy|ward levies|ward expenses|house unit' l7r pool (no hits). S1's line for 0406 stands.
+FOR THE MERGE: (S6) 0406's ward levies moved to 0431 under the same anchors, so a link to 0406 for them goes to 0431. S1's link to 0386 for 0403's opening still stands.
+FOR THE MERGE: (S6) Hyogo's dues by trade, for 0405 (Q3), left out because their key `kobe-shishi-shiryo-2-ndl` is already reserved in the tree `pages5` (40880). Once both trees are merged, cite NDL 965722, frames 107 and 110-112, a memorial of the 2nd month of 1788, read on the images: 118 inns 118 monme (1 a house); 27 dyers 55.3 (2.05 each); 14 malt makers 31.5 (2.25); 158 smiths 237 (1.5); 16 plasterers 240 (15); 3 tilers 81 (27); 4 waterwheel carpenters 144 (36); 121 wholesalers 18,400 (152); 125 grain brokers 860; 70 fertilizer-sardine brokers 860; 70 dried and salt fish brokers 215; 73 tobacco brokers 258; 25 noodle makers 150; 25 teahouse shares 30 ryo, paid by the post-horse keepers. Each per-house sum is arithmetic. No source-reader has seen them. Later lists stand on frames 156 and 179.
+FOR A CORRECTION TASK: none
+FOR T07: none
+FOR T08: none
