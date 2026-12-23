@@ -33,6 +33,7 @@ pub use docs::{assemble_offmap, drop_offmap, prepare_doc, prepare_offmap, tile_d
 // to vector ink, so that reader starts on the slow page.
 //
 // Research: the picture's resolution - CONVENTION: 2 px per map px, chosen for the render and page size (specs/223 research R2); to reverse, 3.0
+// PROCESS: PAGE_PICTURE_AT_LOW_ZOOM.one_picture
 pub const RASTER_R: f64 = 2.0;
 // The picture is a lossy JPEG, which is quicker than a lossless image: quality 90, and 4:4:4 so that a thin colored stroke keeps its
 // chroma.
@@ -51,6 +52,7 @@ pub const PICTURE_MIME: &str = "image/jpeg";
 //
 // Research: the picture's tiles - CONVENTION: tiles under 8 megapixels each, a hamlet at 2 x 2 and a city at 3 x 3 (specs/223 research R1)
 pub const TILE_MPX: f64 = 8.0;
+// PROCESS: MEMORY_BOUGHT_WITH_TIME.width_measured
 // How many tiles render at once. Each render holds a parsed document of its own, so more at once means more memory; three was chosen by
 // measuring memory against time.
 //

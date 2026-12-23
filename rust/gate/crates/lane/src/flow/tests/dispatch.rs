@@ -1,6 +1,6 @@
-// 489 T60: an ejected task's repair is dispatched by one path - the correctness tier, which filed it, starts its builder in the
-// pool tree its brief takes, and the run list's sweep, its pick read before that, starts no second one and frees no tree: the
-// tree stays held by the builder at work in it. On 2026-12-18 r621's two dispatches met in b2 and the second freed it.
+// An ejected task's repair is dispatched by one path: the correctness tier, which filed it, starts its builder in the pool tree its brief
+// takes, and the run list's sweep, its pick read before that, starts no second one and frees no tree. A second dispatch would meet the
+// first in that tree and free it under the builder at work.
 
 use l7r_base::builder_pool;
 use l7r_lane::tiers::{set, By, LANE_DISPATCH};
@@ -77,9 +77,9 @@ fn an_ejected_task_s_repair_is_started_once_and_its_tree_stays_held() {
     assert!(made.is_empty(), "{made:?}");
 }
 
-// 497 T16: a freed tree whose last builder still lives refuses the runner's brief of the next task; tried again within its bound the
-// refusal tells the session nothing, by the lane's line or the watchdog's finding, and past the bound each says it once. On
-// 2026-12-19 from 19:46Z to 20:10Z four such trees woke the session while the runner was filling them.
+// A freed tree whose last builder still lives refuses the runner's brief of the next task. While it is tried again within its bound the
+// refusal tells the session nothing, by the lane's line or the watchdog's finding, since the runner is filling the tree itself; past the
+// bound each says it once.
 #[test]
 fn a_free_tree_the_runner_is_refused_wakes_no_one_until_its_bound() {
     use l7r_lane::lane_wake::{take_unread, RUNNER_LOCK};

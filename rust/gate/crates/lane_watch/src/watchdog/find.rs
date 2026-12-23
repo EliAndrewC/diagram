@@ -1,20 +1,24 @@
-// WHAT THE COORDINATOR WATCHDOG LOOKS FOR (477 T398): the conditions the coordinator's Stop hooks hold a stop over, each asked of
-// the reader those hooks (or `make lane-wait`) already ask, never a second copy - an owed item come due by its date or its condition (`l7r_lane::owed_due::held_open`, 489 T54), a
-// free tree with work offered (`lane_dispatch::offer::free_pick`, the pool-idle Stop's walk), which the lane's runner has not filled
-// within its bound where it hands the work out (497 T16, `super::pick`), a tier review or fix-up check the lane owes a
-// dispatch no event log holds (`lane_wake::owed`), a builder tree held past a ceiling with no live builder (477 T487, `super::orphan`; no Stop hook asks it), and open owed items with no builder, agent or background task running (477 T385's unwoken rule).
-// What `make lane-wait` writes and wakes on - the lane's `owed` lines past the read mark, a dead runner, the heartbeat's stall - is
-// no finding here since 477 T548: the watch steps the wait itself (`crate::wake::step`), its lines a wake of kind [`LANE`].
-// A session's command that stands still (489 T78, `super::still`) is asked too, a lane hold standing or not.
-// A condition 477 T397's `make wait-for` adds to the owed list's due rule is asked here with it. And (477 T617, [`super::stall`])
-// the stalls the lane's records show past their bounds - the correctness tier red with nothing ejected or filed, a hand-in waiting
-// an hour, validation queued with no batch open and `origin/main` unmoved - once and then hourly.
+// What the coordinator's watchdog looks for. A condition that a Stop hook or `make lane-wait` also asks is asked of the same
+// reader, never of a second copy of the rule; the held trees, the still commands, the stalls and the progress are asked here
+// alone:
+//
+// - an owed item come due, by its date or by its condition (`l7r_lane::owed_due::held_open`);
+// - a free tree with work offered (`lane_dispatch::offer::free_pick`), which the lane's runner has not filled within its bound
+//   where it is the one that hands the work out (`super::pick`);
+// - a tier review or fix-up check that the lane owes and no event log shows dispatched (`lane_wake::owed`);
+// - a builder tree held past a limit with no live builder ([`super::orphan`]);
+// - a session's command that stands still ([`super::still`]), asked whether or not a lane hold stands;
+// - the stalls that the lane's records show ([`super::stall`]) and its lack of progress ([`super::progress`]);
+// - open owed items with no builder, agent or background task running, so that nothing would wake the session for them.
+//
+// What `make lane-wait` writes and wakes on is no finding here: the watch steps that wait itself, and its lines are a wake of
+// kind [`LANE`].
 
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-// The kind of a wake on the wait's own step's lines (477 T494, T548, `super::watch`).
+// The kind of a wake on the lines of the wait's own step (`super::watch`).
 pub const LANE: &str = "lane-owed";
 
 // One condition that holds: its kind, the line said, and what the report reads later to judge the wake (`judge.rs`).
@@ -25,11 +29,11 @@ pub struct Finding {
     pub evidence: Value,
 }
 
-// The readers [`find`] asks, each a seam a test drives.
+// What [`find`] asks, each handed in so that a test can drive it.
 pub struct Readers<'a> {
     // The owed list's open items due now: id and line.
     pub due: &'a dyn Fn() -> Vec<(usize, String)>,
-    // The free tree whose offered work is owed the session now ([`super::pick`], 497 T16).
+    // The finding of a free tree with work offered, where the session is the one to act on it ([`super::pick`]).
     pub free_pick: &'a dyn Fn() -> Option<Finding>,
     // The dispatch the lane owes and nothing has made: its `owed` line and bundle.
     pub dispatch: &'a dyn Fn() -> Option<(String, String)>,
@@ -37,23 +41,25 @@ pub struct Readers<'a> {
     pub open: &'a dyn Fn() -> Vec<usize>,
     // Whether anything runs that will wake the session: a builder's tree held, or an agent or task of the session's own.
     pub busy: &'a dyn Fn() -> bool,
-    // The held trees whose builder is gone past the ceiling, not said before (477 T487, [`super::orphan`]).
+    // The held trees whose builder has been gone past the limit, not said this hour ([`super::orphan`]).
     pub orphans: &'a dyn Fn() -> Vec<l7r_base::builder_pool::Tree>,
-    // The STATE line of the report an orphan's hold left, if any (501 T34, [`super::orphan::state`]).
+    // The STATE line of the report that an orphan's hold left, if any ([`super::orphan::state`]).
     pub state: &'a dyn Fn(&l7r_base::builder_pool::Tree) -> Option<String>,
-    // The sessions' commands that stand still past their bound, not said this hour (489 T78, [`super::still`]).
+    // The sessions' commands that have stood still past their bound, not said this hour ([`super::still`]).
     pub still: &'a dyn Fn() -> Vec<Finding>,
-    // The lane's stalls past their bounds, not said this hour (477 T617, [`super::stall`]).
+    // The lane's stalls and lack of progress past their bounds, not said this hour ([`super::stall`], [`super::progress`]).
     pub stalls: &'a dyn Fn() -> Vec<Finding>,
-    // 477 T750: whether a deliberate stop stands - a recorded lane hold, `l7r_lane::deliberate::held`.
+    // The status line's faults against what was asked for, not said before ([`super::line`]).
+    pub line: &'a dyn Fn() -> Vec<Finding>,
+    // Whether a deliberate stop stands: a recorded lane hold (`l7r_lane::deliberate::held`).
     // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
-    // Under it the lane resting is the hold working: no stall is a finding; what the hold did not stop (an owed dispatch, open
-    // owed items, a pick, an orphan) still is. A pool pause stops none of the lane, so it is not read here.
+    // Under a hold the lane rests by choice, so no stall is a finding. What the hold did not stop still is: an owed dispatch,
+    // open owed items, a pick, an orphan. A pause of the pool stops nothing of the lane, so it is not read here.
     pub held: &'a dyn Fn() -> bool,
 }
 
-// Every condition that holds, in the order above; open owed items count only with nothing running. Under a recorded lane hold
-// (477 T750) the lane's stalls are not asked: they are the hold working.
+// Every condition that holds. Open owed items count only with nothing running, and the lane's stalls are not asked under a
+// recorded lane hold.
 #[must_use]
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 pub fn find(r: &Readers) -> Vec<Finding> {
@@ -113,7 +119,13 @@ pub fn find(r: &Readers) -> Vec<Finding> {
             evidence: json!({"trees": trees}),
         });
     }
-    out.extend(standing(r));
+    // a tree this check has just said as an orphan is not said again as one the line calls empty
+    out.extend(standing(r).into_iter().filter(|f| {
+        f.kind != super::line::EMPTY
+            || !gone
+                .iter()
+                .any(|t| f.evidence["tree"] == t.tree.display().to_string().as_str())
+    }));
     let open = (r.open)();
     if !open.is_empty() && !(r.busy)() {
         let ids: Vec<String> = open.iter().map(|i| format!("#{i}")).collect();
@@ -129,16 +141,26 @@ pub fn find(r: &Readers) -> Vec<Finding> {
     out
 }
 
-// What stands past its bound, each said once and then hourly: a command that stands still, and the lane's stalls and progress where
-// no lane hold stands. All that the stand-in of a watchdog that is down asks (502 T36): the rest repeats at each check until the
-// session acts, and the session's own prompts and Stops say it.
+// What stands past its bound. A command that stands still and, where no lane hold stands, the lane's stalls and its lack of progress
+// are each said once and then hourly; the status line's faults are each said once, whether a hold stands or not. The stand-in for a
+// watchdog that is down asks these alone, because the other findings repeat at each check until the session acts, and the
+// session's own prompts and Stops say them.
 #[must_use]
 pub fn standing(r: &Readers) -> Vec<Finding> {
     let mut out = (r.still)();
     if !(r.held)() {
         out.extend((r.stalls)());
     }
+    out.extend((r.line)());
     out
+}
+
+// The briefs of the agents and background tasks running in the session of `transcript`; none where it cannot be read.
+#[must_use]
+pub fn briefs(transcript: Option<&Path>) -> Vec<String> {
+    transcript
+        .and_then(|t| l7r_set_down::guards::set_down_hooks::running_briefs(t).ok())
+        .unwrap_or_default()
 }
 
 // The session's transcript: `<home>/.claude/projects/<any>/<sid>.jsonl`; none where either is unknown or no such file stands.
@@ -162,7 +184,7 @@ pub fn last_write(transcript: Option<&Path>) -> Option<f64> {
     Some(since.as_secs_f64())
 }
 
-// The production readers' answers under the git common directory `common` at `now`, the session's `transcript` where found.
+// What the watchdog itself reads through: the git common directory and the session's `transcript`, where it is found.
 pub struct Live<'a> {
     pub common: &'a Path,
     // The clone's event logs' directory ([`super::events_dir`]).
@@ -171,7 +193,7 @@ pub struct Live<'a> {
 }
 
 impl Live<'_> {
-    // The owed list's open items due now, by date or by a condition that holds (489 T54: an item waiting on a landing).
+    // The owed list's open items due now, by date or because their condition holds, as for an item that waits on a landing.
     #[must_use]
     pub fn due(&self, now: f64) -> Vec<(usize, String)> {
         #[expect(
@@ -182,10 +204,10 @@ impl Live<'_> {
         l7r_lane::owed_due::held_open(self.common, now as u64)
     }
 
-    // The finding of the work `picks` a free tree is offered at `now` ([`super::pick::finding`], 497 T16), the runner given `bound`
-    // seconds where it hands the work out: each pick's tree the one longest free of its own set (a light task's a light one, 497
-    // T07), one whose `since` does not parse free from the start; its refusals those of the task or of a repair of it, which the
-    // picks name bare (`offer::named`).
+    // The finding of the work `picks` that a free tree is offered at `now` ([`super::pick::finding`]), the runner given `bound`
+    // seconds where it hands the work out. Each pick's tree is the one longest free among those that would take it, a light
+    // task's being a light tree; one whose `since` does not parse reads as free from the start. A pick names a repair's task bare
+    // (`offer::named`), so the refusals that count are those of the task and of any repair of it.
     #[must_use]
     pub fn pick(&self, picks: &[String], now: f64, bound: f64) -> Option<Finding> {
         use super::pick::{finding, Runner, Stood};
@@ -253,10 +275,9 @@ impl Live<'_> {
         held || own()
     }
 
-    // The builder trees held `ceiling` seconds or more at `now` whose builder is gone - no process under `proc` stands in it, no
-    // agent the session's transcript reads as running names it - and not said before by a wake line ([`super::orphan`], 477 T487),
-    // nor by its run-list builder's own end ([`super::heal::Heal::Said`], 477 T547). None with no transcript: a builder the session
-    // briefed could not be told from a gone one.
+    // The builder trees held `ceiling` seconds or more at `now` whose builder is gone ([`super::orphan`]), less those said by a
+    // wake line within the hour and those that the end of their run-list builder already told ([`super::heal::Heal::Said`]). None
+    // with no transcript, since a builder the session briefed could not then be told from one that is gone.
     #[must_use]
     pub fn orphans(
         &self,
@@ -280,10 +301,8 @@ impl Live<'_> {
         .collect()
     }
 
-    // THE MEND (477 T547, [`super::heal`]): each tree [`Self::orphans`] would read gone, said or not, whose run-list builder ended
-    // in it with its report written, or whose repair closed (477 T582), and nothing left in it, freed by `release` of the clone and
-    // the tree (`make builder-tree-release`'s own call): one line each to record - the tree, its holder, its `since` and what the
-    // release said.
+    // Frees, through `release`, each tree whose builder is gone, whether or not it was said, where [`super::heal`] rules that it
+    // can be freed. One line each to record: the tree, its holder, its `since` and what the release said.
     #[must_use]
     pub fn heal(
         &self,
@@ -307,12 +326,13 @@ impl Live<'_> {
             .collect()
     }
 
-    // The pool's log, whose `brief`, `done` and `moot` lines say a hold's repair closed (477 T582, [`super::heal::repair_closed`]).
+    // The pool's log, whose `brief`, `done` and `moot` lines say whether a hold's repair is closed
+    // ([`super::heal::repair_closed`]).
     fn pool(&self) -> Vec<Value> {
         l7r_lane::lane_log::lines_of(&self.common.join(l7r_base::names::POOL_LOG))
     }
 
-    // The held trees past `ceiling` at `now` with no live builder and not in `said` ([`super::orphan::orphaned`]); none with no
+    // The trees held past `ceiling` at `now` with no live builder and not in `said` ([`super::orphan::orphaned`]); none with no
     // transcript.
     fn gone(
         &self,

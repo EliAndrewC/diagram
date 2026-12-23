@@ -1,5 +1,5 @@
-// The dependents' test builds joined (497 T67, `kept/joined.rs`): r659's 26 dependents each ran in a run of their own, one cargo call
-// and one reading of the tree a crate, 1,325 s on 2026-12-20.
+// The dependents' test builds joined (`kept/joined.rs`): a change can have more than twenty dependents, and a run for each would
+// cost a cargo call and a reading of the tree every time.
 
 use super::alone::lane;
 use super::phases::phases;
@@ -10,6 +10,8 @@ use crate::Reply;
 
 // A fake cargo: a joined build (`-p`) says it compiled, a crate's own names its library's test binary; `$RED` a word that fails a call.
 const CARGO: &str = r#"d="$(dirname "$0")"; for m in "$@"; do :; done; c="$(basename "$(dirname "$m")")"
+[ -f "$d/held" ] && case "$*" in *guard*) i=0; until grep -q '^exe land-lib' "$d/calls"; do i=$((i+1))
+  [ $i -gt 1000 ] && { echo 'the gate tests wait for this build' >&2; exit 101; }; sleep 0.01; done;; esac
 [ -f "$d/red" ] && case "$*" in *"$(cat "$d/red")"*) echo 'error[E0308]: mismatched types' >&2; exit 101;; esac
 case "$1 $2" in
   "check --all-targets") echo '{"reason":"compiler-artifact","package_id":"x","fresh":false}';;
@@ -216,7 +218,7 @@ fn a_change_no_test_can_be_followed_from_joins_the_builds_and_runs_each_crate_wh
     assert!(root.join(".git/rust-checks/test-land").exists());
 }
 
-// A fresh run reads no kept key, so each crate's build is asked as before.
+// A fresh run reads no kept key, so each crate's build is asked by itself.
 #[test]
 fn a_fresh_run_joins_nothing() {
     let (root, world) = shape();
@@ -225,7 +227,7 @@ fn a_fresh_run_joins_nothing() {
     assert_eq!(builds, ["land", "lane", "guard"]);
 }
 
-// Catches a promotion's test run going back in line for a compile place at every crate (check-3587, 2026-12-22: 13 of 16 builds).
+// Catches a promotion's test run going back in line for a compile place at every crate.
 #[test]
 fn a_promotion_s_test_builds_are_one_call_a_family_and_a_builder_s_are_not() {
     let (root, world) = shape();
@@ -238,10 +240,117 @@ fn a_promotion_s_test_builds_are_one_call_a_family_and_a_builder_s_are_not() {
     let holds = std::fs::read_to_string(root.join(".git/slots/holds.jsonl")).unwrap();
     let taken = holds.matches(r#""slot":"critical""#).count();
     assert_eq!(taken, 2, "{holds}");
+    // a critical run over one family has no second build to test beside: built, then tested
+    let (root, world) = shape();
+    let (land, lane) = ("rust/gate/crates/land", "rust/gate/crates/lane");
+    let args = own(&["test", "--crate", land, "--crate", lane]);
+    let (done, builds, exes) = run_as(&root, &world, (false, 1), (&args, "test --no-run"));
+    assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
+    assert_eq!(builds, ["pkg-land+pkg-lane", "land", "lane"]);
+    assert_eq!(exes, ["land-lib", "lane-lib"]);
     // a builder's own run of the same crates keeps the short lane, crate by crate
     let (root, world) = shape();
     let (_, builds, _) = plain(&root, &world, 0);
     assert_eq!(builds, ["land", "lane", "guard"]);
+}
+
+// `shape` with a second crate in the guard's family, so a promotion joins a build in each of the two.
+fn two_families() -> (TempDir, Held<World>) {
+    let (root, world) = shape();
+    let dir = root.join("rust/guard/crates/hooks");
+    std::fs::create_dir_all(dir.join("src")).unwrap();
+    std::fs::write(dir.join("Cargo.toml"), "[package]\nname = \"pkg-hooks\"\n").unwrap();
+    std::fs::write(dir.join("src/lib.rs"), "pub fn hooks() {}\n").unwrap();
+    test_binary(&world.target.join("hooks-lib"), "hooks");
+    (root, world)
+}
+
+// A promotion's `test` over all four crates.
+fn promoted(root: &Path, world: &World) -> (Reply, Vec<String>, Vec<String>) {
+    let crates = [
+        "rust/gate/crates/land",
+        "rust/gate/crates/lane",
+        "rust/guard",
+        "rust/guard/crates/hooks",
+    ];
+    let args: Vec<&str> = std::iter::once("test")
+        .chain(crates.iter().flat_map(|c| ["--crate", *c]))
+        .collect();
+    run_as(root, world, (false, 1), (&own(&args), "test --no-run"))
+}
+
+// Catches a promotion whose first tests wait for every family's build, minutes on the real crates: the guard's build here ends only
+// once a gate test has run.
+#[test]
+fn a_promotion_s_first_family_is_tested_while_the_second_builds() {
+    let (root, world) = two_families();
+    std::fs::write(world.target.join("held"), "").unwrap();
+    let (done, builds, exes) = promoted(&root, &world);
+    assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
+    let joined = ["pkg-land+pkg-lane", "land", "lane"];
+    assert_eq!(builds[..3], joined);
+    assert_eq!(builds[3..], ["pkg-guard+pkg-hooks", "guard", "hooks"]);
+    assert_eq!(exes, ["guard-lib", "hooks-lib", "land-lib", "lane-lib"]);
+    // both joined builds passed: the guard's saw a gate test begin before it ended
+    let codes: Vec<String> = phases(&root)
+        .iter()
+        .filter(|l| l["step"] == "build" && l["crates"].as_array().unwrap().len() == 2)
+        .map(|l| l["code"].to_string())
+        .collect();
+    assert_eq!(codes, ["0", "0"]);
+    // the crates' lines in their own order, whichever ended first
+    let said: Vec<&str> = done
+        .stdout
+        .lines()
+        .filter_map(|l| l.strip_prefix("rust-checks: test on ")?.split(':').next())
+        .collect();
+    let crates = ["gate/crates/land", "gate/crates/lane"];
+    let crates = crates.iter().chain(&["guard", "guard/crates/hooks"]);
+    let crates: Vec<String> = crates.map(|c| format!("rust/{c}")).collect();
+    assert_eq!(said, crates, "{}", done.stdout);
+    // each pass is kept: again, nothing builds or runs
+    let (again, builds, exes) = promoted(&root, &world);
+    assert_eq!((again.code, builds.len(), exes.len()), (0, 0, 0));
+}
+
+// Catches a red lost in either half: a test of the family run beside the build, a test of the last, and a build of the last.
+#[test]
+fn a_red_in_either_half_of_a_promotion_s_tests_is_the_run_s() {
+    for (red, crate_of) in [
+        ("land", "gate/crates/land"),
+        ("hooks", "guard/crates/hooks"),
+    ] {
+        let (root, world) = two_families();
+        let exe = world.target.join(format!("{red}-lib"));
+        crate::write_executable(&exe, "#!/bin/sh\necho boom; exit 101\n");
+        let (done, _, exes) = promoted(&root, &world);
+        assert_eq!((done.code, exes.len()), (1, 3), "{red}: {exes:?}");
+        let why = format!("test FAILED on rust/{crate_of}\nboom");
+        assert!(done.stderr.contains(&why), "{}", done.stderr);
+        assert!(done.stderr.contains("1 crate(s) failed test"));
+    }
+    let (root, world) = two_families();
+    std::fs::write(world.target.join("red"), "hooks").unwrap();
+    let (done, _, exes) = promoted(&root, &world);
+    assert_eq!(done.code, 1);
+    assert_eq!(exes, ["guard-lib", "land-lib", "lane-lib"]);
+    let why = "test FAILED on rust/guard/crates/hooks\n";
+    assert!(
+        done.stderr.contains(why) && done.stderr.contains("E0308"),
+        "{}",
+        done.stderr
+    );
+}
+
+// Catches a panic in one half swallowed, or the run left waiting on the other: the tests given before it still end, and it is the run's.
+#[test]
+fn a_panic_while_the_second_family_builds_ends_the_run() {
+    let (_root, world) = two_families();
+    let ran = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        crate::rustc::side::tests_beside(&world, 4, |_| panic!("the build's half"))
+    }));
+    let why = ran.map(|((), _)| ()).unwrap_err();
+    assert_eq!(why.downcast_ref(), Some(&"the build's half"));
 }
 
 // Catches a red crate hidden, or a green one blamed, by the promotion's joined build.
@@ -264,11 +373,11 @@ fn a_promotion_s_red_joined_build_leaves_the_red_crate_to_name_itself() {
     );
 }
 
-// `check --dependents`, the step before the tests (497 T76): a day's steps waited 40,843 s for tokens, crate by crate.
+// `check --dependents`, the step before the tests: crate by crate, each compile waits for a token of its own.
 const CHECK: (&str, &str) = ("check", "check --all-targets");
 
 // `plan` with a function added that no dependent's test reaches: a change to `held` is reached by every dependent's test, whose
-// step's build compiles them, so the check leaves them all to it (501 T06, `dependents.rs`'s `untested`).
+// step's build compiles them, so the check leaves them all to it (`dependents.rs`'s `untested`).
 fn unreached(root: &Path) {
     plan(
         root,

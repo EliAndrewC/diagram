@@ -1,5 +1,5 @@
-// `l7r-gate task-move` (489 T05): the fill (SC-005), the gather (D8), the rewrite (D6, D7) and a whole move (SC-002's half that is
-// the move's: the task's line, section, review record, queue entry, run-list place and map line under its new reference).
+// Tests of `l7r-gate task-move`: the fill, the gather, the rewrite, and a whole move, in which the task's line, section, review
+// record, queue entry, run-list place and map line go under its new reference.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -30,26 +30,26 @@ fn sizes(units: &[Vec<String>], held: &[usize], limit: usize) -> Vec<usize> {
         .collect()
 }
 
-// SC-005: 120 open tasks into a successor holding 10 leave it at 50 and claim further ones holding 50 and 30.
+// 120 open tasks into a successor holding 10 fill it to 50 and claim further ones holding 50 and 30.
 #[test]
 fn a_hundred_and_twenty_fill_a_successor_of_ten_to_fifty_then_fifty_and_thirty() {
     assert_eq!(sizes(&singles(120), &[10], limit(50, 100)), [40, 50, 30]);
 }
 
-// SC-005: a successor already holding 50 receives none.
+// A successor already holding 50 receives none.
 #[test]
 fn a_successor_holding_fifty_receives_none() {
     assert_eq!(sizes(&singles(120), &[50], limit(50, 100)), [0, 50, 50, 20]);
 }
 
-// SC-005, FR-012: with the fill at 150 the cap holds - the successor stops at 99 and a further one takes 31.
+// With the fill at 150 the cap holds: the successor stops at 99 and a further one takes 31.
 #[test]
 fn a_fill_past_the_cap_stops_at_the_task_before_it() {
     assert_eq!(limit(150, 100), 99);
     assert_eq!(sizes(&singles(120), &[10], limit(150, 100)), [89, 31]);
 }
 
-// D8: a queue entry is one unit, carried whole - a successor stops short of the fill by its size.
+// A queue entry is one unit, carried whole, so a successor may stop short of the fill by its size.
 #[test]
 fn a_queue_entry_moves_whole_into_one_successor() {
     let u = vec![
@@ -62,7 +62,8 @@ fn a_queue_entry_moves_whole_into_one_successor() {
     assert!(assign(&big, &[0], 2).unwrap_err().contains("T1,T2,T3"));
 }
 
-// D8: the lane's order - the run list's, the queue's, then the boxes' - each task once, an entry's tasks together, only open ones.
+// Units come in the lane's order - the run list's, the queue's, then the boxes' - each task once, an entry's tasks together, only
+// open ones.
 #[test]
 fn units_come_in_the_lane_s_order() {
     let open = ids(5);
@@ -78,7 +79,7 @@ fn units_come_in_the_lane_s_order() {
     );
 }
 
-// D9: a further successor's slug follows the first's number, or starts at 2.
+// A further successor's slug counts on from the first's number, or starts at 2.
 #[test]
 fn a_further_successor_s_slug_counts_on_from_the_first() {
     let first = Path::new("specs/489-lane-builder-followups-2");
@@ -97,8 +98,9 @@ fn moved(pairs: &[(&str, &str, &str)]) -> Moved {
         .collect()
 }
 
-// D6: a bare reference that moved reads as its new one, one that did not as the closing feature's; qualified ones and decision ids
-// stay; a line from an earlier move reads its bare references in its origin.
+// A bare reference to a task that moved reads as its new one, and to one that did not as the closing feature's. Qualified
+// references and decision ids stay, and a line that came by an earlier move has its bare references read in the feature it came
+// from.
 #[test]
 fn bare_references_are_qualified() {
     let m = moved(&[("T5", "489", "T07")]);
@@ -125,7 +127,7 @@ fn bare_references_are_qualified() {
     assert_eq!(line, "- [ ] T08 (moved from 477 T9) [kind: local/tooling] after 489 T07\n      research: rendering\n");
 }
 
-// D4: a section's headings renumbered, its body's references qualified.
+// A section's headings are renumbered and its body's references qualified.
 #[test]
 fn a_section_s_headings_are_renumbered() {
     let m = moved(&[("T5", "489", "T07")]);
@@ -135,7 +137,7 @@ fn a_section_s_headings_are_renumbered() {
     assert_eq!(got, want);
 }
 
-// D7: a current review moves to the new digest with its decisions renumbered; a stale one keeps its old digest.
+// A current review moves to the new digest with its decisions renumbered; a stale one keeps its old digest.
 #[test]
 fn a_review_record_moves_with_its_task() {
     let entry = json!({"section_sha256": "old", "verdict": "CLEAR", "decisions": [{"id": "T5-D1"}, {"id": "T50-D2"}]});
@@ -152,7 +154,7 @@ fn a_review_record_moves_with_its_task() {
     assert_eq!(stale["decisions"][0]["id"], "T5-D1");
 }
 
-// D6: a queue entry's tasks renumbered, its waits qualified (bare in the same successor), a done wait dropped and said.
+// A queue entry's tasks are renumbered, its waits qualified (bare in the same successor), and a wait already done dropped and said.
 #[test]
 fn a_queue_entry_is_rewritten() {
     let m = moved(&[
@@ -174,7 +176,7 @@ fn a_queue_entry_is_rewritten() {
     );
 }
 
-// D5: the map refuses a line that would close a loop.
+// The map refuses a line that would close a loop.
 #[test]
 fn the_map_refuses_a_loop() {
     let map = "489 T07\t477 T5\t2026-12-16\n";
@@ -203,8 +205,8 @@ fn read(path: &Path) -> String {
 
 const SPLIT: &str = "<!-- tasks split into tasks/ (477 T330): the open tasks that stood here are in the parts listed below, in order - a task's box is ticked, tagged and withdrawn in its part -->\n";
 
-// D8: every part file read - a duplicate box carried once, a box whose copies differ refused by name, an open box in an unlisted part
-// whose task is archived refused, the GM review box no task.
+// Every part file is read: a duplicate box is carried once, a box whose copies differ is refused by name, and so is an open box in
+// an unlisted part whose task is archived. The GM review box is no task.
 #[test]
 fn the_gather_reads_every_part_and_refuses_what_it_cannot_place() {
     let dir = TempDir::new("task-move-gather");
@@ -238,7 +240,7 @@ fn the_gather_reads_every_part_and_refuses_what_it_cannot_place() {
         .any(|r| r.contains("tasks/02-stale.md:1 T01") && r.contains("differs")));
 }
 
-// A split request's index (477 T294), its two parts beside it in `request/`.
+// A split request's index, its two parts beside it in `request/`.
 const REQUEST_INDEX: &str = "# Request\n\n<!-- request split into request/ (477 T294): the GM's words, whole dated sections, in the parts listed below -->\n\n- `request/01-a.md` (30 bytes)\n- `request/02-b.md` (30 bytes)\n\n<!-- the index ends here: a section below it was added since the last split and follows every part -->\n";
 
 const SECTION: &str = "## T02 (why: after T01)\n\nThe approach, naming T01 and T03.\n\n";
@@ -286,9 +288,9 @@ fn world(dir: &TempDir) -> (PathBuf, PathBuf, PathBuf) {
     (root, d, common)
 }
 
-// SC-002's move half and SC-005 in a whole move: the run list's task first, the queue entry whole, the fill (4) met then a further
-// successor claimed; each task's line, section, review, queue entry, hold and map line under its new reference; every old box
-// ticked; the plan gate's digest found for the moved section.
+// A whole move: the run list's task first, the queue entry whole, the successor filled to 4 and then a further one claimed; each
+// task's line, section, review, queue entry, hold and map line under its new reference; every old box ticked; the digest the plan
+// gate asks for found for the moved section.
 #[test]
 fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
     let dir = TempDir::new("task-move-run");
@@ -341,7 +343,7 @@ fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
         .1;
     assert_eq!(block["sha256"], l7r_base::sha256::hex(body.as_bytes()));
     assert_eq!(block["moved_from"]["task"], "9001 T02");
-    // the request whole: the index and every part it names (489 T51)
+    // the request whole: the index and every part it names
     assert_eq!(read(&further.join("request.md")), REQUEST_INDEX);
     assert_eq!(request::parts(&further).len(), 2);
     assert_eq!(request::full(&further), request::full(&to));
@@ -367,7 +369,7 @@ fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
     assert_eq!(map.lines().count(), 5);
 }
 
-// 489 T51: a request part that cannot be copied (a directory under a part's name) fails the move, the part named.
+// A request part that cannot be copied (a directory under a part's name) fails the move, the part named.
 #[test]
 fn a_request_part_that_cannot_be_copied_is_named() {
     let dir = TempDir::new("task-move-part");
@@ -378,7 +380,7 @@ fn a_request_part_that_cannot_be_copied_is_named() {
     assert!(e.contains("specs/9002-y-2/request/01-a.md: "), "{e}");
 }
 
-// D8: a box the move cannot place refuses the whole move, nothing written.
+// A box the move cannot place refuses the whole move, nothing written.
 #[test]
 fn a_refused_move_writes_nothing() {
     let dir = TempDir::new("task-move-refused");
@@ -472,7 +474,8 @@ fn the_command_reads_its_successors_from_the_spec() {
     assert_ne!(super::cli(&words(&["9001", "9006"]), &root).code, 0);
 }
 
-// D9: a further successor claimed through the tree's `l7r-gate.sh claim`, the directory it made found; a claim that made none said.
+// A further successor is claimed through the tree's `l7r-gate.sh claim` and the directory it made found; a claim that made none is
+// said.
 #[test]
 fn a_further_successor_is_claimed_through_the_gate() {
     let dir = TempDir::new("task-move-claim");
@@ -532,8 +535,8 @@ fn the_edges_of_the_fill_and_the_rewrite() {
     assert_eq!(joined, ["S", "a\n\nS", "a\n\nS", "a\n\nS"]);
 }
 
-// SC-005 in a whole move: a successor already at the fill receives none, every task going to further successors claimed in turn;
-// a queue entry larger than the fill refused, nothing written; no hold file, so no run list - the queue's entry first.
+// In a whole move, a successor already at the fill receives none, every task going to further successors claimed in turn. A queue
+// entry larger than the fill is refused, nothing written. With no hold file there is no run list, so the queue's entry goes first.
 #[test]
 fn a_full_successor_receives_none_and_an_oversized_entry_is_refused() {
     let dir = TempDir::new("task-move-full");
@@ -578,14 +581,14 @@ fn a_full_successor_receives_none_and_an_oversized_entry_is_refused() {
     assert!(root.join("specs/9100-y-5/tasks.md").is_file());
 }
 
-// D6 over the references a record or a trigger writes (T05's closing half): `477-T5` (an ask's trigger) and `plan:477-x#T5` (a
-// plan unit) are qualified already; an earlier move's old reference read after the line's leading tags too.
+// The references a record or a trigger writes, `477-T5` (an ask's trigger) and `plan:477-x#T5` (a plan unit), are qualified
+// already. An earlier move's old reference is read after the line's leading tags too.
 #[test]
 fn a_trigger_s_and_a_unit_s_references_are_not_bare() {
     let m = moved(&[("T5", "489", "T07")]);
     let got = rewrite::qualify("ask:tier-477-T5-stuck plan:477-x#T5 T5", "477", "477", &m);
     assert_eq!(got, "ask:tier-477-T5-stuck plan:477-x#T5 489 T07");
-    // a number that ends a word is no feature: the second of `T4 T5` and of `T04-T05` bare too (before, left unqualified)
+    // a number that ends a word is no feature, so the second task of `T4 T5` and of `T04-T05` is bare too
     let got = rewrite::qualify("T4 T5, T04-T05, 477 T5, x7 T5", "477", "477", &m);
     assert_eq!(got, "477 T4 489 T07, 477 T04-489 T07, 477 T5, x7 489 T07");
     assert_eq!(
@@ -598,8 +601,7 @@ fn a_trigger_s_and_a_unit_s_references_are_not_bare() {
     );
 }
 
-// D5 through the map's reader (489 T04's note): a map that does not read refuses the move before anything is written, and so does
-// a line that would close a loop.
+// A map that does not read refuses the move before anything is written, and so does a line that would close a loop.
 #[test]
 fn a_map_that_does_not_read_or_would_loop_refuses_the_move_before_any_write() {
     let dir = TempDir::new("task-move-map-refused");
@@ -641,9 +643,9 @@ fn a_map_that_does_not_read_or_would_loop_refuses_the_move_before_any_write() {
     );
 }
 
-// D7's last paragraph and D10(a) in a whole move: the rulings and reviews naming a moved task copied into each successor holding
-// one, bare references qualified and a `moved_from` added, the old lines kept; a line naming no moved task left; the open repair
-// entries naming a moved task renamed to its successor, an answered one, another feature's and one naming none left.
+// In a whole move, the rulings and reviews that name a moved task are copied into each successor holding one, their bare references
+// qualified and a `moved_from` added, and the old lines kept; a line naming no moved task is left. The open repair entries that
+// name a moved task are renamed to its successor; an answered one, another feature's and one naming none are left.
 #[test]
 fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
     let dir = TempDir::new("task-move-records");
@@ -728,7 +730,7 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
     assert_eq!(theirs[0]["trigger"], "ask:tier-9001-T03-stuck");
     let reviews = rows(&further.join("gm-review.jsonl"));
     assert_eq!(reviews[0]["question"], "hold 9003 T03?");
-    // 489 T27: a GM question's copy names its old row, which a `waits=GM:<old>#<row>` reads it by
+    // a GM question's copy names its old row, by which a `waits=GM:<old>#<row>` finds it
     assert_eq!(reviews[0]["moved_from"]["row"], 0);
     assert!(!to.join("gm-review.jsonl").exists());
     assert_eq!(read(&d.join("arbiter.jsonl")).lines().count(), 5);
@@ -742,10 +744,10 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
     assert_eq!(&after[1..], &repairs[1..]);
 }
 
-// 489 T36 (SC-003's clone): a round arbiter's tooling fix made before the move stands made in the successor its ruling is copied into,
-// the closing feature's directory gone - its done row named no moved task and stayed behind, so 489 and 490 read two fixes of 477
-// and 485 as open and the scheduler held 18 of their tasks. A fix pending on a task ticked in the closing feature is done there
-// too; one open at the move stays open.
+// A round arbiter's tooling fix made before the move stands made in the successor its ruling is copied into, with the closing
+// feature's directory gone. Its done row names no moved task, and were it left behind the successor would read the fix as open and
+// the scheduler would hold its tasks. A fix pending on a task ticked in the closing feature is done there too; one open at the move
+// stays open.
 #[test]
 fn a_fix_made_before_the_move_stands_made_in_the_successor() {
     use l7r_gate_reviews::reviews::closing::open_fixes;

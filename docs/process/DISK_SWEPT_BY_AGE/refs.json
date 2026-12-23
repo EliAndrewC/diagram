@@ -162,6 +162,10 @@
       "citation": "// PROCESS: DISK_SWEPT_BY_AGE.dead_builds"
     },
     {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.dead_builds"
+    },
+    {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/evict.rs",
       "citation": "// PROCESS: DISK_SWEPT_BY_AGE.idle_profiles"
     },

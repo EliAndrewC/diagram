@@ -1,4 +1,4 @@
-// 468 T73: a fix-up's lint head start read from the lane's `linted` lines - the last naming it, while its ref holds the commit.
+// A fix-up's lint head start read from the lane's `linted` lines - the last naming it, while its ref holds the commit.
 
 use serde_json::{json, Value};
 

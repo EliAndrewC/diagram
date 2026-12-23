@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T15:26:47+00:00",
+ "final_url": "https://memdb.libraries.rutgers.edu/index.php/spufford-currency?field_spuffordcurr_place_value%5B%5D=Lucca&field_spuffordcurr_from_curr_value%5B%5D=Florence%2C%20florin%20of&items_per_page=500&order=field_spuffordcurr_st_date&sort=asc",
+ "first": "8c/8c38328d69de/20261223T152644Z",
+ "gm_copies": [],
+ "keys": [
+  "spufford-memdb-currency"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "8c/8c38328d69de/20261223T152644Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "0391910dda99e0dc0a534374fde8fb6d2c7867a9c5807ce97b84e5fe334bde05",
+ "url": "https://memdb.libraries.rutgers.edu/index.php/spufford-currency?field_spuffordcurr_place_value%5B%5D=Lucca&field_spuffordcurr_from_curr_value%5B%5D=Florence%2C%20florin%20of&items_per_page=500&order=field_spuffordcurr_st_date&sort=asc"
+}

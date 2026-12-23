@@ -1,5 +1,4 @@
-// A rebuilt phase accepted (`make budget-accept`): its audit, its run, its sizes and every budget check, on a scratch table
-// (feature 449 T134; split from `rules/tests.rs` by T226).
+// A rebuilt phase accepted (`make budget-accept`): its audit, its run, its sizes and every budget check, on a scratch table.
 
 use l7r_gate_core::checks::scratch;
 use serde_json::json;
@@ -47,7 +46,7 @@ fn a_phase_is_accepted_on_its_audit_within_its_budget() {
         &json!({"40": {"ops": 50}, "80": {"ops": 100}}),
         &[],
     );
-    // no roll at 20 grows at nothing
+    // with no count at 20 households the growth reads as 0, so the growth check passes
     assert_eq!(none_at_20.code, 0,);
     assert_eq!(
         accept(
@@ -100,13 +99,13 @@ fn a_phase_is_accepted_on_its_audit_within_its_budget() {
         t["stages"]["seat"]["first"] = json!({"40": 5, "80": 100});
     });
     assert_eq!(accept("within.txt", &per(100, 100, 100), &[]).stderr, "budget-accept: `seat`: 100 counted operations at 40 households, past 10 times its first budget 5 - an order of magnitude needs the GM's words (`make budget-change`, FR-022)\n");
-    // a budget of nothing over which anything counts is Python's ZeroDivisionError
+    // a budget of nothing that anything counts over is an error: there is no ratio to give
     edit(
         &d,
         |t| t["stages"]["seat"] = json!({"status": "budgeted", "per_thing": 0.0, "items_at_20": 1, "items_at_40": 1, "items_at_80": 1}),
     );
     assert_eq!(accept("within.txt", &per(1, 1, 1), &[]).code, 1);
-    // nothing counted is no count, never an accepted 0 (feature 449 T226)
+    // nothing counted is no count, never an accepted 0
     assert!(accept("within.txt", &per(0, 0, 0), &[])
         .stderr
         .contains("has no count at 40 households for `seat`"));
@@ -183,9 +182,8 @@ fn a_form_is_accepted_on_the_newest_run_by_its_own_name() {
     }
 }
 
-// The run of 2026-11-20 (feature 449 T226): a Python-era `-spec` run held the stage's name at 0 operations, the newest run -
-// the Rust driver's, `<stamp>-rust-<engine>.json` - held the form's counts under its own name, and the accept read the first,
-// recorded 0 at 10 and 20 households, and said it had accepted at 40 and 80.
+// The accept reads the newest run, which holds a form's counts under the form's own name, and never an older one that holds the stage's
+// name at 0 operations: read there, the form would have no count.
 #[test]
 fn the_newest_run_holds_a_forms_counts_at_its_own_sizes() {
     let d = scratch("bc-accept-newest");
@@ -238,7 +236,7 @@ fn the_newest_run_holds_a_forms_counts_at_its_own_sizes() {
         table(&d)["stages"]["field.polder"]["accepted"],
         json!({"10": 5.0, "20": 6.0})
     );
-    // a roll that is no mapping is Python's AttributeError
+    // a roll that is no mapping is an error
     rust(json!({"10": [1], "20": {"ops": 6}}));
     assert_eq!(run(&d, &["accept", "field.polder", "within.txt"]).code, 1);
     // a newer run that does not count the stage is the newest run, and counts nothing for it
@@ -250,8 +248,7 @@ fn the_newest_run_holds_a_forms_counts_at_its_own_sizes() {
     assert_eq!(run(&d, &["accept", "field.polder", "within.txt"]).stderr, "budget-accept: no `make work-budget` run counts `field.polder` - run `make work-budget`, which counts it at 10 and 20 households, first\n");
 }
 
-// An audit verdict is kept in the repository, beside its stage's derivation (feature 449 T226: one was recorded as a path under a
-// session's temporary directory).
+// An audit verdict is kept in the repository, beside its stage's derivation: one under a session's temporary directory is soon gone.
 #[test]
 fn an_audit_outside_the_repository_is_refused() {
     let d = scratch("bc-accept-audit");
@@ -264,7 +261,7 @@ fn an_audit_outside_the_repository_is_refused() {
             .to_string()
             .as_bytes(),
     );
-    // the Python-era form of a form's run, which today's accept reads, so that the refusal below is the audit's own
+    // an older run that holds the counts under the stage's name, which the accept does not read
     put(
         &d,
         "docs/records/work-budget/20261106T000000Z-x-spec.json",
@@ -331,7 +328,7 @@ fn accepted_on(tag: &str, per: &serde_json::Value) -> (crate::Reply, serde_json:
 
 const NO_COUNT_AT_40: &str = "budget-accept: the newest run, 20261120T000000Z-rust-e.json, has no count at 40 households for `web` - run `make work-budget`, which counts it at 40 and 80 households; a stage is never accepted at 0 operations, a count its counters missed\n";
 
-// 0 operations at a size is no count, never an accepted 0 (feature 449 T226: the comb stage and the form were both recorded so).
+// 0 operations at a size is no count, never an accepted 0.
 #[test]
 fn nothing_counted_is_never_accepted_as_0() {
     let (got, accepted) = accepted_on(
@@ -342,7 +339,7 @@ fn nothing_counted_is_never_accepted_as_0() {
     assert_eq!(got.stderr, NO_COUNT_AT_40);
 }
 
-// A roll at a size with no `ops` is refused with the fix, not failed as Python's `KeyError`.
+// A roll at a size with no `ops` is refused with the fix, not failed as an error.
 #[test]
 fn a_roll_with_no_count_is_refused_with_the_fix() {
     let (got, accepted) = accepted_on(

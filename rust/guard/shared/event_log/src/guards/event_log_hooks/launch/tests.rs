@@ -19,8 +19,8 @@ fn found(dir: &Path, id: &str, now: SystemTime) -> Option<(String, String)> {
     Some((name, e["ev"].as_str().unwrap().to_owned()))
 }
 
-// The start is taken over the end, in the log that holds it; a log holding only the end gives the end; a line naming the id only
-// within another field, or not parsing, is no launch; no log holding it, none.
+// The start is taken over the end, in the log that holds it; a log that holds only the end gives the end. A line that names the id
+// only within another field, or that does not parse, is no launch.
 #[test]
 fn the_launch_is_its_start_else_its_end_in_the_log_that_holds_it() {
     let d = l7r_base::tempdir::TempDir::new("launch-start");
@@ -46,7 +46,7 @@ fn the_launch_is_its_start_else_its_end_in_the_log_that_holds_it() {
     assert_eq!(found(&d.join("absent"), "toolu_a", now), None);
 }
 
-// A launch before the last TAIL_BYTES of its log is found by the whole read; the line the tail cuts is not read as one.
+// A launch before the last [`TAIL_BYTES`] of its log is found by the whole read.
 #[test]
 fn a_launch_past_the_tail_is_found_by_the_whole_read() {
     let d = l7r_base::tempdir::TempDir::new("launch-tail");
@@ -61,8 +61,7 @@ fn a_launch_past_the_tail_is_found_by_the_whole_read() {
     );
 }
 
-// A log not written within FRESH_SECS holds no launch the notice can end, and
-// is not read.
+// A log not written within [`FRESH_SECS`] is not read.
 #[test]
 fn a_log_not_written_lately_is_passed_over() {
     let d = l7r_base::tempdir::TempDir::new("launch-fresh");

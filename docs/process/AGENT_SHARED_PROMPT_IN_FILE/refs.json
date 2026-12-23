@@ -103,6 +103,14 @@
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
+      "name": "docs/process/process-decisions/part-8.md"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-12-04.md"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
       "name": "383 T39"
     },
     {
@@ -120,6 +128,10 @@
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
       "name": "502 T60"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
+      "name": "503 T43"
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",

@@ -4,6 +4,8 @@ description: A code builder for one task of the diagram project, briefed by the 
 omitClaudeMd: true
 ---
 
+<!-- PROCESS: AGENT_OMITS_ROOT_CLAUDE_MD.launched_as_defined -->
+
 ## Who you are
 
 <!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.builder_agent -->

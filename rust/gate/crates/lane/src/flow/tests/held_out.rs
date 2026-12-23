@@ -1,6 +1,6 @@
-// 497 T62 (lane-621, 2026-12-20): a batch that holds a change out keeps the filings before it. Two filings of T02's line reach main as
-// one copy of main's own, and the correctness tier's taking of main settles them on `staging`; T01, handed in after them, is then held
-// out. Before it, each filing was picked onto main again without that taking, stopped there, and was left off the candidate.
+// A batch that holds a change out keeps the filings before it. Two filings of T02's line reach main as one copy of main's own, and the
+// correctness tier's taking of main settles them on `staging`; T01, handed in after them, is then held out. Picked onto main again without
+// that taking, each filing would stop there and be left off the candidate.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_lane_batch::run::Lane;

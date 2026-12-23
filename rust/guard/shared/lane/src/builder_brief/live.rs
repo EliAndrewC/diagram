@@ -1,11 +1,7 @@
-// THE SESSION'S LIVE BUILDERS (477 T489): each agent of a session whose prompt holds a brief's marker and whose own transcript
-// moved within a bound - read from the session's `subagents` directory itself, never from what the session's transcript reads as
-// running or which tasks read as in progress. WHY: at ~14:25Z on 2026-12-13 `make builder-status` said "No builder of an open task
-// reads as running" while the session's r497 builder (477 T440, b4, `a10d640d6a839a86a`) wrote its transcript until 14:48Z - the
-// probe named only builders of a task it read as in progress, and T440 was ticked onto develop - so the session briefed a second
-// builder into b4 at 14:26:53Z (`aff2dc5c473173f2f`). `make builder-status` names these, and `make builder-brief` refuses a hand
-// brief into a tree one of them holds.
-// GUARD_EDIT_OK: 477 T489 - a new operation, the session's live builders, read by builder-status and builder-brief
+// The session's live builders: each agent of a session whose prompt holds a brief's marker and whose own transcript moved within a bound.
+// They are read from the session's `subagents` directory itself, never from what the session's transcript reads as running or from which
+// tasks read as in progress: a builder whose task is ticked while it still works is in neither, and a second builder would be briefed into
+// the tree it holds. `make builder-status` names these, and `make builder-brief` refuses a hand brief into a tree one of them holds.
 
 use std::fs::File;
 use std::io::{BufRead as _, BufReader};
@@ -16,8 +12,8 @@ use serde_json::Value;
 
 use super::{parse, Marker};
 
-// How long a builder's transcript may be silent and its builder still read as alive, in seconds: the idle check's stall bound
-// (`set_down_hooks::stalls::STALL_SECS`, a GUESS of 600, about twice the longest silence of an agent at work measured 2026-11-23).
+// How long a builder's transcript may be silent and its builder still read as alive, in seconds: the same as the idle check's stall bound
+// (`set_down_hooks::stalls::STALL_SECS`), about twice the longest silence measured of an agent at work.
 // PROCESS: GUESS
 pub const LIVE_SECS: u64 = 600;
 
@@ -47,7 +43,8 @@ impl Live {
     }
 }
 
-// An agent's own transcript's first record: its prompt and the time it started; null where the file or the line cannot be read.
+// The first record of an agent's own transcript, which holds its prompt and the time it started; null where the file or the line cannot be
+// read.
 #[must_use]
 pub fn first(transcript: &Path) -> Value {
     let Ok(file) = File::open(transcript) else {
@@ -59,7 +56,7 @@ pub fn first(transcript: &Path) -> Value {
     serde_json::from_str(&first).unwrap_or(Value::Null)
 }
 
-// An agent's prompt: its own transcript's first record's text (a string, or its first text block), "" where it has none.
+// An agent's prompt: the text of its own transcript's first record (a string, or its first text block); "" where it has none.
 #[must_use]
 pub fn prompt(transcript: &Path) -> String {
     let record = first(transcript);

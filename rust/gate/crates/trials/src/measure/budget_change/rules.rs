@@ -1,6 +1,6 @@
-// The budget rules themselves (feature 443 FR-005; feature 444 FR-002, FR-005, FR-006, FR-013, FR-015, FR-022, D2; ported by feature
-// 449 T134 from `scripts/budget_change.py`): each returns "" when done, its refusal's words when not, and an error where the
-// Python raised.
+// The budget rules of a hamlet stage, and of the whole roll (`set_program`). What sets a figure returns "" when done and its refusal's
+// words when not (`accept_stage` the sizes accepted at, or those words), and an error where a file or the table does not read as it
+// should.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -17,12 +17,12 @@ use super::{
     GROWTH_SLACK, HELD, ITEM_SIZES, MISSED, R, RUNS, SOUND, TABLE,
 };
 
-// Request.md: "a sensible design needs a few thousand basic operations per house" (2,000-4,000, a GUESS).
+// What a sensible design needs for each house, a few thousand basic operations: the top of a range that is a guess, 2,000 to 4,000.
 const REFERENCE_PER_HOUSE: f64 = 4000.0;
 
 static SPREAD: LazyLock<Regex> = LazyLock::new(|| py_re(r"^[\d,]+-[\d,]+ at \d+$"));
 
-// Python's truth of a stored value.
+// Whether a stored value says anything: null, false, 0 and an empty string, list or mapping do not.
 fn truthy(v: &Value) -> bool {
     match v {
         Value::Null => false,
@@ -34,8 +34,8 @@ fn truthy(v: &Value) -> bool {
     }
 }
 
-// A stage's entry - or a FORM of one, `<stage>.<form>` (`field.polder`), budgeted at its own bounded n (the round arbiter's
-// ruling on ask:444-polder-sizes), unbudgeted until its first pin: the entry, or why there is none.
+// A stage's entry, or that of a FORM of one, `<stage>.<form>` (`field.polder`), which is budgeted at its own bounded n and reads as
+// unbudgeted until its first pin; or why there is none.
 fn stage(table: &Map<String, Value>, phase: &str) -> R<Result<Map<String, Value>, String>> {
     let Some(Value::Object(stages)) = table.get("stages") else {
         return Err("KeyError or AttributeError: the table's stages".to_owned());
@@ -101,7 +101,7 @@ fn stem(derivation: &str) -> String {
         .map_or_else(|| name.clone(), str::to_owned)
 }
 
-// The derivation's two levels up (`specs/<feature>/` above its `phases/`), as `Path.parents[1]` reads it.
+// The folder two levels above the derivation: `specs/<feature>/`, above its `phases/`.
 fn grandparent(path: &Path) -> R<&Path> {
     path.parent()
         .and_then(Path::parent)
@@ -109,18 +109,17 @@ fn grandparent(path: &Path) -> R<&Path> {
 }
 
 // Does the round arbiter's log of the derivation's feature (`specs/<feature>/arbiter.jsonl`, beside its `phases/`) hold an ACCEPT
-// at `trigger` naming `phase` - in its trigger or its instruction (feature 444 FR-013)? A greenfield derivation's rounds run under
-// its own name (`<stage>_greenfield`, feature 444 FR-015), so an accept naming that names the stage too.
+// at `trigger` naming `phase` - in its trigger or its instruction? A greenfield derivation's rounds run under its own name
+// (`<stage>_greenfield`), so an accept naming that names the stage too.
 fn accepted_by(root: &Path, derivation: &str, phase: &str, trigger: &str) -> R<bool> {
     let path = grandparent(&root.join(derivation))?.join("arbiter.jsonl");
     ruled_by(&[path], derivation, phase, trigger, &["accept"])
 }
 
-// Does any feature's round-arbiter log (`specs/*/arbiter.jsonl`) hold a CONTINUE or ACCEPT at `trigger` naming `phase`, as
-// `accepted_by` names it? That ruling opens an accepted stage to a raise (449 T250, the arbiter's tooling fix on
-// ask:449-T250-raise-accepted: the stage's acceptance was taken on a tree without the work the raise prices).
+// Does any feature's round-arbiter log (`arbiter.jsonl` in its spec directory) hold a CONTINUE or ACCEPT at `trigger` naming `phase`, as
+// `accepted_by` names it? That ruling opens an accepted stage to a raise: its acceptance was taken on a tree without the work that
+// the raise prices.
 fn raise_opened_by(root: &Path, derivation: &str, phase: &str, trigger: &str) -> R<bool> {
-    // every feature's, either layout (498 T03)
     let mut logs: Vec<PathBuf> = l7r_gate_core::spec_dir::all(root)
         .into_iter()
         .map(|d| d.join("arbiter.jsonl"))
@@ -175,7 +174,8 @@ fn ruled_by(
     Ok(false)
 }
 
-// The stage's counted operations at 40 households in the newest `make work-budget` run, or none when no run counts it.
+// The stage's counted operations at 40 households in the newest `make work-budget` run, or none when that run does not count it or does
+// not read.
 fn today_at_40(root: &Path, phase: &str) -> Option<f64> {
     let newest = glob(&root.join(RUNS), "", ".json").pop()?;
     let run: Value = loads(&read(&newest).ok()?).ok()?;
@@ -215,8 +215,8 @@ pub(super) fn missed_work(root: &Path, derivation: &str) -> R<Vec<String>> {
         .collect())
 }
 
-// The exponent from 20 to 80 households of a figure at each (rubric S6) - or across a bounded n's sizes, `ratio` apart; 0 where
-// either is 0.
+// The exponent at which a figure grows between two sizes `ratio` apart - 20 and 80 households, or the ends of a bounded n; 0 where
+// either figure is 0.
 fn growth(at20: f64, at80: f64, ratio: f64) -> f64 {
     if at20 > 0.0 && at80 > 0.0 {
         (at80 / at20).ln() / ratio.ln()
@@ -225,7 +225,7 @@ fn growth(at20: f64, at80: f64, ratio: f64) -> f64 {
     }
 }
 
-// `sum()` of floats as `CPython` adds them (compensated, Neumaier's), so a total's last digit is Python's.
+// A sum of floats that keeps the last digit plain addition loses (compensated, Neumaier's method), as Python's `sum()` does.
 fn py_sum(values: &[f64]) -> f64 {
     let (mut total, mut c) = (0.0_f64, 0.0_f64);
     for x in values {
@@ -243,9 +243,10 @@ fn py_sum(values: &[f64]) -> f64 {
     total
 }
 
-// The program's sum at 40 households per household, against the design's reference - printed at every pin (ask:444-budget-standard).
+// The program's sum at 40 households and its share per household, against the design's reference: printed at every pin, so that whoever
+// sets a budget sees what the whole comes to.
 pub(super) fn per_house(root: &Path) -> R<String> {
-    // read after a pin, which needed its stages a mapping
+    // the pin before this has read the stages as a mapping, so the default is never taken
     let table = load(root)?;
     let stages = table
         .get("stages")
@@ -279,7 +280,7 @@ pub(super) fn per_house(root: &Path) -> R<String> {
     ))
 }
 
-// A first budget's pin, as `make budget-set` gives it.
+// What `make budget-set` is given: a first budget's pin, a lowering's or a raise's.
 pub(super) struct Pin<'a> {
     pub phase: &'a str,
     pub per_thing: f64,
@@ -296,7 +297,7 @@ pub(super) struct Pin<'a> {
     pub second: &'a str,
 }
 
-// Figures by size as a JSON mapping (`{"20": ...}`, as `json.dumps` writes an int key).
+// Figures by size as a JSON mapping (`{"20": ...}`).
 fn by_size(sz: &[i64], f: impl Fn(i64) -> R<f64>) -> R<Value> {
     let mut m = Map::new();
     for h in sz {
@@ -305,8 +306,8 @@ fn by_size(sz: &[i64], f: impl Fn(i64) -> R<f64>) -> R<Value> {
     Ok(Value::Object(m))
 }
 
-// The checks a raise (`RAISE=1`) owes before it pins: at its top size, past its standing budget, within ten times its first, and
-// past twice it only on a second, independent SOUND.
+// The checks on a raise's figure (`RAISE=1`) before it is pinned, at 40 households or at the top of a form's bounded n: it is past the
+// standing budget and within ten times the first, and it is past twice the first only on a second, independent SOUND.
 fn raise_refusal(
     root: &Path,
     pin: &Pin,
@@ -314,7 +315,7 @@ fn raise_refusal(
     sz: &[i64],
     new: &dyn Fn(i64) -> f64,
 ) -> R<String> {
-    // ...AT THE DERIVATION'S TOP SIZE: 40 households, or a form's bounded n (`waterward.polder` at 10-20, feature 444 T29)
+    // 40 households, or the last of a form's sizes where they do not reach 40 (`waterward.polder` is sized at 10 and 20)
     let top = if sz.contains(&40) {
         40
     } else {
@@ -335,12 +336,13 @@ fn raise_refusal(
     )
 }
 
-// A first budget, from a SOUND verdict or the round arbiter's accept of the derivation (feature 444 FR-013, the GM 2026-10-28):
-// "" when set, else why not. `lower` re-pins a budgeted stage at no more than its standing budget at any size (no GM words: a
-// lowering asks nothing of him, ask:444-budget-standard). A pin above the stage's counted operations at 40 in the newest `make
-// work-budget` run is refused unless `reason` names why: a budget the stage already meets is no target (the GM 2026-10-28: "I
-// thought the idea was to REDUCE the number of operations"); the count is read here, outside the bundle, so it anchors no
-// derivation.
+// A budget pinned from a SOUND verdict or the round arbiter's accept of the derivation: "" when set, else why not. `lower` re-pins a
+// budgeted stage at no more than its standing budget at any size, which needs no words of the GM's, since a lowering asks nothing
+// of him; `raise` is described at `raise_ready` and `past_first`.
+//
+// A pin above the stage's counted operations at 40 in the newest `make work-budget` run is refused unless it is a raise or `reason`
+// says why: the budgets are there to reduce the work, and one the stage already meets is no target. The count is read here and not in
+// the bundle, so that it anchors no derivation.
 #[expect(
     clippy::too_many_lines,
     reason = "the rules in the order the Python checked them, each refusal's words beside its check"
@@ -355,11 +357,10 @@ pub(super) fn set_budget(root: &Path, pin: &Pin) -> R<String> {
     if pin.raise && pin.lower {
         return Ok("RAISE=1 and LOWER=1 together - a re-pin is one or the other".to_owned());
     }
-    // AN ACCEPTED STAGE OPENED TO A RAISE (449 T250, the round arbiter's tooling fix on ask:449-T250-raise-accepted): RAISE=1 with
-    // ARBITER= naming a continue or accept ruling on this stage re-pins it, its acceptance and audit dropped as LOWER=1 drops them,
-    // its verdict still the raise's own SOUND; without that ruling an accepted stage's raise stays refused
+    // An accepted stage is opened to a raise by the round arbiter alone: RAISE=1 with ARBITER= naming a continue or accept ruling on this
+    // stage re-pins it. Its acceptance and audit are dropped, as LOWER=1 drops them, and its verdict is still the raise's own SOUND.
     let opened = pin.raise && !pin.arbiter.is_empty() && is(status(&st)?, "accepted");
-    // one raise a ruling (its words: "bound to this stage and these figures", "never a second raise on this ruling")
+    // a ruling is bound to one stage and one set of figures, so it opens one raise and never a second
     if opened && st.get("raised_on").and_then(Value::as_str) == Some(pin.arbiter) {
         return Ok(format!("`{phase}` was raised on {} already - a ruling opens one raise; another owes a new ask (449 T250)", pin.arbiter));
     }
@@ -468,9 +469,8 @@ pub(super) fn set_budget(root: &Path, pin: &Pin) -> R<String> {
             ));
         }
     }
-    // THE GROWTH CAP, HELD BY THE TOOL (the GM 2026-10-29: "if we allow polynomial growth but with a high exponent like n cubed on an
-    // n which grows considerably with map size ... that is really going to not work in the long run"): S6's 1.15 was the work-budget
-    // agent's judgment alone; a pin growing past it from 20 to 80 households names its reason, such as a bounded n
+    // THE GROWTH CAP: a budget that grows faster than the map cannot work in the long run, however small it is at 40 households. A pin
+    // past the cap over its own sizes has to name its reason, such as a bounded n.
     let (lo, hi) = (sz[0], sz[sz.len() - 1]);
     #[expect(clippy::cast_precision_loss, reason = "household sizes")]
     let g = growth(new(lo), new(hi), hi as f64 / lo as f64);
@@ -518,7 +518,7 @@ pub(super) fn set_budget(root: &Path, pin: &Pin) -> R<String> {
     }
     if !pin.arbiter.is_empty() && !opened {
         entry.insert("pinned_on".to_owned(), json!("accept"));
-        // read once more after its `is_file()`, as the Python's `read_bytes()` did
+        // the derivation was found to be a file above; one gone since then gives an empty file's digest
         let bytes = std::fs::read(root.join(derivation)).unwrap_or_default();
         entry.insert(
             "derivation_sha".to_owned(),
@@ -551,7 +551,7 @@ pub(super) fn set_budget(root: &Path, pin: &Pin) -> R<String> {
         stages.insert(phase.to_owned(), Value::Object(entry));
     }
     save(root, &table)?;
-    // the log's figures are read after the save, where the Python read them: a stage that cannot give them is saved unlogged
+    // the log's figures are read after the save, so a stage that cannot give them is saved with no line in the log
     let to = by_size(&sz, |h| Ok(new(h)))?;
     let from = if pin.raise || pin.lower {
         by_size(&sz, |h| budget_at(&st, h))?
@@ -572,9 +572,9 @@ pub(super) fn set_budget(root: &Path, pin: &Pin) -> R<String> {
     Ok(String::new())
 }
 
-// A budgeted stage's figure changed with the GM's words, and logged: "" when done, else why not. With `derivation` and `verdict`,
-// the stage is re-pointed at the derivation the raise comes from (feature 444 FR-015: a greenfield figure above its standing pin,
-// raised on the GM's words, stands on its own derivation and SOUND verdict, no longer the one it replaces).
+// A budgeted stage's figure changed with the GM's words, and logged: "" when done, else why not. With `derivation` and `verdict` the
+// stage is also re-pointed: a figure that comes from a new derivation stands on that derivation and its SOUND verdict, and no longer
+// on the one it replaces.
 #[expect(
     clippy::too_many_arguments,
     reason = "the command's own arguments, as the Python took them"
@@ -604,8 +604,8 @@ pub(super) fn change_budget(
     if !why.is_empty() {
         return Ok(why);
     }
-    // A CHANGE MOVES ITEMS AT ITS STAGE'S OWN SIZES (449 T253): a form at its bounded n (`waterward.polder`, 10 and 20) at those, a
-    // stage at 20, 40 and 80 - an item count at another size would sit in the table beside figures nothing reads
+    // a change moves items at its stage's own sizes alone - a form's bounded n (`waterward.polder`, 10 and 20), any other stage's 20, 40
+    // and 80 - since an item count at another size would sit in the table beside figures nothing reads
     let own = form_sizes(phase, &st)?.unwrap_or_else(|| ITEM_SIZES.to_vec());
     if let Some((h, _)) = items.iter().find(|(h, _)| !own.contains(h)) {
         let flags: Vec<String> = own.iter().map(|s| format!("ITEMS_AT_{s}=")).collect();
@@ -615,8 +615,8 @@ pub(super) fn change_budget(
             flags.join(" ")
         ));
     }
-    // ...and the item counts it moves, each named: a raise by items alone logged only the unchanged per-thing figure (444#3)
-    // one count a size, in the sizes' order (`items_of`)
+    // each item count it moves is named in the log, since a raise by items alone leaves the per-thing figure unchanged; one count a size,
+    // in the sizes' order (`items_of`)
     let moved: Vec<(String, i64)> = items
         .iter()
         .map(|(h, n)| (format!("items_at_{h}"), *n))
@@ -662,19 +662,18 @@ pub(super) fn change_budget(
     Ok(String::new())
 }
 
-// A rebuilt phase accepted (feature 444 FR-005, checklist boxes 6-8): its MODE AUDIT verdict WITHIN, and its counted operations at
-// its sizes (`sizes`, a form's bounded n; else 40 and 80 households) in the newest `make work-budget` run at most its budget,
-// recorded as `accepted` - the figures the push's ratchet then holds it to. The sizes accepted at when done, else why not.
+// A rebuilt phase accepted: its MODE AUDIT verdict WITHIN, or LEEWAY at up to `LEEWAY` times its budget, and its counted operations at
+// its sizes (`sizes`, a form's bounded n; else 40 and 80 households) in the newest `make work-budget` run held to that budget. They
+// are recorded as `accepted`, the figures `make work-budget-review` then holds the stage to. The sizes accepted at when done, else
+// why not.
 //
-// THE RUN IS THE NEWEST BY THE STAMP ITS NAME OPENS WITH, whatever its name's form (`<stamp>-<code id>[-spec].json`, the Python
-// roll's; `<stamp>-rust-<engine>.json`, the Rust driver's), and it counts a stage or a form under the phase's own name (feature
-// 449 T226: on 2026-11-20 the accept read a Python-era `-spec` run, which held the stage's name at 0 operations, past the newest
-// run that held the form's counts). A size it has no count at - none, or 0 operations, a count its counters missed - is refused,
-// never recorded as 0; and the audit is a file of the repository, kept beside the stage's derivation, recorded relative to it.
+// THE RUN IS THE NEWEST BY THE STAMP ITS NAME OPENS WITH, whatever the rest of the name says, and it counts a stage or a form under the
+// phase's own name: a form's counts stand under the form, and its stage's are of another map. A size with no count - none, or 0
+// operations, a count its counters missed - is refused, never recorded as 0. The audit is a file of the repository, kept beside the
+// stage's derivation and recorded relative to the root.
 //
-// ...OR THE ROUND ARBITER'S ACCEPT IN ITS PLACE (`arbiter`, a trigger naming the phase in its log): feature 444 T16's sixth MODE AUDIT
-// was made final for box 7, came back UNCOUNTED, and the arbiter accepted the cheaper rebuild that followed rather than owe a
-// seventh (ask:444-T16-field-after-audit-6) - so `audit` is then the last audit, and every budget check below still holds.
+// The round arbiter's accept (`arbiter`, a trigger naming the phase in its log) can stand in the audit's place, for a rebuild made after
+// the last audit round: `audit` is then that last audit, and every budget check below still holds.
 pub(super) fn accept_stage(
     root: &Path,
     phase: &str,
@@ -781,8 +780,8 @@ fn stamp_of(run: &Path) -> String {
     name.split('-').next().unwrap_or_default().to_owned()
 }
 
-// A form's own sizes, its bounded n (`waterward.polder`'s 10 and 20, feature 444 T29), or none for a stage, which an accept holds
-// at 40 and 80 and a change sizes at 20, 40 and 80.
+// A form's own sizes, its bounded n (`waterward.polder`'s 10 and 20), or none for a stage, which an accept holds at 40 and 80 and a
+// change sizes at 20, 40 and 80.
 fn form_sizes(phase: &str, st: &Map<String, Value>) -> R<Option<Vec<i64>>> {
     let form = phase.contains('.');
     match st.get("sizes") {
@@ -814,12 +813,11 @@ fn accept_checked(
     if !why.is_empty() {
         return Ok(Err(why));
     }
-    // A FORM AT ITS BOUNDED N (`waterward.polder`, feature 444 T29) is accepted at its own sizes, a stage at the held 40 and 80
+    // a form is accepted at its own sizes, a stage at the held 40 and 80
     let form = phase.contains('.');
     let sizes = form_sizes(phase, st)?.unwrap_or_else(|| HELD.to_vec());
     let said = households_said(&sizes);
-    // the newest run, by its name's stamp, holds the counts: a form's under its own name (the Rust driver's `hamlet --budget
-    // polder`), never its stage's, which rolls another form
+    // the newest run, by its name's stamp, holds the counts: a form's under its own name, never its stage's, which rolls another form
     let newest = glob(&root.join(RUNS), "", ".json")
         .into_iter()
         .max_by_key(|r| stamp_of(r));
@@ -916,7 +914,7 @@ fn accept_checked(
     Ok(Ok(sizes))
 }
 
-// The whole roll's budget (444 FR-002), set with the GM's words and logged: "" when done, else why not.
+// The whole roll's budget, set with the GM's words and logged: "" when done, else why not.
 pub(super) fn set_program(root: &Path, ops_at_40: i64, exponent: f64, words: &str) -> R<String> {
     if strip(words).is_empty() {
         return Ok(

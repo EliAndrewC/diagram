@@ -25,6 +25,8 @@
 // is renamed into the entry, then hard-linked into the map's folder under a temporary name that is renamed over the old file. One run at
 // a time writes the table, holding its lock throughout. A frozen exhibit is never keyed or drawn.
 //
+// PROCESS: MAP_CACHE_SERVES_NO_STALE_MAP.inputs_held
+//
 // Research: plumbing - NONE: decides which maps are drawn again, never how a map is drawn
 
 use std::collections::{BTreeMap, BTreeSet};

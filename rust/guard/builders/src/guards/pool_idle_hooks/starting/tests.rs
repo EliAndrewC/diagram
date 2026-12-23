@@ -115,11 +115,13 @@ fn the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts() {
     let (tmp, coord) = world();
     let woke = tmp.path().join("woke");
     let lock = lane_dir(&coord.join(".git")).join(WATCHDOG_LOCK);
+    let judged = tmp.path().join("judged");
     let gate = tmp.path().join("l7r-gate.sh");
     let script = format!(
-        "#!/bin/sh\nif [ ! -e {w} ]; then : > {w}; echo 'watchdog: the lane owes a line'; exit 0; fi\nsleep 0.4\nflock {l} sleep 3\n",
+        "#!/bin/sh\nif [ ! -e {w} ]; then : > {w}; echo 'watchdog: the lane owes a line'; exit 0; fi\nsleep 0.4\nflock {l} timeout 60 sh -c 'until [ -e {j} ]; do sleep 0.05; done'\nexit 0\n",
         w = woke.display(),
-        l = lock.display()
+        l = lock.display(),
+        j = judged.display()
     );
     // Written by a child process, through `write_executable`: a parallel test's fork can hold this process's write descriptor
     // open, and the wake's run would then fail with `Text file busy`, which is answered exit 0 with nothing.
@@ -136,8 +138,9 @@ fn the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts() {
         cli(&s)
     });
     let proc = Path::new("/proc");
-    // `poll::until`, not a `while` of the test's own, whose body would go unreached whenever the watchdog was already up.
-    let _ = l7r_base::poll::until(FIVE_S, TEN_MS, || {
+    // `poll::until`, not a `while` of the test's own, whose body would go unreached whenever the watchdog was already up. A
+    // minute, and a lock held until the rule has judged: on a loaded machine neither five seconds nor three were enough.
+    let _ = l7r_base::poll::until(FIVE_S * 12, TEN_MS, || {
         process(proc, &coord, &starts_watchdog).is_some()
     });
     let said = judge_lane(
@@ -145,6 +148,7 @@ fn the_turn_end_after_a_wake_passes_the_watchdog_its_own_stop_restarts() {
         Some(&coord),
         proc,
     );
+    std::fs::write(&judged, "").unwrap();
     let restarted = restart.join().unwrap();
     l7r_base::env::unset(GATE_VAR);
     assert_eq!(said, Lane::Quiet);

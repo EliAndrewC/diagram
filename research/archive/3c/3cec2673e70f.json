@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T15:27:11+00:00",
+ "final_url": "https://memdb.libraries.rutgers.edu/index.php/spufford-currency?field_spuffordcurr_from_curr_value%5B%5D=Florence%2C%20florin%20of&field_spuffordcurr_to_curr_value%5B%5D=Provence%2C%20royal%20coronat%20reforciat%2C%20sou%20of&field_spuffordcurr_to_curr_value%5B%5D=Provence%2C%20money%20of&field_spuffordcurr_to_curr_value%5B%5D=Provence%2C%20parva%20moneta%20of&field_spuffordcurr_to_curr_value%5B%5D=Provence%2C%20Gros%20of%20Robert%2C%20king%20of%20Naples%2C%20of&field_spuffordcurr_to_curr_value%5B%5D=Provence%2C%20royal%20coronat%2C%20sou%20of&items_per_page=500&order=field_spuffordcurr_st_date&sort=asc",
+ "first": "3c/3cec2673e70f/20261223T152708Z",
+ "gm_copies": [],
+ "keys": [
+  "spufford-memdb-currency"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "3c/3cec2673e70f/20261223T152708Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "e6847de94bb9453497a7d76b9c7a9e2d273475132cd6e8e4723374720b028b29",
+ "url": "https://memdb.libraries.rutgers.edu/index.php/spufford-currency?field_spuffordcurr_from_curr_value%5B%5D=Florence%2C%20florin%20of&field_spuffordcurr_to_curr_value%5B%5D=Provence%2C%20royal%20coronat%20reforciat%2C%20sou%20of&field_spuffordcurr_to_curr_value%5B%5D=Provence%2C%20money%20of&field_spuffordcurr_to_curr_value%5B%5D=Provence%2C%20parva%20moneta%20of&field_spuffordcurr_to_curr_value%5B%5D=Provence%2C%20Gros%20of%20Robert%2C%20king%20of%20Naples%2C%20of&field_spuffordcurr_to_curr_value%5B%5D=Provence%2C%20royal%20coronat%2C%20sou%20of&items_per_page=500&order=field_spuffordcurr_st_date&sort=asc"
+}

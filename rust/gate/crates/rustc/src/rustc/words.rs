@@ -1,5 +1,4 @@
-// A run's words read (moved out of `rustc.rs` for the 1,000-line bar, 477 T281): the commands, and each flag with the command it
-// belongs to.
+// A run's words read: the commands, and each flag with the command it belongs to.
 
 use super::{changed, dependents, kept, lint, only, reaching};
 
@@ -13,7 +12,7 @@ pub(super) const COMMANDS: [&str; 10] = [
     "cover",
     "dead",
     "uncovered",
-    // the crates built on the named ones, compiled (477 T281, `dependents.rs`)
+    // the crates built on the named ones, compiled (`dependents.rs`)
     "check",
 ];
 
@@ -26,35 +25,36 @@ pub(super) fn parse(args: &[String]) -> Option<(&str, Vec<String>, bool)> {
     while let Some(word) = rest.next() {
         match word.as_str() {
             "--check" => flag = true,
-            // one value may name several crates, as `make rust-test CRATE="a b"` passes it (461 T32), and must name one
+            // one value may name several crates, as `make rust-test CRATE="a b"` passes it, and must name one
             "--crate" => {
                 let each: Vec<String> =
                     rest.next()?.split_whitespace().map(str::to_owned).collect();
                 (!each.is_empty()).then_some(())?;
                 named.extend(each);
             }
-            // the lane's lint fix (468 T73, `lint/fix.rs`) and validation's lint, side by side in one wide slot (468 T225,
-            // `lint/wide.rs`): a lint's alone
+            // the lane's lint fix (`lint/fix.rs`), and the lint that may run its passes side by side in one wide slot (`lint/wide.rs`,
+            // where `L7R_LINT_WIDE` asks for a width): a lint's alone
             "--fix" | lint::wide::FLAG if cmd == "lint" => {}
-            // a filtered run is a `test` run's alone (`only.rs`, feature 451 T435): the rest keep results a part would stand in for
+            // a filtered run is a `test` run's alone (`only.rs`): the other commands keep a result for the whole crate, and a filtered
+            // run's would be read as that
             only::FLAG if cmd == "test" => {
                 only::words(rest.next()?)?;
             }
-            // the correctness tier's crates (`changed.rs`, feature 461 T188), and the landing tier's lint's on its knob (462 T581):
-            // a `test` or `lint` run's alone, and names a revision
+            // only the crates whose own files changed since a revision (`changed.rs`): a `test` or `lint` run's alone, and it must
+            // name the revision
             changed::FLAG if cmd == "test" || cmd == "lint" => {
                 (!rest.next()?.trim().is_empty()).then_some(())?;
             }
-            // the crates built on the named ones in their place (477 T281, `dependents.rs`): a `check` run's, and a `test` run's
-            // of their tests reaching the change (477 T326)
+            // the crates built on the named ones in their place (`dependents.rs`): a `check` run's, and a `test` run's of their tests
+            // reaching the change
             dependents::FLAG if cmd == "check" || cmd == "test" => {}
-            // a `test` run of the named crates' tests that reach their change (489 T80, `reaching.rs`), and a `test` run's where a
-            // coverage run over the same crates follows it (489 T61, `kept/part.rs`)
+            // a `test` run of the named crates' tests that reach their change (`reaching.rs`), and a `test` run whose crates a
+            // coverage run follows (`kept/part.rs`)
             reaching::FLAG | kept::part::FLAG if cmd == "test" => {}
             _ => return None,
         }
     }
-    // a filter with no crate is refused, its message `only::uncrated`'s (feature 451 T435)
+    // a filter with no crate is refused, its message `only::uncrated`'s
     only::uncrated(args).is_none().then_some((cmd, named, flag))
 }
 

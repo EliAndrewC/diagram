@@ -1,5 +1,5 @@
-// Feature 451 T53: the shapes T26's chain still filed wrong, each found in the 449 and 385 logs after T26 landed (observed
-// 2026-11-21, method: `make events-refile DRY=1`'s 21 moves and 23 lines left, each joined to its subagent's meta file and transcript).
+// The lines that are easiest to file under the wrong feature or task: a start before its meta file, a make call that names another
+// feature, a `T=` in a heredoc, a brief that names a task alone.
 
 use std::path::Path;
 
@@ -40,15 +40,15 @@ impl Builders {
         p
     }
 
-    // A subagent's start; `aid` has no meta file on disk, as at every first start (measured 2026-11-21: the meta file is written
-    // 24-29 ms after the `SubagentStart` hook's line).
+    // A subagent's start. `aid` has no meta file on disk, as at every first start: that file is written some tens of milliseconds
+    // after the hook runs.
     fn start(&self, aid: &str, kind: &str) -> Value {
         json!({"hook_event_name": "SubagentStart", "cwd": self.cwd, "session_id": SID, "transcript_path": self.transcript,
             "agent_id": aid, "agent_type": kind})
     }
 }
 
-// A subagent's FIRST start fires before its meta file exists: filed by the dispatch it came from, not by feature.json.
+// A subagent's first start is filed by the dispatch it came from, and not by feature.json.
 #[test]
 fn a_subagent_start_before_its_meta_file_is_filed_by_its_dispatch() {
     let b = Builders::new("t53-start");
@@ -133,7 +133,7 @@ fn a_subagent_start_before_its_meta_file_is_filed_by_its_dispatch() {
             &b.start("anew3", "general-purpose"),
             "2026-11-20T11:47:10.500Z"
         ),
-        ("449-b".to_owned(), None, true) // an agent's line takes no mark (451 T161)
+        ("449-b".to_owned(), None, true) // an agent's line does not take the clone's last started task
     );
 }
 
@@ -184,9 +184,9 @@ fn a_start_is_filed_only_by_a_call_of_its_type_inside_the_window() {
             &b.start("anew5", "round-arbiter"),
             "2026-11-20T12:30:00.000Z"
         ),
-        ("449-b".to_owned(), None, true) // an agent's line takes no mark (451 T161)
+        ("449-b".to_owned(), None, true) // an agent's line does not take the clone's last started task
     );
-    // a resumed agent's meta is on disk: its brief, as before
+    // a resumed agent's meta file is on disk: filed by its brief
     assert_eq!(
         b.filed_at(
             &b.start("a451", "general-purpose"),
@@ -196,8 +196,8 @@ fn a_start_is_filed_only_by_a_call_of_its_type_inside_the_window() {
     );
 }
 
-// A builder's make call naming another feature's `F=` with no `T=` (`make task-add F=449` from a 451 T36 builder) is the builder's
-// time: filed by its brief, feature and task from one source; a call carrying its own `T=` keeps its `F=`.
+// A builder's make call that names another feature's `F=` with no `T=` is still the builder's own work, so its feature and its task
+// both come from its brief. A call that carries its own `T=` keeps its `F=`.
 #[test]
 fn a_builders_f_without_its_own_t_is_filed_by_its_brief() {
     let b = Builders::new("t53-brief");
@@ -246,8 +246,8 @@ fn an_f_or_t_inside_a_heredoc_names_nothing() {
     );
 }
 
-// A brief naming only a task (`T47 plan review`) is not filed by a start weeks old: 385's T47 of 2026-10-18 took a 451 T47
-// builder's three spec-fidelity rounds of 2026-11-21 into 385's log.
+// A brief that names only a task (`T47 plan review`) is not filed by a start of that number made weeks before, which is another
+// feature's.
 #[test]
 fn a_task_only_brief_is_not_filed_by_a_stale_start() {
     let b = Builders::new("t53-stale");
@@ -259,7 +259,7 @@ fn a_task_only_brief_is_not_filed_by_a_stale_start() {
     );
     std::fs::write(&starts, text).unwrap();
     super::session_files(&b.d, "at47", r#"{"description":"T47 plan review"}"#);
-    // weeks old: feature.json's, marked, the brief's task kept
+    // weeks after the start: feature.json's feature, marked, and the brief's task kept
     assert_eq!(
         b.filed_at(
             &b.bash(Some("at47"), "ls", "PreToolUse"),
@@ -267,7 +267,7 @@ fn a_task_only_brief_is_not_filed_by_a_stale_start() {
         ),
         want("449-b", "T47", true)
     );
-    // within the bound: that start's feature, as T26 filed it
+    // within the bound: the feature of that start
     assert_eq!(
         b.filed_at(
             &b.bash(Some("at47"), "ls", "PreToolUse"),
@@ -277,7 +277,8 @@ fn a_task_only_brief_is_not_filed_by_a_stale_start() {
     );
 }
 
-// The side file: only an Agent call's two halves, with an id and a plain session; read back from its last 64 KiB, at a `now` that parses.
+// The file of calls holds only an Agent call's two halves, with an id and a session that can be a file name. It is read back from
+// its last 64 KiB.
 #[test]
 fn the_side_file_keeps_only_an_agent_calls_halves() {
     use super::super::dispatches::{briefs_at_start, record};

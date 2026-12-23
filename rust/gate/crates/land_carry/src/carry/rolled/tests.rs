@@ -1,5 +1,5 @@
-// 494 T96: a box one side rolled over into a part, the other side's edit of it carried there; a box truly ticked or withdrawn
-// still stops the merge that would lose a finding folded under it.
+// A box one side rolled over into a part, and the other side's edit of it carried there. A finding folded under a box
+// truly ticked or withdrawn still stops the merge, which would lose it.
 
 use super::super::tasks_union;
 use super::{laid, unrolled, Moved};
@@ -8,7 +8,7 @@ const BASE: &str = "# Tasks\n\n- [ ] T82 eighty-two\n      research: rendering\n
 const NOTE: &str = "      folded in: a finding [t83]\n";
 const T83: &str = "- [ ] T83 eighty-three\n      research: rendering\n";
 
-// The base with T83's finding folded under it: the snapshot's side.
+// The base with a finding folded under T83.
 fn folded() -> String {
     BASE.replace(T83, &format!("{T83}{NOTE}"))
 }

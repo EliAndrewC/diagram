@@ -1,6 +1,6 @@
-// The carry onto `staging`'s decider (491 T17, plan D1) on outcomes as given: where it cannot be made - no `staging`, a merge or a
-// commit git refuses, a conflict left to a hand, a red compile, a swap lost on every try - and the road of a clean one and a
-// conflicted one to the swap. Its calls against a repository are [`super::e2e`]'s.
+// The decider of the carry onto `staging`, on outcomes as given: where the carry cannot be made (no `staging`, a merge or a commit
+// git refuses, a conflict left to a hand, a red compile, a swap lost on every try), and the road of a clean one and of a conflicted
+// one to the swap. Its calls against a repository are [`super::e2e`]'s.
 
 use l7r_gate_land_base::branches::Swap;
 
@@ -51,7 +51,7 @@ fn a_clean_carry_is_committed_on_the_tip_and_swapped() {
     assert_eq!(next(&c, &done), Step::End(Ok("new".to_owned())));
 }
 
-// 464 T69 (4): another hand-in moving `staging` under each swap - the carry made again on the tip that stands, given up past [`TRIES`].
+// Another hand-in moves `staging` under each swap: the carry is made again on the new tip, and given up after [`TRIES`] swaps.
 #[test]
 fn a_swap_lost_on_every_try_gives_up_naming_the_tries() {
     let c = carry(false);
@@ -153,8 +153,8 @@ fn a_conflict_is_resolved_and_one_taken_hunk_by_hunk_compiled_first() {
     assert_eq!(next(&c, &done), commit("taken"));
 }
 
-// Merge-tree's stdout as git 2.53.0 wrote it for a conflict (2026-12-20): its tree, and each conflicted file's mode, blob, stage
-// and path, up to the blank line before its messages.
+// Merge-tree's stdout as git writes it for a conflict: its tree, and each conflicted file's mode, blob, stage and path, up to the
+// blank line before its messages.
 #[test]
 fn merge_tree_s_tree_and_conflicted_files_are_read() {
     let out = "9ff50c54b3\n100644 01058d844a 1\tgone.txt\n100644 c4f81769ef 3\tgone.txt\nbroken\n\nCONFLICT (modify/delete): gone.txt deleted\n";

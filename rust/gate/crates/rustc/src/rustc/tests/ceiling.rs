@@ -1,7 +1,7 @@
-// A test run past its CEILING is ended and read red (feature 461 T107, `alive.rs`): batch 461-4's gate ran the lane crate's coverage
-// test binary for 4 h 51 min with two test threads hung, and nothing ended it. A stand-in that would run about 20 s and pass is killed
-// at a short ceiling, with every process under it, through both paths a test binary runs - a crate's built binary (`side.rs`) and the
-// coverage run's (`cover.rs`, the path of the incident) - and the run is red, naming the ceiling, what still ran and its record.
+// A test run past its CEILING is ended and read red (`alive.rs`): nothing else ends a test binary whose test threads hang, and a
+// gate would stand on it for hours. A stand-in that would run about 20 s and pass is killed at a short ceiling, with every process
+// under it, through both paths a test binary runs - a crate's built binary (`side.rs`) and the coverage run's (`cover.rs`) - and
+// the run is red, naming the ceiling, what still ran and its record.
 
 use std::time::{Duration, Instant};
 
@@ -49,9 +49,9 @@ fn sleeper_left(secs: &str) -> bool {
         })
 }
 
-// Whether a `sleep <secs>` is gone within 5 s. A SIGKILL is sent, not waited: the killed child runs on until the kernel schedules its
-// exit, so under load it can still be listed the instant the run is read red (468 T79: 2 of 39 crate runs under load red at the first
-// test's look, 1 of 39 at the second's). One the ceiling missed lives its 46 s, far past the 5 s.
+// Whether a `sleep <secs>` is gone within 5 s. A SIGKILL is sent, not waited: the killed child runs on until the kernel schedules
+// its exit, so under load it can still be listed the instant the run is read red. One the ceiling missed lives its 46 s, far past
+// the 5 s.
 fn sleeper_gone(secs: &str) -> bool {
     let until = Instant::now() + Duration::from_secs(5);
     while sleeper_left(secs) {

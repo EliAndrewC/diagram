@@ -1,5 +1,5 @@
-// A free tree's pick is the session's at once where it hands out the work, and where the lane's runner does only once the runner
-// has not filled the tree past its bound with no brief under way (497 T16; the four wakes of 2026-12-19, 19:46Z to 20:10Z).
+// A free tree's pick is the session's at once where the session hands out the work. Where the lane's runner does, it is the
+// session's only once the runner has not filled the tree within its bound and has no brief under way.
 
 use l7r_base::tempdir::TempDir;
 use serde_json::json;

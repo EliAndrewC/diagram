@@ -1,16 +1,18 @@
-// AN ENDED BATCH'S FIX-UP TREE FREED (477 T636). A batch awaiting its fix-up has a pool tree held for that fix-up's builder, under
-// every task of the batch (the fix-up's repair entry's `tasks`, `make builder-brief KIND=fixup`'s take). `make lane-end` ended the
-// batch and left that hold standing: lane-551 was ended at 2026-12-16 15:18Z on `ask:lane-551-dead-attempt` while fix-up r573's tree
-// `/diagram/.worktrees/b1` stayed held under the batch's 21-task name until the session released it by hand at ~16:0xZ - about 40
-// minutes of a tree no builder used, while the builder count stood at 2 and repairs waited. Now the verb frees it.
+// AN ENDED BATCH'S FIX-UP TREE FREED. A batch awaiting its fix-up has a pool tree held for that fix-up's builder, under every task of the
+// batch (the `tasks` of the fix-up's repair entry, as `make builder-brief KIND=fixup` takes it). Left held after `make lane-end`, it would
+// be a tree no builder uses, still counted as a builder's, until someone released it by hand.
 //
-// The trees freed are those the batch's last `fixup` line's repair holds: every task the entry names and no other (a tree one of the
-// batch's tasks holds alone is that task's builder's, never the fix-up's; while one stands the fix-up's is left held and said, the
-// pool's release freeing by task). Uncommitted work in it is KEPT FIRST, committed whole on its HEAD through a scratch index (as the pool's `pin.rs` keeps a parked task's work: `git stash create` takes no new file) at
-// `refs/l7r/fixup-ended/<id>` ([`super::carry::KEPT`], where an arrived fix-up not carried is kept); a ref that already stands
-// there is never moved, and the tree is then left held, said with why. The release is the pool's own hand release from the
-// coordinator's tree (`watchdog::release`, as `make builder-tree-release` frees one), which refuses while its builder reads as at
-// work there - a live fix-up builder keeps its tree, its refusal named in the `owed` line.
+// The trees freed are those held under exactly the tasks the batch's last `fixup` line's repair names. A tree held under only some of them
+// is another builder's; while one stands, the fix-up's tree is left held and said, since the pool's release frees by task and would free
+// both.
+//
+// Uncommitted work in the tree is kept first, at `refs/l7r/fixup-ended/<id>` ([`KEPT`], where an arrived fix-up that is not carried is kept
+// too). It is committed whole on the tree's HEAD through a scratch index, because `git stash create` takes no new file. A ref that already
+// stands there is never moved: the tree is then left held, and the reason said.
+//
+// The release is the pool's own hand release from the coordinator's tree (`watchdog::release`, as `make builder-tree-release` frees one).
+// It refuses while the tree's builder reads as at work there, so a live fix-up builder keeps its tree, and the refusal is named in the
+// `owed` line.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -133,7 +135,7 @@ fn scratch(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
         .arg(tree)
         .env("GIT_INDEX_FILE", index)
         .args(args);
-    // a git that could not start is the eager default: no closure no test can reach (477 T652's coverage repair)
+    // the words for a git that could not start are an eager default: a closure here would be a line no test reaches
     let (ok, out, err) = l7r_gate_core::spawn::output(&mut cmd).map_or(
         (false, String::new(), "could not be started".to_owned()),
         |o| {

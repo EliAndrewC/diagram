@@ -362,8 +362,8 @@ fn sums(l: &Ledger, pick: &dyn Fn(&Key) -> bool) -> (CatRows, TargetRows) {
         .filter(|(_, v)| v.min + v.block > 0.0)
         .collect();
     c.sort_by(|a, b| {
-        (b.1.block + b.1.min)
-            .total_cmp(&(a.1.block + a.1.min))
+        (b.1.block.total_cmp(&a.1.block))
+            .then(b.1.min.total_cmp(&a.1.min))
             .then(a.0.cmp(&b.0))
     });
     let mut t: Vec<(String, String, usize, Cell)> = targets
@@ -372,8 +372,8 @@ fn sums(l: &Ledger, pick: &dyn Fn(&Key) -> bool) -> (CatRows, TargetRows) {
         .filter(|x| x.3.min + x.3.block > 0.0)
         .collect();
     t.sort_by(|a, b| {
-        (b.3.block + b.3.min)
-            .total_cmp(&(a.3.block + a.3.min))
+        (b.3.block.total_cmp(&a.3.block))
+            .then(b.3.min.total_cmp(&a.3.min))
             .then(a.0.cmp(&b.0))
     });
     (c, t)

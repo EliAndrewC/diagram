@@ -1,10 +1,10 @@
-// The sheets of step 1's defect fixes (feature 449 T177, T182): each draws the form a fixed rule now judges as its page says, held here
-// to the verdict the fix gives - each test fails on the rule as it stood before its fix; `check_fixtures.rs` reports each too.
+// Sheets that draw forms a check can easily misjudge, each held here to the verdict its research page gives; `check_fixtures.rs` reports
+// those that [`sheets`] lists. A four-digit number is the research question the verdict rests on.
 //
 // Research:
 //     the defect fixes' sheets - NONE: test sheets, deciding nothing about a building
 
-// A kitchen bed north of a notice board, which casts from 0190's 10 ft (T177) - it stood in `NOT_STANDING` and cast nothing.
+// A kitchen bed north of a notice board, which casts a shadow from 0190's 10 ft.
 pub(crate) const BOARD: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
 <rect id="precinct" x="20" y="20" width="360" height="260" fill="url(#court-earth)"/>
 <rect x="180" y="128" width="30" height="12" fill="url(#vegetable-rows)" data-kind="vegetable garden"/>
@@ -12,8 +12,8 @@ pub(crate) const BOARD: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewB
 </svg>
 "##;
 
-// A shrine whose two arches stand 12 ft apart, the innermost 12 ft off the hall and the first moved inward with it (T177): the count is
-// refused, the first arch's place is not, 0220 letting the innermost hold.
+// A shrine whose two arches stand 12 ft apart, the innermost 12 ft off the hall and the first moved inward with it: the count is refused,
+// the first arch's place is not, 0220 letting the innermost hold.
 pub(crate) const ARCHES_HELD: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
 <rect id="precinct" x="20" y="20" width="360" height="260" fill="url(#court-earth)"/>
 <rect id="approach" x="190" y="80" width="20" height="200" fill="url(#keiko-earth)"/>
@@ -25,8 +25,8 @@ pub(crate) const ARCHES_HELD: &str = r##"<svg xmlns="http://www.w3.org/2000/svg"
 </svg>
 "##;
 
-// Three arches, the innermost first in the document and 20 ft off the hall, the outermost at the precinct's edge (T177): passed, the
-// first arch now the one farthest from the hall - the old check took the document's first and refused it.
+// Three arches, the innermost first in the document and 20 ft off the hall, the outermost at the precinct's edge: passed, since the first
+// arch is the one farthest from the hall, wherever it stands in the document.
 pub(crate) const ARCHES_ORDER: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
 <rect id="precinct" x="20" y="20" width="360" height="260" fill="url(#court-earth)"/>
 <rect id="approach" x="190" y="80" width="20" height="200" fill="url(#keiko-earth)"/>
@@ -39,8 +39,8 @@ pub(crate) const ARCHES_ORDER: &str = r##"<svg xmlns="http://www.w3.org/2000/svg
 </svg>
 "##;
 
-// Three arches, one off the approach, the first inside the precinct and the innermost 20 ft off the hall (T177): every arch is held
-// to the approach, and the first arch's place is refused, the innermost not holding its 12 ft.
+// Three arches, one off the approach, the first inside the precinct and the innermost 20 ft off the hall: every arch is held to the
+// approach, and the first arch's place is refused, the innermost not holding its 12 ft.
 pub(crate) const ARCHES_ADRIFT: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
 <rect id="precinct" x="20" y="20" width="360" height="260" fill="url(#court-earth)"/>
 <rect id="approach" x="190" y="80" width="20" height="200" fill="url(#keiko-earth)"/>
@@ -53,7 +53,7 @@ pub(crate) const ARCHES_ADRIFT: &str = r##"<svg xmlns="http://www.w3.org/2000/sv
 </svg>
 "##;
 
-// A fence round the sanctuary alone (T177): refused, 0223 drawing none however rich the parish - it passed as a donation.
+// A fence round the sanctuary alone: refused, 0223 drawing none however rich the parish.
 pub(crate) const SANCTUARY_FENCE: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
 <rect id="precinct" x="20" y="20" width="360" height="260" fill="url(#court-earth)"/>
 <rect id="approach" x="190" y="100" width="20" height="180" fill="url(#keiko-earth)"/>
@@ -64,10 +64,10 @@ pub(crate) const SANCTUARY_FENCE: &str = r##"<svg xmlns="http://www.w3.org/2000/
 </svg>
 "##;
 
-// A walled compound (T177): the Imperial road at its own 30 ft ending at the main gate (passed, 0088 - it was refused as wider than the
-// gate), a 10 ft lane into a 7 ft side gate (refused), a barracks of four dwellings with three doors (refused - one door on the block
-// passed every dwelling), a servants' common room behind one door, its bays behind a dashed sliding partition (0097), and a residence's
-// rooms behind the house's door (both passed).
+// A walled compound: the Imperial road at its own 30 ft ending at the main gate, wider than the gate and passed all the same (0088); a 10 ft
+// lane into a 7 ft side gate, refused; a barracks of four dwellings with three doors, refused, since one door on the block does not serve
+// every dwelling; and, both passed, a servants' common room behind one door, its bays behind a dashed sliding partition (0097), and a
+// residence's rooms behind the house's door.
 pub(crate) const ROWS: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
 <rect id="precinct" x="20" y="20" width="360" height="260" fill="url(#court-earth)" data-kind="outer court"/>
 <g stroke="#2D2A24" stroke-width="9" stroke-linecap="square">
@@ -92,8 +92,8 @@ pub(crate) const ROWS: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBo
 </svg>
 "##;
 
-// A shrine whose basin stands on its approach and whose well stands under its second arch (T182): both refused - the basin was judged by
-// nothing, and an arch past the first by none.
+// A shrine whose basin stands on its approach and whose well stands under its second arch: both refused, a basin being judged as a well is
+// and every arch counting, not the first alone.
 pub(crate) const BASIN: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
 <rect id="precinct" x="20" y="20" width="360" height="260" fill="url(#court-earth)"/>
 <rect id="approach" x="190" y="80" width="20" height="200" fill="url(#keiko-earth)"/>
@@ -107,7 +107,7 @@ pub(crate) const BASIN: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewB
 </svg>
 "##;
 
-// A residence with one privy of its own (T182): refused, 0101 giving the house two, the guests' and the family's - one passed.
+// A residence with one privy of its own: refused, 0101 giving the house two, the guests' and the family's.
 pub(crate) const ONE_PRIVY: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
 <rect id="precinct" x="20" y="20" width="360" height="260" fill="url(#court-earth)"/>
 <g data-kind="residence"><rect x="60" y="40" width="120" height="60" fill="#DDB87A"/></g>
@@ -117,8 +117,8 @@ pub(crate) const ONE_PRIVY: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" v
 </svg>
 "##;
 
-// A bath's tub equally near the bath and the house (T182): passed, the bath tied for nearest - the check took the first host in plan
-// order, the house, and judged the tub by the house's door 38 ft away.
+// A bath's tub equally near the bath and the house: passed, the bath being tied for nearest. Judged by the house, the first host in plan
+// order, it would be refused, the house's door standing 38 ft away.
 pub(crate) const BATH_TUB: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
 <rect id="precinct" x="20" y="20" width="360" height="260" fill="url(#court-earth)"/>
 <rect x="60" y="40" width="120" height="60" fill="#DDB87A" data-kind="residence"/>
@@ -128,9 +128,8 @@ pub(crate) const BATH_TUB: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" vi
 </svg>
 "##;
 
-// A walled compound's three lodgings each behind one door (T187): an undivided barracks and an undivided retainers' long-house refused,
-// 0097 dividing a barracks into dwellings and 0106 giving each long-house dwelling its door - one door passed both as a common room -
-// and an undivided servants' quarters passed, 0097's common room.
+// Three lodgings of a compound, each undivided behind one door: the barracks and the retainers' long-house are refused, 0097 dividing a
+// barracks into dwellings and 0106 giving each long-house dwelling its door, and the servants' quarters pass as 0097's common room.
 pub(crate) const UNDIVIDED: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
 <rect id="precinct" x="20" y="20" width="360" height="260" fill="url(#court-earth)" data-kind="outer court"/>
 <g data-kind="barracks"><rect x="60" y="200" width="120" height="40" fill="#C9A57A" stroke="#6B4F2A"/>
@@ -142,7 +141,7 @@ pub(crate) const UNDIVIDED: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" v
 </svg>
 "##;
 
-// A storehouse and a tax archive out-sizing the barracks (impl-drift 2026-11-22 on HIERARCHY: "well below the staff rowhouse").
+// A storehouse and a tax archive out-sizing the barracks, where stores belong well below the staff's rowhouse.
 pub(crate) const STORES_OVER_ROW: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
 <rect id="precinct" x="20" y="20" width="360" height="260" fill="url(#court-earth)" data-kind="outer court"/>
 <g data-kind="residence"><rect x="200" y="40" width="160" height="120" fill="#C9A57A" stroke="#6B4F2A"/></g>
@@ -152,7 +151,8 @@ pub(crate) const STORES_OVER_ROW: &str = r##"<svg xmlns="http://www.w3.org/2000/
 </svg>
 "##;
 
-// A barracks and a senior retainers' long-house out-sizing the residence (449 T309: 0116's office hall, residence, then the staff's rowhouse).
+// A barracks and a senior retainers' long-house out-sizing the residence, where 0116 ranks the office hall, the residence, then the staff's
+// rowhouse.
 pub(crate) const ROWS_OVER_HOUSE: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
 <rect id="precinct" x="20" y="20" width="360" height="260" fill="url(#court-earth)" data-kind="outer court"/>
 <g data-kind="residence"><rect x="200" y="40" width="90" height="60" fill="#C9A57A" stroke="#6B4F2A"/></g>
@@ -161,7 +161,8 @@ pub(crate) const ROWS_OVER_HOUSE: &str = r##"<svg xmlns="http://www.w3.org/2000/
 </svg>
 "##;
 
-// The defect fixes' sheets by name, a name's prefix giving its tier as the red fixtures' do.
+// The sheets `check_fixtures.rs` reports too, by name, a name's prefix giving its tier as the red fixtures' do; the two that compare sizes
+// are read by the tests here alone.
 pub(crate) fn sheets() -> Vec<(&'static str, &'static str)> {
     vec![
         ("plain-fix-board.svg", BOARD),
@@ -241,7 +242,7 @@ mod tests {
 
     #[test]
     fn a_wide_break_s_fix_gives_an_attested_gate_width() {
-        // T177: the fix text gave ~13 ft, a width no page gives; 0093 gives a magistrate's gate about 6 to 12 ft
+        // 0093 gives a magistrate's gate about 6 to 12 ft, so the fix text offers no width beyond them
         let sheet = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
 <rect id="precinct" x="20" y="20" width="360" height="260" fill="url(#court-earth)"/>
 <g stroke="#2D2A24" stroke-width="9" stroke-linecap="square"><line x1="20" y1="280" x2="100" y2="280"/><line x1="180" y1="280" x2="380" y2="280"/></g>
@@ -258,7 +259,7 @@ mod tests {
 
     #[test]
     fn a_fence_round_the_precinct_is_refused_with_no_donation_offered() {
-        // T177: the message offered a sanctuary fence as a richer shrine's donation, where 0223 draws none however rich the parish
+        // 0223 draws no sanctuary fence however rich the parish, so the message must not offer one as a donation
         let ringed = SANCTUARY_FENCE.replace(
             r#"<line x1="184" y1="26" x2="216" y2="26"/>"#,
             r#"<line x1="140" y1="22" x2="260" y2="110"/>"#,
@@ -310,7 +311,7 @@ mod tests {
                 "the well at svg(208,150) stands on the arch"
             ]
         );
-        // T182 (its claims round): a well no longer stands in for the basin - a sheet with its well and no basin is refused
+        // a well does not stand in for the basin: a sheet with its well and no basin is refused
         let well_only = BASIN.replace(
             r##"<rect id="basin" x="195" y="200" width="9" height="9" fill="#9C8C70"/>"##,
             "",
@@ -343,9 +344,8 @@ mod tests {
         );
     }
 
-    // A drawn practice ground is laid-out ground, not slack (449 T383: Ochiba's audit listed the practice ground between its tax archive
-    // and the senior retainers' quarters as a loose 29.3 ft kura gap): the gap between two stacked buildings is read with a practice
-    // ground standing in it as with a third building there, and without one it is listed.
+    // A drawn practice ground is laid-out ground, not slack: the gap between two stacked buildings is read with a practice ground standing in
+    // it as with a third building there, and without one it is listed.
     #[test]
     fn a_practice_ground_in_a_gap_is_not_unbuilt_ground() {
         let sheet = |ground: &str| {

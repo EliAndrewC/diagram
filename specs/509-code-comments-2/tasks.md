@@ -3,20 +3,6 @@
 Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.
 
 ## Tasks
-- [ ] T01 [kind: docs/tooling] the comments of part of rust/gate/crates/owed to the comment standard of spec 505, comments alone: row T01 of batch-files.tsv
-      research: rendering
-- [ ] T05 [kind: docs/tooling] the comments of part of rust/gate/crates/research to the comment standard of spec 505, comments alone: row T05 of batch-files.tsv
-      research: rendering
-- [ ] T12 [kind: docs/tooling] the comments of part of rust/gate/crates/rustc to the comment standard of spec 505, comments alone: row T12 of batch-files.tsv
-      research: rendering
-- [ ] T13 [kind: docs/tooling] the comments of part of rust/gate/crates/rustc to the comment standard of spec 505, comments alone: row T13 of batch-files.tsv
-      research: rendering
-- [ ] T21 [kind: docs/tooling] the comments of part of rust/gate/crates/trials to the comment standard of spec 505, comments alone: row T21 of batch-files.tsv
-      research: rendering
-- [ ] T27 [kind: docs/tooling] the comments of part of rust/gate/crates/owed, part of rust/gate/crates/rustc to the comment standard of spec 505, comments alone: row T27 of batch-files.tsv
-      research: rendering
-- [ ] T30 [kind: docs/tooling] the comments of part of rust/gate/crates/task_add, part of rust/gate/crates/core to the comment standard of spec 505, comments alone: row T30 of batch-files.tsv
-      research: rendering
 - [ ] T34 [kind: docs/tooling] (waits: T01-T33 land) taken once 505's batches have landed too (FR-002): the comments of part of rust/parked to the comment standard of spec 505, comments alone: row T34 of batch-files.tsv, and every .rs file no record of 505 or 509 names as done, so that all of 505 is read (FR-002)
       research: rendering
 - [ ] T35 [kind: local/tooling] the behind-main notice of clone-sync-hooks calls no Rust file an engine path: ENGINE_PATH in rust/guard/upkeep/src/guards/clone_sync_hooks.rs matches l7r/*.py, of which git holds none, and pool json and svg, so a tree behind a Rust engine change is told its gate result still stands; its tests in clone_sync_hooks/tests.rs use l7r/x.py (found by 505 T70)
@@ -45,11 +31,21 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T47 [kind: local/tooling] a failed git add inside a repository is dropped in silence where a rolled-over file is staged: rust/guard/shared/records/src/features/archive/request.rs (write) and archive/series.rs (write_room and tidy) discard the result of git add, though only 'no repository' is safe to ignore; archive.rs stage_paths treats the same failure as an error, and new parts left unstaged are missed by a filing of tracked changes
       research: rendering
-- [ ] T48 [kind: docs/tooling] the Makefile's help of archive-split is stale: it says parts of at most 64 KiB where MD_BOUND is 20,000 bytes, and that it is the one way a feature is first split where a tick also splits a flat record past TRIGGER (Makefile:833)
-      research: rendering
 - [ ] T49 [bugfix] [kind: local/tooling] the discard guard misreads two forms: `git checkout Makefile` (one name with no slash or dot, no `--`) passes as a branch switch though git restores the file, its uncommitted changes lost; and `git restore -S <file>`, the short form of --staged, is judged a discard (rust/guard/tree_rules/src/guards/discard_hooks.rs, targets; read from the code by 505 T69's reader, not run)
       research: rendering
 - [ ] T50 [bugfix] [kind: local/tooling] an unreadable review ledger is refused with 'has a row short of a cell' and an empty list, never saying the file could not be read (rust/guard/tree_rules/src/guards/ledger_hooks.rs, judge; read from the code by 505 T69's reader, not run)
       research: rendering
 - [ ] T51 [bugfix] [kind: local/tooling] possible: a record check refused as not owed or as pointing into the repository has already been counted as a dispatch, since judge calls handle('dispatch') before bundle_verdict; settle whether the row expires (rust/guard/tree_rules/src/guards/check_bundle_hooks.rs; read from the code by 505 T69's reader, not run)
+      research: rendering
+- [ ] T52 [kind: local/tooling] verbs and functions of the owed crate that only tests call: record moved-only and record americanize (rust/gate/crates/owed/src/record/leaves.rs), whose callers a search of the tracked files outside specs does not find, and Modal::json and Modal::from_json (record/modals.rs); moved-only also answers names that are not UTF-8 with nothing moved and exit 0 (found by 509 T01)
+      research: rendering
+- [ ] T53 [kind: local/tooling] a new CONVENTION item on a drawing page owes a modal-form look that its agent is told to leave: labeled::LABELS (rust/gate/crates/owed/src/record/modals/labeled.rs) holds CONVENTION, while .claude/agents/modal-form.md line 59 says a CONVENTION is the Depiction tab's (modal-depiction) and to leave it; the page's move owes modal-depiction already (read from the code, found by 509 T01)
+      research: rendering
+- [ ] T54 [bugfix] [kind: local/tooling] past the ceiling a waiter reads the signature of a slot nobody holds: rust/gate/crates/rustc/src/rustc/slot/hung.rs's live never asks whether the slot is held, so a free slot's old signer compiling elsewhere keeps a call waiting while ahead is held (found by reading, 509 T13)
+      research: rendering
+- [ ] T56 [kind: local/tooling] a GM-held task whose wait is a full day after a landing is listed as ready for the GM while that day still runs: readings.rs waits() answers the GM's question before it asks within_day, and readings/gm_ready.rs takes that answer as nothing else holding it (rust/guard/shared/queue/src/builder_queue); found by reading, not seen happen (505 T65)
+      research: rendering
+- [ ] T57 [kind: local/tooling] the test of a rolled-over tasks.md's parts asserts that no ticked task of a part is offered, but its fixture writes no ticked task, so the assertion cannot fail: split() in rust/guard/shared/queue/src/builder_queue/policy/tests/parts.rs (505 T65)
+      research: rendering
+- [ ] T55 [kind: local/tooling] scripts/state-sync.sh takes the soft cap's state for an event log: commit stages every regular file of l7r-events but *.tmp, and merge_in appends another tree's lines to it, so l7r-events/soft-cap-seen.json (one JSON object with no final newline, rust/guard/shared/event_log/src/guards/event_log_hooks/soft_cap.rs) becomes two objects on a merge, l7r_base::soft_cap::object reads it as empty and every stop and cap already logged is written again; pass over what does not end in .jsonl (found by reading in 505 T60, not seen happen)
       research: rendering

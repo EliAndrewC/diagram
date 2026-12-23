@@ -1,5 +1,5 @@
-// What the watchdog looks for (477 T398): each condition its reader names, open owed items only with nothing running, and the live
-// readers over a clone's files.
+// What the watchdog looks for: each condition its reader names, open owed items only with nothing running, and the live readers
+// over a clone's files.
 
 use l7r_base::tempdir::TempDir;
 use serde_json::json;
@@ -35,6 +35,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
                 evidence: json!({}),
             }]
         },
+        line: &Vec::new,
         held: &|| held.get(),
     };
     let all = find(&r);
@@ -46,7 +47,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
     assert!(all[1].line.contains("offers 477 T5"), "{}", all[1].line);
     assert_eq!(all[1].evidence, json!({"picks": ["477 T5", "477 T6"]}));
     assert_eq!(all[2].evidence, json!({"bundle": "/b/9.md"}));
-    // 477 T548: the lane's owed lines and the heartbeat's stall are the wait's own step's, no finding
+    // the lane's owed lines and the heartbeat's stall come from the wait's own step, so they are no finding here
     assert!(all[6].line.contains("#3, #4"), "{}", all[6].line);
     let (gone, b4) = (
         &all[3].line,
@@ -59,8 +60,8 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
     );
     busy.set(true);
     assert_eq!(find(&r).len(), 6);
-    // 477 T750: under a recorded lane hold the lane's stall is the hold working, no finding; what the hold did not stop - the
-    // owed dispatch, the open items with nothing running - is still said
+    // under a recorded lane hold the lane's stall is no finding, and what the hold did not stop is still said: the owed dispatch,
+    // and the open items with nothing running
     busy.set(false);
     held.set(true);
     let kinds: Vec<&str> = find(&r).iter().map(|f| f.kind).collect();
@@ -78,13 +79,14 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         state: &|_| None,
         still: &Vec::new,
         stalls: &Vec::new,
+        line: &Vec::new,
         held: &bool::default,
     };
     assert!((none.state)(&held_b4()).is_none());
     assert!(find(&none).is_empty());
 }
 
-// 501 T34: an orphan's hold named with its report's STATE line, in the line and its evidence.
+// An orphan's hold is named with its report's STATE line, in the line and in its evidence.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn an_orphan_is_named_with_its_report_s_state() {
@@ -98,6 +100,7 @@ fn an_orphan_is_named_with_its_report_s_state() {
         state: &|_| Some("STATE: 477 T440; handed in".to_owned()),
         still: &Vec::new,
         stalls: &Vec::new,
+        line: &Vec::new,
         held: &bool::default,
     };
     let all = find(&r);
@@ -186,7 +189,7 @@ fn the_live_readers_read_the_clone_s_files() {
     assert!(live.busy());
 }
 
-// r497's tree b4, held by 477 T440 since 13:57Z.
+// A tree `b4` held for a task since 13:57Z.
 fn held_b4() -> l7r_base::builder_pool::Tree {
     l7r_base::builder_pool::Tree {
         tree: std::path::PathBuf::from("/w/b4"),
@@ -196,8 +199,8 @@ fn held_b4() -> l7r_base::builder_pool::Tree {
     }
 }
 
-// The live orphan reader (477 T487): none with no transcript; a held tree past the ceiling with nothing in it and no running brief
-// naming it is one, until a running agent's brief names it or a wake line has said it.
+// The live orphan reader. With no transcript it finds none. A held tree past the limit, with nothing in it and no running brief
+// naming it, is one until a running agent's brief names it or a wake line has said it.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn the_live_orphan_reader_reads_the_pool_the_proc_and_the_session_s_briefs() {
@@ -241,8 +244,8 @@ fn the_live_orphan_reader_reads_the_pool_the_proc_and_the_session_s_briefs() {
     assert!(live.orphans(late, 600.0, &proc).is_empty());
 }
 
-// 477 T547: a held tree whose run-list builder ended in it since its hold, owing the session, is no orphan finding - its end's
-// `owed` line named the tree and woke the session already (477 T531's b1: the end at 18:59:41Z, the orphan wake at 19:01:17Z).
+// A held tree whose run-list builder has ended in it since its hold, owing the session something, is no orphan finding: that
+// end's `owed` line has named the tree and woken the session.
 #[test]
 fn a_tree_whose_run_builder_ended_owing_since_its_hold_is_said_by_its_end_not_again() {
     let t = TempDir::new("lane-watchdog-orphan-ended");
@@ -280,9 +283,9 @@ fn a_tree_whose_run_builder_ended_owing_since_its_hold_is_said_by_its_end_not_ag
     assert!(live.orphans(late, 600.0, &proc).is_empty());
 }
 
-// 477 T547: the live mend frees a gone tree whose run-list builder ended in it with its report written and nothing left in it -
-// said hold or not - by the release it is handed, one line each; a tree still carrying work is left; a release that failed leaves
-// the tree an orphan finding.
+// The watchdog frees a tree whose run-list builder ended in it with its report written and nothing left in it, whether the hold
+// was said or not, through the release it is handed, one line each. A tree that still carries work is left, and one whose release
+// failed stays an orphan finding.
 #[test]
 fn the_live_mend_frees_a_clean_tree_its_run_builder_ended_in() {
     let t = TempDir::new("lane-watchdog-heal-live");
@@ -357,9 +360,9 @@ fn the_live_mend_frees_a_clean_tree_its_run_builder_ended_in() {
     assert_eq!(live.orphans(late, 600.0, &proc).len(), 1);
 }
 
-// 477 T582, r521's b2 (2026-12-14/15): a gone tree held by a repair is freed by the live mend where its run-list builder - its
-// dispatch named `main r521 (repair r521)`, not its holder `main r521` - ended with its report written, and where the repair it
-// was briefed for is closed (a `moot` line of the pool's log), its run-list end or none; it stayed held over 21 hours.
+// A tree held by a repair is freed where its run-list builder ended with its report written, though the dispatch names `main r521
+// (repair r521)` and not the holder `main r521`. It is freed too where the repair it was briefed for is closed (a `moot` line of
+// the pool's log), whether or not a run-list builder ended in it.
 #[test]
 fn the_live_mend_frees_a_closed_or_ended_repair_s_clean_tree() {
     let t = TempDir::new("lane-watchdog-heal-repair");
@@ -422,8 +425,8 @@ fn the_live_mend_frees_a_closed_or_ended_repair_s_clean_tree() {
     assert_eq!(live.heal(at, &clean, &release).len(), 1);
 }
 
-// 489 T54: an owed item waiting on a landing (`landed:<feature> T<n>`) is due once the lane has landed the task, so an idle session
-// is woken for it; on 2026-12-18 this reader asked the dates alone.
+// An owed item that waits on a landing (`landed:<feature> T<n>`) is due once the lane has landed the task, so that an idle
+// session is woken for it. Would catch a reader that asks the items' dates alone.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]
 fn an_owed_item_waiting_on_a_landing_is_due_once_its_task_landed() {
@@ -449,4 +452,46 @@ fn an_owed_item_waiting_on_a_landing_is_due_once_its_task_landed() {
     write(&lane.join(l7r_base::names::LANE_LOG), landed);
     let want = "#1 resume the close-out (when: landed:490 T54) - landed on origin/main: 490 T54 (dbb0911590)";
     assert_eq!(live.due(1e9), vec![(1, want.to_owned())]);
+}
+
+// 511 T21: the line's faults are asked by the stand-in too, a lane hold standing or not; a tree said as an orphan in the same check is
+// not said again as one the line calls empty.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn the_line_s_faults_are_said_under_a_hold_and_an_orphan_s_tree_once() {
+    let fault = |kind: &'static str, tree: &str| super::Finding {
+        kind,
+        line: format!("watchdog: {tree}"),
+        evidence: json!({"tree": tree}),
+    };
+    let r = Readers {
+        due: &Vec::new,
+        free_pick: &|| None,
+        dispatch: &|| None,
+        open: &Vec::new,
+        busy: &bool::default,
+        orphans: &|| vec![held_b4()],
+        state: &|_| None,
+        still: &Vec::new,
+        stalls: &Vec::new,
+        line: &|| {
+            let empty = super::super::line::EMPTY;
+            vec![
+                fault(empty, "/w/b4"),
+                fault(empty, "/w/b5"),
+                fault("over-count", ""),
+            ]
+        },
+        held: &|| true,
+    };
+    let kinds = |f: &[super::Finding]| f.iter().map(|f| f.line.clone()).collect::<Vec<_>>();
+    let all = kinds(&find(&r));
+    assert_eq!(all[1..], ["watchdog: /w/b5", "watchdog: "]);
+    assert_eq!(kinds(&super::standing(&r)).len(), 3);
+}
+
+#[test]
+fn a_session_with_no_transcript_has_no_briefs() {
+    assert!(super::briefs(None).is_empty());
+    assert!(super::briefs(Some(std::path::Path::new("/none/such.jsonl"))).is_empty());
 }

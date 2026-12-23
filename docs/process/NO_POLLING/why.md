@@ -20,6 +20,10 @@ polled: the work is put in the background, and the turn goes to the next thing.
   watcher; `CRON_OK` is for such a wait the reading takes for a report. `CRON_OK` passes this rule alone: the
   call goes on to the others, so a loop it covers whose body sleeps is still refused as a `busy_waits` loop unless it also
   carries `POLL_OK` or is a `file_waits` loop.
+- **`leaking_waits`: nothing ends the `tail`.** Sessions refused `sleep` in a loop paused by `read -t 5 < <(tail -f
+  /dev/null)`, and each pass left a `tail` running for good: 42 of them on 2026-12-23, taking 3.3 cores and the user's whole
+  inotify allowance. The pause that leaves nothing, `read -t 5 <> <(:)`, is held to `sleep`'s rules, or naming it would give a
+  way past them.
 - **`busy_waits` and `disguised_sleeps`: the sleep is the poll.** A loop whose body runs `sleep` (a number or a variable)
   checks on a clock, not on an event; a `sleep` outside every loop is no poll and passes. A `command sleep`, `env sleep` or
   `/bin/sleep` is the foreground `sleep` the harness blocks on purpose, so it is refused even alone. Do instead: run the work

@@ -151,7 +151,7 @@ fn a_batch_red_only_in_lines_no_test_reaches_ejects_nothing_waits_frozen_and_lan
     assert_eq!(of(&w, "fixup").len(), 1);
     assert_eq!(
         w.lane().pop().unwrap()["line"],
-        "lane: batch lane-1 landed - 461 T01 T02 (2 change(s), 2 run(s), 0 minutes)"
+        "lane: batch lane-1 landed - 461 T01 T02 (2 change(s), 2 run(s), 0 minutes beside the builders)"
     );
     assert_eq!(w.origin_holds("fixed.txt"), "fixed");
     assert_eq!(w.origin_holds("a.txt"), "a");

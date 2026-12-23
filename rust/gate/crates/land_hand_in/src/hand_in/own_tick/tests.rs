@@ -81,8 +81,7 @@ fn a_number_naming_two_directories_is_refused_and_one_naming_none_is_said() {
     assert_eq!(said, "hand-in: no specs/9003* directory - T01 not ticked\n");
 }
 
-// 486 T15: where the ticks close the feature, a report its writer cannot write refuses the hand-in with the writer's words, nothing
-// ticked; where they leave a box open, no report is asked.
+// Where the ticks close the feature, a report its writer cannot write refuses the hand-in with the writer's words, nothing ticked.
 // Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
 fn a_report_the_closing_ticks_cannot_write_refuses_them() {
@@ -127,13 +126,13 @@ fn a_tick_refused_refuses_them_with_its_words() {
     )
     .unwrap_err();
     assert!(why.starts_with("9001 T05's tick refused:\n"), "{why}");
-    // 477 T623: each part it ran timed, the hand-in's `tick:<part>` lines
+    // each part it ran is timed: the hand-in's `tick:<part>` lines
     assert_eq!(*marked.borrow(), ["root", "report", "tick"]);
 }
 
-// 495 T73: a hand-in that leaves every task of its own open - a procedure task's, its box kept for its close-out - ticks nothing it
-// built inside it: those wait for the host's `make tick`, said in one line; a hand-in completing one of its tasks ticks them, and
-// nothing waits; a repair's id alone leaves nothing waiting.
+// A hand-in that leaves every task of its own open - a procedure task's, its box kept for its close-out - ticks nothing it built
+// inside it: those wait for the host's `make tick`, said in one line. A hand-in completing one of its tasks ticks them, and nothing
+// waits; a repair's id alone leaves nothing waiting.
 // Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
 fn what_a_hand_in_leaving_its_tasks_open_builds_waits_for_its_host() {

@@ -1,8 +1,7 @@
-// RED FIRST (461 T211; the GM 2026-11-29: "measurement / review tasks should default to producing reusable metrics-gathering
-// scripts, even if those scripts are rarely used"): a hand-in that adds a `.py` or `.sh` under `docs/records/measurements/` repeating an
-// earlier record's script - its content, or its name past the `t<n>-` prefix - or named for a measure subcommand is FLAGGED, told
-// to promote the analysis to `rust/gate/crates/measure/`; the work still lands (a notice, never a refusal). 249 scripts were saved
-// under `docs/records/measurements/` in November 2026, none reused as a tool.
+// A hand-in that adds a `.py` or `.sh` under `docs/records/measurements/` repeating an earlier record's script (its content, or its
+// name past the `t<n>-` prefix), or named for a measure subcommand, is flagged and told to promote the analysis to
+// `rust/gate/crates/measure/`, since scripts saved beside their records are otherwise written again and never reused. The work
+// still lands: it is a notice, never a refusal.
 
 use l7r_gate_core::ci::fixtures::put;
 

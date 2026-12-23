@@ -1,0 +1,40 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "nothing to judge? <!-- PROCESS: CHECK_PROVEN_TO_FIRE.new_check_questioned -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/map-work-checklist.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/CLAUDE.md",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
+      "name": "rust/phases/src/driver/check/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/results/2026-12-23T18-22-17Z/commands.txt",
+      "name": "rust/phases/src/driver/check/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/results/2026-12-23T18-22-17Z/commands.txt",
+      "name": "tests/fixtures"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "CHECK_PROVEN_TO_FIRE.new_check_questioned"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 # `rust/gate/crates/bundle/` - the check agents' bundles
 
 What a check agent reads, copied out of the repository.
-Paths are under `src/`. What each crate builds on is `rust/gate/CLAUDE.md`'s table; how a module works and why is its head comment.
+Paths are under `src/`.
 
 | file | look here when |
 |---|---|

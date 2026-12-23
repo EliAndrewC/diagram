@@ -1,4 +1,5 @@
-// 494 T75: a tooling fix's task being worked - held by a builder's tree or prioritized, its box open - and the ticks it still holds.
+// A tooling fix's task is being worked where a builder's tree holds it or it is prioritized, its box open; and the ticks it still holds
+// then.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

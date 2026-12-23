@@ -189,7 +189,9 @@ fn the_time_names_each_command_and_fails_where_a_call_took_no_time() {
     let text = time_md(&r, 2, t(0), t(600)).unwrap();
     assert!(
         text.contains("summed over 2 sessions")
-            && text.contains("-   0.5 min x1   make quick (longest 30 s: `make quick`)")
+            && text.contains(
+                "-   0.5 min waited, 0.5 summed, x1   make quick (longest 30 s: `make quick`)"
+            )
     );
     assert!(time_md(&r, 1, t(0), t(600))
         .unwrap()

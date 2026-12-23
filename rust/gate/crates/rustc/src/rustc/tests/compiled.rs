@@ -1,6 +1,6 @@
-// Whether a compile compiled (feature 451 T528): each `build`, `cover-build`, `lint` and `prewarm` line carries `compiled`, the
-// crates cargo's JSON names built afresh, so `make task-time` tells a no-op check from real work by cargo's word and not by its span
-// (`NOOP_BELOW_S`, 451 T522's GUESS knob). A cargo that names no artifact, or exits non-zero, leaves the field out.
+// Whether a compile compiled: each `build`, `cover-build`, `lint` and `prewarm` line carries `compiled`, the crates cargo's JSON
+// names built afresh, so `make task-time` tells a no-op check from real work by cargo's word and not by its span (`NOOP_BELOW_S`, a
+// GUESS knob). A cargo that names no artifact, or exits non-zero, leaves the field out.
 
 use serde_json::Value;
 

@@ -1,7 +1,7 @@
 # `rust/gate/crates/semantic/` - the research search
 
 `make semantic-index`, `make semantic-find` and `make research-search`. The embedder is run as a program, `l7r-embed serve`, never a dependency.
-Paths are under `src/`. What each crate builds on is `rust/gate/CLAUDE.md`'s table; how a module works and why is its head comment.
+Paths are under `src/`.
 
 | file | look here when |
 |---|---|

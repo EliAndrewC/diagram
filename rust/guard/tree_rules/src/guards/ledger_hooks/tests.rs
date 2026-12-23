@@ -3,6 +3,7 @@
 // hook itself.
 
 use std::path::{Path, PathBuf};
+use std::time::{Duration, SystemTime};
 
 use serde_json::json;
 
@@ -76,6 +77,7 @@ fn ctx(at: &str, tree: &Path) -> Ctx {
         here: PathBuf::from(at),
         tree: tree.to_path_buf(),
         projects: tree.parent().unwrap().join("projects"),
+        wait: Duration::from_secs(60),
     }
 }
 
@@ -206,7 +208,7 @@ fn a_pass_with_no_row_is_reported_never_refused() {
     assert!(matches!(&got[..], [Answer::Notice(t)] if t.contains("ledger-owed")));
 }
 
-// The owed report runs the gate binary there is and never builds one (`ask_gate_built`'s `L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`): a
+// The owed report runs the gate binary there is and never builds one (`ask_gate_apart`'s `L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`): a
 // stale gate rebuilt inside the hook would hold the commit for most of a minute.
 #[test]
 fn the_owed_report_never_builds_the_gate() {
@@ -223,6 +225,53 @@ fn the_owed_report_never_builds_the_gate() {
     .unwrap();
     let got = run("git commit -m other", &at, &tree);
     assert!(matches!(&got[..], [Answer::Notice(t)] if t == "stale-ok=1 no-build=1"));
+}
+
+// A listing that is slow is not waited for: its commit is told nothing, no second listing starts while it runs, and a later commit is
+// told its words. Past the hour they are asked for again, and a listing that ends in time leaves nothing kept.
+#[test]
+fn a_slow_owed_report_is_told_by_a_later_commit() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.commit_told.
+    let (_dir, at, tree) = world("slow");
+    let gates = format!("{at}/scripts/gates");
+    let write = |body: &str| std::fs::write(format!("{gates}/l7r-gate.sh"), body).unwrap();
+    std::fs::create_dir_all(&gates).unwrap();
+    write("echo run >> runs\nuntil [ -e go ]; do sleep 0.02; done\necho slow-owed\n");
+    let kept = Path::new(&at).join(".git").join(super::KEPT);
+    let commit = |wait| {
+        let e = Event {
+            name: "PreToolUse".to_owned(),
+            input: json!({"tool_input": {"command": "git commit -m x"}}),
+        };
+        let c = Ctx {
+            wait,
+            ..ctx(&at, &tree)
+        };
+        judge(&e, &Session::from_input(&e.input), &c)
+    };
+    assert!(commit(Duration::ZERO).is_empty());
+    assert_eq!(std::fs::read_to_string(&kept).unwrap(), "");
+    assert!(commit(Duration::ZERO).is_empty());
+    std::fs::write(format!("{at}/go"), "").unwrap();
+    let start = std::time::Instant::now();
+    while std::fs::read_to_string(&kept).unwrap().is_empty()
+        && start.elapsed() < Duration::from_secs(60)
+    {
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    let got = commit(Duration::ZERO);
+    assert!(matches!(&got[..], [Answer::Notice(t)] if t == "slow-owed"));
+    assert_eq!(
+        std::fs::read_to_string(format!("{at}/runs")).unwrap(),
+        "run\n"
+    );
+    write("echo fast-owed\n");
+    let old = SystemTime::now() - super::KEPT_FOR;
+    let file = std::fs::File::options().write(true).open(&kept).unwrap();
+    file.set_modified(old).unwrap();
+    let got = commit(Duration::from_secs(60));
+    assert!(matches!(&got[..], [Answer::Notice(t)] if t == "fast-owed"));
+    assert!(!kept.exists());
 }
 
 #[test]

@@ -16,6 +16,9 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   on a finding once idle a minute (GUESS), the lane's owed lines at once. Down 10 minutes while the lane
   runs, the stall watchdog says so, then hourly, and starts a stand-in, whose findings are owed lines.
   `make watchdog-stop REASON=` stops it, nothing started over the stop, which is said too; no escape.
+  It also says, once each, where the status line shows for 10 minutes more builders than their count, an empty held tree, or a stage
+  with no process or switched off (GUESS); its queue a third up in 6 hours, by 5 or more (GUESS); or a priority of the GM's an hour
+  unmoved. Neither the pool's pause nor a `make lane-hold` silences these.
 - `one_wake_up`: a `make lane-wait` is refused while one or the watchdog runs; the command's `LANE_WAIT_OK="<why>"` passes.
 - `pause_holds_wake`: the pool's pause silences none of this decision's Stop rules (the pool and hold rules it does silence
   are others'), nor the watchdog; a soft cap's pause (`make pool-pause SOFT_CAP=1`) silences its Stop rules until it lifts,

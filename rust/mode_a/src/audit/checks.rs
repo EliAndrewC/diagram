@@ -321,6 +321,7 @@ pub fn tubs_off_their_doors(plan: &ParsedPlan) -> Vec<TubOffItsDoor> {
     out
 }
 
+// PROCESS: CLEARANCE_JUDGED_BY_FOOTPRINT.gap_by_outline
 // Fire-water tubs whose glyph overlaps the footprint of a building or a roofed court, deepest first. The measure is how far the drawn disc
 // reaches past the nearest edge, not where its center lies: a test of the center passes a tub that hangs partly into a building.
 //

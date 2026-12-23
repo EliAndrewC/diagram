@@ -1,4 +1,4 @@
-// 486 T09: the hand-in's own ledger rows, written into its tree.
+// The hand-in's own ledger rows, written into its tree.
 
 use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{git, put};

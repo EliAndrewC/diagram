@@ -1,14 +1,14 @@
-// The answer modes' command line and the findings a reply files outside the change (split from `answers.rs` at the 1,000-line bar,
-// feature 451 T38): `run` (the listing, `--answer`, `--fixed-by`) and `file_outside`.
+// The command line's answer modes (`--answer`, `--fixed-by`, `--ruled-since`), and the notes a check's reply makes outside the change it
+// judged.
 
 use super::*;
 
-// A line saying its section is empty: `None.`, `none (every block and note is listed under THE CHANGE).` - never `None of the
-// pages ...`, a note's own words (the forms read 2026-11-25 over the saved replies under `/tmp` and P7's cascade).
+// A line that says its section is empty: `None.` or `none (every block and note is listed under THE CHANGE).`, but never `None of the
+// pages ...`, which is a note's own words.
 static NONE: LazyLock<Regex> = LazyLock::new(|| re(r"^(?i)none\s*(?:$|[.:(,;-])"));
 
-// One line under a reply's `OUTSIDE THE CHANGE` or `NOTED, NOT FILED` heading: its (file, block, finding) where it takes the row
-// form, else its bare words; and whether it may be filed - an OUTSIDE line may, a NOTED one never (the check chose; 451 T229).
+// One line under a reply's `OUTSIDE THE CHANGE` or `NOTED, NOT FILED` heading: its file, block and finding where it takes the row form, its
+// bare words, and whether it may be filed. An OUTSIDE line may; a NOTED one never, by the check's own choice.
 struct Note {
     row: Option<(String, String, String)>,
     bare: String,
@@ -16,8 +16,8 @@ struct Note {
 }
 
 impl Note {
-    // Its (finding, effect) where it is filed in `found.jsonl` - an OUTSIDE row naming the wrong outcome its reader meets (451
-    // T219) - else none: it is listed and kept in `noted.jsonl`.
+    // Its finding and effect where it is filed in `found.jsonl`: an OUTSIDE row that names the wrong outcome its reader meets. Any other is
+    // None, and is listed and kept in `noted.jsonl`.
     fn filed(&self) -> Option<(String, String)> {
         self.row
             .as_ref()
@@ -26,16 +26,16 @@ impl Note {
     }
 }
 
-// Does the reply list a note [`file_outside_with`] keeps in a feature's `noted.jsonl`? `make claims-checked` asks it before it
-// refuses a record no feature names (477 T43): a reply keeping nothing there needs none.
+// Whether the reply holds a note that [`file_outside_with`] would keep in a feature's `noted.jsonl`. `make claims-checked` refuses a record
+// that names no feature only where there is such a note to keep.
 #[must_use]
 pub fn keeps_notes(reply: &str) -> bool {
     outside(reply).iter().any(|n| n.filed().is_none())
 }
 
-// Every line under the reply's `OUTSIDE THE CHANGE` and `NOTED, NOT FILED` headings (feature 451 T229, which read the second and
-// a prose line: P7's cascade's two notes were one of each, and neither was echoed). A section ends at any other `#` heading, a
-// `---` rule, or a prose line after a blank one - a closing paragraph, not a note; a bullet after a blank line is still its own.
+// Every line under the reply's `OUTSIDE THE CHANGE` and `NOTED, NOT FILED` headings, in the row form or in prose. A section ends at any
+// other `#` heading, at a `---` rule, or at a prose line after a blank one, which is a closing paragraph and no note; a bullet after a
+// blank line still belongs to it.
 fn outside(reply: &str) -> Vec<Note> {
     let (mut under, mut broke, mut seen) = (None, false, false);
     let mut notes = Vec::new();
@@ -65,8 +65,8 @@ fn outside(reply: &str) -> Vec<Note> {
             )
         });
         let bare = if bullet { &t[2..] } else { t }.trim().to_owned();
-        // `None.`, `none (every block ... is listed)`: the section says it is empty, the common form, and is no note - its
-        // paragraph still ends the section, so a `Files:` list after it is never read as notes
+        // A section that says it is empty holds no note. Its line still counts as the section's text, so that a paragraph after it, such
+        // as a `Files:` list, ends the section and is not read as notes.
         if NONE.is_match(&bare).unwrap_or(false) {
             continue;
         }
@@ -79,9 +79,9 @@ fn outside(reply: &str) -> Vec<Note> {
     notes
 }
 
-// What a reply's `OUTSIDE THE CHANGE` lines came to (feature 451 T219): the rows filed, each naming the wrong outcome a reader of
-// the map, the sheet or the page, or the user of a tool, would meet, and the lines naming none, listed and dropped - with the
-// `NOTED, NOT FILED` lines, each kept in the feature's `noted.jsonl` (`kept`, the file, where any was listed; 451 T229).
+// What came of the lines a reply lists outside its change: the rows filed, each naming the wrong outcome that a reader of the map, the
+// sheet or the page, or the user of a tool, would meet; the lines naming none and the `NOTED, NOT FILED` lines, which are only listed;
+// and the file those are kept in, where there were any.
 #[derive(Debug, Default)]
 pub struct Outside {
     pub filed: Vec<Map<String, Value>>,
@@ -120,10 +120,10 @@ impl Outside {
     }
 }
 
-// Keep each listed note in the feature's `noted.jsonl` (feature 451 T229), beside `found.jsonl` and never in it: a found row is open
-// work, which T219 took away from these. A note already kept for the same check, unit and words is not written again - a reply is
-// recorded again after a refused line or a hold. Kept in `home` where the caller names the feature its notes are on (477 T36: a
-// claims round's, `make claims-checked F=`), else the active feature. The file's path from the root, or none where nothing was listed.
+// Keeps each listed note in a feature's `noted.jsonl`, beside `found.jsonl` and never in it: a found row is open work, and these are not.
+// A note already kept for the same check, unit and words is not written again, since a reply is recorded again after a refused line or a
+// hold. The feature is the one whose directory `home` gives, as a claims round names the feature its notes are on, else the active one.
+// Returns the file's path from the root, or None where nothing was listed.
 fn keep_noted(root: &Rooted, rows: &[Value], home: Option<&Path>) -> Result<Option<String>, Fail> {
     if rows.is_empty() {
         return Ok(None);
@@ -165,8 +165,8 @@ fn keep_noted(root: &Rooted, rows: &[Value], home: Option<&Path>) -> Result<Opti
     Ok(Some(shown.display().to_string()))
 }
 
-// Keep `rows` as listed notes in the feature's `noted.jsonl`, as a reply's NOTED lines are kept: `make apply-edits`'s held re-run
-// EDITs (451 T232). The file's path from the root, or none where `rows` is empty.
+// Keeps `rows` in the active feature's `noted.jsonl`, as a reply's NOTED lines are kept: the re-run EDITs that `make apply-edits` holds.
+// Returns the file's path from the root, or None where `rows` is empty.
 //
 // # Errors
 //
@@ -175,7 +175,7 @@ pub fn keep_noted_rows(root: &Rooted, rows: &[Value]) -> Result<Option<String>, 
     keep_noted(root, rows, None)
 }
 
-// Append a reply's OUTSIDE THE CHANGE findings to the active feature's `found.jsonl` as open rows.
+// Appends the findings a reply lists outside its change to the active feature's `found.jsonl` as open rows, and keeps its other notes.
 //
 // # Errors
 //
@@ -184,7 +184,7 @@ pub fn file_outside(root: &Path, check: &str, reply: &str, units: &str) -> Resul
     file_outside_with(&Rooted::process(root), check, reply, units)
 }
 
-// [`file_outside_with`] naming no units: a note in no row form is listed as the check's reply's.
+// [`file_outside_with`] naming no units: a note in no row form is listed under the check's name alone.
 //
 // # Errors
 //
@@ -193,8 +193,8 @@ pub fn file_outside_in(root: &Rooted, check: &str, reply: &str) -> Result<Outsid
     file_outside_with(root, check, reply, "")
 }
 
-// [`file_outside`] with the root's environment carried (feature 451 T38): the active feature read through it. `units` are the
-// reply's units, which a listed note naming no file and block is printed and kept with (451 T229).
+// [`file_outside`] with the environment its root carries given, from which the active feature is read. `units` are the reply's units: a
+// listed note that names no file and block is printed and kept with them.
 //
 // # Errors
 //
@@ -208,7 +208,7 @@ pub fn file_outside_with(
     file_outside_home(root, check, reply, units, None)
 }
 
-// [`file_outside_with`], its listed notes kept in `home` where it names their feature (477 T36), else the active one's.
+// [`file_outside_with`], its listed notes kept in `home` where that names their feature's directory, else in the active one's.
 //
 // # Errors
 //
@@ -225,8 +225,8 @@ pub fn file_outside_home(
     let mut body = String::new();
     let mut noted = Vec::new();
     let utc = utc_now();
-    // the check's words in the house style a JSON record takes (feature 449 T242): found.jsonl is no prose file to the push's
-    // delta check, so a straight-quoted word is corrected too; its file and block name things and are written as given
+    // The check's words are written in the house style of a JSON record, a straight-quoted word corrected too: the push's check of prose
+    // files does not read `found.jsonl`. The file and block name things and are written as given.
     let style = l7r_hooks::guards::house_style_hooks::americanize_record;
     let units = if units.is_empty() {
         format!("{check}'s reply, no unit named")
@@ -234,7 +234,7 @@ pub fn file_outside_home(
         units.to_owned()
     };
     for note in outside(reply) {
-        // a note is filed only where it names the wrong outcome its reader or user meets (feature 451 T219); `effect: none` names none
+        // A note is filed only where it names the wrong outcome its reader or user meets; `effect: none` names none.
         let named = note.filed();
         let (Some((file, block, _)), Some((finding, effect))) = (&note.row, named) else {
             let (line, row) = match &note.row {
@@ -385,13 +385,13 @@ fn run_answer(root: &Rooted, parsed: &Parsed) -> Result<Reply, Fail> {
     })
 }
 
-// The command line's modes, past `--root`, the root's environment carried (feature 451 T38: `record-owed`'s `cli_in` hands it its own).
+// The command line's modes after `--root`, with the root's environment carried.
 //
 // # Errors
 //
 // Where what it reads, writes or runs fails: the error says which and why.
 pub fn run_in(root: &Rooted, parsed: &Parsed) -> Result<Reply, Fail> {
-    // 477 T534: a page-session queue's end answers the units its own arbiter ACCEPTs closed
+    // A page-session queue ends by answering the units that its own arbiter's ACCEPTs closed.
     let since = parsed.text("--ruled-since", "");
     if !since.is_empty() {
         return super::super::ruled::run(root, since);

@@ -1,5 +1,5 @@
-// D5's batch (feature 461 T14, T101): every waiting hand-in in order, whatever its feature, each cut - a hand-in held behind an open
-// batch, the knob where one is set - and the lane's own id counting up.
+// A batch: every waiting hand-in in order, whatever its feature; each cut, at a hand-in held behind an open batch and at the knob
+// where one is set; and the lane's own id counting up.
 
 use std::collections::BTreeSet;
 
@@ -32,9 +32,9 @@ fn formed(hand_ins: &[HandIn], lane: &[serde_json::Value], max: usize) -> Vec<St
     form(&w, max).iter().map(|h| h.commit.clone()).collect()
 }
 
-// A BUILD HALF'S HAND-IN FORMS NO BATCH (461 T90): 461 T36's build half on the lane, as the pool's log wrote it (its `brief` line's
-// `kind`), waits on its closing half - the other feature's hand-in after it is the batch, not held behind it - and the closing
-// half's hand-in, superseding it, is the batch. 462 T321's build half formed batch 462-4 alone and stopped the lane on its tick.
+// A build half's hand-in forms no batch, since half a task alone would be refused and stop the lane. It waits on its closing half,
+// and the other feature's hand-in after it is the batch, not held behind it. The closing half's hand-in, which supersedes it, is
+// then the batch. The pool's lines are as its log writes them, the kind on the `brief` line.
 #[test]
 fn a_build_half_s_hand_in_waits_on_its_closing_half_and_forms_no_batch() {
     const BUILD: &str = "c736496d82221e0a6d0452b5998882dc04f42c7f";
@@ -77,8 +77,7 @@ fn a_build_half_s_hand_in_waits_on_its_closing_half_and_forms_no_batch() {
     assert_eq!(formed(&all, &lane, LANE_MAX), [CLOSE]);
 }
 
-// EVERYTHING WAITING, WHATEVER ITS FEATURE (461 T101, FR-004 as amended 2026-11-28): the queue 462-5 met at 06:17Z - 462, 461,
-// 462 x7, 461 - is one batch where the one-feature cut made five (1, 1, 6, 1, 1), and no count cuts it.
+// Everything waiting is one batch, whatever its feature, and no count cuts it.
 #[test]
 fn a_batch_is_every_waiting_hand_in_in_order_whatever_its_feature() {
     let all = [
@@ -99,7 +98,7 @@ fn a_batch_is_every_waiting_hand_in_in_order_whatever_its_feature() {
         json!({"event": "landed", "batch": "lane-1", "landed": ["aaaaaaa1", "aaaaaaa2"]}),
     ];
     assert_eq!(formed(&all, &lane, LANE_MAX), every[2..]);
-    // the interleaved queue of 2026-11-28T06:17Z, ten hand-ins of two features: one batch, past the old cap of six
+    // an interleaved queue, ten hand-ins of two features: one batch
     let features = [
         "462", "461", "462", "462", "462", "462", "462", "462", "462", "461",
     ];
@@ -109,8 +108,8 @@ fn a_batch_is_every_waiting_hand_in_in_order_whatever_its_feature() {
     assert_eq!(formed(&queue, &[], LANE_MAX).len(), 10);
 }
 
-// THE CUT AT A HELD HAND-IN IS BY FEATURE AND TASK, IN A MIXED BATCH TOO (461 T101, D14): an open batch of two features holds the
-// later hand-in of each of its tasks, and another feature's task of the same id goes on.
+// The cut at a held hand-in is by feature and task, in a mixed batch too: an open batch of two features holds the later hand-in of
+// each of its tasks, and another feature's task of the same id goes on.
 #[test]
 fn a_mixed_open_batch_holds_each_of_its_tasks_later_hand_ins_by_feature() {
     let all = [
@@ -132,7 +131,8 @@ fn a_hand_in_of_a_task_an_open_batch_carries_waits_until_it_ends() {
         h("461", &["T3"], "aaaaaaa3"),
         h("461", &["T2"], "aaaaaaa4"),
     ];
-    // T2's first hand-in is in an open batch: its second (which supersedes it) is held, and cuts the batch after T3
+    // the second task's first hand-in is in an open batch: its second (which supersedes it) is held, and cuts the batch after the
+    // third task's
     let lane = [json!({"event": "batch", "batch": "461-1", "changes": ["aaaaaaa2"]})];
     assert_eq!(formed(&all, &lane, LANE_MAX), ["aaaaaaa1", "aaaaaaa3"]);
     // the oldest waiting held: no batch forms, since nothing lands ahead of it
@@ -145,8 +145,8 @@ fn a_hand_in_of_a_task_an_open_batch_carries_waits_until_it_ends() {
     assert_eq!(formed(&other, &lane, LANE_MAX), ["bbbbbbb1"]);
 }
 
-// A batch's id is no feature's (461 T101): `lane-<n>`, counted past every `lane-` batch line; the one-feature ids of before
-// (`461-2`) are no part of the count and never collide with it.
+// A batch's id is no feature's: `lane-<n>`, counted past every `lane-` batch line. The older ids that name a feature (`461-2`) are
+// not counted and never collide with it.
 #[test]
 fn a_batch_s_id_is_the_lane_s_and_counts_up() {
     assert_eq!(next_id(&[]), "lane-1");
@@ -161,9 +161,10 @@ fn a_batch_s_id_is_the_lane_s_and_counts_up() {
     assert_eq!(next_id(&lane), "lane-8");
 }
 
-// D14's end of an open batch (461 T26): a later hand-in of a task the open batch carries waits; the batch landing the earlier, the
-// later is the next batch (carried on top of it); the batch ejecting the earlier, the later supersedes it, is the next batch, and the
-// ejected one's repair entry reads as closed - though the later was handed in while the batch was still open, before the eject.
+// The end of an open batch. A later hand-in of a task the open batch carries waits. Where the batch lands the earlier one, the
+// later is the next batch, carried on top of it. Where the batch ejects the earlier one, the later supersedes it and is the next
+// batch, and the ejected one's repair entry reads as closed, though the later was handed in before the eject, while the batch was
+// still open.
 #[test]
 fn an_open_batch_s_end_lands_a_later_hand_in_of_its_task_on_top_or_has_it_supersede_the_ejected() {
     const ONE: &str = "aaaaaaaaaa1111111111111111111111111111111";
@@ -199,7 +200,7 @@ fn an_open_batch_s_end_lands_a_later_hand_in_of_its_task_on_top_or_has_it_supers
     ];
     assert_eq!(state(&ejected, ONE), log::HandInState::Superseded);
     assert_eq!(formed(&all, &ejected, LANE_MAX), [TWO]);
-    // ...and its repair entry is closed by the later hand-in, made at 03:02 while the batch ran, before the 03:05 eject
+    // ...and its repair entry is closed by the later hand-in, though that was made while the batch ran, before the eject
     let dir = l7r_gate_core::ci::fixtures::scratch("lane-batch-supersede");
     let common = dir.path();
     let entry = crate::repairs::Entry {

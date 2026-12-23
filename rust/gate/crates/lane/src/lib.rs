@@ -1,8 +1,8 @@
-// The landing lane (feature 461 phase 2; plan D2, D8, D15): `l7r-gate lane`'s command line ([`lane`], `make lane`), its status segment
-// ([`segment`]), the hold a hand landing places ([`hold`]), an open batch ended ([`end`]) and the runner started by `make pool-run`
-// ([`pool_run`]). What they stand on is the seven crates below it (494 T35, split by the module graph; `lane_snapshot` since 499 T99):
-// `lane_base`, the vocabulary every piece reads; `lane_dispatch`; `lane_watch` and `lane_tier` beside each other; `lane_batch`;
-// `lane_snapshot`; `lane_runner`.
+// The landing lane's command line, `l7r-gate lane` ([`lane`], `make lane`), with its status segment ([`segment`]), the hold that
+// a hand landing places ([`hold`]), the end of an open batch ([`end`]), what `make lane` says of the open detection tasks
+// ([`detection`]) and of the validation switch ([`validation`]), and the runner as `make pool-run` starts it ([`pool_run`]). They
+// stand on the seven crates below this one: `lane_base`, the vocabulary every piece reads; `lane_dispatch`; `lane_watch` and
+// `lane_tier` beside each other; `lane_batch`; `lane_snapshot`; `lane_runner`.
 
 pub mod detection;
 pub mod end;

@@ -198,7 +198,7 @@ fn develop_is_frozen_as_one_batch_its_candidate_landed_main_taken_into_staging_a
     assert_eq!(landed["landed"], json!([one, two]));
     assert_eq!(
         w.owed(),
-        ["lane: batch lane-1 landed - 461 T01 T02 (2 change(s), 1 run(s), 0 minutes)"]
+        ["lane: batch lane-1 landed - 461 T01 T02 (2 change(s), 1 run(s), 0 minutes beside the builders)"]
     );
     // a landed batch owes the session nothing - kept for the next wake's summary, never a wake of its own
     let said = w

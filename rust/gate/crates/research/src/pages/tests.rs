@@ -1,5 +1,3 @@
-// The page cache (feature 449 T145; the saved forms `sources.py`'s `wrapped` and `parts` on the same text, 2026-11-16).
-
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::Path;
 
@@ -275,8 +273,8 @@ fn the_cache_before_the_network_and_the_archive_behind_it() {
     assert!(!refresh_wanted());
 }
 
-// A host's bot-check page (an Anubis challenge, 449 T345: journals.openedition.org served one for tajima-2007-night-soil) is not the
-// page: a cached one is passed over, a fetched one is never stored, and the archive's capture is read behind it.
+// A host's bot-check page (an Anubis challenge) is not the page: a cached one is passed over, a fetched one is never stored, and the
+// archive's copy is read behind it.
 // Asserts ARCHIVE_READ_BEFORE_WEB.live_first_in_scripts.
 #[test]
 fn a_bot_check_page_is_not_the_page_and_the_archive_is_read_behind_it() {

@@ -72,3 +72,31 @@ fn every_key_of_the_tier_with_time_in_the_window_has_a_line() {
         assert!(out.contains(row), "{row} in {out}");
     }
 }
+
+// What holds the work up comes first, however many minutes ran beside it.
+#[test]
+fn rows_go_by_blocking_and_then_by_minutes() {
+    let mut l = Ledger::default();
+    let k = ("451".to_owned(), "T1".to_owned());
+    for (cat, min, block) in [
+        ("beside", 900.0, 0.0),
+        ("idle", 950.0, 0.0),
+        ("held", 60.0, 30.0),
+    ] {
+        let cell = Cell {
+            min,
+            block,
+            fg: 0.0,
+        };
+        l.cells
+            .insert((k.clone(), cat.to_owned(), format!("make {cat}")), cell);
+    }
+    let names =
+        |rows: Vec<(String, Cell)>| -> Vec<String> { rows.into_iter().map(|r| r.0).collect() };
+    let want = ["held", "idle", "beside"];
+    assert_eq!(names(super::folded(&l, &|_, _| true)), want);
+    let (cats, targets) = super::super::sums(&l, &|_| true);
+    assert_eq!(names(cats), want);
+    let targets: Vec<String> = targets.into_iter().map(|t| t.0).collect();
+    assert_eq!(targets, want.map(|c| format!("make {c}")));
+}

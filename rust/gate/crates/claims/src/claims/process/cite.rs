@@ -163,13 +163,12 @@ pub fn files(root: &Path) -> Vec<String> {
 // Every citation under `CITED` at `root`.
 #[must_use]
 pub fn read(root: &Path) -> Vec<Citation> {
-    files(root)
-        .iter()
-        .filter_map(|p| {
-            std::fs::read_to_string(root.join(p))
-                .ok()
-                .map(|t| of(p, &t))
-        })
-        .flatten()
-        .collect()
+    super::each::each(&files(root), |p| {
+        std::fs::read_to_string(root.join(p))
+            .map(|t| of(p, &t))
+            .unwrap_or_default()
+    })
+    .into_iter()
+    .flatten()
+    .collect()
 }

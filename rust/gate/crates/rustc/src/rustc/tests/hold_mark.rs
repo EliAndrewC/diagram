@@ -1,4 +1,4 @@
-// THE HOLD'S START MARK (feature 470 T49): each slot taken writes one line to `holds.jsonl` beside the slot files, at its take - so a
+// THE HOLD'S START MARK: each slot taken writes one line to `holds.jsonl` beside the slot files, at its take - so a
 // holder the memguard kills, which writes no `Phase` line, is still there for a reader to join - and a call that holds none writes none.
 
 use std::collections::BTreeMap;
@@ -177,7 +177,7 @@ fn a_call_of_no_words_names_no_step() {
     assert_eq!(step_of(&[]), "");
 }
 
-// THE TOKEN A HOLD STARTED ON (499 T30): a call joined to the pool names its first token by a `Token` line after its start mark.
+// THE TOKEN A HOLD STARTED ON: a call joined to the pool names its first token by a `Token` line after its start mark.
 // Catches: a hold whose first token no line names, so a take of the ninth (`token-quick`) cannot be read from the marks.
 #[test]
 fn a_call_joined_to_the_pool_names_its_first_token_after_its_start_mark() {

@@ -1,5 +1,5 @@
-// 468 T42: each carry-over writes one `overlap` line - its commit, parent and base, how it went and its conflicted files by class -
-// for a clean pick, a resolved one, a stopped one and the no-commit apply; [`class`] names each class.
+// Each carry writes one `overlap` line to the event log, with its commit, parent and base, how it went, and its conflicted files by
+// class: for a clean pick, a resolved one, a stopped one and the no-commit apply. [`class`] names each class.
 
 use std::path::Path;
 
@@ -9,7 +9,7 @@ use super::super::apply::{apply, Applied};
 use super::super::overlap::{by_class, class};
 use super::{carried, commit, git, record, trees, with_line, REVIEW, TASKS_MD};
 
-// Every `overlap` line the tree's event logs hold, in order.
+// Every `overlap` line in the tree's event logs, in order.
 fn lines(root: &Path) -> Vec<Value> {
     let dir = root.join(".git/l7r-events");
     let mut logs: Vec<_> = std::fs::read_dir(&dir)
@@ -71,7 +71,7 @@ fn each_class_is_named() {
 
 #[test]
 fn a_clean_carry_writes_its_line_with_no_conflict() {
-    // RED FIRST (468 T42): before `overlap::carried` a carry wrote no event line at all
+    // a clean carry writes its line too
     let (_dir, root, builder) = trees("overlap-clean");
     commit(&builder, "T42: code", &[("rust/held.rs", "fn held() {}\n")]);
     let sha = git(&builder, &["rev-parse", "HEAD"]);
@@ -119,7 +119,7 @@ fn a_resolved_carry_names_its_conflicts_by_class_and_its_done_ref_s_task() {
         ],
     );
     let sha = git(&builder, &["rev-parse", "HEAD"]);
-    // kept on its handout's task branch (463 T153): its first task named, as a done ref's
+    // the commit is kept on its handout's task branch: the branch's first task is named, as a done ref's is
     git(
         &root,
         &["update-ref", "refs/heads/task/451-T269+T271", &sha],
@@ -165,7 +165,7 @@ fn a_stopped_carry_and_a_stopped_apply_name_the_code_they_stopped_on() {
         (&json!("stopped"), &json!(2))
     );
     assert_eq!(got[0]["conflicts"], json!({"code": ["rust/lib.rs"]}));
-    // the no-commit form, a hand-in's apply, the same: its line `form` no-commit
+    // the no-commit form, which a hand-in applies by, writes the same line with `form` no-commit
     git(&root, &["cherry-pick", "--abort"]);
     let sha = git(&builder, &["rev-parse", "HEAD"]);
     assert!(matches!(

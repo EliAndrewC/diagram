@@ -1,0 +1,2 @@
+- The rows of the tier table, and those marked GUESS: a run's `commands.txt`.
+- The bound: a row with no mark may say that no lower tier was tried, which is not a trial either.

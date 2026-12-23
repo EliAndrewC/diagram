@@ -3,9 +3,6 @@
 Four checks over `docs/process/`, asked by name through the `checks` crate's command line (`l7r-gate check <name>`). What a decision's
 directory holds and how code cites it is `docs/process/process-idents.md`.
 
-How a module works, and why, is the comment at the top of its own file: this file says only which to open, and a new module gets one
-line here.
-
 | open (under `src/checks/`) | when |
 |---|---|
 | `process_idents.rs` | `check process-idents`: its flags and the make target behind each |

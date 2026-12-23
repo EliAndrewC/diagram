@@ -1,4 +1,4 @@
-// The translated quotations a delta owes, read in process by the `research` crate (feature 449 T145).
+// The translated quotations a delta owes, read in process by the `research` crate.
 
 use super::{cli, language_of, owed, report};
 use crate::record::testkit::{commit, edit_everything, git, put, record, PAGE};
@@ -8,8 +8,7 @@ fn args(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
 }
 
-// The notes a translated pair and a gloss are read from, in the record's own forms (feature 449 T145: read in process, where stubs of the
-// Python stood in).
+// The notes a translated pair and a gloss are read from, in the record's own forms.
 const TRANSLATED: &str = "<li data-note=\"t\">\u{300c}the hedges\u{300d} (translated; original: \u{300c}\u{57a3}\u{6839}\u{300d})</li>\n<li data-note=\"m\">\u{300c}a run\u{300d} (translated from the Chinese by Legge; original: \u{300c}\u{4e00}\u{300d}\u{300c}\u{4e8c}\u{300d})</li>\n<li data-note=\"g\">\u{6728} (ki, \"tree\") is ours.</li>\n";
 
 #[test]
@@ -51,9 +50,8 @@ fn translated(root: &std::path::Path) {
     );
 }
 
-// A pair the merge base already holds is owed no more, an unreadable notes file fails the listing, and with no base every pair is
-// owed again, whatever the kept pairs say. Split from the test above on the same edits (feature 449 T164: one record listed eight
-// times took 131 ms, over FR-008's tenth of a second).
+// A pair the merge base already holds is owed no more, an unreadable notes file fails the listing, and with no base every pair is owed
+// again, even where the file of kept parses is damaged.
 #[test]
 fn a_pair_the_base_holds_is_owed_no_more() {
     let root = record("translation-kept");
@@ -78,9 +76,9 @@ fn a_pair_the_base_holds_is_owed_no_more() {
     assert_eq!(owed(&root).unwrap().len(), rows.len());
 }
 
-// A translation changed after its check answered it is owed though the merge base already holds the change (feature 454 T15: the
-// Liu #1 pair's "by rough reckoning" landed on main between translation-check rounds 4 and 5, so `make translation-owed Q=0358` left it
-// out). Only the changed pair of the note is owed, and once its new wording is answered it is owed no more.
+// A translation changed after its check answered it is owed though the merge base already holds the change, as where the fix landed on
+// main between two rounds of checks. Only the changed pair of the note is owed, and once its new wording is answered it is owed no
+// more.
 #[test]
 fn a_pair_changed_since_its_answer_is_owed_though_the_base_holds_it() {
     use crate::record::owed::answers::{store, write_answer};
@@ -88,7 +86,7 @@ fn a_pair_changed_since_its_answer_is_owed_though_the_base_holds_it() {
     use l7r_gate_core::build::with;
     let root = record("translation-answered");
     translated(&root);
-    // a notes file no question's: its pair owes no unit, so no answer is asked of it
+    // a notes file that belongs to no question: its pair owes no unit, so no answer is asked of it
     put(&root, "research/questions/zz.notes.html", "<li data-note=\"x\">\u{300c}a\u{300d} (translated; original: \u{300c}\u{4e00}\u{300d})</li>\n");
     let fp = |root: &std::path::Path, slug: &str| {
         units(root, None, None, &["translation"], "")
@@ -107,7 +105,7 @@ fn a_pair_changed_since_its_answer_is_owed_though_the_base_holds_it() {
     let s = store(&root);
     // a gloss answered at the words committed: its unit reads the page beside the notes, so its walk reads three names
     write_answer(&s, g, &glossed, "1 pair: 1 FAITHFUL", None).unwrap();
-    // the build an answer names is the gate's, not the record's (0018's answer named a commit without its note): it is not read
+    // the build an answer names is the gate's, not the record's, and its commit may not hold the note: it is not read
     let gate = format!("{{\"commit\": \"{}\", \"dirty\": {{}}}}", "1".repeat(40));
     with(Some(&gate), false, || {
         write_answer(&s, t, &read, "1 pair: 1 FAITHFUL", None)
@@ -147,8 +145,8 @@ fn a_pair_changed_since_its_answer_is_owed_though_the_base_holds_it() {
     assert!(owed(&root).unwrap().is_empty());
 }
 
-// A pair whose note names no language (`(translated; original: ...)`, the record's usual form) is headed by the language its original's
-// script shows, never an empty `()` (feature 449 T345, found by translation-check 2026-11-22).
+// A pair whose note names no language (`(translated; original: ...)`, the record's usual form) is headed by the language its
+// original's script shows, never an empty `()`.
 #[test]
 fn a_pair_names_its_source_language() {
     assert_eq!(language_of("the Chinese", "\u{4e00}"), "the Chinese");
@@ -179,13 +177,12 @@ fn a_tree_that_is_no_repository_and_a_root_that_is_not_there() {
         "<li data-note=\"a\">\u{300c}q\u{300d} (translated; original: \u{300c}o\u{300d})</li>",
     );
     assert_eq!(owed(&plain).unwrap().len(), 1);
-    // a directory with no record owes nothing: the parse is keyed by the parser built in, where it read two `.py` files off the tree
-    // and failed with them missing (feature 449 T145)
+    // a directory with no record owes nothing
     let empty = l7r_base::tempdir::TempDir::new("translation-empty-root");
     let e = empty.to_string_lossy().into_owned();
     let none = cli(&args(&["--root", &e]));
     assert_eq!((none.code, none.stdout.as_str()), (0, "translation-owed: 0 translated quotation(s) new or changed since the merge base - each owes a translation-check\n"));
-    // a root that is no directory fails as the Python's first `git` failed, with `cwd=root` (feature 449 T145, failure parity)
+    // a root that is no directory fails, and is not read as a record that owes nothing
     let gone = cli(&args(&["--root", "/nonexistent/at/all"]));
     assert_eq!(
         (gone.code, gone.stdout.as_str(), gone.stderr.as_str()),
@@ -200,9 +197,8 @@ fn a_tree_that_is_no_repository_and_a_root_that_is_not_there() {
     );
 }
 
-// A quotation a note copies from another question is owed in its new place (477 T533: 487 C2's suzuki #2, #3 and #5 in 0362 and 0363
-// repeated 0361's passages word for word; the listing keyed a pair by its words across the whole record and kept its first place,
-// so `make translation-owed Q=0362` listed none of them). A gloss is still one across the record.
+// A quotation a note copies word for word from another question is owed in its new place: a listing that kept only a pair's first
+// place in the record would miss it. A gloss is still one across the record.
 #[test]
 fn a_quotation_copied_into_another_note_is_owed_there() {
     let root = record("translation-copied");

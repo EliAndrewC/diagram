@@ -10,4 +10,5 @@
 | `parked/` | later settlement stages that nothing compiles; not to be resumed without the GM (its own `CLAUDE.md`) |
 
 Compile, test and lint through `make`, never a bare `cargo`: how is `gate/crates/rustc/`, and how the Rust is written is
-`docs/guidance/engine/rust-code.md`. An outside dependency is named only as `{ workspace = true }`, its version in `Cargo.toml` here.
+`docs/guidance/engine/rust-code.md`. An outside dependency's version is in `Cargo.toml` here, a crate naming it as
+`{ workspace = true }`; the crates under `guard/` and `embed/` alone name versions of their own.

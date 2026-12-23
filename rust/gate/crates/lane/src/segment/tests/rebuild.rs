@@ -1,7 +1,5 @@
-// 470 T134: a runner rebuilding its tools reads so. On 2026-12-05 check-1249 moved develop at 20:23:55Z and the correctness tier's
-// runner held the lane's tree "comparing its build with the lane's tree's tool" until its restart at 20:28:33Z, while the segment
-// read a bare `promotion: 5 waiting` - nothing named - and the GM asked why nothing ran. Each runner's `rebuild` line opens the
-// state and its `rebuilt` line, or its own `start` or `stop`, ends it.
+// A runner rebuilding its tools reads so; without that the line would show a queue with nothing at work on it. Each runner's
+// `rebuild` line opens the state, and its `rebuilt` line, or its own `start` or `stop`, ends it.
 
 use serde_json::json;
 
@@ -30,7 +28,7 @@ fn a_promotion_whose_runner_rebuilds_its_tools_after_develop_moved_reads_rebuild
     let root = dir.path();
     let base = git(root, &["rev-parse", "HEAD"]);
     git(root, &["update-ref", "refs/heads/develop", &base]);
-    // five hand-ins on staging (497 T89: promotion counts hand-ins)
+    // five hand-ins on staging
     super::queued::staged(root);
     let five: Vec<String> = (0..5)
         .map(|k| hand_in(root, &format!("470 T{k}")))
@@ -38,7 +36,7 @@ fn a_promotion_whose_runner_rebuilds_its_tools_after_develop_moved_reads_rebuild
     let s = git(root, &["rev-parse", "HEAD"]);
     git(root, &["update-ref", "refs/heads/staging", &s]);
     let since = local(REBUILD);
-    // check-1249's own lines: green, develop moved, then the runner's rebuild before its next snapshot
+    // green, develop moved, then the runner's rebuild before its next snapshot
     let moved = [
         json!({"utc": "2026-12-05T20:23:31Z", "event": "snapshot", "tier": "check", "id": "check-1249", "snapshot": base, "changes": ["p"]}),
         json!({"utc": MOVED, "event": "run", "tier": "check", "id": "check-1249", "code": 0}),
@@ -157,7 +155,7 @@ fn a_validation_whose_runner_rebuilds_reads_it_beside_its_waiting_count_or_its_o
     )));
 }
 
-// 494 T60: a taking of main in conflict is no stuck promotion, so the rebuild beside it is said, a snapshot under way or none.
+// A conflict of main's merge is no stuck promotion, so the rebuild beside it is said, with a snapshot under way or without one.
 #[test]
 fn a_conflict_beside_a_rebuild_leaves_promotion_its_own_words() {
     let dir = repo("lane-segment-rebuild-conflict");

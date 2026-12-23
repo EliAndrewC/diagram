@@ -1,4 +1,10 @@
-// The check bundles (feature 449 T88, `ask:449-T88-bundles`, from `check_bundle.py`, `bundle_owed.py`, `modal_bundle.py` and `earlier_rounds.py`): the files one check agent reads, copied out of the repository with a MANIFEST naming each copy's origin (feature 250), refused for a check nothing owes (feature 311). `l7r-gate record check-bundle ...` and `record modal-bundle ...`; they start no Python (the runner of `scripts/bundle_door.py`, `door`, left with its last verb, the claims tools' `.py` half, feature 449 T158).
+// What the check bundles are built with. A bundle is the files one check agent reads, copied out of the repository with a manifest
+// that names each copy's origin; `l7r-gate record check-bundle` and `record modal-bundle` make them, and refuse one for a check
+// that nothing owes. Here are the run's output, and the text, path and pattern helpers the bundles and the record's other tools
+// share.
+//
+// Several helpers keep a rule of Python's: how it spells a path, splits a text, prints a value or reads `\s`. The record's stored
+// names, fingerprints and messages were first written by those rules, so another rule here would change them.
 
 use std::fmt::Write as _;
 use std::path::{Component, Path, PathBuf};
@@ -6,19 +12,18 @@ use std::path::{Component, Path, PathBuf};
 use crate::record::repo::{fail, Fail};
 use crate::Reply;
 
-// Where a bundle goes by default: no `CLAUDE.md` sits above it.
+// Where a bundle goes by default: outside the repository, so that no `CLAUDE.md` sits above it for the agent to load.
 #[cfg(not(any(test, feature = "testkit")))]
 const DEFAULT_ROOT: &str = "/tmp/l7r-check";
 
-// [`DEFAULT_ROOT`].
 #[cfg(not(any(test, feature = "testkit")))]
 #[must_use]
 pub fn default_root() -> PathBuf {
     PathBuf::from(DEFAULT_ROOT)
 }
 
-// The tests' default directory, so a test of a default OUT never writes a session's real bundles: the process's shared directory
-// (`beside_binary`), in the run's own temp directory, which `make rust-test` removes whole when the run ends (feature 449 T101).
+// The tests' default directory, so that a test of the default never writes among a session's real bundles. It is the test process's
+// own shared directory (`beside_binary`), which `make rust-test` removes with the rest of the run's temp directory.
 #[cfg(any(test, feature = "testkit"))]
 #[must_use]
 pub fn default_root() -> PathBuf {
@@ -28,14 +33,14 @@ pub fn default_root() -> PathBuf {
 }
 pub const MANIFEST: &str = "MANIFEST.md";
 
-// What a run printed, carried to its reply.
+// What a run has printed so far, carried to its reply.
 pub struct Run {
     pub out: String,
     pub err: String,
 }
 
 impl Run {
-    // A run at `_root`, which since the runner left (feature 449 T158) names nothing it reads.
+    // A run that has printed nothing; it reads nothing of `_root`.
     #[must_use]
     pub fn new(_root: &Path) -> Self {
         Self {
@@ -44,19 +49,20 @@ impl Run {
         }
     }
 
-    // `print(text)`.
+    // Prints `text` as a line on stdout.
     pub fn say(&mut self, text: &str) {
         self.out.push_str(text);
         self.out.push('\n');
     }
 
-    // `print(text, file=sys.stderr)`.
+    // Prints `text` as a line on stderr.
     pub fn warn(&mut self, text: &str) {
         self.err.push_str(text);
         self.err.push('\n');
     }
 
-    // The reply with exit `code`, or a failure the Python raised: what was printed, the failure after it, exit 1.
+    // The reply: what was printed and the run's exit code, or, for a run that failed, its failure after what was printed and exit
+    // 1.
     #[must_use]
     pub fn reply(self, done: Result<i32, Fail>) -> Reply {
         match done {
@@ -74,7 +80,8 @@ impl Run {
     }
 }
 
-// A path as `pathlib.Path` spells it: no `.` component, no doubled or trailing separator.
+// A path in the one spelling the bundles compare and print: no `.` component, no doubled or trailing separator, `.` for an empty
+// one.
 #[must_use]
 pub fn py_path(text: &str) -> PathBuf {
     let mut out = PathBuf::new();
@@ -89,7 +96,7 @@ pub fn py_path(text: &str) -> PathBuf {
     out
 }
 
-// `pathlib.Path(text).resolve()`: the real path, or the absolute one where it does not exist.
+// The real path of `text`, or the absolute one where it does not exist.
 #[must_use]
 pub fn resolve(text: &str) -> PathBuf {
     std::fs::canonicalize(text).unwrap_or_else(|_| {
@@ -102,7 +109,7 @@ pub fn resolve(text: &str) -> PathBuf {
     })
 }
 
-// `f"{n:,}"`.
+// `n` with a comma between its thousands.
 #[must_use]
 pub fn thousands(n: usize) -> String {
     let digits = n.to_string();
@@ -116,31 +123,30 @@ pub fn thousands(n: usize) -> String {
     out
 }
 
-// `str(path)`.
 #[must_use]
 pub fn shown(path: &Path) -> String {
     path.to_string_lossy().into_owned()
 }
 
-// `str(path.relative_to(root))`, or the path itself outside the root.
+// `path` as it stands under `root`, or the path itself where it is outside.
 #[must_use]
 pub fn relative(path: &Path, root: &Path) -> String {
     path.strip_prefix(root)
         .map_or_else(|_| shown(path), |p| shown(&py_path(&shown(p))))
 }
 
-// `sorted(paths)` as Python orders `Path`s: part by part, not as strings.
+// Sorted part by part, not as strings, so that a directory's files stand together whatever its neighbors are called.
 pub fn sort_paths(paths: &mut [PathBuf]) {
     paths.sort_by(|a, b| a.components().cmp(b.components()));
 }
 
-// `text.casefold()` for what the record's names hold: lowercase, and the German sharp s as `ss`.
+// `text` with its case folded, for what the record's names hold: lowercase, and the German sharp s as `ss`.
 #[must_use]
 pub fn casefold(text: &str) -> String {
     text.to_lowercase().replace('\u{df}', "ss")
 }
 
-// `re.sub(r"[^a-z0-9]+", "-", text).strip("-")`.
+// `text` with each run of anything but `a-z0-9` as one `-`, none at either end.
 #[must_use]
 pub fn dashed(text: &str) -> String {
     dash_runs(text, |c| c.is_ascii_lowercase() || c.is_ascii_digit())
@@ -164,17 +170,17 @@ pub fn dash_runs(text: &str, keep: fn(&char) -> bool) -> String {
     out
 }
 
-// `re.sub(r"[^a-z0-9]+", "-", text.casefold()).strip("-")`.
+// [`dashed`], whatever the case of `text`.
 #[must_use]
 pub fn slug(text: &str) -> String {
     dashed(&casefold(text))
 }
 
-// Python's `\s`: Unicode whitespace and the four separators `\x1c`-`\x1f` the `regex` crate's `\s` leaves out.
+// What Python's `\s` matches: Unicode whitespace and the four separators `\x1c`-`\x1f`, which the `regex` crate's `\s` leaves out.
 const PY_SPACE: &str =
     r"\t-\r\x1c-\x1f \x85\xa0\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}";
 
-// A pattern as Python's `re` reads it: `\s` and `\S` its whitespace, `\Z` the end of the text.
+// A pattern read as Python's `re` reads it: `\s` and `\S` by its whitespace, `\Z` as the end of the text.
 #[must_use]
 pub fn pyre(pattern: &str) -> fancy_regex::Regex {
     let mut out = String::with_capacity(pattern.len() + 32);
@@ -217,7 +223,7 @@ pub fn pyre(pattern: &str) -> fancy_regex::Regex {
     crate::record::units::re(&out)
 }
 
-// Every non-overlapping match of `pattern`'s group `g` (0: the whole match), as `re.findall` gives them.
+// Every match of `pattern`, none overlapping, by its group `g` (0 for the whole match); a group that took no part is empty.
 #[must_use]
 pub fn findall(pattern: &fancy_regex::Regex, text: &str, g: usize) -> Vec<String> {
     pattern
@@ -227,7 +233,7 @@ pub fn findall(pattern: &fancy_regex::Regex, text: &str, g: usize) -> Vec<String
         .collect()
 }
 
-// `re.split(pattern, text)` of a pattern with no group.
+// `text` cut at each match of `pattern`, the matches left out.
 #[must_use]
 pub fn split_on<'a>(pattern: &fancy_regex::Regex, text: &'a str) -> Vec<&'a str> {
     let (mut out, mut at) = (Vec::new(), 0);
@@ -245,7 +251,7 @@ pub fn hit(pattern: &fancy_regex::Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
 }
 
-// `datetime.date.today().isoformat()`: the local date, as `date(1)` reads the zone.
+// Today's date as `YYYY-MM-DD`, in the local zone: `date(1)` is asked because the standard library knows no time zone.
 #[must_use]
 pub fn today() -> String {
     let done = std::process::Command::new("date").arg("+%F").output();
@@ -253,30 +259,26 @@ pub fn today() -> String {
         .unwrap_or_default()
 }
 
-// `text.rstrip()`: Python's whitespace off the end.
+// `text` without the whitespace, as Python counts it, at its end.
 pub fn rstrip(text: &str) -> &str {
     text.trim_end_matches(l7r_base::py_text::is_space)
 }
 
-// The first `n` characters of `text` (`text[:n]`).
+// The first `n` characters of `text`, never cut inside one.
 #[must_use]
 pub fn head(text: &str, n: usize) -> &str {
     text.char_indices().nth(n).map_or(text, |(i, _)| &text[..i])
 }
 
-// A JSON value as Python's `str()` and `repr()` print what `json.loads` made of it: the guard's `pyjson` since feature 449 T119, where the
-// event-log reader the guard and the gate share names an edit's path by it (`ask:449-T83-scope`, one implementation).
+// A JSON value as Python's `str()` prints it. The one copy is in the guards' base crate, where the guards' event-log reader, which
+// names an edit's path by it, can reach it too; no guard can reach this crate.
 pub use l7r_base::pyjson::py_str;
 
-// A string as Python's `repr` prints it: the guard's `py_text::repr` since feature 449 T83, where the review ledger's lint names a
-// cell by its repr and the guard crate cannot reach the gate's (`ask:449-T83-scope`, one implementation).
+// A string as Python's `repr` prints it. The one copy is in the guards' base crate too, for the review ledger's lint, which names a
+// cell by it.
 pub use l7r_base::py_text::repr as py_repr;
 
-// `dest.parent.mkdir(parents=True, exist_ok=True); dest.write_text(text)`.
-//
-// # Errors
-//
-// Where what it reads, writes or runs fails: the error says which and why.
+// Writes `text` at `dest`, its directory made first.
 pub fn write(dest: &Path, text: &str) -> Result<(), Fail> {
     if let Some(parent) = dest.parent() {
         std::fs::create_dir_all(parent).map_err(fail)?;
@@ -284,11 +286,7 @@ pub fn write(dest: &Path, text: &str) -> Result<(), Fail> {
     std::fs::write(dest, text).map_err(|e| format!("{}: {e}", dest.display()))
 }
 
-// `shutil.copyfile(src, out / name)` after making its directory; the copy's name under `out`.
-//
-// # Errors
-//
-// Where what it reads, writes or runs fails: the error says which and why.
+// Copies `src` into `out` as `name`, or under its own name, the directory made first; gives the copy's path under `out`.
 pub fn copy(src: &Path, out: &Path, name: Option<&str>) -> Result<String, Fail> {
     let name = name.map_or_else(
         || {
@@ -305,16 +303,11 @@ pub fn copy(src: &Path, out: &Path, name: Option<&str>) -> Result<String, Fail> 
     Ok(relative(&dest, out))
 }
 
-// `shutil.rmtree(path)`.
-//
-// # Errors
-//
-// Where what it reads, writes or runs fails: the error says which and why.
 pub fn remove_tree(path: &Path) -> Result<(), Fail> {
     std::fs::remove_dir_all(path).map_err(|e| format!("{}: {e}", path.display()))
 }
 
-// The usage refusal argparse gives: exit 2, nothing on stdout (its own words are not bound, `ask:449-usage-text`).
+// The refusal of a wrong call: exit 2, nothing on stdout.
 #[must_use]
 pub fn usage(verb: &str, complaint: &str) -> Reply {
     Reply {

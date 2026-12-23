@@ -1,0 +1,2 @@
+# at 15663200ac
+git ls-files pool legacy-hand-authored-pool | grep -cE "\.(svg|png|jpg|html)$"    # 4

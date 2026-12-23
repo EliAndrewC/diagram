@@ -1,17 +1,14 @@
-// A conflicted `specs/*/tasks.md` keeps every open box's lines under it (feature 451 T300): the line FOLLOWING a box - its
-// `      research: rendering`, or a physical task's five boxes - stays with ITS box.
+// A conflicted `specs/*/tasks.md` keeps every open box's lines under it: the lines following a box - its `      research: rendering`,
+// or a physical task's five boxes - stay with that box.
 //
-// WHY: on 2026-11-26 the session resolved about fifteen stopped carries by hand, keeping both sides of each conflict block, and
-// seven open tasks lost their research line - git's own conflict block ended between a box and the line under it, the same words
-// under every box (restored by hand in 39801a6844). The carry's own merge of a tasks.md keeps theirs by block
-// (`super::both`); what this adds: after the merge, an open box left bare that either side holds with lines under it takes
-// them back, the clone's first ([`restored`]) - a box the clone already lost the line of, where the builder's tree still has it -
-// in the tasks.md it resolved and in one git merged cleanly, beside a conflict or in a pick with none (468 T05,
-// `super::clean_boxes`).
+// The same words stand under every box, so git's own conflict block can end between a box and the line under it, and keeping both sides
+// of the block then leaves the box bare. The carry's own merge of a tasks.md keeps theirs by block (`super::both`). What this adds:
+// after the merge, an open box left bare that either side holds with lines under it takes them back, the clone's first ([`restored`]).
+// That includes a box whose lines the clone had already lost, where the builder's tree still has them. It is asked of the tasks.md the
+// carry resolved and of one git merged cleanly, beside a conflict or in a pick with none (`super::clean_boxes`).
 //
-// Don't merge the sides with a box and its lines JOINED as one line: tried here (2026-11-26), it stopped three carries of that day
-// the line merge resolves (T251, T293 and T334's: "a hunk both sides changed"), a box's edit on one side then meeting an added
-// box on the other.
+// Don't merge the sides with a box and its lines joined as one line: that stops merges the line merge resolves, because an edit of a
+// box on one side then meets an added box on the other as a hunk both sides changed.
 
 // Does `line` continue the list line over it?
 fn under(line: &str) -> bool {

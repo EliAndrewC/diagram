@@ -1,0 +1,39 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "stands already. <!-- PROCESS: OVERLAP_SCAN_INDEXED_ONCE.scan_questioned -->"
+    }
+  ],
+  "named_by": [
+    "docs/guidance/engine/performance.md",
+    "docs/process/map-work-checklist.md",
+    "docs/process/performance-checklist.md",
+    "l7r/diagram/CLAUDE.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/OVERLAP_SCAN_INDEXED_ONCE/CLAUDE.md",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/OVERLAP_SCAN_INDEXED_ONCE/history.md",
+      "name": "specs/218-efficient-overlap-checks/request.md"
+    },
+    {
+      "file": "docs/process/OVERLAP_SCAN_INDEXED_ONCE/ident.json",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/OVERLAP_SCAN_INDEXED_ONCE/measurements/results/2026-12-23T18-22-17Z/commands.txt",
+      "name": "rust/phases/src"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "OVERLAP_SCAN_INDEXED_ONCE.scan_questioned"
+    }
+  ]
+}

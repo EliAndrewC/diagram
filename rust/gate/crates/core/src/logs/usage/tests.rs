@@ -1,4 +1,4 @@
-// The door's command lines: every form `usage_log.py` and `hm_escape.py reason-ok` took, and every refusal argparse made.
+// The door's command lines: every form `log usage`, `log goals` and `escape reason-ok` take, and every refusal.
 
 use std::path::Path;
 
@@ -177,7 +177,7 @@ fn the_reason_floor_reads_stdin_as_python_stripped_it() {
     assert_eq!(ok(b"abcde \xff\xfe"), 0);
     assert_eq!(ok(b"abcd \xff\xfe"), 1);
     assert_eq!(escape_cli(&[], &mut &b""[..]).code, 2);
-    // a stdin that cannot be read fails, as the Python's read raised
+    // a stdin that cannot be read fails
     let gone = escape_cli(&words(&["reason-ok"]), &mut Broken);
     assert_eq!((gone.code, gone.stdout.as_str()), (1, ""));
 }

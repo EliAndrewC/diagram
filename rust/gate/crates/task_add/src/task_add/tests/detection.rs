@@ -1,5 +1,6 @@
-// 477 T626: `make task-add DETECTION=1` tags the box `[detection]` (written first, never twice), and the filing is held by no filing
-// hold - not the pause's, not a run list's end, which it joins after its prioritized head - its time recorded for `make lane`.
+// `make task-add DETECTION=1` tags the box `[detection]` (written first, never twice). No filing hold holds it, neither the pause's
+// nor a run list's: it joins a run list at once, right after the names `make prioritize` put at its head. Its time is recorded for
+// `make lane`.
 
 use super::*;
 

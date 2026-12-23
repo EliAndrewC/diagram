@@ -1,14 +1,11 @@
-// THE BUILDER BRIEF'S MARKER (feature 451 T334; the GM, 2026-11-26: "is this also part of our checklist-based process for kicking
-// off and managing builders? Or do we not have such a checklist? ... I just want to make sure that we're putting the instructions in
-// the right place"). The standing part of a builder's brief is printed by `make builder-brief`
-// (`rust/gate/crates/task_brief/src/builder_brief.rs`), which sizes the brief and takes the pool tree, and its first line is this marker:
+// The marker of a builder's brief. `make builder-brief` (`rust/gate/crates/task_brief/src/builder_brief.rs`) sizes the brief, takes the
+// pool tree and prints the brief's standing part, whose first line is this marker:
 //
 // `BUILDER-BRIEF <feature> <task> KIND=<kind> JOBS=<n> TREE=<path>`
 //
-// The guard (`rust/guard/session/src/guards/builder_brief_hooks.rs`) reads it back from a builder's dispatch. One format, written and read
-// here, so the command and the guard cannot drift. WHY a line of its own: a brief that MENTIONS the marker in a sentence (this
-// task's own brief did) carries no block.
-// GUARD_EDIT_OK: feature 451 T334 - a new operation, the builder brief's marker, which the gate writes and the new guard reads
+// The guard (`rust/guard/session/src/guards/builder_brief_hooks.rs`) reads it back from a builder's dispatch. It is written and read here,
+// in one format, so that the command and the guard cannot drift apart. It has a line of its own because a brief may mention the marker in a
+// sentence, and such a brief carries no block.
 
 pub mod live;
 mod scratch;
@@ -22,25 +19,24 @@ use std::path::{Path, PathBuf};
 pub const MARKER: &str = "BUILDER-BRIEF";
 // The kinds of builder a brief is made for.
 pub const KINDS: [&str; 5] = ["fix", "measurement", "build-half", "closing-half", FIXUP];
-// The kind of a red batch's ONE fix-up builder (feature 461 T155; US4, FR-004 as amended 2026-11-28): briefed only for the lane's
-// `fixup` repair entry (`make builder-brief ... KIND=fixup REPAIR=r<n>`), its tree handed out at the batch as carried
-// (`refs/l7r/batch/<id>`), its hand-in one commit moved onto that ref. No line of a queue names it (`builder_queue::KINDS`).
+// The kind of the one builder that mends a red batch. It is briefed only for the lane's `fixup` repair entry (`make builder-brief ...
+// KIND=fixup REPAIR=r<n>`). Its tree is handed out at the batch as carried (`refs/l7r/batch/<id>`), and its hand-in is one commit moved
+// onto that ref. No line of a queue names this kind (`builder_queue::KINDS`).
 pub const FIXUP: &str = "fixup";
-// The most jobs one brief holds (`scripts/container/builder-brief.md`, SIZING: a GUESS knob set where the measured hand-off rate
-// steps up - 52% at four or more jobs against 16-22% at one to three, 97 builders, 2026-11-24/25).
+// The most jobs one brief holds (`scripts/container/builder-brief.md`, SIZING). GUESS: set where the measured rate of builders that hand
+// off unfinished steps up, 52% at four or more jobs against 16 to 22% at one to three.
 // PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first
 pub const JOBS_MAX: usize = 3;
-// The most THINGS one measurement brief measures. GUESS: 451 T315's "one job" measured seven crates and priced eight levers and
-// ended at 308k of context; no brief was ever sized by this count, so the bound is set under the smaller of the two and is a knob
-// to move on the first measurement builders it sizes (`docs/process/audits/builder-brief-command.md`).
+// The most things one measurement brief measures. GUESS: one job that measured seven crates and priced eight levers ran past the context
+// cap, so the bound is set under the smaller of the two; a knob to move on what the measurement builders it sizes show
+// (`docs/process/audits/builder-brief-command.md`).
 // PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first
 pub const MEASURES_MAX: usize = 6;
 
-// GUARD_EDIT_OK: feature 461 T200 - the brief's sizing of its own words, one rule the brief and the scheduling policy's ranking share
-// What the brief's sizing refuses in a command's own words (461 T200): its JOBS outside 1 to [`JOBS_MAX`], or a measurement with no
-// count of things measured or more than [`MEASURES_MAX`]. `make builder-brief` refuses by it, and the scheduling policy sets aside
-// a READY entry whose command it refuses, so the pick is never a brief the sizing turns away (461 T162 stood first for 2 h 07 min
-// on 2026-11-29 while its brief was refused, 22 briefs escaping it on `SCHED_OK`).
+// What the brief's sizing refuses in a command's own words: a JOBS outside 1 to [`JOBS_MAX`], or a measurement with no count of things
+// measured or more than [`MEASURES_MAX`]. `make builder-brief` refuses by it, and the scheduling policy sets aside a ready entry whose
+// command it refuses. Without that one rule the policy's first pick could be a task whose brief is always refused, and every other brief
+// would need `SCHED_OK` to pass it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Oversize {
     // JOBS=0, or past [`JOBS_MAX`].
@@ -66,13 +62,11 @@ impl Oversize {
     }
 }
 
-// GUARD_EDIT_OK: feature 470 T10 - comments only, the week's measured decision not to refuse a measurement of several jobs
-// The brief's sizing of `kind`, `jobs` and `measures` as given ([`Oversize`]); none where it is sized.
+// The brief's sizing of `kind`, `jobs` and `measures` as given ([`Oversize`]); none where the brief is within the bounds.
 //
-// Don't refuse a measurement of more than one job (470 T10, a week of 906 briefs from the command,
-// `docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-01/470-t10-brief-sizing-week/`): the week's one measurement of JOBS=2 (461
-// T259,T261) was a bundle of two measurements, no build, and a measurement with a build (451 T308's shape) came as `KIND=fix` (451 T355,
-// T367; none after 2026-11-27T03:30Z), which such a rule never sees.
+// Don't refuse a measurement of more than one job: in a week of briefs the one such was two measurements and no build, and a measurement
+// with a build came as `KIND=fix`, which such a rule never sees
+// (`docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-01/470-t10-brief-sizing-week/`).
 // PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first
 #[must_use]
 pub fn oversize(kind: &str, jobs: usize, measures: &str) -> Option<Oversize> {
@@ -89,10 +83,9 @@ pub fn oversize(kind: &str, jobs: usize, measures: &str) -> Option<Oversize> {
     }
 }
 
-// GUARD_EDIT_OK: feature 499 T17 - adding an operation, the brief's refusals only an edit of the task clears told from the rest
-// WHAT A REFUSAL NO TIME CLEARS SAYS (499 T17): the words of each `make builder-brief` refusal that stands until the task's line or
-// its queue line is edited - its size, a new mechanism briefed as one, its procedure's tag, kind or scope. Every other one (the
-// builder count, a live holder, a wait, a departure) can clear by itself. Its own test pins each to the brief's message.
+// The words of each `make builder-brief` refusal that stands until the task's line or its queue line is edited: its size, a new mechanism
+// briefed as one, its procedure's tag, kind or scope. Every other refusal (the builder count, a live holder, a wait, a departure) can clear
+// by itself. The brief's own tests (`rust/gate/crates/task_brief/src/builder_brief/tests.rs`) hold these words to its messages.
 pub const STANDING: [&str; 8] = [
     "JOBS is a count from",
     "a brief holds at most",
@@ -148,8 +141,8 @@ fn of_line(line: &str) -> Option<Marker> {
     })
 }
 
-// The make targets a Makefile defines: each `name:` that opens a line (moved here from the gate's `builder_brief` by 451 T313's
-// round 3, so the builders' queue chooses an unlisted task's KIND by this same test, in the gate and in the pool-idle guard).
+// The make targets a Makefile defines: each `name:` that opens a line. It is here so that the queue chooses an unlisted task's kind by the
+// same test in the gate and in the guard for an idle pool.
 #[must_use]
 pub fn targets(makefile: &str) -> BTreeSet<String> {
     let name = |c: char| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.');
@@ -161,11 +154,11 @@ pub fn targets(makefile: &str) -> BTreeSet<String> {
         .collect()
 }
 
-// What in a task's line names a NEW MECHANISM - a command or a guard, which is two builders from the start - or none. Kept simple:
-// one of four phrases (`a new command`, `a new guard`, `a guard refuses`, `a PreToolUse check`), or a `make <target>` whose target
-// has a hyphen and is no target of the Makefile yet. It MISSES a new command with no hyphen in its name (the hyphen is what tells a
-// target from "make sure"), a guard described in other words ("a hook that stops"), a background step measured before and after,
-// and a new verb of an existing target; it WRONGLY takes a line that names a target a sibling task has not landed yet.
+// What in a task's line names a new mechanism, a command or a guard, which is two builders from the start; none where nothing does. Kept
+// simple: one of four phrases (`a new command`, `a new guard`, `a guard refuses`, `a PreToolUse check`), or a `make <target>` whose target
+// has a hyphen and is no target of the Makefile yet. It misses a new command with no hyphen in its name (the hyphen is what tells a target
+// from "make sure"), a guard described in other words ("a hook that stops"), a background step measured before and after, and a new verb of
+// an existing target. It wrongly takes a line that names a target another task has not landed yet.
 // PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split
 #[must_use]
 pub fn mechanism(line: &str, known: &BTreeSet<String>) -> Option<String> {
@@ -186,8 +179,8 @@ pub fn mechanism(line: &str, known: &BTreeSet<String>) -> Option<String> {
         .map(|t| format!("`make {t}`, no target of the Makefile yet"))
 }
 
-// The make targets a task's line names, as [`mechanism`] reads them: each `make <target>` whose target has a hyphen (477 T155
-// asks them of `staging`'s Makefile, `builder_queue::policy::unpromoted::Staged`).
+// The make targets a task's line names, as [`mechanism`] reads them: each `make <target>` whose target has a hyphen.
+// `builder_queue::policy::unpromoted::Staged` asks them of `staging`'s Makefile.
 pub fn named_targets(line: &str) -> impl Iterator<Item = &str> {
     let name = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-';
     line.split("make ")
@@ -201,18 +194,15 @@ pub fn named_targets(line: &str) -> impl Iterator<Item = &str> {
         .filter(|t| t.contains('-'))
 }
 
-// GUARD_EDIT_OK: feature 461 T237 - an unlisted task's line read for a measurement, so the policy's pick names KIND=measurement
-// THE THINGS A TASK'S LINE MEASURES, where the line implies a measurement, or none (461 T237: 461 T162, `[perf] trace the builds
-// ...`, was offered `KIND=fix`, and the session's `KIND=measurement` with no `MEASURES=` was refused, 2026-11-29). A measurement is
-// a `[measure]` or `[measurement]` tag (477 T649), an opening verb - `measure`, `re-measure` or `trace`, the first word past the id's tags and parentheses - or
-// `first measure` / `measure first` anywhere. Kept simple, as [`mechanism`] is: a line citing a measurement (`measured by`) or
-// quoting one is none. The THINGS are the question words of the line (`which`, `whether`, `what`, `how`), at least one: a GUESS
-// the session recounts where it knows better (T162's three questions were briefed `MEASURES=4`).
+// How many things a task's line measures, where the line implies a measurement; none where it does not. It lets the scheduling policy offer
+// such a task as `KIND=measurement` with its `MEASURES=`, without which the brief is refused. A measurement is a `[measure]` or
+// `[measurement]` tag, an opening verb (`measure`, `re-measure` or `trace`, the first word past the id's tags and parentheses), or `first
+// measure` / `measure first` anywhere. Kept simple, as [`mechanism`] is: a line that cites a measurement (`measured by`) or quotes one is
+// none. The count is that of the question words in the line (`which`, `whether`, `what`, `how`), at least one: a GUESS that the session
+// corrects where it knows better.
 #[must_use]
 pub fn measurement(line: &str) -> Option<usize> {
-    // GUARD_EDIT_OK: feature 477 T539 - the walk past the tags shared with tick_only, the reading unchanged
     let (tags, rest) = past_tags(line)?;
-    // GUARD_EDIT_OK: feature 477 T649 - `[measurement]` read too, the scheduling policy's measurement class tag
     let tagged = tags.iter().any(|t| {
         t.eq_ignore_ascii_case("[measure]")
             || t.eq_ignore_ascii_case(l7r_base::names::MEASUREMENT_TAG)
@@ -235,15 +225,13 @@ pub fn measurement(line: &str) -> Option<usize> {
     Some(asks.max(1))
 }
 
-// GUARD_EDIT_OK: feature 477 T539 - adding an operation, a task's line read as a tick of other tasks (the session's)
 // PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging
-// Whether a task's line is a TICK OF OTHER TASKS (477 T539): its work is `make tick`, which a pool tree may not make (486 T03), so
-// the session makes it. Kept simple, as [`measurement`] is: a `[tick]` tag, the opening verb `tick` (the first word past the id's
-// tags and parentheses), or `owed ticks` anywhere - 486 T13's "the owed ticks of hand-ins made before T05". It MISSES a tick task
-// worded otherwise ("close 477 T421's box"), and a line naming `make tick` as the thing it changes is none.
+// Whether a task's line is a tick of other tasks: its work is `make tick`, which a pool tree may not run, so the session does it. Kept
+// simple, as [`measurement`] is: a `[tick]` tag, the opening verb `tick` (the first word past the id's tags and parentheses), or `owed
+// ticks` anywhere. It misses a tick task worded otherwise ("close T421's box"), and a line naming `make tick` as the thing it changes is
+// none.
 #[must_use]
 pub fn tick_only(line: &str) -> bool {
-    // GUARD_EDIT_OK: feature 477 T539 - adding an operation, the tick-only reading
     if line.to_lowercase().contains("owed ticks") {
         return true;
     }
@@ -300,8 +288,8 @@ const FLAG_ARGS: [&str; 13] = [
     "--new-file",
 ];
 
-// The first word after `make ` that is no flag nor a flag's argument: `-C <tree> task-unstart` is `task-unstart`, never `-`
-// (451 T431: T369's and T437's lines were refused as a new mechanism `make -`); '' where none is.
+// The first word after `make ` that is no flag nor a flag's argument: `-C <tree> task-unstart` gives `task-unstart`, not `-C`, which would
+// read as a new target. '' where none is.
 fn first_target(rest: &str) -> &str {
     let mut words = rest.split_whitespace();
     while let Some(w) = words.next() {
@@ -315,10 +303,9 @@ fn first_target(rest: &str) -> &str {
     ""
 }
 
-// THE BUILDER'S DEFINED AGENT (470 T103; the GM 2026-12-04: "I thought we were setting it for this specific reason, so we could
-// tightly control how much got loaded into each subagent"): `.claude/agents/builder.md`, which carries `omitClaudeMd: true` so a
-// builder no longer loads both CLAUDE.md files. A builder's dispatch names it (`subagent_type`), and the lane's headless builder
-// starts on it (`claude -p --agent builder`). Every guard that tells a builder from a defined check by its agent file asks
+// The builder's defined agent, `.claude/agents/builder.md`. It carries `omitClaudeMd: true`, so that what a builder loads at its launch is
+// chosen in that file and not taken from both `CLAUDE.md` files. A builder's dispatch names it (`subagent_type`), and the lane's headless
+// builder starts on it (`claude -p --agent builder`). Every guard that tells a builder from a defined check by its agent file asks
 // [`defined_check`], so this one file never turns a builder into a check.
 // PROCESS: BUILDER_BRIEF_FROM_TOOLING.builder_agent
 pub const AGENT: &str = "builder";
@@ -337,9 +324,9 @@ pub fn defined_check(tree: &Path, kind: &str) -> bool {
 // The first words of the block's STOP POINT line, which every kind's block holds (`rust/gate/crates/task_brief/src/builder_brief.rs`).
 pub const STOP: &str = "STOP POINT";
 
-// Whether `prompt` holds a line opening [`STOP`] - a builder's brief, as `context_cap_hooks/split.rs` knows a code builder and
-// `builder_brief_hooks` a brief written by hand (451 T353). Measured over the coordinating sessions' 977 dispatches of
-// 2026-11-20..27: 145 carried such a line, every one an ad-hoc builder's.
+// Whether `prompt` holds a line opening [`STOP`]. That marks a builder's brief: `context_cap_hooks/split.rs` knows a builder of code by it,
+// and `builder_brief_hooks` a brief written by hand. Measured over a week of the coordinating sessions' dispatches, every prompt with such
+// a line was a builder's.
 // PROCESS: BUILDER_BRIEF_FROM_TOOLING.builders_only
 #[must_use]
 pub fn stop_point(prompt: &str) -> bool {
@@ -356,7 +343,7 @@ pub fn parse(prompt: &str) -> Option<Marker> {
 mod tests {
     use super::*;
 
-    // 470 T103: the builder's own agent file makes no check of it; another agent file does, and no file none.
+    // The builder's own agent file makes no check of it; another agent file does, and no file is none.
     // Asserts BUILDER_BRIEF_FROM_TOOLING.builders_only.
     #[test]
     fn the_builder_agent_is_no_defined_check() {
@@ -371,7 +358,7 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
-    // 499 T73: a refusal an edit alone clears stands; one a wait clears does not.
+    // A refusal that only an edit clears stands; one that a wait clears does not.
     #[test]
     fn a_refusal_only_an_edit_clears_is_one_that_stands() {
         assert!(stands(
@@ -439,8 +426,6 @@ mod tests {
         }
     }
 
-    // GUARD_EDIT_OK: feature 461 T237 - an unlisted task's line read for a measurement, so the pick names KIND=measurement MEASURES=
-    // 461 T237: 461 T162's line opened `[perf] trace the builds` and was offered KIND=fix, 2026-11-29.
     #[test]
     fn a_task_s_line_implies_a_measurement_by_its_opening_verb_its_tag_or_measure_first() {
         for (line, things) in [
@@ -463,8 +448,7 @@ mod tests {
         }
     }
 
-    // 451 T431: a make FLAG is no target - T369's line (`make -C <tree> task-unstart`, read as `make -`) and T437's were refused as
-    // a new mechanism and passed only by `SIZING_OK`, 2026-11-27.
+    // A make flag is no target: a line that names `make -C <tree> task-unstart` names no new mechanism.
     // Asserts BUILDER_BRIEF_FROM_TOOLING.mechanism_split.
     #[test]
     fn a_make_flag_is_no_new_target() {
@@ -483,7 +467,7 @@ mod tests {
         }
     }
 
-    // 461 T200: the brief's sizing of its own words, each refusal's reason in one clause.
+    // The brief's sizing of its own words, each refusal's reason in one clause.
     // Asserts BUILDER_BRIEF_FROM_TOOLING.sized_first.
     #[test]
     fn a_brief_is_refused_by_its_jobs_or_a_measurement_by_its_count_of_things() {
@@ -500,7 +484,7 @@ mod tests {
         assert_eq!(said("measurement", 1, "7"), want(many));
     }
 
-    // 477 T539: a tick of other tasks by its tag, its opening verb or the words `owed ticks`.
+    // A tick of other tasks is known by its tag, its opening verb or the words `owed ticks`.
     #[test]
     fn a_tick_of_other_tasks_is_read_by_its_tag_its_verb_or_owed_ticks() {
         for tick in [

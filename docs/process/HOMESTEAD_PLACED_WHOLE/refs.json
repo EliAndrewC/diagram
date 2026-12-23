@@ -1,0 +1,48 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/approach-checklist.md",
+      "citation": "<!-- PROCESS: HOMESTEAD_PLACED_WHOLE.whole_asked -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/HOMESTEADS_PLACED_BEFORE_LANES/refs.json",
+    "docs/process/PLACEMENT_STAGE_ORDER/refs.json",
+    "docs/process/PLACEMENT_STAGE_ORDER/why.md",
+    "docs/process/approach-checklist.md",
+    "rust/parked/CLAUDE.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/HOMESTEAD_PLACED_WHOLE/CLAUDE.md",
+      "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/HOMESTEAD_PLACED_WHOLE/history.md",
+      "name": "rust/phases/src"
+    },
+    {
+      "file": "docs/process/HOMESTEAD_PLACED_WHOLE/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-09-12.md"
+    },
+    {
+      "file": "docs/process/HOMESTEAD_PLACED_WHOLE/history.md",
+      "name": "503 T43"
+    },
+    {
+      "file": "docs/process/HOMESTEAD_PLACED_WHOLE/ident.json",
+      "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/HOMESTEAD_PLACED_WHOLE/measurements/results/2026-12-23T17-31-51Z/commands.txt",
+      "name": "rust/phases/src"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/approach-checklist.md",
+      "rule": "HOMESTEAD_PLACED_WHOLE.whole_asked"
+    }
+  ]
+}

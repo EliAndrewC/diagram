@@ -132,6 +132,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T21 (the GM's words of 2026-12-22 11:33 PM ET: the status line showed four faults for hours and nothing said so)": {
+   "sha256": "4576d0eff8e2a482058ac21122ca73a33f8ef07a93d12f939e585b9028b21ad6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T21 Approach (checklist part A)": {
+   "sha256": "5c4f05b559b7d436e7b08df32a60342acf0a62331d22929389a4ecf3570b0bb5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1187,6 +1199,186 @@
      "why": "The task line says this work replaces it; removing it sooner would leave trees without the places unbounded."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T21 (the GM's words of 2026-12-22 11:33 PM ET: the status line showed four faults for hours and nothing said so)",
+    "### T21 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1-reads-the-line",
+     "summary": "The watchdog judges the status line's own fields at each check, in a new module, with its state kept across restarts; lane-wait and the stand-in ask the same findings",
+     "class": "within",
+     "why": "The GM: 'should it be checking our status line to check for this kind of thing?'"
+    },
+    {
+     "id": "D2-not-silenced",
+     "summary": "Neither a pool pause nor a recorded lane-hold silences any of the five faults",
+     "class": "within",
+     "why": "Widens what is said, never narrows it."
+    },
+    {
+     "id": "D3-fix-builders-out",
+     "summary": "Fault 1 leaves the line's fix builders out of the count judged; light builders are held to their own count",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the GM's own words of 2026-12-18 (repair builders not counting against the limit, 'I am glad that that is a thing'). The 14 he asked about is the line's builders figure, which is the one judged. The light builders are still judged, by their own count."
+    },
+    {
+     "id": "D4-empty-once",
+     "summary": "Fault 2 does not repeat an empty tree the orphan finding has already named",
+     "class": "within",
+     "why": "The session still hears of that tree once."
+    },
+    {
+     "id": "D5a-stage-bound",
+     "summary": "Fault 3 waits 10 minutes with no process alive before it is said (a GUESS knob)",
+     "class": "within",
+     "why": "The GM gave no bound, his case stood for hours, and a runner between two commands has no process for a moment."
+    },
+    {
+     "id": "D5b-validation-shown-while-off",
+     "summary": "Fault 3 is said only where no process of the stage is alive, so validation shown at work while it is switched off is not said when an agent, a repair builder or a command of that batch is alive",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM's third question compares the line with the setting: 'I thought we turned off validation, so why am I still seeing it show validation happening?', then 'this kind of thing'. The section says a batch shown under the hold 'would be the fault the GM met', and gives as cause that nothing compares the line with the settings, yet part A item 3 judges only whether a process lives. Validation really running while switched off is therefore never said. Nothing makes the comparison impossible and none of his words leave the case out. Item 9's test also names neither validation nor the empty trees, two of his three questions."
+    },
+    {
+     "id": "D6-queue-floor",
+     "summary": "Fault 4 compares the lowest sample of 6 hours (or since last said) with now, with a GUESS floor of 5 tasks",
+     "class": "within",
+     "why": "The third and the 6 hours are the session's figures, not the GM's; the growth of 2026-12-22, 50 to 143, is far past the floor."
+    },
+    {
+     "id": "D7-first-names-only",
+     "summary": "Fault 5 judges only the first open names of the priority list, as many as the recorded builder count, plus those handed in and not on develop",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "With about 100 names, those past the places cannot start, and saying each would bury the few that matter, which defeats the purpose. A task the GM named in words is judged wherever it stands, by its mark, so work put ahead of it does not hide it."
+    },
+    {
+     "id": "D8a-held-and-marked",
+     "summary": "A task held by make pool-hold is not said, with no exception written for one marked as named by the GM",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The request's complaint is that work he named went unworked and he was not told (RN-239: 'it will literally not even get worked'). A hold is an act of the tooling or the session, not his word, so a hold on a task he named is a way for it to go unworked in silence. The next sentences say a marked task is judged until it lands or is cleared, which contradicts the unqualified hold sentence; the plan must say which holds."
+    },
+    {
+     "id": "D8b-held-unmarked",
+     "summary": "A held task on the priority list without the GM's mark is not said",
+     "class": "within",
+     "why": "The GM's words are about the work he named, which carries the mark; an unmarked name is the session's own ordering."
+    },
+    {
+     "id": "D9-named-mark",
+     "summary": "make prioritize NAMED= records the task and the GM's words, moving nothing, until it lands or CLEAR=1",
+     "class": "within",
+     "why": "The mark of its own the task line asks for."
+    },
+    {
+     "id": "D10-what-is-a-move",
+     "summary": "A move is a take, a brief, a hand-in, a lane log line naming its commit, or a builder at work in its tree; landed is on develop",
+     "class": "within",
+     "why": "Each is work on the task itself."
+    }
+   ],
+   "tasks": [
+    "T21"
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T21 (the GM's words of 2026-12-22 11:33 PM ET: the status line showed four faults for hours and nothing said so)",
+    "### T21 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-reads-the-lines-own-fields",
+     "summary": "The watchdog judges the very fields the status line prints, each minute, in a new module; how long a fault has stood survives a restart",
+     "class": "within",
+     "why": "The GM asked whether the watchdog should be checking the status line; this checks the line itself."
+    },
+    {
+     "id": "D2-no-pause-or-hold-silences",
+     "summary": "Neither a pool pause nor make lane-hold silences any of the five; a finding wakes the session once it is idle a minute",
+     "class": "within",
+     "why": "Adds no carve-out; the idle wake is the watchdog's standing behavior."
+    },
+    {
+     "id": "D3-fix-builders-out",
+     "summary": "Fault 1 leaves the line's fix builders out of the count judged; light builders are held to their own count",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the GM's own words of 2026-12-18: he is glad repair builders do not count against the limit, and asked only that they show apart. Light builders are still judged, against their own count."
+    },
+    {
+     "id": "D4-empty-trees",
+     "summary": "Fault 2 judges every name of the line's empty after 10 minutes; one the orphan finding already named is not said twice",
+     "class": "within",
+     "why": "The bound is the task line's, and the fault is still said once."
+    },
+    {
+     "id": "D5a-what-counts-as-a-live-process",
+     "summary": "Fault 3 judges every step of promotion and validation, with the processes that count for each and a 10-minute GUESS wait",
+     "class": "within",
+     "why": "The task line gives no bound; the wait only covers the gap between two commands, against a fault that stood for hours."
+    },
+    {
+     "id": "D5b-validation-shown-while-off",
+     "summary": "Validation shown at work while off, by its switch or by make lane-hold, is a fault whatever process is alive, after the same wait",
+     "class": "within",
+     "why": "Round 1's finding is met: this is the GM's third question, judged as he put it, with no live process excusing it."
+    },
+    {
+     "id": "D6-queue-growth",
+     "summary": "Fault 4 compares the queue now with the lowest of the last 6 hours, or since it was last said, with a GUESS floor of 5 tasks",
+     "class": "within",
+     "why": "The third and the 6 hours are the task line's; the floor drops only growth of a few tasks, far from the 50 to 143 the GM met."
+    },
+    {
+     "id": "D7-first-names-only",
+     "summary": "Fault 5 judges only the first open names of the priority list, as many as the recorded builder count, plus those handed in and not on develop",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Names past the places cannot start, so a finding on each of about 100 would bury the real one and defeat the purpose; a task the GM named in words is judged anywhere by its mark."
+    },
+    {
+     "id": "D8a-held-and-marked",
+     "summary": "A held task that carries the GM's mark is judged while held, its finding naming the hold and its reason",
+     "class": "within",
+     "why": "Round 1's finding is met: the session's hold no longer hides a priority the GM named."
+    },
+    {
+     "id": "D8b-held-and-unmarked",
+     "summary": "A held task on the priority list without the mark is not said",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The list of about 100 names is largely the session's ordering, and a hold is a recorded stop with its reason; the GM's own named tasks are carried by the mark, which the hold does not silence, so the purpose stands."
+    },
+    {
+     "id": "D9-the-mark",
+     "summary": "make prioritize NAMED= records the task and the GM's words without moving it; judged until it lands or CLEAR=1 takes the mark off",
+     "class": "within",
+     "why": "It is the task line's mark of its own for one named in words, and covers tasks off the list."
+    },
+    {
+     "id": "D10-what-counts-as-a-move",
+     "summary": "A move is a pool-log line that takes, briefs or hands in the task, a lane-log line naming its commit, or a builder at work in its tree; landed is on develop",
+     "class": "within",
+     "why": "Each is work on the task itself; putting it at the front of the list is not counted as a move, which is the failure the GM described."
+    },
+    {
+     "id": "D11-done-test",
+     "summary": "One test on the 2026-12-22 line gives a finding for each of the five faults and none a second time",
+     "class": "within",
+     "why": "Now covers the empty trees and validation shown while off, which the earlier text left out; once a fault is the task line's."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1482,6 +1674,95 @@
      "summary": "the session's stopgap goes once the research trees hold this commit",
      "class": "within",
      "why": "The task line says this work replaces it; removing it sooner would leave trees without the places unbounded."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T21": {
+   "section_sha256": "94f4af17d1342f669014818717fe03be22a7d5b2481dce85057c475ec6e75c7d",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-reads-the-lines-own-fields",
+     "summary": "The watchdog judges the very fields the status line prints, each minute, in a new module; how long a fault has stood survives a restart",
+     "class": "within",
+     "why": "The GM asked whether the watchdog should be checking the status line; this checks the line itself."
+    },
+    {
+     "id": "D2-no-pause-or-hold-silences",
+     "summary": "Neither a pool pause nor make lane-hold silences any of the five; a finding wakes the session once it is idle a minute",
+     "class": "within",
+     "why": "Adds no carve-out; the idle wake is the watchdog's standing behavior."
+    },
+    {
+     "id": "D3-fix-builders-out",
+     "summary": "Fault 1 leaves the line's fix builders out of the count judged; light builders are held to their own count",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the GM's own words of 2026-12-18: he is glad repair builders do not count against the limit, and asked only that they show apart. Light builders are still judged, against their own count."
+    },
+    {
+     "id": "D4-empty-trees",
+     "summary": "Fault 2 judges every name of the line's empty after 10 minutes; one the orphan finding already named is not said twice",
+     "class": "within",
+     "why": "The bound is the task line's, and the fault is still said once."
+    },
+    {
+     "id": "D5a-what-counts-as-a-live-process",
+     "summary": "Fault 3 judges every step of promotion and validation, with the processes that count for each and a 10-minute GUESS wait",
+     "class": "within",
+     "why": "The task line gives no bound; the wait only covers the gap between two commands, against a fault that stood for hours."
+    },
+    {
+     "id": "D5b-validation-shown-while-off",
+     "summary": "Validation shown at work while off, by its switch or by make lane-hold, is a fault whatever process is alive, after the same wait",
+     "class": "within",
+     "why": "Round 1's finding is met: this is the GM's third question, judged as he put it, with no live process excusing it."
+    },
+    {
+     "id": "D6-queue-growth",
+     "summary": "Fault 4 compares the queue now with the lowest of the last 6 hours, or since it was last said, with a GUESS floor of 5 tasks",
+     "class": "within",
+     "why": "The third and the 6 hours are the task line's; the floor drops only growth of a few tasks, far from the 50 to 143 the GM met."
+    },
+    {
+     "id": "D7-first-names-only",
+     "summary": "Fault 5 judges only the first open names of the priority list, as many as the recorded builder count, plus those handed in and not on develop",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Names past the places cannot start, so a finding on each of about 100 would bury the real one and defeat the purpose; a task the GM named in words is judged anywhere by its mark."
+    },
+    {
+     "id": "D8a-held-and-marked",
+     "summary": "A held task that carries the GM's mark is judged while held, its finding naming the hold and its reason",
+     "class": "within",
+     "why": "Round 1's finding is met: the session's hold no longer hides a priority the GM named."
+    },
+    {
+     "id": "D8b-held-and-unmarked",
+     "summary": "A held task on the priority list without the mark is not said",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The list of about 100 names is largely the session's ordering, and a hold is a recorded stop with its reason; the GM's own named tasks are carried by the mark, which the hold does not silence, so the purpose stands."
+    },
+    {
+     "id": "D9-the-mark",
+     "summary": "make prioritize NAMED= records the task and the GM's words without moving it; judged until it lands or CLEAR=1 takes the mark off",
+     "class": "within",
+     "why": "It is the task line's mark of its own for one named in words, and covers tasks off the list."
+    },
+    {
+     "id": "D10-what-counts-as-a-move",
+     "summary": "A move is a pool-log line that takes, briefs or hands in the task, a lane-log line naming its commit, or a builder at work in its tree; landed is on develop",
+     "class": "within",
+     "why": "Each is work on the task itself; putting it at the front of the list is not counted as a move, which is the failure the GM described."
+    },
+    {
+     "id": "D11-done-test",
+     "summary": "One test on the 2026-12-22 line gives a finding for each of the five faults and none a second time",
+     "class": "within",
+     "why": "Now covers the empty trees and validation shown while off, which the earlier text left out; once a fault is the task line's."
     }
    ],
    "verdict": "CLEAR"

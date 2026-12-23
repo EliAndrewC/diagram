@@ -8,7 +8,7 @@ use super::{left, Job};
 #[test]
 fn each_job_is_named_as_its_line_says_it() {
     assert_eq!(Job::Test.what(&[]), "its test build");
-    // a fix-up's coverage build (468 T229), named on a hung build's line
+    // a fix-up's coverage build, named on a hung build's line
     assert_eq!(Job::Cover.what(&[]), "its coverage build");
     let words = [
         "clippy",
@@ -63,7 +63,7 @@ fn the_l7r_gate_build_is_named_among_what_is_left_and_goes_on_past_a_run_of_the_
             .map(|j| (PathBuf::from("rust/a/Cargo.toml"), *j))
             .collect()
     };
-    // 499 T56: the tree's own `l7r-gate`, named apart from the lint passes
+    // the tree's own `l7r-gate`, named apart from the lint passes
     assert_eq!(
         left(
             &queue(&[Job::Cover, Job::Tool, Job::Lint(&[])]),

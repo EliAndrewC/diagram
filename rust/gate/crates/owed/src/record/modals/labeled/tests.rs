@@ -1,5 +1,5 @@
-// A drawing page's new labeled item owes `modal-form` of each pop-up whose `Drawing:` names the page, triaged first; a referenced
-// item, an ATTESTED one, and a tag added to standing words owe nothing (feature 451 T226).
+// A drawing page's new labeled item owes `modal-form` of each pop-up whose `Drawing:` names the page, triaged first; a referenced item, an
+// ATTESTED one, and a tag added to standing words owe nothing.
 
 use super::{fingerprint, of_modal, LABELS};
 use crate::record::modals::{fingerprints, modals_now, owed};
@@ -22,8 +22,7 @@ fn form_rows(root: &std::path::Path, base: &str, uid: &str) -> Vec<(String, Stri
         .collect()
 }
 
-// P7's and P15's case: a block new on the drawing page carrying a GUESS (or UNRESEARCHED) item owes each reader's form check,
-// through the triage.
+// A block new on the drawing page that carries a GUESS or UNRESEARCHED item owes each reader's form check, through the triage.
 #[test]
 fn a_new_labeled_item_on_a_drawing_page_owes_its_readers_form_check_triaged_first() {
     let root = record("modals-labeled-new");

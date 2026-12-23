@@ -1,5 +1,4 @@
-// The decider over a real repository (`tests/hooks/test-spec-commit-hooks.sh`, replayed through the shim, is the verdict).
-// GUARD_EDIT_OK: 467 T32 - the spec-commit guard's tests
+// The decider over a repository; `tests/hooks/test-spec-commit-hooks.sh` proves the built guard.
 
 use std::path::Path;
 
@@ -10,7 +9,7 @@ use l7r_base::session::Session;
 use l7r_base::tool::ask;
 use l7r_hooks::protocol::{Answer, Event};
 
-// The repository is held in memory (491 T58): no process is started, and the guard's own questions are answered from it.
+// The repository is held in memory: no process is started, and the guard's own questions are answered from it.
 fn git(dir: &str, args: &[&str]) {
     assert!(l7r_base::testkit::git::run(dir, args).ok(), "git {args:?}");
 }
@@ -104,7 +103,7 @@ fn a_staged_code_file_is_refused_and_the_cycle_s_ledger_goes_by_its_tool() {
     let cmd = format!("cd {at} && git commit -m \"467 T32: the task line aligned\"");
     let got = run_as("spec-cycle", &cmd, at);
     assert!(refused(&got, "  rust/a.rs"), "{got:?}");
-    // 467 T42: a git commit of the ledger takes another cycle's uncommitted rows too, so the cycle's rows go by ledger-owed's COMMIT=
+    // a git commit of the ledger takes another cycle's uncommitted rows too, so the cycle's rows go by ledger-owed's COMMIT=
     let month = refused(&got, "  docs/records/review-ledger/2026-12.md");
     assert!(month, "{got:?}");
     let by_tool = refused(&got, "COMMIT=\"467 <task>: its ledger rows\"");
@@ -263,9 +262,9 @@ fn the_parts_read_as_git_spells_them() {
     assert_eq!(GUARD.name, "spec-commit-hooks");
 }
 
-// The readers' remaining branches (lane-74's fix-up r118: no test reached them): a piece shlex cannot split, a `git` with no
-// subcommand, an option before `-m` and a `--` before it, a pathspec after `--`, a directory named outside any repository, the
-// guard's entry, a held agent's command that commits nothing, and a refusal past ten paths with no message given.
+// The readers' remaining branches: a piece shlex cannot split, a `git` with no subcommand, an option before `-m` and a `--`
+// before it, a pathspec after `--`, a directory named outside any repository, the guard's entry, a held agent's command that
+// commits nothing, and a refusal past ten paths with no message given.
 #[test]
 fn the_readers_remaining_branches() {
     assert!(commits("echo 'unclosed", "/w").is_empty());
@@ -282,7 +281,7 @@ fn the_readers_remaining_branches() {
         ["a", "-b"]
     );
     assert_eq!(super::dir_named("/nonexistent-r118", "999"), "specs/999-*/");
-    // a feature named where it stands, and a path read by its feature, in the new layout (498 T05)
+    // a feature named where it stands, and a path read by its feature, in the new layout
     let d = l7r_base::tempdir::TempDir::new("spec-commit-moved");
     std::fs::create_dir_all(d.join("specs/open/features/999-x")).unwrap();
     let at = d.to_string_lossy().into_owned();
@@ -314,8 +313,7 @@ fn british(stem: &str) -> String {
     format!("{stem}{}r", "ou")
 }
 
-// 477 T512: 488's pass copies were committed by a spec cycle with British spellings in its own prose (three, in pass notes), and
-// `make quick` failed lane-467 on them.
+// A pass note copied into a spec holds a British spelling in its own prose, which `make quick` would refuse for the whole batch.
 // Asserts HOUSE_STYLE_CORRECTED.spec_commit_read.
 #[test]
 fn a_spec_agent_commit_of_a_british_spelling_outside_a_quotation_is_refused() {
@@ -359,8 +357,8 @@ fn a_spec_agent_commit_of_a_british_spelling_outside_a_quotation_is_refused() {
     ));
 }
 
-// 489 T04 (plan D5): the task map `specs/task-map.tsv` lies under no feature's directory - it names no commit's feature and is a
-// spec agent's stray, never its own feature's path (the move tool, not a spec agent, writes it).
+// The task map `specs/task-map.tsv` lies under no feature's directory: it names no commit's feature and is a spec agent's stray,
+// never its own feature's path, since the move tool writes it and no spec agent does.
 // Asserts WHO_MAY_WRITE_WHERE.spec_commits_own_feature.
 #[test]
 fn the_task_map_file_is_no_feature_s_path() {

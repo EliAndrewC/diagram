@@ -86,6 +86,9 @@ fn below_the_share_free_a_prompt_starts_one_eviction_an_hour_and_says_once_what_
         input: json!({"session_id": "sid"}),
     };
     c.space = Some((1000, 900));
+    // the dead builds' sweep, started a moment ago, starts no process that outlives this test
+    let swept = File::create(c.state.join("dead-stamp")).unwrap();
+    swept.set_modified(now).unwrap();
     let said = judge(&e, &c, now);
     let shown = format!("{said:?}");
     assert!(said.len() == 1 && matches!(said[0], Answer::Notice(_)));

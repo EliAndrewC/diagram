@@ -1,0 +1,2 @@
+- The hamlet stages' words for a repair, each to be opened, counted by the search in a run's commands.txt.
+- The bound: a line may say that nothing is repaired. The figure is a list to read, not a count of faults.

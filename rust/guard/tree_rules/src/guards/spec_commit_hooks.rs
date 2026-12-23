@@ -1,21 +1,26 @@
 // PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature
 // PROCESS: WHO_MAY_WRITE_WHERE.ledger_by_tool
 //
-// `spec-commit-hooks` (467 T32): A SPEC AGENT'S COMMIT CARRIES ONLY ITS OWN FEATURE'S FILES. `spec-amend` and `spec-cycle` commit in
-// the coordinating clone, and on 2026-12-01 several cycles ran there side by side (346, 358, 463 and 467-474): a plain `git commit`
-// takes everything staged, so one cycle's commit could sweep in the files another had just staged (0 of 85 spec-agent commits had
-// yet, 470 T04's count). So a `git commit` run by either agent (its payload's `agent_type`) is judged by what it would carry, asked
-// of git: the staged paths (and the tracked changes under `-a`), or, given a pathspec, the changed paths it names (and the staged
-// ones too under `-i`). Each must lie under `specs/<feature>-*/`, the feature the commit's message opens with (`<feature>:` or
-// `<feature> <task>:`, the two agents' subjects), or, where no message is given, the one feature the carried paths name. Neither
-// commits the review ledger (`docs/records/review-ledger/`, 484 T04) by git (467 T42): two cycles side by side append rows to the one working-tree ledger, and a pathspec
-// commit of it takes the other's uncommitted rows too, so `spec-cycle`'s rows are committed by `make ledger-owed ... COMMIT=`, its
-// own rows alone, which the refusal names. A path outside is refused, naming the commit limited to the agent's own paths (git leaves
-// the rest staged, so the other cycle's commit still carries them) and the command that unstages a path staged by mistake. Every
-// other session's and agent's commit passes, as does `SPEC_COMMIT_OK="<reason>"` in the command (recorded). The other side, the
-// main session's broad `git add` or commit taking an agent's uncommitted edit, is `swept.rs` (477 T33). A commit of its own paths is
-// read for the house style `make quick` holds, a British spelling outside a quotation refused (`style.rs`, 477 T512).
-// GUARD_EDIT_OK: 467 T32 - adding a guard, the spec agents' own-paths commit
+// `spec-commit-hooks`: a spec agent's commit carries only its own feature's files. `spec-amend` and `spec-cycle` commit in the
+// coordinator's tree, where several cycles may run side by side, and a plain `git commit` takes everything staged, so one cycle's
+// commit could sweep in the files another had just staged.
+//
+// A `git commit` run by either agent (its payload's `agent_type`) is judged by what it would carry, asked of git: the staged
+// paths (and the tracked changes under `-a`), or, given a pathspec, the changed paths it names (and the staged ones too under
+// `-i`). Each must lie under the directory of the feature the commit's message opens with (`<feature>:` or `<feature> <task>:`,
+// the two agents' subjects), or, where the message names none, of the one feature the carried paths name. A path outside is
+// refused, naming the commit limited to the agent's own paths (git leaves the rest staged, so the other cycle's commit still
+// carries them) and the command that unstages a path staged by mistake. Every other session's and agent's commit passes, as does
+// `SPEC_COMMIT_OK="<reason>"` in the command, which is recorded.
+//
+// Neither agent commits the review ledger (`docs/records/review-ledger/`) by git: two cycles side by side append rows to the one
+// working-tree ledger, and a pathspec commit of it takes the other's uncommitted rows too. `spec-cycle`'s rows are committed by
+// `make ledger-owed ... COMMIT=`, its own rows alone, which the refusal names; it gives the git commands, with the escape, for
+// rows already written.
+//
+// The other side, the main session's broad `git add` or commit taking an agent's uncommitted edit, is `swept.rs`. A commit of the
+// agent's own paths is read for the house style `make quick` holds, and a British spelling outside a quotation is refused
+// (`style.rs`).
 
 use std::path::Path;
 
@@ -31,17 +36,18 @@ use l7r_hooks::protocol::{Answer, Event, Guard};
 // The guard.
 pub const GUARD: Guard = Guard {
     name: "spec-commit-hooks",
-    // 477 T54: a Bash call's end settles the records it made (`swept::settle`)
+    // a Bash call's end settles the records it made (`swept::settle`)
     events: &["PreToolUse", "PostToolUse", "PostToolUseFailure"],
     matcher: "Bash|Edit|Write|NotebookEdit",
     decide,
 };
 
 const TOKEN: &str = "SPEC_COMMIT_OK";
-// The agents held, and the paths outside their feature's directory each may commit: none (`.claude/agents/spec-cycle.md` step 5: the
-// task line in `tasks.md` is the feature's own; the review ledger's rows go by `make ledger-owed ... COMMIT=`, 467 T42).
+// The agents held, and the paths outside their feature's directory that each may commit: none. The task line in `tasks.md` is the
+// feature's own, and the review ledger's rows go by `make ledger-owed ... COMMIT=`.
 const HELD: [(&str, &[&str]); 2] = [("spec-amend", &[]), ("spec-cycle", &[])];
-// The review ledger's folder (484 T04), whose rows a `spec-cycle` commits by `make ledger-owed`, never by git (467 T42).
+// The review ledger's folder, whose rows a `spec-cycle` commits by `make ledger-owed`; by git only with the escape, for rows
+// already written.
 const LEDGER: &str = l7r_records::ledger::folder::DIR;
 // One `git commit` of the command: the directory git runs in, its message (if given inline) and its arguments after `commit`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -60,7 +66,7 @@ pub(crate) fn commits(cmd: &str, base: &str) -> Vec<Commit> {
     calls(cmd, base, "commit")
 }
 
-// Every `git <wanted>` the command runs, as [`commits`] reads a commit (477 T33: `swept` reads `git add` the same way).
+// Every `git <wanted>` the command runs, as [`commits`] reads a commit; `swept` reads `git add` the same way.
 pub(crate) fn calls(cmd: &str, base: &str, wanted: &str) -> Vec<Commit> {
     let mut here = base.to_owned();
     let mut out = Vec::new();
@@ -321,8 +327,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         swept::settle(event, &base);
         return Vec::new();
     }
-    // 477 T33: a writer agent's edit recorded, the main session's broad add or commit judged against the records; 477 T38: the
-    // records spent first, a discarded edit's among them
+    // spent records go first, a discarded edit's among them; then a writer agent's edit is recorded, and the main session's broad
+    // add or commit is judged against the records
     swept::spend_at(&base);
     swept::record(event, &base);
     let swept = swept::judge(event, session, &base);
@@ -367,7 +373,7 @@ pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer>
         let feature = feature_for(&c, &paths);
         let bad = strays(&paths, feature.as_deref(), extra);
         if bad.is_empty() {
-            // 477 T512: its own paths, read for the house style `make quick` holds
+            // its own paths, read for the house style `make quick` holds
             let hits = style::hits(&c, &paths);
             if hits.is_empty() {
                 continue;

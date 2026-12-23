@@ -5,6 +5,10 @@
 // module for the path; the gate scripts under `scripts/gates/` that record a bypass spell it themselves, so a change here is made there
 // too. No record is committed in this repository.
 //
+// PROCESS: LOG_ENTRY_IN_ITS_OWN_FILE.one_file_an_entry
+// PROCESS: LOG_ENTRY_IN_ITS_OWN_FILE.month_folders
+// PROCESS: LOG_ENTRY_IN_ITS_OWN_FILE.one_store
+// PROCESS: LOG_ENTRY_IN_ITS_OWN_FILE.never_edited
 // One file a record, never one shared file: several sessions append at once, and lines added at the same place of one file conflict at
 // every merge, where new files never do. The bypasses and the gate runs stand in a folder a month (`<YYYY-MM>/`), because they come to
 // about a thousand files a week with no end; their readers search the folders within, so a record of theirs that stands in no month
@@ -64,6 +68,7 @@ mod tests {
     use super::{log_dir, store, BYPASS, COHORT, IDLE, LOGS, PERF, RUN, RUST_GATE, STORE};
 
     // The checkout, its `.git` a directory, keeps the store there.
+    // Asserts LOG_ENTRY_IN_ITS_OWN_FILE.one_store.
     #[test]
     fn the_checkout_keeps_its_store_in_its_git_directory() {
         let d = l7r_base::tempdir::TempDir::new("records-checkout");
@@ -78,6 +83,7 @@ mod tests {
 
     // Every tree - the coordinator's, the lane's, a builder's, each `<checkout>/.worktrees/<role>` with a `.git` file - writes the main
     // checkout's one store; a directory with no `.git` of its own is never resolved upward.
+    // Asserts LOG_ENTRY_IN_ITS_OWN_FILE.one_store.
     #[test]
     fn every_tree_of_the_new_layout_writes_the_checkout_s_store() {
         let d = l7r_base::tempdir::TempDir::new("records-layout");

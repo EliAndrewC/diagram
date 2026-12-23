@@ -1,6 +1,5 @@
-// Feature 451 T07 (FR-004, plan D6): an agent's cost and task in the log - `task` on its Agent dispatch line from the description, else
-// the prompt's first line; `tok` (`in`, `cached`, `created`, `out`, each `message.id` once), `adv` (the same four of its advisor calls'
-// own iterations, 451 T69), `ctx` (its last call's context) and `task` (its meta file's description) on each `SubagentStop` line.
+// An agent's cost and task in the log: `tok`, `adv`, `ctx` and `task` on its `SubagentStop` line, and `task` on the line of the
+// Agent call that dispatched it.
 
 use std::path::Path;
 
@@ -23,9 +22,8 @@ fn reply(id: &str, input: u64, read: u64, write: u64, out: u64, text: &str) -> S
     row.to_string()
 }
 
-// Model call `id` carrying an advisor call, its usage as Claude Code wrote one (451 T69: `agent-a0234478442863bca.jsonl`'s
-// `msg_011ChAbHEgmj2kXEyQ9QXkyb`, 2026-11-18): `iterations` the builder's own call, the advisor's (its `model` named), and the
-// builder's own again, the top level the builder's two summed and the advisor's in neither.
+// Model call `id` with an advisor call in it, its usage in the form Claude Code writes: `iterations` holds the agent's own call,
+// the advisor's (its `model` named) and the agent's own again; the top level sums the agent's two and leaves the advisor's out.
 fn advised(id: &str) -> String {
     json!({"type": "assistant", "message": {"id": id, "role": "assistant", "model": "claude-opus-5-5", "usage": {
         "input_tokens": 4, "cache_creation_input_tokens": 10940, "cache_read_input_tokens": 50695, "output_tokens": 1852,
@@ -47,15 +45,15 @@ fn write_transcript(d: &Path, aid: &str, rows: &[String]) -> String {
     p.to_string_lossy().into_owned()
 }
 
-// A stop naming no reply (`last_assistant_message`), so it waits for none: the reply's own tests name one.
+// A stop that names no reply (`last_assistant_message`), so that it waits for none.
 fn stop(cwd: &str, session: &str, aid: &str) -> Value {
     json!({"hook_event_name": "SubagentStop", "cwd": cwd, "transcript_path": session, "agent_id": aid,
         "agent_type": "general-purpose"})
 }
 
-// A stop waits for its agent's reply to reach the transcript (451 T59): Claude Code writes a transcript's rows on a timer, so the
-// reply's row is often not yet on disk when `SubagentStop` fires, and lands while the hook runs. Here it lands 60 ms in, the probe's
-// middle (5.8-89.2 ms).
+// A stop waits for its agent's reply to reach the transcript. Claude Code writes a transcript's rows on a timer, so the reply is
+// often not on disk yet when `SubagentStop` fires and lands while the hook runs. Here it lands 60 ms in, a delay of the size seen
+// in real stops.
 #[test]
 fn a_stop_waits_for_its_agents_reply_to_reach_the_transcript() {
     use std::io::Write as _;
@@ -84,9 +82,9 @@ fn a_stop_waits_for_its_agents_reply_to_reach_the_transcript() {
     assert_eq!(row["ctx"], json!(1602));
 }
 
-// The wait's edges (451 T59): a reply already on disk is not waited for, nor one that ends a longer last message (several blocks'
-// text joined); a reply before the last `user` row answers an earlier prompt, so it is waited for, and a reply that never lands is
-// waited for no longer than the bound, writing what is on disk. A tool's result longer than the reader's chunk is one row.
+// The wait's edges. A reply already on disk is not waited for, nor is one that ends a longer last message (several blocks' text
+// joined). A reply before the last `user` row answers an earlier prompt, so the wait goes on, and it ends at its limit with what is
+// on disk counted. A tool's result longer than the reader's chunk is one row.
 #[test]
 fn a_stop_waits_only_for_a_reply_not_yet_on_disk() {
     use super::super::fields::agent_cost_within;
@@ -169,7 +167,7 @@ fn a_stop_carries_its_agents_tokens_context_and_task() {
     );
     assert_eq!(row["ctx"], json!(1602));
     assert_eq!(row["task"], json!("T202"));
-    // no advisor call: its figure is written, zero - counted, not unknown (451 T69)
+    // no advisor call: its figure is written as zero, which says that it was counted
     assert_eq!(
         row["adv"],
         json!({"in": 0, "cached": 0, "created": 0, "out": 0})
@@ -179,10 +177,9 @@ fn a_stop_carries_its_agents_tokens_context_and_task() {
     assert_eq!(row["tok"]["out"], json!(47));
 }
 
-// An advisor call's own iteration is booked beside the builder's (451 T69): `tok` stays the top level, the builder's own two
-// iterations of each call, and `adv` sums the `advisor_message` iterations, each `message.id` once - a streamed call's three rows,
-// each carrying the same iterations, counted once - where the top level holds none of them. A row merely quoting the type (a reply's
-// text) holds no advisor call, nor does a `user` row carrying a child's usage.
+// An advisor call's tokens are booked beside the agent's own: `tok` holds the top level of each call, and `adv` the sum of its
+// `advisor_message` iterations. The three rows of one streamed call each carry the same iterations, which count once. A row that
+// only quotes the type in a reply's text holds no advisor call, nor does a `user` row that carries another agent's usage.
 #[test]
 fn an_advisor_calls_own_iteration_is_booked_beside_the_builders() {
     let d = clone("cost-advisor");
@@ -214,12 +211,12 @@ fn an_advisor_calls_own_iteration_is_booked_beside_the_builders() {
         row["adv"],
         json!({"in": 64_790, "cached": 0, "created": 0, "out": 14_060})
     );
-    // the context is the builder's own last iteration (T68's reader, unchanged)
+    // the context is that of the agent's own last iteration
     assert_eq!(row["ctx"], json!(32_085));
 }
 
-// A builder with no meta file still has its cost; a stop whose transcript is missing or holds no call writes neither field; a
-// `SubagentStart` and a main-session `Stop` carry none.
+// A builder with no meta file still has its cost. A stop whose transcript is missing or holds no call writes none of `tok`, `adv`
+// and `ctx`, nor does a `SubagentStart` or a main session's `Stop`.
 #[test]
 fn a_stop_with_no_meta_or_no_transcript() {
     let d = clone("cost-none");
@@ -252,7 +249,8 @@ fn a_stop_with_no_meta_or_no_transcript() {
     assert!(row.get("tok").is_none(), "{row}");
 }
 
-// The dispatch's task: its description's `T<n>`, else its prompt's first line's - never a later line's, which quotes other tasks.
+// The dispatch's task: the `T<n>` of its description, else of its prompt's first line, never of a later line, which may name other
+// tasks.
 #[test]
 fn a_dispatch_carries_its_briefs_task() {
     let d = clone("dispatch");

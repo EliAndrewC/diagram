@@ -1,13 +1,11 @@
-// THE CEILING ONLY PAST A HUNG HOLDER (477 T628's plan review, round 2): the ceiling let a call that had waited
-// `L7R_BUILD_SLOT_CEILING` run without a slot whoever held them. Once every slot-taking cargo runs at its slot's -j (`jobs.rs`),
-// so 9 rustc at once machine-wide, that escape fired exactly when the pool was full: each call past it added its -j on top. At -j
-// 3 a cold build takes 2.2-2.4 times as long as at -j 22 (`docs/records/measurements/2026-12-16/477-t628-jobs/results.md`), so live
-// holders past 900 s grow likelier. So past the ceiling a call keeps waiting while any slot it waits on is held by a LIVE compile
-// of another process: the holder's signature names its pid (`(pid <n>`, as `slot.rs`'s `around_of`, the pre-warm's and
-// `build-slot.sh`'s write it), and a cargo, rustc or clippy-driver runs in that pid's process tree. It runs without a slot only
-// where no holder is: every holder gone, unnamed, or with no compiler of its own running - a hung holder, which would otherwise
-// hold every later compile on the machine with it (the ceiling's reason, `slot.rs`). A holder in the waiter's own process is never
-// waited on past the ceiling: it is the waiter's own run (a workspace build's `take_every`), and the test threads of one binary.
+// THE CEILING ONLY PAST A HUNG HOLDER. A ceiling that let every call run without a slot once it had waited `L7R_BUILD_SLOT_CEILING`
+// would open exactly when the slots were full, each such call adding a cargo call past their count (and, with no token pool, its
+// whole compile). So past the ceiling a call keeps waiting while any slot it waits on is held by a LIVE compile of another process:
+// the holder's signature names its pid (`(pid <n>`, as `slot.rs`'s `around_of`, the pre-warm's and `build-slot.sh`'s write it), and
+// a cargo, rustc or clippy-driver runs in that pid's process tree. It runs without a slot only where no holder is: every holder
+// gone, unnamed, or with no compiler of its own running
+// - a hung holder, which would otherwise hold every later compile on the machine with it. A holder in the waiter's own process is
+// never waited on past the ceiling: it is the waiter's own run, or another test thread of its binary.
 
 use std::path::Path;
 

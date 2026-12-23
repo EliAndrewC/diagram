@@ -1,38 +1,34 @@
-// THE LANE'S LINT FIX (feature 468 T73): `l7r-gate rust lint --fix --crate DIR...`, `make lint-fix CRATE=<dir>`. The lane runs it in
-// a red develop-to-main batch's own tree, a crate a call, before it asks a fix-up builder for that batch's lint or format reds
-// (the lane crate's `lane_batch/src/run/fixup/head.rs`), and commits what it changed as that builder's head start. WHY: every batch from
-// lane-84 to lane-93 went red on lint at attempt 1, each costing a fix-up builder 30 to 75 minutes, and the GM ruled that builders
-// do not lint (specs/462-efficiency-backlog/request.md lines 93 and 108) - so the mechanical part of the fix lives in the lane.
+// `l7r-gate rust lint --fix --crate DIR...`, behind `make lint-fix CRATE=<dir>`. The lane runs it on a red batch, a crate a call,
+// before it asks a fix-up builder for that batch's lint or format reds, and commits what it changed as that builder's head start
+// (`rust/gate/crates/lane_batch/src/run/fixup/head.rs`). WHY: builders do not lint while they work, so a batch is often red on lint at
+// its first attempt, and many of those lints have a fix a machine can apply.
 //
-// Each crate in turn: every pass the lint runs ([`super::passes`]) with clippy's `--fix` (the machine-applicable suggestions only -
-// clippy's own rule), then the format `make format` writes (`assertline::format_crate`), then THE STRICT LINT, the gate's own
-// passes under `-D warnings` ([`super::linted`], 468 T93). A step that fails ends that crate's fix (its later steps not run), the
-// reply red and naming it, and the next crate is fixed all the same - but a failure that broke the crate's build first puts its
-// files back as the call found them (468 T238, [`failed`]). No `-D warnings` in the fix passes: under it a lint is an
-// error, and cargo's fix backs out a file whose fixed build still errs - so their exit 0 says nothing of what clippy left, and the
-// strict lint after the format is what does: a call's exit 0 says its crates now lint clean and are formatted, which the lane's
-// head start reads to take its commit as the batch's fix-up with no builder (the lane crate's `fixup/head.rs`). Every call takes
-// the small lane, as a lint pass does (461 T258; one crate alone measured 0.08-0.66 GiB, `docs/records/measurements/2026-11-27/lint-memory/`).
+// Each crate in turn: every pass the lint runs ([`super::passes`]) with clippy's `--fix` (the machine-applicable suggestions only, by
+// clippy's own rule), then the format `make format` writes (`assertline::format_crate`), then THE STRICT LINT, the gate's own passes
+// under `-D warnings` ([`super::linted`]). A step that fails ends that crate's fix, its later steps not run, and the reply is red and
+// names it; the next crate is fixed all the same. A failure that broke the crate's build first puts its files back as the call found
+// them ([`failed`]).
 //
-// EACH CRATE'S VERDICT ON A PHASE LINE (468 T269): once a crate's verdict is known the call writes one `Phase` line, step
-// [`STEP`], its span the crate's whole turn, its code the crate's and its `verdict` `clean`, `red` or `kept` (468 T262's skip of a
-// crate whose strict lint stands green, [`verdict`]). `measure fixup-builders` reads it to tell a crate clean inside a red lint-only
-// run, and to see a skipped crate at all. WHY: until then it saw only the run's own ending or a `lints clean` line the builder happened
-// to show - r273's land at its run 2 (1.7 min) read `first` where 468 T252 read it clean from the log the builder later removed
-// (`docs/records/measurements/2026-12-06/468-t266-fixup-lint-unchanged/results.md`). The readers book the step to no category: its seconds
-// are its `lint` and `format` lines' already.
+// THE FIX PASSES DENY NO WARNING: under `-D warnings` a lint is an error, and cargo's fix backs out a file whose fixed build still
+// errs. So their exit 0 says nothing of what clippy left, and the strict lint after the format is what does. A call's exit 0 therefore
+// says that its crates lint clean and are formatted, which lets the lane take its commit as the whole fix-up, with no builder. A
+// crate's own passes take the small lane, as any lint pass does (`lint.rs` has the memory it was measured at); a family's joined passes
+// run under one wide slot (`joined.rs`).
 //
-// A CRATE WHOSE LINT STANDS GREEN IS NOT FIXED AGAIN (468 T262): its plain lint's kept key (`kept.rs`, `Verdict`) - the key
-// `make crate-checks`' lint step asks - among its last greens says nothing it reads moved since a clean lint, so it has nothing to
-// fix, and the call says so and runs no pass of it, only its format - and where that format moved its files, its strict lint again
-// ([`standing`], 468 T274), `clean` where it passes and `red` where not. A crate the call leaves clean keeps its key, read after its fixes and format,
-// so the next call and the next plain lint stand on it. WHY: lane-224's fix-up r273 (2026-12-06, 81.6 min) spent 14.4 min of its
-// 5 `make lint-fix` runs and its crate-checks' lint re-linting crates unchanged since their last clean lint
-// (`docs/records/measurements/2026-12-06/468-t252-partial-rerun/results.md`). A fresh run (`FRESH=1`) stands on nothing, as the lint's.
+// EACH CRATE'S VERDICT ON A PHASE LINE: once a crate's verdict is known the call writes one `Phase` line, step [`STEP`], its span the
+// crate's whole turn, its code the crate's and its `verdict` `clean`, `red` or `kept` ([`verdict`]). `measure fixup-builders` reads it
+// to tell a crate that came out clean inside a red run, and to see a skipped crate at all. The readers of a task's time book the step
+// to no category.
 //
-// THE RED CRATES FIRST, A FAMILY A CALL (497 T98): in the tree of a repair's builder the crates whose lint its gate found red are fixed
-// before the others named (`l7r_lane`'s `red_lints`), each of the two groups' machine fixes, format and strict passes first made in
-// one cargo call a family and a pass (`joined.rs`), then each crate judged in its turn as before.
+// A CRATE WHOSE LINT STANDS GREEN IS NOT FIXED AGAIN: its plain lint's kept key (`kept.rs`, `Verdict`), the one `make crate-checks`'
+// lint step asks, says nothing it reads has moved since a clean lint, so there is nothing to fix. The call says so and runs its format
+// alone, and its strict lint where that format moved its files ([`standing`]). A crate the call leaves clean keeps its key, read after
+// its fixes and format, so the next call and the next plain lint stand on it. A fresh run (`FRESH=1`) stands on nothing, as the lint's
+// does.
+//
+// THE RED CRATES FIRST, A FAMILY A CALL: in the tree of a repair's builder, the crates whose lint the gate found red (`l7r_lane`'s
+// `red_lints`) are fixed before the others named. Each of the two groups first has its fixes, format and strict passes made in one
+// cargo call a family and a pass (`joined.rs`); then each crate is judged in its turn.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -43,12 +39,13 @@ use super::super::run::{cargo_fix, Ran};
 use super::super::{assertline, crates, shown, Kept, Reads, Verdict, World};
 use crate::Reply;
 
-// What clippy is told beside each pass to fix: its file edits taken over a tree an earlier pass or crate already changed.
+// What clippy is told beside each pass to make it fix: without the last two it refuses to edit a tree that an earlier pass or crate
+// already changed.
 pub(super) const FIX: [&str; 3] = ["--fix", "--allow-dirty", "--allow-staged"];
 
-// THE LINTS HELD BACK (a GUESS knob, 468 T73): clippy lints whose machine fix the lane does not apply, each passed as `-A clippy::<lint>`
-// so its suggestion is left to the builder. Empty: every machine-applicable suggestion clippy offers is taken, since a wrong one
-// is caught by the batch's next gate like any other edit. What would fill it: a lint whose machine fix a later gate shows wrong.
+// THE LINTS HELD BACK (a knob, its value a guess): clippy lints whose machine fix is not applied, each passed as `-A clippy::<lint>`,
+// so that its suggestion is left to the builder. It is empty, so every machine-applicable suggestion is taken: a wrong one is caught by
+// the batch's next gate like any other edit. A lint belongs here once a gate shows its machine fix wrong.
 pub(super) const HELD_BACK: [&str; 0] = [];
 
 // The words after `--` for a fix pass: each lint of `held` allowed.
@@ -58,10 +55,10 @@ pub(in crate::rustc) fn allowed(held: &[&str]) -> Vec<String> {
         .collect()
 }
 
-// The step of a crate's verdict line (468 T269, the module's doc).
+// The step of a crate's verdict line (the file's opening comment).
 pub(in crate::rustc) const STEP: &str = "lint-fix";
 
-// A crate's verdict by its code: `kept` where its fix was skipped (468 T262), else `clean` on 0 and `red` on any other.
+// A crate's verdict: `kept` where its fix was skipped, else by its code, `clean` on 0 and `red` on any other.
 pub(in crate::rustc) fn verdict(code: i32, kept: bool) -> &'static str {
     match (kept, code) {
         (true, _) => "kept",
@@ -70,7 +67,7 @@ pub(in crate::rustc) fn verdict(code: i32, kept: bool) -> &'static str {
     }
 }
 
-// A crate's verdict line (468 T269): its turn from `began`, its code and [`verdict`].
+// A crate's verdict line: its turn from `began`, its code and its [`verdict`].
 pub(in crate::rustc) fn said(
     world: &World,
     manifest: &Path,
@@ -84,7 +81,7 @@ pub(in crate::rustc) fn said(
     super::super::phase::wrote_with(world, STEP, (began, code), fields);
 }
 
-// The Rust sources under `dir` (no `target`, no dot directory) with their bytes, as a crate's fix found them (468 T238).
+// The Rust sources under `dir` (no `target`, no dot directory) with their bytes, so that a fix can be undone.
 pub(super) fn sources(dir: &Path) -> Vec<(PathBuf, Vec<u8>)> {
     let mut out = Vec::new();
     for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
@@ -99,12 +96,11 @@ pub(super) fn sources(dir: &Path) -> Vec<(PathBuf, Vec<u8>)> {
     out
 }
 
-// THE BUILD-BREAKING FIX ROLLED BACK (468 T238; lane-220's r264, 2026-12-05): `ran`'s words where its step failed, and, where the
-// crate's build broke - any fix pass's failure, which no `-D warnings` can cause, or a compiler error (`error[E`) under the strict
-// lint - its files put back as `found` held them, so a fix that broke the build is never handed on (the lane's head start commits
-// what the call leaves): the red reaches the builder as the gate named it. A lint alone the strict lint names keeps the fixes.
-// WHY: lane-220's lib pass took out as unused an import a test still used (E0432), and that broken commit was the builder's head
-// start - 470 T134's `tool_moved` against 461 T153's test, which one pass of clippy cannot mend.
+// A FIX THAT BROKE THE BUILD IS ROLLED BACK: `ran`'s words where its step failed, with the crate's files put back as `found` holds them
+// where its build broke. A build broke where a fix pass failed, which no `-D warnings` can have caused, or where the strict lint names
+// a compiler error (`error[E`). WHY: the lane commits what the call leaves as a builder's head start, and clippy can break a build, as
+// when its `--lib` pass takes out as unused an import that a test still uses. Rolled back, the red reaches the builder as the gate
+// named it. Where the strict lint names lints alone, the fixes stay.
 fn failed(ran: &Ran, step: &str, broke: bool, found: &[(PathBuf, Vec<u8>)]) -> (i32, String) {
     let broke = broke || format!("{}{}", ran.stdout, ran.stderr).contains("error[E");
     let undone = found
@@ -128,19 +124,19 @@ fn failed(ran: &Ran, step: &str, broke: bool, found: &[(PathBuf, Vec<u8>)]) -> (
     )
 }
 
-// The crate's format, as `make format` writes it: its exit and words where it failed. A crate whose lint stands is formatted all the
-// same (468 T262): the lane's head start asks `lint --fix` of a crate red in `format` alone, which a lint key reading code, not
-// whitespace, does not see.
+// The crate's format, as `make format` writes it: its exit, and its words where it failed. A crate whose lint stands is formatted all
+// the same, because the lane also asks `lint --fix` of a crate red in `format` alone, and a lint key reads code, not whitespace, so it
+// does not see that red.
 pub(super) fn formatted(world: &World, manifest: &Path) -> (i32, String) {
     let ran = assertline::format_crate(world, manifest);
     let why = format!("format exit {})\n{}{}", ran.code, ran.stdout, ran.stderr);
     (ran.code, if ran.code == 0 { String::new() } else { why })
 }
 
-// A crate whose lint stands (468 T262): its format, and where the format moved its files, its strict lint again (468 T274) - the
-// exit and words of the first that failed, 0 where none did, and whether the skip holds (`kept`: the format left its files as
-// `found` held them). WHY: lane-227's tier review (f300) found a standing crate whose format moved it said `kept` with no lint, so
-// the lane's head start, which reads a call's exit 0 as every crate linting clean, could take a lint-red crate whole as the fix-up.
+// A crate whose lint stands: its format, then its strict lint where the format moved its files. Returns the exit and words of the first
+// that failed, 0 where none did, and whether the skip holds, which is where the format left the files as `found` holds them. WHY THE
+// SECOND LINT: the lane reads a call's exit 0 as every crate linting clean, so a crate the format moved cannot be passed on its old
+// lint.
 fn standing(world: &World, manifest: &Path, found: &[(PathBuf, Vec<u8>)]) -> (i32, String, bool) {
     let (code, why) = own(world, || formatted(world, manifest));
     if code != 0 {
@@ -158,7 +154,7 @@ fn standing(world: &World, manifest: &Path, found: &[(PathBuf, Vec<u8>)]) -> (i3
     (0, String::new(), false)
 }
 
-// Each file of `pre` put back as it held it (a rewrite undone).
+// Each file of `pre` put back as it was, which undoes a rewrite.
 pub(super) fn restored(pre: &[(PathBuf, Vec<u8>)]) {
     for (path, bytes) in pre {
         if std::fs::read(path).ok().as_ref() != Some(bytes) {
@@ -167,10 +163,10 @@ pub(super) fn restored(pre: &[(PathBuf, Vec<u8>)]) {
     }
 }
 
-// THE CALL'S OWN REWRITES (477 T680, [`super::rewrite`]): where the strict lint `ran` red names a site of `format_push_string` or
-// `format_collect` and broke no build, each is rewritten to `write!`, the crate formatted and linted strictly again - the lint to
-// judge the crate by and the count rewritten. A rewrite whose format or lint fails to build is put back, and `ran` stands, so a
-// rewrite never hands on a red worse than the one it found.
+// THE CALL'S OWN REWRITES ([`super::rewrite`]): where the red strict lint `ran` broke no build and names a site of `format_push_string`
+// or `format_collect`, each site is rewritten to `write!`, and the crate is formatted and linted strictly again. Returns the lint to
+// judge the crate by and the count rewritten. A rewrite whose format fails, or whose lint finds a build error, is put back and `ran`
+// stands, so a rewrite never hands on a worse red than the one it found.
 fn rewrites(world: &World, manifest: &Path, ran: Ran) -> (Ran, usize) {
     let at = manifest.parent().unwrap_or(&world.root);
     let found = super::rewrite::sites(&ran.stderr);
@@ -197,8 +193,8 @@ fn rewrites(world: &World, manifest: &Path, ran: Ran) -> (Ran, usize) {
     (again, count)
 }
 
-// The fix passes, then the format, the writes a crate's fix opens with: the exit and words of the first that failed, 0 where none did.
-// Each write is said on its own, never the waits between them (494 T72, `own_writes.rs`).
+// The fix passes, then the format: the exit and words of the first that failed, 0 where none did. Each write is said to the kept output
+// on its own, never the waits between them (`own_writes.rs`).
 fn machine(world: &World, manifest: &Path, found: &[(PathBuf, Vec<u8>)]) -> (i32, String) {
     let after = allowed(&HELD_BACK);
     let after: Vec<&str> = after.iter().map(String::as_str).collect();
@@ -212,10 +208,11 @@ fn machine(world: &World, manifest: &Path, found: &[(PathBuf, Vec<u8>)]) -> (i32
     own(world, || formatted(world, manifest))
 }
 
-// One crate's fix: its passes with `--fix`, then its format, then its strict lint, its own rewrites and the strict lint again where
-// that names any ([`rewrites`]); the exit and the words of the first that failed, 0 where none did, and the count rewritten - a
-// failure that broke the crate's build leaving its files as the call found them ([`failed`]). `joined`, its family's call made the
-// fixes and the format already: the strict lint alone is left, told by the run's inputs what that call compiled.
+// One crate's fix: its passes with `--fix`, its format, then its strict lint, and where that names a site the call can rewrite, the
+// rewrite and the strict lint again ([`rewrites`]). Returns the exit and words of the first that failed, 0 where none did, and the
+// count rewritten; a failure that broke the build leaves the files as the call found them ([`failed`]). Where `joined` is given, the
+// family's call has already made the fixes and the format, so only the strict lint is left, and those inputs tell it what that call
+// compiled.
 fn fixed(
     world: &World,
     manifest: &Path,
@@ -228,7 +225,7 @@ fn fixed(
             return (code, why, 0);
         }
     }
-    // the strict lint (468 T93, the module's doc): what the fix passes' exit cannot say
+    // the strict lint says what the fix passes' exit cannot (the file's opening comment)
     let (ran, _) = super::linted(world, manifest, joined);
     let (ran, count) = if ran.code == 0 {
         (ran, 0)
@@ -243,8 +240,8 @@ fn fixed(
     (0, String::new(), count)
 }
 
-// What a crate's fix says it did where it lints clean: `stands` its lint's green kept before its format, `count` the sites the call
-// rewrote itself (477 T680).
+// What a crate's fix says it did where it lints clean. `stands`: its lint stood green before its format moved its files. `count`: the
+// sites the call rewrote itself.
 fn done(stands: bool, count: usize) -> String {
     if stands {
         "lint unchanged before its format, which moved its files; formatted, and the crate lints clean".to_owned()
@@ -255,8 +252,8 @@ fn done(stands: bool, count: usize) -> String {
     }
 }
 
-// `found` in the order the call takes it: the crates whose lint the held repair's gate found red, then the others, each in the order
-// named.
+// `found` in the order the call takes it: the crates whose lint the gate of the held repair found red, then the others, each group in
+// the order named.
 fn red_first(world: &World, found: &[PathBuf]) -> [Vec<PathBuf>; 2] {
     let red = l7r_base::layout::common_dir(&world.root)
         .map(|common| l7r_lane::lane_log::promotion::red_lints(&common, &world.root))
@@ -274,7 +271,7 @@ struct Out {
     bad: usize,
 }
 
-// `lint --fix` over the crates `named`, the red ones first (the module's doc), each in its turn once its family's joined call is made.
+// `lint --fix` over the crates `named`, the red ones first, each in its turn once its family's joined call is made.
 pub(in crate::rustc) fn run(world: &World, named: &[String]) -> Reply {
     let found = crates(&world.root, named);
     let mut inputs = Kept::read(world, "lint", Reads::Source, &found);
@@ -302,17 +299,17 @@ pub(in crate::rustc) fn run(world: &World, named: &[String]) -> Reply {
 // A crate's files as a turn finds them, and as the call found them where its family's joined call fixed it.
 type Found<'a> = (&'a [PathBuf], Option<&'a [(PathBuf, Vec<u8>)]>);
 
-// One crate's turn: passed over where its lint stands green, else fixed and judged, its green kept where it is left clean. `pre` is its
-// files as the call found them where its family's joined call fixed it, none where not. The tree's content ids (`inputs`, of every
-// crate `found`) are read again where the turn moved its files, so a later crate built on it is asked by what it now reads.
+// One crate's turn: passed over where its lint stands green, else fixed and judged, and its green kept where it is left clean. `pre` is
+// its files as the call found them where its family's joined call fixed it, none where not. Where the turn moved the crate's files the
+// tree's content ids (`inputs`, of every crate `found`) are read again, so a later crate built on it is asked by what it now reads.
 fn turn(world: &World, manifest: &Path, (found, pre): Found<'_>, inputs: &mut Kept, out: &mut Out) {
     let dir = shown(world, manifest);
     let began = SystemTime::now();
     let at = manifest.parent().unwrap_or(&world.root);
     let before = sources(at);
     let stands = pre.is_none() && Verdict::ask(world, "lint", manifest, Some(inputs)).1;
-    // a skip reads `kept` only where its format passed and moved nothing: a red format is a red crate (468 T262 over T269),
-    // a moved one linted strictly again (468 T274)
+    // a skip reads `kept` only where its format passed and moved nothing: a red format is a red crate, and one the format moved is
+    // linted strictly again
     let (code, why, kept, count) = if stands {
         let (code, why, kept) = standing(world, manifest, &before);
         (code, why, kept, 0)

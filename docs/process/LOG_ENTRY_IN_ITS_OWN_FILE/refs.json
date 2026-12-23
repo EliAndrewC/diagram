@@ -1,0 +1,73 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/records/perf-log.md",
+      "citation": "<!-- PROCESS: LOG_ENTRY_IN_ITS_OWN_FILE.one_file_an_entry -->"
+    },
+    {
+      "file": "rust/guard/shared/records/src/records.rs",
+      "citation": "// PROCESS: LOG_ENTRY_IN_ITS_OWN_FILE.month_folders"
+    },
+    {
+      "file": "rust/guard/shared/records/src/records.rs",
+      "citation": "// PROCESS: LOG_ENTRY_IN_ITS_OWN_FILE.never_edited"
+    },
+    {
+      "file": "rust/guard/shared/records/src/records.rs",
+      "citation": "// PROCESS: LOG_ENTRY_IN_ITS_OWN_FILE.one_file_an_entry"
+    },
+    {
+      "file": "rust/guard/shared/records/src/records.rs",
+      "citation": "// PROCESS: LOG_ENTRY_IN_ITS_OWN_FILE.one_store"
+    }
+  ],
+  "named_by": [
+    "docs/records/perf-log.md",
+    "rust/guard/shared/records/src/records.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/history.md",
+      "name": "rust/guard/shared/records/src/records.rs"
+    },
+    {
+      "file": "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-08-24.md"
+    },
+    {
+      "file": "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/history.md",
+      "name": "462 T595"
+    },
+    {
+      "file": "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/history.md",
+      "name": "503 T43"
+    },
+    {
+      "file": "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/ident.json",
+      "name": "rust/guard/shared/records/src/records.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/records/perf-log.md",
+      "rule": "LOG_ENTRY_IN_ITS_OWN_FILE.one_file_an_entry"
+    },
+    {
+      "file": "rust/guard/shared/records/src/records.rs",
+      "rule": "LOG_ENTRY_IN_ITS_OWN_FILE.month_folders"
+    },
+    {
+      "file": "rust/guard/shared/records/src/records.rs",
+      "rule": "LOG_ENTRY_IN_ITS_OWN_FILE.never_edited"
+    },
+    {
+      "file": "rust/guard/shared/records/src/records.rs",
+      "rule": "LOG_ENTRY_IN_ITS_OWN_FILE.one_file_an_entry"
+    },
+    {
+      "file": "rust/guard/shared/records/src/records.rs",
+      "rule": "LOG_ENTRY_IN_ITS_OWN_FILE.one_store"
+    }
+  ]
+}

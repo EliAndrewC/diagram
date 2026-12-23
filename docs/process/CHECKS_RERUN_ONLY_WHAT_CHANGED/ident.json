@@ -1,0 +1,22 @@
+{
+  "label": "RULED",
+  "summary": "A check that passed is not run again for a change that could hardly alter its answer",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a red on main in a check that a fix-up had kept"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "the lane's batch runner tells a fix-up's attempt what it keeps (rust/gate/crates/lane_batch/src/run/fixup/across.rs)"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the setting and the count of fix-ups, read by the commands in a run's commands.txt"
+    }
+  ]
+}

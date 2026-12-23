@@ -16,7 +16,7 @@ covers: HOOKS_ATTEMPT_KEEP
 covers: KEEP
 ---
 
-468 T19 (`rust/gate/crates/lane_batch/src/run/fixup/across.rs`, `rust/gate/crates/rustc/src/rustc/across.rs`). The GM, 2026-12-01, `docs/gm-rulings.md`, "Fixing lint after green tests does not rerun the tests (2026-12-01)".
+468 T19 (`rust/gate/crates/lane_batch/src/run/fixup/across.rs`, `rust/gate/crates/rustc/src/rustc/across.rs`). The GM, 2026-12-01, `specs/503-top-level-tidy/rulings-2026-12-01.md`, "Fixing lint after green tests does not rerun the tests (2026-12-01)".
 
 THE CLASS TABLE, `KEEPS` and `REVIEW` (a GUESS table; nothing measured stands behind any row - the GM's judgment of the risk is the
 whole ground of the lint, format, test and coverage rows; the review row's is the escalation check's cut of 2026-12-06, which left it

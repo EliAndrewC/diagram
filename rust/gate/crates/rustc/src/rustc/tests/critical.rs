@@ -1,4 +1,4 @@
-// The critical slot (477 T676, `slot/critical.rs`): a build the lane's runners mark takes a slot of its own beside the counted wide
+// The critical slot (`slot/critical.rs`): a build the lane's runners mark takes a slot of its own beside the counted wide
 // ones, which no other build takes.
 
 use std::collections::BTreeMap;
@@ -69,7 +69,7 @@ fn a_critical_build_takes_its_own_slot_at_once_with_every_wide_slot_held() {
     let dir = scratch("critical-free");
     let world = world(&root, &dir, 1);
     let _others = all_held(&dir);
-    // the old code waits the wide set's 2 s ceiling and runs without a slot
+    // it takes the critical slot at once: a build with no slot of its own would wait the wide set's 2 s ceiling and run without one
     let mut env = BTreeMap::new();
     let held = around(&world, &args(), &mut env);
     assert!(held.is_some());
@@ -96,7 +96,7 @@ fn a_critical_build_takes_a_free_wide_slot_where_its_own_is_held() {
     assert!(held.is_some());
     assert_eq!(signed(&dir, "critical-0"), "tier\n");
     assert!(signed(&dir, "slot-0").ends_with("cargo test --no-run\n"));
-    // the wide slot's mark, as before
+    // its mark says `wide`, the slot it took
     assert!(signed(&dir, "holds.jsonl").contains("\"slot\":\"wide\""));
 }
 
@@ -121,7 +121,7 @@ fn the_critical_slots_come_from_the_mark_and_their_knobs() {
     };
     let slots = Slots::critical(&marked, &home);
     assert_eq!((slots.count, slots.stem), (critical::DEFAULT, "critical"));
-    // a run marked critical takes the reserved tokens too (477 T700)
+    // a run marked critical takes the reserved tokens too
     assert_eq!(slots.pool.as_ref().map(|p| p.from), Some(0));
     assert!(slots.room.is_none());
     // the knob's count; a blank mark, no mark or no wide slots is none

@@ -1,0 +1,63 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: POOL_SHAPE_ASKED_OF_WALK.reader_questioned -->"
+    },
+    {
+      "file": "rust/gate/crates/pool/src/walk.rs",
+      "citation": "// PROCESS: POOL_SHAPE_ASKED_OF_WALK.walk_asked"
+    }
+  ],
+  "named_by": [
+    "docs/process/map-work-checklist.md",
+    "rust/gate/crates/pool/cache.md",
+    "rust/gate/crates/pool/src/walk.rs",
+    "rust/gate/crates/pool/src/walk/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/POOL_SHAPE_ASKED_OF_WALK/CLAUDE.md",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/POOL_SHAPE_ASKED_OF_WALK/CLAUDE.md",
+      "name": "rust/gate/crates/pool/src/walk.rs"
+    },
+    {
+      "file": "docs/process/POOL_SHAPE_ASKED_OF_WALK/history.md",
+      "name": "specs/161-pool-per-map-folders/contracts/pool-discovery.md"
+    },
+    {
+      "file": "docs/process/POOL_SHAPE_ASKED_OF_WALK/history.md",
+      "name": "449 T220"
+    },
+    {
+      "file": "docs/process/POOL_SHAPE_ASKED_OF_WALK/ident.json",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/POOL_SHAPE_ASKED_OF_WALK/ident.json",
+      "name": "rust/gate/crates/pool/src/walk/tests.rs"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "POOL_SHAPE_ASKED_OF_WALK.reader_questioned"
+    },
+    {
+      "file": "rust/gate/crates/pool/src/walk.rs",
+      "rule": "POOL_SHAPE_ASKED_OF_WALK.walk_asked"
+    },
+    {
+      "file": "rust/gate/crates/pool/src/walk/tests.rs",
+      "rule": "POOL_SHAPE_ASKED_OF_WALK.new_kind_classified"
+    },
+    {
+      "file": "rust/gate/crates/pool/src/walk/tests.rs",
+      "rule": "POOL_SHAPE_ASKED_OF_WALK.walk_asked"
+    }
+  ]
+}

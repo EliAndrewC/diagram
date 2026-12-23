@@ -1,5 +1,5 @@
-// A check passed stays passed across its fix-up (feature 468 T19, `across.rs`): a crate green at the red attempt is not run again
-// at the fix-up's attempt where the lane says the fix keeps that check, and no green is kept for the fixed code.
+// A check passed stays passed across its fix-up (`across.rs`): a crate green at the red attempt is not run again at the fix-up's
+// attempt where the lane says the fix keeps that check, and no green is kept for the fixed code.
 
 use super::kept::{binary_world, test_runs};
 use super::*;
@@ -22,7 +22,7 @@ fn fixed(root: &Path, world: &World, tag: &str) {
 const ACROSS: &str = "L7R_KEPT_ACROSS";
 const ATTEMPT: &str = "L7R_LANE_ATTEMPT";
 
-// RED FIRST (468 T19): before it, the fix-up's attempt ran both crates' tests again, their keys moved by the fix.
+// Catches: the fix-up's attempt running both crates' tests again because the fix moved their keys.
 // Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
 #[test]
 fn a_crate_green_at_the_red_attempt_is_kept_across_its_fix_up_and_its_next_run_runs_it() {
@@ -53,7 +53,8 @@ fn a_crate_green_at_the_red_attempt_is_kept_across_its_fix_up_and_its_next_run_r
     assert_eq!(test_runs(&world), 4);
 }
 
-// A check the fix-up keeps not, a red attempt the crate was not marked green at, a fresh run and a filtered one all run as before.
+// These run their tests: a check the fix-up does not keep, a red attempt the crate was not marked green at, a fresh run and a
+// filtered one.
 // Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
 #[test]
 fn a_check_the_fix_up_does_not_keep_or_another_attempt_s_mark_runs_as_before() {
@@ -119,8 +120,8 @@ fn git(root: &Path, words: &[&str]) -> String {
     String::from_utf8_lossy(&done.stdout).trim().to_owned()
 }
 
-// RED FIRST (468 T23): a fix-up answering a coverage gap or a test red keeps its checks only in the crates its commit does not touch
-// (`untouched`): the crate it touched runs again, the other stands on its red attempt's green; a commit git cannot read keeps nothing.
+// A fix-up answering a coverage gap or a test red keeps its checks only in the crates its commit does not touch (`untouched`): the
+// crate it touched runs again, the other stands on its red attempt's green; a commit git cannot read keeps nothing.
 // Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
 #[test]
 fn an_untouched_keep_runs_the_crate_the_fix_up_s_commit_touches_and_keeps_the_other() {
@@ -180,11 +181,10 @@ fn fix_up(root: &Path, file: &str, text: &str) -> String {
     git(root, &["rev-parse", "HEAD"])
 }
 
-// RED FIRST (468 T203; the GM 2026-12-05, "Validation re-runs only what the fix-up touched"): at `land-tier-checks`
-// `fixup-partial` the lane tells the fix-up's attempt the scope `reach` - a crate's check runs again where the fix-up's commit
-// reaches it, its own inputs or a crate it builds from (the kept key's reading, `Kept::reads_any`), and stands on its red
-// attempt's green elsewhere. rust/b builds from rust/a: a commit to rust/a runs both, one to rust/b runs rust/b alone. Before it
-// `reach` was a scope the run did not know, and kept nothing.
+// Where the setting `land-tier-checks` (`make tiers`) is `fixup-partial`, the lane tells the fix-up's attempt the scope `reach`, so
+// that validation runs again only what the fix-up touched: a crate's check runs where the fix-up's commit reaches it, its own
+// inputs or a crate it builds from (the kept key's reading, `Kept::reads_any`), and stands on its red attempt's green elsewhere.
+// rust/b builds from rust/a: a commit to rust/a runs both, one to rust/b runs rust/b alone.
 // Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
 #[test]
 fn a_reach_keep_runs_the_crates_the_fix_up_s_commit_reaches_and_keeps_the_rest() {
@@ -211,7 +211,7 @@ fn a_reach_keep_runs_the_crates_the_fix_up_s_commit_reaches_and_keeps_the_rest()
     let on = |c: &str| format!("test kept across fix-up {sha} on {c}");
     assert!(kept.stdout.contains(&on("rust/a")), "{}", kept.stdout);
     assert!(!kept.stdout.contains(&on("rust/b")));
-    // a commit to rust/a reaches rust/b, which builds from it: both run, where `untouched` kept rust/b
+    // a commit to rust/a reaches rust/b, which builds from it: both run, where `untouched` would keep rust/b
     let sha = fix_up(&root, "rust/a/src/lib.rs", "//! a's fix\n");
     test_binary(&world.target.join("exe"), "a's fix");
     let across = format!("{sha} lane-1-1 test,cover reach");
@@ -219,9 +219,8 @@ fn a_reach_keep_runs_the_crates_the_fix_up_s_commit_reaches_and_keeps_the_rest()
     let ran = answer(&world, "test", &[], false);
     assert_eq!(test_runs(&world), 5, "both run: {}", ran.stdout);
     assert!(!ran.stdout.contains("kept across"));
-    // RED FIRST (review f261): a check's own scope, `<check>:<scope>` - `test:untouched` (a coverage gap's class at fixup-partial)
-    // runs rust/a, which the commit touches, and stands rust/b, which builds from it; before it `test:untouched` named no check
-    // and both ran
+    // a check's own scope, `<check>:<scope>` - `test:untouched` (a coverage gap's class at fixup-partial) runs rust/a, which the
+    // commit touches, and stands rust/b, which builds from it
     let sha = fix_up(&root, "rust/a/src/lib.rs", "//! a's gap fix\n");
     test_binary(&world.target.join("exe"), "a's gap fix");
     let across = format!("{sha} lane-1-1 cover:reach,test:untouched");
@@ -239,7 +238,7 @@ fn a_reach_keep_runs_the_crates_the_fix_up_s_commit_reaches_and_keeps_the_rest()
     assert_eq!(test_runs(&world), 6, "neither run: {}", kept.stdout);
 }
 
-// Catches: a fix-up that moves one crate's lock entry running every crate's checks again (502 T34, `changed/shift.rs`).
+// Catches: a fix-up that moves one crate's lock entry running every crate's checks again (`changed/shift.rs`).
 // Asserts COVERAGE_FLOOR_FULL.clean_result_stands.
 #[test]
 fn an_untouched_keep_reads_a_lock_change_for_the_crates_it_reaches() {

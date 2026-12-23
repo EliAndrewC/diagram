@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use super::{due, held, plan, remove, split, stable_id, Lock, RETRY, WHY};
+use super::{due, held, moved, plan, remove, split, stable_id, Lock, RETRY, WHY};
 use crate::guards::scratch_sweep_hooks::{with, Config};
 use l7r_base::tempdir::TempDir;
 
@@ -243,7 +243,8 @@ fn a_build_in_the_profile_or_a_cargo_lock_moved_stops_it_and_the_tree_stays_due(
     let held = run(&mut c, "dead");
     assert!(held.stdout.contains("0 entries"), "{}", held.stdout);
     assert_eq!(standing(&dead_of(&p)), vec![true; 11]);
-    assert!(due(&c, now + RETRY * 2), "left for the next start");
+    let next = due(&c, now + RETRY * 2);
+    assert!(next && moved(&c), "left for the next start");
     drop(cargo);
     // the tree takes other code between the plan and the removal
     let at = c.mirror.join(".worktrees/b1/rust/Cargo.lock");
@@ -260,7 +261,10 @@ fn a_build_in_the_profile_or_a_cargo_lock_moved_stops_it_and_the_tree_stays_due(
     let ran = run(&mut c, "dead");
     assert!(ran.stdout.contains("removed ") && ran.stdout.contains(WHY));
     assert_eq!(standing(&dead_of(&p)), vec![false; 11]);
-    assert!(!due(&c, now + RETRY * 4), "swept whole: not again");
+    assert!(!moved(&c), "swept whole: not again");
+    let again = run(&mut c, "dead");
+    assert!(again.stdout.contains("0 entries"), "{}", again.stdout);
+    put(&at, NEW);
     // another sweep holds the lock
     let other = l7r_base::tool::flock_within(&c.state.join("lock"), 60.0);
     let _other = other.unwrap().unwrap();
@@ -320,7 +324,7 @@ fn a_manifest_written_makes_the_tree_due_and_stops_a_sweep_under_way() {
     let manifest = manifests(&c, "b1", "serde = \"1\"\n");
     let now = SystemTime::now();
     let _ = run(&mut c, "dead");
-    assert!(!due(&c, now), "swept whole");
+    assert!(!moved(&c), "swept whole");
     // a tree that has not moved since is passed over by a prompt's sweep, and read by one that wants space
     let old = p.join(format!(".fingerprint/l7r_gone-{GONE}"));
     let read = plan(&p, &super::lock_of(&c, "b1").unwrap());
@@ -338,7 +342,7 @@ fn a_manifest_written_makes_the_tree_due_and_stops_a_sweep_under_way() {
     };
     manifests(&c, "b1", "l7r_gone = \"1\"\nserde = \"1\"\n");
     write(5);
-    assert!(due(&c, now));
+    assert!(moved(&c));
     let lock = super::lock_of(&c, "b1").unwrap();
     let units = plan(&p, &lock);
     assert_eq!(units.len(), 2);
@@ -358,7 +362,7 @@ fn a_path_that_cannot_be_removed_leaves_the_tree_due() {
     mode(0o555);
     let _ = run(&mut c, "dead");
     mode(0o755);
-    assert!(stuck.exists() && due(&c, SystemTime::now()));
+    assert!(stuck.exists() && moved(&c));
 }
 
 // Asserts DISK_SWEPT_BY_AGE.dead_builds.

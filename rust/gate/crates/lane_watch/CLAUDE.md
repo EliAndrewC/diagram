@@ -2,9 +2,6 @@
 
 `make watchdog`, the session's one wake-up, and `make lane-wait`, whose poll it runs. Why the session was woken, or was not, begins here.
 
-What each crate builds on is in `rust/gate/CLAUDE.md`. How a module works, and why, is its head comment: a new module gets one row here, of one
-line, and its account goes there.
-
 | crate | look here when | builds on |
 |---|---|---|
 | `lane_watch` | a wake missing, repeated or wrong | `Cargo.toml` |
@@ -16,5 +13,6 @@ line, and its account goes there.
 |  | `watchdog/pick.rs`: a free tree with work offered; `orphan.rs` a held tree with no builder; `heal.rs` one it frees itself |  |
 |  | `watchdog/stall.rs`: a red or a hand-in left standing; `stall/placed.rs` a red already in hand |  |
 |  | `watchdog/progress.rs`: a run too slow, a branch that does not move; `progress/live.rs` its readers |  |
+|  | `watchdog/line.rs`: the status line against the settings and the GM's priorities; `line/live.rs` its readers |  |
 |  | `watchdog/still.rs`: a command that stands still |  |
 |  | `watchdog/judge.rs`: `make watchdog-report` |  |

@@ -1,18 +1,15 @@
-// A REFUSAL BEFORE THE PUSH THE LANE ANSWERS ITSELF (feature 461 T117): the ledger row's (`land`'s `cheap.rs` `ledger_refusal`,
-// asked by `land.rs` after a green gate) is answered by taking `origin/main` again and carrying the set anew, then running it once
-// more - an [`Attempt::Again`], which both runners' loops meet as the push failure's first time is met: the next attempt on the tree
-// brought to `origin/main`. WHY: batch 461-5 attempt 7 (`l7r-lane/attempts/461-5-7.log`, 2026-11-28) had its gate green and was
-// refused only on "review passes with no ledger row" - its owed rows reached main at 12:28:59Z and 12:32:45Z (9a4c49f5ea,
-// 264b72951b), after the 12:23:11Z carry - and the halving then ran on it and ejected ff74516187, a change whose rows were present.
-// A ledger row is never the lane's to WRITE: `make ledger-owed WRITE=` records where the dispatcher recorded what it did, and the
-// hand-in carries its tasks' rows and the landing files an earlier hand-in's owed rows onto `staging` (486 T09, `land`'s
-// `rows_filed.rs`), which the check reads; so the lane's answer is the
-// recarry, the algorithmically easier route of the line's two.
+// The stops that meet a batch after its gate has run green. None is a change's red, so nothing is halved or ejected for them.
 //
-// ONCE A BATCH: an `again` line (`why` `ledger`, the attempt `n`, the refusal's `line` and its `attempt` file) is written before the
-// rerun, and a batch whose lines already hold one - this runner's or a resumed batch's earlier runner's - stops as any refusal before
-// the push does, its line saying the run was already repeated. Every other refusal before the push (the writer's, `writers.rs`)
-// is no answer the lane has: it stops at once, the batch open, as since 461 T109.
+// One of them the lane answers itself: the ledger row's refusal before the push (`ledger_refusal` in
+// `rust/gate/crates/land_run/src/cheap.rs`). The owed rows often reach main while the gate runs, after the set was carried. So
+// `origin/main` is taken again, the set is carried anew and run once more ([`Attempt::Again`]), as after a first failed push. The
+// lane never writes a row itself: `make ledger-owed WRITE=` records where the dispatcher recorded what it did, which only the
+// dispatcher knows.
+//
+// It does so once a batch. An `again` line (`why` `ledger`, the attempt `n`, the refusal's `line` and its `attempt` file) is
+// written before the rerun. A batch whose lines already hold one, whichever runner wrote it, stops as at any other refusal before
+// the push, its line saying that the run was already repeated. To any other such refusal (a writer's, `writers.rs` in the same
+// crate) the lane has no answer: it stops at once, the batch open.
 
 use serde_json::json;
 
@@ -29,7 +26,7 @@ pub fn before_ticks(l: &Lane, id: &str, n: usize, line: &str, at: &str) -> Resul
         .rev()
         .find(|b| b.id == id)
         .is_some_and(|b| {
-            // a waited-out gate's `again` (464 T88, `gate_lock`) is no rerun of the ledger row's, nor the disk floor's (494 T61)
+            // an `again` written for a waited-out gate or for freed disk space is no rerun for the ledger row
             let others = [super::gate_lock::WHY, super::disk_floor::WHY];
             b.lines
                 .iter()
@@ -55,10 +52,10 @@ pub fn before_ticks(l: &Lane, id: &str, n: usize, line: &str, at: &str) -> Resul
     )
 }
 
-// THE CLAIMS ROUND'S STOP AFTER GREEN GATES (477 T239, `land`'s `CLAIMS_STOPPED`): its wait run out, or a refusal waiting cannot
-// cure, is the session's to answer, no change's red - so the runner stops with batch `id` open at attempt `n` (its file `at`), its
-// `line` (what is owed) and the session's commands said, nothing halved, bisected or ejected. WHY: lane-348 attempt 1 (2026-12-08)
-// read its "did not finish in 20 min" as `red in ` and bisected it to 250701bec0, "a flaky red?".
+// The claims round's stop after green gates (`CLAIMS_STOPPED` in `rust/gate/crates/land_run`): its wait ran out, or it met a
+// refusal that waiting cannot cure. Both are the session's to answer and no change's red. So the runner stops with batch `id` open
+// at attempt `n` (its file `at`), and says its `line` (what is owed) and the session's commands. Read as a red, it would have the
+// batch bisected and a sound change blamed.
 pub fn claims_stopped(
     l: &Lane,
     id: &str,
@@ -74,10 +71,9 @@ pub fn claims_stopped(
     )
 }
 
-// THE GREEN-GATE STAMP STILL REFUSING AFTER GREEN GATES (468 T218, `attribute::STAMP`): its stale `areas` are the lane's own red -
-// what the gates it ran left unstamped, no change's - so the runner stops with batch `id` open at attempt `n` (its file `at`),
-// nothing halved or ejected. WHY: lane-216 attempt 1 read it as a red the record does not hold, halved, and ejected 068f7e80e9
-// as r259, its hooks-test having kept 35 suites across a fix-up with no hooks stamp written.
+// The green-gate stamp still refusing after green gates (`attribute::STAMP`). Its stale `areas` are what the gates it ran left
+// unstamped, which is the lane's own red and no change's. So the runner stops with batch `id` open at attempt `n` (its file `at`).
+// Read as a red that the record cannot place, it would have the batch halved and a sound change ejected.
 pub fn stamp_refused(
     l: &Lane,
     id: &str,

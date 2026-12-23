@@ -13,6 +13,43 @@
 - **Rests on it:** `research/questions/0467-how-far-were-fresh-fish-and-other-goods-that-spoil-carried.html` (the road to Kofu, told there from a later study, and the price of salted fish inland against fresh at the shore, silent today)
 - Blocked by: the site answers the container with HTTP 429
 
+### 341. [money] Robert Braid, "Alternative forms of remuneration at the Holy Spirit Hospital of Marseille in the fourteenth century", in a volume of Firenze University Press (2024, chapter 979-12-215-0347-0_8), open access
+
+- Mark: [ ] downloaded | [ ] partial (abstract or excerpt) | [ ] paywalled | [ ] not found
+- [ ] Found elsewhere (only with downloaded or partial) - where:
+- Saved as (optional, the file's name):
+
+- **[books.fupress.com, the chapter](https://books.fupress.com/doi/capitoli/979-12-215-0347-0_8)** - the publisher's open copy; also [HAL, hal-04573252](https://hal.science/hal-04573252). The container meets a bot check at both (2026-12-23), so a browser should open it. Wanted: any day's or year's wage at the hospital with its year and coin, what food came with it, and any rate of the florin in sous or gros.
+- Fallback: [Google: Holy Spirit Hospital Marseille remuneration fourteenth century](https://www.google.com/search?q=%22Holy+Spirit+Hospital+of+Marseille%22+remuneration+fourteenth+century)
+- **Rests on it:** `research/questions/0508-what-was-a-florin-worth-in-work-and-goods-in-tuscany-and-provence-in-the-1300s.html` (Marseille's day rests on one lawsuit of 1357; no going rate was found)
+- Blocked by: the publisher's site and HAL answer the container with a bot check
+
+### 342. [money] Monica Baldassarri and Stefano Locatelli, on the gold coins of Genoa and Florence, Revue Numismatique 178 (2018), pp. 433-475
+
+- Mark: [ ] downloaded | [ ] partial (abstract or excerpt) | [ ] paywalled | [ ] not found
+- [ ] Found elsewhere (only with downloaded or partial) - where:
+- Saved as (optional, the file's name):
+
+- **[Google: Baldassarri Locatelli Genoa Florence Revue Numismatique 2018](https://www.google.com/search?q=Baldassarri+Locatelli+Genoa+Florence+%22Revue+numismatique%22+2018)** - no open copy was found; the University of Milan's is listed as restricted. Wanted: p. 451, which florins were tested by X-ray, how many, from what years, and the 99.1 percent.
+- Fallback: [Baldassarri et al., "X-Ray Fluorescence Analysis of XII-XIV Century Italian Gold Coins", Journal of Archaeology (2014)](https://onlinelibrary.wiley.com/doi/10.1155/2014/519218), open access, which refuses the container with HTTP 403
+- **Rests on it:** `research/questions/0508-what-was-a-florin-worth-in-work-and-goods-in-tuscany-and-provence-in-the-1300s.html` (the florin's fineness, reported there at second hand with no count or date of the coins)
+- Blocked by: restricted access, and HTTP 403 from the publisher of the 2014 paper
+
+### 343. [money] Andreas Zechner, Elias Knapp and Michael Adelsberger, "Prices and Wages in Salzburg and Vienna, c. 1450-1850. An Introduction to the Data", Vierteljahrschrift fuer Sozial- und Wirtschaftsgeschichte 108/4 (2021), pp. 504-521, and its data set
+
+- Mark: [ ] downloaded | [ ] partial (abstract or excerpt) | [ ] paywalled | [ ] not found
+- [ ] Found elsewhere (only with downloaded or partial) - where:
+- Saved as (optional, the file's name):
+
+- Mark: [ ] downloaded | [ ] partial (abstract or excerpt) | [ ] paywalled | [ ] not found
+- [ ] Found elsewhere (only with downloaded or partial) - where:
+- Saved as (optional, the file's name):
+
+- **[journaldata.zbw.eu, the data set](https://journaldata.zbw.eu/dataset/prices-and-wages-in-salzburg-and-vienna-c-1450-1850-an-introduction-to-the-data)** - described as open data (CC-BY 4.0); the container meets a bot check (2026-12-23), so a browser should open it. Wanted: every file for Vienna, for a consumer basket's cost and a laborer's day about 1500, 1650, 1750 and 1820, and the silver in the kreuzer.
+- Fallback: [the article at Steiner](https://elibrary.steiner-verlag.de/article/10.25162/vswg-2021-0016)
+- **Rests on it:** `research/questions/0509-what-did-a-years-goods-and-a-days-labor-cost-in-northern-and-central-european-cities-from-1500-to-1820.html` (Vienna's basket about 1820 is empty there)
+- Blocked by: a bot check at the data site; the publisher's page offers no open text
+
 ### 344. [money] Kyoto Prefectural Library and Archives, Toji hyakugo monjo WEB (東寺百合文書WEB), the two column pages on Toji's lamp oil and the Oyamazaki oil sellers
 
 - Mark: [ ] downloaded | [ ] partial (abstract or excerpt) | [ ] paywalled | [ ] not found

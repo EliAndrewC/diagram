@@ -1,4 +1,4 @@
-// The warden's run (feature 462 T321, `under_load.rs`): the sentinel and its group, the burners and the copies' loops in it, the
+// The warden's run (`under_load.rs` says why it is made so): the sentinel and its group, the burners and the copies' loops in it, the
 // watch over the bound, the caller's pipe and the load, the group ended, the report and the `Phase` line.
 
 use std::fmt::Write as _;
@@ -71,14 +71,15 @@ pub(in crate::rustc) fn sentinel(shell: &str, after: f64) -> std::io::Result<Chi
         .spawn()
 }
 
-// `sig` to every process of `group`, by kill(2) through `l7r_base::signal` (468 T190): no `kill` program, which cannot start at the
-// container's process limit, and never group 0 (ours), 1 or one past `i32` - a group of 1 was the program's `kill -- -1`, every process.
+// `sig` to every process of `group`, by kill(2) through `l7r_base::signal`: a `kill` program cannot start at the container's process
+// limit, and that module never sends to group 0 (ours), 1 or one past `i32`. A group of 1 would be `kill -- -1`, every process there
+// is.
 pub(super) fn signal(group: i32, sig: i32) {
     let target = l7r_base::signal::Target::Group(u32::try_from(group).unwrap_or(0));
     l7r_base::signal::send(target, sig);
 }
 
-// A run's standard output and error, both its log; nowhere where the log cannot be made.
+// Where a run's standard output and error go: both to its log, or both nowhere if the log cannot be made.
 fn logged(path: &Path) -> (Stdio, Stdio) {
     File::create(path)
         .and_then(|f| Ok((f.try_clone()?, f)))

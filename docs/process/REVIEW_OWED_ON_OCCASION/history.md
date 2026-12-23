@@ -151,3 +151,10 @@
 - **Rejected**: the code brought to the card, as the entry above had it for 495 T32: the card had lost this exception when it was
   rewritten (495 T23), though the decision's earlier text had it, so the card was the fault.
 - **Reopens**: a defect the GM finds by eye in an element of a new map that owed no check because another map drew it.
+
+## The review first, or the map (2026-08-26, 503 T43)
+
+- **Weighed**: a map held until its review returned, against the map handed back at once and reviewed after.
+- **Taken**: `map_handed_back_first`. The GM ruled it: `specs/503-top-level-tidy/rulings-2026-08-26.md`. One review had been 22% of a task's time, the session idle for nearly
+  all of it.
+- **Reopens**: the GM meeting on a map, more than once in ten, a fault that its review was about to name.

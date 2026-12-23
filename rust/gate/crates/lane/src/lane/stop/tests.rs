@@ -1,5 +1,5 @@
-// 464 T58: `make lane-stop`'s closing line - printed last, naming both runners - so the line `| tail -1` shows can no longer hide
-// the lane's runner behind the correctness tier's.
+// `make lane-stop`'s closing line, printed last and naming both runners, so that the one line `| tail -1` shows does not hide the lane's
+// runner behind the correctness tier's.
 
 use std::path::Path;
 
@@ -155,8 +155,8 @@ fn the_last_stop_is_each_tier_s_own_and_short_whys_are_quoted_whole() {
     );
 }
 
-// 497 T86, the case of 2026-12-20: promotion's check-3369 was thrown away after 23 minutes to end validation's batch. The one
-// runner `TIER=` names ends, the other's process, its check in flight and its lines of the log untouched.
+// The one runner `TIER=` names ends; the other's process, its check in flight and its lines of the log are untouched. Ending both would
+// throw away the other's work in flight.
 #[test]
 fn the_runner_tier_names_is_stopped_and_the_other_s_check_goes_on() {
     let dir = repo("lane-stop-one");

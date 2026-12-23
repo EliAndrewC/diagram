@@ -1,6 +1,6 @@
-// The page's CONTENT in `l7r/diagram/interactive/assets/*.json` (`interactive/content.py`, feature 207; ported by feature 449 T144): prose
-// a reader sees lives in assets, outside the engine's key, so a wording edit is not an engine change. The loader is deliberately dumb: no
-// schema, a malformed file refused loudly.
+// The page's content in `l7r/diagram/interactive/assets/*.json`: the prose a reader sees stands there and not in code, outside the paths
+// the engine key is made of (`rust/gate/crates/tree/src/delta.rs`), so that a change of its wording does not count as a change of the
+// engine. The loader has no schema on purpose: it refuses a file that is not JSON, and what the file must hold is for its reader to check.
 
 use std::path::Path;
 

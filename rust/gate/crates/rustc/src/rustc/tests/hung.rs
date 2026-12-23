@@ -1,4 +1,4 @@
-// THE CEILING ONLY PAST A HUNG HOLDER (477 T628, `slot/hung.rs`): past the ceiling a call keeps waiting while a slot is held by a
+// THE CEILING ONLY PAST A HUNG HOLDER (`slot/hung.rs`): past the ceiling a call keeps waiting while a slot is held by a
 // live compile of another process, and runs without one only where no holder is.
 
 use std::path::Path;

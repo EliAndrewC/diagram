@@ -1,5 +1,5 @@
-// The page writer's pinned cases held to the Python's answers (feature 449 T150): `python.json`, captured from HEAD's Python before it
-// was deleted, split in three tests so each stays under FR-008's tenth of a second.
+// The page writer's pinned cases held to the answers in `python.json`, in three tests so that each stays under the tenth of a second a unit
+// test may take.
 //
 // Research: the page writer's held tests - NONE: the port's answers compared with the Python's, deciding nothing about a building
 
@@ -9,7 +9,7 @@ use serde_json::Value;
 
 use super::{all_cases, answer, pinned, world};
 
-// The Python's answers: `[case, answer]` each.
+// The recorded answers: `[case, answer]` each.
 static PYTHON: LazyLock<Vec<(Value, Value)>> = LazyLock::new(|| {
     let v: Value = serde_json::from_str(include_str!("python.json")).unwrap();
     v["pinned"]
@@ -20,7 +20,7 @@ static PYTHON: LazyLock<Vec<(Value, Value)>> = LazyLock::new(|| {
         .collect()
 });
 
-// A world with no vocabulary: the pinned cases read none, and building the real one took most of a tenth of a second.
+// A world with no vocabulary: the pinned cases read none, and building the real one takes most of a tenth of a second.
 fn bare() -> super::call::World {
     super::call::World {
         tree: super::real(),
@@ -29,7 +29,7 @@ fn bare() -> super::call::World {
     }
 }
 
-// Every pinned case whose kind `want` accepts answers as the Python did; the count of them.
+// Checks that every pinned case whose kind `want` accepts gives its recorded answer, and counts them.
 fn held(want: impl Fn(&str) -> bool) -> usize {
     let w = bare();
     let mut n = 0;

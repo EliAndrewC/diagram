@@ -1,10 +1,11 @@
-// A FILING SENDS NO HAND-IN BACK (501 T91). Of the 922 moves of `staging` in two days 531 changed `specs/` alone, most of them tasks filed
-// for some other feature (`docs/records/measurements/2026-12-22/501-t91-hand-in-turns/results.md`), and each one that met a hand-in at
-// its swap cost it a whole carry: the work applied again, its records, its tick and its commit made again. Where the move changes
-// nothing the hand-in reads ([`unread`]), its commit is made again on the new tip with the same change and message, by git's merge of
-// the two trees alone, and the swap tried at once. It is one carry of `HAND_IN_TRIES`, whichever way it was made.
+// A filing sends no hand-in back. Most moves of `staging` change `specs/` alone, many of them tasks filed for some other feature,
+// and each one that met a hand-in at its swap would cost it a whole carry: the work applied again, its records, its tick and its
+// commit made again. Where the move changes nothing the hand-in reads ([`unread`]), its commit is made again on the new tip with
+// the same change and message, by git's merge of the two trees alone, and the swap tried at once. It counts as one carry of
+// `HAND_IN_TRIES`, as the whole one does.
 //
-// Anything else - code, a document, the hand-in's own feature, a git step that fails - goes the whole way round (`staged::carried`).
+// Anything else - code, a document, the hand-in's own feature, a git step that fails - goes the whole way round
+// (`staged::carried`).
 
 use std::collections::BTreeSet;
 use std::time::SystemTime;

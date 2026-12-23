@@ -1,4 +1,4 @@
-// The words a check reads of a subject (from `record_units.read_page` and `hm_checks.subject_blocks`): a question's pages and a pop-up's paragraphs, what the first-look and reversal tests compare.
+// The words a check reads of a subject, a question's pages or a pop-up's paragraphs: what the first-look and reversal tests compare.
 
 use std::borrow::Cow;
 use std::path::Path;
@@ -13,12 +13,11 @@ fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// GUARD_EDIT_OK: 462 T566 - the research page reader scanned by hand, the same blocks and words, no guard weakened
-// THE PAGE IS READ BY HAND (462 T566): the patterns `(?s)<!--.*?-->`, `<sup class="fn" data-note="([^"]+)"></sup>`, `(?i)<br[\s]*/?>`,
-// `<[^>]+>`, `[\s]+` (Python's whitespace) and the block openers `<(p|li|blockquote|td|dd)\b([^>]*)>` are each a scan below matching
-// what the pattern matched; the patterns stay in the tests as the oracle. The openers' Unicode `\b` kept the regex engine off its DFA on
-// a page holding any non-ASCII character, about 110k instructions a block: the reader was 499M of the claims walk's 2,593M
-// (`claims triage-owed`, 124 pages, observed 2026-11-29, method: callgrind).
+// The page is read by hand, for speed: the patterns `(?s)<!--.*?-->`, `<sup class="fn" data-note="([^"]+)"></sup>`, `(?i)<br[\s]*/?>`,
+// `<[^>]+>`, `[\s]+` (Python's whitespace) and the block openers `<(p|li|blockquote|td|dd)\b([^>]*)>` are each a scan below matching what
+// the pattern matches, and the tests keep the patterns as the oracle. The openers' Unicode `\b` keeps the regex engine off its DFA on a
+// page holding any non-ASCII character, at about 110,000 instructions a block: read by the patterns, the pages took about a fifth of the
+// whole claims walk.
 static HEADING: LazyLock<Regex> = LazyLock::new(|| re(r"(?s)<h[23][^>]*>(.*?)</h[23]>"));
 static INTRO: LazyLock<Regex> = LazyLock::new(|| re(r#"\bclass="intro""#));
 // A word character to the regex crate's Unicode `\b`, asked of a character past ASCII.
@@ -113,11 +112,10 @@ fn break_at(rest: &str) -> Found {
     }
 }
 
-// The note marks, breaks and tags of a comment-free `text` replaced in ONE scan, as the passes [`mark_at`], [`break_at`] and
-// [`tag_at`] replace them one after another; `None` where the scan cannot tell it would read the same - a tag holding a `<` before
-// its `>` (a mark or a break the earlier passes replace may lie inside it) or a mark whose key holds a `<` (the later passes read the
-// key) - and the passes must run. The three passes and the comments' were 35M of the 63M of `words` in `claims triage-owed` (472 T09,
-// callgrind 2026-12-01).
+// The note marks, breaks and tags of a comment-free `text` replaced in one scan, as the passes [`mark_at`], [`break_at`] and [`tag_at`]
+// replace them one after another; `None` where the scan cannot tell it would read the same - a tag holding a `<` before its `>` (a mark or
+// a break the earlier passes replace may lie inside it) or a mark whose key holds a `<` (the later passes read the key) - and the passes
+// must run. One scan, because those passes and the comments' took more than half the time of [`words`].
 fn markup_gone(text: &str) -> Option<Cow<'_, str>> {
     let (mut out, mut done, mut from) = (String::new(), 0, 0);
     while let Some(i) = text[from..].find('<') {
@@ -201,9 +199,10 @@ fn next_opener(body: &str, pos: usize) -> Option<(usize, &'static str)> {
     }
 }
 
-// (tag, attributes, inner text) of every block of `body`, as `_BLOCK.finditer` reads them. `record_units`' `_BLOCK` is
-// `<(p|li|blockquote|td|dd)\b([^>]*)>(.*?)(?:</\1>|(?=<(?:p|li|blockquote|td|dd)\b)|\Z)`: a block runs to its own closing tag or to the
-// next opening tag, whichever comes first, else to the end. An opener with no `>` after it opens nothing, and nor can a later one.
+// (tag, attributes, inner text) of every block of `body`, as
+// `<(p|li|blockquote|td|dd)\b([^>]*)>(.*?)(?:</\1>|(?=<(?:p|li|blockquote|td|dd)\b)|\Z)` matches them: a block runs to its own closing tag
+// or to the next opening tag, whichever comes first, else to the end. An opener with no `>` after it opens nothing, and nor can a later
+// one.
 fn blocks_of(body: &str) -> Vec<(&str, &str, &str)> {
     let (mut out, mut pos) = (Vec::new(), 0);
     while let Some((s, tag)) = next_opener(body, pos) {
@@ -227,7 +226,7 @@ fn blocks_of(body: &str) -> Vec<(&str, &str, &str)> {
     out
 }
 
-// One block of a question page as its reader meets it (`record_units.Block`).
+// One block of a question page as its reader meets it.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Block {
     // The block's words.
@@ -238,7 +237,7 @@ pub struct Block {
     pub intro: bool,
 }
 
-// A question page: its heading and every block in order (`record_units.Page`).
+// A question page: its heading and every block in order.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Page {
     // The heading's words, or "".
@@ -258,7 +257,7 @@ impl Page {
     }
 }
 
-// A fragment's words: comments and markup gone, entities decoded, whitespace collapsed, each note mark a `[^key]` (`record_units.words`).
+// A fragment's words: comments and markup gone, entities decoded, whitespace collapsed, each note mark a `[^key]`.
 #[must_use]
 pub fn words(text: &str) -> String {
     let t = replace_each(text, comment_at);
@@ -271,7 +270,7 @@ pub fn words(text: &str) -> String {
     py_text::collapse(&unescape(&t))
 }
 
-// A question page as its reader meets it: the heading, then every block in order, the intro flagged (`record_units.read_page`).
+// A question page as its reader meets it: the heading, then every block in order, the intro flagged.
 #[must_use]
 pub fn read_page(text: &str) -> Page {
     let body = replace_each(text, comment_at);
@@ -299,7 +298,7 @@ pub fn read_page(text: &str) -> Page {
     Page { heading, blocks }
 }
 
-// A question page's block words, in order (`record_units.read_page`'s blocks).
+// A question page's block words, in order.
 fn page_blocks(text: &str) -> Vec<String> {
     read_page(text)
         .blocks
@@ -329,7 +328,7 @@ fn question_pages(root: &Path, number: &str) -> Vec<String> {
         .collect()
 }
 
-// The subject's blocks as its checks read them: a question's pages, a pop-up's paragraphs (`hm_checks.subject_blocks`).
+// The subject's blocks as its checks read them: a question's pages, a pop-up's paragraphs.
 #[must_use]
 pub fn subject_blocks(root: &Path, subject: &str) -> Vec<String> {
     if let Some(number) = subject.strip_prefix("q:") {
@@ -418,7 +417,7 @@ mod tests {
         assert!(subject_blocks(&d, "x").is_empty());
     }
 
-    // The patterns the scans replaced (462 T566), read as before: the oracle each scan is held to.
+    // The patterns the scans stand in for: the oracle each scan is held to.
     mod oracle {
         use std::sync::LazyLock;
 
@@ -448,7 +447,7 @@ mod tests {
             py_text::strip(&SPACE.replace_all(&unescape(&t), " ")).to_owned()
         }
 
-        // (tag, attributes, words, marks) of every block, by the old scan.
+        // (tag, attributes, words, marks) of every block, by the patterns.
         pub fn blocks(text: &str) -> Vec<(String, String, String, Vec<String>)> {
             let body = COMMENT.replace_all(text, "");
             let (mut out, mut pos) = (Vec::new(), 0);
@@ -481,7 +480,7 @@ mod tests {
         }
     }
 
-    // Each scan reads what its pattern read (462 T566): over the record's 1,705 pages the reader's blocks were the same when it landed.
+    // Each scan reads what its pattern reads.
     #[test]
     fn the_scans_read_what_the_patterns_read() {
         let cases = [
@@ -495,7 +494,7 @@ mod tests {
             "<blockquote class=x>q</blockquote><dd>d<td>t</td><li>l</p>",
             "<p class=\"intro\">i</p><p>no close at all",
             "plain\u{3000}text\u{a0} &amp; more",
-            // the one scan's ground (472 T09): a tag holding a mark or a break, a key holding markup, `<>` and a stray `>`
+            // the one scan's ground: a tag holding a mark or a break, a key holding markup, `<>` and a stray `>`
             "<p>a<b <sup class=\"fn\" data-note=\"k\"></sup> x>c</p>",
             "<li>a<i <br> b>c<br>d",
             "<p>x<sup class=\"fn\" data-note=\"a<br>b<i>\"></sup>y",

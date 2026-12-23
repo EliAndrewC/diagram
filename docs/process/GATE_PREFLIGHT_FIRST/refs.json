@@ -91,7 +91,6 @@
     "docs/records/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
     "docs/records/review-ledger/2026-12-33.md",
     "rust/gate/crates/checks/src/checks/documents/derived_quick.rs",
-    "rust/gate/crates/land_hand_in/src/hand_in/generated.rs",
     "rust/gate/crates/measure/src/preflight.rs",
     "rust/gate/crates/measure/src/preflight/tests.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks.rs",

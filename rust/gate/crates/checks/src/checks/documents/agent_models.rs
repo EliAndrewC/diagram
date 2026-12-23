@@ -1,3 +1,5 @@
+// PROCESS: CHECK_AGENT_PINS_ITS_TIER.tier_pinned
+// PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named
 // Every subagent check runs on the tier recorded for it: a model and an effort, both pinned in its file.
 //
 // Judgment runs on Opus. What is purely mechanical is a script and runs on no model. A downgrade stands only after the cheaper model is run
@@ -8,6 +10,7 @@
 // check's quality and cost would change with whatever the session happens to run on. Both keys are owed by every file but those of
 // `SESSION_TIER`, and the roster is derived from the directory: a new agent owes its tier here the day it lands.
 //
+// PROCESS: AGENT_OMITS_ROOT_CLAUDE_MD.claude_md_omitted
 // A defined agent is not handed the CLAUDE.md files: what a subagent should know belongs in its own specification, and the files cost tens
 // of thousands of tokens at every launch. Every file carries `omitClaudeMd: true` but the ones `KEEPS_CLAUDE_MD` names.
 //
@@ -252,27 +255,32 @@ fn the_agents_directory_was_found() {
     assert_eq!(found(&real()), Vec::<String>::new());
 }
 
+// Asserts CHECK_AGENT_PINS_ITS_TIER.tier_pinned.
 #[test]
 fn every_agent_file_has_a_tier_and_every_tier_has_a_file() {
     assert_eq!(untiered(&tiered(real()), &TIERS), Vec::<String>::new());
 }
 
+// Asserts CHECK_AGENT_PINS_ITS_TIER.tier_pinned.
 #[test]
 fn no_agent_inherits_its_model() {
     assert_eq!(inherited_model(&tiered(real())), Vec::<String>::new());
 }
 
+// Asserts CHECK_AGENT_PINS_ITS_TIER.tier_pinned.
 #[test]
 fn no_agent_inherits_its_effort() {
     assert_eq!(inherited_effort(&tiered(real())), Vec::<String>::new());
 }
 
+// Asserts CHECK_AGENT_PINS_ITS_TIER.tier_pinned.
 #[test]
 fn every_agent_file_agrees_with_the_tier_table() {
     assert_eq!(disagreeing(&real(), &TIERS), Vec::<String>::new());
 }
 
 // The builder's agent runs on the session's model and effort: its file pins neither, and the tier rules pass over it.
+// Asserts CHECK_AGENT_PINS_ITS_TIER.session_tier_named.
 #[test]
 fn a_session_tier_agent_pins_neither_key() {
     assert_eq!(session_pinned(&real()), Vec::<String>::new());
@@ -287,6 +295,7 @@ fn a_session_tier_agent_pins_neither_key() {
     assert_eq!(tiered(seeded).keys().collect::<Vec<_>>(), ["x"]);
 }
 
+// Asserts AGENT_OMITS_ROOT_CLAUDE_MD.claude_md_omitted.
 #[test]
 fn every_agent_launches_without_the_claude_md_files() {
     assert_eq!(claude_md(&real(), &KEEPS_CLAUDE_MD), Vec::<String>::new());
@@ -313,6 +322,8 @@ fn a_file_without_frontmatter_is_named_and_one_with_it_pinned() {
     assert!(bad[0].starts_with("b.md: no YAML frontmatter"), "{bad:?}");
 }
 
+// Asserts CHECK_AGENT_PINS_ITS_TIER.tier_pinned.
+// Asserts AGENT_OMITS_ROOT_CLAUDE_MD.claude_md_omitted.
 #[test]
 fn every_defect_of_the_roster_is_named_with_its_fix() {
     let fm = |pairs: &[(&str, &str)]| {

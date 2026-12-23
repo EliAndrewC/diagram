@@ -1,12 +1,9 @@
-// A BUILDER'S SCRATCH IS LEFT OUT OF ITS HAND-IN (497 T13): the untracked files under the tree's `.scratch/` and its root `*.out`
-// files are moved into the tree's own git directory for the hand-in's whole run, so no `git add -A` of any of its paths stages them,
-// said in one line, and put back where they were when the run ends ([`Aside`]'s drop). WHY: staging held 17 such files (491 T03's
-// 14, `491-t03-branch.json` alone 27,075,031 bytes; 495 T29's 2; 495 T92's 1), committed by hand-ins because `.scratch/` was ignored
-// by nothing and the hand-in stages the whole tree. `.gitignore` names both now; this holds where a tree's ignore file lacks them or
-// a builder forced one in. A root `*.out` is the other name the month's hand-ins show (r278's `main-r278-done.out`, removed by
-// r279; `468-t158-hand.out`); the root logs and `<feature>-t<n>-` files and `scratchpad/`, `scratch/`, `tmp/` stay the task
-// crate's refusals (`builder_done/delta.rs`, 468 T151, 477 T457). A tracked file is no scratch to set aside: it is the work's, as
-// a deletion of one is.
+// A builder's scratch is left out of its hand-in: the untracked files under the tree's `.scratch/` and its root `*.out` files are
+// moved into the tree's own git directory for the hand-in's whole run, so that no `git add -A` of any of its paths stages them,
+// said in one line, and put back where they were when the run ends ([`Aside`]'s drop). The hand-in stages the whole tree, and would
+// commit such files, some of them tens of megabytes. `.gitignore` names both; this holds where a tree's ignore file lacks them or a
+// builder forced one in. The root logs and `<feature>-t<n>-` files and `scratchpad/`, `scratch/`, `tmp/` are refused by the task
+// crate instead (`builder_done/delta.rs`). A tracked file is no scratch to set aside: it is the work's, as a deletion of one is.
 
 use std::path::{Path, PathBuf};
 
@@ -19,7 +16,7 @@ const ASIDE: &str = "l7r-scratch-aside";
 const SCRATCH_DIR: &str = ".scratch";
 const SCRATCH_OUT: &str = ".out";
 
-// THE SCRATCH OF A TREE SET ASIDE FOR ITS HAND-IN, until drop puts it back.
+// The scratch of a tree set aside for its hand-in, until its drop puts it back.
 pub(super) struct Aside {
     tree: PathBuf,
     dir: PathBuf,
@@ -30,7 +27,7 @@ pub(super) struct Aside {
 pub(super) fn set_aside(tree: &Path) -> Result<Aside, String> {
     let dir = git_dir(tree)?.join(ASIDE);
     put_back(tree, &dir);
-    // the root's `.out` files by name: a pathspec opening with `*` walks every directory of the tree, the ignored ones too (502 T21)
+    // the root's `.out` files by name: a pathspec opening with `*` walks every directory of the tree, the ignored ones too
     let named = io(std::fs::read_dir(tree))?.flatten();
     let outs: Vec<String> = named
         .filter(|e| e.file_type().is_ok_and(|t| !t.is_dir()))

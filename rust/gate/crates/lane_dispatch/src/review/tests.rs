@@ -1,6 +1,6 @@
-// The tier review of a batch (feature 464 T06), red first: a batch of three hand-ins, its bundle holding each Decisions list and
-// diff, the reviewer's reply with one finding of each of two classes recorded, the batch red until its fix-up answers them, then
-// green; through the lane's own command line.
+// The tier review of a batch, through the lane's own command line: a batch of three hand-ins, its bundle holding each Decisions
+// list and diff, the reviewer's reply with one finding of each of two classes recorded, the batch red until its fix-up answers
+// them, then green.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -93,7 +93,7 @@ fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_cla
     let log = l7r_gate_reviews::reviews::tier_review::read(&common);
     assert_eq!(log[1]["tasks"], json!(["T03"]));
     assert_eq!(log[1]["commit"], json!(c));
-    // THE FIX-UP CHECK (464 T28): the commit alone answers nothing - its check is bundled and owed (exit 3)
+    // the fix-up's commit alone answers nothing: its check is bundled and owed (exit 3)
     let fx = hand_in(
         tree,
         "rust/fx.rs",
@@ -150,7 +150,7 @@ fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_cla
     )
     .unwrap();
     let check2 = tree.join("check2.txt").to_string_lossy().into_owned();
-    // a short name is recorded under the commit's full one (464 T57); a name that is no commit refused
+    // a short name is recorded under the commit's full one; a name that is no commit is refused
     let said = run(&["fixed", "464-1", &fx[..10], &check2], &common, tree);
     assert_eq!(
         said.stdout,
@@ -261,9 +261,10 @@ fn a_decisions_list_ends_at_its_items_and_a_long_diff_is_cut_at_a_char_boundary(
     assert!(t.contains("## abc - s\n\nFeature -, tasks (no hand-in names it)."));
 }
 
-// Lane-16's shape (464 T50): 26 changes reviewed before - lane-13's 14 (its one finding answered by a fix-up), then lane-14 and
-// lane-15 over all 26 (three findings each, never answered) - and 3 new. The 23 answered are carried as a line each naming the
-// review that passed them; the 3 with findings open are bundled whole with the latest review's findings listed; the 3 new whole.
+// A batch formed after an ended one: 26 of its changes were reviewed before, 14 of them in one batch whose one finding a fix-up
+// answered, then all 26 in each of two batches with three findings that were never answered, and 3 are new. The 23 answered are
+// carried as a line each, which names the review that passed them; the 3 with findings open are bundled whole with the latest
+// review's findings listed; the 3 new ones whole.
 #[test]
 fn a_batch_after_an_ended_one_carries_its_reviewed_changes_by_reference_and_bundles_those_with_findings_open(
 ) {
@@ -334,10 +335,10 @@ fn a_batch_after_an_ended_one_carries_its_reviewed_changes_by_reference_and_bund
     assert!(!bundled.contains("+rust/c0.rs"), "{bundled}");
 }
 
-// Lane-23 to lane-24's shape (464 T73): a re-formed batch carries each change onto a new base as a NEW commit, so no earlier
-// `reviewed` line names it; its patch-id (`git patch-id --stable`) is the earlier review's. Of lane-23's four: two answered are
-// carried by reference, one with its finding open is shown whole with it listed, one changed on the way (another patch) is shown
-// whole as new; the fix-up, checked under its short name and carried as a new commit, is carried by reference too.
+// A batch formed again carries each change onto a new base as a new commit, so no earlier `reviewed` line names it, but its
+// patch-id (`git patch-id --stable`) is the earlier review's. Of the four here, two answered are carried by reference, one with
+// its finding open is shown whole with the finding listed, and one changed on the way (another patch) is shown whole as new. The
+// fix-up, checked under its short name and carried as a new commit, is carried by reference too.
 #[test]
 fn a_change_carried_onto_a_new_base_as_a_new_commit_is_found_by_its_patch_id() {
     let dir = repo("lane-review-patch-id");
@@ -422,9 +423,9 @@ fn a_change_carried_onto_a_new_base_as_a_new_commit_is_found_by_its_patch_id() {
     assert!(!c0 && !fx, "{b}");
 }
 
-// A FIX-UP'S OWN FINDINGS THAT STOP NOTHING (464 T64, the round arbiter's ask:lane-24-fixup): a check whose own findings are all
-// `stops: no` records the batch green (exit 0) and files each as a task under the feature the answered findings share; one the
-// filing refuses is named with its `make task-add` and exit 1, the batch still green; a `stops: yes` one keeps it red.
+// A check of a fix-up whose own findings are all `stops: no` records the batch green (exit 0) and files each as a task under the
+// feature that the answered findings share. One that the filing refuses is named with its `make task-add`, exit 1, the batch
+// still green. A `stops: yes` one keeps the batch red.
 #[test]
 fn a_fix_up_check_whose_own_findings_all_stop_nothing_is_green_and_files_each_as_a_task() {
     use std::cell::RefCell;
@@ -471,7 +472,7 @@ fn a_fix_up_check_whose_own_findings_all_stop_nothing_is_green_and_files_each_as
     let t = &asked[0].1;
     let own = t.contains("fix-up fff999's own finding f2 (edge, stops: no");
     assert!(own, "{t}");
-    // 477 T344: a fix-up's own findings name the tasks of the findings it answered (f1, on 461 T1) as their FOLLOW parents
+    // a fix-up's own findings name the tasks of the findings it answered (f1, on 461 T1) as their FOLLOW parents
     assert_eq!(by.into_inner()[0], ["461 T1"]);
     assert_eq!(run(&["state", "b1"], common, common).code, 0);
     // one that stops: red, nothing filed; findings answered across two features file under HOME
@@ -501,9 +502,8 @@ fn a_fix_up_check_whose_own_findings_all_stop_nothing_is_green_and_files_each_as
     assert!(said.contains("filed on the fix-up: f3 - red"), "{said}");
 }
 
-// 477 T06 (lane-240's f305): a fix-up's own finding on a batch whose answered findings span 468 and 470 - both filed into 477 -
-// is filed into 477, never HOME's closed 464 (lane-163's f219/f220, 464 T179/T180); a mix with any other feature still falls to
-// HOME (477's spec, Out of scope).
+// A fix-up's own finding on a batch whose answered findings span 468 and 470, both of which file into 477, is filed into 477 and
+// not under HOME, whose feature is closed. A mix with any other feature still falls to HOME.
 #[test]
 fn a_fix_up_s_own_finding_on_a_468_and_470_batch_is_filed_into_477() {
     use std::cell::RefCell;
@@ -543,9 +543,9 @@ fn a_fix_up_s_own_finding_on_a_468_and_470_batch_is_filed_into_477() {
     assert_eq!(asked.into_inner(), ["477"]);
 }
 
-// 464 T126 (lane-26's f48): a RED fix-up check's `stops: no` findings - its own, and one it left open stopping nothing (464 T124) -
-// are still carried: its `fixed` line names them, which answers them, so they are filed as tasks there too, never answered and
-// lost beside the `stops: yes` one that keeps the batch red, which is filed as nothing.
+// The `stops: no` findings of a red fix-up check, its own and one it left open, are carried too. Its `fixed` line names them,
+// which answers them, so unfiled they would be answered and lost. The `stops: yes` one beside them keeps the batch red and is
+// filed as nothing.
 #[test]
 fn a_red_fix_up_checks_carried_finding_is_filed_beside_the_one_that_stops() {
     use std::cell::RefCell;
@@ -588,7 +588,7 @@ fn a_red_fix_up_checks_carried_finding_is_filed_beside_the_one_that_stops() {
     assert_eq!(fixed["carried"], json!(["f4", "f2"]));
 }
 
-// The filing's own code (464 T64): the id read from `task-add`'s reply, and a tree with no feature's tasks.md refused in its words.
+// The filing's own code: the id read from `task-add`'s reply, and a tree with no feature's tasks.md refused in its words.
 #[test]
 fn a_carried_finding_is_filed_by_task_adds_own_code_and_its_id_read_from_the_reply() {
     assert_eq!(
@@ -603,7 +603,7 @@ fn a_carried_finding_is_filed_by_task_adds_own_code_and_its_id_read_from_the_rep
         .unwrap_err()
         .why;
     assert!(why.contains("task-add: "), "{why}");
-    // a reply naming its id is a filing, with the text it wrote (lane-283's r342: that arm reached by no test)
+    // a reply naming its id is a filing, with the text it wrote
     let said = l7r_gate_core::Reply {
         stdout: "task-add: T7 filed in specs/464-x/tasks.md\n".to_owned(),
         stderr: String::new(),
@@ -620,8 +620,8 @@ fn a_carried_finding_is_filed_by_task_adds_own_code_and_its_id_read_from_the_rep
     assert_eq!((filed.id.as_str(), filed.wrote), ("T7", wrote));
 }
 
-// 464 T93 (lane-28's review f49): the event log's mark of a review dispatch, read from the very prompts `review_dispatch` and
-// `check_dispatch` give, is the bundle's path alone - its `BUNDLE=` key left off - so `lane_wake::owed::logged` finds the dispatch.
+// The event log's mark of a review dispatch, read from the very prompts that `review_dispatch` and `check_dispatch` give, is the
+// bundle's path alone, its `BUNDLE=` key left off, so that `lane_wake::owed::logged` finds the dispatch.
 #[test]
 fn the_mark_of_each_dispatch_prompt_is_its_bundle_path_without_the_bundle_key() {
     let dir = l7r_gate_core::ci::fixtures::scratch("review-mark");
@@ -652,9 +652,8 @@ fn the_mark_of_each_dispatch_prompt_is_its_bundle_path_without_the_bundle_key() 
     }
 }
 
-// AN OPEN FINDING THAT STOPS NOTHING (464 T124; lane-34's f56, a scope finding on a stale task line the fix-up left open): the
-// check's `OPEN <id> | stops: no` line carries it - the batch green, exit 0, and the finding filed as a task under its own
-// change's feature, its class and words in the title.
+// An open finding that stops nothing: the check's `OPEN <id> | stops: no` line carries it. The batch is green, exit 0, and the
+// finding is filed as a task under its own change's feature, its class and words in the title.
 #[test]
 fn a_fix_up_check_leaving_open_a_finding_that_stops_nothing_is_green_and_files_it_under_its_feature(
 ) {
@@ -695,7 +694,7 @@ fn a_fix_up_check_leaving_open_a_finding_that_stops_nothing_is_green_and_files_i
     assert_eq!(run(&["state", "lane-34"], common, common).code, 0);
 }
 
-// 464 T124: an open finding on a commit no change of the batch names has no feature of its own: filed under [`super::HOME`].
+// An open finding on a commit that no change of the batch names has no feature of its own, and is filed under [`super::HOME`].
 #[test]
 fn an_open_finding_of_no_change_s_commit_is_filed_under_the_home_feature() {
     use std::cell::RefCell;
@@ -725,9 +724,8 @@ fn an_open_finding_of_no_change_s_commit_is_filed_under_the_home_feature() {
     assert_eq!(asked.into_inner(), [super::HOME.to_owned()]);
 }
 
-// 463 T049: in the develop branch layout each dispatch's `TREE=` is the coordinator's tree (the registry's entry), where
-// `make tier-review` runs - never the main checkout that holds the git common directory (the old shape's clone answer removed by
-// 476 T34).
+// Each dispatch's `TREE=` is the coordinator's tree, as the registry names it, where `make tier-review` runs, and never the main
+// checkout that holds the git common directory.
 #[test]
 fn each_dispatch_names_the_coordinator_s_tree() {
     let dir = l7r_gate_core::ci::fixtures::scratch("review-layout");
@@ -742,9 +740,9 @@ fn each_dispatch_names_the_coordinator_s_tree() {
     assert!(super::check_dispatch(&common, &file, "lane-9", "abc").contains(&clone));
 }
 
-// `make tier-review DO=reply` is the general `make wait-reply FORM=verdict` (468 T35, folding T26's own reading onto T33's): an
-// interim stop is owed with the command again, the final `VERDICT:` reply is saved whole - its directory made, as the general
-// wait makes it - and the saved line points on to the record.
+// `make tier-review DO=reply` is the general `make wait-reply FORM=verdict`: an interim stop is owed with the command again, the
+// final `VERDICT:` reply is saved whole, its directory made as the general wait makes it, and the saved line points on to the
+// record.
 #[test]
 fn the_reply_is_the_general_wait_in_the_verdict_form_and_points_on_to_the_record() {
     let said = |id: &str, text: &str| {
@@ -800,7 +798,7 @@ fn the_reply_is_the_general_wait_in_the_verdict_form_and_points_on_to_the_record
     assert!(r.stderr.contains("cannot write"), "{}", r.stderr);
 }
 
-// The agent file says the rule this command serves (468 T26): the tier-cycle waits in its turn, never ends it on the reviewer.
+// The agent file says the rule this command serves: the tier-cycle waits in its own turn and never ends it on the reviewer.
 #[test]
 fn the_tier_cycle_agent_file_waits_for_its_reviewer_in_its_own_turn() {
     let file =
@@ -819,11 +817,10 @@ fn the_tier_cycle_agent_file_waits_for_its_reviewer_in_its_own_turn() {
     assert!(!promised, "a foreground dispatch promised");
 }
 
-// A FINDING DEFERRED TO A FILED TASK OUTLIVES ITS FIX-UP'S VOID (468 T106; lane-125, 2026-12-03 07:32Z): the fix-up check left
-// f180 - the before/after hook-cost figure, measurable only once 468 T106 runs on main - `OPEN ... | stops: no`, and it was filed
-// as a task; a cut then voided the fix-up, its `fixed` line answering nothing, so f180 read red again and ejected T106, the
-// change the GM most wanted landed. The filing is recorded as the finding's answer (`deferred`, the task's id) and a void leaves
-// it standing; the finding the voided fix-up answered in its code (f179) is red again, its fix gone with the commit.
+// A finding deferred to a filed task outlives its fix-up's void. The check left f2 open as `stops: no` and it was filed as a
+// task, which is recorded as the finding's answer (`deferred`, with the task's id). A void of the fix-up leaves that standing;
+// else the finding would read red again and its change be ejected for something already filed. The finding that the voided fix-up
+// answered in its code (f1) is red again, its fix gone with the commit.
 #[test]
 fn a_finding_the_fix_up_deferred_to_a_filed_task_stays_answered_when_the_fix_up_is_voided() {
     let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-deferred-void");
@@ -863,7 +860,7 @@ fn a_finding_the_fix_up_deferred_to_a_filed_task_stays_answered_when_the_fix_up_
     assert_eq!(units, ["review f1 prose"]);
 }
 
-// 468 T106: a deferral the log cannot take is said with the filing, exit 1 - the task filed, its answer unrecorded.
+// A deferral that the log cannot take is said with the filing, exit 1: the task is filed, its answer unrecorded.
 #[test]
 fn a_deferral_the_log_cannot_take_is_said() {
     let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-deferred-unwritable");
@@ -894,10 +891,9 @@ fn a_deferral_the_log_cannot_take_is_said() {
     assert!(said.contains(both), "{said}");
 }
 
-// 468 T152 (the GM 2026-12-04: a defect counts "only if defect means a real defect and not a lint error we're trivially fixing
-// which shouldn't even be its own task"), replaying lane-125: its fix-up 48c4a2da2d's own prose finding f183 (filed as 468 T113, a
-// doc line put above the wrong function) and a prose finding the fix-up left open (lane-123's f172, filed as 468 T101) are FOLDED -
-// no task filed, a `folded` line each, answered - while a scope finding beside them is filed exactly as before.
+// A trivial finding is not worth a task of its own. The fix-up's own prose finding (f3) and one that the fix-up left open (f2)
+// are folded into the next fix-up: no task filed, a `folded` line each, answered. A scope finding beside them is filed as any
+// other.
 #[test]
 fn a_fix_up_check_s_trivial_findings_are_folded_into_the_next_fix_up_and_a_real_one_still_filed() {
     use std::cell::RefCell;
@@ -952,7 +948,7 @@ fn a_fix_up_check_s_trivial_findings_are_folded_into_the_next_fix_up_and_a_real_
     assert_eq!(run(&["state", "lane-125"], common, common).code, 0);
 }
 
-// A fold the log cannot take (468 T152) is said, exit 1: the log made a directory by the filing of the scope finding before it.
+// A fold that the log cannot take is said, exit 1; the filing of the scope finding before it has made the log a directory.
 #[test]
 fn a_fold_the_log_cannot_take_is_said() {
     let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-fold-unwritable");
@@ -982,7 +978,7 @@ fn a_fold_the_log_cannot_take_is_said() {
     assert_eq!(code, 1, "{said}");
     let said_so = said.contains("  folded: f1 NOT recorded - tier review: ");
     assert!(said_so, "{said}");
-    // 468 T180: the uncarry that follows it cannot be written either, and is said too
+    // the uncarry that follows it cannot be written either, and is said too
     let uncarried = said.contains("  uncarried: f1 NOT recorded - tier review: ");
     assert!(uncarried, "{said}");
 }

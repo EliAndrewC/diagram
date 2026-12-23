@@ -1,8 +1,8 @@
-// CASE: A LANDING RED FROM A FILING'S LINE BLAMES NO CHANGE (494 T74; lane-606, 2026-12-19): T01 handed in and promoted, a filing on
-// `develop` after it holds a line the push's table refuses, and the refusal cites the document T01 wrote. The landing says the line,
-// no change of the batch is named for it, main stands; the filing mended and promoted, the same landing moves main to `develop`.
-// The landing prints its refusal to the process's own output, which a test in it cannot read back, so the text attributed is that
-// refusal as the landing prints it, over the one row the stand-in says.
+// A LANDING RED FROM A FILING'S LINE BLAMES NO CHANGE: T01 handed in and promoted, a filing on `develop` after it holds a line the push's
+// table refuses, and the refusal cites the document T01 wrote. The landing says the line, no change of the batch is named for it, main
+// stands; the filing mended and promoted, the same landing moves main to `develop`. The landing prints its refusal to the process's own
+// output, which a test in it cannot read back, so the text attributed is that refusal as the landing prints it, over the one row the
+// stand-in says.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_lane_base::attribute::{reds, refusal, Change, Refusal};

@@ -11,7 +11,7 @@ Much of the repository is the process tooling that runs the work (the lane, buil
 | you are | read |
 |---|---|
 | drawing a map | `docs/guidance/maps/usage.md`; for a building or compound also `docs/guidance/maps/buildings.md`; before scripting a settlement map, `docs/guidance/maps/migration-plan.md` |
-| changing the engine, a pool map's spec or a test | `l7r/diagram/CLAUDE.md` - the dev loop; it loads by itself under `l7r/diagram/`, `pool/` and `tests/` |
+| changing the engine or a pool map's spec | `l7r/diagram/CLAUDE.md` - the dev loop; it loads by itself under `l7r/diagram/` and `pool/` |
 | writing or checking the research record | `research/CLAUDE.md` - it loads by itself under `research/` |
 
 Every top-level folder, with when to look there: "Folders", at the end.
@@ -63,7 +63,9 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
 
 - Feature work is a feature under `specs/`: the claim (`make claim SLUG=<slug>`, export both lines it prints), the GM's words in
   `request.md`, the spec and its `spec-fidelity` review against those words, the plan sections, the tasks
-  (`docs/process/feature-work/part-1.md`, "The route"); a tweak is done directly.
+  (`docs/process/feature-work/part-1.md`, "The route"); a tweak needs no feature.
+- The coordinating session talks to the GM and hands the work out: a code change goes to a builder, a spec or plan to a spec agent, and
+  a hook refuses it the edit. A small wording edit of a document is its own (`docs/process/COORDINATOR_ONLY_ORCHESTRATES/`).
 - **A feature is filed only with the GM's approval**, proposed in the turn's FINAL message; one he asked to be filed is
   approved by the asking, and an overflow feature (the successor of a feature at its task cap) needs none. `make open-features` lists what is open.
 - A builder's brief is SIZED (one task, at most three jobs) and opens with `make builder-brief T= F= KIND=`'s block; a
@@ -85,6 +87,7 @@ Full text: `docs/process/efficiency-tooling.md` ("Verification and iteration, fr
 
 - Everything runs through `make` (each target's `##` line in the Makefile says what it takes): `make quick` while iterating,
   `make done` once at the end, backgrounded, never polled; `make done` reports every failure together - fix them all, re-run once.
+  A green check covers the map code (`rust/mode_a/`, `rust/phases/`) only while `make switches` shows `map-work` at `on`.
 - An output may differ from what it replaces so long as everything works and the research claims hold - no change is held
   to its bytes, and speed work may always change maps.
 - New Rust code owes 100% line coverage from its own tests. Edit with `Edit`; a large file through its make target.
@@ -95,9 +98,10 @@ Full text: `docs/process/efficiency-tooling.md` ("Verification and iteration, fr
 
 The full spec and every failure mode: `docs/process/worktrees.md`.
 
-- `/diagram` is the one checkout, clean on `main`: landed state and the rendered maps, never a workspace. Every worktree hangs off
-  it at `/diagram/.worktrees/<role>`: the coordinating session works in `coordinator` (detached; a session needs no particular
-  name), a builder in the pool tree its brief names.
+- `/diagram` is the one checkout, clean on `main`: landed state and the rendered maps, never a workspace. Every working tree hangs
+  off it at `/diagram/.worktrees/<role>`: the coordinating session works in `coordinator` (detached; a session needs no particular
+  name), a builder in the pool tree its brief names. A scratch tree alone, for a baseline or a measurement, goes under `/tmp`
+  (`git worktree add --detach /tmp/base HEAD`, never a stash).
 - Stop-work: commit, then, where `make tiers` shows `hand-in-base` `staged`, `make file-staged MSG=`, which files onto
   `staging` and never pushes to main - or, at `origin`, `scripts/sync-with-main.sh done`.
 - A task's work goes in by its hand-in, `make builder-done`, which ticks its box and commits onto `staging`. PROMOTION moves
@@ -109,13 +113,14 @@ The full spec and every failure mode: `docs/process/worktrees.md`.
 
 ## What is enforced
 
-Every guard has a message naming the compliant command, and an escape stating a reason of two words or more; every firing is
-recorded (`make guard-log GUARD=<name>`). What is enforced: `make guards`; each guard's rule and ruling: `docs/process/<IDENT>/`,
-for the idents it cites (index: `docs/process/guards/CLAUDE.md`).
+Every guard has a message naming the compliant command and, where it allows one, an escape stating a reason of two words or more
+(some have none by design); every firing is recorded (`make guard-log GUARD=<name>`). What is enforced: `make guards`; each guard's
+rule and ruling: `docs/process/<IDENT>/`, for the idents it cites (index: `docs/process/guards/CLAUDE.md`).
 
 ## Folders
 
-A folder's own `CLAUDE.md`, where it has one, says the rest.
+A folder's own `CLAUDE.md`, where it has one, says the rest. Adding a top-level folder: first search the code for lists of folder
+names, since no test sees a folder that such a list misses.
 
 - `.cargo/` - the Rust build's settings: when a build's flags or target directory surprise you.
 - `.claude/` - Claude Code's settings, `agents/` (the review and verification agents), `workflows/`: when you

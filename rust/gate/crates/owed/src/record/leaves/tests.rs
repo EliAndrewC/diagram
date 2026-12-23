@@ -1,4 +1,4 @@
-// The edit router, the fragment listing, and the two batch verbs, on scratch trees: `hm_record.py`'s selftest shapes and the hook's own payloads.
+// The edit router, the fragment listing and the two batch verbs, on scratch trees, with payloads as the hook sends them.
 
 use std::path::Path;
 use std::process::Command;

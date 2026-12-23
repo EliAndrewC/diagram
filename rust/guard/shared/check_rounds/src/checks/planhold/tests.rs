@@ -32,20 +32,20 @@ fn a_dispatch_takes_a_hold() {
         state["plan_holds"]["t1"],
         json!({"feature": "900-a", "task": "T01", "blocks": [], "t": 1.5, "state": "pending"})
     );
-    // a task's bundle keyed by its tree (451 T288): `plan-<feature>-<task>-<8 hex>` takes the same hold
+    // a task's bundle keyed by its tree, `plan-<feature>-<task>-<8 hex>`, takes the same hold
     let keyed = format!("Read {}/plan-900-a-T01-0123abcd/MANIFEST.md", d.display());
     hold(&mut state, "t5", &keyed, 1.5, None);
     assert_eq!(
         state["plan_holds"]["t5"],
         json!({"feature": "900-a", "task": "T01", "blocks": [], "t": 1.5, "state": "pending"})
     );
-    // the tree its call ran in, the one its write-back runs in (451 T123)
+    // the tree its call ran in, the one its write-back runs in
     hold(&mut state, "t4", &prompt, 1.5, Some(&d));
     let root = state["plan_holds"]["t4"]["root"].clone();
     assert_eq!(root, json!(d.to_string_lossy()));
     let blocks = d.join("plan-900-a-blocks-x");
     std::fs::create_dir_all(&blocks).unwrap();
-    // the key as plan.md holds it, a quote, a backslash and a non-ASCII letter kept (461 T70); a comment with no digest is no key
+    // the key as plan.md holds it, a quote, a backslash and a non-ASCII letter kept; a comment with no digest is no key
     let sha = "0123abcd".repeat(8);
     let text = format!("<!-- block \"## A \"q\"\" sha256 {sha} -->\nnot one\n<!-- block \"x\" sha256\n<!-- block \"k\\z caf\u{e9}\" sha256 {sha} -->\n");
     std::fs::write(blocks.join("blocks.md"), text).unwrap();
@@ -85,7 +85,7 @@ fn a_hold_is_live_or_dead_by_its_age() {
     assert!(!live(&json!({"state": "pending", "t": 0.0}), 10.0));
     let mut state = json!({"plan_holds": {"a": {"state": "pending", "t": 0.0}, "b": {"state": "pending", "t": 950.0}, "c": {"state": "running", "t": 0.0}, "d": {"state": "running", "t": -1000.0}}});
     purge(&mut state, 1000.0);
-    // a running hold past HOLD_MAX_S goes too (451 T489)
+    // a running hold past HOLD_MAX_S goes too
     let keys: Vec<&String> = state["plan_holds"].as_object().unwrap().keys().collect();
     assert_eq!(keys, ["b", "c"]);
     purge(&mut json!({}), 1.0);
@@ -104,7 +104,7 @@ fn a_snapshot_is_written_back_when_held_text_changes() {
         .unwrap()
         .contains("held body"));
     assert_eq!(state["plan_holds"].as_object().unwrap().len(), 3);
-    // kept once a hold and tree (451 T387): a later call's start takes nothing, and an unchanged end keeps it while the hold is open
+    // kept once a hold and tree: a later call's start takes nothing, and an unchanged end keeps it while the hold is open
     let kept = state["plan_snaps"].clone();
     snapshot(&mut state, Some(&root), 1500.0);
     assert_eq!(state["plan_snaps"], kept);
@@ -167,7 +167,7 @@ fn a_held_block_is_written_back() {
         std::fs::read_to_string(root.join("specs/900-a/plan.md")).unwrap(),
         PLAN
     );
-    // a held block's heading renamed (451 T80): HEAD paired the blocks left by order and wrote T01's old text over T02's block
+    // a held block's heading renamed: the blocks left are not paired by order, which would write T01's old text over T02's block
     let mut renamed =
         json!({"plan_holds": {"h": running("", &["## T01 the bath", "## T02 other"], 900.0)}});
     snapshot(&mut renamed, Some(&root), 1000.0);
@@ -296,7 +296,7 @@ fn a_write_to_held_text_is_refused() {
         json!({"file_path": plan, "old_string": "held body"}),
         3000.0,
     );
-    // a dead hold refuses nothing and offers no escape: `purge` drops it at a hooked call's start (451 T489, T496)
+    // a dead hold refuses nothing and offers no escape: `purge` drops it at a hooked call's start
     assert_eq!(late, "");
     let pending = json!({"plan_holds": {"h": {"feature": "900-a", "task": "T01", "t": 999.0, "state": "pending"}}});
     let said = refusal(
@@ -344,8 +344,8 @@ fn a_write_to_held_text_is_refused() {
     );
 }
 
-// An Edit is refused when its text overlaps the held section, the section's end exclusive (451 T77, found by T73's builder on
-// 2026-11-21: an edit of the next section's heading counted as inside the held one, the log's 3 Edit refusals of that shape).
+// An Edit is refused when its text overlaps the held section, the section's end exclusive, so that an edit of the next section's heading
+// passes.
 #[test]
 fn an_edit_is_held_only_where_it_overlaps_the_section() {
     let root = clone_at("boundary");
@@ -382,8 +382,7 @@ fn an_edit_is_held_only_where_it_overlaps_the_section() {
 }
 
 // A shell write is refused on text standing only in the held section where the write-back would catch the rest - a live hold and a
-// foreground call - and on any held text otherwise (451 T78, found by T77 on 2026-11-21: 7 of 18 replayed refusals matched only
-// text every section shares, each a live hold and a foreground call, so a write to another section was refused).
+// foreground call - and on any held text otherwise. Text every section shares would refuse a write to another section.
 #[test]
 fn a_shell_write_on_shared_text_is_refused_only_where_nothing_writes_it_back() {
     let root = clone_at("shared");
@@ -431,8 +430,7 @@ fn a_shell_write_on_shared_text_is_refused_only_where_nothing_writes_it_back() {
         })
         .collect();
     assert_eq!(misjudged, Vec::<usize>::new());
-    // a task's own headings apart in the plan: each place it stands is cut out, so text the rest holds too passes (451 T120; T78
-    // pinned it refused, the joined section standing nowhere)
+    // a task's own headings apart in the plan: each place it stands is cut out, so text the rest holds too passes
     std::fs::write(
         root.join("specs/900-a/plan.md"),
         format!("# plan\n\n## T01 the bath\n\nheld body\n\n{budget}\n\n## T02 other\n\n{budget}\n\n## T01 notes\n\nmore\n"),
@@ -446,8 +444,8 @@ fn a_shell_write_on_shared_text_is_refused_only_where_nothing_writes_it_back() {
     assert_eq!(refusal(&state, Some(&root), "Bash", &ti, 1000.0), "");
 }
 
-// `f`'s answer, or a failure once it runs past 20 s (feature 449 T185: a quadratic search, or a scan over an error it repeats, must
-// fail the test rather than hang it).
+// `f`'s answer, or a failure once it runs past 20 s: a quadratic search, or a scan over an error it repeats, must fail the test rather than
+// hang it.
 fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
     let (tx, rx) = std::sync::mpsc::channel();
     let _run = std::thread::spawn(move || tx.send(f()));
@@ -455,8 +453,8 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
         .expect("the search ran past its bound")
 }
 
-// A write past a million steps of command (feature 449 T185): `WRITE` erred at `fancy_regex`'s old limit and read as no write, so a
-// held plan's `tee` went unseen.
+// A write past a million steps of command, where `fancy_regex`'s default limit would make `WRITE` err and read as no write, so a held
+// plan's `tee` would go unseen.
 #[test]
 fn a_write_past_a_million_steps_is_seen() {
     let command = format!(
@@ -469,7 +467,7 @@ fn a_write_past_a_million_steps_is_seen() {
     );
 }
 
-// T01's section stands in two places: its own heading and Approach together, its part B past T02 (451 T80).
+// T01's section stands in two places: its own heading and Approach together, its part B past T02.
 const SPLIT: &str = "# plan\n\n## T01 the bath\n\nheld body of the section stands here\n\n### T01 Approach\n\nthe approach held too\n\n## T02 other\n\nother text\n\n## T01 part B\n\nthe far part of the held section\n";
 
 // The plan after `edit` of SPLIT under a live T01 hold, and the write-back's answer.
@@ -492,8 +490,8 @@ fn split_after(
     (std::fs::read_to_string(&plan).unwrap(), msg)
 }
 
-// A task whose own headings stand apart is written back in each place it stands, and the answer says what it restored (451 T80:
-// HEAD replaced the joined section, which stands nowhere, so it restored nothing and still said "the held text is written back").
+// A task whose own headings stand apart is written back in each place it stands, and the answer says what it restored: the section joined
+// stands nowhere in the plan, so replacing that would restore nothing.
 #[test]
 fn a_split_section_is_written_back_in_each_place() {
     let far = |p: &str| p.replace("the far part", "CHANGED far part");
@@ -525,9 +523,9 @@ fn a_split_section_is_written_back_in_each_place() {
     assert!(named, "{msg}");
 }
 
-// A write is judged against each place a split section stands, not their joined text, which stands nowhere in the plan (451 T120,
-// found by T80 on 2026-11-21: a Write of 444's plan unchanged was refused under a live T22 hold, an Edit running into the far place
-// went unseen, and a live foreground shell write on text every section shares was refused for such a section alone).
+// A write is judged against each place a split section stands, not their joined text, which stands nowhere in the plan: judged by that, a
+// Write of the plan unchanged would be refused, an Edit running into the far place would go unseen, and a live foreground shell write on
+// text every section shares would be refused for such a section alone.
 #[test]
 fn a_split_section_is_judged_in_each_place() {
     let root = clone_at("split-refusal");
@@ -589,8 +587,8 @@ fn a_split_section_is_judged_in_each_place() {
     assert_eq!(misjudged, Vec::<usize>::new());
 }
 
-// The first held heading gone leaves the text under it outside the section, and the next heading heads the place: writing the old
-// text over that place would stand the held body twice, so nothing is written back and the answer says so (451 T80).
+// The first held heading gone leaves the text under it outside the section, and the next heading heads the place: writing the old text over
+// that place would stand the held body twice, so nothing is written back and the answer says so.
 #[test]
 fn a_first_heading_gone_is_not_written_twice() {
     let cut = |p: &str| p.replace("## T01 the bath\n\n", "");
@@ -602,8 +600,8 @@ fn a_first_heading_gone_is_not_written_twice() {
     assert!(nothing, "{msg}");
 }
 
-// A held heading gone from the plan restores the places still standing and names the one it could not, and a write that restores
-// nothing says so: no text is dropped or duplicated (451 T80).
+// A held heading gone from the plan restores the places still standing and names the one it could not, and a write that restores nothing
+// says so: no text is dropped or duplicated.
 #[test]
 fn a_place_no_write_back_can_find_is_named() {
     let cut = |p: &str| {
@@ -629,9 +627,8 @@ fn a_place_no_write_back_can_find_is_named() {
     assert!(nothing, "{msg}");
 }
 
-// A hold is the tree's it was taken in (451 T123): a clone's worktrees share its check state, so a hold taken in the clone was
-// snapshotted, written back and refused on a worktree's own plan, and a snapshot under no id taken in one tree was written over the
-// other's plan (measured 2026-11-21, `/tmp/t123/measure.sh`). A hold that recorded no root, taken before T123, reaches every tree.
+// A hold is the tree's it was taken in: a clone's worktrees share its check state, so a hold that reached them all would be snapshotted,
+// written back and refused on a worktree's own plan. A hold that recorded no root reaches every tree.
 #[test]
 fn a_hold_is_written_back_and_refused_in_its_own_tree_alone() {
     let clone = clone_at("tree-clone");
@@ -671,7 +668,7 @@ fn a_hold_is_written_back_and_refused_in_its_own_tree_alone() {
     let said = restore(&mut state, Some(&clone), "");
     let restored = said.contains("the held text is written back") && read(&clone) == ours;
     assert!(restored, "{said}");
-    // a hold with no root, today's: snapshotted and written back in the other tree
+    // a hold with no root: snapshotted and written back in the other tree
     let mut old = json!({"plan_holds": {"h": legacy}});
     snapshot(&mut old, Some(&other), 1000.0);
     std::fs::write(
@@ -722,10 +719,9 @@ fn a_hold_is_written_back_and_refused_in_its_own_tree_alone() {
     assert!(in_other, "{there_heading} | {there_shared}");
 }
 
-// A hold is the tree's its bundle was built from (451 T295): a builder's dispatch runs with the session's clone as its cwd while
-// its bundle is built from its worktree's plan, so the hold took the clone as its tree - a `make task-add` in the clone was blamed
-// for changing the worktree's reviewed section and the clone's own text of it written back over the clone's plan (seen
-// 2026-11-26, T292's review; the MANIFEST's `Built from the tree` line is 451 T257's). A bundle naming no tree keeps the call's.
+// A hold is the tree's its bundle was built from: a builder's dispatch runs with the session's clone as its cwd while its bundle is built
+// from its worktree's plan, so a hold of the clone would blame a call there for changing the worktree's reviewed section and write the
+// clone's plan back. A bundle naming no tree keeps the call's.
 #[test]
 fn a_hold_is_the_tree_its_bundle_was_built_from() {
     let clone = clone_at("built-clone");
@@ -755,7 +751,7 @@ fn a_hold_is_the_tree_its_bundle_was_built_from() {
         "# Plan review bundle\n\nBuilt from the tree `{}`: record the verdict there, by the command below (451 T257).\n",
         tree.display()
     ));
-    // the plan-round cap reads it from the prompt (494 T64); a prompt naming no bundle has none
+    // the plan-round cap reads it from the prompt; a prompt naming no bundle has none
     assert_eq!(dispatched_tree(&prompt), Some(tree.clone()));
     assert_eq!(dispatched_tree("MODE 4: PLAN REVIEW"), None);
     let mut state = json!({});
@@ -791,8 +787,8 @@ fn a_hold_is_the_tree_its_bundle_was_built_from() {
     assert!(restored, "{said}");
 }
 
-// 477 T329: a held section rolled over into a `plan/` part (477 T238) is held there - an Edit of the part through it refused, a
-// change written back into the part, named by the part's path.
+// A held section rolled over into a `plan/` part is held there - an Edit of the part through it refused, a change written back into the
+// part, named by the part's path.
 #[test]
 fn a_held_section_in_a_rolled_over_part_is_held_there() {
     use l7r_records::features::archive::plan_parts::{END, MARK};
@@ -826,7 +822,8 @@ fn a_held_section_in_a_rolled_over_part_is_held_there() {
     );
 }
 
-// 498 T02: a held plan whose feature stands in the new layout is judged and written back there, and named by that path.
+// A held plan whose feature stands in a folder by its state (`specs/open/features/`) is judged and written back there, and named by that
+// path.
 #[test]
 fn a_held_section_of_a_moved_feature_is_written_back_where_it_stands() {
     let root = l7r_base::tempdir::TempDir::new("planhold-moved");

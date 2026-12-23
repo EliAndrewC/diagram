@@ -7,6 +7,7 @@ omitClaudeMd: true
 tools: Read, Grep
 ---
 
+<!-- PROCESS: RECORD_PAGE_WRITTEN_FOR_READER.format_checked -->
 <!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS -->
 
 ## What you check

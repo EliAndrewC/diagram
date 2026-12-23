@@ -1,10 +1,9 @@
-// A pop-up's Guesses as its reader meets them, references filled (feature 451 T192, the GM 2026-11-23: "Yes please tag the rest of
-// the record before resuming our port"). A Guesses bullet may be a reference, `- {NNNN#<id>}`, filled at build from the item's tag on
-// question NNNN's page (`l7r_gate_registry::items`). What a pop-up's checks judged is the bullet's TEXT, so what owes them is read
-// with each reference filled from its tag's `data-guess` whatever its label (a relabel cascades by regeneration and owes nothing, T187):
-// a bullet written out turned into a reference to a tag carrying its words owes no check; a tag's `data-guess` reworded owes each
-// pop-up that references it, as the bullet's own rewording would. The page's tags themselves are out of its fingerprint
-// (`items::strip`), so tagging a page owes no pop-up.
+// A pop-up's Guesses as its reader meets them, references filled. A Guesses bullet may be a reference, `- {NNNN#<id>}`, which the build
+// fills from the item's tag on question NNNN's page (`l7r_gate_registry::items`). A pop-up's checks judge the bullet's text, so what owes
+// them is read with each reference filled from its tag's `data-guess`, whatever the item's label (a relabel reaches the pop-up by
+// regeneration and owes nothing). Turning a written-out bullet into a reference to a tag with the same words therefore owes no check,
+// and rewording a tag's `data-guess` owes each pop-up that references it, as rewording the bullet would. The tags themselves are left out
+// of a page's fingerprint (`items::strip`), so tagging a page owes no pop-up.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -19,7 +18,7 @@ use super::super::units::re;
 static REFERENCE: LazyLock<Regex> =
     LazyLock::new(|| re(r"^- ((?:\[[a-z_]+=[^\]]*\]\s*)*)\{(\d{4})#([a-z0-9-]+)\}\s*$"));
 
-// Each `(question, id)` a Guesses text references, in order, each once.
+// Each `(question, id)` a Guesses text references, sorted, each once.
 #[must_use]
 pub fn references(guesses: &str) -> Vec<(String, String)> {
     let mut out: Vec<(String, String)> = guesses
@@ -35,9 +34,9 @@ pub fn references(guesses: &str) -> Vec<(String, String)> {
 // The item each reference names, by `(question, id)`.
 pub type Tagged = HashMap<(String, String), Item>;
 
-// Each reference's item read from the tree now, as the registry fills it at build (`Pages::locate`, 451 T200: its own question's
-// pages first, else the one other question tagging the id), so what owes a pop-up is what its reader is shown. `pages` is one
-// computation's, so a page many pop-ups reference is read once for them all (502 T88).
+// Each reference's item read from the tree now, found as the registry finds it at build (`Pages::locate`: its own question's pages first,
+// else the one other question that tags the id), so that what owes a pop-up is what its reader is shown. `pages` is one computation's,
+// so a page that many pop-ups reference is read once for them all.
 #[must_use]
 pub fn tagged_now(pages: &mut Pages, root: &Path, refs: &[(String, String)]) -> Tagged {
     refs.iter()
@@ -50,7 +49,7 @@ pub fn tagged_now(pages: &mut Pages, root: &Path, refs: &[(String, String)]) -> 
         .collect()
 }
 
-// Pages as tree paths, the form a revision's files are asked in.
+// Pages as paths from the root, the form in which a revision's files are asked for.
 fn tree_paths(root: &Path, files: Vec<PathBuf>) -> Vec<String> {
     files
         .into_iter()
@@ -63,8 +62,9 @@ fn tree_paths(root: &Path, files: Vec<PathBuf>) -> Vec<String> {
         .collect()
 }
 
-// Each reference's item at a revision, from `texts` (the named tree paths' texts there): its own question's pages first, else the
-// pages of the one question that tags the id now, read at that revision. Every question's pages are asked in one call, and parsed once.
+// Each reference's item at a revision, `texts` giving the named paths' texts there: from its own question's pages first, else from the
+// pages of the one question that tags the id now, read at that revision. The home questions' pages are asked for in one call and parsed
+// once.
 pub fn tagged_in(
     pages: &mut Pages,
     root: &Path,
@@ -105,8 +105,8 @@ pub fn tagged_in(
     out
 }
 
-// The Guesses text with each reference whose item is found replaced by `- <condition><its data-guess>`, whatever its label; a
-// reference naming no item is left as written.
+// The Guesses text with each reference whose item is found replaced by `- <condition><its data-guess>`, whatever its label. A
+// reference that names no item is left as written.
 #[must_use]
 pub fn resolved(guesses: &str, tagged: &Tagged) -> String {
     guesses

@@ -1,5 +1,5 @@
-// 494 T58: a builder whose held repair promotion waits for takes the critical slot with every counted one held; an ordinary builder and
-// an integrate repair (main's conflict, r635's kind) do not, and nor does that repair's own pre-warm.
+// A builder whose held repair promotion waits for takes the critical slot with every counted one held; an ordinary builder does
+// not, nor one holding an integrate repair of main's conflict that nothing waits for, nor the awaited repair's own pre-warm.
 
 use std::collections::BTreeMap;
 use std::path::Path;

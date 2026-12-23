@@ -1,4 +1,5 @@
-// A quote-check fix that keeps failing goes to the round arbiter (feature 399, kind B; from `hm_fixloop.py`): it counts per footnote beside the round counter.
+// Sends a quote-check fix that keeps failing to the round arbiter. It counts, per footnote, the rounds in a row that flagged it with its
+// text changed between them, beside the round counter, which counts a page's rounds.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
@@ -10,7 +11,8 @@ use serde_json::{json, Map, Value};
 use super::arbiter;
 use super::{map_mut, text};
 
-// A footnote is held at its third round after two failed fixes, as the round cap holds a page at its third round.
+// A footnote flagged in this many rounds in a row, changed between them, is held at its next, as the round cap holds a page at its third
+// round.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.quote_fix_held
 const HOLD_AT: u64 = 2;
 
