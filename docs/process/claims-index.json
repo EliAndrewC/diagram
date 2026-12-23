@@ -18067,6 +18067,326 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "DRIFTED"
  },
+ "rust/guard/run_state/src/guards/agent_stall_hooks.rs::Limits#AGENT_STALL_REPORTED": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_STALL_REPORTED.stall_shape",
+  "code": "533d053cf862a05f",
+  "note": "holds the stale, recent and tick settings the decision names; their defaults are set outside this unit",
+  "pages": {
+   "AGENT_STALL_REPORTED": {
+    "blocks": [
+     "89786a2023d5b95a",
+     "a83b623509a4393b",
+     "e4ff542c993149e6",
+     "c1409613d3fbee34",
+     "6f0436c3fdb00fef",
+     "945694cf8aa99e84",
+     "3c0ff1eca6d447e6",
+     "62675a1cc899650c",
+     "b389e5e22fe87501",
+     "2954a7c60e904739",
+     "029fb7ad039163dc",
+     "978dbaa106456eb4",
+     "bd06893d7cb7645d",
+     "d84f19db1cf33e06",
+     "48b514e5189a02ca",
+     "b6486b2fde9050ca",
+     "2301df7f0399b05b"
+    ],
+    "ident": "9a02cb16b8af5ba5"
+   }
+  },
+  "research": "08e0ff54b5a427f5",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/agent_stall_hooks.rs::cli#AGENT_STALL_REPORTED": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_STALL_REPORTED.pending_listed",
+  "code": "4b91d37a80d12037",
+  "note": "lists every transcript ending on a user record, no age limit",
+  "pages": {
+   "AGENT_STALL_REPORTED": {
+    "blocks": [
+     "89786a2023d5b95a",
+     "a83b623509a4393b",
+     "e4ff542c993149e6",
+     "c1409613d3fbee34",
+     "6f0436c3fdb00fef",
+     "945694cf8aa99e84",
+     "3c0ff1eca6d447e6",
+     "62675a1cc899650c",
+     "b389e5e22fe87501",
+     "2954a7c60e904739",
+     "029fb7ad039163dc",
+     "978dbaa106456eb4",
+     "bd06893d7cb7645d",
+     "d84f19db1cf33e06",
+     "48b514e5189a02ca",
+     "b6486b2fde9050ca",
+     "2301df7f0399b05b"
+    ],
+    "ident": "9a02cb16b8af5ba5"
+   }
+  },
+  "research": "08e0ff54b5a427f5",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/agent_stall_hooks.rs::cli#AGENT_STALL_REPORTED@2": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_STALL_REPORTED.ack_ends_it",
+  "code": "4b91d37a80d12037",
+  "note": "the mark is made by agent id beside the scanned directory",
+  "pages": {
+   "AGENT_STALL_REPORTED": {
+    "blocks": [
+     "89786a2023d5b95a",
+     "a83b623509a4393b",
+     "e4ff542c993149e6",
+     "c1409613d3fbee34",
+     "6f0436c3fdb00fef",
+     "945694cf8aa99e84",
+     "3c0ff1eca6d447e6",
+     "62675a1cc899650c",
+     "b389e5e22fe87501",
+     "2954a7c60e904739",
+     "029fb7ad039163dc",
+     "978dbaa106456eb4",
+     "bd06893d7cb7645d",
+     "d84f19db1cf33e06",
+     "48b514e5189a02ca",
+     "b6486b2fde9050ca",
+     "2301df7f0399b05b"
+    ],
+    "ident": "9a02cb16b8af5ba5"
+   }
+  },
+  "research": "08e0ff54b5a427f5",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/agent_stall_hooks.rs::judge#AGENT_STALL_REPORTED": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_STALL_REPORTED.stall_reported",
+  "code": "01f8c8b842c09a2f",
+  "note": "prints the report at the prompt and refuses nothing",
+  "pages": {
+   "AGENT_STALL_REPORTED": {
+    "blocks": [
+     "89786a2023d5b95a",
+     "a83b623509a4393b",
+     "e4ff542c993149e6",
+     "c1409613d3fbee34",
+     "6f0436c3fdb00fef",
+     "945694cf8aa99e84",
+     "3c0ff1eca6d447e6",
+     "62675a1cc899650c",
+     "b389e5e22fe87501",
+     "2954a7c60e904739",
+     "029fb7ad039163dc",
+     "978dbaa106456eb4",
+     "bd06893d7cb7645d",
+     "d84f19db1cf33e06",
+     "48b514e5189a02ca",
+     "b6486b2fde9050ca",
+     "2301df7f0399b05b"
+    ],
+    "ident": "9a02cb16b8af5ba5"
+   }
+  },
+  "research": "08e0ff54b5a427f5",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/agent_stall_hooks.rs::kept#AGENT_STALL_REPORTED": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_STALL_REPORTED.moved_alone_read",
+  "code": "f587b5b71c84c5e8",
+  "note": "reads again only where the time or size changed",
+  "pages": {
+   "AGENT_STALL_REPORTED": {
+    "blocks": [
+     "89786a2023d5b95a",
+     "a83b623509a4393b",
+     "e4ff542c993149e6",
+     "c1409613d3fbee34",
+     "6f0436c3fdb00fef",
+     "945694cf8aa99e84",
+     "3c0ff1eca6d447e6",
+     "62675a1cc899650c",
+     "b389e5e22fe87501",
+     "2954a7c60e904739",
+     "029fb7ad039163dc",
+     "978dbaa106456eb4",
+     "bd06893d7cb7645d",
+     "d84f19db1cf33e06",
+     "48b514e5189a02ca",
+     "b6486b2fde9050ca",
+     "2301df7f0399b05b"
+    ],
+    "ident": "9a02cb16b8af5ba5"
+   }
+  },
+  "research": "08e0ff54b5a427f5",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/agent_stall_hooks.rs::last_line#AGENT_STALL_REPORTED": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_STALL_REPORTED.moved_alone_read",
+  "code": "aca37b86c83928fb",
+  "note": "reads back from the end until the last line is whole, the step doubling to a cap",
+  "pages": {
+   "AGENT_STALL_REPORTED": {
+    "blocks": [
+     "89786a2023d5b95a",
+     "a83b623509a4393b",
+     "e4ff542c993149e6",
+     "c1409613d3fbee34",
+     "6f0436c3fdb00fef",
+     "945694cf8aa99e84",
+     "3c0ff1eca6d447e6",
+     "62675a1cc899650c",
+     "b389e5e22fe87501",
+     "2954a7c60e904739",
+     "029fb7ad039163dc",
+     "978dbaa106456eb4",
+     "bd06893d7cb7645d",
+     "d84f19db1cf33e06",
+     "48b514e5189a02ca",
+     "b6486b2fde9050ca",
+     "2301df7f0399b05b"
+    ],
+    "ident": "9a02cb16b8af5ba5"
+   }
+  },
+  "research": "08e0ff54b5a427f5",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/agent_stall_hooks.rs::report#AGENT_STALL_REPORTED": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_STALL_REPORTED.stall_shape",
+  "code": "91177f9eabdf53e0",
+  "note": "user record last and age at or over the stale limit",
+  "pages": {
+   "AGENT_STALL_REPORTED": {
+    "blocks": [
+     "89786a2023d5b95a",
+     "a83b623509a4393b",
+     "e4ff542c993149e6",
+     "c1409613d3fbee34",
+     "6f0436c3fdb00fef",
+     "945694cf8aa99e84",
+     "3c0ff1eca6d447e6",
+     "62675a1cc899650c",
+     "b389e5e22fe87501",
+     "2954a7c60e904739",
+     "029fb7ad039163dc",
+     "978dbaa106456eb4",
+     "bd06893d7cb7645d",
+     "d84f19db1cf33e06",
+     "48b514e5189a02ca",
+     "b6486b2fde9050ca",
+     "2301df7f0399b05b"
+    ],
+    "ident": "9a02cb16b8af5ba5"
+   }
+  },
+  "research": "08e0ff54b5a427f5",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/agent_stall_hooks.rs::report#AGENT_STALL_REPORTED@2": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_STALL_REPORTED.ack_ends_it",
+  "code": "91177f9eabdf53e0",
+  "note": "a marked id is skipped, and the exact ack command is printed",
+  "pages": {
+   "AGENT_STALL_REPORTED": {
+    "blocks": [
+     "89786a2023d5b95a",
+     "a83b623509a4393b",
+     "e4ff542c993149e6",
+     "c1409613d3fbee34",
+     "6f0436c3fdb00fef",
+     "945694cf8aa99e84",
+     "3c0ff1eca6d447e6",
+     "62675a1cc899650c",
+     "b389e5e22fe87501",
+     "2954a7c60e904739",
+     "029fb7ad039163dc",
+     "978dbaa106456eb4",
+     "bd06893d7cb7645d",
+     "d84f19db1cf33e06",
+     "48b514e5189a02ca",
+     "b6486b2fde9050ca",
+     "2301df7f0399b05b"
+    ],
+    "ident": "9a02cb16b8af5ba5"
+   }
+  },
+  "research": "08e0ff54b5a427f5",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/run_state/src/guards/agent_stall_hooks.rs::scan#AGENT_STALL_REPORTED": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_STALL_REPORTED.stall_shape",
+  "code": "9dc7cf224e86e3be",
+  "note": "`std::fs::read_dir(dir)` lists the `subagents` directory alone and never the directories below it, where why.md says a workflow's agents write (why.md records this as a fault with a task filed); decided: \"A background agent whose transcript ends on a tool result, unchanged for 5 minutes, is reported at the session's next prompt\"; fix: code; effect: a stalled agent launched by a workflow is reported neither at a prompt nor by the watch, so the session goes on waiting for it; reopens: a workflow is found to tell the session itself of each of its agents that hangs, so a report at the prompt only repeats a stall already announced",
+  "pages": {
+   "AGENT_STALL_REPORTED": {
+    "blocks": [
+     "89786a2023d5b95a",
+     "a83b623509a4393b",
+     "e4ff542c993149e6",
+     "c1409613d3fbee34",
+     "6f0436c3fdb00fef",
+     "945694cf8aa99e84",
+     "3c0ff1eca6d447e6",
+     "62675a1cc899650c",
+     "b389e5e22fe87501",
+     "2954a7c60e904739",
+     "029fb7ad039163dc",
+     "978dbaa106456eb4",
+     "bd06893d7cb7645d",
+     "d84f19db1cf33e06",
+     "48b514e5189a02ca",
+     "b6486b2fde9050ca",
+     "2301df7f0399b05b"
+    ],
+    "ident": "9a02cb16b8af5ba5"
+   }
+  },
+  "research": "08e0ff54b5a427f5",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/run_state/src/guards/agent_stall_hooks.rs::watch#AGENT_STALL_REPORTED": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_STALL_REPORTED.watched_midturn",
+  "code": "69ef50055aad7ba2",
+  "note": "reports each stall once until its transcript moves, at the tick's pace",
+  "pages": {
+   "AGENT_STALL_REPORTED": {
+    "blocks": [
+     "89786a2023d5b95a",
+     "a83b623509a4393b",
+     "e4ff542c993149e6",
+     "c1409613d3fbee34",
+     "6f0436c3fdb00fef",
+     "945694cf8aa99e84",
+     "3c0ff1eca6d447e6",
+     "62675a1cc899650c",
+     "b389e5e22fe87501",
+     "2954a7c60e904739",
+     "029fb7ad039163dc",
+     "978dbaa106456eb4",
+     "bd06893d7cb7645d",
+     "d84f19db1cf33e06",
+     "48b514e5189a02ca",
+     "b6486b2fde9050ca",
+     "2301df7f0399b05b"
+    ],
+    "ident": "9a02cb16b8af5ba5"
+   }
+  },
+  "research": "08e0ff54b5a427f5",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/run_state/src/guards/blocked_fetch_hooks.rs::attempts_said#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
@@ -34506,6 +34826,102 @@
    }
   },
   "research": "caf7886558e9663e",
+  "verdict": "IN-STEP"
+ },
+ "scripts/hooks/agent-stall-hooks.sh::case \"${1:-}\" in#AGENT_STALL_REPORTED": {
+  "checked": "2026-12-22",
+  "claim": "# PROCESS: AGENT_STALL_REPORTED.ack_ends_it",
+  "code": "3fbf779436795d03",
+  "note": "forwards ack unchanged",
+  "pages": {
+   "AGENT_STALL_REPORTED": {
+    "blocks": [
+     "89786a2023d5b95a",
+     "a83b623509a4393b",
+     "e4ff542c993149e6",
+     "c1409613d3fbee34",
+     "6f0436c3fdb00fef",
+     "945694cf8aa99e84",
+     "3c0ff1eca6d447e6",
+     "62675a1cc899650c",
+     "b389e5e22fe87501",
+     "2954a7c60e904739",
+     "029fb7ad039163dc",
+     "978dbaa106456eb4",
+     "bd06893d7cb7645d",
+     "d84f19db1cf33e06",
+     "48b514e5189a02ca",
+     "b6486b2fde9050ca",
+     "2301df7f0399b05b"
+    ],
+    "ident": "9a02cb16b8af5ba5"
+   }
+  },
+  "research": "08e0ff54b5a427f5",
+  "verdict": "IN-STEP"
+ },
+ "scripts/hooks/agent-stall-hooks.sh::case \"${1:-}\" in#AGENT_STALL_REPORTED@2": {
+  "checked": "2026-12-22",
+  "claim": "# PROCESS: AGENT_STALL_REPORTED.watched_midturn",
+  "code": "3fbf779436795d03",
+  "note": "forwards watch unchanged",
+  "pages": {
+   "AGENT_STALL_REPORTED": {
+    "blocks": [
+     "89786a2023d5b95a",
+     "a83b623509a4393b",
+     "e4ff542c993149e6",
+     "c1409613d3fbee34",
+     "6f0436c3fdb00fef",
+     "945694cf8aa99e84",
+     "3c0ff1eca6d447e6",
+     "62675a1cc899650c",
+     "b389e5e22fe87501",
+     "2954a7c60e904739",
+     "029fb7ad039163dc",
+     "978dbaa106456eb4",
+     "bd06893d7cb7645d",
+     "d84f19db1cf33e06",
+     "48b514e5189a02ca",
+     "b6486b2fde9050ca",
+     "2301df7f0399b05b"
+    ],
+    "ident": "9a02cb16b8af5ba5"
+   }
+  },
+  "research": "08e0ff54b5a427f5",
+  "verdict": "IN-STEP"
+ },
+ "scripts/hooks/agent-stall-hooks.sh::case \"${1:-}\" in#AGENT_STALL_REPORTED@3": {
+  "checked": "2026-12-22",
+  "claim": "# PROCESS: AGENT_STALL_REPORTED.pending_listed",
+  "code": "3fbf779436795d03",
+  "note": "forwards pending unchanged",
+  "pages": {
+   "AGENT_STALL_REPORTED": {
+    "blocks": [
+     "89786a2023d5b95a",
+     "a83b623509a4393b",
+     "e4ff542c993149e6",
+     "c1409613d3fbee34",
+     "6f0436c3fdb00fef",
+     "945694cf8aa99e84",
+     "3c0ff1eca6d447e6",
+     "62675a1cc899650c",
+     "b389e5e22fe87501",
+     "2954a7c60e904739",
+     "029fb7ad039163dc",
+     "978dbaa106456eb4",
+     "bd06893d7cb7645d",
+     "d84f19db1cf33e06",
+     "48b514e5189a02ca",
+     "b6486b2fde9050ca",
+     "2301df7f0399b05b"
+    ],
+    "ident": "9a02cb16b8af5ba5"
+   }
+  },
+  "research": "08e0ff54b5a427f5",
   "verdict": "IN-STEP"
  },
  "scripts/hooks/finished-run-hooks.sh::case \"${1:-}\" in#FINISHED_RUN_REPORTED+LIVE_RUN_NOT_ABANDONED": {
