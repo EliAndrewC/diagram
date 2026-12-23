@@ -116,6 +116,7 @@ In its own parts, under the 20,000-byte md-size bar:
 - 2026-12-23, round 1: CHANGES REQUIRED, 5 items (FR-012 asks for Goldsmith's own sources; the rates by period left to 507's question, the
   country pawnbroker added; 0424 struck as a samurai house's income, which no question holds; the setting search's terms and the lines it
   missed; SC-003 squared with scenario 2's exceptions), applied, with its two asides.
+- 2026-12-23, round 2: FAITHFUL.
 
 ## Assumptions
 
