@@ -672,7 +672,10 @@ fn a_phase_line_is_one_form() {
         UNIX_EPOCH + Duration::from_millis(1_500),
         UNIX_EPOCH + Duration::from_millis(4_000),
     );
-    let row = super::phase_row("hooks", "suite", span, 1, "done", Path::new("/c"));
+    let mut row = super::phase_row("hooks", "suite", span, 1, "done", Path::new("/c"));
+    // the run is the make this test itself ran under, or none
+    let run = l7r_base::make::outermost(Path::new("/proc"), std::process::id());
+    assert_eq!(row.remove("run"), run.map(Value::from));
     let got = Value::Object(row);
     let want = json!({"ev": "Phase", "src": "hooks", "step": "suite", "t0": "1970-01-01T00:00:01.500Z", "t1": "1970-01-01T00:00:04.000Z", "t": "1970-01-01T00:00:04.000Z", "code": 1, "make": "done", "clone": "/c"});
     assert_eq!(got, want);

@@ -42,7 +42,7 @@ the gap from one `PostToolUse` to the next `PreToolUse`. The command `l7r-gate m
 **Phase lines, written by make recipes.** A long target times its own steps and writes them through
 `l7r-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--task <T>] [--nested] <step>:<t0>:<t1>:<code>...`
 (`event_log/phase.rs`). Each `Phase` line holds its `src`, `step`, start `t0`, end `t1`, exit `code`, `make` target, `task`, and where
-they apply `nested` (a span its holder's own step already holds, so never counted twice), `findings` and `crates`. The checks'
+they apply `run` (the pid of the outermost make it ran under: steps of one run go side by side, so their minutes overlap), `nested` (a span its holder's own step already holds, so never counted twice), `findings` and `crates`. The checks'
 wrapper, `make land`, `make hooks-test` (one line a hook suite) and other recipes write them. A second writer, the guard's
 `wake-calls-hooks` (`rust/guard/questions/src/guards/wake_calls_hooks.rs`), writes one `coordinator-wake` Phase line at each main-session
 wake's end, with the wake's kind and its `turns` and `calls`, read by `task_time/wakes.rs`.

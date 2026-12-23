@@ -40,7 +40,9 @@ the time, and it costs readability. Combining functions to lower the count is po
 
 ## The questions (answer each in the task's plan, in a sentence or two)
 
-1. **Where does the time go?** Not only the calls: `make perf-profile SEED=<n> STAGE=<stage> HOUSEHOLDS=<n>` (cumulative
+1. **Where does the time go, and does anything wait on it?** (the GM, 2026-12-23, RN-243) Say of each figure whether the work
+   waits on it, it runs beside the work, or that was not measured; rank by the first and never add the kinds. Minutes cut from what
+   runs beside the work save no time, though they may save memory, CPU or tokens. Then, not only the calls: `make perf-profile SEED=<n> STAGE=<stage> HOUSEHOLDS=<n>` (cumulative
    time) beside `make phase-calls` and `make perf-fanout` (calls and growth). Name the stage and the loop.
 2. **Does the change remove work, or only move it?**
    - Removes work: fewer candidates tried, a cheap screen before an expensive test, a result kept instead of computed again, an

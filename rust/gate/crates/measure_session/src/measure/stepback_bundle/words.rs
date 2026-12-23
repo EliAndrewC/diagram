@@ -2,11 +2,12 @@
 // refused. A record whose `message` has the wrong shape ends the read with an error that opens with Python's name for the exception. So
 // does a wrong `input` or `content` where it is read, except that `tool_time` skips a `content` that is no list.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::py_text::{collapse, is_space, repr, strip};
+use l7r_gate_core::measure::time_kind;
 use l7r_gate_core::measure::tool_inventory::py_iter;
 use serde_json::{Map, Value};
 
@@ -61,9 +62,11 @@ pub fn command_key(cmd: &str) -> String {
         .to_owned()
 }
 
-// The main session's tool calls that started in the window: seconds in tools, and per command its seconds, calls and longest call.
+// The main session's tool calls that started in the window: the seconds any was running, and per command the seconds the session waited
+// on it (of several sent at once, the one that ended last), its calls' own seconds summed, its calls and its longest call.
 pub struct ToolTime {
     pub total: f64,
+    pub waited: Tally<String>,
     pub spent: Tally<String>,
     pub count: HashMap<String, usize>,
     pub longest: HashMap<String, (f64, String)>,
@@ -79,6 +82,8 @@ pub fn tool_time(records: &[Row], since: f64, until: f64) -> Result<ToolTime, Ra
     let mut spent: Tally<String> = Tally::default();
     let mut count: HashMap<String, usize> = HashMap::new();
     let mut longest: HashMap<String, (f64, String)> = HashMap::new();
+    // by session, since two run side by side and neither waits on the other's calls
+    let mut calls: BTreeMap<String, Vec<(String, (f64, f64))>> = BTreeMap::new();
     for d in records {
         if d.get("isSidechain").is_some_and(truthy) {
             continue;
@@ -123,6 +128,11 @@ pub fn tool_time(records: &[Row], since: f64, until: f64) -> Result<ToolTime, Ra
                 };
                 if since <= t0 && t0 <= until {
                     spent.add(&key, t - t0);
+                    let session = or_text(d, "sessionId", "");
+                    calls
+                        .entry(session)
+                        .or_default()
+                        .push((key.clone(), (t0, t)));
                     *count.entry(key.clone()).or_default() += 1;
                     if t - t0 > longest.get(&key).map_or(0.0, |l| l.0) {
                         longest.insert(key, (t - t0, head(&collapse(&cmd), 160).to_owned()));
@@ -131,9 +141,17 @@ pub fn tool_time(records: &[Row], since: f64, until: f64) -> Result<ToolTime, Ra
             }
         }
     }
-    let total = spent.items().iter().fold(0.0, |s, (_, v)| s + v);
+    let mut waited: Tally<String> = Tally::default();
+    for of in calls.values() {
+        let spans: Vec<(f64, f64)> = of.iter().map(|(_, s)| *s).collect();
+        for ((key, _), secs) in of.iter().zip(time_kind::waited(&spans)) {
+            waited.add(key, secs);
+        }
+    }
+    let total = waited.items().iter().fold(0.0, |s, (_, v)| s + v);
     Ok(ToolTime {
         total,
+        waited,
         spent,
         count,
         longest,

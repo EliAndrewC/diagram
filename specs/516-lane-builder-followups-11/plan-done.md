@@ -129,3 +129,65 @@ Rule unchanged: PLAN_LINTED_BEFORE_REVIEW, SPEC_LINTED_BEFORE_REVIEW - the same 
 6. **Did any map move, and does it still keep the research?** No engine code is touched.
 7. **What was decided, and where is it recorded?** Here and in the recipe's comment.
 
+<!-- plan-archive: archived 2026-12-23 -->
+### T27 (the GM, 2026-12-23, RN-243: "if it's not obvious which time is, like, blocking time and which time is, like, parallelized time, then that's a problem")
+
+- **Approach**: the cause is that each report was written to state a sum, and nothing asked it whether anything waited on those
+  minutes. Read on 2026-12-23 by grepping every module behind `l7r-gate measure` for printed minutes, hours and seconds: only
+  `make task-time` and `make measure-compare` split them. So one list holds every report and what each of its figures is, and one
+  place prints it.
+  - `rust/gate/crates/core/src/measure/time_kind.rs` (new): the three kinds - the work waits on it; it runs beside the work; not
+    measured which - and the list, a report a row, each figure with its kind. `measure::cli`, the one door of every
+    `l7r-gate measure` report, prints the report's row above it (on stderr where the report is JSON, so what parses it still does).
+    `make review-cost` and `make test-times`, which have other doors, print theirs the same way.
+  - A test reads the subcommands `measure::cli` names in its usage: each is in the list, or in a second list of those that state no
+    time, with nothing in both. A report added later cannot leave the question out.
+  - Rows ordered by blocking: `make task-time`'s category and target tables and its two window tables sort by blocking PLUS
+    minutes today, which adds the kinds; they sort by blocking, then minutes. `make measure-compare` and the "biggest" table already do.
+  - The step-back bundle's `time.md` sums tool calls sent side by side, so its total can pass what the session waited. Each second
+    goes once, to the call in flight that ended last (the one the turn waited on); a row states waited and summed minutes apart,
+    ordered by waited.
+  - `make task-time-turns-and-tokens`: its category minutes book each second once, its by-agent minutes overlap; the by-agent
+    column's heading says so. `make where-time`'s agent minutes the same.
+  - Phase lines: each gains `run`, the pid of the outermost make it ran under, in `phase_row`, the one form every writer uses.
+    WHY: a run's steps go side by side, and runs with the same goal in the same session look alike. The overlap is 790 of the
+    4,913 min the Phase lines sum to, measured 2026-12-23 (python over the last 6 MB of each 5xx event log, lines since 2026-12-21,
+    `src` rust without slot-tell, summed against the union of spans by tree, goal and session). Whether a session waited on the run stays read from
+    the Bash lines, as `make task-time` does; a pre-warm is told by its step.
+  - The checklists and forms: `docs/process/performance-checklist.md` (question 1: which of the minutes block),
+    `docs/process/approach-checklist.md` (the budget), `rust/guard/CLAUDE.md` (a new guard's cost), the audit register's rule in
+    `docs/process/process-decisions/part-1.md` (an entry's `cost:`), the round arbiter's `fix_minutes` and the step-back bundle's
+    question 3, `scripts/container/builder/measurement.md`. `docs/process/measurement/part-1.md` section 3 holds the rule and
+    names the list. An entry already in the register is not rewritten: its next audit states it.
+  - The lane's lines that state what a batch or a snapshot took (landed, ended, superseded, moved, a green not promoted, and
+    `make lane`'s last landed batch) say those minutes ran beside the builders.
+  - Left out, with why: the lane's and watchdog's other lines state how long something has stood or its bar, an age and no cost;
+    `docs/process/reviewer-notes` and past measurements are records. A builder step's own row is T08's.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| n/a: tooling, no map | - | - | none | - |
+
+### T27 Approach (checklist part A)
+
+1. **The goal, in the world.** A reader of any time report sees at once which minutes hold work up.
+2. **The constraints.** Never add the kinds; what parses a report still parses it; no new step for a builder (T08's rule): the test
+   is a unit test of the measure crate.
+3. **Where each comes from.** G: RN-243, and the definition of blocking of 2026-11-25 (`docs/process/audits/blocking-definition.md`).
+4. **Do they describe the world here?** Yes: 790 of 4,913 phase minutes overlap, measured 2026-12-23 (the event logs' Phase lines, summed against their union).
+5. **The order.** Before T08, whose step costs can group Phase lines by `run`.
+6. **The exits.** Green: the tests below. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** Every subcommand is listed, by test; a table whose largest-minutes row blocks least puts it
+   last, by test; tool calls that overlap state their clock once, by test; a Phase line carries its run, by test.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Today a reader ranks work that runs beside everything else as a lever for time.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+

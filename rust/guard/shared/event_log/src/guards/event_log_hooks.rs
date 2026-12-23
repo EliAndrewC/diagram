@@ -32,7 +32,7 @@
 
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
+use std::sync::{LazyLock, OnceLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use fancy_regex::Regex;
@@ -40,6 +40,7 @@ use serde_json::{Map, Value};
 
 use l7r_base::layout::log_path_in;
 use l7r_base::log::civil;
+use l7r_base::make;
 use l7r_base::session::Session;
 use l7r_base::sha1;
 use l7r_check_rounds::checks;
@@ -729,6 +730,9 @@ pub fn append_row_with(
 // tool, `step` its step, `span` its start and end, `code` its exit, `make` the run's make target (`l7r_base::make::outermost_goal`), and
 // `clone` the tree it ran in - `t` its end, as the readers order it. A writer adds its own fields (a check's `crates`, a landing's
 // `task`, a suite's or a map's `name`) and appends it with [`append_row_with`].
+//
+// `run` is the pid of the outermost make it ran under, absent where there is none: steps of one run go side by side, so their minutes
+// overlap, and a reader needs to know which steps share a run to tell the time they took from their sum.
 #[must_use]
 pub fn phase_row(
     src: &str,
@@ -753,6 +757,9 @@ pub fn phase_row(
     ] {
         row.insert(k.into(), v);
     }
+    static RUN: OnceLock<Option<u32>> = OnceLock::new();
+    let run = RUN.get_or_init(|| make::outermost(Path::new("/proc"), std::process::id()));
+    row.extend(run.map(|pid| ("run".to_owned(), Value::from(pid))));
     row
 }
 

@@ -224,10 +224,17 @@ pub fn combine(cmd: &str) -> Option<String> {
 }
 
 // The run a process is part of, as every writer of a Phase line names it: the outermost `make` above `pid` under `proc_root`
-// (`/proc`), by its first goal. None where no `make` is above it or its command line names no goal. A word that holds a space
+// ([`outermost`]), by its first goal. None where no `make` is above it or its command line names no goal. A word that holds a space
 // (`NOTE=two words`) is taken for an assignment, since a goal holds none.
 #[must_use]
 pub fn outermost_goal(proc_root: &std::path::Path, pid: u32) -> Option<String> {
+    let cmdline = |p: u32| std::fs::read(proc_root.join(p.to_string()).join("cmdline"));
+    outermost(proc_root, pid).and_then(|p| goal_of(&cmdline(p).unwrap_or_default()))
+}
+
+// The pid of the outermost `make` from `pid` up, under `proc_root` (`/proc`); None where there is none.
+#[must_use]
+pub fn outermost(proc_root: &std::path::Path, pid: u32) -> Option<u32> {
     let mut outer = None;
     let mut at = pid;
     while let Ok(stat) = std::fs::read_to_string(proc_root.join(at.to_string()).join("stat")) {
@@ -245,8 +252,7 @@ pub fn outermost_goal(proc_root: &std::path::Path, pid: u32) -> Option<String> {
             break;
         }
     }
-    let cmdline = |p: u32| std::fs::read(proc_root.join(p.to_string()).join("cmdline"));
-    outer.and_then(|p| goal_of(&cmdline(p).unwrap_or_default()))
+    outer
 }
 
 // A make's first goal from its NUL-separated command line ([`outermost_goal`]).
