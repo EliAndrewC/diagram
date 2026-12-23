@@ -1051,6 +1051,7 @@ dobuita	dobuita
 dochu bugyo	road magistrate
 dock basin	dock basin
 dock basins	dock basin
+dog year	year of the tiger
 dogata	dogata
 dogura	dosō
 dohyo	dohyō
@@ -1906,6 +1907,7 @@ harakata	harakata-shu
 harakata-shu	harakata-shu
 harappan	Harappan
 hardiness zone	hardiness zone
+hare year	year of the tiger
 hari-ma	hari-ma
 harima	Harima
 harpooner	harpooner
@@ -1919,6 +1921,9 @@ hatagoya	hatago
 hatake	hatake
 hatamoto	hatamoto
 hate-ike	hate-ike
+hatte	hatte
+hatte net	hatte
+hatte nets	hatte
 hattori	Hattori site
 hattori site	Hattori site
 hayakawa	Hayakawa
@@ -3634,8 +3639,11 @@ ogashoya	ogashoya
 ohaguro dobu	ohaguro-dobu
 ohaguro-dobu	ohaguro-dobu
 ohkaji	ōkaji
+oil cake	oil cake
+oil cakes	oil cake
 oil putty	oil putty
 oil-money	oil-money
+oilcake	oil cake
 ojoya	ogashoya
 okabasho	okabasho
 okabe	okabe
@@ -5787,8 +5795,11 @@ yayoi period	Yayoi period
 yazhou	Yazhou
 year hand	year hand
 year hands	year hand
+year of the boar	year of the tiger
 year of the cock	year of the tiger
+year of the dog	year of the tiger
 year of the dragon	year of the dragon
+year of the hare	year of the tiger
 year of the monkey	year of the tiger
 year of the ox	year of the tiger
 year of the rat	year of the tiger
@@ -5825,6 +5836,7 @@ yoriki	yoriki
 yorishiro	yorishiro
 yoritsuki	yoritsuki
 yoro code	Yōrō code
+yorozu oboe no nikki	Yorozu oboe no nikki
 yose	variety hall
 yose-deshi	yose-deshi
 yosemune	yosemune-zukuri

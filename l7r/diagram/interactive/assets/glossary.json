@@ -21429,7 +21429,12 @@
    "year of the ox",
    "ox year",
    "year of the monkey",
-   "year of the cock"
+   "year of the cock",
+   "year of the hare",
+   "hare year",
+   "year of the dog",
+   "dog year",
+   "year of the boar"
   ]
  },
  "Matsumae sanbutsu taigai kagami": {
@@ -21583,6 +21588,28 @@
    "foremast hands",
    "fore-mast man",
    "fore-mast men"
+  ]
+ },
+ "hatte": {
+  "def": "A large offshore fishing net of Edo-period Japan, worked from three boats. A handbook of the 1790s gives the great one 44 or 45 men, the middle one 34 or 35 and the small one 24 or 25 or more.",
+  "variants": [
+   "hatte",
+   "hatte net",
+   "hatte nets"
+  ]
+ },
+ "Yorozu oboe no nikki": {
+  "def": "One of the diaries kept by a farm on the Yodo river above Osaka, in which it noted, among other things, the dried sardines it bought to feed its fields.",
+  "variants": [
+   "Yorozu oboe no nikki"
+  ]
+ },
+ "oil cake": {
+  "def": "What is left of rapeseed or another oil seed once the oil has been pressed out of it, sold in cakes as fertilizer for the fields.",
+  "variants": [
+   "oil cake",
+   "oil cakes",
+   "oilcake"
   ]
  }
 }
