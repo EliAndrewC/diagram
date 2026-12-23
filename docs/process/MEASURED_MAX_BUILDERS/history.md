@@ -21,3 +21,8 @@ Moved by feature 481 T15 (spec FR-011, FR-005; plan D13, D16, D18) verbatim from
 ## 2026-12-07: the builder count is 4, not the moved row's 3 (481 T26)
 
 Corrected by feature 481 T26. The guard row moved verbatim by 481 T09 says the Stop holds while "fewer than `L7R_BUILDERS` trees (3, a GUESS knob) are held"; it is kept as moved, since it states what `docs/process/guards/04-guard-table.md` said then. The count has been 4 since commit a3d89dce7a (2026-11-27, feature 461: `rust/guard/shared/src/builder_queue.rs` `BUILDERS` raised from 3 to an interim 4, a GUESS read from resources only - memory peak 59% of 10 GiB at four against 31% at three - until 461 T35 measures 3, 4 and 5 through the lane), and the table's row was not updated with it. The current value is the knob row under Its knobs and `ident.json`'s `BUILDERS` entry (481 T15): 4. The decision's own statement, written by 481 T09 from the stale row, now says 4.
+
+Changed by feature 511 T23 (2026-12-23): the counts are the record's alone. `L7R_BUILDERS`, `L7R_BUILDER_POOL` and
+`L7R_BUILDERS_LIGHT` are read nowhere; the light builders' count is the setting `builders-light` (default 2, recorded at 9, the figure
+the session's launcher ran them at since 2026-12-22). WHY: one shell's exported counts stood over the recorded ones for every program it
+started, so the count kept was not the count set.

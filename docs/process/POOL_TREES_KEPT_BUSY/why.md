@@ -38,7 +38,7 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   unsaid is found only by someone who misses it.
 - **`idle_pick`: a free tree with work is named, never demanded of each turn.** A pick stands while a builder's tree of the
   coordinator's pool (a role tree, such as `review`, is none) stands free and on disk, fewer than the builder count of trees are
-  held (`L7R_BUILDERS`, `MEASURED_MAX_BUILDERS`'s; the lane runner's fix-up and repair builders' trees and the coordinator's own
+  held (the setting `builders`, `MEASURED_MAX_BUILDERS`'s; the lane runner's fix-up and repair builders' trees and the coordinator's own
   tree are outside the count, and so is a tree held idle: its builder ended, the runner's or the session's own, no brief
   since and no live builder in it) and a pick is there - a READY entry, a lane repair or an open task no queue line names. A free
   tree belongs to no feature, so every queue of the coordinator's tree is read. A `queue.txt` in another form (the page

@@ -6,7 +6,7 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
-use super::{env, pool_of, real_length, run, words, world, HAND_IN};
+use super::{env, past, pool_of, real_length, run, words, world, HAND_IN};
 
 // The conversion's procedure file, its three parts, its `replaces:` line and the close-out's recorder, cut to a step each.
 const CONVERSION: &str = "# The process-decision conversion procedure\n\nPreamble.\n\n## Opening check\n\nreplaces: plan review\n\n- One ident in backticks.\n- Each path of files=.\n  - Pitfall: a wider scope.\n- process-format.md read.\n\n## Working checklist\n\n- Source notes.\n  - Pitfall: rereading.\n- Cheap checks first.\n  - Pitfall: a slow red.\n- Reasons sourced.\n  - Pitfall: memory.\n\nThe builder hands in.\n\n## Close-out\n\n- process-format.\n- The quiz.\n- The triage.\n- The record, by make procedure-close.\n";
@@ -63,7 +63,7 @@ fn a_conversion_s_brief_carries_its_procedure_and_a_default_task_s_is_unchanged(
     e.sched = "the fixture's own order".to_owned();
     e.cap = 2;
     filed(&root);
-    let said = run(&words(&["T20", "9001", "fix"]), &root, &e, "");
+    let said = past(&words(&["T20", "9001", "fix"]), &root, &e, "");
     assert_eq!(said.code, 0, "{}", said.stderr);
     let out = &said.stdout;
     assert!(out.contains("\nPROCEDURE process-decision-conversion (docs/process/procedures/process-decision-conversion.md, read it whole first; it replaces the plan review): its Opening check (3 items) passed at this brief for `NO_POLLING`, its scope built now - docs/process/NO_POLLING/ and the comments of 1 file (what cites it, their tests) - so read docs/process/process-format.md whole before the first edit; its Working checklist (3 steps, each with its pitfall) is your SHAPE; its Close-out (4 steps) is the session's, after your hand-in.\n"), "{out}");
@@ -81,7 +81,7 @@ fn a_conversion_s_brief_carries_its_procedure_and_a_default_task_s_is_unchanged(
     let n = real_length(out, &dir);
     assert!(n < 2000, "{n}");
     // the default: its plan-section, `make decide` and plan-review lines and its own STOP POINT, and none of a procedure's text
-    let plain = run(&words(&["T01", "9001", "fix"]), &root, &e, "");
+    let plain = past(&words(&["T01", "9001", "fix"]), &root, &e, "");
     assert_eq!(plain.code, 0, "{}", plain.stderr);
     let out = &plain.stdout;
     assert!(
@@ -104,7 +104,7 @@ fn the_opening_check_refuses_a_scope_past_one_decision_before_any_tree_is_taken(
     e.sched = "the fixture's own order".to_owned();
     e.cap = 3;
     filed(&root);
-    let ask = |t: &str| run(&words(&[t, "9001", "fix"]), &root, &e, "");
+    let ask = |t: &str| past(&words(&[t, "9001", "fix"]), &root, &e, "");
     refused(
         &ask("T21"),
         "T21",
@@ -148,7 +148,7 @@ fn a_tag_with_no_file_runs_the_default_and_a_mixed_bundle_or_another_kind_is_ref
     e.sched = "the fixture's own order".to_owned();
     e.cap = 3;
     filed(&root);
-    let research = run(&words(&["T25", "9001", "fix"]), &root, &e, "");
+    let research = past(&words(&["T25", "9001", "fix"]), &root, &e, "");
     assert_eq!(research.code, 0, "{}", research.stderr);
     assert!(research.stderr.contains("builder-brief: 9001 T25's [procedure: research] has no docs/process/procedures/research.md: it runs the default\n"), "{}", research.stderr);
     assert!(
@@ -158,12 +158,12 @@ fn a_tag_with_no_file_runs_the_default_and_a_mixed_bundle_or_another_kind_is_ref
         "{}",
         research.stdout
     );
-    let mixed = run(&words(&["T20,T01", "9001", "fix"]), &root, &e, "");
+    let mixed = past(&words(&["T20,T01", "9001", "fix"]), &root, &e, "");
     assert_eq!(mixed.code, 2, "{}", mixed.stdout);
     assert!(mixed.stderr.starts_with("builder-brief: refused - 9001 T20,T01 mixes procedures (T20 process-decision-conversion, T01 the default): a bundle runs one; brief each alone\n"), "{}", mixed.stderr);
-    let led = run(&words(&["T01,T20", "9001", "fix"]), &root, &e, "");
+    let led = past(&words(&["T01,T20", "9001", "fix"]), &root, &e, "");
     assert!(led.stderr.starts_with("builder-brief: refused - 9001 T01,T20 mixes procedures (T01 the default, T20 process-decision-conversion): "), "{}", led.stderr);
-    let half = run(&words(&["T20", "9001", "build-half"]), &root, &e, "");
+    let half = past(&words(&["T20", "9001", "build-half"]), &root, &e, "");
     assert_eq!(half.code, 2, "{}", half.stdout);
     assert!(half.stderr.starts_with("builder-brief: refused - 9001 T20 runs procedure process-decision-conversion, which replaces the plan review: brief it KIND=fix\n  make builder-brief T=T20 F=9001 KIND=fix\n"), "{}", half.stderr);
     // each is one no time clears, told by its first line
@@ -177,7 +177,7 @@ fn a_tag_with_no_file_runs_the_default_and_a_mixed_bundle_or_another_kind_is_ref
         "docs/process/procedures/process-decision-conversion.md",
         "# x\n\n## Opening check\n\n- a\n\n## Close-out\n\n- b\n",
     );
-    let broken = run(&words(&["T20", "9001", "fix"]), &root, &e, "");
+    let broken = past(&words(&["T20", "9001", "fix"]), &root, &e, "");
     assert_eq!(broken.code, 2, "{}", broken.stdout);
     assert!(broken.stderr.starts_with("builder-brief: refused - docs/process/procedures/process-decision-conversion.md: its `## ` headings are Opening check, Close-out, not the three parts in order: Opening check, Working checklist, Close-out\n"), "{}", broken.stderr);
     // only T25, briefed on the default, holds a tree
@@ -185,7 +185,7 @@ fn a_tag_with_no_file_runs_the_default_and_a_mixed_bundle_or_another_kind_is_ref
     assert_eq!(held, vec![vec!["T25".to_owned()]]);
     // a procedure naming no replacing close-out keeps the plan review: its line beside the default's
     put(&root, "docs/process/procedures/research.md", "# r\n\n## Opening check\n\nreplaces: nothing\n\n- the question\n\n## Working checklist\n\n- a pass\n- a note\n\n## Close-out\n\n- the checks\n");
-    let kept = run(&words(&["T25", "9001", "fix"]), &root, &e, "");
+    let kept = past(&words(&["T25", "9001", "fix"]), &root, &e, "");
     assert_eq!(kept.code, 0, "{}", kept.stderr);
     assert!(kept.stdout.contains("Read plan sections by `make plan-section T=T25` only, never grep, sed or Read plan.md or plan-done.md.\nPROCEDURE research (docs/process/procedures/research.md, read it whole first): it keeps the plan review as its opening check; its Working checklist (2 steps) is yours; its Close-out (1 step) is the session's.\n"), "{}", kept.stdout);
     assert!(
@@ -210,7 +210,7 @@ fn at_staged_the_procedure_and_its_scope_are_read_on_staging() {
     git(&root, &["update-ref", super::super::STAGING, "HEAD"]);
     git(&root, &["rm", "-rq", "docs/process", "rust/x"]);
     git(&root, &["commit", "-qm", "the clone's own files lack them"]);
-    let said = run(&words(&["T20", "9001", "fix"]), &root, &e, "");
+    let said = past(&words(&["T20", "9001", "fix"]), &root, &e, "");
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
         said.stdout
@@ -218,7 +218,7 @@ fn at_staged_the_procedure_and_its_scope_are_read_on_staging() {
         "{}",
         said.stdout
     );
-    let refused_ = run(&words(&["T23", "9001", "fix"]), &root, &e, "");
+    let refused_ = past(&words(&["T23", "9001", "fix"]), &root, &e, "");
     refused(
         &refused_,
         "T23",
@@ -311,7 +311,7 @@ fn a_fix_up_of_a_batch_holding_a_conversion_names_its_procedure() {
     );
     let tasks = "9001:T20,9001:T25";
     let a = [tasks, "9001", "fixup", "", "", "rust/x", "", "", "", "r1"];
-    let r = run(&words(&a), &root, &e, "");
+    let r = past(&words(&a), &root, &e, "");
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
         r.stdout
@@ -350,7 +350,7 @@ fn the_brief_reads_the_tag_and_the_file_by_the_shared_reader() {
     e.sched = "the fixture's own order".to_owned();
     e.cap = 3;
     filed(&root);
-    let ask = |t: &str| run(&words(&[t, "9001", "fix"]), &root, &e, "");
+    let ask = |t: &str| past(&words(&[t, "9001", "fix"]), &root, &e, "");
     let bad = ask("T29");
     assert_eq!((bad.code, bad.stdout.as_str()), (2, ""), "{}", bad.stderr);
     assert!(bad.stderr.starts_with("builder-brief: refused - 9001 T29's procedure tag: `Bad Name` is no procedure name (lowercase letters, digits and hyphens): re-file it naming a procedure, or without the tag to run the default\n"), "{}", bad.stderr);
@@ -388,7 +388,7 @@ fn a_citation_task_on_an_ident_with_no_passing_process_format_verdict_is_refused
     filed(&root);
     converted(&root);
     let common = super::common_of(&root);
-    let ask = || run(&words(&["T20", "9001", "fix"]), &root, &e, "");
+    let ask = || past(&words(&["T20", "9001", "fix"]), &root, &e, "");
     let held = |r: &l7r_gate_core::Reply| {
         assert_eq!((r.code, r.stdout.as_str()), (2, ""), "{}", r.stderr);
         assert_eq!(r.stderr, format!("builder-brief: refused - 9001 T20's opening check (procedure process-decision-conversion): `NO_POLLING` is converted (docs/process/NO_POLLING/ holds CLAUDE.md and why.md) and no process-format run on it has passed, so its close-out would judge the earlier conversion's text with the citations (485 T44). Run process-format first: make process-format-bundle IDENTS=NO_POLLING, one process-format dispatch on its bundle, its BROKEN findings fixed and the run repeated under its stopping rule; save the passing reply (or a third run's whose every finding is new ground, its fix committed, or the round arbiter's ruling on the format trigger) beside that bundle as {}/l7r-process-format/<run>/NO_POLLING-verdict.md, then brief T20 again\n", common.display()));
@@ -465,7 +465,7 @@ fn a_citation_task_on_an_ident_with_no_passing_process_format_verdict_is_refused
             &format!("l7r-process-format/{at}/NO_POLLING-verdict.md"),
             verdict,
         );
-        let said = run(&words(&["T20", "9001", "fix"]), &root, &e, "");
+        let said = past(&words(&["T20", "9001", "fix"]), &root, &e, "");
         assert_eq!(said.code, 0, "{}", said.stderr);
         assert!(
             said.stdout
@@ -489,7 +489,7 @@ fn a_passing_close_out_verdict_under_l7r_close_out_passes_the_format_first_check
     filed(&root);
     converted(&root);
     let common = super::common_of(&root);
-    let ask = || run(&words(&["T20", "9001", "fix"]), &root, &e, "");
+    let ask = || past(&words(&["T20", "9001", "fix"]), &root, &e, "");
     let held = |r: &l7r_gate_core::Reply| {
         assert_eq!((r.code, r.stdout.as_str()), (2, ""), "{}", r.stderr);
         assert!(
@@ -575,7 +575,7 @@ fn a_third_run_s_new_ground_findings_pass_once_their_fix_is_committed() {
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", "a format fix", "--date", date]);
     };
-    let ask = || run(&words(&["T20", "9001", "fix"]), &root, &e, "");
+    let ask = || past(&words(&["T20", "9001", "fix"]), &root, &e, "");
     let held = |case: &str| {
         let r = ask();
         assert_eq!(r.code, 2, "{case}: {}", r.stdout);
@@ -654,7 +654,7 @@ fn a_verdict_apply_line_is_refused_as_no_builder_s_task() {
     put(&root, "specs/9001-x/tasks.md", &tasks);
     git(&root, &["commit", "-qam", "a verdict-apply line by hand"]);
     let why = "procedure verdict-apply is no task's: the close-out cycle dispatches the verdict-apply agent on a process-format verdict (docs/process/procedures/verdict-apply.md), nothing filed or briefed";
-    let ask = |t: &str| run(&words(&[t, "9001", "fix"]), &root, &e, "");
+    let ask = |t: &str| past(&words(&[t, "9001", "fix"]), &root, &e, "");
     for t in ["T31", "T01,T31"] {
         let r = ask(t);
         assert_eq!((r.code, r.stdout.as_str()), (2, ""), "{}", r.stderr);
@@ -696,7 +696,7 @@ fn a_conversion_s_scope_is_built_at_its_brief_whatever_its_queue_entry_lists() {
     put(&root, "rust/x/src/cites/tests.rs", "#[test]\nfn t() {}\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the citation gone"]);
-    let ask = |t: &str| run(&words(&[t, "9001", "fix"]), &root, &e, "");
+    let ask = |t: &str| past(&words(&[t, "9001", "fix"]), &root, &e, "");
     let said = ask("T24");
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains(" passed at this brief for `NO_POLLING`, its scope built now - docs/process/NO_POLLING/ and the comments of 2 files (what cites it, their tests) - so read docs/process/process-format.md whole before the first edit; "), "{}", said.stdout);
@@ -739,7 +739,7 @@ fn a_close_out_s_brief_carries_the_workflow_s_args() {
     let was = std::fs::read_to_string(&log).unwrap_or_default();
     let brief = "{\"utc\":\"2026-12-22T05:00:00Z\",\"event\":\"brief\",\"detail\":\"9001 T20\"}\n";
     std::fs::write(&log, was + brief).unwrap();
-    let ask = |t: &str| run(&words(&[t, "9001", "fix"]), &root, &e, "");
+    let ask = |t: &str| past(&words(&[t, "9001", "fix"]), &root, &e, "");
     for (tasks, why) in [
         ("T41", "9001 T99 is no open task: closed out already"),
         ("T42", "T42's line names no one conversion"),

@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::json;
 
-use super::{held, line, Lights};
+use super::{held, line, record, Lights};
 use crate::handout::idle::{DISPATCHED, ENDED, TREE};
 use l7r_base::builder_pool::Tree;
 use l7r_base::tempdir::TempDir;
@@ -39,7 +39,6 @@ fn a_line_is_light_by_its_tags_and_never_by_its_prose() {
 
 #[test]
 fn a_bundle_is_light_where_every_task_is_and_none_was_turned_back() {
-    l7r_base::env::set("L7R_BUILDERS_LIGHT", "2");
     let dir = TempDir::new("queue-light");
     let common = dir.join(".git");
     let spec = dir.join("specs/497-x");
@@ -53,9 +52,9 @@ fn a_bundle_is_light_where_every_task_is_and_none_was_turned_back() {
     let read = || Lights::new(dir.path(), &common);
     assert!(read().takes("497", &ids(&["T1", "T2"])));
     // at a light count of 0 no task is light
-    l7r_base::env::set("L7R_BUILDERS_LIGHT", "0");
+    record(&common, 0);
     assert!(!read().takes("497", &ids(&["T1", "T2"])));
-    l7r_base::env::set("L7R_BUILDERS_LIGHT", "2");
+    record(&common, 2);
     assert!(!read().takes("497", &ids(&["T1", "T3"])));
     assert!(!read().takes("497", &ids(&["T9"])));
     assert!(!read().takes("498", &ids(&["T1"])));

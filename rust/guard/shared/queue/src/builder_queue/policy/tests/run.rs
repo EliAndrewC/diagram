@@ -452,9 +452,9 @@ fn a_repair_the_session_passes_to_the_runner_is_named_by_the_runner_s_walk_at_a_
 #[test]
 fn an_owed_repair_is_named_by_the_session_s_walk_at_a_full_count() {
     use crate::builder_queue::{idle_walk_in, Verdict};
-    l7r_base::env::set("L7R_BUILDERS_LIGHT", "0");
     let (_dir, clone) = world("run-session-count", "");
     let common = clone.join(".git");
+    crate::builder_queue::light::record(&common, 0);
     let at = |b: &str| {
         let p = clone.join(".worktrees").join(b);
         std::fs::create_dir_all(&p).unwrap();
@@ -482,7 +482,6 @@ fn an_owed_repair_is_named_by_the_session_s_walk_at_a_full_count() {
     let read = l7r_lane::lane_wake::Reading::new(common.clone());
     let none = idle_walk_in(&clone, 1, "462 T301 (repair r1)", &read, |_| None::<String>);
     assert_eq!(none.verdict, Verdict::Quiet);
-    l7r_base::env::unset("L7R_BUILDERS_LIGHT");
 }
 
 // A listed task built and ticked inside another task's hand-in (`make builder-done ALSO=`) is never offered, whatever the tree's
