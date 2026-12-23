@@ -84,3 +84,48 @@ FOR A CORRECTION TASK: none.
 | An index used from: China * | 1979 (one author's judgment); official from 1950 (staff and workers), 1978 (towns), 1985 (all); city indexes from 1925-26, not joined to it | 0466 | ATTESTED |
 
 Allen's grams are the market's: divide a cost in grams by the market's pound (116 g), never by the 104.6 g of the coin.
+
+## Session S1d
+
+Written 2026-12-23. Both items of the brief are done; nothing is left for a continuation, and none is written.
+
+- SECTION=0468/london-1820s-coins
+- SECTION=0468/london-1820s-rents
+
+**Q1, verdicts changed or added** (all in 0468)
+- The return to paying notes in gold: was SILENT, now 1 May 1821, ATTESTED by Wikipedia alone, which cites no source for the day. ATTESTED (Hansard, 19 March 1821): the law of 1819 let the Bank pay in gold coin from 1 May 1822 and bound it to from 1 May 1823, and the Chancellor of the Exchequer proposed 1 May 1821 instead, at the Bank's option. Hansard does not show that the bill passed or that the Bank paid that day. A speaker in the debate describes payment in bullion, not coin, as the plan then in force. For the era: before May 1821 a note is not to be read as gold coin on demand.
+- A working family's rent in Westminster (the parishes of St. John and St. Margaret): ATTESTED ONLY FOR those parishes in the 1840s, 40,000 pounds a year for 5,366 families (also printed 5,336), three-fourths of them in one room; some 7 pounds 10s. a family, nearly 3s. a week, is this project's arithmetic. The families are counted for 1840, from the Journal of the Statistical Society; Engels names no source or year for the rent, so the brief's "dated rent, 1840" does NOT hold.
+- A room by Drury Lane: ATTESTED ONLY FOR the worst housing there, undated, in a book of 1845: 3s. to 4s. 6d. a week above ground. The list's "two cellar dwellings, 3s." is left off the page: it does not say whether that is for each or for both.
+- A London room in the 1820s: still SILENT, provisional on 513a-1.
+
+**The grid.** 0468: the London room now has four witnesses for the 1840s and by 1851; the 1820s stay empty. The date of the return to gold is filled.
+
+**The search hits sorted.** As S1 and S1b sorted them; no question was written by this session.
+
+**The canon beside the history.** As S1 and S1b have it; nothing found here touches it.
+
+**Searches.** No web query: three pages fetched by address. ARCHIVE SEARCHES OWED, both on hold: KEY=513a-1 (Q1), KEY=513a-2 (Q4).
+
+**New keys**: hansard-1821-bank-cash-payments, wikipedia-bank-restriction-act, engels-1845-working-class-england. All three are archived whole.
+
+**Checks run.** source-reader, one bundle a source, all three (`/tmp/l7r-check/513a-<key>-source-reader`): all five owed notes READ; one registry sentence CONTRADICTED (Wikipedia's sentence does carry a footnote, though not for the day) and corrected. After the round, by hand and on the reader's own notes: two passages of column 1325 added to `hansard-1821-bullion`, page 28 named in `engels-drury-lane`, "above ground" added to its heading, and the "Used for" line of the Wikipedia entry widened.
+**Checks owed.** As S1c's section lists them, and on 0468's new notes quote-check; on its changed words record-format and intro-check; source-applicability on these three entries. `make record-owed` was not run here: it opens the check session's first round.
+**Left NOT-CHECKED by `make quote-verbatim`**: nothing of this session's; all its passages are VERBATIM. `make record`, `glossary`, `question-sizes` and `money-candidates CHECK=1` pass.
+
+**Scans.** None.
+
+**IMPLEMENTATION-CHECK LINES:** none owed; 0468's stands in S1c's section.
+
+**Leads not followed.** The law of 1821 itself (1 and 2 George IV), which would show whether the Chancellor's bill passed; the survey of Westminster in the Journal of the Statistical Society 3, which may give the rents their year.
+
+FOR THE MERGE: none.
+WAITS ON: nothing.
+FOR A CORRECTION TASK: none.
+
+**The table for gm-assistant's era, London 1820-29: the rows S1d changed or added.** Every other row of S1c's table stands.
+
+| Part | Figure | Fragment | Verdict |
+|---|---|---|---|
+| A room's rent, London | none for the 1820s; 2s. 4 1/2d. a week, a poor court in Westminster, 1844; 3s. to 4s. 6d., by Drury Lane, undated, by 1845 | 0468 | SILENT; ATTESTED ONLY FOR each |
+| A working family's rent a year, two Westminster parishes (new) | some 7 pounds 10s., by arithmetic, the 1840s; three-fourths had one room | 0468 | ATTESTED ONLY FOR those parishes |
+| When a banknote was gold coin again (new) | 1 May 1821; suspended from 1797 | 0468 | ATTESTED, the day by Wikipedia alone |
