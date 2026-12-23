@@ -119,7 +119,9 @@ In its own parts, under the 20,000-byte md-size bar:
 
 ## Review history
 
-- none yet.
+- 2026-12-23, round 1: CHANGES REQUIRED, 5 items, all in the lists of what the record and the canon hold (0394 and 0511 on clubs; 0495's
+  needles and packet prices; 0511 on a gambler's daughter; the canon's lodgings, relics, gamblers and geisha houses; 0470 as a false hit),
+  applied.
 
 ## Assumptions
 

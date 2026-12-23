@@ -34,13 +34,16 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
    - #56 Q1, `setting/budgets.md` (l. 888, 950, 1029): no tolls anywhere on the Imperial roads; (l. 946) ferry stations. History's tolls and
      barrier fees stand against this: a difference to say in the reply;
    - #56 Q2 and Q3, `setting/l7r.md` (l. 2312): a temple's funds for "pilgrimages to these and other destinations"; (l. 4329) temple offices
-     for pilgrims; (l. 1435) amulets at the Iris Festival; (l. 7355) the Temple of Jurojin's "bathhouses and pilgrim lodgings";
+     for pilgrims; (l. 1435) amulets at the Iris Festival; (l. 7351, 7355, 7361, 7387, 7433) the "bathhouses and
+     pilgrim lodgings" of the Temples of Ebisu and Jurojin; (l. 4527) relics that pilgrims may visit "without needing to make special donations";
    - #57, `setting/l7r.md` (l. 3303): "Rokugan's medicine is primitive"; (l. 5570) a local apothecary owed money; (l. 7332, 7355, 7360,
      7371) medicinal herbs as the trade of two temples; (l. 7339) poppy juice "in every physician's kit"; (l. 225) masseurs in the caste list;
    - #58 Q1, `setting/l7r.md` (l. 5592) a gambling game in an alleyway on market day; (l. 5837) a gambling house; (l. 7109) rigged dice games
-     and forced labor for them;
+     and forced labor for them; (l. 2726) a samurai merchant known as a "degenerate gambler" for her frequent losses; (l. 5619) gamblers
+     winning a lot of money from farmers in a flophouse;
    - #58 Q2 to Q4, `setting/l7r.md` (l. 226): "prostitution is illegal in Rokugan by Imperial decree but such laws are 'honored more in breach
-     than observance'", and (l. 6595) the same; (l. 5088) magistrates' kickbacks; (l. 5454) a geisha house with gambling and prostitution;
+     than observance'", and (l. 6595) the same; (l. 5088) magistrates' kickbacks; (l. 5454) a geisha house with gambling and prostitution; (l. 5260, 5611)
+     geisha houses that samurai visit;
      `setting/RokuganHistory.md` (l. 800) "the illegal prostitution of geisha"; `setting/budgets.md` (l. 261, 262, 306, 307) indentured servants
      in samurai and merchant households, whose indenture is a household's and no brothel's.
 
@@ -58,21 +61,28 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
      talisman was found"), 0428 (what a household gave for a talisman brought to its door), 0394 (prayers and diviners), 0258 (a shrine's
      rites). An agent's call at the door is theirs; what a pilgrim paid at the agent's own house is #56's.
    - **#56 Q4**: 0498, not landed (borrowing, with loan clubs), and 0480 (a loan club's debt). 0233 names pilgrimage clubs and gives no due.
+     0394 holds a village's 1 *bu* of gold in 1792 to send an ascetic on pilgrimage to Mount Akiba in its stead; 0511, not landed, holds the
+     societies of North China's villages in the 1890s that saved for a pilgrimage and lent out their funds meanwhile, with no due given. #56
+     Q4 names both.
      A club that lends money is 0498's; one that sends a pilgrim is #56's.
    - **#57 Q1**: not landed: 0495 (ready-made medicine at Sakai, 1842) and 0516 (a household of Huizhou that bought medicine 47 times in
      1802). #57 names them and writes Toyama, the peddlers, the temples and Japan's household year.
    - **#57 Q2**: 0473 (ginseng in Ming and Qing China, by the jin, from Liaodong to Jiaxing), 0342 (no price at both ends for medicinal roots at
      Nagasaki), 0345 (one drug at Shanghai, 1686); 0287, 0295 and 0277 (the metals). #57 writes Korean ginseng in Japan and the common drugs.
    - **#57 Q3**: not landed: 0497 (a massage at 48 mon in Edo, 32 in Sakai; a moxa sitting at about 24 mon; massage in China), 0495 (a needle
-     doctor's fee at Nagaoka), 0521 (a barber's massage in China). #57 writes other places, earlier years, acupuncture and China's moxa.
-   - **#57 Q4**: not landed: 0495 (a packet of herbs at 0.2 to 0.3 monme; seven days' medicine of a Dutch-style doctor, 30 monme) and 0516
+     doctor's call at Nagaoka, 0.25 monme in the 1700s and 16 mon from about 1840; seven days of needles at Morioka, 50 mon, 1711), 0521 (a barber's massage in China). #57 writes other places, earlier years, acupuncture beyond
+     those two, and China's moxa.
+   - **#57 Q4**: not landed: 0495 (a packet of herbs at 0.2 to 0.3 monme in Edo; the packet prices set by Morioka in 1711, Nagaoka in
+     1714 and about 1840, and Nihonmatsu in 1802; what a townsman and an engraver gave in thanks; seven days' medicine of a Dutch-style
+     doctor, 30 monme) and 0516
      (China's packets and pills). #57 writes the ordinary doctor's course.
    - **#58 Q1**: 0406 (fines for gambling, and a stake of 50 mon as the line between light betting and gambling), 0190 (a board against
      gamblers), 0511, not landed (a lender to gamblers in a novel). The penalties are theirs; the stakes and the cut are #58's.
    - **#58 Q2**: 0212 (the licensed quarters as places, no price), 0384 (the fare to the Yoshiwara), 0415 (a barber's round there). Feature
      517's question on a banquet with entertainers, not written yet: a geisha's fee, her tip and the party's food are that question's.
    - **#58 Q4**: 0482 (daughters and sons in service against a debt: two-year terms in Kyushu, a pawn of fifteen years, a girl pawned for ten),
-     0382 (servants' brokers), 0478 to 0481 and 0500 (debts), 0505, not landed (debt in China). A term served in a lender's house is 0482's;
+     0382 (servants' brokers), 0478 to 0481 and 0500 (debts), 0505, not landed (debt in China), 0511, not landed (in a
+     novel, a lender who means to take a gambler's daughter for his debt). A term served in a lender's house is 0482's;
      one served in a brothel is #58's.
    - All: 0250 and 0275 (day wages), 0287 and 0277 (copper and silver), 0288 (China's day wage).
 
@@ -107,8 +117,8 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
      0190 0225 0302 0304 0392 0406 0439 0462 0478 0511;
    - #58 Q2, terms `courtesans?|yoshiwara|shimabara|shinmachi|吉原|島原|遊女|娼|brothels?|prostitut\w*|揚代|pleasure quarters?|licensed quarters?`, returns 22:
      0033 0138 0142 0156 0157 0193 0212 0234 0237 0255 0269 0311 0384 0385 0386 0415 0467 0491 0497 0502 0511 0515;
-   - #58 Q3, terms `miuke|身請|贖身|buy(ing)? out|bought out|bought back`, returns 4:
-     0366 0401 0478 0482;
+   - #58 Q3, terms `miuke|身請|贖身|buy(ing)? out|bought out|bought back`, returns 5:
+     0366 0401 0470 0478 0482 (0470, "buying outside tiles", a false hit);
    - #58 Q4, terms `indentur\w*|身売|年季|賣身|典身|pawned for|daughter in service|(sold|pawned|pledged) (his|a|her|their) (daughter|child|wife)`, returns 5:
      0462 0478 0482 0505 0511;
    "travel", "guide", "box", "drug", "stake", "house" and "contract" alone are left out of the terms (this spec's choice: they match much of
