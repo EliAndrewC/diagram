@@ -22,7 +22,7 @@ use l7r_base::session::Session;
 use l7r_base::shape::shlex;
 use l7r_base::spelled::names;
 use l7r_base::state::field;
-use l7r_base::tool::{ask, ask_git_private};
+use l7r_base::tool::{ask, ask_git_private, Said};
 use l7r_tree_walk::tree::written::{acts, Act};
 use l7r_tree_walk::tree::{steps, Step};
 
@@ -312,19 +312,52 @@ pub fn index_conflicted(cmd: &str, base: &str) -> BTreeSet<String> {
             let changed = git_lines(repo, &["diff", "--name-only"]);
             restaged.extend(changed.iter().map(|p| joined(&top, p)));
         }
-        let dir = if Path::new(repo).is_dir() { repo } else { "." };
-        for p in git_lines(repo, &["diff", "--cached", "--name-only"]) {
-            let path = joined(&top, &p);
-            if restaged.contains(&path) {
-                continue;
-            }
-            let staged = ask_git_private(Path::new(dir), repo, &["show", &format!(":{p}")]);
-            if staged.ok() && has_conflict(&staged.out) {
-                paths.insert(path);
+        let mut staged = git_lines(repo, &["diff", "--cached", "--name-only"]);
+        staged.retain(|p| !restaged.contains(&joined(&top, p)));
+        for p in marked(&top, staged) {
+            let copy = in_repo(&top, &["show", &format!(":{p}")]);
+            if copy.ok() && has_conflict(&copy.out) {
+                paths.insert(joined(&top, &p));
             }
         }
     });
     paths
+}
+
+// `git -C <top> <args>` on the tree's own index: for a read that refreshes nothing, and so meets no lock and needs no private copy.
+fn in_repo(top: &str, args: &[&str]) -> Said {
+    let dir = if Path::new(top).is_dir() { top } else { "." };
+    ask(Path::new(dir), "git", &[&["-C", top], args].concat(), "")
+}
+
+// How many files one `git grep` is given: enough for all but a great merge, whose names together could pass what a command line holds.
+// PROCESS: GUESS
+const ASKED_AT_ONCE: usize = 1000;
+
+// Those of the `staged` files whose staged copy has a line that opens as one of the three markers does: the only ones that
+// `has_conflict` can find one in, so only these are read whole. One `git grep` answers for them all; reading each by its own `git
+// show`, on its own copy of the index, took 1.9 s at the median commit and 193 s at the worst. A single file is as quickly read, and
+// where the grep fails every file is.
+fn marked(top: &str, staged: Vec<String>) -> Vec<String> {
+    if staged.len() < 2 {
+        return staged;
+    }
+    let lines = ["<", "=", ">"].map(|c| c.repeat(7)).join("|");
+    let pattern = format!("^({lines})");
+    let mut out = Vec::new();
+    for some in staged.chunks(ASKED_AT_ONCE) {
+        // `-a`: a file git holds to be binary is read too, as `git show` reads it
+        let mut args = vec!["--literal-pathspecs", "grep", "--cached", "--no-color"];
+        args.extend(["-a", "-l", "-z", "-E", "-e", &pattern, "--"]);
+        args.extend(some.iter().map(String::as_str));
+        let said = in_repo(top, &args);
+        match said.code {
+            // 1 says that no line matched
+            0 | 1 => out.extend(said.out.split_terminator('\0').map(str::to_owned)),
+            _ => out.extend_from_slice(some),
+        }
+    }
+    out
 }
 
 // The git verbs that can make a commit. Beside one of them no add is passed on the strength of a resolution that has not run yet.
