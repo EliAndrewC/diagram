@@ -81,6 +81,7 @@
   "named_by": [
     "Makefile",
     "docs/process/CONFLICT_MARKERS_NEVER_STAGED/refs.json",
+    "docs/process/CONTAINER_KILL_REFUSED/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source-2.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/DISK_SWEPT_BY_AGE/refs.json",
@@ -389,6 +390,10 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
       "name": "rust/guard/shared/base/src/builder_pool.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
+      "name": "tests/hooks/test-builder-pool-hooks.sh"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",

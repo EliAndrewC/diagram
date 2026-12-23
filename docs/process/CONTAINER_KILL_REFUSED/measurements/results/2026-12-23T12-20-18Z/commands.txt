@@ -1,0 +1,1 @@
+make guard-log GUARD=builder-pool FULL=1 | grep -c container-killed

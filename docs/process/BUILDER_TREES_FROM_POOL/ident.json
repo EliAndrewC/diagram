@@ -193,6 +193,8 @@
     {
       "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/light.rs::the_take_s_count_leaves_the_light_trees_out",
       "why": "which held trees the builder count counts (497 T07), which is MEASURED_MAX_BUILDERS's; no rule of this card"
-    }
+    },
+    {"tests": "tests/hooks/test-builder-pool-hooks.sh::pkill -P \\$(pgrep -f 'x y' || echo 1)", "why": "a kill that can reach the whole container, CONTAINER_KILL_REFUSED's"},
+    {"tests": "tests/hooks/test-builder-pool-hooks.sh::p=\\$(pgrep -f 'x y') && [ -n \\\"\\$p\\\" ] && kill \\$p", "why": "a kill that can reach the whole container, CONTAINER_KILL_REFUSED's"}
   ]
 }
