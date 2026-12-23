@@ -13,3 +13,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T08 [bugfix] [kind: local/tooling] make plan-delta leaves a feature's plan/decisions-*.md parts out of its bundle and its digest, so a plan review is not shown the decisions (521's reviewer had to be given the file by hand, 2026-12-23) and a later edit there owes no review; found by the agents that filed 520 and 521
       research: rendering
+- [ ] T09 [bugfix] [kind: local/tooling] make page-session has no count and no stop: (1) a start past the GM's nine research sessions is refused, the count a recorded setting beside builders and builders-light; (2) STOP=<tree> ends a queue's runner and writes a STOPPED line in its run log, with the reason. On 2026-12-23 at 3:44 PM ET a tenth session was started by hand, its runner ended with no such line, and the GM's status line counted it and read DEAD for nine minutes. Until then the coordinator's start-queue.sh and stop-queue.sh do both.
+      research: rendering
