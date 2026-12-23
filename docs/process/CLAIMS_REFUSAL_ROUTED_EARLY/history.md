@@ -20,7 +20,10 @@
 - **Weighed**: whether a drift already filed on an open task still stops a landing (430 T06), as 426's plan D1 had it stop until
   the round arbiter accepted it.
 - **Taken**: the landing records it for the GM's review and asks the gate again, so it ends no wait (`wait_ends_at_once`).
-- **Rejected**: an arbiter round for each such drift (430's FR-006 and SC-005).
+- **Rejected**: an arbiter round for each such drift (430's FR-006 and SC-005). It cost a round per landing that touched the drifted
+  code (417 T45 and T50), on a departure whose claim already names the open task carrying its fix. The GM approved the trade in
+  fidelity with 430's seven proposals, made to cut the landing's cost (`specs/430-faster-landings/request.md`, item 6).
+- **Reopens**: 1 or more of the last 50 landed tasks that landed on a known drift the GM's review then refused (a GUESS).
 
 ## 2026-10-27: the stop comes before the gate
 
