@@ -1,11 +1,9 @@
-// THE RUNNER'S LAUNCH RECORD, READ BY EVERY HAND THAT HANDS OUT A TREE (feature 477 T611, from 477 T556): the lane's runner records
-// each builder it launches into a pool tree, one JSON line a launch in [`FILE`] of the lane's agents' directory (the lane crate's
-// `dispatch/alone.rs` writes it under the pool's turn). Its reader is here, beside [`super::agent::lives`], because the runner's
-// own second launch (`alone.rs`), a hand `make builder-brief` (the task crate's `builder_brief/run_held.rs`) and the guard's
-// builder dispatch (`builder-brief-hooks`) each ask it, and the guard reaches no gate crate. WHY: on 2026-12-16 at ~08:44Z the
-// session's hand brief of 485 T126 printed a block for b2 while the runner's `claude -p` builder of it (pid 465037) was starting
-// there, and the hand-dispatched builder found the other's edits appearing mid-run.
-// GUARD_EDIT_OK: feature 477 T611 - adding an operation: the runner's launch record read by builder-brief and the dispatch guard
+// The runner's launch record, read by every hand that hands out a tree: the lane's runner records each builder it launches into a
+// pool tree, one JSON line a launch in [`FILE`] of the lane's agents' directory (the `lane_dispatch` crate's `dispatch/alone.rs`
+// writes it under the pool's turn). Without it a hand brief can put a second builder into a tree where the runner's is still
+// starting, and the two edit the same files. Its reader is here, beside [`super::agent::lives`], because both the gate (the
+// runner's own second launch, a hand `make builder-brief` in the `task_base` crate's `run_held.rs`) and the guard (the builder
+// dispatch, `builder-brief-hooks`, among others) ask it, and the guard reaches no gate crate.
 
 use std::path::{Path, PathBuf};
 
@@ -16,7 +14,7 @@ use l7r_base::names::lane_dir;
 
 // The runner's record of the builders it launched into pool trees, one JSON line a launch.
 pub const FILE: &str = "launched.jsonl";
-// The lane's directory of the agents the runner started (the lane crate's `dispatch::DIR`).
+// The lane's directory of the agents the runner started (the `lane_dispatch` crate's `dispatch::DIR`).
 pub const AGENTS: &str = "agents";
 
 // The record's path under the git common directory `common`.

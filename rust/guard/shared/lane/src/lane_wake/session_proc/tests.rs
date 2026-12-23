@@ -43,7 +43,7 @@ fn a_process_s_session_is_the_nearest_claude_above_it() {
     assert_eq!(session(p, 11), None);
 }
 
-// 502 T36: the coordinator's own process on 2026-12-22, a background session's, was named `2.1.354`.
+// A background session's process is named for its version, such as `2.1.354`.
 #[test]
 fn a_session_named_for_its_version_is_told_by_its_arguments() {
     let t = TempDir::new("session-proc-version");
