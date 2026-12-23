@@ -87,6 +87,7 @@ fn refused(env: &super::super::super::Env, first_pass: bool) -> (i32, bool, bool
 
 #[test]
 fn a_lane_batch_is_refused_on_its_own_tasks_passes_and_leaves_the_session_s_to_its_push() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
     let (_d, env) = lane_world("lane", None, None);
     let said = "ledger-owed: lane batch 449-1: 1 pass(es) tied to none of its tasks left to the session's own push, which refuses them (461 T122)\n";
     // the first pass and the lane's push: T1's own plan review refuses, T2's is left to its landing, the session's escalation-check
@@ -107,6 +108,7 @@ fn a_lane_batch_is_refused_on_its_own_tasks_passes_and_leaves_the_session_s_to_i
 
 #[test]
 fn a_run_not_the_lane_s_still_refuses_on_the_session_s_pass() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
     // a hand landing and a push outside the lane: the variable unset
     let (_d, mut env) = lane_world("hand", None, None);
     env.lane = Lane::default();

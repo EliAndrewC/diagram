@@ -242,7 +242,7 @@
    "declared": "spec-fidelity"
   },
   "### T78 (the crates' cut passages placed)": {
-   "sha256": "b57544d1a586cb4d9b8f0e8b42a312624d33ba0c18c6295990f60d1c88153b94",
+   "sha256": "cf04740a35141334eaa0f1eea5cfc10876ed3c0e152252aead0c3112305f50fb",
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
@@ -2302,6 +2302,70 @@
      "why": "It ends the separate setup outside the decisions, which is what he asked for."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T78 (the crates' cut passages placed)",
+    "### T78, T79 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "where-and-wording",
+     "summary": "Each cut passage goes into the head comment of the module it is about, worded as that comment needs and by no mode name",
+     "class": "within",
+     "why": "The GM asked for CLAUDE.md files that say only what a reader needs, for the mode names to go, and ruled that code comments are documentation work"
+    },
+    {
+     "id": "three-endings",
+     "summary": "A line of the lists ends placed, already there, or no longer true with what shows it; an untrue passage is not placed",
+     "class": "within",
+     "why": "He asked that the text describe the project accurately; every line is accounted for with its evidence, and the lists keep each passage whole, so nothing is lost"
+    },
+    {
+     "id": "callers-as-kinds",
+     "summary": "The callers of the retried start are named as kinds, not listed",
+     "class": "within",
+     "why": "A wording choice that avoids the drift he complained of; the search that gives the list is named"
+    },
+    {
+     "id": "task-reason-to-task_tick",
+     "summary": "The reason the task crate stood by itself is written in task_tick/Cargo.toml, not in the crate the list named",
+     "class": "within",
+     "why": "It stands where it is true today; the passage is kept"
+    },
+    {
+     "id": "guards-rs-clarified",
+     "summary": "rust/guard/src/guards.rs is judged not untrue and its comment now says what its number counts",
+     "class": "within",
+     "why": "Clarifies a comment, removes nothing"
+    },
+    {
+     "id": "corrected-beside",
+     "summary": "Two further comments in tree/src/checks.rs that call checks Python, and one in rust/guard/src/lib.rs, are corrected too",
+     "class": "within",
+     "why": "The same stale Python-era text the feature exists to clear, in files already open, comments alone"
+    },
+    {
+     "id": "left-lane-records-heads",
+     "summary": "The heads of the lane and records crates, telling how many crates l7r_shared was first split into, stay as they are",
+     "class": "within",
+     "why": "True as history of that split, so no wrong statement is left; rewording true comments was not asked"
+    },
+    {
+     "id": "order",
+     "summary": "Works after the sweeps and the start-now tasks that may change the same files, merging with T28 and T42 to T46",
+     "class": "within",
+     "why": "Sequencing only; keeps the documentation work able to start at once, as he asked"
+    },
+    {
+     "id": "exits-and-landing",
+     "summary": "One landing a task, handed in as comments and documents; an empty list ends its task; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Matches his words that comment edits need no compiling task; drops no work"
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2508,6 +2572,68 @@
      "summary": "The roll-over in land_filing/src/guides.rs stays, and the rows index it reads must still read",
      "class": "within",
      "why": "Keeps a working tool working; nothing the GM asked for is left undone by it."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T78": {
+   "section_sha256": "e6e93d7cb06ec2d26b9c2a21e223ff0f3beca379abe2ca3ede1fc3f09ff930e7",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "where-and-wording",
+     "summary": "Each cut passage goes into the head comment of the module it is about, worded as that comment needs and by no mode name",
+     "class": "within",
+     "why": "The GM asked for CLAUDE.md files that say only what a reader needs, for the mode names to go, and ruled that code comments are documentation work"
+    },
+    {
+     "id": "three-endings",
+     "summary": "A line of the lists ends placed, already there, or no longer true with what shows it; an untrue passage is not placed",
+     "class": "within",
+     "why": "He asked that the text describe the project accurately; every line is accounted for with its evidence, and the lists keep each passage whole, so nothing is lost"
+    },
+    {
+     "id": "callers-as-kinds",
+     "summary": "The callers of the retried start are named as kinds, not listed",
+     "class": "within",
+     "why": "A wording choice that avoids the drift he complained of; the search that gives the list is named"
+    },
+    {
+     "id": "task-reason-to-task_tick",
+     "summary": "The reason the task crate stood by itself is written in task_tick/Cargo.toml, not in the crate the list named",
+     "class": "within",
+     "why": "It stands where it is true today; the passage is kept"
+    },
+    {
+     "id": "guards-rs-clarified",
+     "summary": "rust/guard/src/guards.rs is judged not untrue and its comment now says what its number counts",
+     "class": "within",
+     "why": "Clarifies a comment, removes nothing"
+    },
+    {
+     "id": "corrected-beside",
+     "summary": "Two further comments in tree/src/checks.rs that call checks Python, and one in rust/guard/src/lib.rs, are corrected too",
+     "class": "within",
+     "why": "The same stale Python-era text the feature exists to clear, in files already open, comments alone"
+    },
+    {
+     "id": "left-lane-records-heads",
+     "summary": "The heads of the lane and records crates, telling how many crates l7r_shared was first split into, stay as they are",
+     "class": "within",
+     "why": "True as history of that split, so no wrong statement is left; rewording true comments was not asked"
+    },
+    {
+     "id": "order",
+     "summary": "Works after the sweeps and the start-now tasks that may change the same files, merging with T28 and T42 to T46",
+     "class": "within",
+     "why": "Sequencing only; keeps the documentation work able to start at once, as he asked"
+    },
+    {
+     "id": "exits-and-landing",
+     "summary": "One landing a task, handed in as comments and documents; an empty list ends its task; a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Matches his words that comment edits need no compiling task; drops no work"
     }
    ],
    "verdict": "CLEAR"

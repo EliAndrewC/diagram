@@ -198,6 +198,7 @@ pub struct Unsized {
 // The sizing refusal `e`'s own command earns of the brief (461 T200): [`l7r_lane::builder_brief::oversize`] of its kind, jobs and
 // measures; none where the brief takes it. NOT a `fix` whose line names a new mechanism: that test misreads lines (a quoted phrase,
 // `make -C`), so such an entry stays READY and named, FLAGGED with its build-half command and its `SIZING_OK` escape (451 T412).
+// PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first
 pub(super) fn refusal(e: &Entry) -> Option<String> {
     let jobs = if e.jobs.is_empty() {
         1
@@ -252,6 +253,7 @@ pub(super) fn unlisted_aside(work: &mut Vec<super::Work>) -> Vec<Unsized> {
 
 // The sizing refusal an unlisted task's `command` earns of its `KIND=` and `MEASURES=` (its brief names no `JOBS=`); none where the
 // brief takes it, or it is no brief (a tick-only task's `make tick`).
+// PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first
 fn command_refusal(command: &str) -> Option<String> {
     let words = command.strip_prefix("make builder-brief ")?;
     let of = |name: &str| {

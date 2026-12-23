@@ -1,0 +1,2 @@
+{"date":"2026-11-25","command":"m1.py and m1b.py over the builder transcripts since 2026-11-24 (docs/records/measurements/2026-11-25/talk-measures/)","value":3,"result":"97 builders: 52% handed off at four or more jobs (12 of 23), 22% at three (11 of 49), 16% at one or two (4 of 25)"}
+{"date":"2026-11-26","command":"451 T315's builder report and its record (docs/records/measurements/2026-11-26/test-run-split/)","value":6,"result":"one job that timed seven crates and priced eight levers ended at 308k of context; the bound set under the smaller of the two"}

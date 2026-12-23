@@ -443,6 +443,7 @@ push_cmd() {
   local skip=()
   # shellcheck source=/dev/null
   . "$ROOT/scripts/hooks/lib/guardlog.sh" 2>/dev/null || guard_log() { :; }
+  # PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses
   if [ -n "${LEDGER_ROWS_OK:-}" ]; then
     if ! "$ROOT/scripts/gates/l7r-gate.sh" escape reason-ok <<<"$LEDGER_ROWS_OK" >/dev/null; then
       guard_log sync-with-main blocked "$LEDGER_ROWS_OK" LEDGER_ROWS_OK-no-reason

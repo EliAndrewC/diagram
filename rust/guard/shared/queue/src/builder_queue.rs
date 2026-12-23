@@ -868,6 +868,7 @@ pub fn unlisted(clone: &Path, common: &Path, prefer: &str) -> Vec<Unlisted> {
         // policy's brief names it (builder_brief::measurement)
         let (kind, measures) = match l7r_lane::builder_brief::measurement(&line) {
             Some(n) => ("measurement", format!(" MEASURES={n}")),
+            // PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split
             None if l7r_lane::builder_brief::mechanism(&line, &known).is_some() => {
                 ("build-half", String::new())
             }

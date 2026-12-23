@@ -21,12 +21,23 @@
 - **Weighed**: what a script does with a page it cannot read, once the measurement showed that `make quote-verbatim` read no PDF and
   that the page cache went straight to the web (376 `research.md` R2). What it could not read went to quote-check to fetch: 512 of that
   agent's 775 fetches of held pages were PDFs.
-- **Taken**: `live_first_in_scripts` and `archive_confirms_only`.
+- **Taken**: `live_first_in_scripts`, its seven days being the page cache's (288 `plan.md`, D7), and `archive_confirms_only`.
 - **Rejected**: the archive's text kept in the page cache: the cache holds what was fetched (plan D4).
 - **Reopens**: a change that makes a verdict lose ground, a VERBATIM or READABLE lost or a new NOT-ON-PAGE or NOT-READABLE, which plan D5
   calls a bug.
 - **Measurements**: 376 `research.md` R2, five questions before and after: 41 passages became VERBATIM, 39 from NOT-CHECKED and 2 from
   UNFETCHABLE. 4 went from NOT-CHECKED to UNFETCHABLE, one PDF now asked for and refused.
+
+## 2026-10-10: web searches measured, and no guard put on them (376, FR-005 and FR-006)
+
+- **Weighed**: whether sessions and agents search the web before looking locally, or for what the record already answers, each gap the
+  measurement found to get a tooling fix (376 `spec.md`, FR-005 and FR-006).
+- **Taken**: no fix for web searches: `local_before_web` stays an instruction.
+- **Rejected**: a guard on web searches: the measurement found no gap for one to close.
+- **Reopens**: web searches made with no local search first.
+- **Measurements**: 376 `research.md` R2, over the calls made since the archive landed on 2026-10-02: all 23 main sessions that had
+  searched the web had looked locally before their first web call, and 618 of the 625 agents that went to the web started from a bundle.
+  None of 227 searches (207 by agents, 20 by main sessions) matched a record question's heading.
 
 ## 2026-10-10: an agent's own first fetch of a held page (376 T07)
 
@@ -35,17 +46,17 @@
   apart. The GM asked in 376 `request.md` that existing findings be searched before new research.
 - **Reopens**: the trigger of `ident.json`.
 - **Measurements**: 376 `research.md` R2, over the calls made since the archive landed on 2026-10-02: 946 of agents' 1,213 web fetches
-  were of held pages. Since the guard, a run over the transcripts still kept, 2026-12-22:
+  were of held pages, and 572 of those were PDFs read through a summary. Since the guard, a run over the transcripts still kept, 2026-12-22:
   - `measurements/results/2026-12-22T22-57-16Z/`: 318 refused fetches by 167 actors, 2026-12-13 to 2026-12-22. The same actor fetched 139 of the pages again (44%)
     and named the archived text in another call for 162 (51%); for 53 it did neither. Of the 280 refusals in the span of the last 50
     landed tasks, 122 were fetched again (44%); the guard log holds the same 280.
 
 ## 2026-10-30: one command for both local searches (447, amendment 3)
 
-- **Weighed**: the search by meaning and the search by text, each of which found sources the other missed (447 `spec.md`, amendment 3).
+- **Weighed**: whether a pass runs the search by meaning, the search by text, or both through one command (447 `spec.md`, amendment 3).
 - **Taken**: `local_before_web` names one command, `make research-search`, which runs both over the record and the archive and prints
-  each source once; the research-pass contract runs it before any web search (FR-A3-3). `make archive-find` still answers whether one
-  page is held.
+  each source once; the research-pass contract runs it before any web search (FR-A3-3). The reason is in `why.md`, at
+  `local_before_web`. `make archive-find` still answers whether one page is held.
 - **Rejected**: weighing the local search against the web's cost: the GM ruled that finding things locally first is good whatever the
   figures (447 `request.md`, amendment 3).
 - **Reopens**: a kind of source in the record or the archive that the combined search does not read.

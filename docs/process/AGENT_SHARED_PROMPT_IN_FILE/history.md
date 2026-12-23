@@ -7,7 +7,8 @@
 - **Taken**: the agent file (`shared_text_in_agent_file`): the guidelines written into the three modal agents' files by `make
   agent-sync`, held in step with their source, and the claims and modal triage made defined agents.
 - **Reopens**: a launch whose first message has a cache breakpoint inside it, so that a prompt's shared start is read back.
-- **Measurements**: 383 research R13, 1,312 subagent runs from 2026-10-10 to 2026-10-17; `measurements.jsonl` line 1.
+- **Measurements**: 383 research R13, 1,312 subagent runs from 2026-10-10 to 2026-10-17; `measurements.jsonl` line 1; 383
+  research R17, the sweep of launch families.
 
 ## What a repeat is, and what it is compared with (2026-10-17, 383 T39)
 
@@ -23,6 +24,7 @@
 - **Measurements**:
   - `measurements/results/2026-12-22T22-07-03Z/`: the guard's firings on a repeated block over the last 200 landed tasks: 2 refused,
     2 passed on the escape (1%), so the bar stands.
+  - 383 research R20: no `Agent` hook fires for an agent a workflow launches.
 
 ## A shared block placed first: passed, or refused as any other (2026-10-17, 383 T46)
 

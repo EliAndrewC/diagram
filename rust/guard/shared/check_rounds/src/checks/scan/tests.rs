@@ -64,6 +64,7 @@ const CASES: &[&[u8]] = &[
 
 #[test]
 fn the_stream_answers_as_the_whole_string_did_at_every_chunk_size() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.state_read_chunk.
     for case in CASES {
         for chunk in 1..=case.len() + 2 {
             assert_eq!(new(case, chunk), old(case), "{case:?} chunk {chunk}");
@@ -89,6 +90,7 @@ impl Read for Counted<'_> {
 
 #[test]
 fn the_read_holds_one_chunk_and_stops_early_only_on_a_no() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.state_read_chunk.
     for (holds, want, whole) in [("{\"h\": 1}", true, true), ("{}", false, false)] {
         let mut state = vec![b'x'; 2_000_000];
         state.extend_from_slice(format!("\"plan_holds\": {holds}").as_bytes());
@@ -123,6 +125,7 @@ fn failing(state: &[u8], chunk: usize) -> bool {
 
 #[test]
 fn a_failed_read_is_no_hold() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.state_read_chunk.
     assert!(!failing(b"", 4));
     // the key fills the first chunk exactly, and the read fails before what follows it says anything
     assert!(!failing(HOLDS, HOLDS.len()));
@@ -132,6 +135,7 @@ fn a_failed_read_is_no_hold() {
 
 #[test]
 fn a_decision_never_given_is_no() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.state_read_chunk.
     let none = |_: &str, _: bool| None;
     assert!(!after_first(
         &mut Cursor::new(b"\"plan_holds\": {}"),
@@ -143,6 +147,7 @@ fn a_decision_never_given_is_no() {
 
 #[test]
 fn the_files_are_read_and_a_missing_one_holds_nothing() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.state_read_chunk.
     let d = l7r_base::tempdir::TempDir::new("t508-scan");
     let p = d.path().join("checks-open.json");
     assert!(!holds(&p) && !snaps(&p));

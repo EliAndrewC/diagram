@@ -1,31 +1,59 @@
 {
   "label": "RULED",
+  "summary": "Every pass of a check owes a measured row in the review ledger, so how often the checks pay off can be read",
   "values": [
-    {
-      "name": "CHUNK",
-      "value": 64,
-      "date": "2026-12-07",
-      "measurement": null,
-      "at": "rust/guard/shared/check_rounds/src/checks/scan.rs:CHUNK#1"
-    }
+    {"name": "CHUNK", "value": 64, "date": "2026-12-07", "measurement": null, "at": "rust/guard/shared/check_rounds/src/checks/scan.rs:CHUNK#1"}
   ],
   "triggers": [
-    {
-      "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
-    }
+    {"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}
   ],
   "enforcement": [
-    {
-      "kind": "tool",
-      "what": "rust/guard/shared/check_rounds/src/checks/passes.rs cites it"
-    },
-    {
-      "kind": "tool",
-      "what": "rust/guard/shared/check_rounds/src/checks/scan.rs cites it at its knob constant(s)"
-    }
+    {"kind": "tool", "what": "the check-state hooks log each return of a check (rust/guard/shared/check_rounds/src/checks/passes.rs)"},
+    {"kind": "tool", "what": "the ledger guard refuses a commit of a short row and tells a commit what is owed (rust/guard/tree_rules/src/guards/ledger_hooks.rs)"},
+    {"kind": "tool", "what": "the push, a landing's first pass, a hand-in and make land-tooling refuse on an owed row (l7r-gate reviews ledger-owed --refuse)"}
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {"kind": "tool", "what": "measure.sh of the newest run under measurements/results/, run again at staging: the logged passes with no row by day and check, and the uses of LEDGER_ROWS_OK and LEDGER_LINT_OK; an owed pass older than a day is one the rule missed"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/cohort/src/push/tests.rs", "why": "the push's table of checks run side by side and its kept passes; the ledger-owed row's own refusal is asserted in tests/hooks/sync-with-main-cases.land.sh section 17 and ledger_passes/tests.rs"},
+    {"tests": "rust/gate/crates/land_run/src/cheap/tests.rs", "why": "the landing's first pass, its other checks and records; its ledger refusal is asserted in cheap/tests/hand_in.rs and cheap/tests/push_parity.rs"},
+    {"tests": "rust/gate/crates/land_filing/src/file_staged/plan_rows/tests.rs::a_write_that_cannot_run_is_said", "why": "plumbing: the words said of a write that failed, which refuses nothing"},
+    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/rows/tests.rs::a_write_that_cannot_run_is_said_for_each_write", "why": "plumbing: the words said of a write that failed, which refuses nothing"},
+    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/rows/tests.rs::a_commit_whose_rows_were_written_carries_the_mark_on_its_trailers", "why": "the trailer a hand-in's commit carries, a seam the landing's filing and make procedure-close read"},
+    {"tests": "rust/gate/crates/land_run/src/cheap/tests/hand_in.rs::an_owed_claim_with_a_round_in_flight_is_the_lane_s_at_hand_in", "why": "the hand-in's first pass on its claims, records and delta, none of them the ledger's"},
+    {"tests": "rust/gate/crates/land_run/src/cheap/tests/hand_in.rs::the_lane_s_checks_are_quiet_at_hand_in", "why": "the hand-in's first pass on its claims, records and delta, none of them the ledger's"},
+    {"tests": "rust/gate/crates/land_run/src/cheap/tests/hand_in.rs::the_records_are_written_into_the_tree_uncommitted_and_head_stays_the_base", "why": "the hand-in's first pass on its claims, records and delta, none of them the ledger's"},
+    {"tests": "rust/gate/crates/land_run/src/cheap/tests/hand_in.rs::a_named_file_is_held_by_the_applied_tree_not_by_the_base", "why": "the hand-in's first pass on its claims, records and delta, none of them the ledger's"},
+    {"tests": "rust/gate/crates/land_run/src/cheap/tests/hand_in.rs::a_rust_stage_s_checklist_and_open_claims_are_asked_of_the_applied_work", "why": "the hand-in's first pass on its claims, records and delta, none of them the ledger's"},
+    {"tests": "rust/gate/crates/land_run/src/cheap/tests/hand_in.rs::the_checks_that_read_their_own_delta_are_handed_the_hand_in_base", "why": "the hand-in's first pass on its claims, records and delta, none of them the ledger's"},
+    {"tests": "rust/gate/crates/land_run/src/cheap/tests/push_parity.rs::a_tree_whose_history_shares_no_commit_with_main_s_is_refused_before_anything_is_written", "why": "the push's other refusals asked in the first pass: unrelated history, features in progress, plan reviews"},
+    {"tests": "rust/gate/crates/land_run/src/cheap/tests/push_parity.rs::another_feature_in_progress_that_the_delta_touches_is_refused_unless_its_status_closes_it", "why": "the push's other refusals asked in the first pass: unrelated history, features in progress, plan reviews"},
+    {"tests": "rust/gate/crates/land_run/src/cheap/tests/push_parity.rs::the_feature_pointer_naming_a_feature_in_progress_is_refused", "why": "the push's other refusals asked in the first pass: unrelated history, features in progress, plan reviews"},
+    {"tests": "rust/gate/crates/land_run/src/cheap/tests/push_parity.rs::a_landing_ruled_ready_still_asks_every_other_feature_as_the_push_does", "why": "the push's other refusals asked in the first pass: unrelated history, features in progress, plan reviews"},
+    {"tests": "rust/gate/crates/land_run/src/cheap/tests/push_parity.rs::a_batch_landing_whose_second_task_s_block_changed_since_its_review_is_refused_in_the_first_pass", "why": "the push's other refusals asked in the first pass: unrelated history, features in progress, plan reviews"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/left/hand_in/tests.rs::a_landing_naming_no_feature_or_no_task_is_no_hand_in_and_nothing_left_says_nothing", "why": "the note's words and the reading of an empty landing, a parser's corner"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/left/lane/tests.rs::the_lane_reads_the_process_and_says_nothing_where_nothing_was_left", "why": "the environment read and the note's words, plumbing"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/left/tests.rs::a_second_notice_finds_its_transcripts_by_the_kept_costs", "why": "the kept costs' cache, which changes the run's speed and no answer"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/left/tests.rs::a_plan_review_s_quoted_verdict_is_kept_with_its_cost", "why": "the kept costs' cache, which changes the run's speed and no answer"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/on_staging/tests.rs::nothing_owed_reads_nothing", "why": "the early return where nothing is owed, plumbing"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/rows/tests.rs::a_pass_that_is_no_task_s_plan_review_keeps_its_subject", "why": "the reading of a reply's words and its speed, a parser's corner"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/rows/tests.rs::a_plan_record_after_many_recordeds_is_seen_in_linear_time", "why": "the reading of a reply's words and its speed, a parser's corner"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/settle/tests.rs::a_logged_line_is_a_pass_only_with_its_check_and_wall", "why": "the log's parser and the kept costs' cache"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/settle/tests.rs::a_kept_cost_is_served_while_its_transcript_stands", "why": "the log's parser and the kept costs' cache"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/settle/tests.rs::a_pass_whose_transcript_was_not_found_is_not_looked_up_again", "why": "the log's parser and the kept costs' cache"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/tests.rs::what_the_python_raised_fails_the_run", "why": "plumbing: the command's arguments, paths and errors"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/tests.rs::the_log_and_the_kept_costs_follow_the_working_directory", "why": "plumbing: the command's arguments, paths and errors"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/tests.rs::a_path_resolves_as_pathlib_resolves_it", "why": "plumbing: the command's arguments, paths and errors"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/tests.rs::a_filter_is_refused_without_a_write", "why": "plumbing: the command's arguments, paths and errors"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/tests.rs::the_default_ledger_is_the_folder_of_month_files", "why": "plumbing: the command's arguments, paths and errors"},
+    {"tests": "rust/gate/crates/reviews/src/reviews/ledger_passes/tests.rs::a_commit_carries_only_its_own_rows", "why": "WHO_MAY_WRITE_WHERE.ledger_by_tool's: a write's rows committed alone"},
+    {"tests": "rust/guard/shared/records/src/ledger/tests.rs::the_rows_under_the_heading_are_read_by_line", "why": "the table's parser and the reading of a row's disposition, which the escalation guard asks"},
+    {"tests": "rust/guard/shared/records/src/ledger/tests.rs::a_rule_is_read_as_the_copy_read_it", "why": "the table's parser and the reading of a row's disposition, which the escalation guard asks"},
+    {"tests": "rust/guard/shared/records/src/ledger/tests.rs::a_rows_disposition_is_read_from_its_words", "why": "the table's parser and the reading of a row's disposition, which the escalation guard asks"},
+    {"tests": "rust/guard/shared/records/src/ledger/tests.rs::a_reviews_rows_since_its_dispatch_are_all_disposed_or_not", "why": "the table's parser and the reading of a row's disposition, which the escalation guard asks"},
+    {"tests": "rust/guard/tree_rules/src/guards/ledger_hooks/tests.rs::the_commit_is_found_among_a_commands_words", "why": "the command's parser and which tree's tools the guard runs, plumbing"},
+    {"tests": "rust/guard/tree_rules/src/guards/ledger_hooks/tests.rs::the_repositorys_own_tools_come_first_and_nothing_else_is_read", "why": "the command's parser and which tree's tools the guard runs, plumbing"},
+    {"tests": "rust/guard/tree_rules/src/guards/ledger_hooks/tests/e2e.rs", "why": "that the guard's own git read takes no index lock, plumbing"}
+  ]
 }

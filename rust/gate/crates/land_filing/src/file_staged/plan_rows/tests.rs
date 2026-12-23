@@ -8,6 +8,7 @@ use super::written;
 
 #[test]
 fn a_recorded_plan_review_of_no_open_task_is_written_into_the_clone_s_ledger() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
     let dir = TempDir::new("file-staged-plan-rows");
     git(&dir, &["init", "-q"]);
     // T01 ticked, so no hand-in is left to write its plan review's row: the filing writes it, as the push did (385 T72)

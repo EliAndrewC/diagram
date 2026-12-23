@@ -68,6 +68,7 @@ pub fn unended(common: &Path, key: &str, tasks: &[String]) -> Vec<Value> {
 
 // The refusal of a hand brief of `tasks` of feature `key`, under the git common directory `common` and the `/proc` read `proc`,
 // where a run-list builder still working one of them is logged; none where none is.
+// PROCESS: BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree
 fn refusal(common: &Path, proc: &Path, key: &str, tasks: &[String]) -> Option<String> {
     let text = |v: &Value| v.as_str().unwrap_or_default().to_owned();
     let d = unended(common, key, tasks).into_iter().rfind(|d| {
@@ -257,6 +258,7 @@ pub fn enter(
 //
 // The refusal where another process than one above this holds one, that command named. The runner's brief alone starts a builder; any
 // other is soon done, so the refusal says to ask again.
+// PROCESS: BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree
 fn locked(
     common: &Path,
     proc: &Path,
@@ -348,6 +350,7 @@ fn ended_since(common: &Path, key: &str, tasks: &[String], utc: &str) -> bool {
 
 // The refusal of a hand brief of `tasks` of feature `key` whose tree the pool under `common` holds and the runner's launch record
 // names with a builder alive under `proc`; none where none does.
+// PROCESS: BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree
 fn launched_refusal(common: &Path, proc: &Path, key: &str, tasks: &[String]) -> Option<String> {
     let pool = builder_pool::read(common);
     let held = pool

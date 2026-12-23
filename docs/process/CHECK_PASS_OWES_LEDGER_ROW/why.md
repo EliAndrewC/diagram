@@ -1,0 +1,54 @@
+The ledger is how the project answers whether its subagent checks find enough to be worth their time and tokens. The table existed
+before the rule and nothing made its rows get written: one feature ran 26 glyph checks and wrote none, and they were rebuilt by hand
+from the agents' transcripts. A check that finds nothing is the one whose row is easiest to skip and the one the total most needs.
+So the pass is logged by the hook that sees the agent return, not by the session that should have written the row.
+
+`return_logged` covers the agents that judge the work and whose findings are acted on. A helper that judges nothing, and
+`round-arbiter`, which rules on the process and not the work, are no checks. A general-purpose agent told to read a check's agent file
+and act as it is logged as that check, since it judges as the typed one does. Each return of a resumed agent has its own cost, so
+it is its own pass; a foreground check is seen by two hook events and logged once. The list is kept by hand: some judging agents
+newer than it are not in it, and no source says why. The logging refuses nothing, so it has no escape. Two faults of the code: one line of the log that is no JSON stops all later
+logging, and a pass whose transcript cannot be read or costed is dropped, each without a word.
+
+`row_answers_pass` matches on cost because the table copies its cost cells from `make review-cost` and never types them, so they tell
+two rounds of one check on one subject on one day apart, where a date and a subject do not. The hook logs before the agent's
+last call reaches the disk, so the cells are counted again from the finished transcript, and a row carrying either count answers.
+Two short passes can share every cell, and a row carries no agent id, so rows are counted: each answers one pass. A pass from
+before the log began is in no log and owes nothing.
+
+`row_from_reply` exists because the log knows what a pass cost and the agent's reply says what it found; only what was done about
+it is the session's to say, which is `WRITE=`'s text. `make ledger-owed` alone lists each row to add, its judgment cells `?`, for
+filling by hand. A plan review records its own verdict, so where it was recorded is always known and its row needs no session;
+written by hand as well, it stood in the ledger twice. A write naming a feature's specs directory takes only the passes traced to
+that feature. A write by hand leaves another open task's pass, whose own hand-in writes it. How a write's rows are committed
+alone is `docs/process/WHO_MAY_WRITE_WHERE/`'s.
+
+`row_complete` holds at the commit because a row without its cost, class or check cannot be totaled: before the measured table, 7
+of 133 settlement-review rows had a wall time and none a token count. It reads the measured table alone, not the older rows
+above it, which were written without those cells. Refused, fill the cell the message names: `make review-cost AGENT=<the agent id>`
+prints wall and tokens, and the class is geometric, judgment, paperwork or nothing.
+
+`commit_told` never refuses, since the commit in hand may have nothing to do with the check. It shows the count, the first row and
+the command for the rest, as a notice listing every row ran to 7,547 characters. It asks the gate binary there is and builds none,
+so a tree with none is told nothing; a build inside the commit's hook took 45 to 50 seconds.
+
+`push_refuses` stands at the push because that is where a missing row would leave the session that can still write it. Refused, write
+the rows with `row_from_reply`'s command, commit and push again. The escape is for passes whose rows another tree is to write. Its
+reason is two words and eight characters or more, and it is logged. `make land-tooling` asks before its other checks, on the
+ledger as committed, and takes the same escape. Why a landing's first pass and a hand-in take none is unexplained.
+
+`own_tasks_only` is drawn at the task because a task's landing cannot write a row for work it has not seen: another open task's verdict
+is in that task's tree, and refusing on it left no route but the escape. A pass is tied to a task by its own words, its builder,
+its page session's brief, or the pool tree it was dispatched from; one tied to no open task refuses the session's push as before.
+The lane and a hand-in are known by the pool's registry, never by a variable alone, which anyone could set as an unlogged escape.
+The code falls short here: every push is now the lane's, so the session's own push, to which its passes are left, hardly comes and
+nothing refuses them. On 2026-12-22, 111 passes of the ten days before had no row.
+
+`staging_row_counts` exists because a landing writes no row onto main: its rows ride in the hand-in's commit or are filed onto
+`staging`, and reach main with the next batch. A row there is in the record already. A push naming no landing reads its own tree's
+ledger alone, since a row the session has not written is what it is being asked for.
+
+`state_read_chunk` is a knob of the hooks' speed, recorded here though it touches no ledger row: each Bash call looks for one key in
+the check state, a file of 2.6 MB, and reading it whole cost 4.8 of a hook's 7.1 ms. 64 KiB is a GUESS, small enough to stay in the
+processor's cache and large enough that the reads are few. A key past the first chunk is still found, since the whole file is searched.
+It refuses nothing and has no escape.
