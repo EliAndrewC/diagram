@@ -39,14 +39,17 @@ tagged `subject=comparative,money`, for the continuation (FR-011). Where nothing
 
 - **New in the passes** (leads): houses, people and boats of Bizen's shore villages beside a farming one; the shogunate court's rules on
   shore and open sea, 1741; a stranger's tenth, 1640s; a river let to dealers, 1712-15; China's branded and licensed boats; a guarded spawning
-  river from the 1770s; Edo bay's agreements of 1810 and 1816; dated rulings at sea, 1654 to the 1820s.
+  river from the 1770s; an order of about 1780 that names the fish laid waste; Penghu's boats, licenses and dues, and Poyang's papers of 1381 to
+  1900; a village's bill for a suit, 1827-29; Edo bay's agreements of 1810 and 1816; dated rulings at sea, 1654 to the 1820s.
 - **Tested first**: medians counted over machine-read entries; an undated gazetteer; "to breed the fish", a reason of the 1870s set on older
-  rules; a catch series that joins old men's word to later surveys; a dealer's lease written as a fisherman's license; every passage read by
+  rules; a catch series that joins old men's word to later surveys; a dealer's lease written as a fisherman's license; one
+  village's suit on inland water written as what a fishing suit cost; yearly dues written as a license's price; every passage read by
   machine only.
 - **What would shape a map** (how a fishing village stands to its shore, a strand kept for boats, drying grounds) is written in Q1 as
   history, and draws nothing (FR-007).
 - **The passes' SILENTs stand unless S2 finds the source**, all provisional (D1): a province's share of fishing households; a measured
-  decline before 1868; what a fishing suit cost; everything before 1600 but what the second pass brings.
+  decline before 1868 in Japan or at all in China; houses in a Chinese fishing village; the price of a ground sold; a Chinese suit's bill;
+  nearly everything before 1600.
 - **Canon**: the issue's lines and the demographics file's own.
 - **Named by file**: scenario 5's list, with 0398, 0404 and 0405, which are not landed (D6).
 
