@@ -1,6 +1,5 @@
-// THE CRATES AS THE CHECKS READ THEM (moved out of `rustc.rs` at the 1,000-line bar, 497 T67): a crate's
-// features and its family. What the lane reads too - the crates under `rust/`, their sources, the reads they declare - is
-// `l7r_gate_rustc_base`'s (501 T98).
+// What the checks alone read of a crate's manifest: its features and its family. What the lane reads too - the crates under `rust/`,
+// their sources, the reads they declare - is in `l7r_gate_rustc_base`, so that the lane need not build on this crate.
 
 use std::path::{Path, PathBuf};
 
@@ -34,8 +33,8 @@ pub(super) fn features(manifest: &Path) -> Vec<String> {
         .collect()
 }
 
-// Does the crate name itself in its `[dev-dependencies]` (`path = "."`, feature 451 T325)? It does so to turn a test-only feature
-// of its own on in its test build, which every pass of the lint that reads `[dev-dependencies]` then has on too.
+// Does the crate name itself in its `[dev-dependencies]` (`path = "."`)? It does so to turn a test-only feature of its own on in its
+// test build, and every lint pass that reads `[dev-dependencies]` then has that feature on too.
 pub(super) fn names_itself(manifest: &Path) -> bool {
     let text = std::fs::read_to_string(manifest).unwrap_or_default();
     let section = re(r"(?ms)^\[dev-dependencies\]\n(.*?)(?:^\[|\z)")
@@ -48,8 +47,8 @@ pub(super) fn names_itself(manifest: &Path) -> bool {
         .unwrap_or(false)
 }
 
-// The outermost crate directory holding `manifest`'s: the gate binary's for each of the gate's crates (`rust/gate/crates/*`, feature
-// 449 T92), a crate's own otherwise.
+// The outermost crate directory holding `manifest`'s: the gate binary's for each of the gate's crates (`rust/gate/crates/*`), and a
+// crate's own otherwise.
 pub(super) fn family(manifest: &Path) -> PathBuf {
     let own = manifest.parent().unwrap_or(Path::new("."));
     own.ancestors()

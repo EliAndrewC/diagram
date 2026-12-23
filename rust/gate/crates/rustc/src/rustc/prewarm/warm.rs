@@ -1,13 +1,11 @@
-// WHAT A PRE-WARM CUT SHORT BUILT IS KEPT (468 T237): each build that ended green is written as warm at the commit the pre-warm
-// built for, one line a build - `<commit>\t<crate>\t<job>` - in `prewarm-jobs` under the tree's own git directory. The next pre-warm
-// leaves out each build kept warm at a commit since which nothing its crate's build reads moved, so a run of the checks that cuts it
-// short loses only what was left, and the tree's warm commit (`prewarm-built`) advances once nothing is (`run`'s end).
+// WHAT A PRE-WARM CUT SHORT BUILT IS KEPT: each build that ended green is written as warm at the commit the pre-warm built for, one
+// line a build - `<commit>\t<crate>\t<job>` - in `prewarm-jobs` under the tree's own git directory. The next pre-warm leaves out each
+// build kept warm at a commit since which nothing its crate's build reads moved, so a run of the checks that cuts it short loses only
+// what was left, and the tree's warm commit (`prewarm-built`) advances once nothing is (`prewarm.rs`'s `advance`).
 //
-// WHY: the warm commit advanced only where one pre-warm built everything it was asked (470 T08). In b3, b4, b5 and b6 every pre-warm
-// from 2026-12-02 counted 35 crates and 76 lint passes moved since 454d97c622 and was cut short by its builder's own run ("a run of
-// the checks started"), so the commit never moved, the moved set never shrank, and the next pre-warm was cut short too (468 T236's
-// filing, from the record of fix-up 4fcbeaf152: 12 of 27 fix-ups compiled while their pre-warm still ran). A commit git cannot
-// diff from - one it no longer holds - is no evidence: that build is asked again.
+// WHY: a pre-warm is often cut short by its builder's own first run. If the warm commit advanced only where one pre-warm built
+// everything it was asked, it would never move in such a tree, the set of moved crates would never shrink, and each next pre-warm would
+// be cut short in its turn. A commit git cannot diff from - one it no longer holds - is no evidence: that build is asked again.
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::{Path, PathBuf};
@@ -100,9 +98,9 @@ impl Warm {
         self.at.insert(key(world, manifest, job), head.to_owned());
     }
 
-    // Written for the next pre-warm, less the builds a base now at `head` covers: the test builds and lint passes where the tree's
-    // warm commit advanced (`tests`), the coverage builds where their own base did (`covers`, 468 T239) - so an ordinary builder's
-    // pre-warm keeps the coverage builds a fix-up's, cut short, left warm. Removed once nothing is left.
+    // Written for the next pre-warm, less the builds a base now at `head` covers: the test builds and lint passes where the tree's warm
+    // commit advanced (`tests`), the coverage builds where their own base did (`covers`). So an ordinary builder's pre-warm keeps the
+    // coverage builds that a fix-up's, cut short, left warm. The file is removed once nothing is left.
     pub(super) fn keep(&self, tests: bool, covers: bool) {
         let Some(file) = &self.file else { return };
         let text: String = self

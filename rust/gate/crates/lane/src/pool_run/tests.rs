@@ -16,9 +16,9 @@ fn run_list(common: &Path, names: &[&str], utc: &str) {
     set_list(common, &names, ("the GM's run", utc), (false, 2, 10)).unwrap();
 }
 
-// RED FIRST (477 T420): `make pool-run` setting a run list at `run-dispatch=runner` starts the lane's runner where none lives, as a
-// hand-in does, so the run list's next task is taken with no hand-in to start it; nothing at the knob's default, at the `clone`
-// base, with no run list standing, for a refused verb or another verb.
+// `make pool-run` setting a run list at `run-dispatch=runner` starts the lane's runner where none lives, as a hand-in does, so
+// the list's next task is taken with no hand-in to start it. Nothing starts at the knob's default, at the `clone` base, with no
+// run list standing, for a refused verb or for another verb.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_run_list_set_at_runner_starts_the_lane_s_runner_and_nothing_else_does() {
@@ -44,7 +44,7 @@ fn a_run_list_set_at_runner_starts_the_lane_s_runner_and_nothing_else_does() {
     assert_eq!(ask("pool-pause", ok()), ok());
     let refused = || l7r_gate_core::Reply { code: 2, ..ok() };
     assert_eq!(ask("pool-run", refused()), refused());
-    // phase 1's base: the coordinator lands by hand, so no runner
+    // the `clone` base: the coordinator lands by hand, so no runner
     set(t.path(), HAND_IN_BASE, "clone", BY).unwrap();
     assert_eq!(ask("pool-run", ok()), ok());
     assert!(crate::locks::holder(&common).is_none());

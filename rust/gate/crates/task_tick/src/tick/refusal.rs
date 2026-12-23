@@ -535,7 +535,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
     let tasks = dir.join("tasks.md");
     // the whole open tasks, a rolled-over part's too
     let text = if tasks.is_file() {
-        crate::open_tasks::read(dir)?
+        crate::open_tasks::whole(dir)?
     } else {
         String::new()
     };

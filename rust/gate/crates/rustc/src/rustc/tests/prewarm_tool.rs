@@ -1,6 +1,7 @@
-// THE PRE-WARM BUILDS THE TREE'S OWN `l7r-gate` TOO (499 T56): after the test builds it asks the tree's launcher,
-// `scripts/gates/l7r-gate.sh`, for a print-fresh build in its pre-warm mode, under the pre-warm's slot, booked on its own `prewarm`
-// line; a red build moves no base, the knob leaves it out, and a launcher past the hung bound is killed as a test build is.
+// The pre-warm builds the tree's own `l7r-gate` too. After the test builds it asks the tree's launcher, `scripts/gates/l7r-gate.sh`, for
+// a print-fresh build in its pre-warm mode, under the pre-warm's slot and booked on a `prewarm` line of its own. A red build of it holds
+// back no base, because the launcher checks its own freshness at every pre-warm. The knob leaves the build out, and a launcher past the
+// hung bound is killed as a test build is.
 
 use std::path::Path;
 use std::time::Duration;
@@ -132,9 +133,9 @@ fn a_launcher_still_building_when_the_ceiling_passes_says_its_time_past_it() {
     let stands = l7r_base::poll::stands(Path::new("."));
     let waits = format!("until [ -e go ] || ! {stands}; do sleep 0.02; done");
     let (root, from, world) = tree(&waits);
-    // the ceiling counts from the run's start, so it leaves the two test builds room under load: at 300 ms check-3460's loaded run passed
-    // it in them and never asked the launcher (r677). That start is after the run's own setup, not the spawn, so `go` is laid a ceiling
-    // after the launcher is asked, which is past it: counted from the spawn, 9 runs on 2026-12-21 laid it 0.1-0.2 s early (499 T30)
+    // the ceiling counts from the run's start, so it is long enough to leave the two test builds room under load: a short one passes in
+    // them and the launcher is never asked. That start is after the run's own setup, not at the spawn, so `go` is laid a ceiling after
+    // the launcher is asked, which is always past it; counted from the spawn it can be laid too early
     let ceiling = Duration::from_secs(5);
     let done = std::thread::scope(|s| {
         let going = s.spawn(|| run(&world, &since(&from), &knobs(5_000)));

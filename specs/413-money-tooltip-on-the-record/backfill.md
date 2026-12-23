@@ -36,6 +36,7 @@ money-candidates` reads every part.
 - `backfill/13-0361-to-0416.md`
 - `backfill/14-0383-to-0381.md`
 - `backfill/15-0441-to-0412.md`
+- `backfill/16-0447-to-0472.md`
 <!-- the backfill's parts end here: a line below it was added since the last split -->
 
 - 0447-how-a-fishing-village-was-taxed | * | feature 510: sums of a village, county or guild and rates in the sources' own coin, wages restated from a marked place or another question, and this project's divisions, each with its place and date in the sentence; the headline sums are marked
@@ -122,3 +123,15 @@ money-candidates` reads every part.
 - 0458-what-did-stone-cost-at-the-quarry-and-what-did-masons-earn.notes | * | feature 512: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment; the prose marks the headline sums
 - 0459-how-far-were-stone-and-other-heavy-goods-carried | * | feature 512: the opening account's sum, the per-stone freight (this project's arithmetic), the laborer's monme restated from 0257, the Jiajing hauling cost (no era), the cart rate of 1736, the trip money a letter of the 1580s denies, the river office's freight by landing, the delivered prices of 1732 and 1739 (no era), the gold granted in 1604, Henan's brick and stone of the 1830s (no Chinese era there) and Zhili's wages restated from 0275, each with its place and date in the sentence; the headline sums are marked
 - 0459-how-far-were-stone-and-other-heavy-goods-carried.notes | * | feature 512: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment; the prose marks the headline sums
+- 0478-how-did-a-creditor-collect-a-debt-in-china | * | feature 514: the code's classes of debt, given under no year, a day wage restated from 0250, and a foreigner's dollars at Canton in 1779, before any dollar era
+- 0478-how-did-a-creditor-collect-a-debt-in-china.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0479-how-did-a-creditor-collect-a-debt-in-japan | * | feature 514: the classes and installments of a historian's table and terms of repayment, each spanning decades, and this project's arithmetic; the headline debt, demand and fine are marked
+- 0479-how-did-a-creditor-collect-a-debt-in-japan.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0480-what-happened-in-japan-when-a-debtor-could-not-pay | * | feature 514: sums of silver in kanme from novels and a merchant's book, dated only to within years, and shares of them
+- 0480-what-happened-in-japan-when-a-debtor-could-not-pay.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0481-what-happened-in-china-when-a-debtor-could-not-pay | * | feature 514: sums that divide a law's punishments, a day wage restated from 0250, foreigners' claims and dollars at Canton; the duty owed is marked
+- 0481-what-happened-in-china-when-a-debtor-could-not-pay.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0482-how-long-did-a-person-serve-against-a-debt-in-japan | * | feature 514: loans in rice, and in copper counted by the monme at a local 60 or 70 mon, two contracts of Iwaki, 1810 and 1860, whose exchange was not read, silver of 1627, a day wage restated from 0275, and this project's arithmetic
+- 0482-how-long-did-a-person-serve-against-a-debt-in-japan.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0500-when-did-japans-rulers-cancel-debts | * | feature 514: the 100 ryo that divides an order's terms, a debt of 200 ryo made up for this project's arithmetic, and the price in a deed of 1518, outside every era; the sums of 1840 to 1846 are marked
+- 0500-when-did-japans-rulers-cancel-debts.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment

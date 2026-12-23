@@ -1,7 +1,5 @@
-// 477 T693: A FREE TREE A LAUNCHED BUILDER STILL WORKS IN IS NOT HANDED OUT. On 2026-12-17 03:46-03:51Z the runner's handout took b2
-// four times while 477 T687's builder (pid 2920611, its task withdrawn at 03:45) lived on there until the 04:00:50 reap: each
-// launch refused twice for that builder, the tree released, and the next sweep took it again. Red on the old code: 1 of 1
-// (2026-12-17) - the take handed out b1 under the live launch.
+// A free tree that a launched builder still works in is not handed out. A builder whose task was withdrawn can live on in its freed
+// tree for some minutes, and a second one launched there would be refused for it each time.
 
 use std::path::Path;
 

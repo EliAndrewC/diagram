@@ -27,8 +27,12 @@ auto-loads when a session edits the record; the archive and the download list ar
 - Where the research supports more than one form, it becomes a knob with per-settlement variance
   rolled from the map's seed, never a choice. A degree along a continuum is calibrated liberty; a
   choice between distinct forms is a knob.
+<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.room_first -->
+<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.within_research -->
+<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.own_number_moves -->
+<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.never_forced -->
 - **Room before packing** (GM 2026-10-12): when features will not fit, the FIRST route is more room - a larger homestead,
-  wider spacing - while the map stays within the research, never hours of packing (make the homesteads slightly bigger, as things were spread out in premodern times: `docs/gm-rulings.md`, "Room before packing (2026-10-12)"; that quote stood only here and in
+  wider spacing - while the map stays within the research, never hours of packing (make the homesteads slightly bigger, as things were spread out in premodern times: `specs/503-top-level-tidy/rulings-2026-10-12.md`, "Room before packing (2026-10-12)"; that quote stood only here and in
   `.claude/agents/round-arbiter.md`, no request.md holds it; his recorded words for the rule are 2026-10-21's, in
   `specs/405-engine-findings-from-385/request.md`, Amendment 8: *"adding more space between farms is fine as long as it's in
   line with our research"*). Where a placer admits no candidate the answer is that room, never a relaxed rule, a dropped

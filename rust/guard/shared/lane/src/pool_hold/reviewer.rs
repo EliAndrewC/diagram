@@ -1,16 +1,15 @@
-// THE PROCESS REVIEWER'S HOLDS (477 T283): a task a reviewer note in [`DIR`] says is held (part-14.md: "477 T31 (land a batch past
-// a red main already carries) is held for this", the GM 2026-12-07) is read as a pool hold, so the scheduling policy passes it over
-// (`builder_queue::policy::passed::held_over`) as it does `make pool-hold`'s. WHY: on 2026-12-09 `make builder-next` and the
-// pool-idle Stop offered 477 T31 READY, it was briefed, and its builder stopped on reading the hold (~100k tokens spent).
+// The process reviewer's holds: a task a reviewer note in [`DIR`] says is held ("477 T31 (land a batch past a red main already
+// carries) is held for this") is read as a pool hold, so the scheduling policy passes it over
+// (`builder_queue::policy::passed::held_over`) as it does `make pool-hold`'s. Without it such a task is offered as ready, and its
+// builder is spent on finding the hold.
 //
-// THE NOTE'S OWN LINE IS THE HOLD, no copy written: edited to lift it, it lifts it, and a task's tick lifts it as a `make
-// pool-hold` hold's does. A note's clause - its text between `;` and sentence ends - saying `held for` holds every `<feature>
-// T<n>` named before those words in it; one saying `no longer held for` or `not held for` holds nothing. A feature is a number of
-// [`FEATURE_DIGITS`] digits, so a count beside a task ("3 changes held") is never read as one.
+// The note's own line is the hold, no copy written: edited to lift it, it lifts it, and a task's tick lifts it as a `make
+// pool-hold` hold's does. A note's clause - its text between line ends, `;` and sentence ends - saying `held for` holds every
+// `<feature> T<n>` named before those words in it; one saying `no longer held for` or `not held for` holds nothing. A feature is a
+// number of [`FEATURE_DIGITS`] digits, so a count beside a task ("3 changes held") is never read as one.
 //
-// READ WHERE THE QUEUE READS A FEATURE'S TASKS (`builder_queue::facts::spec_text`): at `hand-in-base` `staged`, as `staging` holds
+// Read where the queue reads a feature's tasks (`builder_queue::facts::spec_text`): at `hand-in-base` `staged`, as `staging` holds
 // the notes (one `git grep`), else the clone's own files.
-// GUARD_EDIT_OK: feature 477 T283 - adding an operation, the process reviewer's notes' held tasks read as a pool hold
 
 use std::path::Path;
 
@@ -21,7 +20,6 @@ pub const DIR: &str = "docs/process/reviewer-notes";
 
 // The digits of a feature's number in a note (a CONVENTION: every feature since 100 is numbered by three).
 // PROCESS: NONE - the features' numbering, no process decision lies behind it.
-// GUARD_EDIT_OK: 477 T285 - FEATURE_DIGITS's process citation, check-process-idents green
 pub const FEATURE_DIGITS: usize = 3;
 
 // The words a clause holds its tasks by.
@@ -68,7 +66,7 @@ pub fn read(clone: &Path) -> Vec<Held> {
     out
 }
 
-// The tasks `text`, the note `file`, holds (the module's doc), each with its reason.
+// The tasks `text`, the note `file`, holds (the file's opening), each with its reason.
 #[must_use]
 pub fn held(text: &str, file: &str) -> Vec<Held> {
     let mut out: Vec<Held> = Vec::new();

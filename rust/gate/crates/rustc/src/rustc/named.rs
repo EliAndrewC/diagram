@@ -1,7 +1,6 @@
-// A crate named by its bare name (461 T264): `make builder-checks CRATE=rustc` ran cargo on `<tree>/rustc/Cargo.toml` and failed
-// with "manifest path ... does not exist" and no fix. Each `--crate` word that names no crate is now looked up by its last word
-// among the packages under `rust/`: a bare name one crate bears is that crate, said on one line; any other miss is refused with
-// the exact `CRATE="<path>"` to pass (a check that fails in a known way prints the concrete fix).
+// A `--crate` word that names no crate as given is looked up by its last word among the packages under `rust/`. A bare name that one
+// crate bears (`CRATE=rustc`) is that crate, said on one line; any other miss is refused with the exact `CRATE="<path>"` to pass, or an
+// example of one where no crate bears the name. Without this cargo fails on a manifest path that does not exist and offers no fix.
 
 use std::fmt::Write as _;
 use std::path::Path;

@@ -1,4 +1,4 @@
-// The GM's notes as a citation's page (474 T42).
+// The GM's notes as a citation's page.
 
 use std::collections::HashMap;
 

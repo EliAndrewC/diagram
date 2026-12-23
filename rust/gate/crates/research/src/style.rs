@@ -1,8 +1,7 @@
-// What a pattern can find against the style guide, listed for `record-style` (`scripts/record/style_prepass.py`, feature 292; ported by
-// feature 449 T145, phase 4's S2 under `ask:449-phase4-slices`): the metric figure with no conversion, the visible "GM", the paragraph
-// over 150 words, the absence note in its old form and the kanji without its gloss (each a finding), and the sentences resting on an
-// absence note, the years in lead lines and the lead lines themselves (each to rule on). `l7r-gate record style-prepass` is the
-// command (the `bundle` crate), and `owed::translation` reads [`glosses`] in process.
+// What a pattern can find against the style guide (`research/STYLE.md`), listed for the `record-style` agent: the metric figure with no
+// conversion, the visible "GM", the paragraph over [`MAX_WORDS`] words, the absence note in its old form and the kanji without its gloss
+// (each a finding), and the sentences resting on an absence note, the years in lead lines and the lead lines themselves (each to rule
+// on). `l7r-gate record style-prepass` is the command (the `bundle` crate), and `owed::translation` reads [`glosses`] in process.
 
 use std::collections::{BTreeMap, HashSet};
 use std::hash::BuildHasher;
@@ -60,7 +59,7 @@ fn sub(pattern: &Regex, text: &str, with: &str) -> String {
     pattern.replace_all(text, with).into_owned()
 }
 
-// `text[max(0, start - before) : end + after].strip()`, the bounds characters of `text`.
+// The stretch `start..end` of `text` (byte offsets) with `before` characters ahead of it and `after` behind, stripped.
 fn around(text: &str, start: usize, end: usize, before: usize, after: usize) -> String {
     let (s, e) = (text[..start].chars().count(), text[..end].chars().count());
     let piece: String = text
@@ -71,7 +70,7 @@ fn around(text: &str, start: usize, end: usize, before: usize, after: usize) -> 
     strip(&piece).to_owned()
 }
 
-// `old_absence`: the key of each absence note still in the old form.
+// The key of each absence note still in the old form.
 #[must_use]
 pub fn old_absence(notes_html: &str) -> Vec<String> {
     OLD_ABSENCE
@@ -81,7 +80,7 @@ pub fn old_absence(notes_html: &str) -> Vec<String> {
         .collect()
 }
 
-// `own_text`: our own visible words - quotations, originals, comments and tags out, a gloss's quoted meaning kept in guillemets.
+// Our own visible words - quotations, originals, comments and tags out, a gloss's quoted meaning kept in guillemets.
 #[must_use]
 pub fn own_text(html: &str) -> String {
     let bare = sub(&ORIG, &sub(&COMMENT, html, " "), " ");
@@ -91,7 +90,7 @@ pub fn own_text(html: &str) -> String {
     sub(&SPACES, &sub(&TAG, &sub(&QUOTED, &kept, " "), " "), " ")
 }
 
-// `foreign_in_own_text`: each run of CJK, kana or hangul in our own words not followed by its gloss, in context.
+// Each run of CJK, kana or hangul in our own words not followed by its gloss, in context.
 #[must_use]
 pub fn foreign_in_own_text(html: &str) -> Vec<String> {
     let text = own_text(html);
@@ -109,7 +108,7 @@ pub fn foreign_in_own_text(html: &str) -> Vec<String> {
         .collect()
 }
 
-// `glosses`: (characters, reading, meaning) for every glossed term in our own words.
+// (characters, reading, meaning) for every glossed term in our own words.
 #[must_use]
 pub fn glosses(html: &str) -> Vec<(String, String, String)> {
     let text = own_text(html);
@@ -126,7 +125,7 @@ pub fn glosses(html: &str) -> Vec<(String, String, String)> {
     out
 }
 
-// `visible_prose`: the section's own words, less every quotation and comment.
+// The section's own words, less every quotation and comment.
 #[must_use]
 pub fn visible_prose(html: &str) -> String {
     sub(
@@ -136,7 +135,7 @@ pub fn visible_prose(html: &str) -> String {
     )
 }
 
-// `unconverted`: each metric figure in the prose with no conversion after it.
+// Each metric figure in the prose with no conversion after it.
 #[must_use]
 pub fn unconverted(html: &str) -> Vec<String> {
     let text = visible_prose(html);
@@ -154,7 +153,7 @@ pub fn unconverted(html: &str) -> Vec<String> {
         .collect()
 }
 
-// `gm_mentions`: each visible "GM", quotations included.
+// Each visible "GM", quotations included.
 #[must_use]
 pub fn gm_mentions(html: &str) -> Vec<String> {
     let text = sub(&SPACES, &sub(&TAG, &sub(&COMMENT, html, " "), " "), " ");
@@ -164,7 +163,7 @@ pub fn gm_mentions(html: &str) -> Vec<String> {
         .collect()
 }
 
-// `long_paragraphs`: each paragraph or bullet text over [`MAX_WORDS`] words.
+// Each paragraph or bullet text over [`MAX_WORDS`] words.
 #[must_use]
 pub fn long_paragraphs(html: &str) -> Vec<String> {
     let body = sub(&COMMENT, html, "");
@@ -184,7 +183,7 @@ pub fn long_paragraphs(html: &str) -> Vec<String> {
     out
 }
 
-// `absence_sentences`: each sentence of the prose carrying a footnote whose note is an absence note, with the note's key.
+// Each sentence of the prose carrying a footnote whose note is an absence note, with the note's key.
 #[must_use]
 pub fn absence_sentences(html: &str, notes_html: &str) -> Vec<String> {
     let absent: HashSet<String> = ABSENT
@@ -221,7 +220,7 @@ fn leads(html: &str) -> Vec<(String, String)> {
         .collect()
 }
 
-// `lead_line_years`: each year in a lead line, and whether the glossary defines it.
+// Each year in a lead line, and whether the glossary defines it.
 #[must_use]
 pub fn lead_line_years<S: BuildHasher>(
     html: &str,
@@ -242,7 +241,7 @@ pub fn lead_line_years<S: BuildHasher>(
     out
 }
 
-// `lead_lines`: each bullet's lead line, `Q` or `S`, with the start of its body.
+// Each bullet's lead line, `Q` or `S`, with the start of its body.
 #[must_use]
 pub fn lead_lines(html: &str) -> Vec<String> {
     leads(html)
@@ -265,7 +264,7 @@ fn listed(lines: &mut Vec<String>, found: &[String]) {
     }
 }
 
-// `report`: the prepass text for the named question fragments, their notes adding the two lists read from the footnotes.
+// The prepass text for the named question fragments, their notes adding the two lists read from the footnotes.
 #[must_use]
 pub fn report<S: BuildHasher>(
     fragments: &[(String, String)],

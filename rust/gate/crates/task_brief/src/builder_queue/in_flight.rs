@@ -1,4 +1,4 @@
-// The builders in flight as `make builder-next` counts and says them (split from `builder_queue.rs` at 497 T09, the 1,000-line bar).
+// The builders in flight as `make builder-next` counts and says them.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -7,16 +7,16 @@ use l7r_base::builder_pool;
 
 use crate::builder_tree;
 
-// `make builder-next`'s count of the builders in flight among `trees` under `common` and its line: the repairs' and fix-ups'
-// builders - the lane's runners' own (468 T219) and those briefed by hand (499 T81) - said apart, outside the count, each tree named
-// with its repair, and the trees held idle (477 T698: a recorded wait, no live builder) too,
-// each named.
+// `make builder-next`'s count of the builders in flight among `trees` under `common`, and its line. Said apart, outside the count and
+// each tree named: the repairs' and fix-ups' builders, the lane's runner's own and those briefed by hand, and the trees held idle (their
+// builder's end recorded, none alive in them, no brief since), a light one among them. The light trees at work are said by their
+// number alone.
 #[must_use]
 pub fn in_flight(common: &Path, trees: &[builder_pool::Tree], builders: usize) -> (usize, String) {
     let free = trees.iter().filter(|t| t.free() && !t.light()).count();
-    // a light tree a runner's repair holds is said once, among the light ones (497 T09)
+    // a light tree a runner's repair holds is said once, among the light ones
     let rust: Vec<_> = trees.iter().filter(|t| !t.light()).cloned().collect();
-    // 499 T81: a repair or fix-up briefed by hand stands outside the count as the runners' own do, each tree named with its repair
+    // a repair or fix-up briefed by hand stands outside the count as the runner's own do, each tree named with its repair
     let read = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
     let outside = l7r_queue::builder_queue::repairs::runner_held_for(&read, &rust);
     let mut beside = if outside.is_empty() {

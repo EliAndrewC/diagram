@@ -1,5 +1,5 @@
-// WHY `make queue-add` REFUSES AN ENTRY'S WAITS: a waited-on task with no box, a GM wait no open question names, or a lane wait the
-// lane's log names no batch for. Moved out of `builder_queue.rs` at the 1,000-line bar.
+// Why `make queue-add` refuses an entry's waits: a waited-on task with no box, a GM wait no open question names, or a lane wait the
+// lane's log names no batch for. Each would hold the entry for something that never comes, or not hold it at all.
 
 use l7r_queue::builder_queue as queue;
 
@@ -20,9 +20,9 @@ fn filed(tasks: (&str, &str), t: &str) -> bool {
     boxed(tasks.0, t) || tasks.1.lines().any(archived)
 }
 
-// Why the wait `w` of a line of the feature keyed `key` names no task, if it does not. A bare id is the line's own feature's (470
-// T37): 472 T23's `waits=T27` named a T27 472 never filed, read as 470's. `<feature>:T<n>` is that feature's (494 T48), read through
-// the task map as the queue's state reads it. `tasks` and `at` are the line's own feature's texts and queue.
+// Why the wait `w` of a line of the feature keyed `key` names no task, if it does not. A bare id is the line's own feature's, so a task
+// of another feature written bare is refused here and not looked for elsewhere; `<feature>:T<n>` is that feature's, read through the
+// task map as the queue's state reads it. `tasks` and `at` are the line's own feature's texts and queue.
 fn unfiled(p: &Pool, key: &str, tasks: (&str, &str), at: &str, w: &str) -> Option<String> {
     let file = |at: &str| at.replace(l7r_base::names::QUEUE_FILE, "tasks.md");
     let Some((f, t)) = w.split_once(':') else {
@@ -62,12 +62,11 @@ pub fn refused(
     if let Some(why) = entry.waits.iter().find_map(missing) {
         return Some(why);
     }
-    // 468 T90: a GM wait holds only while an open GM question names it - refused here, flagged and not held where a plain edit wrote it
+    // a GM wait holds only while an open GM question names it: refused here, flagged and not held where a plain edit wrote it
     if entry.gm && queue::gm::asked(&p.clone, key, entry).is_none() {
         return Some(format!("waits=GM: no open GM question names {} (make gm-review lists them) - ask it first (make gm-question F={key} Q=\"<the question, naming the task>\" SOURCE=\"<what raised it>\") and write WAITS=\"GM:<feature>#<the row it prints>\"; a lane condition is no GM wait: WAITS=\"lane:lane-<n>\" or WAITS=\"lane:r<n>\", ended when that batch lands; a task wait WAITS=\"T<n>\"", entry.name()));
     }
-    // 468 T94: a lane wait holds only while the lane's log forms its batch - refused here, flagged and not held where a plain edit wrote it
-    // 477 T280: `resolve` takes the batches formed once (477 T265), not the log's lines
+    // a lane wait holds only while the lane's log forms its batch: refused here, flagged and not held where a plain edit wrote it
     let batches = l7r_lane::lane_log::batches(&l7r_lane::lane_log::lines_of(
         &l7r_lane::lane_log::write::path(&p.common),
     ));

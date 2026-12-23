@@ -1,7 +1,7 @@
 # `rust/gate/crates/record/` - `l7r-gate record <verb>`, the dispatch
 
 `record.rs`'s `cli` sends most verbs to the crate that holds them (`archive`, `bundle`, `downloads`, `owed`, `registry`, `research`, `semantic`, `trials`, `uncited`): read that match first. The verbs that live here:
-Paths are under `src/`. What each crate builds on is `rust/gate/CLAUDE.md`'s table; how a module works and why is its head comment.
+Paths are under `src/`.
 
 | file | look here when |
 |---|---|

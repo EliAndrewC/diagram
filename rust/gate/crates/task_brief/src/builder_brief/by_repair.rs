@@ -1,8 +1,8 @@
-// A LANE REPAIR BRIEFED BY `REPAIR=` ALONE (477 T108; the round arbiter's ruling ask:r329-unbriefable): with no `T=`, the brief's
-// task, feature and kind (where `KIND=` is not given) are the open entry's, as `repairs::Repair::command` prints a repair held
-// under `main`. WHY: r329, an integrate repair naming no feature whose ejected change was the `main` repair r326's hand-in, was
-// printed `T=r326 F= KIND=fix REPAIR=r329` - refused by the usage line - and `T=r326 F=477` was refused as not its brief, so no
-// route briefed it. `F=` is not read here: the Makefile gives it `SPECIFY_FEATURE` where it is left out.
+// A LANE REPAIR BRIEFED BY `REPAIR=` ALONE: with no `T=`, the brief's task, feature and kind (where `KIND=` is not given) are the
+// open entry's, as `repairs::Repair::command` prints a repair held under `main`. An integrate repair can name no feature, its
+// ejected change being a `main` repair's hand-in: the usage line refuses an empty `F=`, and any feature given is refused as not the
+// entry's, so without this no command briefs it. `F=` is not read here: the Makefile gives it `SPECIFY_FEATURE` where it is left
+// out.
 
 use std::path::Path;
 

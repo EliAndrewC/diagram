@@ -1,4 +1,4 @@
-// `make tiers` and `make builders-set` through the lane's command line (461 T161; the knobs' own tests are the tier crate's, 494 T35).
+// `make tiers` and `make builders-set` through the lane's command line. The knobs' own tests are in the crate `lane_tier`.
 
 use l7r_gate_core::ci::fixtures::{git, repo};
 use serde_json::json;
@@ -13,7 +13,7 @@ fn unwritten(checkout: &std::path::Path, coordinator: &std::path::Path) -> bool 
     none && log::read(&checkout.join(".git")).to_vec().is_empty()
 }
 
-// `make lane-eject` reads its batch, change and reason from the environment (477 T146): a ruling it cannot find is named back.
+// `make lane-eject` reads its batch, change and reason from the environment: a ruling it cannot find is named back.
 #[test]
 fn the_eject_verb_reads_batch_change_and_reason_from_the_environment() {
     let dir = repo("lane-eject-cli");
@@ -51,9 +51,9 @@ fn the_tiers_verbs_are_asked_of_the_clone() {
 // words one a line, after `lane`.
 const SHIM: &str = "L7R_LANE_TEST_SHIM_ARGS";
 
-// The gate binary as a test's stub `scripts/gates/l7r-gate.sh` runs it (461 T161): this test binary, asked for this test alone
-// with [`SHIM`] set, runs the lane's command line from its working directory and exits with its code. Run as a test of the
-// suite, with no [`SHIM`], it does nothing.
+// The gate binary as a test's stub `scripts/gates/l7r-gate.sh` runs it: this test binary, asked for this test alone with [`SHIM`]
+// set, runs the lane's command line from its working directory and exits with its code. Run as a test of the suite, with no
+// [`SHIM`], it does nothing.
 #[test]
 fn the_lane_s_command_line_as_the_make_recipe_runs_it() {
     let Ok(words) = std::env::var(SHIM) else {
@@ -72,10 +72,10 @@ fn the_lane_s_command_line_as_the_make_recipe_runs_it() {
     std::process::exit(said.code);
 }
 
-// `make builders-set N= REASON=` end to end in a scratch repository (461 T161): the Makefile's own recipe, run in the coordinator's
-// tree, the gate binary stood in for by this test binary ([`the_lane_s_command_line_as_the_make_recipe_runs_it`]), sets the knob
-// `builders`, commits that tree's `docs/settings/switches.json` and writes the lane's `knob` line; every tree of the repository reads the
-// count; N missing is refused naming the command, nothing written.
+// `make builders-set N= REASON=` end to end in a scratch repository. The Makefile's own recipe runs in the coordinator's tree,
+// with this test binary in the gate binary's place ([`the_lane_s_command_line_as_the_make_recipe_runs_it`]). It sets the knob
+// `builders`, commits that tree's `docs/settings/switches.json` and writes the lane's `knob` line, and every tree of the
+// repository reads the count. With N missing it is refused naming the command, and nothing is written.
 #[test]
 fn make_builders_set_commits_the_count_in_the_coordinator_s_tree_and_writes_the_lane_s_knob_line() {
     let dir = repo("lane-builders-set");

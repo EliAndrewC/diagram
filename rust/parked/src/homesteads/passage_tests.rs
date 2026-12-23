@@ -1,4 +1,4 @@
-// A household reached across a neighbor's yard: the passage's unit tests (feature 444 T30).
+// A household reached across a neighbor's yard: the passage's unit tests.
 //
 // Research:
 //     the passage's tests - NONE: fixtures and assertions, deciding nothing about the place
@@ -40,7 +40,7 @@ fn laid_with(at: Pt, fixtures: Vec<Kind>) -> Bundle {
     )
 }
 
-// A household with no fixtures (a walk keeps off each by its leg tests; the test asks the walk round the houses, and moves none).
+// A household with no fixtures, since a walk keeps off each fixture and these tests ask only for the walk round the houses.
 fn laid(at: Pt) -> Bundle {
     laid_with(at, vec![])
 }

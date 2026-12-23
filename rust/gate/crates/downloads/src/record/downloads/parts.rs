@@ -1,15 +1,13 @@
-// THE CANONICAL LIST IS A FOLDER OF PARTS (477 T202; 484 spec US4 scenario 3): `research/to-download/part-001.md`, `part-002.md`
-// and on, each a run of the list's sections cut before a `## ` or `### ` heading, so the parts joined in order are the list's text
-// byte for byte. Every verb reads the joined text ([`read`], [`at`]) and writes the whole text back ([`write`]), which keeps the
-// parts' cuts where they stand and starts the next part where an appended entry would pass [`FILL`]. The GM's copy stays one file:
-// `sync` writes the joined text, and the GM marks it as before.
+// The canonical list is a folder of parts: `research/to-download/part-001.md`, `part-002.md` and on, each a run of the list's sections
+// cut before a `## ` or `### ` heading, so the parts joined in order are the list's text byte for byte. Every verb reads the joined text
+// ([`read`], [`at`]) and writes the whole text back ([`write`]), which keeps the parts' cuts where they stand and starts the next part
+// where an appended entry would pass [`FILL`]. The GM's copy is one file: `sync` writes the joined text to it.
 //
-// WHY: the one file had reached 400,672 bytes (2026-12-08), past what a session can read; the GM's size bar (484 request.md, "The
-// size bar": "Something like 20 KB?") holds every tracked .md, and a file a tool appends to rolls over at it as the review ledger's
-// month files do (484 T04).
+// The list is in parts because as one file it grows past what a session can read and past the size that every tracked `.md` is held to
+// (`check md-size`).
 //
-// A file `research/to-download.md` left from before (another tree, or a commit older than the folder) is read as the list; the
-// first write rolls it into parts and removes it.
+// Where a tree or a commit has the list as the one file `research/to-download.md`, that file is read as the list; the first write cuts
+// it into parts and removes it.
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -18,15 +16,15 @@ use super::read as read_file;
 use crate::cohort::git;
 use crate::measure::text_err;
 
-// The list as one file, before 477 T202.
+// The list as one file, the form it has in a commit older than the folder.
 pub const LEGACY: &str = "research/to-download.md";
 // PROCESS: GUESS
-// The bar a part stays within: the GM's "Something like 20 KB?" (484 request.md, "The size bar"), read as 20,000 bytes as `check
-// md-size` reads it. Text already in a part moves on to a new one only past it.
+// The most bytes a part is to have, the same as `check md-size` allows a document. A section already in a part moves on to a new one only
+// past it.
 pub const CAP: usize = 20_000;
 // PROCESS: GUESS
-// Where an appended entry starts the next part: 4,000 bytes short of [`CAP`], so the lines an ingest adds to a part's entries (a
-// `- Marks recorded` line is 28 bytes) are held within the bar without moving entries between parts.
+// Where an appended entry starts the next part: 4,000 bytes short of [`CAP`], so that the lines an ingest adds to a part's entries (a
+// `- Marks recorded` line is 28 bytes) stay within the bar without moving entries between parts.
 pub const FILL: usize = 16_000;
 
 // A part's file name.
@@ -56,17 +54,17 @@ pub fn files(dir: &Path) -> Vec<PathBuf> {
     out.into_iter().map(|(_, p)| p).collect()
 }
 
-// Whether the clone at `root` holds the list, as parts or as the file left from before.
+// Whether the clone at `root` holds the list, as parts or as [`LEGACY`].
 #[must_use]
 pub fn exists(root: &Path) -> bool {
     !files(&root.join(super::CANON)).is_empty() || root.join(LEGACY).is_file()
 }
 
-// The list's text: the parts joined, else the file left from before.
+// The list's text: the parts joined, else [`LEGACY`].
 //
 // # Errors
 //
-// A part that cannot be read, or no list at all (the file left from before named, as the reader before the folder did).
+// A part that cannot be read, or no list at all, which is told as [`LEGACY`] not being readable.
 pub fn read(root: &Path) -> Result<String, String> {
     let parts = files(&root.join(super::CANON));
     if parts.is_empty() {
@@ -75,13 +73,13 @@ pub fn read(root: &Path) -> Result<String, String> {
     parts.iter().map(|p| read_file(p)).collect()
 }
 
-// The list's text at `rev`: its parts joined, else the file left from before; none where the commit holds neither.
+// The list's text at `rev`: its parts joined, else [`LEGACY`]; none where the commit holds neither.
 #[must_use]
 pub fn at(root: &Path, rev: &str) -> Option<String> {
     at_prefixed(root, rev, "")
 }
 
-// [`at`] with the list under `prefix` (where the project lived before feature 329 moved it).
+// [`at`] with the list under `prefix`, for a commit in which the project was not at the repository's root.
 #[must_use]
 pub fn at_prefixed(root: &Path, rev: &str, prefix: &str) -> Option<String> {
     let dir = format!("{prefix}{}/", super::CANON);
@@ -157,8 +155,8 @@ pub fn split(text: &str, old: &[String]) -> Vec<String> {
     out
 }
 
-// `text` written as the list's parts ([`split`] against the parts there now): a part whose text is unchanged is left alone, a part
-// past the last is removed, and the file left from before is removed.
+// `text` written as the list's parts ([`split`] against the parts there now): a part whose text is unchanged is left alone, a part past
+// the last is removed, and so is [`LEGACY`].
 //
 // # Errors
 //

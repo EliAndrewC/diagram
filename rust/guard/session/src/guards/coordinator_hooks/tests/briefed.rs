@@ -1,7 +1,6 @@
-// A builder dispatched as a TOP-LEVEL session (499 T74): no `agent_id`, no lane runner's marker, its own transcript's first prompt
-// a `BUILDER-BRIEF` block. On 2026-12-21 499 T68's measurement builder in a held pool tree was refused its scripts over
-// `.git/l7r-events` as the coordinator's; these cases would catch that refusal coming back, and a coordinator that pastes a brief
-// later in its own conversation passing as a builder.
+// A builder dispatched as a top-level session: no `agent_id`, no lane runner's marker, its own transcript's first prompt a
+// `BUILDER-BRIEF` block. These cases catch two faults: such a builder refused its scripts over `.git/l7r-events` as the
+// coordinator's, and a coordinator that pastes a brief later in its own conversation passing as a builder.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -11,7 +10,7 @@ use serde_json::json;
 use super::{ask, event, pool_tree, put, refused, world};
 use l7r_hooks::protocol::Answer;
 
-// The script over the event logs the measurement builder was refused.
+// A script over the event logs, as a measurement's builder runs one.
 const SCRIPT: &str = "python3 - <<'PY'\nimport json\nrows=[json.loads(l) for l in open('.git/l7r-events/461-landing-lane.jsonl')]\nprint(len(rows))\nPY";
 
 // A headless transcript at `path`: the sdk-cli preamble rows that carry no message, then `rows` as user prompts in order.

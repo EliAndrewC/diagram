@@ -1,4 +1,4 @@
-// The decider on the suite's shapes (`tests/hooks/test-readme-hooks.sh`, replayed through the shim, is the verdict).
+// The decider on the shapes a session writes.
 
 use serde_json::{json, Value};
 
@@ -41,7 +41,7 @@ fn a_write_of_a_readme_is_a_hit_and_a_read_or_mention_is_not() {
         tool("Write", "/repo/.clones/c/x/../README.md").as_deref(),
         Some("/repo/.clones/c/x/../README.md")
     );
-    // a file tool's README outside the tree, as a command's (451 T67)
+    // a file tool's README outside the tree is let through, as a command's is
     assert_eq!(tool("Write", "/tmp/scratch/README.md"), None);
     assert_eq!(
         bash("echo x > dev/README.md").as_deref(),
@@ -71,7 +71,7 @@ fn a_write_of_a_readme_is_a_hit_and_a_read_or_mention_is_not() {
 
 #[test]
 fn the_destination_in_the_tree_is_judged_never_a_name_the_command_holds() {
-    // 451 T67's refusal (2026-11-21, T58's builder), its first segments verbatim: the destination a README by name, in /tmp
+    // the destination is a README by its name, but it stands in scratch
     assert_eq!(
         bash(
             "cd /tmp/t58/wt && cp rust/guard/src/guards/readme_hooks.rs /tmp/t58/readme.keep && printf '\\n#[allow(dead_code)]\\n' \
@@ -84,12 +84,12 @@ fn the_destination_in_the_tree_is_judged_never_a_name_the_command_holds() {
         bash("cp rust/guard/src/guards/readme_hooks.rs rust/guard/x.rs"),
         None
     );
-    // 2026-11-17: the sed script names a README, the file it edits is a test's
+    // the sed script names a README, the file it edits is a test's
     assert_eq!(
         bash("sed -i 's/(README 1, docs 2)/(README 1)/' rust/x/tests.rs"),
         None
     );
-    // 2026-10-10: a scratch repository's README in /tmp; git's own writes
+    // a scratch repository's README; git's own writes
     assert_eq!(
         bash("d=/tmp/s && mkdir -p $d && cd $d && git init -q && printf 'x\\n' > README && git add README"),
         None
@@ -99,13 +99,13 @@ fn the_destination_in_the_tree_is_judged_never_a_name_the_command_holds() {
         bash("cat > docs/notes.md <<'EOF'\ncat > docs/README.md\nEOF"),
         None
     );
-    // 2026-10-30: a program whose triple-quoted text writes a fixture README; a program that only reads one
+    // a program whose triple-quoted text writes a fixture README; a program that only reads one
     assert_eq!(
         bash("python3 - <<'EOF'\nimport pathlib\npathlib.Path('t.py').write_text('''(tmp / \"README.md\").write_text(\"n\")''')\nEOF"),
         None
     );
     assert_eq!(bash("python3 -c \"print(open('README.md').read())\""), None);
-    // 2026-11-07, its shape: a heredoc onto ../parked/README.md from rust/phases
+    // a heredoc onto a README by a relative path
     assert_eq!(
         at(
             "git rm -q tests/py_driver.py; cat > ../parked/README.md <<'EOF'\n# Parked\nEOF",
@@ -120,7 +120,7 @@ fn the_destination_in_the_tree_is_judged_never_a_name_the_command_holds() {
     // an event with no cwd stands in the tree
     assert!(at("cp a.md dev/README.md", "").is_some());
     // what the walk cannot resolve fails closed: a name read from input, a program standing where nothing is known; a variable
-    // never set is empty, as bash reads it (451 T79), so its README is `/README.md`, not the tree's
+    // never set is empty, as bash reads it, so its README is `/README.md`, not the tree's
     assert_eq!(
         bash("read NEVER_SET_T67; echo x > $NEVER_SET_T67/README.md").as_deref(),
         Some("> $NEVER_SET_T67/README.md")
@@ -131,10 +131,10 @@ fn the_destination_in_the_tree_is_judged_never_a_name_the_command_holds() {
         "read NEVER_SET_T67; cd $NEVER_SET_T67 && python3 -c \"open('README.md', 'w').write('x')\""
     )
     .is_some());
-    // ...but a README the unresolved copy only reads is not its destination
+    // ...but a README a copy only reads is not its destination
     assert_eq!(bash("cp docs/README.md $NEVER_SET/x.md"), None);
     assert_eq!(bash("d=$(mktemp -d) && cp docs/README.md $d/x.md"), None);
-    // a README's removal is a write of the GM's file
+    // removing a README is a write of it
     assert!(bash("rm docs/README.md").is_some());
 }
 
@@ -170,7 +170,7 @@ fn a_git_redirect_a_shell_program_and_a_python_program_are_judged_by_where_they_
         py("(pathlib.Path('/tmp/x') / 'README.md').write_text('x')"),
         None
     );
-    // joined onto a base the program computes, it is written where nothing is known: the old rule, failing closed
+    // joined onto a base the program computes, it is written where nothing is known, so it fails closed
     assert_eq!(
         py("(pathlib.Path(sys.argv[1]) / 'README.md').write_text('x')").as_deref(),
         Some("README.md').write_text")
@@ -208,8 +208,8 @@ fn a_git_redirect_a_shell_program_and_a_python_program_are_judged_by_where_they_
     );
 }
 
-// 467 T36 (467 T11's flaw in the shared reader): a README's write a program only quotes - in a comment on a line that writes, or
-// inside another string - is no write of it; the README it writes is.
+// A README's write that a program only quotes - in a comment on a line that writes, or inside another string - is no write of it; the
+// README it writes is.
 #[test]
 fn a_readme_quoted_in_a_programs_comment_or_string_is_no_write() {
     let py = |body: &str| {
@@ -217,7 +217,7 @@ fn a_readme_quoted_in_a_programs_comment_or_string_is_no_write() {
             "python3 - <<'EOF'\nimport pathlib, sys, os\n{body}\nEOF"
         ))
     };
-    // each body and what it was refused as, kept where it was refused (no line runs only on a failure: lane-74's fix-up r118)
+    // each body that was refused, with what it was refused as
     let wrong: Vec<(&str, Option<String>)> = [
         "open('out.txt', 'w').write('x')  # not open('README.md','w')",
         "open('out.txt', 'w').write('x')  # README.md",
@@ -299,8 +299,8 @@ fn a_copy_of_the_project_anywhere_is_the_tree_known_by_what_it_is() {
     };
     let file = |path: &str| hit(&event("Write", &json!({"file_path": path})), &main, "/");
     let clone = p("main/.clones/c");
-    // a builder's worktree of the clone (T58's and T11's /tmp/t58/wt): after a cd, by its path, standing in it, by a file tool,
-    // by a Python program, and in a directory the command has yet to make
+    // a builder's worktree of the clone: after a cd, by its path, standing in it, by a file tool, by a Python program, and in a
+    // directory the command has yet to make
     let wt = p("t58/wt");
     assert_eq!(
         at(
@@ -335,7 +335,7 @@ fn a_copy_of_the_project_anywhere_is_the_tree_known_by_what_it_is() {
     assert_eq!(yes.map(copy).to_vec(), named(&yes, true));
     assert_eq!(no.map(copy).to_vec(), named(&no, false));
     assert_eq!(file(&p("scratch/README.md")), None);
-    // 2026-10-10's whole command: a scratchpad `git init` repository, no copy
+    // a `git init` repository made in scratch by the command itself is no copy
     let pad = p("scratchpad/livetest");
     assert_eq!(
         at(
@@ -393,7 +393,7 @@ fn a_work_tree_the_command_makes_is_judged_by_what_it_copies() {
         "/tmp"
     ));
     // not this project's: a worktree of a scratch repository, a clone of another URL, a scratch clone of a bare repository of its own
-    // (the corpus's `mktemp` shape), a clone with no source, and a command that makes no work tree
+    // in a `mktemp` directory, a clone with no source, and a command that makes no work tree
     assert!(!at(
         &format!(
             "git -C {} worktree add /tmp/q/s && echo x > /tmp/q/s/README.md",
@@ -414,7 +414,7 @@ fn a_work_tree_the_command_makes_is_judged_by_what_it_copies() {
         "git log --oneline && echo x > /tmp/q/README.md",
         "/tmp"
     ));
-    // git's own subcommand only, opening its segment: a word after it, a commit message or a grep naming either is no such call
+    // git's own subcommand only: a word after it, a commit message or a grep naming either is no such call
     let mentions = [
         "git commit -qm \"the clone step\"",
         "git grep -n clone docs",
@@ -430,10 +430,9 @@ fn a_work_tree_the_command_makes_is_judged_by_what_it_copies() {
     std::fs::remove_dir_all(&root).unwrap_or_default();
 }
 
-// A work tree the command makes holds the READMEs written under its place and no other (the plan review's (b)3c, round 2): T67's
-// own cp beside a `git worktree add` passes. The place is the walk's where the call runs - `worktree add`'s path past its valued
-// options, relative to its `-C`; a clone's directory, else the one git names from its source; a variable's as the walk expands it -
-// and one the walk cannot resolve fails closed, every README the command writes counted.
+// A work tree the command makes holds the READMEs written under its place and no other. The place is the walk's where the call runs -
+// `worktree add`'s path past its valued options, relative to its `-C`; a clone's directory, else the one git names from its source; a
+// variable's as the walk expands it - and one the walk cannot resolve fails closed, every README the command writes counted.
 #[test]
 fn a_work_tree_the_command_makes_holds_the_readmes_under_its_place() {
     let long = format!(
@@ -441,7 +440,7 @@ fn a_work_tree_the_command_makes_holds_the_readmes_under_its_place() {
         "d".repeat(120)
     );
     let cases: [(&str, &str, Option<&str>); 27] = [
-        // T67's own cp beside the worktree the command adds; a README in that worktree, by its path and after a cd
+        // a copy beside the worktree the command adds passes; a README in that worktree, by its path and after a cd
         ("git worktree add /tmp/t58/wt && cp rust/guard/src/guards/readme_hooks.rs /tmp/t58/readme.keep", CLONE, None),
         ("git worktree add /tmp/t58/wt && echo x > /tmp/t58/wt/README.md", CLONE, Some("/tmp/t58/wt/README.md")),
         ("git worktree add /tmp/t58/wt && cd /tmp/t58/wt && echo x > README.md", CLONE, Some("/tmp/t58/wt/README.md")),
@@ -458,7 +457,7 @@ fn a_work_tree_the_command_makes_holds_the_readmes_under_its_place() {
         ("git clone /repo/.clones/c >/dev/null && echo x > c/README.md", "/tmp/q", Some("/tmp/q/c/README.md")),
         // a worktree of the clone the command made before it, not yet on disk
         ("git clone -q /repo/.clones/c /tmp/x && git -C /tmp/x worktree add /tmp/y && echo x > /tmp/y/README.md", "/tmp", Some("/tmp/y/README.md")),
-        // the corpus's scratch clone of a bare repository of its own, beside a worktree of the tree: its README is the scratch's
+        // a scratch clone of a bare repository of its own, beside a worktree of the tree: its README is the scratch's
         ("git worktree add /tmp/t58/wt && d=$(mktemp -d -p /tmp/q) && cd $d && git init -q --bare remote.git && git clone -q remote.git seed; cd seed; echo seed > README", CLONE, None),
         // failing closed: a place the walk cannot resolve, a worktree with no place, and one past the walk's segment
         ("read NEVER_SET_T67; git worktree add $NEVER_SET_T67/wt && echo x > /tmp/q/README.md", CLONE, Some("/tmp/q/README.md")),
@@ -532,10 +531,8 @@ fn the_refusal_and_the_escape() {
     assert!(decide(&none, &Session::from_input(&none.input)).is_empty());
 }
 
-// 451 T113: a Python program's triple-quoted text nothing closes, forty escapes after its opening - `TRIPLE`, which
-// `program_writes` dropped the text with, took a backslash with the character after it or alone, so its backtracking search tried
-// 2^40 readings, and the guard gave no answer in 10 s (measured 2026-11-21, `/tmp/t113/probe-before.txt`); a lone quote closes the
-// single-quoted reading. Judged in a child under a deadline.
+// A Python program's triple-quoted text that nothing closes, forty escapes after its opening: a backtracking pattern in place of the
+// scan would try 2^40 readings and never answer. The lone quote after them does not close the text. Judged in a child under a deadline.
 #[test]
 fn a_triple_quote_nothing_closes_is_judged_in_time() {
     const CHILD: &str = "L7R_README_TRIPLE_IN_TIME";
@@ -557,9 +554,9 @@ fn a_triple_quote_nothing_closes_is_judged_in_time() {
     assert!(hit, "{said}");
 }
 
-// 451 T113: the program's text without its triple-quoted strings is what the pattern it replaced (`TRIPLE`, built here) left with
-// `replace_all`, on every text of up to 5 pieces of a double quote, three, a single quote, three, a backslash, a letter, a newline
-// and a character of two bytes (37,449 texts); the spans themselves are held to the pattern in `l7r_base::shape`'s tests.
+// The program's text without its triple-quoted strings is what a pattern would leave with `replace_all`, on every text of up to 5
+// pieces of a double quote, three, a single quote, three, a backslash, a letter, a newline and a character of two bytes (37,449
+// texts); the spans themselves are held to the pattern in `l7r_base::shape`'s tests.
 #[test]
 fn the_text_without_its_triples_is_the_patterns() {
     let pattern =
@@ -571,10 +568,9 @@ fn the_text_without_its_triples_is_the_patterns() {
     }
 }
 
-// 463 T022 (FR-008): in the develop branch layout the mirror holds the common directory and every tree is a `.worktrees/<role>`
-// whose `.git` is a FILE: a README in the coordinator's tree or a builder's is the tree's, a worktree of the mirror made anywhere is
-// a copy (its pointer followed by the resolver to the mirror's common directory), and so is a clone of the mirror's origin; a
-// scratch repository beside it is not.
+// The mirror holds the common git directory and every tree is a `.worktrees/<role>` whose `.git` is a file. A README in the
+// coordinator's tree or a builder's is then the tree's; a worktree of the mirror made anywhere is a copy (its pointer followed by the
+// resolver to the mirror's common directory), and so is a clone of the mirror's origin; a scratch repository beside it is not.
 #[test]
 fn in_the_develop_branch_layout_a_tree_and_a_worktree_of_the_mirror_are_the_tree() {
     let root = std::env::temp_dir().join(format!("l7r-readme-t022-{}", std::process::id()));

@@ -1,6 +1,5 @@
-// The dependents' tests a change reaches (477 T326, `kept/reach.rs`, `dependents.rs`'s `tested`): 477 T311 changed the plan
-// crate's tick scope and its builder's checks compiled the crates built on it, never ran their tests, so two of `land`'s went red on
-// develop.
+// The dependents' tests that a change reaches (`kept/reach.rs`, and `tested` in `dependents.rs`). Compiling the crates built on a
+// changed crate is not enough: a change of what a function does breaks a dependent's test without breaking its build.
 
 use std::cell::RefCell;
 
@@ -9,8 +8,8 @@ use crate::rustc::dependents;
 use crate::rustc::kept::reached;
 use crate::Reply;
 
-// The live case's shape, committed: `plan`, `land` building on it with a test reaching its tick and one that does not, the gate's
-// binary building on `land` with a test of its own, and `core`, building on neither.
+// A small workspace, committed: `plan`, `land` building on it with a test reaching its tick and one that does not, the gate's binary
+// building on `land` with a test of its own, and `core`, building on neither.
 fn shape() -> TempDir {
     let root = scratch("rustc-reach");
     let make = |dir: &str, deps: &str, lib: &str| {
@@ -94,10 +93,9 @@ fn reaching(root: &Path) -> Result<Vec<(String, Vec<String>)>, String> {
         .collect())
 }
 
-// `plan`'s private `held` changed: its public caller `tick_gate` crosses to `land`, met there as `plan::tick_gate(`; its own name
-// never crosses, and `land`'s own `tick_gate`, called as `super::tick_gate(`, is not `plan`'s - so `land`'s own `held` and
-// `tick_gate` and their tests stay unreached (the live runs' sweeps, 2026-12-09: `plan`'s private `answer` met as `land`'s own,
-// then `plan`'s `cli` as every crate's own `super::cli(`).
+// `plan`'s private `held` changed: its public caller `tick_gate` crosses to `land`, met there as `plan::tick_gate(`. The name `held`
+// itself never crosses, and `land`'s own `tick_gate`, called as `super::tick_gate(`, is not `plan`'s, so `land`'s own `held` and
+// `tick_gate` and their tests stay unreached.
 #[test]
 fn a_private_helper_s_change_reaches_the_dependent_test_that_calls_its_public_caller_alone() {
     let root = shape();
@@ -114,10 +112,9 @@ fn a_private_helper_s_change_reaches_the_dependent_test_that_calls_its_public_ca
     );
 }
 
-// A bare call is the function its module sees (477 T327): `land`'s `side` has its own private `tick`, so its `sided`'s `tick()` is
-// not `Land::tick` - by bare names `land`, `lane` and `task` took nearly every test on 477 T311's change through like-named helpers
-// (`run`, `take`, `put`, `of`), and `Other::tick()` is `Other`'s. A method call, a `use` (a glob's too) and a path through `crate::`
-// or `super::` still reach.
+// A bare call is the function its module sees: `land`'s `side` has its own private `tick`, so its `sided`'s `tick()` is not
+// `Land::tick`, and `Other::tick()` is `Other`'s. Matched by bare names alone, a change would reach nearly every test through like-named
+// helpers (`run`, `take`, `put`, `of`). A method call, a `use` (a glob's too) and a path through `crate::` or `super::` still reach.
 #[test]
 fn a_bare_call_reaches_only_the_function_its_module_sees() {
     let root = shape();
@@ -140,12 +137,13 @@ fn a_bare_call_reaches_only_the_function_its_module_sees() {
     );
 }
 
-// A passed name is met by a bare call only where the caller's module imports it from the crate it crosses from (477 T337): `land`'s
-// own `tick_gate` and its test stay unreached though `outer` imports `plan::tick_gate`, and an `as` or a glob of `plan` reaches - on
-// 477 T311's live case every word of any `use` naming an upstream crate was met by every bare call of the crate, each function's own
-// `fn cli(` among them, and `land` ran 353 tests, `lane` 559.
-// A passed function is met by a path or an import naming where it is - a segment of its module path or its crate's name - so
-// `plan::side::tick_gate(` is not `plan`'s root `tick_gate` (on the live case `arbiter`'s `cohort::cli(` met `plan`'s `cli`).
+// A passed name is met by a bare call only where the caller's module imports it from the crate it crosses from: `land`'s own `tick_gate`
+// and its test stay unreached though `outer` imports `plan::tick_gate`, and an `as` or a glob of `plan` reaches. Otherwise one `use`
+// anywhere in a crate would have every `name(` in it read as a call of the passed function, even the definition of an unrelated `fn
+// cli(`.
+//
+// A passed function is met by a path or an import naming where it is, by a segment of its module path or its crate's name, so
+// `plan::side::tick_gate(` is not `plan`'s root `tick_gate`.
 #[test]
 fn a_passed_name_is_met_by_a_bare_call_only_through_its_module_s_own_import() {
     let root = shape();
@@ -535,8 +533,8 @@ fn changed_by(text: &str, from: &str, to: &str) -> Result<Vec<String>, String> {
     reached(&root, &named, &[], "HEAD").map(|got| got.changed)
 }
 
-// 489 T79: 143 of T70's 275 replayed changes held a line the selector could not name, most the middle of a `use` of several lines -
-// or named the item above the `use`, which did not change.
+// A changed line in the middle of a `use` of several lines is common. It is read as the `use`'s own, which changes nothing: not as a
+// line that no rule can name, which would run every dependent whole, nor as a change of the item above.
 #[test]
 fn a_line_inside_a_use_of_several_lines_changes_nothing() {
     let plain = "use std::{\n    fmt,\n    io,\n};\n";
@@ -609,8 +607,8 @@ fn an_attribute_above_an_item_is_that_item_s_and_one_above_an_impl_names_nothing
     assert_eq!(changed_by(inner, "    impl", allowed), at(6));
 }
 
-// An attribute above a macro's block is the one item's the block declares (`thread_local!`, 31 of the replayed changes); of a block
-// declaring several, which changed cannot be told.
+// An attribute above a macro's block is the one item's that the block declares (`thread_local!`, a common one); of a block declaring
+// several, which one changed cannot be told.
 #[test]
 fn an_attribute_above_a_macro_s_block_is_its_one_item_s() {
     let one = "std::thread_local! {\n    static ON: u8 = const { 1 };\n}\nconst A: u8 = 1;\n";
@@ -624,10 +622,10 @@ fn an_attribute_above_a_macro_s_block_is_its_one_item_s() {
     assert_eq!(changed_by(two, "std::thread", to), whole);
 }
 
-// THE DEPENDENTS THE TESTS' STEP BUILDS ANYWAY (501 T06, `dependents.rs`'s `untested`): `check --dependents` compiles only those
-// no test of which reaches the change - `land`, whose `a_tick_refuses` reaches `plan`'s changed `held`, is left to
-// `test --dependents`' build, and the gate's binary, which none of its tests reaches, is checked; where the change cannot be
-// followed every dependent is test-built whole, so none is checked; and with no change both are, as before.
+// The dependents that the tests' step builds anyway (`dependents.rs`'s `untested`): `check --dependents` compiles only those no test of
+// which reaches the change. `land`, whose `a_tick_refuses` reaches `plan`'s changed `held`, is left to `test --dependents`' build, and
+// the gate's binary, which none of its tests reaches, is checked. Where the change cannot be followed every dependent is test-built
+// whole, so none is checked; with no change both are.
 #[test]
 fn a_dependents_check_leaves_the_crates_their_tests_step_builds() {
     let checked = |world: &World| -> Vec<String> {

@@ -1,4 +1,4 @@
-// The money backfill's roll-over (487 T08) over scratch feature directories. `GUARD_EDIT_OK`: 487 T08 the roll-over's own tests.
+// The money backfill's roll-over over scratch feature directories.
 
 use std::fmt::Write as _;
 

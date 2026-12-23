@@ -1,7 +1,6 @@
-// Python's tokenizer, as far as the parser beside it needs (feature 449 T134): names, numbers, strings with each f- or t-string's
-// replacement fields lexed as tokens of their own, operators by longest match, and the logical lines' NEWLINE, INDENT and DEDENT.
-// A text `ast.parse` refuses at the token level (an unterminated string, an unbalanced bracket, a dedent to no level, a stray
-// character) is refused here too.
+// Python's tokenizer, as far as the parser beside it needs: names, numbers, strings with each f- or t-string's replacement fields lexed
+// as tokens of their own, operators by longest match, and the logical lines' NEWLINE, INDENT and DEDENT. A text `ast.parse` refuses at
+// the token level (an unterminated string, an unbalanced bracket, a dedent to no level, a stray character) is refused here too.
 
 // A replacement field of an f- or t-string: its expression's tokens (ending in `End`), and the fields of its format spec.
 #[derive(Debug, Clone, PartialEq)]
@@ -59,8 +58,7 @@ impl Lexer<'_> {
         self.text[start..self.at].iter().collect()
     }
 
-    // A number literal, checked as Python's tokenizer checks it.
-    // Digits `ok` takes, and `_` between them.
+    // Moves past the digits `ok` takes and any `_` among them.
     fn digits(&mut self, ok: fn(&char) -> bool) {
         while self.peek(0).is_some_and(|c| ok(&c) || c == '_') {
             self.at += 1;

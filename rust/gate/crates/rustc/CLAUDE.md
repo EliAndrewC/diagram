@@ -3,9 +3,6 @@
 `l7r-gate rust <command>`, run by its own program `l7r-rust`: what `make rust-test`, `make static`'s Rust half, `make lint-fix`,
 `make format` and the compiling steps of `make builder-checks` run.
 
-How a module works, and why, is the comment at the top of its own file: this file says only which to open, and a new module gets one
-line here.
-
 | open (under `src/`) | when |
 |---|---|
 | `rustc/words.rs` | a command or a flag: what each takes |

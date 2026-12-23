@@ -1,4 +1,4 @@
-// The filings (497 T92): see `Cargo.toml`.
+// The filing of tasks: `make task-add`, `make task-move`, `make task-tag` and `make task-withdraw`.
 
 pub mod task_add;
 pub mod task_tag;

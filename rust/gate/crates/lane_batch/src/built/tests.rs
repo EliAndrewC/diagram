@@ -1,5 +1,5 @@
-// The runner's tool build (461 T51, T153): what builds nothing, a launcher that cannot start, one whose build has no id, the lines a
-// build leaves on the lane's log, and `make lane`'s line of the running build.
+// The runner's tool build: what builds nothing, a launcher that cannot start, one whose build has no id, the lines a build leaves
+// on the lane's log, and `make lane`'s line of the running build.
 
 use std::os::unix::fs::PermissionsExt as _;
 

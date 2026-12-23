@@ -1,5 +1,5 @@
-// A stage's start (501 T27): the earliest entry standing of the set's changes, kept over a red run and a re-snapshot, reset by an
-// ejection alone.
+// A stage's start: the earliest entry of the set's changes that stands, kept over a red run and a snapshot cut again, and reset
+// by an ejection alone.
 
 use serde_json::{json, Value};
 
@@ -28,7 +28,7 @@ fn read(lines: &[Value]) -> Option<String> {
 
 #[test]
 fn a_red_run_then_a_re_snapshot_keeps_the_first_entry() {
-    // check-3483's shape: frozen at 14:00, red, frozen again at 15:36 and 16:57 with one change more each time
+    // frozen, red, and frozen again twice with one change more each time
     let lines = [
         snapshot("2026-12-21T14:00:30Z", &["a", "b"]),
         json!({"event": "run", "code": 2}),

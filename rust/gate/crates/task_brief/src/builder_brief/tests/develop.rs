@@ -1,7 +1,6 @@
-// AT `staged` THE BRIEF READS `staging` (464 T61, T144; the GM 2026-11-30: "it sounds like we need a process change if it's possible
-// to go 40 minutes with a task not being able to be worked because the develop branch is red!"): a tree starts at `develop`, but a
-// task's line is read where the coordinator files it, `staging`, so a filing is briefable at once - `develop` red or not yet
-// promoted. A task the clone holds that `staging` does not is refused as not yet filed, naming `make file-staged`.
+// AT `staged` THE BRIEF READS `staging`: a tree starts at `develop`, but a task's line is read where the coordinator files it,
+// `staging`, so a filing is briefable at once - `develop` red or not yet promoted. A task the clone holds that `staging` does not
+// is refused as not yet filed, naming `make file-staged`.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -54,9 +53,8 @@ fn at_staged_a_task_the_clone_holds_and_staging_lacks_is_refused_as_unfiled() {
     );
 }
 
-// 464 T144, red first: on 2026-11-30 briefs waited ~40 min (10:40Z-11:20Z) while `develop` was red on a fixture 464 T124 broke, every
-// filing held on `staging` until the correctness tier promoted it. A filing made while `develop` stands red (unmoved) is briefed
-// from `staging` at once, the tree still at `develop`, and the block says where the builder reads the line its tree lacks.
+// A filing made while `develop` stands red (unmoved) does not wait for the correctness tier's promotion: it is briefed from
+// `staging` at once, the tree still at `develop`, and the block says where the builder reads the line its tree lacks.
 #[test]
 fn a_filing_made_while_develop_is_red_is_briefed_from_staging_at_once() {
     let (dir, root) = world("brief-develop-red");
@@ -79,8 +77,8 @@ fn a_filing_made_while_develop_is_red_is_briefed_from_staging_at_once() {
     assert_eq!(pool_of(&root).len(), 1);
 }
 
-// 468 T49: a `[blocking]` filing's tree starts at `staging`'s tip, which holds its line, so the block does not send its builder to
-// `git show` it.
+// A `[blocking]` filing's tree starts at `staging`'s tip, which holds its line, so the block does not send its builder to `git
+// show` it.
 #[test]
 fn a_blocking_filing_is_briefed_at_staging_s_tip_with_no_line_saying_where_to_read_it() {
     let (dir, root) = world("brief-develop-blocking");
@@ -116,9 +114,8 @@ fn a_blocking_filing_is_briefed_at_staging_s_tip_with_no_line_saying_where_to_re
     );
 }
 
-// 468 T186, red first: on 2026-12-05 12:40Z 468 T184 and 463 T163, filed onto `staging` and not yet on `develop`, were briefed into
-// trees at `develop`'s tip lacking their lines and released by hand. At start-base `develop` such a brief is refused before any
-// tree is taken, its wait named as `make builder-next` names it; the tree held for none.
+// At start-base `develop`, a task filed onto `staging` and not yet on `develop` would get a tree lacking its line. Such a brief is
+// refused before any tree is taken, its wait named as `make builder-next` names it, and no tree is held.
 #[test]
 fn at_start_base_develop_a_task_whose_line_develop_lacks_is_refused_with_its_wait() {
     let (dir, root) = world("brief-develop-unpromoted");
@@ -143,8 +140,8 @@ fn at_start_base_develop_a_task_whose_line_develop_lacks_is_refused_with_its_wai
     assert!(pool_of(&root).is_empty());
 }
 
-// 468 T186: at start-base `develop` a task whose line `develop` holds is briefed, and with no `develop` at all nothing is refused
-// for its line (the handout refuses that on its own).
+// At start-base `develop` a task whose line `develop` holds is briefed, and with no `develop` at all nothing is refused for its
+// line (the handout refuses that on its own).
 #[test]
 fn at_start_base_develop_a_task_develop_holds_is_briefed_and_no_develop_refuses_nothing_for_its_line(
 ) {
@@ -164,10 +161,9 @@ fn at_start_base_develop_a_task_develop_holds_is_briefed_and_no_develop_refuses_
     assert!(!said.stderr.contains("468 T186"), "{}", said.stderr);
 }
 
-// 477 T155, red first: on 2026-12-07 477 T152 (naming `make lane-eject`, 477 T146's hand-in 2dc7efc7d3 on `staging`) and T154
-// (naming `make file-pages`, 477 T147's, by then on `develop`) were refused as a new mechanism, TWO builders, for the clone's
-// Makefile lacking each. A target `develop` already holds is no new mechanism, and one `staging` holds and `develop` lacks is no
-// new mechanism either: at start-base `develop` the brief is refused with its wait - the hand-in's promotion - and no tree taken.
+// Catches a line refused as a new mechanism (two builders) only because the clone's Makefile lacks the target it names. A target
+// `develop` already holds is no new mechanism, and one `staging` holds and `develop` lacks is none either: at start-base `develop`
+// the brief is refused with its wait - the hand-in's promotion - and no tree taken.
 // Asserts BUILDER_BRIEF_FROM_TOOLING.mechanism_split.
 #[test]
 fn a_target_handed_in_onto_staging_waits_for_its_promotion_and_one_on_develop_is_a_fix() {
@@ -180,7 +176,7 @@ fn a_target_handed_in_onto_staging_waits_for_its_promotion_and_one_on_develop_is
     put(&root, "specs/9001-x/tasks.md", &filed);
     git(&root, &["commit", "-qam", "file-staged: T50 filed"]);
     git(&root, &["update-ref", DEVELOP, "HEAD"]);
-    // the hand-in on staging alone: the clone (the tree on main) lacks it, as the coordinator's tree did
+    // the hand-in on staging alone: the clone (the tree on main) lacks it
     git(&root, &["checkout", "-q", "--detach"]);
     let makefile = std::fs::read_to_string(root.join("Makefile")).unwrap();
     put(&root, "Makefile", &format!("{makefile}lane-eject:\n"));
@@ -206,8 +202,8 @@ fn a_target_handed_in_onto_staging_waits_for_its_promotion_and_one_on_develop_is
     }
 }
 
-// 477 T155: T152's own case - a line naming the hand-in's commit, which `staging` holds and `develop` lacks, starts at `staging`'s
-// tip (468 T49), which holds the target: briefed as a fix, neither a new mechanism nor a wait.
+// A line naming the hand-in's commit, which `staging` holds and `develop` lacks, starts at `staging`'s tip, which holds the target:
+// briefed as a fix, neither a new mechanism nor a wait.
 // Asserts BUILDER_BRIEF_FROM_TOOLING.mechanism_split.
 #[test]
 fn a_target_whose_hand_in_the_line_names_is_briefed_at_staging_as_a_fix() {
@@ -237,8 +233,7 @@ fn a_target_whose_hand_in_the_line_names_is_briefed_at_staging_as_a_fix() {
     assert!(!said.stderr.contains("new mechanism"), "{}", said.stderr);
 }
 
-// A task `develop` lacks, its feature on no `staging` (none here): the block's line names where today's layout puts it, the
-// feature's place read in the clone.
+// A task `develop` lacks, its feature on no `staging` (none here): the block's line names the place the feature has in the clone.
 #[test]
 fn an_unpromoted_task_s_line_names_the_clone_s_place_where_staging_holds_no_feature() {
     let (_dir, root) = world("brief-unpromoted-no-staging");

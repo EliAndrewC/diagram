@@ -1,13 +1,13 @@
-// A LIGHT TASK TURNED BACK TO THE RUST BUILDERS WITH ITS WORK (497 T09; the GM 2026-12-19, "builders set aside that cannot compile").
-// A light tree compiles nothing, so its hand-in takes documents and comments alone (the land crate's `hand_in/light.rs`). One that
-// holds more is turned back here ([`turned_back`]): the tree's work whole - edits, new files, commits since its start - kept as
-// one commit at `refs/l7r/keep/<feature>-<tasks>-light`, a [`BACK`] line of the pool's log naming the tasks, that commit and the
-// done commits its handout had applied, and the tree freed. The commit is no done ref: the queue reads a done commit as built and
-// would never offer the task again. From that line on the tasks are a Rust builder's whatever their tags say (`light::Lights`).
+// A light task turned back to the Rust builders with its work. A light tree compiles nothing, so its hand-in takes documents and
+// comments alone (the land crate's `hand_in/light.rs`). One that holds more is turned back here ([`turned_back`]): the tree's work whole
+// - edits, new files, commits since its start - is kept as one commit at `refs/l7r/keep/<feature>-<tasks>-light`, a [`BACK`] line of the
+// pool's log names the tasks, that commit and the done commits its handout had applied, and the tree is freed. The commit is no done
+// ref: the queue reads a done commit as built and would never offer the task again. From that line on the tasks are a Rust builder's
+// whatever their tags say (`light::Lights`).
 //
-// THE RUST BUILDER STARTS WITH THAT WORK ([`applied`]): the tasks' next handout applies the commit onto its start uncommitted, in
-// place of the done commits a handout applies (the commit holds them already; each is logged `builds-on` again, so the hand-in
-// supersedes their refs), a conflict left unmerged for the builder as any handout's is. A task handed in since starts as ever.
+// The Rust builder starts with that work ([`applied`]): the tasks' next handout applies the commit onto its start uncommitted. The done
+// commits a handout applies are left out, since the commit holds them already; each is logged `builds-on` again, so the hand-in
+// supersedes their refs. A conflict is left unmerged for the builder. A task handed in after that log line starts as any other.
 
 use std::path::Path;
 
@@ -20,8 +20,8 @@ use l7r_queue::builder_queue::light::BACK;
 use super::{git, keep, log_line, pin, release, some, Env, Pool, LOG};
 use crate::dones::{apply_one, builds_on, built_on, rest};
 
-// `held`'s tree turned back, its work measured from commit `since`, for the `code` paths that are more than comments: what was
-// said, or why its work could not be kept - the tree then as it stood and still held.
+// `held`'s tree turned back, its work measured from commit `since`, for the `code` paths that are more than comments: what was said, or
+// why its work could not be kept - the tree then as it stood and still held.
 pub fn turned_back(
     p: &Pool,
     held: &Tree,
@@ -103,9 +103,9 @@ fn whole(feature: &str, task: &str) -> String {
     }
 }
 
-// The turned-back work of `tasks` applied onto `tree`, held for `holder`, uncommitted, then each change of a repair's
-// `keep=pick:...` it does not hold: what was said, or the refusal with the tree clean at its start. None where the tasks were not
-// turned back, or `keep` is another form: the handout applies what it ever did.
+// The turned-back work of `tasks` applied onto `tree`, held for `holder`, uncommitted, then each change of a repair's `keep=pick:...`
+// it does not hold: what was said, or the refusal with the tree clean at its start. None where the tasks were not turned back, or `keep`
+// is another form: the handout then applies what it would have.
 pub fn applied(
     p: &Pool,
     tree: &Path,

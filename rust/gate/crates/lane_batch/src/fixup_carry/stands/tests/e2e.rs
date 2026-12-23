@@ -1,6 +1,6 @@
-// THE ONE STANDS TEST KEPT END TO END (491 T16, plan D4): [`narrowed`] reads a delta's files, their blobs and both sides' hunks
-// from git and writes the narrowed texts as blobs and one commit on the delta's parent - git's own work, which no description
-// stands in for; which hunks are held is [`super::super::unheld`]'s, tested beside it on the hunks as given.
+// The one test of the narrowing that runs git: [`narrowed`] reads a delta's files, their blobs and both sides' hunks from git, and
+// writes the narrowed texts as blobs and one commit on the delta's parent, which no value given in a test can stand in for. Which
+// hunks are held is decided by [`super::super::unheld`], tested in `stands/tests.rs` on hunks as given.
 
 use std::path::Path;
 

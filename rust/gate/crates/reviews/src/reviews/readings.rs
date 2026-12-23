@@ -1,8 +1,8 @@
-// WHAT THE REVIEWS' DECISIONS READ BY COMMAND (491 T44, plan D1): the checkpoint, the glyph hour, the prerequisites and the snapshot
-// ask the units the delta owes, the feature's state and reopening, the gate's state, the figure pattern, the engine key, a sheet's committed
-// versions and who works here - each a chain of `git`, the gate wrapper or `make`. [`Readings::of`] is the one place that runs them; every decision takes
-// a [`Readings`], so its test hands the answers in and starts no process. Each is asked only when the decision comes to it, as before:
-// the step-back's switch, off, still answers with none asked (451 T491, 477 T716).
+// What the reviews' decisions read by command: the checkpoint, the glyph hour and the prerequisites ask the units the delta owes, the
+// feature's state and reopening, the gate's state, the figure pattern, the engine key, a sheet's committed versions and who works here -
+// each a chain of `git`, the gate wrapper or `make`. [`Readings::of`] is the one place that runs them; a decision takes a [`Readings`],
+// so its test hands the answers in and starts no process. Each is a function, asked only when the decision comes to it, so one that needs
+// no answer pays for none.
 
 use std::path::Path;
 

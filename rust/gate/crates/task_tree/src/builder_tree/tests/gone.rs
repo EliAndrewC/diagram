@@ -1,5 +1,5 @@
-// A tree git cannot name (lane-74's fix-up r118): its credential file not copied, its store of rendered messages not emptied, its
-// pre-warm not started, and its work never read as landed - each said or passed over, nothing failing the handout.
+// A tree git cannot name: its credential file not copied, its store of rendered messages not emptied, its pre-warm not started, and
+// its work never read as landed. Each is said or passed over, and none fails the handout.
 
 use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::git;
@@ -34,7 +34,7 @@ fn a_tree_git_cannot_name_is_passed_over_and_said() {
     assert_eq!(builder_pool::read(&common_of(&root))[0].tasks, ["T01"]);
 }
 
-// A clone whose git fails hands out no tree, saying why (463 T96), read at a directory the test names (lane-74's fix-up r118).
+// A clone whose git fails hands out no tree and says why; read at a directory the test names.
 #[test]
 fn a_clone_whose_git_fails_reads_as_switches_unread() {
     let dir = crate::tests::repo("pool-env-git-fails");

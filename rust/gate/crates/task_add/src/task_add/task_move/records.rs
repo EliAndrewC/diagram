@@ -1,18 +1,16 @@
-// The records that still bind a moved task, carried with it (489 T05's closing half; plan D7's last paragraph, D10(a)):
+// The records that still bind a moved task, carried with it:
 //
-// - THE RULINGS AND REVIEWS (D7): each line of the closing feature's `arbiter.jsonl` and `gm-review.jsonl` that names a moved task
-//   - bare (`T241`, read as the closing feature's, D6), qualified (`477 T241`, `477:T241`, `477-T241` as an ask's trigger writes
-//   it) or as a plan unit's (`plan:477-lane-builder-followups#T241`) - is copied into the same file of each successor holding a task
-//   it names, its strings' bare references qualified as D6 qualifies a moved line's (a qualified one left as it is, the resolver's
-//   to follow, D10(b)) and a `moved_from` naming the closing feature and the old references it names. The old line stays as
-//   history (FR-008: no live reader opens the closed file for it). A RULING'S FIX ROWS GO WITH IT (489 T36): the `fix_of` rows of a
-//   copied ruling, which need name no moved task, are copied beside it, one pending on a task ticked in the closing feature as
-//   done - else a tooling fix made before the move read as open in the successor and held its every tick.
-// - THE OWED REPAIRS (D10(a)): each OPEN entry of the lane's `repairs.jsonl` (`l7r_queue::builder_queue::repairs::open`, read by the
-//   caller) of the closing feature naming a moved task is renamed in place - its `feature` the successor holding its first moved
-//   task, each task its new id (bare in that successor, `<feature>:T<n>` in another, a task left behind `<closing>:T<n>`) - with a
-//   `moved_from` holding its old feature and tasks. An answered, superseded or landed entry is left: renamed, rules 3 and 4 would
-//   read it against the successor's tasks and could open it again.
+// - THE RULINGS AND REVIEWS: each line of the closing feature's `arbiter.jsonl` and `gm-review.jsonl` that names a moved task is copied
+//   into the same file of each successor holding a task it names. A task is named bare (`T241`, read as the closing feature's), qualified
+//   (`477 T241`, `477:T241`, or `477-T241` as an ask's trigger writes it) or as a plan unit's (`plan:477-lane-builder-followups#T241`).
+//   The copy's bare references are qualified, and a `moved_from` names the closing feature and the old references. The old line stays as
+//   history. A RULING'S FIX ROWS GO WITH IT: the `fix_of` rows of a copied ruling, which need name no moved task, are copied beside it.
+//   A row still pending on a task that the closing feature has ticked is copied with the status done, or a fix already made would read as
+//   open in the successor and hold its every tick.
+// - THE OWED REPAIRS: each OPEN entry of the lane's `repairs.jsonl` of the closing feature that names a moved task is renamed in place.
+//   Its `feature` becomes the successor holding its first moved task; each task gets its new id, bare in that successor, `<feature>:T<n>`
+//   in another, and `<closing>:T<n>` for a task left behind; and a `moved_from` holds its old feature and tasks. An entry that is
+//   answered, superseded or landed is left: renamed, it would be judged against the successor's tasks and could open again.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -27,7 +25,7 @@ use super::{dir_name, number};
 use crate::re;
 use crate::write_file;
 
-// The two record files of a feature's directory whose lines are copied (D7).
+// The two record files of a feature's directory whose lines are copied.
 pub(crate) const FILES: [&str; 2] = ["arbiter.jsonl", "gm-review.jsonl"];
 
 // The moved tasks `text` names, each key (`T2`) to its id as written (`T02`): bare, qualified by the closing feature's number, or
@@ -65,7 +63,7 @@ fn strings<'a>(v: &'a Value, out: &mut Vec<&'a str>) {
     }
 }
 
-// `v` with every string value's bare references qualified as D6 qualifies a moved line's.
+// `v` with the bare references of every string value qualified; its keys stay.
 fn qualified(v: &Value, closing: &str, moved: &Moved) -> Value {
     match v {
         Value::String(s) => json!(qualify(s, closing, closing, moved)),
@@ -79,8 +77,7 @@ fn qualified(v: &Value, closing: &str, moved: &Moved) -> Value {
     }
 }
 
-// The closing feature `d`'s record lines naming a moved task, copied into each successor of `dirs` holding one (the module's
-// first part): the lines copied, by successor number.
+// The closing feature `d`'s record lines naming a moved task, copied into each successor of `dirs` holding one; how many copies.
 pub(crate) fn copied(d: &Path, dirs: &[PathBuf], moved: &Moved) -> Result<usize, String> {
     let (closing, slug) = (number(d), dir_name(d));
     let mut n = 0;
@@ -89,7 +86,7 @@ pub(crate) fn copied(d: &Path, dirs: &[PathBuf], moved: &Moved) -> Result<usize,
         let mut into: BTreeMap<String, String> = BTreeMap::new();
         // the fixes pending on a task ticked here: done, which the successor cannot read once this directory is gone
         let ticked = landing::ticked_by_task(d);
-        // each ruling copied, to the successors it went to: its fix rows follow it (489 T36)
+        // each ruling copied, to the successors it went to, which its fix rows follow
         let mut rulings: BTreeMap<String, (BTreeSet<String>, Vec<String>)> = BTreeMap::new();
         // a line's row as `make gm-review` numbers it: each line that parses, from 0 (`builder_queue::gm`'s `rows`)
         let parsed = text
@@ -129,7 +126,7 @@ pub(crate) fn copied(d: &Path, dirs: &[PathBuf], moved: &Moved) -> Result<usize,
                 if made {
                     copy["status"] = json!("done");
                 }
-                // a GM question's copy names its old row, which a `waits=GM:<old>#<row>` reads it by (489 T27)
+                // a GM question's copy names its old row, by which a `waits=GM:<old>#<row>` still finds it
                 if file == "gm-review.jsonl" {
                     copy["moved_from"]["row"] = json!(row);
                 }
@@ -151,8 +148,8 @@ pub(crate) fn copied(d: &Path, dirs: &[PathBuf], moved: &Moved) -> Result<usize,
     Ok(n)
 }
 
-// The repair entry `e` of the closing feature (number `closing`) renamed as the module's second part says; `None` where it names no
-// moved task. `names` gives a successor's number its directory's name.
+// The repair entry `e` of the closing feature (number `closing`) renamed; `None` where it names no moved task. `names` gives a
+// successor's number its directory's name.
 pub(crate) fn repair(
     e: &Value,
     closing: &str,
@@ -189,7 +186,7 @@ pub(crate) fn repair(
     Some(out)
 }
 
-// The repairs' text `text` with each open entry (`open`, their ids) of the closing feature `slug` renamed by [`repair`]: the new
+// The repairs' text `text` with each entry of the closing feature `slug` that is among `open` renamed by [`repair`]: the new
 // text and how many it renamed.
 pub(crate) fn repairs_text(
     text: &str,

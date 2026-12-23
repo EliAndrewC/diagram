@@ -1,7 +1,5 @@
-// RED FIRST (468 T184): 2026-12-05 10:03Z to 12:33Z the coordinator's one `make lane-wait` woke on nothing. No handout refusal
-// stood - the tasks waited on landings - so 470 T114's idle wake never asked; lane-183 landed 463 T161 and T162 (463 T159's last
-// waits), lane-184 and lane-185 landed after (lines that owe nothing), and `make builder-next` came to offer work with the pool
-// idle. These tests run that sequence on a scratch common directory and the wait's own clock.
+// A pick that comes to be offered while the pool is idle, on a scratch common directory and the wait's own clock. The tasks here
+// waited on landings, whose lines owe nothing, so only the offer itself can wake the session.
 
 use std::cell::{Cell, RefCell};
 use std::path::Path;
@@ -66,8 +64,8 @@ fn landed(common: &Path, b: &str) {
     );
 }
 
-// The incident: builders in flight as the wait starts (no pick), lane-183 to lane-185 landing, then the pool idle with 463 T159
-// offered - the wait returns once the pick has stood the grace, the landed lines summed up before its line.
+// Builders are in flight as the wait starts, so there is no pick; three batches land, and then the pool is idle with a task
+// offered. The wait returns once the pick has stood the grace, the landed lines summed up before its own line.
 #[test]
 fn a_pick_offered_with_no_builder_in_flight_wakes_the_wait_once_it_stands() {
     let t = TempDir::new("lane-wake-offer");
@@ -95,9 +93,9 @@ fn a_pick_offered_with_no_builder_in_flight_wakes_the_wait_once_it_stands() {
     );
 }
 
-// A pick offered as the wait started is the session's already (the pool-idle Stop names it): it wakes nothing, nor does a builder
-// handed it and then handing in; a pick that goes before its grace (a builder handed it) starts the clock again. Ended by an owed
-// item, so the test does not spin.
+// A pick offered as the wait started is the session's already, since the pool-idle Stop names it: it wakes nothing, nor does a
+// builder taking it and handing in. A pick that goes before its grace, because a builder took it, starts the clock again. An owed
+// item ends the wait, so that the test does not spin.
 #[test]
 fn the_pick_offered_as_the_wait_started_or_one_that_goes_within_its_grace_wakes_nothing() {
     let t = TempDir::new("lane-wake-offer-same");
@@ -124,9 +122,8 @@ fn the_pick_offered_as_the_wait_started_or_one_that_goes_within_its_grace_wakes_
     assert!(lines[0].starts_with("owed: #1 ends it"), "{lines:?}");
 }
 
-// RED FIRST (468 T185, the tier review of lane-190's f248): a pick X offered from the start stands, and a task Y the policy ranks
-// below it becomes offerable (its waits met, or newly filed) - `make builder-next` would hand Y to a second free tree, so the wait
-// wakes once Y has stood its grace, though the top pick never changed.
+// A pick offered from the start stands, and a task that the policy ranks below it becomes offerable. `make builder-next` would
+// hand that one to a second free tree, so the wait wakes once it has stood its grace, though the top pick never changed.
 #[test]
 fn a_task_offered_below_a_standing_pick_wakes_the_wait_once_it_stands() {
     let t = TempDir::new("lane-wake-offer-below");
@@ -138,7 +135,7 @@ fn a_task_offered_below_a_standing_pick_wakes_the_wait_once_it_stands() {
             *offered.borrow_mut() = vec!["468 T184".to_owned(), "463 T163".to_owned()];
         }
     });
-    // Y first seen at sleep 30, said once it has stood GRACE_S (120 sleeps of 5 s)
+    // the lower task first seen at sleep 30, said once it has stood GRACE_S (120 sleeps of 5 s)
     assert_eq!(sleeps, 150, "{lines:?}");
     assert_eq!(
         lines.last().unwrap(),
@@ -146,8 +143,8 @@ fn a_task_offered_below_a_standing_pick_wakes_the_wait_once_it_stands() {
     );
 }
 
-// The work offered as the wait started, pick and next alike, is the session's already: their order changing wakes nothing, nor
-// does a next pick that goes and comes back. Ended by an owed item, so the test does not spin.
+// The work offered as the wait started, the pick and the next picks alike, is the session's already: a change of their order
+// wakes nothing, nor does a next pick that goes and comes back. An owed item ends the wait, so that the test does not spin.
 #[test]
 fn the_pick_and_next_offered_as_the_wait_started_wake_nothing_in_any_order() {
     let t = TempDir::new("lane-wake-offer-order");
@@ -173,10 +170,9 @@ fn the_pick_and_next_offered_as_the_wait_started_wake_nothing_in_any_order() {
     assert!(lines[0].starts_with("owed: #1 ends it"), "{lines:?}");
 }
 
-// RED FIRST (468 T187, the tier review of lane-193's f249): a lane repair offered as a next pick as the wait started, which then
-// moves up to the pick, is the same work - the pick names a repair decorated (`461 T13 (repair r3), a FRESH builder`) while the
-// next picks carry its bare name - so the move wakes nothing. The offer is read through the verdicts `make builder-next` gives.
-// Ended by an owed item, so the test does not spin.
+// A lane repair that was a next pick as the wait started and then moves up to the pick is the same work, so the move wakes
+// nothing. The pick names a repair with more words (`461 T13 (repair r3), a FRESH builder`) than the next picks do, so the offer
+// is read here through the verdicts that `make builder-next` gives. An owed item ends the wait, so that the test does not spin.
 #[test]
 fn a_repair_moving_from_a_next_pick_to_the_pick_wakes_nothing() {
     use l7r_queue::builder_queue::{Idle, Verdict};

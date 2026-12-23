@@ -163,6 +163,6 @@ fn moot_tasks(common: &Path, repair: &str) -> Vec<(String, Vec<String>)> {
 fn open_at(tree: &Path, feature: &str, task: &str) -> bool {
     let open = format!("- [ ] {task} ");
     tick::spec_dir(&tick::repo_root(tree), feature)
-        .map(|d| l7r_records::features::archive::tasks_parts::full(&d))
+        .map(|d| l7r_records::features::task_view::open_tasks(&d))
         .is_some_and(|text| text.lines().any(|l| l.starts_with(&open)))
 }

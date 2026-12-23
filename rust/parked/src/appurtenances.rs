@@ -1,6 +1,7 @@
-// The appurtenances stage (feature 444 T33): what the stage decides beyond what the seating laid - the communal wells' seats
-// among the houses (the cluster form) and beside the track out (the lane-side form), and a row village's shared wells beside
-// its streets - each a ranked list of seats the door asks the engine's verdict of in order, the first admitted drawn (D2).
+// The appurtenances stage: what it decides beyond what the seating laid. The communal wells' seats, among the houses (the cluster
+// form) or beside the track out (the lane-side form), and a row village's shared wells beside its streets are each a ranked list:
+// the caller asks the engine about each seat in turn and draws the first it admits. A dispersed farm's own channel
+// ([`farm_water`]) comes as one finished course.
 //
 // Research:
 //     the appurtenances' plumbing - NONE: each rule is claimed at its function or constant

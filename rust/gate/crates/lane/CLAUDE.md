@@ -5,9 +5,6 @@ lowest first: `lane_base` (the log, the locks, a red's attribution), `lane_dispa
 session) and `lane_tier` (promotion: `staging` to `develop`), `lane_batch` and `lane_snapshot` (validation: `develop` to `main`),
 `lane_runner` (the two processes). None names one above it. The log's states are read in the guard's `rust/guard/shared/lane`.
 
-What each crate builds on is in `rust/gate/CLAUDE.md`. How a module works, and why, is its head comment: a new module gets one row here, of one
-line, and its account goes there.
-
 | crate | look here when | builds on |
 |---|---|---|
 | `lane` | a `make lane...` verb, the status line, the flow test | `Cargo.toml` |
@@ -21,5 +18,4 @@ line, and its account goes there.
 |  | `segment/draft.rs`: `make status-line`, the line a draft of the template would give, each error named |  |
 |  | `segment/active.rs`: the builders counted; `entered.rs` the `since` times; `stuck.rs` and `waits.rs` why promotion is held; `rebuild.rs` and `tree_hold.rs` a rebuild; `in_flight.rs` what a stop would lose |  |
 |  | `segment/kept.rs`: the line kept in a file for the redraw, and why a redraw was blank (`l7r-lane/segment-blank.log`) |  |
-|  | `flow/tests/`: THE FLOW TEST, the real hand-in, promotion, landing, ejection and tick on a scratch repository, a file a case named for its step; a change to one of those steps extends it (`scripts/container/builder/common.md`) |  |
-|  | `flow/tests/rows_again.rs`: a batch with two refused changes, the second hidden by the first, loses both in one attempt |  |
+|  | `flow/`: THE FLOW TEST, the lane's real steps run on a scratch repository; which case to extend is in [`src/flow/CLAUDE.md`](src/flow/CLAUDE.md) |  |

@@ -1,4 +1,4 @@
-// `builder-stop-hooks` (feature 451 T84): a builder of a started task stops only ready to land, each exit pinned.
+// `builder-stop-hooks`: a builder of a started task stops only ready to land, each exit pinned.
 
 use std::path::{Path, PathBuf};
 
@@ -10,10 +10,10 @@ use l7r_base::tempdir::TempDir;
 use l7r_guard_run_state::guards::finished_run_hooks::runs::Procs;
 use l7r_hooks::protocol::{run, Answer, Event};
 
-// The develop branch layout from the files alone (463 T014): a main checkout `m/` whose `.git` is the one registry, the
-// coordinator's entry first, and two worktrees under `.worktrees/` - the coordinator's (the session's tree, `tree`) and a builder's
-// (`b1`). Feature 451's T84 is started (in the common directory's `task-starts.jsonl`) and open, a defined agent stands in the
-// coordinator's tree, and a builder `a1` of T84 was dispatched by the session.
+// The develop branch layout from the files alone: a main checkout `m/` whose `.git` is the one registry, the coordinator's entry
+// first, and two worktrees under `.worktrees/` - the coordinator's (the session's tree, `tree`) and a builder's (`b1`). Feature
+// 451's T84 is started (in the common directory's `task-starts.jsonl`) and open, a defined agent stands in the coordinator's
+// tree, and a builder `a1` of T84 was dispatched by the session.
 struct World {
     _dir: TempDir,
     tree: PathBuf,
@@ -28,8 +28,8 @@ fn put(path: &Path, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-// A worktree at `tree` of the repository whose common directory is `common`, as git writes one: its `.git` a FILE naming
-// `common/worktrees/<id>`, whose `commondir` is `../..` (463 T014: in the new layout a tree's `.git` is never a directory).
+// A worktree at `tree` of the repository whose common directory is `common`, as git writes one: its `.git` a file naming
+// `common/worktrees/<id>`, whose `commondir` is `../..`.
 fn worktree(common: &Path, tree: &Path, id: &str) {
     let gd = common.join("worktrees").join(id);
     put(&gd.join("commondir"), "../..\n");
@@ -61,7 +61,7 @@ impl World {
             &common.join("task-starts.jsonl"),
             "{\"feature\": \"451-x\", \"task\": \"T83\"}\n{\"feature\": \"451-x\", \"task\": \"T84\"}\n",
         );
-        // review-tier `builder`, where a section and its review are owed (464 T117: past it a builder owes neither)
+        // review-tier `builder`, where a section and its review are owed (past it a builder owes neither)
         put(
             &tree.join("docs/settings/switches.json"),
             "{\"review-tier\": {\"state\": \"builder\"}}\n",
@@ -109,8 +109,8 @@ impl World {
 
 const NOT_DECIDED: &str = "451-x T84: its plan section carries no current CLEAR verdict - run `make decide F=451 T=T84` and dispatch the MODE 4 review it prints yourself, then fix what it finds\n";
 
-// RED FIRST: the motivating case - a builder of a started task stopping with its section unreviewed is held, told the decide and the
-// review to dispatch; once the gate says decided it stops.
+// A builder of a started task stopping with its section unreviewed is held, told the decide and the review to dispatch; once the
+// gate says decided it stops.
 // Asserts BUILDER_STOPS_READY_TO_LAND.not_ready_held.
 // Asserts BUILDER_STOPS_READY_TO_LAND.gate_unanswered.
 #[test]
@@ -119,15 +119,15 @@ fn a_builder_whose_section_is_not_decided_is_held_and_told_the_review() {
     let said = w.judged(&w.input("done"), 1, NOT_DECIDED);
     assert!(matches!(&said, Said::Held(reason, detail)
             if reason.starts_with("builder-stop: 451-x T84: its plan section carries no current CLEAR verdict - run `make decide F=451 T=T84`")
-            // 451 T177 (message-check, the round arbiter's ask:guard-wordings-third-round): the gate's why carries the decide and
-            // the review, so the block says them once, in one sentence with the review's type and its wake
+            // the gate's why carries the decide and the review, so the block says them once, in one sentence with the review's
+            // type and its wake
             && reason.matches("make decide").count() == 1
             && reason.matches("MODE 4 review").count() == 1
             && reason.contains("- run `make decide F=451 T=T84`, then dispatch the MODE 4 review it prints (subagent_type spec-fidelity, in the background; its notification wakes you), fix its findings, and file each deferral with `make task-add F=451 TITLE=\"...\"`\nA builder that cannot finish")
             && reason.contains("STOP_OK=\"<reason>\"; past the context cap it needs none - write the handoff and stop.")
             && !reason.contains("(recorded)")
             && detail.starts_with("451 T84: 451-x T84: its plan section")));
-    // 470 T103: the builder's own defined agent is held as an ad-hoc builder is
+    // the builder's own defined agent is held as an ad-hoc builder is
     put(&w.tree.join(".claude/agents/builder.md"), "agent\n");
     let mut typed = w.input("done");
     typed["agent_type"] = json!("builder");
@@ -139,9 +139,9 @@ fn a_builder_whose_section_is_not_decided_is_held_and_told_the_review() {
     );
 }
 
-// 464 T117: past review-tier `builder` a builder writes no plan section and runs no `make decide` (461 T171), so its stop is held for
-// neither - the gate is not asked; T113's builder was held so and escaped with `STOP_OK`. With no record the tier is the default
-// develop-to-main; a record that does not read is `builder`, the stricter reading.
+// Past review-tier `builder` a builder writes no plan section and runs no `make decide`, so its stop is held for neither and the
+// gate is not asked. With no record the tier is the default develop-to-main; a record that does not read is `builder`, the
+// stricter reading.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
 // Asserts BUILDER_STOPS_READY_TO_LAND.builder_tier_only.
 #[test]
@@ -171,9 +171,9 @@ fn past_the_builder_review_tier_no_section_is_owed() {
     ));
 }
 
-// RED FIRST (485 T04, plan D5): a task whose procedure replaces the plan review is quiet at the stop at review-tier `builder`, the
-// gate unasked - its close-out is the session's after the hand-in; a `replaces: nothing` procedure, a listed kind with no file and
-// a file the reader refuses run the default, held as before.
+// A task whose procedure replaces the plan review is quiet at the stop at review-tier `builder`, the gate unasked: its close-out
+// is the session's after the hand-in. A `replaces: nothing` procedure, a listed kind with no file and a file the reader refuses
+// run the default, and are held.
 // Asserts BUILDER_STOPS_READY_TO_LAND.review_replaced.
 #[test]
 fn a_procedure_task_replacing_the_review_stops_unasked() {
@@ -244,7 +244,7 @@ fn every_other_stop_passes_unasked() {
     let mut no_path = w.input("done");
     no_path["transcript_path"] = json!("");
     assert_eq!(quiet(&no_path), Said::Quiet);
-    // the session's tree (the registry's coordinator), when it is one, is read over the cwd's tree (451 T60)
+    // the session's tree (the registry's coordinator), when it is one, is read over the cwd's tree
     let mut moved = w.input("done");
     moved["cwd"] = json!("/");
     let mut own = w.input("done");
@@ -345,8 +345,8 @@ fn the_escape_the_cap_and_a_review_in_flight_pass() {
 #[test]
 fn the_hook_blocks_the_stop_through_the_gate_script() {
     let w = World::new("hook");
-    // the gate's words kept in a file, so their backticks reach the block as the gate prints them (451 T177: quoted into the script,
-    // the why lost its `make decide`, which the block's own body had said again)
+    // the gate's words kept in a file, so that their backticks reach the block as the gate prints them: quoted into the script,
+    // the shell would run them and the why would lose its `make decide`
     let said_file = w.tree.join("scripts/gates/said");
     put(&said_file, NOT_DECIDED);
     put(
@@ -391,8 +391,8 @@ fn the_hook_blocks_the_stop_through_the_gate_script() {
     assert!((super::GUARD.decide)(&e, &Session::with_env(&e.input, |_| None)).is_empty());
 }
 
-// 449 T268 (found, fixed here): a bundle's builder is held on its first member - its description naming the members before its colon,
-// or naming none and its prompt's first line naming them - where the old `<feature> T<n>` brief let it stop unheld.
+// A bundle's builder is held on its first member: its description names the members before its colon, or names none and its
+// prompt's first line names them.
 // Asserts BUILDER_STOPS_READY_TO_LAND.not_ready_held.
 #[test]
 fn a_bundle_s_builder_is_held_on_its_first_member() {
@@ -406,8 +406,8 @@ fn a_bundle_s_builder_is_held_on_its_first_member() {
     assert!(matches!(&said, Said::Held(..)), "{said:?}");
 }
 
-// 451 T359: a builder whose task was started - twice - and then unstarted (`make task-unstart`) is no builder of a started task: its
-// stop passes unasked, where the same stop was held while the start stood.
+// A builder whose task was started - twice - and then unstarted (`make task-unstart`) is no builder of a started task: its stop
+// passes unasked, where the same stop is held while the start stands.
 // Asserts BUILDER_STOPS_READY_TO_LAND.not_ready_held.
 #[test]
 fn a_task_started_and_unstarted_holds_no_stop() {
@@ -426,8 +426,8 @@ fn a_task_started_and_unstarted_holds_no_stop() {
     assert_eq!(judge(&w.input("done"), &w.tree, None, &held), Said::Quiet);
 }
 
-// 451 T504, RED FIRST: through the hook, the gate's `plan decided` rides an earlier fresh call's proof through the same launcher in
-// this hook process, handed `L7R_GATE_FRESH`; with none it is asked as before.
+// Through the hook, the gate's `plan decided` rides an earlier fresh call's proof through the same launcher in this hook process,
+// handed `L7R_GATE_FRESH`; with none it is asked in full.
 #[test]
 fn the_decided_question_rides_an_earlier_fresh_gate_call() {
     let w = World::new("fresh");
@@ -466,8 +466,8 @@ fn launched(id: &str, out: &Path, moved: bool) -> String {
     format!("{call}\n{back}\n")
 }
 
-// 464 T83, RED FIRST: through the hook, on the real `/proc`, a builder whose plan section is decided but whose own background shell
-// still writes its output file is held and told the foreground wait; once that shell has ended it stops.
+// Through the hook, on the real `/proc`, a builder whose plan section is decided but whose own background shell still writes its
+// output file is held and told the foreground wait; once that shell has ended it stops.
 // Asserts BUILDER_STOPS_READY_TO_LAND.background_held.
 #[test]
 fn a_builder_with_a_live_background_shell_is_held_until_it_ends() {
@@ -498,7 +498,7 @@ fn a_builder_with_a_live_background_shell_is_held_until_it_ends() {
     assert!(decide().is_empty());
 }
 
-// A test's child, killed and waited however the test ends (451 T363).
+// A test's child, killed and waited however the test ends.
 struct Reaped(std::process::Child);
 
 impl Drop for Reaped {
@@ -526,9 +526,9 @@ fn table(root: &Path, rows: &[(u32, u32, char, &Path)]) -> Procs {
     }
 }
 
-// 464 T83: on a stand-in `/proc`, each launch form is read, the wait names the shell at the root of its file's writers, a launch
-// nothing writes (ended, or its writer a zombie) or one only quoted in text is no live work; the escape with a reason passes, without
-// one is held, the context cap passes, and the background token escapes nothing but the background rule.
+// On a stand-in `/proc`, each launch form is read, the wait names the shell at the root of its file's writers, a launch nothing
+// writes (ended, or its writer a zombie) or one only quoted in text is no live work; the escape with a reason passes, without one
+// is held, the context cap passes, and the background token escapes nothing but the background rule.
 // Asserts BUILDER_STOPS_READY_TO_LAND.background_held.
 // Asserts BUILDER_STOPS_READY_TO_LAND.escapes_apart.
 // Asserts BUILDER_STOPS_READY_TO_LAND.cap_passes.
@@ -603,9 +603,9 @@ fn the_background_rule_reads_its_launches_waits_and_exits() {
     ));
 }
 
-// 489 T78, RED FIRST: the background rule holds every agent - an ad-hoc one whose brief names no task, a defined one, a helper a
-// builder dispatched - and names the kill of the shell's whole tree beside the wait, the incident's hung `find | head` having no end
-// to wait for; with nothing live each stops unasked, as before.
+// The background rule holds every agent - an ad-hoc one whose brief names no task, a defined one, a helper a builder dispatched -
+// and names the kill of the shell's whole tree beside the wait, since a hung `find | head` has no end to wait for; with nothing
+// live each stops unasked.
 // Asserts BUILDER_STOPS_READY_TO_LAND.background_held.
 #[test]
 fn any_agent_s_live_background_shell_holds_its_stop() {
@@ -651,8 +651,8 @@ fn any_agent_s_live_background_shell_holds_its_stop() {
     assert!(matches!(said, Said::Held(..)), "{said:?}");
 }
 
-// 464 T83: through the hook, a live background shell's stop is recorded `background-live`, its escape `escaped` - and the
-// escape's refusal without a reason names its own token.
+// Through the hook, a live background shell's stop is recorded `background-live`, its escape `escaped` - and the escape's refusal
+// without a reason names its own token.
 // Asserts BUILDER_STOPS_READY_TO_LAND.escapes_apart.
 #[test]
 fn the_hook_records_the_background_rule() {
@@ -681,9 +681,9 @@ fn the_hook_records_the_background_rule() {
     }
 }
 
-// 463 T015 (FR-008): the session's tree is the coordinator's worktree `<checkout>/.worktrees/coordinator`, whose `.git` is a FILE
-// naming its git directory, and the task's start is in the checkout's common `.git/task-starts.jsonl`, read through the layout
-// resolver; a builder standing in its own tree beside it is held on the coordinator's.
+// The session's tree is the coordinator's worktree `<checkout>/.worktrees/coordinator`, whose `.git` is a file naming its git
+// directory, and the task's start is in the checkout's common `.git/task-starts.jsonl`, read through the layout resolver; a
+// builder standing in its own tree beside it is held on the coordinator's.
 // Asserts BUILDER_STOPS_READY_TO_LAND.not_ready_held.
 #[test]
 fn the_new_layout_s_coordinator_tree_and_common_dir_are_read() {
@@ -706,8 +706,8 @@ fn the_new_layout_s_coordinator_tree_and_common_dir_are_read() {
     );
 }
 
-// 489 T27 (plan D10 (b)): a builder briefed by a task's old reference (`300 T9`, the map moving it to `451 T84`) is held on the task
-// where it stands now, its old feature's directory gone - asked of the gate by its new reference.
+// A builder briefed by a task's old reference (`300 T9`, the map moving it to `451 T84`) is held on the task where it stands now,
+// its old feature's directory gone, and the gate is asked by its new reference.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
 // Asserts BUILDER_STOPS_READY_TO_LAND.not_ready_held.
 #[test]
@@ -722,10 +722,9 @@ fn a_builder_briefed_by_a_moved_task_is_held_where_the_task_stands_now() {
     assert!(matches!(&said, Said::Held(..)), "{said:?}");
 }
 
-// 497 T03: a builder whose task was handed in since its latest start (`make builder-done`'s `done` line, `handed_in`, in the pool's
-// log) stops unasked, the hand-in's tick having judged its section; the clone may still hold the task's unfilled stub, which the gate
-// holds (495 T37's builder on 2026-12-19). Another task's hand-in, another feature's, or one before a later start of the task holds
-// nothing of this stop.
+// A builder whose task was handed in since its latest start (`make builder-done`'s `done` line, `handed_in`, in the pool's log)
+// stops unasked, the hand-in's tick having judged its section; the clone may still hold the task's unfilled stub, for which the
+// gate would hold it. Another task's hand-in, another feature's, or one before a later start of the task does not free this stop.
 // Asserts BUILDER_STOPS_READY_TO_LAND.not_ready_held.
 #[test]
 fn a_task_handed_in_since_its_start_stops_unasked() {
@@ -759,7 +758,7 @@ fn a_task_handed_in_since_its_start_stops_unasked() {
         judge(&w.input("done"), &w.tree, None, &held),
         Said::Passed("handed-in", "451 T84: e3ef".to_owned())
     );
-    // started again after the hand-in (a repair): held again
+    // started again after the hand-in (a repair): held
     put(
         &w.common.join("task-starts.jsonl"),
         "{\"feature\": \"451-x\", \"task\": \"T84\", \"utc\": \"2026-12-19T16:45:03Z\"}\n{\"feature\": \"451-x\", \"task\": \"T84\", \"utc\": \"2026-12-19T17:00:00Z\"}\n",
@@ -770,9 +769,9 @@ fn a_task_handed_in_since_its_start_stops_unasked() {
     ));
 }
 
-// 501 T09: on 2026-12-21 b7 stood held for 501 T01, its builder ended and its tick waiting on another task, and counted as a builder
-// at work - a session's builder left no end in any log. A stop this guard lets stand is written to the pool's log as one; a held
-// stop, one waiting on its review and a defined check's own write nothing.
+// A stop this guard lets stand is written to the pool's log as the builder's end: without it no log says that a session's builder
+// ended, and its tree, held while a tick waits, counts as a builder at work. A held stop, one waiting on its review and a defined
+// check's own write nothing.
 #[test]
 fn a_builder_s_standing_stop_is_recorded_as_its_end() {
     let w = World::new("end");
@@ -830,8 +829,8 @@ fn a_builder_s_standing_stop_is_recorded_as_its_end() {
     assert_eq!(ends(main), "");
 }
 
-// 501 T68: the builders of 2026-12-22 were headless sessions, which end by their own Stop, so none of their ends was recorded. The
-// session's Stop records one, and holds none: the main session's, whose process is no headless one, writes nothing.
+// A headless builder is a session, which ends by its own Stop and not by a `SubagentStop`. The session's Stop records its end,
+// and holds none; the main session's, whose process is no headless one, writes nothing.
 #[test]
 fn a_headless_builder_s_own_stop_is_recorded_as_its_end() {
     let w = World::new("headless-end");
@@ -871,7 +870,7 @@ fn a_headless_builder_s_own_stop_is_recorded_as_its_end() {
     assert_eq!(line["started"], "2026-12-22T01:00:30Z");
 }
 
-// 498 T05: a feature is found by its number in either layout where its tasks.md stands; two of one number are no one feature.
+// A feature is found by its number in either layout of `specs/` where its tasks.md stands; two of one number are no one feature.
 // Asserts BUILDER_STOPS_READY_TO_LAND.not_ready_held.
 #[test]
 fn the_brief_s_feature_is_found_in_either_layout() {

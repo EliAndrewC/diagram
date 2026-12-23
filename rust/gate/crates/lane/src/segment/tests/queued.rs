@@ -1,9 +1,6 @@
-// 470 T162: validation's queued count is read as `make lane` reads the hand-ins, in every state (494 T47: those develop holds, a
-// hand-in on `staging` alone being promotion's). At ~03:45Z 2026-12-06 the segment read `4
-// validating since 10:01 (rechecking run #2)` with no queued count while `make lane` said `30 hand-in(s) on the lane, 12 waiting`, and
-// at 03:54Z, no batch open, `validation queue empty (rebuilding tools since 10:53)` while it said `14 waiting`: the segment counted
-// the hand-in REFS develop held, and a promotion that moved develop leaves the hand-ins it carried with no ref - `make lane` reads
-// them from the pool's log and the lane's log.
+// Validation's queued count is `make lane`'s own reading of the hand-ins, in every state: those that `develop` holds, a hand-in
+// on `staging` alone being promotion's. It is read from the pool's log and the lane's log and not from the hand-ins' refs alone,
+// because a promotion that moves `develop` leaves the hand-ins it carried with no ref, and the line would show an empty queue.
 
 use std::path::Path;
 
@@ -80,7 +77,7 @@ fn an_open_batch_reads_make_lanes_waiting_hand_ins_as_queued_though_no_ref_names
         format!("promotion queue empty · {validating}")
     );
     assert_eq!(waiting(root), "3 waiting (3 for validation)");
-    // 494 T47: one more handed in, on `staging` alone, is promotion's and adds nothing to validation's
+    // one more handed in, on `staging` alone, is promotion's and adds nothing to validation's
     let more = hand_in(root, "468 T9");
     git(root, &["update-ref", "refs/heads/staging", &more]);
     assert_eq!(segment(root), format!("promotion: 1 queued · {validating}"));
@@ -90,9 +87,7 @@ fn an_open_batch_reads_make_lanes_waiting_hand_ins_as_queued_though_no_ref_names
     );
 }
 
-// RED FIRST (494 T47; the GM 2026-12-19: "if something has not reached develop yet then it shouldn't be counted as queued for
-// validation, and if it's queued for validation then surely it's already reached develop and thus isn't queued for promotion,
-// right?"): a hand-in on `staging` alone is queued for promotion and not for validation; once promoted, the reverse.
+// A hand-in on `staging` alone is queued for promotion and not for validation; once promoted, the reverse.
 #[test]
 fn a_hand_in_is_queued_for_one_stage_at_a_time() {
     let dir = repo("lane-segment-queued-once");
@@ -150,6 +145,6 @@ fn no_batch_open_reads_make_lanes_waiting_as_queued_held_or_not() {
     );
     assert_eq!(
         segment(root),
-        "promotion queue empty · validation held, 14 queued\n"
+        format!("promotion queue empty · {}, 14 queued\n", super::held_off())
     );
 }

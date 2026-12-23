@@ -1,9 +1,8 @@
-// A HAND BRIEF INTO A TREE WHOSE HOLDER IS ALIVE IS REFUSED (477 T489): at 14:26:53Z on 2026-12-13 the session briefed repair r497
-// (477 T440) into b4 a second time while its first builder (`a10d640d6a839a86a`, briefed 14:01:04Z) still wrote its transcript, to
-// 14:48Z - `make builder-status` had said nothing was live - so two builders worked one tree. A brief whose tasks a pool tree
-// already holds is refused where a builder of the asking session (`CLAUDE_CODE_SESSION_ID`) whose brief names that tree moved its
-// transcript within `l7r_lane::builder_brief::live::LIVE_SECS`; `HOLDER_OK` its escape. The lane's runner's own brief is no hand
-// brief (477 T484 holds the session's brief over the runner's builder).
+// A HAND BRIEF INTO A TREE WHOSE HOLDER IS ALIVE IS REFUSED, or two builders would work one tree: `make builder-status` can say
+// nothing is live while the first builder still writes its transcript. A brief whose tasks a pool tree already holds is refused
+// where a builder of the asking session (`CLAUDE_CODE_SESSION_ID`) whose brief names that tree moved its transcript within
+// `l7r_lane::builder_brief::live::LIVE_SECS`; `HOLDER_OK` is its escape. The brief of the lane's runner is no hand brief
+// (`run_held` holds the session's brief over the runner's builder).
 
 use std::path::Path;
 use std::time::{Duration, SystemTime};

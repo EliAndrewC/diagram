@@ -1,4 +1,4 @@
-// The households' judge's unit tests (feature 444 T30).
+// The households' judge's unit tests.
 //
 // Research:
 //     the judge's tests - NONE: fixtures and assertions, deciding nothing about the place

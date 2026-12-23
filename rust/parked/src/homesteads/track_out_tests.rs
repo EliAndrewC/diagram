@@ -1,4 +1,4 @@
-// The seated parts' unit tests (feature 444 T30).
+// The seated parts' unit tests.
 //
 // Research:
 //     the seated parts' tests - NONE: fixtures and assertions, deciding nothing about the place

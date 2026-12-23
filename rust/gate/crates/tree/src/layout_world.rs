@@ -1,8 +1,7 @@
-// The develop branch layout for the tree crate's test worlds (feature 476 T51, step 11's unit R-T26; the lane crate's
-// `layout_world` of 476 T34 and the measure crate's of T40, which this crate cannot reach): a real repository whose main checkout
-// holds the git common directory, every tree a linked worktree under `<checkout>/.worktrees/<role>`, and the registry naming the
-// coordinator's tree - the world the resolver reads as [`Shape::Layout`] (`l7r_base::layout`). A world with no such entry is the
-// session clone's old shape, whose answers step 11's R0 deletes.
+// The develop branch layout for the tree crate's test worlds; other crates have copies of their own, which this one cannot reach. It is
+// a real repository whose main checkout holds the git common directory, every tree a linked worktree under
+// `<checkout>/.worktrees/<role>`, with a registry naming the coordinator's tree: the world that the resolver reads as
+// [`Shape::Layout`] (`l7r_base::layout`).
 
 use std::ops::Deref;
 use std::path::{Path, PathBuf};

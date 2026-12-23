@@ -1,9 +1,7 @@
-// 477 T436, red first: `make prioritize T= F=` (the GM 2026-12-12: "when I ask for something to be prioritized that's not something
-// our tooling supports, i.e. you need to remember to do something about it?"; T416's prerequisites T419/T420 sat at places 27/28
-// for about two hours, the list re-set by hand six times). The task goes first with what it waits on pulled ahead of it - its line's
-// `(waits: ...)`, `after T<n>` and `once T<n> lands` (another feature's too, `after 9002 T01`), its queue entry's `waits=`, a line
-// that `lands before` it, each one's own waits ahead of that one - and its open follow-ups beside it, a wait with no open box said;
-// a later re-set keeps it at the head and says one it drops; with no run standing it is the policy's priority, `CLEAR=1` ends it.
+// `make prioritize T= F=`: the task goes first with what it waits on pulled ahead of it, each one's own waits ahead of that one, and its
+// open follow-ups beside it. A wait is its line's `(waits: ...)`, `after T<n>` and `once T<n> lands` (another feature's too, `after 9002
+// T01`), its queue entry's `waits=`, or a line that `lands before` it; one with no open box is said. A list set again later keeps the
+// task at the head and says one it drops; with no run standing it is the policy's priority, and `CLEAR=1` ends it.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_lane::pool_hold;
@@ -297,10 +295,9 @@ fn no_repository_a_bad_knob_or_an_unwritable_priority_is_refused() {
     );
 }
 
-// 477 T519, red first: a task held as it was filed under the run list (`make pool-run`'s filing hold), then prioritized, was put
-// first but kept its hold, so the policy passed the list's head over as held for the GM's go (480 T10, 77 minutes first and
-// unbuilt, 2026-12-14). The priority is the session's go on the block it names, as a run list is on its tasks: each name's hold is
-// lifted and said with the reason it was held for - with a run list standing and with none - and a name held by no one says nothing.
+// A task held as it was filed under the run list, then prioritized, would be put first and still be passed over as held for the GM's
+// go. The priority is the go on the block it names, as a run list is on its tasks: each name's hold is lifted and said with the reason
+// it was held for, with a run list standing and with none, and a name that is not held says nothing.
 #[test]
 fn a_prioritized_task_s_hold_is_lifted_and_said() {
     let (_dir, root) = world("prioritize-held");
@@ -342,7 +339,7 @@ fn a_prioritized_task_s_hold_is_lifted_and_said() {
     );
 }
 
-// 497 T02: a clause naming several tasks pulls each of them, the reading the scheduling policy passes the task over by.
+// A clause naming several tasks pulls each of them, the reading the scheduling policy passes the task over by.
 #[test]
 fn a_wait_clause_naming_several_tasks_pulls_each() {
     let (_dir, root) = layout_world("prioritize-several");

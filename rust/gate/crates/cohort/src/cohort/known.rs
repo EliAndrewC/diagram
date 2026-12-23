@@ -1,8 +1,8 @@
-// The cohort's failing seeds an open found row already names, and each seed's standing against main's engine (feature 374, the round
-// arbiter's tooling fix on `ask:w155-cohort-seed10`; feature 449 T068, from `cohort_known.py`).
+// The cohort's failing seeds that an open found row already names, and each seed's standing against main's engine.
 //
-// A seed that newly fails is often one a found row has already measured failing for the same reason; and a count like 59/60 hid two
-// failing seeds and a changed denominator (feature 385 T03), so a failing seed is read against its baseline, not by a total.
+// A seed that newly fails is often one a found row has already measured failing for the same reason, so that row is the place to
+// start. And a total like 59/60 hides which seeds fail and whether the number rolled has changed, so each failing seed is read
+// against its own baseline.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -228,7 +228,8 @@ pub(super) fn newly_failing(
     out
 }
 
-// A seed newly failing owes the active task's part B, a fit failure printing the room table beside it (405 T113).
+// What a seed newly failing owes: part B of the active task's approach checklist, with the room table printed beside it where the
+// failure is one of fit.
 fn approach_owed(repo: &Repo<'_>, recs: &[Value]) -> String {
     let Some((last, earlier)) = recs.split_last() else {
         return String::new();

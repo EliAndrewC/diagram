@@ -1,22 +1,24 @@
-// THE TESTS' TMPDIR ON A TMPFS (feature 462 T565): every test run the checks start - a crate's `cargo test` (`tested`), its built
-// binaries side by side (`side.rs`), the coverage pass's runs (`cover.rs`) and the timer's (`times.rs`) - runs inside a user and mount
-// namespace of its own (`unshare -Urm`) with a tmpfs mounted at its `TMPDIR`, and inside that a nested user namespace mapping the
-// caller's own uid and gid back (`unshare --map-user --map-group -U`), so the tests run as themselves, not as the namespace's root: a
-// read-only file still refuses a write, while exec and git work (`docs/records/measurements/2026-11-28/t563-fsync-tmpfs/t563-ns-probe.sh`).
-// WHY (462 T563, measured 2026-11-28 at load 30-84, four copies at once, two windows an arm): the shared, guard, lane and task suites'
-// summed wall time went 56.8 s to 33.8 s (-40%; git's `core.fsync=none` alone, `run.rs`'s `UNSYNCED_GIT`, 52.2 s), the tmpfs peaking
-// about 4.9 MB a suite; their fixture git and the browser test's Chromium profile, both under the tests' TMPDIR, no longer reach the
-// disk's journal (`docs/records/measurements/2026-11-28/t563-fsync-tmpfs/results.md`).
+// Puts the tests' `TMPDIR` on a tmpfs, so that what the tests write there, their fixture git repositories and the browser test's
+// Chromium profile among it, never waits for the disk's journal. Over four crates' suites it cut the summed wall time by 40% on a loaded
+// machine.
 //
-// THE LEAK PIN SEES INSIDE IT: the tmpfs lives only in the run's namespace, so from outside its mount point reads empty; each wrapped
-// run, still inside, appends its tmpfs's entries (two levels, as `find -printf '%P'` names them) to a listing beside the mount point
-// (`listing`), and `leak_checked` reads that. The tmpfs is mounted OVER the run's own directory, so the tests' TMPDIR is as long as
-// it was on the disk: a longer one (a `tmpfs` subdirectory, six characters more) took the guard's make-only test past the walk's
-// 120-character segment cut and failed it (`a_write_into_a_project_repositorys_worktree_in_scratch_is_a_guard_write`, found here). A process the tests left is found from outside as before (`left.rs`): it holds the same
-// `TMPDIR` in its environment and runs as the caller's uid, so `/proc/<pid>/environ` reads and a SIGKILL lands.
+// Every test run the checks start goes through it: a crate's `cargo test` (`tested`), its built binaries side by side (`side.rs`), the
+// coverage pass's runs (`cover.rs`) and the timer's (`times.rs`). Each runs in a user and mount namespace of its own (`unshare -Urm`)
+// with a tmpfs mounted at its `TMPDIR`. Inside that, a nested user namespace maps the caller's own uid and gid back (`unshare --map-user
+// --map-group -U`), so that the tests run as themselves and not as the namespace's root: a read-only file still refuses a write, while
+// exec and git work.
 //
-// WHERE IT CANNOT RUN (a host with unprivileged user namespaces off, no `unshare`): one probe a process finds out, says so once on
-// stderr, and every run keeps today's on-disk TMPDIR. `L7R_TESTS_TMPFS=0` turns it off (on by default).
+// The tmpfs exists only in the run's namespace, so from outside its mount point reads empty. Each wrapped run, while still inside,
+// therefore appends the tmpfs's entries (two levels, as `find -printf '%P'` names them) to a listing beside the mount point (`listing`),
+// and `leak_checked` reads that. A process the tests left is found from outside all the same (`left.rs`): it holds the same `TMPDIR` in
+// its environment and runs as the caller's uid, so its `/proc/<pid>/environ` can be read and a SIGKILL reaches it.
+//
+// The tmpfs is mounted over the run's own directory, which keeps the tests' `TMPDIR` as short as it is on the disk. A subdirectory would
+// lengthen every path under it, and the guards' walk cuts a command's segment at 120 characters, so a longer `TMPDIR` can change what a
+// guard's test sees.
+//
+// Where it cannot run (a host with unprivileged user namespaces off, or no `unshare`), one probe a process finds out and says so once on
+// stderr, and every run keeps its `TMPDIR` on the disk. `L7R_TESTS_TMPFS=0` turns it off; it is on by default.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -27,8 +29,8 @@ use l7r_base::tempdir::TempDir;
 // The knob: `0` keeps every test run's TMPDIR on the disk.
 pub(super) const KNOB: &str = "L7R_TESTS_TMPFS";
 
-// The suffix of the listing beside a mount point, which each wrapped run appends its tmpfs's entries to (`left`); a TMPDIR with
-// one beside it is one a run mounts (`tests_tmp`, `wrapped`).
+// The suffix of the listing beside a mount point, to which each wrapped run appends its tmpfs's entries (`left`). A `TMPDIR` with such a
+// file beside it is one that a run mounts (`tests_tmp`, `wrapped`).
 const LEFT: &str = ".tmpfs-left";
 
 // The listing beside the mount point `at`.
@@ -43,8 +45,8 @@ pub(super) const WRAP: &str = "L7R_TESTS_TMPFS_WRAP";
 // The program that makes the namespaces.
 const UNSHARE: &str = "unshare";
 
-// The tmpfs's cap: a GUESS knob. Its pages cost memory only as they are written; T563's largest suite peaked at 4.9 MB, and a test that
-// writes past the cap fails with ENOSPC, so it is set far above that.
+// The tmpfs's cap: a GUESS knob. Its pages cost memory only as they are written, and a test that writes past the cap fails with ENOSPC,
+// so the cap is set far above the 4.9 MB that the largest suite measured used.
 const SIZE: &str = "size=2g,mode=1777";
 
 // The wrap, run by `sh -c` inside `unshare -Urm`: the tmpfs mounted (where the mount fails, said, and the run goes on in the on-disk
@@ -91,7 +93,7 @@ impl Tmpfs {
         }
     }
 
-    // Off: every run on the disk, as before (the checks' own tests over a fake cargo).
+    // Off: every run on the disk, for the checks' own tests over a fake cargo.
     #[cfg(test)]
     pub(super) fn off() -> Self {
         Self::of(&|_| Some("0".to_owned()))

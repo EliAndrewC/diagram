@@ -1,7 +1,6 @@
-// 468 T54 (2026-12-02): THE TWO REPAIRS NO BRIEF COULD HAND OUT. r121, a lane repair of a session's hand carry, named no task, and
-// `make builder-next` printed `make builder-brief T= F= KIND=fix REPAIR=r121`, which cannot run; r122, an integrate repair of the
-// red merge that took main into staging, was asked as `KIND=integrate` - the entry's kind - and refused as no kind of the brief's.
-// A taskless entry is held as a `why` `main` entry is, `T=r<n> F=main`; `KIND=integrate` names an integrate entry's brief, a fix.
+// Repairs with no task, or no feature, of their own are briefed all the same. A taskless entry is held as one whose `why` is `main` is,
+// `T=r<n> F=main`, since a command with an empty `T=` and `F=` cannot run; and `KIND=integrate`, the entry's kind and none of the
+// brief's own, names an integrate entry's brief, which is a fix.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::write_executable;
@@ -90,8 +89,8 @@ fn kind_integrate_briefs_an_integrate_repair_as_its_fix() {
     drop(dir);
 }
 
-// 470 T35 (the tier review's f137 on 470 T27): a brief's `CRATE=` kept on its tree's registry entry, so the overlap rule reads a
-// held tree whose task lines name no path by the crates its brief named - T01's line here names none.
+// A brief's `CRATE=` is kept on its tree's registry entry, so that the overlap rule reads a held tree whose task lines name no path, as
+// T01's here, by the crates its brief named.
 #[test]
 fn a_brief_s_crates_are_kept_on_its_tree_s_entry() {
     let (dir, root) = world("brief-crates");
@@ -126,10 +125,9 @@ fn a_brief_s_crates_are_kept_on_its_tree_s_entry() {
     drop(dir);
 }
 
-// 470 T70 (2026-12-02): r152, the bisection's red merge that took main (`why` `main`, `batch` `main-<the merge>`, no feature, no
-// tasks), was asked as `make builder-brief T=r152 F=main KIND=fix` - `make builder-next`'s command with its `REPAIR=r152` cut off -
-// and refused `no specs/main-* in <clone>`, naming no command that runs. Under `F=main` the task IS the entry, so a brief that
-// names no `REPAIR=` is briefed for the entry its task names; one whose task is no entry's id is told the command to run.
+// Under `F=main` the task is the repair's entry, so a brief that names no `REPAIR=` is briefed for the entry its task names; one whose
+// task is no entry's id is told the command to run. Read as a feature, `main` would be refused for a missing directory, naming no
+// command that runs.
 #[test]
 fn f_main_without_repair_is_briefed_for_the_entry_its_task_names() {
     let (dir, root) = world("brief-main-bare");
@@ -139,7 +137,7 @@ fn f_main_without_repair_is_briefed_for_the_entry_its_task_names() {
         &["commit-tree", &tree_of, "-p", "HEAD", "-m", "took main"],
     );
     git(&root, &["update-ref", "refs/heads/staging", &merge]);
-    // r152's line of the lane's repairs, 2026-12-02, its merge the fixture's
+    // the repair's line in the lane's repairs, its merge the fixture's
     put(
         &common_of(&root),
         "l7r-lane/repairs.jsonl",
@@ -170,16 +168,15 @@ fn f_main_without_repair_is_briefed_for_the_entry_its_task_names() {
     drop(dir);
 }
 
-// 468 T247, red first (2026-12-06 ~01:30Z): check-1313 found develop red alone and filed r266 (`why` `develop`, no task), but every
-// handout - r266's own - was refused, `origin/main` not merging onto develop's tip, while develop could not move until r266 was
-// fixed. A repair of develop's own red, or of a spent fix-up's findings (`why` `spent`), stands at `staging`'s tip, as a red merge's
-// does: no merge of main onto develop asked, the line saying where it stands.
+// A repair of develop's own red, or of a spent fix-up's findings (`why` `spent`), stands at `staging`'s tip, as a red merge's does, the
+// line saying where it stands. No merge of main onto develop is asked: where main does not merge onto develop's tip, and develop cannot
+// move until the repair lands, asking one would refuse every handout, the repair's own among them.
 #[test]
 fn a_develop_red_s_repair_stands_at_staging_with_no_merge_of_main_onto_develop() {
     for (why, line) in [
         ("develop", "REPAIR r1 (batch check-1313, integrate: develop's own red): your tree stands at staging's tip, which holds develop - fix it on top, green; your hand-in is ONE commit there. Read first: the gate's output /l/check-1313.log\n"),
         ("spent", "REPAIR r1 (batch check-1313, integrate: a spent fix-up's findings): your tree stands at staging's tip, which holds develop - fix it on top, green; your hand-in is ONE commit there. Read first: the tier review's findings in /l/check-1313.log: rust/gate/crates/task test\n"),
-        // 477 T79: the hand-ins' red a red merge of main left behind, its code on staging alone
+        // the hand-ins' red a red merge of main left behind, its code on staging alone
         ("hand-ins", "REPAIR r1 (batch check-1313, integrate: the hand-ins' red behind a red merge of main): your tree stands at staging's tip, which holds the hand-ins - fix it on top, green; your hand-in is ONE commit there. Read first: the gate's output /l/check-1313.log\n"),
     ] {
         let (dir, root) = world("brief-develop-red");
@@ -195,7 +192,7 @@ fn a_develop_red_s_repair_stands_at_staging_with_no_merge_of_main_onto_develop()
             "l7r-lane/repairs.jsonl",
             &format!("{{\"utc\":\"2026-12-06T01:30:13Z\",\"repair\":\"r1\",\"feature\":\"\",\"tasks\":[],\"kind\":\"integrate\",\"ejected\":[],\"batch\":\"check-1313\",\"why\":\"{why}\",\"units\":[\"rust/gate/crates/task test\"],\"attempt\":\"/l/check-1313.log\"}}\n"),
         );
-        // a door that refuses: no handout asks one (494 T83; on 2026-12-06 the merge of main onto develop's tip refused r266's own)
+        // a door that refuses: no handout asks one
         let door = dir.join("doors");
         write_executable(&door, "#!/bin/sh\ncase \"$2\" in\nesac\nexit 2\n");
         let e = Env {

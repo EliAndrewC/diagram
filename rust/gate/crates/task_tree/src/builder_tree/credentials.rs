@@ -1,10 +1,7 @@
-// THE CLONE'S GITHUB CREDENTIAL FILE, COPIED INTO EACH TREE THE POOL MAKES (feature 464 T60). The container's credential helper
-// (`credential.https://github.com.helper`, set in `~/.claude/settings.json`'s environment) reads
-// `$(git rev-parse --absolute-git-dir)/github-credentials`, which in a linked worktree is `<common>/worktrees/<name>`, never the
-// clone's own `.git`. A plain `git push` from a pool tree - the backup push of `staging` and `develop` (461 T145), started in the tree
-// that swapped them - found no file there and failed `could not read Username` (every backup push of 2026-11-29 until the files were
-// copied by hand). So a tree made by the pool - a builder's cold tree, the correctness tier's, the lane's made again - gets the
-// clone's file, mode 600, where it has none; a clone with none gets none. The file's text is never read into a message or a log.
+// The clone's GitHub credential file, copied into each tree the pool makes. The container's credential helper reads it from the git
+// directory of the tree a command runs in, which in a linked worktree is `<common>/worktrees/<name>`, never the clone's own `.git`.
+// Without the copy a plain `git push` from a pool tree finds no file there and fails with `could not read Username`. A tree that has a
+// file of its own keeps it, and a clone with none gives none. The file's text never goes into a message or a log.
 
 use std::io::Write as _;
 use std::os::unix::fs::OpenOptionsExt as _;

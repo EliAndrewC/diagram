@@ -1,6 +1,6 @@
-// 470 T163: `scripts/statusline-segment` never needs a build newer than the one present - a good build from before 470 T162
-// refuses `--cached` (exit 2, its usage), and the script then runs the plain `lane segment`; a build that answers `--cached` is
-// shown alone, the plain verb never run.
+// `scripts/statusline-segment` never needs a build newer than the one present. A good build that does not know `--cached` refuses
+// it (exit 2, its usage), and the script then runs the plain `lane segment`; a build that answers `--cached` is shown alone, and
+// the plain verb is never run.
 
 use std::path::Path;
 

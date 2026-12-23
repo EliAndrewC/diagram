@@ -3,9 +3,6 @@
 The correctness tier: a snapshot of `staging` checked, and `develop` moved to it. Read `snapshot.rs`'s head comment first, and for a red
 `snapshot/red.rs`'s. The status line calls this stage promotion.
 
-What each crate builds on is in `rust/gate/CLAUDE.md`. How a module works, and why, is its head comment: a new module gets one row here, of one
-line, and its account goes there.
-
 | crate | look here when | builds on |
 |---|---|---|
 | `lane_tier` | `develop` does not move, or a change was ejected at promotion | `Cargo.toml` |

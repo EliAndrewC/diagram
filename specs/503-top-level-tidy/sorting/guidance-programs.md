@@ -9,8 +9,8 @@ The lines are in three files, each covering its sources from first line to last:
 - [`guidance-programs/usage.md`](guidance-programs/usage.md): `usage.md` and its two parts
 - [`guidance-programs/migration-plan.md`](guidance-programs/migration-plan.md): `migration-plan.md` and its two parts
 
-They hold 250 lines: 134 reference, 75 decision, 41 dead. Corrected by T35 on the findings of
-[`readings/guidance-b-1.md`](../readings/guidance-b-1.md). The ranges were set against each source file by a script, and every one of the
+They hold 252 lines: 134 reference, 77 decision, 41 dead. Corrected by T35 on the findings of
+[`readings/guidance-b-1.md`](../readings/guidance-b-1.md), and by T36 on those of [`readings/guidance-2.md`](../readings/guidance-2.md). The ranges were set against each source file by a script, and every one of the
 fifteen files is covered with no gap.
 
 ## How to read a line
@@ -38,7 +38,7 @@ Every name but T28's is proposed. "Maps" is the mark T28 defines; without it a d
 | H | `DRAWN_AS_THE_RECORD_SUPPORTS`, maps. A drawing follows the narrowest reading the sources support unless the GM says otherwise. Which form a building has where the record gives one is T30's `BUILDINGS_TAKE_RECORDED_FORM`; no form known only from modern times is T32's `PREMODERN_FORMS_ONLY` | yes: draw what looks fuller, or copy the old exhibits | the map claims a past the sources do not give | `building-review`'s question "Realistic unless the GM says otherwise", and the claims check on the code |
 | I | `BUILDING_TYPE_DECLARED_ONCE`, maps. What a type of building requires is stated in `types.json` alone; the tables are written from it | yes: a table by hand beside the check's own list | the page and the check require different things | `make building-programs CHECK=1`, in `make quick`; `program_complete` reads the same file |
 | J | `NEW_MAP_AGREED_THEN_SHOWN`, maps. A new map is talked through and its idea chosen by the GM before it is drawn, and its picture is looked at by its author before he is told it is ready | yes: draw first and ask after | hours go into a layout he did not want, or he is the first to see a missing label | checklist questions; `buildings/part-9.md`, lines 25 and 48, ask both of a building sheet |
-| K | `DEFECT_GETS_A_TEST`, tooling. A defect found on a map is owed a test; only what needs judgment goes to a reviewer. Where the test and the rule live is T29's `MAP_RULE_KEPT_BY_ITS_PLACER`, and that a check is shown to fire is T29's `CHECK_PROVEN_TO_FIRE` | yes: fix the map and go on | the same defect comes back on the next map | a checklist question at a fix's hand-in; the builder rules ask it of a bug's fix |
+| K | `DEFECT_GETS_A_TEST`, tooling. A defect found on a map is owed a test; only what needs judgment goes to a reviewer. Where the test and the rule live is T29's `MAP_RULE_KEPT_BY_ITS_PLACER`, and that a check is shown to fire is T29's `CHECK_PROVEN_TO_FIRE`. That a defect is fixed where it is found, with its test, is `DEFECTS_FIXED_WHERE_FOUND.fixed_here`; K's alone is that the test stays, and that only what needs judgment goes to a reviewer | yes: fix the map and go on | the same defect comes back on the next map | a checklist question at a fix's hand-in; the builder rules ask it of a bug's fix |
 | L | `PLACE_COMPUTED_FROM_WHAT_IT_FOLLOWS`, maps. A place that follows from another thing is computed from it as the map is drawn. What is measured is T29's `GAPS_MEASURED_FROM_FOOTPRINTS`; one predicate for placer and check is its `MAP_RULE_KEPT_BY_ITS_PLACER` | yes: pin the coordinate | a place goes false when its neighbor moves | a checklist question on a new placement rule |
 
 - **Shared with the other sortings.** D with `docs/guidance/engine/pool.md`, L with `docs/guidance/engine/placement/` (both T29's);

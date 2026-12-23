@@ -1,4 +1,4 @@
-// The freeze on a page while its checks run, the reversal test and what a cascade counts (from `hm_checks.py`, split from `rounds.rs` at the file-scale bar).
+// The freeze on a page while its checks run, the test for a text put back, and what a cascade of checks is counted by.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -41,7 +41,7 @@ fn proposed(state: &Value, subject: &str, old: &str, new: &str) -> bool {
         })
 }
 
-// Why an Edit to `path` is refused now (FR-003(b)), or "".
+// Why an Edit to `path` is refused now, or "".
 #[must_use]
 #[expect(
     clippy::similar_names,
@@ -61,8 +61,6 @@ pub fn edit_refusal(state: &Value, path: &str, old: &str, new: &str, now: f64) -
         } else {
             String::new()
         };
-        // Feature 375 FR-003b, here and in the returned-edits refusal below; both citations left the messages at 451 T170
-        // (message-check: a feature number is the code's).
         return format!(
             "{s} is frozen while its checks run ({}) - edit it once every check of the round has returned{tail}",
             names.into_iter().collect::<Vec<_>>().join(", ")
@@ -82,8 +80,8 @@ pub fn edit_refusal(state: &Value, path: &str, old: &str, new: &str, now: f64) -
 // Why `make apply-edits FROM=<reply>` is refused now, or "".
 #[must_use]
 pub fn apply_refusal(state: &Value, command: &str, now: f64) -> String {
-    // a call `l7r_base::make::invoked` reads, never a mention (467 T03: 37 commands of the transcripts to 2026-12-01 - a heredoc, a task
-    // title, a perl substitution - were read as one); its `FROM=` read past the heredocs, whose words are no call's
+    // Only a call that `l7r_base::make::invoked` reads is judged, never a mention in a heredoc, a task title or a substitution. `FROM=`
+    // is read with the heredocs taken out too, since their words belong to no call.
     if !l7r_base::make::invoked(command)
         .iter()
         .any(|t| t == "apply-edits")
@@ -166,8 +164,8 @@ pub fn oscillation(versions: &[Vec<String>]) -> String {
     String::new()
 }
 
-// The cascade's window: the clone's `origin/main` merge base and its commit time (`hm_checks.window_start`); HEAD and 0 where there
-// is no such base.
+// The cascade's window: the merge base of the clone's HEAD and `origin/main`, and its commit time; HEAD and 0 where there is no such
+// base.
 #[must_use]
 pub fn window(root: &Path) -> (String, f64) {
     let base = git_stdout(root, &["merge-base", "HEAD", "origin/main"]);
@@ -201,7 +199,7 @@ thread_local! {
     static COUNTED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-// How many times this thread has counted changed lines ([`changed_lines`], its work-tree diff), for the tests (451 T492).
+// How many times this thread has counted changed lines ([`changed_lines`], its work-tree diff), for the tests.
 #[cfg(test)]
 pub(crate) fn counted() -> usize {
     COUNTED.with(std::cell::Cell::get)
@@ -209,17 +207,16 @@ pub(crate) fn counted() -> usize {
 
 // The tree's last count of changed lines, in its own git directory: `{"base": <merge base>, "lines": <count>}`.
 const LINES_KEPT: &str = "cascade-lines.json";
-// PROCESS: NONE - how far past the dispatches a kept count must stand to be used unasked: a tree's lines fall below twice the
-// dispatches only by undoing work, so nearer than this it is counted again
+// PROCESS: NONE - how many times the dispatches a kept count must reach to be used without counting again. A tree's changed lines fall
+// below that only by undoing work, so a count nearer than this is taken again.
 const KEPT_OVER: u64 = 2;
-// PROCESS: NONE - how long a check waits for another's count: past the instant a process being started holds a copy of the lock, never
-// for a count itself
+// PROCESS: NONE - how long a check waits for another's count: long enough to outlast a process that holds a copy of the lock for the
+// instant it starts, never long enough for a count itself.
 const COUNT_WAIT_S: f64 = 0.05;
 
-// [`changed_lines`] for a cascade of `dispatches`, the tree's kept count where one of the same base settles it; None where another
-// call is counting this tree now, whose answer serves both. WHY (502 T40): `origin/main` moves once a promotion, so a tree on develop
-// stood 2,900 files and 145,000 lines past it on 2026-12-22, and the diff took 1.2 to 1.8 s warm and 4.6 to 22 s cold (`git diff
-// --numstat`, ten runs over four trees), at every record-check dispatch.
+// [`changed_lines`] for a cascade of `dispatches`: the tree's kept count where one of the same base settles it, and None where another
+// call is counting this tree now, whose answer serves both. The count is kept because a tree on `develop` can stand thousands of files
+// past `origin/main`, where the diff takes seconds, and a record check's dispatch asks for it.
 #[must_use]
 pub fn changed_lines_for(root: &Path, base: &str, dispatches: u64) -> Option<u64> {
     let file = l7r_base::layout::own_git_dir(root).join(LINES_KEPT);
@@ -235,14 +232,14 @@ pub fn changed_lines_for(root: &Path, base: &str, dispatches: u64) -> Option<u64
     Some(lines)
 }
 
-// Hand-written lines the clone's delta changed against `base`, the window's; the cascade ratio's base (FR-010).
+// Hand-written lines the clone's delta changed against `base`, the window's: what the cascade's dispatches are measured against.
 #[must_use]
 pub fn changed_lines(root: &Path, base: &str) -> u64 {
     #[cfg(test)]
     COUNTED.with(|n| n.set(n.get() + 1));
     let mut total = 0;
-    // no refresh written back: a work-tree diff takes the clone's index lock where an entry is stale, and a commit there dies on
-    // it; the count is the same, since a file whose content is unchanged adds 0 lines either way (451 T446)
+    // No index refresh is written back: a work-tree diff takes the clone's index lock where an entry is stale, and a commit running there
+    // would die on it. The count is the same, since a file whose content is unchanged adds 0 lines either way.
     let diff = [
         "-c",
         "diff.autoRefreshIndex=false",
@@ -261,13 +258,14 @@ pub fn changed_lines(root: &Path, base: &str) -> u64 {
     total
 }
 
-// The `Close` answer: how many dispatches `close` closed and how many remain running.
+// What [`close_dispatches`] answers: how many dispatches it closed and how many remain running.
 pub struct Closed {
     pub closed: usize,
     pub still_running: usize,
 }
 
-// `make check-closed`: close the checks on `subject` that went silent, or the one a session stopped itself. The state is saved by the caller.
+// `make check-closed`: closes the checks on `subject` still running past [`STALE_S`], or the one named by `agent` that a session stopped
+// itself. The caller saves the state.
 pub fn close_dispatches(
     state: &mut Value,
     subject: &str,

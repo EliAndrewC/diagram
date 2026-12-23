@@ -50,7 +50,7 @@ fn a_real_package_a_data_directory_a_fresh_clone_and_other_trees_are_left_alone(
 
 #[test]
 fn a_clones_directory_is_scanned_as_any_other() {
-    // the old layout's `.clones/` is gone (476 T28): only the develop branch layout's `.worktrees/` is another tree's copy
+    // only `.worktrees/` holds other trees' copies; a directory named `.clones` is one like any other
     let dir = scratch("clones");
     cache(&dir, "l7r/.clones/x");
     assert_eq!(stale_dirs(&dir), [dir.join("l7r/.clones/x")]);

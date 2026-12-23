@@ -1,0 +1,73 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/guidance/engine/pool.md",
+      "citation": "<!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.generator_first -->"
+    },
+    {
+      "file": "docs/guidance/engine/pool.md",
+      "citation": "<!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.inherited_on_conversion -->"
+    },
+    {
+      "file": "docs/guidance/engine/pool.md",
+      "citation": "<!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.lag_recorded -->"
+    },
+    {
+      "file": "docs/guidance/engine/pool.md",
+      "citation": "<!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.live_map_not_excused -->"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
+      "citation": "<!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.lag_asked -->"
+    }
+  ],
+  "named_by": [
+    "docs/guidance/engine/pool.md",
+    "docs/process/approach-checklist.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/NEW_RULE_LANDS_IN_GENERATOR/CLAUDE.md",
+      "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/NEW_RULE_LANDS_IN_GENERATOR/history.md",
+      "name": "docs/guidance/engine/pool.md"
+    },
+    {
+      "file": "docs/process/NEW_RULE_LANDS_IN_GENERATOR/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-08-13.md"
+    },
+    {
+      "file": "docs/process/NEW_RULE_LANDS_IN_GENERATOR/history.md",
+      "name": "503 T43"
+    },
+    {
+      "file": "docs/process/NEW_RULE_LANDS_IN_GENERATOR/ident.json",
+      "name": "docs/process/approach-checklist.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/guidance/engine/pool.md",
+      "rule": "NEW_RULE_LANDS_IN_GENERATOR.generator_first"
+    },
+    {
+      "file": "docs/guidance/engine/pool.md",
+      "rule": "NEW_RULE_LANDS_IN_GENERATOR.inherited_on_conversion"
+    },
+    {
+      "file": "docs/guidance/engine/pool.md",
+      "rule": "NEW_RULE_LANDS_IN_GENERATOR.lag_recorded"
+    },
+    {
+      "file": "docs/guidance/engine/pool.md",
+      "rule": "NEW_RULE_LANDS_IN_GENERATOR.live_map_not_excused"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
+      "rule": "NEW_RULE_LANDS_IN_GENERATOR.lag_asked"
+    }
+  ]
+}

@@ -22,10 +22,17 @@
   bound is in `named_expedite`. The GM's words are in `specs/503-top-level-tidy/rulings-2026-11-28/part-2.md`.
 - **Reopens**: the GM asking for it again.
 
+## A landing that holds up everything (2026-11-29)
+
+- **Weighed**: another round of the lane for a change that everything else was waiting on, against `main` moved to it by hand.
+- **Taken**: the direct route, `gate_owed_after`, for that landing alone. The GM ruled it: `specs/503-top-level-tidy/rulings-2026-11-29.md`: a test left failing would be caught
+  by a later run. `docs/records/measurements/2026-11-30/461-t243-like-restated/results.md` records the move.
+- **Reopens**: a failure so let through that no later run caught.
+
 ## Two rulings kept in a folder, or a decision (2026-12-22, 503 T42)
 
 - **Weighed**: the escape standing in the code with its bound told only in the rulings, against a decision it cites.
 - **Taken**: a decision (503 request.md, 2026-12-22). The rulings' bound is kept as it was given and not widened.
-- **Reopens**: 503 T43, which brings the ruling of 2026-11-29 on a landing that blocks everything.
+- **Reopens**: the process review ruling on what may land before its full gate.
 - **Measurements**: the commits that name the escape
   - `2026-12-22T22-18-38Z`: one, the commit that added it; a push's own use is not kept in git

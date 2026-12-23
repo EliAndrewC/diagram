@@ -142,7 +142,7 @@ top_up-improvement.md
 # D2), so a missing one is recreated by the next claim rather than restored from git.
 .tooling/feature-numbers.jsonl
 
-# feature 130: the GitHub credential a push reads (see development-secrets.ini.example)
+# feature 130: the GitHub credential a push reads (docs/process/container.md says how to write it)
 development-secrets.ini
 # the prefix reservation ledger (feature 265 FR-010): host state shared by every clone, never committed
 .tooling/prefixes.jsonl

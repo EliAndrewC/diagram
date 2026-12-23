@@ -1,7 +1,6 @@
-// 470 T164: `make builder-next` named the ranking's first pick without asking the handout's refusal, so where `make builder-tree`
-// refused it - here the builder count - a lower pick it would serve, the task building its own feature's open tooling fix (477
-// T643), went unnamed. It walks the ranking as the pool-idle Stop does (470 T160) and names the first pick the handout serves,
-// briefed with the `SCHED_OK` the brief's departure test asks, each piece passed said with its refusal.
+// `make builder-next` walks the ranking as the pool-idle Stop does and names the first pick the handout serves. Where `make
+// builder-tree` refuses the ranking's first, here for the builder count, that is a lower one: the task building its own feature's open
+// tooling fix. It is briefed with the `SCHED_OK` the brief's departure test asks, each piece passed said with its refusal.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -61,7 +60,7 @@ fn at_the_count_builder_next_names_the_tooling_fix_s_task_below_the_first() {
         said.contains("  passed over, ranked above the pick - make builder-tree refuses it now: 9001 T01 (builder-tree refuses every tree: 0 builders' trees are held, at or past the builder count of 0)\n"),
         "{said}"
     );
-    // every pick refused (9002's line builds no fix): the ranking's first, as before
+    // every pick refused (9002's line builds no fix): the ranking's first
     file("- [ ] T02 open\n");
     let said = next(0);
     assert!(
@@ -71,10 +70,9 @@ fn at_the_count_builder_next_names_the_tooling_fix_s_task_below_the_first() {
     assert!(!said.contains("SCHED_OK"), "{said}");
 }
 
-// RED FIRST (477 T134): while `make builder-tree` stands refused for the clone's own commits (`l7r_lane::clone_refused`, 477
-// T133) every take is refused, a repair's too, until `staging` or `origin/main` moves; `make builder-next` and `make
-// builder-done`'s next dispatch still named the ranking's first as the pick. They now name no pick and say the refusal and its
-// route in its place; once `staging` moves the pick is named again.
+// While `make builder-tree` stands refused for the clone's own commits (`l7r_lane::clone_refused`) every take is refused, a repair's
+// too, until `staging` or `origin/main` moves. `make builder-next` and `make builder-done`'s next dispatch then name no pick and say
+// the refusal and its route in its place; once `staging` moves the pick is named again.
 // Asserts POOL_TREES_KEPT_BUSY.next_named.
 // Asserts POOL_TREES_KEPT_BUSY.no_handout_passes.
 #[test]

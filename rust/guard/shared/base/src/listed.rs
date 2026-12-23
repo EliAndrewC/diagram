@@ -1,25 +1,21 @@
-// A LIST IN A GUARD MESSAGE IS HELD AT A FEW ITEMS (feature 451 T170; the GM 2026-11-23, on hook output length: "could we accomplish
-// the same thing with no loss of fidelity and fewer tokens?"). A message that grows with a list reached a session at many times its
-// budget - static-runs' refusal at 7,909 characters over 25 crates, review-round's stale-term refusal at 10,345 over 25 candidates,
-// blocked-fetch's attempts notice at 6,077 over one URL's earlier attempts (measured 2026-11-23 over the coordinator's transcript and
-// its subagents', `/tmp/t170/census/var.py`) - so each such list shows its first few items and "and N more:" with the
-// command that prints them all, its fix commands and escapes in full. Where no command lists them, [`kept`]
-// writes them all to a file under the clone's git directory and names the `cat` that prints it. Each message is held at its worst
-// case, many items, by `suite_tools/messages/worst.rs`.
+// A list in a guard message is held at a few items. A message that grows with a list reaches a session at many times its budget,
+// so each such list shows its first few items and "and N more:" with the command that prints them all; its fix commands and
+// escapes stay in full. Where no command lists them, [`kept`] writes them all to a file under the clone's git directory and names
+// the `cat` that prints it. Each message is tested at its worst case, many items, by
+// `rust/guard/src/suite_tools/messages/worst.rs`.
 
 use std::path::Path;
 
 use crate::sha256;
 
-// The items a capped list shows before its `and N more`: a GUESS (451 T170, the brief's "a few items") - three of the longest
-// measured, review-round's candidates at about 385 characters and a prerequisite's at 511 (2026-11-23), put those refusals past
-// their budget; a knob, moved by a measurement of what a session does with the rest.
+// The items a capped list shows before its `and N more`. A GUESS: three of the longest items measured, 400 to 500 characters
+// each, put a refusal past its budget; what a session does with the rest would settle it.
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
 pub const SHOWN: usize = 2;
 
-// `items`' first `shown`, one a line, then `<indent>and N more:` and `rest` in backticks when there are more; the items carry their own indent and
-// are never cut, since an item may end in its own fix command. Every item where the whole list is no longer than that: a cap that
-// does not shorten only hides items (451 T170: three short prerequisites said as two and a `cat` of a kept file).
+// `items`' first `shown`, one a line, then `<indent>and N more:` and `rest` in backticks where there are more. The items carry
+// their own indent and are never cut, since an item may end in its own fix command. Where the short form would be no shorter than
+// the whole list, every item is given: a cap that does not shorten only hides items.
 #[must_use]
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
 pub fn capped_n(items: &[String], shown: usize, indent: &str, rest: &str) -> String {

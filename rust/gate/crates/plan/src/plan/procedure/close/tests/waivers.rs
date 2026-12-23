@@ -1,9 +1,8 @@
-// What a round arbiter's ruling waives of a close-out, and which ruling stands as its format verdict (split from `tests.rs` at the
-// 1,000-line bar, 500 T62).
+// What a round arbiter's ruling waives of a close-out, and which ruling stands as its format verdict.
 
 use super::*;
 
-// 485 T31: a waiver names its task as a whole word - `1375 T06` names no `375 T06`, `ruled 375 T06.` names it.
+// A waiver names its task as a whole word: `1375 T06` names no `375 T06`, `ruled 375 T06.` names it.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_waiver_names_its_task_as_a_whole_word() {
@@ -20,9 +19,8 @@ fn a_waiver_names_its_task_as_a_whole_word() {
     assert_eq!(granted, "rust/d.rs");
 }
 
-// 485 T120 (485 T66's close-out refused twice on ask:t66-procedure-close, an accept writing the task `T66's` and `F=485
-// T=T66`): a waiver reads its task bare (`T06`), as `375 T06` or as `F=375 T=T06`, a whole word each; a task named under another
-// feature's number, or a longer id, is none of them.
+// A waiver reads its task bare (`T06`), as `375 T06` or as `F=375 T=T06`, a whole word each, since arbiters write all three. A task
+// named under another feature's number, or a longer id, is none of them.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_waiver_reads_its_task_bare_or_under_its_feature() {
@@ -54,9 +52,8 @@ fn a_waiver_reads_its_task_bare_or_under_its_feature() {
     }
 }
 
-// 485 T126 (485 T68's ask:485-T68-scope waived nothing, its paths written under `/diagram/.worktrees/coordinator/`): a waiver
-// names a path tree-relative or absolute under any tree of the repository - its main checkout, or a tree in its trees directory -
-// and never under another directory, a second tree level or a path that only ends with it.
+// A waiver names a path relative to the tree or absolute under any tree of the repository - its main checkout, or a tree in its
+// trees directory - and never under another directory, a second tree level or a path that only ends with it.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_waiver_names_a_path_under_any_tree_of_the_repository() {
@@ -106,9 +103,8 @@ fn a_waiver_names_a_path_under_any_tree_of_the_repository() {
     assert!(both, "{what}");
 }
 
-// 485 T79 (485 T57's close-out, process-drift DRIFTED): a ruling given as FORMAT stands only as the ruling recorded on the
-// ident's format trigger - an ask whose id says `format` and which names the ident, in its id or its `asked` - never a reply
-// recorded on another ask or ident, or recorded nowhere.
+// A ruling given as FORMAT stands only as the ruling recorded on the ident's format trigger - an ask whose id says `format` and
+// which names the ident, in its id or its `asked` - never a reply recorded on another ask or ident, or recorded nowhere.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_ruling_stands_as_the_format_verdict_only_on_the_idents_format_trigger() {

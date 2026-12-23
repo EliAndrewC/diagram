@@ -1,13 +1,11 @@
-// A SMALL FILING THAT COULD RIDE ON AN OPEN TASK (477 T25; the GM 2026-12-06: fold small fixes that share a crate or file group into
-// one task, up to a brief's three jobs). A filing kept, [`told`] lists the open tasks of its own feature whose box line or queue entry
-// names a path the filing names - its title's paths ([`named_in`], the scheduling policy's reading of a box line: a path under a
-// crate's `src/` or `tests/` widened to the crate, a module path or a `.rs` name to the crates holding it) and `FILES=`
-// (`TASK_FILES`, any path as written) - by the queue's overlap rule ([`overlap`], whole path components), with the way to fold it
-// there. A filing that names no open task's files is said as before.
+// A SMALL FILING THAT COULD RIDE ON AN OPEN TASK. Small fixes that share a crate or a group of files are folded into one task, up to a
+// brief's three jobs, since each task costs a builder of its own. So a filing that is kept is told of the open tasks of its feature that
+// name a path it names. Its paths are its title's ([`named_in`], as the scheduling policy reads a box line, a path in a crate widened to
+// the crate) and those of `FILES=` (`TASK_FILES`); an open task's are its box line's or its queue entry's; and two meet by the queue's
+// overlap rule ([`overlap`]).
 //
-// TOLD, NEVER REFUSED (the task line): when to require or default to folding is the process reviewer's question
-// (`port-talk-gm-goal.md`, 2026-12-06), so the filing stands and the hint follows it. The way named is `FOLD_INTO=T<n>` ([`into`],
-// 477 T26: the finding as a note under the open task's box, no box of its own), this filing's box withdrawn by `make task-withdraw`.
+// It is told and never refused: when a filing must be folded is not settled, so this one stands, and the hint names the way to withdraw
+// it and fold it with `FOLD_INTO=T<n>` ([`into`]).
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -19,12 +17,12 @@ use l7r_queue::builder_queue::{overlap, parse, Entry};
 use crate::tick::Env;
 use crate::Reply;
 
-// The most open tasks one hint names (a GUESS, a knob): past a brief's three jobs a fourth fold is already too many, and a line
+// The most open tasks one hint names (a GUESS, a knob). More than a brief's three jobs is already too many to fold together, and a line
 // naming a common crate would otherwise list a feature's whole backlog.
 const MOST: usize = 5;
 
-// The paths a filing names: its title's, read as a box line is, and `FILES=`'s words, each as the same reading takes it or, naming
-// nothing that reading knows (`Makefile`), as written.
+// The paths a filing names: those [`named_in`] reads in its title and in each word of `FILES=`. A word in which it finds none
+// (`Makefile`) is taken as written.
 fn filed_paths(title: &str, files: &str, crates: &Crates) -> Vec<String> {
     let mut out = named_in(title, crates);
     for word in files.split([' ', ',']).filter(|w| !w.is_empty()) {
@@ -43,7 +41,6 @@ fn filed_paths(title: &str, files: &str, crates: &Crates) -> Vec<String> {
     out
 }
 
-// `paths` as an entry, so [`overlap`] reads them.
 fn as_entry(paths: Vec<String>) -> Entry {
     Entry {
         files: paths,
@@ -71,7 +68,7 @@ fn sharing(
     mine: &Entry,
     crates: &Crates,
 ) -> Vec<(String, &'static str, String)> {
-    // the whole open tasks, a rolled-over part's too (477 T330)
+    // every open task, those of a rolled-over part too
     let tasks = l7r_records::features::tasks::open_text(d).unwrap_or_default();
     let queue = std::fs::read_to_string(d.join(QUEUE_FILE))
         .ok()
@@ -96,8 +93,7 @@ fn sharing(
         .collect()
 }
 
-// `said` with the hint (the module's doc) after it, for the filing `tid` of `title` into the feature at `d` of the tree `root`; a
-// filing not kept, or naming no open task's files, as it was.
+// `said` with the hint after it, for the filing `tid` of `title`; unchanged for a filing not kept or one naming no open task's files.
 pub(super) fn told(
     root: &Path,
     d: &Path,

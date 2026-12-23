@@ -1,26 +1,22 @@
-// THE RANKING KEPT ACROSS STOPS (477 T335): the pool-idle Stop's ranking ([`super::ranked_in`], 1.5-3.9 s of the coordinator's
-// Stop on 2026-12-09 at load 23-30, 477 T323's report) is written beside a PRINT of every input it reads, and the next Stop whose
-// print reads the same serves it again instead of ranking afresh. WHY: the GM's bar is each hook event under a fraction of a
-// second, and the ranking was the largest share left; 72 of 222 consecutive pairs of the coordinator's Stops on 2026-12-09 (12:00Z
-// on) saw no write to the pool's log, the lane's log or any ref between them.
+// THE RANKING KEPT ACROSS STOPS: the pool-idle Stop's ranking ([`super::ranked_in`]) is written beside a PRINT of every input it
+// reads, and the next Stop whose print reads the same serves it again instead of ranking afresh. A ranking takes seconds on a
+// busy machine, a Stop should cost a fraction of one, and between many pairs of Stops nothing the ranking reads has changed.
 //
-// THE PRINT ([`Print`]) is the inventory of what the ranking reads, taken from an `LD_PRELOAD` trace of the coordinator's real
-// Stop (2026-12-09 22:45Z, every open, stat, directory read and process start between the ranking's start and end) and the
+// THE PRINT ([`Print`]) is the inventory of what the ranking reads, taken from a trace of a real Stop's file reads and from the
 // reading modules' file names: every entry of the clone's `specs/` to the depth of a feature's `plan/` parts; every directory of
-// its `rust/` and each `Cargo.toml` (the crate walk, `held::Crates`); `docs/settings/`, the reviewer notes and the `Makefile`; the
-// pool's, the lane's, the holds', the passes' and the starts' files in the git common directory; every ref with its value and the
-// tree it is checked out in (each `git` read of the ranking is at a ref or a commit); whether the lane's two runners hold their
-// locks, and the lane's supervisor its own (486 T23); the passes lapsed now ([`crate::sched_pass::lapsed`], the ranking's one reading of the clock); the binary itself; and
-// the earliest time a hold the ranking read lapses by the clock ([`lapses_at`], 499 T73), past which the print is stale. A
-// file is printed by its size, its change and modify times and its inode; a directory's times move when an entry is made, removed
-// or renamed in it, so a check stats the paths the print holds and walks nothing.
+// its `rust/` and each `Cargo.toml` (the crate walk, `held::Crates`); `docs/settings/`, the reviewer notes and the `Makefile`;
+// the pool's, the lane's, the holds', the passes' and the starts' files in the git common directory; every ref with its value and
+// the tree it is checked out in (each `git` read of the ranking is at a ref or a commit); whether the lane's two runners hold
+// their locks, and the lane's supervisor its own; the passes lapsed now ([`crate::sched_pass::lapsed`]); the binary itself; and
+// the earliest time a hold the ranking read lapses by the clock ([`lapses_at`]), past which the print is stale. A file is printed
+// by its size, its change and modify times and its inode; a directory's times move when an entry is made, removed or renamed in
+// it, so a check stats the paths the print holds and walks nothing.
 //
-// WHAT IS NEVER KEPT: a ranking that read a feature's event log for a landing's day ([`unkept`]: the log grows at every tool call,
-// and the wait reads the clock), and a print whose file was written in the last [`RACY_SECS`] (a write in the same tick as the
-// print could leave its times unchanged). Its readers and writers: the pool-idle Stop's walk, the lane runner's run-list dry check
-// and the status line's queued count with no run list standing (499 T85, [`super::queued`]), each ranking preferring no feature.
-// GUARD_EDIT_OK: feature 499 T85 - the status line's queued count a reader of the kept ranking
-// GUARD_EDIT_OK: 477 T335 - a new operation: the pool-idle Stop's ranking kept across Stops while no input it reads changes
+// WHAT IS NEVER KEPT: a ranking that read a feature's event log for a landing's day ([`unkept`]: the log grows at every tool
+// call, and the wait reads the clock), and a print whose file was written in the last [`RACY_SECS`] (a write in the same tick as
+// the print could leave its times unchanged). Its readers and writers: the pool-idle Stop's walk, the lane runner's run-list dry
+// check, its notice of a listed task whose brief is refused for its size, and the status line's queued count with no run list
+// standing ([`super::queued`]), each ranking preferring no feature.
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -32,22 +28,21 @@ use super::Ranking;
 // The kept ranking under the git common directory: its print's line, then the ranking's.
 pub const FILE: &str = "l7r-cache/pool-idle-ranking.json";
 
-// How recently a printed file may have been written for the print to be kept, in seconds (477 T335): a write in the same
-// timestamp tick as the print (the kernel's coarse clock, a few milliseconds) could leave a file's times and size as printed, so a
-// print whose newest file is younger than this is used for its own Stop alone. A GUESS knob: well past any tick, and short beside
-// the 10 s to minutes between the coordinator's Stops.
+// How recently a printed file may have been written for the print to be kept, in seconds: a write in the same timestamp tick as
+// the print (the kernel's coarse clock, a few milliseconds) could leave a file's times and size as printed, so a print whose
+// newest file is younger than this is used for its own Stop alone. A GUESS, a knob: well past any tick, and short beside the 10
+// seconds to minutes between the coordinator's Stops.
 // PROCESS: GUESS
 pub const RACY_SECS: u64 = 2;
 
-// The common directory's files the ranking reads (the trace's, and the readers' names).
-// GUARD_EDIT_OK: feature 486 T22 - arbiter-fix-landing.json no longer read (a fix's pending row is read at staging and develop,
-// which the print's refs hold)
+// The common directory's files the ranking reads. A fix's pending row is in none of them: it is read at staging and develop,
+// which the print's refs hold.
 pub const COMMON: [&str; 14] = [
     "builder-pool.json",
     "builder-pool.log",
     "pool-clone-refused.json",
     "pool-hold.json",
-    "pool-priority.json", // GUARD_EDIT_OK: feature 501 T62 - a priority set or ended ranks afresh
+    "pool-priority.json", // a priority set or ended ranks afresh
     "sched-pass.json",
     "set-downs.jsonl",
     "task-starts.jsonl",
@@ -56,7 +51,7 @@ pub const COMMON: [&str; 14] = [
     "l7r-lane/hold.json",
     "l7r-lane/findings.jsonl",
     "logs/refs/remotes/origin/main",
-    "worktrees", // a paperwork tree made or dropped (`closing`, 500 T62)
+    "worktrees", // a paperwork tree made or dropped (`closing`)
 ];
 
 // The clone's directories read whole, one level down.
@@ -79,9 +74,8 @@ pub fn unkept() {
     UNKEPT.set(true);
 }
 
-// GUARD_EDIT_OK: feature 499 T73 - a hold that lapses by the clock ends the kept ranking then
-// Said by a reader of a hold that lapses at `t` (epoch seconds) by the clock alone (499 T73, `super::early`): the ranking under way
-// is kept no later than the earliest such time.
+// Said by a reader of a hold that lapses at `t` (epoch seconds) by the clock alone (`super::early`): the ranking under way is
+// kept no later than the earliest such time.
 pub fn lapses_at(t: u64) {
     LAPSES.set(Some(LAPSES.get().map_or(t, |l| l.min(t))));
 }
@@ -166,8 +160,8 @@ fn refs(common: &Path) -> Option<String> {
     Some(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
-// Whether the lane's runner and the correctness tier's runner hold their locks, and (486 T23) the lane's supervisor its own: a
-// runner it restarts is read as one living (`l7r_lane::lane_wake::runner_or_restart`).
+// Whether the lane's runner and the correctness tier's runner hold their locks, and the lane's supervisor its own: a runner it
+// restarts is read as one living (`l7r_lane::lane_wake::runner_or_restart`).
 fn locks(common: &Path) -> [bool; 3] {
     use l7r_lane::lane_wake::{lock_held, CHECK_LOCK, RUNNER_LOCK, SUPERVISE_LOCK};
     [
@@ -195,8 +189,7 @@ pub struct Print {
     refs: Option<String>,
     locks: [bool; 3],
     lapsed: Vec<String>,
-    // GUARD_EDIT_OK: feature 499 T73 - a ranking holding a task off till a time kept only till then
-    // When a hold the ranking read lapses by the clock alone ([`lapses_at`], 499 T73: a task held off as too early), epoch seconds.
+    // When a hold the ranking read lapses by the clock alone ([`lapses_at`]: a task held off as too early), epoch seconds.
     #[serde(default)]
     lapses: Option<u64>,
     paths: Vec<(PathBuf, Option<Stat>)>,
@@ -207,7 +200,7 @@ impl Print {
     #[must_use]
     pub fn take(clone: &Path, common: &Path, now: u64) -> Self {
         let mut paths = Vec::new();
-        // each folder features stand in, the lookup's list (498 T05), so a feature's files are walked as deep in either layout
+        // each folder features stand in, the lookup's list, so a feature's files are walked as deep in either layout
         for home in l7r_records::features::spec_dir::folders() {
             walk(&clone.join(home), 3, &|_, _| true, &mut paths);
         }
@@ -234,7 +227,7 @@ impl Print {
         }
     }
 
-    // Whether every input still reads as printed for `clone` at `now`: the paths stated again (none walked), the cheapest first.
+    // Whether every input still reads as printed for `clone` at `now`: the paths stated again (none walked), the git call last.
     #[must_use]
     pub fn still(&self, clone: &Path, common: &Path, now: u64) -> bool {
         self.clone == clone
@@ -273,7 +266,7 @@ fn read(file: &Path, clone: &Path, common: &Path, now: u64) -> Option<Ranking> {
 // `ranking` kept at `file` with its `print`, through a scratch file and a rename (a Stop reading it never meets a torn file); a
 // write that fails keeps nothing, and the next Stop ranks afresh.
 fn write(file: &Path, print: &Print, ranking: &Ranking) {
-    // GUARD_EDIT_OK: 477 T329 fix-up r441 - the two serializations one chain with the writes, no early return no input reaches
+    // the two serializations stand in one chain with the writes, so no early return is left that no input reaches
     let text = serde_json::to_string(print)
         .and_then(|head| Ok(format!("{head}\n{}\n", serde_json::to_string(ranking)?)));
     let scratch = file.with_extension(format!("{}.tmp", std::process::id()));
@@ -287,8 +280,8 @@ fn write(file: &Path, print: &Print, ranking: &Ranking) {
         .and_then(|()| std::fs::rename(&scratch, file));
 }
 
-// THE POOL-IDLE STOP'S RANKING (477 T335): [`super::ranked_in`] of `clone` over `logs`, preferring no feature - the one kept at
-// the last Stop where every input still reads as its print does, else ranked afresh and kept with the print taken before it.
+// THE POOL-IDLE STOP'S RANKING: [`super::ranked_in`] of `clone` over `logs`, preferring no feature - the one last kept where
+// every input still reads as its print does, else ranked afresh and kept with the print taken before it.
 #[must_use]
 pub fn ranked(clone: &Path, logs: &l7r_lane::lane_wake::Reading) -> Ranking {
     ranked_by(clone, || super::ranked_in(clone, "", logs))

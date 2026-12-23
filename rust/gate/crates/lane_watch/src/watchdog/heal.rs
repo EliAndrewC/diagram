@@ -1,27 +1,17 @@
-// A HELD TREE THE WATCHDOG MENDS ITSELF (477 T547): a builder tree [`super::orphan`] finds held with no live builder is read
-// against the lane's log for the run-list builder the runner started in it (`crate::dispatch::run`'s `run-dispatch` move naming
-// its task and tree) and that builder's end (`run-ended`, at or after the hold's `since`):
+// What the watchdog does with a held tree that has no live builder ([`super::orphan`]). Many such trees need no one: their
+// builder has ended and left nothing behind, or has already told the session what it owes, and a wake would cost the session a
+// turn to find that out. So the lane's log is read for the run-list builder that the runner started in the tree (a `run-dispatch`
+// move) and for its end since the hold began (`run-ended`):
 //
-// - ENDED, ITS REPORT WRITTEN, THE TREE CLEAN ([`Heal::Release`]): nothing stands in the tree to keep - the watchdog frees it as
-//   `make builder-tree-release` does, one `release` line of its log, and goes on watching, waking no one;
-// - ENDED OWING, THE TREE CARRYING WORK ([`Heal::Said`]): the end's `owed` line named the tree and woke the session already, and
-//   477 T522's resume briefs it again there; no second wake;
-// - anything else ([`Heal::Wake`]): the orphan finding as before, its line naming the command.
+// - Freed, waking no one ([`Heal::Release`]), where that builder ended with its report written and the tree is clean ([`clean`]),
+//   so that no builder's work is ever released.
+// - Left alone ([`Heal::Said`]) where its end owed the session something. That end's own `owed` line has named the tree and woken
+//   the session, and the runner may brief the task into the tree again by itself.
+// - Said as an orphan ([`Heal::Wake`]) in every other case.
 //
-// WHY: on 2026-12-14/15 the watchdog woke the session 44 times, 13 of them naming 17 orphan holds, each wake a read and a restart;
-// 9 of those holds had a run-list builder ended in them since the hold, every end owing and its `owed` line naming the tree 25 s
-// to 14 minutes before the orphan line said it again (`l7r-lane/watchdog.jsonl` against the lane log's `run-*` moves, 2026-12-15).
-// The GM's ask (477 T547): the watchdog releases such a tree itself, stays running, and wakes the session only for what no
-// automation can do. LABEL: the rule's three cases are a decision (unmeasured beyond the count above); a clean tree is one `git
-// status --porcelain` lists nothing in, untracked files included, so no builder's work is ever released by it.
-//
-// A REPAIR'S TREE (477 T582): a run-list repair's dispatch names its task `<holder> (repair <id>)` (`runner_name`), so its end is
-// read under the hold's holder too ([`ended_in`]); and a tree whose hold was briefed for a repair now CLOSED - a `done` or `moot`
-// line of the pool's log answering it ([`repair_closed`]) - is freed clean whatever its builder's end, as `make repair-moot`
-// frees it at the close ([`free_closed`]). WHY: b2 stayed held by `main r521` from 2026-12-14T18:32:51Z to 2026-12-15T16:18:45Z,
-// over 21 hours, clean with no process, after `make repair-moot` closed r521 at 20:31:24Z: no close released it, and the mend
-// read its builder's `run-dispatch` (`main r521 (repair r521)`) as no end of the holder `main r521`; meanwhile 477 T579, the
-// arbiter fix blocking every 477 tick, waited for a tree under a builder cap of 2.
+// A tree held for a repair is also freed where the repair has been closed ([`repair_closed`]) and the tree is clean, however its
+// builder ended. `make repair-moot` frees it as it closes the repair ([`free_closed`]), and the watchdog frees one that was
+// missed: a tree left held keeps waiting work out of the pool.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -32,7 +22,7 @@ use serde_json::Value;
 use crate::dispatch::builder::FIELD;
 use crate::dispatch::run::{DISPATCHED, ENDED};
 
-// The watchdog's log event of a tree it freed.
+// The event of the watchdog's log for a tree it freed.
 pub const EVENT: &str = "release";
 
 // What the watchdog does with an orphaned tree.
@@ -40,21 +30,21 @@ pub const EVENT: &str = "release";
 pub enum Heal {
     // Free it, no wake.
     Release,
-    // Its builder's end said it; no wake.
+    // Its builder's end has said it; no wake.
     Said,
     // The orphan finding.
     Wake,
 }
 
-// The run-list builder's end in `t` at or after its hold's `since`, from the lane's log `lines`: its dispatch's time, its report
-// path and whether the end owed the session; the last such where there are several.
+// The end of the run-list builder in `t` at or after its hold's `since`, from the lane's log `lines`: its dispatch's time, its
+// report's path and whether the end owed the session. The last one where there are several.
 #[must_use]
 pub fn ended_in(lines: &[Value], t: &Tree) -> Option<(f64, String, bool)> {
     let since = l7r_base::iso::parse(&t.since)?;
     let (holder, tree) = (t.holder(), t.tree.display().to_string());
     let is = |l: &Value, m: &str| l["event"] == crate::moves::MOVE && l["move"] == m;
     let at = |l: &Value| l["utc"].as_str().and_then(l7r_base::iso::parse);
-    // a repair's dispatch names `<holder> (repair <id>)` (477 T582)
+    // a repair's dispatch names its task `<holder> (repair <id>)`
     let named = |d: &Value| {
         d["task"].as_str().is_some_and(|x| {
             x == holder
@@ -80,8 +70,8 @@ pub fn ended_in(lines: &[Value], t: &Tree) -> Option<(f64, String, bool)> {
         .next_back()
 }
 
-// The repair the hold `t` was briefed for, from the pool's log `pool` (477 T582): the last `brief` line of its tree and holder at
-// or after its `since` that names a `repair`; none for a task's hold or a `since` that does not parse.
+// The repair that the hold `t` was briefed for, from the pool's log `pool`: the one named by the last `brief` line of its tree
+// and holder at or after its `since`. None for a task's hold or a `since` that does not parse.
 #[must_use]
 pub fn repair_of(pool: &[Value], t: &Tree) -> Option<String> {
     let since = l7r_base::iso::parse(&t.since)?;
@@ -99,8 +89,8 @@ pub fn repair_of(pool: &[Value], t: &Tree) -> Option<String> {
         .next_back()
 }
 
-// Whether the hold `t` was briefed for a repair the pool's log `pool` reads closed (477 T582): a `done` or `moot` line answering
-// it (`repair_of`), as the queue reads an entry answered.
+// Whether the pool's log `pool` shows the repair that the hold `t` was briefed for as closed: a `done` or `moot` line answers it
+// (`repair_of`), which is how the queue reads it too.
 #[must_use]
 pub fn repair_closed(pool: &[Value], t: &Tree) -> bool {
     repair_of(pool, t).is_some_and(|r| {
@@ -111,9 +101,8 @@ pub fn repair_closed(pool: &[Value], t: &Tree) -> bool {
     })
 }
 
-// [`Heal`] of the orphaned tree `t` by the lane's log `lines` and the pool's log `pool`: `clean` whether a tree carries no work,
-// `written` a file's last write (none where it stands not). A clean tree whose repair is closed is freed whatever its end
-// (477 T582).
+// What to do with the orphaned tree `t`, by the lane's log `lines` and the pool's log `pool`. `clean` says whether a tree carries
+// no work, and `written` gives a file's last write, none where there is no such file.
 #[must_use]
 pub fn heal(
     (lines, pool): (&[Value], &[Value]),
@@ -134,10 +123,10 @@ pub fn heal(
     }
 }
 
-// THE CLOSE FREES ITS TREE (477 T582): after `make repair-moot` closed `repair` (its reply `closed`, exit 0), each pool tree under
-// `common` whose hold was briefed for it ([`repair_of`]) and `clean` is freed by `release` (`make builder-tree-release`'s own
-// call, which refuses a tree whose builder reads as at work), what each said added to the reply; a tree carrying work is named,
-// kept. A refused close frees nothing.
+// Frees the tree of a repair that `make repair-moot` has just closed, `closed` being that command's reply. Each pool tree under
+// `common` whose hold was briefed for `repair` ([`repair_of`]) and that is `clean` is freed by `release`, which refuses a tree
+// whose builder seems to be at work. What each release said is added to the reply. A tree that carries work is kept and named,
+// and a refused close frees nothing.
 #[must_use]
 pub fn free_closed(
     common: &Path,
@@ -170,8 +159,8 @@ pub fn free_closed(
     closed
 }
 
-// Whether the tree at `tree` carries no work: `git status --porcelain` lists nothing, untracked files included, or all it holds is a
-// fix-up's stopped merge into `staging`, which its release puts back (497 T48); a tree git cannot read carries work.
+// Whether the tree at `tree` carries no work: `git status --porcelain` lists nothing, untracked files included, or all it holds
+// is a fix-up's stopped merge into `staging`, which its release puts back. A tree git cannot read counts as carrying work.
 #[must_use]
 pub fn clean(tree: &Path) -> bool {
     if l7r_gate_task_tree::builder_tree::stopped_merge::stands(tree) {

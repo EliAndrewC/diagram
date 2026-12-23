@@ -31,7 +31,7 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
 <!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.start_not_held -->
 - A spec is reviewed against the GM's own words by `spec-fidelity` before implementation
   (`scripts/gates/review-gate.sh` refuses the push otherwise). **Building may begin before the PLAN review returns** (the GM
-  2026-11-25, pre-approving the talk's item 6, `docs/gm-rulings.md`, "A bundle of small tasks pays the fixed cost once (2026-11-25)"): once the spec is FAITHFUL, a new feature's first task may
+  2026-11-25, pre-approving the talk's item 6, `specs/503-top-level-tidy/rulings-2026-11-25.md`, "A bundle of small tasks pays the fixed cost once (2026-11-25)"): once the spec is FAITHFUL, a new feature's first task may
   be BUILT while its plan review runs, the builder adjusting the code to the verdict when it comes; the spec review still comes
   before implementation, and what the plan review gates is the TICK and the landing, and neither moves. Why: of 301 task-level plan reviews since 2026-11-19, 224 (74%) were CLEAR on the first
   round, and of the 69 blocked tasks read 5 (about 7%) reversed built work
@@ -97,7 +97,7 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
   `check-wave`, amendment 7), `make agent-sync` writes a shared source
   into its agents' files, and `make subagent-cache` measures what each type writes fresh. The review agents are pre-authorized through
   `scripts/container/append-system-prompt.md`; if one is skipped, check `type claude` first.
-- **A decision is recorded where it is made** (feature 451 T320; the GM 2026-11-26, `docs/gm-rulings.md`, "A decision is recorded where it is made (2026-11-26)" -
+- **A decision is recorded where it is made** (feature 451 T320; the GM 2026-11-26, `specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`, "A decision is recorded where it is made (2026-11-26)" -
   that day three declined options had a saved measurement and no entry until he asked). Whichever way a decision went - adopted,
   declined, or left for more data - its entry goes in `docs/process/process-decisions.md` (the question, the GM's words if he decided it,
   the measurement with its date and command, the alternatives weighed, its falsifier) or `docs/process/audits/<slug>.md` (`kind: adopted`

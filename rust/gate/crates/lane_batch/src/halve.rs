@@ -1,41 +1,38 @@
-// THE HALVING (feature 461 T24, plan D6 steps 3 and 5, its table; US4, FR-004): which set a red batch runs next where the gate's
-// record cannot place its red, and what each result means. Pure, over the changes' indices in hand-in order; `run.rs` carries,
-// gates and pushes each set as any attempt, and ejects what this names.
+// The halving: which set a red batch runs next where the gate's record cannot place its red, and what each result means. It works
+// on the changes' indices in hand-in order and runs nothing itself; the batch's run (`run/sets.rs`) carries, gates and pushes each
+// set as any attempt, and ejects what this names.
 //
-// THE RULES, each labeled:
-// - The changes in hand-in order; the FIRST HALF is the first `len / 2` of a set (D6's table: `[A B C]` runs `[A]`, then `[B]`) and
-//   runs as a batch of its own. A green half is pushed at once (it was gated exactly as it lands, Zuul's rule). D6, literal.
-// - A red half is halved again; its second half waits on the first's run. Where the first is green, the second is red WITHOUT a run
-//   of its own (its parent was red on the main the first now lands on) and is halved in turn; where the first is red, the second is
-//   untested and runs. D6's table, literal.
-// - A change left alone in a set known red by inference is ejected without a run (`why` `inferred`) once every other change has
-//   landed or been ejected: D6's "the one left after every other change landed green", the table's `[D E F]` run before C is
-//   ejected. Where two bad changes leave two such singles (the plan is silent), each is ejected `inferred`, in hand-in order, at
-//   the end: the easier route.
-// - A change whose own one-change run is red is ejected at once (`why` `red`: that red is its alone), and so is a one-change set
-//   whose first red run was its own (a one-change batch).
-// - THE REST RUNS AS ONE: untested sets that stand next to each other at the front run together (after a `red` ejection, the
-//   ejected change's untested sibling and the untested other half). D6 step 2's "it is ejected and the rest runs again"; without it
-//   n = 4 with A bad took 4 runs and n = 6 with B bad took 5, past US4's ceil(log2 n) + 1 (counted by
-//   `tests::every_single_bad_change_of_n_1_to_8_is_found_within_the_bound`).
-// - NO RETRY OF A FLAKE: a red set is run again [`LANE_RETRY`] times before it is read red (D6 step 5).
-//   The one red run again is the runner's, before a halving hears of it: a gate red only in hook suites that pass alone (461 T125,
-//   `run/flaky.rs`).
-// - THE RIDERS (461 T78, D6 step 2's "the halving runs over those candidates only, the others riding with the first half"): a
-//   halving NARROWED to the candidates a red unit names ([`Halving::narrowed`]) halves over them alone; the batch's other changes
-//   ride with every set it runs, in hand-in order, until a run is green, which lands them. They are presumed innocent of the red
-//   (no unit named them), so a set's red is read as its candidates' alone: a lone candidate run red beside riders is ejected `red`
-//   though the run was not its own, and a rider is never ejected nor pinned by the halving (`crate::tripwire`'s doc). A rider that
-//   was red after all costs the candidates of its runs their ejection, and once the halving is done it runs again with the rest,
-//   read afresh: the cost accepted, as the one-candidate path's own trust in the record.
+// The rules:
 //
-// Each `Ran`, `Inferred` and `Sibling` carries the run the knowledge rests on (`n`): an `inferred` ejection's repair names that
-// attempt's file, so the tripwire's ask (`crate::tripwire::files`) gets the attempt its red rests on.
+// - The first half of a set is its first `len / 2` changes (`[A B C]` runs `[A]`, then `[B]`), and it runs as a batch of its own. A
+//   green half is pushed at once, since it was gated exactly as it lands.
+// - A red half is halved again, its second half waiting on the first's run. Where the first is green, the second is red without a
+//   run of its own, because its parent was red on the main the first now lands on, and it is halved in turn. Where the first is
+//   red, the second is untested, and runs.
+// - A change left alone in a set known red by inference is ejected without a run (`why` `inferred`), once every other change has
+//   landed or been ejected. Where two bad changes leave two such, each is ejected so, in hand-in order, at the end: the
+//   algorithmically easier route.
+// - A change whose own one-change run is red is ejected at once (`why` `red`), since that red is its alone. So is a one-change set
+//   whose first red run was its own, a batch of one change.
+// - Untested sets that stand next to each other at the front run together, as the ejected change's untested sibling and the
+//   untested other half do after a `red` ejection. Run apart, they would take more runs than the ceil(log2 n) + 1 allowed for
+//   finding a single bad change among n (`tests::every_single_bad_change_of_n_1_to_8_is_found_within_the_bound`).
+// - A flake is not retried: a red set is run again [`LANE_RETRY`] times before it is read red, which is none. The one red that is
+//   run again is the runner's, before a halving hears of it: a gate red only in hook suites that pass alone (`run/flaky.rs`).
+// - A halving narrowed to the candidates that a red unit names ([`Halving::narrowed`]) halves over them alone. The batch's other
+//   changes, the riders, ride with every set it runs, in hand-in order, until a run is green, which lands them. No unit named them,
+//   so a set's red is read as its candidates' alone: a lone candidate that runs red beside riders is ejected `red`, though the run
+//   was not its own, and the halving never ejects or pins a rider (`crate::tripwire`). A rider that was at fault after all costs
+//   the candidates of its runs their ejection. That is accepted, as the record is trusted where it names one candidate; the rider
+//   runs again with the rest once the halving is done, and is read afresh.
+//
+// Each `Ran`, `Inferred` and `Sibling` carries the run the knowledge rests on (`n`), so that an `inferred` ejection's repair names
+// that attempt's file, and the tripwire's ask (`crate::tripwire::files`) gets the attempt its red rests on.
 
 use std::collections::VecDeque;
 
-// How often a red set is run again before it is read red: none (GUESS knob, D6 step 5; Gas Town's `retry_flaky_tests` priced: a
-// flake costs one halving step, a retry a whole run on every true red).
+// GUESS knob: how often a red set is run again before it is read red. None, since a flake costs one halving step, where a retry
+// would cost a whole run on every true red.
 pub const LANE_RETRY: usize = 0;
 
 // What is known of a set.
@@ -78,13 +75,13 @@ pub enum Next {
     Done,
 }
 
-// A halving in progress (the module's doc).
+// A halving in progress.
 #[derive(Debug, Clone)]
 pub struct Halving {
     sets: VecDeque<(Vec<usize>, Known)>,
     // The singles known red by inference, ejected at the end.
     left: VecDeque<(usize, usize)>,
-    // The changes riding with each set run until one is green (the module's doc).
+    // The changes riding with each set run until one is green (the opening comment).
     riders: Vec<usize>,
     retry: usize,
     tries: usize,
@@ -97,7 +94,7 @@ impl Halving {
         Self::narrowed(changes, Vec::new(), n, retry)
     }
 
-    // The halving of the `candidates` a red unit named, the batch's `riders` riding with each set run until one is green (461 T78).
+    // The halving of the `candidates` that a red unit named, the batch's `riders` riding with each set run until one is green.
     #[must_use]
     pub fn narrowed(candidates: Vec<usize>, riders: Vec<usize>, n: usize, retry: usize) -> Self {
         Self {
@@ -164,7 +161,7 @@ impl Halving {
             self.sets.push_front((set, Known::Ran(n)));
         }
         let at = usize::from(!green);
-        // the set beside a finished run is its sibling or none (every bad subset of n = 1 to 6 driven, 2026-11-28): one test of both
+        // only a set that waited on the finished run as its sibling learns from it; any other beside it stays as it was
         if let Some((_, Known::Sibling(m))) = self.sets.get(at) {
             let m = *m;
             self.sets[at].1 = if green {
@@ -175,10 +172,11 @@ impl Halving {
         }
     }
 
-    // The [`Next::Run`] set dropped with no run: every change of it landed before it ran (461 T79: its tasks ticked on `origin/main`
-    // mid-halving, or its commits held there), so nothing is known of it, and a sibling waiting on it is untested on the main it now
-    // lands on and runs - never inferred red from a run that never was. Unrecorded, the set was answered again forever. The riders of
-    // a narrowed halving (461 T78) rode with that set, so they landed with it and ride with no later one - as after a green run.
+    // Drops the [`Next::Run`] set with no run, every change of it having landed before it ran: its tasks were ticked on
+    // `origin/main` mid-halving, or its commits were held there. Nothing is known of the set, so a sibling waiting on it is
+    // untested on the main it now lands on, and runs; it is never inferred red from a run that never was. Left unrecorded, the set
+    // would be answered again forever. The riders of a narrowed halving were in that set, so they landed with it and ride with no
+    // later one, as after a green run.
     pub fn landed(&mut self) {
         self.tries = 0;
         self.riders.clear();

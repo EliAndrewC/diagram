@@ -1,24 +1,20 @@
-// THE RUNNER'S MALLOC ARENAS BOUNDED (477 T732; T730's record, docs/records/measurements/2026-12-17/477-t730-runner-memory/):
-// the lane runner held 847 MB resident, 721 MB of it eleven glibc per-thread arena heaps of 64 MB each - every poll the step and
-// the run list's sweep (`lane_dispatch/src/dispatch/run.rs`'s `beside`) each parse whole logs, each thread in an arena of its own, and an arena's
-// freed memory stays resident at its high-water mark. The same reads on one thread (`make lane`) peak at 218 MB. So the runner
-// caps its arenas at [`ARENA_MAX`] before its sweep's thread ([`cap`], `lane_dispatch/src/dispatch/run.rs`'s `with_beside`), and gives freed
-// memory back to the system after each step (`lane_batch/src/run.rs`'s `step`) and each sweep ([`trim`]).
-//
-// A WAITING TOOL GIVES ITS MEMORY BACK (502 T26; moved here from `lane_base` for it). On 2026-12-22 `l7r-rust test --dependents`
-// held 318 MB while it waited on cargo, 13 of them live, and `l7r-gate-land land` 296 MB, next to nothing live: with 8 builders the
-// container stood at its cap and single link steps waited minutes on the disk. So [`settle`] is called before a long wait: a program
-// the checks or the landing run (`rustc/src/rustc/run.rs`'s `run_seen`, `land_run/src/lib.rs`'s `command`), each look of the waits for
-// a lock, a slot, a compiler token or a claims round, and the embedder's answer. Every other child's start ([`crate::spawn::spawn`])
-// calls [`settle_often`]. Either trims only where a trim has something to give back.
-// GUARD_EDIT_OK: feature 502 T26 - adding an operation, the waiting tools' freed memory given back
+// How a long-running tool keeps its memory small, by two means.
+// - The lane's runner reads whole logs on several threads. glibc gives each thread an arena of its own, and an arena's freed
+//   memory stays resident at its high-water mark, so uncapped the runner stood at several times what the same reads take on one
+//   thread. It caps its arenas at [`ARENA_MAX`] before its sweeps' threads start ([`cap`], `with_beside_as` in
+//   `rust/gate/crates/lane_dispatch/src/dispatch/run.rs`), and gives freed memory back after each batch step and each sweep
+//   ([`trim`]).
+// - A tool that waits gives its freed memory back first, or a tool idle for minutes holds hundreds of megabytes that the
+//   compilers beside it need. [`settle`] is called before a long wait: on a program that the checks, the landing or the
+//   correctness tier runs, at each look for a lock or a compiler token, and on the embedder's answer. The start of any other
+//   child ([`crate::spawn::spawn`]) calls [`settle_often`]. Both trim only where there is something to give back.
 
 use std::cell::Cell;
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 use std::time::Instant;
 
-// The arenas the runner's threads share: the main arena and one more, so the step and the sweep each keep a lock of their own
-// (GUESS knob: T730 measured 1 and 2 alike on one thread, 215 and 218 MB; 2 kept for the two busy threads).
+// The arenas the runner's threads share: the main arena and one more, so that the batch step and a sweep need not wait on one
+// lock. A GUESS: on one thread, one arena and two were measured to take the same memory.
 // PROCESS: NONE
 pub const ARENA_MAX: i32 = 2;
 
@@ -26,13 +22,13 @@ pub const ARENA_MAX: i32 = 2;
 // PROCESS: NONE
 const M_ARENA_MAX: i32 = -8;
 
-// Resident memory below which a wait is let be, unasked what of it is freed (GUESS knob: the tools that wait at under this are many
-// and short, a guard's hook among them; the ones 502 T26 measured held 70 to 330 MB).
+// Resident memory below which a wait gives nothing back and does not ask what is free. A GUESS: the tools that wait with less
+// than this are many and short, a guard's hook among them, and the ones worth trimming held 70 MB or more.
 // PROCESS: NONE
 const FLOOR: usize = 32 << 20;
 
-// Freed memory still resident, past what the last trim could not give back, that a trim is worth (GUESS knob: well above the
-// kernel's own error in a process's resident count, a few MB on 22 cores).
+// The freed memory, past what the last trim could not give back, that makes a trim worth its cost. A GUESS: well above the
+// kernel's own error in a process's resident count, which is a few MB on 22 cores.
 // PROCESS: NONE
 const SLACK: usize = 16 << 20;
 
@@ -111,9 +107,9 @@ std::thread_local! {
     static NEXT: Cell<Option<Instant>> = const { Cell::new(None) };
 }
 
-// [`settle`] at a start that may be one of hundreds in a loop: a look that found nothing to trim is not made again on this thread for
-// ten times as long as it took. WHY: a look walks malloc's free lists, 17 ms where 60,000 live blocks stood scattered through 400 MB
-// freed (measured 2026-12-22), so a loop of git calls spends at most a tenth of its time on it.
+// [`settle`] for a start that may be one of hundreds in a loop: after a look that found nothing to trim, this thread looks no
+// more for ten times as long as the look took. A look walks malloc's free lists, 17 ms on a heap of 400 MB freed in small pieces,
+// so a loop of git calls spends at most about a tenth of its time on it.
 pub fn settle_often() {
     let began = Instant::now();
     if NEXT.get().is_some_and(|next| began < next) {

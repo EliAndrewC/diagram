@@ -1,6 +1,5 @@
-// 468 T151: the hand-in reads its own delta for the two defects the lane's fix-ups carried that no check of theirs could see - an
-// item inserted between another item's doc comment and that item (f176, f183), and a scratch file at the repository's root (f211)
-// or under a root scratch directory (477 T457).
+// The hand-in reads its own delta for two defects no other check sees: an item inserted between another item's doc comment and that
+// item, and a scratch file at the repository's root or under a root scratch directory.
 
 use super::super::delta;
 use super::world;
@@ -9,8 +8,7 @@ const TIER: &str = "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tes
 
 #[test]
 fn an_item_inserted_under_another_s_doc_comment_is_refused() {
-    // RED FIRST (f176, lane-124's fix-up ee42b338c8, again as f183 in lane-125's 48c4a2da2d): `env_of` and its test put between
-    // `within`'s doc line and `within`, so the line documents `env_of` and `within` has none - the old hand-in committed it
+    // `env_of` and its test put between `within`'s doc line and `within`, so the line documents `env_of` and `within` has none
     let w = world("delta-doc", "T01");
     w.change(" M", TIER, "x\n");
     w.says.borrow_mut().diff = format!("+++ b/{TIER}\n@@ -3,2 +3,10 @@ use x;\n // Whether `done` holds within five seconds, asked every 20 ms.\n+// The runner's environment naming `program` and `sh`, nothing else.\n+fn env_of(program: String) -> String {{\n+    program\n+}}\n+\n+#[test]\n+fn the_environment_names_nothing_else() {{}}\n+\n fn within(done: impl Fn() -> bool) -> bool {{\n");
@@ -48,8 +46,7 @@ fn strays(paths: &[(&str, &str)]) -> Vec<String> {
 
 #[test]
 fn a_scratch_file_at_the_repository_s_root_is_refused() {
-    // RED FIRST (f211, lane-160's fix-up f216bf13f9 committed another task's empty `468-t147-done.log` at the root; 1e8 history
-    // holds `.git-468-t133-done.log` and `l7r-guard-permits.jsonl` there too) - the old hand-in committed each
+    // the first three are names of scratch files once committed at the root; the last has a builder's `<feature>-t<n>-` prefix
     for stray in [
         "468-t147-done.log",
         ".git-468-t133-done.log",
@@ -65,8 +62,7 @@ fn a_scratch_file_at_the_repository_s_root_is_refused() {
 
 #[test]
 fn a_new_file_under_a_root_scratch_directory_is_refused() {
-    // RED FIRST (477 T457: 483 T54's hand-in 2fd9ab81de committed its builder's empty `scratchpad/483-t54-done.log`, a log
-    // redirected by a relative path into the tree) - the old hand-in committed each, its check reading root files alone
+    // a log redirected by a relative path into the tree lands here, where a check of root files alone would not see it
     for stray in [
         "scratchpad/483-t54-done.log",
         "scratch/notes.txt",
@@ -74,7 +70,7 @@ fn a_new_file_under_a_root_scratch_directory_is_refused() {
     ] {
         assert_eq!(strays(&[(" M", "scripts/a.py"), ("??", stray)]), [stray]);
     }
-    // a tracked scratch file's removal (this task's own cleanup of 483 T54's log) and a `tmp/` below the root are work
+    // a tracked scratch file's removal and a `tmp/` below the root are work
     let gone = (" D", "scratchpad/483-t54-done.log");
     assert!(strays(&[gone, ("??", "rust/x/tmp/tests.rs")]).is_empty());
 }

@@ -1,4 +1,4 @@
-// The done commits' tests (497 T92 r672).
+// The done commits' tests.
 
 mod build_on;
 mod listing;

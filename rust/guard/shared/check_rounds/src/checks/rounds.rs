@@ -1,4 +1,5 @@
-// A record check's round on a page or pop-up (feature 375 FR-003(b)(c), FR-010; from `hm_checks.py`): a dispatch recorded and counted, launched and returned, and an edit while its checks run refused.
+// A record check's round on a page or pop-up: its dispatch recorded and counted, its launch and its return; and an edit of the page while
+// its checks run, refused.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -29,20 +30,20 @@ pub const PAGE_CHECKS: [&str; 10] = [
     "modal-research",
     "modal-depiction",
 ];
-// Rounds a check may have on one subject before the round arbiter rules (FR-010), whatever feature is active: the count follows
-// its unit (451 T227, record-format on 0097 dispatched four times across features on 2026-11-24 with no tripwire).
+// Rounds a check may have on one subject before the round arbiter rules. The count follows its unit whatever feature is active, or the
+// rounds of one unit spread over several features would never reach it.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
 pub const ROUND_CAP: u64 = 2;
-// A check silent this long is reported stale and may be closed by hand.
+// A check still running this long after its dispatch is reported stale and may be closed by hand.
 const STALE_S: f64 = 90.0 * 60.0;
 // A dispatch recorded at `PreToolUse` and never launched stops counting after this.
 const PENDING_S: f64 = 120.0;
-// A `check-wave` unit's dispatch waits longer for its agent: a long wave queues behind the workflow's cap (a design number to move).
+// A `check-wave` unit's dispatch waits longer for its agent, since a long wave queues behind the workflow's cap on agents at once. A
+// guess.
 const WAVE_PENDING_S: f64 = 30.0 * 60.0;
-// How long after its dispatch a `check-wave` row still waits for an agent to pair (`pair_wave`): pending, or returned with no reply.
-// A GUESS knob (451 T505): the 30-minute queue above plus the longest wave agent's run, 585 s of 362 measured 2026-11-27
-// (`check-passes.jsonl`'s wall cells), many times over. Unbounded, 14 rows returned empty 861 to 863 hours before had every
-// `SubagentStop` book and rewrite the whole 2.6 MB state, 92 to 95 ms of CPU a stop. A reply later than this is not paired: its
+// How long after its dispatch a `check-wave` row still waits for an agent to pair (`pair_wave`), pending or returned with no reply. A
+// guess: the queue above plus the longest wave agent's run, about 10 minutes, many times over. Without a bound, a row returned empty
+// would wait forever, and every agent's stop would read and rewrite the whole state for it. A reply later than this is not paired: its
 // round is not counted and its blocks are not booked as the row's edits, as for any agent no row names.
 // PROCESS: `AGENT_WAVE_THROUGH_WORKFLOW`
 const WAVE_WAIT_S: f64 = 6.0 * 3600.0;
@@ -52,7 +53,7 @@ const WAVE_WAIT_S: f64 = 6.0 * 3600.0;
 pub fn wave_waits(state: &str, reply: bool, t: f64, now: f64) -> bool {
     (state == "pending" || (state == "returned" && !reply)) && now - t < WAVE_WAIT_S
 }
-// The answers one `modal-research` dispatch is recorded as.
+// The checks that one `modal-research` dispatch answers.
 const RESEARCH_UNITS: [&str; 3] = ["modal-accuracy", "modal-references", "modal-gaps"];
 // How much of a dropped block's words a later block must carry to be that block back.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped
@@ -160,7 +161,6 @@ fn t_of(d: &Value) -> f64 {
     d.get("t").and_then(Value::as_f64).unwrap_or(0.0)
 }
 
-// `d.get(key)` as a float, `Value::as_f64` on a string reading as 0, for `float(d.get(key, 0))`.
 fn wave_of(d: &Value) -> bool {
     !falsy(d.get("wave"))
 }
@@ -197,7 +197,7 @@ fn has_subject(d: &Value, subject: &str) -> bool {
     subjects_of(d).iter().any(|s| s == subject)
 }
 
-// `dispatches` on `subject` still running or pending, and live.
+// The dispatches on `subject` that are running, or pending and still within their wait.
 #[must_use]
 pub fn running<'a>(state: &'a Value, subject: &str, now: f64) -> Vec<&'a Value> {
     dispatches(state)
@@ -232,8 +232,8 @@ pub fn wave_key(t: &str) -> String {
         .collect()
 }
 
-// A workflow agent's task text, whitespace collapsed: its first user messages, each after the harness's frame line (`l7r_base::harness`,
-// 495 T51).
+// A workflow agent's task text, whitespace collapsed: its first three user messages, each with the harness's frame line taken off
+// (`l7r_base::harness`).
 fn task_texts(transcript: &str) -> Vec<String> {
     let mut out = Vec::new();
     let Some(lines) = reply::read_lossy(Path::new(transcript)) else {
@@ -275,7 +275,8 @@ fn prefix_hash(t: &str, n: usize) -> String {
     sha256::hex(prefix.as_bytes()).chars().take(16).collect()
 }
 
-// A workflow agent no `PostToolUse` gave an id to: matched to the wave dispatch its task text begins with, and launched there.
+// Pairs a workflow agent that no `PostToolUse` gave an id to with the wave dispatch whose prompt opens its task text, and marks that
+// dispatch running.
 pub fn pair_wave(state: &mut Value, agent_id: &str, transcript: &str, now: f64) {
     if agent_id.is_empty() || dispatches(state).iter().any(|d| text(d, "aid") == agent_id) {
         return;
@@ -312,18 +313,17 @@ pub fn pair_wave(state: &mut Value, agent_id: &str, transcript: &str, now: f64) 
     };
     ds[&tid]["aid"] = json!(agent_id);
     ds[&tid]["state"] = json!("running");
-    // ITS READING MARKS, as a single dispatch's launch applies them (451 T488): no `PostToolUse` launches a wave's row, so its fresh
-    // round's edits reset, seen sentences and notes read were never written - 362 of the clone's 3,054 rows, 2026-11-27 - and its
-    // sentences and notes read as unread at the next round's count. Every row of its run, at the run's first return: a row's own
-    // return would reset its fresh round's edits after a sibling of the run had recorded its own there (the freeze reads them).
+    // No `PostToolUse` launches a wave's row, so its reading marks are applied here; without them the sentences and notes it read would
+    // count as unread at the next round. The marks of every row of the run are applied at the run's first return: applied at each row's
+    // own, a row's reset of its fresh round's edits would wipe the edits a sibling had recorded there, which the freeze reads.
     let run: Vec<String> = ds
         .iter()
         .filter(|(k, d)| same_run(k, &tid) && d.get("marks").is_some())
         .map(|(k, _)| k.clone())
         .collect();
-    // and where a check outside the run has since returned on a fresh subject, the reset keeps that check's blocks (read from its kept
-    // reply) and drops the earlier round's: the freeze refuses the session's applying of any block it no longer lists
-    // (`freeze::edit_refusal`)
+    // Where a check outside the run has returned on a fresh subject and is not yet answered, the reset keeps that check's blocks, read
+    // from its kept reply, and drops the earlier round's. The freeze refuses to apply any block it no longer lists
+    // (`freeze::edit_refusal`).
     for k in run {
         let mut d = state["dispatches"][&k]
             .as_object()
@@ -350,7 +350,7 @@ pub fn pair_wave(state: &mut Value, agent_id: &str, transcript: &str, now: f64) 
     }
 }
 
-// The EDIT blocks dispatches outside wave row `tid`'s run returned on `subject`, read from their kept replies, or None where none has
+// The EDIT blocks that dispatches outside wave row `tid`'s run returned on `subject`, read from their kept replies; None where none has
 // returned there unanswered.
 fn outside_edits(state: &Value, tid: &str, subject: &str) -> Option<Vec<Value>> {
     let theirs: Vec<&Value> = state
@@ -372,13 +372,13 @@ fn outside_edits(state: &Value, tid: &str, subject: &str) -> Option<Vec<Value>> 
     })
 }
 
-// Whether two wave rows were dispatched by one `check-wave` run: `wave:<run>:<tag>`, the run its Workflow call's id.
+// Whether two wave rows were dispatched by one `check-wave` run: a row is `wave:<run>:<tag>`, the run its Workflow call's id.
 fn same_run(a: &str, b: &str) -> bool {
     let run = |t: &str| t.match_indices(':').nth(1).map(|(i, _)| t[..i].to_owned());
     a == b || run(a).is_some_and(|r| run(b) == Some(r))
 }
 
-// A refused `check-wave` run's dispatches go: it launches nothing, so none of them may freeze a page.
+// Drops the dispatches of a refused `check-wave` run: it launches nothing, so none of them may freeze a page.
 pub fn drop_run(cwd: &str, prefix: &str) {
     let Some(path) = super::state_path(cwd).filter(|p| p.is_file()) else {
         return;
@@ -461,7 +461,7 @@ fn fresh_reading(state: &Value, unit: &str, notes: &BTreeSet<String>) -> bool {
         && read.is_some_and(|r| !r.iter().any(|x| x == "*") && r.iter().all(|x| !notes.contains(x)))
 }
 
-// A subject's visible sentences, whitespace-normalized (`hm_checks.sentences`).
+// A subject's visible sentences, whitespace collapsed.
 #[must_use]
 pub fn sentences(blocks: &[String]) -> Vec<String> {
     let mut out = Vec::new();
@@ -495,19 +495,17 @@ fn edit_sentences(state: &Value, unit: &str) -> Vec<String> {
     sentences(&edits)
 }
 
-// Whether sentence `s` carries an EDIT's words: one of its sentences inside `s`, or `s` inside one (an EDIT replaces a span inside a
-// sentence as often as whole sentences).
+// Whether sentence `s` carries an EDIT's words: one of the EDIT's sentences inside `s`, or `s` inside one, since an EDIT replaces a span
+// inside a sentence as often as whole sentences.
 fn from_edits(s: &str, edits: &[String]) -> bool {
     edits
         .iter()
         .any(|e| s.contains(e.as_str()) || e.contains(s))
 }
 
-// A first look, not a repeat round: every sentence this check has not read came from ANOTHER check's EDITs on the subject, and none
-// from its own (374 wave 120, the round arbiter on 0190: the depiction checks' text). Text the session wrote by hand between rounds -
-// its own fix of a finding that came with no EDIT - is the fix loop, so a repeat (451 T227: modal-form ran three rounds on
-// sheet/barracks on 2026-11-25, each read as a first look, so none was held; the first round's own EDIT, applied inside a longer
-// sentence, was not recognized as its own).
+// Whether this round is a first look and no repeat: every sentence the check has not read came from another check's EDITs on the subject,
+// and none from its own. Text the session wrote by hand between rounds, such as its own fix of a finding that came with no EDIT, is the
+// fix loop, so a round over it is a repeat and counts toward the cap.
 fn first_look(state: &Value, unit: &str, current: &[String]) -> bool {
     let seen: BTreeSet<String> = state
         .get("seen")
@@ -557,7 +555,7 @@ pub fn batch_root(manifest: &str) -> String {
     }
 }
 
-// What a dispatch needs beyond the state: the clone, and the escapes taken.
+// What a dispatch needs beyond the state: who asks which check on what bundle, the clone, and the escapes taken.
 pub struct Dispatch<'a> {
     pub tid: &'a str,
     pub check: &'a str,
@@ -571,7 +569,8 @@ pub struct Dispatch<'a> {
     pub who: arbiter::Who<'a>,
 }
 
-// One subject's verdicts before the dispatch counts: whether it is a sibling batch, and the words its check reads now.
+// Each subject as it stands before the dispatch counts: whether the dispatch goes with one of the same check already in the round
+// (another batch of its bundle, or a reading of other notes), and the sentences its check reads now.
 struct SubjectView {
     sibling: BTreeMap<String, bool>,
     current: BTreeMap<String, Vec<String>>,
@@ -616,7 +615,7 @@ fn repeat(
     !sibling && !fresh_reading(state, unit, notes) && !first_look(state, unit, cur)
 }
 
-// `hm_checks.dispatch`: record a check's dispatch, or say why it is refused.
+// Records a check's dispatch, or says why it is refused.
 pub fn dispatch(state: &mut Value, ask: &Dispatch) -> String {
     let subjects = if PAGE_CHECKS.contains(&ask.check) {
         subjects_of_manifest(ask.text)
@@ -646,7 +645,6 @@ pub fn dispatch(state: &mut Value, ask: &Dispatch) -> String {
                 .iter()
                 .any(|d| text(d, "state") == "running")
         {
-            // Feature 375 FR-003c; the citation left the message at 451 T170 (message-check: a feature number is the code's).
             return format!(
                 "`{}` is already in {s}'s round and that round has a check still running - all of a round's checks return, their edits go in in one pass, then the page is checked once",
                 ask.check
@@ -708,7 +706,7 @@ fn counted_and_marks(
     let mut fresh = Vec::new();
     let mut seen = Map::new();
     let mut read = Map::new();
-    // asked once a dispatch, not once a subject: the state's lock is held here (502 T40)
+    // Asked once a dispatch, not once a subject: it runs git while the state's lock is held.
     let batch = json!(batch_of(ask.root.filter(|_| !subjects.is_empty())));
     for s in subjects {
         if open_round(state, s, ask.now).is_empty() {
@@ -743,7 +741,8 @@ fn extend_unique(list: &mut Vec<Value>, keys: Option<&Value>) {
     }
 }
 
-// What a launched dispatch's reading marks: its fresh rounds' edits reset, its seen sentences, its notes read - once.
+// Applies a launched dispatch's reading marks, once: its fresh rounds' edits reset, the sentences it has now seen and the notes it has
+// read added.
 fn apply_marks(state: &mut Value, d: &mut Map<String, Value>) {
     let marks = d.shift_remove("marks").unwrap_or(Value::Null);
     for s in marks
@@ -773,7 +772,8 @@ fn apply_marks(state: &mut Value, d: &mut Map<String, Value>) {
     }
 }
 
-// A dispatch's launch. A foreground check has already returned by its `PostToolUse`, so its reply is taken here from the tool's response.
+// Records a dispatch's launch. A foreground check has already returned by its `PostToolUse`, so its reply is taken here from the tool's
+// response.
 pub fn launched(
     state: &mut Value,
     tid: &str,
@@ -799,8 +799,8 @@ pub fn launched(
     }
 }
 
-// Records where agent `agent_id`'s transcript is on each of its dispatches (`transcript`), so a later reader opens it and lists no
-// session folder for it (502 T83).
+// Records where agent `agent_id`'s transcript is on each of its dispatches (`transcript`), so that a later reader opens it without
+// listing the session folders for it.
 pub fn placed(state: &mut Value, agent_id: &str, transcript: &str) {
     if agent_id.is_empty() || transcript.is_empty() {
         return;
@@ -812,9 +812,9 @@ pub fn placed(state: &mut Value, agent_id: &str, transcript: &str) {
     }
 }
 
-// Adds the files `reply_text`'s EDIT blocks name to dispatch `d` (`edited`, empty where it has none), so `make apply-edits` reads the
-// rounds of its own files alone (502 T83). A dispatch whose reply was kept before the list was stays without one: its first reply's
-// files are unknown, and a reader takes a dispatch with no list as one to read.
+// Adds the files `reply_text`'s EDIT blocks name to dispatch `d` (`edited`, empty where it has none), so that `make apply-edits` parses
+// only the replies that edit its own files. A dispatch that holds a kept reply and no list stays without one: that reply's files are
+// unknown, and a reader takes a dispatch with no list as one to read.
 fn note_edited(d: &mut Value, reply_text: &str) {
     if d.get("edited").is_none() && !falsy(d.get("reply")) {
         return;
@@ -843,7 +843,7 @@ fn keep_reply(keep: &Path, tid: &str, reply_text: &str) -> Option<String> {
     Some(file.to_string_lossy().into_owned())
 }
 
-// A check's return: its state, its EDIT blocks on its subjects, and (with `keep`) its reply kept for the round arbiter.
+// Records a check's return: its state, its EDIT blocks on its subjects and, with `keep`, its reply kept for the round arbiter.
 pub fn returned(state: &mut Value, agent_id: &str, reply_text: &str, keep: Option<&Path>) {
     let tids: Vec<String> = state
         .get("dispatches")
@@ -871,7 +871,7 @@ pub fn returned(state: &mut Value, agent_id: &str, reply_text: &str, keep: Optio
                 .collect();
             let feature = text(state, "feature").to_owned();
             for unit in counted {
-                // the feature its count began in, where its rounds are filed and ruled (451 T227)
+                // The feature its count began in, where its rounds are filed and ruled.
                 let homes = map_mut(state, "round_home");
                 if !feature.is_empty() && !homes.contains_key(&unit) {
                     homes.insert(unit.clone(), json!(feature));
@@ -893,10 +893,8 @@ pub fn returned(state: &mut Value, agent_id: &str, reply_text: &str, keep: Optio
                 }
             }
         }
-        // a rounded dispatch's `counted` and `quote_notes` are read only above, before it rounds: pruned (451 T387, 281 KB of the
-        // 3.0 MB state on 2026-11-27; every other field has a reader - the arbiter's and the bundles' rounds, `settled`, the counts);
-        // and `marks`, which its launch or its wave's pairing applied before it returned, so one left is a wave row's from before
-        // 451 T488, never to be applied
+        // Nothing reads a rounded dispatch's `counted` and `quote_notes` after this, so they are pruned to keep the state small. Its
+        // `marks` were applied by its launch or its wave's pairing; any still here are stale and must never be applied.
         if let Some(m) = d.as_object_mut().filter(|m| !falsy(m.get("rounded"))) {
             m.shift_remove("counted");
             m.shift_remove("quote_notes");
@@ -914,7 +912,7 @@ fn answer_names(check: &str) -> Vec<String> {
     names
 }
 
-// Close the dispatches of `check` on any of `subjects`; how many closed.
+// Closes the dispatches of `check` on any of `subjects`, and says how many it closed.
 pub fn answered_count(state: &mut Value, check: &str, subjects: &[String]) -> usize {
     let names = answer_names(check);
     let mut n = 0;
@@ -933,7 +931,8 @@ pub fn answered_count(state: &mut Value, check: &str, subjects: &[String]) -> us
     n
 }
 
-// Called by `record_owed.answer` through the door: the units it answered close their subjects' dispatches of that check.
+// Closes, once answers are recorded for `check` on the units `slugs` (`rust/gate/crates/owed/src/record/owed/answers.rs`), the dispatches
+// of that check on those units' subjects.
 pub fn record_answer(root: &Path, check: &str, slugs: &[String]) {
     let Some(path) = super::state_path(&root.to_string_lossy()).filter(|p| p.is_file()) else {
         return;

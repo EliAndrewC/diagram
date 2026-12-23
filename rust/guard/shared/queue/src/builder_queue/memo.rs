@@ -1,11 +1,8 @@
-// ONE RANKING'S MEMO (470 T135): what the class walks read the same way several times in one ranking - the open features no queue
-// names, the features' last starts, a feature's set-down hold - read once while a [`Scope`] stands. WHY: [`super::policy::ranked`]
-// asks `readings`' walk three times (the performance class, the bugfix class and the unqueued features), and each walked
-// every spec (`unqueued::features`: one `git cat-file` of some 330 `spec.md` files at `staging`, parsed), the task-start log and
-// every feature's arbiter log again - 0.38 of the ranking's 1.5 billion instructions on 2026-12-05, once the lane log's scans were
-// gone. Outside a scope nothing is kept: a caller of one walk reads afresh, as before, and no long-lived process (the lane's
-// runner) holds a stale reading past its ranking.
-// GUARD_EDIT_OK: feature 470 T135 - a new operation: one ranking's reads kept for its own length
+// ONE RANKING'S MEMO: what the class walks read the same way several times in one ranking - the open features no queue names, the
+// features' last starts, a feature's set-down hold - read once while a [`Scope`] stands. WHY: [`super::policy::ranked`] asks
+// `readings`' walk several times (the performance class, the bugfix class, the unqueued features), and each walk by itself reads
+// every feature's spec, the task-start log and every feature's arbiter log, a quarter of a ranking's work. Outside a scope nothing is
+// kept: a caller of one walk reads afresh, and no long-lived process (the lane's runner) holds a stale reading past its ranking.
 
 use std::any::Any;
 use std::cell::{Cell, RefCell};
@@ -58,10 +55,8 @@ pub fn kept<T: Clone + 'static>(what: &'static str, at: &Path, read: impl FnOnce
     v
 }
 
-// GUARD_EDIT_OK: feature 491 T36 - a new operation: one ranking's reads of the switch record and the coordinator's tree kept
-// Whether the knob `name` of `clone`'s switch record reads `word`; false where it cannot be read. Kept a ranking (491 T36): one
-// ranking of a scratch clone opened the record some 18 times and walked to its git common directory 11 (observed 2026-12-22, method:
-// callgrind of one `builder_queue` test, 7 rankings).
+// Whether the knob `name` of `clone`'s switch record reads `word`; false where it cannot be read. Kept a ranking, since one ranking
+// asks for a knob many times, each a read of the record.
 pub fn knob_is(clone: &Path, name: &'static str, word: &str) -> bool {
     let read = || l7r_lane::tiers::value(clone, name).unwrap_or_default();
     kept(name, clone, read) == word
@@ -78,7 +73,7 @@ mod tests {
     use super::{kept, knob_is, shared_knob_is, Scope};
     use std::path::Path;
 
-    // 470 T135: a reading is kept while a scope stands - an inner scope keeping the outer's - and read afresh outside one.
+    // A reading is kept while a scope stands - an inner scope keeping the outer's - and read afresh outside one.
     #[test]
     fn a_reading_is_kept_only_while_a_scope_stands() {
         let reads = std::cell::Cell::new(0);

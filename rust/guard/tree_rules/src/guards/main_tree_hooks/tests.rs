@@ -1,4 +1,4 @@
-// The decider on the suite's shapes (`tests/hooks/test-main-tree-hooks.sh`, replayed through the shim, is the verdict).
+// The decider on the suite's shapes; `tests/hooks/test-main-tree-hooks.sh` drives the hook itself.
 
 use std::path::Path;
 
@@ -10,7 +10,7 @@ use l7r_hooks::protocol::{Answer, Event};
 
 // The develop branch layout (`testkit::new_layout`): the checkout `diagram` - the mirror - holding the common directory, its trees
 // `.worktrees/coordinator` and `.worktrees/b1`, and the registry naming the coordinator's, which every session with an id resolves
-// to (463 D3). Answers the checkout and the coordinator's tree.
+// to. Answers the checkout and the coordinator's tree.
 fn tree(
     tag: &str,
 ) -> (
@@ -98,9 +98,8 @@ fn the_mirror_is_the_main_checkout_from_any_tree() {
     assert!(decide(&none, &Session::from_input(&json!({}))).len() <= 1);
 }
 
-// 451 T31: a `python3 -c` that only reads is not a write where the shell stands - the T15 replay's
-// `python3 -c "data = open('$SP/x.html','rb').read() ..."` was refused with no clone to move it to - while a program that
-// writes, a redirect, a `tee`, and a program that runs the tree's own code are still writes.
+// A `python3 -c` that only reads is not a write where the shell stands, and refusing one would stop a session with no clone to move it
+// to; a program that writes, a redirect, a `tee`, and a program that runs the tree's own code are still writes.
 #[test]
 fn a_python_read_standing_in_the_mirror_is_not_a_write_and_a_python_write_still_is() {
     let (m, _c) = tree("pyread");
@@ -126,12 +125,12 @@ fn a_python_read_standing_in_the_mirror_is_not_a_write_and_a_python_write_still_
         "python3 -c 'print(1)' | tee out.txt",
         "python3 -c 'import l7r'",
         "python3 -c 'from . import x'",
-        // a `cd` the walk cannot read (451 T79: `cd $UNSET`, empty, goes home, as bash does)
+        // a `cd` to a place the walk cannot read; `cd $UNSET` is no such case, since the name is empty and it goes home, as in bash
         "cd $(somewhere) && python3 -c 'import json'",
         "python3 -c print",
-        // window#61's shape: the heredoc writes, refused by its own body since T42 (the `-c` read beside it is no write)
+        // the heredoc writes, refused by its own body (the `-c` read beside it is no write)
         "python3 - <<'PY'\nimport pathlib\np = pathlib.Path('hm.py'); p.write_text('x')\nPY\npython3 -c 'print(1)'",
-        // parse#72's: a heredoc rewrites a module, a `-c` checks it parses
+        // a heredoc rewrites a module, a `-c` checks it parses
         "python3 - <<'PYEOF'\nimport pathlib\np=pathlib.Path('f.py')\np.write_text(p.read_text())\nPYEOF\npython3 -c \"import ast,sys; ast.parse(open('f.py').read()); print('parses ok')\"",
     ] {
         assert!(refused(write), "{write}");
@@ -158,9 +157,8 @@ fn corpus_row(file: &str, n: usize, main: &Path) -> (String, Option<String>) {
     (swap(cmd.as_str().unwrap()), at)
 }
 
-// 451 T42: a Python program run from stdin is judged by T31's reader as a `-c` program is, so T31's stdin rule is retired -
-// the three corpus rows it kept refused (each a `-c` read beside a heredoc that only reads) run as typed, and the heredoc
-// writers it covered (parse#72, window#61) are refused by their own heredocs.
+// A Python program run from stdin is judged by its body as a `-c` program is: the three corpus rows here, each a `-c` read beside a
+// heredoc that only reads, run as typed, and a heredoc that writes is refused by its own body.
 #[test]
 fn a_python_program_run_from_stdin_is_judged_by_its_body() {
     let (m, _c) = tree("pystdin");
@@ -196,7 +194,7 @@ fn a_python_program_run_from_stdin_is_judged_by_its_body() {
         assert!(heredocs, "{file}#{n}: {by:?}");
         assert!(refused(&cmd), "{file}#{n}");
     }
-    // their shapes with no `-c` beside them: before T42 the heredoc alone was judged by no one and allowed
+    // heredocs that write with no `-c` beside them: refused by their own bodies
     for write in [
         "python3 - <<'PY'\nimport pathlib\np = pathlib.Path('hm.py'); p.write_text('x')\nPY",
         "python3 <<EOF\nopen('o.txt', 'w').write('x')\nEOF",
@@ -205,9 +203,8 @@ fn a_python_program_run_from_stdin_is_judged_by_its_body() {
     }
 }
 
-// 463 T011 (FR-008): the mirror is the main checkout the layout resolver names, never the tree the hook stands in - the old walk
-// took a tree's own top (its `.git` a file) for the mirror. A write standing in a builder's tree runs as typed; naming the mirror
-// from there is still refused.
+// The mirror is the main checkout the layout resolver names, never the tree the hook stands in, whose `.git` is a file. A write
+// standing in a builder's tree runs as typed; naming the mirror from there is still refused.
 #[test]
 fn standing_in_a_builders_tree_a_write_runs_and_naming_the_mirror_is_refused() {
     let (d, coordinator) = tree("layout");
@@ -224,9 +221,8 @@ fn standing_in_a_builders_tree_a_write_runs_and_naming_the_mirror_is_refused() {
     assert!(refused, "{got:?}");
 }
 
-// RED FIRST (485 T157): the close-out's runner writes its replies under the common directory's `l7r-close-out/` - T136's drift
-// reply was refused as naming the mirror, and its format3 sort's `cd` there moved to the tree, the file landing in the tree's root.
-// Git's own files there are the mirror's still.
+// The close-out's runner writes its replies under the common directory's `l7r-close-out/`, so a write or a `cd` there is neither refused
+// as naming the mirror nor moved to the session's tree. Git's own files there are the mirror's still.
 #[test]
 fn the_records_in_the_common_directory_are_no_part_of_the_mirror() {
     let (m, _c) = tree("records");

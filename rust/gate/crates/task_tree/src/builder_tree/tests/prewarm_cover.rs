@@ -1,6 +1,6 @@
-// A BATCH'S FIX-UP'S PRE-WARM WARMS THE COVERAGE BUILDS TOO (468 T229): its builder runs `make crate-checks`, whose coverage build
-// compiled 20 to 38 crates cold (218-432 s, 11 fix-ups on 2026-12-05) while the pre-warm warmed the test builds alone - so its
-// handout starts `rust prewarm --since <commit> --cover`, and any other handout the pre-warm as before.
+// A batch's fix-up's pre-warm warms the coverage builds too. Its builder runs `make crate-checks`, whose coverage build would
+// otherwise compile many crates cold. So its handout starts `rust prewarm --since <commit> --cover`, and any other handout the
+// pre-warm of the test builds alone.
 
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 
@@ -38,7 +38,7 @@ fn a_fix_up_s_handout_at_its_batch_warms_the_coverage_builds_and_an_ordinary_one
     );
     assert_eq!(fixup.code, 0, "{}", fixup.stderr);
     assert!(fixup.stderr.contains("builder-tree: pre-warming it in the background - the test and coverage builds of the crates moved since its cache was last warm ("), "{}", fixup.stderr);
-    // no open repair entry names the batch's ref: its log is kept by the batch's own id (468 T255)
+    // no open repair entry names the batch's ref: its log is kept by the batch's own id
     assert!(
         fixup
             .stderr
@@ -70,9 +70,9 @@ fn a_fix_up_s_handout_at_its_batch_warms_the_coverage_builds_and_an_ordinary_one
     );
 }
 
-// 468 T239: a fix-up's handout at a commit its tree's test builds are already warm for still starts the pre-warm with `--cover`,
-// whose coverage builds count from their own base (`rustc/prewarm.rs`'s `prewarm-cover-built`), which no ordinary builder's run
-// advances; an ordinary handout there starts none, as before.
+// A fix-up's handout at a commit its tree's test builds are already warm for still starts the pre-warm with `--cover`: the coverage
+// builds count from a base of their own (`rustc/prewarm.rs`'s `prewarm-cover-built`), which no ordinary builder's run advances. An
+// ordinary handout there starts none.
 #[test]
 fn a_fix_up_s_handout_with_its_test_builds_warm_still_starts_the_coverage_pre_warm() {
     let (dir, root) = warm_world("pool-prewarm-cover-warm");
@@ -118,9 +118,9 @@ fn a_fix_up_s_handout_with_its_test_builds_warm_still_starts_the_coverage_pre_wa
     );
 }
 
-// 468 T255: a fix-up's pre-warm leaves its trace past its tree's next handouts - the pool log's `prewarm` line says whether
-// `--cover` was asked, and its log is kept by its repair id (`prewarm-<r<n>>.log`), not as `prewarm.log`, which the tree's next two
-// handouts set aside and then cut (r267's on b1, 2026-12-06T01:46Z, was gone by 02:27Z).
+// A fix-up's pre-warm can still be looked up after its tree's next handouts: the pool log's `prewarm` line says whether `--cover`
+// was asked, and its log is kept by its repair id (`prewarm-<r<n>>.log`), not as `prewarm.log`, which the tree's next two handouts
+// set aside and then cut.
 #[test]
 fn a_fix_up_s_pre_warm_says_cover_on_its_pool_line_and_keeps_its_log_by_its_repair_id() {
     let (dir, root) = warm_world("pool-prewarm-cover-kept");
@@ -154,8 +154,8 @@ fn a_fix_up_s_pre_warm_says_cover_on_its_pool_line_and_keeps_its_log_by_its_repa
         "{}",
         fixup.stderr
     );
-    // the gate's red crate, from the entry's unit, named after `--cover`: its coverage build asked first (468 T254); the entry by
-    // its id, read again as the pre-warm goes for the later reds (468 T276)
+    // the gate's red crate, from the entry's unit, named after `--cover` so that its coverage build is asked first; and the entry
+    // by its id, read again as the pre-warm goes for the later reds
     assert_eq!(
         noted(&b1, 1),
         [format!(

@@ -1,11 +1,9 @@
-// A COMMIT FILED BY CONTENT (499 T82): `staging` holds a commit's change where, for each path it changes, `staging`'s file is the
-// commit's own (one blob), or every line the commit added stands in `staging`'s file and every line it took out (and did not put
-// back elsewhere in its own text) stands there no more; a path it removed, `staging` has none of. A mode change alone is held. WHY:
-// git's patch id reads a hunk's context lines, and `make file-staged` replays the coordinator's commits onto a `staging` that took
-// other boxes beside them, so the copy's context differs: on 2026-12-21 from ~04:50Z to ~05:05Z the Stop named 8c1e60ee5c,
-// 54113f13c3 and f3f4996f0c three times while `staging` held each as another commit (54113f13c3's T80 box as 541de74e12, its patch id
-// 98bc3602 for de22db93).
-// GUARD_EDIT_OK: feature 499 T82 - adding an operation, a commit counted filed by the content staging holds
+// A COMMIT FILED BY CONTENT: `staging` holds a commit's change where, for each path it changes, `staging`'s file is the commit's own (one
+// blob), or every line the commit added stands in `staging`'s file and every line it took out (and did not put back elsewhere in its own
+// text) stands there no more; a path it removed, `staging` has none of. A change of file mode alone counts as filed, the blobs being the
+// same. Git's patch id alone does not find a commit so filed: it reads a hunk's context lines, and `make file-staged` replays the
+// coordinator's commits onto a `staging` that took other boxes beside them, so the copy's context differs and a filed commit would be
+// named as unfiled.
 
 use std::path::Path;
 

@@ -15,8 +15,7 @@ fn it_says_its_version_and_refuses_what_it_does_not_know() {
         .stderr
         .contains("l7r-gate: no subcommand no-such-verb"));
     assert!(cli(&[]).stderr.contains("(none given)"));
-    // every door left with its last caller: `owed-door` with `entry_owed.py` (feature 449 T149), the checks and claims doors with
-    // `review_snapshot.py` and `impl_check.py` (feature 449 T132)
+    // names that are no verb are refused, so a caller that still uses one fails and does not pass
     for gone in ["owed-door", "checks-door", "claims-door"] {
         assert_eq!(cli(&words(&[gone])).code, 2, "{gone}");
     }
@@ -24,7 +23,7 @@ fn it_says_its_version_and_refuses_what_it_does_not_know() {
     assert_eq!(super::cli_os(&bad).code, 101);
 }
 
-// 499 T38: `l7r-gate` answers every area's verbs - one of each program, each reaching its own command - and the lane's.
+// `l7r-gate` answers every area's verbs - one of each program, each reaching its own command - and the lane's.
 #[test]
 fn every_area_s_verbs_are_answered_here() {
     assert_eq!(cli(&words(&["check"])).code, 2);
@@ -33,7 +32,7 @@ fn every_area_s_verbs_are_answered_here() {
     assert_eq!(cli(&words(&["escape"])).code, 2);
     assert_eq!(cli(&words(&["tick"])).code, 2);
     assert_eq!(cli(&words(&["task-add"])).code, 2);
-    // 477 T115: `builder-next` asks the lane's close first, then the task crate's verb - outside a repository both answer from there
+    // `builder-next` asks the lane's close first, then the task crate's verb: outside a repository both answer alike
     let root = l7r_base::tempdir::TempDir::new("gate-builder-next");
     let lane = l7r_gate_program_lane::InProcess {
         exe: l7r_gate_program_lane::exe(),
@@ -46,16 +45,15 @@ fn every_area_s_verbs_are_answered_here() {
     );
 }
 
-// The lane (feature 461 T11): `lane status` reads the clone's lane from the working directory and ends 0; a verb it lacks is
-// refused with its usage.
+// `lane status` reads the clone's lane from the working directory and ends 0; a verb the lane lacks is refused with its usage.
 #[test]
 fn the_lane_is_a_subcommand() {
     let status = cli(&words(&["lane", "status"]));
     assert_eq!(status.code, 0, "{}", status.stderr);
-    // its `lane: ` line, after any line put ahead of it (477 T626: an open detection task's `detection:` line comes first)
+    // its `lane: ` line, after any line put ahead of it (an open detection task's `detection:` line comes first)
     assert!(status.stdout.lines().any(|l| l.starts_with("lane: ")));
     assert_eq!(cli(&words(&["lane"])).code, 2);
-    // a hand-in refused for its usage starts no runner (feature 461 T12): it passes through `land`'s own reply
+    // a hand-in refused for its usage starts no runner: it passes through `land`'s own reply
     let hand_in = cli(&words(&["land", "--hand-in"]));
     assert_eq!(hand_in.code, 2);
     assert!(!hand_in.stdout.contains("the runner"));
@@ -67,8 +65,8 @@ fn the_lane_is_a_subcommand() {
     assert_eq!(cli(&words(&["lane-step"])).code, 2);
 }
 
-// 499 T38: the launcher's `gate_program` hands each verb to the program that answers it - each arm's verbs are that program's
-// `VERBS`, word for word, and no verb is two programs'.
+// The launcher's `gate_program` hands each verb to the program that answers it: each arm's verbs are that program's `VERBS`, word for
+// word, and no verb is two programs'.
 #[test]
 fn the_launcher_hands_each_verb_to_its_program() {
     let script = std::fs::read_to_string(
@@ -110,8 +108,8 @@ fn the_launcher_hands_each_verb_to_its_program() {
     assert_eq!(all.len(), n, "a verb in two programs");
 }
 
-// 502 T64: a program that asks another area's verb names the area (`l7r_gate_core::program`): each name is that program's, and the
-// verbs asked through it are its own.
+// A program that asks another area's verb names the area (`l7r_gate_core::program`): each name is that program's, and the verbs asked
+// through it are its own.
 #[test]
 fn each_area_asked_of_another_program_answers_the_verbs_asked() {
     use l7r_gate_core::program::{LAND, MEASURE};

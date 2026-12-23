@@ -158,9 +158,9 @@
    "declared": "spec-fidelity"
   },
   "### T13 (the findings applied)": {
-   "sha256": "37a2044770a9b5b00ea059ce9ad9f4afea8283a0d0dff5e4b1d435a49d7e2c48",
+   "sha256": "2e8c8462ca1d335632d3cdcb60ab0824ebc5ed3b4f1fd1e36cfecb9b80f094fb",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
+   "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
   "### T14 (the last reader)": {
@@ -172,7 +172,7 @@
   "### T09, T10, T11, T12, T13, T14 Approach (checklist part A)": {
    "sha256": "148106cf9aaad4e94d432d3cd4144a36c47521b02a24d885cc545a79f35b0ccd",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
+   "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
   "### T09 Filing checklist (in place of the plan review)": {
@@ -188,15 +188,15 @@
    "declared": "spec-fidelity"
   },
   "### T11 Filing checklist (in place of the plan review)": {
-   "sha256": "1fe20ee834330c23b5bd2e3cb0bfd91bcd1286472113d96a2b0b6d8a91d61696",
+   "sha256": "6f0efc4b86308fecef0f97d25297572d0a6605becded14d7e36d5123ef9c8e23",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
+   "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
   "### T12 Filing checklist (in place of the plan review)": {
-   "sha256": "d3f6705f9056c9e2a45d20a1b7c15f0197d63cce2ef656d8eb840ae935f9d292",
+   "sha256": "dfd9cbdbddfce5d45c92a70fed5ae944ef2be1707b9e3e6403db7e03229bed96",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
+   "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
   "### T14 Filing checklist (in place of the plan review)": {
@@ -457,12 +457,6 @@
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
   },
-  "### T36 (the last reader: guidance)": {
-   "sha256": "c73f9531817e1b89ada978e07f708046bf849e633a45a7b9e61301365b29a290",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
-   "declared": "spec-fidelity"
-  },
   "### T33, T34, T35, T36 Approach (checklist part A)": {
    "sha256": "cdfd9beee89a6ee15bc7e9ab64c542815517a734b635dd0192f67cad6d136e8d",
    "verdict": "CLEAR",
@@ -566,15 +560,15 @@
    "declared": "spec-fidelity"
   },
   "### T43 (rulings moved: parts 3 and 12)": {
-   "sha256": "385b9778a073b4816bbb52ade1c2f7012f119adc6004377b52dd254b2053e3ea",
+   "sha256": "bda976a7e96ff187fedfb2a54f778c810b915206a809cb5169d4ee3e1e89c553",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
+   "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
   "### T42, T43 Approach (checklist part A)": {
    "sha256": "6f8c54f1c0a95019b3b91f1d8fa9dad3dc3007400b0b8251661ab7511be6873f",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
+   "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
   "### T42 Filing checklist (in place of the plan review)": {
@@ -626,9 +620,9 @@
    "declared": "spec-fidelity"
   },
   "### T49 (measurements moved: 17 December on)": {
-   "sha256": "5b107a57c09fc5e4d685a3b6352c86ea4e8ac36f44664a7658c379e48c5e4713",
+   "sha256": "26eb7fbcb93f8f42a1dfc67f31bfcfc4e348f0e7c55dbe3eed5dc17f8979c150",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
+   "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
   "### T50 (one-time records only documents name)": {
@@ -794,9 +788,9 @@
    "declared": "spec-fidelity"
   },
   "### T65, T66, T80 Approach (checklist part A)": {
-   "sha256": "aa765521ba2187d98bd6cae948f9c91f3a620da919ae637b85e0cb834498fa91",
+   "sha256": "a7cf8b58c753ca24cd3a53e21b8b3027a8a0544a9e7ff4f1e6e3b300a86ecd32",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
+   "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
   "### T67 (the live logs to `.tooling/logs/`)": {
@@ -2494,6 +2488,303 @@
      "why": "Working order and exits; nothing asked for is dropped."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T47, T48, T49, T50 Approach (checklist part A)",
+    "### T49 (measurements moved: 17 December on)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T49-1",
+     "summary": "The 8 units (28 files) move whole to docs/process/<IDENT>/measurements/<date>/<unit>/ under five decisions",
+     "class": "within",
+     "why": "He said measurements probably belong under a process decision's measurements (10:44) and approved removing the records folder, moving what is still useful (11:10)."
+    },
+    {
+     "id": "T49-2",
+     "summary": "None of the 8 is deleted, because the sorting found each cited",
+     "class": "within",
+     "why": "'moving what's still useful and deleting the rest': a unit a document still cites is taken as still useful; deletion stays open to units that are not."
+    },
+    {
+     "id": "T49-3",
+     "summary": "The 65 other units (named by code in a string, holding a refused kind of file, or going to a feature) are left to T68",
+     "class": "within",
+     "why": "Deferred to a named task, not dropped. He asked for documentation-only work first and the recompiling rest queued (11:10)."
+    },
+    {
+     "id": "T49-4",
+     "summary": "Live references are re-pointed in the same hand-in; finished specs, dated records and three decisions' history.md keep the paths of their day",
+     "class": "within",
+     "why": "SC-002 asks that no live code, current document or agent file send a reader to a moved path; records of the past are outside it, and his request does not ask for them to be rewritten."
+    },
+    {
+     "id": "T49-5",
+     "summary": "Four Rust files are changed in comments alone, inside the documentation tree",
+     "class": "within",
+     "why": "His words of 11:15: documentation tasks may edit comments in code."
+    },
+    {
+     "id": "T49-6",
+     "summary": "One line of 489-t93-fixed-cost/replay.py is changed after the checksums so it still finds the Makefile from its new depth",
+     "class": "within",
+     "why": "Keeps the moved script working; declared, and no content is lost."
+    },
+    {
+     "id": "T49-7",
+     "summary": "Order and exits: T47, T48, T49 in turn, one landing each; a failed task is recorded and set down, a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Sequencing and procedure only; no part of the request is given up by it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T09, T10, T11, T12, T13, T14 Approach (checklist part A)",
+    "### T13 (the findings applied)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach 3/4: each reading is a task, its builder the reader",
+     "summary": "No standing agent; a builder that wrote none of the text reads it, and one that did hands the task back",
+     "class": "within",
+     "why": "The GM asked for an adversarial check in the initial sweep and left the standing check to the process reviewer; the reader is still someone who did not write the text"
+    },
+    {
+     "id": "Approach 2/5: order and rounds",
+     "summary": "Root file first and alone; sweeps on staging before they are judged; two rounds, then the arbiter; done only on T14's clean verdict",
+     "class": "within",
+     "why": "The GM wanted documentation work to reach staging quickly and named no order or round count for the check; the sweep still counts as done only on a clean verdict or a ruling"
+    },
+    {
+     "id": "T13: a line under each finding",
+     "summary": "Each finding is marked applied or answered with evidence, the reader's own words kept; the guidance readings' lines are T35's",
+     "class": "within",
+     "why": "Every finding is accounted for, and the guidance findings have a named owner"
+    },
+    {
+     "id": "T13: crates-a-1 3 not applied here",
+     "summary": "T84 had already done it",
+     "class": "within",
+     "why": "The finding's outcome is reached; only who did it differs"
+    },
+    {
+     "id": "T13: documents-1 8 widened to its class",
+     "summary": "Every dated measurement folder missing from an index gets a line; l7r/diagram/CLAUDE.md no longer names tests that are gone",
+     "class": "within",
+     "why": "Makes the CLAUDE.md files accurate, which is the sweep's purpose"
+    },
+    {
+     "id": "T13: land and task tables cut",
+     "summary": "The tables are cut and their make targets kept in rust/gate/CLAUDE.md",
+     "class": "within",
+     "why": "The GM asked that these files not be very large; the targets stay findable"
+    },
+    {
+     "id": "T13: flow test's index a file of its own",
+     "summary": "Indexed by step in a separate file",
+     "class": "within",
+     "why": "An index saying where to look, kept out of the loaded context, is what he described"
+    },
+    {
+     "id": "T13: claims-file conflicts keep both sides",
+     "summary": "The written advice is to keep both sides' entries, make claims-owed then naming a row that no longer matches",
+     "class": "within",
+     "why": "Documents what the code does; removes nothing asked for"
+    },
+    {
+     "id": "T13: unread fixtures marked, not deleted",
+     "summary": "Part of documents-1 2 is left: fixtures nothing reads are marked so in tests/CLAUDE.md, their deletion handed to the session because it needs a build and task-add refused the filing at the cap",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The plan says the deletion needs a build this tree lacks, and the GM himself split what compiles nothing from what compiles, the latter queued separately. The sweep's own purpose, CLAUDE.md files that describe what is there, is met by the mark; the deletion is handed on openly, not declined. The ruling covers leaving it out of T13 only, not leaving it undone"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T11 Filing checklist (in place of the plan review)",
+    "### T12 Filing checklist (in place of the plan review)",
+    "### T65, T66, T80 Approach (checklist part A)",
+    "(removed) ### T36 (the last reader: guidance)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T11 what is left",
+     "summary": "T11 leaves nothing; its reader's findings go to T13, which stands open to apply them",
+     "class": "within",
+     "why": "The findings are applied, not dropped: the GM's CLAUDE.md sweep (10:37 AM) keeps its adversarial reader and its corrections task."
+    },
+    {
+     "id": "T12 share read",
+     "summary": "Every swept file read whole, plus rustc_base's, which no sweep task changed, plus the folders that have no CLAUDE.md",
+     "class": "within",
+     "why": "He asked for the other CLAUDE.md files and for the folders lacking one to be looked at; the added file widens the reading."
+    },
+    {
+     "id": "T12 what is left",
+     "summary": "Each of the 12 findings is applied or answered by T13",
+     "class": "within",
+     "why": "Answering a finding with reasons is the ordinary end of a review; no finding is excused in advance."
+    },
+    {
+     "id": "T65 border with standing decisions",
+     "summary": "Before a new decision is written, search those standing that day; join the one making the same choice or write the border in both",
+     "class": "within",
+     "why": "Serves the settled standard of 10:47 AM: rules serving one choice share one decision, and two decisions that are one are a fault."
+    },
+    {
+     "id": "T65 passages found by words",
+     "summary": "A passage is found by its words, not its line number",
+     "class": "within",
+     "why": "Protects against losing or misplacing a passage whose source has shifted; drops nothing."
+    },
+    {
+     "id": "T65 order",
+     "summary": "The guidance moves wait on T36, T28; T80 after T66",
+     "class": "within",
+     "why": "Order only; the moves still wait on the corrected sorting."
+    },
+    {
+     "id": "T36 removed",
+     "summary": "The last reader's block goes: no third adversarial reading of the guidance sorting, so no CLEAN verdict before the guidance moves (SC-006), by the ruling ask:503-T36-guidance",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows SC-006 and the old Done, not the GM's request. At 10:47 AM he told the session to proceed on its judgment and left to it whether an adversarial check was needed; the check then settled, a reader who did not do the sort looking for misfiled, doubled or lost rules, was made twice over the lists. The purpose holds: all six remaining findings are applied as the reader wrote them before any move starts, sources are not deleted until their passages are moved, and T65 carries the ruling's search for doubled decisions into each move. Only a second person's reading of the corrected rows is given up. It stands on the ruling's own terms: T36 and SC-006 recorded as closed by the ruling, not as a CLEAN verdict."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T11 Filing checklist (in place of the plan review)",
+    "### T12 Filing checklist (in place of the plan review)",
+    "### T65, T66, T80 Approach (checklist part A)",
+    "(removed) ### T36 (the last reader: guidance)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T11 what is left",
+     "summary": "T11 leaves nothing; its reader's findings go to T13, which stands open to apply them",
+     "class": "within",
+     "why": "The findings are applied, not dropped: the GM's CLAUDE.md sweep (10:37 AM) keeps its adversarial reader and its corrections task."
+    },
+    {
+     "id": "T12 share read",
+     "summary": "Every swept file read whole, plus rustc_base's, which no sweep task changed, plus the folders that have no CLAUDE.md",
+     "class": "within",
+     "why": "He asked for the other CLAUDE.md files and for the folders lacking one to be looked at; the added file widens the reading."
+    },
+    {
+     "id": "T12 what is left",
+     "summary": "Each of the 12 findings is applied or answered by T13",
+     "class": "within",
+     "why": "Answering a finding with reasons is the ordinary end of a review; no finding is excused in advance."
+    },
+    {
+     "id": "T65 border with standing decisions",
+     "summary": "Before a new decision is written, search those standing that day; join the one making the same choice or write the border in both",
+     "class": "within",
+     "why": "Serves the settled standard of 10:47 AM: rules serving one choice share one decision, and two decisions that are one are a fault."
+    },
+    {
+     "id": "T65 passages found by words",
+     "summary": "A passage is found by its words, not its line number",
+     "class": "within",
+     "why": "Protects against losing or misplacing a passage whose source has shifted; drops nothing."
+    },
+    {
+     "id": "T65 order",
+     "summary": "The guidance moves wait on T36, T28; T80 after T66",
+     "class": "within",
+     "why": "Order only; the moves still wait on the corrected sorting."
+    },
+    {
+     "id": "T36 removed",
+     "summary": "The last reader's block goes: no third adversarial reading of the guidance sorting, so no CLEAN verdict before the guidance moves (SC-006), by the ruling ask:503-T36-guidance",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows SC-006 and the old Done, not the GM's request. At 10:47 AM he told the session to proceed on its judgment and left to it whether an adversarial check was needed; the check then settled, a reader who did not do the sort looking for misfiled, doubled or lost rules, was made twice over the lists. The purpose holds: all six remaining findings are applied as the reader wrote them before any move starts, sources are not deleted until their passages are moved, and T65 carries the ruling's search for doubled decisions into each move. Only a second person's reading of the corrected rows is given up. It stands on the ruling's own terms: T36 and SC-006 recorded as closed by the ruling, not as a CLEAN verdict."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T42, T43 Approach (checklist part A)",
+    "### T43 (rulings moved: parts 3 and 12)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "words-to-dated-file",
+     "summary": "His words go whole into this feature's rulings-<date>.md unless a request.md already holds them; decision files and documents name that file and do not quote him",
+     "class": "within",
+     "why": "10:45 asks that the separate rulings setup go and that a decision carry its source, why and history; the words are kept whole in specs/ (SC-003) and the history names the file"
+    },
+    {
+     "id": "rule-to-decision",
+     "summary": "Each rule joins the decision it belongs to, or becomes a new one; entries that make the same choice share one (18 new decisions)",
+     "class": "within",
+     "why": "10:45: 'anything that is not already a process decision can become a process decision'; one decision per choice is the standard told him and settled at 10:47"
+    },
+    {
+     "id": "checklist-enforcement",
+     "summary": "A new decision no check holds is asked by a checklist item (approach-checklist part C items 10 and 11, glyph-check item 6)",
+     "class": "within",
+     "why": "10:42: 'even if that enforcement is just, like, part of our checklist or whatever'"
+    },
+    {
+     "id": "setting-facts",
+     "summary": "A fact about the setting is stated in the Markdown document that applies it; one whose home is a research page is left to T64",
+     "class": "within",
+     "why": "10:42 agrees that such facts go to other places, such as research; T64 is another task of the same feature, so the fact is assigned and not dropped"
+    },
+    {
+     "id": "held-entries",
+     "summary": "7 of 54 entries, each joining a decision still to be converted, stay where they are until it is converted; T73, which removes the source, names their tasks",
+     "class": "within",
+     "why": "An order of work and not a carve-out: request.md's 10:45 entry already says this part waits for the conversions, the source stays until T73, and SC-001 still requires docs/gm-rulings to be gone"
+    },
+    {
+     "id": "held-filed-in-516",
+     "summary": "The seven follow-up tasks are filed in feature 516 and not in 503, which takes no more tasks; each says no task converts its decision yet",
+     "class": "within",
+     "why": "Where a task is filed does not change what was asked, so long as T73 stays in 503 and waits for them; the removal of gm-rulings is still owed by 503"
+    },
+    {
+     "id": "copy-compared",
+     "summary": "Words are copied by script and compared, the result on the sorting's line; the source stays until T73",
+     "class": "within",
+     "why": "Keeps his words from being lost in the move (SC-003); it is a comparison of quotations, which is properly exact"
+    },
+    {
+     "id": "code-comments-only",
+     "summary": "Code takes comment lines alone (PROCESS: and Asserts); nothing it does changes",
+     "class": "within",
+     "why": "11:15 makes code comments documentation work, and 10:42 expects such decisions cited in the code"
+    },
+    {
+     "id": "status-line-left",
+     "summary": "The status line's job segment, still past its limit, is not fixed here and is filed as 516 T86",
+     "class": "within",
+     "why": "The request is to move the rulings, not to repair the status line; the repair is code, and 11:10 puts documentation work first with code work queued. It is filed with an id, not dropped"
+    },
+    {
+     "id": "order-and-landing",
+     "summary": "T43 runs after the sorting, T25, T28 and T42, one landing a task",
+     "class": "within",
+     "why": "Order of work only; 11:10 leaves the planning of what lands when to the session"
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2886,6 +3177,187 @@
      "summary": "One landing a task; T47, T48 and T49 in turn; a failure is recorded and the task set down, a claim that it cannot be done goes to the arbiter",
      "class": "within",
      "why": "Working order and exits; nothing asked for is dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T49": {
+   "section_sha256": "144209731d7aa794b99be53078e0cc6843e11c3f61db8741f3ec33e2d8bfb058",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T49-1",
+     "summary": "The 8 units (28 files) move whole to docs/process/<IDENT>/measurements/<date>/<unit>/ under five decisions",
+     "class": "within",
+     "why": "He said measurements probably belong under a process decision's measurements (10:44) and approved removing the records folder, moving what is still useful (11:10)."
+    },
+    {
+     "id": "T49-2",
+     "summary": "None of the 8 is deleted, because the sorting found each cited",
+     "class": "within",
+     "why": "'moving what's still useful and deleting the rest': a unit a document still cites is taken as still useful; deletion stays open to units that are not."
+    },
+    {
+     "id": "T49-3",
+     "summary": "The 65 other units (named by code in a string, holding a refused kind of file, or going to a feature) are left to T68",
+     "class": "within",
+     "why": "Deferred to a named task, not dropped. He asked for documentation-only work first and the recompiling rest queued (11:10)."
+    },
+    {
+     "id": "T49-4",
+     "summary": "Live references are re-pointed in the same hand-in; finished specs, dated records and three decisions' history.md keep the paths of their day",
+     "class": "within",
+     "why": "SC-002 asks that no live code, current document or agent file send a reader to a moved path; records of the past are outside it, and his request does not ask for them to be rewritten."
+    },
+    {
+     "id": "T49-5",
+     "summary": "Four Rust files are changed in comments alone, inside the documentation tree",
+     "class": "within",
+     "why": "His words of 11:15: documentation tasks may edit comments in code."
+    },
+    {
+     "id": "T49-6",
+     "summary": "One line of 489-t93-fixed-cost/replay.py is changed after the checksums so it still finds the Makefile from its new depth",
+     "class": "within",
+     "why": "Keeps the moved script working; declared, and no content is lost."
+    },
+    {
+     "id": "T49-7",
+     "summary": "Order and exits: T47, T48, T49 in turn, one landing each; a failed task is recorded and set down, a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Sequencing and procedure only; no part of the request is given up by it."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T13": {
+   "section_sha256": "94e8793361c0ad876b756bb7f22b0d91c58012cec6a95175e2981ae2c0a723ee",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach 3/4: each reading is a task, its builder the reader",
+     "summary": "No standing agent; a builder that wrote none of the text reads it, and one that did hands the task back",
+     "class": "within",
+     "why": "The GM asked for an adversarial check in the initial sweep and left the standing check to the process reviewer; the reader is still someone who did not write the text"
+    },
+    {
+     "id": "Approach 2/5: order and rounds",
+     "summary": "Root file first and alone; sweeps on staging before they are judged; two rounds, then the arbiter; done only on T14's clean verdict",
+     "class": "within",
+     "why": "The GM wanted documentation work to reach staging quickly and named no order or round count for the check; the sweep still counts as done only on a clean verdict or a ruling"
+    },
+    {
+     "id": "T13: a line under each finding",
+     "summary": "Each finding is marked applied or answered with evidence, the reader's own words kept; the guidance readings' lines are T35's",
+     "class": "within",
+     "why": "Every finding is accounted for, and the guidance findings have a named owner"
+    },
+    {
+     "id": "T13: crates-a-1 3 not applied here",
+     "summary": "T84 had already done it",
+     "class": "within",
+     "why": "The finding's outcome is reached; only who did it differs"
+    },
+    {
+     "id": "T13: documents-1 8 widened to its class",
+     "summary": "Every dated measurement folder missing from an index gets a line; l7r/diagram/CLAUDE.md no longer names tests that are gone",
+     "class": "within",
+     "why": "Makes the CLAUDE.md files accurate, which is the sweep's purpose"
+    },
+    {
+     "id": "T13: land and task tables cut",
+     "summary": "The tables are cut and their make targets kept in rust/gate/CLAUDE.md",
+     "class": "within",
+     "why": "The GM asked that these files not be very large; the targets stay findable"
+    },
+    {
+     "id": "T13: flow test's index a file of its own",
+     "summary": "Indexed by step in a separate file",
+     "class": "within",
+     "why": "An index saying where to look, kept out of the loaded context, is what he described"
+    },
+    {
+     "id": "T13: claims-file conflicts keep both sides",
+     "summary": "The written advice is to keep both sides' entries, make claims-owed then naming a row that no longer matches",
+     "class": "within",
+     "why": "Documents what the code does; removes nothing asked for"
+    },
+    {
+     "id": "T13: unread fixtures marked, not deleted",
+     "summary": "Part of documents-1 2 is left: fixtures nothing reads are marked so in tests/CLAUDE.md, their deletion handed to the session because it needs a build and task-add refused the filing at the cap",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The plan says the deletion needs a build this tree lacks, and the GM himself split what compiles nothing from what compiles, the latter queued separately. The sweep's own purpose, CLAUDE.md files that describe what is there, is met by the mark; the deletion is handed on openly, not declined. The ruling covers leaving it out of T13 only, not leaving it undone"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T43": {
+   "section_sha256": "b87d79060c2ec6fd3dfacfead76520e23055c24c7e8dcfdf3d601775903c71c4",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "words-to-dated-file",
+     "summary": "His words go whole into this feature's rulings-<date>.md unless a request.md already holds them; decision files and documents name that file and do not quote him",
+     "class": "within",
+     "why": "10:45 asks that the separate rulings setup go and that a decision carry its source, why and history; the words are kept whole in specs/ (SC-003) and the history names the file"
+    },
+    {
+     "id": "rule-to-decision",
+     "summary": "Each rule joins the decision it belongs to, or becomes a new one; entries that make the same choice share one (18 new decisions)",
+     "class": "within",
+     "why": "10:45: 'anything that is not already a process decision can become a process decision'; one decision per choice is the standard told him and settled at 10:47"
+    },
+    {
+     "id": "checklist-enforcement",
+     "summary": "A new decision no check holds is asked by a checklist item (approach-checklist part C items 10 and 11, glyph-check item 6)",
+     "class": "within",
+     "why": "10:42: 'even if that enforcement is just, like, part of our checklist or whatever'"
+    },
+    {
+     "id": "setting-facts",
+     "summary": "A fact about the setting is stated in the Markdown document that applies it; one whose home is a research page is left to T64",
+     "class": "within",
+     "why": "10:42 agrees that such facts go to other places, such as research; T64 is another task of the same feature, so the fact is assigned and not dropped"
+    },
+    {
+     "id": "held-entries",
+     "summary": "7 of 54 entries, each joining a decision still to be converted, stay where they are until it is converted; T73, which removes the source, names their tasks",
+     "class": "within",
+     "why": "An order of work and not a carve-out: request.md's 10:45 entry already says this part waits for the conversions, the source stays until T73, and SC-001 still requires docs/gm-rulings to be gone"
+    },
+    {
+     "id": "held-filed-in-516",
+     "summary": "The seven follow-up tasks are filed in feature 516 and not in 503, which takes no more tasks; each says no task converts its decision yet",
+     "class": "within",
+     "why": "Where a task is filed does not change what was asked, so long as T73 stays in 503 and waits for them; the removal of gm-rulings is still owed by 503"
+    },
+    {
+     "id": "copy-compared",
+     "summary": "Words are copied by script and compared, the result on the sorting's line; the source stays until T73",
+     "class": "within",
+     "why": "Keeps his words from being lost in the move (SC-003); it is a comparison of quotations, which is properly exact"
+    },
+    {
+     "id": "code-comments-only",
+     "summary": "Code takes comment lines alone (PROCESS: and Asserts); nothing it does changes",
+     "class": "within",
+     "why": "11:15 makes code comments documentation work, and 10:42 expects such decisions cited in the code"
+    },
+    {
+     "id": "status-line-left",
+     "summary": "The status line's job segment, still past its limit, is not fixed here and is filed as 516 T86",
+     "class": "within",
+     "why": "The request is to move the rulings, not to repair the status line; the repair is code, and 11:10 puts documentation work first with code work queued. It is filed with an id, not dropped"
+    },
+    {
+     "id": "order-and-landing",
+     "summary": "T43 runs after the sorting, T25, T28 and T42, one landing a task",
+     "class": "within",
+     "why": "Order of work only; 11:10 leaves the planning of what lands when to the session"
     }
    ],
    "verdict": "CLEAR"

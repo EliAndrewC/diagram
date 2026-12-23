@@ -1,6 +1,6 @@
-// A HAND-IN THAT REWORDS A LINE OF A FEATURE WITH NO PLAN REVIEW (497 T71, lane-624's case): 494 T60's hand-in changed one open task's
-// line of 476, whose plan was never reviewed, and the plan gate refused the lane's whole batch for it. The hand-in lands, its
-// builder told of the feature, and the push gate asks no review of it.
+// A HAND-IN THAT REWORDS A LINE OF A FEATURE WITH NO PLAN REVIEW: one open task's line of 476, whose plan was never reviewed, is changed by
+// the way. The hand-in lands, its builder told of the feature, and the push gate asks no review of it: asking one would refuse the lane's
+// whole batch for a reworded line.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 

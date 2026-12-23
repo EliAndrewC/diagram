@@ -1,10 +1,13 @@
-// A research question's prose stays under a size cap, on the questions a change touches (feature 250 D14; prose only since feature 292; feature 449 T065, from `check-question-size.py`). The cap is the record's 90th percentile of
-// question plus notes; each question over it is split along its topics by the session that works its page. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
-// Its HTML comments count (474 T06): what the cap bounds is a check agent's read, and a check's bundle copies the page whole,
-// comments and all, which its agent reads (`record-format` and `modal-research` read the `Evidence:` and `Grounds:` lines, a
-// removed claim's history). They were 1,211,916 of the record's 6,338,224 question-page bytes, 19% (2026-12-01, method: every
-// `<!--...-->` of every question and drawing page summed), so a cap on the visible words alone would leave a fifth of that read
-// unbounded.
+// PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.prose_capped
+// PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.claim_not_trimmed
+// PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.own_limit
+// A research question's prose stays under a size cap, on the questions a change touches. The cap is about what a check reads in one turn,
+// and only unusually large questions are over it (`docs/guidance/research/research-record-rules/part-4.md`, "A question has a size"); each
+// one over it is split along its topics by the session that works its page. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
+//
+// Its HTML comments count: what the cap bounds is a check agent's read, and a check's bundle copies the page whole, comments and all
+// (`record-format` and `modal-research` read the `Evidence:` and `Grounds:` lines, a removed claim's history). They are about a fifth of
+// the record's question pages, so a cap on the visible words alone would leave that much of the read unbounded.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -47,10 +50,10 @@ fn question_of(rel: &str) -> String {
         .unwrap_or_else(|| rel.to_owned())
 }
 
-// The question's prose in bytes, its HTML comments with it (see the module's head): a money mark is markup around words already counted (feature 413), and an item tag is data no
-// reader of the page reads, its label and its pop-up bullet (feature 451 T192: tagging 0196 put it over the cap by 1,838 bytes).
-// The one measure: the cap, `make question-sizes` and the size-edit rule all read it (451 T238: the rule read the file's
-// bytes, item tags and all, and took P12's correction to 0006 at 19,513 bytes of prose for a size edit at 21,792).
+// The question's prose in bytes, its HTML comments with it (see the module's head). A money mark is markup around words already counted,
+// and an item tag is data no reader of the page reads, its label and its pop-up bullet, so neither counts. The cap, `make question-sizes`
+// and the size-edit rule all read this one measure: by the file's bytes, a page's item tags could make a plain correction read as an edit
+// to fit the cap.
 fn prose(text: &str) -> usize {
     let money = l7r_base::regex::build(r#"(?s)<span class="money"[^>]*>(.*?)</span>"#).unwrap();
     l7r_gate_research::record::items::strip(&money.replace_all(text, "$1")).len()
@@ -127,7 +130,7 @@ fn report(root: &Path) -> Outcome {
 
 const SPLIT: &str = "HTML comments count: a check's bundle copies the page whole, so its agent reads them; split it along its topics (a finding stays with its decision; each part its own question and heading; the joins point, they do not restate). Why and how: docs/guidance/research/research-record-rules.md, 'A question has a size'";
 
-// 451 T184: a size edit of `q` (the page over its limit at `base`, or the words it removed putting it back over) that
+// The refusal of a size edit of `q` (the page over its limit at `base`, or the words it removed putting it back over) that
 // drops a claim-bearing token the page and the pages its split pointers (`<a class="moved">`) name no longer hold.
 fn size_edit_refusal(root: &Path, base: &str, q: &str, limit: usize) -> Option<String> {
     let old = git_text(root, &["show", &format!("{base}:{q}")]);
@@ -140,8 +143,9 @@ fn size_edit_refusal(root: &Path, base: &str, q: &str, limit: usize) -> Option<S
     if !size_edit::is_size_edit(before, after, removed, limit) {
         return None;
     }
-    // Only a split's pointer, T185's `<a class="moved" href=...>`, carries a token: the triage (owed's `triage/change.rs`, POINTER)
-    // follows no other link, so a section kept behind a plain link would pass here and be owed as removed there (gap audit item 4).
+    // Only a split's pointer, `<a class="moved" href=...>`, carries a token: the triage (POINTER in
+    // `rust/gate/crates/owed/src/record/triage/change.rs`) follows no other link, so a section kept behind a plain link would pass here and be
+    // owed as removed there.
     let link = l7r_base::regex::build(
         r#"<a\s+class="moved"\s+href="(\d{4}-[a-z0-9-]+(?:\.drawing)?\.html)(?:#[^"]*)?""#,
     )
@@ -165,10 +169,10 @@ fn size_edit_refusal(root: &Path, base: &str, q: &str, limit: usize) -> Option<S
     Some(out)
 }
 
-// `l7r-gate check question-size [--report | --all] [--base <rev>]`: the questions a change touched (`make quick`), each held
-// to its limit and, if the change is a size edit, to keeping every claim (451 T184); or with `--all` every question of the
-// record held to its limit (`make static`, 449 T385: 0059 and 0009 stood over the cap while no change touched them).
-// `--base` names the base a delta run diffs against, the merge base with `origin/main` by default.
+// `l7r-gate check question-size [--report | --all] [--base <rev>]`: the questions a change touched (`make quick`), each held to its limit
+// and, if the change is a size edit, to keeping every claim; or with `--all` every question of the record held to its limit (`make
+// static`), since one over the cap that no change touches would otherwise stand unseen. `--base` names the base a delta run diffs against,
+// by default the hand-in's base where one is named, else the merge base with `origin/main`.
 pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     cli_with(args, root, std::env::var("SIZE_EDIT_OK").ok().as_deref())
 }
@@ -189,8 +193,8 @@ fn cli_with(args: &[String], root: &Path, escape: Option<&str>) -> Outcome {
         .map(|i| args.get(i + 1))
     {
         None => merge_base(root),
-        // `^{commit}` keeps a rev from reading as an option and asks a commit; one that fails, or none given, is refused, not
-        // a run on whatever an empty base diffs to (484 T17, md-size's 484 T15).
+        // `^{commit}` keeps a rev from being read as an option and asks for a commit. One that fails, or none given, is refused, since the
+        // run would otherwise be on whatever an empty base diffs to.
         Some(None) => return Outcome::usage(USAGE),
         Some(Some(b)) => {
             let sha = git_text(

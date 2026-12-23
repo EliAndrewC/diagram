@@ -1,6 +1,6 @@
-// NO NEW TREE PAST THE PROCESS SLOTS' HARD LINE (463 T108): a fixture cgroup at 1,600 of 2,048 tasks refuses a new tree, names
-// the command names holding the most threads, and hands back a tree the task already holds; under the line, unlimited or unread,
-// the handout stands.
+// No new tree past the process slots' hard line: a fixture cgroup at 1,600 of 2,048 tasks refuses a new tree, names the command
+// names holding the most threads, and hands back a tree the task already holds; under the line, unlimited or unread, the handout
+// stands.
 
 use super::{env, layout_world, words};
 use crate::builder_tree::run;

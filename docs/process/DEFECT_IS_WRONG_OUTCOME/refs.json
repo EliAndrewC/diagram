@@ -28,6 +28,8 @@
   ],
   "named_by": [
     ".claude/agents/impl-drift.md",
+    "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",
+    "docs/process/NO_KNOWN_REGRESSION_LANDS/why.md",
     "docs/process/approach-checklist.md",
     "docs/process/feature-work/part-2.md"
   ],

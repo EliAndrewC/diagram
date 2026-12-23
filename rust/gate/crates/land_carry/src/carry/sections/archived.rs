@@ -1,18 +1,19 @@
-// A SECTION ONE SIDE ARCHIVED, THE OTHER EDITED (477 T501): [`super::merged_with`] leaves it out of the merged plan and hands back
-// the open side's words, which go into the archive part that holds the section - `specs/<feature>/archive/plan-done/<n>-...md`,
-// or an older feature's `plan-done.md` - so the edit is kept where the section now lives and the merge never stops for it.
+// A section one side archived and the other edited: [`super::merged_with`] leaves it out of the merged plan and hands back the open side's
+// words, which go into the archive part that holds the section - `specs/<feature>/archive/plan-done/<n>-...md`, or an older feature's
+// `plan-done.md` - so the edit is kept where the section now lives and the merge does not stop for it.
 //
-// WHICH SIDE ARCHIVED: the side whose commit's archive holds MORE copies of the heading as a line than the other side's - one
-// where the other holds none, or a reopened task's second copy beside the older one both hold. Equal counts archive nothing.
+// Which side archived it: the one whose commit's archive holds more copies of the heading as a line than the other side's. Counts, since
+// a reopened task's second copy can stand beside the older one both sides hold. Equal counts archive nothing.
 //
-// THE MERGES THAT ASK IT: the carry's plan rule (`carry.rs`'s `ruled`: the hand-in, `make file-staged`, `take_main/base.rs`) and
-// `pull_archive.rs` in a work tree ([`by_section`]); the fast track's merge-tree (`fast_track/spec_files.rs`: the promotion's
-// merge under `staging`, a filing's lay onto `develop`) on the tree it writes ([`in_tree`]), after its archive parts are settled.
+// Two routes ask it. In a work tree, the carry's plan rule (`ruled` in `rust/gate/crates/land_carry/src/carry.rs`) and
+// `rust/gate/crates/land_carry/src/pull_archive.rs` ask [`by_section`]. The fast track's merge-tree
+// (`rust/gate/crates/land_filing/src/fast_track/spec_files.rs`) asks [`of_commits`], and [`in_tree`] on the tree it writes, after its
+// archive parts are settled.
 //
-// WHAT THE PART TAKES: nothing where its copy says what the open side does; the open side's words where its copy is the base's;
-// else both sides' changes against the base merged by words (`carry/words.rs`), and where those overlap, or the base held no
-// copy, the open side's words - the copy that went on changing after the tick froze the part's. The part's own tail (its blank
-// lines, the marker before the next section) is kept.
+// What the part takes: nothing where its copy says what the open side does; the open side's words where its copy is the base's; else both
+// sides' changes against the base merged by words ([`words::merged`]). Where those overlap, or the base held no copy, it takes the open
+// side's words, the copy that went on changing after the tick froze the part's. The part's own tail (its blank lines, the marker before
+// the next section) is kept.
 
 use std::path::Path;
 
@@ -20,8 +21,7 @@ use super::super::words::{self, Prose};
 use super::super::{feature_dir, git};
 use super::{marker, merged_with, named, same_words, split, unmarked, Carried, Whose};
 
-// The part's `text` with the section `carried` names holding its open words (the module's doc), or `None` where it is unchanged
-// or holds no such section.
+// The part's `text` with the section `carried` names holding its open words, or `None` where it is unchanged or holds no such section.
 //
 // # Errors
 // A part holding one heading over two different texts.
@@ -103,7 +103,7 @@ fn count(root: &Path, rev: &str, dir: &str, head: &str) -> Result<usize, String>
     Ok(out.lines().filter(|l| l.trim_end() == head).count())
 }
 
-// The ask [`merged_with`] takes, on two commits: did `whose` side archive `head` (the module's doc)?
+// The question [`merged_with`] asks, answered from two commits: did `whose` side archive `head`, its archive holding more copies?
 fn asked<'a>(
     root: &'a Path,
     clone: &'a str,
@@ -146,9 +146,9 @@ fn holding(
     ))
 }
 
-// The plan file `path` merged by section from `sides` (the base, the clone's, the builder's) in the working tree `root`, the
-// clone's commit `clone` and the builder's `builder` asked which archived a section, each section one archived carried into
-// its part there and that part staged (the module's doc).
+// The plan file `path` merged by section from `sides` (the base, the clone's, the builder's) in the working tree `root`. The clone's
+// commit `clone` and the builder's `builder` are asked which archived a section, and each section one archived is carried into its part
+// there and that part staged.
 //
 // # Errors
 // The rule's stop, a git call that fails, or an archived section whose part the tree lacks.

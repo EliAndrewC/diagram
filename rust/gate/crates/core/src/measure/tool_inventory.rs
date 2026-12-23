@@ -1,11 +1,11 @@
-// The project's tools listed from the code (feature 406 D163; feature 449 T120, `tool_yield.py`'s inventory under `ask:449-T83-scope`):
-// the guards wired in `.claude/settings.json`, the refusing checks, the Makefile's targets and the registered steps. ONE implementation
-// (FR-003): `l7r-gate check tool-signals` (`checks/tool_signals.rs`, which held its own copy since T068) and `l7r-gate measure
-// tool-yield` and `fix-yield` (`measure/tool_yield.rs`) all read it, and it lives here because `checks` and `measure` cannot build on
-// each other and both build on `core`.
+// The project's tools listed from the code: the guards wired in `.claude/settings.json`, the refusing checks, the Makefile's
+// targets and the registered steps. ONE implementation, which `l7r-gate check tool-signals` and `l7r-gate measure tool-yield`
+// and `fix-yield` all read; it lives here because the crates of the checks and the measures cannot build on each other and all
+// build on `core`.
 //
-// Each reader fails where `tool_yield.py` raised (a missing or broken settings file, Makefile or registry, a gate script that is not
-// UTF-8), so the commands fail where the Python failed; the error is the text its traceback named.
+// Each reader fails, and its command with it, on a file it cannot read as it should be (a missing or broken settings file, a
+// missing Makefile, a broken registry, an entry script that is not UTF-8), where an empty list would read as a project with no
+// tools. An error's text opens with the name of the Python exception for it.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -14,9 +14,9 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::{Map, Value};
 
-// The entry targets whose recipes name the checks they run (`tool_yield.ENTRY_TARGETS`).
+// The entry targets whose recipes name the checks they run.
 pub const ENTRY_TARGETS: [&str; 3] = ["done", "quick", "tick"];
-// The entry scripts whose text names the checks they run (`tool_yield.ENTRY_SCRIPTS`).
+// The entry scripts whose text names the checks they run.
 pub const ENTRY_SCRIPTS: [&str; 3] = [
     "scripts/sync-with-main.sh",
     "rust/gate/crates/cohort/src/push.rs",
@@ -43,7 +43,7 @@ fn universal(text: &str) -> String {
 //
 // # Errors
 //
-// The file cannot be read or is not UTF-8: the Python's `OSError` or `UnicodeDecodeError`.
+// The file cannot be read (`OSError`) or is not UTF-8 (`UnicodeDecodeError`).
 pub fn read_text(path: &Path) -> Result<String, String> {
     let bytes = std::fs::read(path).map_err(|e| format!("OSError: {}: {e}", path.display()))?;
     String::from_utf8(bytes)
@@ -89,7 +89,7 @@ pub fn py_get<'a>(value: &'a Value, key: &str, default: &'a Value) -> Result<&'a
 //
 // # Errors
 //
-// The settings file is missing, not JSON, or not shaped as the Python walked it.
+// The settings file is missing, not JSON, or not of the shape walked here.
 pub fn hook_guards(root: &Path) -> Result<BTreeSet<String>, String> {
     let text = read_text(&root.join(".claude/settings.json"))?;
     let settings: Value =
@@ -161,7 +161,7 @@ pub fn reached(make: &str) -> BTreeSet<String> {
             continue;
         }
         let text = recipe(make, &name);
-        // the rule line's prerequisites, `[^\n#]*` after `<name>:` as the Python's match reads them
+        // the rule line's prerequisites, `[^\n#]*` after `<name>:`
         let head = compiled(&format!(
             r"^{}\s*:(?!=)([^\n#]*)",
             fancy_regex::escape(&name)

@@ -1,13 +1,10 @@
-// A CLOSE-OUT'S FIX ROUND HELD FROM THE RUN LIST (490 T62): `make task-add CLOSE_OUT=T<n>` (`TASK_CLOSE_OUT`), given by the saved
-// close-out workflow (`.claude/workflows/close-out.js`), holds the round as it is filed, whatever stands - a run list, the pause,
-// none - in `make pool-hold`'s hold, and the close-out's own brief lifts it as it takes the tree (`crate::pool_hold::go`). WHY: the
-// session's own tooling filing joins the run list to be worked at once (477 T464), so the lane's runner briefed 490 T02's round
-// (490 T61, 2026-12-18) before the close-out's next command did; its brief was refused `being briefed by the lane's runner` and the
-// close-out stopped at step 1. A task the list never named is no pick of the runner's, so there is nothing to race.
-
+// A CLOSE-OUT'S FIX ROUND IS HELD FROM THE RUN LIST. The saved close-out workflow (`.claude/workflows/close-out.js`) files the round with
+// `CLOSE_OUT=T<n>` (`TASK_CLOSE_OUT`) and briefs it with its next command. A session's own filing would join the run list and be worked
+// at once, so the lane's runner could brief the round first and the close-out would stop at its own brief. So the round is put in `make
+// pool-hold`'s hold as it is filed, and the close-out's brief lifts the hold as it takes the tree.
 //
-// AND A CONVERSION'S CLOSE-OUT FILED BY ITS OWN HAND-IN ([`filed`], 500 T62): a docs task of the conversion's feature, or
-// of its successor at the cap (`l7r_records::procedure::close_out`), found where it stands and filed where none does.
+// A CONVERSION'S HAND-IN FILES ITS OWN CLOSE-OUT ([`filed`]): a docs task of the conversion's feature, or of its successor where that
+// one is at its cap or Closed. One that stands already is used, so a second hand-in files no second.
 
 use std::path::Path;
 
@@ -16,8 +13,8 @@ use l7r_records::procedure::close_out;
 
 use super::{cap, id, lock, strip, Env};
 
-// The round `tid` of feature `number` held at `utc` under the git common directory `common` for the close-out `env` names: its
-// line; none where it names none, an ordinary filing.
+// The fix round `tid` of feature `number` held for the close-out `env` names, and the line that says so; `None` for a filing that names
+// no close-out. `common` is the git common directory, `utc` the time the hold is recorded at.
 //
 // # Errors
 // The hold file's path and the write's error, where it cannot be written.
@@ -38,10 +35,9 @@ pub(super) fn held(
     Ok(Some(format!("task-add: {name} is held from the run list for {close}'s close-out, whose brief takes it - make builder-brief T={tid} F={number} KIND=fix CLOSE_OUT={close}\n")))
 }
 
-// The open close-out task of `task` of the feature of `d` (its directory in the tree `root`, `number` its number), the conversion of
-// `ident`: the one filed already, else one filed now, holding no section, and joined to the run list as `task`'s follow-up. Its
-// feature, its id and what to say of a filing. A feature at its task cap files it in a successor its spec names, as `make task-add`
-// sends any task (489 D2, D3): the last one with room.
+// The open close-out task of `task`, the conversion of `ident`, in feature `number` at `d` of the tree `root`: the one filed already,
+// else one filed now, with no plan section, and joined to the run list as `task`'s follow-up. It gives the task's feature, its id and
+// what to say of a filing. Where the feature is at its cap or Closed the last of its successors with room takes the task.
 //
 // # Errors
 // A filing lock, a `tasks.md` or the hold file, where one cannot be had or written; the cap's own refusal, where no successor stands
@@ -71,7 +67,7 @@ pub fn filed(
     ))
 }
 
-// [`filed`]'s one filing, into the feature `home` at `d`, its lock held.
+// [`filed`]'s one filing, into the feature `home` at `d`, its lock held by the caller.
 fn put(
     (root, d): (&Path, &Path),
     home: &str,

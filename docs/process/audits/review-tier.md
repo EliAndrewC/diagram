@@ -44,11 +44,12 @@ The audit by kind of task (489 T82, 2026-12-18, the GM's question of that day, `
 structural tasks were blocked 40% of the time, mechanism 22%, docs 10%, local 9%. Where no code landed, 4 blocks in 73 passes changed
 text alone. The batch review has not run since the knob went to `builder`; in its last two days it stopped 10 of 60 findings before
 main. No setting is changed here: the levers are filed as 489 T88, T89 (held for the GM's decision) and T90
-(`docs/records/measurements/2026-12-18/489-t82-task-reviews/results.md`).
+(`docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-18/489-t82-task-reviews/results.md`).
 
 The reviews asked again after a CLEAR (489 T90, 2026-12-18), 32 passes, all CLEAR: 5 were for a removed `make task-add` stub alone,
 and `make plan-delta` and the tick now owe none for it. The other 27 changed what a section says or were asked beside the first
-review, so no further change is cleared by a tool (`docs/records/measurements/2026-12-18/489-t90-reviews-after-clear/results.md`).
+review, so no further change is cleared by a tool
+(`docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-18/489-t90-reviews-after-clear/results.md`).
 
 The filing checklist (489 T89, 2026-12-18, the GM's yes to T82's answer): a measurement task, and a task landing no code, answers four
 questions in its plan section in place of the plan review, the first three asked by `make task-add` as it is filed. Decided on T82's 73 passes over such tasks: 9.5 M tokens and 1.68 h for 4

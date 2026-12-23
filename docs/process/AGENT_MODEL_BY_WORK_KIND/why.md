@@ -17,11 +17,11 @@ filled in.
 - `other_names_refused`: a name equal to the session's model today stops following it at the next switch. The allowed names are a list, so
   an alias the harness adds later is refused until someone decides its tier. Its cost: no ad-hoc dispatch can be held to a judging model
   other than the session's; a defined agent's file can.
-- `line_on_measured_types`: a built-in type's own definition can set its model, whatever the prompt says. Probed on a Fable 5.2 session,
-  each agent asked for its own model, the three types ran Fable 5.2 and an `Explore` with no `model` ran Opus 5.5. The list holds what was
+- `line_on_measured_types`: a built-in type's own definition can set its model, whatever the prompt says. Probed on a Fable 5.2 session
+  (2026-11-24), each agent asked for its own model, the three types ran Fable 5.2 and an `Explore` with no `model` ran Opus 5.5. The list holds what was
   measured, matched exactly: a type nobody probed (`web-fetch`, `claude-code-guide`, `statusline-setup`) is refused the line until
-  the same probe is run on it and its date written beside the list (`INHERITS`). The cost is small, `general-purpose` having every tool
-  those types have. These types get a refusal of their own, since "send the same dispatch with the line" would be refused again.
+  the same probe is run on it and recorded here with its date (the list is `INHERITS`). The cost is small, `general-purpose` having every
+  tool those types have. These types get a refusal of their own, since "send the same dispatch with the line" would be refused again.
 - `file_decides_defined_type`: a pinned file is what the harness was given for that type, and its tier is held by a check of the agent
   files, so the guard does not judge it. A file that pins none was written so to follow the session (`builder`, and the decision quiz's
   writer and grader), and a name on the dispatch would override it. The guard reads the file's frontmatter and no list of names, the file

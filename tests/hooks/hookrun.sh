@@ -323,8 +323,9 @@ while IFS="=" read -r name _; do case "$name" in *_OK) unset "$name" 2>/dev/null
 # into `make guard-messages`, and every hook read the suite's fixture session as that agent - test-escalation-hooks.sh 59 of 118
 # red, each armed review passed (r212, 2026-12-04). A case that tests the marker sets its own.
 unset L7R_LANE_AGENT
-# GUARD_EDIT_OK: 500 T29 - NOR A CHILD SESSION'S: a builder started as `claude -p --agent builder` carries CLAUDE_CODE_CHILD_SESSION,
-# which the coordinator's guards now read as no coordinator (`lane_wake::agent::headless_here`), as they read the runner's marker.
+# GUARD_EDIT_OK: 500 T29 - NOR A CHILD SESSION'S: Claude Code sets CLAUDE_CODE_CHILD_SESSION in every shell a session starts, and a
+# suite run under a builder has that builder's own `claude` process above it, which the coordinator's guards read as no coordinator
+# (`lane_wake::agent::headless_here`: the variable here makes them ask the process, 502 T36).
 unset CLAUDE_CODE_CHILD_SESSION
 # GUARD_EDIT_OK: main r516 - NOR A HEADLESS SESSION'S ENTRYPOINT: 470 T110's idle check passes a `claude -p` Stop at once
 # (CLAUDE_CODE_ENTRYPOINT=sdk-cli), so a suite run from a headless session or the lane's runner read every fixture Stop as

@@ -1,5 +1,5 @@
-// The units: a procedure document's sections, a Rust file's items, the JSON the runner hands over, the walk of `rust/` (each value
-// the Python reader's own on the same text, read 2026-11-11).
+// The units: a procedure document's sections, a Rust file's items, the tests' own JSON form, and the walk of `rust/`. The expected
+// cores are written out, so that a change in how one is computed, which would owe every claim a new check, fails here.
 
 use std::path::Path;
 
@@ -118,7 +118,7 @@ fn lines_split_as_python_splits_them() {
     assert_eq!(splitlines("no end"), vec!["no end"]);
 }
 
-// The tests' way to write a deleted `.py` unit (the runner it crossed left with feature 449 T158).
+// The JSON form in which the tests write a deleted `.py` unit.
 #[test]
 fn a_unit_is_read_from_json() {
     let v = json!({"path": "l7r/a.py", "qualname": "T", "kind": "constant", "lineno": 3, "end_lineno": 5, "claims": ["t - NONE", "broken"],
@@ -138,7 +138,7 @@ fn the_rust_walk_skips_the_tooling_crates_and_targets_and_keeps_python_order() {
     put(&root, "rust/phases/src/a-x/c.rs", "pub fn c() {}\n");
     put(&root, "rust/phases/src/a/b.rs", "pub fn b() {}\n");
     put(&root, "rust/browser/src/lib.rs", "pub fn launch() {}\n");
-    // the embedder program holds no research claim either (feature 449 T138)
+    // the embedder program holds no research claim either
     put(&root, "rust/embed/src/lib.rs", "pub fn cli() {}\n");
     put(&root, "rust/gate/src/lib.rs", "pub fn cli() {}\n");
     let paths: Vec<String> = rglob(&root.join("rust"), ".rs")
@@ -158,8 +158,8 @@ fn the_rust_walk_skips_the_tooling_crates_and_targets_and_keeps_python_order() {
     assert!(rglob(Path::new("/no/such/dir"), ".rs").is_empty());
 }
 
-// The engine's slices (S7-S12) port into new crates: one NEW under `rust/` is walked with nothing declared - its claims read, its
-// target and a parked copy pruned - so the claims track it from its first commit (feature 449 T165).
+// A new crate under `rust/` is walked with nothing declared, its `target/` and a parked copy left out, so that its claims are
+// tracked from its first commit.
 #[test]
 fn a_new_crate_under_rust_is_walked_with_nothing_declared() {
     let root = crate::checks::scratch("claims-units-new-crate");
@@ -197,8 +197,8 @@ fn a_statement_between_a_doc_and_its_item_ends_the_doc() {
     assert_eq!(got[0].4, "");
 }
 
-// THE ONE COMMENT FORM (477 T576): a plain `//` run directly above an item is its doc, and the file's top `//` block, a blank line
-// after it, its module header, which an item with no claim of its own inherits.
+// A `//` run directly above an item is its doc. The file's top `//` block, with a blank line after it, is its module header, which
+// an item with no claim of its own inherits.
 #[test]
 fn a_plain_comment_form_carries_an_item_s_claim_and_the_module_s() {
     let (errors, units) = rust_units(
@@ -218,8 +218,8 @@ fn a_plain_comment_form_carries_an_item_s_claim_and_the_module_s() {
     assert!(!units[0].inherited && units[1].claims.is_empty());
 }
 
-// A raw literal's inner quotes and backslashes do not end it, so the statics after one keep their own units (feature 449 T172:
-// read as a plain string, `r#"\sid="..."#`'s first inner quote closed it and the next statics ran into its unit).
+// A raw literal's inner quotes and backslashes do not end it, so the statics after one keep their own units. Read as a plain
+// string, `r#"\sid="..."#` would close at its first inner quote and the next statics would run into its unit.
 #[test]
 fn a_raw_string_ends_at_its_own_close() {
     let text = "static A: &str = r#\"\\sid=\"([^\"]+)\"\"#;\nstatic B: &[u8] = br##\"a\"# \"##;\nstatic C: &str = r\"\\\";\nstatic D: u8 = 1;\nfn r#type() {}\nstatic E: &str = r#\"open";
@@ -240,7 +240,7 @@ fn a_raw_string_ends_at_its_own_close() {
 
 #[test]
 fn only_a_line_that_can_open_an_item_is_asked_the_item_pattern() {
-    // 462 T605: a blank line, a `use`, a comment or an expression line cannot match the pattern's opening words, so it is never asked
+    // a blank line, a `use`, a comment or an expression line cannot match the pattern's opening words, so it is never asked
     let source = "use std::path::Path;\n\n// a comment\nuse super::x;\n\npub fn a() {}\n  \u{2003}const B: u8 = 1;\nlet x = 2;\nfnord();\nimpl A {\n    fn m() {}\n}\n";
     super::ITEM_ASKED.with(|n| n.set(0));
     let got: Vec<String> = items(source, 0, "", false)
@@ -252,7 +252,7 @@ fn only_a_line_that_can_open_an_item_is_asked_the_item_pattern() {
     assert_eq!(super::ITEM_ASKED.with(std::cell::Cell::get), 5);
 }
 
-// 484 T36: a document no procedure names is read as it stands, its parts never joined to it.
+// A document that is no procedure is read as it stands, the parts beside it never joined to it.
 #[test]
 fn a_document_no_procedure_names_is_read_as_it_stands() {
     let root = l7r_base::tempdir::TempDir::new("claims-units-plain-doc");

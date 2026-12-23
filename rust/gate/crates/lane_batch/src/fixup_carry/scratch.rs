@@ -1,6 +1,6 @@
-// THE CARRY'S SCRATCH WORK IN GIT'S OBJECT STORE (moved out of `fixup_carry.rs` by 491 T17): a scratch index's calls, the compile check
-// of a tree taken hunk by hunk, and the fix-up's delta with the ejected files taken out - git's own plumbing, run by the carry's actors.
-// Its decisions are read apart on values: [`restored`], what a file of the parent puts back.
+// The carry's scratch work in git's object store, run by the carry's actors: a scratch index's calls, the compile check of a tree
+// taken hunk by hunk, and the fix-up's delta with the ejected files taken out. [`restored`], what a file of the parent puts back,
+// reads text alone, so that it can be tested without git.
 
 use std::path::Path;
 
@@ -23,8 +23,8 @@ pub(super) fn indexed(dir: &Path, index: &Path, args: &[&str]) -> (Option<i32>, 
     })
 }
 
-// The paths of a carried tree a compile check reads: the Makefile's `rust-compiles`, the script it runs and the build slot that script
-// takes (497 T54), the crates, and the pins `rust/embed` compiles in.
+// The paths of a carried tree that its compile check reads: the Makefile's `rust-compiles`, the script it runs and the build slot
+// that script takes, the crates, and the pins that `rust/embed` compiles in.
 const CHECKED: [&str; 5] = [
     "Makefile",
     "rust",
@@ -33,11 +33,12 @@ const CHECKED: [&str; 5] = [
     "scripts/hooks/lib/build-slot.sh",
 ];
 
-// A CARRY TAKEN HUNK BY HUNK MUST COMPILE (468 T126, as the lane's cut carry since 468 T124): `tree`'s [`CHECKED`] paths checked out
-// in a scratch repository named `<clone>-carry` (so its `rust-compiles` keeps one cargo target of its own, its dependencies warm from
-// the last check), and the crates of `delta`'s `.rs` files checked there by `make rust-compiles`: Ok where they build or there are
-// none, else why, for the fix-up to be kept. WHY: the carry works in git's object store with no work tree, so a fix-up whose
-// conflicted hunks were left `staging`'s side could reach `staging` half-applied and turn the correctness tier red there.
+// A carry taken hunk by hunk must compile. The carry works in git's object store with no work tree, so a fix-up whose conflicted
+// hunks were left at `staging`'s side could otherwise reach `staging` half applied and turn the correctness tier red there.
+//
+// `tree`'s [`CHECKED`] paths are checked out in a scratch repository, and the crates of `delta`'s `.rs` files are checked there by
+// `make rust-compiles`: Ok where they build or there are none, else why, for the fix-up to be kept. The repository is always named
+// `<clone>-carry`, so that its `rust-compiles` keeps one cargo target of its own, the dependencies still built from the last check.
 pub(super) fn builds(clone: &Path, tree: &str, delta: &str) -> Result<(), String> {
     use crate::run::snapshot_base::hunks::{crates_of, rust_compiles};
     let dir = l7r_base::tempdir::TempDir::new("l7r-lane-carry-compiles");
@@ -107,8 +108,8 @@ pub(super) fn restored(entry: &str, f: &str) -> Option<String> {
     (m.len() == 3).then(|| format!("{},{},{f}", m[0], m[2]))
 }
 
-// The fix-up `commit`'s delta with `files` taken out (468 T123): a commit on its parent whose tree is the commit's but for `files`,
-// which are the parent's - None where nothing is left outside them or git fails.
+// The fix-up `commit`'s delta with `files` taken out: a commit on its parent whose tree is the commit's but for `files`, which are
+// the parent's. None where nothing is left outside them or git fails.
 pub(super) fn outside(clone: &Path, commit: &str, files: &[String]) -> Option<String> {
     let parent = format!("{commit}^");
     let dir = l7r_base::tempdir::TempDir::new("l7r-lane-carry-outside");

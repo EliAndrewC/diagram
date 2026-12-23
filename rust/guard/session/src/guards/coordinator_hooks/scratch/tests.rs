@@ -1,5 +1,6 @@
-// Rule `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`, `scratch` (470 T102): the main session's Read of a scratchpad file is refused with its Bash read named; a subagent's,
-// a file outside a scratchpad and a clone with no pool pass; `SCRATCH_READ_OK` opens a permit, refused bare.
+// Rule `COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads`, `scratch`: the main session's Read of a scratchpad file is refused with
+// its Bash read named; a subagent's, a file outside a scratchpad and a clone with no pool pass; `SCRATCH_READ_OK` opens a permit,
+// refused bare.
 
 use std::path::{Path, PathBuf};
 
@@ -47,7 +48,7 @@ fn refused(answers: &[Answer]) -> String {
     text.clone()
 }
 
-// The helper's own miss, so its panic is a line a test reaches (repair r214).
+// The helper's own miss, so that its panic is a line a test reaches.
 #[test]
 #[should_panic(expected = "expected one refusal, got []")]
 fn the_helper_panics_where_no_refusal_came() {

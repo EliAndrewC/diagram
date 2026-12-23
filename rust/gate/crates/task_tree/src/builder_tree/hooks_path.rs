@@ -1,15 +1,13 @@
 // PROCESS: RUST_FORMATTED_ON_COMMIT.set_in_every_tree
-// THE PRE-COMMIT FORMAT'S SETTING ON THE CLONE (477 T665): `core.hooksPath` is the relative
-// `scripts/git-hooks`, which git reads against each worktree's own top, so in the clone's config every pool tree, a linked worktree of
-// it, runs the pre-commit hook its own checkout holds - each commit's staged Rust files formatted, with nothing to remember (the GM,
-// 2026-12-16). `scripts/container/setup-dev-env.sh` sets it too; a handout sets it where the clone does not already say so, as
-// `large.rs` does its settings, a failed write left to the next handout.
+// The pre-commit format's setting on the clone. `core.hooksPath` is the relative `scripts/git-hooks`, which git reads against each
+// worktree's own top, so set once in the clone's config it makes every pool tree, a linked worktree of it, run the pre-commit hook its
+// own checkout holds: each commit's staged Rust files are formatted with nothing to remember. `scripts/container/setup-dev-env.sh` sets
+// it too; a handout sets it where the clone does not already say so, a failed write left to the next handout.
 
 use std::path::Path;
 
 use crate::git;
 
-// The setting and its value.
 pub(super) const KEY: &str = "core.hooksPath";
 pub(super) const VALUE: &str = "scripts/git-hooks";
 

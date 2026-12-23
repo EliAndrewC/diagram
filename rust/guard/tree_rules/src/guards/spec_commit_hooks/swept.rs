@@ -1,24 +1,22 @@
-// `swept` (477 T33): THE MAIN SESSION'S BROAD ADD TAKES NO SPEC AGENT'S UNCOMMITTED EDIT. On 2026-12-07 a `spec-cycle` was
-// amending `specs/479-process-idents/spec.md` in the coordinator's tree when the session's 477 T32 filing ran `git add specs/` and
-// committed 479's amendment under a 477 subject (6337a91769), so the cycle could not judge the commit as its own. 467 T32 held the
-// spec agents' own commits to their paths; nothing held the session's.
+// `swept`: the main session's broad add takes no spec agent's uncommitted edit. A `spec-cycle` amends a spec in the coordinator's
+// tree while the session works there too, and a `git add specs/` of the session's would commit that amendment under another
+// feature's subject, so that the cycle could not judge the commit as its own.
 //
-// HOW AN AGENT'S EDIT IS KNOWN TO STAND UNCOMMITTED: each Edit, Write or `NotebookEdit` of a `spec-cycle`, `spec-amend`,
-// `tier-cycle`, `close-out-runner` (485 T56, T133) or `verdict-apply` (485 T132; its payload's `agent_type`), and each file its Bash command writes (`l7r_tree_walk::tree::written`), is recorded at the
-// call in `<git common dir>/l7r-agent-edits.json` - the file, the agent, its id, the time and the file's blob at `HEAD` then. The
-// record holds while `HEAD` still has that blob (no commit has taken the file since: the agent's own commit spends it, as does any
-// later commit of the file) and the file still differs from `HEAD`: a record either fails is spent, dropped from the store at the
-// guard's next call in its tree (477 T38: an edit thrown away uncommitted, its file matching `HEAD` again, held the session's own
-// later change of the same file). Chosen over the coordinator transcript's open Agent calls: an
-// agent dispatched in the background returns its launch at once, its end arrives as a later notification, and neither names the
-// files it edits, which the refusal must.
+// How an agent's edit is known to stand uncommitted: each Edit, Write or `NotebookEdit` of a writer agent ([`WRITERS`], its
+// payload's `agent_type`), and each file its Bash command writes (`l7r_tree_walk::tree::written`), is recorded at the call in
+// `<git common dir>/l7r-agent-edits.json`: the file, the agent, its id, the call, the time and the file's blob at `HEAD` then.
+// The record holds while `HEAD` still has that blob (no commit has taken the file since: the agent's own commit spends it, as
+// does any later commit of the file) and the file still differs from `HEAD`. A record that fails either is spent, dropped from
+// the store at the guard's next call in its tree, but for a Bash command's record whose write may still come ([`GRACE`]);
+// otherwise an edit thrown away uncommitted would hold the session's own later change of the same file. The coordinator
+// transcript's open Agent calls would not do instead: an agent dispatched in the background returns its launch at once, its end
+// arrives as a later notification, and neither names the files it edits, which the refusal must.
 //
-// WHAT IS HELD: a `git add` or `git commit` the main session (no `agent_id`) runs whose paths - the add's pathspecs (`-A` or `-u`
-// with none, the whole tree) as `git status` lists their changed files, the commit's as `super::carried` reads them - take a file
-// another agent's record holds. Refused, naming those files and the add (or commit) of the session's own paths alone.
-// `SWEEP_OK="<reason>"` in the command escapes (recorded). A subagent's own add or commit passes here (`super::judge` holds the
-// spec agents' commits).
-// GUARD_EDIT_OK: 477 T33 - adding an operation, the main session's broad add takes no spec agent's uncommitted edit
+// What is held: a `git add` or `git commit` the main session (no `agent_id`) runs whose paths take a file another agent's record
+// holds. They are the add's pathspecs (`-A` or `-u` with none, the whole tree) as `git status` lists their changed files, and the
+// commit's as `super::carried` reads them. It is refused, naming those files and the add (or commit) of the session's own paths
+// alone. `SWEEP_OK="<reason>"` in the command escapes (recorded). A subagent's own add or commit passes here (`super::judge`
+// holds the spec agents' commits).
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -34,8 +32,8 @@ use l7r_base::tool::{ask, ask_git_private};
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_tree_walk::tree::realpath;
 
-// The agents whose edits are recorded: the two spec agents, the tier review's cycle and a procedure's close-out runner (485 T133),
-// each editing in the coordinator's tree, and the close-out's verdict-apply step (485 T132), which edits an ident's directory there.
+// The agents whose edits are recorded, each of which edits in the coordinator's tree: the two spec agents, the tier review's
+// cycle, a procedure's close-out runner, and the close-out's verdict-apply step, which edits an ident's directory.
 const WRITERS: [&str; 5] = [
     "spec-cycle",
     "spec-amend",
@@ -44,7 +42,7 @@ const WRITERS: [&str; 5] = [
     "verdict-apply",
 ];
 const TOKEN: &str = "SWEEP_OK";
-// The record, one entry a file (a later edit replaces it), so it is bounded by the few files the agents edit and kept unpruned.
+// The record, one entry a file (a later edit replaces it), so it is bounded by the few files the agents edit.
 const RECORD: &str = "l7r-agent-edits.json";
 
 fn now() -> f64 {
@@ -165,22 +163,21 @@ fn work_blob(top: &Path, rel: &str) -> String {
         .to_owned()
 }
 
-// 477 T48: how long a record whose write has not landed (its file still matching `HEAD`) outlives the calls of the guard that
-// would spend it. A spec agent's Bash command is recorded before it runs, so every guard call while it ran found the file
-// matching `HEAD` and spent the fresh record (the 477 T38 rule), and the write then landed unrecorded, for the session's broad
-// add to take (477 T33's failure). 477 T54: since the call's own end settles its record ([`settle`]), this is the backstop alone,
-// for a call whose end is never seen (run in, or moved to, the background: its one `PostToolUse` comes at the launch or the
-// move). UNRESEARCHED knob: ten minutes, the longest timeout a foreground Bash call takes (600000 ms); a background call may run
-// past it.
+// How long a record whose write has not landed (its file still matching `HEAD`) outlives the calls of the guard that would spend
+// it. A spec agent's Bash command is recorded before it runs, so a guard call made while it runs finds the file matching `HEAD`;
+// were the record spent then, the write would land unrecorded, for the session's broad add to take. The call's own end settles
+// its record ([`settle`]), so this is the backstop alone, for a call whose end is never seen (run in, or moved to, the
+// background: its one `PostToolUse` comes at the launch or the move). UNRESEARCHED knob: ten minutes, the longest timeout a
+// foreground Bash call takes (600000 ms); a background call may run past it.
 pub(crate) const GRACE: Duration = Duration::from_secs(600);
 
-// 477 T38: every record of `top`'s files that is spent dropped from the store - `HEAD` no longer holds its blob (a commit took
-// the file), or the working file matches `HEAD` (the edit thrown away uncommitted, or undone). Run at every call of the guard,
-// so a discard is seen before the session's own next change of the same file makes it differ again. 477 T48, T54: a record
-// whose call has not been seen to end (`landed` false: a Bash command's, its file matching `HEAD` when recorded) is left as it
-// is inside its [`GRACE`] - its own call's end settles it ([`settle`]); past it, a match spends it and a difference lands it.
-// (477 T54: until then the first call finding its file differing marked it landed, so the session's own edit of a file the
-// command never wrote was held as the agent's until a commit took it.)
+// Drops from the store every record of `top`'s files that is spent: `HEAD` no longer holds its blob (a commit took the file), or
+// the working file matches `HEAD` (the edit was thrown away uncommitted, or undone). It runs before every call the guard judges,
+// so a discard is seen before the session's own next change of the same file makes it differ again. A record whose call has not
+// been seen to end (`landed` false: a Bash command's, its file matching `HEAD` when recorded) is left as it is inside its
+// [`GRACE`], since its own call's end settles it ([`settle`]); past it, a match spends it and a difference lands it. A difference
+// inside the grace lands nothing: the session may itself have edited a file that the command never wrote, and would find its own
+// edit held as the agent's.
 fn spend(top: &Path, common: &Path) {
     let mut all = load(common);
     let prefix = format!("{}/", top.to_string_lossy());
@@ -253,10 +250,10 @@ pub(crate) fn record(event: &Event, base: &str) {
     }
 }
 
-// 477 T54: a writer agent's Bash call ended (its `PostToolUse` or `PostToolUseFailure`): each record that call made and still
-// waiting is settled by its own end - dropped where its file still matches `HEAD` (the command did not write it), landed
-// otherwise. A call run in or moved to the background (`backgroundTaskId` in its response) has not ended: its records wait out
-// [`GRACE`]. Chosen over the agent's next call: parallel calls of one agent fire their pre-hooks together (477 T48).
+// A writer agent's Bash call ended (its `PostToolUse` or `PostToolUseFailure`): each record that call made and still waiting is
+// settled by its own end, dropped where its file still matches `HEAD` (the command did not write it), landed otherwise. A call
+// run in or moved to the background (`backgroundTaskId` in its response) has not ended: its records wait out [`GRACE`]. The
+// agent's next call would not do as the sign of an end, since parallel calls of one agent fire their pre-hooks together.
 pub(crate) fn settle(event: &Event, base: &str) {
     let call = field(&event.input, "tool_use_id");
     let moved = event
@@ -449,8 +446,7 @@ pub(crate) fn refusal(
             own.join(" ")
         )
     };
-    // 477 T53: message-check f8ada95651338c0e - an add stages the edits and the session's commit then carries them; a commit
-    // carries them at once
+    // an add stages the edits and the session's commit then carries them; a commit carries them at once
     let what = if is_add {
         "would stage another agent's uncommitted edits, and your commit would then include them"
     } else {

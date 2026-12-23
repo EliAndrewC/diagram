@@ -1,5 +1,4 @@
-// The coordinating session's restart record (494 T91): one try an update, each restart told once, a failed one never.
-// GUARD_EDIT_OK: feature 494 T91 - adding an operation, the restart's record, its cases
+// The coordinating session's restart record: one try an update, each restart told once, a failed one never.
 
 use std::path::Path;
 

@@ -1,5 +1,5 @@
-// The wake-up's stalls and holds (461 T107, T120, T152): a live runner's batch silent past the stall bound, a batch awaiting its
-// fix-up, and a hold over waiting work - moved out of `tests.rs` at the 1,000-line bar (468 T275).
+// The wake-up's stalls and holds: a live runner's batch silent past the stall bound, a batch awaiting its fix-up, a parked batch,
+// and a hold over waiting work.
 
 use super::*;
 
@@ -40,9 +40,9 @@ pub(super) fn run_live_at(
     wait(&w)
 }
 
-// 461 T107: batch 461-4's gate hung 4 h 51 min with the runner alive and no line written, and `make lane-wait` woke no one. A live
-// runner's open batch with no line past the stall bound (`STALL_S`, 45 minutes) is said once - the batch, its state and its attempt
-// file - and a re-armed wait is quiet over it until the batch writes again; a batch inside the bound is quiet.
+// A live runner's open batch with no line past the stall bound (`STALL_S`, 45 minutes), as when its gate hangs, is said once: the
+// batch, its state and its attempt file. A wait started again is quiet over it until the batch writes again, and a batch inside
+// the bound is quiet.
 #[test]
 fn a_batch_gating_past_the_stall_bound_with_no_line_is_said_once() {
     let t = TempDir::new("lane-wake-stall");
@@ -87,10 +87,9 @@ fn a_batch_gating_past_the_stall_bound_with_no_line_is_said_once() {
     );
 }
 
-// 461 T107 (its repair): a batch a stopped runner left open (461 T109: a refusal before the push after a green gate) lies silent
-// past the bound, and the next runner resumes it, writing no line of the batch until its carries end. The resume is no stall: the
-// silence counts from the runner's `start` line, a stall said before that start does not count as this one's, and a resume silent
-// past the bound is said.
+// A batch that a stopped runner left open lies silent past the bound, and the next runner resumes it, writing no line of it until
+// its carries end. The resume is no stall: the silence counts from the runner's `start` line. A stall said before that start does
+// not count as this one's, and a resume silent past the bound is said.
 #[test]
 fn a_resumed_batch_counts_its_silence_from_the_runners_start() {
     let said = |utc: &str| json!({"utc": utc, "event": "owed", "batch": "461-6", "why": "stalled"});
@@ -110,9 +109,9 @@ fn a_resumed_batch_counts_its_silence_from_the_runners_start() {
     assert_eq!(super::super::stalled(&lane, at + 3600.0, STALL_S), None);
 }
 
-// 461 T120: a batch awaiting its fix-up builder's commit is WAITING. Its runner ended idle on purpose, so no death line; it writes
-// no line while the builder works, so the stall bound never fires on it; past its own longer bound (`FIXUP_STALL_S`) it is said
-// once, the runner alive or not; and a batch whose fix-up was taken is an ordinary batch again.
+// A batch awaiting its fix-up builder's commit is waiting. Its runner ended idle on purpose, so there is no death line, and it
+// writes no line while the builder works, so the stall bound never fires on it. Past its own longer bound (`FIXUP_STALL_S`) it is
+// said once, the runner alive or not, and a batch whose fix-up was taken is an ordinary batch again.
 #[test]
 fn a_batch_awaiting_its_fix_up_is_neither_dead_nor_stalled_and_is_said_once_past_its_own_bound() {
     let ev = |utc: &str, event: &str, more: Value| {
@@ -186,8 +185,8 @@ fn a_batch_awaiting_its_fix_up_is_neither_dead_nor_stalled_and_is_said_once_past
     assert!(dead(&lane).is_some());
 }
 
-// 461 T120, the wait itself: over a batch awaiting its fix-up a dead runner is quiet, and past the fix-up's bound the wait writes
-// its one line, a live runner or none.
+// The wait itself: over a batch awaiting its fix-up a dead runner is quiet, and past the fix-up's bound the wait writes its one
+// line, with a live runner or none.
 #[test]
 fn the_wait_is_quiet_over_a_batch_awaiting_its_fix_up_and_says_it_once_past_the_bound() {
     let t = TempDir::new("lane-wake-fixup");
@@ -225,9 +224,9 @@ fn the_wait_is_quiet_over_a_batch_awaiting_its_fix_up_and_says_it_once_past_the_
     );
 }
 
-// 461 T152: a held lane is a stated state. With `make lane-hold` standing, no runner is the hold's doing: neither the hand-ins
-// queued under it nor a batch left open are said as a death, however far past the grace; once it is released the grace runs from
-// the release, and what is still unserved is said.
+// With `make lane-hold` standing, having no runner is the hold's doing: neither the hand-ins queued under it nor a batch left
+// open are said as a death, however far past the grace. Once it is released the grace runs from the release, and what is still
+// unserved is said.
 #[test]
 fn under_a_hold_no_runner_is_no_fault_and_the_grace_runs_from_the_release() {
     let t = TempDir::new("lane-wake-held");
@@ -283,9 +282,9 @@ fn under_a_hold_no_runner_is_no_fault_and_the_grace_runs_from_the_release() {
     assert_eq!(sleeps, 16);
 }
 
-// 461 T152 (its plan review): a hold forgotten after a landing by hand is not left to the coordinator's next turn. Once it is
-// `LANE_HOLD_STALE_S` old with a hand-in waiting or a batch open under it, the wait says it once a hold - its age, holder and
-// reason, what waits, `make lane-release`; a young hold, and a stale one nothing waits under, wake no one.
+// A forgotten hold is not left to the coordinator's next turn. Once it is `LANE_HOLD_STALE_S` old with a hand-in waiting or a
+// batch open under it, the wait says it once: its age, holder and reason, what waits, and `make lane-release`. A young hold, and
+// a stale one that nothing waits under, wake no one.
 #[test]
 fn a_hold_gone_stale_over_waiting_work_wakes_the_wait_once() {
     let t = TempDir::new("lane-wake-stale-hold");
@@ -332,7 +331,7 @@ fn a_hold_gone_stale_over_waiting_work_wakes_the_wait_once() {
         }
     });
     assert_eq!(got.unwrap(), ["lane: next"]);
-    // another hold is another saying: phase 1 (no hand-ins asked), its time unread and so stale at once, the open batch under it
+    // another hold is said again: no hand-ins asked, its time unreadable and so stale at once, the open batch under it
     std::fs::write(l7r_lane::lane_hold::path(c), "{").unwrap();
     let (got, sleeps) = run(c, false, &nothing);
     assert_eq!(
@@ -354,9 +353,8 @@ fn a_hold_gone_stale_over_waiting_work_wakes_the_wait_once() {
     );
 }
 
-// RED FIRST (489 T23): with the switch `validation` `off` the runner parks an open batch (489 T08), so it writes no line by design,
-// and it restarts no fix-up builder: lane-571, parked, woke the session with "has written no line for 45 minutes (carrying) with the
-// runner alive". The wait reads a parked batch as no stall, silent or awaiting its fix-up, and says each again once the switch is on.
+// With the switch `validation` `off` the runner parks an open batch, so that it writes no line by design, and restarts no fix-up
+// builder. The wait reads a parked batch as no stall, silent or awaiting its fix-up, and says each again once the switch is on.
 #[test]
 fn validation_off_reads_a_parked_batch_as_no_stall() {
     let t = TempDir::new("lane-wake-validation");
@@ -409,8 +407,7 @@ fn validation_off_reads_a_parked_batch_as_no_stall() {
     );
 }
 
-// A batch awaiting its tier review is no dead runner's and no silence however long is its stall (464 T09; moved from the batch
-// step's end-to-end tests, 494 T35).
+// A batch awaiting its tier review is no dead runner's, and no silence of it, however long, is a stall.
 #[test]
 fn a_batch_awaiting_its_tier_review_is_neither_dead_nor_stalled() {
     let utc = "2026-11-30T05:00:01Z";
@@ -425,10 +422,9 @@ fn a_batch_awaiting_its_tier_review_is_neither_dead_nor_stalled() {
     assert!(super::super::stalled(&lane[..1], 1.0e12, 1.0).is_some());
 }
 
-// RED FIRST (499 T88): at `run-dispatch` `runner` a failed step parks the batch and the runner lives on (499 T39), its own `owed`
-// line saying so; the wait read its silence as a stall 45 minutes on, as it read lane-571's under the switch `validation` (489 T23).
-// It reads the live runner's park as that switch's: quiet while it stands, and its silence counted from the `unparked` move once
-// taken up, as from a runner's `start`. Would catch: a parked batch said again as a stall, or a batch taken up said stalled at once.
+// At `run-dispatch` `runner` a failed step parks the batch and the runner lives on, its own `owed` line saying so. The wait is
+// quiet while that park stands, and once the batch is taken up it counts the silence from the `unparked` move, as from a runner's
+// `start`. Would catch a parked batch said again as a stall, or a batch just taken up said to be stalled at once.
 #[test]
 fn a_batch_the_live_runner_parked_is_no_stall_and_its_silence_counts_from_its_unpark() {
     let t = TempDir::new("lane-wake-runner-park");

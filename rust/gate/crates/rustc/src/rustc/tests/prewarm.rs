@@ -1,7 +1,7 @@
-// The pre-warm of a pool tree (feature 451 T316): the test builds of the crates the commits since a handout moved, asked as a real
-// run asks them; ended by a real run in its tree and starting nothing while no slot is spare, each only once the build in flight
-// is done - a build is never cut (feature 451 T336) - never in the slots' queue, off at `L7R_PREWARM=0`, one a tree, and exit 0
-// whatever cargo said.
+// The pre-warm of a pool tree: the test builds of the crates that the commits since a handout moved, asked as a real run asks them. A
+// real run in its tree ends it, and it starts nothing while no slot is spare, but in both cases a build in flight is finished first;
+// only a hung build, or one that a build on the critical path waits behind, is killed. It never waits in the slots' queue, runs one a
+// tree, is off at `L7R_PREWARM=0`, and exits 0 whatever cargo said.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -48,9 +48,9 @@ pub(super) fn moved_tree(edited: &str) -> (TempDir, String) {
     (root, since)
 }
 
-// A ceiling no load reaches before the pre-warm asks its first build (468 T262): its clock starts before its first look at the tree, so
-// 50 ms passed with no build asked under the correctness tier's load (check-1365) and `until_calls` waited out its minute. A test of
-// the ceiling passing mid-build sleeps it out after the first build is seen asked, so it has passed before that build ends.
+// A ceiling that no load reaches before the pre-warm asks its first build: its clock starts before the looks made ahead of that build (a
+// run at work, a slot to spare), so a short one can pass with no build asked, and `until_calls` then waits out its minute. A test of the
+// ceiling passing mid-build sleeps it out after the first build is seen asked, so it has passed before that build ends.
 const CEILING_MS: u64 = 2_000;
 
 pub(super) fn knobs(ceiling_ms: u64) -> Knobs {
@@ -60,7 +60,7 @@ pub(super) fn knobs(ceiling_ms: u64) -> Knobs {
         proc_root: PathBuf::from("/proc"),
         lock_s: 30.0,
         hung: Duration::from_secs(60),
-        // no stranded build is swept from the machine's real `/proc` by a test (470 T84; `prewarm_stranded.rs` sweeps its own)
+        // no test sweeps a stranded build from the machine's real `/proc` (`prewarm_stranded.rs` sweeps its own)
         strays: PathBuf::new(),
     }
 }
@@ -102,9 +102,9 @@ fn codes(root: &Path) -> Vec<i64> {
         .collect()
 }
 
-// Is the one slot under `dir` let go? Asked of a taker that waits, a minute at most: a slot just let go can read held for a moment, a
-// child another test's thread is starting holding a copy of its open file until its exec (`slot.rs`) - so a bare `spare` straight
-// after a pre-warm failed once inside a batch gate's coverage run (451 T424), where a hold never let go still fails here.
+// Is the one slot under `dir` let go? Asked of a taker that waits, a minute at most, and not of `spare`: a slot just let go can read
+// held for a moment, because a child that another test's thread is starting holds a copy of its open file until its exec (`slot.rs`). A
+// hold never let go still fails here.
 fn let_go(dir: &Path) -> bool {
     let slots = Slots {
         ceiling: Duration::from_secs(60),
@@ -136,8 +136,8 @@ fn the_moved_crates_test_builds_are_asked_as_a_real_run_asks_them_a_crate_before
         b.display()
     );
     assert_eq!(builds(&world), [asked.clone()]);
-    // one phase line a build - the test build's, then each lint pass's (451 T411) - its step and crate named: never a `build`,
-    // which the readers book as the task's compile
+    // one phase line a build - the test build's, then each lint pass's - its step and crate named: never a `build`, which the readers
+    // book as the task's compile
     let lines = phases(&root);
     assert_eq!(lines.len(), 3, "{lines:?}");
     assert_eq!(
@@ -178,8 +178,8 @@ fn a_real_run_in_its_tree_ends_it_once_the_build_in_flight_is_done() {
     let done = std::thread::scope(|s| {
         let slow = Slow::lay(&world);
         let going = s.spawn(|| run(&world, &since(&from), &knobs(60_000)));
-        // cargo is in the first crate's build when a run of the checks joins the tree's record: the build is not cut (a rustc
-        // killed mid-write leaves a session no later build links from, feature 451 T336)
+        // cargo is in the first crate's build when a run of the checks joins the tree's record: the build is not cut, because a rustc
+        // killed mid-write leaves an incremental session that no later build links from
         until_calls(&world, 1);
         stage(&world.target, 4242, me().start);
         still_building(&root);
@@ -197,7 +197,7 @@ fn a_real_run_in_its_tree_ends_it_once_the_build_in_flight_is_done() {
     // the build ended as cargo ended it, and the second crate was never asked
     assert_eq!(builds(&world).len(), 1);
     assert_eq!(codes(&root), [0]);
-    // and one started while a run is at work asks cargo nothing - `a`, kept warm by the first (468 T237), not counted as left
+    // and one started while a run is at work asks cargo nothing - `a`, kept warm by the first, not counted as left
     let again = run(&world, &since(&from), &knobs(600_000));
     let said = again.stdout;
     assert!(said.contains("1 crate(s) left to it"), "{said}");
@@ -221,14 +221,14 @@ fn it_starts_a_crate_only_while_a_slot_is_spare_and_never_cuts_the_one_in_flight
             signed.contains("pre-warm): cargo test --no-run"),
             "{signed}"
         );
-        // and its hold's start mark, step `prewarm`, written before its build (470 T49)
+        // and its hold's start mark, step `prewarm`, written before its build
         let marks = std::fs::read_to_string(slots.join(crate::rustc::slot::mark::FILE)).unwrap();
         assert!(
             marks.contains(r#""step":"prewarm""#) && marks.contains(r#""slot":"wide""#),
             "{marks}"
         );
-        // a real compile takes the last slot: the build in flight goes on, ends as cargo ends it and keeps its slot to that end
-        // (470 T42: a slot given back let a third compile start beside the build, unbounded by any slot), so a third waits
+        // a real compile takes the last slot: the build in flight goes on, ends as cargo ends it and keeps its slot to that end, so a
+        // third compile waits. A slot given back early would let that third start beside a build no slot counts
         let real = take(&world.slots, "a real run\n", &mut |_| {});
         // (it may wait a moment: the pre-warm's own look for a spare slot holds the slot's lock while it looks)
         assert!(real.hold.is_some());
@@ -285,7 +285,7 @@ fn the_ceiling_passing_mid_build_ends_it_after_that_build() {
 
 #[test]
 fn a_build_past_its_hung_bound_is_killed_gives_its_slot_back_and_ends_the_pre_warm() {
-    // 470 T18: a pre-warm's cargo of `rust/guard` sat in its build 5h36m on 2026-12-01, holding one of the two slots
+    // a cargo can hang in its build for hours, holding one of the two slots
     let (root, from) = moved_tree("a");
     let mut world = world_with(&root, SLOW);
     let slots = scratch("prewarm-hung");
@@ -294,7 +294,7 @@ fn a_build_past_its_hung_bound_is_killed_gives_its_slot_back_and_ends_the_pre_wa
         hung: Duration::from_millis(200),
         ..knobs(60_000)
     };
-    // the build directory's lock, as cargo leaves it (470 T20: the record names it and who holds it)
+    // the build directory's lock, as cargo leaves it: the record names it and who holds it
     let lock = world.target.join("debug/.cargo-lock");
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
     std::fs::write(&lock, "").unwrap();
@@ -317,7 +317,7 @@ fn a_build_past_its_hung_bound_is_killed_gives_its_slot_back_and_ends_the_pre_wa
         "its test build ran past 0 s",
         "1 crate(s) not built, and 4 lint pass(es) not run",
     );
-    // 470 T20: what it waited on, read before the kill - the stand-in cargo's process, its wait channel, the build directory's lock
+    // what it waited on, read before the kill: the stand-in cargo's process, its wait channel, the build directory's lock
     let head = "=== prewarm: rust/a - its test build hung, read before its kill: pid ";
     assert!(record.starts_with(head), "{record}");
     assert!(record.contains(" wchan "), "{record}");
@@ -329,7 +329,7 @@ fn a_build_past_its_hung_bound_is_killed_gives_its_slot_back_and_ends_the_pre_wa
     assert_eq!((builds(&world).len(), codes(&root)), (1, vec![137]));
 }
 
-// The record a hung build's line names (470 T20), read; the line's other words held to `ran` and the next line's to `left`.
+// The record a hung build's line names, read; the line's other words held to `ran` and the next line's to `left`.
 fn read_first(said: &str, ran: &str, left: &str) -> String {
     let before = format!("prewarm: rust/a - {ran} (L7R_PREWARM_HUNG) and was killed; its processes and cargo's locks read before the kill: ");
     let after = "; a link it leaves mixed is healed by the builder's next build\n";
@@ -366,7 +366,7 @@ fn until_lint(world: &World) {
 
 #[test]
 fn a_lint_pass_in_flight_keeps_its_slot_as_a_test_build_does() {
-    // 470 T07: the lint's warm is asked in the same slot as a test build and keeps its rules (470 T42: its slot to its end)
+    // the lint's warm is asked in the same slot as a test build and keeps its rules, its slot held to its end among them
     let (root, from) = moved_tree("a");
     let mut world = world_with(&root, SLOW_LINT);
     let slots = scratch("prewarm-lint-slots");
@@ -494,7 +494,7 @@ fn it_is_off_at_the_knob_one_a_tree_and_a_crate_that_does_not_build_fails_nothin
     let failed = run(&world, &since(&from), &knobs(60_000));
     assert_eq!(failed.code, 0);
     assert!(failed.stdout.contains("prewarm: rust/a - cargo test --no-run exited 1; left to the builder's own run, which says why\nprewarm: rust/b - cargo test --no-run exited 1"), "{}", failed.stdout);
-    // and each crate's first lint pass, red, its last (451 T411)
+    // and each crate's first lint pass, red, its last
     assert_eq!(codes(&root), [1, 1, 1, 1]);
     // a cargo that cannot start is the same
     let cargo = std::mem::replace(&mut world.cargo, "/nonexistent/cargo".to_owned());
@@ -519,7 +519,7 @@ fn it_is_off_at_the_knob_one_a_tree_and_a_crate_that_does_not_build_fails_nothin
     assert_eq!(Knobs::of(&world).ceiling, Duration::from_secs(7));
     world.root = l7r_base::env::Rooted::with(&*root, &[]);
     assert_eq!(Knobs::of(&world).ceiling, Duration::from_secs(900));
-    // the hung bound too (470 T18)
+    // the hung bound too
     assert_eq!(Knobs::of(&world).hung, Duration::from_secs(900));
     world.root = l7r_base::env::Rooted::with(&*root, &[("L7R_PREWARM_HUNG", "8")]);
     assert_eq!(Knobs::of(&world).hung, Duration::from_secs(8));
@@ -577,8 +577,7 @@ fn the_pre_warm_keeps_the_keys_a_builders_first_test_build_and_lint_are_told_alo
     let world = lane_world(&root, "exit 0", &dir);
     let done = run(&world, &since(&from), &knobs(60_000));
     let warmed = asked(&world);
-    // with both wide slots held, the builder's first test build takes the lane (451 T367) and so does each pass of its first
-    // lint (451 T411)
+    // with both wide slots held, the builder's first test build takes the lane and so does each pass of its first lint
     let _held = both_held(&dir);
     put(&root, "rust/a/src/lib.rs", "pub const EDITED: u8 = 2;\n");
     assert_eq!(first_test(&world, &root), SMALL);
@@ -683,7 +682,7 @@ fn a_crate_that_names_itself_is_warmed_at_all_three_passes_and_the_lint_is_off_a
     assert!(!off.stdout.contains("lint pass"), "{}", off.stdout);
 }
 
-// Each pre-warm build's line names the crates cargo compiled (451 T528): the test build one, each lint pass two.
+// Each pre-warm build's line counts the crates cargo compiled: the test build one, each lint pass two.
 #[test]
 fn each_pre_warm_build_writes_the_crates_cargo_compiled() {
     let (root, _) = fixture();
@@ -699,7 +698,7 @@ fn each_pre_warm_build_writes_the_crates_cargo_compiled() {
     assert_eq!(counted, [1, 2, 2].map(serde_json::Value::from));
 }
 
-// The commit the tree's own git directory keeps as its cache's warm one (470 T08), empty where none is kept.
+// The commit the tree's own git directory keeps as its cache's warm one, empty where none is kept.
 pub(super) fn built(root: &Path) -> String {
     std::fs::read_to_string(root.join(".git/prewarm-built"))
         .unwrap_or_default()
@@ -709,7 +708,7 @@ pub(super) fn built(root: &Path) -> String {
 
 #[test]
 fn it_advances_the_tree_s_warm_commit_only_where_it_built_everything_it_was_asked() {
-    // every build green: the commit it measured from is the cache's warm one, for the next handout to count from (470 T08)
+    // every build green: the commit it measured from is the cache's warm one, for the next handout to count from
     let (root, from) = moved_tree("a");
     let world = world_with(&root, "exit 0");
     assert_eq!(run(&world, &since(&from), &knobs(60_000)).code, 0);
@@ -733,7 +732,7 @@ fn it_advances_the_tree_s_warm_commit_only_where_it_built_everything_it_was_aske
 
 #[test]
 fn the_locks_section_names_each_cargo_lock_and_who_holds_or_waits_on_it() {
-    // 470 T20: a lock wait shows as a holder in `/proc/locks` beside the waiter's `->` line, matched by the file's inode
+    // a lock wait shows as a holder in `/proc/locks` beside the waiter's `->` line, matched by the file's inode
     use crate::rustc::prewarm::hung::locks;
     use std::os::unix::fs::MetadataExt as _;
     let dir = scratch("prewarm-locks");
@@ -765,7 +764,7 @@ fn the_locks_section_names_each_cargo_lock_and_who_holds_or_waits_on_it() {
     );
 }
 
-// A hung build whose record could not be written says so on its line (470 T20's `none written`).
+// A hung build whose record could not be written says so on its line.
 #[test]
 fn a_hung_build_with_no_record_says_none_written() {
     use crate::rustc::prewarm::{said_of, End, Job};
@@ -783,8 +782,8 @@ fn a_hung_build_with_no_record_says_none_written() {
 
 #[test]
 fn a_pre_warm_that_takes_a_room_slot_marks_it_room() {
-    // lane-147's review f203: with the counted slot held, the pre-warm's `free_now` takes a room slot (two room slots here, so one
-    // is spare beside it) - its start mark says `room` (or `room-2`, its place), step `prewarm`, never `wide`
+    // with the counted slot held, the pre-warm's `free_now` takes a room slot (two room slots here, so one is spare beside it), and its
+    // start mark says `room` (or `room-2`, its place), step `prewarm`, never `wide`
     let (root, from) = moved_tree("a");
     let mut world = world_with(&root, "exit 0");
     let slots = scratch("prewarm-room");
@@ -807,9 +806,9 @@ fn a_pre_warm_that_takes_a_room_slot_marks_it_room() {
     drop(real);
 }
 
-// 468 T189: a hung build's kill starts no process, so a container at its process limit still ends it - the group's leader and its
-// member alike. Only a real child's pid is ever passed here: the old body, handed 4294967295, ran `kill -s KILL -- -4294967295
-// 4294967295`, which procps reads as -1, and ended the container twice (2026-12-05 14:04Z, 14:08Z).
+// A hung build's kill starts no process, so a container at its process limit still ends it, the group's leader and its member alike.
+// Only a real child's pid may ever be passed here: a pid that wraps to -1 is every process the caller may signal, which ends the
+// container.
 #[test]
 fn a_hung_build_s_kill_starts_no_process_and_ends_its_group() {
     use std::os::unix::process::CommandExt as _;
@@ -828,9 +827,9 @@ fn a_hung_build_s_kill_starts_no_process_and_ends_its_group() {
     assert!(!member.wait().unwrap().success());
 }
 
-// 468 T189, T193: no pid that is not a child's is ever sent a signal - 0 (the caller's own group), 1 (init, its group everything),
-// past `i32` (the old program's -1) - the targets asked of `kill_targets` and read through the shared guard's `arg`, so no signal
-// is sent whatever the answer.
+// No pid that is not a child's is ever sent a signal: not 0 (the caller's own group), 1 (init, its group everything), nor one past
+// `i32`, which would wrap to -1 or another group. The targets are asked of `kill_targets` and read through the shared guard's `arg`, so
+// no signal is sent whatever the answer.
 #[test]
 fn a_hung_build_s_kill_targets_no_group_but_a_child_s() {
     use crate::rustc::prewarm::kill_targets;
@@ -845,7 +844,7 @@ fn a_hung_build_s_kill_targets_no_group_but_a_child_s() {
     assert_eq!(kill_targets(2).map(arg), [Some(-2), Some(2)]);
 }
 
-// `--since <commit> --cover`: a fix-up's pre-warm (468 T229).
+// `--since <commit> --cover`: a fix-up's pre-warm.
 fn covered(commit: &str) -> Vec<String> {
     vec![
         "--since".to_owned(),
@@ -861,9 +860,9 @@ fn noting_targets(rest: &str) -> String {
     )
 }
 
-// 468 T229: a fix-up's tree is handed out at its batch's commit and its first `make crate-checks` compiled the coverage build cold
-// (20 to 38 crates, 218-432 s, 11 fix-ups on 2026-12-05) - so `--cover` warms each moved crate's coverage build too, after the test
-// builds and before the lint passes, in the crate's cover directory and with the coverage run's own words, so that run finds it fresh.
+// A fix-up's tree is handed out at its batch's commit, and its first `make crate-checks` would compile the coverage build cold, for
+// minutes. So `--cover` warms each moved crate's coverage build too, after the test builds and before the lint passes, in the crate's
+// cover directory and with the coverage run's own words, so that the run finds it fresh.
 #[test]
 fn a_fixup_s_pre_warm_warms_the_moved_crates_coverage_builds_where_the_coverage_run_builds_them() {
     let (root, from) = moved_tree("b");
@@ -959,8 +958,7 @@ fn a_flag_after_since_other_than_cover_is_a_usage_error() {
     assert!(builds(&world).is_empty());
 }
 
-// 468 T229: a named crate's coverage build is asked by its package (`-p`), as the coverage run asks it - lane-220's uncovered
-// `-p`, the tree above naming no package.
+// A named crate's coverage build is asked by its package (`-p`), as the coverage run asks it; the tree above names no package.
 #[test]
 fn a_named_crate_s_coverage_build_is_asked_by_its_package() {
     let (root, _) = moved_tree("b");
@@ -973,7 +971,7 @@ fn a_named_crate_s_coverage_build_is_asked_by_its_package() {
     );
 }
 
-// 477 T628: `L7R_COVER_JOBS` set asks the pre-warm's coverage build its own -j, past the slot's, as the coverage run's does.
+// `L7R_COVER_JOBS` set asks the pre-warm's coverage build its own -j, past the slot's, as the coverage run's does.
 #[test]
 fn a_named_crate_s_coverage_build_asks_the_cover_jobs_knob_where_set() {
     let (root, _) = moved_tree("b");

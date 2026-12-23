@@ -1,4 +1,4 @@
-// The kind tag (477 T343): its forms read, refused, and written after a line's leading tags; each kind's follow limits (477 T348).
+// The kind tag: its forms read, refused, and written after a line's leading tags; and each kind's follow limits.
 
 use super::{follow, of, parse, tagged, KINDS};
 
@@ -64,7 +64,7 @@ fn every_kind_has_its_expected_rate_and_a_local_fix_the_lowest() {
     assert!(KINDS.iter().all(|k| k.expected <= structural.expected));
 }
 
-// A tagged line takes its kind's follow limits, an untagged line, a tag that does not read or no line the default (477 T348).
+// A tagged line takes its kind's follow limits; an untagged line, a tag that does not read or no line takes the default.
 #[test]
 fn a_task_s_kind_sets_its_follow_limits_and_no_kind_takes_the_default() {
     let d = (2, 10);

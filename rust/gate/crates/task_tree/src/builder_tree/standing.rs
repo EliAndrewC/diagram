@@ -1,6 +1,6 @@
-// THE POOL'S STANDING COMMANDS (the module's doc): `list` (`make builder-trees`), `drop` (`make builder-tree-drop`), `adopt`
-// (`make builder-tree-adopt`) and `lane` (the lane's tree at a batch's start) - each reads the registry whole and none hands a
-// tree out; `take` and `release` stay in the module.
+// The pool's standing commands: `list` (`make builder-trees`), `drop` (`make builder-tree-drop`), `adopt` (`make
+// builder-tree-adopt`) and `lane` (the lane's tree at a batch's start). Each reads the registry whole and none hands a tree out;
+// `take` and `release` are in the parent module.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -16,9 +16,8 @@ use super::{
 };
 use crate::{git, reply};
 
-// The roles of the trees the tools make and own (the resolver's words, `l7r_base::layout::Layout::role_tree`), the registry's
-// one list since 476 T92 (`pages` and `coordinator` among them): no builder adopts one, but the lane's tree, `land`, is adopted
-// as the lane's.
+// The roles of the trees the tools make and own, in the words of `l7r_base::layout::Layout::role_tree`. No builder's task adopts
+// one; the lane's tree, `land`, is adopted as the lane's.
 const TOOLS_ROLES: [&str; 6] = builder_pool::ROLES;
 
 // The size of a tree's build cache as `du -sh` says it, `none` where there is none.
@@ -69,7 +68,7 @@ pub(super) fn list(p: &Pool, env: &Env) -> Reply {
     reply(out, String::new(), 0)
 }
 
-// The registered tree `arg` names: its path, or its bare name (`b9`, 494 T61: refused as no pool tree on 2026-12-19).
+// The registered tree that `arg` names, by its path or by its bare name (`b9`).
 fn find(trees: &[Tree], arg: &str) -> Option<usize> {
     trees.iter().position(|t| {
         marks::same_tree(&t.tree, Path::new(arg)) || t.tree.file_name().is_some_and(|n| n == arg)
@@ -144,19 +143,21 @@ pub(super) fn drop_tree(p: &Pool, arg: &str, env: &Env) -> Reply {
     reply(said, failed, code)
 }
 
-// Why the lane's tree may not go yet (feature 461 T49), None when it may: the lane's runner lives (`l7r-lane/lane.lock` held, the
-// lane's `runner::held`) or its supervisor restarts it (486 T23, `l7r_lane::lane_wake::runner_restarting`), or a batch of `l7r-lane/lane.jsonl` is open (the lane's `log::batches` and `Batch::open`: a batch's
-// lines are those naming it after its `batch` line, and only a `landed` or a `stop` naming it ends it (a `stop` marked open no end, 477 T248) - the runner's own `stop`
-// names none, and its batch is resumed at the next start). Read here as `tree`'s `state::lane_run` reads them (461 T17): the
-// lane crate builds on this one, so a dependency on it would be a cycle.
+// Why the lane's tree may not go yet, None when it may: the lane's runner lives (it holds `l7r-lane/lane.lock`), its supervisor
+// is restarting it, or a batch of `l7r-lane/lane.jsonl` is open. A batch opens with its `batch` line and is ended by a `landed`
+// or a `stop` line that names it, unless that `stop` is marked open or a later line of the batch's work follows. The runner's own
+// `stop` names no batch, which is then resumed at the next start.
+//
+// This is a reading of its own, narrower than `l7r_lane::lane_log::batches`: after a `stop`, only a `carry`, `eject`, `run`,
+// `attribute` or `push` line opens the batch again.
 fn lane_busy(common: &Path) -> Option<String> {
     let dir = common.join("l7r-lane");
-    // the shared probe, which lets the lock it took go by `flock -u`: a probe that only closed its file left the lock held behind a
-    // copy of the descriptor in a child another thread had forked, and the next probe read a runner (462 T567)
+    // the shared probe releases the lock it took with `flock -u`. One that only closed its file could leave the lock held by a
+    // copy of the descriptor in a child that another thread had forked, and the next probe would read a runner
     if l7r_lane::lane_wake::runner_lives(common) {
         return Some("the lane's runner lives - make lane-stop TIER=lane".to_owned());
     }
-    // 486 T23: a supervisor holding its lock restarts the runner within its grace, and the restarted runner brings this tree
+    // a supervisor that holds its lock restarts the runner within its grace, and the restarted runner uses this tree
     if l7r_lane::lane_wake::runner_restarting(common) {
         return Some(
             "the lane's runner is restarting under its supervisor - wait for it, then make lane-stop TIER=lane".to_owned(),
@@ -177,7 +178,7 @@ fn lane_busy(common: &Path) -> Option<String> {
         }
         if let Some(b) = batches.iter_mut().rev().find(|b| b.0 == id) {
             match event {
-                // 477 T248: a stop marked open (`lane_log::OPEN_FIELD`) holds a change, not the batch, as `state_of` reads it
+                // a stop marked open (`lane_log::OPEN_FIELD`) sets down a change, not the batch
                 "stop" if line[l7r_lane::lane_log::OPEN_FIELD] == true => b.1 = true,
                 "landed" | "stop" => b.1 = false,
                 "carry" | "eject" | "run" | "attribute" | "push" => b.1 = true,
@@ -190,7 +191,7 @@ fn lane_busy(common: &Path) -> Option<String> {
 }
 
 // [`adopt`]'s `git worktree list --porcelain` in `clone` as text, or, where git did not start (its tries spent,
-// `l7r_base::spawn`), the refusal that says so - 462 T649: it read as no worktree, so a builder's tree was refused as none.
+// `l7r_base::spawn`), the refusal that says so. Read as an empty list, it would have a builder's tree refused as no worktree.
 pub(super) fn listed_of(
     read: std::io::Result<std::process::Output>,
     clone: &Path,
@@ -204,7 +205,7 @@ pub(super) fn listed_of(
 }
 
 // The worktree `arg` names in `listed` ([`listed_of`]'s read) that is none of `not_builders`: its path, or the refusal that says
-// why not - the listing's own where git did not start (462 T649), else that `arg` is no builder's worktree of `clone`.
+// why not - the listing's own where git did not start, else that `arg` is no builder's worktree of `clone`.
 pub(super) fn builder_tree_of(
     listed: Result<String, String>,
     arg: &str,
@@ -235,9 +236,8 @@ pub(super) fn adopt(p: &Pool, arg: &str, tasks: &[String], feature: &str, env: &
         crate::git_out(&p.clone, &["worktree", "list", "--porcelain"]),
         &p.clone,
     );
-    // the landings' and the review's trees are their tools' (`land-tooling.sh`, `review-tree.sh`; `land` was the retired
-    // `land-alone.sh`'s), but the lane's, which joins as its own (feature 461 D1); each where the resolver makes its role (463 T063);
-    // and the coordinator's tree and the main checkout are nobody's to adopt
+    // the tools' trees are their own (`scripts/land-tooling.sh`, `scripts/gates/review-tree.sh`), each where the resolver makes
+    // its role; the lane's alone is adopted, as the lane's. The coordinator's tree and the main checkout are nobody's to adopt
     let not_builders: Vec<PathBuf> = TOOLS_ROLES
         .iter()
         .filter(|_| !lane)
@@ -290,16 +290,16 @@ pub(super) fn adopt(p: &Pool, arg: &str, tasks: &[String], feature: &str, env: &
     )
 }
 
-// THE LANE'S TREE AT A BATCH'S START (feature 461 T13, D1): the registry's lane tree brought to `origin/main`, fetched first, by
-// the rule the retired `land-alone.sh` step 4 kept (`reset --hard`, `clean -fdq`, `checkout --detach`), its path on stdout.
+// The lane's tree at a batch's start: the registry's lane tree brought to `origin/main`, fetched first, whatever it held reset
+// and cleaned away, its path on stdout.
 pub(super) fn lane_start(p: &Pool, env: &Env) -> Reply {
     let trees = builder_pool::read_all(&p.common);
     let Some(t) = trees.iter().find(|t| t.lane()) else {
         return refused(format!("builder-tree lane: no lane's tree is in the pool - make builder-tree-adopt TREE={} (the landing worktree, its cache warm; a new tree would start cold, plan D1)\n", lane_path(p, env).display()));
     };
     let tree = &t.tree;
-    // gone from disk (461 T50): made again at its path - what it held is reset away below in any case, and its cache lives beside it
-    // by the tree's name, so it stays warm; the drop is no route here, refused while the runner that called this lives (T49)
+    // gone from disk: made again at its path. What it held is reset away below in any case, and its cache, which lives apart
+    // under the tree's name, stays warm. Dropping it instead would be refused, since the runner that called this lives
     let mut said = String::new();
     if !tree.is_dir() {
         let tree_text = tree.to_string_lossy();

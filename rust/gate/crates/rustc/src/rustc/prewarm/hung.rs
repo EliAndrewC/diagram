@@ -1,14 +1,14 @@
-// A HUNG BUILD IS READ BEFORE ITS KILL (470 T20). On 2026-12-01 a pre-warm's cargo of `rust/guard` sat 5h36m in one build
-// (`diagram-backlog-t270`) until the session killed it, and why - a wait on a lock, a rustc that never returned - was never read. T18
-// bounds such a build at `L7R_PREWARM_HUNG` and kills its process group; the kill ends what would say why, so the build is read
-// first, into a record its line names: cargo and every process under it as `alive.rs` reads a slow test run (each one's state, wait
-// channel, command line, and its threads' wait channels - a lock wait reads `flock_lock_inode_wait` or `locks_lock_inode_wait`, a
-// child's wait `do_wait`), then CARGO'S LOCKS - the build directory's `.cargo-lock` under each profile of the target directory and
-// the package cache's lock files in cargo's home - each with who holds it and who waits on it, from `/proc/locks` matched by the
-// file's inode. The record goes to `alive/` beside the event logs with the slow test runs' records, under their cap and their
-// pruning. Label: the algorithmically easier route - the existing reader reused, the inode matched alone (a device number in
-// `/proc/locks` is the kernel's, which `stat` reports differently for some file systems; two locked files with one inode on two
-// devices at once is a coincidence the record only over-lists).
+// A HUNG BUILD IS READ BEFORE ITS KILL: a build past `L7R_PREWARM_HUNG` has its process group killed, and the kill ends what would say
+// why it hung - a wait on a lock, a rustc that never returned. So it is read first, into a record its line names: cargo and every
+// process under it as `alive.rs` reads a slow test run (each one's state, wait channel, command line, and its threads' wait channels -
+// a lock wait reads `flock_lock_inode_wait` or `locks_lock_inode_wait`, a child's wait `do_wait`), then CARGO'S LOCKS - the build
+// directory's `.cargo-lock` under each profile of the target directory and the package cache's lock files in cargo's home - each with
+// who holds it and who waits on it, from `/proc/locks` matched by the file's inode. The record goes to `alive/` beside the event logs
+// with the slow test runs' records, under their cap and their pruning.
+//
+// THE INODE IS MATCHED ALONE, which is the simpler way: a device number in `/proc/locks` is the kernel's, which `stat` reports
+// differently for some file systems. Two locked files with one inode on two devices at once would only make the record list a lock too
+// many.
 
 use std::fmt::Write as _;
 use std::os::unix::fs::MetadataExt as _;

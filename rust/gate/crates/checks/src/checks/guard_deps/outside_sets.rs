@@ -1,12 +1,11 @@
-// ONE FEATURE SET AN OUTSIDE LIBRARY ACROSS THE GATE'S TEST BUILDS (feature 497 T06). `feature_sets.rs` holds a workspace crate to
-// one set (451 T325), but an outside crate's features come from the outside crates' own manifests too, which it does not read: three
-// roots (`gate`, `measure`, `mode_a`) named `aho-corasick` with `default`, every other root got it from `regex-automata` with its
-// features by name, and 36 libraries above it were compiled twice, unseen until 489 T47 read cargo's unit graph
-// (`docs/records/measurements/2026-12-19/489-t47-express-lane/`, `roots.py`).
+// ONE FEATURE SET AN OUTSIDE LIBRARY ACROSS THE GATE'S TEST BUILDS. `feature_sets.rs` holds a workspace crate to one set, but an outside
+// crate's features come from the outside crates' own manifests too, which it does not read. One root that names `aho-corasick` with
+// `default`, where the others reach it through `regex-automata` with its features by name, is enough to have every library above it
+// compiled twice, and nothing else says so.
 //
 // THE RULE: over the test build of each crate of the gate (`rust/gate` and `rust/gate/crates/*`), an outside library is compiled with
-// the same features whichever crate is the root. The guard's family (its `test-env`), `embed` and `mode_a` build sets of their own
-// (`roots.py`, 2026-12-20: `libc`, `log`, `serde`, `syn` and others differ there) and are not judged.
+// the same features whichever crate is the root. The guard's family (its `test-env`), `embed` and `mode_a` build sets of their own and
+// are not judged.
 //
 // It reads `cargo metadata` (offline, nothing compiled): each package's features and dependencies, and the lock's graph resolved for
 // the host. Cargo's feature resolver (version 2) is followed for each root: a dev-dependency for the root alone, an optional

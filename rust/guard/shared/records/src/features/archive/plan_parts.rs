@@ -1,28 +1,25 @@
-// A feature's OPEN plan rolled over into parts (477 T238): where `plan.md` runs past [`MD_BOUND`](super::MD_BOUND), the md-size bar, its oldest
-// open task sections move, whole and in order, to `plan/<nn>-<heading>.md` beside it, and `plan.md` keeps its head, a list of the
-// parts where the sections stood, and its newer sections after the list's end mark, where a filing or a builder appends as before.
-// A later run moves the oldest sections after the end mark into the next parts. WHY: 477's plan.md stood at 40,984 bytes against
-// its 25,108-byte md-size row on 2026-12-09, every section in it an open task's (so `make plan-archive` freed nothing), and every
-// lane batch failed `make done`'s preflight md-size on it (ask:lane-370-stuck-on-rows-naming-no-change).
+// A feature's OPEN plan rolled over into parts: where `plan.md` runs past [`MD_BOUND`](super::MD_BOUND), the md-size bar, its
+// oldest open task sections move, whole and in order, to `plan/<nn>-<first>-to-<last>.md` (its first and last task) beside it,
+// and `plan.md` keeps its head, a list of the parts where the sections stood, and its newer sections after the list's end mark,
+// where a filing or a builder appends as before. A later run moves the oldest sections after the end mark into the next parts.
+// `make plan-archive` moves finished sections alone, so a plan whose every section is an open task's would otherwise stand past
+// the bar, and the md-size check would refuse every batch until one closed.
 //
-// THE PLAN IS NEVER CHANGED BY THE CUT: a part holds whole task sections (a `## ` or `### ` heading led by a task id, to the next
-// such heading of another task), each byte as it stood, after one comment line naming it; [`full`] reads the plan back byte for
-// byte as it stood unsplit. A section's own edits (a builder filling its stub) are made in the part that holds it.
+// THE PLAN IS NEVER CHANGED BY THE CUT: a part holds whole task sections (a `## ` or `### ` heading led by a task id, to the
+// next such heading of another task), each byte as it stood, after one comment line naming it; [`full`] reads the plan back
+// byte for byte as it stood unsplit. A section's own edits (a builder filling its stub) are made in the part that holds it.
 //
-// WHO READS IT: every reader of the whole plan or of one task's section reads [`full`] (or [`full_with`] at a revision): the plan
+// WHO READS IT: every reader of the whole plan or of one task's section reads [`full`] (or [`full_at`] at a revision): the plan
 // crate's reads of plan.md (`make plan-section`, `make plan-delta`, `make decide`, the verdict's record, the push at its
 // reference) and the tick's. A writer that takes a section out (the tick's archive) takes it from the file holding it
 // ([`files`]) and then runs [`tidy`], which drops an emptied part from the list.
 //
-// WHO ROLLS IT OVER (477 T328): the writers themselves - `make task-add` before its section goes in ([`write_room`]), a builder's
-// hand-in after its work is applied onto the base, and `make file-staged` before its commit ([`write`]); `make plan-split` by hand.
+// WHO ROLLS IT OVER: the writers themselves - `make task-add` before its section goes in ([`write_room`]), a builder's hand-in
+// after its work is applied onto the base, and `make file-staged` before its commit ([`write`]); `make plan-split` by hand.
 //
-// THE HEAD ROLLS TOO (477 T384): where the plan stands past the bar once its open sections have moved, its head's oldest decisions
-// move whole into `plan/decisions-<nn>-...` parts ([`HEAD`]), listed where they stood, and [`full`] reads them back first. WHY: 483's
-// plan.md stood at 23,946 bytes on 2026-12-11, its `## Decisions` alone 16,609, with one open section left, so no split could bring
-// it under the bar and every change touching it was refused (lane-403's r457).
-// GUARD_EDIT_OK: 477 T238 a new operation - the open plan's roll-over into parts, beside the request's split, adding no refusal
-// (477 T330: its roll-over is `series::Series`, shared with tasks.md's)
+// THE HEAD ROLLS TOO: where the plan stands past the bar once its open sections have moved, its head's oldest decisions move
+// whole into `plan/decisions-<nn>-...` parts ([`HEAD`]), listed where they stood, and [`full`] reads them back first. A long
+// `## Decisions` can hold the plan past the bar with no open section left to move.
 
 use std::path::{Path, PathBuf};
 
@@ -31,6 +28,7 @@ use super::series::Series;
 use super::series::{body, number, FILL, KEEP};
 #[cfg(test)]
 use super::MD_BOUND;
+use crate::features::task_view;
 use l7r_base::plan_text::{leading_tasks, STUB_TITLE};
 
 // The plan, feature-relative.
@@ -58,15 +56,15 @@ pub const SERIES: Series = Series {
     head: Some(&HEAD),
 };
 
-// The line the list of the head's decisions' parts opens with, where the moved decisions stood (477 T384).
+// The line the list of the head's decisions' parts opens with, where the moved decisions stood.
 pub const HEAD_MARK: &str = "<!-- plan's decisions split into plan/ (477 T384): the oldest decisions that stood here are in the parts listed below, in order - read one by `make plan-section T=D<n>`, amend it in its part -->";
 // The line that list ends at: the newer decisions follow it.
 pub const HEAD_END: &str =
     "<!-- the decisions' parts end here: a decision below it was added since the last split -->";
 
-// The plan's head's decisions as a series of their own (477 T384): where the plan stands past the bar once its open task sections
-// have moved (its head alone past it, 483's plan.md of 2026-12-11 at 23,946 bytes with a 16,609-byte `## Decisions`), its oldest
-// decisions move whole into `plan/decisions-<nn>-<first>-to-<last>.md`, listed where they stood, the newest always kept.
+// The plan's head's decisions as a series of their own: where the plan stands past the bar once its open task sections have
+// moved, its oldest decisions move whole into `plan/decisions-<nn>-<first>-to-<last>.md`, listed where they stood, the newest
+// always kept.
 pub const HEAD: Series = Series {
     file: PLAN,
     dir: DIR,
@@ -164,16 +162,27 @@ pub fn full_with(read: super::Read) -> String {
     SERIES.full_with(read)
 }
 
-// [`full_with`] reading feature directory `d`'s working tree.
+// [`full_with`] reading feature directory `d`'s working tree, and the text of each open task that is a file of its own.
 #[must_use]
 pub fn full(d: &Path) -> String {
-    SERIES.full(d)
+    let files = task_view::of_dir(d);
+    task_view::with_sections(SERIES.full(d), &files, true)
 }
 
-// Where byte `at` of the whole plan [`full_with`] reads (each file read by `read`) stands (477 T331): its file, feature-relative,
-// and its 1-based line there - plan.md's head, a part's sections below the part's opening line, or plan.md's lines after the
-// list's end; a decision rolled out of the head (477 T384) by its `plan/decisions-` part's line. None for a plan not split, where
-// the whole plan is plan.md itself and `at` its own offset.
+// [`full_with`] of the feature directory `home` (`specs/<name>`, a `/` after it or not) as the revision `rev` of the repository at
+// `dir` holds it, its files read by `read`, with the text of each open task that is a file of its own.
+#[must_use]
+pub fn full_at(read: super::Read, dir: &Path, rev: &str, home: &str) -> String {
+    let home = home.trim_end_matches('/');
+    let home = home.strip_prefix("specs/").unwrap_or(home);
+    let files = task_view::of_revision(dir, rev, &[home]).concat();
+    task_view::with_sections(SERIES.full_with(read), &files, true)
+}
+
+// Where byte `at` of the whole plan [`full_with`] reads (each file read by `read`) stands: its file, feature-relative, and its
+// 1-based line there - plan.md's head, a part's sections below the part's opening line, or plan.md's lines after the list's
+// end; a decision rolled out of the head by its `plan/decisions-` part's line. None for a plan not split, where the whole plan
+// is plan.md itself and `at` its own offset.
 #[must_use]
 pub fn place_with(read: super::Read, at: usize) -> Option<(String, usize)> {
     let raw = read(PLAN)?;
@@ -207,8 +216,8 @@ pub fn files(d: &Path) -> Vec<PathBuf> {
     SERIES.files(d)
 }
 
-// Whether `path` names a rolled-over part of a feature's plan, `specs/<feature>/plan/<name>.md` (477 T329): a file a task's section
-// may stand in beside plan.md, read, held and merged as plan.md is.
+// Whether `path` names a rolled-over part of a feature's plan, `specs/<feature>/plan/<name>.md`: a file a task's section may
+// stand in beside plan.md, read, held and merged as plan.md is.
 #[must_use]
 pub fn is_part(path: &str) -> bool {
     SERIES.is_part(path)
@@ -228,8 +237,8 @@ pub fn write(d: &Path) -> Result<Vec<String>, String> {
     SERIES.write_room(d, 0)
 }
 
-// [`write`] where `adding` more bytes would carry the plan past the bar (477 T328): `make task-add` runs it before its section goes
-// in, so the section lands in plan.md within the bar.
+// [`write`] where `adding` more bytes would carry the plan past the bar: `make task-add` runs it before its section goes in, so
+// the section lands in plan.md within the bar.
 //
 // # Errors
 // As [`write`]'s.
@@ -246,13 +255,12 @@ pub fn tidy(d: &Path) -> Result<bool, String> {
     SERIES.tidy(d)
 }
 
-// After a merge of feature directory `d`'s split plan: each task section two roll-overs both moved, read twice, kept once - the
-// first of two with the same words, the filled one beside an unfilled stub ([`Series::once`], 477 T465); the files changed,
+// After a merge of feature directory `d`'s split plan: each task section two roll-overs both moved, and so read twice, kept
+// once - the first of two with the same words, the filled one beside an unfilled stub ([`Series::once`]); the files changed,
 // feature-relative.
 //
 // # Errors
 // A plan or part that cannot be written or removed.
-// GUARD_EDIT_OK: 477 T465 the plan's duplicate sections kept once after a merge, adding no refusal
 pub fn once(d: &Path) -> Result<Vec<String>, String> {
     SERIES.once(d, stub)
 }

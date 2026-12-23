@@ -1,13 +1,13 @@
-// WAS THE WAKE RIGHT? (477 T398: every wake recorded and later judged correct or not - the session's words in T398's brief of
-// 2026-12-12, relaying additions after RN-188 that 477's request.md does not hold): a wake of the
-// coordinator watchdog is CORRECT where the session acted within the window after it (`LANE_WATCHDOG_ACT_S`) - an item of the owed
-// list closed (its `done` stamp in the window), a builder briefed (a `brief` line of the pool's log in the window), a task filed
-// (a commit on `develop` or `staging` adding an open box to a feature's `tasks.md`, its commit time in the window - a filing is
-// among the acts that brief listed, "a dispatch, a filing, an owed item closed", the session's words, not the GM's), or the
-// lane's owed dispatch the wake named made (the clone's event
-// logs hold it since the wake). A wake whose window has not passed is pending, judged by no rule yet. A filing is read once
-// committed (`make file-staged`), so one committed after the window counts as none - the share a floor; a tick adds no open box
-// and is none.
+// Whether a wake of the coordinator's watchdog was right, for `make watchdog-report`. A wake is correct where the session acted
+// within the window after it (`LANE_WATCHDOG_ACT_S`):
+//
+// - it closed an item of the owed list (the item's `done` stamp);
+// - it briefed a builder (a `brief` line of the pool's log);
+// - it filed a task (a commit on `develop` or `staging` that adds an open box to a feature's `tasks.md`, by its commit time); or
+// - it made the dispatch the wake named (the clone's event logs hold it since the wake).
+//
+// A wake whose window has not passed is pending and not judged. A filing is seen only once it is committed (`make file-staged`),
+// so one committed after the window counts as no act, and the share reported is a lower bound.
 
 use std::path::Path;
 
@@ -36,7 +36,7 @@ fn filings(common: &Path, since: f64, until: f64) -> Vec<f64> {
         "staging",
         "--",
     ]);
-    // every feature's, either layout (498 T03)
+    // the `tasks.md` of every feature, in either layout of the spec directories
     git.args(l7r_gate_core::spec_dir::pathspecs("tasks.md"));
     let out = l7r_base::spawn::output(&mut git)
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
@@ -86,8 +86,8 @@ fn acted(
     closed || briefed() || filing() || dispatched()
 }
 
-// The report over the watchdog's log under `common` at `now` (the event logs in `events`), `act_s` the window: the wakes judged and the share correct, each
-// kind's count, the wakes pending and the stops recorded.
+// The report over the watchdog's log under `common` at `now`, with the event logs in `events` and `act_s` the window: the wakes
+// judged and the share correct, each kind's count, the wakes pending and the stops recorded.
 #[must_use]
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 pub fn report(common: &Path, events: &Path, act_s: f64, now: f64) -> Vec<String> {
@@ -99,7 +99,11 @@ pub fn report(common: &Path, events: &Path, act_s: f64, now: f64) -> Vec<String>
         .count();
     let (mut judged, mut correct, mut pending) = (0_usize, 0_usize, 0_usize);
     let mut kinds: Vec<(String, usize, usize)> = Vec::new();
-    let wakes: Vec<&Value> = all.iter().filter(|l| l["event"] == "wake").collect();
+    // the stand-in's findings woke no session, so none is judged
+    let wakes: Vec<&Value> = all
+        .iter()
+        .filter(|l| l["event"] == "wake" && l[l7r_lane::lane_wake::watchdog::UNATTENDED] != true)
+        .collect();
     let first = wakes
         .iter()
         .map(|w| w["t"].as_f64().unwrap_or_default())
@@ -149,12 +153,10 @@ pub fn report(common: &Path, events: &Path, act_s: f64, now: f64) -> Vec<String>
     out
 }
 
-// THE RUNNER RESTARTS SINCE THE WATCH'S START (486 T23): the lane's log's `restart` and `gave-up` lines - a supervisor's (486 T12,
-// `crate::supervised`) or the correctness tier's revive (470 T39) - stamped at or after the last `start` line of the
-// watchdog's log `watch`: a head line counting them, then one a line - its time, the runner, restarted or given up, the pid that
-// died and why. None where the watch never started. A REPORT, NO WAKE: a restart owes the session nothing, a give-up wakes it by
-// the wait's own line (`wake.rs`'s `gave_up`); the watch's own lines never named either, so a restart within the grace was seen
-// only on the lane's log.
+// The runner restarts since the watch last started: a head line counting them, then one line for each `restart` and `gave-up`
+// line of the lane's log since the last `start` line of the watchdog's log `watch`, written by a supervisor (`crate::supervised`)
+// or by the correctness tier's revive. Nothing where the watch never started. They are reported here because no wake tells of a
+// restart, which asks nothing of the session; a runner given up on does wake it, by the wait's own line (`gave_up` in `wake.rs`).
 fn restarts(common: &Path, watch: &[Value]) -> Vec<String> {
     use crate::supervised::{Which, GAVE_UP, RESTART};
     let Some((utc, since)) = watch

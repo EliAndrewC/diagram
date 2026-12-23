@@ -337,6 +337,12 @@ pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         crate::gate::exe().as_deref(),
         l7r_lane::lane_log::tail::enable,
     );
+    // 502 T38: as the lane's runner, its steps' waits on a lock said, with who holds it
+    crate::lock_wait::watch(
+        crate::gate::exe().as_deref(),
+        common,
+        Some(crate::tier::TIER),
+    );
     work_cli_with(common, env, moved::exec_live)
 }
 

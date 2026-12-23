@@ -1,12 +1,11 @@
-// `make format FILE=<path>` (feature 451 T34): rustfmt over the files named and nothing else. `make format` formats every crate, so a
-// builder beside another's in-progress files formatted with a bare `rustfmt` outside make instead (four builders, 2026-11-20).
+// `make format FILE=<path>`: rustfmt over the files named and nothing else. `make format` formats every crate, so a builder beside
+// another's half-done files would otherwise have to run rustfmt by hand, outside make.
 //
-// The file goes to rustfmt on its standard input: given a path, rustfmt formats every `mod` child the file declares as well (measured
-// 2026-11-20, a scratch crate whose `main.rs` declared `mod k;`: `rustfmt main.rs` rewrote `k.rs`, the same file on standard input left
-// it). rustfmt runs from the file's directory, where it finds a `rustfmt.toml` as `cargo fmt` would, with the edition of the crate
-// that owns the file, which `cargo fmt` passes too; the file is written only where rustfmt passed and changed it, so a formatted
-// file's time stays and no kept result moves. It writes no build, so it takes no run lock (`locked_dispatch`): a one-file format
-// never waits on another run's tests.
+// The file goes to rustfmt on its standard input: given a path, rustfmt also formats every file that the named one declares as a `mod`.
+// It runs from the file's directory, where it finds a `rustfmt.toml` as `cargo fmt` would, with the edition of the crate that owns the
+// file, which `cargo fmt` passes too. The file is written only where rustfmt passed and changed it, so a formatted file keeps its time
+// and no kept result moves. Formatting writes no build, so it takes no run lock (`locked_dispatch`), and a one-file format never waits
+// for another run's tests.
 
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
@@ -117,9 +116,9 @@ fn rustfmt(world: &World, dir: &Path, edition: &str, text: &str) -> Result<Strin
     }
 }
 
-// One file formatted, or checked: its line for the reply, and whether it failed. `base` is the text an assert's message on a line of
-// its own is judged new against: none for the text before the format pass (what the pass made, 451 T114), or the file at the tree's
-// HEAD for the builder tier (what the tree made, by the pass or by hand, 468 T04).
+// One file formatted, or checked: its line for the reply, and whether it failed. `base` is the text against which an assert's message on
+// a line of its own is judged new. With none it is the text before the format pass, so what the pass made is named; the builder's
+// format gives the file at the tree's HEAD, so what the tree made is named, by the pass or by hand.
 fn one(
     world: &World,
     named: &str,
@@ -144,8 +143,8 @@ fn one(
     let dir = file.parent().unwrap_or(&world.root);
     let got = rustfmt(world, dir, &edition, &text);
     let changes = got.as_ref().is_ok_and(|g| *g != text);
-    // what the pass made of an assert's message on a line of its own, named where it is written (451 T114) - or, given a base, what
-    // the tree made, though rustfmt left the file as it was (468 T04)
+    // an assert's message on a line of its own is named here, where it is written: one the pass made, or, given a base, one the tree
+    // made, even where rustfmt left the file as it was
     let made = match &got {
         Ok(formatted)
             if (changes || base.is_some())
@@ -198,7 +197,7 @@ pub(super) fn format_files(world: &World, args: &[String]) -> Reply {
     }
 }
 
-// The flag of the builder tier's format (feature 462 T586).
+// The flag of the format that a builder's checks begin with.
 pub(super) const CHANGED: &str = "--changed";
 
 // The Rust files of `crates` the tree changed against its HEAD - edited, added or not yet tracked - that still stand.
@@ -226,15 +225,14 @@ fn head_text(root: &Path, named: &str) -> String {
     }
 }
 
-// `l7r-gate rust format --changed --crate DIR...` (feature 462 T586, the GM 2026-11-28: "twenty minutes as the floor of a tiny change
-// is unacceptable"): THE BUILDER'S TIER FORMATS BEFORE IT CHECKS. `make builder-checks` ran `format --check`, and 3 of the six
-// smallest tasks of 2026-11-28 paid a format-only red and the re-run it forced (`docs/records/measurements/2026-11-28/small-task-floor/
-// results.md`, cut 5). So its first step is this: each Rust file the tree changed under the crates named (against HEAD, the
-// untracked too) through the one-file format above - never the crate whole, so another's file keeps its bytes and an unchanged
-// file's kept results stand - and ONE line naming what it rewrote. What stays red is what a format cannot mend: a file rustfmt
-// cannot read, and an assert's message on a line of its own that HEAD did not have, whether the pass put it there (451 T114) or the
-// builder wrote it so (468 T04: T289, T298 and T308 each paid a batch gate's coverage red on one, 2026-11-26). `format --check` stays
-// the landing tier's.
+// `l7r-gate rust format --changed --crate DIR...`: a builder's checks format before they check, so that no builder pays a red and a
+// second run for a file only out of format. Each Rust file the tree changed under the crates named (against HEAD, the untracked ones
+// too) goes through the one-file format above, and one line names what was rewritten. It is never the crate whole: another's file
+// keeps its bytes, and the kept results of an unchanged file stand.
+//
+// What stays red is what a format cannot mend: a file rustfmt cannot read, and an assert's message on a line of its own that HEAD did
+// not have, whether the pass put it there or the builder wrote it so, since the landing's coverage run would refuse it
+// (`assertline.rs`). `format --check` is the landing tier's.
 pub(super) fn format_changed(world: &World, args: &[String]) -> Reply {
     let mut crates: Vec<String> = Vec::new();
     let mut rest = args.iter().skip(1).filter(|a| *a != CHANGED);

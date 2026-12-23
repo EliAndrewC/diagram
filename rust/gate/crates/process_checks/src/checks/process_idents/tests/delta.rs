@@ -1,5 +1,5 @@
-// `--delta` (477 T292, `make builder-checks`): the check's problems the tree's delta names, and no other - a new setting uncited, a
-// stale baseline row a removal leaves and an ident's own file changed refused at the builder; another task's red left to the landing.
+// `--delta` (`make builder-checks`): the check's problems the tree's delta names, and no other - a new setting uncited, a stale
+// baseline row a removal leaves and an ident's own file changed refused at the builder; another task's problem left to the landing.
 
 use std::path::Path;
 
@@ -13,7 +13,7 @@ use crate::checks::tests::{based, commit, put, repo};
 fn the_delta_form_refuses_what_the_delta_names_and_leaves_the_rest_to_the_landing() {
     let root = repo("pi-delta");
     ident(&root, "SOME_RULE", GOOD);
-    // another task's red, standing at the base
+    // another task's problem, standing at the base
     put(&root, "rust/gate/old.rs", "pub const OLD: u32 = 4;\n");
     put(&root, "rust/gate/gone.rs", "pub const GONE: u32 = 5;\n");
     put(
@@ -23,7 +23,7 @@ fn the_delta_form_refuses_what_the_delta_names_and_leaves_the_rest_to_the_landin
     );
     commit(&root);
     based(&root);
-    // every ask for the untracked files answered from one scan (502 T21), the whole check's too
+    // every ask for the untracked files is answered from one scan, the whole check's too
     let _ = l7r_base::untracked::scans();
     let clean = run(&root, &["--delta"]);
     assert_eq!(l7r_base::untracked::scans(), 1);
@@ -57,7 +57,7 @@ fn the_delta_form_refuses_what_the_delta_names_and_leaves_the_rest_to_the_landin
         &format!("{}pub const NEW: u32 = 6;\n", cite("//", "NONE")),
     );
     assert_eq!(run(&root, &["--delta"]).code, 0);
-    // the stale baseline row a removal leaves (T269's DEFAULT_HANDOVER_AT)
+    // the stale baseline row a removal leaves
     put(&root, "rust/gate/gone.rs", "fn f() {}\n");
     let stale = run(&root, &["--delta"]);
     assert!(
@@ -121,8 +121,8 @@ const TESTS: &str = "rust/gate/crates/y/src/q/tests.rs";
 const OLDER: &str = "#[test]\nfn older() {}\n";
 const UNSTATED: &str = "1 test of the code citing NEW_RULE names no rule of its card: older";
 
-// RED FIRST (489 T85), 489 T60's shape: the delta's test file is the first of its kind to name the ident, and the stored
-// `refs.json`, which the hand-in alone regenerates, does not list it yet - its older tests are refused all the same.
+// The delta's test file is the first of its kind to name the ident, and the stored `refs.json`, which the hand-in alone regenerates,
+// does not list it yet: its older tests are refused all the same.
 #[test]
 fn a_test_file_that_first_names_an_ident_is_judged_before_its_refs_are_written_again() {
     let root = repo("pi-delta-first-citation");
@@ -142,8 +142,8 @@ fn a_test_file_that_first_names_an_ident_is_judged_before_its_refs_are_written_a
     );
 }
 
-// RED FIRST (489 T85): a citation added to a code file owes its module's tests, though the delta names no test file; one taken out
-// leaves the entry that listed them naming none.
+// A citation added to a code file owes its module's tests, though the delta names no test file; one taken out leaves the
+// `untested_by_design` entry that listed them naming no test, which is refused.
 #[test]
 fn a_citation_added_or_taken_out_is_judged_on_the_tests_of_its_code() {
     let root = repo("pi-delta-code-citation");
@@ -179,8 +179,8 @@ fn a_citation_added_or_taken_out_is_judged_on_the_tests_of_its_code() {
     );
 }
 
-// RED FIRST (489 T85): another task's red of an ident is not the delta's where the delta holds that ident's generated `refs.json`
-// alone, as every hand-in naming the ident does; an ident's written file in the delta still takes it.
+// Another task's problem with an ident is not the delta's where the delta holds that ident's generated `refs.json` alone, as every
+// hand-in naming the ident does; it is the delta's where the delta holds a file of the ident written by hand.
 #[test]
 fn a_regenerated_refs_json_takes_no_red_of_another_task_s() {
     let root = repo("pi-delta-refs-alone");

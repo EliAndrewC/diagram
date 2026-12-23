@@ -1,5 +1,4 @@
-// A hold's growth where git could not read the tree (468 T201); the grown holds a brief asks for are `task_brief`'s
-// `tree_tests/grow.rs`.
+// A hold's growth where git could not read the tree. The grown holds a brief asks for are `task_brief`'s `tree_tests/grow.rs`.
 
 use std::path::Path;
 

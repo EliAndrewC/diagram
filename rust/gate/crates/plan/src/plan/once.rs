@@ -1,16 +1,13 @@
-// ONE READ OF EACH FILE A CALL (462 T543): inside [`held`], a file read through this module is read from disk once and served from
-// memory after, the review record parsed once; outside it every read goes to disk, as before. WHY: `make plan-delta` read 451's
-// plan-done.md eleven times a call (40,017,934 bytes of a 3,637,994-byte file) and plan-review.json twice (10,052,046 bytes), its
-// helpers each reading the records afresh - the earlier-text check of every changed block read all of plan-done.md (observed
-// 2026-11-27, an `LD_PRELOAD` read counter on a copy, `docs/records/measurements/2026-11-27/t536-record-readers/results.md`).
+// ONE READ OF EACH FILE A CALL: inside [`held`], a file read through this module is read from disk once and served from memory after, the
+// review record parsed once; outside it every read goes to disk. A plan call's helpers each read the records afresh, and a long
+// feature's archived plan is megabytes that every changed block's earlier-text check would read again.
 //
-// Only `plan delta` and `decide` (462 T547) hold their reads: they write none of the files they read (the bundle goes under the
-// bundles root, an escape to the guard log), so nothing served is stale. A caller that writes a record between its reads (tick,
+// Only `plan delta`, `plan decide` and `plan section-sha` hold their reads: they write none of the files they read (the bundle goes under
+// the bundles root, an escape to the guard log), so nothing served is stale. A caller that writes a record between its reads (tick,
 // record) holds nothing, and its reads through here are plain reads.
 //
-// The texts are `l7r_base::held`'s (462 T564): the gate's `make decide` and `make plan-delta` hold the spec lint and the plan's
-// call together, so the checks crate's lint and this crate read each file once between them; only the parsed review records are
-// held here.
+// The texts are `l7r_base::held`'s: the gate's `make decide` and `make plan-delta` hold the spec lint and the plan's call together, so
+// that the checks crate's lint and this crate read each file once between them; only the parsed review records are held here.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -43,13 +40,14 @@ pub(super) fn held<T>(f: impl FnOnce() -> T) -> T {
     l7r_base::held::held(f)
 }
 
-// The text of `path`, or None where it cannot be read as text. A feature's `plan.md` is read WHOLE (477 T238): where it is rolled
-// over into `plan/` parts, its head, every part's sections and its tail, as it stood unsplit (`archive::plan_parts::full_with`),
-// each file read through the hold - so every reader of the plan here reads a section wherever it stands. A writer of plan.md never
-// writes back what it read here: it edits the file holding a section (`plan_parts::files`), as the archive does. A feature's
-// `tasks.md` is read whole likewise (477 T330): where it is rolled over into `tasks/` parts, its open tasks as they stood unsplit.
+// The text of `path`, or None where it cannot be read as text. A feature's `plan.md` is read WHOLE: where it is rolled over into `plan/`
+// parts, its head, every part's sections and its tail, as it stood unsplit (`archive::plan_parts::full_with`), each file read through the
+// hold - so every reader of the plan here reads a section wherever it stands. A writer of plan.md never writes back what it read here:
+// it edits the file holding a section (`plan_parts::files`), as the archive does. A feature's `tasks.md` is read whole likewise: where
+// it is rolled over into `tasks/` parts, its open tasks as they stood unsplit.
 pub(super) fn read(path: &Path) -> Option<String> {
     use l7r_records::features::archive::{plan_parts, series::Series, tasks_parts};
+    use l7r_records::features::{task_view, tasks::joined};
     let series: Option<&Series> = match path.file_name().and_then(|n| n.to_str()) {
         Some(plan_parts::PLAN) => Some(&plan_parts::SERIES),
         Some(n) if n == tasks_parts::SERIES.file => Some(&tasks_parts::SERIES),
@@ -58,13 +56,20 @@ pub(super) fn read(path: &Path) -> Option<String> {
     match (series, path.parent()) {
         (Some(series), Some(dir)) => {
             let head = l7r_base::held::read(path)?;
-            Some(series.full_with(&|rel| {
+            let whole = series.full_with(&|rel| {
                 if rel == series.file {
                     Some(head.clone())
                 } else {
                     l7r_base::held::read(&dir.join(rel))
                 }
-            }))
+            });
+            // a task that is a file of its own is read with them: its text with the plan, its line with the tasks
+            let files = task_view::of_dir(dir);
+            Some(if series.file == plan_parts::PLAN {
+                task_view::with_sections(whole, &files, true)
+            } else {
+                joined(&whole, &task_view::lines(&files, true))
+            })
         }
         _ => l7r_base::held::read(path),
     }
@@ -88,16 +93,20 @@ pub(super) fn text(path: &Path) -> String {
 // Every archived plan section of `dir` (`archive::plan_done`, its parts and flat file read through here).
 pub(super) fn plan_done(dir: &Path) -> String {
     use l7r_records::features::archive;
-    archive::text(&|rel| read(&dir.join(rel)), archive::PLAN_DONE)
+    let done = archive::text(&|rel| read(&dir.join(rel)), archive::PLAN_DONE);
+    let files = l7r_records::features::task_view::of_dir(dir);
+    l7r_records::features::task_view::with_sections(done, &files, false)
 }
 
 // The archived tasks of `dir`, or "" (`tasks::done_text`, its parts and flat file read through here).
 pub(super) fn tasks_done(dir: &Path) -> String {
-    use l7r_records::features::{archive, tasks};
-    if dir.join(archive::DIR).is_dir() {
-        return archive::text(&|rel| read(&dir.join(rel)), tasks::DONE);
-    }
-    text(&dir.join(tasks::DONE))
+    use l7r_records::features::{archive, task_view, tasks};
+    let done = if dir.join(archive::DIR).is_dir() {
+        archive::text(&|rel| read(&dir.join(rel)), tasks::DONE)
+    } else {
+        text(&dir.join(tasks::DONE))
+    };
+    tasks::joined(&done, &task_view::lines(&task_view::of_dir(dir), false))
 }
 
 // `dir`'s review record, parsed (an empty object where it is missing or no JSON).

@@ -1,5 +1,5 @@
-// The view of what is enforced (feature 481 T17; spec FR-006, SC-005; plan D20): `check process-idents --view`, `make guards`,
-// each citing file with its idents and what each `ident.json` gives, read on every run and written nowhere.
+// The view of what is enforced: `check process-idents --view`, `make guards`, each citing file with its idents and what each
+// `ident.json` gives, read on every run and written nowhere.
 
 use super::super::DIR;
 use super::{cite, ident, run, with, GOOD};

@@ -1,7 +1,7 @@
 # `rust/gate/crates/uncited/` - the sources read and never cited
 
 `record uncited <command>` (`make uncited DO=`, `make cite-uncited`): each page judged once, kept or recorded as not kept.
-Paths are under `src/`. What each crate builds on is `rust/gate/CLAUDE.md`'s table; how a module works and why is its head comment.
+Paths are under `src/`.
 
 | file | look here when |
 |---|---|

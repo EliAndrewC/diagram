@@ -1,16 +1,11 @@
-// A FILING FROM A RELEASED POOL TREE (feature 464 T147). A builder files what it finds from its own tree (451 T289), and its hand-in
-// commits the tree whole - but a filing made AFTER `make builder-done` was left uncommitted in the released tree: 461 T247's builder
-// filed T250 in t269 (2026-11-30 ~12:30Z), 464 T58's builder T112 in b2 the night before. The task was unbriefable ("no task T250")
-// and the tree refused its next handout until the coordinator carried the work by hand.
+// A FILING FROM A RELEASED POOL TREE. A builder files what it finds from its own tree, whose hand-in commits the tree whole. But a late
+// find, made while the report is written, comes AFTER the hand-in: left uncommitted there, the task could not be briefed, and the tree
+// would refuse its next handout until someone carried the box out by hand.
 //
-// So `make task-add` in a pool tree no task holds (its hand-in done, or never handed out) commits the filing there - its tasks.md
-// and plan.md, and the records its first step archived into (484 T59), nothing else - and files that commit onto `staging` as `make file-staged` does, through the land crate's door
-// `land --file-onto-staging <sha>` (464 T130's, run as the gate binary's program: the land crate builds on this one). At a
-// `hand-in-base` other than `staged` no branch would carry it, so the filing is refused before anything is written, naming the
-// two routes that do. A held tree's filing is untouched: its hand-in commits it.
-//
-// Chosen over "builder-done refuses before a pending filing": builder-done cannot see a filing made after it, which is the case
-// that went wrong; the brief's own order (HAND IN last, the report after it) puts a late find exactly there.
+// So `make task-add` in a pool tree that no task holds commits the feature's task and plan files there, and no other path, and files
+// that commit onto `staging` as `make file-staged` does, through the land crate's `land --file-onto-staging`. That is run as a
+// program, since the land crate builds on this one. At a `hand-in-base` other than `staged` no branch would carry the commit, so the
+// filing is refused before anything is written. A held tree's filing is left to its hand-in.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -23,19 +18,17 @@ use l7r_gate_core::program::{answering_in, LAND};
 use crate::tick::Env;
 use crate::{git, reply, Reply};
 
-// A pool tree no task holds, or one held by a hold no builder was briefed in: its repository's git common directory, and that
-// hold's holder where it is one.
+// A pool tree whose filing no hand-in will carry: its repository's git common directory, and the holder where it is held with no
+// builder briefed in it.
 pub(super) struct Released {
     common: PathBuf,
     unbriefed: Option<String>,
 }
 
-// `root` is a builder's pool tree that no task holds, or that a hold no builder was briefed in holds (500 T16: the session's take
-// of a close-out's tree, 500 T06's practice, whose hand-in never comes - light2 under 500 T08 kept 500 T04's close-out round T14
-// uncommitted there on 2026-12-21, so the close-out's brief said `has no task T14`); the coordinator's tree and a builder's held
-// tree are not.
+// `root` read as such a tree: one that no task holds, or one held with no builder briefed, as when a session takes a close-out's tree
+// itself, whose hand-in never comes. `None` for the coordinator's tree and a builder's held one.
 pub(super) fn of(root: &Path) -> Option<Released> {
-    // the resolver, from the files (463 T065): a git ask that failed answered "", which read no registry
+    // read from the files and not by asking git, whose failure would read as no registry
     let common = l7r_base::layout::common_dir(root)?;
     let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
     let here = canon(root);
@@ -70,7 +63,7 @@ fn named(r: &Released, root: &Path) -> String {
     }
 }
 
-// The refusal, before anything is written, where no branch would carry a released tree's filing.
+// The refusal, before anything is written, where no branch would carry the filing.
 pub(super) fn refusal(r: &Released, root: &Path, number: &str) -> Option<Reply> {
     let base = l7r_lane::tiers::hand_in_base(&r.common);
     (base != Ok(Base::Staged)).then(|| {
@@ -86,7 +79,7 @@ pub(super) fn refusal(r: &Released, root: &Path, number: &str) -> Option<Reply> 
     })
 }
 
-// The filing `tid` of `d` committed in the tree `root` that `r` reads and filed onto `staging`; `said` is the filing's own reply.
+// The filing `tid` of `d` committed in the tree `root` and filed onto `staging`; `said` is the filing's own reply.
 pub(super) fn file(
     root: &Path,
     (d, r): (&Path, &Released),
@@ -96,15 +89,14 @@ pub(super) fn file(
 ) -> Reply {
     let name = d.file_name().unwrap_or_default().to_string_lossy();
     let number = name.split('-').next().unwrap_or_default();
-    // with what the filing's first step archived (484 T59): the records and their parts, each present or tracked - a fold removes
-    // a flat record, and a path neither is refused by `git add`
+    // a path that neither stands nor is tracked is left out, since `git add` would refuse it
     let paths: Vec<String> = [
         "tasks.md",
         "plan.md",
         "tasks-done.md",
         "plan-done.md",
         "archive",
-        // the open plan's and tasks' rolled-over parts a filing's roll-over wrote (477 T328, T330)
+        // the open plan's and tasks' rolled-over parts
         l7r_records::features::archive::plan_parts::DIR,
         l7r_records::features::archive::tasks_parts::DIR,
     ]
@@ -115,8 +107,8 @@ pub(super) fn file(
     commit(root, r, (&format!("{number} {tid}"), &paths), said, env)
 }
 
-// The filing `named` (`498 T06`; a task's own file, its id, 498 T06) committed in the tree `root` that `r` reads, its `paths` alone,
-// and filed onto `staging`; `said` is the filing's own reply.
+// The filing `named` (`498 T06`, or the id of a task's own file) committed in the tree `root`, its `paths` alone, and filed onto
+// `staging`; `said` is the filing's own reply.
 pub(super) fn commit(
     root: &Path,
     r: &Released,
@@ -144,7 +136,7 @@ pub(super) fn commit(
         .map(PathBuf::from)
         .or_else(|| std::env::current_exe().ok())
         .unwrap_or_default();
-    // `l7r-gate-task`, which runs this, has no `land` (502 T64)
+    // `l7r-gate-task`, which runs this, has no `land`, so the program that has is asked for
     let gate_tree =
         env(l7r_gate_core::build::TREE).map_or_else(|| root.to_path_buf(), PathBuf::from);
     let exe = answering_in(&exe, LAND, &gate_tree);

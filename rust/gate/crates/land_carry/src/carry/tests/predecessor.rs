@@ -1,9 +1,8 @@
-// A CARRIED PREDECESSOR'S FILE THE BASE REWROTE (467 T47): a builder handed a tree at `develop` for a task whose file existed only in
-// a done commit `staging` held (467 T35 on T10's bca9d10f30, 2026-12-01) carried that commit by hand, so its scratch commit held
-// T10's change to `make_only_hooks.rs` beside its own work; applied onto `staging`, where 467 T11 had since rewritten T10's lines,
-// the no-commit end refused "the working tree does not hold the applied commit's `rust/guard/src/guards/make_only_hooks.rs`". The
-// change measured from a state of the file the base's own history passed through - a predecessor the commit's parent lacks - is the
-// commit's own, so a file the commit holds exactly as that predecessor left it is held, and a further change is held by its lines.
+// A carried predecessor's file that the base rewrote. A builder's task needs a file that so far exists only in another task's hand-in
+// on `staging`, so the builder carries that commit in by hand, and the work's own commit holds the predecessor's change beside its own.
+// On the base, `staging`, a third task has rewritten the predecessor's lines since. The predecessor is a state of the file that the
+// base's own history passed through and the commit's parent lacks. The commit's own change is measured from that state: a file that the
+// commit holds exactly as the predecessor left it is held, and a further change is held by its lines.
 
 use std::path::PathBuf;
 
@@ -15,8 +14,9 @@ use l7r_gate_land_base::testkit::repo;
 
 const FILE: &str = "rust/make_only.rs";
 
-// The base `a`; a builder at it carrying the predecessor's `a b` with `builder_text` and its own file; the clone given the
-// predecessor (`a b`), its rewrite (`a B`) and `clone_text` after, and the builder's own file: the clone and the builder's sha.
+// The base holds `a`. A builder at it carries the predecessor's `a b`, with `builder_text`, and adds a file of its own. The clone is
+// given the predecessor (`a b`), its rewrite (`a B`) and then `clone_text`, and the builder's own file. Returns the clone and the
+// builder's sha.
 fn world(tag: &str, builder_text: &str, clone_text: Option<&str>) -> (TempDir, PathBuf, String) {
     let (dir, root) = repo(tag);
     commit(&root, "the base", &[(FILE, "a\n")]);

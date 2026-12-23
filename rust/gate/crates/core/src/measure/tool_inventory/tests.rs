@@ -1,4 +1,4 @@
-// The inventory read from a scratch repository, and each read that fails where `tool_yield.py` raised.
+// The inventory read from a scratch repository, and each read that fails.
 
 use std::path::Path;
 

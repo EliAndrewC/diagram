@@ -1,4 +1,4 @@
-// A filtered run's own green, and the whole run a green part leaves to the coverage run after it (489 T61, `kept/part.rs`).
+// A filtered run's own green, and the whole run that a green part leaves to the coverage run after it (`kept/part.rs`).
 
 use super::reach::part_of;
 use super::side::{built, TWO_BINARIES};
@@ -31,8 +31,8 @@ fn kept(root: &Path, name: &str) -> bool {
     root.join(".git/rust-checks").join(name).exists()
 }
 
-// The second `make builder-checks` over an unchanged tree (489 T61): its dependents' filtered runs each asked cargo for the crate's
-// build and ran its tests again.
+// A second `make builder-checks` over an unchanged tree: without a green of their own, its dependents' filtered runs would each ask
+// cargo for the crate's build and run its tests again.
 #[test]
 fn a_filtered_run_again_on_unmoved_code_builds_and_runs_nothing() {
     let (root, world) = built("part");

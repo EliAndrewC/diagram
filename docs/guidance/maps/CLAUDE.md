@@ -9,4 +9,3 @@ Each file opens with what it is for; a folder named as an `.md` beside it holds 
 - `modals.md` - writing or checking what a hamlet map's modal says about a kind of feature; its parts are the About tab's questions, the
   References tab, the Depiction tab, and what a modal owes when its research page moves.
 - `modals-particular.md` - a modal for something particular to one magistracy, shrine or estate sheet, or to the setting.
-- `package-boundary.md` - whether Mode A and Mode B stay one package, or a new Mode A building type.

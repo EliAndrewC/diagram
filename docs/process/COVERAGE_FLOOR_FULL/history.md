@@ -105,7 +105,8 @@
 - **Weighed**: covering again each crate the fix moved; keeping every crate clean at the red attempt; keeping only those the fix does not
   touch.
 - **Taken**: by the kind of red the fix answers, every red of the fix-up read and not its first alone (`clean_result_stands`; the GM's
-  rulings in `docs/gm-rulings.md` of 2026-12-01 and 2026-12-05).
+  rulings in `specs/503-top-level-tidy/rulings-2026-12-01.md` and
+  `specs/503-top-level-tidy/rulings-2026-12-05/part-1.md`).
 - **Rejected**: covering all again - a lint-only fix re-ran the tests and coverage of its crate. Keeping all after a test or coverage
   fix - such a fix changes the code the count is over.
 - **Reopens**: a coverage red reaching main that a kept result hid.
@@ -160,3 +161,9 @@
 - **Rejected**: the text brought to the code: it would accept what the faults do: a session reading it looks for a floor and exemptions that are not there and is not told of the Rust one; an author it refuses is told to write a false description of the floor, and a document describing the retired Python floor as current passes; a Rust module whose comment claims it owes no coverage is never caught by this check, though the cover step still asks its lines; an author following the document marks production code out of the coverage build, and no check refuses that form; a wrong write passes: a note saying "Run coverage before you hand in, do not skip it" reaches the builder with no `COVERAGE_ASK_OK`.
 - **Reopens**: code in a language other than Rust brought under the floor (500 T72); builders' notes that only decline a coverage
   run refused because the negation stands away from the ask (500 T88); for 500 T86, as the entry of 2026-08-31 says.
+
+## Code no test can reach: left inside, or lifted out (2026-08-28, 503 T43)
+
+- **Weighed**: a function inside another left there and tested through a long setup, against moving it out to where a test can call it.
+- **Taken**: `nothing_marked_out`, its second half. The GM's words: `specs/503-top-level-tidy/rulings-2026-08-28.md`.
+- **Reopens**: a function lifted out for its test that other code then came to depend on, to its harm.

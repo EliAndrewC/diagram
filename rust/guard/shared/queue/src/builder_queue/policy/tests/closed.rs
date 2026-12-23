@@ -1,6 +1,5 @@
-// 470 T153: an open box of a feature its spec's Status closes is reached by no walk - 467 T60 [bugfix] and T61 (`Done 2026-12-04`)
-// and 464 T179 and T180 (`Done 2026-12-01`) sat unnamed on 2026-12-05 - so [`policy_closed::passed`] names each, the newest feature first,
-// less those the ranking already names: passed over, held by a tree or on a queue line.
+// An open box of a feature its spec's Status closes is reached by no walk, so [`policy_closed::passed`] names each, the newest
+// feature first, less those the ranking already names: passed over, held by a tree or on a queue line.
 
 use super::*;
 use crate::builder_queue::policy::closed as policy_closed;
@@ -34,7 +33,7 @@ fn an_open_box_of_a_closed_feature_is_named_passed_over() {
         "T3 fix crates=- files=-\n",
     );
     let mut r = ranked(&clone, "");
-    // 9131 T2 [bugfix]: no walk offered it - the defect itself; its queue's line T3 is its board's, offered there
+    // 9131 T2 [bugfix]: no walk offers it, which is why it must be named; its queue's line T3 is its board's, offered there
     let offered: Vec<String> = r.work.iter().map(|w| w.work.name()).collect();
     assert!(
         !offered.contains(&"9131 T2".to_owned()) && offered.contains(&"9131 T3".to_owned()),
@@ -92,8 +91,8 @@ fn commit(clone: &Path) {
     }
 }
 
-// 477 T330: a closed feature's tasks.md rolled over into `tasks/` parts is read whole at its close, so a box a part held then is
-// left behind on purpose, and only the box filed in tasks.md after the close is named.
+// A closed feature's tasks.md rolled over into `tasks/` parts is read whole at its close, so a box a part held then is left
+// behind on purpose, and only the box filed in tasks.md after the close is named.
 #[test]
 fn a_box_a_part_held_at_the_close_is_not_named() {
     use l7r_records::features::archive::tasks_parts::{END, MARK};
@@ -119,9 +118,8 @@ fn a_box_a_part_held_at_the_close_is_not_named() {
     assert_eq!(names, ["9136 T6"]);
 }
 
-// 470 T159 (the tier review of lane-222, f287): a box the feature held when its Status closed it is work the close left behind on
-// purpose - 181 such boxes in 22 closed features on 2026-12-05 (42 in 126, 36 in 405, 18 in 021) - so only a box filed after the
-// commit that set the closing Status is named; a Status no commit holds names every open box, as no close can be dated.
+// A box the feature held when its Status closed it is work the close left behind on purpose, so only a box filed after the commit
+// that set the closing Status is named; a Status no commit holds names every open box, as no close can be dated.
 #[test]
 fn only_a_box_filed_after_the_close_is_named() {
     let (_dir, clone) = world("closed-late", "");
@@ -173,9 +171,9 @@ fn only_a_box_filed_after_the_close_is_named() {
     assert_eq!(staged, ["9134 T6"]);
 }
 
-// 477 T640, red first: the close's `git log` walked every commit of `staging` each `make builder-next` with no pick, some 6 s of
-// its 11 (2026-12-17). At `staged` a feature's boxes at its close are kept by its generation: a second reading over an unchanged
-// `staging` walks no log, and a feature reopened and closed again on `staging` is read at its new close.
+// The close's `git log` walks every commit of `staging`, which takes seconds. At `staged` a feature's boxes at its close are
+// therefore kept by its generation: a second reading over an unchanged `staging` walks no log, and a feature reopened and closed
+// again on `staging` is read at its new close.
 #[test]
 fn a_close_is_kept_until_its_feature_moves_on_staging() {
     let (_dir, clone) = world("closed-kept", "");
@@ -218,8 +216,8 @@ fn a_close_is_kept_until_its_feature_moves_on_staging() {
     assert_eq!(first, ["9137 T6"]);
     let (again, kept) = read();
     assert_eq!(again, first);
-    // the log and the close's read of its tasks are all the second reading saves
-    assert_eq!(walked, kept + 2, "{walked} {kept}");
+    // the second reading saves three git calls: the log, and the close's reads of the feature's tasks.md and of its task files
+    assert_eq!(walked, kept + 3, "{walked} {kept}");
     // reopened, then closed again with T6 held: its new close holds T6, so nothing is named
     let with_t6 = std::fs::read_to_string(&tasks).unwrap();
     feature(&clone, "9137-kept", "Open");

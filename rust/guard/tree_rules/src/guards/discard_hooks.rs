@@ -1,12 +1,11 @@
 // PROCESS: `UNCOMMITTED_WORK_NOT_DISCARDED`
 //
-// `discard-hooks` (feature 133 T33; ported from the shell of the same name, feature 449 T022): A GIT COMMAND THAT WOULD DISCARD
-// UNCOMMITTED WORK DOES NOT RUN UNANNOUNCED. A session typed `git checkout -- ways.py` into a command as a NOTE, and the shell ran it:
-// the task's working diff was gone (GM 2026-08-27). Only a checkout or restore whose target is a PATH, and only a path git says is
-// actually modified; a clean file, a branch switch and a `--staged`-only restore pass. While `MERGE_HEAD` exists `--ours`/`--theirs` is
-// conflict resolution, not a discard (the GM's ruling, feature 165). A `git worktree remove` of a tree holding modified or untracked
-// files is refused too, forced or not (467 T05); a clean tree, or one holding only ignored files, passes. `DISCARD_OK` with a reason
-// is the escape.
+// `discard-hooks`: A GIT COMMAND THAT WOULD DISCARD UNCOMMITTED WORK DOES NOT RUN UNANNOUNCED. A `git checkout -- <file>` typed into a
+// command as a note is run by the shell all the same, and the file's uncommitted changes are gone. Judged are a checkout or restore
+// whose target is a PATH, and only a path git says is actually modified; a clean file, a branch switch and a `--staged`-only restore
+// pass. While `MERGE_HEAD` exists `--ours`/`--theirs` is conflict resolution, not a discard. A `git worktree remove` of a tree holding
+// modified or untracked files is refused too, forced or not; a clean tree, or one holding only ignored files, passes. `DISCARD_OK` with a
+// reason is the escape.
 
 use std::path::Path;
 use std::time::Duration;
@@ -59,9 +58,9 @@ fn invocation(piece: &str, cwd: &str) -> Option<(String, Vec<String>)> {
     (!rest.is_empty()).then(|| (repo, rest.to_vec()))
 }
 
-// 467 T05: the worktree a `git worktree remove [--force] <tree>` deletes, as git resolves it (against `-C` or the cwd). Forced, git
-// deletes its modified and untracked files with it and keeps no copy; unforced, git refuses a tree that holds them, so the guard
-// refuses both alike and the removal of an unclean tree never runs unannounced (found 2026-11-21: `/tmp/t114/wt`, removed forced).
+// The worktree a `git worktree remove [--force] <tree>` deletes, as git resolves it (against `-C` or the cwd). Forced, git deletes its
+// modified and untracked files with it and keeps no copy; unforced, git refuses a tree that holds them, so the guard loses nothing by
+// refusing both alike and need not read the force.
 fn removed_tree(repo: &str, sub: &str, args: &[String]) -> Option<String> {
     if sub != "worktree" || args.first().map(String::as_str) != Some("remove") {
         return None;
@@ -133,15 +132,15 @@ fn targets(repo: &str, sub: &str, args: &[String]) -> Vec<(String, String)> {
         .collect()
 }
 
-// The modified files the command's checkouts and restores would discard. Test-only: the guard itself reads `discards` whole
-// (472 T14: the non-test build warned it `dead_code`).
+// The modified files the command's checkouts and restores would discard. Test-only: the guard itself reads `discards` whole, so outside
+// the tests this would be dead code.
 #[cfg(test)]
 pub(crate) fn dirty(cmd: &str, base: &str) -> Vec<String> {
     discards(cmd, base).0
 }
 
 // What the command would discard: the modified files its checkouts and restores overwrite, and the uncommitted files of the worktrees
-// it removes (467 T05), each worktree with its files.
+// it removes, each worktree with its files.
 fn discards(cmd: &str, base: &str) -> (Vec<String>, Vec<(String, Vec<String>)>) {
     let mut out: Vec<String> = Vec::new();
     let mut trees: Vec<(String, Vec<String>)> = Vec::new();
@@ -247,7 +246,7 @@ pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer>
     vec![Answer::Refuse(text)]
 }
 
-// 467 T05: the refusal of a worktree removal - each unclean tree with its first few files, and the commit that keeps them, named.
+// The refusal of a worktree removal: each unclean tree with its first few files, and the commit that keeps them, named.
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
 #[must_use]
 pub fn tree_refusal(trees: &[(String, Vec<String>)]) -> String {
@@ -271,8 +270,8 @@ To discard instead: put DISCARD_OK=\"<why, two words or more>\" in the command."
     )
 }
 
-// The refusal: the files it would discard - the first few and `git status --short` for the rest (451 T170: a `git checkout .` names
-// every modified file of the tree) - and the two ways on.
+// The refusal: the files it would discard - the first few and `git status --short` for the rest, since a `git checkout .` names every
+// modified file of the tree - and the two ways on.
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
 #[must_use]
 pub fn refusal(found: &[String]) -> String {

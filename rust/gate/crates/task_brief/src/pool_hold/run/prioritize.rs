@@ -1,23 +1,29 @@
-// `l7r-gate prioritize` - A PRIORITY THE TOOLS CARRY (477 T436; the GM 2026-12-12: "when I ask for something to be prioritized
-// that's not something our tooling supports, i.e. you need to remember to do something about it?"). Measured that day: after the GM
-// named 477 T416 top priority, its prerequisites T419 and T420 sat at places 27 and 28 of the run list for about two hours, and the
-// list was re-set by hand six times, each dropping ids by hand.
+// `l7r-gate prioritize`: a priority the tools carry, so that nobody has to remember it, look up what the task waits on, or set the run
+// list again by hand to keep it first.
 //
-// `make prioritize T=<task> F=<feature>` puts the task first with what it waits on pulled ahead of it ([`Reader::block`]): its
-// line's `(waits: ...)` clause, `after T<n>` and `once T<n> lands` - each naming a task of its own feature or, written `<feature>
-// T<n>`, of another - its queue entry's `waits=` (same-feature ids, the queue's grammar), and an open line that says it `lands before`
-// it (in its own feature, or naming it `<feature> T<n>` in a feature the run list, the priority or the block holds); each of those with its own waits ahead of it in turn. Its open follow-ups (a line naming itself `<task>'s
-// follow-up`, in its own feature or one the run list or the priority holds) go beside it, behind. A wait named that has no open box
-// is said, not pulled, so none is left to memory.
+// `make prioritize T=<task> F=<feature>` puts the task first with what it waits on pulled ahead of it ([`Reader::block`]), each of
+// those with its own waits ahead of it in turn. A wait is read from:
 //
-// WITH A RUN LIST STANDING (`make pool-run`) the block goes to the list's head, the rest kept in order and every record of the run
-// kept (depths, follow-ups joined, kinds); the block's names are recorded as prioritized (`l7r_lane::pool_hold::run::Run::priority`):
-// a follow-up filed later by a prioritized task's builder joins beside it under `FOLLOW=1`, not at the end, and `make pool-run TASKS=`
-// keeps the prioritized names it lists at its head, saying any it drops ([`kept_first`]). WITH NONE STANDING the block is written as
-// the pool's priority (`l7r_lane::pool_hold::run::PRIORITY_FILE`), ahead of any earlier priority still open: the scheduling policy
-// ranks it first after an owed repair and everything else behind in its own order, passing nothing over (`policy::run::prioritized`);
-// a run list set later takes the names it lists as its own prioritized head. `CLEAR=1` ends the priority with no run standing.
-// EITHER WAY the priority is the go on its block (477 T519, [`lift`]): each name `make pool-hold` holds is lifted, said.
+// - its line's `(waits: ...)` clause, `after T<n>` and `once T<n> lands`, each naming a task of its own feature or, written `<feature>
+//   T<n>`, of another;
+// - its queue entry's `waits=` (ids of the same feature);
+// - an open line that says it `lands before` it, in its own feature, or naming it `<feature> T<n>` in a feature the run list or
+//   the priority holds (for a follow-up's own waits, in one the block holds too).
+//
+// Its open follow-ups (a line naming itself `<task>'s follow-up`, in its own feature or one the run list, the priority or the block
+// holds) go beside it, behind. A wait that has no open box is said and not pulled, so none is left to memory.
+//
+// With a run list standing (`make pool-run`) the block goes to the list's head, the rest kept in order and every record of the run kept
+// (depths, follow-ups joined, kinds). The block's names are recorded as prioritized (`l7r_lane::pool_hold::run::Run::priority`): under
+// `FOLLOW=1` a follow-up filed later by a prioritized task's builder joins beside it and not at the end, and `make pool-run TASKS=`
+// keeps the prioritized names it lists at its head, saying any it drops ([`kept_first`]).
+//
+// With none standing the block is written as the pool's priority (`l7r_lane::pool_hold::run::PRIORITY_FILE`), ahead of any earlier
+// priority still open. The scheduling policy ranks it first after an owed repair and everything else behind in its own order, passing
+// nothing over (`policy::run::prioritized`), and a run list set later takes the names it lists as its own prioritized head. `CLEAR=1`
+// ends this priority.
+//
+// Either way the priority is the go on its block ([`lift`]): each name `make pool-hold` holds is lifted, said.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -38,16 +44,16 @@ fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// A line's wait clause, right after its id's bracketed tags (the set-down hook's `WAITS`).
+// A line's wait clause, right after its id's bracketed tags.
 static WAITS: LazyLock<Regex> = LazyLock::new(|| re(r"^(?:\[[^\]\n]*\] +)*(\(waits: ([^)\n]+)\))"));
 // A task or a range of them inside a wait clause (`T07`, `T02-T21`, `470 T59`), its feature's number or none.
 static NAMED: LazyLock<Regex> =
     LazyLock::new(|| re(r"\b(?:(\d{3,4}) )?T(\d+)([a-z]?)(?:-T(\d+))?\b"));
-// A task the line comes after (the set-down hook's `AFTER`, a feature's number allowed before it).
+// A task the line comes after, a feature's number allowed before it.
 static AFTER: LazyLock<Regex> = LazyLock::new(|| re(r"\bafter (?:(\d{3,4}) )?(T\d+[a-z]?)\b"));
 // A task whose landing the line waits for (`once T05 lands`, `once 470 T59 lands`).
 static ONCE: LazyLock<Regex> = LazyLock::new(|| re(r"\bonce (?:(\d{3,4}) )?(T\d+[a-z]?) lands?\b"));
-// An open line saying it lands before another (the set-down hook's `BEFORE`).
+// An open line saying it lands before another.
 static BEFORE: LazyLock<Regex> =
     LazyLock::new(|| re(r"\blands before (?:(\d{3,4}) )?(T\d+[a-z]?)\b"));
 // A line naming itself a task's follow-up (`(477 T416's follow-up)`), its feature's number or none.
@@ -155,10 +161,9 @@ pub fn run(cwd: &Path, (task, feature_word, clear): (&str, &str, bool), utc: &st
     reply(format!("{head}{out}"), String::new(), 0)
 }
 
-// GUARD_EDIT_OK: feature 477 T519 - the priority lifts its block's make pool-hold holds, as make pool-run does its list's
-// THE PRIORITY IS THE GO (477 T519): each of `ids` that `make pool-hold`'s hold under `common` holds - a filing held as it was filed
-// under a run list or a pause, or one held by hand - lifted, each said on `out` with the reason it was held for. WHY: a task put
-// first but still held was passed over as held for the GM's go - 480 T10 sat 77 minutes first on the run list, unbuilt, 2026-12-14.
+// The priority is the go: each of `ids` that `make pool-hold`'s hold under `common` holds, whether held as it was filed under a run
+// list or a pause or held by hand, is lifted, and said on `out` with the reason it was held for. A task put first but still held would
+// be passed over as waiting for the GM's go, and sit first and unbuilt.
 fn lift(common: &Path, ids: &[String], out: &mut String) {
     let held = pool_hold::read(common);
     for name in pool_hold::clear(common, ids) {
@@ -389,9 +394,9 @@ impl<'a> Reader<'a> {
     }
 }
 
-// A RE-SET KEEPS THE PRIORITY (477 T436): of `names`, those prioritized - by the standing run `was`, or with none by the priority
-// `standing` set with no run - moved to the head in that order, the rest kept in theirs; said on `out` where any is, and each name
-// the run held prioritized that `names` leaves out said as dropped.
+// A list set again keeps the priority: of `names`, those prioritized (by the standing run `was`, or with none by the priority
+// `standing` set with no run) are moved to the head in that order, the rest kept in theirs. It is said on `out` where any is, and each
+// name the run held prioritized that `names` leaves out is said as dropped.
 pub(super) fn kept_first(
     names: Vec<(String, Option<u64>)>,
     was: Option<&Run>,

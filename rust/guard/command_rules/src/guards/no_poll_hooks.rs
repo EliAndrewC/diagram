@@ -2,27 +2,24 @@
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.proof_of_life`
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.wait_ceiling`
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.no_self_match`
-// `no-poll-hooks` (features 165, 212, 227, 295; ported from the shell of the same name, feature 449 T009): A WAIT THE
-// HARNESS CAN TRACK IS NOT POLLED. A loop that sleeps is refused, but the one permitted wait - watching a file - is backgrounded,
-// given a proof of life and a 90-minute ceiling; a disguised `sleep` is refused; a process pattern that matches its own command is
-// bracketed (a make wait scoped to this tree) or refused; a backgrounded periodic report is sent to a cron. `POLL_OK` and `CRON_OK`
-// with a reason stand it aside. The refusals' words are the shell's; the reasons stand in its comments, kept in git history.
-// Its rules (483 T33): `NO_POLLING.busy_waits` and `NO_POLLING.disguised_sleeps` (`block`), `NO_POLLING.file_waits` (`file_wait`),
+// `no-poll-hooks`: a wait the harness can track is not polled. A loop that sleeps is refused, except the one permitted wait, watching a
+// file, which is backgrounded and given a proof of life and a 90-minute ceiling. A disguised `sleep` is refused; a process pattern that
+// matches its own command is bracketed (a make wait scoped to this tree) or refused; a backgrounded periodic report is sent to a cron.
+// `POLL_OK` with a reason permits a wait, which is still corrected; `CRON_OK` with one permits a periodic report alone.
+//
+// Where its rules are: `NO_POLLING.busy_waits` and `NO_POLLING.disguised_sleeps` (`block`), `NO_POLLING.file_waits` (`file_wait`),
 // `NO_POLLING.patterns_bracketed`, `NO_POLLING.make_waits_scoped` and `NO_POLLING.escape_still_corrects` (`bracket_self_match`),
-// `NO_POLLING.periodic_reports`, `NO_POLLING.untracked_runs` (`detach`), `NO_POLLING.slow_waits` (`pace.rs`) and
-// `NO_POLLING.every_session` (the sanitized `scan`); the proof of life and the ceiling, `NO_POLLING.producer_elsewhere`.
+// `NO_POLLING.periodic_reports` (`periodic_refusal`), `NO_POLLING.untracked_runs` (`detach`), `NO_POLLING.slow_waits` (`pace.rs`),
+// `NO_POLLING.waiter_backgrounded` (`waiter.rs`), `NO_POLLING.every_session` (`decide`), and `NO_POLLING.producer_elsewhere`, the
+// proof of life and the ceiling.
 //
-// Plan T009's decisions: (a) `hm_shape.py`'s wait half is `l7r_base::wait`; (b) the cron's minute is local, asked of `date +%M` on
-// that branch alone; (c) a command's own process pattern is compiled by `fancy-regex`.
+// A run the harness cannot track - a make or cargo job detached by a lone `&` that no `wait` covers, started under `nohup` or `setsid`,
+// or disowned - is refused, naming the Bash tool's `run_in_background`; `DETACH_OK` escapes. The command is read by a small walk of its
+// shell structure (`Shell`), never by one pattern, since what covers a job is where its `wait` stands: in the same shell,
+// unconditional, not backgrounded.
 //
-// A RUN THE HARNESS CANNOT TRACK (feature 451 T15, D12, FR-008): a make or cargo job detached by a lone `&` that no `wait` covers,
-// started under `nohup` or `setsid`, or disowned, is refused naming the Bash tool's `run_in_background`; `DETACH_OK` escapes. The
-// command is read by a small walk of its shell structure (`Shell`), never one pattern, since what covers a job is where its `wait`
-// stands: the same shell, unconditional, not backgrounded.
-//
-// A MAIN-SESSION WAIT SLOWER THAN ITS CHECK (feature 451 T16, D13, FR-008): on the two permitted paths - a POLL_OK-escaped wait and
-// the file-watching wait - a loop whose longest `sleep` is over `POLL_CHECK_S`, from a payload with no `agent_id`, is refused naming
-// the same loop at the knob; `SLOW_POLL_OK` escapes, and a builder (a subagent) is not held to it.
+// A main-session wait slower than its check is refused too, on the two permitted paths: a wait escaped by `POLL_OK` and the
+// file-watching wait. `pace.rs` says how it is judged.
 
 use std::path::PathBuf;
 use std::sync::LazyLock;
@@ -44,7 +41,6 @@ use l7r_base::wait::{
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use pace::{longest_wait_sleep, slow_poll};
 
-// The guard.
 pub const GUARD: Guard = Guard {
     name: "no-poll-hooks",
     events: &["PreToolUse"],
@@ -73,8 +69,8 @@ static PGREP_F: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?:\A|(?<=[|;&]))(?>[^|;&]*?\b(pgrep|pkill)\b)[^|;&]*[[:space:]]-[a-zA-Z]*f")
 });
 
-// A make or cargo run at a command position (D12): `invoked` names a make run's targets, so a goal it cannot read (`make $t`) names
-// none, and a cargo run is no make's; cargo by its path or behind a `\` too (451 T306: `~/.cargo/bin/cargo build &` passed).
+// A make or cargo run at a command position. `invoked` names only a make run's targets, so it finds nothing in a goal it cannot read
+// (`make $t`) or in a cargo run; cargo counts by its path or behind a `\` too.
 static RUNNER: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
         r"{POS}(?:\$\(MAKE\)|make|\\?(?:[^\s;&|()]*/)?cargo)(?:[\s;&|)]|$)"
@@ -102,7 +98,7 @@ pub(crate) struct Ctx<'a> {
     pub cmd: String,
     pub scan: String,
     pub lib: PathBuf,
-    // The local minute of the hour, for the periodic report's cron (`date +%M`, T009 decision (b)).
+    // The local minute of the hour, for the periodic report's cron.
     pub minute: fn() -> u64,
 }
 
@@ -141,7 +137,7 @@ impl Ctx<'_> {
     }
 }
 
-// The local minute of the hour (`date +%M`), 0 where it cannot be read.
+// The local minute of the hour, 0 where it cannot be read.
 fn local_minute() -> u64 {
     ask(std::path::Path::new("/"), "date", &["+%M"], "")
         .out
@@ -194,7 +190,7 @@ pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
         .get("tool_input")
         .cloned()
         .unwrap_or(Value::Null);
-    // GUARD_EDIT_OK: feature 477 T397 - a foreground conditional wait is backgrounded, as a file wait is
+    // a foreground conditional wait is backgrounded, as a file wait is
     if let Some(done) = waiter::backgrounded(cx, &ti) {
         return done;
     }
@@ -254,8 +250,7 @@ pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
         }
         Escape::None => {}
     }
-    // a loop's `sleep` given a variable (`sleep $N`) is a sleep in a loop too: the digit the patterns ask for once let it through
-    // (feature 451 T16)
+    // a loop's `sleep` given a variable (`sleep $N`) is a sleep in a loop too, which the patterns miss: they ask for a digit
     if grep(&LOOP_WORD, &cx.scan)
         && (grep(&SLEEP_RE, &cx.scan) && sleep_in_loop(&cx.scan)
             || longest_wait_sleep(cx).is_some())
@@ -279,7 +274,7 @@ pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
     bracket_self_match(cx, "self-match", BRACKETED).unwrap_or_default()
 }
 
-// A run the harness cannot track refused, or stood aside by `DETACH_OK` and its reason (D12); None where there is none.
+// A run the harness cannot track refused, or let through by `DETACH_OK` and its reason; None where there is none.
 // PROCESS: `NO_POLLING.untracked_runs`
 fn detach(cx: &Ctx) -> Option<Vec<Answer>> {
     let rule = detached(&cx.cmd)?;
@@ -306,13 +301,14 @@ fn detach(cx: &Ctx) -> Option<Vec<Answer>> {
     }
 }
 
-// The rule a command breaks by running make or cargo where the harness cannot track it (D12): `detached-nohup` (started under
+// The rule a command breaks by running make or cargo where the harness cannot track it: `detached-nohup` (started under
 // `nohup` or `setsid` at a command position), `detached-disown` (a `disown` after a make or cargo job's `&`, whatever `wait`
 // follows, since a disowned job leaves the job table), `detached-amp` (a lone `&` no `wait` covers). Heredocs and quoted strings are
-// payload, never commands (`rust/guard/guide/04-writing-a-guard.md`); the string after `-c`, which a shell runs, is read as a shell of its own.
+// payload, never commands (`rust/guard/guide/04-writing-a-guard.md`); the string after `-c`, which a shell runs, is read as a shell of
+// its own.
 // PROCESS: `NO_POLLING.untracked_runs`
 pub(crate) fn detached(cmd: &str) -> Option<&'static str> {
-    // NO RUNNER OR NO DETACHING WORD, NO WALK: most commands end here, before any pattern compiles (as `invoked` does)
+    // most commands hold no runner or no detaching word and end here, before any pattern compiles
     if !["make", "MAKE", "cargo", "l7r-gate"]
         .iter()
         .any(|w| cmd.contains(w))
@@ -351,8 +347,7 @@ pub(crate) fn detached(cmd: &str) -> Option<&'static str> {
     }
 }
 
-// Whether `text` runs make or cargo: a make goal `invoked` reads (the one detector, D1), or a goal-less make or a cargo at a
-// command position.
+// Whether `text` runs make or cargo: a make goal that `invoked` reads, or a goal-less make or a cargo at a command position.
 fn holds(text: &str) -> bool {
     !invoked(text).is_empty() || RUNNER.is_match(text).unwrap_or(false)
 }
@@ -416,7 +411,7 @@ impl Shell<'_> {
                 .is_none_or(|b| b" \t\n;&|)".contains(b))
     }
 
-    // Spaces, tabs, a line continuation, a comment, and newlines where asked, passed over.
+    // Spaces, tabs, a comment, and newlines where asked, passed over; `detached` has already made each line continuation a blank.
     fn blanks(&mut self, newlines: bool) {
         while let Some(&b) = self.s.get(self.i) {
             match b {
@@ -595,7 +590,7 @@ impl Shell<'_> {
         })
     }
 
-    // Whether the quote here opens a string a shell runs: one just after `sh`, `bash`, `dash` or `zsh` and its `-c`.
+    // Whether the quote here opens a string a shell runs: one just after `sh`, `bash`, `dash`, `zsh` or `ksh` and its `-c`.
     fn shell_runs(&self) -> bool {
         let before = &self.src[..self.i];
         let from = (before.len().saturating_sub(64)..=before.len())
@@ -755,8 +750,7 @@ fn file_wait(cx: &Ctx, ti: &Value) -> Vec<Answer> {
     cx.rewrite(ceil.as_deref().or(proof.as_deref()), true, &said.join(" "))
 }
 
-// A refusal naming what to do instead. 451 T177 (message-check): the fix names the Bash parameter and the escape its form, a reason
-// of two words or more (`l7r_base::escape`); the why each caller passed is cut, so none takes one.
+// A refusal naming what to do instead.
 fn block(cx: &Ctx, reason: &str, rule: &str) -> Vec<Answer> {
     cx.log("blocked", rule);
     vec![Answer::Refuse(format!(
@@ -826,19 +820,16 @@ CRON_OK=\"<reason>\".\n"
     )
 }
 
-// 451 T177 (message-check; its second round, ruled by the round arbiter's ask:guard-wordings-third-round): the busy-wait refusal
-// takes no why, since the fix line says to act on the completion notification. Cut from the text, kept here: a wait in a loop burns
-// wall-clock at full model-turn cost, and for anything the harness tracks it is pure waste - a backgrounded Bash command notifies
-// the session when it exits.
-// 451 T177 (message-check, the disguised-sleep refusal's two reviews, ruled by the round arbiter's ask:guard-wordings-sleep-and-slot):
-// its first line stands as it was and its why is gone from the text, kept here: `command sleep`, `/bin/sleep` and `env sleep` are the foreground `sleep` the harness blocks on purpose, and
-// whatever a session waits for has a better signal - a completion notification for harness-tracked work, POLL_OK for external state.
-// THE REWRITE NOTICES SAY WHAT WAS DONE AND WHAT TO DO (451 T170): a builder's file wait carried BACKGROUNDED, PROOF and CEILING
-// together, 1,071 characters 201 times over the coordinator's subagents, measured 2026-11-23. The history each rewrite rests on is
-// the code's, kept here: a literal pattern looped an escaped waiter on a detached page-check for hours on a gate that finished in
-// 7 s (2026-09-08); a wait that could never end lost four hours (2026-09-30); other sessions' runs of the same target held a waiter
-// open six hours after its own run ended; the proof-of-life helper is 451 T61's, since a killed detached run (this container
-// OOM-kills them) stops writing and its pattern never comes.
+// The refusals and notices are kept short: a notice rides on every rewritten call, and one file wait can carry three. The reasons
+// behind them, some given there only in part:
+//
+// - A wait in a loop spends wall-clock at the full cost of a model's turn, for nothing where the harness tracks the work: a
+//   backgrounded Bash command notifies the session when it exits.
+// - `command sleep`, `/bin/sleep` and `env sleep` are the foreground `sleep` that the harness blocks on purpose.
+// - A literal pattern in an escaped wait finds its own shell, and the wait goes on for hours after the work has finished.
+// - A search for a make target finds other sessions' runs of it, which hold the waiter open after its own run has ended.
+// - A run that is killed (the container's out-of-memory killer does it) stops writing, so the line its watcher waits for never comes:
+//   hence the proof of life and the ceiling.
 const BRACKETED: &str = "The process-match pattern was bracketed for you: a literal pattern finds the searching shell itself, so the \
 wait would never end.";
 const ESCAPED_BRACKET: &str = "POLL_OK permitted this wait, and its process-match pattern was bracketed for you: a literal pattern \
@@ -857,5 +848,4 @@ never comes still wakes you.";
 mod pace;
 #[cfg(test)]
 mod tests;
-// GUARD_EDIT_OK: feature 477 T397 - adding an operation: the conditional waiter backgrounded for you
 mod waiter;

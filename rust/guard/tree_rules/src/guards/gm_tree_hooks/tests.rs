@@ -1,4 +1,4 @@
-// The decider on the suite's shapes (`tests/hooks/test-gm-tree-hooks.sh`, replayed through the shim, is the verdict).
+// The decider on the suite's shapes; `tests/hooks/test-gm-tree-hooks.sh` drives the hook itself.
 
 use serde_json::json;
 
@@ -75,8 +75,8 @@ fn a_bash_write_lands_by_invocation_never_by_mention() {
         &json!({"command": "echo x > $UNSET/gm-assistant"}),
         G,
     );
-    // a name no one assigns is empty, so the write is `/gm-assistant`, not the tree's (451 T79, the walk's for every guard that
-    // reads it); a write where the shell stands after a `cd` the walk cannot read is the tree, standing in it (spec 204's D6)
+    // a name no one assigns is empty, so the write is `/gm-assistant`, not the tree's; a write where the shell stands after a `cd` the
+    // walk cannot read is the tree, standing in it
     assert_eq!(offending(&var, G, "/h"), None);
     let lost = event(
         "Bash",
@@ -90,7 +90,7 @@ fn a_bash_write_lands_by_invocation_never_by_mention() {
         G,
     );
     assert_eq!(offending(&unresolved, G, "/h").as_deref(), Some(G));
-    // 451 T31: a `python3 -c` that only reads (the walk's target marked "read") is no write in gm-assistant's tree either
+    // a `python3 -c` that only reads (the walk's target marked "read") is no write in gm-assistant's tree either
     for read in [
         "python3 -c 'x' # gm-assistant",
         "python3 -I -c \"import json; print(json.load(open('setting/a.json'))['k'])\" # gm-assistant",
@@ -98,7 +98,7 @@ fn a_bash_write_lands_by_invocation_never_by_mention() {
         let read = event("Bash", &json!({ "command": read }), G);
         assert_eq!(offending(&read, G, "/h"), None);
     }
-    // 451 T42: a heredoc's Python program is judged by its body - one that writes, standing in the tree, is a write there
+    // a heredoc's Python program is judged by its body - one that writes, standing in the tree, is a write there
     let heredoc = |body: &str| {
         event(
             "Bash",
@@ -138,9 +138,8 @@ fn no_mention_of_the_tree_is_no_business_of_this_guard() {
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
-// 451 T295: a git command is left to the other guards however git is spelled - the walk now reads `/usr/bin/git` as git, and the
-// exemption read the segment's first letters, so the path's spelling would have been refused where the bare one passes; a
-// program whose name only ends in git is no git.
+// A git command is left to the other guards however git is spelled: the walk reads `/usr/bin/git` as git, so the exemption must too, or
+// the path's spelling would be refused where the bare one passes. A program whose name only ends in git is no git.
 #[test]
 fn a_git_command_is_exempt_however_git_is_spelled() {
     for s in [
@@ -160,9 +159,8 @@ fn a_git_command_is_exempt_however_git_is_spelled() {
     ));
 }
 
-// 463 T019 (FR-008): a tree's directory is a tree's in both layouts (`tree::classify`'s `TREE_DIRS`, 463 T005), so a write into a
-// worktree under the main tree's `.worktrees/` is no write into the main working tree, as one under `.clones/` is none; the main
-// tree's own files beside them stay held.
+// A path under `.clones/` or `.worktrees/` belongs to the tree standing there, never to the main working tree (`tree::classify`'s
+// `TREE_DIRS`), so a write there passes; the main tree's own files beside those directories stay held.
 #[test]
 fn a_write_in_a_tree_of_either_layout_is_no_main_tree_write() {
     let edit = |path: &str| run(&event("Edit", &json!({"file_path": path}), "/tmp"));

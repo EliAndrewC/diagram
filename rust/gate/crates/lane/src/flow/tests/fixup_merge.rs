@@ -1,6 +1,6 @@
-// 497 T48: a batch's fix-up in conflict with `staging`, its merge resolved by the builder who wrote it while the batch lands: the
-// taking of main then finds nothing to resolve and files no repair. Before it, main stopped on the same conflict at the landing and
-// `staging` lacked main until another builder had mended it.
+// A batch's fix-up in conflict with `staging`, its merge resolved by the builder who wrote it while the batch lands: the taking of main
+// then finds nothing to resolve and files no repair. Left to the landing, main would stop on the same conflict and `staging` would lack
+// main until another builder had mended it.
 
 use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::{git, put};
@@ -66,7 +66,7 @@ fn a_fix_up_s_conflict_resolved_by_its_builder_leaves_the_taking_of_main_none() 
     );
     add("builder-pool.log", &format!("{{\"utc\": \"{since}\", \"event\": \"brief\", \"tree\": \"{tree}\", \"detail\": \"{FEATURE} T01\", \"kind\": \"fixup\", \"repair\": \"r1\"}}"));
     git(&w.tree, &["checkout", "-q", "-f", "--detach", &base]);
-    // the batch waits for it, so its builder's builds are on the critical path (497 T98)
+    // the batch waits for it, so its builder's builds are on the critical path
     let awaited = l7r_lane::lane_log::promotion::awaited(&w.common, &w.tree);
     assert_eq!(awaited.as_deref(), Some("r1"));
     // another hand-in changes the line the fix-up changes

@@ -1,5 +1,5 @@
-// A hold its push landed (461 T174): a builder's tree whose work - uncommitted or committed - `origin/main` holds is named by the
-// push's `pushed` and by `list`, and left held (468 T168); a tree with no work, or work main lacks, is named by neither.
+// A builder's tree whose work - uncommitted or committed - `origin/main` holds is named by the push's `pushed` and by `list`, and
+// left held; a tree with no work, or with work main lacks, is named by neither.
 
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 
@@ -10,7 +10,7 @@ use crate::world::{env, layout_world, pool_of, words};
 fn a_push_that_lands_a_held_tree_s_work_names_it_and_the_list_names_it_first() {
     let (dir, root) = layout_world("pool-pushed");
     let mut e = env(&dir);
-    // four builders: the count bounds the trees held (470 T66)
+    // four builders: the count bounds the trees held
     (e.cap, e.builders) = (4, 4);
     git(&root, &["push", "-q", "origin", "main"]);
     let carried = run(&words(&["take", "T01", "9001"]), &root, &e);
@@ -19,7 +19,7 @@ fn a_push_that_lands_a_held_tree_s_work_names_it_and_the_list_names_it_first() {
     run(&words(&["take", "T04", "9001"]), &root, &e);
     let tree = |r: &l7r_gate_core::Reply| std::path::PathBuf::from(r.stdout.trim());
     let (b1, b2, b3) = (tree(&carried), tree(&committed), tree(&unlanded));
-    // T01's builder stopped short: its work is uncommitted, and the session carries it to the clone by hand (462 T604, 2026-11-29)
+    // T01's builder stopped short: its work is uncommitted, and the session carries it to the clone by hand
     put(&b1, "scripts/a.py", "x = 2\n");
     put(&root, "scripts/a.py", "x = 2\n");
     git(&root, &["add", "-A"]);
@@ -80,10 +80,10 @@ fn a_push_that_lands_a_held_tree_s_work_names_it_and_the_list_names_it_first() {
     assert!(!run(&words(&["list"]), &root, &e).stdout.contains("LANDED"));
 }
 
-// 468 T168: at 05:08:00Z 2026-12-05 lane-172's push released b2 (463 T150, repair r226) and b3 (463 T156, r227) from under their
-// running builders - each handout had re-applied a change `origin/main` already held, so the trees' work read as landed - and b2 went
-// to r228 four seconds later; both hand-ins were refused ("holds no pool tree"). A held tree is freed only by its own builder's
-// `make builder-done` or `make builder-tree-release`: the push names it, releases nothing, and the next handout passes it over.
+// A held tree is freed only by its own builder's `make builder-done` or by `make builder-tree-release`. A repair's handout
+// applies again a change that `origin/main` may already hold, so its tree reads as landed while its builder still works; freed
+// then, it would go to another builder and both hand-ins would be refused. The push names it, releases nothing, and the next
+// handout passes it over.
 #[test]
 fn a_push_landing_a_running_builder_s_work_leaves_its_tree_held_and_never_handed_out() {
     let (dir, root) = layout_world("pool-pushed-live");
@@ -112,7 +112,7 @@ fn a_push_landing_a_running_builder_s_work_leaves_its_tree_held_and_never_handed
     assert!(pool_of(&root)
         .iter()
         .any(|t| t.tree == b2 && t.holder() == "463 T150"));
-    // the next handout, r228's, is given another tree
+    // the next handout is given another tree
     let next = run(&words(&["take", "T149", "463"]), &root, &e);
     assert_eq!(next.code, 0, "{}", next.stderr);
     assert_ne!(std::path::PathBuf::from(next.stdout.trim()), b2);

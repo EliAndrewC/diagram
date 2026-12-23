@@ -210,3 +210,10 @@
     trigger's 5.
 - **Reopens**: a stop this card no longer covers (a green-gate, occasion, one-unit or glyph round) being sent to the arbiter
   as if it were one of its rules.
+
+## An accepted spec that changes: the count goes on, or begins again (2026-09-12, 503 T43)
+
+- **Weighed**: five rounds for the life of a spec, against five for each time it is brought to acceptance.
+- **Taken**: `round_capped`, begun again. The GM ruled it: `specs/503-top-level-tidy/rulings-2026-09-12.md`: the cap was meant for a spec's first writing, and work under way
+  changes specs that were accepted.
+- **Reopens**: a spec accepted and changed again so often that its rounds, added up, pass ten in a week.

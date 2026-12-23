@@ -1,4 +1,4 @@
-// This family's guards, one module each (494 T41).
+// This family's guards, one module each.
 
 pub mod archive_first_hooks;
 pub mod batching_hooks;

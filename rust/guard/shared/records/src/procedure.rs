@@ -1,25 +1,18 @@
-// THE PROCEDURE A TASK RUNS (feature 485 T02, plan D1 and D2; spec US1 scenarios 1-3, FR-001, FR-003): a kind of task with its own
-// written procedure - an opening check, a working checklist with each step's pitfall, a close-out - in place of the default's plan
-// section, `make decide` and plan review (the GM's proposal, `specs/485-task-procedures-by-kind/request.md`: "different categories
-// of tasks having their own way of being closed out").
+// The procedure a task runs: a kind of task may have its own written procedure - an opening check, a working checklist with each step's
+// pitfall, a close-out - in place of the default's plan section, `make decide` and plan review.
 //
-// THE TAG: `[procedure: <name>]` on a task's line, written by `make task-add PROCEDURE=<name>` after the line's leading tags, beside
-// `[kind: <change kind>/<domain>]` (477 T343's change kind, [`l7r_base::change_kind`], which the word "procedure" keeps it apart from, as
-// from the brief's `KIND=`). `make queue-add` copies it onto the entry as `procedure=<name>`. A line with no tag runs the default
-// (FR-002).
+// - The tag, `[procedure: <name>]`, stands on a task's line, written by `make task-add PROCEDURE=<name>` after the line's leading tags,
+//   beside `[kind: <change kind>/<domain>]` ([`l7r_base::change_kind`]). `make queue-add` copies it onto the entry as `procedure=<name>`.
+//   A line with no tag runs the default.
+// - The file, `docs/process/procedures/<name>.md`, has the `## ` headings [`PARTS`] in that order, the first holding one `replaces:` line
+//   (`replaces: plan review` or `replaces: nothing`), each part at least one step (a list line; its pitfall is a nested list line under
+//   it, read as part of the step). The close-out of a `replaces: plan review` file names [`RECORDER`], or nothing would stand where the
+//   plan review stood. `make quick` checks every file (`l7r-gate check procedures`, by [`check`]).
+// - A name with no file is accepted where it is one of [`LISTED`], its task running the default ([`find`] answers `None`), and refused
+//   otherwise.
 //
-// THE FILE: `docs/process/procedures/<name>.md`, its `## ` headings [`PARTS`] in that order, the first holding one `replaces:` line
-// (`replaces: plan review` or `replaces: nothing`), each part at least one step (a list line; its pitfall a nested list line under
-// it, read as part of the step). A `replaces: plan review` file's close-out names [`RECORDER`], or nothing would stand where the plan
-// review stood (US1 scenario 4: no replacement named, no skip). `make quick` runs [`check`] over every file (`l7r-gate check
-// procedures`).
-//
-// A NAME WITH NO FILE: one of [`LISTED`] (US3's kinds, each running the default until its amendment) is accepted with no file, its
-// task running the default ([`find`] answers `None`); a name with neither is refused.
-//
-// ONE READER, here in the shared crate, so the gate's `make task-add`, `make queue-add` and `make builder-brief` (485 T03) read one
-// form: [`of`] reads a line's tag, [`find`] a name's procedure, [`check`] every file.
-// GUARD_EDIT_OK: feature 485 T02 - adding an operation, the procedure tag's reader (plan D1, D2)
+// It stands in this shared crate so that the gate's `make task-add`, `make queue-add` and `make builder-brief` read one form: [`of`]
+// reads a line's tag, [`find`] a name's procedure, [`check`] every file.
 
 use std::path::Path;
 
@@ -36,12 +29,12 @@ pub const DIR: &str = "docs/process/procedures";
 // The three parts, as the file's `## ` headings, in order.
 pub const PARTS: [&str; 3] = ["Opening check", "Working checklist", "Close-out"];
 
-// The command a `replaces: plan review` file's close-out names: it records the close-out as the plan review's verdict is (485 T04).
+// The command a `replaces: plan review` file's close-out names: it records the close-out as the plan review's verdict is recorded.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
 pub const RECORDER: &str = "make procedure-close";
 
-// US3's kinds with no procedure file yet: a task tagged with one runs the default, its opening check the plan review (spec Edge Cases).
-// PROCESS: NONE - spec US3's initial list of kinds (485), which no process decision holds.
+// The kinds with no procedure file yet: a task tagged with one runs the default, its opening check the plan review.
+// PROCESS: NONE - the first list of kinds, which no process decision holds.
 pub const LISTED: [&str; 4] = ["research", "implementation", "tooling", "documentation"];
 
 // What a procedure's opening line says of the plan review.
@@ -178,7 +171,7 @@ pub fn find(root: &Path, name: &str) -> Result<Option<Procedure>, String> {
 }
 
 // Every procedure file under `root` checked ([`parse`]): the names read, or each refusal, one a file. A `.md` whose stem is no
-// [`is_name`] (the directory's `CLAUDE.md`) is no procedure; no directory, no file.
+// [`is_name`], such as a `CLAUDE.md`, is no procedure; no directory, no file.
 //
 // # Errors
 //
@@ -206,12 +199,10 @@ pub fn check(root: &Path) -> Result<Vec<String>, Vec<String>> {
     }
 }
 
-// GUARD_EDIT_OK: feature 485 T10 - adding an operation, a conversion's own records as one list for the opening check (D4) and the close-out (D6); no guard weakened
-// A CONVERSION'S OWN RECORDS under `specs/<feature>/` (485 T10; plan D4 as amended 2026-12-12, D6): `make task-add`'s
-// `tasks.md` line and `plan.md` stub, `make procedure-close`'s `plan-review.json` row - make targets' writes, so in a conversion's
-// scope by path alone; no other file of the feature's directory is (D4). 485 T15 (D4, D6 as amended): with them the flat tails
-// `make task-add`'s archive step writes for a filing (484 T59, `archive::RECORDS`). 485 T120: and `make arbiter-ruled`'s
-// `arbiter.jsonl`, where the close-out's own asks are ruled (485 T66's close-out, refused on its own ruling's row).
+// A conversion's own records in its feature's directory. Make targets write them, so they are in a conversion's scope by path alone;
+// besides these, only the directories of [`FEATURE_RECORD_DIRS`] are. `make task-add` writes the task's line and its plan section, the
+// archiving of finished tasks the two `-done` files, `make procedure-close` the `plan-review.json` row, and `make arbiter-ruled` the
+// `arbiter.jsonl` row that rules on the close-out's own asks.
 pub const FEATURE_RECORDS: [&str; 6] = [
     "tasks.md",
     "plan.md",
@@ -221,26 +212,23 @@ pub const FEATURE_RECORDS: [&str; 6] = [
     "arbiter.jsonl",
 ];
 
-// The directories under `specs/<feature>/` whose every file is a conversion's own record (485 T15, D4 and D6 as amended): `make
-// task-add`'s roll-over parts of plan.md and tasks.md (477 T328, T330) and its archive step's parts (484 T59) - the directories
-// its `task_add/wrote.rs` `records` reads. [`conversion_records`] lists each with a closing `/`.
+// The directories in a feature's directory whose every file is a conversion's own record: the parts plan.md and tasks.md roll over into,
+// and the archive's. [`conversion_records`] lists each with a closing `/`.
 pub const FEATURE_RECORD_DIRS: [&str; 3] = [
     crate::features::archive::plan_parts::DIR,
     crate::features::archive::tasks_parts::DIR,
     crate::features::archive::DIR,
 ];
 
-// A conversion's own records outside its feature: the process claims triage's index and the blocks file its save writes beside it
-// (D6 names the index; 485 T04's reading took the blocks file with it).
+// A conversion's own records outside its feature: the process claims triage's index and the blocks file its save writes beside it.
 pub const PROCESS_RECORDS: [&str; 2] = [
     "docs/process/claims-index.json",
     "docs/process/claims-blocks.json",
 ];
 
-// Every own record of a conversion in feature directory `feature`, as paths from the tree's root (today's layout;
-// [`is_conversion_record`] and the lookup take them by the feature's name wherever it stands): one list
-// for the brief's opening check (D4) and the close-out's diff check (D6), so the two hold one scope. A directory of
-// [`FEATURE_RECORD_DIRS`] ends in `/`.
+// Every own record of a conversion in feature directory `feature`, as paths from the tree's root under `specs/<feature>/`;
+// [`is_conversion_record`] knows them by the feature's name wherever its directory stands. The brief's opening check and the close-out's
+// diff check read this one list, so the two hold one scope. A directory of [`FEATURE_RECORD_DIRS`] ends in `/`.
 #[must_use]
 pub fn conversion_records(feature: &str) -> Vec<String> {
     FEATURE_RECORDS
@@ -255,8 +243,8 @@ pub fn conversion_records(feature: &str) -> Vec<String> {
         .collect()
 }
 
-// Whether `path` (from the tree's root, a closing `/` ignored) is one of [`conversion_records`]`(feature)`: a record itself, a
-// records directory, or a file under one (485 T15).
+// Whether `path` (from the tree's root, a closing `/` ignored) is one of [`conversion_records`]`(feature)`: a record itself, a records
+// directory, or a file under one.
 #[must_use]
 pub fn is_conversion_record(feature: &str, path: &str) -> bool {
     let path = path.trim_end_matches('/');

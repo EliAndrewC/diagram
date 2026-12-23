@@ -1,4 +1,4 @@
-// The style guide's mechanical half (feature 449 T145; each expected value `style_prepass.py`'s on the same markup, 2026-11-16).
+// The style guide's mechanical half.
 
 use std::collections::{BTreeMap, HashSet};
 

@@ -1,5 +1,6 @@
-// 470 T162: the status line's redraw shows the line kept and never waits for one made (`segment/kept.rs`) - a fresh line shown with
-// no refresh, an older one shown with a refresh started, none past `STALE`, and the refresh making the line under its lock.
+// The status line's redraw shows the line kept and waits for one to be made only where it has none to show (`segment/kept.rs`): a
+// fresh line is shown with no refresh, an older one with a refresh started, none past `STALE`, and the refresh makes the line
+// under its lock.
 
 use std::path::Path;
 use std::time::{Duration, Instant, SystemTime};
@@ -44,7 +45,7 @@ fn refresher(dir: &Path, root: &Path, line: &str) -> std::path::PathBuf {
     exe
 }
 
-// A stand-in refresh that runs until [`ended`] stops it, or its test is gone (501 T41).
+// A stand-in refresh that runs until [`ended`] stops it, or its test is gone.
 fn slow(dir: &Path) -> std::path::PathBuf {
     let exe = dir.join("slow");
     let d = dir.display();
@@ -62,7 +63,7 @@ fn ended(dir: &Path) {
     assert!(appears(&dir.join("gone")));
 }
 
-// Whether `mark` stands within 20 s (`poll::until`: every line covered whatever the timing, 477 T679).
+// Whether `mark` stands within 20 s. It asks by `poll::until`, so that every line is covered whatever the timing.
 fn appears(mark: &Path) -> bool {
     l7r_base::poll::until(Duration::from_secs(20), Duration::from_millis(20), || {
         mark.exists()
@@ -81,6 +82,7 @@ fn outside_a_repository_neither_the_redraw_nor_the_refresh_says_anything() {
     }
 }
 
+// Asserts STATUS_SEGMENT_KEPT.kept_line_shown.
 #[test]
 fn a_fresh_line_is_shown_and_no_refresh_started() {
     let dir = repo("lane-segment-kept-fresh");
@@ -96,6 +98,8 @@ fn a_fresh_line_is_shown_and_no_refresh_started() {
     assert_eq!(ask(&["segment", "--cached"], root).stdout, "old\n");
 }
 
+// Asserts STATUS_SEGMENT_KEPT.kept_line_shown.
+// Asserts STATUS_SEGMENT_KEPT.refresh_beside.
 #[test]
 fn an_older_line_is_shown_at_once_and_a_refresh_started_beside_it() {
     let dir = repo("lane-segment-kept-older");
@@ -108,6 +112,8 @@ fn an_older_line_is_shown_at_once_and_a_refresh_started_beside_it() {
     assert_eq!(std::fs::read_to_string(kept_file(root)).unwrap(), "new\n");
 }
 
+// Asserts STATUS_SEGMENT_KEPT.waits_when_empty.
+// Asserts STATUS_SEGMENT_KEPT.stale_not_shown.
 #[test]
 fn with_no_line_to_show_the_redraw_waits_for_its_refresh_and_past_stale_shows_none_without_one() {
     let dir = repo("lane-segment-kept-none");
@@ -151,6 +157,7 @@ fn with_no_line_to_show_the_redraw_waits_for_its_refresh_and_past_stale_shows_no
     ended(bin.path());
 }
 
+// Asserts STATUS_SEGMENT_KEPT.refresh_beside.
 #[test]
 fn the_refresh_keeps_the_line_as_made_and_makes_none_while_another_holds_its_lock() {
     let dir = repo("lane-segment-kept-refresh");
@@ -179,8 +186,8 @@ fn blanks(root: &Path) -> Vec<String> {
         .collect()
 }
 
-// A cause line with the kept line's age read back as the 600 s it was kept at, once that age is at least 600 s and under 660 s: the
-// age is the wall clock's since `keep`, so a loaded run reads 605 s (477 T500's builder-checks, 2026-12-13; filed as T510).
+// A cause line with the kept line's age put back to the 600 s it was kept at, once that age is at least 600 s and under 660 s.
+// The age runs on the wall clock from `keep`, so a loaded machine reads a few seconds more.
 fn aged(line: &str) -> String {
     let Some(rest) = line.strip_prefix("the line kept is ") else {
         return line.to_owned();
@@ -191,9 +198,10 @@ fn aged(line: &str) -> String {
     format!("the line kept is 600 s old{tail}")
 }
 
+// Asserts STATUS_SEGMENT_KEPT.blank_logged.
 #[test]
 fn a_blank_redraw_logs_its_cause_beside_the_kept_line() {
-    // 470 T169: a blank segment reached `usage_cap.py`'s failures log as `exit 0, empty` and its cause was written nowhere
+    // without this log a blank segment leaves no cause anywhere: `usage_cap.py` sees only an empty answer
     let dir = repo("lane-segment-kept-blank");
     let root = dir.path();
     let bin = scratch("lane-segment-kept-blank-bin");
@@ -249,6 +257,7 @@ fn a_blank_redraw_logs_its_cause_beside_the_kept_line() {
     assert_eq!(blanks(root).len(), 7);
 }
 
+// Asserts STATUS_SEGMENT_KEPT.blank_logged.
 #[test]
 fn the_blank_log_is_rolled_over_past_its_bound() {
     let dir = repo("lane-segment-kept-blank-roll");
@@ -274,6 +283,7 @@ fn the_blank_log_is_rolled_over_past_its_bound() {
     assert!(log.with_extension("log.old").exists());
 }
 
+// Asserts STATUS_SEGMENT_KEPT.blank_logged.
 #[test]
 fn the_refresh_says_by_its_exit_why_it_kept_no_line() {
     let dir = repo("lane-segment-kept-refresh-exit");

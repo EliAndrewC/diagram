@@ -1,6 +1,5 @@
-// The reply a check returned, as `make apply-edits` reads it (`apply_edits.reply_of` and `unescaped`, in process since feature 449 T145,
-// where `record-checked --reply` and the claims' reply reading ran it by command): a saved reply, or a transcript's last assistant reply.
-// Split out of `answers.rs`, which re-exports it, to keep that file under the size bar.
+// The reply a check returned, as `make apply-edits` and `record-checked --reply` read it: a saved reply, or a transcript's last assistant
+// reply.
 
 use std::path::Path;
 
@@ -8,7 +7,8 @@ use serde_json::Value;
 
 use crate::record::repo::Fail;
 
-// A report saved inside a task notification has its markup escaped: unescaped only when its markers are (`apply_edits.unescaped`).
+// A reply with its markup restored where it was escaped, as a report saved inside a task notification has it: only where its EDIT markers
+// are escaped too, since a reply may hold an escaped character of its own.
 #[must_use]
 pub fn unescaped(text: &str) -> String {
     if text.contains("&lt;&lt;&lt;") && !text.contains("\n<<<") {
@@ -18,11 +18,10 @@ pub fn unescaped(text: &str) -> String {
     }
 }
 
-// The report's text, as `make apply-edits` reads one (`apply_edits.reply_of`, in process since feature 449 T145, where it ran by command):
-// the file itself, or the last assistant reply in a transcript (`.jsonl` or `.output`), its text blocks joined.
+// The reply's text: the file itself, or the last assistant reply in a transcript (`.jsonl` or `.output`), its text blocks joined.
 //
 // # Errors
-// A file that cannot be read, or a transcript line Python could not read (a record, message or block of the wrong kind).
+// A file that cannot be read, or a transcript line that is JSON of the wrong shape (a record, message or block of the wrong kind).
 pub fn reply_text(path: &Path) -> Result<String, Fail> {
     let raw =
         std::fs::read(path).map_err(|e| format!("FileNotFoundError: {}: {e}", path.display()))?;
@@ -82,7 +81,7 @@ pub fn reply_text(path: &Path) -> Result<String, Fail> {
     Ok(last)
 }
 
-// A transcript's last reply, as `make apply-edits` reads one: [`reply_text`] of `path` (relative to the working directory).
+// [`reply_text`] of `path`, relative to the working directory.
 //
 // # Errors
 // As [`reply_text`].

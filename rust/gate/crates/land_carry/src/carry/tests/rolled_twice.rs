@@ -1,7 +1,6 @@
-// A plan both trees rolled over from one base into parts of different names (477 T465): the sections both moved stood in two
-// parts once the opening's lists were merged as sets (477 T427), so a task read twice - 477 T453's stub at the end of
-// `plan/50-t450-to-t453.md` (the clone's roll, 1a034f1684) and the start of `plan/51-t453-to-t442.md` (staging's, ce5dbdd847),
-// both listed by the filing's merge f1580214d7 on 2026-12-13. The resolution keeps one copy, the first in the plan's reading order.
+// A plan that both trees split from one base into parts of different names. Once the opening's lists are merged as sets, the parts of
+// both trees are listed, so a section that both moved stands in two of them and its task would be read twice. The resolution keeps
+// one copy, the first in the plan's reading order.
 
 use l7r_records::features::archive::plan_parts::{self, END, MARK};
 
@@ -24,7 +23,7 @@ fn stub(n: u32) -> String {
     format!("### T{n} (a finding)\n\nits stub\n\n### T{n} Approach (checklist part A)\n\n1. **The goal.** a place\n\n")
 }
 
-// A part numbered `n` holding `body`, as a roll-over writes it.
+// A part numbered `n` that holds `body`, as a split of the plan writes it.
 fn part(n: u32, body: &str) -> String {
     format!("<!-- Part {n} of specs/451-x/plan.md, its open task sections, whole and in order (477 T238); plan.md lists every part -->\n\n{body}")
 }
@@ -46,7 +45,7 @@ fn sections_both_trees_rolled_into_differently_named_parts_are_kept_once() {
     at_builder(&root);
     let mut trees = Vec::new();
     for (name, files) in [
-        // the first tree rolled T2 alone, keeping T3 after the list's end
+        // the first tree moved T2 alone, and keeps T3 after the list's end
         (
             "one",
             vec![
@@ -54,7 +53,7 @@ fn sections_both_trees_rolled_into_differently_named_parts_are_kept_once() {
                 ("specs/451-x/plan/02-t2.md", part(2, &two)),
             ],
         ),
-        // the second rolled T2 and T3 together, from the same base
+        // the second moved T2 and T3 together, from the same base
         (
             "two",
             vec![
@@ -79,12 +78,12 @@ fn sections_both_trees_rolled_into_differently_named_parts_are_kept_once() {
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     let (code, out, err) = carried(&root, &trees[1]);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
-    // RED FIRST (477 T465): before the rule the whole plan read T2's sections twice, once from each tree's part
+    // each section is read once, not once from each tree's part
     let whole = plan_parts::full(&root.join("specs/451-x"));
     for head in ["### T1 (", "### T2 (", "### T2 Approach", "### T3 ("] {
         assert_eq!(whole.matches(head).count(), 1, "{head}:\n{whole}");
     }
-    // the second tree's part, listed first by number, keeps T2; the first tree's, holding nothing else, is gone with its line
+    // the second tree's part, listed first by number, keeps T2. The first tree's holds nothing else, and is gone with its line
     let text = std::fs::read_to_string(root.join(PLAN)).unwrap();
     let (got, want) = (
         plan_parts::listed(&text),

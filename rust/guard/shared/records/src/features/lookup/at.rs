@@ -1,4 +1,4 @@
-// The lookup's two readers: a working tree's files, or a revision's through git (498 T02).
+// The lookup's two readers: a working tree's files, or a revision's through git.
 
 use std::collections::{BTreeSet, HashMap};
 use std::fmt;
@@ -46,7 +46,7 @@ fn ls_tree(dir: &Path, rev: &str, words: &[&str]) -> Result<Vec<(String, bool)>,
         .arg(dir)
         .args(["ls-tree", "-z", "--full-tree"])
         .args(words);
-    // its start retried, as the revision's other reads are (462 T640)
+    // its start retried, as the revision's other reads are
     let out =
         l7r_base::spawn::output(&mut git).map_err(|e| format!("git cannot list {rev}: {e}"))?;
     if !out.status.success() {
@@ -73,7 +73,7 @@ pub(super) fn tree_features(specs: &Path) -> Vec<Feature> {
     in_order(found)
 }
 
-// The directories of today's layout among the spec root's entries.
+// The directories of the flat layout among the spec root's entries.
 fn flat<'a>(entries: impl Iterator<Item = (&'a str, bool)>) -> Vec<Feature> {
     entries
         .filter(|(name, dir)| *dir && Folder::ALL.iter().all(|f| f.name() != *name))
@@ -153,7 +153,7 @@ impl At<'_> {
         }
     }
 
-    // The paths of those of `flat`, features of today's layout, that are closed.
+    // The paths of those of `flat`, features of the flat layout, that are closed.
     pub(super) fn closed(self, flat: &[&Feature]) -> Result<BTreeSet<String>, String> {
         let root = match self {
             At::Tree(root) => root,
@@ -217,6 +217,17 @@ impl At<'_> {
         };
         found.sort();
         Ok(found)
+    }
+
+    // The files anywhere under the directories `dirs` of a revision, each path from the root, by one `git ls-tree`; none for a tree.
+    pub(in crate::features) fn under(self, dirs: &[String]) -> Result<Vec<String>, String> {
+        let At::Rev(dir, rev) = self else {
+            return Ok(Vec::new());
+        };
+        let mut words = vec!["-r", rev];
+        words.extend(dirs.iter().map(String::as_str));
+        let found = ls_tree(dir, rev, &words)?;
+        Ok(found.into_iter().map(|(path, _)| path).collect())
     }
 
     // The directories [`Self::files_of`] finds task files in: feature `home`'s `tasks/`, whose own `closed/` tells the open ones from

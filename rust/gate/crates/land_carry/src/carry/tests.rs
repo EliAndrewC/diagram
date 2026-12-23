@@ -1,5 +1,5 @@
-// `make carry` (451 T292): a builder worktree's commit carried by one command - a both-sides-added Occasions conflict and a
-// plan-review.json conflict kept both and continued, a code conflict stopped with the pick standing, and the end verified.
+// `make carry` brings a builder worktree's commit over by one command. It keeps both sides of a conflict where both added an Occasions
+// line and of one in plan-review.json, and goes on; it stops on a conflict in code, with the pick standing; and it verifies its end.
 
 use std::path::{Path, PathBuf};
 
@@ -23,7 +23,7 @@ fn with_line(line: &str) -> String {
     )
 }
 
-// A plan review record holding one more task's verdict.
+// A plan review record, with one more task's verdict where `task` names it.
 fn record(task: Option<&str>) -> String {
     let mut tasks = json!({"T1": {"verdict": "CLEAR", "reviewed": "2026-11-25"}});
     if let Some(t) = task {
@@ -32,13 +32,13 @@ fn record(task: Option<&str>) -> String {
     serde_json::to_string_pretty(&json!({"tasks": tasks})).unwrap() + "\n"
 }
 
-// The coordinator's tree of the develop branch layout around the checkout `root`: `<root>/.worktrees/coordinator`.
+// Where the coordinator's tree stands in the develop branch layout around the checkout `root`.
 fn coordinator(root: &Path) -> PathBuf {
     root.join(".worktrees").join("coordinator")
 }
 
-// The review tier set to `builder` in the switch record of [`layout`]'s coordinator tree (`Layout::switch_home`): there `make
-// task-add` still writes its plan stub, which past it it leaves out (484 T56), so a test of the stub's carry files at that tier.
+// Sets the review tier to `builder` in the switch record of [`layout`]'s coordinator tree. `make task-add` writes its plan stub only at
+// that tier, so a test of how a stub is carried files its task there.
 fn at_builder(root: &Path) {
     put(
         &coordinator(root),
@@ -47,9 +47,9 @@ fn at_builder(root: &Path) {
     );
 }
 
-// The develop branch layout around the checkout `root` (476 T32): the coordinator's linked worktree ([`coordinator`]) at its HEAD,
-// kept out of the checkout's status, and the registry's entry naming it under the reserved holder, so the resolver answers
-// [`Shape::Layout`](l7r_base::layout::Shape::Layout) and the carry's tree is that one.
+// Lays the develop branch layout around the checkout `root`: the coordinator's linked worktree ([`coordinator`]) at its HEAD, kept out
+// of the checkout's status, and the registry's entry that names it under the reserved holder. The resolver then answers
+// [`Shape::Layout`](l7r_base::layout::Shape::Layout), and that tree is the one a carry goes into.
 fn layout(root: &Path) {
     put(root, ".git/info/exclude", "/.worktrees/\n");
     let tree = coordinator(root);
@@ -68,7 +68,7 @@ fn layout(root: &Path) {
     assert_eq!(shape, l7r_base::layout::Shape::Layout);
 }
 
-// A checkout with a record in the develop branch layout ([`layout`]), and a builder's linked worktree beside it.
+// A checkout with a review record in the develop branch layout ([`layout`]), and a builder's linked worktree beside it.
 fn trees(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, root) = repo(tag);
     put(&root, REVIEW, &record(None));
@@ -90,7 +90,7 @@ fn trees(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     (dir, root, builder)
 }
 
-// A commit of `files` in `tree`.
+// Commits `files` in `tree`.
 fn commit(tree: &Path, subject: &str, files: &[(&str, &str)]) {
     for (rel, text) in files {
         put(tree, rel, text);
@@ -125,9 +125,8 @@ fn a_clean_carry_is_verified_and_says_so_in_one_line() {
 
 #[test]
 fn a_commit_carried_twice_changes_nothing_and_leaves_no_pick_standing() {
-    // RED FIRST (451 T304, 2026-11-26): before `skipped_empty`, the second carry here exits 2 with CHERRY_PICK_HEAD standing, every
-    // run. The clone holds a commit the builder's tree lacks, as a real clone does, so the pick's sha is never the builder's; the
-    // test this replaces had both on one parent and passed only while the commit and its pick fell in one wall second
+    // This test catches a second carry that exits 2 with CHERRY_PICK_HEAD standing. The clone holds a commit the builder's tree lacks,
+    // so that the pick's sha is never the builder's: on one parent the two shas are equal where both commits fall in one second
     let (_dir, root, builder) = trees("carry-twice");
     commit(
         &root,
@@ -170,8 +169,9 @@ fn a_commit_in_heads_history_is_not_picked() {
 
 #[test]
 fn lines_kept_from_both_sides_that_equal_ours_end_as_an_empty_pick_skipped() {
-    // RED FIRST (451 T304): before `skipped_empty` this exits 2, "its continue failed", the pick standing. The builder's one line
-    // is already the clone's, beside another the clone added at the same place: both kept is ours, so the continue has nothing
+    // This test catches a carry that exits 2 with "its continue failed" and the pick standing. The builder's one line is the clone's
+    // already, beside another that the clone added at the same place, so keeping both gives the clone's text and the continue has
+    // nothing to do
     let (_dir, root, builder) = trees("carry-ours");
     commit(&builder, "T269", &[(TASKS_MD, &with_line("T269"))]);
     let ours = TASKS.replace(
@@ -197,9 +197,8 @@ fn lines_kept_from_both_sides_that_equal_ours_end_as_an_empty_pick_skipped() {
 
 #[test]
 fn an_occasions_conflict_and_a_record_conflict_keep_both_sides_and_continue() {
-    // RED FIRST (2026-11-26): with `resolve_all` answering every path a stop, this carry exits 2 on `specs/451-x/tasks.md`
-    // the shape of 20347702fc against be3f3a248b's parent: each side's Occasions line added after the same line, and each side's
-    // verdict added to the record, whose merge driver this tree's git config does not define
+    // each side adds an Occasions line after the same line, and a verdict to the record, whose merge driver this tree's git config
+    // does not define
     let (_dir, root, builder) = trees("carry-both");
     commit(
         &builder,
@@ -269,7 +268,7 @@ fn a_code_conflict_stops_with_the_pick_standing_and_nothing_resolved() {
         "resolve 2 unmerged path(s) (rust/lib.rs specs/451-x/tasks.md), `git -C ",
     );
     has(&err, "-c core.editor=true cherry-pick --continue`");
-    // the pick stands, tasks.md too is left as git left it, and a landing or a second carry is refused
+    // the pick stands, tasks.md too is left as git left it, and both a landing and a second carry are refused
     assert!(root.join(".git/CHERRY_PICK_HEAD").exists());
     assert_eq!(
         git(&root, &["status", "--porcelain"]),
@@ -308,7 +307,7 @@ fn a_tasks_conflict_that_is_not_both_sides_adding_stops() {
         &err,
         "specs/451-x/tasks.md (both sides changed one task's block differently: - [ ] T9 nine)",
     );
-    // each side added the file: no base to merge from
+    // each side added the file, so there is no base to merge from
     let (_dir, root, builder) = trees("carry-added");
     commit(&builder, "b", &[("specs/452-y/tasks.md", "- [ ] T1 b\n")]);
     commit(&root, "c", &[("specs/452-y/tasks.md", "- [ ] T1 c\n")]);
@@ -330,12 +329,12 @@ fn keep_both_takes_only_list_lines_both_sides_added() {
         format!("top\n<<<<<<< a\n{ours}||||||| o\n{base}=======\n{theirs}>>>>>>> b\nend\n")
     };
     let tasks = |text: &str| keep_both(text, Kind::Tasks);
-    // theirs' line ours already holds is not doubled; a continuation line and a blank are list lines
+    // a line of theirs that ours already holds is not doubled, and a continuation line and a blank count as list lines
     assert_eq!(
         tasks(&hunk("- a\n      verify: x\n", "", "- a\n\n- b\n")),
         Ok("top\n- a\n      verify: x\n\n- b\nend\n".to_owned())
     );
-    // RED FIRST (451 T289): theirs' continuation line stays with its own list line though ours holds the same words under another
+    // theirs' continuation line stays with its own list line though ours holds the same words under another
     assert_eq!(
         tasks(&hunk(
             "- [ ] T10 a\n      research: rendering\n",
@@ -352,7 +351,7 @@ fn keep_both_takes_only_list_lines_both_sides_added() {
         tasks(&hunk("- a\n", "", "A paragraph.\n")),
         Err("an added line that is no list line: A paragraph.".to_owned())
     );
-    // one list line with different lines under it on each side is a choice, left to a hand; blank lines apart are not
+    // one list line with different lines under it on each side is a choice left to a hand, but not where only blank lines differ
     assert_eq!(
         tasks(&hunk(
             "- a\n      verify: x\n",
@@ -366,7 +365,7 @@ fn keep_both_takes_only_list_lines_both_sides_added() {
         Ok("top\n- a\n\n      x\n\n      y\nend\n".to_owned())
     );
     assert_eq!(tasks("no conflict\n"), Ok("no conflict\n".to_owned()));
-    // a request.md's hunk with base lines is no tick's to settle: left to a hand
+    // a hunk of a request.md that has base lines is no addition by both sides, so it is left to a hand
     let changed = keep_both(&hunk("## a\n", "## old\n", "## b\n"), Kind::Request);
     assert_eq!(
         changed,
@@ -374,8 +373,8 @@ fn keep_both_takes_only_list_lines_both_sides_added() {
     );
 }
 
-// A task filed in `tree` by the real `make task-add` and committed: what it printed. Its title carries its own kind tag, which
-// `make task-add` asks of every box (477 T343): a mechanism, which is asked no rank (a speed or fix filing is, 501 T23).
+// Files a task in `tree` by the real `make task-add`, commits it and returns what was printed. The title carries the kind tag that
+// `make task-add` asks of every box: a mechanism, which unlike a speed or fix filing is asked no rank.
 fn filed(tree: &Path, title: &str) -> String {
     let said = l7r_gate_task_add::task_add::cli(&["451".to_owned()], tree, title);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -384,11 +383,10 @@ fn filed(tree: &Path, title: &str) -> String {
     said.stdout
 }
 
-// RED FIRST (451 T289, 2026-11-26): two builders' trees each file a task they found with `make task-add` - two ids, by the
-// reservation both read (451 T255) - each appending its box to the end of tasks.md and its section stub to the end of plan.md, as
-// feature 451's files take them. Carried one after the other, the second conflicts in both files. On the old code the carry stopped
-// on plan.md ("not a tasks.md or plan-review.json of a feature"); with plan.md let through, the second box came out without its
-// research line, dropped as a line the first box already held.
+// Two builders' trees each file a task they found with `make task-add`. The reservation that both read gives them two ids, and each
+// appends its box to the end of tasks.md and its section stub to the end of plan.md, so the second of the two carries conflicts in
+// both files. This test catches a carry that stops on plan.md, and one that drops the second box's research line because the first box
+// already holds the same words.
 #[test]
 fn two_trees_filed_tasks_are_carried_with_both_boxes_and_both_stubs() {
     let (dir, root) = repo("carry-filed");
@@ -472,7 +470,7 @@ fn another_clones_commit_is_fetched_and_one_out_of_reach_is_refused() {
     let (code, out, err) = carried(&root, &other);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     assert!(root.join("rust/other.rs").exists());
-    // a commit on no branch HEAD reaches: named, it cannot be fetched
+    // a commit on no branch that HEAD reaches cannot be fetched, and the refusal names it
     git(&other, &["checkout", "-q", "-b", "aside", "HEAD~1"]);
     commit(&other, "aside", &[("rust/aside.rs", "fn aside() {}\n")]);
     let aside = git(&other, &["rev-parse", "HEAD"]);
@@ -484,7 +482,7 @@ fn another_clones_commit_is_fetched_and_one_out_of_reach_is_refused() {
 
 #[test]
 fn a_pick_that_cannot_start_or_continue_is_stopped_with_gits_words() {
-    // an uncommitted edit of the clone's in the pick's way: git refuses to start, nothing is in progress
+    // an uncommitted edit of the clone's stands in the pick's way: git refuses to start, and nothing is in progress
     let (_dir, root, builder) = trees("carry-in-the-way");
     commit(&builder, "b", &[("rust/lib.rs", "fn builder() {}\n")]);
     put(&root, "rust/lib.rs", "fn half_done() {}\n");
@@ -493,7 +491,7 @@ fn a_pick_that_cannot_start_or_continue_is_stopped_with_gits_words() {
     has(&err, "carry: STOPPED - ");
     has(&err, "git cherry-pick said: error: ");
     assert!(!root.join(".git/CHERRY_PICK_HEAD").exists());
-    // a continue the tree's commit hook refuses: the conflicts resolved and staged, the pick standing
+    // the tree's commit hook refuses the continue: the conflicts are resolved and staged, and the pick stands
     let (_dir, root, builder) = trees("carry-hook");
     commit(&builder, "b", &[(TASKS_MD, &with_line("T269"))]);
     commit(&root, "c", &[(TASKS_MD, &with_line("T270"))]);
@@ -524,7 +522,7 @@ fn the_end_refuses_a_carry_whose_files_head_does_not_hold() {
     );
     let sha = git(&builder, &["rev-parse", "HEAD"]);
     let head = git(&root, &["rev-parse", "HEAD"]);
-    // T270's landing: the commit's code not in HEAD, nothing moved since `before`
+    // the commit's code is not in HEAD, and nothing has moved since `before`
     assert_eq!(
         missing(&root, &sha, &head, &[], Form::Commit),
         Ok((1, vec!["rust/held.rs".to_owned()]))
@@ -539,7 +537,7 @@ fn the_end_refuses_a_carry_whose_files_head_does_not_hold() {
         &said.err,
         "HEAD does not hold the carried commit's rust/held.rs\n",
     );
-    // the same content already committed here under another commit: held, though the carry moved nothing
+    // the same content is committed here already under another commit: held, though the carry moved nothing
     commit(&root, "by hand", &[("rust/held.rs", "fn held() {}\n")]);
     let head = git(&root, &["rev-parse", "HEAD"]);
     assert_eq!(
@@ -548,7 +546,7 @@ fn the_end_refuses_a_carry_whose_files_head_does_not_hold() {
     );
 }
 
-// `tasks` hold `tree` in the repository's pool, as a handout writes it, beside the coordinator's entry.
+// Has `task` hold `tree` in the repository's pool, as a handout writes it, beside the coordinator's entry.
 fn hold(root: &Path, tree: &Path, task: &str) {
     let held = builder_pool::Tree {
         tree: tree.to_path_buf(),
@@ -563,7 +561,7 @@ fn hold(root: &Path, tree: &Path, task: &str) {
     builder_pool::write(&common, &pool).unwrap();
 }
 
-// `make builder-done T=<task> F=9001 MSG=<subject>` run in the coordinator's tree: the commit it kept under the task's ref.
+// Runs `make builder-done T=<task> F=9001 MSG=<subject>` in the coordinator's tree and returns the commit it kept under the task's ref.
 fn done(root: &Path, task: &str, subject: &str) -> String {
     let args = [task.to_owned(), "9001".to_owned()];
     let said = l7r_gate_task_brief::builder_done::cli_with(&args, &coordinator(root), subject, "");
@@ -571,7 +569,7 @@ fn done(root: &Path, task: &str, subject: &str) -> String {
     git(root, &["rev-parse", &format!("refs/l7r/done/9001-{task}")])
 }
 
-// The done refs the repository still keeps.
+// The done refs that the repository still keeps.
 fn waiting(root: &Path) -> String {
     git(
         root,
@@ -579,12 +577,12 @@ fn waiting(root: &Path) -> String {
     )
 }
 
-// THE SEQUENCE `make builder-done` EXISTS FOR (451 T394): a pool tree's work committed and the tree released by it, the tree
-// handed out again - brought, detached, to a HEAD of the coordinator's tree that has moved on - and only then the carry, which finds the commit
-// by nothing but the ref that kept it (every reflog expired, every unreachable object pruned). The handout is the git step a
-// handout takes (`builder_tree`'s `bring`), not `make builder-tree`: that command starts the pre-warm and the sampler from its
-// own program, which here is the test's. Then a second done commit carried with no tree named, and each carry's verified end -
-// carried, an empty pick, a commit already in HEAD's history - deleting the ref that said the commit waits (451 T397).
+// The sequence that `make builder-done` exists for. It commits a pool tree's work and releases the tree; the tree is handed out again,
+// detached at a HEAD of the coordinator's tree that has moved on; and only then comes the carry, which finds the commit by nothing but
+// the ref that kept it, every reflog being expired and every unreachable object pruned. The handout is played by the git step it takes
+// (`bring` of `builder_tree`), because `make builder-tree` would start the pre-warm and the sampler from its own program, which here
+// is the test's. A second done commit is then carried with no tree named. Each carry that ends verified, whether it carried, picked
+// nothing or found the commit in HEAD's history, deletes the ref that said the commit waits.
 #[test]
 fn a_done_commit_is_carried_by_its_ref_after_its_tree_went_to_the_next_task() {
     let (_dir, root, builder) = trees("carry-done");
@@ -655,7 +653,7 @@ fn a_done_commit_is_carried_by_its_ref_after_its_tree_went_to_the_next_task() {
         "; no longer waiting on its carry: refs/l7r/done/9001-T03\n",
     );
     assert_eq!(waiting(&root), "");
-    // a done commit HEAD's history holds as itself: said, and its ref spent
+    // a done commit that is itself in HEAD's history: said, and its ref spent
     git(&tree, &["update-ref", "refs/l7r/done/9001-T04", "HEAD"]);
     let said = cli(&[String::new(), "HEAD".to_owned()], &tree);
     assert_eq!(said.code, 0);
@@ -663,7 +661,7 @@ fn a_done_commit_is_carried_by_its_ref_after_its_tree_went_to_the_next_task() {
         &said.stdout,
         "history - nothing to carry; no longer waiting on its carry: refs/l7r/done/9001-T04\n",
     );
-    // a commit no tree need be named for is still one the carry's tree must hold
+    // a commit given with no tree named must be one that the carry's own tree holds
     let said = cli(&[String::new(), "no-such".to_owned()], &tree);
     assert_eq!(said.code, 2);
     has(
@@ -672,8 +670,8 @@ fn a_done_commit_is_carried_by_its_ref_after_its_tree_went_to_the_next_task() {
     );
 }
 
-// RED FIRST (463 T153, step 9's unit B2f): a commit kept on its handout's two-task branch (D5) waits on its carry as one under a
-// done ref does - the carry's verified end deletes the branch where it deletes the done ref, and says so.
+// A commit kept on the branch of a two-task handout waits on its carry as one under a done ref does: the carry's verified end deletes
+// the branch and says so.
 #[test]
 fn a_carry_s_verified_end_deletes_the_task_branch_that_kept_its_commit() {
     let (_dir, root, _builder) = trees("carry-branch");
@@ -691,11 +689,9 @@ fn a_carry_s_verified_end_deletes_the_task_branch_that_kept_its_commit() {
     assert_eq!(git(&root, &["for-each-ref", "refs/heads/task/"]), "");
 }
 
-// RED FIRST (451 T404): a carry run in a linked worktree - a pool tree, a builder's scratch - kept the ref of a done commit the
-// clone still waits on only until its verified end, which deleted it in every worktree (refs are shared), so `make builder-trees`
-// lost sight of the commit. It is spent only where the carry runs in the carry's tree: since 463 T047 the coordinator's
-// (`/diagram/.worktrees/coordinator`, the registry's entry), never the main checkout that holds the common directory (476 T32
-// folded that test in here, the old shape's clone gone).
+// A carry run in another linked worktree, a pool tree or a builder's scratch, must not spend the ref of a done commit that the
+// coordinator's tree still waits on. Refs are shared by every worktree, so spending it there would lose the commit from `make
+// builder-trees`. Only a carry in the coordinator's tree, which the registry names, spends it. One in the main checkout does not.
 #[test]
 fn a_carry_outside_the_coordinator_s_tree_keeps_the_done_ref_it_still_waits_on() {
     let (dir, root, builder) = trees("carry-elsewhere");
@@ -761,7 +757,7 @@ fn the_arguments_are_checked() {
     );
     assert_eq!(said.code, 2);
     has(&said.stderr, "holds no commit no-such\nusage: ");
-    // run where there is no git tree
+    // run from a directory in no git tree
     let said = cli(&[builder.to_string_lossy().into_owned()], &dir);
     assert_eq!(said.code, 2);
     has(&said.stderr, "carry: ");
@@ -787,7 +783,7 @@ mod spec;
 mod tasks_union;
 mod union;
 
-// A feature's archive the rule cannot read (its index not JSON): the whole resolution stops on it, nothing resolved.
+// An archive whose index is not JSON cannot be read by the rule: the whole resolution stops on it, and nothing is resolved.
 #[test]
 fn an_archive_the_rule_cannot_read_stops_the_resolution() {
     let (_dir, root, _builder) = trees("carry-archive-bad");
@@ -802,7 +798,7 @@ fn an_archive_the_rule_cannot_read_stops_the_resolution() {
     assert!(stops[0].starts_with("specs/451-x/archive/index.json (stage 0 is not JSON"));
 }
 
-// The commit form's clean pick whose own commit fails (a signing program that refuses): an error naming the pick's commit.
+// The commit form's clean pick whose own commit fails, its signing program refusing, is an error that names the pick's commit.
 #[test]
 fn a_clean_pick_whose_commit_fails_is_an_error() {
     let (_dir, root, builder) = trees("carry-pick-unsigned");
@@ -818,7 +814,7 @@ fn a_clean_pick_whose_commit_fails_is_an_error() {
     assert!(why.starts_with(&format!("the commit of {sha}'s pick failed: ")));
 }
 
-// 464 T155: a pick the clean form did not apply but the committed pick does (no conflict standing) goes on to the verified end.
+// A pick that the clean form did not apply but the committed pick does, with no conflict standing, goes on to the verified end.
 #[test]
 fn a_committed_pick_with_no_conflict_after_the_clean_form_declined_is_carried() {
     let (_dir, root, builder) = trees("carry-committed-clean");
@@ -834,8 +830,8 @@ fn a_committed_pick_with_no_conflict_after_the_clean_form_declined_is_carried() 
     assert!(root.join("rust/clean.rs").exists());
 }
 
-// 477 T329: a plan rolled over into `plan/` parts (477 T238) - two trees each adding to a task's section in the same part conflict
-// there, and the carry merges the part by section as it does plan.md, keeping both.
+// Two trees each add to a task's section in the same part of a plan that was split into `plan/` parts. The part conflicts, and the
+// carry merges it by section as it does plan.md, keeping both.
 #[test]
 fn a_rolled_over_part_both_trees_changed_is_merged_by_section() {
     let (dir, root) = repo("carry-part");
@@ -876,8 +872,8 @@ fn a_rolled_over_part_both_trees_changed_is_merged_by_section() {
     assert!(ok, "{merged}");
 }
 
-// 477 T330: a tasks.md rolled over into `tasks/` parts - two trees each adding a box to the same part conflict there, and the carry
-// merges the part as it does tasks.md, both sides' list lines kept.
+// Two trees each add a box to the same part of a tasks.md that was split into `tasks/` parts. The part conflicts, and the carry merges
+// it as it does tasks.md, keeping both sides' list lines.
 #[test]
 fn a_rolled_over_tasks_part_both_trees_changed_keeps_both_sides_boxes() {
     let (dir, root) = repo("carry-tasks-part");

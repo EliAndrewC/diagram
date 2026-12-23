@@ -203,8 +203,8 @@ could itself be waived, *"or the hatch would swallow its own guard"*.
 
 There is no gate to be exempt from, so there are no waivers. What survives is the rule they enforced,
 which is a project rule rather than a mechanism: **an exception is written down with its reason and
-its cost, or it is not an exception.** That is the root CLAUDE.md's "record a decision to ACCEPT a
-limitation" clause, and the worked example it points at
+its cost, or it is not an exception.** That is "Record a decision to ACCEPT a limitation" in
+`docs/guidance/research/research-doctrine.md`, and the worked example it points at
 ([`research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html`](../../../research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html), "What drawing at true size left open") is
 unaffected by any of this.
 

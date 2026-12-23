@@ -3,7 +3,7 @@
 **Load this file when:** a change to the record is about to be pushed and you need to know which checks it owes, how to
 record a check's answer, or why the push refused it (`entry-gate.sh`, `claims-gate.sh`, `l7r-gate record entry-owed`).
 
-How a check is dispatched (on a bundle, `make check-bundle`) is in [`CLAUDE.md`](CLAUDE.md), "Checking"; why each rule
+How a check is dispatched (on a bundle, `make check-bundle`) is in [`editing-the-record.md`](editing-the-record.md), "Checking"; why each rule
 holds is in [`../docs/guidance/research/research-record-rules.md`](../docs/guidance/research/research-record-rules.md).
 
 ## Owed by the words that changed (GM 2026-10-02, feature 311)
@@ -40,6 +40,19 @@ and the push (`scripts/gates/claims-gate.sh`) refuses it until `impl-drift` has 
 claims-checked`); a page edit re-owes only the claims resting on the blocks it changed, the rest go through one `make
 claims-triage` (feature 318). `make claims-report` lists every claim out of step and every UNRESEARCHED decision - the open
 research on the code's side.
+
+## A finding is checked against the code before its feature closes (GM 2026-10-10, feature 378)
+
+A `research record` feature that changes a question's findings has a task, after the research, to look up whether the code conforms. Where code decides
+what the question decides, its `Research:` claim cites the question's findings page (a drawing-page pointer alone is
+not re-owed by a changed finding) - added if missing - and `impl-drift` records the
+verdict (`make claims-owed`, `claims-bundle`, `claims-checked`). Where no code implements it yet, the feature's
+`implementation-check.md` says `- NNNN: no code implements it - <why>; searched: <what>` (only where no code decides it). A DRIFTED verdict is the result the GM asked to see
+in `make claims-report`; it names its fix, `fix: claim` or `fix: code`, and its effect. A claim the code does not literally
+match, where the behavior is fine (nothing a reader of the map would see, no finding contradicted), is fixed by RESTATING THE
+CLAIM, never the code (`docs/process/feature-work/part-2.md`, GM 2026-11-19); a `fix: code` drift is a defect, fixed
+where the feature's spec asks or as that file says. `make impl-check F=<n>` lists what is
+owed, and no feature of this type closes until it reports nothing missing.
 
 ## When a section a modal was written FROM moves (GM 2026-09-12, feature 234)
 

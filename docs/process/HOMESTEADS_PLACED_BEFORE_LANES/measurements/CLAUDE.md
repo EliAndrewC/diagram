@@ -1,0 +1,2 @@
+- The files of the generator named for homesteads or lanes: a run's `commands.txt`.
+- The bound: a name is all it reads. Once such stages stand, the measure is the order in which the driver runs them.

@@ -85,7 +85,7 @@ The result, the decisions with their three answers, and the passages marked A1 t
 |---|---|---|---|---|
 | 1-4 | title and place among the parts | dead | goes with the split |  |
 | 5-12 | moved from the root `CLAUDE.md`; where the full record is | dead | describes the move |  |
-| 13-15 | search before asking or guessing; a silent record gives a knob or the easier route | decision | `RESEARCH_BEFORE_GUESS.search_first`, `.silent_takes_easier`; said again at research-doctrine.md 117-131 |  |
+| 13-15 | search before asking or guessing; a silent record gives a knob or the easier route | decision | `RESEARCH_BEFORE_GUESS.search_first`; `MAPS_FOLLOW_RESEARCH_UNASKED.silent_record_easier`; said again at research-doctrine.md 117-131 |  |
 | 15-18 | a new rendering decision may be drawn UNRESEARCHED | decision | `RESEARCH_BEFORE_GUESS.unresearched_allowed`; said again at research-doctrine.md 132-141 |  |
 | 18-20 | what the research switch changes while `deferred` | decision | `RESEARCH_WAITS_ON_SWITCH`; said again at research-doctrine.md 142-148 |  |
 | 21-24 | the archive before the web; cited pages archived, privately | decision | `ARCHIVE_READ_BEFORE_WEB`; `CITED_PAGES_ARCHIVED` |  |
@@ -93,7 +93,7 @@ The result, the decisions with their three answers, and the passages marked A1 t
 | 26-28 | more than one form becomes a knob; a degree is calibrated liberty | decision | `ATTESTED_FORMS_ROLLED` |  |
 | 29-34 | when features will not fit, more room comes first, never a relaxed rule, a dropped feature or a refused map | decision | `ROOM_BEFORE_PACKING.room_first` | A4 |
 | 34-38 | a number set for convenience, a GUESS, a CONVENTION or an unstated one is a knob to move, never a target | decision | `ROOM_BEFORE_PACKING.number_is_knob` |  |
-| 39-46 | a `research record` feature closes only with its findings checked against the code; how a drift is fixed | decision | `RESEARCH_CLAIMS_CHECKED.closes_checked`, `.claim_restated` |  |
+| 39-46 | a `research record` feature closes only with its findings checked against the code; how a drift is fixed | decision | `RESEARCH_CLAIMS_CHECKED.closes_checked`; how a drift is fixed to `DEFECT_IS_WRONG_OUTCOME.claim_restated` |  |
 | 47-50 | the five classes and where each is recorded | decision | `RENDERING_DECISION_LABELED`; said again at research-doctrine.md 77-91 |  |
 | 51-52 | the why beside the rule; an accepted limitation recorded | decision | `RENDERING_DECISION_LABELED`; said again at research-doctrine.md 15-26 and 105-111 |  |
 | 53-56 | the form of a citation, the absence note, the canon exemption | decision | `CITATION_QUOTES_PUBLIC_PAGE`; said again at research-doctrine.md 35-56 |  |
@@ -111,5 +111,5 @@ The result, the decisions with their three answers, and the passages marked A1 t
 | 93-96 | coordination files are read by line; a page session loads its own rules file | decision | `RESEARCH_SESSION_LOAD_CAPPED.files_by_line` |  |
 | 97-100 | the heading of the lines added since | dead | describes the move |  |
 | 101-102 | whether a finding applies is for the record and the reviewers, never the GM | decision | `GM_ESCALATIONS_FILTERED.applies_not_asked` |  |
-| 103-104 | a defect is a wrong outcome, not a difference: a harmless mismatch is fixed by restating the claim | decision | `RESEARCH_CLAIMS_CHECKED.claim_restated`; the rule itself is `docs/process/feature-work/part-2.md`'s |  |
+| 103-104 | a defect is a wrong outcome, not a difference: a harmless mismatch is fixed by restating the claim | decision | `DEFECT_IS_WRONG_OUTCOME.claim_restated` |  |
 | 105-107 | the claims switch at `report`: what refuses a landing meanwhile, the one exception, what `clean` would change | decision | `RESEARCH_CLAIMS_CHECKED`, a rule of it. The exception, a feature-444 phase task refused while a finding is open in a file it changes, is live (`open_claims_refusal`, `rust/gate/crates/land_run/src/cheap.rs`) and is kept; `docs/process/switches.md` points there |  |

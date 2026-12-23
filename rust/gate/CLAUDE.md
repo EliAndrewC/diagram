@@ -5,8 +5,8 @@ One program, `l7r-gate`, answers every verb. The Makefile calls it through `scri
 
 **To find a make target's code**: its recipe in the Makefile names a verb (`l7r-gate.sh check md-size`), `gate_program` in that script the
 area that answers it, and the `dispatch` of `programs/<area>/src/lib.rs` the crate. `programs/rest/` takes every verb no other area does,
-among them `layout` and `find`, which the shell scripts ask where a tree or a feature stands. `rust`, `mode-a`, `browser` and `embed` are
-programs of their own.
+among them `layout` and `find`, which the shell scripts ask where a tree or a feature stands. `rust`, `mode-a`, `browser`, `embed` and
+`hamlet` are programs of their own; `hamlet`, which `make hamlet`, `seeds` and `cohort` run, is `rust/phases/`'s.
 
 ## The crates
 
@@ -40,9 +40,9 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
 | [`arbiter`](crates/arbiter/CLAUDE.md) | the round arbiter's rulings and tripwires |
 | [`task`](crates/task/CLAUDE.md) | the task gate's command line alone; the work is the five below |
 | [`task_base`](crates/task_base/CLAUDE.md) | what those five read: git and file helpers, the open tasks |
-| [`task_tree`](crates/task_tree/CLAUDE.md) | the builders' trees: taken, kept, released, listed |
-| [`task_brief`](crates/task_brief/CLAUDE.md) | a builder's brief, the queue, the run list, the hand-in's commit |
-| [`task_tick`](crates/task_tick/CLAUDE.md) | a task started or ticked; the wording-only check |
+| [`task_tree`](crates/task_tree/CLAUDE.md) | the builders' trees: `make builder-tree`, `builder-trees`, `builder-tree-release` |
+| [`task_brief`](crates/task_brief/CLAUDE.md) | `make builder-brief`, `builder-next`, `pool-run`: a brief, the queue, the run list; the hand-in's commit |
+| [`task_tick`](crates/task_tick/CLAUDE.md) | `make task-start`, `set-down`, `tick`; the wording-only check |
 | [`task_add`](crates/task_add/CLAUDE.md) | `make task-add`, `task-move`, `task-tag`, `task-withdraw` |
 | [`author`](crates/author/CLAUDE.md) | `make claim` (a feature's number), `make trial`, the anchored-edit patch |
 
@@ -51,19 +51,19 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
 | crate | open it for |
 |---|---|
 | [`land`](crates/land/CLAUDE.md) | the landing's command line alone; the work is the five below |
-| [`land_base`](crates/land_base/CLAUDE.md) | what those five read: git in a tree, the two branches |
+| [`land_base`](crates/land_base/CLAUDE.md) | what those five read: git in a tree, the two branches, duplicate task ids |
 | [`land_hand_in`](crates/land_hand_in/CLAUDE.md) | `make builder-done` |
 | [`land_carry`](crates/land_carry/CLAUDE.md) | a commit carried onto another branch, its conflicts resolved; a landed change taken back out |
-| [`land_filing`](crates/land_filing/CLAUDE.md) | `make file-staged` and the other filings onto `staging` and `develop` |
+| [`land_filing`](crates/land_filing/CLAUDE.md) | `make file-staged`, `tick`, `file-pages` and the other filings onto `staging` and `develop` |
 | [`land_run`](crates/land_run/CLAUDE.md) | `make land`: its first pass, its long runs, its push |
 | [`cohort`](crates/cohort/CLAUDE.md) | the push's checks and gates, the landing cohort, `open-features` |
-| [`ci`](crates/ci/CLAUDE.md) | the push's route and conditions, the switches, the push's credential |
+| [`ci`](crates/ci/CLAUDE.md) | the push's route and conditions, the three switches (the tiers' knobs are `rust/guard/shared/lane/src/tiers.rs`), the push's credential |
 
 **The landing lane**
 
 | crate | open it for |
 |---|---|
-| [`lane`](crates/lane/CLAUDE.md) | `l7r-gate lane`'s command line, the status segment, a hold, the flow test (`src/flow/tests/`) |
+| [`lane`](crates/lane/CLAUDE.md) | `l7r-gate lane`'s command line, the status segment, a hold, the flow test (`src/flow/`) |
 | [`lane_base`](crates/lane_base/CLAUDE.md) | what the six below read: the log, the locks, a red's attribution |
 | [`lane_dispatch`](crates/lane_dispatch/CLAUDE.md) | the agents the lane starts, the run list's picks, the tier review's bundle |
 | [`lane_watch`](crates/lane_watch/CLAUDE.md) | `make lane-wait` and the coordinator's watchdog |

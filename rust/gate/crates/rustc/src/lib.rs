@@ -1,6 +1,5 @@
-// The Rust crates' checks (`l7r-gate rust`, feature 449 T93): their own crate over core and tree, so the program that runs a crate's
-// tests is rebuilt only when what it builds from changes, and their own binary `l7r-rust`, which `scripts/gates/l7r-gate.sh` runs for
-// the `rust` verb.
+// The Rust crates' checks (`l7r-gate rust`), in a crate of their own, so that the program that runs a crate's tests is rebuilt only
+// when what it builds from changes. Their program is `l7r-rust`, which `scripts/gates/l7r-gate.sh` runs for the `rust` verb.
 
 pub mod rustc;
 

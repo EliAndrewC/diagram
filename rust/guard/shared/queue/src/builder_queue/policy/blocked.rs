@@ -1,12 +1,10 @@
-// WHY AN UNLISTED TASK CANNOT START (461 T94), moved out of `policy.rs` and said by the hold that holds (489 T31): a ruling naming
-// it, its parked stage, or a wait, read by the set-down hook's one reading (`readings::waits_on`).
+// WHY AN UNLISTED TASK CANNOT START, said by what holds it: a ruling naming it, its parked stage, or a wait, read by the set-down
+// hook's one reading (`readings::waits_on`).
 //
-// A TASK LEFT OPEN HOLDS ITS REST BY NO WAIT (489 T31): a task whose placed hand-in says `Leaves open: T06 -> T27` ticks only once
-// T27 closes ([`super::on_main::left`]), so T27's `after T06` (or `(waits: T06 lands)`) would hold each on the other for good. Such
-// a task is left out of the boxes its rest's waits are read against, through a chain of rests too (`T40 -> T41 -> T42`: T42 waits
-// on neither). Any other task still waits on it. WHY: on 2026-12-18 489 T27, its line opening `step 2d's rest after T06`, was
-// passed over for about an hour, its one reason naming all three holds.
-// GUARD_EDIT_OK: feature 489 T31 - fixing a guard that holds correct work: a left-open task's rest waited on the task itself
+// A TASK LEFT OPEN HOLDS ITS REST BY NO WAIT: a task whose placed hand-in says `Leaves open: T06 -> T27` ticks only once T27
+// closes ([`super::on_main::left`]), so T27's `after T06` (or `(waits: T06 lands)`) would hold each on the other for good. Such a
+// task is left out of the boxes its rest's waits are read against, through a chain of rests too (`T40 -> T41 -> T42`: T42 waits
+// on neither). Any other task still waits on it.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -17,7 +15,7 @@ use crate::builder_queue::readings;
 // One feature's open boxes with what may hold them.
 pub(super) struct Holds<'a> {
     clone: &'a Path,
-    // The git common directory, through the layout resolver, the coordinator's worktree's too (463 T006).
+    // The git common directory, through the layout resolver, so it is right for the coordinator's worktree too.
     pub(super) common: PathBuf,
     // The feature's key and its directory's name.
     key: &'a str,

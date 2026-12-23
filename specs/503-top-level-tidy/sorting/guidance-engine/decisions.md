@@ -1,6 +1,6 @@
 # The engine guidance, sorted: the new decisions
 
-Part of [guidance-engine.md](../guidance-engine.md). The 27 decisions the six parts name and no process decision holds yet, each with the
+Part of [guidance-engine.md](../guidance-engine.md). The 26 decisions the six parts name and no process decision holds yet, each with the
 standard's three answers (FR-020). The names are proposals. **Maps**: whether it carries the mark of a decision about maps (T28). "A
 question" is a checklist question still to be written, where nothing in the code can hold the rule.
 
@@ -24,7 +24,7 @@ A `PROCESS:` citation is read today under `rust/gate`, `rust/guard`, `scripts`, 
 | `FAILED_MAP_STOPS_NO_OTHER` | stop at the first map that fails | one bad map leaves the index and the site old | the `render-sync` recipe, which runs its three steps and exits 1 at the end |
 | `COMMITTED_MAP_FILES_STEADY` | write the time taken in a map's record; let a test draw over the committed files | files change where no map did, and a real change is lost among them | a question |
 | `POOL_SHAPE_ASKED_OF_WALK` | each reader globs for itself; ten had drifted | maps skipped in silence | a citation at `rust/gate/crates/pool/src/walk.rs`; a question |
-| `MAP_CACHE_SERVES_NO_STALE_MAP` | key a map on hashes of the sources | an old map shown as the new one | `rust/gate/crates/pool/src/cache/tests.rs` |
+| `MAP_CACHE_SERVES_NO_STALE_MAP` | key a map on hashes of the sources | an old map shown as the new one | `rust/gate/crates/pool/src/cache/tests.rs`, for the reads an engine reports. A read it does not report is invisible to the cache and to those tests, so a question for a new read, still to be written: is it reported through `reads::note` (`rust/mode_a/src/reads.rs`)? |
 | `ONE_MAP_PROVEN_BEFORE_MANY` | sweep every map first | a rule right on one map breaks its tier | `TIERS` in `rust/gate/crates/pool/src/maps.rs`, the scope `make maps` picks, `make cohort`; a question for the values of a knob |
 | `PAGE_PICTURE_AT_LOW_ZOOM` | draw the page all in vector, a scatter as one path (cells of 200 and 800 px were priced), a picture for a test too | a slow page, a hidden placard, beads that never look lit | the claims in `rust/mode_a/src/raster.rs` and at `TILE` in `rust/mode_a/src/page/merge.rs`; the refusal of a test's wide render in `raster.rs`; the notes in `l7r/diagram/interactive/assets/page.css` |
 | `PAGE_SEEN_AS_GM_READS_IT` | look at 100% alone | text cut short at 200% | a question, still to be written: the plan template has none, and the source says no check holds it |
@@ -33,7 +33,6 @@ A `PROCESS:` citation is read today under `rust/gate`, `rust/guard`, `scripts`, 
 
 | decision | could have gone otherwise | broken, it gives | held by |
 |---|---|---|---|
-| `OUTPUT_JUDGED_BY_USE_NOT_BYTES` | hold a change to identical output | good work refused | question 6 of `docs/process/performance-checklist.md`. The rule stands today in `docs/process/feature-work/part-2.md` |
 | `CHECK_PROVEN_TO_FIRE` | trust a green check | a check that judges nothing passes | `a_planted_break_is_named` (`rust/phases/src/driver/check/tests.rs`); the bad sheets named in `rust/mode_a/src/audit/registry.rs`; a question for a new check |
 | `TIME_THE_GOAL_COUNT_THE_GATE`: time is the goal, and the count of work is what refuses | refuse on the time taken, or serve the count for itself | the machine's load decides, or calls fall and nothing is faster | `make work-budget-review` refuses; `docs/process/performance-checklist.md` keeps a two-sided timing as evidence |
 | `TEST_COST_EARNED` | roll maps freely in tests | a slow gate | the notice in `rust/guard/command_rules/src/guards/guard_file_hooks.rs`, whose file `tests/rolls.py` is gone; so a question |

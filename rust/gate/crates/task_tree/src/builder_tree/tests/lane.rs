@@ -1,5 +1,5 @@
-// THE LANE'S TREE (feature 461 T13, plan D1): `<clone>-land` adopted under the reserved holder `lane`, which no handout takes and the
-// pool's cap does not count, and brought to `origin/main` at a batch's start by the retired land-alone's step 4 rule.
+// The lane's tree: adopted under the reserved holder `lane`, which no handout takes and the pool's cap does not count, and brought
+// to `origin/main` at a batch's start.
 
 use std::path::Path;
 
@@ -113,10 +113,10 @@ fn the_lane_s_tree_is_adopted_under_a_holder_no_handout_takes_and_the_cap_does_n
     assert!(both.contains(said), "{both}");
 }
 
-// THE LANE'S TREE GONE FROM DISK MID-BATCH (feature 461 T50): `lane` - the runner's call at a batch's start, a resumed batch's too -
+// The lane's tree gone from disk in the middle of a batch: `lane`, the runner's call at the start of a batch or of a resumed one,
 // makes the worktree again at the registry's path, its build cache (kept beside, by the tree's name) untouched, and brings it to
-// `origin/main` as ever; where git cannot make it there, the refusal names what is in the way, never the drop T49 refuses while
-// the runner lives or the batch is open.
+// `origin/main` as usual. Where git cannot make it there, the refusal names what is in the way and never the drop, which is refused
+// while the runner lives or the batch is open.
 #[test]
 fn a_lane_tree_gone_from_disk_is_made_again_at_its_path_and_its_cache_kept() {
     let (dir, root) = layout_world("pool-lane-gone");
@@ -279,9 +279,9 @@ fn lane_log(root: &Path, lines: &[&str]) {
     std::fs::write(dir.join("lane.jsonl"), format!("{}\n", lines.join("\n"))).unwrap();
 }
 
-// THE LANE'S TREE GOES BY THE DROP (feature 461 T49): no release frees the lane's holder (T13), so the drop takes the lane's tree
-// itself - refused while the lane's runner holds `l7r-lane/lane.lock` or a batch of `l7r-lane/lane.jsonl` is open, the tree and its
-// cache removed otherwise, and adopted again after.
+// No release frees the lane's holder, so the drop takes the lane's tree itself: refused while the lane's runner holds
+// `l7r-lane/lane.lock` or a batch of `l7r-lane/lane.jsonl` is open; otherwise the tree and its cache are removed, and it can be
+// adopted again.
 // Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
 #[test]
 fn the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open() {
@@ -307,10 +307,10 @@ fn the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open() 
     );
     // a copy of the runner's descriptor outlives it, as one in a child another thread forked does until its `exec`
     let copy = held.try_clone().unwrap();
-    // so the runner's end is the lock let go (`flock -u`, the lane's `runner::release`), never the close alone (462 T567)
+    // so the runner's end is the lock let go (`flock -u`, the lane's `runner::release`), never the close alone
     assert!(l7r_base::tool::flock(&held, "-u"));
     std::mem::drop(held);
-    // 486 T23: the runner's lock free but its supervisor's held - a restart within its grace, refused as a runner living
+    // the runner's lock free but its supervisor's held: a restart within its grace, refused as a living runner is
     let sup = common_of(&root).join("l7r-lane/supervise-lane.lock");
     let sup = l7r_base::tool::flock_within(&sup, 1.0).unwrap().unwrap();
     let restarting = asked(&e);
@@ -339,7 +339,7 @@ fn the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open() 
             && open.stderr.contains(&format!("builder-tree-drop: {land_text} is the lane's tree and its batch b1 is open in l7r-lane/lane.jsonl - make lane-start runs it to its landing or its stop first"))
     );
     assert!(registry(&root).contains("\"lane\"") && land.exists());
-    // 477 T248: a snapshot hold's stop marked open (`lane_log::OPEN_FIELD`) holds a change, not the batch, which runs on
+    // a snapshot hold's stop marked open (`lane_log::OPEN_FIELD`) holds a change, not the batch, which runs on
     lane_log(
         &root,
         &[

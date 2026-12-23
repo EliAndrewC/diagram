@@ -11,6 +11,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use l7r_base::builder_pool::Tree;
+use l7r_lane::lane_wake::session_proc::runs_claude;
 use serde_json::Value;
 
 // How recent, in seconds, an in-process builder's last event-log line must be for it to count as at work: past the 600 s a builder's
@@ -31,17 +32,9 @@ pub fn dirs(proc: &Path) -> Vec<PathBuf> {
         .flatten()
         .flatten()
         .map(|e| e.path())
-        .filter(|p| claude(&std::fs::read(p.join("cmdline")).unwrap_or_default()))
+        .filter(|p| runs_claude(&std::fs::read(p.join("cmdline")).unwrap_or_default()))
         .filter_map(|p| std::fs::read_link(p.join("cwd")).ok())
         .collect()
-}
-
-// Whether a process's arguments `cmdline`, a NUL after each, run `claude`: by that name, or as one of its installed versions
-// (`.../claude/versions/2.1.354`). A zombie has none.
-fn claude(cmdline: &[u8]) -> bool {
-    let first = cmdline.split(|b| *b == 0).next().unwrap_or_default();
-    let program = String::from_utf8_lossy(first);
-    program.rsplit('/').next() == Some("claude") || program.contains("/claude/versions/")
 }
 
 // The trees of `held` a builder works in at `now`, `ended` those whose builder's end is recorded, `dirs` [`dirs`]'s.

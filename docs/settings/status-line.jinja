@@ -33,10 +33,12 @@
 #   validating                  an open batch's changes
 #   validating_state, validating_also   its gate's or end stage's name, empty where neither runs; the steps beside it, a list
 #   validating_run, validating_since, validating_minutes   as promotion's
-#   validation_queued           the hand-ins queued for validation
-#   validation_off, validation_held   flags: the switch off; make lane-hold
+#   validation_queued           the hand-ins queued for validation; with validation off or held, those of the batch left open too
+#   validation_off, validation_held   flags: the switch off; make lane-hold, and validation_held_since, its day and time
 #   validation_stuck, validation_stuck_repair, validation_stuck_state   the main conflict validation stands for
 #   validation_rebuilding, validation_rebuilding_since, validation_rebuilding_minutes   its runner rebuilding (or the lane's tree held)
+#   watchdog_down               since when the coordinator's watchdog has been down while the lane runs (H:MM, 502 T36)
+#   watchdog_stopped            the same where a `make watchdog-stop` stands: the stop's H:MM, `watchdog_down` then empty
 #
 # A field the running build does not yet name reads as nothing (this file is read at staging, the build may be older: 501 T02).
 
@@ -120,9 +122,12 @@
 {% elif validation_off %}
   validation off{% if validation_queued %}, {{ validation_queued }} queued{% endif %}
 {% else %}
-  {% if validation_held %}validation held{% if validation_queued %}, {{ validation_queued }} queued{% endif %}
+  {% if validation_held %}validation off{% if validation_queued %}, {{ validation_queued }} queued{% endif %}
   {% elif validation_queued %}validation: {{ validation_queued }} queued
   {% else %}validation queue empty{% endif %}
   {% if validation_stuck %}(stuck - {{ cause(validation_stuck, validation_stuck_repair, validation_stuck_state) }}){% endif %}
   {% if validation_rebuilding %}(rebuilding tools{{ since(validation_rebuilding_since) }}){% endif %}
 {% endif %}
+# the coordinator's watchdog, while it is down
+{% if watchdog_down %}· watchdog down since {{ watchdog_down }}{% endif %}
+{% if watchdog_stopped %}· watchdog stopped on purpose since {{ watchdog_stopped }}{% endif %}

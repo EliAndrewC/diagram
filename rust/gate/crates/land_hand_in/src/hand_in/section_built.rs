@@ -1,14 +1,13 @@
-// WHAT A HAND-IN'S PLAN SECTIONS SAY WAS BUILT INSIDE THEM (494 T79; the GM 2026-12-19: "our tooling should kind of already know"): each
-// open task a `Built here: T<n> - <what>` line names in the CLEAR section of a task this hand-in completes is the hand-in's too, as one
-// `make builder-done ALSO=` names is (`builder_done/also.rs`), so its tick rides in the one commit (`own_tick.rs`). WHY: the tick read
-// the message's lines alone, and at review-tier `builder` the line is in the section, so 496 T25 (built in T31, 0f8776f15a, 2026-12-19
-// 07:38Z) stood open until a session ticked it at 13:04Z, and 490 T99 (in T93, 51c4afc42a) was left too.
+// What a hand-in's plan sections say was built inside them. Each open task that a `Built here: T<n> - <what>` line names in the
+// CLEAR section of a task this hand-in completes is the hand-in's too, as one `make builder-done ALSO=` names is
+// (`builder_done/also.rs`), so its tick rides in the one commit (`own_tick.rs`). At review-tier `builder` the line stands in the
+// section and not in the message, so a tick that read the message alone would leave the built task open until a session noticed.
 //
-// Read once, in the tree as its builder left it, before the apply. Nothing is added for:
+// It is read once, in the tree as its builder left it, before the apply. Nothing is added for:
 // - a section with no current CLEAR verdict: nobody has ruled on its line, and the tick refuses its host at review-tier `builder`;
 // - a task its message leaves open (`Leaves open:`): its tick waits, and what it names waits with it;
-// - a build half, whose closing half hands the same section in with the tick; a batch's fix-up and an integrate repair, which tick no
-//   task's section;
+// - a build half, whose closing half hands the same section in with the tick; a batch's fix-up and an integrate repair, which tick
+//   no task's section;
 // - a task already ticked, the section decided again for a repair.
 // PROCESS: TASK_TICK_BRANCH.tick_in_hand_in
 

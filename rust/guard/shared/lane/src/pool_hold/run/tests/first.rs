@@ -1,7 +1,6 @@
-// 477 T436, red first (the GM 2026-12-12: "when I ask for something to be prioritized that's not something our tooling supports,
-// i.e. you need to remember to do something about it?"): a block put first moves to the run list's head, the rest kept in their
-// order and every record of the run kept; the names prioritized are carried; a follow-up of a prioritized task joins beside it, not
-// at the end, and is prioritized in turn; a re-set keeps the prioritized names it lists.
+// A block put first moves to the run list's head, the rest kept in their order and every record of the run kept; the names
+// prioritized are carried; a follow-up of a prioritized task joins beside it, not at the end, and is prioritized in turn; a re-set
+// keeps the prioritized names it lists.
 
 use std::collections::BTreeMap;
 
@@ -91,8 +90,8 @@ fn a_prioritized_task_s_follow_up_joins_beside_it_not_at_the_end() {
     assert_eq!(r.joined, ["477 T40", "477 T41", "477 T42", "477 T43"]);
 }
 
-// 477 T436 round 2: with no run standing, a prioritized task's follow-up joins the priority beside it, after its follow-ups
-// already there, and is prioritized in turn; a filing by no prioritized task's builder is left as it was.
+// With no run standing, a prioritized task's follow-up joins the priority beside it, after its follow-ups already there, and is
+// prioritized in turn; a filing by no prioritized task's builder is left as it was.
 // Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn with_no_run_a_prioritized_task_s_follow_up_joins_the_priority_beside_it() {

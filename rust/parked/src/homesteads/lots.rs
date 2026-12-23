@@ -1,6 +1,6 @@
-// The households' lots (feature 444 T30): each declared household's house on the size ladder, and whether it keeps a storehouse, a
-// beast and each fixture kind - dealt once a seating by quota, exactly round(n x share) households a part, the k-th household
-// seated taking lot k. The shuffles are Python's string-seeded `random.Random`, so a seat deals the lot it dealt.
+// The households' lots: each declared household's house on the size ladder, and whether it keeps a storehouse, a beast and each
+// fixture kind. They are dealt once a seating by quota, exactly round(n x share) households a part, and the k-th household seated
+// takes lot k. Each shuffle is seeded by the settlement's seed and a salt, so a seed always deals the same lots.
 //
 // Research:
 //     storehouse to the largest houses - DEVIATION research/questions/0040-farm-storehouses-kura.html: a strict cut down the size ladder where the one village's count shows a tendency
@@ -93,7 +93,7 @@ pub fn size_ladder(seed: i64, n: usize) -> Vec<(f64, f64)> {
     (0..n).map(|k| (lengths[lo[k]], depths[de[k]])).collect()
 }
 
-// The fixture kinds a seating names, in the stage's order of kinds, as the salts the deals key on.
+// The name of a fixture kind: part of the salt its deal is keyed on, and the name `py_seat.rs` reads it and hands it over by.
 #[must_use]
 pub fn kind_name(kind: Kind) -> &'static str {
     match kind {

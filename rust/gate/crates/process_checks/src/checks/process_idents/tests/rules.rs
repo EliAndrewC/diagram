@@ -1,7 +1,6 @@
-// A decision's named rules (feature 483 T11; spec US6 scenarios 5 to 7, FR-022, SC-014; plan D11): a new-layout card's list lines
-// `` - `<name>`: ``, each name lowercase and unique within its decision, no item lettered; a rule cited `DECISION.rule` outside the
-// decision's own files, a `PROCESS:` line's among them, and bare inside them; refs.json listing each reference outside; an
-// old-layout ident's lettered items passing until the rollout (FR-001).
+// A decision's named rules: a new-layout card's list lines `` - `<name>`: ``, each name lowercase and unique within its decision, no
+// item lettered; a rule cited `DECISION.rule` outside the decision's own files, a `PROCESS:` line's among them, and bare inside them;
+// refs.json listing each reference outside; an old-layout ident's lettered items passing.
 
 use std::path::Path;
 
@@ -56,7 +55,7 @@ fn named_rules_cited_in_full_outside_and_bare_inside_pass_and_are_listed() {
         ])
     );
     assert_eq!(stored["citations"].as_array().unwrap().len(), 1);
-    // a rule's citation carrying the summary is refused bare, and process-cite strips it keeping the rule (485 T54)
+    // a rule's citation carrying the summary is refused, and process-cite strips it keeping the rule
     put(
         &root,
         "rust/guard/src/guards/some_hooks.rs",
@@ -153,7 +152,7 @@ fn an_old_layout_ident_s_lettered_items_and_references_pass_until_the_rollout() 
 }
 
 // A reference is the ident whole, a word boundary before it, and never a file name: `NEW_RULE.json`, `NEW_RULE.md` or a path's
-// `ident.json` names no rule (483 T11's plan review).
+// `ident.json` names no rule.
 #[test]
 fn a_file_name_and_a_longer_ident_are_no_rule_reference() {
     let root = repo("pi-rules-files");

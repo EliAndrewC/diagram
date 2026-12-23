@@ -1,43 +1,38 @@
-// THE STAGED SETTING'S INTEGRATE REPAIRS HANDED IN (feature 464 T03; 461 plan D18, D21 step 5): the end of a builder briefed for a
-// `why` `main` or `why` `revert` entry of the lane's repairs (`make builder-brief ... REPAIR=r<n>`; the entry read from its brief's
-// line of the pool's log, never named by the builder), in a tree handed out at `staging`'s tip with the conflict kept (the task
-// crate's `builder_tree` `keep=`, through `land --keep`, `keep.rs`):
+// An integrate repair handed in: the end of a builder briefed for a repair of what stands on `staging` (`make builder-brief ...
+// REPAIR=r<n>`; the entry is read from its brief's line of the pool's log, never named by the builder). Its tree was handed out at
+// `staging`'s tip, with the conflict kept where there is one (`land --keep`, `keep.rs`). What it commits depends on the entry:
 //
-// - `why` `main`, a TAKING'S CONFLICT (the entry's `Repair::main`, the tip of main the taking could not merge): the builder's
-//   resolved tree committed as a MERGE commit, its parents the tree's HEAD (staging's tip) and that tip of main - the merge the taking
-//   would have made, so `staging` holds main and the entry closes by the queue's own rule;
-// - `why` `main`, a RED MERGE (no tip of main on the entry: the merge is already on `staging`), and `why` `revert` (a revert that
-//   could not be made, made here by hand): the work committed as ONE ordinary commit on the tree's HEAD;
+// - `why` `main` with a tip of main (`Repair::main`): main could not be merged into `staging` without a conflict. The builder's
+//   resolved tree is committed as a merge, its parents `staging`'s tip and that tip of main, so `staging` holds main and the entry
+//   closes by the queue's own rule.
+// - Any other entry this module serves ([`serves`]), such as a merge of main that is on `staging` already and red, or a revert that
+//   could not be made and is made here by hand: the work is one ordinary commit on the tree's HEAD.
 //
-// then `staging` moved from that HEAD to the commit by the swap (`branches::advance`, the one function that moves it).
+// Then `staging` is moved to the commit by the swap (`branches::advance`, the one function that moves it).
 //
-// THE BASE IS THE TREE'S HEAD, chosen from the REPAIR, not from the registry's recorded start (which says `origin` for these trees,
-// job 2's decision 9) nor from the knob `hand-in-base`: the handout stood the tree at `staging`'s tip, and a HEAD no longer on
-// `staging`'s chain is a commit made by hand, refused - but the tree's own lane-made base (its base ref or the registry's `base`:
-// develop's tip with main merged in, where a repair was handed out before 468 T247), whose work is first committed there and carried
-// onto `staging`'s tip ([`based`], 468 T249; by merging where the entry names a tip of main, 468 T259). Its steps:
+// The base is the tree's HEAD, not what the knob `hand-in-base` or the registry's recorded start says, since the handout stood the
+// tree at `staging`'s tip. A HEAD that is not on `staging`'s chain is a commit made by hand and is refused, unless it is the tree's
+// own base as the lane made it; that work is first committed there and carried onto `staging`'s tip ([`based`]). The steps:
 //
-// 1. the entry must still be OPEN as the queue reads it (`repairs::open`) - else refused, nothing done;
-// 2. the operation the handout left in progress (`MERGE_HEAD` of `land --keep merge`, `REVERT_HEAD` of `land --keep revert`, a
-//    `CHERRY_PICK_HEAD` a carry below stopped on) is QUIT (`git <op> --quit`: index and tree kept, an unmerged path still
-//    unmerged), since the commit's parents come from the entry, never from git's marker - so a builder who aborted or finished
-//    the merge by hand hands in the same merge;
-// 3. the tree's own refusals (`Found::unfit`: an unmerged path, a conflict's markers, nothing to commit, a guard file with no
-//    `GUARD=`) - NOT `Found::unready`'s last ask, a done commit of the tasks not yet carried: a `revert` entry is held under the
-//    failing change's task, whose done ref stands uncarried (its own repair builds on it), and the tree never built on it;
-// 4. no first pass ([`super::pass`] needs a spec directory a `main` entry has none of, and its review-again rule reads a revert's
-//    record, put back unchanged, as a section owing its review): only the commit message's Decisions list (`decisions::refusal`)
-//    and the rule a changed exit owes (`process_exits.rs`, 483 T19),
-//    which the develop-to-main promotion's review reads (464 T28: the snapshot batch lists such a commit under `review_only`, so its
-//    bundle shows it) - a decision, the record silent, the staged hand-in's own asks less the two that do not fit;
-// 5. committed (`git commit-tree`, the parents named), `staging` moved by the swap; a LOST swap carries the commit onto the tip that
-//    stands - a merge by merging it in uncommitted with the taking's rules first (`keep::merge`), parents that tip and the same tip of
-//    main; a plain commit by the no-commit carry (`carry::apply`) - at most `HAND_IN_TRIES` times; a carry that stops is left in the
-//    tree for the builder (one `hand-in-conflict` line), the commit kept at the scratch ref, and the next run commits the resolution
-//    on the new tip; a carry refused or not verified puts the work back uncommitted on the old HEAD; a carried commit
-//    whose code meets the tip's change is compiled there first, a red left to mend (501 T42, `crossed.rs`);
-// 6. kept (`Found::integrated`): the `done` line naming the entry it answers, `base` `staged`, no done ref and no `handed_in` - the
-//    commit already stands on `staging`, where the correctness tier reads it; the tree released.
+// 1. The entry must still be open as the queue reads it (`repairs::open`), else the hand-in is refused with nothing done.
+// 2. The operation left in progress in the tree ([`OPS`]) is quit, which keeps the index, the files and any unmerged path. The
+//    commit's parents come from the entry and never from git's marker, so a builder who aborted or finished the merge by hand hands
+//    in the same merge.
+// 3. The tree's own refusals are asked (`Found::unfit`: an unmerged path, a conflict's markers, nothing to commit, a guard file
+//    with no `GUARD=`), but not `Found::unready`'s last ask, a done commit of the tasks not yet carried: a `revert` entry is held
+//    under the failing change's task, whose done commit stands uncarried because its own repair builds on it.
+// 4. No first pass is asked: [`super::pass`] needs a spec directory, which a `main` entry has none of, and its rule for a repair's
+//    review would read a revert's record, put back unchanged, as a section owing its review. What is asked is the commit message's
+//    Decisions list (`decisions::refusal`), which the promotion of develop to main reviews, and the rule a changed exit owes
+//    (`process_exits.rs`).
+// 5. The work is committed (`git commit-tree`, the parents named) and `staging` moved by the swap. A lost swap carries the commit
+//    onto the tip that stands, at most `HAND_IN_TRIES` times: a merge by merging it in uncommitted (`keep::merge`), a plain commit
+//    by the no-commit carry (`carry::apply`). A carry that stops is left in the tree for the builder, the commit kept at the
+//    scratch ref, and the next run commits the resolution on the new tip; one refused or not verified puts the work back
+//    uncommitted on the old HEAD. Where a carried commit's code meets the tip's change it is compiled there first, and a red is
+//    left to mend (`crossed.rs`).
+// 6. It is kept (`Found::integrated`): a `done` line naming the entry it answers, with no done ref and no `handed_in`, since the
+//    commit already stands on `staging`, where the correctness tier reads it. The tree is released.
 
 use std::path::Path;
 use std::time::SystemTime;
@@ -59,25 +54,24 @@ use super::{
 // The file of the tree's own git directory the commit's message is written to.
 const MESSAGE: &str = "l7r-integrate-message";
 
-// The operations a handout or a carry below leaves in progress, by marker, quit before the commit (step 2).
+// The operations a handout (`land --keep`) or a carry below leaves in progress, by marker, quit before the commit (step 2).
 const OPS: [(&str, &str); 3] = [
     ("MERGE_HEAD", "merge"),
     ("REVERT_HEAD", "revert"),
     ("CHERRY_PICK_HEAD", "cherry-pick"),
 ];
 
-// Whether `r` is an entry this hand-in serves: an integrate repair `why` `main`, `revert` or `on-top` (477 T587), or a red alone
-// batch's (465 T03, held under `main` as a red merge's is, and handed in as ONE ordinary commit on `staging` as that one is).
-// ... and a TASKLESS repair (468 T54, r121: a hand carry's change, no task named), which the queue holds under `main` too: its
-// change and its fix ONE ordinary commit on `staging`, as a red merge's.
+// Whether `r` is an entry this hand-in serves: an integrate repair whose `why` is `main`, `revert` or `on-top`, or the repair of a
+// batch red by itself, which is handed in as a red merge's is; and a repair that names no task, which the queue holds under `main`
+// too, its change and its fix one ordinary commit on `staging`.
 fn serves(r: &Repair) -> bool {
     (r.kind == repairs::INTEGRATE
         && (r.why == "main" || r.why == "revert" || r.why == WHY_ON_TOP || r.alone()))
         || r.key == MAIN_KEY
 }
 
-// Whether the tree's builder was briefed for an integrate repair this module hands in: held under [`MAIN_KEY`] (a `why` `main`
-// entry's hold), or briefed for an open `revert` entry.
+// Whether the tree's builder was briefed for an integrate repair this module hands in: held under [`MAIN_KEY`], or briefed for an
+// open entry it serves.
 pub(super) fn is(f: &Found) -> bool {
     f.feature() == MAIN_KEY || entry(f).is_some()
 }
@@ -95,8 +89,8 @@ fn scratch(f: &Found) -> String {
     scratch_ref(f.feature(), &f.tasks()[0])
 }
 
-// The integrate repair handed in (the module's doc), each step its own Phase line (462 T610: `ready`, `settle`, then a `commit` and
-// a `swap` each try, a lost swap's `carry` between them, and `keep`).
+// The integrate repair handed in by the steps at the top of this file, each with its own Phase line in the event log: `ready`,
+// `settle`, then a `commit` and a `swap` for each try, a lost swap's `carry` between them, and `keep`.
 pub fn handed(f: &Found) -> Result<Reply, String> {
     let (tree, again) = (f.tree(), f.command());
     let at = tree.display();
@@ -119,7 +113,7 @@ pub fn handed(f: &Found) -> Result<Reply, String> {
             return Ok(Err(said(format!("hand-in: refused - nothing done: {STAGING} does not exist - an integrate repair's commit goes onto it\n"), 2)));
         };
         if git(tree, &["merge-base", "--is-ancestor", &head, &tip])?.0 != 0 {
-            // 468 T249: the tree's own lane-made base is the handout's, never a hand's - its work is carried onto the tip (step 0)
+            // the tree's own base as the lane made it, no hand's commit: its work is carried onto the tip
             if handout_base(f, &head)? {
                 return Ok(Ok((r, dir, head, Some(tip))));
             }
@@ -152,7 +146,7 @@ pub fn handed(f: &Found) -> Result<Reply, String> {
             staged: true,
         };
         let mut whys: Vec<String> = decisions::refusal(&asked).into_iter().collect();
-        // 483 T19: and which rule the repair's own work changes, a merge's what neither parent holds
+        // and which rule of a process decision the repair's own work changes; for a merge, what neither parent holds
         let main = Some(r.main.as_str()).filter(|m| !m.is_empty());
         whys.extend(process_exits::merged(&asked, main));
         if whys.is_empty() {
@@ -169,7 +163,7 @@ pub fn handed(f: &Found) -> Result<Reply, String> {
 }
 
 // The staged work committed on `head` with the message at `message`, `r.main` its second parent where named, and `staging` moved to
-// it, a lost swap carried and tried again (a fix-up's merge resolved by its builder too, `fixup/merge.rs`, 497 T48).
+// it, a lost swap carried and tried again. A fix-up's merge that its builder resolved ends here too (`fixup/merge.rs`).
 pub(super) fn swapped(
     f: &Found,
     r: &Repair,
@@ -180,7 +174,7 @@ pub(super) fn swapped(
     let at = tree.display();
     let mut on = (head, 0);
     loop {
-        // 501 T42: a carried work compiled on the tip it now stands on, where the two changes meet
+        // carried work is compiled on the tip it now stands on, where the two changes meet
         if let Some(refused) = crossed::owed(f, &on.0)? {
             return Ok(refused);
         }
@@ -193,7 +187,7 @@ pub(super) fn swapped(
         let swap = branches::advance(tree, STAGING, &sha, &on.0);
         stepped(f, "swap", began, i32::from(swap != Ok(Swap::Moved)));
         let lost = match swap {
-            // a lock held past the wait (494 T53): the work back uncommitted on the HEAD it stood on, which the next run commits
+            // a lock held past the wait: the work goes back uncommitted on the HEAD it stood on, and the next run commits it
             Err(why) => {
                 must(tree, &["update-ref", &scratch(f), &sha])?;
                 must(tree, &["reset", "-q", &on.0])?;
@@ -220,9 +214,8 @@ pub(super) fn swapped(
     }
 }
 
-// Whether `head` is the tree's own base as its handout made it (468 T249): the commit its base ref
-// (`refs/l7r/base/<feature>-<tasks>`) names, or the registry's recorded `base` - develop's tip with main merged in, where a repair
-// was handed out before 468 T247 stood it at `staging`'s tip.
+// Whether `head` is the tree's own base as its handout made it: the commit its base ref (`refs/l7r/base/<feature>-<tasks>`) names,
+// or the registry's recorded `base`.
 fn handout_base(f: &Found, head: &str) -> Result<bool, String> {
     let named = builder_pool::base_ref(f.feature(), f.tasks());
     let kept = git(
@@ -239,13 +232,14 @@ fn handout_base(f: &Found, head: &str) -> Result<bool, String> {
         || builder_pool::started(f.common(), f.tree()).is_some_and(|s| s.base == head))
 }
 
-// STEP 0 (468 T249; r266, 2026-12-05): the work of a tree standing on its lane-made `base`, off `staging`'s chain, committed on that
-// base and carried onto `staging`'s tip `tip`, so the repair's commit holds the work alone. WHY: the refusal's `reset --soft` onto
-// a `staging` commit read the base's difference from it as the work - r266's would have deleted staging's 32 spec lines. Carried
-// plainly, the commit's diff against its base alone; but where `merge` (the entry names a tip of main, which [`made`] names the
-// commit's second parent) carried by MERGING, so the base's main comes onto `staging` with the work (468 T259, tier finding f290:
-// a plain carry recorded main merged with none of its changes). None where it carried clean, the tree at `tip` with the work
-// uncommitted; else the reply ([`onto`]).
+// The work of a tree that stands on `base`, a base the lane made off `staging`'s chain: committed there and carried onto
+// `staging`'s tip `tip`, so the repair's commit holds the work alone. A `reset --soft` onto a commit of `staging` would read the
+// base's difference from it as the work, and could delete what `staging` has gained.
+//
+// A plain carry takes the commit's diff against its base alone. Where `merge` (the entry names a tip of main, which [`made`] makes
+// the commit's second parent) it is carried by merging, so that the base's main comes onto `staging` with the work: a plain carry
+// would record main as merged with none of its changes. None where it carried clean, the tree at `tip` with the work uncommitted;
+// else the reply ([`onto`]).
 fn based(f: &Found, merge: bool, base: &str, tip: &str) -> Result<Option<Reply>, String> {
     let tree = f.tree();
     f.sweep();
@@ -271,9 +265,9 @@ fn based(f: &Found, merge: bool, base: &str, tip: &str) -> Result<Option<Reply>,
     onto(f, merge, (&sha, base), tip, &cause)
 }
 
-// The commit `sha`, made on `from`, carried onto `staging`'s tip `tip` (a merge by merging it in where `merge`, else the no-commit
-// carry), `cause` why it is carried: None where it carried clean; a carry that stops left in the tree for the builder (one
-// `hand-in-conflict` line); one refused or not verified put back uncommitted on `from`.
+// The commit `sha`, made on `from`, carried onto `staging`'s tip `tip`, by merging it in where `merge`, else by the no-commit
+// carry; `cause` says why it is carried. None where it carried clean. A carry that stops is left in the tree for the builder (one
+// `hand-in-conflict` line); one refused or not verified is put back uncommitted on `from`.
 fn onto(
     f: &Found,
     merge: bool,
@@ -301,7 +295,7 @@ fn onto(
     }
 }
 
-// The commit of the staged work on `parent`: a taking's conflict's a merge, its second parent the entry's tip of main.
+// The commit of the staged work on `parent`; for a conflict with main it is a merge, its second parent the entry's tip of main.
 fn made(tree: &Path, r: &Repair, parent: &str, message: &Path) -> Result<String, String> {
     let files = must(tree, &["write-tree"])?;
     let file = message.to_string_lossy();
@@ -311,7 +305,7 @@ fn made(tree: &Path, r: &Repair, parent: &str, message: &Path) -> Result<String,
     }
     args.extend(["-F", &file]);
     let sha = must(tree, &args)?;
-    // the tree's HEAD at the commit, its index and working tree already its content
+    // HEAD alone is moved, since the index and working tree already hold the commit's content
     must(tree, &["update-ref", "--no-deref", "HEAD", &sha])?;
     Ok(sha)
 }
@@ -328,7 +322,7 @@ pub enum Carry {
 }
 
 impl Carry {
-    // The `carry` line's code (462 T610): 0 clean, 2 stopped for the builder, 1 put back.
+    // The `carry` line's code: 0 clean, 2 stopped for the builder, 1 put back.
     fn code(&self) -> i32 {
         match self {
             Self::Clean => 0,
@@ -338,8 +332,8 @@ impl Carry {
     }
 }
 
-// `sha` carried onto `tip` uncommitted (step 5): a merge by merging it in, the taking's rules first; a plain commit by the no-commit
-// carry.
+// `sha` carried onto `tip` uncommitted (step 5): a merge by merging it in with the rules a taking of main uses, a plain commit by
+// the no-commit carry.
 fn carried(tree: &Path, merge: bool, sha: &str, tip: &str) -> Result<Carry, String> {
     must(tree, &["checkout", "-q", "-f", "--detach", tip])?;
     if merge {
@@ -352,9 +346,9 @@ fn carried(tree: &Path, merge: bool, sha: &str, tip: &str) -> Result<Carry, Stri
     Ok(of(apply(tree, sha, false)?))
 }
 
-// A plain commit's no-commit carry as what it came to: a refused apply's why, or what an end that did not verify fails, put back.
-// Its own function so the end that does not verify is asked by its answer handed in: no `-n` pick in a scratch repository reaches it
-// (the carry's own tests, `a_not_verified_apply_exits_1_and_says_what_failed`).
+// What a plain commit's no-commit carry came to: a refused apply's reason, or what an end that did not verify fails, puts the work
+// back. It is a function of its own so that a test can hand it an end that did not verify, which no pick in a scratch repository
+// reaches (the carry's own tests, `a_not_verified_apply_exits_1_and_says_what_failed`).
 pub fn of(applied: Applied) -> Carry {
     match applied {
         Applied::Verified { .. } => Carry::Clean,

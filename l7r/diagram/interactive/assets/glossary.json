@@ -14155,7 +14155,8 @@
   "def": "Japanese for the chrysanthemum. It came to Japan from China as a medicine and an ornament, became the emblem of the imperial house, and was bred into many distinct lines in the Edo period.",
   "variants": [
    "kiku"
-  ]
+  ],
+  "cased": true
  },
  "chengmen": {
   "def": "A Chinese city gate: the passage through the city wall, with the gate tower built over it and, before it, the drawbridge across the moat.",
@@ -24950,6 +24951,272 @@
    "dress coats"
   ]
  },
+ "compter": {
+  "def": "An old English name for a city prison used largely to hold debtors, such as the Wood Street Compter in London.",
+  "variants": [
+   "compter",
+   "compters",
+   "Wood Street Compter",
+   "Woodstreet Compter"
+  ]
+ },
+ "middling sort": {
+  "def": "The name used in England in the 1600s and 1700s for those between the poor and the landed gentry, such as shopkeepers, traders and master craftsmen.",
+  "variants": [
+   "middling sort"
+  ]
+ },
+ "scrivener": {
+  "def": "In England, a clerk who wrote out deeds and contracts for a fee. Many also held clients' money and arranged loans with it.",
+  "variants": [
+   "scrivener",
+   "scriveners"
+  ]
+ },
+ "13 Eliz I c 7": {
+  "def": "The old way of citing an English law: the year of the reign, the king or queen, and sometimes the chapter (c), which is the law's number among those of that session. 13 Eliz I c 7 is the seventh law of the thirteenth year of Elizabeth I.",
+  "variants": [
+   "13 Eliz I c 7",
+   "I James I c 15",
+   "21 James I",
+   "4&5 Anne",
+   "6 Anne"
+  ]
+ },
+ "Lord Chancellor": {
+  "def": "In England, the high officer of the crown who headed the court of Chancery. A creditor's written complaint to this officer began a bankruptcy.",
+  "variants": [
+   "Lord Chancellor",
+   "Lord Chancellors",
+   "Lord Chancellor's"
+  ]
+ },
+ "discharge from bankruptcy": {
+  "def": "The release of a bankrupt from the debts still unpaid after all they owned had been sold and shared out. The discharge rate is the share of bankrupts who were let off in this way.",
+  "variants": [
+   "discharge from bankruptcy",
+   "receive a discharge",
+   "award a discharge",
+   "obtain a discharge rate"
+  ]
+ },
+ "body-price": {
+  "def": "The money or rice a lender handed over when a person was placed in service against a loan. By the contract it was repaid at the end of the term, or worked off in part or in whole.",
+  "variants": [
+   "body-price"
+  ]
+ },
+ "pawned service": {
+  "def": "An arrangement in Edo-period Japan in which a family borrowed on one of its own, who lived and worked in the lender's house for a fixed term. The sum was usually still owed when the term ended.",
+  "variants": [
+   "pawned service"
+  ]
+ },
+ "cancellation edict": {
+  "def": "An order by a ruler that canceled debts. Loan notes could promise that the debt would be paid even if one was issued, as a note of 1593 does.",
+  "variants": [
+   "cancellation edict",
+   "cancellation edicts"
+  ]
+ },
+ "army rice": {
+  "def": "Rice held as provisions for soldiers. It could also be lent out at interest, as in a loan note of 1593.",
+  "variants": [
+   "army rice"
+  ]
+ },
+ "Chikuzen": {
+  "def": "An old province in the north of Kyushu, the country around Fukuoka.",
+  "variants": [
+   "Chikuzen",
+   "Chikuzen province"
+  ]
+ },
+ "light strokes": {
+  "def": "Blows of the light rod, the mildest punishment in the Qing code, given in five grades from 10 to 50.",
+  "variants": [
+   "light strokes",
+   "light stroke"
+  ]
+ },
+ "heavy strokes": {
+  "def": "Blows of the heavy rod, the punishment above the light rod in the Qing code, given in five grades from 60 to 100.",
+  "variants": [
+   "heavy strokes",
+   "heavy stroke"
+  ]
+ },
+ "one degree more": {
+  "def": "A degree is one step up the Qing code's scale of punishments. Among beatings each step is ten strokes; above 100 heavy strokes the scale goes on to graver punishments than beating.",
+  "variants": [
+   "one degree more",
+   "two degrees more"
+  ]
+ },
+ "surety": {
+  "def": "A person who promises to answer for another's debt if the debtor does not pay. To stand surety is to make that promise.",
+  "variants": [
+   "surety",
+   "sureties"
+  ]
+ },
+ "Lascar": {
+  "def": "An Indian sailor, as Europeans in the Asian trade called them.",
+  "variants": [
+   "Lascar",
+   "Lascars"
+  ]
+ },
+ "second watch": {
+  "def": "The second of the five periods the night was divided into, about 9 to 11 at night.",
+  "variants": [
+   "second watch"
+  ]
+ },
+ "money shop": {
+  "def": "A shop in Qing China that dealt in money and took deposits, much as a small private bank does.",
+  "variants": [
+   "money shop",
+   "money shops"
+  ]
+ },
+ "viceroy": {
+  "def": "Another English name for a governor-general, the highest provincial official of Qing China, over one province or several.",
+  "variants": [
+   "viceroy",
+   "viceroys"
+  ]
+ },
+ "Heilongjiang": {
+  "def": "The far northeast of the Qing empire, a place to which offenders were exiled.",
+  "variants": [
+   "Heilongjiang"
+  ]
+ },
+ "French concession": {
+  "def": "The district of Shanghai under French administration, which had a court of its own that heard cases between Chinese residents.",
+  "variants": [
+   "French concession"
+  ]
+ },
+ "English East India Company": {
+  "def": "The English trading company that bought tea and other goods at Canton through the licensed Hong merchants; its records give many Qing prices and debts.",
+  "variants": [
+   "English East India Company",
+   "English Company"
+  ]
+ },
+ "bastinado": {
+  "def": "An old English word for a beating with a stick, given as a punishment or to force an answer.",
+  "variants": [
+   "bastinado"
+  ]
+ },
+ "Ili": {
+  "def": "A frontier region in the far northwest of the Qing empire, to which offenders were exiled, some of them to serve with the army; older English records spell it Elee or Yi Li.",
+  "variants": [
+   "Ili",
+   "Elee",
+   "Yi Li"
+  ]
+ },
+ "Xinjiang": {
+  "def": "The far northwest of the Qing empire, a place to which offenders were banished.",
+  "variants": [
+   "Xinjiang"
+  ]
+ },
+ "hongs": {
+  "def": "The business houses of the Chinese merchants licensed to trade with foreigners at Canton, and their premises; the Hong system was that licensed trade.",
+  "variants": [
+   "hongs",
+   "Hong system",
+   "Chunqua's Hong",
+   "Coqua's hong",
+   "Coqua’s hong"
+  ]
+ },
+ "Cohong": {
+  "def": "The licensed Hong merchants of Canton acting as one body, which could be made to pay a failed member's debts to foreigners.",
+  "variants": [
+   "Cohong"
+  ]
+ },
+ "Consoo": {
+  "def": "The common fund of the Hong merchants at Canton, from which the foreign debts of failed houses were paid.",
+  "variants": [
+   "Consoo",
+   "Consoo fund"
+  ]
+ },
+ "Mandareens": {
+  "def": "An old English spelling of mandarins, the officials of the Chinese government.",
+  "variants": [
+   "Mandareens"
+  ]
+ },
+ "virtuous government": {
+  "def": "The literal sense of tokusei, the Japanese name for a ruler's cancellation of debts. In the 1400s and early 1500s a tokusei edict voided loans and gave back land that had been pledged or sold on terms that could be undone.",
+  "variants": [
+   "virtuous government",
+   "virtuous governments",
+   "tokusei"
+  ]
+ },
+ "memorial hall": {
+  "def": "A hall at a Japanese temple where rites were held for the dead. The money given for those rites was lent out at interest, and the debt edict of 1441 left such loans standing.",
+  "variants": [
+   "memorial hall",
+   "memorial halls"
+  ]
+ },
+ "dunning": {
+  "def": "Pressing a debtor again and again to pay. A dunner is one who does it, for themselves or for the lender.",
+  "variants": [
+   "dunning",
+   "dunned",
+   "dunner",
+   "dunners"
+  ]
+ },
+ "Saikaku": {
+  "def": "Ihara Saikaku (1642-1693), an Osaka writer of popular tales about townsmen, money and debt.",
+  "variants": [
+   "Saikaku",
+   "Ihara Saikaku"
+  ]
+ },
+ "Sado": {
+  "def": "An island in the Sea of Japan off the coast of Echigo, which was a province of its own.",
+  "variants": [
+   "Sado"
+  ]
+ },
+ "ancestors' tablets": {
+  "def": "The tablets that stand for a family's dead and are honored in the house. At Osaka a seizure for debt could take even these, though they could be bargained back.",
+  "variants": [
+   "ancestors' tablets",
+   "tablets of the ancestors"
+  ]
+ },
+ "middle banishment": {
+  "def": "The middle of the shogunate's three grades of banishment, light, middle and heavy. In a Nagasaki case judged in 1797 two go-betweens got it, a heavier sentence than the lender's.",
+  "variants": [
+   "middle banishment"
+  ]
+ },
+ "Buzen": {
+  "def": "An old province of Japan in the northeast of Kyushu, now divided between Fukuoka and Oita prefectures.",
+  "variants": [
+   "Buzen"
+  ]
+ },
+ "Higo": {
+  "def": "An old province of Japan in the west of Kyushu, now Kumamoto prefecture, ruled through most of the Edo period by the Hosokawa house.",
+  "variants": [
+   "Higo"
+  ]
+ },
  "big cash": {
   "def": "A name for copper coins in a Chinese novel printed in 1849, where a mending woman is paid in them. The record does not settle whether they were counted the same way as the cash in which wages near Beijing were paid.",
   "variants": [
@@ -25009,6 +25276,67 @@
   "variants": [
    "ganger",
    "gangers"
+  ]
+ },
+ "duns for debts": {
+  "def": "Repeated demands that a debtor pay what they owe.",
+  "variants": [
+   "duns for debts"
+  ]
+ },
+ "army of runners": {
+  "def": "Here, the many men a shop sent out to collect what its customers owed; not the constables of a magistrate's office.",
+  "variants": [
+   "army of runners"
+  ]
+ },
+ "clearing-house": {
+  "def": "A place or occasion where many debts are brought together and settled against one another.",
+  "variants": [
+   "clearing-house",
+   "clearing-houses"
+  ]
+ },
+ "surgeon to the factory": {
+  "def": "The doctor at the English trading house in Canton; a factory in this older sense is a trading post, not a works.",
+  "variants": [
+   "surgeon to the factory"
+  ]
+ },
+ "recommended to the Court": {
+  "def": "Put forward to the Court of Directors, the board in London that governed the English East India Company.",
+  "variants": [
+   "recommended to the Court"
+  ]
+ },
+ "two Jiang": {
+  "def": "Liangjiang in English: the Qing governor-generalship over the lower Yangzi provinces of Jiangsu, Anhui and Jiangxi, with its seat at Nanjing.",
+  "variants": [
+   "two Jiang"
+  ]
+ },
+ "Tsontoc": {
+  "def": "An old English spelling of zongdu, the Chinese title of the governor-general or viceroy, the highest official over one Qing province or several.",
+  "variants": [
+   "Tsontoc"
+  ]
+ },
+ "EIC": {
+  "def": "Short for the English East India Company, the English trading company that bought tea and other goods at Canton through the licensed Hong merchants.",
+  "variants": [
+   "EIC"
+  ]
+ },
+ "Indian country": {
+  "def": "In the old English of the China trade, the private \"country\" merchants who traded between India and China on their own account, apart from the East India Company's own trade.",
+  "variants": [
+   "Indian country"
+  ]
+ },
+ "renyin": {
+  "def": "The 39th name in the Chinese cycle of sixty by which days and years were counted; old chronicles date an event by the name of its day.",
+  "variants": [
+   "renyin"
   ]
  }
 }

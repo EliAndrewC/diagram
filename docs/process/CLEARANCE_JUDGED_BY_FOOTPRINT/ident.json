@@ -1,0 +1,23 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "Whether two things on a map overlap or stand too close is judged by their outlines, never by their centers",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "two things found overlapping on a map that every check had passed"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "the building maps' audit measures a tub against a building's outline (rust/mode_a/src/audit/checks.rs, `tubs_in_buildings`)"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the lines of the building maps' audit that name a center, found by the search in a run's commands.txt"
+    }
+  ]
+}

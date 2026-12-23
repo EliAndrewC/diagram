@@ -1,0 +1,28 @@
+{
+  "label": "RULED",
+  "summary": "Where many sessions share one machine, some render and test time is given up to use less memory",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a render or a gate stopped for want of memory, or the memory limit changed"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "the table of docs/guidance/engine/performance/part-1.md, read before a render or the tests are made faster"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the setting's value against the measured one, read by the command in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/mode_a/src/raster/tests.rs",
+      "why": "the host read, a render's refusals and the id map's, which share a file with the worker setting; no rule of this card"
+    }
+  ]
+}

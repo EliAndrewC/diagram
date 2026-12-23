@@ -1,6 +1,5 @@
-// RED FIRST (468 T169), the 2026-12-05 case: repairs r224 (463 T151) and r228 (463 T149,T153,T155) were answered moot through
-// `make builder-done ALREADY_BUILT=` at ~05:08Z, their changes on origin/main, and their boxes stayed open until the session
-// ticked all four by hand. A moot repair whose changes are all on origin/main has its open tasks ticked onto `staging`.
+// A repair answered moot whose changes are all on origin/main has its open tasks ticked onto `staging`. Their work is done, and
+// nothing else would tick them.
 
 use std::cell::Cell;
 use std::path::Path;
@@ -31,8 +30,8 @@ fn moot_on(root: &Path, tasks: &str, on: &str) -> Reply {
     }
 }
 
-// RED FIRST: the moot's change on origin/main - its task 9001 T01, still open, is ticked on staging's tip, staging moved, the tree
-// freed, one line. Old code: staging unmoved, T01 open.
+// The moot's change is on origin/main: its task 9001 T01, still open, is ticked on staging's tip, staging moved, the tree freed,
+// one line said.
 #[test]
 fn the_2026_12_05_case_a_moot_repair_s_tasks_on_origin_main_are_ticked_onto_staging() {
     let (_dir, root, tree) = repair_world("moot-ticks");
@@ -81,7 +80,7 @@ fn a_moot_found_on_staging_alone_ticks_nothing() {
     assert!(!held(&root));
 }
 
-// Every task already ticked (the session ticked them by hand first): nothing written, nothing owed.
+// A moot whose task has no open box, here one tasks.md does not hold: nothing written, nothing owed.
 #[test]
 fn a_moot_whose_tasks_are_already_ticked_writes_nothing() {
     let (_dir, root, tree) = repair_world("moot-ticked");

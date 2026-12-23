@@ -1,7 +1,6 @@
 // PROCESS: `PUSH_NEEDS_GREEN_GATE`
-// The green-gate stamps (feature 449 T063 slice 2, from `scripts/gates/gate-stamp.py`): each area's key is a hash of what its gate ran over, kept under the git directory when the gate goes green, and the
-// push refuses an area whose code changed with no matching stamp. The keys equaled the Python's byte for byte at the port; the diagram area
-// has since grown to every engine path (feature 449 T224), so a stamp kept before that verifies nothing.
+// The green-gate stamps: each area's key is a hash of what its gate ran over, kept under the git directory when the gate goes green,
+// and the push refuses an area whose code changed with no matching stamp.
 
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -13,20 +12,21 @@ use l7r_base::sha256;
 use crate::codeid::{self, stated, Cache};
 
 // PROCESS: COVERAGE_FLOOR_FULL.older_standard_refused
-// A record taken under an older gate standard cannot satisfy a newer one: bump this when what the gate DEMANDS changes, never for a change in the code it runs over.
+// A record taken under an older gate standard cannot satisfy a newer one: bump this when what the gate DEMANDS changes, never for a
+// change in the code it runs over.
 const GATE_RECIPE: &str = "2026-08-31/174-whole-tree-100-no-ratchet";
 
 struct Area {
     name: &'static str,
     root: &'static str,
     patterns: &'static [&'static str],
-    // hashed by bytes: the one place a docstring counts as a change
+    // every file hashed by its bytes, so that a change to a comment counts too
     raw: bool,
     // a skip key for a gate, never a push obligation
     skip_only: bool,
-    // each file named in the key by its path in the tree, so every tree at that content shares the key (464 T65 part 2: the
-    // correctness tier stamps hooks in its own tree, the lane's batch gate reads it in another; three trees at one commit gave three
-    // keys, 2026-11-29); the other areas keep the absolute path, as they always did
+    // each file is named in the key by its path in the tree, so that every tree at that content has the same key: the correctness tier
+    // stamps hooks in its own tree, and the lane's batch gate reads the stamp in another. The other areas name the absolute path, so
+    // a key of theirs holds in one tree alone
     relative: bool,
 }
 
@@ -35,7 +35,7 @@ const AREAS: [Area; 4] = [
         name: "browser",
         root: "",
         patterns: &[
-            // no `.py` (477 T697): 0 tracked under `l7r/` or `tests/` since feature 444 T39 deleted the Python engine
+            // no `.py`: none is tracked under `l7r/` or `tests/`
             "l7r/diagram/interactive/assets/*",
             "research/*.html",
         ],
@@ -46,10 +46,9 @@ const AREAS: [Area; 4] = [
     Area {
         name: "diagram",
         root: "",
-        // every path `delta::is_engine` names (the pool's `.json`, `.svg` and `.notes.md` too, feature 449 T224): a pool-only change
-        // routed GATED left this key unmoved, so `make land` skipped the `make done` the push then refused it for; a parity test
-        // (`every_engine_path_is_in_the_diagram_area`) holds the two lists together
-        // no `*.py` (477 T697), as `delta::ENGINE_DIRS` names none
+        // every path that `delta::is_engine` names. A change to one missing here would owe the gate and leave this key unmoved, so
+        // that `make land` skipped the `make done` for want of which the push then refused it. The test
+        // `every_engine_path_is_in_the_diagram_area` holds the two lists together
         patterns: &[
             "l7r/*/buildings/types.json",
             "rust/*.rs",
@@ -67,31 +66,28 @@ const AREAS: [Area; 4] = [
     Area {
         name: "hooks",
         root: "",
-        // THE HOOK PATHS, THE ONE PLACE THEY ARE NAMED (468 T208; the GM 2026-12-05, docs/process/process-decisions.md "Validation skips the
-        // hook tests when no hook changed": "we want to run all hook tests if any hook has changed since the last time we ran the full
-        // hook tests in a validation. However, if no hook has changed, then I think it is a waste of time"). A green `make hooks-test`
-        // keeps this key, so `make done` skips hooks-test and the landing's stamp check names none while no path here has changed since
-        // a green run; any change reruns it whole. WHY THIS SET: the hook tests are "just a different project" - the map's code and its
-        // records (l7r/, pool/, research/, the engine crates), the docs and the specs are out ("I am not concerned about map generation
-        // code breaking our hook tests"), a hooks-test red one of them causes being what reopens the decision. The gate is in (468
-        // T210, reversing T208's leaving it out): its binary is one the hooks and the suites run - 135 of the 146 tests/hooks/*.sh
-        // suites run l7r-gate or make targets (grep, 2026-12-05). Hashed by code, so a comment edit moves nothing.
+        // The hook paths, the one place they are named. A green `make hooks-test` keeps this key, so `make done` skips hooks-test and
+        // the landing's stamp check asks for none while no path here has changed since a green run. Any change runs it whole again.
+        //
+        // The map's code and its records (l7r/, pool/, research/, the engine crates), the docs and the specs are out, because a change
+        // to them is not expected to break a hook test; a hook test broken by one would reopen that
+        // (`docs/process/process-decisions/part-9.md`, "Validation skips the hook tests when no hook changed"). The gate is in,
+        // because most of the hook suites run `l7r-gate` or a make target. Rust is hashed by its code, so that an edit of a comment
+        // moves nothing.
         patterns: &[
-            // everything under scripts/: the hook launchers (scripts/hooks/l7r-hook among them), every shell script on hooks-test's
-            // roster (the gate scripts, sync-with-main, land-tooling), and the data files and briefs they and the guards read
-            // (scripts/gates/closed-before-375.txt, scripts/container/*; 468 T210)
+            // everything under scripts/: the hook launchers (`scripts/hooks/l7r-hook` among them), every shell script that hooks-test
+            // covers (the gate scripts, `sync-with-main.sh`, `land-tooling.sh`), and the data files and briefs that they and the
+            // guards read (`scripts/gates/closed-before-375.txt`, `scripts/container/*`)
             "scripts/*",
             // the suites and their fixtures
             "tests/hooks/*",
             // which hook fires on which tool
             ".claude/settings*.json",
-            // the suites drive make targets throughout (feature 449 T186) and no list of them is kept, so the Makefile whole stands for
-            // "the Makefile's hooks targets"
+            // the suites drive make targets throughout and no list of those is kept, so the whole Makefile stands for them
             "Makefile",
-            // the `l7r-guard` and `l7r-gate` binaries' sources (464 T75: a guard module edited alone owes the run; 468 T210: the
-            // guard's hooks run `scripts/gates/l7r-gate.sh` - review_round_hooks.rs, builder_stop_hooks.rs, pool_idle_hooks.rs and
-            // more - and 44 of the 148 files under tests/hooks/ call l7r-gate, so a gate-only edit changes a hook). An engine crate's
-            // Rust stays out: of 1,236 commits over 2026-11-26..29, 394 touched guard or gate Rust and 1 another crate's
+            // the sources of the `l7r-guard` and `l7r-gate` binaries. An edit of the gate alone can change what a hook does, since
+            // guards run `scripts/gates/l7r-gate.sh` (`review_round_hooks.rs`, `builder_stop_hooks.rs`, `pool_idle_hooks.rs` and
+            // more), as do many of the suites. An engine crate's Rust is in neither binary and stays out
             "rust/guard/*.rs",
             "rust/gate/*.rs",
             "rust/guard/*Cargo.toml",
@@ -99,8 +95,7 @@ const AREAS: [Area; 4] = [
             // the tables compiled into the gate (`include_str!`: mimetypes, codecs, casefold, html5 entities); its CLAUDE.md and test
             // fixtures stay out
             "rust/gate/*.tsv",
-            // the workspace's dependency versions and build profile, which both binaries build under, and the lock, tracked since
-            // 449 T251, that pins them (a moved lock alone left the stamp standing until 496 T12)
+            // the workspace's dependency versions and build profile, which both binaries build under, and the lock that pins them
             "rust/Cargo.toml",
             "rust/Cargo.lock",
         ],
@@ -118,7 +113,7 @@ const AREAS: [Area; 4] = [
     },
 ];
 
-// What `diagram` excludes as declared: a subtree the coverage floor measures is hashed all the same (feature 178).
+// What `diagram` leaves out as declared. A subtree here that the coverage floor measures is hashed all the same ([`exclusions`]).
 const DIAGRAM_EXCLUDED: [&str; 8] = [
     "tests/",
     "l7r/diagram/ci/",
@@ -138,8 +133,8 @@ fn prefix(area_root: &str) -> String {
     }
 }
 
-// The repository's top level, the root every key is taken from; its absolute text is in the key, as it always was, but for an
-// area named [`Area::relative`] (hooks, 464 T65).
+// The repository's top level, the root every key is taken from. Its absolute path is in the key, but for an area that is
+// [`Area::relative`].
 #[must_use]
 pub fn toplevel() -> Option<PathBuf> {
     let out = git(Path::new("."), &["rev-parse", "--show-toplevel"]).ok()?;
@@ -165,7 +160,8 @@ fn matches(text: &str, pattern: &str) -> bool {
     left.ends_with(last)
 }
 
-// `[tool.coverage.run] source` as path prefixes; an unreadable config is `l7r/`, never nothing, which would restore the exclusion feature 178 closed.
+// `[tool.coverage.run] source` as path prefixes. A config that is not there or cannot be read gives `l7r/` and never nothing, which
+// would leave code that the coverage floor measures out of the key.
 fn coverage_sources(root: &Path) -> Vec<String> {
     let text = std::fs::read_to_string(root.join("pyproject.toml")).unwrap_or_default();
     let section = text.split("[tool.coverage.run]").nth(1).unwrap_or("");
@@ -238,9 +234,9 @@ fn area_files(root: &Path, area: &Area) -> Result<Vec<PathBuf>, String> {
     Ok(files)
 }
 
-// An area's non-file inputs: for `browser`, the Chromium the browser crate drives, since a browser upgrade is an input to a browser test -
-// the version `scripts/container/chromium.pin` pins (feature 449 T146: the crate's one source for which Chromium it launches, where
-// this read the installed Playwright and its `ms-playwright` builds), `absent` where the tree has no pin.
+// What an area's key takes in that is no file of the area. For `browser` it is the Chromium the browser crate drives, since a browser
+// upgrade is an input to a browser test: the version that `scripts/container/chromium.pin` pins, the crate's one source for which
+// Chromium it launches, or `absent` where the tree has no pin.
 fn salt(area: &Area, root: &Path) -> String {
     if area.name != "browser" {
         return String::new();
@@ -325,22 +321,20 @@ pub fn area_key_named(root: &Path, name: &str) -> Result<String, String> {
     area_key(root, area_named(name).ok_or("no such area")?)
 }
 
-// An area's stamp, in the git COMMON directory every tree of the repository shares (451 T304 keeps one key a tree): `/diagram/.git`
-// from any `/diagram/.worktrees/<role>`. Read through the layout resolver
-// (463 T066, FR-008), from the files alone - a `.git` directory, or a worktree's `.git` file and its `commondir` - where this asked
-// `git rev-parse --git-common-dir` (`codeid::common_git_dir`), the same answer with no process spawned per stamp read.
+// An area's stamp, in the git common directory that every tree of the repository shares. The layout resolver finds that directory from
+// the files alone, so that no git process is started for each stamp read.
 fn stamp_path(root: &Path, area: &Area) -> Option<PathBuf> {
     layout::common_dir(root).map(|d| d.join(format!("gate-green-{}", area.name)))
 }
 
-// How many green keys an area's stamp keeps (feature 451 T304), a GUESS knob: one for each tree that gates at once - the clone, its
-// landing and review trees, three pool trees. The stamp held ONE key in the COMMON git directory, so a tree's green gate replaced the
-// key another tree's content had gone green at: of the gate runs from 2026-11-20 to 11-27, hooks-test reran in 32 of 37 that followed
-// another tree's gate, against 72 of 134 that followed the same tree's (the event log's gate Phase lines). A key past it gates again.
+// A guess, not a measured number: how many green keys an area's stamp keeps. Every tree writes the same stamp, so with one key a
+// tree's green gate would replace the key that another tree's content had gone green at, and that tree would gate again for nothing.
+// Six is one for each tree that gates at once: the session's, its landing and review trees, and three of the pool's. Content whose key
+// was pushed out gates again. How often one tree's gate cost another a run is measured in `docs/process/audits/stamp-key-sets.md`.
 // PROCESS: `PUSH_NEEDS_GREEN_GATE`
 const STAMP_KEEP: usize = 6;
 
-// The keys an area's stamp keeps, newest first: one a line (a stamp written before T304 is its one key).
+// The keys an area's stamp keeps, newest first, one a line.
 fn kept_keys(root: &Path, area: &Area) -> Option<Vec<String>> {
     let text = std::fs::read_to_string(stamp_path(root, area)?).ok()?;
     Some(
@@ -407,11 +401,11 @@ fn refusals(root: &Path, base: &str) -> Result<Vec<String>, String> {
     Ok(bad)
 }
 
-// The name its runs are recorded under, as `usage_log.exited` recorded the Python's.
+// The name its runs are recorded under in the usage log (`usage_log`).
 const USAGE_LOG_TOOL: &str = "gate-stamp";
 
-// One line in `<git common dir>/tool-usage.jsonl`, the record every refusing check leaves (feature 406): the guard's one writer
-// (`l7r_base::usage`, feature 449 T129), which never fails the tool.
+// One line in `<git common dir>/tool-usage.jsonl`, where every refusing check leaves its outcome. The guard's one writer
+// (`l7r_base::usage`) writes it and never fails the tool.
 pub fn record_for(root: &Path, tool: &str, outcome: &str) {
     l7r_base::usage::record(root, tool, "check", outcome);
 }
@@ -429,7 +423,7 @@ fn selftest(root: &Path) -> Result<(), String> {
 // One self-test row: (file, its new text or gone, what the hash must do against the last baseline, what it means if it does not).
 type Row = (&'static str, Option<&'static str>, Rule, &'static str);
 
-// The rows the self-test runs. The semantic file is a `.rs` one since feature 449 T247 deleted `codeid.py`, whose `.py` rows (a docstring the edit kept) these were.
+// The rows the self-test runs.
 const SELFTEST: [Row; 9] = [
     ("a.rs", Some("const X: u8 = 1;\n"), Rule::Baseline, ""),
     ("b.rs", Some("const Y: u8 = 2;\n"), Rule::Baseline, ""),
@@ -469,7 +463,7 @@ fn selftest_in(dir: &Path, root: &Path, rows: &[Row]) -> Result<(), String> {
     Ok(())
 }
 
-// Repository-relative paths, one a line: what a caller asks for once a process rather than once a file.
+// Repository-relative paths, one a line, so that a caller asks once for all of them and not once for each file.
 fn listing(files: &[PathBuf], root: &Path) -> String {
     files
         .iter()
@@ -482,8 +476,9 @@ fn listing(files: &[PathBuf], root: &Path) -> String {
         .collect()
 }
 
-// Is `path` in a byte-hashed area, by pattern (so a file not yet on disk answers too)? Ported unchanged from `gate-stamp._matches`, including that an area on the repository root takes `diagram`'s exclusions
-// (`_area_exclusions` named the first area with that root): `ask:T063-browser-raw` holds what that leaves.
+// Is `path` in a byte-hashed area? The patterns decide, so a file not yet on disk is answered too. An area at the repository's root is
+// held to `diagram`'s exclusions, which [`area_files`] applies to `diagram` alone; the two agree, because no pattern of `browser`, the
+// one such area hashed by bytes, reaches an excluded path.
 #[must_use]
 pub fn in_raw_area(root: &Path, path: &str) -> bool {
     AREAS.iter().filter(|a| a.raw).any(|area| {
@@ -518,8 +513,8 @@ pub fn raw_matches(root: &Path, paths: &mut dyn Read) -> Result<String, String> 
         .collect())
 }
 
-// `l7r-gate stamp --write <area> | --fresh <area> | --check <base> | --selftest | --key <area> | --list <area> | --raw-match` (the paths on stdin): the first four answer and record as `gate-stamp.py` did, the other three are what a
-// Python caller asks once a process until it is ported.
+// `l7r-gate stamp --write <area> | --fresh <area> | --check <base> | --selftest | --key <area> | --list <area> | --raw-match` (the
+// paths on stdin). Each run of the first four leaves its outcome in the usage log; the other three only answer a question.
 pub fn cli(args: &[String], top: Option<&Path>, stdin: &mut dyn Read) -> crate::Reply {
     let reply = answer(args, top, stdin);
     if let (Some(root), Some("--write" | "--fresh" | "--check" | "--selftest")) =
