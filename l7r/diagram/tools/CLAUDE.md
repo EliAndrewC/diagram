@@ -11,15 +11,15 @@ An index alone: no tool stands in this folder. Each is Rust, run by its `make` t
 | does the whole pool draw and pass? | `make maps` | `rust/gate/crates/pool/src/maps.rs` |
 | what must each building type have? | `make building-programs`, which writes the tables of `docs/guidance/maps/building-programs.md` | `rust/mode_a/src/programs.rs` |
 | how large is everything on a plan, in feet? | `make size-table PLAN=<svg>` | `rust/mode_a/src/size_table.rs` |
-| what does a hand sheet look like with its captions placed? | `make sheet-render SHEET=<svg> OUT=<png>` | `rust/mode_a/src/labels/hand_sheet/`, the placer `caption_place/` |
+| what does a hand sheet look like with its captions placed? | `make sheet-render SHEET=<svg> OUT=<png>` | `rust/mode_a/src/labels/hand_sheet/`, the placer `rust/mode_a/src/caption_place/` |
 | what are a map's counts, for its `.notes.md`? | `make notes-census` | `rust/mode_a/src/census.rs` |
 | one kind lit on a page: which other kinds' pixels changed? | `make page-lit MAP=<html> CLASS="<key>"`; `VECTOR=1` zooms in past the picture | `rust/mode_a/src/diagnostics/page_lit.rs`, `rust/browser/src/lit.rs` |
 | two renders: how much differs, where, and whose ink? | `make picture-diff A=<render> B=<render>` | `rust/mode_a/src/diagnostics/picture_diff.rs` |
 | a hamlet fixed: does the fix hold on many seeds? | `make cohort N=<seeds> SEED=<the first>`; `make seeds` for fresh seeds and those known to fail | `rust/phases/src/driver/check.rs`, `seeds.rs` |
 | what did a hamlet look like after each placement stage? | the frozen page `docs/generated/placement-stages-frozen/hamlet-placement.html` | none: the engine that drew it is gone |
 | how much work does a stage do, against its budget? | `make work-budget` (a hamlet), `make budget-sheets` (a sheet) | `rust/phases/src/counts.rs`, `rust/mode_a/src/work_counts.rs` |
-| which research claims does the engine make, and which are owed a check? | `make claims-owed`, `make claims-report` | `rust/gate/crates/claims/` |
-| which footnotes of the record are owed a source? | `make footnote-census` | `rust/gate/crates/research/` |
+| which of the engine's research claims are owed a check, and what did the checks find? | `make claims-owed`, `make claims-report` | `rust/gate/crates/claims/` |
+| how many footnotes in each section of the record have no source (the ABSENT column)? | `make footnote-census` | `rust/gate/crates/research/` |
 | how has the gate been used, and what does a target cost? | `make audit`; `scripts/gates/l7r-gate.sh measure gatecost <target>` | `rust/gate/crates/measure/` |
 
 Built rather than asked, and checked with `CHECK=1`: `make glossary`, `make record` (the research site) and `make source-tags-contract`,
