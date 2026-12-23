@@ -113,3 +113,4 @@ NOT-CHECKED by `make quote-verbatim`: on 2026-12-23 Wikisource refused it (429),
 FOR THE MERGE: none beyond S3's.
 WAITS ON: as S3's.
 FOR A CORRECTION TASK: S3's line on 0275 holds, but the Shanghai tailors' day pay is now in 0483, not 0476.
+**The handoff goes on in `qc-handoff-2.md`** (session S4 and any continuation: washing and re-dyeing 0485, used clothes 0486 and 0487).
