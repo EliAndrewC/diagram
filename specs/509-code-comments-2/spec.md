@@ -54,15 +54,17 @@ Someone who opens any Rust file of ours, one of these batches' files included, r
 - **FR-002**: The last batch, T34, is held until every other batch of 505 and 509 has landed: by its box line for 509's own, and for 505's by a
   queue entry of 509 that names each one still open, as `505:T<n>`. The coordinating session writes that entry before any batch of 509 is
   handed out, since `make queue-add` runs in its tree alone. T34 reads its own files and every one no record of
-  the two names as done, and so closes FR-001 and SC-006 of 505.
+  the two names as done, and so closes FR-001 and SC-006 of 505. What its builder cannot hold goes to further batches of 509, and the last
+  of those closes the two in its place (505's plan, D8).
 - **FR-003**: No task is moved from 505 to 509. Each closes when its own tasks are ticked or withdrawn.
 
 ## Success Criteria
 
 - **SC-001** (FR-001): Each batch here meets 505's SC-002 to SC-005.
-- **SC-002** (FR-002): A command that compares the records of 505 and 509 with `git ls-files` finds no `.rs` file of 505's FR-001 unnamed.
+- **SC-002** (FR-002): A command that compares the records of 505 and 509 with `git ls-files` finds every `.rs` file of 505's FR-001 named as read, none only
+  named as left.
 - **SC-003** (FR-003): No row of `specs/task-map.tsv` moves a task from 505 to 509.
 
 ## Review history
 
-- 2026-12-23, round 1: CHANGES REQUIRED, 1 item (T34's wait on 505), applied; round 2: FAITHFUL.
+- 2026-12-23, round 1: CHANGES REQUIRED, 1 item (T34's wait on 505), applied; round 2: FAITHFUL. The plan review then found T34 could close with files left; SC-002 and FR-002 mended, round 3 asked.

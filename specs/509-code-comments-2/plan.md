@@ -27,13 +27,15 @@ One block for the batches of this feature: they differ only in their files, a ro
 4. **Do they describe the world here?** The first wave says so: its readers' findings were mended or answered and no rule had to change.
 5. **The order.** 505's D2 within a batch, its D8 between them. T34 alone waits: for T01 to T33 by its box line, for each open batch of 505 by a queue entry
    (FR-002). The scheduler does not hand out two of one crate at once.
-6. **The exits.** (e) conform as the rules stand. A batch too large for its builder: 505's D2, step 7. Red: what failed recorded and the task
+6. **The exits.** (e) conform as the rules stand. A batch too large for its builder: 505's D2, step 7, and for
+   T34, whose left files no later batch would take, further batches filed before it is ticked, the last of them held to T34's measure (FR-002). Red: what failed recorded and the task
    set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** None: each comment is read once and kept, rewritten or removed.
 8. **The budget.** One landing a batch.
 9. **Done, measured.** Its record in `batches/`: every file of its row named as read or as left, the count before and after with the rule that
    allows each line left, the markers unchanged, the reader's findings answered; and `make builder-checks`, which reads the change as comments alone.
-   T34 also: no `.rs` file of 505's FR-001 unnamed by a record of the two features, by a command that compares them with `git ls-files`.
+   T34 also: every `.rs` file of 505's FR-001 is named as read in a record of the two features, or stands in the row of a further batch, by
+   a command that compares them with `git ls-files`; the last batch has no such row to count.
 10. **Before moving a constant.** N/A: no code changes.
 11. **Before fitting things into room.** N/A.
 
