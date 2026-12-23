@@ -17,6 +17,7 @@ use std::process::{Command, Output, Stdio};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_gate_core::delta_base;
 
 use crate::re;
 
@@ -118,19 +119,23 @@ pub(super) fn lines(root: &Path) -> Result<Vec<String>, String> {
         .collect())
 }
 
-// Each line run in `root` by `sh -c`, side by side, to its own end: the failures of those that fail.
+// Each line run in `root` by `sh -c`, side by side, to its own end: the failures of those that fail. The checks that read a delta are
+// handed what `staging` lacks as theirs (`delta_base::unchecked`, 511 T09): what stands there was checked as it was handed in or
+// filed, and from the merge base with a main that had stood two days, one filing of three lines cost 489 CPU-seconds.
 pub fn run(root: &Path, lines: &[String]) -> Vec<Failure> {
+    let base = delta_base::unchecked(root).map(|b| (delta_base::VAR, b));
     let started: Vec<_> = lines
         .iter()
         .map(|line| {
             let child = Command::new("sh")
                 .args(["-c", line])
+                .envs(base.clone())
                 .current_dir(root)
                 .stdin(Stdio::null())
                 .stdout(Stdio::piped())
                 .stderr(Stdio::piped())
                 .spawn();
-            (line.replace(LAUNCHER, "l7r-gate "), child)
+            (shown(line), child)
         })
         .collect();
     let mut failures = Vec::new();
@@ -139,6 +144,22 @@ pub fn run(root: &Path, lines: &[String]) -> Vec<Failure> {
         failures.extend(failed(&check, out));
     }
     failures
+}
+
+// A check's line as a failure names it.
+fn shown(line: &str) -> String {
+    line.replace(LAUNCHER, "l7r-gate ")
+}
+
+// The run without what was filed, after `with`, the run with it: the lines red in `with` alone, since a check green with the filing
+// has no failure for [`introduced`] to set against another run of it (511 T09).
+pub(super) fn again(root: &Path, lines: &[String], with: &[Failure]) -> Vec<Failure> {
+    let red: Vec<String> = lines
+        .iter()
+        .filter(|l| with.iter().any(|f| f.check == shown(l)))
+        .cloned()
+        .collect();
+    run(root, &red)
 }
 
 // A finished check's failures: none when it passed.

@@ -182,16 +182,15 @@ pub fn holds(common: &Path, cond: &Cond) -> Result<Option<String>, String> {
     }
 }
 
-// The tasks' lines on [`DEVELOP`]: one `git grep` over the feature's `specs/<feature>-*` files (its tasks.md, its parts and its
+// The tasks' lines on [`DEVELOP`]: one `git grep` over the feature's files, in either layout (its tasks.md, its parts and its
 // archive) for a column-0 box of each id, open or ticked.
 fn on_develop(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<String>, String> {
     let ids = tasks.join("|");
     let pattern = format!(r"^- \[[ xX]\] ({ids})( |$)");
-    let spec = format!("specs/{feature}-*");
-    let (code, out, err) = git(
-        common,
-        &["grep", "-h", "-o", "-E", &pattern, DEVELOP, "--", &spec],
-    );
+    let specs = l7r_records::features::spec_dir::pathspecs_of(feature);
+    let mut args = vec!["grep", "-h", "-o", "-E", &pattern, DEVELOP, "--"];
+    args.extend(specs.iter().map(String::as_str));
+    let (code, out, err) = git(common, &args);
     if !matches!(code, Some(0 | 1)) {
         return Err(format!("{DEVELOP}'s task lines cannot be read: {err}"));
     }

@@ -33,6 +33,9 @@ fn sh(cwd: &Path, line: &str) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
+// The stub gate's answer to the lookup (`find --paths`, 498 T05): each path of a feature on stdin as its name, directory and file.
+const FIND: &str = "if [ \"$1\" = find ]; then sed -nE 's#^(specs/((open|closed)/features/)?([^/]+))/(.+)$#\\4\\t\\1\\t\\5#p'; exit; fi";
+
 // A bare origin, the coordinator's tree `c` and another clone `o` that pushes the tip; each `(rel, text)` of `base` committed and
 // pushed from the main checkout before `o` clones it. THE DEVELOP BRANCH LAYOUT (476 T57, step 11's R-S4): `c` is the linked tree
 // `diagram/.worktrees/coordinator` of the main checkout `diagram`, whose `.git` is the common directory, and the pool's registry
@@ -44,6 +47,12 @@ fn world(tag: &str, base: &[(&str, &str)]) -> (l7r_base::tempdir::TempDir, PathB
     let c = m.join(".worktrees/coordinator");
     // the checkout's own identity: the take's `git commit-tree` read the machine's `~/.gitconfig` before (451 T312)
     sh(&dir, "git init -q --bare -b main origin.git && git init -q -b main diagram && git -C diagram config user.name t && git -C diagram config user.email t@t");
+    // its gate, which answers the lookup alone: not executable, so no archive merge is asked of it
+    put(
+        &m,
+        "scripts/gates/l7r-gate.sh",
+        &format!("{FIND}\nexit 1\n"),
+    );
     for (rel, text) in base {
         put(&m, rel, text);
     }
@@ -476,7 +485,7 @@ fn the_archive_merge_asks_the_resolver_for_its_scratch_tree_s_home() {
     );
     let log = dir.join("gate.log");
     let stub = format!(
-        "#!/usr/bin/env bash\necho \"$* | $PWD\" >> '{}'\ncase \"$1\" in\n  layout) git rev-parse --path-format=absolute --git-common-dir ;;\n  *) exit 1 ;;\nesac\n",
+        "#!/usr/bin/env bash\n{FIND}\necho \"$* | $PWD\" >> '{}'\ncase \"$1\" in\n  layout) git rev-parse --path-format=absolute --git-common-dir ;;\n  *) exit 1 ;;\nesac\n",
         log.display()
     );
     put(&tree, "scripts/gates/l7r-gate.sh", &stub);
@@ -512,4 +521,80 @@ fn the_archive_merge_asks_the_resolver_for_its_scratch_tree_s_home() {
         .collect();
     let stray = names.iter().any(|n| n.starts_with("take-tip-"));
     assert!(!stray, "{names:?}");
+}
+
+// A feature in the new layout (498 T05) is merged as one in today's: its tasks.md, edited on both sides, piece by piece, and its
+// done file's conflict between commits by the archive's rule, in a scratch tree that holds that feature and no other. The stub's
+// `land --merge-archive` lists what the scratch tree holds and settles the file with both sides' ticks.
+#[test]
+fn a_feature_in_the_new_layout_is_taken_as_one_in_today_s() {
+    let (tasks, done) = (
+        "specs/open/features/498-x/tasks.md",
+        "specs/open/features/498-x/tasks-done.md",
+    );
+    let (dir, c, o) = world(
+        "take-tip-moved",
+        &[
+            (tasks, "- [ ] T1 one\n- [ ] T2 two\n"),
+            (done, "# ticked\n\n- [x] T0 none\n"),
+            ("specs/open/features/499-y/tasks.md", "- [ ] T1 y\n"),
+            ("specs/465-z/tasks.md", "- [ ] T1 z\n"),
+        ],
+    );
+    let held = dir.join("held");
+    let stub = format!(
+        "#!/usr/bin/env bash\n{FIND}\nif [ \"$1\" = layout ]; then git rev-parse --path-format=absolute --git-common-dir; exit; fi\nfind specs -type f | sort > '{}'\nprintf '# ticked\\n\\n- [x] T0 none\\n- [x] T8 tip\\n- [x] T9 tree\\n' > {done}\ngit add {done} && git -c user.name=t -c user.email=t@t commit -q --no-edit\n",
+        held.display()
+    );
+    put(&c, "scripts/gates/l7r-gate.sh", &stub);
+    sh(&c, "chmod +x scripts/gates/l7r-gate.sh && git add -A && git commit -qm gate && git push -q origin HEAD:main 2>/dev/null");
+    sh(&o, "git pull -q origin main 2>/dev/null");
+    put(&c, done, "# ticked\n\n- [x] T0 none\n- [x] T9 tree\n");
+    sh(&c, "git commit -qam 'tick T9'");
+    put(&c, tasks, "- [ ] T1 one, reworded\n- [ ] T2 two\n");
+    tip(
+        &c,
+        &o,
+        &[
+            (done, "# ticked\n\n- [x] T0 none\n- [x] T8 tip\n"),
+            (tasks, "- [ ] T1 one\n- [x] T2 two\n"),
+        ],
+    );
+    let (code, said) = take(&c, &["origin/main"]);
+    assert_eq!(code, 0, "{said}");
+    assert_eq!(
+        read(&c, done),
+        "# ticked\n\n- [x] T0 none\n- [x] T8 tip\n- [x] T9 tree\n"
+    );
+    assert_eq!(read(&c, tasks), "- [ ] T1 one, reworded\n- [x] T2 two\n");
+    let held = std::fs::read_to_string(held).unwrap();
+    assert_eq!(held, format!("{done}\n{tasks}\n"));
+}
+
+// A gate that cannot say which files are a feature's moves nothing, and its words are shown (498 T05).
+#[test]
+fn a_gate_that_does_not_answer_the_lookup_moves_nothing() {
+    let tasks = "specs/open/features/498-x/tasks.md";
+    let (_dir, c, o) = world("take-tip-no-lookup", &[(tasks, "- [ ] T1 one\n")]);
+    put(
+        &c,
+        "scripts/gates/l7r-gate.sh",
+        "echo no lookup >&2\nexit 1\n",
+    );
+    sh(
+        &c,
+        "git add -A && git commit -qm gate && git push -q origin HEAD:main 2>/dev/null",
+    );
+    sh(&o, "git pull -q origin main 2>/dev/null");
+    put(&c, tasks, "- [ ] T1 one, reworded\n");
+    let before = sh(&c, "git rev-parse HEAD");
+    tip(&c, &o, &[(tasks, "- [x] T1 one\n")]);
+    for args in [&["origin/main"][..], &["--owed", "origin/main"]] {
+        let (code, said) = take(&c, args);
+        assert_eq!(code, 1, "{said}");
+        has(&said, "no lookup");
+        has(&said, "nothing moved: l7r-gate find --paths failed");
+    }
+    assert_eq!(sh(&c, "git rev-parse HEAD"), before);
+    assert_eq!(read(&c, tasks), "- [ ] T1 one, reworded\n");
 }

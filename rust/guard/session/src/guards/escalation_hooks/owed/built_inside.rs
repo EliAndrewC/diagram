@@ -19,10 +19,10 @@ const DEVELOP: &str = "refs/heads/develop";
 const STAGING: &str = "refs/heads/staging";
 // Where a feature's plan sections stand: plan.md and its parts, and the archived ones.
 const PLANS: [&str; 4] = [
-    ":(glob)specs/*/plan.md",
-    ":(glob)specs/*/plan/*.md",
-    ":(glob)specs/*/plan-done.md",
-    ":(glob)specs/*/archive/plan-done/*.md",
+    "plan.md",
+    "plan/*.md",
+    "plan-done.md",
+    "archive/plan-done/*.md",
 ];
 
 // Git's stdout in `clone`; "" where it fails or finds nothing.
@@ -32,12 +32,17 @@ fn git(clone: &Path, args: &[&str]) -> String {
 
 // Each such task as its line, by feature and task.
 pub(super) fn lines(clone: &Path) -> Vec<String> {
-    let grep = ["grep", "-lE", "Built here(\\*\\*)?: T[0-9]", DEVELOP, "--"];
-    let found = git(clone, &[&grep[..], &PLANS[..]].concat());
+    let plans = PLANS
+        .map(l7r_records::features::spec_dir::pathspecs)
+        .concat();
+    let mut grep = vec!["grep", "-lE", "Built here(\\*\\*)?: T[0-9]", DEVELOP, "--"];
+    grep.extend(plans.iter().map(String::as_str));
+    let found = git(clone, &grep);
     // the files by feature key: `refs/heads/develop:specs/496-x/plan.md` is 496's
     let mut files: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
     for at in found.lines() {
-        let spec = at.split('/').nth(3).unwrap_or_default();
+        let path = at.split_once(':').map_or(at, |(_, path)| path);
+        let (spec, _) = l7r_records::features::spec_dir::feature_of(path).unwrap_or_default();
         let key = spec.split('-').next().unwrap_or_default();
         files.entry(key).or_default().push(at);
     }

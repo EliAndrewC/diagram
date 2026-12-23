@@ -451,7 +451,7 @@ fn feature_of(root: &Path, env: &dyn Fn(&str) -> Option<String>) -> String {
     }
     let named = env("SPECIFY_FEATURE").unwrap_or_default();
     let named = named.trim().trim_matches('/');
-    if !named.is_empty() && root.join("specs").join(named).is_dir() {
+    if !named.is_empty() && l7r_records::features::spec_dir::dir(root, named).is_dir() {
         return named.to_owned();
     }
     std::fs::read_to_string(l7r_base::tooling_home::pointer(root))

@@ -45,12 +45,8 @@ pub(super) fn word(e: &Entry) -> Option<String> {
 
 // The rows of the feature keyed `key` in `clone`, each line that parses (`make gm-review`'s numbering); none where it has none.
 fn rows(clone: &Path, key: &str) -> Vec<Value> {
-    let dirs =
-        std::fs::read_dir(clone.join("specs")).map(|d| d.filter_map(Result::ok).map(|e| e.path()));
-    let file = dirs
+    let file = l7r_records::features::spec_dir::matching(clone, key)
         .into_iter()
-        .flatten()
-        .filter(|d| super::key_of(d) == key)
         .map(|d| d.join("gm-review.jsonl"))
         .find(|f| f.is_file());
     let text = file
@@ -111,9 +107,8 @@ pub fn asked(clone: &Path, key: &str, e: &Entry) -> Option<String> {
 // removed once closed - is held by the open copy `make task-move` made of that row in a successor (`moved_from` naming the old
 // feature and row), named by the copy's own `<feature>#<row>`; none where no copy is open.
 fn moved_row(clone: &Path, feature: &str, at: usize) -> Option<String> {
-    let dirs = std::fs::read_dir(clone.join("specs")).ok()?;
     let mut found: Vec<(String, usize)> = Vec::new();
-    for d in dirs.filter_map(Result::ok).map(|e| e.path()) {
+    for d in l7r_records::features::spec_dir::all(clone) {
         let key = super::key_of(&d);
         for (i, r) in rows(clone, &key).iter().enumerate() {
             let from = &r["moved_from"];

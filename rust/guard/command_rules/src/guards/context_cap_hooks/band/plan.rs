@@ -37,11 +37,10 @@ impl Own {
 pub(super) fn own_section(ti: &Value, own: &Own) -> bool {
     let file = Path::new(field(ti, "file_path"));
     // the feature's directory: the file's own, or a rolled-over part's parent
-    let feature_dir = file
-        .ancestors()
-        .skip(1)
-        .take(2)
-        .find(|d| d.parent() == Some(own.tree.join("specs").as_path()));
+    let feature_dir = file.ancestors().skip(1).take(2).find(|d| {
+        let (tree, at) = l7r_records::features::lookup::place_of(d);
+        tree == own.tree && at.starts_with("specs/")
+    });
     let in_feature = feature_dir.is_some_and(|d| {
         d.file_name().is_some_and(|n| {
             n.to_string_lossy()

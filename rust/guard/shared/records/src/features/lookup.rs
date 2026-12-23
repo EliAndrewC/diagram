@@ -252,6 +252,10 @@ pub fn pathspecs(name: &str) -> [String; 3] {
     ["*", "open/features/*", "closed/features/*"].map(|dir| format!(":(glob){SPECS}/{dir}/{name}"))
 }
 
+// The regular expression of where a feature's directory stands, up to its name, in both layouts: for a caller that looks for a feature's
+// path in a text, its own words before and after it.
+pub const PATTERN: &str = r"specs/(?:(?:open|closed)/features/)?";
+
 // The path of `file` inside the feature named `name` as today's layout has it: for a list made with no tree to ask, whose readers take
 // a path by the name in it ([`read`]) wherever the feature stands.
 #[must_use]

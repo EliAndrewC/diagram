@@ -43,11 +43,11 @@
     },
     {
       "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
-      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.handed_in_passes"
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held"
     },
     {
       "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
-      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.handed_in_passes"
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held"
     },
     {
       "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
@@ -188,6 +188,14 @@
       "name": "497 T03"
     },
     {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+      "name": "511 T16"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+      "name": "511 T20"
+    },
+    {
       "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/ident.json",
       "name": "rust/gate/crates/plan/src/plan/task.rs"
     },
@@ -251,10 +259,6 @@
     },
     {
       "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
-      "rule": "BUILDER_STOPS_READY_TO_LAND.handed_in_passes"
-    },
-    {
-      "file": "rust/guard/session/src/guards/builder_stop_hooks.rs",
       "rule": "BUILDER_STOPS_READY_TO_LAND.not_ready_held"
     },
     {
@@ -292,10 +296,6 @@
     {
       "file": "rust/guard/session/src/guards/builder_stop_hooks/tests.rs",
       "rule": "BUILDER_STOPS_READY_TO_LAND.gate_unanswered"
-    },
-    {
-      "file": "rust/guard/session/src/guards/builder_stop_hooks/tests.rs",
-      "rule": "BUILDER_STOPS_READY_TO_LAND.handed_in_passes"
     },
     {
       "file": "rust/guard/session/src/guards/builder_stop_hooks/tests.rs",

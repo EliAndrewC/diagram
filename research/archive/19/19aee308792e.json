@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T21:13:56+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588429/R0000064/full/2400,/0/default.jpg",
+ "first": "19/19aee308792e/20261222T211354Z",
+ "gm_copies": [],
+ "keys": [
+  "shichu-gosankei-237-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "19/19aee308792e/20261222T211354Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "d61308c66e118cdf5a63ffec5a1d6501324d2cad0db9b1791ebdd21b854aea32",
+ "url": "https://dl.ndl.go.jp/api/iiif/2588429/R0000064/full/2400,/0/default.jpg"
+}

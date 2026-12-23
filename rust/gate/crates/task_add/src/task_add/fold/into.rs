@@ -114,7 +114,7 @@ impl Note<'_> {
             return Ok(reply(out, String::new(), 0));
         }
         self.take_out(put)?;
-        let without = quick::run(self.root, lines);
+        let without = quick::again(self.root, lines, &with);
         let added = quick::introduced(&with, &without);
         let listed: String = added.iter().map(quick::Failure::shown).collect();
         let into = self.into;

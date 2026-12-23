@@ -245,6 +245,7 @@ pub fn snapshot_raw(url: &str) -> String {
 // # Errors
 // `Blocked`, or a blocked list that will not load.
 pub fn fetch(client: &mut dyn Client, url: &str, record_dir: &Path) -> Result<Fetched> {
+    // PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused
     l7r_gate_research::record::blocked::check(url, "an archive fetch", record_dir)?;
     let mut got = client.get(url);
     if !got.error.is_empty() || got.status.is_none_or(|s| s >= 400) {

@@ -1,0 +1,2 @@
+python3 -I attempts.py research/source-attempts.jsonl 2026-11-22    # attempts.txt; the log at commit 58269cc561, its last line of 2026-12-22
+make guard-log GUARD=blocked-fetch FULL=1    # no firing kept, 2026-11-22 to 2026-12-23

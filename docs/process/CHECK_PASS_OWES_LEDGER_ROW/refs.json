@@ -529,6 +529,10 @@
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_answers_pass"
     },
     {
+      "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/settle/tests.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
       "file": "rust/gate/crates/reviews/src/reviews/ledger_passes/tests.rs",
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
     },

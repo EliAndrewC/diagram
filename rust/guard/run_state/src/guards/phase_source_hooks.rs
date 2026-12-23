@@ -79,7 +79,7 @@ fn state_for(cwd: &str) -> Option<(String, Value)> {
         serde_json::from_str(&std::fs::read_to_string(common.join("phase-sources.json")).ok()?)
             .ok()?;
     // GUARD_EDIT_OK: 477 T330 the open box read whole, a rolled-over tasks.md's parts too
-    let dir = Path::new(&top).join("specs").join(field(&state, "feature"));
+    let dir = l7r_records::features::spec_dir::dir(Path::new(&top), field(&state, "feature"));
     std::fs::read_to_string(dir.join("tasks.md")).ok()?;
     let tasks = l7r_records::features::tasks::open_text(&dir).ok()?;
     let open = format!("- [ ] {}", field(&state, "task"));
@@ -190,9 +190,11 @@ fn derivation_line(top: &str, state: &Value) -> String {
         field(state, "feature"),
         field(state, "task"),
     );
-    let named = field(state, "derivation");
-    let greenfield = format!("specs/{feature}/phases/{phase}_greenfield.derivation.md");
-    if let Some(path) = [named, greenfield.as_str()]
+    // where the feature stands now: a derivation recorded before its feature moved is read where it moved to (498 T05)
+    let spec = l7r_records::features::spec_dir::rel(Path::new(top), feature);
+    let named = l7r_records::features::spec_dir::found(Path::new(top), field(state, "derivation"));
+    let greenfield = format!("{spec}/phases/{phase}_greenfield.derivation.md");
+    if let Some(path) = [&named, &greenfield]
         .into_iter()
         .find(|p| !p.is_empty() && Path::new(top).join(p).is_file())
     {
@@ -205,7 +207,7 @@ fn derivation_line(top: &str, state: &Value) -> String {
     };
     format!(
         "Write it from its derivation - {task}'s block names no derivation in the checkout{missing}: look in its block in\n\
-specs/{feature}/tasks.md and its section of specs/{feature}/plan.md (a `derivation: <path>` line on the block is what\n\
+{spec}/tasks.md and its section of {spec}/plan.md (a `derivation: <path>` line on the block is what\n\
 `make task-start` records for this message)"
     )
 }

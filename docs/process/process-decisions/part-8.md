@@ -6,21 +6,21 @@ Part 8 of [process-decisions.md](../process-decisions.md), which lists every par
 
 ### 2026-12-03
 
-- `docs/records/measurements/2026-12-03/468-t115-hook-cost-after/` - 468 T115 and T120: 468 T107's before and after hook output in the
-  coordinating session, one blocked turn per Stop blocking entry (the unlanded first count gave 189 for 77 blocks). T107's four
-  outputs fell from 5,423 to 2,788 bytes an hour (clone-sync's mid-task notice and the lane hold line 0, the wake notice 50 firings
-  in 3 h to 5 in 2 h 22 min); blocked turns did not fall (11 in 3 h before, 12 after), every one pool-idle's, 5 of the 12 a pick
-  passed over and re-held for a tree freed since. **Adopted** (T107 as built); **left for more data**: that case is 468 T130's, on
-  main from 13:12Z, its after-figure **filed** as 468 T134.
+- `docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-03/468-t115-hook-cost-after/` - 468 T115 and T120: 468 T107's before and after
+  hook output in the coordinating session, one blocked turn per Stop blocking entry (the unlanded first count gave 189 for 77 blocks).
+  T107's four outputs fell from 5,423 to 2,788 bytes an hour (clone-sync's mid-task notice and the lane hold line 0, the wake notice 50
+  firings in 3 h to 5 in 2 h 22 min); blocked turns did not fall (11 in 3 h before, 12 after), every one pool-idle's, 5 of the 12 a pick
+  passed over and re-held for a tree freed since. **Adopted** (T107 as built); **left for more data**: that case is 468 T130's, on main from
+  13:12Z, its after-figure **filed** as 468 T134.
 
 ### 2026-12-04
 
-- `docs/records/measurements/2026-12-04/468-t134-pool-idle-after-t130/` - 468 T134: 468 T130's after-figure. Over the run 13:12Z-15:40Z on
-  2026-12-03, 11 Stop blocks (4.5 an hour; T107 alone 5.1, before it 3.7), none a passed-over pick re-held for a freed tree (T115's
-  window: 5 of 12): no pick was named twice and the session gave no `POOL_IDLE_OK`, answering with `make pool-hold` or a handout, so
-  T130's comparison had no occasion to fire. Blocked bytes an hour 3,435 to 2,037 (finished-run off the Stop, 468 T131/T132). 4 of
-  the 11 were tasks filed mid-run and held at once: **filed** as 468 T146 (468 T140's pause covers only a stopped run). **Adopted**
-  (T130 as built).
+- `docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-04/468-t134-pool-idle-after-t130/` - 468 T134: 468 T130's after-figure. Over the
+  run 13:12Z-15:40Z on 2026-12-03, 11 Stop blocks (4.5 an hour; T107 alone 5.1, before it 3.7), none a passed-over pick re-held for a freed
+  tree (T115's window: 5 of 12): no pick was named twice and the session gave no `POOL_IDLE_OK`, answering with `make pool-hold` or a
+  handout, so T130's comparison had no occasion to fire. Blocked bytes an hour 3,435 to 2,037 (finished-run off the Stop, 468 T131/T132). 4
+  of the 11 were tasks filed mid-run and held at once: **filed** as 468 T146 (468 T140's pause covers only a stopped run). **Adopted** (T130
+  as built).
 - `docs/records/measurements/2026-12-04/470-t105-prompt-cache-order/` - 470 T105: the prompt cache order of a headless launch (Claude Code
   2.1.333, request bodies read through a logging proxy). The one shared cache point is the end of the system prompt; the user
   CLAUDE.md, git status and the brief follow it, and the working directory sits AFTER the brief, in a system-role message with the
@@ -71,15 +71,15 @@ Part 8 of [process-decisions.md](../process-decisions.md), which lists every par
     - The 6 builder sessions killed and restarted by an appended red, 10.5 min: **468 T228**.
   - **Not filed:** the model's share. It is the coverage work, rooted in the GM's ruling that a builder's first tier runs no
     coverage.
-- `docs/records/measurements/2026-12-05/470-t134-rebuilds/` - 470 T134's rebuild durations over the day, measured by fix-up r264 (lane-220)
+- `2026-12-05/470-t134-rebuilds` (deleted) - 470 T134's rebuild durations over the day, measured by fix-up r264 (lane-220)
   for review finding f279 from the lane's log (`jq` and `awk` over `l7r-lane/lane.jsonl`, 2026-12-06 00:15Z).
   - **Before 470 T134's lines:** a rebuild shows only as the gap from a runner's previous line to its tool-moved `stop`, which
     is an upper bound. The correctness tier had 152 such stops, median 30 s, total 135 min, longest 374 s; check-1249's was 278 s.
   - **After:** 470 T134's own `rebuilt` lines, from 23:33Z: 12 pairs, 5 of which moved the tool (2.2, 60.3, 0.0, 0.0 and 5.5 s).
   - **Adopted** as T134's measurement: from now on, a day's rebuild time is the sum of the `seconds` on its `rebuilt` lines
     where `moved` is true. Nothing filed.
-- `docs/records/measurements/2026-12-05/468-t235-fixup-cover-prewarm/` - 468 T235: 468 T229's fix-up coverage pre-warm on the first
-  fix-ups after it landed (01:08Z on 2026-12-06). Read from the pool log's fix-up briefs, the event logs' `cover-build` and
+- `docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/` - 468 T235: 468 T229's fix-up coverage pre-warm
+  on the first fix-ups after it landed (01:08Z on 2026-12-06). Read from the pool log's fix-up briefs, the event logs' `cover-build` and
   pre-warm Phase lines, and each tree's `prewarm.log`.
   - **It warmed nothing:** 0 coverage builds in 2 of 2 fix-ups, and 0 'its coverage build is warm' lines in the pool.
     - r268's pre-warm asked for 35 coverage builds and did 3 test builds. Its first coverage run compiled 12 crates in 89 s.
@@ -93,8 +93,8 @@ Part 8 of [process-decisions.md](../process-decisions.md), which lists every par
     - Keep the coverage pre-warm going past a test or lint run, with the red crates first: **468 T254**, ~46 min/day ceiling.
     - The pre-warm's `--cover` and its log are not kept: **468 T255**. r267's log was overwritten within 41 min.
   - **T235 closed:** further fix-ups measure nothing new until T254 lands.
-- `docs/records/measurements/2026-12-06/468-t257-cover-prewarm/` - 468 T257: 468 T254's fix-up coverage pre-warm on the first 3 fix-ups
-  after it landed (r274, r277, r279; 05:40Z to 13:20Z on 2026-12-06). Read from T235's scripts run in place, each
+- `docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/` - 468 T257: 468 T254's fix-up coverage pre-warm on the
+  first 3 fix-ups after it landed (r274, r277, r279; 05:40Z to 13:20Z on 2026-12-06). Read from T235's scripts run in place, each
   `prewarm-<repair>.log` (T255), `make fixup-builders` and `make fixup-reruns`.
   - **Adopted: T254 works.** Its pre-warms warmed 21, 34 and 2 coverage builds, against 0 of 2 before. r274 stopped at its 900 s
     ceiling and r279's tree moved at the hand-in.

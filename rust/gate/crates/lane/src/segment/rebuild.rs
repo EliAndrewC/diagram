@@ -9,7 +9,7 @@
 use serde_json::Value;
 
 // While the stage's runner rebuilds (`check`: the correctness tier's, else the lane runner's), from the lane's log read from its
-// end (`lines`, newest first): the rebuild's start as H:MM where its line has one the format says (`since 3:24`, 499 T44), with
+// end (`lines`, newest first): the rebuild's start, its line's `utc`, where it has one, with
 // that runner's pid; none where it does not.
 pub(super) fn rebuilding(lines: &[&str], check: bool) -> Option<(Option<String>, u64)> {
     // `rebuil` opens both `rebuild` and `rebuilt`
@@ -28,7 +28,7 @@ pub(super) fn rebuilding(lines: &[&str], check: bool) -> Option<(Option<String>,
         if (v["tier"] == crate::tier::TIER) != check {
             continue;
         }
-        return (v["event"] == "rebuild").then(|| (super::started(&v), pid));
+        return (v["event"] == "rebuild").then(|| (v["utc"].as_str().map(str::to_owned), pid));
     }
     None
 }

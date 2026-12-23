@@ -34,6 +34,9 @@ context. Which checks a change owes: [`record-checks.md`](record-checks.md).
 `<g>b-write.md`); at the eleventh key, finish the question in hand, write the unreached items to `$L7R_CONTINUE` as a
 brief of the same shape, commit and stop. Escapes, logged: `WRITE_CAP_OK='<reason>'`, `KEY_CAP_OK='<reason>'`.
 
+<!-- PROCESS: PAGE_FETCH_CHECKED_FIRST.every_read_recorded -->
+<!-- PROCESS: PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told -->
+<!-- PROCESS: PAGE_FETCH_CHECKED_FIRST.judged_page_needs_reason -->
 **Every page read is on the sources-consulted ledger and the attempts log** (features 288, 312). `make source-pages
 OUT=<dir> URL=<u> QUESTION=<NNNN, or none> SOUGHT="<what you look for>"` prints each page's earlier reads, its earlier
 ATTEMPTS (`research/source-attempts.jsonl`: what each read sought and what came of it) and the filter's verdict on it -
@@ -45,6 +48,10 @@ URL=<u> | KEY=<k> | Q=<NNNN>` and `make sources-consulted URL=<u>` look a page u
 fetch is recorded too, by `rust/guard/run_state/src/guards/blocked_fetch_hooks.rs`, which shows its earlier attempts and says when the archive
 already holds a copy. A URL cited any other way is archived with `make archive URL=<u>` ([`downloads.md`](downloads.md)).
 
+<!-- PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused -->
+<!-- PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_never_stored -->
+<!-- PROCESS: PAGE_FETCH_CHECKED_FIRST.blocked_never_cited -->
+<!-- PROCESS: PAGE_FETCH_CHECKED_FIRST.gm_adds_a_domain -->
 **Blocked and banned sources** (feature 312, the GM 2026-10-02). A domain on `research/blocked-domains.json` (AI-generated
 sites; Grokipedia the first) is refused at every fetch route and every store, and the build refuses a citation of one; a
 pattern on `research/banned-citations.json` is refused at the citation only. Only the GM adds an entry, with the approval

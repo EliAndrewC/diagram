@@ -658,21 +658,8 @@ fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
     let filing = || {
         format!("make promise-ruled: RULING=FILE NAMED=\"{f} {id}\" names no open task (no open box in specs/{f}-*/tasks.md): file one in the bugfix class, then record the ruling on its id:\n  make task-add F={f} BUGFIX=1 TITLE=\"<what enforces: {promise}>\"\n  {}", rerun(&format!("{f} T<n>")))
     };
-    let dirs = std::fs::read_dir(clone.join("specs"))
-        .into_iter()
-        .flatten()
-        .flatten();
-    let prefix = format!("{f}-");
-    let mut found: Vec<PathBuf> = dirs
-        .map(|e| e.path())
-        .filter(|p| {
-            p.file_name()
-                .is_some_and(|n| n.to_string_lossy().starts_with(&prefix))
-        })
-        .filter(|p| p.join("tasks.md").is_file())
-        .collect();
-    found.sort();
-    let Some(dir) = found.first() else {
+    let found = l7r_records::features::spec_dir::matching(clone, f);
+    let Some(dir) = found.iter().find(|p| p.join("tasks.md").is_file()) else {
         return Err(filing());
     };
     // GUARD_EDIT_OK: 477 T330 the box tagged in the file it stands in, a rolled-over tasks.md's part where one holds it

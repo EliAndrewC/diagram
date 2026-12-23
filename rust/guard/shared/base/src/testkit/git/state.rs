@@ -146,7 +146,7 @@ fn known(sub: &str) -> &'static [&'static str] {
             "-z",
         ],
         "cat-file" => &["-e"],
-        "ls-tree" => &["--name-only", "-r"],
+        "ls-tree" => &["--full-tree", "--name-only", "-r", "-z"],
         "merge-base" => &["--is-ancestor"],
         "ls-files" => &["--exclude-standard", "--others", "-s", "-z"],
         "add" => &["--dry-run", "--ignore-missing", "-A", "-u"],

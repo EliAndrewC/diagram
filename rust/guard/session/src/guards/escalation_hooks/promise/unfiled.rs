@@ -55,15 +55,17 @@ fn files(task: &Value) -> bool {
     FILERS.iter().any(|t| run.contains(*t))
 }
 
-// A running agent that commits in the tree: its kind, and its feature's directory up to the number's dash (`specs/494-`).
+// A running agent that commits in the tree: its kind, and its feature's directory name up to the number's dash (`494-`).
 struct Agent {
     kind: &'static str,
     feature: Option<String>,
 }
 
 // The feature an agent works: the number its description opens with, else the first its prompt names (`FEATURE=496`, `specs/496-`).
-static FEATURE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?i)(?:^\s*|\bspecs/|\bfeature[ =:]+)(\d{3})\b"));
+static FEATURE: LazyLock<Regex> = LazyLock::new(|| {
+    let (from, to) = (r"(?i)(?:^\s*|\b", r"|\bfeature[ =:]+)(\d{3})\b");
+    re(&[from, l7r_records::features::spec_dir::PATTERN, to].concat())
+});
 
 impl Agent {
     // The listed background task `task` as one of [`AGENTS`], none where it is no such agent: its kind, description and prompt
@@ -79,14 +81,16 @@ impl Agent {
         let brief = format!("{}\n{prompt}", field(&meta, "description"));
         let found = FEATURE.captures(&brief).ok().flatten();
         let number = found.and_then(|c| c.get(1).map(|m| m.as_str().to_owned()));
-        let feature = number.map(|n| format!("specs/{n}-"));
+        let feature = number.map(|n| format!("{n}-"));
         Some(Self { kind, feature })
     }
 
     // Whether `path` is this agent's own to write and file.
     fn owns(&self, path: &str) -> bool {
         let decision = path.starts_with("docs/process/") && !coordinator::kept_path(path);
-        self.feature.as_ref().is_some_and(|f| path.starts_with(f))
+        let within = l7r_records::features::spec_dir::feature_of(path);
+        let own = |f: &String| within.is_some_and(|(name, _)| name.starts_with(f));
+        self.feature.as_ref().is_some_and(own)
             || path.starts_with("docs/records/")
             || (self.kind == "verdict-apply" && decision)
     }

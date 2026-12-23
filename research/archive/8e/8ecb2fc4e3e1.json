@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T21:14:48+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2571992/R0000055/full/2400,/0/default.jpg",
+ "first": "8e/8ecb2fc4e3e1/20261222T211446Z",
+ "gm_copies": [],
+ "keys": [
+  "shomuki-kakeai-1-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "8e/8ecb2fc4e3e1/20261222T211446Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "e28378848b492cfb523f494066a26d5b22f97d08cccf3414ccff586654c5c5f7",
+ "url": "https://dl.ndl.go.jp/api/iiif/2571992/R0000055/full/2400,/0/default.jpg"
+}

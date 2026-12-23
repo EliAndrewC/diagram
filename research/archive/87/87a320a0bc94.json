@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T21:13:27+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/965722/R0000145/full/2400,/0/default.jpg",
+ "first": "87/87a320a0bc94/20261222T211325Z",
+ "gm_copies": [],
+ "keys": [
+  "kobe-shishi-shiryo-2-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "87/87a320a0bc94/20261222T211325Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "87ed34c094efd6ed6313e1e06f904bf11fa36830c67892129da6676162149802",
+ "url": "https://dl.ndl.go.jp/api/iiif/965722/R0000145/full/2400,/0/default.jpg"
+}
