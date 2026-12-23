@@ -162,6 +162,7 @@ suo-fudoki-ndl-2560846, suo-fudoki-ndl-2560845, suo-fudoki-ndl-2560843, nagato-f
 ### Checks
 - Run: source-reader on all ten new sources and on S1b's new notes from guangdong-xinyu-22 and 2560847 koma 133, 22 claims in all: 1 contradicted outright (hooks for wire), 2 in part or in scope, 1 not found (Fujian's silence); all applied, 08e801d8a3. The passages added after it (koma 35-36, Izumi p. 103, 廣東新語's own limit, Hachijo's second loan, the Putian girl's mourning) are the readers' own readings. `make record`, glossary, question-sizes (none over the cap) and money-candidates (0 owed) pass.
 - Owed to the check session: quote-check, translation-check, record-format and intro-check on 0437-0440; source-applicability on S1b's ten write-ups and on the two edited entries. The four archive searches, once HOLD reads OFF.
+- Not confirmed: whether `make record-owed` asks source-reader again for the notes edited after their reader returned. The machine was overloaded and the listing for 0437 and 0438 never finished; every reading itself was recorded with `make record-checked`.
 - Beside the cap: Ihonosho's line says only silver, taken for paper silver; its frame 127 also has 55 lighters and fishing boats at 300 monme a boat, not used because the two kinds are mixed.
 
 ### Leads, one try each
