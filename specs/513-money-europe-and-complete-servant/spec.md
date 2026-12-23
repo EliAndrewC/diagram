@@ -84,9 +84,13 @@ In its own parts, under the 20,000-byte md-size bar:
   and by date, at 1500, 1650, 1750 and 1820. A city, date or cell for which nothing is found is named as empty in the question and in the
   reply.
 - **FR-011**: #49 is checked "against the archived book": every figure is quoted from the book's own text, never from the leads file, whose
-  quotes "were altered by a spelling hook". The issue lists the figures by line; each is recorded, or named in the reply as left out with
-  its reason (already held, misread by the lead, or no figure there). Those the issue marks "lower priority" (the still-room's bills of
-  materials) may be given by representative rows, and the reply says so.
+  quotes "were altered by a spelling hook". The issue lists the figures by line; each is recorded, or named in the reply as left out for
+  one of two reasons only: already held (its file named), or misread by the lead (what the book says given). A listed passage that states
+  a term, a rule or a duty without a number is recorded as that term; where a figure was asked and the book gives none, the verdict is
+  SILENT (FR-006). The still-room's figures, which the issue marks "lower priority", are taken last, after the rest of #49, and each is
+  recorded as the others are: sugar and fruit per batch of wine or preserve, rose water per pound of roses, months before a wine is
+  drinkable. What does not fit goes to a split question or a continuation session (FR-003, FR-004), and any figure not reached is named in
+  the reply as still open.
 
 ## Success Criteria
 
@@ -101,7 +105,9 @@ In its own parts, under the 20,000-byte md-size bar:
 
 ## Review history
 
-- none yet.
+- 2026-12-23, round 1: CHANGES REQUIRED, 2 items (the still-room's figures taken last and recorded in full, not by representative rows;
+  "no figure there" struck as a reason to leave an item out, a term without a number recorded and a missing figure SILENT), applied, with
+  its two asides.
 
 ## Assumptions
 

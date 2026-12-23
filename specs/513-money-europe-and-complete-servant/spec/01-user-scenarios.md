@@ -31,7 +31,7 @@ England 1825 (#49, all four).
 **Independent test**: the reply on #48 alone carries every part and figure of Q1-Q4 with a fragment file, a verdict, the cities, dates and
 kinds found and empty, and what is open.
 
-### User Story 2 - diagram#49: each figure of the four questions on The Complete Servant is quoted from the book, or its absence said (Priority: P1)
+### User Story 2 - diagram#49: each figure and term of the four questions on The Complete Servant is quoted from the book, or SILENT where the book gives none (Priority: P1)
 
 - **Q1, fares and tariffs (the appendix)**: the London tariffs the appendix prints: sedan chairs by distance and by time; porterage for
   loads up to 56 lb by distance, ticket porters and fines; watermen's fares by stage, oars against sculler, the whole boat against a seat
@@ -56,5 +56,6 @@ kinds found and empty, and what is open.
 
 The book's line numbers for each are in `request.md`, "diagram#49, verbatim".
 
-**Independent test**: the reply on #49 alone carries every part and figure of Q1-Q4 with a fragment file and a verdict, or the reason it
-was left out.
+**Independent test**: the reply on #49 alone carries every part, figure and term of Q1-Q4 with a fragment file and a verdict (SILENT where
+a figure was asked and the book gives none), or names it as already held (its file), misread by the lead (what the book says) or not
+reached and still open (FR-011).

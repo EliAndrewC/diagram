@@ -15,8 +15,8 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
    and lists its goods and amounts; each coin says its weight, its fineness and the year of the standard.
 3. A sum of #49 stands as the book gives it. Beside the pay, fares and prices of #49 stands the laborer's day wage of #48 Q1, named by
    file, once that question stands in the same tree or has landed; until then the reply on #49 says that it waits (this spec's choice:
-   the issue says "The pound converts through the London 1820s era once diagram#48 gives one"). No question gives a figure in sen, zeni
-   or koku (FR-007).
+   the issue says "The pound converts through the London 1820s era once diagram#48 gives one"). No question gives a European sum in sen,
+   zeni or koku (FR-007).
 4. The canon each question names beside it is named in the REPLY, never altered and never set in a ratio in a fragment (this spec's choice:
    `research/CLAUDE.md` keeps a comparative source off a koku's value, a Rokugani price and the maps):
    - #48: Q1 "the reference era Kyoto 1745-54 (`data/eras/kyoto-1745.json`) and its 12.5-sen laborer's day"; Q2 "the ledger's medieval
@@ -33,7 +33,7 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
 5. What the record already holds is answered by reference, named by file and not repeated (FR-009). The overlaps:
    - #48: 0297 (how far English prices and day wages moved, 1209-1914; no level of a wage), 0298 (how historians carry a basket into
      another time's money: welfare ratios, the Fisher index, MeasuringWorth), 0249 and 0286 (Bassino and Ma's basket at Kyoto and era by
-     era), 0288 (China's baskets), 0299 to 0302 (the basket today; what was observed and what reconstructed), 0290 to 0294 (how steady prices
+     era), 0250 (the unskilled day wage in Japan and China), 0288 (China's baskets), 0299 to 0302 (the basket today; what was observed and what reconstructed), 0290 to 0294 (how steady prices
      were), 0287 and 0289 (the coins of Japan and China);
    - #49: 0252 (the book's wages by post, one country house's list, board wages, some perquisites and liveries), 0253 (the income division,
      servants by income), 0254 (its few prices, the bread act, the grain examples, posting by the mile), 0267 and 0310 (London's players);
