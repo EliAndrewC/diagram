@@ -1,4 +1,5 @@
-// The decider over a fixture clone, the record tools stubbed by shell snippets (`tests/hooks/test-review-round-hooks.sh`, replayed through the shim, runs the real ones).
+// The decider over a fixture clone, the record tools stubbed by shell snippets; `tests/hooks/test-review-round-hooks.sh`,
+// replayed through the shim, runs the real ones.
 
 use std::path::{Path, PathBuf};
 
@@ -23,7 +24,7 @@ pub(super) fn world(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
     d.hold(held)
 }
 
-// The gate stub: `plan door active-task` answers `active`, every other call `stale` (feature 449 T141: the guard asks the gate itself).
+// The gate stub: `plan door active-task` answers `active`, every other call `stale`.
 pub(super) fn ctx(d: &Path, stale: &str, active: &str) -> Ctx {
     std::fs::create_dir_all(d.join("scripts/gates")).unwrap();
     l7r_base::testkit::write_executable(
@@ -64,7 +65,7 @@ fn dispatch(kind: &str, prompt: &str, transcript: &str, d: &Path, c: &Ctx) -> Op
     verdict(&input, "Agent", &d.to_string_lossy(), c).map(passed)
 }
 
-// `o` as a dispatch that passed every guard: its kept writes applied, as the protocol's merge applies them (477 T566).
+// `o` as a dispatch that passed every guard: its kept writes applied, as the protocol's merge applies them.
 pub(super) fn passed(o: Outcome) -> Outcome {
     for a in &o.answer {
         if let Answer::OnPass(w) = a {
@@ -446,8 +447,8 @@ fn past_the_spec_cap_the_arbiter_rules() {
         .contains("round 1 of feature"));
 }
 
-// 467 T15: a task's own section rounds count through its CLEAR; a CLEAR of a review naming another task's section too ends the
-// count of the reviews that name both, and the task's own rounds before it still count.
+// A task's own section rounds count through its CLEAR; a CLEAR of a review that names another task's section too ends the count
+// of the reviews that name both, and the task's own rounds before it still count.
 #[test]
 fn a_tasks_plan_rounds_count_through_its_own_clear() {
     let d = world("plan");
@@ -469,8 +470,8 @@ fn a_tasks_plan_rounds_count_through_its_own_clear() {
     assert_eq!(plan_rounds(&d.join("none"), "T14"), 0);
 }
 
-// 451 T462: T448's stub rode in other tasks' bundles, BLOCKED three times on their points; those are no rounds of its section, written
-// or not, and its first round once written counts from one. A real section's BLOCKED rounds beside it still count.
+// A stub rides in other tasks' bundles and is BLOCKED there on their points. Those are no rounds of its section, written or not,
+// and its first round once written counts from one. A real section's BLOCKED rounds beside it still count.
 #[test]
 fn a_blank_stub_s_rounds_count_nothing_and_its_written_section_counts_from_zero() {
     let d = world("plan-stub");
@@ -489,9 +490,8 @@ fn a_blank_stub_s_rounds_count_nothing_and_its_written_section_counts_from_zero(
     assert_eq!(plan_rounds(&dir, "T48"), 1);
 }
 
-// 451 T493: the count reads the block reviews' `blocks` and `verdict` alone - the 4.7 MB file was parsed whole into values, 40 ms of
-// a plan review's dispatch. What it skips is never made a value: a number past f64 there (which a whole parse refuses, counting 0)
-// leaves the count as it is.
+// The count reads only the block reviews' `blocks`, `verdict` and `declared`, since the file is megabytes long. What it skips is
+// never made a value: a number past f64 there, which a whole parse refuses, counting 0, leaves the count as it is.
 #[test]
 fn a_plan_round_count_reads_the_block_reviews_alone() {
     let d = world("plan-slim");
@@ -501,7 +501,7 @@ fn a_plan_round_count_reads_the_block_reviews_alone() {
     assert_eq!(plan_rounds(&dir, "T14"), 2);
 }
 
-// The count over the whole file parsed (before 451 T493 the only parse): the reference every shape below is held to.
+// The count over the whole file parsed: the reference that every shape below is held to.
 fn plan_rounds_whole(feature_dir: &std::path::Path, task: &str) -> u64 {
     let doc = std::fs::read_to_string(feature_dir.join("plan-review.json"))
         .ok()
@@ -509,8 +509,8 @@ fn plan_rounds_whole(feature_dir: &std::path::Path, task: &str) -> u64 {
     super::rounds_in(doc.as_ref(), task, None)
 }
 
-// 451 T493: every shape the file can take - a wrong type at each level, duplicate keys, a truncated or trailing file - counts as the
-// whole parse counted it.
+// Every shape the file can take - a wrong type at each level, duplicate keys, a truncated or trailing file - counts as the whole
+// parse counts it.
 #[test]
 fn a_plan_round_count_is_the_whole_parse_s_on_every_shape() {
     let d = world("plan-shapes");
@@ -548,7 +548,7 @@ fn a_plan_round_count_is_the_whole_parse_s_on_every_shape() {
     }
 }
 
-// A bundle's rounds (451 T141): its one heading's reviews, counted once, whichever member the mark names.
+// A bundle's rounds: the reviews of its one heading, counted once, whichever member is named.
 #[test]
 fn a_bundle_s_plan_rounds_are_counted_once_under_any_member() {
     let d = world("plan-bundle");
@@ -600,7 +600,7 @@ fn the_third_plan_round_goes_to_the_arbiter() {
     );
     ruled(&d, &["round:spec-fidelity|plan:301-x#T14@4:continue"]);
     assert_eq!(spec(plan, &d, &c).rule, "other-mode");
-    // feature 449 T141: a gate that fails, a null directory, an empty task or output that is not JSON holds nothing, as the snippet's did
+    // A gate that fails, a null directory, an empty task or output that is not JSON holds nothing.
     let dir_s = dir.display().to_string();
     for active in [
         format!("echo '[\"{dir_s}\", \"T14\"]'; exit 1"),
@@ -616,8 +616,8 @@ fn the_third_plan_round_goes_to_the_arbiter() {
     }
 }
 
-// 451 T240: a section dispatch's round is the section it names, whatever the active task names; a named feature not in the clone
-// falls back to the active task.
+// A section dispatch's round is that of the section it names, whatever the active task is; a named feature that is not in the
+// clone falls back to the active task.
 #[test]
 fn a_section_dispatch_counts_the_section_it_names() {
     let d = world("plansection");
@@ -639,7 +639,7 @@ fn a_section_dispatch_counts_the_section_it_names() {
     ));
     let elsewhere = named.replace("301-x", "999-gone");
     assert_eq!(spec(&elsewhere, &d, &c).rule, "other-mode");
-    // a block review names its feature and, in its bundle's directory, the tasks whose blocks it holds (T240's MODE 4)
+    // A block review names its feature and, in its bundle's directory, the tasks whose blocks it holds.
     let delta = |tasks: &str| {
         format!("MODE 4: PLAN REVIEW of 2 changed block(s) of feature 301-x's plan (feature 375 FR-043), on their bundle: read /tmp/l7r-check/plan-301-x-blocks-{tasks}-0123abcd/MANIFEST.md and the files beside it")
     };
@@ -648,8 +648,8 @@ fn a_section_dispatch_counts_the_section_it_names() {
     assert_eq!(spec(&delta("T03"), &d, &c).rule, "other-mode");
 }
 
-// 477 T342: a repair of a ticked task, its section `### T295 repair r437` in the open plan, counts its rounds from its own start - r437's
-// first round was held as "round 3" for T295's two settled rounds (2026-12-10) and the round arbiter's accept stood in for any review.
+// A repair of a ticked task, its section `### T295 repair r437` in the open plan, counts its rounds from its own start. Counted
+// with T295's two settled rounds, its first would be held as the third.
 #[test]
 fn a_repair_section_counts_its_rounds_from_its_own_start() {
     let d = world("planrepair");
@@ -668,7 +668,7 @@ fn a_repair_section_counts_its_rounds_from_its_own_start() {
     write(&settled);
     let delta = "MODE 4: PLAN REVIEW of 2 changed block(s) of feature 301-x's plan, on their bundle: read /tmp/l7r-check/plan-301-x-blocks-T295-0123abcd/MANIFEST.md";
     let c = plain(&d);
-    // the task's own section, no repair open: its two rounds hold the third, as before
+    // The task's own section, no repair open: its two rounds hold the third.
     let o = spec(delta, &d, &c);
     assert!(o.rule == "plan-round-cap" && refused(&o, "plan:301-x#T295@3"));
     std::fs::write(dir.join("plan.md"), format!("# Plan\n\n{rep}\n\nWhat the repair did.\n\n### T295 Approach (checklist part A)\n\n- a\n")).unwrap();
@@ -698,8 +698,8 @@ fn a_repair_section_counts_its_rounds_from_its_own_start() {
     assert_eq!(plan_rounds(&dir, "T295"), 0);
 }
 
-// 451 T497: a block review naming N tasks reads `plan-review.json` once, not once a task; every task is still counted (the last is
-// held), a missing file is read once and holds nothing, and a dispatch naming no task reads none.
+// A block review that names several tasks reads `plan-review.json` once, not once a task. Every task is still counted (the last
+// is held), a missing file is read once and holds nothing, and a dispatch that names no task reads none.
 #[test]
 fn a_block_review_reads_the_review_file_once_for_all_its_tasks() {
     let d = world("planonce");
@@ -866,9 +866,9 @@ fn inside_a_repository_the_clone_is_its_top_level() {
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
-// 451 T441, RED FIRST: a review's rounds are the feature's, so a first dispatch from a linked worktree of the clone (a pool tree,
-// its `.git` a file; the clone `git rev-parse --show-toplevel` names is the tree) keeps its snapshot and round in the clone's
-// common git dir, and `state` reads them from either tree; before, nothing could be written there.
+// A review's rounds are the feature's, so a first dispatch from a linked worktree of the clone keeps its snapshot and round in
+// the clone's common git directory, and `state` reads them from either tree. The clone that `git rev-parse --show-toplevel` names
+// there is the tree, whose `.git` is a file that nothing can be written under.
 #[test]
 fn a_round_taken_in_a_linked_worktree_is_the_clones() {
     let d = world("linked");
@@ -891,9 +891,9 @@ fn a_round_taken_in_a_linked_worktree_is_the_clones() {
     assert_eq!(cli(&args(&clone)).stdout, "round=1 snapshot=yes");
 }
 
-// 463 T022 (FR-008): in the develop branch layout a review's rounds are the main checkout's common directory's (`/diagram/.git`),
-// whichever `.worktrees/<role>` tree the dispatch comes from - the coordinator's or a builder's, each `.git` a FILE (a gitdir
-// pointer, relative as `git worktree add --relative-paths` writes it) - and `state` reads them from either tree or the checkout.
+// In the develop branch layout a review's rounds are those of the main checkout's common directory, whichever `.worktrees/<role>`
+// tree the dispatch comes from - the coordinator's or a builder's, each `.git` a FILE (a gitdir pointer, relative as
+// `git worktree add --relative-paths` writes it) - and `state` reads them from either tree or the checkout.
 #[test]
 fn in_the_develop_branch_layout_a_round_is_the_main_checkouts() {
     let d = world("layout");
@@ -938,15 +938,14 @@ fn in_the_develop_branch_layout_a_round_is_the_main_checkouts() {
         let (got, shown) = (cli(&args(at)).stdout, at.display().to_string());
         assert_eq!(got, "round=1 snapshot=yes", "{shown}");
     }
-    // a root with no `.git` of its own is not walked up from: its rounds are its own, as before
+    // A root with no `.git` of its own is not walked up from: its rounds are its own.
     let bare = d.join("specs");
     assert_eq!(cli(&args(&bare)).stdout, "round=0 snapshot=no");
 }
 
-// 467 T15 (462 T135, 451 T135): T87's section went five MODE 4 rounds on 2026-11-21 - CLEAR, BLOCKED, CLEAR, CLEAR, CLEAR after the
-// arbiter's accept of its stub (451's plan-review.json rows 120-163, the BLOCKED round as T240 now records it) - and no round was
-// held: each CLEAR restarted the count. A task section's own rounds count through a CLEAR, back to its stub or the arbiter's accept;
-// a block review naming other tasks' sections still counts back to the CLEAR alone.
+// A section reviewed CLEAR, BLOCKED, CLEAR, CLEAR after the arbiter's accept of its stub has its third round held, and its fifth;
+// were each CLEAR to restart the count, neither would be. A task section's own rounds count through a CLEAR, back to its stub or
+// the arbiter's accept; a block review that names other tasks' sections still counts back to the CLEAR alone.
 #[test]
 fn t87_s_five_rounds_count_through_their_clears() {
     let d = world("plan-t87");

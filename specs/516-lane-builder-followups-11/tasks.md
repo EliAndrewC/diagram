@@ -59,3 +59,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T58 [bugfix] [kind: local/tooling] the same BLOCKED section verdict recorded again on a later day counts as another plan round: `record_task` (rust/gate/crates/plan/src/plan/record.rs) knows a repeat by the whole entry, its day among it, and pushes a second `block_reviews` row, so a task can reach the round cap a round early; read in the code, not run (505 T30's reader)
       research: rendering
+- [ ] T59 [kind: local/tooling] two guard readings take a word for a decision, found by reading, not seen happen: (1) backed in rust/guard/session/src/guards/review_round_hooks/closed.rs takes a continue ruling whose what holds the word close anywhere (do not close yet) as directing a close, which resets the spec round cap; (2) excuses in rust/guard/builders/src/guards/pool_idle_hooks/lane.rs passes an owed dispatch or a stall on any LANE_WAIT_OK reason that contains GM, not only a stop the GM asked for
+      research: rendering

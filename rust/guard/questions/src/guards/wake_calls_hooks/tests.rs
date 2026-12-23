@@ -1,6 +1,5 @@
-// `wake-calls-hooks` (470 T60) on a fixture clone with a pool and a transcript: a wake's tool-calling turns counted from its last
-// wake, the notice past the bar on a turn's first call alone, the Stop's one log line, and everyone but the coordinator passing.
-// GUARD_EDIT_OK: feature 470 T60 - the new guard's tests
+// `wake-calls-hooks` on a fixture clone with a pool and a transcript: a wake's tool-calling turns counted from its last wake, the
+// notice past the bar on a turn's first call alone, the Stop's one log line, and everyone but the coordinator passing.
 
 use std::path::{Path, PathBuf};
 
@@ -154,7 +153,7 @@ fn the_notice_speaks_past_the_bar_on_a_turns_first_call_alone() {
     assert!(pre(&clone, &at_bar, "u4").is_empty());
     let past = transcript(&clone, "<task-notification>", 5);
     let got = pre(&clone, &past, "u5");
-    // one notice, read as its Debug form so no arm goes unreached
+    // One notice, read as its Debug form so that no arm goes unreached.
     let said = format!("{got:?}");
     let head = "[Notice(\"WAKE NOTICE: turn 5 since the 11:22Z task-notification woke you";
     assert!(said.starts_with(head), "{said}");
@@ -164,9 +163,8 @@ fn the_notice_speaks_past_the_bar_on_a_turns_first_call_alone() {
     assert!(pre(&clone, &past, "u5").is_empty());
 }
 
-// RED FIRST (468 T107; the GM 2026-12-03: "make each say a thing once until it changes"): the notice is said on the first turn
-// past the bar of a wake, and not on the wake's later turns; a new wake past the bar is said again.
-// GUARD_EDIT_OK: feature 468 T107 - the notice said once a wake
+// The notice is said on the first turn past the bar of a wake and not on the wake's later turns; a new wake past the bar is told
+// again.
 #[test]
 fn the_notice_is_said_once_a_wake() {
     let (_dir, clone) = world("once");
@@ -229,7 +227,7 @@ fn a_stop_logs_the_wakes_turns_and_calls_as_a_phase_line() {
     assert_eq!(l["sid"], "s1");
 }
 
-// GUARD_EDIT_OK: fix-up r159 - the live Stop re-prompt's isMeta record, a wake of its own (lane-111 review f162)
+// The Stop hook's re-prompt as the harness writes it, an `isMeta` record, is a wake of its own.
 #[test]
 fn a_stop_reprompts_meta_record_is_a_wake_of_its_own_logged_once() {
     let (_dir, clone) = world("meta");
@@ -317,8 +315,8 @@ fn a_subagent_a_clone_with_no_pool_and_no_transcript_pass() {
     assert!(pre(&bare, &path, "u6").is_empty());
 }
 
-// RED FIRST (468 T81): a session the lane's runner started (its environment marker, `l7r_lane::lane_wake::agent`) is no coordinator:
-// past the bar its call has no notice and its Stop logs no line, where the coordinator's are said and logged.
+// A session that the lane's runner started (its environment marker, `l7r_lane::lane_wake::agent`) is no coordinator: past the bar
+// its call has no notice and its Stop logs no line, where the coordinator's are said and logged.
 #[test]
 fn a_session_the_lane_s_runner_started_is_not_counted() {
     let (_dir, clone) = world("runner-agent");
@@ -329,7 +327,7 @@ fn a_session_the_lane_s_runner_started_is_not_counted() {
     let stop = json!({"transcript_path": path, "session_id": "s1", "cwd": clone});
     let stopped = ask(&clone, "Stop", &stop);
     l7r_base::env::unset(l7r_lane::lane_wake::agent::ENV);
-    // 500 T29: nor is a child session (`claude -p --agent builder`), which carries no runner's marker
+    // Nor is a child session (`claude -p --agent builder`), which carries no runner's marker.
     let builder = l7r_lane::lane_wake::agent::testkit::hook(true);
     let (child, child_stop) = (pre(&clone, &path, "u6"), ask(&clone, "Stop", &stop));
     drop(builder);
@@ -338,7 +336,8 @@ fn a_session_the_lane_s_runner_started_is_not_counted() {
     assert!(child.is_empty(), "{child:?}");
     assert!(child_stop.is_empty(), "{child_stop:?}");
     assert!(lines(&clone).is_empty());
-    // 502 T36: the main session, whose hooks carry the same variable, is judged as ever (in a clone where its wake is not yet told)
+    // The main session, whose hooks carry `CLAUDE_CODE_CHILD_SESSION` as a child's do though its own process does not, is judged
+    // as the coordinator - in a clone where its wake is not yet told.
     let (_other, clone) = world("main-session");
     let path = transcript(&clone, "<task-notification>", 6);
     let main = l7r_lane::lane_wake::agent::testkit::hook(false);
@@ -369,8 +368,7 @@ fn mid_turn(clone: &Path, after: &[Value]) -> String {
     path.to_string_lossy().into_owned()
 }
 
-// RED FIRST (477 T353; the GM 2026-12-10, 477 request.md: "I had to wait for several minutes for an acknowledgement to what I've said
-// to you"): a message the GM typed mid-turn is told on the next call, quoted, below the wake's bar too - once for that message.
+// A message that the GM typed mid-turn is told on the next call, quoted, below the wake's bar too, once for that message.
 #[test]
 fn a_gm_message_typed_mid_turn_is_told_once() {
     let (_dir, clone) = world("mid-turn");
@@ -386,9 +384,8 @@ acknowledge it in one line of text before your next tool call.";
     assert_eq!(pre(&clone, &later, "u2").len(), 1);
 }
 
-// The plan review of T353, round 1: a line of text after the message is no bar - a hook cannot tell an acknowledgement from a
-// progress line (the 13:25:34Z message's first line was one) - so it is told all the same; a task's notification says nothing,
-// and of two messages the newest is quoted.
+// A line of text after the message does not silence the notice, since a hook cannot tell an acknowledgement from a progress line.
+// A task's notification says nothing, and of two messages the newest is quoted.
 #[test]
 fn a_line_of_text_after_the_message_is_no_bar_and_a_tasks_notification_says_nothing() {
     let (_dir, clone) = world("mid-turn-text");
