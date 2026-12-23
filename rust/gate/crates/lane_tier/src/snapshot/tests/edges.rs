@@ -1,6 +1,6 @@
-// THE CORRECTNESS TIER'S EDGES (feature 464 T42, the night's coverage debt): the step's loop at rest after an ejection and its
-// `staging` gone, an attempt file that cannot be made, `develop` moved by another writer during a run and during a bisection, a
-// red the record places on several changes, a bisection ending on a change it cannot eject, and a revert that cannot be made.
+// The correctness tier's edges: the step's loop at rest after an ejection and its `staging` gone, an attempt file that cannot be
+// made, `develop` moved by another writer during a run and during a bisection, a red the record places on several changes, a
+// bisection ending on a change it cannot eject, a revert that cannot be made, and a filing put onto `develop` meanwhile.
 
 use std::cell::Cell;
 
@@ -181,8 +181,8 @@ fn a_revert_that_cannot_be_made_is_filed_and_develop_stays() {
     assert_eq!(w.tip(DEVELOP), before);
 }
 
-// 477 T586: a revert that stops on many paths names a few, how many more and the file holding them all - check-2820's line named
-// every one (after 477 T580's comment sweep, 876,457 bytes), and the repair brief carrying it could not start its builder.
+// A revert that stops on many paths names a few, how many more and the file holding them all: a line naming every one can grow so
+// long that the repair brief carrying it cannot start its builder.
 #[test]
 fn a_revert_that_stops_on_many_paths_is_said_in_a_line_of_bounded_length() {
     let w = World::new("check-edge-cannot-many");
@@ -208,8 +208,8 @@ fn a_revert_that_stops_on_many_paths_is_said_in_a_line_of_bounded_length() {
     assert!(line.len() < 2_000, "{}", line.len());
 }
 
-// A spec-only filing put onto `develop` at once (468 T192) as `make file-staged` puts it: a commit of a task line on `develop`'s
-// tip, `develop` moved to it and `staging` taking it by a merge - once, however often the hook runs.
+// A spec-only filing put onto `develop` at once, as `make file-staged` puts it: a commit of a task line on `develop`'s tip,
+// `develop` moved to it and `staging` taking it by a merge - once, however often the hook runs.
 fn filing(w: &World, done: &Cell<bool>) {
     if done.replace(true) {
         return;
@@ -237,7 +237,7 @@ fn filing(w: &World, done: &Cell<bool>) {
 
 #[test]
 fn a_spec_only_filing_put_onto_develop_during_a_run_or_a_bisection_is_taken_with_the_snapshot() {
-    // 468 T192: a green snapshot, a filing put onto develop while it ran - develop moves to both, staging holding it
+    // a green snapshot, a filing put onto develop while it ran - develop moves to both, staging holding it
     let w = World::new("check-edge-filed");
     let m = ByFile::new(&["bad.txt"]);
     let s = w.hand_in("a2.txt");
@@ -273,8 +273,9 @@ fn a_spec_only_filing_put_onto_develop_during_a_run_or_a_bisection_is_taken_with
 #[test]
 fn a_spec_only_filing_put_onto_develop_before_the_snapshot_is_taken_with_a_green_prefix_and_the_red_is_ejected(
 ) {
-    // 468 T195: the filing made between two hand-ins, so the chain is H1, staging's merge of the filing, H2 - and the first prefix,
-    // H1, lacks the filing develop stands at: develop takes H1 merged with it, and the red H2 is ejected
+    // the filing made between two hand-ins, so the chain is the first, staging's merge of the filing, the second - and the first
+    // prefix, the first hand-in alone, lacks the filing develop stands at: develop takes it merged with the filing, and the red
+    // second is ejected
     let w = World::new("check-edge-filed-before");
     let m = ByFile::new(&["bad.txt"]);
     let first = w.hand_in("a2.txt");
@@ -317,9 +318,9 @@ fn a_develop_deleted_during_a_run_or_a_bisection_is_the_step_s_error() {
     assert!(e.contains("update-ref refs/heads/develop"), "{e}");
 }
 
-// 477 T433: `staging`'s first-parent line run off `develop` - a clone's commit, then its merge of `staging` (the second parent),
-// fast-forwarded onto `staging` as 2026-12-12's filings did - so a green prefix lacks `develop`'s own code and `develop`, unmoved,
-// cannot be moved to it. The error says so, not "moved by another writer" (check-2432 to check-2436 named `develop`'s own tip).
+// `staging`'s first-parent line runs off `develop` - a clone's commit, then its merge of `staging` (the second parent),
+// fast-forwarded onto `staging` - so a green prefix lacks `develop`'s own code and `develop`, unmoved, cannot be moved to it. The
+// error says so, and not "moved by another writer", which would name `develop`'s own tip as the intruder.
 #[test]
 fn a_chain_whose_first_parent_line_lacks_develop_is_said_so_not_as_another_writer() {
     let w = World::new("check-edge-off-line");
@@ -345,8 +346,8 @@ fn a_chain_whose_first_parent_line_lacks_develop_is_said_so_not_as_another_write
     );
 }
 
-// 489 T99: a red no change is named for wakes the session as its bisection starts, not when it ends - check-3179's first prefix ran
-// 15 minutes with no line said.
+// A red no change is named for wakes the session as its bisection starts, not when it ends: a single prefix can run for many
+// minutes.
 #[test]
 fn a_red_naming_no_change_is_owed_at_once_before_its_bisection_runs() {
     let w = World::new("check-edge-unnamed");
@@ -365,7 +366,7 @@ fn a_red_naming_no_change_is_owed_at_once_before_its_bisection_runs() {
     }
 }
 
-// 489 T99: a green the filings cannot be merged with is kept - the conflict said once, nothing run again while `develop` stands, and
+// A green the filings cannot be merged with is kept - the conflict said once, nothing run again while `develop` stands, and
 // `develop` moved by the kept run once the conflict is gone.
 #[test]
 fn a_green_snapshot_that_cannot_merge_with_a_filing_is_kept_said_and_promoted_later() {
@@ -416,7 +417,7 @@ fn a_green_snapshot_that_cannot_merge_with_a_filing_is_kept_said_and_promoted_la
     git(&w.root, &["merge-base", "--is-ancestor", &green, DEVELOP]);
 }
 
-// 489 T99: a green prefix that does not merge with a filing is written down and the bisection goes on to the red change.
+// A green prefix that does not merge with a filing is written down and the bisection goes on to the red change.
 #[test]
 fn a_green_prefix_that_cannot_merge_with_a_filing_leaves_develop_and_the_bisection_goes_on() {
     const NOTE: &str = "specs/451-x/note.md";

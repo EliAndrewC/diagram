@@ -1,5 +1,5 @@
-// The red suites a prefix names (499 T04): only `hooks-changed` takes them, only a suite's unit is one, and the hook targets are told
-// apart from the rest.
+// The red suites a prefix names: only `hooks-changed` takes them, only a suite's unit is one, and the hook targets are told apart
+// from the rest.
 
 use super::{is_suite, runs_hooks, suites, target};
 

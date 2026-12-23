@@ -1,6 +1,6 @@
 // The fast track's merge-tree (the promotion's merge under `staging`, a filing's lay onto `develop`) on a plan section one side
-// archived and the other edited (477 T501): archived, the edit carried into its part in the tree written - a reopened task's
-// second copy beside the older one both sides hold read as archived too.
+// archived and the other edited: it is archived, and the edit carried into its part in the tree written. A reopened task's second copy,
+// beside the older one both sides hold, is read as archived too.
 
 use super::super::super::branches::DEVELOP;
 use super::{git, on, tiers};

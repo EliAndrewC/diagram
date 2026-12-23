@@ -1,6 +1,6 @@
-// 477 T481, RED FIRST: a snapshot of `staging` whose lane eject (`eject: revert <feature> <tasks> (<sha>) ...`) reverts a hand-in
-// `develop` already holds - lane-446's ejects of 477 T461, T440 and T464, ticked onto develop by check-2518 - is held red with one
-// owed line naming the task and its files, `develop` unmoved and nothing ejected; the files put back on `staging` move it.
+// A snapshot of `staging` whose lane eject (`eject: revert <feature> <tasks> (<sha>) ...`) reverts a hand-in `develop` already
+// holds is held red with one owed line naming the task and its files, `develop` unmoved and nothing ejected: promoted, it would
+// take finished work off `develop`. The files put back on `staging` move it.
 
 use super::*;
 
@@ -55,7 +55,7 @@ fn a_snapshot_whose_eject_reverts_a_hand_in_develop_holds_is_held_red_and_owed_o
     );
     assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
     assert_eq!(w.tip(DEVELOP), handed);
-    // lane-446's eject: the hand-in's code reverted on staging, its record (specs/) kept
+    // the lane's eject: the hand-in's code reverted on staging, its record (specs/) kept
     let short = &handed[..10];
     let msg = format!(
         "eject: revert 477-lane-builder-followups T440 ({short}) of snapshot b32fbd18b4 - refusal"
@@ -98,15 +98,15 @@ fn a_snapshot_whose_eject_reverts_a_hand_in_develop_holds_is_held_red_and_owed_o
         .unwrap()
         .to_owned();
     assert!(said.contains("(rust/old.rs)"), "{said}");
-    // every file put back as develop has it (r495's form): develop moves
+    // every file put back as develop has it: develop moves
     let mended = w.on_staging(&[("rust/old.rs", Some("a\n"))], "477 T481");
     assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
     assert_eq!(w.tip(DEVELOP), mended);
 }
 
-// An eject of a hand-in `develop` never took (the usual eject, of a red snapshot's own change) holds nothing; a reverted file a
-// later commit edits again is held while a line the hand-in added is missing (the plan review of 477 T481), and moves once the
-// hand-in's lines stand again beside the edit.
+// An eject of a hand-in `develop` never took (the usual eject, of a red snapshot's own change) holds nothing. A reverted file a
+// later commit edits again is held while a line the hand-in added is missing, and moves once the hand-in's lines stand again beside
+// the edit.
 #[test]
 fn an_eject_of_a_hand_in_develop_lacks_moves_and_an_edit_after_a_revert_is_held() {
     let w = World::new("check-reverts-not");
@@ -144,7 +144,7 @@ fn an_eject_of_a_hand_in_develop_lacks_moves_and_an_edit_after_a_revert_is_held(
 }
 
 // A hand-in that only removed lines, its eject putting them back and a later commit editing the file: held while the removed run
-// stands again with its neighbors (the plan review of 477 T481, round 2), moved once it is gone.
+// stands again with its neighbors, moved once it is gone.
 #[test]
 fn a_removal_put_back_by_an_eject_and_edited_since_is_held() {
     let w = World::new("check-reverts-removed");
@@ -170,10 +170,9 @@ fn a_removal_put_back_by_an_eject_and_edited_since_is_held() {
     assert_eq!(w.tip(DEVELOP), mended);
 }
 
-// 477 T551, RED FIRST: an eject a later repair of the same task in the same snapshot cancels - lane-484's eject of 486 T12
-// (afc8c82b28) and r526's re-apply (b9a5d2b6e2), which mended the hand-in's code (a line it added changed) - does not refuse;
-// the net change against `develop` of the eject's files is written to the attempt as information. A repair a later eject reverts
-// cancels nothing.
+// An eject that a later repair of the same task in the same snapshot cancels does not refuse, though the repair mended the
+// hand-in's code and so a line it added has changed; the net change against `develop` of the eject's files is written to the
+// attempt as information. A repair a later eject reverts cancels nothing.
 #[test]
 fn an_eject_a_later_repair_of_its_task_cancels_does_not_refuse() {
     let w = World::new("check-reverts-repaired");
@@ -226,9 +225,9 @@ fn an_eject_a_later_repair_of_its_task_cancels_does_not_refuse() {
     );
 }
 
-// 477 T637, RED FIRST: the same reverts-develop state - the same ejects still reverting the same files, `develop` where it stood,
-// their repair's lines unchanged - owes its line once, a later snapshot of it held red quietly; said again an hour on, or at once
-// when its repair is filed, briefed or handed in (477 T620's eject woke the session at check-2941 to check-2949, r576 waiting).
+// The same reverts-develop state - the same ejects still reverting the same files, `develop` where it stood, their repair's lines
+// unchanged - owes its line once, and a later snapshot of it is held red quietly, so the session is not woken at every snapshot
+// while the repair is waited for. It is said again an hour on, or at once when its repair is filed, briefed or handed in.
 #[test]
 fn the_same_reverts_state_is_owed_once_then_hourly_or_when_its_repair_moves() {
     let w = World::new("check-reverts-quiet");

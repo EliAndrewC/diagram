@@ -1,9 +1,8 @@
-// THE RED SUITES RUN BY NAME (499 T04): a prefix of a red snapshot runs each hook suite the snapshot was red in, whether or not its hook
-// changed there. `hooks-changed` (`HOOKS_OWN=develop`) runs only the suites whose hook's own sources changed since `develop`, so a
-// suite turned red by a file outside its hook - check-3378 (5931903489, 2026-12-20), red in `sync-with-main.sh`'s suite over a stale
-// list 495 T77's close-out (c28b1759c6) wrote - ran only from the change that edited the script, 496 T20 (b09d4238ca), which the
-// record charged and ejected as r667. Named (`HOOKS_NAMED`, the Makefile's `hooks-test`), the prefix before that change is red too,
-// and the change is not ejected (`super::bisect::stands_before`).
+// The red suites run by name: a prefix of a red snapshot runs each hook suite the snapshot was red in, whether or not its hook
+// changed there. `hooks-changed` (`HOOKS_OWN=develop`) alone runs only the suites whose hook's own sources changed since
+// `develop`. A suite turned red by a file outside its hook would then run only from the change that edited the hook, and that
+// change would be charged with it. With the suites named (`HOOKS_NAMED`, the Makefile's `hooks-test`), the prefix before that
+// change is red too, and the change is not ejected (`super::bisect::stands_before`).
 
 // A red unit of a hook suite (`l7r_gate_lane_base::attribute`'s `hooks <guard file>`).
 const SUITE: &str = "hooks ";

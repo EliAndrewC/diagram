@@ -1,5 +1,5 @@
-// The alone batch's actors on a bare directory (491 T05, plan D1, D4): every git call fails there, and what is then written is the
-// case; its log, its review and its gate's reading are written by hand.
+// What a batch formed alone does and writes, on a bare directory: every git call fails there, and what is then written is the case.
+// Its log, its review and its gate's reading are written by hand.
 
 use std::path::PathBuf;
 
@@ -50,7 +50,7 @@ fn ran(code: i32, output: &str) -> Ran {
     }
 }
 
-// The batch's end on a red `why`: ONE integrate repair of that why, nothing landed, the tip held.
+// The batch's end on a red `why`: one integrate repair of that why, nothing landed, the tip held.
 fn ended_on(common: &Path, why: &str) -> Value {
     let entries = crate::repairs::read(common);
     assert_eq!(entries.len(), 1, "{entries:?}");
@@ -90,12 +90,12 @@ fn a_review_owed_before_is_waited_for_and_a_red_one_files_its_findings_with_no_g
     let l = lane(&common);
     formed(&l);
     let s = snap(dir.path());
-    // asked: its bundle wants the commits read, which no git answers here
+    // not asked for before: it is asked for, and making its bundle fails because no git answers here for the commits
     let err = asked(&l, &s, &mut 0, true).unwrap_err();
     assert!(err.contains("c1 is no commit here"), "{err}");
     let fields = json!({"batch": "lane-1", "line": "owed", crate::lines::FIELD: "bundle.md"});
     l.append("owed", &fields).unwrap();
-    // asked before: waited for, no second line
+    // asked for before: waited for, with no second line
     assert_eq!(asked(&l, &s, &mut 0, true), Ok(true));
     assert_eq!(of(&common, "owed").len(), 1);
     let at = tier_review::path(&common);
@@ -109,12 +109,12 @@ fn a_review_owed_before_is_waited_for_and_a_red_one_files_its_findings_with_no_g
     let entries = crate::repairs::read(&common);
     assert_eq!(entries[0]["why"], "review");
     assert_eq!(entries[0]["units"], json!(["review f1 scope"]));
-    // read where its findings are: the tier review's log (465 T03)
+    // the units are read where the review's findings are, in the tier review's log
     assert_eq!(entries[0]["attempt"], json!(at.to_string_lossy()));
     assert!(of(&common, "run").is_empty());
 }
 
-// `make done` having exited 2 (491 T05: its exit given, no make run): the gate's red, its ONE run line.
+// The gate's red, `make done` having exited 2 (the exit is given and no make is run), and its one `run` line.
 #[test]
 fn a_red_gate_writes_its_run_line_and_files_one_integrate_repair_the_tip_held_under_the_bound() {
     let (dir, common) = home("lane-alone-red", "builder");
@@ -165,8 +165,8 @@ fn a_gate_killed_or_refused_by_the_disk_floor_stops_the_runner_with_the_batch_op
     }
 }
 
-// 494 T61: space given by a dropped tree, or the lock's holder ended, gates the candidate again; the trees dropped are
-// `run::tests::snapshot::red::disk_floor`'s.
+// Space given by a dropped tree, or the lock's holder ended, has the candidate gated again. That trees are dropped is tested in
+// `run::tests::snapshot::review::disk_floor`.
 #[test]
 fn a_gate_refused_and_answered_is_run_again_and_one_not_answered_stops() {
     assert_eq!(answered(Ok(Attempt::Waited)), Ok(false));

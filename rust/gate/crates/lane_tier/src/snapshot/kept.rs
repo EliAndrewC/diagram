@@ -1,13 +1,14 @@
-// A GREEN KEPT WHERE IT CANNOT BE PROMOTED (489 T99): `develop` took spec-only filings while a snapshot ran, and its green does not
-// merge with them (`fast_track::Unmoved::Conflict`). The tier ended there on an error naming `another writer`, its runner restarted
-// and the whole snapshot run again; now the runner goes on, the green is written down and what conflicts is said:
+// A green snapshot is kept where it cannot be promoted: `develop` took spec-only filings while it ran, and it does not merge with
+// them (`fast_track::Unmoved::Conflict`). The runner goes on, and the checks need not be run a second time:
 //
-// - one `kept` line (the snapshot, the `develop` it ran over, where `develop` `stands`, its run's minutes and reported checks) and
-//   one `owed` line naming the conflict, said again only where `develop` has moved to another tip that conflicts too;
-// - while `develop` stands there the snapshot is not run again; once it moves, the promotion is tried again on the same run;
-// - `staging` moving past the snapshot starts the next one as before, which holds the filings and so needs no merge.
+// - One `kept` line is written (the snapshot, the `develop` it ran over, where `develop` `stands`, its run's minutes and reported
+//   checks) and one `owed` line naming the conflict. Both are written again only where `develop` has moved to another tip that
+//   conflicts too.
+// - While `develop` stands there the snapshot is not run again. Once it moves, the promotion is tried again on the same run.
+// - Where `staging` moves past the snapshot, the next one starts as usual. It holds the filings, and so needs no merge.
 //
-// A snapshot held for its tier review (`review.rs`) ends its hold as it is kept, the retry's `moved` line naming the review.
+// A snapshot held for its tier review (`review.rs`) ends its hold as it is kept, and the `moved` line of the retry names the
+// review.
 
 use serde_json::{json, Value};
 

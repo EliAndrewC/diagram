@@ -1,20 +1,21 @@
-// A FILING THAT ONLY ADDS, LAID AS AN ADDITION (497 T45; the GM 2026-12-19, "new tasks straight onto develop"): where a filing's lay
-// onto `develop` conflicts, what it adds - an open task, its plan sections, its queue lines, its words at the end of request.md -
-// is put into `develop`'s own copy of each file, a task and its sections after the last of a lower number. WHY: 497's T31, T36,
-// T37, T38 and T42 stopped on a plan section `staging` had archived and `develop` held open, T42's queue line on a queue.txt
-// `develop` lacked and f33b47c070 on request.md ("no rule merges it"), and each waited for a promotion red for over an hour.
+// A filing that only adds, laid as an addition. Where a filing's change conflicts on its way onto `develop`, what it adds - an open
+// task, its plan sections, its queue lines, its words at the end of request.md - is put into `develop`'s own copy of each file, a task
+// and its sections after the last of a lower number. Without this, a new task would wait for the next promotion whenever `staging` had
+// archived a plan section that `develop` still holds open, or `develop` lacked the queue.txt, and a red `staging` can hold that
+// promotion up for hours.
 //
-// ONLY AN ADDITION IS LAID SO ([`laid`]): each feature's tasks and plan are read whole at both ends, parts and archive as one, so a
-// box or section a roll-over moved is no change - and stays where `develop` has it till the promotion. A task line, section, queue
-// line or word that stands and is changed or taken away, any other file of a standing feature, or a removed line of a file outside
-// `specs/`, and the filing waits as before.
+// Only an addition is laid so ([`laid`]). Each feature's tasks and plan are read whole at both ends, parts and archive as one, so a box
+// or section that a roll-over moved is no change, and it stays where `develop` has it till the promotion. The filing waits where it
+// changes or takes away a task line, section, queue line or word that stands, touches any other file of a standing feature, or removes
+// a line of a file outside `specs/`.
 //
-// THE PROMOTION AFTER IT ([`both`]): `develop` then holds a box, a queue line or words the snapshot lacks, beside the snapshot's own,
-// so `spec_files.rs` merges those files by putting what one side only added into the other's. A tasks.md goes so before its union:
-// the union laid a box filed after one the snapshot ticked in place between that box and its own `research:` line.
+// The promotion after it ([`both`]) then meets a `develop` that holds a box, a queue line or words the snapshot lacks, beside the
+// snapshot's own. `spec_files.rs` merges those files by putting what one side only added into the other's. For a tasks.md this comes
+// before the merge that keeps both sides' lines, which can lay a new box between a box the snapshot ticked in place and that box's own
+// `research:` line.
 //
-// A STOPGAP: 498 T16 takes this file out, with its two calls (`fast_track.rs`'s `filed`, `spec_files.rs`'s `ruled`) and its tests,
-// once every task is a file of its own.
+// This is a stopgap: once every task is a file of its own nothing here is needed, and the file goes with its two calls
+// (`fast_track.rs`'s `filed`, `spec_files.rs`'s `ruled`) and its tests.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -33,7 +34,7 @@ pub(super) fn ends(path: &str) -> bool {
     path.starts_with("specs/") && (path.ends_with("/queue.txt") || path.ends_with("/request.md"))
 }
 
-// The tree of `develop`'s tip `d` with what `tip`..`to` adds laid into it (the module's doc), or why it is no addition.
+// The tree of `develop`'s tip `d` with what `tip`..`to` adds laid into it (the file's opening comment), or why it is no addition.
 pub(super) fn laid(tree: &Path, tip: &str, d: &str, to: &str) -> Result<String, String> {
     let changed = |path: &str| format!("{path} (what stands there is changed)");
     let stat = must(tree, &["diff", "--no-renames", "--numstat", tip, to])?;
@@ -225,7 +226,7 @@ fn feature(
     [tip, d, to]: [&str; 3],
     dir: &str,
 ) -> Result<Vec<(String, String, String)>, String> {
-    // the feature's name read from its directory, either layout (498 T03)
+    // the feature's name read from its directory, in either layout of `specs/`
     let name = l7r_gate_core::spec_dir::feature_of(dir).map_or("", |(n, _)| n);
     let first = |unit: &str| unit.lines().next().unwrap_or_default().to_owned();
     let tasks = |at: &str| once::units(&all_text_at(tree, at, name));

@@ -1,4 +1,4 @@
-// A change still owing a claims check, held before the gate (497 T59).
+// A change still owing a claims check, held before the gate.
 
 use std::cell::{Cell, RefCell};
 
@@ -67,8 +67,8 @@ fn hold(todo: &[&HandIn], due: &[Owed], flight: &[&str]) -> (Vec<(usize, String)
     (got, asked.into_inner())
 }
 
-// lane-621's world: 496 T12's two owed claims hold it out before the gate, its row naming them and the task; the change beside it
-// with no claim of its own is not held; the owed reading is asked once, of every change's files, each once.
+// Two owed claims hold their change out before the gate, its row naming them and the task. The change beside it with no claim of
+// its own is not held. The owed reading is asked once, of every change's files, each once.
 #[test]
 fn a_change_whose_claims_are_owed_is_held_before_the_gate() {
     let t12 = change("496", &["T12"]);

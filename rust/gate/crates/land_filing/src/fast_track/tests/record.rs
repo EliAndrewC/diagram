@@ -1,6 +1,5 @@
-// RED FIRST, 490 T68's repair r631: 490 T03's close-out record (2483deb8a3, 2026-12-18) was filed beside `docs/process/claims-index.json`,
-// so it waited on `staging`; its tick, filed alone 20 s later, was laid onto `develop` (c53ab87b65), and lane-598's plan gate refused
-// the snapshot: a ticked task whose close-out stood unrecorded there.
+// A close-out's record is filed beside a file that is not spec-only, so it waits on `staging`; its tick is filed alone. Would catch the
+// tick laid onto `develop`, where the plan gate refuses a ticked task whose close-out stands unrecorded.
 
 use l7r_gate_core::ci::fixtures::git;
 
@@ -63,9 +62,9 @@ fn a_tick_filed_with_its_record_or_with_none_to_wait_for_goes_onto_develop_at_on
     }
 }
 
-// RED FIRST, 489 T95: 490 T59's withdrawal (caa603aa2c, 2026-12-18), a hand-in onto `staging`, ticked its box and took out its
-// unfilled stub; the next filing's rollover archived the box, so its lay (01641c0f9d) carried the tick onto `develop` and not the
-// stub's removal, which the filing's base held already, and lane-593's plan gate refused the batch.
+// A hand-in onto `staging` ticks a task's box and takes out its unfilled stub, and the next filing's rollover archives the box. Would
+// catch that filing's lay carrying the tick onto `develop` without the stub's removal, which the filing's base held already: the plan
+// gate then refuses the ticked task for its stub.
 #[test]
 fn a_tick_a_filing_s_rollover_carries_waits_while_develop_s_plan_section_is_not_staging_s() {
     let (_d, root) = tiers("fast-track-section-waits");

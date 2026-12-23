@@ -1,8 +1,7 @@
-// 464 T150, RED FIRST: a lint red the base already carries charges no change. 464 T153 made lint-changed's own red REPORTED
-// (`reported.rs`), but a snapshot red on a TEST still placed every red Phase line of the attempt, its lint lines among them, and
-// bisected with lint-changed red on every prefix: r65 (464 T104, check-235, 2026-11-30 05:12Z) was ejected on rust/guard's lint
-// debt. Here change A touches `crate_a`, whose lint is red on the base already; change B breaks `crate_b`'s test. Only B is ejected,
-// both where the record places the reds and where the tier bisects.
+// A lint red the base already carries charges no change. `lint-changed`'s own red is only reported (`reported.rs`), but a
+// snapshot red on a test has lint lines in its attempt too, and a bisection finds `lint-changed` red on every prefix. Here change
+// A touches `crate_a`, whose lint is red on the base already, and change B breaks `crate_b`'s test. Only B is ejected, both where
+// the record places the reds and where the tier bisects.
 
 use super::*;
 
