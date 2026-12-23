@@ -71,3 +71,68 @@ Goes on from `qb-handoff.md` (sessions S2 and S2b).
 ### IMPLEMENTATION-CHECK LINES:
 
 - 0488: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'debtor|creditor' l7r pool
+
+## Session S2d
+
+- SECTION=0500/default-japan-cancel (moved whole from 0480)
+- SECTION=0500/cancel-japan-brokers (new)
+- SECTION=0500/cancel-japan-answer (new)
+- SECTION=0500/default-japan-tokusei (moved whole from 0480)
+- SECTION=0480/default-japan-lords (the pointing sentence)
+- 0500 is `0500-when-did-japans-rulers-cancel-debts.html`. The moved words are unchanged. 0480's opening keeps its sentences on 1789 and the 1400s with their notes. No link of 0479, 0481 or 0482 pointed to a moved section. 0480 is now about 5,000 bytes under its cap.
+- The brief calls pids 2548653 and 2548654 the brokers' own papers. They are a town magistrate's office file (letters between magistrates, drafts, with petitions copied in): the entry says so, as this project's reading.
+
+### Verdicts added (all in 0500)
+
+- A cancellation of the rice brokers' loans in 1843, which the issue asks after: NOT ATTESTED. The order of Tenpo 14, 12th month 15th (3 February 1844), took the interest off all of them, new and old, and put the principal on yearly installments: ATTESTED, two copies (2548654, frames 99-101 and 133-135).
+- Its terms, for each 100 bales of stipend: 5 ryo a year where the current debt is 100 ryo or more, 5 percent of the principal under that, 1 ryo 2 bu besides for debts already on installments: ATTESTED.
+- 1842: a cancellation weighed and refused; government loans at 7 percent for 25 years instead, then cancelled: ATTESTED as orders. Those loans were stopped by the order of 1844.
+- The brokers' answers: offers of 1842 and 1843 ATTESTED (a draft; a magistrates' paper); shops shut, ten purveyors set up as brokers and leaving by January 1845 ATTESTED; relief loans, and the government's own loans to them made interest-free ATTESTED; a request to raise interest from 10 to 12 percent, 1847, refused ATTESTED.
+- Sums: over 80,000 ryo and 13,000 ryo of public money (1843), 108,200 ryo paid in, spring of 1840: ATTESTED. What samurai owed the brokers in 1844: SILENT in these volumes (514b-2; Koda).
+
+### Grid, what changed
+
+- Japan, 1800-1868: Edo, the shogunate's retainers and the rice brokers, 1842 to 1847. No other town, no domain beyond Mito and Satsuma.
+
+### Canon
+
+- `none` in the issue for this part, and no contradiction seen.
+
+### Searches
+
+- Archive searches owed, none run (the hold): KEY=514b-1 and KEY=514b-2, as before; 514b-2 now covers 0500 too. Its SILENT is PROVISIONAL on it.
+- New keys (one): fudasashi-machi-bugyosho-ndl.
+
+### Scans
+
+- Page image as in `s2d-write.md`: `https://dl.ndl.go.jp/api/iiif/<pid>/R<frame, 7 digits>/full/2400,/0/default.jpg`. Cited: 2548654, frames 9, 11, 19, 87 (with 86), 101, 108, 109, 110, 119, 130, 134 (with 133), 137, 139, 140; 2548653, frames 18, 36, 66 (with 57 and 59). Each cited frame is archived, its hash in `research/archive/`.
+- `make quote-verbatim` cannot read any of them (cursive, no text on the page): read each on its image.
+
+### Checks
+
+- Run and recorded: source-reader on the 16 new notes, on the page images, two bundles (14 READ, 2 contradicted in the prose: the brokers' offer of 1842 covered only old installment loans; the relief money was borrowed). All 18 EDIT blocks went in with one `make apply-edits`.
+- After it, by hand: note -11 was split, its words of frame 110 now note -17 (read there by the source-reader), and the year 1840 was read on frame 57.
+- Clean: `make record CHECK=1`, `make record`, `make glossary`, `make question-sizes`, `make money-candidates CHECK=1`.
+- Owed: quote-check on the new notes of 0500, translation-check, record-format on 0500 and 0480, intro-check on 0500 (new, no intro), source-applicability on the new write-up. `make record-owed` was not run: it opens the check round.
+
+### Leads not followed
+
+- Koda 1928 had not landed here, so neither it nor its 20,000 ryo, nor the 120,000 ryo of the Ishinshi (frame 204), is in 0500. What brokers lost in 1789 (1,187,808 ryo) and their stop on lending are to be added when it lands.
+- 2548653, frame 79 (old debts at 3 ryo a year per 100 bales) and frames 90 and 109 (Kofu's brokers, on the terms of 1789, eased in 1842): machine text only.
+- 2548654, frames 129 and 137: rates of 9, 6 and 5 bu of silver a month on one ryo (before 1789, from 1789, from 1842), which queue A's rice broker question may want.
+
+### FOR THE MERGE:
+
+- S2's two (Koda 1928, Huang 2014) stand.
+
+### WAITS ON:
+
+- As S2: 0404 and 0430; and Koda 1928 (`pages10`) for 0500.
+
+### FOR A CORRECTION TASK:
+
+- none new.
+
+### IMPLEMENTATION-CHECK LINES:
+
+- 0500: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'bankrupt|cancel.*debt|default on' l7r pool
