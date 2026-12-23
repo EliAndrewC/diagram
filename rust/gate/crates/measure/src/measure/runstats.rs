@@ -1,13 +1,19 @@
-// When a gate's failures happened and what the machine was doing around it, for the run log (feature 449 T76, from `runstats.py`).
+// When a gate's failures happened and what the machine was doing around it, for the run log.
 //
-// WHY (GM 2026-10-03): whether streaming a gate's failures as they occur would let a session start fixing early depends on how long a failed
-// gate runs after its first failure, which nothing recorded. The host figures come with them so an outlier can be told from a real slowdown.
-// Every figure is one read of a small `/proc` or `/sys` file, and a figure the host does not expose is left out, never guessed.
+// How long a failed gate runs on after its first failure says whether showing failures as they occur would let a session start
+// fixing early. The host's figures come with it so that an outlier can be told from a real slowdown. Every figure is one read of a
+// small `/proc` or `/sys` file, and one the host does not expose is left out, never guessed.
 //
-// THE FIELDS, on a `make done` that ran (none on a reuse of an earlier green): `first_failure_s` and `last_failure_s`, seconds after
-// the gate's start - a failed test marks its own moment, any other failed phase the moment it ended; `failed_tests`, how many; and
-// under `host`, `load`, `mem_avail_mb` and `cpu_temp_c` each as `[start, end]`, `stall_s` the seconds some task waited for the `cpu`,
-// the disk (`io`; `io_full`, every task) or `memory`, and `throttle_ms` the thermal throttling (`core` summed over CPUs, `package`).
+// The fields, on a `make done` that ran (none on a reuse of an earlier green):
+//
+// - `first_failure_s` and `last_failure_s`, seconds after the gate's start: a failed test marks its own moment, any other failed
+//   phase the moment it ended;
+// - `failed_tests`, how many, and `failed_names`, the first of them, where single tests or uncovered lines left marks;
+// - `phases`, each phase's seconds;
+// - `plan_mode`, `plan_reason`, `selected` and `collected`, from the selection result ([`RESULT`]) where this run wrote one;
+// - under `host`: `load`, `mem_avail_mb` and `cpu_temp_c`, each as `[start, end]`; `stall_s`, the seconds some task waited for
+//   the `cpu`, the disk (`io`; `io_full`, every task) or `memory`; and `throttle_ms`, the thermal throttling (`core` summed over
+//   CPUs, `package`).
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -34,7 +40,7 @@ const USAGE: &str = "    runstats start <dir>          snapshot the host at the 
 struct Host {
     proc: PathBuf,
     sys: PathBuf,
-    // The environment the Phase line is filed by (451 T153): the process's, a test's own.
+    // The environment the Phase line is filed by: the process's, or a test's own.
     env: fn(&str) -> Option<String>,
 }
 
@@ -449,12 +455,11 @@ fn run(args: &[String], h: &Host) -> crate::Reply {
     reply(String::new(), String::new(), 0)
 }
 
-// THE GATE'S PHASES AS PHASE LINES (feature 451 T153; the GM 2026-11-22: "we want everything measured so we know where our time goes"):
-// `make done` already timed each phase here - static, format, seeds, the reference, hooks-test, counters-inert and the preflight - into
-// the run log alone, so its seeds and counters were invisible to `make where-time`. Given the tree (`<root>`, the recipe's `$(CURDIR)`),
-// each also writes its `Phase` line (`src: gate`, `step` the phase), in process: no process beside the one the recipe already starts.
-// Its span is `seconds` back from now, the recipe's whole seconds (`date +%s`); its code 1 where this run marked the phase failed.
-// It feeds the task time breakdown (`make task-time`, 451 T243).
+// A phase of the gate as a `Phase` line of the event log (`src: gate`, `step` the phase). The run log has its time already, but
+// `make where-time` and `make task-time` read the event logs, and would not see it.
+//
+// It is written where the recipe gives the tree (`root`), in this process, so it costs no process beside the one the recipe starts.
+// The span is `seconds` back from now, in the recipe's whole seconds; the code is 1 where this run marked the phase failed.
 fn phase_line(dir: &Path, root: &Path, name: &str, seconds: f64, h: &Host) {
     let now = SystemTime::now();
     let began = now

@@ -1,9 +1,8 @@
-// What the push's checks cost, each timed as the push runs it (feature 383, SC-001; feature 449 T77, from `push_check_times.py`).
+// What the push's checks cost: first all of them in one process, as the push runs them, then each row of the push's own table
+// (`push::CHECKS`) in a process of its own, so a row added there is timed here too.
 //
-// Feature 383 was asked for on a measurement taken by hand (2026-10-13: the push's checks about 24 s, each timed alone in a clone); its success
-// criterion is the same measurement repeated. The rows are the Rust push's own table (`push::CHECKS`), so a row the push adds is timed; the
-// Python's table was its own list of the commands of a shell line since gone (`ask:449-T77-scope`, an FR-002 ruled case). Each command runs N
-// times (the first warms what a cache keeps, the last is the one reported) and nothing here refuses: a check's exit is printed beside its time.
+// Each command runs N times: the first run warms what a cache keeps, and the last is the one reported. Nothing here refuses: a
+// check's exit is printed beside its time.
 
 use std::fmt::Write as _;
 use std::path::Path;

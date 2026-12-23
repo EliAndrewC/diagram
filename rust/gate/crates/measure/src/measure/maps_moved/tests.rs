@@ -1,8 +1,7 @@
-// "Did my change move this map's drawing, against HEAD?" (feature 429, its ground moved by 449 T230): a tree's drawing - the generation
-// cache's entry and the artifacts in the map's folder - set beside the mirror's, which `render-sync` drew at the mirror's HEAD, wherever
-// HEAD's inputs for the map are the mirror's. Each fixture is the develop branch layout (476 T40): the mirror is the main checkout,
-// the registry naming the coordinator's tree, and the tree compared a builder's worktree under its `.worktrees/`; the real cache's
-// `is_current` asked of each through a stand-in launcher that names one stand-in engine binary.
+// A tree's drawing - the generation cache's entry and the artifacts in the map's folder - set beside the mirror's, which
+// `render-sync` drew at the mirror's HEAD, wherever HEAD's inputs for the map are the mirror's. In each fixture the mirror is the
+// main checkout and the tree compared is a builder's worktree under its `.worktrees/`. The real cache's `is_current` is asked of
+// each, through a stand-in launcher that names one stand-in engine binary.
 
 use std::fmt::Write as _;
 use std::os::unix::fs::MetadataExt as _;
@@ -38,8 +37,8 @@ fn commit(root: &Path, what: &str) {
 }
 
 // The main checkout and a builder's tree, `.worktrees/b1`, detached at its HEAD: (the scratch directory, the mirror, the tree). The
-// launcher both trees run (`scripts/gates/l7r-gate.sh`)
-// names one stand-in binary for either engine, as a fresh engine's launcher does under `L7R_GATE_PRINT_FRESH=1`.
+// launcher both trees run (`scripts/gates/l7r-gate.sh`) names one stand-in binary for either engine, as a fresh engine's launcher
+// does under `L7R_GATE_PRINT_FRESH=1`.
 fn trees(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
     let tmp = crate::checks::scratch(tag);
     let main = tmp.join("diagram");
@@ -61,7 +60,7 @@ fn trees(tag: &str) -> (l7r_base::tempdir::TempDir, PathBuf, PathBuf) {
             &format!("pool/hamlets/{m}/{m}.spec.json"),
             "{\"seed\": 1}\n",
         );
-        // the deleted Python's manifest, tracked and never rewritten: the comparison this replaced read it
+        // a tracked file that no engine rewrites: the comparison must not read it as the map's drawing
         put(
             &main,
             &format!("pool/hamlets/{m}/{m}.json"),
@@ -174,8 +173,7 @@ fn only(tree: &Path, map: &str) -> String {
     got.stdout
 }
 
-// RED FIRST (449 T230): the comparison read the tracked `<name>.json`, which the Rust driver never rewrites, so a hamlet whose drawing
-// moved was reported unchanged.
+// The tracked `<name>.json` stays as it was here, so a comparison that read it would report this hamlet unchanged.
 #[test]
 fn a_hamlet_whose_drawing_changed_is_reported_moved() {
     let (_tmp, main, tree) = trees("mm-moved");
@@ -305,8 +303,7 @@ fn the_mirror_itself_and_a_tree_with_no_mirror_compare_nothing() {
         Path::new("/nonexistent"),
     );
     holds(&got.stdout, "this tree is the mirror");
-    // a main checkout whose HEAD names no commit holds no drawing of HEAD (the old shape's clone of a mirror that was no
-    // repository removed by 476 T40: every tree's main checkout holds the common directory)
+    // a main checkout whose HEAD names no commit holds no drawing of HEAD
     git(&main, &["symbolic-ref", "HEAD", "refs/heads/none"]);
     hamlet(&tree, "hamlets/sawada", "{\"board\": 0}");
     let out = only(&tree, "sawada");

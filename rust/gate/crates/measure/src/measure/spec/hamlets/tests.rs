@@ -1,4 +1,4 @@
-// Feature 261's four measures over scratch maps, and Python's arithmetic they rest on (the expected floats are Python 3.14's).
+// The four `261` measures over scratch maps, and Python's arithmetic they rest on (the expected floats are Python 3.14's).
 
 use std::path::Path;
 
