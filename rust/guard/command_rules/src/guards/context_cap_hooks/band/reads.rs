@@ -1,17 +1,15 @@
-// THE PROGRAMS THAT ONLY READ (497 T82): of 54 band refusals in 19 of 60 tasks over 2026-12-19 01:35Z-13:35Z, 13 named `cut`, 9
-// `cat`, 4 `awk`, 4 `echo`, 3 `sed` and 3 `ls` (`docs/records/measurements/2026-12-20/494-t88-recovery-causes/results.md`, 494 T88):
-// a builder near the cap reading the output its stop point printed, the same reads `head`, `tail` and `grep` were let through for.
-// A read writes nothing and runs no other program; its redirects are judged by place in [`super`], as every command's are. Where a
-// program can write or run a program by its words - `sed -i`, sed's `w`, `W` and `e` commands and the `s` command's `w` and `e`
-// flags, an awk `print > f`, a pipe or `system()`, `sort -o`, `date -s` - those words are refused, and so is any option or command
-// this reading does not know: a refusal is the band as it was, a pass the one failure to avoid.
-// GUARD_EDIT_OK: 497 T82 - fixing a guard that fires on correct work: the wrap-up band refused read-only programs
+// The programs that only read, which the wrap-up band lets through because a builder near the cap still has to read the
+// output its stop point printed. Their redirects are judged by place in [`super`], as every command's are.
+//
+// Some of these programs can write a file or run a program by their words: `sed -i`, sed's `w`, `W` and `e` commands
+// and the `s` command's `w` and `e` flags, an awk `print > f`, a pipe or `system()`, `sort -o`, `date -s`. Those words
+// are refused, and so is any sed or awk option and any sed command this reading does not know: a needless refusal costs
+// one command, while a write let through is what the band exists to stop.
 
 use l7r_base::shape::shlex;
 use l7r_base::spelled::{command_at, name_of};
 
-// The programs that read whatever their words: the brief's own prefix (`pushd` as `cd`), the reads 451 T417 let through, and 497
-// T82's.
+// The programs that read whatever their words; `cd`, `pushd` and `export` open most commands a brief gives.
 pub(super) const PLAIN: [&str; 12] = [
     "cd", "pushd", "export", "head", "tail", "grep", "cut", "cat", "echo", "ls", "wc", "tr",
 ];

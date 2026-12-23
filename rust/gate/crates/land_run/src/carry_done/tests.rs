@@ -1,6 +1,6 @@
-// `make land` carrying its tasks' done commits before anything else (451 T397 part (c)): a commit `make builder-done` kept is in HEAD
-// before the first pass asks, two are carried oldest first, a carry that stops lands nothing, and a dirty clone carries before it
-// lands alone.
+// `make land` carrying its tasks' done commits before its first pass: a commit `make builder-done` kept is in HEAD before the
+// first pass asks, two are carried oldest first, a carry that stops lands nothing, and a dirty clone carries before its
+// uncommitted work is refused.
 
 use std::path::{Path, PathBuf};
 
@@ -49,8 +49,8 @@ fn landed(fx: &Fx, tasks: &[&str]) -> Result<i32, String> {
     fx.land.land(&fx.root.join("specs/449-x"), &tasks, NOTE)
 }
 
-// RED FIRST: the session's hand step, gone - `make builder-done` keeps T1's work, and the landing's first step carries it, so the
-// first pass (refusing here on the holding box) reads a HEAD that holds it, and the ref no longer says it waits.
+// `make builder-done` keeps T1's work, and the landing's first step carries it, so the first pass (refusing here on the active
+// task) reads a HEAD that holds it, and the ref no longer says it waits.
 #[test]
 fn a_landing_carries_its_tasks_done_commit_before_its_first_pass() {
     let fx = fx("carry-done-first");
@@ -62,7 +62,7 @@ fn a_landing_carries_its_tasks_done_commit_before_its_first_pass() {
         since: String::new(),
     };
     builder_pool::write(&fx.root.join(".git"), &[held]).unwrap();
-    // the fixture's coordinator entry (476 T32) kept beside the held tree (476 T82)
+    // the fixture's coordinator entry in the pool's registry, kept beside the held tree
     crate::testkit::coordinator(&fx.root);
     put(&tree, "notes/built.txt", "built\n");
     let args = ["T1".to_owned(), F.to_owned()];
@@ -129,8 +129,8 @@ fn a_carry_that_stops_lands_nothing_and_names_its_hand_command() {
     assert_eq!(waiting(&fx.root), "refs/l7r/done/449-T2");
 }
 
-// A dirty clone carries first, then its first pass refuses the uncommitted work, naming it (the dirty-clone route that landed it
-// alone retired, 461 T30): the carried commit is in HEAD either way.
+// A dirty clone carries first, then its first pass refuses the uncommitted work, naming it: the carried commit is in HEAD all the
+// same.
 #[test]
 fn a_dirty_clone_carries_then_its_uncommitted_work_is_refused() {
     let fx = fx("carry-done-dirty");
@@ -161,8 +161,8 @@ fn batch_line(fx: &Fx, changes: &[&str]) {
     std::fs::write(dir.join("lane.jsonl"), lines.join("\n") + "\n").unwrap();
 }
 
-// RED FIRST (461 T52, D14): a lane batch's landing carries only the shas its batch line named - T1's, named short, is carried; T2's
-// ref, moved by a hand-in after the batch formed, is left waiting for the next batch, its commit never in this one.
+// A lane batch's landing carries only the shas its batch line named: T1's, named short, is carried; T2's ref, moved by a hand-in
+// after the batch formed, is left waiting for the next batch, its commit never in this one.
 #[test]
 fn a_lane_batch_carries_only_the_commits_its_batch_line_names() {
     let mut fx = fx("carry-done-lane");
@@ -224,9 +224,9 @@ fn a_batch_no_line_names_carries_as_before() {
     assert!(!done.said().0.contains("lane batch"));
 }
 
-// 462 T650: done refs git could not read stop the landing with the reason, never read as no done commit to carry (a git given a
-// path with a NUL byte fails to start, as no fixture's git can be made to); the reason names both prefixes a hand-in ref is kept
-// under since 463 T151 (the task branches beside the done refs).
+// Done refs git could not read stop the landing with the reason, never read as no done commit to carry. A git given a path with a
+// NUL byte fails to start, as no fixture's git can be made to. The reason names both prefixes a hand-in ref is kept under, the
+// task branches and the done refs.
 #[test]
 fn done_refs_git_could_not_read_stop_the_landing() {
     let root = PathBuf::from("/r155\0root");

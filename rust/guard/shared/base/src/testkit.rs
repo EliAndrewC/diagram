@@ -1,6 +1,6 @@
-// THE TESTS' OWN SETUP, shared by the five crates `l7r_shared` was split into and the guard (494 T40; `checks::testkit` before it): a
-// test's directory, a clone and the develop branch layout made from files, and the command cases two crates' readers are held to.
-// Compiled for a test build alone (`test-env`).
+// The setup that the tests of this crate and of the guard's and the gate's crates share: a test's directory, clones and the develop
+// branch layout, made by git or from files alone, a stand-in for the gate's launcher, and the command cases a reader of `make` commands
+// is held to. Compiled for a test build alone (`test-env`).
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
@@ -16,12 +16,12 @@ pub mod git;
 type Says = dyn Fn(&[&str]) -> Said;
 
 thread_local! {
-    // The launchers this test thread stands in for, by their script's path (491 T58).
+    // The launchers this test thread stands in for, by their script's path.
     static LAUNCHERS: RefCell<BTreeMap<PathBuf, Rc<Says>>> = const { RefCell::new(BTreeMap::new()) };
 }
 
-// `bash <script> ...`, asked through [`crate::tool`] on this thread, answered by `says` with no process started (491 T58): a guard's
-// question of its gate launcher, where the test is of what the guard does with the answer.
+// Has `says` answer `bash <script> ...` where it is asked through [`crate::tool`] on this thread, with no process started: for a test of
+// what a guard does with its gate launcher's answer.
 pub fn launcher(script: &Path, says: impl Fn(&[&str]) -> Said + 'static) {
     LAUNCHERS.with_borrow_mut(|l| l.insert(script.to_path_buf(), Rc::new(says)));
 }
@@ -68,8 +68,8 @@ pub fn clone_at(name: &str) -> Held<PathBuf> {
     d.hold(root)
 }
 
-// A worktree at `tree` of the repository whose common directory is `common`, from the files alone (no git): its `.git` file
-// names `common/worktrees/<id>`, whose `commondir` is `../..`, as git writes them (463 T009: both layouts' trees).
+// A worktree at `tree` of the repository whose common directory is `common`, made from files alone (no git): its `.git` file names
+// `common/worktrees/<id>`, whose `commondir` is `../..`, as git writes them.
 //
 // # Panics
 //
@@ -82,9 +82,9 @@ pub fn worktree(common: &Path, tree: &Path, id: &str) {
     std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
 }
 
-// The develop branch layout under a fresh directory, from the files alone (463 T009): the checkout `<dir>/diagram` holding the
-// common directory, and the trees `.worktrees/coordinator` and `.worktrees/b1`; with `named`, the registry's coordinator entry
-// written (step 8's switch). Answers the checkout.
+// The develop branch layout under a fresh directory, made from files alone: the checkout `<dir>/diagram` holding the common directory,
+// and the trees `.worktrees/coordinator` and `.worktrees/b1`. With `named`, the registry of trees holds the coordinator's entry too.
+// Answers the checkout.
 //
 // # Panics
 //
@@ -109,7 +109,7 @@ pub fn new_layout(name: &str, named: bool) -> Held<PathBuf> {
     d.hold(checkout)
 }
 
-// Feature 451 T02's cases (plan, T02 Approach; research R1): the command, and the targets it runs in command order.
+// Commands, each with the `make` targets it runs, in command order.
 pub const T02_CASES: [(&str, &[&str]); 26] = [
     ("timeout 2400 make static", &["static"]),
     ("timeout -k 5 1800 make rust-test", &["rust-test"]),
@@ -168,7 +168,7 @@ pub fn write_executable(path: &std::path::Path, text: &str) {
 }
 
 // A real clone at `<base>/clone` and a linked worktree of it at `<base>/tree` (`git worktree add`, as a builder's pool tree is), both
-// canonical (451 T441): the tree's `.git` is a FILE, so a guard that joins its state onto `<tree>/.git` loses it.
+// canonical. The tree's `.git` is a file, so a guard that joins its state onto `<tree>/.git` loses it.
 //
 // # Panics
 //
@@ -216,9 +216,9 @@ pub fn linked_worktree(base: &std::path::Path) -> (std::path::PathBuf, std::path
     (clone.canonicalize().unwrap(), tree.canonicalize().unwrap())
 }
 
-// THE DEVELOP BRANCH LAYOUT (463 T018), made by git: the main checkout `<base>` holds the common directory, and its trees stand under
-// `<base>/.worktrees/` - the coordinator's (the registry's reserved entry, which makes the shape `Layout`) and the lane's - each a
-// `.git` FILE. The main checkout, the coordinator's tree and the lane's.
+// The develop branch layout made by git: the main checkout `<base>` holds the common directory, and its trees stand under
+// `<base>/.worktrees/`, each with a `.git` file - the coordinator's, whose entry in the registry of trees is what marks the layout, and
+// the lane's. Answers the main checkout, the coordinator's tree and the lane's.
 //
 // # Panics
 //
@@ -268,9 +268,9 @@ pub fn layout_trees(base: &Path) -> (PathBuf, PathBuf, PathBuf) {
     (main, coordinator, land)
 }
 
-// A hang pin's deadline (451 T103's form, T113): the test `name` (its path in this crate) run again as a child with `var` set, which
-// does the work and prints its answer; whether it passed within `secs`, and what it printed. A search that never ends is killed at
-// the deadline and fails its test, rather than holding the run.
+// Whether work that could hang ends in time: the test `name` (its path in its crate) is run again as a child with `var` set, which does
+// the work and prints its answer. Returns whether the child passed within `secs`, and what it printed. A search that never ends is
+// killed at the deadline and fails its test, rather than holding the run.
 //
 // # Panics
 //
@@ -298,12 +298,8 @@ pub fn passes_in_time(name: &str, var: &str, secs: u64) -> (bool, String) {
     (done.is_some_and(|s| s.success()), said)
 }
 
-// Every text of up to `most` of `pieces`, the empty text first: a differential test's inputs, a scan held to the pattern it replaced
-// on each (451 T103's form, T113).
-//
-// # Panics
-//
-// Where a file or a child process fails: a test's setup.
+// Every text of up to `most` of `pieces`, the empty text first: the inputs of a test that holds a scan to the pattern it stands in for,
+// on each of them.
 #[must_use]
 pub fn texts_of(pieces: &[&str], most: usize) -> Vec<String> {
     let mut texts = vec![String::new()];

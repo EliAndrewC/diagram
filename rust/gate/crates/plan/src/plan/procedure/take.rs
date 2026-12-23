@@ -1,24 +1,19 @@
-// `make procedure-take F=<feature> T=<task>` (`l7r-gate plan procedure-take <feature> <task>`, 485 T76): THE CLOSE-OUT'S TREE
-// TAKES THE TASK IT CLOSES. The close-out (`.claude/workflows/close-out.js`, 485 T56, T133) runs in the coordinator's tree, which
-// `make file-staged` never moves (477 T355) and which takes only `develop`'s tip by its sync; a hand-in lands on `staging`. So where the
-// tree lacks a commit carrying the task that `staging` holds, `staging`'s tip is taken in by `scripts/take-tip.sh` (461 T30: a
-// fast-forward, or a merge built without touching the tree's files, its uncommitted edits kept or the take refused naming each
-// conflict, nothing moved). A commit carrying the task that `staging` does not hold (a parked handout's, a hand-in the lane has not
-// laid there) is never taken: it is named, one line each, and the close-out reads it from its ref as `make procedure-close` does.
+// `make procedure-take F=<feature> T=<task>` (`l7r-gate plan procedure-take <feature> <task>`) brings the task a close-out closes
+// into the tree it runs in. The close-out (`.claude/workflows/close-out.js`) runs in the coordinator's tree, which holds
+// `develop`'s work, while a hand-in lands on `staging`. Without the take, the close-out's steps would read the tree as it was
+// before the conversion, and its claims bundle and `refs.json` would come out wrong. So where the tree lacks a commit carrying the
+// task that `staging` holds, `staging`'s tip is taken in by `scripts/take-tip.sh`: a fast-forward, or a merge that keeps the tree's
+// uncommitted edits, or a refusal naming each conflict with nothing moved. A commit carrying the task that `staging` does not hold
+// is never taken: it is named, one line each, and the close-out reads it from its ref as `make procedure-close` does.
 //
-// WHY: on the cycle's first run (485 T57, citation trial 5, 2026-12-15 ~17:40Z) the coordinator's tree lacked T57's commit 020dc6bdcd
-// (on `staging` and `task/485-T57` alone), so `make claims-bundle IDENT=` found 9 claims in place of 54 and the quiz wrote its
-// `refs.json` from the stale tree; the cycle stopped at step 4 and the session merged `staging` in by hand.
+// Exit 0: the tree holds every commit of the task that `staging` holds, taken now or before. Exit 1: no commit carries the task, or
+// the take was refused, with its words. Exit 2: a usage error, or a read that failed. An exit-0 line never says `nothing taken` or
+// `not taken`, because the close-out's runner, an agent, would read such words as a refusal and stop.
 //
-// Exit 0 the tree holds every commit `staging` holds of the task (taken now or already); 1 no commit carries the task, or the take
-// refused (its words); 2 a usage or a read that failed. An exit-0 line never says `nothing taken` or `not taken` (500 T20): the
-// close-out's runner read the old `already holds ... - nothing taken` as a refusal and stopped 500 T04's close-out (trial 13,
-// 2026-12-21T06:15Z) on a take that had succeeded; the script also tells it to judge by the exit code alone.
-//
-// A BUILDER'S POOL TREE CLOSES OUT ONLY ITS OWN (500 T62, in place of 500 T21's refusal of every one): the tree held for the
-// conversion's close-out task, whose record step hands in by `make builder-done`. Nothing is merged there: a commit it lacks is
-// refused, naming the hand-in's own command that brings the tree onto staging's tip. In any other tree the take is refused while a
-// builder holds the close-out task, so no conversion is closed out twice.
+// A builder's pool tree closes out only its own conversion: the tree must be held for the conversion's close-out task, whose record
+// is handed in by `make builder-done`. Nothing is merged there; a commit it lacks is refused, naming the hand-in's own command that
+// brings the tree onto staging's tip. In any other tree the take is refused while a builder holds the close-out task, so no
+// conversion is closed out twice.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -74,8 +69,9 @@ fn take_tip(root: &Path, tip: &str) -> Result<String, String> {
     }
 }
 
-// Whether `root`, closing out the task `name` (`<feature>-<task>`) whose own close-out task is `own`, may do so (500 T62): a builder's
-// pool tree only where it is held for `own` - true, and nothing is merged into it - and any other tree only while no pool tree is.
+// Whether `root`, closing out the task `name` (`<feature>-<task>`) whose own close-out task is `own`, is the pool tree held for
+// `own`, where nothing is merged. Refused in a pool tree held for anything else, and in any other tree while a pool tree is held
+// for `own`.
 fn held_here(root: &Path, name: &str, own: Option<&(String, String)>) -> Result<bool, String> {
     let real = |p: &Path| std::fs::canonicalize(p).ok();
     let common = git(

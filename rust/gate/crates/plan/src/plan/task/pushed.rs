@@ -4,7 +4,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_records::features::archive;
+use l7r_records::features::{archive, task_view, tasks::joined};
 
 use super::super::sections::{blocks, heading_text, leading_tasks, strip_archive};
 use super::super::status::{scope_of, RECORD};
@@ -26,13 +26,21 @@ impl Side {
             show(root, rev, &format!("{feature}/{rel}"))
                 .map(|b| String::from_utf8_lossy(&b).into_owned())
         };
+        let home = feature.strip_prefix("specs/").unwrap_or(feature);
+        let files = task_view::of_revision(root, rev, &[home]).concat();
         Self {
-            tasks: l7r_records::features::tasks::joined(
-                &archive::tasks_parts::full_with(&at),
-                &archive::text(&at, archive::TASKS_DONE),
+            tasks: joined(
+                &joined(
+                    &archive::tasks_parts::full_with(&at),
+                    &task_view::lines(&files, true),
+                ),
+                &joined(
+                    &archive::text(&at, archive::TASKS_DONE),
+                    &task_view::lines(&files, false),
+                ),
             ),
-            plan: archive::plan_parts::full_with(&at),
-            done: archive::text(&at, archive::PLAN_DONE),
+            plan: task_view::with_sections(archive::plan_parts::full_with(&at), &files, true),
+            done: task_view::with_sections(archive::text(&at, archive::PLAN_DONE), &files, false),
             review: at(RECORD),
         }
     }

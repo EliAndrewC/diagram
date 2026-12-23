@@ -1,7 +1,6 @@
-// A fix-up nobody hands in (464 T158), its edges read on a hand-made batch (464 T166, lane-45's f81): a batch with no change left
-// is no superseded one; a superseded batch's fix-up no pool tree was briefed for says so; and the unbuilt line's waits - no `fixup`
-// line, a `fixup` line whose time does not read, and one with no `ref` and no earlier brief, said with the default ref and the
-// default brief.
+// A fix-up nobody hands in, its edges read on a hand-made batch: a batch with no change left is no superseded one; a superseded
+// batch's fix-up that no pool tree was briefed for says so; and the unbuilt line's waits - no `fixup` line, a `fixup` line whose
+// time does not read, and one with no `ref` and no earlier brief, said with the default ref and the default brief.
 
 use std::cell::RefCell;
 
@@ -87,7 +86,7 @@ fn fake(proc: &Path, pid: u32, parent: u32, env: &str, cmd: &str) {
     std::fs::write(at.join("cmdline"), cmd.replace(' ', "\0")).unwrap();
 }
 
-// Batch lane-9 awaiting fix-up r9 (asked 2026-11-28T00:00:00Z) whose builder the runner dispatched as pid 4242 at 00:01:00Z.
+// Batch lane-9 awaiting fix-up r9, whose builder the runner dispatched as pid 4242 a minute after it was asked.
 fn dispatched() -> Batch {
     let asked =
         json!({"event": KIND, "batch": "lane-9", "utc": "2026-11-28T00:00:00Z", "repair": "r9"});
@@ -95,10 +94,9 @@ fn dispatched() -> Batch {
     batch(&["c1"], vec![asked, mv])
 }
 
-// 468 T261: at 05:00Z 2026-12-06 the ceiling line asked of lane-224's r273 "is its builder briefed and alive? ... brief a fresh
-// one" while its runner-dispatched builder (pid 1092886) was alive at 45:21, just done with a 14-minute `make lint-fix`. Its
-// dispatch line's pid read first: alive, the line says so with its time at work and the `make` it runs, owes nothing (no wake)
-// and is said once a ceiling; red before: the line as for a builder gone.
+// A builder the runner dispatched that still lives past the ceiling is at work: the line says so, with its time at work and the
+// `make` it runs, owes nothing (no wake) and is said once a ceiling. Said as for a builder gone, it would have a second builder
+// briefed over live work.
 #[test]
 fn a_dispatched_builder_alive_past_the_ceiling_is_said_at_work_with_its_make_and_wakes_no_one() {
     let t = TempDir::new("lane-stuck-alive");
@@ -123,7 +121,7 @@ fn a_dispatched_builder_alive_past_the_ceiling_is_said_at_work_with_its_make_and
     assert_eq!(owed(t.path()).len(), 1);
 }
 
-// 468 T261: a live builder running no `make` says so.
+// A live builder running no `make` says so.
 #[test]
 fn a_dispatched_builder_alive_with_no_make_under_it_says_none() {
     let t = TempDir::new("lane-stuck-alive-idle");
@@ -138,7 +136,7 @@ fn a_dispatched_builder_alive_with_no_make_under_it_says_none() {
     assert!(idle, "{line}");
 }
 
-// 468 T261: the dispatched pid gone, or another batch's process, with no commit: the ceiling line as before.
+// The dispatched pid gone, or another batch's process, with no commit: the unbuilt line.
 #[test]
 fn a_dispatched_builder_gone_past_the_ceiling_is_the_unbuilt_line_as_before() {
     let t = TempDir::new("lane-stuck-gone");
@@ -163,10 +161,8 @@ fn a_dispatched_builder_gone_past_the_ceiling_is_the_unbuilt_line_as_before() {
     }
 }
 
-// 477 T341: the runner-dispatched fix-up r434 (lane-371, pid 3419604) waited about 74 minutes on two forks, its only process its
-// Stop hook's wait (`memwatch-hook.sh wait`: `sh -c`, `bash`, its `python3`), and the lane read it at work the whole time. A
-// builder whose only processes are that wait is read idle, not working: the ceiling line owes (no `INFO`) and says so, with the
-// fresh brief. Red before: `fixup-at-work`, `running no make`, owing nothing.
+// A builder whose only processes are its Stop hook's wait (`memwatch-hook.sh wait`: `sh -c`, `bash`, its `python3`) has ended its
+// turn and is read idle, not working: the ceiling line owes (no `INFO`) and says so, with the fresh brief.
 #[test]
 fn a_dispatched_builder_whose_only_process_is_its_stop_wait_is_idle_and_owes() {
     let t = TempDir::new("lane-stuck-stop-wait");
@@ -199,7 +195,7 @@ fn a_dispatched_builder_whose_only_process_is_its_stop_wait_is_idle_and_owes() {
     assert!(line.contains("brief a fresh one: make builder-next (repair r9, kind fixup);"));
 }
 
-// 477 T341: the Stop's wait beside a builder's own work (a `make` under it) is no idle builder: at work as before.
+// The Stop's wait beside a builder's own work (a `make` under it) is no idle builder: it is at work.
 #[test]
 fn a_stop_wait_beside_a_make_is_still_at_work() {
     let t = TempDir::new("lane-stuck-stop-wait-make");
@@ -221,8 +217,8 @@ fn briefed(common: &Path, tree: &Path, utc: &str) -> Value {
     line
 }
 
-// 468 T38 (lane-72, r112): the fix-up's tree is kept held while its builder may be at work, and said so; one the pool no longer holds
-// for it has nothing to free.
+// The fix-up's tree is kept held while its builder may be at work, and said so; one the pool no longer holds for it has nothing to
+// free.
 #[test]
 fn the_fix_up_s_tree_is_said_held_with_how_to_free_it_or_no_longer_held() {
     let t = TempDir::new("lane-stuck-kept");
@@ -249,8 +245,8 @@ fn a_batch_holding_a_change_main_lacks_is_not_superseded() {
     assert!(crate::log::read(t.path()).is_empty());
 }
 
-// 464 T158, T166 (lane-45's f81), 468 T166: the end's one `landed` line, nothing landed by the lane, and its one `owed` line - the
-// fix-up and its tree, the ejection that stands, the gate main overtook; a batch with no fix-up asked is owed its review no more.
+// The end's one `landed` line, nothing landed by the lane, and its one `owed` line: the fix-up and its tree, the ejection that
+// stands, the gate main overtook. A batch with no fix-up asked is owed its review no more.
 #[test]
 fn a_superseded_batch_s_end_names_its_fix_up_its_ejections_and_the_gate_main_overtook() {
     let t = TempDir::new("lane-stuck-end");
@@ -280,7 +276,7 @@ fn a_superseded_batch_s_end_names_its_fix_up_its_ejections_and_the_gate_main_ove
     assert!(line.contains("so its tier review is owed no more: nothing landed by the lane (0 run(s), 0 minutes), its gate beside the review stopped at 3.5 minutes; the next step"), "{line}");
 }
 
-// 464 T158: once a ceiling, never silent, and a brief naming the repair restarts the clock.
+// Said once a ceiling for as long as it lasts, and a brief naming the repair restarts the clock.
 #[test]
 fn a_fix_up_owed_past_the_ceiling_is_said_again_each_ceiling_and_a_new_brief_restarts_its_clock() {
     let t = TempDir::new("lane-stuck-ceiling");

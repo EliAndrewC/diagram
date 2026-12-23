@@ -1,12 +1,10 @@
-// `ledger-hooks` (feature 294, 371; ported from the shell of the same name, feature 449 T027): A `git commit` STAGING THE REVIEW LEDGER WITH A
-// ROW SHORT OF ITS CHECK, ITS CLASS OR ITS COST IS REFUSED, so "is the review pulling its weight" is a total, not an impression (the GM,
-// 2026-10-01). Every check pass with no row is named at each commit, never refused there. A command that appends its rows and commits is
-// judged on the ledger as it will be committed. `LEDGER_LINT_OK` with a reason is the escape.
+// `ledger-hooks`: A `git commit` STAGING THE REVIEW LEDGER WITH A ROW SHORT OF ITS CHECK, ITS CLASS OR ITS COST IS REFUSED, so "is the
+// review pulling its weight" is answered by a total, not an impression. Check passes with no row are told of at a commit, never refused
+// there. A command that appends a row and commits is judged on the ledger as it will be committed. `LEDGER_LINT_OK` with a reason is the
+// escape.
 //
-// Plan T027's decisions: (a) the guard's reading of the command in-process; (b) what a row owes and what is owed were phase-3 tools
-// asked by path on a `git commit`. Since feature 449 T83 (`ask:449-T83-scope`) the lint and the cost are `l7r_records::ledger`, called in
-// process (the one implementation, which the gate's `reviews ledger-lint` and `review-cost` build on), and what is owed is the gate's
-// `l7r-gate reviews ledger-owed`, asked by command as the pair guard asks `l7r-gate reviews` (the guard crate cannot depend on the gate's).
+// The lint and the cost are `l7r_records::ledger`, called in process, the one implementation the gate's commands build on too. What is
+// owed is asked of the gate by command (`reviews ledger-owed`), since the guard crate cannot depend on the gate's.
 
 use std::path::{Path, PathBuf};
 
@@ -29,7 +27,7 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-// The review ledger's folder of month files (484 T04, `l7r_records::ledger::folder`); a staged path under it is one of them.
+// The review ledger's folder of month files; a staged path under it is one of them.
 const LEDGER: &str = l7r_records::ledger::folder::DIR;
 // A path under the folder, so `docs/records/review-ledger-r0.json` beside it is no match.
 const UNDER: &str = "docs/records/review-ledger/";
@@ -43,7 +41,7 @@ pub(crate) struct Ctx {
 }
 
 impl Ctx {
-    // The gate's wrapper: the repository's own copy, else this tree's (as the Python tools it runs were found).
+    // The gate's wrapper: the repository's own copy, else this tree's.
     fn gate(&self, root: &str) -> PathBuf {
         let name = "scripts/gates/l7r-gate.sh";
         let own = Path::new(root).join(name);
@@ -63,7 +61,7 @@ impl Ctx {
     }
 
     // [`Ctx::git`] on a private index, for a read of the work tree: a work-tree `git diff` takes the tree's index lock where an
-    // entry is stale, and a commit of another call's in the tree dies on it (451 T446).
+    // entry is stale, and another call's commit in the tree dies on that lock.
     fn git_private(&self, root: &str, args: &[&str]) -> String {
         ask_git_private(&self.here, root, args).out
     }
@@ -109,7 +107,7 @@ fn appended(cmd: &str, c: &Ctx) -> Option<String> {
     let value = |k: &str| args.iter().find(|(n, _)| *n == k).map_or("", |(_, v)| *v);
     let line = value("LINE");
     let file = value("FILE").trim_end_matches('/');
-    // the folder, or the one file's old name, which `make append` routes into it (484 T04)
+    // the folder, or the name of the single file the ledger once was, which `make append` still routes into the folder
     if line.is_empty()
         || !(file.ends_with(LEDGER) || file.ends_with("docs/records/review-ledger.md"))
     {
@@ -128,8 +126,8 @@ fn appended(cmd: &str, c: &Ctx) -> Option<String> {
     Some(row)
 }
 
-// Each measured row short of a cell, named by its month file and line, then the row this command appends (484 T04: a line number of
-// the joined folder would point at no file). A file that cannot be read is an error, naming no row.
+// Each measured row short of a cell, named by its month file and line - a line number of the joined folder would point at no file -
+// then the row this command appends. A file that cannot be read is an error, naming no row.
 fn short_rows(folder: &Path, row: Option<&str>) -> std::io::Result<Vec<String>> {
     // each named by its path from the clone's root, so its reader opens the row without searching
     let mut out: Vec<String> = l7r_records::ledger::folder::problems(folder)?
@@ -251,8 +249,7 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
     }
     let row = appended(cmd, c);
     let judged = Path::new(&root).join(LEDGER);
-    // the ledger as it will read, the month files joined with the row after them, judged from a copy removed when this returns
-    // (feature 449 T101)
+    // where the command appends a row, what is owed is asked of a copy of the ledger with that row at its end, removed when this returns
     let dir = l7r_base::tempdir::TempDir::new("ledger");
     let scratch = dir.join("review-ledger.md");
     let ledger = row.as_ref().map_or(judged.clone(), |r| {
@@ -263,9 +260,9 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
     let path = ledger.to_string_lossy().into_owned();
     // PROCESS: GUARD_MESSAGE_TERSE.list_capped
     // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.commit_told
-    // a commit's notice: the count, the first row and the command for the rest (451 T170). Asked of the binary there is, never a
-    // build (477 T284, `ask_gate_built`): a tree whose gate was stale rebuilt it inside the commit's hook, 45.0 and 49.9 s
-    // (2026-12-09), for a notice a stale binary words as well; with no binary the notice is left out
+    // a commit's notice: the count, the first row and the command for the rest. Asked of the binary there is, never a build
+    // (`ask_gate_built`): rebuilding a stale gate would hold the commit for most of a minute, for a notice a stale binary words
+    // just as well; with no binary the notice is left out
     let owed = ask_gate_built(
         Path::new(&root),
         &c.gate(&root),
@@ -278,7 +275,7 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
     }
     // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_complete
     if stages_ledger(cmd, &root, row.is_some(), c) {
-        // an unreadable ledger refuses naming no row, as the Python lint's traceback did
+        // an unreadable ledger is refused, naming no row: whether its rows are whole cannot be told
         let found = short_rows(&judged, row.as_deref());
         if !found.as_ref().is_ok_and(Vec::is_empty) {
             log::fire(

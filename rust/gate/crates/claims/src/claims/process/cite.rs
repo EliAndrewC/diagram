@@ -1,20 +1,19 @@
-// The citations (plan D9): in Rust a `//`, `///` or `//!` comment, in shell, a Makefile or TOML a `#` comment, opening with
-// `PROCESS:` and its idents, comma-separated, each bare or in one pair of backticks (479 T37); in Markdown an HTML comment `<!-- PROCESS: ... -->`. Read from every tracked or
-// untracked (not ignored) file under `CITED`; a file of another kind (a JSON knob file has no comments) cites nothing.
+// The citations: in Rust a `//`, `///` or `//!` comment, in shell, a Makefile or TOML a `#` comment, opening with
+// `PROCESS:` and its idents, comma-separated, each bare or in one pair of backticks; in Markdown an HTML comment `<!-- PROCESS: ... -->`.
+// They are read from every tracked or untracked (not ignored) file under `CITED`; a file of another kind (a JSON knob file has no
+// comments) cites nothing.
 //
 // A comment marker counts only at a line's start or after white space, so a string literal holding the form (a test's fixture) is
-// no citation; and a citation whose words open with `<` is the form written out with a placeholder (`docs/process/process-idents.md`), no
-// citation either.
+// no citation; nor is one whose words open with `<`, the form written out with a placeholder (`docs/process/process-idents.md`).
 //
-// Moved here from `checks`' `process_idents` by feature 479 T15, so the process claims (`super`) read the very citations `check
-// process-idents` reads (plan D14); `checks` re-exports it.
+// This one reader serves the process claims (`super`) and `check process-idents` both, so the two never disagree on what is cited.
 
 use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-// Where a citation is read (plan job 2 of T05).
+// Where a citation is read.
 pub const CITED: [&str; 6] = [
     "rust/gate",
     "rust/guard",
@@ -31,8 +30,8 @@ fn build(pattern: &str) -> Regex {
 static SLASHES: LazyLock<Regex> = LazyLock::new(|| build(r"(?:^|\s)(//[/!]?)\s*PROCESS:(.*)$"));
 static HASH: LazyLock<Regex> = LazyLock::new(|| build(r"(?:^|\s)(#+)\s*PROCESS:(.*)$"));
 static HTML: LazyLock<Regex> = LazyLock::new(|| build(r"(<!--)\s*PROCESS:(.*?)-->"));
-// An ident, bare or quoted in one pair of backticks (479 T37: clippy's `doc_markdown` machine fix, `make lint-fix`, quotes a doc
-// line's ident so); `<IDENT>.<rule>` names one of its decision's rules (483 T11, plan D11), a citation of the decision.
+// An ident, bare or quoted in one pair of backticks, since clippy's `doc_markdown` machine fix (`make lint-fix`) quotes a doc line's
+// ident so. `<IDENT>.<rule>` names one of its decision's rules, and is a citation of the decision.
 const NAME: &str = r"(?:`[A-Za-z][A-Za-z0-9_]*(?:\.[a-z][a-z0-9_]*)?`|[A-Za-z][A-Za-z0-9_]*(?:\.[a-z][a-z0-9_]*)?)";
 static NAMES: LazyLock<Regex> =
     LazyLock::new(|| build(&format!(r"^\s*({NAME}(?:\s*,\s*{NAME})*)")));
@@ -42,11 +41,11 @@ pub struct Citation {
     pub path: String,
     pub line: usize,
     pub names: Vec<String>,
-    // Each name written `<IDENT>.<rule>`, as written but its backticks (483 T11, plan D11): its ident is among `names`.
+    // Each name written `<IDENT>.<rule>`, as written but its backticks: its ident is among `names`.
     pub rules: Vec<String>,
-    // The words after its names (483 plan D5), a leading `-` dropped and trimmed; none where the words end at the names.
+    // The words after its names, a leading `-` dropped and trimmed; none where the words end at the names.
     pub summary: Option<String>,
-    // Where it stands on its line, for `check process-idents --cite` (483 plan D6).
+    // Where it stands on its line, for `check process-idents --cite`.
     pub place: Place,
 }
 
@@ -106,7 +105,7 @@ fn names(words: &str) -> Option<(Vec<String>, Vec<String>, std::ops::Range<usize
     ))
 }
 
-// The words after a citation's names (483 plan D5): trimmed, a leading `-` and the space after it dropped; none where nothing follows.
+// The words after a citation's names: trimmed, a leading `-` and the space after it dropped; none where nothing follows.
 fn summary(rest: &str) -> Option<String> {
     let rest = rest.trim();
     if rest.is_empty() {
@@ -164,13 +163,12 @@ pub fn files(root: &Path) -> Vec<String> {
 // Every citation under `CITED` at `root`.
 #[must_use]
 pub fn read(root: &Path) -> Vec<Citation> {
-    files(root)
-        .iter()
-        .filter_map(|p| {
-            std::fs::read_to_string(root.join(p))
-                .ok()
-                .map(|t| of(p, &t))
-        })
-        .flatten()
-        .collect()
+    super::each::each(&files(root), |p| {
+        std::fs::read_to_string(root.join(p))
+            .map(|t| of(p, &t))
+            .unwrap_or_default()
+    })
+    .into_iter()
+    .flatten()
+    .collect()
 }

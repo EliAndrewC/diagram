@@ -1,5 +1,5 @@
-// Steps 6 to 8 of the hand-in (`hand_in.rs`'s doc), split out of it at the 1,000-line bar (486 T05): the markers, the first pass,
-// the hand-in's own tick (`own_tick.rs`), the commit on the base, the swap onto `staging` and the keep.
+// Steps 6 to 8 of the hand-in (`hand_in.rs`'s doc): the markers, the first pass, the hand-in's own tick (`own_tick.rs`), the commit
+// on the base, the swap onto `staging` and the keep.
 
 use std::time::SystemTime;
 
@@ -33,15 +33,15 @@ struct Written {
     message: String,
 }
 
-// What the commit came to: its sha, the tick's line and the tasks the tick alone wrote.
+// What the commit came to: its sha, the tick's lines and the paths the tick alone wrote.
 struct Made {
     sha: String,
     ticked: String,
     tick_only: Vec<String>,
 }
 
-// Steps 6 to 8: the markers and the first pass asked, everything staged and committed on the base, the commit kept; `began` when
-// the apply's outcome began to be settled, the `settle` line's start (462 T610).
+// Steps 6 to 8: the markers and the first pass asked, everything staged and committed on the base, the commit kept. `began` is when
+// the apply's outcome began to be settled, the `settle` line's start.
 pub(super) fn committed(
     hand: &mut Hand,
     first: FirstPass,
@@ -55,7 +55,7 @@ pub(super) fn committed(
     if let Some(refused) = first_asked(hand, first, &w.message) {
         return Ok(refused);
     }
-    // 501 T42: the work compiled on `staging`'s tip where the two changes meet, a carry's again
+    // the work is compiled on `staging`'s tip where the two changes meet, a carry's again
     if let Some(refused) = crossed::asked(hand)? {
         return Ok(refused);
     }
@@ -64,7 +64,7 @@ pub(super) fn committed(
         Err(refused) => return Ok(refused),
     };
     let onto = staged::onto(hand.f, hand.knob);
-    // 502 T86: the turn of a hand-in that built its own tools first
+    // the turn of a hand-in that built its own tools first
     hand.waited();
     while onto {
         let began = SystemTime::now();
@@ -72,7 +72,7 @@ pub(super) fn committed(
         stepped(hand.f, "swap", began, i32::from(swap != Ok(None)));
         match swap {
             Ok(None) => break,
-            // 501 T91: a move this hand-in reads nothing of sends it no further back than its swap
+            // a move of `staging` that this hand-in reads nothing of sends it no further back than its swap
             Ok(Some(tip)) => match past_filing::carried(hand, &made.sha, &tip) {
                 Some(again) => made.sha = again,
                 None => return staged::carried(hand, &made.sha, tip, first),
@@ -106,24 +106,24 @@ fn unmarked(hand: &Hand, began: SystemTime) -> Result<Result<Vec<String>, Reply>
 
 // What the hand-in writes into its tree before its first pass reads it (`staged` the work's paths), and its commit's message.
 fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
-    // 477 T42: a late note this tree held - beside its section, so built - handed in unmarked, archived with its task at the tick
+    // a late note this tree held beside its section, and so built, is handed in unmarked, to be archived with its task at the tick
     let unmarked = late::seen(hand)?;
-    // 500 T62: a conversion's close-out filed as its own task, the conversion left open to it
+    // a conversion's close-out is filed as its own task, the conversion left open to it
     let (message, closing) = super::closing::left(hand, hand.f.message())?;
-    // 477 T328: the feature's plan.md past the md-size bar rolled over into its parts, which go into the commit
+    // the feature's plan.md past the md-size bar is rolled over into its parts, which go into the commit
     let rolled = plan::rolled(hand)?;
-    // 474 T39: a delta changing the Makefile carries its page, regenerated before the first pass reads it
+    // a delta changing the Makefile carries its generated page, written again before the first pass reads it
     let page = page::regenerated(&hand.tree, staged);
-    // 486 T10 (plan D7): and the touched idents' refs.json and the claims' moved rows, the landing writing none
-    // ...on a lost swap's carry only those `staging`'s move reaches (501 T75)
+    // the touched idents' refs.json and the claims' moved rows are written here, since the landing writes none; on a lost swap's
+    // carry only those that `staging`'s move reaches
     let (generated, regenerated) =
         generated::written(&hand.tree, &hand.base, &hand.listed, &mut hand.tool)?;
     hand.listed.clone_from(&hand.base);
-    // 485 T115: each one named in the resolved list, so a resume after a refusal below holds it as a rule's
+    // each is named in the resolved list, so that a resume after a refusal below holds it as a rule's
     hand.noted(&regenerated)?;
-    // 486 T09 (plan D7): its ledger rows written into the tree before the first pass reads the ledger, committed with the work
+    // its ledger rows are written into the tree before the first pass reads the ledger, and committed with the work
     let rows = rows::written(&hand.tree, hand.f.feature(), hand.f.tasks());
-    // ...and its commit marked where they were, so the landing reads it as no earlier hand-in (`rows_filed.rs`)
+    // the commit is marked where every such write ran, so that the landing files none for it (`rows_filed.rs`)
     let message = rows::stamped(&message, rows.is_empty());
     Ok(Written {
         unmarked,
@@ -138,7 +138,7 @@ fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
 
 // The first pass asked of the work, its `first-pass` line stepped; its refusal, none where it passed or the commit was carried.
 fn first_asked(hand: &Hand, first: FirstPass, message: &str) -> Option<Reply> {
-    // a carried commit's first pass was answered before its swap was lost: its rows are the builder's own files (D17 step 4)
+    // a carried commit's first pass was answered before its swap was lost, and is not asked again
     if hand.carried {
         return None;
     }
@@ -163,7 +163,7 @@ fn first_asked(hand: &Hand, first: FirstPass, message: &str) -> Option<Reply> {
 // or git's commit fails.
 fn made(hand: &mut Hand, message: &str) -> Result<Result<Made, Reply>, String> {
     let ((tree, base), again) = (where_of(hand), rerun(hand));
-    // the records a clear first pass wrote into the tree go into the commit with the work (D4)
+    // the records a clear first pass wrote into the tree go into the commit with the work
     let began = SystemTime::now();
     must(&hand.tree, &["add", "-A"])?;
     let staged = lines(&must(
@@ -174,10 +174,10 @@ fn made(hand: &mut Hand, message: &str) -> Result<Result<Made, Reply>, String> {
         hand.spent()?;
         return Ok(Err(said(format!("hand-in: nothing to hand in - the base {base} already holds every change of the work (its scratch commit {}); make builder-tree-release T={} F={} frees the tree\n", Hand::short(&hand.sha), hand.f.tasks().join(","), hand.f.feature()), 2)));
     }
-    // 477 T623: the tick's span opens on this staging, its own part
+    // the staging is a part of the tick's step, timed as its own
     hand.f.part("stage", began);
     // PROCESS: TASK_TICK_BRANCH.tick_in_hand_in
-    // 486 T05 (plan D2): the hand-in carries its tick - box, note and archive move - into its one commit
+    // the hand-in carries its tick - box, note and archive move - in its one commit
     let (ticked, tick_only) = match own_tick::in_commit(hand, message, &staged, began)? {
         Ok(done) => done,
         Err(refused) => return Ok(Err(refused)),
@@ -201,11 +201,12 @@ fn made(hand: &mut Hand, message: &str) -> Result<Result<Made, Reply>, String> {
 fn kept(hand: &mut Hand, made: &Made, w: &Written, onto: bool) -> Result<Reply, String> {
     let ((tree, base), sha) = (where_of(hand), made.sha.as_str());
     let began = SystemTime::now();
-    // a copied measurement script flagged, never refused (461 T211), read before the keep releases the tree
+    // a copied measurement script is flagged, never refused; read before the keep releases the tree
     let flagged = copied::notice(&hand.tree, &hand.base, sha);
-    // a feature with no plan review the work brings into the batch, told (497 T71)
+    // a feature with no plan review that the work brings into the batch is told
     let brought = unreviewed::notice(&hand.tree, &hand.base, sha);
-    // the claims its commit owes a check, read before the keep and said on the lane's owed line once it is kept (497 T59)
+    // the claims its commit owes a check are read before the keep releases the tree, and said on the lane's owed line once it is
+    // kept
     let commit = claims_owed::Commit {
         tree: &hand.tree,
         base: &hand.base,
@@ -240,8 +241,8 @@ fn kept(hand: &mut Hand, made: &Made, w: &Written, onto: bool) -> Result<Reply, 
     Ok(kept)
 }
 
-// A [blocking] hand-in of tooling only, on `staging` now, landed on main at once by land-tooling's route (468 T46, `direct.rs`),
-// asked only where `asked` (the commit went onto `staging` and its keep held); its line, the `direct` step stepped beside it.
+// A [blocking] hand-in of tooling only, on `staging` now, landed on main at once by land-tooling's route (`direct.rs`), asked only
+// where `asked` (the commit went onto `staging` and its keep held); its line, the `direct` step stepped beside it.
 fn landed_direct(
     hand: &Hand,
     sha: &str,

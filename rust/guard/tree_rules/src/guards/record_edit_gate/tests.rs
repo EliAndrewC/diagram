@@ -1,4 +1,4 @@
-// The gate over a fixture clone, the shell guard stubbed (`tests/hooks/test-record-edit-hooks.sh` drives the real one).
+// The prefilter over a fixture clone; `tests/hooks/test-record-edit-hooks.sh` drives the whole hook.
 
 use std::path::{Path, PathBuf};
 
@@ -32,7 +32,7 @@ fn a_plain_call_concerns_nothing_and_a_record_call_does() {
     assert_eq!(bash("make quick"), None);
     assert_eq!(bash("make done"), Some("pretool-bash"));
     assert_eq!(bash("FULL=1 make -s done"), Some("pretool-bash"));
-    // feature 451 T02: the gate read by the one make detector, past `timeout` and `flock`
+    // the gate is read by the one make detector, past `timeout` and `flock`
     assert_eq!(bash("timeout 2400 make done"), Some("pretool-bash"));
     assert_eq!(bash("flock /tmp/x make done"), Some("pretool-bash"));
     assert_eq!(bash("echo make done"), None);
@@ -71,7 +71,7 @@ fn a_plain_call_concerns_nothing_and_a_record_call_does() {
     assert_eq!(bash("ls"), Some("pretool-bash"));
     assert_eq!(edit("/r/notes.md"), None);
     assert_eq!(edit("/r/specs/449-x/plan.md"), Some("pretool"));
-    let moved = "/r/specs/open/features/449-x/plan.md"; // 498 T05
+    let moved = "/r/specs/open/features/449-x/plan.md";
     assert_eq!(edit(moved), Some("pretool"));
 }
 

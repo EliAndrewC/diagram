@@ -1,0 +1,2 @@
+# at 7b4152980e
+git grep -h 'record-format' -- docs/records | grep -oiE '[0-9]+ SESSION NOTE' | sort | uniq -c    # 948 none, 60 one, 8 two

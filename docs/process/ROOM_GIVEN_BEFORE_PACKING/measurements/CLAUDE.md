@@ -1,0 +1,2 @@
+- The arbiter records, `specs/*/arbiter.jsonl`, that speak of more room: a run's `commands.txt`.
+- The bound: the words are searched for, so a ruling that gave room in other words is missed.

@@ -1,29 +1,30 @@
-// THE REFERENCES WRITTEN AGAIN WHERE A CHANGE MOVED THEM (483 T32; the GM 2026-12-12 settling T09, request.md: `refs.json` stays
-// stored and is regenerated at landing, only for the idents whose naming files the batch changed - "we need to get that validation
-// time down eventually"). The hand-in and `make file-staged` hand [`refresh`] the paths their change holds (since 486 T10 the
-// hand-in, not the lane's landing: a landing writes no tracked file, plan D7); it tells the
-// new-layout idents those paths touch without reading the tree, and writes their `refs.json` from one [`Scan`] for them alone, as
-// `make process-refs` writes one. An ident is touched by a changed path that is
+// The references written again where a change moved them. `refs.json` is stored, and is regenerated only for the idents a change
+// touches, so that a change touching none costs no scan of the tree. The hand-in and the filings onto `staging`
+// (`rust/gate/crates/land_filing/src/process_refs.rs`) give [`refresh`] the paths their change holds. It finds the new-layout idents
+// those paths touch without reading the whole tree, and writes their `refs.json` from one [`Scan`], as `make process-refs` writes one.
+// An old-layout ident has none.
+//
+// An ident is touched by a changed path that is
 // - under its own directory (its `names`; a new ident's first files);
 // - a file its stored `refs.json` lists - a citer, a namer or a rule reference's file: one that stopped naming it, or is gone;
-// - a file outside `specs/` that names it now, as a whole word: one that began to (a spec file's naming is not collected, 495 T45,
-//   so a filing changing `specs/` alone writes no `refs.json` but by the next way); or
-// - a path, or a directory holding one, its own files name: a named path added or deleted moves `names`, the compared list. A
+// - a file outside `specs/` that names it now, as a whole word: one that began to; a file under `specs/` is never collected, so a
+//   filing that changes `specs/` alone writes no `refs.json` but by the next way; or
+// - a path, or a directory holding one, that its own files name: a named path added or deleted moves `names`, the compared list. A
 //   directory a changed file stands in counts whether or not the change made or emptied it, so an ident naming a broad directory
-//   is written again more often than it moves, never less; the write is skipped where the bytes are the same.
+//   is considered more often than it moves, never less; the write is skipped where the bytes are the same.
 //
-// What is read: each changed file once, and each new-layout ident's `refs.json` and own files - never the tree's other files, and
-// no `git grep` where nothing is touched. WHY: the whole check over 106 idents is 1.47-1.65 s a run, one `make process-refs` 0.63 s
-// (2026-12-12). An old-layout ident takes none (FR-001).
+// To find them, each changed file is read once, and each new-layout ident's `refs.json` and own files, but none of the tree's other
+// files; where nothing is touched there is no `git grep`.
 //
-// An ident HELD (483 T35): the refs are written from the working tree but committed on HEAD alone, so a touched ident whose
-// `names` an uncommitted or untracked change would move is left as it stands and returned held, for its caller to say.
+// Where the caller commits on HEAD alone (`hold`), an ident is held if an uncommitted or untracked change would move its `names`, since
+// the lists are written from the working tree. It is left as it stands and returned, and the caller writes it from a clean checkout of
+// HEAD. A hand-in commits the whole tree and holds none.
 //
-// UNTIL NONE MOVES (495 T50, [`settle`]): a `refs.json` is itself a file naming idents, so one written moves the lists of the idents
-// it begins or stops naming, and those are written again, each from the scan brought up to the files just written - one grep still.
-// WHY: 495 T46's hand-in (0fba7a942a) wrote two idents' lists before the new LIVE_RUN_NOT_ABANDONED/refs.json stood, each a line
-// short, and its close-out refused them after every review had passed. IT ENDS: an ident written agrees with every other list as it
-// stands, so of two lists only one that lacks the other's line is written again, and then both hold it or neither does.
+// The writing goes on until no list moves ([`settle`]). A `refs.json` is itself a file naming idents, so writing one moves the lists of
+// the idents it begins or stops naming. Those are written again, each from the scan brought up to the files just written, still with one
+// grep; written once only, a list could lack its line for a `refs.json` written after it. It ends, because an ident just written agrees
+// with every other list as it stands: of two lists only one that lacks the other's line is written again, and then both hold it or
+// neither does.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -90,9 +91,9 @@ fn listed(stored: &Value) -> BTreeSet<String> {
     files
 }
 
-// Whether some new-layout ident is touched both by `work` and by `moved`, another's change laid under it since the lists were written
-// (501 T75): where none is, each list the work wrote stands as it was written, and nothing is grepped to say so. `placed` is what of
-// `moved` was added or deleted, the paths whose standing it moves: a file only modified moves no `names` by the fourth way.
+// Whether some new-layout ident is touched both by `work` and by `moved`, another's change laid under it since the lists were written.
+// Where none is, each list the work wrote stands as it was written, and no grep is needed to know it. `placed` is what of `moved` was
+// added or deleted: only those paths can move `names` by the fourth way, never a file that was only modified.
 pub(in super::super) fn shared(
     root: &Path,
     work: &[String],
@@ -107,15 +108,7 @@ pub(in super::super) fn shared(
 // is what the fourth way reads.
 fn touched(root: &Path, changed: &[String], placed: &[String]) -> Vec<String> {
     // each such path and each directory it stands in, as `names` tells a path
-    let mut paths = BTreeSet::new();
-    for file in placed {
-        let mut at = file.as_str();
-        paths.insert(at.to_owned());
-        while let Some((dir, _)) = at.rsplit_once('/') {
-            paths.insert(dir.to_owned());
-            at = dir;
-        }
-    }
+    let paths = paths_of(placed);
     // each changed file that stands, read once - none under `SPECS`, whose naming no list holds
     let texts: Vec<Vec<u8>> = changed
         .iter()
@@ -140,6 +133,13 @@ fn touched(root: &Path, changed: &[String], placed: &[String]) -> Vec<String> {
         .collect()
 }
 
+// Whether some new-layout ident's own files name one of `placed`, paths added or deleted, or a directory one stands in: the fourth way
+// alone, for a change that no other way reaches.
+pub(in super::super) fn placed_named(root: &Path, placed: &[String]) -> bool {
+    let paths = paths_of(placed);
+    !placed.is_empty() && idents(root).iter().any(|n| names_one(root, n, &paths))
+}
+
 // Whether `name`'s own files name one of `paths`.
 fn names_one(root: &Path, name: &str, paths: &BTreeSet<String>) -> bool {
     let own = place(name);
@@ -151,8 +151,8 @@ fn names_one(root: &Path, name: &str, paths: &BTreeSet<String>) -> bool {
     })
 }
 
-// What [`refresh`] did: each `refs.json` written, from the tree's top, and each touched ident held - left as it stands, its
-// references not to be told from the working tree (483 T35).
+// What [`refresh`] did: each `refs.json` written, and each touched ident held - left as it stands, because its references cannot be told
+// from the working tree.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Refreshed {
     // Each `refs.json` written, from the tree's top.
@@ -161,9 +161,8 @@ pub struct Refreshed {
     pub held: Vec<String>,
 }
 
-// The `refs.json` of each new-layout ident `changed` touches, and of each those move in turn ([`settle`]), written where it differs -
-// but, where `hold`, an ident HELD where the tree's uncommitted or untracked change would enter what its HEAD commits (483 T35,
-// [`held`]).
+// The `refs.json` of each new-layout ident `changed` touches, and of each those move in turn ([`settle`]), written where it differs.
+// Where `hold`, an ident is held if the tree's uncommitted or untracked change would enter what its HEAD commits ([`held`]).
 pub(in super::super) fn refresh(
     root: &Path,
     changed: &[String],
@@ -172,8 +171,8 @@ pub(in super::super) fn refresh(
     settle(root, touched(root, changed, changed), hold)
 }
 
-// The `refs.json` of each ident of `start` written where it differs, and of each ident a written one moves, until none moves (the
-// module's UNTIL NONE MOVES); nothing read where `start` is empty. The scan is of every new-layout ident, any of which may move.
+// The `refs.json` of each ident of `start` written where it differs, and of each ident a written one moves, until none moves; nothing
+// is read where `start` is empty. The scan is of every new-layout ident, any of which may move.
 pub(super) fn settle(root: &Path, start: Vec<String>, hold: bool) -> Result<Refreshed, String> {
     if start.is_empty() {
         return Ok(Refreshed::default());
@@ -216,7 +215,7 @@ fn current(root: &Path, rel: &str, body: &str) -> bool {
     std::fs::read_to_string(root.join(rel)).is_ok_and(|t| t == body)
 }
 
-// Whether `name` is a new-layout ident whose `refs.json` is what one scan of the tree writes; nothing written (497 T24).
+// Whether `name` is a new-layout ident whose `refs.json` is what one scan of the tree would write; nothing is written.
 pub(in super::super) fn stands(root: &Path, name: &str) -> bool {
     standing(root, name) && {
         let cited = cite::read(root);
@@ -237,13 +236,13 @@ fn write(root: &Path, name: &str, scan: &Scan<'_>) -> Result<Option<(String, Str
     Ok(Some((rel, body)))
 }
 
-// The `touched` idents parted into those to write and those HELD (483 T35): an ident is held where a change `git status` lists (untracked
-// files one by one, an ignored one never) stands in its directory, its `refs.json` aside, or where its own files name a path the
-// working tree holds and HEAD does not, or HEAD holds and the working tree does not - each word told against both trees' paths as
-// `names` tells it. WHY: the refs were written from the working tree and committed on HEAD alone, so another agent's draft in the
-// coordinator's tree, or an untracked file an ident names, entered the committed `names` (483 T32's `make file-staged`), and
-// `staging`'s check refused that ident stale once filed. No `ls-tree` where `git status`
-// lists nothing.
+// The `touched` idents parted into those to write and those held. An ident is held where a change that is uncommitted or in an
+// untracked file (an ignored one never) stands in its directory, its `refs.json` aside; or where its own files name a path that the
+// working tree holds and HEAD does not, or the other way round, each word told against both trees' paths as `names` tells it.
+//
+// The lists are written from the working tree and committed on HEAD alone, so without this another agent's draft in the same tree, or an
+// untracked file that an ident names, would enter the committed `names`, and the check would refuse that ident as stale once the
+// commit stood without them. Where git shows no such change there is no `ls-tree`.
 fn held(root: &Path, touched: Vec<String>) -> (Vec<String>, Vec<String>) {
     l7r_base::untracked::held(|| parted(root, touched))
 }

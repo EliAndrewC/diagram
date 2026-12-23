@@ -1,14 +1,13 @@
-// A conflict in a file outside a feature's spec directory resolved hunk by hunk (451 T300, part 2): a hunk with base lines is
-// merged by words ([`super::words`]); a hunk with NONE - each side added whole lines at one place - keeps both sides' blocks,
-// the clone's first, where the file's kind says what a block is:
+// A conflict in a file that no rule of its own takes, resolved hunk by hunk. A hunk with base lines is merged by words
+// ([`super::words`]). In a hunk with none, each side added whole lines at one place: where one side's lines hold the other's, the
+// fuller side is taken ([`held`]), else both sides' blocks are kept, the clone's first, where the file's kind says what a block is:
 //
-// - a Makefile: each side's lines open at a block's first line (not a recipe's tab-indented one) and hold a target's line, and
-//   no target is added by both - two targets' blocks (022170716b against b1d4a453fe's parent, T334's carry: `sampler` and its
-//   three, `builder-brief`); ours, ONE blank line, theirs, the blank line a side ended with kept at the end;
-// - a Markdown file: each side's lines are list lines with their continuation lines, kept as a tasks.md's are ([`super::both`]) -
-//   a bullet of theirs ours holds whole is not doubled, one bullet with different lines under it on each side stops.
+// - a Makefile: each side's lines open at a block's first line (not a recipe's tab-indented one) and hold a target's line, and no
+//   target is added by both. Ours, one blank line, theirs, with the blank line a side ended with kept at the end;
+// - a Markdown file: each side's lines are list lines with their continuation lines, kept as a tasks.md's are ([`super::both`]): a
+//   bullet of theirs that ours holds whole is not doubled, and one bullet with different lines under it on each side stops.
 //
-// Anything else added at one place by both - two functions of a Rust source, two paragraphs - stops: their order can matter.
+// Anything else both added at one place - two functions of a Rust source, two paragraphs - stops, since their order can matter.
 
 use super::words::{self, Prose};
 use super::{both, Kind};
@@ -59,10 +58,9 @@ fn split(side: &str) -> Vec<&str> {
     side.split_inclusive('\n').collect()
 }
 
-// ONE SIDE'S ADDED LINES HOLDING THE OTHER'S (477 T599 (b); lane-529's r557 on `staging` and lane-530's r558 on main allowed the
-// same two lints, and taking main stopped on five files, integrate repair r560): where one side's lines hold the other's whole, in
-// their order, the fuller side is the union of the two - nothing either added is lost, nothing is laid twice. A label: a deliberate
-// deviation from "subset" read as a set - lines held out of order have no one order both sides agree on, so they stop.
+// One side's added lines that hold the other's whole, in their order: the fuller side is then the union of the two, nothing either
+// added lost and nothing laid twice. A deliberate deviation from reading "holds" as a set: lines held out of order have no one order
+// both sides agree on, so they stop.
 pub fn held<'a>(ours: &'a str, theirs: &'a str) -> Option<&'a str> {
     let within = |small: &str, big: &str| {
         let mut rest = big.split_inclusive('\n');
@@ -80,8 +78,8 @@ pub fn held<'a>(ours: &'a str, theirs: &'a str) -> Option<&'a str> {
 // The rule's name in a resolved file's line.
 pub const HELD: &str = "one side's added lines holding the other's";
 
-// A diff3 merge (`git merge-file -p --diff3`) of a file no other rule takes, each conflict one both sides only added to and one side
-// holding the other's ([`held`]): its text, or [`super::NOT_HELD`].
+// A diff3 merge (`git merge-file -p --diff3`) of a file no other rule takes: its text, where both sides only added to each conflict and
+// one side holds the other's lines ([`held`]), else [`super::NOT_HELD`].
 pub(super) fn held_only(text: &str) -> Result<(String, &'static str), String> {
     let hunk = |[ours, base, theirs]: &[String; 3]| {
         held(ours, theirs)
@@ -92,7 +90,7 @@ pub(super) fn held_only(text: &str) -> Result<(String, &'static str), String> {
     Ok((hunks(text, &mut |sides| hunk(sides))?, HELD))
 }
 
-// `text`, a diff3 merge, with each conflict's three sides - ours, base, theirs - replaced by what `each` makes of them, or its error.
+// `text`, a diff3 merge, with each conflict replaced by what `each` makes of its three sides (ours, base, theirs), or its error.
 fn hunks(
     text: &str,
     each: &mut dyn FnMut(&[String; 3]) -> Result<String, String>,

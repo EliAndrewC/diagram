@@ -1,8 +1,6 @@
-// THE NAMES EVERY PIECE SHARES (494 T39): the logs', the queue's and the lane's file names, the refs and tags that modules under the
-// builders' queue and the lane read too. They stood in `builder_queue` and `lane_wake`, so a module asking for one constant reached
-// the whole queue, part of the import cycle of 27 modules 494 T16 measured
-// (`docs/records/measurements/2026-12-18/494-t16-shared-guard-split/results.md`). This module names no other of the crate.
-// GUARD_EDIT_OK: feature 494 T39 - constants moved to a lower module, no behavior changed
+// The names that several modules share: the file names of the logs, the queue and the lane, and their refs and tags. They stand in
+// a module that uses no other of the crate, so that a module which needs one constant does not come to depend on the whole queue or
+// lane, and import cycles do not grow out of it.
 
 use std::path::{Path, PathBuf};
 
@@ -18,11 +16,25 @@ pub const PAPERWORK_PREFIX: &str = "paperwork-";
 pub const LANE_DIR: &str = "l7r-lane";
 // The lane's log, in [`LANE_DIR`].
 pub const LANE_LOG: &str = "lane.jsonl";
-// GUARD_EDIT_OK: feature 477 T649 - the measurement class's tag, read beside `[measure]` by the brief's measurement reading
-// The measurement class's tag (477 T649), read with `[measure]` by `builder_brief::measurement`.
+// The tag of a measurement's task, which `builder_brief::measurement` reads as it does `[measure]`.
 pub const MEASUREMENT_TAG: &str = "[measurement]";
-// The tools' branch a hand-in lands on at `hand-in-base` `staged` (461 plan D17), promoted to `develop` by the correctness tier.
+// The branch that a hand-in lands on where the knob `hand-in-base` is `staged`. The correctness tier promotes it to `develop`.
 pub const STAGING: &str = "refs/heads/staging";
+
+// Whether `exe`, a command line's first word or a process's `comm`, names a program of the gate: `l7r-gate`, or an area's own
+// `l7r-gate-<area>`, which a tree whose tools differ from the kept build runs for that area's verbs. A reader of a process table
+// should ask this and not compare the name with `l7r-gate`, or it takes a runner that an area's program started for none. The
+// launcher, `l7r-gate.sh`, is no program of the gate.
+#[must_use]
+pub fn is_gate(exe: &str) -> bool {
+    let name = exe.rsplit('/').next().unwrap_or_default();
+    name.strip_prefix("l7r-gate").is_some_and(|rest| {
+        rest.is_empty()
+            || rest.strip_prefix('-').is_some_and(|area| {
+                !area.is_empty() && area.bytes().all(|b| b.is_ascii_lowercase())
+            })
+    })
+}
 
 // The lane's directory under the git common directory `common`.
 #[must_use]
@@ -30,12 +42,10 @@ pub fn lane_dir(common: &Path) -> PathBuf {
     common.join(LANE_DIR)
 }
 
-// GUARD_EDIT_OK: feature 494 T40 - moved from the lane's modules, since the pool's registry names a task branch too (490 T69), no behavior changed
-// A task of `feature`'s hand-in read as ITS OWN feature's (464 T129): `<feature>:<task>` - another feature's task of a repair
-// spanning features, as `builder_queue::repairs::tasks_of` names it (464 T111) and `make builder-done T=T621,464:T82 F=462` hands
-// it in - is that feature's task; a bare id is `feature`'s. WHY: the lane, the landing and the tick read a hand-in's tasks against
-// its one feature, so 464's T82 was looked for in 462's tasks.md, prefixed again as `462:464:T82` in a set of several features, and
-// kept under the invalid done ref `462-464:T82`. Every reader that matches a task to a tasks.md or a done ref asks here.
+// The feature and the bare id of `task`, one of `feature`'s hand-in. A hand-in may name another feature's task, `<feature>:<task>`,
+// as a repair that spans features does; a bare id is `feature`'s own. A reader that matches a task to a `tasks.md` or a done ref
+// should ask this: with the prefix left on, the task is looked for in the wrong feature's file, and the colon makes the ref's name
+// invalid.
 #[must_use]
 pub fn own<'a>(feature: &'a str, task: &'a str) -> (&'a str, &'a str) {
     task.split_once(':')
@@ -43,8 +53,9 @@ pub fn own<'a>(feature: &'a str, task: &'a str) -> (&'a str, &'a str) {
         .unwrap_or((feature, task))
 }
 
-// The branch a handout of `feature`'s `tasks` makes, `task/<feature>-<T1>[+<T2>...]` (`l7r_lane::task_refs` says why), each task read by its own
-// feature ([`own`]). No task gives `task/<feature>-`, which stands for none (`task_refs::names`).
+// The branch that a handout of `feature`'s `tasks` makes, `task/<feature>-<T1>[+<T2>...]` (`l7r_lane::task_refs` says why). Each
+// task is read by its own feature ([`own`]), which is named again where it is not the first task's. No task gives
+// `task/<feature>-`, which stands for none (`task_refs::names`).
 #[must_use]
 pub fn branch_of(feature: &str, tasks: &[&str]) -> String {
     let owned: Vec<(&str, &str)> = tasks.iter().map(|t| own(feature, t)).collect();

@@ -1,4 +1,4 @@
-// The hard ground's distance and level sets: their unit tests, against shapely's own figures (feature 444 T30).
+// The hard ground's distance and level sets: their unit tests, whose expected figures are the shapely library's.
 //
 // Research:
 //     the level set's tests - NONE: fixtures and assertions, deciding nothing about the place
@@ -59,7 +59,8 @@ fn the_grown_ground_s_rings_are_shapelys_to_a_foot() {
         assert_eq!(rings.len(), 2, "two parts at {d}");
         let mut lens: Vec<f64> = rings.iter().map(|r| length(r)).collect();
         lens.sort_by(f64::total_cmp);
-        // the level set's chords cut each round corner short by under a cell's sagitta: within a foot a hundred feet of ring
+        // the level set's chords cut each round corner short by less than a cell's sagitta: under a foot in each hundred feet of
+        // ring
         assert!((lens[1] - near).abs() < near / 100.0 && (lens[0] - far).abs() < far / 100.0);
         let anchor: Pt = (1200.0, 1250.0);
         let ring = rings

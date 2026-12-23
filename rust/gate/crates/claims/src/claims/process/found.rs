@@ -1,12 +1,11 @@
-// The process claims as the tree holds them now (feature 479 T15; plan D14): each `PROCESS:` citation that `cite` reads, a claim of
-// the unit it sits in, fingerprinted on that unit's text (`code`) and on each cited ident's decision blocks (`decision.md`'s, or `CLAUDE.md`'s then `why.md`'s, 483 plan D3) and `ident.json`
-// (`pages`, `research`), as a research claim is on its unit and its cited pages.
+// The process claims as the tree holds them now: each `PROCESS:` citation that `cite` reads, a claim of the unit it sits in,
+// fingerprinted on that unit's text (`code`) and on each cited ident's `ident.json` and decision blocks - `decision.md`'s, or
+// `CLAUDE.md`'s then `why.md`'s - (`pages`, `research`), as a research claim is on its unit and its cited pages.
 //
-// ITS UNIT, by the file's kind: in Rust the item of the claims crate's own reader (`units::items`, D14's reused reader) whose
-// lines, with the comments and attributes directly above it, hold the citation - T06's marker rule - else the whole file (a
-// module header's citation); in Markdown the section under the nearest heading above it, to the next heading of its level or higher, else the
-// whole file; in a script, a Makefile or TOML the run of non-blank lines around it. A unit renamed or moved is a new claim, owed a
-// fresh check (D14: the one-time migrations not reused).
+// Its unit goes by the file's kind. In Rust it is the item (`units::items`) whose lines, with the comments and attributes directly
+// above it, hold the citation, else the whole file (a module header's citation). In Markdown it is the section under the nearest heading
+// above it, to the next heading of its level or higher, else the whole file. In a script, a Makefile or TOML it is the run of non-blank
+// lines around it. A unit renamed or moved is a new claim, owed a fresh check.
 
 use std::path::Path;
 
@@ -15,7 +14,7 @@ use serde_json::{json, Map, Value};
 use super::cite;
 use crate::claims::units::{items, section_blocks, sha};
 
-// The two words that stand in an ident's place (plan D9).
+// The two words that stand in an ident's place.
 pub const WORDS: [&str; 2] = ["GUESS", "NONE"];
 
 // One process claim where it stands.
@@ -47,7 +46,7 @@ impl Claim {
 }
 
 // An ident's decision files at `root` in their order, each with its text ("" where it has none): `decision.md` in the old layout,
-// `CLAUDE.md` then `why.md` in the new (feature 483 plan D3, `super::decision_files`).
+// `CLAUDE.md` then `why.md` in the new (`super::decision_files`).
 pub fn decision(root: &Path, ident: &str) -> Vec<(&'static str, String)> {
     let dir = root.join(super::DIR).join(ident);
     super::decision_files(&dir)
@@ -56,8 +55,7 @@ pub fn decision(root: &Path, ident: &str) -> Vec<(&'static str, String)> {
         .collect()
 }
 
-// An ident's decision blocks at `root`: each of its decision files' blocks (`blocks`), chained in the files' order (483 plan D3) -
-// an old-layout ident's are its `decision.md`'s alone, as before.
+// An ident's decision blocks at `root`: each of its decision files' blocks (`blocks`), chained in the files' order.
 pub fn decision_blocks(root: &Path, ident: &str) -> Vec<(String, String)> {
     decision(root, ident)
         .iter()
@@ -143,8 +141,8 @@ fn unit_of(path: &str, text: &str, at: usize) -> (String, usize, String) {
     (name, lo, span(lo, hi))
 }
 
-// A Makefile rule line's first target (485 T28: a citation's key is its target alone, never the recipe's help text, whose commas
-// broke `claims-bundle UNITS=`), none for a comment, a recipe line, an assignment (`:=`, `::=`, `=`) or another line.
+// A Makefile rule line's first target, none for a comment, a recipe line, an assignment (`:=`, `::=`, `=`) or another line. A citation's
+// key takes the target alone, since the commas of a recipe's help text would break `claims-bundle UNITS=`, a comma-separated list.
 fn rule_target(line: &str) -> Option<&str> {
     if line.starts_with(['#', '\t', ' ']) {
         return None;

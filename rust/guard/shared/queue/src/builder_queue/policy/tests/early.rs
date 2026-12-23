@@ -1,12 +1,10 @@
-// 499 T73: a task whose run-list builder stopped before building, too early, is passed over by the ranking - what `make builder-next`
-// and the runner's walk read - said with the report's reason and what lifts it, until then; the last move of a task stands, and a
-// lane repair is never held so. WHY: the runner briefed 499 T63 three times in 7 minutes on 2026-12-21, each builder finding it
-// too early.
+// A task whose run-list builder stopped before building, too early, is passed over by the ranking - what `make builder-next` and
+// the runner's walk read - said with the report's reason and what lifts it, until then; the last move of a task stands, and a
+// lane repair is never held so. Else the runner briefs the task again within minutes, each builder finding it too early.
 
 use super::*;
 use std::fmt::Write as _;
 
-// GUARD_EDIT_OK: feature 499 T73 - a task its builder found too early passed over till its reason can have changed
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 // Asserts BUILDER_SCHEDULING_POLICY.one_ranking.
 #[test]
@@ -67,7 +65,7 @@ fn a_repair_of_a_task_held_off_is_still_offered() {
         .any(|p| p.name == "462 T301" && p.why.contains("until 462 T9999 lands")));
 }
 
-// 499 T62: a task waiting on a lane repair is held off while that repair is open, and offered once it is not.
+// A task waiting on a lane repair is held off while that repair is open, and offered once it is not.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 // Asserts BUILDER_SCHEDULING_POLICY.one_ranking.
 #[test]

@@ -1,11 +1,10 @@
-// The checks of the documents and the agent files: six Python tests ported to Rust tests in one cut by feature 449 T133, the round
-// arbiter's ruling `ask:449-phase3-remainder` Q3. FR-001b kept them through the Python tests' deletion because their subject - the
-// agent files, the CLAUDE.md files and the other documents - outlives the Python, and no Python piece's port gives them a date, so the
-// ruling ports them now. They live in the `checks` crate, the repository's text checks, whose tests already read the real tree and
-// declare the whole of it (`reads = ["."]`), so `make rust-test` runs them again whenever a file they read changes.
+// The checks of the documents and the agent files, run as tests over the real tree. They live in the `checks` crate because its tests
+// declare the whole tree as what they read (`reads = ["."]` in its `Cargo.toml`), so `make rust-test` runs them again whenever a file they
+// read changes.
 //
-// Each check is a function that returns its problems, each one naming its fix, and each real-tree test asserts the list is empty, so a
-// failure prints every problem with its fix; a self-test seeds each defect so every message is proven to fire.
+// Most checks are a function that returns its problems, each one naming its fix, and a real-tree test that asserts the list is empty, so a
+// failure prints every problem with its fix. A second test seeds the defects, to prove that the messages fire. `item_labels` and
+// `source_tags_file` only run a check of another crate over the real tree.
 
 pub(super) mod agent_models;
 mod agent_waves;
@@ -26,8 +25,8 @@ use std::path::{Path, PathBuf};
 
 use fancy_regex::Regex;
 
-// The repository the tests check. Read from the environment at run time, which `cargo test` and the coverage run both set, rather
-// than baked in by `env!`: T133's proof of sameness ran the built test binary over a scratch copy of the tree by pointing it there.
+// The repository the tests check. It is read from the environment at run time, which `cargo test` and the coverage run both set, and not
+// baked in by `env!`, so that a built test binary can be pointed at another copy of the tree.
 fn root() -> PathBuf {
     PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("../../../..")
 }
@@ -36,13 +35,12 @@ fn re(pattern: &str) -> Regex {
     l7r_base::regex::build(pattern).unwrap()
 }
 
-// A file as Python's `read_text` reads it (`\r\n` and `\r` read as `\n`), or "" where it cannot be read: a missing file fails the
-// check that asked for its words, as the Python's raise did.
+// A file's text with `\r\n` and `\r` read as `\n`, or "" where it cannot be read: a missing file fails the check that asked for its words.
 fn read(path: &Path) -> String {
     l7r_records::features::read_text(path).unwrap_or_default()
 }
 
-// `path` relative to `root`, as the Python's `relative_to` printed it.
+// `path` relative to `root`, or whole where it does not stand under it.
 fn rel(path: &Path, root: &Path) -> String {
     path.strip_prefix(root)
         .unwrap_or(path)
@@ -50,7 +48,7 @@ fn rel(path: &Path, root: &Path) -> String {
         .into_owned()
 }
 
-// The files directly in `dir` whose names end in `suffix` (`dir.glob("*<suffix>")`), sorted; `""` takes every file.
+// The files directly in `dir` whose names end in `suffix`, sorted; `""` takes every file.
 fn files_in(dir: &Path, suffix: &str) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = std::fs::read_dir(dir)
         .into_iter()
@@ -63,7 +61,7 @@ fn files_in(dir: &Path, suffix: &str) -> Vec<PathBuf> {
     out
 }
 
-// Every directory under `dir`, itself first (what `**` walks): a symlinked directory is not entered, as Python 3.13's `glob` does not.
+// Every directory under `dir`, itself first. A symlinked directory is not entered.
 fn dirs_under(dir: &Path) -> Vec<PathBuf> {
     let mut out = vec![dir.to_path_buf()];
     let mut at = 0;
@@ -82,7 +80,7 @@ fn dirs_under(dir: &Path) -> Vec<PathBuf> {
     out
 }
 
-// `dir.glob("**/*<suffix>")`: every file at any depth under `dir` whose name ends in `suffix`, sorted.
+// Every file at any depth under `dir` whose name ends in `suffix`, sorted.
 fn files_under(dir: &Path, suffix: &str) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = dirs_under(dir)
         .iter()

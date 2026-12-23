@@ -1,7 +1,6 @@
-// A BATCH'S FIX-UP READ FROM ITS LOG AND ITS REF (feature 491 T06; plan D1, the reader's half of [`super`]): what the lane's lines
-// say of it - asked, arrived, dropped, still waited for - and what a carry of its commit came to, as pure functions over the lines
-// and the ref's reading [`At`], so each is tested on lines held in memory. The readings of the ref are asked of `git` by the caller's
-// `at`, and only where no `fixed` line records the commit (464 T21).
+// A batch's fix-up read from its log and its ref: whether it was asked, arrived, was dropped or is still waited for, and what a
+// carry of its commit came to. These are pure functions over the lane's lines and the ref's reading [`At`], so that each is tested
+// on lines held in memory. The caller's `at` asks `git` for the ref, and only where no `fixed` line records the commit.
 
 use serde_json::Value;
 
@@ -42,9 +41,9 @@ pub fn taken(line: &Value, at: At) -> Option<String> {
     (at.parent == line["base"].as_str()? && !at.tip.is_empty()).then_some(at.tip)
 }
 
-// Batch `id`'s fix-up commit asked by `line`: the last `fixed` line's where one records it (464 T21: a snapshot batch's ref moves
-// once a revert or a cut re-forms its candidate, so a later run of the batch reads the commit from here), else the one the ref `at`
-// holds, where it arrived.
+// Batch `id`'s fix-up commit asked by `line`: the last `fixed` line's where one records it, else the one the ref `at` holds, where
+// it arrived. The log comes first because a snapshot batch's ref moves off the commit once a revert or a cut forms its candidate
+// again.
 pub fn commit(
     lines: &[Value],
     id: &str,
@@ -70,7 +69,7 @@ pub fn fix(lines: &[Value], id: &str, at: &dyn Fn(&Value) -> Option<At>) -> Fix 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Carry {
     Carried,
-    // stopped on the lane's own tree, no conflict: the runner's stop, the commit kept (461 T156)
+    // stopped on the lane's own tree, no conflict: the runner stops and the commit is kept
     Stopped,
     // stopped otherwise: the commit dropped for the rest of the batch
     Dropped,

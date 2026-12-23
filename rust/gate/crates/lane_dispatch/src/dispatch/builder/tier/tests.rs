@@ -1,7 +1,7 @@
-// The correctness tier's repair builder (468 T98): nothing briefed at the knob's default; at `runner` the very command
-// `make builder-next` prints for the open entry run, and the builder started in its tree with the snapshot's and repair's marker on
-// the pinned prompt; a builder that ended with nothing handed in written again unmoved, once, and none once its hand-in answers the
-// entry. No real `claude` is ever started.
+// The correctness tier's repair builder: nothing briefed at the knob's default; at `runner` the very command `make builder-next`
+// prints for the open entry run, and the builder started in its tree with the snapshot's and repair's marker on the pinned
+// prompt; a builder that ended with nothing handed in written again unmoved, once, and none once its hand-in answers the entry.
+// No real `claude` is ever started.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -156,13 +156,13 @@ fn nothing_is_briefed_at_the_default_and_the_builder_starts_in_its_tree_at_runne
     assert!(within(
         || std::fs::read_to_string(&built.sent.log).is_ok_and(|t| t.contains(&want))
     ));
-    // a live builder is not stranded - asked until it reads so: the stub's `exec sleep` follows its echo, and `/proc/<pid>/environ`
-    // reads empty while that exec swaps its memory (snapshot check-1074 red once on it); a dead builder never reads live
+    // a live builder is not stranded, asked until it reads so: the stub's `exec sleep` follows its echo, and
+    // `/proc/<pid>/environ` reads empty while that exec swaps its memory; a dead builder never reads live
     assert!(within(|| stranded(&common, Path::new("/proc")).is_empty()));
     let _ = Command::new("kill")
         .arg(built.sent.pid.to_string())
         .status();
-    // its end awaited: a live builder's repair rides it (468 T200), so the owed lines below would start none
+    // its end awaited: a live builder is restarted or ridden by its repair's next owed line, and the lines below are to find none
     assert!(within(|| !super::running(&common, Path::new("/proc"))));
     // no repair, or one no longer open: nothing briefed, the session's line
     let none = json!({"id": "check-8", "line": "lane: check-8 red"});
@@ -196,7 +196,7 @@ fn a_builder_ended_with_nothing_handed_in_wakes_once_and_a_hand_in_wakes_none() 
     let built = owe(&common, &env, &fields).unwrap().unwrap();
     let proc = Path::new("/proc");
     assert!(within(|| !stranded(&common, proc).is_empty()));
-    // the repair's turn held by the tier's own restart of it (494 T90): left to that
+    // the repair's turn held by the tier's own restart of it: left to that
     let held = crate::dispatch::run::one_path::turn(&common, "r1", 0.0);
     assert!(held.is_some());
     assert!(wake(&common, "2026-12-03T10:59:00Z", proc).is_empty());
@@ -245,7 +245,7 @@ fn a_started_builder_runs_until_its_process_ends() {
     let fields = json!({"id": "check-7", "repair": "r1", "line": "lane: check-7 red"});
     let built = owe(&common, &env, &fields).unwrap().unwrap();
     assert!(within(|| super::running(&common, proc)));
-    // 468 T201: a later ejection joined to its repair while it runs restarts it on the entry as it now stands, in its tree, no wake
+    // a later ejection joined to its repair while it runs restarts it on the entry as it now stands, in its tree, no wake
     let asked = t.path().join("asked");
     std::fs::remove_file(&asked).unwrap();
     let _ = take_unread(&common);
@@ -277,7 +277,7 @@ fn a_started_builder_runs_until_its_process_ends() {
     assert!(within(|| !super::running(&common, proc)));
 }
 
-// A builder whose hand-in runs under it is never cut (468 T201, as 468 T100's restart): the joined line rides its own, no wake.
+// A builder whose hand-in runs under it is never cut: the joined line rides its own, no wake.
 #[test]
 fn a_joined_ejection_rides_a_builder_handing_in() {
     let (t, common) = repo("t201-rides");
@@ -325,8 +325,8 @@ fn a_joined_ejection_rides_a_builder_handing_in() {
     assert!(within(|| !super::running(&common, proc)));
 }
 
-// 468 T201: a restart waits for the builder it stopped to end - read alive at first, then a zombie - and returns once it has, long
-// before its bound.
+// A restart waits for the builder it stopped to end - read alive at first, then a zombie - and returns once it has, long before
+// its bound.
 #[test]
 fn a_restart_waits_for_the_stopped_builder_to_end() {
     let t = TempDir::new("t201-ended");
@@ -347,8 +347,8 @@ fn a_restart_waits_for_the_stopped_builder_to_end() {
     assert!(t0.elapsed() < Duration::from_millis(super::ENDED_MS));
 }
 
-// Repair r1's builder started at `runner` (the knob set) on a stub that lingers as a `claude -p` held by a Stop hook's waiter does
-// (477 T05's lane-224): `sh` with a `sleep` under it, never exiting by itself.
+// Repair r1's builder started at `runner` (the knob set) on a stub that lingers as a `claude -p` held by a Stop hook's waiter
+// does: `sh` with a `sleep` under it, never exiting by itself.
 fn lingering(t: &TempDir, common: &Path) -> super::super::Built {
     let tree = t.path().join("pool-t5");
     std::fs::create_dir_all(&tree).unwrap();
@@ -381,8 +381,8 @@ fn handed_in() -> serde_json::Value {
     json!({"utc": "2026-12-03T11:02:00Z", "event": "done", "repair_of": "r1", "commit": "fix1", "detail": "468 T5"})
 }
 
-// RED FIRST (477 T09): the tier's repair builder handed in and lingers on, as lane-224's review did (477 T05) - the lane's sweep
-// ends it past its grace and logs the reap, as it does the lane's own agents.
+// The tier's repair builder handed in and lingers on: the lane's sweep ends it past its grace and logs the reap, as it does the
+// lane's own agents.
 #[test]
 fn a_repair_builder_lingering_after_its_hand_in_is_reaped_by_the_sweep() {
     let (t, common) = repo("t09-reap-red");
@@ -394,7 +394,7 @@ fn a_repair_builder_lingering_after_its_hand_in_is_reaped_by_the_sweep() {
     pool(&common, &[handed_in()]);
     let made = crate::moves::sweep(&common, "2099-01-01T00:00:00Z");
     let ended = within(|| !alive());
-    // the old code leaves it: ended here by the pid this test's owe spawned
+    // ended here too by the pid this test's owe spawned, so a sweep that left it leaves no process behind
     crate::dispatch::builder::stop(&[pid]);
     assert!(ended, "the builder still lives after the sweep: {made:?}");
     let reap = made.iter().find(|l| l["move"] == "reap").unwrap();
@@ -403,9 +403,8 @@ fn a_repair_builder_lingering_after_its_hand_in_is_reaped_by_the_sweep() {
     assert_eq!(reap["signal"], "TERM");
 }
 
-// RED FIRST (477 T09): a later ejection joins repair r1 (468 T200) after its builder handed in its own task and lingers on: it
-// rides no builder that has stopped working - at the knob's default the line is the session's, waking it, not left to wait on
-// that builder.
+// A later ejection joins repair r1 after its builder handed in its own task and lingers on. It does not ride that builder, which
+// has stopped working: at the knob's default the line is the session's, waking it, not left to wait on that builder.
 #[test]
 fn a_joined_ejection_rides_no_builder_that_handed_in_its_tasks() {
     let (t, common) = repo("t09-rides-red");
@@ -444,8 +443,8 @@ fn a_joined_ejection_rides_no_builder_that_handed_in_its_tasks() {
     assert_eq!(woke, ["lane: check-8 red, joined repair r1"]);
 }
 
-// 477 T09: the reap leaves a builder still at its tasks, and one whose output was written within its grace; past it, the one that
-// handed in is sent TERM, keyed by its repair, the `sleep` under it counted - and once gone, nothing more.
+// The reap leaves a builder still at its tasks, and one whose output was written within its grace; past it, the one that handed
+// in is sent TERM, keyed by its repair, the `sleep` under it counted - and once gone, nothing more.
 #[test]
 fn a_repair_builder_is_reaped_only_past_its_grace_after_its_hand_in() {
     let (t, common) = repo("t09-reap");
@@ -475,7 +474,7 @@ fn a_repair_builder_is_reaped_only_past_its_grace_after_its_hand_in() {
     assert!(super::reap(&common, late, proc, 600.0).is_empty());
 }
 
-// 477 T09: what reads a builder's tasks handed in - its brief's `T=` tasks none left open on its entry - and the moment it did.
+// What reads a builder's tasks as handed in - its brief's `T=` tasks none left open on its entry - and the moment it did.
 #[test]
 fn a_builder_has_handed_in_once_no_task_its_brief_names_is_left_open() {
     let (_t, common) = repo("t09-handed-in");
@@ -507,15 +506,15 @@ fn a_builder_has_handed_in_once_no_task_its_brief_names_is_left_open() {
     assert_eq!(super::handed_in(&common, &briefed, &[joined]), at);
 }
 
-// 477 T12: a repair builder whose run ended with nothing handed in, held open by a hook's waiter - its output holding its final
-// message - is reaped past its grace from that write, its entry still open.
+// A repair builder whose run ended with nothing handed in, held open by a hook's waiter - its output holding its final message -
+// is reaped past its grace from that write, its entry still open.
 #[test]
 fn a_repair_builder_whose_run_ended_with_nothing_handed_in_is_reaped() {
     let (t, common) = repo("477-t12-tier-ran-out");
     let built = lingering(&t, &common);
     let pid = built.sent.pid;
     let proc = Path::new("/proc");
-    // f310: its startup stderr line written (kept beside its output, which stays empty), quiet past any grace: at work
+    // with only its startup stderr line written (beside its output, which stays empty), quiet past any grace, it is at work
     let err = crate::dispatch::stderr_of(&built.sent.log);
     assert!(within(|| std::fs::metadata(&err).is_ok_and(|m| m.len() > 0)));
     assert_eq!(std::fs::metadata(&built.sent.log).unwrap().len(), 0);
@@ -534,8 +533,7 @@ fn a_repair_builder_whose_run_ended_with_nothing_handed_in_is_reaped() {
     assert_eq!(made[0]["why"], crate::dispatch::reap::RAN_OUT);
 }
 
-// 477 T586: the repair's prompt carries a bounded part of a long lane line, the rest said to be in the lane's log - r554's
-// line ran to 876,457 bytes, a hand brief of the same repair to 3.5 KB.
+// The repair's prompt carries a bounded part of a long lane line, the rest said to be in the lane's log.
 #[test]
 fn a_long_line_is_carried_cut_with_where_the_whole_one_stands() {
     let long = format!("lane: red ({})", "crate_b/m.rs (why); ".repeat(20_000));
@@ -546,7 +544,7 @@ fn a_long_line_is_carried_cut_with_where_the_whole_one_stands() {
     assert!(p.contains(cut), "{p}");
 }
 
-// The stand-in builder of a 489 T60 case: it lives until killed.
+// A stand-in builder that lives until killed.
 fn living(dir: &Path) -> String {
     let stub = dir.join("living");
     l7r_gate_core::write_executable(&stub, "#!/bin/sh\nexec sleep 30\n");
@@ -562,14 +560,14 @@ fn run_list_pick(common: &Path) -> (String, String) {
     ("468 T5 (repair r1)".to_owned(), cmd)
 }
 
-// A started builder's group killed (a pid its own spawn returned, fix.md's 468 T190).
+// A started builder's group killed, by a pid its own spawn returned and never any other.
 fn kill(pid: u32) {
     let group = l7r_base::signal::Target::Group(pid);
     l7r_base::signal::send(group, l7r_base::signal::SIGKILL);
 }
 
-// RED FIRST (489 T60): the run list's pick of a repair, read before the correctness tier started its builder, is dispatched by
-// no second path - on 2026-12-18 at 15:10:18-33Z the two briefed r621 at once. Nothing briefed, nothing written.
+// The run list's pick of a repair, read before the correctness tier started its builder, is dispatched by no second path, which
+// would put two builders on one repair. Nothing briefed, nothing written.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn the_run_list_dispatches_no_repair_the_tier_has_started() {
@@ -597,8 +595,8 @@ fn the_run_list_dispatches_no_repair_the_tier_has_started() {
     assert!(!asked.exists());
 }
 
-// RED FIRST (489 T60): the other order - the run list's builder works the repair when the tier owes it, so the tier briefs
-// nothing and its line names that builder and wakes no session; its end is the run list's to say.
+// The other order: the run list's builder works the repair when the tier owes it, so the tier briefs nothing and its line names
+// that builder and wakes no session; its end is the run list's to say.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn the_tier_dispatches_no_repair_the_run_list_s_builder_works() {
@@ -627,7 +625,7 @@ fn the_tier_dispatches_no_repair_the_run_list_s_builder_works() {
     assert!(line.starts_with(&want), "{line}");
 }
 
-// A line from before 468 T201 names no marker: its builder is known by its own snapshot's.
+// A line that names no marker: its builder is known by its own snapshot's.
 #[test]
 fn a_line_with_no_marker_is_read_by_its_own_snapshot_s() {
     let t = TempDir::new("t201-old-line");
@@ -641,7 +639,7 @@ fn a_line_with_no_marker_is_read_by_its_own_snapshot_s() {
     assert!(!super::alive(t.path(), &line("check-8")));
 }
 
-// 499 T26: at `runner`, an account that refuses the start - a key account with no secrets file - briefs nothing: the line stays the
+// At `runner`, an account that refuses the start - a key account with no secrets file - briefs nothing: the line stays the
 // session's.
 #[test]
 fn a_refused_account_briefs_the_tier_s_repair_nothing() {

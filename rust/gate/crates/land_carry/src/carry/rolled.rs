@@ -1,14 +1,10 @@
-// A BOX ONE SIDE ROLLED OVER INTO A PART IS NO REMOVAL (494 T96): a filing that grows a feature's tasks.md past the md-size bar
-// rolls its open boxes into `tasks/<n>-...md` (477 T330), so tasks.md lacks them on that side while they stand open in a part. The
-// tick's rule ([`super::settled`]) read that as a removal, and an edit of the box on the other side - a finding folded under it
-// (477 T26) - as work the removal would lose, and stopped. Here, before the merge: a box the base's tasks.md holds, one side's
-// tasks.md lacks and its parts hold open, and the other side's tasks.md holds edited and open, is put back to the base's words on
-// the editing side, so the merge drops it from tasks.md as the roll did, and the edit is carried to the part it now stands in
-// ([`laid`]). A box truly ticked or withdrawn stands in no part of its side, so it is not read here and stops as before.
-//
-// WHY: on 2026-12-19 snapshot check-3272 (6795aac553) ran green in 16.3 min and was not promoted - its merge with develop
-// (d160f62c1e) refused 494 T83 for its folded note, where develop's filing of 494 T95 (a453e7aebc) had rolled T83, note and all,
-// into `tasks/09-t76-to-t89.md` while the snapshot ran.
+// A box one side rolled over into a part is no removal. A filing that grows a feature's tasks.md past the size bar rolls its open boxes
+// into `tasks/<n>-...md`, so tasks.md lacks them on that side while they stand open in a part. The tick's rule ([`super::settled`]) would
+// read that as a removal: it would drop the other side's edit of the box, or stop where the edit folded a finding under it. So before the
+// merge, a box that the base's tasks.md holds, one side's tasks.md lacks and its parts hold open, and the other side's tasks.md holds
+// edited and open, is put back to the base's words on the editing side. The merge then drops it from tasks.md as the roll did, and the edit
+// is carried to the part the box now stands in ([`laid`]). A box truly ticked or withdrawn stands open in no part of its side, so it is not
+// read here and the tick's rule settles it.
 
 // A box's edit on one side, owed to the part the other side rolled the box into.
 #[derive(Debug, PartialEq, Eq)]
@@ -38,9 +34,8 @@ fn ids(text: &str) -> Vec<&str> {
     text.lines().filter_map(super::settled::id).collect()
 }
 
-// The three tasks.md sides - base, ours, theirs - with each box one side rolled into its `parts` (ours' and theirs', each the parts'
-// texts joined) and the other side edited open put back to the base's words on the editing side; and each such edit (the module's
-// doc).
+// The three tasks.md sides (base, ours, theirs), with each box one side rolled into its `parts` and the other side edited open put back to
+// the base's words on the editing side; and each such edit. `parts` is ours' and theirs', each the texts of its parts joined.
 pub fn unrolled(sides: [&str; 3], parts: [&str; 2]) -> ([String; 3], Vec<Moved>) {
     let mut out = sides.map(str::to_owned);
     let mut moved = Vec::new();

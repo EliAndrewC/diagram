@@ -1,5 +1,5 @@
-// 451 T147's pin: a landing of T1 with T2's open plan review owed refuses nothing for T2, writes T1's own row, and still refuses a
-// ticked task's, a block review's and any other pass.
+// A landing of T1 with T2's open plan review owed refuses nothing for T2, writes T1's own row, and still refuses a ticked task's, a
+// block review's and any other pass.
 
 use std::fmt::Write as _;
 
@@ -55,7 +55,7 @@ fn a_landing_of_t1_leaves_t2_s_open_plan_review_and_writes_its_own() {
     let owed_t2 = before.stderr.contains("task T2") || before.stderr.contains("task T9");
     assert_eq!((before.code, owed_t1, owed_t2), (1, true, false));
     assert!(before.stdout.contains("2 open task(s) left to their own landings and sessions (451 T147, T157), which write their rows: 449-x T2, 451-y T9"));
-    // the landing's own write (a 449 landing's, as `write_ledger` runs it), then its check: nothing refused, T1's row written
+    // the landing's own write (a 449 landing's), then its check: nothing refused, T1's row written
     let wrote = cli(
         &args(&[&L[..], &["--write", "specs/449-x/ (make land)"]].concat()),
         &env,
@@ -162,8 +162,9 @@ fn an_open_task_s_plan_review_alone_refuses_nothing_and_says_so() {
     assert_eq!(own.code, 1);
 }
 
-// 451 T157's world: feature 449-x with T1-T4 started (T3 ticked) and T5 never started, a page session `ps` whose brief is T2's, and a
-// builder `b1` of the bundle T2, T4; each pass's transcript under `<session>/subagents/`, its meta beside it where `meta` gives one.
+// A world of record checks: feature 449-x with T1-T4 started (T3 ticked) and T5 never started, a page session `ps` whose brief is
+// T2's, and a builder `b1` of the bundle T2, T4. Each pass's transcript stands under `<session>/subagents/`, its meta file beside
+// it where `metas` gives one.
 fn record_world(
     tag: &str,
     log: &[String],
@@ -300,12 +301,10 @@ fn another_started_task_s_record_passes_are_its_own_and_the_landing_s_own_still_
     assert_eq!((own.code, mine), (1, [true; 4]));
 }
 
-// 451 T167: a page session's bundle carries its session's letter (`q-0123-quote-check-t330a`), read as a task never started (T330a),
-// and the reading stopped there - so 449 T330's quote-check refused a 451 landing (replayed 2026-11-23 on the landing's tree at
-// af418b90c5 and the pass log as it stood at 02:33Z: T330's one pass not left). A source naming no started task gives way to the next:
-// the page session's brief (`t2a-checks.md`, "feature 449 T2 and T4"), and the brief's own task where it names another than its file
-// (`t2b-checks.md`, its first line naming T4, as `t330b-checks.md` named T333). A pass naming T5, never started, with no page session,
-// still refuses.
+// A page session's bundle carries its session's letter (`q-0123-quote-check-t2a`), read as a task never started (T2a). A source
+// naming no started task gives way to the next: the page session's brief (`t2a-checks.md`, "feature 449 T2 and T4"), and the
+// brief's own task where it names another than its file (`t2b-checks.md`, its first line naming T4). A pass naming T5, never
+// started, with no page session, still refuses.
 #[test]
 fn a_page_session_pass_naming_its_session_letter_is_left_to_its_briefs_task() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
@@ -367,9 +366,8 @@ fn a_page_session_pass_naming_its_session_letter_is_left_to_its_briefs_task() {
     );
 }
 
-// 477 T95: 480's briefs open with a page-load comment and are named by session step (`s1-write.md`, `c1-check.md`), so neither the
-// first line nor a `t<n>-` name gave a task, and 480 T01's 19 passes of 2026-12-07 refused lane-266's landing. A brief's heading below
-// its comment names its task (`x1-write.md`, T4), else the open line of tasks.md whose session tokens follow its id (`T2 S1+C1:`); a
+// A brief that opens with a page-load comment and is named by its session step (`s1-write.md`, `c1-check.md`). Its heading below
+// the comment names its task (`x1-write.md`, T4), else the line of tasks.md whose session tokens follow its id (`T2 S1+C1:`). A
 // session no line names (`a1-write.md`), and a mention of `s1-write.md` in another line's text (T5's), still refuse.
 #[test]
 fn a_page_session_brief_named_by_its_step_is_left_to_the_task_naming_its_session() {
@@ -423,9 +421,9 @@ fn a_page_session_brief_named_by_its_step_is_left_to_the_task_naming_its_session
     );
 }
 
-// 451 T231's pin: a recorded plan review of an OPEN task (a `- [ ]` line) is its own landing's row - an unrelated push's
-// `--write-plan-reviews` writes none of it, the listing and a commit's notice name it as left (never "write them: WRITE=", which
-// refuses it), and the landing of that task writes it; a task with no open line (ticked, withdrawn, absent) is the next push's.
+// A recorded plan review of an open task (a `- [ ]` line) is its own landing's row: an unrelated push's `--write-plan-reviews`
+// writes none of it, the listing and a commit's notice name it as left (never as one for `WRITE=`, which refuses it), and the
+// landing of that task writes it. That of a task with no open line (ticked, withdrawn, absent) is the next push's.
 #[test]
 fn an_open_task_s_recorded_plan_review_is_its_own_landing_s_and_no_other_push_s() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
@@ -459,7 +457,7 @@ fn an_open_task_s_recorded_plan_review_is_its_own_landing_s_and_no_other_push_s(
         assert!(said.starts_with(left));
         assert!(!said.contains("have no row"));
     }
-    // the push's check leaves it as before
+    // the push's check leaves T2's review too
     let check = cli(&args(&[&L[..], &["--refuse"]].concat()), &env);
     assert_eq!((check.code, check.stdout.as_str()), (0, left));
     // T2's own landing writes it, once
@@ -480,8 +478,8 @@ fn an_open_task_s_recorded_plan_review_is_its_own_landing_s_and_no_other_push_s(
     assert_eq!(rows.matches("CLEAR recorded for T2").count(), 1);
 }
 
-// 451 T231: a recorded plan review no landing is left to write (its task has no open line) is listed as the next push's to write,
-// never offered to `WRITE=`, which refuses it (451 T105).
+// A recorded plan review no landing is left to write (its task has no open line) is listed as the next filing's to write, never
+// offered to `WRITE=`, which refuses it.
 #[test]
 fn a_recorded_plan_review_no_landing_writes_is_listed_as_the_next_push_s() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
@@ -501,9 +499,9 @@ fn a_recorded_plan_review_no_landing_writes_is_listed_as_the_next_push_s() {
     );
 }
 
-// 451 T311, T231's rule for every check's pass: a started task's pass is left to its landing only while the task has an OPEN line
-// (`- [ ] T<n>`) in its feature's `tasks.md`. A task ticked Withdrawn, one ticked built inside another (451 T307 part 2) and one whose
-// line is gone (renumbered, or never filed here) have no landing left to write the row, so each pass is owed here, as an untied one.
+// A started task's pass is left to its landing only while the task has an open line (`- [ ] T<n>`) in its feature's `tasks.md`. A
+// task ticked as withdrawn, one ticked as built inside another and one whose line is gone (renumbered, or never filed here) have no
+// landing left to write the row, so each pass is owed here, as an untied one is.
 #[test]
 fn a_started_task_with_no_open_line_leaves_no_check_pass_to_a_landing() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
@@ -550,9 +548,9 @@ fn a_started_task_with_no_open_line_leaves_no_check_pass_to_a_landing() {
     assert!(said, "{}", got.stdout);
 }
 
-// 461 T166's pin: `make ledger-owed WRITE=` (`--write <place> --by-hand`, no landing) leaves another OPEN task's plan review to that
-// task's landing or hand-in, which writes it in its own tree - written here too, the two rows met at the carry as one pass under two
-// `acted on` cells (57 such in the ledger, 2026-11-29) - and still writes a pass no open task holds.
+// `make ledger-owed WRITE=` (`--write <place> --by-hand`, no landing) leaves another open task's plan review to that task's landing
+// or hand-in, which writes it in its own tree: written here too, one pass would stand in the ledger under two `acted on` cells. It
+// still writes a pass no open task holds.
 #[test]
 fn a_write_by_hand_leaves_another_open_task_s_plan_review() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
@@ -583,9 +581,8 @@ fn a_write_by_hand_leaves_another_open_task_s_plan_review() {
     assert!(rows.contains("| message-check | guard-messages |") && !rows.contains("task T2"));
 }
 
-// 477 T322: a commit's notice found each owed pass's transcript again by listing every one (22,620 on the coordinator's machine) for
-// whose a pass is, and by probing every session (501) for each plan review's reply; a pass the costing served from its kept cost has
-// its transcript named there. So with the transcripts' directory no longer listable, a second run says what the first said.
+// A pass the costing served from its kept cost has its transcript named there, so a second notice lists no transcripts: with their
+// directory no longer listable, the second run says what the first said.
 #[test]
 fn a_second_notice_finds_its_transcripts_by_the_kept_costs() {
     use std::os::unix::fs::PermissionsExt as _;
@@ -632,9 +629,8 @@ fn a_second_notice_finds_its_transcripts_by_the_kept_costs() {
     assert_eq!(again.stdout, first.stdout);
 }
 
-// 477 T336: whether a plan review's reply quotes its recorded verdict is read once and kept with its cost (`"quoted"` in its kept
-// entry), so a later notice reads no reply while its transcript's size and mtime hold - every notice read each owed review's reply
-// and ran the pattern over it, 226M of 1.26G instructions for 49 reviews.
+// Whether a plan review's reply quotes its recorded verdict is read once and kept with its cost (`"quoted"` in its kept entry), so
+// a later notice reads no reply while its transcript's size and mtime hold.
 #[test]
 fn a_plan_review_s_quoted_verdict_is_kept_with_its_cost() {
     let gone = "MODE 4: PLAN REVIEW of one task's section - feature 449-x, task T7 (a decision";
@@ -673,10 +669,10 @@ fn a_plan_review_s_quoted_verdict_is_kept_with_its_cost() {
     assert_eq!(cli(&brief, &env).stdout, first.stdout);
 }
 
-// 489 T27 (plan D10 (b)): a pass naming a task by its old reference is that task's where it stands now, its old feature's directory
-// gone - a plan review by the slug its dispatch named (`feature 300-old, task T9`, the map moving it to 449 T2) and any other pass by
-// the number `whose.rs` reads (`300 T8` to 449 T3, started there by its brief's new reference), each left to its own landing; one the
-// map moved to a number no directory holds (301 T1 to 777 T1) stays owed here.
+// A pass naming a task by its old reference is that task's where it stands now, its old feature's directory gone: a plan review by
+// the slug its dispatch named (`feature 300-old, task T9`, the map moving it to 449 T2) and any other pass by the number `whose.rs`
+// reads (`300 T8` to 449 T3, started there by its brief's new reference), each left to its own landing. One the map moved to a
+// number no directory holds (301 T1 to 777 T1) stays owed here.
 #[test]
 fn a_pass_naming_a_moved_task_is_left_to_the_task_where_it_stands_now() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.

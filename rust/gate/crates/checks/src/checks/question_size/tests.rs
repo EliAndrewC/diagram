@@ -5,6 +5,7 @@ use super::{changed, cli, cli_with, every, is_question, question_of, size, CAP};
 
 const Q: &str = "research/questions/0001-a-question.html";
 
+// Asserts RESEARCH_QUESTION_SIZE_CAPPED.prose_capped.
 #[test]
 fn a_question_s_size_is_its_prose_and_a_money_mark_counts_as_its_words() {
     let dir = repo("size");
@@ -16,7 +17,8 @@ fn a_question_s_size_is_its_prose_and_a_money_mark_counts_as_its_words() {
     assert_eq!(size(&dir.join(Q)), "20 mon and é".len());
 }
 
-// An item tag is data, not prose: tagging a page moves its size by nothing (feature 451 T192).
+// An item tag is data, not prose: tagging a page moves its size by nothing.
+// Asserts RESEARCH_QUESTION_SIZE_CAPPED.prose_capped.
 #[test]
 fn an_item_tag_counts_for_nothing() {
     let dir = repo("size-item");
@@ -28,6 +30,7 @@ fn an_item_tag_counts_for_nothing() {
     assert_eq!(size(&dir.join(Q)), "<li>A gate, a GUESS.</li>".len());
 }
 
+// Asserts RESEARCH_QUESTION_SIZE_CAPPED.prose_capped.
 #[test]
 fn only_questions_count_and_a_companion_names_its_question() {
     assert!(is_question(Q) && is_question("research/questions/0001-a.drawing.html"));
@@ -47,6 +50,7 @@ fn only_questions_count_and_a_companion_names_its_question() {
     assert_eq!(question_of(Q), Q);
 }
 
+// Asserts RESEARCH_QUESTION_SIZE_CAPPED.prose_capped.
 #[test]
 fn only_a_changed_question_over_the_cap_refuses_and_a_moved_one_changed_nothing() {
     let dir = repo("changed");
@@ -72,8 +76,9 @@ fn only_a_changed_question_over_the_cap_refuses_and_a_moved_one_changed_nothing(
     assert!(changed(&dir).iter().any(|q| q == Q));
 }
 
-// 449 T385: `make static` runs `--all`, so a question over the cap is caught whoever touched it, where the delta check
-// passed 0059 and 0009 over the cap because no change of the day touched them.
+// `make static` runs `--all`, so a question over the cap is caught whoever touched it, where the delta check passes one that no change
+// touches.
+// Asserts RESEARCH_QUESTION_SIZE_CAPPED.prose_capped.
 #[test]
 fn every_question_over_the_cap_refuses_with_all_though_no_change_touched_it() {
     let dir = repo("all");
@@ -111,7 +116,8 @@ fn real() -> std::path::PathBuf {
 }
 
 // FR-008's one end-to-end test (ask:449-T167-realtree): every question page of the live research record found, and the first split
-// page under the cap; its time grows with the record, held by SC-003's suite total, not the bar.
+// page under the cap; its time grows with the record.
+// Asserts RESEARCH_QUESTION_SIZE_CAPPED.prose_capped.
 #[test]
 fn every_question_page_of_the_record_is_found_and_the_cap_admits_the_first_split_under_it() {
     let found = every(&real());
@@ -132,7 +138,8 @@ fn near_cap(body: &str) -> String {
 const KEPT: &str = "<li><strong>Old weirs.</strong><br>The intake works up to 1590 were mostly small, of timber frames packed with stone.</li>";
 const CUT: &str = "<li><strong>Old weirs.</strong><br>The intake works up to 1590 were small.</li>";
 
-// 451 T184: a size edit that drops a claim-bearing token is refused, naming the split; the escape stands aside on a reason.
+// A size edit that drops a claim-bearing token is refused, naming the split; the escape stands aside on a reason.
+// Asserts RESEARCH_QUESTION_SIZE_CAPPED.claim_not_trimmed.
 #[test]
 fn a_size_edit_that_drops_a_claim_is_refused_and_names_the_split() {
     let dir = repo("size-edit");
@@ -158,6 +165,8 @@ fn a_size_edit_that_drops_a_claim_is_refused_and_names_the_split() {
     assert_eq!(cli(&["--all".to_owned()], &dir).code, 0);
 }
 
+// Asserts RESEARCH_QUESTION_SIZE_CAPPED.claim_not_trimmed.
+// Asserts RESEARCH_QUESTION_SIZE_CAPPED.split_by_topic.
 #[test]
 fn a_split_whose_section_stands_on_the_moved_pointer_s_page_passes_a_plain_link_does_not_and_a_small_page_is_no_size_edit(
 ) {
@@ -208,7 +217,7 @@ fn base_names_the_revision_a_delta_run_diffs_against() {
     assert_eq!(cli_with(&args, &dir, None).code, 1);
 }
 
-// 484 T17: a `--base` that names no commit is a usage naming it, not a run on whatever an empty base diffs to.
+// A `--base` that names no commit is a usage naming it, not a run on whatever an empty base diffs to.
 #[test]
 fn a_base_that_does_not_resolve_is_a_usage_naming_it_not_a_pass() {
     let dir = repo("bad-base");
@@ -230,7 +239,8 @@ fn a_base_that_does_not_resolve_is_a_usage_naming_it_not_a_pass() {
     assert_eq!(cli_with(&["--base".to_owned()], &dir, None).code, 2);
 }
 
-// 451 T184: a page's own limit is read only with the size-exception check's verdict, and only above the cap.
+// A page's own limit is read only with the size-exception check's verdict, and only above the cap.
+// Asserts RESEARCH_QUESTION_SIZE_CAPPED.own_limit.
 #[test]
 fn a_page_limit_needs_its_verdict_and_raises_the_cap_for_that_page_alone() {
     let dir = repo("limits");
@@ -283,13 +293,13 @@ fn a_page_limit_needs_its_verdict_and_raises_the_cap_for_that_page_alone() {
         .starts_with("0 question(s)"));
 }
 
-// 0006's drawing page's block as page session P12 corrected it from a search pass (b75ade5b7e, 449 T428): its "not" and
-// "without" went with a restated frame, a correction rather than a cut.
+// A block of 0006's drawing page before and after a correction from a search pass: its "not" and "without" went with a restated frame, a
+// correction rather than a cut.
 const P12_OLD: &str = r#"<li><strong>Were strips squared to their canals Edo-period work?</strong><br>On the southern Musashino plateau, on this record's reading, yes: there the row villages formed along the canals that watered them,<sup class="fn" data-note="ishizue-musashino-3"></sup> with long, narrow strips of dry field behind the houses,<sup class="fn" data-note="ishizue-musashino-2"></sup> so the strips stood square to the canal. The page gives the line of the villages, not of the strips, so the frame is a reconstruction. There the strips lay behind the houses on a plateau without paddy, so squaring them to a paddy's canal is this project's own.</li>"#;
 const P12_NEW: &str = r#"<li><strong>Were strips squared to their canals Edo-period work?</strong><br>In part. On the Musashino plateau a new-field village's long, narrow strips of field and woodland ran back from a row of houses,<sup class="fn" data-note="ishizue-musashino-2"></sup> square to a settlement road laid out straight;<sup class="fn" data-note="santome-shinden-allotment"></sup> in the south the villages formed along canals dug beside the highways.<sup class="fn" data-note="ishizue-musashino-3"></sup> Where the road ran beside the canal the strips stood square to both: at Shinbori, on the Nobidome canal, they meet a road parallel to it at right angles.<sup class="fn" data-note="niiza-nobidome-landscape-2"></sup> That canal was dug for the settlers' drinking water.<sup class="fn" data-note="niiza-nobidome-landscape-1"></sup> Squaring the strips to a canal has two limits: at Nobidome village the highway crossed the canal, so its strips, square to the highway, ran along the canal's main stream, though in places its water was led in ditches down both sides of the highway;<sup class="fn" data-note="niiza-nobidome-landscape-2-2"></sup> and where the same canal irrigated, no strips formed.<sup class="fn" data-note="niiza-nobidome-landscape-1-2"></sup> The strips' boundaries were straight and sharp, with known departures: a strip wider at its back than at its house lot, and a village of irregular plots.<sup class="fn" data-note="santome-shinden-allotment-2"></sup> No page we read from either country gives the shape of a single dry plot beside an irrigation canal,<sup class="fn" data-note="how-our-maps-draw-dry-fields-and-their-crops-hatake-4"></sup> so squaring our plots to the canal is a reconstruction; and those strips were of dry field and woodland, beside a canal dug for drinking water, so squaring them to a paddy's canal is this project's own.</li>"#;
 
-// 0006's page at P12, scaled: 17,558 bytes of prose before and 19,513 after against the 20,000 cap, its item tags taking
-// the whole file to 21,792 bytes.
+// That page at its real scale: under the 20,000 cap by its prose before the correction and after it, its item tags taking the whole file
+// over the cap.
 fn p12_page(block: &str) -> String {
     let tag = "<span class=\"item\" data-item=\"strip-frame\" data-label=\"GUESS\" data-guess=\"That a plot's strips square to the canal beside it: no page says\"></span>";
     let tagged = format!("<li>A strip, a GUESS.{}</li>\n", tag.repeat(25));
@@ -297,9 +307,9 @@ fn p12_page(block: &str) -> String {
     format!("<h2 id=\"q\">Q</h2>\n{pad}{tagged}{block}\n")
 }
 
-// 451 T238: the size-edit rule reads the page's prose, the measure the cap and `make question-sizes` read - an edit under
-// the cap before and after by it (and with its removed words put back) is no size edit, however many bytes its item tags
-// add; P12's correction to 0006 read as one at 21,792 bytes while the report listed no page over 20,000 bytes of prose.
+// The size-edit rule reads the page's prose, the measure the cap and `make question-sizes` read: an edit under the cap before and after by
+// it (and with its removed words put back) is no size edit, however many bytes its item tags add.
+// Asserts RESEARCH_QUESTION_SIZE_CAPPED.claim_not_trimmed.
 #[test]
 fn an_edit_under_the_cap_by_its_prose_is_no_size_edit_though_its_item_tags_put_the_file_over() {
     let dir = repo("size-edit-prose");
@@ -316,9 +326,10 @@ fn an_edit_under_the_cap_by_its_prose_is_no_size_edit_though_its_item_tags_put_t
         .starts_with("0 question(s)"));
 }
 
-// 474 T06: an HTML comment counts toward the cap, since a check's bundle copies the page whole and its agent reads the comments
+// An HTML comment counts toward the cap, since a check's bundle copies the page whole and its agent reads the comments
 // (an `Evidence:` or `Grounds:` line, a removed claim's history), and the refusal says so, so a comment-only fix that trips it
 // is split, not puzzled over.
+// Asserts RESEARCH_QUESTION_SIZE_CAPPED.prose_capped.
 #[test]
 fn an_html_comment_counts_and_the_refusal_says_why() {
     let dir = repo("size-comment");

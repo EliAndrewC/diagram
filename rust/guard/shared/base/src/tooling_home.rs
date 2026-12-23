@@ -1,8 +1,6 @@
-// GUARD_EDIT_OK: feature 496 T20 - removing an operation: the old home's fallback, its links and the move by exchange
-// THE TOOLING'S HOME, `.tooling/` (feature 496 T17, plan D7; spec FR-009, FR-010): where the mirror's shared state stands - the number
-// ledgers and their locks, the source archive, the caches - and where each tree keeps our templates, `affects.json` and its pointer at
-// the active feature. Every reader and writer of one of those names asks [`path`], so two takers of a number meet at one file. The
-// state stood in `.specify/` until 496 T19 moved it; T20 ended that path, so a name that stands nowhere is made here.
+// The tooling's home, `.tooling/`: where the mirror's shared state stands - the number ledgers and their locks, the source archive, the
+// caches - and where each tree keeps our templates, `affects.json` and its pointer at the active feature. The Rust code asks [`path`]
+// for these names, so two takers of a number meet at one file.
 
 use std::path::{Path, PathBuf};
 

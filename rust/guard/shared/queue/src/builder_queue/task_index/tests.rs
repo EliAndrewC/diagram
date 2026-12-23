@@ -1,4 +1,4 @@
-// The task index's own tests (477 T356): a feature's spec read only where its generation moved, the answers those of a reading
+// The task index's own tests: a feature's spec read only where its generation moved, the answers those of a reading
 // of every spec.
 
 use std::path::Path;
@@ -59,8 +59,7 @@ fn read(clone: &Path) -> (usize, Vec<String>) {
     (reads() - before, out)
 }
 
-// 477 T356 (the GM's index, 477#1): the second reading reads no spec of a feature whose generation held - closed features
-// skipped - and answers as the first did. Red on the old code: every spec read again (3 of 3).
+// The second reading reads no spec of a feature whose generation held, a closed one or an open one, and answers as the first did.
 #[test]
 fn a_second_reading_reads_no_spec_whose_feature_held_its_generation() {
     let tmp = TempDir::new("task-index-held");
@@ -89,7 +88,7 @@ fn a_moved_or_new_feature_is_read_again_and_the_rest_kept() {
     assert_eq!(read(&clone), (0, all));
 }
 
-// Not `staged`: every spec read from the clone's own files, as before, and no index kept; a torn index reads as none and is
+// Not `staged`: every spec read from the clone's own files, and no index kept; a torn index reads as none and is
 // written again whole.
 #[test]
 fn unstaged_reads_every_spec_and_a_torn_index_is_read_afresh() {

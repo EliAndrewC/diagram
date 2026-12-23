@@ -1,0 +1,2 @@
+- The lines of the building maps' audit that name a center: a run's `commands.txt`.
+- The bound: each is read by eye to say which use it is; the count alone does not show a fault.

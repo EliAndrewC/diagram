@@ -1,7 +1,6 @@
-// RED FIRST (468 T161): a task built in full under another task's hand-in - 470 T115 built and handed in under 470 T122
-// (7e34483491, 2026-12-05 ~04:12Z), which took only the held task - stayed offered by `make builder-next` and the pool-idle Stop
-// until T122 landed. `make builder-done ALSO=<Tnn>` names it: its `Built here:` line in the commit's message, a done ref of its own
-// on the hand-in's commit and the `done` line's `also`, which the ranking reads as handed in (`on_main`, the done refs).
+// A task built in full under another task's hand-in would stay offered by `make builder-next` and the pool-idle Stop until that
+// hand-in landed. `make builder-done ALSO=<Tnn>` names it: its `Built here:` line in the commit's message, a done ref of its own on
+// the hand-in's commit and the `done` line's `also`, which the ranking reads as handed in (`on_main`, the done refs).
 
 use std::collections::BTreeMap;
 use std::path::Path;

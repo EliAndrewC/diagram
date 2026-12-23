@@ -1,0 +1,129 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/fixup/across.rs",
+      "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.lint_fix_keeps_tests"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/fixup/across.rs",
+      "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.no_green_kept"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/fixup/across.rs",
+      "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.other_red_keeps_nothing"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/fixup/across.rs",
+      "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.own_attempt_only"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/fixup/across.rs",
+      "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.partial_rerun"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/fixup/across.rs",
+      "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.test_fix_keeps_untouched"
+    }
+  ],
+  "named_by": [
+    "rust/gate/crates/lane_batch/src/run/fixup/across.rs",
+    "rust/gate/crates/lane_batch/src/run/fixup/across/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-08-26.md"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-12-01.md"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-12-05/part-1.md"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "468 T19"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "468 T23"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "468 T203"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "468 T205"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "468 T253"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "503 T43"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
+      "name": "rust/gate/crates/lane_batch/src/run/fixup/across.rs"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/CLAUDE.md",
+      "name": "docs/process/audits/fixup-kept-results.md"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/results/2026-12-23T17-31-51Z/commands.txt",
+      "name": "docs/settings/switches.json"
+    }
+  ],
+  "rules": [
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/fixup/across.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.lint_fix_keeps_tests"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/fixup/across.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.no_green_kept"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/fixup/across.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.other_red_keeps_nothing"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/fixup/across.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.own_attempt_only"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/fixup/across.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.partial_rerun"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/fixup/across.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.test_fix_keeps_untouched"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/fixup/across/tests.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.lint_fix_keeps_tests"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/fixup/across/tests.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.other_red_keeps_nothing"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/fixup/across/tests.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.own_attempt_only"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/fixup/across/tests.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.partial_rerun"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/fixup/across/tests.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.test_fix_keeps_untouched"
+    }
+  ]
+}

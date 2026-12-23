@@ -1,10 +1,9 @@
-// THE PLAN SECTION TAKEN BACK WITH THE TICK (477 T380): a task's tick archives its plan section (the plan crate's `task::archive`,
-// into `plan-done.md` and then the archive's `plan-done/` parts), so an untick that left it there left the repair's re-tick refused
-// "no `### T<n> Approach` block in plan.md" (2026-12-10: 477 T363 under r450, T373 under r451). Where the tick took the task's own
-// section out of the open plan, every own section of the task the archive holds goes back to the end of the open plan, as the
-// archive holds it (an edit since kept), and out of the archive - a part left holding no section removed, the index and note
-// written again (`archive::take_out`); the archive's markers stay where they stood. The open plan is rolled over at the md-size
-// bar as its other writers do (`plan_parts::write`).
+// The plan section taken back with the tick. A task's tick archives its plan section, so an untick that left it there would have the
+// repair's own tick refused for want of a `### T<n> Approach` block in plan.md. Where the tick took the task's own sections out of
+// the open plan, each one that the archive holds goes to the end of the open plan, as the archive holds it now, so that an edit made
+// since is kept. It is taken out of the archive: a part left with no section is removed, and the index and note are written again
+// (`archive::take_out`). The archive's markers stay where they stood. An open plan that grows past the size limit is split into parts,
+// as every writer of it does (`plan_parts::write`).
 
 use std::path::Path;
 
@@ -13,11 +12,12 @@ use l7r_records::features::archive::{self, plan_parts};
 
 use super::{put, show};
 
-// A line the archive writes before each run of sections it takes in.
+// How the archive's marker lines open. One stands in the open plan where a run of sections was taken out, and one in the archive before
+// each run it took in.
 const MARKER: &str = "<!-- plan-archive:";
 
-// The byte spans of `id`'s own sections in `text` (a heading it leads, to the next heading at its level or above), each ended
-// before the archive markers that close it.
+// The byte spans of `id`'s own sections in `text`: from a heading that `id` leads to the next heading at its level or above, without
+// the archive markers that close it.
 fn own(text: &str, id: &str) -> Vec<(usize, usize)> {
     section_places(text, id)
         .into_iter()
@@ -41,14 +41,14 @@ fn own(text: &str, id: &str) -> Vec<(usize, usize)> {
         .collect()
 }
 
-// Whether the open plan of `dir` (feature-relative, `specs/<name>/`) holds `id`'s own section at `rev`.
+// Whether the open plan of `dir` (`specs/<name>/`) holds a section of `id`'s own at `rev`.
 fn open_at(tree: &Path, rev: &str, dir: &str, id: &str) -> bool {
     let read = |rel: &str| show(tree, rev, &format!("{dir}{rel}"));
-    !own(&plan_parts::full_with(&read), id).is_empty()
+    !own(&plan_parts::full_at(&read, tree, rev, dir), id).is_empty()
 }
 
-// `id`'s plan sections of spec directory `name` moved back from the archive to the open plan of the tree (the module's doc), where
-// its tick `k` archived them: whether any moved.
+// Moves `id`'s plan sections of the spec directory `name` from the archive back to the open plan of the tree, where its tick `k`
+// archived them. Returns whether any moved.
 pub fn back(tree: &Path, name: &str, k: &str, id: &str) -> Result<bool, String> {
     let dir = format!("{}/", l7r_gate_core::spec_dir::rel(tree, name));
     let d = tree.join(&dir);

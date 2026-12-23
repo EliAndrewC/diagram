@@ -23,8 +23,11 @@ lawful map differently (next sections).
 
 ## Time traded for memory, deliberately - read before speeding up a render or the tests (2026-10-04/05)
 
+<!-- PROCESS: MEMORY_BOUGHT_WITH_TIME.slower_is_fine -->
+<!-- PROCESS: MEMORY_BOUGHT_WITH_TIME.undoing_put_to_gm -->
+
 The containers share a 10 GB cap, and several sessions run gates and renders at once; the GM chose, measured, to give up
-some render and test time for memory (session `diagram-performance`, `docs/gm-rulings.md`, "Time traded for memory, deliberately - read before speeding up a render or the tests (2026-10-04)"). Each trade below is DELIBERATE. Undoing one buys its time back
+some render and test time for memory (session `diagram-performance`, `specs/503-top-level-tidy/rulings-2026-10-04.md`, "Time traded for memory, deliberately - read before speeding up a render or the tests (2026-10-04)"). Each trade below is DELIBERATE. Undoing one buys its time back
 and costs its memory back - put that cost to the GM, with this table, before taking it.
 
 | trade (where it lives) | memory it buys | time it costs | the record |

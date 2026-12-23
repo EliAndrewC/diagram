@@ -1,8 +1,7 @@
-// Each household's share of the homestead wood (feature 444 T30): reserved at its seat, a lattice of seats within the dooryard's
-// reach taken behind the house first and spreading to the flanks, each seat kept where no part's keep-out, no other homestead's,
-// no taken ground, no stream between it and its house and no other household's ground bars it, until the ground the kept seats'
-// crowns cover - the canopy raster's cells no household holds - covers the floor; else the seat is refused. The lattice is
-// anchored on the house, as `wood_share.py` anchors it (`WoodShares.share`, `crown_cells`).
+// Each household's share of the homestead wood: reserved at its seat, a lattice of seats within the dooryard's reach taken behind
+// the house first and spreading to the flanks, each seat kept where no part's keep-out, no other homestead's, no taken ground, no
+// stream between it and its house and no other household's ground bars it, until the ground the kept seats' crowns cover - the
+// canopy raster's cells no household holds - covers the floor; else the seat is refused. The lattice is anchored on the house.
 //
 // Research:
 //     each household's floor reserved - research/questions/0036-groves-of-trees-around-farmhouses-yashikirin.drawing.html: crowns covering the floor on ground no other household holds, or the seat refused
@@ -24,7 +23,7 @@ use crate::field::fan::Pt;
 pub const WOOD: (f64, f64) = (6000.0, 90.0);
 
 // The gap a corridor's line keeps off a reserved seat: the corridor's half-width, the crown's reach (or 0.45 of the clump and
-// 4 ft) and the placer's margin.
+// 4 ft where that is more) and the placer's margin.
 //
 // Research:
 //     path refused over a household's reserved grove seats - research/questions/0081-village-lanes.drawing.html: a path goes round a grove, never across one (0036, 0072)
@@ -81,7 +80,8 @@ pub const MARGINS: (f64, f64) = (0.5, 6.0);
 pub type Keepouts = (Vec<(f64, f64, f64)>, Vec<(f64, f64, f64, f64)>);
 
 // The copse keep-outs of one homestead's parts: a disc round each building and plot (half its diagonal, the clump's radius and
-// 2 ft), the sunny strip south of each yard and bed, its morning lane east, and its afternoon lane west and southwest.
+// 2 ft), and of each yard and bed the sunny strip south, the morning lane east and southeast, and the afternoon lane west and
+// southwest.
 //
 // Research:
 //     clump beside, never on, a building - research/questions/0071-groves-around-a-southern-chinese-village-the-fengshui-woods-fengshuilin-and-the-dooryard-copse.drawing.html: half the diagonal plus the clump's radius and 2 px
@@ -140,7 +140,7 @@ fn cell(v: f64, size: f64) -> i64 {
 }
 
 // The canopy cells a crown at `p` of radius `r` covers, the raster `c` a side: each cell whose center lies within the crown,
-// found a column at a time (`wood_share.py` `crown_cells`).
+// found a column at a time.
 #[must_use]
 #[expect(
     clippy::cast_possible_truncation,
@@ -173,7 +173,7 @@ pub fn crown_cells(p: Pt, r: f64, c: f64) -> Vec<(i64, i64)> {
     out
 }
 
-// A value to a tenth (`round(v, 1)`).
+// A value to a tenth.
 fn tenth(v: f64) -> f64 {
     (v * 10.0).round() / 10.0
 }

@@ -3,13 +3,11 @@
 Four checks over `docs/process/`, asked by name through the `checks` crate's command line (`l7r-gate check <name>`). What a decision's
 directory holds and how code cites it is `docs/process/process-idents.md`.
 
-How a module works, and why, is the comment at the top of its own file: this file says only which to open, and a new module gets one
-line here.
-
 | open (under `src/checks/`) | when |
 |---|---|
 | `process_idents.rs` | `check process-idents`: its flags and the make target behind each |
 | `process_idents/ident.rs`, `rules.rs`, `summary.rs`, `format.rs`, `settings.rs`, `measurement.rs`, `tested.rs`, `history.rs`, `capture.rs`, `exits.rs`, `criteria.rs`, `checklist.rs` | a decision's directory refused: its files and `ident.json`, its named rules, its one-line summary, the format standards, a setting's citation, a measured value, a test that names no rule, its history in parts, a task its history leaves out, a changed refusal, reviewer criteria, an untagged checklist |
+| `process_idents/specs_alone.rs` | a change under `specs/` alone, a filing's: its ticked task lines judged and the tree not read |
 | `process_idents/refs.rs`, `rewrite.rs`, `expand.rs`, `view.rs`, `history_gaps.rs`, `untested.rs` | `make process-refs`, `process-cite`, `process-rule`, `guards`, `process-history-gaps`, `process-untested-fold` |
 | `process_idents/owed.rs`, `landed.rs` | `make process-owed`: when a decision is due to be measured again |
 | `process_idents/review.rs`, `later.rs`, `replaced.rs` | `make process-format-owed` and `process-format-bundle`; a later run's bundle; the decision a conversion replaced |

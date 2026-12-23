@@ -1,10 +1,9 @@
-// The flow test's world (486 T01, plan D1): a checkout with a bare origin, `main`, `staging` and `develop` at one commit holding
-// feature 900's spec.md, tasks.md and plan.md, the coordinator's tree named in the registry with the knob `hand-in-base` at `staged`, and one
-// pool tree held by 900 T01, handed out at `staging`'s tip as a handout leaves it. The hand-in is `land --hand-in` itself
-// (`l7r_gate_land::hand_in_with`, `make builder-done`'s own run), the promotion the correctness tier's step
-// (`crate::snapshot::step`), its checks a stand-in that passes - the gate's long runs, the only stubs. 486 T02 adds the lane's tree
-// and the landing there (`l7r_gate_land::land_with`, the lane's `make land` with its variables, its gates and its push
-// stand-ins), main merged back by the tier's next step, and the ejection (`eject_revert::eject`).
+// The flow test's world: a checkout with a bare origin, `main`, `staging` and `develop` at one commit holding feature 900's spec.md,
+// tasks.md and plan.md, the coordinator's tree named in the registry with the knob `hand-in-base` at `staged`, and one pool tree held by
+// 900 T01, handed out at `staging`'s tip as a handout leaves it. What runs is real: the hand-in is `land --hand-in` itself
+// (`l7r_gate_land::hand_in_with`, `make builder-done`'s own run), the promotion the correctness tier's step (`crate::snapshot::step`), the
+// landing in the lane's tree the lane's `make land` (`l7r_gate_land::land_with` with its variables), main merged back the tier's next step,
+// and the ejection `eject_revert::eject`. The stand-ins are the gate's tools, the checks and gates, which pass, and the push script.
 
 use std::path::{Path, PathBuf};
 
@@ -36,6 +35,7 @@ mod held_out;
 mod landing;
 mod last_check;
 mod light;
+mod lock_wait;
 mod merge_back;
 mod moved;
 mod onto_staging;
@@ -49,8 +49,8 @@ mod run_dry;
 mod run_repair;
 mod run_stop;
 mod soft_cap;
-// 501 T68: a stopped builder's task briefed again first
 mod stop_one;
+// a stopped builder's task briefed again first
 mod stopped;
 mod tick;
 mod unreviewed;
@@ -68,7 +68,7 @@ const TASKS: &str = "# Tasks - feature 900, the flow test's feature\n\n## Tasks\
 - [ ] T01 [kind: mechanism/tooling] the flow's first task\n      research: rendering\n\
 - [ ] T02 [kind: mechanism/tooling] the flow's second task\n      research: rendering\n";
 
-// The feature's spec, reviewed FAITHFUL, so a filing onto `staging` holds its directory back for nothing (468 T13).
+// The feature's spec, reviewed FAITHFUL, so that a filing onto `staging` does not hold its directory back.
 const SPEC_MD: &str =
     "# Feature 900\n\n**Status**: Draft\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n";
 
@@ -78,7 +78,7 @@ const PLAN: &str = "# Plan - feature 900, the flow test's feature\n";
 // The gate's tools, a stand-in in the world.
 const TOOL: &str = "scripts/gates/l7r-gate.sh";
 
-// The file T01's builder writes: its work, outside the engine's paths, so the landing asks no work-budget review of it (486 T02).
+// The file T01's builder writes: its work, outside the engine's paths, so the landing asks no work-budget review of it.
 const WORK: &str = "notes/flow.txt";
 
 // The hand-in's message, as `make builder-done MSG=` passes it, its Decisions list the review tier's ask.
@@ -107,8 +107,7 @@ impl World {
         put(&root, &format!("{SPEC}/plan.md"), PLAN);
         put(&root, &format!("{SPEC}/spec.md"), SPEC_MD);
         put(&root, "a.txt", "a\n");
-        // the gate's tools a stand-in that passes: the spec lint and the audit register's delta check the staged hand-in asks, the
-        // gate's long runs being the only stubs (plan D1)
+        // the gate's tools a stand-in that passes: the spec lint and the audit register's delta check, which the staged hand-in asks
         std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
         l7r_gate_core::write_executable(&root.join(TOOL), "#!/bin/sh\nexit 0\n");
         git(&root, &["add", "-A"]);
@@ -160,7 +159,7 @@ impl World {
         self.hand_in_guarded("")
     }
 
-    // [`World::hand_in`] with `GUARD=` given: a hand-in whose work edits a guard file (the Makefile, 486 T10's case 3).
+    // [`World::hand_in`] with `GUARD=` given: a hand-in whose work edits a guard file (the Makefile).
     pub fn hand_in_guarded(&self, guard: &str) -> Reply {
         put(&self.tree, WORK, "the flow's work\n");
         let args = ["T01".to_owned(), FEATURE.to_owned()];
@@ -185,12 +184,12 @@ impl World {
         })
     }
 
-    // [`World::promote`], each check's exit `code`'s of the tier's tree and the target (489 T77: a red, and what happens during it).
+    // [`World::promote`], each check's exit `code`'s of the tier's tree and the target: for a red, and for what happens during one.
     pub fn promote_by(&self, code: &dyn Fn(&Path, &str) -> i32) -> bool {
         self.promote_saying(&|tree, target| (code(tree, target), String::new()))
     }
 
-    // [`World::promote_by`], each check's exit and what its run prints (501 T59: the failing tests a red names).
+    // [`World::promote_by`], each check's exit and what its run prints: the failing tests a red names.
     pub fn promote_saying(&self, code: &dyn Fn(&Path, &str) -> (i32, String)) -> bool {
         let checks = vec!["rust-test".to_owned()];
         let tree = |c: &str| snapshot::tree(&self.common, c);
@@ -274,9 +273,9 @@ impl World {
         );
     }
 
-    // The coordinator's filing onto `staging` (a stand-in for `make file-staged`'s by-ref filing): one commit on `staging`'s tip
-    // changing feature 900's tasks.md by `edit` and rolling it over into its parts past the md-size bar as the filing does
-    // (`tasks_parts::write`, 477 T330), made in a scratch tree and `staging` moved to it.
+    // The coordinator's filing onto `staging` (a stand-in for `make file-staged`'s by-ref filing): one commit on `staging`'s tip changing
+    // feature 900's tasks.md by `edit` and rolling it over into its parts past the md-size bar as the filing does (`tasks_parts::write`),
+    // made in a scratch tree and `staging` moved to it.
     pub fn file_tasks(&self, edit: &dyn Fn(&str) -> String) {
         let filing = self.root.parent().unwrap().join("filing");
         let at = filing.to_string_lossy().into_owned();
@@ -298,8 +297,8 @@ impl World {
         git(&self.root, &["worktree", "remove", "--force", &at]);
     }
 
-    // Each task id `rev` holds on more than one line of feature 900's tasks, open or archived (spec-lint's check 7, the shared
-    // `l7r_records::features::tasks::taken`, which the correctness tier's taken-ids check reads).
+    // Each task id `rev` holds on more than one line of feature 900's tasks, open or archived (`l7r_records::features::tasks::taken`, which
+    // the spec lint and the correctness tier's taken-ids check read too).
     pub fn taken_at(&self, rev: &str) -> Vec<String> {
         l7r_records::features::tasks::taken(&self.tasks_at(rev))
     }
@@ -326,15 +325,15 @@ impl World {
         lane
     }
 
-    // The lane's snapshot batch lands `develop`'s tip (the lane's `lane_snapshot/src/run/snapshot.rs`, steps 1 and 2): the candidate the lane's
-    // tree brought to `origin/main` with `develop` merged in (a fast-forward, `develop` holding main), the real landing run there as
-    // the lane's `make land` runs it under `L7R_LANE_BATCH` - its gates stand-ins that pass - and its push, `sync-with-main.sh
-    // done`, run by [`World::push`] where the landing ran it.
+    // The lane's snapshot batch lands `develop`'s tip, as the lane's `lane_snapshot/src/run/snapshot.rs` does it: the candidate the lane's
+    // tree brought to `origin/main` with `develop` merged in (a fast-forward, `develop` holding main), the real landing run there as the
+    // lane's `make land` runs it under `L7R_LANE_BATCH` - its gates stand-ins that pass - and its push, `sync-with-main.sh done`, run by
+    // [`World::push`] where the landing asked for it.
     pub fn land(&self) -> Reply {
         self.land_as(FEATURE, "T01", SPEC)
     }
 
-    // [`World::land`] of `feature`'s `task`, its spec directory `spec` (489 T36: a task moved into a successor).
+    // [`World::land`] of `feature`'s `task`, its spec directory `spec`: for a task moved into a successor.
     pub fn land_as(&self, feature: &str, task: &str, spec: &str) -> Reply {
         let lane = self.lane();
         git(&lane, &["fetch", "-q", "origin"]);
@@ -359,10 +358,10 @@ impl World {
         said
     }
 
-    // `sync-with-main.sh`'s `push_cmd` in the lane's tree, its gate runs left out (each a stand-in that passes): since 486 T09 it
-    // writes no ledger row of its own (plan D7), so the world asks its ledger check - `ledger-owed --refuse`, as the push's
-    // `push-checks` row asks it, in process as the landing asks the ledger (`land`'s `inproc::Real`) - over the tree it pushes, which
-    // fails the world where a row the hand-in should have carried is missing, and finds the tree clean; then the push of HEAD to main.
+    // `sync-with-main.sh`'s `push_cmd` in the lane's tree, its gate runs left out (each a stand-in that passes). The push writes no ledger
+    // row of its own, so the world asks its ledger check - `ledger-owed --refuse`, as the push's `push-checks` row asks it, in process as
+    // the landing asks the ledger - over the tree it pushes: a row the hand-in should have carried and did not fails the world. It then
+    // finds the tree clean and pushes HEAD to main.
     fn push(lane: &Path) {
         use l7r_gate_reviews::reviews::ledger_passes::{cli, Env};
         let ledger = lane.join(l7r_records::ledger::folder::DIR);
@@ -390,7 +389,7 @@ impl World {
         self.root.parent().unwrap().join("push-checks.sh")
     }
 
-    // `script` stands in for the gate binary each landing after it runs, its `push-checks` with it (494 T74).
+    // `script` stands in for the gate binary each landing after it runs, its `push-checks` with it.
     pub fn push_checks(&self, script: &str) {
         std::fs::write(self.own_push_checks(), script).unwrap();
     }
@@ -429,8 +428,8 @@ fn handed(said: &Reply) {
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
 }
 
-// The world's own pieces, green today: the hand-in moves `staging` by one commit holding the work, and the promotion moves `develop`
-// to it - what every case after builds on.
+// The world's own pieces: the hand-in moves `staging` by one commit holding the work, and the promotion moves `develop` to it, which every
+// other case builds on.
 #[test]
 fn the_world_hands_in_onto_staging_and_promotes_onto_develop() {
     let w = World::new("flow-world");

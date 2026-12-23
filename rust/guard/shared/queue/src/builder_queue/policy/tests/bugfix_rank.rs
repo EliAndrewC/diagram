@@ -1,14 +1,14 @@
-// 461 T248: a process bugfix against small performance work. On 2026-11-30 ~12:25Z the policy ranked 462 T614, a `[perf]` task
-// of `[benefit: 0.5 min/day, ...]`, above 464 T143, a `[bugfix]` that refused every landing, so 464 T143's brief was refused as a
-// departure and escaped with `SCHED_OK`. A `[perf]` task whose estimate is under [`super::super::benefit::PERF_OVER_BUGFIX_MIN`]
-// now ranks after the bugfix class; a `[bugfix]` whose line names a stopped lane, runner or landing ranks as `[blocking]`.
+// A process bugfix against small performance work. A `[perf]` task whose estimate is under
+// [`super::super::benefit::PERF_OVER_BUGFIX_MIN`] ranks after the bugfix class; else a task saving half a minute a day would
+// outrank a `[bugfix]` that refuses every landing, whose brief would then be refused as a departure. A `[bugfix]` whose line
+// names a stopped lane, runner or landing ranks as `[blocking]`.
 
 use super::*;
 
 const T614: &str = "- [ ] T614 [perf] [benefit: 0.5 min/day, its line's 2026-11-29 tails (apply 8-13 s, keep 5-16 s, 2 of 136 hand-in lines, 462 T604)] read a day of the hand-in's apply:<part> and keep:<part> lines\n";
 const T143: &str = "- [ ] T143 [bugfix] the no-branch guard's nine refusal messages (464 T52/T54/T70/T125/T128) fail message-check, all nine on BREVITY and six on FIDELITY (lane-42, 2026-11-30 ~12:10Z)\n";
 
-// The 2026-11-30 case: 464 T143 is the pick over 462 T614, its brief no departure, and 462 T614's brief departs from it.
+// 464 T143 ranks above 462 T614. The pick is a bugfix (461 T82), so T143's brief is no departure from it, and T614's is.
 #[test]
 fn the_2026_11_30_case_a_bugfix_outranks_a_perf_task_of_half_a_minute_a_day() {
     let (_dir, clone) = world("bugfix-rank", "");
@@ -49,7 +49,8 @@ fn the_2026_11_30_case_a_bugfix_outranks_a_perf_task_of_half_a_minute_a_day() {
 
 // In the pure ranking: at or over the line a perf task stays first; under it, after every bugfix and before work of no class;
 // unestimated it stays in its class (the line reads an estimate, never its absence); a small perf task that is a bugfix too ranks
-// as a bugfix; a record that puts bugfix first, or names no bugfix class, ranks as T220 did (benefit, then unestimated).
+// as a bugfix; a record that puts bugfix first, or names no bugfix class, leaves the perf class in its own order (by benefit,
+// then the unestimated).
 #[test]
 fn a_perf_task_under_the_line_ranks_after_the_bugfix_class_and_above_no_class() {
     let with = |task: &str, b: Option<u64>, perf: bool, bugfix: bool| Work {
@@ -146,8 +147,8 @@ fn a_bugfix_line_naming_a_stopped_lane_runner_or_landing_ranks_as_blocking() {
     assert!(asked(&clone, "464", &["T150".to_owned()], &BTreeMap::new()).blocking);
 }
 
-// 489 T05: a moved task's line keeps its old reference right after its id, before its tags (`(moved from 477 T241)`, or an
-// earlier move's `(470 T86)`): the tags after it are still its tags. A parenthesis that is no reference ends the scan as before.
+// A moved task's line keeps its old reference right after its id, before its tags (`(moved from 477 T241)`, or an earlier move's
+// `(470 T86)`): the tags after it are still its tags. A parenthesis that is no reference ends the scan.
 #[test]
 fn a_moved_line_s_old_reference_does_not_hide_its_tags() {
     assert!(blocking(

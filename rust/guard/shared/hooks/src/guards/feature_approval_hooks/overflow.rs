@@ -1,12 +1,13 @@
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL
 //
-// AN OVERFLOW FEATURE NEEDS NO NEW APPROVAL (489 T53; the GM, 2026-12-18: his approval "should not apply to "overflow" features,
-// i.e. when we exceed 99 tasks in a feature and a new one is filed"). Its spec names the feature it overflowed from in place of a
-// quote ([`FORM`]), and the line stands only where the repository shows it: that predecessor has filed every task its cap allows,
-// and either `make task-move` carried a task of it into the new feature (`specs/task-map.tsv`, 489 D5, D9) or its spec's
-// `**Successors**:` line names the new feature (the cap's refusal, 489 D3). Every other new feature still needs the GM's words.
-// WHY (2026-12-18): 492 to 495, claimed by 489 T07's move, had their four spec cycles refused at commit, no cycle's transcript
-// holding the GM's words, and 153 tasks waited about 4 hours for his answer.
+// An overflow feature - one filed because its predecessor is at its task cap - needs no new approval of the GM's. Without this a
+// successor's spec would be refused at its commit whenever the session holds no words of his about it, and its tasks would wait
+// for him.
+//
+// Its spec names the feature it overflowed from in place of a quote ([`FORM`]), and the line stands only where the repository
+// shows it: that predecessor has filed every task its cap allows, and either `make task-move` carried a task of it into the new
+// feature (`specs/task-map.tsv`) or its spec's `**Successors**:` line names the new feature. Every other new feature needs the
+// GM's words.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -16,7 +17,7 @@ use fancy_regex::Regex;
 
 use l7r_records::features::{feature_dirs, lookup, moved, py_name, successors, tasks, TASK_CAP};
 
-// The overflow line's form, for a refusal to print; the date is the GM's standing words'.
+// The overflow line's form, for a refusal to print. Its date is that of the GM's words that approve every overflow.
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.overflow_line
 pub const FORM: &str = "**Approved**: overflow of <predecessor's number> (the GM, 2026-12-18)";
 
@@ -30,18 +31,20 @@ pub(super) fn predecessor(text: &str) -> Option<String> {
     Some(found[1].to_owned())
 }
 
-// [`problem`] of the spec text `text`'s overflow line, for feature `number` in the repository `top`; none without such a line. The
-// map and the predecessor's spec are read as the spec is: the tree's where `worktree`, else the index's. Apart from its caller,
-// which is generic: a closure there is compiled once a caller, and the copy no test drives is a line coverage refuses.
+// The [`problem`] of the overflow line in the spec text `text`, for feature `number` in the repository `top`; none without such a
+// line. The map and the predecessor's spec are read as the spec is: from the tree where `worktree`, else from the index.
+//
+// It is a function of its own because its caller is generic: a closure there is compiled once for each caller, and a copy that no
+// test runs counts as an uncovered line.
 pub(super) fn asked(text: &str, top: &str, number: &str, worktree: bool) -> Option<&'static str> {
     let from = predecessor(text)?;
     let read = |rel: &str| super::text_of(top, rel, worktree);
     Some(problem(Path::new(top), number, &from, &read))
 }
 
-// Nothing where feature `number` is `from`'s overflow in the repository `top`, else `overflow-unnamed` (no successor of it) or
-// `overflow-under-cap`. `read` gives a file of the repository as the command would commit it. The GM's "i.e. when we exceed 99
-// tasks" is asked on both routes: a feature moved out of one under the cap is no overflow.
+// Nothing where feature `number` is the overflow of `from` in the repository `top`, else `overflow-unnamed` (no successor of it)
+// or `overflow-under-cap`. `read` gives a file of the repository as the command would commit it. The cap is asked on both routes,
+// because a feature moved out of one under its cap is no overflow.
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.overflow_line
 fn problem(top: &Path, number: &str, from: &str, read: &dyn Fn(&str) -> String) -> &'static str {
     let opens = format!("{from}-");
@@ -70,7 +73,8 @@ fn problem(top: &Path, number: &str, from: &str, read: &dyn Fn(&str) -> String) 
 }
 
 // How many tasks the feature at `dir` has ever filed: its boxes, open, done or moved away, and the ids handed out to other trees.
-// The cap's own count (`task_add::id::count`) leaves out the moved ones, so a feature emptied by its move would read under the cap.
+// The cap's own count (`task_add::id::count`) leaves out the moved ones, by which a feature emptied by its move would read as
+// under the cap.
 fn filed(dir: &Path) -> usize {
     let number =
         |id: &str| -> Option<u128> { id.trim_matches(|c: char| !c.is_ascii_digit()).parse().ok() };

@@ -1,7 +1,6 @@
-// 477 T626 (the GM 2026-12-16, 477 request.md 'a gap found by hand'): a task that closes a gap the session found by hand - its box
-// tagged `[detection]` (make task-add DETECTION=1) - ranks first after an owed repair, above `[blocking]` and every class the
-// record names, `class none` too; the record cannot name it. On 2026-12-16 477 T597, T606, T611, T613, T614, T617 and T625 were
-// each put first by hand, several held as filed or ranked behind the stall they detect.
+// A task that closes a gap the session found by hand - its box tagged `[detection]` (make task-add DETECTION=1) - ranks first
+// after an owed repair, above `[blocking]` and every class the record names, `class none` too; the record cannot name it. Ranked
+// lower, it would wait behind the very stall it is meant to detect.
 
 use super::*;
 
@@ -18,8 +17,8 @@ fn the_detection_tag_is_read_among_the_leading_tags_alone() {
     assert!(why.contains("class detection is no record line"), "{why}");
 }
 
-// The 2026-12-16 case: today's detection tasks, filed with no class beside the tag, stand after the owed repair alone - above a
-// [blocking] box, a [perf] one and a plain one, under the default record and under `class none`.
+// Detection tasks filed with no class beside the tag stand after the owed repair alone - above a [blocking] box, a [perf] one and
+// a plain one, under the default record and under `class none`.
 // Asserts BUILDER_SCHEDULING_POLICY.rank_order.
 #[test]
 fn a_detection_task_ranks_first_after_an_owed_repair_above_blocking() {
@@ -69,8 +68,8 @@ fn a_priority_the_gm_set_stands_before_a_detection_task() {
     assert_eq!(names(&r), vec!["462 T9", "477 T611", "461 T3"]);
 }
 
-// The one reader takes the tag from the box: an unlisted [detection] task of a feature with no queue is the pick, before the
-// world's [bugfix] and [perf] work.
+// The one reader takes the tag from the box: an unlisted [detection] task of a feature whose queue has no entry is the pick,
+// before the world's [bugfix] and [perf] work.
 // Asserts BUILDER_SCHEDULING_POLICY.rank_order.
 #[test]
 fn the_one_reader_puts_an_unlisted_detection_box_first() {

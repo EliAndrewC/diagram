@@ -1,21 +1,18 @@
-// A REBUILT FILE (feature 449 T152, `ask:449-T152-rebuilt-claims`): a `.py` file a phase task deleted after rebuilding its job in Rust
-// from a derivation judged SOUND, blind to the old code (the GM 2026-10-30 and 2026-11-19, engine-plan.md: "An algorithm is rebuilt,
-// never ported"). A rebuild has no port by design - no Rust unit inherits the old claim text, the new code carrying its own `Research:`
-// lines, each owed a fresh check - and its rules were not overruled by research, so neither `ports` nor `retired` fits; holding the new
-// code to the old claims' wording would carry the Python's mistakes into it. So the map's `rebuilt` names the FILE (not each unit),
-// with the phase task that rebuilt it (`by`), the Rust module or directory doing its job now (`as`, a path or a list of paths in the
-// tree, each covering the claims of the files at or under it) and that task's derivation (`derivation`).
+// Accounts for the claims of a `.py` file that was deleted after its job was rebuilt in Rust from a derivation, without looking at the
+// old code: an algorithm is rebuilt and never ported, so such a file has no port. The rebuilt code carries `Research:` lines of its own,
+// each owed a fresh check, and no unit of it inherits an old claim's text; nor did research overrule the old rules. So neither `ports`
+// nor `retired` fits, and holding the new code to the old claims' wording would carry the old code's mistakes into it. The map's
+// `rebuilt` therefore names the file, not each unit, with the task that rebuilt it (`by`), the Rust modules or directories that do its
+// job now (`as`) and the task's derivation (`derivation`).
 //
-// THE TIE TO ITS TASK (the ruling's condition 1, read at [`load`](super::load)): the file is named, literally or by a glob, on the
-// `by` task's `old-code:` line in its feature's `tasks.md` or `tasks-done.md`; `derivation` is that block's `derivation:` line as
-// written; the derivation and every `as` path are in the tree. A unit with its own `ports` or `retired` entry is handled there, and
-// `rebuilt` covers only the file's other units (condition 2).
+// An entry is accepted only where it is tied to its task ([`load`](super::load)): the file is named, literally or by a glob, on the
+// task's `old-code:` line; `derivation` is what the task's `derivation:` line says; and the derivation and every `as` path are in the
+// tree. A unit with a `ports` or `retired` entry of its own is handled there, and `rebuilt` covers the file's other units.
 //
-// THE PUSH ([`refusals`], condition 3) refuses a rebuilt file still in the tree, and lets a merge-base claim on a gone unit of a
-// rebuilt file go only once nothing under its `as` paths is owed (`make claims-owed`) - the rebuilt code's own claims all checked - and
-// its row is dropped. `claims rekey` drops the rows and the deferred entries of those units and prints their count and derivation
-// (condition 4). Nothing here matches an old claim to the new code: the research pages and docs hold the findings, and the derivation
-// was written from them.
+// [`refusals`] refuses a rebuilt file still in the tree. It also holds the old claims it is given until nothing under the `as` paths is
+// owed, that is, until the rebuilt code's own claims are all checked, and the old rows are dropped; but the push reads no `.py` unit at
+// the merge base, so it gives none. `claims rekey` drops those rows and their deferred entries. No old claim is matched to the new code:
+// the derivation was written from the research pages and documents, and they hold the findings.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -26,14 +23,14 @@ use super::PORTS;
 use crate::claims::index::field;
 use crate::record::repo::Fail;
 
-// One `rebuilt` entry: the phase task that rebuilt the file, what does its job now, and the task's derivation.
+// One `rebuilt` entry: the task that rebuilt the file, what does its job now, and the task's derivation.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Rebuilt {
     pub by: String,
-    // The Rust module(s) or directory(ies) doing the file's job now (`as`), each a path in the tree.
+    // The Rust modules or directories that do the file's job now (`as`), each a path in the tree.
     pub to: Vec<String>,
     pub derivation: String,
-    // Is the file still in the tree (the push refuses it)?
+    // Is the file still in the tree? The push refuses it if so.
     pub present: bool,
 }
 
@@ -56,10 +53,10 @@ pub fn under(key: &str, paths: &[String]) -> bool {
     })
 }
 
-// The form a `rebuilt` entry must take, for the refusal.
+// The form that a `rebuilt` entry must take, as the refusal prints it.
 const FORM: &str = "\"<path>.py\": {\"by\": \"<feature> <task>\", \"as\": \"<the Rust module or directory doing the file's job now>\" (or a list of them), \"derivation\": \"<the task's derivation file>\"}";
 
-// The map's `rebuilt` entries, each held to its form and tied to its phase task at `root` (condition 1).
+// The map's `rebuilt` entries, each held to its form and tied to its task at `root`.
 pub(super) fn load_rebuilt(root: &Path, doc: &Value) -> Result<Rebuilds, Fail> {
     let mut out = Rebuilds::new();
     let empty = serde_json::Map::new();
@@ -109,7 +106,7 @@ pub(super) fn load_rebuilt(root: &Path, doc: &Value) -> Result<Rebuilds, Fail> {
     Ok(out)
 }
 
-// Is the entry tied to its phase task: `file` on `by`'s `old-code:` line, `derivation` its `derivation:` line?
+// Is the entry tied to its task: is `file` on the `old-code:` line of `by`, and `derivation` on its `derivation:` line?
 fn tied(root: &Path, file: &str, by: &str, derivation: &str) -> Result<(), Fail> {
     let block = task_block(root, by).ok_or_else(|| format!("{PORTS}: the rebuilt entry `{file}` is rebuilt by {by}, which is no task of its feature's tasks.md or tasks-done.md: name the phase task (`<feature> <task>`) whose `old-code:` line names the file"))?;
     let words = |name: &str| -> Vec<String> {
@@ -137,8 +134,8 @@ fn tied(root: &Path, file: &str, by: &str, derivation: &str) -> Result<(), Fail>
     Ok(())
 }
 
-// The block of the task `by` (`<feature> <task>`) in its feature's tasks.md, in either layout (498 T04), or tasks-done.md: its box line and the lines
-// under it, to the next column-0 `- [` or `## `.
+// The block of the task `by` (`<feature> <task>`), open or archived, in its feature's task files: its box line and the lines under it, up
+// to the next line that opens with `- [` or `## `.
 fn task_block(root: &Path, by: &str) -> Option<String> {
     let (feature, task) = by.split_once(' ')?;
     let dirs: Vec<_> = l7r_records::features::feature_dirs(&root.join("specs"))
@@ -162,14 +159,14 @@ fn task_block(root: &Path, by: &str) -> Option<String> {
     out
 }
 
-// Does `rest` (a box line after `- [x] `) open with the task id `task`, a word boundary after it?
+// Does `rest`, a box line after its `- [x] `, open with the task id `task` and not merely with a longer id that starts the same?
 fn is_task(rest: &str, task: &str) -> bool {
     rest.strip_prefix(task)
         .is_some_and(|r| !r.starts_with(|c: char| c.is_alphanumeric() || c == '_'))
 }
 
-// Does the glob `pat` match the path `path`, as `Path.glob` would match the file were it there: `*` and `?` within one segment, `**`
-// any number of segments (the file is deleted, so the tree cannot be globbed)?
+// Does the glob `pat` match the path `path`, with `*` and `?` inside one segment and `**` for any number of segments? The text is matched
+// here because the file is deleted, so globbing the tree would not find it.
 #[must_use]
 pub fn glob_match(pat: &str, path: &str) -> bool {
     let p: Vec<&str> = pat.split('/').collect();
@@ -196,9 +193,9 @@ fn segment(p: &[u8], s: &[u8]) -> bool {
     }
 }
 
-// The push's refusals of the rebuilt files: each still in the tree; and, for each whose merge-base claims on gone units (`stranded`,
-// file -> keys) wait to go, any claim still owed under its `as` paths (`owed`, the tree's owed keys) or a row of them the tree's index
-// (`held`) still holds.
+// The refusals of the rebuilt files. Each one still in the tree is refused. Each other whose old claims wait to go (`stranded`, file
+// -> keys) is refused while a claim under its `as` paths is owed (`owed`, the tree's owed keys), or while the tree's index still holds
+// a row of its old claims (`held`).
 pub fn refusals(
     rebuilt: &Rebuilds,
     stranded: &BTreeMap<String, Vec<String>>,

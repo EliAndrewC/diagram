@@ -1,8 +1,7 @@
-// A BUILD HALF'S HAND-IN NEVER WAITS SILENTLY (465 T12): 461 T236 (refs/l7r/done/461-T236 1a0adc863f) and T248 (ef56e44934) were
-// briefed `build-half`, reported the whole task built ("no closing half needed"), and were told `handed in to the lane` - but a
-// build half's commit is kept off `staging` until its closing half hands in, and none was ever briefed, so neither reached
-// `staging`, `develop` or main. A build half whose message says it completes its task is a fix's hand-in; any other is told, loudly,
-// that it waits on its closing half, with that brief; and every done ref whose commit `staging` (or main) lacks is listed.
+// A build half's hand-in never waits silently. Its commit is kept off `staging` until its closing half hands in. Told only `handed in
+// to the lane`, a builder who had built the whole task would leave a commit that never reaches `staging`. A build half whose message
+// says it completes its task is a fix's hand-in; any other is told that it waits on its closing half, with that brief; and every done
+// ref whose commit neither `staging` nor main holds is listed.
 
 use serde_json::json;
 

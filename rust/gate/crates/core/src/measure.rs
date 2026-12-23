@@ -1,15 +1,14 @@
-// What the cost tools share with the rest of the gate (feature 449 T75, from `measure.rs`, split out by T92): a reply, the home
-// directory, an error's text, the `.json` files under a directory, a median, and the ISO time reader (`popup_rounds::iso`).
+// What the cost tools share with the rest of the gate: a reply, the home directory, an error's text, the `.json` files under a
+// directory, a median, and the ISO time reader (`popup_rounds::iso`).
 
 use std::path::{Path, PathBuf};
 
-// The `popup-rounds` reader's ISO times, which the reviews read too: the guard's `l7r_base::iso` since feature 449 T83, where the review
-// cost's transcript times are read with it (`ask:449-T83-scope`, one implementation).
+// The ISO times the reviews read: the guard's `l7r_base::iso`, so that there is one implementation.
 pub mod popup_rounds {
     pub use l7r_base::iso;
 }
 
-// The project's tools listed from the code, which `l7r-gate check tool-signals` and `measure tool-yield` share (feature 449 T120).
+// The project's tools listed from the code, for `l7r-gate check tool-signals` and `measure tool-yield` alike.
 pub mod tool_inventory;
 
 #[must_use]

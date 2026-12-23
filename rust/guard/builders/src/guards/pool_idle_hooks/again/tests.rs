@@ -1,5 +1,5 @@
-// 468 T216: a second `make lane-wait` of the clone is refused at `PreToolUse` while one runs, its pid or background task named;
-// 477 T548: and while the clone's watchdog runs; 494 T44: a second `make watchdog` of the clone while its lock is held.
+// A second `make lane-wait` of the clone is refused at `PreToolUse` while one runs, its pid or background task named, and while the
+// clone's watchdog runs; so is a second `make watchdog` of the clone while one that wakes the session runs.
 
 use std::path::Path;
 
@@ -24,9 +24,9 @@ fn ask(tool: &str, command: &str, transcript: &Path) -> Reply {
     run(&mut event, &[GUARD])
 }
 
-// RED FIRST (468 T216): two starts of the clone's wait - the first passes, the second, the first running in `/proc`, is refused
-// naming its pid; the escape with its reason passes it, a bare one is refused; another tool, another command and a wait of another
-// tree pass; a background wait the transcript says still runs is named by its task.
+// Two starts of the clone's wait: the first passes, the second, the first running in `/proc`, is refused naming its pid; the escape
+// with its reason passes it, a bare one is refused; another tool, another command and a wait of another tree pass; a background wait
+// the transcript says still runs is named by its task.
 // Asserts COORDINATOR_KEPT_AWAKE.one_wake_up.
 #[test]
 fn a_second_lane_wait_of_the_clone_is_refused_while_one_runs() {
@@ -92,8 +92,8 @@ fn a_second_lane_wait_of_the_clone_is_refused_while_one_runs() {
     );
     // a transcript with no running wait of its own
     let t = dir.join("t2.jsonl");
-    // RED FIRST (477 T548): the clone's watchdog running (its lock held), a lane-wait beside it is refused - it would wake the
-    // session a second time for the lane's lines the watchdog already takes
+    // the clone's watchdog running (its lock held), a lane-wait beside it is refused - it would wake the session a second time for the
+    // lane's lines the watchdog already takes
     let lock =
         l7r_base::names::lane_dir(&clone.join(".git")).join(l7r_lane::lane_wake::WATCHDOG_LOCK);
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
@@ -108,7 +108,7 @@ fn a_second_lane_wait_of_the_clone_is_refused_while_one_runs() {
     l7r_base::env::unset("POOL_IDLE_ROOT");
 }
 
-// 494 T44: a hand start of the clone's `make watchdog` while its lock is held is refused before it launches, saying one runs and
+// A hand start of the clone's `make watchdog` while one that wakes the session runs is refused before it launches, saying one runs and
 // that the turn's end starts it again; its stop and report, a watchdog of another tree and a start with the lock free pass.
 // Asserts COORDINATOR_KEPT_AWAKE.one_wake_up.
 #[test]

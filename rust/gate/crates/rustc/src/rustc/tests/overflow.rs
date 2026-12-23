@@ -1,5 +1,5 @@
-// The lane's overflow (feature 451 T425): a build told alone that finds the small lane held takes a wide slot free at that
-// instant, never a place in the wide queue; with the lane and every wide slot held it waits for whichever frees first.
+// The lane's overflow: a build told alone that finds the small lane held takes a wide slot free at that instant, never a place in the
+// wide queue; with the lane and every wide slot held it waits for whichever frees first.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -52,7 +52,7 @@ fn args() -> Vec<String> {
 fn a_build_told_alone_that_finds_the_lane_held_takes_a_free_wide_slot_at_once() {
     let (root, a) = fixture();
     let dir = scratch("overflow-free");
-    // a lane that waits 2 s at most: the old code's wait for it ends there, without a slot
+    // a lane that waits 2 s at most, so a build that waited for it would end there without a slot
     let world = world(&root, &dir, quick(&dir, 1), 2);
     let lane = lane_held(&dir);
     let one = take(&quick(&dir, 2), "one\n", &mut quiet).hold;
@@ -143,7 +143,7 @@ fn a_wait_on_the_lane_and_the_wide_slots_names_every_holder_and_ends_at_the_lane
     let world = world(&root, &dir, slow, 90);
     let mut env = BTreeMap::new();
     assert!(around_small(&world, &a, &args(), &mut env).is_none());
-    // no slot, no mark, and on a world with no token pool no -j either (477 T700)
+    // no slot, no mark, and on a world with no token pool no -j either
     assert!(env.is_empty(), "{env:?}");
     assert_eq!(
         since(&root, 0),

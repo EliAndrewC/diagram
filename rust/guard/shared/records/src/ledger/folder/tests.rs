@@ -110,8 +110,8 @@ fn a_short_row_is_named_by_its_month_file_and_line() {
     assert!(read(&dir).is_err());
 }
 
-// 500 T97: a part two trees' rows brought past the bar gives its newest rows, in their order, to the next part - to the month's last
-// where one stands - and none is lost or written twice.
+// A part that two trees' rows brought past the bar gives its newest rows, in their order, to the next part - to the month's last where
+// one stands - and none is lost or written twice.
 #[test]
 fn a_part_past_the_bar_gives_its_newest_rows_to_the_months_last_part() {
     let tmp = TempDir::new("ledger-folder-roll");

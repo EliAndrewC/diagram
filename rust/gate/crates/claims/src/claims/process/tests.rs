@@ -1,7 +1,6 @@
-// The process claims end to end on a scratch repository (feature 479 T15): each verb through `l7r-gate claims ... --kind process`,
-// the plan's fixtures - a new citation owed; a changed `decision.md` owing its citers a triage, a TOUCHES owing a full check and the
-// rest cleared; a judging bundle holding the ident's files and no question file; a `NEEDS-RESEARCH` reply refused; the research index
-// unchanged by a process round.
+// The process claims end to end on a scratch repository, each verb through `l7r-gate claims ... --kind process`: a new citation owed; a
+// changed `decision.md` owing its citers a triage, a TOUCHES owing a full check and the rest cleared; a judging bundle holding the
+// ident's files and no question file; a `NEEDS-RESEARCH` reply refused; the research index unchanged by a process round.
 
 use std::path::Path;
 
@@ -203,8 +202,8 @@ fn a_changed_decision_owes_a_triage_whose_touches_owe_a_full_check_and_the_rest_
     );
 }
 
-// 485 T116 (POOL_TREES_KEPT_BUSY's close-out): process-drift wrote a VERDICT line keyed to no claim of the bundle (`full.rs ... @0`)
-// beside a verdict for every claim; with nothing left owed, that line is set aside and said, never an exit 1.
+// A judge can write a VERDICT line keyed to no claim of the bundle beside a verdict for every claim. With nothing left owed, that line
+// is set aside and said, never an exit 1.
 #[test]
 fn an_off_bundle_line_beside_a_verdict_for_every_claim_is_set_aside() {
     let root = world("process-off-bundle");
@@ -379,8 +378,7 @@ fn a_claim_citing_two_decisions_is_triaged_under_the_one_that_moved_alone() {
     assert!(!manifest.contains("## FAST_RULE"), "{manifest}");
 }
 
-// 479 T37: clippy's `doc_markdown` machine fix (`make lint-fix`) wraps a doc line's ident in backticks, as it did to
-// calibration.rs's four `REVIEWER_CALIBRATION` doc lines in lane-263's fix-up r319; the citation still names its idents.
+// Clippy's `doc_markdown` machine fix (`make lint-fix`) wraps a doc line's ident in backticks; the citation still names its idents.
 #[test]
 fn a_backticked_ident_is_still_cited() {
     let names = |text: &str| {
@@ -394,7 +392,7 @@ fn a_backticked_ident_is_still_cited() {
         names(&format!("// {P} `SLOW_RULE`, `FAST_RULE`, GUESS\n")),
         [["SLOW_RULE", "FAST_RULE", "GUESS"]]
     );
-    // a lone or a doubled backtick is no ident's quoting: the citation reads as citing nothing, as before
+    // a lone or a doubled backtick is no ident's quoting: the citation reads as citing nothing
     assert!(names(&format!("// {P} `SLOW_RULE\n"))[0].is_empty());
     assert!(names(&format!("// {P} ``SLOW_RULE``\n"))[0].is_empty());
 }
@@ -484,7 +482,7 @@ mod summary;
 
 #[test]
 fn a_triage_owing_nothing_writes_a_none_reply_and_the_claims_it_found_current() {
-    // 485 T20: make procedure-close's TRIAGE= needs a recorded reply even when no claim is owed a triage.
+    // `make procedure-close`'s TRIAGE= needs a recorded reply even when no claim is owed a triage
     let root = world("process-triage-none");
     in_step(&root);
     let out = root.join("tr-none");
@@ -504,7 +502,7 @@ fn a_triage_owing_nothing_writes_a_none_reply_and_the_claims_it_found_current() 
 
 #[test]
 fn a_triage_bundle_names_the_claims_owed_nothing_as_checked() {
-    // 485 T20: another ident's triage stands for an ident whose claims are owed nothing - they are named checked beside it.
+    // another ident's triage stands for an ident whose claims are owed nothing: they are named checked beside it
     let root = world("process-triage-checked");
     put(
         &root,
@@ -542,8 +540,8 @@ fn a_triage_bundle_names_the_claims_owed_nothing_as_checked() {
 
 #[test]
 fn a_triage_owing_nothing_records_every_citation_it_read_even_those_never_judged() {
-    // 485 T21: where every claim is new (owed process-drift, no triage), the NONE's triage.json still names the claims it read,
-    // so make procedure-close finds the ident's citations there (483 T59's close-out: `{"units": {}, "checked": []}`).
+    // where every claim is new (owed process-drift, no triage), the NONE's triage.json still names the claims it read, so that
+    // `make procedure-close` finds the ident's citations there
     let root = world("process-triage-cited");
     let out = root.join("tr-cited");
     let (code, said) = run(&root, &["triage", "--out", &out.to_string_lossy()]);
@@ -555,8 +553,8 @@ fn a_triage_owing_nothing_records_every_citation_it_read_even_those_never_judged
     assert_eq!(data["cited"], serde_json::json!([WAIT, WAITS]));
 }
 
-// 500 T97: with no OUT= each tree's bundles stand in a directory of its own, so one tree's triage or bundle leaves another's recorded
-// NONE reply standing - as one close-out's did not leave 500 T61's.
+// With no OUT= each tree's bundles stand in a directory of its own, so one tree's triage or bundle leaves another's recorded NONE reply
+// standing.
 #[test]
 fn two_trees_default_bundles_never_share_a_directory() {
     let (one, two) = (world("process-default-one"), world("process-default-two"));

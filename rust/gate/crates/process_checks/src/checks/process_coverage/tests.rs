@@ -1,5 +1,4 @@
-// The check on scratch trees (479 T03's fixtures): a small notes file and its ledger, each rule broken once, and the ratchet against
-// a committed base.
+// The check on scratch trees: a small notes file and its ledger, each rule broken once, and the ratchet against a committed base.
 
 use std::path::Path;
 
@@ -115,8 +114,8 @@ fn an_id_line_out_of_place_or_written_twice_is_refused() {
     );
 }
 
-// 484 T34: the notes split into a head and `reviewer-notes/part-<n>.md`: an item in a part is read there and named by its part's
-// line, and an id written in two parts is refused.
+// The notes split into a head and `reviewer-notes/part-<n>.md`: an item in a part is read there and named by its part's line, and
+// an id written in two parts is refused.
 #[test]
 fn an_item_in_a_part_of_the_notes_is_read_there() {
     let part = |n: u32| format!("docs/process/reviewer-notes/part-{n}.md");
@@ -400,7 +399,7 @@ fn a_split_ruling_that_is_no_partial_of_the_passage_or_lacks_a_child_s_anchor_is
             )),
             "its split_ruling CR-001 holds no concern quoting the anchor of RN-005",
         ),
-        // T04's form: a PARTIAL of one concern carries `concerns` empty, which backs no split
+        // a PARTIAL of one concern carries `concerns` empty, which backs no split
         (
             "pc-r-one",
             Some(RULING.replace(
@@ -472,7 +471,7 @@ fn a_tree_with_neither_file_has_nothing_to_check_and_a_bad_argument_is_usage() {
     assert_eq!(cli(&["a".to_owned(), "b".to_owned()]).code, 2);
 }
 
-// Both files deleted while the base's ledger has rows: each base row is reported gone, never "nothing to check" (479 T21, f331).
+// Both files deleted while the base's ledger has rows: each base row is reported gone, never "nothing to check".
 #[test]
 fn deleting_the_notes_and_the_ledger_with_rows_at_the_base_reports_every_row_gone() {
     let none = |_: &str| None;
@@ -483,7 +482,8 @@ fn deleting_the_notes_and_the_ledger_with_rows_at_the_base_reports_every_row_gon
     };
     let v = judge(&tree, Some(&ledger(&plain())));
     assert_eq!(v.problems.len(), 3, "{:?}", v.problems);
-    // `judge` never asks `exists` with no notes to read; asked here so the stand-in is a line some test reaches.
+    // `judge` never asks `exists` with no ledger row to read; asked here so that some test reaches the stand-in's line, which
+    // coverage counts.
     assert!(!absent("docs/process/reviewer-notes.md"));
     for id in ["RN-001", "RN-002", "RN-003"] {
         let gone = format!("{id} was a row at the base and is gone");
@@ -532,7 +532,7 @@ fn the_judgment_reads_any_tree_it_is_handed() {
     assert!(v.summary.starts_with("2 items"));
 }
 
-// The notes and ledger T02 wrote (84b1a1e7f6), as the tree holds them: every item UNCOVERED passes (SC-009).
+// The real notes and ledger, as the tree holds them, pass.
 #[test]
 fn the_real_notes_and_ledger_pass() {
     let top = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -541,8 +541,7 @@ fn the_real_notes_and_ledger_pass() {
     assert!(out.stdout.contains(" UNCOVERED, "), "{}", out.stdout);
 }
 
-// The GM's words moved to their home (484 T53, spec 484 FR-010): the block of RN-001 left as a pointer line, and its words in a
-// rulings part.
+// The GM's words moved to another file: the block of RN-001 left as a pointer line, and its words in a rulings part.
 const MOVED_TO: &str = "docs/gm-rulings/part-9.md";
 const MOVED: &str = "# Rulings, part 9\n\n## RN-001: His first message\n\nMoved here from the notes.\n\n<!-- SOURCE: GM NOTES -->\n> First concern: builders wait on the gate.\n> Second concern: reviews repeat\n> themselves.\n<!-- END SOURCE -->\n\n## RN-002: Another\n\n<!-- SOURCE: GM NOTES -->\n> First concern: not this one.\n<!-- END SOURCE -->\n";
 
@@ -607,8 +606,8 @@ fn a_pointer_that_finds_no_words_is_refused_with_its_fix() {
     );
 }
 
-// 489 T71: a line after an id line that opens as a pointer and does not parse is refused by its malformed part and the line's form,
-// never by the id line, which stands where it should (2026-12-18, RN-211's pointer without its closing period).
+// A line after an id line that opens as a pointer and does not parse is refused by its malformed part and the line's form, never by
+// the id line, which stands where it should. A pointer that only lacks its closing period is such a line.
 #[test]
 fn a_malformed_pointer_is_refused_by_its_part_and_not_by_its_id_line() {
     let good = pointed(NOTES_TEXT);

@@ -1,29 +1,34 @@
-// THE CORRECTNESS TIER'S REPAIR BUILDER (468 T98; the GM 2026-12-03, of the lane's fix-up builder: "Should that also apply for the
-// staging -> develop promotion too?"): where the clone's `lane-dispatch` knob is `runner`, a repair the correctness tier files - a
-// change its red snapshot ejected from `staging` (a bisection's or a placed red's, `lane_tier/src/snapshot/red.rs`'s `one`; a red of develop's
-// own whose ONE repair this ejection files), a change whose revert cannot be made, a merge that took main found red, a taking of main
-// stopped in conflict (468 T150, `snapshot.rs`'s `conflict`; the integrate entries) - is started by the tier's runner itself, as the lane's runner starts a batch's fix-up ([`super`], 468 T87): the very
-// command `make builder-next` prints for that entry ([`brief_of`]: `make builder-brief T= F= KIND=fix [CRATE=] REPAIR=r<n>`) run in
-// the coordinator's tree ([`super::brief`]), and a headless `claude -p` started in the pool tree its block names, on the block and
-// the task ([`prompt`]), its environment marker the snapshot's id and the repair ([`marker`]). Its `owed` line is written MOVED,
-// the tree and the brief beside it: no wake. A brief refused or a start failed writes the line unmoved at once, the session's as
-// before the knob (a claimed tree named, as [`super::owe`] names it).
+// The correctness tier's repair builder. Where the clone's `lane-dispatch` knob is `runner`, the tier's runner itself starts the
+// builder of a repair the tier files, as the lane's runner starts a batch's fix-up ([`super`]). Such a repair is one of these:
 //
-// THE COORDINATOR IS WOKEN ONLY WHERE THE BUILDER ENDS WITH NOTHING HANDED IN ([`wake`], swept by the tier's own runner after each
-// step, `lane_runner/src/runner/check.rs`): the repair's last `owed` line moved, its process gone, the entry still open (`repairs::open`: no done
-// line's `repair_of` answers it) - the line written again unmoved, naming the output file, the tree still held and the brief.
-// A builder still running counts as the runner's work ([`running`], 468 T99), so the runner never idles out under one it must wake
-// for. WHY its own reading: [`super::wake`] reads the lane's batches awaiting a fix-up, and a tier's repair is no batch's.
+// - a change its red snapshot ejected from `staging`, by a bisection or a placed red (`one` in `lane_tier/src/snapshot/red.rs`),
+//   or a red of develop's own whose one repair this ejection files;
+// - a change whose revert cannot be made;
+// - a merge that took main, found red, or a taking of main stopped in conflict (`conflict` in `snapshot.rs`).
 //
-// A LATER EJECTION JOINED TO AN OPEN REPAIR (468 T200, `lane_tier/src/snapshot/red.rs`'s `joinable`) whose builder still runs starts no second
-// builder: that builder is RESTARTED on the entry as it now stands (468 T201, [`joined`]) - stopped, and started again in its tree,
-// the hold grown to the joined task and the joined change applied there - but where its hand-in runs, whose line the joined one
-// rides (moved, its pid, tree, brief and [`AGENT`]), the entry, answered task by task, staying open for the joined task once that
-// builder hands in its own - [`wake`] then says so.
+// The command `make builder-next` prints for that entry ([`brief_of`]) is run in the coordinator's tree ([`super::brief`]), and a
+// headless `claude -p` is started in the pool tree its block names, on the block and the task ([`prompt`]), its environment
+// marker the snapshot's id and the repair ([`marker`]). Its `owed` line is written moved, the tree and the brief beside it, which
+// wakes no one. A brief refused or a start failed writes the line unmoved at once, for the session to act on (a claimed tree
+// named, as [`super::owe`] names it).
 //
-// NOT STARTED HERE (decisions, the easier route): an ejection ATTACHED to a develop red's repair already filed - that repair's
-// builder may be running on a brief that did not name this change, so its line stays the session's, as before; a change the
-// tripwire holds (no repair, the round arbiter's); a red the tier cannot eject (no repair, `red/stuck.rs`).
+// The coordinator is woken only where the builder ends with nothing handed in ([`wake`], swept by the tier's own runner after
+// each step, `lane_runner/src/runner/check.rs`, and by the lane's, `crate::moves::ended`, since the tier's may have idled out):
+// the repair's last `owed` line is moved, its process is gone and the entry is still open (`repairs::open`: no done line's
+// `repair_of` answers it). The line is then written again unmoved, naming the output file, the tree still held and the brief. A
+// builder still running counts as the runner's work ([`running`]), so the runner never idles out under one it must wake for. This
+// reading is separate from [`super::wake`] because that one reads the lane's batches awaiting a fix-up, and a repair of the
+// tier's belongs to no batch.
+//
+// A later ejection may join an open repair (`joinable` in `lane_tier/src/snapshot/red.rs`) whose builder still runs. That starts
+// no second builder: the one at work is stopped and started again in its tree on the entry as it now stands ([`joined`]), the
+// hold grown to the joined task and the joined change applied there. Where its hand-in is running it is left alone, and the
+// joined line rides its line (moved, its pid, tree, brief and [`AGENT`]). The entry is answered task by task, so it stays open
+// for the joined task once that builder hands in its own, and [`wake`] then says so.
+//
+// DECISION: three lines start no builder here. An ejection attached to a develop red's repair already filed stays the session's,
+// since that repair's builder may be running on a brief that did not name this change. A change the tripwire holds has no repair;
+// it is the round arbiter's. A red the tier cannot eject has none either (`red/stuck.rs`).
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -42,7 +47,7 @@ use crate::tier::TIER;
 
 // The `owed` line's field holding the command that briefs its repair's builder (the one the runner ran).
 pub const BRIEF: &str = "brief";
-// The `owed` line's field holding the environment marker its builder was started with ([`marker`], 468 T201).
+// The `owed` line's field holding the environment marker its builder was started with ([`marker`]).
 pub const AGENT: &str = "agent";
 
 // The command `make builder-next` prints for repair `repair`'s open entry under `common`; none where it is not open.
@@ -61,8 +66,8 @@ pub fn marker(id: &str, repair: &str) -> String {
     format!("{id}-{repair}")
 }
 
-// THE BUILDER'S PROMPT: the `block` `make builder-brief` printed, then the task - repair `repair` of snapshot `id` - and `line`,
-// the tier's `owed` line, to mend, cut where it is long ([`super::carried`], 477 T586).
+// The builder's prompt: the `block` `make builder-brief` printed, then the task - repair `repair` of snapshot `id` - and `line`,
+// the tier's `owed` line, to mend, cut where it is long ([`super::carried`]).
 #[must_use]
 pub fn prompt(block: &str, (id, repair): (&str, &str), line: &str) -> String {
     format!(
@@ -72,9 +77,9 @@ pub fn prompt(block: &str, (id, repair): (&str, &str), line: &str) -> String {
     )
 }
 
-// THE TIER'S OWED LINE OF A REPAIR, WRITTEN: `fields` (its `id`, `repair` and `line` among them) as a line of the tier's, its
-// builder started by the runner where the knob says so (the line moved, its [`BRIEF`], and the dispatch logged as a move), else
-// as it stood, the session's wake; `env` names the programs ([`crate::dispatch::PROGRAM`], [`super::SHELL`]).
+// Writes the tier's `owed` line of a repair: `fields` (its `id`, `repair` and `line` among them) as a line of the tier's. Where
+// the knob says so its builder is started by the runner (the line moved, with its [`BRIEF`], and the dispatch logged as a move);
+// else the line stands as it is and wakes the session. `env` names the programs ([`crate::dispatch::PROGRAM`], [`super::SHELL`]).
 //
 // # Errors
 //
@@ -91,7 +96,8 @@ pub fn owe(
     let text = |k: &str| v[k].as_str().unwrap_or_default().to_owned();
     let (id, repair, mut line) = (text("id"), text("repair"), text("line"));
     let proc = Path::new("/proc");
-    // 489 T60: one repair, one path - its turn held to its line, and a builder the run list started on it left alone
+    // one repair is dispatched by one path: its turn is held until its line is written, and a builder the run list started on it
+    // is left alone
     let turn = one_path::turn(common, &repair, one_path::WAIT_S);
     if let Some(d) = one_path::at_work(common, proc, &repair) {
         one_path::yielded(&mut v, &d);
@@ -100,7 +106,7 @@ pub fn owe(
         return Ok(None);
     }
     match joined(common, proc, &repair) {
-        // 468 T200: a joined repair whose builder hands in starts no second one - its line rides that builder's, waking no session
+        // a joined repair whose builder hands in starts no second one: its line rides that builder's, waking no session
         Join::Rides(running) => {
             for k in [MOVED, PID, LOG, FIELD, BRIEF, AGENT] {
                 if let (Some(x), Some(m)) = (running.get(k), v.as_object_mut()) {
@@ -111,7 +117,7 @@ pub fn owe(
             log::append(common, &now, "owed", &v)?;
             return Ok(None);
         }
-        // 468 T201: one at work is stopped, then started again below in its tree on the entry as it now stands
+        // one at work is stopped, then started again below in its tree on the entry as it now stands
         Join::Restart(running, pids) => {
             super::stop(&pids);
             ended(proc, &running);
@@ -129,7 +135,7 @@ pub fn owe(
         .then(|| brief_of(common, &repair))
         .flatten();
     let sent = cmd.as_deref().map_or(Err(None), |c| {
-        // 497 T08: its brief under way, the tree it makes ready outside the builder count until this line is written
+        // while its brief is under way, the tree it makes ready stays outside the builder count until this line is written
         if let Some(t) = &turn {
             t.briefs();
         }
@@ -143,7 +149,7 @@ pub fn owe(
             m.insert(BRIEF.to_owned(), json!(cmd));
             m.insert(AGENT.to_owned(), json!(marker(&id, &repair)));
         }
-        // the start failed after the brief claimed its tree (f168, as the lane's): the line names the tree it is to brief into
+        // the start failed after the brief claimed its tree: the line names the tree it is to brief into
         (Err(Some((tree, u))), Some(m)) => {
             let (said, claimed) = super::unstarted(&line, tree, u, "repair");
             m.insert("line".to_owned(), json!(said));
@@ -179,10 +185,9 @@ fn started(common: &Path) -> Vec<Value> {
         .collect()
 }
 
-// The last `owed` line of repair `repair` whose builder the runner started and which still lives (`proc`): a later ejection that
-// joined it (468 T200) rides it. The builder briefed before the join hands in its own tasks; the entry stays open for the joined
-// one, and [`wake`] says so once that builder ends. None where that builder has handed in every task its brief named
-// ([`handed_in`], 477 T09): one lingering after its hand-in works on nothing, so a joined ejection riding it would wait on it.
+// The last `owed` line of repair `repair` whose builder the runner started and which still lives (`proc`), which a later ejection
+// that joined the repair rides or restarts. None where that builder has handed in every task its brief named ([`handed_in`]): one
+// lingering after its hand-in works on nothing, so a joined ejection would wait on it in vain.
 fn live_builder(common: &Path, proc: &Path, repair: &str) -> Option<Value> {
     if repair.is_empty() {
         return None;
@@ -195,12 +200,12 @@ fn live_builder(common: &Path, proc: &Path, repair: &str) -> Option<Value> {
         .then_some(live)
 }
 
-// The moment the builder of owed line `l` had handed in every task its brief named, where it has (477 T09): none of its brief's
-// `T=` tasks is still among its entry's open tasks (`open`, `repairs::open`) - the entry answered whole, or only a task a later
-// ejection joined left open - and a `done` or `moot` line of the pool's log names the repair, the last one's moment the answer
-// (0 where it carries none). None for a line naming no repair, an open entry whose tasks its brief names, or an entry no such
-// line answers. WHY THE LINE TOO: an entry is read closed by an empty or unreadable `repairs.jsonl` as well, and a `claude -p`
-// writes its output file only at its end, so that file's quiet would not hold off the reap of a builder still at work.
+// The moment the builder of owed line `l` had handed in every task its brief named, where it has. Two things must hold: none of
+// its brief's `T=` tasks is still among its entry's open tasks (`open`, from `repairs::open`), the entry being answered whole or
+// left open only for a task a later ejection joined; and a `done` or `moot` line of the pool's log names the repair, whose moment
+// is the answer (the last one's, 0 where it carries none). The line is asked for too because an empty or unreadable
+// `repairs.jsonl` also reads as an entry closed, and since a `claude -p` writes its output file only at its end, that file's
+// quiet would not hold off the reap of a builder still at work.
 fn handed_in(common: &Path, l: &Value, open: &[repairs::Repair]) -> Option<f64> {
     let repair = l["repair"].as_str()?;
     let brief = l[BRIEF].as_str().unwrap_or_default();
@@ -218,15 +223,16 @@ fn handed_in(common: &Path, l: &Value, open: &[repairs::Repair]) -> Option<f64> 
     answered(common, repair)
 }
 
-// Why a reaped repair builder's work is done (477 T09), its `reap` move's `why`.
+// Why a reaped repair builder's work is done, its `reap` move's `why`.
 pub const HANDED_IN: &str = "its hand-in is in";
 
-// THE REAP OF A REPAIR BUILDER THAT OUTLIVES ITS HAND-IN (477 T09, as `crate::dispatch::reap` reaps the lane's own agents, 477
-// T05): each builder the tier's runner started - the moved `owed` lines of the tier's naming a tree, newest first, a pid once (a
-// line a joined ejection rode names the same) - that still lives (`proc`) and has [`handed_in`] every task its brief named, ended
-// past `grace` after the later of that hand-in and its output's last write by [`Sweep::end`], its moves keyed by its `repair`. WHY
-// HERE: its line names no batch of the lane, so the lane's reap never reads it, and its end is read by its repair entry. Swept by
-// the lane's runner (`crate::moves`) and the tier's own (`lane_runner/src/runner/check.rs`); the move lines written.
+// The reap of a repair builder that outlives its hand-in, as `crate::dispatch::reap` reaps the lane's own agents. It takes each
+// builder the tier's runner started that still lives (`proc`) and has [`handed_in`] every task its brief named, or whose run
+// ended ([`ran_out`]). They are read from the tier's moved `owed` lines naming a tree, newest first and each pid once, since a
+// line that a joined ejection rode names the same one. [`Sweep::end`] ends each past `grace` after the later of that moment and
+// its output's last write, its moves keyed by its `repair`. The lane's own reap never reads these builders, because their lines
+// name no batch of the lane. Swept by the lane's runner (`crate::moves`) and the tier's own (`lane_runner/src/runner/check.rs`).
+// Returns the move lines written.
 #[must_use]
 pub fn reap(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value> {
     let Some(clock) = l7r_base::iso::parse(now) else {
@@ -267,7 +273,7 @@ pub fn reap(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value> {
     };
     let mut made = Vec::new();
     for (pid, l) in live {
-        // 477 T12: a run that ended with nothing handed in, held open by a hook's waiter, is reaped too
+        // a run that ended with nothing handed in, held open by a hook's waiter, is reaped too
         let Some(done) = handed_in(common, l, &open)
             .map(|t| (t, HANDED_IN))
             .or_else(|| ran_out(l).map(|t| (t, RAN_OUT)))
@@ -284,8 +290,8 @@ pub fn reap(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value> {
 }
 
 // Whether the builder that owed line `l` names still lives ([`agent::lives`], `proc`), by the marker it was started with: its
-// [`AGENT`], else (a line before 468 T201) its own snapshot's. WHY: a line a later ejection rode names that builder's pid under its
-// own snapshot's id, so read by that id a live builder was taken for an ended one - stranded, and the session woken for it.
+// [`AGENT`], else, on a line that has none, its own snapshot's. A line that a later ejection rode names that builder's pid under
+// its own snapshot's id; read by that id, a live builder would be taken for an ended one and the session woken for it.
 fn alive(proc: &Path, l: &Value) -> bool {
     let text = |k: &str| l[k].as_str().unwrap_or_default().to_owned();
     let started = l[AGENT]
@@ -294,7 +300,7 @@ fn alive(proc: &Path, l: &Value) -> bool {
     agent::lives(proc, l[PID].as_u64().unwrap_or(0), &started)
 }
 
-// WHAT BECOMES OF REPAIR `repair`'s RUNNING BUILDER WHEN A LATER EJECTION JOINS IT (468 T201).
+// What becomes of a repair's running builder when a later ejection joins the repair ([`joined`]).
 #[derive(Debug, Clone, PartialEq)]
 enum Join {
     // No builder of the runner's runs: one is started on the entry as it now stands, as for any repair.
@@ -306,11 +312,11 @@ enum Join {
     Restart(Value, Vec<u32>),
 }
 
-// [`Join`] for repair `repair` under `common`, `proc` the `/proc` read. WHY A RESTART (468 T201, as the lane's fix-up's 468 T100,
-// [`super::appended`]): a `claude -p` takes no second prompt, so the builder briefed before the join learns of it only by a new
-// start whose brief names every task the entry now holds - its tree's hold grown to the joined task and the joined change applied
-// there (the task crate's `builder_tree/grow.rs`) - where until then the joined task waited for a fresh builder after its hand-in.
-// The work lost is its context; its edits stay in the tree. A hand-in under way is never cut (its apply and commit half done).
+// [`Join`] for repair `repair` under `common`, `proc` the `/proc` read. The builder is restarted because a `claude -p` takes no
+// second prompt: one briefed before the join learns of it only by a new start, whose brief names every task the entry now holds,
+// its tree's hold grown to the joined task and the joined change applied there (`builder_tree/grow.rs` in the task crate). What
+// is lost is its context; its edits stay in the tree. A hand-in under way is never cut, since its apply and commit would be left
+// half done.
 fn joined(common: &Path, proc: &Path, repair: &str) -> Join {
     let Some(live) = live_builder(common, proc, repair) else {
         return Join::Fresh;
@@ -339,15 +345,14 @@ fn ended(proc: &Path, live: &Value) {
 // How long a restart waits for the builder it stopped to end, in ms (a GUESS knob: a `claude -p` ends at once on TERM).
 const ENDED_MS: u64 = 10_000;
 
-// Whether a repair builder the tier's runner started still runs (468 T99): the runner counts it as work, so it does not idle out
+// Whether a repair builder the tier's runner started still runs. The runner counts it as work, so it does not idle out
 // ([`crate::locks::LANE_IDLE_S`]) while one runs and is there to [`wake`] the coordinator if it ends with nothing handed in.
 #[must_use]
 pub fn running(common: &Path, proc: &Path) -> bool {
     !at_work(common, proc).is_empty()
 }
 
-// The last `owed` line of each repair whose builder the tier's runner started and which still lives (`proc`; 494 T90,
-// `crate::dispatch::finished`).
+// The last `owed` line of each repair whose builder the tier's runner started and which still lives (`proc`).
 #[must_use]
 pub fn at_work(common: &Path, proc: &Path) -> Vec<Value> {
     let mut lines = started(common);
@@ -374,8 +379,8 @@ pub fn stranded(common: &Path, proc: &Path) -> Vec<Value> {
         .collect()
 }
 
-// THE WAKE (the module's doc): each [`stranded`] line written again unmoved at `now` under its repair's turn ([`super::claimed`]),
-// and a `woke` move logged; the move lines written.
+// The wake (see the module's comment): each [`stranded`] line is written again unmoved at `now` under its repair's turn
+// ([`super::claimed`]), and a `woke` move is logged. Returns the log's last line after each.
 #[must_use]
 pub fn wake(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
     let mut made = Vec::new();

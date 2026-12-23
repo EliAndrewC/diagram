@@ -1,9 +1,8 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`
-// THE POOL'S PAUSE AT THE COORDINATOR'S STOP (468 T140; moved out of `pool_idle_hooks.rs` by 477 T401, which grew it): the pause
-// standing under the coordinator's clone, its pass recorded (`pool-paused`) - and, first, a soft cap's pause whose cap in force has
-// passed the figure it was made at (`l7r_base::soft_cap`) taken out of the file, said once: at the end of the Stop's block
-// where a rule holds the Stop, else printed, and recorded (`soft-cap-lifted`). A subagent's Stop reads no pause and lifts none.
-// GUARD_EDIT_OK: feature 477 T401 - adding an operation, the soft cap's pause lifted at the coordinator's Stop once its cap passes its usage
+// THE POOL'S PAUSE AT THE COORDINATOR'S STOP. The pause that stands under the coordinator's clone is read and its pass recorded
+// (`pool-paused`). Before that, a soft cap's pause is lifted once the cap in force has passed the usage it was made at
+// (`l7r_base::soft_cap`): it is taken out of the file, recorded (`soft-cap-lifted`) and said once, at the end of the Stop's block
+// where a rule holds the Stop, else printed. A subagent's Stop reads no pause and lifts none.
 
 use std::path::Path;
 
@@ -15,8 +14,8 @@ use l7r_lane::pool_hold;
 
 use super::common_of;
 
-// The pool's pause standing under the coordinator's `clone` (none for a subagent), its pass recorded; with it, the line of a soft
-// cap's pause this Stop lifted (477 T401), once.
+// The pool's pause that stands under the coordinator's `clone` (none for a subagent), its pass recorded, and the line of a soft
+// cap's pause that this Stop lifted.
 pub(super) fn read(
     event: &Event,
     session: &Session,
@@ -27,7 +26,8 @@ pub(super) fn read(
         return (None, None);
     };
     let caps = l7r_base::soft_cap::cap_dir(&l7r_base::env::opt);
-    // a write that fails leaves the pause standing, lifted for every reader all the same (`pool_hold::paused`): said next Stop
+    // A write that fails is ignored: the pause then stays in the file, but every reader takes it as lifted (`pool_hold::paused`),
+    // and the next Stop tries again and says it.
     let lifted = pool_hold::lift_raised(&common, caps.as_deref())
         .ok()
         .flatten();

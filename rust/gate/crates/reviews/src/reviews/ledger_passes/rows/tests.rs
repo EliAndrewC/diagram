@@ -77,7 +77,7 @@ fn a_filled_row_reads_the_agents_reply() {
     )
     .unwrap();
     assert!(row.contains("| see reply | - |"));
-    // the reply's first line in the house style, a quotation held (feature 449 T242): the ledger is Markdown, so straight quotes hold too
+    // the reply's first line in the house style, a quotation held: the ledger is Markdown, so straight quotes hold too
     let brit = format!("behavio{}", "ur");
     put(
         &root,
@@ -119,8 +119,8 @@ fn a_filled_row_reads_the_agents_reply() {
     );
 }
 
-// 489 T88: only a plan review's row takes its tasks' cell: another spec-fidelity pass naming a feature and a task, and a plan review
-// naming no task and no bundle, keep the subject's head.
+// Only a plan review's row takes its tasks' cell: another spec-fidelity pass naming a feature and a task, and a plan review naming
+// no task and no bundle, keep the subject's head.
 #[test]
 fn a_pass_that_is_no_task_s_plan_review_keeps_its_subject() {
     let (_d, env) = world("rows-no-plan", &[]);
@@ -135,8 +135,8 @@ fn a_pass_that_is_no_task_s_plan_review_keeps_its_subject() {
     }
 }
 
-// 489 T36: a review dispatched before its task moved (`make task-move`) names the old slug, its directory gone; its record answers from
-// the successor, under the new id. Red before the fix: the old slug's plan-review.json was read, so the pass read as recorded nowhere.
+// A review dispatched before its task moved (`make task-move`) names the old slug, whose directory is gone; its record answers from
+// the successor, under the new id.
 #[test]
 fn a_moved_task_s_review_is_found_in_its_successor_s_record() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
@@ -184,7 +184,7 @@ fn a_plan_reviews_record_answers_by_task_or_block() {
     assert!(!in_the_record(&p("feature 449-none task T1", None), &repo).unwrap());
     let unknown = "MODE 4: PLAN REVIEW of feature 449-x task T9";
     assert!(!in_the_record(&p(unknown, Some("2026-11-01")), &repo).unwrap());
-    // 462 T545: a closed task's verdict in the review's parts answers too
+    // a closed task's verdict in the review's archived parts answers too
     let cut = vec![(
         "T9".to_owned(),
         "T9".to_owned(),
@@ -210,8 +210,8 @@ fn a_plan_reviews_record_answers_by_task_or_block() {
     assert!(!in_the_record(&p(blocks, None), &repo).unwrap());
 }
 
-// `f`'s answer, or a failure once it runs past 20 s (feature 449 T185: a quadratic search, or a scan over an error it repeats, must
-// fail the test rather than hang it).
+// `f`'s answer, or a failure once it runs past 20 s: a search whose time grows with the square of its text, or a scan over an error
+// it repeats, must fail the test rather than hang it.
 fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
     let (tx, rx) = std::sync::mpsc::channel();
     let _run = std::thread::spawn(move || tx.send(f()));
@@ -219,9 +219,8 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
         .expect("the search ran past its bound")
 }
 
-// A plan review's record named after a line of many `recorded` words (feature 449 T185): unlimited, `PLAN_RECORDED` tried every one to
-// its line's end (14 s on 100 KB, measured 2026-11-18, scratchpad t185/sizecurve.log), and at `fancy_regex`'s old limit it erred and read as unrecorded; it now starts
-// at the line's first.
+// A plan review's record named after a line of many `recorded` words. A pattern that tries each of them to its line's end takes
+// many seconds here or meets `fancy_regex`'s limit and reads as unrecorded; `PLAN_RECORDED` starts at the line's first.
 #[test]
 fn a_plan_record_after_many_recordeds_is_seen_in_linear_time() {
     let reply = format!(
@@ -234,8 +233,8 @@ fn a_plan_record_after_many_recordeds_is_seen_in_linear_time() {
     );
 }
 
-// A check-wave unit whose run returned text, not structured output: the journal's result is its reply, the subject its place, and its
-// session the directory above `subagents/workflows/<run>/` (451 T151); a journal with no result for the agent leaves the reply empty.
+// A check-wave unit whose run returned text, not structured output: the journal's result is its reply, the subject its place, and
+// its session the directory above `subagents/workflows/<run>/`. A journal with no result for the agent leaves the reply empty.
 #[test]
 fn a_wave_unit_s_text_result_is_its_reply() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.

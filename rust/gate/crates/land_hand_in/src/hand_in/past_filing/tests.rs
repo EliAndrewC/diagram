@@ -1,4 +1,4 @@
-// Which moves of `staging` a hand-in reads nothing of (501 T91); the carry itself is `hand_in/tests/staged.rs`'s.
+// Which moves of `staging` a hand-in reads nothing of; the carry itself is tested in `hand_in/tests/staged.rs`.
 
 use super::unread;
 

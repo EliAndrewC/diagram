@@ -149,7 +149,7 @@ fn the_owed_passes_are_reported_refused_and_kept() {
         .stdout
         .starts_with("ledger-owed: 2 check pass(es) have no row"));
     assert!(got.stdout.contains("| 2026-11-01 | quote-check | Check /tmp/l7r-check/q1/ please | ? | ? | ? | ? | ? | 12 s | 1k in (0k cached) / 1.6k out |"));
-    // a commit's notice (451 T170): the count, the first row and the command that lists the rest; the fix and the escape in full
+    // a commit's notice: the count, the first row and the command that lists the rest; the fix and the escape in full
     let brief = cli(&args(&[&L[..], &["--brief"]].concat()), &env);
     assert_eq!(brief.code, 0);
     let rows = got
@@ -219,7 +219,7 @@ fn a_write_traces_its_passes_to_the_feature_and_records_the_step() {
         &env,
     );
     assert_eq!(got.stdout, "ledger-owed: 2 row(s) written for feature 449; 2 pass(es) not traced to it stay owed for the feature that ran them\n");
-    // a pass logged under the harness's frame line is written under its unit's own task (495 T51)
+    // a pass logged under the harness's frame line is written under its unit's own task
     assert!(ledger(&env).contains("| 2026-11-01 | quote-check | bundle specs/449-x/b | see reply | - | judgment | - | applied or filed as specs/449-x/checks.md records | 5 s |"));
     assert!(usage_lines(&env)
         .contains("\"tool\": \"ledger-owed-write\", \"kind\": \"step\", \"outcome\": \"changed\""));
@@ -252,11 +252,11 @@ fn a_sessions_write_takes_only_its_own_agents() {
     assert_eq!(got.stdout, "ledger-owed: 1 row(s) written for s; 1 pass(es) not traced to it stay owed for the feature that ran them\n");
 }
 
-// A CHECK-WAVE UNIT IS ITS LAUNCHING SESSION'S (451 T151): a Workflow agent's transcript sits under `<session>/subagents/workflows/<run>/`,
-// and its reply is the run's journal's result line (the transcript ends in a `StructuredOutput` call), so a session's write takes its own
+// A check-wave unit is its launching session's. A Workflow agent's transcript sits under `<session>/subagents/workflows/<run>/`, and its
+// reply is the result line of the run's journal (the transcript ends in a `StructuredOutput` call). So a session's write takes its own
 // wave's units, each row's place (the unit's label, its bundle), verdict and first line from the journal, and leaves another session's
-// wave owed. Its cost cells stay the logged ones: the costing finds no wave transcript, so the ~340 wave rows already written still
-// answer their passes.
+// wave owed. Its cost cells stay the logged ones, since the costing finds no wave transcript: with other cells, a pass would no longer
+// be answered by the wave row already written for it.
 #[test]
 fn a_sessions_write_takes_its_own_check_wave_units_from_the_journal() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
@@ -340,8 +340,8 @@ fn a_plan_review_that_recorded_itself_gets_its_row() {
     assert_eq!(again.stdout, "ledger-owed: 0 plan review row(s) written\n");
 }
 
-// 489 T88: a plan review's row names every task it judged, each with its kind, read off its bundle's name in the whole prompt (the
-// logged subject is cut at 100 characters and names no task of a block review); a CLEAR is no finding, a BLOCKED one.
+// A plan review's row names every task it judged, each with its kind, read off its bundle's name in the whole prompt: the logged
+// subject is cut at 100 characters and names no task of a block review. A CLEAR is no finding, a BLOCKED one.
 #[test]
 fn a_plan_review_s_row_names_its_tasks_and_their_kinds() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
@@ -384,8 +384,8 @@ fn a_plan_review_s_row_names_its_tasks_and_their_kinds() {
     }
 }
 
-// 451 T105: a hand write (`make ledger-owed WRITE=`, `--by-hand`) refuses a recorded plan review's row as the landing's own, every push
-// route writing it itself, and writes the rest; the same write without it (the landing's, the page-session runner's) writes both.
+// A write by hand (`make ledger-owed WRITE=`, `--by-hand`) refuses a recorded plan review's row, since the task's hand-in or the next
+// `make file-staged` writes it, and writes the rest; the same write without `--by-hand` writes both.
 #[test]
 fn a_hand_write_refuses_the_landing_s_plan_review_rows() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
@@ -504,9 +504,9 @@ fn a_path_resolves_as_pathlib_resolves_it() {
     assert_eq!(resolve(Path::new("")), PathBuf::new());
 }
 
-// 464 T87: a write by hand filtered to one cycle's passes - by the prompt's head (`--subject`, `make ledger-owed SUBJECT=`) or by
-// agent ids (`--agent`, `AGENT=`) - writes those under its words and leaves the session's other owed passes owed, so a spec-cycle or
-// tier-cycle agent (464 T84) writes its own rows beside the session's.
+// A write by hand filtered to one cycle's passes - by the prompt's head (`--subject`, `make ledger-owed SUBJECT=`) or by agent ids
+// (`--agent`, `AGENT=`) - writes those under its words and leaves the session's other owed passes owed, so a spec-cycle or tier-cycle
+// agent can write its own rows beside the session's.
 #[test]
 fn a_filtered_write_takes_only_the_passes_it_names() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
@@ -533,7 +533,7 @@ fn a_filtered_write_takes_only_the_passes_it_names() {
             "spec-fidelity",
             "o2",
             "MODE review: CLONE=/c BATCH=lane-8",
-            // its own cost cells: a row answers every pass of its check with its cells (`settle::unanswered`)
+            // its own cost cells, so that no row written for the cycle's passes can answer it
             &json!({"wall": "7 s"}),
         ),
     ];
@@ -609,9 +609,9 @@ fn a_filter_is_refused_without_a_write() {
     );
 }
 
-// 495 T51: trial 7's close-out (495 T46, 2026-12-19) logged its passes under the harness's frame line, so SUBJECT="CLOSE-OUT ..." took
-// none and wrote 0 rows. An owed pass so logged is read again from its unit's transcript: the write by its close-out's head takes it,
-// its row under the task's own line; one whose transcript is gone keeps the frame and stays owed.
+// An owed pass logged under the harness's frame line is read again from its unit's transcript, since no `SUBJECT=` would take the frame:
+// the write by its close-out's head takes it, its row under the task's own line; one whose transcript is gone keeps the frame and stays
+// owed.
 #[test]
 fn a_pass_logged_under_the_harness_frame_is_taken_by_its_task_head() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
@@ -662,7 +662,7 @@ fn git_out(root: &Path, args: &[&str]) -> String {
 
 #[test]
 fn a_commit_carries_only_its_own_rows() {
-    // 467 T42: two spec cycles side by side in one clone; the other's row is written and left uncommitted first
+    // two spec cycles side by side in one clone; the other's row is written and left uncommitted first
     let log = [
         pass("spec-fidelity", "c1", "MODE 2: one cycle", &json!({})),
         pass(
@@ -763,8 +763,8 @@ fn a_commit_carries_only_its_own_rows() {
     );
 }
 
-// 484 T04: the default ledger is the folder of month files - a row written goes to its own month's file, opened with the table's
-// head, and the folder is read back whole, so the pass is owed no more.
+// The default ledger is the folder of month files: a row written goes to its own month's file, opened with the table's head, and the
+// folder is read back whole, so the pass is owed no more.
 #[test]
 fn the_default_ledger_is_the_folder_of_month_files() {
     let log = [pass(

@@ -1,4 +1,4 @@
-// A subagent dispatched with no BUILDER-BRIEF line (470 T13), moved out of `tests.rs` at the 1,000-line bar by 485 T143.
+// A subagent dispatched with no BUILDER-BRIEF line.
 
 use std::path::Path;
 
@@ -32,9 +32,9 @@ fn sub_edit(clone: &Path, file: &str, kind: &str, brief: Option<&str>, at: f64) 
     ask(&e, clone, at)
 }
 
-// 470 T13 (451 T484): an ad-hoc subagent dispatched with no BUILDER-BRIEF line - a builder briefed by hand, with no STOP POINT
-// line and no pool tree named, which builder-brief-hooks cannot see - is refused its first Edit or Write of a held file of the
-// coordinator's tree; a briefed builder, a defined agent, a dispatch that escaped builder-brief, the clone's permit, a kept file
+// An ad-hoc subagent dispatched with no BUILDER-BRIEF line - a builder briefed by hand, with no STOP POINT line and no pool tree
+// named, which builder-brief-hooks cannot see - is refused its first Edit or Write of a held file of the coordinator's tree; a
+// briefed builder, a defined agent other than `builder`, a dispatch that escaped builder-brief, the clone's permit, a kept file
 // and a subagent whose brief cannot be read pass.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits.
 #[test]
@@ -68,7 +68,7 @@ fn an_unbriefed_subagents_edit_of_the_coordinators_tree_is_refused() {
     let marked = "BUILDER-BRIEF 461 T1 KIND=fix JOBS=1 TREE=/x/.worktrees/b1\nbuild it";
     assert!(sub_edit(&clone, "rust/guard/src/lib.rs", "", Some(marked), 0.0).is_empty());
     put(&clone.join(".claude/agents/spec-amend.md"), "x\n");
-    // 470 T103: the builder's own defined agent, unbriefed, is held as an ad-hoc one is
+    // the builder's own defined agent, unbriefed, is held as an ad-hoc one is
     put(&clone.join(".claude/agents/builder.md"), "x\n");
     assert!(refused(
         &sub_edit(&clone, "rust/guard/src/lib.rs", "builder", Some(hand), 0.0),
@@ -110,7 +110,7 @@ fn an_unbriefed_subagents_edit_of_the_coordinators_tree_is_refused() {
     assert!(ask(&sh, &clone, 0.0).is_empty());
 }
 
-// 470 T13: an unbriefed subagent's edit passes where the session has no clone, and where the clone has no builder pool to brief one.
+// An unbriefed subagent's edit passes where the session has no clone, and where the clone has no builder pool to brief one.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits.
 #[test]
 fn an_unbriefed_subagent_passes_with_no_clone_and_no_pool() {

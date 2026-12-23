@@ -1,8 +1,7 @@
-// A POOL TREE IS PRE-WARMED AT ITS RELEASE, WHILE IT IS IDLE (468 T240): a handout's pre-warm ends at the builder's first run, and
-// on 2026-12-05 each of b1, b2, b4, b5 and b6's last handout pre-warms built 0 to 1 of the 34 or 35 crates it was asked before a
-// run of the checks took the build (their `prewarm.log`), so the release starts one too - from the commit the tree's cache was
-// last warm for, at the commit it was parked at - while no builder holds it. It keeps a compile's room under the memory line,
-// takes a build slot only while two are free (the pre-warm's own rule), and yields to the next builder (`rustc/prewarm.rs`).
+// A pool tree is pre-warmed at its release, while it is idle. A handout's pre-warm ends at the builder's first run of the checks,
+// often before it has built much, so the release starts one too, while no builder holds the tree: from the commit the tree's cache
+// was last warm for, at the commit it was parked at. It takes a build slot only while two are free (the pre-warm's own rule), and
+// yields to the next builder (`rustc/prewarm.rs`).
 
 use std::path::Path;
 
@@ -25,8 +24,9 @@ fn noted(tree: &Path, n: usize) -> Vec<String> {
     said.lines().map(str::to_owned).collect()
 }
 
-// Every pre-warm the pool log says was started, each one's wrapper line waited for (468 T246): a count of the lines alone raced the
-// wrappers still to write theirs, and one still writing as the test ended left its directory behind. How many there were.
+// Every pre-warm the pool log says was started, each one's wrapper line waited for, and how many there were. A count of the log's
+// lines alone would race the wrappers still to write theirs, and one still writing as the test ended would leave its directory
+// behind.
 fn settled(root: &Path, tree: &Path) -> usize {
     let started = events(root, "prewarm") + events(root, "prewarm-idle");
     assert_eq!(noted(tree, started).len(), started);
@@ -83,8 +83,7 @@ fn a_released_tree_is_pre_warmed_while_it_is_idle_under_the_memory_line() {
         std::fs::read_to_string(own.join("prewarm-built")).unwrap(),
         format!("{now}\n")
     );
-    // memory in use within a compile's room of the old line (0.7 of the cap less 1.81 GiB, 5.19 GiB): pre-warmed all the same, no
-    // memory line read since 477 T631
+    // 4 of 10 GiB in use: pre-warmed all the same, since a pre-warm reads no memory line
     run(&words(&["take", "T03", "9001"]), &root, &e);
     commit(&root, "rust/a/src/lib.rs", "// y\n");
     std::fs::create_dir_all(&e.cgroup).unwrap();
@@ -132,9 +131,8 @@ fn a_released_tree_is_pre_warmed_while_it_is_idle_under_the_memory_line() {
     settled(&root, &b1);
 }
 
-// A PRE-WARM'S LOG IS SET ASIDE, NEVER CUT (468 T241): a handout's `File::create` of `prewarm.log` truncated it while an earlier
-// pre-warm of the tree still held it open and wrote at its old offset, so the log lost that run's lines and gained a hole of NULs
-// (b3 2026-12-05 18:37: T237's handout's log 68 bytes, the 18:34 pre-warm's header gone). A release's `prewarm-idle.log` alike.
+// A pre-warm's log is set aside and never cut. An earlier pre-warm of the tree may still hold it open and write at its own offset,
+// so a truncated `prewarm.log` would lose that run's lines and gain a hole of NULs. A release's `prewarm-idle.log` alike.
 #[test]
 fn a_pre_warm_s_log_still_written_by_an_earlier_run_is_set_aside_whole() {
     use std::io::Write as _;
@@ -179,8 +177,8 @@ fn a_pre_warm_s_log_still_written_by_an_earlier_run_is_set_aside_whole() {
     }
 }
 
-// 477 T751: UNDER THE POOL'S PAUSE A RELEASE PRE-WARMS NOTHING - on 2026-12-17, the pool paused for the GM's wind-down, b3's release
-// after 477 T735 started an idle pre-warm (`cargo test --no-run`) that was killed by hand; the resume lets the next release warm it.
+// Under the pool's pause a release pre-warms nothing, since a pause is meant to let the machine come to rest; the line it prints
+// says that the next handout warms the tree.
 #[test]
 fn under_the_pool_s_pause_a_released_tree_is_not_pre_warmed() {
     let (dir, root) = warm_world("pool-prewarm-paused");

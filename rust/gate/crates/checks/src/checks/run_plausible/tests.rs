@@ -104,14 +104,13 @@ fn median(values: &mut [f64]) -> f64 {
 fn the_floor_catches_the_known_dry_runs_in_the_recorded_history() {
     let repo = repository();
     let mut rows = Vec::new();
-    // the recorded history is the clone's run records' store since 462 T595 (`make records-move` filled it; `make state-restore`
-    // brings it to a fresh clone)
+    // the recorded history is the clone's run records' store (`make state-restore` brings it to a fresh clone)
     walk(
         &l7r_records::records::log_dir(&repo, l7r_records::records::RUN),
         &mut rows,
     );
     // an incremental run is held only to ABSOLUTE_MIN, as `check` holds it: a gate whose every check reuses its kept result runs in
-    // seconds (2026-11-22T13:36:46, 9 s at 22e9da99db, the tree unchanged since the run before it), and is no dry run
+    // seconds, and is no dry run
     rows.retain(|d| {
         d["target"] == "done"
             && d["result"] == "green"

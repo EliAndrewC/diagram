@@ -1,7 +1,6 @@
-// A batch's EJECTIONS (feature 461 T15, T18, T19, T24; split out of `run.rs` at the 1,000-line bar): a red's changes filed as
-// repair entries before their `eject` lines (`file_groups`, which the halving's `red` and `inferred` ejections call too), the
-// tripwire's hold ([`trip`]), a green set whose push failed twice ([`integrate`]), a red that names no unit ([`unnamed`], 499 T48), and a change whose carry stopped in conflict
-// ([`conflicted`], 461 T25).
+// A batch's ejections: a red's changes filed as repair entries before their `eject` lines (`file_groups`, which the halving's `red`
+// and `inferred` ejections call too), the tripwire's hold ([`trip`]), a green set whose push failed twice ([`integrate`]), a red
+// that names no unit ([`unnamed`]), and a change whose carry stopped, in conflict or not ([`conflicted`]).
 
 use std::path::Path;
 
@@ -13,10 +12,10 @@ use crate::log;
 use crate::repairs;
 use crate::tripwire::{self, Trip};
 
-// A GREEN SET WHOSE PUSH FAILED TWICE (461 T19, D7's table): every change of `todo` filed as ONE repair entry of kind `integrate`
-// A FEATURE ([`whole`]), `why` `push` - `units` the landing's push line, `attempt` the second attempt's file, the push's output; the
-// batch's one `owed` line, returned for the `landed` line to be followed by. Never `stopped`: the fresh builder's hand-in supersedes
-// the set (D7), and the lane goes on with the next batch.
+// A green set whose push failed twice: the changes of `todo` filed as one repair entry of kind `integrate` a feature ([`whole`]),
+// with `why` `push`, `units` the landing's push line and `attempt` the second attempt's file, which holds the push's output.
+// Returns the batch's one `owed` line, which the caller writes after the `landed` line. The runner is not stopped: the fresh
+// builder's hand-in supersedes the set, and the lane goes on with the next batch.
 pub fn integrate(
     l: &Lane,
     id: &str,
@@ -32,13 +31,14 @@ pub fn integrate(
     ))
 }
 
-// The `why` of a carried batch's repair of a red that names no unit (499 T48, `red.rs`'s `Fin::Whole`).
+// The `why` of a carried batch's repair of a red that names no unit (`Fin::Whole` in `red.rs`).
 pub const WHY_UNNAMED: &str = l7r_queue::builder_queue::repairs::staged::WHY_UNNAMED;
 
-// A RED THAT NAMES NO UNIT (499 T48, `red.rs`'s doc; 499 T34 the snapshot batch's): cargo's workspace load or a preflight failed, so
-// no change is named and a halving cannot find a fault no change holds alone - every change of `todo` filed as ONE repair entry of
-// kind `integrate` a feature ([`whole`]), `why` [`WHY_UNNAMED`], no units, `attempt` the red attempt's file, never halved; the batch's
-// one `owed` line, returned for the `landed` line to be followed by. Never `stopped`: the fresh builder's hand-in supersedes the set.
+// A red that names no unit: cargo could not load the workspace, or a preflight failed. No change is named, and a halving cannot
+// find a fault that no change holds alone, so the set is never halved. The changes of `todo` are filed as one repair entry of kind
+// `integrate` a feature ([`whole`]), with `why` [`WHY_UNNAMED`], no units and `attempt` the red attempt's file. Returns the batch's
+// one `owed` line, which the caller writes after the `landed` line. The runner is not stopped: the fresh builder's hand-in
+// supersedes the set.
 pub fn unnamed(
     l: &Lane,
     id: &str,
@@ -55,9 +55,9 @@ pub fn unnamed(
     ))
 }
 
-// The whole of `todo` filed as ONE repair entry of kind `integrate` A FEATURE (461 T101: a set may hold several features' changes, and
-// an entry names one feature, whose queue its builder is handed from) - `tasks` that feature's changes', with `why`, `units` and
-// `attempt` - each before its `eject` lines (`repairs`' doc); what each filed, `<feature> <tasks> filed as repair <r>`.
+// The whole of `todo` filed as one repair entry of kind `integrate` a feature, since a set may hold several features' changes and
+// an entry names one feature, whose queue its builder is handed from. An entry's `tasks` are the tasks of that feature's changes.
+// Each entry is filed before its `eject` lines (`repairs`' doc). Returns what each filed: `<feature> <tasks> filed as repair <r>`.
 fn whole(
     l: &Lane,
     (id, tree): (&str, &Path),
@@ -90,11 +90,11 @@ fn whole(
     Ok(filed)
 }
 
-// THE RULING'S REPAIR (461 T18, D7's table): each hold of a stopped batch whose ruling the clone's `specs/<spec>/arbiter.jsonl`
-// now records filed as ONE repair entry (`why` `arbiter`, its units the ruling, `attempt` the trigger), then an `eject` line of each
-// held change naming it (`of_batch`, `crate::tripwire`'s doc) and one `owed` line; true where one was filed. A kill between the entry
-// and its lines files it again under the same id (`repairs::file`). The clone is the coordinator's tree ([`Lane::coordinator_tree`], 463
-// T050), never the common directory's parent, which in the develop branch layout is the main checkout.
+// The repair a ruling asks for: each hold of a stopped batch whose ruling the clone's `specs/<spec>/arbiter.jsonl` now records is
+// filed as one repair entry (`why` `arbiter`, its units the ruling, `attempt` the trigger), then an `eject` line for each held
+// change naming it (`of_batch`, `crate::tripwire`'s doc) and one `owed` line. True where one was filed. A kill between the entry
+// and its lines files it again under the same id (`repairs::file`). The clone is the coordinator's tree
+// ([`Lane::coordinator_tree`]), never the common directory's parent, which may be the main checkout.
 pub fn file_ruled(l: &Lane) -> Result<bool, String> {
     let mut filed = false;
     for h in crate::tripwire::awaiting(&log::read(l.common)) {
@@ -136,11 +136,9 @@ pub fn file_ruled(l: &Lane) -> Result<bool, String> {
     Ok(filed)
 }
 
-// A PLACED RED'S EJECTION (D6 step 2, D7): the `attribute` line, then each placed change as a repair entry of its own (`why` `red`,
-// its units) - each entry filed before its `eject` lines (`repairs`' doc), then one `owed` line an entry, naming it and the attempt
-// file. The ejected commits, returned. A group a task of which this ejection pins a SECOND time (461 T18, `crate::tripwire`) files no
-// repair: once every other group is filed, [`trip`] holds it for the round arbiter and stops the runner. A red the record cannot
-// place is halved, never ejected here (461 T24).
+// A placed red's ejection: the `attribute` line, then each placed change as a repair entry of its own (`why` `red`, with its
+// units), filed and held as [`file_groups`] says. Returns the ejected commits. A red the record cannot place is halved, never
+// ejected here.
 pub fn eject(
     l: &Lane,
     id: &str,
@@ -164,9 +162,10 @@ pub fn eject(
     file_groups(l, id, tree, red, &groups)
 }
 
-// Each of `groups` filed as a repair entry of its own before its `eject` lines, one `owed` line an entry, its red read in `red`
-// (the attempt it rests on); a group a task of which this ejection pins a SECOND time (461 T18) is held by [`trip`] once the others
-// are filed. The ejected commits, returned.
+// Each of `groups` filed as a repair entry of its own before its `eject` lines (`repairs`' doc), with one `owed` line an entry
+// naming it and the attempt file; `red` is the attempt the ejection rests on. A group with a task that this ejection pins a second
+// time or later (`crate::tripwire`) files no repair: once the other groups are filed, [`trip`] holds it for the round arbiter and
+// stops the runner. Returns the ejected commits.
 pub fn file_groups(
     l: &Lane,
     id: &str,
@@ -195,7 +194,7 @@ fn filed(
         .iter()
         .flat_map(|(hs, _, _)| hs.iter().map(|h| h.commit.as_str()))
         .collect();
-    // each group's trips, read before any line of this ejection is written (the pins are other batches')
+    // each group's trips, read before any line of this ejection is written: the pins that count are other batches'
     let (history, entries, hand_ins) = (
         log::read(l.common),
         repairs::read(l.common),
@@ -204,7 +203,7 @@ fn filed(
     let trips: Vec<Vec<Trip>> = groups
         .iter()
         .map(|(hs, _, why)| {
-            // a refusal pins nothing (461 T109): it trips nothing
+            // a first-pass refusal is no pin, so it trips nothing
             hs.iter()
                 .filter(|_| tripwire::PINS.contains(why))
                 .flat_map(|h| {
@@ -221,7 +220,7 @@ fn filed(
         }
         let (hs, units, why) = group;
         let tasks: Vec<String> = hs.iter().flat_map(|h| h.tasks.clone()).collect();
-        // the entry names ITS change's feature, not the attempt's filing one (461 T101: a batch holds several)
+        // the entry names its own change's feature, which in a set of several need not be the one the attempt was filed under
         let own = hs.first().map_or("", |h| h.feature.as_str());
         let entry = repairs::Entry {
             feature: spec_of(tree, id, own)?,
@@ -257,8 +256,8 @@ fn filed(
     trip(l, id, (tree, red), &held, asker)
 }
 
-// The `why` of a change a first-pass row names (461 T109): routed to its builder with the row, whole, for its command; not in
-// [`tripwire::PINS`], so it pins nothing and trips nothing.
+// The `why` of a change that a first-pass row names: routed to its builder with the whole row, which holds the command that answers
+// it. It is not in [`tripwire::PINS`], so it pins nothing and trips nothing.
 pub const REFUSAL: &str = "refusal";
 
 // An ejection's group: its changes, its units and its `why`.
@@ -275,11 +274,11 @@ fn said(group: &Group) -> String {
     format!("{why}: {named}")
 }
 
-// A CARRY'S REPAIR (461 T25, D7's table; data-model.md, "A repair entry"): the change `h` as ONE repair entry of kind
-// `integrate` - `why` `conflict`, `units` the `conflict`ing files, or, where its carry stopped with no conflicting path but not on
-// the lane's own tree (Decision 4), `why` `carry`, `units` the carry's own stop lines - `attempt` the carry's own output kept as
-// `attempts/<batch>-carry-<sha>.log`; then its `eject` line (neither `why` pins: `tripwire::PINS`) and one `owed` line. Never
-// `stopped`: the fresh builder's hand-in supersedes the change, and the batch goes on.
+// A change whose carry stopped, filed as one repair entry of kind `integrate`: `why` `conflict` with the `conflict`ing files as its
+// units, or, where no path conflicted, `why` `carry` with the carry's own stop lines (a carry that stopped on the lane's own tree
+// never comes here). `attempt` is the carry's output, kept as `attempts/<batch>-carry-<sha>.log`. Then its `eject` line (neither
+// `why` pins: `tripwire::PINS`) and one `owed` line. The runner is not stopped: the fresh builder's hand-in supersedes the change,
+// and the batch goes on.
 pub fn conflicted(
     l: &Lane,
     id: &str,
@@ -335,12 +334,13 @@ fn stop_lines(output: &str) -> Vec<String> {
         .collect()
 }
 
-// THE TRIPWIRE FIRED (461 T18, D6 step 4; `crate::tripwire`'s doc): each held change's `eject` line with no repair and the trigger
-// it waits on, `make arbiter-ask` in the lane's tree with the two attempt files (its output beside the attempt's, `.arbiter.log`),
-// the batch's `stop` line, and the runner stopped through [`stopped`] - its one `owed` line. A HOLD A FEATURE (461 T101): the ask
-// and its `stop` line are the held task's own feature's, never the attempt's filing one - the ruling is recorded in that feature's
-// `arbiter.jsonl`, where the next step reads it (`file_ruled`) and its repair entry is filed - so a batch whose held changes are of
-// several features asks once for each, and stops once.
+// The tripwire fired (`crate::tripwire`'s doc): each held change gets an `eject` line with no repair and the trigger it waits on,
+// the round arbiter is asked with the attempt files (`make arbiter-ask` in the lane's tree), a `stop` line is written, and the
+// runner is stopped through [`stopped`], which writes the one `owed` line.
+//
+// A batch whose held changes are of several features asks and writes a `stop` line once for each, and the runner stops once: the
+// ruling is recorded in the held task's own feature's `arbiter.jsonl`, where the next step reads it and files the repair
+// (`file_ruled`), so an ask under the attempt's filing feature would be answered where nothing looks.
 fn trip(
     l: &Lane,
     id: &str,

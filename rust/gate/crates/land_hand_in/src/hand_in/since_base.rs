@@ -1,13 +1,10 @@
-// EVERY COMMIT SINCE THE TREE'S BASE (468 T83; 468 T82's report, 2026-12-02): a carry done in a pool tree by hand - `make
-// carry`'s cherry-pick commit - and any commit on it stood under the builder's uncommitted work, and the hand-in's scratch commit
-// took only that work, its parent the tree's HEAD, so the carried commit never reached the done commit. Before anything else of a
-// fresh hand-in, the commits since the base the registry records for the tree (`builder_pool::started`, written at every handout)
-// are folded into the work - `git reset --soft` to that base, their changes left staged - so the scratch commit's diff is every
-// commit and the work together. Nothing is folded where the registry records no start, where the tree's HEAD does not descend
-// from the recorded base, or for a build half at `staged`, whose base is its own tree's HEAD (`staged::base`). A refusal before the
-// scratch commit puts the commits back ([`unfold`]), so "nothing done" still holds.
-//
-// A HEAD MOVED ONTO ANOTHER'S WORK folds only to that work ([`fold`], 468 T242).
+// Every commit since the tree's base goes into the hand-in. A commit made in a pool tree by hand, such as `make carry`'s
+// cherry-pick, stands under the builder's uncommitted work, and a scratch commit on the tree's HEAD would take only that work, so
+// the commit under it would never reach the done commit. So before anything else of a fresh hand-in, the commits since the base the
+// registry records for the tree (`builder_pool::started`, written at every handout) are folded into the work, by `git reset --soft`
+// to that base, which leaves their changes staged. Nothing is folded where the registry records no start, where the tree's HEAD
+// does not descend from the recorded base, or for a build half at `staged`, whose base is its own tree's HEAD (`staged::base`). A
+// refusal before the scratch commit puts the commits back ([`unfold`]), so "nothing done" still holds.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -20,10 +17,9 @@ use super::{git, lines, must, staged};
 // The commits since `tree`'s recorded base folded into its uncommitted work under the knob `knob`; the HEAD they stood on, for
 // [`unfold`], or none where nothing was folded.
 //
-// A HEAD MOVED ONTO ANOTHER'S WORK (468 T242; 468 T241's builder moved b1 onto 468 T240's 26b0d2c702 on 2026-12-05, and its
-// hand-in met T240's changes as its own, stopping on conflicts in 3 files): the fold stops at the newest commit since the base
-// that `staging` or another task's hand-in ref holds ([`others`]) - the builder's delta is taken from there, and that work stays
-// its own task's to land.
+// A tree's HEAD may have been moved onto another task's work, which the hand-in would then take for its own and conflict over. So
+// the fold stops at the newest commit since the base that `staging` or another task's hand-in ref holds ([`others`]): the builder's
+// delta is taken from there, and that work stays its own task's to land.
 pub fn fold(f: &Found, tree: &Path, knob: Base) -> Result<Option<String>, String> {
     let Some(at) = builder_pool::started(f.common(), tree) else {
         return Ok(None);

@@ -1,4 +1,4 @@
-// `record glossary` (feature 449 T148): each answer `glossary_asset.py`'s on the same tree.
+// `record glossary`: the glossary checked, assembled and written.
 
 use super::{check, run};
 use crate::fixture::{put, tree};
@@ -74,7 +74,6 @@ fn the_glossary_is_checked_assembled_and_written() {
     assert_eq!(check(&t).unwrap_err().kind, "JSONDecodeError");
 }
 
-// A directory that is not there holds no file.
 #[test]
 fn a_missing_directory_holds_no_file() {
     let mut out = Vec::new();

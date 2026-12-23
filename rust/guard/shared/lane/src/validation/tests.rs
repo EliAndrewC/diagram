@@ -1,5 +1,4 @@
-// The validation switch (489 T08): `off` only where the clone's record says so; said with its age, setter and reason.
-// GUARD_EDIT_OK: feature 489 T08 - the validation switch's reader's tests
+// The validation switch: `off` only where the clone's record says so; said with its age, setter and reason.
 
 use super::{off, restore, said};
 use l7r_base::tempdir::TempDir;
@@ -23,7 +22,7 @@ fn the_switch_is_off_only_where_the_record_says_off() {
     let utc = "2026-12-17T19:00:00Z";
     assert!(off(&clone(Some("off"), utc).join(".git")));
     assert!(!off(&clone(Some("on"), utc).join(".git")));
-    // no entry, and a value the knob does not take, are the landing tier as it was
+    // no entry, and a value the knob does not take, leave the landing tier on
     assert!(!off(&clone(None, utc).join(".git")));
     assert!(!off(&clone(Some("maybe"), utc).join(".git")));
 }

@@ -1,14 +1,14 @@
-// A CHANGE WHOSE CODE THE BASE HAS SINCE REVERTED (494 T56): work that edits code another change brought, which an ejection then
-// took out of `staging`, conflicts there; its resolver takes the base's side, the code being gone, and the verified end reads the
-// change as dropped - 489 T99's test in `lane/src/flow/tests/promotion.rs`, taken out by d79b388065, its refusal naming no revert
-// and offering `MOVED=` and `RULED=`, neither of which fits. The refusal names the revert, and `REVERTED="<sha> ..."` on the run
-// again holds each file it accounts for.
+// A change whose code the base has since reverted. Work that edits code another change brought conflicts on `staging` once an
+// ejection has taken that code out; its resolver takes the base's side, the code being gone, and the verified end reads the change
+// as dropped. Neither `MOVED=` (the change went into another file, `relocated.rs`) nor `RULED=` (the base already holds it in its
+// own form, `waived.rs`) fits. So the refusal names the revert, and `REVERTED="<sha> ..."` on the run again holds each file it
+// accounts for.
 //
-// A revert ACCOUNTS for a file of the work outside `specs/` where it is a commit since the work's old base that says it is one - the
-// lane's `eject: revert ...` or git's own `This reverts commit ...` - and took out of that file a line the work's own hunks, read
-// with their three lines of context, stand on. A revert of other lines of the file is no answer. WHY NAMED BY THE RESOLVER, NOT
-// HELD UNASKED: a hunk may carry a line still wanted beside the one whose code is gone, which no reading of the lines tells
-// (`relocated.rs`'s reason too). A decision.
+// A revert accounts for a file of the work outside `specs/` where it is a commit since the work's old base that says it is one (the
+// lane's `eject: revert ...` or git's own `This reverts commit ...`) and took out of that file a line the work's own hunks, read
+// with their three lines of context, stand on. A revert of other lines of the file is no answer. The resolver must name it, and the
+// file is not held unasked, because a hunk may carry a line still wanted beside the one whose code is gone, which no reading of the
+// lines tells (`relocated.rs` has the same reason).
 
 use std::collections::HashSet;
 use std::fmt::Write as _;

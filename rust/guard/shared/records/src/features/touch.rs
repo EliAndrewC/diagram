@@ -1,16 +1,15 @@
-// WHICH STARTED TASKS' FILES A DELTA TOUCHES (feature 451 T101's rule, moved here by T254 so the push's hold and `make land`'s
-// ready ruling ask one reader): a delta file - but the feature's sectioned files ([`SECTIONED`]) and the review ledger, which every
-// task writes - holds a task's edit when the feature's event log names a task-tagged write of it made after the file last landed
-// and before the delta's last commit of it. An edit line names its tree's absolute path; it is read against EVERY tree of the
-// clone ([`prefixes`]: the worktrees git lists, the trees the marks and starts name, the clone itself), not the clone's alone -
-// T101's one prefix passed over every edit a worktree's builder made (T254, the parallel trials of 2026-11-25).
+// WHICH STARTED TASKS' FILES A DELTA TOUCHES, the one reader the push's hold and `make land`'s ready ruling ask: a delta file - but
+// the feature's sectioned files ([`SECTIONED`]) and the review ledger, which every task writes - holds a task's edit when the
+// feature's event log names a task-tagged write of it made after the file last landed and before the delta's last commit of it. An
+// edit line names its tree's absolute path; it is read against EVERY tree of the clone ([`prefixes`]: the worktrees git lists, the
+// trees the marks and starts name, the coordinator's), since the clone's one prefix would pass over every edit a builder made in a
+// worktree.
 //
-// BY ITS LINES WHERE THE EDIT LINE NAMES THEM (468 T02): an Edit's line names the digests of the full lines it added and cut
-// (`adds`, `cuts`, [`edit_lines_of`]), and such an edit holds a delta file only where the delta's diff of it adds one of those lines
-// or cuts one ([`Delta::lines`]). WHY: by path and time alone, 449 T244's landing (2026-11-22) was refused "Makefile in the delta
-// holds T158's edit" when its commit carried only 451 T141's three help-line hunks, T158's hunks staged apart and left in the clone;
-// the session took the Makefile out of the delta to land. An edit line naming no lines - written before the field, a Write, a shell
-// write, an Edit whose text was not found once in its file - holds the file by time alone, as before: the rule only releases a file
+// BY ITS LINES WHERE THE EDIT LINE NAMES THEM: an Edit's line names the digests of the full lines it added and cut (`adds`, `cuts`,
+// [`edit_lines_of`]), and such an edit holds a delta file only where the delta's diff of it adds one of those lines or cuts one
+// ([`Delta::lines`]). By path and time alone a landing would be refused for a file whose commit carries only its own hunks, another
+// task's hunks of the same file staged apart and left behind. An edit line naming no lines - a Write, a shell write, an Edit whose
+// text was not found once in its file, a line with no such field - holds the file by time alone: the rule only releases a file
 // whose diff carries none of the other task's changed lines, and never holds one the time rule did not.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -18,7 +17,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-// The feature's files a landing commits by section (`scoped.rs`): each holds every open task's section, line or verdict.
+// The feature's files a landing commits by section: each holds every open task's section, line or verdict.
 pub const SECTIONED: [&str; 3] = ["plan.md", "tasks.md", "plan-review.json"];
 // How far back a file's last landed change is read; an edit older than this, or than its file's last landed change, is landed.
 pub const LANDED_SINCE: &str = "--since=7.days";
@@ -29,7 +28,7 @@ pub struct Delta {
     pub judged: BTreeSet<String>,
     pub landed: BTreeMap<String, u32>,
     pub committed: BTreeMap<String, u32>,
-    // Each judged file's diff on the delta: the digests of the full lines it adds and cuts ([`diff_lines`], 468 T02).
+    // Each judged file's diff on the delta: the digests of the full lines it adds and cuts ([`diff_lines`]).
     pub lines: BTreeMap<String, Lines>,
 }
 
@@ -132,17 +131,14 @@ pub fn diff_args<'a>(base: &'a str, files: &'a BTreeSet<String>) -> Vec<&'a str>
     args
 }
 
-// The delta's files `names` but the feature's sectioned ones (the feature at `rel`; its plan's and tasks.md's rolled-over parts too,
-// 477 T329, T330) and
-// the ledger.
+// The delta's files `names` but the feature's sectioned ones (the feature at `rel`; its plan's and tasks.md's rolled-over parts
+// too) and the ledger.
 #[must_use]
 pub fn judged(names: Vec<String>, rel: &str) -> BTreeSet<String> {
     let parts = format!("{rel}/{}/", super::archive::plan_parts::DIR);
-    // GUARD_EDIT_OK: 477 T330 a rolled-over tasks.md's parts are sectioned as tasks.md is
     let boxes = format!("{rel}/{}/", super::archive::tasks_parts::DIR);
     names
         .into_iter()
-        // GUARD_EDIT_OK: 477 T329 fix-up r441 clippy nonminimal_bool, the same filter as one negation
         .filter(|n| {
             !(crate::ledger::folder::is_ledger(n)
                 || SECTIONED.iter().any(|f| *n == format!("{rel}/{f}"))
@@ -177,7 +173,7 @@ fn landed_floor() -> f64 {
 
 // `git <args>` in `dir`: its output, or None where it failed.
 fn git(dir: &Path, args: &[&str]) -> Option<String> {
-    // its start retried (462 T647)
+    // its start retried
     let out = l7r_base::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
@@ -222,9 +218,9 @@ pub fn delta_of(d: &Path, rel: &str) -> Option<Delta> {
     })
 }
 
-// Each tree an edit line may name, as a `<top>/` prefix: the worktrees `git worktree list` names from `d`, the trees `marks`
-// and `starts` name (a worktree removed after its builder's work was carried over), and the clone, `common`'s parent; the longest
-// first.
+// Each tree an edit line may name, as a `<top>/` prefix: the worktrees `git worktree list` names from `d`, the trees the marks and
+// starts in `named` name (a worktree removed after its builder's work was carried over), and the coordinator's
+// ([`super::marks::main_top`]); the longest first.
 #[must_use]
 pub fn prefixes(d: &Path, common: &Path, named: &[Value]) -> Vec<String> {
     let listed = git(d, &["worktree", "list", "--porcelain"]).unwrap_or_default();
@@ -272,8 +268,8 @@ pub fn touched(
         if !wanted(&task) || !delta.judged.contains(file) {
             continue;
         }
-        // an edit naming its lines holds the file only where the delta's diff adds or cuts one of them (468 T02); a file the diff
-        // read names no line of (a binary, a path git quoted) is held by time alone, as before
+        // an edit naming its lines holds the file only where the delta's diff adds or cuts one of them; a file the diff read names
+        // no line of (a binary, a path git quoted) is held by time alone
         if let (Some(named), Some(diff)) = (named, delta.lines.get(file)) {
             if named.adds.is_disjoint(&diff.adds) && named.cuts.is_disjoint(&diff.cuts) {
                 continue;
@@ -296,8 +292,8 @@ pub fn touched(
     found
 }
 
-// Every task-tagged write the feature's event logs name: (task, (epoch seconds, its time as written), the path) - an Edit or Write's
-// `path`, a Bash call's `writes` (451 T93); a fallback line's task is a guess and is passed over, as the landing alone passes it.
+// Every task-tagged write the feature's event logs name: (task, (epoch seconds, its time as written), the path) - an Edit or
+// Write's `path`, a Bash call's `writes`; a fallback line's task is a guess and is passed over.
 #[must_use]
 pub fn edit_lines(events: &Path, feature: &str) -> Vec<(String, (f64, String), String)> {
     edits(events, feature)
@@ -306,7 +302,7 @@ pub fn edit_lines(events: &Path, feature: &str) -> Vec<(String, (f64, String), S
         .collect()
 }
 
-// An edit line's task, time and path, with the lines it names (an Edit's `adds` and `cuts`; None where it names none, 468 T02).
+// An edit line's task, time and path, with the lines it names (an Edit's `adds` and `cuts`; None where it names none).
 type Edit = (String, (f64, String), String, Option<Lines>);
 
 // [`edit_lines`], each with the lines its Edit named.
@@ -361,8 +357,8 @@ fn edits(events: &Path, feature: &str) -> Vec<Edit> {
     out
 }
 
-// The lines an edit line names: an Edit's `adds` and `cuts`, both lists, not both empty; None otherwise - a shell write's line, which
-// names files and no lines, and any line written before the field.
+// The lines an edit line names: an Edit's `adds` and `cuts`, both lists, not both empty; None otherwise - a shell write's line,
+// which names files and no lines, and any line without the two fields.
 fn named_lines(v: &Value) -> Option<Lines> {
     if v["writes"].is_array() {
         return None;

@@ -1,6 +1,6 @@
-// A row village's farms seated along its streets (feature 444 T30, `rows.py` `seat_rows`): the first street on the stretch of the
-// hard ground's edge that holds the most clear frames, the further streets set out parallel past its far row and their holdings,
-// each seat offered once to the placer at the frame's own house offset, exact, while every planned street's tread is reserved.
+// A row village's farms seated along its streets: the first street along the hard ground's edge, of the three tried the one whose
+// row has room for the most farms, the further streets set out parallel past its far row and their holdings, each seat offered once
+// to the placer at the frame's own house offset, exact, while every planned street's tread is reserved.
 //
 // Research:
 //     row farm faces its street - DEVIATION research/questions/0033-row-villages-resson.drawing.html: the page draws only the first of the two attested forms; never turned to its street - every frame keeps the settlement's one windward orientation (grove to windward, open front to lee) on either side of the street, so only the grove-to-windward form is drawn
@@ -38,7 +38,7 @@ use super::rows::{
 use super::Counts;
 use crate::field::fan::Pt;
 
-// Half a lane's room before a farm's front door (`LANE_ROOM_FT` / 2).
+// Half of the 32 ft of lane room before a farm's front door.
 //
 // Research:
 //     lane room - research/questions/0081-village-lanes.drawing.html: 32 ft of lane room, half of it before the door
@@ -53,7 +53,7 @@ fn sheltered_by_the_row_across(side: i32, normal: Pt, wind: Pt) -> bool {
 // sheltered form's roll and the wind, the farms' front face, and the sheet.
 #[derive(Clone, Copy)]
 pub struct RowSite<'a> {
-    // The grove farms' site (its `streets` filled here).
+    // The grove farms' site; its `streets` are filled in as the seating plans them.
     pub gs: GroveSite<'a>,
     // The ground a row may not stand on.
     pub hard: &'a Hard,
@@ -87,9 +87,9 @@ pub struct Rows {
     pub room: usize,
 }
 
-// A row's streets: `first` and the streets set out parallel beside it, each past the last street's far row (its holdings with it,
-// on both sides) and a lane's room, by the frame's depth along the line's normal (cohort seed 901: on a diagonal street a frame
-// reaches deeper), each rounded on the inside of a corner.
+// A row's streets: `first` and the streets set out parallel beside it, each past the last street's far row (and its holdings,
+// where both sides are seated) and a lane's room, by the frame's depth along the line's normal, since a frame reaches deeper on a
+// diagonal street; each is rounded on the inside of a corner.
 fn planned_streets(
     first: &[(Pt, Pt)],
     frame: super::layout::Rect,
@@ -103,7 +103,8 @@ fn planned_streets(
         .collect()
 }
 
-// How far each of a row's streets stands out from `first` (`planned_streets`), the first's own offset first.
+// How far each of a row's streets stands off the field's margin, the first street's offset first: a street's distance from `first`
+// is its offset less that one.
 fn street_offsets(
     first: &[(Pt, Pt)],
     frame: super::layout::Rect,
@@ -124,14 +125,14 @@ fn street_offsets(
     )
 }
 
-// Seat a row village's farms (`rows.seat_rows`).
+// Seat a row village's farms.
 #[must_use]
 pub fn seat_rows(rs: &RowSite) -> Rows {
     seat_rows_as(rs, false)
 }
 
-// The farms a row village's frames admit on its seat, every rule asked and none stood: the larger room of its first streets
-// (`seat_rows`' choice), for the seating to choose its margin before any house stands (feature 444 T31, S4).
+// The farms a row village's frames admit on its seat, every rule asked and none stood: the largest room of its first streets
+// (`seat_rows`' choice), for the seating to choose its margin before any house stands.
 #[must_use]
 pub fn row_room(rs: &RowSite) -> Rows {
     seat_rows_as(rs, true)
@@ -171,8 +172,8 @@ fn seat_rows_as(rs: &RowSite, ask_only: bool) -> Rows {
     // on the sheet - holds the most farms, up to the households wanted
     let first_off = row_offsets(fd, rs.both, 1, FIELD_KEEP_FT, gap, 0.0)[0];
     let sheet = (fd / 2.0, fd / 2.0, w - fd / 2.0, h - fd / 2.0);
-    // ...EACH STREET SET OUT ONLY WHILE THE ROW STILL HOLDS FEWER THAN THE HOUSEHOLDS WANTED (the GM 2026-11-07: "the literal most
-    // important thing here is making things FAST"): all six were set out for every stretch asked, most never read
+    // ...each street set out only while the row still holds fewer than the households wanted: this is asked of every stretch, and
+    // most of the further streets would never be read
     let capacity = |first: &[(Pt, Pt)], tests: &mut Counts| {
         let offsets = street_offsets(first, frame, (rs.both, gap, hold_depth));
         let mut held = 0;
@@ -205,13 +206,12 @@ fn seat_rows_as(rs: &RowSite, ask_only: bool) -> Rows {
         gap,
         sheet,
     };
-    // ...seated from the street its whole row ranks first, a row's length of slack; where that falls short of the households
-    // wanted, from the street Python chose too - two lots of slack, ranked by its own clear frames - the row that seats more kept
-    // (each count a promise the seating may not keep: the Rust stage gate's seed 729966 seated 18 of 19 on Python's street, seed
-    // 290494 14 of 19 on the whole row's, all 19 on Python's)
+    // Three first streets are tried, since a street's count of frames is a promise the seating may not keep: the one whose whole
+    // row ranks first, with a row's length of slack; and below, the one with the most clear frames of its own, with two lots of
+    // slack, and one laid twice the row's length.
     let tried = std::mem::take(&mut out.seating.tests);
-    // ...THE ROW SEATED ONCE, along the street with the most room: the whole row's street, the street Python chose and one twice the
-    // row's length on the same edge, each street's room asked before any farm stands (S4)
+    // ...each street's room is asked before any farm stands, so that no farm once placed is dropped, and the row is then seated
+    // once, along the street with the most room
     let mut tries = vec![seat_along(rs, &by_row, &plan, true)];
     let mut lines = vec![by_row];
     {
@@ -227,9 +227,8 @@ fn seat_rows_as(rs: &RowSite, ask_only: bool) -> Rows {
         tries.push(seat_along(rs, &by_own, &plan, true));
         lines.push(by_own);
     }
-    // ...AND WHERE BOTH FALL SHORT, ROOM FROM THE MARGIN'S LENGTH (the round arbiter on ask:444-T30-fresh-seed-refusals): the first
-    // street laid twice the row's length along the same edge, its room asked as the others' (the Rust gate's seed 20104: every
-    // margin's streets held 10 of 15, the further streets falling off the sheet; on the longer street, 15)
+    // ...the street twice the row's length, along the same edge, for a seat where the further streets of the other two fall off the
+    // sheet and leave them short
     {
         let (long, _) = row_lines(
             rs.hard,
@@ -285,8 +284,7 @@ struct Plan {
     reason = "the row's one loop, as `seat_rows` runs it, its room asked by the same steps"
 )]
 // The row's farms seated along `first` and the streets set out beside it; `ask_only`, its room counted instead - each frame
-// asked every rule a farm is seated by, the farms admitted counted (`Rows::room`), nothing stood (S4: every rule asked of a
-// candidate before it is placed; nothing placed is dropped).
+// asked every rule a farm is seated by, the farms admitted counted (`Rows::room`), nothing stood.
 fn seat_along(rs: &RowSite, first: &[(Pt, Pt)], plan: &Plan, ask_only: bool) -> Rows {
     let mut out = Rows::default();
     let gs0 = &rs.gs;
@@ -308,7 +306,8 @@ fn seat_along(rs: &RowSite, first: &[(Pt, Pt)], plan: &Plan, ask_only: bool) -> 
         .filter(|l| l.len() >= 2)
         .map(|l| l.iter().map(|s| s.0).collect())
         .collect();
-    // THE STREETS' TREAD IS RESERVED WHILE THEIR FARMS ARE SEATED: a part a farm lays is admitted only off every planned street's tread
+    // The streets' tread is reserved while their farms are seated: a part a farm lays is admitted only off every planned street's
+    // tread
     let tread: Vec<(Pt, Pt)> = planned
         .iter()
         .flat_map(|l| l.windows(2).map(|w| (w[0].0, w[1].0)))
@@ -356,7 +355,7 @@ fn seat_along(rs: &RowSite, first: &[(Pt, Pt)], plan: &Plan, ask_only: bool) -> 
             ) {
                 continue;
             }
-            // A FAR-ROW FARM IS SEATED ONLY WITH ITS HOLDING, behind its lot, clear of the hard ground and every reserved box
+            // A far-row farm is seated only with its holding, behind its lot, clear of the hard ground and every reserved box
             let mut hold = None;
             if rs.both && side > 0 {
                 let back = frame_extent(frame, nrm) / 2.0 + gap / 2.0 + hold_depth / 2.0;
@@ -408,7 +407,7 @@ fn seat_along(rs: &RowSite, first: &[(Pt, Pt)], plan: &Plan, ask_only: bool) -> 
             }
         }
         if !mine.is_empty() {
-            // all of it on the sheet (`inside_the_sheet` kept it half a frame in), where Python filters to the sheet's part
+            // the whole line is on the sheet already: `inside_the_sheet` kept it half a frame in
             out.streets.push((line.iter().map(|s| s.0).collect(), mine));
         }
     }
@@ -417,7 +416,7 @@ fn seat_along(rs: &RowSite, first: &[(Pt, Pt)], plan: &Plan, ask_only: bool) -> 
 
 // The seats of one stretch of `line` between its crossings of the streams and the hard ground its tread meets - the stretch
 // holding the most, the first of a tie - so a street's farms stand on one bank and on one stretch of open ground, and the street
-// laid along its farms (`street.drawn_span`) crosses neither.
+// drawn along its farms crosses neither.
 //
 // Research:
 //     a row's farms on one stretch of its street - GUESS: no source could speak to it, a value of ours (feature 444 T32: cohort seed

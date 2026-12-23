@@ -1,6 +1,6 @@
-// A claim's label against its own words, flagged at `make claims-owed` (`scripts/record/claims_labels.py`, ported by feature 449 T82;
-// feature 405 T120, plan D91): a GUESS that says the code departs from a page, a bare GUESS naming the page that speaks, a `GUESS <page>`
-// whose page states no such figure. A flag, never a refusal.
+// Holds a claim's label against its own words and flags a mismatch at `make claims-owed`: a GUESS that says the code departs from a page,
+// a bare GUESS that names the page that speaks, and a `GUESS <page>` whose page does not state the figure. It flags and never refuses,
+// because it reads the words by pattern and can be wrong.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::Path;
@@ -20,7 +20,7 @@ static DEPARTS: LazyLock<Regex> = LazyLock::new(|| {
 });
 // A question named in an account.
 static NAMED: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\d.])0\d{3}\b"));
-// An account that says the named page is silent on this, or the figure is ours.
+// An account that says the named page is silent on this, or that the figure is ours.
 static SILENT: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)\bsilent\b|\bno page\b|\bdoes not (?:say|size|give|state|name)\b|\bis ours\b|\bour own\b|\bunsized\b",
@@ -29,7 +29,7 @@ static SILENT: LazyLock<Regex> = LazyLock::new(|| {
 // A figure in feet, as an account writes it.
 static FEET: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(?:ft|feet|foot)\b"));
-// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
+// This module's patterns, listed so that the command's start can compile them side by side ([`super::warm`]).
 pub(super) static WARM: [&LazyLock<Regex>; 4] = [&DEPARTS, &NAMED, &SILENT, &FEET];
 
 fn states(text: &str, fig: &str) -> bool {
@@ -46,7 +46,7 @@ fn found(pat: &Regex, text: &str) -> bool {
     pat.is_match(text).unwrap_or(false)
 }
 
-// The label faults of one claim, each with its fix.
+// What is wrong with the label of one claim, each with how to mend it.
 pub fn flag(
     key: &str,
     claim: &Claim,
@@ -101,7 +101,7 @@ pub fn flag(
     out
 }
 
-// Every label fault among the claims of `keys`.
+// Everything wrong with the labels of the claims of `keys`.
 pub fn flags(cur: &Cur, keys: &[String], qdir: &Path) -> Vec<String> {
     let mut pages = HashMap::new();
     let mut seen = HashSet::new();

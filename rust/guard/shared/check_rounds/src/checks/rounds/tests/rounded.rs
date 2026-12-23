@@ -1,11 +1,11 @@
-// A rounded dispatch's spent fields (451 T387, T488), split out of `rounds/tests.rs` at the 1,000-line bar.
+// A rounded dispatch's spent fields.
 
 use serde_json::json;
 
 use super::super::returned;
 
-// A rounded dispatch keeps no `counted` or `quote_notes` (451 T387): both are read only by its own return, before it rounds; an
-// unrounded one keeps both, for the return still to come.
+// A rounded dispatch keeps no `counted` or `quote_notes`: only its own return reads them, before it rounds. One not yet rounded keeps
+// both for the return still to come.
 #[test]
 fn a_rounded_dispatch_drops_what_only_its_return_read() {
     let row = |rounded: bool, aid: &str| {

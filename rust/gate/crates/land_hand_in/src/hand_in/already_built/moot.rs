@@ -1,4 +1,4 @@
-// A MOOT REPAIR'S TASKS TICKED (468 T169): [`moot_ticked`], after `make builder-done ALREADY_BUILT=` answers a lane repair moot.
+// A moot repair's tasks ticked, after `make builder-done ALREADY_BUILT=` answers a lane repair moot.
 
 use std::path::Path;
 
@@ -33,16 +33,16 @@ impl Ticked {
     }
 }
 
-// THE MOOT REPAIR'S TASKS TICKED (468 T169; the 2026-12-05 case): r224 (463 T151) and r228 (463 T149,T153,T155) were answered moot
-// here at ~05:08Z, their changes f41b970ba8 and 562ef8922f on origin/main (landed in lane-172 unreverted, their ticks refused), and
-// their boxes stayed open - the moot only said "make tick now takes its tasks" - until the session ticked all four by hand. So where
-// the moot line ([`moot_tasks`]) found every change on origin/main, its tasks still open at `staging`'s tip are ticked there as
-// `make tick` ticks them, the note `why` (the feature's report written first where they are its last boxes, as a withdrawal's last
-// boxes are), committed and swapped as a withdrawal is. A DECISION: a refused tick (the round arbiter's open fix of feature 379, a
-// closing check) does not undo the moot - the moot is the lane's answer and stands - so the tree is put back and freed, the one line
-// ending with the tick owed and the refusal said on stderr; the queue passes the tasks over as owed their tick
-// (`builder_queue::policy::on_main`). A change found on `staging` alone, or a hand-in base off `staging`, ticks nothing here: its
-// tasks are owed their landing, and the queue passes them over so (the same reader).
+// The moot repair's tasks ticked. A moot says only that the repair's change is on main or staging, and would leave its tasks' boxes
+// open for someone to tick by hand. So where the moot line ([`moot_tasks`]) found every change on origin/main, its tasks still open
+// at `staging`'s tip are ticked there as `make tick` ticks them, with the note `why` (the feature's report written first where they
+// are its last boxes), committed and swapped as a withdrawal is.
+//
+// A decision: a refused tick (an open fix of the round arbiter's, a closing check) does not undo the moot, which is the lane's
+// answer and stands. The tree is put back and freed, the one line ends with the tick owed, and the refusal is said on stderr; the
+// queue passes the tasks over as owed their tick (`builder_queue::policy::on_main`). A change found on `staging` alone ticks
+// nothing here, its tasks being owed their promotion. With a hand-in base off `staging` nothing is ticked either, and the reply
+// names the `make tick` owed.
 pub(super) fn moot_ticked(
     f: &Found,
     knob: Base,
@@ -119,9 +119,10 @@ pub(super) fn moot_ticked(
     })
 }
 
-// THE TASKS A MOOT LINE TICKS (468 T169): of the pool's log under `common`, the last `moot` line answering `repair` - where its
-// evidence found every change on origin/main (none `on` staging; a `why` `main` entry's names no base, which is main's) - each
-// hand-in's tasks of its changes (their `done` lines), each by its own feature (`l7r_base::names::own`), once, in the log's order.
+// The tasks a moot line ticks. It is the last `moot` line of the pool's log under `common` that answers `repair`, and it counts
+// only where its evidence found every change on origin/main: none `on` staging (the entry of a repair whose `why` is `main` names
+// no base, which means main). They are the tasks of the hand-ins whose commits its changes are, each under its own feature, once,
+// in the log's order.
 fn moot_tasks(common: &Path, repair: &str) -> Vec<(String, Vec<String>)> {
     let pool = l7r_lane::lane_log::lines_of(&common.join(l7r_base::names::POOL_LOG));
     let Some(line) = pool
@@ -162,6 +163,6 @@ fn moot_tasks(common: &Path, repair: &str) -> Vec<(String, Vec<String>)> {
 fn open_at(tree: &Path, feature: &str, task: &str) -> bool {
     let open = format!("- [ ] {task} ");
     tick::spec_dir(&tick::repo_root(tree), feature)
-        .map(|d| l7r_records::features::archive::tasks_parts::full(&d))
+        .map(|d| l7r_records::features::task_view::open_tasks(&d))
         .is_some_and(|text| text.lines().any(|l| l.starts_with(&open)))
 }

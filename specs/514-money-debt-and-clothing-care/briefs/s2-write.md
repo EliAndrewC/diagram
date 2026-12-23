@@ -1,7 +1,7 @@
 <!-- page-load: kind=assertions -->
 # Brief - feature 514, collecting a debt, and default, bankruptcy and cancellation (diagram#50 Q2 and Q3). Session S2: write
 
-You are a FRESH session for the record edits of one queue. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
+You are a FRESH session for the record edits of one queue. Work in this tree (`/diagram/.worktrees/pages5`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
 **FIRST, read `specs/514-money-debt-and-clothing-care/briefs/shared.md` whole**: the machine, the other queues, the rules of a figure and the procedure (its section 3) bind you and are not repeated here. Then `request.md` beside it, section "diagram#50, verbatim", its opening and its parts 2 and 3. With those and this brief you need not read the spec or plan. Your queue's letter is `b`; your handoff is `specs/514-money-debt-and-clothing-care/briefs/qb-handoff.md`.
 

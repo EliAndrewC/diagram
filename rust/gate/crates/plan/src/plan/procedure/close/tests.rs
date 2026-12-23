@@ -1,5 +1,5 @@
-// 485 T04 (plan D6): `make procedure-close` checks each piece of evidence, refuses naming what is missing and writes nothing, and on
-// clean evidence writes the task's close-out row, which the tick then reads as its plan review.
+// `make procedure-close` checks each piece of evidence, refuses naming what is missing and writes nothing; on clean evidence it
+// writes the task's close-out row, which the tick then reads as its plan review.
 
 use std::fmt::Write as _;
 
@@ -34,7 +34,7 @@ fn verdict(root: &std::path::Path, run: &str, ident: &str, findings: usize, extr
 
 const CONV: &str = "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n";
 
-// RED FIRST: the command end to end - refused on each missing piece with the record untouched, then written and read by the tick.
+// The command end to end: refused on each missing piece with the record untouched, then written and read by the tick.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn procedure_close_checks_its_evidence_then_writes_the_row_the_tick_reads() {
@@ -158,7 +158,7 @@ fn each_piece_of_evidence_is_refused_on_its_own() {
     std::fs::create_dir_all(root.join("tb")).unwrap();
     put("tb/triage.json", r#"{"units": {"a.rs::f#X_Y": {}}}"#);
     assert!(refused(&accept, &put("tb/reply.md", "NONE\n")).is_empty());
-    // 485 T20: a triage that found the ident's claims owed nothing names them checked beside its reply, NONE or another ident's
+    // a triage that found the ident's claims owed nothing names them `checked` beside its reply, NONE or another ident's
     std::fs::create_dir_all(root.join("tk")).unwrap();
     put(
         "tk/triage.json",
@@ -175,8 +175,8 @@ fn each_piece_of_evidence_is_refused_on_its_own() {
         &put("tt/reply.md", "TOUCHES a.rs::f#X_YZ - another\n")
     )
     .is_empty());
-    // 485 T21: a triage names every claim it read `cited`, its never-judged ones too (owed process-drift, no triage): the ident's
-    // there and owed it no triage, its NONE or another ident's reply stands
+    // a triage names every claim it read `cited`, those never judged too (owed the process-drift agent and no triage): where the
+    // ident's are there and owed it no triage, its NONE or another ident's reply stands
     std::fs::create_dir_all(root.join("tz")).unwrap();
     put(
         "tz/triage.json",
@@ -301,9 +301,9 @@ fn broken(file: &str, words: &str) -> String {
     format!("no_title: BROKEN\nAT: {file}, line 2\nWORDS: \"{words}\"\nWHY: w\nFIX: f\n")
 }
 
-// RED FIRST (485 T13): the stopping rule's third run, its findings all new ground (text a fix wrote, or a file new to the
-// bundle), fixed with no further run (`new_ground_fixed`), passes; one on text an earlier run saw is the round arbiter's, and a
-// first or second run's findings are fixed and run again.
+// The stopping rule's third run passes where its findings are all on new ground (text a fix wrote, or a file new to the bundle),
+// which are fixed with no further run (`new_ground_fixed`). One on text an earlier run saw is the round arbiter's, and a first or
+// second run's findings are fixed and run again.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_third_run_whose_findings_are_all_new_ground_passes() {
@@ -359,8 +359,8 @@ fn a_third_run_whose_findings_are_all_new_ground_passes() {
     let got = refused(&reply(&[fix_wrote.clone(), seen]));
     assert!(sole(&got, "on text an earlier run saw"), "{got:?}");
     assert!(got[0].contains("\"holds  across\""), "{got:?}");
-    // RED FIRST (490 T51, T53): two passages quoted on one WORDS line are classed each alone, in each form of joining them: the pair
-    // as one string stands in no bundle, so one an earlier run saw passed as new ground
+    // two passages quoted on one WORDS line are classed each alone, in each form of joining them: as one string the pair stands in
+    // no bundle, so a passage an earlier run saw would pass as new ground
     for joined in ["\" and \"", "\", \"", "\"; \"", "\", and \""] {
         let pair = broken(card, &format!("A fix wrote this.{joined}The rule holds"));
         let got = refused(&reply(&[pair]));
@@ -405,9 +405,9 @@ fn a_third_run_whose_findings_are_all_new_ground_passes() {
     assert!(again, "{got:?}");
 }
 
-// RED FIRST (490 T51): the verdict `new_ground_fixed` ends on is read by `make builder-brief`'s opening check too, its run and the
-// file of each finding given: None for a second run's, one not on the newest bundle, one with a finding an earlier run saw or
-// naming no file, one counting nothing and one of another ident.
+// `make builder-brief`'s opening check reads the verdict that ends the rule by `new_ground_fixed` too, given its run and the file
+// of each finding. None for a second run's verdict, one not on the newest bundle, one with a finding an earlier run saw or naming
+// no file, one counting nothing and one of another ident.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_new_ground_run_gives_its_run_and_each_finding_s_file() {
@@ -448,9 +448,9 @@ fn a_new_ground_run_gives_its_run_and_each_finding_s_file() {
     }
 }
 
-// 485 T29 (ask:t24-procedure-close's tooling fix (b)): the stopping rule's `old_text_to_arbiter` makes the round arbiter's ruling
-// on the format trigger bind whatever its value, so `continue` (ask:gpf-format-run3's: no fourth run, the fixes made) and
-// `process-fault` stand as the format verdict as `accept` does; an hour's `change-route`, or JSON with no ruling, is no ruling on it.
+// The stopping rule's `old_text_to_arbiter` makes the round arbiter's ruling on the format trigger bind whatever its value, so
+// `continue` (no further run, the fixes made) and `process-fault` stand as the format verdict as `accept` does; `change-route`, or
+// JSON with no ruling, is no ruling on it.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn any_arbiter_ruling_on_the_format_trigger_is_the_format_verdict() {
@@ -506,9 +506,8 @@ fn commit_out_of_scope(root: &std::path::Path) {
     git(root, &["commit", "-qm", "375 T06: converted"]);
 }
 
-// 485 T31: `RULED=<trigger>` -a round arbiter's accept naming the task waives the scope refusals of the files its `what` names
-// by path, recorded in the row; any other ruling, or one naming no task, is refused, and the format and
-// triage are checked as ever. 485 T24's close-out (ask:t24-procedure-close) stood refused with its waiver ruled.
+// `RULED=<trigger>`, a round arbiter's accept naming the task, waives the scope refusals of the files its `what` names by path,
+// recorded in the row; any other ruling, or one naming no task, is refused, and the format and triage are checked as ever.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn a_round_arbiter_s_accept_waives_the_scope_files_it_names() {
@@ -592,8 +591,8 @@ fn a_round_arbiter_s_accept_waives_the_scope_files_it_names() {
     assert_eq!(row["evidence"]["waived"], json!(["docs/e.md", "rust/d.rs"]));
 }
 
-// 495 T60: the hand-in's reading of the same scope, over the base and the tree about to be committed: each file out of it named but one
-// an accept of the task names by path; another ident's `refs.json`, the hand-in's to write, stands; a base git cannot read, or a
+// The hand-in's reading of the same scope, over the base and the tree about to be committed: each file out of it is named, but one
+// an accept of the task names by path. Another ident's `refs.json`, the hand-in's to write, stands; a base git cannot read, or a
 // line naming no one ident, is a refusal.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
@@ -624,7 +623,7 @@ fn the_scope_at_the_hand_in_is_the_close_out_s() {
         unread,
         ["the work's diff could not be read (git diff no-such-base)"]
     );
-    // 500 T62: its close-out may write the records its own steps do, no more
+    // its close-out may write the records its own steps do, no more
     let own = l7r_records::procedure::close_out::title("375", "T06", "XX_FIXTURE");
     std::fs::write(dir.join("tasks.md"), format!("{tasks}- [ ] T08 {own}\n")).unwrap();
     std::fs::create_dir_all(root.join("docs/records/measurements")).unwrap();
@@ -641,8 +640,7 @@ fn the_scope_at_the_hand_in_is_the_close_out_s() {
     );
 }
 
-// RED FIRST (485 T130, the GM 2026-12-16: "presumably we don't need the quiz going forward"): the close-out records on its format
-// verdict and triage alone - no quiz asked, and none in the row.
+// The close-out records on its format verdict and triage alone: no quiz is asked, and none is in the row.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn procedure_close_records_with_no_quiz() {
@@ -681,10 +679,9 @@ fn procedure_close_records_with_no_quiz() {
     assert!(ok, "{evidence}");
 }
 
-// RED FIRST (485 T174): a task whose line the tick archived is closed out from its archived line - 485 T136's row, lost from
-// plan-review.json, could not be written again ("T136's line names no one ident in backticks") - and the row is written in the
-// record's own form (one-space indent, `pretty`), so a close-out reformats no other line of the file: 3ea992d338's two-space
-// rewrite of all 7,433 lines met a later merge and the row was lost.
+// A task whose line the tick archived is closed out from its archived line, since a row lost from plan-review.json must be able to
+// be written again. The row is written in the record's own form (one-space indent, `pretty`), so a close-out reformats no other
+// line of the file: a rewrite of every line conflicts with other work on the record, and a row can be lost in that merge.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
 #[test]
 fn an_archived_task_is_closed_out_in_the_record_s_own_form() {
@@ -692,7 +689,7 @@ fn an_archived_task_is_closed_out_in_the_record_s_own_form() {
     std::fs::create_dir_all(root.join("docs/process/procedures")).unwrap();
     std::fs::write(root.join("docs/process/procedures/conv.md"), CONV).unwrap();
     let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
-    // 500 T62: its close-out task, open in the successor of a feature at its cap, takes the same record
+    // its close-out task, open in the successor of a feature at its cap, takes the same record
     let own = l7r_records::procedure::close_out::title("375", "T06", "XX_FIXTURE");
     std::fs::write(dir.join("tasks.md"), "- [ ] T05 the bath\n").unwrap();
     let next = root.join("specs/376-y");

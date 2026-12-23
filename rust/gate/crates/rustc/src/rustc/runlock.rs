@@ -1,15 +1,13 @@
-// ONE RUN AT A TIME IN A TARGET DIRECTORY (feature 451 T23, found by T02, 2026-11-20): two builders' runs in one clone share
-// `~/.cache/l7r-cargo-target/<clone>`, its coverage families' `view/<crate>` directories and the test binaries the checks run
-// directly, none of which cargo's own build lock covers. T02's `make static` ran beside T234's cargo there and failed on corrupt or
-// missing coverage profiles in seven crates, a collision, not a result.
+// ONE RUN AT A TIME IN A TARGET DIRECTORY: two runs in one tree share its target directory, with its coverage families' `view/<crate>`
+// directories and the test binaries the checks run directly, none of which cargo's own build lock covers. Side by side they corrupt
+// each other's coverage profiles, and a check then fails on a collision, not on the code.
 //
 // So every `l7r-gate rust <cmd>` joins a record in each directory it writes (`rust-checks-run.json`, edited under the short `flock` of
-// `rust-checks-run.lock`) for its whole length. The record names one RUN: the outermost `make` above the process, so the checks one
-// `make done` runs side by side (`static` in the background beside `counters-inert` at `rust-only`) share it, and a run nested in a
-// run's tests joins its own; with no `make` above, the process is its own run. A member is a process, by its pid and start time
-// (a reused pid is another process), and is gone when the process is: a killed run leaves no lock to clear by hand. A run that finds
-// another run's live member waits, saying on stderr who holds the directory and how long it has waited, and past the ceiling refuses,
-// naming the holder.
+// `rust-checks-run.lock`) for its whole length. The record names one RUN: the outermost `make` above the process, so that the checks
+// one `make done` runs side by side share it, and a run nested in a run's tests joins its own; with no `make` above, the process is its
+// own run. A member is a process, by its pid and start time (a reused pid is another process), and is gone when the process is: a
+// killed run leaves no lock to clear by hand. A run that finds another run's live member waits, saying on stderr who holds the
+// directory and how long it has waited, and past the ceiling refuses, naming the holder.
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -51,10 +49,9 @@ pub(super) struct Taker {
     pub(super) clock: Box<dyn Clock>,
 }
 
-// What a waiter reads the time from and sleeps on: the wall clock in a run, a stepped one in a test (feature 451 T35). The wait's
-// test asked for two waiting lines inside a 60 ms ceiling at a 10 ms poll of the wall clock and saw one under `make static`'s load:
-// one poll's sleep outlasted the ceiling. A stepped clock moves by the poll at each sleep, so the count of lines is the ceiling over
-// the poll whatever the host is doing.
+// What a waiter reads the time from and sleeps on: the wall clock in a run, a stepped one in a test. On a loaded machine one sleep of
+// the wall clock can outlast a test's whole ceiling; a stepped clock moves by the poll at each sleep, so the count of waiting lines a
+// test sees is the same whatever the host is doing.
 pub(super) trait Clock: Send + Sync {
     // The time since the clock's own origin.
     fn now(&self) -> Duration;
@@ -96,8 +93,8 @@ fn alive(proc_root: &Path, member: &Proc) -> bool {
     started(proc_root, member.pid) == Some(member.start)
 }
 
-// A process's command line, a word holding a space quoted (feature 451 T05): the phase lines read the run's make target from it as
-// a shell command (`phase::run_target`), and `make NOTE="two words" land` joined bare read `words` as a goal.
+// A process's command line, a word holding a space quoted: the phase lines read the run's make target from it as a shell command
+// (`phase::run_target`), and in `make NOTE="two words" land` joined bare, `words` would read as a goal.
 fn cmdline(proc_root: &Path, pid: u64) -> String {
     let raw = std::fs::read(proc_root.join(pid.to_string()).join("cmdline")).unwrap_or_default();
     raw.split(|b| *b == 0)
@@ -173,9 +170,9 @@ impl Taker {
     }
 }
 
-// The directories a run writes: its target directory (the coverage families' own directories are under it; the one
-// `CARGO_TARGET_DIR` gives where given, 451 T440, so then it is the override itself), and the cargo target and coverage directory
-// an override names, sorted, so two runs take them in one order.
+// The directories a run writes: its target directory (the coverage families' own directories are under it; where `CARGO_TARGET_DIR` is
+// given, the one it gives), and the coverage directory an override names. Sorted, so that two runs take them in one order and cannot
+// each hold what the other waits for.
 pub(super) fn dirs_of(world: &World) -> Vec<PathBuf> {
     let mut dirs = vec![world.target.clone()];
     dirs.extend(world.target_override.as_ref().map(PathBuf::from));
@@ -211,11 +208,10 @@ fn live(dir: &Path, proc_root: &Path) -> Vec<Value> {
         .collect()
 }
 
-// Is a run of the checks at work in `dir` - a live member in its record (feature 451 T316)? What the pre-warm of a tree asks before
-// and while it builds: it joins no run, so any member is a real run's, and that run has the build from there. Read without the
-// record's lock: a record caught half-written reads as no member, and the next look, a poll later, finds it. Each live member's
-// `rust <cmd>` (468 T254): none is no run; a fix-up's pre-warm tells a coverage run, which has the coverage builds from there, from
-// a test or lint run, which never builds them.
+// The `rust <cmd>` of each live member of `dir`'s record: none is no run of the checks at work there. The pre-warm of a tree asks it
+// before and while it builds. It joins no run itself, so any member is a real run's, which has the build from there; and it tells a
+// coverage run, which has the coverage builds too, from a test or lint run, which never builds them. Read without the record's lock: a
+// record caught half-written reads as no member, and the next look, a poll later, finds it.
 pub(super) fn cmds(dir: &Path, proc_root: &Path) -> Vec<String> {
     live(dir, proc_root)
         .iter()
@@ -302,12 +298,10 @@ impl Drop for Held<'_> {
 
 static SERIAL: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
-// THE SAME RUN TWICE IN ONE TREE (477 T402): another live `make` with the run's own command line and working directory, started
-// before it (a lower start, or the same start and a lower pid), or none. The lock is a check's, not a run's, so two such runs take
-// turns step by step, each waiting on the other's next check: on 2026-12-12 a builder started a second `make builder-checks` in
-// tree b5 while its first, moved to the background, still ran, and the two waited on each other 8+ minutes, read as a deadlock and
-// killed by hand. The second's result is the first's, so it is refused, not queued. A run that is no make (no make above the
-// process) or whose directory cannot be read has none.
+// THE SAME RUN TWICE IN ONE TREE: another live `make` with the run's own command line and working directory, started before it (a lower
+// start, or the same start and a lower pid), or none. The lock is a check's, not a run's, so two such runs take turns step by step,
+// each waiting on the other's next check, which reads as a deadlock. The second's result is the first's, so it is refused, not queued.
+// A run that is no make (no make above the process) or whose directory cannot be read has none.
 pub(super) fn first_twin(proc_root: &Path, run: &Proc, run_what: &str) -> Option<Proc> {
     let cwd = |pid: u64| std::fs::read_link(proc_root.join(pid.to_string()).join("cwd")).ok();
     let here = cwd(run.pid)?;

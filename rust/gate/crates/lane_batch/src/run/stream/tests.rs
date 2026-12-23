@@ -1,5 +1,5 @@
-// The stream's reader and actor on a bare directory (491 T07, plan D1, D4): its log and its attempt's file written by hand, a real
-// `true` or `sleep` the gate. What it decides is `step/tests.rs`'s.
+// The stream's reader and actor on a bare directory, its log and its attempt's file written by hand and the gate a real `true` or
+// `sleep`. What the stream decides is tested in `step/tests.rs`.
 
 use l7r_base::tempdir::TempDir;
 use serde_json::json;
@@ -10,7 +10,7 @@ use super::*;
 const A: &str = "2026-11-28T03:01:00.000Z";
 const B: &str = "2026-11-28T03:02:00.000Z";
 
-// The watch of batch lane-9's attempt 1 in `tree`, its file `attempt`.
+// The watch of batch `lane-9`'s attempt 1 in `tree`, its file `attempt`.
 fn watch<'a>(tree: &'a Path, attempt: &'a Path) -> Watch<'a> {
     Watch {
         id: "lane-9",
@@ -75,7 +75,8 @@ fn a_green_gate_is_waited_for_and_its_status_given_back_with_nothing_written() {
     assert!(log::read(t.path()).is_empty());
 }
 
-// Read here and not left to a real gate's length: whether an end-to-end gate runs past its first poll is the machine's load.
+// Tested here and not left to a real gate's length: whether an end-to-end gate runs past its first poll depends on the machine's
+// load.
 #[test]
 fn a_reading_of_an_attempt_with_no_red_yet_owes_nothing() {
     let t = TempDir::new("lane-stream-none-yet");
@@ -88,7 +89,7 @@ fn a_reading_of_an_attempt_with_no_red_yet_owes_nothing() {
     assert!(log::read(t.path()).is_empty());
 }
 
-// A `sleep` stopped is this test's own child, its pid from the spawn.
+// The `sleep` that is stopped is this test's own child, its pid from the spawn.
 #[test]
 fn a_gate_still_running_at_the_second_asked_is_due_and_stopped_it_is_reaped() {
     let t = TempDir::new("lane-stream-stop");
@@ -107,7 +108,8 @@ fn a_gate_still_running_at_the_second_asked_is_due_and_stopped_it_is_reaped() {
     assert!(!gate.wait().unwrap().success());
 }
 
-// `later` over a log, an attempt's file and a repair written by hand: the reds its repair lacks, once, and the wake that says them.
+// [`later`] over a log, an attempt's file and a repair written by hand: the reds its repair lacks are added once, and the wake
+// says them.
 #[test]
 fn a_later_reading_amends_the_early_fix_up_s_one_repair_and_its_wake_names_the_reds_and_their_root()
 {
@@ -148,8 +150,8 @@ fn a_later_reading_amends_the_early_fix_up_s_one_repair_and_its_wake_names_the_r
     assert!(said.ends_with("REPAIR=r1"), "{said}");
 }
 
-// 468 T29: at rust-only make done keeps static's output until the tests end, so the attempt's file shows no cover line; the step's
-// own line names its kept log, which names the change's file.
+// `make done` can keep static's output back until the tests end, so the attempt's file shows no cover line. The step's own line
+// names its kept log, which names the change's file.
 #[test]
 fn a_red_static_step_is_read_by_its_kept_log_though_the_attempt_shows_none_of_it() {
     let d = TempDir::new("lane-stream-static");
@@ -184,7 +186,8 @@ fn a_red_static_step_whose_kept_log_is_gone_is_read_by_its_first_findings() {
     );
 }
 
-// 501 T77: a `make hooks-test` ended mid-run and one red suite kept - no FAIL line in the attempt's file, the suite in the repair.
+// A `make hooks-test` that ended mid-run with one red suite kept: the attempt's file has no FAIL line, and the suite is in the
+// repair.
 #[test]
 fn a_hooks_test_ended_mid_run_leaves_its_red_suite_in_the_one_repair() {
     let t = TempDir::new("lane-stream-ended");

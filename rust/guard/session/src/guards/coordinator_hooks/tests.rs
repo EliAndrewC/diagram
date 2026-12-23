@@ -1,6 +1,6 @@
-// `coordinator-hooks` (feature 461 T129) on a fixture of the develop branch layout with a pool: each rule refuses the main session's write and names its
-// route, each escape passes with a reason and is refused bare, and what must never be refused - request.md, tasks.md, the
-// port-talk notes, the ledger, scratch, a pool tree's files, a subagent's every call, a tree with no pool - passes.
+// `coordinator-hooks` on a fixture of the develop branch layout with a pool: each rule refuses the main session's write and names
+// its route, each escape passes with a reason and is refused bare, and what must never be refused passes: `request.md`,
+// `tasks.md`, the reviewer notes, the ledger, scratch, a pool tree's files, a briefed subagent's calls, a tree with no pool.
 
 use std::path::{Path, PathBuf};
 
@@ -16,8 +16,8 @@ fn put(path: &Path, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-// The develop branch layout (463 T016, plan D2) with a pool of one builder's tree: the coordinator's tree and the pool tree `b1`
-// (`layout_world`). Returns the coordinator's tree, the tree the guard judges.
+// The develop branch layout with a pool of one builder's tree: the coordinator's tree and the pool tree `b1` (`layout_world`).
+// Returns the coordinator's tree, the tree the guard judges.
 fn world(tag: &str) -> (TempDir, PathBuf) {
     let (dir, _checkout, coord) = layout_world(tag, true);
     (dir, coord)
@@ -72,8 +72,8 @@ fn a_file_is_held_by_whole_components_of_its_path_in_the_clone() {
     let at = |f: &str| held(&clone.join(f).to_string_lossy(), &clone).map(|(r, _)| r);
     assert_eq!(at("specs/461-lane/spec.md"), Some(Rule::Spec));
     assert_eq!(at("specs/461-lane/plan.md"), Some(Rule::Spec));
-    assert_eq!(at("specs/461-lane/plan/01-t01.md"), Some(Rule::Spec)); // 477 T329: a rolled-over part
-    let moved = "specs/open/features/461-lane/plan.md"; // 498 T05: named as it stands
+    assert_eq!(at("specs/461-lane/plan/01-t01.md"), Some(Rule::Spec)); // a rolled-over part
+    let moved = "specs/open/features/461-lane/plan.md"; // named as it stands
     let named = held(&clone.join(moved).to_string_lossy(), &clone);
     assert_eq!(named, Some((Rule::Spec, moved.to_owned())));
     assert_eq!(at("rust/guard/src/lib.rs"), Some(Rule::Code));
@@ -196,7 +196,7 @@ fn what_the_coordinator_records_and_files_is_never_refused() {
     )
     .is_empty());
     assert!(bash(&clone, "ls").is_empty());
-    // the cheap screen: a call that names no held word is answered before the pool is read (here from a place naming none)
+    // a command that writes nothing passes, also from a place outside every tree
     let plain = event("Bash", &json!({"command": "ls"}), Path::new("/nowhere"));
     assert!(ask(&plain, &clone, 0.0).is_empty());
 }
@@ -293,8 +293,8 @@ fn the_edit_escape_passes_its_command_and_opens_ten_minutes_for_edits_and_bare_i
     assert_eq!(permit(&clone, 5001.0), None);
 }
 
-// 483 T65: what the log records where the token stands - `escaped` for a held write or a log script alone, `passed` for a kept
-// file, a command that writes no file of the clone and the bare `true` of a permit.
+// What the log records where the token stands: `escaped` for a held write or a log script alone, `passed` for a kept file, a
+// command that writes no file of the clone and the bare `true` of a permit.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.escapes_separate.
 #[test]
 fn a_token_on_a_call_no_rule_held_is_recorded_passed_not_escaped() {
@@ -388,7 +388,7 @@ fn the_refusals_name_the_feature_and_the_escape_in_the_calls_own_form() {
     assert!(!spec.contains("(recorded)"));
     let code = refusal(Rule::Code, "scripts/x.sh", false, clone);
     assert!(code.contains("a builder.\n") && code.contains("true  then edit within 10 minutes"));
-    // both forms of both rules say a merge's conflicted file needs no escape (483 T63)
+    // both forms of both rules say a merge's conflicted file needs no escape
     for said in [
         &spec,
         &code,
@@ -420,9 +420,9 @@ fn the_guard_reads_its_clone_and_its_clock_from_their_seams() {
     );
 }
 
-// 461 T148, the rows of `docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/`: a git write of a held file in the clone is judged by
-// the files it names - `checkout <rev> -- <paths>`, `checkout -- <path>`, `restore`, `apply`'s patch - and `stash pop`, whose files
-// the hook cannot read, as a write of the clone; what it writes outside every rule, the index alone or a pool tree passes.
+// A git write of a held file in the clone is judged by the files it names - `checkout <rev> -- <paths>`, `checkout -- <path>`,
+// `restore`, `apply`'s patch - and `stash pop`, whose files the hook cannot read, as a write of the clone; what it writes outside
+// every rule, the index alone or a pool tree passes.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.git_writes.
 #[test]
 fn a_git_write_of_a_held_file_is_judged_by_the_paths_it_names() {
@@ -464,8 +464,8 @@ fn a_git_write_of_a_held_file_is_judged_by_the_paths_it_names() {
     );
     let apply = format!("git apply {}", base.join("held.patch").display());
     assert!(refused(&bash(&clone, &apply), "BLOCKED: scripts/x.sh"));
-    // batch lane-24's review, f40: the 2026-11-28T17:03:53Z shape, a patch the same command writes, then applies (read at
-    // PreToolUse, before its redirect runs), and a patch the hook cannot read: each a write of the clone
+    // a patch the same command writes, then applies, does not exist yet at PreToolUse, so it is read by the files its diff names;
+    // a patch the hook cannot read is a write of the clone
     let fresh = format!(
         "git diff -- specs/462-efficiency-backlog/plan.md > {p}; git apply --3way {p}",
         p = base.join("t572-specs.patch").display()
@@ -476,7 +476,7 @@ fn a_git_write_of_a_held_file_is_judged_by_the_paths_it_names() {
     ));
     let unread = format!("git apply {}", base.join("gone.patch").display());
     assert!(refused(&bash(&clone, &unread), "BLOCKED: . - "));
-    // f41: a sole checkout operand on disk is the path it discards to
+    // a sole checkout operand on disk is the path it discards to
     put(&clone.join("scripts/x.sh"), "x\n");
     assert!(refused(
         &bash(&clone, "git checkout scripts/x.sh"),
@@ -488,12 +488,12 @@ fn a_git_write_of_a_held_file_is_judged_by_the_paths_it_names() {
         &format!("COORDINATOR_EDIT_OK=\"a hand repair\" {apply}")
     )
     .is_empty());
-    // outside every rule: the measurement's tasks.md and guard-messages writes, the index alone, a check, a pool tree, a read
+    // outside every rule: a write of tasks.md, the index alone, a check, a pool tree, a read
     put(
         &base.join("free.patch"),
         "--- a/docs/records/guard-messages.tsv\n+++ b/docs/records/guard-messages.tsv\n",
     );
-    // 461 T260: a patch of a file outside the kept files is a write of it, as an edit is
+    // a patch of a file outside the kept files is a write of it, as an edit is
     assert!(refused(
         &bash(
             &clone,
@@ -520,9 +520,9 @@ fn a_git_write_of_a_held_file_is_judged_by_the_paths_it_names() {
     }
 }
 
-// 461 T203 (the round arbiter's ask:lane-24-fixup): a patch the same command writes by a lone `git diff -- <files> > p` is read
-// by those files - 2026-11-28T17:03:53Z's, a pool tree's held plan.md diffed into the clone, stays refused; 2026-11-29T04:44:24Z's,
-// a free file's, passes; what the diff's paths cannot vouch for stays a write of the clone.
+// A patch the same command writes by a lone `git diff -- <files> > p` is read by those files: a pool tree's held plan.md diffed
+// into the clone is refused, any other file the coordinator does not keep is refused by its own name, and what the diff's paths
+// cannot vouch for stays a write of the clone.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.git_writes.
 #[test]
 fn a_diff_then_apply_in_one_command_is_judged_by_the_diffs_files() {
@@ -544,7 +544,7 @@ fn a_diff_then_apply_in_one_command_is_judged_by_the_diffs_files() {
         &bash(&clone, &held_diff),
         "BLOCKED: specs/462-efficiency-backlog/plan.md"
     ));
-    // lane-39's f67: an apply from a subdirectory writes the patch's names from the repository's top, as git does
+    // an apply from a subdirectory writes the patch's names from the repository's top, as git does
     let sub_apply = format!(
         "git -C {t1} diff -- specs/462-efficiency-backlog/plan.md > {p}; cd specs && git apply {p}"
     );
@@ -556,7 +556,7 @@ fn a_diff_then_apply_in_one_command_is_judged_by_the_diffs_files() {
         "git diff -- docs/records/guard-messages.tsv > {p}; git checkout -- docs/records/guard-messages.tsv; cd {c} && git apply {p}",
         c = clone.display()
     );
-    // 461 T260: docs/records/guard-messages.tsv is no longer a free file - the diff still names it, not the clone
+    // docs/records/guard-messages.tsv is no kept file, and the refusal names it, as the diff does, not the clone
     assert!(refused(
         &bash_at(&clone, &pool_tree(&dir), &free_diff, 1000.0),
         "BLOCKED: docs/records/guard-messages.tsv - "
@@ -569,7 +569,7 @@ fn a_diff_then_apply_in_one_command_is_judged_by_the_diffs_files() {
         format!("git -C {t1} diff -- {gm} > {p}; git apply -p2 {p}"),
         format!("git -C {t1} diff > {p}; git apply {p}"),
         format!("git -C {t1} diff --no-prefix -- {gm} > {p}; git apply {p}"),
-        // lane-39's f66: braces the shell expands to the held plan.md; f67: a root the apply moves
+        // braces the shell expands to the held plan.md; a root the apply moves
         format!("git -C {t1} diff -- specs/462-efficiency-backlog/{{plan,tasks}}.md > {p}; git apply {p}"),
         format!("git -C {t1} diff -- plan.md > {p}; git apply --directory=specs/462-efficiency-backlog {p}"),
     ] {
@@ -577,9 +577,9 @@ fn a_diff_then_apply_in_one_command_is_judged_by_the_diffs_files() {
     }
 }
 
-// 461 T148: rule `COORDINATOR_ONLY_ORCHESTRATES.carries` reads `git merge <rev>` and `git cherry-pick <rev>` in the clone as the hand carry they are - the night's 37
-// unescaped merges - asking `CARRY_HERE_OK` as of `make carry`; a merge's or pick's own `--abort`, `--continue` or `--quit`, one in a
-// pool tree and `merge-base` carry nothing.
+// Rule `COORDINATOR_ONLY_ORCHESTRATES.carries` reads `git merge <rev>` and `git cherry-pick <rev>` in the clone as the hand carry
+// they are, asking `CARRY_HERE_OK` as of `make carry`; a merge's or pick's own `--abort`, `--continue` or `--quit`, one in a pool
+// tree and `merge-base` carry nothing.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.carries.
 #[test]
 fn a_git_merge_or_cherry_pick_in_the_clone_is_a_carry() {
@@ -630,14 +630,13 @@ fn a_git_merge_or_cherry_pick_in_the_clone_is_a_carry() {
     }
 }
 
-// 461 T255 (the GM 2026-11-30: "I thought this was just supposed to be orchestration and talking to me"): the main session's Edit
-// or Write of any file of its clone but those it keeps is a builder's - the day's docs/process/audits entry written by hand among them -
-// and the refusal names the brief, and the tasks that automate the session's hand fixes of tooling gaps.
+// The main session's Edit or Write of any file of its clone but those it keeps is a builder's, a record under docs/process/audits
+// among them, and the refusal names the brief and the hand fixes that tooling already makes.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
 #[test]
 fn an_edit_outside_the_files_the_coordinator_keeps_goes_to_a_builder() {
     let (_dir, clone) = world("other");
-    // a file that is no .md doc (477 T273: a .md doc's refusals are `tests/doc.rs`')
+    // a file that is no .md doc (a .md doc's refusals are `tests/doc.rs`')
     let audit =
         json!({"file_path": clone.join("docs/process/audits/carry-tries.tsv"), "content": "x"});
     let got = ask(&event("Write", &audit, &clone), &clone, 1000.0);
@@ -645,11 +644,11 @@ fn an_edit_outside_the_files_the_coordinator_keeps_goes_to_a_builder() {
         &got,
         "BLOCKED: docs/process/audits/carry-tries.tsv - the coordinating session writes only"
     ));
-    // 479 T17: the coverage ledger, the session's since 479 T02, is named among the kept files a refused session may write
+    // the coverage ledger is named among the kept files a refused session may write
     assert!(refused(&got, "docs/process/coverage.jsonl"));
-    // 479 T18: so are its coverage-check rulings, kept beside the ledger
+    // so are its coverage-check rulings, kept beside the ledger
     assert!(refused(&got, "docs/process/coverage-rulings.jsonl"));
-    // 502 T02: and the status line's format, the session's own to edit
+    // and the status line's format, the session's own to edit
     assert!(refused(&got, "docs/settings/status-line.jinja"));
     assert!(refused(
         &got,
@@ -659,7 +658,7 @@ fn an_edit_outside_the_files_the_coordinator_keeps_goes_to_a_builder() {
         &got,
         "Automated, so never fixed by hand: a tasks.md or archive merge, a sync merge, a stale done ref."
     ));
-    // 461 T265: the task numbers live in the constant's comment, not the message (message-check BREVITY).
+    // the refusal holds no task number, which would tell its reader nothing
     assert!(!refused(&got, "464 T118"));
     assert!(refused(&got, "then edit within 10 minutes"));
     for other in [
@@ -667,7 +666,7 @@ fn an_edit_outside_the_files_the_coordinator_keeps_goes_to_a_builder() {
         ".gitignore",
         "specs/461-lane/plan-done.md",
         "specs/461-lane/archive/INDEX.md",
-        // a feature's queue.txt is the session's own since 483 T64 (`tests/records.rs`)
+        // a feature's queue.txt, the session's own, is in `tests/records.rs`
         "specs/461-lane/gm-review.jsonl",
     ] {
         let (got, words) = (edit(&clone, other), format!("BLOCKED: {other} - "));
@@ -685,15 +684,15 @@ fn an_edit_outside_the_files_the_coordinator_keeps_goes_to_a_builder() {
     assert!(ask(&event("Write", &scratch, &clone), &clone, 0.0).is_empty());
     assert!(bash(&clone, "COORDINATOR_EDIT_OK=\"a typo in docs\" true").is_empty());
     assert!(edit(&clone, "Makefile").is_empty());
-    // the shell's writes take the same list (461 T260)
+    // the shell's writes take the same list
     assert!(refused(
         &bash(&clone, "echo x >> dev/notes.txt"),
         "BLOCKED: dev/notes.txt - the coordinating session writes only"
     ));
 }
 
-// 461 T255: a script over the event logs, the pool's log or the lane's logs - more than a one-line read - is a measurement's or a
-// read agent's; a one-line read, a sanctioned make target and a mention pass.
+// A script over the event logs, the pool's log or the lane's logs - more than a one-line read - is a measurement's or a read
+// agent's; a one-line read, a sanctioned make target and a mention pass.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.log_scripts.
 #[test]
 fn a_script_over_the_lanes_logs_goes_to_a_measurement_or_a_read_agent() {
@@ -708,7 +707,7 @@ fn a_script_over_the_lanes_logs_goes_to_a_measurement_or_a_read_agent() {
         "cat /diagram/.git/l7r-lane/attempts/lane-1-1.log | python3 -c 'import sys; print(len(sys.stdin.read()))'",
         "for f in .git/l7r-lane/attempts/*.log; do tail -1 $f; done",
         "timeout 20 python3 scripts/count.py .git/l7r-events/461-landing-lane.jsonl",
-        // 461 T260: a script stays one beside other commands - a loop, a second read of the logs, a tally
+        // a script stays one beside other commands - a loop, a second read of the logs, a tally
         "git fetch -q origin; for f in .git/l7r-lane/attempts/*.log; do tail -1 $f; done",
         "git log -1; while read l; do echo $l; done < .git/l7r-lane/lane.jsonl",
         "git fetch -q; grep x .git/l7r-lane/lane.jsonl | tail -1; grep y .git/l7r-lane/repairs.jsonl | tail -1",
@@ -739,8 +738,8 @@ fn a_script_over_the_lanes_logs_goes_to_a_measurement_or_a_read_agent() {
         "grep -rn 'builder-pool.log' rust | sort | uniq -c",
         // a command of assignments alone runs no program
         "LOG=.git/l7r-lane/lane.jsonl",
-        // 461 T260: a one-line read free wherever it sits - the coordinator's hourly heartbeat of 2026-12-01T01:37Z, the read
-        // cut for display, and a filing that mentions a log in its title before a pipe
+        // a one-line read is free wherever it sits - the coordinator's regular look at the lane, the read cut for display, and a
+        // filing that mentions a log in its title before a pipe
         "git fetch -q origin; git log -1 --format='%h %cr' origin/main; git rev-list --count origin/main..develop; tail -n 3 .git/l7r-lane/lane.jsonl; git status --short | grep -v '^??' | head -4",
         "tail -n 4 .git/l7r-lane/lane.jsonl | cut -c1-200; git log -1 --format='main %h %cr: %s' origin/main | cut -c1-120",
         "tail -n 4 .git/l7r-lane/lane.jsonl | head -c 600; git log -1 --format='main %h %cr: %s' origin/main | head -n 1",
@@ -762,9 +761,9 @@ fn a_script_over_the_lanes_logs_goes_to_a_measurement_or_a_read_agent() {
     assert!(ask(&sub, &clone, 0.0).is_empty());
 }
 
-// 461 T260: the main session's SHELL writes take T255's list as its Edit and Write calls do - a heredoc, redirect, `sed -i`, copy,
-// program or git write of any file of the clone but those it keeps - its git directory, scratch and a pool tree still free,
-// and a git DISCARD (the committed text put back) of such a file free: it writes nothing the session wrote.
+// The main session's shell writes take the same list as its Edit and Write calls: a heredoc, redirect, `sed -i`, copy, program or
+// git write of any file of the clone but those it keeps is refused, its git directory, scratch and a pool tree still free. A git
+// discard (the committed text put back) of such a file is free too: it writes nothing the session wrote.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
 #[test]
 fn a_shell_write_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder() {
@@ -779,7 +778,7 @@ fn a_shell_write_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder(
     }
     let audit = "cat > docs/process/audits/lane-end-carry-tries.md <<'EOF'\n# tries\nEOF";
     let got = bash(&clone, audit);
-    // 477 T273: a shell write of a .md doc is told the Edit tool's small doc edit first
+    // a shell write of a .md doc is told the Edit tool's small doc edit first
     assert!(refused(
         &got,
         "BLOCKED: docs/process/audits/lane-end-carry-tries.md - a shell write"
@@ -827,8 +826,8 @@ fn a_shell_write_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder(
     }
 }
 
-// THE NEW LAYOUT (463 T016, plan D2): the checkout's `.git` is the common directory, the coordinator's tree is the registry's
-// `<checkout>/.worktrees/coordinator`, its `.git` a gitdir FILE, a builder's tree `b1` beside it (`builders`) - and the main
+// The develop branch layout: the checkout's `.git` is the common directory, the coordinator's tree is the registry's
+// `<checkout>/.worktrees/coordinator`, its `.git` a gitdir file, a builder's tree `b1` beside it (`builders`) - and the main
 // checkout's own files. Returns the checkout and the coordinator's tree.
 fn layout_world(tag: &str, builders: bool) -> (TempDir, PathBuf, PathBuf) {
     let dir = TempDir::new(&format!("guard-coordinator-{tag}"));
@@ -871,7 +870,7 @@ fn layout_world(tag: &str, builders: bool) -> (TempDir, PathBuf, PathBuf) {
 #[test]
 fn the_session_resolves_to_the_coordinators_tree_and_is_held_there() {
     let (_dir, checkout, coord) = layout_world("held", true);
-    // the session resolves to the registry's coordinator tree (Session's resolver, 463 T003), so the guard judges there
+    // the session resolves to the registry's coordinator tree (Session's resolver), so the guard judges there
     let session = Session::with_env(&json!({"session_id": "s1", "cwd": coord}), |_| None);
     assert_eq!(session.clone_dir(), Some(coord.as_path()));
     let input = json!({"file_path": coord.join("rust/guard/src/lib.rs"), "old_string": "x", "new_string": "y"});
@@ -909,8 +908,7 @@ fn a_registry_holding_only_the_coordinators_tree_is_no_pool() {
     assert!(bash(&coord, "echo y > rust/guard/src/lib.rs").is_empty());
 }
 
-// lane-72's fix-up r112 (463 T016's resolver): a coordinator's tree with no `.git` of its own is never resolved upward - its
-// `<clone>/.git`, which holds nothing.
+// A coordinator's tree with no `.git` of its own is never resolved upward: it gets its `<clone>/.git`, which holds nothing.
 #[test]
 fn a_tree_with_no_git_of_its_own_is_its_own_dot_git() {
     let d = TempDir::new("coordinator-common-of");
@@ -919,8 +917,8 @@ fn a_tree_with_no_git_of_its_own_is_its_own_dot_git() {
     assert_eq!(super::common_of(&bare), bare.join(".git"));
 }
 
-// RED FIRST (468 T81): a session the lane's runner started (its environment marker, `l7r_lane::lane_wake::agent`) is no coordinator,
-// as a subagent is not: its edit of code and its hand carry pass, where the main session's are refused.
+// A session the lane's runner started (its environment marker, `l7r_lane::lane_wake::agent`) is no coordinator, as a subagent is
+// not: its edit of code and its hand carry pass, where the main session's are refused.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.main_session_alone.
 #[test]
 fn a_session_the_lane_s_runner_started_is_not_the_coordinator() {
@@ -934,21 +932,22 @@ fn a_session_the_lane_s_runner_started_is_not_the_coordinator() {
     l7r_base::env::unset(l7r_lane::lane_wake::agent::ENV);
     assert!(code.is_empty(), "{code:?}");
     assert!(carry.is_empty(), "{carry:?}");
-    // 500 T29: nor is a child session (`claude -p --agent builder`), which carries no runner's marker
-    l7r_base::env::set(l7r_lane::lane_wake::agent::CHILD_ENV, "1");
+    // nor is a child session (`claude -p --agent builder`), which carries no runner's marker
+    let builder = l7r_lane::lane_wake::agent::testkit::hook(true);
     let child = edit(&clone, "rust/guard/src/lib.rs");
-    l7r_base::env::unset(l7r_lane::lane_wake::agent::CHILD_ENV);
+    drop(builder);
     assert!(child.is_empty(), "{child:?}");
+    // the main session, whose hooks carry the same variable, is judged as ever
+    let main = l7r_lane::lane_wake::agent::testkit::hook(false);
+    let held = edit(&clone, "rust/guard/src/lib.rs");
+    drop(main);
+    assert!(!held.is_empty());
 }
 
 mod archive_merge;
-// 499 T74: a builder dispatched as a top-level session, its own module (the file-scale bar)
 mod briefed;
 mod doc;
 mod plan_dir;
-// 483 T64: the session's own records, their own module (the file-scale bar)
 mod records;
-// 483 T63: the tooling's own carries, their own module (the file-scale bar)
 mod takes;
-// GUARD_EDIT_OK: feature 485 T143 - the unbriefed subagent's cases, their own module (the file-scale bar)
 mod unbriefed;

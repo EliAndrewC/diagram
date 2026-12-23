@@ -1,8 +1,6 @@
-// ONE BLANK LINE BETWEEN PLAN SECTIONS, WHOEVER WRITES THEM (477 T39): `make task-add`'s section at a plan's end and the by-section
-// merge ([`super::super::sections`]) leave the same bytes. On 2026-12-07 every carry of `staging` into the coordinator's tree
-// stopped twice on plan.md (lines 404 and 520), HEAD's side one empty line, staging's none, just before a `### T<n> (` section:
-// task-add wrote a blank line of its own before the section on a plan that already ended in one (two blank lines), and the
-// by-section merge of that filing onto `staging` (8f04ede8b8, a held-back filing's single-parent commit) rebuilt it with one.
+// One blank line between plan sections, whoever writes them. `make task-add`, which adds a section at a plan's end, and the by-section
+// merge ([`super::super::sections`]) must leave the same bytes. Where one of them writes a blank line more than the other, every later
+// carry of `staging` into the coordinator's tree conflicts on that one empty line.
 
 use super::super::sections;
 use super::{at_builder, commit, filed, git, layout};
@@ -10,10 +8,9 @@ use l7r_gate_land_base::testkit::repo;
 
 const PLAN: &str = "specs/451-x/plan.md";
 
-// RED FIRST: a plan ending as task-add leaves it (its last section, then a blank line); the clone files a task by the real
-// `make task-add`, while `staging` fills the last section's words; `staging` then takes the clone's filing by section, in a commit
-// of its own (no merge with the clone's: a held-back filing's, a hand-in's). The clone's later merge of `staging` is clean, its
-// plan the one `staging` holds. On the old code the merge stopped: the clone's side held one empty line staging's lacked.
+// The plan ends as task-add leaves it, in its last section and a blank line. The clone files a task by the real `make task-add` while
+// `staging` fills in the last section. `staging` then takes the clone's filing by section in a commit of its own, not a merge with
+// the clone's, as it takes a hand-in's. The clone's later merge of `staging` must be clean, and its plan the one `staging` holds.
 #[test]
 fn a_filed_section_merged_by_section_then_merged_back_is_clean() {
     let (dir, root) = repo("carry-blank");
@@ -54,7 +51,7 @@ fn a_filed_section_merged_by_section_then_merged_back_is_clean() {
     assert!(merged.contains("Its last words.\n\n### T10 ("), "{merged}");
 }
 
-// `git` in `tree`, its exit and its output, a failure kept (the fixtures' `git` asserts success).
+// Runs `git` in `tree` and returns its exit and its output. A failure is returned too, where the fixtures' `git` asserts success.
 fn git_kept(tree: &std::path::Path, args: &[&str]) -> (i32, String) {
     let out = std::process::Command::new("git")
         .args(["-c", "user.email=t@t", "-c", "user.name=t"])

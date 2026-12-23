@@ -1,5 +1,5 @@
-// The rows a pass owes: the one to add by hand (`row_for`), the one a session's end writes from the agent's own reply (`filled_row`),
-// and a plan review's, which records itself (`plan_review_rows`, feature 385 T72).
+// The rows a pass owes: the one to add by hand ([`row_for`]), the one filled from the agent's own reply ([`filled_row`]), and a
+// plan review's, which records its own verdict ([`plan_review_rows`]).
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -25,10 +25,10 @@ fn re(pattern: &str) -> Regex {
 
 static BUNDLE: LazyLock<Regex> =
     LazyLock::new(|| re(&format!(r"/tmp/l7r-check/([^/{SPACE_CLASS}]+)/")));
-// A PLAN REVIEW RECORDS ITSELF (feature 385 T72, plan D92): its agent runs `make plan-verdict`, whose line its reply quotes
+// The opening of a plan review's prompt. Its agent records the verdict itself with `make plan-verdict`.
 pub(super) const PLAN_REVIEW: &str = "MODE 4: PLAN REVIEW";
-// ...the target's own line quoted, or the call the agent says it ran (T74's first review wrote "I recorded T74 as BLOCKED ... with
-// `make plan-verdict F=385 ...`" and quoted no line)
+// A reply that shows the verdict was recorded: the line the target prints, or the call the agent says it ran, since a reply may
+// name the command and quote no line.
 static PLAN_RECORDED: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"\b(?:CLEAR|BLOCKED|NOT-REVIEWABLE) recorded for\b|(?m:^)(?>[^\n]*?make plan-verdict\b)[^\n]*\b(?:recorded|stored)\b|(?m:^)(?>[^\n]*?\b(?:recorded|stored)\b)[^\n]*make plan-verdict\b|make plan-verdict F=\d+",
@@ -59,8 +59,7 @@ fn transcript_of(p: &Pass, index: &mut Transcripts) -> Option<PathBuf> {
         .and_then(|a| index.find(a))
 }
 
-// The row to add: what was measured filled in, the judgment cells left for the session (`?`) (`row_for`). A pass reaching it has
-// its check, wall and tokens (the log's filter and `unanswered` read them first).
+// The row to add by hand: what was measured filled in, the judgment cells left for the session (`?`).
 #[must_use]
 pub fn row_for(p: &Pass) -> String {
     let subject = text(p, "subject");
@@ -81,9 +80,9 @@ fn wave_transcript(p: &Pass, index: &mut Transcripts) -> Option<PathBuf> {
         .and_then(|a| index.wave(a))
 }
 
-// A wave unit's reply and label from its run's journal (451 T151): the last result line naming the agent, its `text` and `label` where
-// the unit returned structured output (`{label, verdict, text}`, the label its bundle's name), the result itself where it returned
-// text. Its transcript ends in the `StructuredOutput` call, so the journal holds the reply a hand-dispatched agent's transcript holds.
+// A wave unit's reply and label from its run's journal: the last result line naming the agent, its `text` and `label` where the
+// unit returned structured output (`{label, verdict, text}`, the label its bundle's name), the result itself where it returned
+// text. The transcript cannot be used, because it ends in the `StructuredOutput` call and holds no reply.
 fn journal_reply(p: &Pass, wave: &Path) -> Option<(String, Option<String>)> {
     let journal = wave.parent()?.join("journal.jsonl");
     let body = std::fs::read_to_string(journal).ok()?;
@@ -105,8 +104,8 @@ fn journal_reply(p: &Pass, wave: &Path) -> Option<(String, Option<String>)> {
     Some((reply, label))
 }
 
-// The session directory the pass's agent ran under, "" where it has no transcript (`_session_of`): a hand-dispatched agent's
-// `<session>/subagents/agent-<id>.jsonl`, a check-wave unit's `<session>/subagents/workflows/<run>/agent-<id>.jsonl` (451 T151).
+// The session directory the pass's agent ran under, "" where it has no transcript: a hand-dispatched agent's
+// `<session>/subagents/agent-<id>.jsonl`, a check-wave unit's `<session>/subagents/workflows/<run>/agent-<id>.jsonl`.
 #[must_use]
 pub(super) fn session_of(p: &Pass, index: &mut Transcripts) -> String {
     let name = |d: Option<&Path>| {
@@ -120,16 +119,18 @@ pub(super) fn session_of(p: &Pass, index: &mut Transcripts) -> String {
     .unwrap_or_default()
 }
 
-// A PLAN REVIEW'S ROW NAMES ITS TASKS AND THEIR KINDS (489 T88): its feature and each task it judged, with the kind its task line is
-// tagged (`untagged` where it has none); none for any other pass, or where the prompt names neither a bundle nor a task. WHY: the cell
-// was the logged subject cut at 80 characters, which named its task in 2 of 751 rows, so what the reviews catch by kind of task had
-// to be read from the agents' transcripts (489 T82). The tasks are read off the bundle's name in the whole prompt, a block review's
-// subject naming none, else from the subject. FORM: `feature <dir>, task <id>` is what the landing's `rows_filed.rs` reads a row's
-// task by, `<number> <id>` what the calibration ties a `[regresses: ]` mark to.
+// The place cell of a plan review's row: its feature and each task it judged, with the kind its task line is tagged (`untagged`
+// where it has none). None for any other pass, or where the prompt names neither a bundle nor a task. The first 80 characters of
+// the subject, which other rows take, would not do, because they often end before the task's name, and what the reviews catch by
+// kind of task is read from this cell. The tasks are read off the bundle's name in the whole prompt, since a block review's subject
+// names none, else off the first task that the subject or the prompt names.
+//
+// Two readers go by the form: the landing's `rows_filed.rs` finds a row's task by `feature <dir>, task <id>`, and the calibration
+// ties a `[regresses: ]` mark to `<number> <id>`.
 //
 // # Errors
 //
-// Where the transcript's first lines made the Python raise (`trace::prompt_in`).
+// Where the transcript's first lines cannot be read as a prompt (`trace::prompt_in`).
 fn plan_place(p: &Pass, transcript: Option<&Path>, repo: &Path) -> Result<Option<String>, String> {
     let subject = text(p, "subject");
     if !text(p, "check").starts_with("spec-fidelity") {
@@ -151,7 +152,7 @@ fn plan_place(p: &Pass, transcript: Option<&Path>, repo: &Path) -> Result<Option
     let named: Vec<String> = ids
         .split('-')
         .map(|id| {
-            // where the task stands now (`make task-move`, 489 T36): its line, and so its kind, moved with it
+            // where the task stands now (`make task-move`): its line, and so its kind, moved with it
             let (home, task) = super::left::moved(repo, feature.clone(), id.to_owned());
             let number = home.split('-').next().unwrap_or_default();
             let kind = change_kind::lines(repo, number)
@@ -164,14 +165,13 @@ fn plan_place(p: &Pass, transcript: Option<&Path>, repo: &Path) -> Result<Option
     Ok(Some(format!("{PLAN_REVIEW} - {}", named.join("; "))))
 }
 
-// The row a headless page session's pass gets at the session's end, from the record alone: its verdict and first line from the
-// agent's own reply, `nothing` where the reply is clean, and the acted-on cell naming where the session recorded what it applied or
-// filed (`filled_row`). Page sessions wrote no ledger rows - 124 passes of 343's and 368's sessions were owed at landing
-// (2026-10-11) - and their own record of each check is the brief's checks file.
+// The row written for a pass from the record alone, with nothing asked of the session but where it recorded what it did: the
+// verdict and first line come from the agent's own reply, the class is `nothing` where the reply is clean, and the acted-on cell
+// names that place.
 //
 // # Errors
 //
-// Where the pass has no check, wall or tokens (the Python's `KeyError`), or `plan_place` raises.
+// Where the pass has no check, wall or tokens, or [`plan_place`] fails.
 // PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply
 pub(super) fn filled_row(
@@ -180,7 +180,7 @@ pub(super) fn filled_row(
     index: &mut Transcripts,
     repo: &Path,
 ) -> Result<String, String> {
-    // a check-wave unit's reply and place from its run's journal (451 T151), a hand-dispatched agent's from its transcript
+    // a check-wave unit's reply and place from its run's journal, a hand-dispatched agent's from its transcript
     let hand = transcript_of(p, index);
     let reviewed = plan_place(p, hand.as_deref(), repo)?;
     let wave = hand
@@ -206,8 +206,8 @@ pub(super) fn filled_row(
             !strip(ln).is_empty() && !lead.starts_with('#') && !lead.starts_with("```")
         })
         .map_or("", |ln| ln.trim_matches([' ', '-', '*', '#']));
-    // the reply's words in the house style (feature 449 T242), before the cut; the ledger is Markdown, so a quotation the prose rule
-    // holds, straight quotes among them, keeps its own words
+    // the reply's words in the house style, before the cut; the ledger is Markdown, so a quotation the prose rule holds, straight
+    // quotes among them, keeps its own words
     let first = if first.is_empty() {
         "-".to_owned()
     } else {
@@ -234,7 +234,7 @@ pub(super) fn filled_row(
     Ok(row_of(&cells))
 }
 
-// `a == b` of a JSON value read with `.get` and the pass's date: none and null equal, a string its own text.
+// Whether a record's date is the pass's: none and null are equal, a string is its own text.
 fn same(value: Option<&Value>, date: Option<&str>) -> bool {
     match (value, date) {
         (None | Some(Value::Null), None) => true,
@@ -243,7 +243,7 @@ fn same(value: Option<&Value>, date: Option<&str>) -> bool {
     }
 }
 
-// `x.get(key)` on what the Python called `.get` on: an object's field, none where it lacks one, the raise where it is no object.
+// An object's field, none where it lacks one; an error where the value is no object.
 fn get<'a>(value: &'a Value, key: &str) -> Result<Option<&'a Value>, String> {
     value
         .as_object()
@@ -251,25 +251,25 @@ fn get<'a>(value: &'a Value, key: &str) -> Result<Option<&'a Value>, String> {
         .ok_or_else(|| format!("AttributeError: {value} has no attribute 'get'"))
 }
 
-// `x or {}`: a falsy value read as an empty object, borrowed (477 T336: the copy of a record's whole `tasks` was taken per pass).
+// The value, or `empty` where it is missing or falsy; borrowed, since a record's whole `tasks` is too large to copy for each pass.
 fn or_empty<'a>(value: Option<&'a Value>, empty: &'a Value) -> &'a Value {
     value
         .filter(|v| !l7r_base::pyjson::falsy(Some(v)))
         .unwrap_or(empty)
 }
 
-// The pass's feature's `plan-review.json` holds a verdict for its task (or, for a block review, a block) dated the pass's day - the
-// record itself, where the reply's words vary (T78's second review wrote only "I recorded it") (`in_the_record`).
+// Whether the `plan-review.json` of the pass's feature holds a verdict for its task (for a block review, for a block) dated the
+// pass's day. The record is asked because a reply's words vary, and one that says only "I recorded it" quotes nothing.
 //
 // # Errors
 //
-// Where the record's shape made the Python raise (a `.get` on no object).
+// Where a part of the record that should be an object is something else.
 pub fn in_the_record(p: &Pass, repo: &Path) -> Result<bool, String> {
     Records::default().holds(p, repo)
 }
 
-// Each feature's `plan-review.json` read once a run (477 T336): a commit's notice parsed it again for each owed plan review its reply
-// did not settle, 20 parses and 68M of its 1.26G instructions (callgrind, 2026-12-09); none where it is unreadable or not JSON.
+// Each feature's `plan-review.json`, read once a run, since many owed plan reviews can ask the same one; none where it is
+// unreadable or not JSON.
 #[derive(Default)]
 pub(super) struct Records(HashMap<PathBuf, Option<Value>>);
 
@@ -279,7 +279,7 @@ impl Records {
         let Some(feature) = group(&PLAN_FEATURE, text(p, "subject")) else {
             return Ok(false);
         };
-        // a moved task's record stands in its successor, under its new id (`make task-move`, 489 T36)
+        // a moved task's record stands in its successor, under its new id (`make task-move`)
         let (feature, task) = match group(&PLAN_TASK, text(p, "subject")) {
             Some(task) => {
                 let (feature, task) = super::left::moved(repo, feature, task);
@@ -312,7 +312,7 @@ fn held(
     let empty = Value::Object(serde_json::Map::new());
     if let Some(task) = task {
         let tasks = or_empty(get(rec, "tasks")?, &empty);
-        // a closed task's entry may stand in the review's parts since the split (462 T545): read there where the live record has none
+        // a closed task's entry may stand in the review's archived parts: read there where the live record has none
         let entry = get(tasks, task)?.cloned().unwrap_or_else(|| {
             let d = l7r_gate_core::spec_dir::dir(repo, feature);
             let parts = l7r_records::features::archive::review(
@@ -335,12 +335,12 @@ fn held(
         .any(|b| b.as_object().is_some_and(|m| same(m.get("reviewed"), date))))
 }
 
-// The row of each owed plan review whose reply shows `make plan-verdict` recorded it (81 hand-written on 2026-10-18; the plan review
-// asked that a pass that recorded nothing get no row naming a record) (`plan_review_rows`).
+// The row of each owed plan review that recorded its verdict. One that recorded nothing gets no row here, since the row would name
+// a record that is not there.
 //
 // # Errors
 //
-// Where `in_the_record` or `filled_row` raises.
+// Where [`in_the_record`] or [`filled_row`] fails.
 pub(super) fn plan_review_rows(
     owed: &[Pass],
     index: &mut Transcripts,
@@ -355,12 +355,13 @@ pub(super) fn plan_review_rows(
     Ok(out)
 }
 
-// A plan review whose reply shows `make plan-verdict` recorded it, or whose record holds it: the pass `--write-plan-reviews` writes a
-// row for, which every route that files work runs itself (a hand-in, `make file-staged`, `make land-tooling`; 385 T72, 486 T09).
+// Whether `p` is a plan review whose reply shows that `make plan-verdict` recorded it, or whose record holds it.
+// `--write-plan-reviews` writes the row of such a pass, and every route that files work runs that itself (a hand-in, `make
+// file-staged`, `make land-tooling`).
 //
 // # Errors
 //
-// Where `in_the_record` raises.
+// Where [`in_the_record`] fails.
 pub(super) fn recorded_plan_review(
     p: &Pass,
     index: &mut Transcripts,
@@ -372,8 +373,8 @@ pub(super) fn recorded_plan_review(
     recorded_in(p, transcript_of(p, index), repo)
 }
 
-// [`recorded_plan_review`], its transcript asked of the run's own index (477 T322, `settle.rs`'s `Transcripts`): each plan review's
-// lookup probed all 501 sessions, 1.0 s of a commit's notice at load 77 (2026-12-09).
+// [`recorded_plan_review`], with the reply's reading and each record kept for the run, so that a commit's notice does not read
+// every owed review's reply again.
 //
 // # Errors
 //
@@ -386,8 +387,8 @@ pub(super) fn recorded_plan_review_in(
     if !text(p, "subject").starts_with(PLAN_REVIEW) {
         return Ok(false);
     }
-    // the reply's reading kept with its cost while its transcript is unchanged (477 T336, `settle.rs`'s `Transcripts`), else read and
-    // kept for the next run
+    // the reading is kept with the transcript's cost while the transcript is unchanged; where none is kept, the reply is read and
+    // the reading kept for the next run
     let transcript = Some(text(p, "agent"))
         .filter(|a| !a.is_empty())
         .and_then(|a| index.find(a));

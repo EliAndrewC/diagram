@@ -1,5 +1,5 @@
-// 477 T295: the session's `spec-cycle` or `spec-amend` dispatch on a feature whose spec-cycle still runs is refused at `PreToolUse`,
-// naming it; a finished, stale, other-feature or other-type agent, a subagent's dispatch and the escape pass.
+// The session's `spec-cycle` or `spec-amend` dispatch on a feature whose spec-cycle still runs is refused at `PreToolUse`, naming it;
+// a finished, stale, other-feature or other-type agent, a subagent's dispatch and the escape pass.
 
 use std::fs::File;
 use std::path::Path;
@@ -36,10 +36,10 @@ fn dispatch(transcript: &Path, kind: &str, prompt: &str, extra: &Value) -> Reply
     run(&mut event, &[GUARD])
 }
 
-// RED FIRST (477 T295, 483 on 2026-12-09): a `SendMessage` resumed 483's spec-cycle (abb4c436946c34944), the harness dropping its
-// meta's `finished` flag, and the session dispatched a second spec-cycle on 483 at 13:51:35Z (a961ed2cc3f8db4ef), which drafted
-// beside it. The second dispatch, and a spec-amend on 483, are refused naming the running agent; the escape passes with its reason
-// and is refused bare; another feature, another type, a subagent's own dispatch and a finished agent pass.
+// A finished spec-cycle resumed by a `SendMessage` runs again (the harness drops its meta's `finished` flag), and a second one
+// dispatched on its feature would draft beside it. The second dispatch, and a spec-amend on the feature, are refused naming the running
+// agent; the escape passes with its reason and is refused bare; another feature, another type, a subagent's own dispatch and a
+// finished agent pass.
 #[test]
 fn a_session_spec_cycle_beside_a_running_one_on_its_feature_is_refused() {
     l7r_base::log::quiet();
@@ -147,7 +147,7 @@ fn the_feature_is_read_from_the_prompt_s_first_form() {
     );
     assert_eq!(feature_of("FEATURE=12 feature 13").as_deref(), Some("12"));
     assert_eq!(feature_of("features 483"), None);
-    let moved = "amend specs/open/features/483-process-ident-format/spec.md"; // 498 T05
+    let moved = "amend specs/open/features/483-process-ident-format/spec.md"; // where open features stand
     assert_eq!(feature_of(moved).as_deref(), Some("483"));
 }
 
@@ -237,9 +237,9 @@ fn send(transcript: &Path, to: &str, message: &str) -> Reply {
     run(&mut event, &[GUARD])
 }
 
-// RED FIRST (477 T332): a `SendMessage` resuming 483's finished drafter passed while another drafter of 483 ran, T295 reading only
-// Agent dispatches. It is refused naming the running one; the escape passes with its reason and is refused bare; the resumed one
-// alone, a non-drafter, an unknown or unreadable target, a target with no feature and a call with no tool input pass.
+// A `SendMessage` resuming a finished drafter while another drafter of its feature runs is refused naming the running one; the escape
+// passes with its reason and is refused bare; the resumed one alone, a non-drafter, an unknown or unreadable target, a target with no
+// feature and a call with no tool input pass.
 #[test]
 fn a_resume_of_a_drafter_beside_another_running_on_its_feature_is_refused() {
     l7r_base::log::quiet();

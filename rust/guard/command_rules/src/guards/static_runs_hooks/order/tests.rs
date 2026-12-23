@@ -1,11 +1,11 @@
-// The closing step's order (feature 451 T55): the decide notice on a temporary clone's log, the foreground refusal and its escape.
+// The closing step's order: the decide notice on a temporary clone's log, the foreground refusal and its escape.
 
 use serde_json::{json, Value};
 
 use super::{closing_run, code_path, Told, TOKEN};
 
 // [`super::told`] with a builder read as a caller with an `agent_id` (a dispatched builder); the headless one is read through the
-// guard (`static_runs_hooks`' tests, 468 T268).
+// guard, in `static_runs_hooks`' tests.
 fn told(
     input: &Value,
     root: &dyn Fn() -> String,
@@ -90,11 +90,11 @@ fn a_decide_after_a_code_edit_with_no_closing_checks_started_since_is_told_the_o
     for want in ["run_in_background", "rust/guard/src/x.rs", "make decide"] {
         assert!(text.contains(want), "{want} in {text}");
     }
-    // a builder is told the first tier's run beside it (451 T308): its tree runs `make builder-checks`, the full gate once at the landing
+    // a builder is told the first tier's run beside it: its tree runs `make builder-checks`, the full gate once at the landing
     for want in [
         "has no check run started after it",
         "T55 order: your last code edit not landed",
-        // in the foreground, the call 468 T263's rewrite makes of a backgrounded one (468 T268)
+        // in the foreground, because `builder_confine_hooks` rewrites a backgrounded one so
         "under FIRST TIER (your brief says so) `make builder-checks CRATE=\"<the crates you changed>\"` in the foreground",
         "otherwise `make closing-checks T=T55 F=451` with run_in_background: true",
     ] {
@@ -110,14 +110,15 @@ fn a_decide_after_a_code_edit_with_no_closing_checks_started_since_is_told_the_o
     // the main session builds under no tier: it is told the closing run alone
     let text = said_text(decide_said(&main, ""));
     assert!(text.contains("has no `make closing-checks` started after it"));
-    // the caller's own closing run (451 T86): a bare `make closing-checks` judges the whole clone, another task's red counted
+    // the caller's own closing run: a bare `make closing-checks` judges the whole clone, another task's red counted
     assert!(text.contains("start `make closing-checks T=T55 F=451` now"));
     assert!(text.contains("make quick"), "{text}");
     assert!(!text.contains("builder-checks"), "{text}");
 }
 
-// A builder's `make builder-checks` started since its last code edit is the first tier's check run (451 T308): the notice is silent,
-// where it told a first-tier builder at every `make decide` to start the closing checks its brief forbids. The main session's is not.
+// A builder's `make builder-checks` started since its last code edit is the first tier's check run, so the notice is silent: otherwise
+// it would tell a first-tier builder at every `make decide` to start the closing checks its brief forbids. The main session's silences
+// nothing.
 #[test]
 fn a_builder_checks_run_started_since_a_builders_last_code_edit_silences_it() {
     let mut lines = vec![edit(
@@ -228,8 +229,8 @@ fn main_ran(t: &str, id: &str, target: &str, done: bool) -> Vec<Value> {
     }
 }
 
-// TWO TIERS (451 T308): in the clone with work carried for a batch landing, the batch gate is the check - the main session is told
-// `make land` for the batch, never `make closing-checks`, and nothing while a landing runs.
+// In a clone with work carried for a batch landing, the batch gate is the check: the main session is told that the lane runs it, never
+// `make closing-checks`, and nothing while a landing runs.
 #[test]
 fn the_main_session_with_a_batch_staged_is_told_the_landing_and_nothing_while_one_runs() {
     let repair = edit_of(
@@ -292,7 +293,8 @@ fn the_main_session_with_a_batch_staged_is_told_the_landing_and_nothing_while_on
 
 #[test]
 fn an_edit_before_a_landing_of_its_task_is_landed_and_never_told() {
-    // the finding (T64): the main session's Makefile edit filed under T12, T12 landed after it, told at every later decide
+    // were the landing matched on the decide's task, the main session would be told of an edit already landed at every later decide,
+    // its decides being filed under other tasks
     let mut lines = vec![
         edit_of("2026-11-20T15:48:51.173Z", "", "/c/Makefile", "T12"),
         landing("2026-11-20T15:55:22.200Z", true, &["T12", "T17"]),
@@ -344,7 +346,7 @@ fn a_builders_edit_is_landed_by_the_main_sessions_landing_of_its_task() {
         landing("2026-11-21T10:30:00.000Z", true, &["T63", "T64"]),
     ];
     assert!(decide_said(&lines, "a1").is_none());
-    // an edit with no task: no landing names it, so it is still told (the log's first day, before lines carried a task)
+    // an edit with no task: no landing names it, so it is still told
     let taskless = vec![
         edit("2026-11-21T10:00:00.000Z", "a1", "/c/rust/guard/src/x.rs"),
         landing("2026-11-21T10:30:00.000Z", true, &["T64"]),
@@ -400,7 +402,7 @@ fn a_foreground_closing_check_is_refused_naming_the_background_and_nothing_else_
         ("a1", "make closing-checks"),
         ("a1", "make rust-test CRATE=rust/guard && make static"),
         ("a1", "make static 2>&1 | tail -30"),
-        // the main session's too: 451's log holds none of its, so no measured case stands it aside
+        // the main session's too
         ("", "make hooks-test"),
         // the run count's escape is not this rule's
         (
@@ -453,9 +455,9 @@ fn a_foreground_closing_check_is_refused_naming_the_background_and_nothing_else_
     assert_eq!(said_text(None), "");
 }
 
-// 464 T68 (the GM 2026-11-29: "is that a good use of a turn? should that be part of our process?"): a builder whose review tier is
-// past `builder` writes no plan section and runs no `make decide`, so nothing runs beside its check and a background run only ends its
-// turn for nothing: its foreground closing check passes, unread past the tier. A builder at `builder`, and the main session, are refused.
+// A builder whose review tier is past `builder` writes no plan section and runs no `make decide`, so nothing runs beside its check,
+// and a background run would only end its turn for nothing: its foreground closing check passes. A builder at `builder`, and the main
+// session, are refused.
 #[test]
 fn a_builder_with_nothing_to_run_beside_its_check_runs_it_in_the_foreground() {
     let count = std::cell::Cell::new(0);
@@ -539,7 +541,7 @@ fn the_foreground_refusal_is_escaped_by_a_reason_and_refused_without_one() {
 
 #[test]
 fn the_closing_run_named_is_the_callers_task_and_feature_number() {
-    // 451 T86: `make closing-checks T=<task> F=<feature>` judges the caller's own files; F= takes the feature's number
+    // `F=` takes the feature's number, not its whole name
     assert_eq!(
         closing_run("451-time-retro-and-efficiency", Some("T86")),
         "make closing-checks T=T86 F=451"

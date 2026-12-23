@@ -1,10 +1,9 @@
-// THE GATE'S LATER REDS JOIN THE FRONT (468 T276): a fix-up is handed out at its gate's first red, while the gate still runs, and
-// the lane appends each later red to the one repair entry in place (468 T20, the lane's `repairs::amend`) - so the red crates named
-// after `--cover` at the handout are that first red alone. r274 named rust/gate/crates/lane while rust/guard and rust/guard/shared
-// went red within a minute, r277 lane while rust/gate/crates/measure and rust/guard did
-// (`docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/results.md`). With `--repair <id>` the pre-warm reads
-// that entry again before each build where its file changed, and a crate red since has its coverage build asked next, after the reds still
-// queued: moved to the front where it waits, added where it was never asked (a crate that did not move), never asked twice.
+// THE GATE'S LATER REDS JOIN THE FRONT: a fix-up is handed out at its gate's first red, while the gate still runs, and the lane appends
+// each later red to the one repair entry in place (the lane's `repairs::amend`). So the red crates named after `--cover` at the handout
+// are that first red alone, and others often follow within a minute
+// (`docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/results.md`). With `--repair <id>` the pre-warm
+// reads that entry again before each build where its file changed, and a crate red since has its coverage build asked next, after the
+// reds still queued: moved to the front where it waits, added where it was never asked (a crate that did not move), never asked twice.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -56,8 +55,8 @@ impl Late {
         }
     }
 
-    // The crates the entry names red now and none asked yet, their coverage builds put after the reds still at the front of
-    // `todo`; a line naming them, none where there are none.
+    // The crates the entry names red now that it did not before: the coverage build of each, where it is still to be made, is put after
+    // the reds at the front of `todo`. Returns a line naming those moved or added, empty where there are none.
     pub(in crate::rustc) fn join(&mut self, world: &World, todo: &mut Queue) -> String {
         let Some((file, id)) = &self.file else {
             return String::new();

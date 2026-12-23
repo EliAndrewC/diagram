@@ -1,6 +1,5 @@
 // The reviewer's snapshot on scratch clones: every check's prompt, each side copied or lacking, the stale renders, every refusal and
-// raise (feature 449 T132). The same outputs as `scripts/reviews/review_snapshot.py` are the differential's (`scratchpad/t132/`);
-// these pin the branches.
+// raise.
 
 use std::path::{Path, PathBuf};
 
@@ -9,7 +8,7 @@ use super::super::readings::tests::unit as owed_unit;
 use super::super::tests::{bare, dir, linked_at, map, put, sheet};
 use super::{copy2, flag_like, map_dir, parse, snapshot, stale_renders, Sides};
 
-// A snapshot taken in the clone itself, as before the review tree (451 T164).
+// A snapshot taken in the clone itself, with no review tree.
 fn here(root: &Path) -> Sides<'_> {
     Sides {
         root,
@@ -45,9 +44,8 @@ fn words(w: &[&str]) -> Vec<String> {
     w.iter().map(|s| (*s).to_owned()).collect()
 }
 
-// THE DEVELOP BRANCH LAYOUT (463 T061): the tree is `<checkout>/.worktrees/<role>`, so main's mirror is the resolver's main checkout
-// and the snapshot is kept in the common directory the checkout holds (476 T46: built in this shape, the session clone's
-// `<mirror>/.clones/<name>` world removed and 463 T061's own layout case folded in).
+// The develop branch layout: the tree is `<checkout>/.worktrees/<role>`, so main's mirror is the resolver's main checkout and the
+// snapshot is kept in the common directory the checkout holds.
 #[test]
 fn an_owed_map_is_snapshot_from_the_tree_and_the_main_checkout() {
     let checkout = bare("snapshot-main");
@@ -162,15 +160,15 @@ fn each_check_is_asked_its_own_question() {
     let well = prompt("glyph-check--well");
     assert!(well.contains("on no map draws it"));
     assert!(well.contains("after (the clone): not in the clone's pool\n"));
-    // a check with no prompt raises after its copies, as the Python's KeyError did
+    // a check with no prompt is an error, raised after its copies
     let odd = unit("odd-check", "s", "s");
     let raised = snapshot(&here(&root), None, &[&odd], "").unwrap_err();
     assert_eq!(raised, "KeyError: 'odd-check'");
     assert!(root
         .join(".git/review-snapshot/odd-check--s/clone/s.svg")
         .is_file());
-    // a snapshot that cannot be cleared or written raises: the git directory the `.git` file names is a file (451 T275: a linked
-    // worktree's own `.git` file is read through to its clone's common directory, so it no longer fails by itself)
+    // a snapshot that cannot be cleared or written raises: here the git directory the `.git` file names is a file (a `.git` file by
+    // itself is no fault, since a linked worktree's is read through to its clone's common directory)
     std::fs::remove_dir_all(root.join(".git")).unwrap();
     std::fs::write(root.join("blocker"), "").unwrap();
     std::fs::write(root.join(".git"), "gitdir: blocker\n").unwrap();
@@ -179,8 +177,8 @@ fn each_check_is_asked_its_own_question() {
         .starts_with("OSError"));
 }
 
-// The stale renders (feature 449 T221): each live map the generation cache does not serve, by its folder and once however often it is
-// asked; a map no engine draws only where its sheet has no picture; a unit on no map, or a map no folder bears, nothing.
+// The stale renders: each live map the generation cache does not serve, by its folder and once however often it is asked; a map no engine
+// draws only where its sheet has no picture; a unit on no map, or a map no folder bears, nothing.
 #[test]
 fn the_stale_renders_are_the_live_maps_the_cache_does_not_serve() {
     let root = dir("snapshot-stale");
@@ -314,8 +312,8 @@ fn a_raise_is_a_trace_and_exit_one() {
     assert_eq!(stale.stdout, "pool/hamlets/m\n");
 }
 
-// THE REVIEW TREE'S SNAPSHOT (451 T164): read from the review tree, written into the clone's `.git`, each unit with its `tree.json`, and
-// a prompt sending every `make` target but the clone's two to the review tree.
+// The review tree's snapshot: read from the review tree, written into the clone's `.git`, each unit with its `tree.json`, and a prompt
+// sending every `make` target but the clone's two to the review tree.
 #[test]
 fn a_review_trees_snapshot_is_kept_in_the_clone_with_its_tree() {
     let tree = bare("snapshot-tree");
@@ -365,7 +363,7 @@ fn a_review_trees_snapshot_is_kept_in_the_clone_with_its_tree() {
     }
 }
 
-// A state no repository holds has no git directory to keep a snapshot in: it raises, and no `.git` is made (463 T061).
+// A state no repository holds has no git directory to keep a snapshot in: it raises, and no `.git` is made.
 #[test]
 fn a_state_in_no_repository_raises_and_makes_no_git_directory() {
     let root = dir("snapshot-norepo");

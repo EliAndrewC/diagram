@@ -1,4 +1,4 @@
-// The stamp's rules on fixture repositories; every area's key against the Python it replaced is `m:t063-slice2`.
+// The stamp's rules on fixture repositories.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -9,8 +9,8 @@ use super::{
     GATE_RECIPE,
 };
 
-// The develop branch layout's coordinator's tree, no file yet (476 T51: a linked worktree of a main checkout whose registry
-// names it, so its stamps are the common directory's, as every tree's are).
+// The coordinator's tree of a develop branch layout, with no file yet: a linked worktree of a main checkout whose registry names it, so
+// that its stamps are in the common directory, as every tree's are.
 fn repo(tag: &str) -> crate::layout_world::Checkout {
     crate::layout_world::checkout(&format!("gate-stamp-{tag}"))
 }
@@ -94,7 +94,7 @@ fn an_area_holds_tracked_and_new_files_and_not_its_exclusions_or_what_is_ignored
     let dir = repo("area");
     put(&dir, ".gitignore", "pool/ignored.json\n");
     put(&dir, "pool/a.json", "{}\n");
-    // no `.py` is in the area (477 T697): none is tracked under `l7r/` or `tests/`
+    // no `.py` is in the area
     put(&dir, "tests/t.py", "x = 1\n");
     put(&dir, "pool/bett\u{14d}.json", "{}\n");
     put(&dir, "pool/ignored.json", "{}\n");
@@ -110,8 +110,8 @@ fn an_area_holds_tracked_and_new_files_and_not_its_exclusions_or_what_is_ignored
 }
 
 // Every engine path (`delta::is_engine`, the one list) is in the diagram area, so a change the push routes GATED owes the `make done`
-// that stamps it, and `make land` runs it (feature 449 T224: a pool-only `.json`, `.svg` or `.notes.md` change passed the stamp, so
-// the landing skipped `make done` and the push refused it on `merged-engine-green`).
+// that stamps it, and `make land` runs it. A change to a path left out would pass the stamp, so that the landing skipped `make done`
+// and the push then refused it.
 #[test]
 fn every_engine_path_is_in_the_diagram_area() {
     let dir = repo("engine-parity");
@@ -177,12 +177,12 @@ fn the_hooks_area_holds_the_makefile_the_suites_drive() {
 
 #[test]
 fn the_hooks_area_holds_the_guard_and_gate_rust_the_suites_run() {
-    // 464 T75, 468 T210: the hooks and the suites run the `l7r-guard` and `l7r-gate` binaries, so a guard or gate module edited
-    // alone owes them; an engine crate's Rust (mode_a, phases, browser, embed) is in neither binary and leaves the key where it was
+    // the hooks and the suites run the `l7r-guard` and `l7r-gate` binaries, so a guard or gate module edited alone owes them; an engine
+    // crate's Rust (mode_a, phases, browser, embed) is in neither binary and leaves the key where it was
     let dir = repo("hooks-rust");
     put(&dir, "Makefile", "land:\n");
     put(&dir, "rust/Cargo.toml", "[workspace]\n");
-    put(&dir, "rust/Cargo.lock", "version = 4\n"); // 496 T12: tracked, it pins what both binaries build from
+    put(&dir, "rust/Cargo.lock", "version = 4\n"); // it pins what both binaries build from
     put(&dir, "rust/guard/Cargo.toml", "[package]\n");
     put(&dir, "rust/guard/src/guards/x_hooks.rs", "fn f() {}\n");
     put(&dir, "rust/guard/shared/Cargo.toml", "[package]\n");
@@ -217,8 +217,8 @@ fn the_hooks_area_holds_the_guard_and_gate_rust_the_suites_run() {
 
 #[test]
 fn a_batch_touching_only_rust_gate_runs_hooks_test() {
-    // 468 T210: 135 of the 146 tests/hooks/*.sh suites run l7r-gate or make targets, so a gate-only change can break a hook suite,
-    // and T208 skipped hooks-test for it; the push owes the hooks stamp for it
+    // most of the hook suites run l7r-gate or make targets, so a change to the gate alone can break one, and the push owes the hooks
+    // stamp for it
     let dir = repo("hooks-gate");
     put(&dir, "Makefile", "land:\n");
     put(&dir, "rust/gate/crates/land_run/src/lib.rs", "fn l() {}\n");
@@ -245,11 +245,9 @@ fn a_batch_touching_only_rust_gate_runs_hooks_test() {
 
 #[test]
 fn validation_skips_hooks_test_when_no_hook_path_changed() {
-    // 468 T208 (the GM 2026-12-05, "Validation skips the hook tests when no hook changed"; the gate and all of scripts/ hook paths
-    // since 468 T210): a batch green at one hook content and
-    // changing only paths outside the hook set leaves `--fresh hooks` true, so `make done` skips hooks-test and the landing's stamp
-    // check names no `make hooks-test`; any hook path changed reruns it whole - the gate's Rust and every file under scripts/ among
-    // them (468 T210: the guard's hooks and 44 suites run l7r-gate, and the gate scripts read their data files)
+    // once the hook suites are green at one hook content, a change outside the hook paths alone leaves `--fresh hooks` true, so `make
+    // done` skips hooks-test and the landing's stamp check asks for none. Any hook path changed runs it whole again, the gate's Rust and
+    // every file under scripts/ among them: the guard's hooks and many suites run l7r-gate, and the gate scripts read their data files
     let dir = repo("hooks-skip");
     let outside = [
         "l7r/diagram/sheet.rs",
@@ -306,9 +304,8 @@ fn validation_skips_hooks_test_when_no_hook_path_changed() {
 
 #[test]
 fn the_hooks_key_is_one_for_every_tree_at_that_content() {
-    // 464 T65 part (2): the correctness tier stamps hooks in its own tree and the lane's batch gate reads the stamp in another, so a
-    // key naming each file by its absolute path never matched across them (three trees at 7b313090ee gave three keys, 2026-11-29)
-    // in the develop branch layout the two trees are one checkout's, the coordinator's and a builder's (476 T51)
+    // the correctness tier stamps hooks in its own tree and the lane's batch gate reads the stamp in another, so a key that named each
+    // file by its absolute path would never match across them. The two trees here are one checkout's, the coordinator's and a builder's
     let one = repo("hooks-tree");
     put(&one, "Makefile", "land:\n");
     put(&one, "scripts/a.sh", "echo\n");
@@ -336,7 +333,7 @@ fn the_hooks_key_is_one_for_every_tree_at_that_content() {
     assert!(call(&one, &["--write", "hooks"]).code == 0);
     put(&two, "scripts/a.sh", "echo\n");
     let fresh = |dir: &Path| call(dir, &["--fresh", "hooks"]).code;
-    // the trees share the common directory's stamp (451 T304), so a key one went green at is the other's too
+    // the trees share the common directory's stamp, so a key that one went green at is the other's too
     assert_eq!((fresh(&one), fresh(&two)), (0, 0));
     put(&two, "scripts/a.sh", "echo 3\n");
     assert_eq!(fresh(&two), 1);
@@ -359,7 +356,7 @@ fn the_hash_is_salted_with_the_gate_s_standard_and_keeps_a_gone_file() {
 
 #[test]
 fn only_the_browser_area_has_a_salt() {
-    // feature 449 T146: the browser area's salt is the Chromium the pin names, not the installed Playwright
+    // the browser area's salt is the Chromium that the pin names, not the one installed
     let dir = repo("salt");
     assert_eq!(salt(area_named("browser").unwrap(), &dir), "absent");
     put(
@@ -469,7 +466,7 @@ fn a_byte_hashed_area_is_a_pattern_and_keeps_the_old_answer_on_the_shared_root()
         assert!(in_raw_area(&dir, path), "{path}");
     }
     for path in [
-        // the browser area names no `.py` (477 T697): none is tracked under `l7r/` or `tests/`
+        // the browser area names no `.py`
         "l7r/diagram/interactive/page.py",
         "l7r/diagram/ci/delta.py",
         "docs/x.md",
@@ -480,7 +477,7 @@ fn a_byte_hashed_area_is_a_pattern_and_keeps_the_old_answer_on_the_shared_root()
     }
 }
 
-// The keys are taken in process since feature 449 T247, so no `python3` is asked: a file not Rust is keyed by its blob id.
+// A file that is not Rust is keyed by its bytes, so an edit of what might be a comment in it moves the key.
 #[test]
 fn a_file_not_rust_is_keyed_by_its_bytes() {
     let dir = repo("py");
@@ -491,9 +488,8 @@ fn a_file_not_rust_is_keyed_by_its_bytes() {
     assert_ne!(before, after);
 }
 
-// Feature 451 T304: two trees of different content gating in turn keep each other's green keys - the stamp held one, so each
-// tree's gate replaced the other's and the other's next `make done` reran hooks-test; a key past the bound is gated again, and a stamp
-// of the form before T304 (one key, no newline) is read as one.
+// Trees of different content that gate in turn keep each other's green keys; a stamp of one key would make each run its next gate again.
+// Content whose key was pushed out gates again, and a stamp of one key with no newline is read as one.
 #[test]
 fn trees_of_different_content_keep_each_others_green_keys() {
     let dir = repo("two-trees");
@@ -592,9 +588,9 @@ fn the_self_test_passes_on_the_real_id_and_fails_on_a_wrong_row() {
     );
 }
 
-// The develop branch layout from files alone (feature 463 T066, FR-008): `<dir>/.git` the common directory, the registry naming
-// `<dir>/.worktrees/coordinator` the coordinator's tree, and each role's tree a worktree whose `.git` FILE names its git directory,
-// whose `commondir` names the common one - no git repository behind it, so only a reader of the files finds the common directory.
+// The develop branch layout from files alone: `<dir>/.git` the common directory, the registry naming `<dir>/.worktrees/coordinator` the
+// coordinator's tree, and each role's tree a worktree whose `.git` FILE names its git directory, whose `commondir` names the common one.
+// No git repository is behind it, so only a reader of the files finds the common directory.
 fn layout_world(dir: &Path) -> PathBuf {
     let common = dir.join(".git");
     for role in ["coordinator", "b1"] {
@@ -616,10 +612,8 @@ fn layout_world(dir: &Path) -> PathBuf {
     std::fs::canonicalize(common).unwrap()
 }
 
-// Feature 463 T066 (FR-008): in the develop branch layout every tree's green stamps are the checkout's common directory's, the
-// coordinator's and a builder's alike, so a key one tree went green at is the other's too (451 T304's sharing) - read from the
-// files, as the resolver reads them, with no git asked; and so in a real checkout's coordinator's tree (476 T51 removed today's
-// shape, the clone's own `.git`).
+// In the develop branch layout every tree's green stamps are in the checkout's common directory, the coordinator's and a builder's
+// alike. They are found from the files, as the resolver reads them, with no git asked; and a real checkout gives the same answer.
 #[test]
 fn in_the_new_layout_every_tree_keeps_its_stamps_in_the_checkout_s_common_directory() {
     let dir = l7r_base::tempdir::TempDir::new("gate-stamp-layout");

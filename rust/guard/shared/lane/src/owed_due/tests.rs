@@ -1,4 +1,4 @@
-// The due rule moved from the escalation guard's `owed.rs` (its own tests still pin it there) and the open items due at a moment.
+// The due rule, and the open items due at a moment.
 
 use serde_json::json;
 
@@ -47,12 +47,12 @@ fn the_open_due_items_by_their_line_numbers() {
         .collect();
     assert_eq!(ids, vec![1, 4]);
     assert!(due_open(&t.path().join("none"), 1800).is_empty());
-    // 477 T385: every open item, due or waiting on an event
+    // every open item, due or waiting on an event
     assert_eq!(super::open_ids(t.path()), vec![1, 4, 5]);
     assert!(super::open_ids(&t.path().join("none")).is_empty());
 }
 
-// 489 T54: the watchdog's reading - an item due by its date, its line alone, or by a condition that holds, its evidence said.
+// The watchdog's reading - an item due by its date, its line alone, or by a condition that holds, its evidence said.
 #[test]
 fn the_held_items_by_date_or_by_a_condition_that_holds() {
     let t = TempDir::new("owed-held-open");

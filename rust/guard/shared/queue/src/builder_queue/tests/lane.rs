@@ -1,5 +1,5 @@
-// 468 T94: a `waits=lane:<batch|repair>` holds its entry while the lane's log reads that batch (a repair's, its own) not landed, and
-// ends on its own when it lands. Found 2026-12-03: 468 T87's real hold was "a clean lane batch after r164", which no word checked.
+// A `waits=lane:<batch|repair>` holds its entry while the lane's log reads that batch (a repair's, its own) not landed, and
+// ends on its own when it lands.
 
 use super::*;
 
@@ -112,8 +112,8 @@ fn a_lane_wait_on_a_repair_holds_until_its_batch_lands() {
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_ranking_s_lane_waits_take_the_stop_s_batches_formed_once() {
-    // 477 T265: each lane wait formed the lane's batches again, beside the pool-idle Stop's reading that formed them already (37M a
-    // time of a 1.76G-instruction Stop, callgrind 2026-12-09)
+    // a ranking's lane waits take the batches the caller's reading has formed: forming them from the whole log again for each wait is a
+    // noticeable share of an asking
     let (_d, clone) = world(
         "lane-once",
         "T3 fix files=a waits=lane:lane-9\nT4 fix files=b waits=lane:r4\n",
@@ -134,7 +134,7 @@ fn a_ranking_s_lane_waits_take_the_stop_s_batches_formed_once() {
     let reads = facts::Reads::over(&clone, &r);
     let b = board_in(&clone, &clone.join("specs/451-x"), &trees, &reads).unwrap();
     assert_eq!(l7r_lane::lane_log::FORMED.get(), 1);
-    // the answers are the ones made before: both held on the batch, carrying
+    // the answers are unchanged by the sharing: both held on the batch, carrying
     assert_eq!(
         b.states[..2],
         [

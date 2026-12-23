@@ -1,4 +1,4 @@
-// The guard on the real git (491 T58), where no repository in memory stands in: the index file's bytes after a read.
+// The guard on the real git, where no repository in memory stands in: the index file's bytes after a read.
 
 use std::path::Path;
 
@@ -20,7 +20,7 @@ fn git(dir: &str, args: &[&str]) {
     assert!(ask(Path::new("/"), "git", &[&set[..], args].concat(), "").ok());
 }
 
-// 451 T446: a commit's reading of what it stages leaves the tree's index as it was where an entry is stale, so a commit of another
+// A commit's reading of what it stages leaves the tree's index as it was where an entry is stale, so a commit of another
 // call's in the same tree does not meet the guard's lock.
 #[test]
 fn what_a_commit_stages_is_read_without_rewriting_the_index() {

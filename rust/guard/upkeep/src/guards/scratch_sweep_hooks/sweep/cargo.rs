@@ -1,34 +1,25 @@
-// The cargo target cache's share of the sweep (feature 449 T102, FR-013; the GM 2026-11-11: "Fix those leaks as well"). Every tree
-// that builds gets its own `~/.cache/l7r-cargo-target/<tree name>/` (`scripts/gates/l7r-gate.sh`), and nothing removed one: a scratch
-// clone's or a worktree's outlived it, and inside a live clone's, cargo keeps one variant of a crate per path and flag set it was ever
-// built with (`deps/`, `incremental/`, `.fingerprint/`, `build/`), a source edit making none but a moved path or a changed flag making a
-// new one each time - 3,407 `l7r_fixture` variants, ~5.6 GB, in one clone's `debug/` (observed 2026-11-11, method: `ls | grep -c` and
-// `du -ch` on that target). 54 GB in 56 directories in all.
+// The cargo target cache's share of the sweep. Every tree that builds gets its own `~/.cache/l7r-cargo-target/<tree name>/`
+// (`scripts/gates/l7r-gate.sh`), which outlives the tree, and inside it cargo keeps one variant of a crate for each path and flag set
+// it was ever built with. Nothing but this sweep removes either.
 //
 // The rule: a build directory named for no live tree - neither the mirror nor any clone under the clones directory - goes once proven
-// dead (below), with no idle wait since 451 T245 (a removed worktree's build directory goes with it); the mirror's and every clone's
-// are never removed whole (past the budget, a live tree's idle profiles go instead, `evict.rs`, and then its crates' old variants,
-// `variants.rs`) (the guard hook runs the mirror's kept binary). Where the clones directory cannot be read, no build directory is
-// removed whole.
+// dead, with no idle wait. The mirror's and every clone's are never removed whole; past the budget a live tree's idle profiles go
+// instead (`evict.rs`), and then its crates' old variants (`variants.rs`). Where the clones directory cannot be read, no build
+// directory is removed whole, unless the main checkout has the develop branch layout, whose registered worktrees name the live trees.
 //
-// PROVEN DEAD (451 T158, the GM's condition, no loss of performance): a build directory goes whole only once no current code path
-// builds into its name and every tree its dep-info names is gone; one whose dep-info cannot be read is kept. "No worktree of that
-// name" was no proof: `rc` (11 GB) was a plain scratch clone's (`/tmp/t94/rc`), and `clone` is a name the hooks suites and a mirror
-// stand-in build into (`BUILT_INTO`; the model trial's `tree` and `main-tree` until 451 T523).
+// Proven dead: no current code path builds into its name and every tree its dep-info names is gone. One whose dep-info cannot be read
+// is kept. That no registered worktree has the name is no proof: it may be a plain clone's outside the clones directory, or a name
+// that the hooks suites build into (`BUILT_INTO`).
 //
-// NO BUILD DIRECTORY (451 T523): what at the cache's root is no build directory goes once idle past the threshold and held by none -
-// a loose file (27 `fixture-*.profraw`, `fixture-profraw-list` and `fixture.profdata`, 5.06 MB with the root's two cargo files, 2026-10-30, 444 T17's
-// Python-era coverage run, which no live code writes, and cargo's `.rustc_info.json` of a run that once built into the root itself;
-// observed 2026-11-27, method: `ls -la` and `du` of the cache root), and a shell of cargo's markers alone (`shell`) - but never the
-// root's own `CACHEDIR.TAG`, which marks the whole cache as one to backup tools. The loose files, and a stray profile at a coverage
-// directory's `target/` top, are `loose`'s since 462 T301 part 4, planned while a build runs too.
+// What at the cache's root is no build directory goes once idle past the threshold and held by none: a loose file (`loose`), and a
+// shell of cargo's markers alone (`shell`). The root's own `CACHEDIR.TAG` stays, since it marks the whole cache as one to backup
+// tools.
 //
-// THE LIVE TREES (451 T158): a tree's build directory is named for its basename, so a worktree made outside the clones directory
-// (`git -C <clone> worktree add /tmp/t33/wt`) builds into `wt`, shared by every tree of that name; a name any registered worktree of
-// the mirror or a clone still has is live, and so is `<clone>-land-tooling`, the tooling landing's guard build
-// (`scripts/land-tooling.sh`). A build directory a live process holds (its cwd, binary or an open file under it, cargo's build lock
-// among them) or whose run record (`rust-checks-run.json`, `l7r-gate rust`'s run lock, 451 T23) names a live member is kept whole,
-// nothing inside it removed.
+// The live trees: a tree's build directory is named for its basename, so a worktree made outside the clones directory builds into a
+// directory shared by every tree of that name. A name any registered worktree of the mirror or a clone still has is live, and so are a
+// clone's landing trees (`LANDING`), whether or not they are on disk. A build directory a live process holds (its cwd, binary or an
+// open file under it, cargo's build lock among them) or whose run record (`rust-checks-run.json`, `l7r-gate rust`'s run lock) names a
+// live member is kept whole, nothing inside it removed.
 
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
@@ -39,19 +30,13 @@ use super::{children, Config};
 
 // The stores where cargo keeps one entry a variant.
 const STORES: [&str; 4] = ["deps", "incremental", ".fingerprint", "build"];
-// The names a current code path builds into whatever tree last used them (451 T158, by every `CARGO_TARGET_DIR` and `${TREE##*/}`
-// user, 2026-11-22): `clone`, the hooks suites' fixture clones that run the real wrapper (`clone/build.log` named
-// `/tmp/l7r-hooks-suite-pair-hooks.sh-*/clone`), a `git clone -q . $T/clone` standing in the mirror (451 T79) and a review
-// snapshot's side. `tree` and `main-tree`, the model trial's checkouts until 451 T523, are no longer: each arm's checkout has a name
-// of its own (`trials/src/measure/model_trial/case.rs`, `arm_checkout`), proven dead by its dep-info once its case is deleted.
-// `land-head` (468 T243), the lane's head start beside a review (the lane crate's `lane_batch/src/run/fixup/head.rs`, `SIDE`): its worktree
-// is made anew and removed at each head start, so its tree is gone between them and the directory read dead and removed, and the
-// next head start's `make` built `l7r-gate` from nothing (the Makefile's goals line, `L7R_GATE_STALE_OK`, builds where no binary
-// is): lane-220's r264, 227 s of tool build after 178 s waiting for its wide slot, 405 of the head start's 476 s (2026-12-05
-// 23:48-23:56Z). Kept, the goals line runs the binary there is, and a build it owes starts warm.
+// The names a current code path builds into whatever tree last used them. `clone` is the hooks suites' fixture clones, which run the
+// real wrapper. `land-head` is the tree in which the landing lane runs `make lint-fix` on a batch's red crates while the batch's
+// review still runs, its head start (`SIDE` in the lane crate's `lane_batch/src/run/fixup/head.rs`). Its worktree is made anew and
+// removed at each head start, so between them its directory would read as dead, and the next head start would build `l7r-gate` from
+// nothing, which takes minutes. Kept, the binary there is run, and a build it owes starts warm.
 pub(crate) const BUILT_INTO: [&str; 2] = ["clone", "land-head"];
-// A clone's landing trees beside it: `make land`'s worktree, the lane's (once the retired `scripts/land-alone.sh`'s, its target "built
-// once and kept"), the tooling landing's worktree (`scripts/land-tooling.sh`, the gate's build) and that landing's guard build.
+// A clone's landing trees beside it: the landing's worktree, the tooling landing's worktree and that landing's guard build.
 const LANDING: [&str; 3] = ["-land", "-tooling", "-land-tooling"];
 // What the cache's sweep removes, each with why.
 pub(super) fn plan(
@@ -69,8 +54,8 @@ pub(super) fn plan(
         if in_use(&target, held, &c.proc) {
             continue;
         }
-        // WHAT AT THE ROOT IS NO BUILD DIRECTORY (451 T523), once idle: a shell of cargo's markers alone; a loose file is `loose`'s,
-        // planned while a build runs too (462 T301 part 4)
+        // what at the root is no build directory: a shell of cargo's markers goes here, once idle; a loose file is `loose`'s, planned
+        // while a build runs too
         if !meta.is_dir() {
             continue;
         }
@@ -80,33 +65,29 @@ pub(super) fn plan(
             }
             continue;
         }
-        // no idle wait (451 T245: a removed worktree's build directory goes with it, at the next sweep, where the day's trials left
-        // 13-14 GB each until removed by hand): proven dead, nothing builds into it again, and a build running in it is `in_use`
+        // no idle wait: proven dead, nothing builds into it again, and a build running in it is `in_use`
         if dead(&target, &name, live.as_deref()) {
             out.push((target, DEAD));
         }
     }
-    // past the budget, an idle profile of a live tree's (451 T245, `evict.rs`), for what the dead ones leave short
+    // past the budget, an idle profile of a live tree's (`evict.rs`), for what the dead ones leave short
     let dead: u64 = out.iter().map(|(p, _)| super::bytes(p)).sum();
     let profiles = super::evict::choose(c, budget.need.saturating_sub(dead), budget.idle, held);
     out.extend(profiles);
     out
 }
 
-// Why a dead build directory goes; `take` lets it go while a build runs elsewhere, asking `still_dead` again (473 T03).
+// Why a dead build directory goes; `take` lets it go while a build runs elsewhere, asking `still_dead` again.
 pub(super) const DEAD: &str =
     "a build directory proven dead (no code path builds into its name, every tree it was built from gone)";
-// Why a removed scratch worktree's build directory goes (451 T245), taken as a `DEAD` one is.
+// Why a removed scratch worktree's build directory goes, taken as a `DEAD` one is.
 pub(super) const WITH_TREE: &str = "the build directory of the scratch worktree removed with it";
 
-// A REMOVED TREE'S CACHE, WHILE A BUILD RUNS ELSEWHERE (473 T03, 462 T301 part 2; the GM 2026-11-26: "we definitely don't want to
-// clean things up if it is going to cost us time later", restated as: evict only what no later run can reuse, a removed tree's cache
-// first). A build directory proven dead is what no later run reuses, yet it went only from the share that waits for no build to run
-// anywhere, which waited on 28 of 30 samples 2 s apart (462 T301 part 4, 2026-11-28): `wt` and `wt64`, a scratchpad worktree's tool
-// and test builds of 2026-12-01 02:56 and 06:27 local, 3.3 GB, still stood at 20:30 that day (observed 2026-12-01, method: `du` of the
-// cache and `make cache-clean DRY=1`, "a build runs"). So it is planned here too, a build elsewhere or not: one INTO it holds a path
-// under it (`in_use`, its `.cargo-lock` open), and `take` asks `still_dead` just before removal, so a tree of its name made since
-// the plan keeps it. A shell of cargo's markers stays in the build-gated plan (a build may start into one; 12 KB).
+// A build directory proven dead, planned while a build runs elsewhere as well as not: no later run can reuse it, and the share of the
+// sweep that waits for no build to run anywhere may wait for days, since one nearly always does. A build into it holds a path under it
+// (`in_use`, its `.cargo-lock` open), and `take` asks `still_dead` just before removal, so a tree of its name made since the plan
+// keeps it. A shell of cargo's markers stays in the plan that waits for builds, since a build may start into one and it holds only a
+// few kilobytes.
 // PROCESS: DISK_SWEPT_BY_AGE.dead_directory
 pub(super) fn gone(c: &Config, held: &[PathBuf]) -> Vec<(PathBuf, &'static str)> {
     let live = trees(c);
@@ -117,7 +98,7 @@ pub(super) fn gone(c: &Config, held: &[PathBuf]) -> Vec<(PathBuf, &'static str)>
         .collect()
 }
 
-// At removal (473 T03): the build directory still proven dead and held by no live process; false where `/proc` could not be read.
+// At removal: the build directory still proven dead and held by no live process; false where `/proc` could not be read.
 // PROCESS: DISK_SWEPT_BY_AGE.dead_directory
 pub(super) fn still_dead(c: &Config, target: &Path, held: Option<&[PathBuf]>) -> bool {
     let name = target.file_name().map(|n| n.to_string_lossy().into_owned());
@@ -129,17 +110,13 @@ pub(super) fn still_dead(c: &Config, target: &Path, held: Option<&[PathBuf]>) ->
     }
 }
 
-// Why a loose file goes (462 T301 part 4): `take` lets it go while a build runs.
+// Why a loose file goes: `take` lets it go while a build runs.
 pub(super) const STRAY: &str =
     "a loose file no build reads or writes (at the cache's root, or a profile at a coverage directory's target top)";
 
-// THE LOOSE FILES (462 T301 part 4), idle since `cutoff` (a held one is left out with every plan's, `items`), planned while a build runs as well as not - nothing builds
-// into either place, and the cache's share, which waits for no build to run, waited on 28 of 30 samples 2 s apart (measured
-// 2026-11-28 00:54Z, three builders in flight, `/proc/*/comm`), so T523's root files of 2026-10-30 stood: every file at the cache's
-// root but `CACHEDIR.TAG` (444 T17's Python-era `fixture-*.profraw`, `fixture-profraw-list`, `fixture.profdata`), and a `*.profraw`
-// at the top of a build directory's `cover-<family>/target/` (5 `rust-<pid>-<id>.profraw` of 2026-11-11, written under `cargo llvm-cov
-// show-env`'s `LLVM_PROFILE_FILE` before 449 T108 gave each crate's tests a `view/` of their own, which `run_one` removes; none since,
-// observed 2026-11-28, method: `find` over the cache for `*.profraw`).
+// The loose files idle since `cutoff` (a held one is left out with every plan's, `items`): every file at the cache's root but
+// `CACHEDIR.TAG`, and a `*.profraw` at the top of a build directory's `cover-<family>/target/`. They are planned while a build runs as
+// well as not, since no build reads or writes such a file and the share that waits for no build to run seldom gets its turn.
 // PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 pub(super) fn loose(c: &Config, cutoff: SystemTime) -> Vec<(PathBuf, &'static str)> {
     let mut found: Vec<PathBuf> = Vec::new();
@@ -177,15 +154,15 @@ pub(super) fn dead(target: &Path, name: &str, live: Option<&[String]>) -> bool {
         && built_from(target).is_some_and(|trees| trees.iter().all(|t| !t.exists()))
 }
 
-// The files cargo writes at a target directory's root before it builds anything; a directory holding nothing else is a SHELL.
+// The files cargo writes at a target directory's root before it builds anything; a directory holding nothing else is a shell.
 const MARKERS: [&str; 2] = [".rustc_info.json", "CACHEDIR.TAG"];
 const LOOSE: &str =
     "no build directory at the cache's root (a loose file, or a shell of cargo's markers alone)";
 
-// A shell (451 T523): a directory of no live tree's name that holds nothing but cargo's markers, so nothing built is lost - `tree/`'s
-// 12 KB after its profile was evicted (2026-11-27 12:45Z). "No subdirectory" is no test: `diagram-research/` has none and holds a
-// kept guard binary. A build starting into a shell is safe whether or not the idle wait applies (past the budget the cutoff is now):
-// the cache's share is planned only while no build runs, `take` asks again before each removal, and a held path is `in_use`.
+// A shell: a directory of no live tree's name that holds nothing but cargo's markers, so nothing built is lost with it. That it has no
+// subdirectory would be no test: a directory with none may hold a kept guard binary. A build starting into a shell is safe whether or
+// not the idle wait applies (past the budget the cutoff is now): the cache's share is planned only while no build runs, `take` asks
+// again before each removal, and a held path is `in_use`.
 // PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 fn shell(target: &Path, name: &str, live: Option<&[String]>) -> bool {
     live.is_some_and(|l| !l.iter().any(|n| n == name))
@@ -197,19 +174,19 @@ fn shell(target: &Path, name: &str, live: Option<&[String]>) -> bool {
         })
 }
 
-// What the cache's budget asks of a plan (451 T245): the bytes to free (0 within the budget), and the time before which a live tree's
-// profile counts idle.
+// What the cache's budget asks of a plan: the bytes to free (0 within the budget), and the time before which a live tree's profile
+// counts idle.
 #[derive(Clone, Copy)]
 pub(crate) struct Budget {
     pub need: u64,
     pub idle: SystemTime,
 }
 
-// The names of the trees whose build directories are never removed whole: the mirror's and every clone's, and in the develop branch
-// layout the landing trees' roles (463 T013); None where the clones directory cannot be read, in today's layout.
+// The names of the trees whose build directories are never removed whole: the mirror's, every clone's, their landing trees' and every
+// registered worktree's. None where the clones directory cannot be read, unless the main checkout has the develop branch layout.
 pub(super) fn trees(c: &Config) -> Option<Vec<String>> {
-    // the develop branch layout (463 T013, FR-008), the layout resolver's word on the main checkout: its registered worktrees and its
-    // landing trees' roles are the live trees, so a clones directory gone (or never made) reads as none, not as unread
+    // in the develop branch layout, which the layout resolver tells from the main checkout, the registered worktrees and the landing
+    // trees' roles are the live trees, so a clones directory that is gone or was never made reads as none, not as unread
     let layout = layout::Layout::of(&c.mirror).filter(|l| l.shape() == layout::Shape::Layout);
     let clones = match std::fs::read_dir(&c.clones) {
         Ok(d) => d.flatten().collect(),
@@ -249,7 +226,7 @@ pub(super) fn trees(c: &Config) -> Option<Vec<String>> {
 
 // The trees a build directory was built from, read from its profiles' top dep-info (`<target>/<profile>/*.d` and one more level,
 // `cover-gate/target`'s, never a store): each source path's part before `/rust/`. None where none reads, so a build directory that
-// cannot be proven dead is kept (451 T158: `rc`, 11 GB, its tree `/tmp/t94/rc` a plain clone no worktree list names).
+// cannot be proven dead is kept.
 // PROCESS: DISK_SWEPT_BY_AGE.dead_directory
 fn built_from(target: &Path) -> Option<Vec<PathBuf>> {
     let mut deps = Vec::new();

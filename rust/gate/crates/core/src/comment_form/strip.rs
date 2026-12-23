@@ -1,5 +1,6 @@
-// A RUST SOURCE WITHOUT ITS COMMENTS (485 T58's lexer, here since 495 T35 for its second reader): `l7r-gate rust comments` and the
-// hand-in's own-build question (`land/hand_in/own_check.rs`) each ask whether a source changed in more than its comments.
+// A RUST SOURCE WITHOUT ITS COMMENTS, for whoever asks whether a source changed in more than its comments: the comments-alone
+// rule ([`super::only`]) and the hand-in's own-build question (`rust/gate/crates/land_hand_in/src/hand_in/own_check.rs`) among
+// them.
 
 // Is `c` a char a Rust identifier holds, so `r#` or `b'` after it is not a literal's opening?
 fn ident(c: char) -> bool {
@@ -109,14 +110,14 @@ mod tests {
     fn the_lexer_takes_out_every_comment_and_keeps_literals() {
         let code = "fn f() { let s = \"// no\"; } // yes\n/* block /* nested */ */ g();";
         assert_eq!(strip(code).unwrap(), "fn f() { let s = \"// no\"; } g();");
-        // doc comments are comments too (the plan review of 2026-12-15)
+        // doc comments are comments too
         assert_eq!(strip("/// doc\n//! inner\n//// plain\nx").unwrap(), "x");
         assert_eq!(strip("/** d */ /*! i */ /*** p */ /**/ x").unwrap(), "x");
         // raw and byte strings, a raw identifier, escapes, chars and lifetimes
         assert_eq!(strip("r#\"a // \"# b").unwrap(), "r#\"a // \"# b");
         assert_eq!(strip("br\"// x\" y").unwrap(), "br\"// x\" y");
         assert_eq!(strip("r#type // c").unwrap(), "r#type");
-        // cut short inside an escape, it never ends (501 T42)
+        // cut short inside an escape, it never ends
         assert_eq!(strip("a '\\"), None);
         assert_eq!(strip("bar\"s\"").unwrap(), "bar\"s\"");
         assert_eq!(strip("\"a\\\"// b\" c").unwrap(), "\"a\\\"// b\" c");

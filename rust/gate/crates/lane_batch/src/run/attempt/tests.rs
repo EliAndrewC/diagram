@@ -1,4 +1,4 @@
-// A red attempt's first-pass refusal read on reds held in memory (491 T06, plan D4): no git, no `make`.
+// A red attempt's first-pass refusal, read on reds held in memory: no git, no `make`.
 
 use l7r_base::tempdir::TempDir;
 
@@ -22,7 +22,7 @@ fn read(tag: &str, own: Vec<String>) -> Attempt {
     read_refusal(&lane(t.path()), of, (2, false), &text, refused, out).unwrap()
 }
 
-// 461 T168: a row over the fix-up's own delta is its red, which drops it, though a change holds the file too; a row naming only a
+// A row over the fix-up's own delta is its red, which drops it, though a change holds the file too; a row that names only a
 // change's file is that change's refusal.
 #[test]
 fn a_row_the_fix_up_s_delta_holds_is_its_red_and_any_other_its_change_s_refusal() {
@@ -33,7 +33,7 @@ fn a_row_the_fix_up_s_delta_holds_is_its_red_and_any_other_its_change_s_refusal(
     assert!(matches!(routed, Attempt::Refused(_, named) if named.len() == 1 && named[0].0 == 1));
 }
 
-// 468 T18: the fix-up owed while its gate ran answers the attempt, so a refusal that names a change is read as its red and waits.
+// A fix-up owed while its gate ran answers the attempt, so a refusal that names a change is read as a red and waits.
 #[test]
 fn a_refusal_of_an_attempt_whose_fix_up_is_owed_early_is_its_red() {
     let t = TempDir::new("lane-attempt-early");
@@ -67,7 +67,7 @@ fn an_attempt_s_end_is_read_pushed_first_then_killed_then_its_push_then_a_refuse
     assert_eq!(came(2, false, "red"), Came::Red);
 }
 
-// 499 T36: a red attempt's `run` line names its candidate's content; a green one's does not.
+// A red attempt's `run` line names its candidate's content; a green one's does not.
 #[test]
 fn a_red_run_line_names_its_content() {
     let b = bare("lane-attempt-content");
@@ -178,9 +178,9 @@ fn a_make_killed_or_refused_by_the_floor_stops_the_runner_and_ejects_nothing() {
     }
 }
 
-// 499 T88: at `run-dispatch` `runner` the runner parks the batch a stop leaves and lives on (499 T39), so the stop's `owed` line
-// and its error say the batch parked and builders still dispatched - never that the runner stopped; at the session's dispatch, as
-// ever. Would catch: a stop line telling the session to start a runner that lives, as lane-628's did on 2026-12-20.
+// Where the runner dispatches the builders (`run-dispatch` `runner`) it parks the batch that a stop leaves and lives on. The stop's
+// `owed` line and its error then say that the batch is parked and builders are still dispatched, never that the runner stopped,
+// which would have the session start a runner that is alive. At the session's dispatch they say that it stopped.
 #[test]
 fn a_stop_at_the_runner_s_dispatch_says_the_batch_parked_and_the_runner_on() {
     for (knob, says, never) in [
@@ -212,7 +212,7 @@ fn a_hold_leaves_the_changes_it_names_waiting_with_the_commands_that_end_it() {
     assert!(
         matches!(came, Attempt::Held { waiting, commands, .. } if waiting == [0] && commands == ["make land F=461 T=\"T01 T09\""])
     );
-    // 462 T636: a closing tick owing only the report is a filing's wait
+    // a closing tick that owes only the report waits on a filing
     let filing = "T01: tick: refused - this tick would close the feature, and:\n      461-x has no report.md - `make feature-report F=461 WRITE=1` writes it (FR-009)";
     let came = ended(&b, 2, false, &row(filing), None).unwrap();
     assert!(
@@ -221,7 +221,7 @@ fn a_hold_leaves_the_changes_it_names_waiting_with_the_commands_that_end_it() {
     assert_eq!(b.events(), ["run", "run"]);
 }
 
-// 461 T109: a refusal's rows name changes by task, each routed with its rows whole; one row naming none stops the batch whole.
+// A refusal's rows name changes by task, each routed with its rows whole; one row that names none stops the batch whole.
 #[test]
 fn rows_naming_tasks_are_routed_and_a_row_naming_no_change_stops_the_runner_with_nothing_ejected() {
     let b = bare("lane-attempt-rows");
@@ -249,7 +249,8 @@ fn rows_naming_tasks_are_routed_and_a_row_naming_no_change_stops_the_runner_with
 const LEDGER: &str = "land: refused before the push - nothing pushed: review passes with no ledger row - make ledger-owed WRITE=\"<where>\"";
 const WRITER: &str = "land: refused before the push - nothing pushed: uncommitted changes in the clone, not this landing's: dev/x.md";
 
-// 461 T117: the ledger row's refusal runs again once a batch, whichever runner ran it; a waited gate's or a freed floor's `again` is none.
+// The ledger row's refusal runs again once a batch, whichever runner ran it. An `again` line of a waited-out gate or of a freed
+// floor does not count.
 #[test]
 fn a_ledger_refusal_after_a_green_gate_runs_again_once_then_stops_the_runner() {
     let b = bare("lane-attempt-ledger");
@@ -323,7 +324,8 @@ fn a_refusal_after_green_gates_the_lane_cannot_answer_stops_the_runner_never_eje
     }
 }
 
-// What `make land` is given: its set's features and tasks, the subjects and the batch, and the environment of the module's doc.
+// What `make land` is given: its set's features and tasks, the subjects and the batch, and the environment that `run.rs`'s opening
+// comment tells.
 #[test]
 fn the_landing_s_command_names_its_set_and_the_batch_and_drops_the_caller_s_variables() {
     let b = bare("lane-attempt-command");
@@ -387,7 +389,7 @@ fn an_attempt_s_file_is_its_own_and_one_that_cannot_be_written_is_an_error_namin
     assert!(err.contains("attempts/lane-1-1.log"), "{err}");
 }
 
-// 477 T751: the safe point stands before a gate's file is made.
+// The point where a wind-down parks the batch stands before a gate's file is made.
 #[test]
 fn a_wind_down_parks_the_open_batch_before_its_gate_and_a_plain_hold_parks_nothing() {
     use l7r_lane::lane_hold::{self, Hold};
@@ -427,11 +429,11 @@ fn a_wind_down_parks_the_open_batch_before_its_gate_and_a_plain_hold_parks_nothi
     assert!(attempt_file(&l, "lane-1", 1).is_ok());
 }
 
-// WHERE THE GATE'S OWN WRITER FILES A CHECK'S LINE IN THE LANE'S TREE (461 T15's closing half; 491 T15, from `run::tests`' real-git
-// world): a `Phase` line written through `append_row_with` with no task and no feature of its own, under the runner's
-// `SPECIFY_FEATURE` and with a stale `feature.json` naming another feature, lands in the log the attribution reads - the registry's
-// lane tree is no pool tree, so no holder files it. The tree is a linked worktree as git lays one out (its `.git` file and the
-// common directory's `worktrees/land`), which is all the writer and the reader read of it.
+// Where the gate's own writer files a check's line in the lane's tree. A `Phase` line written through `append_row_with` with no
+// task and no feature of its own, under the runner's `SPECIFY_FEATURE` and with a stale `feature.json` that names another feature,
+// lands in the log the attribution reads: the lane's tree is no pool tree, so no holder files it. The tree is a linked worktree as
+// git lays one out (its `.git` file and the common directory's `worktrees/land`), which is all of it that the writer and the reader
+// read.
 #[test]
 fn a_check_s_phase_line_in_the_lane_s_tree_is_filed_where_the_attribution_reads_it() {
     use l7r_base::layout::log_path_in;

@@ -1,4 +1,5 @@
-// What the push refuses in the canonical list against main's (feature 313 plan D11), each naming its entry and the fix, and the self-test the push runs on it.
+// What the push refuses in the canonical list against main's, each refusal saying what is wrong and what to do or why it is not done,
+// and the self-test the push runs on it.
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
@@ -12,7 +13,7 @@ fn number(id: &str) -> u64 {
     id.parse().unwrap_or(0)
 }
 
-// What the push refuses (plan D11).
+// What the push refuses in `new_text`; without an `old_text`, main's list, only what the new one shows by itself.
 pub(super) fn problems(old_text: Option<&str>, new_text: &str) -> Vec<String> {
     let new_blocks = parse(new_text);
     let new: Vec<&Entry> = entries(&new_blocks).collect();

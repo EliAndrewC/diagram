@@ -4441,7 +4441,7 @@
   ]
  },
  "fu": {
-  "def": "In the Rites of Zhou, a square of land a hundred paces on a side, the module by which the classical capital's court and market are each sized.",
+  "def": "In the Rites of Zhou, a square of land a hundred paces on a side, the module by which the classical capital's court and market are each sized. After a place name, as in Suzhou fu, it is another word: a prefecture, the administrative tier above the county.",
   "variants": [
    "fu"
   ]
@@ -4850,7 +4850,7 @@
   ]
  },
  "parish": {
-  "def": "The households registered with one Buddhist temple, which buries their dead, conducts their memorials and is supported by their offerings; every household belonged to one.",
+  "def": "The households registered with one Buddhist temple, which buries their dead, conducts their memorials and is supported by their offerings; every household belonged to one. In England, the district served by one church and its priest.",
   "variants": [
    "parish",
    "parishioners",
@@ -5155,7 +5155,7 @@
   ]
  },
  "prefectural city": {
-  "def": "The seat of a prefecture, the administrative tier above the county; its walled city ordinarily had more gates than a county seat's - eight against four.",
+  "def": "The seat of a prefecture, the administrative tier above the county; its walled city ordinarily had more gates than a county seat's - eight against four. That is the Chinese prefecture; in Japan since 1871 a prefecture is the unit of government that replaced the old domains.",
   "variants": [
    "prefectural city",
    "prefectural cities",
@@ -5453,7 +5453,7 @@
   ]
  },
  "fang": {
-  "def": "A ward of a Chinese city: one of the neighborhood units a town was divided into, each holding several posts of the night watch.",
+  "def": "A ward of a Chinese city: one of the neighborhood units a town was divided into, each holding several posts of the night watch. In building accounts the same word is a measure of bulk for stone, brick or earth, and its size was not always the same: in the price list of Qing Beijing a fang of rubble was a heap 10 chi square and 2.5 chi high, and on the Yellow River in the 1830s a fang of brick was a thousand bricks.",
   "variants": [
    "fang"
   ]
@@ -7452,7 +7452,8 @@
   "def": "A square frame of timber joined with mortise and tenon, not woven, set in a river and fixed in place by stones thrown in from above; Edo-period weirs and groynes were built of them.",
   "variants": [
    "waku"
-  ]
+  ],
+  "cased": true
  },
  "mortise and tenon": {
   "def": "A timber joint in which a tongue (the tenon) cut on the end of one piece fits into a hole (the mortise) cut in another, so the pieces lock together without being woven or tied.",
@@ -8909,7 +8910,7 @@
   ]
  },
  "curb": {
-  "def": "The low wall of stone or wood built round the mouth of a well, which keeps anyone or anything from falling in; seen from above, the ring that marks where the well is.",
+  "def": "The low wall of stone or wood built round the mouth of a well, which keeps anyone or anything from falling in; seen from above, the ring that marks where the well is. The word also names the row of stones set along the edge of a pavement, a terrace or a bridge's deck.",
   "variants": [
    "curb",
    "curbs",
@@ -14152,7 +14153,8 @@
   "def": "Japanese for the chrysanthemum. It came to Japan from China as a medicine and an ornament, became the emblem of the imperial house, and was bred into many distinct lines in the Edo period.",
   "variants": [
    "kiku"
-  ]
+  ],
+  "cased": true
  },
  "chengmen": {
   "def": "A Chinese city gate: the passage through the city wall, with the gate tower built over it and, before it, the drawbridge across the moat.",
@@ -23421,6 +23423,182 @@
    "Lueyang"
   ]
  },
+ "sweetfish": {
+  "def": "A small, slender river fish of Japan, called ayu in Japanese, prized for its delicate taste and caught in summer and autumn, often at weirs.",
+  "variants": [
+   "sweetfish",
+   "ayu"
+  ]
+ },
+ "Taiping prefecture": {
+  "def": "A prefecture on the lower Yangzi, a little upstream of Nanjing. It has nothing to do with the Taiping Rebellion of the 1850s.",
+  "variants": [
+   "Taiping prefecture"
+  ]
+ },
+ "seine": {
+  "def": "A long net that hangs upright in the water, set around a body of fish and drawn in by its two ends, or drawn along to gather or drive them. A beach seine is hauled to the shore; in Taiwan a large one took forty or fifty hands.",
+  "variants": [
+   "seine",
+   "seines",
+   "seine net",
+   "seine nets",
+   "beach seine",
+   "beach seines"
+  ]
+ },
+ "bag net": {
+  "def": "A net shaped like a bag, held open in the water so that the current carries fish into it.",
+  "variants": [
+   "bag net",
+   "bag nets"
+  ]
+ },
+ "sub-prefecture": {
+  "def": "A district of Ming and Qing China (zhou) that ranked between a prefecture and a county, or beside the county.",
+  "variants": [
+   "sub-prefecture",
+   "sub-prefectures"
+  ]
+ },
+ "string of paper money": {
+  "def": "A sum in the Ming state's paper notes, counted in strings as copper cash was: a thousand cash on its face. What the paper would really buy fell far below that and changed from era to era.",
+  "variants": [
+   "string of paper money",
+   "strings of paper money"
+  ]
+ },
+ "80-mon silver": {
+  "def": "A way of stating dues in Choshu: a sum named in monme of silver but counted in copper coin, probably at a set 80 mon to the monme.",
+  "variants": [
+   "80-mon silver",
+   "80-mon coin"
+  ]
+ },
+ "regent's house": {
+  "def": "The noble house at Kyoto whose head held the office of regent to the emperor. Some of its lands and dues passed with the office from one holder to the next.",
+  "variants": [
+   "regent's house"
+  ]
+ },
+ "sea koku": {
+  "def": "Koku in which a fishing shore, rather than a field, was assessed for the yearly tax. At Esaki in Choshu 53.59 of them were paid as about 536 monme of silver, or 10 monme each.",
+  "variants": [
+   "sea koku"
+  ]
+ },
+ "hinoto-i": {
+  "def": "A day's name in the sixty-day cycle, which pairs one of ten \"stems\" with one of the twelve zodiac animals. Diaries wrote it beside the day of the month.",
+  "variants": [
+   "hinoto-i"
+  ]
+ },
+ "Hiyoshi": {
+  "def": "The great shrine at the foot of Mount Hiei, on the shore of Lake Biwa. Traders who served it as purveyors claimed freedom from taxes and tolls.",
+  "variants": [
+   "Hiyoshi"
+  ]
+ },
+ "Awazu": {
+  "def": "A shore at the southern end of Lake Biwa, near Kyoto, whose fish sellers had a guild and claimed to be free of dues as suppliers of the palace.",
+  "variants": [
+   "Awazu",
+   "Awazu's"
+  ]
+ },
+ "salt yard": {
+  "def": "In China, a government-run salt-making district on the coast, with its own officers. It also judged how much salt a fishing boat needed by the number of fish it brought in.",
+  "variants": [
+   "salt yard",
+   "salt yards"
+  ]
+ },
+ "vicar": {
+  "def": "The priest in charge of an English church and the district it served, supported partly by tithes, fees and gifts owed by custom.",
+  "variants": [
+   "vicar",
+   "vicars",
+   "vicar's"
+  ]
+ },
+ "church terrier": {
+  "def": "A written list of what an English church owned and was owed: its lands, goods, fees and customary payments.",
+  "variants": [
+   "church terrier",
+   "church terriers"
+  ]
+ },
+ "fish weir": {
+  "def": "A barrier that traps fish: a fence of stakes, brushwood or bamboo across a river, or a low stone wall in shallow sea that leaves the fish behind it when the tide falls. It is not a dam to hold back water.",
+  "variants": [
+   "fish weir",
+   "fish weirs",
+   "stone fish weir",
+   "stone fish weirs",
+   "stone weir",
+   "stone weirs"
+  ]
+ },
+ "mouth silver": {
+  "def": "A lord's share of the price of goods sold or passed through an office, taken in silver. In Awa domain it was a fifth of the price of fish, taken at the fish-share office.",
+  "variants": [
+   "mouth silver"
+  ]
+ },
+ "xian": {
+  "def": "A Chinese county, the administrative tier below the prefecture; it follows the county's name, as in Kunshan xian.",
+  "variants": [
+   "xian"
+  ]
+ },
+ "tuff": {
+  "def": "A rock formed of hardened volcanic ash. The Tatsuyama stone sold by Osaka's stone shops was one.",
+  "variants": [
+   "tuff",
+   "tuffs",
+   "rhyolitic tuff"
+  ]
+ },
+ "squared zhang": {
+  "def": "A measure of bulk for cut stone in Ming and Qing price lists: a block 10 chi long, 1 chi wide and 1 chi thick, or the same bulk in another shape. By this project's reckoning it weighed about 880 kg (~1,950 lb).",
+  "variants": [
+   "squared zhang"
+  ]
+ },
+ "iron cramp": {
+  "def": "A short iron bar let into holes cut in two neighboring stones of a wall, to lock them together.",
+  "variants": [
+   "iron cramp",
+   "iron cramps"
+  ]
+ },
+ "facing stone": {
+  "def": "The cut stone that forms the outer face of a wall, dam or sluice, with rubble or earth behind it.",
+  "variants": [
+   "facing stone",
+   "facing stones"
+  ]
+ },
+ "bluish-white stone": {
+  "def": "A good building stone used for the public works of Ming and Qing Beijing, quarried at Dashiwo and Panshan. In 1723 a small block of it was rated at a little under half the price of white marble.",
+  "variants": [
+   "bluish-white stone"
+  ]
+ },
+ "pier's nose": {
+  "def": "The pointed end of a bridge's pier, which faces the current and parts it.",
+  "variants": [
+   "pier's nose",
+   "piers' noses"
+  ]
+ },
+ "stair string": {
+  "def": "The sloping piece, here a stone slab, that runs up the side of a flight of steps and closes the steps' ends.",
+  "variants": [
+   "stair string",
+   "stair strings"
+  ]
+ },
  "sleeper": {
   "def": "One of the heavy horizontal timbers laid under a floor or veranda to carry the joists, or the boards directly.",
   "variants": [
@@ -23433,14 +23611,6 @@
   "variants": [
    "joist",
    "joists"
-  ]
- },
- "seine net": {
-  "def": "A long net that hangs upright in the water and is drawn through it to gather fish or drive them along.",
-  "variants": [
-   "seine net",
-   "seine nets",
-   "seine"
   ]
  },
  "zeli": {
@@ -24180,6 +24350,830 @@
   "variants": [
    "tie beam",
    "tie beams"
+  ]
+ },
+ "interpolation": {
+  "def": "Filling a gap in a series of figures by estimating the missing years from the known ones on either side. It smooths the ups and downs from year to year but keeps the general level.",
+  "variants": [
+   "interpolation",
+   "interpolated",
+   "interpolate"
+  ]
+ },
+ "Greenwich Hospital": {
+  "def": "A large royal institution at Greenwich, on the Thames below London, that housed old and disabled seamen of the navy. It employed building workers for its upkeep, and historians use its accounts as a long record of London building wages.",
+  "variants": [
+   "Greenwich Hospital"
+  ]
+ },
+ "Lady Day": {
+  "def": "25 March, the Feast of the Annunciation, one of the four days that divided the English business year. The London building trades' summer rates of pay ran from it to Lord Mayor's Day.",
+  "variants": [
+   "Lady Day"
+  ]
+ },
+ "Lord Mayor's Day": {
+  "def": "9 November, the day the new Lord Mayor of London took office. The London building trades' winter rates of pay ran from it to Lady Day.",
+  "variants": [
+   "Lord Mayor's Day"
+  ]
+ },
+ "nominal wage": {
+  "def": "A wage as the sum of money paid, with no allowance for what that money would buy. A real wage is the same wage measured against prices.",
+  "variants": [
+   "nominal wage",
+   "nominal wages",
+   "nominal weekly wages"
+  ]
+ },
+ "sorghum": {
+  "def": "A cereal grain. It was the cheapest staple in Beijing, and historians pricing a poor person's year of food set it against the oats of northern Europe.",
+  "variants": [
+   "sorghum"
+  ]
+ },
+ "gold standard": {
+  "def": "A money system in which a country's currency is worth a fixed weight of gold and can be exchanged for it. Many countries took it up in the 1870s.",
+  "variants": [
+   "gold standard"
+  ]
+ },
+ "implied deflator": {
+  "def": "A price index worked out backward: what households spent in a year at that year's prices, divided by what the same goods would have cost at the prices of one fixed year.",
+  "variants": [
+   "implied deflator",
+   "implied deflators"
+  ]
+ },
+ "victualling": {
+  "def": "Supplying with food and drink. The British navy's victualling service bought provisions for its ships, and its accounts are a record of old prices.",
+  "variants": [
+   "victualling"
+  ]
+ },
+ "base year": {
+  "def": "The year a price index is measured from. Its prices are set at a round figure, usually 100, and every other year is given in proportion to it.",
+  "variants": [
+   "base year",
+   "base years",
+   "1951 base",
+   "prewar-base"
+  ]
+ },
+ "Peiping": {
+  "def": "The name Beijing bore from 1928 to 1949, while the capital was at Nanjing.",
+  "variants": [
+   "Peiping"
+  ]
+ },
+ "ricksha": {
+  "def": "A light two-wheeled passenger carriage pulled by a person on foot.",
+  "variants": [
+   "ricksha",
+   "rickshas",
+   "rickshaw",
+   "rickshaws"
+  ]
+ },
+ "troy pound": {
+  "def": "The pound used in England for weighing gold and silver: twelve troy ounces, about 373 grams, lighter than the ordinary pound of about 454 grams.",
+  "variants": [
+   "troy pound",
+   "troy pounds",
+   "pound troy"
+  ]
+ },
+ "pennyweight": {
+  "def": "A small weight for gold and silver, one twentieth of a troy ounce: 24 grains, or about 1.56 grams.",
+  "variants": [
+   "pennyweight",
+   "pennyweights"
+  ]
+ },
+ "half-crown": {
+  "def": "A British silver coin worth two shillings and sixpence, an eighth of a pound.",
+  "variants": [
+   "half-crown",
+   "half-crowns"
+  ]
+ },
+ "Chancellor of the Exchequer": {
+  "def": "The British minister in charge of the government's money and taxes.",
+  "variants": [
+   "Chancellor of the Exchequer"
+  ]
+ },
+ "legal tender": {
+  "def": "Money that the law requires a creditor to accept in payment of a debt.",
+  "variants": [
+   "legal tender"
+  ]
+ },
+ "by tale": {
+  "def": "By counting the coins at their face value, rather than by weighing them.",
+  "variants": [
+   "by tale"
+  ]
+ },
+ "poor laws": {
+  "def": "The English laws under which each parish taxed its property holders to support its poor.",
+  "variants": [
+   "poor laws",
+   "poor law"
+  ]
+ },
+ "garret": {
+  "def": "A room directly under the roof of a house, often small and among the cheapest to rent.",
+  "variants": [
+   "garret",
+   "garrets",
+   "garret-room"
+  ]
+ },
+ "Sunzi": {
+  "def": "The ancient Chinese master of war under whose name the Art of War is handed down; later writers quote its sayings on the cost of feeding an army far from home.",
+  "variants": [
+   "Sunzi",
+   "Sunzi's",
+   "Sun Tzu"
+  ]
+ },
+ "Tribute of Yu": {
+  "def": "A chapter of the Book of Documents, an ancient Chinese classic, that sets out what each part of the land owed the ruler; near the capital the dues were grain, lighter in form the farther it had to come.",
+  "variants": [
+   "Tribute of Yu"
+  ]
+ },
+ "red dates": {
+  "def": "The fruit of the jujube tree, small, red and sweet, dried for keeping and shipped from north China; not the fruit of the date palm.",
+  "variants": [
+   "red dates",
+   "red date"
+  ]
+ },
+ "Koshu": {
+  "def": "Another name for Kai, the old province of central Japan that is now Yamanashi Prefecture.",
+  "variants": [
+   "Koshu"
+  ]
+ },
+ "isaza": {
+  "def": "A small fish of Lake Biwa, a kind of goby, sold to Kyoto's fish wholesalers.",
+  "variants": [
+   "isaza"
+  ]
+ },
+ "hio": {
+  "def": "The young of the ayu, a small freshwater fish, caught in Lake Biwa and sold to Kyoto's fish wholesalers.",
+  "variants": [
+   "hio"
+  ]
+ },
+ "ayu": {
+  "def": "The sweetfish, a small freshwater fish of Japan's rivers and of Lake Biwa, often eaten and given as a gift by Kyoto's nobles in the 1400s.",
+  "variants": [
+   "ayu"
+  ]
+ },
+ "saury": {
+  "def": "A slim sea fish, cheap when salted; poor farmers in the mountains of Shinano ate it at New Year in place of yellowtail.",
+  "variants": [
+   "saury"
+  ]
+ },
+ "Saba Kaido": {
+  "def": "The \"mackerel road\", the way over the mountains from Wakasa on the Sea of Japan to Kyoto, about 72 km, by which porters carried fish and other goods.",
+  "variants": [
+   "Saba Kaido"
+  ]
+ },
+ "ducat": {
+  "def": "A European trade coin, originally of gold; European traders and missionaries in Asia in the sixteenth and seventeenth centuries often reckoned prices in it.",
+  "variants": [
+   "ducat",
+   "ducats",
+   "ducat's"
+  ]
+ },
+ "Aquila": {
+  "def": "The Jesuit Cristoforo Borri's name, about 1620, for the common grade of aloeswood in Cochinchina, which anyone might sell; the finest grade, calamba, was reserved to the king.",
+  "variants": [
+   "Aquila"
+  ]
+ },
+ "jiachen": {
+  "def": "The 41st year of the sixty-year cycle by which Chinese years were named. Kangxi 3, 1664, was a jiachen year.",
+  "variants": [
+   "jiachen"
+  ]
+ },
+ "hour of yin": {
+  "def": "One of the twelve two-hour divisions of the Chinese day, about 3 to 5 a.m.",
+  "variants": [
+   "hour of yin",
+   "yin hour"
+  ]
+ },
+ "Nurhaci": {
+  "def": "The leader (1559-1626) who united the peoples later called the Manchus and went to war with the Ming in Liaodong; his heirs founded the Qing dynasty.",
+  "variants": [
+   "Nurhaci"
+  ]
+ },
+ "scheffel": {
+  "def": "An old German dry measure for grain, whose size differed from place to place. The Berlin scheffel held about 55 liters.",
+  "variants": [
+   "scheffel",
+   "scheffels"
+  ]
+ },
+ "taler": {
+  "def": "A large silver coin and unit of account of the German states, in use into the 1800s.",
+  "variants": [
+   "taler",
+   "talers",
+   "thaler",
+   "thalers"
+  ]
+ },
+ "schilling": {
+  "def": "A small coin of north Germany, not the British shilling. In von Thünen's Mecklenburg forty-eight schillings made a taler.",
+  "variants": [
+   "schilling",
+   "schillings"
+  ]
+ },
+ "denarius": {
+  "def": "A Roman coin, once of silver. By the emperor Diocletian's edict on prices of the early 300s it was a unit for stating prices, and had lost most of its old worth.",
+  "variants": [
+   "denarius",
+   "denarii"
+  ]
+ },
+ "modius": {
+  "def": "A Roman dry measure for grain, about 9 liters in its ordinary size. The castrensis modius, or camp modius, in which Diocletian's edict prices wheat, was a larger one.",
+  "variants": [
+   "modius",
+   "modii",
+   "castrensis modius"
+  ]
+ },
+ "dirham": {
+  "def": "A coin and unit of account of the medieval Islamic lands, at first of silver. The wheat prices of Cairo in 1416 are given in it.",
+  "variants": [
+   "dirham",
+   "dirhams"
+  ]
+ },
+ "Mamluk": {
+  "def": "Of the line of sultans, drawn from soldiers who had been bought as slaves, that ruled Egypt and Syria from 1250 to 1517.",
+  "variants": [
+   "Mamluk",
+   "Mamluks"
+  ]
+ },
+ "hectoliter": {
+  "def": "A measure of volume, 100 liters.",
+  "variants": [
+   "hectoliter",
+   "hectoliters",
+   "hl"
+  ]
+ },
+ "quarter of wheat": {
+  "def": "An English dry measure of eight bushels, about 290 liters. It is not a fourth part of a load.",
+  "variants": [
+   "quarter of wheat",
+   "quarters of wheat",
+   "quarter of grain",
+   "quarters of grain"
+  ]
+ },
+ "German mile": {
+  "def": "An old mile of the German lands, about 7.5 km (~4.7 miles), much longer than the English mile. The miles in von Thünen's book are of this kind.",
+  "variants": [
+   "German mile",
+   "German miles"
+  ]
+ },
+ "bingzi": {
+  "def": "The name of one year in the sixty-year cycle by which Chinese years were counted. In the Shaoxing era of the Song dynasty it is 1156.",
+  "variants": [
+   "bingzi"
+  ]
+ },
+ "Letian": {
+  "def": "Another name of the Tang poet Bai Juyi, by which he speaks of himself in his own writings.",
+  "variants": [
+   "Letian"
+  ]
+ },
+ "Xiaoling": {
+  "def": "The tomb of the founder of the Ming dynasty, outside Nanjing, where the court had offerings made.",
+  "variants": [
+   "Xiaoling"
+  ]
+ },
+ "shad": {
+  "def": "A fish of the herring family that comes up rivers from the sea to spawn. In China it was netted in the Yangzi in early summer, spoiled fast, and was sent on ice to the emperor at Beijing as tribute.",
+  "variants": [
+   "shad"
+  ]
+ },
+ "Jinling": {
+  "def": "An old name for Nanjing.",
+  "variants": [
+   "Jinling"
+  ]
+ },
+ "mandarin fish": {
+  "def": "A freshwater fish of China's rivers. Salted and carried up from the Yangzi in wooden tubs, it is said to be the origin of Huizhou's \"stinking\" fish.",
+  "variants": [
+   "mandarin fish"
+  ]
+ },
+ "footing stone": {
+  "def": "A flat stone laid at the foot of a wall, a post or a doorway to carry what stands on it. Those priced for the doors of Beijing's granaries in 1615 were 11 chi long.",
+  "variants": [
+   "footing stone",
+   "footing stones"
+  ]
+ },
+ "kan stone": {
+  "def": "In a Chinese bridge contract of 1879, a stone for a bank or an edge, priced together with the slabs of the bridge's deck.",
+  "variants": [
+   "kan stone",
+   "kan stones"
+  ]
+ },
+ "extrapolation": {
+  "def": "Carrying a series of figures past its first or last known year by estimate, on the pattern of the years that are known. Interpolation, by contrast, fills a gap between two known years.",
+  "variants": [
+   "extrapolation",
+   "extrapolated",
+   "extrapolate"
+  ]
+ },
+ "konnyaku brick": {
+  "def": "The name given to the red brick fired at Nagasaki from 1858 for the shogunate's ironworks, called Japan's first building brick. It is a fired clay brick, not the konjac flour of the same name.",
+  "variants": [
+   "konnyaku brick",
+   "konnyaku bricks"
+  ]
+ },
+ "Obaku": {
+  "def": "A school of Zen Buddhism brought to Japan from Ming China in the 17th century. Its early temples, such as Manpukuji at Uji, were built in the Chinese manner.",
+  "variants": [
+   "Obaku",
+   "Ōbaku",
+   "Obaku school"
+  ]
+ },
+ "round tile": {
+  "def": "A roof tile shaped like a half pipe, laid as a cover over the joint between two rows of flat tiles.",
+  "variants": [
+   "round tile",
+   "round tiles"
+  ]
+ },
+ "eaves tile": {
+  "def": "A roof tile made for the lowest row, along the edge of the roof. It was priced apart from the ordinary tile and cost more.",
+  "variants": [
+   "eaves tile",
+   "eaves tiles",
+   "long eaves tile",
+   "long eaves tiles"
+  ]
+ },
+ "cut pantile": {
+  "def": "A pantile with its corners cut away so that it fits closely against the next tile.",
+  "variants": [
+   "cut pantile",
+   "cut pantiles"
+  ]
+ },
+ "firebrick": {
+  "def": "Brick made of a clay or stone that withstands great heat, used to line furnaces. Ordinary brick clay could melt and mix with the iron.",
+  "variants": [
+   "firebrick",
+   "firebricks"
+  ]
+ },
+ "shakujime": {
+  "def": "A Japanese measure of timber: a log or squared piece 1 shaku (about 30 cm) square and 2 ken (about 4 m) long. A post of that length and 5 sun square is a quarter of one.",
+  "variants": [
+   "shakujime"
+  ]
+ },
+ "scantling": {
+  "def": "A squared stick of timber of small section, thinner than a post; a pine one on an Edo dealer's price list of 1864 was 2.5 sun (about 7.5 cm) square and 2 ken (about 4 m) long.",
+  "variants": [
+   "scantling",
+   "scantlings"
+  ]
+ },
+ "batten": {
+  "def": "A long, narrow, thin strip of sawn timber. The Edo timber dealers' price lists of 1864 sell cedar ones, called onuki, at 40 to 55 for a ryo.",
+  "variants": [
+   "batten",
+   "battens",
+   "onuki"
+  ]
+ },
+ "double-hour": {
+  "def": "The old Chinese hour, a twelfth of a day and a night, or two hours by a modern clock. Twenty-two of them are 44 hours.",
+  "variants": [
+   "double-hour",
+   "double-hours"
+  ]
+ },
+ "golden terrace": {
+  "def": "A poet's name for Beijing, from a terrace that a king of the ancient state of Yan is said to have built there to draw able men to the court.",
+  "variants": [
+   "golden terrace"
+  ]
+ },
+ "iron jar": {
+  "def": "A poet's name for Zhenjiang, a city on the Yangzi below Nanjing, whose old inner wall was called the Iron Jar. The emperor's shad set out from there by land for Beijing.",
+  "variants": [
+   "iron jar"
+  ]
+ },
+ "thirty-koku boat": {
+  "def": "A river boat that ran between Osaka and Fushimi, just below Kyoto, named for the load it could carry, 30 koku of rice. The trip up to Fushimi is said to have taken a day.",
+  "variants": [
+   "thirty-koku boat",
+   "thirty-koku boats"
+  ]
+ },
+ "fine metal": {
+  "def": "The pure silver or gold in a coin, not counting the cheaper metal mixed with it. An English shilling of the 1820s weighed 5.66 grams and held 5.23 grams of fine silver.",
+  "variants": [
+   "fine metal",
+   "fine silver",
+   "fine gold"
+  ]
+ },
+ "specie": {
+  "def": "Money in metal, as against paper. A bank makes specie payments when it gives gold in exchange for its notes; the Bank of England stopped doing so in 1797.",
+  "variants": [
+   "specie",
+   "specie payment",
+   "specie payments"
+  ]
+ },
+ "pent eaves": {
+  "def": "A narrow lean-to roof of one slope set against the wall of a building below its main roof. On a storehouse its area was counted in with the main roof's when the tiles were reckoned.",
+  "variants": [
+   "pent eaves"
+  ]
+ },
+ "middle mansion": {
+  "def": "A domain lord's second compound in Edo, ranking between the upper mansion, where the lord's household was centered, and the lower mansion. It often housed the heir or a retired lord.",
+  "variants": [
+   "middle mansion",
+   "middle mansions",
+   "naka-yashiki"
+  ]
+ },
+ "Naikaku Bunko": {
+  "def": "The former library of Japan's cabinet, in Tokyo, now part of the National Archives of Japan. It holds many old Chinese and Japanese books, among them books the Tokugawa shogunate had collected.",
+  "variants": [
+   "Naikaku Bunko"
+  ]
+ },
+ "hip rafter": {
+  "def": "The rafter that runs out to a corner of the eaves, along the line where two slopes of a roof meet. A roof that slopes down on all four sides has one at each corner.",
+  "variants": [
+   "hip rafter",
+   "hip rafters"
+  ]
+ },
+ "compter": {
+  "def": "An old English name for a city prison used largely to hold debtors, such as the Wood Street Compter in London.",
+  "variants": [
+   "compter",
+   "compters",
+   "Wood Street Compter",
+   "Woodstreet Compter"
+  ]
+ },
+ "middling sort": {
+  "def": "The name used in England in the 1600s and 1700s for those between the poor and the landed gentry, such as shopkeepers, traders and master craftsmen.",
+  "variants": [
+   "middling sort"
+  ]
+ },
+ "scrivener": {
+  "def": "In England, a clerk who wrote out deeds and contracts for a fee. Many also held clients' money and arranged loans with it.",
+  "variants": [
+   "scrivener",
+   "scriveners"
+  ]
+ },
+ "13 Eliz I c 7": {
+  "def": "The old way of citing an English law: the year of the reign, the king or queen, and sometimes the chapter (c), which is the law's number among those of that session. 13 Eliz I c 7 is the seventh law of the thirteenth year of Elizabeth I.",
+  "variants": [
+   "13 Eliz I c 7",
+   "I James I c 15",
+   "21 James I",
+   "4&5 Anne",
+   "6 Anne"
+  ]
+ },
+ "Lord Chancellor": {
+  "def": "In England, the high officer of the crown who headed the court of Chancery. A creditor's written complaint to this officer began a bankruptcy.",
+  "variants": [
+   "Lord Chancellor",
+   "Lord Chancellors",
+   "Lord Chancellor's"
+  ]
+ },
+ "discharge from bankruptcy": {
+  "def": "The release of a bankrupt from the debts still unpaid after all they owned had been sold and shared out. The discharge rate is the share of bankrupts who were let off in this way.",
+  "variants": [
+   "discharge from bankruptcy",
+   "receive a discharge",
+   "award a discharge",
+   "obtain a discharge rate"
+  ]
+ },
+ "body-price": {
+  "def": "The money or rice a lender handed over when a person was placed in service against a loan. By the contract it was repaid at the end of the term, or worked off in part or in whole.",
+  "variants": [
+   "body-price"
+  ]
+ },
+ "pawned service": {
+  "def": "An arrangement in Edo-period Japan in which a family borrowed on one of its own, who lived and worked in the lender's house for a fixed term. The sum was usually still owed when the term ended.",
+  "variants": [
+   "pawned service"
+  ]
+ },
+ "cancellation edict": {
+  "def": "An order by a ruler that canceled debts. Loan notes could promise that the debt would be paid even if one was issued, as a note of 1593 does.",
+  "variants": [
+   "cancellation edict",
+   "cancellation edicts"
+  ]
+ },
+ "army rice": {
+  "def": "Rice held as provisions for soldiers. It could also be lent out at interest, as in a loan note of 1593.",
+  "variants": [
+   "army rice"
+  ]
+ },
+ "Chikuzen": {
+  "def": "An old province in the north of Kyushu, the country around Fukuoka.",
+  "variants": [
+   "Chikuzen",
+   "Chikuzen province"
+  ]
+ },
+ "light strokes": {
+  "def": "Blows of the light rod, the mildest punishment in the Qing code, given in five grades from 10 to 50.",
+  "variants": [
+   "light strokes",
+   "light stroke"
+  ]
+ },
+ "heavy strokes": {
+  "def": "Blows of the heavy rod, the punishment above the light rod in the Qing code, given in five grades from 60 to 100.",
+  "variants": [
+   "heavy strokes",
+   "heavy stroke"
+  ]
+ },
+ "one degree more": {
+  "def": "A degree is one step up the Qing code's scale of punishments. Among beatings each step is ten strokes; above 100 heavy strokes the scale goes on to graver punishments than beating.",
+  "variants": [
+   "one degree more",
+   "two degrees more"
+  ]
+ },
+ "surety": {
+  "def": "A person who promises to answer for another's debt if the debtor does not pay. To stand surety is to make that promise.",
+  "variants": [
+   "surety",
+   "sureties"
+  ]
+ },
+ "Lascar": {
+  "def": "An Indian sailor, as Europeans in the Asian trade called them.",
+  "variants": [
+   "Lascar",
+   "Lascars"
+  ]
+ },
+ "second watch": {
+  "def": "The second of the five periods the night was divided into, about 9 to 11 at night.",
+  "variants": [
+   "second watch"
+  ]
+ },
+ "money shop": {
+  "def": "A shop in Qing China that dealt in money and took deposits, much as a small private bank does.",
+  "variants": [
+   "money shop",
+   "money shops"
+  ]
+ },
+ "viceroy": {
+  "def": "Another English name for a governor-general, the highest provincial official of Qing China, over one province or several.",
+  "variants": [
+   "viceroy",
+   "viceroys"
+  ]
+ },
+ "Heilongjiang": {
+  "def": "The far northeast of the Qing empire, a place to which offenders were exiled.",
+  "variants": [
+   "Heilongjiang"
+  ]
+ },
+ "French concession": {
+  "def": "The district of Shanghai under French administration, which had a court of its own that heard cases between Chinese residents.",
+  "variants": [
+   "French concession"
+  ]
+ },
+ "English East India Company": {
+  "def": "The English trading company that bought tea and other goods at Canton through the licensed Hong merchants; its records give many Qing prices and debts.",
+  "variants": [
+   "English East India Company",
+   "English Company"
+  ]
+ },
+ "bastinado": {
+  "def": "An old English word for a beating with a stick, given as a punishment or to force an answer.",
+  "variants": [
+   "bastinado"
+  ]
+ },
+ "Ili": {
+  "def": "A frontier region in the far northwest of the Qing empire, to which offenders were exiled, some of them to serve with the army; older English records spell it Elee or Yi Li.",
+  "variants": [
+   "Ili",
+   "Elee",
+   "Yi Li"
+  ]
+ },
+ "Xinjiang": {
+  "def": "The far northwest of the Qing empire, a place to which offenders were banished.",
+  "variants": [
+   "Xinjiang"
+  ]
+ },
+ "hongs": {
+  "def": "The business houses of the Chinese merchants licensed to trade with foreigners at Canton, and their premises; the Hong system was that licensed trade.",
+  "variants": [
+   "hongs",
+   "Hong system",
+   "Chunqua's Hong",
+   "Coqua's hong",
+   "Coqua’s hong"
+  ]
+ },
+ "Cohong": {
+  "def": "The licensed Hong merchants of Canton acting as one body, which could be made to pay a failed member's debts to foreigners.",
+  "variants": [
+   "Cohong"
+  ]
+ },
+ "Consoo": {
+  "def": "The common fund of the Hong merchants at Canton, from which the foreign debts of failed houses were paid.",
+  "variants": [
+   "Consoo",
+   "Consoo fund"
+  ]
+ },
+ "Mandareens": {
+  "def": "An old English spelling of mandarins, the officials of the Chinese government.",
+  "variants": [
+   "Mandareens"
+  ]
+ },
+ "virtuous government": {
+  "def": "The literal sense of tokusei, the Japanese name for a ruler's cancellation of debts. In the 1400s and early 1500s a tokusei edict voided loans and gave back land that had been pledged or sold on terms that could be undone.",
+  "variants": [
+   "virtuous government",
+   "virtuous governments",
+   "tokusei"
+  ]
+ },
+ "memorial hall": {
+  "def": "A hall at a Japanese temple where rites were held for the dead. The money given for those rites was lent out at interest, and the debt edict of 1441 left such loans standing.",
+  "variants": [
+   "memorial hall",
+   "memorial halls"
+  ]
+ },
+ "dunning": {
+  "def": "Pressing a debtor again and again to pay. A dunner is one who does it, for themselves or for the lender.",
+  "variants": [
+   "dunning",
+   "dunned",
+   "dunner",
+   "dunners"
+  ]
+ },
+ "Saikaku": {
+  "def": "Ihara Saikaku (1642-1693), an Osaka writer of popular tales about townsmen, money and debt.",
+  "variants": [
+   "Saikaku",
+   "Ihara Saikaku"
+  ]
+ },
+ "Sado": {
+  "def": "An island in the Sea of Japan off the coast of Echigo, which was a province of its own.",
+  "variants": [
+   "Sado"
+  ]
+ },
+ "ancestors' tablets": {
+  "def": "The tablets that stand for a family's dead and are honored in the house. At Osaka a seizure for debt could take even these, though they could be bargained back.",
+  "variants": [
+   "ancestors' tablets",
+   "tablets of the ancestors"
+  ]
+ },
+ "middle banishment": {
+  "def": "The middle of the shogunate's three grades of banishment, light, middle and heavy. In a Nagasaki case judged in 1797 two go-betweens got it, a heavier sentence than the lender's.",
+  "variants": [
+   "middle banishment"
+  ]
+ },
+ "Buzen": {
+  "def": "An old province of Japan in the northeast of Kyushu, now divided between Fukuoka and Oita prefectures.",
+  "variants": [
+   "Buzen"
+  ]
+ },
+ "Higo": {
+  "def": "An old province of Japan in the west of Kyushu, now Kumamoto prefecture, ruled through most of the Edo period by the Hosokawa house.",
+  "variants": [
+   "Higo"
+  ]
+ },
+ "duns for debts": {
+  "def": "Repeated demands that a debtor pay what they owe.",
+  "variants": [
+   "duns for debts"
+  ]
+ },
+ "army of runners": {
+  "def": "Here, the many men a shop sent out to collect what its customers owed; not the constables of a magistrate's office.",
+  "variants": [
+   "army of runners"
+  ]
+ },
+ "clearing-house": {
+  "def": "A place or occasion where many debts are brought together and settled against one another.",
+  "variants": [
+   "clearing-house",
+   "clearing-houses"
+  ]
+ },
+ "surgeon to the factory": {
+  "def": "The doctor at the English trading house in Canton; a factory in this older sense is a trading post, not a works.",
+  "variants": [
+   "surgeon to the factory"
+  ]
+ },
+ "recommended to the Court": {
+  "def": "Put forward to the Court of Directors, the board in London that governed the English East India Company.",
+  "variants": [
+   "recommended to the Court"
+  ]
+ },
+ "two Jiang": {
+  "def": "Liangjiang in English: the Qing governor-generalship over the lower Yangzi provinces of Jiangsu, Anhui and Jiangxi, with its seat at Nanjing.",
+  "variants": [
+   "two Jiang"
+  ]
+ },
+ "Tsontoc": {
+  "def": "An old English spelling of zongdu, the Chinese title of the governor-general or viceroy, the highest official over one Qing province or several.",
+  "variants": [
+   "Tsontoc"
+  ]
+ },
+ "EIC": {
+  "def": "Short for the English East India Company, the English trading company that bought tea and other goods at Canton through the licensed Hong merchants.",
+  "variants": [
+   "EIC"
+  ]
+ },
+ "Indian country": {
+  "def": "In the old English of the China trade, the private \"country\" merchants who traded between India and China on their own account, apart from the East India Company's own trade.",
+  "variants": [
+   "Indian country"
+  ]
+ },
+ "renyin": {
+  "def": "The 39th name in the Chinese cycle of sixty by which days and years were counted; old chronicles date an event by the name of its day.",
+  "variants": [
+   "renyin"
   ]
  }
 }

@@ -1,6 +1,6 @@
-// RED FIRST (497 T48, the GM 2026-12-19, 497#1): a batch's fix-up merged into `staging` by its own hand-in, the batch's ref moved
-// first whatever the merge comes to - cleanly, stopped in conflict for its builder and finished by the same command, a second
-// fix-up of the batch merged as the first, a merge given up left to the taking of main - on scratch clones.
+// A batch's fix-up merged into `staging` by its own hand-in, on scratch clones. The batch's ref is moved first, whatever the merge
+// comes to: clean, stopped in conflict for its builder and finished by the same command, a second fix-up of the batch merged as the
+// first, or a merge given up and left to the taking of main.
 
 use std::path::{Path, PathBuf};
 

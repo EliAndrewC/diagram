@@ -1,9 +1,9 @@
-// Where a link in the record goes once the record is a site (`record/site_links.py`, features 301, 303; ported by feature 449 T148,
-// `ask:449-phase4-slices`). A question's fragment links from `questions/`: another question's page as its file name, an id on the same
-// page as `#id`, the registry as `../SOURCES.html#<key>`, an asset as `../assets/...`, a section as `../contents.json#<section id>`. The
-// site writes every page twice - its own small page and its anchor on the single page - so each `href` is resolved once, against the
-// page it was written in, and written for both. Nothing is guessed: a link that lands nowhere is a refusal naming the fragment (spec 301
-// FR-006); a link in a session note (an HTML comment) is not a link and is left alone.
+// Where a link in the record goes once the record is a site. A question's fragment links from `questions/`: another question's page as
+// its file name, an id on the same page as `#id`, the registry as `../SOURCES.html#<key>`, an asset as `../assets/...`, a section as
+// `../contents.json#<section id>`. The site writes every page twice - its own small page and its anchor on the single page - so an `href`
+// is resolved against the page it was written in to a place ([`Loc`]), which is then written for the one form or the other. Nothing is
+// guessed: a link that lands nowhere is a refusal naming the fragment; a link in a session note (an HTML comment) is not a link and is
+// left alone.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
@@ -19,7 +19,7 @@ pub const REGISTRY_DIR: &str = "sources";
 // The record's table of contents: a link to `contents.json#<id>` is a link to that section.
 pub const CONTENTS: &str = "contents.json";
 pub const QUESTIONS: &str = "questions";
-// Where a question's small page is - flat, so a regrouping moves no URL (spec 303 FR-004).
+// Where a question's small page is - flat, so a regrouping moves no URL.
 pub const QUESTION_DIR: &str = "q";
 
 // Where each half's section pages are in the site.
@@ -32,7 +32,7 @@ pub fn section_dir(half: &str) -> &'static str {
     }
 }
 
-// Python's `\w` for one character (`pyre::WORD`).
+// One word character, as [`crate::pyre::WORD`] defines them.
 static WORD: LazyLock<Regex> = LazyLock::new(|| re(&format!("^[{}]$", crate::pyre::WORD)));
 static COMMENT: LazyLock<Regex> = LazyLock::new(|| re(r"(?s)<!--.*?-->"));
 static SCHEME: LazyLock<Regex> = LazyLock::new(|| py(r"(?i)^[a-z][a-z0-9+.-]*:"));
@@ -58,9 +58,9 @@ fn is_word(c: Option<char>) -> bool {
     c.is_some_and(|c| WORD.is_match(c.encode_utf8(&mut [0; 4])).unwrap_or(false))
 }
 
-// Every id in a piece of markup, outside session notes: the Python's `\bid="([^"]+)"` found by hand, because the regex engine has no
-// `\b` of Python's and the backtracking one took two seconds of the build's index over the record (feature 449 T148): an `id="` whose
-// `i` follows no word character, then one or more characters to the next quote; a failed one is tried again a character on.
+// Every id in a piece of markup, outside session notes: an `id="` whose `i` follows no word character, then one or more characters to the
+// next quote; after one that fails, the search goes on a character later. It is found by hand and not by a pattern, because the word
+// boundary of [`crate::pyre`] needs the backtracking engine, which took two seconds to index the record.
 #[must_use]
 pub fn ids_in(html: &str) -> Vec<String> {
     let bare = COMMENT.replace_all(html, "");
@@ -81,8 +81,9 @@ pub fn ids_in(html: &str) -> Vec<String> {
     out
 }
 
-// One link or image source, found as the Python's `(<(?:a|img)\b[^>]*?\s(?:href|src)=")([^"]*)(")` finds it: the tag's opening, its
-// value, and where the match ends. By hand for the reason [`ids_in`] gives.
+// The link or image source of the tag that opens at `start`: where its value begins, where the value ends, and where the search goes on.
+// The tag is an `<a` or an `<img`, and its value that of the first `href="` or `src="` that follows a space, before any `>`. Found by
+// hand for the reason [`ids_in`] gives.
 fn attr_at(text: &str, start: usize) -> Option<(usize, usize, usize)> {
     let rest = &text[start + 1..];
     let name = if rest.starts_with('a') {
@@ -96,7 +97,6 @@ fn attr_at(text: &str, start: usize) -> Option<(usize, usize, usize)> {
     if is_word(text[after..].chars().next()) {
         return None;
     }
-    // the lazy run: the first space-and-attribute before a `>`
     let mut at = after;
     for c in text[after..].chars() {
         if c == '>' {
@@ -345,7 +345,7 @@ pub fn rewrite(
     (out, errors)
 }
 
-// `posixpath.dirname`.
+// The path up to its last `/`, without the slashes at its end unless it is slashes alone; "" where there is no `/`.
 #[must_use]
 pub fn dirname(p: &str) -> &str {
     let head = &p[..p.rfind('/').map_or(0, |at| at + 1)];
@@ -356,8 +356,8 @@ pub fn dirname(p: &str) -> &str {
     }
 }
 
-// `posixpath.normpath`: `.` and empty parts dropped, `..` taken back over the part before it (at the root of an absolute path,
-// dropped), the leading slash kept - two kept as two, three or more as one.
+// The path made plain: `.` and empty parts dropped, `..` taken back over the part before it (at the root of an absolute path, dropped),
+// the leading slash kept - two kept as two, three or more as one, as POSIX reads them.
 #[must_use]
 pub fn normpath(p: &str) -> String {
     let lead = match p.bytes().take_while(|b| *b == b'/').count() {
@@ -384,9 +384,8 @@ pub fn normpath(p: &str) -> String {
     }
 }
 
-// `posixpath.relpath(path, start)`, `start` "" read as `.`: both made absolute from the working directory first, as `abspath` makes them
-// (a relative pair's common part cancels; an absolute link in the record is written relative to where the build ran, as the Python
-// wrote it).
+// The way to `path` from the directory `start`, "" read as `.`. Both are made absolute from the working directory first: the part two
+// relative paths share cancels, and an absolute link in the record comes out relative to where the build ran.
 #[must_use]
 pub fn relpath(path: &str, start: &str) -> String {
     let cwd = std::env::current_dir().unwrap_or_default();

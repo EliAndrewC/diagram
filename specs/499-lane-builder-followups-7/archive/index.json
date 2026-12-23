@@ -443,6 +443,9 @@
       ],
       "T43": [
         "tasks-done/089-T43-T43.md"
+      ],
+      "T02": [
+        "tasks-done/090-T02-T02.md"
       ]
     }
   },
@@ -584,7 +587,8 @@
       "tasks-done/086-T17-T17.md",
       "tasks-done/087-T07-T07.md",
       "tasks-done/088-T95-T96.md",
-      "tasks-done/089-T43-T43.md"
+      "tasks-done/089-T43-T43.md",
+      "tasks-done/090-T02-T02.md"
     ]
   },
   "bound": 20000

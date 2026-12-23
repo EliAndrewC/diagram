@@ -1,8 +1,6 @@
-// A NEW AGENT TYPE NEEDS A SESSION RESTART (483 T21): Claude Code reads `.claude/agents/` once, at a session's start, so a type a
-// hand-in adds cannot be dispatched by type in the coordinating session that is running. WHY: 483 T14's `process-format`
-// (a2da7004e0) went out on its first run as general-purpose reading its definition (2026-12-12), and 483 T18's three history-quiz
-// types meet the same case. A notice only, never a mechanism (the session's brief, 2026-12-12): said by the hand-in, where the
-// builder carries it to the session in its report's FOR THE SESSION line.
+// A new agent type needs a session restart: Claude Code reads `.claude/agents/` once, at a session's start, so a type a hand-in adds
+// cannot be dispatched by type in the coordinating session that is running. The hand-in says so and changes nothing; the builder
+// carries the notice to the session in its report's FOR THE SESSION line.
 
 // Where the project's agent definitions stand.
 const DIR: &str = ".claude/agents/";

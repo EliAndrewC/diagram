@@ -1,6 +1,5 @@
-// `l7r-gate claims <command>`: each command's body (`scripts/record/claims.py`'s `main` and `claims_cli.py`'s handlers, with
-// `claims_accept.py` and `claims_counters.clear`, ported by feature 449 T82); the counter-only clear and the stale-figure check are
-// [`super::counters`] and [`super::stale`], which read a Rust unit natively (feature 449 T165).
+// `l7r-gate claims <command>`: each command's body. The counter-only clear and the stale-figure check are [`super::counters`] and
+// [`super::stale`].
 
 #![expect(
     clippy::case_sensitive_file_extension_comparisons,
@@ -32,9 +31,9 @@ use super::units::{sha, Pair};
 use crate::record::args::Parsed;
 use crate::record::repo::{fail, Fail};
 
-// A triage bundle of this many claims or fewer goes straight to impl-drift (feature 430 T06, D6).
+// A triage bundle of this many claims or fewer goes straight to impl-drift, with no triage agent between (the number is a guess).
 const TRIAGE_SKIP_MAX: usize = 3;
-// Where each skipped triage is recorded (feature 430 D6).
+// Where each skipped triage is recorded.
 const SKIPS: &str = "docs/records/claims-triage-skips.jsonl";
 
 // What a command printed: its stdout and its stderr, in order.
@@ -54,10 +53,9 @@ impl Out {
     }
 }
 
-// A bundle's directory where no `OUT=` names one: `name` under the bundles' root (`/tmp/l7r-check`; a test's own, never the real one -
-// feature 449 T101), and THE TREE'S OWN (500 T97), its path spelled with `-` for `/` as a guard-message bundle's is (477 T21). WHY: each
-// verb removes its directory whole before it writes, and every tree's was one: one close-out's `make claims-triage` could delete the
-// recorded NONE reply another was about to hand `make procedure-close`, as 500 T61's was gone when its record step read it.
+// A bundle's directory where no `OUT=` names one: `name` under the bundles' root (`/tmp/l7r-check`; a test's own, never the real
+// one), the tree's path in it with `-` for `/`. Each tree has its own because a verb removes its directory whole before it
+// writes: with one for every tree, one session's `make claims-triage` could delete the reply another was about to record.
 pub(super) fn default_out(root: &Path, name: &str) -> PathBuf {
     let tree = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_owned());
     let tree = tree.to_string_lossy();
@@ -65,7 +63,8 @@ pub(super) fn default_out(root: &Path, name: &str) -> PathBuf {
     l7r_gate_core::record::bundle::default_root().join(format!("{name}-{tree}"))
 }
 
-// `pathlib.Path(text)` as `str()` gives it back: repeated and trailing slashes and `.` parts dropped.
+// `text` as a plain path: repeated and trailing slashes and `.` parts dropped, `.` where nothing is left; exactly two leading
+// slashes are kept.
 pub fn path_text(text: &str) -> String {
     if text.is_empty() {
         return ".".to_owned();
@@ -93,9 +92,10 @@ pub fn path_text(text: &str) -> String {
     format!("{lead}{joined}")
 }
 
-// Each row whose stored code is its claim's code under the old fingerprint carried to the new one - an UNCLAIMED row, keyed by its
-// decision and holding its unit's core, by its unit's, and a row whose code holds the claim as it was recorded (a relabel its
-// MISLABELED verdict prescribed, answered since), by that text (feature 449 T166) - and the keys carried.
+// Each row whose stored code is its claim's code under the old fingerprint, carried to the new one; the keys carried. Two kinds
+// of row are not found by their claim's code: an UNCLAIMED row, keyed by its decision, holds its unit's core and is carried by
+// that; and a row whose claim was relabeled since, as its MISLABELED verdict prescribed, holds the claim as it was recorded and
+// is carried by that text.
 fn refingerprint(
     index: &mut Index,
     old: &HashMap<String, (String, String)>,
@@ -151,12 +151,13 @@ fn codes(pairs: &[Pair]) -> HashMap<String, (String, String)> {
     out
 }
 
-// The claims a landing alone read at an earlier answer, each with the uncommitted files the withdrawn answer's build held
+// The claims whose last answer a mixed build gave - an l7r-gate built with other builders' uncommitted code - which a landing run
+// alone (`L7R_LAND_ALONE`) reads at the answer before; each with the uncommitted files that build held
 // ([`super::landing::Read::mixed`]).
 type Mixed = BTreeMap<String, Vec<String>>;
 
-// What a landing says of the owed claims whose last answer a mixed build gave (feature 451 T223): how many, the files, and that
-// each is owed only what this build finds since the answer before.
+// What a landing says of the owed claims whose last answer a mixed build gave: how many, the files, and that each is owed only
+// what this build finds since the answer before.
 fn mixed_lines(cmd: &str, mixed: &Mixed, due: &[&str]) -> Vec<String> {
     let of: Vec<&Vec<String>> = due.iter().filter_map(|k| mixed.get(*k)).collect();
     if of.is_empty() {
@@ -222,15 +223,14 @@ fn owed_cmd(
     Ok(0)
 }
 
-// `str.split()`'s word count.
+// How many words `text` holds, split at white space.
 fn words(text: &str) -> usize {
     l7r_base::py_text::split(text).len()
 }
 
-// The MANIFEST's line naming the feature whose claims the round checks, for `make claims-checked` to read (477 T43): F='s
-// feature, else none - never the tree's active feature, which `make claim` may have moved to another feature than the round's (477
-// T43, lane-256 f321: the claims carry no feature, so none is named and a reply listing notes is refused at the record); `Err`
-// where F= names no feature.
+// The MANIFEST's line naming the feature whose claims the round checks, for `make claims-checked` to read: F='s feature, else
+// none - never the tree's active feature, which `make claim` may have moved off the round's. With none named, a reply listing
+// notes is refused at the record unless F= is given there. `Err` where F= names no feature.
 fn bundle_feature_line(root: &Path, named: &str) -> Result<Option<String>, ()> {
     if named.is_empty() {
         return Ok(None);
@@ -239,7 +239,8 @@ fn bundle_feature_line(root: &Path, named: &str) -> Result<Option<String>, ()> {
     Ok(Some(format!("{FEATURE_TAG}{} (named F=)\n", dir_name(&d))))
 }
 
-// A bundle directory's name from what it bundles: lowercased, each run of other characters one `-`, its last 60 kept.
+// A bundle directory's name from what it bundles: lowercased, each run of characters other than `a-z` and `0-9` made one `-`, its
+// last 60 characters kept.
 fn bundle_slug(named: &str) -> String {
     let slug = crate::record::units::re("[^a-z0-9]+")
         .replace_all(&named.to_lowercase(), "-")
@@ -356,8 +357,9 @@ fn bundle_cmd(
     Ok(0)
 }
 
-// The one write of a recorded check (feature 451 T215): the index's live rows, the snapshots with the bundle's `data`'s, and the
-// sections' kept words ([`keep_sections`], pruned to the snapshots those rows name), so no record of a snapshot skips its words.
+// Writes a reply's or the tool's recorded answers: the index's live rows, the snapshots with the bundle's `data`'s, and the
+// sections' kept words ([`keep_sections`], pruned to the snapshots those rows name), together, so that a section's snapshot is
+// never recorded without its words.
 fn save_recorded(
     root: &Path,
     cur: &Cur,
@@ -464,7 +466,8 @@ fn triage_cmd(
     } else {
         PathBuf::from(path_text(out))
     };
-    // T186's filter first (feature 451 T191): a claim no edit of whose text is claim-bearing is cleared by the tool, no agent
+    // the tool's own filter first: where no edit of the text a claim rests on could bear on the claim, the tool clears it, with
+    // no agent
     let manifest = triage_bundle(cur, &index, store, &keys, &qdir, &tout)?;
     let data = Value::Object(load_map(&tout.join("triage.json"))?);
     let tool = data["cleared"].as_object().cloned().unwrap_or_default();
@@ -501,9 +504,9 @@ fn triage_cmd(
     Ok(0)
 }
 
-// `claims triage-replay --out DIR` (feature 451 T191's replay): what `claims triage` would do at this tree, read only - each claim owed
-// a triage, `<key>\t<why owed>\t<sent|forced|cleared by the tool|cleared, feature 432>`, then the counts; the bundle written to
-// `DIR`, nothing else written (no index, store, kept blob or flight mark).
+// `claims triage-replay --out DIR`: what `claims triage` would do at this tree, read only - each claim owed a triage,
+// `<key>\t<why owed>\t<sent|forced|cleared by the tool|cleared, feature 432>`, then the counts; the bundle written to `DIR`,
+// nothing else written (no index, store, kept blob or flight mark).
 fn replay_cmd(
     root: &Path,
     cur: &Cur,
@@ -760,7 +763,7 @@ fn gate_cmd(root: &Path, o: &mut Out) -> Result<i32, Fail> {
     for x in &refuse {
         o.say(&format!("claims-gate: REFUSED {x}"));
     }
-    // a refused claim a mixed build last answered is told its route: the landing's own triage (feature 451 T223)
+    // a refused claim a mixed build last answered is told its route: the landing's own triage
     let withdrawn: Vec<&str> = read
         .mixed
         .keys()
@@ -773,10 +776,10 @@ fn gate_cmd(root: &Path, o: &mut Out) -> Result<i32, Fail> {
     Ok(i32::from(!refuse.is_empty()))
 }
 
-// `claims coverage --rust`, `make static`'s form check (feature 449 T169): every unit of the crates the claims walk reads
-// ([`super::units::walked`]) carries a well-formed claim. WHY: T168's new crate lacked a `Research:` line on every unit, and only
-// `make claims-owed` at the landing named it - no gate before did; read from the Rust alone (no Python started), about a tenth of a
-// second over the whole of `rust/`, so `make static` runs it over every walked crate rather than the changed ones.
+// `claims coverage --rust`, `make static`'s form check: every unit of the crates the claims walk reads ([`super::units::walked`])
+// carries a well-formed claim. Without it, a new crate whose units carry none is first named by `make claims-owed` at the
+// landing. It takes about a tenth of a second over the whole of `rust/`, so `make static` runs it over every walked crate rather
+// than the changed ones.
 fn rust_form(root: &Path, o: &mut Out) -> Result<i32, Fail> {
     let pairs = super::units::all_rust_units(root, "", false)?;
     let probs = coverage(&pairs, &question_names(root));
@@ -846,7 +849,7 @@ pub fn run(cmd: &str, p: &Parsed, root: &Path, o: &mut Out) -> Result<i32, Fail>
     }
     let pairs = all_units(root, true)?;
     let cur = rows_of(pairs.clone(), &root.join(QUESTIONS))?;
-    // a landing alone reads each row a mixed build answered at its last clean answer (feature 451 T223)
+    // a landing alone reads each row a mixed build answered at its last clean answer
     let read = super::landing::read(root)?;
     let mixed = read.mixed;
     let index = super::counters::counters_clear(root, &cur, read.index, cmd, o)?;
@@ -856,7 +859,7 @@ pub fn run(cmd: &str, p: &Parsed, root: &Path, o: &mut Out) -> Result<i32, Fail>
             let mut index = index;
             let old = codes(&all_units(root, false)?);
             let keys = refingerprint(&mut index, &old, &codes(&pairs));
-            // each carried row of a Rust unit records the constants its code reads, as a check would have (feature 449 T166)
+            // each carried row of a Rust unit records the fingerprint of the constants its code reads, as a check would have
             let reads: HashMap<String, &str> = pairs
                 .iter()
                 .map(|(u, _)| (u.uid(), u.reads.as_str()))
@@ -877,7 +880,7 @@ pub fn run(cmd: &str, p: &Parsed, root: &Path, o: &mut Out) -> Result<i32, Fail>
         "rekey" => {
             let mut index = index;
             let n = rekey(&cur, &mut index);
-            // and across a port, by the port map (feature 449 T166, `ask:449-phase4-slices` Q10)
+            // and across a port, by the port map
             let ported = super::ports::rekey_ports(root, &cur, &mut index)?;
             if n > 0
                 || !ported.carried.is_empty()
@@ -888,8 +891,9 @@ pub fn run(cmd: &str, p: &Parsed, root: &Path, o: &mut Out) -> Result<i32, Fail>
             {
                 save_index(&root.join(INDEX), &index)?;
             }
-            // a landing's first pass runs this and commits the index: the mixed answers' withdrawal is written with it, so a claim
-            // it leaves owed nothing does not keep a mixed stamp past the reach of the walk (feature 451 T223)
+            // a landing's first pass runs this and commits the index: the mixed answers' withdrawal is written with it, so a
+            // claim it leaves owed nothing does not keep a mixed stamp until its last clean answer is older than the index
+            // history a landing reads (`landing.rs`'s `WALK`)
             if !mixed.is_empty() {
                 o.say(&format!("claims-rekey: {} claim row(s) a mixed build last answered written at their answer before it (451 T223)", mixed.len()));
             }

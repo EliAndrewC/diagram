@@ -1,6 +1,7 @@
-// `make layout-restore STEP=cutover` on T118's world (463 T119, the plan's M2): a restore after a hand-in landed post-cutover carries
-// that hand-in's refs and rows back, the state by its rules, the registry and the marker restored, the runners restarted, and the
-// cutover can run again; every ground mirrored from D7 refused, nothing written; a restore stopped part way finished by a second run.
+// `make layout-restore STEP=cutover` on the cutover tests' world. After a hand-in has landed in the new layout, the restore
+// carries its refs and rows back, puts the state back by its rules, restores the registry and the marker and restarts the
+// runners, and the cutover can run again. Every condition that does not hold refuses it, nothing written; a restore stopped part
+// way is finished by a second run from the clone.
 
 use std::path::{Path, PathBuf};
 
@@ -37,7 +38,7 @@ fn restore(at: &Path, e: &Env) -> l7r_gate_core::Reply {
     run(&words(&["layout", "restore", "cutover"]), at, e)
 }
 
-// T118's world after its cutover, with a pages clone: the clone.
+// The cutover tests' world after its cutover, with a pages clone. Returns the clone.
 fn cut(root: &Path, dir: &Path) -> PathBuf {
     let clone = today(root, dir);
     state(root, &clone);
@@ -147,8 +148,8 @@ fn a_restore_after_a_hand_in_landed_post_cutover_carries_its_refs_and_rows_back(
     assert_eq!(again.code, 0, "{}{}", again.stdout, again.stderr);
 }
 
-// 463 T128: a commit the coordinator's tree made after the cutover that no carried ref reaches is fetched into the clone under a
-// named ref and said, so freeing the tree loses nothing; one a carried ref reaches is not (the round trip above).
+// A commit the coordinator's tree made after the cutover that no carried ref reaches is fetched into the clone under a named ref
+// and said, so that freeing the tree loses nothing. One that a carried ref reaches is not: the round trip above asserts it.
 #[test]
 fn a_coordinator_commit_no_carried_ref_reaches_is_kept_in_the_clone() {
     let (dir, root) = world("restore-kept");

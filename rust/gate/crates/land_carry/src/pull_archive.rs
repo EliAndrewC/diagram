@@ -1,12 +1,11 @@
-// A MERGE OF MAIN STOPPED ON A FEATURE'S ARCHIVE, FINISHED BY THE ARCHIVE'S MERGE RULE (464 T133; the rule is
-// `l7r_records::features::archive::merge`): for the merges of main that git runs itself - the pulls of `scripts/sync-with-main.sh`
-// (sync-in's and the push's locked pull), `scripts/land-tooling.sh`'s merge of main, and the lane's bringing of a prefix onto main
-// (`l7r_gate_lane`'s `onto_main`). `l7r-gate land --merge-archive`, run in the stopped tree: each archive index and note resolved and
-// staged, and where nothing else stands unmerged the merge committed. The merges made by the taking's rules (the handout's base, the
-// take into `staging`, the filing, a carry) resolve the archive inside `carry::resolve_all` instead.
+// Finishes a merge of main that stopped on a feature's archive, by the archive's merge rule (`l7r_records::features::archive::merge`).
+// It serves the merges of main that git runs by itself: the pulls of `scripts/sync-with-main.sh`, the merge of main in
+// `scripts/land-tooling.sh`, and the lane's bringing of a batch onto main (`onto_main`). `l7r-gate land --merge-archive`, run in the
+// stopped tree, resolves and stages each archive index and note and each plan.md ([`by_section`]), and commits the merge where nothing
+// else is unmerged. A merge made by the taking's rules or a carry resolves the archive inside `carry::resolve_all` instead.
 //
-// WHY a step after the merge, not a merge driver: a driver sees one file, and the rule renames the stopped side's part files
-// (`git mv`), which a driver cannot do while git holds the index.
+// It is a step after the merge and not a merge driver, because a driver sees one file, while the rule renames the part files of the
+// stopped side with `git mv`, which cannot run while git holds the index for the merge.
 
 use std::path::Path;
 
@@ -14,22 +13,22 @@ use l7r_gate_core::Reply;
 
 use super::unfinished::{git, lines};
 
-// The rule a feature's plan.md is resolved by, as the report names it.
+// The rule by which a feature's plan.md is resolved, as the report names it.
 const SECTIONS: &str = "by section: the carry's rule, the incoming side's archive markers kept";
 
-// What a section rule's stop adds: which side its words name, the rule written for the carry.
+// Added to a section rule's stop: which side its words mean here, since the rule was written for the carry.
 const SIDES: &str = "; there the clone is the side merged in, the builder HEAD";
 
-// A feature's `plan.md` (`specs/<feature>/plan.md`) of the stopped merge in `root` merged by the carry's section rule
-// (`carry/sections.rs`), written and staged: none for any other path or a side without the file, the rule's stop where it stops.
+// Merges the `plan.md` of a feature, or a part it was split into, by the carry's section rule (`carry/sections.rs`), in the merge
+// stopped in `root`, then writes and stages it. Returns None for any other path and where a side lacks the file, and the rule's words
+// where it stops.
 //
-// WHY (477 T145): on 2026-12-07 the pages tree's sync-in (its 8eaf4441ba merging main's c54c4fc6a8) stopped on 477's plan.md - main
-// had archived T139 (its marker where the section stood) and dropped T140's stub, the pages side kept both open and filed T141 after
-// them - and the session merged it by hand (e7efe9c132). The section rule drops a section one side removed and the other left
-// alone, keeps each side's new sections and the archiving side's markers, so it settles that case as the hand did.
-// A section one side archived at its tick and the other edited is archived, the edit carried into its part and staged (477 T501).
+// git's own merge stops where main archived a section, leaving a marker in its place, and the other side filed a new one beside it.
+// The section rule settles that: it drops a section that one side removed and the other left alone, and keeps each side's new sections
+// and the markers of the side that archived. A section that one side archived and the other edited is archived too, with the edit
+// carried into its archive part.
 fn by_section(root: &Path, path: &str) -> Result<Option<Result<(), String>>, String> {
-    // plan.md or a rolled-over part of it (477 T329)
+    // plan.md, or a part that it was split into
     if !super::carry::plan_file(path) {
         return Ok(None);
     }
@@ -41,8 +40,8 @@ fn by_section(root: &Path, path: &str) -> Result<Option<Result<(), String>>, Str
         }
         sides.push(text);
     }
-    // the incoming side (stage 3, main in every merge of main) stands as the rule's clone, whose markers a landing writes; a
-    // section one side archived and the other edited carried into its part (477 T501)
+    // The section rule keeps the archive markers of the side it calls the clone. Here that must be main's side, stage 3, because a
+    // landing writes the markers there.
     let three = [sides[0].as_str(), sides[2].as_str(), sides[1].as_str()];
     match super::carry::sections::archived::by_section(root, path, "MERGE_HEAD", "HEAD", three) {
         Ok(text) => {
@@ -54,12 +53,13 @@ fn by_section(root: &Path, path: &str) -> Result<Option<Result<(), String>>, Str
     }
 }
 
-// The stopped merge in `root` finished: each archive path resolved, with its rule, each feature's plan.md by section ([`by_section`]),
-// and the merge committed - or why not (no merge stopped, a path no rule here resolves, a side's index not JSON), the paths it could
-// resolve left staged.
+// Finishes the merge stopped in `root`: resolves each archive path by its rule and each feature's plan.md by section ([`by_section`]),
+// and commits the merge. Returns each path with its rule.
 //
 // # Errors
-// The reasons above, one line.
+//
+// In one line: no merge is stopped here, a path that no rule here resolves (those that were resolved stay staged), an index that is
+// not JSON, or a commit that git refuses.
 pub fn finish(root: &Path) -> Result<Vec<String>, String> {
     let unmerged = lines(&git(root, &["diff", "--name-only", "--diff-filter=U"])?.1);
     if unmerged.is_empty() {
@@ -99,7 +99,7 @@ pub fn finish(root: &Path) -> Result<Vec<String>, String> {
         .collect())
 }
 
-// `l7r-gate land --merge-archive`: exit 0, the merge committed and each path named; 1 where it is not (the merge left as it stands).
+// `l7r-gate land --merge-archive`. Exit 0: the merge is committed and each path named. Exit 1: it is not, and the merge still stands.
 #[must_use]
 pub fn cli(root: &Path) -> Reply {
     let (stderr, code) = match finish(root) {

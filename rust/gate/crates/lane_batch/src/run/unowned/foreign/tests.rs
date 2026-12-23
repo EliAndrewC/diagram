@@ -1,5 +1,5 @@
-// A red on content no change of the batch wrote, its lines and deltas held in memory (497 T84); the reader and the ends on a real
-// repository are `tests/snapshot/seams.rs`'s.
+// A red on content no change of the batch wrote, its lines and deltas held in memory. The reader and the ends on a real repository are
+// in `tests/snapshot/seams.rs`.
 
 use super::*;
 use crate::run::fixup::tests::strings;
@@ -23,7 +23,7 @@ fn read_of(said: &[&str], files: &[&str], adds: &str) -> Option<Wrote> {
     foreign(dir.path(), &strings(said), &each, &|_, _| adds.to_owned())
 }
 
-// Lane-625's two rows: a change to another row of the baseline, or to a file beside the missing one, wrote neither.
+// A change to another row of the baseline, or to a file beside the missing one, wrote neither the row nor the file.
 #[test]
 fn a_dangling_row_is_a_change_s_only_where_it_wrote_that_row_or_its_file() {
     let row = |files: &[&str], adds: &str| read_of(&[DEAD], files, adds);

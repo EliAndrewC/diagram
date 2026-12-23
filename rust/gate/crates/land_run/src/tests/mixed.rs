@@ -1,6 +1,5 @@
-// A LANDING OF SEVERAL FEATURES (461 T101, `groups.rs`): one gate, one claims wait and one push, each feature's rows and hold its
-// own, none ticked (486 T07) - on the fixture's scratch clone, whose gates, `make` and `sync-with-main.sh` are the stub and whose
-// commits are real.
+// A landing of several features (`groups.rs`): one gate, one claims wait and one push, each feature's rows and hold its own, none
+// ticked - on the fixture's scratch clone, whose gates, `make` and `sync-with-main.sh` are the stub and whose commits are real.
 
 use std::path::Path;
 use std::time::SystemTime;
@@ -74,7 +73,7 @@ fn two_features_land_from_one_gate_and_one_push_neither_ticked() {
     assert_eq!(count(&log, "stamp --check origin/main"), 1, "{log}");
     assert_eq!(count(&log, "push-checks"), 1, "{log}");
     assert_eq!(count(&log, PUSH), 1, "{log}");
-    // 486 T07: neither feature's T1 ticked, no tick commit made
+    // neither feature's T1 ticked, no tick commit made
     for name in ["449-x", "450-y"] {
         assert_eq!(read(&fx, &format!("specs/{name}/tasks.md")), TASKS);
         assert!(!fx.root.join(format!("specs/{name}/tasks-done.md")).exists());
@@ -90,7 +89,7 @@ fn two_features_land_from_one_gate_and_one_push_neither_ticked() {
     has(&asked, "specs/449-x [T1]");
     has(&asked, "specs/450-y [T1]");
     has(&asked, "--refuse --landing 450-y --tasks T1");
-    // ...and writes none of them (486 T09, plan D7)
+    // ...and writes none of them
     assert!(!asked.contains("ledger --write"), "{asked}");
     // the landing's lines are the filing feature's, its tasks its own then the other's as `T=` named them
     let events = read(&fx, ".git/l7r-events/449-x.jsonl");
@@ -124,7 +123,8 @@ fn a_hold_on_one_feature_names_its_task_and_its_directory_is_no_other_feature_in
     let both = groups(&fx, &[("449", &["T1"]), ("450", &["T1"])]);
     assert_eq!(fx.land.land_groups(&both, NOTE), Ok(2));
     let err = fx.said().1;
-    // the lane's attribution reads this clause (`lane_base/src/attribute.rs`, `held_tasks`): 450's change waits, 449's is not named
+    // the lane's attribution reads this clause (`held_tasks` in `rust/gate/crates/lane_base/src/attribute.rs`): 450's change waits,
+    // 449's is not named
     has(&err, "\n  held by T9 nine  <- the active task - and 450:T1 cannot land beside it (451 T101): T1 was never started in this clone (make task-start F=450 T=T1)");
     // ...and the group's own directory is asked by its own hold, never as another feature in progress (`parity.rs`)
     assert!(!err.contains("has a task IN PROGRESS"), "{err}");

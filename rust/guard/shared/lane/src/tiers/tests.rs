@@ -1,12 +1,10 @@
-// The tiers' knobs (461 T130, plan D19): each one's reading from the coordinator's tree's record, its default, a value it
-// does not take refused with the list of values, and the set that keeps every other entry.
-// GUARD_EDIT_OK: feature 461 T130 - a new operation's tests, the one reading of the tiers' knobs
+// The tiers' knobs: each one's reading from the coordinator's tree's record, its default, a value it does not take refused with
+// the list of values, and the set that keeps every other entry.
 
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-// 477 T344: the run list's follow-up knobs
 use super::{
     builder_reuse, builder_reuse_at, builders_at, clone_of, common_of, describe, env_refusal,
     fixup_partial, hand_in_base, hand_in_branch, host_io_report_only, knob, review_tier,
@@ -16,19 +14,18 @@ use super::{
     LAND_TIER_WAIT_S, LANE_DISPATCH, REVIEW_TIER, SLOT_WAIT_REPORT_ONLY, START_BASE,
 };
 use super::{whole, RUN_FOLLOW_CAP, RUN_FOLLOW_DEPTH};
-// 499 T89: the pool's spare trees
+// the pool's spare trees
 use super::{tree_spare_at, TREE_SPARE};
-// GUARD_EDIT_OK: feature 477 T416 - the run list's dispatch knob
+// the run list's dispatch knob
 use super::{run_dispatches, RUN_DISPATCH};
-// GUARD_EDIT_OK: feature 486 T12 - the dead runner's restart knobs
 use super::{RESTART_MAX, RESTART_S, RESTART_WINDOW_S};
 use crate::switches::FILE;
 use l7r_base::builder_pool::Base;
 use l7r_base::tempdir::{Held, TempDir};
 
-// A repository of the develop branch layout (463 D2; 476 T03, step 11's unit R-G1): the checkout holding the git common directory,
-// its trees under `.worktrees/`, the registry naming the coordinator's tree (`l7r_base::testkit::new_layout`) - whose
-// `docs/settings/switches.json` is the record every reader reads (FR-006).
+// A repository of the develop branch layout: the checkout holding the git common directory, its trees under `.worktrees/`, the
+// registry naming the coordinator's tree (`l7r_base::testkit::new_layout`), whose `docs/settings/switches.json` is the record
+// every reader reads.
 struct Repo {
     checkout: Held<PathBuf>,
     common: PathBuf,
@@ -100,31 +97,31 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             "done-ref",
             "2",
             "10",
-            // GUARD_EDIT_OK: feature 477 T416 - the run list's dispatch knob, the session's by default
+            // run-dispatch
             "session",
-            // GUARD_EDIT_OK: feature 486 T12 - the dead runner's restart knobs, US4's GUESSes
+            // restart-s, restart-max and restart-window-s
             "300",
             "3",
             "3600",
-            // 477 T697: the map-work switch, every check whole by default
+            // map-work
             "on",
-            // 489 T08: the validation switch, the landing tier validating by default
+            // validation
             "on",
-            // GUARD_EDIT_OK: feature 494 T91 - the coordinator's restart switch, off by default
+            // session-restart
             "off",
-            // 499 T20: the whole-read bar, 499 T16's 8,000 bytes
+            // builder-read-bar
             "8000",
-            // 499 T26: the builders' account, the login
+            // builder-account
             "inherit",
-            // 501 T97: the archive searches and the research queues at once
+            // embed-places
             "1",
+            // record-places, then research-trees
+            "3",
             "3",
         ]
     );
-    // 477 T344: the run list's follow-up knobs, whole numbers from 0
     assert_eq!(whole(&common, RUN_FOLLOW_DEPTH), Ok(2));
     assert_eq!(whole(&common, RUN_FOLLOW_CAP), Ok(10));
-    // 486 T12: the dead runner's restart knobs
     assert_eq!(seconds(&common, RESTART_S), Ok(300));
     assert_eq!(whole(&common, RESTART_MAX), Ok(3));
     assert_eq!(seconds(&common, RESTART_WINDOW_S), Ok(3600));
@@ -134,7 +131,7 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
         depth.takes("-1").unwrap_err(),
         "run-follow-depth takes a whole number, 0 or more, not \"-1\""
     );
-    // 462 T588: no record is a fresh builder a task, the rule before the knob
+    // no record is a fresh builder a task
     assert_eq!(builder_reuse(&common), Ok(Reuse::Fresh));
     assert_eq!(hand_in_base(&common), Ok(Base::Origin));
     assert_eq!(start_base(&common), Ok(Start::Origin));
@@ -151,7 +148,7 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
         &json!({"research": {"state": "open"}}).to_string(),
     );
     assert_eq!(hand_in_base(&common), Ok(Base::Origin));
-    // the record's home is the coordinator's tree the registry names, never the main checkout (FR-006)
+    // the record's home is the coordinator's tree the registry names, never the main checkout
     assert_eq!(clone_of(&common), t.path());
     assert_ne!(clone_of(&common), *t.checkout);
 }
@@ -219,7 +216,7 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
     }
     // a name that is no knob lists the knobs
     let err = value(t.path(), "tier").unwrap_err();
-    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, tree-spare, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, hand-in-ref, run-follow-depth, run-follow-cap, run-dispatch, restart-s, restart-max, restart-window-s, map-work, validation, session-restart, builder-read-bar, builder-account, embed-places, research-trees");
+    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, tree-spare, builder-reuse, lane-dispatch, slot-wait-report-only, host-io-report-only, hand-in-ref, run-follow-depth, run-follow-cap, run-dispatch, restart-s, restart-max, restart-window-s, map-work, validation, session-restart, builder-read-bar, builder-account, embed-places, record-places, research-trees");
 }
 
 #[test]
@@ -307,9 +304,8 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     );
     let shown = describe(t.path());
     let lines: Vec<&str> = shown.lines().collect();
-    // 477 T344: two lines a knob, run-follow-depth and run-follow-cap added; 477 T416 run-dispatch (GUARD_EDIT_OK: 477 T416)
-    // 486 T12: restart-s, restart-max, restart-window-s (GUARD_EDIT_OK: 486 T12); 477 T697: map-work; 489 T08: validation; 494 T91: session-restart; 499 T20: builder-read-bar; 499 T26: builder-account; 499 T89: tree-spare; 501 T97: embed-places, research-trees
-    assert_eq!(lines.len(), 55);
+    // a heading, then two lines a knob
+    assert_eq!(lines.len(), 57);
     assert_eq!(
         lines[13],
         "  review-tier        develop-to-main        (default)"
@@ -348,7 +344,6 @@ fn the_old_variable_is_refused_naming_the_fix() {
     assert!(said.contains("make tiers SET=hand-in-base=clone REASON=\"<why>\" in the clone"));
 }
 
-// GUARD_EDIT_OK: feature 461 T134 - the set-time refusal's test
 #[test]
 fn start_base_develop_with_hand_in_base_origin_is_refused_whichever_is_set_second() {
     let (t, common) = recorded("tiers-clash", &json!({}));
@@ -369,8 +364,7 @@ fn start_base_develop_with_hand_in_base_origin_is_refused_whichever_is_set_secon
     assert_eq!(hand_in_base(&common), Ok(Base::Origin));
 }
 
-// 483 T55 (after 483 T51's refusal): the correctness tier asks the review at `staged-to-develop` (the lane's `snapshot/review.rs`), so
-// the knob takes the value again and a record holding it reads it - no longer `builder`, as T51 read it while no tier asked one.
+// The knob takes `staged-to-develop`, and a record holding it reads as that tier and not as `builder`.
 #[test]
 fn staged_to_develop_is_taken_once_the_correctness_tier_asks_its_review() {
     let (t, common) = recorded("tiers-staged-review", &json!({}));
@@ -435,13 +429,12 @@ fn a_worktree_s_common_directory_is_found_from_its_git_file_and_commondir() {
     assert_eq!(review_tier_at(&tree), ReviewTier::Builder);
 }
 
-// 461 T161: the builder count is a knob of the record - the settled count by default, the pool's cap that plus its spare trees
-// (499 T89) - read from any tree of the clone; a count it does not take, or a tree with no git directory, reads none, so each reader
-// keeps its own default.
+// The builder count is a knob of the record, the pool's default cap by default, read from any tree of the clone. A count it does
+// not take, or a tree with no git directory, reads none, so each reader keeps its own default.
 #[test]
 fn the_builder_count_is_a_knob_of_the_record_read_from_any_tree_of_the_clone() {
     let k = knob(BUILDER_COUNT).unwrap();
-    // the settled count itself is the queue's (`builder_queue::BUILDERS`), whose own test holds it to this default (494 T40)
+    // `builder_queue::BUILDERS` is held to this default by the queue crate's own test, which this crate cannot reach
     assert_eq!(k.default.parse::<usize>(), Ok(l7r_base::builder_pool::CAP));
     for bad in ["0", "-1", "five", ""] {
         assert!(k.takes(bad).is_err(), "{bad}");
@@ -471,8 +464,8 @@ fn the_builder_count_is_a_knob_of_the_record_read_from_any_tree_of_the_clone() {
     assert_eq!(builders_at(t.path()), Some(5));
 }
 
-// 499 T89: the pool's spare trees are a knob of the record - 3 by default, the pool's own `SPARE`, 0 taken - read from any tree of
-// the clone, and none where the record does not read, so the pool keeps its default.
+// The pool's spare trees are a knob of the record, the pool's own `SPARE` by default, 0 taken. They are read from any tree of the
+// clone, and are none where the record does not read, so the pool keeps its default.
 #[test]
 fn the_pools_spare_trees_are_a_knob_of_the_record() {
     let k = knob(TREE_SPARE).unwrap();
@@ -493,9 +486,9 @@ fn the_pools_spare_trees_are_a_knob_of_the_record() {
     assert_eq!(tree_spare_at(TempDir::new("tiers-spare-none").path()), None);
 }
 
-// 462 T588 (the GM 2026-11-28, late evening): a builder kept warm across tasks or a fresh one a task is one recorded setting -
-// each word read, its word given back for the brief's log line, a value it does not take refused with the two, and a tree of no
-// clone, or a record that does not read, fresh: the rule before the knob.
+// A builder kept warm across tasks or a fresh one a task is one recorded setting: each word read, its word given back for the
+// brief's log line, and a value it does not take refused with the two. A tree of no clone, or a record that does not read, is
+// fresh.
 #[test]
 fn builder_reuse_reads_fresh_or_warm_and_anything_else_is_refused() {
     for (word, reuse) in [("fresh", Reuse::Fresh), ("warm", Reuse::Warm)] {
@@ -521,8 +514,8 @@ fn builder_reuse_reads_fresh_or_warm_and_anything_else_is_refused() {
     assert!(describe(t.path()).contains("  builder-reuse      warm "));
 }
 
-// Feature 463 T003 (D2, FR-006): the registry names the coordinator's tree, and the switch record is read from it - not from the
-// common directory's parent, which in the develop branch layout is the main checkout `/diagram`, nor from a builder's tree.
+// The registry names the coordinator's tree, and the switch record is read from it: not from the common directory's parent, which
+// in the develop branch layout is the main checkout, nor from a builder's tree.
 #[test]
 fn the_new_layout_reads_the_switch_record_from_the_coordinator_s_tree() {
     let t = repo("tiers-layout");
@@ -540,9 +533,8 @@ fn the_new_layout_reads_the_switch_record_from_the_coordinator_s_tree() {
     assert_eq!(hand_in_base(&t.common).unwrap(), Base::Staged);
 }
 
-// RED FIRST (468 T203; the GM 2026-12-05, docs/process/process-decisions.md "Validation re-runs only what the fix-up touched"): the
-// landing tier's re-run after a fix-up is partial only where the record says `fixup-partial`; no record, `full`, or one that does
-// not read is the whole gate, the rule before the value.
+// The landing tier's re-run after a fix-up is partial only where the record says `fixup-partial`; no record, `full`, or one that
+// does not read is the whole gate.
 #[test]
 fn a_fix_up_s_re_run_is_partial_only_where_the_record_says_fixup_partial() {
     let (t, common) = recorded("tiers-partial", &json!({}));
@@ -558,7 +550,7 @@ fn a_fix_up_s_re_run_is_partial_only_where_the_record_says_fixup_partial() {
     assert!(!fixup_partial(&bad));
 }
 
-// 468 T78: the lane's runner dispatches only where the record says `runner`; no record, or one that does not read, is the session's.
+// The lane's runner dispatches only where the record says `runner`; no record, or one that does not read, is the session's.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn the_runner_dispatches_only_where_the_record_says_runner() {
@@ -575,9 +567,8 @@ fn the_runner_dispatches_only_where_the_record_says_runner() {
     assert!(!runner_dispatches(&bad));
 }
 
-// GUARD_EDIT_OK: feature 477 T416 - the run list's dispatch knob's test
-// 477 T416: the lane's runner takes the run list's next task only where the record says `runner`; no record, `session`, or one
-// that does not read is the session's, and the knob stands apart from `lane-dispatch`.
+// The lane's runner takes the run list's next task only where the record says `runner`; no record, `session`, or one that does
+// not read is the session's, and the knob stands apart from `lane-dispatch`.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn the_runner_takes_the_run_list_only_where_the_record_says_runner() {
@@ -596,8 +587,7 @@ fn the_runner_takes_the_run_list_only_where_the_record_says_runner() {
     assert!(!run_dispatches(&bad));
 }
 
-// 477 T269: the knob `handover-at` is retired with the Stop hold it set (the GM chose autocompact); a record still holding it
-// leaves every other knob readable.
+// A record still holding the retired knob `handover-at` leaves every other knob readable.
 #[test]
 fn the_retired_handover_threshold_is_no_knob() {
     assert!(knob("handover-at").is_err());
@@ -608,8 +598,8 @@ fn the_retired_handover_threshold_is_no_knob() {
     assert_eq!(value(t.path(), LANE_DISPATCH).unwrap(), "session");
 }
 
-// 470 T106: the build-slot waits only reported where the knob reads `on`; no record, `off` or a record that does not read is
-// the rule before the knob.
+// The build-slot waits are only reported where the knob reads `on`; no record, `off` or a record that does not read lets them
+// step the builder count.
 #[test]
 fn slot_wait_report_only_reads_on_and_anything_else_is_the_rule_before_it() {
     for (state, on) in [("on", true), ("off", false), ("yes", false)] {
@@ -623,8 +613,8 @@ fn slot_wait_report_only_reads_on_and_anything_else_is_the_rule_before_it() {
     assert!(!slot_wait_report_only(&none.common));
 }
 
-// 470 T119: the host's io only reported where the knob reads `on`; no record, `off` or a record that does not read is the rule
-// before the knob.
+// The host's io is only reported where the knob reads `on`; no record, `off` or a record that does not read lets it step the
+// builder count.
 #[test]
 fn host_io_report_only_reads_on_and_anything_else_is_the_rule_before_it() {
     for (state, on) in [("on", true), ("off", false), ("yes", false)] {
@@ -638,8 +628,8 @@ fn host_io_report_only_reads_on_and_anything_else_is_the_rule_before_it() {
     assert!(!host_io_report_only(&none.common));
 }
 
-// 463 T158 (step 9, unit B1): the hand-in kept on its handout's task branch where the knob reads `branch`; no record, `done-ref`
-// or a record that does not read is the done refs, the rule before the knob.
+// A hand-in is kept on its handout's task branch where the knob reads `branch`; no record, `done-ref` or a record that does not
+// read is the done refs.
 #[test]
 fn hand_in_ref_reads_branch_and_anything_else_is_the_done_refs() {
     for (state, branch) in [("branch", true), ("done-ref", false), ("task", false)] {
@@ -654,12 +644,12 @@ fn hand_in_ref_reads_branch_and_anything_else_is_the_done_refs() {
     );
 }
 
-// A RECORD MISSING FROM A TREE OF THIS PROJECT IS REFUSED, NOT READ AS THE DEFAULT (477 T176): the mirror's build read a
-// coordinator's tree that 484 T13 had moved the record out of, and the lane ran `origin` batches under the staged setting.
+// A record missing from a tree of this project is refused, not read as the default: where the record has moved past the build
+// reading it, the lane would otherwise run on the defaults and not on the settings that stand.
 #[test]
 fn a_record_missing_from_a_tree_of_this_project_is_refused_not_read_as_its_default() {
     let r = repo("tiers-missing");
-    // a fixture's world, no workspace manifest: the default, as before
+    // a fixture's world, no workspace manifest: the default
     assert_eq!(value(r.path(), HAND_IN_BASE), Ok("origin".to_owned()));
     std::fs::create_dir_all(r.path().join("rust")).unwrap();
     std::fs::write(r.path().join("rust/Cargo.toml"), "").unwrap();
@@ -668,8 +658,7 @@ fn a_record_missing_from_a_tree_of_this_project_is_refused_not_read_as_its_defau
     assert!(err.starts_with(&head), "{err}");
 }
 
-// 494 T91: the coordinating session is restarted onto an update only where the record says `on`; unset, off or unread, never.
-// GUARD_EDIT_OK: feature 494 T91 - adding an operation, the coordinator's restart switch read
+// The coordinating session is restarted onto an update only where the record says `on`; unset, off or unread, never.
 // Asserts COORDINATOR_KEPT_AWAKE.restart_on_update.
 #[test]
 fn the_session_is_restarted_only_where_the_record_says_on() {
@@ -684,7 +673,7 @@ fn the_session_is_restarted_only_where_the_record_says_on() {
     }
 }
 
-// 499 T20: the whole-read bar is the record's number, 8,000 bytes unset or unread, and 0 is no bar.
+// The read bar is the record's number, 8,000 bytes unset or unread, and 0 is no bar.
 #[test]
 fn the_read_bar_is_the_record_s_bytes_and_0_is_none() {
     for (record, bar) in [
@@ -698,7 +687,7 @@ fn the_read_bar_is_the_record_s_bytes_and_0_is_none() {
     }
 }
 
-// 499 T26: the builders' account is the record's word, the login unset or unread.
+// The builders' account is the record's word, the login unset or unread.
 #[test]
 fn the_builder_account_is_the_record_s_word_and_inherit_unset() {
     for (record, account) in [
@@ -711,8 +700,8 @@ fn the_builder_account_is_the_record_s_word_and_inherit_unset() {
     }
 }
 
-// 501 T97: the archive searches and the research queues at once are the record's counts, one and three where it says none or does
-// not read.
+// The archive searches and the research queues at once are the record's counts, one and three where it says none or does not
+// read.
 #[test]
 fn the_research_counts_are_the_record_s_and_their_defaults_unread() {
     let set = |name: &str, state: &str| json!({name: {"state": state}});
@@ -728,4 +717,8 @@ fn the_research_counts_are_the_record_s_and_their_defaults_unread() {
         assert_eq!(super::research_trees(&common), trees, "{record}");
     }
     assert_eq!(super::embed_places_at(Path::new("/no/such/tree")), 1);
+    // the record's heavy commands
+    let (repo, _) = recorded("tiers-record-places", &set("record-places", "2"));
+    assert_eq!(super::record_places_at(repo.path()), 2);
+    assert_eq!(super::record_places_at(Path::new("/no/such/tree")), 3);
 }

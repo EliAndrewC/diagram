@@ -1,18 +1,14 @@
-// `make lane-stop [NOW=1] [TIER=lane|check]` (feature 461 T12, T135; 464 T58; 497 T86): both runners' stops - the lane's first, then
-// the correctness tier's - or the one `TIER=` names, and ONE closing line naming what became of each, printed LAST.
+// `make lane-stop [NOW=1] [TIER=lane|check]`: both runners' stops, the lane's first and then the correctness tier's, or the one `TIER=`
+// names; then one closing line naming what became of each, printed last.
 //
-// ONE RUNNER WHERE TOLD (497 T86; the GM 2026-12-20: "why does the same command that starts validation stop promotion and vice
-// versa?!"): each runner is a process of its own with its own supervisor, tree and open work, so `TIER=` stops one and leaves the
-// other, its check or batch in flight untouched. `NOW=1` with none named stops nothing while either lives: it says what each would
-// lose ([`in_flight`]) and asks for the one. Asked without `NOW=1`, both end after what they have in flight and lose nothing, so none
-// need be named. WHY: on 2026-12-20 promotion's check-3369 was thrown away after 23 minutes to end validation's batch.
+// ONE RUNNER WHERE TOLD. Each runner is a process of its own with its own supervisor, tree and open work, so `TIER=` stops one and leaves
+// the other's check or batch in flight untouched. `NOW=1` throws away what is in flight, so with no runner named it stops nothing while
+// either lives: it says what each would lose ([`in_flight`]) and asks for the one. Without `NOW=1` both end after what they have in flight
+// and lose nothing, so none need be named.
 //
-// Why the closing line (464 T58): every "lane-stop left the lane's runner running" report (2026-11-29 10:37Z and 19:53Z,
-// 2026-11-30 04:38Z) was read through `make lane-stop 2>&1 | tail -1`, and the last line was the correctness tier's alone. The
-// lane's line before it said `lane: no runner` twice - its runner had already stopped on its own error (09:52Z, 04:33Z; the next
-// `make lane-start` took the free lock with a new pid) - and once its runner WAS stopped (the log's `stop` line, 19:53:30Z, pid
-// 3229149). `holder()` found every live runner; the output hid the lane's half. So the last line carries both halves, and a
-// runner that was not running names its own last `stop` line, whose `why` says how it ended.
+// THE CLOSING LINE CARRIES BOTH HALVES because the command is often read through `tail -1`. A last line of the correctness tier's alone
+// hides what became of the lane's runner, and reads as if it had been left running. A runner that was not running names its own last `stop`
+// line, whose `why` says how it ended.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -30,8 +26,8 @@ const WHY_CHARS: usize = 80;
 
 const BOTH: [Which; 2] = [Which::Lane, Which::Check];
 
-// `NOW=1`: the runner `one` names ended at once; with none named, refused over what each would lose at `at` (seconds since the
-// epoch) while either runner's lock is held, nothing signalled. With neither running there is nothing to choose: said as before.
+// `NOW=1`: the runner `one` names ended at once. With none named it is refused, nothing signalled, over what each would lose at `at`
+// (seconds since the epoch) while either runner's lock is held; with neither running there is nothing to choose, and [`stop`] says so.
 pub(super) fn now(common: &Path, one: Option<Which>, wait_s: f64, at: f64) -> Reply {
     if one.is_some()
         || !BOTH
@@ -59,8 +55,8 @@ pub(super) fn now(common: &Path, one: Option<Which>, wait_s: f64, at: f64) -> Re
     }
 }
 
-// Both runners, or the one `one` names, stopped (`now`: its group ended at once; otherwise asked to end after its batch or snapshot
-// in flight, waited for `wait_s`), each one's lines as before, then the closing line.
+// Both runners, or the one `one` names, stopped (`now`: its group ended at once; otherwise asked to end after its batch or snapshot in
+// flight, waited for `wait_s`): each one's own lines, then the closing line.
 pub(super) fn stop(common: &Path, now: bool, one: Option<Which>, wait_s: f64) -> Reply {
     let mut all = Reply {
         stdout: String::new(),

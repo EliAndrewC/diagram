@@ -139,7 +139,7 @@ fn what_is_exempt_by_its_path() {
         "docs/a.md",
         "specs/412-x/a_cells_by_address.txt",
         "docs/.worktrees",
-        // the old layout's `.clones/` is gone (476 T28): a directory of that name is any other directory
+        // a directory named `.clones` holds no other tree's copy: it is any other directory
         "x/.clones/y.md",
         ".clones/b1/y.md",
     ] {
@@ -188,7 +188,7 @@ fn a_staged_move_is_nothing_this_change_wrote_and_no_base_reads_the_worktree() {
     assert_eq!(findings(&none).len(), 1);
 }
 
-// Work already checked is no part of the delta where a base is named (511 T09); with none named, all that main lacks is.
+// Work already checked is no part of the delta where a base is named; with none named, all that main lacks is.
 #[test]
 fn a_named_base_leaves_out_what_was_committed_below_it() {
     // Asserts HOUSE_STYLE_CORRECTED.delta_fails_quick.
@@ -205,8 +205,8 @@ fn a_named_base_leaves_out_what_was_committed_below_it() {
 
 #[test]
 fn a_line_past_the_regex_engine_s_backtrack_limit_is_scanned_to_its_end() {
-    // feature 449 T151: a 157 KB one-line JSON hung the scan (fancy_regex's error at its step limit, repeated without advancing); on a
-    // 60 KB line, its one British word at the very end, the words' search finds the word - an error there would end the scan with none
+    // the line is long enough that a step limit would stop the search, and its one British word stands at the very end: an error there
+    // would end the scan with none found
     let line = format!("{{\"x\": \"{}colour\"}}", "a b ".repeat(15_000));
     let hits: Vec<String> = words()
         .find_iter(&line)

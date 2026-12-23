@@ -1,11 +1,14 @@
-// THE CLAIMS A CHANGE STILL OWES, READ BEFORE THE GATE (497 T59): the claims gate's own owed reading (`index::owed` over the rows now,
-// the index and the page store a landing reads, as `carry::classified` asks it) narrowed to the claims a change's files bear on - its
-// unit's file (the reading the lane's attribution gives a gate's `owed (<why>): <key>` row), or a question page the claim's check reads
-// (`bundle::read_pages`: its cited pages and those their pointers reach), so a claim owed because a change edited its page is that
-// change's too. The hand-in says them on the lane's owed line (`land_hand_in`'s `hand_in/claims_owed.rs`) and a snapshot batch holds
-// their change out before its gate (`lane_batch`'s `run/snapshot/claims_owed.rs`), less the claims a check in flight is judging
-// ([`in_flight_keys`]). WHY: 496 T12 (3663bb8b34) was handed in owing impl-drift on 2 claims, told only in its report; lane-621's
-// first attempt met them at claims-gate.sh after 14.3 minutes, 11 changes in it (2026-12-20T05:54Z).
+// The claims that a change still owes a check, read before the gate runs, because the gate itself meets them only after many minutes and
+// then refuses every other change beside this one.
+//
+// This is the claims gate's own reading (`index::owed`, over the index and page store that a landing reads), narrowed to the claims that
+// the change's files bear on: a claim whose unit is in one of the files, or whose check reads one of them as a question page
+// (`bundle::read_pages`: the pages it cites and those their pointers reach). A claim owed because a change edited its page is thus that
+// change's too.
+//
+// A hand-in names these claims on the lane's owed line (`land_hand_in`'s `hand_in/claims_owed.rs`). A snapshot batch holds their change
+// out before its gate (`lane_snapshot`'s `run/snapshot/claims_owed.rs`), except for claims that a check in flight is judging
+// ([`in_flight_keys`]).
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -16,7 +19,7 @@ use crate::record::repo::Fail;
 
 use super::index::{current, owed, QUESTIONS};
 
-// A claim owed a check, the gate's key and why, and the files of those asked about that it is owed through.
+// A claim owed a check: the gate's key, the reason, and which of the files asked about it is owed through.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Owed {
     pub key: String,
@@ -29,8 +32,7 @@ fn unit_of(key: &str) -> &str {
     key.split_once("::").map_or(key, |(u, _)| u)
 }
 
-// Whether `f` lies under a path the claims read: the engine and procedures the gate's base read takes (`report::BASE_PATHS`) or the
-// question pages.
+// Does `f` lie under a path that the claims read: the engine and procedures (`report::BASE_PATHS`), or the question pages?
 fn read_by_claims(f: &str) -> bool {
     super::report::BASE_PATHS
         .iter()
@@ -38,8 +40,9 @@ fn read_by_claims(f: &str) -> bool {
         .any(|b| f == *b || f.starts_with(&format!("{b}/")))
 }
 
-// Each claim owed a check at `root` that one of `files` bears on, in the gate's order; none where `root` holds no engine
-// (claims-gate.sh is silent there) or no file of `files` lies under a path the claims read, so a hand-in of specs alone reads nothing.
+// Each claim owed a check at `root` that one of `files` bears on, in the gate's order. None where `root` holds no engine, since
+// `claims-gate.sh` asks nothing there, or where none of `files` lies under a path the claims read, so that a hand-in of specs alone
+// costs no reading.
 //
 // # Errors
 //
@@ -73,9 +76,9 @@ pub fn owed_in(root: &Path, files: &[String]) -> Result<Vec<Owed>, Fail> {
     Ok(out)
 }
 
-// The claims the checks in flight at `root` judge (`flight::live`): each live bundle's `units.json` keys (impl-drift's) or
-// `triage.json`'s `units` (claims-triage's). A bundle whose keys cannot be read covers no claim, so an owed claim no readable bundle
-// names still holds its change: the gate would wait out every check in flight and refuse it all the same.
+// The claims that the checks in flight at `root` are judging (`flight::live`): the keys of each live bundle's `units.json` (impl-drift's)
+// or of `units` in its `triage.json` (claims-triage's). A bundle whose keys cannot be read covers no claim, so a change that owes one
+// is still held; let through, it would wait out every check in flight at the gate and be refused all the same.
 #[must_use]
 pub fn in_flight_keys(root: &Path) -> BTreeSet<String> {
     let live = super::flight::live(root, super::flight::now()).unwrap_or_default();

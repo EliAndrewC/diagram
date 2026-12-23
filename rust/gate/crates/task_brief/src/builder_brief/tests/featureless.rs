@@ -1,13 +1,12 @@
-// RED FIRST (477 T108; the round arbiter's ruling ask:r329-unbriefable): r329, the lane's integrate repair of 2026-12-07, names
-// no feature, and its ejected change was the `main` repair r326's hand-in. `make builder-next` printed `make builder-brief T=r326
-// F= KIND=fix REPAIR=r329`, refused by its usage line (F= required), and `T=r326 F=477` was refused as not the entry's brief: no
-// route briefed it. A lane repair is briefed by `REPAIR=` alone, its task, feature and kind the entry's.
+// A lane repair is briefed by `REPAIR=` alone, its task, feature and kind the entry's: an integrate repair can name no feature, its
+// ejected change being a `main` repair's hand-in, and then no `T=` and `F=` brief it - the usage line requires an `F=`, and any
+// feature given is not the entry's.
 
 use l7r_gate_core::ci::fixtures::put;
 
 use super::{common_of, env, pool_of, run, words, world};
 
-// r329's entry, its eject line and its change's done line, as the lane and the pool logged them.
+// Such an entry, its eject line and its change's done line, as the lane and the pool log them.
 const R329: &str = r#"{"utc":"2026-12-07T14:05:26Z","repair":"r329","feature":"","tasks":[],"kind":"integrate","ejected":["5b145f35a14ddbf4bf7ee90d95a6830fdc89565c"],"batch":"lane-267","why":"with","units":["rust/gate/crates/rustc/src/rustc/kept/stood.rs (added or deleted by one side)"],"attempt":"reverted with c95a7d6971 (repair r328) and carried back onto refs/heads/staging 4875283ab0, it stops - it rests on that change's lines"}"#;
 const EJECT: &str = r#"{"utc":"2026-12-07T14:05:26Z","event":"eject","batch":"lane-267","change":"5b145f35a14ddbf4bf7ee90d95a6830fdc89565c","repair":"r329","why":"with","with":"r328"}"#;
 const DONE: &str = r#"{"utc":"2026-12-07T14:02:11Z","event":"done","tree":"/diagram/.worktrees/b4","detail":"main r326","commit":"5b145f35a14ddbf4bf7ee90d95a6830fdc89565c","repair_of":"r326","base":"staged"}"#;
@@ -53,9 +52,9 @@ fn a_feature_less_repair_is_briefed_by_repair_alone() {
     drop(dir);
 }
 
-// 499 T66 (r673, 2026-12-20): a fix repair a later ejection JOINED (468 T200), the joined change a lane repair's hand-in (`main
-// r2`), read that change's task as the feature-less member `:r2`, which this brief refused (`` names no feature or task) while
-// `REPAIR=` takes the entry's set alone. The hand-in gives its own entry's tasks (r2 names none), so the brief is the fix's own.
+// A fix repair a later ejection JOINED, the joined change a lane repair's hand-in (`main r2`), must not read that change's task as
+// a feature-less member `:r2`, which no brief can take while `REPAIR=` takes the entry's set alone. The hand-in gives its own
+// entry's tasks (r2 names none), so the brief is the fix's own.
 #[test]
 fn a_repair_joined_by_a_lane_repair_s_hand_in_is_briefed_by_repair_alone() {
     let (dir, root) = world("brief-joined-lane");

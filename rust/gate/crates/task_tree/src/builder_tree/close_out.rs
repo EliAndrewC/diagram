@@ -1,22 +1,17 @@
-// A CLOSE-OUT HOLDS ITS POOL TREE FROM ITS TAKE TO ITS RECORD (500 T06): `l7r-gate builder-tree close-out <feature> <task>` (`make
-// procedure-hold`, which `make procedure-take` asks before its take) records a hold of the pool tree it runs in for that task's
-// close-out, in `<git common dir>/close-out-holds.json` ([`FILE`]) under the registry's turn, a `close-out` line of the pool's log;
-// `close-out-free <feature> <task>` (`make procedure-free`, the close-out workflow's last step, after its filing) drops it, a
-// `close-out-free` line. While it stands, whoever the registry says holds the tree:
-// - a handout passes the tree over, said (`passed_over`): free in the registry, it is still no free tree;
-// - a release leaves the tree where it stands, never parked at another commit (`freed`): the close-out's commits and edits stay;
+// A close-out holds its pool tree from its take to its record: `l7r-gate builder-tree close-out <feature> <task>` (`make procedure-hold`,
+// which `make procedure-take` asks before its take) records a hold of the pool tree it runs in, in [`FILE`] under the registry's turn;
+// `close-out-free <feature> <task>` (`make procedure-free`, the close-out workflow's last step, after its filing) drops it. Each writes
+// a line of the pool's log. While the hold stands, whoever the registry says holds the tree:
+// - a handout passes the tree over, and says so: free in the registry, it is still no free tree;
+// - a release leaves the tree where it stands, never parked at another commit: the close-out's commits and edits stay;
 // - the shed never drops it (`shed.rs`).
+// Without it a tree that reads free is handed out under its close-out, whose uncommitted record goes to a keep ref.
 //
-// Kept beside the registry, not as one of its holds: the task a close-out closes is handed in and may land while its close-out runs,
-// and a landing frees the trees its tasks hold, so a hold by the task, or the one the tree already has (the task's own held tree, or
-// another task's), can end before the record; and a word added to a hold's tasks would move its base ref, its task branch and the
-// holder its hand-in reads. A tree free in the registry stays free there, so a filing made in it (`make task-add CLOSE_OUT=`) goes
-// onto `staging` as any released tree's does (task_add's `released.rs`, 464 T147). A tool's tree (the coordinator's) or a tree no
-// pool entry names is never handed out, so nothing is held there, said.
-//
-// WHY: at 04:11Z on 2026-12-21 the pool handed out light2 for 500 T04 while 495 T97's close-out ran there: its procedure-take had
-// recorded nothing in the pool, so the tree read free (499 T63's, released at 00:59Z); the handout pinned the close-out's uncommitted
-// record under refs/l7r/keep/499-T63-parked, and the close-out's verdict-apply then refused on T04's clean branch.
+// It is kept beside the registry, not as one of its holds. The task a close-out closes may land while the close-out runs, and a landing
+// frees the trees its tasks hold, so a hold by that task, or the one the tree already has, can end before the record. And a word added
+// to a hold's tasks would move its base ref, its task branch and the holder its hand-in reads. A tree free in the registry stays free
+// there, so a filing made in it (`make task-add CLOSE_OUT=`) goes onto `staging` as any released tree's does (task_add's
+// `released.rs`). A tool's tree, or one no pool entry names, is never handed out, so nothing is held there.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -40,7 +35,7 @@ pub struct Hold {
 }
 
 impl Hold {
-    // Who holds it, as a reader names it: `495 T97's close-out`.
+    // Who holds it, as a reader names it: `<feature> <task>'s close-out`.
     #[must_use]
     pub fn holder(&self) -> String {
         format!("{} {}'s close-out", self.feature, self.task)
@@ -91,7 +86,6 @@ fn put(common: &Path, list: &[Hold]) -> String {
     }
 }
 
-// The close-out hold on `tree` under `common`, none where no close-out holds it.
 #[must_use]
 pub fn holding(common: &Path, tree: &Path) -> Option<Hold> {
     let at = resolved(tree);
@@ -109,7 +103,7 @@ pub(super) fn hold(p: &Pool, feature: &str, task: &str, env: &Env) -> Reply {
         let said = format!("builder-tree: {} is no builder's pool tree, never handed out - no hold for {feature} {task}'s close-out, none needed\n", p.top.display());
         return reply(said, String::new(), 0);
     };
-    // held for the conversion's own close-out task (500 T62): the pool's hold is the close-out's, dropped by its hand-in
+    // the tree is held by the task whose work is this close-out: that hold is enough, and its hand-in drops it
     let own = l7r_queue::builder_queue::policy::closing::own_task(&p.top, feature, task);
     if own.is_some_and(|(home, own)| t.feature == home && t.tasks.contains(&own)) {
         let said = format!(

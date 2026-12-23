@@ -1,9 +1,6 @@
 # `rust/gate/crates/lane_base/` - what every lane crate reads
 
-It starts, gates and lands nothing, and names no other lane crate.
-
-What each crate builds on is in `rust/gate/CLAUDE.md`. How a module works, and why, is its head comment: a new module gets one row here, of one
-line, and its account goes there.
+It names no other lane crate.
 
 | crate | look here when | builds on |
 |---|---|---|

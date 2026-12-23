@@ -1,4 +1,4 @@
-// The owed list's and the rulings' commands, and the proof's replay over a fixture transcript.
+// The owed list's and the rulings' commands, and the replay (`promise-scan`) over a fixture transcript.
 
 use std::path::PathBuf;
 
@@ -188,8 +188,8 @@ fn the_replay_counts_a_day_s_final_messages() {
     );
 }
 
-// A FILE ruling ranks the task it names (461 T224): its open box tagged `[bugfix]`, the scheduling policy's class, so the promise is
-// not left to the queue; a box already in a class is left as it is; a task with no open box, or a NAMED that is a title, is refused
+// A FILE ruling ranks the task it names: its open box tagged `[bugfix]`, the scheduling policy's class, so the promise is not
+// left to the queue; a box already in a class is left as it is; a task with no open box, or a NAMED that is a title, is refused
 // with the filing that ranks it.
 #[test]
 fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
@@ -223,7 +223,7 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
         assert!(out.contains(&said), "{out}");
     }
     assert_eq!(std::fs::read_to_string(dir.join("tasks.md")).unwrap(), now);
-    // moved to the new layout (498 T05): tagged where it stands
+    // the feature moved under `specs/open/features/`: tagged where it stands
     let open = d.join("specs/open/features");
     std::fs::create_dir_all(&open).unwrap();
     let dir = open.join("461-landing-lane");
@@ -287,8 +287,8 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
     assert_eq!(rulings_since(&d, "").len(), 6);
 }
 
-// 468 T142: a date alone is the GM's date (UTC-5, the knob's seam beside it); a time is UTC; an agent of the session holds an item
-// whose `#<id>` its description or prompt names, and nothing else.
+// A date alone is the GM's date (UTC-5, the knob's seam beside it); a time is UTC; an agent of the session holds an item whose
+// `#<id>` its description or prompt names, and nothing else.
 #[test]
 fn a_date_is_the_gm_s_and_a_running_agent_s_named_item_is_in_hand() {
     use super::{due, in_hand, running};
@@ -308,7 +308,7 @@ fn a_date_is_the_gm_s_and_a_running_agent_s_named_item_is_in_hand() {
     assert!(running("").is_empty() && running("/nonexistent/t.jsonl").is_empty());
 }
 
-// 468 T142: the reminder passes over a due item a running agent of the session names, and names the one no agent holds.
+// The reminder passes over a due item a running agent of the session names, and names the one no agent holds.
 #[test]
 fn the_reminder_passes_an_item_a_running_agent_holds() {
     use super::remind;
@@ -333,9 +333,9 @@ fn the_reminder_passes_an_item_a_running_agent_holds() {
     assert!(late[0].starts_with("#2 unheld"), "{late:?}");
 }
 
-// 477 T276: an owed round-arbiter trigger is named on the session's prompt, oldest first with its age and the command that rules
-// it, beside the owed list's line or alone - `ask:lane-477-T241` sat unruled 7 h while every prompt said `none due`. A builder's
-// own reversal (its `by`) holds only that builder's dispatches and is not the session's to rule, so it is left out.
+// An owed round-arbiter trigger is named on the session's prompt, oldest first with its age and the command that rules it, beside
+// the owed list's line or alone. A builder's own reversal (its `by`) holds only that builder's dispatches and is not the
+// session's to rule, so it is left out.
 #[test]
 fn a_prompt_names_the_owed_arbiter_triggers() {
     use crate::guards::escalation_hooks::judge;
@@ -389,9 +389,8 @@ fn a_prompt_names_the_owed_arbiter_triggers() {
     );
 }
 
-// RED FIRST (494 T63): on 2026-12-19 06:57Z the prompt named `round:spec-fidelity|plan:489-...#T78@3` to the session while the builder
-// in `b1` held T78, and the session bundled its own tree's stub. A plan review's trigger whose task a builder's tree holds is that
-// builder's to rule, so it is left out; once no tree holds the task, the session is told.
+// A plan review's trigger whose task a builder's tree holds is that builder's to rule, so it is left out: told of it, the session
+// would bundle its own tree's stub of the section. Once no tree holds the task, the session is told.
 #[test]
 fn a_plan_trigger_whose_task_a_builder_holds_is_not_the_session_s() {
     use super::arbiter;
@@ -434,8 +433,8 @@ fn a_plan_trigger_whose_task_a_builder_holds_is_not_the_session_s() {
     assert!(!said.contains("t78-third"), "{said}");
 }
 
-// 499 T23 (the GM 2026-12-20): under the soft cap's pause a due item is named once, at a prompt or a Stop, and not again until the
-// pause lifts - on 2026-12-20 from 16:48Z the same rows were named at each stop and each prompt; a new pause names it once more.
+// Under the soft cap's pause a due item is named once, at a prompt or a Stop, and not again until the pause lifts; a new pause
+// names it once more.
 #[test]
 fn the_soft_cap_s_pause_names_a_due_item_once() {
     use super::{note, remind};
@@ -471,7 +470,7 @@ fn the_soft_cap_s_pause_names_a_due_item_once() {
         "owed: 2 open, none due - `make owed`"
     );
     assert!(remind(&d, 86_400 * 30, "").is_empty());
-    // the pause lifted, both are named as before
+    // the pause lifted, both are named again
     l7r_lane::pool_hold::resume(&common).unwrap();
     assert_eq!(remind(&d, 86_400 * 30, "").len(), 2);
     assert!(note(&d, "").unwrap_or_default().contains("#1 first"));

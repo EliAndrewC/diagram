@@ -1,4 +1,4 @@
-// The boxes a re-applied change filed again, dropped (464 T134): by id and words, the lines under each with it.
+// The boxes that a change applied again files a second time are dropped by id and words, with the lines under each.
 
 use l7r_gate_core::ci::fixtures::{commit, git, repo};
 
@@ -29,7 +29,7 @@ fn a_zero_context_diff_names_the_new_side_s_added_lines() {
 #[test]
 fn only_an_added_box_of_a_held_id_and_words_is_dropped_with_the_lines_under_it() {
     let base = "- [ ] T1 one\n  r\n- [ ] T2 two\n  r\n";
-    // line 5-6 add T1 again, 7-8 add T2 with other words, 9 a new T3
+    // lines 5 and 6 add T1 again, 7 and 8 add T2 with other words, 9 adds a new T3
     let merged = "- [ ] T1 one\n  r\n- [ ] T2 two\n  r\n- [ ] T1 one\n  r\n- [ ] T2 other\n  r\n- [ ] T3 new\n";
     let (kept, ids) = dropped(base, merged, "", &[5, 6, 7, 8, 9]);
     assert_eq!(ids, ["T1"]);
@@ -44,7 +44,7 @@ fn only_an_added_box_of_a_held_id_and_words_is_dropped_with_the_lines_under_it()
 
 #[test]
 fn an_added_box_the_base_holds_only_in_its_archive_is_dropped() {
-    // 468 T12: the base's tasks.md and its archive read as one - r105's T641, ticked and archived, filed again open
+    // the base ticked and archived T1, and the pick files it again open
     let (open, done) = ("- [ ] T2 two\n", "- [x] T1 one\n  r\n");
     let base = format!("{open}{done}");
     let merged = "- [ ] T2 two\n- [ ] T1 one\n  r\n";
@@ -59,14 +59,14 @@ fn an_added_box_the_base_holds_only_in_its_archive_is_dropped() {
 
 #[test]
 fn a_withdrawal_and_its_open_copy_stand_once_withdrawn_whichever_side_added_which() {
-    // 468 T70: the base's withdrawal, an open copy added - the copy goes
+    // the base holds the withdrawal and an open copy is added: the copy goes
     let gone = "- [x] T1 one Withdrawn 2026-12-02: a duplicate\n  r\n";
     let merged = format!("{gone}- [ ] T1 one\n  r\n");
     assert_eq!(
         dropped(gone, &merged, "", &[3, 4]),
         (gone.to_owned(), vec!["T1".to_owned()])
     );
-    // the base's open box, a withdrawal added: the open box goes with its lines, whichever of the two `  r` git called added
+    // the base's box is open and a withdrawal is added: the open box goes with its lines, whichever of the two `  r` git calls added
     let open = "- [ ] T1 one\n  r\n";
     let merged = format!("{open}{gone}");
     let want = (gone.to_owned(), vec!["T1".to_owned()]);
@@ -74,13 +74,13 @@ fn a_withdrawal_and_its_open_copy_stand_once_withdrawn_whichever_side_added_whic
         let got = dropped(open, &merged, "", &at);
         assert_eq!(got, want, "{at:?}");
     }
-    // another task's words with ` Withdrawn` in them are not this one's
+    // words that only begin like a withdrawal are not one
     assert!(!withdrawn("one Withdrawnish", "one") && withdrawn("one Withdrawn x", "one"));
 }
 
 #[test]
 fn an_open_box_s_stub_and_a_closed_box_with_no_stub_leave_the_plan_as_it_is() {
-    // 468 T70: only a closed box's unfilled stub goes; an open box's stub stands, and a closed box with no stub drops nothing
+    // only a closed box's unfilled stub goes: an open box's stub stands, and a closed box with no stub drops nothing
     let dir = l7r_base::tempdir::TempDir::new("taken-unstubbed");
     let plan = l7r_gate_plan::plan::template::TEMPLATE.replace("{T}", "T1");
     std::fs::write(dir.path().join("plan.md"), &plan).unwrap();
@@ -93,9 +93,8 @@ fn an_open_box_s_stub_and_a_closed_box_with_no_stub_leave_the_plan_as_it_is() {
     );
 }
 
-// A LANE'S PICK OF ITS CHAIN FILES NO BOX AGAIN (477 T183, lane-324's 484 T27): main holds the box mid-file, the pick's clean merge
-// would append it after the filing - dropped, the copy still made with its change's subject; a pick that stops is None, a copy git
-// refuses to commit an error.
+// main holds the box in the middle of the file, and the pick's clean merge would append it again after the filing. It is dropped,
+// and the copy is still made with its change's subject. A pick that stops gives None, and a copy that git refuses to commit an error.
 #[test]
 fn a_pick_copy_lays_no_box_head_holds_and_still_makes_its_copy() {
     let dir = repo("land-pick-copy");
@@ -119,7 +118,7 @@ fn a_pick_copy_lays_no_box_head_holds_and_still_makes_its_copy() {
     assert_eq!(text.matches("T27").count(), 1, "{text}");
     let of = |c: &str| git(&dir, &["log", "-1", "--format=%s%x00%at", c]);
     assert_eq!(of("HEAD"), of(&change));
-    // a pick that stops: None, its stop the caller's
+    // a pick that stops gives None, its stop left to the caller
     git(&dir, &["reset", "-q", "--hard"]);
     git(&dir, &["checkout", "-q", "--detach", &b0]);
     commit(&dir, rel, "- [ ] T01 other\n- [ ] T02 two\n");
@@ -127,15 +126,15 @@ fn a_pick_copy_lays_no_box_head_holds_and_still_makes_its_copy() {
     git(&dir, &["checkout", "-q", "--detach", &main]);
     assert_eq!(pick_copy(&dir, &clash), Ok(None));
     git(&dir, &["reset", "-q", "--hard"]);
-    // a copy git refuses to commit (a signing that fails): said
+    // git refuses to commit the copy, its signing failing
     git(&dir, &["config", "commit.gpgSign", "true"]);
     git(&dir, &["config", "gpg.program", "false"]);
     let e = pick_copy(&dir, &f).unwrap_err();
     assert!(e.contains("the copy of"), "{e}");
 }
 
-// 497 T62: a merge of the chain is copied as what it changes against its first parent, so a filing only a merge brings is laid, under
-// the merge's own message, as one commit, and a box of it main holds already is not laid again.
+// A merge of the chain is copied as what it changes against its first parent: a filing that only the merge brings is laid, in one
+// commit under the merge's own message, and a box of it that main holds already is not laid again.
 #[test]
 fn a_pick_copy_of_a_merge_lays_what_the_merge_brings() {
     let dir = repo("land-pick-copy-merge");

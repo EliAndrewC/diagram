@@ -1,13 +1,15 @@
-// A TASK FILING A REV HOLDS ALREADY (477 T619): a commit that changes only its features' tasks and plans (their rolled-over parts
-// too), adds at least one box, and whose every change `rev` holds by content - each box it adds there by id and words (the tasks and
-// their archive read as one, [`super::held_at`]), none it removes still there with its words, each plan line it adds standing in
-// that feature's plan or plan-done.md - is a filing `rev` took already, and the filing's replay (`file_staged/replay.rs`) skips it
-// whole, its box and its plan stub alike. WHY: on 2026-12-16 at ~13:13Z the clone, left off `staging` since its earlier filings,
-// replayed its task-adds of T616 and T617 onto a tip holding copies of both; git's patch ids differed (the tip had archived the
-// boxes above them and its plan stood otherwise), so `--cherry-pick` kept them, and git's clean pick laid each box and stub a second
-// time with the same words - every later filing and the runner's T617 handout stopped on `taken_ids`.
+// A task filing that a rev holds already. A commit counts as one where it changes only the tasks and plans of its features, adds at
+// least one box, and `rev` holds its every change by content: each box it adds there stands with the same id and words (in the tasks
+// or their archive, [`super::held_at`]), no box it removes stands there with its words, and each plan line it adds stands in that
+// feature's plan or plan-done.md. The filing's replay (`rust/gate/crates/land_filing/src/file_staged/replay.rs`) skips such a commit
+// whole, its box and its plan stub.
 //
-// A box under an id `rev` holds with OTHER words is another task, never held: the commit is replayed and `taken_ids` names it.
+// The replay cannot leave this to git's own comparison of patch ids (`git rev-list --cherry-pick`). Where the tip has archived the
+// boxes above, or its plan stands otherwise, the ids differ, and git's clean pick lays the same box and stub a second time. Every
+// later filing then stops on the check for taken ids.
+//
+// A box whose id `rev` holds with other words is another task and never counts as held: the commit is replayed, and `taken_ids`
+// names it.
 
 use std::path::Path;
 
@@ -17,7 +19,7 @@ use super::super::super::unfinished::{git, lines};
 use super::super::paths::{feature_dir, plan_file, tasks_md};
 use super::{held_at, task};
 
-// `dir`'s file `rel` as `rev` holds it in `root`; none where `rev` lacks it.
+// `dir`'s file `rel` as `rev` holds it in `root`, or None where `rev` lacks it.
 fn file_at(root: &Path, rev: &str, dir: &str, rel: &str) -> Option<String> {
     git(root, &["show", &format!("{rev}:{dir}{rel}")])
         .ok()
@@ -25,13 +27,13 @@ fn file_at(root: &Path, rev: &str, dir: &str, rel: &str) -> Option<String> {
         .map(|(_, out)| out)
 }
 
-// `dir`'s open plan (`specs/<feature>/`) read whole at `rev` in `root`, its parts too; "" where `rev` lacks it.
+// The whole open plan of `dir` (`specs/<feature>/`) at `rev` in `root`, with the parts it was split into, or "" where `rev` lacks it.
 #[must_use]
 pub fn open_plan_at(root: &Path, rev: &str, dir: &str) -> String {
-    plan_parts::full_with(&|rel: &str| file_at(root, rev, dir, rel))
+    plan_parts::full_at(&|rel: &str| file_at(root, rev, dir, rel), root, rev, dir)
 }
 
-// [`open_plan_at`] with its archive's plan-done.md.
+// [`open_plan_at`] followed by its archive's plan-done.md.
 fn plan_at(root: &Path, rev: &str, dir: &str) -> String {
     format!(
         "{}\n{}",
@@ -40,7 +42,7 @@ fn plan_at(root: &Path, rev: &str, dir: &str) -> String {
     )
 }
 
-// The lines `sha` adds to `path` and the lines it removes, from its `-U0` diff against its first parent.
+// The lines `sha` adds to `path` and the lines it removes, against its first parent.
 fn changed(root: &Path, sha: &str, path: &str) -> Result<(Vec<String>, Vec<String>), String> {
     let diff = git(
         root,
@@ -70,7 +72,7 @@ fn changed(root: &Path, sha: &str, path: &str) -> Result<(Vec<String>, Vec<Strin
     Ok((added, removed))
 }
 
-// Is `sha` a task filing whose every change `rev` holds (the module's doc)?
+// Whether `sha` is a task filing whose every change `rev` holds (see the top of this file).
 pub fn held(root: &Path, sha: &str, rev: &str) -> Result<bool, String> {
     let names = lines(
         &git(

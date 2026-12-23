@@ -31,7 +31,7 @@ under `refs/l7r/done/<feature>-<task>`. The clone `diagram-backlog` is parked by
 - Stop-work procedure, every time you stop: commit in the clone, then `scripts/sync-with-main.sh
   done` from inside it - under the staged tiers (`make tiers`: `hand-in-base` `staged`), `make file-staged MSG=` in its
   place, which files onto `staging` and never pushes to main (464 T61, T71). The route is chosen from the delta, never by you: no engine code -> DIRECT (a
-  locked fast-forward push); engine code (`l7r/**/*.py`, `l7r/diagram/buildings/types.json`, `rust/**/*.rs`, `pool/*.json|*.svg|*.notes.md` - a map's spec, a hand sheet and its notes; any edit
+  locked fast-forward push); engine code (`l7r/diagram/buildings/types.json`, `rust/`'s `.rs`, `Cargo.toml` and `Cargo.lock`, `pool/`'s `.json`, `.svg` and `.notes.md`, `legacy-hand-authored-pool/`'s `.json` - a map's spec, a hand sheet and its notes; any edit
   counts, a comment's too, since 449 T247) -> GATED on a green local `make done`. *(No longer the route: a task's work goes in by its hand-in,
   `make builder-done T= F= MSG=`, which ticks its box, and the lane lands it; `make land` is refused outside the lane's tree, 461 T29,
   and ticks nothing, 486 T07. As it stood:)* `make land F= T=<task(s)> NOTE=` lands a task and ticks it: every

@@ -1,13 +1,12 @@
-// INT AND TERM REMOVE A PROCESS'S DIRECTORIES TOO (feature 449 T101; the GM 2026-11-11: "remove it on exit, including failure and
-// interrupt"). A process ended by a signal it does not catch never runs a `Drop`, so a `make rust-test` stopped with Ctrl-C, or a
-// command a timeout ended with TERM, left every `TempDir` it held. The first `TempDir` of a process catches INT and TERM: the handler
-// only writes the signal's number to a pipe, which a signal handler may do, and a thread waiting on that pipe removes every `TempDir`
-// the process still holds and exits as the signal would have (128 + its number). A signal the process was started ignoring - a
-// background job's INT - stays ignored. Only a SIGKILL, which no process can catch, leaves them to the next process's first `TempDir`
-// (`sweep_dead`).
+// INT and TERM remove a process's directories too. A process ended by a signal it does not catch never runs a `Drop`, so a run stopped
+// with Ctrl-C, or a command that a timeout ended with TERM, would leave every `TempDir` it held. The first `TempDir` of a process
+// catches both signals: the handler only writes the signal's number to a pipe, which a signal handler may do, and a thread waiting on
+// that pipe removes every `TempDir` the process still holds and exits as the signal would have (128 + its number). A signal the process
+// was started ignoring - a background job's INT - stays ignored. Any other end that runs no `Drop` (a SIGKILL, which no process can
+// catch, another signal, a `std::process::exit`) leaves the directories to the next process's first `TempDir` (`sweep_dead`).
 //
-// The module's one use of `unsafe` (`signal.rs`'s kill(2) is the crate's other, 468 T190): `pipe(2)`, `write(2)` and `signal(2)` from the C library std already links, there being no safe
-// form of them in std.
+// The `unsafe` here is for `pipe(2)`, `write(2)` and `signal(2)`, called from the C library std already links, since std has no safe
+// form of them, and for taking the pipe's read end as a `File`.
 
 use std::io::Read;
 use std::os::fd::FromRawFd;
@@ -49,8 +48,8 @@ pub(super) fn hold(path: &Path) {
 }
 
 // INT and TERM caught now, `then` run with the signal's number before the held directories are removed and the process exits as the
-// signal would. WHY (feature 449 T121): the Rust land stops its gate and its cohort on TERM, and a second handler of its own would be
-// replaced the moment an in-process call made its first `TempDir` - this one catch serves both, the landing's step first.
+// signal would. The programs that stop work of their own on TERM (the landing, the lane's runner) use this and set no handler
+// themselves: theirs would be replaced as soon as the process made its first `TempDir`.
 pub(super) fn before_exit(then: fn(i32)) {
     if let Ok(mut before) = BEFORE.lock() {
         *before = Some(then);

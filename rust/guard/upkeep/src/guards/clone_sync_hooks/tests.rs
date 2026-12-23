@@ -1,9 +1,8 @@
-// The decider on the suite's shapes (`tests/hooks/test-clone-sync-hooks.sh`, replayed through the shim, is the verdict). Each world
-// is the develop branch layout (476 T12, step 11's unit R-H2): a checkout `diagram` with one commit, its coordinator's tree
-// `.worktrees/coordinator` (its `.git` a file naming `diagram/.git`) and the pool's registry naming it - copied from one template by one
-// `cp -a` so a test starts no `git clone` and this process never holds a world's script open for writing (451 T263, at `copy`); the
-// tree's tools are `sh` fakes, steered by marker files. The session clone's own rules, which only the old shape reaches until R0
-// deletes them, keep their cases in `clones.rs`, on the same template with no registry.
+// The decider on the shapes of `tests/hooks/test-clone-sync-hooks.sh`, which drives the hook itself. Each world is the develop branch
+// layout: a checkout `diagram` with one commit, its coordinator's tree `.worktrees/coordinator` (its `.git` a file naming
+// `diagram/.git`) and the pool's registry naming it - copied from one template by one `cp -a`, so that a test starts no `git clone`
+// and this process never holds a world's script open for writing ([`copy`]); the tree's tools are `sh` fakes, steered by marker files.
+// The rules only a session clone reaches have their cases in `clones.rs` and `parked.rs`, on the same template with no registry.
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
@@ -42,13 +41,10 @@ fn script(p: &Path, body: &str) {
 
 // `from`'s contents copied into `to` by one `cp -a`, a child of its own, never by this process.
 //
-// WHY (451 T263): the copy was `std::fs::copy` a file, which holds each destination open for writing in THIS process while it is
-// written. A thread that forks in another test copies every open descriptor until its child execs (`write_executable`'s hazard), so a
-// child forked during the copy of `scripts/sync-with-main.sh` and slow to its exec still held the script open for writing when the hook
-// ran it: the run failed with "Text file busy", `ask` gave code -1 and no output, and the mid-task notice ended `mirror refresh FAILED: `
-// with nothing after it, where the test read `mirror refreshed` (once in 449/451's landing gate, 2026-11-26; forced red
-// that day by a `sleep` child handed the copied script open for append). `cp` holds the only descriptors that write a world's files,
-// and it has exited by the time this returns. Do not copy a world's scripts in-process again.
+// Do not copy a world's scripts in this process: `std::fs::copy` holds each destination open for writing while it writes, and a thread
+// that forks in another test hands every open descriptor to its child until the child execs. A child slow to its exec then still
+// holds `scripts/sync-with-main.sh` open for writing when the hook runs it, and the run fails with "Text file busy". `cp` holds the
+// only descriptors that write a world's files, and it has exited by the time this returns.
 fn copy(from: &Path, to: &Path) {
     let done = std::process::Command::new("cp")
         .arg("-a")
@@ -63,13 +59,13 @@ fn copy(from: &Path, to: &Path) {
 const SYNC: &str = "G=$(git rev-parse --git-dir); echo \"$*\" > \"$G/sync-args\"; echo 'sync-with-main: NOTE kept'; echo said >&2\n\
 [ -f \"$G/sync-ff\" ] && git merge -q --ff-only refs/remotes/origin/main\nexit $(cat \"$G/sync-rc\" 2>/dev/null || echo 0)";
 
-// The template, made once: the checkout `diagram` (one commit, `origin/main` at it), its coordinator worktree, the old shape's clone
+// The template, made once: the checkout `diagram` (one commit, `origin/main` at it), its coordinator worktree, the session clone
 // `.clones/mine` for `clones.rs`, and the fakes beside them. No registry: `World::new` writes it.
 fn template() -> &'static PathBuf {
     static T: OnceLock<PathBuf> = OnceLock::new();
     T.get_or_init(|| {
-        // one template for the process, in its shared directory (`beside_binary`): a static is never dropped to remove a `TempDir`, so it
-        // goes with the run's own temp directory (feature 449 T101)
+        // one template for the process, in its shared directory (`beside_binary`): a static is never dropped to remove a `TempDir`, so
+        // it goes with the run's own temp directory
         let root = l7r_base::tempdir::beside_binary("guard-cs-template");
         let main = root.join("diagram");
         std::fs::create_dir_all(&main).unwrap();
@@ -103,7 +99,7 @@ fn template() -> &'static PathBuf {
 // A world of its own, copied from the template.
 struct World {
     main: PathBuf,
-    // The session's tree: the coordinator's (`World::new`), or the old shape's clone (`World::clones`).
+    // The session's tree: the coordinator's (`World::new`), or the session clone (`World::clones`).
     clone: PathBuf,
     // The session tree's own git directory, where its sync fake and gate lock fake read their markers.
     gitdir: PathBuf,
@@ -111,7 +107,7 @@ struct World {
     common: PathBuf,
     tree: PathBuf,
     sessions: PathBuf,
-    // The old shape: `advance` fetches, as a clone's own objects need.
+    // The session clone's shape: `advance` fetches, as a clone's own objects need.
     old: bool,
     _root: l7r_base::tempdir::TempDir,
 }
@@ -136,7 +132,7 @@ impl World {
         }
     }
 
-    // The session clone's shape (no registry; the session's tree `.clones/mine`), for `clones.rs` alone.
+    // The session clone's shape (no registry; the session's tree `.clones/mine`), for `clones.rs` and `parked.rs`.
     fn clones(tag: &str) -> Self {
         let w = Self::copied(tag);
         let clone = w.main.join(".clones/mine");
@@ -200,15 +196,14 @@ impl World {
         self.fetch();
     }
 
-    // The old shape's clone fetches main's objects; a worktree shares them.
+    // The session clone fetches main's objects; a worktree shares them.
     fn fetch(&self) {
         if self.old {
             git(&self.clone, &["fetch", "-q", "origin"]);
         }
     }
 
-    // Main moves on one commit per file, `origin` following (feature 449 T167: a fetch a commit was the test's time against
-    // FR-008's tenth of a second).
+    // Main moves on one commit per file, `origin` following, with one fetch at the end: a fetch a commit would make the test slow.
     fn advance_all(&self, files: &[&str]) {
         for file in files {
             std::fs::create_dir_all(self.main.join(file).parent().unwrap()).unwrap();
@@ -223,7 +218,7 @@ impl World {
         self.fetch();
     }
 
-    // Session `sid`'s claim of `clone` in the claim map, which the live-claim backstop reads until R0.
+    // Session `sid`'s claim of `clone` in the claim map, which the live-claim backstop reads.
     fn claim(&self, sid: &str, clone: &Path) {
         let map = self.main.join(".clones/.session-clones");
         std::fs::create_dir_all(&map).unwrap();
@@ -253,8 +248,8 @@ impl World {
         })
     }
 
-    // A session stands in the world's own tree unless its input names another `cwd` (495 T74: the layout's coordinator's session
-    // is the one standing in the coordinator's tree).
+    // A session stands in the world's own tree unless its input names another `cwd`: the layout's coordinator's session is the one
+    // standing in the coordinator's tree.
     fn run(&self, name: &str, mut input: Value) -> Vec<Answer> {
         if let Some(fields) = input.as_object_mut() {
             fields
@@ -370,9 +365,8 @@ fn a_tree_another_live_session_claims_is_refused() {
 // carries its parent's until it execs: on a loaded host the guard would read "not claude").
 //
 // It waits on a pipe this test holds, in the shell itself, and so ends at the test's `kill`, or with the pipe when a test panics
-// before it. Do not make it wait in a `sleep` again (451 T340): `sh -c 'sleep 5; :'` kept the arguments by not exec'ing, so the
-// `sleep` was the shell's child, and a `kill` of the shell left it behind with the test binary's stdout and stderr - nine a run,
-// each holding the gate's read of the run open until its 5 s were up, where the tests end in 2.
+// before it. Do not make it wait in a `sleep`: that is the shell's child, which a `kill` of the shell leaves behind with the test
+// binary's stdout and stderr, holding the gate's read of the run open until the sleep is up.
 fn fake(args: &[&str]) -> std::process::Child {
     let child = std::process::Command::new("sh")
         .args(["-c", "read _"])
@@ -388,8 +382,7 @@ fn fake(args: &[&str]) -> std::process::Child {
     child
 }
 
-// A stand-in session starts no process of its own (451 T340): one that did (`sleep 5; :`, nine a run) left it behind at the kill,
-// holding the test run's output open for 5 s where the tests end in 2.
+// A stand-in session starts no process of its own: one would outlive the kill and hold the test run's output open ([`fake`]).
 #[test]
 fn a_stand_in_session_starts_no_process_of_its_own() {
     let mut session = fake(&["claude"]);
@@ -402,7 +395,7 @@ fn a_stand_in_session_starts_no_process_of_its_own() {
 
 #[test]
 fn a_forked_background_session_shares_its_launchers_tree() {
-    // feature 449 T162: a background job runs as `--fork-session --resume <parent>`; the parent claims the tree and is live
+    // a background job runs as `--fork-session --resume <parent>`; the parent claims the tree and is live
     let w = World::new("forked");
     let mut parent = fake(&["claude"]);
     let mut child = fake(&["claude", "--fork-session", "--resume", "/p/them.jsonl"]);
@@ -438,8 +431,8 @@ fn a_forked_background_session_shares_its_launchers_tree() {
 
 #[test]
 fn a_parked_background_job_shares_its_parkers_tree() {
-    // feature 451 T62: a job Claude Code runs in the background is `claude bg-spare`, whose command line names no parent; its record
-    // is `kind: bg` with a `jobId`, and the live session it was parked from names that job as its own record's `parkedJobId`
+    // a job Claude Code runs in the background is `claude bg-spare`, whose command line names no parent; its record is `kind: bg`
+    // with a `jobId`, and the live session it was parked from names that job as its own record's `parkedJobId`
     let w = World::new("parked");
     let spare = ["claude", "bg-spare", "--bg-spare", "/tmp/x.claim.sock"];
     let mut procs = Vec::new();
@@ -501,9 +494,8 @@ fn edit_listings(w: &World, transcript: &str) -> (u32, Vec<Answer>) {
     (LISTINGS.with(std::cell::Cell::get), got)
 }
 
-// 451 T386: a clean tree's Edit lists the sessions directory once, however many dead sessions claim the tree (it listed it once
-// for the dispatcher's fork, once for its parking and once again for each claim of the tree: 9,546 opens, 147 ms, on 2,871 claim
-// files, measured 2026-11-26), and an empty claim file is passed by its size; a live session claiming the tree is still refused.
+// A clean tree's Edit lists the sessions directory once, however many dead sessions claim the tree: each listing opens every record.
+// A live session claiming the tree is still refused.
 #[test]
 fn a_clean_trees_edit_lists_the_sessions_directory_once() {
     let w = World::new("listings");
@@ -594,7 +586,7 @@ fn a_tree_behind_is_fast_forwarded() {
         &w.edit("s", "", &w.clone.join("a.txt")),
         "so main was merged in"
     ));
-    // a hook's run, so its steps are logged as the hook's and its gate queries build nothing (477 T189)
+    // `--hook`: a hook's run, so its steps are logged as the hook's and its gate queries build nothing
     let args = std::fs::read_to_string(w.gitdir.join("sync-args")).unwrap();
     assert_eq!(args, "sync-in --hook\n");
 }
@@ -640,15 +632,15 @@ fn make_in(w: &World, cmd: &str) -> Vec<Answer> {
     )
 }
 
-// The second half of `a_dirty_trees_test_run_behind_main_is_told_why`, split from it and in two to keep each under FR-008's tenth
-// of a second (feature 449 T167): the tree dirty and main one engine commit on, the run is told its paths are engine paths.
+// The tree dirty and main one engine commit on, the run is told its paths are engine paths. Apart from
+// `a_dirty_trees_test_run_behind_main_is_told_why`, and from the case of two commits, so that each stays fast.
 #[test]
 fn a_dirty_trees_test_run_behind_main_is_told_its_engine_paths() {
     let w = dirty_behind("behind-engine", &["l7r/x.py"]);
     assert!(told(&make_in(&w, "make quick"), "are ENGINE paths"));
 }
 
-// Main two commits on, one of them engine: `make done` is told both counts (feature 449 T167, split as above).
+// Main two commits on, one of them engine: `make done` is told both counts.
 #[test]
 fn a_dirty_trees_done_two_commits_behind_is_told_how_many_are_engine() {
     let w = dirty_behind("behind-two", &["l7r/x.py", "docs/y.md"]);
@@ -690,7 +682,7 @@ fn a_tracked_pointer_is_named_once_a_session() {
     assert!(w.prompt("s", "").is_empty());
     git(&w.clone, &["rm", "-q", "--cached", &pointer]);
     assert!(w.prompt("t", "").is_empty());
-    // the old path is no pointer any more (496 T20)
+    // a `feature.json` at another path is no pointer
     track(".specify");
     assert!(w.prompt("u", "").is_empty());
 }
@@ -704,8 +696,7 @@ fn the_entry_passes_a_command_it_has_no_word_on() {
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
-// The list is a cache of the Makefile's test targets, not a roster to trust: a name no target bears notices nothing (feature 449 T213
-// found eight such names, five of them pytest's).
+// The list is a cache of the Makefile's test targets, not a roster to trust: a name no target bears would notice nothing.
 #[test]
 fn every_test_target_named_is_a_target_of_the_makefile() {
     let makefile =
@@ -717,8 +708,8 @@ fn every_test_target_named_is_a_target_of_the_makefile() {
     assert_eq!(missing, Vec::<&&str>::new());
 }
 
-// 451 T500: `own-make` is asked of the launcher by `bash`, not by its `#!/usr/bin/env bash` (2.5 ms a call), so a launcher with no
-// shebang and no exec bit still answers an edit behind main - asked once.
+// `own-make` is asked of the launcher by `bash`, not through its `#!/usr/bin/env bash` line, which costs time at every call: so a
+// launcher with no shebang and no exec bit still answers an edit behind main - asked once.
 #[test]
 fn own_make_is_asked_by_bash_and_once_an_edit() {
     let w = World::new("own-make-bash");
@@ -735,9 +726,9 @@ fn own_make_is_asked_by_bash_and_once_an_edit() {
     assert_eq!(std::fs::read_to_string(&asked).unwrap(), "x\n");
 }
 
-// 477 T180: the stale-base check's two gate queries - `own-make` of the hook's tree's launcher, `lock held` of the clone's - run the
-// binary there is and build none (`L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`): a stale coordinator gate rebuilt behind a held build
-// slot ran the hook past its timeout on 2026-12-08.
+// The stale-base check's two gate queries - `own-make` of the hook's tree's launcher, `lock held` of the clone's - run the binary there
+// is and build none (`L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`): a stale gate rebuilt behind a held build slot would run the hook past
+// its timeout.
 #[test]
 fn an_edits_gate_queries_build_no_gate() {
     let w = World::new("gate-no-build");
@@ -756,8 +747,9 @@ fn an_edits_gate_queries_build_no_gate() {
     );
 }
 
-// 461 T20 (plan D9): the prompt prints each line the lane owes the coordinator past the read mark, once, and moves the mark, so a
-// `make lane-wait` killed early loses nothing and a re-armed one does not print it again; a repository with no lane prints nothing and is left with no `l7r-lane/`.
+// The prompt prints each line the lane owes the coordinator past the read mark, once, and moves the mark, so a `make lane-wait` killed
+// early loses nothing and a re-armed one does not print it again; a repository with no lane prints nothing and is left with no
+// `l7r-lane/`.
 #[test]
 fn an_unread_lane_line_is_printed_once_and_marked() {
     let w = World::new("lane-line");
@@ -775,18 +767,17 @@ fn an_unread_lane_line_is_printed_once_and_marked() {
     assert!(lane.join("read-mark").is_file());
 }
 
-// GUARD_EDIT_OK: feature 476 T12 - the session clone's own rules, which only the old shape reaches until R0, in their own file
 mod clones;
 mod costs;
 mod layout;
-// GUARD_EDIT_OK: feature 468 T107 - the lane hold's prompt test moved to its own file for the file-scale bar
+
 mod hold;
 mod parked;
 mod prompt;
 mod unwind;
 
-// RED FIRST (468 T78): a session the lane's runner started (its environment marker set) is no session of the tree: its prompt
-// takes none of the lane's unread lines - the coordinator's to read.
+// A session the lane's runner started (its environment marker set) is no session of the tree: its prompt takes none of the lane's
+// unread lines, which are the coordinator's to read.
 #[test]
 fn a_session_the_lane_s_runner_started_takes_no_lane_line_at_its_prompt() {
     let w = World::new("runner-agent");
@@ -798,10 +789,12 @@ fn a_session_the_lane_s_runner_started_takes_no_lane_line_at_its_prompt() {
     let said = w.prompt("s", "");
     l7r_base::env::unset(l7r_lane::lane_wake::agent::ENV);
     assert!(said.is_empty(), "{said}");
-    // 500 T29: nor does a child session (`claude -p --agent builder`), which carries no runner's marker
-    l7r_base::env::set(l7r_lane::lane_wake::agent::CHILD_ENV, "1");
+    // nor does a child session (`claude -p --agent builder`), which carries no runner's marker
+    let builder = l7r_lane::lane_wake::agent::testkit::hook(true);
     let child = w.prompt("s", "");
-    l7r_base::env::unset(l7r_lane::lane_wake::agent::CHILD_ENV);
+    drop(builder);
     assert!(child.is_empty(), "{child}");
+    // 502 T36: the main session, whose hooks carry the same variable, is judged as ever
+    let _main = l7r_lane::lane_wake::agent::testkit::hook(false);
     assert!(w.prompt("s", "").contains("lane: for the coordinator"));
 }

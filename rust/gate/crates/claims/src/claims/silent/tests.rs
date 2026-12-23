@@ -15,7 +15,7 @@ const GENKAN: &str = "0104-the-formal-entrance-genkan.html";
 const HOUSES: &str = "0091-samurai-residences.html";
 const GRAVES: &str = "0235-burial-grounds.drawing.html";
 
-// A record of four pages, one of them (0107) saying what 449's found row 210 said no page says; a notes file, which is no page.
+// A record of four pages, one of them (0107) saying what [`ROW_210`] says no page says; a notes file, which is no page.
 fn record(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     let q = "research/questions";
@@ -53,8 +53,8 @@ fn units() -> Map<String, Value> {
     .clone()
 }
 
-// Feature 449's found row 210 (452 T22), as the check writes it under the effect form: the cited pages do not say the kitchen
-// door is often at the rear, and 0107, which the section did not cite, says it.
+// A real finding as the check writes it, with its effect named: the cited pages do not say the kitchen door is often at the rear, and
+// 0107, which the section did not cite, says it.
 const ROW_210: &str = "- docs/guidance/maps/building-programs.md | required-items table, `kitchen` row | the row says the kitchen door \"is recorded, often at the rear of the house\", but none of the pages this section cites says so: 0104 gives only that the katteguchi leads from outside into the kitchen | effect: map - the kitchen pop-up states as recorded a frequency these pages do not attest";
 
 #[test]
@@ -112,7 +112,7 @@ fn a_silent_finding_waits_for_the_record_s_nearest_pages() {
 fn a_truly_silent_finding_is_recorded_once_the_nearest_pages_were_read() {
     let root = record("claims-silent-true");
     let (q, store) = (root.join("research/questions"), kept_at(&root));
-    // 449 T411 (452 T011): no page gives the grave marker's 2 by 1 ft
+    // no page gives the grave marker's 2 by 1 ft
     let reply = "VERDICT docs/guidance/maps/buildings.md::Graves#the marker's size NEEDS-RESEARCH - 0235's drawing page calls the rows of markers a convention and gives no size [§]\n";
     let bare = bundle(&root, &[]);
     let (kept, held) = hold(reply, &units(), &q, &bare, &store).unwrap();
@@ -133,7 +133,7 @@ fn only_a_finding_that_says_the_pages_are_silent_is_held() {
         "VERDICT a::b#c DRIFTED - the kitchen is drawn 9 ft deep where the page gives 12; fix: code; effect: a short kitchen [§2]",
         "VERDICT z::y#x NEEDS-RESEARCH - no page says [§]",
         "## OUTSIDE THE CHANGE",
-        // an outside line naming no effect is dropped unfiled (451 T219), so nothing is searched for it
+        // an outside line naming no effect is never filed, so nothing is searched for it
         "- docs/x.md | the kitchen | none of the pages says the kitchen door is at the rear",
         "- docs/x.md | the kitchen | the kitchen door is drawn at the front | effect: sheet - a door on the wrong wall",
         "- not a row",
@@ -150,9 +150,9 @@ fn only_a_finding_that_says_the_pages_are_silent_is_held() {
     assert!(kept.is_empty() && held[0].contains(KITCHENS), "{held:?}");
 }
 
-// The develop branch layout (feature 463 T045, FR-008): the coordinator's worktree keeps its searches in its OWN git directory
-// (`<checkout>/.git/worktrees/coordinator`, named by its `.git` file, absolute or relative as git writes it), the main checkout in
-// `<checkout>/.git` - never one shared file in the common directory, the layout resolver's answer, which every tree would meet in.
+// The coordinator's worktree keeps its searches in its OWN git directory (`<checkout>/.git/worktrees/coordinator`, named by its `.git`
+// file, absolute or relative as git writes it), the main checkout in `<checkout>/.git` - never in one shared file in the common
+// directory, which every tree would meet in.
 #[test]
 fn the_develop_branch_layout_s_trees_each_keep_their_own_searches() {
     let world = crate::checks::scratch("claims-silent-layout");
@@ -163,7 +163,7 @@ fn the_develop_branch_layout_s_trees_each_keep_their_own_searches() {
     put(&own, "commondir", "../..\n");
     let tree = checkout.join(".worktrees/coordinator");
     put(&tree, ".git", &format!("gitdir: {}\n", own.display()));
-    // the registry names the coordinator's tree: the new shape, as the resolver reads it (476 T30)
+    // the registry names the coordinator's tree, by which the resolver knows this layout
     let entry = l7r_base::builder_pool::Tree {
         tree: tree.clone(),
         feature: String::new(),
@@ -186,9 +186,10 @@ fn the_develop_branch_layout_s_trees_each_keep_their_own_searches() {
     assert_ne!(dir, layout.common());
 }
 
-// Feature 463 T82: at step 8 migration.md moves the clone's `claims-searched.json` to where the coordinator's tree reads it - its OWN
-// git directory (`own_git_dir` of the registry's coordinator tree), never the common directory, which every tree would share. The
-// move's destination is read off migration.md's line naming the file, so a doc that sends it into the common dir again is red.
+// The migration to the coordinator's worktree moves the clone's `claims-searched.json` to where the coordinator's tree reads it: its OWN
+// git directory (`own_git_dir` of the registry's coordinator tree), never the common directory, which every tree would share. The move's
+// destination is read off the entry naming the file in `specs/463-develop-branch-layout/migration.md`, so that a document that sends it
+// into the common directory is red.
 #[test]
 fn step_8_moves_the_clone_s_searches_where_the_coordinator_reads_them() {
     let world = crate::checks::scratch("claims-silent-step8");
@@ -217,7 +218,7 @@ fn step_8_moves_the_clone_s_searches_where_the_coordinator_reads_them() {
         .expect("migration.md names claims-searched.json");
     let into_own = bucket.contains("worktrees/coordinator");
     assert!(into_own, "moved into the common dir: {bucket}");
-    // the move as the line says it: into the coordinator tree's own git directory
+    // the move as the document says it: into the coordinator tree's own git directory
     let moved = l7r_base::layout::own_git_dir(&layout.coordinator()).join(super::SEARCHED);
     put(moved.parent().unwrap(), super::SEARCHED, "{}\n");
     assert_eq!(kept_at(&tree), moved);

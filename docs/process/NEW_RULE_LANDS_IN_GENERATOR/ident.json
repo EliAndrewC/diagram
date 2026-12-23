@@ -1,0 +1,23 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "A new rule of drawing goes into the generator, and a map drawn by hand gets it when it is converted",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a hand-drawn map changed to meet a new rule"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "item 11 of part C of docs/process/approach-checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the hand-drawn maps left, counted by the command in a run's commands.txt"
+    }
+  ]
+}

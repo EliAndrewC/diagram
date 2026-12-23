@@ -1,8 +1,7 @@
-// A later process-format run's part of its bundle (485 T131, the GM 2026-12-16 as 485 tasks.md T131 records it: every run judged
-// its bundle whole, and of 520 findings on ten decisions 65 of run 3's 103 fell on text there from the start): `--format-bundle
-// --idents <IDENT> --previous <the last run's verdict file>` carries that verdict verbatim, the diff of the ident's files since the
-// bundle its `BUNDLE:` line names, and the sources of the history.md entries new or changed since alone; runs 2 and 3 judge the
-// changed text and the previous run's BROKEN items only.
+// A later process-format run's part of its bundle: `--format-bundle --idents <IDENT> --previous <the last run's verdict file>`. It
+// carries that verdict verbatim, the diff of the ident's files since the bundle its `BUNDLE:` line names, and the sources of only
+// those history.md entries that are new or changed since. A later run judges the changed text and the previous run's BROKEN items
+// only, because runs that each judge the whole bundle keep reporting faults in text that has stood there from the start.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -17,15 +16,15 @@ pub(super) struct Previous {
     pub files: BTreeMap<String, String>,
 }
 
-// The file beside the bundle at `bundle` keeping the ident's files it was built from, `{path: text}` (490 T68). WHY: a later run's
-// bundle holds a changed file in its diff alone and names an unchanged one, so a third run reading the bundle itself found neither
-// and marked every line of every file added (WHO_MAY_WRITE_WHERE's third run, 20261218T192337Z).
+// The file beside the bundle at `bundle` that keeps the ident's files it was built from, `{path: text}`. A later run's bundle holds a
+// changed file as a diff alone, and gives no text for an unchanged one unless the verdict before it named that file. A run after it that
+// read the bundle for the previous texts would miss those files and mark all their lines as added.
 pub(super) fn kept(bundle: &Path) -> PathBuf {
     bundle.with_extension("files.json")
 }
 
-// The previous run read from its verdict file at `path` for the ident at `place`, or why it cannot be. A bundle with no kept
-// files beside it (written before 490 T68) is read for those it carries whole.
+// The previous run read from its verdict file at `path` for the ident at `place`, or why it cannot be. A bundle with no readable kept
+// files beside it is read for those it carries whole.
 pub(super) fn read(path: &str, place: &str) -> Result<Previous, String> {
     let verdict = std::fs::read_to_string(path)
         .map_err(|e| format!("the previous verdict {path} cannot be read: {e}"))?;
@@ -104,7 +103,7 @@ pub(super) fn section(name: &str, previous: &Previous, now: &BTreeMap<String, St
     let mut hunks = Vec::new();
     let paths: std::collections::BTreeSet<&String> = before.keys().chain(now.keys()).collect();
     for path in paths {
-        // the generated references are `refs_generated`'s, checked against `make process-refs`: their diff is no format text
+        // the generated references are the check's own to judge (`refs_generated`), so their diff is not carried
         if path.ends_with("/refs.json")
             && before
                 .get(path)
@@ -144,8 +143,8 @@ pub(super) fn section(name: &str, previous: &Previous, now: &BTreeMap<String, St
     md
 }
 
-// Whether a file of `now` but `refs.json`, which `make process-refs` writes, differs from what the previous run read: rewritten, added
-// or gone (495 T22).
+// Whether a file of `now` differs from what the previous run read: rewritten, added or gone. `refs.json` is left out, since
+// `make process-refs` writes it.
 pub(super) fn moved(previous: &Previous, now: &BTreeMap<String, String>) -> bool {
     let text = |of: &BTreeMap<String, String>| -> BTreeMap<String, Vec<String>> {
         of.iter()
@@ -161,9 +160,9 @@ pub(super) fn same(a: &str, b: &str) -> bool {
     a.lines().eq(b.lines())
 }
 
-// Whether a later run carries the file at `at` (`rel` within the ident) whole beside the diff: named by the previous verdict and
-// unchanged since that run, a changed one standing whole in the diff - but `refs.json`, whose diff is
-// never carried.
+// Whether a later run carries the file at `at` (`rel` within the ident) whole beside the diff. It does where the previous verdict
+// names the file and it is unchanged since that run: a changed one stands whole in the diff. `refs.json` is carried where it is named,
+// changed or not, since its diff never is.
 pub(super) fn carried(previous: &Previous, at: &str, rel: &str, text: &str) -> bool {
     let unchanged = previous.files.get(at).is_some_and(|b| same(b, text));
     previous.verdict.contains(rel) && (unchanged || rel == "refs.json")

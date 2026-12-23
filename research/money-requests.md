@@ -39,7 +39,22 @@ answer on the issue; the ASKER closes it once it has verified the answer. Never 
   price:
   `- NNNN: no code implements it - consumed by gm-assistant's money skill; searched: grep -rn '<the question's terms>' l7r pool`
 - **A source on another society's money** (a Regency household's wages, a Dickensian price) is a COMPARATIVE source:
-  `research/CLAUDE.md`, "Comparative money sources", for what it may be used for and how it is marked.
+  "Comparative money sources", below, for what it may be used for and how it is marked.
 - A source the GM owns in print (Goldsmith's *Premodern Financial Systems*, McClain and Wakita's *Osaka*) goes on the
   download list (`make download-add`). The GM's group's old emails and spreadsheets (`/host-l7r-repo/money/`, digested in
   its `digest.md`) are LEADS: a figure from them is cited from the work it came from, never from the email.
+
+## Comparative money sources (GM 2026-10-18, feature 391)
+
+The record's sources serve a premodern East Asian setting, and a European source never shapes a map. MONEY is the one
+exception: players know shillings from Austen and Dickens, so another society's wages and prices, converted by the same
+purchasing-power method as a koku, give them a yardstick. The GM: *"not because we will use it to establish the actual
+value of a koku, but because ... that can serve as a useful way for our real-life players to get a sense of what these
+wages were like."*
+- **What it is**: a SOURCE on another society's money (its wages, prices, household budgets) - not a cross-cultural method.
+- **Its limits**: money questions only; never a koku's value, a Rokugani price or wage, or anything on a map; never cited
+  for how a place was built, farmed or lived in; not sought out unless the GM asks for it or approves it.
+- **How it is marked**: the source carries the kind `comparative` (`research/source-tags.json`); a question citing it is
+  tagged `subject=comparative,money` and lives in the "Comparative money" section. `make record` refuses a comparative
+  source cited by any other question; `source-applicability` judges it on its own society's terms.
+- Why, in the GM's words: [`docs/guidance/research/research-record-rules.md`](../docs/guidance/research/research-record-rules.md), under the same heading.

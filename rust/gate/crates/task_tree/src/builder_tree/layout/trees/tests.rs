@@ -1,7 +1,7 @@
-// `make layout-move STEP=trees` and `make layout-restore STEP=trees` on a scratch world (463 T116, step 6's unit M1b): the move
-// refused, nothing written, while a precondition does not stand; the round trip - the move, then the restore - on a ready world,
-// each tree made at `origin/main` and named FREE in the checkout's registry, then removed with its cache and its entry; each run's
-// `layout` line; and the restore refused, nothing removed, over a tree not empty, a held entry or the cutover's.
+// `make layout-move STEP=trees` and `make layout-restore STEP=trees` on a scratch world: the move refused, nothing written, while
+// a precondition does not stand; on a ready world the move and then the restore, each tree made at `origin/main` and named free
+// in the checkout's registry, then removed with its cache and its entry; each run's `layout` line; and the restore refused,
+// nothing removed, over a tree not empty, a held entry or the cutover's.
 
 use std::path::Path;
 
@@ -94,7 +94,7 @@ fn the_move_and_its_restore_make_and_remove_the_trees_on_the_same_world() {
     assert_eq!(trees.len(), 12);
     assert_eq!(trees[0], other);
     for t in &trees[1..] {
-        // free, no holder reserved; a tools' role tree reserved by its name alone (476 T92), a builder's `b<N>` not
+        // free, with no reserved holder; a tree with a tool's role is reserved by its name alone, a builder's `b<N>` is not
         let builder = t
             .tree
             .file_name()
@@ -104,7 +104,7 @@ fn the_move_and_its_restore_make_and_remove_the_trees_on_the_same_world() {
         assert!(t.free() && t.reserved() != builder, "{t:?}");
         assert_eq!(t.since, e.now);
     }
-    // the resolver still reads today's shape: no coordinator entry
+    // the tools still read the old layout: no coordinator entry
     assert!(!trees.iter().any(Tree::coordinator));
     let lines = layout_lines(&root);
     assert_eq!(lines.len(), 1);

@@ -1,10 +1,8 @@
-// The page sessions' tools (feature 449 T137, `ask:449-phase3-remainder`, ported whole with no door, FR-003), from `scripts/pages/`:
-// `l7r-gate page-session` (the detached runner `page-session.sh` execs, [`runner`], `page_session_runner.py`), `l7r-gate brief-load`
-// (the write cap's count, [`brief_load`], `brief_load.py`, which the runner asks in process), `l7r-gate coord lines|append` (`make
-// lines`, `make append`, [`coord`], `coord.py`), `l7r-gate research-claims claim|query|sweep` (`make research-claim`, `make
-// research-claims`, [`research_claims`], `research_claims.py`); an escape taken outside a hook, logged as a hook's is ([`escape_log`],
-// `escape_log.py`), which the runner's write cap and `l7r-gate record reserve`'s key cap ask in process (its command form, `escape
-// take`, left with `reserve-prefix.py`'s own reservation, feature 449 T145).
+// The page sessions' tools, each a verb of `l7r-gate`: `page-session` ([`runner`], which `scripts/pages/page-session.sh` starts, and
+// [`trees`]), `brief-load` ([`brief_load`], the write cap's count, which the runner asks in process), `coord lines|append` ([`coord`],
+// behind `make lines` and `make append`) and `research-claims` ([`research_claims`], behind `make research-claim` and `make
+// research-claims`). [`escape_log`] logs an escape taken outside a hook as a hook's is logged; the runner's write cap and the key cap of
+// `l7r-gate record reserve` ask it in process.
 
 pub mod brief_load;
 pub mod coord;
@@ -56,8 +54,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-// A raise: what was printed before it, then its message after a `Traceback` line, exit 1, as the Python's uncaught exception ended (the
-// form the other ports answer one in, `ask:449-usage-text`).
+// An error that ends the command: what was printed before it, then its message after a `Traceback` line, exit 1.
 fn raised(tool: &str, stdout: String, why: &str) -> Reply {
     reply(
         stdout,
@@ -66,7 +63,7 @@ fn raised(tool: &str, stdout: String, why: &str) -> Reply {
     )
 }
 
-// A file as `read_text(encoding="utf-8")` reads it: strictly UTF-8, its newlines universal; the error what the Python raised.
+// A file read strictly as UTF-8, its newlines universal, or why it could not be.
 fn read_strict(path: &Path) -> Result<String, String> {
     let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let text = String::from_utf8(bytes)
@@ -74,13 +71,13 @@ fn read_strict(path: &Path) -> Result<String, String> {
     Ok(l7r_gate_core::record::repo::universal(&text))
 }
 
-// A file as `read_text(errors="replace")` reads it, "" where it cannot be read (the runner's `_read`).
+// A file's text, a byte that is no UTF-8 replaced, "" where it cannot be read.
 fn read_lossy(path: &Path) -> String {
     l7r_records::features::read_text(path).unwrap_or_default()
 }
 
-// `(path.stem, path.suffix)` as Python 3.14 reads them: the suffix from the last dot of the name, unless the name starts with it (a
-// name ending in a dot has the suffix `.`).
+// A name's stem and suffix as Python's `pathlib` splits them, but for a name opening with two dots, which no brief has: the suffix from
+// the last dot of the name, unless the name starts with it (a name ending in a dot has the suffix `.`).
 fn py_suffix_stem(path: &Path) -> (String, String) {
     let name = l7r_records::features::py_name(path);
     match name.rfind('.') {
@@ -159,8 +156,8 @@ fn relpath(path: &str, start: &str, cwd: &str) -> String {
     }
 }
 
-// `os.path.realpath(path)` (Python 3.14, not strict): absolute, each existing symlink resolved as it is met, a `..` applied to what
-// is resolved so far, a missing part kept as written, a loop left where it closed.
+// `os.path.realpath(path)`: absolute, each existing symlink resolved as it is met, a `..` applied to what is resolved so far, a missing
+// part kept as written, a loop left where it closed.
 fn realpath(path: &str, cwd: &str) -> String {
     let mut rest: Vec<Option<String>> = path.split('/').rev().map(|p| Some(p.to_owned())).collect();
     let mut seen: std::collections::HashMap<String, Option<String>> =
@@ -189,7 +186,7 @@ fn realpath(path: &str, cwd: &str) -> String {
             continue;
         }
         let next = py_join(&at, &name);
-        // `readlink` answers only a symlink: a missing part or any other file is kept as written, as the Python's `lstat` read them
+        // `readlink` answers only a symlink: a missing part or any other file is kept as written
         let Ok(target) = std::fs::read_link(&next).map(|t| t.to_string_lossy().into_owned()) else {
             at = next;
             continue;
@@ -209,7 +206,7 @@ fn realpath(path: &str, cwd: &str) -> String {
     at
 }
 
-// A path's text, for a path Python held as `str`.
+// A path's text, a byte that is no UTF-8 replaced.
 fn text(path: &Path) -> String {
     path.to_string_lossy().into_owned()
 }

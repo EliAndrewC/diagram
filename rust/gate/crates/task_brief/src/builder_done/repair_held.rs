@@ -1,8 +1,7 @@
-// A REPAIR'S ID ASKED OF A TREE HELD AS ITS TASK (477 T653, the round arbiter's ask:r576-cannot-tick): `make builder-done T=<r>
-// F=main` where no pool tree is held as the repair. `make builder-next` briefs an ejected task's repair as `make builder-brief
-// T=<task> F=<feature> REPAIR=<r>`, which holds the tree as the task, so the repair's hand-in is the task's from that tree (the
-// tick takes it, `tick::Ask::repair`); r576's builder, refused there before that fix, tried `T=r576 F=main` and was told only "holds
-// no pool tree". The refusal now names the tree and the commands that land the repair from it.
+// A repair's id asked of a tree held as its task: `make builder-done T=<r> F=main` where no pool tree is held as the repair. `make
+// builder-next` briefs an ejected task's repair as `make builder-brief T=<task> F=<feature> REPAIR=<r>`, which holds the tree as the
+// task, so the repair is handed in as the task from that tree. A builder who asks by the repair's id would be told only that it "holds
+// no pool tree"; this adds the tree and the commands that hand the repair in from it.
 
 use l7r_base::builder_pool::Tree;
 use l7r_queue::builder_queue::repairs;

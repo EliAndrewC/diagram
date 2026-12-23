@@ -1,9 +1,6 @@
-// The lane law where lanes meet (feature 444 T30): two lanes met end to end are one way and may not fold back; a lane's short
-// last leg may not double back on the track out's start; a lane's end leg may not run back along another way's tread at a
-// needle's angle; an end may not run on beside another way; and every end reaches something worth walking to
-// (`law/meet.py` `folded_joint_pairs`, `connector_hairpin_ends`, `needle_ends`, `_tread_bearings`; `joints.py` `joints`,
-// `oriented`, `hairpin_over_a_short_leg`; `tails.py` `along_tail`, `_parallel`; `law/ends.py` `dangling_lane_ends`,
-// `_walked_to`; `geom.py` `end_serves`).
+// The lane law where lanes meet: two lanes met end to end are one way and may not fold back; a lane's short last leg may not
+// double back on the track out's start; a lane's end leg may not run back along another way's tread at a needle's angle; an end
+// may not run on beside another way; and every end reaches something worth walking to.
 //
 // Research:
 //     lanes meet as a T - research/questions/0081-village-lanes.drawing.html: no needle, fold or hairpin at either end
@@ -296,7 +293,8 @@ fn parallel(u: Pt, v: Pt, deg: f64) -> bool {
 }
 
 // The index of the sample of `pts` (every 4 ft from its end inward) where its end starts running alongside `other` - within the
-// doubled tread's distance of it, within `deg` of parallel, for at least the tail's run - or None.
+// doubled tread's distance of it, within `deg` of parallel (but for the last 14 ft of the end, at any angle), for at least the
+// tail's run - or None.
 #[must_use]
 pub fn along_tail(pts: &[Pt], other: &[Pt], deg: f64) -> Option<usize> {
     let mut samples: Vec<Pt> = Vec::new();

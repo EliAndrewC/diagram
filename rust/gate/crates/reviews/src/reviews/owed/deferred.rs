@@ -1,16 +1,14 @@
-// The hamlet reviews set aside at rust-only, recorded until the throw back (feature 444 FR-023; feature 449 T232). At rust-only the
-// review gate sets a pool hamlet's owed units aside, owed again "for every pool hamlet the port moved" once the port switch is thrown
-// back to integrated. What a delta owes is read against the landing's base, and a hamlet's base census is main's drawing of it (the
-// mirror's render-sync `.driver.json`): once the push landed and the mirror drew it, the delta no longer held the element, and at the
-// throw back the review it owed was owed by nothing (measured 2026-11-19 in a scratch mirror: an edited hamlet pushed at rust-only,
-// the mirror's render-sync, the switch thrown - `review-gate: clean`). So the gate records each unit it sets aside, and each hamlet
-// whose units it could not know (its redraw failed, which refuses nothing at rust-only) with its elements at the base, in the tracked
-// `docs/records/deferred-reviews.jsonl`, one row each, its time and commit, committed with the push; at integrated every unit the record holds
-// open, that still stands, is owed (`all_owed`) until the gate finds its review and records it reviewed - on main, so a review one
-// clone recorded clears it for every clone, where the verdict files are each clone's own.
+// The hamlet reviews set aside at rust-only, recorded until the port switch is thrown back to integrated. What a delta owes is read
+// against the landing's base, and a hamlet's base census is main's drawing of it: once a push has landed and the mirror has drawn it,
+// the delta no longer holds the new element, and nothing would owe its review at the throw back. So the review gate records each unit it
+// sets aside, and each hamlet whose units it could not know (its redraw failed, which refuses nothing at rust-only) with its elements at
+// the base, one row each with its time and commit, in the tracked `docs/records/deferred-reviews.jsonl`, committed with the push. At
+// integrated every unit the record holds open that still stands is owed (`all_owed`) until the gate finds its review and records it
+// reviewed. The record is on main, so a review one clone recorded clears it for every clone, where the verdict files are each clone's
+// own.
 //
-// The settlement-review FR-019 owes every pool hamlet the port moved is recorded the same way (449 T233): no delta detects it for a hamlet
-// already in the pool, so `--moved` keeps a row open for each live hamlet (the review gate passes it on every push at rust-only).
+// Every pool hamlet the port moved owes a settlement-review too, and no delta detects that for a hamlet already in the pool, so the
+// review gate passes `--moved` on every push at rust-only, which keeps a row open for each live hamlet.
 //
 // `l7r-gate reviews deferred set-aside --root DIR --utc T [--unknown FOLDER]... [--moved] UNIT...` and
 // `l7r-gate reviews deferred reviewed --root DIR --utc T UNIT...`.
@@ -32,7 +30,7 @@ use l7r_gate_pool::Kind;
 // The record: append-only, merged by union (`.gitattributes`), so two clones' rows both stand.
 pub const RECORD: &str = "docs/records/deferred-reviews.jsonl";
 
-// Why a moved hamlet's settlement-review is owed (444 FR-019, 449 T233).
+// Why a moved hamlet's settlement-review is owed.
 pub const MOVED: &str = "a pool hamlet the port moved (444 FR-019): drawn by the Rust stages alone since the Python hamlet engine was deleted (444 FR-024), its settlement-review owed at the throw back";
 
 // The record's rows, in file order; a line that is no JSON object is skipped.
@@ -139,12 +137,11 @@ pub fn standing(tree: &Tree, rows: &[Value]) -> Vec<Unit> {
     out
 }
 
-// THE ROWS CARRIED ACROSS A RENAME (449 T233): a row names its hamlet (`on`, a map check's `subject`, a hamlet row's `name` and
-// folder), so a hamlet renamed at rust-only dropped every row it had and the throw back owed none (measured 2026-11-19 in a scratch
-// fixture). A rename is git's rename detection over the delta finding the folder's spec moved with it (`super::renamed`); each row
-// open under the old name is copied to the new one, its time and commit kept and its occasion saying where it came from. `standing`
-// owes the copies while the rename is in the delta; `set-aside` writes them, so they stand once it has landed. No row names a folder
-// the pool lacks: nothing is asked of git.
+// The rows carried across a rename. A row names its hamlet (`on`, a map check's `subject`, a hamlet row's `name` and folder), so a
+// hamlet renamed at rust-only would drop every row it had. A rename is git's rename detection over the delta finding the folder's spec
+// moved with it (`super::renamed`); each unit row open under the old name, and each hamlet row, is copied to the new name with its time
+// and commit, and says which name it came from. `standing` owes the copies while the rename is in the delta; `set-aside` writes them, so
+// they stand once it has landed. Where every row's folder is in the pool, git is asked nothing.
 fn carried(root: &Path, folders: &[super::Folder], rows: &[Value]) -> Vec<Value> {
     let names: BTreeSet<&str> = folders.iter().map(|d| d.name.as_str()).collect();
     let gone = |n: &str| !n.is_empty() && !names.contains(n);
@@ -221,7 +218,7 @@ fn append(root: &Path, lines: &[Value]) -> Result<(), String> {
 
 // `set-aside`: a row for each named unit owed now that the record does not hold open already, and a row for each named hamlet holding
 // its elements at the base, unless the record's last row for it holds the same; with `moved`, a settlement-review row for each live
-// pool hamlet the record holds none open for (444 FR-019, 449 T233).
+// pool hamlet the record holds none open for.
 fn set_aside(root: &Path, utc: &str, unknown: &[&str], moved: bool, slugs: &[String]) -> Reply {
     let commit = git(root, &["rev-parse", "HEAD"]).unwrap_or_default();
     let had = rows(root);
@@ -235,7 +232,7 @@ fn set_aside(root: &Path, utc: &str, unknown: &[&str], moved: bool, slugs: &[Str
     let mut said = String::new();
     let mut written: BTreeSet<String> = BTreeSet::new();
     let folders = super::folders(root);
-    // the rows of a hamlet the delta renamed, written under its new name (449 T233), before anything else can claim that name's slugs
+    // the rows of a hamlet the delta renamed, written under its new name before anything else can claim that name's slugs
     for copy in carried(root, &folders, &had) {
         let unit = field(&copy, "unit").to_owned();
         let from = field(&copy, "from");
@@ -270,11 +267,9 @@ fn set_aside(root: &Path, utc: &str, unknown: &[&str], moved: bool, slugs: &[Str
             }
         }
     }
-    // THE HAMLETS THE PORT MOVED (444 FR-019: "its moved pool hamlets owing their settlement-reviews"; FR-023 defers each to the throw
-    // back): a hamlet already in the pool owes no settlement-review the delta detects - only a map new to the pool does - so a Rust stage
-    // that moved one set nothing aside, and the throw back owed nothing (measured 2026-11-19 in scratch, 449 T233). Every live hamlet is
-    // drawn by the Rust stages alone since the Python engine was deleted (FR-024), so each is one the port moved; a row is kept open for
-    // each until its review is recorded at integrated (a renamed hamlet's row is carried above).
+    // The hamlets the port moved: the delta detects a settlement-review only for a map new to the pool, so a Rust stage that moved a
+    // hamlet already in it would set nothing aside. Every live hamlet is drawn by the Rust stages alone, so each is one the port moved,
+    // and a row is kept open for each until its review is recorded (a renamed hamlet's row is carried above).
     if moved {
         for d in &folders {
             if d.kind == Kind::Hamlet && !d.exempt() {
@@ -341,7 +336,7 @@ fn mark_reviewed(root: &Path, utc: &str, slugs: &[String]) -> Reply {
 
 const USAGE: &str = "usage: l7r-gate reviews deferred set-aside|reviewed --root DIR --utc T [--unknown FOLDER]... [--moved] UNIT...\n";
 
-// `l7r-gate reviews deferred ...`.
+// `l7r-gate reviews deferred`'s command line.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
     let verb = args.first().map_or("", String::as_str);

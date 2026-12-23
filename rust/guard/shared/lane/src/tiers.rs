@@ -1,23 +1,18 @@
-// THE KNOBS OF THE THREE BRANCHES, ONE RECORD READ IN ONE PLACE (feature 461 T130, plan D19; FR-012, US7: "each of the knobs is
-// one recorded setting with its reason, changed in one place"). Each knob is an axis of `docs/settings/switches.json` - `{"state", "why",
-// "who", "utc"}`, as the research switch's is - set by `make tiers SET=<knob>=<value> REASON="<why>"` and read HERE, from the
-// CLONE'S file: the main worktree's, the parent of the git common directory every tree of the clone shares. Never a tree's own
-// checkout (a builder's tree stands at an older commit than the coordinator's) and never the environment (a variable on one
-// `make` line reaches one process: before T130 `HAND_IN_BASE=clone` on `make builder-done` moved the hand-in and left the Stop
-// rule, `make lane-wait` and the handout on `origin`). In the guard's library because the Stop rule reads it and the guard
-// reaches no gate crate; it spawns no git, the Stop hook paying for it every turn.
+// The knobs of the three branches (`staging`, `develop`, `main`), one record read in one place. Each knob is an axis of
+// `docs/settings/switches.json`, `{"state", "why", "who", "utc"}` as the research switch's is, set by
+// `make tiers SET=<knob>=<value> REASON="<why>"` and read here from the coordinator's tree's file ([`clone_of`]). It is never
+// read from a tree's own checkout, since a builder's tree stands at an older commit, and never from the environment, since a
+// variable on one `make` line reaches one process: the hand-in would move to another base while the Stop rule, `make lane-wait`
+// and the handout kept the old one. It is in the guard's library because the Stop rule reads it and the guard reaches no gate
+// crate; it spawns no git, since the Stop hook would pay for that every turn.
 //
-// A MISSING FILE OR ENTRY READS THE KNOB'S DEFAULT - today's behavior, so nothing moves for a running session until a knob is
-// set. A file missing from a tree of this project is no unset record (477 T176: a layout moved it past the build reading it,
-// `l7r_base::settings`), and is refused. A file or an entry that does not parse,
-// and a value the knob does not take, are REFUSED with the knob's values: each
-// caller says what it does with a refusal (the hand-in stops; the handout and the Stop rule keep their stricter reading).
+// A missing file or entry reads the knob's default. A file missing from a tree of this project is no unset record, since that
+// tree tracks it: a layout may have moved it past the build reading it (`l7r_base::settings`), so it is refused. A file or an
+// entry that does not parse, and a value the knob does not take, are refused with the knob's values, and each caller says what it
+// does with a refusal: the hand-in stops, while the handout and the Stop rule keep their stricter reading.
 //
-// Every value is built and no reader refuses one by name: `staged` (461 T131 to T141, the develop-to-main tier's part feature
-// 464's) and `develop` (T134), which the set refuses beside a hand-in base of `origin` ([`set`]). Each knob's audit entry is under
-// `docs/process/audits/` (464 T24).
-// GUARD_EDIT_OK: feature 461 T130 - a new operation, the one reading of the tiers' knobs, which the gate and the guard share
-// GUARD_EDIT_OK: feature 477 T176 - the header's account of a missing file brought in line with the fix
+// Two values are refused together: `start-base` `develop` with `hand-in-base` `origin` ([`set`]). Knobs have audit entries under
+// `docs/process/audits/`.
 
 use std::path::{Path, PathBuf};
 
@@ -35,9 +30,9 @@ pub enum Takes {
     Seconds,
     // Make targets, in order, a space between.
     Targets,
-    // A whole number, at least one (461 T161): of builders, searches or research queues.
+    // A whole number, at least one.
     Count,
-    // A whole number, 0 or more (477 T344).
+    // A whole number, 0 or more.
     Whole,
 }
 
@@ -50,121 +45,110 @@ pub struct Knob {
     pub sets: &'static str,
 }
 
-// Where a hand-in applies the work (plan D3, D17): `l7r_base::builder_pool::Base`.
+// Where a hand-in applies the work: `l7r_base::builder_pool::Base`.
 pub const HAND_IN_BASE: &str = "hand-in-base";
-// Where a builder's tree starts (plan D18): [`Start`].
+// Where a builder's tree starts: [`Start`].
 pub const START_BASE: &str = "start-base";
-// The correctness tier's checks (plan D20).
+// The correctness tier's checks.
 pub const CHECK_TIER_CHECKS: &str = "check-tier-checks";
-// The seconds the correctness tier waits before a snapshot (plan D20).
+// The seconds the correctness tier waits before a snapshot.
 pub const CHECK_TIER_WAIT_S: &str = "check-tier-wait-s";
-// The landing tier's checks (plan D22; FR-008 keeps them whole).
+// The landing tier's checks.
 pub const LAND_TIER_CHECKS: &str = "land-tier-checks";
-// The seconds the lane waits before a batch forms (plan D5's `LANE_WAIT_S`).
+// The seconds the lane waits before a batch forms.
 pub const LAND_TIER_WAIT_S: &str = "land-tier-wait-s";
-// Where a task's review is asked (FR-012 as amended 2026-11-28, late evening; 461 T171): [`ReviewTier`].
+// Where a task's review is asked: [`ReviewTier`].
 //
 // PROCESS: BUILDER_PRE_REVIEW.set_to_builder
 pub const REVIEW_TIER: &str = "review-tier";
 
-// The builders at once (461 T161): the count the queue, the pool-idle guard and the cache sweep read, and with [`TREE_SPARE`]
-// beside it the pool's cap.
+// The builders at once: the count the queue, the pool-idle guard and the cache sweep read, and with [`TREE_SPARE`] beside it the
+// pool's cap.
 pub const BUILDER_COUNT: &str = "builders";
 
-// GUARD_EDIT_OK: feature 499 T89 - adding an operation, the pool's spare trees past the builder count
-// The trees the pool holds past the builder count (499 T89): its cap is [`BUILDER_COUNT`] plus this, read by [`tree_spare_at`].
+// The trees the pool holds past the builder count: its cap is [`BUILDER_COUNT`] plus this, read by [`tree_spare_at`].
 pub const TREE_SPARE: &str = "tree-spare";
 
-// Whether the session keeps a builder warm across tasks or dispatches a fresh one a task (462 T588): [`Reuse`].
+// Whether the session keeps a builder warm across tasks or dispatches a fresh one a task: [`Reuse`].
 pub const BUILDER_REUSE: &str = "builder-reuse";
 
-// Who dispatches a batch's owed tier review or fix-up check (468 T78): [`runner_dispatches`].
+// Who dispatches a batch's owed tier review or fix-up check, and its fix-up and repair builders: [`runner_dispatches`].
 pub const LANE_DISPATCH: &str = "lane-dispatch";
 
-// Whether the build-slot waits only report, stepping no builder down and holding none up (470 T106): [`slot_wait_report_only`].
+// Whether the build-slot waits only report, stepping no builder down and holding none up: [`slot_wait_report_only`].
 pub const SLOT_WAIT_REPORT_ONLY: &str = "slot-wait-report-only";
 
-// Whether the host's io full only reports, stepping no builder down and holding none up (470 T119): [`host_io_report_only`].
+// Whether the host's io full only reports, stepping no builder down and holding none up: [`host_io_report_only`].
 pub const HOST_IO_REPORT_ONLY: &str = "host-io-report-only";
 
-// Where a hand-in's commit is kept: under a done ref a task, or on its handout's task branch (463 T158, D5): [`hand_in_branch`].
+// Where a hand-in's commit is kept, under a done ref a task or on its handout's task branch: [`hand_in_branch`].
 pub const HAND_IN_REF: &str = "hand-in-ref";
 
-// GUARD_EDIT_OK: feature 477 T344 - the run list's two follow-up knobs (make pool-run FOLLOW=1)
-// GUARD_EDIT_OK: feature 477 T360 - the two knobs cite the policy that limits them to a task with no kind
-// How many levels of a listed task's follow-ups join a run list under `make pool-run FOLLOW=1` (477 T344) for a task with no kind
-// of change - a tagged task takes its kind's (477 T348, T360) - a task's own `:<n>` in the list over either: the GM's default of 2
-// (2026-12-10), unmeasured, a GUESS.
+// How many levels of a listed task's follow-ups join a run list under `make pool-run FOLLOW=1`, for a task with no kind of
+// change. A tagged task takes its kind's depth, and a task's own `:<n>` in the list stands over either. Two is unmeasured, a
+// GUESS.
 //
 // PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind
 pub const RUN_FOLLOW_DEPTH: &str = "run-follow-depth";
-// How many follow-ups of the tasks with no kind of change may join a run list before the next is held (477 T344; a tagged task's
-// follow-ups count against its kind's cap, 477 T348, T360): the GM's 10, unmeasured, a GUESS.
+// How many follow-ups of the tasks with no kind of change may join a run list before the next is held; a tagged task's follow-ups
+// count against its kind's cap. Ten is unmeasured, a GUESS.
 //
 // PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind
 pub const RUN_FOLLOW_CAP: &str = "run-follow-cap";
 
-// GUARD_EDIT_OK: feature 477 T416 - the run list's dispatch knob, the lane's runner taking its next task as a tree frees
-// Who dispatches the run list's next task (`make pool-run`) as a pool tree frees (477 T416, RN-191): [`run_dispatches`].
+// Who dispatches the run list's next task (`make pool-run`) as a pool tree frees: [`run_dispatches`].
 // PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 pub const RUN_DISPATCH: &str = "run-dispatch";
 
-// GUARD_EDIT_OK: feature 486 T12 - adding an operation, the dead runner's restart knobs (plan D9, US4 scenarios 2 and 4)
-// The seconds within which a dead lane or tier runner is started again by its supervisor (486 T12, US4 scenario 2): five minutes,
-// unmeasured, a GUESS. The supervisor's own wait is `LANE_DEAD_GRACE_S` (30 s) plus the start's `START_WAIT_S` (5 s), under it.
+// The seconds within which a dead lane or tier runner is started again by its supervisor. Five minutes is unmeasured, a GUESS;
+// the supervisor's own wait, `LANE_DEAD_GRACE_S` (30 s) plus the start's `START_WAIT_S` (5 s), stays under it.
 //
 // PROCESS: GUESS
 pub const RESTART_S: &str = "restart-s";
-// How many restarts of one runner within [`RESTART_WINDOW_S`] its supervisor makes before it gives up and wakes the session once
-// (486 T12, US4 scenario 4: a runner that dies on start every time would otherwise restart forever): three, unmeasured, a GUESS.
+// How many restarts of one runner within [`RESTART_WINDOW_S`] its supervisor makes before it gives up and wakes the session once,
+// since a runner that dies on every start would otherwise restart forever. Three is unmeasured, a GUESS.
 //
 // PROCESS: GUESS
 pub const RESTART_MAX: &str = "restart-max";
-// The window [`RESTART_MAX`] counts restarts in (486 T12, US4 scenario 4): an hour, unmeasured, a GUESS.
+// The window [`RESTART_MAX`] counts restarts in. An hour is unmeasured, a GUESS.
 //
 // PROCESS: GUESS
 pub const RESTART_WINDOW_S: &str = "restart-window-s";
 
-// GUARD_EDIT_OK: feature 477 T697 - adding an operation, the map-work switch
-// Whether the process checks build, test and run the map code, `rust/mode_a` and `rust/phases` (477 T697, the GM 2026-12-16:
-// "the map code switched off while the process work runs"): [`crate::map_work`].
+// Whether the process checks build, test and run the map code, `rust/mode_a` and `rust/phases`, which can be switched off while
+// only process work runs: [`crate::map_work`].
 pub const MAP_WORK: &str = "map-work";
 
-// GUARD_EDIT_OK: feature 489 T08 - adding an operation, the validation switch
-// Whether the landing tier validates - forms batches, runs gate attempts, dispatches fix-ups, tier reviews and repairs (489 T08,
-// the GM 2026-12-17: "builders can be started from the run list while promotion is turned on, even if validation is turned off"):
-// [`crate::validation`].
+// Whether the landing tier validates: forms batches, runs gate attempts, dispatches fix-ups, tier reviews and repairs
+// ([`crate::validation`]).
 pub const VALIDATION: &str = "validation";
 
-// GUARD_EDIT_OK: feature 494 T91 - adding an operation, the coordinator's restart switch
-// Whether the lane's runner restarts the coordinating session onto a Claude Code update at a quiet moment (494 T91, the GM
-// 2026-12-19): [`crate::respawn`].
+// Whether the lane's runner restarts the coordinating session onto a Claude Code update at a quiet moment: [`crate::respawn`].
 // PROCESS: `COORDINATOR_KEPT_AWAKE.restart_on_update`
 pub const SESSION_RESTART: &str = "session-restart";
 
-// GUARD_EDIT_OK: feature 499 T20 - adding an operation, the bar over which a pool builder's whole read of a file is refused
-// The bytes of files one call of a pool builder may read, all its reads together (499 T20's bar, 501 T84's sum):
-// [`read_bar`].
+// The bytes of files one call of a pool builder may read, all its reads together: [`read_bar`].
 pub const BUILDER_READ_BAR: &str = "builder-read-bar";
 
-// GUARD_EDIT_OK: feature 499 T26 - adding an operation, the builders' account knob
-// The account the lane's runner starts a builder on (499 T26, the GM 2026-12-20): [`builder_account`].
+// The account the lane's runner starts a builder on: [`builder_account`].
 pub const BUILDER_ACCOUNT: &str = "builder-account";
 
-// GUARD_EDIT_OK: feature 501 T97 - adding an operation, the archive search's and the research trees' counts
-// How many archive searches hold the embedder's model at once, machine-wide (501 T97): [`embed_places_at`]. The GM's 1 (2026-12-22:
-// "only one of them can be doing an archive search at any given time").
+// How many archive searches hold the embedder's model at once, machine-wide ([`embed_places_at`]). One, since each holds over a
+// gigabyte of memory.
 pub const EMBED_PLACES: &str = "embed-places";
-// How many research queues run at once, each in a pages tree of its own (501 T97): [`research_trees`]. Three, the GM's "several",
-// unmeasured, a GUESS.
+// How many of the record's heavy commands run at once, machine-wide ([`record_places_at`]). Three is unmeasured, a GUESS.
+//
+// PROCESS: GUESS
+pub const RECORD_PLACES: &str = "record-places";
+// How many research queues run at once, each in a pages tree of its own ([`research_trees`]). Three is unmeasured, a GUESS.
 //
 // PROCESS: GUESS
 pub const RESEARCH_TREES: &str = "research-trees";
 // The account a builder runs on where the record names none: the logged-in one.
 pub const INHERIT: &str = "inherit";
 
-// The record's knobs, plan D19's table: each a recorded setting or a GUESS, its label there.
-pub const KNOBS: [Knob; 27] = [
+// The record's knobs.
+pub const KNOBS: [Knob; 28] = [
     Knob {
         name: HAND_IN_BASE,
         takes: Takes::Words(&["clone", "origin", "staged"]),
@@ -180,7 +164,8 @@ pub const KNOBS: [Knob; 27] = [
     Knob {
         name: CHECK_TIER_CHECKS,
         takes: Takes::Targets,
-        // 464 T101: lint-changed, the delta's own crates' clippy; its red REPORTED, never ejected (464 T153, lane's snapshot::REPORTED)
+        // lint-changed is clippy over the delta's own crates; its red is reported and ejects no change (`REPORTED` in
+        // `rust/gate/crates/lane_tier/src/snapshot.rs`)
         default: "rust-changed lint-changed hooks-changed",
         sets: "the make targets the correctness tier runs over staging before develop moves, in order",
     },
@@ -192,8 +177,7 @@ pub const KNOBS: [Knob; 27] = [
     },
     Knob {
         name: LAND_TIER_CHECKS,
-        // 468 T203, the GM 2026-12-05 ("Validation re-runs only what the fix-up touched"): `fixup-partial` is his words moving it;
-        // the default the rule before the value, the session's to set
+        // the default is the stricter of the two: the whole gate on every attempt
         takes: Takes::Words(&["full", "fixup-partial"]),
         default: "full",
         sets: "the landing tier's checks: the gate and the push checks whole on every attempt (full), or whole on the first and, on the attempt after a batch's fix-up over the same main, only what the fix-up's commit reaches - its crates and those built on them, the guard suites its paths select - every other check standing on the red attempt's green (fixup-partial)",
@@ -204,76 +188,68 @@ pub const KNOBS: [Knob; 27] = [
         default: "0",
         sets: "the seconds the lane waits, idle with a hand-in waiting, before it forms a batch (LANE_WAIT_S)",
     },
-    // FR-012 as amended 2026-11-28 (late evening); the GM: "I agree that develop to main is the correct place to put this"
     Knob {
         name: REVIEW_TIER,
-        // 483 T51 refused `staged-to-develop` while no tier asked its review; 483 T55 wired it at the correctness tier (the lane's
-        // `snapshot/review.rs`), so each value asks one.
         takes: Takes::Words(&["builder", "staged-to-develop", "develop-to-main"]),
         default: "develop-to-main",
         sets: "where a task's review is asked: by each builder (plan section, make decide, plan review), or batched over the commits' Decisions lists at the correctness tier's snapshot (staged-to-develop, 483 T55) or the landing tier's run (develop-to-main)",
     },
-    // 461 T161: a running session cannot raise an environment knob for its hooks, so the count is recorded; its default is the
-    // settled count, `builder_queue::BUILDERS` (and `builder_pool::CAP`), both 4 - a test pins the three equal
+    // The count is recorded because a running session cannot raise an environment variable for its own hooks. The default is
+    // `builder_queue::BUILDERS` and `builder_pool::CAP`, which tests hold equal to it.
     Knob {
         name: BUILDER_COUNT,
         takes: Takes::Count,
         default: "4",
         sets: "the builders at once: the count make builder-next and the pool-idle guard keep filled and, with tree-spare added, the trees the pool holds (its cap) and the cache sweep keeps warm; L7R_BUILDERS still over the count and L7R_BUILDER_POOL over the cap (make builders-set N=)",
     },
-    // 499 T89, the GM 2026-12-21 ~06:05Z: "the tree limit should effectively be the builder limit plus three ... two repairs and
-    // one fix-up running while all builders were active"; at a cap of the builder count alone a repair's or fix-up's tree was the
-    // seventh, dropped with its build cache at its first release (b4, four times on 2026-12-21). The disk floor stays the guard.
+    // Three is two repairs and one fix-up running while every builder is at work. At a cap of the builder count alone their trees
+    // would stand over it, each dropped with its build cache at its first release and built cold again. The disk floor still
+    // frees trees.
     Knob {
         name: TREE_SPARE,
         takes: Takes::Whole,
         default: "3",
         sets: "the trees the pool holds past the builder count, for the repairs and fix-ups that run while every builder is at work: the pool's cap is builders plus this, and a free clean tree past it is dropped with its build cache at a release or the disk floor (L7R_BUILDER_POOL over the cap)",
     },
-    // 462 T588, the GM 2026-11-28 (late evening, 461 request.md): "the fact that warm builders can make use of cached context maybe
-    // does imply that it would be better to use them sometimes, but again, that's the kind of thing that a process reviewer should
-    // be able to affect with a tunable knob and review" - its default the rule before the knob (scripts/container/builder-brief.md:
-    // a builder ENDS at its report), its two values counted by `make task-time`'s builder-reuse table, its audit
-    // docs/process/audits/builder-reuse.md
+    // `fresh` is the rule of `scripts/container/builder-brief.md`, a builder ends at its report. A warm builder's cached context
+    // may make it the cheaper one, which `make task-time`'s builder-reuse table counts for each value
+    // (`docs/process/audits/builder-reuse.md`).
     Knob {
         name: BUILDER_REUSE,
         takes: Takes::Words(&["fresh", "warm"]),
         default: "fresh",
         sets: "whether a builder ends at its report and the next task gets a fresh one (fresh), or the session sends the next task's brief to a builder that has reported, its cached context kept (warm); each brief's pool-log line records it and make task-time counts builder minutes, tokens and cache reads under each",
     },
-    // 468 T78: its default the rule before the knob - the owed line wakes the session, which dispatches - because a runner-started
-    // `claude -p` is a new kind of session no live run has yet measured (its hooks, its ledger row); `runner` moves the dispatch
+    // The default starts no headless agent: one started by the runner was a kind of dispatch no live run had measured when it was
+    // set.
     Knob {
         name: LANE_DISPATCH,
         takes: Takes::Words(&["session", "runner"]),
         default: "session",
         sets: "who dispatches a batch's owed tier review, fix-up check or fix-up builder: the coordinating session, woken by the lane's owed line (session), or the lane's runner, which starts a headless claude -p --agent tier-cycle, or a headless builder in the pool tree make builder-brief takes, and wakes the session only where that agent ends without its reply recorded or its fix-up handed in (runner)",
     },
-    // 470 T106: the GM's 5-builder trial is judged on task throughput alone, "slot waits and step-downs are reported, not deciding"
-    // (docs/process/process-decisions.md, "The 5-builder trial"); its default the rule before the knob, the slot waits a step-down reason
+    // `on` is for a trial of the builder count judged by task throughput alone, in which slot waits are reported and decide
+    // nothing.
     Knob {
         name: SLOT_WAIT_REPORT_ONLY,
         takes: Takes::Words(&["off", "on"]),
         default: "off",
         sets: "whether the sampler's build-slot wait reading steps the builder count (off), or is only reported - on each sample's row and in make sampler-report - stepping nothing down and holding nothing up, while memory, the process slots, the host's io and a busy container still step it (on)",
     },
-    // 470 T119: 470 T118 measured that the host's io line predicts no slower builder and that a step-down does not lower it - the
-    // io is this container's own lane gate and tier (docs/records/measurements/2026-12-04/470-t118-host-io-line/); the default the rule before
+    // `on` exists because the host's io line was measured to predict no slower builder, and a step-down not to lower it: the io
+    // is this container's own lane gate and tier.
     Knob {
         name: HOST_IO_REPORT_ONLY,
         takes: Takes::Words(&["off", "on"]),
         default: "off",
         sets: "whether the sampler's host io full avg300 reading steps the builder count (off), or is only reported - on each sample's row and in the step-up's words - stepping nothing down and holding nothing up, while memory, the process slots and a busy container still step it (on)",
     },
-    // 463 T158 (step 9, unit B1): its default the rule before the knob; the session sets `branch` once B1, B2 and B3 have landed
-    // (463 T159), so the guard's rule (B3) and the branches it guards come into force from the one switch
     Knob {
         name: HAND_IN_REF,
         takes: Takes::Words(&["done-ref", "branch"]),
         default: "done-ref",
         sets: "where a hand-in's commit is kept: under refs/l7r/done/<feature>-<task>, one ref a task (done-ref), or on the task branch task/<feature>-<tasks> its handout made and checked its tree out on, the tree detached at its release (branch)",
     },
-    // 477 T344, the GM 2026-12-10: "a system-wide default ... default 2", each listed task's own `:<n>` over it
     Knob {
         name: RUN_FOLLOW_DEPTH,
         takes: Takes::Whole,
@@ -286,17 +262,13 @@ pub const KNOBS: [Knob; 27] = [
         default: "10",
         sets: "how many follow-ups of the listed tasks with no kind tag may join a make pool-run FOLLOW=1 list before the next one is held (a tagged task's count against its kind's cap)",
     },
-    // GUARD_EDIT_OK: feature 477 T416 - adding an operation, the run list's dispatch knob
-    // 477 T416, the GM 2026-12-12 (RN-191: "is it just better to not have that stuff report to you unless you are specifically
-    // waiting"): its default the rule before the knob - the session briefs each run-list task - because a runner-started run-list
-    // builder is a new kind of dispatch no live run has measured; the session switches it on for a measured trial
+    // The default is the one that starts no headless agent.
     Knob {
         name: RUN_DISPATCH,
         takes: Takes::Words(&["session", "runner"]),
         default: "session",
         sets: "who briefs and starts the run list's next task (make pool-run) as a pool tree frees: the coordinating session (session), or the lane's runner, which runs make builder-next's pick's make builder-brief with its tree, memory and count checks and starts a headless builder in that tree, waking the session only where the builder's report owes it something (a FOR THE SESSION item, no hand-in, no report), its brief is refused, and once when the whole run list is ticked on develop and once on origin/main (runner)",
     },
-    // GUARD_EDIT_OK: feature 486 T12 - adding an operation, the dead runner's restart knobs, US4's GUESSes
     Knob {
         name: RESTART_S,
         takes: Takes::Seconds,
@@ -315,52 +287,52 @@ pub const KNOBS: [Knob; 27] = [
         default: "3600",
         sets: "the seconds over which restart-max counts a runner's restarts (its restart lines on the lane's log)",
     },
-    // 477 T697: its default the rule before the knob, every check whole; the GM's words of 2026-12-16 set it `off`
     Knob {
         name: MAP_WORK,
         takes: Takes::Words(&["on", "off"]),
         default: "on",
         sets: "whether the process checks build, test and run the map code (on), or leave out rust/mode_a and rust/phases - the Rust checks' crates, builder-checks' built-on compile, a tree's pre-warm, the lane's tiers - and skip make quick's mode-a building-programs --check, the work-budget review and render-sync's maps, each skip naming map-work (off)",
     },
-    // 489 T08: its default the rule before the knob, the landing tier validating; the GM's words of 2026-12-17 set it `off`
     Knob {
         name: VALIDATION,
         takes: Takes::Words(&["on", "off"]),
         default: "on",
         sets: "whether the landing tier validates (on), or forms no batch, runs no gate attempt and dispatches no fix-up, tier review or repair - an open batch parked as it stands, resumed once it is on again - while the lane's runner still starts the run list's builders and the correctness tier still promotes staging to develop (off)",
     },
-    // GUARD_EDIT_OK: feature 494 T91 - adding an operation, the coordinator's restart switch
-    // 494 T91: its default the rule before the knob, no restart but by hand; the GM asked to watch the first one go right
+    // Off by default, so that a session is restarted only where someone chose it.
     Knob {
         name: SESSION_RESTART,
         takes: Takes::Words(&["off", "on"]),
         default: "off",
         sets: "whether the lane's runner restarts the coordinating session (claude respawn) onto an installed Claude Code update, one try an update, once its turn is over, no agent or workflow or make run of its own runs and the GM has written nothing for 10 minutes; a terminal attached to it closes, claude attach <id> opens it again (on), or never (off)",
     },
-    // 499 T20: 8,000 bytes is 499 T16's row (docs/records/measurements/2026-12-20/499-t16-context-cut/results.md): 67 of 97 capped
-    // sessions kept under the cap and 6.5% of all tokens spent saved, with half the cut read back; re-measured once live
+    // 8,000 bytes rests on an estimate for single whole reads: it would keep two in three of the sessions that reach the context
+    // cap under it, with half the cut read back, and a higher bar fewer. Held to a call's reads together it saves less
+    // (`docs/process/audits/builder-read-bar.md`).
     Knob {
         name: BUILDER_READ_BAR,
         takes: Takes::Whole,
         default: "8000",
         sets: "the bytes of files one call of a pool builder may read, all its reads together (what its cat, nl, sed, head and tail print, or a Read, whole or by its offset and limit): over them the call is refused before it runs, naming each file's bytes and the ranged read that replaces it; a file its brief orders read whole (its Read first and REPORT lines) counts nothing; 0 refuses none",
     },
-    // GUARD_EDIT_OK: feature 499 T26 - adding an operation, the builders' account knob
-    // 499 T26, the GM 2026-12-20 ("when we launch builders we can specify whether they should inherit the currently logged in
-    // account or use an API key passed to them via environment variable"): its default the rule before the knob, the login
     Knob {
         name: BUILDER_ACCOUNT,
         takes: Takes::Words(&[INHERIT, "julie", "eli"]),
         default: INHERIT,
         sets: "the account the lane's runner starts a builder on: the logged-in account (inherit), or that person's API key and workspace from the git directory's l7r-secrets/builder-keys.env, passed over for the other key once its month-to-date spend reaches its budget less the margin, and no builder started once every key's has (julie, eli)",
     },
-    // GUARD_EDIT_OK: feature 501 T97 - adding an operation, the archive search's and the research trees' counts
-    // 501 T97, measured 2026-12-22: a loaded model holds 1.13 GB for a question, 1.34 GB for a batch of 8 passages, on 4 threads
+    // A loaded model holds 1.13 GB for a question and 1.34 GB for a batch of 8 passages, on 4 threads.
     Knob {
         name: EMBED_PLACES,
         takes: Takes::Count,
         default: "1",
         sets: "the archive searches (make research-search, semantic-find, semantic-index) that hold the search model in memory at once on this machine, about 1.3 GB each; one past the count waits, naming who holds the place",
+    },
+    Knob {
+        name: RECORD_PLACES,
+        takes: Takes::Count,
+        default: "3",
+        sets: "the record's heavy commands (make check-bundle, record-owed, apply-edits, modal-bundle) that run at once on this machine; one past the count waits before it reads anything, naming who holds the places (a landing's record gate 15 minutes at most)",
     },
     Knob {
         name: RESEARCH_TREES,
@@ -370,7 +342,6 @@ pub const KNOBS: [Knob; 27] = [
     },
 ];
 
-// GUARD_EDIT_OK: feature 499 T20 - adding an operation, the whole-read bar's read
 // The bytes of files one call of a pool builder may read ([`BUILDER_READ_BAR`]) in the clone whose git common directory is
 // `common`, None for no bar (0); a record that does not read is the default.
 #[must_use]
@@ -379,20 +350,24 @@ pub fn read_bar(common: &Path) -> Option<u64> {
     state.parse::<u64>().ok().filter(|n| *n > 0)
 }
 
-// GUARD_EDIT_OK: feature 499 T26 - adding an operation, the builders' account knob read
 // The account the lane's runner starts a builder on ([`BUILDER_ACCOUNT`]) in the clone whose git common directory is `common`; a
-// record that does not read is [`INHERIT`], the rule before the knob.
+// record that does not read is [`INHERIT`], the default.
 #[must_use]
 pub fn builder_account(common: &Path) -> String {
     value(&clone_of(common), BUILDER_ACCOUNT).unwrap_or_else(|_| INHERIT.to_owned())
 }
 
-// GUARD_EDIT_OK: feature 501 T97 - adding an operation, the two research counts read
 // The archive searches at once ([`EMBED_PLACES`]) in the repository holding `at`; its default where `at` is in no git tree or the
 // record does not read.
 #[must_use]
 pub fn embed_places_at(at: &Path) -> usize {
     common_of(at).map_or(1, |common| count(&common, EMBED_PLACES, 1))
+}
+
+// The record's heavy commands at once ([`RECORD_PLACES`]) in the repository holding `at`; its default as [`embed_places_at`]'s.
+#[must_use]
+pub fn record_places_at(at: &Path) -> usize {
+    common_of(at).map_or(3, |common| count(&common, RECORD_PLACES, 3))
 }
 
 // The research queues at once ([`RESEARCH_TREES`]) in the clone whose git common directory is `common`; its default where the record
@@ -408,38 +383,36 @@ fn count(common: &Path, name: &str, unread: usize) -> usize {
     state.and_then(|v| v.parse().ok()).unwrap_or(unread)
 }
 
-// Whether a hand-in's commit is kept on its handout's task branch ([`HAND_IN_REF`] `branch`, 463 T158) in the clone whose git
-// common directory is `common`; a record that does not read is the done refs, the rule before the knob.
+// Whether a hand-in's commit is kept on its handout's task branch ([`HAND_IN_REF`] `branch`) in the clone whose git common
+// directory is `common`; a record that does not read is the done refs, the default.
 #[must_use]
 pub fn hand_in_branch(common: &Path) -> bool {
     value(&clone_of(common), HAND_IN_REF).is_ok_and(|v| v == "branch")
 }
 
-// Whether the lane's runner dispatches a batch's tier-cycle agent itself ([`LANE_DISPATCH`] `runner`); a record that does not
-// read is the session's dispatch, the rule before the knob.
+// Whether the lane's runner itself dispatches a batch's tier-cycle agent, and its fix-up and repair builders ([`LANE_DISPATCH`]
+// `runner`); a record that does not read is the session's dispatch, the default.
 #[must_use]
 pub fn runner_dispatches(common: &Path) -> bool {
     value(&clone_of(common), LANE_DISPATCH).is_ok_and(|v| v == "runner")
 }
 
-// GUARD_EDIT_OK: feature 477 T416 - adding an operation, the run list's dispatch knob read
-// Whether the lane's runner briefs and starts the run list's next task itself ([`RUN_DISPATCH`] `runner`, 477 T416); a record
-// that does not read is the session's dispatch, the rule before the knob.
+// Whether the lane's runner briefs and starts the run list's next task itself ([`RUN_DISPATCH`] `runner`); a record that does not
+// read is the session's dispatch, the default.
 #[must_use]
 pub fn run_dispatches(common: &Path) -> bool {
     value(&clone_of(common), RUN_DISPATCH).is_ok_and(|v| v == "runner")
 }
 
-// GUARD_EDIT_OK: feature 494 T91 - adding an operation, the coordinator's restart switch read
 // Whether the lane's runner restarts the coordinating session onto an update ([`SESSION_RESTART`] `on`); a record that does not
-// read is off, the rule before the knob.
+// read is off, the default.
 #[must_use]
 pub fn session_restarts(common: &Path) -> bool {
     value(&clone_of(common), SESSION_RESTART).is_ok_and(|v| v == "on")
 }
 
-// Whether a batch's attempt after its fix-up re-runs only what the fix-up's commit reaches ([`LAND_TIER_CHECKS`] `fixup-partial`,
-// 468 T203); a record that does not read is the whole gate, the rule before the value.
+// Whether a batch's attempt after its fix-up re-runs only what the fix-up's commit reaches ([`LAND_TIER_CHECKS`]
+// `fixup-partial`); a record that does not read is the whole gate, the default.
 #[must_use]
 pub fn fixup_partial(common: &Path) -> bool {
     value(&clone_of(common), LAND_TIER_CHECKS).is_ok_and(|v| v == "fixup-partial")
@@ -499,18 +472,17 @@ pub fn knob(name: &str) -> Result<&'static Knob, String> {
     }
 }
 
-// The tree whose `docs/settings/switches.json` is the record every tree of the repository whose git common directory is `common` reads: the
-// layout resolver's switch home (463 T003, D2) - the common directory's parent today (the clone), the coordinator's tree once the
-// registry names it, never the main checkout `/diagram` (FR-006).
+// The tree whose `docs/settings/switches.json` is the record that every tree of the repository whose git common directory is
+// `common` reads: the layout resolver's switch home. It is the coordinator's tree as the registry names it, and the common
+// directory's parent only where it names none.
 #[must_use]
 pub fn clone_of(common: &Path) -> PathBuf {
     l7r_base::layout::Layout::from_common(common).switch_home()
 }
 
-// The record's file parsed: an empty object where there is none - but refused where `clone` is a tree of this project, which
-// tracks the record (477 T176, [`l7r_base::settings::missing`]).
+// The record's file parsed: an empty object where there is none, but refused where `clone` is a tree of this project, which
+// tracks the record ([`l7r_base::settings::missing`]): a record that was moved would otherwise be read as one never set.
 fn record(clone: &Path) -> Result<Map<String, Value>, String> {
-    // GUARD_EDIT_OK: feature 477 T176 - fixing a reading that took a moved record for an unset one
     if let Some(why) = l7r_base::settings::missing(clone, FILE) {
         return Err(why);
     }
@@ -557,8 +529,8 @@ pub fn value(clone: &Path, name: &str) -> Result<String, String> {
     }
 }
 
-// THE HAND-IN'S BASE, read for every tree of the clone whose git common directory is `common`: the one reading the hand-in, its
-// runner start, the handout, `make lane-wait` and the Stop rule share (plan D17's table).
+// The hand-in's base, for every tree of the clone whose git common directory is `common`: the one reading that the hand-in, its
+// runner start, the handout, `make lane-wait` and the Stop rule share.
 //
 // # Errors
 // [`value`]'s.
@@ -567,12 +539,12 @@ pub fn hand_in_base(common: &Path) -> Result<Base, String> {
     l7r_base::builder_pool::hand_in_base(Some(&state))
 }
 
-// Where a builder's tree starts ([`START_BASE`], plan D18).
+// Where a builder's tree starts ([`START_BASE`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Start {
-    // `origin`: the clone's HEAD, which the handout holds equal to `origin/main` (plan D13) - today's.
+    // `origin`: the clone's HEAD, which the handout holds equal to `origin/main`.
     Origin,
-    // `develop`: `develop`'s tip, with main taken into the tree's own base (built by 461 T134).
+    // `develop`: `develop`'s tip, with main taken into the tree's own base.
     Develop,
 }
 
@@ -589,14 +561,13 @@ pub fn start_base(common: &Path) -> Result<Start, String> {
     })
 }
 
-// WHERE A TASK'S REVIEW IS ASKED ([`REVIEW_TIER`]; FR-012 as amended 2026-11-28, late evening; 461 T171, T173).
+// Where a task's review is asked ([`REVIEW_TIER`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ReviewTier {
-    // `builder`: each builder writes its plan section, runs `make decide` and has its plan review CLEAR before it hands in - the
-    // process before the amendment.
+    // `builder`: each builder writes its plan section, runs `make decide` and has its plan review CLEAR before it hands in.
     Builder,
-    // `staged-to-develop` (483 T55): nothing of the review is a builder's; the correctness tier asks it of each snapshot before it
-    // moves `develop` (the lane's `snapshot/review.rs`).
+    // `staged-to-develop`: nothing of the review is a builder's; the correctness tier asks it of each snapshot before it moves
+    // `develop` (`rust/gate/crates/lane_tier/src/snapshot/review.rs`).
     StagedToDevelop,
     // `develop-to-main`, the default: nothing of the review is a builder's; it is batched at the landing tier's run.
     DevelopToMain,
@@ -632,16 +603,16 @@ pub fn review_tier(common: &Path) -> Result<ReviewTier, String> {
     })
 }
 
-// The git common directory of the tree holding `path`, found from the files alone - the layout resolver's
-// [`common_dir`](l7r_base::layout::common_dir) (463 T003), so a reader on a gate's or a hook's path spawns no git.
+// The git common directory of the tree holding `path`, found from the files alone by the layout resolver's
+// [`common_dir`](l7r_base::layout::common_dir), so that a reader on a gate's or a hook's path spawns no git.
 #[must_use]
 pub fn common_of(path: &Path) -> Option<PathBuf> {
     l7r_base::layout::common_dir(path)
 }
 
-// THE REVIEW TIER OF THE TREE HOLDING `path`, as every reader of 461 T173 asks it (the plan gate, `make decide`, the tick's plan
-// ask, the hand-in, the brief). No git directory reads the default, as a missing record does; a record that does not read is
-// [`ReviewTier::Builder`] - the stricter reading, the review asked as before the amendment.
+// The review tier of the tree holding `path`, as every command and guard that asks it reads it. No git directory reads the
+// default, as a missing entry does; a record that does not read is [`ReviewTier::Builder`], the stricter reading, in which each
+// builder is asked its review.
 #[must_use]
 pub fn review_tier_at(path: &Path) -> ReviewTier {
     match common_of(path) {
@@ -650,10 +621,10 @@ pub fn review_tier_at(path: &Path) -> ReviewTier {
     }
 }
 
-// A BUILDER KEPT WARM OR FRESH ([`BUILDER_REUSE`], 462 T588).
+// A builder kept warm or fresh ([`BUILDER_REUSE`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Reuse {
-    // `fresh`, the default: a builder ends at its report, the next task a new agent - the rule before the knob.
+    // `fresh`, the default: a builder ends at its report, the next task a new agent.
     Fresh,
     // `warm`: the session may send the next task's brief to a builder that has reported, by `SendMessage`.
     Warm,
@@ -681,8 +652,8 @@ pub fn builder_reuse(common: &Path) -> Result<Reuse, String> {
     })
 }
 
-// THE BUILDER REUSE OF THE CLONE HOLDING `path`, any tree of it: no git directory, or a record that does not read, is
-// [`Reuse::Fresh`] - the rule before the knob, which no reading keeps a builder warm past.
+// The builder reuse of the clone holding `path`, any tree of it: no git directory, or a record that does not read, is
+// [`Reuse::Fresh`], so that no failed reading keeps a builder warm.
 #[must_use]
 pub fn builder_reuse_at(path: &Path) -> Reuse {
     common_of(path)
@@ -690,21 +661,21 @@ pub fn builder_reuse_at(path: &Path) -> Reuse {
         .unwrap_or(Reuse::Fresh)
 }
 
-// THE BUILD-SLOT WAITS ONLY REPORTED ([`SLOT_WAIT_REPORT_ONLY`] `on`, 470 T106) in the clone whose git common directory is
-// `common`; a record that does not read is `off`, the rule before the knob.
+// Whether the build-slot waits are only reported ([`SLOT_WAIT_REPORT_ONLY`] `on`) in the clone whose git common directory is
+// `common`; a record that does not read is `off`, the default.
 #[must_use]
 pub fn slot_wait_report_only(common: &Path) -> bool {
     value(&clone_of(common), SLOT_WAIT_REPORT_ONLY).is_ok_and(|v| v == "on")
 }
 
-// THE HOST'S IO ONLY REPORTED ([`HOST_IO_REPORT_ONLY`] `on`, 470 T119) in the clone whose git common directory is `common`; a
-// record that does not read is `off`, the rule before the knob.
+// Whether the host's io is only reported ([`HOST_IO_REPORT_ONLY`] `on`) in the clone whose git common directory is `common`; a
+// record that does not read is `off`, the default.
 #[must_use]
 pub fn host_io_report_only(common: &Path) -> bool {
     value(&clone_of(common), HOST_IO_REPORT_ONLY).is_ok_and(|v| v == "on")
 }
 
-// A seconds knob's value ([`CHECK_TIER_WAIT_S`], [`LAND_TIER_WAIT_S`]); a knob that is none of seconds reads 0.
+// A seconds knob's value; a value that is no whole number reads 0.
 //
 // # Errors
 // [`value`]'s.
@@ -713,7 +684,6 @@ pub fn seconds(common: &Path, name: &str) -> Result<u64, String> {
     Ok(state.parse().unwrap_or_default())
 }
 
-// GUARD_EDIT_OK: feature 477 T344 - the whole-number knobs' reader (run-follow-depth, run-follow-cap)
 // A whole-number knob's value ([`RUN_FOLLOW_DEPTH`], [`RUN_FOLLOW_CAP`]), read as [`seconds`] reads.
 //
 // # Errors
@@ -722,8 +692,8 @@ pub fn whole(common: &Path, name: &str) -> Result<u64, String> {
     seconds(common, name)
 }
 
-// THE BUILDER COUNT RECORDED IN THE CLONE HOLDING `at` (461 T161; `make builders-set N= REASON=`), any tree of it: its value, the
-// knob's default where the record has none. None where `at` is in no git tree or the record does not read - each reader then keeps
+// The builder count (`make builders-set N= REASON=`) recorded in the clone holding `at`, any tree of it: its value, the knob's
+// default where the record has none. None where `at` is in no git tree or the record does not read, and each reader then keeps
 // its own default (`builder_queue::BUILDERS`, `builder_pool::CAP`). Spawns no git, as [`common_of`] does not.
 #[must_use]
 pub fn builders_at(at: &Path) -> Option<usize> {
@@ -731,15 +701,15 @@ pub fn builders_at(at: &Path) -> Option<usize> {
     value(&clone_of(&common), BUILDER_COUNT).ok()?.parse().ok()
 }
 
-// THE POOL'S SPARE TREES RECORDED IN THE CLONE HOLDING `at` (499 T89, [`TREE_SPARE`]), read as [`builders_at`] reads its count:
-// None where `at` is in no git tree or the record does not read, the caller keeping `builder_pool::SPARE`.
+// The pool's spare trees ([`TREE_SPARE`]) recorded in the clone holding `at`, read as [`builders_at`] reads its count: None where
+// `at` is in no git tree or the record does not read, the caller keeping `builder_pool::SPARE`.
 #[must_use]
 pub fn tree_spare_at(at: &Path) -> Option<usize> {
     let common = common_of(at)?;
     value(&clone_of(&common), TREE_SPARE).ok()?.parse().ok()
 }
 
-// A checks knob's make targets, in order ([`CHECK_TIER_CHECKS`], [`LAND_TIER_CHECKS`]).
+// The make targets of a checks knob ([`CHECK_TIER_CHECKS`]), in order.
 //
 // # Errors
 // [`value`]'s.
@@ -748,8 +718,8 @@ pub fn targets(common: &Path, name: &str) -> Result<Vec<String>, String> {
     Ok(state.split(' ').map(str::to_owned).collect())
 }
 
-// `HAND_IN_BASE` GIVEN IN THE ENVIRONMENT IS REFUSED (plan D19), naming the command that sets the knob: `var` is the variable's
-// value where a command still got one. Before T130 it was the knob itself, and a value on one command line reached one process.
+// The refusal of a `HAND_IN_BASE` given in the environment, naming the command that sets the knob; `var` is the variable's value.
+// A value on one command line reaches one process, and every other reader would keep the recorded base.
 #[must_use]
 pub fn env_refusal(var: Option<&str>) -> Option<String> {
     let given = var.filter(|v| !v.is_empty())?;
@@ -772,11 +742,10 @@ pub struct By<'a> {
     pub utc: &'a str,
 }
 
-// THE ONE PAIR OF VALUES REFUSED TOGETHER (461 T134, plan D18): `start-base` = `develop` with `hand-in-base` = `origin`, refused
-// whichever of the two is set second (the default `hand-in-base` is `origin`, so `develop` is set after `staged`). A tree started
-// at `develop` rests on work `develop` holds and `origin/main` may lack, so its hand-in goes onto `staging`; with the hand-in on
-// `origin/main` every other tree's work would skip the tiers. Why `name` = `to` is refused beside the other knob, none where it is not.
-// GUARD_EDIT_OK: feature 461 T134 - a new operation, the set-time refusal of start-base develop with hand-in-base origin
+// The one pair of values refused together, `start-base` `develop` with `hand-in-base` `origin`, whichever of the two is set
+// second (the default `hand-in-base` is `origin`, so `develop` is set after `staged`). A tree started at `develop` rests on work
+// that `develop` holds and `origin/main` may lack, so its hand-in goes onto `staging`; with the hand-in on `origin/main`, every
+// other tree's work would skip the tiers. Returns why `name` = `to` is refused beside the other knob, none where it is not.
 fn clash(clone: &Path, name: &str, to: &str) -> Option<String> {
     let other = match (name, to) {
         (START_BASE, "develop") => HAND_IN_BASE,
@@ -831,9 +800,8 @@ pub fn set(clone: &Path, name: &str, to: &str, by: By) -> Result<Change, String>
     }
 }
 
-// GUARD_EDIT_OK: feature 489 T08 - adding an operation, a knob's setting read whole
-// The knob `name`'s entry in the clone `clone`'s record, where one was set: its `state`, `why`, `who` and `utc` (489 T08: the
-// validation switch's lines name its reason and age). None where the record does not read or holds no entry.
+// The knob `name`'s entry in the clone `clone`'s record, where one was set: its `state`, `why`, `who` and `utc`, for a line that
+// names a setting's reason and age. None where the record does not read or holds no entry.
 #[must_use]
 pub fn entry(clone: &Path, name: &str) -> Option<Value> {
     record(clone).ok()?.remove(name)

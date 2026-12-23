@@ -1,5 +1,5 @@
-// `plan split` over scratch features (462 T545, T555): a closed feature's finished sections moved, its review cut to the live entries
-// with the closed ones in parts and read back by task, its report cut; an open feature's open section left; a rerun moves nothing.
+// `plan split` over scratch features: a closed feature's finished sections moved, its review cut to the live entries with the
+// closed ones in parts and read back by task, its report cut; an open feature's open section left; a rerun moves nothing.
 
 use std::fmt::Write as _;
 
@@ -8,8 +8,7 @@ use serde_json::{json, Value};
 use super::super::tests::{current, feature_at, repo, run, write_json};
 use l7r_records::features::archive;
 
-// A plan with a general block, a section whose heading names example ids (451 T18's form) and a task's section with an unreviewed
-// part B.
+// A plan with a general block, a section whose heading names example ids and a task's section with an unreviewed part B.
 const PLAN: &str = "# Plan\n\n## Summary\n\nsum\n\n### T05 (`T=\"T1,T2\"` read as one task)\n\nfive\n\n### T06 (the sixth)\n\nsix\n\n### T06 part B (2026-11-27T07:20Z)\n\nowed\n";
 
 fn record() -> Value {
@@ -118,7 +117,7 @@ fn a_closed_feature_s_split_moves_its_sections_and_cuts_its_review_and_report() 
     assert_eq!(whole["blocks"].as_object().unwrap().len() + 1, 4);
     assert_eq!(whole["tasks"].as_object().unwrap().len(), 3);
     assert_eq!(whole["block_reviews"].as_array().unwrap().len() + 1, 4);
-    // the note's row a record (477 T214): its part count and bytes, then its first part
+    // the note has one row for each record: its part count and bytes, then its first part
     let note = read(&dir, "archive/INDEX.md");
     let row = note
         .lines()
@@ -195,8 +194,8 @@ fn an_open_feature_keeps_its_open_section_and_a_bad_record_is_named() {
     assert!(failed.stderr.contains("report"), "{}", failed.stderr);
 }
 
-// 462 T555: a ticked, reviewed section whose heading names example ids (451 T18's `T="T1,T2"`) is moved by the tick's archive; the
-// heading's own leading ids are its tasks.
+// A ticked, reviewed section whose heading names example ids (`T="T1,T2"`) is moved by the tick's archive: the heading's own
+// leading ids are its tasks.
 #[test]
 fn a_heading_s_example_ids_hold_no_section_back() {
     let root = repo();
@@ -224,8 +223,8 @@ fn a_heading_s_example_ids_hold_no_section_back() {
     );
 }
 
-// `plan request-split` (477 T294): a request past the bar cut into parts and staged, the bar's within-it run and a second run
-// that finds nothing new standing, a feature without a request refused, and a part it cannot write named.
+// `plan request-split`: a request past the bar is cut into parts and staged; a second run finds nothing new and leaves it as it is;
+// a feature without a request is refused, and a part that cannot be written is named.
 #[test]
 fn request_split_cuts_a_request_past_the_bar_and_names_each_part() {
     let root = repo();

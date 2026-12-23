@@ -1,7 +1,7 @@
 # `rust/gate/crates/research/` - the research record, read, built and checked
 
 The library under every record tool; each module of `record/` is named for its subject.
-Paths are under `src/`. What each crate builds on is `rust/gate/CLAUDE.md`'s table; how a module works and why is its head comment.
+Paths are under `src/`.
 
 | file | look here when |
 |---|---|

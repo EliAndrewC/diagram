@@ -1,4 +1,4 @@
-// Which retained check a change starts.
+// Which checks a change starts.
 
 use std::process::Command;
 
@@ -71,9 +71,8 @@ fn a_rust_only_change_starts_none_of_the_python_checks() {
     put(&dir, "pyproject.toml", "");
     assert_eq!(ran(&dir), [false, true, false, false]);
     std::fs::remove_file(dir.join("pyproject.toml")).unwrap();
-    // each path alone, read by the rule `needs` asks of every changed path (feature 449 T160): put in the tree, the 17 rows asked git
-    // three times a check, 265 git calls and 0.40 s against FR-008's tenth of a second; the tree's own paths reach the rule above and
-    // below
+    // each path is given to the rule that `needs` asks of every changed path, and is not put in the tree: that would ask git three
+    // times a check and take several times the tenth of a second a test may take. `needs` itself is tested above and below
     let alone = |rel: &str, want: [bool; 4]| {
         assert_eq!(four.map(|c| super::reads(c, rel)), want, "{rel}");
     };
@@ -143,7 +142,7 @@ fn needs_run_is_needs_exit_zero_and_the_top_is_the_repository() {
     assert!(crate::top().join("rust").is_dir());
 }
 
-// 461 T37: at a hand-in a row is started by the work applied on the base it names, not by a staged batch below that base.
+// At a hand-in a check is started by the work applied on the base it names, not by a staged batch below that base.
 #[test]
 fn at_a_hand_in_a_row_is_started_by_the_work_on_the_base_it_names() {
     let dir = repo("needs-hand-in");
@@ -161,7 +160,7 @@ fn at_a_hand_in_a_row_is_started_by_the_work_on_the_base_it_names() {
     assert_eq!(at(&|| needs("function-cap", &dir)), 0);
 }
 
-// The shared items the text checks and the process checks both read (moved here by 499 T91).
+// The items that the text checks and the process checks share.
 
 #[test]
 fn an_outcome_answers_each_way_and_a_self_test_by_its_verdict() {

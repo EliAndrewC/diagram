@@ -1,6 +1,5 @@
-// The taking of main (feature 461 T131, plan D18) on a scratch repository: a clean merge, a conflict the carry's rules resolve, one
-// they cannot (aborted, filed once, `staging` unmoved), a lost swap done again - and D18's "To confirm": the carry's rules and
-// its verified end under a merge, each red first.
+// The taking of main on a scratch repository: a clean merge, a conflict the carry's rules resolve, one they cannot (aborted, filed
+// once, `staging` unmoved), a lost swap done again, and the carry's rules and its verified end under a merge.
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -118,8 +117,8 @@ impl World {
     }
 }
 
-// A commit of `files` in `tree`, a file of no text removed; its subject the tree's own, since two sides' commits of one second, author
-// and subject are read as one change and its copy (489 T84).
+// A commit of `files` in `tree`, a file of no text removed. Its subject names the tree, because two sides' commits of one second,
+// author and subject would be read as one change and its copy.
 fn commit(tree: &Path, files: &[(&str, &str)]) {
     for (rel, text) in files {
         if text.is_empty() {
@@ -205,8 +204,7 @@ fn a_clean_merge_is_committed_on_stagings_tip_staging_moved_and_one_line_written
 
 #[test]
 fn a_spec_file_conflict_the_carrys_rules_resolve_is_merged_and_named() {
-    // RED FIRST: with `resolve` answering every stop as a conflict, this merge - each side adding an Occasions line after the same
-    // line, the conflict of every parallel carry - was aborted and filed
+    // each side adds an Occasions line after the same line, the conflict that every parallel carry meets
     let w = World::new("take-main-spec", &[]);
     w.on_staging(&[
         (TASKS_MD, &with_line("T7")),
@@ -379,8 +377,8 @@ fn a_tree_that_is_not_clean_or_a_missing_ref_is_refused_with_nothing_done() {
 
 #[test]
 fn the_carrys_verified_end_holds_under_a_merge() {
-    // D18's "To confirm". RED FIRST: a merge that records main as merged and drops its change (`-s ours`) - the carry's `missing`
-    // names the dropped file, and the merge's own end says so with the rest of what it asks
+    // a merge that records main as merged and drops its change (`-s ours`): the carry's `missing` names the dropped file, and the
+    // merge's own end says so with the rest of what it asks
     let w = World::new("take-main-end", &[]);
     let old = w.on_staging(&[("rust/staged.rs", "fn staged() {}\n")]);
     let main = w.on_main(&[
@@ -415,7 +413,7 @@ fn the_carrys_verified_end_holds_under_a_merge() {
         ]
     );
     git(&w.tree, &["merge", "--abort"]);
-    // GREEN: the true merge holds the file, and its end is verified (the taking moves staging only past it)
+    // the true merge holds the file, and its end is verified: the taking moves staging only past it
     assert!(matches!(take_main(&w.tree, NOW), Ok(Took::Merged { .. })));
     assert_eq!(
         carry::missing(&w.tree, &main, &old, &[], Form::Commit),
@@ -425,8 +423,8 @@ fn the_carrys_verified_end_holds_under_a_merge() {
 
 #[test]
 fn a_review_record_is_merged_by_its_own_form_keeping_the_entries_main_gained_before_its_tip() {
-    // RED FIRST: given to the carry's rule (`resolve_all`, a pick's: the merged commit's parent tells its own entries), the record
-    // of this merge lost T5 - an entry main gained one commit BEFORE its tip, which the tip's parent already holds
+    // T5 is an entry main gained one commit before its tip. The carry's rule for a pick (`resolve_all`) tells the merged commit's own
+    // entries by its parent, which holds T5 already, and would lose it
     let w = World::new(
         "take-main-record",
         &[(REVIEW, &record(None)), (PLAN, "# Plan\n")],
@@ -482,8 +480,7 @@ fn a_record_no_merge_can_take_stops_the_taking() {
 
 #[test]
 fn the_review_ledger_is_merged_by_its_rows_each_kept_once() {
-    // RED FIRST (461 T149's pair, under a merge): with git's union driver left to run, the merge was clean and the ledger held
-    // rows both sides wrote a second time
+    // git's own union driver would merge this cleanly and leave the ledger holding twice the rows that both sides wrote
     let w = World::new(
         "take-main-ledger",
         &[
@@ -611,11 +608,11 @@ fn a_merge_whose_end_does_not_verify_moves_nothing() {
     assert_eq!(w.staging(), old);
 }
 
-// 477 T599 (b): a take of main whose two sides added lines at one place, one side's holding the other's
+// two sides that added lines at one place, one side's holding the other's
 mod held;
 
-// 489 T84: a take of main holding copies of changes `staging` holds and has built on since
+// main holding copies of changes that `staging` holds and has built on since
 mod copies;
 
-// 495 T29: an ident's list of untested tests changed on both sides
+// an ident's list of untested tests changed on both sides
 mod untested;

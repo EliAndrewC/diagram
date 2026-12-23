@@ -1,7 +1,7 @@
-// 468 T36, RED FIRST: a `make task-add` still running in the builder's tree when `make builder-done` ran had its box and section
-// swept into the task's hand-in (463 T90's 4f5877ceb4 carried a duplicate T103, 2026-12-01). The filing's own mark in the tree's git
-// directory (`l7r_gate_task_add::task_add::in_flight`) names its text: the hand-in commits the task's work without it, says so, and puts
-// it back in the tree uncommitted; a mark whose writer is gone is stale, its text carried as a filing that ended.
+// A `make task-add` still running in the builder's tree while `make builder-done` runs would have its box and section swept into the
+// task's hand-in. The filing's own mark in the tree's git directory (`l7r_gate_task_add::task_add::in_flight`) names its text, so the
+// hand-in commits the task's work without it, says so, and puts it back in the tree uncommitted. A mark whose writer is gone is stale,
+// and its text is carried as that of a filing that ended.
 
 use super::{done, handed, landed, pool};
 use l7r_gate_core::ci::fixtures::{git, put};

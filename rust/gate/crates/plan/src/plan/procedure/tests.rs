@@ -1,7 +1,6 @@
-// 485 T04: a task whose procedure replaces the plan review is judged on its close-out record (plan D5): the tick, `plan decided`
-// (the landing's first pass) and the push hold it until `make procedure-close` writes its row, a CLEAR verdict on its section
-// standing for nothing; its own blocks are owed by no judgment and ride in no `make plan-delta` bundle; `make decide` names the
-// close-out and passes.
+// A task whose procedure replaces the plan review is judged on its close-out record: the tick, `plan decided` (the landing's first
+// pass) and the push hold it until `make procedure-close` writes its row, and a CLEAR verdict on its section stands for nothing. No
+// judgment owes its own blocks, and no `make plan-delta` bundle holds them; `make decide` names the close-out and passes.
 
 use std::path::{Path, PathBuf};
 
@@ -13,7 +12,7 @@ use super::super::tests::{current, feature_at, git, repo, run, write_json, PLAN_
 use super::super::tick_gate;
 use super::{closed, replacing, AS};
 
-// A procedure file of T01's shape: `replaces` its opening line's word, its close-out naming the recorder.
+// A procedure file: `replaces` is its opening line's word, and its close-out names the command that records it.
 fn procedure_file(replaces: &str) -> String {
     format!("# x\n\n## Opening check\n\nreplaces: {replaces}\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n  - Pitfall: twice.\n\n## Close-out\n\n- The record: `make procedure-close F=<feature> T=<task>`.\n")
 }
@@ -55,7 +54,7 @@ fn edit_t06(dir: &Path) {
     std::fs::write(dir.join("plan.md"), changed).unwrap();
 }
 
-// 500 T62: a close-out task's hold names the conversion, whose record is its own.
+// A close-out task's hold names the conversion, whose record is its own.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_close_out_task_s_hold_names_its_conversion() {
@@ -74,8 +73,8 @@ fn a_close_out_task_s_hold_names_its_conversion() {
 
 const TAGGED: &str = "# Tasks\n\n- [ ] T05 the bath\n- [x] T06 [procedure: conv] the wells\n";
 
-// RED FIRST: the tick of a procedure task is held on its close-out record, its plan review CLEAR; once the record stands, its own
-// section's change holds nothing - while the same change under an untagged task is owed, as before.
+// The tick of a procedure task is held on its close-out record though its plan review is CLEAR. Once the record stands, a change of
+// its own section holds nothing, while the same change under an untagged task is owed.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_procedure_task_s_tick_asks_its_close_out_not_its_review() {
@@ -103,8 +102,8 @@ fn a_procedure_task_s_tick_asks_its_close_out_not_its_review() {
     assert!(!ok && why.contains("## T06 the wells"), "{why}");
 }
 
-// RED FIRST: `l7r-gate plan decided` - the landing's first pass's ask - refuses an unrecorded procedure task with its close-out
-// command and passes it once recorded, its section never read; `make decide` names the close-out, writes nothing and passes.
+// `l7r-gate plan decided`, which the landing's first pass asks, refuses an unrecorded procedure task with its close-out command and
+// passes it once recorded, its section never read; `make decide` names the close-out, writes nothing and passes.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn plan_decided_and_decide_answer_a_procedure_task_by_its_close_out() {
@@ -127,7 +126,7 @@ fn plan_decided_and_decide_answer_a_procedure_task_by_its_close_out() {
     assert!(!root.join("bundles").exists());
 }
 
-// RED FIRST: `make plan-delta` bundles none of a procedure task's own blocks, recorded or not; untagged, it bundles them.
+// `make plan-delta` bundles none of a procedure task's own blocks, recorded or not; untagged, it bundles them.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn plan_delta_leaves_out_a_procedure_task_s_blocks() {
@@ -216,9 +215,9 @@ fn a_push_of_two_open_procedure_tasks_names_both_and_owes_a_removed_own_section_
     assert!(named && found[0].contains("; and so do T06"), "{found:?}");
 }
 
-// RED FIRST (483 T60): `make plan-delta` owes no Approach block of an open procedure task, its plan review replaced, though a
-// section heads it (a repair's own, 477 T342); untagged, the same task owes one as before. On 2026-12-13 483 T59's repair r488
-// section refused every builder's `make plan-delta` on feature 483 for its missing block.
+// `make plan-delta` owes no Approach block of an open procedure task, whose plan review is replaced, even where a section heads it
+// (a repair's own); untagged, the same task owes one. A block owed there would refuse the `make plan-delta` of every builder on the
+// feature.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held and PLAN_LINTED_BEFORE_REVIEW.block_owed.
 #[test]
 fn plan_delta_owes_no_approach_block_of_a_procedure_task() {
@@ -237,8 +236,8 @@ fn plan_delta_owes_no_approach_block_of_a_procedure_task() {
     assert!(owed, "{refusal}");
 }
 
-// RED FIRST (485 T82, T57's process-drift rerun): past review-tier builder the push asked only the tier's batched review, so a
-// hand-ticked procedure task with no close-out row reached main; it is held there as at `builder`, and passes once closed out.
+// Past review-tier `builder` the push asks only the tier's batched review, but a procedure task with no close-out row is held there
+// as at `builder`, and passes once closed out: a box ticked by hand must not carry it to main.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.push_held.
 #[test]
 fn past_the_builder_s_tier_the_push_holds_a_procedure_task_on_its_close_out() {
@@ -266,8 +265,8 @@ fn past_the_builder_s_tier_the_push_holds_a_procedure_task_on_its_close_out() {
     assert_eq!((clear.code, clear.stdout.as_str()), (0, ""));
 }
 
-// 485 T80 (`escape_when_held`): the tick's ask of a procedure task - held on its close-out with no reason, a bare token refused,
-// a reason honored and recorded with the hold; nothing owed, a reason told to go and nothing written.
+// The tick's ask of a procedure task (`escape_when_held`): held on its close-out with no reason given, a bare token refused, a
+// reason honored and recorded with the hold; where nothing is owed, the reason is told to go and nothing is written.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.escape_when_held.
 #[test]
 fn plan_review_ok_opens_the_close_out_hold_recorded() {
@@ -301,10 +300,9 @@ fn plan_review_ok_opens_the_close_out_hold_recorded() {
     assert_eq!(ask(Some("a standing reason carried on")), dropped);
 }
 
-// PINNED (485 T176, green on the old code - its premise held false): a procedure task whose line tasks.md rolled into a `tasks/`
-// part (477 T330) is read as replacing the plan review, its tick held on its close-out, as from tasks.md itself - `replacing_in`
-// reads `once::tasks`, tasks.md with every listed part read back. A part file the list does not name holds no open task
-// (`tasks::open_text` reads it neither): 485's three stale parts, left by a hand un-split (fdce6c393f), were what read as the miss.
+// A procedure task whose line tasks.md rolled into a `tasks/` part is read as replacing the plan review, its tick held on its
+// close-out, as from tasks.md itself: `replacing_in` reads `once::tasks`, tasks.md with every listed part read back. A part file
+// the list does not name holds no open task, as `tasks::open_text` reads it.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_procedure_task_rolled_into_a_listed_part_is_held_on_its_close_out() {

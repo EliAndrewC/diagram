@@ -1,9 +1,6 @@
-// RED FIRST (477 T494, T488's third part): a running `make watchdog` of the clone - its lock held - is a wake source for the lane
-// rule's `Held` block as a lane-wait is (it takes the lane's owed lines past the read mark), and for its `Stalled` block where no
-// lane runner lives (its own stall finding's case) - and since 477 T548 where one lives too: it runs the wait's own step, which
-// writes the heartbeat each ceiling.
-// GUARD_EDIT_OK: feature 477 T548 - one wake-up a session: the watchdog passes the stall a runner alive or not
-// GUARD_EDIT_OK: feature 477 T494 - a running watchdog passes the lane rule's Held and runner-less Stalled holds, its cases
+// A running `make watchdog` of the clone, its lock held, is a wake source for the lane rule's `Held` and `Stalled` blocks as a
+// lane-wait is, a lane runner alive or not. It takes the wait's own steps: the lane's owed lines past the read mark, and the
+// heartbeat written each ceiling.
 
 use std::path::Path;
 use std::time::{Duration, Instant};
@@ -48,22 +45,19 @@ fn a_running_watchdog_passes_a_stall_a_runner_alive_or_not() {
         judge_lane(&stop(claim), Some(&clone), &proc),
         Lane::Escaped("the runners will wake me when the batch lands".to_owned())
     );
-    // RED FIRST (477 T548): a runner alive, the watchdog still passes it - it runs the wait's own step, which writes the heartbeat
-    // each ceiling, so no lane-wait need run beside it
+    // A runner alive: the watchdog still passes it, since it writes the heartbeat each ceiling itself.
     let _runner = hold(&clone, RUNNER_LOCK);
     assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
-    // let go by `flock -u`, not the drop alone (461 T14: a forked child keeps a copy of the descriptor)
+    // Let go by `flock -u`, not by the drop alone: a forked child keeps a copy of the descriptor.
     assert!(l7r_base::tool::flock(&watch, "-u"));
     drop(watch);
     let again = judge_lane(&stop("done"), Some(&clone), &proc);
     assert!(matches!(again, Lane::Stalled { .. }), "{again:?}");
 }
 
-// GUARD_EDIT_OK: feature 477 T560 - a watchdog the Stop's own entry is starting passes the hold once its lock is taken, its case
-// RED FIRST (477 T560): the Stop runs the pool-idle check beside the watchdog's restart (477 T515), which takes the lock only once
-// started - so the check read the lock free and held the stop with "no watchdog of this clone runs" (twice on 2026-12-15). A
-// starter of the clone's watchdog alive passes the stop at once (477 T648: no wait for its lock, a live starter counting as T614
-// counted it at the bound); its lock taken passes it; with neither, the hold stands.
+// The Stop runs the pool-idle check beside the watchdog's restart, which takes the lock only once started, so the check can read
+// the lock free. A starter of the clone's watchdog alive passes the stop at once; its lock taken passes it; with neither, the
+// hold stands.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
@@ -85,7 +79,7 @@ fn a_watchdog_the_stop_is_starting_passes_an_open_batch_once_it_holds_its_lock()
         judge_lane(&stop("The batch runs."), Some(&clone), &proc),
         Lane::Quiet
     );
-    // neither a starter nor the lock: the stop is held as before
+    // Neither a starter nor the lock: the stop is held.
     assert!(l7r_base::tool::flock(&watch, "-u"));
     drop(watch);
     let held = judge_lane(&stop("The batch runs."), Some(&clone), &proc);

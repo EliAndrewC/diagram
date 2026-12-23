@@ -1,4 +1,4 @@
-// Every unit in scope in the Python's order: the Rust's, then the procedure sections; a `.py` file is read no more (feature 449 T158).
+// Every unit in scope in its order: the Rust's, then the procedure sections; a `.py` file is not read.
 
 use super::all_units;
 use crate::claims::tests::fixture;
@@ -32,8 +32,8 @@ fn the_units_are_the_rust_then_the_sections_and_a_python_file_is_not_read() {
     assert!(all_units(&root, true).is_err());
 }
 
-// 484 T36: a procedure document split into a head and parts is read whole under its own path - the same units, keys, line numbers
-// and fingerprints as before the split, so no claim is rekeyed or owed again - and a section's text is shown from the whole too.
+// A procedure document split into a head and parts is read whole under its own path - the same units, keys, line numbers and
+// fingerprints as unsplit, so a split rekeys no claim and owes none again - and a section's text is shown from the whole too.
 #[test]
 fn a_split_procedure_document_is_read_whole_under_its_own_path() {
     let root = fixture("claims-scope-split");

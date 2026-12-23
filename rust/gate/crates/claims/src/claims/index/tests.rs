@@ -273,8 +273,8 @@ fn a_relabel_alone_owes_nothing_and_answers_its_mislabel() {
         owed(&cur, &obj(&json!({r.key.clone(): {}})), Some(&q), None).unwrap()[0].1,
         "new"
     );
-    // a Rust unit's constant reads recorded on its row (feature 449 T166): the body the same, a value it reads changed is code
-    // changed, not a relabel; the same reads, or a row recorded before T166 with none, is the relabel it was
+    // where the row records the values of the constants the unit reads, a changed value is changed code and no relabel, though the body is
+    // the same; with the same values, or a row that records none, it is still a relabel
     let mut reading = r.clone();
     let mut u = (*reading.unit).clone();
     u.reads = "now".into();
@@ -311,12 +311,12 @@ fn a_key_with_no_unit_moves_nowhere_and_a_page_with_no_rests_is_triaged() {
     assert_eq!(due[0].1, "triage");
 }
 
-// 0027 as `off_the_dike`'s account cites it, a page its backing never names.
+// A page that the claim's account cites and its backing never names.
 const DIKES: &str = "research/questions/0027-polder-dikes.drawing.html";
 
 #[test]
 fn an_edit_of_a_page_a_claim_cites_only_in_its_account_owes_the_claim() {
-    // 449 T249: off_the_dike's claims cited 0027 in their accounts, backed by 0019 and 0081 alone; an edit of 0027 owed no claim
+    // a claim backed by other pages rests on this one too, so an edit of it must owe the claim
     let page = |text: &str| format!("<h2 id=\"polder-dikes\">Polder dikes</h2>\n<p>{text}</p>\n");
     let root = crate::claims::tests::fixture_with("claims-index-cited", &|r| {
         put(r, DIKES, &page("The dike is 12 ft broad."));
@@ -353,7 +353,7 @@ fn an_edit_of_a_page_a_claim_cites_only_in_its_account_owes_the_claim() {
 
 const MAG: &str = "research/questions/0090-magistrates-compounds-jinya-and-yamen.drawing.html";
 const WELLS: &str = "research/questions/0196-communal-wells-ido.drawing.html";
-// The 12 claims 451 T192's sample named: label, class, drawing page, the item named.
+// Twelve claims of the code and the procedures: label, class, drawing page, and the item each names.
 const SAMPLE: [(&str, &str, &str, &str); 12] = [
     (
         "divider gate on the axis",
@@ -429,9 +429,8 @@ const SAMPLE: [(&str, &str, &str, &str); 12] = [
     ),
 ];
 
-// Feature 451 T204: the 12 claims 451 T192's sample named (10 doc sections, 2 Rust items; GUESS or DEVIATION on the drawing pages of
-// 0090 and 0196), each recorded before it named its item, so the stored claim holds its class word: naming the item, the class kept,
-// owes nothing, where all 12 owed `code changed`; the class changed with the naming, or the account, still owes.
+// Each claim is recorded before it named its item, so the stored claim holds its class word. Naming the item and keeping the class owes
+// nothing; a class changed along with the naming, or a changed account, still owes a check.
 #[test]
 fn naming_the_item_of_a_classed_claim_owes_nothing() {
     let root = fixture("claims-index-relabel");
@@ -445,7 +444,7 @@ fn naming_the_item_of_a_classed_claim_owes_nothing() {
         cur.insert(claim_row.clone());
         owed(&cur, &obj(&json!({key: was.clone()})), Some(&q), None).unwrap()
     };
-    // a doc section's claim (10 of the 12) stores no body and no claim: its code is the claim alone
+    // most of the twelve are a procedure section's, and such a row may store no body and no claim: its code is the claim alone
     let section = unit(
         "docs/guidance/maps/buildings.md",
         "Wells",
@@ -481,9 +480,9 @@ fn naming_the_item_of_a_classed_claim_owes_nothing() {
     }
 }
 
-// Feature 451 T213 (the cascade test's T400 miss, `emit.rs::grounds#office front, residence rear`): a MISLABELED claim whose body is
-// unchanged passes as relabeled only where its backing alone changed - the class or the question cited, its account kept; an account
-// restated with the relabel is owed its check, as any claim's would be. A row storing no claim is no relabel.
+// A MISLABELED claim whose unit's body is unchanged passes as relabeled only where its backing alone changed, the class or the question
+// cited, and its account is as it was. An account restated along with the relabel is owed its check, as any claim's would be. A row that
+// stores no claim is no relabel.
 #[test]
 fn a_mislabeled_claim_s_restated_account_is_owed() {
     let root = fixture("claims-index-relabel");
@@ -501,10 +500,10 @@ fn a_mislabeled_claim_s_restated_account_is_owed() {
             .len();
         (n, relabel_answered(&was, &r, &root).unwrap())
     };
-    // the prescribed relabel: the class flipped, or the question cited changed, the account word for word
+    // the relabel asked for: the class flipped, or the question cited changed, the account word for word
     assert_eq!(owes(&format!("gap - {WELLS}: the court north")), (0, true));
     assert_eq!(owes("gap - CONVENTION: the court north"), (0, true));
-    // the account restated with it, or on its own: owed, and no relabel answers the MISLABELED verdict
+    // the account restated along with it, or on its own: owed, and the MISLABELED verdict is not answered
     assert_eq!(
         owes(&format!("gap - {WELLS}: the residence behind")),
         (1, false)
@@ -525,10 +524,10 @@ fn a_mislabeled_claim_s_restated_account_is_owed() {
     assert!(!relabeled_only(&bare, &r, &root).unwrap());
 }
 
-// Feature 451 T221 (the shrine-tree trio and `audit/palette.rs`, `make claims-report` of 2026-11-24: four MISLABELED lines printed
-// beside `owed 0`, each claim corrected since its verdict). A finding's row keeps the claim as it was said, class word and all, and its
-// unit's claim labels: a relabel the fingerprint cannot see - a claim on a tagged item drops its class word - answers its MISLABELED
-// verdict, a unit that gained a claim since owes the finding again, and a MISLABELED claim that only named its item stands.
+// A finding's row keeps the claim as it was said, class word and all, and its unit's claim labels, so that a corrected claim does not leave
+// its finding in the report with nothing owed. A relabel that the fingerprint cannot see, since a claim on a tagged item drops its class
+// word, answers a MISLABELED verdict; a unit that has gained a claim owes the finding again; and a MISLABELED claim that only named its
+// item still stands.
 #[test]
 fn a_corrected_claim_s_finding_is_answered_or_owed_again() {
     let root = fixture("claims-index-relabel");
@@ -547,7 +546,7 @@ fn a_corrected_claim_s_finding_is_answered_or_owed_again() {
             super::answered(&cur, &index, &root).unwrap().len(),
         )
     };
-    // the trio: judged MISLABELED citing the page as a finding, relabeled a GUESS on the page's tagged item - the stored claim and the
+    // judged MISLABELED for citing the page as a finding, then relabeled a GUESS on the page's tagged item: the stored claim and the
     // fingerprint read the same before and after
     let then = parse_claim(&format!("gap - {WELLS}: beside one tree")).unwrap();
     let now = format!("gap - GUESS {WELLS}#tree: beside one tree");
@@ -556,7 +555,7 @@ fn a_corrected_claim_s_finding_is_answered_or_owed_again() {
         "said": then.unanchored(), "siblings": super::siblings_of(&now_row.unit)});
     assert_eq!(then.normalized(), now_row.claim.normalized());
     assert_eq!(read(&now, &was), (0, true, 1));
-    // the claim as it was judged, and the claim with its item named and nothing else: the finding stands
+    // the claim as it was judged, or with its item named and nothing else changed: the finding stands
     assert_eq!(
         read(&format!("gap - {WELLS}: beside one tree"), &was),
         (0, false, 0)
@@ -565,15 +564,15 @@ fn a_corrected_claim_s_finding_is_answered_or_owed_again() {
         read(&format!("gap - {WELLS}#tree: beside one tree"), &was),
         (0, false, 0)
     );
-    // a row recorded before T221 kept no such line: a class word its fingerprint drops cannot be told from the one it was judged
-    // with, so it stands until it is judged again
+    // a row that keeps no `said` cannot tell a class word that its fingerprint drops from the one it was judged with, so the finding
+    // stands until it is judged again
     was.as_object_mut().unwrap().remove("said");
     assert_eq!(read(&now, &was), (0, false, 0));
-    // naming the item of a MISLABELED claim, its class kept, answered the verdict before T221 (the stored claim read rewritten)
+    // nor is it answered where the claim only named its item and kept its class
     let classed = parse_claim(&format!("gap - GUESS {WELLS}: beside one tree")).unwrap();
     let old = json!({"code": "old", "body": body, "claim": classed.normalized(), "verdict": "MISLABELED", "research": ""});
     assert_eq!(read(&now, &old), (0, false, 0));
-    // palette.rs: the claim as judged, its unit given the claims the finding asked for - owed again; an IN-STEP row is not
+    // the claim as judged, its unit given another claim that the finding asked for: owed again, where an IN-STEP row is not
     let mut grown = u.clone();
     grown.claims = vec![
         then.clone(),
@@ -597,7 +596,7 @@ fn a_corrected_claim_s_finding_is_answered_or_owed_again() {
     assert!(owes("MISLABELED", Some(super::siblings_of(&grown))).is_empty());
     assert!(owes("MISLABELED", None).is_empty());
     assert!(owes("IN-STEP", Some(alone)).is_empty());
-    // 417 T33's kind (feature 451 T220): a `fix: code` drift judged against an engine that has since moved is owed again
+    // a `fix: code` finding judged against an engine that has since moved is owed again
     let known = |drawn: &str| {
         let r = row(key, u.clone(), &then.line, "");
         let was = json!({"code": r.code, "body": body, "claim": then.normalized(), "verdict": "DRIFTED", "research": "",
@@ -613,8 +612,8 @@ fn a_corrected_claim_s_finding_is_answered_or_owed_again() {
     );
 }
 
-// 500 T03: a block's curly quotation is written as itself, as the index is, so the house-style delta check reads the record's
-// quotation as one (an escaped `\u201c` left a British word quoted in a why.md a finding in `docs/process/claims-blocks.json`).
+// A block's curly quotation marks are written as themselves, so that the house-style check sees a quotation; escaped, a British word
+// inside one would be reported.
 #[test]
 fn the_store_keeps_a_block_s_quotation_marks() {
     let dir = crate::checks::scratch("claims-store-quotes");

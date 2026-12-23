@@ -1,0 +1,28 @@
+{
+  "label": "RULED",
+  "summary": "Changes put out of promotion while a repair of an earlier one is open join that repair, under one builder",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a repair that joined two changes thrown out of promotion again"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "promotion joins a later ejection to the open repair (rust/gate/crates/lane_tier/src/snapshot/red.rs, `joinable`)"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "promotion's repairs with one change and with more, counted by the script in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/lane_tier/src/snapshot/red/tests.rs",
+      "why": "how a revert falls back and which event log lines are kept, which share a file with the repair's filing; no rule of this card"
+    }
+  ]
+}

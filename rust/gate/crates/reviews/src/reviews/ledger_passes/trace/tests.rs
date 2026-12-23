@@ -47,8 +47,8 @@ fn a_features_questions_come_from_the_sheet_and_its_own_files() {
     assert!(feature_questions("449", &repo, &env).is_err());
 }
 
-// THE SHEET'S HOME IS THE LAYOUT'S (463 T92, D1): with no `L7R_CLAIMS_SHEET`, a tree of the develop branch layout reads the claims
-// sheet the main checkout keeps beside its trees, `<checkout>/.worktrees/RESEARCH-CLAIMS.md` - never today's `/diagram/.clones/` sheet.
+// The sheet's home is the layout's: with no `L7R_CLAIMS_SHEET`, a tree reads the claims sheet the main checkout keeps beside its
+// trees, `<checkout>/.worktrees/RESEARCH-CLAIMS.md`.
 #[test]
 fn with_no_sheet_named_a_tree_of_the_new_layout_reads_the_checkout_s_sheet() {
     let (d, mut env) = world("trace-layout", &[]);
@@ -178,8 +178,8 @@ fn a_units_prompt_is_its_first_user_message() {
         user(json!("found")),
     ];
     assert_eq!(ask(&skipped.join("\n")).unwrap(), "found");
-    // 495 T51: a workflow agent's task past the harness's frame, a relay of the user's request before it passed over; a malformed
-    // record after the task is never read, as before
+    // a workflow agent's task past the harness's frame, a relay of the user's request before it passed over; a malformed record after
+    // the task is never read
     let framed = [
         user(json!(
             "[Workflow harness \u{2014} user request] relayed:\n  go"

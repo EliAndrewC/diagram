@@ -1,5 +1,5 @@
-// The guard on a stand-in `/proc` and an `sh` stand-in for the gate's tree check, which says "unseen" while `unseen` exists
-// (`tests/hooks/test-gate-write-hooks.sh`, replayed through the shim, is the verdict).
+// The guard on a stand-in `/proc` and an `sh` stand-in for the gate's tree check, which says "unseen" while `unseen`
+// exists. The suite (`tests/hooks/test-gate-write-hooks.sh`) drives the binary.
 
 use std::path::{Path, PathBuf};
 
@@ -116,14 +116,14 @@ fn nothing_is_refused_with_no_gate_running_here() {
     assert!(w.bash("git commit -qm x").is_empty());
     w.make(50, "make", "done", Path::new("/elsewhere"));
     w.make(51, "/usr/bin/python3", "make done", &w.top);
-    // a gate whose cwd cannot be read stands in no tree (451 T406)
+    // A gate whose cwd cannot be read stands in no tree.
     let gone = w.proc.join("52");
     std::fs::create_dir_all(&gone).unwrap();
     std::fs::write(gone.join("cmdline"), "make\0done\0").unwrap();
     assert!(w.bash("git commit -qm x").is_empty());
 }
 
-// The refusal's wording, cut for message-check BREVITY (451 T483): the escape and its bar, no feature trail, no aside.
+// The refusal says the escape and its bar, and nothing its reader does not need.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn the_refusal_names_the_escape_and_its_bar_and_nothing_spare() {
@@ -155,20 +155,20 @@ fn a_running_gate_refuses_a_change_it_would_see() {
         &w.bash("make record-checked X=1"),
         "make record-checked"
     ));
-    // feature 451 T02: the target the one make detector reads, never a word of an argument
+    // The target is what make would run, never a word of an argument.
     assert!(refused(
         &w.bash("timeout 60 make accept X=1"),
         "make accept (it writes a tracked record)"
     ));
-    // 467 T39: behind `flock <lock>` the make is still where it stands
+    // Behind `flock <lock>` the make is still where it stands.
     assert!(refused(
         &w.bash("flock /tmp/heavy.lock make tick F=1 T=T1"),
         "make tick (it writes a tracked record)"
     ));
     assert!(w.bash("make land T=T1 NOTE=tick").is_empty());
     assert!(w.bash("tail -3 log").is_empty() && w.bash("make append LINE=x").is_empty());
-    // 461 T191 (measured 2026-11-29, `--would-write` exit 1): research/to-download.md, docs/records/work-budget-changes.jsonl and, on its
-    // flag alone, specs/<f>/report.md - a plain feature-report, and a WRITE= left empty, only read
+    // Records outside `specs/`, and `specs/<f>/report.md` on its flag alone: a plain feature-report, and a WRITE= left
+    // empty, only read.
     for (cmd, target) in [
         ("make download-add FILE=d.md", "download-add"),
         (
@@ -198,10 +198,9 @@ fn a_running_gate_refuses_a_change_it_would_see() {
         .is_empty());
 }
 
-// 451 T307: on 2026-11-26 07:51 the session, standing in the clone while its gate ran, was refused `cd <a builder's worktree> &&
-// git add -u; git commit` - a commit that moves another tree's HEAD and index, which the clone's gate never compares. A git commit
-// or add, and a make that writes a tracked record, are held only where the walk places them in the gated tree (or cannot place
-// them); and a file under the tree's `.git` (a builder's handoff, refused 2026-11-26 01:22) is no file of the tree.
+// A commit in another tree moves that tree's HEAD and index, which this gate never compares. A git commit or add, and a
+// make that writes a tracked record, are held only where the walk places them in the gated tree, or cannot place them;
+// and a file under the tree's `.git`, such as a builder's handoff, is no file of the tree.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_commit_in_another_tree_is_not_held() {
@@ -216,9 +215,9 @@ fn a_commit_in_another_tree_is_not_held() {
         format!("git -C {there} commit -qm x"),
         format!("git -C {there} add -A"),
         format!("cd {there} && make tick F=1 T=T1 NOTE=x"),
-        // a make's own `-C` places it (451 T409)
+        // A make's own `-C` places it.
         format!("make -C {there} accept X=1"),
-        // ...behind `flock <lock>` too (467 T39: read as the program `flock`, the make went unplaced and was held)
+        // ...behind `flock <lock>` too, which must not be read as the program itself.
         format!("flock /tmp/heavy.lock make -C {there} accept X=1"),
     ] {
         assert_eq!(w.bash(&cmd), Vec::new(), "{cmd}");
@@ -229,12 +228,12 @@ fn a_commit_in_another_tree_is_not_held() {
         format!("cd {there} && git -C {top} commit -qm x"),
         format!("cd {there}; cd {top}/l7r && git add -A"),
         format!("git -C {there} add -A; git commit -qm x"),
-        // a place the walk cannot read is held, as before
+        // A place the walk cannot read is held.
         "cd \"$T307_SOMEWHERE\" && git commit -qm x".to_owned(),
         // ...and a commit the walk does not find where the pattern does
         "echo 'a; git commit -qm x'".to_owned(),
         format!("cd {there}; cd {top} && make tick F=1 T=T1 NOTE=x"),
-        // ...and a make sent back into the gated tree by its own `-C` is held (451 T409)
+        // ...and a make sent back into the gated tree by its own `-C` is held.
         format!("cd {there} && make -C {top} tick F=1 T=T1 NOTE=x"),
     ] {
         let held = refused(&w.bash(&cmd), "while this tree's `make done` runs");
@@ -253,9 +252,9 @@ fn a_commit_in_another_tree_is_not_held() {
     ));
 }
 
-// 451 T406: the guard asked whether a gate ran in the tree its own process stood in, so `git -C <the gated clone> commit` sent
-// from a session standing in a pool tree passed while the clone's gate ran. A commit, an add or a record-writing make is held in
-// ANY tree where a gate runs that the walk places it in; a command it cannot place is held only in the tree it stands in.
+// A commit, an add or a record-writing make is held in any tree where a gate runs that the walk places it in, so that
+// `git -C <the gated tree> commit` sent from another tree is; a command the walk cannot place is held only in the tree
+// it stands in.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_commit_sent_into_a_gated_tree_from_another_is_held() {
@@ -288,20 +287,19 @@ fn a_commit_sent_into_a_gated_tree_from_another_is_held() {
     ] {
         assert_eq!(from_pool(&cmd), Vec::new(), "{cmd}");
     }
-    // a Write into the gated tree from the pool tree is held as a commit is (451 T430)
+    // A Write into the gated tree from the pool tree is held as a commit is.
     let write = json!({"file_path": w.file("l7r/x/a.py"), "content": "x"});
     let held = refused(
         &w.run_from(&pool, "Write", &write),
         "an Write of l7r/x/a.py",
     );
     assert!(held);
-    // from the gated tree, a commit sent into the pool tree passes, as T307 built
+    // From the gated tree, a commit sent into the pool tree passes.
     assert_eq!(w.bash(&format!("git -C {there} commit -qm x")), Vec::new());
 }
 
-// 451 T430: an Edit, a Write or a shell write was judged only in the tree the hook's process stood in, so one sent INTO a gated
-// tree from a session standing in another - a builder cd'ed into its pool tree writing the clone while the clone's gate ran - was
-// not held. Each is judged by the tree its target lands in: the file's for an Edit or a Write, the walk's place for a shell write.
+// An Edit, a Write or a shell write sent into a gated tree from a session standing in another is judged by the tree its
+// target lands in: the file's for an Edit or a Write, the walk's place for a shell write.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_write_sent_into_a_gated_tree_from_another_is_held() {
@@ -355,7 +353,7 @@ fn a_write_sent_into_a_gated_tree_from_another_is_held() {
     ] {
         assert_eq!(from_pool("Bash", &sh(&cmd)), Vec::new(), "{cmd}");
     }
-    // from the gated tree, a write into the pool tree passes, as T307 built
+    // From the gated tree, a write into the pool tree passes.
     assert_eq!(w.bash(&format!("echo x > {there}/b.py")), Vec::new());
     // and what the gated tree's own check does not see passes from the pool tree too
     std::fs::write(w.top.join("unseen"), "").unwrap();
@@ -364,11 +362,10 @@ fn a_write_sent_into_a_gated_tree_from_another_is_held() {
     assert_eq!(from_pool("Bash", &cp), Vec::new());
 }
 
-// `GUARD_EDIT_OK`: 461 T27 (plan D10, FR-001) - the fixture over the clone and the lane's tree, a worktree of the clone beside it,
-// whose gate the lane starts as `make --no-print-directory done NO_CUTOFF=1` standing in it (`land/long_runs.rs`'s `run_gate`). A
-// commit, an Edit and a `make task-add` in the clone are let through while the lane's gate runs; the same aimed into the lane's tree
-// are held. WHY the task-add: it writes the feature's `tasks.md` and `plan.md`, which the gate's tree check sees (measured
-// 2026-11-27: `preflight --tree-check --would-write` exit 1 for both), yet no make but a tick, an accept or a record-checked was held.
+// The coordinator's tree and the lane's, a worktree of the same repository beside it, whose gate the lane starts as
+// `make --no-print-directory done NO_CUTOFF=1` standing in it. A commit, an Edit and a `make task-add` in the first are
+// let through while the lane's gate runs; the same aimed into the lane's tree are held, the task-add too, since it
+// writes the feature's `plan.md`, which the gate's tree check sees.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn the_clone_writes_while_the_lane_trees_gate_runs() {
@@ -426,9 +423,7 @@ fn the_clone_writes_while_the_lane_trees_gate_runs() {
     // in the lane's tree itself, a task-add is held as a tick is
     let own = from(&lane, "make task-add F=461 TITLE=x");
     assert!(refused(&own, "make task-add (it writes a tracked record)"));
-    // 461 T80: every make target that writes a tracked spec file the gate sees is held there too, and passes in the clone (measured
-    // 2026-11-29, `preflight --tree-check --would-write`: plan.md, queue.txt and gm-review.jsonl exit 1)
-    // 461 T236: task-tag writes the feature's tasks.md as task-add does
+    // Every make target that writes a tracked spec file is held there too, and passes in the clone.
     for t in [
         "task-withdraw",
         "task-tag",
@@ -479,8 +474,8 @@ fn what_the_gate_does_not_see_passes() {
     ));
 }
 
-// 451 T500: the tree check is asked of the launcher by `bash`, not by its `#!/usr/bin/env bash` (2.5 ms a call), so a launcher
-// with no shebang and no exec bit still answers.
+// The tree check is asked of the launcher by `bash`, not by its `#!/usr/bin/env bash`, which costs 2.5 ms a call; so a
+// launcher with no shebang and no exec bit still answers.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn the_tree_check_is_asked_of_the_launcher_by_bash_not_its_shebang() {
@@ -495,8 +490,8 @@ fn the_tree_check_is_asked_of_the_launcher_by_bash_not_its_shebang() {
     assert!(w.run("Edit", &edit).is_empty());
 }
 
-// 489 T01 (its plan review): a gate not built answers a hook's tree check `tool::UNBUILT`, and the check is skipped - the write
-// goes through while a gate runs, where any other non-zero exit holds it.
+// A gate not built answers a hook's tree check `tool::UNBUILT`, and the check is skipped: the write goes through while
+// a gate runs, where any other non-zero exit holds it.
 // Asserts GATE_PREFLIGHT_FIRST.unseen_changes.
 #[test]
 fn a_gate_not_built_skips_the_tree_check() {
@@ -533,8 +528,7 @@ fn the_escape_needs_a_reason() {
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
-// `f`'s answer, or a failure once it runs past 20 s (feature 449 T185: a quadratic search, or a scan over an error it repeats, must
-// fail the test rather than hang it).
+// `f`'s answer, or a failure once it runs past 20 s: a quadratic search must fail the test rather than hang it.
 fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
     let (tx, rx) = std::sync::mpsc::channel();
     let _run = std::thread::spawn(move || tx.send(f()));
@@ -542,9 +536,9 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
         .expect("the search ran past its bound")
 }
 
-// A `git commit` or a `make tick` after many `git` or `make` words (feature 449 T185): unlimited, each pattern tried every trigger to its
-// segment's end, its time the square of their count (24 s on 100 KB, measured 2026-11-18, scratchpad t185/sizecurve.log), and at `fancy_regex`'s old limit it erred and
-// read as no write; each now starts at its segment's first trigger.
+// A `git commit` or a `make tick` after many `git` or `make` words. A pattern that tried every trigger to its segment's
+// end would take time in the square of their count (24 s on 100 KB); the git pattern is tried once a segment, from its
+// start.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_write_after_many_triggers_is_seen_in_linear_time() {
@@ -561,11 +555,10 @@ fn a_write_after_many_triggers_is_seen_in_linear_time() {
     assert_eq!(found, (Some(true), Some("tick".to_owned())));
 }
 
-// 451 T530: on 2026-11-27 about 17:40Z a commit reached the clone while its gate ran, sent as a heredoc append, then on its NEXT
-// LINE `git add ... && git commit -q -F - <<'EOF'`, its message, `EOF`, `echo rc=$?` - the body holding `;`, `&`, `|` and
-// apostrophes. At the hook the tree had not moved (the append not yet run), so the tree check called the commit unseen - and the
-// guard returned there, never judging the command's own append, which the gate sees. The stand-in answers as the real check did:
-// the tree as it stands unmoved, a write of the file seen.
+// A heredoc append, then on the next line `git add ... && git commit -q -F - <<'EOF'` with a message that holds `;`,
+// `&`, `|` and apostrophes. At the hook the append has not run, so the tree check calls the commit unseen; the
+// command's own append must still be judged, since the gate sees it. The stand-in answers as the real check does: the
+// tree as it stands unmoved, a write of the file seen.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_commit_after_its_own_write_in_one_command_is_held() {
@@ -593,9 +586,9 @@ fn a_commit_after_its_own_write_in_one_command_is_held() {
     assert!(w.bash(&commit("> /tmp/t530-out.md")).is_empty());
 }
 
-// 451 T530: a `git commit` in a heredoc's body, or with git spelled in quotes, is held as at HEAD (the tree moved, the stand-in's
-// default): a body may be run - by a shell reading it, a pipe, a substitution or a script it writes - so the guard fails closed;
-// and `shell_write`, which leaves git's `commit` and `add` to the commit check, does not let a quoted git through.
+// A `git commit` in a heredoc's body, or with git spelled in quotes, is held (the tree moved, the stand-in's default).
+// A body may be run by a shell reading it, a pipe, a substitution or a script it writes, so the guard fails closed; and
+// `shell_write`, which leaves git's `commit` and `add` to the commit check, does not let a quoted git through.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_commit_in_a_heredoc_body_or_spelled_in_quotes_is_held() {
@@ -615,9 +608,9 @@ fn a_commit_in_a_heredoc_body_or_spelled_in_quotes_is_held() {
     }
 }
 
-// 451 T531: a `git commit` only in the TEXT of a heredoc `cat` writes to a file no part of the command runs, or of a commit's
-// `-F -` message, is no commit (the tree moved, the stand-in's default): T530 held it, a false refusal. Every form whose body runs,
-// or whose shape the reader cannot tell, stays held.
+// A `git commit` only in the text of a heredoc `cat` writes to a file no part of the command runs, or of a commit's `-F
+// -` message, is no commit (the tree moved, the stand-in's default). Every form whose body runs, or whose shape the
+// reader cannot tell, stays held.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_commit_only_in_a_heredocs_text_passes() {
@@ -659,7 +652,7 @@ fn a_commit_only_in_a_heredocs_text_passes() {
     }
 }
 
-// 451 T531: `inert`'s method form by form - each body it blanks, and each shape it leaves the command whole for.
+// `inert`'s method form by form: each body it blanks, and each shape it leaves the command whole for.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn the_inert_method_blanks_only_what_it_can_read() {
@@ -710,10 +703,10 @@ fn the_inert_method_blanks_only_what_it_can_read() {
     }
 }
 
-// 467 T25, RED FIRST: a variable the same command assigned a literal earlier (`S=/tmp/x; cat > $S/f <<'EOF'`) is read as that
-// literal before `inert` judges the heredoc's reader - 451 T531 held each such `cat` as a commit (18 of the 149 still held). A variable
-// the shell may not hold at its use (assigned twice, in a subshell, a pipeline or after `&&`, not a literal, used before it is set,
-// or a name a program reads, as `PATH`) is not read, and the command stays held.
+// A variable the same command assigned a literal earlier (`S=/tmp/x; cat > $S/f <<'EOF'`) is read as that literal
+// before `inert` judges the heredoc's reader. A variable the shell may not hold at its use (assigned twice, in a
+// subshell, a pipeline or after `&&`, not a literal, used before it is set, or a name a program reads, as `PATH`) is
+// not read, and the command stays held.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn a_variable_assigned_a_literal_earlier_is_read_as_that_literal() {
@@ -724,7 +717,7 @@ fn a_variable_assigned_a_literal_earlier_is_read_as_that_literal() {
         "J=/tmp/j; B=$J/briefs; cat > $B/n.md <<'EOF'\ngit add\nEOF",
         "d=\"/tmp/d\"\ncat > $d/n.txt <<'EOF'\ngit add\nEOF",
         "R=/tmp/l7r-check/x/REPLY.md; cat > $R <<'EOF'\ngit add\nEOF\nmake claims-checked BUNDLE=/tmp/l7r-check/x 2>&1 | tail -1",
-        // the two of the 18 this frees, `cut` and `rm` quiet beside it (each runs no file it is handed)
+        // `cut` and `rm` are quiet beside it: neither runs a file it is handed.
         "S=/tmp/s; cat > $S/d.sh <<'EOF'\ngit add\nEOF\ntail -1 $S/st.log | cut -c1-120",
         "S=/tmp/s; rm -rf $S/x; cat > $S/f.txt <<'EOF'\ngit add\nEOF\ncat $S/f.txt | wc -l",
     ] {
@@ -740,7 +733,7 @@ fn a_variable_assigned_a_literal_earlier_is_read_as_that_literal() {
         "S=/tmp/x; S=/dev; cat > $S/n.md <<'EOF'\ngit add\nEOF",
         "(S=/tmp/x); cat > $S/n.md <<'EOF'\ngit add\nEOF",
         "true && S=/tmp/x; cat > $S/n.md <<'EOF'\ngit add\nEOF",
-        // a newline after `&&`, `||` or `|` carries the command on: the assignment is not sure (lane-99 f149)
+        // A newline after `&&`, `||` or `|` carries the command on, so the assignment is not sure to run.
         "ls /nope &&\nS=/tmp/x\ncat > $S/n.md <<'EOF'\ngit add\nEOF",
         "grep -q x f || \nS=/tmp/x\ncat > $S/n.md <<'EOF'\ngit add\nEOF",
         "echo a |\nS=/tmp/x\ncat > $S/n.md <<'EOF'\ngit add\nEOF",
@@ -772,11 +765,10 @@ fn a_variable_assigned_a_literal_earlier_is_read_as_that_literal() {
 
 mod shell;
 
-// 463 T018, RED FIRST (FR-008): in the develop branch layout every tree is nested in the main checkout (`<main>/.worktrees/<role>`,
-// its `.git` a file), so a write is the NEAREST tree's: a file of the coordinator's tree is no file of the main checkout's gate,
-// which never sees inside a tree nested in it (git stops at the nested `.git`). The old code took a path under the gated tree's top
-// for the gated tree's and refused the coordinator's own edits while a `make done` ran in the main checkout. A gate in the lane's
-// nested tree still holds what lands there, wherever it is sent from - as today's `<clone>-land` does.
+// Every tree is nested in the main checkout (`<main>/.worktrees/<role>`, its `.git` a file), so a write is the nearest
+// tree's: a file of the coordinator's tree is no file of the main checkout's gate, which never sees inside a tree
+// nested in it. Told by the path's prefix alone, the coordinator's own edits would be refused while a `make done` ran
+// in the main checkout. A gate in the lane's nested tree still holds what lands there, wherever it is sent from.
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn in_the_develop_branch_layout_a_write_is_its_nearest_tree_s() {

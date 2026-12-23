@@ -1,7 +1,7 @@
-// A HAND-IN OWING A CLAIMS CHECK (497 T59, lane-621's case): 496 T12 was handed in owing impl-drift on 2 claims, said only in its
-// report, and the lane's batch met them at claims-gate.sh after a 14.3-minute attempt. The hand-in writes the lane's owed line at
-// once, its builder told; the snapshot's candidate holds the change out before its gate while the claim is owed, and lets it through
-// once the claims round is recorded.
+// A HAND-IN OWING A CLAIMS CHECK: said only in the builder's report, the owed check would first be met at claims-gate.sh within the batch's
+// attempt, and after its whole gate where another claims check is in flight, and would cost every change in the batch that attempt. So the
+// hand-in writes the lane's owed line at once, its builder told; the snapshot's candidate holds the change out before its gate while the
+// claim is owed, and lets it through once the claims round is recorded.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_lane_snapshot::run::claims_held;

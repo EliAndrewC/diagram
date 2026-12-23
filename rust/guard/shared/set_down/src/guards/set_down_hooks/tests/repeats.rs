@@ -1,7 +1,5 @@
-// 451 T171: THE SAME STOP BLOCK, AGAIN AND AGAIN, WHERE NOTHING CHANGED (measured 2026-11-23 on the coordinator's transcript: 85 free-slot
-// refusals since 2026-11-20; the free slot itself went with 451 T183's MODE 4, D10). An unchanged refusal is said in
-// full once, then in one line until it changes or a Stop passes without it; and a builder's own sub-agent runs while its dispatcher
-// does, so the run it started is its own.
+// An unchanged block is said once, until it changes or a check passes without it. And a builder's own sub-agent runs while its
+// dispatcher does, so that the run it started is its own.
 
 use std::path::Path;
 
@@ -33,9 +31,9 @@ fn hook(c: &Path, tr: &Path, name: &str, input: serde_json::Value) -> String {
     }
 }
 
-// The idle check's block is said ONCE while its text is unchanged (451 T183): a repeat would only wake a session that heard it and
-// chose to wait. Another session, or none, is said it in full; a changed text, or the block's return after a check that passed without
-// it, in full again.
+// The idle check's block is said once while its text is unchanged: a repeat would only wake a session that heard it and chose to
+// wait. Another session, or none, is told it in full. So is a changed text, and the block's return after a check that passed
+// without it.
 #[test]
 fn an_unchanged_idle_block_is_said_once_until_it_changes_or_a_check_passes_without_it() {
     let (_dir, c, tr) = world("once", "no");
@@ -58,7 +56,7 @@ fn an_unchanged_idle_block_is_said_once_until_it_changes_or_a_check_passes_witho
     let changed = stop(&c, &tr, me.clone());
     assert!(changed.contains("has 1 open task(s)") && changed.contains("make set-down"));
     assert_eq!(stop(&c, &tr, me.clone()), "");
-    // a check that passes - work running - and the block's return is said in full
+    // a check passes because work is running; when the block returns, it is said in full
     append(&tr, r#"{"toolUseResult": {"backgroundTaskId": "b1"}}"#);
     assert_eq!(stop(&c, &tr, me.clone()), "");
     append(&tr, "<task-id>b1</task-id>");
@@ -66,9 +64,9 @@ fn an_unchanged_idle_block_is_said_once_until_it_changes_or_a_check_passes_witho
     l7r_base::env::unset("L7R_WAITS_NOW");
 }
 
-// A COMPACTION FORGETS WHAT WAS SAID (451 T171, the GM's "no loss of fidelity"): after a compaction the context may no longer hold the
-// block said in full, so a `SessionStart` whose source is `compact`, `clear` or `resume` has the next idle check say it in full again;
-// a `startup`, or a `SessionStart` naming no source, forgets nothing. A `SessionStart` itself refuses nothing.
+// After a compaction the context may no longer hold the block said in full, so a `SessionStart` whose source is `compact`,
+// `clear` or `resume` has the next idle check say it in full again. A `startup`, or a `SessionStart` that names no source,
+// forgets nothing. A `SessionStart` itself refuses nothing.
 #[test]
 fn a_compaction_clear_or_resume_has_the_next_refusal_said_in_full() {
     let (_dir, c, tr) = world("forget", "no");
@@ -88,9 +86,9 @@ fn a_compaction_clear_or_resume_has_the_next_refusal_said_in_full() {
     }
 }
 
-// A builder's sub-agent - its launch in the builder's own transcript, never the session's - runs while the builder does and its own
-// transcript reads it so; a sub-agent with no dispatcher, one whose dispatcher's transcript is missing, or a cycle of dispatchers is not
-// running.
+// A builder's sub-agent, launched in the builder's own transcript and never in the session's, runs while the builder does and the
+// builder's transcript reads it so. A sub-agent with no dispatcher, one whose dispatcher's transcript is missing, and a cycle of
+// dispatchers are not running.
 // Asserts LIVE_RUN_NOT_ABANDONED.starter_waits.
 #[test]
 fn a_builder_s_own_sub_agent_runs_while_its_dispatcher_does() {
@@ -138,8 +136,7 @@ fn a_builder_s_own_sub_agent_runs_while_its_dispatcher_does() {
     assert!(!still_running(&tr, "c3").unwrap());
 }
 
-// 468 T142: the owed list's in-flight pass reads each running agent's description and prompt; an ended one and a missing transcript
-// give none.
+// The owed list reads each running agent's description and prompt. An ended agent and a missing transcript give none.
 #[test]
 fn the_running_agents_briefs_are_their_descriptions_and_prompts() {
     use super::super::running_briefs;
@@ -161,9 +158,8 @@ fn the_running_agents_briefs_are_their_descriptions_and_prompts() {
     assert!(running_briefs(&tr.with_extension("gone")).is_err());
 }
 
-// RED FIRST (477 T288): whether one agent runs is never read from the whole transcript a Stop - finished-run-hooks' Stop read the
-// coordinator's 765 MB one whole for it, 1.5 to 22 s (2026-12-09). Since 477 T373 the reading is kept by the transcript's growth:
-// the first folds it whole, once, and each later one only what was appended - an id it never names too.
+// Whether one agent runs is not read from the whole transcript at each Stop. The first reading folds it whole, once, and each
+// later one only what was appended, for an id it never names too.
 #[test]
 fn one_agent_s_last_word_is_read_from_the_end() {
     let (_dir, _c, tr) = world("last-word", "no");
@@ -187,9 +183,7 @@ fn one_agent_s_last_word_is_read_from_the_end() {
     );
 }
 
-// RED FIRST (477 T373): a reading after the transcript grew scans only the bytes appended since the last - the coordinator's
-// pool-idle Stop read it back to each asked agent's last word every Stop (`still_running` 223M of a 1.93G-instruction Stop,
-// callgrind 2026-12-10) - and answers as a whole reading does.
+// A reading after the transcript grew scans only the bytes appended since the last, and answers as a whole reading does.
 #[test]
 fn a_second_reading_scans_only_the_bytes_appended() {
     let (_dir, _c, tr) = world("last-word-grown", "no");

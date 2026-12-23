@@ -1,18 +1,20 @@
-// A COMMAND THAT STANDS STILL (489 T78): a command a session's Bash tool started - the coordinator's, one of its agents', or a
-// headless `claude -p` builder's - whose whole process tree has spent no CPU, written no output and started or ended no process
-// for [`STILL_S`] is a finding of the watchdog's, said once and then hourly: its pid, its command, its owner and the kill to run.
-// The watchdog kills nothing: only the session knows whether a command is meant to wait. WHY: on 2026-12-18 an agent's first
-// command, a `find` over paths opening with `-` piped into `head -c 1500`, hung from about 15:12Z with `head` blocked on an open
-// pipe; the agent reported at 15:26Z and still showed "waiting on a shell command" until the GM noticed at about 17:00Z. Every
-// liveness check before this one watched builders' transcripts and the lane, none a command; the stall watchdog's `leaked.rs`
-// (477 T753) names a process six hours old, in a log no session reads.
+// A command that stands still. A command that hangs - a pipeline whose reader is blocked on an open pipe, say - keeps the agent
+// that started it waiting with nothing to say so: the other checks watch builders' transcripts and the lane, and the stall
+// watchdog's `leaked.rs` names a process only once it is hours old, in a log no session reads.
 //
-// A COMMAND is a process whose command line names the harness's shell snapshot ([`SNAPSHOT`]) and whose parent's does not (a
-// subshell keeps its parent's command line), of the clone's checkout: its session or itself standing under it, or its output file one of its project's ([`of_project`]). A hook, an MCP server and
-// the runner's own processes are none. Its MARK is its tree's CPU ticks, the bytes of the files its outputs go to, and its pids;
-// each check compares the mark with the one kept in [`FILE`], so a watchdog started again after a wake loses no time already stood.
+// So a command started by a session's Bash tool, whether the coordinator's, an agent's or a headless builder's, is a finding
+// where its whole process tree has for [`STILL_S`] spent no CPU, written no output and started or ended no process. It is said
+// once and then hourly, with its pid, its command, its owner and the kill to run. The watchdog itself kills nothing, because only
+// the session knows whether a command is meant to wait.
 //
-// Passed over: a tree holding a waiter that runs long by design ([`WAITERS`]), the watchdog itself among them.
+// - A command is a process whose command line names the harness's shell snapshot ([`SNAPSHOT`]) and whose parent's does not,
+//   since a subshell keeps its parent's command line. Hooks, MCP servers and the runner's own processes do not name it, so they
+//   are none.
+// - It must belong to the clone's checkout: it or its session stands under the checkout, or its output file is one of the
+//   project's ([`of_project`]).
+// - Its mark is its tree's CPU ticks, the bytes of the files its outputs go to, and its pids. Each check compares the mark with
+//   the one kept in [`FILE`], so a watchdog started again after a wake does not start the command's clock again.
+// - A tree that holds a waiter meant to run long ([`WAITERS`]), the watchdog itself among them, is passed over.
 //
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 
@@ -24,30 +26,28 @@ use serde_json::{json, Map, Value};
 use super::stall::{period, said, AGAIN_S};
 use super::Finding;
 
-// GUESS knob (`LANE_WATCHDOG_STILL_S`, 489 T78): how long a command must have stood still. Twenty minutes: past a compile's wait
-// for its turn and a 170 s foreground wait, short against the hour and a half the hung `find` stood unseen. A GUESS, unmeasured.
+// GUESS knob (`LANE_WATCHDOG_STILL_S`): how long a command must have stood still. Twenty minutes is meant to outlast a compile's
+// wait for its turn, and is far past a foreground wait's 170 s; it is unmeasured.
 // PROCESS: GUESS
 pub const STILL_S: f64 = 1200.0;
-// The knob's variable.
 pub const STILL_KNOB: &str = "LANE_WATCHDOG_STILL_S";
-// The finding's kind, in the watchdog's log.
+// The finding's kind in the watchdog's log.
 pub const KIND: &str = "still";
 // The marks of the last check, in the lane's directory.
 pub const FILE: &str = "still.json";
-// What the command line of every shell the harness's Bash tool starts holds.
+// What marks the command line of every shell that the harness's Bash tool starts.
 const SNAPSHOT: &str = "/shell-snapshots/";
 // The make targets that wait by design.
 const WAITERS: [&str; 5] = ["lane-wait", "watchdog", "wait-for", "owe", "wait-reply"];
-// The characters of a command said: a GUESS, two lines of a terminal.
+// GUESS: the most characters of a command that are said, two lines of a terminal.
 // PROCESS: GUESS
 const SHOWN: usize = 160;
 
-// One process as read here.
 struct Proc {
     parent: u32,
     comm: String,
     argv: Vec<String>,
-    // Its CPU and its ended children's, in ticks.
+    // Its own CPU and that of its ended children, in ticks.
     cpu: u64,
     // Its start, in ticks since boot.
     start: u64,
@@ -116,8 +116,9 @@ fn waits(argv: &[String]) -> bool {
     })
 }
 
-// The command the harness's shell was given, out of its wrapper (`... && eval '<command>' < /dev/null && pwd ...`) and past the
-// `export ... L7R_LAST_RUN=<id>; ` the last-run guard puts ahead of it, on one line and cut to [`SHOWN`] characters.
+// The command that the harness's shell was given, taken out of its wrapper (`... && eval '<command>' < /dev/null && pwd ...`) and
+// freed of the `export ... L7R_LAST_RUN=<id>; ` that the last-run guard puts ahead of it, on one line and cut to [`SHOWN`]
+// characters.
 fn given(line: &str) -> String {
     let inner = line.split_once("&& eval ").map_or(line, |(_, r)| r);
     let inner = inner
@@ -150,7 +151,7 @@ fn env_of(dir: &Path, name: &str) -> Option<String> {
         })
 }
 
-// Every command under `proc` of `checkout`'s sessions, none of a waiter's.
+// Every command under `proc` that belongs to `checkout`'s sessions, those of a waiter left out.
 #[must_use]
 pub fn commands(proc: &Path, checkout: &Path) -> Vec<Command> {
     let dir = |pid: u32| proc.join(pid.to_string());
@@ -212,9 +213,9 @@ pub fn commands(proc: &Path, checkout: &Path) -> Vec<Command> {
         .collect()
 }
 
-// Whether `output` is the harness's output file of a session of `checkout` or of a tree under its hidden directories
-// (`<...>/<project>/<session>/tasks/<id>.output`, the project its session's directory with each `/` and `.` a `-`): what still tells
-// whose a command is once its `claude` is gone and it has changed directory away.
+// Whether `output` is the harness's output file for a session of `checkout`, or of a tree under one of its hidden directories.
+// Such a file is `<...>/<project>/<session>/tasks/<id>.output`, where the project is its session's directory with each `/` and
+// `.` turned into a `-`. It still tells whose a command is once its `claude` is gone and it has changed directory away.
 fn of_project(output: &Path, checkout: &Path) -> bool {
     let own = checkout.to_string_lossy().replace(['/', '.'], "-");
     let project = output
@@ -233,7 +234,7 @@ fn task_id(output: &Path) -> Option<String> {
         .then(|| output.file_stem().map(|s| s.to_string_lossy().into_owned()))?
 }
 
-// Since when each of `commands` has borne its mark at `now`, by the marks `kept` at the last check; and the marks to keep.
+// Since when each of `commands` has borne the mark it has at `now`, by the marks `kept` at the last check; and the marks to keep.
 #[must_use]
 pub fn since(commands: &[Command], kept: &Value, now: f64) -> (Vec<f64>, Value) {
     let mut keep = Map::new();
@@ -252,8 +253,8 @@ pub fn since(commands: &[Command], kept: &Value, now: f64) -> (Vec<f64>, Value) 
     (at, Value::Object(keep))
 }
 
-// Whose the command is: the agent of its session whose transcript names its task, else its session. The session's `transcript`
-// where found, its agents' beside it (`<sid>/subagents/agent-<id>.jsonl`, their meta files' descriptions).
+// Whose the command is: the agent of its session whose transcript names its task, or else its session. The agents' transcripts
+// stand beside the session's `transcript` (`<sid>/subagents/agent-<id>.jsonl`), each with its description in a meta file.
 #[must_use]
 pub fn owner(c: &Command, transcript: Option<&Path>) -> String {
     let session = match c.session.as_str() {
@@ -285,7 +286,7 @@ pub fn owner(c: &Command, transcript: Option<&Path>) -> String {
     }
 }
 
-// The finding for `c`, still since `since`, its `n`th hour of being said.
+// The finding for `c`, still since `since`, under the `key` that says which hour of its standing this is.
 fn finding(c: &Command, since: f64, now: f64, key: &str, whose: &str) -> Finding {
     let kill: Vec<String> = c.tree.iter().map(u32::to_string).collect();
     let kill = format!("kill {}", kill.join(" "));
@@ -307,8 +308,8 @@ fn finding(c: &Command, since: f64, now: f64, key: &str, whose: &str) -> Finding
     }
 }
 
-// Each command under `proc` still past `bound` at `now` and not said this hour by `log` (the watchdog's log), under the git common
-// directory `common`; the marks kept for the next check. `transcript` finds a session's by its id.
+// Each command under `proc` that has been still past `bound` at `now` and that `log`, the watchdog's log, has not said this hour.
+// The marks are kept under the git common directory `common` for the next check. `transcript` finds a session's by its id.
 #[must_use]
 pub fn still(
     common: &Path,
@@ -324,7 +325,7 @@ pub fn still(
         .and_then(|t| serde_json::from_str(&t).ok())
         .unwrap_or_default();
     let (at, keep) = since(&found, &kept, now);
-    // a mark not kept only starts its command's clock again
+    // a failed write loses only this check's new marks: a command first seen now is timed from a later check whose write succeeds
     let _ = std::fs::write(&file, keep.to_string());
     found
         .iter()

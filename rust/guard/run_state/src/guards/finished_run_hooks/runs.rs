@@ -1,5 +1,5 @@
-// What runs and who waits: every fact read from `/proc` by pid, never by a pattern over this hook's own command line, which is the
-// 2026-07-25 defect (`pgrep -f "make done"` found the searching shell and looped for 10.9 minutes).
+// What runs and who waits, read from `/proc` by pid. Where command lines are searched, this hook's own ancestry is set aside: a
+// pattern such as `pgrep -f "make done"` finds the shell that searches for it, and a wait on it never ends.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::os::unix::fs::PermissionsExt;
@@ -16,11 +16,9 @@ static LOOP: LazyLock<Regex> = LazyLock::new(|| {
     l7r_base::regex::build(r"(?m:^)(?>.*?\b(until|while)\b).*\bgrep\b")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
-// A simple assignment, after the text's start, a blank, `;&|(` - or a quote (451 T71): the harness runs every command as
-// `eval '<command>'`, so the assignment a command opens with (`B=<dir>; ... | tee -a $B/phases.log`) follows a quote, and unread
-// it left `$B` in the target, which then named nothing: T151 part B's call, moved to the background by the harness at 180 s, read
-// as no run while it ran (2026-11-18, its agent's wait `bcmk2v816` gone at 207 s quiet; 11 of the 101 traced waits with a background
-// writer had that writer's write behind such an assignment, measured 2026-11-21).
+// A simple assignment, after the text's start, a blank, `;&|(` or a quote. The quote counts because the harness runs every command
+// as `eval '<command>'`, so the assignment a command opens with (`B=<dir>; ... | tee -a $B/phases.log`) follows one. Unread, it
+// would leave `$B` in the target, and a live run would read as writing nothing.
 static ASSIGN: LazyLock<Regex> = LazyLock::new(|| {
     l7r_base::regex::build(r#"(?:^|[\s;&|('"])([A-Za-z_]\w*)=("[^"]*"|'[^']*'|[^\s;&|)]*)"#)
         .unwrap_or_else(|e| unreachable!("{e}"))
@@ -33,16 +31,16 @@ static WATCHED_PATH: LazyLock<Regex> = LazyLock::new(|| {
     l7r_base::regex::build(r"(?:/[\w.-]+)+\.\w+").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-// A redirection or a `tee` into a file, its target the capture (451 T61): `>`, `>>`, `>|`, `&>` and `2>>` all end in the `>` matched
-// here; a descriptor's copy (`2>&1`, `>&2`) and a process substitution (`>(...)`) capture nothing; and a run of quotes before the
-// target is skipped, since the harness's `eval '...'` writes a quoted path as `'"'"'/a/f'"'"'`.
+// A redirection or a `tee` into a file, its target the capture. `>`, `>>`, `>|`, `&>` and `2>>` are all matched from their `>`; a
+// descriptor's copy (`2>&1`, `>&2`) and a process substitution (`>(...)`) capture nothing. A run of quotes before the target is
+// skipped, since the harness's `eval '...'` writes a quoted path as `'"'"'/a/f'"'"'`.
 static INTO: LazyLock<Regex> = LazyLock::new(|| {
     l7r_base::regex::build(r#"(?:>>?\|?|\btee\s+(?:-\S+\s+)*)\s*["']*([^\s;&|()<>"']+)"#)
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-// A process that only reads - a `tail -f` (the Monitor tool's shape), a `grep` - runs no script: its argument is the file it reads,
-// whose text may itself write the file asked about (a run's log echoing its recipe, `... >> sum.txt`), so it is not read as one.
+// The programs that only read, such as a `tail -f` (the Monitor tool's shape) or a `grep`. Their argument is the file they read and
+// no script they run, though its text may itself write the file asked about: a run's log echoes its recipe, `... >> sum.txt`.
 const READERS: &[&str] = &[
     "grep",
     "egrep",
@@ -59,9 +57,8 @@ const READERS: &[&str] = &[
     "sleep",
     "inotifywait",
 ];
-// A file larger than this is no script a run was started with (an interpreter's binary, a data file), so it is not read
-// (GUESS, a knob: the largest of the repository's own scripts is 48,086 bytes, `scripts/sync-with-main.sh`, measured 2026-11-21
-// (`find scripts -name '*.sh' -printf '%s %p\n' | sort -n`), so five times that reads every script a session writes).
+// A file larger than this is no script a run was started with but an interpreter's binary or a data file, so it is not read. A
+// guess, and a knob: several times the largest of the repository's own scripts.
 const SCRIPT_BYTES: u64 = 256 * 1024;
 
 // Whether a command line, or a script's text, is a waiter: a loop that sleeps on a grep, the shape [`Procs::loops`] counts.
@@ -69,7 +66,7 @@ fn waits(text: &str) -> bool {
     text.contains("sleep") && LOOP.is_match(text).unwrap_or(false)
 }
 
-// The working tree a path belongs to: its NEAREST enclosing `.git`, so a clone nested under the mirror is its own.
+// The working tree a path belongs to: its nearest enclosing `.git`, so a clone nested under the main checkout is its own.
 // PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`
 pub(crate) fn owner(path: &Path) -> Option<PathBuf> {
     let real = realpath(path);
@@ -78,29 +75,27 @@ pub(crate) fn owner(path: &Path) -> Option<PathBuf> {
         .map(Path::to_path_buf)
 }
 
-// What a root run's status is: `tracked`, `builder` and `watched` will wake the session, `unwatched` is the one shape that can go
-// unread.
+// A root run's status. Only `Unwatched` can go unread: any other run will wake the session, or is another session's to name.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Status {
     Tracked(String),
-    // Held by the harness and started by a builder still running (451 T85): the run wakes the builder, the builder's notice the
-    // session. The builder's id, and the run's output.
+    // Held by the harness and started by a builder still running: the run wakes the builder, and the builder's notice the session.
+    // The builder's id, and the run's output.
     Builder(String, String),
-    // Held by another session's harness, or launched by another session (451 T171): that session's run, which its own Stop names.
-    // The session's id, and the run's output.
+    // Launched by another session, whose own Stop names it. That session's id, and the run's output.
     Session(String, String),
     Watched(u32, String),
     Unwatched(String),
 }
 
-// Who started a run the harness holds, by its output file (451 T85; read by `super::starter`).
+// Who started a run the harness holds, by its output file (read by `super::starter`).
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Starter {
-    // The session itself, or a call no launch line names yet: the harness wakes the agent in it (feature 246).
+    // The session itself, or a call no launch line names yet: the harness wakes the agent in it.
     Harness,
     // A builder still running, its id.
     Builder(String),
-    // Another session, its id (451 T171).
+    // Another session, its id.
     Session(String),
     // A builder that has stopped: only a waiter will wake the session for its run.
     Stopped,
@@ -176,10 +171,9 @@ impl Procs {
         self.read(pid, "comm").trim().to_owned()
     }
 
-    // Whether a process is the harness: named `claude`, or started as `claude ...` (451 T85). A background session's process is
-    // named by its executable, `.../claude/versions/2.1.325`, and sets its first argument to `claude bg-spare` (measured
-    // 2026-11-21 on this session's own, `/proc/<pid>/comm` and `cmdline`): read by its name alone, no harness was found, and every
-    // run its background calls held read as detached - 10 of the session's 24 run-still-going refusals of 00:00-08:00 that day.
+    // Whether a process is the harness: named `claude`, or started as `claude ...`. A background session's process is named by its
+    // executable, whose file name is a version number, and only its first argument (`claude bg-spare`) says what it is. Known by
+    // its name alone, it would be missed, and every run its background calls hold would read as detached.
     // PROCESS: `LIVE_RUN_NOT_ABANDONED.tracked_passes`
     fn harness(&self, pid: u32) -> bool {
         self.comm(pid) == "claude"
@@ -190,9 +184,8 @@ impl Procs {
                 .is_some_and(|a| Path::new(a).file_name().is_some_and(|n| n == "claude"))
     }
 
-    // A RUN THAT ENDED WHILE IT WAS READ IS NO RUN (451 T171): its `stat` gone, or a zombie's (`Z`). Asked after its status, since a
-    // run gone before its ancestors are read has none, reads as a root with no output and was refused as unwatched - `make quick` and
-    // its `make _quick`, both listed `output in (no file)` at 05:45:17 on 2026-11-23, 3 s after quick's Phase line ended (05:45:14.5).
+    // Whether a run ended while it was read: its `stat` is gone, or is a zombie's (`Z`). Asked after its status, since a run gone
+    // before its ancestors are read has none and would read as a root with no output, unwatched.
     // PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`
     fn gone(&self, pid: u32) -> bool {
         let stat = self.read(pid, "stat");
@@ -233,14 +226,14 @@ impl Procs {
         self.read(pid, "cmdline").replace('\0', " ")
     }
 
-    // Whether a live make's cwd lies in this clone, by its NEAREST enclosing tree.
+    // Whether a live make's cwd lies in this clone, by its nearest enclosing tree.
     // PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`
     fn belongs(&self, pid: u32, clone: &Path) -> bool {
         self.link(pid, "cwd")
             .is_some_and(|c| owner(&c).as_deref() == Some(clone))
     }
 
-    // Each live make run whose cwd is inside the clone: its pid and its target, the first bare word after the make binary.
+    // Each live make run whose cwd is inside the clone: its pid and its first target.
     // PROCESS: `LIVE_RUN_NOT_ABANDONED.runs_by_tree`
     pub(crate) fn live_runs(&self, clone: &Path) -> BTreeMap<u32, String> {
         let clone = realpath(clone);
@@ -250,7 +243,7 @@ impl Procs {
                 matches!(self.comm(*p).as_str(), "make" | "gmake") && self.belongs(*p, &clone)
             })
             .map(|p| {
-                // its first target past its flags and a valued flag's value (470 T29: `make -C <clone> -s lane-wait` read as `<clone>`)
+                // its first target past its flags and a valued flag's value: `make -C <clone> -s lane-wait` is `lane-wait`
                 let argv: Vec<String> = self
                     .read(p, "cmdline")
                     .split('\0')
@@ -283,15 +276,15 @@ impl Procs {
             .collect()
     }
 
-    // One [`Root`] per root live make, answered from the kernel by pid (feature 246): an ancestor that is the harness wakes the
-    // session at exit; a loop naming the file the make writes is a waiter; neither is the run that can go unread. Every run the
-    // harness holds is its own: the command line's `judge` has no transcript to read a builder in.
+    // One [`Root`] per root live make, answered from the kernel by pid. A run with the harness among its ancestors wakes the
+    // session at its exit; a loop naming the file the make writes is a waiter; a run with neither can go unread. Here every run the
+    // harness holds counts as its own, since the command line's `judge` has no transcript to read a builder in.
     pub(crate) fn judge_runs(&self, clone: &Path) -> Vec<Root> {
         self.judge_runs_by(clone, &|_| Starter::Harness)
     }
 
-    // [`Self::judge_runs`], a run the harness holds asked of `starter` by its output file (451 T85): a run a still-running builder
-    // started waits on the builder, and one a stopped builder started is judged as a detached run - watched or unwatched.
+    // [`Self::judge_runs`], with `starter` asked about each run the harness holds, by its output file. A run of a builder still
+    // running waits on the builder; a stopped builder's is judged as a detached run, watched or unwatched.
     // PROCESS: `LIVE_RUN_NOT_ABANDONED.once_per_root`
     pub(crate) fn judge_runs_by(
         &self,
@@ -307,7 +300,7 @@ impl Procs {
                 continue; // a phase child: its root speaks for it
             }
             if self.runners(&anc) {
-                continue; // the lane runner's own run (477 T461)
+                continue; // the lane runner's own run
             }
             let status = self.status(pid, &anc, &loops, starter);
             if self.gone(pid) {
@@ -322,11 +315,11 @@ impl Procs {
         out
     }
 
-    // THE LANE RUNNER'S RUN IS NOT THE SESSION'S (477 T461): whether a make's ancestry `anc`, read up to its nearest harness, holds
-    // a lane runner (`l7r-gate lane --work`, the lane's or the correctness tier's). The runner, detached to init, runs `make
-    // builder-brief` in the coordinator's tree for each run-list task (477 T416); with no harness above it that make read as the
-    // session's unwatched run and refused the coordinator's Stop at each brief (2026-12-13, pids 3825500, 3441702). A harness
-    // nearer than the runner - a headless builder the runner started - holds its own runs, judged as before.
+    // Whether a make is the lane runner's and not the session's: its ancestry `anc`, read up to its nearest harness, holds a lane
+    // runner (`l7r-gate lane --work`, the lane's or the correctness tier's). The runner is detached to init and runs `make
+    // builder-brief` in the coordinator's tree for each task it hands out; with no harness above it, that make would read as the
+    // session's unwatched run. A harness nearer than the runner, a headless builder the runner started, holds its own runs, judged
+    // like any other.
     // PROCESS: `LIVE_RUN_NOT_ABANDONED.runner_set_aside`
     fn runners(&self, anc: &[u32]) -> bool {
         anc.iter()
@@ -384,13 +377,10 @@ impl Procs {
         })
     }
 
-    // A BACKGROUND TASK'S SHELL HANDED TO INIT IS STILL THE HARNESS'S (499 T64): the output of the outermost ancestor in `anc` whose
-    // standard output is a harness task's (`<session>/tasks/<id>.output`), or None. The harness daemon's background shell is its own
-    // session leader with init for its parent (measured 2026-12-20 on the coordinator's stand-in dispatcher: `bash -c` pid 1284277,
-    // ppid 1, fd 1 `.../dee7e504-.../tasks/bbpb61m07.output`, running `key-dispatch.sh`), so no `claude` stood above the `make
-    // builder-brief` it ran every 120 s, and each read as an unwatched run: 17 run-still-going refusals of `make builder-brief` from
-    // 22:14Z that day to 00:54Z the next (the guard log). Its end still wakes the session, so its runs are asked of their starter as a
-    // held shell's are.
+    // The output of the outermost ancestor in `anc` whose standard output is a harness task's (`<session>/tasks/<id>.output`), or
+    // None. The background shell that the harness's daemon starts is its own session leader with init for its parent, so no
+    // `claude` stands above what it runs. It is the harness's all the same: its end wakes the session, so its runs are asked of
+    // their starter as a held shell's are.
     // PROCESS: `LIVE_RUN_NOT_ABANDONED.tracked_passes`
     fn task_shell(&self, anc: &[u32]) -> Option<String> {
         anc.iter()
@@ -399,15 +389,16 @@ impl Procs {
             .find(|out| super::task_id(out).is_some())
     }
 
-    // WHO RUNS A QUIET FILE (feature 451 T61): the first live process outside this one's own ancestry that WRITES `file` - a
-    // redirection or a `tee` into it on its command line, or in the text of a script it was started with - as `<pid> <how>`, or
-    // None. A run that appends a line between its steps (`for c in a b; do make $c > $c.log; echo "$c rc=$?" >> sum.txt; done`)
-    // holds the summary open only for each echo, so nothing holds it between steps and it ages unwritten while the run goes on:
-    // `writer-alive.sh` called it gone (2026-11-21, T55's builder: `until grep -q ^total seq.times` ended at 55 s, exit 3, while its
-    // run ran; 8 of the 11 firings whose wait's output was still on disk were followed by a write to the file). The run's process is
-    // what it asks, never the file's growth. A waiter, with its children (its `grep`), names the file and is set aside; a reader -
-    // the Monitor tool's `tail -f f | grep`, a file-test wait `until [ -s f ]` - names it too, inside the harness's `bash -c` wrapper,
-    // so naming is no proof: counted, each held a dead run's wait to its 90-minute ceiling. Only a write is.
+    // Who runs a quiet file: the first live process outside this one's own ancestry that writes `file`, by a redirection or a `tee`
+    // on its command line or in the text of a script it was started with, as `<pid> <how>`; None where there is none.
+    //
+    // A run that appends a line between its steps (`for c in a b; do make $c > $c.log; echo "$c rc=$?" >> sum.txt; done`) holds the
+    // summary open only for each echo, so between steps nothing holds it and it ages unwritten while the run goes on. So the run's
+    // process is asked after, never the file's growth.
+    //
+    // Naming the file proves nothing; only writing it does. A waiter and its children (its `grep`) name it and are set aside. A
+    // reader names it too, the Monitor tool's `tail -f f | grep` or a file-test wait `until [ -s f ]`, inside the harness's `bash
+    // -c` wrapper; were it counted, a wait on a dead run would last until the time limit that the no-poll guard puts on every wait.
     // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.writer_alive`
     pub(crate) fn runner_of(&self, file: &Path) -> Option<String> {
         let file = realpath(file);
@@ -457,10 +448,9 @@ impl Procs {
         None
     }
 
-    // THE SHELL WRITING A BACKGROUND TASK'S OUTPUT (464 T83): the live process whose standard output or error is `file` and whose
-    // parent's is not - the harness's `bash -c` that a background Bash call runs in, its children (`make`, `cargo`) writing the same
-    // file under it - or None once every writer has ended. The harness holds no such descriptor itself (measured 2026-11-29 on a
-    // session's own background call: its shell, `timeout` and `tail` held fd 1 and 2, the `claude` process none).
+    // The shell writing a background task's output: the live process whose standard output or error is `file` and whose parent's is
+    // not, or None once every writer has ended. That is the `bash -c` the harness runs a background call in. Its children (`make`,
+    // `cargo`) write the same file under it, and the harness itself holds no such descriptor.
     #[must_use]
     pub fn output_writer(&self, file: &Path) -> Option<u32> {
         let holds_file = |p: u32| {
@@ -479,7 +469,7 @@ impl Procs {
             .find(|p| !writers.contains(&self.ppid(*p)))
     }
 
-    // `pid` and every live process under it, children before parents: what ends a run whole (489 T78).
+    // `pid` and every live process under it, children before parents: what ends a run whole.
     #[must_use]
     pub fn tree(&self, pid: u32) -> Vec<u32> {
         let all: Vec<(u32, u32)> = self
@@ -498,8 +488,8 @@ impl Procs {
         out
     }
 
-    // The live processes, not this one nor its ancestors, whose command line holds `fragment` (451 T193: a Monitor told by its
-    // command, its stream a pipe).
+    // The live processes, not this one nor its ancestors, whose command line holds `fragment`. A Monitor is known by its command,
+    // since its stream is a pipe and names no file.
     pub(crate) fn running(&self, fragment: &str) -> Vec<u32> {
         let mut skip = self.ancestors(self.mine);
         skip.push(self.mine);
@@ -509,8 +499,8 @@ impl Procs {
             .collect()
     }
 
-    // `<pid> <file>` per waiter loop whose producer is dead, this clone's alone when one is named. A waiter is a loop watching a file;
-    // when the thing writing that file dies, the loop spins for ever (the GM found three in their status line, eight hours old).
+    // `<pid> <file>` for each waiter loop whose producer is dead, this clone's alone when one is named. A waiter is a loop watching
+    // a file; when what writes that file dies, the loop spins for ever.
     // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`
     pub(crate) fn stale_waiters(&self, tree: &Path, clone: Option<&Path>) -> Vec<String> {
         let clone = clone.map(realpath);
@@ -599,9 +589,9 @@ fn expanded(cmd: &str) -> String {
     text
 }
 
-// WHAT A COMMAND LINE NAMES, AS FILES (feature 295 item 1): its simple assignments expanded into their uses, a relative path resolved
-// against the process's cwd, only files counted - a log, written or yet to be, never a directory or an executable. A bare name with
-// no `/` (495 T49: `until grep -q done gate.log`) is read from the cwd too, where [`bare_file`] takes it for a file.
+// What a command line names, as files: its simple assignments expanded into their uses, a relative path resolved against the
+// process's cwd, and only files counted, which means a log, written or yet to be, and never a directory or an executable. A bare
+// name with no `/` (`until grep -q done gate.log`) counts where [`in_file_position`] or [`bare_file`] takes it for a file.
 // PROCESS: `LIVE_RUN_NOT_ABANDONED.watched_passes`
 pub(crate) fn files_named(cmd: &str, base: &Path) -> BTreeSet<PathBuf> {
     let text = expanded(cmd);
@@ -638,8 +628,8 @@ const LEADERS: &[&str] = &[
     "eval", "until", "while", "do", "then", "else", "if", "!", "time",
 ];
 
-// The words of an expanded command line that stand where a file does (495 T49), written yet or not: each redirection's and `tee`'s
-// target ([`INTO`]) and each [`FILE_READERS`] command's file arguments - `out` in `until grep -q x out` or `make gate > out`.
+// The words of an expanded command line that stand where a file does, written yet or not: each redirection's and `tee`'s target
+// ([`INTO`]) and each [`FILE_READERS`] command's file arguments, such as `out` in `until grep -q x out` or `make gate > out`.
 fn in_file_position(text: &str) -> BTreeSet<String> {
     let mut out: BTreeSet<String> = INTO
         .captures_iter(text)
@@ -697,9 +687,9 @@ fn quoted_whole<'a>(words: impl Iterator<Item = &'a str>) -> Vec<String> {
     out
 }
 
-// WHAT A COMMAND LINE, OR A SCRIPT'S TEXT, WRITES (451 T61): the target of each redirection or `tee` ([`INTO`]), its simple
-// assignments expanded first, a relative target resolved against `base`; a target still holding a `$` (a loop's variable, a
-// substitution) names no file.
+// What a command line, or a script's text, writes: the target of each redirection or `tee` ([`INTO`]), its simple assignments
+// expanded first and a relative target resolved against `base`. A target still holding a `$` (a loop's variable, a substitution)
+// names no file.
 pub(crate) fn written(text: &str, base: &Path) -> BTreeSet<PathBuf> {
     INTO.captures_iter(&expanded(text))
         .map_while(Result::ok)

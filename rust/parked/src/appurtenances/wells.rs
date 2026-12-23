@@ -1,7 +1,7 @@
-// The communal wells' seats (feature 444 T33 D5, D7a, D7b): the households a well owes cut into its groups, each group's seats
-// the gaps between its houses (the cluster form) or the track's verges (the lane-side form), ranked by the neighborhood ladder's
-// rung and then the distance to the group's middle; and a row village's shared wells, a mark at the middle of each stretch of its
-// street, each tried a half and a quarter lot either way, either side of the tread.
+// The wells' seats. The households that are owed a communal well are cut into as many groups as there are wells. A group's seats
+// are the gaps between its houses (the cluster form) or the track's verges (the lane-side form), ranked by the rung of the
+// neighborhood ladder and then by the distance to the group's middle. A row village's shared wells stand at a mark in the middle of
+// each stretch of its street; each is tried there, then a half and a quarter lot either way, on either side of the tread.
 //
 // Research:
 //     wells among the houses - research/questions/0196-communal-wells-ido.drawing.html: seats with a dwelling near and a neighborhood round them
@@ -24,15 +24,15 @@ use crate::field::geom::{dist, seg_dist};
 // A house: its center, its drawn width and depth, and its turn (degrees).
 pub type House = (f64, f64, f64, f64, f64);
 
-// The neighborhood ladder: (how far, how many houses) - a seat's rung the first whose `how many`-th nearest house stands within
-// `how far`.
+// The neighborhood ladder, each rung `(how far, how many houses)`. A seat's rung is the first whose `how many`-th nearest house
+// stands within `how far`.
 pub type Rungs<'a> = &'a [(f64, usize)];
 
 // The point of segment `a`-`b` nearest `p`.
 fn closest(p: Pt, a: Pt, b: Pt) -> Pt {
     let (vx, vy) = (b.0 - a.0, b.1 - a.1);
     let l2 = vx * vx + vy * vy;
-    // ...a point segment's own end: its dot product is 0, so any positive divisor gives 0
+    // Where the segment is a single point the dot product is 0, so any positive divisor gives that point.
     let t = (((p.0 - a.0) * vx + (p.1 - a.1) * vy) / l2.max(f64::MIN_POSITIVE)).clamp(0.0, 1.0);
     (a.0 + vx * t, a.1 + vy * t)
 }
@@ -64,13 +64,13 @@ fn wall_dist(h: House, p: Pt) -> f64 {
         .fold(f64::INFINITY, f64::min)
 }
 
-// The houses `pts` cut into `k` groups: the largest group halved along its longer side at its median, until there are `k` (or
-// none is left to halve). In the order cut, the lower half first.
+// The houses `pts` cut into `k` groups: the largest group is halved at the median along its longer side until there are `k`, or
+// none is left to halve. The two halves take the place of the group cut, the lower half first.
 #[must_use]
 pub fn groups(pts: &[Pt], k: usize, tests: &mut Counts) -> Vec<Vec<usize>> {
     let mut gs: Vec<Vec<usize>> = vec![(0..pts.len()).collect()];
     while gs.len() < k {
-        // ...never empty: each group halved is put back as its two halves
+        // `gs` is never empty: a group taken out to be halved is put back as its two halves.
         let i = gs
             .iter()
             .enumerate()
@@ -103,8 +103,7 @@ pub fn groups(pts: &[Pt], k: usize, tests: &mut Counts) -> Vec<Vec<usize>> {
     gs
 }
 
-// A seat's rung on the ladder: the first `(how far, how many)` whose `how many`-th nearest house center stands within `how far`;
-// None where none does.
+// A seat's rung on the ladder; None where it stands on none.
 fn rung(p: Pt, centers: &[Pt], rungs: Rungs, tests: &mut Counts) -> Option<usize> {
     tests.add("dist@well_rung", centers.len() as u64);
     let mut d: Vec<f64> = centers.iter().map(|&c| dist(p, c)).collect();
@@ -122,24 +121,22 @@ fn middle(pts: &[Pt], g: &[usize]) -> Pt {
     (sx / n, sy / n)
 }
 
-// What the cluster form's seats read: the households the wells serve (their houses), which of them a communal well owes
-// (`needy`), the wells owed, the neighborhood ladder and the seat's gap to a dwelling's wall.
+// What the communal wells' seats are chosen from, in the cluster form and the lane-side form alike.
 pub struct Cluster<'a> {
-    // The houses the communal wells serve.
     pub houses: &'a [House],
-    // Which of them a communal well owes (the rest watered by open water); all where none is.
+    // Which of them are owed a communal well, the rest being watered by open water. Where none is, all are served.
     pub needy: &'a [bool],
     // The wells owed.
     pub want: usize,
-    // The neighborhood ladder.
     pub rungs: Rungs<'a>,
     // The most a seat may stand from a dwelling's wall (px).
     pub gap: f64,
 }
 
-// The cluster form's seats: for each of `want` groups of the needy households, the middles of the open ground between each pair
-// of its houses whose walls stand within twice the gap, and a step either side across that gap, each within the gap of a
-// dwelling's wall and inside no house, ranked by its rung and then its distance to the group's middle.
+// The cluster form's seats, a list for each of `want` groups of the households owed a well. Between each pair of a group's houses
+// whose walls stand within twice the gap, the seats are the middle of the open ground and a step to either side of it, across the
+// pair's line. Each is within the gap of a dwelling's wall and inside no house. They are ranked by rung, then by distance to the
+// group's middle.
 //
 // Research:
 //     the pair's reach - GUESS: 0196's 80 ft seat doubled, a pair a well may stand between (`WELL_SEAT_FT`)
@@ -183,7 +180,7 @@ pub fn cluster_seats(c: &Cluster, tests: &mut Counts) -> Vec<Vec<Pt>> {
                 }
             }
             if g.len() == 1 {
-                // ...a group of one house: a step off the middle of each of its walls
+                // A group of one house has no pair, so its seats stand off the middle of each of its walls.
                 let h = c.houses[g[0]];
                 let q = corners(h);
                 for k in 0..4 {
@@ -198,9 +195,8 @@ pub fn cluster_seats(c: &Cluster, tests: &mut Counts) -> Vec<Vec<Pt>> {
         .collect()
 }
 
-// The houses filed by their boxes in cells twice the gap across, once: a seat asks only the houses filed in the cells its gap
-// overlaps - at most four - the only ones whose wall can stand within the gap of it (the audit, T33 - every seat once walked
-// every house, and the field's 64 ft cells asked a dozen a seat).
+// The houses filed by their boxes in cells twice the gap across, so that a seat asks only the houses in the cells its gap overlaps,
+// at most four cells, and not every house. No other house's wall can stand within the gap of it.
 struct HouseCells {
     cell: f64,
     cells: HashMap<(i64, i64), Vec<usize>>,
@@ -258,7 +254,7 @@ fn at(v: f64, cell: f64) -> i64 {
     (v / cell).floor() as i64
 }
 
-// Each seat within the gap of a dwelling's wall and inside no house, with its rung on the ladder; a seat on no rung dropped.
+// Each seat within the gap of a dwelling's wall and inside no house, with its rung on the ladder. A seat on no rung is dropped.
 fn marks(
     seats: &[Pt],
     centers: &[Pt],
@@ -285,15 +281,14 @@ fn marks(
     kept
 }
 
-// The seats kept, ranked by their rung and then their distance to the group's middle.
 fn rank(kept: &[(usize, Pt)], mid: Pt) -> Vec<Pt> {
     let mut k: Vec<(usize, f64, Pt)> = kept.iter().map(|&(r, p)| (r, dist(p, mid), p)).collect();
     k.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.total_cmp(&b.1)));
     k.into_iter().map(|k| k.2).collect()
 }
 
-// The lane-side form's seats beside the track out: points along it every `step`, `off` either side of its line, grouped and
-// ranked as the cluster form's are (D7a) - each within the gap of a dwelling's wall, on the ladder's rungs.
+// The lane-side form's seats beside the track out: points along it about `step` apart, at least one to each of its legs, `off` either
+// side of its line. They are kept and ranked as the cluster form's are, within the gap of a dwelling's wall and on the ladder's rungs.
 //
 // Research:
 //     a lane-side well's seat - research/questions/0196-communal-wells-ido.drawing.html: on a lane's verge, clear of the tread
@@ -329,7 +324,7 @@ pub fn verge_seats(
         owed
     };
     let pts: Vec<Pt> = owed.iter().map(|&i| centers[i]).collect();
-    // ...each seat's walls and rung asked once, whichever group it ranks for
+    // Each seat's walls and rung are asked once here, whichever groups it is then ranked for.
     let kept = marks(
         &seats,
         &centers,
@@ -346,10 +341,8 @@ pub fn verge_seats(
         .collect()
 }
 
-// A row village's street and what its shared wells read: the street, its farms, the widest frame, the watering reach, the
-// offset off the tread, and the bend rule's look and turn.
+// What a row village's shared wells are placed by.
 pub struct RowWells<'a> {
-    // The streets.
     pub streets: &'a [Vec<Pt>],
     // The farms' centers.
     pub farms: &'a [Pt],
@@ -359,7 +352,7 @@ pub struct RowWells<'a> {
     pub reach: f64,
     // The seat's offset off the street's line (px).
     pub off: f64,
-    // How far along the street a mark looks for a bend (px), and the turn past which none is dug (degrees).
+    // How far along the street a mark looks for a bend (px), and the turn from which on no well is dug there (degrees).
     pub bend: (f64, f64),
 }
 
@@ -372,8 +365,8 @@ fn heading(line: &[Pt], arc: &[f64], at: f64) -> f64 {
     (b.1 - a.1).atan2(b.0 - a.0).to_degrees()
 }
 
-// How far the street turns on either side of `u` along it - the larger of its turn from `look` before to `u` and from `u` to
-// `look` after (`wells.street_turns_at`).
+// How far the street turns on either side of `u` along it: the larger of its turn from `look` before `u` to `u`, and from `u` to
+// `look` after.
 fn turns_at(line: &[Pt], arc: &[f64], u: f64, look: f64) -> f64 {
     let between = |p: f64, q: f64| {
         let t = (heading(line, arc, q) - heading(line, arc, p)).abs() % 360.0;
@@ -382,9 +375,9 @@ fn turns_at(line: &[Pt], arc: &[f64], u: f64, look: f64) -> f64 {
     between(u - look, u).max(between(u, u + look))
 }
 
-// Each shared well's seats, mark by mark: along each street, the row cut into equal stretches no longer than 1.6 reaches, a mark
-// at each one's middle; each mark tried as it stands, then a half and a quarter lot either way, either side of the tread - never
-// where the street turns past the bend rule's turn (`shared_row_wells`).
+// Each shared well's seats, mark by mark. Along each street the row of farms is cut into equal stretches no longer than 1.6 reaches,
+// with a mark at the middle of each. A mark is tried as it stands, then half and a quarter of a farm's frame either way, each time on
+// either side of the tread, but never where the street turns by the bend rule's limit or more.
 //
 // Research:
 //     shared wells spaced - research/questions/0033-row-villages-resson.drawing.html: one at the middle of each stretch of at most 1.6 reaches

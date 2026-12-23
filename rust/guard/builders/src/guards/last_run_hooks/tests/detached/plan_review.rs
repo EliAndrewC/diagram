@@ -1,5 +1,5 @@
-// The plan review's two asks outlive their call as a check does (497 T64): in b6 on 2026-12-20 (495 T59) four `timeout 170` calls of
-// `make decide` and `make plan-delta`, up to 172 s, were killed while the tree's `l7r-gate` built, nothing carrying the build on.
+// The plan review's two asks outlive their call as a check does: each builds the tree's `l7r-gate` before it answers, and a call cut in
+// that build would leave nothing carrying it on.
 
 use super::{built, cut, first, put, shell, start_of, World, SIGTERM};
 
@@ -45,8 +45,8 @@ fn a_cut_decide_goes_on_and_the_same_words_follow_it_then_read_its_answer() {
     );
 }
 
-// 500 T89: `make process-refs` builds its tree's tool first and was killed at 170 s (500 T58, T59). Catches one that dies with its call, and
-// one whose own write under docs/ leaves the next ask an older answer.
+// `make process-refs` builds its tree's tool first, which can outlast its call. Catches one that dies with its call, and one whose own
+// write under docs/ leaves the next ask an older answer.
 #[test]
 fn a_cut_process_refs_goes_on_and_is_asked_once_more_for_what_it_wrote() {
     let w = built("last-run-refs");

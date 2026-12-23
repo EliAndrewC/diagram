@@ -1,13 +1,9 @@
-// The operative documents must describe the coverage mechanism the tree ACTUALLY has - the port of
-// `tests/tooling/test_docs_match_the_mechanism.py` by feature 449 T133, `ask:449-phase3-remainder` Q3.
-//
+// The operative documents must describe the coverage mechanism the tree actually has.
 // PROCESS: COVERAGE_FLOOR_FULL
-// WHY THIS EXISTS, and it is not a style rule. Feature 174 spent SIX consecutive `spec-fidelity` rounds on one failure: an item settled
-// in the spec while a sentence asserting the old state stood in a document a session reads before acting. Two of them were ACTIVELY
-// WRONG - `CLAUDE.md` and the settlements index each told a reader the floor is `fail_under = 100` in `[tool.coverage.report]`, and a
-// session acting on that would put it where `pytest-cov` reads it: the global floor would then fire on every partial run and the
-// deliberate ordering - the floor runs LAST, so a run's own failures are reported before the coverage table - would be destroyed. Twelve
-// rounds of prose review did not end the class; the check does, because it asks the CONFIG rather than the prose.
+// A document that a session reads before acting must not name the wrong place for the floor. One that says the floor is `fail_under = 100`
+// in `[tool.coverage.report]` invites a session to put it there, where `pytest-cov` reads it: the floor would then fire on every partial
+// run, and before a run's own failures are reported, when it is meant to run last. Reading the prose for such a sentence was tried round
+// after round and kept missing one; the check asks the config instead.
 
 use std::path::{Path, PathBuf};
 
@@ -16,7 +12,7 @@ use l7r_records::features::splitlines;
 
 use super::{files_in, files_under, re, read, rel, root};
 
-// The files a session reads before it acts. A doc not listed here is free to be a historical record; these are the ones that instruct.
+// The files a session reads before it acts. A document not listed here is free to be a historical record; these are the ones that instruct.
 const OPERATIVE: [&str; 8] = [
     "CLAUDE.md",
     ".tooling/templates/plan-template.md",
@@ -28,8 +24,7 @@ const OPERATIVE: [&str; 8] = [
     "docs/guidance/maps/migration-plan.md",
 ];
 
-// A moved or renamed document must be re-pointed here, not silently skipped (feature 329: the usage document moved and the list went
-// on naming the old file, so its check quietly checked nothing).
+// A moved or renamed document must be re-pointed here: passed over in silence, it would leave its check checking nothing.
 fn missing(root: &Path) -> Vec<String> {
     OPERATIVE
         .iter()
@@ -38,9 +33,8 @@ fn missing(root: &Path) -> Vec<String> {
         .collect()
 }
 
-// Each OPERATIVE document that exists, followed by the `.md` parts a split left beside it under `<stem>/` (484 T35: a document over
-// the 20,000-byte bar keeps its path as a head naming its parts, so its text is read there, and a check reading the head alone would
-// pass a sentence moved into a part unseen).
+// Each `OPERATIVE` document that exists, followed by the `.md` parts a split left beside it under `<stem>/`. A document over the size bar
+// keeps its path as a head naming its parts, so a check that read the head alone would not see a sentence in a part.
 fn operative(root: &Path) -> Vec<PathBuf> {
     let mut out = Vec::new();
     for p in OPERATIVE
@@ -86,8 +80,8 @@ fn sets_fail_under(pyproject: &str) -> bool {
     false
 }
 
-// `lines[i-2..=i+2]` lowercased: the negation is regularly on the wrapped line before or after (measured: the coverage
-// rule's own text wrapped "deliberately omits" onto the next line).
+// The two lines before `at`, its own and the two after, lowercased: a sentence wraps, so the words that excuse a line are often on the one
+// before or after it.
 fn window(lines: &[&str], at: usize) -> String {
     lines[at.saturating_sub(2)..(at + 3).min(lines.len())]
         .join(" ")
@@ -125,14 +119,13 @@ fn prescribed(root: &Path) -> Vec<String> {
 }
 
 // PROCESS: COVERAGE_FLOOR_FULL.every_crate_owes
-// GM 2026-09-02: *"a new tool absolutely should silently owe one hundred percent coverage the day it lands ... for everything."* Four
-// modules carried such a claim in their own docstrings and the first sweep found only three - the fourth said "NOT UNDER THE COVERAGE
-// GATE" where the others said "not under the 100% rule". This asks for the CLAIM in any wording rather than for one phrase.
+// A new tool owes 100% coverage the day it lands, without anyone saying so, and no module exempts itself. A module can claim an exemption
+// in many wordings, so this asks for the claim and not for one phrase.
 fn exempt_claims(root: &Path) -> Vec<String> {
     let claim = re(
         r"(?i)not under the (100%|coverage)|NOT UNDER THE COVERAGE|outside the coverage gate|stays outside the coverage|exempt from the (100%|coverage)|owes no (coverage|tests)",
     );
-    // a docstring recording that it USED to claim exemption wraps, and the disclaimer is regularly on the line above the quoted claim
+    // a docstring that says it used to claim an exemption wraps, so the words that excuse it are often on the line above the claim
     let excused = re(r"used to|no longer|this paragraph|the opposite|was removed|abolished");
     let mut bad = Vec::new();
     for p in files_under(&root.join("l7r"), ".py") {
@@ -149,8 +142,8 @@ fn exempt_claims(root: &Path) -> Vec<String> {
     bad
 }
 
-// The deferral was real until feature 174 and is what the GM's request closed. A document still describing it as current sends a
-// session to `make done FULL=1` for a floor a plain `make done` now enforces - and implies a plain gate can go green below it.
+// A plain `make done` enforces the coverage floors. A document that says they are deferred sends a session to `make done FULL=1` for a
+// floor it already has, and implies that a plain gate can go green below it.
 fn deferred(root: &Path) -> Vec<String> {
     let says = re(r"(?i)floors? (are |is )?deferred|deferred to `make done FULL=1`");
     // a line that says it USED to be so, or marks it retired, is the record and is fine

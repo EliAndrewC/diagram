@@ -1,5 +1,5 @@
-// A feature's directory, its tasks' text and one task's line, as a brief, the queue and a handout's overlap read them (497 T92: out
-// of `builder_brief.rs`, so a handout does not build on the brief).
+// A feature's directory, its tasks' text and one task's line, as a brief, the queue and a handout's overlap read them. Apart from
+// the brief, so that a handout does not build on it.
 
 use std::path::{Path, PathBuf};
 
@@ -21,15 +21,14 @@ pub fn task_line(all: &str, task: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
-// The directory of the one feature `key` names in `clone`, in either layout (498 T04, `l7r_gate_task_base::feature_at`); none where
-// it stands nowhere or twice.
+// The directory of the one feature `key` names in `clone`, in either layout; none where it stands nowhere or twice.
 #[must_use]
 pub fn feature_dir(clone: &Path, key: &str) -> Option<PathBuf> {
     l7r_gate_task_base::feature_at(clone, key).ok()
 }
 
-// The feature directory's name and its tasks' text (`tasks.md` and `tasks-done.md`) - at `staged` as `staging` holds them (464
-// T144), else the clone's own files; a `why` `main` repair's, `main` and none.
+// The feature directory's name and its tasks' text (`tasks.md` and `tasks-done.md`): where `staged`, as `staging` holds them, else
+// from the clone's own files. A `main` repair belongs to no feature, so it reads `main` and no text.
 pub fn spec_of(
     clone: &Path,
     key: &str,

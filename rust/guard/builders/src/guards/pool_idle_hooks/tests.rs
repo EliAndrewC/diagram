@@ -1,7 +1,5 @@
-// `pool-idle-hooks` (feature 451 T313): the coordinator's Stop held by the lane, its owed dispatch, its stall and its hold, and
-// each case where it must not be - a subagent, no clone, a running wait, the escapes - passing; the pool rule's demand, retired by
-// 477 T633, is `retired`'s.
-// GUARD_EDIT_OK: feature 477 T633 - the tests' doc: the pool rule's cases gone with it
+// `pool-idle-hooks`: the coordinator's Stop held by the lane, its owed dispatch, its stall and its hold, and each case where it
+// must not be held - a subagent, no clone, a running wait, the escapes. That a free tree holds no Stop is the case of `retired`.
 
 use std::path::{Path, PathBuf};
 
@@ -16,7 +14,7 @@ fn put(path: &Path, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-// A clone whose pool has one tree held (451 T5) and one free, and whose feature 451 queues `queue`.
+// A clone whose pool has one tree held (by task T5 of feature 451) and one free, and whose feature 451 queues `queue`.
 fn world(tag: &str, queue: &str) -> (TempDir, PathBuf) {
     let dir = TempDir::new(&format!("guard-pool-idle-{tag}"));
     let clone = dir.join("c");
@@ -59,9 +57,9 @@ fn process(proc: &Path, pid: &str, argv: &str, cwd: &Path) {
     std::os::unix::fs::symlink(cwd, &link).unwrap();
 }
 
-// RED FIRST (461 T21, D9): the coordinator's stop while the lane holds an open batch and no `make lane-wait` of its clone runs is
-// held with the one command; the wait running (its `make`, or `l7r-gate lane wait` itself) in the clone quiets it, one elsewhere
-// or a process that is no wait does not.
+// The coordinator's stop while the lane holds an open batch and no `make lane-wait` of its clone runs is held with the one
+// command. The wait running in the clone (its `make`, or `l7r-gate lane wait` itself) quiets it; one elsewhere, or a process that
+// is no wait, does not.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn a_stop_over_an_open_batch_with_no_lane_wait_is_held_with_the_command() {
@@ -89,8 +87,7 @@ fn a_stop_over_an_open_batch_with_no_lane_wait_is_held_with_the_command() {
         judge_lane(&stop("done"), Some(&clone), &proc),
         Lane::Held { .. }
     ));
-    // the wait's make, or the wait itself, in the clone
-    // 470 T29: `-s` beside `-C` and its value, in either order (the coordinator's `make -C <clone> -s lane-wait`)
+    // The wait's make, or the wait itself, in the clone, with `-s` beside `-C` and its value in either order.
     for argv in [
         "make\0-C\0/c\0lane-wait\0",
         "make\0-C\0/c\0-s\0lane-wait\0",
@@ -131,7 +128,7 @@ fn a_subagent_no_clone_a_quiet_lane_and_the_lane_s_escape_pass() {
     assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
 }
 
-// GUARD_EDIT_OK: feature 477 T633 - a free tree and a READY pick beside an open batch: the lane's block alone, no pick named
+// A free tree and a READY entry beside an open batch: the lane's block alone, no task named.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
@@ -162,7 +159,7 @@ fn a_free_tree_beside_an_open_batch_holds_the_stop_for_the_lane_alone() {
     l7r_base::env::unset("POOL_IDLE_ROOT");
 }
 
-// 2026-11-28T19:00:00Z, the hold's time in these tests, in seconds since the epoch.
+// The time of the hold in these tests, 2026-11-28T19:00:00Z in seconds since the epoch.
 const HELD_AT: f64 = 1_795_892_400.0;
 
 // A real repository (no pool) whose lane is held since [`HELD_AT`], with `waiting` hand-ins queued under the hold.
@@ -194,10 +191,9 @@ fn hold_world(tag: &str, waiting: bool) -> (TempDir, PathBuf) {
     (dir, clone)
 }
 
-// GUARD_EDIT_OK: feature 477 T750 - the hold rule's cases rewritten: a standing hold read as a deliberate stop, reminded once
-// 461 T152's hold, as 477 T750 reads it: the coordinator's Stop reads a standing hold - its age, holder, reason and the hand-ins
-// waiting under it - and a subagent, no clone or no hold reads none; the reminder is due past `DELIBERATE_STOP_REMIND_S`, or with
-// hand-ins waiting past `LANE_HOLD_STALE_S` where no pause silences that rule.
+// The coordinator's Stop reads a standing hold - its age, holder, reason and the hand-ins that wait under it - while a subagent,
+// no clone or no hold reads none. The reminder is due past `DELIBERATE_STOP_REMIND_S`, or with hand-ins waiting past
+// `LANE_HOLD_STALE_S` where no pause silences that rule.
 // Asserts LANE_HOLD_RELEASED.stale_bound.
 // Asserts LANE_HOLD_RELEASED.reminded_once.
 #[test]
@@ -231,10 +227,9 @@ fn a_standing_hold_is_read_for_the_coordinator_alone_and_reminded_once_when_due(
     assert_eq!(read(&stop("done"), Some(&clone), HELD_AT + 7200.0), None);
 }
 
-// GUARD_EDIT_OK: feature 477 T750 - the hold through the guard's own run: the lane rule's hold silent, the reminder once
-// 477 T750 through the guard's own run: a hand-in waiting under a months-old hold, no make lane-wait running - the lane rule's
-// `Held` is not asked (the hold stops every runner), the Stop is held ONCE with the reminder and no escape asked, and passes after
-// printing the hold's one line; a new hold is reminded afresh; released, the lane rule holds the Stop again.
+// Through the guard's own run: a hand-in waits under a months-old hold with no `make lane-wait` running. The lane rule's `Held`
+// is not asked, since the hold stops every runner. The Stop is held ONCE with the reminder, no escape asked, and passes after
+// that, printing the hold's one line. A new hold is reminded of afresh; released, the lane rule holds the Stop again.
 // Asserts COORDINATOR_KEPT_AWAKE.deliberate_stop.
 // Asserts LANE_HOLD_RELEASED.reminded_once.
 // Asserts LANE_HOLD_RELEASED.stale_bound.
@@ -304,9 +299,9 @@ fn stop_in(message: &str, transcript: &Path) -> Value {
     s
 }
 
-// RED FIRST (464 T66; FR-012, "A review or fix-up check owed reaches the session at once"): while the lane's open batch awaits a
-// tier review or fix-up check this session has not dispatched, its Stop is held naming the dispatch - a lane-wait running or not -
-// and `LANE_WAIT_OK` passes it only with a reason naming a stop the GM asked for or the soft cap's set-down.
+// While the lane's open batch awaits a tier review or fix-up check that this session has not dispatched, its Stop is held, naming
+// the dispatch, whether or not a lane-wait runs. `LANE_WAIT_OK` passes it only with a reason that names a stop the GM asked for
+// or the soft cap's set-down.
 // Asserts COORDINATOR_KEPT_AWAKE.owed_dispatch_stop.
 #[test]
 fn a_stop_with_a_review_dispatch_owed_and_not_made_is_held_save_the_gm_s_stop_or_the_soft_cap() {
@@ -319,7 +314,7 @@ fn a_stop_with_a_review_dispatch_owed_and_not_made_is_held_save_the_gm_s_stop_or
     );
     let said = judge_lane(&stop_in("Waiting.", &transcript), Some(&clone), &proc);
     assert!(matches!(&said, Lane::Owed(line) if line.contains(bundle)));
-    // the whole hook blocks the stop on it (464 T155)
+    // The whole hook blocks the stop on it.
     l7r_base::env::set("POOL_IDLE_ROOT", &clone);
     l7r_base::env::set("POOL_IDLE_PROC", &proc);
     let mut event = Event {
@@ -394,10 +389,10 @@ fn a_recorded_reply_owes_no_dispatch_and_a_fix_up_check_owed_holds() {
     assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
 }
 
-// RED FIRST (464 T85): a dispatch this session's transcript does not hold - made before a resume, by another session, or by an agent
-// the session dispatched (464 T84's tier-cycle agent) - is read from the durable mark every session's event log carries: an Agent
-// call's launch line (`PostToolUse`) whose `bundle` names the owed bundle, at or after the owed line. A call refused before launch
-// (its `PreToolUse` alone), another bundle, or one made before the owed line does not count.
+// A dispatch that this session's transcript does not hold - made before a resume, by another session, or by an agent the session
+// dispatched - is read from the lasting mark that every session's event log carries: an Agent call's launch line (`PostToolUse`)
+// whose `bundle` names the owed bundle, at or after the owed line. A call refused before launch (its `PreToolUse` alone), another
+// bundle, or one made before the owed line does not count.
 // Asserts COORDINATOR_KEPT_AWAKE.owed_dispatch_stop.
 #[test]
 fn a_dispatch_in_the_event_log_and_not_this_transcript_passes_the_owed_rule() {
@@ -441,10 +436,9 @@ fn a_dispatch_in_the_event_log_and_not_this_transcript_passes_the_owed_rule() {
     );
 }
 
-// GUARD_EDIT_OK: feature 477 T744 - the stalled world's work is staging's lead over develop
-// A clone whose `origin/main` and `develop` last moved at `date` (their commits and reflog entries; `None` now), `develop` one
-// commit ahead of main, and whose `staging` is one commit ahead of `develop` made then (a promotion not taken, 477 T744), the lane's
-// log empty, and a `/proc` with no process.
+// A clone whose `origin/main` and `develop` last moved at `date` (their commits and reflog entries; `None` is now), `develop` one
+// commit ahead of main. Its `staging` is one commit ahead of `develop`, made then: a promotion not taken. The lane's log is
+// empty, and `/proc` has no process.
 fn stalled_world(tag: &str, date: Option<&str>) -> (TempDir, PathBuf, PathBuf) {
     let dir = TempDir::new(&format!("guard-pool-idle-stall-{tag}"));
     let clone = dir.join("c");
@@ -476,12 +470,12 @@ fn stalled_world(tag: &str, date: Option<&str>) -> (TempDir, PathBuf, PathBuf) {
     (dir, clone, proc)
 }
 
-// RED FIRST (464 T160, T158's part 3; against `develop` since 477 T744): the lane's work kept from `develop` past the heartbeat's
-// ceiling - here `staging` ahead of it - holds the coordinator's Stop, naming what the lane waits on, where no `make lane-wait` of
-// the clone runs - even with no batch open and no hand-in waiting, where the lane rule above is quiet (lane-43's 12 h);
-// `LANE_WAIT_OK` passes it only on the GM's stop or the soft cap's set-down, never on a claim that the runners will wake the
-// session. A wait running passes it (the wait wakes the session each ceiling the stall lasts); work within the ceiling, or nothing
-// ahead of `develop` though `origin/main` stands still behind it (477 T744), is quiet.
+// The lane's work kept from `develop` past the heartbeat's ceiling - here `staging` ahead of it - holds the coordinator's Stop
+// where no `make lane-wait` of the clone runs, naming what the lane waits on. It does so even with no batch open and no hand-in
+// waiting, where the lane rule is otherwise quiet. `LANE_WAIT_OK` passes it only on the GM's stop or the soft cap's set-down,
+// never on a claim that the runners will wake the session. A wait running passes it, since it wakes the session each ceiling the
+// stall lasts. Work within the ceiling is quiet, and so is nothing ahead of `develop`, though `origin/main` stands still behind
+// it.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn work_kept_from_develop_past_the_ceiling_holds_the_stop_until_a_lane_wait_runs() {
@@ -513,8 +507,7 @@ fn work_kept_from_develop_past_the_ceiling_holds_the_stop_until_a_lane_wait_runs
     // a lane-wait of the clone running passes it: the wait wakes the session each ceiling
     process(&proc, "12", "/x/l7r-gate\0lane\0wait\0", &clone);
     assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
-    // RED FIRST (464 T170, lane-45's f80): ... and so does a `LANE_WAIT_OK` of any reason while it runs - the stop is never told to
-    // start the wait that already runs
+    // And so does a `LANE_WAIT_OK` of any reason while it runs: the stop is never told to start the wait that already runs.
     assert_eq!(
         judge_lane(&stop(claim), Some(&clone), &proc),
         Lane::Escaped("the runners will wake me when the batch lands".to_owned())
@@ -522,7 +515,7 @@ fn work_kept_from_develop_past_the_ceiling_holds_the_stop_until_a_lane_wait_runs
     // work made within the ceiling: quiet
     let (_d2, fresh, proc2) = stalled_world("fresh", None);
     assert_eq!(judge_lane(&stop("done"), Some(&fresh), &proc2), Lane::Quiet);
-    // 477 T744: staging taken - origin/main long unmoved behind a develop ahead of it holds nothing
+    // `staging` taken: an `origin/main` long unmoved behind a `develop` ahead of it holds nothing.
     let (_d3, level, proc3) = stalled_world("level", Some("2026-11-30T12:26:00Z"));
     let out = std::process::Command::new("git")
         .arg("-C")
@@ -534,10 +527,10 @@ fn work_kept_from_develop_past_the_ceiling_holds_the_stop_until_a_lane_wait_runs
     assert_eq!(judge_lane(&stop("done"), Some(&level), &proc3), Lane::Quiet);
 }
 
-// RED FIRST (464 T168, finding f78): the Stop the stall holds SHOWS its line, so it records that ceiling's `owed` heartbeat line as
-// shown - keyed by the clock's start and the ceiling's count (477 T744; main's tip before), never taken by a reader - and the `make lane-wait` the block asks for finds
-// the ceiling said and stays quiet until the next one, where it returned at once and the next Stop was held again (two extra wakes a
-// stall). Recorded once a ceiling: a second held Stop writes no second line.
+// The Stop that a stall holds SHOWS its line, so it records that ceiling's `owed` heartbeat line as shown, keyed by the clock's
+// start and the ceiling's count, and no reader takes it. The `make lane-wait` that the block asks for then finds the ceiling said
+// and stays quiet until the next one; otherwise it would return at once and the next Stop would be held again. It is recorded
+// once a ceiling: a second held Stop writes no second line.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn a_held_stall_records_its_ceiling_as_shown_so_the_wait_it_asks_for_stays_quiet() {
@@ -566,7 +559,7 @@ fn a_held_stall_records_its_ceiling_as_shown_so_the_wait_it_asks_for_stays_quiet
     assert_eq!(log.iter().filter(|l| l["why"] == "heartbeat").count(), 1);
 }
 
-// The whole hook over a stall (r93: its log line was reached by no test): the Stop blocked, naming the work kept from develop.
+// The whole hook over a stall: the Stop is blocked, naming the work kept from `develop`.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn the_guard_blocks_a_stop_over_a_stall() {
@@ -585,9 +578,9 @@ fn the_guard_blocks_a_stop_over_a_stall() {
     assert!(held, "{out}");
 }
 
-// 463 T021 (FR-008): in the develop branch layout the coordinator's tree is `<checkout>/.worktrees/coordinator`, its `.git` a FILE;
-// the lane's records are the common directory's, which the layout resolver names - never `.git` joined onto the tree. A clone
-// under no repository reads the `.git` beside it, as today.
+// In the develop branch layout the coordinator's tree is `<checkout>/.worktrees/coordinator`, its `.git` a FILE. The lane's
+// records are in the common directory, which the layout resolver names - never `.git` joined onto the tree. A clone under no
+// repository reads the `.git` beside it.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn the_coordinator_s_tree_of_the_new_layout_reads_the_lane_of_the_common_directory() {
@@ -606,7 +599,6 @@ fn the_coordinator_s_tree_of_the_new_layout_reads_the_lane_of_the_common_directo
         judge_lane(&stop("done"), Some(&tree), &proc),
         Lane::Held { why, .. } if why == "batch 463-1 is open"
     ));
-    // GUARD_EDIT_OK: feature 477 T750 - the hold read as the deliberate stop reads it, the hold rule's verdict gone
     let held = |c: &Path| {
         let r = l7r_lane::lane_wake::Reading::new(super::common_of(c));
         super::deliberate::read(&stop("done"), Some(c), Some(&r), HELD_AT + 754.0)
@@ -617,8 +609,8 @@ fn the_coordinator_s_tree_of_the_new_layout_reads_the_lane_of_the_common_directo
     assert_eq!(held(nowhere), None);
 }
 
-// RED FIRST (468 T78): a session the lane's runner started (its environment marker set) is not the coordinator - the Stop that
-// would hold the coordinator over the owed dispatch passes it, as it passes a subagent.
+// A session that the lane's runner started (its environment marker set) is not the coordinator: the Stop that would hold the
+// coordinator over the owed dispatch passes it, as it passes a subagent.
 // Asserts COORDINATOR_KEPT_AWAKE.coordinator_alone.
 #[test]
 fn a_session_the_lane_s_runner_started_is_never_held() {
@@ -642,19 +634,25 @@ fn a_session_the_lane_s_runner_started_is_never_held() {
     l7r_base::env::set(l7r_lane::lane_wake::agent::ENV, "468-1");
     let out = stop(stop_in("Waiting.", &transcript));
     l7r_base::env::unset(l7r_lane::lane_wake::agent::ENV);
-    // 500 T29: nor is a child session (`claude -p --agent builder`), which carries no runner's marker
-    l7r_base::env::set(l7r_lane::lane_wake::agent::CHILD_ENV, "1");
+    // Nor is a child session (`claude -p --agent builder`), which carries no runner's marker.
+    let builder = l7r_lane::lane_wake::agent::testkit::hook(true);
     let child = stop(stop_in("Waiting.", &transcript));
-    l7r_base::env::unset(l7r_lane::lane_wake::agent::CHILD_ENV);
+    drop(builder);
+    // The main session, whose hooks carry `CLAUDE_CODE_CHILD_SESSION` as a child's do though its own process does not, is judged
+    // as the coordinator.
+    let main = l7r_lane::lane_wake::agent::testkit::hook(false);
+    let own = stop(stop_in("Waiting.", &transcript));
+    drop(main);
     l7r_base::env::unset("POOL_IDLE_PROC");
     l7r_base::env::unset("POOL_IDLE_ROOT");
     assert!(!out.contains("\"decision\":\"block\""), "{out}");
     assert!(!child.contains("\"decision\":\"block\""), "{child}");
+    assert!(own.contains("\"decision\":\"block\""), "{own}");
 }
 
-// 477 T269: the handover rule's restart half is retired (the GM chose autocompact, so the session never `/clear`s) - a coordinator's
-// Stop at 250k tokens, the old threshold's 200k long past, is held by no handover rule, paused or not, and is still noted for
-// `make coordinator-handover`; a `SessionStart` after `/clear` is handed no handover file.
+// A coordinator's Stop at 250k tokens is held by no handover rule, paused or not, and is still noted for
+// `make coordinator-handover`; a `SessionStart` after `/clear` is handed no handover file. The session compacts by itself, so it
+// never needs to `/clear` and restart.
 #[test]
 fn a_coordinator_stop_past_200k_is_held_by_no_handover_rule_and_still_noted() {
     l7r_base::log::quiet();
@@ -676,7 +674,7 @@ fn a_coordinator_stop_past_200k_is_held_by_no_handover_rule_and_still_noted() {
     let seen = l7r_lane::handover::seen(&common);
     l7r_lane::pool_hold::pause(&common, "the GM stopped the run", "t").unwrap();
     let paused = ask("Stop", stop);
-    // a handover written just now, as the old /clear hand-off took it
+    // A handover written just now, which a `/clear` could be handed.
     let file = dir.join("20261204T100000Z.md");
     put(&file, "# handover");
     let line = json!({"session": "s1", "tokens": 250_000, "file": file});
@@ -693,8 +691,8 @@ fn a_coordinator_stop_past_200k_is_held_by_no_handover_rule_and_still_noted() {
     assert_eq!(started, "");
 }
 
-// 470 T88: the handover rule's session tree is the work tree its `cwd` stands in - from a subdirectory too - and none for an
-// empty `cwd` or one with no `.git` above it.
+// The session's own tree is the work tree its `cwd` stands in, from a subdirectory too, and none for an empty `cwd` or one with
+// no `.git` above it.
 #[test]
 fn the_sessions_own_tree_is_the_work_tree_its_cwd_stands_in() {
     let dir = TempDir::new("guard-pool-idle-own-tree");
@@ -707,13 +705,12 @@ fn the_sessions_own_tree_is_the_work_tree_its_cwd_stands_in() {
     assert_eq!(super::own_tree("/proc/self"), None);
 }
 
-// GUARD_EDIT_OK: feature 477 T385 - the Stop over open owed items with no wake source, its own module (the file-scale bar)
 mod unwoken;
-// GUARD_EDIT_OK: feature 477 T494 - a running watchdog passes the lane rule's Held and runner-less Stalled holds, its own module
+
 mod watched;
-// GUARD_EDIT_OK: feature 485 T143 - the pool's pause and the Stop, its own module (the file-scale bar)
+
 mod pause;
-// GUARD_EDIT_OK: feature 477 T633 - the pool rule's Stop demand retired, its red-first test
+
 mod retired;
-// GUARD_EDIT_OK: feature 477 T750 - a recorded hold read as a deliberate stop, its guard tests
+
 mod deliberate;

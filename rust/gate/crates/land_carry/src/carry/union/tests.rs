@@ -4,8 +4,8 @@ use super::{pointed, tasks_union};
 
 const BASE: &str = "# Tasks\n\n- [ ] T01 one\n- [ ] T02 two\n- [ ] T03 three\n";
 
-// 486 T05, RED FIRST: two hand-ins of a feature whose tasks.md holds no pointer yet each tick their own box and each lay the
-// pointer: the union takes both ticks, the pointer once, T03 open. Old code: stopped on the pointer, a line that is no list line.
+// Two hand-ins of a feature whose tasks.md holds no pointer yet each tick their own box and each lay the pointer. The union takes
+// both ticks and the pointer once, with T03 open. This test catches a stop on the pointer, which is a line that is no list line.
 #[test]
 fn two_first_ticks_each_laying_the_pointer_merge_into_one() {
     let dir = l7r_base::tempdir::TempDir::new("carry-union-pointer");
@@ -41,7 +41,7 @@ fn no_side_with_the_pointer_lays_none() {
     assert_eq!(merged, ours);
 }
 
-// A late note's split (477 T37) beside the other side's tick, the base holding no pointer: T01a kept open, both ticks taken.
+// One side splits a late note off into T01a and the other ticks a box, the base holding no pointer: T01a stays open, both ticks taken.
 #[test]
 fn a_late_note_s_split_beside_the_other_side_s_tick_merges() {
     let dir = l7r_base::tempdir::TempDir::new("carry-union-late");

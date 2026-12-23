@@ -1,19 +1,16 @@
-// `l7r-gate reviews agent-sync [--check]` (feature 449 T136, the round arbiter's `ask:449-phase3-remainder`): `scripts/reviews/agent_sync.py`'s
-// port behind `make agent-sync`, and the one writer of the generated part of the three modal checks' agent files.
+// `l7r-gate reviews agent-sync [--check]`, behind `make agent-sync`: the one writer of the generated part of the three modal checks'
+// agent files.
 //
 // PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file
 //
-// WHY the text lives there (feature 383 amendment 6, FR-032, plan D35): an agent file is the agent's system prompt, the first thing in
-// every dispatch, so it is read from the prompt cache by every dispatch of its type after the first; a bundle is read after the
-// prompt, which differs per unit, so every copy of a text in a bundle is written to the cache fresh. The three modal checks' bundles
-// each carried the modal guidelines, 15-17k characters, 339 times between 2026-10-10 and 10-17 (research R13). The GM, 2026-10-17:
-// *"any context that subagents share in common is put either into their system prompt, ideally, or ... at the very beginning of the
-// prompt"*.
+// The modal guidelines stand in the agent files and not in the bundles because an agent file is the agent's system prompt, the first
+// thing in every dispatch: each dispatch of a type after the first reads it from the prompt cache. A bundle comes after the prompt,
+// which differs from unit to unit, so any text in it is written to the cache anew each time.
 //
-// A section is the source's text between `<!-- generated: <source> -->` and `<!-- /generated: <source> -->`; everything else in the
-// agent file is the agent's own and is left as it is. Edit the source (`docs/guidance/maps/modals.md` and its parts), never the copy. Files are read as Python's
-// text mode read them (`\r\n` and `\r` as `\n`); an unreadable, missing or undecodable file, or an unwritable agent file, is the
-// Python's raise: exit 1, a `Traceback` line, and the agent files written before it left written.
+// A section is the source's text between `<!-- generated: <source> -->` and `<!-- /generated: <source> -->`. Everything else in the
+// agent file is the agent's own and is left as it is. Edit the source (`docs/guidance/maps/modals.md` and its parts), never the copy.
+// Line ends `\r\n` and `\r` are read as `\n`. Where a file cannot be read, is not UTF-8 or cannot be written, the command prints a
+// `Traceback` line and exits 1, and the agent files written before it stay written.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -28,8 +25,8 @@ use crate::record::bundle::rstrip;
 use crate::record::repo::universal;
 use crate::Reply;
 
-// Each check carries the rules it judges by, and no other (500 T66: the two guides whole, about 22 kB in each of the three files, held
-// them past the md-size bar). A particular modal's rules come in its bundle (`bundle`'s `modal.rs`).
+// Each check carries the rules it judges by and no others: with every guide whole, the agent files would be over the size limit for a
+// Markdown file. A particular modal's own rules come in its bundle (`rust/gate/crates/bundle/src/record/bundle/modal.rs`).
 const COMMON: &str = "docs/guidance/maps/modals.md";
 const ABOUT: &str = "docs/guidance/maps/modals/about.md";
 const REFERENCES: &str = "docs/guidance/maps/modals/references.md";
@@ -48,7 +45,7 @@ pub const SYNC: SyncTable<'static> = &[
 // The heading the generated part opens under.
 pub const HEAD: &str = "## The guidelines (generated - `make agent-sync` writes them from their sources; edit the source, not this copy)";
 
-// A generated section left inside the agent's own part (`re.S`, the shortest section first).
+// A generated section left inside the agent's own part. The match is the shortest, so two sections are never taken as one.
 static SECTION: LazyLock<Regex> = LazyLock::new(|| {
     l7r_base::regex::build(r"(?s)\n<!-- generated: [^>]*-->.*?<!-- /generated: [^>]*-->\n?")
         .unwrap_or_else(|e| unreachable!("{e}"))
@@ -73,7 +70,7 @@ pub fn render(agent_text: &str, sources: &[(&str, String)]) -> String {
     format!("{}\n\n{HEAD}\n\n{}", rstrip(&own), sections.join("\n"))
 }
 
-// `path.read_text(encoding="utf-8")`: strict UTF-8, newlines as text mode reads them.
+// The file's text, strict UTF-8, its line ends read as `\n`.
 fn read(path: &Path) -> Result<String, String> {
     std::fs::read_to_string(path)
         .map(|t| universal(&t))
@@ -114,7 +111,7 @@ pub fn stale<'a>(
 //
 // # Errors
 //
-// A file unreadable or an agent file unwritable: the ones before it stay written, as the Python left them.
+// A file unreadable or an agent file unwritable; the ones written before it stay written.
 pub fn write<'a>(root: &Path, sync: SyncTable<'a>) -> Result<Vec<&'a str>, String> {
     let changed = stale(root, sync)?;
     for (agent, sources) in &changed {
@@ -125,7 +122,7 @@ pub fn write<'a>(root: &Path, sync: SyncTable<'a>) -> Result<Vec<&'a str>, Strin
     Ok(changed.into_iter().map(|(agent, _)| agent).collect())
 }
 
-// `agent_sync.py [--check]` over the clone at `root`: write the stale agent files and say which, or with `--check` name each and exit 1.
+// The command line over the clone at `root`: writes the stale agent files and says which, or with `--check` names each and exits 1.
 #[must_use]
 pub fn cli(args: &[String], root: &Path, sync: SyncTable<'_>) -> Reply {
     let p = match parse(args, &[Spec::flag("--check")]) {

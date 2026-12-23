@@ -1,0 +1,62 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/record-format.md",
+      "citation": "<!-- PROCESS: RECORD_PAGE_WRITTEN_FOR_READER.format_checked -->"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine.md",
+      "citation": "<!-- PROCESS: RECORD_PAGE_WRITTEN_FOR_READER.history_not_told -->"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine.md",
+      "citation": "<!-- PROCESS: RECORD_PAGE_WRITTEN_FOR_READER.session_note_hidden -->"
+    },
+    {
+      "file": "docs/guidance/research/research-record-rules/part-1.md",
+      "citation": "<!-- PROCESS: RECORD_PAGE_WRITTEN_FOR_READER.heading_is_question -->"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/record-format.md",
+    "docs/guidance/research/research-doctrine.md",
+    "docs/guidance/research/research-record-rules/part-1.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/criteria.md",
+      "name": ".claude/agents/record-format.md"
+    },
+    {
+      "file": "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/history.md",
+      "name": "specs/503-top-level-tidy/rulings-2026-09-07.md"
+    },
+    {
+      "file": "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/history.md",
+      "name": "503 T43"
+    },
+    {
+      "file": "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/measurements/results/2026-12-23T17-31-51Z/commands.txt",
+      "name": "docs/records"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/record-format.md",
+      "rule": "RECORD_PAGE_WRITTEN_FOR_READER.format_checked"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine.md",
+      "rule": "RECORD_PAGE_WRITTEN_FOR_READER.history_not_told"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine.md",
+      "rule": "RECORD_PAGE_WRITTEN_FOR_READER.session_note_hidden"
+    },
+    {
+      "file": "docs/guidance/research/research-record-rules/part-1.md",
+      "rule": "RECORD_PAGE_WRITTEN_FOR_READER.heading_is_question"
+    }
+  ]
+}

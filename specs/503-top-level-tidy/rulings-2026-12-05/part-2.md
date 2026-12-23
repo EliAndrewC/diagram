@@ -1,6 +1,7 @@
 # The GM's words behind the reviewer's notes, 2026-12-05, part 2 of 2
 
-His words of that day that no `request.md` holds, each under its item's id; the note of that id points here (503 T25).
+His words of that day that no `request.md` holds, each under its item's id; the note of that id points here (503 T25). An entry
+with no id was copied whole from the part of `docs/gm-rulings/` it names (503 T43).
 
 ## RN-086: His fifty-fourth message (2026-12-05, early morning): WHY LANDINGS TO MAIN BACK UP - and whether fix-in-place is too rigid
 
@@ -25,3 +26,27 @@ Item RN-088, `docs/process/reviewer-notes/part-13.md`; copied from `docs/gm-ruli
 <!-- SOURCE: GM NOTES -->
 > Okay. Well, for what it's worth, none of the other containers are active. So, we could probably just begin raising back up now instead of waiting. And I agree that the process reviewer should take a look at these times and thresholds, so we can pass that along. I mean, to be honest, it's probably already in the, like, 60-something notes that we've already left for it, but we might as well pass this along here, because even just having duplicates can be useful data to let it know what we were thinking about when designing it.
 <!-- END SOURCE -->
+
+## How a shakedown run is measured (2026-12-05)
+
+Copied from `docs/gm-rulings/part-12.md`.
+
+The GM, 2026-12-05 (moved here by 484 T06 from `docs/process/process-decisions/part-9.md`, "How a shakedown run is measured", which applies it): *"every time in the past that we have attempted to Run through a dozen tasks or so at a time, it has resulted in us finding just really ... basic issues where things were not able to land, or they had to be rescued and fixed by hand, or they got stuck"*
+
+## One repair builder for promotion's ejected commits (2026-12-05)
+
+Copied from `docs/gm-rulings/part-12.md`.
+
+The GM, 2026-12-05 (moved here by 484 T06 from `docs/process/process-decisions/part-9.md`, "One repair builder for promotion's ejected commits", which applies it): *"I actually would like you to make this change now before we move forward"*
+
+## The two stages are PROMOTION and VALIDATION; 'land' stays generic (2026-12-05)
+
+Copied from `docs/gm-rulings/part-12.md`.
+
+The GM, 2026-12-05 (moved here by 484 T06 from `docs/process/process-decisions/part-9.md`, "The two stages are PROMOTION and VALIDATION; "land" stays generic", which applies it): *"we say that things land on any branch. So something can land from a builder onto staging, it can land on develop from staging, and it can land on main from develop, and that's all fine. However, something is promoted from staging to develop, and it is validated from develop to main. I think that promotion and validation more closely match what we are talking about in terms of what those steps are doing, and then that allows us to use words like landing or land more generically."*
+
+## The tooling run before the process reviewer and the Rust port, under stop rules (2026-12-05)
+
+Copied from `docs/gm-rulings/part-12.md`.
+
+The GM, 2026-12-05 (moved here by 484 T06 from `docs/process/process-decisions/part-9.md`, "The tooling run before the process reviewer and the Rust port, under stop rules", which applies it): *"we can delete the old clone and old trees as soon as the new layout is confirmed to work and we know they have no unsaved work we want to keep. We don't need to wait a day."*

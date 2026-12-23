@@ -1,17 +1,15 @@
-// THE WORK A BRIEF WILL TAKE (477 T602): of the scheduling policy's ranking, the work `make builder-brief` briefs without a
-// refusal of its own - the one reading `make builder-next`'s offer, the brief's departure test and the watchdog's free pick share.
-// WHY: at 2026-12-16 ~04:14Z `make builder-next` and the watchdog offered 477 T587 (place 134 of the run list) while `make
-// builder-brief` refused it for 477 T600 (place 2): the offer passed T600 over as the lane's runner's (477 T419) and named T599,
-// which the brief refuses as already built (477 T159), while the departure test ranked the ranking whole. Two things pass a piece
-// over here, each said as a line:
+// THE WORK A BRIEF WILL TAKE: of the scheduling policy's ranking, the work `make builder-brief` briefs without a refusal of its
+// own - the one reading `make builder-next`'s offer, the brief's departure test and the watchdog's free pick share. Read apart, the
+// offer can name a piece that the brief then refuses for a piece the offer passed over. Two things pass a piece over here, each
+// said as a line:
 //
 // - the run list's picks the lane's runner takes (`policy::run::runners_said`), at the session's own brief alone - the runner's own
 //   brief (`L7R_LANE_AGENT`) ranks them as its walk does;
 // - a pick whose task line names its standing evidence of being built (`super::built::found`), which the brief refuses for want of
 //   `BUILT_OK` - a lane repair is briefed for its entry and never asked, as the brief never asks it.
 //
-// A pick whose tree the handout refuses (the count, the clone's own commits) is the walk's own (`builder_queue.rs`'s
-// `walked`), named with its `SCHED_OK`, which the brief takes.
+// A pick whose tree the handout refuses (the count, the clone's own commits) is the walk's own (`builder_queue.rs`'s `walked`),
+// named with its `SCHED_OK`, which the brief takes.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -28,8 +26,8 @@ pub(crate) fn offered<'a>(
     staged: bool,
     runner: bool,
 ) -> (Vec<&'a Ranked>, Vec<String>) {
-    // 497 T04: the built check first, over the ranking whole - asked after the runner's partition, a built run-list pick was said
-    // `the lane's runner takes it`, which the runner's walk passes over in silence (495 T29 on 2026-12-19)
+    // The built check comes first, over the whole ranking. If the runner's picks were set aside before it, a built run-list pick
+    // would be reported as the lane runner's to take, though the runner's walk passes it over in silence.
     let mut specs = BTreeMap::new();
     let mut said = Vec::new();
     let mut out = Vec::new();

@@ -1,7 +1,6 @@
-// 500 T06: A CLOSE-OUT'S POOL TREE IS HELD FROM ITS TAKE TO ITS RECORD. At 04:11Z on 2026-12-21 the pool handed out light2 for 500 T04
-// while 495 T97's close-out ran there - its procedure-take recorded nothing, so the tree read free - and pinned the close-out's work
-// under refs/l7r/keep/499-T63-parked. Catches a close-out's tree handed out, parked by a release or a landing of the task holding it,
-// dropped by the shed, held twice, or held where nothing is handed out.
+// A close-out's pool tree is held from its take to its record, since the tree may otherwise read as free while the close-out works
+// there. Catches a close-out's tree handed out, parked by a release or a landing of the task holding it, dropped by the shed, held
+// twice, or held where nothing is handed out.
 
 use std::path::Path;
 
@@ -172,7 +171,7 @@ fn the_shed_keeps_a_close_out_s_tree_past_the_count() {
     assert_eq!(pool_of(&root).len(), 2);
 }
 
-// 500 T62: a tree held for the conversion's own close-out task takes no second hold, which the hand-in's release would leave standing.
+// A tree held for the conversion's own close-out task takes no second hold, which the hand-in's release would leave standing.
 // Asserts BUILDER_TREES_FROM_POOL.made_by_pool.
 #[test]
 fn a_tree_held_for_the_close_out_task_itself_takes_no_second_hold() {

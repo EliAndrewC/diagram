@@ -1,14 +1,12 @@
-// `measurement_recorded` (483 T48; `docs/process/process-format.md`): a new-layout ident's value says whether a measurement stands
-// behind it, and agrees with what its code and its history cite. Its `measurement` is null while the comment above its `at`
-// item, or a `history.md` bullet naming it in backticks, says it was measured: refused, the measurement to be recorded as a
-// line of `measurements.jsonl` and named. A measurement that is not null names a line of `measurements.jsonl` holding a date
-// and a command: refused otherwise.
+// `measurement_recorded` (`docs/process/process-format.md`): a new-layout ident's value says whether a measurement stands behind it,
+// and agrees with what its code and its history say. Refused:
+// - a `measurement` of null while the comment above the value's `at` item, or a `history.md` bullet naming the value in backticks,
+//   says it was measured: the measurement is to be recorded as a line of `measurements.jsonl` and named;
+// - a `measurement` that names no line of `measurements.jsonl` holding a date and a command.
 //
-// WHY: in the pilot's third quiz (2026-12-12) `TEXTS_CAP`'s `"measurement": null`, beside the code's sizing comment ("60 texts,
-// 728 KB ... measured 2026-11-27"), made the reader without history.md answer "neither researched nor measured", confidently
-// wrong. Where the code or history cannot be read (no file, no item, an `at` with no item) the value is judged on what can be.
-// Its limit: "measured" is read as a word, so a measurement cited in other words (a `du` named with no "measured") passes; the
-// `process-format` agent reports what the check missed.
+// Without it, a reader of `ident.json` alone takes the null to mean that a value was never measured, when it was. Where the code or
+// the history cannot be read (no file, no item, an `at` with no item), the value is judged on what can be. The check reads only the
+// word "measured", so a measurement told in other words passes; the `process-format` agent reports what it missed.
 
 use std::path::Path;
 use std::sync::LazyLock;

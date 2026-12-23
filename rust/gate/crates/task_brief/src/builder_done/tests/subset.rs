@@ -1,13 +1,11 @@
-// ONE HAND-IN A TASK FROM ONE REPAIR BUILDER (468 T202, T200's rest): a tree briefed for a repair of several tasks hands in a
-// subset of them, the tree kept held for the rest, each done line answering its own tasks of the entry; a task handed in already
-// is refused, and the last of them releases the tree.
+// One hand-in a task from one repair builder: a tree briefed for a repair of several tasks hands in a subset of them, the tree kept
+// held for the rest, each done line answering its own tasks of the entry; a task handed in already is refused, and the last of them
+// releases the tree.
 
 use serde_json::json;
 
 use super::{world, OLD, SHA, T01};
 
-// RED FIRST: on the old code the first hand-in, `T=T01` of a tree held by `T01,T02`, was refused ("is held by 9001 T01,T02"), so
-// one builder briefed for both handed both in as one commit.
 #[test]
 fn a_repair_s_builder_hands_in_each_task_and_keeps_its_tree_for_the_rest() {
     let w = world("done-repair-subset", "T01,T02");
@@ -69,7 +67,7 @@ fn a_task_handed_in_is_not_taken_again_and_the_last_releases_the_tree() {
     assert!(l7r_queue::builder_queue::repairs::open(&w.common).is_empty());
 }
 
-// A tree briefed for no repair still hands in its whole hold: a subset is refused as before.
+// A tree briefed for no repair hands in its whole hold: a subset is refused.
 #[test]
 fn a_subset_of_a_hold_briefed_for_no_repair_is_refused() {
     let w = world("done-subset-plain", "T01,T02");

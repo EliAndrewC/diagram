@@ -1,5 +1,5 @@
-// The implementation check on a scratch repository: its fixture's claims cite question 0001's findings page through a Rust unit and a
-// procedure section (feature 449 T132; every form the Python had, each raise it raised).
+// The implementation check on a scratch repository, where claims of a Rust unit and of a procedure section cite question 0001's findings
+// page.
 
 use std::path::Path;
 
@@ -18,7 +18,7 @@ fn ask(root: &Path, args: &[&str]) -> crate::Reply {
     )
 }
 
-// A feature `NNN-x` tagged `research record`, its commit changing question 0001's findings page under `subject`.
+// A feature `NNN-x` tagged `research record`, with a commit under `subject` that changes question 0001's findings page.
 fn feature(root: &Path, n: &str, subject: &str) -> std::path::PathBuf {
     put(root, &format!("specs/{n}-x/spec.md"), SPEC);
     commit(root, "the spec");
@@ -31,7 +31,6 @@ fn feature(root: &Path, n: &str, subject: &str) -> std::path::PathBuf {
 
 #[test]
 fn a_research_feature_owes_each_question_its_claims_or_its_line() {
-    // no Python unit, so no Python half to start (feature 449 T167)
     let root = fixture("impl-check");
     let d = feature(&root, "500", "Feature 500: the gap");
     // every claim citing 0001 is new to the index, so owed its check
@@ -54,8 +53,7 @@ fn a_research_feature_owes_each_question_its_claims_or_its_line() {
     assert_eq!(ask(&root, &["--missing-json"]).stdout, "[]\n");
 }
 
-// The parts of the research feature's test after its first, each on a tree of its own (feature 449 T167: each reads only the index it
-// writes, and the one test took over FR-008's tenth of a second).
+// The cases below each have a tree of their own, so that each reads only the index it writes and stays quick.
 
 #[test]
 fn a_research_feature_whose_claims_are_recorded_owes_nothing() {
@@ -77,12 +75,12 @@ fn an_index_row_with_no_verdict_or_of_the_wrong_kind_and_a_broken_index() {
     // an index row with no verdict is shown as none
     put(&root, "docs/generated/claims-index.json", "{\"x\": {}}\n");
     assert_eq!(ask(&root, &["500"]).code, 1);
-    // an index row that is no object raises, as `v.get` did
+    // an index row that is no object is an error
     put(&root, "docs/generated/claims-index.json", "{\"a\": 3}\n");
     let bad = ask(&root, &["500"]);
     assert_eq!((bad.code, bad.stdout.as_str()), (1, ""));
     assert!(bad.stderr.contains("AttributeError: 'int' object"));
-    // a broken index raises too, and so does the closing check's question
+    // so is a broken index, for the closing check's question too
     put(&root, "docs/generated/claims-index.json", "{");
     assert!(ask(&root, &["500"]).stderr.contains("JSONDecodeError"));
     assert!(missing_each(&[&d]).is_err());
@@ -95,7 +93,7 @@ fn an_index_row_with_no_verdict_or_of_the_wrong_kind_and_a_broken_index() {
 #[test]
 fn a_question_no_code_decides_is_closed_by_its_searched_line() {
     let root = fixture("impl-check-none");
-    // a subject in the `NNN:` form with leading zeros, the claims citing 0001 moved to another page so none cites it
+    // a subject in the `NNN:` form with a leading zero; the claims that cited 0001 are moved to another page, so none cites it
     let d = feature(&root, "501", "0501: the gap");
     for rel in ["rust/phases/src/lib.rs", "docs/guidance/maps/buildings.md"] {
         let text = std::fs::read_to_string(root.join(rel)).unwrap();
@@ -131,11 +129,11 @@ fn a_question_no_code_decides_is_closed_by_its_searched_line() {
 #[test]
 fn what_owes_nothing_and_what_cannot_be_read() {
     let root = fixture("impl-check-forms");
-    // with no argument, the Python's usage line
+    // with no argument, the usage line
     let usage = ask(&root, &[]);
     assert_eq!((usage.code, usage.stdout.as_str()), (2, ""));
     assert!(usage.stderr.starts_with("impl_check.py <feature dir>"));
-    // a number no directory has is the word as a path: untagged
+    // a number that no directory has is read as a path, and nothing there is tagged
     assert_eq!(
         ask(&root, &["777"]).stdout,
         "impl-check: 777 is not tagged `research record` - nothing is owed\n"
@@ -145,7 +143,7 @@ fn what_owes_nothing_and_what_cannot_be_read() {
         ask(&root, &[""]).stdout,
         "impl-check:  is not tagged `research record` - nothing is owed\n"
     );
-    // a word that is no number and no directory raises
+    // a word that is neither a number nor a directory is an error
     let bad = ask(&root, &["nope"]);
     assert_eq!((bad.code, bad.stdout.as_str()), (1, ""));
     assert!(bad.stderr.contains("invalid literal for int()"));
@@ -159,7 +157,7 @@ fn what_owes_nothing_and_what_cannot_be_read() {
         ask(&root, &["502"]).stdout,
         "impl-check: 502-x's commits changed no question's findings - nothing is owed\n"
     );
-    // a tagged directory whose name is no number raises
+    // a tagged directory whose name is no number is an error
     put(&root, "specs/abc-x/spec.md", SPEC);
     assert!(ask(&root, &[&root.join("specs/abc-x").to_string_lossy()])
         .stderr

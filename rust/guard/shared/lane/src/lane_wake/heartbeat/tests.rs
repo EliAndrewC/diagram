@@ -1,6 +1,5 @@
-// The coordinator's heartbeat (464 T160; against `develop` since 477 T744): the lane's work kept from `develop` past the ceiling
-// stands as a stall naming what it waits on, said once a ceiling; work that has not waited it, no `develop`, or a lane with no work,
-// is quiet.
+// The coordinator's heartbeat: the lane's work kept from `develop` past the ceiling stands as a stall naming what it waits on, said
+// once a ceiling; work that has not waited it, no `develop`, or a lane with no work, is quiet.
 
 use std::path::Path;
 use std::process::Command;
@@ -108,11 +107,11 @@ fn staging_untaken_past_the_ceiling_stands_naming_what_it_waits_on() {
         (Some(WHY), Some(2))
     );
     let owed = json!({"event": "owed", "why": WHY, "develop": develop, "period": 2, "since": f["since"], "line": line});
-    // 468 T145: a line of another clock start, or one written before the start was keyed, is not this ceiling's
+    // a line with no clock start is not this ceiling's
     let other = json!({"event": "owed", "why": WHY, "develop": develop, "period": 2, "line": line});
     assert!(!s.quiet.said(&[other]));
     assert!(s.quiet.said(&[owed.clone()]));
-    // 477 T744: develop's tip is no part of the key - a filing moves it under one stall
+    // develop's tip is no part of the key - a filing moves it under one stall
     let filed = json!({"event": "owed", "why": WHY, "develop": "f1", "period": 2, "since": f["since"], "line": line});
     assert!(s.quiet.said(&[filed]));
     let next = Quiet {
@@ -202,8 +201,8 @@ fn the_ceiling_is_its_knob_where_that_is_a_positive_number() {
     assert!((super::bound() - super::HEARTBEAT_S).abs() < f64::EPSILON);
 }
 
-// 486 T23: a supervisor holding its lock (`l7r-lane/supervise-lane.lock`) with the runner's lock free is a restart within its
-// grace, said as one - never "the runner is not running".
+// A supervisor holding its lock (`l7r-lane/supervise-lane.lock`) with the runner's lock free is a restart within its grace, said as
+// one - never "the runner is not running".
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn a_runner_its_supervisor_restarts_is_said_restarting() {
@@ -224,8 +223,8 @@ fn a_runner_its_supervisor_restarts_is_said_restarting() {
     );
 }
 
-// 464 T168: the Stop rule's block records the line it showed as this ceiling's `owed` line marked shown, stamped by `now`; once
-// written, the ceiling is said and a second call writes nothing.
+// The Stop rule's block records the line it showed as this ceiling's `owed` line marked shown, stamped by `now`; once written, the
+// ceiling is said and a second call writes nothing.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn a_shown_stall_is_recorded_once_a_ceiling() {
@@ -273,9 +272,9 @@ fn utc(s: f64) -> String {
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
-// RED FIRST (468 T145): develop idle overnight because nothing was handed in, then a hand-in minutes ago - the stall counts from the
-// oldest waiting work's arrival, not develop's last move, so it is quiet until that work has waited the ceiling; then it stands,
-// its minutes and its ceiling counted from the arrival, and its key carries that arrival.
+// `develop` idle overnight because nothing was handed in, then a hand-in minutes ago: the stall counts from the oldest waiting
+// work's arrival, not develop's last move, so it is quiet until that work has waited the ceiling; then it stands, its minutes and
+// its ceiling counted from the arrival, and its key carries that arrival.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn a_hand_in_that_arrived_minutes_ago_does_not_stand_as_develop_s_long_idle() {
@@ -284,7 +283,7 @@ fn a_hand_in_that_arrived_minutes_ago_does_not_stand_as_develop_s_long_idle() {
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "T143"]);
     let tip = git(t.path(), &["rev-parse", "HEAD"]);
     git(t.path(), &["update-ref", "refs/l7r/done/468-T143", &tip]);
-    // develop moved at `at`; T143 handed in 737 minutes later, five minutes before `now`
+    // develop moved at `at`; the hand-in came 737 minutes later, five minutes before `now`
     let arrived = at + 737.0 * 60.0;
     let done = json!({"event": "done", "handed_in": true, "detail": "468 T143", "commit": tip, "utc": utc(arrived)});
     std::fs::write(
@@ -305,8 +304,8 @@ fn a_hand_in_that_arrived_minutes_ago_does_not_stand_as_develop_s_long_idle() {
     assert_eq!(s.fields()["since"].as_f64(), Some(arrived));
 }
 
-// 468 T145: a batch forming - open and carrying, opened within the ceiling - wakes no one, though the work it gathers is older; a
-// batch carrying past the ceiling is stuck, and stands.
+// A batch forming - open and carrying, opened within the ceiling - wakes no one, though the work it gathers is older; a batch
+// carrying past the ceiling is stuck, and stands.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn a_batch_forming_wakes_no_one() {
@@ -321,10 +320,9 @@ fn a_batch_forming_wakes_no_one() {
     assert_eq!(s.waits_on[0], "batch lane-150 carrying");
 }
 
-// RED FIRST (477 T249): the Stop's ancestry questions - which waiting hand-ins `origin/main` and `develop` (477 T744) already hold -
-// cost the same git spawns for 20 hand-ins as for 3, where they cost one `merge-base --is-ancestor` each, twice a Stop (576 spawns,
-// 20.9 s of a 44 s pool-idle Stop on 2026-12-09); every hand-in but the tip is on both, and the tip alone is named waiting by both
-// readers.
+// The Stop's ancestry questions - which waiting hand-ins `origin/main` and `develop` already hold - cost the same git spawns for 20
+// hand-ins as for 3: one spawn a hand-in would make a Stop take seconds once hundreds wait. Every hand-in but the tip is on both,
+// and the tip alone is named waiting by both readers.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn the_ancestry_of_many_waiting_hand_ins_costs_what_a_few_cost() {
@@ -376,10 +374,8 @@ fn the_ancestry_of_many_waiting_hand_ins_costs_what_a_few_cost() {
     assert_eq!(spawns(20), spawns(3));
 }
 
-// GUARD_EDIT_OK: feature 477 T515 - the stall line naming a silent builder, its case
-// RED FIRST (477 T515): on 2026-12-14 lane-469 owed its fix-up 320 minutes, its builder hung since ~04:10Z on a DNS outage, and
-// the stall line named the batch alone. A stall whose open batch's fix-up builder lives with its transcript unwritten past the
-// bound names that builder, its tree, pid and silent minutes.
+// A stall whose open batch's fix-up builder lives with its transcript unwritten past the bound names that builder, its tree, pid
+// and silent minutes: a line naming the batch alone would hide a builder that hangs.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn a_stall_names_the_runner_s_builder_whose_transcript_stands_silent() {
@@ -395,7 +391,7 @@ fn a_stall_names_the_runner_s_builder_whose_transcript_stands_silent() {
         .unwrap();
     let pid = child.id();
     let proc = Path::new("/proc");
-    // up to 5 s, a look every 5 ms (`poll::until`, 477 T679: every line covered whether the child stood alive at once or not)
+    // up to 5 s, a look every 5 ms (`poll::until`: every line covered whether the child stood alive at once or not)
     let ms = std::time::Duration::from_millis;
     let _ = l7r_base::poll::until(ms(5_000), ms(5), || {
         super::super::agent::lives(proc, u64::from(pid), "lane-469")
@@ -422,11 +418,10 @@ fn a_stall_names_the_runner_s_builder_whose_transcript_stands_silent() {
     assert!(line.contains(minutes), "{line}");
 }
 
-// GUARD_EDIT_OK: feature 477 T744 - the heartbeat measures develop and promotion, its cases
 mod develop;
 
-// RED FIRST (489 T08): validation switched off, a batch left open is parked - no stall however long it stands - while the
-// promotion's own work (staging ahead of develop) still stands, the switch named beside it.
+// Validation switched off, a batch left open is parked - no stall however long it stands - while the promotion's own work (staging
+// ahead of develop) still stands, the switch named beside it.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn validation_off_parks_an_open_batch_and_names_the_switch_beside_the_promotion_s_work() {
@@ -453,10 +448,9 @@ fn validation_off_parks_an_open_batch_and_names_the_switch_beside_the_promotion_
     );
 }
 
-// 497 T01, the times of 2026-12-19: validation's batch lane-611 opened at 14:10:45Z over a snapshot promotion had already taken -
-// its every change on `develop` - and the correctness tier last moved `develop` at 16:05:09Z; 494 T83 was handed in at 16:16Z. At
-// 16:16Z and 16:22Z the heartbeat said 121 and 127 minutes, naming the batch. The batch is no work, and the clock starts at the
-// later of the hand-in and develop's last move: quiet at 16:22Z, standing an hour after the hand-in, naming the hand-in alone.
+// Validation's batch opened over a snapshot promotion had already taken - its every change on `develop` - then the correctness tier
+// moved `develop`, then a hand-in came. The batch is no work, and the clock starts at the later of the hand-in and develop's last
+// move: quiet minutes after the hand-in, standing an hour after it, naming the hand-in alone.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn a_batch_develop_holds_is_no_work_and_the_clock_starts_no_earlier_than_develop_s_last_move() {
@@ -476,7 +470,7 @@ fn a_batch_develop_holds_is_no_work_and_the_clock_starts_no_earlier_than_develop
     // the batch alone, its work on develop: no stall however long it stands
     assert_eq!(stall(t.path(), at(16.0, 22.0, 0.0), 3600.0), None);
     assert_eq!(stall(t.path(), at(20.0, 0.0, 0.0), 3600.0), None);
-    // 494 T83 handed in at 16:16Z, on staging, not on develop
+    // a change handed in after that move, on staging, not on develop
     git(t.path(), &["commit", "-q", "--allow-empty", "-m", "T83"]);
     let tip = git(t.path(), &["rev-parse", "HEAD"]);
     git(t.path(), &["update-ref", "refs/heads/staging", &tip]);
@@ -498,7 +492,7 @@ fn a_batch_develop_holds_is_no_work_and_the_clock_starts_no_earlier_than_develop
     assert!(line.contains("494 T83"), "{line}");
 }
 
-// 497 T01: a batch listing a change `develop` lacks still stands, its clock no earlier than develop's last move.
+// A batch listing a change `develop` lacks still stands, its clock no earlier than develop's last move.
 // Asserts COORDINATOR_KEPT_AWAKE.lane_wait_running.
 #[test]
 fn a_batch_with_work_develop_lacks_counts_from_develop_s_last_move() {

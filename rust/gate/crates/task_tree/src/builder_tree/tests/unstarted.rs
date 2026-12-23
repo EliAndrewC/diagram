@@ -1,5 +1,5 @@
-// 462 T647: a git start whose tries are spent (`l7r_base::spawn`) is never read as an empty answer where that answer steers a
-// write - a tree's held paths, the pre-warm's "nothing moved", a branch's tip.
+// A git start whose tries are spent (`l7r_base::spawn`) is never read as an empty answer where that answer steers a write: a tree's
+// held paths, the pre-warm's "nothing moved", a branch's tip.
 
 use std::io;
 use std::os::unix::process::ExitStatusExt as _;
@@ -10,7 +10,7 @@ use super::super::base::tip_of;
 use super::super::prewarm::moved_none;
 use super::super::{differs, held_of};
 
-// A start that failed as T638's shim makes it fail.
+// A git start that failed, as one does with a bad address.
 fn unstarted() -> io::Result<Output> {
     Err(io::Error::from_raw_os_error(14))
 }
@@ -30,8 +30,7 @@ fn ran(code: i32, out: &str) -> io::Result<Output> {
 
 #[test]
 fn a_status_that_did_not_start_holds_the_tree_and_says_why() {
-    // RED FIRST (observed 2026-12-02): under the shim failing every `--no-renames` start, the old handout checked the parked tree
-    // out over its work - the pin test's `was free and held by` line never came
+    // a parked tree whose status could not be read is held, or the handout would check it out over its work
     let held = held_of(unstarted(), &|_| false);
     assert_eq!(
         held,
@@ -77,8 +76,8 @@ fn a_branch_tip_git_could_not_read_is_said_never_read_as_missing() {
 #[test]
 fn unmerged_paths_git_could_not_read_refuse_never_read_as_resolved() {
     use super::super::keep::{kept_of, unmerged_of};
-    // RED FIRST: the old read took a git that did not start as no path unmerged, so a resolve door that exited 0 over a conflict it
-    // left reported the conflict resolved (462 T650)
+    // a git that did not start is not the same as no path unmerged, or a resolve door that exited 0 over a conflict it left would
+    // report the conflict resolved
     let unread = unmerged_of(unstarted());
     assert_eq!(
         unread,
@@ -107,8 +106,8 @@ fn unmerged_paths_git_could_not_read_refuse_never_read_as_resolved() {
 #[test]
 fn a_worktree_list_git_could_not_read_refuses_the_adopt_never_reads_as_no_worktree() {
     use super::super::standing::{builder_tree_of, listed_of};
-    // RED FIRST: the old read took a git that did not start as no worktree listed, so an adopt of a real builder's tree was refused as
-    // "not a builder's worktree" (462 T649)
+    // a git that did not start is not the same as no worktree listed, or an adopt of a real builder's tree would be refused as "not
+    // a builder's worktree"
     assert_eq!(
         listed_of(unstarted(), Path::new("/c")),
         Err("builder-tree-adopt: refused - the worktrees of /c could not be listed: git did not start (Bad address (os error 14)) - run it again\n".to_owned())
@@ -128,8 +127,8 @@ fn a_worktree_list_git_could_not_read_refuses_the_adopt_never_reads_as_no_worktr
 #[test]
 fn a_config_setting_git_could_not_read_is_left_never_rewritten() {
     use super::super::large::owed;
-    // RED FIRST: the old read took a git that did not start as the setting unset, so it wrote it again under the same load (462 T649);
-    // now it is left to the next handout, as a failed write is
+    // a git that did not start is not the same as the setting unset, or it would be written again under the same load; it is left
+    // to the next handout, as a failed write is
     assert!(!owed(unstarted(), "true"));
     assert!(!owed(ran(0, "true\n"), "true"));
     assert!(owed(ran(1, ""), "true"));
@@ -138,7 +137,7 @@ fn a_config_setting_git_could_not_read_is_left_never_rewritten() {
 
 #[test]
 fn a_git_directory_git_could_not_start_to_name_is_said_never_guessed() {
-    // 475 T06: the crate's git given as a program that cannot start ([`l7r_gate_task_base::with_git`])
+    // the crate's git given as a program that cannot start ([`l7r_gate_task_base::with_git`])
     let dir = l7r_base::tempdir::TempDir::new("gate-task-no-git");
     let named = l7r_gate_task_base::with_git(dir.path().join("no-such-git"), || {
         super::super::tree_git_dir(dir.path())

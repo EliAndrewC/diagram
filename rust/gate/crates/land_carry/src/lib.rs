@@ -1,4 +1,4 @@
-// A builder's commit carried, main taken, a landed change taken back out (497 T92): see `Cargo.toml`.
+// Carries a builder's commit onto a tree, takes main into `staging`, and takes a landed change back out.
 
 pub mod carry;
 pub mod eject_revert;

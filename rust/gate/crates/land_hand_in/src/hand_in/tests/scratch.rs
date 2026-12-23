@@ -1,6 +1,5 @@
-// 497 T13: a hand-in committed what its builder left in `.scratch/` of its tree (491 T03's 14 files, one of 27,075,031 bytes, and
-// 495 T29's 2 stood on staging). The hand-in sets a tree's untracked scratch - `.scratch/` and a root `*.out` - aside for its run,
-// commits the work without it, says so in one line and puts it back.
+// What a builder leaves in `.scratch/` of its tree must not reach `staging`. The hand-in sets a tree's untracked scratch, `.scratch/`
+// and a root `*.out`, aside for its run, commits the work without it, says so in one line and puts it back.
 
 use std::path::{Path, PathBuf};
 

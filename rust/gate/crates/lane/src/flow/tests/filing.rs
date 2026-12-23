@@ -1,8 +1,7 @@
-// CASE: THE COORDINATOR'S FILING THEN `make file-staged` (477 T575). `make task-add` in the coordinator's tree at `staged` rolls a
-// plan.md the stub would carry past the md-size bar over first (`plan_parts::write_room`, which stages plan.md and its parts),
-// writes its box and stub, and commits them alone (`review::at_once::filed`); the next `make file-staged COMMITTED=1` then files
-// clean. Red on 9aa2f39060's code: the index kept the rolled plan.md without the stub, staged, and the filing door refused it as
-// unfinished work in the clone (T569, T59 and T574 on 2026-12-15, each until a `git restore --staged`).
+// THE COORDINATOR'S FILING, THEN `make file-staged`. `make task-add` in the coordinator's tree at `staged` first rolls over a plan.md the
+// stub would carry past the md-size bar (`plan_parts::write_room`, which stages plan.md and its parts), then writes its box and stub, and
+// commits them alone (`review::at_once::filed`). The next `make file-staged COMMITTED=1` files clean: were the rolled plan.md left staged
+// without the stub, the filing door would refuse it as unfinished work in the clone.
 
 use std::fmt::Write as _;
 
@@ -79,9 +78,9 @@ fn a_filing_that_rolls_the_plan_over_then_a_file_staged_files_clean() {
     assert!(filed.contains("### T09 (<why: the finding>)"), "{filed}");
 }
 
-// CASE: A CLOSE-OUT'S FIX ROUND FILED, THEN BRIEFED AT `develop` (490 T72). It adds a file an ident's own files name, so the filing's door commits that
-// ident's `refs.json` regenerated beside it; the line stands on `develop` all the same, where the round's tree starts. Red on
-// b2a1f47601's code: the line stayed on `staging` alone (490 T71, 2026-12-18), so the brief was refused.
+// A CLOSE-OUT'S FIX ROUND FILED, THEN BRIEFED AT `develop`. It adds a file an ident's own files name, so the filing's door commits that
+// ident's `refs.json` regenerated beside it. The line stands on `develop` all the same, where the round's tree starts: on `staging` alone,
+// its brief would be refused.
 #[test]
 fn a_fix_round_s_filing_whose_door_regenerates_refs_stands_on_develop() {
     let w = World::new("flow-filing-refs");
@@ -94,7 +93,7 @@ fn a_fix_round_s_filing_whose_door_regenerates_refs_stands_on_develop() {
     let clone = l7r_lane::tiers::clone_of(&w.common);
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
     put(c, "docs/process/HELD_RULE/CLAUDE.md", "the summary\n");
-    // its why.md names the spec file the filing adds, which moves its `names`; the line naming it moves nothing (495 T45)
+    // its why.md names the spec file the filing adds, which moves its `names`; the line naming it moves nothing
     let words = format!("{SPEC}/said.md");
     let why = format!("His words: {words}.\n");
     put(c, "docs/process/HELD_RULE/why.md", &why);
@@ -124,9 +123,8 @@ fn a_fix_round_s_filing_whose_door_regenerates_refs_stands_on_develop() {
     assert!(on.contains("T09 HELD_RULE fix round of T01"), "{on}");
 }
 
-// CASE: A CLOSE-OUT'S RECORD FILED BESIDE CODE'S OWN FILES, THEN ITS TICK ALONE (490 T68's repair r631). The record waits on `staging`
-// for the promotion, so the tick waits with it: `develop` never holds a ticked task whose record it lacks. Red on 3e123405c8's code:
-// the tick stood on `develop` at once, and lane-598's plan gate refused the snapshot.
+// A CLOSE-OUT'S RECORD FILED BESIDE CODE'S OWN FILES, THEN ITS TICK ALONE. The record waits on `staging` for the promotion, so the tick
+// waits with it: `develop` never holds a ticked task whose record it lacks, which the plan gate would refuse in a snapshot.
 #[test]
 fn a_tick_filed_after_its_record_waited_stands_on_staging_alone() {
     let w = World::new("flow-filing-record");
@@ -169,10 +167,9 @@ fn a_tick_filed_after_its_record_waited_stands_on_staging_alone() {
     assert!(tasks.contains("- [ ] T09") && !tasks.contains("- [x] T09"));
 }
 
-// CASE: A TASK WITHDRAWN AS ALREADY BUILT, THEN ANOTHER LINE FILED (489 T95). The withdrawal, a hand-in onto `staging`, ticks the box
-// and takes out its unfilled stub; the next filing archives the box. `develop` takes neither until the promotion, then both. Red on
-// 00a4c22f4e's code: the filing's lay put the tick onto `develop` beside the stub it still held (490 T59, 2026-12-18), and lane-593's
-// plan gate refused the batch.
+// A TASK WITHDRAWN AS ALREADY BUILT, THEN ANOTHER LINE FILED. The withdrawal, a hand-in onto `staging`, ticks the box and takes out its
+// unfilled stub; the next filing archives the box. `develop` takes neither until the promotion, then both: the tick beside the stub it
+// still held would have the plan gate refuse the batch.
 #[test]
 fn a_withdrawal_s_tick_archived_by_the_next_filing_reaches_develop_with_its_stub_s_removal() {
     let w = World::new("flow-filing-withdrawn");
@@ -237,9 +234,8 @@ fn a_withdrawal_s_tick_archived_by_the_next_filing_reaches_develop_with_its_stub
     assert_eq!(held(DEVELOP), (true, false));
 }
 
-// CASE: A MEASUREMENT FILED WITH NO ENTRY, THEN WITH ONE (494 T50). The filing is refused before `staging` moves, so no promotion
-// carries it to a landing; the entry filed beside it goes through. Red on 6d3fbb9040's code: `staging` took it, as it took the
-// trial figures that stopped lane-602 whole (11 hand-ins, 2026-12-19) at `make land`'s first pass.
+// A MEASUREMENT FILED WITH NO ENTRY, THEN WITH ONE. The filing is refused before `staging` moves, since on `staging` it would be promoted
+// and stop a whole batch at the landing's first pass; the entry filed beside it, it goes through.
 #[test]
 fn a_measurement_no_entry_names_never_reaches_staging() {
     let w = World::new("flow-filing-register");
@@ -267,10 +263,14 @@ fn a_measurement_no_entry_names_never_reaches_staging() {
 
 // The launcher and what it sources, as the repository holds them.
 const LAUNCHER: &str = include_str!("../../../../../../../scripts/gates/l7r-gate.sh");
-const LIBS: [(&str, &str); 4] = [
+const LIBS: [(&str, &str); 5] = [
     (
         "scripts/hooks/lib/tool-source.sh",
         include_str!("../../../../../../../scripts/hooks/lib/tool-source.sh"),
+    ),
+    (
+        "scripts/hooks/lib/tool-refresh.sh",
+        include_str!("../../../../../../../scripts/hooks/lib/tool-refresh.sh"),
     ),
     (
         "scripts/hooks/lib/lld-path.sh",
@@ -286,10 +286,9 @@ const LIBS: [(&str, &str); 4] = [
     ),
 ];
 
-// CASE: A FILING WHOSE TWO SIDES BOTH CHANGE plan-review.json STARTS NO CARGO (494 T70). git runs the record's merge driver, the
-// launcher, in the filing's scratch tree, which has no build: the build that started the filing merges it. Red on b2db410a63's code:
-// the launcher asked cargo for the whole gate there (13 minutes on 2026-12-19). The launcher stands beside the world's stand-in,
-// under a name of its own, and its cargo is a fake that says it was called.
+// A FILING WHOSE TWO SIDES BOTH CHANGE plan-review.json STARTS NO CARGO. git runs the record's merge driver, the launcher, in the filing's
+// scratch tree, which has no build: asked for one there, cargo would build the whole gate, so the build that started the filing merges it.
+// The launcher stands beside the world's stand-in, under a name of its own, and its cargo is a fake that says it was called.
 #[test]
 fn a_filing_s_merge_of_plan_review_json_compiles_nothing() {
     let w = World::new("flow-filing-merge");

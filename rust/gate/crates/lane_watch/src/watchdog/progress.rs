@@ -1,53 +1,49 @@
-// THE WATCHDOG JUDGES PROGRESS, NOT LIVENESS (501 T34; the GM 2026-12-21: "I thought that we had some kind of watchdog in place to
-// see whether or not things were stuck. So why didn't that catch this?"). On 2026-12-21 promotion's checks ran 88 and 73 minutes
-// (check-3483, check-3484) against a 9 to 14 minute norm, then check-3485 sat 75 minutes with no test finished, its log only
-// `waiting on a compiler token` (builders on a 12-token pool, the runners on 8); develop stood unmoved 14:00Z to 18:13Z. Every runner
-// lived and logged, so no finding of [`super::stall`] or the wait's held. So the watch finds, besides:
+// Whether the lane makes progress, and not only whether it lives. A check that waits for hours on compiler tokens leaves its
+// runner alive and its log written to, so neither [`super::stall`] nor the wait finds anything wrong with it. So the watch also
+// looks for:
 //
-// - A SLOW RUN ([`SLOW`]): promotion's check (a `snapshot` of the tier with no `run` of its id since) or validation's batch (a
-//   `batch` line with no `landed` since, not awaiting its fix-up) running past [`Bounds::slow_x`] times the median of the tier's
-//   last [`MEDIAN_N`] green first runs ([`median`]), named with what its attempt log spent the time on ([`spent`]: the compiler-token waits, the
-//   test runs finished, a red, its last line) and the command that clears it;
-// - A BRANCH UNMOVED ([`DEVELOP`], [`MAIN`]): `develop` unmoved [`Bounds::unmoved_s`] while `staging` stands ahead of it, or
-//   `origin/main` while `develop` stands ahead of it (its reflog's last move; none under the switch `validation` off, 489 T08);
-// - THE TOKEN POOL SPLIT ([`SPLIT`], 499 T83's one pool): the processes that take compiler tokens (`make`, `cargo`, `rustc`,
-//   `l7r-gate*`) reading `L7R_BUILD_TOKENS` at different counts ([`split`]).
+// - A slow run ([`SLOW`]): promotion's check (a `snapshot` of the tier whose id has no `run` since) or validation's batch (a
+//   `batch` line with no `landed` since, and not awaiting its fix-up) that has run past [`Bounds::slow_x`] times the median of
+//   the tier's last [`MEDIAN_N`] green first runs ([`median`]). The line names what its attempt log spent the time on ([`spent`])
+//   and the command that clears it.
+// - A branch unmoved ([`DEVELOP`], [`MAIN`]) by its reflog: `develop` for [`Bounds::unmoved_s`] while `staging` stands ahead of
+//   it, or `origin/main` while `develop` stands ahead of it. The second is not asked while the switch `validation` is off.
+// - The token pool split ([`SPLIT`]): the processes that take compiler tokens (`make`, `cargo`, `rustc`, `l7r-gate*`) read
+//   `L7R_BUILD_TOKENS` at different counts ([`split`]), so that those counting more starve the others.
 //
-// A held tree with no builder is `super::orphan`'s finding (its report's STATE line named since 501 T34). Each is said once, then
-// hourly, as `super::stall`'s are, and like them not under a recorded lane hold (`super::find`).
+// Each is said once and then hourly, and none under a recorded lane hold (`super::find`).
 
 use serde_json::{json, Value};
 
 use super::stall::{period, said};
 use super::Finding;
 
-// GUESS knob (`LANE_WATCHDOG_SLOW_X`, 501 T34): how many times its tier's recent median a run may take before it is said. Three, as
-// the task line starts it: check-3483's 88 minutes was over six times the 9 to 14 minute norm, a slow but sound run well under three.
+// GUESS knob (`LANE_WATCHDOG_SLOW_X`): how many times its tier's recent median a run may take before it is said. Three leaves
+// room for a slow but sound run; the slow check it was set against ran over six times the usual 9 to 14 minutes.
 // PROCESS: GUESS
 pub const SLOW_X: f64 = 3.0;
-// The knob's variable.
 pub const SLOW_KNOB: &str = "LANE_WATCHDOG_SLOW_X";
-// GUESS knob (`LANE_WATCHDOG_UNMOVED_S`, 501 T34): how long `develop` or `origin/main` may stand unmoved with work queued for it. An
-// hour: four of promotion's 9 to 14 minute checks.
+// GUESS knob (`LANE_WATCHDOG_UNMOVED_S`): how long `develop` or `origin/main` may stand unmoved with work queued for it. An hour
+// is at least four of promotion's usual checks of 9 to 14 minutes.
 // PROCESS: GUESS
 pub const UNMOVED_S: f64 = 60.0 * 60.0;
-// The knob's variable.
 pub const UNMOVED_KNOB: &str = "LANE_WATCHDOG_UNMOVED_S";
-// GUESS: the runs a tier's median is taken over, and the fewest it is taken from (fewer: no median, no finding).
+// GUESS: a tier's median is taken over its last `MEDIAN_N` green runs; with fewer than `MEDIAN_MIN` there is no median and no
+// finding.
 // PROCESS: GUESS
 pub const MEDIAN_N: usize = 10;
 // PROCESS: GUESS
 pub const MEDIAN_MIN: usize = 3;
-// The token count's variable (`rustc`'s `slot/pool.rs` `TOKENS`).
+// The variable of the token count (`TOKENS` in `rust/gate/crates/rustc/src/rustc/slot/pool.rs`).
 pub const TOKENS_VAR: &str = "L7R_BUILD_TOKENS";
 
-// The findings' kinds, in the watchdog's log.
+// The findings' kinds in the watchdog's log.
 pub const SLOW: &str = "slow-run";
 pub const DEVELOP: &str = "develop-unmoved";
 pub const MAIN: &str = "main-unmoved";
 pub const SPLIT: &str = "token-split";
 
-// The bounds, each its knob's or its default; `again_s` the stalls' period (`super::stall::Bounds`).
+// The bounds, each its knob's value or its default. `again_s` is the stalls' period (`super::stall::Bounds`).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Bounds {
     pub slow_x: f64,
@@ -69,7 +65,7 @@ impl Bounds {
     }
 }
 
-// A runner's tier as its lines in the lane's log show it: its runs' start and end events and the field naming a run.
+// A tier as its lines in the lane's log show it: the events that start and end its runs, and the field that names a run.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Tier {
     pub name: &'static str,
@@ -77,6 +73,8 @@ pub struct Tier {
     pub end: &'static str,
     pub id: &'static str,
     pub check: bool,
+    // The tree its checks run in, by its role (`l7r_base::layout`), as the build slots' log names it.
+    pub tree: &'static str,
 }
 
 // Promotion: the correctness tier's snapshots.
@@ -86,6 +84,7 @@ pub const CHECK: Tier = Tier {
     end: "run",
     id: "id",
     check: true,
+    tree: "check",
 };
 // Validation: the lane's batches.
 pub const LAND: Tier = Tier {
@@ -94,6 +93,7 @@ pub const LAND: Tier = Tier {
     end: "landed",
     id: "batch",
     check: false,
+    tree: "land",
 };
 
 impl Tier {
@@ -103,8 +103,9 @@ impl Tier {
     }
 }
 
-// The run of `tier` standing at the end of `lines`: its id and start (seconds); none where its last start has ended, or where a
-// batch awaits its fix-up (a `fixup` line since its last `run`, `super::super::wake`'s `FIXUP_STALL_S` its bound).
+// The run of `tier` that stands at the end of `lines`: its id and its start in seconds. None where its last start has ended, or
+// where a batch awaits its fix-up (a `fixup` line since its last `run`), which has a bound of its own (`FIXUP_STALL_S` in
+// `wake.rs`).
 #[must_use]
 pub fn running(lines: &[Value], tier: &Tier) -> Option<(String, f64)> {
     let mut run: Option<(String, f64)> = None;
@@ -128,10 +129,9 @@ pub fn running(lines: &[Value], tier: &Tier) -> Option<(String, f64)> {
     run.filter(|_| !fixing)
 }
 
-// The median minutes of `tier`'s last [`MEDIAN_N`] green runs in `lines` - each run's first end, its `minutes`, kept where it ran
-// green ([`green`]) - and how many; none under [`MEDIAN_MIN`]. WHY green and first: on 2026-12-21 the last ten ends of promotion
-// (red runs and their bisection's re-runs among them) had a median of 38 minutes by check-3485, so three times it (115) would have
-// said nothing of its 75; its green first runs' median was 5 to 9 minutes, the norm the GM named.
+// The median minutes of `tier`'s last [`MEDIAN_N`] green runs in `lines`, and how many they were; none under [`MEDIAN_MIN`]. Only
+// each run's first end counts, and only a green one ([`green`]). Red runs and the re-runs of their bisection take several times
+// as long, so with them in the median a stuck check would pass for an ordinary one.
 #[must_use]
 pub fn median(lines: &[Value], tier: &Tier) -> Option<(f64, usize)> {
     let mut ended: Vec<&str> = Vec::new();
@@ -161,7 +161,8 @@ pub fn median(lines: &[Value], tier: &Tier) -> Option<(f64, usize)> {
     Some((mid, n))
 }
 
-// Whether a run's end `l` says it ran green: its `code` 0 and no `red` (promotion), or a `landed` list not empty (validation).
+// Whether a run's end `l` says that it ran green: its `code` is 0 and its `red` empty (promotion), or its `landed` list is not
+// empty (validation).
 #[must_use]
 pub fn green(l: &Value) -> bool {
     let code = l["code"].as_i64().is_none_or(|c| c == 0);
@@ -170,24 +171,38 @@ pub fn green(l: &Value) -> bool {
     code && !red && landed
 }
 
-// What a run's attempt log spent its time on.
+// What a run spent its time on, as its attempt log shows.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Spent {
-    // The compiler-token waits it said, and their seconds at least (each wait's last `N s so far`).
+    // The compiler-token waits the log tells of, and their seconds at least: each wait's last `N s so far`.
     pub waits: usize,
     pub waited_s: u64,
     // The test runs it finished (`test result:` lines).
     pub tests: usize,
+    // The crates its checks picked and of how many, by the last line that says so (`changed.rs` of the `rustc` crate); none where
+    // no line does.
+    pub picked: Option<(usize, usize)>,
     // Its first red line (a `FAILED`, a panic, an `error`), if any.
     pub red: Option<String>,
     // Its last line, cut to 160 characters.
     pub last: String,
 }
 
-// The marker of a token wait's line (`rustc`'s `slot/pool.rs`, 477 T700).
+// What marks the line of a token wait (`slot/pool.rs` of the `rustc` crate).
 const WAITING: &str = "waiting on a compiler token, ";
 
-// What the attempt log `text` spent its time on: a wait's seconds fall back to a new wait.
+// The words that follow a pick's figures in its line (`changed.rs` of the `rustc` crate).
+const PICKED: &str = " crate(s) whose own files changed";
+
+// The crates picked and of how many, where the log's line `l` tells of a pick, as `rust-checks: test RUST_OWN=develop: 76 of 76
+// crate(s) whose own files changed since its merge base - ...` does.
+fn pick(l: &str) -> Option<(usize, usize)> {
+    let (n, of) = l.split_once(PICKED)?.0.rsplit_once(" of ")?;
+    Some((n.rsplit(' ').next()?.parse().ok()?, of.parse().ok()?))
+}
+
+// What the attempt log `text` spent its time on. A wait's line gives its seconds so far, so a figure that falls back is a new
+// wait.
 #[must_use]
 pub fn spent(text: &str) -> Spent {
     let mut s = Spent::default();
@@ -208,6 +223,8 @@ pub fn spent(text: &str) -> Spent {
             this = secs;
         } else if l.starts_with("test result:") {
             s.tests += 1;
+        } else if let Some(p) = pick(l) {
+            s.picked = Some(p);
         }
         let red =
             l.contains("FAILED") || l.contains("panicked") || l.trim_start().starts_with("error");
@@ -227,9 +244,8 @@ pub fn spent(text: &str) -> Spent {
     s
 }
 
-// The command that clears a run whose log `s` shows, `elapsed_s` its time so far and `log` its path: its red first; then the
-// tokens, where it waited on them and finished no test (check-3485: 11 waits logged, none finished) or waited half its time; else
-// the lane's state.
+// What to do about the slow run whose log `s` shows: `elapsed_s` is its time so far and `log` its path. Its red comes first; then
+// the tokens, where it waited on them and finished no test or waited half its time; and else the lane's state.
 fn clears(s: &Spent, elapsed_s: f64, log: &str) -> String {
     #[expect(clippy::cast_precision_loss, reason = "seconds in a day")]
     let waited = s.waited_s as f64;
@@ -244,15 +260,36 @@ fn clears(s: &Spent, elapsed_s: f64, log: &str) -> String {
     }
 }
 
-// The slow run of `tier` in `lines` at `now`, past `b.slow_x` times its median and not said this period by `log`; `attempt` the
-// run's log (its path and text) by its id.
+// How wide the run is, for its line: the crates its checks picked and of how many, and how many the build slots' log shows built
+// for it so far (`built`). A check that picked every crate is slow for that reason, which the reader cannot tell from its time
+// alone.
+fn width(picked: Option<(usize, usize)>, built: Option<usize>) -> String {
+    let built = built.map(|b| format!("{b} built so far by the build slots' log"));
+    let picked = picked.map(|(n, of)| format!("its check picked {n} of {of} crate(s)"));
+    let said: Vec<String> = [picked, built].into_iter().flatten().collect();
+    if said.is_empty() {
+        return "no crate picked or built yet".to_owned();
+    }
+    said.join(", ")
+}
+
+// What the line of a slow run is read from, each handed in so that a test can drive it.
+pub struct Reads<'a> {
+    // A run's attempt log, its path and text, by the run's id.
+    pub attempt: &'a dyn Fn(&str) -> Option<(String, String)>,
+    // The crates the build slots' log shows built in the tier's tree since a time; none where it has no such log.
+    pub built: &'a dyn Fn(&Tier, f64) -> Option<usize>,
+}
+
+// The finding of `tier`'s run standing in `lines` at `now`, where it is past `b.slow_x` times the median and not said this period
+// by `log`.
 #[must_use]
 pub fn slow(
     (lines, log): (&[Value], &[Value]),
     tier: &Tier,
     now: f64,
     b: &Bounds,
-    attempt: &dyn Fn(&str) -> Option<(String, String)>,
+    reads: &Reads,
 ) -> Option<Finding> {
     let (id, since) = running(lines, tier)?;
     let (med, n) = median(lines, tier)?;
@@ -264,14 +301,15 @@ pub fn slow(
         return None;
     }
     let (path, text) =
-        attempt(&id).unwrap_or_else(|| ("(no attempt log)".to_owned(), String::new()));
+        (reads.attempt)(&id).unwrap_or_else(|| ("(no attempt log)".to_owned(), String::new()));
     let s = spent(&text);
     let line = format!(
-        "watchdog: {} {id} has run {:.0} minutes, past {}x the median {med:.1} minutes of its last {n} runs - its log {path}: {} \
+        "watchdog: {} {id} has run {:.0} minutes, past {}x the median {med:.1} minutes of its last {n} runs - {} - its log {path}: {} \
          compiler-token wait(s), {} s at least; {} test run(s) finished; {}; its last line: {} - {}",
         tier.name,
         ((now - since) / 60.0).floor(),
         b.slow_x,
+        width(s.picked, (reads.built)(tier, since)),
         s.waits,
         s.waited_s,
         s.tests,
@@ -283,11 +321,12 @@ pub fn slow(
         kind: SLOW,
         line,
         evidence: json!({"key": k, "since": super::stamp(since), "run": id, "median": med, "waited_s": s.waited_s,
-            "tests": s.tests}),
+            "tests": s.tests, "picked": s.picked}),
     })
 }
 
-// A branch the lane moves: its name, its last move (seconds), what it waits on and how many commits that stands ahead of it.
+// A branch the lane moves: its name, its last move in seconds, the branch it takes its work from, and how many commits that one
+// stands ahead of it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Branch {
     pub kind: &'static str,
@@ -325,7 +364,8 @@ pub fn unmoved(br: &Branch, log: &[Value], now: f64, b: &Bounds) -> Option<Findi
     })
 }
 
-// A process that takes compiler tokens: its pid, its name and its `L7R_BUILD_TOKENS` (none: unset, the pool's default).
+// A process that takes compiler tokens: its pid, its name and its `L7R_BUILD_TOKENS`, none where unset, which means the pool's
+// default.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Taker {
     pub pid: u32,
@@ -333,7 +373,7 @@ pub struct Taker {
     pub tokens: Option<String>,
 }
 
-// The counts `takers` read the pool at, each with its takers, in order; none where they agree.
+// The counts at which `takers` read the pool, each with its takers, in order; none where they agree.
 #[must_use]
 pub fn split(takers: &[Taker]) -> Option<Vec<(Option<String>, Vec<&Taker>)>> {
     let mut by: Vec<(Option<String>, Vec<&Taker>)> = Vec::new();
@@ -347,7 +387,8 @@ pub fn split(takers: &[Taker]) -> Option<Vec<(Option<String>, Vec<&Taker>)>> {
     (by.len() > 1).then_some(by)
 }
 
-// The finding of the pool split among `takers` at `now`, not said this period by `log` (keyed by the counts and the period's count).
+// The finding of the pool split among `takers` at `now`, not said this period by `log`. A split has no known start, so its key is
+// the counts and the number of the period since the epoch.
 #[must_use]
 pub fn token_split(takers: &[Taker], log: &[Value], now: f64, b: &Bounds) -> Option<Finding> {
     let by = split(takers)?;
@@ -398,7 +439,7 @@ pub fn token_split(takers: &[Taker], log: &[Value], now: f64, b: &Bounds) -> Opt
     })
 }
 
-// What the progress checks read, once a check.
+// What the progress checks read, gathered once a check.
 #[derive(Debug, Clone, Default)]
 pub struct Seen {
     // The lane's log.
@@ -408,19 +449,14 @@ pub struct Seen {
     pub takers: Vec<Taker>,
 }
 
-// Every progress finding of `seen` at `now`, not said this period by `log`, in the module doc's order; `attempt` a run's log by id.
+// Every progress finding of `seen` at `now` that `log` has not said this period, in the order of the module's comment. `reads`
+// gives what a slow run's line needs.
 #[must_use]
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
-pub fn found(
-    seen: &Seen,
-    log: &[Value],
-    now: f64,
-    b: &Bounds,
-    attempt: &dyn Fn(&str) -> Option<(String, String)>,
-) -> Vec<Finding> {
+pub fn found(seen: &Seen, log: &[Value], now: f64, b: &Bounds, reads: &Reads) -> Vec<Finding> {
     let mut out: Vec<Finding> = [CHECK, LAND]
         .iter()
-        .filter_map(|t| slow((&seen.lines, log), t, now, b, attempt))
+        .filter_map(|t| slow((&seen.lines, log), t, now, b, reads))
         .collect();
     for br in [&seen.develop, &seen.main].into_iter().flatten() {
         out.extend(unmoved(br, log, now, b));

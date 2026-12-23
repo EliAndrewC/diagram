@@ -1,13 +1,12 @@
-// 467 T03: `make apply-edits` judged only as a call.
+// `make apply-edits` is judged only as a call.
 
 use serde_json::json;
 
 use super::super::apply_refusal;
 use l7r_base::testkit::dir;
 
-// 467 T03: a mention of `make apply-edits FROM=` is no call - 37 commands of the sessions' transcripts to 2026-12-01 (a handoff's
-// heredoc, a task title, a perl substitution) were read as one, their reply's blocks judged against an open round; the call is
-// `shared::make::invoked`'s, the reply the one a real call names.
+// A mention of `make apply-edits FROM=` - in a heredoc, a task title, a substitution - is no call, and the reply it names is not judged
+// against an open round. The call is the one `l7r_base::make::invoked` reads, the reply the one that call names.
 #[test]
 fn a_mentioned_apply_edits_is_no_call() {
     let d = dir("apply-mention");

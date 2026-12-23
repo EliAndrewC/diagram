@@ -1,6 +1,6 @@
-// A REPAIR'S END KEPT (moved out of `builder_done.rs` by feature 462 T604, which brought that file past its scale bar): a batch's
-// fix-up ([`Found::fixed_line`], 461 T155) and a staged setting's integrate repair ([`Found::integrated`], 464 T03) - each a `done` line
-// with the entry it answers and no done ref, the tree released and the tasks' starts ended.
+// A repair's end kept: a batch's fix-up ([`Found::fixed_line`]), a staged setting's integrate repair ([`Found::integrated`]) and a
+// superseded batch's fix-up ([`Found::kept_for_carry`]). Each writes a `done` line with the entry it answers, releases the tree and
+// ends the tasks' starts; only the last keeps a done ref.
 
 use l7r_gate_core::Reply;
 use serde_json::json;
@@ -8,12 +8,12 @@ use serde_json::json;
 use super::{builder_tree, Env, Found, REFS};
 
 impl Found {
-    // A BATCH'S FIX-UP KEPT (461 T155; the land crate's `hand_in/fixup.rs`, which has moved the batch's ref onto `sha`): its `done`
-    // line with the entry it answers (`repair_of`) and NO `handed_in` - it is the batch's next attempt, never a hand-in the lane
-    // would batch - NO done ref (the tasks' refs are the batch's own changes, which this would write over), the tree released
-    // and the tasks' starts in it ended.
-    // Its line ([`Found::fixed_line`]) and its tree's end ([`Found::fixed_end`]) are two calls, the fix-up's merge into `staging`
-    // between them (497 T48): the line stands whatever the merge comes to, and the tree is held while its builder owes one.
+    // A batch's fix-up kept, the batch's ref moved onto `sha` already. Its `done` line names the entry it answers (`repair_of`) and has
+    // no `handed_in`, because it is the batch's next attempt and never a hand-in the lane would batch. It gets no done ref: the tasks'
+    // refs are the batch's own changes, which this would write over.
+    //
+    // Its line and its tree's end ([`Found::fixed_end`]) are two calls, with the fix-up's merge into `staging` between them: the line
+    // stands whatever the merge comes to, and the tree is held while its builder owes one.
     pub fn fixed_line(&self, sha: &str) {
         self.line(sha, None, &(self.doors.env)());
     }
@@ -25,11 +25,11 @@ impl Found {
         self.end(sha, &said, &(self.doors.env)())
     }
 
-    // A STAGED SETTING'S INTEGRATE REPAIR KEPT (464 T03; the land crate's `hand_in/integrate.rs`, which has moved `at`, `staging`,
-    // onto `sha`): as a fix-up's ([`Found::fixed_line`]) - its `done` line with the entry it answers (`repair_of`) and `"base":
-    // "staged"`, NO done ref and NO `handed_in` - since the commit already stands on `staging`, no lane batches it, a `why` `main`
-    // entry has no task to key a ref under, and a `why` `revert` entry's task is the failing change's, whose done ref the change's own
-    // repair builds on and this commit would write over. The tree released and the tasks' starts in it ended.
+    // A staged setting's integrate repair kept, `at` (`staging`) moved onto `sha` already. As with a fix-up, its `done` line names the
+    // entry it answers, here with `"base": "staged"`, and there is no done ref and no `handed_in`. The commit already stands on
+    // `staging`, so no lane batches it. A ref would be wrong too: an entry whose `why` is `main` has no task to key one under, and the
+    // task of one whose `why` is `revert` is the failing change's, whose own repair builds on the done ref this commit would write
+    // over.
     #[must_use]
     pub fn integrated(&self, sha: &str, at: &str) -> Reply {
         self.integrated_in(sha, at, &(self.doors.env)())
@@ -40,10 +40,9 @@ impl Found {
         self.answered_in(sha, Some("staged"), &said, env)
     }
 
-    // A SUPERSEDED BATCH'S FIX-UP KEPT FOR A CARRY (468 T39; the land crate's `hand_in/fixup/ended.rs`, which has committed `sha`
-    // on the batch as carried): the lane ended its batch as superseded, so no ref takes it and no lane batches it - it is kept
-    // under the tasks' done refs, which say "this commit waits on its carry" (`make builder-trees` lists it, `make carry` spends
-    // them), its `done` line naming the closed entry (`repair_of`) with NO `handed_in`, the tree released, its starts ended.
+    // A superseded batch's fix-up kept for a carry. The lane ended its batch as superseded, so no ref takes the commit and no lane
+    // batches it. It is kept under the tasks' done refs, which say that a commit waits on its carry (`make builder-trees` lists it,
+    // `make carry` deletes them), and its `done` line names the closed entry with no `handed_in`.
     #[must_use]
     pub fn kept_for_carry(&self, sha: &str) -> Reply {
         self.kept_for_carry_in(sha, &(self.doors.env)())

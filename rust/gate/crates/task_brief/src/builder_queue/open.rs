@@ -1,6 +1,5 @@
-// AN ENTRY ALREADY OPEN in the queue, as `make queue-add` meets it: refused as a second line (477 T64, T67), or - with `WAITS=` and
-// the same tasks and kind - its waits amended in place (477 T604), or with signed `FILES=` paths its files (490 T60). Moved out of
-// `builder_queue.rs` at the 1,000-line bar.
+// An entry already open in the queue, as `make queue-add` meets it: refused as a second line; or, given `WAITS=` with the same tasks
+// and kind, its waits amended in place, or, given signed `FILES=` paths, its files.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -69,7 +68,7 @@ pub(super) fn unopened(at: &str, entry: &queue::Entry) -> Option<String> {
     })
 }
 
-// Why `make queue-add` refuses `entry` as a second line of one already open (477 T64, T67), named with its state and line.
+// Why `make queue-add` refuses `entry` as a second line of one already open, named with its state and line.
 pub(super) fn already_open(p: &Pool, dir: &Path, at: &str, entry: &queue::Entry) -> Option<String> {
     let (e, s) = found(p, dir, entry)?;
     let what = if sorted(&e.tasks) == sorted(&entry.tasks) {
@@ -91,15 +90,14 @@ pub(super) fn already_open(p: &Pool, dir: &Path, at: &str, entry: &queue::Entry)
     ))
 }
 
-// AN OPEN ENTRY AMENDED: `make queue-add` naming its own tasks and kind adds the `WAITS=` given to that line (477 T604) and, by
-// their signs, adds (`+<path>`) and drops (`-<path>`) the `FILES=` given (490 T60), in place - each named once, the line's other
-// fields kept as written, whatever else the command gave: the queue's text so amended, read back through the queue's own parser,
-// and the line said, which [`super::add`] writes, or why the paths cannot be amended. Any other entry, one with neither given, or
-// one with unsigned paths alone is `None`, left to [`already_open`].
-// WHY: 485 T136-T140 stood READY for an hour on 2026-12-16 though the session had asked them to wait on T130-T135, and on
-// 2026-12-18 490 T02's opening check had a file split out of its conversion's `files=`: a task already queued was refused, and the
-// coordinator guard refuses a plain edit of queue.txt. A signed path and no bare one, since a bare list reads as the whole new
-// `files=` as well as it does an addition.
+// An open entry amended: `make queue-add` naming its own tasks and kind adds the `WAITS=` given to that line and, by their signs, adds
+// (`+<path>`) and drops (`-<path>`) the `FILES=` given, in place, each named once, the line's other fields kept as written whatever
+// else the command gave. It answers the queue's text so amended, read back through the queue's own parser, and the line said, which
+// [`super::add`] writes; or why the paths cannot be amended. Any other entry, one with neither given, or one with unsigned paths alone
+// is `None`, left to [`already_open`].
+//
+// The amendment is read back by the queue's own parser, which a plain edit of queue.txt is not. A path is signed because a bare list
+// reads as the whole new `files=` as well as it does an addition.
 pub(super) fn amended(
     p: &Pool,
     dir: &Path,

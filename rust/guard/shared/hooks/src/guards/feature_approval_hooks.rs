@@ -1,14 +1,13 @@
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL
 //
-// `feature-approval-hooks` (feature 377; ported from the shell of the same name and the staging half of `lib/hm_approval.py`, feature 449
-// T025): A NEW FEATURE IS FILED ONLY WITH THE GM'S APPROVAL (the GM, 2026-10-10: "spec kit features should not be filed without my
-// explicit approval"). The `spec.md` of a new feature numbered 377 or above carries `**Approved**: the GM, YYYY-MM-DD, "<his words>"`, the
-// quote three words or more and found in a message he wrote in this session. A push may not land a closed feature open, nor hide a task
-// under a closed status line, without the same. There is no escape: the GM's approval is the way through. An overflow feature, a
-// successor claimed from one at its task cap, carries the overflow line in its place ([`overflow`], 489 T53).
+// `feature-approval-hooks`: a new feature is filed only with the GM's approval. The `spec.md` of a new feature numbered [`FIRST`]
+// or above carries `**Approved**: the GM, YYYY-MM-DD, "<his words>"`, the quote [`MIN_WORDS`] words or more and found in a
+// message he wrote in this session. Nor may a push land a closed feature open, or hide a task under a closed status line, without
+// the same.
 //
-// Plan T025's decisions: (a) the staging check in-process; (b) the push's check in-process too, a past revision read through git; (c) the library stays for its
-// other importers until T051.
+// There is no escape: the GM's approval is the way through. Two kinds of spec give it in another form. That of an issue
+// gm-assistant filed for him quotes his standing words ([`standing`]). That of an overflow feature, the successor of one at its
+// task cap, carries the overflow line in place of a quote ([`overflow`]).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -23,7 +22,7 @@ use crate::protocol::{Answer, Event, Guard};
 use l7r_base::log;
 use l7r_base::session::Session;
 use l7r_tree_walk::tree::realpath;
-// the status line, the closing words and the task box are `make open-features`'s, one copy (feature 449 T118)
+// the status line, the closing words and the task box are the ones `make open-features` reads
 use l7r_base::state::field;
 use l7r_base::tool::{ask, ask_gate_within, Said};
 use l7r_base::transcript::norm;
@@ -96,8 +95,8 @@ fn long_enough(q: &str) -> bool {
     norm(q).split(' ').count() >= MIN_WORDS
 }
 
-// spec-lint's check 6, the push's backstop (feature 377): nothing when the text holds a well-formed approval line, the GM's words or
-// an overflow's (489 T53), else `no-line` or `short`. The transcript the commit guard also reads is not there at the push.
+// Spec-lint's approval check, the backstop at the push: nothing where the text holds a well-formed approval line, the GM's words
+// or an overflow's, else `no-line` or `short`. The transcript, which the guard also reads at a commit, is not there at the push.
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.form_at_push
 #[must_use]
 pub fn form_problem(text: &str) -> &'static str {
@@ -135,7 +134,8 @@ pub fn problem(text: &str, messages: &[String]) -> &'static str {
     }
 }
 
-// Is this `specs/NNN-slug/spec.md` a new feature, rather than one HEAD holds, at this path or renumbered?
+// Is this `specs/NNN-slug/spec.md` a new feature, rather than one that HEAD holds at this path or under another number, or that
+// the other side of a merge holds?
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.new_features_only
 pub(crate) fn is_new(top: &str, rel: &str, slug: &str) -> bool {
     if git(top, &["cat-file", "-e", &format!("HEAD:{rel}")]).ok()
@@ -150,7 +150,8 @@ pub(crate) fn is_new(top: &str, rel: &str, slug: &str) -> bool {
     {
         return false;
     }
-    // a renumber not yet staged: HEAD's spec of the same slug has LEFT; one beside a spec still there is a copy, and new
+    // a renumbering not yet staged: HEAD's spec of the same slug is gone; a spec beside one that still stands is a copy, and so
+    // new
     let held = l7r_records::features::spec_dir::all_at(Path::new(top), "HEAD");
     let gone = git(top, &["diff", "--cached", "--name-only", "--diff-filter=D"]).out;
     let same_slug = re(&format!(r"(?:^|/)\d{{3,}}-{}$", fancy_regex::escape(slug)));
@@ -162,7 +163,7 @@ pub(crate) fn is_new(top: &str, rel: &str, slug: &str) -> bool {
     })
 }
 
-// The file as the command would commit it: the working tree's for `add` and `commit -a`, else the index's.
+// The file as the command would commit it: the one on disk for `add` and `commit -a`, else the index's.
 fn text_of(top: &str, rel: &str, worktree: bool) -> String {
     let on_disk = worktree
         .then(|| std::fs::read(Path::new(top).join(rel)).ok())
@@ -173,7 +174,8 @@ fn text_of(top: &str, rel: &str, worktree: bool) -> String {
     )
 }
 
-// Does a spec of an issue gm-assistant filed for the GM quote his standing approval (2026-10-18)?
+// Whether the spec of an issue that gm-assistant filed for the GM quotes his standing approval. No message of his is in the
+// transcript then, so the standing words are taken in its place.
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.asked_is_approved
 pub(crate) fn standing(spec: &str, request: &str) -> bool {
     FILED_FOR_GM.is_match(request).unwrap_or(false)
@@ -181,9 +183,9 @@ pub(crate) fn standing(spec: &str, request: &str) -> bool {
         && quotes(spec).iter().any(|q| norm(q).contains(STANDING))
 }
 
-// (problem, path) for every new feature's spec this command would stage without an approval. `messages` is asked only for a new
-// spec found (477 T284): the GM's messages are the whole transcript read, 4.2 to 6.9 s a commit on the coordinator's 763 MB one
-// (2026-12-09), and a commit staging no new feature needs none of them.
+// (problem, path) for every new feature's spec that this command would stage without an approval. `messages` is a function,
+// called only once a new spec is found: the GM's messages take a read of the whole transcript, which on a long session costs
+// seconds at each commit, and a commit that stages no new feature needs none of them.
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted
 pub(crate) fn judge_staging<'m>(
     cmd: &str,
@@ -200,7 +202,6 @@ pub(crate) fn judge_staging<'m>(
         if found[1].parse::<u32>().unwrap_or(0) < FIRST {
             continue;
         }
-        // GUARD_EDIT_OK: fix-up r434 - the same choices without closures, so each reads on one line; no decision changed
         let dir = Path::new(&path).parent().unwrap_or(Path::new(base));
         let parent = if dir.is_dir() { dir } else { Path::new(base) };
         let top = git(&parent.to_string_lossy(), &["rev-parse", "--show-toplevel"]).out;
@@ -214,7 +215,7 @@ pub(crate) fn judge_staging<'m>(
             continue;
         }
         let text = text_of(&top, &rel, worktree);
-        // an overflow's line is asked first, so one that stands reads no transcript (489 T53)
+        // the overflow line is judged first, so that one that stands costs no read of the transcript
         let over = overflow::asked(&text, &top, &found[1], worktree);
         if over == Some("") {
             continue;
@@ -248,8 +249,8 @@ fn push_repo(cmd: &str, at: usize, base: &str) -> String {
     git(&dest, &["rev-parse", "--show-toplevel"]).out
 }
 
-// A feature's state at a revision: `make open-features`'s reading of its status line and tasks, and what the guard compares; also
-// `hm_approval._state_at` for the glyph clock's reopening walk (`l7r-gate reviews`, feature 449 T89, `ask:449-T89-reviews`).
+// A feature's state at a revision, by the reading `make open-features` gives its status line and tasks, with what the guard
+// compares. The glyph clock's walk for reopened features (`l7r-gate reviews`) reads it too.
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.landed_open
 pub struct AtRev {
     // `closed`, `done - GM review pending` or `open`.
@@ -260,14 +261,14 @@ pub struct AtRev {
     pub open: BTreeSet<String>,
     // Whether its status line closes it.
     pub status_closed: bool,
-    // Whether it reads closed only because its close check could not be asked (477 T14).
+    // Whether it reads closed only because its close check could not be asked.
     pub unasked: bool,
-    // Whether it reads closed or pending only because its one open box is the GM review, which only the GM ticks (477 T15).
+    // Whether it reads closed or pending only because its one open box is the GM review, which only the GM ticks.
     pub gm_box: bool,
 }
 
-// What a feature's close check answered (477 T14): an answered empty list passes, an answered list or a raise the check itself reports
-// owes, and a launcher that timed out, failed or answered no list left it unasked.
+// What a feature's close check answered. An empty list passes. A list with entries owes, and so does an error the check itself
+// reports. A launcher that timed out, failed or answered no list leaves the check unasked.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Close {
     Passes,
@@ -275,23 +276,25 @@ enum Close {
     Unasked,
 }
 
-// The close checks asked in this process, by tree and feature directory: a push's base and HEAD, and the glyph clock's walk over a
-// feature's revisions, ask the same one.
+// The close checks asked in this process, by tree and feature directory, since a push's base and HEAD ask the same one, as do the
+// revisions of a feature that the glyph clock walks.
 static CLOSE_ASKED: LazyLock<Mutex<BTreeMap<(String, String), Close>>> =
     LazyLock::new(|| Mutex::new(BTreeMap::new()));
 
-// What `specs/<dir>` of the tree `top` answers its close check, which the state rule asks of a feature whose only open box is the GM
-// review (477 T07)? Asked of the tree as it stands, not at the revision read: the implementation check reads the working tree and
-// its history, so no revision can answer it, and the guard and `make open-features` then agree on the feature's state (477 T10).
-// In the gate's process the check it handed in (`features::close_check`); in the guard's, the tree's gate launcher's
-// `close-check --reasons-json`.
+// What the close check says of `specs/<dir>` in the tree `top`. The state rule asks it of a feature whose only open box is the GM
+// review. It is asked of the tree as it stands and not at the revision being read, because the implementation check reads the
+// working tree and its history and no revision can answer it. The guard and `make open-features` then agree on the feature's
+// state.
+//
+// In the gate's process the check is the one it handed in (`features::close_check`); in the guard's it is `close-check
+// --reasons-json` of the tree's gate launcher.
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.landed_open
 fn close_owed(top: &str, dir: &str) -> Close {
     let key = (top.to_owned(), dir.to_owned());
     if let Some(owed) = CLOSE_ASKED.lock().ok().and_then(|m| m.get(&key).copied()) {
         return owed;
     }
-    // the launcher waited on as long as the gate-write guard's tree check (451 T500)
+    // the launcher is waited on as long as the gate-write guard waits for its tree check
     let owed = owes_close(
         top,
         dir,
@@ -304,10 +307,12 @@ fn close_owed(top: &str, dir: &str) -> Close {
     owed
 }
 
-// [`close_owed`]'s answer, unkept: `handed` the check the process was handed, else the tree's gate launcher, waited on `limit`.
-// WHY a launcher that never answers leaves the check unasked, not owed (477 T14): read as owed, a feature whose only open box is the
-// GM's read open at a push's base whenever the launcher timed out or rebuilt a stale gate, so a task added to the closed feature
-// passed without the GM's approval, where `make open-features` would have read it closed.
+// The answer of [`close_owed`], not kept: by `handed`, the check the process was given, else by the tree's gate launcher, waited
+// on for `limit`.
+//
+// A launcher that never answers leaves the check unasked, not owed. Read as owed, a feature whose only open box is the GM's would
+// read open at a push's base whenever the launcher timed out or was rebuilding, and a task added to that closed feature would
+// pass without the GM's approval.
 fn owes_close(
     top: &str,
     dir: &str,
@@ -326,7 +331,7 @@ fn owes_close(
     let args = ["close-check", "--reasons-json", d.as_str(), "specs"];
     let said = ask_gate_within(root, &script, &args, limit);
     if !said.ok() {
-        // the check's own raise, as `close-check` reports one: exit 1 after its trace
+        // an error of the check itself, as `close-check` reports one: exit 1 after its trace
         let raised = said.code == 1
             && said
                 .err
@@ -340,21 +345,25 @@ fn owes_close(
     }
 }
 
-// The feature whose directory is named `dir` as `rev` of the repository `top` holds it, in either layout, or None where it did not.
+// The feature whose directory is named `dir` as `rev` of the repository `top` holds it, in either layout. None where it holds
+// none.
 #[must_use]
 pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
     let prefix = l7r_records::features::spec_dir::all_at(Path::new(top), rev)
         .into_iter()
         .find(|d| d.rsplit('/').next() == Some(dir))?;
     let show = |name: &str| git(top, &["show", &format!("{rev}:{prefix}/{name}")]).out;
-    // the ticked tasks archived in tasks-done.md are the feature's as they were in tasks.md (feature 449 T142): read alone, a feature
-    // whose every task moved there would read open at HEAD and be refused as reopened
-    // either layout at the revision: tasks-done.md, or its parts under archive/ (451 T537)
+    // the ticked tasks archived in tasks-done.md, or in its parts under archive/, are read with the open ones: from tasks.md
+    // alone, a feature whose every task was archived would read open at HEAD and be refused as reopened
     let at = |name: &str| Some(show(name)).filter(|t| !t.is_empty());
     let done =
         l7r_records::features::archive::text(&at, l7r_records::features::archive::TASKS_DONE);
-    // GUARD_EDIT_OK: 477 T330 the open tasks at the revision read whole, a rolled-over tasks.md's parts too
+    // a tasks.md too long for one file is read with its parts
+    // and its tasks that are files of their own, open and finished (498 T07)
     let open = l7r_records::features::archive::tasks_parts::full_with(&at);
+    let files = l7r_records::features::task_view::of_named(Path::new(top), rev, dir);
+    let own = [true, false].map(|o| l7r_records::features::task_view::lines(&files, o));
+    let open = l7r_records::features::tasks::joined(&open, &own.concat());
     let tasks = l7r_records::features::tasks::joined(&open, &done);
     let (spec, rows) = (show("spec.md"), show("gm-review.jsonl"));
     let status = STATUS
@@ -377,8 +386,8 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
         .lines()
         .filter(|l| !l.trim().is_empty() && !l.contains("\"reviewed\""))
         .count();
-    // `make open-features`'s rule: the GM's box the one open and no row of his to review closes it too (477 T04), where its close check
-    // passes (477 T07, T10) or could not be asked (477 T14)
+    // the rule of `make open-features`: a feature whose one open box is the GM's, with no row waiting for his review, is closed
+    // too where its close check passes or could not be asked
     let last = total > 0 && ticked + 1 == total;
     let done = status_closed || (total > 0 && ticked == total);
     let close =
@@ -414,9 +423,10 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
     })
 }
 
-// Every feature CLOSED at the push's base and OPEN at HEAD, or with a task hidden under a status that still says closed, unless HEAD's
-// spec adds an approval the GM wrote in this session (the GM, 2026-10-10). Reopened, worked and closed again within the delta passes.
-// `messages` is asked only for a reopened feature that adds a quote (477 T284, as [`judge_staging`]).
+// Every feature closed, or waiting for the GM's review alone, at the push's base and open at HEAD, or with a task hidden under a
+// status that still says closed, unless HEAD's spec adds an approval the GM wrote in this session. One reopened, worked and
+// closed again within the push passes. `messages` is called only for a reopened feature that adds a quote, for the reason
+// [`judge_staging`] gives.
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.hidden_task
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.landed_open
 fn reopened<'m>(top: &str, messages: impl Fn() -> &'m [String]) -> Vec<(String, String)> {
@@ -459,8 +469,8 @@ fn reopened<'m>(top: &str, messages: impl Fn() -> &'m [String]) -> Vec<(String, 
         {
             let kind = if reopen { "reopened" } else { "hidden-open" };
             let found = if added.is_empty() { "" } else { "-not-found" };
-            // the base read closed or pending only by the GM's one open box (477 T15), its close check perhaps unasked (477 T14): the
-            // refusal says so
+            // where the base read closed or pending only by the GM's one open box, its close check perhaps unasked, the kind
+            // records both
             let by = |f: fn(&AtRev) -> bool, tag| {
                 if reopen && was.as_ref().is_some_and(f) {
                     tag
@@ -478,16 +488,16 @@ fn reopened<'m>(top: &str, messages: impl Fn() -> &'m [String]) -> Vec<(String, 
     out
 }
 
-// A reopened kind's suffix where the base read closed only because its close check could not be asked (477 T14).
+// The suffix of a reopened kind where the base read closed only because its close check could not be asked.
 const UNASKED: &str = "-unasked";
 
-// A reopened kind's suffix where the base read closed or pending only because its one open box was the GM review (477 T15): that box
-// is the GM's to tick, so the pusher cannot close the feature again; its tasks added can be ticked or removed.
+// The suffix of a reopened kind where the base read closed or pending only because its one open box was the GM review. That box
+// is the GM's to tick, so the pusher cannot close the feature again but can tick or remove the tasks added.
 // PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.landed_open
 const GM_BOX: &str = "-gm-box";
 
-// WHY an unasked close check is kept in the kind, which the guard log records, but no longer said (477 T15): the GM-box reason says
-// all the reader acts on, and message-check cut the line twice as mechanics.
+// The line the refusal gives a kind. That the close check went unasked is in the kind for the guard log and is not said here:
+// what the line says of the GM's box is all the reader can act on.
 fn why(kind: &str, path: &str) -> String {
     let kind = kind.strip_suffix(UNASKED).unwrap_or(kind);
     let (kind, gm) = kind
@@ -528,7 +538,7 @@ fn refusal(bad: &[(String, String)], input: &str, today: &str) -> String {
         .collect::<Vec<_>>()
         .join("\n");
     let mut text = format!("\n\u{1b}[1mBLOCKED: this would add a feature with open work the GM has not approved.\u{1b}[0m\n{listed}\n");
-    // a reopen over the GM's one open box has its way out on its own line (477 T15): the pusher cannot close it again
+    // a reopening over the GM's one open box has its way out on its own line, since the pusher cannot close that feature again
     if bad
         .iter()
         .any(|(k, _)| k.starts_with("reopened") && !k.contains(GM_BOX))

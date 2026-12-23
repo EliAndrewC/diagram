@@ -1,7 +1,7 @@
-// How often a run asks git of the whole tree (477 T363): `check process-idents` is `make quick`'s longest check and the whole of
-// `make task-add`'s quick phase, and each new-layout ident cost it three greps of the tree (its `refs.json`'s `named_by` and
-// `rules`, and `rules.rs`'s check again) and each landings trigger a `git log origin/main`. One grep a run reads every new-layout
-// ident's references, and one log every landings trigger; what they find is the same, byte for byte.
+// How often a run asks git of the whole tree: `check process-idents` runs in `make quick` and in `make task-add`, and a grep of the
+// tree for each new-layout ident, or a `git log origin/main` for each landings trigger, would make its time grow with their number.
+// One grep a run reads every new-layout ident's references and finds what a grep for each would; one log serves every landings
+// trigger.
 
 use serde_json::json;
 
@@ -54,7 +54,7 @@ fn a_run_reads_main_s_log_once_for_every_landings_trigger() {
     assert_eq!(taken("log"), 1);
 }
 
-// Catches a log kept from a later day answering an earlier trigger (490 T14): the log runs from the day first asked, and a trigger
+// Catches a log kept from a later day answering an earlier trigger: the log runs from the day first asked, and a trigger
 // whose day is earlier reads it again; one whose day is later reads the kept log.
 #[test]
 fn main_s_log_is_read_again_for_an_earlier_day_alone() {
@@ -72,7 +72,7 @@ fn main_s_log_is_read_again_for_an_earlier_day_alone() {
     assert_eq!(taken("log"), 2);
 }
 
-// The one grep finds what the three found: a file naming an ident as a whole word (a binary one too) and each `<IDENT>.<rule>`
+// The one grep finds what a grep for each list would: a file naming an ident as a whole word (a binary one too) and each `<IDENT>.<rule>`
 // bounded as a whole word, outside a binary file, a file's name aside, for two idents in the same files.
 #[test]
 fn one_grep_finds_what_each_ident_s_own_greps_found() {

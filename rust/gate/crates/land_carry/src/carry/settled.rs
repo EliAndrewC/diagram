@@ -1,20 +1,18 @@
-// A conflicted `specs/*/tasks.md` hunk BOTH SIDES CHANGED, settled where the tick's rule decides it (feature 464 T118): a task's
-// block (its box's line and the lines under it) that one side REMOVED - the tick moves a ticked task to `tasks-done.md`, a withdrawal
-// drops it - or TICKED in place wins over the other side's edit of the open box. Each task block of the base is read on each side as
-// kept, removed, ticked or edited, and:
+// A conflicted `specs/*/tasks.md` hunk both sides changed, settled where the tick's rule decides it: a task's block (its box's line and the
+// lines under it) that one side removed - the tick moves a ticked task to the archive, a withdrawal drops it - or ticked in place wins over
+// the other side's edit of the open box. Each task block of the base is read on each side as kept, removed, ticked or edited, and:
 //
 // - kept on one side: the other side's fate, whatever it is (git leaves such a block in a hunk only beside another's conflict);
-// - removed or ticked on one side, edited on the other: the removal, or the ticked block (a removal over a tick: the archive holds it);
-// - edited on both, or ticked on both, to different words: STOPS - a choice between the sides, not the tick's rule.
+// - removed or ticked on one side, edited on the other: the removal, or the ticked block (a removal over a tick: the archive holds it),
+//   but for an edit that folded a finding under the box, which stops ([`lost`]);
+// - edited on both, or ticked on both, to different words: stops, a choice between the sides and not the tick's rule.
 //
-// A block either side added (a task it filed, an Occasions line) is kept where it stands, the clone's - ours - first, a block of
-// theirs ours added whole not doubled. Anything else STOPS as before: a line that is no list line, a base block with no task id a
-// side changed or dropped, a task a side moved or holds twice.
+// A block either side added (a task it filed, an Occasions line) is kept where it stands, ours first, and a block of theirs that ours added
+// too is not doubled. Anything else stops: a line that is no list line, a base block with no task id that a side changed or dropped, a
+// task a side moved or holds twice.
 //
-// WHY: on 2026-11-30 (~06:45Z) the coordinator's `make file-staged` of its tick of 464 T113 (the open line removed) met 461 T228's
-// `[blocking]` tag written on the same line on `staging`; the carry's rules (only both-added hunks) stopped it, and a hand merge
-// under `CARRY_HERE_OK` took the tick's side - the call this makes. `make carry` and `make builder-done` resolve through the same
-// rules ([`super::keep_both`]), so a hand-in meeting a tick is settled the same way.
+// `make carry`, `make file-staged` and `make builder-done` all resolve through this ([`super::keep_both`]), so a tick meets an edit alike
+// in each of them.
 
 use super::{blocks, listed, Kind, CHANGED};
 
@@ -80,9 +78,8 @@ fn fate<'a>(base: &str, held: Option<&'a str>) -> Fate<'a> {
     }
 }
 
-// A FOLDED FINDING IS NEVER DROPPED (477 T26): a note `make task-add FOLD_INTO=T<n>` wrote under an open box is work of its own, so
-// an edit that added one, met by the other side's removal or tick of the box, stops naming it - the tick's rule would drop it whole,
-// and a finding filed nowhere else would be lost.
+// A finding folded under a box is never dropped: a note `make task-add FOLD_INTO=T<n>` wrote under an open box is work of its own, filed
+// nowhere else. Where an edit added one and the other side removed or ticked the box, this names the note, and the merge stops.
 fn lost<'a>(base: &str, ours: Fate<'a>, theirs: Fate<'a>) -> Option<&'a str> {
     use Fate::{Edited, Removed, Ticked};
     let ((Edited(edit), Removed | Ticked(_)) | (Removed | Ticked(_), Edited(edit))) =
@@ -131,7 +128,7 @@ fn here<'a>(read: &Read<'a>, at: usize) -> Vec<&'a str> {
         .collect()
 }
 
-// One conflicting hunk with base lines, settled by the tick's rule (the module's doc): its merged text, or why it is left to a hand.
+// One conflicting hunk with base lines, settled by the tick's rule: its merged text, or why it is left to a hand.
 pub fn merged(ours: &[&str], base: &[&str], theirs: &[&str]) -> Result<String, String> {
     if [ours, base, theirs]
         .iter()

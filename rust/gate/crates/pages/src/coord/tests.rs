@@ -48,7 +48,7 @@ fn lines_shows_at_most_eighty_and_says_how_many() {
         ["92: end", "(1 of 92 lines shown)"]
     );
     assert!(lines(&f, "(").unwrap_err().is_err());
-    // Python's `\Z` is the end of the text; an escaped backslash before a Z is a backslash; a lone one at the end no pattern
+    // `\Z` is the end of the text; an escaped backslash before a Z is a backslash; a lone one at the end no pattern
     assert_eq!(
         lines(&f, r"end\Z").unwrap(),
         ["92: end", "(1 of 92 lines shown)"]
@@ -202,15 +202,15 @@ fn run_at(cwd: &Path, a: &[&str], vars: &[(&str, &str)]) -> l7r_gate_core::Reply
     )
 }
 
-// 484 T04: the ledger's folder takes a row (its month's file), a row out of form is refused, and a folder that cannot be written
-// (here a file stands at its path) is raised naming it.
+// The ledger's folder takes a row (its month's file), a row out of form is refused, and a folder that cannot be written (here a file
+// stands at its path) is raised naming it.
 #[test]
 fn the_ledger_row_goes_to_its_folder_and_a_folder_that_cannot_be_written_is_raised() {
     let d = l7r_gate_core::ci::fixtures::scratch("coord-cli-folder");
     let cwd = std::fs::canonicalize(&*d).unwrap();
     std::fs::create_dir_all(cwd.join("docs/records")).unwrap();
     let run = |a: &[&str], vars: &[(&str, &str)]| run_at(&cwd, a, vars);
-    // 484 T04: the folder named is the ledger too; its row is linted and goes to its month's file
+    // the folder named is the ledger too; its row is linted and goes to its month's file
     let to_folder = run(
         &["append", "docs/records/review-ledger"],
         &[("LINE", "| 2026-11-02 | glyph-check | p | PASS | r | nothing | - | verified | 9 s | 1k in (0k cached) / 0.1k out |")],
@@ -249,9 +249,8 @@ fn the_ledger_row_goes_to_its_folder_and_a_folder_that_cannot_be_written_is_rais
     );
 }
 
-// 477 T527: a feature's `briefs/handoff.md` rolls over by session - an append that would take it past the md-size bar first moves
-// its whole earlier sessions into the next numbered part, a pointer line left where they stood, so the queue's filing at its end
-// is not refused (487's reached 28,633 bytes after queue 2, 2026-12-14, split by hand).
+// A feature's `briefs/handoff.md` rolls over by session - an append that would take it to the md-size bar first moves its whole earlier
+// sessions into the next numbered part, a pointer line left where they stood, so the queue's filing at its end is not refused.
 #[test]
 fn a_handoff_at_the_bar_rolls_its_earlier_sessions_into_a_part() {
     let d = l7r_gate_core::ci::fixtures::scratch("coord-handoff");
@@ -330,7 +329,7 @@ fn a_handoff_at_the_bar_rolls_its_earlier_sessions_into_a_part() {
         0
     );
     assert!(!cwd.join("specs/487-y/briefs/handoff-1.md").exists());
-    // the new layout's handoff rolls over as today's does (498 T03)
+    // a handoff under `specs/open/features/` rolls over as one under `specs/` does
     let moved = cwd.join("specs/open/features/487-z/briefs/handoff.md");
     std::fs::create_dir_all(moved.parent().unwrap()).unwrap();
     std::fs::write(&moved, format!("{s1}{s2}{s3}\n")).unwrap();
@@ -354,8 +353,8 @@ fn a_handoff_at_the_bar_rolls_its_earlier_sessions_into_a_part() {
     assert!(!cwd.join("specs/487-x/notes/handoff-1.md").exists());
 }
 
-// 477 T527: a roll-over whose part or head cannot be written is an error naming the file - the part where the folder takes no new
-// file, the head where it is read-only.
+// A roll-over whose part or head cannot be written is an error naming the file - the part where the folder takes no new file, the head
+// where it is read-only.
 #[test]
 fn a_roll_over_that_cannot_write_names_the_file() {
     use std::os::unix::fs::PermissionsExt as _;

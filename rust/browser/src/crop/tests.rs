@@ -1,4 +1,4 @@
-// The glyph crop (feature 449 T146), on the tests' Chromium: the steps run, the PNG and the kinds written, each refusal.
+// The glyph crop, on the tests' Chromium: the steps run, the PNG and the kinds written, each refusal.
 
 use l7r_base::tempdir::TempDir;
 
@@ -54,9 +54,9 @@ fn a_crop_fails_where_the_python_died() {
     assert_eq!((options().width, options().height), (1200, 900));
 }
 
-// FR-008's one end-to-end test (ask:449-T167-realtree): the browser's (`ask:449-T80-order`: the browser behind one seam, with one
-// end-to-end test): the pinned Chromium itself, a local page rendered and a glyph on it cropped - no network, a `file://` page; and
-// (feature 449 T150) a page lit and photographed before and after.
+// FR-008's one end-to-end test (ask:449-T167-realtree):
+// the pinned Chromium itself, on local `file://` pages with no network: a page rendered, a glyph on it cropped, and a page lit and
+// photographed before and after. No other test of the crate starts a real browser.
 #[test]
 fn the_real_chromium_renders_and_crops_a_local_page() {
     let dir = TempDir::new("browser-e2e");
@@ -87,7 +87,7 @@ fn the_real_chromium_renders_and_crops_a_local_page() {
     .unwrap();
     assert!(mhtml.starts_with("From: <Saved by Blink>"));
     assert_eq!(text, "a map");
-    // (feature 449 T150) the lit page, `page_lit`'s browser half, on a page whose map API lights its one class: the shots differ there
+    // the lit page, on one whose map API lights its one class: the two shots differ there
     let lit_page = dir.path().join("lit.html");
     std::fs::write(
         &lit_page,

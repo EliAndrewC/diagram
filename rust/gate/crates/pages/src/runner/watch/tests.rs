@@ -1,6 +1,6 @@
 // The transcript readings and the watch: a stall ended, a session whose agents returned ended sooner, a session still at work, or one
-// whose transcript the Python's thread raised on, left alone - each path on counted checks, none on the host's timing (451 T47). The
-// processes a watch ends are this test's own `sleep`s, found through a scratch `/proc` that names them.
+// whose transcript has no known form, left alone - each path on counted checks, none on the host's timing. The processes a watch ends are
+// this test's own `sleep`s, found through a scratch `/proc` that names them.
 
 use std::path::Path;
 use std::time::Duration;
@@ -130,8 +130,8 @@ fn quick(after: f64, returned: f64) -> Times {
     }
 }
 
-// A wait that watches on for `checks` checks and then halts, counting each time it is asked - the watch's checks counted, never timed
-// (451 T47: a path only a scheduler reached in time went unreached once in `make static`'s coverage, as T35's injected clock).
+// A wait that watches on for `checks` checks and then halts, counting each time it is asked - the watch's checks counted, never timed: a
+// path only a scheduler reaches in time goes unreached now and then, and fails the line coverage.
 fn counted(checks: u32, asked: &mut u32) -> impl FnMut(Duration) -> bool + '_ {
     move |_| {
         *asked += 1;
@@ -139,9 +139,9 @@ fn counted(checks: u32, asked: &mut u32) -> impl FnMut(Duration) -> bool + '_ {
     }
 }
 
-// Each path the watch takes, its checks counted on this thread: a stall ended, a session whose agents returned ended though its quiet
-// is short of `after`, a session still at work or whose turn ended with nothing waiting watched on, and one whose transcript the
-// Python's thread raised on left on the first check. The bounds are infinities, so no branch turns on how long the host took.
+// Each path the watch takes, its checks counted on this thread: a stall ended, a session whose agents returned ended though its quiet is
+// short of `after`, a session still at work or whose turn ended with nothing waiting watched on, and one whose transcript has no known
+// form left on the first check. The bounds are infinities, so no branch turns on how long the host took.
 #[test]
 fn each_check_takes_its_path_however_slow_the_host() {
     let d = l7r_gate_core::ci::fixtures::scratch("watch-paths");
@@ -172,7 +172,7 @@ fn each_check_takes_its_path_however_slow_the_host() {
     // still quiet short of `returned`, or its turn ended with nothing waiting: watched on until halted, every check taken
     assert_eq!(run("q", quick(never, never), 3), ((false, 0), 4));
     assert_eq!(run("e", quick(never, always), 3), ((false, 0), 4));
-    // the transcript the Python's thread raised on: it watched no more, on its first check, with checks left
+    // the transcript of no known form: watched no more after its first check, with checks left
     assert_eq!(run("t", quick(never, always), 3), ((false, 0), 1));
     // the turn ended with reports waiting: ended though short of `after`
     let mut returned = claude_in(&proc, "r");

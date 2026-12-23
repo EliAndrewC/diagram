@@ -1,4 +1,4 @@
-// The fixtures' unit tests (feature 444 T30).
+// The fixtures' sizes, their seats and the order they are laid in.
 //
 // Research:
 //     the fixtures' tests - NONE: fixtures and assertions, deciding nothing about the place
@@ -38,8 +38,8 @@ fn frame<'a>(
 
 #[test]
 fn a_grove_farms_persimmon_may_stand_in_its_own_bands() {
-    // the house walled round by its own grove's bands: the persimmon finds a seat among them, where the same bands as another
-    // farm's buildings leave it none
+    // The same bands stand all round the house twice: as its own grove's, among which the persimmon finds a seat, and as another farm's
+    // buildings, which leave it none.
     let house = (0.0, 0.0, 46.0, 28.0);
     let yard = (0.0, 27.0, 30.0, 20.0);
     let band = (0.0, -40.0, 120.0, 40.0);
@@ -60,9 +60,8 @@ fn a_grove_farms_persimmon_may_stand_in_its_own_bands() {
     };
     let (laid, _) =
         lay(&[Kind::Persimmon], &fr, &roll, &forms, &mut t).expect("the persimmon laid");
-    // its own bands take its persimmon
     assert!(laid.iter().any(|(k, _)| *k == Kind::Persimmon));
-    // ...where the same bands as another farm's buildings leave it none
+    // The same bands as another farm's buildings.
     let walled: Vec<Rect> = std::iter::once(house).chain(fruit).collect();
     let none = frame(&walled, &ground, Some(yard), false, (0.0, &[]), &[]);
     let (kept, _) = lay(&[Kind::Persimmon], &none, &roll, &forms, &mut t)
@@ -89,7 +88,7 @@ fn every_kind_is_laid_beside_its_house_in_order_with_its_rule_kept() {
             lay(&ORDER, &fr, &roll, &forms, &mut t).expect("every kind laid on a realistic frame");
         seen += 1;
         let kinds: Vec<Kind> = laid.iter().map(|(k, _)| *k).collect();
-        // in order; every kind but the persimmon laid
+        // The kinds come in order, and every kind but the persimmon is laid.
         assert!(
             kinds
                 .windows(2)
@@ -124,7 +123,7 @@ fn a_kind_with_no_seat_refuses_the_layout_and_a_persimmon_is_simply_not_kept() {
     let forms = Forms::default();
     let roll = |s: f64| hjit(1.0, 2.0, s);
     let mut t = Counts::default();
-    // the house walled round by a ring of roofs: no bath room, no shed, no privy
+    // The ground is taken on every side of the house, so there is no bath room, no shed, no privy and no coop.
     let house = (0.0, 0.0, 46.0, 28.0);
     let wall = (0.0, 0.0, 800.0, 800.0);
     let roofs = [house];
@@ -141,12 +140,12 @@ fn a_kind_with_no_seat_refuses_the_layout_and_a_persimmon_is_simply_not_kept() {
             Err(Unlaid(_))
         ));
     }
-    // the bath room may stand on the kept ground; nothing else may
+    // The bath room may stand on the kept ground; nothing else may.
     let kept = [wall];
     let fr = frame(&roofs, &[], None, false, (0.0, &[0.0]), &kept);
     assert!(lay(&[Kind::Bath], &fr, &roll, &forms, &mut t).is_ok());
     assert!(lay(&[Kind::Shrine], &fr, &roll, &forms, &mut t).is_err());
-    // a persimmon with no seat is not kept, the rest laid
+    // A persimmon with no seat is not kept, and the layout stands.
     let fr = frame(&roofs, &ground, None, false, (0.0, &[0.0]), &[]);
     assert_eq!(
         lay(&[Kind::Persimmon], &fr, &roll, &forms, &mut t),
@@ -182,7 +181,7 @@ fn the_tables_and_rolls_hold_their_research() {
     assert_eq!(bath_wall(0.1, &forms), Wall::StableEnd);
     assert_eq!(bath_wall(0.81, &forms), Wall::FlooredRooms);
     assert_eq!(bath_wall(0.9, &forms), Wall::MainDoor);
-    // the bath room's seats, the rolled wall first, then the slides
+    // The bath room's seats: the rolled wall first, and the slides after all the recorded ones.
     let s = bath_seats(Wall::MainDoor, 46.0, 28.0, 8.0, 6.0, Some((0.0, 15.0)));
     assert_eq!(s[0].1, Wall::MainDoor);
     assert!(s.iter().any(|(_, k)| *k == Wall::FlooredRooms) && s.len() > 9);
@@ -250,7 +249,7 @@ fn the_tables_and_rolls_hold_their_research() {
         .len()
             == 8
     );
-    // a privy rolled off the sun side takes its attested places only; on it, the sector first
+    // A privy rolled off the sun side takes its attested places only; one rolled on it takes the sector first.
     let sunny = |s: f64| if (s - 101.25).abs() < 1e-9 { 0.1 } else { 0.5 };
     let shady = |s: f64| if (s - 101.25).abs() < 1e-9 { 0.9 } else { 0.5 };
     assert_eq!(

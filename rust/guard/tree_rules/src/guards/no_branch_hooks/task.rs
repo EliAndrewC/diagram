@@ -1,17 +1,16 @@
-// A handout's own branch (feature 463 T157, plan step 9 unit B3): `task/<feature>-<tasks>` is made and checked out by
-// `make builder-tree` alone, inside `l7r-gate`, whose `git` no Bash hook sees - so a hand command that MAKES a `task/` branch
-// (`git checkout -b`, `git switch -c`, `git branch <name>`, `git worktree add -b`) is refused, naming that maker. Read per simple
-// command (`l7r_tree_walk::tree::commands`), so a `task/` name in a quoted argument - a `make builder-done` MSG, a `make task-add` TITLE -
-// is a mention. A hand delete or push of a `task/` branch is left as before (the easier route: the plan names none).
-// GUARD_EDIT_OK: feature 463 T157 - a new operation: a hand-made task/ branch refused, naming make builder-tree as its one maker
+// A handout's own branch: `task/<feature>-<tasks>` is made and checked out by `make builder-tree` alone, inside `l7r-gate`, whose `git`
+// no Bash hook sees - so a hand command that MAKES a `task/` branch (`git checkout -b`, `git switch -c`, `git branch <name>`,
+// `git worktree add -b`) is refused, naming that maker. Read per simple command (`l7r_tree_walk::tree::commands`), so a `task/` name in a
+// quoted argument - a `make builder-done` MSG, a `make task-add` TITLE - is a mention. A hand delete or push of a `task/` branch
+// passes, since neither makes one.
 
 use l7r_tree_walk::tree;
 
 // The prefix of a handout's branch.
 const PREFIX: &str = "task/";
 
-// The refusal: what was refused, its one maker, the escape (message-check 2026-12-05: the command and the branch are the reader's
-// own, and the hand-in's keeping of its commit changes nothing the reader does).
+// The refusal: what was refused, its one maker, the escape. It repeats neither the command nor the branch, which its reader has just
+// written.
 pub const REFUSAL: &str = "BLOCKED (no-branch): a task/ branch is made by `make builder-tree T=<task>` (when hand-in-ref=branch), not \
 by hand; for a tree of your own, ask the session for a handout.
 Escape: put NO_BRANCH_OK=\"<why, two words or more>\" in the command.";
@@ -66,8 +65,8 @@ fn branch_new<'a>(args: &[&'a str]) -> Option<&'a str> {
     }
 }
 
-// Is `opt` a `git branch` option that leaves what is made unchanged - a force, a tracking choice, quiet, a reflog or submodules
-// (463 T160: `git branch --track task/x origin/main` made a `task/` branch past the refusal)?
+// Is `opt` a `git branch` option that leaves what is made unchanged - a force, a tracking choice, quiet, a reflog or submodules? With
+// one of these (`git branch --track task/x origin/main`) the command still makes the branch.
 fn unchanging(opt: &str) -> bool {
     const SAME: [&str; 9] = [
         "-f",

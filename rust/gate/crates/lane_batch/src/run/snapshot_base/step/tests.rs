@@ -1,6 +1,5 @@
-// The review step's decisions on descriptions held in memory (491 T04, plan D1, D4): no git, no `make`. Each test names the
-// decision it checks; the real-git tests of `run::tests::snapshot::review` it stands in for are its map's rows (`specs/
-// 491-fast-tests/plan/map-runner-run.tsv`).
+// The review step's decisions, on descriptions held in memory: no git, no `make`. The step on a real repository is tested in
+// `rust/gate/crates/lane_snapshot/src/run/tests/snapshot/review.rs`.
 
 use super::*;
 use crate::run::seam::drive;
@@ -58,7 +57,7 @@ fn gate(n: u64, red: bool) -> Beside {
     Beside { n: Some(n), red }
 }
 
-// What the decider asks of `d`, each call answered as the actor answers it, and the step's end.
+// What the decider asks of `d`, with each call answered as the actor answers it, and the step's end.
 fn walk(d: &Desc) -> (Vec<Do>, Fin) {
     let mut asked = Vec::new();
     let end = drive(d, next, |a| {
@@ -221,7 +220,7 @@ fn a_held_batch_waits_for_the_reply_its_owed_line_asks() {
     assert!(waiting(&check, &replied()));
     let fixed = json!({"event": "fixed", "batch": "lane-1", "commit": FIX, "ids": ["f1"]});
     assert!(!waiting(&check, &[replied(), vec![fixed]].concat()));
-    // awaiting a fix-up owed beside its review (468 T25): the review's own line, the review still owed
+    // awaiting a fix-up owed beside its review: the last line is the review's own and the review is still owed
     assert!(waiting(&batch(BatchState::Fixing, None), &[]));
     assert!(!waiting(&batch(BatchState::Fixing, None), &replied()));
     assert!(!waiting(&batch(BatchState::Fixing, Some(FIX)), &[]));

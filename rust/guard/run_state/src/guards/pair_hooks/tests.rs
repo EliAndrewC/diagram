@@ -1,6 +1,5 @@
-// The decider against a fixture clone whose tools are a few lines of Python answering from files the test writes - each test a
-// handful of tool starts, under a tenth of a second (FR-008). The verdicts against today's are the suite's
-// (`tests/hooks/test-pair-hooks.sh`, replayed through the shim).
+// The decider against a fixture clone whose tools are a few lines of shell answering from files the test writes. Each test starts only
+// a handful of them, to stay under the tenth of a second a test is held to. `tests/hooks/test-pair-hooks.sh` runs the guard as a hook.
 
 use std::path::{Path, PathBuf};
 
@@ -10,9 +9,8 @@ use super::{decide, find_root, is_gate_invocation, judge, resolved, Ctx};
 use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
 
-// The fake tools: the gate binary's `plan decided` and `reviews` (the checkpoint, the prerequisites and the owed lookup, feature
-// 449 T89) as one `bash` script, each answering from the clone's `.git/<file>` - the arguments after `reviews <tool>` are the
-// Python's were, so each answer reads them where it did.
+// The fake tools: a `bash` script in place of the gate launcher (`plan decided`, `reviews <tool>` and the stamp), each branch answering
+// from the clone's `.git/<file>`, and a `Makefile` for the engine key.
 const TOOLS: [(&str, &str); 2] = [
     (
         "scripts/gates/l7r-gate.sh",
@@ -122,12 +120,12 @@ fn a_gate_is_an_invocation_not_a_mention() {
     assert!(is_gate_invocation("make done"));
     assert!(is_gate_invocation("cd x && make -s FULL=1 done 2>&1"));
     assert!(is_gate_invocation("echo hi\nmake done"));
-    assert!(!is_gate_invocation("make maps")); // the self-scoping map sweep (449 T252), no gate
+    assert!(!is_gate_invocation("make maps")); // the map sweep, which is no gate
     assert!(!is_gate_invocation("echo 'make done'"));
     assert!(!is_gate_invocation("cat <<EOF\nmake done\nEOF"));
     assert!(!is_gate_invocation("make -n done"));
     assert!(!is_gate_invocation("make doneish"));
-    // feature 451 T02: the one make detector - a mention is no gate, a shell's `-c` string and a timed run are
+    // a mention is no gate; a shell's `-c` string and a timed run are
     assert!(!is_gate_invocation("echo make done"));
     assert!(is_gate_invocation("bash -c 'make done'"));
     assert!(is_gate_invocation("(timeout 2400 make done > log) &"));
@@ -230,8 +228,8 @@ fn a_glyph_unit_waits_for_its_hour_unless_glyph_due_ok_says_why() {
     assert!(due.judge().is_empty() && due.has("glyph-g1"));
 }
 
-// The escape and the unnamed unit, split from `a_glyph_unit_waits_for_its_hour_unless_glyph_due_ok_says_why` to keep each under
-// FR-008's tenth of a second, each judgment starting the fake tools (feature 449 T167).
+// Apart from `a_glyph_unit_waits_for_its_hour_unless_glyph_due_ok_says_why` to keep each under a tenth of a second, since each judgment
+// starts the fake tools.
 #[test]
 fn glyph_due_ok_needs_its_reason_and_an_unnamed_unit_waits_for_no_hour() {
     let escaped = glyph("glyph-ok", r#"GLYPH_DUE_OK="the GM asked now""#);
@@ -272,7 +270,7 @@ fn a_review_is_not_spent_on_unverified_work() {
     assert!(refusal(&bare.judge()).contains("REVIEW_PREREQ_OK needs a REASON"));
 }
 
-// A fixture at its third round of `m1`, in its feature `specs/900-x`: a tripwire is filed under a feature or not at all (451 T179).
+// A fixture at its third round of `m1`, in its feature `specs/900-x`: a tripwire is filed under a feature or not at all.
 fn third_round(tag: &str) -> Fixture {
     let f = Fixture::new(tag, "Agent", &review("m1"));
     f.set("named", "m1\n").set("green", "");
@@ -344,8 +342,8 @@ fn a_review_needs_a_green_gate_unless_pair_ok() {
     );
 }
 
-// The escape and a gate with no key, split from `a_review_needs_a_green_gate_unless_pair_ok` to keep each under FR-008's tenth of a
-// second, each judgment starting the fake tools (feature 449 T167).
+// Apart from `a_review_needs_a_green_gate_unless_pair_ok` to keep each under a tenth of a second, since each judgment starts the fake
+// tools.
 #[test]
 fn pair_ok_lets_a_review_go_and_a_gate_with_no_key_is_not_green() {
     let ok = Fixture::new("pair-ok", "Agent", &review("m1 PAIR_OK because asked"));
@@ -359,12 +357,8 @@ fn pair_ok_lets_a_review_go_and_a_gate_with_no_key_is_not_green() {
     );
 }
 
-// The 449 arbiter fix (round:building-review|building-review--county-magistracy-example@3): `PAIR_OK` and `REVIEW_PREREQ_OK` let two
-// building-reviews run on a RED paired gate on 2026-11-22, and the verdict tool recorded each NOT-REVIEWABLE (687 s and 558 s thrown
-// away); a red gate refuses the dispatch whatever those say, a running one does not, and only `GATE_RED_OK="<why>"` escapes it.
-// RED FIRST (451 T164): a unit the review tree snapshotted is keyed and gated by its snapshot - with the clone's stamp red (another
-// builder's edit) it was refused "no green gate" and its rounds keyed to the clone's tree; now its snapshot's green gate lets it go at
-// the snapshot's key, and its snapshot's red refuses it whatever the clone reads.
+// Judged by the clone's stamp, a snapshotted unit would be held whenever another builder's edit turned the clone red, its rounds counted
+// at the clone's key.
 #[test]
 fn a_snapshotted_unit_is_judged_by_its_snapshots_gate() {
     let f = Fixture::new("snap", "Agent", &review("m1"));
@@ -506,8 +500,8 @@ fn the_clone_is_the_sessions_else_the_cwds_tree() {
     assert_eq!(super::tree(None, Path::new("/c")), PathBuf::from("/c"));
 }
 
-// 463 T020 (FR-008): in the develop branch layout - the registry names the coordinator's tree under `/diagram/.worktrees/` - the
-// main checkout is main's tree whether or not a `.clones/` stands in it, and the coordinator's tree, whose `.git` is a file, is not.
+// In the develop branch layout, where the registry names the coordinator's tree under `.worktrees/`, the main checkout is main's tree
+// whether or not a `.clones/` stands in it, and the coordinator's tree, whose `.git` is a file, is not.
 #[test]
 fn in_the_develop_branch_layout_the_checkout_is_mains_tree_and_the_coordinators_is_not() {
     let d = l7r_base::tempdir::TempDir::new("guard-pair-layout");
@@ -526,7 +520,7 @@ fn in_the_develop_branch_layout_the_checkout_is_mains_tree_and_the_coordinators_
     .unwrap();
     let mut none = Session::from_input(&json!({}));
     none.main_seam = Some(main.to_string_lossy().into_owned());
-    // before step 8 writes the coordinator's entry, today's rule: no `.clones/`, not main's tree
+    // with no coordinator's entry, no layout is seen: a checkout without a `.clones/` is not main's tree
     assert_eq!(find_root(&none, &main), Some((main.clone(), false)));
     let entry = l7r_base::builder_pool::Tree {
         tree: tree.clone(),
@@ -545,7 +539,7 @@ fn in_the_develop_branch_layout_the_checkout_is_mains_tree_and_the_coordinators_
     assert_eq!(find_root(&none, &tree), Some((tree, false)));
 }
 
-// 451 T170: a prerequisite refusal's items reached a session at 1,870 characters; past the first few it names the file holding them all.
+// A long refusal costs the session that reads it, so past the first few problems it names the file that holds them all.
 #[test]
 fn many_unmet_prerequisites_name_the_first_few_and_the_file_holding_them_all() {
     let f = Fixture::new("prereq-many", "Agent", &review("m1"));
@@ -566,9 +560,8 @@ fn many_unmet_prerequisites_name_the_first_few_and_the_file_holding_them_all() {
     assert!(why.contains("REVIEW_PREREQ_OK"));
 }
 
-// RED FIRST (489 T01): a gate not built (a hook's query answered `tool::UNBUILT`, the launcher compiling nothing) skips the review
-// checks - the glyph hour, the prerequisites, the clone's green stamp, a snapshot's gate - each of which refused before. The units
-// named still come from the lookup, so each check is reached.
+// A gate not built (a hook's query answered `tool::UNBUILT`, the launcher compiling nothing) skips the review checks: the glyph hour,
+// the prerequisites, the clone's green stamp and a snapshot's gate. The units named still come from the lookup, so each check is reached.
 #[test]
 fn a_gate_not_built_skips_the_review_checks() {
     let unbuilt = |f: &Fixture| {

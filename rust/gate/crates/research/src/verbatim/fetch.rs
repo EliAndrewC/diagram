@@ -1,11 +1,12 @@
-// Fetching a page (`quote_verbatim.Pages`, feature 449 T145): each URL once, each host at most once after it refuses, a timeout on every
-// fetch, the charset honored, a PDF not read. THE ONE SEAM TO THE NETWORK: [`Transport`], whose real form runs `curl` as an external
-// program - as `pdftotext` stays one (`ask:449-T80-order`), and no HTTP or TLS crate enters the gate's build - asked to behave as Python's
-// `urllib.request.urlopen` did: HTTP/1.1, the same two headers, redirects followed (ten at most), a 20 s stall a failure, a status
-// outside 2xx `HTTPError: HTTP Error <code>: <reason>` from the last response's own status line. The proxy settings of the environment
-// (`http_proxy`, `https_proxy`, `no_proxy`) reach curl as they reached urllib. A failure below HTTP (a refused connection, a bad
-// certificate, a stall) is named by curl's own words inside the Python's fixed form `<kind>: <words>`, the library's text being the
-// Rust's (`ask:449-T066-json-message`).
+// Fetching a page: each URL once, a host no more once any fetch from it has failed, a 404 included, a timeout on every fetch, the charset
+// honored, a PDF not read.
+// THE ONE SEAM TO THE NETWORK: [`Transport`], whose real form runs `curl` as an external program, so that no HTTP or TLS crate enters the
+// gate's build: HTTP/1.1, a browser's `User-Agent` and an `Accept-Language`, redirects followed (ten at most), a 20 s stall a failure.
+// `curl` itself reads the environment's proxy settings (`http_proxy`, `https_proxy`, `no_proxy`).
+//
+// A failure is named `<kind>: <words>`, the kinds Python's names for them: a status outside 2xx is `HTTPError: HTTP Error <code>:
+// <reason>` from the last response's own status line, a failure below HTTP (a refused connection, a bad certificate, a stall) is a
+// `URLError` in curl's own words, `OSError` a `curl` that could not be started, and `UnicodeEncodeError` a host name IDNA refuses.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -53,7 +54,7 @@ impl Got {
     }
 }
 
-// `urllib.parse.urlsplit`'s five parts, or its `ValueError`.
+// A URL's scheme, host part (netloc), path, query and fragment, split as Python's `urllib.parse.urlsplit` splits them.
 //
 // # Errors
 // A netloc with one bracket, a bracketed host that is not an IPv6 address, or one NFKC turns into a delimiter.
@@ -102,7 +103,7 @@ pub fn urlsplit(url: &str) -> Result<[String; 5], String> {
     Ok([scheme, netloc, url, query, fragment])
 }
 
-// `_check_bracketed_netloc` and `_check_bracketed_host`.
+// Refuses a netloc whose brackets hold no IPv6 or IPvFuture address, or have something other than a port after them.
 fn bracketed(netloc: &str) -> Result<(), String> {
     let host_port = netloc.rsplit('@').next().unwrap_or("");
     let invalid = || Err("Invalid IPv6 URL".to_owned());
@@ -137,7 +138,7 @@ fn bracketed(netloc: &str) -> Result<(), String> {
         .map_err(|_| format!("'{host}' does not appear to be an IPv4 or IPv6 address"))
 }
 
-// `_checknetloc`: a netloc whose NFKC form holds a delimiter it did not.
+// Refuses a netloc whose NFKC form holds a delimiter it did not: the host asked would not be the one the URL shows.
 fn check_netloc(netloc: &str) -> Result<(), String> {
     if netloc.is_ascii() {
         return Ok(());
@@ -155,7 +156,7 @@ fn check_netloc(netloc: &str) -> Result<(), String> {
     Ok(())
 }
 
-// `urllib.parse.quote(text, safe)`: each byte of the UTF-8 outside the always-safe set and `safe` as `%XX`.
+// `text` percent-encoded: each byte of the UTF-8 outside the always-safe set and `safe` as `%XX`.
 #[must_use]
 pub fn quote(text: &str, safe: &str) -> String {
     let mut out = String::with_capacity(text.len());
@@ -229,10 +230,10 @@ fn punycode(label: &str) -> String {
     out
 }
 
-// `netloc.encode("idna")`: an ASCII netloc as it is, each label checked; another label nameprepped (folded and NFKC) and punycoded.
+// A netloc in IDNA: an ASCII label as it is, another folded, put in NFKC and, where it is still not ASCII, punycoded; each checked.
 //
 // # Errors
-// An empty label before the last, or one of 64 characters or more (Python's `UnicodeError`).
+// An empty label before the last, or one of 64 characters or more.
 pub fn idna(netloc: &str) -> Result<String, String> {
     let labels: Vec<&str> = netloc
         .split(['.', '\u{3002}', '\u{ff0e}', '\u{ff61}'])
@@ -257,7 +258,7 @@ pub fn idna(netloc: &str) -> Result<String, String> {
     Ok(out.join("."))
 }
 
-// `quoted_url`: `url` with a non-ASCII path or query percent-encoded and its host in IDNA, the fragment dropped.
+// `url` with a non-ASCII path or query percent-encoded and its host in IDNA, the fragment dropped.
 //
 // # Errors
 // What `urlsplit` or the IDNA encoding refused.
@@ -270,7 +271,7 @@ pub fn quoted_url(url: &str) -> Result<String, String> {
     };
     let path = quote(&path, "/%:@!$&'()*+,;=~-._");
     let query = quote(&query, "=&%:@!$'()*+,;/?~-._");
-    // `urlunsplit` keeps an empty netloc for a scheme that uses one and a path that is empty or absolute
+    // an empty netloc is kept (`file:///x`) for a scheme that uses one and a path that is empty or absolute, as Python's `urlunsplit` does
     let uses_netloc = [
         "",
         "ftp",
@@ -304,8 +305,7 @@ pub fn quoted_url(url: &str) -> Result<String, String> {
         || (!scheme.is_empty()
             && uses_netloc.contains(&scheme.as_str())
             && (path.is_empty() || path.starts_with('/')));
-    // `urlunsplit` puts a `/` between a netloc and a relative path; split from a URL here, the path after a netloc is empty or starts
-    // with one, so it never has to
+    // no `/` is put between the netloc and the path: split from a URL, the path after a netloc is empty or starts with one
     let mut out = if kept {
         format!("//{netloc}{path}")
     } else if path.starts_with("//") {
@@ -322,7 +322,7 @@ pub fn quoted_url(url: &str) -> Result<String, String> {
     Ok(out)
 }
 
-// `is_pdf`: by its type, or a path ending in `.pdf` or `/_pdf`.
+// A PDF by its type, or by a path ending in `.pdf` or `/_pdf`.
 #[must_use]
 pub fn is_pdf(url: &str, content_type: &str) -> bool {
     let path = urlsplit(url)
@@ -333,7 +333,7 @@ pub fn is_pdf(url: &str, content_type: &str) -> bool {
         || path.ends_with("/_pdf")
 }
 
-// `Pages.name_for`: an offline copy's file name, the URL's hash.
+// An offline copy's file name, the URL's hash.
 #[must_use]
 pub fn name_for(url: &str) -> String {
     let hex = l7r_base::sha256::hex(url.as_bytes());
@@ -348,14 +348,14 @@ pub struct Response {
     pub body: Vec<u8>,
 }
 
-// The one seam to the network: fetch `url` (already quoted), its PDF body left unread where the type says PDF.
+// The one seam to the network: fetch `url` (already quoted). A PDF's body comes back too, and [`Pages`] drops it.
 pub trait Transport {
     // # Errors
-    // What the Python's `urlopen` raised, as `<kind>: <words>`.
+    // Why it could not be fetched, as `<kind>: <words>`.
     fn open(&mut self, url: &str) -> Result<Response, String>;
 }
 
-// `email.message`'s `get_content_charset` of a `Content-Type` value: the `charset` parameter, unquoted and lower-cased.
+// The `charset` parameter of a `Content-Type` value, unquoted and lower-cased; "" where it has none.
 #[must_use]
 pub fn charset_of(content_type: &str) -> String {
     content_type
@@ -370,7 +370,7 @@ pub fn charset_of(content_type: &str) -> String {
 pub const TIMEOUT: u32 = 20;
 pub const UA: &str = "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0";
 
-// The real transport: `curl`, asked to behave as `urlopen` did (`program` the command run, the tests' seam).
+// The real transport, `curl`; `program` is the command run, which a test replaces.
 pub struct Curl {
     pub program: String,
 }
@@ -383,7 +383,8 @@ impl Default for Curl {
     }
 }
 
-// The last status line's code and reason among `headers` (each response of a redirect chain writes its own block).
+// The last status line's code and reason among `headers`, and that response's content type (each response of a redirect chain writes its
+// own block).
 #[must_use]
 pub fn last_status(headers: &str) -> (u32, String, String) {
     let (mut code, mut reason, mut ctype) = (0, String::new(), String::new());
@@ -431,8 +432,7 @@ impl Transport for Curl {
             .map_err(|e| format!("OSError: {e}"))?;
         let headers =
             String::from_utf8_lossy(&std::fs::read(&head).unwrap_or_default()).into_owned();
-        // TOO MANY REDIRECTS (curl's 47): `urlopen`'s own refusal, named by the last redirect's status line - it allows ten, as curl is
-        // told to, and refuses a URL visited a fifth time sooner, with the same words
+        // curl's exit 47 is too many redirects, named by the last redirect's status line
         if done.status.code() == Some(47) {
             let (code, reason, _) = last_status(&headers);
             return Err(format!("HTTPError: HTTP Error {code}: The HTTP server returned a redirect error that would lead to an infinite loop.\nThe last 30x error message was:\n{reason}"));
@@ -457,7 +457,7 @@ impl Transport for Curl {
     }
 }
 
-// `Pages`: each URL fetched once, each host at most once after it refuses; `offline` reads saved pages by URL hash.
+// The pages of one run: each URL fetched once, a host not asked again after a failed fetch; `offline` reads saved pages by URL hash.
 pub struct Pages {
     pub offline: Option<PathBuf>,
     pub transport: Box<dyn Transport>,
@@ -477,10 +477,10 @@ impl Pages {
         }
     }
 
-    // `get`: the page, fetched the first time it is asked for.
+    // The page, fetched the first time it is asked for.
     //
     // # Errors
-    // A URL `urlsplit` refuses (Python's `ValueError`, which the Python's run did not catch).
+    // A URL [`urlsplit`] refuses.
     pub fn get(&mut self, url: &str) -> Result<Got, String> {
         if let Some(got) = self.seen.get(url) {
             return Ok(got.clone());

@@ -1,0 +1,2 @@
+- The files of the generator named for homesteads or their fixtures: a run's `commands.txt`.
+- The bound: a name is all it reads. Once such stages stand, the measure is whether any stage after them adds to a homestead.

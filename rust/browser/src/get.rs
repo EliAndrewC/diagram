@@ -1,13 +1,11 @@
-// A plain request in the browser's context: what Playwright's `context.request.get` did for `archive.py` (feature 449 T146). Playwright
-// sent it from its own HTTP client, not from the page, with the context's user agent and cookies, and stored the cookies the response
-// set back into the context, so a page rendered after it carried them (observed 2026-11-16: `Storage.getCookies` before the request,
-// `Storage.setCookies` after, in Playwright's protocol log). Here `curl` is that client, run as an external program as the gate's
-// `research::verbatim::fetch` runs it (`ask:449-T80-order`: pdftotext and curl stay external programs), its cookie jar filled from the
-// context before and read back into it after.
+// A plain request in the browser's context: Playwright's `context.request.get`. Playwright sends it from its own HTTP client, not from
+// the page, with the context's user agent and cookies, and stores the cookies the response sets back into the context, so that a page
+// rendered after it carries them. Here `curl` is that client, run as an external program, its cookie jar filled from the context before
+// and read back into it after.
 //
-// A failure reads as Playwright's did (`APIRequestContext.get: <why>`), Node's words for the common ones - `connect ECONNREFUSED`,
-// `getaddrinfo ENOTFOUND`, the timeout, the redirect cap - and curl's own words for the rest (`ask:449-T066-json-message`: a library's
-// own error text inside the fixed words).
+// A failure reads as Playwright's (`APIRequestContext.get: <why>`), with Node's words for the common ones - `connect ECONNREFUSED`,
+// `getaddrinfo ENOTFOUND`, the timeout, the redirect cap - and curl's own words for the rest. The words matter: the archive records them,
+// and the gate's `access_tags.rs` tells a site that is down from one that refused by such words.
 
 use std::net::ToSocketAddrs;
 use std::path::Path;
@@ -33,8 +31,8 @@ pub struct Ask<'a> {
     pub headers: &'a [(String, String)],
     // The longest wait for a connection or for the next byte: a stalled server fails here.
     pub timeout: Duration,
-    // The whole request's cap, however steadily its body still arrives (454 T17: a 175 MB thesis scan took 291 s at a steady rate, and a
-    // total cap of `timeout` cut it off at 60 s).
+    // The whole request's cap, however steadily its body still arrives. It is apart from `timeout` because a large scan can take minutes
+    // at a steady rate (one of 175 MB took nearly five), which a total cap of one minute would cut off.
     pub whole: Duration,
     pub max_redirects: u32,
     pub user_agent: &'a str,
@@ -68,8 +66,8 @@ fn jar_line(c: &Value) -> String {
     )
 }
 
-// The cookies of a Netscape jar, as `Storage.setCookies` takes them - `sameSite` Lax, as Playwright stored a response's cookie that
-// named none.
+// The cookies of a Netscape jar, as `Storage.setCookies` takes them. `sameSite` is Lax, which Playwright stores for a response's cookie
+// that names none; a jar does not say.
 fn jar_cookies(jar: &str) -> Vec<Value> {
     let mut out = Vec::new();
     for line in jar.lines() {
@@ -126,8 +124,8 @@ fn why(
         .port
         .unwrap_or(if parsed.scheme == "http" { 80 } else { 443 });
     match code {
-        // Node named the resolver's own answer: EAI_AGAIN where no name server answered (a host with no network), ENOTFOUND where the
-        // name does not exist; asked again here, as `getaddrinfo` is what both read
+        // Node names the resolver's own answer: EAI_AGAIN where no name server answered (a host with no network), ENOTFOUND where the
+        // name does not exist. curl's code 6 covers both, so the resolver is asked again here
         Some(6) => {
             let code = match resolve(&parsed.host, port) {
                 Err(e) if e.contains("Temporary failure") => "EAI_AGAIN",
@@ -247,8 +245,8 @@ pub fn get(browser: &mut Browser, ask: &Ask<'_>, out: &Path) -> Result<Got, Stri
     let effective = next();
     let content_type = next();
     let redirects: u32 = next().parse().unwrap_or(0);
-    // no redirect: the URL as asked, its fragment kept, as `response.url` reported it; else where the redirects ended, read as Node
-    // read it
+    // no redirect: the URL as asked, its fragment kept, which is what Playwright's `response.url` reports; else where the redirects
+    // ended, serialized the same way
     let final_url = if redirects == 0 {
         parsed.href
     } else {

@@ -1,4 +1,4 @@
-// The superseded fix-ups the next one asked takes (468 T58): those ended since the last fix-up asked, a folded one left out.
+// The superseded fix-ups that the next one asked takes: those ended since the last fix-up asked, a folded one left out.
 
 use serde_json::{json, Value};
 
@@ -57,8 +57,8 @@ fn the_fix_ups_ended_superseded_since_the_last_one_asked_are_pending_until_folde
     assert_eq!(pending(&folded), own(&[("r2", "lane-2")]));
 }
 
-// 468 T84: the reds a gate measures again - a crate's or a file's lint, format, test or cover-run, a guard message - are left to the
-// next batch's gate; a tier review's finding, a first-pass row (though its text ends in a step's word) and an unknown form are not.
+// The reds a gate measures again - a crate's or a file's lint, format, test or cover-run, a guard message - are left to the next
+// batch's gate; a tier review's finding, a first-pass row (though its text ends in a step's word) and an unknown form are not.
 #[test]
 fn a_red_a_gate_measures_is_left_and_a_finding_or_a_row_is_folded() {
     for unit in [
@@ -80,7 +80,7 @@ fn a_red_a_gate_measures_is_left_and_a_finding_or_a_row_is_folded() {
     }
 }
 
-// 468 T58, T84: what the `owed` line says of a fold - the commit parked, carried already, or its builder told to stop.
+// What the `owed` line says of a fold: the commit parked, carried already, or its builder told to stop.
 #[test]
 fn a_fold_s_words_say_the_reds_taken_those_left_and_what_became_of_the_commit() {
     let sha = "c0ffee0123456789";
@@ -99,8 +99,8 @@ fn a_fold_s_words_say_the_reds_taken_those_left_and_what_became_of_the_commit() 
     assert!(one.words("r1", "lane-1").ends_with("its builder, where still at work, stops now - tell it: a hand-in of its work is parked at refs/l7r/fixup-ended/lane-1 for this fix-up, never carried"));
 }
 
-// 468 T58, T84: the superseded fix-up's review finding is amended into the new entry, the reds a gate measures left, and one
-// `folded` line written; folded once.
+// The superseded fix-up's review finding is amended into the new entry, the reds a gate measures left, and one `folded` line
+// written; folded once.
 #[test]
 fn the_next_fix_up_takes_a_superseded_one_s_review_finding_and_leaves_its_measured_reds() {
     let t = TempDir::new("lane-fold");

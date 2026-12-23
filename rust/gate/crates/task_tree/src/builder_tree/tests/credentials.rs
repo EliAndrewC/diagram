@@ -1,7 +1,7 @@
-// THE CLONE'S GITHUB CREDENTIAL FILE IN EACH TREE THE POOL MAKES (feature 464 T60): the container's credential helper reads
-// `<git rev-parse --absolute-git-dir>/github-credentials`, which in a linked worktree is `<common>/worktrees/<name>`, so a tree the pool
-// makes - a builder's cold tree, the correctness tier's, the lane's made again - gets the clone's file copied into its own git
-// directory, mode 600, and a clone with none gets none. Every value here is a dummy.
+// The clone's GitHub credential file in each tree the pool makes. The container's credential helper reads `<git rev-parse
+// --absolute-git-dir>/github-credentials`, which in a linked worktree is a path of its own under `<common>/worktrees/<name>`. So a
+// tree the pool makes - a builder's cold tree, the correctness tier's, the lane's made again - gets the clone's file copied into
+// its own git directory, mode 600, and a clone with none gives none. Every value here is a dummy.
 
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::Path;
@@ -117,7 +117,7 @@ fn a_tree_s_own_file_is_left_as_it_stands() {
     ));
 }
 
-// Catches a directory with no `.git` of its own read as a tree because git names the checkout above it (476 T49).
+// Catches a directory with no `.git` of its own read as a tree because git names the checkout above it.
 #[test]
 fn a_directory_with_no_git_of_its_own_names_no_git_directory() {
     let (_dir, root) = layout_world("pool-git-dir-none");

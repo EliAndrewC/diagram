@@ -1,5 +1,4 @@
-// 502 T21: the one reader names what `git ls-files --others --exclude-standard` names, whatever stands in the tree, and a hold scans
-// once.
+// The one reader names what `git ls-files --others --exclude-standard` names, whatever stands in the tree, and a hold scans once.
 
 use std::path::Path;
 

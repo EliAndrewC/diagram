@@ -1,11 +1,11 @@
-// A LISTED TASK SET ASIDE FOR ITS SIZE (499 T17): where the ranking sets a task of the standing run list aside, its own brief refused by
-// the sizing rule (`policy::passed::set_aside`, `unlisted_aside`), the runner never briefs it, so no refusal of its says why it
-// stands unbuilt: one `owed` line a list names it, what holds it and what mends it. Written [`INFO`]: the trees are filled by the
-// tasks below it, so it is summed up at the session's next wake. WHY: on 2026-12-20 the run list's 494 T98, over a brief's six
-// things measured, was tried about once a minute from 15:36Z.
+// A LISTED TASK SET ASIDE FOR ITS SIZE: where the sizing rule refuses the brief of a task of the standing run list, the ranking
+// sets the task aside (`policy::passed::set_aside`, `unlisted_aside`) and the runner never briefs it, so no refusal of the
+// runner's says why it stands unbuilt. Each such task gets one `owed` line a list, naming it, what holds it and what mends it.
+// The line is written [`INFO`], to be summed up at the session's next wake, because the tasks below it on the list fill the trees
+// meanwhile.
 //
-// READ AFTER THE SWEEP'S BRIEFS, as `super::dry` is, and only where the sweep wrote a line or a tree stands free: a quiet poll
-// with every tree at work ranks nothing.
+// It is read after the sweep's briefs, as `super::dry` is, and only where the sweep wrote a line or a tree stands free, so that a
+// quiet poll with every tree at work ranks nothing.
 
 use std::path::Path;
 
@@ -18,8 +18,8 @@ use crate::{log, moves};
 // The move a listed task set aside for its size logs, once a list.
 pub const SIZED: &str = "run-sized";
 
-// The lines of the standing list's tasks set aside for their size, each with its move, at `now`, where the sweep `moved` or a tree
-// stands free; none for a task said of this list already. The lines written.
+// The lines of the standing list's tasks set aside for their size, each with its move, at `now`, where the sweep `moved` or a
+// tree stands free; none for a task already said of this list. The lines written are returned.
 #[must_use]
 pub fn said(common: &Path, now: &str, moved: bool) -> Vec<Value> {
     let Some(run) = l7r_lane::pool_hold::run::read(common) else {

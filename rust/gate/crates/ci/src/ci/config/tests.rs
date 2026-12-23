@@ -19,7 +19,8 @@ fn the_tree_s_file_is_read_with_defaults_and_a_missing_one_names_every_place() {
     let refused = load_from(&place).unwrap_err();
     assert!(
         refused.contains(&dir.display().to_string())
-            && refused.contains("copy development-secrets.ini.example")
+            && refused.contains("\"[github]\" and \"codebuild_pat = <the token>\"")
+            && refused.contains("docs/process/container.md")
     );
     put(
         &dir,

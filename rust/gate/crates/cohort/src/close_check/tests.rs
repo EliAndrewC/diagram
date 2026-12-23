@@ -1,6 +1,5 @@
-// `l7r-gate close-check` on scratch repositories: every form, the usage log, every raise (feature 449 T127). The same outputs as
-// `scripts/gates/close_check.py` are the differential's (`scratchpad/t127/diff.py`); these pin the branches. The implementation check
-// is handed in since feature 449 T132 (`claims::impl_check`, whose own tests hold its answers): these hand in stand-ins.
+// `l7r-gate close-check` on scratch repositories: every form, the usage log and every error. The implementation check is handed in,
+// so these tests hand in stand-ins; the real one's tests are `claims::impl_check`'s.
 
 use std::path::Path;
 use std::process::Command;
@@ -142,15 +141,15 @@ fn the_push_asks_every_touched_feature_that_reads_closed() {
     let want = "200-a has no report.md - `make feature-report F=200 WRITE=1` writes it (FR-009)\n";
     assert_eq!(run(&root, &["--push"]).stdout, want);
     assert_eq!(run(&root, &["--push", "HEAD~1...HEAD", "ignored"]).code, 0);
-    // a broken vocabulary fails every state, as `--each-state` did
+    // a broken vocabulary fails every state
     put(&root, ".tooling/affects.json", "{");
     assert!(run(&root, &["--push"])
         .stderr
         .contains("open-features --each-state"));
 }
 
-// 461 T37: at a hand-in the push asks the features the work applied on the base it names touches - a feature a staged batch below
-// that base closed is not the work's, and one the work closes, staged on the base uncommitted, is.
+// At a hand-in the push asks the features touched by the work applied on the base the hand-in names. A feature that a staged batch
+// below that base closed is not the work's; one the work closes, still uncommitted, is.
 #[test]
 fn at_a_hand_in_the_push_asks_the_features_the_work_touches() {
     let root = repo("close-hand-in");
@@ -251,8 +250,8 @@ fn the_process_form_reads_its_working_directory() {
     );
 }
 
-// 477 T34: what a filing asks of the directories it would put on `staging` - each that reads closed and owes, with the push's
-// reasons; one open, or closed and owing nothing, is not named.
+// What a filing asks of the directories it would put on `staging`: each that reads closed and owes is named, with the push's
+// reasons. One that is open, or closed and owing nothing, is not.
 #[test]
 fn what_each_closed_directory_owes_is_the_push_s_reasons() {
     let root = repo("close-owed");

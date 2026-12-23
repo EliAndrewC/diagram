@@ -1,18 +1,16 @@
-// A KEPT LINE CARRIES ITS TIME, AND A STAND SAYS IT (477 T91): each line of a kept file (`rust-checks/<check>-<crate>`, the binaries
-// that passed, a coverage run's binaries) is a key and the second, past the epoch, it was kept - `<key> <secs>` - and a crate whose
-// key stands says when: `<check> unchanged on <crate> - its last green result stands (kept 2026-12-06T12:48:34Z, 3 min ago)`.
+// A KEPT LINE CARRIES ITS TIME, AND A STAND SAYS IT: each line of a kept file (`rust-checks/<check>-<crate>`, the binaries that passed,
+// a coverage run's binaries) is a key and the second, past the epoch, it was kept - `<key> <secs>` - and a crate whose key stands says
+// when: `<check> unchanged on <crate> - its last green result stands (kept 2026-12-06T12:48:34Z, 3 min ago)`.
 //
-// WHY: 477 T86's builder read a stand on its own `make builder-checks` run 1 green (12:48:29-34Z, its test lines cut off by
-// `tail -8` under a file-scale red, the log then overwritten by run 2) as stale and filed T87, which found no stale key
-// (`/diagram/.git/l7r-reports/477-T87.md`); the line named no time a reader could set beside their own runs. The kept file's mtime,
-// the task line's first thought, would not do: a later green of another key (an edit tried and taken back) moves it past the
-// standing key's own, and a stand on a passed binary writes the file as it stands. A line kept before T91 has no time: its key still
-// stands, and the stand says its time is not recorded.
+// WHY: a reader sets the time beside their own runs; without it a stand on their own green of minutes before reads as a stale one. The
+// kept file's mtime would not do: a later green of another key (an edit tried and taken back) moves it past the standing key's own,
+// and a stand on a binary that already passed writes the file anew, though its green is older. A line that names no time is read too:
+// its key stands, and the stand says its time is not recorded.
 
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-// The lines a kept file holds, the last eight (a GUESS knob since 449 T93: an edit tried and taken back finds its earlier green).
+// The lines a kept file holds, the last eight (a GUESS knob: more than one, so an edit tried and taken back finds its earlier green).
 // PROCESS: GUESS
 const KEEP: usize = 8;
 
@@ -96,8 +94,7 @@ pub(in crate::rustc) fn ago(secs: u64) -> String {
 mod tests {
     use super::{keep_line, kept_lines};
 
-    // A stand on a line that names no time keeps its key with none, and the file keeps its last eight lines (lane-279's r330: the
-    // timeless arm no test reached).
+    // A stand on a line that names no time keeps its key with none, and the file keeps its last eight lines.
     #[test]
     fn a_key_kept_with_no_time_is_kept_bare_and_the_file_keeps_its_last_eight() {
         let dir = std::env::temp_dir().join(format!("477-t85-stood-{}", std::process::id()));

@@ -141,7 +141,7 @@ fn approach(item6: &str, item2: &str, item9: &str) -> String {
 #[test]
 fn an_approach_block_of_template_wording_and_ids_decides_nothing() {
     let template = super::template_answers()[&6].clone();
-    // the wording the approach gate read from `task-add.py`'s source until feature 449 T135, byte for byte
+    // the wording `make task-add` writes for item 6, byte for byte
     assert_eq!(
         template,
         format!(
@@ -154,7 +154,7 @@ fn an_approach_block_of_template_wording_and_ids_decides_nothing() {
         "**D1 - a rule.** x\n",
     );
     let nine = "Its tests red without D1.";
-    // the archive marker a tick leaves on the block's tail is no answer's (500 T34)
+    // the archive marker a tick leaves on the block's tail is no answer's
     let marker = "<!-- plan-archive: T58 to T58 moved to plan-done.md, 2026-12-21 (feature 375 FR-044) -->\n";
     let tail = format!("{}\n{marker}", approach(&template, "D1; FR-001.", nine));
     assert!(decides_nothing(key, &tail, plan, ""));

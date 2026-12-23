@@ -1,7 +1,6 @@
-// THE ONE RUST COMMENT FORM AT A HAND-IN ONTO `staging` (477 T576, the GM 2026-12-15: plain `//` everywhere). `make builder-checks`
-// asks it of the builder's tree, and here it is held: `l7r-gate check comment-form --delta` asked in process of the work in its tree
-// against the base it was applied onto, so only the lines the work wrote are judged - never a `///` the workspace held before its
-// sweep, nor another task's.
+// The one Rust comment form, plain `//`, at a hand-in onto `staging`. `make builder-checks` asks it of the builder's tree, and here
+// it is held: `l7r-gate check comment-form --delta` is asked of the work against the base it was applied onto, so only the lines
+// the work wrote are judged and never another task's.
 
 use super::super::Land;
 use super::{own_check, Asked};
@@ -21,7 +20,7 @@ mod tests {
     use super::super::tests::pool;
     use super::{refusal, Asked};
 
-    // RED FIRST (477 T576): a doc marker the work wrote is refused at the hand-in with the check's own line; the plain form is not.
+    // A doc marker the work wrote is refused at the hand-in with the check's own line; the plain form is not.
     #[test]
     fn a_doc_marker_the_work_writes_is_refused_at_the_hand_in() {
         let (_dir, _root, tree) = pool("hand-in-comment-form");

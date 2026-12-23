@@ -1,5 +1,6 @@
-// 499 T44, 502 T02: the line rendered from the switch home's `docs/settings/status-line.jinja` - its words and order changed by that
-// file alone, the last good one used, said after the line, where it does not read; and the values the lane fills it with.
+// The line as the switch home's `docs/settings/status-line.jinja` gives it: its words and order change with that file alone;
+// where the file does not read, the last good one is used and that is said after the line; and the values that the lane fills it
+// with.
 
 use l7r_gate_core::ci::fixtures::{git, put, repo};
 use serde_json::json;
@@ -16,7 +17,7 @@ fn the_line_takes_its_words_and_order_from_the_settings_file() {
     put(root, FILE, text);
     let line = format!("nothing to land | 0 of {n}, {n} free");
     assert_eq!(whole(root), format!("{line}\n"));
-    // 501 T02: a field this build does not name reads as nothing, with no note; a broken file is said, the last good one used
+    // a field that this build does not name reads as nothing, with no note; a broken file is said, and the last good one used
     let newer = format!("{text}{{% if nope %}}{{{{ nope }}}} newer{{% endif %}}\n");
     put(root, FILE, &newer);
     assert_eq!(whole(root), format!("{line}\n"));
@@ -28,7 +29,7 @@ fn the_line_takes_its_words_and_order_from_the_settings_file() {
     assert!(note.is_some_and(|n| n.ends_with(": the last one that did is used\n")));
 }
 
-// 502 T02: the minutes since a snapshot's start and the run's number reach the template, as plain numbers.
+// The minutes since a snapshot's start and the run's number reach the template as plain numbers.
 #[test]
 fn the_minutes_since_a_start_reach_the_template_as_a_number() {
     let dir = repo("lane-segment-format-minutes");

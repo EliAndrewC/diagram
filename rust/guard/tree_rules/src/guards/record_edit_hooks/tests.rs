@@ -18,7 +18,7 @@ fn event(cwd: Option<&Path>, tool: &str, ti: &Value) -> Event {
     }
 }
 
-// The tree's gate launcher, stood in for (491 T58): it prints `out`.
+// The tree's gate launcher, stood in for: it prints `out`.
 fn gate(tree: &Path, out: &'static str) {
     let script = tree.join("scripts/gates/l7r-gate.sh");
     l7r_base::testkit::launcher(&script, move |_| l7r_base::testkit::says(0, out));
@@ -99,8 +99,8 @@ fn the_route_rewrites_or_refuses() {
     assert!(call(&e, &root, &root).is_empty());
 }
 
-// 451 T500: the route is asked of the launcher by `bash`, not by its `#!/usr/bin/env bash` (2.5 ms a call), so a launcher with
-// no shebang and no exec bit still answers.
+// The route is asked of the launcher by `bash`, not by its `#!/usr/bin/env bash`, whose `env` is one more program to start on every
+// call, so a launcher with no shebang and no exec bit still answers.
 #[test]
 fn the_route_is_asked_of_the_launcher_by_bash_not_its_shebang() {
     l7r_base::log::quiet();

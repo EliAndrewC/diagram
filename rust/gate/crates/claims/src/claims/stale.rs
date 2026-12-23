@@ -1,17 +1,14 @@
-// The drawing pages still stating a changed constant's OLD figure (feature 385 T62, plan D81; `scripts/record/claims_stale.py`), which
-// `make claims-owed` prints as a flag, never a refusal. A `.rs` constant is read here (the `.py` constants' arm, asked of the Python,
-// left with the engine's Python, feature 449 T158) (feature 449 T165, the GM 2026-11-17: the claims tools
-// track the Rust engine before S7 ports it), so a research number changed in `rust/phases` - or in a crate the engine's slices add -
-// names the pages still stating its old figure at the edit, as T10's dike-pond inset would have been (`ask:t10-findings-at-landing`).
+// The drawing pages still stating a changed constant's OLD figure, which `make claims-owed` prints as a flag, never a refusal: a
+// research number changed in the Rust engine names, at the edit, the pages that would go on stating its old figure.
 //
-// A doc edit that only relabels a claim on a tagged item, or names the item, is no change (`grammar::same_but_items`, feature 451 T187;
-// a claim that names its item keeping its class word, T204).
+// THE RULE: a `const` or `static` (an `impl`'s associated one too, as the claims walk keys it) whose doc, the comment directly above it,
+// holds `Research:`, and whose value's tokens or doc differ between the base and the working tree, is CHANGED. The base is the merge
+// base with origin/main, or the one a hand-in names. Its old figures are the number literals of its base value, written as a page
+// writes them (`43_560.0` as `43560`, `0.35f64` as `0.35`, `0x10` as `16`), 0 and 1 left out. Each drawing page that states one as a
+// whole number and is, or links, a question the claim cites is named.
 //
-// THE RUST RULE, `claims_stale.stale`'s on a Rust item: a `const` or `static` (an `impl`'s associated one too, as the claims walk keys
-// it) whose own `///` doc holds `Research:` and whose value's tokens or doc differ between the merge base with origin/main and the
-// working tree is CHANGED; its old figures are the number literals of its base value written as Python writes the value's numbers
-// (`43_560.0` as `43560`, `0.35f64` as `0.35`, `0x10` as `16`), 0 and 1 left out; and each drawing page that states one as a whole
-// number and IS, or links, a question the claim cites is named, in Python's line.
+// A doc edit that only relabels a claim on a tagged item, or names the item of a claim that keeps its class word, is no change
+// (`grammar::same_but_items`).
 
 #![expect(
     clippy::case_sensitive_file_extension_comparisons,
@@ -35,7 +32,7 @@ static CITED: LazyLock<Regex> = LazyLock::new(|| re(r"research/questions/(\d{4})
 static SUFFIX: LazyLock<Regex> = LazyLock::new(|| re(r"(?:[iu](?:8|16|32|64|128|size)|f32|f64)\z"));
 // A hexadecimal literal's suffix is an integer type's alone: `0x1f32` is the number 0x1f32, not 0x1 as an `f32`.
 static INT_SUFFIX: LazyLock<Regex> = LazyLock::new(|| re(r"[iu](?:8|16|32|64|128|size)\z"));
-// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
+// This module's patterns, for the command's start to compile side by side ([`super::warm`]).
 pub(super) static WARM: [&LazyLock<Regex>; 3] = [&CITED, &SUFFIX, &INT_SUFFIX];
 
 // One drawing page: its path from the root, its file name, its text.
@@ -47,7 +44,7 @@ pub type Page = (String, String, String);
 //
 // Where a read fails: the error says which and why.
 pub fn stale(root: &Path) -> Result<Vec<String>, Fail> {
-    // at a hand-in, the base it names: the old figure is the base's, not another staged batch's below it (461 T41)
+    // at a hand-in, the base it names: the old figure is that base's, not the one another staged batch changed below it
     let base = l7r_gate_core::delta_base::of(root);
     let base = strip(&base);
     if base.is_empty() {
@@ -68,7 +65,7 @@ pub fn stale(root: &Path) -> Result<Vec<String>, Fail> {
     }
     let pages = drawing_pages(root)?;
     for path in rs {
-        // a file new since the base has no old figure: `git show` fails, as the Python's `_git` gave it "" (feature 449 T165)
+        // a file new since the base has no old figure: `git show` fails, which `git_out` gives as ""
         let old = git_out(root, &["show", &format!("{base}:{path}")]);
         let head = read_text(&root.join(path))?;
         out.extend(rust_stale(path, &old, &head, &pages));
@@ -76,7 +73,7 @@ pub fn stale(root: &Path) -> Result<Vec<String>, Fail> {
     Ok(out)
 }
 
-// Every `research/questions/*.drawing.html` in name order, read as the Python reads them (`errors="replace"`).
+// Every `research/questions/*.drawing.html` in name order; bytes that are not UTF-8 are replaced, not refused.
 fn drawing_pages(root: &Path) -> Result<Vec<Page>, Fail> {
     let dir = root.join(QUESTIONS);
     let mut names: Vec<String> = std::fs::read_dir(&dir)
@@ -101,7 +98,7 @@ fn drawing_pages(root: &Path) -> Result<Vec<Page>, Fail> {
         .collect()
 }
 
-// One Rust file's stale-figure lines, its base text `old` against its working text `head` (`claims_stale.stale`'s loop).
+// One Rust file's stale-figure lines, its base text `old` against its working text `head`.
 #[must_use]
 pub fn rust_stale(path: &str, old: &str, head: &str, pages: &[Page]) -> Vec<String> {
     let now = constants(head);
@@ -143,7 +140,7 @@ fn tokens(value: &str) -> Vec<u8> {
 }
 
 // (name, value text, doc) for each constant item of `source`, in source order; a name given twice keeps its first place and its last
-// value, as a Python dict's assignment does.
+// value.
 fn constants(source: &str) -> Vec<(String, String, String)> {
     let mut out: Vec<(String, String, String)> = Vec::new();
     for (name, kind, _, _, doc, body) in items(source, 0, "", false) {
@@ -175,9 +172,9 @@ fn value_of(body: &str) -> Option<String> {
     Some(rest.strip_suffix(';').unwrap_or(rest).trim().to_owned())
 }
 
-// The numbers of a value as a page writes them (`claims_stale.figures`): each number literal's value, a whole one without its `.0`, the
-// rest as Python's `repr`; 0 and 1 left out; sorted as text. The literals are read from the value's tokens, so a string's or a
-// comment's digits are none.
+// The numbers of a value as a page writes them: each number literal's value, a whole one without its `.0`, the rest as Python's `repr`
+// writes a float; 0 and 1 left out; sorted as text. The literals are read from the value's tokens, so a string's or a comment's digits
+// are none.
 #[must_use]
 pub fn figures(value: &str) -> Vec<String> {
     let raw = tokens(value);
@@ -220,7 +217,7 @@ pub fn figures(value: &str) -> Vec<String> {
     out.into_iter().collect()
 }
 
-// One number literal as Python writes its value, or None for 0, 1 and what does not read as a number.
+// One number literal's figure, or None for 0, 1 and what does not read as a number.
 fn figure(lit: &str) -> Option<String> {
     let plain = lit.replace('_', "");
     let radix = [("0x", 16), ("0o", 8), ("0b", 2)]
@@ -234,7 +231,7 @@ fn figure(lit: &str) -> Option<String> {
     let float = plain.ends_with("f32") || plain.ends_with("f64") || plain.contains(['.', 'e', 'E']);
     let digits = SUFFIX.replace(&plain, "").into_owned();
     if !float {
-        // a decimal integer's figure is its digits, leading zeros dropped: Python's `str` of an int of any size
+        // a decimal integer's figure is its digits, leading zeros dropped, so that one of any size reads
         let digits = digits.trim_start_matches('0');
         return (digits.len() > 1 || digits > "1").then(|| digits.to_owned());
     }
@@ -253,7 +250,7 @@ fn figure(lit: &str) -> Option<String> {
     })
 }
 
-// A whole, finite, non-negative float as `str(int(v))` prints it: the integer it is, exactly, past an `i128`'s range too.
+// A whole, finite, non-negative float as the integer it is, exactly, past an `i128`'s range too.
 fn whole(v: f64) -> String {
     if v < 1e38 {
         #[expect(

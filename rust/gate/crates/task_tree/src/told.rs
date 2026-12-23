@@ -1,12 +1,13 @@
-// A REPOSITORY DESCRIBED, NOT MADE (491 T36): the pool fixture's clone as plain values - its commits and what each holds, its refs,
-// its worktrees and their indexes - and what `git` would print of them, given to every reader on the test's thread through
-// `l7r_base::spawn::answering`. A test of the queue, the run list or the pool's holds then starts no `git`, where its fixture and its
-// readings started 7 to 208 (observed 2026-12-22, method: a stand-in for `git` first on `PATH`, logging each start, as the census's `spy.sh`).
+// A repository described and not made: the pool fixture's clone as plain values - its commits and what each holds, its refs, its
+// worktrees and their indexes - and what `git` would print of them, given to every reader on the test's thread through
+// `l7r_base::spawn::answering`. A test of the queue, the run list or the pool's holds then starts no `git`, where the real fixture
+// would start one many times over.
 //
-// The files stand on disk as `git` leaves them (a tree's own, its `.git`, the refs), since the code under test reads those itself. A
-// question this module has no answer for PANICS with its words, so none is answered wrongly in silence; `told/tests.rs` asks real
-// `git` the same questions of the same repository and compares every answer. A change applied is described, and its conflict where the
-// two sides of a file share no line, so that git's marks stand around the whole of each; a merge is not: a test of one stands on real `git`.
+// The files stand on disk as `git` leaves them (a tree's own, its `.git`, the refs), since the code under test reads those itself.
+// A question this module has no answer for panics with its words, so that none is answered wrongly in silence; `told/tests.rs` asks
+// real `git` the same questions of the same repository and compares every answer. A change applied is described, and its conflict
+// too where the two sides of a file share no line, so that git's marks stand around the whole of each. A merge is not: a test of
+// one stands on real `git`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::hash::{DefaultHasher, Hash as _, Hasher as _};
@@ -95,7 +96,7 @@ fn held(repo: &Mutex<Repo>) -> MutexGuard<'_, Repo> {
 fn answers(repo: &Arc<Mutex<Repo>>) -> Rc<Answers> {
     let repo = Arc::clone(repo);
     Rc::new(move |cmd: &Command, input: &str| {
-        // every lock is free, but for a test that holds one
+        // every lock is free, except in a test that holds one
         if cmd.get_program() == "flock" {
             return (!held(&repo).locks).then(|| said(""));
         }
@@ -111,12 +112,12 @@ fn answers(repo: &Arc<Mutex<Repo>>) -> Rc<Answers> {
 }
 
 impl Told {
-    // Every later apply of the commit `change` fails, nothing applied ("": none does).
+    // Makes every later apply of the commit `change` fail with nothing applied; empty, none does.
     pub fn refuse(&self, change: &str) {
         change.clone_into(&mut held(&self.repo).refused);
     }
 
-    // Every later lock asked of a started `flock`: for a test in which one is held, where a described one is always free.
+    // Starts a real `flock` for every later lock, for a test in which one is held: a described lock is always free.
     pub fn real_locks(&self) {
         held(&self.repo).locks = true;
     }
@@ -182,8 +183,8 @@ fn ended(code: i32, out: impl Into<Vec<u8>>, err: &str) -> Output {
     }
 }
 
-// A name for `text`'s content, in the shape of an object's: forty hexadecimal digits. By the standard library's hash, which is built
-// optimized: the workspace's own SHA-256, built for debugging, was a quarter of a grow's work.
+// A name for `text`'s content in the shape of an object's: forty hexadecimal digits. By the standard library's hash, which is built
+// optimized, because the workspace's own SHA-256 is built for debugging and took much of a test's time.
 fn id_of(text: &str) -> String {
     let part = |n: u8| {
         let mut h = DefaultHasher::new();
@@ -251,8 +252,8 @@ pub fn staged(dir: &Path) -> crate::builder_tree::Env {
     }
 }
 
-// The land doors described: the keep's `resolve` form takes the change's side of each unmerged path opening with `under` (standing in
-// for the carry's rules) and names the rest, exit 3 while any stands.
+// The land doors described: the `resolve` form of the land program's `--keep` takes the change's side of each unmerged path that
+// starts with `under`, standing in for the carry's rules, and names the rest, with exit 3 while any stands.
 #[must_use]
 pub fn doors(under: &str) -> Vec<String> {
     ["git", "land-doors", under].map(str::to_owned).to_vec()
@@ -346,8 +347,8 @@ impl Repo {
         self.commits[&self.commit(tree, rev)?].files.get(path)
     }
 
-    // A change carried: undone by a commit, applied uncommitted, or a tree's index kept as a commit no branch names; none where the
-    // command is another.
+    // A command that carries a change: one undone by a revert, one applied uncommitted, or a tree's index kept as a commit that no
+    // branch names. None where the command is another.
     fn carried(&mut self, i: usize, args: &[&str]) -> Option<Output> {
         match args {
             ["revert", "--no-edit", rev] => {

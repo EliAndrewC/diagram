@@ -14,7 +14,7 @@ set -uo pipefail
 unset CARGO_INCREMENTAL
 # and an area's verb is its program's (499 T38): `make hooks-test` exports L7R_GATE_FRESH_ALL, which hands every verb to the run's fresh
 # l7r-gate, so the neighbor case's `plan` named l7r-gate under hooks-test and l7r-gate-rest alone (snapshot check-3475, repair r680)
-unset L7R_GATE_FRESH_ALL
+unset L7R_GATE_FRESH_ALL L7R_GATE_STALE_OK
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STAMP="$HERE/../../scripts/gates/l7r-gate.sh"  # the Rust gate (a .py file's id its blob id since 449 T247 deleted codeid.py)
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
@@ -184,7 +184,9 @@ if [ -n "$shared" ] && [ -x "$shared" ]; then
   check "a seam's call with the shared build exported: not handed it (its own, unbuilt, refused)" 1 $?
 else echo "skip  a seam's call with the shared build exported: this account has no shared build"; fi
 ST="$TMP/scratch-tools"; mkdir -p "$ST/good.abc"; printf '#!/usr/bin/env bash\necho "scratch tools $*"\n' > "$ST/good.abc/l7r-gate"; chmod +x "$ST/good.abc/l7r-gate"
-OUT=$(L7R_TOOLS_DIR="$ST" L7R_GATE_FRESH="$ST/good.abc/l7r-gate" L7R_GATE_TARGET="$TMP/no-target" L7R_GATE_CARGO="$TMP/cargo" L7R_GATE_NO_BUILD=1 "$STAMP" --version 2>&1)
+# (the opted-in call from the coordinator's tree starts that scratch dir's refresh, detached: its cargo is /bin/false, or two whole builds of
+# the tools went on in /tmp after the suite had ended and held two of the four common compiler tokens for 22 min, 2026-12-23)
+OUT=$(L7R_TOOLS_CARGO=/bin/false L7R_TOOLS_DIR="$ST" L7R_GATE_FRESH="$ST/good.abc/l7r-gate" L7R_GATE_TARGET="$TMP/no-target" L7R_GATE_CARGO="$TMP/cargo" L7R_GATE_NO_BUILD=1 "$STAMP" --version 2>&1)
 [ "$OUT" = "scratch tools --version" ]; check "a seam's call opted in (L7R_TOOLS_DIR): handed its scratch tools' build ($OUT)" 0 $?
 
 # ---- the run's fresh binary (feature 449 T205): `make hooks-test` names the fresh binary once (L7R_GATE_PRINT_FRESH=1) and exports it as

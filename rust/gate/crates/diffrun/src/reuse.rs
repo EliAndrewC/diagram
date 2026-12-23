@@ -1,35 +1,28 @@
-// A WORKER'S WHOLE WORLD KEPT FOR THE RUN (feature 449 T179, the GM 2026-11-18, request.md: the efficiency fixes): a verify run built
-// and removed a whole checkout for every case side - T174's first verify took 276.5 s and T175's 511.1 s against 58.2 s of T174's sides'
-// own commands. Where a side's world goes, measured (2026-11-18, T175's harness, one whole world made by hand with the runner's commands,
-// best of three, scratchpad `t178/t179/phases.py`): the clone 0.01-0.02 s, the checkout of 27,770 files 1.25-1.33 s, the working tree's
-// overlay 0.03 s, the setup 0.03 s, the snapshots under 0.01 s, the removal 0.27-0.30 s - so the checkout and the removal, about 1.6 s
-// of every side. A worker's whole world for a side is now made once a run, and reset between cases to what a fresh one is (the steps
-// below, measured on the same world after a case that writes, its second to fourth reset, scratchpad `t178/t179/reset2.py`: `.git`
-// restored 0.005-0.007 s, `read-tree` 0.08-0.13 s, `clean` 0.02-0.03 s, the mode walk under 0.09 s in Python), removed at the run's end.
-// The runs, `VERIFY=1 JOBS=4` from an empty state, one binary, `--fresh-worlds` and reuse alternating (2026-11-18, the host's load 0.8-5
-// of 22 cores, scratchpad `t178/t179/measure.sh`): T174's 113 cases 152.4 s fresh against 51.0 s reused, T175's 207 cases 376.1 s
-// against 164.5 s, each report's rows the same as its harness's earlier verify.
+// A worker's whole world kept for the run. Checking out this whole repository and removing it again takes about 1.6 s, far longer than
+// most of the tools compared, and a verify run would pay it for every side of every case. So a worker makes its whole world for a side
+// once a run, resets it between cases to what a fresh one is, which takes a tenth to a fifth of a second, and removes it at the run's
+// end.
 //
-// THE RISK (T169's plan review): a world that differs from a fresh one makes two sides agree falsely. So the reset restores everything
-// a case can change - and the equality tests (`reuse_tests.rs`; the runner's, `tests/reuse.rs`) hold a reset world to a fresh one, every path, its bytes and mode, the
-// index, HEAD, the refs and `git status`, after cases that write, delete, add ignored and untracked files, change the index, commit,
-// and write under `.git/`:
-// - the world outside the checkout emptied (the setup writes there, and runs again after);
-// - the checkout's `.git` put back whole from a copy taken when the world was made, its index with it: the case's index is never read,
-//   so neither its staged entries nor an `assume-unchanged` or `skip-worktree` flag hides a change from the next step. Git sees a
-//   rewritten file by its change time, which no case can put back (`touch -r` or not), and one rewritten at its size within the second
-//   the index was written by the index file's own time, which the copy keeps ([`copy_tree`]);
-// - `git read-tree -u --reset HEAD`, which writes back every tracked file that differs from HEAD without moving a ref or writing a
-//   reflog (`git reset --hard` writes `ORIG_HEAD` and a reflog line a fresh world has not);
-// - `git clean -ffdx`: every untracked and ignored file, and a nested repository;
-// - the working tree's overlay laid again (a `WORKTREE` side), as the fresh world lays it;
-// - each path's mode put back to the one it had when the world was made: git keeps only the executable bit, so a `chmod 600` or a
-//   directory's mode outlived the other steps; a path that is there and was not, or the reverse, makes the world anew.
+// The risk: a world that differs from a fresh one can make two sides agree falsely. So the reset restores everything a case can change,
+// and tests hold it to that. After cases that write, delete, add ignored and untracked files, change the index, commit, and write under
+// `.git/`, `reuse_tests.rs` compares a reset world with a fresh one: every path with its bytes and mode, the index, the refs and `git
+// status`. The runner's tests (`tests/reuse.rs`) compare the results a case gives in each. The steps of the reset:
+// - the world outside the checkout is emptied (the setup writes there, and runs again after);
+// - the checkout's `.git` is put back whole from a copy taken when the world was made, its index with it. The case's index is never read,
+//   so neither its staged entries nor an `assume-unchanged` or `skip-worktree` flag hides a change from the next step. Git notices a
+//   rewritten file by its change time, which no case can put back (`touch -r` or not). A file rewritten at the same size within the second
+//   the index was written is noticed only because the index file's own time says so, and the copy keeps that time ([`copy_tree`]);
+// - `git read-tree -u --reset HEAD` writes back every tracked file that differs from HEAD without moving a ref or writing a reflog (`git
+//   reset --hard` writes `ORIG_HEAD` and a reflog line, which a fresh world does not have);
+// - `git clean -ffdx` removes every untracked and ignored file, and a nested repository;
+// - the working tree's changes are laid again (a `WORKTREE` side), as the fresh world lays them;
+// - each path's mode is put back to the one it had when the world was made: git keeps only the executable bit, so a `chmod 600` or a
+//   directory's mode outlives the other steps. A path that is there and was not, or the reverse, makes the world anew.
 //
-// A world is made anew - never reset - when the repository's refs or HEAD moved since it was made (a fresh clone would hold the new
-// ones), when the checkout's declaration filled or a `GIT_` variable of the side's environment differs, and when any step of the reset
-// fails. Sparse worlds stay fresh: they cost 0.2 s a side already (T169), and the iterating runs that build them are not the ones a
-// plan cites. `--fresh-worlds` turns the reuse off, the run as it was.
+// A world is made anew, never reset, when the repository's refs or HEAD moved since it was made (a fresh clone would hold the new ones),
+// when the checkout's declaration as filled or a `GIT_` variable of the side's environment differs, and when any step of the reset fails.
+// Sparse worlds are always made fresh: they are cheap to make, and the runs that build them are not the ones a plan cites.
+// `--fresh-worlds` turns the reuse off.
 
 use std::collections::BTreeMap;
 use std::os::unix::fs::PermissionsExt as _;
@@ -58,7 +51,8 @@ pub struct Held {
     modes: BTreeMap<String, u32>,
 }
 
-// Where the reset's copy of `world`'s `.git` lives: beside it under `work/`, so a run's removal of `work/` takes it too.
+// Where the reset's copy of `world`'s `.git` lives: under `work/` beside the world, not in it, so that emptying the world leaves it.
+// [`release`] removes both.
 fn beside(world: &Path, what: &str) -> PathBuf {
     let mut name = world.file_name().unwrap_or_default().to_os_string();
     name.push(what);
@@ -117,10 +111,10 @@ fn modes(dir: &Path) -> BTreeMap<String, u32> {
     out
 }
 
-// A directory copied, each file's mode and modification time with it (a fresh clone's `.git`, which holds no link). The time is the
-// index's that matters: git takes an entry whose file changed in the same second as the index was written for one that may hide a
-// change, and reads its bytes - a copy dated now made a file a case rewrote at the same size within the second of the checkout look
-// clean, and the reset left it (the equality test's `TOP`, observed 2026-11-18 when the copy dropped the time).
+// A directory copied, each file's mode and modification time with it (a fresh clone's `.git`, which holds no link). It is the index's
+// time that matters: git takes an entry whose file changed in the same second as the index was written for one that may hide a change,
+// and reads its bytes. A copy dated now would make a file that a case rewrote at the same size within the second of the checkout look
+// clean, and the reset would leave it as the case wrote it.
 fn copy_tree(from: &Path, to: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(to)?;
     for e in std::fs::read_dir(from)? {

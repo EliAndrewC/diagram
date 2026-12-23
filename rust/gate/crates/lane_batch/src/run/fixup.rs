@@ -1,59 +1,66 @@
-// A RED BATCH'S FIX-UP (feature 461 T120; US4, FR-004 and FR-005 as amended 2026-11-28, the GM: "6 tasks landed, so let's fix all
-// the coverage issues all at once"): a batch red ONLY in what one pass fixes - lines no test reaches (a file the cover step lists),
-// a lint, a format ([`crate::attribute::Red::one_pass`]) - every such red naming a change of the set, ejects NOTHING. WHY: before
-// it each placed coverage red ejected its change to a repair builder and a further gate of its own (batch 461-6, 2026-11-28: one
-// coverage gap ejected 461 T82/T94 as repair r12).
+// A red batch's fix-up. A batch red only in what one pass over the code fixes - lines no test reaches (a file the cover step
+// lists), a lint, a format ([`crate::attribute::Red::one_pass`]) - each such red naming a change of the set, ejects nothing: one
+// builder mends it all in one commit. Ejecting instead would give each such change a repair builder and a further gate of its own,
+// for faults that are small and easy to fix together.
 //
-// THE WAIT ([`owed`], called once a hooks-only red has had its re-run, `flaky`): the lane's tree's HEAD - the batch AS CARRIED,
-// every change of the set on the base the lane carried them onto - is kept at `refs/l7r/batch/<id>` ([`REF`]; plan D22's candidate
-// ref, so the staged setting re-points one name); ONE entry of `repairs.jsonl` for the whole batch (kind and `why` `fixup`,
-// `ejected` empty - so a resumed batch files it once, `repairs::file` - `tasks` every task of the set, `units` the reds, `attempt`
-// the attempt's file); one `fixup` line (`n`, `repair`, `base`, `ref`, `units`, `carried`), from which the batch reads `awaiting
-// its fix-up` (`l7r_lane::lane_log::BatchState::Fixing`); ONE `owed` line, FR-005's fix-up wake; and the batch's run ends there,
-// the batch OPEN, no `landed` line. The `owed` line ends with the command that briefs that builder (461 T155: `make builder-brief
-// ... KIND=fixup REPAIR=r<n>`, the queue's own wording of it, `l7r_queue::builder_queue::repairs`), whose tree is handed out at
-// the ref and whose hand-in moves the ref onto its one commit (`land/hand_in/fixup.rs`). Nothing joins it meanwhile (the freeze, 461 T101: a step forms no batch beside an open one).
+// The wait ([`owed`], asked of every red, after `flaky` has run again the suites of a red in the hook suites alone):
 //
-// THE FIX-UP'S COMMIT IS THE BATCH'S NEXT ATTEMPT, never a hand-in of the queue ([`arrived`]): ONE commit whose parent is the
-// `fixup` line's `base`, at that same ref. A live runner's step takes it at its next poll ([`poll`]); a start's resume passes a
-// batch still waiting by ([`waits`]) and runs one whose commit arrived. The attempt is every attempt's: the tree brought to
-// `origin/main`, each change carried, then the fix-up's commit carried on top by the same `make carry COMMIT=` ([`Fix::top`]; one
-// `fixed` line, its `code`), then `make land` over the batch's own tasks. WHY re-carried and not the tree set at the commit: a
-// main that moved meanwhile is met as every other attempt meets it (the easier route, one road for the tree). A SNAPSHOT batch's
-// candidate is the ref itself, the commit already on it: its run records the arrival as a `fixed` line, `code` 0
-// ([`Fix::on_candidate`]), and a cut that cannot take the commit again records its drop, `code` 1 ([`Fix::drop_off`]) - since a
-// revert or a cut moves the ref off the commit, every read takes the commit from the log's `fixed` line first (464 T21).
+// - The lane's tree's HEAD, the batch as carried (every change of the set on the base the lane carried them onto), is kept at
+//   `refs/l7r/batch/<id>` ([`REF`]).
+// - One entry of `repairs.jsonl` stands for the whole batch: kind and `why` `fixup`, `tasks` every task of the set, `units` the
+//   reds, `attempt` the attempt's file. Its `ejected` is empty, so a resumed batch files it once (`repairs::file`).
+// - One `fixup` line (`n`, `repair`, `base`, `ref`, `units`, `carried`) makes the batch read as awaiting its fix-up
+//   (`l7r_lane::lane_log::BatchState::Fixing`).
+// - One `owed` line holds the command that briefs the builder, in the queue's own wording (`l7r_queue::builder_queue::repairs`).
+//   The runner starts the builder itself where the `lane-dispatch` setting is `runner`, else the line wakes the session. None is
+//   written where the lane's own lint fixes are the whole fix-up ([`head`]). The builder's tree is handed out at the ref, and its
+//   hand-in moves the ref onto its one commit (the hand-in crate's `hand_in/fixup.rs`).
+// - The batch's run ends there with the batch open and no `landed` line. Nothing joins it meanwhile: a step forms no batch beside
+//   an open one.
 //
-// ONE FIX-UP A BATCH ([`Fix::spent`], read from the log so a resumed batch counts it): a red the fix-up's own gate shows again is
-// read by today's rules - placed ejects, unplaced halves. The commit RIDES every later set of the batch (the rest after an
-// ejection, a halving's sets), since the changes that stay still need their share of it (US4: "only what one such pass cannot fix
-// leaves the batch"); where its carry onto such a set stops, it is dropped for the rest of the batch (the `fixed` line's code not
-// 0, the tree put back), and what is then red is read by today's rules.
+// The fix-up's commit is the batch's next attempt, never a hand-in of the queue ([`arrived`]): one commit at that same ref whose
+// parent is the `fixup` line's `base`. A live runner's step takes it at its next poll (`lane_snapshot/src/run/fixup_poll.rs`); a
+// start's resume passes by a batch still waiting ([`waits`]) and runs one whose commit arrived. The attempt is like any other: the
+// tree brought to `origin/main`, each change carried, the fix-up's commit carried on top by the same `make carry COMMIT=`
+// ([`Fix::top`], which writes one `fixed` line with the carry's `code`), then `make land` over the batch's own tasks. It is carried
+// again, and the tree not simply set at the commit, so that a main that moved meanwhile is met as every other attempt meets it.
 //
-// THE FIX-UP'S OWN FAULTS (461 T156): a red attempt whose reds name the fix-up's own delta and no change of the set ([`own`]: a
-// test file it added with a lint, a file it added with lines no test reaches) DROPS the commit for the rest of the batch (a `fixed`
-// line, `code` 1, its `own` units) and runs the set again by the rules before it ([`Fix::own_red`]) - WHY: the commit is no change
-// of the set, so the red was placed on none and halved with the commit riding every half, each change ejected for the fix-up's
-// fault. A carry of the commit that stops on the lane's own tree (a `make` that cannot start, the carry's [`super::CARRY_REFUSED`],
-// no conflict) stops the runner with the batch open, the commit kept ([`Fix::top`]), as a change's carry so stopped does. And the
-// long wait's line reads the ref ([`holds`]): a ref moved to anything but the one commit the lane takes says what it holds.
+// A snapshot batch's candidate is the ref itself, the commit already on it. Its run records the arrival as a `fixed` line, `code` 0
+// ([`Fix::on_candidate`]), and a candidate formed again, without the changes held out of it, that cannot take the commit records
+// its drop, `code` 1 ([`Fix::drop_off`]). A revert or a hold-out moves the ref off the commit, so every read takes the commit from
+// the log's `fixed` line first.
 //
-// A FIRST-PASS ROW OVER THE FIX-UP'S OWN DELTA IS THE FIX-UP'S (461 T168, with T156's first): a fix-up that edits engine code can
-// leave the batch's landing a row its hand-in's own first pass did not refuse - an owed claim (`path::qualname#label`) whose round
-// was in flight at the hand-in, a review-gate declaration - naming a file its commit holds. Such a row ([`own`]) drops the commit
-// and the set runs again, as a red of its own does, though a change holds the file too: WHY, the row was routed to that change as
-// its refusal, ejecting it for the fix-up's fault, and a row naming only the fix-up's files stopped the runner. A row the fix-up
-// did not cause comes back on the run without it, read by the rules before it - one more first pass, its cost.
+// One fix-up a batch ([`Fix::spent`], read from the log so that a resumed batch counts it): a red that the fix-up's own gate still
+// shows is read as if there were no fix-up - a placed one ejects, an unplaced one halves. The commit rides every later set of the
+// batch (the rest after an ejection, a halving's sets), since the changes that stay still need their share of it. Where its carry
+// onto such a set stops, it is dropped for the rest of the batch: the `fixed` line's code is not 0 and the tree is put back.
 //
-// A BATCH RED IN BOTH KINDS (the plan is silent on the order; the brief's: eject first, then fix up what is left): where the
-// record places every red on one change each, the changes holding a red of another kind are ejected as today and a change red
-// only in what one pass fixes STAYS - the rest runs again, and where that run is red only in one-pass reds the fix-up follows.
-// Label: the easier route, at one more gate. Where a red is placed on several changes or on none (461 T165), the reds no fix-up
-// answers - another kind's, and a one-pass red placed on no change - are read ALONE ([`stray`]): placed on one change each, those
-// changes are ejected directly (c); else the halving runs over their candidates alone, the others riding (a), or over every change
-// (b, e). Inside a halving, before the batch's one fix-up, a run red only in one-pass reds placed on its changes ([`held`]) ejects
-// nothing: the halving reads it green (none of its changes holds the red it seeks) and its changes stay, so once the halving ends
-// what is still unlanded runs as one and, red in those reds alone, asks the fix-up (d). No fix-up is asked inside a halving.
+// The fix-up's own faults ([`own`]) drop the commit for the rest of the batch too (a `fixed` line, `code` 1, with its `own` units),
+// and the set runs again without it ([`Fix::own_red`]). The commit is no change of the set, so its faults would otherwise be
+// charged to changes that are sound. There are two kinds:
+//
+// - A red that names the fix-up's own delta and no change of the set, such as a test file it added with a lint. Placed on no
+//   change, it would halve the batch with the commit riding every half, and eject each change for it.
+// - A first-pass row that names a file of its commit, even where a change holds the file too. A fix-up that edits engine code can
+//   leave the landing a row that its hand-in's first pass did not refuse, such as an owed claim whose round was still under way.
+//   Read as that change's refusal it would eject the change; naming only the fix-up's files it would stop the runner. A row the
+//   fix-up did not cause comes back on the run without it, at the cost of one more first pass.
+//
+// A carry of the commit that stops on the lane's own tree (a `make` that cannot start, the carry's [`super::CARRY_REFUSED`], no
+// conflict) stops the runner with the batch open and the commit kept ([`Fix::top`]), as such a carry of a change does. And the long
+// wait's line reads the ref ([`holds`]): where it was moved to anything but the one commit the lane takes, the line says what it
+// holds.
+//
+// A batch red in both kinds has its ejections first, and then the fix-up for what is left; the price is one more gate:
+//
+// - Where the record places every red on one change each, the changes holding a red of another kind are ejected and a change red
+//   only in what one pass fixes stays. The rest runs again, and where that run is red only in one-pass reds the fix-up follows.
+// - Where a red is placed on several changes or on none, the reds that no fix-up answers - those of another kind, and a one-pass
+//   red placed on no change - are read alone ([`stray`]). Placed on one change each, those changes are ejected directly; else the
+//   halving runs over their candidates, the other changes riding, or over every change where there are no candidates.
+// - No fix-up is asked inside a halving. There, while the batch's fix-up is not spent, a run red only in one-pass reds that the
+//   fix-up can answer ([`held`]) ejects nothing: none of its changes holds the red that the halving seeks, so it is read green.
+//   Once the halving ends, what has not landed runs as one and, red in those reds alone, asks the fix-up.
 
 use std::path::Path;
 
@@ -85,9 +92,10 @@ use state::asked;
 pub use crate::batch_ref::{holds, REF};
 // The fix-up entry's kind and `why`.
 pub const KIND: &str = "fixup";
-// The fix-up entry's key holding its first-pass rows whole (462 T627), as the queue's reader takes it.
+// The fix-up entry's key that holds its first-pass rows whole, as the queue's reader takes it.
 const REFUSED: &str = l7r_queue::builder_queue::repairs::REFUSED;
-// The reds the `owed` line names before "(+k more)": the line `make lane-wait` prints stays one line (a GUESS knob, a reading aid).
+// The reds the `owed` line names before "(+k more)", so that the line `make lane-wait` prints stays one line. A GUESS knob, for
+// reading alone.
 const NAMED: usize = 5;
 
 // The units of `reds` one pass fixes.
@@ -97,10 +105,11 @@ pub fn one_pass(reds: &[Red]) -> Vec<String> {
     fixed.map(|r| r.unit.clone()).collect()
 }
 
-// THE LIST SAID NOT WHOLE (501 T77): the red attempt's `units`, and where a fix-up can be asked its `one_pass`, with each phase of its
-// `output` that failed naming no red (`attribute::phases::unread`) - so a fix-up opened on them reads that it lacks that phase's. Asked
-// after the reds are placed: such a phase names no change, and placed on none it would bisect the batch. A red naming no unit at all
-// keeps none, as the road of a red the record does not hold reads it.
+// Says where the list of reds is not whole: each phase of the red attempt's `output` that failed naming no red
+// (`attribute::phases::unread`) is added to its `units` and, where a fix-up can be asked, to its `one_pass`, so a builder sent to
+// mend them reads that this phase's reds are missing. Asked after the reds are placed, because such a phase names no change, and a
+// red placed on none would bisect the batch. A red naming no unit at all is left with none, as that is how a red the record does
+// not hold is known.
 pub fn not_whole(units: &mut Vec<String>, one_pass: &mut Vec<String>, reds: &[Red], output: &str) {
     if units.is_empty() {
         return;
@@ -112,13 +121,13 @@ pub fn not_whole(units: &mut Vec<String>, one_pass: &mut Vec<String>, reds: &[Re
     units.extend(unread);
 }
 
-// THE VERDICT ON THE REDS NO FIX-UP ANSWERS (the module's doc, both kinds; 461 T165): `reds` less every one-pass red that names a change
-// of `changes`, attributed alone - a red of another kind, or a one-pass red placed on no change.
+// The verdict on the reds that no fix-up answers (the module's doc, a batch red in both kinds): `reds` less every one-pass red that
+// names a change of `changes`, attributed alone. What is left is a red of another kind, or a one-pass red placed on no change.
 #[must_use]
 pub fn stray(reds: &[Red], changes: &[Change]) -> Verdict {
     let placed =
         |r: &Red| attribute::attribute(std::slice::from_ref(r), changes) != Verdict::Unplaced;
-    // an owed guard message is the fix-up's wherever it is placed (464 T142, `Red::rides`)
+    // an owed guard message is the fix-up's wherever it is placed (`Red::rides`)
     let left: Vec<Red> = reds
         .iter()
         .filter(|r| !(r.one_pass() && (r.rides() || placed(r))))
@@ -127,29 +136,29 @@ pub fn stray(reds: &[Red], changes: &[Change]) -> Verdict {
     attribute::attribute(&left, changes)
 }
 
-// Whether the red attempt `out` is red only in one-pass reds each placed on a change of its set: a halving's run so red ejects
-// nothing - read green by the halving, its changes kept for the fix-up (461 T165 (d)).
+// Whether the red attempt `out` is red only in one-pass reds the fix-up can answer: while the batch's fix-up is not spent, a
+// halving's run so red ejects nothing, is read green by the halving, and keeps its changes for the fix-up.
 #[must_use]
 pub fn held(out: &Redden) -> bool {
     let only = !out.units.is_empty() && out.units.iter().all(|u| out.one_pass.contains(u));
     only && (out.verdict != Verdict::Unplaced || !step::riding(&out.one_pass).is_empty())
 }
 
-// A FIRST-PASS REFUSAL A FIX-UP CAN FIX OWES IT (462 T627; batch lane-63, 2026-12-01: its first pass refused on spec-lint in
-// 358 T05's own research.md beside the open finding f99, a row naming no change - its path lost to the refusal's cut - so the
-// runner stopped, no fix-up owed, `make builder-next` offering no repair, 89 minutes until the session's direct route): true
-// where every row `rows` of batch `id`'s refusal naming no change is one a fix-up fixes (`attribute::Red::one_pass`), every
-// unit of the red `red` is one-pass, and the batch's one fix-up is not spent - the red is then read as a red, and [`owed`] asks
-// the fix-up with the rows whole in its entry. Any other such refusal stops the runner as before: a row no fix-up fixes, a red
-// of another kind beside it (the algorithmically easier route: no ejection is read past a refusal), a spent fix-up, a halving
-// (the caller's: a prefix's refusal is no red it seeks).
+// Whether a first-pass refusal is one that the fix-up can fix, so that it is read as a red and [`owed`] asks for the fix-up with
+// the rows whole in its entry. A row that is cut short in the refusal may lose its path and so name no change; stopping the runner
+// for it would leave the lane idle over something a builder can mend.
+//
+// True where every row `rows` of batch `id`'s refusal that names no change is one a fix-up fixes (`attribute::Red::one_pass`),
+// every unit of the red `red` is one-pass, and the batch's one fix-up is not spent. Any other such refusal stops the runner: a row
+// no fix-up fixes, a red of another kind beside it (no ejection is read past a refusal, the simpler choice), a spent fix-up, or a
+// halving, which the caller rules out because a prefix's refusal is no red it seeks.
 #[must_use]
 pub fn refused(l: &Lane, id: &str, rows: &[String], red: &Redden) -> bool {
     step::fixes(rows, &red.units, &red.one_pass, Fix::read(l, id).spent)
 }
 
-// The whole text of each first-pass row among `units` that the attempt file `attempt` holds (the unit cuts it): what the fix-up's
-// entry carries for its brief (462 T627), one row a line; empty where none.
+// The whole text, one row a line, of each first-pass row among `units` that the attempt file `attempt` holds: the unit cuts the
+// text, and the fix-up's builder needs it all. Empty where there is none.
 fn rows_whole(tree: &Path, attempt: &str, units: &[String]) -> String {
     let output = std::fs::read_to_string(attempt).unwrap_or_default();
     let reds = attribute::reds(&[], ("", ""), &Place::read(tree, &[]), &output);
@@ -160,9 +169,9 @@ fn rows_whole(tree: &Path, attempt: &str, units: &[String]) -> String {
         .join("\n")
 }
 
-// THE FIX-UP'S OWN RED (the module's doc, 461 T156): the units of `reds` that the batch's fix-up's delta - its commit's files, where
-// the batch has one not dropped - names and no change of `changes` does, read as [`attribute::attribute`] places a red; and every
-// first-pass row naming a file of that delta, whatever change holds it too (461 T168, [`Red::row_naming`]).
+// The fix-up's own reds (the module's doc): the units of `reds` that name the delta of the batch's fix-up, where it has one not
+// dropped, and no change of `changes`, read as [`attribute::attribute`] places a red; and every first-pass row naming a file of
+// that delta, whatever change holds it too ([`Red::row_naming`]).
 pub fn own(l: &Lane, id: &str, tree: &Path, reds: &[Red], changes: &[Change]) -> Vec<String> {
     let Some(commit) = Fix::read(l, id).commit else {
         return Vec::new();
@@ -180,7 +189,7 @@ fn owned(files: Vec<String>, reds: &[Red], changes: &[Change]) -> Vec<String> {
     };
     let mut all = changes.to_vec();
     all.push(fix.clone());
-    // a first-pass row over its delta is its own though a change holds the file too (461 T168), else a red placed on it alone
+    // a first-pass row over its delta is its own though a change holds the file too, else a red placed on it alone
     let on_it = |r: &&Red| {
         let one = attribute::attribute(std::slice::from_ref(*r), &all);
         r.row_naming(&fix) || one == Verdict::Placed(vec![(changes.len(), vec![r.unit.clone()])])
@@ -195,7 +204,7 @@ pub struct Fix {
     pub spent: bool,
     // Asked in this run: the run ends, the batch open.
     pub waiting: bool,
-    // The fix-up's commit, carried on top of every set from its arrival until a carry of it stops.
+    // The fix-up's commit, carried on top of every set from its arrival until a run drops it.
     pub commit: Option<String>,
 }
 
@@ -224,8 +233,8 @@ pub fn waits(l: &Lane, b: &Batch) -> bool {
     line.is_some_and(|x| state::commit(&b.lines, &b.id, x, &|x| at(l.common, x)).is_none())
 }
 
-// An ENDED batch's fix-up (464 T69 (4), `make lane-end`): the commit that arrived, its repair entry, and whether a run of the batch
-// dropped it (a `fixed` line, code not 0) - read before the batch's ref is deleted, since an arrival is read at the ref.
+// An ended batch's fix-up (`make lane-end`): the commit that arrived, its repair entry, and whether a run of the batch dropped it
+// (a `fixed` line, code not 0). Read before the batch's ref is deleted, since an arrival is read at the ref.
 #[derive(Debug)]
 pub struct Ended {
     pub commit: String,
@@ -245,8 +254,8 @@ pub fn of_ended(common: &Path, lines: &[Value], id: &str) -> Option<Ended> {
     })
 }
 
-// The batch's end: its fix-up, where one arrived and `origin/main` lacks its delta, carried onto `staging` or kept, said on one
-// `owed` line (464 T175, `crate::fixup_carry::at_end`: lane-45's r84 dropped with the ref) - then its ref deleted, where it had one.
+// The batch's end. A fix-up that arrived and whose delta `origin/main` lacks is carried onto `staging` or kept, and said on one
+// `owed` line (`crate::fixup_carry::at_end`), since the ref that holds it is then deleted and the work would be lost with it.
 pub fn ended(l: &Lane, id: &str) {
     let lines = log::batches(&log::read(l.common))
         .into_iter()
@@ -263,14 +272,15 @@ pub fn ended(l: &Lane, id: &str) {
 }
 
 impl Fix {
-    // Batch `id`'s fix-up as the log and its ref have it: asked or not, and its commit where it arrived and no carry of it stopped.
+    // Batch `id`'s fix-up as the log and its ref have it: asked or not, and its commit where it arrived and no run dropped it.
     #[must_use]
     pub fn read(l: &Lane, id: &str) -> Self {
         state::fix(&log::read(l.common), id, &|x| at(l.common, x))
     }
 
-    // THE ARRIVAL RECORDED (464 T21) by a snapshot batch's run, whose candidate is the ref itself and so already holds the commit: one
-    // `fixed` line, `code` 0, where the batch has a commit no `fixed` line names yet - so a later run reads it after the ref moved.
+    // Records the arrival, for a snapshot batch's run, whose candidate is the ref itself and so already holds the commit: one
+    // `fixed` line, `code` 0, where the batch has a commit that no `fixed` line names yet, so that a later run can read it after
+    // the ref moved.
     //
     // # Errors
     //
@@ -288,8 +298,9 @@ impl Fix {
         l.append("fixed", &json!({"batch": id, "commit": commit, "code": 0}))
     }
 
-    // The commit dropped for the rest of the batch where a cut's candidate could not take it again (464 T21, `red::reform`): one
-    // `fixed` line, `code` 1, so neither this run's later cuts nor a later run take it, nor record a review's findings fixed by it.
+    // Drops the commit for the rest of the batch where a candidate formed again without the changes held out of it could not take
+    // it (`hold_out` in `lane_snapshot/src/run/snapshot/out.rs`): one `fixed` line, `code` 1, so that neither this run's later
+    // candidates nor a later run take it, nor record a review's findings as fixed by it.
     //
     // # Errors
     //
@@ -301,9 +312,9 @@ impl Fix {
         l.append("fixed", &json!({"batch": id, "commit": commit, "code": 1}))
     }
 
-    // THE FIX-UP'S OWN RED DROPS IT (the module's doc, 461 T156): where `own` names units ([`own`]) and the batch has its commit,
-    // one `fixed` line, `code` 1 and those units as `own`, and the commit dropped for the rest of the batch: the set runs again by
-    // the rules before it. The dropped commit, else none.
+    // Drops the fix-up for a red of its own (the module's doc): where `own` names units ([`own`]) and the batch has its commit, one
+    // `fixed` line, `code` 1 and those units as `own`, and the commit dropped for the rest of the batch, whose set runs again
+    // without it. Returns the dropped commit, else none.
     //
     // # Errors
     //
@@ -322,9 +333,9 @@ impl Fix {
         l.append("fixed", &fields).map(|()| Some(commit))
     }
 
-    // The fix-up's commit carried on top of the set just carried onto `tree`, where the batch has one: one `fixed` line. A carry
-    // that stops drops the commit for the rest of the batch, the tree put back where the set's carries left it (the module's doc) -
-    // but one stopped on the lane's own tree, no conflict, stops the runner with the batch open and the commit kept (461 T156).
+    // Carries the fix-up's commit on top of the set just carried onto `tree`, where the batch has one, and writes one `fixed` line.
+    // A carry that stops drops the commit for the rest of the batch, the tree put back where the set's carries left it; but one
+    // stopped on the lane's own tree, with no conflict, stops the runner with the batch open and the commit kept.
     //
     // # Errors
     //
@@ -382,16 +393,16 @@ pub fn shown(units: &[String]) -> String {
     format!("{first} (+{} more)", units.len() - NAMED)
 }
 
-// The `fixup` line's field of a fix-up owed while the gate ran (468 T18, `stream`).
+// The `fixup` line's field of a fix-up owed while the gate ran (`stream`).
 pub const EARLY: &str = "early";
-// The early `fixup` line's field holding the words its fold added (`fold::fold`), said again at the gate's end (468 T87, f168).
+// The early `fixup` line's field holding the words its fold added (`fold::fold`), said again at the gate's end.
 pub const FOLDED: &str = "folded";
-// The early `fixup` line's field naming its gate's start, that gate's `t0` (472 T39).
+// The early `fixup` line's field naming its gate's start, that gate's `t0`.
 pub const T0: &str = "t0";
 
-// Batch `id`'s `fixup` line owed while its attempt `n`'s gate ran, among the log of the clone's `common` directory: the line's
-// `attempt`, where it names one, that attempt's file `attempt` (468 T25: the gate beside a tier review shares its number with the
-// next attempt, which a fix-up owed beside it must not answer). The line names its repair, as [`ask`] writes every one.
+// Batch `id`'s `fixup` line owed while its attempt `n`'s gate ran, from the log under the common directory `common`; where the line
+// names an `attempt`, only for that attempt's file `attempt`. The gate beside a tier review shares its number with the next
+// attempt, which a fix-up owed beside the review must not answer. The line names its repair, as [`ask`] writes every one.
 #[must_use]
 pub fn early_at(common: &Path, id: &str, n: usize, attempt: &str) -> Option<Value> {
     let own = |x: &&Value| {
@@ -405,10 +416,10 @@ pub fn early_at(common: &Path, id: &str, n: usize, attempt: &str) -> Option<Valu
     log::read(common).iter().rev().find(own).cloned()
 }
 
-// THE FIX-UP ASKED (the module's doc, its filing): the batch as carried - `tree`'s HEAD - kept at its ref, the one entry filed over
-// `todo` with the red `units` of attempt `n` (its file `attempt`) and the `fixup` line written (`early`: owed while the gate ran,
-// 468 T18), every fix-up ended superseded since the last one asked folded into it (468 T58, [`fold`]). The entry's id, the ref's
-// name and its builder's brief, the fold's words after it; none where the ref cannot be kept.
+// Asks for the fix-up (the module's doc, the wait): the batch as carried, `tree`'s HEAD, kept at its ref; the one entry filed over
+// `todo` with the red `units` of attempt `n` (its file `attempt`); every fix-up ended superseded since the last one asked folded
+// into it ([`fold`]); and the `fixup` line written, `early` the start of a gate that is still running. Returns the entry's id, the
+// ref's name and its builder's brief with the fold's words after it; none where the ref cannot be kept.
 //
 // # Errors
 //
@@ -438,7 +449,7 @@ fn ask(
         units: units.to_vec(),
         attempt: attempt.to_owned(),
     };
-    // a first-pass row's whole text, which its unit cuts, for the brief (462 T627)
+    // a first-pass row's whole text, which its unit cuts, for the brief
     let whole = rows_whole(tree, attempt, units);
     let keys: Vec<(&str, &str)> = [(REFUSED, whole.as_str())]
         .into_iter()
@@ -446,10 +457,10 @@ fn ask(
         .collect();
     let now = l7r_gate_core::record::repo::utc_now();
     let r = repairs::file_with(l.common, &now, &entry, &keys)?;
-    // 468 T58: every fix-up ended superseded since the last one asked is folded into this one, before its `fixup` line
+    // every fix-up ended superseded since the last one asked is folded into this one, before its `fixup` line
     let folded = fold::fold(l, &r, id)?;
     let all = units_of(&entry_of(l, &r));
-    // the brief of its builder, as the queue offers the entry (461 T155: `l7r_queue`'s reader, one wording for both)
+    // the brief of its builder, as the queue offers the entry: `l7r_queue`'s reader, so there is one wording for both
     let brief = l7r_queue::builder_queue::repairs::Repair {
         id: r.clone(),
         key: entry
@@ -468,10 +479,10 @@ fn ask(
     if let Some(t0) = early {
         fields[EARLY] = json!(true);
         fields["attempt"] = json!(attempt);
-        // its gate's start, the `t0` of the `beside` line that gate writes: a beside file is reused by the fix-up check's gate, so
-        // the hand-in reads which gate ended by it (472 T39, `land`'s `hand_in/fixup/later.rs`)
+        // its gate's start, the `t0` of the `beside` line that gate writes, by which the hand-in tells that this gate has ended
+        // (the hand-in crate's `hand_in/fixup/later.rs`): in older logs the gate of the fix-up check wrote to the same file
         fields[T0] = json!(t0);
-        // kept for the line said at the gate's end (468 T87, f168): the early line that said it is the runner's, read by no session
+        // kept for the line said at the gate's end: the early line that says it may be the runner's alone, read by no session
         fields[FOLDED] = json!(folded);
     }
     let brief = format!("{brief}{folded}");
@@ -483,23 +494,26 @@ fn ask(
     }))
 }
 
-// THE FIX-UP OWED WHILE THE GATE RUNS (468 T18, `stream`'s doc): batch `id`'s attempt `n` of `todo` in `tree` red so far in `units`,
-// each one pass fixes and placed on a change - asked as [`owed`] asks it, the `fixup` line marked [`EARLY`], and one `owed` line
-// saying the gate still runs. Nothing where the ref cannot be kept: the attempt's end asks as before.
+// Asks for the fix-up while the gate still runs (`stream`'s doc), so that its builder need not wait for the gate's end: batch
+// `id`'s attempt `n` of `todo` in `tree` is red so far in `units`, each one pass fixes and placed on a change. It is asked as
+// [`owed`] asks it, with the `fixup` line marked [`EARLY`] and one `owed` line saying the gate still runs. Nothing is done where
+// the ref cannot be kept: the attempt's end asks.
 //
-// `beside`, a gate beside the owed tier review or fix-up check (its reds so far as [`head::Lint`]), STARTS THE RUNNER'S BUILDER AT
-// THIS LINE (468 T206; lane-213's r254, 2026-12-05: its lint owed at 18:33:08Z, the builder started at 18:39:19Z once hooks-test and
-// the rest ended) - but first makes the lint head start in a tree of its own ([`head::beside`], 468 T207, review finding f262 of
-// lane-215: that gate holds the lane's tree to its end, whose end makes none, so until then the tools never ran before a beside
-// gate's builder started). A head start it would take whole is held ([`head::Head::Held`]): no builder, the `owed` line deferred
-// as below, and the poll takes it once the gate and the review's reply are in with no other red joined (`head::held`), else
-// briefs the builder (`unbriefed`). Else the builder starts now, its line naming the head start. The gate's later reds join the
-// builder at work as a red review's late reply does (468 T30, [`reply_after`]): [`wake`] restarts it on the entry as it then
-// stands, or they ride its hand-in. SINCE 468 T227 every gate's line does the same where the runner starts the builder (the stream
-// passes `beside` then; T220: 66.1 of 426.6 fix-up minutes of 2026-12-05 were the wait to the builder's launch), and the attempt's
-// end ([`owed`]) makes no second head start for a builder so started; a head start held whole there is made again at the attempt's
-// end in the lane's tree and taken (468 T93), as before T227. At the knob's `session` a gate not beside the review passes `None`:
-// its line wakes the session, and the head start comes at its end.
+// `beside`, the lint and format reds so far, is given for a gate beside the owed tier review or fix-up check, and for every gate
+// where the runner dispatches builders. The lint head start is then made first, in a tree of its own ([`head::beside`]), since the
+// gate holds the lane's tree to its end:
+//
+// - A head start that would be taken whole is held ([`head::Head::Held`]). No builder starts and the `owed` line is deferred. For a
+//   gate beside the review, the poll takes the head start once the gate and the review's reply are in with no other red joined
+//   (`head::held`), else it briefs the builder (`unbriefed`). For any other gate, the attempt's end makes the head start again in
+//   the lane's tree, and takes it or briefs the builder ([`owed`]).
+// - Otherwise the builder is owed now, its line naming the head start: the runner starts it where it dispatches builders, else the
+//   line wakes the session. The gate's later reds, and a red review's late reply ([`reply_after`]), are appended to the repair
+//   ([`wake`]). They ride the `owed` line of a builder at work, whose hand-in is refused until it mends them; one that ended with
+//   nothing handed in is started again on the entry as it then stands. The attempt's end ([`owed`]) makes no second head start for
+//   a builder the runner started here.
+//
+// Where `beside` is `None` the `owed` line wakes the session, and the head start is made at the gate's end.
 //
 // # Errors
 //
@@ -546,8 +560,7 @@ fn owe_early(
     line: &str,
     (attempt, beside): (&str, Option<&head::Lint>),
 ) -> Result<(), String> {
-    // 468 T206, T207, T227: the head start made now in a tree of its own and the builder started for what it leaves ([`early`]'s
-    // doc) - beside the review, whose gate makes none at its end, and wherever the runner starts the builder
+    // the builder is started now for what a head start made in a tree of its own leaves ([`early`]'s doc)
     if let Some(lint) = beside {
         let free = l7r_lane::tiers::runner_dispatches(l.common);
         // else held (`free` takes none whole), its line deferred below, as `free` says the knob is `runner`
@@ -557,19 +570,19 @@ fn owe_early(
         }
     }
     let mut fields = json!({"batch": id, "line": line, "repair": r});
-    // 468 T87: the runner briefs its builder once the gate ends, so no session is woken for it now (468 T207: nor while a head
-    // start held whole beside the review waits for that gate and its reply)
+    // where the runner briefs its builder once the gate ends, or a head start held whole waits for that gate and the review's
+    // reply, no session is woken for it now
     if builder::deferred(l.common, (id, r)) {
         builder::defer(&mut fields);
     }
     l.append("owed", &fields)
 }
 
-// THE ONE FIX-UP'S LATER REDS (468 T20, T30; 461 FR-004, "fix all the coverage issues all at once"): batch `id`'s fix-up asked by
-// the `fixup` line `asked` - owed while a gate ran ([`early`]) - takes `units` it lacks into its repair entry
-// (`repairs::amend`, in place, [`amend`]), and ONE `owed` line names the reds added ([`wake`]), so the session tells the builder
-// already at work, or briefs one that is not yet, and it mends them in the same pass. `how` says where they came from (`its gate
-// still running`, `its tier review's reply`). Nothing where every unit is in the entry already: the wake is said once a red.
+// Adds later reds to the one fix-up, so that one pass mends them all: batch `id`'s fix-up, asked by the `fixup` line `asked` while
+// a gate ran ([`early`]), takes the `units` it lacks into its repair entry in place ([`amend`]), and one `owed` line names the reds
+// added ([`wake`]), so that the builder at work hears of them, or one not yet at work is briefed. `how` says where they came from
+// (`its gate still running`, `its tier review's reply`). Nothing is written where every unit is in the entry already, so a red is
+// said once.
 //
 // # Errors
 //
@@ -600,9 +613,9 @@ pub fn amend(l: &Lane, asked: &Value, units: &[String]) -> Result<Vec<String>, S
         .map_or(Ok(Vec::new()), |r| repairs::amend(l.common, r, units))
 }
 
-// THE WAKE FOR REDS APPENDED TO BATCH `id`'s REPAIR `r` (468 T20; coalesced by the stream, 468 T37): ONE `owed` line naming the
-// reds `added` (`appended`), `how` they came, the brief of the entry as it now stands, and - where `root` names one - the red crate
-// every other red crate of the entry builds on (`root`; the stream's `root::of`), so the builder mends that one first.
+// The wake for reds appended to batch `id`'s repair `r`: one `owed` line naming the reds `added` (`appended`), `how` they came, the
+// brief of the entry as it now stands, and, where `root` names one, the red crate that every other red crate of the entry builds on
+// (the stream's `root::of`), so that the builder mends that one first.
 //
 // # Errors
 //
@@ -626,9 +639,8 @@ pub fn wake(
     if let Some(c) = root {
         fields["root"] = json!(c);
     }
-    // 468 T87: reds appended before the runner's builder starts go into its one brief at the gate's end; 468 T228: after it
-    // started, they ride its line and its hand-in names them; 468 T100: a builder that ended is restarted in its tree on the entry
-    // as it now stands
+    // Reds appended before the runner's builder starts go into its one brief at the gate's end. After it started they ride its
+    // line, and its hand-in names them; a builder that has ended is restarted in its tree on the entry as it now stands.
     if builder::deferred(l.common, (id, r)) {
         builder::defer(&mut fields);
         return l.append("owed", &fields);
@@ -661,7 +673,7 @@ pub fn wake(
     }
 }
 
-// The command that briefs repair `r`'s builder, from its entry as `repairs.jsonl` now holds it (461 T155: the queue's own wording).
+// The command that briefs repair `r`'s builder, in the queue's own wording, from its entry as `repairs.jsonl` now holds it.
 pub fn brief_of(l: &Lane, r: &str) -> String {
     let entry = entry_of(l, r);
     l7r_queue::builder_queue::repairs::Repair {
@@ -701,11 +713,11 @@ pub fn units_of(entry: &Value) -> Vec<String> {
     strings(&entry["units"])
 }
 
-// THE REPLY AFTER A FIX-UP OWED BESIDE THE REVIEW (468 T30, with T25 and T20): batch `b` awaiting its fix-up, its commit not yet
-// arrived ([`waits`]), the fix-up owed while the gate beside its owed tier review ran (its last `fixup` line [`EARLY`]) and the
-// review's reply now recorded RED - the reply's units appended to that repair ([`append`]), so the one fix-up answers both sets of
-// reds as 464 T66 asks. WHY at the step's poll: the lane is the entry's one writer, and its runner polls a batch awaiting its
-// fix-up at every step; a commit that arrived first takes the reply through its check as before (the builder has handed in).
+// Joins the tier review's reply to a fix-up owed beside the review, so that one fix-up answers both sets of reds: where batch `b`
+// awaits its fix-up's commit ([`waits`]), was asked for it while the gate beside its review ran (its last `fixup` line is
+// [`EARLY`]), and the reply is now recorded red, the reply's `units` are appended to that repair ([`append`]). It is done at the
+// step's poll because the lane is the entry's one writer, and its runner polls such a batch at every step. A reply that comes after
+// the commit arrived is not taken here (`late`).
 //
 // # Errors
 //

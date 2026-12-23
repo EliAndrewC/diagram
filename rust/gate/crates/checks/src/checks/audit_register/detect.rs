@@ -1,30 +1,27 @@
-// What a delta adds that owes an audit entry (451 T259): read off two snapshots of the tree, the merge base and the tree as it stands
-// (or a commit, for the replay over past landings). Five kinds, each a test on paths or names, never on prose, because a check that
-// fires on correct work teaches a session to escape every check:
+// What a delta adds that owes an audit entry, read off two snapshots of the tree: the merge base, and the tree as it stands (or a commit,
+// for the replay over past landings). There are five kinds, each a test on paths or names, never on prose, because a check that fires on
+// correct work teaches a session to escape every check:
 //
-// - a GUARD MODULE: a file `rust/guard/src/guards/<name>_hooks.rs` or `_gate.rs` (or the same under a shared crate's `rust/guard/shared/<piece>/src/guards/`)
-//   that git lists as added against the base - a rename (`git diff -M`) is no addition, and a submodule of a guard (`<name>_hooks/x.rs`)
-//   is its guard's own;
-// - a NUMERIC CONSTANT: a module-level `const NAME: <integer or float type> =` (at column 0, so a constant inside a function, an `impl`
-//   or an inline `#[cfg(test)]` module is not read) in the tooling (`CONST_SCOPE`: the guard, the gate, the browser, the embedder), whose
-//   name reads as a threshold's or a knob's (`THRESHOLD_WORDS`, a unit's alone not) and is held by no such line anywhere in that scope at the base - a constant moved between files, or a file split by the
-//   1,000-line bar, adds no name; a test file (`tests.rs`, `*_tests.rs`, a `tests/` or `testkit` directory) is not read. Known miss: a
-//   new threshold whose name the scope already holds elsewhere is not seen;
-// - a MAKE TARGET newly in the gate or landing chain: a target reached from `CHAIN`'s roots through prerequisites and `$(MAKE) <target>`
-//   calls in recipes, transitively, in the Makefile as it stands and not at the base (a target wired into the chain counts, new or not);
+// - a GUARD MODULE: a file `rust/guard/src/guards/<name>_hooks.rs` or `_gate.rs`, or the same in the guard's other crates
+//   (`l7r_base::guard_files::MODULE_DIRS`), that git lists as added against the base. A rename (`git diff -M`) is no addition, and a
+//   submodule of a guard (`<name>_hooks/x.rs`) belongs to its guard;
+// - a NUMERIC CONSTANT: a module-level `const NAME: <integer, float or Duration type> =` in the tooling (`CONST_SCOPE`) whose name reads as
+//   a threshold's or a knob's (`THRESHOLD_WORDS`, but not a unit's words alone) and is declared nowhere in that scope at the base. Only a
+//   line at column 0 is read, so a constant inside a function, an `impl` or an inline `#[cfg(test)]` module is not, and neither is a test
+//   file's (`in_const_scope`). Because the name is looked for in the whole scope, a constant moved between files adds nothing; the price is
+//   that a new threshold is missed where its name already stands elsewhere;
+// - a MAKE TARGET newly in the gate or landing chain: one reached from `CHAIN`'s roots through prerequisites and `$(MAKE) <target>` calls
+//   in recipes, to any depth, in the Makefile as it stands and not at the base. An old target newly wired into the chain counts too;
 // - an AGENT FILE: `.claude/agents/<name>.md` added against the base;
-// - a LANDING STEP: a push check, a landing phase or a landing gate script newly named where `STEPS` says they are named, or a
-//   landing refusal, `make land`'s unnamed `stops.push(` calls - its first pass's and, before it, `land/unfinished.rs`'s (451 T292) -
-//   by their count (`REFUSALS`), or a LANDING SCRIPT: a
-//   `scripts/<path>.<ext>` newly written in a landing recipe (`LANDING_TARGETS`' recipes in the Makefile, the Makefile variables they
-//   expand, and the push's own scripts, `LANDING_SCRIPTS`) - a new callee is a landing step (451 T269: T258's `scripts/state-sync.sh`,
-//   called from `make land`'s recipe, landed with no entry asked). New is by name over all of them together, so a call moved from a
-//   recipe into the push script adds nothing. Since 451 T290 (`detect/scripts.rs`) a script a called shell script calls in its turn,
-//   a script reached by its caller's own directory (`"$(dirname "$0")/x.sh"`) and a gate named through a loop over an array
-//   (`scripts/gates/$g.sh`, `gates=(...)`) are read too. Known misses: a variable bound any other way (`$1`, a command's output),
-//   and what `l7r-gate land` runs (its gates are `STEPS`'). Known false fire: a
-//   script the landing's scripts newly NAME without calling it (a message's `run scripts/x.sh`) reads as called, where nothing of
-//   them named it before - none in the replay over the last 40 landings (2026-11-26).
+// - a LANDING STEP, in one of three forms. A push check, a landing phase or a landing gate is newly named where `STEPS` says they are
+//   named. A landing refusal, which has no name, is counted (`REFUSALS`). A LANDING SCRIPT is a shell script newly named by a landing
+//   recipe (`LANDING_TARGETS`), by a Makefile variable such a recipe expands, by the push's own scripts (`LANDING_SCRIPTS`), or by a script
+//   that one of these names in its turn (`detect/scripts.rs`). New is judged over all of them together, so a call moved from a recipe into
+//   the push's script adds nothing.
+//
+// Two known misses of the landing scripts: a script named through a variable that no plain loop binds (`$1`, a command's output), and what
+// `l7r-gate land` runs, whose gates `STEPS` reads. One known false fire: a script that a landing script only mentions (a message's `run
+// scripts/x.sh`) reads as called.
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::Path;
@@ -43,12 +40,10 @@ pub(super) const CHAIN: [&str; 8] = [
     "land-tooling",
 ];
 
-// The scope whose numeric constants are read: the tooling - the guard, every gate crate, the browser and the embedder - whose
-// waits, caps, retries and bundle sizes cost a session time or tokens (measured 2026-11-26, a grep of the gate's crates beyond
-// checks, land and cohort: 68 more names pass the word filter, among them the run lock's `CEILING_S` and `MUTEX_S`, `LOCK_WAIT_S`,
-// `IDLE_S`, `BUNDLE_TOKENS`, `TRIAGE_SKIP_MAX`; the browser's 4 are its waits). The engine's crates (`rust/mode_a`, `rust/phases`,
-// `rust/parked`) are not read: their 64 passing names are drawing rules (`MIN_TURN_DEG`, `GATE_MAX_FT`), held by the research claims
-// and `make tunables`, not process costs.
+// The scope whose numeric constants are read: the guard, the gate, the browser and the embedder, whose waits, caps, retries and bundle
+// sizes cost a session time or tokens. The engine's crates (`rust/mode_a`, `rust/phases`, `rust/parked`) are left out: their numbers that
+// pass the word filter are drawing rules (`MIN_TURN_DEG`, `GATE_MAX_FT`), held by the research claims and `make tunables`, and no cost of
+// the process.
 const CONST_SCOPE: [&str; 4] = ["rust/guard/", "rust/gate/", "rust/browser/", "rust/embed/"];
 
 // The types a threshold constant is declared with: the integers, the floats and `Duration`.
@@ -57,10 +52,10 @@ const NUMERIC: [&str; 15] = [
     "f64", "Duration",
 ];
 
-// The words of a threshold's or a knob's name (one `_`-separated part of it is enough): measured 2026-11-25 over the 84 module-level
-// numeric constants of the scope's non-test files (55 kept), these keep the caps, floors, budgets, waits, ages, rounds and counts (`CAP_TOKENS`, `POLL_CHECK_S`,
-// `STATIC_RUNS_A_TASK`, `PLAN_ROUND_CAP`, `FREE_PCT`) and drop the display sizes and fixed facts (`LARGEST`, `SHOWN`, `CHUNK`,
-// `SIGTERM`, `DAY`): a miss is cheaper than a false fire.
+// The words of a threshold's or a knob's name; one `_`-separated part of it is enough. They were chosen by reading the scope's constants:
+// they keep the caps, floors, budgets, waits, ages, rounds and counts (`CAP_TOKENS`, `POLL_CHECK_S`, `STATIC_RUNS_A_TASK`,
+// `PLAN_ROUND_CAP`, `FREE_PCT`) and drop the display sizes and fixed facts (`LARGEST`, `SHOWN`, `CHUNK`, `SIGTERM`, `DAY`). A doubtful word
+// is left out, since a miss is cheaper than a false fire.
 const THRESHOLD_WORDS: [&str; 43] = [
     "CAP",
     "MAX",
@@ -120,8 +115,8 @@ pub(super) fn is_threshold(name: &str) -> bool {
         && !parts.iter().all(|p| UNIT_WORDS.contains(p))
 }
 
-// One thing the delta adds that owes an entry: its kind, the name an entry's `covers:` line gives it, and the file adding it (464
-// T146: the refusal names it, so the lane places the row on the change holding that file; '' where no one file adds it).
+// One thing the delta adds that owes an entry: its kind, the name an entry's `covers:` line gives it, and the file adding it, or `""` where
+// no one file does. The refusal names the file, by which the lane finds the change to blame.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) struct Item {
     pub(super) kind: &'static str,
@@ -336,8 +331,7 @@ fn added_paths(root: &Path, base: &str, head: &Head<'_>) -> Vec<String> {
 // The module-level numeric constant names of the scope at `rev` (None: the working tree, untracked files too), each with the first
 // file declaring it.
 fn scope_consts(root: &Path, rev: Option<&str>) -> BTreeMap<String, String> {
-    // the scope's files are listed first and only the kept ones grepped (the test-file filter needs the paths); each line grep
-    // prints opens with its path (`<rev>:` before it at a revision), which names the file declaring the constant (464 T146)
+    // the scope's files are listed first, since only the paths tell which are tests, and the kept ones alone are grepped
     let listed = match rev {
         Some(rev) => git(
             root,
@@ -404,8 +398,8 @@ fn file_at(root: &Path, rev: Option<&str>, path: &str) -> String {
 }
 
 // Where a landing's named steps are written, the text that opens a step's name there, and the kind: the push's checks table
-// (`Row("<name>"`), the landing's phases (`self.phase("<name>"`) and the gate scripts its first pass runs (`GATES`, every quoted name
-// on its line). A refusal `make land`'s first pass adds inside an existing step carries no name, so `REFUSALS` counts them.
+// (`Row("<name>"`), the landing's phases written in `lib.rs` (`self.phase("<name>"`; its other files' are not read) and the gate scripts
+// its first pass runs (`GATES`, every quoted name on its line).
 const STEPS: [(&str, &str, &str); 3] = [
     (
         "rust/gate/crates/cohort/src/push.rs",
@@ -441,16 +435,11 @@ pub(super) fn step_names(text: &str, opener: &str) -> BTreeSet<String> {
     out
 }
 
-// The landing's unnamed refusals: `make land`'s first pass refuses through `stops.push(` in `land/cheap.rs`, each call one refusal
-// with no name of its own, so they are counted - the k-th is the item `landing refusal land/cheap.rs #k`, and a delta that raises
-// the count adds the new numbers (measured 2026-11-26, the count at each of the last 21 landings on main: 6 every time, so the count
-// moves only when a refusal is added or removed).
+// The landing's unnamed refusals. `make land` refuses through `stops.push(`, in its first pass (`cheap.rs`) and, before that pass, where a
+// carry-over is unfinished (`unfinished.rs`). A call has no name of its own, so the calls are counted: the k-th in `cheap.rs` is the item
+// `landing refusal land/cheap.rs #k`, and a delta that raises the count adds the new numbers.
 //
-// And the refusals BEFORE that pass (451 T292): `land/unfinished.rs` refuses an unfinished carry-over ahead of the landing alone and
-// the first pass, through the same call, so its file is counted the same way - the check read `cheap.rs` alone, and T292's refusal
-// would have landed asking no entry.
-//
-// Each file with the name its items carry, which the audit entries' `covers:` lines hold: the name it had in the one `land` crate.
+// Each file stands beside the name its items carry. That name is not the file's path, because the audit entries' `covers:` lines hold it.
 const REFUSALS: ([(&str, &str); 2], &str) = (
     [
         ("rust/gate/crates/land_run/src/cheap.rs", "land/cheap.rs"),
@@ -462,8 +451,8 @@ const REFUSALS: ([(&str, &str); 2], &str) = (
     "stops.push(",
 );
 
-// The landing's files 497 T92 moved out of the one `land` crate, each at its path before: a base before the move holds them there,
-// so it is read there, or every step and refusal they name would read as new at the first landing after the move.
+// The landing's files that moved between crates, each with its path before the move: a base from before the move holds them there, so it is
+// read there, or every step and refusal they name would read as new at the first landing after it.
 const MOVED: [(&str, &str); 3] = [
     (
         "rust/gate/crates/land_run/src/lib.rs",
@@ -500,7 +489,7 @@ pub(super) fn refusal_items(file: &str, before: &str, after: &str) -> Vec<Item> 
         .collect()
 }
 
-// The make targets whose recipes are a landing: what they call is a landing step.
+// The make targets whose recipes are a landing: a script they call is a landing step.
 const LANDING_TARGETS: [&str; 3] = ["land", "land-batch", "land-tooling"];
 
 // The push's own scripts, read whole: what `make land-tooling`'s recipe runs, and the push every landing ends with.

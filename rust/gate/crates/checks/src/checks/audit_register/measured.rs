@@ -1,11 +1,10 @@
-// A measurement must not sit without its decision (451 T320; the GM 2026-11-26: "the stuff that we have decided not to do ... is
-// getting captured somewhere that we are able to look it up later, right? ... I want to make sure it's actually happening" - that day
-// three declined options had a saved measurement and no entry until he asked). A MEASUREMENT is what a delta adds under
-// `docs/records/measurements/<date>/`: a directory there (`<date>/<name>/`, every file in it one measurement) or a loose file (`<date>/<file>`).
-// It is NAMED where `docs/process/process-decisions.md`, one of its parts (`process-decisions/part-N.md`, 484 T32) or a file under
-// `docs/process/audits/` at any depth (an entry's parts, 484 T45) holds its path - the directory, a file in it, or the loose
-// file - followed by no further path character, so `levers` is not named by `levers-two`. Only what the delta adds is judged: the
-// measurements saved before this check (counted by `--list`'s backfill line) are not refused at a push that adds no file to them.
+// PROCESS: DECISION_RECORDED_WHERE_MADE.measurement_named
+// A measurement must not sit without its decision: an option that was measured and declined leaves no code behind, so unless its decision
+// is written down the next session measures it again. A MEASUREMENT is what a delta adds under `docs/records/measurements/<date>/`: a
+// directory there (`<date>/<name>/`, every file in it one measurement) or a loose file (`<date>/<file>`). It is NAMED where
+// `docs/process/process-decisions.md`, one of its parts (`process-decisions/part-N.md`) or a file under `docs/process/audits/` at any depth
+// holds its path - the directory, a file in it, or the loose file - followed by no further path character, so `levers` is not named by
+// `levers-two`. Only what the delta adds is judged: a measurement that already stands is not refused at a push that adds no file to it.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -18,8 +17,7 @@ use super::git;
 pub(super) const DIR: &str = "docs/records/measurements";
 // The decisions record; the register's directory is the other place an entry goes.
 pub(super) const DECISIONS: &str = "docs/process/process-decisions.md";
-// The decisions record's parts: split by its headings within the 20,000-byte bar (484 T32), the head lists them and an entry stands
-// in any of them.
+// The decisions record's parts: the record is split to stay within the size bar on a `.md` file, and an entry may stand in any part.
 pub(super) const PARTS: &str = "docs/process/process-decisions";
 
 // The measurement a path under [`DIR`] belongs to: its `<date>/<name>/` directory (with the slash) or the loose file itself.
@@ -49,8 +47,8 @@ pub(super) fn names(text: &str, unit: &str) -> bool {
     })
 }
 
-// The measurements `head` adds a file to against `base` - a new one, or one the base already holds (a results file saved into it
-// later is judged too, 474 T15's tier review f128).
+// The measurements `head` adds a file to against `base`: a new one, or one the base already holds, since a results file saved into it later
+// is a measurement too.
 fn added(root: &Path, base: &str, head: &Head<'_>) -> BTreeSet<String> {
     let mut args = vec!["diff", "--no-renames", "--name-status", base];
     if let Head::Rev(rev) = head {
@@ -68,8 +66,8 @@ fn added(root: &Path, base: &str, head: &Head<'_>) -> BTreeSet<String> {
     paths.iter().filter_map(|p| unit(p)).collect()
 }
 
-// Every file under `dir`, at any depth, appended to `text` - as `ls-tree -r` reads a rev, so an entry split into parts
-// (`docs/process/audits/<stem>/part-N.md`, 484 T05) is read in the tree too (484 T45).
+// Every file under `dir`, at any depth, appended to `text`, so that the tree is read as `ls-tree -r` reads a commit and an entry split into
+// parts (`docs/process/audits/<stem>/part-N.md`) is not missed.
 fn push_files(text: &mut String, dir: &Path) {
     let Ok(files) = std::fs::read_dir(dir) else {
         return;
@@ -147,6 +145,7 @@ pub(super) fn refusal(unnamed: &[String]) -> String {
 mod tests {
     use super::{names, unit};
 
+    // Asserts DECISION_RECORDED_WHERE_MADE.measurement_named.
     #[test]
     fn a_measurement_is_its_dated_directory_or_a_loose_file_and_is_named_by_its_whole_path() {
         assert_eq!(

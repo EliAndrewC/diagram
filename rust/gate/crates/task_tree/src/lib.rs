@@ -1,4 +1,4 @@
-// The builders' pool (497 T92): see `Cargo.toml`.
+// The builders' pool: see `Cargo.toml`.
 
 pub mod builder_tree;
 pub mod dones;

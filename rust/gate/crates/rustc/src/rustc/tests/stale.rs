@@ -1,6 +1,6 @@
-// A test build whose link fails on a mixed incremental session (feature 451 T336): the named crates' incremental directories
-// and the named builds' fingerprints are dropped under cargo's lock and the build asked once more, a `link-heal` phase line
-// written; any other failure, and a link that names nothing of the tree, come back as they are; never a third build.
+// A test build whose link fails on a mixed incremental session: the named crates' incremental directories and the named builds'
+// fingerprints are dropped under cargo's lock and the build asked once more, a `link-heal` phase line written. Any other failure, and a
+// link that names nothing of the tree, come back as they are; there is never a third build.
 
 use std::path::Path;
 

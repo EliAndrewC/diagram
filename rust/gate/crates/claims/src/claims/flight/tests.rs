@@ -1,4 +1,4 @@
-// A mark made, read live, gone stale, cleared; a path resolved as Python resolves it.
+// A mark made, read as live, gone stale, and cleared; and how a path is resolved.
 
 use std::path::{Path, PathBuf};
 
@@ -8,10 +8,10 @@ use l7r_base::tempdir::TempDir;
 
 use super::{clear, live, mark, now, resolved, MAX_AGE_S};
 
-// The develop branch layout under a fresh directory (feature 463 T045, FR-008; built so by 476 T30): the main checkout `diagram`,
-// its `.git` the common directory, and the worktrees `.worktrees/coordinator` and `.worktrees/land`, each `.git` a FILE naming
-// `<checkout>/.git/worktrees/<role>`, whose `commondir` names the common one; the registry names the coordinator's tree, so the
-// resolver answers [`Shape::Layout`]. Answers (the world, kept while the test runs; the checkout; the coordinator's and the land tree).
+// A checkout with worktrees, built under a fresh directory: the main checkout `diagram`, whose `.git` is the common directory, and the
+// worktrees `.worktrees/coordinator` and `.worktrees/land`, whose `.git` is a file naming `<checkout>/.git/worktrees/<role>`, where
+// `commondir` names the common one. The registry names the coordinator's tree, so the resolver answers [`Shape::Layout`]. Returns the
+// scratch directory, kept while the test runs; the checkout; and the coordinator's and the landing's trees.
 fn layout(tag: &str) -> (TempDir, PathBuf, [PathBuf; 2]) {
     let world = crate::checks::scratch(tag);
     let checkout = world.canonicalize().unwrap().join("diagram");
@@ -79,7 +79,7 @@ fn a_mark_is_live_until_cleared_or_stale() {
     std::fs::write(d.join("x.json"), "[1]").unwrap();
     assert!(live(&root, t).unwrap_err().starts_with("AttributeError"));
     std::fs::remove_file(d.join("x.json")).unwrap();
-    // a mark with no `at` reads as 0, as Python's `float(rec.get("at", 0))` does: live at time 0
+    // a mark with no `at` reads as made at 0, and is live at time 0
     std::fs::write(d.join("noat.json"), "{}").unwrap();
     assert!(live(&root, 0.0).unwrap().contains(&"noat.json".to_owned()));
     std::fs::remove_file(d.join("noat.json")).unwrap();
@@ -93,9 +93,8 @@ fn a_mark_is_live_until_cleared_or_stale() {
     assert_eq!(resolved(Path::new("/")), Path::new("/"));
 }
 
-// The develop branch layout (feature 463 T045, FR-008): the session works in the coordinator's worktree, whose `.git` is a FILE naming
-// `<checkout>/.git/worktrees/coordinator`. A mark made there lands in the common directory - where the landing's tree, another
-// worktree of it, and the main checkout read it - and never under the file.
+// The session works in the coordinator's worktree, whose `.git` is a file naming `<checkout>/.git/worktrees/coordinator`. A mark made there
+// must land in the common directory, where the main checkout and the landing's tree read it, and never under that file.
 // Asserts CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits.
 #[test]
 fn a_coordinator_worktree_s_marks_are_kept_in_the_common_directory() {

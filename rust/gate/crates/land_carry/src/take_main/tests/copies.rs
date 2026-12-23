@@ -1,5 +1,5 @@
-// MAIN'S COPIES OF WHAT `staging` HOLDS (489 T84, T83; lane-587, 2026-12-18): a batch that ejected or held out a change lands the rest
-// as picks, so main holds under another commit what `staging` holds and has since built on. Each case merges such a main.
+// Main's copies of what `staging` holds. A batch that ejected or held out a change lands the rest as picks, so main holds under another
+// commit what `staging` holds and has since built on. Each case merges such a main.
 
 use super::*;
 
@@ -21,8 +21,7 @@ fn change(w: &World, subject: &str, files: &[(&str, &str)]) -> String {
     w.staging()
 }
 
-// The world of lane-587: `staging` holds a change main never took, then one main holds as a copy and a later one that edits the same
-// line again.
+// `staging` holds a change main never took, then one that main holds as a copy, and a later one that edits the same line again.
 fn relaid(tag: &str) -> (World, String, String) {
     let w = World::new(tag, &[(CODE, "fn code() { 1 }\n")]);
     change(&w, "T1: ejected", &[("rust/ejected.rs", "fn e() {}\n")]);
@@ -131,7 +130,7 @@ fn a_reverted_change_its_repair_put_back_is_a_copy_again() {
     assert_eq!(w.text(CODE), "fn code() { 5 }\n");
 }
 
-// An ejection that reverted nothing (477 T644: `develop` holds the change, the red is fixed on top) leaves it `staging`'s own.
+// An ejection that reverted nothing, as when `develop` holds the change and the red is fixed on top, leaves the change `staging`'s own.
 #[test]
 fn a_change_ejected_with_nothing_reverted_is_still_a_copy() {
     let (w, two, _) = relaid("take-main-copy-on-top");

@@ -131,7 +131,6 @@
     "docs/records/measurements/2026-12-20/citation-trials/RUST_FORMATTED_ON_COMMIT.md",
     "docs/records/review-ledger/2026-12-45.md",
     "docs/records/review-ledger/2026-12-46.md",
-    "rust/gate/crates/process_checks/src/checks/process_idents/refs/refresh.rs",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs/tests.rs",

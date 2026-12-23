@@ -1,27 +1,26 @@
-// WHETHER A BUILDER IS AT WORK IN A HELD TREE (501 T68), one reading for the status line's count (the lane crate's
-// `segment/active.rs`) and what briefs a stopped task again ([`super::stopped`]):
+// WHETHER A BUILDER IS AT WORK IN A HELD TREE, one reading for the status line's count (the lane crate's `segment/active.rs`) and for
+// what briefs a stopped task again ([`super::stopped`]):
 // - a live `claude` process whose working directory lies in the tree: a headless builder's own ([`dirs`]). A compile or a shell left
-//   running there is no builder, nor is a process elsewhere that names one;
+//   running there is no builder, nor is a process elsewhere that names the tree;
 // - or, for a session's in-process builder, whose process is the session's own, an event-log line carrying the tree as `tree` within
-//   [`LIVE_S`] (492 T02: only such a builder's lines carry it), unless its end is recorded since ([`super::hand`]).
-// WHY: on 2026-12-22 the status line counted 6 builders with 3 at work: the trees of four that had stopped at their context cap still
-// had recent lines of their task, or a process in them that was no builder.
-// GUARD_EDIT_OK: feature 501 T68 - adding an operation: the held trees a live builder works in
+//   [`LIVE_S`], which only such a builder's lines do, unless its end is recorded since ([`super::hand`]).
+// Recent lines of the task alone, or any process in the tree, would count a builder that has stopped at its context cap as at work.
 
 use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use l7r_base::builder_pool::Tree;
+use l7r_lane::lane_wake::session_proc::runs_claude;
 use serde_json::Value;
 
-// GUESS knob: how recent an in-process builder's last event-log line must be for it to count as at work - 900 s, past the 600 s a
-// builder's longest foreground call runs before it writes its next line (`common.md`'s FOREGROUND).
+// How recent, in seconds, an in-process builder's last event-log line must be for it to count as at work: past the 600 s a builder's
+// longest foreground call runs before it writes its next line. The margin over that is a guess.
 // PROCESS: GUESS
 pub const LIVE_S: u64 = 900;
 
-// GUESS knob: how much of each recently written event file's end is read - 4 MiB, some sixteen times the 15 minutes of five builders
-// measured 2026-12-12 (259,301 bytes, `docs/process/audits/status-builders-active.md`).
+// How much of each recently written event file's end is read, in bytes: a guess, some sixteen times what five builders wrote in 15 minutes
+// (`docs/process/audits/status-builders-active.md`).
 // PROCESS: GUESS
 pub const TAIL: u64 = 4 * 1024 * 1024;
 
@@ -33,17 +32,9 @@ pub fn dirs(proc: &Path) -> Vec<PathBuf> {
         .flatten()
         .flatten()
         .map(|e| e.path())
-        .filter(|p| claude(&std::fs::read(p.join("cmdline")).unwrap_or_default()))
+        .filter(|p| runs_claude(&std::fs::read(p.join("cmdline")).unwrap_or_default()))
         .filter_map(|p| std::fs::read_link(p.join("cwd")).ok())
         .collect()
-}
-
-// Whether a process's arguments `cmdline`, a NUL after each, run `claude`: by that name, or as one of its installed versions
-// (`.../claude/versions/2.1.354`). A zombie has none.
-fn claude(cmdline: &[u8]) -> bool {
-    let first = cmdline.split(|b| *b == 0).next().unwrap_or_default();
-    let program = String::from_utf8_lossy(first);
-    program.rsplit('/').next() == Some("claude") || program.contains("/claude/versions/")
 }
 
 // The trees of `held` a builder works in at `now`, `ended` those whose builder's end is recorded, `dirs` [`dirs`]'s.

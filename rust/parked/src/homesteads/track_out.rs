@@ -1,7 +1,6 @@
-// The track out chosen once the last house stands (feature 444 T30): the homesteads as seated standing in for the farmsteads not
-// yet drawn - each household's house, threshing yard, beds, storehouse annex, byre and fixtures (a persimmon by its trunk), and
-// its wood seats as octagons of the reach a lane keeps off them - and the track's stretch about the cluster the households' ways
-// are laid to (`homesteads/household_ways.py` `seated_parts`, `seat_walls`, `near_the_cluster`; `region.py` `_clip`).
+// The track out chosen once the last house stands: the homesteads as seated standing in for the farmsteads not yet drawn - each
+// household's house, threshing yard, beds, storehouse annex, byre and fixtures (a persimmon by its trunk), and its wood seats as
+// octagons of the reach a lane keeps off them - and the track's stretch about the cluster the households' ways are laid to.
 //
 // Research:
 //     houses before lanes - research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html: every farmhouse seated before any way is laid; the track out leaves from the cluster's edge and each household's way joins it
@@ -51,7 +50,7 @@ pub fn box_poly(b: Rect) -> Vec<Pt> {
 }
 
 // The reach a lane keeps off a wood seat: the crown's reach from its clump's seat (the clump's box less 2 ft a side, the crown
-// drawn its lift higher), or 0.45 of the clump and 4 ft, and 4 ft more.
+// drawn its lift higher), or 0.45 of the clump and 4 ft where that is more, and 4 ft past it.
 //
 // Research:
 //     crown drawn above its throw - CONVENTION: 3 bscale units up the sheet at the grove's grain (0.82)

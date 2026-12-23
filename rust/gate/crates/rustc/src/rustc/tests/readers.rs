@@ -1,5 +1,5 @@
-// THE TESTS THAT READ THE TREE KEYED APART (477 T122): a crate that names its tree-reading tests (`[package.metadata.l7r] readers`)
-// runs only them where its test binaries already passed whole and only what it declares it reads moved.
+// The tests that read the tree, keyed apart: a crate that names its tree-reading tests (`[package.metadata.l7r] readers`) runs only them
+// where its test binaries already passed whole and only what it declares it reads moved.
 
 use super::*;
 
@@ -198,9 +198,9 @@ fn under_the_whole_tree_the_crate_s_own_files_and_the_manifests_run_it_whole() {
     );
 }
 
-// A helper whose callers in its own file are named tests, called by an unnamed test of another file, is no helper of the named ones
-// (477 T251): its callers are looked for wherever its visibility reaches - a private one's module and the modules under it, any other
-// the crate's every file.
+// A helper whose callers in its own file are named tests, but which an unnamed test of another file also calls, is no helper of the
+// named ones alone. Its callers are looked for wherever its visibility reaches: a private one's module and the modules under it, any
+// other's the crate's every file.
 #[test]
 fn a_helper_called_from_another_file_by_an_unnamed_test_is_refused() {
     let (root, _world) = readers_world();
@@ -249,8 +249,8 @@ fn a_helper_called_from_another_file_by_an_unnamed_test_is_refused() {
     );
 }
 
-// A line naming the tree after a named test's body, outside every function, is its module's (477 T252): a function ends at its
-// closing brace, a `{` or `}` in a string, a character or a comment not counted, after an escaped quote `'\''` too (477 T260).
+// A line naming the tree after a named test's body, outside every function, is its module's. A function ends at its closing brace, a `{`
+// or `}` in a string, a character or a comment not counted, after an escaped quote `'\''` too.
 #[test]
 fn a_module_item_after_a_named_test_s_body_is_its_module_s() {
     let (root, _world) = readers_world();
@@ -279,8 +279,8 @@ fn a_module_item_after_a_named_test_s_body_is_its_module_s() {
     assert!(unnamed_readers(&root, &found).is_empty());
 }
 
-// A test in an inline module (`mod tests { }`) is named by its true path, the module's name in it (477 T256): `tree::tests::reads`,
-// its helpers' callers and its module's own lines read the same way, a nested module's too.
+// A test in an inline module (`mod tests { }`) is named by its true path, the module's name in it: `tree::tests::reads`. Its helpers'
+// callers and its module's own lines read the same way, a nested module's too.
 #[test]
 fn a_test_in_an_inline_module_is_named_by_its_true_path() {
     let (root, _world) = readers_world();
@@ -321,8 +321,8 @@ fn a_test_in_an_inline_module_is_named_by_its_true_path() {
     assert!(unnamed_readers(&root, &found).is_empty());
 }
 
-// A method of the same name (`self.top()`, `stack.toplevel()`) names no tree (477 T246): `rust/guard/shared`'s case parser keeps a
-// stack whose `top()` its non-test code calls, which the scan read as four unnamed readers; the free `top()` still names it.
+// A method of the same name (`self.top()`, `stack.toplevel()`) names no tree: a parser may keep a stack whose `top()` its own code
+// calls. The free `top()` still names it.
 #[test]
 fn a_method_called_top_names_no_tree() {
     let (root, _world) = readers_world();

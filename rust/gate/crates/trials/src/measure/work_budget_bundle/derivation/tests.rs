@@ -1,5 +1,4 @@
-// A derivation's form, its totals' arithmetic and the reference's reasons, each refusal in the Python's words (feature 449 T134;
-// the same derivations its differential gave `work_budget_bundle.py`, 0 differing).
+// A derivation's form, its totals' arithmetic and the reference's reasons, each refusal checked word for word.
 #![expect(
     clippy::float_cmp,
     reason = "figures Python computes exactly, compared as it compares them"
@@ -52,7 +51,7 @@ fn the_totals_are_arithmetic_as_python_evaluates_it() {
         assert!(arith(expr).is_err(), "{expr}");
     }
     let huge_int = "9".repeat(400);
-    // an integer past a float is float()'s OverflowError
+    // an integer past a float's range is an error, a float past it is infinite
     assert!(arith(&huge_int).is_err(),);
     assert_eq!(arith(&format!("{huge_int}.0")).unwrap(), f64::INFINITY);
     assert_eq!(arith(&format!("1/{huge_int}.0")).unwrap(), 0.0);
@@ -227,13 +226,13 @@ fn the_totals_hold_every_row_once_at_every_size() {
         1
     );
     let dup = BASE.replace("| the grid's cells | over the run | 5 | each cell examined | 5 |", "| the grid's cells | over the run | 5 | each cell examined | 5 |\n| items | per item | 1 | again | 1 |");
-    // a repeated factor's later figure in its first place
+    // a repeated factor keeps its first place and takes its later figure
     assert_eq!(problems(&dup).len(), 3,);
     assert_eq!(with("10 + 5 = 15", "1, + 5 = 15"), ["`## Totals` at 20: `1, + 5` is 6, not 15", "`## Totals` at 20: `items`'s figure 10 is not in the expression - every row of the count is a term of the total"]);
     for bad in ["10 ** 5", "10 / 0", "9".repeat(400).as_str()] {
         assert!(form_problems(&BASE.replace("10 + 5 = 15", &format!("{bad} = 15"))).is_err(),);
     }
-    // float('') is Python's ValueError
+    // a value that is no figure is an error
     assert!(form_problems(&BASE.replace("10 + 5 = 15", "10 + 5 = ,")).is_err(),);
     assert!(form_problems(&BASE.replace(
         "10 + 5 = 15",
@@ -289,8 +288,8 @@ fn a_cost_past_the_reference_names_its_reason_and_its_bound() {
     assert!(reference_problems(BASE).is_empty());
 }
 
-// `f`'s answer, or a failure once it runs past 20 s (feature 449 T185: a quadratic search, or a scan over an error it repeats, must
-// fail the test rather than hang it).
+// `f`'s answer, or a failure once it runs past 20 seconds: a search that turned quadratic, or a scan that repeats an error, has to fail
+// the test and not hang it.
 fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
     let (tx, rx) = std::sync::mpsc::channel();
     let _run = std::thread::spawn(move || tx.send(f()));
@@ -298,8 +297,9 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
         .expect("the search ran past its bound")
 }
 
-// A side in feet after many `side` words (feature 449 T185): unlimited, `SIDE` tried every one to its sentence's end (past 30 s on 100 KB,
-// measured 2026-11-18, scratchpad t185/sizecurve.log), and at `fancy_regex`'s old limit it erred and read as no side; it now starts at the sentence's first.
+// A side in feet after many `side` words. `SIDE` starts at the sentence's first `side` only. A pattern that tries each of them to the
+// sentence's end takes quadratic time, over 30 seconds on 100 KB, or runs into `fancy_regex`'s backtracking limit and then reads as no
+// side at all.
 #[test]
 fn a_side_after_many_sides_is_seen_in_linear_time() {
     let line = format!("{}. a side of 12 ft", "side x ".repeat(30_000));

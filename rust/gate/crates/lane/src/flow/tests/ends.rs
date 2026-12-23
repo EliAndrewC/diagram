@@ -1,6 +1,5 @@
-// 494 T90: a run-list builder's end is read while the runner is at something else - a batch's step in its loop, and a brief of the
-// list's next task under way in its handouts. Over the 457 ends of 2026-12-15 to 12-19 read by the one sweep that did both, 81 stood
-// unread over a minute, each behind another builder's brief.
+// A run-list builder's end is read while the runner is at something else: a batch's step in its loop, and a brief of the list's next task
+// under way in its handouts. Read by the one sweep that also briefs, an end would wait behind another builder's brief.
 
 use std::time::Duration;
 
@@ -16,8 +15,8 @@ use crate::dispatch::run::{with_beside_as, DISPATCHED, ENDED};
 use crate::dispatch::PROGRAM;
 use crate::{log, moves};
 
-// Whether `done` holds within `s` seconds, asked every 20 ms.
-// Limits a loaded machine does not reach: 5 s was passed at a load of 76 (check-3288, 2026-12-19), and a pass ends at once.
+// Whether `done` holds within `s` seconds, asked every 20 ms. The limits are long because a heavily loaded machine can take more than 5 s
+// here. They cost nothing: a pass ends at once and only a failure waits them out.
 fn within(s: u64, done: impl Fn() -> bool) -> bool {
     l7r_base::poll::until(Duration::from_secs(s), Duration::from_millis(20), done)
 }
@@ -79,8 +78,8 @@ fn a_builder_s_end_is_read_while_another_task_is_being_briefed() {
     assert!(read, "T01's end stood unread behind T02's brief");
 }
 
-// Lane-611's r644, owed unseen for 16 minutes: a batch's fix-up builder and the correctness tier's repair builder gone with nothing
-// handed in are said to the session while the batch's step still runs, each once.
+// A batch's fix-up builder and the correctness tier's repair builder gone with nothing handed in are said to the session while the batch's
+// step still runs, each once: the step can run for many minutes.
 #[test]
 fn a_repair_builder_s_end_is_owed_while_the_batch_s_step_runs() {
     let w = World::new("flow-ends-fixup");

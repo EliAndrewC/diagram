@@ -1,6 +1,5 @@
-// THE HAND-IN ON REAL GIT, END TO END (491 T35; plan D4: at most five a module): a repository, its pool and its handouts, for what
-// the module's tests on values (`bare.rs`) cannot see - that the git words the doors run do what the module reads them as. Each
-// one's time and reason is a row of `specs/491-fast-tests/kept-slow/T35.tsv`.
+// The hand-in on real git, end to end: a repository, its pool and its handouts, for what the module's tests on values (`bare.rs`)
+// cannot see, that the git words the doors run do what the module reads them as. They are kept few because each is slow.
 
 use std::path::{Path, PathBuf};
 
@@ -11,8 +10,8 @@ use super::super::{run, trailer};
 use crate::builder_tree::{self, Env};
 use crate::world::{common_of, env, layout_world, pool_of, words};
 
-// The fixture's coordinator's tree in the new layout, `*.profraw` ignored as the project ignores it, its environment, and the tree
-// `tasks` took (under `.worktrees/` beside it).
+// The fixture's coordinator's tree, `*.profraw` ignored as the project ignores it, its environment, and the tree `tasks` took (under
+// `.worktrees/` beside it).
 fn held(tag: &str, tasks: &str) -> (l7r_base::tempdir::TempDir, PathBuf, Env, PathBuf) {
     let (dir, root) = layout_world(tag);
     commit(&root, ".gitignore", "*.profraw\n");
@@ -39,8 +38,8 @@ fn list(root: &Path, e: &Env) -> String {
     builder_tree::run(&words(&["list"]), root, e).stdout
 }
 
-// A stand-in for the no-commit carry's door (`l7r-gate land --carry --no-commit "" <sha>`, 461 T05), its words for the `Env`: it
-// writes the tree it ran in and its arguments to `apply.sh.args` beside it, then runs `body`.
+// A stand-in for the no-commit carry's door (`l7r-gate land --carry --no-commit "" <sha>`), its words for the `Env`: it writes the tree
+// it ran in and its arguments to `apply.sh.args` beside it, then runs `body`.
 fn applier(dir: &Path, body: &str) -> Vec<String> {
     let at = dir.join("apply.sh");
     write_executable(
@@ -126,16 +125,16 @@ fn a_tree_is_committed_kept_and_released_in_one_call_and_its_commit_outlives_the
     );
     assert_eq!(lines[at]["tree"], serde_json::json!(b1));
     assert_eq!(lines[at + 1]["event"], "release");
-    // what it prints: the commit, the release, then the next dispatch BEFORE the carry, the carry last
+    // what it prints: the commit, the release, then the next dispatch before the carry, the carry last
     let carry = format!("make carry FROM={} COMMIT={sha}", b1.display());
     assert!(
         said.stdout.contains("committed as") && said.stdout.contains("is free (9001 T01 released)")
     );
-    // 470 T17: the feature has no queue.txt - step 1 is the policy's ranking, never a missing-file error
+    // the feature has no queue.txt: step 1 is the policy's ranking, never a missing-file error
     assert!(!said.stdout.contains("No such file"), "{}", said.stdout);
     let brief = said.stdout.find("  1. ").unwrap();
     assert!(brief < said.stdout.find(&carry).unwrap());
-    // 451 T450: the landing carries the commit; make carry is named for a carry by hand or a stopped one
+    // the landing carries the commit; make carry is named for a carry by hand or a stopped one
     let land = format!("  2. make land F=9001 T=\"T01\" NOTE=\"<what was verified>\" - it carries this commit first (by hand, or where a carry stopped: {carry})\n");
     assert!(said.stdout.ends_with(&land), "{}", said.stdout);
     let order = "the next dispatch FIRST, the landing after it";
@@ -167,8 +166,8 @@ fn a_tree_is_committed_kept_and_released_in_one_call_and_its_commit_outlives_the
     assert!(list(&root, &e).contains(&format!("make carry FROM={} COMMIT=", root.display())));
 }
 
-// 463 T158 (step 9, unit B1): at `hand-in-ref` `branch` a handout stands on its task branch at its base, a hand-in keeps its
-// commit there in place of the done refs, and its release leaves the tree detached.
+// At `hand-in-ref` `branch` a handout stands on its task branch at its base, a hand-in keeps its commit there in place of the done
+// refs, and its release leaves the tree detached.
 #[test]
 fn at_branch_a_handout_stands_on_its_branch_and_a_hand_in_keeps_its_commit_there() {
     let (dir, root) = layout_world("done-at-branch");
@@ -204,11 +203,10 @@ fn at_branch_a_handout_stands_on_its_branch_and_a_hand_in_keeps_its_commit_there
     assert_eq!(on(&tree), "");
 }
 
-// 463 T158: a release at `branch` detaches the tree even where it is left holding uncommitted work, so no free tree stands on a
-// branch the carry deletes. 477 T13: it drops the task branch still at its hold's start - no hand-in on it - so the next handout of
-// those tasks reads no done commit there (2026-12-06: `make builder-brief T=T11,T12 F=477` tried to carry the staging merge
-// 74970b15a7 such a branch was left at). A branch holding a hand-in's commit outlives its release:
-// `at_branch_a_handout_stands_on_its_branch_and_a_hand_in_keeps_its_commit_there`.
+// A release at `branch` detaches the tree even where it is left holding uncommitted work, so that no free tree stands on a branch the
+// carry deletes. It drops a task branch still at its hold's start, with no hand-in on it: left, the next handout of those tasks would
+// read the base as their done commit and try to carry it. A branch holding a hand-in's commit outlives its release, as the test above
+// shows.
 #[test]
 fn a_release_detaches_its_tree_and_drops_a_task_branch_still_at_its_start() {
     let (dir, root) = layout_world("release-at-branch");
@@ -233,9 +231,9 @@ fn ejected(root: &Path, sha: &str) {
     put(&lane, "lane.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:01Z\", \"event\": \"eject\", \"batch\": \"9001-1\", \"change\": \"{sha}\", \"repair\": \"r1\", \"why\": \"red\"}}\n"));
 }
 
-// 461 T16 (D7, US4): an ejected change's repair entry is the next dispatch, ahead of a READY queue entry; its brief names the
-// gate's output and the change, its handout builds on the ejected commit, and its done answers the entry (`repair_of`) and
-// supersedes the ejected ref - after which no command offers it again.
+// An ejected change's repair entry is the next dispatch, ahead of a queue entry that is ready. Its brief names the gate's output and
+// the change, its handout builds on the ejected commit, and its done answers the entry (`repair_of`) and supersedes the ejected ref,
+// after which no command offers it again.
 #[test]
 fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answered_by_its_done() {
     let (dir, root, mut e, b1) = held("done-repair", "T01");
@@ -249,7 +247,7 @@ fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answere
         "specs/9001-x/queue.txt",
         "T02 fix files=scripts/a.py\nT03 fix files=scripts/b.py\n",
     );
-    // another builder's done: its step 1 names the repair before the queue's READY T03
+    // another builder's done: its step 1 names the repair before the queue's T03, which is ready
     builder_tree::run(&words(&["take", "T02", "9001"]), &root, &e);
     put(&b1, "scripts/a.py", "a = 1\n");
     let said = done(&b1, &e, "T02", "9001 T02: two", "");
@@ -267,8 +265,8 @@ fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answere
     );
     let other = brief(&["T03", "9001", "fix", "", "", "", "", "", "", "r1"]);
     assert!(other.stderr.contains("REPAIR=r1 is 9001 T01 (repair r1) of kind fix, not this brief's: brief it as filed\n  make builder-brief T=T01 F=9001 KIND=fix CRATE=\"rust/x\" REPAIR=r1\n"), "{}", other.stderr);
-    // 499 T77: the repair's task briefed with no REPAIR=, alone or in a bundle, is refused with the entry's command (r673's b1);
-    // a task no open entry names is not held by it
+    // the repair's task briefed with no REPAIR=, alone or in a bundle, is refused with the entry's command; a task no open entry names
+    // is not held by it
     for t in ["T01", "T03,T01"] {
         let bare = brief(&[t, "9001", "fix"]);
         assert_eq!(bare.code, 2, "{}", bare.stderr);
@@ -298,7 +296,7 @@ fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answere
         "{}",
         r.stderr
     );
-    // 462 T599: a repair's shape is its REPAIR line's, so no SHAPE line
+    // a repair's shape is its REPAIR line's, so no SHAPE line
     assert!(!r.stdout.contains("SHAPE:"), "{}", r.stdout);
     // still under the prefix guard's 2,000 characters with the repair's line (the fixture's checkout read as `/diagram`)
     let n = r
@@ -331,11 +329,9 @@ fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answere
     assert!(!fixed.stdout.contains("REPAIR=r1"), "{}", fixed.stdout);
 }
 
-// 470 T85: a task's own done commit that no longer applies clean - its build half handed in a day before, the clone moved under it
-// (470 T73 and T59, 2026-12-03 ~13:25Z and 13:44Z) - is handed out by its BRIEF with the conflict left in the tree for its builder,
-// as an integrate repair's is (461 T95): before, the brief's handout put the tree back and refused, so no builder could be given the
-// tree to resolve it. A measurement's words carry the keep beside its share; a bare `make builder-tree` is still refused, the carry
-// named.
+// A task's own done commit that no longer applies clean, the clone having moved under its build half, is handed out by its brief with
+// the conflict left in the tree for its builder, as an integrate repair's is; put back and refused, no builder could be given the tree
+// to resolve it. A measurement's words carry the keep beside its share. A bare `make builder-tree` is still refused, the carry named.
 #[test]
 fn a_brief_over_its_task_s_own_done_commit_in_conflict_hands_the_tree_out_with_the_conflict_in_it()
 {
@@ -352,7 +348,6 @@ fn a_brief_over_its_task_s_own_done_commit_in_conflict_hands_the_tree_out_with_t
     let plain = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
     assert_eq!(plain.code, 2, "{}", plain.stderr);
     assert_eq!(git(&b1, &["status", "--porcelain"]), "");
-    // RED FIRST: refused as the bare handout is, the tree put back free
     let r = crate::builder_brief::run(&words(&["T01", "9001", "closing-half"]), &root, &e, "");
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(r.stderr.contains(&format!("builder-tree: it builds on refs/l7r/done/9001-T01 ({}, \"9001 T01: the build half\"), not yet carried: applied onto the clone's HEAD uncommitted, IN CONFLICT - left unmerged for the builder: scripts/n.py (resolve each, `git add` it; the builder's done supersedes it)\n", &first[..10])), "{}", r.stderr);

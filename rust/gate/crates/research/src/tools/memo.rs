@@ -1,24 +1,17 @@
 // `l7r-gate record check record|glossary` and `l7r-gate record check <name> --inputs <tree> ... [--code <file> ...] --
-// <command ...>` (`scripts/gates/memo_check.py`, feature 383 plan D2; ported by feature 449 T148, phase 4's S5): run a
-// check, or replay its last PASS while nothing it reads has changed. The GM, 2026-10-12: *"if we made use of a caching layer, then I feel
-// like it would not take nearly five seconds"*. A pass is kept by the content of every file under the input trees (tracked by the
-// index's blob id, changed or untracked by its bytes, the ignored left out), the code that checks, and the command; a FAILING run is
-// never kept. Each run is one usage-log row, `memo_check`'s name, `passed` or `refused` - none for a run that raised, as the Python's
-// `memo_check.py` wrote none then. `L7R_CACHE_OFF` set to anything but `0` runs the check and keeps nothing.
+// <command ...>`: run a check, or replay its last PASS while nothing it reads has changed, since the record's build takes seconds. A pass
+// is kept by the content of every file under the input trees (tracked by the index's blob id, changed or untracked by its bytes, the
+// ignored left out), the code that checks, and the command; a FAILING run is never kept. Each run is one usage-log row, `memo_check` its
+// tool, `passed` or `refused` - none for a run that ended in an error. `L7R_CACHE_OFF` set to anything but `0` or nothing runs the check
+// and keeps nothing.
 //
 // The two presets are the Makefile's `CHECK=1` and the push's rows; each runs its check in this process (the record's build, the
-// glossary's check) where the Python ran its module in its own. The general form runs its command as a child process (its output read
-// as text with universal newlines, as `subprocess.run(text=True)` reads it). Its `python3 -m <module>` arm, the Python's own process
-// reading the output as written, and `--facts <module>:<attr>`, a module imported before such a run, went with feature 449 T247
-// (`ask:449-T247-python-starts`: no Rust starts Python; no recipe passed either, measured 2026-11-22, a grep of the Makefile, `scripts/`,
-// `tests/` and `docs/`).
+// glossary's check). The general form runs its command as a child process.
 //
-// The kept file is the Python's, `<git common dir>/l7r-cache/memo-<name>.json`, `{"key": ..., "out": ..., "err": ...}` written as
-// `json.dump` writes it. Its key cannot be the Python's - that hashed the interpreter's version and the Python modules' semantic ids -
-// so it is this program's (path, inode, size, time) and the `--code` files' bytes with the project modules they import, and a pass the
-// Python kept is a miss here once. The record's check keys today's UTC date too (feature 449 T163, `docs/process/feature-work/part-2.md`): its refusals read
-// the date - a row's upload is pending for seven days - so a pass kept on one day would be replayed past a row's window, letting
-// through a record the check now refuses; the Python's key held no date, and T148's port matched it before this fix.
+// The kept file is `<git common dir>/l7r-cache/memo-<name>.json`, `{"key": ..., "out": ..., "err": ...}`. The code's part of the key is
+// this program's path, inode, size and time, and the bytes of the `--code` files and of the project modules they import. The record's
+// check keys today's UTC date too: its refusals read the date - a row's upload is pending for seven days - so a pass kept on one day
+// could be replayed past a row's window, letting through a record the check now refuses.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -31,13 +24,11 @@ use serde_json::{json, Value};
 use super::{said, Run};
 use crate::{re, Error};
 
-// The usage log's name for every run, `memo_check.py`'s, which `scripts/tool-registry.json` lists: the row its `l7r-gate log usage`
-// wrote, written in process now (`check tool-signals` reads the name here).
+// The usage log's name for every run, which `scripts/tool-registry.json` lists: the row `l7r-gate log usage` would write, written in
+// process. `check tool-signals` reads the name here.
 pub const USAGE_LOG_TOOL: &str = "memo_check";
-// The Python's usage line, its program named as the port (`ask:449-T135-generator`: a message naming the generator the cut deletes names
-// the port).
 pub const USAGE: &str = "usage: l7r-gate record check record|glossary, or <name> --inputs <tree> ... [--code <file> ...] -- <command ...>\n";
-// The input trees both presets read (`PRESETS`, measured in specs/383 research R1).
+// The input trees both presets read.
 const PRESET_INPUTS: [&str; 2] = ["research", "l7r/diagram/interactive/assets"];
 
 // What a call asks: a preset by its name, or the general form.
@@ -52,8 +43,7 @@ pub enum Call {
     },
 }
 
-// The arguments as `memo_check.parse` reads them: a preset's name alone, or a name, `--inputs` (one or more), `--code`, `--` and a
-// command (`--facts` gone with feature 449 T247); none for anything else.
+// The arguments read: a preset's name alone, or a name, `--inputs` (one or more), `--code`, `--` and a command; none for anything else.
 #[must_use]
 pub fn parse(args: &[String]) -> Option<Call> {
     if let [name] = args {
@@ -104,8 +94,8 @@ fn hash_file(path: &Path) -> String {
     )
 }
 
-// `record_cache.content_ids(root, prefixes, untracked=True)`: every tracked file under the prefixes by its index blob id, a file the
-// work tree changed and one git neither tracks nor ignores by its bytes' blob id ("gone" where it cannot be read).
+// Every tracked file under the prefixes by its index blob id, a file the work tree changed and one git neither tracks nor ignores by its
+// bytes' blob id ("gone" where it cannot be read).
 #[must_use]
 pub fn content_ids(root: &Path, prefixes: &[String]) -> BTreeMap<String, String> {
     let with = |head: &[&'static str]| -> Vec<String> {
@@ -138,8 +128,9 @@ static FROM: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?m)^[ \t]*from[ \t]+([A-Za-z_][\w.]*)[ \t]+import[ \t]+(\([^)]*\)|[^#\n]+)")
 });
 
-// The names a module imports, as `ast.walk` finds them: each `import a.b`, and each `from m import x` as `m` and `m.x` (a relative import
-// left out). Read from the text, line by line, so an import a docstring quotes is counted too - a key that misses less, never more.
+// The names a Python module imports: each `import a.b`, and each `from m import x` as `m` and `m.x` (a relative import left out). Read
+// from the text and not parsed: an import a docstring quotes is counted too, which only makes the key cover a file too many, but a name
+// after a comment inside a parenthesized import is missed.
 fn import_names(text: &str) -> Vec<String> {
     let text = text.replace("\\\n", " ");
     let alias = |a: &str| a.split_whitespace().next().unwrap_or("").to_owned();
@@ -161,8 +152,8 @@ fn import_names(text: &str) -> Vec<String> {
     out
 }
 
-// `record_cache.imported_files`: `path` and every project file it imports, transitively - a name beside it, in a directory the scripts
-// put on `sys.path`, or under the repository by its dotted name; the standard library and installed packages resolve to nothing.
+// `path` and every project file it imports, transitively - a name beside it, in one of the five folders below, named from its own, or
+// under the repository by its dotted name; the standard library and installed packages resolve to nothing.
 pub fn imported_files(path: &Path, repo: &Path, seen: &mut BTreeSet<PathBuf>) {
     let path = crate::resolve(path);
     if seen.contains(&path) || !path.is_file() {
@@ -220,19 +211,19 @@ pub fn code_key(repo: &Path, program: &str, code: &[PathBuf]) -> String {
     text
 }
 
-// `record_cache.off()`: `L7R_CACHE_OFF` set to anything but empty or `0`.
+// Whether `L7R_CACHE_OFF` is set to anything but empty or `0`.
 #[must_use]
 pub fn off() -> bool {
     off_of(std::env::var("L7R_CACHE_OFF").ok().as_deref())
 }
 
-// [`off`] of the variable's value, none where it is unset.
+// [`off`] for the variable's value `value`, none where it is unset.
 #[must_use]
 pub fn off_of(value: Option<&str>) -> bool {
     !matches!(value, None | Some("" | "0"))
 }
 
-// One check's kept pass (`record_cache.ResultMemo`): where it lives, none with the cache off or outside a repository, and its key.
+// One check's kept pass: where it lives, none with the cache off or outside a repository, and its key.
 pub struct Memo {
     path: Option<PathBuf>,
     key: String,
@@ -281,7 +272,7 @@ impl Memo {
             .then(|| (text("out"), text("err")))
     }
 
-    // Keep a pass, written whole; a file that cannot be written keeps nothing, as the Python's `keep` swallowed its own failure.
+    // Keep a pass, written whole. A file that cannot be written is ignored: the check has passed all the same, and is only run again.
     pub fn keep(&self, out: &str, err: &str) {
         let Some(path) = &self.path else { return };
         let row = l7r_base::pyjson::dumps(
@@ -311,15 +302,15 @@ impl Memo {
     }
 }
 
-// `universal newlines`: `\r\n` and a lone `\r` read as `\n`.
+// `text` with `\r\n` and a lone `\r` read as `\n`.
 fn universal(text: &str) -> String {
     text.replace("\r\n", "\n").replace('\r', "\n")
 }
 
-// The command run from `root`, as `memo_check.run` ran it.
+// The command run from `root`; one a signal ended has the signal's number, negated, for its code.
 //
 // # Errors
-// A command that cannot start, or output that is not UTF-8 (the Python's `UnicodeDecodeError`).
+// A command that cannot start, or output that is not UTF-8.
 pub fn command(root: &Path, argv: &[String]) -> Run {
     let done = Command::new(&argv[0])
         .args(&argv[1..])
@@ -339,7 +330,7 @@ pub fn command(root: &Path, argv: &[String]) -> Run {
 // A preset's check, its pass kept by its inputs, this program and (the record's) today's date.
 //
 // # Errors
-// The check's, which the Python let through.
+// The check's.
 pub fn preset(name: &str, root: &Path, program: &str, today: &str) -> Run {
     let inputs: Vec<String> = PRESET_INPUTS.iter().map(|s| (*s).to_owned()).collect();
     let (module, check): (&str, fn(&Path) -> Run) = if name == "record" {
@@ -373,10 +364,10 @@ pub fn general(root: &Path, memo: &Memo, words: &[String]) -> Run {
 }
 
 // `record check ...` over the repository `root`, `program` this program's id, `today` the UTC date: the call run and its run recorded
-// in the usage log as `memo_check.py` recorded it.
+// in the usage log.
 //
 // # Errors
-// What the check let through; a run that raised records nothing.
+// The check's or the command's; a run that ends in an error is not recorded.
 pub fn cli(args: &[String], root: &Path, program: &str, today: &str) -> Run {
     let ran = match parse(args) {
         None => Ok(said("", USAGE, 2)),

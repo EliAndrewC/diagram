@@ -1,7 +1,6 @@
-// The staged setting's integrate repairs (feature 464 T03; 461 plan D18, D21 step 5, D7's table): a `why` `main` entry - filed with
-// no `eject` line and no task - offered while unanswered and, for a conflict the taking of main filed, while `staging` lacks that
-// tip of main; a `why` `revert` entry briefed as a fix with its stopping paths; a `why` `with` entry passed over until the revert that
-// ejected its failing change is on `develop`.
+// The staged setting's integrate repairs: a `why` `main` entry - filed with no `eject` line and no task - offered while unanswered and,
+// for a conflict the taking of main filed, while `staging` lacks that tip of main; a `why` `revert` entry briefed as a fix with its
+// stopping paths; a `why` `with` entry passed over until the revert that ejected its failing change is on `develop`.
 
 use std::path::PathBuf;
 
@@ -42,8 +41,7 @@ fn main_entry(id: &str, batch: &str, units: &str, attempt: &str) -> String {
     )
 }
 
-// RED FIRST: before T03 a `why` `main` entry had no `eject` line, so rule 1 never offered it - the conflict the taking of main filed
-// waited for nobody.
+// A `why` `main` entry has no `eject` line, so by rule 1 alone the conflict the taking of main filed would wait for nobody.
 #[test]
 fn a_main_conflict_is_offered_until_staging_holds_that_tip_of_main() {
     let (_dir, common, _base, main) = clone("main");
@@ -99,7 +97,7 @@ fn a_main_conflict_is_offered_until_staging_holds_that_tip_of_main() {
     assert!(open(&common).is_empty());
 }
 
-// 477 T29: an ended batch's fix-up whose carry onto `staging` stopped (the lane's `lane_batch/src/fixup_carry.rs`) - filed with no `eject` line and
+// An ended batch's fix-up whose carry onto `staging` stopped (the lane's `lane_batch/src/fixup_carry.rs`) - filed with no `eject` line and
 // no task, its delta the entry's `ejected` - is offered as a `why` `main` entry is, held under `main`, its change to pick, read
 // from its kept ref with why the carry stopped; open until answered.
 #[test]
@@ -160,8 +158,8 @@ fn a_red_merge_that_took_main_is_open_until_answered() {
     assert_eq!(all[0].crates(), ["rust/gate/crates/land"]);
 }
 
-// A red of develop's own (468 T156, the lane's `snapshot/red.rs` step 4): no `eject` line, no task - held under `main` as a red
-// merge's entry is, open until answered, read from the gate's output and briefed with its red crate.
+// A red of develop's own (the lane's `snapshot/red.rs`): no `eject` line, no task - held under `main` as a red merge's entry is, open
+// until answered, read from the gate's output and briefed with its red crate.
 #[test]
 fn a_red_of_develop_s_own_is_held_under_main_until_answered() {
     let (_dir, common, _base, _main) = clone("develop");
@@ -193,7 +191,7 @@ fn a_red_of_develop_s_own_is_held_under_main_until_answered() {
     assert!(open(&common).is_empty());
 }
 
-// A spent fix-up's stopping findings (468 T157, the lane's `snapshot/spent.rs`): no `eject` line, no task - held under `main`
+// A spent fix-up's stopping findings (the lane's `snapshot/spent.rs`): no `eject` line, no task - held under `main`
 // as a red merge's entry is, open until answered, read from the findings log with its units, naming no crate.
 #[test]
 fn a_spent_fix_up_s_stopping_findings_are_held_under_main_until_answered() {
@@ -228,7 +226,7 @@ fn a_spent_fix_up_s_stopping_findings_are_held_under_main_until_answered() {
     assert!(open(&common).is_empty());
 }
 
-// The hand-ins' red a red merge of main left behind (477 T79, the lane's `snapshot/red/hand_ins.rs`): no `eject` line, no task -
+// The hand-ins' red a red merge of main left behind (the lane's `snapshot/red/hand_ins.rs`): no `eject` line, no task -
 // held under `main` as a red merge's entry is, open until answered, read from the snapshot's output, its units the gate's.
 #[test]
 fn a_hand_ins_red_behind_a_red_merge_is_held_under_main_until_answered() {
@@ -260,8 +258,8 @@ fn a_hand_ins_red_behind_a_red_merge_is_held_under_main_until_answered() {
     assert!(open(&common).is_empty());
 }
 
-// A revert that cannot be made (D21 step 5): its `eject` line opens it as any other; briefed as a fix, read from the revert's
-// output with its stopping paths.
+// A revert that cannot be made: its `eject` line opens it as any other; briefed as a fix, read from the revert's output with its
+// stopping paths.
 #[test]
 fn a_revert_that_cannot_be_made_is_briefed_with_its_stopping_paths() {
     let (_dir, common, _base, _main) = clone("revert");
@@ -292,8 +290,8 @@ fn a_revert_that_cannot_be_made_is_briefed_with_its_stopping_paths() {
     );
 }
 
-// RED FIRST: a `why` `with` entry was offered at once - before the revert that took its failing change out had reached `develop`,
-// so its fresh builder, branching from `develop`, met a conflict that was not yet its own.
+// A `why` `with` entry offered before the revert that took its failing change out has reached `develop` would give its builder, who
+// branches from `develop`, a conflict that is not yet its own.
 #[test]
 fn a_with_entry_waits_until_its_failing_change_s_revert_is_on_develop() {
     let (_dir, common, base, revert) = clone("with");
@@ -346,10 +344,10 @@ fn a_with_entry_waits_until_its_failing_change_s_revert_is_on_develop() {
     assert!(o.passed[0].1.starts_with(said), "{:?}", o.passed);
 }
 
-// RED FIRST (464 T07): the develop-to-main tier's hold entry (the lane's `lane_snapshot/src/run/snapshot.rs`, `why` `hold`, batch
+// The hold entry of the develop-to-main tier (the lane's `lane_snapshot/src/run/snapshot.rs`, `why` `hold`, batch
 // `hold-<first batch>`) is filed with no `eject` line by design - the held change failed nothing and stays in the chain - so rule 1
-// never offered it and the fresh agent D22 names was never briefed. Open while no done line answers it and its held change is not
-// on `origin/main`; its tasks the entry's, read from the first pass's output with the rows and the commands they name.
+// alone would never offer it. It is open while no done line answers it and its held change is not on `origin/main`; its tasks are the
+// entry's, read from the first pass's output with the rows and the commands they name.
 #[test]
 fn a_hold_entry_is_offered_until_answered_or_its_held_change_is_on_origin_main() {
     let (_dir, common, base, held) = clone("hold");
@@ -428,10 +426,9 @@ fn commit_tree(clone: &std::path::Path, tree: &str, parents: &[&str], m: &str) -
     String::from_utf8(o.stdout).unwrap().trim().to_owned()
 }
 
-// RED FIRST (464 T51): the lane's `unmerged` (`lane_snapshot/src/run/snapshot/red.rs`: develop's snapshot does not merge clean with
-// `origin/main`) filed r39 as `why` `main`, batch `main-<snapshot>-<main>`, no units and no attempt - and no `take-main` line, so
-// `main_open` never closed it though staging took that main 76 s before (b76f3ebcec, parents the snapshot and that tip), and it was
-// briefed as a red merge with no gate output ("the gate's output "). Closed once staging holds both ends; read as the conflict.
+// The entry the lane's `unmerged` files (`lane_snapshot/src/run/snapshot/red.rs`) where develop's snapshot does not merge clean with
+// `origin/main` has no `take-main` line, so the rule of a taking's conflict would never close it, though staging took that main. It is
+// closed once staging holds both ends, and read as the conflict, not as a red merge: it has no gate output to name.
 #[test]
 fn an_unmerged_snapshot_closes_once_staging_holds_both_ends_and_is_read_as_a_conflict() {
     let (_dir, common, base, main) = clone("unmerged");
@@ -442,7 +439,7 @@ fn an_unmerged_snapshot_closes_once_staging_holds_both_ends_and_is_read_as_a_con
         &[&base],
         "develop's snapshot",
     );
-    // r39's shape, as the old lane filed it: the two ends in the batch alone
+    // an entry with the two ends in its batch alone
     put(
         &common.join("l7r-lane/repairs.jsonl"),
         &format!(
@@ -472,7 +469,7 @@ fn an_unmerged_snapshot_closes_once_staging_holds_both_ends_and_is_read_as_a_con
     assert_eq!(ids(&open(&common)), ["r39"]);
     git(clone, &["branch", "-f", "staging", &snap]);
     assert_eq!(ids(&open(&common)), ["r39"]);
-    // staging takes main over the snapshot (b76f3ebcec's shape): closed
+    // staging takes main over the snapshot: closed
     let took = commit_tree(
         clone,
         &format!("{main}^{{tree}}"),
@@ -481,7 +478,7 @@ fn an_unmerged_snapshot_closes_once_staging_holds_both_ends_and_is_read_as_a_con
     );
     git(clone, &["branch", "-f", "staging", &took]);
     assert!(open(&common).is_empty());
-    // the entry as the lane files it now: both ends named, the conflicting files its units
+    // an entry with both ends named by their keys, the conflicting files its units
     git(clone, &["branch", "-f", "staging", &base]);
     let now = format!(
         r#"{{"utc": "2026-11-29T12:00:00Z", "repair": "r40", "feature": "", "tasks": [], "kind": "integrate", "ejected": [], "batch": "main-x-y", "why": "main", "units": ["a.txt"], "attempt": "git merge of origin/main 1234567890 into develop's snapshot abcdefabcd, aborted", "main": "{main}", "snapshot": "{snap}"}}"#
@@ -500,8 +497,7 @@ fn an_unmerged_snapshot_closes_once_staging_holds_both_ends_and_is_read_as_a_con
     let one = main_entry("r41", &format!("main-{main}"), "", "/a.log");
     put(&common.join("l7r-lane/repairs.jsonl"), &format!("{one}\n"));
     assert!(open(&common)[0].snapshot.is_empty());
-    // GUARD_EDIT_OK: feature 477 T476 - the stalled taking's entry pinned: open while staging holds both ends, closed by develop
-    // 477 T476: a stalled taking's entry (`closes` `develop`) stays open while staging holds both ends, and closes once develop holds main
+    // a stalled taking's entry (`closes` `develop`) stays open while staging holds both ends, and closes once develop holds main
     let stalled = now
         .replace("r40", "r42")
         .replace(r#""snapshot": "#, r#""closes": "develop", "snapshot": "#);
@@ -515,7 +511,7 @@ fn an_unmerged_snapshot_closes_once_staging_holds_both_ends_and_is_read_as_a_con
     assert!(open(&common).is_empty());
 }
 
-// 472 T13: `Ancestry` answers each commit as `git merge-base --is-ancestor` does - asked in one read a branch, or alone where it was
+// `Ancestry` answers each commit as `git merge-base --is-ancestor` does - asked in one read a branch, or alone where it was
 // not gathered: the base held by `staging`, `main` (ahead of it) not, held by its own branch, an empty name and a name git cannot read
 // held by nothing, a branch git cannot read holding none.
 #[test]
@@ -557,10 +553,8 @@ fn ancestry_answers_each_commit_as_is_ancestor_does_gathered_or_not() {
     );
 }
 
-// RED FIRST (477 T136): the lane's `unmerged` entry (r339: develop's snapshot efa8ec9c88 not merge-clean with origin/main
-// 7518ab69c0) was offered while the correctness tier's own taking of main stood open (r337, then r340) - a builder spent 13 minutes
-// on it and was refused at hand-in, r340's merge 287c3263b3 having answered it. Passed over while any taking is open; offered once
-// none is.
+// The lane's `unmerged` entry is passed over while any taking of main is open, and offered once none is: the correctness tier's own
+// taking answers it, so a builder on it meanwhile would be refused at the hand-in.
 #[test]
 fn an_unmerged_snapshot_waits_while_a_taking_of_main_is_open() {
     let (_dir, common, base, main) = clone("unmerged-behind-taking");
@@ -602,11 +596,9 @@ fn an_unmerged_snapshot_waits_while_a_taking_of_main_is_open() {
     assert_eq!(ids(&offer(&common, &[]).ready), ["r339"]);
 }
 
-// RED FIRST (477 T426): r476 (2026-12-12 21:40, taking origin/main 3a105acb21: rust/gate/crates/lane/src/segment/active.rs) stood
-// open beside r477 (21:44, taking main 2c16efbc98: the same file and one more), whose builder the correctness tier's runner owned -
-// so r476 was offered and said `owed with no builder` at 22:10 while r477's hand-in was the merge that closed it. A taking whose
-// conflicting files a later open taking's cover is closed; one the later does not cover, or whose later taking is answered, is read
-// by its own rule.
+// A taking whose conflicting files a later open taking's cover is closed, for the later's hand-in is the merge that closes it: offered
+// beside the later, it would take a second builder for the same conflict. One the later does not cover, or whose later taking is
+// answered, is read by its own rule.
 #[test]
 fn a_taking_a_later_open_taking_covers_is_closed() {
     let (_dir, common, _base, main) = clone("covered-taking");

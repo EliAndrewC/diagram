@@ -15,6 +15,7 @@ pub mod apply_edits;
 mod fragment_move;
 mod merge_answers;
 mod money;
+pub mod places;
 pub mod reserve;
 pub mod sources;
 mod stale_terms;
@@ -391,6 +392,13 @@ fn site_tools(verb: &str, rest: &[String], cwd: &Path, tree: &Path) -> Reply {
 // Every `l7r-gate record <verb>`, sent to the module or the crate that holds it.
 pub fn cli(args: &[String]) -> Reply {
     let rest = args.get(1..).unwrap_or(&[]);
+    // before anything is read or locked, and let go as the verb ends (511 T04)
+    let _place = places::held(
+        args,
+        &|k| std::env::var(k).unwrap_or_default(),
+        &current_dir(),
+        &|line| eprintln!("{line}"),
+    );
     match args.first().map(String::as_str) {
         Some("canon") => canon(rest, &CANON_ROOTS.map(PathBuf::from)),
         Some("money-conversions") => money(rest, Path::new(MONEY_SOURCE), Path::new(".")),

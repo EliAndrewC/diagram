@@ -1,16 +1,16 @@
-// A FILING'S FOLLOW PARENTS (477 T344): the tasks a `make pool-run FOLLOW=1` list takes a filing as a follow-up of - those its
-// pool tree is held for, and those its caller names (the tier review's carry: the tasks of the commit a finding is on).
+// A FILING'S FOLLOW PARENTS: the tasks that a `make pool-run FOLLOW=1` list counts a filing as a follow-up of. They are the tasks its
+// pool tree is held for, and those its caller names.
 
 use std::path::Path;
 
 use super::{cli_wrote_with, process_env, wrote, Env, Reply};
 
-// The variable naming a filing's FOLLOW parents beside its tree's (477 T344): `477 T343, 477 T151`, set by [`cli_wrote_by`] - the
-// tier review's carry names the tasks of the commit a finding is on, so a finding carried from a listed task's commit joins a
-// `make pool-run FOLLOW=1` list as one its builder filed does.
+// The variable that names a filing's parents beside its tree's, as `477 T343, 477 T151`. The tier review's carry sets it by
+// [`cli_wrote_by`] to the tasks of the commit a finding is on, so that a finding on a listed task's commit joins the list as one its
+// builder filed does.
 pub const PARENTS: &str = "L7R_TASK_ADD_PARENTS";
 
-// [`super::cli_wrote`] for a filing whose FOLLOW parents are `parents` (477 T344, [`PARENTS`]) beside its tree's.
+// [`super::cli_wrote`] for a filing whose parents are `parents` beside its tree's.
 #[must_use]
 pub fn cli_wrote_by(
     words: &[String],
@@ -28,9 +28,8 @@ pub fn cli_wrote_by(
     })
 }
 
-// THE FILING'S PARENTS (477 T344): the tasks the pool tree at `root` is held for, as `<feature key> T<n>` - a task filed there is
-// its builder's follow-up, which a run list under `FOLLOW=1` takes; none where `root` is no held pool tree (the coordinator's) - and after them each
-// task `env` names under [`PARENTS`].
+// The filing's parents, each as `<feature key> T<n>`: the tasks the pool tree at `root` is held for, none where it is no held pool tree,
+// and after them those `env` names under [`PARENTS`].
 pub(super) fn parents(common: &Path, root: &Path, env: Env) -> Vec<String> {
     let named: Vec<String> = env(PARENTS)
         .unwrap_or_default()

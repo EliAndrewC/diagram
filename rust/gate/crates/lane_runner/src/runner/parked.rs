@@ -1,22 +1,17 @@
-// A BATCH PARKED ON ITS ERROR, THE RUNNER DISPATCHING ON (499 T39; the GM 2026-12-20: "Are we able to structurally fix the
-// scheduler to be able to run in this mode?"): where the clone's `run-dispatch` knob is `runner`, a resume or a batch step that
-// fails no longer ends the runner - its run-list sweeps ride its process (`lane_dispatch/src/dispatch/run.rs`'s `with_beside`),
-// so a stopped runner started no builder. The batch is PARKED instead: one [`PARKED`] line names the error, the loop steps no
-// batch while it stands and the runner lives on for its sweeps, its idle clock held. The batch is taken up again ([`UNPARKED`],
-// then the resume a start would run) where `make lane-start` asks it of the live runner ([`ask`]: a request file naming its pid,
-// as the stop's) or where the coordinator's `HEAD` or `staging` moved since the park ([`unpark`]: a filing, the cause's likely
-// fix - `lane_dispatch`'s `heads`, the run list's back-off reading).
+// A batch parked on its error, while the runner goes on giving out tasks. Where the clone's `run-dispatch` knob is `runner`, the
+// sweeps that start the run list's builders run inside the runner's process (`rust/gate/crates/lane_dispatch/src/dispatch/run.rs`),
+// so a runner that ended on a batch's error would start no builder until somebody mended that batch. There a failed resume or step
+// parks the batch instead: one [`PARKED`] line names the error, no step runs while it stands, and the idle clock is held.
 //
-// THE SESSION IS TOLD ONCE ([`park`]): a step that stopped on its own `owed` line (`lane_batch/src/run/attempt.rs`'s `stopped`,
-// its text the error) has said it; any other error is written as an `owed` line of its own ([`WHY`]). A failure to write the
-// log still ends the runner, as every other log error does.
+// The batch is taken up again, with an [`UNPARKED`] line and the resume a start would run, when `make lane-start` asks it of the
+// live runner ([`ask`], by a file that names its pid) or when the coordinator's `HEAD` or `staging` has moved since the park
+// ([`unpark`]). Such a move is likely to bring the fix. That these two refs decide is a choice, not a measurement; the run list
+// waits on the same two before it tries a failed task again.
 //
-// WHY: on 2026-12-20 lane-628's first pass refused at attempts 4 to 17 (spec-lint on a row naming no change); each refusal ended
-// the runner, its supervisor restarted it three times (20:55:30Z, 20:58:51Z, 21:02:49Z) and gave up at 21:07:09Z, and no builder
-// was started for hours - the session ran a stand-in script briefing `make builder-next`'s picks every 120 s.
+// The session is told once ([`park`]). A step that stopped on an `owed` line of its own has told it already; any other error gets
+// an `owed` line here. A log that cannot be written still ends the runner, as everywhere else.
 //
-// LABELS: the heads that take a parked batch up are a decision (unmeasured), the run list's back-off's own; at the knob's
-// default `session` the runner dispatches nothing and an error ends it as before, its supervisor's to restart.
+// At the knob's default, `session`, the runner starts no builder, so an error ends it and its supervisor may restart it.
 
 use std::path::{Path, PathBuf};
 
@@ -24,16 +19,16 @@ use serde_json::json;
 
 use crate::log;
 
-// The `move` lines a parked batch is written and taken up by, and the reading of them, live in `lane_base` (499 T88), where
-// `make lane-wait` reads them too.
+// The `move` lines by which a batch is parked and taken up, and their reading, stand in `l7r_gate_lane_base`, because `make
+// lane-wait` reads them too.
 pub use l7r_gate_lane_base::lines::{parked_in, PARKED, UNPARKED};
-// The `why` of the `owed` line [`park`] writes for an error no `owed` line said.
+// The `why` of the `owed` line [`park`] writes for an error that no `owed` line has said.
 pub const WHY: &str = "parked";
-// The request file `make lane-start` writes for a live runner's parked batch, under the lane's directory.
+// The request file that `make lane-start` leaves for a live runner with a parked batch, in the lane's directory.
 pub const RESUME: &str = "resume.request";
-// The `why` of an [`UNPARKED`] line `make lane-start` asked.
+// The `why` of an [`UNPARKED`] line where `make lane-start` asked.
 pub const ASKED: &str = "make lane-start";
-// The `why` of an [`UNPARKED`] line where the heads moved.
+// The `why` of an [`UNPARKED`] line where the coordinator's `HEAD` or `staging` moved.
 pub const MOVED: &str = "the coordinator's HEAD or staging moved";
 
 // The resume request's path under `common`.
@@ -42,14 +37,14 @@ pub fn resume_path(common: &Path) -> PathBuf {
     common.join(log::DIR).join(RESUME)
 }
 
-// Whether the runner of `common` parks a failed step rather than ending: the run list is its to dispatch.
+// Whether the runner of `common` parks a failed step and lives on: it does where it starts the run list's builders.
 #[must_use]
 pub fn parks(common: &Path) -> bool {
     l7r_lane::tiers::run_dispatches(common)
 }
 
-// The batch parked on error `e` by the runner of `pid`: its [`PARKED`] line, and an `owed` line where no `owed` line already says
-// `e`. Returns `heads`, the reading [`unpark`] compares.
+// Parks the batch on error `e`: the [`PARKED`] line of the runner `pid`, and an `owed` line where none says `e` already. It returns
+// `heads`, which [`unpark`] later compares.
 //
 // # Errors
 //
@@ -72,8 +67,8 @@ pub fn park(common: &Path, pid: u32, e: &str, heads: String) -> Result<String, S
     Ok(heads)
 }
 
-// Why the batch the runner of `pid` parked at `parked_at` (the heads then) is taken up now, `heads` the reading now: a
-// `make lane-start` request naming `pid` (taken), else heads that moved; none otherwise. The [`UNPARKED`] line written.
+// Why the parked batch is taken up now, its [`UNPARKED`] line written: a request that names `pid`, which is removed here, or
+// `heads` that differ from `parked_at`, the ones it was parked at. None where it stays parked.
 //
 // # Errors
 //
@@ -105,8 +100,8 @@ pub fn unpark(
     Ok(Some(why))
 }
 
-// `make lane-start` over the live runner `pid`: where it has a batch parked, the request [`unpark`] reads written and the line
-// the start adds said; none otherwise.
+// `make lane-start` where the runner `pid` lives already: the request [`unpark`] reads is written, and the line for the start to
+// add returned. None where that runner has no batch parked.
 #[must_use]
 pub fn ask(common: &Path, pid: u32) -> Option<String> {
     if !parked_in(&log::read(common), pid) {

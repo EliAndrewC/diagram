@@ -1,26 +1,22 @@
-// THE DISK AND THE BUILD CACHE (feature 451 T158; the GM 2026-11-22: "make sure that we clean up after ourselves in terms of the file
-// system to not have 30 gigs of stuff suddenly get eaten without us realizing it"). On 2026-11-22 the disk (461 GB) reached 100% at
-// about 17:05, 485 MB free, and every builder's coverage run failed "No space left on device": `~/.cache/l7r-cargo-target` held the
-// clone's 86 GB, the landing worktree's 31 GB and ~30 GB of idle scratch worktrees' targets, which the session removed by hand. The
-// day's sweep (`sweep/cargo.rs`) had removed none of it: its threshold is three days, and the scratch targets were hours old.
+// The disk and the build cache. A full disk fails every builder's build, so a gate asks for the space before it starts, and what fills
+// the disk is named and cleared before it is full.
 //
-// 451 T245 added `audit` (`make disk-audit`, `disk/audit.rs`), and `evict` / `evict-dry`, the low-disk trigger's eviction
-// (`disk/low.rs`), which a prompt starts below `L7R_DISK_FREE_PCT` free.
-//
-// The modes of `--scratch-sweep`:
+// The modes of `--scratch-sweep` here:
 // - `floor`: `make done`, `make land` and `make closing-checks` refuse first when the cache's disk has less free than the floor,
 //   naming the free space, the largest build directories, what `make cache-clean` would free and the scratch worktrees to remove.
 // - `cache` / `cache-dry`: `make cache-clean`, the cache's share of the sweep alone, idle past `L7R_CACHE_IDLE_HOURS` (not three
-//   days), and nothing at all while any cargo, rustc or clippy process runs.
-// - `landed <feature> <task-starts.jsonl> <task>...`: `make land`'s last step once it lands, the landed tasks' own `/tmp/t<N>` and
-//   `/tmp/<F>-t<N>` (497 T81) scratch removed (`sweep/tmp.rs`) and their directories in the git directory holding `task-starts.jsonl` - `t<N>...` and
-//   `l7r-handoffs/T<N>-...` (451 T246, `sweep/leftovers.rs`), their `t<N>...` scratch worlds in the landing session's scratchpad
-//   unless another feature's start of the number is still open (451 T517) - and every clean scratch worktree idle past the scratch threshold
-//   (`sweep/trees.rs`).
+//   days). While any cargo, rustc or clippy process runs it takes only what no build elsewhere can be reading.
+// - `evict` / `evict-dry`: the low-disk trigger's eviction (`disk/low.rs`), which a prompt starts below `L7R_DISK_FREE_PCT` free.
+// - `audit`: `make disk-audit` (`disk/audit.rs`).
+// - `landed <feature> <task-starts.jsonl> <task>...`: `make land`'s last step once it lands. It removes the landed tasks' own
+//   `/tmp/t<N>` and `/tmp/<F>-t<N>` scratch (`sweep/tmp.rs`); their directories in the git directory holding `task-starts.jsonl`,
+//   `t<N>...` and `l7r-handoffs/T<N>-...` (`sweep/leftovers.rs`); their `t<N>...` scratch worlds in the landing session's scratchpad,
+//   unless another feature started that number within the day or holds a task of it open; and every clean scratch worktree idle past
+//   the scratch threshold (`sweep/trees.rs`).
 // - `trees`: the scratch worktrees (a registered worktree of a clone or the mirror outside the clones directory and, in the
-//   develop branch layout, outside the main checkout's own `.worktrees/`, 463 T024), each with the
-//   command that removes it; `make land` prints the ones left at its end (a modified or untracked file, a commit no ref holds,
-//   touched lately, or held), so a builder's hand-made worktree is named when its task lands.
+//   develop branch layout, outside the main checkout's own `.worktrees/`), each with the command that removes it. `make land` prints
+//   the ones left at its end (a modified or untracked file, a commit no ref holds, touched lately, or held), so a builder's hand-made
+//   worktree is named when its task lands.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -33,41 +29,34 @@ use super::sweep::{self, Item};
 use super::{dead_builds, locked_by, record, report, total, Config};
 use l7r_hooks::protocol::Reply;
 
-// THE FLOOR (GUESS, a knob: `L7R_DISK_FLOOR_GB`): above what one gate run writes with another builder's beside it. Measured
-// 2026-11-22: one landing's warm gate (12:10-12:16) left 4.56 GB of new files in the landing target (method: `find -newermt` over
-// the window, blocks summed), and that target took 24.77 GB since midnight; a cold coverage build of every crate is the landing
-// target's 31 GB. Fifteen is three warm gates side by side; a cold full run needs more, which the refusal's listing frees.
+// The floor (GUESS, a knob: `L7R_DISK_FLOOR_GB`): above what one gate run writes with another builder's beside it. A landing's warm
+// gate was measured to write 4.6 GB, so fifteen is three of them side by side. A cold coverage build of every crate writes about twice
+// the floor, which the floor does not promise; the refusal's listing says what to clear for one.
 pub(super) const FLOOR_GB: f64 = 15.0;
-// How long a loose file, a shell of cargo's markers or, past the budget, a live tree's profile sits idle before it goes (GUESS, a knob:
-// `L7R_CACHE_IDLE_HOURS`): half a day, past any one builder's run (the longest closing run 601 s, 451 T55's measurement), short
-// enough that a scratch tree's target from the morning is gone by the evening.
+// How long a loose file, a shell of cargo's markers (within the budget) or, past the budget or with the disk short, a tree's profile
+// sits idle before it goes (GUESS, a knob: `L7R_CACHE_IDLE_HOURS`): half a day, far past any one builder's closing run (about ten
+// minutes at its longest). A build directory proven dead waits for none of it.
 // PROCESS: DISK_SWEPT_BY_AGE.idle_profiles
 pub(super) const IDLE_HOURS: f64 = 12.0;
-// THE CACHE'S SIZE BUDGET (GUESS, a knob: `L7R_CACHE_BUDGET_GB`), from the day's figures (2026-11-22): the warm landing target, a
-// full set of every crate's test, coverage and tool builds kept across a day of landings, is 31 GB; the clone's holds the same set
-// plus its builders' variants (86 GB before the prune, 14 GB of it variants past the sixteen idle a day); the mirror's 5 GB and the
-// research archive's 3 GB - a working set near 80 GB, and 20 over it for a cold build in flight. The other 37 GB that day was dead
-// trees' targets and old variants.
+// The cache's size budget (GUESS, a knob: `L7R_CACHE_BUDGET_GB`): a working set measured near 80 GB - the landing tree's full set of
+// test, coverage and tool builds, the same set for the builders' trees, and the mirror's - and 20 over it for a cold build in flight.
 // PROCESS: DISK_SWEPT_BY_AGE.idle_profiles
 pub(super) const BUDGET_GB: f64 = 100.0;
 // How long before its profile's last build a crate's incremental directory goes unwritten before the prune takes it (GUESS, a knob:
-// `L7R_CACHE_STALE_HOURS`, 451 T515, `sweep/prune.rs`): two days, past any edit a builder comes back to. Measured 2026-11-27, when the
-// rule took units too: 30 h would take 111.6 GB, 48 h 85.0 GB, 72 h 76.5 GB.
+// `L7R_CACHE_STALE_HOURS`, `sweep/prune.rs`): two days, past any edit a builder comes back to.
 // PROCESS: DISK_SWEPT_BY_AGE.incremental_by_age
 pub(super) const STALE_HOURS: f64 = 48.0;
 // How long a `/tmp` scratch entry or a task output sits idle before the sweep takes it (GUESS, a knob: `SCRATCH_SWEEP_TMP_HOURS`,
-// `SCRATCH_SWEEP_OUTPUT_HOURS`): a day - the host's measurement split 63 GB of scratch at "idle over a day" (27 GB), and a builder
-// back at a trial's scratch after a night still finds it.
+// `SCRATCH_SWEEP_OUTPUT_HOURS`): a day, so that a builder back at a trial's scratch after a night still finds it.
 // PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 pub(super) const TMP_HOURS: f64 = 24.0;
-// THE LOW-DISK TRIGGER (451 T245, GUESS, a knob: `L7R_DISK_FREE_PCT`, the GM's "a certain percentage of free space"): below this
-// share of the disk free, the next prompt starts the cache's eviction. Twenty percent of the 461 GB disk is 92 GB: six of the cold
-// 14 GB trial builds of 2026-11-25 side by side, or two cold full coverage builds (31 GB each, 2026-11-22), before the floor (15 GB).
+// The low-disk trigger (GUESS, a knob: `L7R_DISK_FREE_PCT`): below this share of the disk free, the next prompt starts the cache's
+// eviction. Twenty percent of a 461 GB disk is 92 GB, room for two cold full coverage builds (31 GB each) above the floor.
 // PROCESS: DISK_SWEPT_BY_AGE.low_disk
 pub(super) const FREE_PCT: f64 = 20.0;
-// How long a review snapshot without the review tree's `tree.json` sits idle before the sweep takes it, in days (451 T246, GUESS, a
-// knob: `SCRATCH_SWEEP_SNAPSHOT_DAYS`): a week, 16 times the oldest read measured - 245 review dispatches, each at most 10.6 h after
-// its unit's snapshot was taken (2026-11-25, the transcripts; `sweep/leftovers.rs`).
+// How long a review snapshot sits idle before the sweep takes it, in days, unless it carries the verdict of a unit some tree still owes
+// (GUESS, a knob: `SCRATCH_SWEEP_SNAPSHOT_DAYS`): a week, 16 times the longest a review was measured to read its snapshot after it was
+// taken, 10.6 h (`sweep/leftovers.rs`).
 // PROCESS: DISK_SWEPT_BY_AGE.snapshots_by_age
 pub(super) const SNAPSHOT_DAYS: f64 = 7.0;
 // How many of the largest build directories the refusal names.
@@ -171,8 +160,8 @@ fn refusal(c: &Config, free: u64, now: SystemTime) -> String {
     out.join("\n") + "\n"
 }
 
-// `cache` / `cache-dry`: the cache's share of the sweep, idle past `cache_age`, refused while a build runs or another sweep holds
-// the lock; each removal and the total on the guard log; the scratch worktrees named after.
+// `cache` / `cache-dry`: the cache's share of the sweep, idle past `cache_age`, cut short while a build runs and refused while another
+// sweep holds the lock; each removal and the total on the guard log; the scratch worktrees named after.
 pub(super) fn cache(c: &Config, now: SystemTime, dry: bool) -> Reply {
     let cutoff = now.checked_sub(c.cache_age).unwrap_or(UNIX_EPOCH);
     let run = || -> (String, Option<String>) {
@@ -211,8 +200,8 @@ pub(super) fn cache(c: &Config, now: SystemTime, dry: bool) -> Reply {
             stderr: String::new(),
             code: 0,
         },
-        // the prune inside live profiles, the dead build directories and the loose files run beside a build elsewhere (451 T515,
-        // 473 T03, 462 T301 part 4); the rest waits for it
+        // the prune inside live profiles, the dead build directories and the loose files are taken beside a build elsewhere, which
+        // reads none of them; the rest waits for it
         Some((text, Some(build))) => Reply {
             stdout: text + &tail,
             stderr: format!(
@@ -230,8 +219,9 @@ pub(super) fn cache(c: &Config, now: SystemTime, dry: bool) -> Reply {
     }
 }
 
-// `landed <feature> <task-starts.jsonl> <task>...` (`make land`'s last step, after a landing that pushed): the landed tasks' own
-// `/tmp/t<N>` and `/tmp/<F>-t<N>` scratch removed, each and the total on the guard log; a number another feature started within the day said and left.
+// `landed <feature> <task-starts.jsonl> <task>...` (`make land`'s last step, after a landing that pushed): the landed tasks' own scratch
+// removed wherever they leave it, each on the guard log; a number another feature started within the day is said, and its scratch left but
+// where the name gives this feature.
 // PROCESS: DISK_SWEPT_BY_AGE.landed_scratch
 pub(super) fn landed(c: &Config, args: &[String], now: SystemTime) -> Reply {
     let (Some(feature), Some(starts)) = (args.first(), args.get(1)) else {
@@ -249,14 +239,14 @@ pub(super) fn landed(c: &Config, args: &[String], now: SystemTime) -> Reply {
         .filter_map(|t| t.trim().trim_start_matches('T').parse().ok())
         .collect();
     let (gone, shared) = sweep::landed_plan(c, feature, &numbers, Path::new(starts), now);
-    // ...and their scratch in the clone's git directory, the one `task-starts.jsonl` is in (451 T246, `sweep/leftovers.rs`)
+    // ...and their scratch in the clone's git directory, the one `task-starts.jsonl` is in (`sweep/leftovers.rs`)
     let ours: Vec<u64> = numbers
         .iter()
         .copied()
         .filter(|n| !shared.contains(n))
         .collect();
     let git = Path::new(starts).parent().unwrap_or(Path::new(""));
-    // ...and their started-task marks, beside it (451 T254): a landed task is no longer being worked in any tree
+    // ...and their started-task marks, beside it: a landed task is no longer being worked in any tree
     let ids: Vec<String> = args[2..]
         .iter()
         .flat_map(|a| a.split([',', ' ']))
@@ -268,7 +258,7 @@ pub(super) fn landed(c: &Config, args: &[String], now: SystemTime) -> Reply {
     let removed: Vec<Item> = gone
         .into_iter()
         .chain(sweep::landed_leftovers(c, git, &ours))
-        // ...and their scratch worlds in the landing session's scratchpad (451 T517, `sweep/leftovers.rs`)
+        // ...and their scratch worlds in the landing session's scratchpad (`sweep/leftovers.rs`)
         .chain(sweep::landed_scratchpad(
             c,
             feature,
@@ -291,7 +281,7 @@ pub(super) fn landed(c: &Config, args: &[String], now: SystemTime) -> Reply {
     } else {
         report(&removed, "removed")
     };
-    // the clean scratch worktrees idle past the scratch threshold (451 T158's plan review): removed, not only named
+    // the clean scratch worktrees idle past the scratch threshold: removed, not only named
     let cleaned = sweep::clean_trees(c, now);
     for tree in &cleaned {
         record(
@@ -306,7 +296,7 @@ pub(super) fn landed(c: &Config, args: &[String], now: SystemTime) -> Reply {
             tree.display()
         );
     }
-    // ...and each one's build directory with it (451 T245)
+    // ...and each one's build directory with it
     for item in sweep::gone_targets(c, &cleaned)
         .into_iter()
         .filter(|i| sweep::take(c, i))
@@ -338,16 +328,19 @@ pub(super) fn landed(c: &Config, args: &[String], now: SystemTime) -> Reply {
     }
 }
 
-// One line a scratch worktree - a registered worktree of a clone or the mirror whose tree is outside the clones directory, is
-// not the mirror, in the develop branch layout is not one of the main checkout's own trees under `.worktrees/` (463 T024), and is
-// no tree the pool's registry names (463 T143; the sweep's one predicate, `sweep::scratch`) - with its idle time, the build
-// directory its name shares, and the command that removes it.
+// One line a scratch worktree, by the sweep's one predicate (`sweep::scratch`) - a registered worktree of a clone or the mirror whose
+// tree is outside the clones directory, is not the mirror, in the develop branch layout is not one of the main checkout's own trees
+// under `.worktrees/`, and is no tree the pool's registry names - with its idle time, the build directory its name shares, and the
+// command that removes it.
 pub(super) fn trees(c: &Config, now: SystemTime) -> Vec<String> {
     let all = sweep::worktrees(c);
     let own = sweep::layout_trees(c);
     let name = |p: &Path| p.file_name().map(|n| n.to_string_lossy().into_owned());
     all.iter()
         .filter(|w| sweep::scratch(c, own.as_deref(), w))
+        // a filing's standing tree (511 T29) is kept for the next filing, no task's to remove; the day's sweep takes one left idle.
+        // Its name opens with `STANDING` of `rust/gate/crates/land_base/src/scratch_tree.rs`
+        .filter(|w| !name(&w.tree).is_some_and(|n| n.starts_with("l7r-filing-")))
         .map(|w| {
             let shared = all
                 .iter()

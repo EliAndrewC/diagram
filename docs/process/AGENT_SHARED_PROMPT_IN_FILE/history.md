@@ -60,3 +60,10 @@
 - **Reopens**: a headless session's fourth launch in a burst whose repeated block the cache read back, not wrote fresh; an
   escape whose reason stood on the line below its token, refused though it explained the repeat; an identical prompt resent
   beside a sibling sharing its block, yet written to the cache fresh.
+
+## What a launch's text puts first (2026-12-04, 503 T43)
+
+- **Weighed**: text that never changes set wherever it was written, against all of it in the system prompt with what changes at the very end.
+- **Taken**: `shared_text_in_agent_file`, for every launch and not the checks' alone. The GM ruled it:
+  `specs/503-top-level-tidy/rulings-2026-12-04.md`; `docs/process/process-decisions/part-8.md` holds what was built on it.
+- **Reopens**: a launch found to write again text that an earlier one had left in the cache.

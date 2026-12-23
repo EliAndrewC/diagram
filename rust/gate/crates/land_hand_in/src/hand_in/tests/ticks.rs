@@ -1,7 +1,7 @@
-// 486 T05 (plan D2, spec edge case 1): each hand-in commits its own tick, so two hand-ins of one feature racing for `staging`'s tip
-// meet in its tasks.md - the loser's commit, carried onto the winner's, holds the other box open, the winner's holds it ticked - and
-// the carry's rules settle it as two edits of one file (`carry/settled.rs`: a block one side removed wins over the other's open
-// copy), both boxes ticked, the third left open.
+// Each hand-in commits its own tick, so two hand-ins of one feature racing for `staging`'s tip meet in its tasks.md. The loser's
+// commit, carried onto the winner's, holds the winner's box open where the winner's holds it ticked. The carry's rules settle it as two
+// edits of one file (`carry/settled.rs`: a block that one side removed wins over the other's open copy): both boxes ticked, the third
+// left open.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -68,8 +68,8 @@ fn a_task_built_inside_the_hand_in_is_ticked_with_it() {
     );
 }
 
-// 486 T15 (plan D2, spec US1 scenario 2): a hand-in of a feature's last open task writes the report its closing tick asks (`make
-// feature-report WRITE=1`'s writer) into its one commit, beside its work and its tick.
+// A hand-in of a feature's last open task writes the report its closing tick asks (by the writer of `make feature-report WRITE=1`) into
+// its one commit, beside its work and its tick.
 #[test]
 fn a_hand_in_closing_its_feature_commits_its_work_tick_and_report_together() {
     let (_dir, root, tree) = super::pool("hand-in-tick-closing");
@@ -88,8 +88,8 @@ fn a_hand_in_closing_its_feature_commits_its_work_tick_and_report_together() {
     assert!(l7r_records::features::tasks::archived(&all, "T01"), "{all}");
 }
 
-// 486 T05 (FR-002, SC-005): a hand-in whose tick refuses commits nothing - the work stands applied, uncommitted, the tick's words
-// said; a task its message builds inside it that its tasks.md does not hold is such a refusal.
+// A hand-in whose tick refuses commits nothing: the work stands applied and uncommitted, and the tick's words are said. A task that its
+// message builds inside it and its tasks.md does not hold is such a refusal.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_hand_in_whose_tick_refuses_commits_nothing() {
@@ -118,7 +118,7 @@ fn a_hand_in_whose_tick_refuses_commits_nothing() {
     assert!(tasks.contains("- [ ] T01 one"), "{tasks}");
 }
 
-// 494 T79: what T01's plan section names as built here, its review CLEAR (`clear`) or none.
+// Writes T01's plan section, which names two tasks as built here, and its review's verdict: CLEAR where `clear`, else BLOCKED.
 fn section(tree: &std::path::Path, clear: bool) {
     let plan = "# Plan\n\n### T01 (the host)\n\nBuilt here: T02 - the same work\nBuilt here: T03 - ticked since\n";
     put(tree, "specs/9001-x/plan.md", plan);

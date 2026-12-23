@@ -1,11 +1,11 @@
-// 497 T86: what each runner would lose to `make lane-stop NOW=1`, over logs of the forms the runners write.
+// What each runner would lose to `make lane-stop NOW=1`, over logs of the forms the runners write.
 
 use l7r_gate_core::ci::fixtures::{put, repo};
 use serde_json::{json, Value};
 
 use super::{promotion, validation};
 
-// What `read` says at 2026-12-20T11:00:59Z of `lines`, the lane's log of a new clone.
+// What `read` says of `lines`, the lane's log of a new clone, at a fixed time.
 fn said(name: &str, lines: &[Value], read: fn(&std::path::Path, f64) -> String) -> String {
     let dir = repo(name);
     let text: String = lines.iter().map(|l| l.to_string() + "\n").collect();

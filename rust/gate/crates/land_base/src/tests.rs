@@ -1,10 +1,11 @@
-// The root's helpers, a scratch tree's removal, a filing's lost ids and the fixtures' own registry and hook, each by this crate's
-// tests (497 T92 r672: the split left them reached only from the crates above).
+// The root's helpers, a scratch tree's removal, a filing's lost ids and the fixtures' own registry and hook, tested here so that this
+// crate's own tests reach them and not only those of the crates above.
 
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
+use crate::scratch_tree::standing;
 use crate::testkit::{coordinator, has, hook, repo, TASKS};
 
 const TASKS_MD: &str = "specs/451-x/tasks.md";
@@ -34,23 +35,68 @@ fn the_root_s_helpers_say_what_git_said_and_the_default_target() {
     );
 }
 
-// Catches a scratch tree removed without its build directory, or left standing.
+// Catches a standing tree made anew each time, one brought with an edit, an untracked or an ignored file or a half-done merge of its
+// last holder, and one that keeps its build directory.
 #[test]
-fn a_scratch_tree_goes_with_its_build_directory() {
-    let (dir, root) = repo("base-scratch");
-    let at = dir.join(format!("l7r-scratch-t92-{}", std::process::id()));
-    git(
-        &root,
-        &["worktree", "add", "-q", "--detach", &at.to_string_lossy()],
-    );
+fn a_standing_tree_is_kept_and_brought_clean_to_the_next_commit() {
+    let (_dir, root) = repo("base-standing");
+    let first = git(&root, &["rev-parse", "HEAD"]);
+    put(&root, "docs/a.md", "a\n");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "a"]);
+    let second = git(&root, &["rev-parse", "HEAD"]);
+    let held = standing(&root, &first).unwrap();
+    let at = held.at().to_path_buf();
+    assert!(crate::name_of(&at).starts_with("l7r-filing-0-"));
+    assert_eq!(git(&at, &["rev-parse", "HEAD"]), first);
     let bin = l7r_base::tool::gate_binary_in(&at.join("scripts/gates/l7r-gate.sh"), None).unwrap();
     let target = bin.parent().and_then(Path::parent).unwrap().to_path_buf();
     std::fs::create_dir_all(target.join("tool")).unwrap();
-    crate::scratch_tree::gone(&root, &at);
-    assert!(!at.exists());
-    assert!(!target.exists());
-    let listed = git(&root, &["worktree", "list"]);
-    assert!(!listed.contains("l7r-scratch-t92"), "{listed}");
+    // what a killed holder leaves: a merge begun, an edit, a file untracked and one ignored
+    git(&at, &["merge", "--no-ff", "--no-commit", "-q", &second]);
+    put(&at, TASKS_MD, "half written\n");
+    put(&at, ".gitignore", "ignored\n");
+    put(&at, "ignored", "x\n");
+    let admin = std::path::PathBuf::from(git(&at, &["rev-parse", "--absolute-git-dir"]));
+    put(&admin, "kept-mark", "the same tree\n");
+    drop(held);
+    assert!(at.exists() && !target.exists());
+    let again = standing(&root, "HEAD").unwrap();
+    assert_eq!(again.at(), at);
+    assert_eq!(git(&at, &["rev-parse", "HEAD"]), second);
+    assert_eq!(git(&at, &["status", "--porcelain", "--ignored"]), "");
+    assert!(!admin.join("MERGE_HEAD").exists());
+    assert!(admin.join("kept-mark").exists(), "the tree was made anew");
+}
+
+// Catches two holders in one standing tree, and a tree that cannot be brought to the commit - a killed git's lock on its index, its
+// directory gone, its `.git` gone - left so.
+#[test]
+fn a_standing_tree_has_one_holder_and_a_broken_one_is_made_again() {
+    let (_dir, root) = repo("base-standing-broken");
+    let one = standing(&root, "HEAD").unwrap();
+    let two = standing(&root, "HEAD").unwrap();
+    assert_ne!(one.at(), two.at());
+    drop(two);
+    let at = one.at().to_path_buf();
+    drop(one);
+    let admin = std::path::PathBuf::from(git(&at, &["rev-parse", "--absolute-git-dir"]));
+    let whole = || {
+        let held = standing(&root, "HEAD").unwrap();
+        assert_eq!(held.at(), at);
+        assert_eq!(git(&at, &["status", "--porcelain"]), "");
+        assert!(at.join(TASKS_MD).is_file());
+    };
+    put(&admin, "index.lock", "");
+    whole();
+    std::fs::remove_dir_all(&at).unwrap();
+    whole();
+    std::fs::remove_file(at.join(".git")).unwrap();
+    whole();
+    has(
+        &standing(&root, "no-such-ref").err().unwrap(),
+        "git rev-parse --verify no-such-ref^{commit} failed in ",
+    );
 }
 
 // Catches a filing's lay that takes off a task line both `develop` and the held filing hold unnamed, or one named that stays.

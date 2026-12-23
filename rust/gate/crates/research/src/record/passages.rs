@@ -1,7 +1,7 @@
-// A footnote that quotes several passages, shown as a list (`record/passages.py`, feature 292; ported by feature 449 T144). The notes a
-// session writes do not change; the assembly writes `<span class="pass">` per passage inside `<span class="passages">` and keeps every
-// separator it replaces in a hidden `<span class="sep">`, so the page's text, tags stripped, is exactly what it was. A split is made only
-// at depth zero and only where the next thing is a passage.
+// A footnote that quotes several passages, shown as a list. The notes a session writes do not change: the list is made as a page is
+// assembled. Each passage goes in its own `<span class="pass">` inside `<span class="passages">`, and every separator the list replaces
+// is kept in a hidden `<span class="sep">`, so the page's text, tags stripped, is exactly what it was. A note is split only at depth
+// zero - outside `「」`, round brackets and straight quotation marks - and only where the next thing is a passage.
 
 use std::fmt::Write as _;
 use std::sync::LazyLock;
@@ -19,8 +19,8 @@ static KEY_HEAD: LazyLock<Regex> = LazyLock::new(|| {
 const STARTS: [&str; 4] = ["\u{300c}", "\"", "\u{201c}", "<a href="];
 static NOTE: LazyLock<Regex> = LazyLock::new(|| re(r#"(?s)(<li data-note="[^"]+">)(.*?)(</li>)"#));
 
-// (index, kind) of each `;`, `/` and `:` at depth zero; a tag, a comment and a collapsed original are each one unit, and an unclosed
-// one ends the scan.
+// (index, kind) of each `;`, `/` and `:` at depth zero. A tag, a comment and a collapsed original are each passed over as one unit, and
+// one that is never closed ends the scan.
 fn depth0_marks(text: &str) -> Vec<(usize, char)> {
     let mut marks = Vec::new();
     let (mut depth, mut in_quote, mut i) = (0_i32, false, 0);

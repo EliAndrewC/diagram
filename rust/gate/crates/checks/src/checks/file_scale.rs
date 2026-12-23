@@ -1,6 +1,8 @@
 // PROCESS: `FILE_LINE_CAP`
 //
-// No source file past the ~1,000-line bar, and no directory past 5,000 files (feature 449 T065, from `check-file-scale.py`). A source file is code in any language the tree holds, by its extension or its `#!` line, and a Makefile (496 T28; `.rs` alone before it); a document (`.md`, `.html`) and data (`.json`, `.toml`, a log) are not one. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
+// No source file past the ~1,000-line bar, and no directory past 5,000 files. A source file is code in any language the tree holds, by its
+// extension or its `#!` line, and a Makefile; a document (`.md`, `.html`) and data (`.json`, `.toml`, a log) are not. A run is recorded by
+// `usage_log` under `USAGE_LOG_TOOL`.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -20,8 +22,8 @@ const HEADER_LINES: usize = 40;
 const SOURCE_EXTS: [&str; 12] = [
     "rs", "sh", "mk", "py", "js", "mjs", "ts", "css", "c", "h", "ps1", "jq",
 ];
-// The trees under the checkout's `.worktrees/` (463 T042, the layout resolver's name) - each another tree's copy of the files, never
-// this one's.
+// A path with one of these parts is not read. `WORKTREES` is the directory that holds the project's other trees, each another copy of the
+// files and never this one's.
 const SKIP_PARTS: [&str; 6] = [
     "legacy-hand-authored-pool",
     WORKTREES,
@@ -199,9 +201,9 @@ fn signed(n: usize, limit: usize) -> String {
     )
 }
 
-// The files past the bar, said: largest first, the procedure, and LAST one line a file naming it, its lines and the fix - the
-// landing's first pass shows a row's last 600 characters (`land/cheap.rs`, `every_row_said`), which the procedure alone filled, so a
-// hand-in was refused for a file its refusal did not name (feature 462 T586). Nothing where none is past it.
+// The files past the bar, said: largest first, then the procedure, and last one line a file naming it, its lines and the fix. The file
+// comes last because the landing's first pass shows only a long refusal's first three lines and its last, and the procedure stands between
+// them. Empty where no file is past it.
 fn over_said(over: &[(String, usize)], shown: &dyn Fn(&str) -> String) -> String {
     let mut err = String::new();
     if over.is_empty() {
@@ -236,12 +238,9 @@ fn over_said(over: &[(String, usize)], shown: &dyn Fn(&str) -> String) -> String
     err
 }
 
-// `--delta ROOT` (feature 462 T586, `make builder-checks`): THE SAME BAR, ASKED BEFORE THE HAND-IN. The push's table asks the bar of
-// the whole tree, and a builder first met it at `make builder-done` - 461 T110's test file at 1,037 lines and T153's `run.rs` at
-// 1,018 each refused a first hand-in, about 1.8 minutes of split, format, check and re-run
-// (`docs/records/measurements/2026-11-28/small-task-floor/results.md`, cut 5). The first tier asks it of the files the tree's delta names -
-// the one scan, the one refusal ([`over_said`]) - so another task's file is never this tree's red; the directory ceiling stays the
-// push's.
+// `--delta ROOT`: the same bar, asked of the files the tree's delta names alone, so another task's file never refuses this tree. No make
+// target asks it: the bar is lint, which a builder's checks leave to promotion, where the whole tree is asked. The directory ceiling is
+// asked there alone.
 fn delta(root: &Path, shown: &dyn Fn(&str) -> String) -> Outcome {
     let (named, scan) = l7r_base::untracked::held(|| (delta_files(root), run(root)));
     let over: Vec<(String, usize)> = scan

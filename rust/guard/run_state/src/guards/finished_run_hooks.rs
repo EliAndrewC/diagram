@@ -1,11 +1,12 @@
-// `finished-run-hooks` (features 170, 246, 295; ported from the shell of the same name, feature 449 T017): A RUN THAT HAS FINISHED
-// CANNOT BE REPORTED AS STILL GOING. A session reported a gate as waiting that had failed four hours earlier (2026-08-30). Three rules:
-// a finished run nobody was told about is surfaced at the next prompt and at turn end; a turn may not close over a make run that is
-// still going and that nothing will wake the session for (the GM, 2026-09-12: refused once per root make, a second attempt closes the
-// turn, and a Stop payload carries no command, so there is no token escape); a waiter whose producer is dead is reported.
+// `finished-run-hooks`: a run that has finished cannot be reported as still going. Three rules:
+// - A finished run that the session was not told about is said at the next prompt or turn end.
+// - A turn may not close over a make run that is still going and that nothing will wake the session for. It is refused once for
+//   each root make, and a second attempt closes the turn. That second attempt is the way out, since a Stop payload carries no
+//   command that could hold an escape.
+// - A waiter whose producer is dead is reported at a turn's end, where no make run of the tree is still going.
 //
-// Plan T017's decisions: (a) every mode and all the shell's Python ported, the rest of the modes [`cli`]; (b) the script stays a
-// forwarder until T051 for `review_prereq.py`'s `live`; (c) `writer-alive.sh` stays theirs.
+// [`cli`] holds the modes run by hand and through `scripts/hooks/finished-run-hooks.sh`, which `l7r-gate reviews prereq` asks for
+// the live runs.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -21,10 +22,9 @@ pub mod runs;
 
 use runs::{Procs, Root, Starter, Status};
 
-// The guard.
 pub const GUARD: Guard = Guard {
     name: "finished-run-hooks",
-    // SessionStart: a compaction forgets what was said in one line (451 T171, `once::forget`)
+    // SessionStart: after a compaction the next refusal is said in full again (`once::forget`)
     events: &["UserPromptSubmit", "Stop", "SessionStart"],
     matcher: "*",
     decide,
@@ -46,8 +46,8 @@ impl Ctx {
                 root: PathBuf::from("/proc"),
                 mine: std::process::id(),
             },
-            // `l7r_base::env`: a test's own (feature 451 T32), so a test of the real table runs its own tree's `writer-alive.sh`, never
-            // the mirror's - whose wrapper, its guard stale, detached a build that outlived the test run (463 T145's repair r163)
+            // `l7r_base::env`, where a test sets its own: a test of the real process table must run its own tree's
+            // `writer-alive.sh`, since the main checkout's, its guard stale, would start a build that outlives the test run
             tree: l7r_base::env::opt("L7R_GUARD_TREE")
                 .map_or_else(|| PathBuf::from("/diagram"), PathBuf::from),
             now: std::time::SystemTime::now()
@@ -61,8 +61,8 @@ impl Ctx {
     }
 }
 
-// THE IDLE CHECK'S PROCESS TABLE (451 T193): which of a session's background shells still run, and which wait on a dead producer -
-// the idle check's re-read of the Stop's list after its wait (`set_down_hooks::idle_check_with`).
+// The idle check's process table: which of a session's background shells still run, and which wait on a dead producer. The idle
+// check reads it to look at the Stop's list again after its wait (`set_down_hooks::idle_check_with`).
 impl l7r_set_down::guards::set_down_hooks::Procs for Ctx {
     fn writers(&self, session: &str) -> Option<HashMap<String, Vec<u32>>> {
         let pids = self.procs.pids();
@@ -110,13 +110,13 @@ impl l7r_set_down::guards::set_down_hooks::Procs for Ctx {
     }
 }
 
-// The process table the idle check reads (451 T193).
+// The process table the idle check reads.
 #[must_use]
 pub fn idle_procs() -> impl l7r_set_down::guards::set_down_hooks::Procs {
     Ctx::real()
 }
 
-// A duration a person reads.
+// A duration as a message says it.
 pub(crate) fn human(secs: i64) -> String {
     if secs < 90 {
         format!("{secs}s")
@@ -129,9 +129,9 @@ pub(crate) fn human(secs: i64) -> String {
 
 // One line about the newest finished run the session has not been told about, or nothing.
 pub(crate) fn report(clone: &Path, mark: bool, now: i64) -> Option<String> {
-    // the run records' store is the clone's, every tree's runs in one (462 T595): the tree's own last run is the one its gate named in
-    // its git dir (`last-run-record`, `l7r-gate log run`). A tree that names none is told of none: the store's newest is another
-    // tree's run as often as not (462 T598: a fresh pool tree and the coordinating clone were told of the lane's `make done`)
+    // the tree's own last run is the one its gate named in its git dir (`last-run-record`, written by `l7r-gate log run`). The
+    // store of run records is shared by the clone's trees, so its newest is another tree's run as often as not, and a tree that
+    // names none is told of none
     let last = std::fs::read_to_string(
         l7r_event_log::guards::event_log_hooks::own_git_dir(clone).join("last-run-record"),
     )
@@ -139,7 +139,7 @@ pub(crate) fn report(clone: &Path, mark: bool, now: i64) -> Option<String> {
     .map(|p| PathBuf::from(p.trim()))
     .filter(|p| p.is_file())?;
     let name = last.file_name()?.to_string_lossy().into_owned();
-    // the TREE's mark (451 T441): the run log it names is this tree's, so a linked worktree keeps it in its own git dir
+    // the mark is the tree's, kept in its own git dir, since the run it names is this tree's
     let seen = l7r_event_log::guards::event_log_hooks::own_git_dir(clone).join("finished-run.seen");
     if std::fs::read_to_string(&seen).is_ok_and(|s| s == name) {
         return None;
@@ -171,9 +171,9 @@ fn clone_of(dir: &str) -> Option<PathBuf> {
     runs::owner(Path::new(dir)).filter(|_| Path::new(dir).is_dir())
 }
 
-// The git common directory of the tree a run is judged in, asked of the layout resolver (463 T018): `<clone>/.git` today, the main
-// checkout's `.git` from a tree under `.worktrees/`, whose `.git` is a file. `tree` holds a `.git` (`clone_of`), so the resolver's
-// walk stops at it; where its `.git` file names no `gitdir:`, the `.git` itself, as before.
+// The git common directory of the tree a run is judged in, from the layout resolver: the clone's own `.git`, or the main checkout's
+// from a tree under `.worktrees/`, whose `.git` is a file. `tree` holds a `.git` (`clone_of`), so the resolver's walk stops at it.
+// Where that file names no `gitdir:`, the answer is the `.git` itself.
 fn common_of(tree: &Path) -> PathBuf {
     l7r_base::layout::common_dir(tree).unwrap_or_else(|| tree.join(".git"))
 }
@@ -190,8 +190,8 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
     let Some(clone) = clone_of(&cwd) else {
         return Vec::new();
     };
-    // A COMPACTION FORGETS WHAT WAS SAID (451 T171): a SessionStart reports nothing; after a compaction, a clear or a resume, the next
-    // Stop says the refusal in full
+    // a SessionStart reports nothing; after a compaction, a clear or a resume the next refusal is said in full, since the session
+    // may no longer hold what was said
     if event.name == "SessionStart" {
         let git_dir = common_of(&clone);
         let said = l7r_base::once::file(&git_dir, &event.input);
@@ -216,10 +216,10 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
     if stop {
         let transcript = Path::new(field(&event.input, "transcript_path"));
         let me = field(&event.input, "session_id");
-        // AN UNCHANGED REFUSAL IS SAID ONCE (451 T171): in full, then in one line until it changes or a Stop passes without it
+        // an unchanged refusal is said in full once, then in one line until it changes or a Stop passes without it
         let said = l7r_base::once::file(&common_of(&clone), &event.input);
-        // A RUN THAT WILL WAKE THE SESSION ASKS NOTHING (468 T131): its pass is recorded, never said - its line rode on every other
-        // hook's block, one a running wait, about 250 bytes each (2026-12-03)
+        // a run that will wake the session asks nothing of it: its pass is recorded and never said, since the line would ride on
+        // every other hook's block
         // PROCESS: `LIVE_RUN_NOT_ABANDONED.pass_silent`
         let mut waits = Vec::new();
         if let Some(refusal) = hold(&clone, c, (transcript, me), (&mut lines, &mut waits), &fire) {
@@ -235,8 +235,7 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
     }
 }
 
-// The task id a run's output names: the harness's shell writes `<tmp>/<project>/<session>/tasks/<id>.output` (measured 2026-11-21:
-// a builder's own Bash call's fd 1, `.../c6fd72d1-.../tasks/bnawljeqh.output`).
+// The task id a run's output names: the harness's shell writes `<tmp>/<project>/<session>/tasks/<id>.output`.
 fn task_id(output: &str) -> Option<&str> {
     let path = Path::new(output);
     (path.parent()?.file_name()? == "tasks")
@@ -244,21 +243,19 @@ fn task_id(output: &str) -> Option<&str> {
         .flatten()
 }
 
-// How long before a run's output was made a log may last have been written and still be read for its launch (477 T288): the launch
-// line comes after the output, so this covers only a file time's coarse grain.
+// How long before a run's output was made a log may last have been written and still be read for its launch. The launch line comes
+// after the output, so this covers only a file time's coarse grain.
 // PROCESS: GUESS - a knob: whole seconds past any file time's grain, far under the minutes between a run and its Stop.
-// GUARD_EDIT_OK: 477 T288 - SINCE_SLACK, the margin of the launch logs' cut, with its process citation
 const SINCE_SLACK: std::time::Duration = std::time::Duration::from_secs(5);
 
-// The agent whose call launched a background task, from the event log's line for its launch (451 T85): `event_log_hooks` writes a
-// backgrounded call's `PostToolUse` with the task's id as `bg` and, for a subagent's call, the hook payload's own `agent_id` as
-// `by` (none for the session's own call). The clone's logs are read newest first, a line at a time, and only a line naming the id
-// is parsed: the line's `by` (None for a session's own call) and its `sid`, or None for a launch no log names.
+// Who launched a background task, from the event log's line for its launch: the line's `by` (None for a session's own call) and its
+// `sid`, or None for a launch no log names. `event_log_hooks` writes a backgrounded call's `PostToolUse` with the task's id as `bg`
+// and, for a subagent's call, the hook payload's `agent_id` as `by`. The clone's logs are read newest first, a line at a time, and
+// only a line naming the id is parsed.
 //
-// A LOG LAST WRITTEN BEFORE THE RUN BEGAN IS NOT READ (477 T288): its launch line is written after its output file is made, so only
-// a log written since `since` (that file's birth, less [`SINCE_SLACK`]) can hold it - a launch no log names read all of the clone's
-// 75 logs, 317 MB, 0.26 to 1.2 s a Stop (2026-12-09). With no `since` every log is read.
-// GUARD_EDIT_OK: 477 T288 - the logs read for a launch narrowed to those written since its run began, no decision changed
+// A log last written before the run began is not read. The launch line is written after the run's output file is made, so only a
+// log written since `since` (that file's birth), less [`SINCE_SLACK`], can hold it. Without this, a launch no log names would have
+// every log of the clone read, hundreds of megabytes, at a turn's end. With no `since` every log is read.
 fn launch_of(
     logs: &Path,
     id: &str,
@@ -298,16 +295,17 @@ fn launch_of(
     Some((by, field(&row, "sid").to_owned()))
 }
 
-// WHO STARTED A RUN THE HARNESS HOLDS (451 T85), by its output: the session itself - or a call no launch line names, which an agent
-// mid-call holds (a foreground call; or a background one whose `PostToolUse` has not come, 4 s after its run started on 2026-11-20
-// 23:22:49) - is the harness's to wake (feature 246); a builder still running by `set_down_hooks`' reading of the session's transcript
-// (T65: launched or resumed, or interim with its own work going) is the builder's, whose own notice wakes the session; any other
-// builder has stopped, or the transcript cannot say, and its run is judged as a detached one. `known` holds each builder's answer, so
-// a transcript is read once a turn's end however many of a builder's runs are live.
+// Who started a run that the harness holds, by its output:
+// - The session itself, or a call that no launch line names, which an agent mid-call holds: a foreground call, or a background one
+//   whose `PostToolUse` has not come. The harness wakes that agent.
+// - A builder still running, by `set_down_hooks`' reading of the session's transcript: launched or resumed, or between turns with
+//   work of its own going. The run is the builder's, whose own notice wakes the session. An agent the transcript never names, a
+//   builder's own sub-agent, runs while its dispatcher does.
+// - A builder that has stopped, or of which the transcript cannot say. Its run is judged as a detached one.
+// - Another session in the same clone, where the launch line's `sid` is not `me`. That session's own Stop names the run.
 //
-// A RUN IS ITS STARTER'S TO WAIT ON (451 T171): a launch line whose `sid` is another session's - a page session's, in the same clone -
-// is that session's run, which its own Stop names; and an agent the session's transcript never names, a builder's own sub-agent, runs
-// while its dispatcher does (`set_down_hooks::still_running`). `me` is the Stop's own session id, "" where the payload names none.
+// `me` is the Stop's own session id, "" where the payload names none. `known` holds each builder's answer, so a transcript is read
+// once a turn's end however many of a builder's runs are live.
 // PROCESS: `LIVE_RUN_NOT_ABANDONED.starter_waits`
 fn starter(
     logs: &Path,
@@ -315,7 +313,7 @@ fn starter(
     (me, output): (&str, &str),
     known: &std::cell::RefCell<std::collections::HashMap<String, bool>>,
 ) -> Starter {
-    // the output's birth: no log last written before it holds the launch (477 T288)
+    // the output's birth: no log last written before it holds the launch
     let born = std::fs::metadata(output).and_then(|m| m.created()).ok();
     let Some((by, sid)) = task_id(output).and_then(|id| launch_of(logs, id, born)) else {
         return Starter::Harness;
@@ -336,8 +334,8 @@ fn starter(
     }
 }
 
-// THE TURN MAY NOT CLOSE OVER A RUN THAT IS STILL GOING, unless the run will wake the session (feature 246) or a builder still
-// running started it (451 T85); and a waiter on a dead producer is reported. The refusal's words, when there is one.
+// The turn may not close over a run that is still going, unless something will wake the session for it or it is another session's.
+// Where no run is going, a waiter on a dead producer is reported. The refusal's words, when there is one.
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`
 // PROCESS: `LIVE_RUN_NOT_ABANDONED.unwatched_refused`
 // PROCESS: `LIVE_RUN_NOT_ABANDONED.once_per_root`
@@ -348,7 +346,7 @@ fn hold(
     (lines, waits): (&mut Vec<String>, &mut Vec<String>),
     fire: &dyn Fn(&str, &str, &str),
 ) -> Option<String> {
-    // the TREE's mark (451 T441): the runs it lists are this tree's, and another tree's empty list would clear a shared one
+    // the mark is the tree's: the runs it lists are this tree's, and another tree's empty list would clear a shared one
     let told = l7r_event_log::guards::event_log_hooks::own_git_dir(clone).join("live-run.told");
     let live = c.procs.live_runs(clone);
     if live.is_empty() {
@@ -395,7 +393,7 @@ fn hold(
     Some(refusal(&unwatched, &common_of(clone)))
 }
 
-// One line for a run that will wake the session, recorded; the caller says it nowhere (468 T131) - the tests read it.
+// One line for a run that will wake the session, its pass written to the guard's log. No hook says the line; the tests read it.
 // PROCESS: `LIVE_RUN_NOT_ABANDONED.pass_silent`
 fn woken(r: &Root, fire: &dyn Fn(&str, &str, &str)) -> String {
     let (pid, target) = (r.pid, &r.target);
@@ -420,9 +418,8 @@ fn refusal(unwatched: &[&Root], git_dir: &Path) -> String {
     refusal_of(&runs, git_dir)
 }
 
-// One run left unwatched: its pid, target and output, and the wait on it. 451 T177 (message-check): where the wait greps the
-// output it names it, so the run line does not name it again (about 100 characters a run, the coordinator's 269 blocks of
-// 2026-11-17 to 23); a run with no output file is waited on by its pid, since a grep of `(no file)` would never end.
+// One run left unwatched: its pid, target and output, and the wait on it. Where the wait greps the output it names it, so the line
+// does not name it twice. A run with no output file is waited on by its pid, since a grep of `(no file)` would never end.
 // PROCESS: `LIVE_RUN_NOT_ABANDONED.wait_named`
 #[must_use]
 pub fn run_said(pid: u32, target: &str, detail: &str) -> String {
@@ -435,8 +432,8 @@ pub fn run_said(pid: u32, target: &str, detail: &str) -> String {
     format!("  pid {pid} `make {target}`: wait on it in the background: until grep -qE \"gate green|GATE NOT GREEN|GATE FAILED\" {detail}; do sleep 20; done")
 }
 
-// The block over the runs said: the first few and the file holding them all (451 T170: the list grows two lines a run). Its first
-// eight words stand, since `l7r_base::once`'s one-line repeat is made of them.
+// The block over the runs said: the first few and the file holding them all, since the list grows with the runs. Its first eight
+// words stay as they are, since `l7r_base::once` makes its one-line repeat of them.
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
 // PROCESS: `LIVE_RUN_NOT_ABANDONED.unwatched_refused`
 // PROCESS: `LIVE_RUN_NOT_ABANDONED.wait_named`
@@ -472,7 +469,8 @@ pub(crate) fn with(args: &[String], c: &Ctx) -> Reply {
         ("live", false) => say(c.procs.live_runs(clone).iter().map(|(p, t)| format!("{p} {t}")).collect()),
         ("judge", false) => say(c.procs.judge_runs(clone).iter().map(Root::line).collect()),
         ("stale", _) => say(c.procs.stale_waiters(&c.tree, (!arg.is_empty()).then_some(clone))),
-        // `writer-alive.sh`'s last question before "gone" (451 T61): `alive <pid> <how>` where a run names the file, exit 1 where none does
+        // `writer-alive.sh`'s last question before it says "gone": `alive <pid> <how>` where a live process writes the file, exit 1
+        // where none does
         ("alive", false) => c.procs.runner_of(clone).map_or_else(
             || Reply {
                 stdout: String::new(),

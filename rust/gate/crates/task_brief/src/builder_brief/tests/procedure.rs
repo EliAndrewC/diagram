@@ -1,8 +1,6 @@
-// RED FIRST (485 T03; plan D3, D4; spec US1 scenario 3, US2 scenarios 1 and 5, FR-003, FR-006, SC-001, SC-003): a task whose
-// line carries `[procedure: process-decision-conversion]` was briefed as any fix - its plan section, `make decide` and plan review
-// asked, its declared scope unchecked. Its brief now runs the conversion's opening check before the tree is taken, refusing a
-// scope past one decision's directory, and carries the procedure in place of the default's opening steps; a default task's
-// block is unchanged.
+// The brief of a task whose line carries `[procedure: process-decision-conversion]` runs the conversion's opening check before the
+// tree is taken, refusing a scope past one decision's directory, and carries the procedure in place of the default's opening steps
+// (its plan section, `make decide` and plan review); a default task's block holds nothing of it.
 
 use std::path::Path;
 
@@ -10,7 +8,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::{env, pool_of, real_length, run, words, world, HAND_IN};
 
-// The procedure file as 485 T01 wrote it, its three parts, its `replaces:` line and the close-out's recorder, cut to a step each.
+// The conversion's procedure file, its three parts, its `replaces:` line and the close-out's recorder, cut to a step each.
 const CONVERSION: &str = "# The process-decision conversion procedure\n\nPreamble.\n\n## Opening check\n\nreplaces: plan review\n\n- One ident in backticks.\n- Each path of files=.\n  - Pitfall: a wider scope.\n- process-format.md read.\n\n## Working checklist\n\n- Source notes.\n  - Pitfall: rereading.\n- Cheap checks first.\n  - Pitfall: a slow red.\n- Reasons sourced.\n  - Pitfall: memory.\n\nThe builder hands in.\n\n## Close-out\n\n- process-format.\n- The quiz.\n- The triage.\n- The record, by make procedure-close.\n";
 
 const TASKS: &str = "# Tasks\n\n- [ ] T01 the reader misreads a quoted path\n- [ ] T20 [procedure: process-decision-conversion] convert `NO_POLLING` to the format\n- [ ] T21 [procedure: process-decision-conversion] convert `NO_POLLING` and `OTHER_ONE`\n- [ ] T22 [procedure: process-decision-conversion] convert the polling decision\n- [ ] T23 [procedure: process-decision-conversion] convert `NOT_THERE`\n- [ ] T24 [procedure: process-decision-conversion] convert `NO_POLLING`, reaching its guard\n- [ ] T25 [procedure: research] research the roads\n- [ ] T26 [procedure: process-decision-conversion] convert `NO_POLLING` again\n- [ ] T27 [procedure: process-decision-conversion] convert `NO_POLLING`, editing its spec\n- [ ] T28 [procedure: process-decision-conversion] convert `NO_POLLING`, its whole feature directory\n- [ ] T29 [procedure: Bad Name] a tag naming no procedure\n- [ ] T30 [procedure: no-such-kind] a tag naming neither a file nor a listed kind\n";
@@ -82,7 +80,7 @@ fn a_conversion_s_brief_carries_its_procedure_and_a_default_task_s_is_unchanged(
     }
     let n = real_length(out, &dir);
     assert!(n < 2000, "{n}");
-    // the default: its plan-section, `make decide` and plan-review lines and today's STOP POINT, and none of a procedure's text
+    // the default: its plan-section, `make decide` and plan-review lines and its own STOP POINT, and none of a procedure's text
     let plain = run(&words(&["T01", "9001", "fix"]), &root, &e, "");
     assert_eq!(plain.code, 0, "{}", plain.stderr);
     let out = &plain.stdout;
@@ -128,7 +126,7 @@ fn the_opening_check_refuses_a_scope_past_one_decision_before_any_tree_is_taken(
         "T24",
         &format!("its queue entry's files= path rust/x/src/guard.rs {OUT}"),
     );
-    // 485 T10 (plan D4 as amended): of the feature's directory only the conversion's own records, never its spec or the whole
+    // of the feature's directory only the conversion's own records, never its spec or the whole
     refused(
         &ask("T27"),
         "T27",
@@ -168,12 +166,12 @@ fn a_tag_with_no_file_runs_the_default_and_a_mixed_bundle_or_another_kind_is_ref
     let half = run(&words(&["T20", "9001", "build-half"]), &root, &e, "");
     assert_eq!(half.code, 2, "{}", half.stdout);
     assert!(half.stderr.starts_with("builder-brief: refused - 9001 T20 runs procedure process-decision-conversion, which replaces the plan review: brief it KIND=fix\n  make builder-brief T=T20 F=9001 KIND=fix\n"), "{}", half.stderr);
-    // 499 T17: each is one no time clears, told by its first line
+    // each is one no time clears, told by its first line
     for r in [&mixed, &half] {
         let first = r.stderr.lines().next().unwrap();
         assert!(l7r_lane::builder_brief::stands(first), "{first}");
     }
-    // a procedure file missing one of its three parts is refused by the shared reader, naming its headings (485 T07)
+    // a procedure file missing one of its three parts is refused by the shared reader, naming its headings
     put(
         &root,
         "docs/process/procedures/process-decision-conversion.md",
@@ -185,7 +183,7 @@ fn a_tag_with_no_file_runs_the_default_and_a_mixed_bundle_or_another_kind_is_ref
     // only T25, briefed on the default, holds a tree
     let held: Vec<Vec<String>> = pool_of(&root).into_iter().map(|t| t.tasks).collect();
     assert_eq!(held, vec![vec!["T25".to_owned()]]);
-    // a procedure naming no replacing close-out keeps the plan review (US1 scenario 4): its line beside the default's
+    // a procedure naming no replacing close-out keeps the plan review: its line beside the default's
     put(&root, "docs/process/procedures/research.md", "# r\n\n## Opening check\n\nreplaces: nothing\n\n- the question\n\n## Working checklist\n\n- a pass\n- a note\n\n## Close-out\n\n- the checks\n");
     let kept = run(&words(&["T25", "9001", "fix"]), &root, &e, "");
     assert_eq!(kept.code, 0, "{}", kept.stderr);
@@ -229,10 +227,9 @@ fn at_staged_the_procedure_and_its_scope_are_read_on_staging() {
     drop(dir);
 }
 
-// The plan review's round 1 (485 T03): a lane repair's brief of a tagged task carries the procedure as its first brief does, its
-// opening check not run again (485 T155: a repair mends the task's own handed-in change, whose scope its first brief checked,
-// and that change may have un-cited the very files its queue entry names); a fix-up's carries none of the default's opening steps (`FIXUP_STOP`: "No plan section, decide,
-// review"), so it reads no tag.
+// A lane repair's brief of a tagged task carries the procedure as its first brief does, its opening check not run again: a repair
+// mends the task's own handed-in change, whose scope its first brief checked, and that change may have un-cited the very files its
+// queue entry names.
 #[test]
 fn a_repair_of_a_conversion_carries_its_procedure() {
     let (dir, root) = world("brief-procedure-repair");
@@ -278,7 +275,7 @@ fn a_repair_of_a_conversion_carries_its_procedure() {
     );
     let n = real_length(&said.stdout, &dir);
     assert!(n < 2000, "{n}");
-    // 485 T155: a repair's opening check is not run again - r570 of 485 T136 was refused for the files T136 itself un-cited
+    // a repair's opening check is not run again
     let said = ask("T24", "r7");
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains("\nPROCEDURE process-decision-conversion (docs/process/procedures/process-decision-conversion.md, read it whole first; it replaces the plan review): its Opening check (3 items) passed at the task's first brief, not run again at a repair's; its Working checklist (3 steps, each with its pitfall) is your SHAPE;"), "{}", said.stdout);
@@ -287,8 +284,8 @@ fn a_repair_of_a_conversion_carries_its_procedure() {
     drop(dir);
 }
 
-// The plan review's round 2 (485 T03, FR-003): a batch's fix-up whose tasks run a procedure names it and its tasks, under the
-// block's cap; a task of another feature with no spec here and one whose tag has no file add nothing.
+// A batch's fix-up whose tasks run a procedure names it and its tasks, under the block's cap; a task of another feature with no
+// spec here and one whose tag has no file add nothing.
 #[test]
 fn a_fix_up_of_a_batch_holding_a_conversion_names_its_procedure() {
     let (dir, root) = world("brief-procedure-fixup");
@@ -343,10 +340,9 @@ fn a_fix_up_of_a_batch_holding_a_conversion_names_its_procedure() {
     drop(dir);
 }
 
-// RED FIRST (485 T07): the brief reads the tag and the file by `l7r_records::procedure`, the one reader `make task-add` and `make
-// quick` read them by, so a tag not written as a name, a name with neither a file nor a place among the listed kinds, and a file
-// `make quick` refuses (here, no `replaces:` line) are refused at the brief, before any tree is taken; the old reader ran the first
-// two as the default and kept the plan review for the third.
+// The brief reads the tag and the file by `l7r_records::procedure`, the one reader `make task-add` and `make quick` read them by,
+// so a tag not written as a name, a name with neither a file nor a place among the listed kinds, and a file `make quick` refuses
+// (here, no `replaces:` line) are refused at the brief, before any tree is taken, and never run as the default.
 #[test]
 fn the_brief_reads_the_tag_and_the_file_by_the_shared_reader() {
     let (dir, root) = world("brief-procedure-shared");
@@ -379,11 +375,10 @@ fn the_brief_reads_the_tag_and_the_file_by_the_shared_reader() {
     drop(dir);
 }
 
-// RED FIRST (485 T44, citation trial 3): the opening check passed `COORDINATOR_KEPT_AWAKE`'s citation task (485 T39) though no
-// process-format run had passed on the ident, so the close-out judged the earlier conversion's text beside the citations. A task
-// on an ident already converted (its directory holding `CLAUDE.md` and `why.md`, no `decision.md`) is now refused until a passing
-// verdict is saved beside one of its bundles; a first conversion (the old layout), a later brief of the same task (its source
-// notes written) and a lane repair are not held to it.
+// A task on an ident already converted (its directory holding `CLAUDE.md` and `why.md`, no `decision.md`) is refused until a
+// passing process-format verdict is saved beside one of its bundles, or its close-out would judge the earlier conversion's text
+// beside the citations. A first conversion (the old layout), a later brief of the same task (its source notes written) and a lane
+// repair are not held to it.
 #[test]
 fn a_citation_task_on_an_ident_with_no_passing_process_format_verdict_is_refused() {
     let (dir, root) = world("brief-procedure-format-first");
@@ -398,7 +393,7 @@ fn a_citation_task_on_an_ident_with_no_passing_process_format_verdict_is_refused
         assert_eq!((r.code, r.stdout.as_str()), (2, ""), "{}", r.stderr);
         assert_eq!(r.stderr, format!("builder-brief: refused - 9001 T20's opening check (procedure process-decision-conversion): `NO_POLLING` is converted (docs/process/NO_POLLING/ holds CLAUDE.md and why.md) and no process-format run on it has passed, so its close-out would judge the earlier conversion's text with the citations (485 T44). Run process-format first: make process-format-bundle IDENTS=NO_POLLING, one process-format dispatch on its bundle, its BROKEN findings fixed and the run repeated under its stopping rule; save the passing reply (or a third run's whose every finding is new ground, its fix committed, or the round arbiter's ruling on the format trigger) beside that bundle as {}/l7r-process-format/<run>/NO_POLLING-verdict.md, then brief T20 again\n", common.display()));
     };
-    // no bundle at all, as T39 met it
+    // no bundle at all
     held(&ask());
     // a bundle with no verdict, a verdict with a finding, and a passing verdict on another ident are no pass
     put(
@@ -482,10 +477,9 @@ fn a_citation_task_on_an_ident_with_no_passing_process_format_verdict_is_refused
     }
 }
 
-// RED FIRST (485 T128): the close-out cycle saves each process-format run's verdict under `l7r-close-out/` (485 T94), the mirror
-// guard refusing a copy beside the bundle, so a converted ident's passing close-out verdict never reached the format-first check
-// and a later citation task was refused its brief. A passing reply there for the ident now passes; one counting a finding, one
-// ruling a rule BROKEN, one on another ident, and a round arbiter's ruling (saved there naming no ident) are no pass.
+// The close-out cycle saves each process-format run's verdict under `l7r-close-out/`, not beside the bundle, so the format-first
+// check must find a passing one there. A passing reply there for the ident passes; one counting a finding, one ruling a rule
+// BROKEN, one on another ident, and a round arbiter's ruling (saved there naming no ident) are no pass.
 #[test]
 fn a_passing_close_out_verdict_under_l7r_close_out_passes_the_format_first_check() {
     let (dir, root) = world("brief-procedure-format-close-out");
@@ -543,11 +537,10 @@ fn a_passing_close_out_verdict_under_l7r_close_out_passes_the_format_first_check
     drop(dir);
 }
 
-// RED FIRST (490 T51): the stopping rule ends a third run whose findings all fall on text a fix wrote or a file new to the bundle
-// by fixing them with no further run (`new_ground_fixed`), and the opening check took only a 0-finding reply or a ruling, so 490
-// T01's `REVIEWER_CALIBRATION` (runs of 8, 5 and 3 findings) needed an arbiter ask. Such a verdict, saved beside its bundle or by
-// the close-out, passes once each finding's file has a commit written after the bundle; a fix uncommitted or on another file, a
-// finding on text an earlier run saw, a second run's and one not on the newest bundle do not.
+// The stopping rule ends a third run whose findings all fall on text a fix wrote or a file new to the bundle by fixing them with no
+// further run (`new_ground_fixed`), so no 0-finding reply is ever written for it. Such a verdict, saved beside its bundle or by the
+// close-out, passes once each finding's file has a commit written after the bundle; a fix uncommitted or on another file, a finding
+// on text an earlier run saw, a second run's and one not on the newest bundle do not.
 #[test]
 fn a_third_run_s_new_ground_findings_pass_once_their_fix_is_committed() {
     let (dir, root) = world("brief-procedure-format-new-ground");
@@ -638,7 +631,7 @@ fn a_third_run_s_new_ground_findings_pass_once_their_fix_is_committed() {
     drop(dir);
 }
 
-// The world's `NO_POLLING` in the new layout (485 T44): `CLAUDE.md` and `why.md`, committed.
+// The world's `NO_POLLING` in the new layout: `CLAUDE.md` and `why.md`, committed.
 fn converted(root: &Path) {
     put(root, "docs/process/NO_POLLING/CLAUDE.md", "# card\n");
     put(root, "docs/process/NO_POLLING/why.md", "# why\n");
@@ -646,10 +639,9 @@ fn converted(root: &Path) {
     git(root, &["commit", "-qm", "the decision converted"]);
 }
 
-// RED FIRST (485 T142, from 485 T132's report): a verdict-apply step is no task - the close-out cycle dispatches the
-// `verdict-apply` agent on a format verdict - and `make task-add` refuses filing one, but a hand-written line carrying the tag
-// was briefed as any procedure's. The brief now refuses it before any tree is taken, naming the agent's dispatch, alone or in a
-// bundle, whether or not its file stands at the tree's base.
+// A verdict-apply step is no task - the close-out cycle dispatches the `verdict-apply` agent on a format verdict - and `make
+// task-add` refuses filing one, but its tag can be written on a line by hand. The brief refuses such a line before any tree is
+// taken, naming the agent's dispatch, alone or in a bundle, whether or not its file stands at the tree's base.
 #[test]
 fn a_verdict_apply_line_is_refused_as_no_builder_s_task() {
     let (dir, root) = world("brief-procedure-apply");
@@ -681,10 +673,9 @@ fn a_verdict_apply_line_is_refused_as_no_builder_s_task() {
     drop(dir);
 }
 
-// RED FIRST, 490 T72: the opening check held a conversion to its queue entry's `files=`, a list written at filing, so an entry a
-// later change left stale refused its own conversion's first brief (490 T02 and T03, 2026-12-18). The scope is now built when the
-// brief is asked for, from what cites the ident then: a path in it when it was listed and no longer is said and held to nothing, one
-// never in it refused as before, and an entry with no `files=`, or none at all, briefed.
+// The conversion's scope is built when the brief is asked for, from what cites the ident then, and not taken from its queue entry's
+// `files=`, a list written at filing that a later change makes stale: a path in the scope when it was listed and no longer is said
+// and held to nothing, one never in it refused, and an entry with no `files=`, or none at all, briefed.
 #[test]
 fn a_conversion_s_scope_is_built_at_its_brief_whatever_its_queue_entry_lists() {
     let (dir, root) = world("brief-procedure-scope");
@@ -724,7 +715,7 @@ fn a_conversion_s_scope_is_built_at_its_brief_whatever_its_queue_entry_lists() {
     drop(dir);
 }
 
-// 500 T62: a close-out's brief hands its builder the workflow's args and its own record step; its opening check refuses a line naming no
+// A close-out's brief hands its builder the workflow's args and its own record step; its opening check refuses a line naming no
 // conversion, a conversion closed already or being closed in a paperwork tree, and two close-outs in one tree, before any is taken.
 #[test]
 fn a_close_out_s_brief_carries_the_workflow_s_args() {

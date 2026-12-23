@@ -1,6 +1,5 @@
-// A NEW AGENT TYPE NEEDS A SESSION RESTART (483 T21): Claude Code loads `.claude/agents/` at a session's start, so the running
-// coordinating session cannot dispatch a type a hand-in adds - 483 T14's `process-format` went out as general-purpose reading its
-// definition (2026-12-12), and 483 T18's three history-quiz types meet the same case. The hand-in says so, with the fallback.
+// A new agent type needs a session restart: Claude Code loads `.claude/agents/` at a session's start, so the running coordinating
+// session cannot dispatch a type a hand-in adds. The hand-in says so, with the fallback.
 
 use super::super::agents::{ask, notice};
 use super::{world, SHA};
@@ -19,8 +18,8 @@ fn a_hand_in_adding_an_agent_definition_says_it_needs_a_restart_and_prints_the_g
     assert!(said.stdout.ends_with(NOTICE), "{}", said.stdout);
 }
 
-// Git is asked for the files the commit ADDS under the agents' directory, so a definition changed is never among them; a file below
-// it, or of another kind, is no definition.
+// Git is asked for the files the commit adds under the agents' directory, so a definition changed is never among them; a file below it,
+// or of another kind, is no definition.
 #[test]
 fn a_hand_in_changing_but_adding_no_agent_definition_says_nothing_of_a_restart() {
     assert!(ask(SHA).contains(&"--diff-filter=A"), "{:?}", ask(SHA));

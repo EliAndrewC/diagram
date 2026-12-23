@@ -35,4 +35,5 @@ this `guide/` folder.
 |  | `record_edit_hooks` (T011, T86) - an edit of an assembled page moved to its fragment, a page frozen while its checks run, a held plan refused, with `record_edit_gate` (T053) its no-process prefilter; |
 |  | `check_bundle_hooks` (T043, T86) - a record check reads a bundle, counted in the check state, `own.rs` the task it serves, whose verdict decide-first reads (449 T258); |
 |  | `checks_hooks` (T048, T86) - a check's launch and return recorded; |
+|  | `builder_stop_hooks` (451 T84) - a builder's `SubagentStop` held until its task is ready to land; `background.rs` (row in `06-guards-more.md`) holds the stop of any agent over its own background work |
 |  | `shell_check_hooks` (T035, last) - a command that cannot work is refused before it runs |

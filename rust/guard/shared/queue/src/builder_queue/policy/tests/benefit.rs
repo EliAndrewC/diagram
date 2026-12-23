@@ -1,11 +1,9 @@
-// 461 T220: performance work ranks by its expected benefit (the GM 2026-11-30: "you are appropriately prioritizing these efficiency /
-// performance tasks according to how important they are, i.e. how much benefit they are expected to grant?") - a `[benefit: <n>
-// min/day, <source>]` or `[benefit: <n> turns/day, <source>]` field on the task's line, the larger first, an unestimated task after
-// every estimated one, then the order the ranking had before.
+// Performance work ranks by its expected benefit - a `[benefit: <n> min/day, <source>]` or `[benefit: <n> turns/day, <source>]`
+// field on the task's line - the larger first, an unestimated task after every estimated one, then by the ranking's later steps.
 
 use super::*;
 
-// The 2026-11-29/30 case in small: a cheap pass filed first, a lane stall's fix filed later; the stall's fix is the pick.
+// A cheap pass filed first, a lane stall's fix filed later: the stall's fix is the pick.
 #[test]
 fn performance_work_ranks_by_its_benefit_and_an_unestimated_task_after_every_estimated_one() {
     let (_dir, clone) = world("benefit", "");
@@ -20,8 +18,8 @@ fn performance_work_ranks_by_its_benefit_and_an_unestimated_task_after_every_est
         .filter(|w| w.class == Some(Class::Perf))
         .map(|w| w.work.name())
         .collect();
-    // T551's 0.5 min/day is under the bugfix line (461 T248, `PERF_OVER_BUGFIX_MIN`): it ranks after the bugfix class, so after
-    // the unestimated tasks still in the class; above the line the order is T220's
+    // T551's 0.5 min/day is under the bugfix line (`PERF_OVER_BUGFIX_MIN`): it ranks after the bugfix class, so after the
+    // unestimated tasks still in the class; above the line the larger estimate is first
     assert_eq!(
         perf,
         ["462 T553", "462 T552", "462 T550", "462 T554", "462 T551"]
@@ -149,7 +147,7 @@ fn the_rank_says_the_benefit_and_a_lesser_estimate_departs() {
     );
 }
 
-// 464 T155: a work's benefit is its titles' largest, with its words; none where no title carries one.
+// A work's benefit is its titles' largest, with its words; none where no title carries one.
 #[test]
 fn a_work_s_benefit_is_the_largest_of_its_titles() {
     let (small, large) = (

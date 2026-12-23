@@ -1,10 +1,7 @@
-// A FRESH RED DROPS THE CRATE'S KEPT TEST GREENS (501 T60). A fresh run (`L7R_RUST_FRESH`) asks no kept green, so one red over inputs
-// a green was kept at left that green on file, and the next run that was not fresh stood on it again. Such a green rests on something
-// no key holds: the host's own state, which a test read. So every green of the crate's tests goes, whichever check or form of the run
+// A FRESH RED DROPS THE CRATE'S KEPT TEST GREENS. A fresh run (`L7R_RUST_FRESH`) asks no kept green, so one that is red over inputs a
+// green was kept at would leave that green on file for the next run that is not fresh to stand on. Such a green rests on something no
+// key holds: the host's own state, which a test read. So every green of the crate's tests goes, whichever check or form of the run
 // kept it, and its next run runs. A red that is the code's own loses nothing but runs of older code.
-//
-// WHY: 2026-12-21, run_state's stall watchdog test read the host's `/proc` and was red on `develop`, while `test unchanged on
-// rust/guard/run_state - its last green result stands` was said of a run 7 hours old at check-3488's probe.
 
 use std::path::Path;
 

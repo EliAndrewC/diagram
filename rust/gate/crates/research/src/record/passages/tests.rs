@@ -1,5 +1,3 @@
-// Several passages as a list (feature 449 T144; expected values `passages.py`'s on the same text, 2026-11-16).
-
 use super::{bulleted, bulleted_notes};
 
 const KEY: &str = "<a href=\"https://e.org\"><code>src-1</code></a>";

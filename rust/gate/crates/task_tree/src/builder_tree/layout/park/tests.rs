@@ -1,7 +1,8 @@
-// `make layout-move STEP=park` and `make layout-restore STEP=park` on a scratch world (463 T120, the plan's M3): a mirror, the
-// session clone under its `.clones/` the cutover marked parked-pending, a pool tree of the clone with a commit of its own, every
-// commit carried into the mirror, the cutover's `layout` line on the mirror's lane log. A round trip, the move then the restore;
-// every ground of step 12's precondition refused, nothing written; a move stopped part way finished by the restore.
+// `make layout-move STEP=park` and `make layout-restore STEP=park` on a scratch world: a mirror (the main checkout), the session
+// clone under its `.clones/` that the cutover marked parked-pending, a pool tree of the clone with a commit of its own, every
+// commit carried into the mirror, and the cutover's `layout` line on the mirror's lane log. The move and then the restore bring
+// the world back; every precondition that does not hold refuses the move, nothing written; a move stopped part way is finished by
+// the restore.
 
 use std::path::{Path, PathBuf};
 
@@ -498,8 +499,8 @@ fn a_record_the_restore_cannot_remove_stops_it() {
     assert!(parked.join("sess.json").is_file());
 }
 
-// 463 T189: a stash below the top of the clone's stash list is on no ref (`refs/stash` names only the top), so the reachability
-// ground reads the stash list's reflog too - on 2026-12-05 a clone's `stash@{1}` and `stash@{2}` were carried nowhere and not named.
+// A stash below the top of the clone's stash list is on no ref (`refs/stash` names only the top), so the check of what is
+// reachable reads the list's reflog too. Without that, an older stash would be lost with the clone and never named.
 #[test]
 fn every_entry_of_the_clones_stash_list_is_a_tip() {
     let (dir, root) = world("park-stash");
@@ -538,7 +539,7 @@ fn after_step_13_deleted_the_park_the_check_reads_it_done_and_the_move_and_resto
     let (clone, _) = after_cutover(&root);
     let r = layout(&root, &dir, "move");
     assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
-    // step 13's deletion: the parked `.git`, the record and `.parked/` itself, removed by hand (no command deletes)
+    // the park's deletion: the parked `.git`, the record and `.parked/` itself, removed by hand (no command deletes)
     std::fs::remove_dir_all(root.join(".worktrees/.parked")).unwrap();
     let before = files(&dir);
     let check = layout(&root, &dir, "check");

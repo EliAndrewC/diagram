@@ -1,4 +1,4 @@
-// The fit rules' unit tests (feature 444 T30).
+// The fit rules between homesteads and against the ground.
 //
 // Research:
 //     the fit rules' tests - NONE: fixtures and assertions, deciding nothing about the place
@@ -73,7 +73,7 @@ fn a_house_keeps_off_the_sun_of_every_yard_both_ways() {
         &mut t,
     );
     assert!(!sun_ok(&close, &standing, &mut t));
-    // beside the yard's corridor, its box met but no plot shaded
+    // Beside the yard's corridor, where the homestead's box is met but no plot is shaded.
     let aside = bundle(
         &lot,
         (452.0, yard_south + 20.0),
@@ -85,7 +85,7 @@ fn a_house_keeps_off_the_sun_of_every_yard_both_ways() {
         &mut t,
     );
     assert!(sun_ok(&aside, &standing, &mut t));
-    // far enough south, it does not
+    // A house far enough south shades nothing.
     let far = bundle(
         &lot,
         (500.0, yard_south + 120.0),
@@ -150,7 +150,7 @@ fn two_roofs_shed_apart_and_a_farmstead_keeps_to_one_bank() {
     standing.add(placed_at(0.0, 0.0), &mut t);
     assert!(too_near((50.0, 0.0, 46.0, 28.0), 0.0, &standing, &mut t));
     assert!(!too_near((60.0, 0.0, 46.0, 28.0), 0.0, &standing, &mut t));
-    // turned, the corners reach nearer
+    // A turned house's corners reach nearer.
     assert!(too_near((57.0, 0.0, 46.0, 28.0), 30.0, &standing, &mut t));
     assert_eq!(
         quad_gap(
@@ -167,7 +167,7 @@ fn two_roofs_shed_apart_and_a_farmstead_keeps_to_one_bank() {
             .abs()
             < 1e-9
     );
-    // a stream between the house and its yard, or through a part
+    // A stream through the yard.
     let lot = Lot {
         house: (46.0, 28.0),
         kura: false,
@@ -206,7 +206,7 @@ fn two_roofs_shed_apart_and_a_farmstead_keeps_to_one_bank() {
             && !seg_in_box((10.0, 10.0), (11.0, 11.0), (0.0, 0.0, 4.0, 4.0))
     );
     assert!(seg_in_box((-10.0, 0.0), (10.0, 0.0), (0.0, 0.0, 4.0, 4.0)));
-    // the parts on free ground, and the yard opening onto the reach
+    // The parts stand on free ground, and the yard opens onto the reach.
     let never = |_p: (f64, f64)| false;
     assert!(!never((0.0, 0.0)));
     let mut g = Ground::new((-200.0, -200.0), (200.0, 200.0), &mut t);

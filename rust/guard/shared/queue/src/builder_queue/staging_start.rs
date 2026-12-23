@@ -1,31 +1,25 @@
-// WHERE A HANDOUT AT `start-base` `develop` STARTS AT `staging`'S TIP INSTEAD (468 T49, T186): moved here from the task crate's
-// `builder_tree/start.rs` so the ranking asks the same rule the handout does - a task whose line `develop` lacks is offered only
-// where its tree starts at `staging`'s tip, which holds its line (`policy::unpromoted`, 468 T186).
+// WHERE A HANDOUT AT `start-base` `develop` STARTS AT `staging`'S TIP INSTEAD. `develop` lacks what `staging` alone holds until the
+// correctness tier promotes it, so a task that builds on such work would start in a tree without it, and its builder would have to lay
+// `staging` in by hand and resolve the conflicts at the hand-in. Starting at `staging`'s tip costs no wait, where holding the task until
+// the promotion would. The ranking asks the same rule as the handout (`policy::unpromoted`): a task whose line `develop` lacks is offered
+// only where its tree starts at `staging`'s tip, which holds its line.
 //
-// AT `staging`'S TIP (468 T49): at start-base `develop`, a task whose line `staging` holds is `[blocking]` - it repairs what
-// `staging` holds - or names a commit `staging` holds and `develop` lacks starts at `staging`'s tip ([`staging_start`]), main
-// taken in first as at `develop`. WHY: `develop` lacks the commits such a task repairs - 467 T52's builder detached its tree at
-// `staging` by hand before it could see the break, and 467 T34, T35 and T37 did the same for code only `staging` held. The line is
-// the only signal read (the easier route: the record is silent on a finer one); a word is taken as a commit where it is 7 to 40
-// lowercase hex digits and names a commit.
-//
-// A TASK NAMED FOR ITS COMMIT (470 T34): a line naming another task (`T27`, `468 T58`, `468-T58`) whose done commit `staging` holds
-// and `develop` lacks starts there too ([`staging_task`]) - the commit found by its done ref or by its hand-in's subject
-// (`<feature> T<n>[, T<m>]: ...`). WHY: 470 T30's line named T27, whose done commit 0f4218b702 sat on staging alone; its tree was
-// handed out at develop and its builder brought T27 in by hand. A dependency the line does not name is not seen, but for:
-//
-// A WAITED-ON TASK (477 T167): a task whose queue entry's `waits=` names a task whose done commit is so held starts there too
-// ([`waited`]) - 484 T11's line said only "after (a)" of T10, handed in onto staging alone - and so does one a brief says waits
-// on such a task (`make builder-brief WAITS=`, [`staging_start_waiting`], 477 T169), for a task with no queue entry. And:
-//
-// A SAME-CRATE SIBLING (477 T17): a task whose queue entry names a crate that another task of its feature's hand-in on
-// `develop..staging` changed starts there too ([`sibling`]) - a step's units in one crate build on each other's test helpers.
-// GUARD_EDIT_OK: feature 468 T186 - 468 T49's staging start moved here unchanged, so the ranking and the handout share it
+// A task starts there where its line, as `staging` holds it, says one of these:
+// - it is `[blocking]`: it repairs what `staging` holds;
+// - it names a commit `staging` holds and `develop` lacks ([`staging_only`]). A word is taken as a commit where it is 7 to 40 lowercase hex
+//   digits and git knows it;
+// - it names another task (`T27`, `468 T58`, `468-T58`) whose done commit is so held ([`staging_task`]), found by its done ref, a task
+//   branch, or its hand-in's subject (`<feature> T<n>[, T<m>]: ...`).
+// Or where something beside its line does:
+// - its queue entry's `waits=` names such a task ([`waited`]), or its brief's `WAITS=` does ([`staging_start_waiting`]), the only place
+//   beside its line where a task with no queue entry can say it;
+// - its queue entry names a crate that the hand-in of another task of its feature changed on `develop..staging` ([`sibling`]): a step's
+//   units in one crate build on each other's test helpers.
+// A dependency that none of these says is not seen.
 
 use std::path::Path;
 
 use super::facts::git_ok;
-// GUARD_EDIT_OK: feature 477 T161 - the one task-id reading, shared with the queue's
 use l7r_base::py_text::is_task;
 
 // `staging`'s branch.
@@ -52,20 +46,14 @@ fn holds(clone: &Path, a: &str, b: &str) -> bool {
 }
 
 // Why a handout of `tasks` (feature `key`; another feature's task as `<feature>:<task>`) starts at `staging`'s tip (the module's
-// doc), as its line reads on `staging`: `[blocking]`, naming a commit `staging` holds and `develop` lacks, or naming a task whose
-// done commit is so held - or its queue entry waiting on such a task ([`waited`]), or naming a crate a sibling's staging-only
-// hand-in changed ([`sibling`]); none where
-// `staging` does not exist or nothing says so.
+// doc); none where `staging` does not exist or nothing says so.
 #[must_use]
 pub fn staging_start(clone: &Path, key: &str, tasks: &[String]) -> Option<String> {
     staging_start_waiting(clone, key, tasks, "")
 }
 
-// GUARD_EDIT_OK: feature 477 T169 - a new operation: a brief's WAITS= read beside the queue entry's waits=
-// [`staging_start`] with `waits`, the tasks a brief says its tasks wait on (`make builder-brief WAITS=`, 477 T169) as
-// written, read after the queue entry's `waits=` as it is ([`staging_task`]). WHY: 484 T11 had no queue entry - the session's
-// `make queue-add ... WAITS=T10` failed, its refusal unread - and was briefed unlisted on `SCHED_OK`, its line saying only
-// "after (a)": with nowhere a tool reads to name T10, its tree started at `develop`.
+// [`staging_start`] with `waits`, the tasks a brief says its tasks wait on (`make builder-brief WAITS=`) as written, read after the
+// queue entry's `waits=` in the same way ([`staging_task`]): a task briefed with no queue entry has nowhere else to say it.
 #[must_use]
 pub fn staging_start_waiting(
     clone: &Path,
@@ -121,24 +109,16 @@ fn entry_of(clone: &Path, key: &str, id: &str) -> Option<super::Entry> {
         .find(|e| e.tasks.iter().any(|t| t == id))
 }
 
-// GUARD_EDIT_OK: feature 477 T167 - a new operation: a queue entry's waits= task handed in onto staging alone starts the tree there
-// A WAITED-ON TASK (477 T167): the first task the queue entry of task `id` (feature `key`) names in its `waits=` whose done commit
-// `staging` holds and `develop` lacks, found as a task its line names is ([`staging_task`]): `(<feature> <task>, its short sha)`.
-// WHY: 484 T11's line said only "after (a)", its wait on T10 (6b5c607486, on `staging` alone) written nowhere a tool reads; its
-// tree was handed out at `develop` and its builder laid `staging` in by hand, resolving 36 hand-in conflicts. As for a sibling
-// (477 T17), starting at `staging`'s tip costs no wait, where holding the task until the correctness tier promotes would.
+// The first task the queue entry of task `id` (feature `key`) names in its `waits=` whose done commit `staging` holds and `develop`
+// lacks, found as a task its line names is ([`staging_task`]): `(<feature> <task>, its short sha)`.
 fn waited(clone: &Path, key: &str, id: &str) -> Option<(String, String)> {
     let waits = entry_of(clone, key, id)?.waits;
     staging_task(clone, key, id, &waits.join(" "))
 }
 
-// GUARD_EDIT_OK: feature 477 T17 - a new operation: a same-crate sibling's staging-only hand-in starts the tree at staging's tip
-// A SAME-CRATE SIBLING (477 T17): the first crate task `id`'s queue entry names that a hand-in of another task of its feature
-// `key` changed on `develop..staging` (by its subject, [`subject_tasks`]): `(crate, <feature> <task>, its short sha)`. WHY: 476
-// T33, T35 and T41 each needed a test helper its same-crate sibling (T32, T34, T40) had handed in onto staging minutes before,
-// named on no line; their trees started at develop, and one fast-forwarded to staging by hand, one reused another helper, one
-// copied the helper byte for byte. Starting such a tree at staging's tip costs no wait, where holding it until the correctness
-// tier promotes staging would hold every same-crate unit of a step behind each promotion.
+// The first crate task `id`'s queue entry names that a hand-in of another task of its feature `key` changed on `develop..staging`, by the
+// commit's subject ([`subject_tasks`]): `(crate, <feature> <task>, its short sha)`. A step's units seldom name each other on their lines,
+// and one started at `develop` would write again the test helper its sibling has just handed in.
 fn sibling(clone: &Path, key: &str, id: &str) -> Option<(String, String, String)> {
     let range = format!("{DEVELOP}..{STAGING}");
     let crates = entry_of(clone, key, id)
@@ -202,9 +182,9 @@ pub fn subject_tasks(subject: &str) -> Vec<(String, String)> {
     tasks
 }
 
-// The first task `line` names (other than `id` of `key`) whose done commit `staging` holds and `develop` lacks (470 T34): by its
-// done ref (`refs/l7r/done/<feature>-<task>`) or a task branch naming it (463 T152) at a commit so held, else by a commit of
-// `develop..staging` whose subject is that task's hand-in ([`subject_tasks`]): `(<feature> <task>, its short sha)`.
+// The first task `line` names (other than `id` of `key`) whose done commit `staging` holds and `develop` lacks: by its done ref
+// (`refs/l7r/done/<feature>-<task>`) or a task branch naming it, at a commit so held, else by a commit of `develop..staging` whose
+// subject is that task's hand-in ([`subject_tasks`]): `(<feature> <task>, its short sha)`.
 fn staging_task(clone: &Path, key: &str, id: &str, line: &str) -> Option<(String, String)> {
     let named = named_tasks(key, id, line);
     if named.is_empty() {
@@ -213,7 +193,7 @@ fn staging_task(clone: &Path, key: &str, id: &str, line: &str) -> Option<(String
     let range = format!("{DEVELOP}..{STAGING}");
     let log = git_ok(clone, &["log", "--format=%H%x09%s", &range]).unwrap_or_default();
     let short = |sha: &str| sha.get(..10).unwrap_or(sha).to_owned();
-    // its done ref or a task branch naming it (463 T152, by T148's reader); an unreadable read finds none
+    // refs that cannot be read name none, and the subjects are read all the same
     let refs = l7r_lane::task_refs::read(clone).unwrap_or_default();
     named.into_iter().find_map(|(f, t)| {
         let name = format!("{f}-{t}");
@@ -238,8 +218,8 @@ fn staging_task(clone: &Path, key: &str, id: &str, line: &str) -> Option<(String
 
 // The first word of `line` that names a commit `staging` holds and `develop` lacks, as written.
 fn staging_only(clone: &Path, line: &str) -> Option<String> {
-    // digits alone count too (r122): about one sha in a hundred abbreviates to ten digits, one in thirty to seven, and such a
-    // line started at develop; a plain number is ruled out by naming no commit staging holds and develop lacks
+    // digits alone count too: about one sha in a hundred abbreviates to ten digits and one in thirty to seven. A plain number is ruled out
+    // by naming no commit that `staging` holds and `develop` lacks
     let hexish = |w: &&str| {
         (7..=40).contains(&w.len())
             && w.bytes()

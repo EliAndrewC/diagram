@@ -1,4 +1,4 @@
-// A household's way's leg tests (feature 444 T30).
+// The tests of a household's way: its legs, its doors, its taut pull and the tree of corridors.
 //
 // Research:
 //     the way's tests - NONE: fixtures and assertions, deciding nothing about the place
@@ -53,7 +53,7 @@ fn a_leg_keeps_off_its_own_house_fixtures_beds_and_annexes() {
     assert!(!p.parts_clear((36.0, 0.0), (36.0, 60.0), &mut t));
     assert!(!p.parts_clear((-36.0, -60.0), (-36.0, 60.0), &mut t));
     assert!(p.parts_clear((-100.0, -60.0), (100.0, -60.0), &mut t));
-    // the segment's gap to a box: met, beside it, past its corner
+    // The segment's gap to a box it meets, one it runs beside, and one whose corner it stands off.
     assert!(seg_box_gap((-10.0, 0.0), (10.0, 0.0), (0.0, 0.0, 2.0, 2.0)) == 0.0);
     assert!((seg_box_gap((-10.0, 5.0), (10.0, 5.0), (0.0, 0.0, 2.0, 2.0)) - 4.0).abs() < 1e-9);
     assert!(
@@ -100,7 +100,7 @@ fn a_way_starts_in_its_dooryard_leaves_its_yard_once_and_is_drawn_from_there() {
     assert_eq!(d[0], (0.0, 25.0));
     assert!((d[1].1 - 35.0).abs() < 1e-9);
     assert!(d[2].0 < -20.0 && d[3].0 > 20.0);
-    // a house with its yard on it: its doors still found
+    // A house and its yard on one center still give doors.
     let flat = Parts {
         yard: p.house,
         ..p.clone()
@@ -113,7 +113,7 @@ fn a_way_starts_in_its_dooryard_leaves_its_yard_once_and_is_drawn_from_there() {
         0.5
     ));
     assert!(leaves_its_yard(&[(0.0, 25.0), (0.0, 25.0)], p.yard, 0.5));
-    // drawn from where it leaves the yard; none where it never comes near, or ends on it
+    // The way is drawn from where it leaves the yard; none is given where it never comes near the yard, or ends on it.
     let q = p.yard_quad();
     let drawn = p.drawn_corridor(&[(0.0, 25.0), (0.0, 100.0)]);
     assert!((drawn[0].1 - 37.5).abs() < 1e-6);
@@ -125,7 +125,7 @@ fn a_way_starts_in_its_dooryard_leaves_its_yard_once_and_is_drawn_from_there() {
     );
     let bent = past_the_yard(&[(0.0, 25.0), (0.0, 100.0), (100.0, 100.0)], &q, 1.5).expect("past");
     assert_eq!(bent.len(), 3);
-    // a run that reaches the yard only on its second leg
+    // This run reaches the yard only on its second leg.
     let late = past_the_yard(&[(0.0, -60.0), (0.0, 10.0), (0.0, 100.0)], &q, 1.5).expect("past");
     assert_eq!(late.len(), 2);
     // a turned yard
@@ -135,7 +135,7 @@ fn a_way_starts_in_its_dooryard_leaves_its_yard_once_and_is_drawn_from_there() {
     };
     assert!(turned.yard_quad()[0] != q[0]);
     assert_eq!(turned.doors(7.0).len(), 4);
-    // a leg through the yard's middle, both ends off it: drawn from past it
+    // A leg through the yard's middle, both its ends off the yard, is drawn from past the yard.
     let across = past_the_yard(&[(-100.0, 25.0), (100.0, 25.0)], &q, 1.5).expect("across");
     assert!((across[0].0 - 17.5).abs() < 1e-6);
 }

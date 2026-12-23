@@ -1,5 +1,5 @@
-// CASE: ONE RUNNER STOPPED, THE OTHER'S WORK GOES ON (497 T86): validation's runner is stopped while a promotion checks its snapshot,
-// and `develop` still moves to the hand-in. On 2026-12-20 the one command ended both, and check-3369 was thrown away 23 minutes in.
+// ONE RUNNER STOPPED, THE OTHER'S WORK GOES ON: validation's runner is stopped while a promotion checks its snapshot, and `develop` still
+// moves to the hand-in. One command that ended both would throw the check in flight away.
 
 use super::{handed, World, DEVELOP, STAGING};
 use crate::lane::tests::{ask, fake};

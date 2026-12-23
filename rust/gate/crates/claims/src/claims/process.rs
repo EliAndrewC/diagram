@@ -1,23 +1,20 @@
-// The process claims (feature 479 T15; spec FR-012, FR-020; plan D9, D14; the GM 2026-12-07, "I do like your idea for reusing the
-// existing machinery"): a `PROCESS:` citation is a claim of the unit it sits in, owed a check when it is new or when its unit's code
-// or what it cites - its ident's `decision.md` (or `CLAUDE.md` and `why.md`, 483 plan D3) and `ident.json` - moved since its last verdict, and run through the claims verbs with
-// `--kind process` (`make claims-owed KIND=process`, and `claims-triage`, `claims-triaged`, `claims-bundle`, `claims-checked`,
-// `claims-report` the same). Its rows are kept in their own index, `docs/process/claims-index.json`, of the research index's form
-// and written by the same code (`index::save_index`, `triage::record_triage`), the research index untouched (the spec's Out of
-// scope); the decision blocks a triage shows removed are kept beside it, `docs/process/claims-blocks.json`.
+// The process claims: a `PROCESS:` citation is a claim of the unit it sits in, owed a check when it is new or when its unit's code or
+// what it cites - its ident's `decision.md` (or `CLAUDE.md` and `why.md`) and `ident.json` - moved since its last verdict. The claims
+// verbs run them with `--kind process` (`make claims-owed KIND=process`, and `claims-triage`, `claims-triaged`, `claims-bundle`,
+// `claims-checked`, `claims-report` the same). The rows are kept in an index of their own, `docs/process/claims-index.json`, in the
+// research index's form and written by the same code (`index::save_index`, `triage::record_triage`), so no process round touches the
+// research index; the decision blocks a triage shows as removed are kept beside it, in `docs/process/claims-blocks.json`.
 //
-// WHAT OF THE MACHINERY IS REUSED, part by part (D14; the GM's ruling relayed for T15: each part reused unless it demonstrably does
-// not fit, each left out named with its why): the citation reader (`cite`, `check process-idents`' own, moved here); the Rust unit
-// reader (`units::items`) and the section blocks (`units::section_blocks`), a `decision.md` folded into blocks as a procedure
-// section is; the owed rule's shape (`owed`); the triage - `claims-triage` and its reply's form, its fail-closed refusal
-// (`triage::refused`) and its recording (`triage::record_triage`) as they stand; the verdict line (`reply::VERDICT`,
-// `reply::parse_reply`), a reply read as `make claims-checked` reads one (`triage::read_reply`) and a DRIFTED note's fix and effect
-// (`triage::FIX_FORM`). LEFT OUT: the triage skip of 3 claims or fewer (`TRIAGE_SKIP_MAX`) - process claims are few, so it would
-// send every decision edit to a full check and the triage would never run; the flight marks and the landing's wait - no landing
-// waits on a process claim (D14); `NEEDS-RESEARCH` and `UNCLAIMED`, refused (D14: a decision rests on a measurement or a ruling, its
-// want of one its label, and the baseline holds uncited items by design); the notes kept in a feature (`noted.jsonl`), the silent
-// pages' hold, the carry and the known drifts, findings being report-only; the module's inherited claims, the code triage, the
-// rekey and refingerprint migrations (a moved unit owed a fresh check instead).
+// The research claims' machinery is used wherever it fits. What is left out, and why:
+//
+// - the triage skip of 3 claims or fewer (`TRIAGE_SKIP_MAX`): process claims are few, so it would send every decision edit to a full
+//   check and the triage would never run;
+// - the flight marks and the landing's wait: no landing waits on a process claim;
+// - `NEEDS-RESEARCH` and `UNCLAIMED`, both refused: a decision rests on a measurement or a ruling, its label says where it has none,
+//   and an uncited item is another check's to name;
+// - the notes kept in a feature (`noted.jsonl`), the hold on "the pages are silent", the carry and the known drifts: the findings here
+//   only report;
+// - a module's inherited claims, the code triage and the rekey and refingerprint migrations: a unit that moved is owed a fresh check.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -33,22 +30,23 @@ use crate::record::repo::Fail;
 
 mod bundles;
 pub mod cite;
+pub mod each;
 mod found;
 mod owed;
 
-// Where the idents' directories live (plan D1, D10), and the process claims' records beside them.
+// Where the idents' directories live, and the process claims' records beside them.
 pub const DIR: &str = "docs/process";
-// The process claims' index, of the research index's form (D14).
+// The process claims' index, of the research index's form.
 pub const INDEX: &str = "docs/process/claims-index.json";
-// The `decision.md` blocks the index's rows were judged at, by digest: what a triage shows as removed.
+// The decision blocks the index's rows were judged at, by digest: what a triage shows as removed.
 pub const BLOCKS: &str = "docs/process/claims-blocks.json";
-// An ident's decision files in the old layout (feature 483 plan D2): what it decided and why, in one file.
+// An ident's decision files in the old layout: what it decided and why, in one file.
 pub const OLD_LAYOUT: [&str; 1] = ["decision.md"];
-// An ident's decision files in the new layout (483 plan D2, D3), in the order they are read: the rule card, then its why.
+// An ident's decision files in the new layout, in the order they are read: the rule card, then its why.
 pub const NEW_LAYOUT: [&str; 2] = ["CLAUDE.md", "why.md"];
 
-// The decision files of the ident whose directory is `dir` (483 plan D3): the new layout's where it holds no `decision.md` and
-// either of the new layout's files, the old layout's otherwise - a mix is `check process-idents`' refusal, read here as old.
+// The decision files of the ident whose directory is `dir`: the new layout's where it holds no `decision.md` and either of the new
+// layout's files, the old layout's otherwise. A mix of the two is for `check process-idents` to refuse, and is read here as old.
 #[must_use]
 pub fn decision_files(dir: &Path) -> &'static [&'static str] {
     let new = !dir.join(OLD_LAYOUT[0]).exists() && NEW_LAYOUT.iter().any(|f| dir.join(f).exists());
@@ -59,7 +57,7 @@ pub fn decision_files(dir: &Path) -> &'static [&'static str] {
     }
 }
 
-// The verdicts a process claim takes (D14): `NEEDS-RESEARCH` and `UNCLAIMED` not among them.
+// The verdicts a process claim takes: `NEEDS-RESEARCH` and `UNCLAIMED` are not among them.
 pub const VERDICTS: [&str; 4] = ["IN-STEP", "DRIFTED", "MISLABELED", "CANNOT-TELL"];
 
 // Whether `p` asks for the process claims (`--kind process`); another kind refused.
@@ -283,9 +281,9 @@ fn bundle(root: &Path, w: &World, p: &Parsed, o: &mut Out) -> Result<i32, Fail> 
     write_bundle(root, w, &pairs, p, o)
 }
 
-// `claims-bundle KIND=process IDENT=<IDENT>` (485 T28): every claim citing `ident` that owes process-drift - new, its unit moved,
-// a full check owed - judged in one bundle, so a conversion's close-out judges the citations it added, which a triage never shows;
-// a claim owed only a triage is left to `claims-triage` and counted. An ident no claim cites is refused.
+// `claims-bundle KIND=process IDENT=<IDENT>`: every claim citing `ident` that owes process-drift - new, its unit moved, a full check
+// owed - judged in one bundle, so that a conversion's close-out judges the citations it added, which a triage never shows. A claim owed
+// only a triage is left to `claims-triage` and counted. An ident no claim cites is refused.
 fn by_ident(
     root: &Path,
     w: &World,
@@ -331,7 +329,7 @@ fn write_bundle(
     p: &Parsed,
     o: &mut Out,
 ) -> Result<i32, Fail> {
-    // `OLD=<IDENT>` (500 T98): the decision a conversion rewrote, as it stood before, beside its new text
+    // `OLD=<IDENT>`: the decision a conversion rewrote, as it stood before, beside its new text
     let old = match p.text("--old", "") {
         "" => None,
         ident => {
@@ -353,8 +351,8 @@ fn write_bundle(
 // A reply line keyed to no claim of the bundle: refused while a claim is owed (it may be that claim's, mis-keyed), set aside once none is.
 const OFF_BUNDLE: &str = "not a claim of this bundle";
 
-// Why a reply line cannot be recorded, or "" where it can; `grounded` where the bundle held the decision of before a conversion, whose
-// `fix: code` names what decided it (500 T98), one filed already (`known (`) aside.
+// Why a reply line cannot be recorded, or "" where it can. `grounded` says that the bundle held the decision as it stood before a
+// conversion: a `fix: code` must then name what decided it, unless its note opens with `known (`, for a finding filed already.
 fn line_refused(line: &str, units: &Map<String, Value>, grounded: bool) -> String {
     if line.starts_with("UNCLAIMED ") {
         return "UNCLAIMED is no process verdict: an uncited item is the settings rule's (plan D14)".to_owned();
@@ -440,7 +438,7 @@ fn record(root: &Path, w: &mut World, p: &Parsed, o: &mut Out) -> Result<i32, Fa
             "claims-checked KIND=process: no verdict for {k} - still owed"
         ));
     }
-    // 485 T116: a line keyed to no claim of the bundle, where every claim has its verdict, corrects nothing - set aside and said.
+    // a line keyed to no claim of the bundle, where every claim has its verdict, corrects nothing: it is set aside and said
     let (aside, bad): (Vec<String>, Vec<String>) = bad
         .into_iter()
         .partition(|b| !owed && b.starts_with(OFF_BUNDLE));
@@ -464,7 +462,7 @@ fn record(root: &Path, w: &mut World, p: &Parsed, o: &mut Out) -> Result<i32, Fa
     Ok(1)
 }
 
-// The process index's counts by verdict, every finding and every claim owed: report-only, it refuses nothing (D14).
+// The process index's counts by verdict, every finding and every claim owed. It only reports, and refuses nothing.
 fn report(w: &World, o: &mut Out) {
     let mut counts: std::collections::BTreeMap<&str, usize> = std::collections::BTreeMap::new();
     let mut findings = String::new();

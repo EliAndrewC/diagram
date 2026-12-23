@@ -1,7 +1,7 @@
 # `rust/gate/crates/measure_time/` - where tasks' time, turns and tokens went
 
 Split from `measure`, which re-exports these modules and holds the command line, so that neither half's test build passes 1 GB of compiler memory.
-Paths are under `src/`. What each crate builds on is `rust/gate/CLAUDE.md`'s table; how a module works and why is its head comment.
+Paths are under `src/`.
 
 | file | look here when |
 |---|---|

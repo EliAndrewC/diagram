@@ -1,19 +1,15 @@
-// A BUILDER'S FINAL MESSAGE IS ITS END (494 T90): each builder the runner started - a run-list builder, a batch's fix-up builder, the
-// correctness tier's repair builder - that still lives though its transcript ends in its final message is ended by
-// `super::reap::Sweep::end` (TERM, KILL a minute on) once that message has stood [`FINAL_S`], its `reap` move's `why` [`FINAL`],
-// whatever its process still waits on; its end is then read as any end is. `claude -p` writes its output file only as it exits, so
-// the transcript (`l7r_lane::lane_wake::silent`'s place for it) is the one record of a turn that closed under a live process.
+// A builder's final message is its end. A builder the runner started - a run-list builder, a batch's fix-up builder, the
+// correctness tier's repair builder - may live on after its final message, because a Stop hook on the host holds a `claude -p`
+// open where a turn ends with background work in flight. Once that message has stood [`FINAL_S`], `super::reap::Sweep::end` ends
+// the builder (TERM, then KILL a minute on), whatever its process still waits on, its `reap` move's `why` [`FINAL`]; the end is
+// then read as any end is. The transcript is the one record of a turn that closed under a live process, since `claude -p` writes
+// its output file only as it exits.
 //
-// ITS FINAL MESSAGE ([`last_word`]): the last line of a turn in its session's transcript is the assistant's, its turn closed
-// (`end_turn`), and says `STATE:` at a line's start, as `builder-report-format.md` has it - or says anything, where that session's
-// handoff (`l7r-handoffs/*<session id>.md`, the context cap's exit) is on file. A hook that sends the builder back to work writes a
-// `user` line after it, so it is no longer the last. A builder with a hand-in under it ([`handing_in`]) is left until that ends.
-//
-// WHY: on 2026-12-19 494 T83's builder said its last word at 14:11:29Z and its end was read at 14:26:53Z, and lane-611's fix-up
-// r644's at 14:50:55Z, its process gone at 15:06:48Z: the host's `memwatch wait` Stop hook (the user's own, not edited here) holds
-// a `claude -p` open where a turn ends with background work in flight, and the runner gave each `super::reap::REAP_S` (900 s) or
-// the silent bound (600 s). Of 555 builder sessions since 2026-12-15, 527 ended on a STATE message: 520 were gone within 6 s, 7 were
-// held 783 to 1,128 s.
+// The final message ([`last_word`]) is the last line of a turn in the session's transcript, where that line is the assistant's
+// and closes its turn (`end_turn`). It must say `STATE:` at a line's start, as `scripts/container/builder-report-format.md` asks,
+// or else say anything where that session's handoff (`l7r-handoffs/*<session id>.md`, the context cap's exit) is on file. A hook
+// that sends the builder back to work writes a `user` line after the message, so it is no longer the last. A builder with a
+// hand-in under it ([`handing_in`]) is left until that ends.
 
 use std::path::{Path, PathBuf};
 
@@ -29,9 +25,9 @@ use crate::{log, moves};
 pub const FINAL: &str = "its final message stands";
 // The words a run-list builder's end line adds where the runner ended it so (`super::run::ended`).
 pub const ENDED_FINAL: &str = "its process outlived its final message and the runner ended it";
-// GUESS knob (`LANE_FINAL_REAP_S`): the seconds a builder's final message stands before its process is ended. Half a minute is three
-// times the longest a Stop hook took to send one back to work (10.1 s, of 15 in 555 sessions since 2026-12-15) and leaves the rest of
-// the minute to the runner's poll.
+// GUESS knob (`LANE_FINAL_REAP_S`): the seconds a builder's final message stands before its process is ended. Half a minute is
+// three times the longest a Stop hook was seen to take to send a builder back to work (10.1 s), and leaves the rest of the minute
+// to the runner's poll.
 // PROCESS: GUESS
 pub const FINAL_S: f64 = 30.0;
 // The knob's variable.
@@ -79,8 +75,8 @@ fn live(common: &Path, lines: &[Value], proc: &Path) -> Vec<Live> {
     own.chain(repairs).collect()
 }
 
-// THE REAP (the module's doc) of the lane under `common` at `now` (`proc` the `/proc` read, `home` where the transcripts are,
-// `grace` the seconds a final message stands): the move lines written, one a signal sent.
+// The reap (see the module's comment) of the lane under `common` at `now`; `proc` is the `/proc` read, `home` where the
+// transcripts are and `grace` the seconds a final message stands. Returns the move lines written, one a signal sent.
 #[must_use]
 pub fn reap(common: &Path, now: &str, proc: &Path, home: &Path, grace: f64) -> Vec<Value> {
     let Some(clock) = l7r_base::iso::parse(now) else {
@@ -101,8 +97,8 @@ pub fn reap(common: &Path, now: &str, proc: &Path, home: &Path, grace: f64) -> V
     };
     let mut made = Vec::new();
     for b in live(common, &lines, proc) {
-        // its launch by its prompt file, written as it started: its dispatch line's time is its sweep's start, before the builder
-        // ahead of it in the tree may have said its own last word
+        // its launch is read from its prompt file, written as it started: its dispatch line carries the time its sweep began,
+        // when the builder before it in this tree may not yet have said its own last word
         let fed = super::prompt_of(Path::new(&b.out));
         let since = written(&fed.to_string_lossy()).map_or(b.started, |t| t.max(b.started));
         let Some(said) = last_word(common, home, &b.tree, since) else {
@@ -116,7 +112,8 @@ pub fn reap(common: &Path, now: &str, proc: &Path, home: &Path, grace: f64) -> V
     made
 }
 
-// When the builder launched into `tree` at `since` said its final message (the module's doc), epoch seconds; none while it works.
+// When the builder launched into `tree` at `since` said its final message (see the module's comment), in epoch seconds; none
+// while it works.
 #[must_use]
 pub fn last_word(common: &Path, home: &Path, tree: &str, since: f64) -> Option<f64> {
     let file = session(home, tree)?;

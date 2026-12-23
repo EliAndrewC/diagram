@@ -5,8 +5,8 @@ use std::process::Command;
 use super::super::tests::{commit, put, repo};
 use super::{cli, scan};
 
-// The forced interleaving (451 T252, T253): the matching line, then 1.3 MB, more than a pipe holds, so the writer is always still
-// writing when grep exits at its match.
+// The forced interleaving: the matching line, then more text than a pipe holds, so the writer is always still writing when grep exits at
+// its match.
 const PRELUDE: &str = "set -uo pipefail\nseen() { local __seen_var=$1; shift; grep \"$@\" <<< \"${!__seen_var}\"; }\nLONG=$(printf 'MATCH\\n'; seq 200000)\nbig() { printf 'MATCH\\n'; seq 200000; }\nset -- MATCH $(seq 50000)\n";
 
 // Each form's check line, as a suite or a script writes it, and whether it is the pipe form.

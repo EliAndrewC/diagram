@@ -1,19 +1,18 @@
-// A feature's OPEN tasks rolled over into parts (477 T330), as its plan rolls over ([`super::plan_parts`], 477 T238, T328): where
-// `tasks.md` runs past [`MD_BOUND`](super::MD_BOUND), the md-size bar, its oldest task blocks (a column-0 `- [ ] T<n>` line, its
-// indented lines and what follows it to the next such line) move, whole and in order, to `tasks/<nn>-<first>-to-<last>.md` beside
-// it, and `tasks.md` keeps its head (the title, the pointer, the occasions), a list of the parts where the blocks stood, and its
-// newer blocks after the list's end mark - the last block always, so the GM-review box below it never moves. WHY: a feature's
-// open tasks.md had no roll-over (md-rolling.jsonl's row `rolls: false`), so a feature with many open tasks met the bar with no
-// way past it (477's 18,137 bytes on 2026-12-09, 30 open tasks).
+// A feature's OPEN tasks rolled over into parts, as its plan rolls over ([`super::plan_parts`]): where `tasks.md` runs past
+// [`MD_BOUND`](super::MD_BOUND), the md-size bar, its oldest task blocks (a column-0 `- [ ] T<n>` line, its indented lines and what
+// follows it to the next such line) move, whole and in order, to `tasks/<nn>-<first>-to-<last>.md` beside it. `tasks.md` keeps its
+// head (the title, the pointer, the occasions), a list of the parts where the blocks stood, and its newer blocks after the list's
+// end mark - the last block always, so the GM-review box below it never moves. Without the roll-over a feature with many open tasks
+// would have a tasks.md longer than a session should read whole.
 //
 // WHO READS IT: every reader of a feature's open tasks reads [`full`] (or [`full_with`] at a revision), byte for byte the text as
 // it stood unsplit - through [`crate::features::tasks::all_text`], `TextsAt` and `holding_with` where it reads the tasks with the
-// archived ones. A writer that changes one task's lines (the tick's box, a withdrawal, a tag) changes them in the file holding
-// them ([`holding`]); the tick's archive takes the ticked blocks out of each file ([`files`]) and then runs [`tidy`].
+// archived ones. A writer that changes one task's lines (the tick's box, a withdrawal, a tag) changes them in the file holding them
+// ([`holding`]); the tick's archive takes the ticked blocks out of each file ([`files`]) and then runs [`tidy`].
 //
-// WHO ROLLS IT OVER: the writers that append a box - `make task-add` before its box goes in, the hand-in after its apply and
-// `make file-staged` before its commit, as they roll the plan over ([`write_room`], [`write`]).
-// GUARD_EDIT_OK: 477 T330 a new operation - the open tasks' roll-over into parts, beside the plan's, adding no refusal
+// WHO ROLLS IT OVER ([`write`]): the tick's archive step - run by the filing (`make file-staged`) where the tick is filed onto
+// `staging`, else by the tick itself - and the hand-in after its apply. `make task-add` does not: two trees that each rolled the
+// file over at a filing would make the same part, and their merge would conflict.
 
 use std::path::{Path, PathBuf};
 
@@ -101,8 +100,8 @@ pub fn holding(d: &Path, task: &str) -> PathBuf {
 }
 
 // Whether `path` names a rolled-over part of a feature's open tasks, `specs/<feature>/tasks/<nn>-<first>-to-<last>.md`: a file a
-// task's box may stand in beside tasks.md, read, held and merged as tasks.md is. By its name, which opens with a digit: a task's own
-// file, `F498.T06.md`, stands in the same directory and is no part (498 T06, plan D1).
+// task's box may stand in beside tasks.md, read, held and merged as tasks.md is. The name must open with a digit, because a task's
+// own file, `F498.T06.md`, stands in the same directory and is no part.
 #[must_use]
 pub fn is_part(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or_default();
@@ -123,8 +122,8 @@ pub fn write(d: &Path) -> Result<Vec<String>, String> {
     SERIES.write_room(d, 0)
 }
 
-// [`write`] where `adding` more bytes would carry tasks.md past the bar: `make task-add` runs it before its box goes in, so the box
-// lands in tasks.md within the bar.
+// [`write`] where `adding` more bytes would carry tasks.md past the bar: a box of that size can then be added to tasks.md within
+// the bar.
 //
 // # Errors
 // As [`write`]'s.

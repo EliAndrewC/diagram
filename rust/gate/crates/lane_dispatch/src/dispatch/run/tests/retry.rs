@@ -1,6 +1,6 @@
-// RED FIRST (477 T453): a refused run-list brief is tried again on a later sweep, each refusal its `run-refused` move alone until it
-// has stood past its bound (497 T16, `refused/tests.rs`) - so a refusal whose cause clears (the clone filed, 04:39Z 2026-12-13's
-// 477 T446) starts its builder with no re-set of the list.
+// Would catch a refused run-list brief never being tried again, so that a refusal whose cause has cleared needs the list set
+// again. It is tried on a later sweep, each refusal writing its `run-refused` move alone until it has stood past its bound
+// (`refused/tests.rs`).
 
 use l7r_lane::lane_wake::take_unread;
 
@@ -47,8 +47,8 @@ fn a_refused_task_is_held_back_a_minute_or_until_the_heads_move() {
         refusal("485 T02", "r", "2026-12-13T04:39:29Z", ""),
         serde_json::json!({"utc": "2026-12-13T04:39:29Z", "event": "owed", "task": "485 T03", "run": "r"}),
     ];
-    // inside the minute, the heads unmoved: each task's last refusal under the run holds it; another run's, one with no heads
-    // (written before 477 T453) and another event do not
+    // inside the minute, the heads unmoved: each task's last refusal under the run holds it; another run's, one with no heads and
+    // another event do not
     let held = super::super::held_back(&lines, "r", at("2026-12-13T04:39:59Z"), 60.0, "a b");
     assert_eq!(held, ["477 T446", "483 T59"]);
     // 483 T59's last refusal, not its first, starts its minute
@@ -153,8 +153,8 @@ fn the_sweep_beside_waits_a_poll_between_runs_and_ends_at_its_stop() {
     assert!(began.elapsed() >= std::time::Duration::from_millis(100));
 }
 
-// 477 T482: a lane repair the runner's brief was refused for is held back by its own name, never its task's, and its task never by
-// the repair's.
+// A lane repair the runner's brief was refused for is held back by its own name, never its task's, and its task never by the
+// repair's.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_repair_is_held_back_by_its_own_name_and_its_task_by_its_own() {

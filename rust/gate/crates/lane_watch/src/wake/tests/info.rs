@@ -1,6 +1,6 @@
-// THE WAKES THAT OWE NOTHING (468 T129; the GM 2026-12-03: "That is sooooooo much output and so many turns!"): an `owed` line
-// written `info` - a batch landed, main fast-forwarded, a heartbeat while the lane's log still moves - ends no wait; it stays past
-// the mark and rides, summed up in one line, with the next line that owes the session an action.
+// The wakes that owe nothing: an `owed` line written `info` - a batch landed, main fast-forwarded, a heartbeat while the lane's
+// log still moves - ends no wait. It stays past the mark and is summed up in one line with the next line that asks something of
+// the session.
 
 use std::cell::Cell;
 
@@ -12,8 +12,7 @@ use super::super::{wait, Wait, FIXUP_STALL_S, SETTLE_S, STALL_S};
 use super::{git, line, nothing, owed, run, tick, HOLD_S};
 use crate::log;
 
-// RED FIRST: a landed batch's line, written `info`, wakes nothing; the next owed line wakes the wait, the landed one summed up
-// before it.
+// A landed batch's line, written `info`, wakes nothing; the next owed line wakes the wait, the landed one summed up before it.
 #[test]
 fn an_informational_line_wakes_nothing_and_rides_with_the_next_owed_line() {
     let t = TempDir::new("lane-wake-info");
@@ -65,8 +64,9 @@ fn owed_lines_alone_have_no_summary() {
     assert_eq!(sleeps, 0);
 }
 
-// A wait over a repository whose `staging` stands untaken by `develop` past two heartbeat ceilings (477 T744), with one line of `event` on the lane's log a
-// minute before the wait begins and no later line: the heartbeat lines written to the log and the wait's lines.
+// A wait over a repository whose `staging` stands untaken by `develop` past two of the heartbeat's periods, with one line of
+// `event` on the lane's log a minute before the wait begins and no later line: the heartbeat lines written to the log, and the
+// wait's lines.
 fn heartbeat_after(event: &str, name: &str) -> (Vec<serde_json::Value>, Vec<String>) {
     let scratch = TempDir::new(name);
     let repo = scratch.path();
@@ -127,9 +127,9 @@ fn heartbeat_after(event: &str, name: &str) -> (Vec<serde_json::Value>, Vec<Stri
     (beats, got)
 }
 
-// RED FIRST: `staging` untaken past the heartbeat's ceiling (477 T744; `origin/main` unmoved before) while the lane's batches still move (a line of the runner's own, here a take
-// of main, within `LANE_STALL_S`) is written `info` and wakes nothing - the lane is working, not stalled; once the log falls silent
-// past that bound the next ceiling's heartbeat wakes the wait as ever, the first summed up before it.
+// `staging` untaken past the heartbeat's ceiling while the lane's batches still move (a line of the runner's own within
+// `LANE_STALL_S`, here a take of main) is written `info` and wakes nothing, since the lane is working. Once the log has been
+// silent past that bound, the next ceiling's heartbeat wakes the wait, the first summed up before it.
 #[test]
 fn a_heartbeat_while_the_lane_s_log_moves_wakes_nothing() {
     let (beats, got) = heartbeat_after("take-main", "lane-wake-info-heartbeat");
@@ -144,9 +144,9 @@ fn a_heartbeat_while_the_lane_s_log_moves_wakes_nothing() {
     assert!(got[1].contains("has waited 180 minutes"), "{got:?}");
 }
 
-// RED FIRST (review f195): a line of the lane's log that is no batch's - `backup-push`, written by land's backup.rs on every filing,
-// or the `knob` of `make tiers` and the sampler - is no move: the heartbeat over it owes the session a look and wakes the wait at
-// the first ceiling. The record's 2026-12-01T18:40:55Z and 23:42:14Z heartbeats had only `backup-push` lines before them.
+// A line of the lane's log that is no batch's, such as the `backup-push` of every filing or the `knob` of `make tiers`, is no
+// move: the heartbeat over it wakes the wait at the first ceiling. Counted as a move, such lines would hide a lane at a
+// standstill.
 #[test]
 fn a_heartbeat_over_lines_that_are_no_batch_s_still_wakes() {
     for event in ["backup-push", "knob", "tree-held", "hold", "release"] {
@@ -161,8 +161,9 @@ fn a_heartbeat_over_lines_that_are_no_batch_s_still_wakes() {
     }
 }
 
-// An owing line past the mark that the wait cannot take - another reader holds the mark's lock (here its path a directory, which
-// no reader can open) - ends no wait with nothing: it waits on, and takes the line once the lock is free.
+// An owing line past the mark that the wait cannot take does not end the wait with nothing to say. Another reader holds the
+// mark's lock (here its path is a directory, which no reader can open); the wait goes on and takes the line once the lock is
+// free.
 #[test]
 fn an_owing_line_another_reader_holds_is_waited_for() {
     let tmp = TempDir::new("lane-wake-info-locked");

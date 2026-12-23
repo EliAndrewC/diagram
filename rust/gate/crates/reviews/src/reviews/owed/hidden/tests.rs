@@ -1,4 +1,4 @@
-// The units a map not current hides, on scratch repositories (451 T164): the stale engine named, the last drawing's new elements named.
+// The units a map not current hides, on scratch repositories: the stale engine named, the last drawing's new elements named.
 
 use std::path::PathBuf;
 
@@ -6,8 +6,8 @@ use super::super::super::tests::{commit, compound, hamlet, put, repo, sh};
 use super::super::all_owed;
 use super::*;
 
-// RED FIRST (451 T164): a building-map engine binary older than its sources left every compound not current, and the problem said only "not current"
-// - the 449 T289 bundle's genkan units dropped with no word of the engine or of them. Now the line names the engine and the units.
+// A building-map engine binary older than its sources leaves every compound not current: the problem line names the engine and the units
+// each hides, where a bare "not current" would drop them unseen.
 // Asserts REVIEW_OWED_ON_OCCASION.drawn_first.
 #[test]
 fn a_stale_engine_is_named_with_the_units_it_hides() {

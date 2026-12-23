@@ -1,6 +1,6 @@
-// 501 T68: a hand-briefed builder that stops at its context cap is followed by a fresh one in its tree, by the tooling: `make
-// builder-next` names its task first, the runner's sweep briefs it before any new pick, and the status line names its empty tree
-// meanwhile. On 2026-12-22 four such trees stood with no builder until the coordinator launched each by hand.
+// A hand-briefed builder that stops at its context cap is followed by a fresh one in its tree, by the tooling: `make builder-next` names
+// its task first, the runner's sweep briefs it before any new pick, and the status line names its empty tree meanwhile. Otherwise the tree
+// stands with no builder until someone launches one by hand.
 
 use l7r_base::builder_pool;
 use l7r_gate_core::ci::fixtures::put;
@@ -49,7 +49,7 @@ fn a_stopped_builder_s_task_is_named_first_and_briefed_again_in_its_tree() {
     let tree = w.tree.display();
     let script = format!("#!/bin/sh\necho 'BUILDER-BRIEF 900 T01 KIND=fix JOBS=1 TREE={tree}'\n");
     l7r_gate_core::write_executable(&shell, &script);
-    // it works until told to end: one ending by itself frees a place for the next listed task at a moment of its own (check-3580)
+    // it works until told to end: one ending by itself would free a place for the next listed task at a moment of its own
     let end = w.root.join("end");
     let (dir, at) = (w.root.display(), end.display());
     let works =

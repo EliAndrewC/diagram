@@ -1,5 +1,5 @@
-// THE TAKE KEPT ON REAL `git` (491 plan D4): a batch's next fix-up beside the last one's stopped merge, a merge under way in a tree being
-// what no description holds; the other takes stand on the described repository.
+// The take kept on real `git`: a batch's next fix-up beside the last one's stopped merge. The repository that the other takes stand on is
+// described in memory (`told`) and starts no `git`, and it cannot hold a merge under way.
 
 use std::path::{Path, PathBuf};
 
@@ -9,9 +9,9 @@ use super::plain_in;
 use crate::builder_tree::Env;
 use crate::world::{common_of, layout_world, pool_of, staged, words};
 
-// 497 T48: a batch's next fix-up, its tasks' tree still held for the last one's stopped merge into `staging`, is handed out at the
-// batch, never in that merge and never made to wait on it: another tree while that merge's builder is at work there, the first one
-// left to them under a hold of its own name.
+// A batch's next fix-up, its tasks' tree still held for the last one's stopped merge into `staging`, is handed out at the batch, never
+// in that merge and never made to wait on it: another tree while that merge's builder is at work there, the first one left to them
+// under a hold of its own name.
 #[test]
 fn a_next_fix_up_s_take_never_waits_on_the_last_one_s_stopped_merge() {
     use crate::builder_tree::stopped_merge::{mark, of, release, stands, Owed};
@@ -23,7 +23,7 @@ fn a_next_fix_up_s_take_never_waits_on_the_last_one_s_stopped_merge() {
         let at = format!("at={AT}");
         crate::builder_tree::run(&words(&["take", "T01", "9001", &at]), &root, e)
     };
-    // no merge owed: the hold handed back as it stands, as before
+    // no merge owed: the hold is handed back as it stands
     let same = take(&staged(&dir));
     assert!(same.stderr.contains("already holds it"), "{}", same.stderr);
     git(&tree, &["checkout", "-q", "-f", "--detach", &s1]);
@@ -47,7 +47,7 @@ fn a_next_fix_up_s_take_never_waits_on_the_last_one_s_stopped_merge() {
         proc,
         ..staged(&dir)
     });
-    // RED FIRST: refused (exit 2), so the batch waited on the merge
+    // not refused, which would make the batch wait on the merge
     assert_eq!(busy.code, 0, "{}", busy.stderr);
     assert!(busy.stderr.contains("stays with"), "{}", busy.stderr);
     let second = PathBuf::from(busy.stdout.trim());

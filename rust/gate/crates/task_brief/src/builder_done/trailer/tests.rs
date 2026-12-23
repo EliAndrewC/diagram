@@ -1,5 +1,5 @@
-// 468 T197: the trailer is the session's model, from `L7R_SESSION_MODEL`, else the session transcript's last assistant turn, else
-// the plain `Claude` - never a constant model.
+// The trailer is the session's model, from `L7R_SESSION_MODEL`, else the session transcript's last assistant turn, else the plain
+// `Claude`, never a constant model.
 
 use std::collections::BTreeMap;
 use std::path::Path;

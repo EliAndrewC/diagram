@@ -30,9 +30,7 @@ fn every_event_outside_a_suite_is_timed() {
     l7r_base::env::unset("L7R_MESSAGE_CORPUS");
 }
 
-// RED FIRST (477 T284): a guard of any other event keeps its row only at or past `SLOW_SECS` - the commit's 9-14 s were two
-// `PreToolUse` guards no row named (feature-approval-hooks 4.2-6.9 s, ledger-hooks 0.4-49.9 s, 2026-12-09) - while a Stop keeps every
-// guard's row, as 477 T258 kept them.
+// A guard of any other event keeps its row only at or past `SLOW_SECS`, while a Stop keeps every guard's row.
 #[test]
 fn another_events_guard_keeps_its_row_only_past_the_slow_bar() {
     let timings = [("fast-hooks", SLOW_SECS - 0.001), ("slow-hooks", SLOW_SECS)];
@@ -46,8 +44,8 @@ fn another_events_guard_keeps_its_row_only_past_the_slow_bar() {
     );
 }
 
-// A prompt keeps its total row on every call, its fast guards counted in it though their own rows are not kept, and a part's row
-// counted once, in its guard's (501 T08: 189 slow guard rows said no prompt count and no whole call's p90).
+// A prompt keeps its total row on every call. Its fast guards are counted in it though their own rows are not kept, and a part is
+// counted once, within its guard.
 #[test]
 fn a_prompt_keeps_its_total_beside_its_slow_guards_alone() {
     let fast = [
@@ -73,7 +71,8 @@ fn no_guard_timed_writes_nothing() {
     assert!(!d.join(FILE).exists());
 }
 
-// Past its size the file rolls to `stop-timing.1.tsv` (the one before dropped); a directory that cannot be written is said nothing.
+// Past its size the file rolls to `stop-timing.1.tsv`, over the one before. A directory that cannot be written is passed over in
+// silence.
 #[test]
 fn the_file_rolls_past_its_size_and_an_unwritable_one_is_dropped() {
     let d = l7r_base::tempdir::TempDir::new("timing-roll");
@@ -109,9 +108,8 @@ fn quiet(_: &crate::protocol::Event, _: &Session) -> Vec<crate::protocol::Answer
     Vec::new()
 }
 
-// RED FIRST (477 T627): a guard's parts timed with `part` leave rows `<guard>/<part>` after the guard's own row, in the order they
-// ended, so a slow Stop guard (pool-idle-hooks, 34.2 s p90 on 2026-12-16) names the read that spent its time; a part timed outside
-// a run is taken by no guard.
+// The parts of a guard timed with `part` leave rows `<guard>/<part>` after the guard's own row, in the order they ended. A part
+// timed outside a run is taken by no guard.
 #[test]
 fn a_guards_parts_leave_rows_after_its_own() {
     let d = l7r_base::tempdir::TempDir::new("timing-parts");
@@ -149,8 +147,7 @@ fn a_guards_parts_leave_rows_after_its_own() {
     assert!(super::parts().is_empty());
 }
 
-// RED FIRST (477 T648): a Stop's rows end with one row of its whole time, its guards' seconds summed and each part counted within its
-// guard's alone - the turn end read against the one-second budget (the GM, 2026-12-16) without adding its rows by hand.
+// A Stop's rows end with one of its whole time, its guards' seconds summed and each part counted within its guard's alone.
 #[test]
 fn a_stops_rows_end_with_its_total_its_parts_counted_once() {
     let timings = [("a-hooks", 0.25), ("a-hooks/read", 0.2), ("b-hooks", 0.5)];

@@ -1,14 +1,12 @@
-// A RUN ENDS AT ITS PROGRAM'S EXIT (feature 451 T364, found by T340): `run_in` read its program's output with `Command::output`, which
-// returns only when every holder of the pipes has closed them, so a process a test left behind with its stdout held the gate's test
-// phase for that process's life (measured 2026-11-26 in the pool tree diagram-backlog-t270, three runs at load 9.7 to 11.4: the
-// binary exited at 2.00 to 2.04 s, the pipe ended at 5.16 to 5.18 s). Here each pipe is read on a thread of its own while the run
-// waits on the program; once it has exited, the readers get `DRAIN` to reach the pipe's end. A pipe still open after that is cut
-// only where another process holds it (`holders`, read from `/proc`, found twice `AGAIN` apart, never a spawn of this process between
-// its fork and its exec, 451 T535): what was read is taken, and the holders are named on stderr
-// under `HELD`, one line that `answer` shows on a green crate too, so the leak is seen rather than waited for. Where none holds it
-// the only writer has exited and the reader is merely late (a loaded machine), so the run waits for the pipe's end: a cut there
-// would lose the output's tail - a test build's last `executable` lines among it. A test run's leak fails its crate, and the
-// processes are ended, by the leak pin (`left.rs`, 451 T363), which finds a holder of no pipe too.
+// A run ends when its program exits. `Command::output` returns only when every holder of the pipes has closed them, so a process that a
+// test left behind with the program's stdout would hold the run for as long as it lived. Here each pipe is read on a thread of its own
+// while the run waits for the program; once it has exited, the readers get `DRAIN` to reach the pipe's end.
+//
+// A pipe still open after that is cut only where another process holds it (`holders`, read from `/proc`, and found twice, `AGAIN`
+// apart): what was read is taken, and the holders are named on stderr under `HELD`, so that the leak is seen and not waited for. Where
+// no process holds it, the only writer has exited and the reader is merely late on a loaded machine, so the run waits for the pipe's
+// end: a cut there would lose the output's last lines, a test build's last `executable` lines among them. A test run's leak fails its
+// crate, and the processes are ended, by the leak pin (`left.rs`), which also finds one that holds no pipe.
 
 use std::fmt::Write as _;
 use std::io::Read;
@@ -17,15 +15,15 @@ use std::os::unix::fs::MetadataExt;
 use std::sync::{mpsc, Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
-// How long, after the program's exit, the readers have to reach the pipes' end before the run asks who still holds them: what is
-// left then is at most a pipe's buffer each, so this is slack for a loaded machine's scheduling, and with `AGAIN` it is what a leak now
-// costs, a tenth of the 3.1 s T340's cost. A GUESS knob: a late reader no other process holds is waited for, never cut, so it loses no output.
+// How long, after the program's exit, the readers have to reach the pipes' end before the run asks who still holds them. What is left
+// then is at most a pipe's buffer each, so this is slack for a loaded machine's scheduling, and every leak costs a run this and `AGAIN`.
+// A GUESS knob: a late reader whose pipe no other process holds is waited for, never cut, so the value loses no output.
 // PROCESS: `COMPILER_RUNS_SUPERVISED.pipes_drained`
 const DRAIN: Duration = Duration::from_millis(250);
 
-// How long after a pipe's holders are first found they are looked for again, a holder being one found both times (451 T535): a
-// child between its fork and its exec is skipped by `holders`, but the kernel names its new program a moment before it drops the
-// descriptors it copied, and that moment is far shorter than this. A GUESS knob, paid only where a pipe is still held at `DRAIN`.
+// How long after a pipe's holders are first found they are looked for again; a holder is one found both times. `holders` skips a child
+// between its fork and its exec, but the kernel names the child's new program a moment before it drops the descriptors it copied, and
+// that moment is far shorter than this. A GUESS knob, paid only where a pipe is still held at `DRAIN`.
 // PROCESS: `COMPILER_RUNS_SUPERVISED.pipes_drained`
 const AGAIN: Duration = Duration::from_millis(50);
 
@@ -71,7 +69,7 @@ impl Reader {
         )
     }
 
-    // The pipe's text as it is read, shared: a watch reads what a run has said by its bound (497 T10, `alive.rs`'s `Seen`).
+    // The pipe's text as it is read, shared: a watch reads what a run has said by its bound (`alive.rs`'s `Seen`).
     pub(super) fn seen(&self) -> Arc<Mutex<Vec<u8>>> {
         Arc::clone(&self.got)
     }
@@ -96,8 +94,8 @@ pub(super) fn ended(program: &str, out: &Reader, err: &Reader) -> (String, Strin
     } else {
         holders(&[out.inode, err.inode])
     };
-    // a holder is one found twice: a spawn's child caught in the instant its exec has named the new program but not yet dropped its
-    // close-on-exec descriptors is gone by the second look (451 T535)
+    // a holder is one found twice: a spawn's child, caught as its exec has named the new program but not yet dropped its close-on-exec
+    // descriptors, no longer holds them at the second look
     let held: Vec<String> = if first.is_empty() {
         first
     } else {
@@ -138,10 +136,10 @@ pub(super) fn late_pipe(late: Duration, text: &'static str) -> Reader {
 }
 
 // Each process but this one with a descriptor on one of the pipes, as `pid N (its command line)`, read from `/proc`. A child of this
-// process still running this process's program is no holder (451 T535): it is another thread's spawn between its fork and its exec,
-// which copied every descriptor here, the pipes' close-on-exec ends among them, and drops them at its exec; counted, a parallel run's
-// spawn cut a late reader's tail and named itself `HELD` (red 3 of 3 with the window forced, measured 2026-11-27). The run's own
-// child is reaped before `ended` asks, and this program runs no copy of itself, so no real holder is skipped.
+// process that still runs this process's program is no holder. It is another thread's spawn between its fork and its exec: it copied
+// every descriptor here, the pipes' close-on-exec ends among them, and drops them at its exec. Counted as a holder, it would cut a late
+// reader's last lines and be named under `HELD`. The run's own child is reaped before `ended` asks, and this program runs no copy of
+// itself, so no real holder is skipped.
 fn holders(inodes: &[u64]) -> Vec<String> {
     let wanted: Vec<String> = inodes.iter().map(|i| format!("pipe:[{i}]")).collect();
     let me = std::process::id().to_string();

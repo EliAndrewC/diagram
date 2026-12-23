@@ -1,13 +1,9 @@
-// The site written whole, and built on the main checkout only when something it is built from changed (`record/site.py`'s `write` and
-// `pipeline/record_build.py`, feature 301; ported by feature 449 T148, `ask:449-phase4-slices`).
+// The site written whole, and built on the main checkout only when something it is built from changed.
 //
-// The GM, 2026-10-01: *"I do want these files to end up on main ... when something lands on the main, then we regenerate ... if they
-// would change, but we do not regenerate them otherwise."* So render-sync asks for the build after the map renders, on their model: a
-// STAMP of every input, written beside the site, and a build only when the stamp differs (spec FR-010). The inputs are what the build
-// reads: every file under `research/` that is not itself built and is not prose about the record, the glossary's JSON, and the build's
-// own code. The code was the engine modules the Python build imported; it is now the program that builds, hashed whole (the
-// binary-plus-inputs key `ask:449-phase4-slices` Q8 rules for the generation cache), so a stamp the Python wrote is never taken for one
-// of this build's and the first run after the port rebuilds once.
+// The main checkout keeps a built site up to date, and a landing that changes nothing in it should not pay for a build. So the site
+// carries a STAMP of every input, and `make render-sync`, which runs after a landing, builds it only when the stamp differs. The inputs
+// are what the build reads - every file under `research/` that is not itself built and is not prose about the record, and the glossary's
+// JSON - and the program that builds, hashed whole, so that a change of the build's own code rebuilds the site too.
 
 use std::path::{Path, PathBuf};
 
@@ -20,13 +16,13 @@ use crate::{Error, Result};
 pub const STAMP: &str = ".stamp";
 const GLOSSARY: &str = "l7r/diagram/interactive/assets/glossary.json";
 
-// A file operation's result, its failure the Python's `OSError` naming the path (words no caller binds, `ask:449-usage-text`).
+// A file operation's result, its failure an `OSError` naming the path.
 fn io(done: std::io::Result<()>, path: &Path) -> Result<()> {
     done.map_err(|e| Error::new("OSError", format!("{e}: '{}'", path.display())))
 }
 
-// A fresh, empty directory beside the site, named `<prefix><unique>`, as `tempfile.mkdtemp` makes one: the process, the time and a
-// count within the process make the name its own.
+// A fresh, empty directory beside the site, named `<prefix><unique>`: the process, the time and a count within the process make the name
+// its own.
 fn fresh_dir(parent: &Path, prefix: &str) -> Result<PathBuf> {
     static MADE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let stamp = std::time::SystemTime::now()
@@ -45,7 +41,7 @@ fn fresh_dir(parent: &Path, prefix: &str) -> Result<PathBuf> {
 // A directory or file it cannot make, or a swap that fails.
 pub fn write(files: &SiteFiles, out_dir: &Path) -> Result<()> {
     use std::os::unix::fs::PermissionsExt as _;
-    // `os.path.abspath`: a relative path read from the working directory (`join` keeps an absolute one as it is)
+    // a relative path is read from the working directory; `join` keeps an absolute one as it is
     let out_dir = std::env::current_dir().unwrap_or_default().join(out_dir);
     let parent = out_dir.parent().unwrap_or(Path::new("/")).to_path_buf();
     io(std::fs::create_dir_all(&parent), &parent)?;
@@ -75,8 +71,8 @@ pub fn write(files: &SiteFiles, out_dir: &Path) -> Result<()> {
     Ok(())
 }
 
-// Is this file under `research/` something the build reads? Not the site, not a page, citations page or glossary script an older
-// assembly wrote (perhaps still on disk in an old checkout), not prose; since feature 303 a root `.html` is never an input.
+// Is this file under `research/` something the build reads? Not the site, and not prose. Nor a `citations` page, a glossary script or an
+// `.html` at the root: the record keeps no source file in those places, and one found there is an old build's output.
 #[must_use]
 pub fn is_input(rel: &str) -> bool {
     let top = rel.split('/').next().unwrap_or("");
@@ -98,7 +94,7 @@ fn walk(root: &Path, dir: &Path, out: &mut Vec<String>) {
     for entry in read.flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
         let path = entry.path();
-        // `os.walk` sorts a link to a directory with the directories and does not descend it, and a link to a file with the files
+        // a link to a directory is not followed, and a link to a file is read as a file
         let is_link = entry.file_type().is_ok_and(|t| t.is_symlink());
         if path.is_dir() {
             if !is_link && name != SITE && name != "citations" && !name.starts_with(".site-") {

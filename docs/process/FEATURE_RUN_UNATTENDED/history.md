@@ -7,6 +7,12 @@
 - **Taken**: the extra review rounds he then approved in advance are now the round arbiter's, `ROUND_ARBITER_RULES_AT_TRIPWIRE` (379).
 - **Reopens**: a feature run to its landing that the GM then has undone because a question was not asked.
 
+## Which way to go on, asked or taken (2026-08-23)
+
+- **Weighed**: a session that could go on stopping to offer the GM a choice, against taking the way that fixes the thing and makes it work.
+- **Taken**: `run_to_landing`: where one of the choices is to fix it, that is the one. The GM ruled it: `specs/503-top-level-tidy/rulings-2026-08-23.md`.
+- **Reopens**: a fix so taken that the GM would have had left alone.
+
 ## A set-down whenever the session judged it, or held under the cap (2026-10-23, 405)
 
 - **Weighed**: a set-down taken at the session's own word, against one refused while there is usage left.
@@ -19,6 +25,6 @@
 
 - **Weighed**: the rule left in `docs/process/feature-work/part-1.md`, against a decision that the refusal cites.
 - **Taken**: a decision (503 request.md, 2026-12-22).
-- **Reopens**: 503 T43, which brings the ruling of 2026-08-23 on the same choice.
+- **Reopens**: the GM present at each stage, and asking to be asked.
 - **Measurements**: how often a feature was set down
   - `2026-12-22T22-18-38Z`: 75 set-downs recorded, the last on 2026-12-20, for the soft cap

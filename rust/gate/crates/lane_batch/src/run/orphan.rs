@@ -1,29 +1,30 @@
-// AN ATTEMPT ITS RUNNER LEFT, ADOPTED (477 T646, the first half of 477 T625, which the round arbiter's fix left): a runner killed
-// while its attempt's gate ran - memguard killed lane-551's (pid 2567202) at 2026-12-16 14:24Z - writes neither the attempt's
-// `run` line nor its fix-up's ended `fixup` line, while the gate, a child outside the killed process, runs on to its end (lane-551's
-// red at 14:53Z). The restarted runner's Recovery passed the batch by as `awaiting its fix-up` and nothing ever ended the attempt:
-// the fix-up's builder, its brief held for the gate's end (`dispatch::builder`, BEFORE THE GATE ENDS), was briefed only at the
-// 45-minute ceiling (`fixup/unbriefed.rs`), the gate's later reds never joined its repair, and the batch stood until `make lane-end`
-// at 15:18Z.
+// The end of an attempt whose runner was killed while its gate ran. The gate is a child that the kill leaves running to its end,
+// but neither the attempt's `run` line nor its fix-up's ended `fixup` line is written, and nothing else would end the attempt. The
+// fix-up's builder, where its brief is held for the gate's end, would get none until the lane reports the fix-up overdue
+// (`FIXUP_UNBUILT_S` in `fixup/stuck.rs`), the gate's later reds would never join the repair, and the batch would stand open.
 //
-// So the resume and each poll of an open batch ([`adopt`]) first look for such an attempt ([`orphan`]): the batch's last `fixup`
-// line marked early, naming an attempt file of the batch's own (`<batch>-<n>.log`, or a gate beside the review or a fix-up's check,
-// `<batch>.beside-<n>...log`), with no `run` or `beside` line of that file and no ended `fixup` line of its repair after it, started by a runner that is not
-// this one (the pid of the last lane `start` line before it, as `land`'s `hand_in/fixup/later.rs` reads it). While a gate still
-// holds the lane's tree and the attempt's file shows no end, it waits for the next poll. Then it does what the attempt's end does:
-// the reds read from the attempt's file and the event log of the repair's feature over the gate's span (`attribute::reds`, as the
-// stream reads them), the `run` line written - `code` 2 where the file shows the gate red, -1 where it shows no end (a gate killed
-// with its runner), `adopted` the dead runner's pid - and the fix-up's end asked as the attempt's own end asks it (`fixup::owed`):
-// its ended line, its lint head start, its builder briefed. The batch then reads `awaiting its fix-up` and the poll after takes
-// the commit as before. Label: the algorithmically easier route - the result read from the attempt's log, not the gate run again.
+// So a resume, and each poll of an open batch, first look for such an attempt and end it ([`adopt`]). It is found ([`orphan`]) by
+// the batch's last `fixup` line, where that line:
 //
-// A GATE BESIDE THE REVIEW (`snapshot::review::beside_gate`) ends at its `beside` line alone - its early fix-up's builder started at
-// the owed line, or its whole head start taken once that line and the reply are in (`fixup::head::held`), else briefed then
-// (`fixup/unbriefed.rs`) - so its adoption is that line: `done` 2 red, 0 green, -1 no end, its `t0` the early line's, its `head` the
-// lane's tree's (the gate moves no commit), `adopted` the dead runner's pid. Without it `head::held` held the fix-up for good.
+// - is marked early and names an attempt file of the batch's own: `<batch>-<n>.log`, or a gate beside the review or a fix-up's
+//   check, `<batch>.beside-<n>...log`;
+// - has no `run` or `beside` line of that file, and no ended `fixup` line of its repair after it;
+// - was started by a runner that is not this one, by the pid of the last lane `start` line before it, read as
+//   `rust/gate/crates/land_hand_in/src/hand_in/fixup/later.rs` reads it.
 //
-// An attempt with no early `fixup` line is no orphan here: its batch reads `gating`, which the resume runs again as a new attempt
-// (`super::resume`), as before.
+// While a gate still holds the lane's tree and the attempt's file shows no end, it is left for the next poll. Then what the
+// attempt's own end does is done here. The reds are read from the attempt's file and from the event log of the repair's feature
+// over the gate's span (`attribute::reds`). The `run` line is written, its `code` 2 where the file shows the gate red, 0 where it
+// shows it green and -1 where it shows no end (a gate killed with its runner), and its `adopted` the dead runner's pid. The
+// fix-up's end is asked for as ever (`fixup::owed`): its ended line, its lint head start, its builder's brief. The result is read
+// from the attempt's log and the gate is not run again, the algorithmically easier route.
+//
+// A gate beside the review ends at its `beside` line alone, so adopting one is writing that line: `done` 2 red, 0 green, -1 no
+// end, its `t0` the early line's, its `head` the lane's tree's (the gate moves no commit), and `adopted`. The poll then briefs the
+// fix-up's builder, or takes its lint head start whole (`fixup/unbriefed.rs`, `fixup::head::held`). Without the line the head
+// start would be held for good, and no poll would brief the builder.
+//
+// An attempt with no early `fixup` line is no orphan: its batch reads `gating`, which the resume runs again as a new attempt.
 
 use std::path::Path;
 
@@ -38,8 +39,9 @@ use crate::lines::BESIDE;
 use crate::log::{self, Batch};
 use crate::place::Place;
 
-// Whether the attempt output `text` shows its gate's end (477 T625's reading, `land`'s `hand_in/fixup/later.rs`): `make done`'s
-// verdict, green or red, or the top-level make's own failure - and whether that end is red. Bold codes stripped.
+// Whether the attempt output `text` shows its gate's end - `make done`'s verdict, green or red, or the top-level make's own
+// failure - and whether that end is red. The bold codes are stripped first.
+// `rust/gate/crates/land_hand_in/src/hand_in/fixup/later.rs` reads a gate's end the same way.
 fn ended(text: &str) -> (bool, bool) {
     let plain = |l: &str| l.replace("\x1b[1m", "").replace("\x1b[0m", "");
     let red = text
@@ -50,8 +52,9 @@ fn ended(text: &str) -> (bool, bool) {
     (red || green, red)
 }
 
-// The early `fixup` line of batch `b` whose attempt a runner other than `me` started and left (the module's doc), among the whole
-// lane log `all`, with that runner's pid (0 where no `start` line names one) and whether its gate was beside the review.
+// The early `fixup` line of batch `b` whose attempt a runner other than `me` started and left (the file's opening comment), found
+// among the whole lane log `all`; with it that runner's pid, 0 where no `start` line names one, and whether its gate was beside
+// the review.
 #[must_use]
 pub fn orphan(all: &[Value], b: &Batch, me: u32) -> Option<(Value, u64, bool)> {
     let i = all
@@ -67,9 +70,9 @@ pub fn orphan(all: &[Value], b: &Batch, me: u32) -> Option<(Value, u64, bool)> {
     if line[fixup::EARLY] != true || (name != format!("{}-{n}.log", b.id) && !beside) {
         return None;
     }
-    // its gate's end anywhere in the log (a fix-up re-owed by a late red reply, `fixup/late.rs`, writes its early line again after
-    // that gate's `beside` line); its repair's ended line needs no test of its own, being the batch's last `fixup` line, never early
-    // (`fixup.rs` drops `early` as it writes `ended`), so the test above has already said none
+    // its gate's end is looked for in the whole log, since a fix-up owed again by a late red reply (`fixup/late.rs`) writes its
+    // early line anew after that gate's `beside` line. Its repair's ended line needs no test here: it would be the batch's last
+    // `fixup` line and is never early, so the test above has already ruled it out
     let gate_end = |l: &Value| {
         l["batch"] == b.id.as_str()
             && (l["event"] == "run" || l["event"] == BESIDE)
@@ -87,12 +90,12 @@ pub fn orphan(all: &[Value], b: &Batch, me: u32) -> Option<(Value, u64, bool)> {
     (by != u64::from(me)).then(|| (line.clone(), by, beside))
 }
 
-// THE ADOPTION (the module's doc) of open batch `b`'s attempt left by a runner other than `me`: true where it adopted one - the
-// caller then runs nothing more of the batch this step, whose lines it has just written.
+// Ends the attempt that a runner other than `me` left in the open batch `b`. True where it ended one, and the caller then runs
+// nothing more of the batch in this step, since it holds the batch as it was before these lines.
 //
 // # Errors
 //
-// The lane's tree's git directory that cannot be named, or a line or the fix-up's end that could not be written.
+// A git directory of the lane's tree that cannot be named, or a line or the fix-up's end that could not be written.
 pub fn adopt(l: &Lane, b: &Batch, me: u32) -> Result<bool, String> {
     let Some((line, by, beside)) = orphan(&log::read(l.common), b, me) else {
         return Ok(false);
@@ -105,16 +108,16 @@ pub fn adopt(l: &Lane, b: &Batch, me: u32) -> Result<bool, String> {
     take(l, b, (&tree, held), (&line, by, beside))
 }
 
-// What the attempt whose output is `text` came to: 2 red, 0 green, -1 where it shows no end - and none while it shows none and a
-// gate still holds the lane's tree (`held`).
+// What the attempt whose output is `text` came to: 2 red, 0 green, -1 where it shows no end. None while it shows no end and a gate
+// still holds the lane's tree (`held`).
 fn code(text: &str, held: bool) -> Option<i32> {
     let (end, red) = ended(text);
     let code = if red { 2 } else { i32::from(end) - 1 };
     (end || !held).then_some(code)
 }
 
-// [`adopt`]'s work on the attempt of the early line `line` in the lane's `tree`, whose lock a gate holds where `held`: runner `by`'s,
-// its gate beside the review where `beside`.
+// [`adopt`]'s work, on the attempt of the early line `line` that runner `by` left. `held` says whether a gate holds the lock of
+// the lane's `tree`, and `beside` whether the attempt's gate was beside the review.
 fn take(
     l: &Lane,
     b: &Batch,

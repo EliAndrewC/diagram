@@ -1,5 +1,5 @@
-// The dead builds on a fixture (494 T97): a main checkout with two pool trees, each with its Cargo.lock and a `debug/` profile holding
-// a removed crate, its dependent, the dependent's dependent, their live rebuilds and the incremental directories of each.
+// The dead builds on a fixture: a main checkout with two pool trees, each with its Cargo.lock and a `debug/` profile holding a removed
+// crate, its dependent, the dependent's dependent, their live rebuilds and the incremental directories of each.
 
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
@@ -287,8 +287,8 @@ fn manifests(c: &Config, name: &str, deps: &str) -> PathBuf {
     a
 }
 
-// Would catch a crate's builds from before it gained a dependency kept for good (501 T89: 95.7 GB of them), and one that may still be
-// used taken: a build script's, one whose fingerprint is not written yet, one short of an optional or an unvouched outside crate.
+// Would catch a crate's builds from before it gained a dependency kept for good, and one that may still be used taken: a build
+// script's, one whose fingerprint is not written yet, one short of an optional or an unvouched outside crate.
 // Asserts DISK_SWEPT_BY_AGE.dead_builds.
 #[test]
 fn a_build_without_a_dependency_its_crate_gained_goes_with_those_built_on_it() {

@@ -1,5 +1,5 @@
-// The task map's reader (489 T04, plan D5): a line read or refused, a reference followed through one move or two, a loop stopped,
-// the map read once a process and an absent one moving nothing.
+// The task map's reader: a line read or refused, a reference followed through one move or two, a loop stopped, the map read once a
+// process and an absent one moving nothing.
 
 use super::*;
 use l7r_base::tempdir::TempDir;
@@ -30,7 +30,7 @@ fn a_line_is_read_and_a_malformed_one_is_named_by_its_number() {
     assert!(bad.starts_with("specs/task-map.tsv line 1: not `<feature> T<n><tab><feature> T<n><tab><date>`: 477 T1\t489 T2"), "{bad}");
 }
 
-// The spec's edge case: a task moved twice resolves through both moves; an unmoved one to itself.
+// A task moved twice resolves through both moves; an unmoved one to itself.
 #[test]
 fn a_reference_is_followed_through_every_move_that_names_it() {
     let moves = parse(MAP_TEXT).unwrap();
@@ -74,8 +74,8 @@ fn the_map_is_read_once_a_process_and_an_absent_one_moves_nothing() {
     assert_eq!(resolve(&worse, "477", "T241"), r("477", "T241"));
 }
 
-// 489 T06 (plan D10 (b)): make's feature and task arguments read where each task stands now - a slug's number, a moved task's new
-// feature leading, another feature's task qualified, the separator kept; nothing moved, or a word no task id, reads as written.
+// Make's feature and task arguments read where each task stands now - a slug's number, a moved task's new feature leading, another
+// feature's task qualified, the separator kept; nothing moved, or a word no task id, reads as written.
 #[test]
 fn make_s_arguments_and_a_ref_s_name_resolve_through_the_map() {
     let dir = TempDir::new("moved-args");
@@ -102,7 +102,7 @@ fn make_s_arguments_and_a_ref_s_name_resolve_through_the_map() {
     assert_eq!(resolve_name(&dir, "T241"), "T241");
 }
 
-// 489 T27: a state reader's pair, by number, name or path, and a trigger's feature read through the map; as written where none moved.
+// A state reader's pair, by number, name or path, and a trigger's feature read through the map; as written where none moved.
 #[test]
 fn a_state_reader_s_pair_and_a_trigger_s_feature_resolve_through_the_map() {
     let root = TempDir::new("moved-state");
@@ -122,7 +122,7 @@ fn a_state_reader_s_pair_and_a_trigger_s_feature_resolve_through_the_map() {
     assert_eq!(feature_in(&root, "477", "ask:lane-254"), "477");
 }
 
-// 498 T02: a general feature's open task becomes a standalone one at 498's move, so a line may move a task to its id alone.
+// A feature's open task can become a standalone one, so a line may move a task to its id alone.
 #[test]
 fn a_task_moved_to_a_standalone_one_is_read_as_its_id() {
     let dir = TempDir::new("moved-standalone");

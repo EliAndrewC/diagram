@@ -1,13 +1,12 @@
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`
-// Rule `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`, `logs` of `coordinator-hooks` (461 T255; the GM 2026-11-30: "I'm continuing to see lots and lots of activity and
-// diffs in this session, even though I thought this was just supposed to be orchestration and talking to me"): a Bash SCRIPT over
-// the event logs (`.git/l7r-events`), the pool's log (`.git/builder-pool.log`) or the lane's logs (`.git/l7r-lane`) is a
-// measurement's or a read agent's, not the coordinator's - that morning the session computed the task-time and lint figures by
-// hand. A ONE-LINE READ stays free: ONE pipeline reading the logs, of at most `ONE_LINE_COMMANDS` commands, no interpreter in
-// the command and no loop over them - WHEREVER IT SITS in the command (461 T260: the coordinator's hourly heartbeat, a `tail -n 3`
-// of the lane's log among `git log`s and a `git rev-list`, was refused as a script by the whole command's count and lines).
+// Rule `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`, `logs` of `coordinator-hooks`: a Bash script over the event logs
+// (`.git/l7r-events`), the pool's log (`.git/builder-pool.log`) or the lane's logs (`.git/l7r-lane`) computes a figure, which is
+// a measurement's or a read agent's work and not the coordinator's. A one-line read stays free: one pipeline reading the logs, of
+// at most `ONE_LINE_COMMANDS` commands, with no interpreter in the command and no loop over them. The other commands beside that
+// pipeline do not count, so that a `tail -n 3` of the lane's log among `git log`s, the coordinator's regular look at the lane, is
+// no script.
 //
-// INVOCATIONS, NOT MENTIONS: a log is read when a command's own word names it - its quoted strings and heredoc bodies stood in for
+// A log is read, and not only mentioned, when a command's own word names it - its quoted strings and heredoc bodies stood in for
 // by `tree::commands`, so a `make task-add TITLE="..."`, a commit message or a request.md note naming a log reads nothing - or
 // when the command runs an interpreter and names a log anywhere, its program's text among it (`python3 -c "open('...')"`, a
 // heredoc program).
@@ -21,7 +20,7 @@ const LOGS: [&str; 3] = ["l7r-events", "builder-pool.log", "l7r-lane"];
 
 // The most commands the one pipeline reading a log runs (`tail -n 50 <log> | grep x`). A GUESS knob: a third command (`| sort |
 // uniq -c`, `| cut -f2`) is a tally, the hand computation the rule sends to a measurement - but a cut of the shown lines' width
-// (`| cut -c1-200`, `| head -c 600`) shows the same read, so it is not counted (461 T260).
+// (`| cut -c1-200`, `| head -c 600`) shows the same read, so it is not counted.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.log_scripts`
 const ONE_LINE_COMMANDS: usize = 2;
 

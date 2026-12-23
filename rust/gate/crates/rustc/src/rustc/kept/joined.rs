@@ -1,31 +1,25 @@
-// THE DEPENDENTS' TEST BUILDS JOINED (497 T67): a `test --dependents` run (`dependents.rs`'s `tested`) is one run over every crate it
-// reaches, and the test binaries that run still owes are built by one cargo call a family before any crate is asked for its own. Each
-// crate's ask after it finds its binary built (`alone.rs`: nothing to compile, no slot and no token), and its tests run and its pass
-// is kept as before, crate by crate.
+// THE DEPENDENTS' TEST BUILDS JOINED: a `test --dependents` run (`dependents.rs`'s `tested`) is one run over every crate it reaches, and
+// the test binaries that run still owes are built by one cargo call a family before any crate is asked for its own. Each crate's ask
+// after it finds its binary built (`alone.rs`: nothing to compile, no slot and no token), and its tests run and its pass is kept crate
+// by crate.
 //
-// WHY: the step ran each crate by a run of its own. r659's took 1,325 s over 26 crates on 2026-12-20: 324 s ahead of the crates'
-// builds, each run reading the tree's files and code views again, 111 s waiting for a compiler token once a crate, 179 s of tests one
-// crate after another, the rest compile. Joined alone the compile is about as long (371.6 s crate by crate against 347.1 over four
-// pairs, `docs/records/measurements/2026-12-20/497-t67-joined-dependents/results.md`); what goes is the reading and the waits.
+// WHY: a run of its own for each crate would read the tree's files and code views again each time, and a build of its own would wait
+// for a compiler token each time. One run, and one build a family, save those; the compile itself is about as long joined as not.
 //
-// THEIR COMPILES TOO (497 T76): `check --dependents`, the step before, joins its `cargo check` the same way. Over the day to
-// 2026-12-20 09:50Z its 228 steps took 66,456 s, 40,843 of them waiting for a token, crate by crate; under one hold four pairs took
-// 112.5 s joined, each crate's own check after it counted, against 134.9
-// (`docs/records/measurements/2026-12-20/497-t76-dependents-check/results.md`). Each crate is still asked its own `cargo check`
-// after, which compiles nothing, so a crate that passes only beside its family is red by its own name.
+// THEIR COMPILES TOO: `check --dependents`, the step before, joins its `cargo check` the same way and for the same reason
+// (`docs/records/measurements/2026-12-20/497-t76-dependents-check/results.md`). Each crate is still asked its own `cargo check` after,
+// which compiles nothing, so a crate that passes only beside its family is red by its own name.
 //
-// A PROMOTION'S TEST BUILDS TOO (502 T51): a `test` run on the critical path (`slot/critical.rs`: the correctness tier's, a repair or
-// a fix-up promotion waits for) took and gave back its compile place once a crate. In the day to 2026-12-22 21:55Z the tier's 89 runs
-// waited 4,143 s for places, 3,346 of them at a build past its family's first
-// (`docs/records/measurements/2026-12-22/502-t51-tier-joined/results.md`). A builder's plain `rust-test` over several crates is left
-// as it was: its crates told alone take the short lane, which a joined build would lose; a critical run has no lane to lose.
+// A CRITICAL RUN'S TEST BUILDS TOO: a `test` run on the critical path (`slot/critical.rs`: the correctness tier's, a repair or a fix-up
+// promotion waits for) would otherwise take and give back its compile place once a crate. A builder's plain `rust-test` over several
+// crates is not joined: its crates told alone take the short lane, which a joined build would lose; a critical run has no lane to lose.
 //
 // A FAMILY, NOT EVERY CRATE: the guard's dev-dependencies turn on features of the shared crates (`test-env`) that one call would give
 // the gate's crates too, and cargo would compile them again for each crate's own ask (`cover.rs`'s `JOINED` says the same).
 //
 // A RED JOINED BUILD says nothing of its own: it keeps no key, so each crate's ask builds it alone and the crate that fails to compile
 // names itself, as the coverage's does. The lane reads it so too: its red `build` line, naming several crates, is no red unit
-// (`lane_base`'s `attribute.rs`, 502 T51).
+// (`lane_base`'s `attribute.rs`).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

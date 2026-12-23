@@ -1,12 +1,11 @@
-// CASE 5, THE EJECT OF A PROMOTED TASK (486 T02; spec US3 scenario 5, US1 scenario 4, SC-004): ejecting T01, already on `develop`,
-// reverts in one commit its work, its tick and its archive move - its box open again and no archive part naming it - and the rest of
-// the record stands: T02's line, and T01's plan review record. The ejection is the land crate's (`eject_revert::eject`), on each
-// branch the lane reverts on (`develop`'s line, as a snapshot's candidate holds it, and `staging`'s tip), in the lane's tree.
-// SC-004's "its ledger rows stand" (486 T09, plan D7): the hand-in carries T01's plan review row in its commit, and the revert keeps
-// it as it keeps the rest of the record. CASE 5b (477 T587): a revert reaching past its files reverts nothing, a fix on top filed.
-// CASE 5c (477 T644): an eject on `staging` of a change `develop` holds reverts nothing there, a fix on top filed - so no snapshot
-// of `staging` reverts what `develop` holds, and the correctness tier is never held red in `reverts-develop`.
-// CASE 5d (497 T87): a task's later commits ejected with its hand-in are its one repair's, laid back with it in their order.
+// THE EJECT OF A PROMOTED TASK: ejecting T01, already on `develop`, reverts in one commit its work, its tick and its archive move - its box
+// open again and no archive part naming it - and the rest of the record stands: T02's line, T01's plan review record, and its ledger row,
+// which the hand-in carried in its commit. The ejection is the land crate's (`eject_revert::eject`), in the lane's tree, on `develop`'s
+// line as a snapshot's candidate holds it.
+//
+// The other cases: a revert reaching past its change's files reverts nothing, a fix on top filed; an eject on `staging` of a change
+// `develop` holds reverts nothing there, a fix on top filed, so that no snapshot of `staging` reverts what `develop` holds; and a task's
+// later commits ejected with its hand-in are its one repair's, laid back with it in their order.
 
 use l7r_gate_core::ci::fixtures::git;
 use l7r_gate_land_carry::eject_revert::{eject, Ejected, Ejection};
@@ -21,11 +20,11 @@ fn ejecting_a_promoted_task_reverts_its_work_its_tick_and_its_archive_move_in_on
     let change = w.tip(STAGING);
     assert!(w.promote());
     assert!(w.ticked_at(DEVELOP, "T01"));
-    // the hand-in carried T01's plan review row (486 T09)
+    // the hand-in carried T01's plan review row
     let carried = w.ledger_at(&change);
     assert!(carried.contains("task T01"), "{carried}");
     let lane = w.lane();
-    // on develop alone: staging is never reverted of what develop holds (477 T644, CASE 5c)
+    // on develop alone: staging is never reverted of what develop holds
     {
         let branch = DEVELOP;
         let was = w.tip(branch);
@@ -64,15 +63,15 @@ fn ejecting_a_promoted_task_reverts_its_work_its_tick_and_its_archive_move_in_on
             &["show", &format!("{tip}:{SPEC}/plan-review.json")],
         );
         assert!(record.contains("CLEAR"), "{branch}: {record}");
-        // ...and its ledger rows stand (SC-004)
+        // ...and its ledger rows stand
         let rows = w.ledger_at(&tip);
         assert!(rows.contains("task T01"), "{branch}: {rows}");
     }
 }
 
-// CASE 5b (477 T587): an eject whose stacked revert would reach past its change's own files - a later commit on `staging` changing
-// T01's file and one of its own, as 477 T580's comment sweep changed 2,905 - reverts nothing: `staging` unmoved, ONE integrate
-// repair `why` `on-top` filed for the red fixed on top, its `eject` line ejecting nothing.
+// An eject whose revert would reach past its change's own files - a later commit on `staging` changing T01's file and one of its own, as a
+// sweep over many files does - reverts nothing: `staging` unmoved, ONE integrate repair `why` `on-top` filed for the red to be fixed on
+// top, its `eject` line ejecting nothing.
 #[test]
 fn an_eject_whose_revert_reaches_past_its_files_is_fixed_on_top_nothing_reverted() {
     let w = World::new("flow-eject-on-top");
@@ -108,9 +107,10 @@ fn an_eject_whose_revert_reaches_past_its_files_is_fixed_on_top_nothing_reverted
     assert_eq!(entries[0]["units"][0], "notes/flow.txt");
 }
 
-// CASE 5c (477 T644, T620's shape): the landing tier's red placed on T01, promoted onto `develop`, with a later commit on `staging`
-// after it - lane-554's eject c777b03d6a reverted 477 T620 on `staging` and held the correctness tier red from 16:19Z. Now nothing
-// is reverted: `staging` unmoved with T01's work on it, ONE integrate repair `why` `on-top` filed, its `eject` line ejecting nothing.
+// The landing tier's red placed on T01, promoted onto `develop`, with a later commit on `staging` after it. Were it reverted on `staging`,
+// the next snapshot would take out what `develop` holds, and the correctness tier would hold that snapshot red until a repair put it back.
+// So nothing is reverted: `staging` unmoved with T01's work on it, ONE integrate repair `why` `on-top` filed, its `eject` line ejecting
+// nothing.
 #[test]
 fn an_eject_of_a_change_develop_holds_reverts_nothing_on_staging_and_is_fixed_on_top() {
     let w = World::new("flow-eject-develop-holds");
@@ -152,9 +152,9 @@ fn an_eject_of_a_change_develop_holds_reverts_nothing_on_staging_and_is_fixed_on
     assert!(attempt.contains("develop holds the change"), "{attempt}");
 }
 
-// CASE 5d, check-3375's eject of 495 T77 (2026-12-20T11:11Z): its hand-in and its close-out's three format rounds reverted as one,
-// but its repair r663 held the hand-in alone, and r664 to r666 each a round. One repair now names all four, and its handout's
-// applies, each stacked in the order named, stand at the tree the eject took out.
+// A hand-in and its task's three later commits are reverted as one, so one repair names all four: with a repair apiece, each later commit's
+// repair would hold a part that does not apply without the ones before it. Its handout's applies, each stacked in the order named, stand at
+// the tree the eject took out.
 #[test]
 fn a_task_s_later_commits_ejected_with_its_hand_in_are_laid_back_by_its_one_repair() {
     use l7r_gate_core::ci::fixtures::put;

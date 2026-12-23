@@ -1,11 +1,10 @@
-// An author-assessor dispute and its round arbiter (feature 479 T10; spec FR-027, SC-020; plan D21): `make
-// self-assessment-dispute IDENT= ITEM= [BY= VERDICT= WHY=]`.
+// An author-assessor dispute and its round arbiter: `make self-assessment-dispute IDENT= ITEM= [BY= VERDICT= WHY=]`.
 //
-// WHY: the GM, 2026-12-07, "we probably need an arbiter to resolve the back and forth". An item the close found the two copies
+// WHY: the two could answer each other without end, so past a cap a third party rules. An item the close found the two copies
 // differ on (a `differs` line of `findings.jsonl`) is a finding; the author may answer it and the assessor rule again, each answer a
 // line `{"kind": "answer", "item", "by", "round", "verdict", "why"}` of the same file, in turn - the author first, then the
 // assessor, one round. The two verdicts agreeing settles it. Past [`DISPUTE_CAP`] rounds still apart, the command with no `BY=`
-// asks the existing `round-arbiter` through `make arbiter-ask` - the item, both verdicts, each round, and the run's figures and
+// asks the `round-arbiter` agent through `make arbiter-ask` - the item, both verdicts, each round, and the run's figures and
 // copies as its evidence - and records `{"kind": "asked", "item", "round", "trigger"}`; run again once the arbiter has ruled
 // (its row in a feature's `arbiter.jsonl`, read as the arbiter's own readers read it), it records `{"kind": "ruled", "item",
 // "trigger", "ruling", "stands", "why", "what"}`: `continue` upholds the assessor's verdict, `accept` lets the author's stand,
@@ -20,8 +19,8 @@ use serde_json::{json, Value};
 use super::{run_of, Run};
 use crate::checks::process_self_assessment::VERDICTS;
 
-// The rounds of author answer and assessor ruling a dispute runs before the round arbiter is asked (plan D21).
-pub const DISPUTE_CAP: usize = 2; // PROCESS: GUESS - plan D21, no dispute yet measured
+// The rounds of author answer and assessor ruling a dispute runs before the round arbiter is asked.
+pub const DISPUTE_CAP: usize = 2; // PROCESS: GUESS - no dispute yet measured
 
 // One disputed item as `findings.jsonl` reads: its words, its place among the differences, each side's verdict now, the rounds
 // answered, and the ask and ruling where made.
@@ -314,8 +313,8 @@ fn question(run: &Run, d: &Dispute) -> String {
 }
 
 // `make arbiter-ask SUBJECT= WHY= FILES=` run in `root` by the program `make` names: its output, or why it failed. `WHY` goes as
-// written: the Makefile takes a `FREE_TEXT` name's command-line text verbatim (`$(value WHY)`), so a `$` doubled here reached the
-// arbiter doubled (479 T10's closing half, found by the end-to-end test through the real recipe).
+// written: the Makefile takes a `FREE_TEXT` name's command-line text verbatim (`$(value WHY)`), so a `$` doubled here would reach
+// the arbiter doubled.
 fn ask(make: &str, root: &Path, subject: &str, why: &str, files: &str) -> Result<String, String> {
     let done = Command::new(make)
         .arg("-C")
@@ -325,8 +324,8 @@ fn ask(make: &str, root: &Path, subject: &str, why: &str, files: &str) -> Result
         .arg(format!("SUBJECT={subject}"))
         .arg(format!("WHY={why}"))
         .arg(format!("FILES={files}"))
-        // filed in the active feature alone: an `F` the caller's shell exports (a landing's `F="485 477 483"`) would reach
-        // `make arbiter-ask`'s `F=` (477 T379) and name no feature
+        // filed in the active feature alone: an `F` the caller's shell exports (a landing's list of features) would reach
+        // `make arbiter-ask`'s `F=` and name no feature
         .arg("F=")
         .env_remove("MAKEFLAGS")
         .env_remove("MFLAGS")
@@ -342,7 +341,7 @@ fn ask(make: &str, root: &Path, subject: &str, why: &str, files: &str) -> Result
 
 // The ruling on `trigger` recorded in any feature's `arbiter.jsonl`, where the arbiter's readers find it.
 fn ruling(root: &Path, trigger: &str) -> Option<Value> {
-    // every feature, in either layout (498 T04)
+    // every feature, whether its directory stands in `specs/` itself or in the `features/` of `specs/open/` or `specs/closed/`
     let dirs = l7r_records::features::feature_dirs(&root.join("specs"));
     dirs.iter()
         .filter_map(|d| l7r_check_rounds::checks::arbiter::rulings_at(root, d).remove(trigger))

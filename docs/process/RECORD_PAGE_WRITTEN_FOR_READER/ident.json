@@ -1,0 +1,23 @@
+{
+  "label": "RULED",
+  "summary": "A page of the research record is written for a casual reader; a note to a session goes in an HTML comment",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the GM, or a reader, stopped by a line of the record that was meant for a session"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "reviewer",
+      "what": "The visible page speaks to its reader",
+      "agent": "record-format"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the session notes record-format counted, from the review ledger, by the search in a run's commands.txt"
+    }
+  ]
+}

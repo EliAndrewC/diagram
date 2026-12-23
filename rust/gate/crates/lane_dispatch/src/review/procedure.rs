@@ -1,9 +1,9 @@
-// THE CHANGES THE TIER REVIEW LEAVES OUT (490 T28, moved from 485 T12; 485 plan D5): past review-tier `builder` the batched review
-// leaves out every change whose every task runs a procedure replacing the plan review (`[procedure: <name>]`, its file saying
-// `replaces: plan review`), its close-out recorded or not - that task's judgment is its close-out (`make procedure-close`), which
-// the tick, the push (`plan`'s `procedure::push_rows`, 485 T82) and the landing's first pass hold it on at every tier. A change with a
-// task of the default beside one, or naming no task (a fix-up's, an integrate repair's), is reviewed as before. Each one left out is
-// named by one line at the bundle's end, so the reader sees what the batch holds beside what it judges.
+// THE CHANGES THE TIER REVIEW LEAVES OUT: past review-tier `builder` the batched review leaves out every change whose every task runs a
+// procedure replacing the plan review (`[procedure: <name>]`, its file saying `replaces: plan review`), whether or not its close-out is
+// recorded. That task's judgment is its close-out (`make procedure-close`), which the tick, the push (`plan`'s `procedure::push_rows`)
+// and the landing's first pass hold it on at every tier. A change with an ordinary task beside such a one, or naming no task (a
+// fix-up's, an integrate repair's), is reviewed. Each one left out is named by one line at the bundle's end, so the reader sees what the
+// batch holds beside what it judges.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`
 
 use std::fmt::Write as _;

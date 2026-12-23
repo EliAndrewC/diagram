@@ -1,8 +1,6 @@
-// A FIX'S HAND-IN CARRIES ITS DONE ROW (486 T11, plan D8; spec US2 scenario 5, FR-011): a builder's hand-in given the round
-// arbiter's tooling fix (`make builder-done ... ARBITER_FIX=<trigger> NOTE= TEST=`) puts ONE commit on `staging` holding its work
-// and the fix's done row, naming its task, in the fix's home `arbiter.jsonl`. Red on de4dc4503e's code: the fix was kept pending
-// in the clone's git directory (`arbiter-fix-landing.json`) and the commit held no row - the fix open on `staging` until a
-// landing settled it in its own tick commit.
+// A FIX'S HAND-IN CARRIES ITS DONE ROW: a builder's hand-in given the round arbiter's tooling fix (`make builder-done ...
+// ARBITER_FIX=<trigger> NOTE= TEST=`) puts ONE commit on `staging` holding its work and the fix's done row, naming its task, in the fix's
+// home `arbiter.jsonl`. So the fix is done wherever its work is, and nothing is kept pending in the clone for a landing to settle.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
@@ -73,11 +71,9 @@ fn a_fix_s_hand_in_puts_its_work_and_its_done_row_on_staging_in_one_commit() {
     assert!(!w.common.join("arbiter-fix-landing.json").exists());
 }
 
-// SC-009 (486 T16, plan D8; spec FR-011, FR-004): the fix handed in on `staging` and promoted is done in `develop`'s
-// `arbiter.jsonl` with no landing, and a tick of the feature judged at `develop` is not held by it; on main, which lacks the fix's
-// hand-in, its row is open still; and ejecting the hand-in from `develop` leaves the fix open again in the revert commit. Red on
-// T11's code: the revert kept the hand-in's done row, its note naming no `(<how> with <feature> <task>)` (the untick read only a
-// landing's row).
+// The fix handed in on `staging` and promoted is done in `develop`'s `arbiter.jsonl` with no landing, and a tick of the feature judged at
+// `develop` is not held by it; on main, which lacks the fix's hand-in, its row is open still; and ejecting the hand-in from `develop`
+// leaves the fix open again in the revert commit.
 #[test]
 fn a_fix_s_state_is_read_where_its_hand_in_is_and_its_eject_reopens_it() {
     use l7r_gate_land_carry::eject_revert::{eject, Ejected, Ejection};

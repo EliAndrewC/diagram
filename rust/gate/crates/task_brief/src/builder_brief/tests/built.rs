@@ -1,8 +1,6 @@
-// 477 T159, red first: on 2026-12-08 at 00:57Z the session briefed 481 T22 and T07a 19 s apart, and each builder withdrew its task
-// as already built (657b3cf132, c3d7624a5d). T22's line asked a review of guard message key ff8983905809d86d, which lane-283's
-// fix-up r342 (beed8e9b3e) had recorded PASS in docs/records/guard-messages.tsv; T07a's line named the repair that built it, T07's rebuild
-// under r341 (4ef51085d7). A brief whose task's own line names such evidence, standing, is refused before a tree is taken, the
-// withdrawal named; `BUILT_OK` briefs it anyway.
+// A brief whose task's own line names standing evidence of being built is refused before a tree is taken, the withdrawal named;
+// `BUILT_OK` briefs it anyway. The two forms: the key of a guard message whose review docs/records/guard-messages.tsv records PASS,
+// and the repair that built the task.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -127,10 +125,9 @@ fn a_repair_s_own_task_and_a_line_with_no_commit_are_no_evidence_and_staged_read
     drop(dir);
 }
 
-// 477 T333, red first: on 2026-12-09 the check refused 477 T314, whose line names the take-main repair r430 as the one item open
-// when the runner formed no batch, and T306, whose finding was left open by r429's fix-up c08b459c9a - neither built by its repair,
-// each briefed on `BUILT_OK` by hand. A line that says the repair left it open names no evidence, nor does a repair whose done commit
-// touches none of the files the line names; one that touches a named file, or a line naming none (T07a), still does.
+// Catches a task refused for a repair that did not build it. A line that says the repair left it open names no evidence, nor does a
+// repair whose done commit touches none of the files the line names; one that touches a named file, or any where the line names no
+// file, still does.
 #[test]
 fn the_2026_12_09_case_a_repair_the_line_says_left_it_open_or_that_touches_none_of_its_files_is_no_evidence(
 ) {
@@ -138,7 +135,7 @@ fn the_2026_12_09_case_a_repair_the_line_says_left_it_open_or_that_touches_none_
     let (dir, root, _) = filed("brief-built-open");
     let common = common_of(&root);
     put(&root, "rust/x/owed.rs", "fn owed() {}\n");
-    // 501 T22: the feature's tasks name r429 as it is handed in, so only the readings here clear or keep it
+    // the feature's tasks name r429 as it is handed in, so only the readings here clear or keep it
     put(
         &root,
         "specs/9001-x/tasks.md",
@@ -160,8 +157,8 @@ fn the_2026_12_09_case_a_repair_the_line_says_left_it_open_or_that_touches_none_
     let t314 = "- [ ] T314 the lane runner formed no batch (a measure-reader read l7r-lane/lane.jsonl); the one open item was the take-main repair r430";
     let t306 = "- [ ] T306 finding f427 (redo, left open by the fix-up c08b459c9a; carried) - the check: it changes `owed.rs` to answer repair r429";
     assert_eq!((refused("T314", t314), refused("T306", t306)), (None, None));
-    // a repair whose commit touches a file the line names is evidence still, by its path's tail or whole
-    // ...but a URL is no file, so a line naming only one reads as naming none
+    // a repair whose commit touches a file the line names is evidence still, by its path's tail or whole; a URL is no file, so a
+    // line naming only one reads as naming none
     for named in [
         "`owed.rs`",
         "rust/x/owed.rs,",
@@ -176,11 +173,10 @@ fn the_2026_12_09_case_a_repair_the_line_says_left_it_open_or_that_touches_none_
     drop(dir);
 }
 
-// 477 T600, red first: on 2026-12-16 the runner's every retry of 477 T586 and 485 T123 (both naming integrate repair r554, done
-// 5ce1b38cc0) and 477 T599 (naming r560, done 47c0b4784e) was refused, though no repair built them - each names its repair as
-// evidence of what went wrong; T600's own line, naming both so, is a fourth. A repair is the task's own only where the line's head
-// (its text to the first `: `, ` - ` or `; `) names `repair r<n>`, as T07a's and a plan heading's `T76 repair r554` do, or the line
-// says it will `fix r<n>`; the done commit here touches every file the four lines name, so only that reading clears them.
+// Catches a task refused, at every retry of the runner's, for a repair its line names as evidence of what went wrong. A repair is
+// the task's own only where the line's head (its text to the first `: `, ` - ` or `; `) names `repair r<n>`, as `T07's rebuild
+// (repair r341)` and a plan heading's `T76 repair r554` do, or the line says it will `fix r<n>`. The done commit here touches every
+// file the four lines name, so only that reading clears them.
 #[test]
 fn the_2026_12_16_case_a_line_that_names_a_repair_only_as_its_evidence_is_no_evidence() {
     use super::super::built::refusal;
@@ -235,10 +231,10 @@ fn the_2026_12_16_case_a_line_that_names_a_repair_only_as_its_evidence_is_no_evi
     drop(dir);
 }
 
-// 501 T22: a repair the line's head names as the incident behind it is no evidence of being built. 477 T381 (r450) and 469 T14
-// (r130) were filed once their repair was handed in - its done commit's own tree names it nowhere in the feature's tasks; 495 T29 was
-// filed 17 minutes before r643, a taking of main, was. 481 T07a's words, a note under T07 as r341 was handed in and a box an hour
-// later, stay evidence, as does a line that will `fix` a taking of main its feature named by then.
+// A repair the line's head names as the incident behind it is no evidence of being built, in two forms: a task filed once its
+// repair was handed in, the done commit's own tree naming the repair nowhere in the feature's tasks; and a task filed shortly
+// before the hand-in of a repair that takes main. Words that stood in a note as the repair was handed in, and became a box later,
+// stay evidence, as does a line that will `fix` a taking of main its feature named by then.
 #[test]
 fn the_2026_12_19_case_a_repair_named_as_the_incident_behind_a_line_is_no_evidence() {
     use super::super::built::refusal;

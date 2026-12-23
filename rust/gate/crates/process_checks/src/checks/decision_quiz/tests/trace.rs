@@ -1,5 +1,5 @@
-// The writer's source reaches a decision's tasks from before it had a name (483 T16's plan review, 2026-12-11: a source chosen by
-// the ident's name alone misses the tasks that decided it before the ident existed).
+// The writer's source reaches a decision's tasks from before it had a name: a source chosen by the ident's name alone would miss
+// the tasks that decided it before the ident existed.
 
 use super::super::bundles::writer;
 use crate::checks::process_idents::DIR;
@@ -94,8 +94,7 @@ fn a_traced_task_with_no_box_is_named_unfound_and_an_ident_with_no_trace_says_so
     );
 }
 
-// The ident's own subdirectories are read too, and an id with no task number or one running on into a word is no id (lane-411's
-// r458: the recursion and the skip were reached by no test).
+// The ident's own subdirectories are read too, and an id with no task number, or one running on into a word, is no id.
 #[test]
 fn a_subdirectory_s_ids_are_traced_and_a_half_id_is_not() {
     let root = repo("hq-trace-sub");

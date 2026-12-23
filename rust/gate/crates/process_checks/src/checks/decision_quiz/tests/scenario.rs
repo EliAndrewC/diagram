@@ -1,5 +1,5 @@
-// The question-writer asked for about half scenario questions, keyed to the rule's exits in its citing code, and more of them beside
-// a stored set short of them (483 T30; spec US8 scenarios 1-2, FR-030, SC-018; plan D15).
+// The question-writer asked for about half scenario questions, keyed to the rule's exits in its citing code, and for more of them
+// beside a stored set short of them.
 
 use std::path::Path;
 
@@ -56,7 +56,7 @@ fn the_writer_is_asked_for_about_half_scenarios_keyed_to_the_citing_code_not_the
     ] {
         assert!(bundle.contains(word), "{word}: {bundle}");
     }
-    // 483 T41: no read inside the decision's directory, whose CLAUDE.md the harness attaches; refs.json copied beside the bundle
+    // no read inside the decision's directory, whose CLAUDE.md the harness attaches; refs.json copied beside the bundle
     assert!(
         bundle.contains(&format!("Read no file of {DIR}/SOME_RULE/,")),
         "{bundle}"
@@ -108,7 +108,7 @@ fn a_stored_set_short_of_scenarios_is_given_more_beside_it() {
         "sources:\n- specs/461-x/tasks.md\n\n{HISTORY_Q}\n## Q2\nquestion: Which git writes are judged?\nanswer: KEY-TWO.\nsource: 461 T148\n"
     );
     put(&quiz, "questions.md", &stored);
-    // a run of the stored set, recorded before 483 T30 kept its files
+    // a run of the stored set whose record keeps no files, so another is owed
     put(
         &quiz,
         "2026-12-11T10-00-00Z/run.json",

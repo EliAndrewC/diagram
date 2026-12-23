@@ -1,12 +1,9 @@
-// The changes of an open batch still to run (moved out of `runner.rs` at its 1,000-line bar, 477 T485): those its own lines did
-// not eject and a hold-out did not take off its candidate, and `origin/main` does not hold.
+// The changes of an open batch that are still to run: those that its own lines did not eject, that no hold-out took off its
+// candidate, and that `origin/main` does not hold.
 //
-// A HOLD-OUT'S CHANGES ARE NOT RUN AGAIN (477 T485): a `held-out` line's `held` and `built_on` (`run/snapshot/out.rs`'s
-// [`held_all`], a picked copy read as its change) left the batch's candidate as an `eject` line's change did, so a resume of the batch
-// (its fix-up taken, `fixup::poll`; its review's reply; a killed runner's) leaves them out of its `set`. WHY: lane-446's attempt 1
-// held 83e1cadc4a out and 7 changes with it as built on it; its fix-up's resume ran attempt 3 with 10 changes on the ref
-// dd6bb566bc holding 3, the 7's ticks refused and each ejected (r492-r498), and where the run had landed, `Attempt::Pushed` would
-// have named changes whose work main lacks as landed.
+// A hold-out takes the changes of its `held-out` line (`held` and `built_on`, read by [`held_all`], a picked copy as the change it
+// was picked from) off the batch's candidate, as an ejection does. A resume that ran them again would gate a candidate that does
+// not hold them: they would be refused and ejected or, where the run landed, named as landed though main lacks their work.
 
 use std::collections::BTreeSet;
 

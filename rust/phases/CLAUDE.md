@@ -3,6 +3,8 @@
 A hamlet drawn from its spec, one stage after another; `make hamlet SPEC=<spec>` runs it. Each stage's work budget is derived in
 `specs/444-work-budget-program/phases/`. The stages after `waterward` are set aside in `rust/parked/`. Paths are under `src/`.
 
+While `make switches` shows `map-work` at `off`, no check compiles or tests this crate.
+
 | file | look here when |
 |---|---|
 | `driver.rs`, `driver/` | the stages' order, the spec read, the map and its record written, the finished map's checks ([`src/driver/CLAUDE.md`](src/driver/CLAUDE.md)) |
