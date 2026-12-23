@@ -1,8 +1,6 @@
-// A STOPPING FINDING ON A SPENT FIX-UP'S OWN COMMIT (468 T157; the round arbiter's ruling `ask:468-lane-169-stopped`, its
-// `tooling_fix`): lane-169's sequence - a finding answered by the batch's one fix-up, whose check files a `stops: yes` finding on the
-// fix-up's own commit - no longer stops the runner. The batch ends, nothing landed and nothing ejected, its fix-up carried onto
-// `staging`, the finding filed as ONE integrate repair `why` `spent` held under `main`, and no snapshot batch forms again until
-// that repair's commit is on `develop`. Its own file to keep review.rs under the file-scale bar (464 T155).
+// A stopping finding on a spent fix-up's own commit: the batch's one fix-up answers a finding, and its check files a `stops: yes`
+// finding on the fix-up's own commit. The runner does not stop: the batch ends, nothing landed and nothing ejected, and the finding
+// is filed as one integrate repair. Here the fix-up's carry onto `staging` stops in conflict.
 
 use super::*;
 
@@ -20,9 +18,9 @@ fn on_staging(w: &World, file: &str) -> String {
     sha
 }
 
-// The same end where the fix-up's carry onto `staging` stops in conflict and the runner dispatches: the fix-up kept at
-// `refs/l7r/fixup-ended/<batch>` and named on the repair as its first step, the builder asked through the tier's owe (none starts
-// here: the tier's line is the session's) - and a repair mooted with no done line holds the next snapshot no longer.
+// A spent end whose fix-up's carry stops, where the runner dispatches: the fix-up is kept at `refs/l7r/fixup-ended/<batch>` and its
+// carry filed as a repair of its own, which the findings' repair names. The builder is asked for through the tier's owe (none
+// starts here, so the tier's line is left to the session). A repair mooted with no done line holds the next snapshot no longer.
 #[test]
 fn a_spent_end_whose_carry_stops_names_the_kept_fix_up_on_its_repair_and_a_mooted_repair_holds_nothing(
 ) {
@@ -69,7 +67,7 @@ fn a_spent_end_whose_carry_stops_names_the_kept_fix_up_on_its_repair_and_a_moote
     set(&w.clone, LANE_DISPATCH, "session", by("the trial ends")).unwrap();
     let kept = git(&w.clone, &["rev-parse", "refs/l7r/fixup-ended/lane-1"]);
     assert_eq!(kept, fixed);
-    // 477 T29: the stopped carry filed apart (r2, its delta to pick), the findings' repair (r3) naming it, never taking it twice
+    // the stopped carry filed apart (r2, its delta to pick), the findings' repair (r3) naming it, never taking it twice
     let all = repairs::read(&w.common);
     let carried = &all[all.len() - 2];
     assert_eq!(

@@ -1,5 +1,5 @@
-// THE TRANSCRIPTS A TASK'S USAGE LINE IS READ FROM (494 T86, T87): which are the task's ([`Index`]), and what each holds ([`read`]) -
-// its model turns, their tokens and tool calls, and when each call began and ended.
+// THE TRANSCRIPTS A TASK'S USAGE LINE IS READ FROM: which are the task's ([`Index`]), and what each holds ([`read`]) - its model turns,
+// their tokens and tool calls, and when each call began and ended.
 //
 // A TASK'S are every transcript under `~/.claude/projects/-diagram*` whose prompt carries the task's `BUILDER-BRIEF` marker, or opens
 // `CLOSE-OUT <feature> <task>` (its close-out's agents, `.claude/workflows/close-out.js`), and every agent under one of them. A prompt
@@ -15,8 +15,8 @@ use serde_json::{json, Value};
 
 use super::super::events::ts;
 
-// How many of a transcript's rows are read for its prompt: a headless session's opens after six (477 T746), a workflow agent's second
-// text follows its first. GUESS, a margin over them, as `context.rs`'s own count is.
+// How many of a transcript's rows are read for its prompt. GUESS, a margin: a headless session's prompt comes after six rows, and a
+// workflow agent's second text follows its first.
 // PROCESS: NONE (a record's reading, no process decision)
 const OPENING: usize = 24;
 // A close-out's agent's first words.

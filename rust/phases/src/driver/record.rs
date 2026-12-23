@@ -1,5 +1,5 @@
-// The rolled hamlet's record as JSON (feature 444 T42): the plan, the rolled forms, the stages run and refused, each field's
-// outline and plots, the grain and the counted work.
+// The rolled hamlet's record as JSON: the plan, the rolled forms, the stages run and refused, each field's outline and plots, the
+// dry plots, the grain, the ink census and the counted work.
 //
 // Research:
 //     the record - NONE: the driver's output, written from what the stages laid
@@ -32,8 +32,8 @@ fn ring_js(ring: &[(f64, f64)]) -> String {
     o
 }
 
-// THE INK CENSUS (449 T230): each kind of the registry the drawing depicts, with its marks, in the deleted Python manifest's shape,
-// so the review owed lookup reads a hamlet's legend from what the driver drew.
+// The ink census: each kind of the registry the drawing depicts, with how many marks. Its name in the record, `ink_classes`, and its
+// shape are what the lookup of owed map reviews reads (`rust/gate/crates/reviews/src/reviews/owed.rs`), as the hamlet's legend.
 fn census_js(r: &Rolled) -> String {
     let each: Vec<String> = r
         .ink
@@ -43,7 +43,6 @@ fn census_js(r: &Rolled) -> String {
     format!("{{{}}}", each.join(", "))
 }
 
-// The hamlet's record as JSON: the plan, the rolled forms, the stages run, each field's outline and plots, and the counted work.
 #[must_use]
 pub fn manifest(r: &Rolled) -> String {
     let p = &r.plan;

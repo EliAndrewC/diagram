@@ -874,6 +874,36 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T88 Approach (checklist part A)": {
+   "sha256": "70d2eda101ac02f4ea008b69d8cf7fb7dc8fd3843cf4823cc1913f3504bfa6b5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T88 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "cf4162f1b07ed3cc14cf62df0a1d6d79bb5200b2f71eb4aba2fe747d7ae56394",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T67 (a promotion stood behind an older staging tip's tool build on 2026-12-22)": {
+   "sha256": "8ab3ce5f9bf1325f0bf0ec8af232bc210360590118ecac95a1966a13c74671a5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Approach (checklist part A)": {
+   "sha256": "46a66323c2adb6ee29f678f9d5ab8901ac05587d49bdcfb7d043ced20d4b9dad",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "12fbceb2f4774d8f08e06455cca3d3169d6162fd36aff8648290a8560c2d4f30",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2095,6 +2125,164 @@
      "summary": "T28's own change stands as reviewed; the repair touches only what the two reds came from",
      "class": "within",
      "why": "The earlier round judged that change CLEAR and this section alters none of its decisions."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T88 (work repeated for each pop-up, each item and each new page: `make record-owed` read the record dozens of times a run)",
+    "### T88 Approach (checklist part A)",
+    "### T88 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T88-1",
+     "summary": "Read, list and parse each page once a run (Approach 1 to 5: items.rs, Pages, Reads, Delta, units.rs)",
+     "class": "within",
+     "why": "The task line asks that a run be profiled, its processor time named, and work repeated for each unit or page be done once a run. This does that."
+    },
+    {
+     "id": "T88-2",
+     "summary": "Nothing is kept between runs, though the task line asks that what a tree has not changed since its last run be kept",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It drops a clause of the task line, which FR-001 has the task worked by, so it is a narrowing. The clause is the session's own choice of means: nothing in request.md asks for a store. Its purpose, a quick answer with the same listing, is not defeated: by the plan's own profile a store would spare 131 of 1,033 samples and 0.4 s of 4.4 s of git calls, and the translation pairs are kept already. The departure is stated openly in the plan. The ruling rests on that, not on the plan's further claim that a store must hash and load every text, which was not checked."
+    },
+    {
+     "id": "T88-3",
+     "summary": "The listing is held the same by a before-and-after comparison on two trees plus unit tests; the answered-only-at-develop line is held by its tests alone",
+     "class": "within",
+     "why": "The task line asks for the same listing, held by a test on one tree before and after. The comparison covers two trees and the one line it could not reach is named, with the tests that hold it."
+    },
+    {
+     "id": "T88-4",
+     "summary": "fingerprints, depiction_fingerprint and items::bullets are left as they are where a bundle asks for one pop-up",
+     "class": "within",
+     "why": "The plan says each is one read for one pop-up in a bundle, so it is not work repeated within a record-owed run."
+    },
+    {
+     "id": "T88-5",
+     "summary": "T83's fix is not taken up, its cause (the search for agents' transcripts) not being shared",
+     "class": "within",
+     "why": "The task line asks for T83's fix only where the cause is shared, and the plan says why it is not."
+    },
+    {
+     "id": "T88-6",
+     "summary": "The working day's count and times are left until after the landing",
+     "class": "within",
+     "why": "The task line itself puts them after, and the plan states they are not yet measured."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T88 (work repeated for each pop-up, each item and each new page: `make record-owed` read the record dozens of times a run)",
+    "### T88 Approach (checklist part A)",
+    "### T88 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T88-1",
+     "summary": "Each page, listing, item tag and note is read and parsed once a run (approach 1 to 4 and 6), on the causes the profile named",
+     "class": "within",
+     "why": "The task line asks for a profile of one run on a research tree and for work repeated for each unit or page to be done once a run; this is that."
+    },
+    {
+     "id": "T88-2",
+     "summary": "Nothing more is kept between runs, against the task line's words that what a tree has not changed since its last run is kept",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "No words of the GM's in request.md ask for a store; the clause is the session's own means in the task line, and the plan now says openly that it departs from it. The line's end is an answer in seconds, the processor left to builds, the listing unchanged. The repeated work is removed and processor time falls to under half in each measured pair. By the plan's last profile a store would spare 131 of 1,033 samples and 0.4 s of git time, so its absence does not defeat that end. The translation pairs are already kept, and what would reopen the choice is recorded."
+    },
+    {
+     "id": "T88-3",
+     "summary": "The listing takes its citations from the notes alone and reads no write-up for them (approach 5, new in this round)",
+     "class": "within",
+     "why": "Mends cause 4, a second read of every write-up; the citations come from the notes, so what is listed as owed is not narrowed."
+    },
+    {
+     "id": "T88-4",
+     "summary": "fingerprints, depiction_fingerprint and items::bullets, asked for one pop-up by a bundle, are left as they are",
+     "class": "within",
+     "why": "Each is one read for one question, not work repeated within a run."
+    },
+    {
+     "id": "T88-5",
+     "summary": "The same listing is shown by old and new builds compared on two trees and by suite tests; the 'answered only at develop' line is held by its own tests, the clone having no develop",
+     "class": "within",
+     "why": "The task line asks for a test on one tree before and after; two were compared, and the one line not compared is named with the tests that hold it."
+    },
+    {
+     "id": "T88-6",
+     "summary": "No fix is taken up from T83, as the two share no cause",
+     "class": "within",
+     "why": "The task line asks for T83's fix only where the cause is shared; T83's is the search of agents' transcripts, which this command does not make."
+    },
+    {
+     "id": "T88-7",
+     "summary": "The working day's count and times the task line asks for are not measured before landing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Physically impossible before the change has landed and been used for a day; the plan says so rather than putting the bench runs in its place."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T67 (a promotion stood behind an older staging tip's tool build on 2026-12-22)",
+    "### T67 Approach (checklist part A)",
+    "### T67 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T67-1",
+     "summary": "Staging's build in line takes a marked waiter's mark (asked again as critical) or gives up its place",
+     "class": "within",
+     "why": "The task line names both: the build in line takes the waiter's mark or gives up its lock."
+    },
+    {
+     "id": "T67-2",
+     "summary": "A marked run that finds an older tip already compiling builds its own, at the cost of one more compile",
+     "class": "within",
+     "why": "The task line: a marked waiter's own build runs at once; the promotion never waits behind an older tip's build."
+    },
+    {
+     "id": "T67-3",
+     "summary": "A build in line whose tip staging has passed starts over, at the tip a marked run waits for first, else staging's newer tip",
+     "class": "within",
+     "why": "The task line's last sentence; putting the marked run's tip first serves the promotion the task is for."
+    },
+    {
+     "id": "T67-4",
+     "summary": "The build in line does not start over where a tree still waits for its present tip",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line states the start-over without a condition. Its purpose is that no promotion waits behind an older tip's build, and that holds here: a marked waiter gives the build its mark, and builds its own if the older tip is compiling. Starting over would take the build from a tree that is waiting for exactly that tip, so the tip is not one nobody needs, and would make a new wait of the kind the task removes."
+    },
+    {
+     "id": "T67-5",
+     "summary": "A look that a waiter runs itself ends at its own tip",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from T67-4: here the builder is the waiter. Carrying it on to a newer tip would hold it, a promotion included, behind a build it does not need, which is the wait the task exists to end."
+    },
+    {
+     "id": "T67-6",
+     "summary": "Develop's refresh and the store's wait on another tree's compile of the same code are left as they are",
+     "class": "within",
+     "why": "The task is about a build of an older staging tip standing in line without the mark. The refresh is already critical, and the store's wait is on a running compile of the same code, not on a place in line or an older tip."
+    },
+    {
+     "id": "T67-7",
+     "summary": "Shown by new suite cases with every common token held, and by a falsifier read after landing; no live figure before landing",
+     "class": "within",
+     "why": "Neither the task line nor the spec asks for a live measurement before landing."
     }
    ]
   }

@@ -1,7 +1,5 @@
-// The hamlet driver (feature 444 T42, FR-024 part 5): a pool hamlet rolled from its spec through the plan and the Rust stages
-// through the cut, its map written as SVG and its record as JSON, with no Python. Enabled stage by stage, each once it draws:
-// the water frame and the field first. What each stage is handed and what the deleted Python drew is
-// `specs/444-work-budget-program/t42-brief.md`.
+// The hamlet driver: a hamlet rolled from its spec through the plan and the stages that draw, in order, to its map as SVG and its
+// record as JSON. No stage draws the houses yet: the ground kept for them is marked on the map.
 //
 // Research:
 //     the driver - NONE: the stages' plumbing; each placement is claimed at the Rust that makes it
@@ -68,7 +66,7 @@ const WEIR_SKEW_DEG: f64 = 30.0;
 // Research:
 //     the weir keyed into the banks - GUESS: the page silent on how far a weir runs into each bank; a foot either side
 const WEIR_KEY_FT: f64 = 1.0;
-// A basin's cell length along its canal (ft), the row's spacing times it the cell.
+// A basin's length along its canal (ft). The row's spacing times this is the basin's cell, in square feet.
 //
 // Research:
 //     a basin's cell - research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html: about 48 ft across its canal and 26 to 36 ft along it, the cell the row's spacing times the middle, 31 ft
@@ -78,7 +76,7 @@ const CELL_SHARE: f64 = 31.0;
 // Research:
 //     the drain's run drawn - research/questions/0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html: the drawn drain widens from a 1.2 ft head to a 5.5 ft outfall, the drain's own run onward drawn at that outfall width, 5.5 ft (the deleted `DRAIN_FT`), in research/questions/0060-field-drains-akusuiro.drawing.html's drainage-ditch class - a rice polder's outfall run too; on a dike-pond block the run past the outfall sluice is drawn at the ring canal's width instead (`driver::polder::sluice_channels`, 449 T431)
 const RUN_W: f64 = 5.5;
-// The tameike's rim, the stroke round its water (ft): the pond's edge a dry plot is kept off is its outer side (449 T433).
+// The tameike's rim, the stroke round its water (ft). A dry plot's clearance from the pond is measured from the stroke's outer side.
 //
 // Research:
 //     the pond's rim - CONVENTION: a map's stroke round the water, under the brook's width
@@ -93,7 +91,7 @@ const REED_FT: f64 = 44.0;
 // Research:
 //     the brook below a confluence - GUESS: the deleted `BROOK_JOIN_TRUNK`, 150 ft so the junction reads
 const JOIN_TRUNK: f64 = 150.0;
-// The ink of a ground kept for a stage past the cut.
+// The ink that marks the ground kept for the houses, which no stage draws yet.
 //
 // Research:
 //     the placeholder's ink - CONVENTION: a dark brown that reads on the land and the paddy alike
@@ -119,7 +117,8 @@ const LANE_FT: f64 = 8.0;
 //     the settlement's standoff - GUESS: research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html gives the order (the paddy, the houses, the dry fields) but no distance; 12 ft
 //     on a polder - GUESS research/questions/0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html: the village "a few steps off the dike", the page's own guess, with no distance; the same 12 ft off the seat's ring; the ring's side held straight at the outer face's widest, the houses stand further off the dike where the face pinches in (by up to the waves' spread, measured on Kuwabata and a grid polder 2026-11-22, feature 449 T240, its figures in the plan's T240 section)
 const STANDOFF_FT: f64 = 12.0;
-// How far the settlement's ground reaches toward its belt (ft): the seat's belt band's far edge, one figure (449 T277).
+// How far the settlement's ground reaches toward its belt (ft): the far edge of the seat's belt band, taken from the seat so that
+// the two cannot differ.
 //
 // Research:
 //     the belt's ground kept - research/questions/0072-shelter-belts-on-a-villages-windward-side-bofurin.drawing.html: a clustered village shelters behind one belt at its windward edge, so the belt's ground is the settlement's too
@@ -148,7 +147,7 @@ fn crop_ink(crop: &str) -> (&'static str, &'static str) {
 const CROP_MARGIN: f64 = 48.0;
 
 // The field stage's knobs in the order they roll, each with its forms and weights as the registry (`l7r/diagram/knobs.json`) holds
-// them: `plot_regularity` only `organic` on a hamlet, its `grid` form a planned field's.
+// them - but `plot_regularity` is only `organic` here, its `grid` form being a planned field's.
 //
 // Research:
 //     the field's knobs - research/questions/0009-the-paddy-through-the-rice-year-flooding-draining-transplanting-and-after-the-harvest.drawing.html: each rolled per settlement from its table and weights (`knobs.json`), a spec's pin standing - but for the winter crop's weights, which the site sets (the claim after next)
@@ -196,14 +195,14 @@ pub struct Rolled {
     pub grain: Option<(f64, f64)>,
     // The coarse grain the field's barley drew, the need it handed the hem and the room it left (acres).
     pub field_grain: Option<(f64, f64, f64)>,
-    // The stages that refused, each with why - empty on every roll `roll` hands back: a roll that kept one is refused whole
-    // (`whole`, 449 T426), so the record's `refusals` is always `[]`.
+    // The stages that refused, each with why. Empty on every roll `roll` hands back, since a roll that kept one is refused whole
+    // (`whole`), so the record's `refusals` is always `[]`.
     pub refusals: Vec<String>,
     pub counts: HashMap<String, u64>,
     // Each stage run and its counted operations, the work budget's unit (`ops`).
     pub by_stage: Vec<(&'static str, HashMap<String, u64>)>,
     pub svg: String,
-    // The ink census of the drawing: each kind of the registry drawn, with how many marks (`Svg::census`, 449 T230).
+    // The ink census of the drawing: each kind of the registry drawn, with how many marks (`Svg::census`).
     pub ink: BTreeMap<String, usize>,
 }
 
@@ -268,7 +267,7 @@ fn field_in(p: &Plan) -> FieldIn {
     }
 }
 
-// The kind a paddy depicts by its state: the wet paddy that never drains its own, every other state a paddy.
+// The registry kind a paddy depicts, by its state: a basin that never drains is a `wet paddy`, every other a `paddy`.
 //
 // Research:
 //     the paddy's kind - CONVENTION: the registry's `wet paddy` for a basin wet the year round, `paddy` for every other state, the review's legend
@@ -294,8 +293,8 @@ fn fill(s: State) -> &'static str {
     }
 }
 
-// The field drawn as the deleted `ink.draw` drew it: the fan's floor, the paddies by state, then the water - the ditches by
-// role, the brook's bed and sheen - the beans, the weir, the pocket pond and the grave.
+// The field drawn: the fan's floor, the paddies by state, then the water - the ditches by role, the brook's bed and sheen - the
+// beans, the weir, the pocket pond and the grave.
 //
 // Research:
 //     the field's floor - CONVENTION: the fan's ring in the rice green beneath its plots, so no seam shows between them
@@ -386,7 +385,7 @@ fn wind(quarter: &str) -> (f64, f64) {
 }
 
 // What the seat seats against: the field's outline, the water lines the way out may not cross, the brook as first laid, the
-// reeds and the tameike - a comb's or a polder's.
+// reeds and the tameike - a comb's (the valley paddy, its field a fan) or a polder's.
 struct Ground<'a> {
     ring: &'a [(f64, f64)],
     lines: Vec<&'a [(f64, f64)]>,
@@ -395,7 +394,7 @@ struct Ground<'a> {
     pond: Option<((f64, f64), f64, f64)>,
     // The way the settlement's back must face where the site, not the wind, decides it (a polder's landward shore); none on a comb.
     back: Option<(f64, f64)>,
-    // The fields' two lower corners, where the wet toe stops across the slope (a comb's fan, 449 T432); none on a polder.
+    // The fields' two lower corners, where the wet toe stops across the slope (a comb's fan); none on a polder.
     foot: Option<[(f64, f64); 2]>,
 }
 
@@ -417,9 +416,9 @@ fn comb_ground<'a>(f: &'a Field, sunk: Option<&'a Sunk>) -> Ground<'a> {
     }
 }
 
-// The seat (stage 4): where the settlement will sit on the first field's margin, its back to the wind, the brook's fords - handed
-// what the deleted seat stage handed it: the wet toe below the field and the reeds, each grown by the lane's width, the field and
-// the tameike at its berth as the way out's walls, the ditches and the drain's run as its lines. It draws nothing.
+// The seat (stage 4): where the settlement will sit on the field's margin, and the brook's fords. Its way out is walled by the wet
+// toe below the field and the reeds, each grown by the lane's width, by the field and by the tameike at its berth, and may not cross
+// the ditches or the drain's run. It draws nothing.
 //
 // Research:
 //     the seat's back to the wind - research/questions/0072-shelter-belts-on-a-villages-windward-side-bofurin.drawing.html: the settlement laid out with its back to the wind - on a comb, but where a declared fall runs into the wind (the seat backs the hill, the claim at `seat::seat`; its belt still windward, at `margins::ranked`); a polder hands its landward shore as the way the back faces (`Ground::back`, the claim at `polder::landward`), its belt's room still asked of the map's own wind (`SeatIn::belt_wind`, the claim at `polder::roll_polder`)
@@ -493,10 +492,10 @@ fn seat_refused(e: crate::seat::SeatRefused) -> Refused {
 type Segment = ((f64, f64), (f64, f64), f64);
 
 // The ground the seat chose for the settlement and its belt: from the margin out past the band and the belt, the band's length
-// along it - the ground the dry hem keeps off (the deleted `settlement_ground`) - widened to the belt's own ground, the band swept
-// up to `BELT_FAR_FT` along `wind` (the map's own) on the margin's dry side (`margins::belt_swept`), so a belt that wraps the band's
-// windward end on an oblique wind is kept too. Where the seat stood the band the belt's depth off a windward field
-// (`margins::ranked`), the same depth holds the belt first, then the houses, and nothing past their back.
+// along it, widened to the belt's own ground - the band swept up to `BELT_FAR_FT` along `wind` (the map's own) on the margin's dry
+// side (`margins::belt_swept`) - so a belt that wraps the band's windward end on an oblique wind is kept too. The dry hem keeps off
+// it. Where the seat stood the band the belt's depth off a windward field (`margins::ranked`), the same depth holds the belt first,
+// then the houses, and nothing past their back.
 //
 // Research:
 //     the settlement's ground - research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: the houses between the canal and the dry fields, so the hem keeps off the band where they stand
@@ -506,7 +505,7 @@ type Segment = ((f64, f64), (f64, f64), f64);
 //     each farm's grove inside the band - UNRESEARCHED: the record does not say how much ground behind a row's or a scattered farm's house its own grove takes, so none is kept past the band (the algorithmically easier route); the groves are drawn by 449 T438, inside the homestead ground the band is sized by
 fn settlement_ground(s: &crate::seat::Frame, wind: (f64, f64)) -> Vec<(f64, f64)> {
     let ((ax, ay), (ox, oy), (lx, ly)) = (s.anchor, s.out, s.along);
-    // A ROW OR A SCATTERED SETTLEMENT KEEPS NO VILLAGE BELT (449 T417): its ground is the band from the margin to its back
+    // a row or a scattered settlement keeps no village belt: its ground is the band from the margin to its back
     let belt = if s.belt { BELT_FAR_FT } else { 0.0 };
     let (lat, deep) = (s.band.0, STANDOFF_FT + 2.0 * s.band.1 + belt);
     let mut pts = vec![
@@ -660,9 +659,8 @@ fn draw_hem(
         svg.kind(d.crop);
         svg.furrowed(&d.poly, fill, DRY_EDGE, furrow, d.theta);
     }
-    // THE SETTLEMENT'S GROUND MARKED (feature 444 amendment 11; the GM's look at the partial map): the seat keeps the ground the
-    // hem lays round, and with the homesteads past the cut nothing fills it, so it is dashed and named (CONVENTION: a placeholder
-    // for the stage that draws the houses, gone when it runs)
+    // the hem is laid round the settlement's ground, and no stage draws the houses that would fill it, so it is dashed and named
+    // rather than left as an unexplained gap (CONVENTION: a placeholder until a stage draws the houses)
     if let Some(frame) = seated.and_then(|s| s.frames.first()) {
         svg.kind("-");
         svg.reserved(
@@ -731,8 +729,8 @@ fn settled(
     out
 }
 
-// A stage's counted operations: every counter but the placements, drops and moves it reports and does not do (the deleted
-// `work_budget.py`'s total).
+// A stage's counted operations: every counter but the placements, drops and moves, which report what the stage decided and are no
+// work of their own.
 //
 // Research:
 //     the operations counted - NONE: the work budget's own unit (feature 443)
@@ -745,8 +743,8 @@ pub fn ops<S: std::hash::BuildHasher>(counts: &HashMap<String, u64, S>) -> u64 {
         .sum()
 }
 
-// A cohort seed's spec, as the deleted cohort audit rolled it: `Audit-<seed>`, its households 10 to 20 by the seed, nothing pinned
-// but the field's archetype where one is asked (a rolled field is always a valley paddy, so a polder is asked by name).
+// A cohort seed's spec: `Audit-<seed>`, its households 10 to 20 by the seed, nothing pinned but the field's archetype where one is
+// asked (a spec that names none gets a valley paddy, so a polder is asked by name).
 //
 // Research:
 //     the cohort's households - NONE: a test bed's spread, 10 + (seed x 7) mod 11, the deleted `cohort_audit`'s
@@ -778,11 +776,11 @@ fn whole(r: Rolled) -> Result<Rolled, Refused> {
     )))
 }
 
-// The hamlet rolled from its spec through the stages enabled so far.
+// The hamlet rolled from its spec through every stage that draws so far.
 //
 // # Errors
-// When the spec asks for a form the driver does not yet draw, or a stage refuses - a comb's seat and a polder's seat or sluices
-// with the rest (`whole`).
+// When a stage refuses: a comb's field, sink or seat, or its winter crop pinned bare where the dry fields cannot feed the hamlet; a
+// polder's seat, or a polder's sluice whose channel is not found.
 //
 // Research:
 //     the stages in order - research/questions/0054-which-way-water-flows-and-how-channels-bend-and-join.drawing.html: the fall and the water decided before anything is placed, the field laid from them
@@ -829,10 +827,9 @@ pub fn roll(spec: &spec::Spec) -> Result<Rolled, Refused> {
         .and_then(|s| stage_hem_fed(&fin, &mut out, s, wind(&p.windward)))
         .transpose()?;
     let mut svg = Svg::default();
-    // THE REEDS UNDER THE FIELD (feature 444 T42; the cohort's reeds_on_paddy check, 183 of 300 seeds): the reed ring runs its
-    // 44 ft out from the shore into the paddy above the pond's berth, and the deleted `pond_reeds` cut it there against the drawn
-    // ground; here the field is painted over it, the same cut on the sheet (CONVENTION: the ring is kept whole in the record, the
-    // seat's walls read it grown, and the field is a wall too)
+    // the reeds go down before the field: their ring runs `REED_FT` out from the shore, on many seeds into the paddy above the pond,
+    // and the field painted over it cuts it there (CONVENTION: only the drawing is cut - the ring stays whole in the roll, where the
+    // seat reads it grown as a wall, and the field is a wall too)
     svg.kind("marsh");
     sunk.iter().for_each(|s| svg.reeds(&s.reeds));
     for (i, (f, b)) in out.fields.iter().zip(&brooks).enumerate() {

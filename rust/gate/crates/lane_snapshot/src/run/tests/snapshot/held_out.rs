@@ -1,8 +1,7 @@
-// A FILING'S HOLD HOLDS BACK ONLY ITS OWN CHANGES (feature 468 T164, T176; batch lane-170 at 04:05Z on 2026-12-05): a first-pass
-// row a filing answers (here a claim owed its check with none in flight, `attribute::filing`) is no change's red. The snapshot batch
-// holds out the changes it names and those built on them - a later change whose pick stops without them - and lands every other
-// change in the same run: nothing ejected, no repair filed, the held changes still on `staging` for the next snapshot. T164 met it
-// on a tick refused for an open arbiter fix, a row a lane batch's landing no longer writes (486 T07); 486 T20 re-pointed these cases.
+// A filing's hold holds back only its own changes. A first-pass row a filing answers (here a claim owed its check with none in
+// flight, `attribute::filing`) is no change's red. The snapshot batch holds out the changes it names and those built on them - a
+// later change whose pick stops without them - and lands every other change in the same run: nothing ejected, no repair filed, the
+// held changes still on `staging` for the next snapshot.
 
 use super::*;
 
@@ -127,10 +126,10 @@ fn a_second_filing_hold_in_the_same_run_holds_its_change_out_beside_the_first_s(
     assert!(said[0].contains("461 T02 T04 held out"), "{said:?}");
 }
 
-// A RED AFTER A HOLD-OUT IS BISECTED OVER THE PICKED COMMITS (468 T170): the candidate a hold-out formed again holds cherry-picked
-// copies of the batch's changes, whose shas no hand-in names, so the bisection read every prefix as holding no change and ended on
-// the bad change's copy as a commit it cannot eject. Each copy is read as the change it was picked from: the bad change is ejected,
-// the green prefix lands and the rest runs on.
+// A red after a hold-out is bisected over the picked commits. The candidate a hold-out formed again holds cherry-picked copies of
+// the batch's changes, whose shas no hand-in names; read as they are, every prefix would hold no change and the bad change's copy
+// would be a commit the tier cannot eject. Each copy is read as the change it was picked from: the bad change is ejected, the green
+// prefix lands and the rest runs on.
 #[test]
 fn a_red_after_a_hold_out_is_bisected_over_the_picked_commits_and_ejects_its_change() {
     let w = world("lane-snapshot-held-out-red");
@@ -195,9 +194,10 @@ fn made(w: &World, name: &str, at: &str, with: Option<&str>, files: &[(&str, &st
     git(&tree, &["rev-parse", "HEAD"])
 }
 
-// 497 T62 (lane-621, 2026-12-20): `origin/main` held the filings laid before the held change as copies of its own, and a taking of it
-// into `staging` settled the two. Picked one by one onto main without that taking, the filings stopped and the changes over them were
-// held out with a change they came before; and a filing the chain held only in a merge, the clone's, was left off the candidate.
+// A hold-out keeps the chain before the held change as it stands, its takings of main included. Here `origin/main` holds copies of
+// its own of the filings laid before the held change, and a taking of it into `staging` settled the two. Picked one by one onto
+// main without that taking, the filings would stop, the changes over them would be held out with a change they came before, and a
+// filing the chain holds only in a merge would be left off the candidate.
 #[test]
 fn a_hold_out_keeps_the_chain_before_the_held_change_and_what_its_merges_bring() {
     const PLAN: &str = "f/plan.txt";
@@ -245,9 +245,9 @@ fn a_hold_out_keeps_the_chain_before_the_held_change_and_what_its_merges_bring()
     assert!(!on_main(&w, "f/T02.txt"));
 }
 
-// REPAIR r674 (lane-628, 2026-12-20): a change that adds a file into a directory a held change made picks without a stop, git making
-// the directory, so the pick alone never read it as built on - lane-628's candidate held a crate directory with one test file and no
-// `Cargo.toml`, every cargo call refused. It is built on the held change by what that change made, and leaves with it.
+// A change that adds a file into a directory a held change made picks without a stop, git making the directory, so the pick alone
+// does not show that it is built on it. Left in, the candidate could hold a crate's directory with one test file and no
+// `Cargo.toml`, and every cargo call would be refused. It is built on the held change by what that change made, and leaves with it.
 #[test]
 fn a_change_adding_into_a_directory_a_held_change_made_leaves_with_it() {
     let w = world("lane-snapshot-held-out-made");

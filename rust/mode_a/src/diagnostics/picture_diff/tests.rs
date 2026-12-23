@@ -1,5 +1,5 @@
-// Two renders compared (feature 449 T150): the statistics, the per-class attribution through a page's id map or an SVG's, the
-// report's words, and the command line.
+// Two renders compared: the statistics, the per-class attribution through a page's id map or an SVG's, the report's words, and the
+// command line.
 //
 // Research:
 //     the diagnostics' tests - NONE: fixtures and assertions, no map decision
@@ -81,7 +81,7 @@ fn a_differing_pixel_is_counted_on_the_ink_under_it() {
         ((0, 4), "road".into()),
         ((0, 4), "lane".into()),
     ]);
-    // one row: the green channel is not read, as the Python never read it
+    // one row: the green channel is not read
     let classes = by_class(&s, (&[4, 11], &[200, 0]), 2, &palette, 2.0);
     assert_eq!(classes, [("lane".to_owned(), 2), (OFF_CLASS.to_owned(), 2)]);
     assert_eq!(
@@ -228,8 +228,8 @@ fn the_ink_is_read_off_a_page_s_id_map_or_an_svg_s() {
         "{}",
         r.stdout
     );
-    // a document past the palette's first row (63 kinds) keys a row `red,green`, which the Python's `int()` refused - fixed, and the
-    // pixel answered by both channels: the 70th kind, on the second row, under the differing pixel
+    // a document past the palette's first row (63 kinds) keys a row `red,green`, and the pixel is answered by both channels: the 70th
+    // kind, on the second row, under the differing pixel
     let many = (0..70).fold(String::new(), |mut s, i| {
         let (x, y, side) = if i == 69 { (0, 0, 4) } else { (10 + i % 25, 10 + i / 25, 1) };
         let _ = write!(s, "<g class=\"f f-k{i}\" data-k=\"k{i}\"><rect x=\"{x}\" y=\"{y}\" width=\"{side}\" height=\"{side}\"/></g>");

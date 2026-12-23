@@ -41,12 +41,15 @@ pub const GUESSED: [&str; 2] = ["GUESS", "UNRESEARCHED"];
 
 // a comment inside the token adds no word and is read as part of it (451 T226: P15's `toe-shoulder-past-corner` on 0057's drawing page
 // carried `<!-- 449 T432, 2026-11-25 -->` inside, so no reader saw the item - not the owing, the backlog or the claims)
+// (502 T88: the comment, `<!--` to its first `-->`, is spelled without a lookahead, so the whole pattern runs in the linear engine, which
+// skips to each `<span`; with one, the backtracking engine stepped through every byte of every page)
 static TAG: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r#"<span class="item"((?:\s+data-[a-z]+="[^"]*")*)\s*>(?:\s*<!--(?:(?!-->)[\s\S])*-->)*\s*</span>"#,
+        r#"<span class="item"((?:\s+data-[a-z]+="[^"]*")*)\s*>(?:\s*<!--(?:[^-]|-[^-]|--+[^->])*--+>)*\s*</span>"#,
     )
 });
-static OPENING: LazyLock<Regex> = LazyLock::new(|| re(r#"<span class="item""#));
+// How every tag opens.
+const TOKEN: &str = r#"<span class="item""#;
 static ATTR: LazyLock<Regex> = LazyLock::new(|| re(r#"data-([a-z]+)="([^"]*)""#));
 static OPEN: LazyLock<Regex> = LazyLock::new(|| re(r"<(?:li|p)\b[^>]*>"));
 static CLOSE: LazyLock<Regex> = LazyLock::new(|| re(r"</(?:li|p)>"));
@@ -70,13 +73,19 @@ fn attr(attrs: &str, name: &str) -> String {
         .map_or_else(String::new, |c| unescape(&c[2]))
 }
 
-// The words of the `<li>` or `<p>` that holds the byte at `at`.
-fn block_at(html: &str, at: usize) -> String {
-    let start = OPEN
-        .find_iter(&html[..at])
+// Every `<li>` and `<p>` opening of a page, `(start, end)` in page order: read once a page (502 T88 - each item searched for its own
+// from the page's top, and so did each block, which made a page's cost grow with the square of its blocks).
+fn openings(html: &str) -> Vec<(usize, usize)> {
+    OPEN.find_iter(html)
         .map_while(Result::ok)
-        .last()
-        .map_or(0, |m| m.start());
+        .map(|m| (m.start(), m.end()))
+        .collect()
+}
+
+// The words of the `<li>` or `<p>` that holds the byte at `at`: from the last of the page's `openings` closed by then, else its top.
+fn block_at(html: &str, openings: &[(usize, usize)], at: usize) -> String {
+    let before = openings.partition_point(|(_, end)| *end <= at);
+    let start = before.checked_sub(1).map_or(0, |i| openings[i].0);
     let end = CLOSE
         .find_from_pos(html, at)
         .ok()
@@ -88,6 +97,10 @@ fn block_at(html: &str, at: usize) -> String {
 // Every tagged item of a page, in page order.
 #[must_use]
 pub fn items(html: &str) -> Vec<Item> {
+    if !html.contains(TOKEN) {
+        return Vec::new();
+    }
+    let openings = openings(html);
     TAG.captures_iter(html)
         .map_while(Result::ok)
         .map(|c| {
@@ -96,7 +109,7 @@ pub fn items(html: &str) -> Vec<Item> {
                 id: attr(attrs, "item"),
                 label: attr(attrs, "label"),
                 guess: attr(attrs, "guess"),
-                block: block_at(html, c.get(0).map_or(0, |m| m.start())),
+                block: block_at(html, &openings, c.get(0).map_or(0, |m| m.start())),
             }
         })
         .collect()
@@ -106,9 +119,10 @@ pub fn items(html: &str) -> Vec<Item> {
 // before, word for word (451 T226: a tag added to standing words owes no pop-up, new or reworded words do).
 #[must_use]
 pub fn blocks(html: &str) -> std::collections::HashSet<String> {
-    OPEN.find_iter(html)
-        .map_while(Result::ok)
-        .map(|m| block_at(html, m.end()))
+    let openings = openings(html);
+    openings
+        .iter()
+        .map(|(_, end)| block_at(html, &openings, *end))
         .collect()
 }
 
@@ -141,7 +155,7 @@ pub fn faults(name: &str, html: &str) -> Vec<String> {
     let mut out = Vec::new();
     let mut seen = std::collections::HashSet::new();
     let read = items(html);
-    let opened = OPENING.find_iter(html).map_while(Result::ok).count();
+    let opened = html.matches(TOKEN).count();
     if opened > read.len() {
         out.push(format!(
             "{name}: {} item tag(s) the tag reader cannot read, so no reader sees the item - write each as `<span class=\"item\" data-item=\"<id>\" data-label=\"<LABEL>\" data-guess=\"...\"></span>`, nothing inside but a comment",

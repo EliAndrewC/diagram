@@ -1,27 +1,28 @@
-// A RED AT THE DEVELOP-TO-MAIN TIER UNDER A SNAPSHOT end to end (feature 464 T02; 461 plan D22's reds), the two tests 491's plan D4 keeps
-// on real git: a red only in what one pass fixes waits for ONE fix-up on the candidate's ref and the batch lands whole, then a
-// fix-up red only in its own file is dropped and the candidate formed again (491 T11); a placed red holds its change out of the candidate, fixed on top and never reverted (477 T644: develop holds it), `staging` keeping its code - and,
-// in the same world, a bisection, the batch's ends that eject nothing and the step's forming on a main in conflict (491 T11). Every other
-// decision is a unit test's: `snapshot/red/step`, `snapshot/red/bisect`, `snapshot/red/tests`, `snapshot/out/step`, `snapshot/tests`.
+// A red at the develop-to-main tier under a snapshot end to end, in two tests on real git. In the first, a red only in what one
+// pass fixes waits for one fix-up on the candidate's ref and the batch lands whole, then a fix-up red only in its own file is
+// dropped and the candidate formed again. In the second, a placed red holds its change out of the candidate, fixed on top and never
+// reverted since develop holds it, `staging` keeping its code; and, in the same world, a bisection, the batch's ends that eject
+// nothing and the step's forming on a main in conflict. Every other decision is a unit test's: `snapshot/red/step`,
+// `snapshot/red/bisect`, `snapshot/red/tests`, `snapshot/out/step`, `snapshot/tests`.
 
 use super::*;
 use l7r_base::builder_pool::{self, Started, Tree};
 
 // The landing and the gate (`make done`) red while the tree holds any path the common directory's `bad` file names - red in a unit,
-// a failing test in a file no change holds, so placed on no change and bisected (a red that names no unit is not, 499 T34).
+// a failing test in a file no change holds, so placed on no change and bisected (a red that names no unit is not).
 pub(super) const BAD: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/bad\" ]; then for p in $$(cat \"$$c/bad\"); do if [ -f \"$$p\" ]; then echo \"bad: $$p\"; echo \"thread 'bad' panicked at gate/bad/src/lib.rs:1:1:\"; exit 1; fi; done; fi\n";
 
-// T120's stand-in cover step (`tests/fixup.rs`'s): red with the `gap` file's text while the tree holds no `fixed.txt`.
+// A stand-in cover step, as `tests/fixup.rs` has one: red with the `gap` file's text while the tree holds no `fixed.txt`.
 const GAP: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/gap\" ] && [ ! -f fixed.txt ]; then cat \"$$c/gap\"; exit 1; fi\n";
 
-// While the common directory holds `own`: `g.txt` red in its coverage until `mend.txt` stands beside it, then `mend.txt` itself, the one
-// file the fix-up adds (461 T156).
+// While the common directory holds `own`: `g.txt` red in its coverage until `mend.txt` stands beside it, then `mend.txt` itself,
+// the one file the fix-up adds.
 const OWN: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/own\" ] && [ -f g.txt ]; then f=g.txt; if [ -f mend.txt ]; then f=mend.txt; fi; echo \"$$f - lines no test reaches: 3\"; exit 1; fi\n";
 
-// A `make done` the tree's gate lock refused, once (464 T88): the common directory's `busy` file printed and removed.
+// A `make done` the tree's gate lock refused, once: the common directory's `busy` file printed and removed.
 const BUSY: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/busy\" ]; then cat \"$$c/busy\"; rm \"$$c/busy\"; exit 1; fi\n";
 
-// The re-check's stand-in (465 T20): green where the tree holds `lib/two/fixed.rs`, the fix a later hand-in carries.
+// The re-check's stand-in: green where the tree holds `lib/two/fixed.rs`, the fix a later hand-in carries.
 const RECHECK: &str = "rust-recheck:\n\t@test -f lib/two/fixed.rs\n";
 
 // A staged world whose landing and gate read the stand-ins above, on `origin/main` before `staging` and `develop` are made there.
@@ -108,8 +109,8 @@ fn a_red_only_in_what_one_pass_fixes_waits_for_one_fix_up_on_the_candidate_and_t
     a_fix_up_red_only_in_its_own_file_is_dropped_and_the_candidate_formed_again(&w, &l);
 }
 
-// The same world's next batch (491 T11): a fix-up red only in its own file (461 T156) is dropped and the candidate formed again at the
-// snapshot without it, the batch's ref deleted, so the red that asked it ejects its change and the rest lands.
+// The same world's next batch: a fix-up red only in its own file is dropped and the candidate formed again at the snapshot without
+// it, the batch's ref deleted, so the red that asked it ejects its change and the rest lands.
 fn a_fix_up_red_only_in_its_own_file_is_dropped_and_the_candidate_formed_again(
     w: &World,
     l: &Lane,
@@ -147,7 +148,7 @@ fn a_placed_red_holds_its_change_out_fixed_on_top_and_staging_keeps_it() {
     let w = bad_world("lane-snapshot-placed");
     let one = w.on_develop("T01", "a.txt", "a\n");
     let two = w.on_develop("T02", "lib/two/x.rs", "x\n");
-    // a hand-in that reached staging after the snapshot: it stays there through the revert
+    // a hand-in that reached staging after the snapshot: it stays there through the ejection
     let staging_only = {
         let develop = tip(&w, "refs/heads/develop");
         let s = w.on_develop("T03", "c.txt", "c\n");
@@ -176,8 +177,8 @@ fn a_placed_red_holds_its_change_out_fixed_on_top_and_staging_keeps_it() {
     let ejects = of(&w, "eject");
     assert_eq!(ejects.len(), 1);
     assert_eq!(ejects[0]["change"], json!(two));
-    // 477 T644: develop holds the change, so nothing is reverted on staging or the candidate - it is held out of the candidate and
-    // fixed on top by its integrate repair
+    // develop holds the change, so nothing is reverted on staging or the candidate - it is held out of the candidate and fixed on
+    // top by its integrate repair
     assert_eq!(ejects[0]["why"], "red");
     assert!(of(&w, "revert").is_empty());
     assert_eq!(of(&w, "held-out")[0]["held"], json!([two]));
@@ -196,7 +197,8 @@ fn a_placed_red_holds_its_change_out_fixed_on_top_and_staging_keeps_it() {
     assert!(tree_holds(&w, &staging, "lib/two/x.rs"));
     assert!(tree_holds(&w, &staging, "c.txt"));
     assert!(ancestor(&w, &staging_only, &staging));
-    // built on refused: an older batch's line at an ejection (none is written since 477 T644), answered at that tree's hand-in
+    // a `built-on-refused` line at an ejection, which only an older batch wrote, is answered at that tree's hand-in; this ejection
+    // writes none
     let pool = || log::lines_of(&w.common.join(l7r_base::names::POOL_LOG));
     let refused = |at: &str| -> Vec<Value> {
         pool()
@@ -231,10 +233,10 @@ fn level(w: &World) {
     }
 }
 
-// A BISECTION END TO END (491 T11): a red no change is placed on searched by prefix. A prefix whose first pass refuses a spec row a later
-// commit of the chain fixed (465 T16) and a GM question a later one settled (468 T118) is brought again and gated alone, never pushed. That
-// gate refused by the tree's lock, no live gate holding it, stops the runner with the batch open and nothing ejected, and its next start
-// goes on (464 T88). The green prefix past it is pushed at once; the bad change is ejected as a placed one is.
+// A bisection end to end: a red no change is placed on searched by prefix. A prefix whose first pass refuses a spec row that a
+// later commit of the chain fixed, and a GM question that a later one settled, is brought again and gated alone, never pushed. That
+// gate refused by the tree's lock, no live gate holding it, stops the runner with the batch open and nothing ejected, and its next
+// start goes on. The green prefix past it is pushed at once; the bad change is ejected as a placed one is.
 fn a_prefix_refused_is_gated_alone_and_the_red_past_it_ejected(w: &World, l: &Lane) {
     const PART: &str = "specs/461-x/archive/refuse.md";
     const ROWS: &str = "specs/461-x/gm-review.jsonl";
@@ -277,8 +279,8 @@ fn a_prefix_refused_is_gated_alone_and_the_red_past_it_ejected(w: &World, l: &La
     std::fs::remove_file(w.common.join("bad")).unwrap();
 }
 
-// Two ends that eject nothing: a green gate whose push fails twice is ONE `integrate` entry (464 T02), and a placed red `staging`'s tip no
-// longer has is dropped by its re-check there, the step quiet after it until `develop` moves (465 T20).
+// Two ends that eject nothing: a green gate whose push fails twice is one `integrate` entry, and a placed red `staging`'s tip no
+// longer has is dropped by its re-check there, the step quiet after it until `develop` moves.
 fn the_batch_s_other_ends(w: &World, l: &Lane) {
     level(w);
     let ejects = of(w, "eject").len();
@@ -312,8 +314,8 @@ fn the_batch_s_other_ends(w: &World, l: &Lane) {
     std::fs::remove_file(w.common.join("phase-T07")).unwrap();
 }
 
-// THE STEP'S FORMING on a main `develop` does not merge clean with: while `staging` holds the taken main no batch forms (468 T136); where no
-// taking is made or open, one `integrate` entry names both tips and the files in conflict, and the next step waits (464 T11).
+// The step's forming on a main `develop` does not merge clean with: while `staging` holds the taken main no batch forms; where no
+// taking is made or open, one `integrate` entry names both tips and the files in conflict, and the next step waits.
 fn a_main_in_conflict_is_waited_on_or_filed_once(w: &World, l: &Lane) {
     level(w);
     let d = w.on_develop("T03", "s.txt", "s\n");
@@ -344,7 +346,7 @@ fn a_main_in_conflict_is_waited_on_or_filed_once(w: &World, l: &Lane) {
     );
     git(&w.clone, &["update-ref", "refs/heads/staging", &taken]);
     let filed = repairs::read(&w.common).len();
-    // both declines are read as standing for that main by the critical slot and the status line (497 T31)
+    // both declines are read as standing for that main by the critical slot and the status line
     let main = tip(w, "origin/main");
     let stands = || {
         let lane = w.lane();
@@ -376,8 +378,8 @@ fn a_main_in_conflict_is_waited_on_or_filed_once(w: &World, l: &Lane) {
     assert_eq!(repairs::read(&w.common).len(), filed + 1);
 }
 
-// The kept test's second half (491 T05): `develop` ahead of main with no hand-in - a filing the tier ran is fast-forwarded onto main,
-// then engine code is gated and lands alone, each with the mirror refreshed from the coordinator's tree (464 T159, T163, 463 T052).
+// `develop` ahead of main with no hand-in: a filing the tier ran is fast-forwarded onto main, then engine code is gated and lands
+// alone, each with the mirror refreshed from the coordinator's tree.
 fn develop_s_own_commits_reach_main(w: &World, l: &Lane) {
     let script = "#!/bin/sh\npwd -P > \"$(git rev-parse --git-common-dir)/mirrored-in\"\n";
     put(&w.clone, "scripts/sync-with-main.sh", script);

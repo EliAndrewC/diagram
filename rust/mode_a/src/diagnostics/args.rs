@@ -1,12 +1,12 @@
-// The two diagnostics' command lines as `argparse` read them (feature 449 T150): positionals and options in any order, a long option
-// by any unambiguous prefix (`--pa` is `--page`), its value as the next word or after `=`, the last of a repeated option kept, `--`
-// ending the options, a word that looks like a negative number a value, and `-h`/`--help` the help. A malformed line exits 2 with
-// empty stdout, held to the Python's; argparse's own stderr wording is not bound (`ask:449-usage-text`), so the refusal is one line
-// naming the tool and the complaint.
+// The two diagnostics' command lines, read by the rules of Python's `argparse`: positionals and options in any order, a long option by
+// any unambiguous prefix (`--pa` is `--page`), its value as the next word or after `=`, the last of a repeated option kept, `--` ending
+// the options, a word that looks like a negative number read as a value, and `-h` or `--help` asking for the help. The caller answers a
+// malformed line with exit 2 and one line naming the tool and the complaint.
 //
 // Research: the diagnostics' arguments - NONE: the command line read, no map decision
 
-// What an option takes: nothing (a flag), a value, or a value read as an `int` (refused where it is met, as argparse converts it).
+// What an option takes: nothing (a flag), a value, or a value read as an `int`, which is refused where it is met, even before a later
+// `-h`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Takes {
     Flag,
@@ -27,7 +27,7 @@ pub enum Parsed {
     Help,
 }
 
-// `argparse`'s `_negative_number_matcher`: `^-\d+$|^-\d*\.\d+$`.
+// Whether `argparse` would take `word` for a negative number: `^-\d+$|^-\d*\.\d+$`.
 fn negative_number(word: &str) -> bool {
     let Some(rest) = word.strip_prefix('-') else {
         return false;
@@ -40,7 +40,7 @@ fn negative_number(word: &str) -> bool {
 }
 
 // The option `word` names (`--name`, an unambiguous prefix of one, or `-h`), and the value given after `=`; none when it is a
-// positional.
+// positional. An option of no known name comes back with an empty one.
 fn option_of(word: &str, opts: &[Opt]) -> Result<Option<(Opt, Option<String>)>, String> {
     if word == "-h" {
         return Ok(Some((("help", Takes::Flag), None)));
@@ -69,12 +69,11 @@ fn option_of(word: &str, opts: &[Opt]) -> Result<Option<(Opt, Option<String>)>, 
     }
 }
 
-// The line read against `opts`. An unknown option is kept aside and refused only at the end, as argparse's extras are - so a later
-// `-h` still answers with the help.
+// The line read against `opts`. An unknown option is kept aside and refused only at the end, so a later `-h` still answers with the
+// help.
 //
 // # Errors
-// The complaint argparse would exit 2 on: an unknown or ambiguous option, a missing value, a value given to a flag, an `int` that is
-// none.
+// The complaint: an unknown or ambiguous option, a missing value, a value given to a flag, an `int` that is none.
 pub fn parse(args: &[String], opts: &[Opt]) -> Result<Parsed, String> {
     let mut positionals = Vec::new();
     let mut options: Vec<(&'static str, String)> = Vec::new();
@@ -122,8 +121,8 @@ pub fn parse(args: &[String], opts: &[Opt]) -> Result<Parsed, String> {
     })
 }
 
-// `int(text)` as an `argparse` `type=int` reads it: surrounding whitespace, a sign, digits with single underscores between them; a
-// value past `i64` held at its bound (a channel delta of 0 to 255 is compared with it, so the bound answers as the true value would).
+// An integer as Python's `int(text)` reads one: surrounding whitespace, a sign, digits with single underscores between them. A value
+// past `i64` is held at its bound (it is compared with channel values of 0 to 255, so the bound answers as the true value would).
 //
 // # Errors
 // Text that is no integer.

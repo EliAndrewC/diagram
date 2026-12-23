@@ -1,5 +1,5 @@
-// The sheet's text labels with an ESTIMATED box (feature 449 T170, `parse.py`'s `_parse_labels`, `_bold_char_w` and `_unescape`): the
-// box from the font size by the string's length, a wrapped caption one line per `<tspan>`, a quarter-turned label stood on its end.
+// The sheet's text labels, each with an ESTIMATED box, since nothing here measures type: its width from the font size and the string's
+// length, a wrapped caption one line per `<tspan>`, a quarter-turned label stood on its end.
 //
 // Research:
 //     the labels' boxes - NONE: a caption's box estimated from its text, deciding nothing about a building
@@ -27,14 +27,16 @@ static ROTATE: LazyLock<Regex> =
     LazyLock::new(|| py(r"rotate\(\s*([\-\d.]+)[\s,]+([\-\d.]+)[\s,]+([\-\d.]+)\s*\)"));
 static LETTER: LazyLock<Regex> = LazyLock::new(|| py(r"\A\p{L}\z"));
 
-// A text's characters as drawn: the three entities the sheets write.
+// A text's characters as drawn. The sheets write only these three entities.
 fn unescape(s: &str) -> String {
     s.replace("&amp;", "&")
         .replace("&lt;", "<")
         .replace("&gt;", ">")
 }
 
-// Per-character advance for BOLD text: caps labels run wider than mixed-case ones (a letter is Python's `isalpha`, a Unicode letter).
+// A BOLD character's advance as a fraction of the font size: a label in capitals runs wider than a mixed-case one. Only letters are asked
+// for their case, so a figure or a space in a label of capitals does not make it read as mixed; a label with no letter takes the narrower,
+// mixed width.
 fn bold_char_w(text: &str) -> f64 {
     let letters: Vec<char> = text
         .chars()
@@ -52,18 +54,18 @@ fn bold_char_w(text: &str) -> f64 {
     }
 }
 
-// A count as Python's `int` meets a float: exactly, a label being far shorter than 2^53 characters.
+// A count as a float, exact: a label is far shorter than the largest `u32`, and an `f64` holds every one of those.
 fn count(n: usize) -> f64 {
     f64::from(u32::try_from(n).unwrap_or(u32::MAX))
 }
 
-// Text labels with an estimated box (font size by string length) and their draw-order offset.
+// Every text label of the sheet with its estimated box; `pos` is its offset in the sheet, which is its draw order.
 //
 // Research:
 //     its salts, guards and sentinels - NONE: they decide nothing about the place - 0.78 (font ascent figure)
 //
 // # Errors
-// A position, size, spacing, line drop or rotation the Python's `float()` refuses.
+// A position, size, spacing, line drop or rotation that is no number.
 pub fn parse_labels(text: &str) -> Result<Vec<Label>, Error> {
     let offsets = Offsets::new(text);
     let mut out = Vec::new();
@@ -81,8 +83,8 @@ pub fn parse_labels(text: &str) -> Result<Vec<Label>, Error> {
         let (at_x, at_y) = (float(xs)?, float(ys)?);
         let fs = float(attr.get("font-size").map_or("13", String::as_str))?;
         let ls = float(attr.get("letter-spacing").map_or("0", String::as_str))?;
-        // a wrapped caption is one line per <tspan dy>: its block is its widest line by its lines' height (feature 267); only tspans that
-        // each set their own x are lines, an inline tspan continuing the line it is in
+        // a wrapped caption is one line per `<tspan dy>`: its block is as wide as its widest line and as tall as its lines together. Only
+        // tspans that each set their own x are lines; an inline tspan continues the line it is in
         let spans: Vec<(String, String, String)> = TSPAN
             .captures_iter(body)
             .map_while(Result::ok)

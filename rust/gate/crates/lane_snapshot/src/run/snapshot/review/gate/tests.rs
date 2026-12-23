@@ -1,12 +1,12 @@
-// The gated attempt's reading on an attempt's text held in memory (491 T04, plan D1, D4): no git, no `make`.
+// The gated attempt's reading on an attempt's text held in memory: no git, no `make`.
 
 use super::*;
 use crate::run::fixup::head::Lint;
 use l7r_gate_reviews::reviews::tier_review::Class;
 use serde_json::json;
 
-// The plan gate's row owing batch lane-1's own review, whole (464 T113, lane-32) and cut to its tail (464 T127, lane-36), `more`
-// another entry it owes.
+// The plan gate's row owing batch lane-1's own review, opening with `head`: the row whole, or cut to its tail as the first pass may
+// cut it. `more` is another entry it owes.
 fn own_row(head: &str, more: &str) -> String {
     format!("land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  plan-gate.sh: {head} | batch lane-1 has tier review findings open (review f1 scope; review f2 scope) - the batch's one fix-up builder's (FR-004); its commit then: make tier-review DO=fixed BATCH=lane-1 COMMIT=<sha>, which bundles the fix-up's check, and its reply with REPLY= (464 T28){more} | The reviewer reads the whole plan against request.md and spec.md, lists its decisions and rules on | each one that narrows what was asked.\n")
 }
@@ -116,7 +116,7 @@ fn a_green_gate_leaves_the_review_s_units_alone_the_fix_up_s() {
     assert_eq!(read.refused, attribute::Refusal::None);
 }
 
-// 464 T20 (batch lane-15): the gate's red on a file no change holds - still all one pass's, its verdict unplaced.
+// The gate's red on a file no change holds: still all one pass's, its verdict unplaced.
 #[test]
 fn a_gate_red_placed_on_no_change_stays_unplaced_beside_the_finding_and_is_one_pass_s() {
     let read = Read::of(&reds(&gap("z.txt")), &set("b.txt"), Vec::new());
@@ -139,7 +139,7 @@ fn a_finding_s_change_joins_the_candidates_of_a_gate_red_two_changes_touch() {
     );
 }
 
-// 464 T67 (batch lane-24): the first pass beside the gate, its refusal read at the attempt the fix-up is owed from.
+// The first pass's refusal is read at the attempt the fix-up is owed from, beside the gate's red.
 #[test]
 fn a_first_pass_s_refusal_beside_a_one_pass_red_is_read_at_that_attempt() {
     let row = "push-checks: an audit entry is owed";
@@ -214,8 +214,8 @@ fn a_red_review_s_units_go_out_by_change() {
     assert_eq!(first_out(&r), want);
 }
 
-// 468 T224 (found by 468 T205): the gate beside a fix-up's check is attempt `n` again, its file its own, so the red gate's log its
-// `fixup` line names is never written over.
+// The gate beside a fix-up's check can be attempt `n` again, so its file is its own: the red gate's log, which the `fixup` line
+// names, is never written over.
 #[test]
 fn the_gate_beside_a_fix_up_s_check_keeps_a_file_of_its_own() {
     let first = super::super::beside_name("lane-1", 1, None);

@@ -1,4 +1,4 @@
-// Feature 472 T35: every `slot-wait` line of the window reconciled in the footnote - booked, tied to no run, or counted once.
+// Every `slot-wait` line of the window is reconciled in the footnote: booked, tied to no run, or counted once.
 
 use super::super::where_time::columns::Runs;
 use super::slots::note;

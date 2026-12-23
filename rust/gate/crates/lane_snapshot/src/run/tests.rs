@@ -1,8 +1,7 @@
-// The batch run on a scratch world (feature 461 T14): the main checkout, a bare `origin`, the coordinator's tree (the clone) and the
-// lane's tree under its `.worktrees/` in the pool's registry (476 T35) and two pool trees, the landing a stand-in `make land` in the
-// clone's own Makefile that pushes and, as the real one does, ticks nothing (TASK_TICK_BRANCH.landing_ticks_nothing). What the run
-// decides is tested beside the code on descriptions held in memory (feature 491, plan D1, D4); here stand the tests kept end to end
-// and those not yet rewritten, each with its reason in `specs/491-fast-tests/plan/map-runner-run.tsv`. `l7r_gate_lane_batch` runs these
+// The batch run on a scratch world: the main checkout, a bare `origin`, the coordinator's tree (the clone) and the lane's tree
+// under its `.worktrees/` in the pool's registry and two pool trees, the landing a stand-in `make land` in the clone's own Makefile
+// that pushes and, as the real one does, ticks nothing (TASK_TICK_BRANCH.landing_ticks_nothing). What the run decides is tested
+// beside the code on descriptions held in memory; here stand the tests that need a repository. `l7r_gate_lane_batch` runs these
 // files too (its `whole_run`), for the run they drive is its own: so they name every crate in full, never by `crate::`.
 
 use std::fmt::Write as _;
@@ -24,7 +23,7 @@ use world::*;
 struct World {
     dir: TempDir,
     // The coordinator's tree, on `main`: where a test writes the clone's files (specs, rulings, the switch record) and commits and
-    // pushes them, as the session does in the develop branch layout (476 T35).
+    // pushes them, as the session does in the develop branch layout.
     clone: PathBuf,
     // The main checkout, holding the git common directory, detached once the world is made; the trees under its `.worktrees/`.
     checkout: PathBuf,
@@ -32,7 +31,7 @@ struct World {
 }
 
 impl World {
-    // The lane's tree, `<checkout>/.worktrees/land`, where the pool's registry names it (476 T35).
+    // The lane's tree, `<checkout>/.worktrees/land`, where the pool's registry names it.
     fn land(&self) -> PathBuf {
         self.checkout.join(l7r_base::layout::WORKTREES).join("land")
     }
@@ -57,7 +56,7 @@ impl World {
         let message = format!("{feature} {task}: work");
         git(&tree, &["commit", "-qm", &message]);
         let sha = git(&tree, &["rev-parse", "HEAD"]);
-        // a bundle's tasks (`T01,T02`) each kept under a ref, another feature's (`462:T02`, 464 T129) under its own feature's
+        // a bundle's tasks (`T01,T02`) each kept under a ref, another feature's (`462:T02`) under its own feature's
         for t in task.split(',') {
             let (f, t) = l7r_base::names::own(feature, t);
             git(
@@ -97,10 +96,9 @@ impl World {
     }
 }
 
-// The tests' lane environment: nothing set but the stream's reading (`stream::KNOB`, 468 T18), a day apart, so a test's gate is
-// read at its end alone however slowly it runs (485 T143, repair r569). WHY: at the default 5 s a loaded batch gate's reading fell
-// between a stand-in landing's gap and its Phase line, owed the fix-up early and turned three fix-up tests red (check-2896); the
-// stream's own tests set their knob.
+// The tests' lane environment: nothing set but the stream's reading (`stream::KNOB`), a day apart, so a test's gate is read at its
+// end alone however slowly it runs. At the default of 5 seconds, a reading on a loaded machine can fall between a stand-in
+// landing's gap and its Phase line, which owes the fix-up early and turns the test red. The stream's own tests set their knob.
 fn quiet_env(name: &str) -> Option<String> {
     (name == super::stream::KNOB).then(|| "86400".to_owned())
 }

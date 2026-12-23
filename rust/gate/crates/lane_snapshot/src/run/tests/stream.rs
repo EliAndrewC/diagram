@@ -1,15 +1,15 @@
-// THE GATE READ AS IT RUNS (feature 468 T18; the GM 2026-12-01: "we have to wait for everything to be finished before beginning
-// work fixing lint errors"), end to end. What the lane decides beside a running gate is tested on numbers and lines held in memory
-// (491 T07): `run/stream/step/tests.rs`, `stream/tests.rs`, `fixup/head/step/tests.rs`, `fixup/late/tests.rs`, `orphan/tests.rs`,
-// `fixup/unbriefed/tests.rs` and `fixup/tests/wake.rs`; each test removed is a row of `specs/491-fast-tests/plan/
-// map-runner-run.tsv`. The one kept is `e2e`'s, its stand-in gate and its builder's commits here.
+// The gate read as it runs, so that work on a lint error can begin before the whole gate has finished, end to end. What the lane
+// decides beside a running gate is tested on numbers and lines held in memory, under `rust/gate/crates/lane_batch/src/run/`:
+// `stream/step/tests.rs`, `stream/tests.rs`, `fixup/head/step/tests.rs`, `fixup/late/tests.rs`, `orphan/tests.rs`,
+// `fixup/unbriefed/tests.rs` and `fixup/tests/wake.rs`. The one test on real git is `e2e`'s, its stand-in gate and its builder's
+// commits here.
 
 use super::super::stream::{KNOB, WAKE_KNOB};
 use super::*;
 
 mod e2e;
 
-// A crate of the tooling's (468 T93, `fixup::head::WHOLE`).
+// A crate of the tooling's (`fixup::head::WHOLE`).
 const TOOL: &str = "rust/gate/crates/x";
 
 // The gate's stand-in: where the common directory holds `stream-red` and the tree no `fixed.txt` (the file the fix-up adds), the
@@ -46,7 +46,7 @@ fn phase_of(dir: &str, step: &str) -> String {
     )
 }
 
-// The lane's environment: the gate read every 0.1 s, each appended red's wake said at once (468 T37's hold at 0).
+// The lane's environment: the gate read every 0.1 s, each appended red's wake said at once (its hold at 0).
 fn fast(key: &str) -> Option<String> {
     match key {
         KNOB => Some("0.1".to_owned()),

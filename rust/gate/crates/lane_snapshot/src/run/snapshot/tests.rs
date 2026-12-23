@@ -1,4 +1,4 @@
-// The snapshot batch's hold and its quiet rule on a bare directory's log (491 T05, plan D1, D4): no git answers there.
+// The snapshot batch's hold and its quiet rule on a bare directory's log: no git answers there.
 
 use l7r_base::tempdir::TempDir;
 
@@ -112,15 +112,15 @@ fn a_pending_hold_writes_its_rows_to_a_file_of_its_own_or_names_the_one_it_canno
         .err()
         .unwrap();
     assert!(err.contains("lane-1.pending-1.log"), "{err}");
-    // a claims hold's file is its own kind's, its commands the claims round's (497 T59)
+    // a claims hold's file is its own kind's, its commands the claims round's
     let cmds = vec!["make claims-triage".to_owned()];
     let h = pre_gate_hold(&l, "lane-1", &waits, "claims", cmds.clone()).unwrap();
     assert!(h.attempt.ends_with("lane-1.claims-1.log"), "{}", h.attempt);
     assert_eq!(h.commands, cmds);
 }
 
-// Before the gate a tick a fix pending elsewhere holds is held first, with no command; a candidate with neither a pending fix nor an
-// engine owing a claim holds nothing (497 T59).
+// Before the gate a tick a fix pending elsewhere holds is held first, with no command; a candidate with neither a pending fix nor
+// an engine owing a claim holds nothing.
 #[test]
 fn before_the_gate_a_pending_fix_holds_first_and_nothing_holds_where_neither_does() {
     let dir = TempDir::new("lane-before-gate");
@@ -155,8 +155,8 @@ fn commits(of: &[HandIn]) -> Vec<&str> {
     of.iter().map(|h| h.commit.as_str()).collect()
 }
 
-// 468 T164, T176: the held changes leave the batch first and those built on them after, whatever their order, beside an earlier hold's;
-// the last hold's rows stand.
+// The held changes leave the batch first and those built on them after, whatever their order, beside an earlier hold's; the last
+// hold's rows stand.
 #[test]
 fn the_held_changes_are_folded_first_and_those_built_on_them_after() {
     let mut todo: Vec<HandIn> = ["T03", "T04", "T05", "T06"].map(change).to_vec();
@@ -179,8 +179,8 @@ fn the_held_changes_are_folded_first_and_those_built_on_them_after() {
     );
 }
 
-// 468 T136, T150: no batch forms where develop neither holds main nor merges clean with it and `staging` holds it or a taking is open;
-// nothing past the reading that settles it is asked.
+// No batch forms where develop neither holds main nor merges clean with it and `staging` holds it or a taking is open; nothing past
+// the reading that settles it is asked.
 #[test]
 fn a_taking_is_in_flight_only_where_develop_conflicts_with_a_main_taken_or_being_taken() {
     let asks = std::cell::Cell::new(0);
@@ -217,8 +217,8 @@ fn over_main(common: &Path, main: &str, batch: &str) -> String {
     r
 }
 
-// A red base's repair open holds the step while main stands there (477 T30), one it answered no more; a taking's of the same key holds
-// nothing here (477 T318) but is a taking in flight whichever tip of main it took (477 T136).
+// A red base's repair open holds the step while main stands there, one it answered no more. A taking's of the same key does not
+// hold it as a red base, but is a taking in flight whichever tip of main it took.
 #[test]
 fn a_red_base_s_open_repair_holds_the_step_and_a_taking_s_is_a_taking() {
     let dir = TempDir::new("lane-main-waits");
@@ -239,7 +239,7 @@ fn a_red_base_s_open_repair_holds_the_step_and_a_taking_s_is_a_taking() {
     assert!(!taking(common));
 }
 
-// 464 T11: a develop found not to merge clean with main waits while both tips stand, its repair answered or not.
+// A develop found not to merge clean with main waits while both tips stand, its repair answered or not.
 #[test]
 fn an_unmerged_snapshot_waits_until_either_tip_moves() {
     let dir = TempDir::new("lane-main-unmerged");
@@ -252,7 +252,7 @@ fn an_unmerged_snapshot_waits_until_either_tip_moves() {
     assert_eq!(main_waits(common, "another", "feed"), None);
 }
 
-// 465 T20: a red `staging`'s tip no longer has holds the step at the tip it froze, and says so.
+// A red `staging`'s tip no longer has holds the step at the tip it froze, and says so.
 #[test]
 fn a_green_re_check_holds_the_step_until_develop_moves() {
     let dir = TempDir::new("lane-quiet-recheck");
@@ -263,7 +263,7 @@ fn a_green_re_check_holds_the_step_until_develop_moves() {
     assert_eq!(quiet(&l, &lines, "another"), None);
 }
 
-// 464 T21: the fix-up a rebuilt candidate could not take is dropped on the log once, and one it took is left.
+// The fix-up a rebuilt candidate could not take is dropped on the log once, and one it took is left.
 #[test]
 fn a_fix_up_the_rebuilt_candidate_could_not_take_is_dropped_on_the_log() {
     let t = TempDir::new("lane-drop-fixup");
@@ -281,10 +281,10 @@ fn a_fix_up_the_rebuilt_candidate_could_not_take_is_dropped_on_the_log() {
     assert_eq!((lines.len(), &lines[0]["commit"]), (1, &json!("c0ffee")));
 }
 
-// THE SWITCH'S LANE SIDE (461 plan D24; 491 T15, from `run::tests::switch`'s two real-git switches): under the staged setting a hand-in
-// made at `origin` (or before its base was written) lands as an `origin` batch and one made onto `staging` or at `develop` waits for
-// develop's snapshot; switched back to `origin`, every waiting hand-in is the lane's, those made onto `staging` too. The switch's
-// record and grounds are `lane_tier`'s (`tiers/switch/tests.rs`), the hand-in's base the hand-in's own.
+// The switch's lane side: under the staged setting a hand-in made at `origin` (or before its base was written) lands as an `origin`
+// batch and one made onto `staging` or at `develop` waits for develop's snapshot; switched back to `origin`, every waiting hand-in
+// is the lane's, those made onto `staging` too. The switch's record and grounds are `lane_tier`'s (`tiers/switch/tests.rs`), the
+// hand-in's base the hand-in's own.
 #[test]
 fn under_the_staged_setting_only_origin_s_hand_ins_are_the_lane_s_and_at_origin_every_one_is() {
     let all = vec![change("T01"), change("T02"), change("T03"), change("T04")];
@@ -301,7 +301,7 @@ fn under_the_staged_setting_only_origin_s_hand_ins_are_the_lane_s_and_at_origin_
     );
 }
 
-// Each hand-in's base as its `done` line names it, none where it names none (a line from before 461 T133).
+// Each hand-in's base as its `done` line names it, none where it names none.
 #[test]
 fn a_hand_in_s_base_is_its_done_line_s() {
     let t = TempDir::new("lane-snapshot-bases");

@@ -1,24 +1,21 @@
-// A LANE FIX-UP'S PRE-WARM, AGAINST ITS BUILDER'S COVERAGE RUNS (468 T277): `l7r-gate measure fixup-prewarm --common <git common
-// dir> [--since ISO] [--until ISO]`, behind `make fixup-prewarm`.
+// A lane fix-up's pre-warm, against its builder's coverage runs: `l7r-gate measure fixup-prewarm --common <git common dir> [--since ISO]
+// [--until ISO]`, behind `make fixup-prewarm`. It shows whether the coverage builds made ahead in a fix-up's tree were ready when its
+// builder first needed them.
 //
-// WHY: 468 T235 and T257 read it by hand twice, with
-// `docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.sh` and `first_run.sh` and a `cat` of each
-// pre-warm log (`docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/results.md`). One command reads it by the
-// same method:
-//
-// - A FIX-UP is a `brief` line of `builder-pool.log` with kind `fixup` in the window, a repair counted once, by its first brief. Its
-//   WINDOW runs from that brief to its tree's next `release` line (open where none).
-// - ITS PRE-WARM is the pool log's `prewarm` line for its tree within 60 s of the brief: `--cover` (468 T255) or not, and its log's
-//   name (`prewarm-<repair>.log` where the line names none), read at `<common>/worktrees/<tree's name>/`. From that log
-//   (`rustc/prewarm.rs`'s lines): the coverage builds MOVED, those WARMED (`its coverage build is warm`) and FAILED (one killed as hung too, 468 T279), the gate's RED
-//   crates asked first, and how it ENDED - its stop line (its ceiling, the tree moved, a coverage run or a run of the checks took the
-//   rest) and the coverage builds that line leaves, else all done or no end line, the builds not reported counted left.
-// - ITS BUILDS are the `Phase` lines of `<common>/l7r-events/*.jsonl` on its tree in its window, a line repeated across the logs
-//   counted once: the pre-warm's own (`make` and step `prewarm`), and the builder's `make crate-checks` `cover-build` and `cover-run`.
-//   A pre-warm line carries no pid, so an earlier pre-warm's last builds on the tree after the brief are counted with it (r277's 3,
-//   2026-12-06). ITS FIRST COVERAGE RUN is T235's: the cover-build lines from the first that follow each other within 2 s, summed.
-//   Its cover-build and cover-run minutes are wall time, the lines' spans joined, as `make fixup-builders` reads them. Each crate of
-//   its cover-build lines is WARM where the log says its coverage build is, at the end of its last pre-warm build line.
+// - A FIX-UP is a `brief` line of `builder-pool.log` with kind `fixup` in the window, a repair counted once, by its first brief. Its WINDOW
+//   runs from that brief to its tree's next `release` line (open where none).
+// - ITS PRE-WARM is the pool log's `prewarm` line for its tree within [`PREWARM_LINE_S`] of the brief: `--cover` or not, and its log's name
+//   (`prewarm-<repair>.log` where the line names none), read at `<common>/worktrees/<tree's name>/`. From that log, whose lines
+//   `rust/gate/crates/rustc/src/rustc/prewarm.rs` writes: the coverage builds MOVED, those WARMED (`its coverage build is warm`) and FAILED
+//   (one killed as hung too), the gate's RED crates asked first, and how it ENDED. That is its stop line (its ceiling, the tree moved, a
+//   coverage run or a run of the checks took the rest) with the coverage builds the line leaves; without one, all done, or no end line and
+//   the builds not reported counted left.
+// - ITS BUILDS are the `Phase` lines of `<common>/l7r-events/*.jsonl` on its tree in its window, a line repeated across the logs counted
+//   once: the pre-warm's own (`make` and step `prewarm`), and the builder's `make crate-checks` `cover-build` and `cover-run`. A pre-warm
+//   line carries no pid, so an earlier pre-warm's last builds on the tree after the brief are counted with it.
+// - ITS FIRST COVERAGE RUN is the cover-build lines from the first on that follow each other within [`ONE_RUN_S`], summed.
+// - Its cover-build and cover-run minutes are wall time, the lines' spans joined, as `make fixup-builders` reads them. Each crate of its
+//   cover-build lines is WARM where the log says its coverage build is, at the end of its last pre-warm build line.
 
 use std::collections::HashSet;
 use std::fmt::Write as _;
@@ -40,7 +37,7 @@ const USAGE: &str =
 const DAY_S: f64 = 86_400.0;
 // How far the pool log's `prewarm` line may stand from its brief (both are written by one handout, in the same second).
 const PREWARM_LINE_S: f64 = 60.0;
-// T235's first coverage run: cover-build lines whose start follows the last's end within this many seconds.
+// One coverage run: cover-build lines each starting within this many seconds of the last one's end.
 const ONE_RUN_S: f64 = 2.0;
 
 // What a pre-warm's log says of its coverage builds.
@@ -50,7 +47,7 @@ pub struct Log {
     pub moved: Option<usize>,
     // The crates whose coverage build it warmed, in order.
     pub warmed: Vec<String>,
-    // The coverage builds that exited nonzero or were killed past `L7R_PREWARM_HUNG` (468 T279).
+    // The coverage builds that exited nonzero or were killed past `L7R_PREWARM_HUNG`.
     pub failed: usize,
     // The coverage builds left unbuilt.
     pub left: usize,

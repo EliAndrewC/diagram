@@ -1,8 +1,8 @@
-// THE GATE'S PROGRAM FOR THE LANE'S VERBS (499 T38, step 2 of the split 499 T31 measured): `l7r-gate-lane` - `lane`, and `lane-step`,
-// each step the task and land programs ask of the lane (499 T37's `LaneSteps`, [`lane_steps`]), `scripts/gates/l7r-gate.sh`'s `lane`
-// arm of `gate_program` ([`VERBS`]). It is built from the lane's crates alone, so an edit outside them rebuilds it not; a landing, which
-// runs under the lane's hold, runs here whole (`land-held`). `l7r-gate` answers the same verbs through [`dispatch`], and is the
-// runner's program: a runner's start asks develop's shared build (`L7R_GATE_TOOLS`), which is `l7r-gate`.
+// The gate's program for the lane's verbs, `l7r-gate-lane`: `lane`, and `lane-step`, by which the task and land programs ask a step
+// of the lane ([`lane_steps`]). They are the `lane` arm of `gate_program` in `scripts/gates/l7r-gate.sh` ([`VERBS`]). It is built
+// from the lane's crates alone, so that an edit outside them does not rebuild it. A landing runs under the lane's hold, so it runs
+// here whole (`land-held`). `l7r-gate` answers the same verbs through [`dispatch`], and is the runner's program: a runner's start
+// asks for develop's shared build (`L7R_GATE_TOOLS`), which is `l7r-gate`.
 
 use std::path::PathBuf;
 
@@ -19,13 +19,13 @@ pub const NAME: &str = "l7r-gate-lane";
 // two equal).
 pub const VERBS: &[&str] = &["lane", "lane-step"];
 
-// This binary, which the lane's start runs again as its runner (feature 461 T12).
+// This binary, which the lane's start runs as its runner where the lane's tree has no launcher (`runner::runner_exe`).
 #[must_use]
 pub fn exe() -> PathBuf {
     std::env::current_exe().unwrap_or_default()
 }
 
-// The working directory, where the lane (feature 461 T11: `make lane`, from any tree of the clone) and a step start.
+// The working directory, where the lane (`make lane`, from any tree of the clone) and a step start.
 fn here() -> PathBuf {
     std::env::current_dir().unwrap_or_default()
 }

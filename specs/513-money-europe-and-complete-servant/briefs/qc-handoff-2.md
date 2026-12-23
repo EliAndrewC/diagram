@@ -121,7 +121,7 @@ IMPLEMENTATION-CHECK LINES:
 
 FOR THE MERGE: `research/sources/010-works-cited/32870-adams-1825-complete-servant.html`, its `Used for:` line: with the words `qc-handoff.md` asks, add "a household's quantities, its wine and preserve recipes, an estate's books and an apprentice's indenture,".
 
-WAITS ON: queue A's `research/questions/0456-what-did-a-years-goods-a-days-labor-and-a-roof-cost-in-london-and-southern-england-in-the-1820s.html`, in `pages6` and not in this tree. When both are merged, 0462's section `english-estate-1825-staff` may name it for the day laborer whose pay the book does not give.
+WAITS ON: queue A's `0456-what-did-a-years-goods-a-days-labor-and-a-roof-cost-in-london-and-southern-england-in-the-1820s.html`, in `pages6` and not in this tree. When both are merged, 0462's section `english-estate-1825-staff` may name it for the day laborer whose pay the book does not give.
 
 FOR A CORRECTION TASK: none.
 - S4 wrote no continuation: nothing of Q3 or Q4 is left.

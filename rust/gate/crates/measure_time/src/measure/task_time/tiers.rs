@@ -1,25 +1,20 @@
-// The batches and the carries read from the logs, for the booking's second tier (feature 451 T298; the rule is `book/tier.rs`'s doc).
+// The batches and the carries read from the logs, for the booking's second tier (the rule is `book/tier.rs`'s doc).
 //
 // A BATCH is found from the landing's own `Phase` lines, never from its run's label: each `src: land`, `step: end` line carries its
-// `tasks` and whether it `landed`, its `gate` step the gate's seconds. Attempts over the same tasks of one feature join one batch
-// until one lands. A `make land` run with no end line (in flight at the window's end, or killed) is an open attempt, its tasks
-// read from its command's `T=`, else the task its line names.
+// `tasks` and whether it `landed`, its `gate` step the gate's seconds. Attempts over the same tasks of one feature join one batch until
+// one lands. A `make land` run with no end line (in flight at the window's end, or killed) is an open attempt, its tasks read from its
+// command's `T=`, else the task its line names.
 //
-// A CARRY's task is not on its line (the mark names whatever the session last started: on 2026-11-26 T309's and T289's carries were
-// both logged under T305). It is read from the command's `FROM=<tree>` and the builder pool's log (`builder-pool.log` in the clone's
-// git directory, `make builder-tree`'s record): the task holding that tree when the carry's run BEGAN. Read at the run's end it was
-// the next task's wherever a landing's release and the next handout retook the tree in the run's last second: on 2026-11-26 the carry
-// from diagram-backlog-t271 that ended 19:40:54Z was booked to T308, which took the tree at 19:40:54Z, where T301 had held it until
-// then (451 T346).
+// A CARRY's task is not taken from its line, whose mark names whatever the session last started. It is read from the pool's `done` rows,
+// which name the commit and the tree of each hand-in, because a tree is released at `make builder-done` and may be handed to the next
+// task BEFORE its carry. A `COMMIT=` names the done row whose commit it opens, or is itself a done ref `refs/l7r/done/<feature>-<task>`
+// or a task branch `task/<feature>-<T1>[+<T2>...]`, whose name holds the tasks. A `FROM=<tree>` alone names the tree's last done row at
+// or before the run's start.
 //
-// WHICH DONE IT CARRIED (471 T11). Since 451 T394's dispatch-first order a tree is released at `make builder-done` and handed to
-// the next task BEFORE its carry, so the holder at the run's start was the NEXT task's for a `make carry FROM=<tree>`, and a
-// `make carry COMMIT=<sha>` (no `FROM`) was no carry at all (72 main-session carries over 2026-11-27T02:00Z to 14:29Z; found by
-// 451 T510's builder). The pool's `done` rows name the commit and the tree each hand-in kept, so a carry is read from them first:
-// `COMMIT=` names the done row whose commit it opens (or the done ref `refs/l7r/done/<feature>-<task>` names its task, or a task
-// branch `task/<feature>-<T1>[+<T2>...]` its tasks, 463 T154), and a
-// `FROM=` alone the tree's last done row at or before the run's start. The holder at the run's start stands only where neither
-// is found (a tree with no done row yet: the log before 2026-11-27T01:59Z).
+// Where neither is found (a tree with no done row yet), the carry is the task's that held the `FROM=` tree when the run BEGAN, by the
+// builder pool's log (`builder-pool.log` in the clone's git directory, `make builder-tree`'s record), and a command with no `FROM=` is no
+// carry. Read at the run's end it could be the next task's: a landing's release and the next handout can both fall in the run's last
+// second.
 
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -70,7 +65,7 @@ pub fn takes_in(texts: &[String]) -> Vec<Take> {
                 dir_name(&field("tree")),
                 field("detail"),
             );
-            // every row that hands the tree to a holder, a tree's `make` for a task among them (451 T391: T274's carry)
+            // every row that hands the tree to a holder: a tree's first holder is written as its `make`, never as a `take`
             let handed = super::held::opens(&field("event"), &super::held::holder(&take.2).1);
             if handed && !out.contains(&take) {
                 out.push(take);
@@ -104,8 +99,8 @@ pub fn hand_ins_in(texts: &[String]) -> Vec<HandIn> {
     out
 }
 
-// The task a carry's command carried, from the hand-ins `handed` before `t0` (the module's doc): its `COMMIT=`'s done row (or
-// done ref), else its `FROM=` tree's last done row; `None` where neither names one.
+// The task a carry's command carried, from the hand-ins `handed` before `t0` (the module's doc): the one its `COMMIT=` names, as a done
+// ref, a task branch or a done row's commit, else its `FROM=` tree's last done row; `None` where neither names one.
 fn carried_by(command: &str, t0: f64, handed: &[HandIn]) -> Option<String> {
     let arg = |re: &Regex| re.captures(command).ok().flatten().map(|m| m[1].to_owned());
     if let Some(commit) = arg(&COMMIT) {
@@ -128,9 +123,9 @@ fn carried_by(command: &str, t0: f64, handed: &[HandIn]) -> Option<String> {
         .map(|h| h.3.clone())
 }
 
-// The tasks a `COMMIT=` naming a handout's task branch (`task/<feature>-<T1>[+<T2>...]`, whole or under `refs/heads/`) carried,
-// as a `done` row's detail reads them (`<feature> T1,T2`; a task of another feature `464:T82`), read by `task_refs::names`
-// (463 T154); `None` for any other name.
+// The tasks a `COMMIT=` naming a handout's task branch (`task/<feature>-<T1>[+<T2>...]`, whole or under `refs/heads/`) carried, as a
+// `done` row's detail reads them (`<feature> T1,T2`; a task of another feature `464:T82`), read by `task_refs::names`; `None` for any
+// other name.
 fn branch_tasks(commit: &str) -> Option<String> {
     let full = if commit.starts_with("refs/") {
         commit.to_owned()
@@ -290,7 +285,7 @@ pub fn batches(
         if tasks.is_empty() {
             tasks.push(r.task.clone());
         }
-        // in flight with no gate line yet (a line is written at its step's end): its whole span, a GUESS (471 T02)
+        // in flight with no gate line yet (a line is written at its step's end): its whole span, a GUESS
         let mut held = spans_in(&feature, r.t0, r.t1);
         if held.is_empty() {
             held.push((r.t0, r.t1));
@@ -325,11 +320,11 @@ pub fn batches(
     for b in &mut out {
         let end = b.attempts.last().map_or(0.0, |a| a.t1);
         for task in &b.tasks {
-            // a task of another feature listed `<number>:T<n>` (461 T196) is carried under its own feature
+            // a task of another feature, listed `<number>:T<n>`, is carried under its own feature
             let (number, id) = super::book::tier::split_own(task)
                 .unwrap_or((b.feature.split('-').next().unwrap_or_default(), task));
-            // the task's FIRST carry before the landing: a second (a repair's) is the batch's own
-            // a bundle's carry is each of its tasks' (451 T393): the holder's detail is read by `held::holder`
+            // the task's FIRST carry before the landing: a second (a repair's) is the batch's own. A bundle's carry is each of its
+            // tasks', so the holder's detail is read by `held::holder`
             let first = carried.iter().find(|(_, at, detail)| {
                 let (f, held) = super::held::holder(detail);
                 *at <= end && f.split('-').next() == Some(number) && held.iter().any(|h| h == id)

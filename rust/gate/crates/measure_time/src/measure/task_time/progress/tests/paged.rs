@@ -1,5 +1,5 @@
-// A page session booked as a builder's family is (471 T08): the sessions its runner's log started, their lines and open calls,
-// their task and the open session's context; its agents are its own, never the session's.
+// A page session booked as a builder's family is: the sessions its runner's log started, their lines and open calls, their task and the
+// open session's context; its agents are its own, never the session's.
 
 use super::*;
 
