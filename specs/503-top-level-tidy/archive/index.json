@@ -318,6 +318,9 @@
       ],
       "T13": [
         "tasks-done/039-T13-T13.md"
+      ],
+      "T45": [
+        "tasks-done/040-T45-T45.md"
       ]
     }
   },
@@ -383,7 +386,8 @@
       "tasks-done/036-T10-T10.md",
       "tasks-done/037-T49-T49.md",
       "tasks-done/038-T36-T36.md",
-      "tasks-done/039-T13-T13.md"
+      "tasks-done/039-T13-T13.md",
+      "tasks-done/040-T45-T45.md"
     ]
   },
   "bound": 20000

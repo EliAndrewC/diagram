@@ -188,15 +188,15 @@
    "declared": "spec-fidelity"
   },
   "### T11 Filing checklist (in place of the plan review)": {
-   "sha256": "1fe20ee834330c23b5bd2e3cb0bfd91bcd1286472113d96a2b0b6d8a91d61696",
+   "sha256": "6f0efc4b86308fecef0f97d25297572d0a6605becded14d7e36d5123ef9c8e23",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
+   "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
   "### T12 Filing checklist (in place of the plan review)": {
-   "sha256": "d3f6705f9056c9e2a45d20a1b7c15f0197d63cce2ef656d8eb840ae935f9d292",
+   "sha256": "dfd9cbdbddfce5d45c92a70fed5ae944ef2be1707b9e3e6403db7e03229bed96",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
+   "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
   "### T14 Filing checklist (in place of the plan review)": {
@@ -453,12 +453,6 @@
   },
   "### T35 (the sorting's findings applied)": {
    "sha256": "800da420a2c34f02ba6db80eaa73514fcecda5fa70f883f34a911e91680818fa",
-   "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
-   "declared": "spec-fidelity"
-  },
-  "### T36 (the last reader: guidance)": {
-   "sha256": "c73f9531817e1b89ada978e07f708046bf849e633a45a7b9e61301365b29a290",
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
@@ -794,9 +788,9 @@
    "declared": "spec-fidelity"
   },
   "### T65, T66, T80 Approach (checklist part A)": {
-   "sha256": "aa765521ba2187d98bd6cae948f9c91f3a620da919ae637b85e0cb834498fa91",
+   "sha256": "a7cf8b58c753ca24cd3a53e21b8b3027a8a0544a9e7ff4f1e6e3b300a86ecd32",
    "verdict": "CLEAR",
-   "reviewed": "2026-12-22",
+   "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
   },
   "### T67 (the live logs to `.tooling/logs/`)": {
@@ -2609,6 +2603,116 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "The plan says the deletion needs a build this tree lacks, and the GM himself split what compiles nothing from what compiles, the latter queued separately. The sweep's own purpose, CLAUDE.md files that describe what is there, is met by the mark; the deletion is handed on openly, not declined. The ruling covers leaving it out of T13 only, not leaving it undone"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T11 Filing checklist (in place of the plan review)",
+    "### T12 Filing checklist (in place of the plan review)",
+    "### T65, T66, T80 Approach (checklist part A)",
+    "(removed) ### T36 (the last reader: guidance)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T11 what is left",
+     "summary": "T11 leaves nothing; its reader's findings go to T13, which stands open to apply them",
+     "class": "within",
+     "why": "The findings are applied, not dropped: the GM's CLAUDE.md sweep (10:37 AM) keeps its adversarial reader and its corrections task."
+    },
+    {
+     "id": "T12 share read",
+     "summary": "Every swept file read whole, plus rustc_base's, which no sweep task changed, plus the folders that have no CLAUDE.md",
+     "class": "within",
+     "why": "He asked for the other CLAUDE.md files and for the folders lacking one to be looked at; the added file widens the reading."
+    },
+    {
+     "id": "T12 what is left",
+     "summary": "Each of the 12 findings is applied or answered by T13",
+     "class": "within",
+     "why": "Answering a finding with reasons is the ordinary end of a review; no finding is excused in advance."
+    },
+    {
+     "id": "T65 border with standing decisions",
+     "summary": "Before a new decision is written, search those standing that day; join the one making the same choice or write the border in both",
+     "class": "within",
+     "why": "Serves the settled standard of 10:47 AM: rules serving one choice share one decision, and two decisions that are one are a fault."
+    },
+    {
+     "id": "T65 passages found by words",
+     "summary": "A passage is found by its words, not its line number",
+     "class": "within",
+     "why": "Protects against losing or misplacing a passage whose source has shifted; drops nothing."
+    },
+    {
+     "id": "T65 order",
+     "summary": "The guidance moves wait on T36, T28; T80 after T66",
+     "class": "within",
+     "why": "Order only; the moves still wait on the corrected sorting."
+    },
+    {
+     "id": "T36 removed",
+     "summary": "The last reader's block goes: no third adversarial reading of the guidance sorting, so no CLEAN verdict before the guidance moves (SC-006), by the ruling ask:503-T36-guidance",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows SC-006 and the old Done, not the GM's request. At 10:47 AM he told the session to proceed on its judgment and left to it whether an adversarial check was needed; the check then settled, a reader who did not do the sort looking for misfiled, doubled or lost rules, was made twice over the lists. The purpose holds: all six remaining findings are applied as the reader wrote them before any move starts, sources are not deleted until their passages are moved, and T65 carries the ruling's search for doubled decisions into each move. Only a second person's reading of the corrected rows is given up. It stands on the ruling's own terms: T36 and SC-006 recorded as closed by the ruling, not as a CLEAN verdict."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T11 Filing checklist (in place of the plan review)",
+    "### T12 Filing checklist (in place of the plan review)",
+    "### T65, T66, T80 Approach (checklist part A)",
+    "(removed) ### T36 (the last reader: guidance)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T11 what is left",
+     "summary": "T11 leaves nothing; its reader's findings go to T13, which stands open to apply them",
+     "class": "within",
+     "why": "The findings are applied, not dropped: the GM's CLAUDE.md sweep (10:37 AM) keeps its adversarial reader and its corrections task."
+    },
+    {
+     "id": "T12 share read",
+     "summary": "Every swept file read whole, plus rustc_base's, which no sweep task changed, plus the folders that have no CLAUDE.md",
+     "class": "within",
+     "why": "He asked for the other CLAUDE.md files and for the folders lacking one to be looked at; the added file widens the reading."
+    },
+    {
+     "id": "T12 what is left",
+     "summary": "Each of the 12 findings is applied or answered by T13",
+     "class": "within",
+     "why": "Answering a finding with reasons is the ordinary end of a review; no finding is excused in advance."
+    },
+    {
+     "id": "T65 border with standing decisions",
+     "summary": "Before a new decision is written, search those standing that day; join the one making the same choice or write the border in both",
+     "class": "within",
+     "why": "Serves the settled standard of 10:47 AM: rules serving one choice share one decision, and two decisions that are one are a fault."
+    },
+    {
+     "id": "T65 passages found by words",
+     "summary": "A passage is found by its words, not its line number",
+     "class": "within",
+     "why": "Protects against losing or misplacing a passage whose source has shifted; drops nothing."
+    },
+    {
+     "id": "T65 order",
+     "summary": "The guidance moves wait on T36, T28; T80 after T66",
+     "class": "within",
+     "why": "Order only; the moves still wait on the corrected sorting."
+    },
+    {
+     "id": "T36 removed",
+     "summary": "The last reader's block goes: no third adversarial reading of the guidance sorting, so no CLEAN verdict before the guidance moves (SC-006), by the ruling ask:503-T36-guidance",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows SC-006 and the old Done, not the GM's request. At 10:47 AM he told the session to proceed on its judgment and left to it whether an adversarial check was needed; the check then settled, a reader who did not do the sort looking for misfiled, doubled or lost rules, was made twice over the lists. The purpose holds: all six remaining findings are applied as the reader wrote them before any move starts, sources are not deleted until their passages are moved, and T65 carries the ruling's search for doubled decisions into each move. Only a second person's reading of the corrected rows is given up. It stands on the ruling's own terms: T36 and SC-006 recorded as closed by the ruling, not as a CLEAN verdict."
     }
    ]
   }

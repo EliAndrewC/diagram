@@ -11,8 +11,6 @@ The documentation tasks come first; the compiled ones, from T51, are of low prio
       research: rendering
 - [ ] T44 [kind: docs/tooling] (waits: T28, T36 land) the engine guidance no program names moved, made decisions or deleted, by the passed sorting
       research: rendering
-- [ ] T45 [kind: docs/tooling] (waits: T28, T36 land) the map guidance no program names moved the same way
-      research: rendering
 - [ ] T46 [kind: docs/tooling] (waits: T28, T36 land) the research guidance no program names moved the same way
       research: rendering
 - [ ] T51 [kind: local/tooling] a documentation tree may delete a script, or the data that served one, where nothing in the tree names it; a file the build compiles never - rust/gate/crates/land_hand_in/, rust/gate/crates/core/src/comment_form/

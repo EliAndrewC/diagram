@@ -1,5 +1,7 @@
 # The diagram engine - dev loop
 
+Building maps and settlement maps are one project in one repository.
+
 Working on the engine (the `l7r/diagram/` packages and the pool generators), as opposed to drawing a map with it (that
 is [`docs/guidance/maps/usage.md`](../../docs/guidance/maps/usage.md)). This file auto-loads under `l7r/diagram/`, and `pool/CLAUDE.md`
 imports it. The project-wide doctrine - iterate once and gate once, the regression baseline in a
@@ -44,7 +46,6 @@ last efficient stage parked in `rust/parked/`), and the stage-by-stage reference
 | [`docs/guidance/engine/lessons.md`](../../docs/guidance/engine/lessons.md) | a fix is not working and you are about to try another - the dead ends already walked |
 | [`docs/guidance/engine/decisions.md`](../../docs/guidance/engine/decisions.md) | you are about to build on a property of the engine nobody decided, or leave a decision open |
 | [`docs/process/reviews.md`](../../docs/process/reviews.md) | you are about to launch a review check or write a feature's `## Occasions` |
-| [`docs/guidance/maps/package-boundary.md`](../../docs/guidance/maps/package-boundary.md) | you wonder whether Mode A and Mode B should be separate packages, or a Mode A `.gen.py` is about to appear |
 | [`docs/guidance/maps/migration-plan.md`](../../docs/guidance/maps/migration-plan.md) | you draw or script a settlement map (read it first; update its status table when a conversion lands) |
 | [`docs/guidance/engine/test-cost.md`](../../docs/guidance/engine/test-cost.md) | you are adding a test that rolls a map, or asking why the suite costs what it does |
 | [`docs/guidance/engine/rust-code.md`](../../docs/guidance/engine/rust-code.md) | you write or review Rust: lint exceptions, function length, tests, constants, lists that repeat code |
