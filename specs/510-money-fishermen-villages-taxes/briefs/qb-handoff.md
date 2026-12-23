@@ -87,3 +87,60 @@ WAITS ON:
 
 FOR A CORRECTION TASK:
 - none
+## Session S2, first continuation
+**Sections changed or new**
+- SECTION=0433/how-big-was-a-fishing-village-and-how-many-stood-along-a-coast (title again asks how many stood along a coast)
+- SECTION=0434/who-had-the-right-to-fish-and-what-did-leave-to-fish-cost
+- SECTION=0435/was-overfishing-known-and-what-was-done-about-it
+- SECTION=0436/how-did-villages-fight-over-fishing-grounds-and-what-did-it-cost
+- SECTION=0446/was-overfishing-known-in-europe (NEW, comparative; 0435 names it by file)
+**Verdicts, new or changed** (where the first session's section differs, this one stands)
+- Q1 size, Japan, sea (0433): ATTESTED ONLY FOR eastern Izu, 1799, a DATED table: mainly fishing Inatori 350 houses and 2,000 inhabitants, Kawana 190 and 850, Yawatano 104 and 510, Akazawa 18 and 80; and Bizen as before, with Shiriumi (274, 1,706, 100 sea boats).
+- Q1 fishing against farming (0433): ATTESTED ONLY FOR eastern Izu (mainly farming Naramoto 90 houses, Katase 60) and Bizen's pair.
+- Q1 how many along a coast (0433): ATTESTED ONLY FOR eastern Izu, 1799 (4 of 14 mainly fished, 2 half and half) and Edo's inner bay, 1816 (44 villages sealed one pact); 84 shores is a book's figure of 1903.
+- Q1 share of a province (0433): SILENT still, PROVISIONAL, KEY=510b-1. Izu's 662 of 1,480 houses is this project's arithmetic of houses standing in mainly fishing villages, and no province's.
+- Q1 lake, Japan (0433): ATTESTED ONLY FOR Suganoura, 1335: 72 houses, 5 entered as fishermen's. Rivers, Japan: SILENT, PROVISIONAL. Rivers and coast of China: no verdict, second continuation.
+- Q2 a right held by service (0434): ATTESTED ONLY FOR Shinagawa's fishing quarter, let off post-station duty in 1694 by its own return; the eight supplying shores of about 1650 are the word of 1903.
+- Q2 China, sea, grounds owned and sold (0434): ATTESTED ONLY FOR Zhangpu, late Ming, no price. A sale price: SILENT, PROVISIONAL, KEY=510b-2.
+- Q2 China, lake (0434): each pays his levy and fishes his stretch, Xingzi, date open.
+- Q3 closed season at sea, Japan (0435): ATTESTED ONLY FOR Edo Bay's sardine gill net, 1810, its reason the other fishermen's poor catches. Breeding as the reason: 1881 only, outside the window.
+- Q3 fine nets, Japan (0435): SILENT, PROVISIONAL; the 28-knot mesh of about 1700 is an unproved word of 1903.
+- Q3 closed seasons as law, China (0435): ATTESTED, Qin's statute and the edict of 961; keeping not shown. Poison: ATTESTED ONLY FOR one statesman's opinion, about 1700.
+- Q3 China's sea (0435): few fish ATTESTED ONLY FOR Fujian, 1776 and 1812; a decline is not said.
+- Q3 a measured decline (0435): SILENT still, PROVISIONAL, KEY=510b-3. Europe (0446): measured, and its historian answers that fishing was not the cause.
+- Q4 Japan, lake (0436): ATTESTED, Lake Biwa, 1688. League against new gear: ATTESTED ONLY FOR Edo Bay, 1816.
+- Q4 China (0436): a ruling ATTESTED ONLY FOR Xingzi, date open (1786 or the dynasty's last years); its cost in marriages, 28 before 1736 against 5 in 1796-1861; force on the shore ATTESTED ONLY FOR Zhangpu, late Ming. A suit's bill SILENT, PROVISIONAL, KEY=510b-4.
+**Grid, cells newly filled**: Q1 Japan 1335 (lake), 1799, 1816. Q2 Japan about 1650 and 1694; China late Ming. Q3 Japan 1810 (sea); China before 206 BC, 961, about 1700, 1776, 1812. Q4 Japan 1688 (lake), 1816; China late Ming, 1786 or later. Still empty: Q1 Japan 1336-1700 and China but for Penghu; Q2 Japan before 1640; Q3 Japan before 1700 at sea; Q4 Japan before 1640, China's sea by a dated case.
+**Canon beside**: unchanged; 0446 is comparative and has none. No contradiction.
+**Searches**: KEY=510b-1, 510b-2, 510b-3 and 510b-4 all OWED still. The HOLD stood at my start and when I wrote this.
+**New registry keys, ten**: yoshikawa-1963-izu, naiwan-gyosei-ndl-796387, shiga-kenshi-ndl-1218211, hkust-news-039, shuihudi-tianlu, songshi-01, rongcun-yulu-27, xiamen-zhi, tianxia-junguo-libing-39, poulsen-2008-dutch-herring.
+**Archive hash of each scan read** (`make archive-find URL=https://dl.ndl.go.jp/pid/<pid>/1/<koma>`)
+- 796387: koma 2 5b1b9c04e5bc; 3 c27599ba1447; 12 ce6f5ba636b0; 13 9c392f935343; 14 017284eb68f6; 15 9292750f9b96; 16 f937dc7b7684; 32 c5fbc19ae70d
+- 1218211: koma 476 109c9e0aa209. 900989: koma 59 dc6524382477. 1913045: koma 94 7508840f8f68
+- PDFs: Yoshikawa c3808fc2caeb (a scan with no text layer; the table is PDF page 3, printed p. 647); the Xingzi register, HKUST news 39 (PDF page = printed page less 10); Poulsen b08705f82b31 (PDF page = printed page plus 1).
+**Where the page departs from the passes**
+- The pact of 1816 has 43 villages' seals and one village held jointly, 44, all on the west and Kazusa sides; the pass took 84 for the roll of 1816. The 84 is the editor's.
+- The 1810 paper blames the net for frightening the sardines and glutting the bream: no word of a stock used up.
+- The Xingzi register, a magistrate's booklet in the pass, is known only from an undated copy completed in 2000.
+- Futo's counts in the Izu table are of 1710, so it is left out of the 1799 table; Yawatano's boats are left out as not clear.
+- The petition of 1376: one search, only books and blogs quoting it. Not cited.
+IMPLEMENTATION-CHECK LINES (0433 to 0436 as in the first section):
+- 0446: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'overfish|closed season' l7r pool
+**Edit guard**: 0433 to 0436 stood frozen, their first source-reader rounds returned and never answered (they ran on claims with no note). All 44 edits those rounds proposed were in the pages, checked one by one; the guard's FREEZE_OK escape was used with that reason.
+FOR THE MERGE:
+- as in the first section; nothing new.
+WAITS ON:
+- as in the first section; none is named in a page.
+FOR A CORRECTION TASK:
+- none
+**source-reader, all of this session's notes read** (scans: 3 Izu notes, then 18; texts: 16). Every finding was checked on the image or text and applied. What changed, where it differs from the lines above:
+- 0433: the 4 of 14 is the count of the table's own word; the geographer (p. 648) names 3 as leaning heavily on fishing, and Akazawa lived by firewood as much. He thinks the boat counts a little low. The table comes from a register, 豆州村々大概帳.
+- 0433: Suganoura lived by fishing in one of its papers and by carrying goods by boat in another. Akasaki of Bizen had about 6.3 ha of salt beach among its fields.
+- 0434: Shinagawa's fishing quarter was let off post-station duty because it stood on the station's own assessed land, not for its fish. The verdict above, a right held by service, is weaker by that: the service is attested, the exchange of duties is not.
+- 0434: the Xingzi ruling calls the open lake no one's private property and one ground the Li family's own.
+- 0435: 1776 let merchant boats licensed to fish go north; 1812 let fishing boats fish at Zhoushan. The Qin statute bans poisoning fish and gives no reason.
+- 0436: five villages claimed the middle sea in 1688, not three; Jorakuji was on the other side. Of the five marriages after 1796, three were to Li women from elsewhere, so none is known to join the two families of the suit.
+- 0446: the fall to a third, and the 30 years' sinking, are of the season's first voyage only.
+**A lead for 0434**: Yoshikawa 1963 p. 648: Inatori fished off its neighbors' shores by a privilege earned by towing official boats (御用船引舟役). And Shinagawa's quarter moved in 1655 because it disliked bearing both the station's duties and the shore's (NDL 796387 koma 16).
+**Round cap**: a third source-reader round on 0433 was allowed by the round-arbiter's batch ruling, because the second had left 14 notes unread for want of their claims file. Look in a bundle for what EXTRA= was to add: twice it was missing, and the files were copied into added/ by hand.
+**Checks still owed, all five questions**: quote-check (make quote-verbatim first), record-format, translation-check, intro-check on 0446 and 0433, source-applicability on the ten new entries. By the arbiter, 0433 takes no further source-reader round; quotations added from its findings: 0433 kibi 8 (salt beach) and shiga (goods by boat), 0434 hkust (Li ground).
