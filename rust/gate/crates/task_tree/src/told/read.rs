@@ -206,11 +206,12 @@ impl Repo {
         out
     }
 
-    // `ls-tree [-z] [--full-tree] [--name-only] <rev> <dir>/`: what stands directly in the directory.
+    // `ls-tree [-z] [--full-tree] [--name-only] <rev> <dir>/ ..`: what stands directly in each directory. Git goes down into every
+    // directory that is one of them or leads to one, and names what it meets there (498 T05).
     fn under(&self, i: usize, args: &[&str]) -> Output {
         let (flags, named): (Vec<&str>, Vec<&str>) = args.iter().partition(|a| a.starts_with('-'));
-        let [rev, dir] = named[..] else {
-            panic!("ls-tree of one directory is described, not {args:?}")
+        let [rev, dirs @ ..] = &named[..] else {
+            panic!("ls-tree of a revision is described, not {args:?}")
         };
         let Some(c) = self.commit(i, rev) else {
             return ended(128, "", &format!("fatal: Not a valid object name {rev}"));
@@ -218,14 +219,21 @@ impl Repo {
         // a directory's entry with all it holds, so its name moves with any file in it
         let mut entries: BTreeMap<String, (bool, String)> = BTreeMap::new();
         for (path, text) in &self.commits[&c].files {
-            let Some(rel) = path.strip_prefix(dir) else {
+            if !dirs.iter().any(|d| path.starts_with(d)) {
                 continue;
-            };
-            let (name, deeper) = rel.split_once('/').map_or((rel, ""), |(n, d)| (n, d));
+            }
+            let mut ends = path.match_indices('/').map(|(at, _)| at);
+            let cut = ends.find(|at| !dirs.iter().any(|d| d.starts_with(&path[..=*at])));
+            let (name, deeper) = cut.map_or((path.as_str(), ""), |at| path.split_at(at));
             let e = entries
                 .entry(name.to_owned())
-                .or_insert((rel.contains('/'), String::new()));
-            e.1 += &format!("{deeper}\0{text}\0");
+                .or_insert((cut.is_some(), String::new()));
+            if cut.is_some() {
+                e.1 += &format!("{deeper}\0{text}\0");
+            } else {
+                // a file's name is its text's, as `cat-file` says it
+                e.1.clone_from(text);
+            }
         }
         let end = if flags.contains(&"-z") { '\0' } else { '\n' };
         said(
@@ -237,7 +245,7 @@ impl Repo {
                         (false, true) => format!("040000 tree {}\t", id_of(held)),
                         (false, false) => format!("100644 blob {}\t", id_of(held)),
                     };
-                    format!("{all}{what}{dir}{name}{end}")
+                    format!("{all}{what}{name}{end}")
                 }),
         )
     }

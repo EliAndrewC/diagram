@@ -719,14 +719,11 @@ pub fn next(entries: &[Entry], states: &[State], f: &Facts) -> Next {
     }
 }
 
-// The feature directories of `clone` that hold a queue, in name order.
+// The feature directories of `clone` that hold a queue, in number order.
 #[must_use]
 pub fn queues(clone: &Path) -> Vec<PathBuf> {
-    let mut dirs: Vec<PathBuf> = std::fs::read_dir(clone.join("specs"))
-        .map(|d| d.filter_map(Result::ok).map(|e| e.path()).collect())
-        .unwrap_or_default();
+    let mut dirs = l7r_records::features::spec_dir::all(clone);
     dirs.retain(|d| d.join(QUEUE_FILE).is_file());
-    dirs.sort();
     dirs
 }
 
@@ -838,18 +835,11 @@ fn listed_in(dir: &Path) -> Option<BTreeSet<String>> {
 // Stop guard is never held on it.
 #[must_use]
 pub fn unlisted(clone: &Path, common: &Path, prefer: &str) -> Vec<Unlisted> {
-    let specs = clone.join("specs");
-    let mut dirs: Vec<String> = std::fs::read_dir(&specs)
-        .map(|d| {
-            d.filter_map(Result::ok)
-                .map(|e| e.file_name().to_string_lossy().into_owned())
-                .collect()
-        })
-        .unwrap_or_default();
-    dirs.sort();
-    let first = dirs
-        .into_iter()
-        .find(|d| !prefer.is_empty() && key_of(Path::new(d)) == prefer);
+    let first = Some(prefer).filter(|p| !p.is_empty()).and_then(|p| {
+        l7r_records::features::spec_dir::matching(clone, p)
+            .first()
+            .map(|d| l7r_records::features::spec_dir::name(d))
+    });
     let open =
         crate::builder_queue::readings::open_performance(clone, common, &first.unwrap_or_default());
     let known = policy::unpromoted::known_here(clone); // 477 T155: a target handed in is no new mechanism
@@ -858,7 +848,7 @@ pub fn unlisted(clone: &Path, common: &Path, prefer: &str) -> Vec<Unlisted> {
     for t in open.unwrap_or_default() {
         let listed = lines
             .entry(t.feature.clone())
-            .or_insert_with(|| listed_in(&specs.join(&t.feature)));
+            .or_insert_with(|| listed_in(&l7r_records::features::spec_dir::dir(clone, &t.feature)));
         if listed.as_ref().is_none_or(|l| l.contains(&t.id)) {
             continue;
         }

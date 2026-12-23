@@ -33,14 +33,8 @@ pub struct Ready {
 // # Errors
 // A tasks.md, a GM-review log or an event log a wait reads that cannot be read.
 pub fn ready_for_gm(root: &Path) -> Result<Vec<Ready>, String> {
-    let mut dirs: Vec<_> = std::fs::read_dir(root.join("specs"))
-        .into_iter()
-        .flatten()
-        .filter_map(Result::ok)
-        .map(|d| d.path())
-        .filter(|d| d.join("gm-review.jsonl").is_file())
-        .collect();
-    dirs.sort();
+    let mut dirs = l7r_records::features::spec_dir::all(root);
+    dirs.retain(|d| d.join("gm-review.jsonl").is_file());
     let mut lands = Lands::new();
     let mut out = Vec::new();
     for dir in dirs {

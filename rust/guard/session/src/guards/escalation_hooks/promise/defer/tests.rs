@@ -258,3 +258,15 @@ fn a_task_kept_on_its_task_branch_on_staging_is_not_deferred() {
     let got = stop(&d, "T58 is still open.").unwrap();
     assert!(got.contains("461 T58"), "{got}");
 }
+
+// 498 T05: an open task of a lane feature moved to the new layout is a deferral still.
+#[test]
+fn a_deferral_is_held_where_its_feature_moved() {
+    let d = world("moved");
+    let open = d.join("specs/open/features");
+    std::fs::create_dir_all(&open).unwrap();
+    let from = d.join("specs/461-landing-lane");
+    std::fs::rename(from, open.join("461-landing-lane")).unwrap();
+    let got = stop(&d, "461 T58 should be fixed soon.").unwrap();
+    assert!(got.contains("461 T58"), "{got}");
+}

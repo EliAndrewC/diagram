@@ -217,7 +217,7 @@ pub fn active(
     since: &str,
     starting: bool,
 ) -> Result<Vec<(String, String)>, String> {
-    let spec_dir = root.join("specs").join(feature);
+    let spec_dir = l7r_records::features::spec_dir::dir(root, feature);
     let tasks = spec_dir.join("tasks.md");
     if feature.is_empty() || !tasks.is_file() {
         return Ok(Vec::new());
@@ -273,23 +273,17 @@ fn key_of(name: &str) -> String {
 
 // The clone's feature directory keyed `key` (the first by name) and its open boxes; an empty name where none is.
 fn feature_of(clone: &Path, key: &str) -> (String, Vec<(String, String)>) {
-    let mut names: Vec<String> = std::fs::read_dir(clone.join("specs"))
-        .map(|d| {
-            d.filter_map(Result::ok)
-                .map(|e| e.file_name().to_string_lossy().into_owned())
-                .collect()
-        })
-        .unwrap_or_default();
-    names.sort();
-    let name = names
+    let Some(dir) = l7r_records::features::spec_dir::matching(clone, key)
         .into_iter()
-        .find(|n| key_of(n) == key)
-        .unwrap_or_default();
+        .next()
+    else {
+        return (String::new(), Vec::new());
+    };
     // GUARD_EDIT_OK: 477 T330 the open boxes read whole, a rolled-over tasks.md's parts too
-    let boxes = l7r_records::features::tasks::open_text(&clone.join("specs").join(&name))
+    let boxes = l7r_records::features::tasks::open_text(&dir)
         .map(|t| open_boxes(&t))
         .unwrap_or_default();
-    (name, boxes)
+    (l7r_records::features::spec_dir::name(&dir), boxes)
 }
 
 // GUARD_EDIT_OK: feature 463 T007 - the clone read from the layout resolver, the coordinator's tree in the new layout
@@ -464,14 +458,15 @@ fn open_where(
             continue;
         }
         let boxes = active(root, &downs, &feature, &since, feature == prefer)?;
-        let plan_path = root.join("specs").join(&feature).join("plan.md");
+        let spec_dir = l7r_records::features::spec_dir::dir(root, &feature);
+        let plan_path = spec_dir.join("plan.md");
         // GUARD_EDIT_OK: feature 461 T81 - the bugfix walk reads no plan
         let plan = if !perf || boxes.is_empty() || !plan_path.is_file() {
             String::new()
         } else {
             // read strictly, then whole: its rolled-over parts' checklist headings too (477 T329)
             read(&plan_path)?;
-            l7r_records::features::archive::plan_parts::full(&root.join("specs").join(&feature))
+            l7r_records::features::archive::plan_parts::full(&spec_dir)
         };
         let headings: String = plan
             .lines()
@@ -512,14 +507,15 @@ fn open_where(
 // GUARD_EDIT_OK: feature 477 T507 - one open-question reading, a reviewed one holding nothing
 fn asks_the_gm(root: &Path, feature: &str, id: &str) -> Result<bool, String> {
     let named = re(&format!(r"\b{}\b", fancy_regex::escape(id)));
-    Ok(
-        rows(&root.join("specs").join(feature).join("gm-review.jsonl"))?
-            .iter()
-            .any(|r| {
-                crate::builder_queue::gm::open(r)
-                    && named.is_match(field(r, "question")).unwrap_or(false)
-            }),
-    )
+    Ok(rows(&l7r_records::features::spec_dir::file(
+        root,
+        feature,
+        "gm-review.jsonl",
+    ))?
+    .iter()
+    .any(|r| {
+        crate::builder_queue::gm::open(r) && named.is_match(field(r, "question")).unwrap_or(false)
+    }))
 }
 
 // GUARD_EDIT_OK: feature 477 T526 - a landing clause's reading and its day form, shared with the builders' queue

@@ -111,6 +111,10 @@ const SCRIPT: &[Step] = &[
     Git("commit -q -m four"),
     Git("ls-tree --name-only HEAD moved/"),
     Git("ls-tree --name-only origin/main sub/"),
+    // 498 T05: several directories, one inside another and one that is not there, named and in full
+    Git("ls-tree --name-only origin/main sub/ sub/deep/ sub/none/x/"),
+    Git("ls-tree -z --full-tree origin/main sub/"),
+    Git("ls-tree -z --full-tree origin/main sub/deep/ none/"),
     Git("ls-tree -r --name-only origin/main -- sub"),
     Git("ls-tree -r --name-only HEAD -- none"),
     Git("ls-tree -r --name-only nowhere -- sub"),
@@ -141,6 +145,14 @@ const SCRIPT: &[Step] = &[
 // the lines a guard reads.
 fn plain(said: &Said, top: &str) -> (bool, Vec<String>) {
     let text = said.out.replace(top, "<top>");
+    if text.contains('\0') && text.contains('\t') {
+        // a listing in full: a directory's id is masked, which the repository in memory does not work out
+        let of = |entry: &str| match entry.split_once('\t') {
+            Some((what, path)) if what.contains(" tree ") => format!("tree {path}"),
+            _ => entry.to_owned(),
+        };
+        return (said.ok(), text.split('\0').map(of).collect());
+    }
     let patch = text.contains("diff --git");
     let kept = text
         .lines()

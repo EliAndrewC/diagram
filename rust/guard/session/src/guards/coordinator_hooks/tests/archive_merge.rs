@@ -42,6 +42,10 @@ fn a_write_under_an_archive_while_a_merge_is_in_progress_is_refused_even_escaped
         &ask(&event("Write", &input, &clone), &clone, 1000.0),
         ROUTE
     ));
+    // an archive of the new layout (498 T05)
+    let moved = "specs/closed/features/477-lane-builder-followups/archive/plan-03.md";
+    put(&clone.join(moved), "x\n");
+    assert!(refused(&edit(&clone, moved), ROUTE));
     // the refusal names the path and the merge it found
     assert!(refused(
         &edit(&clone, PART),

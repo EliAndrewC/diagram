@@ -22,7 +22,6 @@ pub mod plan;
 pub mod quoted;
 pub mod record;
 pub mod regresses;
-pub mod spec_dir;
 pub mod split_doc;
 pub mod test_files;
 // The retried start (462 T638): a child's start made again where it failed for a passing reason (EINTR, EAGAIN, ENOMEM, EFAULT), at
@@ -30,6 +29,8 @@ pub mod test_files;
 // tries: `rust/guard/shared/base/src/spawn.rs` and `docs/process/audits/spawn-tries.md`. Moved down to what is now `l7r_base` by
 // 462 T640 so the git readers below the gate (`marks::places`, `tasks::all_text_at`) start through it too.
 pub use l7r_base::spawn;
+// The lookup's thin module (498 T03), moved down to `l7r_records` by 498 T05 so the guard's callers ask it too.
+pub use l7r_records::features::spec_dir;
 
 // Whether this process had given its freed memory back by the time a child it waits on looked (502 T26): 64 MB allocated and freed
 // below a live block, then `wait` runs the shell script it is given by the path under test and returns what it printed, this process's

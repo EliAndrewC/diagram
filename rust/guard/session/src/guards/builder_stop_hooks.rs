@@ -347,18 +347,11 @@ fn brief_of(own: &Path) -> Option<(String, String)> {
     Some((feature, tasks.into_iter().next()?))
 }
 
-// The one `specs/<feature>-*` directory with a tasks.md.
+// The one directory of feature `feature` with a tasks.md, in either layout.
 fn spec_dir(tree: &Path, feature: &str) -> Option<PathBuf> {
-    let mut found = std::fs::read_dir(tree.join("specs"))
-        .ok()?
-        .flatten()
-        .map(|e| e.path())
-        .filter(|p| {
-            p.file_name()
-                .and_then(|n| n.to_str())
-                .is_some_and(|n| n.starts_with(&format!("{feature}-")))
-                && p.join("tasks.md").is_file()
-        });
+    let mut found = l7r_records::features::spec_dir::matching(tree, feature)
+        .into_iter()
+        .filter(|p| p.join("tasks.md").is_file());
     let one = found.next()?;
     found.next().is_none().then_some(one)
 }

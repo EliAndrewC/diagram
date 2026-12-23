@@ -47,6 +47,7 @@ pub mod archive;
 pub mod lookup; // GUARD_EDIT_OK: feature 498 T02 - the one lookup of a feature or a task by its number (FR-006)
 pub mod marks;
 pub mod moved; // GUARD_EDIT_OK: feature 489 T04 - the task map's reader (plan D5)
+pub mod spec_dir; // GUARD_EDIT_OK: feature 498 T05 - the lookup's thin callers' module, moved from the gate's core crate
 pub mod task_file; // GUARD_EDIT_OK: feature 498 T06 - the one reading of a task's own file (FR-002 to FR-004)
 pub mod tasks;
 pub mod touch;

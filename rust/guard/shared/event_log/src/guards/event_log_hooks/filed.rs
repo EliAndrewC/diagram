@@ -112,26 +112,22 @@ pub(super) struct Filed {
     pub fallback: bool,
 }
 
-// The `specs/` directory names, read at most once a line, and only when a word asks.
+// The feature directories' names, read at most once a line, and only when a word asks.
 struct Specs<'a> {
     root: &'a Path,
     names: OnceCell<Vec<String>>,
 }
 
 impl Specs<'_> {
-    // The one feature directory `word` names: `specs/<word>` itself, else the single `specs/<word>-*`; None for none or several.
+    // The one feature directory `word` names: `<word>` itself, else the single `<word>-*`; None for none or several.
     fn named(&self, word: &str) -> Option<String> {
-        let specs = self.root.join("specs");
-        if specs.join(word).is_dir() {
+        if l7r_records::features::spec_dir::dir(self.root, word).is_dir() {
             return Some(word.to_owned());
         }
         let names = self.names.get_or_init(|| {
-            std::fs::read_dir(&specs)
-                .into_iter()
-                .flatten()
-                .filter_map(Result::ok)
-                .filter(|e| e.path().is_dir())
-                .map(|e| e.file_name().to_string_lossy().into_owned())
+            l7r_records::features::spec_dir::all(self.root)
+                .iter()
+                .map(|d| l7r_records::features::spec_dir::name(d))
                 .collect()
         });
         let prefix = format!("{word}-");
@@ -437,7 +433,7 @@ fn declared(root: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
     let named = env("SPECIFY_FEATURE").unwrap_or_default();
     let named = named.trim().trim_matches('/');
     !own.trim().trim_end_matches('/').is_empty()
-        || (!named.is_empty() && root.join("specs").join(named).is_dir())
+        || (!named.is_empty() && l7r_records::features::spec_dir::dir(root, named).is_dir())
 }
 
 // Where the payload's line is filed at `now` (the line's `t`); `carried` is the task its own command names (`T=`), `named` the feature
@@ -567,5 +563,37 @@ pub(super) fn filed(
         feature,
         task,
         fallback,
+    }
+}
+
+#[cfg(test)]
+mod moved_tests {
+    use super::Specs;
+
+    // 498 T05: a word names its feature by name or number in either layout; none or several name nothing.
+    #[test]
+    fn a_word_names_its_feature_in_either_layout() {
+        let d = l7r_base::tempdir::TempDir::new("filed-specs-moved");
+        for f in [
+            "451-a",
+            "open/features/498-b",
+            "closed/features/498-c",
+            "closed/features/12-d",
+        ] {
+            std::fs::create_dir_all(d.join("specs").join(f)).unwrap();
+        }
+        let specs = Specs {
+            root: d.path(),
+            names: std::cell::OnceCell::new(),
+        };
+        for (word, name) in [
+            ("451", Some("451-a")),
+            ("12", Some("12-d")),
+            ("498-b", Some("498-b")),
+            ("498", None),
+            ("7", None),
+        ] {
+            assert_eq!(specs.named(word).as_deref(), name, "{word}");
+        }
     }
 }
