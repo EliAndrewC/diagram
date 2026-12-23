@@ -1,6 +1,5 @@
-// The corpus in the Python's order (feature 449 T138): `sorted(rglob("*.txt"))` compares paths part by part (`a/b.txt` before
-// `a-b/z.txt`), takes hidden files, links to files and folders named `*.txt`, and enters no linked folder (observed 2026-11-16 on a tree
-// of each case through `CPython` 3.14.4's `pathlib`).
+// The corpus and its order: paths are compared part by part (`a/b.txt` before `a-b/z.txt`), hidden files and links to files are taken, what
+// stands at the archive's top is not, and no linked folder is entered.
 
 use l7r_base::tempdir::TempDir;
 
@@ -55,7 +54,7 @@ fn the_archive_then_the_record_in_python_s_order() {
         want.push((s.to_owned(), q(name)));
     }
     assert_eq!(got, want);
-    // the record's last page is a second run of `record-00`, as `groupby` makes it
+    // the record's last page is a second run of `record-00`
     let runs: Vec<(String, usize)> = groups(files(&a, &root).unwrap())
         .into_iter()
         .map(|(s, r)| (s, r.len()))

@@ -1,8 +1,7 @@
-// Items of a modal that depend on the settlement's knobs (`interactive/conditions.py`, feature 319 FR-015, plan D14; ported by feature
-// 449 T149 under `ask:449-phase4-slices` Q1): a guess bullet, a paragraph of About or Depiction, or an `Entry:` path may carry
-// `[knob=value|value]...`, and a page shows the item only on a map whose manifest records, for every condition, a value among them. The
-// GM, 2026-10-05: *"Could we make that kind of item still automatic but dependent on the "knobs" for a settlement in cases where that is
-// relevant?"* The condition never reaches the reader; a bracket that looks meant as one and is not is refused, so a typo is not shown.
+// Items of a modal that depend on the settlement's knobs: a guess bullet, a paragraph of About or Depiction, or an `Entry:` or `Drawing:`
+// path may carry `[knob=value|value]...`, and a page shows the item only on a map whose manifest records, for every condition, one of its
+// values. So what holds for some settlements alone is still written once, and shown by itself where it holds. The condition never reaches
+// the reader; a bracket that looks meant as one and is not is refused, so that a typo is not printed.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -18,7 +17,7 @@ use serde_json::{Map, Value};
 static LEAD: LazyLock<Regex> =
     LazyLock::new(|| py(r"^\[([a-z_]+)=([a-z_0-9-]+(?:\|[a-z_0-9-]+)*)\]\s*"));
 
-// The same condition after an `Entry:` path, up to the next comma.
+// The same conditions after an `Entry:` or `Drawing:` path.
 static AFTER_PATH: LazyLock<Regex> =
     LazyLock::new(|| py(r"(\S+\.html)((?:\s*\[[a-z_]+=[a-z_0-9-]+(?:\|[a-z_0-9-]+)*\])+)"));
 
@@ -28,7 +27,7 @@ static LOOSE: LazyLock<Regex> = LazyLock::new(|| py(r"^\[[^\]]*=[^\]]*\]"));
 // A path separator of an `Entry:` line.
 static SEPARATOR: LazyLock<Regex> = LazyLock::new(|| py(r"[,;]\s*"));
 
-// Where the knob registry is, from the tree's root (feature 444 T39's export).
+// Where the knob registry is, from the tree's root.
 pub const KNOBS_FILE: &str = "l7r/diagram/knobs.json";
 
 // An item's conditions: (knob, its values), all of which must hold.
@@ -37,7 +36,7 @@ pub type Cond = Vec<(String, Vec<String>)>;
 // The item's conditions and its text; None for an item with none.
 //
 // # Errors
-// A bracket at the start that is not a well-formed condition (the Python's `ValueError`).
+// A bracket at the start that is not a well-formed condition.
 pub fn split(item: &str) -> Result<(Option<Cond>, String)> {
     let mut conds: Cond = Vec::new();
     let mut rest = item;
@@ -64,14 +63,14 @@ pub fn split(item: &str) -> Result<(Option<Cond>, String)> {
 // The `Entry:` paths that carry conditions, each with them, in the order first met.
 //
 // # Errors
-// A malformed condition (never, the pattern holding only well-formed ones; kept as the Python's call is).
+// A malformed condition; none in practice, since the pattern takes only well-formed ones.
 pub fn entry_conditions(entry: &str) -> Result<Vec<(String, Cond)>> {
     let mut out: Vec<(String, Cond)> = Vec::new();
     for m in AFTER_PATH
         .captures_iter(entry)
         .map_while(std::result::Result::ok)
     {
-        // the pattern holds only well-formed conditions, so the Python's `if conds:` always held
+        // always some: the pattern takes a path only with the well-formed conditions after it
         let conds = split(&m[2].replace(' ', ""))?.0.unwrap_or_default();
         match out.iter_mut().find(|(p, _)| p == &m[1]) {
             Some(slot) => slot.1 = conds,
@@ -113,8 +112,7 @@ pub fn shown(items: &[String], meta: &Map<String, Value>) -> Result<Vec<String>>
     Ok(out)
 }
 
-// The `Entry:` line this map lists: a path whose condition fails is dropped (FR-015, the GM: "simply not link to things which are not
-// covered").
+// The `Entry:` line this map lists: a path whose condition fails is dropped, so that a modal does not link to what this map does not have.
 //
 // # Errors
 // A malformed condition.
@@ -136,7 +134,7 @@ pub fn shown_entry(entry: &str, meta: &Map<String, Value>) -> Result<String> {
     Ok(kept.join(", "))
 }
 
-// Every hamlet knob as `knobs.json` records it (`knob_table`).
+// Every hamlet knob as `knobs.json` records it.
 //
 // # Errors
 // The file unreadable, not JSON, or without its `knobs`.
@@ -153,8 +151,8 @@ pub fn knob_table(tree: &Path) -> Result<Map<String, Value>> {
         .ok_or_else(|| Error::new("KeyError", "knobs"))
 }
 
-// Every knob and its forms: `knobs.json`'s, then the title card's declared choices and the values a manifest records beyond a knob's
-// registry (`knobs`).
+// Every knob and its forms: `knobs.json`'s, then the title card's choices and their values, since a manifest records some values that a
+// knob's registry does not hold.
 //
 // # Errors
 // The knob table or the choices table unreadable.
@@ -191,10 +189,11 @@ pub fn knobs(tree: &Path) -> Result<Vec<(String, Vec<Value>)>> {
     Ok(out)
 }
 
-// Refuse a condition naming a knob or a value the registry and the choices table do not know, with the knob's forms in the message.
+// Refuse a condition naming a knob or a value the registry and the choices table do not know, the message listing the known knobs or the
+// knob's forms.
 //
 // # Errors
-// The first such condition (the Python's `ValueError`), or the tables unreadable.
+// The first such condition, or the tables unreadable.
 pub fn check(tree: &Path, name: &str, conds: &[Option<Cond>]) -> Result<()> {
     let known = knobs(tree)?;
     for (knob, values) in conds.iter().flatten().flatten() {
@@ -237,7 +236,7 @@ fn str_list(items: &[&str]) -> String {
     )
 }
 
-// How a check's bundle shows conditions: "(only where `settlement_form` is nucleated or linear)".
+// Conditions in words, as the dump lists them: "(only where settlement_form is nucleated or linear)".
 #[must_use]
 pub fn label(conds: &Cond) -> String {
     let parts: Vec<String> = conds

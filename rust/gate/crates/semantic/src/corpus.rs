@@ -1,8 +1,10 @@
-// What the index holds, shard by shard (feature 449 T138, `semantic_index.py`'s `corpus`): every archived text - its path relative to
-// the archive, its shard its first folder - and every page of the record but its originals - its path relative to the repository, its
-// shard `record-<n>` a hundred questions. In the Python's order: the archive's `sorted(rglob("*.txt"))` (paths compared part by part,
-// hidden files and links to files taken, linked folders not entered), then the record's `sorted(glob("*.html"))`; a shard is a run of
-// files with one name (`itertools.groupby`), so a shard named twice apart would be two runs, as there.
+// What the index holds, shard by shard: every text in a folder of the archive, named by its path from the archive, its shard its first
+// folder; and every page of the record but its originals, named by its path from the repository, its shard `record-<n>` a hundred
+// questions.
+//
+// The order is fixed: the archive's `*.txt` files, their paths compared part by part, then the record's pages by name. Hidden files and
+// links to files are taken; linked folders are not entered. A shard is a run of neighboring files with one shard name, so a shard name met
+// again later makes a second run.
 
 use std::path::{Path, PathBuf};
 
@@ -34,7 +36,7 @@ fn names(dir: &Path) -> Vec<(String, std::fs::FileType)> {
     out
 }
 
-// Every `*.txt` under `dir`, as parts relative to it (`rglob`: real folders entered, links to folders not).
+// Every `*.txt` under `dir`, as parts relative to it; a link to a folder is not entered.
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "`rglob(\"*.txt\")` is case-sensitive on POSIX, as the Python ran it"
@@ -52,10 +54,10 @@ fn rglob_txt(dir: &Path, parts: &mut Vec<String>, out: &mut Vec<Vec<String>>) {
     }
 }
 
-// The record shard of a page's name: its number's hundred (`int(name.split("-", 1)[0])` where the name opens with four digits, else 0).
+// The record shard of a page's name: the hundred its number falls in, or 0 where the name does not open with four digits.
 //
 // # Errors
-// A name opening with four digits whose number does not parse (the Python's `int()` raised).
+// A name opening with four digits whose number does not parse.
 pub fn record_shard(name: &str) -> Result<String> {
     let num = if name.chars().take(4).filter(char::is_ascii_digit).count() == 4 {
         let head = name.split('-').next().unwrap_or_default();
@@ -67,7 +69,7 @@ pub fn record_shard(name: &str) -> Result<String> {
     Ok(format!("record-{:02}", num.div_euclid(RECORD_SHARD)))
 }
 
-// Every file of the corpus, in the Python's order.
+// Every file of the corpus, in its order.
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "`glob(\"*.html\")` is case-sensitive on POSIX, as the Python ran it"
@@ -108,7 +110,7 @@ pub fn files(archive_dir: &Path, root: &Path) -> Result<Vec<File>> {
     Ok(out)
 }
 
-// A file's text as the index read it: an archived text as it is, a record page through `strip_html`.
+// A file's text as the index reads it: an archived text as it is, a record page as its visible text.
 //
 // # Errors
 // It cannot be read.
@@ -121,7 +123,7 @@ pub fn text_of(f: &File) -> Result<String> {
     })
 }
 
-// The runs of files sharing a shard, in order (`itertools.groupby`).
+// The runs of files sharing a shard, in order.
 #[must_use]
 pub fn groups(files: Vec<File>) -> Vec<(String, Vec<File>)> {
     let mut out: Vec<(String, Vec<File>)> = Vec::new();

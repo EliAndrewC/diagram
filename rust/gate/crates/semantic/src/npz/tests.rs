@@ -1,11 +1,11 @@
-// The shards' format (feature 449 T138).
+// The shards' format.
 
 use crate::testkit::q;
 use l7r_base::tempdir::TempDir;
 
 use super::{dos_time, f32_to_half, half_to_f32, read, write, Shard};
 
-// A shard `semantic_index.save_shard` wrote (2026-11-16): two rows of four, the second fingerprint at the full twenty, a path not ASCII.
+// A shard that numpy wrote: two rows of four, the second fingerprint at the full twenty, a path not ASCII.
 const SAMPLE: &[u8] = include_bytes!("sample.npz");
 
 #[test]
@@ -35,7 +35,7 @@ fn a_shard_numpy_wrote_is_read() {
 
 #[test]
 fn numpy_s_npy_headers_byte_for_byte() {
-    // numpy 2.5's `np.save` of a `<U20` array of two (observed 2026-11-16): 128 bytes of header
+    // numpy's `np.save` of a `<U20` array of two has 128 bytes of header
     let dir = TempDir::new("npz-head");
     let p = dir.path().join("h.npz");
     let s = Shard {

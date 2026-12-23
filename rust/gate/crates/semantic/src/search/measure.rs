@@ -1,10 +1,9 @@
-// A number with a unit of measure (feature 447 amendment 4, ported by feature 449 T138): the field-size runs dropped sources whose
-// printed passage was the nearest by meaning but held no size - Hattori's sizes, Bray's "twenty yards square" and Huizhou's 0.715-mu
-// parcel stood elsewhere in their files (`specs/447-semantic-index/research/t05-why.md`) - so each source also shows the passage where a
-// measure stands nearest the question's terms. Number and unit forms are those the archive's cases use (t05-why.md: Hattori and Ofuro
-// write ㎡, Bray "twenty yards square", the Huizhou register formal numerals with 分 厘 毫 步); a false hit (歩 "step", 分 "part") costs a
-// line, a miss a source. The pattern is the Python's, compiled through `research::pyre` so `\b`, `\s` and `re.IGNORECASE` read as
-// Python's.
+// A number with a unit of measure. For a question about size, the passage nearest by meaning is often not the one that holds a size, so
+// each source also shows the passages where a measure stands nearest the question's terms.
+//
+// The forms of number and unit are those the archive's sources write, from `㎡` and "twenty yards square" to formal Chinese numerals with 分
+// 厘 毫 步. A false hit (歩 "step", 分 "part") costs a line, a miss costs a source, so the pattern takes the doubtful ones. It is compiled
+// through `research::pyre` so that `\b`, `\s` and case are read as Python reads them.
 
 use std::sync::LazyLock;
 
@@ -27,9 +26,8 @@ static MEASURE: LazyLock<Regex> = LazyLock::new(|| {
     l7r_gate_research::pyre::py(&format!(r"(?i){num}\s*{unit}"))
 });
 
-// Characters either side of a measure in which the question's terms are counted, first close then near (measured 2026-10-30: with only
-// the 300-character count every measure on Hattori's page tied, and its site area "2万㎡" won over its plots' "10㎡ほど ... 180㎡"; on the
-// Ofuro page a menu's "第一歩" won over "1区画3-5㎡").
+// Characters either side of a measure in which the question's terms are counted, first close, then near. With the near count alone, the
+// measures on a page tie too often, and a site's area is shown in place of the sizes of its plots.
 pub const CLOSE: usize = 60;
 pub const NEAR: usize = 300;
 
@@ -43,7 +41,7 @@ pub fn measure_passages(body: &str, terms: &[String], n: usize) -> Vec<(i64, i64
         .iter()
         .map(|t| t.to_lowercase().chars().collect())
         .collect();
-    // each match's start in characters (`m.start()`), the byte offsets walked once
+    // each match's start in characters, the byte offsets walked once
     let mut found = Vec::new();
     let (mut byte, mut chars) = (0, 0);
     for m in MEASURE.find_iter(body).map_while(Result::ok) {
@@ -52,7 +50,7 @@ pub fn measure_passages(body: &str, terms: &[String], n: usize) -> Vec<(i64, i64
         found.push(chars);
     }
     let count = |at: usize, span: usize| {
-        // `low[max(0, at - span):at + span]`, clamped as Python clamps a slice
+        // clamped to the text's ends
         let lo = at.saturating_sub(span).min(low.len());
         let window = &low[lo..(at + span).min(low.len()).max(lo)];
         terms
