@@ -21771,7 +21771,8 @@
  "Liaodong": {
   "def": "The peninsula of northeast China that runs down into the sea toward Shandong. Russia held its tip from 1897 to 1905, and Japan after it.",
   "variants": [
-   "Liaodong"
+   "Liaodong",
+   "Liaotung"
   ]
  },
  "dace": {
@@ -21914,6 +21915,67 @@
   "def": "The total weight of all the living things of one kind in a place, such as all the herring in a sea.",
   "variants": [
    "biomass"
+  ]
+ },
+ "Kenmu": {
+  "def": "A Japanese era name that began in 1334, in the years when the emperor Go-Daigo ruled in person. \"Kenmu 2\" is its second year, 1335. The southern of the two rival courts dropped the name in 1336, while the northern one kept it until 1338.",
+  "variants": [
+   "Kenmu",
+   "Kenmu era"
+  ]
+ },
+ "year of the fire boar": {
+  "def": "A year's name in the sixty-year cycle by which East Asian calendars counted, pairing an element with one of twelve animals. It comes round only once in sixty years, so it can show which era a misprinted date belongs to; 1707 was one.",
+  "variants": [
+   "year of the fire boar",
+   "fire boar"
+  ]
+ },
+ "Niigata prefecture": {
+  "def": "One of the prefectures into which Japan was divided after 1868, when the domains were done away with. It lies on the Sea of Japan and takes in the old province of Echigo.",
+  "variants": [
+   "Niigata prefecture"
+  ]
+ },
+ "Zhoushan": {
+  "def": "An island, with many smaller ones around it, off the coast of Zhejiang in eastern China. Its chief town is Dinghai.",
+  "variants": [
+   "Zhoushan",
+   "Chusan"
+  ]
+ },
+ "Akashi": {
+  "def": "A castle town and its domain on the Inland Sea west of Osaka, in what is now Hyogo prefecture.",
+  "variants": [
+   "Akashi"
+  ]
+ },
+ "Ogura lake": {
+  "def": "A large, shallow lake that once lay just south of Kyoto; it was drained for fields in the 1930s and 1940s.",
+  "variants": [
+   "Ogura lake",
+   "lake of Ogura"
+  ]
+ },
+ "official cash": {
+  "def": "Copper cash reckoned at the government's own value. Some places counted differently: near Beijing before 1860, a sum in the local cash was worth only half the same sum in official cash.",
+  "variants": [
+   "official cash"
+  ]
+ },
+ "Lake Poyang": {
+  "def": "China's largest freshwater lake, in the north of Jiangxi province, joined to the Yangzi River; it spreads and shrinks greatly with the seasons.",
+  "variants": [
+   "Lake Poyang",
+   "Poyang"
+  ]
+ },
+ "Bohuslen": {
+  "def": "A stretch of the west coast of Sweden, now spelled Bohuslän. Its herring fisheries brought in very large catches in the later 1700s, until 1808.",
+  "variants": [
+   "Bohuslen",
+   "Bohuslän",
+   "Bohuslan"
   ]
  }
 }

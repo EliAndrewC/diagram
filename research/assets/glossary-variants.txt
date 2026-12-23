@@ -51,6 +51,7 @@ ainu	Ainu
 aisle	aisle
 aisles	aisle
 aizu	Aizu
+akashi	Akashi
 ake-mutsu	ake-mutsu
 aki monto	monto
 akiba	Akiba
@@ -372,6 +373,9 @@ body-tested	body-tested
 bofurin	bofurin
 bohea	Bohea
 bohea country	Bohea
+bohuslan	Bohuslen
+bohuslen	Bohuslen
+bohuslän	Bohuslen
 boji	boji
 bojikui	bojikui
 bombay presidency	Bombay Presidency
@@ -683,6 +687,7 @@ chumon-zukuri	chumon-zukuri
 chunyou	Chunyou
 chunyou era	Chunyou
 churo	churo
+chusan	Zhoushan
 chō	cho
 chōgin	chogin
 chōtsuke	chōtsuke
@@ -1407,6 +1412,7 @@ fingerlings	fingerling
 fining	fining
 fire bed	fire bed
 fire beds	fire bed
+fire boar	year of the fire boar
 fire brigade's standard	fire brigade's standard
 fire brigade's standards	fire brigade's standard
 fire gable	horse-head wall
@@ -2704,6 +2710,8 @@ kengō	cloister title
 kenji	Kenji gold
 kenji gold	Kenji gold
 kenmonshu	Kenmonshu
+kenmu	Kenmu
+kenmu era	Kenmu
 kenrei shuchi	Kenrei Shuchi
 kera	kera
 kesa	kesa
@@ -2947,6 +2955,8 @@ labour service	labor service
 labour services	labor service
 lacey	Lacey
 lake biwa	Lake Biwa
+lake of ogura	Ogura lake
+lake poyang	Lake Poyang
 lake tai	Lower Yangzi
 land class	land class
 land classes	land class
@@ -3019,6 +3029,7 @@ liao dynasty	Liao dynasty
 liao dynasty's	Liao dynasty
 liao tribes	Liao tribes
 liaodong	Liaodong
+liaotung	Liaodong
 liberty	liberty
 licensed quarter	yukaku
 licensed quarters	yukaku
@@ -3593,6 +3604,7 @@ nihon rekishi chimei taikei	Nihon Rekishi Chimei Taikei
 nihonbashi	Nihonbashi
 nihonmatsu	Nihonmatsu
 nihonshi shojiten	Yamakawa Nihonshi Shojiten
+niigata prefecture	Niigata prefecture
 nikko kaido	Nikko Kaido
 nikko toshogu	Toshogu
 nikko-kaido	Nikko Kaido
@@ -3683,6 +3695,7 @@ oei	Oei
 offering hall	offering hall
 office for national statistics	Office for National Statistics
 office of the commandant	Commandant
+official cash	official cash
 official convoy	official convoy
 official convoys	official convoy
 official salt	official salt
@@ -3693,6 +3706,7 @@ ofuregaki	ofuregaki
 ogai	Mori Ogai
 ogai's	Mori Ogai
 ogashoya	ogashoya
+ogura lake	Ogura lake
 ohaguro dobu	ohaguro-dobu
 ohaguro-dobu	ohaguro-dobu
 ohkaji	ōkaji
@@ -3964,6 +3978,7 @@ postilion	postillion
 postilions	postillion
 postillion	postillion
 postillions	postillion
+poyang	Lake Poyang
 ppp	PPP
 ppps	PPP
 prayer household	prayer household
@@ -5884,6 +5899,7 @@ yazhou	Yazhou
 year hand	year hand
 year hands	year hand
 year of the dragon	year of the dragon
+year of the fire boar	year of the fire boar
 years of the dragon	year of the dragon
 yi dynasty	Joseon
 yi network	shukuba
@@ -6005,6 +6021,7 @@ zhou dynasty	Zhou dynasty
 zhou qufei	Zhou Qufei
 zhou-dynasty	Zhou dynasty
 zhouli	Zhouli
+zhoushan	Zhoushan
 zhu	zhu
 zhu yuanzhang	Taizu
 zhuque dajie	Suzaku-oji
