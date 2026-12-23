@@ -166,19 +166,13 @@ fn exec_words(words: &[String], fd: i32) -> std::io::Error {
     let child = std::env::var_os(EXEC_CHILD).is_some();
     #[cfg(test)]
     assert!(child, "486 T18: a test's exec runs in a child (exec_tests)");
-    exec_command(words, fd).exec()
-}
-
-// [`exec_words`]'s command: a runner started with its caller's builder settings lets them go here too (502 T28).
-fn exec_command(words: &[String], fd: i32) -> std::process::Command {
-    let mut c = std::process::Command::new(&words[0]);
-    c.args(&words[1..])
+    std::process::Command::new(&words[0])
+        .args(&words[1..])
         .env(LOCK_FD, fd.to_string())
         .env(TOOLS, "1")
         .env_remove(UNBUILT[0])
-        .env_remove(UNBUILT[1]);
-    ask::no_builder_settings(&mut c);
-    c
+        .env_remove(UNBUILT[1])
+        .exec()
 }
 
 // The seam of [`exec_live`]: the launcher, the common directory, the lock's descriptor.
@@ -186,8 +180,7 @@ pub type Exec = fn(&Path, &Path, i32) -> std::io::Error;
 
 // The runner's spawn: `launcher` over `words`, from the common directory `words` ends in, its standard streams `/dev/null`, and
 // none of [`ask::STRIPPED`] inherited (461 T14, T12's "For T14": a runner a hand-in started kept `make builder-done`'s `MSG`,
-// `GUARD`, `T`, `F` and `L7R_GATE_TREE` for its life, and `T` and `F` would reach the `make land` it runs), nor the caller's builder
-// settings ([`ask::no_builder_settings`], 502 T28).
+// `GUARD`, `T`, `F` and `L7R_GATE_TREE` for its life, and `T` and `F` would reach the `make land` it runs).
 fn spawn_command(launcher: &str, words: &[String]) -> std::process::Command {
     let mut c = std::process::Command::new(launcher);
     c.args(words)
@@ -198,7 +191,6 @@ fn spawn_command(launcher: &str, words: &[String]) -> std::process::Command {
     for k in ask::STRIPPED {
         c.env_remove(k);
     }
-    ask::no_builder_settings(&mut c);
     // the tools' build runs the runner (464 T62, [`TOOLS`]), set after the strip
     c.env(TOOLS, "1");
     c
