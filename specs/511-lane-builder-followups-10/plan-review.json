@@ -228,6 +228,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T18 (filed by 502 T86; its line corrected by the audit of 2026-12-23)": {
+   "sha256": "4330a7cb3341a51e2eabf98d7c3f504aa2bf69f017e69b7fa732dc15c0aa4434",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T18 Approach (checklist part A)": {
+   "sha256": "bf33bf44bbd4d25132e22d0d20bc9452079739fda545ce8f75a3fc6f71b7c172",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2060,6 +2072,46 @@
      "summary": "The reply claims-triage writes itself, and the drift and format replies, are left as they are",
      "class": "within",
      "why": "The plan says the first already has its triage.json and no command wants a file beside the others, so the fault does not reach them."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T18 (filed by 502 T86; its line corrected by the audit of 2026-12-23)",
+    "### T18 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T18-1",
+     "summary": "The line's named suite, test-l7r-gate.5.sh, is left as it is: it already clears L7R_GATE_STALE_OK since 502 T38",
+     "class": "within",
+     "why": "The task line asks that this suite clear the variable; the plan states it does and that it ran with 0 FAIL with the variable set. The asked outcome holds; nothing is dropped."
+    },
+    {
+     "id": "T18-2",
+     "summary": "Two more suites with the same fault, shard 4 and test-sync-with-main.sh, are mended",
+     "class": "within",
+     "why": "Same fault, same purpose (a builder's checks red only for the code they test); wider than the line, not narrower."
+    },
+    {
+     "id": "T18-3",
+     "summary": "Those two suites also clear other L7R_GATE_* switches",
+     "class": "within",
+     "why": "Extends the same mend to the same cause in the suites being mended; no case loses a switch it sets on its own call."
+    },
+    {
+     "id": "T18-4",
+     "summary": "No new test case; the proof is the suites run with the variables set, red before and green after",
+     "class": "within",
+     "why": "The line asks for no case, and the suites themselves are the check."
+    },
+    {
+     "id": "T18-5",
+     "summary": "The lane runner and last_check are not touched",
+     "class": "within",
+     "why": "The corrected task line itself says both already drop or clear the variable."
     }
    ]
   }

@@ -59,6 +59,8 @@ EOF
 chmod +x "$TMP/cargo-own" "$TMP/cargo-tools"
 TOOLS="$TMP/tools"
 unset L7R_GATE_FRESH  # make hooks-test names its own tree's build so; the cases below say when a call carries it
+# a caller's own: with STALE_OK inherited, a tree that edits a tool source ran develop's build where its own was wanted (511 T18, 2026-12-23)
+unset L7R_GATE_STALE_OK L7R_GATE_NO_BUILD L7R_GATE_TOOLS L7R_GATE_HOOK L7R_GATE_PRINT_FRESH L7R_GATE_OWN_BUILD
 export L7R_TOOLS_DIR="$TOOLS" L7R_TOOLS_CARGO="$TMP/cargo-tools" CALLS="$TMP/calls" \
   L7R_GATE_TARGET="$TMP/own-target" L7R_GATE_CARGO="$TMP/cargo-own"
 gate() { "$C/scripts/gates/l7r-gate.sh" "$@" 2>/dev/null; }
