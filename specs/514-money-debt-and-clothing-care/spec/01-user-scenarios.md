@@ -31,7 +31,8 @@ the issue's: Japan first, then China, in seven of the eight; "Japan first" alone
   lenders and their terms.
 
 **Independent test**: the reply on #50 alone carries every part, figure and term of Q1-Q4, Japan then China, with a fragment file and a
-verdict, the periods, lenders and borrowers found and empty, and each of Goldsmith's four figures borne out, contradicted or not checkable.
+verdict, the periods, lenders and borrowers found and empty, each of Goldsmith's four figures borne out, contradicted or not checkable,
+and which of his own sources were identified, read or not found.
 
 ### User Story 2 - diagram#51: each part of the four questions on the care of clothes and each figure they need has a verdict and a fragment (Priority: P1)
 
@@ -50,4 +51,5 @@ The issue asks its charges in "sen". The history gives them in its own money bes
 laborer-day, as the issue says ("so it converts at the laborer-day").
 
 **Independent test**: the reply on #51 alone carries every part and figure of Q1-Q4, by region as the issue orders them, with a fragment
-file and a verdict, a verdict for each garment and each job the issue names, and the periods, jobs and conditions found and empty.
+file and a verdict, a verdict for each garment and each job the issue names, and the periods, jobs, conditions and
+grades found and empty.

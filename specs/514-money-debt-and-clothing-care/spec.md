@@ -82,32 +82,40 @@ In its own parts, under the 20,000-byte md-size bar:
   (early, middle, late Edo; Ming and Qing)"): its figures by period AND by place, Japan first, then China (#51 Q3 asks Japan alone: what is
   found for China stands after it, and none found is no gap). The periods: Japan's seventeenth century, eighteenth, and 1800 to the
   Restoration, and earlier where a figure survives; China's Ming and Qing by the source's own date. #50 also by lender and borrower, #51 by
-  garment, job and condition. A period, lender, borrower or kind for which nothing is found is named as empty in the question and in the
-  reply.
+  garment, job, condition and grade (of the cloth, the garment or the work, as the source grades it: this spec's reading). A period, place,
+  lender, borrower, grade or kind for which nothing is found is named as empty in the question and in the reply.
 - **FR-011**: A figure or custom from another society (Europe, Korea) goes in a question of its own, beside the eight, tagged
   `subject=comparative,money`, each source carrying the kind `comparative` (`research/CLAUDE.md`, "Comparative money sources"). The issues'
   own words ("European cases welcome as labeled comparative"; "other pre-modern cases welcome as labeled comparative") are the asking that
   rule requires. The issue's own question names the comparative question by file, cites none of its sources and holds no comparative block.
   A comparative figure carries no verdict and lifts none. Such figures are "welcome", not owed: none found is no gap in an answer.
-- **FR-012**: "Check Goldsmith's 12-20% against its sources" (#50 Q1): each of the figures the issue takes from Goldsmith's early-Tokugawa
-  chapter (city moneylenders and bankers 12-20%, higher with charges; Osaka banking houses 12-15%; daimyo borrowing at 12-15% against future
-  rice crops; "ten large houses over some 150 smaller ones by 1675") is set beside what the sources found say for the same lender and
-  time, and is said to be borne out, contradicted or not checkable, with why. The summary in gm-assistant's file is a lead and is never
-  cited; where the book itself cannot be read, the question says so.
+- **FR-012**: "Check Goldsmith's `12-20%` against its sources" (#50 Q1). Its sources first: the passes try to learn which works Goldsmith's
+  early-Tokugawa chapter cites for the figures below, from the book or from a work that names them, and read those that can be read; the
+  question says which were identified, which were read and which were not found. Beside this, and not in its place, each figure the issue
+  takes from that chapter (city moneylenders and bankers `12-20%`, higher with charges; Osaka banking houses `12-15%`; daimyo borrowing at
+  `12-15%` against future rice crops; "ten large houses over some 150 smaller ones by 1675") is set beside what the other sources found say
+  for the same lender and time, and is said to be borne out, contradicted or not checkable, with why. The summary in gm-assistant's file
+  is a lead and is never cited. The book is on the download list already (`research/to-download/part-024.md`, entry 311: "a print book the
+  GM owns; no public full text found"): while it is unread the question says so, and the reply names it under what is still open.
 
 ## Success Criteria
 
 - **SC-001** (FR-001, FR-002, FR-006, FR-009 to FR-012): each of #50 and #51 has one reply on it in which every part and figure carries a
-  fragment file, a verdict and what is still open, and which says which periods, places, lenders, borrowers, jobs and conditions hold a
-  figure and which are empty.
+  fragment file, a verdict and what is still open, and which says which periods, places, lenders, borrowers, garments, jobs,
+  conditions and grades hold a figure and which are empty; the reply on #50 says which of Goldsmith's own sources were identified, read or
+  not found.
 - **SC-002** (FR-003, FR-004, FR-005): `make record-owed` shows no unanswered unit for the touched questions at landing, no write session
   writes more than four questions or ten new registry keys (its brief and its reservations), and `make impl-check F=514` reports nothing
   missing.
-- **SC-003** (FR-007, FR-008, FR-011): every sum of money in the new questions has its day wage beside it or says that none was found, no
-  fragment prices anything in Rokugan, and no question without the tag `comparative` cites a source of that kind, as `make record` and the
-  check rounds read them.
+- **SC-003** (FR-007, FR-008, FR-011): every sum of money in the new questions has its day wage beside it, says that none was found, or
+  stands under one of acceptance scenario 2's exceptions; no fragment prices anything in Rokugan; and no question without the tag
+  `comparative` cites a source of that kind, as `make record` and the check rounds read them.
 
 ## Review history
+
+- 2026-12-23, round 1: CHANGES REQUIRED, 5 items (FR-012 asks for Goldsmith's own sources; the rates by period left to 507's question, the
+  country pawnbroker added; 0424 struck as a samurai house's income, which no question holds; the setting search's terms and the lines it
+  missed; SC-003 squared with scenario 2's exceptions), applied, with its two asides.
 
 ## Assumptions
 
