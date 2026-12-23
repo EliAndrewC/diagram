@@ -1,9 +1,8 @@
-// STAGING'S VERDICTS READ AS THE TREE'S OWN (477 T425): `make plan-delta` in a builder's tree takes, from the feature's review
-// record on staging, each block's and each task section's verdict whose digest matches the plan's text here, where the tree's own
-// record holds none at that digest. WHY: a builder's tree starts at develop (`start-base`), and a sibling task's review lands on
-// staging first, so 485 T02's first review (2026-12-12) judged 9 blocks where 2 were its own, came back BLOCKED on D3-D6 - plan
-// decisions not its own - and cost a plan amendment and a resume. A matching digest is the same text another review ruled on, as
-// the tree's own record is read; only plan-delta reads it, and nothing is written to the tree's record.
+// STAGING'S VERDICTS READ AS THE TREE'S OWN: `make plan-delta` in a builder's tree takes, from the feature's review record on staging, each
+// block's and each task section's verdict whose digest matches the plan's text here, where the tree's own record holds none at that digest.
+// WHY: a builder's tree starts at develop, and a sibling task's review lands on staging first, so a tree that read its own record alone
+// would send its reviewer the sibling's blocks and the plan's shared decisions, and could be BLOCKED on them. A matching digest is the same
+// text another review ruled on; only plan-delta reads it, and nothing is written to the tree's record.
 
 use std::path::Path;
 use std::process::Command;

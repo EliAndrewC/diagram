@@ -1,4 +1,4 @@
-// Whose week a reading is (497 T47).
+// Whose week a reading is.
 
 use std::path::Path;
 
@@ -9,7 +9,7 @@ use serde_json::{json, Map, Value};
 use super::{owner, WEEK, WEEKS};
 use crate::measure::usage_log::FILE;
 
-// 2026-12-20T02:00:00Z; Eli's week and Julie's.
+// 2026-12-20T02:00:00Z; the resets of the login's week and of the other account's.
 const NOW: u64 = 1_797_732_000;
 const HIS: u64 = 1_798_081_200;
 const HERS: u64 = 1_797_825_600;
@@ -61,7 +61,7 @@ fn the_first_read_seeds_each_week_to_the_account_that_logged_it_most() {
         json!({"percent": 1, "account": eli()}).to_string(),
     ];
     put(&dir, FILE, &lines.join("\n"));
-    // Eli logged in, his file holding her week: hers
+    // the login's file holds the other account's week: the other's
     assert_eq!(owner(&dir, HERS, &eli(), NOW), julie());
     assert_eq!(owner(&dir, HIS, &eli(), NOW), eli());
     assert_eq!(kept(&dir).len(), 2);
@@ -75,7 +75,7 @@ fn a_new_week_goes_to_the_account_whose_week_ended() {
     let dir = TempDir::new("usage-weeks-new");
     // no log, no file: the login's
     assert_eq!(owner(&dir, HIS, &eli(), NOW), eli());
-    // her week 7 days after one of hers: hers, whoever is logged in
+    // a week 7 days after one of the other account's: the other's, whoever is logged in
     weeks(&dir, &[(HERS, julie()), (HIS, eli())]);
     assert_eq!(owner(&dir, HERS + WEEK, &eli(), HERS + 10), julie());
     // a week of no such kin, the login's still running: the one other account with none running

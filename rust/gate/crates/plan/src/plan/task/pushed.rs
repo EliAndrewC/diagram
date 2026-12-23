@@ -1,6 +1,5 @@
-// Whether a push asks a feature's plan review at all (497 T71), and the features it brings that hold no record of one. WHY: 494 T60
-// reworded one open task's line of feature 476, whose plan was never reviewed, and the push gate held lane-624's 30 changes
-// (2026-12-20T08:21Z) on `no plan-review.json`: a missing record was asked before what the push changed was read.
+// Whether a push asks a feature's plan review at all, and the features it brings that hold no record of one. WHY: a feature whose plan was
+// never reviewed would otherwise hold a push, and every other change in it, where the push only rewords an open task's line.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -11,10 +10,9 @@ use super::super::sections::{blocks, heading_text, leading_tasks, strip_archive}
 use super::super::status::{scope_of, RECORD};
 use super::{range_base, show, touched_features};
 
-// A feature's tasks and plan as one commit holds them, each read whole: its rolled-over parts, and its archive in either layout
-// (451 T537, 477 T238, T330).
+// A feature's tasks and plan as one commit holds them, each read whole: its rolled-over parts, and its archive in either layout.
 pub(super) struct Side {
-    // the open tasks and the archived ones joined (449 T142)
+    // the open tasks and the archived ones joined
     pub(super) tasks: String,
     pub(super) plan: String,
     // the archived plan sections
@@ -39,8 +37,8 @@ impl Side {
         }
     }
 
-    // Each block of the plan and its archive as it reads, wherever it stands: the archive's markers and own head aside, and an
-    // unfilled `make task-add` stub, which decides nothing (451 T462).
+    // Each block of the plan and its archive as it reads, wherever it stands: the archive's markers and own head aside, and an unfilled
+    // `make task-add` stub, which decides nothing.
     fn written(&self) -> BTreeSet<String> {
         let archived = blocks(&self.done)
             .into_iter()
@@ -68,9 +66,9 @@ pub(super) fn asks(now: &Side, then: &Side) -> bool {
         || (now.review.is_none() && then.review.is_some())
 }
 
-// Each feature the push of `range` touches that has a ticked task and no plan review at `reference`, with the gate's reason where it
-// would hold the push for it, None where it asks none ([`asks`]); nothing past review-tier `builder`, where the gate asks no
-// builder's review. The hand-in tells its builder of them (497 T71 (3)), who else first met them at the lane.
+// Each feature the push of `range` touches that has a ticked task and no plan review at `reference`, with the gate's reason where it would
+// hold the push for it, None where it asks none ([`asks`]); nothing past review-tier `builder`, where the gate asks no builder's review.
+// The hand-in tells its builder of them, who would otherwise first meet the refusal at the lane.
 #[must_use]
 pub fn unreviewed(root: &Path, range: &str, reference: &str) -> Vec<(String, Option<String>)> {
     if !l7r_lane::tiers::review_tier_at(root).at_builder() {

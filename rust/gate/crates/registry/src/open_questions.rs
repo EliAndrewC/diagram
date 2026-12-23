@@ -1,14 +1,10 @@
-// `make open-questions` - every guess and every unfound source, read from where they are marked (`scripts/record/open_questions.py`,
-// feature 285; ported by feature 449 T149 under `ask:449-phase4-slices` Q5, the registry's reader).
+// `make open-questions`: every guess and every source not found, collected from where they are marked. The record already labels each GUESS
+// and writes an absence note for each source not found; a list kept by hand would repeat those and drift out of date.
 //
-// WHY DERIVED. The GM, 2026-09-28: "a make target which assembles a list of guesses that could use a research pass is better than trying
-// to assemble something by hand, which then will drift out of date due to repeating ourselves in multiple places." The record already
-// labels each GUESS and writes an absence note for each source not found, so the list is those labels, collected.
-//
-// WHAT IT READS (specs/285 plan): the record's question pages and the notes beside each - never a built page (D1), comments stripped as
-// session notes (D2) - and every other tracked text file outside `research/` and `tests/` for a whole-word GUESS (D7), the tooling's own
-// logs skipped. A question's map features come by three routes (D3): a class's `Entry:` or `Drawing:` names it, a question a class names
-// links to it (one hop), or an engine `.py` file quotes its anchor or its heading.
+// It reads the record's question pages and the notes beside each, never a built page, with comments stripped because they are a session's
+// notes; and every other tracked text file outside `research/` and `tests/` for the whole word GUESS, the tooling's own logs skipped. A
+// question's map features come by three routes: a class's `Entry:` or `Drawing:` names it, a question a class names links to it (one hop),
+// or an engine `.py` file quotes its anchor or its heading.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
@@ -31,8 +27,8 @@ static HEADING: LazyLock<Regex> = LazyLock::new(|| py(r#"(?s)<h2 id="([^"]+)">(.
 // the label and its plural ("the shares are GUESSES")
 static GUESS: LazyLock<Regex> = LazyLock::new(|| py(r"\bGUESS(?:ES)?\b"));
 
-// Does `text` carry the label? Its letters first: the pattern's word boundaries are Python's, lookarounds the backtracking engine runs
-// slowly over the whole tree's text, and no text without the letters can match.
+// Does `text` carry the label? Its letters are looked for first because the pattern is slow over the whole tree's text (its word boundaries
+// are lookarounds, run by the backtracking engine), and no text without the letters can match.
 fn guessed(text: &str) -> bool {
     text.contains("GUESS") && GUESS.is_match(text).unwrap_or(false)
 }
@@ -46,7 +42,7 @@ static BOUNDARY: LazyLock<Regex> = LazyLock::new(|| {
     py(r"</?(?:p|li|ul|ol|h[1-6]|td|th|tr|table|dd|dt|dl|blockquote|div|section)\b[^>]*>")
 });
 static SENTENCE_END: LazyLock<Regex> = LazyLock::new(|| py(r#"(?<=[.?!])\s+(?=[A-Z("'])"#));
-// tracked files outside the record that repeat a source or are the tooling's own logs (D7)
+// what is not read for guesses: the record, read apart, the tests, and the tooling's own logs
 static SKIP_OUTSIDE: LazyLock<Regex> =
     LazyLock::new(|| py(r"^(research|tests)/|^dev/(bypass-log|run-log|perf-log)/"));
 static RUN: LazyLock<Regex> = LazyLock::new(|| py(r"[A-Za-z0-9_-]+"));
@@ -158,7 +154,7 @@ fn subject_of(path: &Path) -> String {
     "untagged".to_owned()
 }
 
-// A file's text as Python's `read_text` gives it, or None where it is no UTF-8 file.
+// A file's text, or None where there is no such file or it is not UTF-8.
 fn read(path: &Path) -> Option<String> {
     path.is_file()
         .then(|| l7r_gate_core::record::read_text(path).ok())
@@ -247,7 +243,7 @@ fn questions(root: &Path) -> Vec<Question> {
         .collect()
 }
 
-// anchor -> the classes a question feeds: its own (`Entry:` names it) and, one hop, those of a question that links to it.
+// anchor -> the classes a question feeds: its own (`Entry:` or `Drawing:` names it) and, one hop, those of a question that links to it.
 fn class_routes(
     entries: &BTreeMap<String, Vec<String>>,
     qs: &[Question],
@@ -310,9 +306,9 @@ fn code_citations(sources: &[(&str, &str)], anchor: &str, key: &str) -> Vec<Stri
     out
 }
 
-// [`code_citations`] of every question without scanning the whole engine once per question (feature 321, 2026-10-04: that scan was
-// memory-bound and took the target past its bound). Exact: a needle's occurrence holds its longest identifier run, so only the files
-// holding that run may quote it; a needle with no run is looked for in every file.
+// [`code_citations`] of every question without scanning the whole engine once per question, which is too slow. It misses nothing: a
+// needle's occurrence holds its longest identifier run, so only the files holding that run may quote it, and a needle with no run is looked
+// for in every file.
 fn cite_all(
     sources: &[(String, String)],
     qs: &[&Question],
@@ -324,7 +320,7 @@ fn cite_all(
             run_files.entry(r).or_default().insert(i);
         }
     }
-    // the distinct runs joined by a newline, as the Python joined them: one scan of the blob per needle finds every run holding it
+    // the distinct runs joined by a newline, so that one scan per needle finds every run holding it
     let runs: Vec<&str> = run_files.keys().copied().collect();
     let mut blob = String::new();
     let mut starts = Vec::with_capacity(runs.len());
@@ -540,13 +536,13 @@ fn report(
 )]
 //
 // # Errors
-// The hamlet registry not loading (the Python's import error).
+// The hamlet registry not loading.
 pub fn run(root: &Path) -> Result<String> {
     let classes = classes(root)?;
     let research = root.join("research");
     let qs = questions(root);
-    // a question's link is its small page in the record's site, named for its anchor (feature 301), and the DRAWING pages a modal rests
-    // on, listed under `Drawing:` since feature 319 (plan D13): reading the entry alone left every drawing page unrouted
+    // a class's questions, each by its anchor, which names its small page in the record's site; `Drawing:` is read with `Entry:`, since the
+    // entry alone would leave every drawing page with no map feature
     let entries: BTreeMap<String, Vec<String>> = classes
         .iter()
         .map(|fc| {
@@ -585,7 +581,7 @@ pub fn run(root: &Path) -> Result<String> {
     Ok(report(&qs, &routes, &cites, &outside_guesses(&outside)))
 }
 
-// `l7r-gate record open-questions --root <dir>`: the report on stdout (`open_questions.py`'s own command line).
+// `l7r-gate record open-questions --root <dir>`: the report on stdout.
 #[must_use]
 pub fn cli(args: &[String]) -> l7r_gate_core::Reply {
     let reply = |stdout: String, stderr: String, code: i32| l7r_gate_core::Reply {

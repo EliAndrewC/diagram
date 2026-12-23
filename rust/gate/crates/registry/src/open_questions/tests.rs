@@ -1,5 +1,4 @@
-// The open-questions report over a scratch record (feature 449 T149; its byte-for-byte equality with `open_questions.py` is the slice's
-// differential on the real record).
+// The open-questions report over a scratch record.
 
 use super::{cli, heading_key, run, visible};
 use l7r_gate_core::checks::scratch;

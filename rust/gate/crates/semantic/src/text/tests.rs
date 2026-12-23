@@ -1,5 +1,4 @@
-// A page as the index read it (feature 449 T138): the expected values are `semantic_index.py`'s own (observed 2026-11-16, in the
-// interpreter).
+// A page as the index reads it, its passages and their keys.
 
 use l7r_base::tempdir::TempDir;
 

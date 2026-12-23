@@ -1,5 +1,5 @@
-// 499 T38: what every program does alike - its verbs answered, another refused by the program's name, the command line read as
-// bytes, a moved task's arguments read where it moved.
+// What every program does alike - its verbs answered, another refused by the program's name, the command line read as bytes, a moved
+// task's arguments read where it moved.
 
 use std::ffi::OsString;
 use std::os::unix::ffi::OsStringExt as _;
@@ -77,7 +77,7 @@ fn a_moved_task_is_read_where_it_moved() {
     );
 }
 
-// 477 T07: the close check every program hands the state rule - a feature whose only open box is the GM review owes its report.
+// The close check every program hands the state rule - a feature whose only open box is the GM review owes its report.
 #[test]
 fn the_close_check_is_the_claims_crate_s() {
     let root = l7r_base::tempdir::TempDir::new("program-close-owed");

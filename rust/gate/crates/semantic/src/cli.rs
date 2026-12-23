@@ -1,6 +1,5 @@
-// The command lines (feature 449 T138): `l7r-gate record semantic build|find` (`semantic_index.py`'s two, `make semantic-index` and `make
-// semantic-find`) and `l7r-gate record search` (`research_search.py`, `make research-search`), their arguments read as argparse read
-// them (`ask:449-usage-text`: argparse's own words on exit 2 are one line naming the verb and the complaint).
+// The command lines: `l7r-gate record semantic build|find` (`make semantic-index` and `make semantic-find`) and `l7r-gate record search`
+// (`make research-search`). A bad argument exits 2 with one line naming the verb and the complaint.
 //
 // - `record semantic build [--shard S ...] [--limit N]`
 // - `record semantic find "<question>" [--k K]`
@@ -33,7 +32,7 @@ fn usage(verb: &str, said: &str) -> Reply {
     )
 }
 
-// argparse's `type=int`: Python's whitespace around, a sign, an underscore only between digits.
+// An integer argument: whitespace around it, a sign, and an underscore between digits are taken.
 fn py_int(flag: &str, raw: &str) -> Result<i64, String> {
     let t = l7r_base::py_text::strip(raw);
     let digits = t.strip_prefix(['+', '-']).unwrap_or(t);
@@ -60,7 +59,7 @@ pub struct Reach<'a> {
     pub when: &'a dyn Fn() -> (u16, u16),
 }
 
-// The sources home: the archive's working copy and the model cache beside the page cache (`archive.home_of`).
+// The folder that holds the archive's working copy, the downloaded model and the fetched source pages.
 fn home_of(root: &Path) -> PathBuf {
     l7r_records::consulted::home(root)
 }
@@ -230,8 +229,7 @@ fn header(
     out
 }
 
-// The terms a measure is scored by: every term of every set, then each question's words of four ASCII letters or more
-// (`re.findall(r"[A-Za-z]{4,}", q)`).
+// The terms a measure is scored by: every term of every set, then each question's words of four ASCII letters or more.
 fn terms_of(term_sets: &[Vec<String>], questions: &[String]) -> Vec<String> {
     let mut terms: Vec<String> = term_sets.iter().flatten().cloned().collect();
     for q in questions {

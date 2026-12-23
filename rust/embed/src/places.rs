@@ -1,12 +1,12 @@
-// ONE ARCHIVE SEARCH AT A TIME (501 T97; the GM 2026-12-22: "several research tasks running, but only one of them can be doing an
-// archive search at any given time"): the server ([`crate::host`], 502 T27; until then each
-// `serve`) holds one of the machine's places while its model is loaded, as a compile holds a token.
+// ONE ARCHIVE SEARCH'S MODEL AT A TIME: the server ([`crate::host`]) holds one of the machine's places while its model is loaded, as a
+// compile holds a token. WHY: a loaded model holds 1.13 GB for a question and 1.34 GB for a batch of 8 passages of 1,600 characters, on 4
+// threads, so several at once could take the container over its memory cap.
+//
 // A place is the `flock(2)` of `place-<i>` in one directory the whole machine reads (`L7R_EMBED_PLACES_DIR`, which
-// `scripts/gates/l7r-gate.sh` sets from the account's home, else `$HOME/.cache/l7r-embed-places`), so it is freed when its process
-// ends, however it ends, with nothing to clear. The searches of trees on one code share that server and so its place; a tree whose
-// embedder is older or edited waits for it. As many as `L7R_EMBED_PLACES` says (the knob `embed-places`, read by the
-// gate's `semantic` crate; 1 unset). WHY: a loaded model holds 1.13 GB for a question and 1.34 GB for a batch of 8 passages of 1,600
-// characters, on 4 threads (measured 2026-12-22).
+// `scripts/gates/l7r-gate.sh` sets from the account's home, else `$HOME/.cache/l7r-embed-places`), so it is freed when its process ends,
+// however it ends, with nothing to clear. The searches of trees on one code share that server and so its place; a tree whose embedder
+// differs waits for it. There are as many places as `L7R_EMBED_PLACES` says (1 unset), which the gate's `semantic` crate sets from the knob
+// `embed-places`.
 //
 // THE COUNT COMES BY THE ENVIRONMENT, not an option: the gate can be a newer build than the tree's embedder, which refuses an option it
 // does not know and passes over a variable.
