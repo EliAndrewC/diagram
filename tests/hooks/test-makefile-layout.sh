@@ -180,7 +180,7 @@ steps() { # <the delta's kind> <the exits> [a knob]
 }
 # the delta's base is read first (`rust base`, 490 T43), a read and no check
 QUICK="rust base,rust format,check process-idents --refresh-work,check spec-lint,check md-size,check process-idents,check comment-form"
-BUILT="rust test,rust check --dependents,rust test --dependents"
+BUILT="rust test,rust test --dependents"
 stops() { case $OUT in *"stopped before compiling"*) true ;; *) false ;; esac; }
 steps code ''
 ok "all green: every quick check, then every step that compiles" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && ! stops'
