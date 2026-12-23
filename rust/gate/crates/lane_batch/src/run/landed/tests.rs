@@ -1,13 +1,13 @@
-// The landed line's run count (470 T132) and minutes (470 T137): every gate run of the batch, as the status segment counts them
-// (`crate::segment`), and every gate's minutes.
+// The landed line's run count, every gate run of the batch as the status segment counts them
+// (`rust/gate/crates/lane/src/segment.rs`), and its minutes, those of every gate.
 
 use serde_json::{json, Value};
 
 use super::super::bare::bare;
 use super::{ended_batch, landed_line};
 
-// Lane-214's lines (2026-12-05) that bear on its runs: a gate beside its review (18:57-19:07Z), the fix-up, the re-run beside the
-// fix-up check (19:24-19:27Z), the review taken and the landing's `run` on that gate's stamp (19:27-19:29Z).
+// The lines of a batch that bear on its runs: a gate beside its review, the fix-up, a second gate beside the fix-up's check, then
+// the review taken and the landing's `run` on that second gate's stamp.
 fn lane_214() -> Vec<Value> {
     vec![
         json!({"event": "batch", "batch": "lane-214"}),
@@ -25,14 +25,14 @@ fn lane_214() -> Vec<Value> {
 
 #[test]
 fn a_re_run_after_a_fix_up_is_counted_on_the_landed_line() {
-    // the runner counted its one `run` line; the two gates beside the review and the fix-up check are the batch's runs
+    // the runner counted its one `run` line; the batch's runs are the gates beside the review and beside the fix-up's check
     let (fields, _, _, _) = landed_line(&lane_214(), "lane-214", &[], 1);
     assert_eq!(fields["runs"], 2);
 }
 
 #[test]
 fn the_landed_line_sums_the_gates_beside_with_its_run_lines() {
-    // 470 T137: 9.9 and 3.4 minutes of gates beside, then the landing's 1.4-minute `run` on the second's stamp
+    // 9.9 and 3.4 minutes of gates beside, then the landing's `run` of 1.4 minutes on the second's stamp
     let (fields, _, minutes, _) = landed_line(&lane_214(), "lane-214", &[], 1);
     assert_eq!((fields["minutes"].clone(), minutes), (json!(14.7), 14.7));
 }
@@ -71,8 +71,9 @@ fn an_attempt_the_runner_counted_with_no_run_line_yet_still_counts() {
     assert_eq!(fields["runs"], 2);
 }
 
-// The tier review's finding f266 on lane-217 (470 T138): main moved between the gate beside the review and the landing, so the landing
-// gated its own rebuilt tree and its `run` line, written since 468 T215, names no `took` - two gates ran.
+// Main moved between the gate beside the review and the landing, so the landing gated its own rebuilt tree and two gates ran. The
+// `run` line's `utc` is late enough for the line to be read by its own `took`, which it lacks; an older line, or one with no `utc`
+// as in the lines above, is taken to have used the gate beside it (`since_t215` in `rust/gate/crates/lane_base/src/lines.rs`).
 #[test]
 fn a_landing_that_gated_afresh_after_main_moved_counts_both_runs() {
     let mut lines = [
@@ -85,7 +86,7 @@ fn a_landing_that_gated_afresh_after_main_moved_counts_both_runs() {
     assert_eq!(landed_line(&lines, "lane-1", &[], 1).0["runs"], 1);
 }
 
-// 468 T144: a red merge's repair whose builder the runner started wakes nobody - its owed line is moved; one still to start is not.
+// A red merge's repair whose builder the runner started wakes nobody, so its owed line is marked moved; one still to start is not.
 #[test]
 fn an_end_whose_repair_s_builder_runs_already_is_owed_moved() {
     for (said, moved) in [

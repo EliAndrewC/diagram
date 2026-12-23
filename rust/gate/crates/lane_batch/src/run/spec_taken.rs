@@ -1,32 +1,26 @@
-// A SNAPSHOT'S SPEC OR ARCHIVE DEFECT THE SESSION FIXED ON `staging` (feature 465 T11): a first-pass row naming no change of a
-// snapshot batch, and naming only a feature's `tasks.md` or a file under its `archive/`, is read against `staging`'s tip before it
-// stops the runner. Where `staging` holds the batch's frozen tip and its files at those paths differ from the candidate's, they are
-// taken from it - each path `staging` holds checked out, each it dropped removed - in ONE commit on the candidate, the batch's ref
-// moved there and a [`TOOK`] line written; the attempt then runs again ([`super::Attempt::Again`]). A row `staging` has not
-// fixed, a row naming any other path, or an `origin` batch, stops the runner as before.
+// A defect in a snapshot's spec or archive files that has since been fixed on `staging`. A resumed batch runs the snapshot it
+// froze, so a first pass that refuses it on such a file would refuse it forever, though `staging` already holds the fix. The other
+// road, ending the batch once `develop` carries the fix, waits for the correctness tier to run again and needs a new review.
+// Taking the file keeps the batch, its review and its fix-up.
 //
-// A BISECTION'S PREFIX (its tree not at the batch's ref; 465 T16, lane-53's finding f88) is read against the batch's own candidate
-// instead ([`fixed_later`]): where the candidate's tree already holds every row's parts otherwise - a later commit of the chain
-// fixed them - the row is no red of the prefix, which is gated alone and never pushed, as a prefix's first-pass hold or refusal is
-// (464 T12; the algorithmically easier of the finding's two roads: nothing is committed onto a prefix). WHY: lane-50's attempt 5
-// ran the prefix [96a8fa5480], whose first pass refused the duplicate part 039-T168-T168.md; its removal bfc151cb1a lay later in the
-// same snapshot, so the candidate never held the part, but the row named no change and the runner stopped.
+// So where the refusal names no change of a snapshot batch, and every row names a feature's `tasks.md`, a part that it rolled over
+// into or a file under its `archive/`, those files are read against `staging`'s tip. Where `staging` holds the batch's frozen tip
+// and has some of them otherwise than the candidate, these are taken from it in one commit on the candidate: each path that
+// `staging` holds is checked out and each that it dropped is removed. The batch's ref is moved there, a [`TOOK`] line is written,
+// and the attempt runs again ([`super::Attempt::Again`]). Where some row names no such file, where `staging` has fixed none of
+// them, or in an `origin` batch, nothing is taken and the caller answers the refusal.
 //
-// WHAT IS TAKEN (465 T16, lane-53's finding f89): the parts the row names - its path, and for an archive part the counterpart its
-// parenthesis names in the same directory (`... is taken (031-T168-T168.md:3)`) - that the candidate holds and `staging` dropped or
-// rewrote; never a part `staging` added (at `staging` 12af4f846e, `archive/tasks-done/` held 036-T71-T71.md and 037-T130-T130.md,
-// tick records of tasks the snapshot left open, which the whole directory's scope took). A dropped part is struck from the
-// feature's `archive/index.json` in the candidate, so the index names what the tree holds - `staging`'s own index is not taken, as
-// it names the parts `staging` added.
+// What is taken is only what a row names: its path, and for an archive part also the counterpart in the same directory that its
+// parenthesis names (`... is taken (031-T168-T168.md:3)`), since a duplicate can be fixed by removing either part. A part that
+// `staging` added is never taken: the archive's new parts record tasks that the snapshot leaves open. For the same reason
+// `staging`'s own `archive/index.json` is not taken; a dropped part is struck from the candidate's, so that the index names what
+// the tree holds. A `plan.md` or a `spec.md` is never taken, because those files carry decisions that a review judged: the
+// algorithmically easier route.
 //
-// WHY: batch lane-50 froze develop at 3b5b56ba21 (2026-12-01, 05:14Z); about 05:15Z the session removed a duplicate archive part
-// from `staging`, and attempt 5's first pass refused `push-checks: .../archive/tasks-done/039-T168-T168.md:3: task id T168 is taken`,
-// a row naming no change, which stopped the runner; and every resume runs the snapshot the batch froze (`snapshot`'s doc, 464
-// T78), so it could never pass. The other road the task line names, ending the batch as superseded once `develop` carries its
-// changes clean, waits a whole tier's turn and a new review for a fix that is a spec file's; taking the file keeps the batch, its
-// review and its fix-up. The scope is what a row names: an archive part and its counterpart (a duplicate is fixed by removing either
-// part) or the one `tasks.md`; a `plan.md` or `spec.md` row is a review's matter and is never taken (the algorithmically easier
-// route: those files carry decisions a review judged).
+// A bisection's prefix, whose tree does not stand at the batch's ref, is read against the batch's own candidate instead
+// ([`fixed_later`]). Where the candidate holds some part of every row otherwise, or settles the questions of a gm-questions row, a
+// later commit of the chain fixed them, and the refusal is no red of the prefix. The prefix is then gated alone and never pushed,
+// and nothing is committed onto it.
 
 use std::path::Path;
 
@@ -44,10 +38,10 @@ use state::{Desc, Part, Taking};
 // The lane log's event of a taking.
 pub const TOOK: &str = "spec-taken";
 
-// Whether `p` is a spec file the lane takes: `specs/<feature>/tasks.md` or a part it rolled over into (477 T330), or a file under
+// Whether `p` is a spec file that the lane takes: `specs/<feature>/tasks.md`, a part that it rolled over into, or a file under
 // `specs/<feature>/archive/`.
 fn spec_file(p: &str) -> bool {
-    // the feature's own file, either layout (498 T03)
+    // the path within the feature's directory, in either layout of `specs/`
     let Some((_, r)) = spec_dir::feature_of(p) else {
         return false;
     };
@@ -59,8 +53,8 @@ fn spec_file(p: &str) -> bool {
             .is_some_and(|a| !a.is_empty() && !a.ends_with('/'))
 }
 
-// The spec files row `row` names (the module's doc), as its text writes them: an absolute path's leading `/` dropped, a `:<line>`
-// cut, each once; an archive part followed by its counterpart's bare name in parentheses (465 T16).
+// The spec files that row `row` names, each once: from `specs/` on, so that an absolute path loses its opening, and up to the
+// `:<line>`. An archive part is followed by its counterpart, whose bare name the row gives in parentheses.
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "a counterpart's name is matched as the row writes it: the archive's parts are lower-case `.md`, and a name ending `.MD` names no part"
@@ -111,10 +105,9 @@ fn alike(tree: &Path, a: &str, b: &str, p: &str) -> bool {
     git(tree, &["diff", "--quiet", a, b, "--", p]).0 == Some(0)
 }
 
-// A BISECTION'S PREFIX (the module's doc, 465 T16): true where batch `id` is a snapshot's, `tree` stands off its ref, and for every
-// row of `rows` the candidate at the ref holds some part the row names otherwise than `tree` does, or settles every question the
-// gm-questions row refused on (468 T118, [`super::gm_later`]) - a later commit of the chain fixed it, so the row is no red of the
-// prefix.
+// Whether the refusal's `rows` are no red of a bisection's prefix, because a later commit of the chain fixed each: batch `id` is a
+// snapshot's, `tree` stands off its ref, and for every row the candidate at the ref holds some part it names otherwise than `tree`
+// does, or settles every question that the gm-questions row refused on ([`super::gm_later`]).
 #[must_use]
 pub fn fixed_later(l: &Lane, id: &str, tree: &Path, rows: &[String]) -> bool {
     if frozen(&log::read(l.common), id).is_none() {
@@ -138,8 +131,8 @@ pub fn fixed_later(l: &Lane, id: &str, tree: &Path, rows: &[String]) -> bool {
     every_later(rows, &differs, &|| super::gm_later::settled_later(tree, at))
 }
 
-// Whether `rows` holds a row and the candidate fixed every one: a part it names `differs` there, or it is the gm-questions row and the
-// questions it refused on are `settled` there (468 T118, `gm_later`).
+// Whether `rows` holds a row and the candidate fixed every one: a part it names `differs` there, or it is the gm-questions row and
+// its questions are `settled` there.
 fn every_later(
     rows: &[String],
     differs: &dyn Fn(&str) -> bool,
@@ -151,11 +144,11 @@ fn every_later(
     !rows.is_empty() && rows.iter().all(fixed)
 }
 
-// A part `staging` dropped struck from its feature's `archive/index.json` in `tree` (every list naming it): the index's path where
-// it changed.
+// Strikes the parts that `staging` `dropped` from their features' `archive/index.json` in `tree`, out of every list that names
+// them: the path of each index that changed.
 fn struck(tree: &Path, dropped: &[String]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
-    // the feature's directory where the path has it, either layout (498 T03)
+    // the feature's directory as the path has it, in either layout of `specs/`
     let archived = dropped.iter().filter_map(|p| {
         let read = spec_dir::read(p)?;
         Some((read.home, read.file.strip_prefix("archive/")?))
@@ -181,7 +174,7 @@ fn struck(tree: &Path, dropped: &[String]) -> Vec<String> {
     out
 }
 
-// `part` taken out of every list under `v`; a list it alone filled (a task's parts) dropped with it.
+// Takes `part` out of every list under `v`, and drops a list that it alone filled (a task's parts).
 fn strike(v: &mut Value, part: &str, changed: &mut bool) {
     let Value::Object(m) = v else {
         return;
@@ -204,7 +197,7 @@ fn strike(v: &mut Value, part: &str, changed: &mut bool) {
     }
 }
 
-// The tip snapshot batch `id` last froze (its `batch` line's, or its last cut's), where its `batch` line is a snapshot's.
+// The tip that snapshot batch `id` last froze, its `batch` line's or its last cut's; none where the batch is no snapshot's.
 fn frozen(lines: &[Value], id: &str) -> Option<String> {
     let own: Vec<&Value> = lines.iter().filter(|x| x["batch"] == id).collect();
     let first = own.iter().find(|x| x["event"] == "batch")?;
@@ -218,9 +211,8 @@ fn frozen(lines: &[Value], id: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
-// THE TAKING (the module's doc): true where the spec files `rows` name were taken from `staging`'s tip onto batch `id`'s candidate
-// in the lane's `tree`, its ref moved; false where nothing is taken - the runner stops as before. What is taken is
-// [`state::taking`]'s (491 T05).
+// Takes the spec files that `rows` name from `staging`'s tip onto batch `id`'s candidate in the lane's `tree`, its ref moved: true
+// where it did, and false where nothing is taken. What is taken is decided by [`state::taking`].
 //
 // # Errors
 //
@@ -234,7 +226,7 @@ pub fn took(l: &Lane, id: &str, tree: &Path, rows: &[String]) -> Result<bool, St
     state::taking(&desc).map_or(Ok(false), |t| taken(l, id, tree, &t))
 }
 
-// THE READER: `staging`'s tip, whether it holds the frozen tip `d`, whether `tree` stands at batch `id`'s ref, and each part.
+// The reader: `staging`'s tip, whether it holds the frozen tip `d`, whether `tree` stands at batch `id`'s ref, and each part.
 fn read(l: &Lane, id: &str, tree: &Path, (d, parts): (&str, &[String])) -> Result<Desc, String> {
     let name = super::snapshot_base::ref_of(id);
     let at = git(l.common, &["rev-parse", "-q", "--verify", &name]).1;
@@ -256,7 +248,8 @@ fn read(l: &Lane, id: &str, tree: &Path, (d, parts): (&str, &[String])) -> Resul
     })
 }
 
-// THE ACTOR: the tree reset, then the taking `t`, where it has a path, made in ONE commit on the candidate in `tree`, then [`ended`].
+// The actor. Resets the tree and, where the taking `t` has a path, commits it on the candidate in `tree` and finishes with
+// [`ended`].
 fn taken(l: &Lane, id: &str, tree: &Path, t: &Taking) -> Result<bool, String> {
     let _ = git(tree, &["reset", "-q", "--hard"]);
     if t.paths.is_empty() {
@@ -283,8 +276,8 @@ fn taken(l: &Lane, id: &str, tree: &Path, t: &Taking) -> Result<bool, String> {
     ended(l, id, tree, made.then_some((&t.staging, &paths)))
 }
 
-// The taking's end: the batch's ref moved to the commit made and its [`TOOK`] line written, or the tree put back where the commit
-// could not be made (a hook refusing it) and nothing taken.
+// The taking's end: the batch's ref moved to the commit made and its [`TOOK`] line written. Where the commit could not be made, as
+// when a hook refuses it, the tree is put back and nothing is taken.
 fn ended(
     l: &Lane,
     id: &str,

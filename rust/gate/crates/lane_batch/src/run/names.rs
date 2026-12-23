@@ -1,22 +1,23 @@
-// HOW A SET OF SEVERAL FEATURES' CHANGES IS NAMED (feature 461 T101; split out of `run.rs` at the 1,000-line bar): its features in
-// order, its tasks as a status line says them, and each task as the landing's `T=` is given it.
+// How a set of several features' changes is named: its features in order, its tasks as a status line says them, and each task as
+// the landing's `T=` is given it.
 //
-// A TASK IS ITS OWN FEATURE'S (464 T129): a repair spanning features is handed in under its first change's feature, the other's
-// task named `<feature>:<task>` (464 T111, `l7r_base::names::own`) - so the landing's features ([`landing`]), its status line
-// ([`named`]) and its `T=` ([`tokens`]) read each task under its own feature, never `462:464:T82` or 464's T82 in 462's tasks.md.
-// [`features`] stays the hand-ins' own: a repair entry is filed under the feature its change was handed in under (T111's rule).
+// A task is its own feature's. A repair that spans features is handed in under its first change's feature, with another's task
+// written `<feature>:<task>` (`l7r_base::names::own`). So the landing's features ([`landing`]), its status line ([`named`]) and
+// its `T=` ([`tokens`]) read each task under its own feature. Otherwise another feature's task would be looked for in the
+// `tasks.md` of the feature it was handed in under. [`features`] stays the hand-ins' own, since a repair entry is filed under the
+// feature its change was handed in under.
 //
-// WHAT A BATCH TICKS IS WHAT ITS HAND-INS COMPLETE (461 T250): the landing's `F=` and `T=` are read from [`ticked`], each hand-in
-// narrowed to the tasks its commit's message completes (`direct::completed`, 461 T247's reader) - so a measurement's `Leaves open:`
-// task is never ticked by its batch, as T247 made the other-route and direct-route ticks. The rest (a change's tasks for attribution,
-// a fix-up's entry, the status line) keep the done line's: a row names a task of `T=`, a superset of which still finds its change.
+// The landing's `F=` and `T=` come from [`ticked`], which narrows each hand-in to the tasks that its commit's message completes
+// (`direct::completed`), so a task that a message says it leaves open is not landed as done. The other readers of a change's tasks
+// - the attribution, a fix-up's entry, the status line - keep all of them: a row names a task of `T=`, and a wider list still
+// finds its change.
 
 use std::path::Path;
 
 use super::{git, HandIn};
 use crate::snapshot::direct;
 
-// The features of `set`, each once, in the order their first change stands: the features the hand-ins were handed in under.
+// The features of `set` that its hand-ins were handed in under, each once, in the order their first change stands.
 #[must_use]
 pub fn features(set: &[&HandIn]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
@@ -28,8 +29,8 @@ pub fn features(set: &[&HandIn]) -> Vec<String> {
     out
 }
 
-// The features `set`'s landing names (464 T129): [`features`], then each task's own feature where a hand-in names another's, each
-// once, in the order it first stands.
+// The features that `set`'s landing names, each once, in the order they first stand: [`features`], then the features of the tasks
+// a hand-in names of another.
 #[must_use]
 pub fn landing(set: &[&HandIn]) -> Vec<String> {
     let mut out = features(set);
@@ -63,28 +64,28 @@ pub fn named(set: &[&HandIn]) -> String {
     each.join(", ")
 }
 
-// A change's tasks as the landing's `T=` names them and its first-pass rows name them back (461 T101): bare in a set of one
-// feature, as before, and `<feature>:<task>` where the set holds several (`mixed`), so 461's T101 and 462's T101 are two tasks -
-// each under its own feature (464 T129).
+// A change's tasks as the landing's `T=` names them, and as its first-pass rows name them back: bare in a set of one feature, and
+// `<feature>:<task>` where the set holds several (`mixed`), so that two features' tasks of one number are told apart.
 #[must_use]
 pub fn tokens(h: &HandIn, mixed: bool) -> Vec<String> {
     let token = |(f, t): (String, String)| if mixed { format!("{f}:{t}") } else { t };
     h.owned().into_iter().map(token).collect()
 }
 
-// The landing's `F=` features, whether they are several and its `T=` tasks ([`landing`], [`tokens`]) over `set` with each hand-in
-// narrowed to the tasks its commit's message completes, read in `tree` (461 T250). A hand-in left with none names no task and no
-// feature: `make land` refuses an `F=` feature `T=` names no task of. Where EVERY hand-in is left with none the landing is TICKLESS
-// (461 T262): `F=` the set's first feature alone (the filing one, whose spec directory the landing runs under) and `T=` empty, which
-// `make land` takes under `L7R_LANE_BATCH` - the work lands, nothing is ticked. WHY: T250 fell back to the done lines' tasks here,
-// so a batch of measurements that completed nothing ticked every task their messages left open.
+// The landing's `F=` features, whether they are several, and its `T=` tasks, with each hand-in of `set` narrowed to the tasks that
+// its commit's message completes, read in `tree`. A hand-in left with none names no task and no feature, because `make land`
+// refuses an `F=` feature that `T=` names no task of.
+//
+// Where every hand-in is left with none, `F=` is the set's first feature, whose spec directory the landing runs under, and `T=` is
+// empty, which `make land` takes only from the lane (`L7R_LANE_BATCH`): the work lands and no task is named. Falling back on all
+// the tasks there would mark as done what the messages leave open.
 #[must_use]
 pub fn ticked(tree: &Path, set: &[&HandIn]) -> (Vec<String>, bool, Vec<String>) {
     let narrowed: Vec<HandIn> = set.iter().map(|h| direct::completed(tree, h)).collect();
     ticked_of(set, &narrowed)
 }
 
-// [`ticked`], `narrowed` the set's hand-ins each narrowed to the tasks its message completes.
+// [`ticked`], with `narrowed` the set's hand-ins, each narrowed to the tasks its message completes.
 fn ticked_of(set: &[&HandIn], narrowed: &[HandIn]) -> (Vec<String>, bool, Vec<String>) {
     let narrowed: Vec<&HandIn> = narrowed.iter().filter(|h| !h.tasks.is_empty()).collect();
     if narrowed.is_empty() {
@@ -100,8 +101,8 @@ fn ticked_of(set: &[&HandIn], narrowed: &[HandIn]) -> (Vec<String>, bool, Vec<St
     (features, mixed, tasks)
 }
 
-// A change as attribution reads it: the paths its commit touches against its parent, and its tasks as the landing was given them
-// ([`tokens`]).
+// A change as the attribution reads it: the paths its commit touches against its parent, and its tasks as the landing was given
+// them ([`tokens`]).
 pub fn change_of(tree: &Path, h: &HandIn, mixed: bool) -> crate::attribute::Change {
     let files = git(
         tree,
@@ -123,8 +124,8 @@ pub fn change_of(tree: &Path, h: &HandIn, mixed: bool) -> crate::attribute::Chan
     }
 }
 
-// Each of `tasks` once, in their order: a change carried ahead of its successor (477 T175, `batch::chained`) shares the successor's
-// tasks, which the landing's `T=` names once.
+// Each of `tasks` once, in their order. A change carried ahead of its successor (`batch::chained`) shares the successor's tasks,
+// which `T=` names once.
 fn once(tasks: impl Iterator<Item = String>) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for t in tasks {

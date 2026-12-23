@@ -1,5 +1,5 @@
-// The carried batch's sets on a world held in memory (491 T08, plan D1, D4): which changes are red, held, on main or in conflict is a
-// closure, and what the decider asked of it is read. No git, no `make`.
+// The carried batch's sets on a world held in memory: which changes are red, held, on main or in conflict is a closure, and what
+// the decider asked of it is read. No git, no `make`.
 
 use super::super::super::seam::drive;
 use super::*;
@@ -13,8 +13,8 @@ struct Seen {
     fin: Fin,
 }
 
-// The world: what `origin/main` holds and which changes' carries stop, after so many runs, and how a set's attempt comes back (its
-// number, the set, a halving under way).
+// The world: what `origin/main` holds and which changes' carries stop, each after so many runs, and how a set's attempt comes
+// back, given its number, the set and whether a halving is under way.
 struct World<'a> {
     main: &'a dyn Fn(usize) -> Vec<usize>,
     clash: &'a dyn Fn(usize) -> Vec<usize>,
@@ -70,7 +70,7 @@ fn of(changes: usize) -> Desc {
     }
 }
 
-// A set holding one of `bad` red on no change the record places, any other green.
+// A set that holds one of `bad` is red on no change the record places; any other is green.
 fn unplaced(bad: &[usize], set: &[usize], halving: bool) -> Came {
     match (set.iter().any(|i| bad.contains(i)), halving) {
         (false, _) => Came::Pushed,
@@ -103,7 +103,8 @@ fn ended(landed: &[usize], waited: &[usize], runs: usize) -> Fin {
     }
 }
 
-// US4's bound on the runs after the batch's first red run.
+// The most runs that finding one bad change among `n` may take after the batch's first red run: the base-2 logarithm of `n`,
+// rounded up, and one more.
 fn bound(n: usize) -> usize {
     (n.next_power_of_two().trailing_zeros() + 1) as usize
 }
@@ -118,7 +119,7 @@ fn a_green_batch_is_one_run_and_lands_whole() {
 // A batch's size, its bad change, the sets it runs, and why and on which run that change is ejected.
 type Case<'a> = (usize, usize, &'a [&'a [usize]], Why, usize);
 
-// D6's table, one bad change in either half: the good ones land within the bound, the bad one ejected on the run its red rests on.
+// One bad change, in either half: the good ones land within the bound, and the bad one is ejected on the run its red rests on.
 #[test]
 fn a_batch_with_one_bad_change_halves_to_it_and_lands_the_rest_within_the_bound() {
     let cases: [Case; 5] = [
@@ -175,7 +176,7 @@ fn two_of_five(bad: &[usize]) -> Seen {
     })
 }
 
-// D6 step 2's narrowing (461 T78): the halving runs over the two named alone, the others riding with the first half.
+// The halving runs over the two named changes alone, the others riding with the first half.
 #[test]
 fn a_red_naming_two_of_five_changes_halves_over_those_two_the_others_riding() {
     let s = two_of_five(&[3]);
@@ -192,7 +193,8 @@ fn a_lone_candidate_red_beside_riders_is_ejected_red_and_the_riders_land_with_th
     assert_eq!(s.fin, ended(&[0, 2, 3, 4], &[], 3));
 }
 
-// A rider red after all costs each candidate run beside it its ejection; the halving done, the riders run again, read afresh.
+// A rider that is red after all costs each candidate run beside it its ejection. The halving done, the riders run again and are
+// read afresh.
 #[test]
 fn a_red_rider_costs_its_candidates_their_ejection_and_is_read_afresh_after() {
     let s = two_of_five(&[0, 3]);
@@ -210,7 +212,8 @@ fn a_red_rider_costs_its_candidates_their_ejection_and_is_read_afresh_after() {
     assert_eq!(s.fin, ended(&[2, 4], &[], 6));
 }
 
-// 461 T25: the second change's carry stops from the halving's second set on; the rest runs as one, its red read afresh.
+// A carry that stops for a change already landed leaves the halving to run to its end. One that stops in the halving's first set
+// ends the halving: what is left of that set runs, and then the rest as one, its red read afresh.
 #[test]
 fn a_conflict_in_a_halving_s_set_ends_the_halving_and_the_rest_runs_as_one() {
     let halvings = std::cell::RefCell::new(Vec::new());
@@ -252,7 +255,7 @@ fn a_batch_whose_every_change_conflicts_runs_no_landing() {
     assert_eq!(s.fin, ended(&[], &[], 0));
 }
 
-// 461 T79, repair r5: a halving's first half ticked on main before it runs is dropped, and its sibling runs, never inferred red.
+// A halving's first half that lands on main before it runs is dropped, and its sibling runs: it is never inferred red.
 #[test]
 fn a_halving_s_set_main_holds_before_its_run_is_dropped_and_its_sibling_runs() {
     let main = |runs| if runs >= 1 { vec![0] } else { Vec::new() };
@@ -267,7 +270,7 @@ fn a_halving_s_set_main_holds_before_its_run_is_dropped_and_its_sibling_runs() {
     assert_eq!(s.fin, ended(&[0], &[], 2));
 }
 
-// Repair r11 of 461 T77/T79: the first half's change read landed beside its red sibling is asked again by the halving, landed once.
+// A change of the first half, read as landed beside its red sibling, is asked for again by the halving and counted as landed once.
 #[test]
 fn a_change_read_landed_beside_a_red_sibling_is_landed_once() {
     let main = |runs| if runs >= 1 { vec![0] } else { Vec::new() };
@@ -295,7 +298,7 @@ fn a_resumed_batch_main_already_holds_lands_with_no_run() {
     assert_eq!(s.fin, ended(&[0], &[], 1));
 }
 
-// 461 T109: a hold met inside a halving leaves its change waiting, and the rest runs on without it.
+// A hold met inside a halving leaves its change waiting, and the rest runs on without it.
 #[test]
 fn a_hold_met_inside_a_halving_leaves_its_change_waiting_and_the_rest_runs_on_without_it() {
     let s = came(4, &|_, set, halving| {
@@ -332,7 +335,7 @@ fn a_placed_red_leaves_and_the_rest_runs_as_the_next_attempt() {
     assert_eq!(s.fin, ended(&[0], &[], 2));
 }
 
-// The first failed push runs the same set again, the second files it - a resumed batch's earlier failure counted.
+// The first failed push runs the same set again and the second files it; a resumed batch's earlier failure counts.
 #[test]
 fn a_push_that_fails_once_runs_the_set_again_and_one_that_fails_twice_files_it() {
     let once = came(2, &|n, _, _| match n {
@@ -362,7 +365,7 @@ fn a_push_that_fails_once_runs_the_set_again_and_one_that_fails_twice_files_it()
     assert_eq!(resumed.fin, ended(&[], &[], 2));
 }
 
-// A halving's set whose push failed is asked again, its result not recorded.
+// A halving's set whose push failed is asked for again, its result not recorded.
 #[test]
 fn a_set_that_runs_again_inside_a_halving_is_the_same_set() {
     for again in [Came::PushFailed, Came::Again] {
@@ -376,7 +379,7 @@ fn a_set_that_runs_again_inside_a_halving_is_the_same_set() {
     }
 }
 
-// 461 T165 (d): a half the halving reads green, its changes kept, runs with the rest once the halving is done.
+// A half that the halving reads green, its changes kept, runs with the rest once the halving is done.
 #[test]
 fn a_half_read_green_keeps_its_changes_for_the_run_after_the_halving() {
     let s = came(2, &|n, set, halving| match n {
