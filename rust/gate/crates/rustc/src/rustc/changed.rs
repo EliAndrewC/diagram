@@ -10,6 +10,10 @@
 // whole tree is picked; and a file its own Rust files compile in (`include_str!`). A file of a crate it builds from is not one: that is
 // a dependent's test. A picked crate's run keeps its green as any whole run does.
 //
+// For a test, a Rust file of the crate whose change is comments alone (`comment_form::only`, the builders' own rule) is no input: the
+// program it compiles to is the same. It stays one for a test that declares it reads the file, or a crate that compiles its text in. On
+// 2026-12-23 a day of comment tidying made a promotion build and test 31 of 79 crates. A lint still takes it, since clippy reads comments.
+//
 // The delta is `git diff --no-renames` against the merge base, with the work tree and the untracked files. So both sides of a rename
 // count, and so does an edit not yet committed where the mode is run by hand. `test` and `lint` take it.
 //
@@ -100,6 +104,39 @@ pub(super) fn owns(
     manifest: &Path,
     (files, shift): (&BTreeSet<String>, &Shift),
 ) -> bool {
+    owns_but(
+        kept,
+        (root, cmd),
+        manifest,
+        (files, shift),
+        &BTreeSet::new(),
+    )
+}
+
+// The Rust files of `files` whose change since `rev`'s merge base with HEAD is comments alone.
+fn comments_alone(root: &Path, rev: &str, files: &BTreeSet<String>) -> BTreeSet<String> {
+    let base = crate::plan::git_line(root, &["merge-base", rev, "HEAD"]);
+    let rust = || {
+        files
+            .iter()
+            .map(String::as_str)
+            .filter(|p| p.ends_with(".rs"))
+    };
+    let code = l7r_gate_core::comment_form::only::more_than(root, &base, rust());
+    rust()
+        .filter(|p| !code.iter().any(|c| c == p))
+        .map(str::to_owned)
+        .collect()
+}
+
+// `owns`, the files of `quiet` counted only where a test declares it reads them or a crate compiles their text in.
+fn owns_but(
+    kept: &Kept,
+    (root, cmd): (&Path, &str),
+    manifest: &Path,
+    (files, shift): (&BTreeSet<String>, &Shift),
+    quiet: &BTreeSet<String>,
+) -> bool {
     let mine = rel_dir(manifest, root);
     let dirs: Vec<String> = kept.all.iter().map(|m| rel_dir(m, root)).collect();
     // a path is the crate's whose directory holds it most nearly, as the kept key reads it (`kept::inputs`)
@@ -122,7 +159,7 @@ pub(super) fn owns(
         .collect();
     shift.reaches(manifest)
         || files.iter().any(|p| {
-            (is_mine(p) && !notes(p))
+            (is_mine(p) && !notes(p) && !quiet.contains(p))
                 || compiled_in.contains(p.as_str())
                 || declared.iter().any(|d| under(p, d))
         })
@@ -145,10 +182,15 @@ pub(super) fn pick(
         ));
     };
     let (files, shift) = delta(&world.root, cmd, rev)?;
+    let quiet = if cmd == "test" {
+        comments_alone(&world.root, rev, &files)
+    } else {
+        BTreeSet::new()
+    };
     let of = found.len();
     let (picked, left): (Vec<PathBuf>, Vec<PathBuf>) = found
         .into_iter()
-        .partition(|m| owns(kept, (&world.root, cmd), m, (&files, &shift)));
+        .partition(|m| owns_but(kept, (&world.root, cmd), m, (&files, &shift), &quiet));
     let shown =
         |of: &[PathBuf]| -> Vec<String> { of.iter().map(|m| super::shown(world, m)).collect() };
     let names = shown(&picked);

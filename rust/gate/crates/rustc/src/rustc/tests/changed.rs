@@ -83,7 +83,7 @@ fn the_revision_is_a_test_or_lint_run_s_alone_and_names_one() {
 #[test]
 fn a_crate_s_own_edit_tests_it_and_not_the_crate_built_on_it() {
     let (root, world) = based("own");
-    std::fs::write(root.join("rust/a/src/lib.rs"), "//! moved\n").unwrap();
+    std::fs::write(root.join("rust/a/src/lib.rs"), "pub fn moved() {}\n").unwrap();
     git(&root, &["commit", "-qam", "a moved"]);
     let done = answer(&world, "test", &[], false);
     assert_eq!(done.code, 0, "{}", done.stderr);
@@ -108,7 +108,7 @@ fn a_declared_read_a_workspace_manifest_and_an_uncommitted_file_each_pick_their_
     assert_eq!(answer(&world, "test", &[], false).code, 0);
     assert_eq!(ran(&world, 0), ["b"]);
     // an untracked file of a's own: a too (b's green on this tree stands)
-    std::fs::write(root.join("rust/a/src/new.rs"), "//! new\n").unwrap();
+    std::fs::write(root.join("rust/a/src/new.rs"), "pub fn new() {}\n").unwrap();
     let before = calls(&world).len();
     let done = answer(&world, "test", &[], false);
     assert!(done.stdout.contains(": 2 of 2 crate(s)"), "{}", done.stdout);
@@ -118,6 +118,32 @@ fn a_declared_read_a_workspace_manifest_and_an_uncommitted_file_each_pick_their_
     git(&root, &["commit", "-qm", "more"]);
     git(&root, &["branch", "-f", "base"]);
     std::fs::write(root.join("rust/Cargo.lock"), "# moved\n").unwrap();
+    let done = answer(&world, "test", &[], false);
+    assert!(done.stdout.contains(": 2 of 2 crate(s)"), "{}", done.stdout);
+}
+
+#[test]
+fn a_change_of_comments_alone_tests_no_crate_but_one_that_reads_the_file() {
+    let (root, world) = based("quiet");
+    let lib = root.join("rust/a/src/lib.rs");
+    let was = std::fs::read_to_string(&lib).unwrap();
+    std::fs::write(&lib, format!("// why it is so\n{was}")).unwrap();
+    let done = answer(&world, "test", &[], false);
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    assert!(done.stdout.contains(": 0 of 2 crate(s)"), "{}", done.stdout);
+    assert!(ran(&world, 0).is_empty());
+    // b declares it reads a's sources: its tests are asked
+    let toml = root.join("rust/b/Cargo.toml");
+    let text = std::fs::read_to_string(&toml).unwrap();
+    std::fs::write(&toml, text.replace("\"scripts/\"", "\"rust/a/src/\"")).unwrap();
+    git(&root, &["checkout", "-q", "--", "rust/a/src/lib.rs"]);
+    git(&root, &["commit", "-qam", "b reads a"]);
+    git(&root, &["branch", "-f", "base"]);
+    std::fs::write(&lib, format!("// why it is so\n{was}")).unwrap();
+    assert_eq!(answer(&world, "test", &[], false).code, 0);
+    assert_eq!(ran(&world, 0), ["b"]);
+    // one word of code beside the comment, and the crate is tested
+    std::fs::write(&lib, format!("// why it is so\n{was}pub fn more() {{}}\n")).unwrap();
     let done = answer(&world, "test", &[], false);
     assert!(done.stdout.contains(": 2 of 2 crate(s)"), "{}", done.stdout);
 }

@@ -15,8 +15,8 @@
 //   - a record that a builder's own closing steps write, such as the claims triage's or a feature's `plan-review.json`: without these
 //     a tree of documents would read as code because it had been reviewed.
 //
-//   No build, test or lint runs here. The correctness tier's promotion runs them all the same, so a comment that clippy refuses is red
-//   there.
+//   No build, test or lint runs here. The develop-to-main promotion runs them all, so a comment that clippy refuses is red
+//   there; the correctness tier tests no crate for its own comments (`changed::pick`).
 // - `code`: anything else, so every check runs. A file that cannot be read, or a base that cannot be found, is `code` too: the answer
 //   that skips the checks is given only where it is sure.
 //
@@ -43,7 +43,7 @@ pub(super) fn verdict(root: &Path, base: &str) -> (String, String) {
     let code = more_than(root, &from, files.iter().map(String::as_str));
     let n = files.len();
     if code.is_empty() {
-        return ("comments".to_owned(), format!("rust-checks: comments: the {n} changed file(s) change only comments, .md lines, a process decision's ident.json, refs.json and measurements.jsonl, a saved measurement's data or scripts, the claims triage's and the plan review's records or the citation baseline's pruned rows - no build, test or lint runs here; the correctness tier's promotion runs them (485 T58)"));
+        return ("comments".to_owned(), format!("rust-checks: comments: the {n} changed file(s) change only comments, .md lines, a process decision's ident.json, refs.json and measurements.jsonl, a saved measurement's data or scripts, the claims triage's and the plan review's records or the citation baseline's pruned rows - no build, test or lint runs here; the develop-to-main promotion runs them (485 T58)"));
     }
     let shown: Vec<&str> = code.iter().take(3).map(String::as_str).collect();
     let more = if code.len() > 3 { " ..." } else { "" };
