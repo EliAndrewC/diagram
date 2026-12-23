@@ -708,6 +708,8 @@ fn counted_and_marks(
     let mut fresh = Vec::new();
     let mut seen = Map::new();
     let mut read = Map::new();
+    // asked once a dispatch, not once a subject: the state's lock is held here (502 T40)
+    let batch = json!(batch_of(ask.root.filter(|_| !subjects.is_empty())));
     for s in subjects {
         if open_round(state, s, ask.now).is_empty() {
             fresh.push(s.clone());
@@ -717,7 +719,7 @@ fn counted_and_marks(
         if repeat(state, &unit, notes, cur, v.sibling[s]) {
             counted.push(unit.clone());
         }
-        map_mut(state, "round_batch").insert(unit.clone(), json!(batch_of(ask.root)));
+        map_mut(state, "round_batch").insert(unit.clone(), batch.clone());
         if let Some(words) = v.current.get(s) {
             let keys: BTreeSet<String> = words.iter().map(|x| sentence_key(x)).collect();
             seen.insert(unit.clone(), json!(keys));
@@ -925,8 +927,8 @@ mod freeze;
 #[cfg(test)]
 pub(crate) use freeze::counted;
 pub use freeze::{
-    apply_refusal, changed_lines, close_dispatches, dispatches_since, edit_refusal, oscillation,
-    window_start, Closed,
+    apply_refusal, changed_lines, changed_lines_for, close_dispatches, dispatch_times,
+    dispatches_since, edit_refusal, oscillation, window, Closed,
 };
 
 #[cfg(test)]

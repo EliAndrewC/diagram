@@ -22,17 +22,20 @@
       "T59": [
         "plan-done/004-T59-T59.md"
       ],
+      "T40": [
+        "plan-done/005-T40-T40.md"
+      ],
       "T63": [
-        "plan-done/005-T63-T63.md"
+        "plan-done/006-T63-T63.md"
       ],
       "T76": [
-        "plan-done/006-T76-T76.md"
+        "plan-done/008-T76-T76.md"
       ],
       "T70": [
-        "plan-done/007-T70-T70.md"
+        "plan-done/009-T70-T70.md"
       ],
       "T56": [
-        "plan-done/008-T56-T56.md"
+        "plan-done/010-T56-T56.md"
       ]
     },
     "tasks-done.md": {
@@ -60,17 +63,20 @@
       "T59": [
         "tasks-done/003-T59-T59.md"
       ],
+      "T40": [
+        "tasks-done/004-T40-T40.md"
+      ],
       "T63": [
-        "tasks-done/004-T63-T63.md"
+        "tasks-done/005-T63-T63.md"
       ],
       "T76": [
-        "tasks-done/005-T76-T76.md"
+        "tasks-done/007-T76-T76.md"
       ],
       "T70": [
-        "tasks-done/006-T70-T70.md"
+        "tasks-done/008-T70-T70.md"
       ],
       "T56": [
-        "tasks-done/007-T56-T56.md"
+        "tasks-done/009-T56-T56.md"
       ]
     }
   },
@@ -80,19 +86,21 @@
       "plan-done/002-T57-T57.md",
       "plan-done/003-T58-T58.md",
       "plan-done/004-T59-T59.md",
-      "plan-done/005-T63-T63.md",
-      "plan-done/006-T76-T76.md",
-      "plan-done/007-T70-T70.md",
-      "plan-done/008-T56-T56.md"
+      "plan-done/005-T40-T40.md",
+      "plan-done/006-T63-T63.md",
+      "plan-done/008-T76-T76.md",
+      "plan-done/009-T70-T70.md",
+      "plan-done/010-T56-T56.md"
     ],
     "tasks-done.md": [
       "tasks-done/001-T03-T57.md",
       "tasks-done/002-T58-T58.md",
       "tasks-done/003-T59-T59.md",
-      "tasks-done/004-T63-T63.md",
-      "tasks-done/005-T76-T76.md",
-      "tasks-done/006-T70-T70.md",
-      "tasks-done/007-T56-T56.md"
+      "tasks-done/004-T40-T40.md",
+      "tasks-done/005-T63-T63.md",
+      "tasks-done/007-T76-T76.md",
+      "tasks-done/008-T70-T70.md",
+      "tasks-done/009-T56-T56.md"
     ]
   },
   "bound": 20000

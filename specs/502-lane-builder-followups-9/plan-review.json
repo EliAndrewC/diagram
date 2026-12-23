@@ -258,6 +258,74 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T40": {
+   "section_sha256": "13e19ac20b5723f6ff41d98672a06348560c5566c820e869f4225ee4e6efbbe0",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-cause",
+     "summary": "The cause is recorded as a git diff held under the shared lock and per-URL re-reads, not a build, so the remedy is aimed at those",
+     "class": "within",
+     "why": "The task line says to find first what the guards wait on and measure which; its build was a hypothesis, and its complaint is that a call is held for minutes."
+    },
+    {
+     "id": "D2-cascade-after-lock",
+     "summary": "The cascade tripwire's question is asked after the lock is let go; a trip holds the next dispatch as before",
+     "class": "within",
+     "why": "Removes the queue the line complains of; the plan keeps the tripwire's count, ratio and hold."
+    },
+    {
+     "id": "D3-kept-count",
+     "summary": "A tree's changed-line count is kept per merge base while at least twice the dispatches (KEPT_OVER); a call that finds another counting asks nothing",
+     "class": "within",
+     "why": "Asking an answer already kept is the line's own first remedy. The skipped question is asked by a later dispatch, and nothing the GM asked for is left out."
+    },
+    {
+     "id": "D4-main-once",
+     "summary": "origin/main is resolved once a dispatch, not once a subject",
+     "class": "within",
+     "why": "Removes repeated work only."
+    },
+    {
+     "id": "D5-attempts",
+     "summary": "The attempts log and filter lists are read once a call, attempts written in one append, uncited pages' URLs kept and re-read only when size or time moved",
+     "class": "within",
+     "why": "Speeds blocked-fetch-hooks as the line asks; the log still keeps a row a fetch and the notices their words."
+    },
+    {
+     "id": "D6-first-diff-stays",
+     "summary": "The first dispatch of a tree after origin/main moves still waits in the call for one diff, outside the lock",
+     "class": "within",
+     "why": "The line bars waiting on a build, and this is none; a kept answer is one of its two remedies and must be computed once. The remaining wait is seconds, is disclosed, and no longer queues other calls."
+    },
+    {
+     "id": "D7-T50",
+     "summary": "The state's whole read and rewrite under the lock, about 0.9 s a dispatch, is left to T50",
+     "class": "within",
+     "why": "The line sets no figure a wave must reach; its minutes-long holds are what this task ends. The remainder is disclosed, measured and given to a named task with an order, not excepted."
+    },
+    {
+     "id": "D8-T48",
+     "summary": "The cascade tripwire's being unable to fire in a tree on develop is left to T48",
+     "class": "within",
+     "why": "The line asks about how long guards hold a call, not what the tripwire counts against; the defect is given to a named task with an order."
+    },
+    {
+     "id": "D9-after-measure",
+     "summary": "The task is shown done by timed runs before and after; the day of research sessions is the first audit in guard-waits.md",
+     "class": "within",
+     "why": "A day of sessions under the changed guards can only be measured once they have landed; the line's After measure is kept and given a place."
+    },
+    {
+     "id": "D10-third-guard",
+     "summary": "record-edit-hooks, which queued on the same lock, is counted with the two guards named",
+     "class": "within",
+     "why": "Same cause and same change; it widens the benefit and drops nothing."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -313,6 +381,18 @@
    "sha256": "633e88461e0fe4a6a671a77cb17c524526e36e93ea4e7bdfcf2b949f1f8ab3cb",
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T40 Approach (checklist part A)": {
+   "sha256": "101882c504d75eef609999f7c676f4f2077ae48fbddfe75538718454890023cf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T40 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "5b70851b9c0a7fdde688e981d163c047cc43a8785914d5b8ad5d8360c3d796b6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
   }
  },
@@ -768,6 +848,77 @@
      "summary": "Done is shown by the unit tests, the promotion flow test and a replay of the real merge whose test is not kept",
      "class": "within",
      "why": "The kept tests hold the behavior; the replay read live plans, and nothing asked for it to be kept."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T40 (why: the task line's rows, guards holding a tool call for minutes on 2026-12-22)",
+    "### T40 Approach (checklist part A)",
+    "### T40 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-cause",
+     "summary": "The cause is recorded as a git diff held under the shared lock and per-URL re-reads, not a build, so the remedy is aimed at those",
+     "class": "within",
+     "why": "The task line says to find first what the guards wait on and measure which; its build was a hypothesis, and its complaint is that a call is held for minutes."
+    },
+    {
+     "id": "D2-cascade-after-lock",
+     "summary": "The cascade tripwire's question is asked after the lock is let go; a trip holds the next dispatch as before",
+     "class": "within",
+     "why": "Removes the queue the line complains of; the plan keeps the tripwire's count, ratio and hold."
+    },
+    {
+     "id": "D3-kept-count",
+     "summary": "A tree's changed-line count is kept per merge base while at least twice the dispatches (KEPT_OVER); a call that finds another counting asks nothing",
+     "class": "within",
+     "why": "Asking an answer already kept is the line's own first remedy. The skipped question is asked by a later dispatch, and nothing the GM asked for is left out."
+    },
+    {
+     "id": "D4-main-once",
+     "summary": "origin/main is resolved once a dispatch, not once a subject",
+     "class": "within",
+     "why": "Removes repeated work only."
+    },
+    {
+     "id": "D5-attempts",
+     "summary": "The attempts log and filter lists are read once a call, attempts written in one append, uncited pages' URLs kept and re-read only when size or time moved",
+     "class": "within",
+     "why": "Speeds blocked-fetch-hooks as the line asks; the log still keeps a row a fetch and the notices their words."
+    },
+    {
+     "id": "D6-first-diff-stays",
+     "summary": "The first dispatch of a tree after origin/main moves still waits in the call for one diff, outside the lock",
+     "class": "within",
+     "why": "The line bars waiting on a build, and this is none; a kept answer is one of its two remedies and must be computed once. The remaining wait is seconds, is disclosed, and no longer queues other calls."
+    },
+    {
+     "id": "D7-T50",
+     "summary": "The state's whole read and rewrite under the lock, about 0.9 s a dispatch, is left to T50",
+     "class": "within",
+     "why": "The line sets no figure a wave must reach; its minutes-long holds are what this task ends. The remainder is disclosed, measured and given to a named task with an order, not excepted."
+    },
+    {
+     "id": "D8-T48",
+     "summary": "The cascade tripwire's being unable to fire in a tree on develop is left to T48",
+     "class": "within",
+     "why": "The line asks about how long guards hold a call, not what the tripwire counts against; the defect is given to a named task with an order."
+    },
+    {
+     "id": "D9-after-measure",
+     "summary": "The task is shown done by timed runs before and after; the day of research sessions is the first audit in guard-waits.md",
+     "class": "within",
+     "why": "A day of sessions under the changed guards can only be measured once they have landed; the line's After measure is kept and given a place."
+    },
+    {
+     "id": "D10-third-guard",
+     "summary": "record-edit-hooks, which queued on the same lock, is counted with the two guards named",
+     "class": "within",
+     "why": "Same cause and same change; it widens the benefit and drops nothing."
     }
    ]
   }
