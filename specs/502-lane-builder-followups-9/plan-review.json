@@ -518,6 +518,186 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T44": {
+   "section_sha256": "3882a068b89453e8420b9323d588b8dbf6698709e111affe37c1efe5db7c730a",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1-holds-own-file",
+     "summary": "The holds of plan sections get their own file and lock; a call's start and end read that file alone, and lock only where there is a change to make.",
+     "class": "within",
+     "why": "The task line asks that a call take the lock only where it touches a held section. One file for the clone is not against 'per tree or per check where sessions share nothing': a hold is checked by calls of every tree, so it is shared."
+    },
+    {
+     "id": "1-first-call-locks",
+     "summary": "The first call in a tree under a hold, and a hold gone, also take the lock, though the call changed no held path.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says the lock is taken only where the changed paths belong to a held section, and also that write-backs keep working. The hold's own bookkeeping has to be written for a write-back to work, so the exception is implied by the line; it happens once per tree and hold, on the small file, so the wait asked to be removed does not return."
+    },
+    {
+     "id": "2-freeze-no-lock",
+     "summary": "The freeze reads the state without a lock, resting on whole-file renames; only an apply-edits or a page's edit reads it.",
+     "class": "within",
+     "why": "Fewer locks, and the freeze keeps its reading of the state."
+    },
+    {
+     "id": "3-launch-return-ask-first",
+     "summary": "A launch, return or TaskStop books under the lock only where a check's row is concerned.",
+     "class": "within",
+     "why": "Takes the lock less often; rows of checks are still booked."
+    },
+    {
+     "id": "4-dispatch-lock-counted",
+     "summary": "A dispatch locks for a counted check alone, and its cascade count's git diff runs after the lock.",
+     "class": "within",
+     "why": "Shortens the hold of the lock; the count is still made."
+    },
+    {
+     "id": "5-ended-leave-state",
+     "summary": "Ended checks over two days old go to checks-ended.jsonl at the next save; KEPT_S is labeled a guess; history readers read both through load_all.",
+     "class": "within",
+     "why": "The line asks that ended records leave the state with their history kept in a log; it sets no age, and no call's start or end reads the state any more, so rows waiting two days do not hold a finished call."
+    },
+    {
+     "id": "5-cascade-reads-log",
+     "summary": "A cascade count whose window opened before the kept age does parse the log.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line wants a log nobody parses on a call, and also that rounds keep working. A count over an older window would be wrong without the log's rows, so the literal rule would break the line's own condition. It is confined to a dispatch of a counted check, not a finished Bash, Write or Edit call."
+    },
+    {
+     "id": "6-versions-per-page",
+     "summary": "A page's earlier texts are one file a page, used by that page's own dispatch.",
+     "class": "within",
+     "why": "The line's 'per check where sessions share nothing'."
+    },
+    {
+     "id": "other-writers",
+     "summary": "drop_run and record_answer save through the same save_state.",
+     "class": "within",
+     "why": "The other sites of the same cause, covered."
+    },
+    {
+     "id": "landing-carries-hold",
+     "summary": "Holds an earlier build took are carried to the new file at the first call that asks for it and finds none, or at the first save if sooner; once a clone. Replaces the earlier text, by which a review in flight lost its hold.",
+     "class": "within",
+     "why": "Answers round 1's landing-loses-hold: a plan review in flight keeps its hold and its write-back, as 'freezes and write-backs keep working' asks. Pinned by two named tests. The one read of the old state this costs is once a clone."
+    },
+    {
+     "id": "after-measure-later",
+     "summary": "The after over a working day is not measured before the landing; overlap.py gives it once the build has landed.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Physically impossible earlier: the slow rows are of the landed guard. The plan says it is not measured, names the tool that gives it, and reports the bench as a bench only. The line's After remains owed."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T26": {
+   "section_sha256": "dbf11128f7bbbaed1dd649a52e27657152769572ff20438e573f93b3e20a850c",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "This hand-in is only the lane runners' live rows; the allocator trim before a wait, record search included, already landed as 1c5ad149db",
+     "class": "within",
+     "why": "The task line names the two causes separately and both are covered, one by the landed commit and one here. The landing is the plan's statement; it was not checked, the bundle being all this review reads."
+    },
+    {
+     "id": "D2",
+     "summary": "The lane's runner drops its second copy (the batch step's rows, the snapshot step's) but keeps one shared copy, about 184 MB, through the batch",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says the lane runners drop their parsed rows before the wait. This runner's sweeps read those rows at every poll during the wait, so they are in use, not idle: dropped, they would be parsed again at the next poll, which gives the memory back only between polls and undoes T733's saving. The line's purpose is memory a waiting tool no longer needs, and the copy that is not needed is dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "The correctness tier's runner releases its kept rows and settles before each check's make, at the cost of one whole parse of both logs after each check",
+     "class": "within",
+     "why": "It is what the task line asks for: rows dropped before the wait."
+    },
+    {
+     "id": "D4",
+     "summary": "tail::release leaves a reading that another reader still holds",
+     "class": "within",
+     "why": "A row in use cannot be freed; how the release works, not what was asked."
+    },
+    {
+     "id": "D5",
+     "summary": "The tier's red keeps one shared copy of the logs through its bisection's checks; left here, filed as 511 T38, to land before 511 T35",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line's drop before the wait covers this wait too, and the plan's reason, that the rows pass through charge, stands_before and the bisection, is cost and carries no weight. It stands because nothing the GM's request says is excepted, the remaining work is deferred to a filed task with a landing order and not dropped, the plan states what a red still holds, and memory held on the red path is no wrong outcome in the GM's sense of a defect (no wrong answer, crash, hang or refusal). It rests on 511 T38 being filed as stated, which was not checked."
+    },
+    {
+     "id": "D6",
+     "summary": "Done is measured by a scratch test on the real logs; the live runners are read after landing, by the falsifier in lane-runner.md",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks for the same sample over the same programs afterwards. The live runners run the old build until this lands, so sampling them first is impossible, and the plan commits to the reading after landing. The section does not say whether the sample was repeated over the programs of the first part (hand-ins, test parents, record search); that is a gap to state, not a decision to leave it out."
+    },
+    {
+     "id": "D7",
+     "summary": "One new test pins the release; the holders dropped in the batch step and the tier are driven by the crates' existing tests",
+     "class": "within",
+     "why": "How the work is tested; nothing asked is left out."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T28": {
+   "section_sha256": "c9c21716ea1c7ab1cfb63cd76c1de7939f6c998dab28745aba2547cc2a332b8d",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T28-R1",
+     "summary": "T28's own test asks each of its four names whole by printenv instead of listing the environment by the opening L7R_BUILD",
+     "class": "within",
+     "why": "The test still catches a count let through, and no longer reads L7R_BUILD_CRITICAL, a variable it was never about; nothing asked for is given up."
+    },
+    {
+     "id": "T28-R2",
+     "summary": "given_back runs its test again alone (--exact) in a child marked L7R_TEST_ALONE and answers by that run, showing its output when red",
+     "class": "within",
+     "why": "The measurement is of a figure the whole process shares, so isolating it removes the cause. Freed memory kept over a wait is still caught; no threshold is loosened and no test is skipped or retried until green."
+    },
+    {
+     "id": "T28-R3",
+     "summary": "502 T26's test and given_back's other callers are mended in the shared helper, within this repair; T28's other cases are left as they already name variables whole",
+     "class": "within",
+     "why": "Reaches every site the section names of both causes rather than only the two that went red; it widens, not narrows."
+    },
+    {
+     "id": "T28-R4",
+     "summary": "A marked run measures and alone refuses to start a child from it",
+     "class": "within",
+     "why": "Mends a fault of the repair's own first form (unbounded children) before hand-in; no defect is carried on."
+    },
+    {
+     "id": "T28-R5",
+     "summary": "New case: a wait giving nothing back is still red from its run alone, a marked run starts no other, a name with no test is never green",
+     "class": "within",
+     "why": "Shows the mended check still refuses bad work, including the silent pass an --exact name matching no test would give."
+    },
+    {
+     "id": "T28-R6",
+     "summary": "Done is measured by builder-checks over rustc and core with L7R_BUILD_CRITICAL=1 exported, plus loops stated as too few by themselves to rule out a red of 1 in 25",
+     "class": "within",
+     "why": "The limit of the loops is stated openly and the claim rests on the cause being removed; nothing is left unfixed under it."
+    },
+    {
+     "id": "T28-R7",
+     "summary": "T28's own change stands as reviewed; the repair touches only what the two reds came from",
+     "class": "within",
+     "why": "The earlier round judged that change CLEAR and this section alters none of its decisions."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -594,7 +774,7 @@
    "declared": "spec-fidelity"
   },
   "### T28 Approach (checklist part A)": {
-   "sha256": "4cfe7f7933ecc17f85355eeda2ecc48eff213733329be8f4a3b2e3aaa1618fb6",
+   "sha256": "9bcb89ea4796b0372e0811affd50e3c3bfdf7ed161df3d4b97a650a67b771ee4",
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
@@ -661,6 +841,66 @@
   },
   "### T64 Approach (checklist part A)": {
    "sha256": "c5a5aac52929ee40eccc86e8a05a30b2d3cde6dc169b78f07099ffe29b19bcdf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T44 (a finished call waits up to a minute on the check state's lock)": {
+   "sha256": "07b39628e2c7318393a723edb677b4f506609925739699d96fedf983a77fbe96",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T44 Approach (checklist part A)": {
+   "sha256": "bbd2a23dcec20d73ad5ceba0991f60b6a41b141352d4ec18efa4ef21abba69fe",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T44 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "eeac712d653e06cec8c9863d24883eb64ac46dd77fadddce5ea44ad6ed507eee",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Approach (checklist part A)": {
+   "sha256": "f17149614bfa4e017e968bc8dc8907d414afae5ac71c694bcfbffb38e844ef31",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T28 repair r695 (check-3650 red: tests that read what stood around them)": {
+   "sha256": "84a4d5a7a930ebd2f4659d0ddd904a7ca92d0a304ff68578b50829324a114d47",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T88 Approach (checklist part A)": {
+   "sha256": "70d2eda101ac02f4ea008b69d8cf7fb7dc8fd3843cf4823cc1913f3504bfa6b5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T88 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "cf4162f1b07ed3cc14cf62df0a1d6d79bb5200b2f71eb4aba2fe747d7ae56394",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T67 (a promotion stood behind an older staging tip's tool build on 2026-12-22)": {
+   "sha256": "8ab3ce5f9bf1325f0bf0ec8af232bc210360590118ecac95a1966a13c74671a5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Approach (checklist part A)": {
+   "sha256": "46a66323c2adb6ee29f678f9d5ab8901ac05587d49bdcfb7d043ced20d4b9dad",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "12fbceb2f4774d8f08e06455cca3d3169d6162fd36aff8648290a8560c2d4f30",
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
@@ -1614,6 +1854,435 @@
      "summary": "Done is held by tests of the helper, the word lists, stand-in launchers and each area's NAME and VERBS; one landing; a red exit is recorded and any cannot-be-done claim goes to the arbiter",
      "class": "within",
      "why": "How the work is shown and ended; no part of the asked work is dropped by it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T44 (a finished call waits up to a minute on the check state's lock)",
+    "### T44 Approach (checklist part A)",
+    "### T44 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "1-holds-file",
+     "summary": "The holds get their own file and lock; a call's start and end read that file alone, and lock only where there is a change to make.",
+     "class": "within",
+     "why": "The task line asks that a call lock only where it touches a held section, and that the state be split."
+    },
+    {
+     "id": "1-first-call-locks",
+     "summary": "The first call in a tree under a hold, and a hold gone, also take the lock, though the call changed no held path.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says a call locks only where the paths it changed belong to a held section, and also that write-backs keep working. A write-back needs the held text recorded first, so the exception is implied by the line itself; it is once per tree and hold, not per call."
+    },
+    {
+     "id": "2-freeze-lockless",
+     "summary": "The freeze reads the state with no lock, relying on whole-file rename; only apply-edits or a page's edit reads it at a call's start.",
+     "class": "within",
+     "why": "Removes the wait the task is about and keeps the freeze."
+    },
+    {
+     "id": "3-launch-return",
+     "summary": "A launch, return or TaskStop scans first without the lock and books under it only where a check's row is concerned.",
+     "class": "within",
+     "why": "Fewer locks; the bookings the rounds need are kept."
+    },
+    {
+     "id": "4-dispatch",
+     "summary": "A dispatch locks for a counted check alone, and the cascade count's git diff runs after the lock.",
+     "class": "within",
+     "why": "Shortens the hold on the lock; the count is still made."
+    },
+    {
+     "id": "5-ended-to-log",
+     "summary": "Rows ended over two days ago (KEPT_S, a labeled guess) go to checks-ended.jsonl; the history's readers read both.",
+     "class": "within",
+     "why": "The line asks that records of ended checks leave the state with their history kept in a log. It sets no age."
+    },
+    {
+     "id": "5-cascade-reads-log",
+     "summary": "A cascade count whose window opened before the kept age does parse the log.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says a log nobody parses on a call, and also that rounds keep working. Without this read an old window's count would be wrong, so the line itself implies it; it touches a counted check's dispatch, not the ordinary Bash, Write or Edit call the task is about."
+    },
+    {
+     "id": "6-page-texts",
+     "summary": "A page's earlier texts are one file per page, used by that page's own dispatch.",
+     "class": "within",
+     "why": "The per-check split the line asks for."
+    },
+    {
+     "id": "split-by-kind",
+     "summary": "The holds and the open rows each stay one file shared by all trees, rather than one per tree or per check.",
+     "class": "within",
+     "why": "The line's per-tree or per-check state is a means, to stop calls waiting on each other. Ordinary calls no longer lock or read the rows' file, and the plan reports eight saving trees at 96 ms at the most, so no wrong outcome is left."
+    },
+    {
+     "id": "landing-loses-hold",
+     "summary": "At the first save after the landing, a plan review in flight loses its hold: an edit of its section is neither refused nor written back until it returns.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The line says rounds, freezes and write-backs keep working, and the plan's own constraint 2 says they work as before. No ground for an exception holds: it is not impossible to keep the hold, since the same first save already moves the texts and the ended rows to their new files; nothing in the request implies it; and keeping it does not defeat the purpose. The harm is small and happens once, but that is not a ground. Either carry the old holds into plan-holds.json at the changeover, or land with no plan review in flight and say so in the plan."
+    },
+    {
+     "id": "after-measure-later",
+     "summary": "The after over a working day is not measured before the landing; overlap.py gives it once the build has landed.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A working day's rows from the landed hook cannot exist before it lands. The measure stays owed after the landing; the bench does not replace it."
+    }
+   ],
+   "tasks": [
+    "T44"
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T44 (a finished call waits up to a minute on the check state's lock)",
+    "### T44 Approach (checklist part A)",
+    "### T44 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1-holds-own-file",
+     "summary": "The holds of plan sections get their own file and lock; a call's start and end read that file alone, and lock only where there is a change to make.",
+     "class": "within",
+     "why": "The task line asks that a call take the lock only where it touches a held section. One file for the clone is not against 'per tree or per check where sessions share nothing': a hold is checked by calls of every tree, so it is shared."
+    },
+    {
+     "id": "1-first-call-locks",
+     "summary": "The first call in a tree under a hold, and a hold gone, also take the lock, though the call changed no held path.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says the lock is taken only where the changed paths belong to a held section, and also that write-backs keep working. The hold's own bookkeeping has to be written for a write-back to work, so the exception is implied by the line; it happens once per tree and hold, on the small file, so the wait asked to be removed does not return."
+    },
+    {
+     "id": "2-freeze-no-lock",
+     "summary": "The freeze reads the state without a lock, resting on whole-file renames; only an apply-edits or a page's edit reads it.",
+     "class": "within",
+     "why": "Fewer locks, and the freeze keeps its reading of the state."
+    },
+    {
+     "id": "3-launch-return-ask-first",
+     "summary": "A launch, return or TaskStop books under the lock only where a check's row is concerned.",
+     "class": "within",
+     "why": "Takes the lock less often; rows of checks are still booked."
+    },
+    {
+     "id": "4-dispatch-lock-counted",
+     "summary": "A dispatch locks for a counted check alone, and its cascade count's git diff runs after the lock.",
+     "class": "within",
+     "why": "Shortens the hold of the lock; the count is still made."
+    },
+    {
+     "id": "5-ended-leave-state",
+     "summary": "Ended checks over two days old go to checks-ended.jsonl at the next save; KEPT_S is labeled a guess; history readers read both through load_all.",
+     "class": "within",
+     "why": "The line asks that ended records leave the state with their history kept in a log; it sets no age, and no call's start or end reads the state any more, so rows waiting two days do not hold a finished call."
+    },
+    {
+     "id": "5-cascade-reads-log",
+     "summary": "A cascade count whose window opened before the kept age does parse the log.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line wants a log nobody parses on a call, and also that rounds keep working. A count over an older window would be wrong without the log's rows, so the literal rule would break the line's own condition. It is confined to a dispatch of a counted check, not a finished Bash, Write or Edit call."
+    },
+    {
+     "id": "6-versions-per-page",
+     "summary": "A page's earlier texts are one file a page, used by that page's own dispatch.",
+     "class": "within",
+     "why": "The line's 'per check where sessions share nothing'."
+    },
+    {
+     "id": "other-writers",
+     "summary": "drop_run and record_answer save through the same save_state.",
+     "class": "within",
+     "why": "The other sites of the same cause, covered."
+    },
+    {
+     "id": "landing-carries-hold",
+     "summary": "Holds an earlier build took are carried to the new file at the first call that asks for it and finds none, or at the first save if sooner; once a clone. Replaces the earlier text, by which a review in flight lost its hold.",
+     "class": "within",
+     "why": "Answers round 1's landing-loses-hold: a plan review in flight keeps its hold and its write-back, as 'freezes and write-backs keep working' asks. Pinned by two named tests. The one read of the old state this costs is once a clone."
+    },
+    {
+     "id": "after-measure-later",
+     "summary": "The after over a working day is not measured before the landing; overlap.py gives it once the build has landed.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Physically impossible earlier: the slow rows are of the landed guard. The plan says it is not measured, names the tool that gives it, and reports the bench as a bench only. The line's After remains owed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T26 (our waiting tools held about a third of the memory the container's processes used, most of it no longer needed)",
+    "### T26 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "This hand-in is only the lane runners' live rows; the allocator trim before a wait, record search included, already landed as 1c5ad149db",
+     "class": "within",
+     "why": "The task line names the two causes separately and both are covered, one by the landed commit and one here. The landing is the plan's statement; it was not checked, the bundle being all this review reads."
+    },
+    {
+     "id": "D2",
+     "summary": "The lane's runner drops its second copy (the batch step's rows, the snapshot step's) but keeps one shared copy, about 184 MB, through the batch",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says the lane runners drop their parsed rows before the wait. This runner's sweeps read those rows at every poll during the wait, so they are in use, not idle: dropped, they would be parsed again at the next poll, which gives the memory back only between polls and undoes T733's saving. The line's purpose is memory a waiting tool no longer needs, and the copy that is not needed is dropped."
+    },
+    {
+     "id": "D3",
+     "summary": "The correctness tier's runner releases its kept rows and settles before each check's make, at the cost of one whole parse of both logs after each check",
+     "class": "within",
+     "why": "It is what the task line asks for: rows dropped before the wait."
+    },
+    {
+     "id": "D4",
+     "summary": "tail::release leaves a reading that another reader still holds",
+     "class": "within",
+     "why": "A row in use cannot be freed; how the release works, not what was asked."
+    },
+    {
+     "id": "D5",
+     "summary": "The tier's red keeps one shared copy of the logs through its bisection's checks; left here, filed as 511 T38, to land before 511 T35",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line's drop before the wait covers this wait too, and the plan's reason, that the rows pass through charge, stands_before and the bisection, is cost and carries no weight. It stands because nothing the GM's request says is excepted, the remaining work is deferred to a filed task with a landing order and not dropped, the plan states what a red still holds, and memory held on the red path is no wrong outcome in the GM's sense of a defect (no wrong answer, crash, hang or refusal). It rests on 511 T38 being filed as stated, which was not checked."
+    },
+    {
+     "id": "D6",
+     "summary": "Done is measured by a scratch test on the real logs; the live runners are read after landing, by the falsifier in lane-runner.md",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line asks for the same sample over the same programs afterwards. The live runners run the old build until this lands, so sampling them first is impossible, and the plan commits to the reading after landing. The section does not say whether the sample was repeated over the programs of the first part (hand-ins, test parents, record search); that is a gap to state, not a decision to leave it out."
+    },
+    {
+     "id": "D7",
+     "summary": "One new test pins the release; the holders dropped in the batch step and the tier are driven by the crates' existing tests",
+     "class": "within",
+     "why": "How the work is tested; nothing asked is left out."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T28 Approach (checklist part A)",
+    "### T28 repair r695 (check-3650 red: tests that read what stood around them)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T28-R1",
+     "summary": "T28's own test asks each of its four names whole by printenv instead of listing the environment by the opening L7R_BUILD",
+     "class": "within",
+     "why": "The test still catches a count let through, and no longer reads L7R_BUILD_CRITICAL, a variable it was never about; nothing asked for is given up."
+    },
+    {
+     "id": "T28-R2",
+     "summary": "given_back runs its test again alone (--exact) in a child marked L7R_TEST_ALONE and answers by that run, showing its output when red",
+     "class": "within",
+     "why": "The measurement is of a figure the whole process shares, so isolating it removes the cause. Freed memory kept over a wait is still caught; no threshold is loosened and no test is skipped or retried until green."
+    },
+    {
+     "id": "T28-R3",
+     "summary": "502 T26's test and given_back's other callers are mended in the shared helper, within this repair; T28's other cases are left as they already name variables whole",
+     "class": "within",
+     "why": "Reaches every site the section names of both causes rather than only the two that went red; it widens, not narrows."
+    },
+    {
+     "id": "T28-R4",
+     "summary": "A marked run measures and alone refuses to start a child from it",
+     "class": "within",
+     "why": "Mends a fault of the repair's own first form (unbounded children) before hand-in; no defect is carried on."
+    },
+    {
+     "id": "T28-R5",
+     "summary": "New case: a wait giving nothing back is still red from its run alone, a marked run starts no other, a name with no test is never green",
+     "class": "within",
+     "why": "Shows the mended check still refuses bad work, including the silent pass an --exact name matching no test would give."
+    },
+    {
+     "id": "T28-R6",
+     "summary": "Done is measured by builder-checks over rustc and core with L7R_BUILD_CRITICAL=1 exported, plus loops stated as too few by themselves to rule out a red of 1 in 25",
+     "class": "within",
+     "why": "The limit of the loops is stated openly and the claim rests on the cause being removed; nothing is left unfixed under it."
+    },
+    {
+     "id": "T28-R7",
+     "summary": "T28's own change stands as reviewed; the repair touches only what the two reds came from",
+     "class": "within",
+     "why": "The earlier round judged that change CLEAR and this section alters none of its decisions."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T88 (work repeated for each pop-up, each item and each new page: `make record-owed` read the record dozens of times a run)",
+    "### T88 Approach (checklist part A)",
+    "### T88 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T88-1",
+     "summary": "Read, list and parse each page once a run (Approach 1 to 5: items.rs, Pages, Reads, Delta, units.rs)",
+     "class": "within",
+     "why": "The task line asks that a run be profiled, its processor time named, and work repeated for each unit or page be done once a run. This does that."
+    },
+    {
+     "id": "T88-2",
+     "summary": "Nothing is kept between runs, though the task line asks that what a tree has not changed since its last run be kept",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It drops a clause of the task line, which FR-001 has the task worked by, so it is a narrowing. The clause is the session's own choice of means: nothing in request.md asks for a store. Its purpose, a quick answer with the same listing, is not defeated: by the plan's own profile a store would spare 131 of 1,033 samples and 0.4 s of 4.4 s of git calls, and the translation pairs are kept already. The departure is stated openly in the plan. The ruling rests on that, not on the plan's further claim that a store must hash and load every text, which was not checked."
+    },
+    {
+     "id": "T88-3",
+     "summary": "The listing is held the same by a before-and-after comparison on two trees plus unit tests; the answered-only-at-develop line is held by its tests alone",
+     "class": "within",
+     "why": "The task line asks for the same listing, held by a test on one tree before and after. The comparison covers two trees and the one line it could not reach is named, with the tests that hold it."
+    },
+    {
+     "id": "T88-4",
+     "summary": "fingerprints, depiction_fingerprint and items::bullets are left as they are where a bundle asks for one pop-up",
+     "class": "within",
+     "why": "The plan says each is one read for one pop-up in a bundle, so it is not work repeated within a record-owed run."
+    },
+    {
+     "id": "T88-5",
+     "summary": "T83's fix is not taken up, its cause (the search for agents' transcripts) not being shared",
+     "class": "within",
+     "why": "The task line asks for T83's fix only where the cause is shared, and the plan says why it is not."
+    },
+    {
+     "id": "T88-6",
+     "summary": "The working day's count and times are left until after the landing",
+     "class": "within",
+     "why": "The task line itself puts them after, and the plan states they are not yet measured."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T88 (work repeated for each pop-up, each item and each new page: `make record-owed` read the record dozens of times a run)",
+    "### T88 Approach (checklist part A)",
+    "### T88 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T88-1",
+     "summary": "Each page, listing, item tag and note is read and parsed once a run (approach 1 to 4 and 6), on the causes the profile named",
+     "class": "within",
+     "why": "The task line asks for a profile of one run on a research tree and for work repeated for each unit or page to be done once a run; this is that."
+    },
+    {
+     "id": "T88-2",
+     "summary": "Nothing more is kept between runs, against the task line's words that what a tree has not changed since its last run is kept",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "No words of the GM's in request.md ask for a store; the clause is the session's own means in the task line, and the plan now says openly that it departs from it. The line's end is an answer in seconds, the processor left to builds, the listing unchanged. The repeated work is removed and processor time falls to under half in each measured pair. By the plan's last profile a store would spare 131 of 1,033 samples and 0.4 s of git time, so its absence does not defeat that end. The translation pairs are already kept, and what would reopen the choice is recorded."
+    },
+    {
+     "id": "T88-3",
+     "summary": "The listing takes its citations from the notes alone and reads no write-up for them (approach 5, new in this round)",
+     "class": "within",
+     "why": "Mends cause 4, a second read of every write-up; the citations come from the notes, so what is listed as owed is not narrowed."
+    },
+    {
+     "id": "T88-4",
+     "summary": "fingerprints, depiction_fingerprint and items::bullets, asked for one pop-up by a bundle, are left as they are",
+     "class": "within",
+     "why": "Each is one read for one question, not work repeated within a run."
+    },
+    {
+     "id": "T88-5",
+     "summary": "The same listing is shown by old and new builds compared on two trees and by suite tests; the 'answered only at develop' line is held by its own tests, the clone having no develop",
+     "class": "within",
+     "why": "The task line asks for a test on one tree before and after; two were compared, and the one line not compared is named with the tests that hold it."
+    },
+    {
+     "id": "T88-6",
+     "summary": "No fix is taken up from T83, as the two share no cause",
+     "class": "within",
+     "why": "The task line asks for T83's fix only where the cause is shared; T83's is the search of agents' transcripts, which this command does not make."
+    },
+    {
+     "id": "T88-7",
+     "summary": "The working day's count and times the task line asks for are not measured before landing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Physically impossible before the change has landed and been used for a day; the plan says so rather than putting the bench runs in its place."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T67 (a promotion stood behind an older staging tip's tool build on 2026-12-22)",
+    "### T67 Approach (checklist part A)",
+    "### T67 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T67-1",
+     "summary": "Staging's build in line takes a marked waiter's mark (asked again as critical) or gives up its place",
+     "class": "within",
+     "why": "The task line names both: the build in line takes the waiter's mark or gives up its lock."
+    },
+    {
+     "id": "T67-2",
+     "summary": "A marked run that finds an older tip already compiling builds its own, at the cost of one more compile",
+     "class": "within",
+     "why": "The task line: a marked waiter's own build runs at once; the promotion never waits behind an older tip's build."
+    },
+    {
+     "id": "T67-3",
+     "summary": "A build in line whose tip staging has passed starts over, at the tip a marked run waits for first, else staging's newer tip",
+     "class": "within",
+     "why": "The task line's last sentence; putting the marked run's tip first serves the promotion the task is for."
+    },
+    {
+     "id": "T67-4",
+     "summary": "The build in line does not start over where a tree still waits for its present tip",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line states the start-over without a condition. Its purpose is that no promotion waits behind an older tip's build, and that holds here: a marked waiter gives the build its mark, and builds its own if the older tip is compiling. Starting over would take the build from a tree that is waiting for exactly that tip, so the tip is not one nobody needs, and would make a new wait of the kind the task removes."
+    },
+    {
+     "id": "T67-5",
+     "summary": "A look that a waiter runs itself ends at its own tip",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged apart from T67-4: here the builder is the waiter. Carrying it on to a newer tip would hold it, a promotion included, behind a build it does not need, which is the wait the task exists to end."
+    },
+    {
+     "id": "T67-6",
+     "summary": "Develop's refresh and the store's wait on another tree's compile of the same code are left as they are",
+     "class": "within",
+     "why": "The task is about a build of an older staging tip standing in line without the mark. The refresh is already critical, and the store's wait is on a running compile of the same code, not on a place in line or an older tip."
+    },
+    {
+     "id": "T67-7",
+     "summary": "Shown by new suite cases with every common token held, and by a falsifier read after landing; no live figure before landing",
+     "class": "within",
+     "why": "Neither the task line nor the spec asks for a live measurement before landing."
     }
    ]
   }

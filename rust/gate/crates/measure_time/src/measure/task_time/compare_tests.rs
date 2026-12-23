@@ -1,4 +1,4 @@
-// `make measure-compare` (461 T210): the window's two ends, the side-by-side table, and the command over two clones' logs.
+// `make measure-compare`: the window's two ends, the side-by-side table, and the command over two clones' logs.
 
 use super::super::events::ts;
 use super::book::Cell;

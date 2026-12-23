@@ -1,41 +1,40 @@
-// THE FAILING CASES A RED RUN'S OUTPUT NAMES (497 T61), finer than its red units: a guard suite's `FAIL  <case>` lines under its
-// `HOOK TESTS FAILED: <job>` line, and a crate's failing test by its name and file. The correctness tier reads by them whether a red is
-// one an unreverted change's repair already answers (`lane_tier`'s `snapshot/red/on_top.rs`): check-3359's unit `hooks l7r-gate.sh` named
-// 497 T09, while its one failing case was the one 494 T22's repair r660 was open for.
-//
-// A SHELL CHECK'S FINDING (497 T44, `findings.rs`) is a case too, `<file>:<line>` held by its unit `<file> named by <check>`: check-3343
-// filed r656 for 497 T30's `pipe-race` finding at `scripts/hooks/lib/tool-source.sh:600`, and the snapshots after it, red in that same line,
-// read no case and bisected 23 to 33 changes.
+// The failing cases a red run's output names, finer than its red units: a guard suite's `FAIL  <case>` lines under its
+// `HOOK TESTS FAILED: <job>` line, a crate's failing test by its name and file, and a shell check's finding by its
+// `<file>:<line>` (`findings.rs`), held by the unit `<file> named by <check>`. The correctness tier reads by them whether a red
+// is one that an open repair already answers (`rust/gate/crates/lane_tier/src/snapshot/red/on_top.rs`). The unit alone would not
+// do: one suite can be red in a case under repair and, another time, in a different one.
 
 use super::{findings, plain, suite_of, PANICKED, SUITE, WORKSPACE};
 
-// A case line of a hook suite's printed log: each suite writes its own, `FAIL  <case>` or `FAIL: <case>`.
+// How a hook suite's printed log opens a failing case: some suites write `FAIL  <case>`, others `FAIL: <case>`.
 const FAIL: [&str; 2] = ["FAIL ", "FAIL:"];
 
 // One failing case.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Case {
-    // The suite's unit (`hooks <guard file>`), or the failing test's file from the tree's root.
+    // The suite's unit (`hooks <guard file>`), the failing test's file from the tree's root, or a check's unit
+    // (`<file> named by <check>`).
     pub(super) place: String,
-    // The case's own words, or the test's name.
+    // The case's own words, the test's name, or the finding's `<file>:<line>`.
     pub(super) name: String,
 }
 
 impl Case {
-    // The case's own words, or the failing test's name.
+    // The case's own words, the test's name, or the finding's `<file>:<line>`.
     #[must_use]
     pub fn name(&self) -> &str {
         &self.name
     }
 
-    // Whether it is a failing Rust test, its place the test's file (a check's finding's place ends with the check's name).
+    // Whether it is a failing Rust test: only then is its place a bare `.rs` file, since a check's finding's place ends with the
+    // check's name.
     #[must_use]
     pub fn is_test(&self) -> bool {
         self.place.ends_with(".rs")
     }
 
-    // Whether the red unit `unit` ([`super::Red::unit`], as a repair entry's `units` write it) holds this case: its suite's, its test
-    // file's or that of a crate the file lies under.
+    // Whether the red unit `unit` ([`super::Red::unit`], as a repair entry's `units` write it) holds this case: it is the case's
+    // own place, or a `test` unit of the failing test's file or of a crate that file lies under.
     #[must_use]
     pub fn is_of(&self, unit: &str) -> bool {
         unit == self.place
@@ -87,8 +86,8 @@ pub fn cases(output: &str) -> Vec<Case> {
     out
 }
 
-// The red suites `output` names (499 T04), each its unit `hooks <guard file>` once, in its order: a suite red with no `FAIL` line its
-// case reads is red all the same.
+// The red suites `output` names, each its unit `hooks <guard file>` once, in its order. Asked beside [`cases`] because a suite
+// can be red with no `FAIL` line that [`cases`] reads.
 #[must_use]
 pub fn suites(output: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();

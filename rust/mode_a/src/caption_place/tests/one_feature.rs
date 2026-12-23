@@ -1,6 +1,6 @@
-// A feature covered counts once (feature 449 T209): research/questions/0242's drawing page weighs what a caption covers by the features
-// it covers - a road crossed half a building, "crossing one is better than crossing two" - so a road drawn as its bed and a dashed
-// texture over it, or a board drawn as its footing, frame and rail, is one feature covered, not one per drawn element.
+// A feature covered counts once: research/questions/0242's drawing page weighs what a caption covers by the features it covers - a road
+// crossed half a building, "crossing one is better than crossing two" - so a road drawn as its bed and a dashed texture over it, or a
+// board drawn as its footing, frame and rail, is one feature covered, not one per drawn element.
 //
 // Research: the one-feature tests - NONE: tests of the cover rule claimed where the placer decides it, deciding nothing themselves
 

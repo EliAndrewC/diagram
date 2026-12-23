@@ -40,7 +40,8 @@ fn found(pattern: &Regex, text: &str) -> bool {
 // it does not match); with no repository there is no state, so no hold. The state streamed to its key, not read whole: this runs on
 // every Bash call (451 T508, `checks::scan`).
 fn holding(from: &Path) -> bool {
-    checks::state_path(&from.to_string_lossy()).is_some_and(|p| checks::scan::holds(&p))
+    checks::state_path(&from.to_string_lossy())
+        .is_some_and(|p| checks::scan::holds(&checks::store::holds_path(&p)))
 }
 
 // `pretool-bash` or `pretool`, or None for a call that cannot concern the guard.

@@ -1,88 +1,72 @@
-// A RED BATCH'S ATTRIBUTION (feature 461 T15, plan D6 step 2 and "By phase"; data-model.md, the `run` line's `red` and the
-// `attribute` line): which of a red attempt's changes the gate's own record names. Pure, no file call: the caller hands
-// in the event log's lines, the attempt's span, its tree and the lines' clones as a reader read them ([`Place`], 491 T12), its output
-// and each change's delta, and gets the red units and the verdict back.
+// What a red batch's attempt is red in, and which of its changes the gate's own record names for it. It makes no file call: the
+// caller hands in the event log's lines, the attempt's span, its tree and the lines' clones ([`Place`]), its output and each
+// change's delta, and gets the red units and the verdict back.
 //
-// THE RED UNITS, read from the record of the attempt alone:
-// - a red `test`, `lint`, `cover-build`, `cover-run`, `build` or `format` Phase line ([`STEPS`]; `format` since 461 T120) whose span lies inside the attempt's and whose
-//   `clone` is the lane's tree (other trees' builders write to the same feature's log at the same time), ONE UNIT A LINE,
-//   `<crate dir> <step>` (data-model.md's form) - a line naming several crates one unit over all of them (`<dir> <dir> <step>`, the
-//   first [`NAMED`] dirs and `(+<k> more)`), which names every change under any of them. WHY a line and not a crate: a `cover-build`
-//   is one compile of a crate family, and its red says only that one of them failed - read a unit a crate, an innocent change under
-//   another crate of the family was placed and ejected beside the culprit. Of the clone's 2,723 `cover-build` lines, 947 named 2 to 28
-//   crates; every `test`, `lint`, `build` and `cover-run` line named one (observed 2026-11-27, method: every `Phase` line of the
-//   clone's `l7r-events/*.jsonl` counted by step and crate count). A `build` line naming several is no unit (502 T51): it is the
-//   test builds joined ahead of each crate's own (rustc's `kept/joined.rs`), whose red says nothing of its own - the crate that does
-//   not compile has a red line of its own after it, and read here it would name every change under the family beside the culprit;
-// - a file with lines no test reaches, named in the attempt's output by the cover step's `<path> - lines no test reaches: <lines>`
-//   line, one unit a file, `<file> cover-run` (461 T86: batch 462-3's coverage red was in four files only 462 T545/T555's change
-//   touched, yet both crates' `cover-run` Phase lines were `code` 0, so the record held no unit and the batch of six was ejected
-//   unplaced, `l7r-lane/attempts/462-3-1.log`, 2026-11-28); the path is read from the tree's root, a path outside it kept whole;
-//   a failed cover run names its crate on a red Phase line, never a file, so the two do not meet over one crate;
-// - a failing test, named in the attempt's output by cargo's `thread '<test>' panicked at <path>:<line>:<col>:` line, its path from
-//   the workspace's root (`rust/`), one unit a file, `<file> test` (461 T109, the round arbiter's ruling on `ask:lane-T301`): where a
-//   change's delta holds that file it stands in for its crate's `test` unit, which would name every change under the crate (batch
-//   461-4's bundle test, `l7r-lane/attempts/461-4-1.log`); one no change holds is dropped and the crate's unit stands;
-// - a path a failing test's MESSAGE names - the lines after its `panicked at` line, to the first blank or `note:` line - one unit
-//   a path, `<path> named by <test file> test` (468 T48): a repo-wide check (`file_scale`, `regex_scans`) lives in one crate and
-//   names the file it found wrong anywhere, so its crate's `test` unit named the change touching that crate and not the one that
-//   broke the named file - check-558 (`file_scale` naming `rust/guard/shared/records/src/tree.rs` at 1005 lines) and check-560
-//   (`regex_scans` naming `rust/guard/src/suite_tools/deps/own/readers.rs:94`) both ejected 463 T043, whose one link was
-//   `rust/gate/crates/checks` (`l7r-lane/attempts/check-558.log`, `check-560.log`, 2026-12-01). Where a change's delta holds the
-//   path, it stands in for the test's crate's `test` unit as a failing test's file does; one no change holds is dropped. A path is
-//   a word of path characters holding a `/` and a dotted last part, its `:<line>` cut off, an absolute one read from the tree's
-//   root; it is matched by file, not by line (the algorithmically easier route: a change is its paths, `Change::files`);
-// - a file a check of `make hooks-test` that is no guard's suite found wrong (489 T99, `attribute/findings.rs`), one unit a file,
-//   `<file> named by <check>`, read as a failing test's message is;
-// - a red hook suite, named in the attempt's output by `make hooks-test`'s `HOOK TESTS FAILED: <job>` line, the job its guard's file
-//   name (`agent-model-hooks.sh`) or a shard of it (`agent-model-hooks.sh.3`; `tests/hooks/hookrun.sh`'s id); D6's spelling
-//   `test-<name>-hooks.sh` read too; one unit `hooks <guard file>`;
-// - a guard message the gate's `guard-messages` check names (`hooks-test`'s phase, `l7r-guard messages check`), by its
-//   `GUARD MESSAGE <why>: <guard> <kind>, key <key>, ...` line, one unit a wording, `guard-message <key> <guard> <kind>: <why>`
-//   (464 T142: batch lane-42's gate named nine no-branch-hooks wordings so and read none, so they were no unit at all - a red the
-//   record does not hold, which halves every change - `l7r-lane/attempts/lane-42-1.log`, 2026-11-30); it names its change as its
-//   guard's suite does. One no review has ruled on yet RIDES ([`Red::rides`]): the batch's ONE fix-up answers it wherever it is
-//   placed (one message-check, its verdicts recorded in `docs/records/guard-messages.tsv`, the fix-up's commit the one road a record takes
-//   onto the batch's candidate); one its review FAILED, or grown past its budget since its PASS, is its change's red, ejected;
-// - a first-pass refusal row, each line under `make land`'s `Every refusal:` (the first pass refused before anything ran) two spaces
-//   in, one unit `first-pass <row>`, with the lines after it indented deeper, which are the same refusal's (461 T76: `land.rs`'s
-//   `rows` indents them so; batch 462-2's first pass, 2026-11-28, refused T278 over five lines - `T278: tick: refused - `, then its
-//   two reasons, the plan gate's block list and its escape - and read a row a line, four named no change and the runner stopped
-//   three times with the batch open, where the one refusal names T278 and ejects its change);
-// - the green-gate stamp's refusal `make land` re-checks once every gate it named ran green (`land/long_runs.rs`, [`STAMP`]), one
-//   unit a stale area its `gate-stamp` lines name two spaces in, `land-stamp <area>: <why>` (`land-stamp` and the line itself where
-//   none is read): THE LANE'S OWN RED, naming no change - the runner stops with the batch open (468 T218: lane-216 attempt 1 read
-//   no unit, was halved and ejected 068f7e80e9 as r259 under `red in  on 468 T210`, the stamp unwritten by the lane's own
-//   hooks-test, which kept 35 suites across fix-up 5871c8ef87; `l7r-lane/attempts/lane-216-1.log`, 2026-12-05);
-// - a markdown file past its size bar, named by `make done`'s preflight refusal ([`PREFLIGHT`]) in its `md-size: <file> is <N>
-//   bytes` lines ([`MD_SIZE`]), one unit a file, `<file> md-size`, READ AS A FIRST-PASS ROW (its text the line whole): a change
-//   whose delta holds the file is named and routed the line, a file no change holds is a row naming no change, which stops the
-//   batch (468 T282, the round arbiter's tooling fix of `ask:lane-370-stuck-on-rows-naming-no-change`: lane-370 attempt 2's five
-//   md-size lines were journaled `red:[]`, so the runner halved the 30 changes and attempt 3 ran a 4-change cut on a staging commit
-//   that predated 477 T285 and 477's plan review, and stopped on rows later changes of the batch already answered,
-//   `l7r-lane/attempts/lane-370-{2,3}.log`, 2026-12-09). Its other lines (`was moved from`, `is not a row`) name no size and are
-//   no unit; the lines with no preflight failure beside them are none either.
+// The red units, read from the record of the attempt alone:
 //
-// WHICH CHANGE A UNIT NAMES (D6 step 2): a crate's (each crate's of a several-crate unit) every change whose delta has a path under its directory (`dir/`, the slash kept,
-// so `rust/gate` is no prefix of `rust/gate2`; a crate's dependents are NOT counted - a change to `core` that reddens `lane`'s tests is
-// unplaced, the literal reading of "a crate by its directory", which the halving then places); a file's, every change whose delta
-// holds that path; a suite's, by its own file - the
-// guard's script of that name anywhere, `tests/hooks/test-<stem>.sh` and its shards - and its guard's sources
-// (`<snake>*` in a directory of `l7r_base::guard_files::MODULE_DIRS`, the stem's dashes as underscores); a row's, by a path of the delta the row's text names, or by the tasks the row opens with (`T13, T14: ...`, the first
-// pass's own form for a task's refusal) - but where one of the row's refusals ([`refusals`]) names a failing line
-// (`<path>:<line>`), by those files alone (477 T194: lane-328's push-checks row named `eject_revert.rs:622`, a line only 477 T187
-// wrote, and cited `docs/process/process-idents.md`, which 484 T28 only moved, and ejected both as r380 and r381, 2026-12-08),
-// whether or not a change holds one (494 T74): a push row is read by what its check SAID, never by the document its refusal cites
-// nor the place an owed notice names - lane-606 (2026-12-19) ejected 496 T11 for that same document, and the line at fault stood
-// in a file the session had filed. Of several changes holding such a file, the reader hands in the one that last wrote it alone
-// (`lane_batch/src/run/last_wrote.rs`).
+// - A red Phase line of a step of [`STEPS`] whose span lies inside the attempt's and whose `clone` is the lane's tree, since
+//   builders in other trees write to the same log at the same time. One unit a line, `<crate dir> <step>`; a line naming several
+//   crates is one unit over all of them (`<dir> <dir> <step>`, the first [`NAMED`] dirs and `(+<k> more)`) and names every change
+//   under any of them. It is a unit a line and not a unit a crate because a `cover-build` compiles a whole crate family, and its
+//   red says only that one of them failed: with a unit a crate, an innocent change under another crate of the family would be
+//   ejected beside the culprit. A `build` line naming several crates is no unit at all: it is the test builds joined ahead of
+//   each crate's own (`rust/gate/crates/rustc/src/rustc/kept/joined.rs`), and the crate that does not compile has a red line of
+//   its own after it.
+// - A file with lines no test reaches, from the cover step's `<path> - lines no test reaches: <lines>` line in the output, one
+//   unit a file, `<file> cover-run`. The crate's `cover-run` Phase line is green then, so without this the record would hold no
+//   unit. The path is read from the tree's root, and one outside the tree is kept whole. A failed cover run names its crate on a
+//   red Phase line and never a file, so the two do not meet over one crate.
+// - A failing test, from cargo's `thread '<test>' panicked at
+//   <path>:<line>:<col>:` line, its path from the workspace's root (`rust/`), one unit a file, `<file> test`. Where a change's
+//   delta holds that file, it stands in for its crate's `test` unit, which would name every change under the crate. One that no
+//   change holds is dropped, and the crate's unit stands.
+// - A path that a failing test's message names, on the lines after its `panicked at` line up to the first blank or `note:` line,
+//   one unit a path, `<path> named by <test file> test`. A check of the whole repository lives in one crate and names the file it
+//   found wrong anywhere, so its crate's `test` unit would name whoever changed that crate and not whoever broke the file. It
+//   stands in for the crate's unit, or is dropped, as a failing test's file is. A path is a word of path characters holding a `/`
+//   and a dotted last part, its `:<line>` cut off, an absolute one read from the tree's root. It is matched by file and not by
+//   line, the easier route, since a change is known by its paths ([`Change::files`]).
+// - A file found wrong by a check of `make hooks-test` that is no guard's suite (`findings.rs`), one unit a file,
+//   `<file> named by <check>`, read as a failing test's message is.
+// - A red hook suite, from `make hooks-test`'s `HOOK TESTS FAILED: <job>` line, one unit `hooks <guard file>`. The job is its
+//   guard's file name (`agent-model-hooks.sh`) or a shard of it (`agent-model-hooks.sh.3`), and `test-<name>-hooks.sh` is read
+//   too.
+// - A guard message that the `guard-messages` check names, from its `GUARD MESSAGE <why>: <guard> <kind>, key <key>,
+//   ...` line, one unit a wording, `guard-message <key> <guard> <kind>: <why>`. It names its change as its guard's suite does.
+//   One that no review has ruled on yet rides ([`Red::rides`]): the batch's fix-up answers it, wherever it is placed, since all
+//   it needs is one message-check, whose verdict reaches the batch only in the fix-up's commit. One that failed its review, or
+//   has grown past its budget since it passed, is its change's red and is ejected.
+// - A first-pass refusal, each row under `make land`'s `Every refusal:` line, two spaces in, one unit `first-pass <row>`. Lines
+//   after it that are indented deeper are more of the same refusal and are read as one with it: taken as rows of their own they
+//   would name no change.
+// - The green-gate stamp's refusal, which `make land` asks for again once every gate it named ran green ([`STAMP`]), one unit a
+//   stale area its `gate-stamp` lines name two spaces in, `land-stamp <area>: <why>`, or `land-stamp` and the line itself where
+//   none is read. It is the lane's own red and names no change, so the caller stops with the batch open and does not look for a
+//   culprit.
+// - A markdown file past its size bar, from the `md-size: <file> is <N> bytes` lines ([`MD_SIZE`]) of `make done`'s preflight
+//   refusal ([`PREFLIGHT`]), one unit a file, `<file> md-size`, read as a first-pass row whose text is the line whole. A change
+//   whose delta holds the file is given the line, and a file no change holds is a row naming no change. The check's other lines
+//   (`was moved from`, `is not a row`) name no size and are no unit, nor are such lines with no preflight failure beside them.
 //
-// THE VERDICT ([`attribute`]): every red unit names exactly one change - those changes are placed, each with its units, and ejected
-// (`why` `red`); where every unit names a change and some unit several, the changes any unit names are the CANDIDATES (461 T78, D6
-// step 2's "the halving runs over those candidates only, the others riding with the first half"; `crate::halve`'s riders) - a unit
-// naming one change beside one naming several joins the candidates rather than being ejected first (label: the algorithmically
-// easier route, one red read one way; the halving finds that change in its turn); anything else - no unit read (a red the record
-// does not hold) or a unit no change touches - is UNPLACED, and since 461 T24 the runner halves over every change that ran.
+// Which changes a unit names:
+//
+// - A crate's: every change whose delta has a path under the crate's directory. A crate's dependents are not counted, so a change
+//   to `core` that turns `lane`'s tests red is placed on nobody here and is left to the caller's search.
+// - A file's: every change whose delta holds that path.
+// - A suite's: every change that holds the guard's script of that name, its `tests/hooks/test-<stem>.` files, or its guard's
+//   sources (`<snake>*` in a directory of `l7r_base::guard_files::MODULE_DIRS`, the stem's dashes as underscores).
+// - A row's: the changes whose tasks the row opens with (`T13, T14: ...`, the first pass's own form for a task's refusal), and
+//   those with a path the row's text names. Where one of the row's refusals ([`refusals`]) names a failing line
+//   (`<path>:<line>`), that refusal is read by those files alone, whether or not a change holds one. A push row is read by what
+//   its check said, never by the document its refusal cites nor by the place an owed notice names: the change that last edited a
+//   cited document is not at fault. Where several changes hold a failing line's file, the caller leaves it in the delta of the
+//   one that last wrote it alone, and in none where a commit of `develop` outside the set did
+//   (`rust/gate/crates/lane_batch/src/run/last_wrote.rs`).
+//
+// The verdict ([`attribute`]): where every red unit names exactly one change, those changes are placed, each with its units.
+// Where every unit names a change and some unit several, the changes any unit names are the candidates; a change that one unit
+// names alone joins them and is not ejected first, the easier route, since the halving finds it in its turn. Anything else is
+// unplaced, no unit read or a unit that no change touches, and the caller searches over every change that ran.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -95,8 +79,7 @@ use crate::place::Place;
 pub use another::{another, another_of, tests_alone};
 pub use cases::{cases, suites, Case};
 
-// The Phase steps whose red names its crates (D6 step 2; R2), and `format` (461 T120: the plan left it out, so a batch red only in a
-// format was read as no unit and halved; FR-004 as amended names it among the reds one pass fixes, [`Red::one_pass`]).
+// The Phase steps whose red is a unit of its crates.
 pub const STEPS: [&str; 6] = [
     "test",
     "lint",
@@ -105,54 +88,57 @@ pub const STEPS: [&str; 6] = [
     "build",
     "format",
 ];
-// The steps whose crate red one pass of a fix-up builder fixes (FR-004 as amended 2026-11-28).
+// The steps whose crate red one pass of a fix-up builder fixes.
 const ONE_PASS: [&str; 2] = ["lint", "format"];
 // `make hooks-test`'s line for a red suite (the Makefile's `hooks-test` recipe).
 const SUITE: &str = "HOOK TESTS FAILED: ";
-// The gate's line for a guard message owed a review or a cut (`l7r-guard messages check`, `suite_tools/messages.rs`'s `owes`).
+// The gate's line for a guard message owed a review or a cut (`l7r-guard messages check`,
+// `rust/guard/src/suite_tools/messages.rs`).
 const MESSAGE: &str = "GUARD MESSAGE ";
-// The `<why>`s of a wording no review has ruled on yet (`owes`): one message-check, its verdict recorded, answers it.
+// The `<why>`s of a wording no review has ruled on yet: one message-check, its verdict recorded, answers it.
 const UNREVIEWED: [&str; 2] = [
     "NEW OR CHANGED, NOT REVIEWED",
     "NEW OR CHANGED AND OVER BUDGET",
 ];
 // A guard message's unit opens with this, its key after it.
 pub const MESSAGE_UNIT: &str = "guard-message ";
-// The cover step's line for a file with lines no test reaches (`rustc.rs`'s `cover_ran`): `<path> - lines no test reaches: <lines>`.
+// The cover step's line for a file with lines no test reaches (`rust/gate/crates/rustc/src/rustc.rs`'s `cover_ran`):
+// `<path> - lines no test reaches: <lines>`.
 const UNREACHED: &str = " - lines no test reaches: ";
 // cargo's line for a failing test (`thread '<name>' panicked at <path>:<line>:<col>:`), its path from the workspace's root, [`WORKSPACE`].
 const PANICKED: &str = "' panicked at ";
 const WORKSPACE: &str = "rust/";
-// A file unit's step, as data-model.md's `<dir> <step>` form writes it.
+// A file unit's step, written as a crate unit's is, `<file> <step>`.
 const COVER_RUN: &str = "cover-run";
-// `make land`'s first pass, refused before anything ran: its rows follow, [`ROW_INDENT`] in, and a row's own further lines deeper
-// still (`land.rs`'s `rows`, 461 T76).
+// `make land`'s line that opens the first pass's refusals, where it refused before anything ran. The rows follow, [`ROW_INDENT`]
+// in, and a row's own further lines deeper still.
 const ROWS: &str = "Every refusal:";
-// A first-pass row's indent; a line of the block indented deeper continues the row above it (461 T76).
+// A first-pass row's indent; a line of the block indented deeper continues the row above it.
 const ROW_INDENT: &str = "  ";
-// A first-pass hold's row (`land/cheap.rs`: `held by <the mark's task>`), and the clause naming the tasks it holds (461 T109).
+// How the row of a first-pass hold opens (`held by <the mark's task>`), and the clause that names the tasks it holds.
 const HOLD: &str = "held by ";
 const BESIDE: &str = " cannot land beside it";
 // A first-pass row's unit is cut to this many characters (the line `make lane-wait` prints stays one line).
 const ROW_CUT: usize = 120;
 // A first-pass row's unit opens with this, the row's text after it.
 pub const ROW_UNIT: &str = "first-pass ";
-// A `push-checks` first-pass row's refusing rows, each `sync-with-main: <its refusal>` (`cohort/src/push.rs`'s `CHECKS`).
+// A `push-checks` first-pass row, and what opens each refusal in it, `sync-with-main: <its refusal>`
+// (`rust/gate/crates/cohort/src/push.rs`'s `CHECKS`).
 const PUSH_ROW: &str = "push-checks:";
 const REFUSING: &str = "sync-with-main: ";
-// The `push-checks` refusals one fix-up pass fixes (462 T627): spec-lint's, a finding in a spec file the batch's own change
-// wrote (lane-63, 2026-12-01: three unlabeled timings in 358 T05's research.md). A knob: another row's refusal joins it once a
-// fix-up is shown to answer it.
+// The `push-checks` refusals that one fix-up pass fixes: spec-lint's, a finding in a spec file the batch's own change wrote. A
+// knob: another refusal joins it once a fix-up is shown to answer it.
 const FIXABLE: [&str; 1] = ["spec-lint found something"];
-// `make land`'s line for the green-gate stamp still refusing after the gates it named ran green (`land/long_runs.rs`, 468 T218), and
-// the stamp's own line opening the stale areas, each [`ROW_INDENT`] in under it (`tree`'s `stamp.rs`).
+// `make land`'s line where the green-gate stamp still refuses after the gates it named ran green
+// (`rust/gate/crates/land_run/src/long_runs.rs`), and the stamp's own line, under which the stale areas stand [`ROW_INDENT`] in
+// (`rust/gate/crates/tree/src/stamp.rs`).
 pub const STAMP: &str =
     "land: the gates it named are green, but the green-gate stamp still refuses";
 const STAMP_LINE: &str = "gate-stamp:";
 // A stamp refusal's unit opens with this, its stale area's line after it.
 pub const STAMP_UNIT: &str = "land-stamp";
-// `make done`'s line for a preflight red (the Makefile's `done` recipe: `make quick` failed, nothing expensive run), and the
-// md-size check's line for a file past its bar (`checks`' `md_size.rs`), `md-size: <file> is <N> bytes, ...` (468 T282).
+// `make done`'s line for a preflight red, where `make quick` failed and nothing expensive ran, and the md-size check's line for a
+// file past its bar, `md-size: <file> is <N> bytes, ...`.
 pub const PREFLIGHT: &str = "GATE FAILED: preflight";
 pub const MD_SIZE: &str = "md-size: ";
 // An md-size unit's step, after its file.
@@ -169,14 +155,14 @@ pub struct Red {
 }
 
 impl Red {
-    // Whether this is a first-pass row (the `first-pass` unit), or a preflight md-size red read as one (468 T282).
+    // Whether this is a first-pass row (the `first-pass` unit), or a preflight md-size red, which is read as one.
     #[must_use]
     pub fn is_row(&self) -> bool {
         matches!(self.kind, Kind::Row(_) | Kind::MdSize { .. })
     }
 
-    // Whether this is a crate's red Phase line of `step` (464 T150: the correctness tier drops its `lint` lines, whose check it
-    // reports and never ejects, 464 T153).
+    // Whether this is a crate's red Phase line of `step`. The correctness tier asks it to drop its `lint` lines, which it reports
+    // and never ejects for.
     #[must_use]
     pub fn of_step(&self, step: &str) -> bool {
         matches!(self.kind, Kind::Crates(_))
@@ -186,8 +172,8 @@ impl Red {
                 .is_some_and(|u| u.ends_with(' '))
     }
 
-    // The crates' directories of a red `test` Phase line (464 T103): what the correctness tier runs again on `develop` alone to
-    // ask whether the red is `develop`'s own; none for any other unit.
+    // The crates' directories of a red `test` Phase line: what the correctness tier runs again on `develop` alone, to ask whether
+    // the red is `develop`'s own. None for any other unit.
     #[must_use]
     pub fn tested_crates(&self) -> &[String] {
         match &self.kind {
@@ -196,8 +182,8 @@ impl Red {
         }
     }
 
-    // The crates' directories of a red `lint` or `format` Phase line (468 T73): what the lane's lint fix runs over before it asks
-    // the fix-up builder; none for any other unit.
+    // The crates' directories of a red `lint` or `format` Phase line: what the lane's own lint fix runs over before it asks a
+    // fix-up builder. None for any other unit.
     #[must_use]
     pub fn lint_crates(&self) -> &[String] {
         match &self.kind {
@@ -206,10 +192,10 @@ impl Red {
         }
     }
 
-    // Whether one pass of a fix-up builder fixes it (461 T120; US4, FR-004 as amended 2026-11-28: "lines no test reaches, a lint,
-    // a format"): a file the cover step lists, or a crate's red `lint` or `format` line. Read from the KIND, not the unit's words:
-    // a crate's red `cover-run` line is a failed run - a failing test under coverage - and no such red. And a first-pass row a
-    // fix-up fixes ([`fixable`], 462 T627).
+    // Whether one pass of a fix-up builder fixes it: a file the cover step lists, a crate's red `lint` or `format` line, a
+    // first-pass row of [`fixable`]'s, or a guard message that rides. A crate's red `cover-run` line is none, though its unit
+    // ends in the same word as such a file's: it is a failed run, a test failing under coverage. So this reads the kind and not
+    // the unit's words.
     #[must_use]
     pub fn one_pass(&self) -> bool {
         match &self.kind {
@@ -222,8 +208,8 @@ impl Red {
         }
     }
 
-    // A first-pass row's whole text (the unit cuts it to [`ROW_CUT`] characters); none for any other unit (462 T627: the fix-up's
-    // brief carries a refusal whole); an md-size red's, its line (468 T282).
+    // A first-pass row's whole text, or an md-size red's line, for the fix-up's brief to carry whole (the unit cuts a row to
+    // [`ROW_CUT`] characters). None for any other unit.
     #[must_use]
     pub fn row_text(&self) -> Option<&str> {
         match &self.kind {
@@ -232,7 +218,7 @@ impl Red {
         }
     }
 
-    // An md-size red's file (468 T282); none for any other unit (468 T284: the lane's stop line names a file several changes hold).
+    // An md-size red's file, for a caller that has to name a file several changes hold; none for any other unit.
     #[must_use]
     pub fn md_size_file(&self) -> Option<&str> {
         match &self.kind {
@@ -241,17 +227,17 @@ impl Red {
         }
     }
 
-    // Whether it is a guard message no review has ruled on yet (464 T142): one pass's, and the batch's fix-up's wherever the record
-    // places it - a wording no change of the set carries (the base's, lane-42's nine) red in every set, so a halving over it
-    // ejects every change, one by one.
+    // Whether it is a guard message no review has ruled on yet. Such a red is one pass's and the batch's fix-up's, wherever the
+    // record places it. A wording no change of the set carries is red in every set, so a halving over it would eject every
+    // change, one by one.
     #[must_use]
     pub fn rides(&self) -> bool {
         matches!(self.kind, Kind::Message { owed: true, .. })
     }
 
-    // Whether it is a first-pass row - no hold - whose text names a file of `change` (461 T168): read against a batch's fix-up's
-    // delta, a row its engine edit left (an owed claim's `path::qualname#label`, a declaration) is the fix-up's own, whether or not a
-    // change of the batch holds that file too.
+    // Whether it is a first-pass row that is no hold, or an md-size red, and names `change`. It is asked of the batch's changes
+    // and of its fix-up's own delta. There, a row that the fix-up's edit of the engine left (a claim now owed, a declaration) is
+    // the fix-up's to answer, whether or not a change of the batch holds that file too.
     #[must_use]
     pub fn row_naming(&self, change: &Change) -> bool {
         (matches!(&self.kind, Kind::Row(text) if !text.starts_with(HOLD))
@@ -259,7 +245,7 @@ impl Red {
             && touches(self, change)
     }
 
-    // Whether it is a first-pass row a failing line of which stands in `file` (494 T74).
+    // Whether it is a first-pass row with a failing line in `file`.
     #[must_use]
     pub fn fails_in(&self, file: &str) -> bool {
         matches!(&self.kind, Kind::Row(text) if refusals(text)
@@ -268,8 +254,8 @@ impl Red {
     }
 }
 
-// Whether a first-pass row is one a fix-up's one pass fixes (462 T627): a `push-checks` row whose every refusing row is of
-// [`FIXABLE`] - read by those rows, which `push-checks` writes whole after its cut output, never by the paths the cut may lose.
+// Whether a first-pass row is one that a fix-up's one pass fixes: a `push-checks` row whose every refusal is of [`FIXABLE`]. It
+// is read by the refusals' own words and never by the paths they name, which a long refusal may have cut away.
 fn fixable(text: &str) -> bool {
     let mut refusing = text.split(REFUSING).skip(1).peekable();
     text.starts_with(PUSH_ROW)
@@ -281,40 +267,40 @@ fn fixable(text: &str) -> bool {
 enum Kind {
     // The crates' directories one Phase line names, from the tree's root.
     Crates(Vec<String>),
-    // A file the cover step names, from the tree's root (461 T86).
+    // A file the cover step names, from the tree's root.
     File(String),
-    // A failing test's file, from the tree's root (461 T109).
+    // A failing test's file, from the tree's root.
     Test(String),
-    // A path a failing test's message names, and that test's file, each from the tree's root (468 T48); or a shell check's finding
-    // names, and that check (489 T99).
+    // A path, from the tree's root, that a failing test's message or a shell check's finding names, and what names it: that
+    // test's file, or that check.
     Named { file: String, test: String },
     // A guard's file name.
     Suite(String),
-    // A guard message's guard (`no-branch-hooks`), and whether no review has ruled on its wording yet (464 T142).
+    // A guard message's guard (`no-branch-hooks`), and whether no review has ruled on its wording yet.
     Message { guard: String, owed: bool },
     // A first-pass row, whole.
     Row(String),
-    // A stale area of the green-gate stamp `make land` re-checked after green gates (468 T218): no change's.
+    // A stale area of the green-gate stamp that `make land` asked again after green gates. No change's.
     Stamp,
-    // A file past its md-size bar in a preflight red, from the tree's root, and its md-size line whole (468 T282): read as a row.
+    // A file past its md-size bar in a preflight red, from the tree's root, and its md-size line whole. Read as a row.
     MdSize { file: String, line: String },
 }
 
-// A change as attribution reads it: the paths its delta touches and its tasks, each as the landing's `T=` named it - `T12`, or
-// `461:T12` in a landing of several features (461 T101), the form its first-pass rows name it back in.
+// A change as attribution reads it: the paths its delta touches, and its tasks, each as the landing's `T=` named it, `T12`, or
+// `461:T12` in a landing of several features. The first-pass rows name it back in the same form.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Change {
     pub files: Vec<String>,
     pub tasks: Vec<String>,
 }
 
-// The verdict on a red attempt (the module's doc).
+// The verdict on a red attempt.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Verdict {
     // Each placed change, by its index among the changes, with its units, in the changes' order.
     Placed(Vec<(usize, Vec<String>)>),
-    // Every unit names a change and some unit several (461 T78): the changes any unit names, by their indices, in order - the
-    // candidates a halving runs over, the others riding (`crate::halve`).
+    // Every unit names a change and some unit several: the changes any unit names, by their indices, in order. A halving runs
+    // over these alone, the batch's other changes riding with each set it runs (`l7r_gate_lane_batch::halve`).
     Candidates(Vec<usize>),
     Unplaced,
 }
@@ -333,7 +319,7 @@ pub fn plain(text: &str) -> String {
     out
 }
 
-// A `make static` step's Phase line's step (468 T29, `scripts/gates/static-run.sh`: one line a step, written as it ends).
+// The step of a `make static` step's Phase line (`scripts/gates/static-run.sh` writes one a step, as it ends).
 pub const STATIC: &str = "static";
 
 // Whether the event `e` lies inside `span` and ran in the tree of `place` (the readers' common test).
@@ -348,11 +334,11 @@ fn ours(e: &Value, span: (&str, &str), place: &Place) -> bool {
         && e["clone"].as_str().is_some_and(|c| place.is(c))
 }
 
-// THE RED `make static` STEPS OF AN ATTEMPT SO FAR (468 T29; the GM 2026-12-01: "is it better than having them report in
-// parallel?"): each red `static` Phase line among `events` inside `span` and in the tree of `place`, as its kept `log` (relative to
-// the common git directory; empty where the step kept none) and its first `findings`, in the order written. The step's printed output reaches the
-// attempt's file only when make done shows it (at rust-only after the tests), so a reader of the running gate reads each red step's
-// own text from here, each step its own unit of the output - [`reds`] reads the cover files and the rest in it as in the output.
+// The red `make static` steps of an attempt so far, for a reader of a gate that is still running. Where `make done` runs the
+// static checks beside its other phases, it shows their output only after those have ended, so each red step is read here from
+// its own Phase line: its kept `log` (relative to the common git directory, empty where the step kept none) and its first
+// `findings`, in the order written, of the lines inside `span` and in the tree of `place`. A step's text is an output of its own
+// to [`reds`].
 #[must_use]
 pub fn static_reds(
     events: &[Value],
@@ -399,7 +385,7 @@ pub fn reds(events: &[Value], span: (&str, &str), place: &Place, output: &str) -
             .flatten()
             .filter_map(Value::as_str)
             .collect();
-        // no crate, or a joined test build's, each crate's own line following it (the module's doc, 502 T51)
+        // no crate, or a joined test build's, where each crate's own line follows
         if crates.is_empty() || (step == "build" && crates.len() > 1) {
             continue;
         }
@@ -419,7 +405,7 @@ pub fn reds(events: &[Value], span: (&str, &str), place: &Place, output: &str) -
     }
     let text = plain(output);
     let mut in_rows = false;
-    // the row being read, its continuation lines joined on (461 T76)
+    // the row being read, its continuation lines joined on
     let mut open: Option<String> = None;
     let row = |text: String| Red {
         unit: format!(
@@ -428,7 +414,7 @@ pub fn reds(events: &[Value], span: (&str, &str), place: &Place, output: &str) -
         ),
         kind: Kind::Row(text),
     };
-    // the failing test whose message is being read, its file (468 T48)
+    // the file of the failing test whose message is being read
     let mut panic: Option<String> = None;
     for line in text.lines() {
         line_units(line, &roots, &mut add);
@@ -465,7 +451,7 @@ pub fn reds(events: &[Value], span: (&str, &str), place: &Place, output: &str) -
     out
 }
 
-// A preflight red's md-size lines (468 T282, [`PREFLIGHT`], [`MD_SIZE`]): a unit each file whose line names its size.
+// A unit for each file that a preflight red's md-size lines name with its size.
 fn md_size_units(text: &str, roots: &[std::path::PathBuf], add: &mut impl FnMut(Red)) {
     if !text.contains(PREFLIGHT) {
         return;
@@ -491,7 +477,7 @@ fn md_size_units(text: &str, roots: &[std::path::PathBuf], add: &mut impl FnMut(
     }
 }
 
-// The green-gate stamp's refusal after green gates (468 T218, [`STAMP`]): a unit each stale area its `gate-stamp` lines name, the
+// The green-gate stamp's refusal after green gates: a unit for each stale area its `gate-stamp` lines name, or one of the
 // refusal's own line where they name none.
 fn stamp_units(text: &str, add: &mut impl FnMut(Red)) {
     let mut lines = text.lines().skip_while(|x| !x.contains(STAMP));
@@ -519,7 +505,8 @@ fn stamp_units(text: &str, add: &mut impl FnMut(Red)) {
     }
 }
 
-// The units one line of the output names: a file no test reaches, a failing test's file, a red suite (the module's doc).
+// The units that one line of the output names by itself: a file with lines no test reaches, a failing test's file, a guard
+// message, a red suite.
 fn line_units(line: &str, roots: &[std::path::PathBuf], add: &mut impl FnMut(Red)) {
     if let Some((path, _)) = line.split_once(UNREACHED) {
         let file = under(path.trim(), roots);
@@ -548,8 +535,8 @@ fn line_units(line: &str, roots: &[std::path::PathBuf], add: &mut impl FnMut(Red
     }
 }
 
-// The paths a failing test's message names (468 T48, the module's doc), read on the lines after its `panicked at` line: `panic` the
-// test's file while its message is read; returns it for the next line, none once the message ends.
+// The paths a failing test's message names, read on the lines after its `panicked at` line. `panic` is the test's file while its
+// message is being read; returned is the same for the next line, none once the message ends.
 fn named_units(
     line: &str,
     panic: Option<String>,
@@ -576,7 +563,7 @@ fn named_units(
     Some(test)
 }
 
-// A guard message's unit from its `GUARD MESSAGE <why>: <guard> <kind>, key <key>, ...` line (the module's doc); none for another.
+// A guard message's unit from its `GUARD MESSAGE <why>: <guard> <kind>, key <key>, ...` line; none for any other line.
 fn message(line: &str) -> Option<Red> {
     let (why, rest) = line.strip_prefix(MESSAGE)?.split_once(": ")?;
     let (head, tail) = rest.split_once(", key ")?;
@@ -600,7 +587,7 @@ fn under(path: &str, roots: &[std::path::PathBuf]) -> String {
         .map_or_else(|| path.to_owned(), |p| p.to_string_lossy().into_owned())
 }
 
-// A suite job's guard file: a shard's `.<k>` and D6's `test-` spelling taken off.
+// A suite job's guard file: a shard's `.<k>` and a `test-` before it taken off.
 fn suite_of(job: &str) -> String {
     let job = job.strip_prefix("test-").unwrap_or(job);
     match job.rsplit_once('.') {
@@ -611,7 +598,7 @@ fn suite_of(job: &str) -> String {
     }
 }
 
-// Whether `red` names a change of `files` and `tasks` (the module's doc).
+// Whether `red` names `change`, by the rules of this file's opening comment.
 fn touches(red: &Red, change: &Change) -> bool {
     match &red.kind {
         Kind::Crates(dirs) => dirs.iter().any(|d| {
@@ -642,7 +629,7 @@ fn touches(red: &Red, change: &Change) -> bool {
             });
             let by_task = !named.is_empty()
                 && named.iter().all(|t| {
-                    // a task as the landing's `T=` wrote it: `T12`, or `461:T12` in a landing of several features (461 T101)
+                    // a task as the landing's `T=` wrote it: `T12`, or `461:T12` in a landing of several features
                     let digits = |d: &str| !d.is_empty() && d.chars().all(|c| c.is_ascii_digit());
                     let id = t
                         .split_once(':')
@@ -666,45 +653,46 @@ fn touches(red: &Red, change: &Change) -> bool {
     }
 }
 
-// What a first pass's refusal names (461 T15's plan review, rounds 1 and 2).
+// What a first pass's refusal names, and so what becomes of the batch.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Refusal {
     // No first-pass row among the units: the first pass did not refuse.
     None,
-    // The rows naming no change of the batch (a hold naming none of its tasks, never read by the paths it names; a lock; a round
-    // no task of it owes): the runner stops, nothing ejected.
+    // The rows naming no change of the batch: a hold naming none of its tasks (never read by the paths it names), a lock, a round
+    // no task of it owes, or an md-size row on a file several changes hold ([`shared`]). No change is ejected for them, since a
+    // refusal that is no one change's fault would refuse each one's repair again.
     Unnamed(Vec<String>),
-    // A HOLD (461 T109): a started task's mark holds the landing of the changes its rows name by task, until that task lands - a
-    // wait, no change's red; or a FILING's wait (462 T636, [`filing`]): a change every row naming which a filing clears, held until
-    // the filing reaches the base. The rows' units, the commands they name (`make land`, or the filing's), and the changes held, by
-    // their indices, in order.
+    // A wait, no change's red. Either a started task's mark holds the landing of the changes its rows name by task, until that
+    // task lands; or every row naming a change is one that a filing clears ([`filing`]), and the change waits for the filing to
+    // reach the base. The rows' units, the commands they name (`make land`, or the filing's), and the changes held, by their
+    // indices, in order.
     Held {
         rows: Vec<String>,
         commands: Vec<String>,
         waiting: Vec<usize>,
     },
     // Every row names one change or more: the changes any row names, by their indices, in order, each with the rows naming it,
-    // whole - a refusal is routed to its builder with its own command, never read as a red (461 T109).
+    // whole. A refusal is routed to its builder with its own command and is never read as a red.
     Named(Vec<(usize, Vec<String>)>),
 }
 
-// A closing tick's row (`task`'s `tick.rs`, `closing_said`): its reasons follow.
+// How a closing tick's row opens (`rust/gate/crates/task_tick/src/tick.rs`, `closing_said`); its reasons follow.
 const CLOSING: &str = "tick: refused - this tick would close the feature, and:";
-// The closing check's report reason (`reviews`' `closing.rs`, `first_reasons`): `<spec> has no report.md - `make feature-report
-// F=<f> WRITE=1` writes it (FR-009)`, read by its command and its end.
+// The closing check's reason that a feature has no report, ``<spec> has no report.md - `make feature-report F=<f>
+// WRITE=1` writes it (FR-009)``, read by its command and its end.
 const REPORT: (&str, &str) = (
     " has no report.md - `make feature-report F=",
     " WRITE=1` writes it",
 );
 const REPORT_END: &str = "(FR-009)";
-// The claims refusal a check's filing answers (`land`'s `claims_wait.rs`, `claims_cure`): owed, none in flight.
+// The claims refusal that a check's filing answers (`rust/gate/crates/land_run/src/claims_wait.rs`, `claims_cure`): a check owed,
+// none in flight.
 const CLAIMS_OWED: &str = "claims-gate.sh: a claim is owed a check and none is in flight - ";
 
-// Whether a first-pass row is a FILING (462 T636): what clears it is a record the session files - `make feature-report` for a
-// closing tick whose every reason is the missing report, `make claims-checked` for a claim owed its check with none in flight -
-// never a change to the code, so a fresh builder handed it can only hand the same commit in again (lane-65's repair r101). A
-// closing tick owing anything else (a carried measurement, the implementation check, an arbiter fix) is no filing. A knob: another
-// row joins it once a filing alone is shown to clear it.
+// Whether a first-pass row is cleared by a record the session files and never by a change to the code: `make feature-report`, for
+// a closing tick whose every reason is the missing report, or `make claims-checked`, for a claim owed its check with none in
+// flight. A fresh builder handed such a row could only hand in the same commit again. A closing tick that owes anything else as
+// well is no filing. A knob: another row joins it once a filing alone is shown to clear it.
 fn filing(text: &str) -> bool {
     if text.starts_with(CLAIMS_OWED) {
         return true;
@@ -731,8 +719,8 @@ fn filed(row: &str, out: &mut Vec<String>) {
     }
 }
 
-// The tasks a hold row holds: those its ` - and <tasks> cannot land beside it` names (`land/ready.rs`'s `hold`, which names every
-// task of the landing); none where the row is no hold or names none.
+// The tasks a hold row holds: those its ` - and <tasks> cannot land beside it` names, which are every task of the landing. None
+// where the row is no hold or names none.
 fn held_tasks(row: &str) -> Vec<&str> {
     row.strip_prefix(HOLD)
         .and_then(|r| r.split_once(BESIDE))
@@ -740,7 +728,7 @@ fn held_tasks(row: &str) -> Vec<&str> {
         .map_or(Vec::new(), |(_, tasks)| tasks.split_whitespace().collect())
 }
 
-// The `make land` commands a row names in parentheses (`land them together (make land F=461 T="T36 T107")`), each once.
+// The `make land` commands a row names in parentheses, as in `land them together (make land F=461 T="T36 T107")`, each once.
 fn commands(row: &str, out: &mut Vec<String>) {
     for (_, rest) in row
         .match_indices("(make land ")
@@ -753,14 +741,12 @@ fn commands(row: &str, out: &mut Vec<String>) {
     }
 }
 
-// THE BATCH'S OWN TIER-REVIEW ROW (464 T113, T127): the plan gate's row owing the review of batch `batch` (`l7r_gate_plan`'s
-// `tier_review_owed_for`, its entry `lane batch <batch> (tier-review-red)`) is the review the gated attempt already carries as its
-// units - never a row naming no change, which stopped the runner on batches lane-28, lane-31 and lane-32 (2026-11-30) with their
-// one fix-up never asked. The caller asks it only while the batch's review is red (`tier_review::state`). It is read by the BATCH
-// ID the row names ([`names_batch`]), not its head: the first pass shows a refusal's last 600 characters, so lane-36's seven
-// findings cut the head to `ew-red)` and T113's reading by the whole head stopped its runner (2026-11-30). Each such row is dropped
-// from `reds`; true where one was. A plan-gate row whose readable heads owe another entry stays (the algorithmically easier route:
-// it is read as before).
+// Takes out of `reds` the plan gate's row that owes the review of batch `batch` itself; true where one was there. The attempt
+// already carries that review as its units, and left in, the row would name no change and stop the runner with the batch's fix-up
+// never asked. The caller asks it only while the batch's review is red.
+//
+// It is read by the batch id the row names ([`names_batch`]) and not by its head, which a long refusal may have cut away. A row
+// whose readable heads owe another entry too stays: the easier route, and it is then read as any row is.
 pub fn drop_own_review_row(reds: &mut Vec<Red>, batch: &str) -> bool {
     let own = format!("lane batch {batch}");
     let before = reds.len();
@@ -777,8 +763,8 @@ pub fn drop_own_review_row(reds: &mut Vec<Red>, batch: &str) -> bool {
     reds.len() != before
 }
 
-// Whether a plan-gate row names batch `batch`'s open review findings by its id: the entry's reason (`batch <id> has tier review
-// findings open`) or the command it names (`BATCH=<id> `), whichever the cut left.
+// Whether a plan-gate row names batch `batch`'s open review findings by its id: by the entry's reason
+// (`batch <id> has tier review findings open`) or by the command it names (`BATCH=<id> `), whichever a cut left.
 fn names_batch(text: &str, batch: &str) -> bool {
     text.contains(&format!("batch {batch} has tier review findings open"))
         || text.contains(&format!("BATCH={batch} "))
@@ -793,8 +779,8 @@ fn own_head(segment: &str, own: &str) -> bool {
         .is_some_and(|w| !w.is_empty() && own.ends_with(w))
 }
 
-// Whether a plan-gate row's segment is an owed entry's head, `<what> (<rule>)` with the rule lower-case words and hyphens (the
-// gate's `printf "  %s (%s)"`) - a reason's closing `(464 T28)` or `(FR-004)` is not.
+// Whether a plan-gate row's segment is an owed entry's head, `<what> (<rule>)`, the rule in lower-case words and hyphens as the
+// gate prints it. A reason that ends in a reference, such as `(FR-004)`, is not.
 fn entry_head(segment: &str) -> bool {
     segment
         .strip_suffix(')')
@@ -806,21 +792,22 @@ fn entry_head(segment: &str) -> bool {
         })
 }
 
-// Whether `red` is a preflight md-size row on a file several of `changes` hold (468 T284): its growth is theirs together, so no one
-// builder's answer - each handed it back hands the same growth in again, and its route is the file's roll-over, the session's - so
-// it is read as a row naming no change, the session's stop (the algorithmically easier route: one rule beside the no-change one,
-// against a split of the growth among the changes).
+// Whether `red` is a preflight md-size row on a file that several of `changes` hold. Its growth is theirs together, so no one
+// builder can answer it: each, handed it back, would hand in the same growth again. What clears it is the file's roll-over, which
+// is the session's, so it is read as a row naming no change. The easier route: one more rule, and no split of the growth among
+// the changes.
 fn shared(red: &Red, changes: &[Change]) -> bool {
     matches!(red.kind, Kind::MdSize { .. })
         && changes.iter().filter(|c| touches(red, c)).count() > 1
 }
 
-// The first pass's refusal among `reds` over `changes` (the [`Refusal`] cases): a row naming no change stops the batch, though
-// another names one - nothing lands while it stands, and its named change is ejected on the resume once it clears; else a hold
-// naming changes by task leaves them waiting (461 T109: batch 461-5 ejected T36 and T87 on a hold that ended when T107 landed,
-// read by the paths its text names), whatever the other rows name - the rest runs again and meets its own refusal afresh. A
-// change every row naming which is a filing waits the same way (462 T636: lane-65 ejected 358 T15 for its feature's report and an
-// owed claim check, both filed within minutes, and repair r101 owed a fresh builder only to hand the same commit in again).
+// The first pass's refusal among `reds` over `changes`, the cases of [`Refusal`] tried in this order:
+//
+// - a row naming no change decides alone, though another names one: nothing lands while it stands, and the change is named again
+//   once it clears;
+// - a hold naming changes by task, or a change every row naming which is a filing, leaves those changes waiting whatever the
+//   other rows name: the rest runs again and meets its own refusal afresh;
+// - otherwise each row goes to the changes it names.
 #[must_use]
 pub fn refusal(reds: &[Red], changes: &[Change]) -> Refusal {
     let rows: Vec<(&Red, &String)> = reds
@@ -854,9 +841,7 @@ pub fn refusal(reds: &[Red], changes: &[Change]) -> Refusal {
     if !unnamed.is_empty() {
         return Refusal::Unnamed(unnamed);
     }
-    // A FILING'S WAIT (462 T636): a change every row naming which is a filing waits, the rows' commands named, never ejected - a
-    // snapshot batch holds it out, the rest landing past it (468 T176). 468 T164's ORDERING WAIT (a tick refused for an open arbiter
-    // fix alone) went with 486 T20: a lane batch's landing asks no tick check (486 T07), so it writes no such row
+    // a change waits where every row naming it is a filing, and those rows' commands are named
     for (i, change) in changes.iter().enumerate() {
         let naming: Vec<&(&Red, &String)> =
             rows.iter().filter(|(r, _)| touches(r, change)).collect();
@@ -892,13 +877,13 @@ pub fn refusal(reds: &[Red], changes: &[Change]) -> Refusal {
     )
 }
 
-// The verdict on `reds` over `changes` (the module's doc).
+// The verdict on `reds` over `changes`, as this file's opening comment defines it.
 #[must_use]
 pub fn attribute(reds: &[Red], changes: &[Change]) -> Verdict {
     let mut placed: Vec<(usize, Vec<String>)> = Vec::new();
     let mut several: BTreeSet<usize> = BTreeSet::new();
-    // a failing test's file, or a path its message names (468 T48), a change holds stands for its crate's `test` red; one no change
-    // holds is dropped, its crate's standing
+    // a failing test's file that a change holds, or a path its message names that one holds, stands in for its crate's `test`
+    // red; one that no change holds is dropped, and its crate's red stands
     let held = |r: &Red| changes.iter().any(|c| touches(r, c));
     let tests: Vec<&String> = reds
         .iter()

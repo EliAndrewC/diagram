@@ -42,16 +42,10 @@ pub fn units(delta: &mut Delta, rows: &[Unit]) -> Result<Vec<(String, Vec<String
         return Ok(Vec::new());
     }
     let base = delta.merge_base();
-    let theirs: HashMap<String, Unit> = units_in(
-        &mut Delta::new(&root),
-        Some(&base),
-        Some(&dev),
-        &["record"],
-        "",
-    )?
-    .into_iter()
-    .map(|u| (u.slug.clone(), u))
-    .collect();
+    let theirs: HashMap<String, Unit> = units_in(delta, Some(&base), Some(&dev), &["record"], "")?
+        .into_iter()
+        .map(|u| (u.slug.clone(), u))
+        .collect();
     let store = delta.store();
     let differ: Vec<String> = split(&delta.changed(&dev, None, &[QUESTIONS])?)
         .into_iter()

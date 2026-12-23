@@ -104,3 +104,25 @@ fn a_wait_through_the_shared_spawn_is_seen_to_give_freed_memory_back() {
         String::from_utf8(out.stdout).unwrap()
     }));
 }
+
+// 502 T28: a memory test is measured in a run of its own, so one that keeps its freed memory, or a name with no test, is never green;
+// and that run starts none, or each would start the next until no process is left.
+#[test]
+fn a_wait_that_gives_nothing_back_is_red_from_its_run_alone() {
+    // nothing trims before this wait, so its freed memory still stands
+    let kept = || {
+        crate::given_back(|script| {
+            let mut sh = std::process::Command::new("sh");
+            let out = sh.args(["-c", script]).output().unwrap();
+            String::from_utf8(out.stdout).unwrap()
+        })
+    };
+    if std::env::var_os(crate::ALONE).is_some() {
+        assert!(std::panic::catch_unwind(|| crate::alone("kit_tests")).is_err());
+        assert!(!kept(), "the measured run");
+        return;
+    }
+    // this test's own child holds the two asserts above, so its pass is the answer here
+    assert!(kept());
+    assert!(!crate::alone("kit_tests::no_such_test"));
+}

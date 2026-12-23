@@ -17,8 +17,8 @@ const PLAN: &str = "# Plan\n\n## T01 - the first\n\n### T01 Approach (checklist 
 const TASKS: &str =
     "- [ ] T01 the first\n      research: rendering\n- [ ] T02 the second\n- [ ] T03 the third\n";
 
-// The develop branch layout's main checkout, its registry naming the coordinator's tree `.worktrees/coordinator` (made by the case
-// that needs it), with feature 999-x: its plan, tasks and the approach checklist. 476 T44: it was a repository no layout named.
+// The develop branch layout's main checkout, its registry naming the coordinator's tree `.worktrees/coordinator` (made by the case that
+// needs it), with feature 999-x: its plan, tasks and the approach checklist.
 fn feature() -> (l7r_base::tempdir::TempDir, PathBuf) {
     let root = repo();
     let coordinator = l7r_base::builder_pool::Tree {
@@ -214,7 +214,7 @@ fn part_a_holds_the_constant_the_arithmetic_and_the_before_any_fix_items() {
     .unwrap();
     let items = part_items(&text, "A");
     assert_eq!(items, (1..13).collect::<Vec<u32>>());
-    // item 12, what a reader of the map would see differently before any fix (feature 449 T196, `docs/process/feature-work/part-2.md`)
+    // item 12, what a reader of the map would see differently before any fix (`docs/process/feature-work/part-2.md`)
     assert!(
         text.contains("**Before moving a constant.**")
             && text.contains("**Before fitting things into room.**")
@@ -225,8 +225,8 @@ fn part_a_holds_the_constant_the_arithmetic_and_the_before_any_fix_items() {
     assert_eq!(split_items(&text, "A"), ((1..12).collect(), vec![12]));
 }
 
-// Item 12, asked where written (feature 449 T196): a section written before it passes without it, and one that writes its line
-// answers it - on the real checklist, so its marker is read where the gate reads it.
+// Item 12, asked where written: a section without its line passes, and one that writes its line answers it - on the real checklist, so its
+// marker is read where the gate reads it.
 #[test]
 fn item_12_is_owed_only_by_a_section_that_writes_it() {
     let (root, dir) = feature();
@@ -311,7 +311,7 @@ fn a_trigger_charges_every_task_in_flight_not_only_the_last_started() {
     let msg = ruled(&root, "hour:999-x@3", Some("2026-10-17T21:40:00Z")).unwrap();
     assert!(msg.contains("T02 owes") && msg.contains("T01 owes"));
     assert_eq!(owed_entries(&root).len(), 2);
-    // a start undone (`make task-unstart`, 451 T359) is no start: T01 is in flight no longer
+    // a start undone (`make task-unstart`) is no start: T01 is in flight no longer
     let undo =
         json!({"unstart": {"feature": "999-x", "task": "T01"}, "tree": "/t", "utc": stamp(90)});
     std::fs::write(
@@ -367,8 +367,8 @@ fn a_row_for_another_task_is_not_this_task_s() {
     assert_eq!(refusal(&dir, &root, "T01"), None);
 }
 
-// 451 T419: a part B standing apart from its task's other sections refused at `make decide`, a bundle's its first task's, and
-// only for the tasks decided.
+// A part B standing apart from its task's other sections is refused at `make decide`, a bundle's its first task's, and only for the tasks
+// decided.
 #[test]
 fn a_part_b_apart_from_its_tasks_sections_is_named() {
     let tasks = |t: &[&str]| t.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
@@ -384,10 +384,9 @@ fn a_part_b_apart_from_its_tasks_sections_is_named() {
     assert!(apart("### T1 part B (x)\n", &tasks(&["T1"])).is_some());
 }
 
-// 463 T059: in the develop branch layout every tree is `<checkout>/.worktrees/<role>`, the coordinator's the registry's entry, and
-// a block owed in a builder's tree is owed in the coordinator's and the main checkout's: all read the main checkout's common
-// directory, and the task starts too - wherever the task lands, its block is owed there (451 T442; 476 T44 folded its old-shape
-// case, a linked worktree inside a session clone, into this one).
+// In the develop branch layout every tree is `<checkout>/.worktrees/<role>`, the coordinator's the registry's entry, and a block owed in a
+// builder's tree is owed in the coordinator's and the main checkout's: all read the main checkout's common directory, and the task starts
+// too - wherever the task lands, its block is owed there.
 #[test]
 fn in_the_new_layout_a_block_owed_in_a_builder_s_tree_is_owed_in_the_coordinator_s() {
     let (root, _dir) = feature();
@@ -422,10 +421,9 @@ fn in_the_new_layout_a_block_owed_in_a_builder_s_tree_is_owed_in_the_coordinator
     assert_eq!(in_flight(&coordinator, &dir, "T01"), ["T01", "T02"]);
 }
 
-// RED FIRST (451 T472): a red gate's ruling owes ONE part B section for the batch, never one a task - the run log records a red
-// gate's failing steps (`failed: static`), never their files, so no task's share of it can be told; 23 and 20 sections after
-// red-gate@2026-11-27T06:33:54Z and 09:06:32Z, each the same nine answers. A task built inside another's section is left out
-// (451 T307 part 2: a heading naming it fills its stub), and the section still answers once its first task is archived.
+// A red gate's ruling owes one part B section for the batch, never one a task: the run log records a red gate's failing steps (`failed:
+// static`), never their files, so no task's share of it can be told. A task built inside another's section is left out, since a heading
+// naming it would fill its stub, and the section still answers once its first task is archived.
 #[test]
 fn a_red_gate_ruling_owes_one_section_for_the_batch() {
     let (root, dir) = feature();
@@ -496,8 +494,8 @@ fn a_red_gate_ruling_owes_one_section_for_the_batch() {
         .contains("T02 owes"));
 }
 
-// RED FIRST (461 T84): a red gate's ruling filed in the landing's feature owes part B there, by the landing's tasks still open and
-// not built inside another's - red-gate@2026-11-28T03:47:58Z, 461's landing, charged 462 T22 through `.tooling/feature.json`.
+// A red gate's ruling filed in the landing's feature owes part B there, by the landing's tasks still open and not built inside another's,
+// and charges no task of the feature the tree's pointer names.
 #[test]
 fn a_red_gate_ruling_for_a_landing_owes_its_open_tasks_alone() {
     let (root, dir) = feature();
@@ -539,7 +537,7 @@ fn a_red_gate_ruling_for_a_landing_owes_its_open_tasks_alone() {
         ruled_for(&root, "red-gate@2", &landing, &["T63".to_owned()], None),
         Some(String::new())
     );
-    // no tasks named, or not a red gate: the active feature's flight, as before
+    // no tasks named, or not a red gate: the active feature's flight
     std::fs::write(
         root.join(".git/active-task"),
         json!({"feature": "999-x", "task": "T01"}).to_string(),
@@ -580,9 +578,8 @@ fn withdraw_cli(root: &Path, words: &[&str], why: &str) -> crate::Reply {
     )
 }
 
-// RED FIRST (461 T87): an owing a misfiled ruling charged is withdrawn by feature, task and trigger, its reason recorded; one whose
-// ruling still stands for the task - its `tasks` name it, or an hour ruling of that feature - or that no ruling charged is refused.
-// WHY: red-gate@2026-11-28T03:47:58Z (461's landing) was filed in 462's arbiter.jsonl, naming no tasks, and charged 462 T22 a part B.
+// An owing a misfiled ruling charged is withdrawn by feature, task and trigger, its reason recorded; one whose ruling still stands for the
+// task - its `tasks` name it, or an hour ruling of that feature - or that no ruling charged is refused.
 #[test]
 fn a_misfiled_ruling_s_owing_is_withdrawn_and_a_standing_one_is_refused() {
     let (root, dir) = feature();

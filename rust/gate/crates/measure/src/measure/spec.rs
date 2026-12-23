@@ -1,12 +1,10 @@
-// `l7r-gate measure spec <feature> <name> [args...]`: the past features' measurement scripts that still run, each one command (feature
-// 449 T139, `ask:449-phase3-remainder` Q4: "The measurement scripts the census marks 'works' ... are NOT in the class: they stay phase 3
-// and are ported").
+// `l7r-gate measure spec <feature> <name> [args...]`: the measurements of past features that still run, one command each.
 //
-// One gate command per past measurement, so a recorded `command` in a `specs/*/measurements.json` names the port the way the
-// `record agent-census` and `measure push-check-times` entries already do, and `make figures` re-runs it from the tree's top as it ran
-// the Python. Each port keeps its script's reading of the world: the ones that read their own tree (`Path(__file__)`) read `root`, the
-// tree's top; the ones that read the working directory (261's `pool/hamlets`, 430's run records) read `cwd`. Wherever the Python
-// raised, the port fails with exit 1, its stdout up to that point kept, as the traceback left it.
+// A recorded `command` in a feature's `measurements.json` names one of these, and `make figures` runs it again from the tree's top.
+// Most read `root`, the tree's top; the `261` ones (`pool/hamlets`) and `430 full-reasons` (the run records) read `cwd`, the
+// working directory. The recorded figures came from Python scripts, so the arithmetic and the printing here are Python's: another
+// rounding would read as a changed figure. Where a script would have raised, the command exits 1 and keeps what was printed up to
+// there.
 
 mod counts;
 mod hamlets;
@@ -21,14 +19,14 @@ use super::events::Raised;
 use super::reply;
 use crate::Reply;
 
-// The file `file` of the past feature whose directory is named `name`, wherever it stands in the tree at `root` (498 T04: the one
-// lookup); today's path where it stands nowhere.
+// The file `file` of the past feature whose directory is named `name`, wherever it stands in the tree at `root`; the plain
+// `specs/<name>/` path where it stands nowhere.
 fn feature_file(root: &Path, name: &str, file: &str) -> std::path::PathBuf {
     use l7r_records::features::lookup::{dir_named, old_path};
     dir_named(root, name).map_or_else(|| root.join(old_path(name, file)), |d| d.join(file))
 }
 
-// What one port printed and the exit it chose, or what it raised.
+// What one measurement printed and the exit it chose, or the error it stopped on.
 type Ran = Result<i32, Raised>;
 
 const USAGE: &str = "usage: l7r-gate measure spec 238 inventory-shares [--record] | 239 change-size <from> <to> [--record] | 242 inventory-census [--record | --per-page] | 261 board-well|brook-turn|row-spread [--rev <sha>] <map>... | 261 fixtures-and-board | 374 open-rows | 430 full-reasons | 432 triage-price | 449 registered-guards\n";
@@ -65,13 +63,13 @@ pub fn cli(args: &[String], root: &Path, cwd: &Path) -> Reply {
     }
 }
 
-// The command a port writes into its own figures under `--record`: the rewritten form of the Python's `COMMAND` (FR-001).
+// The command a measurement writes beside its own figures under `--record`, so that they can be taken again.
 fn command(feature: &str, name: &str, args: &str) -> String {
     format!("scripts/gates/l7r-gate.sh measure spec {feature} {name}{args}")
 }
 
-// `rec = json.loads(path.read_text()) if path.exists() else {}`, each entry set, then `json.dumps(rec, indent=1, sort_keys=True) + "\n"`
-// written: the one way all three recording scripts wrote their feature's `measurements.json`.
+// `entries` set in the figures file at `path`, which is made where there is none: indented by one and its keys sorted, so a second
+// run's diff shows only the entries that changed.
 fn record(path: &Path, entries: Vec<(&str, Value)>) -> Result<(), Raised> {
     let mut rec = if path.exists() {
         let text = super::events::read_text(path)?;

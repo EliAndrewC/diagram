@@ -1,5 +1,6 @@
-// 497 T71 (2) and (4), RED FIRST on cd63611441 and 102d68ff39: a filing settles a feature only where it ticks a task of it or leaves a
-// file it made longer past the md-size bar, and the roll-over takes the rows of the files it removes out of the md-size baseline.
+// A filing settles a feature only where it leaves something to settle in it (`owed` in `settled.rs`): one that changes a line of an old
+// feature leaves the rest as it stands, and one that takes the plan past the md-size bar rolls it over, the rows of the files it removes
+// taken out of the md-size baseline.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_records::features::archive::{size_row::BASELINE, MD_BOUND};
@@ -16,7 +17,7 @@ fn row(file: &str) -> String {
     format!("{{\"file\":\"{file}\",\"bytes\":90000}}\n")
 }
 
-// 476's shape in feature 451: flat archives past the bar with their baseline rows, a plan.md past the bar, an open task's line,
+// An old feature's shape in feature 451: flat archives past the bar with their baseline rows, a plan.md past the bar, an open task's line,
 // and a finished box that stands in tasks.md on `develop` too.
 fn world(tag: &str) -> World {
     let w = with_a_foreign_draft(tag);
@@ -78,7 +79,7 @@ fn listed(w: &World) -> String {
     )
 }
 
-// Old code: the one line filed split the feature's archive and plan into parts.
+// Catches a filing of one line that splits the feature's whole archive and plan into parts.
 #[test]
 fn a_filing_of_one_line_a_few_bytes_longer_leaves_an_old_feature_as_it_stands() {
     let w = world("file-staged-line-back");
@@ -98,7 +99,7 @@ fn a_filing_of_one_line_a_few_bytes_longer_leaves_an_old_feature_as_it_stands() 
     assert_eq!(changed, TASKS_MD);
 }
 
-// Old code: the folded files' rows stood, naming no file.
+// Catches rows of the folded files left standing, naming no file.
 #[test]
 fn a_roll_over_takes_the_rows_of_the_files_it_removes_out_of_the_size_baseline() {
     let w = world("file-staged-size-rows");

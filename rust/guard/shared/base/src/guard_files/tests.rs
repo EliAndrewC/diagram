@@ -26,6 +26,8 @@ fn a_guard_file_is_named_by_its_path_and_a_suite_or_test_is_free() {
         "/rust/guard/command_rules/src/guards/a.rs",
         "/rust/guard/upkeep/Cargo.toml",
         "/rust/guard/session/src/guards/agent_model_rule.txt",
+        "/rust/guard/builders/src/lib.rs",
+        "/rust/guard/questions/Cargo.toml",
         "/rust/guard/tree_rules/Cargo.toml",
         "/scripts/hooks/l7r-guard.sh",
         "/scripts/hooks/l7r-hook",

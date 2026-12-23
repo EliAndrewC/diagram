@@ -1,5 +1,5 @@
-// A prefix's gate decided on each call's outcome as given (491 T18, plan D1): no git, no `make`. The gate run in a repository - a
-// span's revert applied, `make done`'s red read - is `red::tests::e2e`'s; a lock's holder waited out is `gate_lock`'s own.
+// A prefix's gate decided on each call's outcome as given: no git, no `make`. The gate run in a repository, a span's revert applied
+// and `make done`'s red read, is `red::tests::e2e`'s; a lock's holder waited out is `gate_lock`'s own.
 
 use super::*;
 use crate::run::gate_lock::GATE_REFUSED;
@@ -35,8 +35,8 @@ fn pick(r: &str) -> Do {
     Do::Pick(r.to_owned())
 }
 
-// A SPAN'S REVERT AT A PREFIX'S GATE FALLS BACK TO THE CHANGE'S AND ELSE READS RED (the real-git test before 491 T18): its revert commit
-// picked; where it does not pick, the change reverted; neither, red with nothing run.
+// At a prefix's gate a span's revert commit is picked; where it does not pick, the change is reverted; where neither can be done,
+// the prefix is red with nothing run.
 #[test]
 fn a_span_s_revert_falls_back_to_the_change_s_and_else_reads_red() {
     let green = |a: &Do, _: usize| match a {
@@ -68,8 +68,8 @@ fn a_span_s_revert_falls_back_to_the_change_s_and_else_reads_red() {
     );
 }
 
-// 464 T88: a gate the tree's lock refused is answered (its holder waited out) and the prefix gated again from its spans; 477 T755's
-// disk floor alike; a red run is red, and a stray answer to a run reads red.
+// A gate that the tree's lock or the disk floor refused is answered (for the lock, its holder waited out) and the prefix gated
+// again from its spans; a red run is red, and a stray answer to a run reads red.
 #[test]
 fn a_refused_run_is_answered_and_gated_again() {
     let refused = |a: &Do, runs: usize| match a {

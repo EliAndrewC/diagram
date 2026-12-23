@@ -1,4 +1,4 @@
-// Which prefix strays (501 T03) and what holds a snapshot run again, read alone.
+// Which prefix strays and what holds a snapshot run again, read alone.
 
 use std::path::Path;
 

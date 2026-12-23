@@ -1,22 +1,21 @@
-// THE LINT REDS BY LINT (feature 462 T585): the window's red `lint` `Phase` lines (`src` `rust`, `step` `lint`, a code not 0), each
-// clippy lint they named (`lints`, 462 T580's field, `rustc/phase.rs`) one row - the reds that named it, its diagnostics summed, and
-// the seconds from each red to its crate's next lint line - so 462 T583's fix-ups are sized by kind (`similar_names` against
-// `too_many_lines`, `type_complexity`). WHY: T579 could tell a mechanical red from a structural one only by proxy, and T580 wrote the
-// names with no reader.
+// The lint reds by lint. Each clippy lint that the window's red `lint` `Phase` lines named (`src` `rust`, `step` `lint`, a code
+// not 0; the names are in their `lints` field, written by `rustc/phase.rs`) gets one row: the reds that named it, its
+// diagnostics summed, and the seconds from each red to its crate's next lint line. So the cost of mending them can be told by
+// kind: a mechanical lint (`similar_names`) against a structural one (`too_many_lines`, `type_complexity`).
 //
-// A RED'S SECONDS run from its line's end to the end of the next `lint` line of the same crate in the same tree (`clone`), red or
-// green: a streak of reds before a green is cut at each red, so no second is booked twice and the streak's whole time, red to green,
-// is booked. The same crate's line in another tree is another builder's or another batch's, never this one's fix. The next line is
-// looked for to the logs' end, so a red near the window's end keeps its seconds; a red with no later line of its crate in its tree
-// books none and is counted apart (still red, or its tree gone). A red whose next line came past [`CAP_S`] (an hour, a GUESS
-// knob) books none either and is counted apart: that gap is a tree left idle, not a fix (on 2026-11-28/29, 9 of 92 such gaps were past
-// an hour and held 104,857 of the 126,843 seconds, where the median was 234 s and the 90th percentile 810 s, observed 2026-11-29,
-// method: every clone's `lint` lines from 21:00Z on 2026-11-28, each red to its crate's next line in its tree).
+// A red's seconds run from its line's end to the end of the next `lint` line of the same crate in the same tree (`clone`), red
+// or green. A streak of reds before a green is cut at each red, so no second is booked twice and the whole time from first red
+// to green is booked. The same crate's line in another tree is another builder's or another batch's, never this one's fix.
 //
-// TWO SECONDS COLUMNS, because a red names several lints and nothing says which took the time: `its share` books a red's seconds to
-// its lints by their diagnostics' share (a CONVENTION of this table, so the column sums to the booked seconds), `of the reds naming
-// it` books them whole to each (an upper bound; the column overlaps). A red whose `lints` is empty named no clippy lint (a compile
-// error, a lint of the compiler's own: [`NONE_NAMED`]); one without the field was written before T580 ([`BEFORE`]).
+// The next line is looked for to the logs' end, so a red near the window's end keeps its seconds. Two kinds of red book none
+// and are counted apart: one with no later line of its crate in its tree (still red, or its tree gone), and one whose next line
+// came past [`CAP_S`], which is a tree left idle and not a fix.
+//
+// There are two columns of seconds, because a red names several lints and nothing says which took the time. `its share` books a
+// red's seconds to its lints by their share of its diagnostics (a CONVENTION of this table, so that the column sums to the
+// booked seconds). `of the reds naming it` books them whole to each, an upper bound, so the column overlaps. A red whose
+// `lints` is empty named no clippy lint (a compile error, or a lint of the compiler's own: [`NONE_NAMED`]); a line without the
+// field is older than the field ([`BEFORE`]).
 
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
@@ -25,11 +24,12 @@ use serde_json::Value;
 
 use super::super::events::{fixed, get, is, or_s, ts, Event, Raised};
 
-// The row of the reds written before T580's field.
+// The row of the reds with no `lints` field.
 pub const BEFORE: &str = "(a red written before the field)";
 
-// A red whose next lint line of its crate in its tree came later than this books no seconds and is counted apart: a GUESS knob (the
-// module's doc).
+// A red whose next lint line of its crate in its tree came later than this books no seconds and is counted apart. A GUESS knob,
+// an hour: over a day of reds the median gap was 234 s and the 90th percentile 810 s, while the tenth of them past an hour held
+// most of the seconds.
 pub const CAP_S: f64 = 3600.0;
 
 // The row of the reds that named no clippy lint.
@@ -40,7 +40,6 @@ pub const NONE_NAMED: &str = "(no clippy lint named)";
 pub struct Row {
     // The clippy lint, bare (`similar_names`), or [`BEFORE`] or [`NONE_NAMED`].
     pub lint: String,
-    // The window's red lines that named it.
     pub reds: usize,
     // Its diagnostics over those lines.
     pub diagnostics: usize,
@@ -65,7 +64,7 @@ pub struct Lints {
     pub rows: Vec<Row>,
 }
 
-// A red's lints with their counts: None for a line written before the field.
+// A red's lints with their counts; None for a line without the field.
 fn named(e: &Event) -> Option<BTreeMap<String, usize>> {
     match get(e, "lints") {
         Value::Object(m) => Some(

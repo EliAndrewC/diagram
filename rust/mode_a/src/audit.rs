@@ -1,18 +1,13 @@
-// The building-map sheet audit's checks, registry and report (feature 449 T175, the engine port's step 1, its fourth piece): the rest of
-// `l7r/diagram/tools/pack_audit/` - [`checks`], [`labels`], [`marks_drawn`], [`sun`], [`palette`], [`program_rules`], [`roads`],
-// [`mapmatch`], [`onmap`], [`shared`], [`registry`] and [`report`] - beside its parse, tagged marks, grids and sized marks (T170, T174),
-// and what it reads of the compound engine ([`crate::compound`]). `__main__.py` and `make pack-audit` are the piece's second part.
+// The audit of a building map's sheet: its checks, their registry and the printed report. A check is a function of [`checks`] (the wall's
+// in [`checks::walls`]), [`labels`], [`shared`], [`program_rules`], [`roads`], [`palette`], [`marks_drawn`], [`sun`], [`armory`] or
+// [`mapmatch`]. A new check is registered in [`registry`], with the red fixture under `tests/fixtures/` that proves it fires and the fix
+// its failure names. [`report`] prints what `make pack-audit` shows.
 //
-// The package's layers are kept (feature 173): every reference points backwards - checks, then the program and the map, then the
-// registry over all of them, then the report - so a module is read alone.
+// The modules are layered: the checks may use one another, the registry uses all of them, and the report uses the registry. So a check can
+// be read without the registry or the report.
 //
-// THE PYTHON IS DELETED (feature 449 T212): the package went once nothing imported it, and its lockstep with it (`specs/449-rust-codebase/
-// engine-plan.md`: lockstep tests retire with their Python); each module's own tests pin its behavior, and the pool sweep
-// (`crate::pool_sweep`) holds every pool sheet to its tier's checks and every check to firing on its red fixtures. Its claims were
-// carried onto these modules by `docs/settings/claims-ports.json` (`ask:449-phase4-slices` Q10). Where to look: a check is a function of
-// [`checks`] (the wall's, [`checks::walls`]), [`shared`], [`program_rules`], [`roads`], [`palette`], [`marks_drawn`], [`sun`] or
-// [`mapmatch`]; a new check is registered, with its red fixture under `tests/fixtures/` and the fix its failure names, in [`registry`];
-// the printed report and `make pack-audit` are [`report`].
+// The pool sweep (`crate::pool_sweep`) puts every pool sheet through its tier's checks, and holds every check to firing on its red
+// fixtures.
 //
 // Research:
 //     the building-map audit - NONE: the package's modules gathered, deciding nothing about a building
@@ -38,10 +33,8 @@ pub mod roads;
 pub mod shared;
 pub mod sun;
 
-// A sheet's source text, with its tagged marks and its element kinds read the first time a check asks: the Python's checks each call
-// `marks(svg)`, which its memo answered from the first reading, and a reading is a pure function of the text - so one reading serves
-// every check, and a refusal is the same refusal wherever it is first asked (the memo kept no exception, so the Python raised it
-// again on each ask).
+// A sheet's source text, with its tagged marks and its element kinds read the first time a check asks for them. Many checks ask, and a
+// reading depends on the text alone, so one reading serves them all, and so does one refusal.
 pub struct Sheet<'a> {
     pub text: &'a str,
     marks: OnceCell<Result<Vec<Mark>, Error>>,
@@ -58,7 +51,7 @@ impl<'a> Sheet<'a> {
         }
     }
 
-    // `tagged.marks(text)`.
+    // The sheet's tagged marks.
     //
     // # Errors
     // The reader's refusal.
@@ -69,7 +62,7 @@ impl<'a> Sheet<'a> {
             .map_err(Clone::clone)
     }
 
-    // `sheet.element_kinds(text)`.
+    // The kind of each element that has or inherits one, keyed by the code-point offset (not the byte offset) of its opening tag.
     //
     // # Errors
     // The reader's refusal.

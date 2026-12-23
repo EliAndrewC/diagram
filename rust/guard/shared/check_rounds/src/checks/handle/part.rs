@@ -1,24 +1,19 @@
-// The check state as one hook call reads it (451 T490): every top-level key but the rows no hot call asks for. A Bash call under a
-// plan hold, its end, and an Agent call no check names parsed the whole 3.0 MB `checks-open.json` - `dispatches` 2.29 MB of it,
-// `versions` 0.51 MB - and read none of those rows, measured 2026-11-27. The rows are scanned and checked as JSON but not made
-// values; [`Part::whole`] parses them from the same text the moment a call reads them or saves, so every save writes the whole
-// state and every reader's answer is the whole parse's. A text the partial read cannot take (not JSON, not an object at the top, a
-// row that is not an object) is parsed whole at once, as `load` reads it.
+// The check state as an Agent call's launch or return asks it first (451 T490, 502 T44): whether a dispatch of it is named, from the
+// rows of `dispatches` alone, read with no lock. A plain Agent call no check names parsed the whole state to find that none was. The
+// other keys, and a row's other fields, are scanned and checked as JSON but not made values. A text this read cannot take (not JSON,
+// not an object at the top, a row that is not an object) is parsed whole, as `load` reads it.
 
 use std::collections::HashMap;
 use std::fmt;
 use std::path::Path;
 
 use serde::de::{DeserializeSeed, Deserializer, MapAccess, SeqAccess, Visitor};
-use serde_json::{Map, Value};
+use serde_json::Value;
 
 use crate::checks::{parsed, text};
 use l7r_base::pyjson::falsy;
 
-// The top-level keys left unparsed until a call reads them: no `edit`, `after`, plain launch or return reads them.
-const ROWS: [&str; 3] = ["dispatches", "versions", "seen"];
-
-// What `concerns` reads of one dispatch or hold: its agent, its state, whether its `wave` and `reply` are set (not `falsy`), and
+// What `concerns` reads of one dispatch: its agent, its state, whether its `wave` and `reply` are set (not `falsy`), and
 // its dispatch time `t` (a number, else 0), which bounds a wave row's wait (451 T505).
 #[derive(Debug, Default, PartialEq)]
 pub(super) struct Row {
@@ -47,86 +42,19 @@ fn time_of(v: Option<&Value>) -> f64 {
     v.and_then(Value::as_f64).unwrap_or(0.0)
 }
 
-// The state read in part.
-pub(super) struct Part {
-    text: String,
-    value: Value,
-    whole: bool,
-    // `dispatches`' rows as `concerns` reads them, where the read asked for them.
-    pub(super) rows: HashMap<String, Row>,
+// `dispatches`' rows of the state file at `path`.
+pub(super) fn rows_at(path: &Path) -> HashMap<String, Row> {
+    rows_in(&std::fs::read_to_string(path).unwrap_or_default())
 }
 
-#[cfg(test)]
-thread_local! {
-    // Set by a test to read every state whole, the differential's other arm.
-    pub(super) static WHOLE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-}
-
-impl Part {
-    // The state file at `path`, with `dispatches`' rows as `concerns` reads them where `rows` asks.
-    pub(super) fn read(path: &Path, rows: bool) -> Self {
-        Self::parse(std::fs::read_to_string(path).unwrap_or_default(), rows)
-    }
-
-    // `text` read in part, or whole where the partial read cannot take it.
-    pub(super) fn parse(text: String, rows: bool) -> Self {
-        #[cfg(test)]
-        let forced = WHOLE.with(std::cell::Cell::get);
-        #[cfg(not(test))]
-        let forced = false;
-        let mut de = serde_json::Deserializer::from_str(&text);
-        let light = Top { rows }
-            .deserialize(&mut de)
-            .and_then(|got| de.end().map(|()| got))
-            .ok()
-            .filter(|_| !forced);
-        if let Some((value, rows)) = light {
-            return Self {
-                text,
-                value: Value::Object(value),
-                whole: false,
-                rows,
-            };
-        }
-        let value = parsed(&text);
-        let rows = rows_of(&value).filter(|_| rows).unwrap_or_default();
-        Self {
-            text,
-            value,
-            whole: true,
-            rows,
-        }
-    }
-
-    // The state as read: whole, or without [`ROWS`].
-    pub(super) fn value(&self) -> &Value {
-        &self.value
-    }
-
-    // The state to change where the change reads no row.
-    pub(super) fn value_mut(&mut self) -> &mut Value {
-        &mut self.value
-    }
-
-    // The whole state: [`ROWS`] parsed from the text now, where they were left. A call changes only the other keys before this, so
-    // the rows are the text's as they stand.
-    pub(super) fn whole(&mut self) -> &mut Value {
-        if !self.whole {
-            self.whole = true;
-            // a partial read's value is an object, and its text parsed as one (`parse` keeps it partial only then)
-            let mut all = parsed(&self.text);
-            let part = self
-                .value
-                .as_object_mut()
-                .expect("a partial read's value is an object");
-            for key in ROWS {
-                if let Some(v) = all.get_mut(key).map(Value::take) {
-                    part.insert(key.to_owned(), v);
-                }
-            }
-        }
-        &mut self.value
-    }
+// `dispatches`' rows of the state `text`, scanned, or parsed whole where the scan cannot take it.
+pub(super) fn rows_in(text: &str) -> HashMap<String, Row> {
+    let mut de = serde_json::Deserializer::from_str(text);
+    Top.deserialize(&mut de)
+        .and_then(|got| de.end().map(|()| got))
+        .ok()
+        .or_else(|| rows_of(&parsed(text)))
+        .unwrap_or_default()
 }
 
 // `dispatches`' rows of a whole state, as [`Row::of`] reads each; None where it holds no object of them.
@@ -135,35 +63,31 @@ fn rows_of(value: &Value) -> Option<HashMap<String, Row>> {
     Some(rows.iter().map(|(k, d)| (k.clone(), Row::of(d))).collect())
 }
 
-// The top level: every key but [`ROWS`] as a value, and `dispatches`' rows where asked.
-struct Top {
-    rows: bool,
-}
+// The top level: `dispatches`' rows, every other key scanned.
+struct Top;
 
 impl<'de> DeserializeSeed<'de> for Top {
-    type Value = (Map<String, Value>, HashMap<String, Row>);
+    type Value = HashMap<String, Row>;
     fn deserialize<D: Deserializer<'de>>(self, d: D) -> Result<Self::Value, D::Error> {
         d.deserialize_map(self)
     }
 }
 
 impl<'de> Visitor<'de> for Top {
-    type Value = (Map<String, Value>, HashMap<String, Row>);
+    type Value = HashMap<String, Row>;
     fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
         f.write_str("the check state")
     }
     fn visit_map<A: MapAccess<'de>>(self, mut m: A) -> Result<Self::Value, A::Error> {
-        let (mut kept, mut rows) = (Map::new(), HashMap::new());
+        let mut rows = HashMap::new();
         while let Some(k) = m.next_key::<String>()? {
-            if k == "dispatches" && self.rows {
+            if k == "dispatches" {
                 rows = m.next_value_seed(Rows)?;
-            } else if ROWS.contains(&k.as_str()) {
-                m.next_value_seed(Skip)?;
             } else {
-                kept.insert(k, m.next_value()?);
+                m.next_value_seed(Skip)?;
             }
         }
-        Ok((kept, rows))
+        Ok(rows)
     }
 }
 

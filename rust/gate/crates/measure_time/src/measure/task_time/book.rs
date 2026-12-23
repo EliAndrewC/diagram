@@ -1,33 +1,31 @@
-// The task time breakdown's booking (451 T243): every actor's time - each main session, each builder, each review agent, each Bash run -
-// as MINUTES (machine time, which overlaps) and BLOCKING minutes (a main session's wall clock, each second once per task it blocks, descended into what
-// it waited on), by (feature, task), category and make target or program.
+// The booking behind `make task-time`: every actor's time by (feature, task), category, and make target or program, as MINUTES of machine
+// time and as BLOCKING minutes of a main session's clock.
 //
-// THE RULES, each the GM's words in tasks.md T243's amendments:
-// - A MODEL TURN is the gap from an actor's line to its next call, booked by the tool that call is: Read/Grep/Glob reading code,
-//   Edit/Write writing code, Bash running a command, Agent dispatching; a gap ending at a `Stop` writes its reply. A tool's own run
-//   joins its turn's category (a Read's milliseconds are reading). The main session's and the builders' are apart.
-// - A REVIEW AGENT's whole span is its kind's (plan review, claims round, record and pop-up checks, arbiter, the GM's filter, research
-//   and page sessions, map and building reviews), never pooled with the builders' reading and writing.
-// - A BASH RUN is booked by its make target through the guard's table (`columns::line_bucket`), its phases split out (compile, hook
-//   suites, map generation), the review bucket split by kind; a run with no booked target by its program ([`super::program`]).
-// - BLOCKING walks each main session's own time: its turns and calls are its own; a wait - between turns on work, or a wait loop - is
-//   booked, at each instant, to each task's thing in flight that ends last (that task's critical one), descending into a builder's own
-//   time the same way: its turns, its foreground commands, and its waits on its own background runs and agents. A wait with nothing in
-//   flight is booked as that, named.
-// - A BUILDER STOPPED (451 T345) - from a `SubagentStop` of its to its next line - is no turn of its model: it has no minutes, and
-//   a wait on it there is booked to its own work in flight, else `builders: stopped, waiting to be resumed` ([`STOPPED`]).
-// - BLOCKING IS BY TASK AND DEPENDENCY (the GM 2026-11-25: "a minute should count as blocking. When something else is waiting on it to
-//   be done before it can be started ... that research would be blocking even if there was a different unrelated task happening in a
-//   different subagent at the same time"): each piece is booked to the task whose next step waited on it. A CLUE given with the data
-//   names it - a dispatch's or a page brief's `Blocks: <feature> T<n>` / `Blocks: T<n>` / `Blocks: none` line, a command's
-//   `L7R_BLOCKS=<feature>:T<n>` (the event log's `blocks`). With none, the DEFAULTS, each a GUESS held to the GM's "it doesn't have to
-//   be 100% exact": a main session's own turns and waits block the task its lines carry (its `make task-start` mark); a builder's time
-//   (its turns, foreground commands, the review agents it awaits) blocks the builder's own task, else its waiter's; a run or a review
-//   agent blocks its waiter's task, a background run only from when its waiter waits on it (the walk reaches it no sooner); a page
-//   session or a research pass blocks nothing. EACH task with blocking work in flight gets its own piece of each second (round 5's L4b):
-//   a wait books every task its work in flight blocks, and an actor's own time (a turn or run, and the session's waits on the GM and
-//   idle hours too) books, beside its own task, every other task its background work in flight blocks - so the tasks' blocking sums to a session's clock or past it. Work that blocks no task is the
-//   wait's piece only where nothing in flight blocks one, and is booked apart (`Ledger::free`), never blocking.
+// What each kind of time is booked to:
+// - A MODEL TURN is the gap from an actor's line to its next call, and is named by the tool that call is: Read, Grep and Glob are reading
+//   code, Edit and Write are writing code, and a gap that ends at a `Stop` is writing the reply. A tool's own run joins its turn's
+//   category. The main session's turns and the builders' are kept apart.
+// - A REVIEW AGENT's whole span is booked to its kind ([`review_cat`]), never to reading and writing code.
+// - A BASH RUN is booked by its make target, through the guard's table of targets, with its phases split out. A target that the table
+//   does not book has a category of its own ([`run_cat`]), and a run with no make target is booked by its program ([`super::program`]).
+// - A BUILDER THAT IS STOPPED, from a `SubagentStop` to its next line, has no minutes. A wait on it is booked to its own work in flight,
+//   else to [`STOPPED`].
+//
+// Blocking walks each main session's own time. Its turns and calls are booked as its own. A wait is booked, instant by instant, to the
+// work in flight that ends last, since work that ends sooner did not lengthen the wait. Where that is a builder, the walk goes down into
+// the builder's own time in the same way. A wait with nothing in flight is booked as that.
+//
+// Which task a piece of time blocks is the task whose next step waited on it. A clue given with the work names it: a `Blocks: <feature>
+// T<n>`, `Blocks: T<n>` or `Blocks: none` line in a dispatch or a page's brief, or `L7R_BLOCKS=<feature>:T<n>` on a command. Without a
+// clue there are defaults, each a GUESS, since the figure need not be exact:
+// - A main session's own turns and waits block the task its lines carry.
+// - A builder's time blocks the builder's own task, else its waiter's.
+// - A run or a review agent blocks its waiter's task, a background run only once its waiter waits on it.
+// - A page session or a research pass blocks nothing.
+//
+// EACH task with blocking work in flight gets its own piece of each second, also beside an actor's own turn or run, so the tasks'
+// blocking adds up to a session's clock or past it. Work that blocks no task is booked to a wait only where nothing in flight blocks one,
+// and then apart ([`Ledger::free`]).
 
 use std::collections::{HashMap, HashSet};
 
@@ -36,48 +34,45 @@ use super::super::events::{get, is, or_s, Event, Raised, IDLE_CAP_S};
 use super::super::where_time::columns::{Agent, Ran, Runs, SLOT_WAIT};
 use super::program;
 
-// (feature, task): task ids collide across features.
+// (feature, task), since two features can both have a task of the same number.
 pub type Key = (String, String);
 
-// One (key, category, target) cell.
+// The time booked to one (key, category, target).
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
 pub struct Cell {
     // Machine seconds.
     pub min: f64,
     // Blocking seconds.
     pub block: f64,
-    // The blocking seconds booked from a foreground run in its actor.
+    // The part of the blocking that was a foreground run in its actor, which could have run in the background.
     pub fg: f64,
 }
 
 // What the booking found.
 #[derive(Debug, Default)]
 pub struct Ledger {
-    // (key, category, target or "") -> its cell.
+    // By (key, category, target), the target empty where there is none.
     pub cells: HashMap<(Key, String, String), Cell>,
-    // (key, target) -> runs.
+    // The number of runs by (key, target).
     pub runs: HashMap<(Key, String), usize>,
-    // target -> the category its runs book to, their phases apart.
+    // The category that a target's runs are booked to, their phases left out.
     pub books_to: HashMap<String, String>,
-    // Seconds a wait was held by work that blocked no task (a page session or research pass whose brief names none, a `Blocks: none`
-    // clue), by the category the work is: waited on, never blocking.
+    // Seconds a wait was held by work that blocked no task, by that work's category.
     pub free: HashMap<String, f64>,
-    // Seconds of the window with 0, 1, 2 and 3 or more actors working at once (a main session's own turns and runs, each agent's
-    // span, each page-session phase): the overlap the minutes hide.
+    // The seconds of the window in which 0, 1, 2 and 3 or more actors worked at once. The minutes overlap, and this says how much.
     pub at_once: [f64; 4],
-    // (feature, task) -> its builders' seconds in the window and how many they were: each builder's spans from its start and stop
-    // lines - a resumed one's every span (451 T324), the time it was stopped between them left out, its lines that run on after a stop with no start line a span too (451 T382) - never from its report (451
-    // T298: three reports said 30, 75 and 45 min for 9.5, 17.8 and 17.0).
+    // Each task's builders: their seconds in the window and how many they were. The seconds are those of the spans between a builder's
+    // start and stop lines, without the time it was stopped, and never what the builder's own report says, which has been far off. A
+    // builder that runs as a session of its own has no such lines; its seconds are its session's, without waits on the GM and idle hours.
     pub builders: HashMap<Key, (f64, usize)>,
-    // key -> the counted lines its runs held, counted where its runs are, and its pre-warm builds by their own task (451 T512, T522:
-    // compiles, unit-test runs and coverage runs beside their minutes, each listed).
+    // The builds, tests and other counted steps that each key's runs held, and the pre-warm builds of its trees.
     pub ran: HashMap<Key, Vec<Ran>>,
-    // (key, category, target) -> its OWN-PATH seconds (451 T512, the GM 2026-11-27): each builder's own clock, each second booked
-    // once to what its next step waited on by the descent the main session's blocking takes, its background work minutes only.
+    // Seconds of the builders' OWN PATH by (key, category, target): each second of a builder's clock is booked once, to what its next
+    // step waited on. Its background work is not on the path, and a builder that runs as a session of its own has none here.
     pub own: HashMap<(Key, String, String), f64>,
-    // The same, each builder's STOPPED stretches (outside its spans), booked by the same descent beside its own path, never in it.
+    // The same for the stretches in which a builder was stopped, which are not on its path.
     pub stopped: HashMap<(Key, String, String), f64>,
-    // run id -> each wait-loop run that blocked a task or sat in a wait past its builder's report (471 T03, [`loops`]).
+    // By run id, each wait loop that blocked a task, or was still in flight in a wait after its builder had reported ([`loops`]).
     pub loops: HashMap<String, Loop>,
 }
 
@@ -93,40 +88,40 @@ impl Ledger {
     }
 }
 
-// A page session's phase: a detached runner's, held by no Bash run.
+// A phase of a page session. A detached runner starts it, so no Bash run holds it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Page {
-    // Its span.
+    // Its start.
     pub t0: f64,
     // Its end.
     pub t1: f64,
     // Its feature and task.
     pub key: Key,
-    // The session the runner started (the phase's `name`): its own lines are the page session's, never a main session's.
+    // The session that the runner started. That session's own lines are the page session's, never a main session's.
     pub sid: String,
-    // Its brief's `Blocks:` clue, "" where it gave none (it then blocks nothing).
+    // The `Blocks:` clue of its brief, empty where it gave none.
     pub blocks: String,
 }
 
 // What the booking reads.
 pub struct World<'a> {
-    // Every log's lines in the window, each tagged with its log's `feature`, in time order.
+    // The lines of every log, each tagged with its log's `feature`, in time order.
     pub stream: &'a [Event],
     // Every Bash run ([`super::super::where_time::columns::runs`]).
     pub runs: &'a Runs,
-    // tool-use id -> its command.
+    // The command of each call, by the call's id.
     pub commands: &'a HashMap<String, String>,
     // Every agent with its spans.
     pub agents: &'a [Agent],
     // The page sessions' phases.
     pub pages: &'a [Page],
-    // The window, `[lo, hi]` in UTC seconds.
+    // The window, in seconds since the epoch.
     pub window: (f64, f64),
-    // The batches: each `make land`'s tasks and attempts ([`tier`]).
+    // The batches that `make land` landed or tried to ([`tier`]).
     pub batches: &'a [Batch],
-    // A `make carry` run's tool-use id -> the task it carried, as a clue reads (`451 T309`).
+    // The task that each `make carry` run carried, by the call's id, written as in a clue (`451 T309`).
     pub carried: &'a HashMap<String, String>,
-    // The lane's batch runs: a gate in flight, as a landing's own `gate` step is (471 T02, [`gates`]).
+    // The lane's batch runs, whose gates count as in flight like a landing's own ([`gates`]).
     pub lanes: &'a [lane::LaneRun],
 }
 
@@ -144,7 +139,7 @@ enum What {
     Wait(Vec<Cand>, String),
 }
 
-// How a run's piece is booked: as minutes under its own task, or as blocking the task given (none: waited on, blocking nothing).
+// How a piece of a run is booked: as minutes of the run's own task, or as blocking a task, or none.
 #[derive(Debug, Clone, Copy)]
 enum As<'k> {
     Minutes,
@@ -156,17 +151,17 @@ struct Seg {
     t0: f64,
     t1: f64,
     key: Key,
-    // The actor whose time it is (its owned background work is in flight beside it).
+    // The actor whose time it is. Its background work is in flight beside it.
     who: String,
     what: What,
 }
 
-// Whether an event's task is the mark's alone (the writer's `fallback`), not one its own line named.
+// Whether nothing on the event's line named its feature, so that the writer fell back to the session's active one. Its task is then taken
+// to be only the session's mark's too.
 fn fallback(e: &Event) -> bool {
     get(e, "fallback").as_bool() == Some(true)
 }
 
-// An event's (feature, task).
 fn key_of(e: &Event) -> Key {
     let task = or_s(e, "task");
     (
@@ -179,7 +174,7 @@ fn key_of(e: &Event) -> Key {
     )
 }
 
-// The booking's indexes over the world.
+// What the booking looks up while it walks the time.
 struct Ix<'a> {
     w: &'a World<'a>,
     run_of: HashMap<&'a str, usize>,
@@ -187,27 +182,27 @@ struct Ix<'a> {
     run_cats: Vec<(String, String)>,
     agent_of: HashMap<&'a str, usize>,
     agent_key: Vec<Key>,
-    // Each agent's own key, as its lines name it: a builder's minutes are its task's wherever its later time is booked.
+    // Each agent's own key, as its lines name it. A task's builder seconds and own path are counted under it, even where the agent's
+    // later time is booked to a batch.
     agent_own: Vec<Key>,
-    // Each run's and each agent's `Blocks:` clue, "" where none was given.
+    // Each run's and each agent's `Blocks:` clue, empty where none was given.
     run_clue: Vec<String>,
     agent_clue: Vec<String>,
-    // The features the lines name, a clue's `451` read as the one it opens.
+    // Every feature that a line names, so that a clue's `451` can be read as the feature of that number.
     features: Vec<String>,
-    // actor -> its own background runs and the agents it dispatched.
+    // For each actor, its background runs and the agents it dispatched.
     owned: HashMap<String, Vec<Cand>>,
     segs: HashMap<String, Vec<Seg>>,
-    // Each run's batch, where it is a batch's own landing.
+    // The batch that each run landed, where the run is a landing.
     tier_run: Vec<Option<usize>>,
-    // What each run blocks when waited on with no clue ([`tier::Blocks`]).
+    // What each run blocks when it is waited on without a clue.
     run_blocks: Vec<Blocks>,
-    // The batches' listings by (feature number, task) ([`tier::listings`]).
+    // The landings that name a task, by (feature number, task).
     listings: tier::Listings<'a>,
-    // Each headless run-list builder, a session of its own (`s:<sid>`), by the task its brief named ([`super::headless`], 477 T746).
+    // The builders that run as sessions of their own ([`super::headless`]), by their actor's name, with the task their brief named.
     headless: HashMap<String, Key>,
 }
 
-// Each headless run-list builder of `stream` - a session whose lines carry [`super::headless::MARK`] - by its task (477 T746).
 fn headless_of(stream: &[Event]) -> HashMap<String, Key> {
     stream
         .iter()
@@ -218,7 +213,7 @@ fn headless_of(stream: &[Event]) -> HashMap<String, Key> {
         .collect()
 }
 
-// An actor's name: a main session's `s:<sid>`, an agent's id.
+// An actor's name: `s:<session id>` for a main session, the agent's id for an agent.
 pub(super) fn actor(e: &Event) -> String {
     let by = or_s(e, "by");
     if by.is_empty() {
@@ -252,7 +247,7 @@ impl<'a> Ix<'a> {
                 features.push(f);
             }
             let aid = or_s(e, "aid");
-            // a call's clue under its id, an Agent call's under its agent's too (its end's line names the agent)
+            // A clue is filed under its call's id, and under the agent's too for a dispatch, since the line that ends it names the agent.
             for id in [or_s(e, "id"), aid.clone()] {
                 if !blocks.is_empty() && !id.is_empty() {
                     clue.insert(id, blocks.clone());
@@ -348,7 +343,7 @@ impl<'a> Ix<'a> {
         }
     }
 
-    // Whether `[x, y]` is inside `c`'s span, or one of them: a resumed agent has a span a start (451 T324).
+    // Whether `[x, y]` lies inside a span of `c`. An agent that was resumed has one span for each start.
     #[expect(
         clippy::many_single_char_names,
         reason = "an interval's ends `x`/`y` beside its run, agent or segment, as the module's doc names them"
@@ -364,18 +359,17 @@ impl<'a> Ix<'a> {
         }
     }
 
-    // Whether `c` is in flight over all of `[x, y]`: inside a span of its own - and a BUILDER from its first start to its last stop,
-    // since between two of its spans it has stopped, not ended (451 T345): its waiter still waits on it, and the piece is booked by
-    // the builder's own segment there, its stop's wait. A review agent between two rounds waits on whoever resumes it, and is not.
+    // Whether `c` is in flight over all of `[x, y]`. A BUILDER is in flight from its first start to its last stop, since between two
+    // spans it has stopped but not ended, and its waiter still waits on it. A review agent between two rounds waits on whoever resumes
+    // it, and is not in flight.
     fn active(&self, c: Cand, x: f64, y: f64) -> bool {
         let (first, last) = self.span(c);
         let builder = matches!(c, Cand::Agent(i) if review_cat(&self.w.agents[i].kind).is_none());
         self.inside(c, x, y) || (builder && first <= x && y <= last)
     }
 
-    // Whether `c` is a builder stopped over `[x, y]` with nothing of its own in flight: outside its every span, and no run or agent
-    // it started inside one of theirs. A wait is booked to it only where nothing else in flight blocks the task (451 T345): the
-    // session waiting on a claims round beside a builder it will resume later waits on the round.
+    // Whether `c` is a builder that is stopped over `[x, y]` with nothing of its own in flight. A wait is booked to such a builder only
+    // where nothing else in flight blocks the task.
     fn stopped(&self, c: Cand, x: f64, y: f64) -> bool {
         let own = |aid: &String| {
             self.owned
@@ -385,7 +379,7 @@ impl<'a> Ix<'a> {
         matches!(c, Cand::Agent(i) if !self.inside(c, x, y) && !own(&self.w.agents[i].aid))
     }
 
-    // Each end of each span of `c`.
+    // The start and the end of each span of `c`.
     fn ends(&self, c: Cand) -> Vec<f64> {
         match c {
             Cand::Agent(i) => self.w.agents[i]
@@ -393,7 +387,7 @@ impl<'a> Ix<'a> {
                 .iter()
                 .flat_map(|s| [s.0, s.1])
                 .collect(),
-            // a builder's wait loop changes at its builder's last stop too, where it stops blocking (471 T03)
+            // A builder's wait loop stops blocking at its builder's last stop, before it ends itself.
             Cand::Run(i) => {
                 let mut out = <[f64; 2]>::from(self.span(c)).to_vec();
                 out.extend(self.loop_reported(i));
@@ -403,9 +397,8 @@ impl<'a> Ix<'a> {
         }
     }
 
-    // The times at which `c`'s being in flight, or what a wait on it is booked to, can change: each end of its every span (a wait
-    // cut only at an agent's first start and last stop read a resumed one as not in flight wherever a piece crossed its stop, 451
-    // T324), and each end of what an agent started (a stopped builder's piece is its own work in flight).
+    // The times at which a wait on `c` can change what it is booked to: the ends of each of its spans, and of what it started, since a
+    // wait on a stopped builder is booked to the builder's own work.
     fn edges(&self, c: Cand) -> Vec<f64> {
         let mut out = self.ends(c);
         if let Cand::Agent(i) = c {
@@ -415,7 +408,7 @@ impl<'a> Ix<'a> {
         out
     }
 
-    // The candidates a `Stop` names in flight; with no list, every one the actor owns.
+    // What a `Stop` names as in flight. A line with no such list stands for everything the actor owns.
     fn named(&self, who: &str, stop: &Event) -> Vec<Cand> {
         let Some(list) = get(stop, "inflight").as_array() else {
             return self.owned.get(who).cloned().unwrap_or_default();
@@ -437,7 +430,7 @@ impl<'a> Ix<'a> {
         out
     }
 
-    // A main session's time from its `Stop` to the next line `next`, `gap` seconds: the GM's when he speaks, else a wait.
+    // What a main session's time from its `Stop` to its next line is: the GM's where he is the one who speaks next, else a wait.
     fn after_stop(&self, who: &str, stop: &Event, next: &Event, gap: f64) -> What {
         if is(next, "ev", "UserPromptSubmit") && get(next, "gm").as_bool() != Some(false) {
             let cat = if gap > IDLE_CAP_S {
@@ -463,7 +456,7 @@ impl<'a> Ix<'a> {
         What::Wait(self.named(who, stop), fallback)
     }
 
-    // A run's piece `[x, y]` booked: its phases, the rest its category - as minutes under its own task, or as blocking `blocked`.
+    // Books the piece `[x, y]` of a run: each phase to its own category and the rest to the run's.
     #[expect(
         clippy::many_single_char_names,
         reason = "an interval's ends `x`/`y` beside its run, agent or segment, as the module's doc names them"
@@ -484,7 +477,8 @@ impl<'a> Ix<'a> {
                 },
             ),
         };
-        // a slot wait while a gate is in flight is that batch's (471 T02, `gates`)
+        // A wait for a build slot while a gate was in flight is booked to the gate's batch. No log says who held the slot, so that the
+        // gate did is a GUESS.
         let gated = self.slot_gated(i, (x, y));
         let moved: f64 = gated.iter().map(|g| g.1).sum();
         for (col, s) in r.split.booked(x, y) {
@@ -497,7 +491,7 @@ impl<'a> Ix<'a> {
         put(cat, y - x - split);
         for (k, s) in &gated {
             match how {
-                // blocking the batch where the run blocked a task, else waited on as before
+                // It blocks the batch where the run blocked a task, and nothing where it did not.
                 As::Blocking(b) => block(l, b.map(|_| k), (SLOT_WAIT, target), *s, fg),
                 As::Minutes => l.add(
                     k,
@@ -512,8 +506,8 @@ impl<'a> Ix<'a> {
         }
     }
 
-    // The blocking of `[x, y]`, a wait on `cands` by a waiter blocking `blocked`: each instant, for each task, to its work in flight that blocks it
-    // and ends last (the critical one); with none blocking a task, the one ending last, as waited-on time; with none, `fallback`.
+    // Books `[x, y]`, a wait on `cands` by a waiter that itself blocks `blocked`, as this file's opening comment says. `fallback` names
+    // the wait where nothing is in flight.
     fn descend(
         &self,
         l: &mut Ledger,
@@ -524,7 +518,7 @@ impl<'a> Ix<'a> {
         depth: usize,
     ) {
         let mut cuts = vec![x, y];
-        // a gap with nothing in flight is split where a page session starts or ends, so its piece under one is named so
+        // A gap with nothing in flight is also cut where a page session starts or ends, so that the part beside one can be named so.
         let nothing = fallback.starts_with(NOTHING);
         for c in cands {
             cuts.extend(self.edges(*c).into_iter().filter(|t| x < *t && *t < y));
@@ -538,14 +532,10 @@ impl<'a> Ix<'a> {
         cuts.dedup();
         for w in cuts.windows(2) {
             let (px, py) = (w[0], w[1]);
-            // blocking is by dependency (the GM 2026-11-25: "a minute should count as blocking. When something else is waiting on it to
-            // be done before it can be started ... even if there was a different unrelated task happening in a different subagent at
-            // the same time"): EACH task with blocking work in flight gets its own piece, the one of its work that ends last (the
-            // others ending sooner would not have shortened its wait) - so the tasks' blocking may sum past the clock (round 5's L4b)
             if self.each_task(l, cands, (px, py), blocked, None, depth) {
                 continue;
             }
-            // nothing in flight blocks a task: the one ending last, waited on and blocking none
+            // Nothing in flight blocks a task, so the piece goes to the work that ends last, as time waited on.
             let rank = |c: Cand| (!self.stopped(c, px, py), self.span(c).1);
             let best = cands
                 .iter()
@@ -563,7 +553,8 @@ impl<'a> Ix<'a> {
                 NOTHING_ENDED
             };
             match best {
-                // a wait on a page session nothing tracked blocks what the page session blocks: its brief's task, else nothing
+                // The page session was running but the wait did not name it. The piece blocks what the page session blocks: the task of
+                // its brief, else nothing.
                 None if class == NOTHING_PAGES => {
                     let to = self.target(Cand::Pages, (px, py), blocked);
                     block(l, to.as_ref(), (class, ""), py - px, false);
@@ -574,8 +565,8 @@ impl<'a> Ix<'a> {
         }
     }
 
-    // Books, over `[x, y]` (no candidate starting or ending inside it), each task that work in `cands` blocks - but the task `skip` -
-    // its own piece: that task's work in flight that ends last. Whether any was booked.
+    // Books `[x, y]` once for each task that work in `cands` blocks, except `skip`, and says whether there was any. The piece goes to
+    // that task's work that ends last. No candidate may start or end inside `[x, y]`.
     #[expect(
         clippy::many_single_char_names,
         reason = "an interval's ends `x`/`y` beside its run, agent or segment, as the module's doc names them"
@@ -591,7 +582,7 @@ impl<'a> Ix<'a> {
     ) -> bool {
         let mut by_task: Vec<(Key, Cand)> = Vec::new();
         for c in cands.iter().copied().filter(|c| self.active(*c, x, y)) {
-            // a builder's wait loop past its builder's report blocks nothing (471 T03, `loops`)
+            // A wait loop that outlived its builder's report blocks nothing.
             if let (Cand::Run(i), true) = (c, self.leftover(c, x)) {
                 self.note_leftover(l, i, y - x);
                 continue;
@@ -602,10 +593,9 @@ impl<'a> Ix<'a> {
             if skip == Some(&k) {
                 continue;
             }
-            // a batch's own landing run is what its wait is on, whatever else in flight ends later: another task's leftover
-            // background loop named in the session's `inflight` took the T309 T289 batch's 12.1 min of gate waits as wait loops
-            // (2026-11-26, the window from 17:00Z)
-            // and a stopped builder with nothing of its own in flight is what a wait is on only where nothing else is (451 T345)
+            // Two things rank before the end. A batch's own landing comes first, because the wait is on it even if some leftover
+            // background loop ends later. A stopped builder with nothing in flight comes last, because it is waited on only where nothing
+            // else is.
             let rank = |c: Cand| (self.is_landing(c), !self.stopped(c, x, y), self.span(c).1);
             match by_task.iter_mut().find(|(t, _)| *t == k) {
                 Some(e) if rank(c) > rank(e.1) => e.1 = c,
@@ -613,7 +603,7 @@ impl<'a> Ix<'a> {
                 None => by_task.push((k, c)),
             }
         }
-        // a gate in flight beside a task's own blocking work blocks nothing: "no new task waits on the gate" (`tier`'s doc)
+        // A gate that runs beside a task's own blocking work holds nothing up.
         if by_task.iter().any(|(k, _)| !is_tier(k)) {
             by_task.retain(|(k, _)| !is_tier(k));
         }
@@ -623,7 +613,7 @@ impl<'a> Ix<'a> {
         !by_task.is_empty()
     }
 
-    // A candidate's piece `[x, y]` booked as blocking `to`.
+    // Books a candidate's piece `[x, y]` as blocking `to`.
     #[expect(
         clippy::many_single_char_names,
         reason = "an interval's ends `x`/`y` beside its run, agent or segment, as the module's doc names them"
@@ -652,8 +642,8 @@ impl<'a> Ix<'a> {
         }
     }
 
-    // While an actor's own turn or run blocks `blocked`, its background work in flight that blocks ANOTHER task blocks that task
-    // beside it (round 5's L4b: a research pass `Blocks: T4` keeps blocking T4 while the session works its own T5 turn).
+    // Books what the actor's background work blocks beside its own turn or run. That turn or run blocks `blocked` already, so only OTHER
+    // tasks are booked here.
     #[expect(
         clippy::many_single_char_names,
         reason = "an interval's ends `x`/`y` beside its run, agent or segment, as the module's doc names them"
@@ -674,7 +664,7 @@ impl<'a> Ix<'a> {
             .copied()
             .filter(|c| {
                 let (a, b) = self.span(*c);
-                // never a landing: a gate running beside the session's own turn holds nothing up (`tier`'s doc)
+                // A landing is left out: a gate that runs beside the session's own turn holds nothing up.
                 a < y && x < b && !self.is_landing(*c)
             })
             .collect();
@@ -692,7 +682,7 @@ impl<'a> Ix<'a> {
         }
     }
 
-    // An agent's time `[x, y]` booked as blocking `blocked`: a review agent's to its kind, a builder's by its own segments.
+    // Books an agent's time `[x, y]` as blocking `blocked`: a review agent's to its kind, a builder's by the builder's own segments.
     #[expect(
         clippy::many_single_char_names,
         reason = "an interval's ends `x`/`y` beside its run, agent or segment, as the module's doc names them"
@@ -724,7 +714,7 @@ impl<'a> Ix<'a> {
         }
     }
 
-    // A segment's piece booked as blocking `blocked`.
+    // Books a piece of a segment as blocking `blocked`.
     fn book_seg(
         &self,
         l: &mut Ledger,
@@ -739,7 +729,8 @@ impl<'a> Ix<'a> {
                 self.beside(l, &s.who, piece, blocked, depth);
             }
             What::Run(i) => {
-                // a landing run in the foreground holds its batch up, a session's own check what it is booked to
+                // Some runs block a key of their own: a landing its batch, a carry the task it carried or the batch whose gate held it,
+                // and a session's check before a push the batch or the session itself. Any other run blocks what its actor does.
                 let blocked = match &self.run_blocks[*i] {
                     Blocks::Task(k) => Some(k),
                     _ => blocked,
@@ -747,15 +738,15 @@ impl<'a> Ix<'a> {
                 self.book_run(l, *i, piece, As::Blocking(blocked), true);
                 self.beside(l, &s.who, piece, blocked, depth);
             }
-            // a cycle cannot form (an agent waits only on what it started), but the depth bounds the walk all the same
+            // No cycle should form, since an agent waits only on what it started. The depth bounds the walk all the same.
             What::Wait(c, fb) if depth < 8 => self.descend(l, c, piece, blocked, fb, depth),
             What::Wait(_, fb) => block(l, blocked, (fb, ""), piece.1 - piece.0, false),
         }
     }
 }
 
-// A segment's key: the session stopped waiting on the GM is the GM's row, never a batch's - inside a batch's span it is the session's
-// own, under no task (451 T403: 27.6 of the second tier's 146.9 blocking minutes over 2026-11-26T17:00Z to 2026-11-27T01:00Z).
+// The key a segment is booked under. A session that waits on the GM inside a batch's span is waiting on him and not on the batch, so the
+// time is the session's own, under no task.
 fn gm_own(key: Key, what: &What) -> Key {
     let gm = matches!(what, What::Own(c) if super::is_gm(c));
     if gm && is_tier(&key) {
@@ -765,7 +756,7 @@ fn gm_own(key: Key, what: &What) -> Key {
     }
 }
 
-// `secs` of `cat` (its make target `target`) booked as blocking `blocked`, or, blocking no task, as waited-on time.
+// Books `secs` as blocking `blocked`, or as time waited on where that is none.
 fn block(l: &mut Ledger, blocked: Option<&Key>, (cat, target): (&str, &str), secs: f64, fg: bool) {
     match blocked {
         Some(k) => l.add(
@@ -782,11 +773,11 @@ fn block(l: &mut Ledger, blocked: Option<&Key>, (cat, target): (&str, &str), sec
     }
 }
 
-// The ledger of the world (the module's doc).
+// Books all the time of the world.
 //
 // # Errors
 //
-// A line's time the reader cannot read.
+// A line has no time that can be read.
 pub fn book(w: &World) -> Result<Ledger, Raised> {
     let (mut ix, caps) = (Ix::new(w), capped::windows(w.stream)?);
     let mut lines: HashMap<String, Vec<&Event>> = HashMap::new();
@@ -810,11 +801,10 @@ pub fn book(w: &World) -> Result<Ledger, Raised> {
     }
     let mut l = Ledger::default();
     let (lo, hi) = w.window;
-    // a page session is a detached `claude` session that logs as one: its phases are its minutes, and nobody's clock is its own (on
-    // 2026-11-25 its sessions' turns booked 393 min of "main session" blocking before this, measured by `make task-time SINCE=24h`)
+    // A page session is a detached `claude` session and logs like a main one. Its phases are its minutes, and its turns are nobody's
+    // clock.
     let paged: HashSet<String> = w.pages.iter().map(|p| format!("s:{}", p.sid)).collect();
-    // MINUTES: every run but a review agent's foreground one (its agent's span holds it), every builder's and main session's own
-    // segment, every review agent's span, every page-session phase
+    // MINUTES. A review agent's foreground run is left out, since the agent's whole span is booked.
     for (i, r) in w.runs.runs.iter().enumerate() {
         let review_fg = (!r.bg
             && ix
@@ -823,7 +813,7 @@ pub fn book(w: &World) -> Result<Ledger, Raised> {
                 .is_some_and(|&a| review_cat(&w.agents[a].kind).is_some()))
             || (r.by.is_empty() && paged.contains(&format!("s:{}", r.sid)));
         let (x, y) = (r.t0.max(lo), r.t1.min(hi));
-        // a run counts where it ran: one read back before the window is a landed task's, never the window's
+        // A run is counted only where it ran inside the window; an earlier one was read for a landed task's whole time.
         if r.t1 >= lo && r.t0 <= hi {
             *l.runs
                 .entry((ix.run_key[i].clone(), ix.run_cats[i].1.clone()))
@@ -868,7 +858,7 @@ pub fn book(w: &World) -> Result<Ledger, Raised> {
     builder_minutes(w, &ix, &mut l);
     l.at_once = at_once(w, &ix, &order, &paged);
     (l.own, l.stopped) = own_path(w, &ix, &order);
-    // BLOCKING: each main session's own time, descended
+    // BLOCKING: each main session's own time.
     for who in order
         .iter()
         .filter(|w| w.starts_with("s:") && !paged.contains(*w))

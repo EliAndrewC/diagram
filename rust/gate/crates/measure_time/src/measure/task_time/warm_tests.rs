@@ -1,6 +1,5 @@
-// 471 T14: a warm builder's calls split among its briefs by the pool log's brief-to-hand-in spans - its first brief its own task,
-// each later warm brief the reported builder's that wakes first after it, a landed task of a bundle preferred - where before
-// every call of a warm builder was booked to its launch's task.
+// A warm builder's calls split among its briefs by the pool log's brief-to-hand-in spans: its first brief its own task, each later warm
+// brief the reported builder's that wakes first after it, a landed task of a bundle preferred.
 
 use std::collections::{HashMap, HashSet};
 
@@ -174,7 +173,7 @@ fn turns_books_each_warm_call_to_its_brief_and_the_window_keeps_them_all() {
     assert_eq!(window.builders["m"], (5, tok(31.0)));
 }
 
-// No warm brief in the logs: nothing split, every builder under its own task as before.
+// No warm brief in the logs: nothing split, every builder under its own task.
 #[test]
 fn a_pool_log_with_no_warm_brief_splits_nothing() {
     let pools = [POOL.replace("warm", "fresh")];
@@ -224,7 +223,7 @@ fn a_builder_with_no_first_brief_is_never_given_a_warm_one() {
     assert_eq!(segs.len(), 1);
 }
 
-// A warm brief whose detail names no task is booked under its feature's number and `-` (lane-74's fix-up r118).
+// A warm brief whose detail names no task is booked under its feature's number and `-`.
 #[test]
 fn a_warm_brief_naming_no_task_is_booked_under_a_dash() {
     let pool = r#"{"utc":"2026-11-29T01:00:00Z","event":"brief","tree":"/c/a","detail":"471 T1","reuse":"fresh"}

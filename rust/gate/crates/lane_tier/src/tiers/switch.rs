@@ -1,24 +1,23 @@
-// THE SWITCH (feature 464 T05, moved from 461 T142; 461 plan D24, FR-012): the two bases set together, one command each way.
+// The two bases set together, one command each way.
 //
-// `make tiers-staged REASON=` (`l7r-gate lane tiers staged --why <reason>`, [`staged`]) sets `hand-in-base` to `staged` and
-// `start-base` to `develop`, in that order (the set refuses `start-base` develop beside `hand-in-base` origin,
-// `l7r_lane::tiers`'s `clash`), and `make tiers-staged` commits the record once: one commit of the switch record. It is
-// REFUSED, nothing written, unless every ground of D24 stands, and every ground that does not is named at once, each with its
-// fix ([`blockers`]): both branches exist and hold `origin/main` as the clone last fetched it (`make tiers-init` makes them; the
-// correctness tier takes main into `staging` and moves `develop` on green), the tier's tree is in the pool, and both runners
-// can start - the lane's tree in the pool with its launcher, and no hold standing (`make lane-hold` refuses the lane's start).
-// Whether the runner's PROGRAM builds is not asked: that is a build of the lane's tree, minutes where it is cold, and the start
-// the switch names says it where it fails.
+// `make tiers-staged REASON=` (`l7r-gate lane tiers staged --why <reason>`, [`staged`]) sets `hand-in-base` to `staged` and then
+// `start-base` to `develop` - in that order, since the set refuses `start-base` develop beside `hand-in-base` origin
+// (`l7r_lane::tiers`'s `clash`) - and `make` commits the record once. It is refused, nothing written, unless every ground stands,
+// and every ground that does not is named at once with its fix ([`blockers`]): both branches exist and hold `origin/main` as the
+// clone last fetched it, the correctness tier's tree is in the pool, and the lane's runner can start - its tree in the pool with
+// its launcher, and no hold standing (`make lane-hold` refuses the lane's start). Whether the runner's program builds is not asked:
+// that is a build of the lane's tree, minutes where it is cold, and `make lane-start`, which the switch names where a runner is
+// down, reports a build that fails.
 //
 // `make tiers-origin REASON=` ([`origin`]) sets `start-base` to `origin`, then `hand-in-base` to `origin`; it refuses nothing of
-// the branches or the runners (D24: "refuses nothing"). What `staging` and `develop` hold still reaches main, but not through the
-// develop-to-main snapshot: at `origin` the lane batches every hand-in still waiting by its done ref, a staged one the correctness
-// tier has not yet run among them, and the correctness tier then takes main into `staging` and moves `develop` until all three
-// hold the same hand-ins (`lane_snapshot/src/run/tests/switch.rs`, the way back end to end).
+// the branches or the runners. What `staging` and `develop` hold still reaches main, but not through the develop-to-main snapshot:
+// at `origin` the lane batches every hand-in still waiting by its done ref, a staged one the correctness tier has not yet run among
+// them, and the correctness tier then takes main into `staging` and moves `develop` until all three hold the same hand-ins
+// (`lane_snapshot/src/run/tests/switch.rs`, the way back end to end).
 //
-// A RECORD ALREADY PART-WAY is met as it stands: a knob that already has its value is left alone and said to be, and only the
-// other is set (the live clone's record read `hand-in-base` staged, set by hand 2026-11-28, while `start-base` was still `origin`).
-// A record with both already set is refused: nothing to write, and nothing for `make` to commit.
+// A record already part-way, as one knob set by hand leaves it, is met as it stands: a knob that already has its value is left
+// alone and said to be, and only the other is set. A record with both already set is refused: nothing to write, and nothing for
+// `make` to commit.
 //
 // Exit 0, every knob that needed it set and logged; 1 where something was written and something else was not (a later set, or a
 // `knob` line of the lane's log) - the record as it then stands is said, and committed; 2 where nothing was written (a first set
@@ -57,7 +56,7 @@ fn short(sha: &str) -> &str {
     sha.get(..10).unwrap_or(sha)
 }
 
-// EVERY GROUND OF D24 THAT DOES NOT STAND under `common`, one line each with its fix; empty where the staged switch may run.
+// Every ground of the staged switch that does not stand under `common`, one line each with its fix; empty where the switch may run.
 #[must_use]
 pub fn blockers(common: &Path) -> Vec<String> {
     let mut out = Vec::new();
@@ -88,7 +87,7 @@ pub fn blockers(common: &Path) -> Vec<String> {
         }
     }
     let trees = builder_pool::read_all(common);
-    // where each tool's tree is made: the layout resolver's word (463 T053), `<clone>-check` and `<clone>-land` today
+    // the layout says where each tool's tree is made
     let layout = Layout::from_common(common);
     if !trees.iter().any(|t| t.check() && t.tree.is_dir()) {
         out.push(format!("the correctness tier's tree is not in the pool - scripts/gates/l7r-gate.sh builder-tree check, in the coordinator's tree, {}, makes it at {} (its build cache cold that first time)", layout.coordinator().display(), layout.role_tree(builder_pool::CHECK).display()));
@@ -109,7 +108,7 @@ pub fn blockers(common: &Path) -> Vec<String> {
     out
 }
 
-// `make tiers-staged REASON=` from `cwd` at `now` (the module's doc).
+// `make tiers-staged REASON=` from `cwd` at `now` (the file's opening comment).
 #[must_use]
 pub fn staged(common: &Path, cwd: &Path, why: &str, now: &str) -> Reply {
     switch(
@@ -121,7 +120,7 @@ pub fn staged(common: &Path, cwd: &Path, why: &str, now: &str) -> Reply {
     )
 }
 
-// `make tiers-origin REASON=` from `cwd` at `now` (the module's doc).
+// `make tiers-origin REASON=` from `cwd` at `now` (the file's opening comment).
 #[must_use]
 pub fn origin(common: &Path, cwd: &Path, why: &str, now: &str) -> Reply {
     switch(

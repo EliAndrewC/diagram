@@ -1,7 +1,6 @@
-// What the report opens with (feature 451 T298): the window's table - in two parts since 451 T510, the tasks' side and the
-// landings', each its own denominator - one line a landed task, and the second
-// tier's section, one line a batch - before the per-task sections. On 2026-11-26 a day's report was 38 per-task tables, 2,294
-// lines, and the day's totals were summed from them by hand.
+// What the report opens with, before the per-task sections, so that the window's totals need no adding up by hand: the window's table -
+// in two parts, the tasks' side and the landings', each its own denominator - one line a landed task, and the second tier's section, one
+// line a batch.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -51,10 +50,9 @@ fn side_table(out: &mut String, heading: &str, (rows, of): (&[(String, Cell)], C
     }
 }
 
-// The window's table in two parts (451 T510, the GM 2026-11-27: "the denominators should just be totally separate except to the
-// degree that things in one category actually are blocking things in the other category"): the tasks' side - what is booked to a
-// task or to the session's own, and the minutes a task waited on a landing (`cross`) - and the landings' side - every batch's time
-// and every carry - each a percentage of its own working time; the GM's rows apart, of the whole, as before.
+// The window's table in two parts, each a percentage of its own working time, since the two overlap only where a landing holds a task up:
+// the tasks' side - what is booked to a task or to the session's own, and the minutes a task waited on a landing (`cross`) - and the
+// landings' side - every batch's time and every carry. The GM's rows stand apart, of the whole.
 pub(super) fn window_table(out: &mut String, l: &Ledger, d: &Sides, cross: &Cross) {
     let tasks = folded(l, &|k, c| !landing_side(k, c) && !is_gm(c));
     side_table(out, "the tasks' side", (&tasks, d.tasks), "the tasks'");
@@ -105,7 +103,7 @@ pub(super) fn window_table(out: &mut String, l: &Ledger, d: &Sides, cross: &Cros
     );
 }
 
-// When a landed task's own table ends: its carry into the clone, else its landing's start (451 T512 reads it for the session's turns).
+// When a landed task's own table ends: its carry into the clone, else its landing's start. The session's turns read it too.
 pub(super) fn end_of(batches: &[Batch], key: &Key, landed: f64) -> f64 {
     let number = key.0.split('-').next().unwrap_or_default();
     batches
@@ -114,7 +112,7 @@ pub(super) fn end_of(batches: &[Batch], key: &Key, landed: f64) -> f64 {
         .fold(landed, f64::min)
 }
 
-// Where a landed task's own table ends: its carry into the clone, else its landing's start.
+// [`end_of`] in words, and which of the two it was.
 fn ends(batches: &[Batch], key: &Key, landed: f64) -> String {
     let number = key.0.split('-').next().unwrap_or_default();
     let from = end_of(batches, key, landed);
@@ -224,7 +222,7 @@ pub(super) fn second_tier(
             m(c.block)
         );
     }
-    // a lane batch whose runs no landing's line names (a snapshot's `make done` attempt alone), booked under its own key (461 T100)
+    // a lane batch whose runs no landing's line names (a snapshot's `make done` attempt alone), booked under its own key
     for (name, c) in super::book::lane::own_rows(l) {
         listed.push(("-".to_owned(), format!("{TIER}{name}")));
         let _ = writeln!(
@@ -234,9 +232,8 @@ pub(super) fn second_tier(
             m(c.block)
         );
     }
-    // every other key of the tier with time in the window, so the lines sum to the total (471 T04): a batch none of whose attempts
-    // is in the window - its tasks carried inside it, landed after it (T104 T159 carried 18:51Z and 18:56Z and landed 19:17Z, 3.5 of
-    // the window's 27.9 min to 18:58:30Z on no line, measured 2026-11-26) - and the correctness tier's checks
+    // every other key of the tier with time in the window, so the lines sum to the total: a batch none of whose attempts is in the window
+    // (its tasks carried inside it, landed after it) and the correctness tier's checks
     let mut rest: Vec<Key> = l
         .cells
         .keys()

@@ -1,41 +1,34 @@
-// A RED AT THE DEVELOP-TO-MAIN TIER UNDER A SNAPSHOT (feature 464 T02; FR-012 "A red", FR-004; 461 plan D22's reds, D21 steps 2 to
-// 5), in place of T01's stops: what the snapshot batch's run ([`super::run`]) does with an attempt that is not green.
+// A red of a snapshot batch: what the batch's run ([`super::run`]) does with an attempt that is not green.
 //
-// - A RED ONLY IN WHAT ONE PASS FIXES (coverage, lint, format) goes to T120's ONE fix-up builder, unchanged (`fixup::owed`): the
-//   candidate's ref is the batch's ref, so the builder's tree starts at the candidate and its hand-in is one commit on
-//   `refs/l7r/batch/<id>`; the next attempt is that ref's tip, nothing carried. A red the fix-up's own gate repeats is placed and
-//   ejected (one fix-up a batch, `Fix::spent`).
-// - ANY OTHER PLACED RED, a first-pass row naming a change (`why` `refusal`) and the change a bisection finds are EJECTED
-//   ([`eject_twice`]) by `eject_revert::eject` on `staging`'s tip - which since 477 T644 reverts nothing of a change `develop` holds,
-//   every landing batch's change, but files ONE `integrate` repair `why` `on-top` to fix it at `staging`'s tip (its `eject` line
-//   keeping the red's `why`, a pin; a change the tripwire holds asked of the round arbiter instead, no repair) - and the change is
-//   HELD OUT of the candidate (468 T175, `out::hold_out`) with those built on it, the rest run again. WHY: a revert on `staging` of
-//   what `develop` holds held every correctness-tier snapshot red in `reverts-develop` (477 T481) until a repair put it back -
-//   lane-537's of 485 T141 and lane-554's of 477 T620 on 2026-12-16. A `revert` line of the candidate's ref is an older batch's,
-//   taken again at a cut (`candidate::reform`).
-// - A RED PLACED ON NO CHANGE (or on several) is BISECTED BY PREFIX over the candidate's first-parent chain less what `origin/main`
-//   holds (`red/bisect.rs`, `crate::bisect`): each prefix brought onto `origin/main` as the candidate is, and landed - a GREEN PREFIX IS
-//   PUSHED AT ONCE, as gated. A prefix INSIDE A SPAN (between an ejected commit and its revert, on `staging` or the candidate) is
-//   gated alone (`make done`) with that revert applied uncommitted, and never pushed; so is a prefix holding no change not yet
-//   landed. The first red prefix's last commit is the failing change: ejected as above; a merge that took main is ONE `integrate`
-//   entry `why` `main`; a commit the tier cannot eject (an earlier ejection, a revert) owes its line and ends the batch. Where the
-//   first change's prefix is red, `origin/main` is gated alone first (477 T30, `bisect::base_red`): red there, the red is the base's, one
-//   `integrate` entry `why` `main` and nothing blamed. A copy a
-//   hold-out picked onto the candidate is read as the change it was picked from (468 T170, `out::origin_of`).
-// - A RED THAT NAMES NO UNIT IS NEVER BISECTED (499 T34, [`whole`]): cargo's workspace load failed, or a preflight refused, and no
-//   unit was read, so no change is named and a halving cannot find a fault no change holds alone - lane-628 (2026-12-20) ran 15
-//   attempts over two hours, its full set red at cargo's load of a directory a hold-out left with no Cargo.toml, its half refused
-//   on a row naming no change, round and round. It files ONE `integrate` entry `why` `develop` (the queue's
-//   `staged::WHY_DEVELOP`: develop's own red, held under `main` and mended on `staging`'s tip, which holds develop) on the whole
-//   candidate, no change ejected; the batch ends, nothing landed, and no snapshot batch forms until that repair is on `develop`
-//   (its [`WHOLE`] line, read by `spent::waits` as a spent fix-up's repair is).
-// - A PUSH THAT FAILS TWICE is ONE `integrate` entry `why` `push` and the batch's end - with no `eject` line: under the staged setting
-//   an `eject` line reads a change reverted, and nothing was.
-// - An ejection is never the batch's end (468 T175, T176): its change and those built on it held out, the rest run again.
+// - A red that lies only in what one pass can fix (coverage, lint, format) goes to one fix-up builder (`fixup::owed`). The
+//   candidate's ref is the batch's ref, so the builder's tree starts at the candidate, and its hand-in is one commit on
+//   `refs/l7r/batch/<id>`. The next attempt is that ref's tip, nothing carried. A batch gets one fix-up: a red that the fix-up's
+//   own gate repeats is placed and ejected (`Fix::spent`).
+// - Any other placed red, a first-pass row naming a change (`why` `refusal`) and the change a bisection finds are ejected
+//   ([`eject_twice`]). The change is held out of the candidate with those built on it (`out::hold_out`), and the rest run again, so
+//   an ejection never ends the batch. Nothing is reverted (`eject_revert::eject`): `develop` holds every change of a landing batch,
+//   and a revert on `staging` of what `develop` holds would turn the correctness tier's every snapshot red until a repair put it
+//   back. Instead one `integrate` repair, `why` `on-top`, fixes the change at `staging`'s tip. Its `eject` line keeps the `why`, by
+//   which the tripwire counts a `red` and not a `refusal`. A change that the tripwire holds is put to the round arbiter and gets no
+//   repair.
+// - A red placed on no change, or on several, is bisected by prefix over the candidate's first-parent chain less what `origin/main`
+//   holds ([`bisect`]). Each prefix is brought onto `origin/main` as the candidate is, and landed: a green prefix is pushed at
+//   once, having been gated. A prefix that lies between an ejected commit and its revert is gated alone (`make done`) with that
+//   revert applied uncommitted, and one that holds no change still to land is gated alone too; neither is pushed. The last commit
+//   of the first red prefix is the failing one, but where that prefix ends a chain of repairs, it is the change of the chain that
+//   the red is read on (`bisect::step`). A change is ejected as above; a merge that took main files one `integrate` repair, `why`
+//   `main`; a commit that cannot be ejected (an earlier ejection, a revert) is said on the batch's line and ends it. Where the
+//   first change's prefix is red, `origin/main` is gated alone before anything is blamed (`bisect::base_red`).
+// - A red that names no unit is never bisected ([`whole`]): cargo could not load the workspace, or a preflight refused, so no
+//   change is named, and halving the batch cannot find a fault that no change holds alone. It files one `integrate` repair, `why`
+//   `develop`, on the whole candidate, nothing ejected. The batch ends with nothing landed, and no snapshot batch forms until that
+//   repair is on `develop` (its [`WHOLE`] line, read by `spent::waits`).
+// - A push that fails twice files one `integrate` repair, `why` `push`, and ends the batch. It has no `eject` line, which would
+//   keep its changes out of the next snapshots as ejected, though they failed nothing.
 //
-// BUILT-ON-REFUSED LINES (461 plan D23's "what broke on work a later tier refused"): at each ejection, one line on the pool's log for
-// each held tree whose start base (the registry's `base`, 461 T134) holds the ejected commit, `at` `eject`; and at that tree's
-// hand-in (its next `done` line), one more, `at` `hand-in`, written by the lane's next snapshot step ([`hand_ins_built_on`]).
+// The pool's log also tells what was built on code that a later tier refused, in [`BUILT_ON_REFUSED`] lines: `at` `eject` for a
+// held tree whose start base held an ejected commit, and `at` `hand-in` once that tree is handed in, which the lane's next snapshot
+// step writes ([`hand_ins_built_on`]). Only older logs hold lines of the first kind; nothing writes them now.
 
 use std::path::Path;
 
@@ -51,8 +44,8 @@ use crate::tripwire;
 mod bisect;
 pub(in crate::run) mod candidate;
 pub(in crate::run) mod step;
-// the candidate's ref, the red merge's end words, the tree's git reads, a fix-up's hunks and a candidate brought onto main:
-// `l7r_gate_lane_batch`'s, whose run reads them too (499 T99)
+// the candidate's ref, the end words of a red merge, the tree's git reads, a fix-up's hunks and the bringing of a candidate onto
+// main are `l7r_gate_lane_batch`'s, whose run reads them too
 pub(in crate::run) use crate::run::snapshot_base::{
     clean, head, holds, hunks, onto, ref_of, APART, STARTED,
 };
@@ -72,20 +65,19 @@ pub(in crate::run) struct Snap<'a> {
     pub tree: &'a Path,
 }
 
-// What a red's reading came to: the changes ejected (held out of the candidate, never reverted since 477 T644, so none is carried
-// back onto `staging` with its done refs moved, 464 T12's case gone), those a green prefix landed, and the batch's end line where it
-// ends the batch.
+// What the reading of a red came to: the changes ejected, which are held out of the candidate; those a green prefix landed; and the
+// batch's end line where the red ends it.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub(in crate::run) struct Out {
     pub gone: Vec<String>,
     pub landed: Vec<String>,
     pub end: Option<String>,
-    // The fix-up the rebuilt candidate could not take again (lane-127's review f187): the run writes its code-1 `fixed` line and
-    // voids its review.
+    // The candidate formed again could not take the batch's fix-up. The run then writes that on the log and voids the fix-up's
+    // review.
     pub dropped: bool,
 }
 
-// A placed red, a refusal's named changes: each change ejected twice ([`eject_twice`]), held out where its revert cannot be made.
+// A placed red, or the changes a refusal names: each change ejected ([`eject_twice`]).
 pub(in crate::run) fn placed(
     l: &Lane,
     s: &Snap,
@@ -97,8 +89,8 @@ pub(in crate::run) fn placed(
     placed_at(l, s, todo, &r.attempt, placed, why, false)
 }
 
-// [`placed`] of a red read in `attempt` (a change asked ejected by hand: its ruling's trigger, 477 T146), `spent` the fix-up an
-// earlier ejection of the same step already dropped.
+// [`placed`] of a red read in `attempt`, which is the ruling's trigger where a change was asked ejected by hand. `spent` says that
+// an earlier ejection of the same step dropped the fix-up already.
 pub(in crate::run) fn placed_at(
     l: &Lane,
     s: &Snap,
@@ -118,9 +110,9 @@ pub(in crate::run) fn placed_at(
     })
 }
 
-// Each of `placed` ejected by `eject` unless one before it took it out of the candidate with itself (built on it). `eject` is given
-// whether the fix-up is dropped: one an earlier ejection of this call dropped is not picked again by a later rebuild, its code-1 `fixed`
-// line written only once `placed` returns (review f193).
+// Each of `placed` ejected by `eject`, unless one before it took it out of the candidate with itself, being built on it. `eject` is
+// told whether the fix-up is dropped, because the log says so only once `placed` has returned: without it a later rebuild of the
+// same call would pick the dropped fix-up again.
 fn each_placed(
     todo: &[&HandIn],
     placed: &[(usize, Vec<String>)],
@@ -138,13 +130,14 @@ fn each_placed(
         }
         let one = eject(h, units, out.dropped)?;
         out.gone.extend(one.gone);
-        // an ejection never ends the batch since 468 T175, T176: a revert that cannot be made holds its change out
+        // `end` is not read: an ejection never ends the batch
         out.dropped |= one.dropped;
     }
     Ok(out)
 }
 
-// The record's files of `sha` a refusal's rows name (D22: such a row's file is reverted too, not put back).
+// The record's files of `sha` that a refusal's rows name. A revert takes these out with the code and leaves the rest of the record;
+// for a change that `develop` holds nothing is reverted, and they are not used.
 fn record_named(tree: &Path, sha: &str, rows: &[String]) -> Vec<String> {
     let args = ["diff-tree", "--no-commit-id", "--name-only", "-r", sha];
     record_files(&git(tree, &args).1, rows)
@@ -159,9 +152,9 @@ fn record_files(names: &str, rows: &[String]) -> Vec<String> {
         .collect()
 }
 
-// THE EJECTION (the module's doc): `h` taken out by `eject_revert::eject` on `staging`, which since 477 T644 reverts nothing of a
-// change `develop` holds - every landing batch's - and files its integrate repair to fix it on top; the change held out of the
-// candidate ([`held_out`]). `spent`: the fix-up already dropped by an earlier ejection of the same reading.
+// The ejection of `h`: its repair filed by `eject_revert::eject`, which reverts nothing of a change `develop` holds, as it holds
+// every landing batch's; and the change held out of the candidate ([`held_out`]). `spent` says that an earlier ejection of the same
+// reading dropped the fix-up already.
 #[expect(
     clippy::too_many_arguments,
     reason = "an ejection reads the batch, its tree, the change, its why, units, attempt and record rows, and whether the fix-up is already dropped (review f193), each its caller's own"
@@ -180,7 +173,7 @@ fn eject_twice(
     clean(tree);
     let log_lines = log::read(l.common);
     let hand_ins = super::super::all_hand_ins(l.common);
-    // a change asked ejected on the round arbiter's ruling (477 T146, [`ARBITER`]) carries a ruling out: it pins nothing, and asks none
+    // a change asked ejected on the round arbiter's ruling carries that ruling out, so it is not put to the arbiter again
     let trips = if why == ARBITER {
         Vec::new()
     } else {
@@ -214,8 +207,8 @@ fn eject_twice(
     ejected_as(l, s, h, &ejection, &trips, spent, what)
 }
 
-// What `h`'s `ejection` came to, `what` (the tripwire's `trips` read for it): its change held out of the candidate with the line owed, and
-// the round arbiter asked where it is held; an ejection that reverted on `staging` is the runner's error.
+// What `h`'s `ejection` came to, by `what`: the change held out of the candidate with its `owed` line, and the round arbiter asked
+// where the tripwire (`trips`) holds it. An ejection that did revert on `staging` is an error and stops the runner.
 fn ejected_as(
     l: &Lane,
     s: &Snap,
@@ -229,16 +222,16 @@ fn ejected_as(
     let cause = cause(&ejection.why, &ejection.units, attempt);
     let whose = format!("{feature} {} ({})", h.tasks.join(" "), short(&h.commit));
     match what {
-        // AN EJECT NEVER REVERTS ON STAGING WHAT DEVELOP HOLDS (477 T644): a landing batch is develop's snapshot, so its change is
-        // fixed on top by its integrate repair and held out of the candidate (468 T175, `out::hold_out`), and the rest runs again
+        // the change is fixed on top by its `integrate` repair and held out of the candidate; the rest runs again
         Ejected::Cannot { repair, stops } => {
-            // 477 T586: a few, how many more and the file of them all, as its entry's attempt names them
+            // a few of the stops, how many more there are, and the file that holds them all
             let stops = stop_list(l.common, ejection, &stops)?;
             held_out(l, s, vec![h.commit.clone()], spent, |named| {
                 format!("lane: batch {} (develop's snapshot {}) {cause} on {whose}, nothing reverted ({stops}) - filed as integrate repair {repair}, fixed on top of staging; {named} held out of the candidate, left on develop, and the rest runs again: {attempt}", s.id, short(s.d))
             })
         }
-        // A HELD CHANGE (461 T180): the round arbiter asked, its stop the change's (marked open, 477 T244), and held out
+        // a change the tripwire holds: the round arbiter is asked, the `stop` line marked open and naming the change, and it is
+        // held out
         Ejected::Held {
             revert, trigger, ..
         } if revert.is_empty() => {
@@ -262,8 +255,8 @@ fn ejected_as(
     }
 }
 
-// The `why` of a change asked ejected by hand on the round arbiter's ruling (477 T146, `asked`): its repair is the ruling's, as the
-// tripwire's hold files one (`eject::file_ruled`), and it pins nothing (`tripwire::PINS`).
+// The `why` of a change asked ejected by hand on the round arbiter's ruling. Its repair is the ruling's, and the tripwire does not
+// count it (`tripwire::PINS`).
 pub(in crate::run) const ARBITER: &str = "arbiter";
 
 // What an ejection's line says brought it: `red in <units>`, or for [`ARBITER`] the ruling (`attempt` its trigger) and its words.
@@ -278,8 +271,8 @@ fn cause(why: &str, units: &[String], attempt: &str) -> String {
     }
 }
 
-// What a red attempt is said red in (477 T606, `attribute::preflight`): its `units`, or where none was read, the preflight's failing
-// check and first refusal from the `attempt` file's output.
+// What a red attempt is said to be red in: its `units`, or where none was read, the preflight's failing check and first refusal
+// from the `attempt` file's output.
 fn red_in(units: &[String], attempt: &str) -> String {
     let output = if units.is_empty() {
         std::fs::read_to_string(attempt).unwrap_or_default()
@@ -289,8 +282,8 @@ fn red_in(units: &[String], attempt: &str) -> String {
     crate::attribute::preflight::red_in(units, &output)
 }
 
-// THE EJECTED CHANGE HELD OUT OF THE CANDIDATE (468 T175, T176; `out::hold_out`): `held` and those built on them leave the candidate,
-// nothing reverted there, the fix-up taken hunk by hunk unless `spent`, and one `owed` line, `line` given the changes named.
+// The changes `held` and those built on them held out of the candidate ([`super::out::hold_out`]): nothing is reverted there, the
+// fix-up is taken again unless it is `spent`, and one `owed` line is written, which `line` makes from the names of the changes.
 fn held_out(
     l: &Lane,
     s: &Snap,
@@ -331,8 +324,8 @@ fn pool_line(common: &Path, line: &Value) -> Result<(), String> {
         .map_err(|e| format!("lane: {}: {e}", path.display()))
 }
 
-// AT THAT TREE'S HAND-IN (the module's doc): each `at` `eject` line of the pool's log followed by a `done` line of its tree, handed
-// in, and by no `at` `hand-in` line of that tree and change - one written, naming the hand-in's commit.
+// The lines owed at a tree's hand-in. Each `at` `eject` line of the pool's log that is followed by a handed-in `done` line of its
+// tree, and by no `at` `hand-in` line of that tree and change, gets one, naming the hand-in's commit.
 //
 // # Errors
 //
@@ -362,12 +355,7 @@ pub(in crate::run) fn hand_ins_built_on(common: &Path) -> Result<(), String> {
     owed.iter().try_for_each(|x| pool_line(common, x))
 }
 
-// A merge that took main found red: ONE `integrate` entry `why` `main` (its `batch` `main-<the merge>`), the batch's end line.
-//
-// STARTED BY THE RUNNER (468 T144; lane-147's r198, 2026-12-03 15:56:49Z, which no runner started): at `lane-dispatch=runner` the
-// repair's builder is started through the tier's [`crate::dispatch::builder::tier::owe`], as the tier's own red merge starts it -
-// its `owed` line moved, its wake when it hands in nothing the tier's `wake`, swept by both runners - and the end line says
-// [`STARTED`], written moved; a builder that did not start leaves the tier's line the session's and the end line says [`APART`].
+// A merge that took main found red: one `integrate` repair, `why` `main`, and the batch's end line.
 fn main_red(
     l: &Lane,
     s: &Snap,
@@ -383,8 +371,12 @@ fn main_red(
     main_repair(l, s, todo, merge, r, &what)
 }
 
-// The ONE `integrate` entry `why` `main` keyed `main-<at>` - a red merge's ([`main_red`]) or a red base's ([`base_red`]) - its
-// builder started at `lane-dispatch=runner`, and the batch's end line, `what` the red said after the snapshot.
+// The one `integrate` repair, `why` `main`, keyed `main-<merge>`, of a red merge ([`main_red`]) or of a red base ([`base_red`]);
+// returns the batch's end line, in which `what` says the red.
+//
+// Where the runner dispatches builders (`lane-dispatch` `runner`), it starts this repair's builder itself, as the correctness tier
+// starts that of its own red merge ([`crate::dispatch::builder::tier::owe`]); otherwise nobody would. The end line then says
+// [`STARTED`], or [`APART`] where the builder did not start and the tier's own line asks the session for it.
 fn main_repair(
     l: &Lane,
     s: &Snap,
@@ -406,14 +398,14 @@ fn main_repair(
     };
     let now = l7r_gate_core::record::repo::utc_now();
     let repair = crate::repairs::file(l.common, &now, &entry)?;
-    // 468 T141: the same red as an earlier red merge's repair still open - this one mooted; the batch's end line owes nothing
+    // the same red as that of an earlier repair still open: this repair is withdrawn, and the batch's end line asks for nothing
     if let Some(first) = crate::moot::duplicate::same_red(l.common, &repair, &now)? {
         return Ok(format!("lane: batch {} (develop's snapshot {}) {what} - the same red as open repair {first}: repair {repair} {}; the batch ends with what landed: {}", s.id, short(s.d), crate::moot::duplicate::SAID, r.attempt));
     }
     let said = |how: &str| {
         format!("lane: batch {} (develop's snapshot {}) {what} - filed as integrate repair {repair}{how}; the batch ends with what landed: {}", s.id, short(s.d), r.attempt)
     };
-    // at the session's dispatch the end line alone is its line, as before the knob
+    // where the session dispatches the builders, the end line alone asks for one
     if !l7r_lane::tiers::runner_dispatches(l.common) {
         return Ok(said(""));
     }
@@ -426,12 +418,13 @@ fn main_repair(
     )))
 }
 
-// The lane log's event of a batch ended by [`whole`]: `batch`, `snapshot` (the tip it froze), `repair` - the next snapshot waits on it.
+// The lane log's event of a batch ended by [`whole`]: `batch`, `snapshot` (the tip it froze) and `repair`, which the next snapshot
+// waits for.
 pub(in crate::run) const WHOLE: &str = "whole";
 
-// A RED THAT NAMES NO UNIT (the module's doc, 499 T34): ONE `integrate` entry `why` `develop` on the whole candidate (its `batch`
-// `whole-<id>`, no task, nothing ejected), its [`WHOLE`] line, its builder started at `lane-dispatch=runner` as a red
-// merge's is; the batch's end line.
+// A red that names no unit: one `integrate` repair, `why` `develop`, on the whole candidate (its `batch` `whole-<id>`, no task,
+// nothing ejected), its [`WHOLE`] line, and its builder started as a red merge's is ([`main_repair`]). Returns the batch's end
+// line.
 pub(in crate::run) fn whole(
     l: &Lane,
     s: &Snap,
@@ -474,8 +467,8 @@ pub(in crate::run) fn whole(
     )))
 }
 
-// A green snapshot whose push failed twice: ONE `integrate` entry `why` `push`, no `eject` line (nothing was reverted); the batch's
-// end line.
+// A green snapshot whose push failed twice: one `integrate` repair, `why` `push`, and no `eject` line, since its changes failed
+// nothing and are to be in the next snapshot. Returns the batch's end line.
 pub(in crate::run) fn push_failed(
     l: &Lane,
     s: &Snap,
@@ -499,15 +492,15 @@ pub(in crate::run) fn push_failed(
     Ok(format!("lane: batch {} (develop's snapshot {}) green but its push failed twice ({line}) - filed as integrate repair {repair}, nothing ejected: the changes stay on develop for the next snapshot: {attempt}", s.id, short(s.d)))
 }
 
-// The `batch` of [`unmerged`]'s entry for the snapshot `d` and `origin/main` at `main`: the quiet rule reads it (464 T11).
+// The `batch` of [`unmerged`]'s repair for the snapshot `d` and `origin/main` at `main`, by which `main_waits` finds it.
 pub(in crate::run) fn unmerged_key(d: &str, main: &str) -> String {
     format!("main-{d}-{main}")
 }
 
-// The candidate's merge of `origin/main` that does not end clean: ONE `integrate` entry `why` `main` (its `batch`
-// `main-<snapshot>-<main>`, filed once), the batch's end line. 464 T51: the entry names both ends (`snapshot`, `main`), which the
-// queue closes once `staging` holds them (`builder_queue::repairs::staged`), and is a conflict's - its units the files `git
-// merge-tree` finds in conflict, its attempt the merge - since the tree keeps none: r39 read as a red merge with no gate output.
+// The candidate's merge of `origin/main` that does not end clean: one `integrate` repair, `why` `main`, filed once for the two
+// tips. Returns the batch's end line. The repair names both ends (`snapshot`, `main`), and the queue closes it once `staging` holds
+// them (`builder_queue::repairs::staged`). Its units are the files that `git merge-tree` finds in conflict and its attempt is the
+// merge, because the merge is aborted and leaves no output to read.
 pub(in crate::run) fn unmerged(
     l: &Lane,
     id: &str,

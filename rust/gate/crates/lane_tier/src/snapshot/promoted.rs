@@ -1,15 +1,10 @@
-// THE PROMOTION'S LINE (477 T198; since 486 T06, plan D3, it ticks nothing): a task's box is ticked inside the hand-in that
-// carries its work (486 T05, plan D2), so `develop` holds the tick wherever it holds the work, and the correctness tier's promotion
-// adds no commit of its own (spec US1 scenario 3, FR-003; the flow test's case 2, `lane/src/flow/tests/promotion.rs`).
+// The line a promotion writes. It ticks no task: a task's box is ticked inside the hand-in that carries its work, so `develop`
+// holds the tick wherever it holds the work, and the promotion adds no commit of its own.
 //
-// At each green move of `develop` (a snapshot's, or a bisection's green prefix, `red.rs`), after the direct route ([`super::direct`]):
-// where the move's first-parent chain `from`..`to` holds a hand-in (newest a commit, less those superseded or ejected:
-// `direct::on_chain`) that `origin/main` does not already hold by the carried rule (`builder_done::held_by`) and that owns a task
-// id (a lane repair's `main r<n>` owns none), ONE `promoted` line: `id`, `develop` the tip it stands at. None: nothing is written.
-//
-// Before 486 T06 the promotion ticked each such hand-in's tasks on `develop` in a commit of its own (the GM 2026-12-08's interim
-// ruling, `TASK_TICK_BRANCH`), its line's `ticked` and `tick_why` and an `owed` line (`promotion-tick`) for a tick refused: a
-// second writer of the task's state, which feature 486 removes.
+// At each green move of `develop`, a snapshot's or a bisection's green prefix (`red.rs`), after the direct route
+// ([`super::direct`]), one `promoted` line is written where the move's first-parent chain `from`..`to` holds a hand-in that owns
+// a task id and that `origin/main` does not already hold (`held::held_by`). It holds `id` and `develop`, the tip it stands at. A
+// superseded or ejected hand-in does not count (`direct::on_chain`), and a lane repair's (`main r<n>`) owns no task id.
 // PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing
 
 use std::path::Path;

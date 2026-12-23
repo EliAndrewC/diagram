@@ -341,8 +341,7 @@ fn now(seam: Option<String>) -> f64 {
 // checkout's `.git` for the develop branch layout's `<checkout>/.worktrees/coordinator`, whose `.git` is a gitdir FILE. A tree with
 // no `.git` of its own is never resolved upward (463 T004's rule: the walk would reach the mirror's): its `<clone>/.git`, which holds
 // nothing.
-// GUARD_EDIT_OK: feature 470 T60 - shared with wake-calls-hooks, unchanged
-pub(crate) fn common_of(clone: &Path) -> PathBuf {
+fn common_of(clone: &Path) -> PathBuf {
     Some(clone)
         .filter(|c| c.join(".git").exists())
         .and_then(l7r_base::layout::common_dir)

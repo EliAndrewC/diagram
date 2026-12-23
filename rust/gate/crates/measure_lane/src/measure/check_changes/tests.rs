@@ -1,11 +1,11 @@
-// `make check-changes` over a small lane log and pool log (477 T620): the kinds of each snapshot's changes, the minutes of the
-// snapshots holding each, the no-hand-in split, the bisection and the bands, each figure worked by hand below.
+// `make check-changes` over a small lane log and pool log: the kinds of each snapshot's changes, the minutes of the snapshots holding each,
+// the no-hand-in split, the bisection and the bands, each figure worked by hand below.
 
 use super::{ceil_log2, changes, cli, commits, report, Commit};
 use l7r_check_rounds::checks::arbiter::epoch_iso;
 use std::collections::HashMap;
 
-// The window 09:00Z to 12:30Z on 2026-12-16.
+// The window is 09:00 to 12:30.
 //
 // - check-0 (08:00) and check-4 (13:00) fall outside it; a `land` tier snapshot and a line not JSON are skipped.
 // - check-1 10:00: h1 (a hand-in) and m1 (a merge), one whole run of 2.0 minutes.
@@ -83,7 +83,7 @@ fn each_change_is_classed_and_each_kind_costed() {
         lines[1],
         "changes 11 (distinct 10), hand-ins 3, changes per hand-in 3.67"
     );
-    // hand-in: check-1 2.0 + check-3 3.0; merge: check-1 2.0 + check-6 1.0, check-6 alone; refs.json: check-2 alone with others;
+    // hand-in: check-1 2.0 + check-3 3.0; merge: check-1 2.0 + check-6 1.0, check-6 alone; refs.json: check-2, beside other changes;
     // revert: check-3; other: check-2 0.5 + check-3 3.0 + check-5 0.3, check-5 alone
     let table = "  hand-in        3      3      2      5.0      0      0.0
   merge          2      1      2      3.0      1      1.0

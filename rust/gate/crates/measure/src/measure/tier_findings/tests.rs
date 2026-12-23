@@ -1,4 +1,4 @@
-// The figures' command over a scratch clone (feature 464 T06).
+// The figures' command over a scratch clone.
 
 use l7r_gate_core::ci::fixtures::{put, repo, scratch};
 

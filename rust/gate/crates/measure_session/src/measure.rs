@@ -1,5 +1,5 @@
-// The session and review half of `measure` (494 T35): its modules keep the paths they had in `l7r_gate_measure`, and the names they
-// read of `measure`'s own come from the crates it had them from.
+// The session and review half of `measure`. Its modules name each other and what they share by the paths they have in `l7r_gate_measure`,
+// so the names they read of `measure`'s own are re-exported here from the crates that hold them.
 
 pub mod event_log;
 pub mod fix_yield;

@@ -1,7 +1,6 @@
-// 464 T153, RED FIRST: a lint red at the correctness tier is REPORTED, never ejected (the GM for feature 462, request.md: "any
-// amount of time that we spend fixing lint errors in the builders affects our task throughput ..."): `develop` moves over it, the
-// `run` and `moved` lines name it under `reported` so the develop-to-main batch knows, and no `owed` line or ejection is made. A
-// test red beside it is still placed and ejected as before.
+// A lint red at the correctness tier is reported, never ejected, since builders' time spent on lint costs throughput: `develop`
+// moves over it, the `run` and `moved` lines name it under `reported` so the develop-to-main batch knows, and no `owed` line or
+// ejection is made. A test red beside it is still placed and ejected.
 
 use super::*;
 

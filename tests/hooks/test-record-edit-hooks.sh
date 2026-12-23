@@ -82,10 +82,10 @@ edit Edit "$FIX/docs/guards.md" "anything"
 echo "4. a plan hold whose review never launched is purged by the next plain call"
 # moved from test-record-edit-gate.sh (449 T053), deleted by 496 T31: its other cases were this suite again and a search for a Python no
 # guard starts
-printf '{"plan_holds": {"never-launched": {"feature": "f", "task": "T1", "blocks": [], "t": 1, "state": "pending"}}, "dispatches": {}}\n' > "$FIX/.git/checks-open.json"
+printf '{"plan_holds": {"never-launched": {"feature": "f", "task": "T1", "blocks": [], "t": 1, "state": "pending"}}}\n' > "$FIX/.git/plan-holds.json"
 jq -nc --arg cwd "$FIX" '{session_id: "t-record-edit", cwd: $cwd, tool_name: "Bash", tool_input: {command: "ls"}}' | ( cd "$FIX" && "$HOOK" pretool >"$T/out" 2>"$T/err" ); echo $? > "$T/rc"
-[ "$(rc)" = 0 ] && [ ! -s "$T/out" ] && [ "$(jq -c .plan_holds "$FIX/.git/checks-open.json")" = '{}' ] \
-  && ok "the stale hold is gone and the call passes" || no "the stale hold is gone and the call passes" "rc=$(rc) $(cat "$FIX/.git/checks-open.json")"
+[ "$(rc)" = 0 ] && [ ! -s "$T/out" ] && [ "$(jq -c .plan_holds "$FIX/.git/plan-holds.json")" = '{}' ] \
+  && ok "the stale hold is gone and the call passes" || no "the stale hold is gone and the call passes" "rc=$(rc) $(cat "$FIX/.git/plan-holds.json")"
 
 # (An older case 4 drove `l7r-gate record fragments`, the verb the Python callers reached through `scripts/record_door.py`; the verb left with
 # its last caller, `entry_owed.py`, in feature 449 T149, and the listing is the owed crate's `fragments_for`, held by its own tests.)

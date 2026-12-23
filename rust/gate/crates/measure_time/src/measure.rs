@@ -1,5 +1,5 @@
-// The time half of `measure` (477 T703): its modules keep the paths they had in `l7r_gate_measure` (`crate::measure::events`), and
-// the two names they read of `measure`'s own (`reply`, `model_trial`) come from the crates `measure` had them from.
+// The modules sit under `measure`, and `reply` and `model_trial` are re-exported here, so that a path such as `crate::measure::events` is
+// the same in this crate and in `l7r_gate_measure`.
 
 pub mod events;
 pub mod feature_report;

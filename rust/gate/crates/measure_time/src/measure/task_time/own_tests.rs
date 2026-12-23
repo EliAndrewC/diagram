@@ -1,7 +1,6 @@
-// A task of ANOTHER feature landed in a develop-to-main batch (461 T196): the landing's line lists it `<f>:T<n>` under the tier's own
-// feature (`464-develop-to-main-tier`), and the report's row reads its own feature from that, so its size, turns and tokens and its
-// minutes are found under the key every other line of it is booked to. Over 2026-11-29T08:46Z-16:46Z 13 of the T512 table's 41 rows
-// read +0 -0 and 0.0k though their commits stand on main (`docs/records/measurements/2026-11-29/461-t31-after/task-time-0846-1646.txt`).
+// A task of ANOTHER feature landed in a batch of several features' tasks. The landing's line lists it as `<f>:T<n>` under the
+// tier's own feature (`464-develop-to-main-tier`), and the report's row reads the task's own feature from that. So its size,
+// turns, tokens and minutes are found under the key that every other line of it is booked to; otherwise its row reads as empty.
 
 use std::collections::HashMap;
 
@@ -97,9 +96,8 @@ fn its_size_and_its_table_s_end_are_found_under_its_own_key() {
     );
 }
 
-// 461 T238: a hand-in's done commit whose subject names no task is read under its pool `done` row's feature and tasks - the five
-// rows of 464 that read +0 -0 over 2026-11-29T08:46Z-16:46Z after T196: T36 (`T36: ...`, 22ba0bc26a) and T34, T39, T47, T49 of the
-// close-out bundle (`464 close-out: ...`, 34dce83ba7). A fix-up's row (`repair_of`) and a commit no row names stay unread.
+// A hand-in's done commit whose subject does not open with its feature and task (`T36: ...`, `464 close-out: ...`) is read under
+// the feature and tasks of its pool `done` row. A fix-up's row (`repair_of`) and a commit no row names stay unread.
 #[test]
 fn a_done_commit_with_no_feature_in_its_subject_is_read_under_its_hand_in() {
     let f = "464-develop-to-main-tier";

@@ -4,7 +4,7 @@ use std::path::Path;
 
 use serde_json::json;
 
-use super::{decide, finding, judge, lines_kept, shared_runs, switches, verdict, Said, SHARED};
+use super::{decide, finding, judge, shared_runs, switches, verdict, Said, SHARED};
 use l7r_base::session::Session;
 use l7r_hooks::protocol::{Answer, Event};
 
@@ -167,10 +167,6 @@ fn the_refusals_name_the_way_out_and_a_headless_wave_passes() {
 // Asserts AGENT_SHARED_PROMPT_IN_FILE.identical_prompt_passes.
 #[test]
 fn the_comparison_counts_characters_by_line() {
-    assert_eq!(
-        lines_kept("a\nb\r\nc\rd\u{2028}e"),
-        ["a\n", "b\r\n", "c\r", "d\u{2028}", "e"]
-    );
     assert_eq!(shared_runs("x\ny\nz\n", "y\nz\nw\n", 4), [(4, 2)]);
     assert_eq!(shared_runs("x\n", "y\n", 1), []);
     let long = "é".repeat(SHARED);

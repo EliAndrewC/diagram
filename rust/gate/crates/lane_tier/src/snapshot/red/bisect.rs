@@ -1,12 +1,12 @@
-// THE BISECTION OF A RED SNAPSHOT (feature 461 T137, plan D21 step 2; `red.rs`'s doc, steps 2 to 2c): the prefixes run, `develop`
-// moved on each green one outside a span, and the first red change charged. The search ends with nothing ejected as soon as a
-// hand-in on `staging` mends the red (497 T78, `fixed.rs`): asked before each check of a prefix, and once more before the charge.
-// It ends too, the snapshot's red checks run once more, where a prefix is red on another case of the snapshot's hook suite (501 T03,
-// `stray.rs`).
+// The bisection of a red snapshot (`red.rs`'s doc, steps 2 to 2c): the prefixes run, `develop` moved on each green one outside a
+// span, and the first red change charged. Two things end the search early. One is a hand-in on `staging` that mends the red
+// (`fixed.rs`), asked for before each check of a prefix and once more before the charge: then nothing is ejected. The other is a
+// prefix red on another case of the snapshot's hook suite (`stray.rs`): then the snapshot's red checks are run once more.
 //
-// A PREFIX RED IN ANOTHER TEST ALONE IS NO RED OF THE SEARCH (501 T59; `lane_base`'s `attribute/another.rs`): where none of the tests it
-// fails is one the snapshot fails, a later change cured them, so the search goes on past it as past a green one, `develop` not moved to
-// it and its `run` line `another`.
+// A prefix red only in other tests is not red for the search (`lane_base`'s `attribute/another.rs`). Where none of the tests it
+// fails is one the snapshot fails, a later change cured them, so the search goes on past it as past a green one; `develop` is not
+// moved to it, and its `run` line says `another`. Read as red, such a prefix would end the search on a change that has nothing to
+// do with the snapshot's red.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -41,8 +41,8 @@ impl From<String> for End {
     }
 }
 
-// What a search found: the chain index of the first red prefix's last commit with the repair or cure charged in its place, or a prefix
-// red on another case of the snapshot's suite (501 T03, `stray.rs`).
+// What a search found: the chain index of the first red prefix's last commit, with the repair or cure charged in its place, or a
+// prefix red on another case of the snapshot's suite (`stray.rs`).
 enum Found {
     Red(usize, Option<String>),
     Stray(Stray),
@@ -56,8 +56,8 @@ fn wanting(repairs: &[Repair], last: usize) -> Vec<&Repair> {
         .collect()
 }
 
-// The fixed parts a prefix is run with: the chain's spans, its `[blocking]` cures, its dependents' repairs, the red units a fix on
-// `staging` may name and whose suites it runs by name (499 T04, `named.rs`), and the checks it runs.
+// The fixed parts a prefix is run with: the chain's spans, its `[blocking]` cures, its dependents' repairs, the red units, and
+// the checks it runs. A fix on `staging` may name one of the units, and those that are hook suites are run by name (`named.rs`).
 struct With<'a> {
     spans: &'a [Span],
     cures: &'a [(usize, String)],
@@ -66,8 +66,8 @@ struct With<'a> {
     checks: &'a [String],
 }
 
-// `develop` as the search moves it: its tip, and the last green prefix it took, which a spec-only filing put onto develop may leave
-// behind that tip (468 T192).
+// `develop` as the search moves it: its tip, and the last green prefix it took. The two differ where a spec-only filing was
+// merged onto develop, which leaves the prefix behind the tip.
 struct Develop {
     tip: String,
     base: String,
@@ -101,7 +101,8 @@ pub(super) fn bisect(
         Err(End::Fixed(f)) => return fixed::said(t, snap, &f).map(|()| false),
         Err(End::Failed(e)) => return Err(e),
     };
-    // 477 T79: main's own red filed as before, and the snapshot's reds its prefix lacks - the hand-ins' - their own repair
+    // at a red merge of main two repairs may be owed: main's own red, and the snapshot's reds that its prefix lacks, which are
+    // the hand-ins'
     let d = develop.tip.as_str();
     let sha = instead.as_ref().unwrap_or(&snap.chain[found]);
     if is_merge(snap.tree, sha) {
@@ -118,7 +119,7 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
     // the repairs each prefix ran with, by its length: the first red one's read below (step 2b)
     let mut repaired_at: HashMap<usize, Vec<String>> = HashMap::new();
     let mut mended = None;
-    // 501 T03: the snapshot's failing cases, against which each red prefix's are read
+    // the snapshot's failing cases, against which each red prefix's are read
     let first = cases(&std::fs::read_to_string(snap.attempt).unwrap_or_default());
     let mut strayed = None;
     let found = crate::bisect::first_red(snap.chain.len(), &mut |k| {
@@ -140,7 +141,7 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
                 return Err(String::new());
             }
         }
-        // 483 T55: at staged-to-develop a prefix has no review, so it moves no develop - the bisection only finds the red change
+        // at staged-to-develop a prefix has no review, so it moves no develop: the bisection only finds the red change
         if ran == Ran::Green
             && !crate::snapshot::review::asked_here(t.common)
             && inside(with.spans, k - 1).is_empty()
@@ -178,13 +179,13 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
     Ok(Found::Red(found, None))
 }
 
-// `develop` moved to the green prefix of length `k`, run in `tree`; kept where it stands over a conflict (489 T99).
+// `develop` moved to the green prefix of length `k`, run in `tree`; kept where it stands over a conflict.
 fn take(t: &Tier, snap: &Snap, tree: &Path, k: usize, develop: &mut Develop) -> Result<(), String> {
     let (p, d) = (&snap.chain[k - 1], develop.tip.clone());
     let now = branches::tip(tree, DEVELOP)?.unwrap_or_else(|| d.clone());
     let to = match promote(tree, p, &develop.base, &now)? {
         Ok(to) => to,
-        // 489 T99: the prefix stays green, `develop` waits for a later one or the next snapshot, and the search goes on
+        // the prefix stays green, `develop` waits for a later one or the next snapshot, and the search goes on
         Err(Unmoved::Conflict { stands, why }) => {
             return line(
                 t.common,
@@ -192,7 +193,7 @@ fn take(t: &Tier, snap: &Snap, tree: &Path, k: usize, develop: &mut Develop) -> 
                 &json!({"id": snap.id, "snapshot": snap.s, "prefix": p, "k": k, "stands": stands, "why": why}),
             );
         }
-        // 477 T433: develop where it stood - the prefix lacks develop's own code, no writer moved it
+        // develop is where it stood: the prefix lacks develop's own code, and no writer moved it
         Err(Unmoved::Moved(stands)) if stands == d => {
             return Err(format!(
                 "develop {} stands unmoved, but snapshot {}'s green prefix {k} ({}) lacks its code beyond spec-only filings: staging's first-parent line does not run through develop (a clone's merge of staging taken as staging's tip, 477 T433), so the bisection cannot move develop - the tier waits for staging to move",
@@ -212,7 +213,7 @@ fn take(t: &Tier, snap: &Snap, tree: &Path, k: usize, develop: &mut Develop) -> 
     line(
         t.common,
         "moved",
-        // `ran`, the prefix run green (468 T194): `to` differs where a filing's merge took it, which the filings batch reads
+        // `ran`, the prefix run green: `to` differs from it where a filing's merge took it, which the filings batch reads
         &json!({"id": snap.id, "snapshot": snap.s, "to": to, "from": d, "prefix": k, "ran": p}),
     )?;
     (t.refresh)(t.common);
@@ -223,10 +224,9 @@ fn take(t: &Tier, snap: &Snap, tree: &Path, k: usize, develop: &mut Develop) -> 
     Ok(())
 }
 
-// Step 2b's charge: the first red prefix, of length `found + 1`, ran with a dependency's repair - the red is the repair's where the
-// repair did not apply there (`repaired_at` its runs' repairs by length), or where the prefix just before its dependent (`develop`,
-// for the chain's first) is red with the repair alone (lane-115's tier review, f167): the dependent, held under 470 T36, is never
-// charged for its repair's red.
+// Step 2b's charge: the first red prefix, of length `found + 1`, wanted a dependency's repair. The red is the repair's where the
+// repair did not apply there (`repaired_at` holds each run's repairs by the prefix's length), or where the prefix just before its
+// dependent (`develop`, for the chain's first) is red with the repair alone. The dependent is not charged for its repair's red.
 fn red_repair<'a>(
     t: &Tier,
     snap: &Snap,
@@ -241,7 +241,7 @@ fn red_repair<'a>(
             to: usize::MAX,
             ..r.clone()
         }];
-        // an unreverted change's repair is written over that change: run with it, not before it (497 T61)
+        // an unreverted change's repair is written over that change: run with it, not before it
         let k = if r.own { r.from + 1 } else { r.from };
         let only = With {
             cures: &[],
@@ -313,8 +313,8 @@ fn prefix(
     }
     let mut picked: Vec<String> = Vec::new();
     for (_, c) in lacking(cures, k) {
-        // `-X theirs`: a hunk that conflicts takes the cure's side - hand-ins append to the same tasks.md, so a plain pick of
-        // the cure onto a prefix lacking an earlier box conflicts there (found by this task's test)
+        // `-X theirs`: a hunk that conflicts takes the cure's side. Hand-ins append to the same tasks.md, so a plain pick of the
+        // cure onto a prefix lacking an earlier box conflicts there
         if git(&tree, &["cherry-pick", "--no-commit", "-X", "theirs", c]).is_some() {
             picked.push(c.clone());
             continue;
@@ -353,8 +353,8 @@ fn prefix(
     Ok((came, tree, repaired))
 }
 
-// What a prefix's run came to: green, red in the snapshot's red (or in what its output does not settle), or red in another test alone
-// (501 T59, the module's doc).
+// What a prefix's run came to: green, red in the snapshot's red (or in what its output does not settle), or red in another test
+// alone (the module's doc).
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Ran {
     Green,
@@ -384,8 +384,8 @@ fn other(
     attribute::another((&read(snap.attempt), with.units), &now, &units)
 }
 
-// Which run of a prefix: the search's; one again without its cures, or with a repair alone (step 2a, 2b; its attempt file `-alone`);
-// or the one before a change the record placed a suite's red on (499 T04, [`stands_before`]; `-before`).
+// Which run of a prefix: the search's; one again without its cures, or with a repair alone (steps 2a and 2b; its attempt file
+// `-alone`); or the one before a change the record placed a suite's red on ([`stands_before`]; `-before`).
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Run {
     Search,
@@ -414,12 +414,12 @@ struct Checked {
     code: i32,
     red: Vec<String>,
     ran: Vec<Value>,
-    // whether a red check's own output named no failing case (501 T59)
+    // whether a red check's own output named no failing case
     silent: bool,
 }
 
-// `with`'s checks run in `tree`, their output to `attempt`, each hook suite of its units by name (499 T04, `named.rs`): the first red
-// check's exit (0 for none), the red checks, as `with` holds them, and each check run with its exit and minutes (501 T04).
+// `with`'s checks run in `tree`, their output to `attempt`, each hook suite of its units by name (`named.rs`): the first red
+// check's exit (0 for none), the red checks, as `with` holds them, and each check run with its exit and minutes.
 fn checked(
     t: &Tier,
     snap: &Snap,
@@ -429,12 +429,12 @@ fn checked(
 ) -> Result<Checked, End> {
     let mut red = Vec::new();
     let mut code = 0;
-    // 501 T04: each check of the prefix named with its exit and minutes, as the snapshot's own run line names them
+    // each check of the prefix is named with its exit and minutes, as the snapshot's own run line names them
     let mut ran = Vec::new();
     let mut silent = false;
     let read = || std::fs::read_to_string(attempt).unwrap_or_default();
     for target in with.checks {
-        // 497 T78: the red mended on `staging` meanwhile ends the search, the tree left clean
+        // the red mended on `staging` meanwhile ends the search, the tree left clean
         if let Some(f) = fixed::on_staging(t.common, snap, with.units) {
             let _ = git(tree, &["reset", "-q", "--hard"]);
             return Err(End::Fixed(f));
@@ -443,7 +443,7 @@ fn checked(
         let (c, said) =
             crate::snapshot::timed(t, tree, &named::target(target, with.units), attempt);
         ran.push(said);
-        // a reported check's red turns no prefix red (464 T150): the bisection would charge it to the first change that runs it
+        // a reported check's red turns no prefix red: the bisection would charge it to the first change that runs the check
         if c != 0 && !REPORTED.contains(&target.as_str()) {
             red.push(target.clone());
             silent |= cases(read().get(before..).unwrap_or_default()).is_empty();
@@ -460,10 +460,10 @@ fn checked(
     })
 }
 
-// THE PREFIX BEFORE A PLACED CHANGE (499 T04, `named.rs`): the suite units among `units` that are red on the prefix of length `k` -
-// the one ending just before the change the record charged them to, `develop` for 0 - its hook checks alone run, each suite by name,
-// with the chain's spans, cures and the `repairs` its prefix wants, as the bisection runs one. None where no check runs suites, no
-// unit is a suite's, or a fix on `staging` mends the red meanwhile (the record's charge then stands as before).
+// The prefix before a placed change (`named.rs`): the suite units among `units` that are red on the prefix of length `k`, the one
+// ending just before the change the record charged them to (`develop` for 0). Only its hook checks are run, each suite by name,
+// with the chain's spans, cures and the `repairs` its prefix wants, as the bisection runs one. None where no check runs suites,
+// where no unit is a suite's, or where a fix on `staging` mends the red meanwhile; the record's charge then stands.
 pub(super) fn stands_before(
     t: &Tier,
     snap: &Snap,

@@ -279,7 +279,7 @@ fn the_guards_own_sources_are_held_and_granted_but_not_their_tests() {
         "/r/rust/guard/shared/queue/Cargo.toml",
         "/r/rust/guard/shared/hooks/src/guards/house_style_words.tsv",
         // the guard crate's families (494 T41)
-        "/r/rust/guard/session/src/guards/wake_calls_hooks.rs",
+        "/r/rust/guard/questions/src/guards/wake_calls_hooks.rs",
         "/r/rust/guard/run_state/Cargo.toml",
         "/r/rust/guard/src/main.rs",
         "/r/rust/guard/Cargo.toml",

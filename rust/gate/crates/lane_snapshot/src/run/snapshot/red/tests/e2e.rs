@@ -1,6 +1,6 @@
-// THE RED'S KEPT END-TO-END TESTS (491 T18, plan D4: at most `KEPT_E2E`, 5, a module; `e2e::` selects them): what only git and `make`
-// show, each in a repository of its own. Every rule around them is its decider's, tested on outcomes beside it - `onto`, `hunks`,
-// `candidate::step`, `bisect::gate`, `out::step`; each test here says why no description stands in for it.
+// The red's end-to-end tests, few because each needs a repository of its own: what only git and `make` show. Every rule around them
+// is its decider's, tested on outcomes beside it (`onto`, `hunks`, `candidate::step`, `bisect::gate`, `out::step`); each test here
+// says why no description stands in for it.
 
 use std::path::{Path, PathBuf};
 
@@ -93,8 +93,8 @@ fn reset(w: &World, to: &str) {
     git(&w.root, &["checkout", "-q", "--detach", to]);
 }
 
-// The tasks.md of T183's hold-out case: `[b0, main, filing, change]` - `main` holds T27 mid-file, and `filing` (T26 appended at
-// `b0`) then `change` (T27 appended after it), picked onto `main`, are git's clean merge laying T27 at the end again.
+// A tasks.md where git's own merge would lay a box twice: `[b0, main, filing, change]`, `main` holding T27 mid-file. `filing` (T26
+// appended at `b0`) then `change` (T27 appended after it), picked onto `main`, are git's clean merge laying T27 at the end again.
 fn boxed_twice(w: &World) -> [String; 4] {
     let rel = "specs/461-x/tasks.md";
     git(&w.root, &["checkout", "-q", "--detach", &w.base]);
@@ -130,8 +130,8 @@ fn ten(one: &str, nine: &str) -> String {
         .collect()
 }
 
-// A crate's file, its fix-up mending lines 1 and 9 where the set rewrote line 9 (lane-127's r181 at red.rs: its signature's hunk
-// rode, the `let` lines' did not), and the tree's `make rust-compiles` as `rule` gives it: the fix-up's sha, and the set's.
+// A crate's file, its fix-up mending lines 1 and 9 where the set rewrote line 9, so that one of its hunks applies and the other
+// does not, and the tree's `make rust-compiles` as `rule` gives it: the fix-up's sha, and the set's.
 fn crate_carry(w: &World, rule: &str) -> (String, String) {
     reset(w, &w.y);
     put(&w.root, "rust/c/Cargo.toml", "[package]\nname = \"c\"\n");
@@ -163,10 +163,10 @@ fn commit_first(root: &Path, rel: &str, text: &str) -> String {
     git(root, &["rev-parse", "HEAD"])
 }
 
-// KEPT: A TIP BROUGHT ONTO MAIN BY EACH OF ITS WAYS - git's merge stopped and finished by the archive's rule (464 T133), main's copies
-// of the tip's changes taken by their steps (489 T84, lane-587), and a file git cannot merge settled by the taking's rules (495 T29,
-// lane-610), one that no rule settles left clean on the tip. Kept: each way is git's merge or another crate's rule over real merges,
-// which no outcome stands in for (`onto`'s decider orders them).
+// A tip brought onto main by each of its ways: git's merge stopped and finished by the archive's rule, main's copies of the tip's
+// changes taken by their steps, and a file git cannot merge settled by the taking's rules, one that no rule settles left clean on
+// the tip. End to end because each way is git's merge or another crate's rule over real merges, which no outcome stands in for
+// (`onto`'s decider orders them).
 #[test]
 fn a_tip_is_brought_onto_main_by_the_archive_s_rule_main_s_copies_and_the_taking_s_rules() {
     by_the_archive_s_rule();
@@ -174,8 +174,8 @@ fn a_tip_is_brought_onto_main_by_the_archive_s_rule_main_s_copies_and_the_taking
     by_the_taking_s_rules();
 }
 
-// 464 T133: a prefix brought onto main where main's tick and the prefix's each numbered an archive part alike - the merge stopped on
-// the archive's index and note alone - is finished by the archive's rule, the prefix's part renumbered after main's.
+// A prefix brought onto main where main's tick and the prefix's each numbered an archive part alike, so that the merge stops on the
+// archive's index and note alone, is finished by the archive's rule, the prefix's part renumbered after main's.
 fn by_the_archive_s_rule() {
     let dir = l7r_base::tempdir::TempDir::new("lane-red-archive");
     let root = dir.join("clone");
@@ -210,8 +210,8 @@ fn by_the_archive_s_rule() {
     assert_eq!(git(&root, &["rev-parse", "HEAD^1"]), tip);
 }
 
-// 489 T84 (lane-587): a candidate whose main holds a copy of a change the tip holds and has built on since is brought onto main, the
-// tip's own side kept, where git's one merge stopped in the line both sides changed and the batch was filed as unmerged.
+// A candidate whose main holds a copy of a change the tip holds and has built on since is brought onto main, the tip's own side
+// kept. Git's one merge would stop in the line both sides changed, and the batch would be filed as unmerged.
 fn by_main_s_copies() {
     let dir = l7r_base::tempdir::TempDir::new("lane-red-copies");
     let root = dir.join("clone");
@@ -246,8 +246,8 @@ fn by_main_s_copies() {
     assert_eq!(git(&root, &["diff", "--name-only", &tip, "HEAD"]), "");
 }
 
-// 495 T29: a main that added an entry to an ident's list of untested tests where the tip took its neighbors out - lane-610's shape -
-// is brought on by the taking's rules; a file no rule settles still stops, the tree left clean on the tip.
+// A main that added an entry to an ident's list of untested tests where the tip took its neighbors out is brought on by the
+// taking's rules; a file no rule settles still stops, the tree left clean on the tip.
 fn by_the_taking_s_rules() {
     let dir = l7r_base::tempdir::TempDir::new("lane-red-rules");
     let root = dir.join("clone");
@@ -295,9 +295,9 @@ fn by_the_taking_s_rules() {
     assert_eq!(git(&root, &["status", "--porcelain"]), "");
 }
 
-// KEPT: A PREFIX GATED ALONE (464 T12, T88; 468 T119): a span's revert that does not pick at the prefix taken as its change's revert, and
-// one that picks taken as it is, each gated green with the reverts on its `run` line; a `make done` red in f.txt's coverage read as its
-// unit, and the same red where the fix-up fixed that unit no red prefix. Kept: the spans are git's picks and reverts, and the red units
+// A prefix gated alone: a span's revert that does not pick at the prefix taken as its change's revert, and one that picks taken as
+// it is, each gated green with the reverts on its `run` line; a `make done` red in f.txt's coverage read as its unit, and the same
+// red where the fix-up fixed that unit no red prefix. End to end because the spans are git's picks and reverts, and the red units
 // `make done`'s output read by `attribute` (`bisect::gate`'s decider orders them).
 #[test]
 fn a_prefix_gated_alone_applies_its_spans_and_reads_make_done_s_red() {
@@ -308,9 +308,9 @@ fn a_prefix_gated_alone_applies_its_spans_and_reads_make_done_s_red() {
     // the batch's red, its output none yet
     let mut sought = crate::run::bare::redden(&[], &[]);
     sought.attempt = w.common.join("whole.log").to_string_lossy().into_owned();
-    // no session's environment reaches the test (451 T38)
+    // no session's environment reaches the test
     assert_eq!((l.env)("L7R_EVENTS_DIR"), None);
-    // the line y wrote is taken out by r1 after it: git's blame names r1 the commit that mends y (499 T35)
+    // the line y wrote is taken out by r1 after it: git's blame names r1 the commit that mends y
     let point = |sha: &String| Point {
         sha: sha.clone(),
         change: None,
@@ -388,7 +388,7 @@ fn a_prefix_gated_alone_applies_its_spans_and_reads_make_done_s_red() {
         ),
         Ok(true)
     );
-    // 501 T59: red in the batch's own test is a red prefix, in another test alone none
+    // red in the batch's own test is a red prefix, in another test alone none
     let failing = |test: &str| format!("thread '{test}' panicked at gate/x/src/{test}.rs:1:1:");
     std::fs::write(&sought.attempt, failing("the_batch_s")).unwrap();
     for (n, test, green) in [(4, "the_batch_s", false), (5, "cured_later", true)] {
@@ -409,9 +409,10 @@ fn a_prefix_gated_alone_applies_its_spans_and_reads_make_done_s_red() {
     }
 }
 
-// KEPT: THE CUT'S CANDIDATE TAKES AN EJECTION AGAIN (464 T10, 477 T186): a `revert` line whose `to` does not pick at the cut takes its
-// change out by `git revert` alone, its record put back; one whose `commits` pick goes through `land`'s `pick_copy`, laying no box the
-// cut holds again. Kept: a revert alone and a copy's box are git's and `pick_copy`'s work on real trees (`candidate::step` orders them).
+// The cut's candidate takes an ejection again: a `revert` line whose `to` does not pick at the cut takes its change out by `git
+// revert` alone, its record put back; one whose `commits` pick goes through `land`'s `pick_copy`, which does not lay again a box
+// the cut holds. End to end because a revert alone and a copy's box are git's and `pick_copy`'s work on real trees
+// (`candidate::step` orders them).
 #[test]
 fn the_cut_s_candidate_takes_an_ejection_again_by_a_revert_alone_or_a_copy() {
     let w = world("lane-red-reform");
@@ -439,11 +440,11 @@ fn the_cut_s_candidate_takes_an_ejection_again_by_a_revert_alone_or_a_copy() {
     assert_eq!(t27_at(&w, "lane-7"), 1);
 }
 
-// KEPT: THE FIX-UP TAKEN HUNK BY HUNK (468 T119, T124; lane-125, lane-127): of a file both changed, the fix-up's hunk HEAD's side does not
-// touch rides and the conflicting one is HEAD's; a file both added, one the fix-up deleted that HEAD changed, and one HEAD lacks stay
-// HEAD's; a carry that does not compile is not committed, and one that compiles rides, its crates checked once each; a bisection's
-// prefix that lacks the fix-up takes it (464 T82). Kept: the take is `git merge-file`'s over real blobs and the check `make
-// rust-compiles` (`hunks`' decider orders them).
+// The fix-up taken hunk by hunk: of a file both changed, the fix-up's hunk HEAD's side does not touch rides and the conflicting one
+// is HEAD's; a file both added, one the fix-up deleted that HEAD changed, and one HEAD lacks stay HEAD's; a carry that does not
+// compile is not committed, and one that compiles rides, its crates checked once each; a bisection's prefix that lacks the fix-up
+// takes it. End to end because the take is `git merge-file`'s over real blobs and the check `make rust-compiles` (`hunks`' decider
+// orders them).
 #[test]
 fn the_fix_up_rides_with_each_hunk_that_applies_and_compiles() {
     let w = world("lane-red-hunks");
@@ -485,7 +486,7 @@ fn the_fix_up_rides_with_each_hunk_that_applies_and_compiles() {
     assert_eq!(git(&w.root, &["rev-parse", "HEAD^"]), set);
     let checked = std::fs::read_to_string(w.root.join("../checked")).unwrap();
     assert_eq!(checked, "rust/c\n");
-    // 464 T82: the bisection's prefix takes the fix-up once - none where the prefix holds it or the batch has none
+    // the bisection's prefix takes the fix-up once - none where the prefix holds it or the batch has none
     reset(&w, &w.y);
     let fix = at(&w.root, "fixed.txt", "fixed\n");
     super::super::bisect::ride(&w.root, Some(&fix));
@@ -496,8 +497,8 @@ fn the_fix_up_rides_with_each_hunk_that_applies_and_compiles() {
     at(&w.root, "prefix.txt", "p\n");
     super::super::bisect::ride(&w.root, Some(&fix));
     assert_eq!(git(&w.root, &["show", "HEAD:fixed.txt"]), "fixed");
-    // 501 T29: a prefix without the change that made `n/` (held out, or later in the chain) takes the fix-up without the file it adds
-    // there, though its pick goes through; one that holds the change takes it whole
+    // a prefix without the change that made `n/` (held out, or later in the chain) takes the fix-up without the file it adds there,
+    // though its pick goes through; one that holds the change takes it whole
     reset(&w, &w.y);
     let maker = at(&w.root, "n/made.txt", "made\n");
     put(&w.root, "n/fixed.txt", "fixed\n");
@@ -517,7 +518,7 @@ fn the_fix_up_rides_with_each_hunk_that_applies_and_compiles() {
     at(&w.root, "beside.txt", "b\n");
     super::super::bisect::ride(&w.root, Some(&fix));
     assert_eq!(laid("HEAD"), "g.txt\nn/fixed.txt");
-    // 499 T59: a path left out that HEAD holds stays HEAD's, the rest of the fix-up rides in one commit
+    // a path left out that HEAD holds stays HEAD's, the rest of the fix-up rides in one commit
     reset(&w, &w.y);
     put(&w.root, "f.txt", "left\n");
     let fix = at(&w.root, "kept.txt", "kept\n");
@@ -529,10 +530,10 @@ fn the_fix_up_rides_with_each_hunk_that_applies_and_compiles() {
     assert_eq!(git(&w.root, &["status", "--porcelain"]), "");
 }
 
-// KEPT: A HOLD-OUT MADE WHOLE (468 T176, 497 T62). Kept: the reader's chain is git's `rev-list` over real merges, its start a bringing
-// onto main and its picks `pick_copy`'s (`out::step`'s decider orders them, `out`'s readings tested on git's answers).
-// 497 T62: where the chain before the held change does not merge clean with `origin/main`, every commit past main is picked onto main, as
-// each was before; a merge whose second parent holds the held change leaves with it, and the filing after it stays.
+// A hold-out made whole. Where the chain before the held change does not merge clean with `origin/main`, every commit past main is
+// picked onto main; a merge whose second parent holds the held change leaves with it, and the filing after it stays. End to end
+// because the reader's chain is git's `rev-list` over real merges, its start a bringing onto main and its picks `pick_copy`'s
+// (`out::step`'s decider orders them, `out`'s readings are tested on git's answers).
 #[test]
 fn a_hold_out_whose_chain_stops_on_main_is_picked_onto_main_and_a_merge_bringing_the_held_change_leaves(
 ) {
@@ -576,8 +577,8 @@ fn a_hold_out_whose_chain_stops_on_main_is_picked_onto_main_and_a_merge_bringing
     assert!(files.contains("a.txt") && files.contains("z.txt") && !files.contains("h.txt"));
     let said = git(&w.root, &["show", &format!("{}:p.txt", ref_of("lane-2"))]);
     assert_eq!(said, "main");
-    // 499 T59: the batch's fix-up whose pick goes through leaves out the file it adds into the directory the held change made, and
-    // keeps the rest of its change (lane-628's r671 touched 13 crates of 497 T92's split)
+    // the batch's fix-up whose pick goes through leaves out the file it adds into the directory the held change made, and keeps the
+    // rest of its change
     let made = on(&main, "n/T02.txt", "held\n");
     put(&w.root, "n/fixed.txt", "fixed\n");
     put(&w.root, "g.txt", "g\n");

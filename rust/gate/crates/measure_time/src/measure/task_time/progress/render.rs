@@ -1,4 +1,4 @@
-// The tasks in flight as text (feature 451 T293): a block a builder's task, a block a landing, then one line each for the other
+// The tasks in flight as text: a block for each builder's task, each landing and each page session, then one line each for the other
 // things running, the pool's free trees and the tasks staged in the clone.
 
 use std::fmt::Write as _;
@@ -113,7 +113,7 @@ fn block(out: &mut String, b: &Block, now: f64) {
     table(out, &b.rows);
 }
 
-// One page session's block (471 T08): its runner's line, its open session's context, its sessions' minutes.
+// One page session's block: its runner's line, its open session's context, its sessions' minutes.
 fn page(out: &mut String, p: &PageNow) {
     let _ = writeln!(out, "## Page session: {}\n\n- {}", p.task, p.line);
     let _ = writeln!(
@@ -136,7 +136,7 @@ fn page(out: &mut String, p: &PageNow) {
     table(out, &p.rows);
 }
 
-// The report (the module's doc).
+// The whole report, from its heading to the tasks staged.
 pub fn render(v: &View) -> String {
     let (lo, now) = v.span;
     let mut out = format!(

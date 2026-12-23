@@ -552,6 +552,9 @@ fn the_guards_own_sources_are_guard_writes_from_the_shell_but_their_tests_are_no
         // the two split from `run_state` (501 T46)
         "cd rust/guard/command_rules/src/guards && tee no_poll_hooks.rs",
         "cd rust/guard/upkeep && cat >> Cargo.toml <<'EOF'\nx\nEOF",
+        // the two split from `session` (501 T94)
+        "cd rust/guard/builders/src/guards && tee pool_idle_hooks.rs",
+        "cd rust/guard/questions && cat >> Cargo.toml <<'EOF'\nx\nEOF",
     ] {
         assert_eq!(v(cmd), "guard-write", "{cmd}");
     }
@@ -559,7 +562,7 @@ fn the_guards_own_sources_are_guard_writes_from_the_shell_but_their_tests_are_no
         "cat >> rust/guard/src/guards/make_only_hooks/tests.rs <<'EOF'\nx\nEOF",
         "cd rust/guard/src/shared/tests && tee tree.rs",
         "cd rust/guard/shared/lane/src/context && tee tests.rs",
-        "cd rust/guard/session/src/guards/wake_calls_hooks && tee tests.rs",
+        "cd rust/guard/questions/src/guards/wake_calls_hooks && tee tests.rs",
         "grep -n held rust/guard/src/guards/guard_file_hooks.rs",
     ] {
         assert_eq!(v(cmd), "ok", "{cmd}");

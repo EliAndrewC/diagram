@@ -1,10 +1,11 @@
-// WHAT A GATE'S PHASES LEFT UNNAMED (501 T77): lane-648's attempt 1 (2026-12-22) ended `GATE FAILED: static hooks-test` with no
-// hook suite named - its `make hooks-test` was killed before its summary - and its fix-up was briefed on lint and coverage as if that
-// list were whole. Two readings of an attempt's output for the batch's fix-up:
+// What a gate's phases left unnamed. A gate can fail in a phase and say nothing of what was red in it, as when `make hooks-test`
+// is killed before its summary, and a fix-up briefed on the reds that were read would take that list for the whole. So for the
+// batch's fix-up:
 //
-// - each red suite by its kept log ([`suites`]), a shard its own, so its builder opens the failing cases at once;
-// - each phase the gate's last line names that no red unit is of ([`unread`]), a unit that says so. A phase no unit is ever read of
-//   (`counters-inert`, `seeds`) is always such a one; `preflight` never, its refusal having readers of its own ([`PREFLIGHT`]).
+// - each red suite is given with its kept log ([`suites`]), a shard its own, so its builder opens the failing cases at once;
+// - each phase the gate's last line names that no red unit belongs to becomes a unit that says so ([`unread`]). A phase that no
+//   unit is ever read of (`counters-inert`, `seeds`) is always such a one; `preflight` never is, since its refusal has readers of
+//   its own ([`PREFLIGHT`]).
 
 use super::{plain, Kind, Red, PREFLIGHT, SUITE};
 
@@ -35,20 +36,21 @@ pub fn suites(output: &str) -> Vec<String> {
     out
 }
 
-// Whether `red` is one the phase `phase` of `make done` shows.
+// Whether `red` is one that the phase `phase` of `make done` shows.
 fn is_of(red: &Red, phase: &str) -> bool {
     match (phase, &red.kind) {
         ("static", Kind::Crates(_) | Kind::File(_) | Kind::Test(_))
         | ("hooks-test", Kind::Suite(_) | Kind::Message { .. }) => true,
         ("format", Kind::Crates(_)) => red.of_step("format"),
-        // a path a Rust test's message names, or one a shell check of hooks-test does (489 T99)
+        // one named by a Rust test's message belongs to static, one named by a shell check to hooks-test
         ("static", Kind::Named { test, .. }) => test.contains('/'),
         ("hooks-test", Kind::Named { test, .. }) => !test.contains('/'),
         _ => false,
     }
 }
 
-// The phases `output`'s `GATE FAILED:` line names that none of `reds` is of, each a unit saying its list of reds is not whole.
+// The phases `output`'s `GATE FAILED:` line names that none of `reds` belongs to, each a unit saying that the list of reds is not
+// whole.
 #[must_use]
 pub fn unread(output: &str, reds: &[Red]) -> Vec<String> {
     let text = plain(output);

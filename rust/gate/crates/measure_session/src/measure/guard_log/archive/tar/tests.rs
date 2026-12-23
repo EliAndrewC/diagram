@@ -1,5 +1,5 @@
-// A day's archive read in memory (483 T66): each of GNU tar's forms - pax, GNU long names, a ustar prefix - names its files as `tar`
-// would unpack them, and a cut or foreign archive ends the walk.
+// A day's archive read in memory: each of GNU tar's forms (pax, GNU long names, a ustar prefix) names its files as `tar` would unpack
+// them, and a cut or foreign archive ends the walk.
 
 use std::path::Path;
 use std::process::Command;

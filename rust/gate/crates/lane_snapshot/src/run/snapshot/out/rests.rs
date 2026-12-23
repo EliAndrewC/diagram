@@ -1,25 +1,22 @@
-// A COMMIT THAT RESTS ON A HELD CHANGE'S NEW PATHS (repair r674, batch lane-628 on 2026-12-20): git's pick reads "built on" only
-// where it stops, and a pick does not stop on a file added into a directory the held change made - git makes the directory - nor on an
-// edit its rename detection lays on a moved file's old path. lane-628 held out 497 T92, the gate crates' split (`e669a92ae9`), and
-// picked the merge on it (`6fe654eb50`, fix-up r670 taken into `staging` after the split) as what it changes against its first parent:
-// the pick went through and left `land_filing/src/fast_track/spec_files/rolled_parts/tests.rs` alone in a crate directory with no
-// `Cargo.toml`, every cargo call of the lane's gate refused for the workspace's `gate/crates/*` member, a red that names no unit. So a
-// commit whose change touches a path a held change added, or a path under a directory it made, is BUILT ON it and leaves with it, as a
-// stopped pick's does - read before any pick, from the held changes' own diffs.
+// A commit that rests on paths a held change made. A pick that stops shows that a commit is built on a held change, but not every
+// such commit stops. Git makes a missing directory when a commit adds a file to it, and its rename detection lays an edit of a
+// moved file at the file's old path. So where the held change split a crate in several, a later commit that adds a file to a new
+// crate is picked clean and leaves a crate directory with no `Cargo.toml`: cargo refuses the whole workspace, a red that names no
+// unit. A commit whose change touches a path a held change added, or a path under a directory it made, is therefore built on it and
+// leaves with it. This is read from the held changes' own diffs before any pick.
 //
-// THE BATCH'S OWN FIX-UP IS NEVER BUILT ON (468 T176), so its change on those paths is left out instead (499 T59; lane-628's fix-up
-// r671, e94df64aaa, touched 13 crates of 497 T92's split): a fix-up whose change touches them is never picked whole but taken hunk by
-// hunk (`red::hunks::carry_leaving`), those paths left as the candidate has them - absent - and the rest of it compiled and committed.
-// A bisection's prefix takes it the same way (501 T29, `red::bisect::ride`), but by what the PREFIX lacks ([`lacked`]), not by the held
-// changes alone: a change later in the chain made its directories as a held one did, and no prefix before it holds them.
+// The batch's own fix-up is never read as built on, so its change on those paths is left out instead: it is taken hunk by hunk
+// (`red::hunks::carry_leaving`), those paths left as the candidate has them, absent, and the rest of it compiled and committed. A
+// bisection's prefix takes the fix-up the same way (`red::bisect::ride`), but leaves out what the prefix lacks ([`lacked`]) and not
+// only what the held changes made, since a change later in the chain may have made directories that no prefix before it holds.
 
 use std::collections::HashSet;
 use std::path::Path;
 
 use super::super::super::git;
 
-// What the held changes made: each path one of them added and each directory it made, read without renames (a moved file's new path
-// is a path added).
+// What the held changes made: each path one of them added and each directory it made. Renames are not read as such, so a moved
+// file's new path is a path added.
 #[derive(Debug, Default)]
 pub(super) struct Made {
     paths: HashSet<String>,
@@ -46,7 +43,7 @@ pub(super) fn made_by(tree: &Path, held: &[String]) -> Made {
 }
 
 impl Made {
-    // What commit `to` holds that commit `from` lacks, added: its paths and its directories.
+    // Adds what commit `to` holds and commit `from` lacks: its paths and its directories.
     fn add(&mut self, tree: &Path, from: &str, to: &str) {
         let before: HashSet<String> = git(tree, &["ls-tree", "-r", "-d", "--name-only", from])
             .1
@@ -64,15 +61,15 @@ impl Made {
     }
 }
 
-// The paths of the batch's fix-up `fix` that rest on what `tree`'s HEAD lacks of the tree the fix-up was made on: a path its parent
-// holds and HEAD does not, or one under a directory so (501 T29). None where HEAD holds all its parent does.
+// The paths of the batch's fix-up `fix` that rest on what `tree`'s HEAD lacks of the tree the fix-up was made on: a path that its
+// parent holds and HEAD does not, or one under such a directory. None where HEAD holds all its parent does.
 pub(in crate::run) fn lacked(tree: &Path, fix: &str) -> Vec<String> {
     let mut made = Made::default();
     made.add(tree, "HEAD", &format!("{fix}^1"));
     under(tree, fix, &made)
 }
 
-// The paths commit `to` changes against `from`, without renames, those of `filter`'s status alone where it is given.
+// The paths commit `to` changes against `from`, renames not read as such; only those of the status `filter` where it is given.
 fn changed(tree: &Path, from: &str, to: &str, filter: Option<&str>) -> Vec<String> {
     let only = filter.map(|f| format!("--diff-filter={f}"));
     let mut args = vec!["diff", "--no-renames", "--name-only"];
@@ -86,8 +83,7 @@ pub(super) fn rests_on(tree: &Path, c: &str, made: &Made) -> bool {
     !under(tree, c, made).is_empty()
 }
 
-// The paths commit `c` changes against its first parent that `made` holds or that lie under a directory it made (499 T59: the batch's
-// fix-up takes its change without them).
+// The paths commit `c` changes against its first parent that `made` holds or that lie under a directory it made.
 pub(super) fn under(tree: &Path, c: &str, made: &Made) -> Vec<String> {
     if made.paths.is_empty() {
         return Vec::new();

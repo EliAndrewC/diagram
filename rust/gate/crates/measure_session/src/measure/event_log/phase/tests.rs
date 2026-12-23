@@ -1,4 +1,4 @@
-// The shell's door to the Phase writer (feature 451 T153): each span a line in the one form, a bad span refused whole.
+// The shell's door to the Phase writer: each span a line in the one form, a bad span refused whole.
 
 use l7r_base::env::Rooted;
 use serde_json::Value;
@@ -71,7 +71,7 @@ fn each_span_writes_its_phase_line() {
     assert_eq!(ends, want_ends);
 }
 
-// 451 T414: a failed hook suite's span carries its kept log, relative to the common git directory, as the line's `log`.
+// A failed hook suite's span carries its kept log, relative to the common git directory, as the line's `log`.
 #[test]
 fn a_span_carries_its_kept_log() {
     let d = crate::checks::scratch("measure-phase-door-log");
@@ -145,8 +145,8 @@ fn a_span_it_cannot_read_writes_nothing() {
     assert_eq!(got.len(), 1);
 }
 
-// 451 T286: `--task` names the task the lines are filed under - `closing-checks.sh`'s launch line carries its caller's `T=`, as the
-// call's own `PreToolUse` line does, so the static-run count reads the two under one task.
+// `--task` names the task the lines are filed under, so that `closing-checks.sh`'s launch line stands under the same task as the call
+// that made it, and the count of static runs reads the two together.
 #[test]
 fn a_named_task_is_the_lines_task() {
     let d = crate::checks::scratch("measure-phase-door-task");
@@ -176,8 +176,8 @@ fn a_named_task_is_the_lines_task() {
     );
 }
 
-// 461 T219: `--nested` marks each line `"nested": true` - a launcher's tool build under a holder's slot mark, whose span the
-// holder's own step already holds; a line without it carries no such key.
+// `--nested` marks each line `"nested": true`, for a step whose span another recorded step already holds; a line without it carries no
+// such key.
 #[test]
 fn nested_marks_each_line() {
     let d = crate::checks::scratch("measure-phase-door-nested");
@@ -258,7 +258,7 @@ fn findings_ride_on_each_span_of_the_call_and_on_none_without_them() {
     assert_eq!(r.code, 2);
 }
 
-// 497 T46: `--wide` says on each line why a tool build was told to take a wide slot; a line without it carries no such key.
+// `--wide` says on each line why a tool build was told to take a wide slot; a line without it carries no such key.
 #[test]
 fn wide_says_why_on_each_line() {
     let d = crate::checks::scratch("measure-phase-door-wide");
@@ -279,9 +279,9 @@ fn wide_says_why_on_each_line() {
     assert_eq!(got, [Value::from("newer: a b"), Value::Null]);
 }
 
-// 499 T55: a tool build's own line - the call's last - names the targets cargo compiled (its JSON's `compiler-artifact` lines not
-// fresh, once each, a build script by its package's directory) and the most tokens its broker lent; the slot-wait line before it
-// carries neither, nor does a call without them.
+// A tool build's own line, the call's last, names the targets cargo compiled (its JSON's `compiler-artifact` lines not fresh, once each,
+// a build script by its package's directory) and the most tokens its broker lent; the slot-wait line before it carries neither, nor does
+// a call without them.
 #[test]
 fn the_build_line_names_what_cargo_compiled_and_the_tokens_lent() {
     let d = crate::checks::scratch("measure-phase-door-rebuilt");
@@ -345,8 +345,8 @@ fn the_build_line_names_what_cargo_compiled_and_the_tokens_lent() {
     );
 }
 
-// 499 T55: a JSON file that cannot be read writes no `rebuilt`, one with nothing compiled an empty list; a count that is not one is
-// refused whole, nothing written.
+// A JSON file that cannot be read writes no `rebuilt`, one with nothing compiled an empty list; a count that is not one is refused whole,
+// nothing written.
 #[test]
 fn an_unread_file_writes_no_rebuilt_and_a_bad_count_is_refused() {
     let d = crate::checks::scratch("measure-phase-door-rebuilt-none");
@@ -381,8 +381,8 @@ fn a_target_with_no_name_is_a_question_mark() {
     assert_eq!(super::rebuilt(text), ["?/build", "?"]);
 }
 
-// 499 T84: `--kept-why` names on the build's own line - the call's last - why no kept build ran in its place; the slot-wait line
-// before it carries none.
+// `--kept-why` names on the build's own line, the call's last, why no kept build ran in its place; the slot-wait line before it carries
+// none.
 #[test]
 fn the_build_line_names_why_no_kept_build_ran() {
     let d = crate::checks::scratch("measure-phase-door-kept-why");
