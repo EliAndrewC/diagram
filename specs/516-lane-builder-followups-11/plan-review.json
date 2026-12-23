@@ -153,6 +153,83 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T08": {
+   "section_sha256": "39f85afdfab90f1ebcf4964c2ea29610456596033969f496e2dc24328853d1cf",
+   "reviewed": "2026-12-23",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:516-lane-builder-followups-11#T08@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T08's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR",
+   "accepted_over": {
+    "section_sha256": "fc0293bbc39abe5c3c616066a3ad42d5d6e25168eae2d5175d6829b745f9c1f0",
+    "reviewed": "2026-12-23",
+    "declared": "spec-fidelity",
+    "decisions": [
+     {
+      "id": "D1",
+      "summary": "Every step is a row of docs/settings/builder-steps.json; the check derives the steps from the tree (builder-checks' recipe expanded with no knob set, the hand-in's sources, the make targets the brief and builders' files name, those files' bytes) and refuses an unlisted one",
+      "class": "within",
+      "why": "This is the task line's list and its red for an unlisted step, over the four sources it names."
+     },
+     {
+      "id": "D2",
+      "summary": "The check is asked by the correctness tier's runner at promotion, never in a builder's command, brief or file",
+      "class": "within",
+      "why": "The task line says red at PROMOTION, never in a builder; the GM asked for costly work to sit at promotion or validation."
+     },
+     {
+      "id": "D3",
+      "summary": "A row that is new or asks more than develop's is refused until a reader other than its author adopts it, by a checklist and an agent that starts from REFUSE; the verdict is keyed to the answers read",
+      "class": "within",
+      "why": "The GM asked that the checklist be consulted the next time a builder is modified to add a step; the task line asks for a non-author reader starting from no."
+     },
+     {
+      "id": "D4",
+      "summary": "A step marked out is refused if it runs, or if its row goes without the GM's dated words",
+      "class": "within",
+      "why": "The task line: a step the GM has had taken out comes back only on his word."
+     },
+     {
+      "id": "D5",
+      "summary": "Steps already there are listed with yesterday's cost as the stated one and marked as weighed by nobody; T01 and T03 take the costly ones out",
+      "class": "within",
+      "why": "The GM aimed the checklist at 'the next time you are going to go to modify a builder'; the short run is a separate ask, carried by T01 and T03. The rows are still listed, and say plainly that nobody weighed them."
+     },
+     {
+      "id": "D6",
+      "summary": "Once a UTC day the promotion run sums yesterday's Phase lines by step and writes one owed line of the lane, which wakes the session; check now writes a Phase line under a builder's command",
+      "class": "within",
+      "why": "This is the task line's report to the coordinating session; the added line is what makes the unmeasured checks measurable."
+     },
+     {
+      "id": "D7",
+      "summary": "The day's telling leaves out the minutes of steps marked parallel",
+      "class": "narrowing",
+      "ruling": "NOT LEGITIMATE",
+      "why": "The task line sets the real cost of EACH step against its stated one and reports one past twice it. The GM's 2026-12-23 words name the cost as 'time and memory usage and computation', and a parallel step still spends the last two. The plan's authority is RN-243, words of the GM said to be relayed by the coordinating session; they are not in request.md, so nothing in the record shows he asked for parallel cost to go untold. Telling waiting apart in the row is fine; dropping it from the report is the exception."
+     },
+     {
+      "id": "D8",
+      "summary": "The telling fires only on steps past twice their stated MINUTES; memory is summed by tree but set against no stated figure",
+      "class": "narrowing",
+      "ruling": "NOT LEGITIMATE",
+      "why": "The task line's stated cost has 'waits and memory included' and the GM names memory usage as one of the costs. As written, a step whose memory grows many times over with its minutes unchanged is never reported. The plan does not flag this or claim that comparing memory by step is impossible."
+     },
+     {
+      "id": "D9",
+      "summary": "Lands before T01 and T03 so that the steps they move are weighed; neither waits on it",
+      "class": "within",
+      "why": "An order only; it holds up none of the asked work."
+     }
+    ],
+    "verdict": "BLOCKED"
+   }
   }
  },
  "blocks": {
@@ -245,6 +322,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T08 (the GM, 2026-12-23, RN-242: steps are added to every builder and their cost is never weighed)": {
+   "sha256": "888a5459004d9aff0b1461eb55fc5cbf7f946b111e6ec2ae656cc7fcb1a50bc0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "round-arbiter"
+  },
+  "### T08 Approach (checklist part A)": {
+   "sha256": "fec163d0191e35beda9202bafa8dc4a91b16b689f66901636a97cfde03eb58bb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "round-arbiter"
   }
  },
  "block_reviews": [
@@ -851,6 +940,165 @@
      "class": "within",
      "why": "Neither the request nor the line asks for a measurement after the change before the task closes, and the plan says plainly that it is not measured."
     }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T08 (the GM, 2026-12-23, RN-242: steps are added to every builder and their cost is never weighed)",
+    "### T08 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Every step is a row of docs/settings/builder-steps.json; the check derives the steps from the tree (builder-checks' recipe expanded with no knob set, the hand-in's sources, the make targets the brief and builders' files name, those files' bytes) and refuses an unlisted one",
+     "class": "within",
+     "why": "This is the task line's list and its red for an unlisted step, over the four sources it names."
+    },
+    {
+     "id": "D2",
+     "summary": "The check is asked by the correctness tier's runner at promotion, never in a builder's command, brief or file",
+     "class": "within",
+     "why": "The task line says red at PROMOTION, never in a builder; the GM asked for costly work to sit at promotion or validation."
+    },
+    {
+     "id": "D3",
+     "summary": "A row that is new or asks more than develop's is refused until a reader other than its author adopts it, by a checklist and an agent that starts from REFUSE; the verdict is keyed to the answers read",
+     "class": "within",
+     "why": "The GM asked that the checklist be consulted the next time a builder is modified to add a step; the task line asks for a non-author reader starting from no."
+    },
+    {
+     "id": "D4",
+     "summary": "A step marked out is refused if it runs, or if its row goes without the GM's dated words",
+     "class": "within",
+     "why": "The task line: a step the GM has had taken out comes back only on his word."
+    },
+    {
+     "id": "D5",
+     "summary": "Steps already there are listed with yesterday's cost as the stated one and marked as weighed by nobody; T01 and T03 take the costly ones out",
+     "class": "within",
+     "why": "The GM aimed the checklist at 'the next time you are going to go to modify a builder'; the short run is a separate ask, carried by T01 and T03. The rows are still listed, and say plainly that nobody weighed them."
+    },
+    {
+     "id": "D6",
+     "summary": "Once a UTC day the promotion run sums yesterday's Phase lines by step and writes one owed line of the lane, which wakes the session; check now writes a Phase line under a builder's command",
+     "class": "within",
+     "why": "This is the task line's report to the coordinating session; the added line is what makes the unmeasured checks measurable."
+    },
+    {
+     "id": "D7",
+     "summary": "The day's telling leaves out the minutes of steps marked parallel",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line sets the real cost of EACH step against its stated one and reports one past twice it. The GM's 2026-12-23 words name the cost as 'time and memory usage and computation', and a parallel step still spends the last two. The plan's authority is RN-243, words of the GM said to be relayed by the coordinating session; they are not in request.md, so nothing in the record shows he asked for parallel cost to go untold. Telling waiting apart in the row is fine; dropping it from the report is the exception."
+    },
+    {
+     "id": "D8",
+     "summary": "The telling fires only on steps past twice their stated MINUTES; memory is summed by tree but set against no stated figure",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line's stated cost has 'waits and memory included' and the GM names memory usage as one of the costs. As written, a step whose memory grows many times over with its minutes unchanged is never reported. The plan does not flag this or claim that comparing memory by step is impossible."
+    },
+    {
+     "id": "D9",
+     "summary": "Lands before T01 and T03 so that the steps they move are weighed; neither waits on it",
+     "class": "within",
+     "why": "An order only; it holds up none of the asked work."
+    }
+   ],
+   "tasks": [
+    "T08"
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T08 (the GM, 2026-12-23, RN-242: steps are added to every builder and their cost is never weighed)",
+    "### T08 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The steps are read from the tree (builder-checks with no knob set, the hand-in's named steps, parts and refusals, the make targets the brief and the builders' files name, those files' bytes) and each needs a row",
+     "class": "within",
+     "why": "Covers the four places the task line names. A step behind a knob is not a default builder step, and a brief or file that names one is itself read."
+    },
+    {
+     "id": "D2",
+     "summary": "A row new or asking more than develop's needs a reader's adoption; a step changed with its row unchanged is not re-judged beforehand",
+     "class": "within",
+     "why": "The GM's closing ask is for the next time a step 'that takes extra time' is added. A row that asks more is re-judged, and the day's cost is there for one whose real cost grows."
+    },
+    {
+     "id": "D3",
+     "summary": "Asked in the correctness tier's runner at promotion, in no builder's command, brief or file",
+     "class": "within",
+     "why": "The GM asks that such work be done at promotion or validation and not in a builder; the task line says red at PROMOTION."
+    },
+    {
+     "id": "D4",
+     "summary": "A step marked out is refused if it runs, or if its row goes without the GM's dated words",
+     "class": "within",
+     "why": "Answers the GM's linting example: a step he took out returns on his word alone."
+    },
+    {
+     "id": "D5",
+     "summary": "A checklist and an agent that starts from REFUSE, its verdict recorded with a key of the answers it read",
+     "class": "within",
+     "why": "The separate checklist the GM described, judged by a reader who is not the author."
+    },
+    {
+     "id": "D6",
+     "summary": "Steps already there are listed at yesterday's cost and marked as weighed by nobody; T01 and T03 take the costly ones out",
+     "class": "within",
+     "why": "The task line governs adding a step. The row says plainly that nobody weighed it, and the short-run repair is other tasks' work."
+    },
+    {
+     "id": "D7",
+     "summary": "Waiting is told apart as blocking, parallel with evidence, or not measured, and the telling leaves no kind out",
+     "class": "within",
+     "why": "Answers the last round's D7: parallel minutes are no longer dropped. RN-243's words are not in the bundle, so that attribution was not checked."
+    },
+    {
+     "id": "D8",
+     "summary": "The telling fires past twice the stated minutes or twice the stated gigabyte-minutes",
+     "class": "within",
+     "why": "Answers the last round's D8: memory now has a stated figure to be set against."
+    },
+    {
+     "id": "D9",
+     "summary": "The day's cost sums only the Phase lines of builder-checks and builder-done, so a make target that the brief or a builder's file names outside those two commands is a listed step whose real cost is never set against its stated one",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line, which FR-001 makes the requirement, says the day's real cost of EACH step is set against its stated one, and its list includes the brief and the builders' files. The plan lists those targets as steps, and its own goal says a step that costs more than was said is known the next day; for these it is not. A command that runs can be timed, the plan claims no impossibility and does not state the gap. A costly step put in the brief and stated as nearly free is the GM's complaint exactly. A line of prose or a file's bytes, which run nothing, is a different case with no run to time, and is not faulted."
+    },
+    {
+     "id": "D10",
+     "summary": "Order and exits: lands before T01 and T03 with neither waiting on it; a red is recorded and a claim that it cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "Sequencing only; it leaves out nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T08 (the GM, 2026-12-23, RN-242: steps are added to every builder and their cost is never weighed)",
+    "### T08 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:516-lane-builder-followups-11#T08@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T08's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T08"
    ]
   }
  ]

@@ -1092,6 +1092,21 @@ lane-start:     ## [project] start the landing lane's runner, detached (l7r-gate
 lane-stop:      ## [project] stop the landing lane's runner: after the batch in flight (waited for up to 10 s, then left asked), or with NOW=1 at once - its process group ended and its stop line written, its open batch resumed at the next make lane-start (feature 461 T12); the correctness tier's runner beside it, after its snapshot in flight (461 T135); TIER=lane (validation's runner) or TIER=check (promotion's) stops that one alone, the other's check or batch untouched, and NOW=1 with no TIER stops neither: it says what each would lose and asks for the one (497 T86)   [NOW=1] [TIER=lane|check]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane stop $(if $(NOW),--now,) $(if $(TIER),--tier "$(TIER)",)
 
+# PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion
+# Never add this to builder-checks, builder-done or the brief: it is the check of what those cost. A build that predates the check answers
+# with a usage exit, and is made again.
+builder-steps:  ## [project] the steps every builder pays for against docs/settings/builder-steps.json, refusing one with no row, one no reader has adopted and one the GM had taken out (docs/process/builder-step-checklist.md); once a day it also tells the coordinating session each step past twice its stated minutes or memory; the correctness tier runs it at each promotion, a builder never
+	@top="$$(git rev-parse --show-toplevel)"; g="$$top/scripts/gates/l7r-gate.sh"; L7R_GATE_STALE_OK=1 "$$g" check builder-steps "$$top" --daily; c=$$?; \
+	if [ $$c -eq 2 ]; then "$$g" check builder-steps "$$top" --daily; c=$$?; fi; exit $$c
+
+builder-steps-cost: ## [project] what each step of a builder took on a day, all builders together, waits included, longest first: its minutes, the minutes its row states, the gigabyte-minutes its trees held and the ones its row states, how many times it ran   DAY=YYYY-MM-DD
+	@if [ -z "$(DAY)" ]; then printf 'make builder-steps-cost: DAY=YYYY-MM-DD is required\n' >&2; exit 2; fi
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check builder-steps "$$(git rev-parse --show-toplevel)" --cost "$(DAY)"
+
+builder-step-judged: ## [project] record the builder-step-check agent's verdict on one step's row of docs/settings/builder-steps.json, on the answers it holds now   STEP="<step>" VERDICT=adopt|refuse BY=<the agent's id>
+	@if [ -z "$(STEP)" ] || [ -z "$(VERDICT)" ] || [ -z "$(BY)" ]; then printf 'make builder-step-judged: STEP="<step>" VERDICT=adopt|refuse BY=<the agent id> are required\n' >&2; exit 2; fi
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check builder-steps "$$(git rev-parse --show-toplevel)" --judge "$(STEP)" "$(VERDICT)" "$(BY)"
+
 check-tier:     ## [project] the correctness tier's goal, which does nothing: its runner runs each of check-tier-checks as make check-tier <target> in its tree, so the checks' Phase lines carry make=check-tier, booked apart from blocking time (feature 461 T135, plan D20)
 	@:
 
@@ -1955,6 +1970,9 @@ rust-compiles:    ## [project] the landing lane's compile check of a fix-up carr
 # spec-lint, md-size, comment-form and process-idents, the last over the refs.json lists written first; audit-register is the landing
 # tier's (462 T592). The green is kept for exactly the files it read (scripts/gates/builder-green.sh), and make builder-done confirms it and
 # runs none. With no CRATE= they run alone and compile nothing: documents, a plan section written since the crates' green.
+# A STEP ADDED HERE IS PAID FOR BY EVERY BUILDER, many times a day: docs/process/builder-step-checklist.md first, and its row in
+# docs/settings/builder-steps.json, or the promotion refuses it.
+# PROCESS: BUILDER_STEP_WEIGHED.row_judged
 # the crates that hold process-idents: where the tree edits one, builder-checks shows its red and does not count it
 CHECKS_HELD = rust/gate/crates/checks rust/gate/crates/process_checks
 builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree - a comment-only delta (l7r-gate rust comments, 485 T58) running the format alone, else the changed Rust files of every crate CRATE= names formatted first (rustfmt, one line naming what it rewrote; never red on format alone, 462 T586), then each crate's tests that reach what the delta changed and its declared readers of the tree - the whole crate where the change cannot be followed (its manifest, build.rs, a data file, a line no rule names); the correctness tier runs each changed crate whole (489 T80) -, then every crate built on one of them compiled, `cargo check --all-targets`, kept by its key (477 T281: T265's E0308 in a rust/gate caller of rust/guard/shared reached staging), then their tests that reach, by name, a function or item the delta changed (477 T326: T311's plan change reddened two land tests on develop), all reported, red if any is - before any of those, right after the format, every check that compiles nothing, a red among them ending the run with nothing compiled (497 T36): spec-lint over the whole of each spec file the tree touches (seconds; BUILDER_SPEC_LINT=0 skips it, 462 T629) and process-idents' problems naming the delta's files (a setting uncited, a citation without its summary, a stale baseline row; 477 T292), the lists of the touched idents written first, md-size and the comment form, each asked of an l7r-gate there is, none built or waited for (516 T21); each green is kept for exactly the files it read, which make builder-done confirms, and with no CRATE= the checks that compile nothing run alone (516 T01) - the function length and the 1,000-line bar are lint, promotion's - lint (BUILDER_LINT=1, which only a lint-repair brief names, 464 T153) and the push's audit-register row over the tree's delta (BUILDER_AUDIT_REGISTER=1, 451 T527) only on their knob, each run at the landing tier otherwise (462 T592, the GM 2026-11-29); no coverage: a builder writes its tests aiming at 100% and never measures it, the landing tier does (489 T69, the GM 2026-12-18, reversing 477 T678; BUILDER_COVER=1, the opt-in, covers the crates CRATE= names once every check above is green); no hook suites: those run once at the landing's gate over the batch (451 T308)   [CRATE="<dir> ..."]

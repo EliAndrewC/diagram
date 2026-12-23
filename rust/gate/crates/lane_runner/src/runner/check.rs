@@ -306,6 +306,11 @@ pub fn work(run: &mut Run) -> Result<String, String> {
     }
 }
 
+// What the tier runs after the knob's checks, whatever the knob names: the list of what builders pay for (`make builder-steps`). It is
+// asked here once for all because no builder may be made to ask it, and last because it then uses the program the checks have built.
+// PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion
+pub const STEPS: &str = "builder-steps";
+
 // The tier's knobs `check-tier-wait-s` and `check-tier-checks`. They are read from the clone's switch record before each step, so
 // that a `make tiers SET=` reaches a tier already running.
 //
@@ -319,7 +324,11 @@ pub fn knobs(common: &Path) -> Result<(f64, Vec<String>), String> {
         reason = "a wait in seconds, far below the 2^52 an f64 holds exactly"
     )]
     let wait = seconds(common, CHECK_TIER_WAIT_S)? as f64;
-    Ok((wait, targets(common, CHECK_TIER_CHECKS)?))
+    let mut checks = targets(common, CHECK_TIER_CHECKS)?;
+    if !checks.iter().any(|c| c == STEPS) {
+        checks.push(STEPS.to_owned());
+    }
+    Ok((wait, checks))
 }
 
 // `l7r-gate lane --work --tier check <common>`: the tier's detached runner. It takes its lock, or leaves at once where another won

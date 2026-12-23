@@ -1,0 +1,66 @@
+{
+  "label": "RULED",
+  "summary": "A step is added to every builder only when its cost has been weighed by someone other than its author",
+  "values": [
+    {
+      "name": "PAST",
+      "value": 2.0,
+      "date": "2026-12-23",
+      "measurement": null,
+      "at": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs:PAST"
+    },
+    {
+      "name": "OVER_MIN",
+      "value": 5.0,
+      "date": "2026-12-23",
+      "measurement": null,
+      "at": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs:OVER_MIN"
+    },
+    {
+      "name": "OVER_GB_MIN",
+      "value": 5.0,
+      "date": "2026-12-23",
+      "measurement": null,
+      "at": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs:OVER_GB_MIN"
+    },
+    {
+      "name": "GROWN",
+      "value": 1000,
+      "date": "2026-12-23",
+      "measurement": null,
+      "at": "rust/gate/crates/checks/src/checks/builder_steps/list.rs:GROWN"
+    }
+  ],
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a step is found in the builders that neither make builder-steps nor its daily telling named, or a step told of on three days running still stands as it was"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/checks/src/checks/builder_steps.rs compares the list with the tree and tells the day's costs; rust/gate/crates/lane_runner/src/runner/check.rs runs it at each promotion"
+    },
+    {
+      "kind": "checklist",
+      "what": "docs/process/builder-step-checklist.md, answered in the step's row and judged by the builder-step-check agent"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "make builder-steps-cost DAY=<yesterday>: every step's real minutes beside its stated ones; recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/checks/src/checks/builder_steps/tests.rs::what_cannot_be_read_is_refused",
+      "why": "what the check says where a file it reads is missing; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/lane_runner/src/runner/check/tests.rs",
+      "why": "how the promotion's runner starts, stops and is held; asserts no rule of this card but the one its last test names"
+    }
+  ]
+}
