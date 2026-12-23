@@ -361,6 +361,76 @@ fn the_session_s_walk_passes_the_runner_s_picks_over_and_the_runner_s_walk_names
     drop(held);
 }
 
+// Catches a session that briefs by hand what promotion's runner is about to start, with no run list standing: the whole ranking is that
+// runner's, and a task it was refused is not handed back, save a light task, whose builder it does not start.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_refusal_with_no_run_list_gives_nothing_back_to_the_session() {
+    let (_dir, clone) = world("run-stand-in", "");
+    let common = clone.join(".git");
+    let lane = common.join("l7r-lane");
+    std::fs::create_dir_all(&lane).unwrap();
+    let r = ranked(&clone, "");
+    assert!(r.run.is_none());
+    let asked = || {
+        let (kept, said) = run_mod::runners_said(&common, &r);
+        (names_of(&kept), said)
+    };
+    let all: Vec<String> = r.work.iter().map(|w| w.work.name()).collect();
+    let by = l7r_lane::tiers::By {
+        why: "511 T23",
+        who: "test",
+        utc: "2026-12-23T00:00:00Z",
+    };
+    let set = |k: &str, to: &str| l7r_lane::tiers::set(&clone, k, to, by).unwrap();
+    set(l7r_lane::tiers::RUN_DISPATCH, "runner");
+    set(l7r_lane::tiers::HAND_IN_BASE, "staged");
+    // no runner of promotion's lives: the session's
+    assert_eq!(asked(), (all.clone(), Vec::new()));
+    let held = l7r_base::tool::flock_within(&lane.join(l7r_lane::lane_wake::CHECK_LOCK), 1.0);
+    let held = held.unwrap().unwrap();
+    let takes = |n: &str| format!("passed over: {n} - {}", run_mod::RUNNER_TAKES);
+    let named: Vec<String> = r
+        .work
+        .iter()
+        .map(|w| takes(&run_mod::runner_name(&w.work)))
+        .collect();
+    assert_eq!(asked(), (Vec::new(), named.clone()));
+    let refused = |run: &str| {
+        let line = |w: &Ranked| {
+            let name = run_mod::runner_name(&w.work);
+            serde_json::json!({"utc": "t", "event": "move", "move": run_mod::RUNNER_REFUSED, "task": name, "run": run})
+        };
+        let lines: Vec<String> = r.work.iter().map(|w| format!("{}\n", line(w))).collect();
+        put(&lane.join("lane.jsonl"), &lines.concat());
+    };
+    refused(pool_run::STAND_IN);
+    assert_eq!(asked(), (Vec::new(), named));
+    // a documentation task is the session's: the runner starts no light builder of its own accord. Its line is read in the coordinator's
+    // tree
+    let own = "specs/462-efficiency-backlog/tasks.md";
+    let text = std::fs::read_to_string(clone.join(own)).unwrap();
+    let tagged = text.replace("- [ ] T533 disk", "- [ ] T533 [kind: docs/tooling] disk");
+    let tree = l7r_base::layout::Layout::from_common(&common).coordinator();
+    put(&tree.join(own), &tagged);
+    assert_eq!(asked().0, ["462 T533"]);
+    assert!(l7r_base::tool::flock(&held, "-u"));
+}
+
+// Catches a page of lines where the runner takes a ranking of hundreds.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn the_runner_s_picks_past_the_first_few_are_counted() {
+    let taken: Vec<String> = (1..=7).map(|n| format!("477 T{n}")).collect();
+    let said = run_mod::taken_said(&taken);
+    assert_eq!(said.len(), 6);
+    assert_eq!(
+        said[5],
+        format!("passed over: 2 more - {}", run_mod::RUNNER_TAKES)
+    );
+    assert_eq!(run_mod::taken_said(&taken[..5]).len(), 5);
+}
+
 // With no run standing, a priority set by `make prioritize` ranks first after an owed repair, the rest in the policy's order behind
 // it, nothing passed over; cleared, the policy's order again.
 #[test]
@@ -452,9 +522,9 @@ fn a_repair_the_session_passes_to_the_runner_is_named_by_the_runner_s_walk_at_a_
 #[test]
 fn an_owed_repair_is_named_by_the_session_s_walk_at_a_full_count() {
     use crate::builder_queue::{idle_walk_in, Verdict};
-    l7r_base::env::set("L7R_BUILDERS_LIGHT", "0");
     let (_dir, clone) = world("run-session-count", "");
     let common = clone.join(".git");
+    crate::builder_queue::light::record(&common, 0);
     let at = |b: &str| {
         let p = clone.join(".worktrees").join(b);
         std::fs::create_dir_all(&p).unwrap();
@@ -482,7 +552,6 @@ fn an_owed_repair_is_named_by_the_session_s_walk_at_a_full_count() {
     let read = l7r_lane::lane_wake::Reading::new(common.clone());
     let none = idle_walk_in(&clone, 1, "462 T301 (repair r1)", &read, |_| None::<String>);
     assert_eq!(none.verdict, Verdict::Quiet);
-    l7r_base::env::unset("L7R_BUILDERS_LIGHT");
 }
 
 // A listed task built and ticked inside another task's hand-in (`make builder-done ALSO=`) is never offered, whatever the tree's

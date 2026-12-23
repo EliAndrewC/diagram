@@ -1,14 +1,16 @@
 {
- "captured": "2026-12-23T17:45:07+00:00",
+ "captured": "2026-12-23T17:38:47+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/2548856/1/166",
- "first": "03/03dbd6e5415c/20261223T174507Z",
+ "first": "03/03dbd6e5415c/20261223T173841Z",
  "gm_copies": [],
- "keys": [],
+ "keys": [
+  "shoshiki-shirabe-16-ndl-2548856"
+ ],
  "notes": [
   "0520-what-did-a-brazier-cost-and-the-means-of-making-fire.notes.html"
  ],
  "outcome": "archived",
- "path": "03/03dbd6e5415c/20261223T174507Z",
+ "path": "03/03dbd6e5415c/20261223T173841Z",
  "reason": "",
  "revision": "",
  "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",

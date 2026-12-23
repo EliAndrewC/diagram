@@ -300,6 +300,9 @@ pub mod owed;
 pub mod reading;
 pub use reading::Reading;
 
+pub mod dispatcher;
+pub use dispatcher::{dispatcher_lives, in_promotion, promotion_dispatches};
+
 pub mod ancestry;
 
 pub mod heartbeat;

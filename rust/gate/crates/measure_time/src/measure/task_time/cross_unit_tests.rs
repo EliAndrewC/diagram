@@ -36,17 +36,10 @@ fn landing(t0: f64, t1: f64) -> Batch {
 
 // The places default to the pool's own count, never to a copy of it, which would go stale when the pool's changes.
 #[test]
-fn the_builder_places_are_l7r_builders_else_the_pool_s_count() {
-    assert_eq!(
-        (
-            cap_of(Some(" 2 "), None),
-            cap_of(Some("x"), None),
-            cap_of(None, None)
-        ),
-        (2, CAP, CAP)
-    );
+fn the_builder_places_are_the_recorded_count_else_the_pool_s() {
+    assert_eq!(cap_of(None), CAP);
     assert_eq!(CAP, l7r_queue::builder_queue::BUILDERS);
-    // the clone's recorded count (`make builders-set`), the environment over it
+    // the clone's recorded count (`make builders-set`)
     let t = l7r_base::tempdir::TempDir::new("cross-cap-recorded");
     std::fs::create_dir_all(t.path().join(".git")).unwrap();
     std::fs::create_dir_all(t.path().join("docs/settings")).unwrap();
@@ -55,13 +48,7 @@ fn the_builder_places_are_l7r_builders_else_the_pool_s_count() {
         r#"{"builders": {"state": "5"}}"#,
     )
     .unwrap();
-    assert_eq!(
-        (
-            cap_of(None, Some(t.path())),
-            cap_of(Some("2"), Some(t.path()))
-        ),
-        (5, 2)
-    );
+    assert_eq!(cap_of(Some(t.path())), 5);
 }
 
 // At four places with three trees held, the fourth tree left free during a landing counts.
@@ -78,7 +65,7 @@ fn a_fourth_tree_free_during_a_landing_counts_at_four_places() {
         &[landing(20.0, 40.0)],
         &[],
         (0.0, 100.0),
-        cap_of(None, None),
+        cap_of(None),
     );
     assert!((c.idle - 20.0).abs() < 1e-9, "{c:?}");
     assert_eq!(c.cap, 4);

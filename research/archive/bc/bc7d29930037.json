@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T17:43:40+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2588438/R0000025/full/2400,/0/default.jpg",
+ "first": "bc/bc7d29930037/20261223T174333Z",
+ "gm_copies": [],
+ "keys": [
+  "edo-vagrants-workhouse-1842-ndl-2588438"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "bc/bc7d29930037/20261223T174333Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "245bbe93253f5d7613ac3e431cfeb2ec8f3cb29fb69cde484f02976b81c12d47",
+ "url": "https://dl.ndl.go.jp/api/iiif/2588438/R0000025/full/2400,/0/default.jpg"
+}

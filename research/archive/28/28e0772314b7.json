@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T17:46:31+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/969719/R0000041/full/2400,/0/default.jpg",
+ "first": "28/28e0772314b7/20261223T174628Z",
+ "gm_copies": [],
+ "keys": [
+  "yamagata-keizai-shiryo-ndl-969719"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "28/28e0772314b7/20261223T174628Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "ac156625289cea7f05ad3fcac2b20f461582be9a6594a2a21e013578443c6e29",
+ "url": "https://dl.ndl.go.jp/api/iiif/969719/R0000041/full/2400,/0/default.jpg"
+}

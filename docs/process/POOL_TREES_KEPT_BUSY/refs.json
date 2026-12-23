@@ -86,6 +86,10 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.no_handout_passes`"
     },
     {
+      "file": "rust/guard/shared/lane/src/lane_wake/dispatcher.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
+    },
+    {
       "file": "rust/guard/shared/lane/src/pool_hold.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`"
     },
@@ -184,6 +188,7 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/review-ledger/2026-12-30.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
+    "rust/gate/crates/lane/src/flow/tests/in_promotion.rs",
     "rust/gate/crates/lane/src/flow/tests/last_check.rs",
     "rust/gate/crates/lane/src/flow/tests/stopped.rs",
     "rust/gate/crates/lane/src/pool_run.rs",
@@ -209,6 +214,7 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/restart.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/stop.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/retry.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/room.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/sized.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/twice.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/withdrawn.rs",
@@ -236,6 +242,8 @@
     "rust/guard/session/src/guards/builder_brief_hooks/tests.rs",
     "rust/guard/shared/lane/src/clone_refused.rs",
     "rust/guard/shared/lane/src/clone_refused/tests.rs",
+    "rust/guard/shared/lane/src/lane_wake/dispatcher.rs",
+    "rust/guard/shared/lane/src/lane_wake/dispatcher/tests.rs",
     "rust/guard/shared/lane/src/pool_hold.rs",
     "rust/guard/shared/lane/src/pool_hold/run.rs",
     "rust/guard/shared/lane/src/pool_hold/run/tests.rs",
@@ -438,6 +446,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "501 T68"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "511 T23"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history/01.md",
@@ -1618,6 +1630,10 @@
       "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
     },
     {
+      "file": "rust/gate/crates/lane/src/flow/tests/in_promotion.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
       "file": "rust/gate/crates/lane/src/flow/tests/last_check.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
@@ -1723,6 +1739,10 @@
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/retry.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/room.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {
@@ -1866,6 +1886,14 @@
       "rule": "POOL_TREES_KEPT_BUSY.no_handout_passes"
     },
     {
+      "file": "rust/guard/shared/lane/src/lane_wake/dispatcher.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/lane_wake/dispatcher/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
       "file": "rust/guard/shared/lane/src/pool_hold.rs",
       "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
     },
@@ -1880,6 +1908,10 @@
     {
       "file": "rust/guard/shared/lane/src/pool_hold/run/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.run_list"
+    },
+    {
+      "file": "rust/guard/shared/lane/src/pool_hold/run/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {
       "file": "rust/guard/shared/lane/src/pool_hold/run/tests/first.rs",

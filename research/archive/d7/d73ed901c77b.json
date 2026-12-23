@@ -1,14 +1,16 @@
 {
- "captured": "2026-12-23T17:48:17+00:00",
+ "captured": "2026-12-23T18:01:01+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/950887/1/124",
- "first": "d7/d73ed901c77b/20261223T174809Z",
+ "first": "d7/d73ed901c77b/20261223T180059Z",
  "gm_copies": [],
- "keys": [],
+ "keys": [
+  "wagaie-wagahan-ndl-950887"
+ ],
  "notes": [
   "0519-what-did-a-lantern-cost.notes.html"
  ],
  "outcome": "archived",
- "path": "d7/d73ed901c77b/20261223T174809Z",
+ "path": "d7/d73ed901c77b/20261223T180059Z",
  "reason": "",
  "revision": "",
  "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",

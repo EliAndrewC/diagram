@@ -19,9 +19,10 @@
 //   each logged. The correctness tier's repair builder is ended the same way once its hand-in has answered every task its brief named
 //   (`dispatch/builder/tier.rs`'s `reap`).
 //
-// Made on the runner's own threads beside the step, so that none waits for a gate:
-// - what follows a builder's end ([`ended`]): a builder silent past its bound is ended, and a repair builder's end is acted on, its
-//   fix-up started again or its `owed` line written unmoved (`woke`). Any builder whose final message stands is ended too
+// Made on a runner's own threads beside the step, so that none waits for a gate. The runner that starts the pool's builders, promotion's
+// at the `staged` base (`l7r_lane::lane_wake::in_promotion`), makes these:
+// - what follows a builder's end ([`ended`]): a builder silent past its bound is ended, and the end of a red promotion's repair builder
+//   is acted on, its `owed` line written unmoved (`woke`). Any builder whose final message stands is ended too
 //   (`crate::dispatch::finished`).
 // - `run-dispatch`, `run-ended`, `run-refused` and `run-landed` (`crate::dispatch::run`), every poll: at the `run-dispatch` knob's
 //   `runner`, the run list's next task is briefed into a freed pool tree and its builder started headless; its end is read from its
@@ -30,6 +31,9 @@
 // - `run-dry` (`crate::dispatch::run::dry`): a run list with fewer tasks to start than trees free, said once a list.
 // - `restart-review`, `restart-verdict` and `restart-brief` (`crate::dispatch::run::restart`): a task stopped past the runner's own
 //   restarts read by a fresh reviewer, its verdict, and the restart made.
+//
+// The lane's own runner makes what follows the end of its batch's fix-up builder ([`fixups`]) at every base: the fix-up started again,
+// or its `owed` line written unmoved. Validation being held or switched off holds that and no other builder.
 //
 // Made on the session's word: `run-stopped` (`crate::dispatch::run::stop`), a run-list builder stopped by `make run-stop`, with its
 // `reason`; and `restart-override`, the session's word over a restart's verdict.
@@ -87,10 +91,9 @@ pub fn sweep(common: &Path, now: &str) -> Vec<Value> {
     made
 }
 
-// WHAT FOLLOWS A REPAIR BUILDER'S END, made at `now` by the runner's thread of the ends (`crate::dispatch::run::ends`) beside the
-// batch's step, or a repair would stand owed and unseen for as long as a gate runs (`proc` is the `/proc` read; `env` gives the home,
-// the bound and the programs). Returns the move and `owed` lines written. The step restarts the same repairs when reds are appended,
-// so each is acted on under its repair's turn (`crate::dispatch::run::one_path`).
+// WHAT FOLLOWS A BUILDER'S END, made at `now` by the thread of the ends (`crate::dispatch::run::ends`) beside the runner's step, or a
+// repair would stand owed and unseen for as long as a gate runs (`proc` is the `/proc` read; `env` gives the home and the bound).
+// Returns the move and `owed` lines written. What follows a batch's fix-up builder is [`fixups`]'.
 #[must_use]
 pub fn ended(
     common: &Path,
@@ -99,20 +102,36 @@ pub fn ended(
     proc: &Path,
 ) -> Vec<Value> {
     use crate::dispatch::{builder, silent};
-    // A builder the runner started whose transcript stands silent past its bound is ended, and a fix-up builder so ended is started
-    // again on its repair (a run-list builder's task is briefed again by `dispatch::run::ended`).
+    // A builder a runner started whose transcript stands silent past its bound is ended (a run-list builder's task is then briefed
+    // again by `dispatch::run::ended`, a fix-up's by [`fixups`]).
     let home = PathBuf::from(env("HOME").unwrap_or_default());
     let bound = l7r_lane::lane_wake::silent::bound(env);
     let mut made = silent::reap(common, now, proc, &home, bound);
-    // With validation switched off the landing tier dispatches nothing, so no fix-up builder is started again.
-    if !l7r_lane::validation::off(common) {
-        made.extend(silent::restart_fixups(common, env, proc));
-    }
-    // A fix-up builder the runner started that ended with nothing handed in: its owed line written again, a wake.
-    made.extend(builder::wake(common, now, proc));
-    // The same for a red merge's repair builder that the lane's batch started through the tier's owe. It is swept here too, since the
-    // tier's runner, which sweeps its own, may have ended for want of work.
+    // A red merge's repair builder that ended with nothing handed in, one the lane's batch started through the tier's owe too: its
+    // owed line written again, a wake. The tier's runner sweeps its own after each step, which can be a whole check away.
     made.extend(builder::tier::wake(common, now, proc));
+    made
+}
+
+// WHAT FOLLOWS THE END OF A BATCH'S FIX-UP BUILDER, made at `now` by the lane's own runner, as [`ended`] is by the one that starts the
+// pool's builders: one ended for its silence is started again on its repair, and one that ended with nothing handed in has its owed line
+// written again, a wake. The step restarts the same repairs when reds are appended, so each is acted on under its repair's turn
+// (`crate::dispatch::run::one_path`).
+#[must_use]
+pub fn fixups(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    now: &str,
+    proc: &Path,
+) -> Vec<Value> {
+    use crate::dispatch::{builder, silent};
+    // With validation switched off the landing tier dispatches nothing, so no fix-up builder is started again.
+    let mut made = if l7r_lane::validation::off(common) {
+        Vec::new()
+    } else {
+        silent::restart_fixups(common, env, proc)
+    };
+    made.extend(builder::wake(common, now, proc));
     made
 }
 

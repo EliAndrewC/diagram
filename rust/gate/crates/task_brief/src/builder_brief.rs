@@ -856,7 +856,9 @@ pub(crate) fn hinted(
     let departed = if main || repair.is_some() || closing {
         None
     } else {
-        match departure(&clone, &common, &key, &bundle, &env.sched, env) {
+        // the runner's own brief: under its marker, or a process of its that holds the task's turn (`run_held::enter`)
+        let own = env.lane_agent || runs == Some(true);
+        match departure(&clone, &common, (&key, &bundle), own, env) {
             Ok(d) => d,
             Err(why) => return refused(why),
         }

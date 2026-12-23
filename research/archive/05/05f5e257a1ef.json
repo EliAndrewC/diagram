@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T18:01:08+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/950887/R0000124/full/2400,/0/default.jpg",
+ "first": "05/05f5e257a1ef/20261223T180105Z",
+ "gm_copies": [],
+ "keys": [
+  "wagaie-wagahan-ndl-950887"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "05/05f5e257a1ef/20261223T180105Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "e3c02e8409a2305a637fc1d61a352e99e0d4eb1871417b3a36ef70995507a20c",
+ "url": "https://dl.ndl.go.jp/api/iiif/950887/R0000124/full/2400,/0/default.jpg"
+}

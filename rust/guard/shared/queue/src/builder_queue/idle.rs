@@ -67,7 +67,7 @@ pub fn idle_walk_in<R>(
     read: &l7r_lane::lane_wake::Reading,
     refused: impl FnMut(&crate::handout::Pick) -> Option<R>,
 ) -> Walk<R> {
-    let lights = l7r_base::builder_pool::lights();
+    let lights = l7r_lane::tiers::lights_at(clone);
     walk_as(clone, (builders, lights, skip), read, false, refused)
 }
 

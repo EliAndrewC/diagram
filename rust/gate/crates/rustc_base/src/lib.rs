@@ -26,12 +26,7 @@ fn re(pattern: &str) -> Regex {
 // promotion waits for as if it were set. Develop's tool refresh takes the slot without it, by `build_slot_take`'s own argument.
 pub const BUILD_CRITICAL: &str = "L7R_BUILD_CRITICAL";
 
-// THE BUILDER COUNTS OF A SHELL: each is one command's word over the clone's recorded setting, so neither a test, which records its own
-// count in its own fixture, nor the lane's runner, which serves the recorded one, takes it from the shell that started it. A runner
-// started from a shell that exports them would otherwise hand them to the checks it runs, whose tests then fail.
-pub const BUILDER_COUNTS: [&str; 3] = ["L7R_BUILDERS", "L7R_BUILDER_POOL", "L7R_BUILDERS_LIGHT"];
-
-// The compiler-token pool's size, a shell's word as those are (`rustc`'s `slot/pool.rs` reads it). The runner's start drops it with
+// The compiler-token pool's size, a shell's word (`rustc`'s `slot/pool.rs` reads it). The runner's start drops it with
 // them; a check's cargo keeps it, for `lane_watch`'s token split reads each cargo's beside its `make`'s.
 pub const BUILD_TOKENS: &str = "L7R_BUILD_TOKENS";
 

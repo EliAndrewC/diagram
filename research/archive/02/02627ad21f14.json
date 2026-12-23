@@ -1,14 +1,15 @@
 {
- "captured": "2026-12-23T15:55:39+00:00",
+ "captured": "2026-12-23T16:00:02+00:00",
  "final_url": "https://zh.wikisource.org/wiki/%E9%99%94%E9%A4%98%E5%8F%A2%E8%80%83/33",
  "first": "02/02627ad21f14/20261223T155531Z",
  "gm_copies": [],
  "keys": [
-  "gaiyu-congkao-33"
+  "gaiyu-congkao-33",
+  "zhao-yi-gaiyu-congkao-33"
  ],
  "notes": [],
  "outcome": "archived",
- "path": "02/02627ad21f14/20261223T155531Z",
+ "path": "02/02627ad21f14/20261223T160000Z",
  "reason": "",
  "revision": "2610636",
  "sha256": "fd4235ad49a74ba0dacf9f5e8f319a8abd04445aa1a0beb17fc59ae191884f60",

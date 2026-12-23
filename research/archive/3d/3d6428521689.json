@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T18:38:08+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2571674/R0000059/full/2400,/0/default.jpg",
+ "first": "3d/3d6428521689/20261223T183804Z",
+ "gm_copies": [],
+ "keys": [
+  "ruiju-senyo-27-ndl-2571674"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "3d/3d6428521689/20261223T183804Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "addabb98b66a29dd4678f0b53d84b531b1a403d20c8f771f8c2fad45798622ce",
+ "url": "https://dl.ndl.go.jp/api/iiif/2571674/R0000059/full/2400,/0/default.jpg"
+}

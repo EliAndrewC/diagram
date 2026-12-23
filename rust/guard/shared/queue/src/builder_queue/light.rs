@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use l7r_base::builder_pool::{lights, Tree, LIGHT_NAME};
+use l7r_base::builder_pool::{Tree, LIGHT_NAME};
 use l7r_base::layout::Layout;
 use l7r_records::procedure::close_out::NAME as CLOSE_OUT;
 
@@ -39,13 +39,24 @@ pub fn line(line: &str) -> bool {
         || l7r_lane::builder_brief::measurement(line).is_some()
 }
 
+// The light builders' count recorded in a test's clone, beside whatever its record holds.
+#[cfg(test)]
+pub(crate) fn record(common: &Path, count: usize) {
+    let at = l7r_lane::tiers::clone_of(common).join(l7r_lane::switches::FILE);
+    let read = std::fs::read_to_string(&at).unwrap_or_else(|_| "{}".to_owned());
+    let mut all: Value = serde_json::from_str(&read).unwrap();
+    all[l7r_lane::tiers::BUILDERS_LIGHT] = serde_json::json!({ "state": count.to_string() });
+    std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+    std::fs::write(at, all.to_string()).unwrap();
+}
+
 // The tasks read, each feature's text once: a walk asks of many picks.
 pub struct Lights {
     clone: PathBuf,
     common: PathBuf,
     texts: RefCell<BTreeMap<String, String>>,
     back: OnceCell<Vec<Value>>,
-    // The light builders at once (`builder_pool::lights`): at 0 no task is light.
+    // The light builders at once (`l7r_lane::tiers::lights`): at 0 no task is light.
     pub count: usize,
 }
 
@@ -53,7 +64,7 @@ impl Lights {
     // The reader of the coordinator's tree `clone`, its pool's log under `common`.
     #[must_use]
     pub fn new(clone: &Path, common: &Path) -> Self {
-        Self::at(clone, common, lights())
+        Self::at(clone, common, l7r_lane::tiers::lights(common))
     }
 
     // [`Lights::new`] at a light count of `count`, as a caller carries it.
@@ -96,6 +107,14 @@ impl Lights {
                 .and_then(|l| l7r_records::procedure::of(&l))
                 .is_some_and(|p| p.is_ok_and(|n| n == CONVERSION || n == CLOSE_OUT))
         })
+    }
+
+    // GUARD_EDIT_OK: feature 511 T23 - adding an operation, work no builder does read where the runner walks the ranking
+    // Whether every one of `tasks` of feature `key` only ticks others, read at any light count: the session's `make tick`, no builder's.
+    #[must_use]
+    pub fn ticks(&self, key: &str, tasks: &[String]) -> bool {
+        let tick = |l: String| l7r_lane::builder_brief::tick_only(&l);
+        tasks.iter().all(|t| self.line_of(key, t).is_some_and(tick))
     }
 
     fn tagged(&self, key: &str, task: &str) -> bool {

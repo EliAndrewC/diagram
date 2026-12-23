@@ -49,8 +49,26 @@ test programs, is 516 T55: tests start once the first group of programs is built
 Adopted 2026-12-23 (T54, by hand on the GM's word), the first two parts: `tools_beside` serves the check tree for `l7r-rust` alone, and its own
 build there waits for no shared one. Its own crates are read as a builder's are, `core` and `tree` among them, so a snapshot of those builds
 too: fewer than the 23 runs may be served. `rustc_base` joined that list only now; since 501 T98 (2026-12-22) a tree that edited it alone could
-run a kept build without the edit. The third part, a staging build giving its tokens up, is left out: no gain was measured, and those builds
-serve builders' trees.
+run a kept build without the edit.
+
+The third part, adopted 2026-12-23 too: a staging build ends at its next crate, its tokens freed, once staging has left its tip for other tool
+sources, unless a tree waits for that tip, a builder's tree stands there, or the build before it was cut the same way. Measured on the same two days
+(`docs/records/measurements/2026-12-23/516-t54-staging-cuts/results.md`): 12 of 70 staging builds would be cut, freeing at most 43 minutes; 3 more
+are spared for the tree standing there. Price: no kept build for a cut tip, so a tree that comes to it later builds its own. Falsifier: over two days
+of `build.log`, a tree building its own `l7r-gate` at a tip whose line says `gave way`, more often than one cut in four (GUESS).
 
 Falsifier, once T54 is in the trees' tools: `first_test.py` over two days, still showing a wait for the shared build, or an own build where
 `tool_changes.py` finds neither crate changed.
+
+## A third wide slot: none to add, and the tokens stay at eight (501 T18)
+
+Decided 2026-12-23, on `docs/records/measurements/2026-12-23/501-t18-third-slot/results.md`; nothing built. The task asked for a third slot under
+`L7R_BUILD_SLOTS=2`. That count has bounded nothing since 494 T22: sixteen places are open, and a build waits for one of eight compiler tokens.
+
+The question became the tokens. In the hours of 2026-12-20 to 12-23 with 10 or more rustc and 7.5 or more trees held, builders waited 5.5 minutes a
+tree-hour against 11.3, but 6.9% of the memory samples were within 0.7 GiB of the containers' cap, where memguard kills, against 4.6%. With fewer
+trees there was room and little to gain: 5.3 minutes against 6.7. Nine hours a row, so this is a sign and no proof.
+
+Price: the waits stay, 18.1 minutes a tree-hour on 2026-12-23. What reopens it: a containers' cap over 10 GiB that stays, a cap on what one tree may
+take (501 T24; the 99th percentile of the trees' peaks is 3.52 GiB), or fewer than 7.5 trees held with waits over 11 minutes a tree-hour (GUESS). The
+count is a setting (`L7R_BUILD_TOKENS` where the builders are started), so a trial needs no build. Judge it by `read.py` there.

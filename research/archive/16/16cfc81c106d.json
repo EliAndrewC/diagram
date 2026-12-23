@@ -1,0 +1,18 @@
+{
+ "captured": "2026-12-23T18:30:39+00:00",
+ "final_url": "https://komonjyo.net/kinsusyoumon01.html",
+ "first": "16/16cfc81c106d/20261223T183036Z",
+ "gm_copies": [],
+ "keys": [
+  "hirayama-bedding-receipt-1795"
+ ],
+ "notes": [
+  "0518-what-did-a-futon-cost-and-re-papering-a-shoji-screen.notes.html"
+ ],
+ "outcome": "partial",
+ "path": "16/16cfc81c106d/20261223T183036Z",
+ "reason": "the page would not render whole: its served HTML and text are kept",
+ "revision": "",
+ "sha256": "42635b6b705de62134fef4659260b9572138bd74edd63d7a5de6615b1d9b5b90",
+ "url": "https://komonjyo.net/kinsusyoumon01.html"
+}

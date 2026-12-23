@@ -137,7 +137,7 @@ fn a_red_merge_s_repair_is_started_by_the_runner_and_its_batch_end_line_is_moved
         l7r_queue::builder_queue::repairs::runner_owned(&b.common),
         ["r1"]
     );
-    // its builder ended with nothing handed in: the lane's own sweep wakes the session for it, the tier's runner idle or not
+    // its builder ended with nothing handed in: the sweep of ends wakes the session for it
     let stranded =
         || !crate::dispatch::builder::tier::stranded(&b.common, Path::new("/proc")).is_empty();
     assert!((0..250).any(|_| {

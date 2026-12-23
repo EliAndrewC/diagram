@@ -41,8 +41,8 @@
 //
 // - A red that names the fix-up's own delta and no change of the set, such as a test file it added with a lint. Placed on no
 //   change, it would halve the batch with the commit riding every half, and eject each change for it.
-// - A first-pass row that names a file of its commit, even where a change holds the file too. A fix-up that edits engine code can
-//   leave the landing a row that its hand-in's first pass did not refuse, such as an owed claim whose round was still under way.
+// - A first-pass row that names a file of its commit, even where a change holds the file too. Its hand-in asks none of the
+//   landing's first pass, so this is the first place such a row shows: an owed claim of an engine edit, a file past the bar.
 //   Read as that change's refusal it would eject the change; naming only the fix-up's files it would stop the runner. A row the
 //   fix-up did not cause comes back on the run without it, at the cost of one more first pass.
 //

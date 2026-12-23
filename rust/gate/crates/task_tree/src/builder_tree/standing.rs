@@ -43,7 +43,7 @@ pub(super) fn list(p: &Pool, env: &Env) -> Reply {
         (false, false) => "",
     };
     let mut out = format!(
-        "builder-trees: {} of {} (the cap, L7R_BUILDER_POOL){lane}, of {}\n",
+        "builder-trees: {} of {} (the cap){lane}, of {}\n",
         builders(&trees),
         env.cap,
         p.clone.display()
@@ -249,7 +249,7 @@ pub(super) fn adopt(p: &Pool, arg: &str, tasks: &[String], feature: &str, env: &
         Err(why) => return refused(why),
     };
     if find(&trees, arg).is_some() || (!lane && builders(&trees) >= env.cap) {
-        return refused(format!("builder-tree-adopt: {arg} is already in the pool, or the pool is at its cap of {} (make builders-set N= REASON= in the clone raises it; L7R_BUILDER_POOL over it)\n", env.cap));
+        return refused(format!("builder-tree-adopt: {arg} is already in the pool, or the pool is at its cap of {} (make builders-set N= REASON= in the clone raises it)\n", env.cap));
     }
     if lane && !tasks.is_empty() {
         return refused(format!("builder-tree-adopt: {arg} is the lane's tree, held by lane alone: adopt it with no T= (L7R_LANE_TREE names another)\n"));
@@ -276,7 +276,8 @@ pub(super) fn adopt(p: &Pool, arg: &str, tasks: &[String], feature: &str, env: &
     let failed = save(p, &trees);
     let code = i32::from(!failed.is_empty());
     let how = if lane {
-        "as the lane's tree, held by lane: no handout takes it and the cap (L7R_BUILDER_POOL) does not count it".to_owned()
+        "as the lane's tree, held by lane: no handout takes it and the cap does not count it"
+            .to_owned()
     } else {
         format!("under its own name ({holder})")
     };

@@ -54,12 +54,13 @@ the one drift measured beside it was 3.4%. A command that cannot be run again, i
 
 **`run_before_round`.** It stands in the static checks and at the push because an edit under `specs/` runs no code gate, and in `make quick`
 because that is asked before a round. `make decide` and `make plan-delta` ask it over the one feature they name, so that a
-writer meets there what the push would refuse. A lint that cannot run refuses a hand-in. Only `BUILDER_SPEC_LINT=0` on `make builder-checks` skips it, for that
-run alone; no source says what case it is for, and the hand-in and the push still ask.
+writer meets there what the push would refuse. A hand-in does not ask it again: it is refused where no green `make builder-checks` stands for
+what it hands in. Only `BUILDER_SPEC_LINT=0` on `make builder-checks` skips it, for that run alone; no source says what case it is for, and
+the push still asks.
 
 **`landed_spec_delta`.** A rule added after a spec landed would turn a sweep through old specs into a rewrite of them. Findings are compared without
 their locations and counted, so a moved line is not new and a second copy of an old fault is. The base is main
-at the push. At a hand-in the named base only picks the touched files, so that a builder is not refused for another staged task's
+at the push. In a builder's checks the named base only picks the touched files, so that a builder is not refused for another staged task's
 finding in a file it leaves alone. In a file it does touch, `touched_files_whole` decides, and only main's findings are set aside.
 Where there is no base to compare with, the spec is judged whole.
 

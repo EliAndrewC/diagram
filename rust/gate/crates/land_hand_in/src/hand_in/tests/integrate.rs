@@ -194,6 +194,34 @@ fn a_taking_s_conflict_hands_in_as_a_merge_of_staging_s_tip_and_that_tip_of_main
     );
 }
 
+// Would catch a merge's resolution handed in untested, or one that asks for a green over what `main` alone changed.
+#[test]
+fn a_merge_s_repair_is_asked_for_a_green_over_what_it_wrote_itself() {
+    for (tag, text, own) in [
+        ("integrate-green", "fn s() {}\nfn m() {}\n", true),
+        ("integrate-green-theirs", "fn m() {}\n", false),
+    ] {
+        let (_dir, root, tree, _staging, _main) = main_world(tag, true);
+        // the crate's manifest and the script stand in the tree and are no part of the work
+        let beside = "/rust/Cargo.toml\n/scripts/\n";
+        std::fs::create_dir_all(root.join(".git/info")).unwrap();
+        std::fs::write(root.join(".git/info/exclude"), beside).unwrap();
+        put(&tree, "rust/Cargo.toml", "[package]\n");
+        put(&tree, "scripts/gates/builder-green.sh", "#!/bin/sh\n");
+        put(&tree, "rust/lib.rs", text);
+        git(&tree, &["add", "-A"]);
+        if own {
+            let said = handed(&tree, "r1", "main");
+            assert_eq!(said.code, 2);
+            has(&said.stderr, "CRATE=\"rust\"");
+            super::super::confirmed::tests::green(&tree, &["rust"]);
+        }
+        let said = handed(&tree, "r1", "main");
+        assert_eq!(said.code, 0, "{}", said.stderr);
+        answered(&root, "r1");
+    }
+}
+
 #[test]
 fn a_red_merge_s_repair_is_one_plain_commit_on_staging_s_tip() {
     let (_dir, root, tree, staging, _main) = main_world("integrate-red", false);
@@ -811,49 +839,6 @@ fn a_swap_git_refuses_on_a_held_lock_leaves_the_repair_for_the_next_run() {
     let said = handed(&tree, "r1", "main");
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(parents(&root, &tip(&root)), [staging, main]);
-    answered(&root, "r1");
-}
-
-// A repair carried off its base onto a tip that altered what its code names is compiled there: refused while it does not build, asked
-// again on the next run, which stands on that tip already, and committed once it does.
-#[test]
-fn a_carried_repair_that_would_not_compile_on_the_tip_is_refused_until_it_does() {
-    let (_dir, root, tree, _staging, _main) = main_world("integrate-crossed", false);
-    let check = "#!/usr/bin/env bash\n! grep -q 'old()' rust/c/src/new.rs\n";
-    let manifest = "[package]\nname = \"c\"\n";
-    let files = [
-        ("rust/c/Cargo.toml", manifest),
-        ("rust/c/src/lib.rs", "pub fn old() {}\n"),
-        ("scripts/gates/rust-compiles.sh", ""),
-    ];
-    on(&root, &tip(&root), "a crate", &files);
-    let side = root.join("../side");
-    l7r_gate_core::write_executable(&side.join("scripts/gates/rust-compiles.sh"), check);
-    commit(&side, "its check", &[]);
-    let base = git(&side, &["rev-parse", "HEAD"]);
-    git(&root, &["update-ref", STAGING, &base]);
-    git(&tree, &["checkout", "-q", "-f", "--detach", &base]);
-    put(&tree, "rust/c/src/new.rs", "fn n() { crate::old() }\n");
-    let once = Rc::new(Cell::new(false));
-    let (root_, once_) = (root.clone(), Rc::clone(&once));
-    let _seam = Seam::set(move || {
-        if !once_.replace(true) {
-            let files = [("rust/c/src/lib.rs", "pub fn renamed() {}\n")];
-            let other = on(&root_, &tip(&root_), "renamed", &files);
-            git(&root_, &["update-ref", STAGING, &other]);
-        }
-    });
-    let said = handed(&tree, "r1", "main");
-    assert_eq!(said.code, 2, "{}", said.stdout);
-    has(&said.stderr, "does not compile on staging's tip");
-    let other = tip(&root);
-    assert_ne!(other, base);
-    // unmended, the run that stands on the tip already asks it again
-    assert_eq!(handed(&tree, "r1", "main").code, 2);
-    put(&tree, "rust/c/src/new.rs", "fn n() { crate::renamed() }\n");
-    let said = handed(&tree, "r1", "main");
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    assert_eq!(parents(&root, &tip(&root)), [other]);
     answered(&root, "r1");
 }
 

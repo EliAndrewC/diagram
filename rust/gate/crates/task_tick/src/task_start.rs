@@ -14,6 +14,7 @@ use l7r_base::log::Entry;
 use l7r_base::plan_text::task_sections;
 use l7r_base::py_text::strip;
 use l7r_queue::builder_queue::readings::policy_departure;
+use l7r_queue::sched_escape;
 use l7r_records::features::py_path;
 use serde_json::{json, Value};
 
@@ -76,8 +77,9 @@ fn held_here(common: &Path, root: &Path, number: &str, tasks: &[String]) -> bool
 // PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused
 // The scheduling policy's class pick first. A start whose work (one task, or a bundle's every member, its classes read from their boxes)
 // ranks below the policy's class pick, performance work or a process bugfix of any feature, is refused, naming the pick and its start. It
-// is the pick the set-down guard's Stop names ([`policy_departure`]). The escape, `SCHED_OK="<reason>"` or its older name `PERF_LATER_OK`,
-// is for a pick that cannot be worked yet for a reason the tool cannot see; it is read first and recorded either way. A start of what its
+// is the pick the set-down guard's Stop names ([`policy_departure`]). The escape, `SCHED_OK` or its older name `PERF_LATER_OK`,
+// is for a pick that cannot be worked yet for a reason the tool cannot see: it names this start and that pick
+// (`l7r_queue::sched_escape`), and is recorded whether it passes or not. A start of what its
 // own tree `root` is held for ([`held_here`]) is no departure.
 fn perf_first(
     (common, root): (&Path, &Path),
@@ -86,20 +88,19 @@ fn perf_first(
     escape: (&str, &str),
 ) -> Option<String> {
     let (var, why) = (escape.0, strip(escape.1));
-    if !why.is_empty() {
-        if !enough(why) {
-            record("blocked", why, &format!("{var}-no-reason"));
-            return Some(format!("task-start: {var} needs a REASON, not just a value - two words and eight characters; say why the scheduling policy's pick cannot be worked yet\n"));
-        }
-        record(
-            "escaped",
-            &format!("{name} {}: {why}", tasks.join(",")),
-            "sched-ok",
-        );
-        return None;
-    }
     let list = tasks.join(",");
     let number = name.split('-').next().unwrap_or(name);
+    let started = format!("{number} {list}");
+    // whether the escape passes this start before `pick`, recorded either way; none given is no try at one
+    let passes = |pick: Option<&str>| {
+        let ok = sched_escape::check(why, &started, pick);
+        if ok {
+            record("escaped", &format!("{name} {list}: {why}"), "sched-ok");
+        } else if !why.is_empty() {
+            record("blocked", why, &format!("{var}-no-reason"));
+        }
+        ok
+    };
     if held_here(common, root, number, tasks) {
         return None;
     }
@@ -107,12 +108,17 @@ fn perf_first(
     let pick = match policy_departure(common, name, tasks) {
         Ok(Some(pick)) => pick,
         Ok(None) => return None,
+        Err(_) if passes(None) => return None,
         Err(e) => {
             record("blocked", &format!("{name} {list}: {e}"), "policy-unread");
-            return Some(format!("task-start: refused - the scheduling policy's pick cannot be read ({e}): mend the file and start again - or, where the start cannot wait, SCHED_OK=\"<why, two words or more>\" make task-start F={number} T={list}\n"));
+            return Some(format!("task-start: refused - the scheduling policy's pick cannot be read ({e}): mend the file and start again - or, where the start cannot wait, {} make task-start F={number} T={list}\n", sched_escape::form(&started, "<its pick>")));
         }
     };
     let picked = pick.tasks.join(",");
+    let ahead = format!("{} {picked}", pick.key);
+    if passes(Some(&ahead)) {
+        return None;
+    }
     let short: String = pick.title.chars().take(80).collect();
     record(
         "blocked",
@@ -120,11 +126,11 @@ fn perf_first(
         "not-policy-first",
     );
     Some(format!(
-        "task-start: refused - {name} {list} ranks below the scheduling policy's pick, {} {picked} ({picked} {short}): {} (FR-011, docs/settings/builder-policy.txt). Start it first: make task-start F={} T={picked} - or, where the pick cannot be worked yet for a reason the tool cannot see, SCHED_OK=\"<why, two words or more>\" make task-start F={} T={list}\n",
+        "task-start: refused - {name} {list} ranks below the scheduling policy's pick, {} {picked} ({picked} {short}): {} (FR-011, docs/settings/builder-policy.txt). Start it first: make task-start F={} T={picked} - or, where the pick cannot be worked yet for a reason the tool cannot see, {} make task-start F={number} T={list}. To put {started} first of all: make prioritize T={list} F={number}\n",
         pick.key,
         pick.why,
         pick.key,
-        number
+        sched_escape::form(&started, &ahead)
     ))
 }
 

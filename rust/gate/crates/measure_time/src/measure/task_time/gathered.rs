@@ -23,7 +23,7 @@ pub(super) struct Gathered {
     pub(super) carried: Vec<tiers::Carry>,
     pub(super) batches: Vec<Batch>,
     pub(super) lanes: Vec<book::lane::LaneRun>,
-    // The builder places where no handout line names a count: `L7R_BUILDERS`, else the clone's recorded count, else the pool's
+    // The builder places where no handout line names a count: the clone's recorded count, else the pool's
     // own.
     pub(super) cap: usize,
     // The soft cap's windows, `(from, to)`, any session's (`book::capped::windows`): cut out of the cross-blocking.
@@ -86,7 +86,7 @@ pub(super) fn gather(
         carried,
         batches,
         lanes,
-        cap: cross::cap_of(std::env::var("L7R_BUILDERS").ok().as_deref(), Some(root)),
+        cap: cross::cap_of(Some(root)),
         caps,
     })
 }

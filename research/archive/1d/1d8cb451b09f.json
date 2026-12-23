@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T18:06:21+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2572412/R0000163/full/2400,/0/default.jpg",
+ "first": "1d/1d8cb451b09f/20261223T180618Z",
+ "gm_copies": [],
+ "keys": [
+  "hakodate-vagrants-ndl-2572412"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "1d/1d8cb451b09f/20261223T180618Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "eee79204b9097250a16f1acdb14455b6148e4b14d6b7a56f88f9b7f5a9b1048e",
+ "url": "https://dl.ndl.go.jp/api/iiif/2572412/R0000163/full/2400,/0/default.jpg"
+}
