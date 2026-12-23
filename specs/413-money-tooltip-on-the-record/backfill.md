@@ -75,3 +75,7 @@ money-candidates` reads every part.
 - 0482-how-long-did-a-person-serve-against-a-debt-in-japan.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
 - 0500-when-did-japans-rulers-cancel-debts | * | feature 514: the 100 ryo that divides an order's terms, a debt of 200 ryo made up for this project's arithmetic, and the price in a deed of 1518, outside every era; the sums of 1840 to 1846 are marked
 - 0500-when-did-japans-rulers-cancel-debts.notes | * | feature 514: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0524-what-did-an-hours-light-cost-in-america-and-europe | * | feature 515: American cents and dollars of 1800 to 1875 and an English family's pounds of the 1760s, none in a money the built eras hold, each set beside its own hours of work
+- 0524-what-did-an-hours-light-cost-in-america-and-europe.notes | * | feature 515: every amount is a source's own figure quoted verbatim, or this project's arithmetic in a session comment
+- 0525-what-did-a-standing-lamp-or-a-stone-lantern-cost | * | feature 515: sums restated from a marked figure, rates of exchange, and an estimate of 1871, a year no built era holds
+- 0525-what-did-a-standing-lamp-or-a-stone-lantern-cost.notes | * | feature 515: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment; the prose marks the headline prices
