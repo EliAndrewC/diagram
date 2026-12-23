@@ -165,9 +165,11 @@
   "named_by": [
     ".claude/agents/builder.md",
     "Makefile",
+    "docs/process/AGENT_MODEL_BY_WORK_KIND/refs.json",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/process/claims-index.json",
     "docs/process/feature-work/part-4.md",
     "docs/process/process-decisions/part-7.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
@@ -176,6 +178,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
+    "docs/records/measurements/2026-12-23/citation-trials/AGENT_MODEL_BY_WORK_KIND.md",
     "rust/gate/crates/measure_session/src/measure/hook_output.rs",
     "rust/gate/crates/task_base/src/run_held.rs",
     "rust/gate/crates/task_base/src/run_held/held_tests.rs",
@@ -1714,6 +1717,54 @@
     },
     {
       "file": "Makefile",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.sized_first"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.block_required"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.block_short"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.builder_agent"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.builders_only"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.bundle_whole"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.marker_borne_out"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.measurement_edits_nothing"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.no_build_on"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.reuse_by_knob"
+    },
+    {
+      "file": "docs/process/claims-index.json",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.sized_first"
     },
     {

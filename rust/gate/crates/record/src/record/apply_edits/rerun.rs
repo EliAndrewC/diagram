@@ -1,9 +1,9 @@
-// A re-run's wording EDITs on text answered before, held and listed (feature 451 T232); its factual ones apply (451 T188). Measured 2026-11-25: on one fingerprint the
-// verdict counts agreed in 6 of 6 re-runs, and the two answers that differed (sheet/guest-quarters' gaps, 2026-11-24, and
-// sheet/barracks' form on the measurement's re-run) each paired an earlier round that judged only a change with a later one that
-// judged more. A re-run's new wording finding is therefore on text an earlier answer stood on: it is listed in the feature's `noted.jsonl`
-// for the next session, not applied mid-landing, where applying it re-owes the checks after it. A research page's record checks are
-// held the same way (451 T249): their re-runs applied and re-owed the checks after them, as the pop-ups' did before T232.
+// A re-run's wording EDITs on text already answered are held and listed; its factual ones apply.
+//
+// In all six re-runs measured, a check run again on the same text gave the same verdict counts; in the two pairs of answers that
+// did differ, the earlier round had judged only a change and the later one more. So a re-run's new wording finding is on text an
+// earlier answer let stand. It is listed in the feature's `noted.jsonl` for the next session, since applying it in the middle of
+// a landing would owe again the checks that come after it.
 
 use std::collections::HashSet;
 use std::fmt::Write as _;
@@ -19,10 +19,12 @@ use crate::record::owed::{self, answers};
 // Where a pop-up's text lives: its unit is the path between these.
 const MODALS: &str = "l7r/diagram/interactive/assets/modals/";
 
-// The subject of the unit an EDIT's file is part of, or none: a pop-up's unit, or a research question's number (451 T249) - the
-// subject of its record-format and intro-check units, the record's wording checks, each of which reads the whole question (its
-// page, notes and drawing; `units::fingerprint`). A source write-up under `research/sources/` is no question's unit, and a
-// factual check's EDIT never reaches the unit (quote-check's and translation-check's units are per note), so neither is held.
+// The subject of the unit an EDIT's file is part of, or none: a pop-up's unit, or a research question's number. The number is the
+// subject of the question's record-format and intro-check units, the record's wording checks, each of which reads the whole
+// question.
+//
+// A source write-up under `research/sources/` belongs to no question's unit. The factual checks of a question have a unit for
+// each note, but their EDITs are never held, so they do not matter here.
 fn unit_of(path: &str) -> Option<String> {
     let path = path.trim_matches('`');
     if let Some(unit) = path
@@ -48,8 +50,8 @@ pub(super) struct Held {
     new: String,
 }
 
-// Each wording EDIT not skipped whose pop-up or research question every check of the reply answered before on the text it holds
-// now (a research page's since 451 T249).
+// Each wording EDIT not skipped whose pop-up or research question every check of the reply had already answered on the text it
+// holds now.
 pub(super) fn held(
     root: &Rooted,
     report: &str,
@@ -64,8 +66,8 @@ pub(super) fn held(
         let Some(unit) = unit_of(&e.path).filter(|_| !skip.contains(&e.n)) else {
             continue;
         };
-        // a factual EDIT applies and cascades as a first round's would (451 T188, the GM: only factual findings cascade); and only
-        // where every check of the reply re-ran at this text, so a first round's EDIT in the same reply is never held
+        // A factual EDIT applies as a first round's would. An EDIT is held only where every check of the reply is a
+        // re-run at this text, so that a first round's EDIT in the same reply is never held.
         if checks.is_empty() || checks.iter().any(|c| factual(c, &e.category)) {
             continue;
         }

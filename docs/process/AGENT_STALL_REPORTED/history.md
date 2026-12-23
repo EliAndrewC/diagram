@@ -52,9 +52,8 @@
 
 - **Weighed**: the old text was labeled a convention because no record of the GM's ask had been found in the requests or
   `docs/gm-rulings.md`. 150 T33's task line and commit 0eada3a01c hold it.
-- **Taken**: the label `RULED` for the decision; its three limits stay GUESSes. The guard's blindness to a workflow's agents is a
-  fault of the code, filed as 502 T62.
-- **Rejected**: narrowing `stall_shape` to the agents the code sees, since no ruling narrowed it.
+- **Taken**: the label `RULED` for the decision; its three limits stay GUESSes.
+- **Rejected**: keeping the label as a convention, since 150 T33's task line and commit 0eada3a01c hold the GM's ask.
 - **Reopens**: in the span of the last 50 landed tasks, more than 1 agent reported that then went on by itself, each
   taken as a task of its own: over 2% of tasks, a bound from above, since the guard log names no task (a GUESS).
 - **Measurements**:
@@ -64,5 +63,5 @@
 
 - **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `scan` in `agent_stall_hooks.rs` (502 T62): `std::fs::read_dir(dir)` lists the `subagents` directory alone and never the directories below it.
 - **Taken**: the text stands, decided before the conversion ("A background agent whose transcript ends on a tool result, unchanged for 5 minutes, is reported at the session's next prompt"), and the code is to follow, filed as 502 T62.
-- **Rejected**: the text brought to the code: it would accept what the faults do: a stalled agent launched by a workflow is reported neither at a prompt nor by the watch, so the session goes on waiting for it.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a stalled agent launched by a workflow is reported neither at a prompt nor by the watch, so the session goes on waiting for it. No ruling narrowed `stall_shape`.
 - **Reopens**: a workflow is found to tell the session itself of each of its agents that hangs, so a report at the prompt only repeats a stall already announced (502 T62).
