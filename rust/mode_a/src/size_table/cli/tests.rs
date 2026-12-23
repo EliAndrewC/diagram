@@ -1,4 +1,4 @@
-// Its unit tests (feature 449 T174).
+// The arguments and the command of the size table.
 //
 // Research:
 //     its tests - NONE: tests, deciding nothing about a building
@@ -22,7 +22,7 @@ fn refused(why: &str) -> Ask {
 
 #[test]
 fn the_arguments_read_as_argparse_reads_them() {
-    // each answer `CPython` 3.14.4's argparse gave over the same parser (scratchpad t174/argprobe)
+    // each answer is the one `CPython` 3.14.4's argparse gives over the same parser
     let required = "the following arguments are required: plan";
     let expected = "argument --json: expected one argument";
     let cases: Vec<(Vec<&str>, Ask)> = vec![

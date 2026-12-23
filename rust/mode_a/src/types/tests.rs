@@ -1,5 +1,4 @@
-// The building types' reader: the real declaration read, and each refusal in the words `types.py` gave (feature 449 T168; the lockstep
-// with `types.py` deleted with it, T212).
+// The building types' reader: the real declaration read, and each refusal in its words.
 //
 // Research:
 //     the building types' tests - NONE: fixtures and assertions, deciding nothing about a building
@@ -17,8 +16,7 @@ fn real() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-// The real declaration reads, every type's tier unique, and its items name the kinds the sheets are tagged with (the lockstep with
-// `types.py` this replaced went with the Python, feature 449 T212).
+// The real declaration reads, every type's tier unique, and some item is found by its kind.
 #[test]
 fn the_real_declaration_reads() {
     let types = load_types(&real()).unwrap();
@@ -71,7 +69,7 @@ fn a_type_is_read_with_its_defaults() {
         (i.optional, i.site.as_deref(), i.kind.as_deref()),
         (false, None, None)
     );
-    // what `str()` and `bool()` make of the other JSON values
+    // the other JSON values, turned into text and truth as Python's `str()` and `bool()` turn them
     let t = &parse_types(&with(|t| {
         t.insert("notes".into(), Value::Null);
         t.insert("checks".into(), json!("ab"));
@@ -239,7 +237,7 @@ fn a_malformed_item_is_refused_in_the_python_s_words() {
         "ValueError: t/7: kind names a Mode A kind (a non-empty string), not 3"
     );
     assert_eq!(refused(&with_item(|i| { i.insert("class".into(), json!("odd")); })), "ValueError: t/a: class must be one of ('accurate', 'deviation', 'convention', 'guess', 'unresearched'), not 'odd'");
-    // the record's fifth label (feature 451 T236): not yet searched
+    // the record's fifth label: not yet searched
     assert!(parse_types(&with_item(|i| {
         i.insert("class".into(), json!("unresearched"));
     }))
@@ -395,9 +393,9 @@ fn a_kind_item_is_classified_by_its_kind_s_guesses() {
     assert!(classification(&item("well"), &mut broken).is_err());
 }
 
-// The armory's band is held to its two forms (449 T290; size-audit 2026-11-22 S3, S4): a hall end bay up to 18 x 41 ft and 740 sq ft by
-// default, a gate-range room up to 13 x 25 ft and 320 sq ft under the sheet's `**Form**: armory in the gate range`, so the old band's
-// 24 x 40 ft (about 6.7x Kaibara's eight-mat room) is refused under both, and every drawn armory still holds.
+// The armory's band is held to its two forms: a hall end bay up to 18 x 41 ft and 740 sq ft by default, a gate-range room up to 13 x 25
+// ft and 320 sq ft under the sheet's `**Form**: armory in the gate range`. So 24 x 40 ft, about 6.7 times Kaibara's eight-mat room, is
+// refused under both, and every drawn armory holds.
 #[test]
 fn the_armory_band_holds_its_two_forms() {
     let mag = by_tier("magistracies", &real()).unwrap().unwrap();
@@ -416,7 +414,7 @@ fn the_armory_band_holds_its_two_forms() {
     assert!(!hall_room_in_a_range);
 }
 
-// A store of its own reads its own band (449 T303), about Nirayama's weapons store of 5.4 x 3.7 m (~17.7 x 12.1 ft, ~215 sq ft; 0123):
+// A store of its own reads its own band, about Nirayama's weapons store of 5.4 x 3.7 m (~17.7 x 12.1 ft, ~215 sq ft; research 0123):
 // 11-18 x 11-24 ft and 120-430 sq ft under `**Form**: armory as a store of its own`, so Nirayama's holds and a hall bay run the hall's
 // whole depth (14 x 41 ft, which the default band takes) does not.
 #[test]

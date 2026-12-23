@@ -1,6 +1,6 @@
-// `make size-table PLAN=<svg>`'s command (feature 449 T174): `l7r-mode-a size-table <plan> [--json PATH]`, the Python script's
-// `argparse` and `main` reproduced - the table printed, then the sized marks, then the JSON written, each step's failure ending the run
-// where the Python's ended it (what was printed before it stays printed).
+// The command behind `make size-table PLAN=<svg>`: `l7r-mode-a size-table <plan> [--json PATH]`. It prints the table, then the sized
+// marks, then writes the JSON; a step that fails ends the run, and what was printed before it stays printed. The arguments are read, and
+// refused, as Python's `argparse` does it.
 //
 // Research:
 //     the size table's command - NONE: its arguments read and its two sections printed, deciding nothing about a building
@@ -57,8 +57,8 @@ fn long(word: &str) -> Option<&'static str> {
         .find(|o| word.len() > 2 && o.starts_with(word))
 }
 
-// The Python's `argparse` over `plan` and `--json` (observed 2026-11-17 in `CPython` 3.14.4's argparse, 57 argument forms): a malformed
-// option refused at once, `-h` anywhere before that asking for the help, then a missing plan, then what was not recognized.
+// The arguments in `argparse`'s order: a malformed option refused at once, `-h` anywhere before that asking for the help, then a missing
+// plan, then what was not recognized.
 fn parse(args: &[String]) -> Ask {
     let (mut plan, mut json, mut extras) = (None::<String>, String::new(), Vec::new());
     let mut positional = |arg: &String, extras: &mut Vec<String>| {
@@ -159,7 +159,6 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-// The command (`main`).
 #[must_use]
 pub fn main(args: &[String]) -> Reply {
     let (plan, json) = match parse(args) {
