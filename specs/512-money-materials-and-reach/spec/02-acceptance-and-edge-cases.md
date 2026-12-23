@@ -25,24 +25,39 @@ Part of [`../spec.md`](../spec.md), split out under the 20,000-byte md-size bar.
 
    Where the setting holds a line on the thing that the issue does not name, that line is quoted as the canon's too (this spec's choice, as
    510's). Those known, from `make canon` on 2026-12-23 with the terms `stone|bricks|brick|quarry|lime|plaster|timber|lumber|tiles`,
-   `fresh fish|incense|firewood|charcoal|overland|perishable|transport cost|freight` and
-   `physically transport|prohibitively|not available locally|through a caravan` (the list is not closed; the write session searches again
-   for its own questions, and since `make canon` prints only a term's first 15 hits, a term with more, as `stone`, `charcoal` and
-   `incense` have, is searched again with narrower terms, so that every hit is seen):
+   `fresh fish|incense|firewood|charcoal|overland|perishable|transport cost|freight`,
+   `physically transport|prohibitively|not available locally|through a caravan` and
+   `quarries|transport|by sea|sea trade|shipped|high in price|extend the reach` (the list is not closed; the write session searches again
+   for its own questions, and since `make canon` prints only a term's first 15 hits, a term with more, as `stone`, `charcoal`,
+   `incense` and `transport` have, is searched again with narrower terms, so that every hit is seen):
    - #46 Q1, `setting/budgets.md` (l. 990): a waystation's road repair materials for about 10 miles of road, about 200 koku a year, "Stone,
      lumber, specialized tools, materials for bridge and culvert maintenance";
+   - #46 Q1 and #47 Q2, `setting/l7r.md` (l. 922): an official "tasked with specifically purchasing and transporting stone from Asako
+     quarries to the city of Toshi Ranbo to improve its fortifications", who profits if he can "find a way to transport the stone more
+     cheaply";
    - #46 Q2, `setting/l7r.md` (l. 5787): a company encampment's buildings, "usually made of stone or clay/mud bricks"; and (l. 5811)
      Outsider Keep, "a large compound of brick buildings";
    - #46 Q4 and #47 Q2, `setting/l7r.md` (l. 7296): the Fox forest's lumber, "easily ten thousand koku of income per year just from what can
      be transported by cart, with significantly more being shipped downriver";
    - #47 Q1, `setting/l7r.md` (l. 5655): the Borrowed Scenery garden's lake, seeded with river and lake fish, is "the prince's personal
      fishery so that he can occasionally eat fresh fish";
-   - #47 Q2, `setting/budgets.md` (l. 1062): "Premodern water carriage ran roughly 5-30 times cheaper than land carriage";
+   - #47 Q2, `setting/budgets.md` (l. 1062): "Premodern water carriage ran roughly 5-30 times cheaper than land carriage"; and (l. 620)
+     "coastal clans like the Crane, who move goods by sea and cart only the last few miles, have little need of" canals;
+   - #47 Q2, `setting/l7r.md` (l. 5254): the rice the Dorai supplied to Toshi Ranbo, "which they shipped yearly down the Drowned Merchant
+     River";
    - #47 Q2 and Q4, `setting/budgets.md` (l. 1236): "Rokugan is ~1,000 by ~1,500 miles, and physically transporting grain over those
      distances would be prohibitively expensive";
    - #47 Q3, `setting/l7r.md` (l. 7061): "Fox Clan white charcoal commands a premium throughout the Empire";
-   - #47 Q3 and Q4, `setting/RokuganHistory.md` (l. 411-418): a product "not available locally or from local merchants" must come by caravan
-     or by trade over the seas, and the "factors make any good gained through a caravan very expensive";
+   - #47 Q3, `setting/l7r.md` (l. 7358): the trades of Benten's temple are "small in volume and high in price: incense, lacquerware, fine
+     silk";
+   - #47 Q2, Q3 and Q4, `setting/RokuganHistory.md` (l. 411-419): a product "not available locally or from local merchants" must come by
+     caravan or by trade over the seas; the "factors make any good gained through a caravan very expensive", and "sea trade is in general
+     even more expensive, since sea travel is even riskier than caravan travel, and since their cargoes are subject to port duties". This
+     conflicts with `setting/budgets.md` l. 1062 above and with 0280 (water at about a tenth of pack carriage): the reply on #47 says so,
+     and the conflict goes to the GM through `escalation-check`, as below;
+   - #47 Q4, `setting/RokuganHistory.md` (l. 404-409): "Local goods tend to be very affordable", and merchants who trade for goods from
+     other merchants "can extend the reach of a domain to within the bounds of its Family, perhaps even its Clan", such goods being
+     "slightly more expensive to buy";
    - #47 Q3 and Q4, `setting/l7r.md` (l. 7300, 7302): charcoal is "significantly easier to transport"; incense has "less overall demand but
      significantly easier transport costs" and is "highly sought after throughout the Empire".
 
