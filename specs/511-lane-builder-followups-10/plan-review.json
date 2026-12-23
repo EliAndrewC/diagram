@@ -144,6 +144,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T19 the status line says what is so": {
+   "sha256": "c0ba250ce16c0d3cdde960b80a4602fca9af0de0e4eb1be994a28e82f42f53bb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T19 Approach (checklist part A)": {
+   "sha256": "d72f06e2a5ffba4938037ca769f3b86938796d98719d7acee6e1e0c78c199a49",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1379,6 +1391,71 @@
      "why": "Now covers the empty trees and validation shown while off, which the earlier text left out; once a fault is the task line's."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T19 Approach (checklist part A)",
+    "### T19 the status line says what is so"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 no 'since HH:MM'",
+     "summary": "Part (1) stands as 'validation off, <n> queued'; the task line's 'since HH:MM' is not put back.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It drops a detail of the task line, which is the session's build and not the GM's words; no GM word or requirement in the bundle asks for the time. The purpose, a line that says what is so, is met: a held validation reads as off, runner alive or not, and never as validating. The plan also cites a later GM word recorded in ec71b65d0b; the bundle does not carry it, so that citation is unverified here and the ruling does not rest on it."
+    },
+    {
+     "id": "D2 hand-ins of the parked batch counted as queued",
+     "summary": "Under a hold the batch left open is counted in <n> queued.",
+     "class": "within",
+     "why": "The task line forbids calling that batch validating; counting it as queued does so."
+    },
+    {
+     "id": "D3 how a run is recognized and given to a tree",
+     "summary": "Live processes matched by program and goal or verb as separate words; the tree by working directory, or for a hand-in asked from elsewhere by the tasks and feature its command names.",
+     "class": "within",
+     "why": "Method for finding the live hand-in or filing the line asks for; leaves neither kind out."
+    },
+    {
+     "id": "D4 two fields, words and order",
+     "summary": "handing_in and filing beside empty, 'handing in' where both run, each part shown only where it names a tree; an older build reads as today.",
+     "class": "within",
+     "why": "The line asks that such a tree read as handing in or filing; punctuation and precedence are left open."
+    },
+    {
+     "id": "D5 a tree with a live builder is at work",
+     "summary": "Counted as at work whatever else runs in it.",
+     "class": "within",
+     "why": "The line's part (2) is about a held tree with no builder in it."
+    },
+    {
+     "id": "D6 a check, compile or pre-warm still reads empty",
+     "summary": "Only a hand-in and a filing count as own work.",
+     "class": "within",
+     "why": "The line names exactly these two after 'its own work' and gives only two readings, handing in or filing; a leftover check is neither."
+    },
+    {
+     "id": "D7 stopped.rs passes over a tree handing in or filing",
+     "summary": "The same cause fixed at the other site that names a tree as free for a fresh builder; the tree is named again once the run ends.",
+     "class": "within",
+     "why": "Adds to the line and takes nothing from it: same cause, a wrong outcome (a second builder sent into a tree mid hand-in), and the pass-over ends with the run."
+    },
+    {
+     "id": "D8 held_idle_in, hand release and re-hand unchanged",
+     "summary": "Left as they are, with reasons.",
+     "class": "within",
+     "why": "They do not feed the status line's 'empty', and the plan names no wrong outcome there that it leaves."
+    },
+    {
+     "id": "D9 tests",
+     "summary": "Fake /proc cases and both formats' wording; no old-code run for the fault the GM saw, a red run first for the stopped reading.",
+     "class": "within",
+     "why": "No request or requirement in the bundle asks otherwise."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1763,6 +1840,69 @@
      "summary": "One test on the 2026-12-22 line gives a finding for each of the five faults and none a second time",
      "class": "within",
      "why": "Now covers the empty trees and validation shown while off, which the earlier text left out; once a fault is the task line's."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T19": {
+   "section_sha256": "08fcaa0694160787e513f2cfe1c5aad690af42d69ee031d50a54f1902bab63ca",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 no 'since HH:MM'",
+     "summary": "Part (1) stands as 'validation off, <n> queued'; the task line's 'since HH:MM' is not put back.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It drops a detail of the task line, which is the session's build and not the GM's words; no GM word or requirement in the bundle asks for the time. The purpose, a line that says what is so, is met: a held validation reads as off, runner alive or not, and never as validating. The plan also cites a later GM word recorded in ec71b65d0b; the bundle does not carry it, so that citation is unverified here and the ruling does not rest on it."
+    },
+    {
+     "id": "D2 hand-ins of the parked batch counted as queued",
+     "summary": "Under a hold the batch left open is counted in <n> queued.",
+     "class": "within",
+     "why": "The task line forbids calling that batch validating; counting it as queued does so."
+    },
+    {
+     "id": "D3 how a run is recognized and given to a tree",
+     "summary": "Live processes matched by program and goal or verb as separate words; the tree by working directory, or for a hand-in asked from elsewhere by the tasks and feature its command names.",
+     "class": "within",
+     "why": "Method for finding the live hand-in or filing the line asks for; leaves neither kind out."
+    },
+    {
+     "id": "D4 two fields, words and order",
+     "summary": "handing_in and filing beside empty, 'handing in' where both run, each part shown only where it names a tree; an older build reads as today.",
+     "class": "within",
+     "why": "The line asks that such a tree read as handing in or filing; punctuation and precedence are left open."
+    },
+    {
+     "id": "D5 a tree with a live builder is at work",
+     "summary": "Counted as at work whatever else runs in it.",
+     "class": "within",
+     "why": "The line's part (2) is about a held tree with no builder in it."
+    },
+    {
+     "id": "D6 a check, compile or pre-warm still reads empty",
+     "summary": "Only a hand-in and a filing count as own work.",
+     "class": "within",
+     "why": "The line names exactly these two after 'its own work' and gives only two readings, handing in or filing; a leftover check is neither."
+    },
+    {
+     "id": "D7 stopped.rs passes over a tree handing in or filing",
+     "summary": "The same cause fixed at the other site that names a tree as free for a fresh builder; the tree is named again once the run ends.",
+     "class": "within",
+     "why": "Adds to the line and takes nothing from it: same cause, a wrong outcome (a second builder sent into a tree mid hand-in), and the pass-over ends with the run."
+    },
+    {
+     "id": "D8 held_idle_in, hand release and re-hand unchanged",
+     "summary": "Left as they are, with reasons.",
+     "class": "within",
+     "why": "They do not feed the status line's 'empty', and the plan names no wrong outcome there that it leaves."
+    },
+    {
+     "id": "D9 tests",
+     "summary": "Fake /proc cases and both formats' wording; no old-code run for the fault the GM saw, a red run first for the stopped reading.",
+     "class": "within",
+     "why": "No request or requirement in the bundle asks otherwise."
     }
    ],
    "verdict": "CLEAR"
