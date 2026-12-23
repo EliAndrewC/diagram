@@ -65,3 +65,33 @@ CHECKS RUN (S4): source-reader on eighteen sources, 2026-12-23, from bundles, th
 CHECKS OWED: source-reader on sakai-nesage-1842-ndl's notes in 0485 and 0486: the whole-source bundle carries 0402's units, which the round arbiter closed, so the guard refused the dispatch and S4 did not override it. S4 read those four frames on their images; quote-check on 0485 and 0486 will read them again. Also quote-check, record-format, intro-check on the three questions, source-applicability on the ten entries and the changed standing ones, translation-check, and source-reader once more on each note the mending moved, as `make record-owed` lists them.
 NOT-CHECKED by `make quote-verbatim`: not run by S4. Every NDL passage will read NOT-ON-PAGE, those pages being scans; Wikisource's, Tamada's and Ishiyama's were matched against the saved text by a source-reader.
 LEADS not followed: all in the continuation's brief.
+## Session S4b (the comparative question, and what waited for a key), 2026-12-23
+- SECTION=0489/what-did-the-care-of-clothes-cost-in-england (new; `subject=comparative,money`; named by file in 0476, 0477, 0485, 0486)
+- SECTION=0485/washing-parts, 0485/dyeing-a-length (added to)
+- SECTION=0486/used-price, 0486/used-against-new, 0486/used-dealers (added to)
+- SECTION=0487/used-china-dealers (one clause: Edo's margin is now 5 to 18 percent)
+- Files: `research/questions/0489-what-did-the-care-of-clothes-cost-in-england.html`, and S4's three
+VERDICTS: S4's stand, but for one: a dealer's margin, ATTESTED ONLY FOR five groups of Edo's shops (5, 8, 8, 13, 18 percent) and four buyers (16), 1863-65, their own reports. England has no verdict and lifts none.
+- Added beside them: a new padded cotton robe, Edo 1843, 20.5 monme, and a hemp katabira 9.1, sewing included, no share made of them (0486); the hospital's extra washing, some 18 ryo a year over the contract's 36.5, probably 1835 (0485); dyeing in Suo 4 monme a length in a second return (0485); a silk house's 1.8 monme a piece, 1768-69, a floor (0485); a story's bargain and the dawn market, no price for a share (0486).
+GRID, 0489: Cumberland, the Highlands and London in the 1790s, London about 1850. Empty: before 1790; a mending job's charge; re-dyeing's charge; any count of clothing bought used; Korea (not searched).
+WHAT THE BRIEF HAD OTHERWISE
+- NDL 2588256 dates itself: the account is of the second month of Tenpo 15 (1844), frame 153, so last year, of the hare, is 1843. It is a hinin head's account of homeless inmates.
+- NDL 2571959, frame 88: the 18 ryo is 臨時, extra, against 定式, regular. Signed by Hitosugi Gorozaemon, who died in 1842: a sheep year, taken for 1835 (1823 is not ruled out). Frame 97 is of other months and is not cited.
+- NDL 1078158: 35 monme asked, 1,000 mon paid; the pass's 3,000 mon is the verse's joke. The banner is not called old or a festival's.
+- NDL 2587611, frame 53: purchases 1,134 ryo 3 bu 1 shu.
+- JRBH 39 is by Atsuko Suzuki; the 1.8 monme is the Daikokuya's purchasing book, quoted there.
+CANON BESIDE THE HISTORY: S4's lines hold. For kimono-cotton (finished): the plainest new padded robe, sewing in, Edo 1843, was about 23 days of the Mitsui laborer's pay or 7 of a tobi laborer's. No contradiction.
+SEARCHES: archive searches OWED still: KEY=514c-3, KEY=514c-4 (hold ON). Run: two web searches for England (one try); Eden 1 and Mayhew 2 read, Mayhew 1 and the *Instructions for Cutting Out Apparel* (1789) searched, no charge for a job.
+NEW KEYS (eight): ryotame-kakitome-9-ndl-2588256, eden-1797-state-of-the-poor-1, mayhew-1851-london-labour-2, shichi-furugi-sansho-2587610, daikokuya-price-tags-jrbh-39, yojosho-ikken-3-ndl-2571959, hizakurige-7-ndl-1078158, nihonbashi-ku-shi-3-ndl-951553. Edited: shichi-furugi-sansho-2587611 (frames 14, 53, 73).
+IMPLEMENTATION-CHECK LINES:
+- 0489: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'tailor|mending|laundry|secondhand|used clothes' l7r pool (its five hits are all "secondhand" of a source)
+FOR THE MERGE: suo-fudoki-ndl-2560846 stands (feature 510's) and other trees touch its file, so it was not edited. Add to its citation line `; https://dl.ndl.go.jp/pid/2560846/1/98` and to its Used for `, and what dyeing a length of cotton was reckoned at`.
+WAITS ON: as S4.
+FOR A CORRECTION TASK: S4's second line for 0261 may now name 0486's 20.5 monme for a new padded cotton robe, sewing included, Edo 1843.
+SCANS A CHECK MUST SEE (as S4's, at https://dl.ndl.go.jp/api/iiif/<pid>/R<frame, 7 digits>/full/2000,/0/default.jpg)
+- 0485: 2571959, frame 88; 2560846, frame 98
+- 0486: 2588256, frames 150, 153; 2587610, frames 47, 61, 62; 2587611, frames 14, 52, 53, 73; 1078158, frames 73, 74, 75; 951553, frame 273
+- 0489: Eden, pp. 554-557 and 559, https://archive.org/download/b28773135_0001/page/<page>_w1100.jpg. The notes give the long s as s, so `make quote-verbatim` will not match the machine text, which reads f.
+CHECKS RUN (S4b): source-reader on the eight new sources and the new notes of 2587611, from bundles; every price held, and every finding was mended by hand, so the notes moved and are NOT recorded as answered. The edits to 0485-0487 passed the freeze under FREEZE_OK, S4's readers' findings having been mended in 21cf18f590 and never recorded.
+CHECKS OWED: source-reader on note suo-fudoki-ndl-2560846 of 0485 (no bundle was made; S4b read the frame, 500 lengths at 4 monme, 2,000); quote-check, record-format and intro-check on 0489 and again on 0485-0487; record-format on 0476 and 0477 if `make record-owed` names them (one linking sentence each); source-applicability on the eight entries and 2587611; translation-check; and all S4 lists. `make record-owed` and `make quote-verbatim` were not run.
+LEADS not followed: the *Shen bao*, 26 July 1882 (Wikisource refused the fetch four times, HTTP 429; recorded unreadable; a washerwoman's twelve garments pawned for 3,800 cash, a loan, for 0487 and 0485); Tabuse's other neighbors, 2560847 (1.9 monme) and 2560840 (3.5), whose frames the pass does not give; Lai Hui-min on furs; NDL's full-text search for 洗張 and 染; *Wuzhi jihe*; case books 2550354-2550397; a coast village of Suo for 古手; Edo's lists of 1842 for 古着 and 紺屋; a diary for how often; for England, Lemire, Rolfson, the Old Bailey and Turner's thesis on Rag Fair (https://uhra.herts.ac.uk/id/eprint/16220/), none opened. No continuation brief was written: each is a lead, none a finding in hand but the *Shen bao*.
