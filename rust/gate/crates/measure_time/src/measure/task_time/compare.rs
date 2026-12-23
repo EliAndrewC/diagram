@@ -1,14 +1,13 @@
-// `make measure-compare A=<window> B=<window>` (461 T210; the GM 2026-11-29: "measurement / review tasks should default to producing
-// reusable metrics-gathering scripts, even if those scripts are rarely used"): TWO WINDOWS OF THE TASK TIME BREAKDOWN SIDE BY SIDE -
-// the tasks landed per pool tree-hour, each side's minutes and blocking, the cross-blocking figure with its two sources, and the
-// blocking by category of each side, each a percentage of its side's working blocking, so windows of unlike length compare.
+// `make measure-compare A=<window> B=<window>`: two windows of the task time breakdown side by side - the tasks landed per pool
+// tree-hour, each side's minutes and blocking, the cross-blocking figure with its two sources, and the blocking by category of
+// each side. The categories are percentages of their side's working blocking, so windows of unlike length compare.
 //
-// WHY A COMMAND. 461 T31's measurement builder made 78 tool calls to set two windows beside each other: 37 reads and 28 inline
-// snippets re-deriving what `make task-time` already computes. Each window here is read exactly as `make task-time SINCE=<from>
-// UNTIL=<to> [F=]` reads it ([`super::figures`]: the same gathering, booking and sides), so a figure is the one that report prints.
+// Each window is read exactly as `make task-time SINCE=<from> UNTIL=<to> [F=]` reads it ([`super::figures`]: the same
+// gathering, booking and sides), so a figure here is the one that report prints. A comparison made by hand would work the same
+// figures out again, and could differ.
 //
-// A WINDOW is `<from>[..<to>]`, each end as task-time's `SINCE=` takes it - `<N>h` hours before now, or an ISO UTC time; `<to>`
-// left out, the window runs to its last line, as task-time's does with no `UNTIL=`.
+// A window is `<from>[..<to>]`, each end as task-time's `SINCE=` takes it: `<N>h` hours before now, or an ISO UTC time. With
+// `<to>` left out the window runs to its last line, as task-time's does with no `UNTIL=`.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -30,9 +29,9 @@ pub struct Figures {
     pub window: (f64, f64),
     // The tasks landed in it.
     pub landed: usize,
-    // Its wholes: the tasks' side's working time (the cross-blocking in its blocking), the landings' side's.
+    // The wholes of its two sides; the cross-blocking is in the tasks' side's blocking.
     pub sides: Sides,
-    // The blocking seconds spent waiting on the GM or the soft cap (471 T15).
+    // The blocking seconds spent waiting on the GM or the soft cap.
     pub gm_block: f64,
     // The tasks' side's categories (the GM's left out), largest first.
     pub tasks: Vec<(String, Cell)>,
@@ -43,7 +42,6 @@ pub struct Figures {
 }
 
 impl Figures {
-    // The window's hours.
     #[must_use]
     pub fn hours(&self) -> f64 {
         (self.window.1 - self.window.0).max(0.0) / 3600.0
@@ -95,7 +93,7 @@ fn delta(a: Option<f64>, b: Option<f64>, n: usize) -> String {
     match (a, b) {
         (Some(a), Some(b)) => {
             let said = fixed(b - a, n);
-            // a change that rounds to nothing is said unsigned: "+0.0" and "-0.0" read as a change (the first live run's rows)
+            // a change that rounds to nothing is said unsigned: "+0.0" and "-0.0" read as a change
             if said
                 .trim_start_matches('-')
                 .chars()
@@ -266,7 +264,7 @@ pub fn render(a: &Figures, b: &Figures) -> String {
         cross::ran_said(&a.cross.ran),
         cross::ran_said(&b.cross.ran)
     );
-    // the cross-blocking is in the tasks' side's blocking (451 T510), so its share is read against the same whole
+    // the cross-blocking is in the tasks' side's blocking, so its share is read against the same whole
     let mut a_tasks = a.tasks.clone();
     let mut b_tasks = b.tasks.clone();
     for (f, rows) in [(a, &mut a_tasks), (b, &mut b_tasks)] {
@@ -297,9 +295,8 @@ pub fn render(a: &Figures, b: &Figures) -> String {
 
 const USAGE: &str = "usage: l7r-gate measure compare --a <from>[..<to>] --b <from>[..<to>] [--feature F] [--root R] [--back 48h]   (each end <N>h or an ISO UTC time)";
 
-// `l7r-gate measure compare --a W --b W [--feature F] [--root R] [--back 48h]` (`make measure-compare A= B=`): each window read as
-// `make task-time` reads it, from the root's event logs and the transcripts under `projects`, `now` the time `<N>h` counts back
-// from.
+// `l7r-gate measure compare --a W --b W [--feature F] [--root R] [--back 48h]` (`make measure-compare A= B=`), from the root's
+// event logs and the transcripts under `projects`; `now` is the time that `<N>h` counts back from.
 #[must_use]
 pub fn cli(args: &[String], projects: &Path, now: f64) -> Reply {
     let specs = [

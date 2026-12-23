@@ -224,7 +224,7 @@ is "the refresh: still built and made the good build" "develop v11 l7r-gate x" "
 
 # 12. DEVELOP'S REFRESH TAKES THE CRITICAL SLOT (497 T11): promotion and validation both stand until it ends, and on 2026-12-19 it
 # waited 780 s, then 1200 s, for one of the four wide and room slots behind builders' builds, `critical-0` free beside them. Every
-# wide and room slot held, it starts at once in `critical-0`; staging's kept build, on which no runner waits, never takes it. Four
+# wide and room slot held, it starts at once in `critical-0`; staging's kept build, while no marked run waits for it, never takes it. Four
 # places are all there are at the policy `places` alone (494 T22), so the held cases name it; at `tokens`, the default, no place is waited for.
 S12="$TMP/slots12"; HELD12=()
 hold12() { # <file>...: each held by a process of its own until release12; back once every one is

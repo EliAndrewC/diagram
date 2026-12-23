@@ -6,8 +6,8 @@ fn words(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
 }
 
-// trial 7's close-out (495 T46): a typed stage's task behind the harness's frame, a stand-in's behind a relay too, a plain prompt, a
-// transcript with no user record and none at all
+// The cases, in order: a task behind the harness's frame, a stand-in's task behind a relayed request too, a plain prompt, a transcript
+// with no task, and one that does not exist.
 #[test]
 fn each_transcript_gives_its_task_head_past_the_harness_frame() {
     let dir = crate::checks::scratch("measure-prompt-head");

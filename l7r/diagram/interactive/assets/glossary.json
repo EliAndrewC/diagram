@@ -16482,7 +16482,9 @@
    "scullion",
    "scullions",
    "scullery-maid",
-   "scullery maid"
+   "scullery maid",
+   "scullery maids",
+   "scullery-maids"
   ]
  },
  "still-room": {
@@ -16561,8 +16563,7 @@
   "def": "An English loaf of a set weight, which The Complete Servant (1825) gives as a little over 4 pounds 5 ounces; an earlier law tied its price in pence to the price of the best wheat in shillings.",
   "variants": [
    "quartern loaf",
-   "quartern loaves",
-   "quartern"
+   "quartern loaves"
   ]
  },
  "bushel": {
@@ -22779,6 +22780,67 @@
    "harrowing"
   ]
  },
+ "hackney coach": {
+  "def": "A horse-drawn coach licensed to wait at a stand in London and carry anyone who hired it, by distance or by time: the taxi of its day.",
+  "variants": [
+   "hackney coach",
+   "hackney coaches"
+  ]
+ },
+ "sculler": {
+  "def": "A small boat moved by one rower with a pair of light oars, or the rower; on the Thames in London it cost half the fare of the larger boat called \"oars\".",
+  "variants": [
+   "sculler",
+   "scullers"
+  ]
+ },
+ "vails": {
+  "def": "Tips that a guest gave the servants of an English house on leaving it. Also spelled \"vales\".",
+  "variants": [
+   "vails"
+  ]
+ },
+ "house of correction": {
+  "def": "An English local jail where people convicted of small offenses served short sentences, usually at hard labor.",
+  "variants": [
+   "house of correction",
+   "houses of correction"
+  ]
+ },
+ "peck": {
+  "def": "An English dry measure of 2 gallons, a quarter of a bushel.",
+  "variants": [
+   "peck",
+   "pecks"
+  ]
+ },
+ "heriot": {
+  "def": "A due owed to an English lord of the manor when a tenant died, at first the best beast or a chattel, later often money.",
+  "variants": [
+   "heriot",
+   "heriots"
+  ]
+ },
+ "copyhold": {
+  "def": "An English tenure of land held by the custom of a manor, the tenant's proof being a copy of the entry in the manor court's roll.",
+  "variants": [
+   "copyhold"
+  ]
+ },
+ "pearl ash": {
+  "def": "Refined potash, an alkali made from wood ash, used to soften water for washing.",
+  "variants": [
+   "pearl ash",
+   "pearl-ash"
+  ]
+ },
+ "indenture": {
+  "def": "A written contract in matching copies, one for each side; in England the usual form for binding an apprentice to a master.",
+  "variants": [
+   "indenture",
+   "indentures"
+  ]
+ },
  "Guangyuan": {
   "def": "A town in the north of Sichuan, on the Jialing river, far upstream from Chongqing. Chaotian is a little farther up the same river.",
   "variants": [
@@ -22789,6 +22851,525 @@
   "def": "A town in the southwest of Shaanxi, on the upper Jialing river, upstream from Guangyuan in Sichuan.",
   "variants": [
    "Lueyang"
+  ]
+ },
+ "single letter": {
+  "def": "A letter written on one sheet of paper, the unit in which British postage was reckoned before 1840. Two sheets made a double letter and three a treble letter, paying two and three times the single rate.",
+  "variants": [
+   "single letter",
+   "single letters",
+   "double letter",
+   "double letters",
+   "treble letter",
+   "treble letters"
+  ]
+ },
+ "turnpike": {
+  "def": "A gate across a road where travelers paid a toll toward the road's upkeep; also a road kept up by such tolls.",
+  "variants": [
+   "turnpike",
+   "turnpikes"
+  ]
+ },
+ "carriage-way": {
+  "def": "The part of a street used by wheeled traffic, as distinct from the footway beside it. The carriage-way pavement is its paved surface.",
+  "variants": [
+   "carriage-way",
+   "carriage-ways",
+   "carriageway",
+   "carriageways"
+  ]
+ },
+ "charwoman": {
+  "def": "A woman hired by the day or for odd hours to do rough household work such as cleaning and scouring, rather than kept as one of the house's regular servants.",
+  "variants": [
+   "charwoman",
+   "charwomen",
+   "chair-woman",
+   "chair-women"
+  ]
+ },
+ "valet": {
+  "def": "A man servant who attended his master in person, looking after his clothes and helping him dress; his master's cast-off clothes were his perquisite.",
+  "variants": [
+   "valet",
+   "valets"
+  ]
+ },
+ "servant of all work": {
+  "def": "A maid who did all the work of a small household, usually as its only servant: cleaning, cooking, fires and washing.",
+  "variants": [
+   "servant of all work",
+   "servants of all work",
+   "maid of all work",
+   "maids of all work"
+  ]
+ },
+ "frock coat": {
+  "def": "A man's coat with full skirts reaching to about the knee, longer than a jacket.",
+  "variants": [
+   "frock coat",
+   "frock coats"
+  ]
+ },
+ "parish poor": {
+  "def": "In England, the poor inhabitants of a parish, the district served by one church, who were supported at that district's expense.",
+  "variants": [
+   "parish poor",
+   "poor of the parish"
+  ]
+ },
+ "in the stocks": {
+  "def": "Held by the ankles in a wooden frame in a public place, as a punishment for a minor offense.",
+  "variants": [
+   "in the stocks"
+  ]
+ },
+ "informer": {
+  "def": "A person who reported an offense to a magistrate; some English laws gave the informer a share of the fine as a reward.",
+  "variants": [
+   "informer",
+   "informers"
+  ]
+ },
+ "public house": {
+  "def": "An English tavern, licensed to sell ale and other drink to be drunk on the premises; the full form of \"pub\".",
+  "variants": [
+   "public house",
+   "public houses"
+  ]
+ },
+ "chaff": {
+  "def": "The dry husks threshed off grain. In a horse's feed the word also means hay or straw chopped short and mixed with the oats.",
+  "variants": [
+   "chaff"
+  ]
+ },
+ "saltpeter": {
+  "def": "Potassium nitrate, a white mineral salt. A little was mixed with common salt to cure meat, which it turned a fine red; it is also the main ingredient of gunpowder.",
+  "variants": [
+   "saltpeter",
+   "saltpetre",
+   "salt-petre"
+  ]
+ },
+ "bay salt": {
+  "def": "Coarse, large-grained salt made by letting sea water dry up in the sun, used in curing meat.",
+  "variants": [
+   "bay salt"
+  ]
+ },
+ "counterpane": {
+  "def": "A bedspread: the outermost covering of a bed.",
+  "variants": [
+   "counterpane",
+   "counterpanes"
+  ]
+ },
+ "soft soap": {
+  "def": "A jelly-like soap made with potash from wood ash, as distinct from the hard soap that was cut into cakes.",
+  "variants": [
+   "soft soap"
+  ]
+ },
+ "furze": {
+  "def": "Gorse, a spiny evergreen shrub with yellow flowers that grows on heaths and rough ground.",
+  "variants": [
+   "furze"
+  ]
+ },
+ "farthing": {
+  "def": "A British coin worth a quarter of a penny. Pence are written \"d.\" after a figure, so 8d. is eight pence, or 32 farthings.",
+  "variants": [
+   "farthing",
+   "farthings"
+  ]
+ },
+ "house lamb": {
+  "def": "Lamb from animals born early and reared indoors on milk, sold in winter; in England it came in at or before Christmas.",
+  "variants": [
+   "house lamb",
+   "house-lamb"
+  ]
+ },
+ "grass lamb": {
+  "def": "Lamb from animals raised outdoors at pasture with their mothers; in England it came into season about Easter.",
+  "variants": [
+   "grass lamb",
+   "grass-lamb"
+  ]
+ },
+ "freedom of London": {
+  "def": "The standing of a full citizen of the City of London, with the right to carry on a trade there; serving out an apprenticeship was one way to earn it.",
+  "variants": [
+   "freedom of London"
+  ]
+ },
+ "City's Chamberlain": {
+  "def": "The officer who kept the City of London's money; new apprentices were presented to the Chamberlain, who also judged disputes between them and their masters.",
+  "variants": [
+   "City's Chamberlain"
+  ]
+ },
+ "treacle": {
+  "def": "The thick dark syrup left over from refining sugar, much like molasses; a cheap sweetener.",
+  "variants": [
+   "treacle"
+  ]
+ },
+ "sugar candy": {
+  "def": "Sugar grown slowly from syrup into large hard crystals, like rock candy.",
+  "variants": [
+   "sugar candy"
+  ]
+ },
+ "Scotch pint": {
+  "def": "An old Scottish liquid measure, about three imperial pints.",
+  "variants": [
+   "Scotch pint",
+   "Scotch pints"
+  ]
+ },
+ "elderberry": {
+  "def": "The small, dark, sharp-tasting berry of the elder, a common hedgerow shrub; its sweet-scented white flowers, the elderflowers, were also used to flavor wine.",
+  "variants": [
+   "elderberry",
+   "elderberries",
+   "elder-berries",
+   "elderflower",
+   "elderflowers",
+   "elder-flowers",
+   "elder flowers"
+  ]
+ },
+ "Malaga raisins": {
+  "def": "Large sweet raisins shipped from Malaga, in the south of Spain.",
+  "variants": [
+   "Malaga raisins",
+   "Malaga raisin"
+  ]
+ },
+ "Lisbon sugar": {
+  "def": "A soft, pale sugar named for the port of Lisbon, through which it was traded.",
+  "variants": [
+   "Lisbon sugar"
+  ]
+ },
+ "bung": {
+  "def": "The stopper that closes the hole in a cask; to bung a cask is to stop it up.",
+  "variants": [
+   "bung",
+   "bunged",
+   "bung-hole"
+  ]
+ },
+ "bilberry": {
+  "def": "A small, dark blue wild berry of heath and moor, a European relative of the blueberry.",
+  "variants": [
+   "bilberry",
+   "bilberries"
+  ]
+ },
+ "hogshead": {
+  "def": "A large cask, and the measure it held: 63 of the old wine gallons for wine, 54 gallons for beer.",
+  "variants": [
+   "hogshead",
+   "hogsheads"
+  ]
+ },
+ "essence of spruce": {
+  "def": "A thick extract boiled from the young shoots of spruce trees, used to flavor beer and wine.",
+  "variants": [
+   "essence of spruce"
+  ]
+ },
+ "damson": {
+  "def": "A small, dark, sour plum, mostly cooked or made into preserves and wine.",
+  "variants": [
+   "damson",
+   "damsons"
+  ]
+ },
+ "isinglass": {
+  "def": "A pure gelatin made from the swim bladders of fish, used to clear wine and beer.",
+  "variants": [
+   "isinglass"
+  ]
+ },
+ "cochineal": {
+  "def": "A bright red dye made from dried insects, used to color food and drink.",
+  "variants": [
+   "cochineal"
+  ]
+ },
+ "clary": {
+  "def": "A scented herb of the sage family, used to flavor wine.",
+  "variants": [
+   "clary"
+  ]
+ },
+ "loaf sugar": {
+  "def": "Refined white sugar sold as a hard cone, the sugar loaf, and broken or pounded for use; lump sugar was the same kind in pieces.",
+  "variants": [
+   "loaf sugar",
+   "lump sugar",
+   "loaf-sugar"
+  ]
+ },
+ "double refined sugar": {
+  "def": "Sugar dissolved, cleared and crystallized a second time, among the whitest and dearest grades; single refined sugar had been through once.",
+  "variants": [
+   "double refined sugar",
+   "double refined",
+   "single refined sugar"
+  ]
+ },
+ "clayed sugar": {
+  "def": "Raw sugar partly whitened by laying wet clay on top of it in the mold, so that the water seeping down washed out the dark syrup.",
+  "variants": [
+   "clayed sugar"
+  ]
+ },
+ "soft sugar": {
+  "def": "Loose, damp brown sugar, as opposed to the hard white loaf.",
+  "variants": [
+   "soft sugar",
+   "moist sugar"
+  ]
+ },
+ "racking": {
+  "def": "Drawing wine or cider off its sediment into a clean cask or bottles.",
+  "variants": [
+   "racking",
+   "racked at a year",
+   "racked into",
+   "rack it off",
+   "racked off"
+  ]
+ },
+ "candy height": {
+  "def": "The point in boiling a syrup at which the sugar will set into crystals as it cools.",
+  "variants": [
+   "candy height"
+  ]
+ },
+ "beer measure": {
+  "def": "Measured by the old English beer gallon of 282 cubic inches, about a fifth larger than the wine gallon of 231.",
+  "variants": [
+   "beer measure"
+  ]
+ },
+ "cold still": {
+  "def": "A still worked at a gentle heat, used for drawing scented waters from flowers and herbs.",
+  "variants": [
+   "cold still"
+  ]
+ },
+ "quince": {
+  "def": "A hard, sour, fragrant yellow fruit related to the apple and pear, eaten cooked, mostly in preserves.",
+  "variants": [
+   "quince",
+   "quinces"
+  ]
+ },
+ "barberry": {
+  "def": "A thorny shrub with small, very sour red berries, used in preserves.",
+  "variants": [
+   "barberry",
+   "barberries",
+   "barberry leaves",
+   "barberry-leaves"
+  ]
+ },
+ "damson cheese": {
+  "def": "Not a dairy cheese: damson pulp boiled with sugar until it sets firm enough to slice.",
+  "variants": [
+   "damson cheese"
+  ]
+ },
+ "morello cherry": {
+  "def": "A dark, sour cherry used for cooking and preserving.",
+  "variants": [
+   "morello cherry",
+   "morello cherries",
+   "morello",
+   "Morella cherries"
+  ]
+ },
+ "Seville orange": {
+  "def": "The bitter orange, named for the Spanish city; too sour to eat raw and the usual orange for marmalade.",
+  "variants": [
+   "Seville orange",
+   "Seville oranges"
+  ]
+ },
+ "Smyrna raisins": {
+  "def": "Raisins shipped from Smyrna, a port in Turkey, now Izmir.",
+  "variants": [
+   "Smyrna raisins"
+  ]
+ },
+ "jujube": {
+  "def": "A small, sweet, date-like fruit; jujube paste was a chewy sweet made with it or named for it.",
+  "variants": [
+   "jujube",
+   "jujubes"
+  ]
+ },
+ "mead": {
+  "def": "An alcoholic drink of honey and water fermented together, sometimes flavored with fruit, flowers or herbs.",
+  "variants": [
+   "mead"
+  ]
+ },
+ "claret": {
+  "def": "The English name for red wine of Bordeaux, in France, and loosely for wines made to resemble it.",
+  "variants": [
+   "claret"
+  ]
+ },
+ "cowslip": {
+  "def": "A wild primrose of English meadows with scented yellow flowers.",
+  "variants": [
+   "cowslip",
+   "cowslips",
+   "cowslip-flowers"
+  ]
+ },
+ "gillyflower": {
+  "def": "An old name for the clove-scented pink or carnation, and for some other scented flowers.",
+  "variants": [
+   "gillyflower",
+   "gillyflowers",
+   "gilliflower",
+   "gilliflowers"
+  ]
+ },
+ "balm": {
+  "def": "Lemon balm, a garden herb of the mint family with lemon-scented leaves.",
+  "variants": [
+   "balm"
+  ]
+ },
+ "sycamore sap": {
+  "def": "The sweet sap of the English sycamore, a kind of maple, tapped from the trunk.",
+  "variants": [
+   "sycamore sap"
+  ]
+ },
+ "scurvy-grass": {
+  "def": "A sharp-tasting plant of the cabbage family, not a grass, taken as a remedy for scurvy.",
+  "variants": [
+   "scurvy-grass",
+   "scurvy grass"
+  ]
+ },
+ "angelica": {
+  "def": "A tall, scented herb of the parsley family whose stalks were candied as a sweet.",
+  "variants": [
+   "angelica"
+  ]
+ },
+ "eringo": {
+  "def": "The root of the sea holly, a seashore plant, candied as a sweet.",
+  "variants": [
+   "eringo",
+   "eringo root",
+   "eringo roots"
+  ]
+ },
+ "hartshorn jelly": {
+  "def": "A jelly set with shavings of deer's antler, boiled to draw out the gelatin.",
+  "variants": [
+   "hartshorn jelly",
+   "hartshorn"
+  ]
+ },
+ "marshmallow": {
+  "def": "A marsh plant whose sticky root was made into soothing pastes and lozenges; the modern sweet takes its name from it.",
+  "variants": [
+   "marshmallow"
+  ]
+ },
+ "sweetmeat": {
+  "def": "A sweet food, not meat: fruit preserved in sugar, or candy. Wet sweetmeats were kept in syrup.",
+  "variants": [
+   "sweetmeat",
+   "sweetmeats",
+   "sweet-meats"
+  ]
+ },
+ "damask rose": {
+  "def": "A strongly scented pink rose, long grown for rose water and perfume.",
+  "variants": [
+   "damask rose",
+   "damask roses"
+  ]
+ },
+ "rose-leaves": {
+  "def": "Rose petals, which older English household books call the leaves of the rose.",
+  "variants": [
+   "rose-leaves",
+   "rose leaves"
+  ]
+ },
+ "white tartar": {
+  "def": "The sour crust that wine leaves inside its casks, white or red after the wine; purified, it is cream of tartar.",
+  "variants": [
+   "white tartar",
+   "red tartar",
+   "cream of tartar"
+  ]
+ },
+ "borage": {
+  "def": "A garden herb with blue flowers and a taste of cucumber, used in drinks.",
+  "variants": [
+   "borage"
+  ]
+ },
+ "sweetbriar": {
+  "def": "A wild rose whose leaves smell of apples.",
+  "variants": [
+   "sweetbriar",
+   "sweet-briar",
+   "sweet-briar leaves"
+  ]
+ },
+ "sassafras": {
+  "def": "A North American tree whose scented wood and root bark were used to flavor drinks and as a medicine.",
+  "variants": [
+   "sassafras"
+  ]
+ },
+ "Malmsey": {
+  "def": "A strong, sweet wine, first from Greece and later from Madeira and elsewhere.",
+  "variants": [
+   "Malmsey"
+  ]
+ },
+ "Rhenish wine": {
+  "def": "Wine from the Rhine valley in Germany, usually white.",
+  "variants": [
+   "Rhenish wine",
+   "Rhenish"
+  ]
+ },
+ "salt prunella": {
+  "def": "Saltpeter melted and cast into small balls or cakes, used with common salt in curing meat.",
+  "variants": [
+   "salt prunella"
+  ]
+ },
+ "fustian": {
+  "def": "A stout, hard-wearing cloth of cotton, or of cotton and linen, used for working clothes. An English footman of the 1820s might wear a fustian jacket for his household work, and keep his livery for being seen in.",
+  "variants": [
+   "fustian"
+  ]
+ },
+ "gum arabic": {
+  "def": "The dried sap of acacia trees, sold in hard lumps that dissolve in water. Cooks used it to thicken and set sweets, such as the marshmallow paste of an English household manual of 1825.",
+  "variants": [
+   "gum arabic"
   ]
  },
  "interpolation": {

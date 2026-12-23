@@ -1,10 +1,9 @@
-// The check REGISTRY (feature 449 T175, `pack_audit/registry.py` whole; feature 254, D5): every pass/fail question the audit asks of a
-// building map's sheet, with the building types it applies to, the red fixture that proves it fires, and the compliant fix its failure names.
+// The check registry: every pass/fail question the audit asks of a building map's sheet, with the building types it applies to, the red
+// fixture that proves it fires, and the compliant fix its failure names.
 //
-// WHY A REGISTRY. The GM (2026-09-19): "some of those automated checks will likely just be the same for all types of buildings ... and
-// some of them may be specific to individual building types." A check is shared, or the type's own when its declaration
-// (`buildings/types.json`) lists it: no tier is named here. The measured figures that are not pass/fail (the vacant rectangles, the
-// density, the aligned gaps) stay the report's.
+// Some checks are the same for every type of building and some belong to one type. So a check is either shared, or applies to the types
+// whose declaration (`l7r/diagram/buildings/types.json`) lists it, and a check names no type itself. The measured figures that are not
+// pass/fail (the vacant rectangles, the density, the aligned gaps) are the report's.
 //
 // Research:
 //     the check registry - NONE: the checks listed in order with their fixtures and fixes, deciding nothing about a building
@@ -23,9 +22,9 @@ use crate::parse::ParsedPlan;
 use crate::py::fixed;
 use crate::types::{load_types, BuildingType, Kinds};
 
-// What a check is handed: the parsed sheet, its source, its declared type, its notes' form and map declaration, the tree its
-// declaration, its kinds' registry and a declared manifest are read from (the Python's package root), and the sheet's name, the seed a
-// rolled site is keyed by (`armory_site`, 449 T303).
+// What a check is handed: the parsed sheet, its source, its declared type, its notes' form and map declaration, `tree` (the repository's
+// root, from which the declaration, the kinds' registry and a declared manifest are read), and the sheet's name, the seed a rolled site is
+// keyed by.
 pub struct Context<'a> {
     pub plan: &'a ParsedPlan,
     pub svg: Sheet<'a>,
@@ -98,7 +97,7 @@ impl Check {
         if self.shared {
             return Ok(true);
         }
-        // `tier in (self.types or frozenset())`: the declaration read first, whatever the tier
+        // the declaration is read even for a sheet of no tier, so one that cannot be read is an error there too
         let types = self.types(tree)?.unwrap_or_default();
         Ok(tier.is_some_and(|t| types.iter().any(|x| x == t)))
     }
@@ -306,15 +305,14 @@ fn size_bands(ctx: &Context) -> Result<Vec<String>, Error> {
     })
 }
 
-// The building-map kinds' registry of `tree`, read once for the process as the Python's import of `compound_kinds` read it (feature 449 T175:
-// read once a sheet, it cost the lockstep 3.7 s over the red fixtures, observed 2026-11-17, method: each check timed in the test).
+// The building-map kinds' registry of `tree`, read once for the process: reading it again for each sheet cost 3.7 s over the red fixtures.
 fn with_kinds<T>(tree: &Path, f: impl FnOnce(&mut Kinds<'static>) -> T) -> T {
     static CACHE: Mutex<Vec<Kinds<'static>>> = Mutex::new(Vec::new());
     let mut cache = CACHE.lock().unwrap_or_else(PoisonError::into_inner);
     let i = if let Some(i) = cache.iter().position(|k| k.tree() == tree) {
         i
     } else {
-        // one path a tree, kept for the process as the registry it names is
+        // the path lives as long as the process, as the registry that borrows it does
         let kept: &'static Path = Box::leak(tree.to_path_buf().into_boxed_path());
         cache.push(Kinds::new(kept));
         cache.len() - 1
@@ -322,20 +320,16 @@ fn with_kinds<T>(tree: &Path, f: impl FnOnce(&mut Kinds<'static>) -> T) -> T {
     f(&mut cache[i])
 }
 
-// A check's further red fixtures, beside the one its registry row names: each a failure mode that row's fixture does not draw, found
-// unnamed by T211 and wired by T212 (feature 449) to the check each was cut for - its git history and the Python test that read it.
-// The pool sweep (`crate::pool_sweep`) holds each check to firing on each, under the tier of the sheet it was cut from.
+// A check's further red fixtures, beside the one its registry row names: each draws the failure in a form, or on a sheet, that the row's
+// fixture does not. The pool sweep (`crate::pool_sweep`) holds each check to firing on each, under the tier of the sheet it was cut from.
 #[cfg(test)]
 pub(crate) const MORE_FIXTURES: &[(&str, &str)] = &[
-    // the second Ubame tub fix (the GM, 2026-07-26): one tub of 19 hanging 0.8 px into the house across a 9 px alley, its center
-    // outside - the residue a center test left once the gross case (`ubame-tubs-inside-red.svg`) was fixed
+    // one tub of 19 hanging 0.8 px into the house, its center outside: a test of the tub's center would pass it
     ("tubs_in_buildings", "ubame-tub-straddle-red.svg"),
-    // Hayakawa's frozen layout round (2026-07): its notice board far from every gate and its kura door 2 px inside its wall, the
-    // second sheet beside `ochiba-layout-red.svg` that the Python test held both checks to
+    // a second sheet beside `ochiba-layout-red.svg`: a notice board far from every gate, and a kura door 2 px inside its wall
     ("notice_board_adrift", "hayakawa-layout-red.svg"),
     ("floating_doors", "hayakawa-layout-red.svg"),
-    // the country shrine's precinct ringed by a compound wall (feature 254's fixture for `fence_not_wall`, which feature 268 replaced in
-    // its registry row by this check, a fence refused as well as a wall): the wall, beside `hoshigaoka-fenced-precinct-red.svg`'s fence
+    // a country shrine's precinct ringed by a compound wall, which is refused as the fence of `hoshigaoka-fenced-precinct-red.svg` is
     ("no_precinct_enclosure", "hoshigaoka-walled-red.svg"),
 ];
 
@@ -358,7 +352,7 @@ pub const CHECKS: [Check; 44] = [
         fix: "set the structure a foot or two clear of the wall's inner face, or break the wall around it if it IS part of the wall",
         skipped: never,
     },
-    // NO CHECK OF WHERE A CAPTION STANDS (feature 286): captions are placed by the one placer in the render pipeline
+    // where a caption stands is not checked: the render pipeline's one placer seats every caption
     Check {
         name: "occluded_foreground",
         run: |ctx| Ok(occluded(ctx)),
@@ -375,7 +369,7 @@ pub const CHECKS: [Check; 44] = [
         fix: "set the door glyph on the wall it opens through",
         skipped: never,
     },
-    // feature 335: the door convention by TAG (light-filled doors included), the stepped landing, the plan arch
+    // the door convention is read by tag, so a door with a light fill is seen too
     Check {
         name: "doors_off_their_walls",
         run: |ctx| Ok(doors_off(ctx)),
@@ -424,7 +418,7 @@ pub const CHECKS: [Check; 44] = [
         fix: "add the 90 px scale bar with its `30 ft` and `(3 px = 1 ft)` labels",
         skipped: never,
     },
-    // every sheet, on a map or not (feature 268, the GM 2026-09-27): a sheet on a map is cropped to its ink like any other
+    // every sheet, on a map or not: a sheet on a map is cropped to its ink like any other
     Check {
         name: "viewbox_cropped",
         run: |ctx| s::viewbox_cropped(ctx.svg.text, ctx.plan, s::CROP_MAX_MARGIN_PX, s::CROP_TOL_PX),
@@ -449,7 +443,7 @@ pub const CHECKS: [Check; 44] = [
         fix: "draw what the map shows at the subject and nothing it does not - move, add or remove the feature, or size the subject to the map's footprint (the map is the canon for the site)",
         skipped: |ctx| mm::skipped(ctx.on_map),
     },
-    // a kitchen bed gets its sun (feature 283, the GM 2026-09-28): every sheet, since both programs draw one
+    // a kitchen bed gets its sun: every sheet is asked, since a sheet of any type may draw one
     Check {
         name: "garden_sun",
         run: |ctx| sun::garden_sun(ctx.plan, &ctx.svg),
@@ -458,7 +452,7 @@ pub const CHECKS: [Check; 44] = [
         fix: "move the bed to open ground where it gets its hours - clear of the shadows the report names, never by declaring a sun bed half-shade",
         skipped: never,
     },
-    // --- the program itself, generic over the declaration: every type's required items and their bands (D7) ---
+    // --- the program itself, generic over the declaration: every type's required items and their bands ---
     Check {
         name: "program_complete",
         run: program_complete,
@@ -475,7 +469,7 @@ pub const CHECKS: [Check; 44] = [
         fix: "redraw the footprint inside its band, or record the instance particular that justifies it and re-derive the band",
         skipped: never,
     },
-    // --- the building-review's sweep, moved into the registry (feature 294, plan B16 and B19-B23): every sheet ---
+    // --- the lodgings, the order of sizes, the title, the roads, the palette and the verandas: every sheet ---
     Check {
         name: "lodging_entrances",
         run: |ctx| pr::lodging_entrances(&ctx.svg, ctx.plan, c::DOOR_FLUSH_TOL_PX),
@@ -532,7 +526,7 @@ pub const CHECKS: [Check; 44] = [
         fix: "draw the veranda 3 to 6 ft deep (9-18 px), half a ken to one ken (research 0102's drawing page)",
         skipped: never,
     },
-    // --- fire-water: required by BOTH programs, so both declarations list it (spec 254 FR-003, round-1 item 2) ---
+    // --- fire-water: required by both programs, so both declarations list it ---
     Check {
         name: "fire_water_adrift",
         run: |ctx| Ok(tub_adrift(ctx)),
@@ -573,7 +567,7 @@ pub const CHECKS: [Check; 44] = [
         fix: "move the tub to a different eaves corner",
         skipped: never,
     },
-    // --- the magistracy's own ---
+    // --- the magistracy's own, and among them `well_gear`, which is shared: every sheet's wells are asked ---
     Check {
         name: "notice_board_adrift",
         run: |ctx| Ok(board(ctx)),
@@ -719,8 +713,7 @@ pub fn checks_for(tier: Option<&str>, tree: &Path) -> Result<Vec<&'static Check>
     Ok(out)
 }
 
-// Every applicable check with its findings, in registry order (an empty list = it passed); the first check that raises ends the run,
-// as the Python's did.
+// Every applicable check with its findings, in registry order (an empty list: it passed). The first check that cannot run ends the run.
 //
 // # Errors
 // The declaration cannot be read, or a check raised.

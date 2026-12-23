@@ -1,5 +1,5 @@
-// Feature 451 T532: every token figure split by model (each call's `message.model`) - a landed task's by actor and model, each
-// actor's window totals by model, and the window's model mix beside its concurrency; raw counts, no rate or weight.
+// Every token figure split by model (each call's `message.model`): a landed task's by actor and model, each actor's window
+// totals by model, and the window's model mix beside its concurrency. Raw counts, no rate or weight.
 
 use std::path::Path;
 
@@ -32,9 +32,8 @@ fn append(p: &Path, text: &str) {
     std::fs::write(p, t).unwrap();
 }
 
-// The observed case (451 T532's task line: one session's transcript on two models): the session's calls on two models, one of
-// them before 451-x T1's own line and naming T1 in its command (451 T513), a builder of T1 on a third, and a call naming no
-// model - each split, each sum the unsplit one.
+// One session's transcript on two models, one call of them before 451-x T1's own line and naming T1 in its command; a builder
+// of T1 on a third model; and a call naming no model. Each is split, and each sum is the unsplit one.
 #[test]
 fn every_token_figure_is_split_by_model() {
     let (d, root) = world();
@@ -73,7 +72,7 @@ fn every_token_figure_is_split_by_model() {
     let out = got.stdout;
     for want in [
         "## Tokens by model (451 T532",
-        // T1's builder on sonnet and on no model named; its session call on opus, the one naming it (451 T513)
+        // T1's builder on sonnet and on no model named; its session call on opus, the one naming it
         "| 451-x T1 | builders | (no model named) | 1 | 0.0k | 0.0k | 0.0k | 0.0k | 0.0k (0.9%) |",
         "| 451-x T1 | builders | claude-sonnet-5-5 | 1 | 0.1k | 0.0k | 1.0k | 0.0k | 1.1k (94.8%) |",
         "| 451-x T1 | session | claude-opus-5-5 | 1 | 0.1k | 0.0k | 0.0k | 0.0k | 0.1k (4.3%) |",

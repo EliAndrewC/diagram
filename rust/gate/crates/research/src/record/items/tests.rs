@@ -172,3 +172,38 @@ fn a_comment_inside_a_tag_is_read_and_an_unreadable_tag_is_a_fault() {
     assert_eq!(found.len(), 1);
     assert!(found[0].starts_with("p.html: 1 item tag(s) the tag reader cannot read"));
 }
+
+// A tag's block opens at the last `<li>` or `<p>` closed before it, as a search back from the tag found it: an opening the tag itself
+// stands in is none, and a tag before every block reads from the page's top (502 T88: the page's openings are read once).
+#[test]
+fn a_tag_s_block_opens_at_the_last_opening_closed_before_it() {
+    let t = |id: &str| tag(id, "ATTESTED", "");
+    let html = format!(
+        "top {}</p><ul><li>one<p class=\"x\">two {}</p> three {}</li><li>four</li></ul><p {}>five</p>",
+        t("a"),
+        t("b"),
+        t("c"),
+        t("d")
+    );
+    let blocks: Vec<String> = items(&html).into_iter().map(|i| i.block).collect();
+    assert_eq!(blocks[..3], ["top", "two", "two three"]);
+    assert!(blocks[3].starts_with("four"), "{blocks:?}");
+}
+
+// A comment ends at its first `-->`, whatever dashes it holds; what follows it inside the tag makes the tag unreadable.
+#[test]
+fn a_comment_in_a_tag_ends_at_its_first_close() {
+    let with = |inside: &str| tag("t", "GUESS", "g").replace("></", &format!(">{inside}</"));
+    for read in [
+        "<!---->",
+        "<!-- a - b -- c -->",
+        "<!-- a --->",
+        "<!--> a -->",
+        "<!-- a\nb --> <!-- c -->",
+    ] {
+        assert_eq!(items(&with(read)).len(), 1, "{read}");
+    }
+    for unread in ["<!-- a --> b <!-- c -->", "<!-->", "<!-- a --", "<!-- a ->"] {
+        assert_eq!(items(&with(unread)).len(), 0, "{unread}");
+    }
+}

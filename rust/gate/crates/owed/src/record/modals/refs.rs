@@ -7,7 +7,7 @@
 // (`items::strip`), so tagging a page owes no pop-up.
 
 use std::collections::HashMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
@@ -32,34 +32,14 @@ pub fn references(guesses: &str) -> Vec<(String, String)> {
     out
 }
 
-// Question `number`'s research and drawing pages under `root`, as tree paths (the pages a reference's tag may sit on); `""` every
-// question's.
-#[must_use]
-pub fn question_files(root: &Path, number: &str) -> Vec<String> {
-    let mut out: Vec<String> = std::fs::read_dir(root.join("research/questions"))
-        .into_iter()
-        .flatten()
-        .map_while(std::io::Result::ok)
-        .map(|e| e.file_name().to_string_lossy().into_owned())
-        .filter(|n| {
-            n.starts_with(&format!("{number}-"))
-                || (number.is_empty() && n.as_bytes().get(4) == Some(&b'-'))
-        })
-        .filter(|n| n.ends_with(".drawing.html") || !n.trim_end_matches(".html").contains('.'))
-        .map(|n| format!("research/questions/{n}"))
-        .collect();
-    out.sort();
-    out
-}
-
 // The item each reference names, by `(question, id)`.
 pub type Tagged = HashMap<(String, String), Item>;
 
 // Each reference's item read from the tree now, as the registry fills it at build (`Pages::locate`, 451 T200: its own question's
-// pages first, else the one other question tagging the id), so what owes a pop-up is what its reader is shown.
+// pages first, else the one other question tagging the id), so what owes a pop-up is what its reader is shown. `pages` is one
+// computation's, so a page many pop-ups reference is read once for them all (502 T88).
 #[must_use]
-pub fn tagged_now(root: &Path, refs: &[(String, String)]) -> Tagged {
-    let mut pages = Pages::default();
+pub fn tagged_now(pages: &mut Pages, root: &Path, refs: &[(String, String)]) -> Tagged {
     refs.iter()
         .filter_map(|(n, id)| {
             pages
@@ -70,29 +50,49 @@ pub fn tagged_now(root: &Path, refs: &[(String, String)]) -> Tagged {
         .collect()
 }
 
+// Pages as tree paths, the form a revision's files are asked in.
+fn tree_paths(root: &Path, files: Vec<PathBuf>) -> Vec<String> {
+    files
+        .into_iter()
+        .map(|p| {
+            p.strip_prefix(root)
+                .unwrap_or(&p)
+                .to_string_lossy()
+                .into_owned()
+        })
+        .collect()
+}
+
 // Each reference's item at a revision, from `texts` (the named tree paths' texts there): its own question's pages first, else the
-// pages of the one question that tags the id now, read at that revision.
+// pages of the one question that tags the id now, read at that revision. Every question's pages are asked in one call, and parsed once.
 pub fn tagged_in(
+    pages: &mut Pages,
     root: &Path,
     refs: &[(String, String)],
     texts: &mut dyn FnMut(&[String]) -> Vec<String>,
 ) -> Tagged {
+    let mut numbers: Vec<&String> = refs.iter().map(|(n, _)| n).collect();
+    numbers.sort_unstable();
+    numbers.dedup();
+    let files: Vec<(&String, String)> = numbers
+        .into_iter()
+        .flat_map(|n| {
+            tree_paths(root, pages.files(root, n))
+                .into_iter()
+                .map(move |f| (n, f))
+        })
+        .collect();
+    let names: Vec<String> = files.iter().map(|(_, f)| f.clone()).collect();
+    let mut home: HashMap<&String, Vec<Item>> = HashMap::new();
+    for ((n, _), text) in files.iter().zip(texts(&names)) {
+        home.entry(n).or_default().extend(items(&text));
+    }
     let mut out = Tagged::new();
     for (n, id) in refs {
-        let home: Vec<Item> = texts(&question_files(root, n))
-            .iter()
-            .flat_map(|t| items(t))
-            .collect();
-        let found = home.into_iter().find(|i| &i.id == id).or_else(|| {
-            let now = tagged_now(root, &[(n.clone(), id.clone())]);
-            let it = now.get(&(n.clone(), id.clone()))?;
-            let other: Vec<String> = question_files(root, "")
-                .into_iter()
-                .filter(|f| {
-                    std::fs::read_to_string(root.join(f))
-                        .is_ok_and(|t| items(&t).iter().any(|i| i.id == it.id))
-                })
-                .collect();
+        let at_home = home.get(n).and_then(|h| h.iter().find(|i| &i.id == id));
+        let found = at_home.cloned().or_else(|| {
+            pages.locate(root, n, id).ok()?;
+            let other = tree_paths(root, pages.tagging(root, id));
             texts(&other)
                 .iter()
                 .flat_map(|t| items(t))

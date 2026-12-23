@@ -1,12 +1,11 @@
-// `l7r-gate measure event-log hook | from-transcript <jsonl>`: `scripts/measure/event_log.py`'s command line (feature 375 FR-008, plan D7
-// and D8; ported by feature 449 T119, `ask:449-T83-scope`). Both halves are the guard's: the line and its append are `event_log_hooks`
-// (T012), the reading and the transcript's events `event_log_hooks::read`, the one reader the report and the arbiter's bundle share.
+// The event log's command line. The line, its append and the reading of a transcript are the guard's (`event_log_hooks` and its `read`),
+// so the hooks, the report and the arbiter's bundle all read and write a line in one way.
 //
 // ```text
 // l7r-gate measure event-log hook                        read one hook payload on stdin, append its line
 // l7r-gate measure event-log from-transcript <jsonl>     print the transcript's events as lines
-// l7r-gate measure event-log refile --root <tree> ...    re-file the lines written before 451 T26 (`refile.rs`)
-// l7r-gate measure event-log phase --root <tree> ...     write the Phase lines a recipe timed (`phase.rs`, 451 T153)
+// l7r-gate measure event-log refile --root <tree> ...    move the lines filed under a wrong feature (`refile.rs`)
+// l7r-gate measure event-log phase --root <tree> ...     write the Phase lines a recipe timed (`phase.rs`)
 // ```
 
 use std::fmt::Write as _;
@@ -23,15 +22,14 @@ use crate::Reply;
 
 const USAGE: &str = "    l7r-gate measure event-log hook                        read one hook payload on stdin, append its line\n    l7r-gate measure event-log from-transcript <jsonl>     print the transcript's events as lines\n    l7r-gate measure event-log refile --root <tree>        re-file each line under the feature of the task it carries\n    l7r-gate measure event-log phase --root <tree> --src <tool> <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...   write a timed step's Phase line\n\n";
 
-// The command line: `hook` never refuses and never prints (a hook on every tool call must not be able to stop one), `from-transcript`
-// prints one JSON line an event, and anything else is the usage, exit 2.
+// The command line. `hook` never refuses and never prints, since a hook on every tool call must not be able to stop one.
 #[must_use]
 pub fn cli(args: &[String], stdin: &mut dyn Read) -> Reply {
     cli_in(args, stdin, &l7r_base::env::opt)
 }
 
-// [`cli`] reading the environment `env` (feature 451 T38: a test's own, so its hook line never reaches a session's exported
-// `L7R_EVENTS_DIR`).
+// [`cli`] reading the environment `env`: a test passes its own, so that its hook line never reaches the `L7R_EVENTS_DIR` a session
+// exports.
 pub fn cli_in(args: &[String], stdin: &mut dyn Read, env: &Reader) -> Reply {
     match (args.first().map(String::as_str), args.get(1)) {
         (Some("hook"), _) => {

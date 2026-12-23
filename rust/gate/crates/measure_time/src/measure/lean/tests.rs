@@ -1,4 +1,4 @@
-// The lean readers read each field as `Value::pointer` read it (462 T571).
+// Each field must read as it would from a `serde_json::Value` of the line.
 
 use serde_json::{json, Value};
 
@@ -19,7 +19,7 @@ fn top_text_is_the_last_text_of_its_key_on_an_object() {
         Some("c")
     );
     assert_eq!(top_text(r#"{"t":"ab"}"#, "t").as_deref(), Some("ab"));
-    // no text, no object, no key, no JSON, a tail: parsed whole by the caller
+    // Where there is no text to give, the caller parses the line whole.
     for line in [
         r#"{"t":5}"#,
         r#"{"t":null}"#,
@@ -55,7 +55,7 @@ fn a_usage_row_takes_the_message_fields_and_content_only_where_asked() {
         usage_row(line, true).unwrap().content,
         Some(json!([{"type": "tool_use"}]))
     );
-    // a usage of null is a usage, as the pointer found it; a message that is no object holds none
+    // A usage of null is still a usage; a message that is no object has none.
     assert_eq!(
         usage_row(r#"{"message":{"usage":null,"id":7}}"#, false)
             .unwrap()
@@ -98,7 +98,6 @@ fn a_tool_row_takes_its_attachment_and_its_blocks() {
         ..Block::default()
     };
     assert_eq!(row.blocks, vec![full, Block::default(), bare]);
-    // a content or attachment that is no list or object holds nothing
     for line in [
         r#"{"message":{"content":"text"},"attachment":[1]}"#,
         r#"{"message":{"content":{"a":1}},"attachment":"a"}"#,
@@ -110,7 +109,7 @@ fn a_tool_row_takes_its_attachment_and_its_blocks() {
     assert!(tool_row("{").is_none());
 }
 
-// Every visitor handed each JSON kind, and asked what it expects: every passed-over visit of each one's expansion reached.
+// Hands a visitor each kind of JSON value and asks it what it expects, so that every visit the shared macros write out is run.
 macro_rules! every_kind {
     ($v:expr) => {{
         for json in [

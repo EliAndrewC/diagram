@@ -1,6 +1,6 @@
-// A program item paired with the footprint that draws it (feature 449 T175, `pack_audit/labels.py` whole; feature 254, D7): the
-// pairing the band check makes, BY THE TAGS, never by where a caption stands (feature 286: a caption's position is the placer's
-// output) - the same tags `make size-table` names each rect by, so the size table and the band check cannot drift apart.
+// A program item paired with the footprint that draws it. The pairing is made by the sheet's tags and never by where a caption stands,
+// since the caption placer decides that. `make size-table` names each rect by the same tags, so its table and the band check cannot drift
+// apart.
 //
 // Research:
 //     the program's labels - NONE: a declared item found on a sheet by its tag or its label, deciding nothing the declaration does not
@@ -27,11 +27,11 @@ pub fn footprint<'p>(plan: &'p ParsedPlan, kind: &str) -> Option<&'p Rect> {
     )
 }
 
-// The sheet's labels a LABELED item's pattern finds, case-blind, over the whole text, its runs of space read as one (a kind item,
-// feature 262, is found by its tag and never by a label).
+// The sheet's labels that a labeled item's pattern finds, in any case, each run of spaces read as one. A kind item is found by its tag and
+// never by a label.
 #[must_use]
 pub fn matches<'p>(item: &RequiredItem, labels: &'p [Label]) -> Vec<&'p Label> {
-    // a kind item never asks: `types.py`'s `_item` gives every item a label or a kind, and the callers ask a kind first
+    // a kind item never comes here: every item is declared with a label or a kind, and the callers ask for the kind first
     let re = py(&format!(
         "(?i){}",
         item.label.as_deref().unwrap_or_default()
@@ -42,8 +42,8 @@ pub fn matches<'p>(item: &RequiredItem, labels: &'p [Label]) -> Vec<&'p Label> {
         .collect()
 }
 
-// Whether the sheet draws `item`: by an element DECLARED with its id (the no-obvious-labels rule), else a kind item by any element
-// tagged with its kind, a labeled one by a label its pattern finds.
+// Whether the sheet draws `item`: by an element declared with its id, since a self-evident feature such as a gate carries no label; else a
+// kind item by any element tagged with its kind, a labeled one by a label its pattern finds.
 fn present(item: &RequiredItem, plan: &ParsedPlan) -> bool {
     if plan.ids.contains(&item.id) {
         return true;
@@ -65,9 +65,10 @@ fn how_found(item: &RequiredItem) -> String {
     }
 }
 
-// Every required item of the type's program is on the sheet; an item a knob or the declared form makes absent is not asked for, and a
-// SITE item (feature 257) only where `site` - the classes the declared map shows inside the sheet's frame - says the map has its class
-// there (None: no declaration, every site item asked for; the GM 2026-09-20: the map shows none of that class, the sheet draws none).
+// The required items of the type's program that the sheet lacks. An item that a knob or the declared form makes absent is not asked for. A
+// site item is asked for only where the map has its class there: `site` holds the classes that the declared map shows inside the sheet's
+// frame, and where the map shows none of a class the sheet draws none. With no map declared, or one that cannot be laid on the sheet
+// (None), every site item is asked for.
 #[must_use]
 pub fn check_program(
     plan: &ParsedPlan,

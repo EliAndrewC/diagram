@@ -1,7 +1,7 @@
-// `DEFER_FORM_OK="<reason>"`, the deferral form's escape (feature 451 T17, D15): taken by `make decide` and `make plan-delta`, read
-// from the environment and recorded by the tool itself, as `PLAN_REVIEW_OK` is (T28's precedent: no `$(LOGESCAPE)` line, which would
-// record it twice). A section decided under it is not refused when its block later changes: `make plan-delta` reads the guard log's
-// escape records naming the feature and the task, and only for a block with a deferral finding, since the log is read whole.
+// `DEFER_FORM_OK="<reason>"`, the deferral form's escape: taken by `make decide` and `make plan-delta`, read from the environment and
+// recorded by the tool itself, as `PLAN_REVIEW_OK` is (a `$(LOGESCAPE)` line in the make target would record it twice). A section decided
+// under it is not refused when its block later changes: `make plan-delta` reads the guard log's escape records naming the feature and the
+// task, and only for a block with a deferral finding, since the log is read whole.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -37,8 +37,8 @@ pub(super) fn record(root: &Path, dir: &Path, what: &str, why: &str) {
     record_as(root, dir, what, why, RULE);
 }
 
-// [`record`] under `rule` (the guard log's) and its place in the bypass records - `decide-defer` for [`RULE`], else `rule` itself:
-// `approach-withdraw`'s owing withdrawn records so (461 T87).
+// [`record`] under `rule` (the guard log's) and its place in the bypass records - `decide-defer` for [`RULE`], else `rule` itself, as for
+// an owing withdrawn (`approach-withdraw`).
 pub(super) fn record_as(root: &Path, dir: &Path, what: &str, why: &str, rule: &str) {
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     guard_log("escaped", &format!("{name} {what}: {why}"), rule);

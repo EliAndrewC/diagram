@@ -1,4 +1,4 @@
-// A recording from the wrong tree names the tree that holds the reviewed text (451 T257).
+// A recording from the wrong tree names the tree that holds the reviewed text.
 
 use serde_json::{json, Map, Value};
 
@@ -52,7 +52,7 @@ fn a_task_recorded_from_the_clone_names_the_worktree_that_holds_its_section() {
     let wt = std::fs::canonicalize(&wt).unwrap().display().to_string();
     assert!(why.contains("section_sha256 does not match T05's section"));
     assert!(why.contains(&format!("the text reviewed is in {wt} - record it there: make -C {wt} plan-verdict F=243 TASK=T05 FILE=")), "{why}");
-    // a digest no tree holds keeps the message it had, no tree named
+    // a digest no tree holds gets the plain refusal, no tree named
     let why = refusal(record_task(
         &dir,
         "T05",

@@ -1,7 +1,6 @@
-// Where a sheet's roads go (feature 449 T175, `pack_audit/roads.py` whole; feature 294, plan B21 and B23): a road leaves the frame or
-// arrives somewhere ([`roads_leave_the_frame`]: a MAP DRAWING CONVENTION, the approach runs off the viewBox edge, never a stub stopping
-// short), and a lane into a side gate is no wider than the gate it feeds ([`gate_feeds_its_road`], research 0088; one-sided; the road at
-// the main gate is the road the compound stands on, at its own width, since feature 449 T177).
+// Where a sheet's roads go. A road runs off the frame or arrives somewhere, and never stops short in the open ([`roads_leave_the_frame`], a
+// map drawing convention). A lane into a side gate is no wider than the gate it feeds ([`gate_feeds_its_road`], research question 0088).
+// The road at the main gate is the road the compound stands on, and keeps its own width.
 //
 // A road is a stroked path or line tagged `road` or `footpath`, its ink width its stroke; a road drawn twice is one road.
 //
@@ -26,7 +25,7 @@ use crate::tagged::Mark;
 pub const ROAD_KINDS: [&str; 2] = ["road", "footpath"];
 // The kinds an arch is drawn under (a shrine's way ends at its torii).
 pub const ARCH_KINDS: [&str; 1] = ["torii"];
-// The places a way inside a precinct is walked TO (drawing convention, feature 294 escalation-check 2026-10-01).
+// The places a way inside a precinct is walked to.
 //
 // Research:
 //     a way walked to a well or clearing - UNRESEARCHED: a way inside a precinct may end at a well or a precinct clearing, the places it is walked to, as a road may end at a gate or a door; which places a path leads to is how the place was lived in, and no page asks it.
@@ -226,8 +225,8 @@ pub fn end_meets(
     Ok(None)
 }
 
-// Each end of every road meets the frame (within half its ink of the edge, or past it), a gate, a door, an arch, or another road's ink;
-// an end that meets none is a stub stopping short.
+// Each end of every road meets the frame (within half its ink of the edge, or past it), a gate, a door, an arch, another road's ink, or a
+// well or clearing. An end that meets none is a stub stopping short.
 //
 // # Errors
 // The viewBox or the sheet's marks refused.
@@ -259,8 +258,8 @@ fn boxes_touch(a: (f64, f64, f64, f64), b: (f64, f64, f64, f64)) -> bool {
     a.0 <= b.2 && b.0 <= a.2 && a.1 <= b.3 && b.1 <= a.3
 }
 
-// The widths (ft) of every side gate an end at `end` meets within `reach` px - a wall opening that is not the main gate's - or None
-// when the end meets the main gate: its passage, or the wall opening its posts stand in (feature 449 T177).
+// The widths (ft) of every side gate that an end at `end` meets within `reach` px, a side gate being a wall opening that is not the main
+// gate's. None when the end meets the main gate: its passage, or the wall opening its posts stand in.
 //
 // Research:
 //     the road at the front gate at its own width - research/questions/0088-highways-and-what-lines-them-kaido.drawing.html: the road at a compound's front gate is the road the compound stands on, at that road's width, so an end meeting the main gate's passage, or the wall opening its posts stand in, is not held to a side gate's width
@@ -286,9 +285,8 @@ pub fn side_gates_met(end: (f64, f64), reach: f64, plan: &ParsedPlan) -> Option<
     Some(out)
 }
 
-// A road ending at a side gate is no wider than the widest side gate that end meets, plus `tol_ft`; a road at the main gate is the
-// road the compound stands on, at its own width, and is not judged here (feature 449 T177: it was refused when wider than the main
-// gate, against 0088's drawing page).
+// A road ending at a side gate is no wider than the widest side gate that end meets, plus `tol_ft`. A road at the main gate is the road the
+// compound stands on, at its own width, and is not judged here.
 //
 // Research:
 //     a lane no wider than its side gate - GUESS research/questions/0088-highways-and-what-lines-them-kaido.drawing.html: a lane ending at a side gate or a cart gate is no wider than the widest such opening it meets, plus the claimed tolerance; the page draws a lane to a side gate or cart gate about 6 ft where carts use it, a GUESS, and records that no page gives the width of a lane to a side gate.
@@ -329,7 +327,7 @@ mod tests {
 
     #[test]
     fn a_road_of_one_point_is_measured_to_it() {
-        // no road the sheet draws has one point (`roads` keeps two or more); the Python's branch is kept
+        // `roads` keeps only roads of two points or more, so no sheet reaches this case
         let road = Road {
             pts: vec![(0.0, 0.0)],
             width: 2.0,

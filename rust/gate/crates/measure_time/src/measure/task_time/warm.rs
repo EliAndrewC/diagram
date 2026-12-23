@@ -1,22 +1,22 @@
-// A WARM BUILDER's calls split among its briefs (471 T14, from 462 T615; the `builder-reuse` knob of 462 T588). A builder's lines
-// all carry the task of its launch's brief (`flight::Agent::task`, its meta file), so under `warm`, where the session sends the
-// next task's brief to a builder that has reported, every call of every later task was booked to the first, and only
-// `reuse`'s column sum was whole.
+// A WARM BUILDER's calls split among its briefs. A builder's lines all carry the task of its launch's brief (`flight::Agent::task`, its
+// meta file), so where the session sends the next task's brief to a builder that has reported (the `builder-reuse` knob at `warm`), every
+// call of every later task would be booked to the first.
 //
-// THE BRIEFS OF A BUILDER are read from the pool's log (`builder-pool.log`, its `brief` and `done` lines) and its own calls'
-// times: its FIRST is the last brief at or before its first call whose holder names its feature number and its task; each later
-// brief logged `reuse: warm` goes, in time order, to the builder whose current brief has handed in at or before it (a builder that
-// has reported) and whose first call after it comes soonest - the brief's `SendMessage` wakes that builder, while a builder still
-// idle makes no call, so no other field is needed (none of the pool's or event log's lines names the agent a brief went to). A
-// builder's waking call past a later warm brief is that brief's, not this one's. A warm brief no reported builder wakes for is a
-// fresh dispatch's in all but its word, and is left to its own agent. Two warm briefs a few seconds apart whose builders both
-// wake after the second can be paired wrongly: a GUESS rule (the pool log names no agent), measured on no warm window yet -
-// the pool logs held no `reuse: warm` line on 2026-12-01.
+// THE BRIEFS OF A BUILDER are read from the pool's log (`builder-pool.log`, its `brief` and `done` lines) and its own calls' times. Its
+// FIRST is the last brief at or before its first call whose holder names its feature number and its task. Each later brief logged `reuse:
+// warm` goes, in time order, to the builder whose current brief has handed in at or before it (a builder that has reported) and whose
+// first call after it comes soonest. No line of the pool's or the event log names the agent a brief went to, but the brief's
+// `SendMessage` wakes that builder, while a builder still idle makes no call. A builder's waking call past a later warm brief is that
+// brief's, not this one's. A warm brief no reported builder wakes for is a fresh dispatch's in all but its word, and is left to its own
+// agent.
 //
-// EACH CALL is booked to the brief whose time is the last at or before it (a call before the first warm brief, the first brief's
-// task, as before): so a builder's report written after its hand-in stays its task's, and its next brief's calls begin at that
-// brief. A brief is booked under its feature's key and its FIRST task, as a fresh builder of a bundle is (`Agent::task`, its
-// dispatch's first task); a landed task of the brief's tasks is preferred, so a bundle's sum (`beside::bundles`) takes it either way.
+// This is a GUESS rule, checked against no real window of warm briefs: two warm briefs a few seconds apart whose builders both wake after
+// the second can be paired wrongly.
+//
+// EACH CALL is booked to the brief whose time is the last at or before it, and a call before the first warm brief to the first brief's
+// task: so a builder's report written after its hand-in stays its task's, and its next brief's calls begin at that brief. A brief is
+// booked under its feature's key and its FIRST task, as a fresh builder of a bundle is (`Agent::task`, its dispatch's first task); a
+// landed task of the brief's tasks is preferred, so a bundle's sum (`beside::bundles`) takes it either way.
 
 use std::collections::HashMap;
 
