@@ -1,37 +1,25 @@
-// WHOSE A RECORD OR POP-UP PASS IS (feature 451 T157). WHY: T147 left another open task's plan review to that task's landing, and
-// every other owed pass still refused every landing - so 449 T252, CLEAR and committed, was refused on 21 quote-check, record-format,
-// source-reader, translation-check and source-applicability passes of two other started bundles' page sessions, and 451 T153 on
-// several (observed 2026-11-22), passes `make ledger-owed WRITE=` cannot write as the landing session's and `LEDGER_ROWS_OK` does not
-// reach in the first pass. Measured 2026-11-22 (this clone's 26 owed record and pop-up passes of the day, each agent's meta file and
-// session read): 25 were named by a page session's brief (`t283-checks.md`, `t275-checks.md`, `t197-g1-checks.md`, ...), one by its
-// builder's description (`449 T260, T282-T287: the shrine and record bundle`); the prompts' bodies named other tasks besides
-// (a modal-form pass T284, T260, T289 and T300 at once, building-review passes the landed T276), so a body is never read.
+// Which task a pass other than a plan review serves. The first of these sources that names a task gives it:
+// - its own words: the logged subject (its prompt's first line, cut at 100 characters), by a task id with the feature number before
+//   it or by a check bundle's `-t<n>` suffix (`q-0229-quote-check-t283`), else the `description` in its meta file;
+// - the pool tree it was dispatched from (`pool.rs`), whose hold also stands for the task's start, since a pool builder's task may
+//   have none on record here;
+// - its builder: the agent its meta file names as `parentAgentId`, read by `builder_brief`, which gives every member of a bundle;
+// - its page session: its transcript's session directory looked up in the clone's `page-sessions/index.txt`. The brief's path gives
+//   the feature. The task is in the brief's first line below a page-load comment, else in its file name (`t283-checks.md`). For a
+//   brief named by its session step (`s1-write.md`, `c1-check.md`) the tasks are those whose line in tasks.md names that session
+//   after its id (`- [ ] T01 S1+C1:`).
 //
-// So a pass is that task's, owed at its own landing or written by its own session, where the first of these names a task - the order
-// 449 T258's `check_bundle_hooks/own.rs` reads a live dispatch in, read here after the fact, since `own.rs` reads a hook's payload and
-// `L7R_PAGE_SESSION` and lives in the guard, which no gate crate may name (`check guard-deps`):
-// - its OWN WORDS: the logged subject (its prompt's first line, cut at 100 characters) - a task id, the feature the number before it,
-//   or a check bundle's `-t<n>` suffix (`q-0229-quote-check-t283`) - else its meta file's `description`;
-// - its BUILDER: the agent its meta names as `parentAgentId`, read as the Stop hook reads a builder (`set_down_hooks::builder_brief`, a
-//   bundle's every member);
-// - its PAGE SESSION: its transcript's session directory looked up in the clone's `page-sessions/index.txt`, the brief's
-//   `specs/<feature>/` path and its first line's task (below a page-load comment), else its file name's (`t283-checks.md`), else
-//   for a brief named by its session step (`s1-write.md`, `c1-check.md`) the tasks whose tasks.md line names that session after its
-//   id (`- [ ] T01 S1+C1:`; 477 T95: 480 T01's 19 passes of 2026-12-07 refused lane-266's landing for want of it).
+// The body of a prompt is never read, because it names other tasks besides.
 //
-// A source naming only a task never started in its feature gives way to the next (451 T167): a page session's bundle carries its
-// session's letter (`q-0123-quote-check-t330a`, read as T330a), and the reading stopped there, short of the brief's T330 - a 451
-// landing refused on it (replayed 2026-11-23 on the landing's tree af418b90c5 and the pass log as it stood at 02:33Z).
+// A source naming only a task never started in its feature gives way to the next: a page session's bundle carries the session's
+// letter (`q-0123-quote-check-t330a`), which reads as a task T330a that does not exist. A task named without its feature takes the
+// feature that started it.
 //
-// Since 451 T305 (`pool.rs`) a pass none of its own words ties is the task's that HELD THE POOL TREE it was dispatched from, when it
-// was dispatched - before its builder and its page session are read - and that hold stands for the task's start: a pool builder's
-// task is started in the clone only as it lands.
+// The pass is left to that task only where the task is started (`task-starts.jsonl`) or held the tree, has an open line in its
+// feature's `tasks.md`, and is not one this landing lands. In every other case the pass is not left to another task.
 //
-// A task named without its feature takes the feature that started it (`event_log_hooks::started`). The pass is left only where that
-// task is STARTED (`task-starts.jsonl`) and has an OPEN line (`- [ ] T<n>`) in its feature's `tasks.md` (451 T311, the rule T231 gave
-// plan reviews: read as "ticked in neither file", a started task whose line is gone - renumbered, never filed there - had its passes
-// left to a landing that never comes), and none of the tasks named is one this landing lands; a pass naming nothing, a task never
-// started, one with no open line (ticked, withdrawn, built inside another, absent), or one of the landing's own still refuses here.
+// The guard's `check_bundle_hooks/own.rs` reads the same of a live dispatch, from a hook's payload. It is written again here, after
+// the fact, because `own.rs` is in a guard crate, which no gate crate may depend on (`l7r-gate check guard-deps`).
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -48,15 +36,15 @@ use super::super::{text, Pass};
 use super::pool::{first_record, Holds};
 use super::{open, re, Landing, Side};
 
-// A task id, and the feature number before it where one stands there (`own.rs`'s `NAMED`).
+// A task id, and the feature number before it where one stands there.
 static NAMED: LazyLock<Regex> = LazyLock::new(|| re(r"(?:\b(\d{3})\s+)?\b(T\d+[a-z]?)\b"));
 // A check bundle's directory named for its task: `/tmp/l7r-check/q-0229-quote-check-t283/`.
 static BUNDLE: LazyLock<Regex> = LazyLock::new(|| re(r"/l7r-check/[^/\s]*-t(\d+[a-z]?)/"));
 // A page-session brief's file name: `t283-checks.md`.
 static BRIEF_FILE: LazyLock<Regex> = LazyLock::new(|| re(r"^t(\d+[a-z]?)-"));
-// A page-session brief named by its session step, not its task: `s1-write.md`, `c1-check.md` (477 T95).
+// A page-session brief named by its session step, not its task: `s1-write.md`, `c1-check.md`.
 static BRIEF_STEP: LazyLock<Regex> = LazyLock::new(|| re(r"^([a-z]\d+)-"));
-// A tasks.md line whose session tokens follow its id: `- [ ] T01 S1+C1: teapots` (477 T95).
+// A tasks.md line whose session tokens follow its id: `- [ ] T01 S1+C1: teapots`.
 static SESSION_LINE: LazyLock<Regex> =
     LazyLock::new(|| re(r"^- \[[ xX]\] (T\d+[a-z]?) ([A-Z]\d+(?:\+[A-Z]\d+)*)\b"));
 
@@ -64,7 +52,7 @@ static SESSION_LINE: LazyLock<Regex> =
 struct Named {
     feature: Option<String>,
     tasks: Vec<String>,
-    // read from the pool: the tasks held the tree the pass was dispatched from, which stands for their start (451 T305)
+    // read from the pool: the tasks held the tree the pass was dispatched from, which stands for their start
     held: bool,
 }
 
@@ -74,8 +62,7 @@ pub(super) struct Clues<'a, 'b> {
     transcripts: &'b mut Transcripts<'a>,
     starts: Vec<Start>,
     sessions: String,
-    // the pool's log, read on the first pass that asks it (477 T322: 14,598 lines parsed on every commit's notice, 158M of its
-    // 1.58G instructions, for passes no other source ties)
+    // the pool's log, read only when a pass's own words tie it to no task, since it is long
     pool: std::cell::OnceCell<Holds>,
 }
 
@@ -107,8 +94,7 @@ impl<'a, 'b> Clues<'a, 'b> {
         {
             return Side::Own;
         }
-        // started (or tree-holding) and its line open in tasks.md (451 T311, T231's rule): a task ticked Withdrawn, ticked built inside
-        // another, or with no line here has no landing left to write the row
+        // a task with no open line in tasks.md (ticked, withdrawn, renumbered) has no landing left to write the row
         let left_to = |t: &&String| {
             (named.held || self.starts.iter().any(|(f, s, _)| *f == feature && s == *t))
                 && open(self.repo, &feature, t)
@@ -120,8 +106,8 @@ impl<'a, 'b> Clues<'a, 'b> {
             .map_or(Side::Unowned, |t| Side::Left(format!("{feature} {t}")))
     }
 
-    // The feature a source's tasks are served in - its number's specs directory, else the feature that started its first task - where
-    // one of them was started there; None for a source naming no task started (451 T167).
+    // The feature a source's tasks are served in: its number's specs directory, else the feature that started its first task. None
+    // for a source naming no task started there, unless its tasks held the pool tree.
     fn served(&self, n: Named) -> Option<(String, Named)> {
         let n = self.moved(n);
         let feature = match &n.feature {
@@ -135,9 +121,8 @@ impl<'a, 'b> Clues<'a, 'b> {
         begun.then_some((feature, n))
     }
 
-    // The first source that names a STARTED task, with its feature: the subject, the meta's description, the builder, the page
-    // session's brief. A source naming only a task never started gives way to the next (451 T167): the bundle
-    // `q-0123-quote-check-t330a` carries its page session's letter, read as T330a, and stopped the reading short of its brief's T330.
+    // The first source that names a task started there, or one that held the pool tree, with its feature: the subject, the meta
+    // file's description, the pool tree, the builder, the page session's brief.
     fn named(&mut self, p: &Pass) -> Option<(String, Named)> {
         if let Some(hit) = words(text(p, "subject")).and_then(|n| self.served(n)) {
             return Some(hit);
@@ -173,7 +158,7 @@ impl<'a, 'b> Clues<'a, 'b> {
     }
 
     // The tasks that held, when the pass's transcript opens, the pool tree its subject names, else the one the first line of its
-    // dispatching agent's brief names (451 T305, `pool.rs`); None where neither names a tree held then.
+    // dispatching agent's brief names. None where neither names a tree held then.
     fn pooled(&self, p: &Pass, transcript: &Path, dir: &Path, parent: &str) -> Option<Named> {
         let at = first_record(transcript).0?;
         let brief = first_record(&dir.join(format!("agent-{parent}.jsonl"))).1;
@@ -190,8 +175,8 @@ impl<'a, 'b> Clues<'a, 'b> {
         })
     }
 
-    // A source naming its tasks by an old reference read where they stand now (489 T27, plan D10 (b)): its feature the one the map
-    // moved its first task to, each task of it that the map moved there by its new id; a source whose first task never moved as it is.
+    // A source naming its tasks by an old reference, read where they stand now: its feature the one the task map moved its first
+    // task to, each task that the map moved there by its new id. A source whose first task never moved stays as it is.
     fn moved(&self, n: Named) -> Named {
         let Some(f) = n.feature.as_deref() else {
             return n;
@@ -218,7 +203,7 @@ impl<'a, 'b> Clues<'a, 'b> {
 
     // A feature number or directory name as this repository's specs directory.
     fn feature_dir(&self, named: &str) -> Option<String> {
-        // either layout (498 T03)
+        // the name as given, where it is a whole directory name
         if spec_dir::dir(self.repo, named).is_dir() {
             return Some(named.to_owned());
         }
@@ -239,10 +224,10 @@ impl<'a, 'b> Clues<'a, 'b> {
                 .filter(|(id, _)| *id == sid)
                 .map(|(_, path)| PathBuf::from(path.trim()))
         })?;
-        // the feature its brief stands in, either layout (498 T03)
+        // the feature its brief stands in
         let feature = spec_dir::feature_in(&brief.to_string_lossy())?.0.to_owned();
         let body = std::fs::read_to_string(&brief).unwrap_or_default();
-        // its first line below a page-load comment (`<!-- page-load: kind=check -->`, 480's briefs), its heading there
+        // its heading: the first line below a page-load comment (`<!-- page-load: kind=check -->`)
         let head = body
             .lines()
             .find(|l| !l.trim_start().starts_with("<!--"))
@@ -265,10 +250,10 @@ impl<'a, 'b> Clues<'a, 'b> {
     }
 
     // The tasks of `feature`'s tasks.md whose session tokens follow the id (`- [ ] T01 S1+C1: teapots`), for a brief named by its
-    // session step (`s1-write.md`, `c1-check.md`; 477 T95) - a later mention in a line's text (`in the shape of s1-write.md`) not one.
+    // session step. A later mention in a line's text (`in the shape of s1-write.md`) is not one.
     fn session_tasks(&self, feature: &str, step: &str) -> Vec<String> {
         let step = step.to_uppercase();
-        // read whole, a rolled-over tasks.md's parts too (477 T330)
+        // read whole, a rolled-over tasks.md's parts too
         let text =
             l7r_records::features::archive::tasks_parts::full(&spec_dir::dir(self.repo, feature));
         text.lines()
