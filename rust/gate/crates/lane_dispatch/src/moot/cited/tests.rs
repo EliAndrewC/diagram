@@ -1,8 +1,5 @@
-// `make repair-moot R= REASON=` (477 T653) on r576's shape: an arbiter's repair whose ruling asks work of the change (its re-land
-// with more), the change only reverted on main, and a commit on `staging` naming the repair and citing the ruling it answers - as
-// f4f28d1ef5 ("... (repair r576: ...) - applied from refs/l7r/hand-in/477-T620 by the round arbiter's rulings ask:r576-land-from-ref
-// and ask:r576-apply-plan-conflict") does. Red on staging's 0977d3d99a: refused "r60 carries the round arbiter's ruling, which may
-// ask what no commit on main answers", as r576's moot was at 18:0xZ on 2026-12-16. Every refusal writes nothing.
+// `make repair-moot R= REASON=` on an arbiter's repair whose ruling asks work of the change (its re-land with more), the change only
+// reverted on main, and a commit on `staging` naming the repair and citing the ruling it answers. Every refusal writes nothing.
 
 use std::path::{Path, PathBuf};
 
@@ -28,8 +25,8 @@ fn line(l: &Value) -> String {
     l.to_string() + "\n"
 }
 
-// T01's change on main and reverted there; its arbiter's repair r60 filed and ejected; the arbiter's record in the coordinator's
-// tree holding `rows`.
+// A change on main and reverted there; its arbiter's repair filed and ejected; the arbiter's record in the coordinator's tree
+// holding `rows`.
 fn world(tag: &str, rows: &[Value]) -> World {
     let dir = repo(tag);
     let common = dir.path().join(".git");
