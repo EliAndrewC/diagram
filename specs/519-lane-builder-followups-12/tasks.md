@@ -27,3 +27,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T14 [bugfix] [kind: local/tooling] a Rust list whose length is written beside it breaks the build when two hand-ins each add an entry: git merges both with no conflict and the count is one behind (NAMES in rust/gate/crates/lane/src/segment/format.rs said 45 for 47 after 511 T19's hand-in on 2026-12-23, so staging's shared build failed and 511 T76 built the whole gate tool itself, 1,021 s). Make NAMES and every other such counted list that hand-ins add to a slice, whose length nobody writes; a draft for NAMES, never compiled, is /diagram/.git/l7r-handoffs/511-T19-r699.patch
       research: rendering
+- [ ] T15 [bugfix] [kind: local/tooling] make guard-messages is red on staging: the static-runs-hooks refusal, key c764ed8dd4be287a, renders 2,312 characters against the limit of 1,800 (found on 2026-12-23 by the filing of 501 T30, which does not touch it). Shorten it so its reader loses nothing, then its message-check
+      research: rendering
