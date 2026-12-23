@@ -25,7 +25,8 @@ Round 2 and what followed, 2026-12-23.
 
 At the landing, 2026-12-23.
 
-- Two day counts of 0440 divided a sum in one silver by Kyoto's wage of 1713, paid in silver half as pure (508 T10's fault), and are reckoned by the pure silver in the coin (0287; 1.50 g for 1713, the money table's osaka-1712): a day was worth about one abalone of 4 sun in 1726, not two; Osatsu's duty of 30 monme was about 50, 40 or 30 days, by the coin, not 25. The day counts of 0437 and 0439 were looked through and hold none; 0438 has none.
+- Two day counts of 0440 divided a sum in one silver by Kyoto's wage of 1713, paid in silver half as pure (508 T10's fault), and are reckoned by the law of 1714's rates between the silvers (0287; 2 for 1, the money table's osaka-1712): a day was worth about one abalone of 4 sun in 1726, not two; Osatsu's duty of 30 monme was about 50, 40 or 30 days, by the coin, not 25. The day counts of 0437 and 0439 were looked through and hold none; 0438 has none.
+- quote-check 0440, round 3, that note alone, by `ask:510-0440-corrected-day-counts`: the divisions hold; the 2 for 1 is a legal rate and not a coin's fineness, said so in both sentences.
 - record-format 0440, round 3, the changed sentences: nothing. source-applicability on `guangdong-xinyu-22` as joined from the two trees: limits HONEST, nothing to apply.
 - The merge's lines below are done: Ise's definition is taken as `pages10` words it, `guangdong-xinyu-22` keeps both uses. This queue's terms "year of the cock" and "year of the rat" were dropped, staging's "year of the tiger" holding both.
 
