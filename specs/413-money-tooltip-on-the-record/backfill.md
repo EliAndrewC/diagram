@@ -79,3 +79,5 @@ money-candidates` reads every part.
 - 0524-what-did-an-hours-light-cost-in-america-and-europe.notes | * | feature 515: every amount is a source's own figure quoted verbatim, or this project's arithmetic in a session comment
 - 0525-what-did-a-standing-lamp-or-a-stone-lantern-cost | * | feature 515: sums restated from a marked figure, rates of exchange, and an estimate of 1871, a year no built era holds
 - 0525-what-did-a-standing-lamp-or-a-stone-lantern-cost.notes | * | feature 515: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment; the prose marks the headline prices
+- 0528-what-did-lamp-oil-and-candles-cost-before-1603 | * | feature 515: Japanese copper of 1056 to 1593 and Song cash of the 1000s to 1200s, moneys no built era holds, each set beside a day's pay of its own time where one was found
+- 0528-what-did-lamp-oil-and-candles-cost-before-1603.notes | * | feature 515: every amount is a source's own figure quoted in translation, or this project's arithmetic in a session comment
