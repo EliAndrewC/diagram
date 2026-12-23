@@ -1,9 +1,10 @@
-// The tokenizer as `fastembed`'s `load_tokenizer` set it up (feature 449 T138; `fastembed/common/preprocessor_utils.py`, 0.9.1):
-// `tokenizer.json` with truncation at the stricter of `tokenizer_config.json`'s `model_max_length` and `max_length`, the special tokens
-// of `special_tokens_map.json` added, and padding to the batch's longest with the pad token's id - so a batch's ids and attention mask,
-// padding included, are the ones the Python fed the model (BGE-M3's 8-bit build quantizes each batch's activations together, so a text's
-// vector depends on the batch it rides in: alone against batched, up to 0.031 apart, observed 2026-11-16, method: the probes of
-// `onnxruntime.pin` through `fastembed`).
+// The tokenizer, set up as `fastembed`'s `load_tokenizer` does (its `fastembed/common/preprocessor_utils.py`): `tokenizer.json` with
+// truncation at the stricter of `tokenizer_config.json`'s `model_max_length` and `max_length`, the special tokens of
+// `special_tokens_map.json` added, and padding to the batch's longest with the pad token's id.
+//
+// A batch's ids and attention mask must be the library's to the last pad: BGE-M3's 8-bit build quantizes each batch's activations together,
+// so a text's vector depends on the batch it rides in (up to 0.031 apart between a text alone and the same text in a batch, on the probe
+// texts `scripts/container/onnxruntime.pin` describes).
 
 use std::path::Path;
 
@@ -26,7 +27,7 @@ fn json_file(path: &Path) -> Result<Map<String, Value>, String> {
     }
 }
 
-// `_valid_context`: an integer limit above 0 (a bool, a float or `1e30` is none).
+// A length limit, where it is an integer above 0: a bool, a float or `1e30` (a tokenizer's way to say it has none) is no limit.
 fn valid(v: Option<&Value>) -> Option<usize> {
     v.and_then(Value::as_u64)
         .filter(|&n| n > 0 && i64::try_from(n).is_ok())
@@ -127,8 +128,8 @@ pub fn load(dir: &Path) -> Result<Tokenizer, String> {
     Ok(t)
 }
 
-// Padding to the batch's longest, as `fastembed` set it: the pad token and its id from the tokenizer's own padding, else the configs,
-// else the vocabulary; the side from `tokenizer_config.json`'s `padding_side`.
+// Padding to the batch's longest, as `fastembed` sets it: the pad token and its id from the tokenizer's own padding, else the configs, else
+// the vocabulary; the side from `tokenizer_config.json`'s `padding_side`, else the tokenizer's own.
 fn pad(
     t: &mut Tokenizer,
     tc: &Map<String, Value>,
@@ -182,7 +183,7 @@ fn pad(
     Ok(())
 }
 
-// One batch: its ids and attention mask, row after row, its rows and their length (`onnx_embed`'s `input_ids` and `attention_mask`).
+// One batch: its ids and attention mask, row after row, its rows and their length.
 pub struct Batch {
     pub ids: Vec<i64>,
     pub mask: Vec<i64>,
@@ -190,7 +191,7 @@ pub struct Batch {
     pub len: usize,
 }
 
-// `texts` encoded together, special tokens added (`encode_batch`).
+// `texts` encoded together, special tokens added.
 //
 // # Errors
 // The tokenizer refused a text.

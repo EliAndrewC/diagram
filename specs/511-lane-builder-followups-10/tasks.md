@@ -65,3 +65,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T75 [kind: local/tooling] make wait-reply with PRIOR= never takes a new reply whose text equals the prior one (await_new_reply in rust/gate/crates/wait_reply/src/wait_reply.rs): safe for spec-amend, whose report names a new commit, but the command takes PRIOR= for every form, so a resumed agent answering FAITHFUL or NONE twice is waited on until its dispatcher gives up; noticed in 505 T44
       research: rendering
+- [ ] T73 [bugfix] [kind: local/tooling] a push that deletes a ticked task's whole plan section, archived nowhere, is not held for it: push_scope (rust/gate/crates/plan/src/plan/status/scope.rs) adds a changed ticked section only from the plan as it now stands, so the task of a section removed whole never enters scope.tasks and in_scope (status.rs) drops its '(removed)' block, though the rule PLAN_REVIEWED_BEFORE_TICK.push_scope and the comment on push_scope say it is asked; read from the code by 505 T43's reader, not run
+      research: rendering

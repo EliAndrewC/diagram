@@ -1,15 +1,18 @@
-// The embedder (feature 449 T138, phase 4's S4; the round arbiter's `ask:449-phase4-slices` Q11: "a Rust embedder runs the same BGE-M3
-// weights (fastembed-rs or ort over the same ONNX) against the stored index"). It turns texts into BGE-M3's vectors as
-// `semantic_index.py`'s `model_embed` did through `fastembed`: the same files from the mirror's model cache, the same tokenizer settings,
-// the same batches of eight, the same ONNX session on half the cores, the first token's state normalized as numpy normalized it. Its own
-// binary: the gate's `semantic` crate runs `l7r-embed serve` through `scripts/gates/l7r-gate.sh embed` and never compiles ONNX Runtime.
+// The embedder: it turns texts into the vectors of BGE-M3, the model by which the research search compares passages.
 //
-// ONE MODEL FOR THE CONTAINER (502 T27): `serve` holds none; it asks the one `l7r-embed host` every tree's searches share, starting it
-// where none runs, and that server ends once no search has asked for `L7R_EMBED_IDLE_S` seconds.
+// WHY IT FOLLOWS `fastembed`: that Python library (0.9.1) made the stored index's vectors, and a new vector can be compared with them only
+// where it is made the same way. So this crate takes the same model files, the same tokenizer settings, the same batches of eight, the same
+// ONNX session on half the cores, and normalizes the first token's state as numpy does.
 //
-// [`places`] holds one of the machine's places while the model is loaded (501 T97).
-// [`paths`] finds the model and the runtime, [`tok`] loads the tokenizer, [`pool`] normalizes, [`serve`] speaks the protocol, [`host`]
-// is the server and [`relay`] the way to it, [`model`] runs ONNX Runtime (the one part only the real model reaches: `tests/hooks/test-l7r-gate.3.sh` drives it, the unit tests a stand-in [`Network`]).
+// It is a program of its own, which the gate's `semantic` crate runs through `scripts/gates/l7r-gate.sh embed`, so that the gate never
+// compiles ONNX Runtime.
+//
+// ONE MODEL FOR THE CONTAINER: `serve` holds none; it asks the one `l7r-embed host` every tree's searches share, starting it where none
+// runs, and that server ends once no search has asked for `L7R_EMBED_IDLE_S` seconds.
+//
+// [`places`] holds one of the machine's places while the model is loaded, [`paths`] finds the model and the runtime, [`tok`] loads the
+// tokenizer, [`pool`] normalizes, [`serve`] speaks the protocol, [`host`] is the server and [`relay`] the way to it, [`model`] runs ONNX
+// Runtime (the one part only the real model reaches: `tests/hooks/test-l7r-gate.3.sh` drives it, the unit tests a stand-in [`Network`]).
 
 pub mod host;
 pub mod model;
@@ -145,7 +148,7 @@ pub fn cli(
     }
     let o = match options(&args[1..], var) {
         Ok(o) => o,
-        // a usage error is argparse's 2; a model not in the cache is a refusal, 1
+        // a usage error exits 2; a model that is not in the cache is a refusal, 1
         Err(e) => {
             return refuse(
                 e.clone(),

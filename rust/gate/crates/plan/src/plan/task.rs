@@ -1,4 +1,4 @@
-// The active task, a check's wait for its decisions, the plan's archive and the push (feature 449 T066, from `plan_gate.py`).
+// The active task, a check's wait for its decisions, the plan's archive and the push.
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -14,7 +14,7 @@ use super::sections::{leading_tasks, ordered_sections, re, task_sections, TASK_I
 use super::status::{judge_held, owed, owed_for, push_scope, section_clear, task_current, RECORD};
 use super::today;
 
-// A file's text, or ""; a plan.md read whole, its rolled-over parts too (477 T238, `once::read`).
+// A file's text, or ""; a plan.md read whole, its rolled-over parts too.
 fn read(path: &Path) -> String {
     super::once::text(path)
 }
@@ -23,9 +23,8 @@ fn review_of(dir: &Path) -> Value {
     serde_json::from_str(&read(&dir.join(RECORD))).unwrap_or(serde_json::json!({}))
 }
 
-// (the active feature's directory, its active task): this tree's started-task mark (`features::marks::of_tree`, 451 T254: its own
-// newest, never another worktree's) when it names this feature and its box is open, else the first open task of
-// `.tooling/feature.json`'s feature.
+// (the active feature's directory, its active task): this tree's started-task mark (`features::marks::of_tree`: its own newest, never
+// another worktree's) when it names this feature and its box is open, else the first open task of `.tooling/feature.json`'s feature.
 pub(super) fn active_task(root: &Path) -> (Option<PathBuf>, String) {
     let parsed: Value =
         serde_json::from_str(&read(&l7r_base::tooling_home::pointer(root))).unwrap_or(Value::Null);
@@ -60,7 +59,7 @@ pub(super) fn active_task(root: &Path) -> (Option<PathBuf>, String) {
     (Some(dir), first)
 }
 
-// Why a check may not be dispatched yet (feature 375 FR-003(a)): the active task's decisions carry no current CLEAR verdict.
+// Why a check may not be dispatched yet: the active task's decisions carry no current CLEAR verdict.
 pub(super) fn decision_refusal(root: &Path) -> String {
     let (dir, task) = active_task(root);
     let Some(dir) = dir.filter(|_| !task.is_empty()) else {
@@ -86,18 +85,18 @@ pub(super) fn decision_refusal(root: &Path) -> String {
 }
 
 // PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held
-// Why a builder of `task` may not stop yet (feature 451 T84; `l7r-gate plan decided <root> <feature> <task>`, the builder-stop guard's
-// question), or "": its section carries no current CLEAR verdict - the three ways [`decision_refusal`] reads one, the blocks judged for
-// that task alone ([`owed_for`]) - or a found-and-left deferral in it names no filed open task (the decide lint's deferral findings,
-// read again at the stop, so a section decided under `DEFER_FORM_OK` is held until its deferral is filed). A feature or task with no
-// section passes: nothing here says it owes one.
+// Why a builder of `task` may not stop yet (`l7r-gate plan decided <root> <feature> <task>`, the builder-stop guard's question), or "": its
+// section carries no current CLEAR verdict - the three ways [`decision_refusal`] reads one, the blocks judged for that task alone
+// ([`owed_for`]) - or a found-and-left deferral in it names no filed open task (the decide lint's deferral findings, read again at the
+// stop, so a section decided under `DEFER_FORM_OK` is held until its deferral is filed). A feature or task with no section passes: nothing
+// here says it owes one.
 pub(super) fn task_refusal(root: &Path, feature: &str, task: &str) -> String {
     let Some(dir) = resolve(feature, root) else {
         return String::new();
     };
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.review_replaced
-    // a task whose procedure replaces the plan review is decided by its close-out record alone (485 T04, plan D5): no section, no
-    // verdict and no deferral of a section asked
+    // a task whose procedure replaces the plan review is decided by its close-out record alone: no section, no verdict and no deferral of a
+    // section asked
     if super::procedure::replaces_review(&dir, task) {
         let name = dir.file_name().unwrap_or_default().to_string_lossy();
         return super::procedure::held(&dir, task)
@@ -133,9 +132,7 @@ pub(super) fn task_refusal(root: &Path, feature: &str, task: &str) -> String {
     format!("{name} {task}: {}", whys.join("; and "))
 }
 
-// The task sections `make plan-archive` may move (D62): every task their heading names ticked, and their verdict CLEAR.
-// The feature's ticked tasks: a task archived in tasks-done.md is ticked (feature 449 T142), so its section may move once its review
-// turns CLEAR after the task did.
+// The feature's ticked tasks. A task archived in tasks-done.md is ticked too, so its section may still move after it.
 fn ticked(dir: &Path) -> BTreeSet<String> {
     let tasks = l7r_records::features::tasks::all_text(dir).unwrap_or_default();
     re(r"(?m)^- \[[xX]\] (T\d+[a-z]?)\b")
@@ -145,11 +142,9 @@ fn ticked(dir: &Path) -> BTreeSet<String> {
         .collect()
 }
 
-// The ids a section's heading opens with (`plan_text::leading_tasks`), never every id its words name. WHY (462 T555): 451 T18's heading,
-// `### T18 (FR-011: T="T1,T2" read as one task ...)`, named T1 and T2 as its example, which no tick ever ticks, so its finished
-// section stood in a closed feature's plan.md (observed 2026-11-27, method: `make plan-archive F=451` on a copy, then each remaining
-// section's heading read against its ids).
-// A heading that opens with no id (feature 375's `### Wave 1 (T01)`) keeps every id it names.
+// The ids a section's heading opens with (`plan_text::leading_tasks`), never every id its words name: a heading can name other tasks as an
+// example or as the finding that filed it, and a section that waited for their ticks too could stay in plan.md for good. A heading that
+// opens with no id (`### Wave 1 (T01)`) keeps every id it names.
 pub(super) fn heading_ids(heading: &str) -> Vec<String> {
     let lead = leading_tasks(heading.trim_start_matches('#').trim());
     if lead.is_empty() {
@@ -162,12 +157,10 @@ pub(super) fn heading_ids(heading: &str) -> Vec<String> {
     lead.into_iter().map(str::to_owned).collect()
 }
 
-// The sections that may move: every section whose tasks are all ticked, its verdict unasked (464 T141). THE TICK IS THE GATE, as it
-// is for the task's line, which moves to tasks-done.md unasked: at review-tier `builder` a tick is refused an unreviewed section, and
-// at `develop-to-main` a builder writes no section and asks no plan review, its stub never CLEAR - so until 464 T141 asking a current
-// verdict here kept every such stub in plan.md: 461's held 110 task sections with 5 tasks open (323 KB), 464's 124 with 10 (240 KB),
-// on 2026-11-30, and each plan-section, decide, plan-delta and review bundle read them all. 462 T555 had dropped the ask for a closed
-// feature alone (`make archive-split`).
+// The sections that may move: every section whose tasks are all ticked, its verdict unasked. THE TICK IS THE GATE, as it is for the task's
+// line, which moves to tasks-done.md unasked: at review-tier `builder` a tick is refused an unreviewed section, and past it a builder asks
+// no plan review, so a verdict asked here would keep every finished section in plan.md, for each plan-section, decide, plan-delta and
+// review bundle to read.
 fn archivable(dir: &Path) -> Vec<String> {
     let text = read(&dir.join("plan.md"));
     let done = ticked(dir);
@@ -183,9 +176,9 @@ fn archivable(dir: &Path) -> Vec<String> {
         let at = text.find(&sec);
         let heading = sec.lines().next().unwrap_or("");
         let ids = heading_ids(heading);
-        // a section is skipped only where it lies WHOLLY inside one already taken (451 T487): T475's heading named the ticked 451 T451,
-        // whose "section" was that heading block alone; taken first, it hid T475's whole section, which starts at the same byte, and the
-        // archive left `### T475 Approach` behind to refuse a landing's later ticks (2026-11-27)
+        // a section is skipped only where it lies WHOLLY inside one already taken. A heading can name a ticked task that has no section of
+        // its own, whose "section" is then that heading's block alone; taken first, it must not hide the whole section that starts at the
+        // same byte, or the archive leaves the rest of it behind
         let end = at.map(|a| a + sec.len());
         if ids.is_empty()
             || ids.iter().any(|i| !done.contains(i))
@@ -262,14 +255,13 @@ fn take(
     (out, moved)
 }
 
-// Move the archivable sections out of plan.md into plan-done.md (D62), byte for byte, leaving one generated line where each run of
-// them stood; the task ids moved. Piece by piece, and only what moved; and again until nothing is left (features 449, 444 T20).
+// Move the archivable sections out of plan.md into plan-done.md, byte for byte, leaving one generated line where each run of them stood;
+// the task ids moved. Piece by piece, and only what moved; and again until nothing is left.
 pub(super) fn archive(dir: &Path, when: Option<&str>) -> Vec<String> {
     let sections = archivable(dir);
     let done = ticked(dir);
-    // a bundle's block (451 T141: `### T158, T197, ... part B`) is in every listed task's section, so it moves only once every task it
-    // lists is ticked: 449's batch landing, 2026-11-22, archived T197's section with the shared part B 35 open tasks still owed, and
-    // each of their ticks refused for want of it
+    // a bundle's block (`### T158, T197, ... part B`) is in every listed task's section, so it moves only once every task it lists is
+    // ticked: moved with the first, it would be missing for the open ones, whose ticks still ask for it
     let open_bundle = |piece: &String| {
         leading_tasks(
             piece
@@ -284,8 +276,8 @@ pub(super) fn archive(dir: &Path, when: Option<&str>) -> Vec<String> {
     };
     let day = when.map_or_else(today, str::to_owned);
     let mut moved: Vec<(String, Vec<String>)> = Vec::new();
-    // each file a section may stand in, plan.md and its rolled-over parts (477 T238), edited where the section stands: the
-    // sections were found in the whole plan, and a part's are taken from the part
+    // each file a section may stand in, plan.md and its rolled-over parts, edited where the section stands: the sections were found in the
+    // whole plan, and a part's are taken from the part
     for file in l7r_records::features::archive::plan_parts::files(dir) {
         let text = std::fs::read_to_string(&file).unwrap_or_default();
         let (out, here) = take(&text, &sections, &open_bundle, &day);
@@ -319,11 +311,10 @@ pub(super) fn archive(dir: &Path, when: Option<&str>) -> Vec<String> {
     ids
 }
 
-// The first task id of the run of archive markers `out` ends with (blank lines aside), the run cut from `out` so the new marker
-// takes it into one line - or None, `out` untouched, where it ends with none. WHY (484 T60): each archive left a marker of 92
-// bytes beside the last, so a plan.md held at its md-size row grew past it where a tick moved a section filed after them (477's,
-// 25,200 bytes against its 25,108 row, `make static` red on 2026-12-09); one line for the run keeps a moved section from growing
-// the file. FR-044's one line naming them stands: the run's first id to its last, as one archive's run of sections is written.
+// The first task id of the run of archive markers `out` ends with (blank lines aside), the run cut from `out` so the new marker takes it
+// into one line - or None, `out` untouched, where it ends with none. WHY: a marker of its own for each archive would grow a plan.md that
+// stands at its size limit, though a section was moved out of it. The one line names the run's first id to its last, as one archive's run
+// of sections is written.
 fn run_before(out: &mut String) -> Option<String> {
     let mark =
         re(r"^<!-- plan-archive: (T\d+[a-z]?) to T\d+[a-z]? moved to plan-done\.md, .* -->$");
@@ -374,7 +365,7 @@ fn show(root: &Path, reference: &str, path: &str) -> Option<Vec<u8>> {
     done.status.success().then_some(done.stdout)
 }
 
-// Every feature directory the range touches, in either layout (498 T04), its path from the root (the closing check's push form reads it in process too, feature 449 T127).
+// Every feature directory the range touches, in either layout of `specs/`, as its path from the root.
 #[must_use]
 pub fn touched_features(root: &Path, range: &str) -> Vec<String> {
     let names = super::git_line(root, &["diff", "--name-only", range]);
@@ -388,8 +379,8 @@ pub fn touched_features(root: &Path, range: &str) -> Vec<String> {
     out.into_iter().collect()
 }
 
-// The commit a push's `range` is read from (477 T317): `a...b`'s merge base, `a..b`'s `a`, a lone ref itself (the hand-in's base, its
-// delta the working tree against it); None where it names no commit.
+// The commit a push's `range` is read from: `a...b`'s merge base, `a..b`'s `a`, a lone ref itself (the hand-in's base, its delta the
+// working tree against it); None where it names no commit.
 pub(super) fn range_base(root: &Path, range: &str) -> Option<String> {
     let side = |s: &str| if s.is_empty() { "HEAD" } else { s }.to_owned();
     let base = if let Some((a, b)) = range.split_once("...") {
@@ -423,7 +414,7 @@ pub(super) fn push_owed(
         .collect()
 }
 
-// [`push_owed`] with the blocks each feature's judgment listed, which the record of a push's honored escape carries (451 T262).
+// [`push_owed`] with the blocks each feature's judgment listed, which the record of a push's honored escape carries.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
 pub(super) fn push_held(
     root: &Path,
@@ -440,8 +431,8 @@ pub(super) fn push_held(
         .collect()
 }
 
-// What a push from `base` to `reference` is held on for the one `feature` it touches; None where it has no ticked task, or where the
-// push asks it no review ([`pushed::asks`], 497 T71).
+// What a push from `base` to `reference` is held on for the one `feature` it touches; None where it has no ticked task, or where the push
+// asks it no review ([`pushed::asks`]).
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
 fn held_row(
     root: &Path,
@@ -451,7 +442,7 @@ fn held_row(
 ) -> Option<super::status::Held> {
     show(root, reference, &format!("{feature}/tasks.md"))?;
     let now = pushed::Side::at(root, reference, feature);
-    // ...or a ticked task archived in tasks-done.md (449 T142): a feature whose ticked tasks all moved still owes its review
+    // `now.tasks` holds the archived tasks too: a feature whose ticked tasks all moved to tasks-done.md still owes its review
     if !has_ticked(&now.tasks) {
         return None;
     }
@@ -461,21 +452,21 @@ fn held_row(
     }
     let number = lookup::read(feature).map_or("", |r| r.unit.name());
     let number = number.split('-').next().unwrap_or_default();
-    // the push answers for what it lands and what it changes, never an open task's section (feature 451 T84) nor a block it
-    // leaves as it was (477 T317, `push_scope`): the tasks and the plan at the range's base read beside the reference's
+    // the push answers for what it lands and what it changes, never an open task's section nor a block it leaves as it was
+    // ([`push_scope`]): the tasks and the plan at the range's base read beside the reference's
     let was = then.as_ref().map(|t| (t.tasks.as_str(), t.plan.as_str()));
     let mut scope = push_scope(&now.tasks, &now.plan, &now.done, was, number);
-    // a task whose procedure replaces the plan review is pushed on its close-out record (485 T04, plan D5)
+    // a task whose procedure replaces the plan review is pushed on its close-out record
     scope.procedures = super::procedure::replacing(root, &now.tasks, number);
-    // a task the task map at the reference moves out (`make task-move`, 489 T27, plan D4) took its section to its successor,
-    // whose own review answers for it: no block of it is this feature's push's
+    // a task the task map at the reference moves out (`make task-move`) took its section to its successor, whose own review answers for it:
+    // no block of it is this feature's push's
     let map = show(root, reference, l7r_records::features::moved::MAP).unwrap_or_default();
     let moves =
         l7r_records::features::moved::parse(&String::from_utf8_lossy(&map)).unwrap_or_default();
     scope
         .tasks
         .retain(|t| l7r_records::features::moved::moved_in(&moves, number, t).is_none());
-    // the whole plan at the reference, its rolled-over parts too (477 T238); None where it has no plan.md
+    // the whole plan at the reference, its rolled-over parts too; None where it has no plan.md
     let plan = show(root, reference, &format!("{feature}/plan.md")).map(|_| now.plan.as_bytes());
     let history = History::new(&root.join(feature).join("plan.md"), reference);
     judge_held(
@@ -487,8 +478,8 @@ fn held_row(
     )
 }
 
-// The path from `root` of the feature directory named `name`, wherever it stands (498 T04: the one lookup); today's form where it
-// stands nowhere, for a message that names where it goes.
+// The path from `root` of the feature directory named `name`, wherever it stands; its path directly under `specs/` where it stands nowhere,
+// for a message that names where it goes.
 #[must_use]
 pub fn feature_home(root: &Path, name: &str) -> String {
     lookup::dir_named(root, name).map_or_else(
@@ -497,7 +488,7 @@ pub fn feature_home(root: &Path, name: &str) -> String {
     )
 }
 
-// The path from its tree's root of feature directory `d`, in either layout (498 T04); nothing is read.
+// The path from its tree's root of feature directory `d`, in either layout; nothing is read.
 pub(super) fn home_of(d: &Path) -> String {
     lookup::place_of(d).1
 }
@@ -511,7 +502,7 @@ pub(super) fn resolve(feature: &str, root: &Path) -> Option<PathBuf> {
     if feature.contains('/') {
         return None;
     }
-    // by its directory's name, else its number, in either layout (498 T04)
+    // by its directory's name, else its number, in either layout
     lookup::dir_named(root, feature).or_else(|| {
         let found = lookup::feature(lookup::At::Tree(root), feature).ok()?;
         Some(root.join(found.path))

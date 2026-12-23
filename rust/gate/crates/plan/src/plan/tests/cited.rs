@@ -1,7 +1,6 @@
-// RED FIRST (477 T311): A TICK ASKS ITS OWN SECTION AND WHAT IT CITES, NEVER THE REST OF THE PLAN. Under review-tier builder each
-// builder's review clears its own section alone, so the feature's other blocks - the preamble, its summary, another task's section -
-// stay owed while builders write in parallel: check-2132 refused 477 T308's tick on `preamble, ## Summary, ## Task sections`
-// (2026-12-09T15:22:03Z, the lane's log) though T308's own section was CLEAR in round 1.
+// A TICK ASKS ITS OWN SECTION AND WHAT IT CITES, NEVER THE REST OF THE PLAN. Under review-tier builder each builder's review clears its own
+// section alone, so the feature's other blocks - the preamble, its summary, another task's section - stay owed while builders write in
+// parallel, and a tick that asked them would be refused though its own section is CLEAR.
 
 use std::path::PathBuf;
 
