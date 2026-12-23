@@ -1388,7 +1388,7 @@
   ]
  },
  "fen": {
-  "def": "A Chinese land unit, a tenth of a mu: about 67 square meters. In silver the same word is a hundredth of a tael (3 qian 2 fen is 0.32 tael); in an interest rate, a tenth (1 fen, 10%); in a length, a tenth of a cun (a few millimeters).",
+  "def": "A Chinese land unit, a tenth of a mu: about 67 square meters. In silver the same word is a hundredth of a tael (3 qian 2 fen is 0.32 tael); in an interest rate, a tenth when the rate is by the year (1 fen, 10%) and a hundredth when it is by the month (1 fen, 1%); in a length, a tenth of a cun (a few millimeters).",
   "variants": [
    "fen"
   ],
@@ -5426,7 +5426,7 @@
   ]
  },
  "town magistrate": {
-  "def": "In Edo, the shogunate's official over the townsmen's quarters; the machi-bikeshi fire companies were placed under the town magistrate's command.",
+  "def": "The shogunate's official over the townsmen's quarters of a great city such as Edo or Osaka; in Edo, the machi-bikeshi fire companies were placed under the town magistrate's command.",
   "variants": [
    "town magistrates",
    "South Town Magistrate",
@@ -16618,7 +16618,7 @@
   ]
  },
  "shu": {
-  "def": "The smallest unit of the Edo gold coinage: 4 shu made 1 bu and 16 shu made 1 ryo. Written after bu in a rate, where bu is a tenth, it is a hundredth, as in one bu five shu (15%).",
+  "def": "The smallest unit of the Edo gold coinage: 4 shu made 1 bu and 16 shu made 1 ryo. Written after bu in a rate, where bu is a tenth, it is a hundredth, as in one bu five shu (15%). In interest on loans, where a bu is 1%, it is a tenth of one percent, as in 6 shu a month (0.6%).",
   "variants": [
    "shu"
   ]
@@ -24846,6 +24846,68 @@
   "variants": [
    "hip rafter",
    "hip rafters"
+  ]
+ },
+ "modal value": {
+  "def": "The commonest value in a set of figures: where most of a village's loans were at 10 to 12% a year, that is the modal rate.",
+  "variants": [
+   "modal value",
+   "modal values"
+  ]
+ },
+ "collateralized": {
+  "def": "Of a loan, backed by a pledge, such as a house and its grounds or a piece of farmland, which the lender may claim if the money is not repaid.",
+  "variants": [
+   "collateralized",
+   "grounds-collateralized"
+  ]
+ },
+ "Uighur": {
+  "def": "A Turkic-speaking nation of Central Asia. Under the Mongols, who ruled China as the Yuan dynasty, Uighur merchants were known there as moneylenders.",
+  "variants": [
+   "Uighur",
+   "Uighurs",
+   "Uyghur",
+   "Uyghurs"
+  ]
+ },
+ "Henan": {
+  "def": "A province of north-central China, on the lower Yellow River, whose chief cities include Kaifeng and Luoyang.",
+  "variants": [
+   "Henan"
+  ]
+ },
+ "money changer": {
+  "def": "A dealer in gold, silver and copper coin. In Edo-period Osaka the great money changers also lent to the domains, and the smaller ones to merchants.",
+  "variants": [
+   "money changer",
+   "money changers"
+  ]
+ },
+ "Konoike": {
+  "def": "A merchant house of Osaka that lent on a great scale in the Edo period. Its own loans stood at about 40,000 kan of silver in 1816.",
+  "variants": [
+   "Konoike"
+  ]
+ },
+ "commuted salary": {
+  "def": "Pay owed in one thing and handed over in another: in a Ming law on the debts of military officers, their salary paid out in silver and goods.",
+  "variants": [
+   "commuted salary",
+   "commuted salaries"
+  ]
+ },
+ "Gansu": {
+  "def": "A province of northwestern China, west of Shaanxi.",
+  "variants": [
+   "Gansu"
+  ]
+ },
+ "officers of the guards": {
+  "def": "Officers of the guards of Ming China, the standing military units that garrisoned its walled guard cities; not watchmen.",
+  "variants": [
+   "officers of the guards",
+   "officer of the guards"
   ]
  }
 }

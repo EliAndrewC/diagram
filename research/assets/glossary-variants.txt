@@ -848,6 +848,7 @@ coir	coir
 coke	coke
 cold still	cold still
 collateral kin	collateral kin
+collateralized	collateralized
 collected statutes	Collected Statutes
 collective farm	collective farm
 collective farms	collective farm
@@ -879,6 +880,8 @@ commutable death sentences	commutable death sentence
 commutation	commutation
 commute	commutation
 commuted	commutation
+commuted salaries	commuted salary
+commuted salary	commuted salary
 compactification	compactification
 compound shrine	compound shrine
 compound shrines	compound shrine
@@ -1869,6 +1872,7 @@ gang salt	gang salt
 gangi	gangi
 gannin	gannin
 gannin bozu	gannin
+gansu	Gansu
 garan	garan
 garans	garan
 garret	garret
@@ -2070,6 +2074,7 @@ ground tenant	ground tenant
 ground tenants	ground tenant
 groundling	groundling
 groundlings	groundling
+grounds-collateralized	collateralized
 group head	kumigashira
 group heads	kumigashira
 group quarter	kumi-yashiki
@@ -2278,6 +2283,7 @@ heisei	Heisei
 heisei era	Heisei
 heishi	heishi
 hem	hem
+henan	Henan
 heping	heping
 hepings	heping
 hereditary house	hereditary temple
@@ -3195,6 +3201,7 @@ kong-fu	Congou
 konnyaku	konnyaku
 konnyaku brick	konnyaku brick
 konnyaku bricks	konnyaku brick
+konoike	Konoike
 konya	kon-ya
 konyamachi	Kon'yamachi
 koraimon	koraimon
@@ -3806,6 +3813,8 @@ mj	MJ
 mlit	MLIT
 mo	mo
 mochinoki	mochinoki
+modal value	modal value
+modal values	modal value
 modern consolidation	kochi seiri
 modern times	modern times
 modii	modius
@@ -3822,6 +3831,8 @@ momme	monme
 momoyama	Momoyama
 momoyama period	Momoyama
 mon	mon
+money changer	money changer
+money changers	money changer
 mongol yam	yam
 monk outlet	monk outlet
 monk-style outlet	monk outlet
@@ -4153,6 +4164,8 @@ oei	Oei
 offering hall	offering hall
 office for national statistics	Office for National Statistics
 office of the commandant	Commandant
+officer of the guards	officers of the guards
+officers of the guards	officers of the guards
 official cash	official cash
 official convoy	official convoy
 official convoys	official convoy
@@ -6252,6 +6265,8 @@ udegi	udegi gate
 udegi gate	udegi gate
 udegimon	udegi gate
 udon	udon
+uighur	Uighur
+uighurs	Uighur
 uji	Uji
 uji's	Uji
 ujibito	ujibito
@@ -6331,6 +6346,8 @@ ushu	Ushu
 ussuriland	Ussuriland
 usufruct	usufruct
 uwadori	uwadori
+uyghur	Uighur
+uyghurs	Uighur
 uzen	Uzen
 uzen province	Uzen
 uzumimon	umon
