@@ -124,7 +124,6 @@
     "rust/guard/command_rules/src/guards/context_cap_hooks/tests/resume.rs",
     "rust/guard/shared/lane/src/context.rs",
     "rust/guard/shared/lane/src/context/tests.rs",
-    "rust/guard/shared/lane/src/tiers.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/stalls.rs",
     "scripts/container/builder/common.md",

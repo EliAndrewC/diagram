@@ -1,4 +1,4 @@
-// The decider over fixture transcripts (`tests/hooks/test-wakeup-hooks.sh`, replayed through the shim, is the verdict).
+// The decider over fixture transcripts; `tests/hooks/test-wakeup-hooks.sh` proves the built guard.
 
 use serde_json::{json, Value};
 
@@ -163,8 +163,8 @@ fn a_stale_wakeup_blocks_every_turn_end_and_a_reminder_never() {
     assert!(decide(&e, &Session::from_input(&e.input)).is_empty());
 }
 
-// RED FIRST (477 T288): a turn end with no cron pending reads no transcript - only a pending cron can be a stale wakeup, and the
-// whole-transcript read took this Stop 0.7 to 2.6 s on the coordinator's 765 MB one (2026-12-09); a pending cron still reads it.
+// A turn end with no cron pending reads no transcript, since only a pending cron can be a stale wakeup and the read of a long
+// transcript would hold the Stop; a pending cron still reads it.
 #[test]
 fn a_turn_end_with_no_cron_pending_reads_no_transcript() {
     let plain = transcript("unread", &[wake(WAKE)]);
@@ -184,9 +184,8 @@ fn a_turn_end_with_no_cron_pending_reads_no_transcript() {
     assert_eq!(reads() - before, 1);
 }
 
-// RED FIRST (477 T627): a turn end with a cron pending reads only what the transcript gained since the last read of it - the whole
-// read took this Stop 3.6 s median and 33.9 s at most over 167 coordinator Stops on 2026-12-16 (its 915 MB transcript, a cron
-// pending at every one) - and a wakeup appended since is still seen, as is a loop started since.
+// A turn end with a cron pending reads only what the transcript gained since the last read of it, and a wakeup appended since is
+// still seen, as is a loop started since.
 #[test]
 fn a_turn_end_reads_only_what_the_transcript_gained() {
     let tr = transcript("gained", &[wake(WAKE)]);
@@ -213,8 +212,8 @@ fn a_turn_end_reads_only_what_the_transcript_gained() {
     ));
 }
 
-// A last line its newline has not yet ended is read for this answer and kept for none, and a transcript replaced by another file
-// (another inode), even a longer one, is read again from its start (477 T627, lane-562 fix-up r591).
+// A last line with no newline yet is read for this answer and not kept, and a transcript replaced by another file (another
+// inode), even a longer one, is read again from its start.
 #[test]
 fn an_unended_line_is_read_unkept_and_another_inode_read_whole() {
     let tr = transcript("unended", &[]);

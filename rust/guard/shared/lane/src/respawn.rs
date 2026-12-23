@@ -1,10 +1,9 @@
 // PROCESS: `COORDINATOR_KEPT_AWAKE.restart_on_update`
-// THE COORDINATING SESSION'S RESTARTS ONTO AN UPDATE (494 T91; the GM 2026-12-19: "tell when a respawn would apply an update and
-// when it is safe to do without disrupting anything"): the record both sides read, `l7r-lane/respawn.jsonl`. The lane's runner
-// (`lane_dispatch/src/dispatch/respawn.rs`) writes a [`TRY`] line before it runs `claude respawn` and a [`DONE`] line after; the
-// restarted session's start hook (`pool_idle_hooks/autostart.rs`) says the last restart not yet said ([`untold`]) and writes a
-// [`TOLD`] line. The switch is the tiers' knob `session-restart` ([`crate::tiers::SESSION_RESTART`]), `off` by default.
-// GUARD_EDIT_OK: feature 494 T91 - adding an operation, the restart's record shared by the runner and the start hook
+// The record of the coordinating session's restarts onto a Claude Code update, `l7r-lane/respawn.jsonl`, which two sides read.
+// The lane's runner (`rust/gate/crates/lane_dispatch/src/dispatch/respawn.rs`) writes a [`TRY`] line before it runs
+// `claude respawn` and a [`DONE`] line after. The restarted session's start hook
+// (`rust/guard/builders/src/guards/pool_idle_hooks/autostart.rs`) says the last restart not yet said ([`untold`]) and writes a
+// [`TOLD`] line. The switch is the knob `session-restart` ([`crate::tiers::SESSION_RESTART`]), `off` by default.
 
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
@@ -48,7 +47,7 @@ pub fn append(common: &Path, line: &Value) -> std::io::Result<()> {
     writeln!(f, "{line}")
 }
 
-// ONE TRY AN UPDATE: whether a restart of `session` onto the version `to` was tried, whatever came of it.
+// Whether a restart of `session` onto the version `to` was tried, whatever came of it: an update gets one try.
 #[must_use]
 pub fn tried(common: &Path, session: &str, to: &str) -> bool {
     lines(common)
@@ -89,9 +88,9 @@ pub fn restarted(common: &Path, session: &str) -> bool {
         .any(|l| l["event"] == TOLD && l["session"] == session)
 }
 
-// What the restarted session is told of the restart `tried`, `tree` the coordinator's tree. It
-// informs and asks for one line to the GM; it gives no other order, a hook's words being no one's request (494 T91's throwaway
-// declined one). Each kind as that throwaway showed it: a shell goes on and reports its end; the rest is said as stopped.
+// What the restarted session is told of the restart `tried`, `tree` the coordinator's tree. It informs, and asks for one line to
+// the GM; it gives no other order, because a session may decline an order found in a hook's words as no one's request. A shell
+// goes on through a restart and reports its end; every other kind of work stops, and is said as stopped.
 #[must_use]
 pub fn said(tried: &Value, tree: &Path) -> String {
     let word = |k: &str| tried[k].as_str().unwrap_or("an unread version").to_owned();

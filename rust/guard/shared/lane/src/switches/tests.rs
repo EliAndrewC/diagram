@@ -1,4 +1,4 @@
-// The research switch's reader on each shape of the file (451 T244).
+// The research switch's reader on each shape of the file.
 
 use serde_json::json;
 

@@ -44,3 +44,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T70 [kind: docs/tooling] Two readings that look wrong, seen in 505 T75 by reading, none run: (a) .claude/agents/source-reader.md, lines 151 to 160, defines an EDIT block and never says how a finding with none is written, where ten other check agents give EDIT: none - <why> (reply.rs NO_EDIT), so a reply saying it another way can be refused by make apply-edits; (b) rust/guard/shared/check_rounds/src/checks/store.rs line 23 says a wave row waits 5 h where WAVE_WAIT_S in rounds.rs is 6 h, and the file, newer than the packing, is in no row of 505's batch-files.tsv
       research: rendering
+- [ ] T69 [kind: local/tooling] a repair entry why on-top carries its red's units (rust/gate/crates/land_carry/src/eject_revert.rs, on_top) but Repair::crates() in rust/guard/shared/lane/src/repair_type.rs leaves WHY_ON_TOP out of red_main, so its make builder-brief names no CRATE= while the develop and hand-ins repairs name theirs: name them, or say why not (found by 505 T73's reader)
+      research: rendering

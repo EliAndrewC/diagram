@@ -1,19 +1,16 @@
-// THE CONDITIONAL WAITER (477 T397; the GM 2026-12-12, reviewer note RN-188): a condition the coordinator can wait on - a task's
-// line on `develop`, a hand-in landed on `origin/main`, a ref at or past a commit, a lane batch landed - read in ONE place
-// ([`parse`], [`holds`]) so `make wait-for`, `make owe`'s `WHEN=`, the owed list's Stop and prompt lines (the escalation guard's
-// `owed.rs`) and the coordinator's watchdog (477 T398) ask the same rule.
+// The conditional waiter: a condition the coordinator can wait on (a task's line on `develop`, a hand-in landed on `origin/main`,
+// a ref at or past a commit, a lane batch landed), read in one place ([`parse`], [`holds`]) so that `make wait-for`, `make owe`'s
+// `WHEN=`, the owed list's Stop and prompt lines (the escalation guard's `owed.rs`) and the coordinator's watchdog ask the same
+// rule.
 //
-// `make wait-for COND=<condition>`, run with `run_in_background`, is [`wait`]: it exits - so the harness wakes the session - the
-// moment its condition holds, and AT ONCE where it already holds as it starts (the GM: "if at the time that it runs, the task has
-// already reached that stage, then it can alert you to that immediately, and then you don't get fooled"). WHY: on 2026-12-12 about
-// 14:30Z the session owed "brief 483 T38/T39 once their lines reach develop" while develop already held them (staging had been
-// promoted); the owed list could not see an event, so nothing said so, and the GM found no queue and no builders.
+// `make wait-for COND=<condition>`, run with `run_in_background`, is [`wait`]: it exits, and so the harness wakes the session,
+// the moment its condition holds, and at once where it already holds as it starts. Without the reading at the start, a session
+// would go on waiting for an event that had already happened, with nothing to tell it so.
 //
-// Every reading is of git refs and the lane's and pool's logs under the git COMMON directory (`git --git-dir=<common>`), so it
-// works from any tree and from the lane's own. A poll costs one or two git processes and one log read; the wait polls every
-// [`POLL_S`] and gives up at [`CEILING_S`], saying so, which wakes the session to arm it again or drop it.
-// GUARD_EDIT_OK: feature 477 T397 - adding an operation: the conditional waiter's conditions, read in one place
-// GUARD_EDIT_OK: feature 477 T440 - a ref: condition's ref keeps its slashes
+// Every reading is of git refs and of the lane's and pool's logs under the git common directory (`git --git-dir=<common>`), so it
+// works from any tree and from the lane's own. A poll costs a few git processes, or for `landed:` one for each hand-in that no
+// `landed` line lists, and one read of each log it needs. The wait polls every [`POLL_S`] and gives up at [`CEILING_S`], saying
+// so, which wakes the session to arm it again or drop it.
 
 use std::fmt;
 use std::path::Path;
@@ -27,30 +24,28 @@ use l7r_base::state::field;
 // The forms a condition takes, as a refusal names them.
 pub const FORMS: &str = "on-develop:<feature> T<n>[,T<n>...] (each task's line on develop), landed:<feature> T<n>[,T<n>...] (each task's hand-in on origin/main), ref:<ref> <commit> (the ref at or past the commit), batch:<lane batch> (the batch landed)";
 
-// The branch a task's line is filed onto, and the one a hand-in lands on.
+// The branch a task's line is filed onto.
 pub const DEVELOP: &str = "develop";
-// The landing's ref, as the lane reads it (`lane_wake`'s heartbeat).
+// The ref a hand-in lands on, as the lane reads it (`lane_wake`'s heartbeat).
 pub const MAIN: &str = "origin/main";
 
 // PROCESS: `NO_POLLING`
 //
-// GUESS knob (`L7R_WAIT_FOR_POLL_S` overrides): seconds between two readings of a condition. A background process the harness
-// tracks, not a hook: 15 s keeps a wake within a quarter minute of its event at one or two git processes a reading (the GM's
-// "polling git refs and the lane log at a modest interval is fine").
+// GUESS knob (`L7R_WAIT_FOR_POLL_S` overrides): seconds between two readings of a condition. This is a background process the
+// harness tracks, not a hook: 15 s keeps a wake within a quarter minute of its event at a few git processes a reading.
 pub const POLL_S: u64 = 15;
 
 // PROCESS: GUESS
 //
-// GUESS knob (`L7R_WAIT_FOR_CEILING_S` overrides; 0 is none): how long a wait runs before it gives up and says so - the no-poll
-// guard's ceiling on a file wait (`WAIT_CEILING_S`, 90 minutes), so a condition that never comes (a mistyped task) wakes the
-// session once a ceiling rather than never.
-// No ident owns make wait-for's ceiling yet (485 T88).
+// GUESS knob (`L7R_WAIT_FOR_CEILING_S` overrides; 0 is none): how long a wait runs before it gives up and says so. It equals the
+// no-poll guard's ceiling on a file wait (`WAIT_CEILING_S`, 90 minutes), so a condition that never comes (a mistyped task) wakes
+// the session once a ceiling rather than never.
 pub const CEILING_S: u64 = 5400;
 
 // A condition the waiter reads.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Cond {
-    // Each task's line (its box, open or ticked) is on [`DEVELOP`], in its feature's `specs/<feature>-*/` files.
+    // Each task's line (its box, open or ticked) is on [`DEVELOP`], in its feature's files, in either layout.
     OnDevelop { feature: String, tasks: Vec<String> },
     // Each task has a hand-in (a `done` line of the pool's log) that [`MAIN`] holds, or a `landed` line of the lane lists.
     Landed { feature: String, tasks: Vec<String> },
@@ -73,8 +68,8 @@ impl fmt::Display for Cond {
     }
 }
 
-// `text` read as a condition: None where it opens with none of the forms' words (a date, or a trigger in words: `make owe`'s
-// `WHEN=` before 477 T397); `Some(Err)` naming the forms where it opens with one and does not follow it.
+// `text` read as a condition: None where it opens with none of the forms' words (a date, or a trigger in words, which
+// `make owe`'s `WHEN=` also takes); `Some(Err)` naming the forms where it opens with one and does not follow it.
 #[must_use]
 pub fn parse(text: &str) -> Option<Result<Cond, String>> {
     let text = text.trim();
@@ -104,8 +99,7 @@ pub fn parse(text: &str) -> Option<Result<Cond, String>> {
         "landed" => {
             tasks(&words).map_or_else(bad, |(feature, tasks)| Ok(Cond::Landed { feature, tasks }))
         }
-        // GUARD_EDIT_OK: 477 T440 - fixing a refusal of correct input: a ref holds slashes (`refs/heads/develop`,
-        // `origin/main`), so its words split at whitespace alone
+        // a ref holds slashes (`refs/heads/develop`, `origin/main`), so its words split at whitespace alone
         "ref" => match rest.split_whitespace().collect::<Vec<_>>()[..] {
             [name, commit]
                 if commit.bytes().all(|b| b.is_ascii_hexdigit()) && commit.len() >= 7 =>
@@ -196,7 +190,7 @@ fn on_develop(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<S
     }
     let found = |t: &String| {
         out.lines()
-            // GUARD_EDIT_OK: 477 T397 - the id is the first word past the box's `]`, whether `[ ]` or `[x]`
+            // the id is the first word past the box's `]`, whether `[ ]` or `[x]`
             .any(|l| {
                 l.split_once(']')
                     .and_then(|(_, id)| id.split_whitespace().next())
@@ -213,12 +207,9 @@ fn on_develop(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<S
     }))
 }
 
-// GUARD_EDIT_OK: 501 T08 - the logs' reads kept for the process while the file is unchanged, every condition read the same
-// THE LOGS READ ONCE A CALL (501 T08): a `landed:` condition reads the pool's log (6.9 MB) and the lane's (15 MB, 2026-12-21), and
-// the owed list's prompt line and Stop ask every open item's condition in turn, so each read is kept ([`read_once`]) for the
-// process while its file's size and time stand. WHY: each `landed:` item read the pool's log once and the lane's three times - six
-// such items on 2026-12-21, some 130 MB a prompt - and escalation-hooks' prompt took 1.0 to 4.2 s (82 rows from 2026-12-20T05:00Z
-// to 12-21 13:40Z).
+// A `landed:` condition reads the pool's log and the lane's, which run to megabytes, and the owed list's prompt line and Stop ask
+// every open item's condition in turn. So each read is kept ([`read_once`]) for the process while its file's size and time stand;
+// without that, a handful of such items costs the prompt seconds.
 thread_local! {
     // PROCESS: NONE - one process's reads, each with its file's size and time when it was read.
     static READ: std::cell::RefCell<Vec<Kept>> = const { std::cell::RefCell::new(Vec::new()) };
@@ -276,9 +267,7 @@ fn landed_lines(common: &Path) -> Vec<Value> {
 }
 
 // Each task's hand-in held by [`MAIN`] (ancestry) or listed by a `landed` line; a task with several hand-ins (a repair's) holds
-// where any one does. An ejected one (`lane_log::ejected`: main's ancestry keeps it beside its revert, 461 T136) has not landed
-// (489 T54).
-// GUARD_EDIT_OK: feature 489 T54 - an ejected hand-in is not read as landed
+// where any one does. An ejected hand-in (`lane_log::ejected`) has not landed, though main's ancestry keeps it beside its revert.
 fn landed(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<String>, String> {
     let pool = read_once(&common.join(l7r_base::names::POOL_LOG), &["\"done\""]);
     let hand_ins = crate::lane_log::hand_ins(&pool);
@@ -362,9 +351,9 @@ pub enum Ended {
     Unreadable(String),
 }
 
-// THE WAIT: reads `cond` at once and then every `poll` seconds (`sleep` sleeps them, `now` is the clock in seconds), until it
-// holds or `ceiling` seconds (0: none) have passed. A reading that fails after the first is taken as not yet (a git run beside a
-// ref's update); the first one failing ends the wait, since the condition names something git does not know.
+// The wait: reads `cond` at once and then every `poll` seconds (`sleep` sleeps them, `now` is the clock in seconds), until it
+// holds or `ceiling` seconds (0: none) have passed. A reading that fails after the first is taken as not yet, since a git run may
+// meet a ref being updated; the first one failing ends the wait, since the condition names something git does not know.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
 pub fn wait(
     common: &Path,
