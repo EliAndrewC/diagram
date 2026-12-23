@@ -102,3 +102,11 @@ money-candidates` reads every part.
 - 0440-what-did-the-women-of-fishing-villages-earn.notes | * | feature 510: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
 - 0445-what-did-woodcutters-and-charcoal-burners-earn | * | feature 504: sums restated from a marked figure, a rate per load of iron and this project's arithmetic; the headline wages are marked
 - 0445-what-did-woodcutters-and-charcoal-burners-earn.notes | * | feature 504: every amount is a source's own figure quoted in translation or read from its table, or this project's arithmetic in a session comment; the prose marks the headline figures
+- 0492-what-did-iron-nails-cost | * | feature 515: sums of 1665 and 1845, dated outside every era, sums restated from a marked figure or from another question, and this project's arithmetic; the headline prices are marked
+- 0492-what-did-iron-nails-cost.notes | * | feature 515: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0493-how-many-iron-nails-went-into-a-building | * | feature 515: the small items of a bill whose total is marked, sums of 1829 and 1840 at a shrine set only against each other, and this project's arithmetic
+- 0493-how-many-iron-nails-went-into-a-building.notes | * | feature 515: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0494-what-did-locks-keys-and-hinges-cost | * | feature 515: sums of 1665, 1806-1807, 1845 and 1860, dated outside every era or with no marked era for Kyoto, and sums restated from a marked figure or another question; the headline prices are marked
+- 0494-what-did-locks-keys-and-hinges-cost.notes | * | feature 515: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
+- 0499-what-did-iron-nails-cost-in-china | * | feature 515: Hunan's rates of about 1769, for which no era of the place is built, and sums restated from a marked figure
+- 0499-what-did-iron-nails-cost-in-china.notes | * | feature 515: every amount is a source's own figure quoted verbatim or in translation, or this project's arithmetic in a session comment
