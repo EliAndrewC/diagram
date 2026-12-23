@@ -1,5 +1,5 @@
-// The brook's fords (feature 444 T27 D4): the places along the brook's course where a way may cross it, on its straight reaches
-// at their spacing, and the streams' segments gapped at each, so every later way is routed over the brook there and nowhere else.
+// The brook's fords: the places along the brook's course where a way may cross it, on its straight reaches at their spacing, and
+// the streams' segments gapped at each, so every later way is routed over the brook there and nowhere else.
 //
 // Research:
 //     the fords - NONE: the seat's machinery; each rule's claim is at the unit that keeps it
