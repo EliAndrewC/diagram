@@ -5,8 +5,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 ## Tasks
 - [ ] T01 [kind: docs/tooling] the comments of part of rust/gate/crates/owed to the comment standard of spec 505, comments alone: row T01 of batch-files.tsv
       research: rendering
-- [ ] T02 [kind: docs/tooling] the comments of rust/gate/crates/pages to the comment standard of spec 505, comments alone: row T02 of batch-files.tsv
-      research: rendering
 - [ ] T03 [kind: docs/tooling] the comments of part of rust/gate/crates/process_checks to the comment standard of spec 505, comments alone: row T03 of batch-files.tsv
       research: rendering
 - [ ] T04 [kind: docs/tooling] the comments of part of rust/gate/crates/process_checks to the comment standard of spec 505, comments alone: row T04 of batch-files.tsv
@@ -78,4 +76,10 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - [ ] T38 [kind: local/tooling] an ended batch's fix-up handed in as two commits parks both at one ref: fixup_ended in rust/gate/crates/lane_dispatch/src/moot.rs calls folded::park for each commit, and park (rust/gate/crates/land_carry/src/folded.rs) update-refs the one ref refs/l7r/fixup-ended/<batch>, so the second overwrites the first, whose done refs are deleted, and the first commit stands on no ref
       research: rendering
 - [ ] T39 [bugfix] [kind: local/tooling] the correctness tier's stop (rust/gate/crates/lane_runner/src/runner/check.rs, stop) says 'no correctness tier's runner' and exits 0 where the lock is still held but the file names no live holder after SETTLE_S (2 s), the runner left alive; the lane's stop (runner.rs, stop) asks held() there and says so
+      research: rendering
+- [ ] T40 [kind: local/tooling] a page-session queue that ends on an error says nothing of why: work's Err in rust/gate/crates/pages/src/runner/work.rs goes only to the runner's stderr, which detach in runner.rs sets to /dev/null, so the run log holds neither the reason nor ALL DONE, and a mark that cannot be written ends the queue as silently
+      research: rendering
+- [ ] T41 [kind: local/tooling] a claims sheet move that cannot re-read the sheet after its reown leaves the claims with the new owner: reown_at in rust/gate/crates/pages/src/research_claims/moving.rs returns at its read before the give-back lines exist, while the old sheet is still live
+      research: rendering
+- [ ] T42 [kind: local/tooling] a range of item ids in a page-session brief counts two questions whatever its length: D52-D56 counts as D52 and D56 in rust/gate/crates/pages/src/brief_load.rs, which its test pins, so a write brief assigning five questions passes the cap of four
       research: rendering

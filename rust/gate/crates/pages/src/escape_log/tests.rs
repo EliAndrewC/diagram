@@ -60,7 +60,7 @@ fn an_escape_is_taken_refused_or_not_set_and_logged() {
         (blocked["rule"].as_str(), blocked["context"].is_null()),
         (Some("THIN-no-reason"), true)
     );
-    // the text is Python's `json.dumps(entry, indent=2)`: the non-ASCII escaped, the keys in its order
+    // the text is indented JSON: the non-ASCII escaped, the keys in the order the entry names them
     let raw: Vec<String> = std::fs::read_dir(&logs)
         .unwrap()
         .map(|e| std::fs::read_to_string(e.unwrap().path()).unwrap())
