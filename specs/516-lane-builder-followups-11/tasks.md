@@ -54,3 +54,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T77 [kind: local/tooling] a carry's own tasks.md merge (ruled in rust/gate/crates/land_carry/src/carry.rs) does not lay a doubled block once as tasks_union does (once::laid), so a block git's merge-file lays twice in a make carry or a hand-in waits for spec-lint: settle whether that is meant, and call it there if not. Found by reading (505 T76), not seen happen
       research: rendering
+- [ ] T79 [kind: local/tooling] the test a_moot_whose_tasks_are_already_ticked_writes_nothing in rust/gate/crates/land_hand_in/src/hand_in/tests/already_built/moot.rs moots 9001 T07, which its tasks.md does not hold, so no ticked box is driven: tick a box in the fixture and moot that task (found by the reader of 505 T79)
+      research: rendering

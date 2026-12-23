@@ -1,15 +1,13 @@
-// A CHANGE ITS RESOLVER MOVED TO ANOTHER FILE (477 T90): a hand-in's conflict resolved by taking the base's side of a file whole and
-// laying the work's change into another file - the base having moved that code there - leaves the file at the base's text, which
-// the verified end (`carry::apply::verified`) reads as the change dropped, as it must read a careless `--ours`. Met by 477 T88's
-// r325 hand-in (2026-12-07): its `land.rs` dispatch arm, moved by 477 T89 into `land/verbs.rs`, was refused "does not hold the
-// applied commit's" `land.rs` until a comment edit made `land.rs` differ from the base.
+// A change its resolver moved to another file. The base may have moved the code a hand-in's work changes, and the conflict is then
+// resolved by taking the base's side of the file whole and laying the change into the file the code went to. That leaves the first
+// file at the base's text, which the verified end (`carry::apply::verified`) reads as the change dropped, as it must read a
+// careless `--ours`.
 //
-// THE ROAD IS THE RESOLVER NAMING IT: `make builder-done ... MOVED="<file>=<the file it moved to> ..."` on the resume. Each named
-// file is held as a rule-resolved one is (a `<file> (moved by its resolver to <to>)` line in the end's `kept` list, kept beside the
-// stop's base file and printed nowhere), where the file is one of the work's own outside `specs/` and the file it went to stands changed in the working
-// tree. WHY NAMED, NOT FOUND: the change moved is the resolver's rewrite, not a copy - r325's three added lines of `land.rs` stood
-// in `verbs.rs` one of three alike (`return` and the root's call rewritten for the new home) - so no reading of the lines tells a
-// moved change from a dropped one, and a rule that guessed would pass the drop the end exists to catch. A decision.
+// So the resolver names it: `make builder-done ... MOVED="<file>=<the file it moved to> ..."` on the resume. Each named file is
+// held as a rule-resolved one is, by a `<file> (moved by its resolver to <to>)` line in the end's `kept` list, where the file is
+// one of the work's own outside `specs/` and the file it went to stands changed in the working tree. It is named and not found by
+// reading, since the change moved is the resolver's rewrite and not a copy: no reading of the lines tells it from a dropped one,
+// and a rule that guessed would pass the drop the end exists to catch.
 
 use std::fmt::Write as _;
 use std::path::Path;

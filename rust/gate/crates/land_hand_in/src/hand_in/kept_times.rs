@@ -1,11 +1,11 @@
-// THE WORK'S SOURCES KEEP THEIR TIMES ACROSS A LOST SWAP'S CARRY (501 T75). A carry checks the new tip out, which takes the work's files
-// back to the base's, and writes them again, each at the time of its writing. Cargo and the launcher (`l7r-gate.sh`'s `stale`) read a
-// source newer than the build as a change, so where the lists are owed again (`generated.rs`) a tool the work changes was built again
-// from the bytes it was built from already, minutes at the load of a busy pool, and `staging` moved meanwhile.
+// The work's sources keep their times across a lost swap's carry. The carry checks the new tip out, which takes the work's files
+// back to the base's, and writes them again, each at the time of its writing. Cargo and the launcher (`l7r-gate.sh`'s `stale`) read
+// a source newer than the build as a change. So where the lists are owed again (`generated.rs`), a tool the work changes would be
+// built again from the very bytes it was built from, for minutes in which `staging` moves on and the next swap is lost.
 //
-// Only a file whose bytes are the same is put back; one the new tip changed too keeps its new time and owes its build. Asked at a
-// carry alone, whose span between the checkout and here is seconds in a tree the hand-in holds, its own steps one after another, so no
-// build of it reads the base's text in between.
+// Only a file whose bytes are the same is put back; one the new tip changed too keeps its new time and owes its build. This is safe
+// at a carry alone: the tree is the hand-in's, whose steps run one after another, so no build of it reads the base's text between
+// the checkout and here.
 
 use std::fs::{read, File};
 use std::path::{Path, PathBuf};
@@ -61,8 +61,9 @@ mod tests {
 
     use l7r_gate_core::ci::fixtures::{git, put, repo};
 
-    // Catches a carry that leaves the work's sources newer than the build made of them, and one that hides a change from it: a source
-    // written again with its own bytes has its time back; one the new tip changed too, one gone and one outside `rust/` have not.
+    // Would catch a carry that leaves the work's sources newer than the build made of them, and one that hides a change from it: a
+    // source written again with its own bytes has its time back; one the new tip changed too, one gone and one outside `rust/` have
+    // not.
     #[test]
     fn a_source_written_again_as_it_was_keeps_its_time_and_a_changed_one_does_not() {
         let root = repo("hand-in-kept-times");
