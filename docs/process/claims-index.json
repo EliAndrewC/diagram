@@ -4398,6 +4398,210 @@
   "research": "fe8fb053671ca058",
   "verdict": "IN-STEP"
  },
+ "docs/process/feature-work/part-4.md::The development workflow of the root CLAUDE.md, in full (continued)#AGENT_MODEL_BY_WORK_KIND": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet -->",
+  "code": "1fd8c4623c1fb6e9",
+  "note": "sonnet to read, haiku for a plain description only",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/feature-work/part-4.md::The development workflow of the root CLAUDE.md, in full (continued)#AGENT_MODEL_BY_WORK_KIND@2": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.judging_inherits_session -->",
+  "code": "1fd8c4623c1fb6e9",
+  "note": "no model and the line, following the session",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/feature-work/part-4.md::The development workflow of the root CLAUDE.md, in full (continued)#AGENT_MODEL_BY_WORK_KIND@3": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.undecided_refused -->",
+  "code": "1fd8c4623c1fb6e9",
+  "note": "a dispatch with neither is refused",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/feature-work/part-4.md::The development workflow of the root CLAUDE.md, in full (continued)#AGENT_MODEL_BY_WORK_KIND@4": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.other_names_refused -->",
+  "code": "1fd8c4623c1fb6e9",
+  "note": "any other named model is refused",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/feature-work/part-4.md::The development workflow of the root CLAUDE.md, in full (continued)#AGENT_MODEL_BY_WORK_KIND@5": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.line_on_measured_types -->",
+  "code": "1fd8c4623c1fb6e9",
+  "note": "same three types; Explore reads or the work goes to general-purpose",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/feature-work/part-4.md::The development workflow of the root CLAUDE.md, in full (continued)#AGENT_MODEL_BY_WORK_KIND@6": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.scripts_held_alike -->",
+  "code": "1fd8c4623c1fb6e9",
+  "note": "script calls held to the same rule",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "verdict": "IN-STEP"
+ },
  "docs/process/feature-work/part-4.md::The development workflow of the root CLAUDE.md, in full (continued)#AGENT_SHARED_PROMPT_IN_FILE": {
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file -->",
@@ -19574,6 +19778,496 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
+ "rust/guard/session/src/guards/agent_model_hooks.rs::(file)#AGENT_MODEL_BY_WORK_KIND": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_MODEL_BY_WORK_KIND",
+  "code": "4e88a76e06d2d192",
+  "note": "the guard and its header do what was decided",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_model_hooks.rs::INHERITS#AGENT_MODEL_BY_WORK_KIND": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.line_on_measured_types",
+  "code": "db09a70ee6914593",
+  "note": "the three measured types",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_model_hooks.rs::MARKED#AGENT_MODEL_BY_WORK_KIND": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.judging_inherits_session",
+  "code": "4a7c71344bb69e82",
+  "note": "a prompt line of its own, anywhere",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_model_hooks.rs::READING#AGENT_MODEL_BY_WORK_KIND": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet",
+  "code": "136f6a52780584b5",
+  "note": "sonnet and haiku",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_model_hooks.rs::READING#AGENT_MODEL_BY_WORK_KIND@2": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.other_names_refused",
+  "code": "136f6a52780584b5",
+  "note": "an allow list, all else refused",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_model_hooks.rs::judge#AGENT_MODEL_BY_WORK_KIND": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.fork_passes",
+  "code": "40b355577fcb4576",
+  "note": "a fork passes, recorded",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_model_hooks.rs::judge#AGENT_MODEL_BY_WORK_KIND@2": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.file_decides_defined_type",
+  "code": "40b355577fcb4576",
+  "note": "a pinned file passes whatever is named",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_model_hooks.rs::judge#AGENT_MODEL_BY_WORK_KIND@3": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet",
+  "code": "40b355577fcb4576",
+  "note": "a named reading tier passes",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_model_hooks.rs::judge#AGENT_MODEL_BY_WORK_KIND@4": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.line_on_measured_types",
+  "code": "40b355577fcb4576",
+  "note": "an unlisted type is refused with its own two routes",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_model_hooks.rs::judge#AGENT_MODEL_BY_WORK_KIND@5": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.judging_inherits_session",
+  "code": "40b355577fcb4576",
+  "note": "no model and the line passes, reason logged",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_model_hooks.rs::judge#AGENT_MODEL_BY_WORK_KIND@6": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.undecided_refused",
+  "code": "40b355577fcb4576",
+  "note": "neither model nor line is refused",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_model_hooks.rs::judge#AGENT_MODEL_BY_WORK_KIND@7": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.other_names_refused",
+  "code": "40b355577fcb4576",
+  "note": "any other name is refused",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_model_hooks.rs::session_type#AGENT_MODEL_BY_WORK_KIND": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.file_decides_defined_type",
+  "code": "6e34208e7f7f969d",
+  "note": "no pin or inherit is the session's; no frontmatter reads as pinned, as why.md says",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/agent_model_hooks.rs::session_typed#AGENT_MODEL_BY_WORK_KIND": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.file_decides_defined_type",
+  "code": "67789d45efd1ce6d",
+  "note": "passes with no model and no line, refused with a model",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/session/src/guards/agent_prefix_hooks.rs::(file)#AGENT_SHARED_PROMPT_IN_FILE": {
   "checked": "2026-12-22",
   "claim": "// PROCESS: `AGENT_SHARED_PROMPT_IN_FILE`",
@@ -24431,6 +25125,143 @@
    }
   },
   "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/workflow_hooks.rs::MODEL_RULE#AGENT_MODEL_BY_WORK_KIND": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.scripts_held_alike",
+  "code": "1d57b254d0479521",
+  "note": "states the same two forms, the line anywhere in the call",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/workflow_hooks.rs::SESSION_MODEL#AGENT_MODEL_BY_WORK_KIND": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.scripts_held_alike",
+  "code": "f410bf4d01062d1d",
+  "note": "the line anywhere in the call, after an escaped break too",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/workflow_hooks.rs::script_verdict#AGENT_MODEL_BY_WORK_KIND": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.scripts_held_alike",
+  "code": "6207e343976c359a",
+  "note": "builder passes with no model while its file pins none, refused with one",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/session/src/guards/workflow_hooks.rs::script_verdict#AGENT_MODEL_BY_WORK_KIND@2": {
+  "checked": "2026-12-22",
+  "claim": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.scripts_held_alike",
+  "code": "6207e343976c359a",
+  "note": "reading tier, or no model and the line on a listed type; an untyped call may only read",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
   "verdict": "IN-STEP"
  },
  "rust/guard/shared/base/src/builder_pool.rs::pools_all#BUILDER_TREES_FROM_POOL": {
@@ -32343,6 +33174,111 @@
    }
   },
   "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/page-session-rules.md::Agents#AGENT_MODEL_BY_WORK_KIND": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet -->",
+  "code": "699609feb7ca5da7",
+  "note": "sonnet for reading work",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/page-session-rules.md::Agents#AGENT_MODEL_BY_WORK_KIND@2": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.judging_inherits_session -->",
+  "code": "699609feb7ca5da7",
+  "note": "no model and the line",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "scripts/container/page-session-rules.md::Agents#AGENT_MODEL_BY_WORK_KIND@3": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.line_on_measured_types -->",
+  "code": "699609feb7ca5da7",
+  "note": "the three types only, Explore names sonnet",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "daee23a7b5f6c5aa",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "004d1f98ad321955",
+  "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
  "scripts/container/setup-dev-env.sh::if [ \"$(git -C \"$MAIN\" config --get core.hooksPath || true)\" != scripts/git-hooks ]; then#RUST_FORMATTED_ON_COMMIT": {

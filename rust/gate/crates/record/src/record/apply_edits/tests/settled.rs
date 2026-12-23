@@ -1,6 +1,7 @@
-// Only a factual round cascades (451 T188) and a settled choice stays settled (451 T190): a wording round's EDITs settle every unit
-// they alone moved that was answered before them, whatever its check; a factual round's leave those owed; an EDIT putting back the
-// words an earlier round's EDIT replaced is refused before it is applied, unless it states the factual error with its evidence.
+// Only a factual round owes other checks again, and a settled choice stays settled. A wording round's EDITs settle every unit
+// they alone moved that was answered before them, whatever its check; a factual round's leave those owed; an EDIT putting back
+// the words an earlier round's EDIT replaced is refused before it is applied, unless it states the factual error with its
+// evidence.
 
 use std::path::Path;
 

@@ -84,7 +84,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-23/citation-trials/AGENT_SHARED_PROMPT_IN_FILE.md",
-    "docs/records/review-ledger/2026-12-59.md",
+    "docs/records/review-ledger/2026-12-60.md",
     "rust/gate/crates/reviews/src/reviews/agent_sync.rs",
     "rust/gate/crates/reviews/src/reviews/agent_sync/tests.rs",
     "rust/guard/session/src/guards/agent_prefix_hooks.rs",

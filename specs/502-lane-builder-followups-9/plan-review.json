@@ -136,6 +136,15 @@
     "verdict": "CLEAR"
    }
   },
+  "T57": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-23T01:30:53Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/502-T57-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/502-T57-triage1.md"
+   }
+  },
   "T58": {
    "verdict": "CLEAR",
    "as": "procedure",

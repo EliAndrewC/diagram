@@ -162,9 +162,9 @@ fn a_close_that_breaks_a_rule_is_refused_and_changes_nothing() {
     assert_eq!(r, rows());
 }
 
-// 449 T269: A FINDING ITS CHECKER RULED NO DEFECT IS SETTLED SO (`docs/process/feature-work/part-2.md`): row 140's shape - an impl-drift finding whose own
-// words rule it within the research - closes as `not a defect` naming the rule's file; a row whose finding carries no such ruling closes so only
-// with the checker's words quoted, never on the closer's word alone.
+// A finding its checker ruled no defect is settled so: a finding whose own words rule it no defect closes as `not a defect`
+// naming the file of the rule (`docs/process/feature-work/part-2.md`). One that carries no such ruling is never closed so on the
+// closer's word.
 #[test]
 fn a_finding_ruled_no_defect_is_settled_not_a_defect_naming_its_ruling() {
     let ruled = "a merged pair runs across its 22 ft gap, giving a parcel 160 by 342 ft against 0022 \u{a7}72's \"about 160 by 320 ft\"; that is within \"about\", so this is no defect and needs no fix";
@@ -185,7 +185,7 @@ fn a_finding_ruled_no_defect_is_settled_not_a_defect_naming_its_ruling() {
     let no_rule = wrong("not a defect: the checker said it was fine all along");
     let named = no_rule.contains("names docs/process/feature-work/part-2.md");
     assert!(named, "{no_rule}");
-    // A reason quoting a reply is the closer's words, never the finding's ruling (the MODE 4 review of 449 T269, round 1).
+    // A reason quoting a reply is the closer's words, never the finding's ruling.
     let quoted = wrong("not a defect (docs/process/feature-work/part-2.md): its checker's reply, \"the wording differs but says the same\"");
     let still = quoted.contains("row 2's finding carries no ruling of no defect");
     assert!(still, "{quoted}");
@@ -211,7 +211,7 @@ fn the_list_numbers_open_rows_in_file_order() {
             path.display()
         )
     );
-    // the notes a check listed and did not file are counted after the rows, never among them (451 T229)
+    // the notes a check listed and did not file are counted after the rows, never among them
     std::fs::write(
         dir.join("noted.jsonl"),
         "{\"note\": \"a\"}\n{\"note\": \"b\"}\n\n",
@@ -340,14 +340,14 @@ fn the_command_line_routes_each_verb() {
     assert_eq!(cli(&words(&["found"])).code, 2);
     assert_eq!(cli(&words(&["access-tags"])).code, 2);
     assert_eq!(cli(&words(&["downloads"])).code, 2);
-    // feature 449 T147: the uncited filter's commands, its refusal before any reach
+    // the uncited filter's commands are reached, seen by a refusal that comes before any work
     assert_eq!(cli(&words(&["uncited", "nope"])).code, 2);
     assert_eq!(cli(&words(&["canon", "zzz-no-such-term"])).code, 0);
     assert!([0, 1].contains(&cli(&words(&["money-conversions", "--check"])).code));
 }
 
-// Feature 449 T148: the record's site and its small tools reach the research crate's commands, each verb by its own, the uncaught
-// exception printed as the Python named it.
+// The record's site and its small tools reach the research crate's commands, each verb its own, and an unexpected failure is
+// printed with its kind.
 #[test]
 fn the_site_verbs_reach_the_research_crate() {
     let d = l7r_gate_core::checks::scratch("site-verbs");
