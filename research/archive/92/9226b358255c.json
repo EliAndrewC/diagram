@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T18:38:57+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2536172/R0000021/full/2400,/0/default.jpg",
+ "first": "92/9226b358255c/20261223T183855Z",
+ "gm_copies": [],
+ "keys": [
+  "rono-sawa-ndl-2536172"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "92/9226b358255c/20261223T183855Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "0c990e11560f8fe2e4c88b131d3b064f4530e06dd6282c218fe5390f34c12eff",
+ "url": "https://dl.ndl.go.jp/api/iiif/2536172/R0000021/full/2400,/0/default.jpg"
+}

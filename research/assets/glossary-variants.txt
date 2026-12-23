@@ -1738,6 +1738,7 @@ five punishments	five-punishments
 five rations	men's rations
 five seasonal festivals	five festivals
 five watches	night watch
+five widths	widths of cloth
 five-household group	five-household group
 five-household groups	five-household group
 five-ring pagoda	five-ring pagoda
@@ -1818,6 +1819,7 @@ four stations	four stations of Edo
 four stations of edo	four stations of Edo
 four trees	four trees
 four trees and three grasses	four trees
+four widths	widths of cloth
 four-and-a-half-mat	tatami
 four-blow	four-blow
 four-blow working	four-blow
@@ -1922,6 +1924,8 @@ futanoki	double-layer eave
 futatsu-takara	Futatsuho
 futatsuho	Futatsuho
 futatsuho silver	Futatsuho
+futon	futon
+futons	futon
 futures	futures
 futures contract	futures
 futures contracts	futures
@@ -3320,6 +3324,7 @@ konoike	Konoike
 konya	kon-ya
 konyamachi	Kon'yamachi
 koraimon	koraimon
+korean edging	Korean edging
 kori	kori
 koryo	cambered beam
 kosatsu	kosatsuba
@@ -5414,6 +5419,10 @@ shichido garan	garan
 shichidō garan	garan
 shichiri	Shichiri ferry
 shichiri ferry	Shichiri ferry
+shichito	Shichito
+shichito facing	Shichito
+shichito mat	Shichito
+shichito mats	Shichito
 shichiya	shichiya
 shide	shide
 shield net	shield net
@@ -6001,6 +6010,9 @@ taiyūin	Taiyuin
 taizu	Taizu
 tajima	Tajima
 takakura	takakura
+takamiya	Takamiya cloth
+takamiya cloth	Takamiya cloth
+takamiya edging	Takamiya cloth
 takasebune	takasebune
 take-well	take-well
 take-wells	take-well
@@ -6791,6 +6803,7 @@ white-sand court	oshirasu
 white-tawed	shironameshi
 wicket	wicket
 wickets	wicket
+widths of cloth	widths of cloth
 wild-rice stem	wild-rice stem
 wild-rice stems	wild-rice stem
 willow association	plant association

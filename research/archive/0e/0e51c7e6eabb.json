@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T18:07:01+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2587573/R0000018/full/2400,/0/default.jpg",
+ "first": "0e/0e51c7e6eabb/20261223T180654Z",
+ "gm_copies": [],
+ "keys": [
+  "bukka-kakiage-3-1842-ndl-2587573"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "0e/0e51c7e6eabb/20261223T180654Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "add9a91b4c192c26e5e46826a4139c6677b6d9e4f817b9b265f2359314e8eb2b",
+ "url": "https://dl.ndl.go.jp/api/iiif/2587573/R0000018/full/2400,/0/default.jpg"
+}

@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T18:37:41+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/2548432/R0000082/full/2400,/0/default.jpg",
+ "first": "52/52f06270e57b/20261223T183738Z",
+ "gm_copies": [],
+ "keys": [
+  "koishikawa-hospital-1838-ndl-2548432"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "52/52f06270e57b/20261223T183738Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "4396a47715abc43b624d9ed7e3dd40dc56942096e5163f3151df0269ecf35721",
+ "url": "https://dl.ndl.go.jp/api/iiif/2548432/R0000082/full/2400,/0/default.jpg"
+}
