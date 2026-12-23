@@ -24,7 +24,7 @@
 # (`docs/records/measurements/2026-12-19/489-t47-express-lane/results.md`).
 
 # THE SAME FILES AND KNOBS as `slot.rs` - `~/.cache/l7r-build-slots/` (`L7R_BUILD_SLOT_DIR`), `L7R_BUILD_SLOTS` (2; 0 is no slot and no
-# lane), `L7R_BUILD_SLOTS_SMALL` (2), `L7R_BUILD_SLOTS_ROOM` (2; the room slots past the count, below), `L7R_BUILD_SLOT_CEILING` (900 s, past it the build runs without one, said) - and the same mark:
+# lane), `L7R_BUILD_SLOTS_SMALL` (2), `L7R_BUILD_SLOTS_ROOM` (14, or 2 at the policy `places`; the room slots past the count, below), `L7R_BUILD_SLOT_CEILING` (900 s, past it the build runs without one, said) - and the same mark:
 # the cargo started under a slot carries `L7R_BUILD_SLOT_HELD`, and a launcher that finds it set (a check's cargo running the
 # launcher) takes none, and writes its line marked nested, its holder's step already spanning it (461 T219). The lock is the open file's, so a launcher that dies
 # frees its slot; the caller closes it (`build_slot_drop`) before it execs the tool, or the tool would hold the slot for its whole run.
