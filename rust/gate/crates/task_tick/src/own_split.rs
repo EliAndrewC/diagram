@@ -1,18 +1,23 @@
 // `l7r-gate own-split <root> <events dir> <feature> <tasks>` - a bundle's own uncommitted files, for `make verify T=<task(s)>`'s review
-// commit (`scripts/gates/review-tree.sh` step 2; 461 T36). It was the `split` of `scripts/land-alone.sh`'s Python, which the script read
-// out of land-alone's text so the rule had one copy; 461 T30 retired that step, and the review tree's attribution reads the closing
-// checks' claims ([`closing_split::claims`], 451 T311) instead - their one copy now.
+// commit (`scripts/gates/review-tree.sh` step 2). Which task a file belongs to is read as the closing checks read it ([`claims`]), so the
+// rule has one copy.
 //
-// It prints a line a file: `own\t<path>` (a line filed under one of the tasks, in an event log of the feature, names it), `unnamed\t
-// <path>` (no task's line names it: a make target's write, a generator's - the review tree redraws the maps itself, so it stays out
-// unless `FILES=` names it) and `other\t<task>: <path> ...` (another task's alone). Exit 0, or 1 where git cannot be read.
+// It prints a line a file:
 //
-// Where it does otherwise than land-alone's Python (461 T36, the builder's choices):
-// - A file the bundle's lines name stays its own even where its edits were put back and only another task's change is left in it -
-//   the Python's `putback` (451 T202) read each Edit's strings from the transcripts, a landing's need: a review commit that takes such a
-//   file shows the reviewer another task's change, never drops the bundle's. In a pool tree no other task edits.
-// - A SECTIONED file (`specs/<feature>/plan.md`, `tasks.md`, `plan-review.json`) is no one's: it holds every task's sections, and
-//   land-alone staged its own by section. The review commit keeps HEAD's, as it did.
+// - `own\t<path>`: a line filed under one of the tasks, in an event log of the feature, names it.
+// - `unnamed\t<path>`: no task's line names it, so a make target or a generator wrote it. The review tree redraws the maps itself, so such
+//   a file stays out unless `FILES=` names it.
+// - `other\t<task>: <path> ...`: another task's alone.
+//
+// Exit 0, or 1 where git cannot be read.
+//
+// A file the bundle's lines name is its own even where its edits were put back and only another task's change is left in it. A review
+// commit that takes such a file shows the reviewer another task's change, but never drops the bundle's; and in a pool tree no other task
+// edits.
+//
+// A sectioned file (`specs/<feature>/plan.md`, `tasks.md`, `plan-review.json`) is never printed as a task's, because it holds every task's
+// sections: where a task's line names it, it is left out of the output, and where none does, it is `unnamed`. The review commit keeps
+// HEAD's.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -24,7 +29,7 @@ use crate::closing_split::{claims, dirty_of, now, read_clone, World};
 use crate::{reply, Reply};
 
 const USAGE: &str = "usage: l7r-gate own-split <root> <events dir> <feature> <tasks>\n";
-// The files land-alone staged by section, under the feature's `specs/` directory.
+// The files that hold every task's sections, under the feature's `specs/` directory.
 const SECTIONED: [&str; 3] = ["plan.md", "tasks.md", "plan-review.json"];
 
 // The split's lines, as the module's head says, for the uncommitted files of `w` and the bundle `tasks` of `w.feature`.
@@ -38,14 +43,14 @@ pub fn split(w: &World, tasks: &str) -> String {
     let ours = |stem: &str| stem == w.feature || stem.starts_with(&prefix);
     // the feature's directory, `F=461` or `F=461-landing-lane` alike
     let sectioned = |rel: &str| {
-        // its feature's file, in either layout (498 T04)
+        // its feature's file, in either layout
         l7r_records::features::lookup::read(rel)
             .map(|r| (r.unit.name(), r.file))
             .is_some_and(|(dir, f)| {
-                // a rolled-over part of the plan is sectioned as plan.md is (477 T329)
+                // a rolled-over part of the plan is sectioned as plan.md is
                 let part = f.split_once('/').is_some_and(|(d, _)| d == plan_parts::DIR)
                     && plan_parts::is_part(rel)
-                    // ...and of the open tasks as tasks.md is (477 T330)
+                    // ...and of the open tasks as tasks.md is
                     || tasks_parts::is_part(rel);
                 ours(dir) && (SECTIONED.contains(&f) || part)
             })

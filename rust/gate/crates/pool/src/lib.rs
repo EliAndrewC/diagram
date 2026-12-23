@@ -1,22 +1,21 @@
-// The pool walk and the pool index (feature 449 T220, the pipeline's phase, T157's second landing): rebuilt from
-// `specs/449-rust-codebase/derivations/T219-pipeline.md` (judged SOUND), never from the Python pipeline it replaces. One walk of both
-// pool trees ([`walk`]), which every consumer of the pool asks in place of listing it on its own (the derivation's Keep 7) - the review
-// tools, the probe, the model trial, the work-budget review, the review gate (through `l7r-gate pool find`), the building-map engine's pool
-// sweep - and the index it writes ([`index`]); and (T221) the generation cache ([`cache`]: the read table, the entries, the engines' ids)
-// and the one driver every pool map is drawn by ([`map`], `make map MAP=<folder|spec>`).
+// The pool of maps: the one walk of both pool trees ([`walk`]), the index page written from it ([`index`]), the generation cache
+// ([`cache`]), and the one driver every live map is drawn by ([`map`], `make map MAP=<folder|spec>`).
+//
+// Code that needs to know which maps exist should ask the walk instead of listing the folders itself, so that all of it agrees on what is
+// a map and of what kind.
 //
 // The commands, `l7r-gate pool <command>` in the gate and `l7r-pool <command>` as this crate's own program:
 //
 // - `index`: write `pool/index.html` where it differs; what the walk could not classify is printed on stderr.
 // - `find <map> [<suffix>]`: the map's kind tag and folder; with a suffix, the folder's `<map><suffix>` where the listing holds it.
 //   Exit 1 where there is none.
-// - `list`: every map folder, `tree tier name kind`, then what was reported.
-// - `map <target>... | map --all` (T221): the maps drawn or served by the generation cache, `CACHED`, `REGENERATED` or `FROZEN` each.
-// - `maps [--scope auto|reference|all] [--tier <row>]` (T252): `make maps`, the one self-scoping command over the tiers' draws and
-//   checks ([`maps`]), its scope read from how the last run went.
-// - `counts <tree>` (a counting build alone): the pipeline's counted work on that tree - the walk, the index and the cache over every
-//   live map - on the SECOND of two runs back to back (the derivation's warm all-hit run; the first publishes what was not cached), one
-//   JSON line with its `total`.
+// - `list`: every map folder, `tree tier name kind`; what the walk could not classify is printed on stderr.
+// - `map <target>... | map --all`: the maps drawn or served by the generation cache, `CACHED`, `REGENERATED` or `FROZEN` each.
+// - `maps [--scope auto|reference|all] [--tier <row>]`: `make maps`, the one command over every tier's draws and checks ([`maps`]),
+//   its scope read from how the last run went.
+// - `drawn-from <path>...`: those of the paths that a live map's drawing is drawn from.
+// - `counts <tree>` (a counting build alone): the counted work of the walk, the index and the cache over every live map, charged to that
+//   tree, as one JSON line with its `total`. It is the second of two runs back to back, since the first draws whatever was not cached.
 //
 // Research: plumbing - NONE: finds the pool's maps and lists them, and decides nothing about a place
 
@@ -36,10 +35,9 @@ pub use walk::{walk, Kind, Map, Walk, DECLARATION, LEGACY, LIVE, TREES};
 const USAGE: &str =
     "usage: pool index | find <map> [<suffix>] | list | map <map>... | map --all | maps [--scope auto|reference|all] [--tier <row>] | drawn-from <path>... | counts <tree> (a counting build)\n";
 
-// What a command says: `(stdout, stderr, exit code)`.
+// `(stdout, stderr, exit code)`.
 pub type Said = (String, String, i32);
 
-// Each report, a line.
 fn reported(w: &Walk) -> String {
     w.reports.iter().fold(String::new(), |mut out, r| {
         let _ = writeln!(out, "pool walk: {r}");
@@ -47,7 +45,6 @@ fn reported(w: &Walk) -> String {
     })
 }
 
-// `index`: the page written where it differs.
 fn index_cli(root: &Path) -> Said {
     let mut w = walk(root);
     let n = w.maps.len();
@@ -76,7 +73,6 @@ fn index_cli(root: &Path) -> Said {
     }
 }
 
-// `find <map> [<suffix>]`.
 fn find_cli(root: &Path, name: &str, suffix: Option<&str>) -> Said {
     let w = walk(root);
     let Some(map) = w.folder(name) else {
@@ -101,7 +97,6 @@ fn find_cli(root: &Path, name: &str, suffix: Option<&str>) -> Said {
     }
 }
 
-// `list`.
 fn list_cli(root: &Path) -> Said {
     let w = walk(root);
     let out = w.maps.iter().fold(String::new(), |mut out, m| {
@@ -111,8 +106,8 @@ fn list_cli(root: &Path) -> Said {
     (out, reported(&w), 0)
 }
 
-// One run of the whole pipeline, as the counting run does it: the walk, the index's rows composed and compared (nothing written), and
-// the cache over every live map; the run's counts, and the maps it did not serve from the cache.
+// One run as the counting run does it: the walk, the index composed and compared but not written, and the cache over every live map.
+// Returns the run's counts, and the maps it did not serve from the cache.
 #[cfg(feature = "counters")]
 fn pipeline_pass(
     root: &Path,
@@ -141,8 +136,8 @@ fn pipeline_pass(
     Ok((w.counts, missed))
 }
 
-// `counts <tree>`: the pipeline run twice back to back and the SECOND run's counts on that tree (the derivation's warm all-hit run: the
-// first publishes whatever was not cached); a map the second did not serve is named on stderr.
+// Runs the work twice and reports the second run, which is the one the work budget prices: every map served from the cache. The first run
+// publishes whatever was not cached. A map the second did not serve is named on stderr, since the count is then of something else.
 #[cfg(feature = "counters")]
 fn counts_cli(root: &Path, tree: &str, binaries: &mut dyn cache::engine::Binaries) -> Said {
     if !TREES.contains(&tree) {
@@ -179,15 +174,15 @@ fn counts_cli(root: &Path, tree: &str, binaries: &mut dyn cache::engine::Binarie
     (format!("{}\n", serde_json::Value::Object(line)), err, 0)
 }
 
-// Whether the map `target` names (its folder, a file in it, or its name) is served by the generation cache now: the review gate's
-// question, asked read-only and building no engine ([`cache::is_current`]); a frozen exhibit or a name no map bears is not.
+// Whether the map `target` names (its folder, a file in it, or its name) is served by the generation cache now. The question is asked
+// read-only and builds no engine ([`cache::is_current`]). A frozen exhibit, or a name no map bears, is not.
 #[must_use]
 pub fn is_current(root: &Path, target: &str) -> bool {
     Currency::new(root).of(target)
 }
 
-// [`is_current`] asked of many maps in one process (449 T231): the pool walked once and each engine's launcher asked once, where a
-// call of [`is_current`] each walks the pool and starts the launcher again - `reviews owed` asks it of every live map on every push.
+// [`is_current`] asked of many maps in one process: the pool is walked once and each engine's launcher asked once, where [`is_current`]
+// does both again for every map. The review gate asks this of every live hamlet and compound on every push.
 pub struct Currency {
     root: PathBuf,
     walk: Walk,
@@ -231,7 +226,7 @@ impl Currency {
     }
 }
 
-// Each engine's binary as `inner` first named it (or failed to), asked once a run.
+// Each engine's binary as `inner` first named it, or its failure to: the launcher is a process of its own, so it is asked once.
 struct Remembered {
     inner: Box<dyn cache::engine::Binaries>,
     known: BTreeMap<cache::engine::Engine, Result<PathBuf, String>>,
@@ -257,7 +252,7 @@ pub fn cli(args: &[String], root: &Path) -> Said {
         ["find", name, suffix] => find_cli(root, name, Some(suffix)),
         ["list"] => list_cli(root),
         ["maps", ref rest @ ..] => maps::cli(root, rest),
-        // the paths of a delta a live map's drawing is drawn from, a line each (462 T590: the review gate redraws for these alone)
+        // the review gate redraws maps only for a change that holds one of these
         ["drawn-from", ref paths @ ..] => (
             paths.iter().filter(|p| cache::engine::drawn_from(p)).fold(
                 String::new(),

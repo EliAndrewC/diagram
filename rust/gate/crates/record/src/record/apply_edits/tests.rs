@@ -1,5 +1,4 @@
-// Applying a check's EDIT and GLOSSARY blocks, and the round's settling (feature 449 T145; the T145 differential holds them to
-// `apply_edits.py` on the real record, these tests every branch on the testkit's).
+// Applying a check's EDIT and GLOSSARY blocks, and the round's settling, every branch on a scratch record.
 
 use std::path::Path;
 
@@ -37,7 +36,7 @@ pub(super) fn run(root: &Path, reply: &str, extra: &[&str]) -> l7r_gate_core::Re
         root.to_string_lossy().into_owned(),
     ];
     args.extend(extra.iter().map(|s| (*s).to_owned()));
-    // the test's own environment (feature 451 T38): its round settles into its own store, never a session's exported one
+    // the test's own environment: its round settles into its own store, never a session's exported one
     super::cli_in(&args, &l7r_base::env::Rooted::with(root, &[]))
 }
 
@@ -107,9 +106,8 @@ fn each_edit_is_applied_once_or_refused() {
         .contains(&format!("REFUSED - no file {}", scratch("none"))));
 }
 
-// 477 T69: an EDIT whose new text sits inside a quotation in its file keeps the source's spelling - the house style stops at the
-// quotation the file holds around it, not only at one the new text carries itself (`centre` in Ng 1980's quoted sentence, 0354's
-// notes, was written back as `center`); a new text outside any quotation is still styled.
+// An EDIT whose new text sits inside a quotation in its file keeps the source's spelling: the house style stops at the quotation
+// the file holds around it, not only at one the new text carries itself. A new text outside any quotation is still styled.
 #[test]
 fn a_quoted_source_s_spelling_is_kept_where_the_file_quotes_it() {
     // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
@@ -148,9 +146,9 @@ fn a_quoted_source_s_spelling_is_kept_where_the_file_quotes_it() {
     assert!(got.contains("More color here."));
 }
 
-// The parts of the edits' test after its first, each on a record of its own (feature 449 T167): every round with EDITs reads what is
-// owed before and after its blocks, nine git processes a reading, and the one test that held them all took over FR-008's tenth of a
-// second; each part starts from the record as the parts before it left the lines it reads.
+// The parts of the edits' test after its first are tests of their own, each on a record of its own, because a round with EDITs
+// runs many git processes and one test of them all takes longer than the tenth of a second a test may. Each part starts from the
+// record as the parts before it left the lines it reads.
 
 #[test]
 fn an_edit_applied_twice_is_said_already_applied() {
@@ -197,7 +195,7 @@ fn an_edit_with_no_new_text_inside_a_line_takes_the_text_out() {
         &format!("record-format: 0094\n{}", edit(PAGE, "More here.", None)),
         &[],
     );
-    // the implicit check of the original made explicit: the text is gone
+    // the text alone is cut, and the line around it stays
     assert!(!page(&root).contains("More here."), "{}", page(&root));
 }
 
@@ -317,8 +315,8 @@ pub(super) fn assemblable(root: &Path) {
     let _ = std::fs::remove_file(root.join("research/sources/010-works-cited/README.md"));
 }
 
-// A reply holding an EDIT line the parser cannot read is refused whole, the line and the form named, and nothing of it applied -
-// never its readable blocks applied and the unread one dropped (feature 451 T195, gap audit item 12a).
+// A reply holding an EDIT line the parser cannot read is refused whole, the line and the form named: its readable blocks are
+// never applied with the unread one dropped.
 #[test]
 fn a_reply_with_an_unread_edit_is_refused_and_applies_nothing() {
     let root = record("apply-edits-unread");

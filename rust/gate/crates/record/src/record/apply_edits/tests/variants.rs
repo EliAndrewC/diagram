@@ -1,6 +1,6 @@
 // A round's EDIT that changes nothing but a punctuation mark for its own variant (an ideographic comma for a full-width one, a
-// full-width stop for an ideographic one) settles every unit it alone moved that was answered at the words before it: it changes no
-// word a check reads (477 T123: source-reader's three commas on 0359's oishi-1966-tenpo13-bukka-kakiage-2 re-owed four checks).
+// full-width stop for an ideographic one) settles every unit it alone moved that was answered at the words before it, since it
+// changes no word a check reads.
 
 use l7r_gate_core::record::testkit::{edit_everything, put, record};
 
@@ -43,8 +43,7 @@ fn a_punctuation_variant_edit_settles_every_unit_it_alone_moved() {
         .filter(|u| !answers::answered(&store, &u.slug, &u.fingerprint, ""))
         .map(|u| u.slug)
         .collect();
-    // the round's own unit, answered before, settles with its answer; nothing else is owed again (the old code re-owed quote-check
-    // and record-format here)
+    // the round's own unit, answered before, settles with its answer; nothing else is owed again
     assert!(owed_now.is_empty(), "{owed_now:?} {}", said.stdout);
 }
 

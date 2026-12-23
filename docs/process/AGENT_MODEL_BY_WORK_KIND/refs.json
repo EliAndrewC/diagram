@@ -111,12 +111,16 @@
     }
   ],
   "named_by": [
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
+    "docs/process/audits/citation-trials/502-T57.md",
     "docs/process/claims-index.json",
     "docs/process/feature-work/part-4.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-23/citation-trials/AGENT_MODEL_BY_WORK_KIND.md",
+    "docs/records/review-ledger/2026-12-59.md",
     "rust/guard/session/src/guards/agent_model_hooks.rs",
     "rust/guard/session/src/guards/agent_model_hooks/tests.rs",
     "rust/guard/session/src/guards/workflow_hooks.rs",

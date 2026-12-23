@@ -1,8 +1,6 @@
-// RED FIRST (477 T321): a ruling recorded in one tree clears its trigger in every tree. Observed 2026-12-09: 483 T07's builder ruled
-// `round:spec-fidelity|plan:483-process-ident-format#T06@4` `accept` in its own pool tree at 17:11:10Z (a plan review's ruling stays
-// in the tree that asked it, 468 T59); at 17:21:44Z the session's round-4 dispatch from a tree behind staging read that tree's
-// rulings, which lacked it, and wrote the trigger owed again; and `make arbiter-ruled`, finding the ruling, refused a second one
-// without popping the row, so nothing could clear it (the session dropped it from arbiter-owed.json by hand).
+// A ruling recorded in one tree clears its trigger in every tree. A plan review's ruling may stand in a builder's tree alone, so it is
+// noted in the common git directory too, and another tree that caps the same round does not owe it again. Where an older build's
+// guard does write the row again, the refusal of a second ruling has to clear it, or nothing could.
 
 use serde_json::{json, Value};
 
@@ -42,7 +40,7 @@ fn a_plan_round_ruled_in_a_builder_s_tree_is_not_owed_again_from_another() {
     );
     assert_eq!(again, Ok(false));
     assert_eq!(owed_at(&common), json!({}));
-    // the same trigger in another feature is its own and is still owed
+    // a trigger that was never ruled is still owed
     let other = l7r_check_rounds::checks::arbiter::try_trip_in(
         &coord,
         "cascade@1",
@@ -66,7 +64,7 @@ fn a_second_ruling_refused_still_clears_its_trigger_s_owed_row() {
     let common = m.join(".git");
     owe(&m, &json!({ ROUND: owed_row() }));
     record_ruling(&own(&check), ROUND, &accept(), "round-arbiter", None, false).unwrap();
-    // written owed again by a tree that lacked the ruling (a guard of an older build, or a row from before 477 T321)
+    // written owed again by a tree that lacked the ruling, as a guard of an older build does
     owe(&m, &json!({ ROUND: owed_row() }));
     let said = record_ruling(&own(&check), ROUND, &accept(), "round-arbiter", None, false);
     assert!(format!("{said:?}").contains("already ruled"), "{said:?}");

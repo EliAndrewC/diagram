@@ -420,6 +420,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T15 (the round arbiter's ruling on ask:lane-634-bar: a batch held main on push refusals, one change ejected an attempt)": {
+   "sha256": "8b9c3b49271aafccffc157d265272c80622551f9c0f89fd16058729626a5cbeb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "round-arbiter"
+  },
+  "### T15 Approach (checklist part A)": {
+   "sha256": "5a12d653c7572b27c5a1bdb6a8322afeccb328a37c45b9830e49205bdd0cac84",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3087,6 +3099,208 @@
      "why": "The task line states its goal in those same two measures, and the plan says openly what it did not measure."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T15 (the round arbiter's ruling on ask:lane-634-bar: a batch held main on push refusals, one change ejected an attempt)",
+    "### T15 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1-rows-again",
+     "summary": "After a refused attempt's named changes are ejected and the candidate formed again, the push rows are asked over it at once, each change they name is ejected, repeated until none is named, then the next attempt runs",
+     "class": "within",
+     "why": "This is what the task line asks: no further attempt is spent on a change a push row names once an ejection has brought its refusal to light."
+    },
+    {
+     "id": "D2-no-attempt",
+     "summary": "Each asking writes a rows-again line and a log of its own and counts as no attempt",
+     "class": "within",
+     "why": "The line asks for one attempt; the askings stay visible in the record."
+    },
+    {
+     "id": "D3-gate-red-or-asked",
+     "summary": "The rows are not asked again after a gate red alone or an ejection asked by hand",
+     "class": "within",
+     "why": "The line is about land refusals; neither of these is one. The plan also counts no push-rows refusal following one alone in 14 days."
+    },
+    {
+     "id": "D4-held",
+     "summary": "The rows are not asked again after a first-pass hold",
+     "class": "within",
+     "why": "As the plan states it, the attempt after a hold is the first look at the rest, so a refusal there enters the chain as a first refusal."
+    },
+    {
+     "id": "D5-origin",
+     "summary": "The batch of origin hand-ins is left as it is",
+     "class": "within",
+     "why": "The setting is staged, so no such batch forms and nothing asked for is lost."
+    },
+    {
+     "id": "D6-other-first-pass-gates",
+     "summary": "The first pass's other gates (plan, record, claims) are not asked again after an ejection; the next attempt asks them",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line says every change ANY refusal names, in ONE attempt, and FR-001 has the task worked as its line says. The plan lists these gates itself as a site of the same cause. Its reason, that they are not of the push's table, says where the code keeps them, not that asking them is impossible or defeats the purpose; 'the next attempt asks them' is the lost attempt the task exists to end. The figures count only push-rows refusals that follow another refusal, never a plan, record or claims refusal that follows one, so nothing shows the case does not occur."
+    },
+    {
+     "id": "D7-RN-213",
+     "summary": "The check is not moved to the hand-in; the slip is said to recur, with figures",
+     "class": "within",
+     "why": "The line keeps the check at validation and asks for the weighing to be made with figures and stated; it is."
+    },
+    {
+     "id": "D8-launcher",
+     "summary": "The rows are asked by the new candidate's own launcher, built where stale, never by the refused candidate's build",
+     "class": "within",
+     "why": "How the rows are asked; it keeps an innocent change from being named."
+    },
+    {
+     "id": "D9-rows-naming-none",
+     "summary": "Rows naming no change, a row over the fix-up's delta, and a failed build or start eject nothing here and are left to the next attempt",
+     "class": "within",
+     "why": "The line ejects changes a refusal names; none of these names one."
+    },
+    {
+     "id": "D10-why-refusal",
+     "summary": "An ejection made here is recorded with why refusal",
+     "class": "within",
+     "why": "Record wording only."
+    },
+    {
+     "id": "D11-test",
+     "summary": "Pinned by a flow test of a batch with two refused changes: two ejections, one refused run, one green",
+     "class": "within",
+     "why": "The test the line asks for."
+    }
+   ],
+   "tasks": [
+    "T15"
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T15 (the round arbiter's ruling on ask:lane-634-bar: a batch held main on push refusals, one change ejected an attempt)",
+    "### T15 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-ask-again-until-none",
+     "summary": "After a first-pass refusal's named changes are ejected or held out, the push's rows are asked over the re-formed candidate until they name no change, before the next attempt",
+     "class": "within",
+     "why": "This is what the task line asks: every change any refusal names leaves in one attempt, including those an ejection uncovers, which is what cost lane-634 its attempts."
+    },
+    {
+     "id": "D2-other-first-pass-gates",
+     "summary": "The claims, plan and record gates are asked again with the rows, all at once",
+     "class": "within",
+     "why": "Answers round 1's D6: these gates' refusals are now taken out before the next attempt, with a test case for the plan and claims gates."
+    },
+    {
+     "id": "D3-hold-out-for-a-wait",
+     "summary": "A change whose refusal is a wait is held out rather than ejected; a hold made here is a first-pass hold, an ejection is a refusal's",
+     "class": "within",
+     "why": "The change leaves the candidate in the same attempt either way, on the lane's existing distinction."
+    },
+    {
+     "id": "D4-counts-as-no-attempt",
+     "summary": "Each asking writes its own rows-again line and attempt file and counts as no attempt",
+     "class": "within",
+     "why": "No attempt is run, and the askings stay visible in the log."
+    },
+    {
+     "id": "D5-after-a-first-pass-hold",
+     "summary": "The checks are asked again after a first-pass hold too",
+     "class": "within",
+     "why": "Covers another site of the same cause; nothing asked is dropped."
+    },
+    {
+     "id": "D6-review-gate-left",
+     "summary": "The review gate is not asked again after an ejection; the next attempt asks it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line says any refusal, so this is narrower. But its purpose is to shorten main's standstill, and the literal reading would lengthen it: the gate ran past 160 s where the other checks take about 1.4 minutes or less, a cost on every refusal, while by the plan's figures it has never refused after an ejection. The next attempt still asks it, so no refusal is lost."
+    },
+    {
+     "id": "D7-gate-red-or-hand-ejection-left",
+     "summary": "The checks are not asked again after an ejection for a gate red alone, or one asked by hand",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line is about land refusals found seconds into the run that name changes; a gate red or a hand ejection is not one. Asking there would add a wait for a sequence the plan's figures show no push-rows case of in 14 days. The next attempt still asks every check."
+    },
+    {
+     "id": "D8-origin-hand-ins-left",
+     "summary": "The batch of origin hand-ins is left as it is",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The setting is staged, so no such batch forms and the rule has nothing to act on there."
+    },
+    {
+     "id": "D9-tasks-rows-left",
+     "summary": "The tasks' rows are not asked again",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A landing batch's tick checks were removed by 486 T07, so there is no such refusal left to act on; the plan's figures show none since 2026-12-14."
+    },
+    {
+     "id": "D10-rows-naming-no-change",
+     "summary": "The ledger row, the history, the stale exempt entry, the red-gate tripwire, a row over the fix-up's own delta, and a failed build or start eject nothing and go to the next attempt",
+     "class": "within",
+     "why": "The task line asks for every change a refusal NAMES; these name none, and ejecting on them would blame an innocent change."
+    },
+    {
+     "id": "D11-check-stays-at-validation",
+     "summary": "No new hand-in check is added; the recurrence is weighed with figures",
+     "class": "within",
+     "why": "The task line keeps the check at validation under RN-213 and asks for the weighing to be stated, which it is. The arbiter's hand-in fix is not the GM's instruction, and request.md (RN-232) warns against slowing builders for validation."
+    },
+    {
+     "id": "D12-candidates-own-launcher",
+     "summary": "The checks run from the re-formed candidate's own build, not the refused candidate's",
+     "class": "within",
+     "why": "How the asking is done; it avoids judging by a rule an ejected change added."
+    },
+    {
+     "id": "D13-claims-in-flight",
+     "summary": "A claims refusal a check in flight may still answer takes nothing out",
+     "class": "within",
+     "why": "It is a wait the landing already honors, not a refusal of the change."
+    },
+    {
+     "id": "D14-holds-first",
+     "summary": "The holds asked before the gate (a pending tick, an owed claim) come first",
+     "class": "within",
+     "why": "Ordering only; the held change is out of the candidate either way."
+    },
+    {
+     "id": "D15-the-pinning-test",
+     "summary": "A flow test of a batch with two refused changes: two ejections, one refused run, one green; with cases for the chain, rows naming no change, and the other gates",
+     "class": "within",
+     "why": "This is the test the task line asks for, and more."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T15 (the round arbiter's ruling on ask:lane-634-bar: a batch held main on push refusals, one change ejected an attempt)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:501-lane-builder-followups-8#T15@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T15's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T15"
+   ]
   }
  ],
  "tasks": {
@@ -3686,6 +3900,94 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T15": {
+   "section_sha256": "1a78973802ac51ba8b95c0584228ec3741eb0cdeaed8c4c1b1325ea11b954b6c",
+   "reviewed": "2026-12-22",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:501-lane-builder-followups-8#T15@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T15's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR",
+   "accepted_over": {
+    "section_sha256": "27d0dded12df297823c3ad3ff6478bf9a0d2d6353894714f23ae52d30fbe8031",
+    "reviewed": "2026-12-22",
+    "declared": "spec-fidelity",
+    "decisions": [
+     {
+      "id": "D1-rows-again",
+      "summary": "After a refused attempt's named changes are ejected and the candidate formed again, the push rows are asked over it at once, each change they name is ejected, repeated until none is named, then the next attempt runs",
+      "class": "within",
+      "why": "This is what the task line asks: no further attempt is spent on a change a push row names once an ejection has brought its refusal to light."
+     },
+     {
+      "id": "D2-no-attempt",
+      "summary": "Each asking writes a rows-again line and a log of its own and counts as no attempt",
+      "class": "within",
+      "why": "The line asks for one attempt; the askings stay visible in the record."
+     },
+     {
+      "id": "D3-gate-red-or-asked",
+      "summary": "The rows are not asked again after a gate red alone or an ejection asked by hand",
+      "class": "within",
+      "why": "The line is about land refusals; neither of these is one. The plan also counts no push-rows refusal following one alone in 14 days."
+     },
+     {
+      "id": "D4-held",
+      "summary": "The rows are not asked again after a first-pass hold",
+      "class": "within",
+      "why": "As the plan states it, the attempt after a hold is the first look at the rest, so a refusal there enters the chain as a first refusal."
+     },
+     {
+      "id": "D5-origin",
+      "summary": "The batch of origin hand-ins is left as it is",
+      "class": "within",
+      "why": "The setting is staged, so no such batch forms and nothing asked for is lost."
+     },
+     {
+      "id": "D6-other-first-pass-gates",
+      "summary": "The first pass's other gates (plan, record, claims) are not asked again after an ejection; the next attempt asks them",
+      "class": "narrowing",
+      "ruling": "NOT LEGITIMATE",
+      "why": "The task line says every change ANY refusal names, in ONE attempt, and FR-001 has the task worked as its line says. The plan lists these gates itself as a site of the same cause. Its reason, that they are not of the push's table, says where the code keeps them, not that asking them is impossible or defeats the purpose; 'the next attempt asks them' is the lost attempt the task exists to end. The figures count only push-rows refusals that follow another refusal, never a plan, record or claims refusal that follows one, so nothing shows the case does not occur."
+     },
+     {
+      "id": "D7-RN-213",
+      "summary": "The check is not moved to the hand-in; the slip is said to recur, with figures",
+      "class": "within",
+      "why": "The line keeps the check at validation and asks for the weighing to be made with figures and stated; it is."
+     },
+     {
+      "id": "D8-launcher",
+      "summary": "The rows are asked by the new candidate's own launcher, built where stale, never by the refused candidate's build",
+      "class": "within",
+      "why": "How the rows are asked; it keeps an innocent change from being named."
+     },
+     {
+      "id": "D9-rows-naming-none",
+      "summary": "Rows naming no change, a row over the fix-up's delta, and a failed build or start eject nothing here and are left to the next attempt",
+      "class": "within",
+      "why": "The line ejects changes a refusal names; none of these names one."
+     },
+     {
+      "id": "D10-why-refusal",
+      "summary": "An ejection made here is recorded with why refusal",
+      "class": "within",
+      "why": "Record wording only."
+     },
+     {
+      "id": "D11-test",
+      "summary": "Pinned by a flow test of a batch with two refused changes: two ejections, one refused run, one green",
+      "class": "within",
+      "why": "The test the line asks for."
+     }
+    ],
+    "verdict": "BLOCKED"
+   }
   }
  }
 }

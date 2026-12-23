@@ -1,6 +1,6 @@
 // The arbiter bundle's sections, each on a scratch repository.
 
-// A root carrying an empty environment: each test reads its own, never the session's exports (feature 451 T38).
+// A root carrying an empty environment, so that a test never reads the session's exports.
 fn own(root: &std::path::Path) -> l7r_base::env::Rooted {
     l7r_base::env::Rooted::with(root.to_path_buf(), &[])
 }
@@ -78,8 +78,8 @@ fn what_owes_a_round() {
 
 #[test]
 fn the_capped_round_cause_reads_the_record_s_owed_list() {
-    // the one real computation of the owed list here, about 35 `git` calls and 0.1 s on the fixture: FR-008's remainder (T99), the
-    // test of the arbiter's own git boundary; the cases below give the list instead
+    // the one test here that computes the owed list, so that the arbiter's own reading of it is tested once: about 35 `git` calls and
+    // 0.1 s on the fixture, which is why the cases below give the list instead
     let root = scratch("arbiter-capped-real");
     crate::record::testkit::edit_everything(&root);
     let out = root.join("out");
@@ -140,9 +140,9 @@ fn the_capped_round_cause() {
 
 #[test]
 fn a_small_since_is_read_as_a_timestamp_not_a_day_of_the_month() {
-    // 469 T13: `--since=@1` with no zone is no timestamp to git's date parser, which reads the `1` as the first of this month at
-    // this time of day: on a month's first day the window began about now, and a commit a second old fell out of it (red under the
-    // slower coverage run, 2 of 3, on 2026-12-01). A commit dated 1970-01-02 must be inside a window that opens at second 1.
+    // `--since=@1` with no zone is no timestamp to git's date parser, which reads the `1` as the first of this month at this time of
+    // day: on a month's first day the window would open at about now and a commit a second old would fall out of it. So a commit dated
+    // in January 1970 must be inside a window that opens at second 1.
     super::GIVEN.with(|g| *g.borrow_mut() = Some(Ok(Vec::new())));
     let root = scratch("arbiter-since-small");
     let out = root.join("out");
@@ -341,7 +341,7 @@ fn evidence_pool_and_claims() {
         ]
     );
     assert!(pool_unstated("does the route regress the maps?", &[b]).is_empty());
-    // the claims the section reads, a Rust file's (the stub runner's `.py` units left with the engine's Python, feature 449 T158)
+    // the claims the section reads are a Rust file's
     put(&root, "rust/phases/src/lib.rs", "impl Mod {\n    // Research: cap - research/questions/0094-trade.html: ROUND_CAP is 12 ft\n    pub const ROUND_CAP: u32 = 12;\n}\n\n// Research: o - GUESS: about 3 households\npub fn other() {}\n\n// Research: t - CONVENTION: nothing named\npub struct Third;\n");
     put(
         &root,
@@ -364,7 +364,7 @@ fn evidence_pool_and_claims() {
 
 #[test]
 fn the_sections_rare_paths() {
-    // the owed list given, not computed (T99): the owed crate tests that computation
+    // the owed list given, not computed: the owed crate tests that computation
     super::GIVEN.with(|g| *g.borrow_mut() = Some(Ok(Vec::new())));
     let root = scratch("arbiter-sections-rare");
     let out = root.join("out");
@@ -398,8 +398,8 @@ fn the_sections_rare_paths() {
     assert!(got[0].contains("ROUND_CAP"), "{got:?}");
 }
 
-// RED FIRST (451 T275): the pair guard counts a unit's rounds in the clone's `review-rounds.json`, in its common git directory; a
-// linked worktree's `.git` is a file, so joined onto it the counter was never read and the bundle carried no round count.
+// The pair guard counts a unit's rounds in the clone's `review-rounds.json`, in its common git directory. A linked worktree's `.git`
+// is a file, so looked for under it the counter is never read and the bundle carries no round count.
 #[test]
 fn a_linked_worktree_reads_the_clones_round_counter() {
     let root = scratch("arbiter-counters-linked");

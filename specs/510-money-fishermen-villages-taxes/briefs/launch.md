@@ -6,7 +6,7 @@ Load this file when: you are about to start one of 510's three page queues (`mak
 |---|---|---|---|---|
 | A | diagram#42, a fisherman's living | `s1-write.md`, `c1-check.md` | READY | in any free page tree, beside the others; best once 0425 and 0411 to 0414 have landed |
 | B | diagram#43, fishing villages | `s2-write.md`, `c2-check.md` | READY | the same; waits on nothing |
-| C | diagram#44, how fishermen were taxed | `s3-write.md`, `c3-check.md` | NOT | the same; best once 0398, 0405, 0411 and 0413 have landed |
+| C | diagram#44, how fishermen were taxed | `s3-write.md`, `c3-check.md` | READY | the same; best once 0398, 0405, 0411, 0413 and 0425 have landed |
 
 All six read `shared.md` first. Every queue is expected to run one continuation or more before its checks (the ten-key cap); the runner starts them. The three may run side by side: no page is written by two of them, and the sources two of them cite are named in their briefs.
 
@@ -71,8 +71,8 @@ make research-search LIMIT=500 RECORD_LIMIT=200 KEY=510b-4 Q="How did villages f
 Queue C:
 
 ```
-make research-search LIMIT=500 RECORD_LIMIT=200 KEY=510c-1 Q="How was a fishing village taxed in Japan and what share of the catch did it come to?" Q_JA="海高、浦役、水主役、船役、網役、魚の十分一運上、小物成は漁獲の何割か" TERMS="浦役;水主役;加子役;船役|漁;網役;網|運上;十分一|魚;五分一|魚;漁業|運上;海高;海上高;小物成|漁;肴|上納;御菜|魚;漁|年貢;fishing|tax;catch|tax;口銀|魚;分一|魚;海上石"
-make research-search LIMIT=500 RECORD_LIMIT=200 KEY=510c-2 Q="How were fishermen taxed in China under the Ming and Qing and what share of the catch did it come to?" Q_ZH="魚課、河泊所、漁船稅、漁鹽，稅額多少，占漁獲幾成" TERMS="魚課;漁課;河泊所;漁戶|課;漁船|稅;漁網|稅;魚稅;漁鹽;漁戶|鹽;魚鮮|課鈔;魚油|翎鰾;蜑戶|課;fish tax|Ming;fishing tax;罾|稅;漁船|規禮"
-make research-search LIMIT=500 RECORD_LIMIT=200 KEY=510c-3 Q="What did fish wholesalers take between boat and buyer, what did they pay the lord, what share of the city price reached the fisherman?" Q_JA="魚問屋の口銭、仕入金と前貸、五十集、冥加金、魚の市中値段と浜値はいくらか" Q_ZH="魚行、牙行抽用、放賬、牙稅，漁民所得幾成" TERMS="魚問屋|口銭;魚問屋|仕入;問屋|漁|前貸;五十集;魚市場|口銭;魚問屋|冥加;魚問屋|運上;生魚|問屋;日本橋|魚;雑喉場;魚行|抽;魚行|牙;鮮魚|行;冰鮮|行;fish wholesaler|commission;fish market|broker;本途|魚"
-make research-search LIMIT=500 RECORD_LIMIT=200 KEY=510c-4 Q="How much of a catch was eaten, bartered or sold outside the taxed market, and did the authorities allow for it?" Q_JA="漁獲の自家消費、抜荷、抜売、隠し売り、菜魚、物々交換はどのくらいか" Q_ZH="漁戶自食、私賣、漏稅、以魚易米，多少" TERMS="魚|抜売;魚|抜荷;漁|隠;魚|密売;網|菜魚;浜|貰い;魚|米|交換;漁|自家;魚|漏稅;魚|私賣;以魚易米;漁戶|隱匿;fish|smuggl;fish|barter;fish tithe;抜魚;菜魚"
+make research-search LIMIT=500 RECORD_LIMIT=200 KEY=510c-1 Q="How was a fishing village taxed in Japan and what share of the catch did it come to?" Q_JA="海高、浦役、水主役、船役、網役、魚の十分一運上、小物成は漁獲の何割か" TERMS="浦役;水主役;加子役;船役|漁;網役;網|運上;十分一|魚;五分一|魚;漁業|運上;海高;海上高;小物成|漁;肴|上納;御菜|魚;漁|年貢;fishing|tax;catch|tax;口銀|魚;分一|魚;海上石;水主米;加子米;海高;二分口;網地|年貢;供御人|魚;廿分一"
+make research-search LIMIT=500 RECORD_LIMIT=200 KEY=510c-2 Q="How were fishermen taxed in China under the Ming and Qing and what share of the catch did it come to?" Q_ZH="魚課、河泊所、漁船稅、漁鹽，稅額多少，占漁獲幾成" TERMS="魚課;漁課;河泊所;漁戶|課;漁船|稅;漁網|稅;魚稅;漁鹽;漁戶|鹽;魚鮮|課鈔;魚油|翎鰾;蜑戶|課;fish tax|Ming;fishing tax;罾|稅;漁船|規禮;原額|漁;水餉;塭餉"
+make research-search LIMIT=500 RECORD_LIMIT=200 KEY=510c-3 Q="What did fish wholesalers take between boat and buyer, what did they pay the lord, what share of the city price reached the fisherman?" Q_JA="魚問屋の口銭、仕入金と前貸、五十集、冥加金、魚の市中値段と浜値はいくらか" Q_ZH="魚行、牙行抽用、放賬、牙稅，漁民所得幾成" TERMS="魚問屋|口銭;魚問屋|仕入;問屋|漁|前貸;五十集;魚市場|口銭;魚問屋|冥加;魚問屋|運上;生魚|問屋;日本橋|魚;雑喉場;魚行|抽;魚行|牙;鮮魚|行;冰鮮|行;fish wholesaler|commission;fish market|broker;本途|魚;漁師手取;浜値;淀|魚市;塩合物;魚棚;漁行;牙帖|魚;漁牙"
+make research-search LIMIT=500 RECORD_LIMIT=200 KEY=510c-4 Q="How much of a catch was eaten, bartered or sold outside the taxed market, and did the authorities allow for it?" Q_JA="漁獲の自家消費、抜荷、抜売、隠し売り、菜魚、物々交換はどのくらいか" Q_ZH="漁戶自食、私賣、漏稅、以魚易米，多少" TERMS="魚|抜売;魚|抜荷;漁|隠;魚|密売;網|菜魚;浜|貰い;魚|米|交換;漁|自家;魚|漏稅;魚|私賣;以魚易米;漁戶|隱匿;fish|smuggl;fish|barter;fish tithe;抜魚;菜魚;沖売;直売|漁人;Christ's dole;fisketiende"
 ```

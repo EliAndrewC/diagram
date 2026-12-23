@@ -1,6 +1,5 @@
-// The verbs' command lines of `l7r-gate arbiter` - `ruled`, `ruled-batch`, `ask`, `fix` and `nit` - each a ruling or an ask read,
-// recorded through the parent's rules and said (moved from `arbiter.rs` past the 1,000-line bar by 461 T84, unchanged but
-// `ruled`'s part B, which a red gate's landing now owes in its own feature).
+// The command lines of `l7r-gate arbiter`'s verbs `ruled`, `ruled-batch`, `ask`, `fix` and `nit`: each reads its arguments, acts by the
+// parent module's rules and says what it did.
 
 use super::*;
 
@@ -21,7 +20,7 @@ pub(super) fn ruled_cli(root: &Rooted, trigger: &str, file: &str, who: &str) -> 
             Err(stop) => return stop.reply("arbiter-ruled"),
         };
     let t = text(&row, "trigger");
-    // the tree it was recorded in, where it is not the one this ran in (494 T63: a plan round's is the one that holds its task)
+    // the tree it was recorded in, where that is not the one this ran in: a plan round's is the one that holds its task
     let tree = d
         .ancestors()
         .nth(2)
@@ -38,14 +37,13 @@ pub(super) fn ruled_cli(root: &Rooted, trigger: &str, file: &str, who: &str) -> 
         out.push_str(&claims_accept(root, keys, t));
     }
     out.push_str(&owed_line(owed));
-    out.push_str(&super::filed::row_filed(&d, t)); // 499 T82: filed at once from the coordinator's tree
+    out.push_str(&super::filed::row_filed(&d, t)); // filed at once from the coordinator's tree
     ok(out)
 }
 
-// A plan review's accept or process-fault applied as its verdict (feature 385 T16, feature 409), a line, or nothing: the blocks and the
-// tasks its question names (feature 451 T92), each block's heading listed - a bare count hid 28 blocks recorded CLEAR for one task's
-// question (`ask:451-T79-third-plan-round`, measured 2026-11-21) - applied in `d`, the feature the ruling was filed in, never one
-// resolved again (feature 451 T179).
+// A plan review's accept or process-fault applied as its verdict: a line, or nothing. It clears the blocks and the tasks its
+// question names in `d`, the feature the ruling was filed in, or the whole plan's blocks where it names none. Each block's heading
+// is listed, since a count alone would hide blocks cleared beyond the question.
 fn plan_accept(d: &Path, row: &Value) -> String {
     let t = text(row, "trigger");
     let plan_review = t.starts_with("round:spec-fidelity|plan:") || text(row, "review") == "plan";
@@ -75,8 +73,8 @@ fn accepted_line(got: &crate::plan::Accepted) -> String {
         let blank = got.unwritten.join(" and ");
         return format!("arbiter-ruled: no verdict recorded - {blank}'s section is still the `make task-add` template, which decides nothing; it owes its first plan review once written (451 T462)\n");
     }
-    // only an archived section reaches here: the filing refuses a trigger naming a task of no feature or of another (451 T179,
-    // `home::named`), so "or not this feature's" was a case no ruling meets (474 T01)
+    // only an archived section reaches here: a trigger that names a task of no feature, or of another, is refused at its filing
+    // (`home::named`)
     if got.tasks.is_empty() {
         return "arbiter-ruled: 0 plan block(s) recorded CLEAR - the task the question names has its section archived to plan-done.md, none in plan.md, so nothing is the accept's to record\n".to_owned();
     }
@@ -84,8 +82,7 @@ fn accepted_line(got: &crate::plan::Accepted) -> String {
     format!("arbiter-ruled: {n} plan block(s) of {tasks}'s section recorded CLEAR{listed}; and {tasks}'s task verdict CLEAR, declared round-arbiter - the accept is {tasks}'s plan-review verdict, the one the tick, the push and `plan decided` read\n")
 }
 
-// What a ruling owes the active task's part B, a line, or nothing (`if owed: print(owed)`).
-// The tasks a red gate's ruling names as its landing's (461 T84), or none.
+// The tasks a red gate's ruling names as its landing's, or none.
 fn landing_tasks(row: &Value) -> Vec<String> {
     row.get("tasks")
         .and_then(Value::as_array)
@@ -103,7 +100,7 @@ pub(super) fn owed_line(owed: Option<String>) -> String {
         .map_or_else(String::new, |o| o + "\n")
 }
 
-// `make claims-accept`'s command, in process (`l7r-gate claims accept`, feature 449 T82): its stdout then its stderr.
+// `make claims-accept`'s command, in process: its stdout then its stderr.
 fn claims_accept(root: &Path, keys: &str, trigger: &str) -> String {
     let args = [
         "--root",
@@ -128,7 +125,7 @@ pub(super) fn ruled_batch_cli(root: &Rooted, file: &str, who: &str) -> Reply {
     for (row, d) in &rows {
         let t = text(row, "trigger");
         let _ = writeln!(out, "arbiter-ruled: {t} - {}", text(row, "ruling"));
-        // a batch's plan-review accept is that review's verdict as a single ruling's is (feature 451 T92: it was recorded, never applied)
+        // a batch's plan-review accept is that review's verdict, as a single ruling's is
         out.push_str(&plan_accept(d, row));
         out.push_str(&owed_line(crate::plan::approach_ruled_for(
             root,
@@ -138,7 +135,7 @@ pub(super) fn ruled_batch_cli(root: &Rooted, file: &str, who: &str) -> Reply {
         )));
     }
     let _ = writeln!(out, "arbiter-ruled: the batch's {} triggers recorded (binding; each in arbiter.jsonl; a for_gm question goes to escalation-check: make gm-review)", rows.len());
-    // 499 T82: each feature's rows filed at once from the coordinator's tree, one filing a feature
+    // each feature's rows are filed at once from the coordinator's tree, one filing a feature
     let mut homes: Vec<&PathBuf> = rows.iter().map(|(_, d)| d).collect();
     homes.sort();
     homes.dedup();
@@ -165,8 +162,8 @@ pub(super) fn ask_cli(root: &Rooted, args: &[String]) -> Reply {
         return fail(format!("arbiter-ask: REVIEW= is spec, plan or claims:<key>;<key> (the review whose verdict the ruling stands as), or left out - not {}\n", py_repr(review)), 2);
     }
     let trigger = format!("ask:{subject}");
-    // THE FEATURE IT WAS GIVEN (477 T379, `make arbiter-ask F=`): `make arbiter-ask F=483 SUBJECT=refs-json-cascade` dropped F=, so
-    // its ruling's open fix went into the active 477's log and refused every 477 tick until 483 T12 settled it (r452)
+    // The feature the ask was given (`make arbiter-ask F=`). Filed anywhere else, its ruling's open fix would refuse every tick of a
+    // feature it has nothing to do with.
     let given = match args.get(3).map(String::as_str) {
         None => None,
         Some("--feature") if args.len() == 5 => {
@@ -186,7 +183,7 @@ pub(super) fn ask_cli(root: &Rooted, args: &[String]) -> Reply {
             );
         }
     };
-    // an ask is filed in the feature it names, or the one it was given, or the active one, or refused - never feature "" (451 T179)
+    // an ask is filed in the feature it names, or the one it was given, or the active one, or it is refused: never under no feature
     let named = match home::named_given(root, &trigger, review, given.as_deref()) {
         Ok(d) => d,
         Err(why) => return fail(format!("arbiter-ask: refused - {why}\n"), 2),
@@ -206,8 +203,7 @@ pub(super) fn ask_cli(root: &Rooted, args: &[String]) -> Reply {
     }) else {
         return fail(format!("arbiter-ask: refused - no feature to file {trigger} under: none is active (.tooling/feature.json) and its SUBJECT names none (`<NNN>-...`)\n"), 2);
     };
-    // an ask filed under a closed active feature holds its folder back from filing (477 T282: the coordinator's pointer still named
-    // closed 484 on 2026-12-09, and ask:staging-tip-does-not-compile's open fix went into 484's arbiter.jsonl)
+    // an ask filed under a closed active feature leaves its open fix there, which holds that feature's folder back from filing
     if !by_words && l7r_records::features::closed_by_status(&d).unwrap_or(false) {
         return fail(format!("arbiter-ask: refused - the active feature {} is closed (its spec's Status), so {trigger} would be filed in a closed feature's arbiter.jsonl: name the open feature it belongs to in SUBJECT, `ask:<NNN>-<slug>` (ask:<NNN>-{subject}), or by F=<NNN>, or point .tooling/feature.json at it\n", home::name_of(&d)), 2);
     }
@@ -252,8 +248,8 @@ pub(super) fn ask_cli(root: &Rooted, args: &[String]) -> Reply {
     ok(out)
 }
 
-// `fix done|declined <ids> <note> [<test>] [--landing <task>|<feature>:<task> --files "<paths>" [--feature <f>]]`: the test and the landing's flags
-// (451 T182) after the note, or None for an argument it does not take.
+// `fix done|declined <ids> <note> [<test>] [--landing <task>|<feature>:<task> --files "<paths>" [--feature <f>]]`: the test and the
+// landing's flags after the note, or None for an argument it does not take.
 fn fix_args(rest: &[String]) -> Option<(&str, Option<Landing>)> {
     let mut test = "";
     let (mut task, mut feature, mut files) = (None, String::new(), Vec::new());
@@ -309,7 +305,7 @@ pub(super) fn fix_cli(root: &Rooted, args: &[String]) -> Reply {
         return fail(format!("{label}: refused - no open tooling fix: {wanted}; searched the active feature ({}), the feature an hour trigger names, and every feature; open now: {open_now}\n", feature_label(root)), 1);
     }
     let mut last = Value::Null;
-    // 477 T250: a LANDING= on a ticked task settles its fix at once, said per fix
+    // a LANDING= on a task already ticked settles its fix at once, and is said for each fix
     let mut settled = Vec::new();
     for id in &ids {
         match settle_fix(root, id, status, note, test, landing.as_ref()) {

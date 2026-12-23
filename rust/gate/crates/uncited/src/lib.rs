@@ -1,18 +1,15 @@
-// The uncited pages, judged once: kept, or recorded as not kept with their reasons (feature 312, FR-006 - FR-011; `scripts/record/uncited.py`
-// and `uncited_imports.py`, ported by feature 449 T147, phase 4's S3b under `ask:449-phase4-slices`).
+// The uncited pages: a page a session read and the record never cited is judged once, and is kept or recorded as not kept with its
+// reasons.
 //
-// WHY (the GM, 2026-10-02): *"anything that we take the time to actually store a copy of should get a write-up"*, but blog posts and dead
-// ends *"feel like things that we should have a record of. So that we know not to check them next time. But which we don't bother to
-// store the full copy of"* - so *"part of our looking through the backlog of unsighted sources should be applying a filter and that
-// filter can be its own subagent check"*, its reasons *"a simple matter of tagging"*.
+// Whatever the archive stores a full copy of should have a write-up, and most of these pages, blog posts and dead ends, are worth
+// neither. For those a line is stored that says the page was read and why it was not kept, so that no later session reads it again.
 //
-// THE SET (FR-006) is computed, never listed ([`set::uncited_set`]): the ledger's and the page cache's URLs with no archive manifest row,
-// less any URL a registry entry carries, less any URL with a verdict, less a blocked domain; plus the manifest rows that no key and no
-// footnote cite (the three pages captured before the GM held the backfill - the GM: *"their disposition should just be whatever the
-// filter ends up saying"*). THE RULE (FR-007, [`rule`]) decides what needs no judgment, with no agent. THE FILTER (FR-008) is the
-// `source-filter` agent over BUNDLES of whole pages ([`bundles`]). WHERE A VERDICT GOES (FR-010, plan D7): a NOT-KEPT is a line of
-// `research/not-kept.jsonl`, a KEEP a line of the kept list until its write-up exists ([`entries`]); this crate is the one writer of the
-// filter's three lists ([`lists`]). The imported copies (research.md R5) are [`imports`]; the command line is [`cli`].
+// - The pages still to judge are computed, never listed ([`set::uncited_set`]).
+// - [`rule`] gives the verdicts that need no judgment, and the `source-filter` agent judges the rest from bundles of whole pages
+//   ([`bundles`]).
+// - A page not kept is a line of `research/not-kept.jsonl`. A page kept is a line of the kept list, and then has a registry entry
+//   ([`entries`]). Only [`lists`] writes those lists.
+// - [`imports`] checks the copies the page cache imported, and [`cli`] is the command line.
 
 use std::path::{Path, PathBuf};
 
@@ -35,17 +32,17 @@ pub mod set;
 #[cfg(test)]
 mod testkit;
 
-// Feature 312's list of the pages kept (the archive's [`l7r_gate_archive::ops::KEPT`], which reads it).
+// The list of the pages kept, which the archive reads too.
 pub const KEPT: &str = l7r_gate_archive::ops::KEPT;
-// The pages not kept, each with its reasons: committed beside the record, union-merged.
+// The pages not kept, each with its reasons. Every clone appends to this file, so git merges it by keeping both sides' lines.
 pub const NOT_KEPT: &str = l7r_records::attempts::NOT_KEPT;
-// The import check's lines (research.md R5).
+// What the check of the imported copies found, and the verdicts that a reader then let stand ([`imports`]).
 pub const MISFILED: &str = "specs/312-uncited-source-catalog/import-check.jsonl";
 // The registry.
 pub const SOURCES: &str = "research/sources";
 // The uncited works' group of the registry.
 pub const UNCITED: &str = l7r_records::attempts::UNCITED;
-// The reasons a page is not kept.
+// The reasons a not-kept line may give.
 pub const REASONS: [&str; 6] = [
     "off-topic",
     "modern-only",
@@ -54,20 +51,21 @@ pub const REASONS: [&str; 6] = [
     "duplicate",
     "unreadable",
 ];
-// A page no route reads: its access state (feature 313's vocabulary).
+// The access states a not-kept line may give, for a page that no route can read.
 pub const ACCESS: [&str; 4] = ["bot-refused", "down", "gone", "paywalled"];
-// A SHELL: saved text this thin is usually the page's frame, not the page (observed 2026-10-02: a Baidu Baike entry saved as its
-// five-character site name, an ADEAC municipal-history page as ~200 characters of navigation, a frameset's "this page needs frames") -
-// so the fetch reads it again, rendered; and a shell no route improves, under [`EMPTY`] characters, is unreadable rather than judged.
+// A shell: saved text this thin is usually the page's frame and not the page, such as a site's name, a page's navigation or a
+// frameset's notice that it needs frames. The fetch reads such a page again, rendered in a browser, and one that every route leaves
+// under [`EMPTY`] characters is ruled unreadable, not judged.
 pub const SHELL_CHARS: usize = 600;
 pub const EMPTY: usize = 100;
 
-// A Python pattern, compiled as Python reads it.
+// A pattern written for Python's `re`, compiled to match as it does there: `\s` takes in the characters U+001C to U+001F, and `$`
+// also matches before a last newline.
 pub(crate) fn py(pattern: &str) -> Regex {
     l7r_gate_research::pyre::py(pattern)
 }
 
-// `re.sub(r"\s+", " ", text)`: Python's whitespace, each run one space.
+// Each run of whitespace made one space. Whitespace is what Python takes for it, which adds U+001C to U+001F to what Rust does.
 #[must_use]
 pub fn squeeze(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
@@ -86,26 +84,23 @@ pub fn squeeze(text: &str) -> String {
     out
 }
 
-// `str.strip()`.
+// `str::trim`, but of the whitespace [`squeeze`] reads.
 #[must_use]
 pub fn strip(text: &str) -> &str {
     l7r_base::py_text::strip(text)
 }
 
-// `len(text)`: its characters.
 #[must_use]
 pub fn chars(text: &str) -> usize {
     text.chars().count()
 }
 
-// `text[:n]`.
 #[must_use]
 pub fn first(text: &str, n: usize) -> String {
     text.chars().take(n).collect()
 }
 
-// An estimate: a CJK character about a token, anything else about a quarter of one (research.md R3). The CJK characters are the
-// Python's class `[\u3000-\u9fff\uac00-\ud7af\uf900-\ufaff]`.
+// An estimate: a CJK character is about a token, and any other character about a quarter of one.
 #[must_use]
 pub fn tokens(text: &str) -> usize {
     let c = text
@@ -115,33 +110,35 @@ pub fn tokens(text: &str) -> usize {
     c + (chars(text) - c) / 4
 }
 
-// The local date, as the Python's `date.today()` read it.
+// The local date, as `YYYY-MM-DD`.
 #[must_use]
 pub fn today() -> String {
     l7r_records::attempts::today()
 }
 
-// The tree whose `research/` holds the record's lists (`attempts.base`: the clone, or `L7R_ATTEMPTS_ROOT`).
+// The tree whose `research/` holds the record's lists: the clone, or `L7R_ATTEMPTS_ROOT` where a test sets it.
 #[must_use]
 pub fn base(root: &Path) -> PathBuf {
     l7r_records::attempts::base(root)
 }
 
-// The record's directory a URL is checked against the blocked list by.
+// The directory whose blocked list a URL is checked against.
 #[must_use]
 pub fn record_dir(root: &Path) -> PathBuf {
     root.join("research")
 }
 
-// A page's saved text, at any age (`text_of`).
+// A page's saved text, however long ago it was saved.
 //
 // # Errors
-// A cached file that is not UTF-8, or a `meta.json` the Python's read raised on.
+// A cached file that is not UTF-8, or a `meta.json` that is no mapping or has no usable `fetched` time. A `meta.json` that is
+// missing or is not JSON is no error: the page has no saved text.
 pub fn text_of(home: &Path, url: &str) -> Result<Option<String>> {
     Ok(l7r_gate_research::pages::cached(home, url, 10_000.0, false)?.map(|c| c.text))
 }
 
-// `str.splitlines(keepends=True)`: Python's line boundaries, each line keeping its own.
+// A text's lines, each with its line break. They break where Python breaks them, which is at more characters than `str::lines`
+// knows, such as U+000B and U+2028.
 #[must_use]
 pub fn lines_keep(text: &str) -> Vec<&str> {
     let mut out = Vec::new();
@@ -172,13 +169,13 @@ pub fn lines_keep(text: &str) -> Vec<&str> {
     out
 }
 
-// `str.splitlines()`.
+// As [`lines_keep`], without the line breaks.
 #[must_use]
 pub fn lines(text: &str) -> Vec<&str> {
     l7r_records::features::splitlines(text)
 }
 
-// A file read as `read_text(encoding="utf-8")` (universal newlines).
+// A file's text, with `\r\n` and a lone `\r` read as `\n`.
 //
 // # Errors
 // Unreadable (`FileNotFoundError` where it is missing), or not UTF-8.
@@ -193,31 +190,19 @@ pub fn read_text(path: &Path) -> Result<String> {
     Ok(text.replace("\r\n", "\n").replace('\r', "\n"))
 }
 
-// A write, as `write_text` made it.
-//
-// # Errors
-// The write.
 pub fn write_text(path: &Path, text: &str) -> Result<()> {
     std::fs::write(path, text).map_err(|e| os_error(&e, path))
 }
 
-// A directory made with its parents (`mkdir(parents=True, exist_ok=True)`).
-//
-// # Errors
-// It cannot be made.
 pub fn mkdir(path: &Path) -> Result<()> {
     std::fs::create_dir_all(path).map_err(|e| os_error(&e, path))
 }
 
-// A file removed (`unlink`).
-//
-// # Errors
-// It cannot be.
 pub fn remove_file(path: &Path) -> Result<()> {
     std::fs::remove_file(path).map_err(|e| os_error(&e, path))
 }
 
-// An I/O failure as the Python's `OSError` family named it.
+// An I/O failure under the name and in the words Python gives it, since this crate names its errors after Python's exceptions.
 #[must_use]
 pub fn os_error(e: &std::io::Error, path: &Path) -> Error {
     let kind = match e.kind() {
@@ -239,22 +224,19 @@ pub fn os_error(e: &std::io::Error, path: &Path) -> Error {
     )
 }
 
-// The C library's words for an error, as Python's `OSError` prints them (Rust appends " (os error N)").
+// The C library's words for an error, without the " (os error N)" that Rust appends.
 fn strerror(e: &std::io::Error) -> String {
     let s = e.to_string();
     s.rfind(" (os error ")
         .map_or(s.clone(), |i| s[..i].to_owned())
 }
 
-// `json.loads` of a text.
-//
 // # Errors
-// Not JSON (`JSONDecodeError`, the library's words: `ask:449-T066-json-message`).
+// Not JSON: a `JSONDecodeError`, but in the words of the JSON library used here, not in Python's.
 pub fn loads(text: &str) -> Result<serde_json::Value> {
     l7r_base::pyjson::loads(text).map_err(|e| Error::new("JSONDecodeError", e.to_string()))
 }
 
-// The name of a path (`Path.name`).
 #[must_use]
 pub fn name_of(path: &Path) -> String {
     path.file_name()
@@ -262,13 +244,13 @@ pub fn name_of(path: &Path) -> String {
         .unwrap_or_default()
 }
 
-// A path's entries in path order, hidden ones too (pathlib's `glob("*")` takes a dot file); none where it is no directory.
+// A path's entries in path order, hidden ones too; none where it is no directory.
 #[must_use]
 pub fn entries(dir: &Path) -> Vec<PathBuf> {
     l7r_gate_archive::ops::sorted_entries(dir, true)
 }
 
-// `[0-9]*-*.html` (a glob): a name opening with an ASCII digit, with a `-` after it, ending `.html`.
+// Whether a name matches the glob `[0-9]*-*.html`: it opens with an ASCII digit, has a `-` after it, and ends in `.html`.
 #[must_use]
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
@@ -281,7 +263,7 @@ pub fn numbered_html(name: &str) -> bool {
         && name[1..name.len() - 5].contains('-')
 }
 
-// The registry's entry files: `sorted((base / SOURCES).glob("*/[0-9]*-*.html"))`.
+// The registry's entry files, from all its groups, in path order.
 #[must_use]
 pub fn registry_files(root: &Path) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = entries(&base(root).join(SOURCES))
@@ -293,7 +275,7 @@ pub fn registry_files(root: &Path) -> Vec<PathBuf> {
     out
 }
 
-// `re.fullmatch(r"\d+-(.+)\.html", name)`'s group: the key of a numbered entry's file name.
+// The key in an entry's file name, `<number>-<key>.html`; none for a name of another shape.
 #[must_use]
 pub fn key_of(name: &str) -> Option<&str> {
     let stem = name.strip_suffix(".html")?;
@@ -305,7 +287,6 @@ pub fn key_of(name: &str) -> Option<&str> {
     (numeric && !key.is_empty() && !key.contains(['\n'])).then_some(key)
 }
 
-// Every key the registry holds an entry for (`registry_keys`).
 #[must_use]
 pub fn registry_keys(root: &Path) -> std::collections::BTreeSet<String> {
     registry_files(root)
@@ -314,7 +295,7 @@ pub fn registry_keys(root: &Path) -> std::collections::BTreeSet<String> {
         .collect()
 }
 
-// The files of `dir` named `\d+-<key>.html` exactly (`[f for f in dir.glob(f"*-{key}.html") if re.fullmatch(...)]`), in path order.
+// The files of `dir` whose whole key is `key`, in path order: `0100-a-b.html` is not a file of the key `b`.
 #[must_use]
 pub fn entry_files(dir: &Path, key: &str) -> Vec<PathBuf> {
     entries(dir)

@@ -35,7 +35,13 @@ pub const ATTEMPTS: &str = "attempts";
 // A command in the lane's tree, its environment as the module's doc says.
 #[must_use]
 pub fn in_tree(tree: &Path, args: &[&str], env: &[(&str, &str)]) -> Command {
-    let mut c = Command::new("make");
+    program_in(tree, Path::new("make"), args, env)
+}
+
+// [`in_tree`] of another program than `make` (501 T15: the tree's gate launcher).
+#[must_use]
+pub fn program_in(tree: &Path, program: &Path, args: &[&str], env: &[(&str, &str)]) -> Command {
+    let mut c = Command::new(program);
     c.args(args).current_dir(tree).stdin(Stdio::null());
     for k in STRIPPED {
         c.env_remove(k);

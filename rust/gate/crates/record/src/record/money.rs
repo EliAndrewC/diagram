@@ -1,7 +1,8 @@
-// Every amount of money in the record a built era could convert, and whether it is marked (feature 413, plan D6; feature 449 T79, from `money_candidates.py`).
+// Every amount of money in the record that is not marked for conversion, those no built era can convert among them.
 //
-// Every amount listed is owed a decision: marked, or named in the feature's `backfill.md` with the reason it is passed over. The order decides nothing: the GM
-// withdrew the 25-year default (#14, 2026-10-24).
+// Every amount listed is owed a decision: it is marked, or named in the backfill file ([`BACKFILL`]) with the reason it is passed
+// over. The list is ordered by how many years lie between the amount and a built era, but no distance settles an amount by
+// itself.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;
@@ -19,7 +20,8 @@ use l7r_records::features::archive::backfill_parts;
 const QUESTIONS: &str = "research/questions";
 const TABLE: &str = "research/assets/money-conversions.json";
 const BACKFILL: &str = "specs/413-money-tooltip-on-the-record/backfill.md";
-// The period's other Japanese coin words, listed whether or not a built era's row has a unit for them (the plan review of 2026-10-24).
+// The period's other Japanese coin words, listed whether or not a built era's row has a unit for them, so that an amount in one
+// of them is not missed.
 const COINS_ALSO: [&str; 10] = [
     "mon", "monme", "kanmon", "ryo", "bu", "shu", "koban", "yen", "sen", "rin",
 ];
@@ -281,9 +283,8 @@ pub fn amounts(root: &Path) -> Vec<Amount> {
         .collect();
     names.retain(|n| crate::checks::has_ext(n, "html") && !n.ends_with(".originals.html"));
     names.sort();
-    // THE PAGES SIDE BY SIDE (feature 449 T114; the GM 2026-11-11): one page after another took 2.46 s of a 3.68 s push (2026-11-11),
-    // every page's scan its own; the pages are dealt round the cores and put back in page order, so the stable sort below sees what it
-    // saw before
+    // The pages are scanned side by side because one after another they took 2.46 s of a 3.68 s push. They are dealt round
+    // the cores and put back in page order, which the stable sort below keeps among equals.
     let cores = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
     let mut pages: Vec<(usize, Vec<Amount>)> = std::thread::scope(|s| {
         let runs: Vec<_> = (0..cores)
@@ -313,7 +314,7 @@ pub fn amounts(root: &Path) -> Vec<Amount> {
     out
 }
 
-// Each amount named passed over, its line in backfill.md or in a part it rolled over into (487 T08: `backfill_parts`).
+// Each amount named as passed over, by its line in backfill.md or in one of the parts that file is split into.
 fn passed_over(root: &Path) -> BTreeSet<(String, String)> {
     let text = backfill_parts::full(&l7r_gate_core::spec_dir::dir(root, backfill_parts::FEATURE));
     super::py_lines(&text)

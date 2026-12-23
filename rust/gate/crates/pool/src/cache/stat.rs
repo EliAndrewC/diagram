@@ -1,18 +1,19 @@
-// A file's stat as the read table holds it, and the filesystem's own clock (feature 449 T221, from
-// `specs/449-rust-codebase/derivations/T219-pipeline.md`, Keep 2: a stored digest is reused only while the file's size, mtime (ns), ctime
-// and inode all match its row AND its mtime is older than the row's own hashing - the racy-file rule).
+// A file's stat as the read table holds it, and the filesystem's own clock. The racy-file rule: a stored digest is reused only while the
+// file's size, mtime, ctime and inode all match its row, and both of its times are older than the row's own hashing. A file written again
+// in the same tick as its hashing could otherwise carry the same stat with other content.
 //
-// THE CLOCK IS THE FILESYSTEM'S: a file's timestamps come from the kernel's coarse clock, which can stand up to a tick behind the precise
-// one `SystemTime::now` reads, so a file written just after a precise "now" could carry an earlier time than it. Every reference time the
-// cache compares a file's times with is therefore itself a file's time - [`fs_clock`] writes a byte and reads its mtime back - as git
-// compares a racily clean entry with its index file's mtime.
+// The clock is the filesystem's. A file's timestamps come from the kernel's coarse clock, which can stand up to a tick behind the precise
+// one `SystemTime::now` reads, so a file written just after a precise "now" could carry an earlier time than it. Every time the cache
+// compares a file's times with is therefore itself a file's time: [`fs_clock`] writes a file and reads its mtime back, as git compares
+// a racily clean entry with its index file's mtime.
 //
 // Research: plumbing - NONE: reads a file's metadata, deciding nothing about a map
 
 use std::os::unix::fs::MetadataExt as _;
 use std::path::Path;
 
-// What the table holds of a path: absent (a miss is a read, T221), or present with its size, mtime and ctime (ns) and inode.
+// What the table holds of a path: absent, since a file looked for and not found counts as read, or present with its size, mtime and ctime
+// (ns) and inode.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stat {
     Absent,

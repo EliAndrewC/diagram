@@ -1,6 +1,6 @@
 use std::path::Path;
 
-// A root carrying an empty environment: each test reads its own, never the session's exports (feature 451 T38).
+// A root carrying an empty environment, so that a test never reads the session's exports.
 fn own(root: &std::path::Path) -> l7r_base::env::Rooted {
     l7r_base::env::Rooted::with(root.to_path_buf(), &[])
 }
@@ -354,8 +354,8 @@ fn open_fixes_are_listed_until_settled() {
     );
 }
 
-// Feature 449 T242: a ruling's text is written into `arbiter.jsonl`, a JSON record whose straight quotes the delta check does not hold,
-// so a straight-quoted word is corrected too; a curly quotation and a code span keep their words, and keys are as written.
+// A ruling's text goes into `arbiter.jsonl`, which the delta check reads as data, where straight quotes exempt nothing. So a word in
+// straight quotes is corrected too; a curly quotation and a code span keep their words, and keys are as written.
 #[test]
 fn a_ruling_is_read_in_the_house_style_straight_quotes_too() {
     // Asserts HOUSE_STYLE_CORRECTED.tool_writes_corrected.
@@ -380,8 +380,8 @@ fn a_python_string_repr_chooses_its_quote() {
     assert_eq!(py_repr("a\\\n\t\r"), "'a\\\\\\n\\t\\r'");
 }
 
-// The test doubles a ruling's side effects meet: `.fake-answer` for `record_owed.answer`. A `for_gm` question is the GM-review queue's
-// own writer in process (feature 449 T91), so it writes the scratch feature's `gm-review.jsonl` itself.
+// The double that a ruling's side effects meet: `.fake-answer` for the record's `answer`. A `for_gm` question needs none, since the
+// GM-review queue's own writer puts it into the scratch feature's `gm-review.jsonl`.
 fn python_tools(root: &Path) {
     std::fs::write(root.join(".fake-answer"), "ok").unwrap();
 }
@@ -463,11 +463,11 @@ fn the_rulings_tools_are_asked_by_path() {
         gm_rows(&root.join("specs/999-x")).last().unwrap(),
         &json!({"kind": "question", "status": "owed", "question": "is this right sir please", "source": "round:spec-fidelity|999-x#1@6", "utc": "2026-01-01T00:00:00Z"})
     );
-    // a content-key ruling written without its key may be recorded again, the rekey: the unit a map new to the pool
+    // a ruling written without its content key may be recorded again to carry it; the unit is a map new to the pool
     let before = rows(&root).len();
     let map = root.join("pool/hamlets/m");
     std::fs::create_dir_all(&map).unwrap();
-    // a hamlet to the pool walk by its spec (feature 449 T220)
+    // a hamlet to the pool walk by its spec
     std::fs::write(map.join("m.spec.json"), "{}").unwrap();
     std::fs::write(map.join("m.json"), "{}").unwrap();
     std::fs::write(map.join("m.svg"), "<svg/>").unwrap();
@@ -655,7 +655,7 @@ fn a_failed_tool_leaves_the_ruling_half_recorded_and_refuses() {
         ),
         "gm-review said: a question for the GM is a sentence he can answer - four words or more",
     );
-    // the queue unreadable: the question raises where the Python's `read_text` raised, the fix's record kept
+    // the queue cannot be read: the question is refused, the fix's record kept
     std::fs::write(root.join("specs/999-x/gm-review.jsonl"), b"\xff\n").unwrap();
     std::fs::write(
         root.join("specs/999-x/arbiter.jsonl"),
@@ -765,8 +765,8 @@ mod reviewer;
 mod unowed;
 mod verbs;
 
-// 468 T13: the review gate's check 1 of one spec, which `make file-staged` asks too - each exemption the gate made in its shell,
-// and the verdict; its command form exits 1 where the spec owes.
+// Whether one spec owes its review verdict, which the review gate and `make file-staged` both ask for: each exemption, and the verdict.
+// The command form exits 1 where the spec owes.
 #[test]
 fn a_spec_owes_its_verdict_but_where_the_review_gate_exempts_it() {
     let d = l7r_base::tempdir::TempDir::new("gate-arbiter-spec-owes");

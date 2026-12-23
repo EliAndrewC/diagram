@@ -1,12 +1,9 @@
-// `make map MAP=<folder|spec>` (feature 449 T221): one pool map - a hamlet, a generated compound or a hand sheet - drawn by its engine
-// through the generation cache ([`crate::cache`]), or served from it, and said: `CACHED`, `REGENERATED` (with why) or, a frozen legacy
-// exhibit, `FROZEN`. `MAP=--all` does every live map of the pool in one run (render-sync's, and the counting run's).
+// `make map MAP=<folder|spec>`: one pool map - a hamlet, a generated compound or a hand sheet - drawn by its engine through the generation
+// cache ([`crate::cache`]), or served from it, and said: `CACHED`, `REGENERATED` (with why) or, for a frozen exhibit, `FROZEN`.
+// `MAP=--all` does every live map of the pool in one run.
 //
-// THE ONE DRIVER: before T221 a map was its `.gen.py` (six of them, each calling `interactive/sheet.py`), run by `pipeline/regen.py`
-// under `gencache.py`'s key, and a hamlet was not a `make map` at all. Now the walk's kind names the engine and the spec - a hamlet's
-// `.spec.json`, a compound's `.compound.json`, a hand sheet's `.svg` - and nothing per map is code.
-//
-// The map is named by its folder (`pool/<tier>/<map>`), any file in it, or its bare name.
+// This is the one driver for every kind of map. The walk's kind names the engine and the spec - a hamlet's `.spec.json`, a compound's
+// `.compound.json`, a hand sheet's `.svg` - so no map needs code of its own.
 //
 // Research: plumbing - NONE: finds a map and says what the cache did with it, deciding nothing about a place
 
@@ -17,7 +14,7 @@ use crate::cache::{self, engine::Binaries, Options, Outcome, Verdict};
 use crate::counts::Counts;
 use crate::walk::{walk, Kind, Map, Walk};
 
-// The map a target names: a folder or a file in one (from the root, or a path under it), or a bare name.
+// The map a target names: a folder or a file in one (by its path from the root, or an absolute one), or a bare name.
 //
 // # Errors
 // No map folder of the walk is named.
@@ -108,7 +105,6 @@ pub fn cli(root: &Path, args: &[&str], binaries: &mut dyn Binaries, opts: Option
     (out, err, i32::from(failed))
 }
 
-// The command's usage.
 pub const USAGE: &str =
     "usage: pool map <pool/<tier>/<map> | a file in it | its name>... | pool map --all\n";
 
