@@ -68,3 +68,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T92 [kind: local/tooling] the generation cache's entry test asserts nothing of the copy that stands in for a hard link: rust/gate/crates/pool/src/cache/entry/tests.rs discards the result of link() from /proc/self/stat with unwrap_or_default and never looks at the file copied
       research: rendering
+- [ ] T91 [bugfix] [kind: local/tooling] the uncited filter loses no verdict to a refused line: in rust/gate/crates/uncited/src, lists.rs unkeep takes the page off the kept list before the new line is checked, so a misspelled reason leaves it on neither list; lists.rs drop_verdicts joins the kept list to the base itself where write, read and unkeep find it by core spec_dir, so it misses the list once feature 312 moves; bundles.rs reasons_ok passes a mapping of reasons that apply then refuses
+      research: rendering
+- [ ] T93 [bugfix] [kind: local/tooling] make uncited DO=requeue removes only the entry of the page it requeues: entries.rs requeue (rust/gate/crates/uncited/src/entries.rs) removes every file of research/sources/040-uncited-works whose name ends in -<key>.html, so requeuing the key suitengu-jawiki also deletes okinohata-suitengu-jawiki; 3 such pairs of names stand on 2026-12-22 (liubu-zhwiki and nanjing-liubu-zhwiki, chinese-buddhism-enwiki and history-of-chinese-buddhism-enwiki the others); lib.rs entry_files matches the whole key and is what it should ask
+      research: rendering
