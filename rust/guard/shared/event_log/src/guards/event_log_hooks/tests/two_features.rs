@@ -1,14 +1,13 @@
-// Where a line is filed when one clone works two features (451 T26): each builder's line under the feature of the task it carries,
-// feature.json's only where nothing on the line says. `Builders` is shared with `renumbered.rs`. Split out of `tests.rs` at the
-// 1,000-line bar by 477 T726.
+// Where a line is filed when one clone works two features: each builder's line under the feature of the task it carries, feature.json's
+// only where nothing on the line says. `Builders` is shared with `renumbered.rs`.
 
 use serde_json::{json, Value};
 
 use super::super::append;
 use super::{clone, last_line, none, session_files};
 
-// Feature 451 T26: one clone working two features, `.tooling/feature.json` naming `449-b`, the one whose task started last; a `451 T26`
-// builder, a `449 T236` builder, briefs naming only a task, only a feature, or neither.
+// One clone working two features, `.tooling/feature.json` naming `449-b`, the one whose task started last; a `451 T26` builder, a
+// `449 T236` builder, briefs naming only a task, only a feature, or neither.
 pub(super) struct Builders {
     pub(super) d: l7r_base::tempdir::TempDir,
     pub(super) cwd: String,
@@ -99,7 +98,7 @@ fn two_features_builders_in_one_clone_each_line_in_its_own_log() {
         b.filed(&b.bash(Some("anum"), "ls", "PostToolUse")),
         want("449-b", "T226", false)
     );
-    // a brief naming a feature and no task: that feature's log, no task - the mark is the main session's alone (451 T161)
+    // a brief naming a feature and no task: that feature's log, no task
     assert_eq!(
         b.filed(&b.bash(Some("afeat"), "ls", "PostToolUse")),
         ("451-a".to_owned(), None, false)
@@ -151,7 +150,7 @@ fn a_line_nothing_names_is_filed_by_feature_json_and_marked() {
         b.filed(&b.bash(None, "make static", "PreToolUse")),
         want("449-b", "T236", true)
     );
-    // an agent's line takes no mark (451 T161)
+    // an agent whose brief names nothing: the same feature, no task, and the mark
     assert_eq!(
         b.filed(&b.bash(Some("anone"), "ls", "PreToolUse")),
         ("449-b".to_owned(), None, true)

@@ -1,4 +1,4 @@
-// The manifest reader on small workspaces (501 T89).
+// The manifest reader on small workspaces.
 
 use std::path::Path;
 

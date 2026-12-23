@@ -15,7 +15,7 @@ use l7r_hooks::protocol::{run, Answer, Event};
 
 const F: &str = "451-x";
 
-// A clone with feature 451's directory, its `feature.json`, `task-starts.jsonl` holding `starts` and its log holding `lines`.
+// A clone with a feature's directory, its `feature.json`, `task-starts.jsonl` holding `starts` and its log holding `lines`.
 fn clone(tag: &str, starts: &[(&str, &str)], lines: &[Value]) -> TempDir {
     let d = TempDir::new(&format!("guard-static-{tag}"));
     std::fs::create_dir_all(d.join(".git/l7r-events")).unwrap();
@@ -60,7 +60,7 @@ fn end(t: &str, tasks: &[&str], landed: bool, code: i32) -> Value {
     json!({"ev": "Phase", "src": "land", "step": "end", "t": t, "code": code, "make": "land", "task": tasks[0], "tasks": tasks, "landed": landed})
 }
 
-// A call's hook input, backgrounded as a closing check must be (T55); [`foreground`] the same call without it.
+// A call's hook input, backgrounded as a closing check must be; [`foreground`] the same call without it.
 fn input(d: &Path, cmd: &str) -> Value {
     json!({"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_use_id": "toolu_now", "cwd": d.to_string_lossy(), "tool_input": {"command": cmd, "run_in_background": true}})
 }
@@ -106,7 +106,7 @@ fn untreed(said: Option<Said>) -> Option<Said> {
     })
 }
 
-// T06's refusal after its two runs.
+// The refusal after the task's two runs.
 fn refused() -> Said {
     Said::Refused {
         feature: F.to_owned(),
@@ -156,9 +156,9 @@ fn the_third_run_since_the_first_start_is_refused_naming_the_crates_checks() {
 fn a_landing_that_went_out_starts_the_count_again_whatever_its_exit_code() {
     for (tag, landing) in [
         ("land0", end("2026-11-20T10:03:00.000Z", &["T06"], true, 0)),
-        // exit 3 with its ticks standing: the push went out, so it landed (T06's `landed`)
+        // exit 3 with its ticks standing: the push went out, so it landed
         ("land3", end("2026-11-20T10:03:00.000Z", &["T06"], true, 3)),
-        // a batch landing whose `task` is its first id: T06 is in its `tasks`
+        // a batch landing whose `task` is its first id: the task judged is in its `tasks`
         (
             "batch",
             end("2026-11-20T10:03:00.000Z", &["T18", "T06", "T30"], true, 0),
@@ -252,7 +252,7 @@ fn only_the_tasks_runs_that_ran_are_counted() {
     assert_eq!(runs(&failed, "", F, "T06", "x"), 2);
 }
 
-// The writer's half (T14): a call running more than one target lists them all, so a `make static` after another target is counted.
+// The writer's half: a call running more than one target lists them all, so a `make static` after another target is counted.
 #[test]
 fn the_log_line_of_a_call_running_several_targets_lists_them_all() {
     let line = |cmd: &str| {
@@ -327,7 +327,7 @@ fn a_call_that_runs_no_static_is_not_read_and_one_with_no_task_passes_recorded()
 
 #[test]
 fn a_builder_and_the_main_session_share_the_count_by_task() {
-    // one run by the main session (a fallback line) and one by T06's builder
+    // one run by the main session (a fallback line) and one by the task's builder
     let mut lines = ran("main", "2026-11-20T10:01:00.000Z", "T06").to_vec();
     lines[0]["fallback"] = json!(true);
     lines.extend(
@@ -398,7 +398,7 @@ fn the_crates_are_the_packages_above_the_deltas_rust_files() {
     git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
     std::fs::write(d.join("rust/b/src/lib.rs"), "// changed\n").unwrap();
     assert_eq!(delta_crates(&d), ["rust/a", "rust/b"]);
-    // a stale entry: the delta's read leaves the tree's index as it was (451 T446)
+    // a stale entry: the delta's read leaves the tree's index as it was
     l7r_base::tool::stale(&d.join("docs.md"));
     let index = || std::fs::read(d.join(".git/index")).unwrap();
     let before = index();
@@ -406,7 +406,7 @@ fn the_crates_are_the_packages_above_the_deltas_rust_files() {
     assert!(index() == before, "the delta's read rewrote the index");
 }
 
-// THE WHOLE CHAIN: the event log writes the call's own line before this guard reads, and that line is not a run; the crate-scoped
+// The whole chain: the event log writes the call's own line before this guard reads, and that line is not a run; the crate-scoped
 // checks the refusal names pass every guard that reads a Bash command.
 #[test]
 fn through_the_chain_the_calls_own_line_is_no_run_and_the_named_checks_pass() {
@@ -488,8 +488,8 @@ fn through_the_chain_the_calls_own_line_is_no_run_and_the_named_checks_pass() {
     }
 }
 
-// A start of `make closing-checks T=<task>` (feature 451 T55) at `t`: its `PreToolUse` line, which marks its own `T=` (`own_t`, 451
-// T286), and the backgrounded call's `PostToolUse`, which comes back at once whatever the run does after.
+// A start of `make closing-checks T=<task>` at `t`: its `PreToolUse` line, which marks its own `T=` (`own_t`), and the backgrounded
+// call's `PostToolUse`, which comes back at once whatever the run does after.
 fn started(id: &str, t: &str, task: &str) -> [Value; 2] {
     [
         json!({"t": t, "ev": "PreToolUse", "tool": "Bash", "id": id, "make": "closing-checks", "task": task, "own_t": true}),
@@ -497,7 +497,7 @@ fn started(id: &str, t: &str, task: &str) -> [Value; 2] {
     ]
 }
 
-// The line `closing-checks.sh` writes as it launches `make static` (451 T286), built by the one Phase writer, filed under `task`.
+// The line `closing-checks.sh` writes as it launches `make static`, built by the one Phase writer, filed under `task`.
 fn reached(t: &str, task: &str) -> Value {
     let at = std::time::UNIX_EPOCH;
     let mut row = event_log_hooks::phase_row(
@@ -521,7 +521,7 @@ fn closing(id: &str, t: &str, task: &str) -> [Value; 3] {
 
 #[test]
 fn a_closing_checks_start_that_never_reached_static_is_no_run() {
-    // two starts that died at the disk floor (451 T286: a cold guard build past the wrapper's 45 s, 2026-11-26), then one that ran
+    // two starts that died before `make static`, as at the disk floor, then one that ran
     let dead = [
         started("a", "2026-11-20T10:01:00.000Z", "T06"),
         started("b", "2026-11-20T10:02:00.000Z", "T06"),
@@ -529,7 +529,7 @@ fn a_closing_checks_start_that_never_reached_static_is_no_run() {
     .concat();
     let d = clone("dead-starts", &[("T06", "2026-11-20T10:00:00Z")], &dead);
     assert_eq!(said(&d, "make closing-checks T=T06"), None);
-    // the line of another task's launch, or another phase's line, reaches nothing of T06's
+    // the line of another task's launch, or another phase's line, is no run of this task
     let mut lines = dead.clone();
     lines.push(reached("2026-11-20T10:03:00.000Z", "T07"));
     let mut other = reached("2026-11-20T10:03:00.000Z", "T06");
@@ -550,7 +550,7 @@ fn a_closing_checks_start_that_never_reached_static_is_no_run() {
 
 #[test]
 fn a_closing_run_with_no_t_of_its_own_is_counted_by_its_call_under_its_task() {
-    // no `own_t`: a run with no `T=` (its script writes no launch line) and every line from before it, counted as before
+    // no `own_t`: the script of a run with no `T=` writes no launch line, so its call is counted
     let bare = |id: &str, t: &str, task: &str| {
         let [mut pre, post] = started(id, t, task);
         pre.as_object_mut().unwrap().remove("own_t");
@@ -600,7 +600,7 @@ fn a_closing_checks_run_is_a_static_run_and_a_call_of_it_is_counted() {
     );
     assert_eq!(said(&one, "make closing-checks"), None);
     assert_eq!(said(&one, "echo make closing-checks"), None);
-    // the closing run it names is the task's own (451 T86): with no T= it would judge the whole clone
+    // the closing run it names is the task's own: with no `T=` it would judge the whole clone
     assert!(
         refusal(F, "T06", 2, &[]).contains("`make closing-checks T=T06 F=451` in the background")
     );
@@ -626,7 +626,7 @@ fn through_the_guard_a_decide_before_the_closing_checks_is_told_the_order_and_re
     let got = answer(&e, &Session::from_input(&e.input), Path::new("/"), &none);
     let told = matches!(got.as_slice(), [Answer::Notice(n)] if n.contains("rust/guard/src/x.rs"));
     assert!(told);
-    // 468 T268: a builder's first-tier run is told in the foreground, the call 468 T263's rewrite makes of a backgrounded one
+    // a builder's first-tier run is told in the foreground, because `builder_confine_hooks` rewrites a backgrounded one so
     let first = "`make builder-checks CRATE=\"<the crates you changed>\"` in the foreground";
     let foreground = matches!(got.as_slice(), [Answer::Notice(n)] if n.contains(first) && !n.contains("background: true - under"));
     assert!(foreground, "{got:?}");
@@ -645,9 +645,9 @@ fn through_the_guard_a_decide_before_the_closing_checks_is_told_the_order_and_re
     .is_empty());
 }
 
-// 451 T451: a `make closing-checks` with no `T=` of its own is refused, naming the caller's own closing run - such a call is counted
-// by its call, and its end line comes back at its launch, so a start that died before `make static` cost a run. A call naming its
-// own `T=` (a bundle's too), another target, a mention and a `T=` in a heredoc's body are judged as the count's tests say.
+// A `make closing-checks` with no `T=` of its own is refused, naming the caller's own closing run: such a call is counted by its call,
+// whose end line comes back at its launch, so a start that died before `make static` would cost a run. A call naming its own `T=` (a
+// bundle's too), another target, a mention and a `T=` in a heredoc's body are judged as the count's tests say.
 #[test]
 fn through_the_guard_a_bare_closing_run_is_refused_with_its_own_t_form() {
     l7r_base::log::quiet();
@@ -670,7 +670,7 @@ fn through_the_guard_a_bare_closing_run_is_refused_with_its_own_t_form() {
     ] {
         assert!(refused(bare), "{bare}: {:?}", at(bare));
     }
-    // its own escape (451 FR-012): with a reason it stands aside, with none it is the escape's refusal
+    // its own escape: with a reason it stands aside, with none it is the escape's refusal
     let short = at("make closing-checks CLOSING_BARE_OK");
     assert!(matches!(short.as_slice(), [Answer::Refuse(t)] if t.contains("CLOSING_BARE_OK")));
     assert!(
@@ -690,8 +690,8 @@ fn through_the_guard_a_bare_closing_run_is_refused_with_its_own_t_form() {
     }
 }
 
-// THE TWO RULES TOGETHER (T55): a foreground closing check is refused whatever the count, and past the count both refusals are said at
-// once; each rule is escaped only by its own token.
+// The two rules together: a foreground closing check is refused whatever the count, and past the count both refusals are said at once;
+// each rule is escaped only by its own token.
 #[test]
 fn through_the_guard_a_foreground_closing_check_is_refused_beside_the_count() {
     l7r_base::log::quiet();
@@ -737,7 +737,7 @@ fn through_the_guard_a_foreground_closing_check_is_refused_beside_the_count() {
     let past = clone("fg-past", &[("T06", "2026-11-20T10:00:00Z")], &two_runs());
     let both = refusals(&at(foreground(&past, "make closing-checks T=T06")));
     assert_eq!(both.len(), 2);
-    // both name the caller's own closing run, its task and feature read from the call's filing in the clone (451 T86)
+    // both name the caller's own closing run, its task and feature read from the call's filing in the clone
     let run = "make closing-checks T=T06 F=451";
     assert!(both.iter().all(|r| r.contains(run)), "{both:?}");
     assert!(
@@ -758,10 +758,9 @@ fn through_the_guard_a_foreground_closing_check_is_refused_beside_the_count() {
     assert!(matches!(fg_ok.as_slice(), [t] if t.contains("has run `make static` 2 times")));
 }
 
-// 451 T295: the crates are those of the tree the command's `make` runs in. A builder's call is filed in the session's clone (451
-// T74) while its `cd <worktree> && make static` runs in its worktree, so the refusal read the CLONE's delta and said "changes no
-// Rust crate" of a worktree whose crates were edited (seen 2026-11-26; the edits being uncommitted was not the cause: the delta
-// reads the working tree and the untracked files). A call that names no other tree keeps the clone's.
+// The crates are those of the tree the command's `make` runs in. A builder's call is filed in the session's clone while its `cd
+// <worktree> && make static` runs in its worktree, so the clone's delta would say "changes no Rust crate" of a worktree whose crates
+// were edited. A call that names no other tree keeps the clone's.
 #[test]
 fn the_crates_are_those_of_the_tree_the_make_runs_in() {
     let d = clone("worktree", &[("T06", "2026-11-20T10:00:00Z")], &two_runs());
@@ -813,9 +812,9 @@ fn the_crates_are_those_of_the_tree_the_make_runs_in() {
     assert!(text.contains(want), "{text}");
 }
 
-// 451 T359 (D9b): an unstart resets no count. A start undone by `make task-unstart` is no start of the tree's - with nothing started
-// after it the call carries no task - but the runs a task made since its last landing are counted whatever unstarts lie between: a
-// start, two runs, an unstart and a new start, and the next run is still the third.
+// An unstart resets no count. A task undone by `make task-unstart`, with nothing started after it, leaves the call with no task; but
+// the runs a task made since its last landing are counted whatever unstarts lie between: after a start, two runs, an unstart and a new
+// start, the next run is still the third.
 #[test]
 fn an_unstart_and_a_new_start_restart_no_count() {
     let d = clone("undone", &[("T06", "2026-11-20T10:00:00Z")], &two_runs());
@@ -831,17 +830,17 @@ fn an_unstart_and_a_new_start_restart_no_count() {
     // started again: the two runs under the undone start are still its runs
     std::fs::write(d.join(".git/task-starts.jsonl"), jsonl(&rows)).unwrap();
     assert_eq!(said(&d, "make static"), Some(refused()));
-    // and a landing between resets it, as it always did
+    // and a landing between resets it
     let mut landed = two_runs();
     landed.push(end("2026-11-20T10:02:10.000Z", &["T06"], true, 0));
     write_log(&d, &landed);
     assert_eq!(said(&d, "make static"), None);
 }
 
-// 468 T268: the lane runner's headless builder (468 T92) - no `agent_id`, the lane's marker on its process, the `BUILDER-BRIEF` marker
-// in its session transcript's first prompt - is a builder here as a dispatched one is: its foreground check past the review tier
-// `builder` is not refused, and its `make decide` is told the first tier's run, not the main session's closing run. Without the
-// lane's marker the same session is the main session's.
+// The lane runner's headless builder - no `agent_id`, the lane's marker on its process, the `BUILDER-BRIEF` marker in its session
+// transcript's first prompt - is a builder here as a dispatched one is: its foreground check past the review tier `builder` is not
+// refused, and its `make decide` is told the first tier's run, not the main session's closing run. Without the lane's marker the same
+// session is the main session's.
 #[test]
 fn through_the_guard_the_lane_runners_headless_builder_is_a_builder() {
     l7r_base::log::quiet();

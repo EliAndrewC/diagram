@@ -1,4 +1,4 @@
-// The leaked-process naming (477 T753) on a fake `/proc`: what is named, what is passed over, and each named once.
+// The leaked-process naming on a fake `/proc`: what is named, what is passed over, and each named once.
 
 use serde_json::json;
 

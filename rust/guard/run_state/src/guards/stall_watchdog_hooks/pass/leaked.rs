@@ -1,15 +1,12 @@
-// A PROCESS NOBODY REAPS IS NAMED (477 T753). On 2026-12-17 two had outlived what started them: a session shell's pipeline (`awk
-// ... | head -40`, pids 158319 and 158313 under bash 157862 under the session's claude), orphaned 20 h reading a socket, which kept a
-// finished subagent showing "waiting on one shell" in the GM's panel; and a test's stand-in lane runner under `/tmp/l7r-tmp`
-// (pid 2578358), alive 3 d 18 h after its test. Each pass names, once each, every process older than [`LEAK_AGE`] that is either
-// under a live session through a shell the session started (its Bash tool's; the session's own long-lived children - its MCP
-// servers - are not under a shell), or runs from or in the tests' scratch directory (`l7r_base::tempdir::SUBDIR`). It names
-// and kills nothing: only the session knows whether a shell's run is meant to be long.
+// A PROCESS NOBODY REAPS IS NAMED. A session shell's pipeline can outlive the agent that started it, and until it ends the finished
+// agent still shows as waiting on a shell; a test's stand-in process can outlive its test by days. Each pass names, once each, every
+// process older than [`LEAK_AGE`] that is either under a live session through a shell the session started (its Bash tool's; the
+// session's own long-lived children, its MCP servers, are not under a shell), or runs from or in the tests' scratch directory
+// (`l7r_base::tempdir::SUBDIR`). It names and kills nothing: only the session knows whether a shell's run is meant to be long.
 //
-// Passed over: the coordinator's `make watchdog` (477 T398, T488), which runs for the session's life by design - with every
-// process under it and every parent of it below its session (the shell it runs in). Every wait else is named past the bound
-// (the plan review of 2026-12-17): a wait whose condition can never come is the shape of both leaks found, and a healthy one
-// past six hours costs one log line.
+// Passed over: the coordinator's `make watchdog`, which by design runs until it has something to tell the session, however long that
+// is - with every process under it and every parent of it below its session (the shell it runs in). Every other wait is named past the
+// bound: a wait whose condition can never come is what a leak looks like, and naming a healthy one past six hours costs one log line.
 
 use std::collections::HashSet;
 use std::path::Path;
@@ -21,7 +18,7 @@ use l7r_base::log::civil;
 
 // GUESS, a knob (`STALL_LEAK_AGE`): six hours. A Bash tool's background run is ended by the harness at 2 h (its cap, 7,200,000
 // ms), a test within minutes, a gate run by 1,300 s in all but one of 1,052 runs (`LONG_RUN`'s figures); six hours is past
-// them all with room, and the two leaks found were 20 h and 3 d 18 h old.
+// them all with room, and the leaks met before it was set were 20 hours old and more.
 // PROCESS: GUESS
 pub(crate) const LEAK_AGE: f64 = 21_600.0;
 

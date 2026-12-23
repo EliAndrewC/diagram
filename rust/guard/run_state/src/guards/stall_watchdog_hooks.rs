@@ -1,13 +1,12 @@
 // PROCESS: `STALLED_SESSION_MARKED`
 //
-// `stall-watchdog-hooks` (feature 295 item 4; ported from the shell of the same name, feature 449 T016): A STALL IS SEEN FROM OUTSIDE
-// EVERY SESSION. Nothing outside a session saw it stop: a headless check session sat two and a half hours with its work done and
-// unreported (2026-09-30). Any session's prompt starts the loop, detached, when its pid file names no live process, so it outlives
-// every session and comes back after a container restart. Each pass is a fresh process, through the wrapper, so an update to what a
-// stall is takes effect without restarting the loop; every action is a line in the state directory's log.
+// `stall-watchdog-hooks`: A STALL IS SEEN FROM OUTSIDE EVERY SESSION. Without it nothing outside a session sees it stop, and one with
+// its work done and unreported can sit for hours. Any session's prompt starts the loop, detached, when its pid file names no live
+// process, so it outlives every session and comes back after a container restart. Each pass is a fresh process, through the wrapper, so
+// an update to what a stall is takes effect without restarting the loop; every action is a line in the state directory's log.
 //
-// Plan T016's decisions: (a) `prompt` is the guard, `run` and `once` are [`cli`], the pass is [`pass`]; (b) the lock is the
-// open file's and no child inherits it; (c) the self-check starts no loop; (d) `STALL_PASSES` ends a loop in a test.
+// `prompt` is the guard, `run` and `once` are [`cli`], the pass is [`pass`]. The loop's lock is held by its open file, and no child
+// inherits it. A self-check (`L7R_SELF_CHECK`) starts no loop, and `STALL_PASSES` ends one in a test.
 
 use std::fs::{File, OpenOptions};
 use std::path::{Path, PathBuf};
@@ -60,7 +59,7 @@ impl Config {
         }
     }
 
-    // The configuration from the environment, through `l7r_base::env` (a test's own, feature 451 T32).
+    // The configuration from the environment, through `l7r_base::env`, so that a test sets its own alone.
     fn read() -> Self {
         Self::from_env(&l7r_base::env::opt)
     }
@@ -127,7 +126,8 @@ pub(crate) fn run(c: &Config) -> i32 {
     0
 }
 
-// One pass in a fresh process, through the wrapper, so an update reaches a running loop; its errors appended to the state's log.
+// One pass in a fresh process, through the wrapper, so an update reaches a running loop; its errors appended to the state directory's
+// `errors` file.
 fn pass(c: &Config) {
     let errors = OpenOptions::new()
         .create(true)

@@ -1,7 +1,6 @@
-// The cache's sweep on a fixture in the develop branch layout (463 T013; step 11's world, 476 T13): a cargo root, the main
-// checkout (`diagram`, its `.git` the one registry, naming the coordinator's tree) with a builder's worktree `b1` registered in it,
-// its `.clones/` holding only the old shape's leftovers with a live reader (`.tools/`, `.session-clones/`), and every entry's age set
-// by hand.
+// The cache's sweep on a fixture in the develop branch layout: a cargo root, the main checkout (`diagram`, its `.git` the one
+// registry, naming the coordinator's tree) with a builder's worktree `b1` registered in it, its `.clones/` holding only `.tools/` and
+// `.session-clones/`, no clone, and every entry's age set by hand.
 
 use std::fs::File;
 use std::path::{Path, PathBuf};
@@ -93,7 +92,7 @@ fn a_gone_tree_s_build_goes_whole_and_a_live_one_loses_nothing_within_the_budget
     put(k, &k.join("gone-scratch/debug/deps/liba-1.rlib"), 9);
     built_from(k, &k.join("gone-scratch"), &k.join("no/such/tree"), 9);
     put(k, &k.join("fresh-scratch/debug/x"), 0);
-    // eighteen old variants of one crate in a live tree's store: none by age (497 T29)
+    // eighteen old variants of one crate in a live tree's store: none goes by age
     for (i, d) in (10..28).enumerate() {
         put(
             k,
@@ -119,10 +118,9 @@ fn a_gone_tree_s_build_goes_whole_and_a_live_one_loses_nothing_within_the_budget
     assert!(plan(&blind, cutoff(), &[], within()).is_empty());
 }
 
-// What at the cache's root is no build directory goes once idle (451 T523): a loose file (444 T17's `fixture-*.profraw`,
-// `fixture.profdata`, cargo's `.rustc_info.json` of a run that used the root as its target), and a shell that holds nothing but
-// cargo's two markers (`tree/`, its profile evicted) - whatever its name, `tree` and `main-tree` no longer built into; never the
-// root's `CACHEDIR.TAG`, a fresh one, a held one, a live tree's shell, or a directory with anything else in it.
+// What at the cache's root is no build directory goes once idle: a loose file, and a shell that holds nothing but cargo's two markers,
+// whatever its name; never the root's `CACHEDIR.TAG`, a fresh one, a held one, a live tree's shell, or a directory with anything else
+// in it.
 // Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
 #[test]
 fn what_at_the_root_is_no_build_directory_goes_once_idle() {
@@ -144,7 +142,7 @@ fn what_at_the_root_is_no_build_directory_goes_once_idle() {
     }
     dir(k, &k.join("empty-shell"), 9);
     put(k, &k.join("fresh-shell/CACHEDIR.TAG"), 0);
-    // the guard's kept binary beside the markers is no shell (`diagram-research/`, no profile, no dep-info)
+    // the guard's kept binary beside the markers is no shell, though it has no profile and no dep-info
     put(k, &k.join("kept-binary/CACHEDIR.TAG"), 9);
     put(k, &k.join("kept-binary/l7r-guard.good"), 9);
     // a model trial's arm, its checkout under its own name and gone: proven dead by its dep-info
@@ -156,7 +154,7 @@ fn what_at_the_root_is_no_build_directory_goes_once_idle() {
         names(&got, &c),
         ["empty-shell", "main-tree", "old-shell", "tree"]
     );
-    // the loose files are `loose`'s since 462 T301 part 4 (a held one left out with every plan's, by `items`)
+    // the loose files are `loose`'s (a held one left out with every plan's, by `items`)
     assert_eq!(
         names(&super::loose(&c, cutoff()), &c),
         [
@@ -168,10 +166,9 @@ fn what_at_the_root_is_no_build_directory_goes_once_idle() {
     );
 }
 
-// 462 T301 part 4: a loose file at the cache's root, and a profile loose at the top of a coverage directory's `target/` (the family
-// directories' `rust-<pid>-<id>.profraw` of 2026-11-11, before 449 T108 gave each crate's run its own `view/`), are planned and taken
-// while a build runs elsewhere - no build reads or writes either, and the cache's share otherwise waited on 28 of 30 samples - but
-// never `CACHEDIR.TAG`, a fresh one, a held one, or anything inside a profile.
+// A loose file at the cache's root, and a profile loose at the top of a coverage directory's `target/`, are planned and taken while a
+// build runs elsewhere, since no build reads or writes either and the cache's share would otherwise wait for a moment with no build;
+// but never `CACHEDIR.TAG`, a fresh one, a held one, or anything inside a profile.
 // Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
 #[test]
 fn a_loose_file_and_a_stray_profile_go_while_a_build_runs() {
@@ -243,16 +240,16 @@ fn a_target_is_taken_whole_only_once_proven_dead() {
     let k = c.cargo.clone();
     let living = base.join("scratch/t94/rc");
     std::fs::create_dir_all(living.join("rust")).unwrap();
-    // rc (2026-11-22's dry run): a scratch clone's checks target, its run record empty, its tree still on disk - kept
+    // rc: a scratch clone's checks target, its run record empty, its tree still on disk - kept
     for f in ["rust-checks-run.lock", "debug/x", "cover-gate/x"] {
         put(&k, &k.join("rc").join(f), 9);
     }
     std::fs::write(k.join("rc/rust-checks-run.json"), r#"{"members":[]}"#).unwrap();
     age(&k, &k.join("rc/rust-checks-run.json"), 9);
     built_from(&k, &k.join("rc"), &living, 9);
-    // names a current code path builds into, their last tree gone: the hooks suites' and the review snapshot's `clone`, the landing
-    // trees' roles (`land`, `tooling`), the lane's head start beside a review (`land-head`, 468 T243) - kept; the model trial's
-    // `tree` and `main-tree`, built into by no code since 451 T523 - taken
+    // names a current code path builds into, their last tree gone: the hooks suites' `clone`, the landing trees' roles (`land`,
+    // `tooling`), the lane's head start beside a review (`land-head`) - kept; `tree` and `main-tree`, which no code builds into -
+    // taken
     let gone = base.join("nowhere");
     for name in ["clone", "land-head", "tree", "main-tree", "land", "tooling"] {
         built_from(
@@ -266,8 +263,8 @@ fn a_target_is_taken_whole_only_once_proven_dead() {
     put(&k, &k.join("unknown/debug/x"), 9);
     // head: its one tree gone and no code path names it - taken
     built_from(&k, &k.join("head"), &gone.join("t235/head"), 9);
-    // a trial worktree removed by hand just after its build (451 T246's point 2): its build directory goes at the next sweep with no
-    // idle wait - keyed to its tree's existence, not its age
+    // a trial worktree removed by hand just after its build: its build directory goes at the next sweep with no idle wait, since what
+    // counts is whether its tree exists, not its age
     built_from(&k, &k.join("trial-wt"), &gone.join("t300/trial-wt"), 0);
     assert_eq!(
         names(&plan(&c, cutoff(), &[], within()), &c),
@@ -327,7 +324,7 @@ fn a_registered_worktree_s_name_and_the_tooling_landing_s_are_live_and_a_used_ta
     assert!(super::started(&c.proc, 4_000_000_000).is_none());
 }
 
-// Within the budget: no live tree's profile asked for (451 T245).
+// Within the budget: no live tree's profile asked for.
 fn within() -> super::Budget {
     super::Budget {
         need: 0,
@@ -350,9 +347,9 @@ fn past_the_budget_a_live_tree_s_idle_profile_goes_whole_and_a_fresh_one_stays()
     assert_eq!(got, ["b1/cover-gate"]);
 }
 
-// 463 T013 (FR-008): in the develop branch layout (the main checkout's registry naming the coordinator's tree) the live trees are
-// the main checkout's registered worktrees and its landing trees' roles (`land`, `tooling`, `land-tooling`), so with no clones
-// directory a dead build directory still goes whole.
+// In the develop branch layout (the main checkout's registry naming the coordinator's tree) the live trees are the main checkout's
+// registered worktrees and its landing trees' roles (`land`, `tooling`, `land-tooling`), so with no clones directory a dead build
+// directory still goes whole.
 // Asserts DISK_SWEPT_BY_AGE.dead_directory.
 #[test]
 fn in_the_develop_branch_layout_the_main_checkout_names_the_live_trees() {
@@ -366,9 +363,8 @@ fn in_the_develop_branch_layout_the_main_checkout_names_the_live_trees() {
     assert_eq!(names(&plan(&c, cutoff(), &[], within()), &c), ["dead"]);
 }
 
-// THE OLD SHAPE'S ONE CASE, kept until `trees`' clones-directory arm goes (476 T100; step 11's R0 removes the resolver's old arm
-// first): a mirror in no develop branch layout (its registry naming no coordinator) whose clones directory cannot be listed reads
-// no live tree, so no build directory is removed whole - only the old shape reaches it, and it is that arm's only test.
+// The only test of the case where `trees` answers None: a mirror not in the develop branch layout (its registry naming no coordinator)
+// whose clones directory cannot be listed reads no live tree, so no build directory is removed whole.
 // Asserts DISK_SWEPT_BY_AGE.dead_directory.
 #[test]
 fn in_the_old_shape_a_clones_directory_unread_keeps_every_build_directory_whole() {
@@ -380,8 +376,8 @@ fn in_the_old_shape_a_clones_directory_unread_keeps_every_build_directory_whole(
     assert!(names(&plan(&c, cutoff(), &[], within()), &c).is_empty());
 }
 
-// 473 T03: a dead build directory is planned while a build runs elsewhere, and at removal asked again - a worktree of its name
-// registered since the plan, a process holding a path under it, or a process table that cannot be read keeps it.
+// A dead build directory is planned while a build runs elsewhere, and at removal asked again: a worktree of its name registered since
+// the plan, a process holding a path under it, or a process table that cannot be read keeps it.
 // Asserts DISK_SWEPT_BY_AGE.live_kept.
 // Asserts DISK_SWEPT_BY_AGE.dead_directory.
 #[test]
