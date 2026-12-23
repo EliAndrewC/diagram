@@ -130,3 +130,48 @@ WAITS ON:
 
 FOR A CORRECTION TASK:
 - 0276 calls the line 「一同針 十本ニ付」 of the wholesalers' list of 1851 "needles": it stands straight after the straw-mat maker's knife and reads as needles for that trade (NDL 2548713, frame 58; two readers agree).
+
+## Session S2b
+
+The continuation of S2: additions to 0514 and 0515, no new question, five new keys. The archive-search hold was still ON: 515b-1 and 515b-2 stay OWED, and every SILENT is PROVISIONAL. Chinese Wikisource refused every page read (HTTP 429) after this session sent it a burst of parallel requests; its four texts went to the continuation S2c.
+
+- SECTION=0514/what-did-a-cooking-pot-or-kettle-cost (one bullet, "And on the frontiers?", and the note `pot-china-absence`)
+- SECTION=0515/what-did-a-tinker-charge-to-mend-a-pot (the opening, the yearly wear, the China section, "What was not found")
+
+### Verdicts changed or added (S2b; the rest stand as S2 has them)
+
+| asked | verdict | file |
+|---|---|---|
+| Q4 mending, China | was SILENT, now ATTESTED ONLY FOR a street tinker's usual charge for a thin iron pan, 3 or 4 British pence, by a missionary doctor's account printed in 1864, no town or year named: 0.26 to 0.35 of a Macao porter's day of 1863. By the hole, by the day, in Chinese money, before the 1800s: SILENT | 0515 |
+| Q4 a household's yearly wear, Japan | ATTESTED ONLY FOR Oshima in Suo, about 1841, 1 monme a house (Agenosho's harbor quarter) and 0.8 (Aki village), beside S2's 4 monme for mending and buying together | 0515 |
+| Q4 pot, China, a price | unchanged; two neighbors added, neither a price: a horse-market duty of 0.01 tael a pot (gazetteer of 1537) and an allowance of 2 taels a household in place of a pot on the road to Ili (memorial of 1763) | 0514 |
+
+The grid: 0515 gains China about 1860. The rest stands.
+
+### What was read, and what changed against the brief (S2b)
+
+- Percy, *Metallurgy: Iron and Steel*, 1864 (archive.org `india.history.resource.77736`, the real one): pp. 747-749 on the images. This is the find.
+- The allowance is a household's, for soldiers' families; the precedent is the Chahar troops' move of the year before; the memorial is of Qianlong 28, 1763 (frames 12-14).
+- Suo survey: the brief's two frames read on their images. By machine text, volumes NDL 2560878 to 2560885 repeat 1 monme or 0.8 a house for some twenty villages of Oshima, so it is a rule of thumb. No volume the search found gives 鋳懸 with a count of pots.
+- *Shen bao*: 補鍋 with a sum, none. 24 August 1887, stolen needles bought for 1 dollar and 800 cash, no count: no price of a needle, so 0513 is unchanged. Two items are for S2c.
+- Hommel: both copies lend only to account holders, and searching inside them failed. Balestier's letter of 1850 (US Patent Office report, archive.org `s607id13664070`, pp. 406-409): the method, no fee.
+
+### Canon beside the history (in no fragment, S2b)
+
+- E0399, a mending 2-6 sen: a quarter to a third of a day at 12-13 sen is 3 to 4.5 sen. AGREES, and it is a street tinker's ordinary job, unlike S2's two; S2's "looks LOW" rests on those two odd cases only. No contradiction of the canon.
+
+### New keys (S2b)
+
+`percy-1864-iron-and-steel`, `suo-fudoki-ndl-2560879`, `suo-fudoki-ndl-2560880`, `liaodong-zhi-ndl-942662`, `huangqing-zouyi-ndl-1071391`. Extended: `williams-1863-chinese-commercial-guide` (p. 268), `edo-gaol-accounts-ndl` (frame 90 of 2548392).
+
+### Checks (S2b)
+
+- source-reader on 0515: eight notes (the seven new and `edo-gaol-accounts-ndl-6`), 8 READ; five wordings and a hedge corrected by hand. `make record-checked` answered every note of the page with it, but only those eight were read this time.
+- source-reader on 0514: NOT RUN. The hook holds it at its third round (`round:source-reader|q:0514@3`). Owed on `liaodong-zhi-ndl-942662`, `huangqing-zouyi-ndl-1071391` and `rinseishi-9-ndl-1242708-2`, and on S2c's note; the session read the first two on their images. Run it once, after S2c.
+- `make record CHECK=1`, `make record`, `make glossary`, `make question-sizes`, `make money-candidates CHECK=1`: exit 0.
+- Owed to C1: quote-check, record-format, intro-check and translation-check on 0514 and 0515 as they now stand (入足 in `suo-fudoki-ndl-2560880` is rendered "outlay"); source-applicability on the five new keys and the two extended.
+- Images: each NDL note's frame is the last number of its address; Percy n762 and n763; Williams n259 and n290. All archived. `make quote-verbatim` leaves them NOT-CHECKED.
+
+IMPLEMENTATION-CHECK LINES: S2's stand.
+
+Leads not followed: none new. FOR THE MERGE: nothing beyond S2's. WAITS ON: S2's two. FOR A CORRECTION TASK: S2's; nothing new.
