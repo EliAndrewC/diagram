@@ -121,6 +121,7 @@ In its own parts, under the 20,000-byte md-size bar:
 - 2026-12-23, round 1: CHANGES REQUIRED, 6 items, all in the lists of what the record and the canon hold (the canon's sword, armor and
   equipment upkeep; its scribes and licensed copying; a historical note taken for canon; 0430's scribe fees; two sources unnamed; two
   figures misstated), applied.
+- 2026-12-23, round 2: FAITHFUL (153ba5cc16).
 
 ## Assumptions
 
