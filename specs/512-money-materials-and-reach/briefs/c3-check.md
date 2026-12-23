@@ -14,7 +14,7 @@ You are a FRESH session for one feature's record checks. Work in this tree (`@TR
 - Fresh, lightly salted, iced and live fish are apart, and a gift, a tribute or a lord's order is not called trade.
 - Days and distance are separate figures, neither worked from the other.
 - A ratio names both ends, from one source or for the same good, grade, unit and decade; a told ratio in rice is called told and in rice.
-- Beside a gap between two prices stands what the source lays it to: monopoly, tax, resale or carriage.
+- Beside a gap between two prices stands what the source lays it to, where it lays it to anything; no cause is drawn for it.
 - Carriage as a share of a price that was paid is not called a limit; a threshold stands only where a source states one.
 - A proverb, a tax rule, a poet's word, a geographer's line and a historian's reckoning are each called what they are.
 - "Not reached" stands only where a source says so, with its years.

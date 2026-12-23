@@ -4,9 +4,9 @@ Load this file when: you are about to start one of 512's three page queues (`mak
 
 | Queue | Questions | Briefs, in order | State | Starts |
 |---|---|---|---|---|
-| A | diagram#46 Q1 stone, diagram#47 Q2 heavy goods | `s1-write.md`, `c1-check.md` | NOT READY | in any free page tree, beside the others; waits on nothing |
-| C | diagram#47 Q1 goods that spoil, Q3 light goods, Q4 a rule, and the comparative question | `s3-write.md`, `s4-write.md`, `c3-check.md` | NOT READY | the same; best once 0413 and 0414 have landed |
-| B | diagram#46 Q2 bricks and tiles, Q3 lime and clay, Q4 timber | `s2-write.md`, `c2-check.md` | NOT READY | the same; best last, once 0443 and 0451 have landed |
+| A | diagram#46 Q1 stone, diagram#47 Q2 heavy goods | `s1-write.md`, `c1-check.md` | READY | in any free page tree, beside the others; waits on nothing |
+| C | diagram#47 Q1 goods that spoil, Q3 light goods, Q4 a rule, and the comparative question | `s3-write.md`, `s4-write.md`, `c3-check.md` | READY | the same; best once 0413 and 0414 have landed |
+| B | diagram#46 Q2 bricks and tiles, Q3 lime and clay, Q4 timber | `s2-write.md`, `c2-check.md` | READY | the same; best last, once 0443 and 0451 have landed |
 
 All read `shared.md` first. Every queue is expected to run one continuation or more before its checks (the ten-key cap); the runner starts them. The three may run side by side: no page is written by two of them, and the sources two of them cite are named in their briefs.
 
@@ -31,7 +31,7 @@ All read `shared.md` first. Every queue is expected to run one continuation or m
   - **A "nothing found" that rests on one is PROVISIONAL until it has run**, and the handoff says so with the KEY.
   - **The state of each goes in the queue's OWN handoff** (`done <date>`, or killed), its new finds beside it: no two queues write this file. The coordinating session brings the table up to date from the handoffs. One killed for memory stays owed and is not started again at that size.
   - **One still owed when its queue has landed**: before T06 closes the feature, the coordinating session has a page session run it, and a verdict it changes goes in the question and in a further comment on the issue.
-- **Sources other trees hold, not landed** (observed 2026-12-23, method: the page trees' registries searched by address), all queue B's: `ryodame-fushin-3-ndl` (NDL 2587637; `pages2`, feature 507), `kujirabune-shirabe-8-ndl` (NDL 2548348; `pages2`), `osaka-shi-shi-2-ndl` (NDL 980476; `pages10`, feature 507). Where the tree does not have one, its finding goes under `FOR THE MERGE:`.
+- **Sources other trees hold, not landed** (observed 2026-12-23, method: the page trees' registries searched by address), all queue B's: `ryodame-fushin-3-ndl` (NDL 2587637; `pages2`, feature 507), `kujirabune-shirabe-8-ndl` (NDL 2548348; `pages2`), `osaka-shi-shi-2-ndl` (NDL 980476; `pages10`, feature 507), `tosa-rinseishi-ndl-1243025` (`pages9`). Where the tree does not have one, its finding goes under `FOR THE MERGE:`.
 - **At each landing**: a figure a queue left under `FOR THE MERGE:` or `WAITS ON:` is written in, or the other question named by file, by a page session once both have landed, before the reply on that issue; what stands under `FOR A CORRECTION TASK:` the coordinating session makes a task.
 
 | Queue | KEY | Question | State |
