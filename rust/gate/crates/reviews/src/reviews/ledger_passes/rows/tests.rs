@@ -5,6 +5,7 @@ use std::path::Path;
 use serde_json::json;
 
 use super::super::super::tests::put;
+use super::super::settle::Transcripts;
 use super::super::tests::{as_pass, pass, transcript, world};
 use super::{filled_row, in_the_record, plan_review_rows, row_for, session_of, Pass};
 
@@ -49,7 +50,7 @@ fn a_filled_row_reads_the_agents_reply() {
     let row = filled_row(
         &one(&pass("c", "r", &"s".repeat(90), &json!({}))),
         "here",
-        &root,
+        &mut Transcripts::new(&root),
         &root,
     )
     .unwrap();
@@ -60,7 +61,7 @@ fn a_filled_row_reads_the_agents_reply() {
     let row = filled_row(
         &one(&pass("c", "long", "", &json!({}))),
         "here",
-        &root,
+        &mut Transcripts::new(&root),
         &root,
     )
     .unwrap();
@@ -71,7 +72,7 @@ fn a_filled_row_reads_the_agents_reply() {
     let row = filled_row(
         &one(&pass("c", "dash", "", &json!({}))),
         "here",
-        &root,
+        &mut Transcripts::new(&root),
         &root,
     )
     .unwrap();
@@ -89,7 +90,7 @@ fn a_filled_row_reads_the_agents_reply() {
     let row = filled_row(
         &one(&pass("c", "brit", "", &json!({}))),
         "here",
-        &root,
+        &mut Transcripts::new(&root),
         &root,
     )
     .unwrap();
@@ -99,14 +100,23 @@ fn a_filled_row_reads_the_agents_reply() {
     assert!(row.contains(&want));
     let mut p = one(&pass("c", "", "", &json!({})));
     p.remove("check");
-    assert!(filled_row(&p, "here", &root, &root)
+    assert!(filled_row(&p, "here", &mut Transcripts::new(&root), &root)
         .unwrap_err()
         .contains("KeyError"));
     assert_eq!(
-        session_of(&one(&pass("c", "r", "", &json!({}))), &root),
+        session_of(
+            &one(&pass("c", "r", "", &json!({}))),
+            &mut Transcripts::new(&root)
+        ),
         "s"
     );
-    assert_eq!(session_of(&one(&pass("c", "", "", &json!({}))), &root), "");
+    assert_eq!(
+        session_of(
+            &one(&pass("c", "", "", &json!({}))),
+            &mut Transcripts::new(&root)
+        ),
+        ""
+    );
 }
 
 // 489 T88: only a plan review's row takes its tasks' cell: another spec-fidelity pass naming a feature and a task, and a plan review
@@ -120,7 +130,7 @@ fn a_pass_that_is_no_task_s_plan_review_keeps_its_subject() {
         "MODE 4: PLAN REVIEW of feature 449-x blocks",
     ] {
         let p = one(&pass("spec-fidelity", "", subject, &json!({})));
-        let row = filled_row(&p, "here", &root, &env.cwd).unwrap();
+        let row = filled_row(&p, "here", &mut Transcripts::new(&root), &env.cwd).unwrap();
         assert!(row.contains(&format!("| {subject} |")), "{row}");
     }
 }
@@ -195,7 +205,7 @@ fn a_plan_reviews_record_answers_by_task_or_block() {
     assert!(!in_the_record(&p(task, Some("2026-11-01")), &repo).unwrap());
     record(r#"{"tasks": [], "blocks": [1]}"#);
     assert!(in_the_record(&p(blocks, None), &repo).is_err());
-    assert!(plan_review_rows(&[p(blocks, None)], &repo, &repo).is_err());
+    assert!(plan_review_rows(&[p(blocks, None)], &mut Transcripts::new(&repo), &repo).is_err());
     record(r#"{"blocks": {}}"#);
     assert!(!in_the_record(&p(blocks, None), &repo).unwrap());
 }
@@ -257,15 +267,15 @@ fn a_wave_unit_s_text_result_is_its_reply() {
         &transcript(&json!("go"), ""),
     );
     let p = one(&pass("c", "w9", "subj", &json!({})));
-    let session = session_of(&p, &root);
+    let session = session_of(&p, &mut Transcripts::new(&root));
     assert_eq!(session, "s9");
-    let row = filled_row(&p, "here", &root, &root).unwrap();
+    let row = filled_row(&p, "here", &mut Transcripts::new(&root), &root).unwrap();
     let starts = row.starts_with("| 2026-11-01 | c | subj | PASS | PASS - all fine | nothing |");
     assert!(starts, "{row}");
     let none = filled_row(
         &one(&pass("c", "w8", "subj", &json!({}))),
         "here",
-        &root,
+        &mut Transcripts::new(&root),
         &root,
     )
     .unwrap();
@@ -286,13 +296,16 @@ fn a_wave_unit_s_text_result_is_its_reply() {
     let seven = filled_row(
         &one(&pass("c", "w7", "subj", &json!({}))),
         "here",
-        &root,
+        &mut Transcripts::new(&root),
         &root,
     )
     .unwrap();
     let whole =
         seven.contains("| unit-7 | PASS | {\"label\":\"unit-7\",\"verdict\":\"PASS\"} | nothing |");
     assert!(whole, "{seven}");
-    let nobody = session_of(&one(&pass("c", "", "subj", &json!({}))), &root);
+    let nobody = session_of(
+        &one(&pass("c", "", "subj", &json!({}))),
+        &mut Transcripts::new(&root),
+    );
     assert_eq!(nobody, "");
 }

@@ -418,6 +418,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T83 (one lookup a dispatch, each listing every session folder: `make apply-edits` took minutes)": {
+   "sha256": "c15ab542cfb7f5815129f5875ce26d9f48f2883a46c4e3ecb998935e4641657a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T83 Approach (checklist part A)": {
+   "sha256": "827a516122499957c13e990a1c16be45511d218aaf2e9939f62ae8fb8630c38b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T83 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "2cf3169bce0f0769def0c8bd0dda5d13e064db9bb820483cb95ce56d963e870a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1055,6 +1073,79 @@
      "summary": "The day's waits are measured first; the tier's minutes after the change are not measured, and a falsifier is left to read them",
      "class": "within",
      "why": "The task asks for a measurement of the last day's promotions before the change, which is given. The missing after-measurement is stated plainly, not claimed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T83 (one lookup a dispatch, each listing every session folder: `make apply-edits` took minutes)",
+    "### T83 Approach (checklist part A)",
+    "### T83 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A1",
+     "summary": "A dispatch records its transcript at launch and return, and the files its reply's EDITs name at return",
+     "class": "within",
+     "why": "The task line asks for a transcript found from what the dispatch names and for reading by the files edited; this records both."
+    },
+    {
+     "id": "A2",
+     "summary": "A dispatch that names no transcript is served from one listing made once a run",
+     "class": "within",
+     "why": "It covers the dispatches from before the task, so no earlier round is dropped, and ends the search made once a dispatch."
+    },
+    {
+     "id": "A3",
+     "summary": "An earlier dispatch is read only where its edited files meet the report's or it has no edited field; a reply that nowhere holds an edited file's name is not parsed",
+     "class": "within",
+     "why": "This is the line's 'of the files the report edits alone'; a dispatch without the field is still read, so the refusal is kept."
+    },
+    {
+     "id": "TREE",
+     "summary": "The line's 'of this tree' is not applied as a filter: every tree's rounds on the report's files are read",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It departs from the letter of the line, but the line also says the refusal of an edit reversing an earlier round's keeps working. A page moves between trees at its landing, so a tree filter would let another tree's settled words be put back. The line's own words imply the exception, it reads more and not less, and the file filter still gives the speed asked for (1.2 to 3.0 s on the plan's runs, with no dispatch yet holding the new fields)."
+    },
+    {
+     "id": "SUBJECTS",
+     "summary": "Dispatches are not screened by their subjects",
+     "class": "within",
+     "why": "The line asks for the files edited, not subjects; a subject screen would lose refusals the line keeps."
+    },
+    {
+     "id": "SITES",
+     "summary": "The other lookups made once a dispatch (bundle/earlier.rs, modal.rs, arbiter/bundle.rs) and the ledger's per-pass asks are put right in the same task",
+     "class": "within",
+     "why": "The line asks that the other callers be found and put right with it."
+    },
+    {
+     "id": "LEFT",
+     "summary": "passes.rs, ledger.rs, decision_quiz and ended.rs keep their lookups",
+     "class": "within",
+     "why": "The line's class is callers that look a transcript up once per dispatch. The first three ask once a hook call, a command or a named role. ended.rs, judged by itself, asks once a builder's reversal row older than ENDED_S, not once a dispatch, and the owed file held no such row; no wrong outcome is left."
+    },
+    {
+     "id": "AFTER",
+     "summary": "The working day's count and times are not taken in this task; a follow-up is handed to the session to file, 502 being at its task cap",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A working day's figures after the change cannot exist before the landing, so taking them inside the task is impossible, not awkward. The plan states the gap, keeps the measure as a named follow-up and gives before and after runs meanwhile. The ruling covers the deferral, not dropping the measure: the follow-up is owed."
+    },
+    {
+     "id": "LEDGER-OWED",
+     "summary": "make ledger-owed is not timed after the change",
+     "class": "within",
+     "why": "The line's After asks for make apply-edits' count and times only; the plan says plainly that this was not measured."
+    },
+    {
+     "id": "EXITS",
+     "summary": "Green: the run ends in seconds and the reversal tests pass. Red: the failure recorded, the task set down, and a claim that it cannot be done ruled by the arbiter",
+     "class": "within",
+     "why": "It matches the line's aim and its kept refusal, and gives the session no right to drop the task on its own word."
     }
    ]
   }
