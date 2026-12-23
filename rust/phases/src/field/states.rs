@@ -1,5 +1,6 @@
-// The plots drawn apart (feature 444 T16): the wet low row, the flooded and the early-gold basins, and the plots left to rest.
-// Each is rolled positionally - the map's seed and the plot's own row and place - so a change elsewhere re-rolls only what moved.
+// The plots drawn apart: the wet low row, the flooded and the early-gold basins, and the plots left to rest. Flooded and gold, and wet on a
+// comb field, are each rolled from the map's seed and the plot's own row and place, so a change elsewhere re-rolls only what moved; a
+// polder's low plots are all wet. The resting plots are chosen together, from one stream for the field, since no two may share a bund.
 //
 // Research:
 //     wet plots - research/questions/0007-wet-paddies-that-never-drain-shitsuden.drawing.html: each plot of its lowest row, the ones whose foot lies on the drain, a 45% chance of the tint
@@ -66,9 +67,8 @@ fn seasonal_map(seed: i64, tag: &str) -> bool {
     knob_rng(seed, &format!("{tag}:seasonal")).randbelow(SEASONAL_IN) == 0
 }
 
-// A polder's plots drawn apart, each `(row, col, low)`: a low plot wet (0007: a polder tints every low plot), a plot in
-// `resting` rested, and of the rest, on a map that draws them, one in `FLOODED_IN` flooded and one in `GOLD_IN` gold, rolled
-// positionally as the comb's are; each draw counted in `work`.
+// A polder's plots drawn apart, each `(row, col, low)`: a low plot wet, a plot in `resting` rested, and of the rest, on a map that draws
+// them, one in `FLOODED_IN` flooded and one in `GOLD_IN` gold, rolled positionally as the comb's are; each draw counted in `work`.
 //
 // Research:
 //     the polder's plots drawn apart - research/questions/0009-the-paddy-through-the-rice-year-flooding-draining-transplanting-and-after-the-harvest.drawing.html: on some maps about one rice plot in sixteen drawn still flooded and one in twenty gold, no exception for a polder - the comb's rolls (`SEASONAL_IN`, `FLOODED_IN`, `GOLD_IN`) over the polder's plots that are neither low nor resting
@@ -132,9 +132,10 @@ fn shares_bund(a: &Basin, b: &Basin) -> bool {
     u0.max(l0) + 1e-6 < u1.min(l1)
 }
 
-// Each basin's state. The lowest row is wet at `WET_PCT` unless it tapers to a point; of the rest, one in `FLOODED_IN` floods and
-// one in `GOLD_IN` is gold; on an `unsettled` field 2 to 4 plots rest, chosen down the slope (a plot's weight its row, so the far
-// end of the water's run is likeliest), never two sharing a bund (adjacent in a row or across one).
+// Each basin's state, and the resting plots' indices. The lowest row is wet at `WET_PCT` unless it tapers to a point; of the rest, on a
+// map that draws them, one in `FLOODED_IN` floods and one in `GOLD_IN` is gold. On an `unsettled` field 2 to 4 plots rest, fewer where the
+// tries run out first, chosen down the slope (a plot's weight its row, so the far end of the water's run is likeliest), never two sharing a
+// bund (adjacent in a row or across one).
 //
 // Research:
 //     a pointed plot stays green - research/questions/0007-wet-paddies-that-never-drain-shitsuden.drawing.html: leaves green any plot of that row that tapers to a point
@@ -160,8 +161,8 @@ pub fn states(
     let mut out: Vec<State> = basins
         .iter()
         .map(|b| {
-            // each test asked only where it can decide: the point only of the low row, the seasonal draws only on a map that
-            // draws them (the audit, T16), each counted as asked
+            // each test asked only where it can decide: the point only of the low row, the seasonal draws only on a map that draws them;
+            // each draw is counted as asked, the point's test as the whole ring of every plot of the low row
             let mut draw = |what: &str, n: u32| {
                 *work += 1;
                 plot_draw(seed, tag, what, (b.row, b.col), n)
@@ -191,11 +192,10 @@ pub fn states(
         let mut rng = knob_rng(seed, &format!("{tag}:rest"));
         let want = REST_PLOTS.0 + rng.randbelow(REST_PLOTS.1 - REST_PLOTS.0 + 1);
         let mut chosen: Vec<usize> = Vec::new();
-        // a draw over the plots' own weights (each its row from the head, counted from one), so a plot lower down is likelier
-        // whatever its row holds; a refused pick (a shared bund, a plot drawn otherwise) tries again, a bounded number of times
-        // ...summed A ROW AT A TIME: every plot of a row weighs the same, the rows laid in order, so a pick finds its row by a
-        // binary search over the rows' running sums and its plot by division - the same plot the plots' own sums named, at a
-        // row's work, not a basin's (the work-budget audit, T16)
+        // A draw over the plots' own weights (each its row from the head, counted from one), so a plot lower down is likelier
+        // however many plots its row holds. A refused pick (a shared bund, a plot drawn otherwise) tries again, a bounded number of times.
+        // The weights are summed a row at a time: every plot of a row weighs the same and the rows are laid in order, so a pick finds its
+        // row by a binary search over the rows' running sums and its plot by division, at a row's work, not a basin's.
         let mut rows: Vec<(usize, u32, u32)> = Vec::new(); // (first plot, the row's weight a plot, the running sum after it)
         let mut sum = 0_u32;
         for &(start, end) in ends {
@@ -264,8 +264,8 @@ mod tests {
         assert!(low_wet && rested && flooded && gold && plain, "{maps:?}");
     }
 
-    // The fan's basins and their ends, read once a test: `ends_of` is pure, so the 30 calls of `states` below read the one value where
-    // each computed its own (feature 449 T167, FR-008's tenth of a second: the test took 100 ms).
+    // The fan's basins and their ends, read once a test and shared by its many calls of `states`: working the ends out for each call
+    // would make the test slow.
     fn drawn() -> (Vec<Basin>, Vec<(usize, usize)>) {
         let f = fan(26.0 * 43_560.0, 1.0, 90.0, (3200.0, 3200.0), 4);
         let b = basins(&f, 4, ROW_FT);
@@ -296,7 +296,7 @@ mod tests {
         assert_eq!(s, again, "positional");
     }
 
-    // Split from the test above (feature 449 T167): an unsettled field's resting plots, none two sharing a bund.
+    // An unsettled field's resting plots, no two of them sharing a bund.
     #[test]
     fn an_unsettled_field_rests_plots_apart() {
         let (b, ends) = drawn();

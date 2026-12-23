@@ -1,5 +1,5 @@
-// The transcripts are read once a report (462 T544): each main transcript in one pass, its enqueue rows with the rest, and a transcript
-// last written before the window's start (less the slack) not at all.
+// The transcripts are read once a report: each main transcript in one pass, its enqueue rows with the rest, and a transcript last
+// written before the window's start (less the slack) not at all.
 
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -67,7 +67,7 @@ fn each_transcript_is_read_once_and_an_old_one_not_at_all() {
     assert_eq!(n.get("s.jsonl"), Some(&1), "{n:?}");
     assert_eq!(n.get("agent-new.jsonl"), Some(&1), "{n:?}");
     assert_eq!(n.get("agent-old.jsonl"), None, "{n:?}");
-    // what the pass reads is what the two passes read
+    // the one pass reads the enqueue rows, the calls and the usage alike
     assert!(got.enqueued.contains_key("toolu_q"), "{:?}", got.enqueued);
     assert_eq!(got.commands["toolu_b"], "make quick");
     assert_eq!(

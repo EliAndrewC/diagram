@@ -1,4 +1,4 @@
-// Feature 451 T522: what a task's counts count, and a pool tree's line tied to its holder's run.
+// What a task's counts count, and a pool tree's line tied to its holder's run.
 
 use std::collections::HashMap;
 
@@ -36,7 +36,7 @@ fn every_compiler_invocation_is_a_compile_and_a_coverage_run_is_apart() {
         ("cover-run", ("03:00:00", "03:00:01")),
         ("format", ("03:00:00", "03:00:01")),
         ("slot-wait", ("03:00:00", "03:00:01")),
-        // 471 T10: a link heal is counted apart, never a compile
+        // a link heal is counted apart, never a compile
         ("link-heal", ("03:00:01", "03:00:04")),
     ];
     let rans: Vec<Ran> = lines
@@ -84,9 +84,9 @@ fn call(id: &str, by: &str, task: &str, make: &str, (t0, t1): (&str, &str)) -> [
     [line("PreToolUse", t0), line("PostToolUse", t1)]
 }
 
-// T417's case (2026-11-27): two builders of one session, each in a `make rust-test`; T2's build line from its pool tree, held for
-// T2, falls inside both runs. Before T522 it went to T1's run, started later, wherever T2's run did not hold it; now only to T2's,
-// and to no run where T2's does not hold it. A lint (no category) and a pre-warm (no run) are counted all the same.
+// Two builders of one session, each in a `make rust-test`; T2's build line from its pool tree, held for T2, falls inside both runs. It
+// goes only to T2's run, though T1's started later, and to no run where T2's does not hold it. A lint (no category) and a pre-warm (no
+// run) are counted all the same.
 #[test]
 fn a_pool_trees_line_ties_only_to_its_holders_run() {
     let stream: Vec<Event> = [
@@ -105,9 +105,9 @@ fn a_pool_trees_line_ties_only_to_its_holders_run() {
         held("build", ("03:01:10", "03:01:20")),
         held("lint", ("03:00:40", "03:00:50")),
         held("prewarm", ("02:59:00", "02:59:30")),
-        // the correctness tier's line is its runner's, no run's, and never loose (464 T04)
+        // the correctness tier's line is its runner's, no run's, and never loose
         phase("build", ("03:00:20", "03:00:30"), "check-tier", ""),
-        // a lane run's line, tagged before the tie, is the lane runner's, no run's, and never loose (461 T100)
+        // a lane run's line, tagged before the tie, is the lane runner's, no run's, and never loose
         {
             let mut p = held("build", ("03:00:40", "03:00:45"));
             p.insert("lane_run".into(), json!("lane-1 1"));
@@ -136,9 +136,9 @@ fn a_pool_trees_line_ties_only_to_its_holders_run() {
     assert_eq!(r.prewarm[0].key.1, "T2");
 }
 
-// 461 T219: a launcher's tool build under a holder's slot mark (a test that ran a tree's launcher) writes its `tool-build` line
-// marked `nested`. Inside its holder's `test` step it is booked compile and the step's tests only the rest, the two summing to
-// the step's span; tied to no run, it is not counted loose, the holder's own line (loose too) holding its seconds.
+// A launcher's tool build under a holder's slot mark (a test that ran a tree's launcher) writes its `tool-build` line marked `nested`.
+// Inside its holder's `test` step it is booked compile and the step's tests only the rest, the two summing to the step's span; tied to
+// no run, it is not counted loose, the holder's own line (loose too) holding its seconds.
 #[test]
 fn a_nested_tool_build_is_compile_inside_its_holders_step_and_never_loose() {
     let stream: Vec<Event> = call("t1", "b1", "T1", "rust-test", ("03:00:00", "03:02:00")).to_vec();
@@ -172,7 +172,7 @@ fn a_nested_tool_build_is_compile_inside_its_holders_step_and_never_loose() {
     assert!((r.loose.1 - 80.0).abs() < 1e-6, "{}", r.loose.1);
 }
 
-// 472 T35: every `slot-wait` line is in the footnote's total; one its run holds, and a scratch hold, are neither loose nor placed.
+// Every `slot-wait` line is in the footnote's total; one its run holds, and a scratch hold, are neither loose nor placed.
 #[test]
 fn a_slot_wait_tied_to_no_run_is_its_task_s() {
     let stream: Vec<Event> = call("t1", "b1", "T1", "rust-test", ("03:00:00", "03:02:00")).to_vec();
@@ -197,15 +197,15 @@ fn a_slot_wait_tied_to_no_run_is_its_task_s() {
     let r = runs(&stream, &aside, &[], &w).unwrap();
     let s = |hms: &str| ts(&at(hms)).unwrap();
     assert_eq!(r.waits.len(), 3);
-    // after the run: its task's, so neither loose nor lost (494 T89)
+    // after the run: its task's, so neither loose nor lost
     let placed: Vec<(f64, f64)> = r.placed.iter().map(|p| p.1).collect();
     assert_eq!(placed, [(s("03:05:00"), s("03:05:30"))]);
     assert_eq!((r.loose.0, r.loose_waits.len()), (0, 0));
 }
 
-// 494 T89: a check runs on past the call that asked it, so its slot wait spans two calls and the gap between them. Each call of the
-// check's own target holds its own seconds, another target's call none, and the gap is the tree's task's; a wait with no target named
-// is its task's whole, a wait of no task, or one ending before it starts, stays loose.
+// A check runs on past the call that asked it, so its slot wait spans two calls and the gap between them. Each call of the check's own
+// target holds its own seconds, another target's call none, and the gap is the tree's task's; a wait with no target named is its task's
+// whole, a wait of no task, or one ending before it starts, stays loose.
 #[test]
 fn a_slot_wait_across_calls_is_its_calls_and_its_task_s() {
     let stream: Vec<Event> = [
@@ -266,10 +266,9 @@ fn a_slot_wait_across_calls_is_its_calls_and_its_task_s() {
     assert!((secs - 90.0).abs() < 1e-6, "{secs}");
 }
 
-// 477 T297: a line weighs only the runs of its session near its own time. One session held 22,937 of a 72-hour read's 28,058 runs
-// (2026-12-09), and each of its 107,358 lines weighed every one: `make tier-counts SINCE=168h`'s tie took 509 s of its 692 s. Here
-// 100 runs of one session an hour apart, a build line in each: every line still tied to its own run, and one whose `t1` is before
-// its `t0` tied as before (the run whose span it meets), with at most a few runs weighed a line, not the 100.
+// A line weighs only the runs of its session near its own time, since one session can hold most of a long window's runs. Here 100 runs of
+// one session an hour apart, a build line in each: every line is tied to its own run, and one whose `t1` is before its `t0` to the run
+// whose span it meets, with at most a few runs weighed a line, not the 100.
 #[test]
 fn a_line_weighs_only_the_runs_near_it() {
     let when = |i: usize, ms: &str| format!("2026-12-{:02}T{:02}:{ms}Z", 1 + i / 24, i % 24);
@@ -294,7 +293,7 @@ fn a_line_weighs_only_the_runs_near_it() {
         )
     };
     let mut aside: Vec<Event> = (0..100).map(|i| build(i, ("00:10", "00:20"))).collect();
-    // t1 before t0: the run it meets holds it, as the one-by-one weighing read it
+    // t1 before t0: the run it meets holds it
     aside.push(build(50, ("00:30", "00:20")));
     let (none, no_stops) = (HashMap::new(), HashMap::new());
     let w = Window {

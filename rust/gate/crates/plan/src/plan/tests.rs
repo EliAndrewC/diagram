@@ -28,9 +28,8 @@ pub(super) fn within() -> Value {
     json!({"id": "P2", "summary": "a module", "class": "within", "why": "w"})
 }
 
-// The guard census of these tests: never the live one.
-// The census's guard log, once a process, in the test build (`beside_binary`): nothing set for the whole process is dropped to remove a
-// `TempDir` (feature 449 T101).
+// The guard census of these tests, never the live one: its guard log, once a process, in the test build (`beside_binary`), since a
+// process-wide directory is never dropped and so could not be a `TempDir`.
 pub(super) fn quiet_census() -> PathBuf {
     static DIR: OnceLock<PathBuf> = OnceLock::new();
     DIR.get_or_init(|| {
@@ -79,7 +78,7 @@ pub(super) fn git(root: &Path, args: &[&str]) -> String {
     let done = Command::new("git")
         .arg("-C")
         .arg(root)
-        // no automatic maintenance, which each commit otherwise starts as a process of its own (feature 449 T167)
+        // no automatic maintenance, which each commit otherwise starts as a process of its own
         .args([
             "-c",
             "user.name=t",
@@ -99,8 +98,7 @@ pub(super) fn repo() -> l7r_base::tempdir::TempDir {
     repo_at("builder")
 }
 
-// A repository whose clone record sets the review tier to `tier` (461 T173): `repo()` is the builder's, the process these tests
-// were written for.
+// A repository whose clone record sets the review tier to `tier`; `repo()` is the builder's.
 pub(super) fn repo_at(tier: &str) -> l7r_base::tempdir::TempDir {
     let root = scratch("plan-repo");
     git(&root, &["init", "-q", "-b", "main"]);
@@ -114,7 +112,8 @@ pub(super) fn run(root: &Path, words: &[&str]) -> crate::Reply {
     run_with(root, words, "")
 }
 
-// `run` with `DEFER_FORM_OK` set to `why` in the environment the command reads (no process variable is set: feature 451 T32).
+// `run` with `DEFER_FORM_OK` set to `why` in the environment the command reads; no process variable is set, since the tests share one
+// process.
 pub(super) fn run_deferred(root: &Path, words: &[&str], why: &str) -> crate::Reply {
     quiet_census();
     let owned: Vec<String> = words.iter().map(|s| (*s).to_owned()).collect();
@@ -302,7 +301,7 @@ fn the_decide_commands_and_the_guard_that_waits_for_them() {
         .unwrap()
         .contains("TASK=T05"));
     assert_eq!(run(&root, &["decide", "375", "T99"]).code, 2);
-    // the dispatch says which later edits void the verdict it asks for (feature 451 T308)
+    // the dispatch says which later edits void the verdict it asks for
     for said in [
         "decide: the verdict will stand for THIS text of the section.",
         "It is kept across whitespace, re-wrapping, case, punctuation and up to 3 words respelled, none holding a digit, and across a leftover unfilled `make task-add` stub removed;",
@@ -311,7 +310,7 @@ fn the_decide_commands_and_the_guard_that_waits_for_them() {
     ] {
         assert!(decided.stderr.contains(said), "{said}: {}", decided.stderr);
     }
-    // his words on the task's own line, in no request.md, refuse it before any dispatch (feature 451 T308)
+    // the GM's words on the task's own line, in no request.md, refuse it before any dispatch
     std::fs::write(
         dir.join("tasks.md"),
         "- [ ] T05 the bath (the GM, 2026-11-26: 'the bath should stand where the well is')\n- [ ] T06 the wells\n",
@@ -391,8 +390,8 @@ fn decide_refuses_on_the_lint_and_on_the_checklist_before_any_review() {
         .contains("(1) T05 has no `### T05 Approach` block"));
 }
 
-// Feature 451 T25: a section with findings of three kinds is refused once with all three, each with its plan.md line and its fix - one
-// run, where the lint stopped at its first finding and a section of four took four runs (2026-11-20).
+// A section with findings of three kinds is refused once with all three, each with its plan.md line and its fix, so that its builder mends
+// them in one round and not one a run.
 // Asserts PLAN_LINTED_BEFORE_REVIEW.all_at_once.
 #[test]
 fn decide_reports_every_finding_of_the_section_in_one_run() {
@@ -523,7 +522,7 @@ fn archive_and_accept_verbs() {
     );
     let said = run(&root, &["archive", "375"]).stdout;
     assert!(said.contains("1 task section(s) moved to 375-x/plan-done.md: T05"));
-    // ...and the ticked task itself, to tasks-done.md (feature 449 T142); a second run moves none
+    // ...and the ticked task itself, to tasks-done.md; a second run moves none
     assert!(said.contains("1 ticked task(s) moved to 375-x/tasks-done.md: T05"));
     assert!(run(&root, &["archive", "375"])
         .stdout
@@ -534,7 +533,7 @@ fn archive_and_accept_verbs() {
     std::fs::create_dir(dir.join("tasks-done.md")).unwrap();
     assert_eq!(run(&root, &["archive", "375"]).code, 1);
     std::fs::remove_dir(dir.join("tasks-done.md")).unwrap();
-    // 451 T537: a split feature's archive folded into its parts, and a fold that cannot write is the verb's failure
+    // a split feature's archive folded into its parts, and a fold that cannot write is the verb's failure
     std::fs::create_dir_all(dir.join("archive")).unwrap();
     std::fs::write(dir.join("archive/tasks-done"), "in the way").unwrap();
     let fold = run(&root, &["archive", "375"]);
@@ -639,8 +638,8 @@ fn bypass_records(root: &Path) -> Vec<Value> {
 // Asserts PLAN_REVIEWED_BEFORE_TICK.escape_when_held.
 #[test]
 fn an_escape_is_dropped_where_the_gate_owes_nothing_and_its_record_carries_what_was_held() {
-    // feature 451 T262: 155 of 160 escape records of 2026-11-25/26 named a cause the gate never had (a standing reason carried on
-    // pushes where it owed nothing in 7 of 12 replays), so a clean gate honors no escape and an honored one records what was held
+    // a standing reason is carried on where the gate owes nothing, and its record would then name a cause the gate never had: so a clean
+    // gate honors no escape, and an honored one records what was held
     let root = repo();
     std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     std::fs::write(root.join("README"), "x").unwrap();
@@ -710,7 +709,7 @@ fn an_escape_is_dropped_where_the_gate_owes_nothing_and_its_record_carries_what_
     for record in &records {
         assert_eq!(record["held"], held, "{record}");
     }
-    // 474 T12: the tick's record names the task asked for, so `make audit` can count its escapes by task; a push asks none
+    // the tick's record names the task asked for, so `make audit` can count its escapes by task; a push asks none
     for record in &records {
         let task = (record["target"] == "plan-gate tick 375-x").then(|| json!("T05"));
         assert_eq!(record.get("task"), task.as_ref(), "{record}");
@@ -724,9 +723,8 @@ fn an_escape_is_dropped_where_the_gate_owes_nothing_and_its_record_carries_what_
 
 #[test]
 fn the_door_keeps_only_the_push_s_bypass_record_and_the_tick_s_asks_are_public() {
-    // feature 449 T131: `plan_door.py` left with its last callers; `plan-gate.sh`'s bypass record and the review-round guard's active
-    // task are the door's two verbs, and what the
-    // tick asked through the door it asks in process
+    // the door's two verbs are `plan-gate.sh`'s bypass record and the review-round guard's active task; what the tick asks of the plan it
+    // asks in process
     let root = repo();
     let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
     let top = root.display().to_string();
@@ -892,11 +890,9 @@ fn what_the_other_tools_ask_of_the_plan_answers_nothing_on_an_empty_tree() {
     assert!(super::arbiter_accept_listed(&root, "t").blocks.is_empty());
 }
 
-// RED FIRST (feature 451 T84): A TICK ANSWERS FOR ITS OWN TASK, THE TASKS TICKED BEFORE IT AND THE BLOCKS OUTSIDE EVERY TASK'S SECTION -
-// never for an open task's section nobody's tick has reached. Measured 2026-11-21 (each of feature 451's 16 landings of 2026-11-20/21
-// replayed on its tick's tree, `plan owed` with and without the other tasks' blocks): 14 of 16 were refused on the whole feature, and 8
-// of those 14 on other open tasks' sections or a filled template's old heading alone, so each landing took `PLAN_REVIEW_OK`.
-// 477 T311 narrowed it again: a tick asks its own section and what it cites, and names the ticked sections and shared blocks unasked.
+// A TICK ASKS ITS OWN TASK'S SECTION AND WHAT IT CITES, and names the ticked tasks' sections and the blocks outside every task's section
+// unasked - never an open task's section, which its own tick asks. A tick that asked the whole feature would be refused on other tasks'
+// work.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn a_tick_answers_for_its_own_section_the_ticked_ones_and_the_shared_blocks() {
@@ -970,7 +966,7 @@ fn a_tick_answers_for_its_own_section_the_ticked_ones_and_the_shared_blocks() {
     // T06's own tick still owes its review
     let (ok, why) = ask("T06");
     assert!(!ok && why.contains("T06 the wells"), "{why}");
-    // T06 ticked: its section answers to the push, and a later tick that cites none of it names it unasked (477 T311)
+    // T06 ticked: its section answers to the push, and a later tick that cites none of it names it unasked
     std::fs::write(
         dir.join("tasks.md"),
         boxes.replace("- [ ] T06", "- [x] T06"),
@@ -980,7 +976,7 @@ fn a_tick_answers_for_its_own_section_the_ticked_ones_and_the_shared_blocks() {
     let named = said.contains("not asked of T05") && said.contains("T06 the wells");
     assert!(ok && named, "{said}");
     std::fs::write(dir.join("tasks.md"), boxes).unwrap();
-    // a block outside every task's section, changed: named to every tick, which none refuses on (477 T311)
+    // a block outside every task's section, changed: named to every tick, which none refuses on
     std::fs::write(
         dir.join("plan.md"),
         plan.replace(

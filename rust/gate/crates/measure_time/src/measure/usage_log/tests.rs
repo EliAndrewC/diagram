@@ -1,4 +1,4 @@
-// The usage log on fixture files: the hook's state, a login and transcripts (494 T86).
+// The usage log on fixture files: the hook's state, a login and transcripts.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -47,7 +47,7 @@ pub fn login(dir: &Path, access: &str, refresh: &str) {
     put(&dir.join(".claude/.credentials.json"), &text.to_string());
 }
 
-// Eli's reading: `percent` of the week that resets at `resets`.
+// A reading in the file of the account [`ELI`]: `percent` of the week that resets at `resets`.
 pub fn reading(dir: &Path, percent: u64, resets: u64) {
     let text = json!({"seven_day": percent, "seven_day_resets_at": resets, "at": 1_797_688_790.58, "account": {"uuid": ELI, "email": "eli.c@example.org"}});
     put(
@@ -56,7 +56,7 @@ pub fn reading(dir: &Path, percent: u64, resets: u64) {
     );
 }
 
-// The log's lines but the hours' (494 T84), which a sweep or a fill adds for the clock alone.
+// The log's lines but the hours', which a sweep or a fill adds for the clock alone.
 pub fn logged(common: &Path) -> Vec<Value> {
     let mut rows = every(common);
     rows.retain(|r| r.get("hour").is_none());
@@ -214,7 +214,7 @@ fn a_reading_missing_or_of_another_week_is_unknown_and_the_line_is_written_all_t
     for key in ["percent", "resets", "read"] {
         assert_eq!(old[key], "unknown", "{key}");
     }
-    // the other account logged in, with no reading of its own: Eli's is not taken for it
+    // the other account logged in, with no reading of its own: the first account's is not taken for it
     reading(&dir, 58, RESETS);
     login(&dir, "julie-access", "y");
     let other = line(&homes);
@@ -295,11 +295,11 @@ fn a_line_without_a_task_is_written_when_the_percentage_or_the_account_moves() {
 
 #[test]
 fn a_reading_of_another_account_s_week_is_logged_as_that_account_s() {
-    // 2026-12-20T01:28Z: a session still on Julie's token filed her 88% under Eli's login, turn about with his own 77%
+    // a session still on the other account's token files that account's 88% under this login, turn about with the login's own 77%
     let dir = TempDir::new("usage-log-owner");
     let (homes, common) = (homes(&dir), dir.join("git"));
     let hers = RESETS - 3 * 86_400;
-    // the log before: her week logged as hers, the seed of the weeks
+    // the log before: the other account's week logged as its own, the seed of the weeks
     let before = json!({"utc": "x", "percent": 80, "resets": iso::utc(hers), "account": {"name": "Julie B", "id": "aa8548da"}});
     super::append(&common.join(FILE), before.as_object().unwrap().clone());
     let line = |i: usize| logged(&common)[i].clone();
@@ -313,7 +313,7 @@ fn a_reading_of_another_account_s_week_is_logged_as_that_account_s() {
         reading(&dir, percent, resets);
         moved(&common, &homes, NOW + t);
     }
-    // one line each, the 88 Julie's: the turn about moves neither account's figure
+    // one line each, the 88 the other account's: the turn about moves neither account's figure
     assert_eq!(logged(&common).len(), 3);
     assert_eq!(
         line(1)["account"],
@@ -325,14 +325,14 @@ fn a_reading_of_another_account_s_week_is_logged_as_that_account_s() {
     );
     let theirs = (line(2)["percent"].clone(), line(2)["resets"].clone());
     assert_eq!(theirs, (json!(88), json!(iso::utc(hers))));
-    // a task's line while the file holds her week: Eli's, with the 77% he last logged
+    // a task's line while the file holds the other account's week: the login's, with the 77% it last logged
     finished(&common, ("497", &tasks(&["T47"])), &homes, NOW + 40);
     let task = line(3);
     assert_eq!(task["account"]["name"], "Eli C");
     let said = (task["percent"].clone(), task["read"].clone());
     assert_eq!(said, (json!(77), line(1)["read"].clone()));
     assert_eq!(task["utc"], iso::utc(NOW + 40));
-    // his own week since reset: unknown; a log of no weeks gives a week to the login's account
+    // the login's own week since reset: unknown; a log of no weeks gives a week to the login's account
     assert_eq!(
         super::own(&common, &homes, RESETS + 1)["percent"],
         "unknown"

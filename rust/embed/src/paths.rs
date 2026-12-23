@@ -1,16 +1,15 @@
-// Where the model and the runtime are, and how many threads (feature 449 T138).
+// Where the model and the runtime are, and how many threads.
 //
-// THE MODEL is the one `fastembed` downloaded for `semantic_index.py` (`Xenova/bge-m3`'s 8-bit build) into the mirror's
-// `.tooling/model-cache/`, in Hugging Face's cache layout: `models--Xenova--bge-m3/refs/main` names the snapshot, its directory holds
-// the files. This crate never downloads one (the brief and Q11: the same weights); a cache without it is refused with the fix.
+// THE MODEL is the 8-bit build of `Xenova/bge-m3` that made the stored index, in the mirror's `.tooling/model-cache/`, laid out as Hugging
+// Face's cache: `models--Xenova--bge-m3/refs/main` names the snapshot, and its directory holds the files. This crate never downloads one,
+// since other weights would give vectors the index cannot be compared with; a cache without it is refused with the fix.
 //
-// THE RUNTIME is the ONNX Runtime `scripts/container/onnxruntime.pin` pins and `install-onnxruntime.sh` installs; `L7R_ONNXRUNTIME`
-// names another library, `L7R_ONNXRUNTIME_HOME` moves the install, as it moves the script's.
+// THE RUNTIME is the ONNX Runtime `scripts/container/onnxruntime.pin` pins and `install-onnxruntime.sh` installs; `L7R_ONNXRUNTIME` names
+// another library, `L7R_ONNXRUNTIME_HOME` moves the install, as it moves the script's.
 
 use std::path::{Path, PathBuf};
 
-// The model's repository and its file, as `semantic_index.py` registered them with `fastembed` (`sources=ModelSource(hf="Xenova/bge-m3")`,
-// `model_file="onnx/model_int8.onnx"`).
+// The model's repository on Hugging Face, and its file there.
 pub const REPO: &str = "Xenova/bge-m3";
 pub const MODEL_FILE: &str = "onnx/model_int8.onnx";
 
@@ -70,9 +69,9 @@ pub fn online_cpus() -> String {
     std::fs::read_to_string("/sys/devices/system/cpu/online").unwrap_or_default()
 }
 
-// Half the cores (`max(1, os.cpu_count() // 2)`, `semantic_index.py`'s `threads=`): the containers share the machine and a 10 GB memory
-// cap, and a run of the full model at every core was killed (2026-10-29). `os.cpu_count()` is the CPUs online, which `online` lists
-// as ranges (`0-21`, `0,2-3`); not the affinity mask or the cgroup quota Rust's `available_parallelism` reads.
+// Half the cores, at least one: the containers share the machine and a 10 GB memory cap, and a run of the full model on every core was
+// killed. The cores are the CPUs online, which `online` lists as ranges (`0-21`, `0,2-3`), as the stored index's builder counted them;
+// Rust's `available_parallelism`, which reads the affinity mask and the cgroup quota, is asked only where that list is unread.
 #[must_use]
 pub fn threads(online: &str) -> usize {
     let count: usize = online

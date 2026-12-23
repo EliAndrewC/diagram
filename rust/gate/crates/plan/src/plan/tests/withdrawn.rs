@@ -1,17 +1,16 @@
-// 451 T359: a task closed by `make task-withdraw` owes no plan review. Its box is ticked `Withdrawn YYYY-MM-DD: <why>` and its
-// unfilled stub removed from plan.md; a stub a whole-plan or a delta review had recorded is then a `(removed)` block of a ticked
-// task with no CLEAR verdict, which every later tick and the push answered for (`status::in_scope`) though nobody decided anything
-// in it. So a withdrawn task's removed block that was a block of its unfilled stub owes nothing ([`l7r_records::features::withdrawn_box`],
-// the one rule of the form; `template::stub_block`, the one stub test, which `make task-withdraw` removes a section by), while a
-// live block that names it and has no other owner is still answered for - and so is a removed block that was filled in (D15b).
-// Since 477 T311 a later tick asks none of these, as it cites none: the blocks the push answers for are named to it, unasked.
+// A task closed by `make task-withdraw` owes no plan review. Its box is ticked `Withdrawn YYYY-MM-DD: <why>` and its unfilled stub removed
+// from plan.md; a stub a review had recorded is then a `(removed)` block of a ticked task with no CLEAR verdict, though nobody decided
+// anything in it. So a withdrawn task's removed block that was a block of its unfilled stub owes nothing
+// ([`l7r_records::features::withdrawn_box`], the one rule of the form; `template::stub_block`, the one stub test), while a live block that
+// names it and has no other owner is still answered for - and so is a removed block that was filled in. A later tick, which cites none of
+// these, names the ones still owed, unasked; the push answers for them.
 
 use super::super::template::stubs;
 use super::super::tick_gate;
 use super::{current, feature_at, git, repo, run, write_json, PLAN_TASKS};
 
-// RED FIRST: the recorded stub of a withdrawn task, removed, holds no later tick - in tasks.md or archived in tasks-done.md - while a
-// task ticked any other way, the words `Withdrawn: <why>` with no date among them, still answers for its removed block.
+// The recorded stub of a withdrawn task, removed, is owed by no later tick - in tasks.md or archived in tasks-done.md - while a task ticked
+// any other way, the words `Withdrawn: <why>` with no date among them, still answers for its removed block.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn a_withdrawn_task_s_removed_stub_holds_no_later_tick() {
@@ -56,14 +55,14 @@ fn a_withdrawn_task_s_removed_stub_holds_no_later_tick() {
     let (ok, why) = ask("T05");
     assert!(ok && why.contains("## Notes (T06)"), "{why}");
     std::fs::write(dir.join("plan.md"), &template[..at]).unwrap();
-    // ...and a box closed BUILT INSIDE another task's section (451 T307 part 2, `inside::built_inside_box`): the same exemption
+    // ...and a box closed BUILT INSIDE another task's section (`inside::built_inside_box`): the same exemption
     std::fs::write(
         dir.join("tasks.md"),
         ticked("- [x] T06 the wells built inside T05"),
     )
     .unwrap();
     assert_eq!(ask("T05"), (true, String::new()));
-    // ticked by a landing, or with the word and no date (T359's own line quotes that form): its removed block is answered for
+    // ticked by a landing, or with the word and no date (a title may quote that form): its removed block is answered for
     for other in [
         "- [x] T06 the wells",
         "- [x] T06 the wells, ticked with 'Withdrawn: <why>'",
@@ -75,8 +74,8 @@ fn a_withdrawn_task_s_removed_stub_holds_no_later_tick() {
     }
 }
 
-// RED FIRST (T359-D15b): the form of the box alone exempts nothing. A box ticked by hand in the Withdrawn form whose FILLED block
-// was removed is still answered for - only a removed block whose earlier text is the unfilled template's is nobody's decision.
+// The form of the box alone exempts nothing. A box ticked by hand in the Withdrawn form whose FILLED block was removed is still answered
+// for - only a removed block whose earlier text is the unfilled template's is nobody's decision.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn a_withdrawn_form_box_whose_filled_block_was_removed_is_still_answered_for() {

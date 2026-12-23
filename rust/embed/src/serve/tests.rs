@@ -1,4 +1,4 @@
-// The serve loop (feature 449 T138).
+// The serve loop.
 
 use l7r_base::tempdir::TempDir;
 

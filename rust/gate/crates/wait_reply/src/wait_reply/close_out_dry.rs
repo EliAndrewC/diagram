@@ -1,7 +1,8 @@
-// 485 T145: the saved close-out workflow on a dry run - node runs `.claude/workflows/close-out.js` against a stubbed `agent()` -
-// in a session started before its agent types existed. With `fallback: true`, or once a typed call is refused as not found,
-// each stage of a type the session lacks runs as `general-purpose`, its prompt opening `Read .claude/agents/<type>.md and act as
-// that agent.`; the run's line names the fallback.
+// The saved close-out workflow, `.claude/workflows/close-out.js`, on a dry run: node runs it against a stubbed `agent()`.
+//
+// The first test is of its fallback. A session started before some of the workflow's agent types existed does not have them. So the types
+// `fallback` names (`true`: the script's `NEW_TYPES`), and any type whose call is refused as not found, run as `general-purpose`, the prompt
+// opening `Read .claude/agents/<type>.md and act as that agent.`, and the run's line names them.
 
 use std::io::{BufRead as _, BufReader, Write as _};
 use std::path::PathBuf;
@@ -10,20 +11,24 @@ use std::sync::{LazyLock, Mutex, PoisonError};
 
 use serde_json::{json, Value};
 
-// The stub: each call recorded (its type, model, label, prompt's first two lines and whole); a runner step returns a clean `NONE`,
-// the first process-format run one finding and the next none, so the apply step runs; a call of type `failType` throws as the
-// Agent tool does for a type the session lacks. `scene` (485 T156) scripts the rest, each list's replies taken in turn: `apply`
-// verdict-apply's counts, `format` process-format's (485 T163), `arbiter` the round arbiter's replies, `builder` and `review`
-// the builder's and the plan review's replies (else `handed in` and `CLEAR`), `runner` a step's replies by its step name, each
-// over the clean one; `formatted`, `triage` and `drift` (490 T65) process-format's, the triage's and process-drift's replies, each
-// over a judged one, and `applied` verdict-apply's reply lines, `facts` the fix-reader's
-// replies (490 T68; else one that accounts for nothing). `task_add`'s `tests/close_out_filings.rs` runs it too (500 T42).
+// The stub. It records each call: its type, model and label, its prompt's first two lines and the whole. With no `scene`, a runner step
+// returns a clean `NONE`, the first process-format run one finding and the next none, so that the apply step runs. A call of type
+// `failType` throws, as the Agent tool does for a type the session lacks.
+//
+// `scene` scripts the rest, each of its lists taken a reply at a time:
+//   - `format`, `apply`: process-format's and verdict-apply's counts; `applied`: verdict-apply's text
+//   - `formatted`, `triage`, `drift`: fields laid over process-format's, the triage's and process-drift's clean replies
+//   - `facts`: fields laid over the fix-reader's, which by itself accounts for no finding, so that all of them go to a builder
+//   - `arbiter`: the round arbiter's whole replies
+//   - `builder`, `review`: the builder's and the plan review's, else `handed in` and `CLEAR`
+//   - `runner`: fields laid over a step's clean replies, by the step's name
+//
+// `task_add`'s `tests/close_out_filings.rs` runs the same stub.
 const HARNESS: &str = include_str!("close_out_dry/harness.js");
 
-// THE ONE NODE (491 T44): every dry run of this test process is asked of one `node`, a line of JSON in and a line out, one at a time.
-// WHY: each of the module's runs started its own, and node's start, not the script, was nearly all of the 42 s its tests took one at a
-// time (491 T24's census). A run shares nothing with the next: the script's body is a function called afresh, its `args`, stub and
-// scene made for that call. It ends with the test process, whose end closes its stdin.
+// Every dry run of this test process is asked of one `node`, a line of JSON in and a line out, one at a time: starting node, not running
+// the script, takes nearly all of a run's time. A run shares nothing with the next: the script's body is a function called afresh, its
+// `args`, stub and scene made for that call. Node ends with the test process, whose end closes its stdin.
 static NODE: LazyLock<Mutex<(ChildStdin, BufReader<ChildStdout>)>> = LazyLock::new(|| {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     let mut child = Command::new("node")
@@ -50,7 +55,8 @@ fn scene_run(extra: &Value, fail: &str, scene: &Value) -> (String, Vec<Value>) {
     let asked = json!({"args": args, "failType": fail, "scene": scene});
     let mut line = String::new();
     {
-        // a test that failed holding it left no reply half read: the reply is parsed after it is let go
+        // the lock is taken even from a test that failed holding it: a reply is parsed after the lock is let go, so such a test left
+        // none half read
         let mut node = NODE.lock().unwrap_or_else(PoisonError::into_inner);
         writeln!(node.0, "{asked}").unwrap();
         node.1.read_line(&mut line).unwrap();
@@ -60,7 +66,7 @@ fn scene_run(extra: &Value, fail: &str, scene: &Value) -> (String, Vec<Value>) {
     (result, said["calls"].as_array().unwrap().clone())
 }
 
-// Each stage's dispatched type, by the type it stands for: (`general-purpose`, the type read) or (the type, "").
+// Each stage's dispatched type and the agent file it was told to read: (`general-purpose`, that type), or (the type, "").
 fn stages(calls: &[Value]) -> Vec<(String, String)> {
     calls
         .iter()
@@ -83,7 +89,7 @@ fn ends(result: &str, tail: &str) {
 }
 
 fn stood_in(c: &Value) {
-    // the close-out's own first line follows, so the ledger and the figures still find the pass
+    // the close-out's own opening line comes second, where the ledger and the figures look for the pass
     let second = c["second"].as_str().unwrap_or_default();
     let ok = second.starts_with("CLOSE-OUT 485 T136 X ");
     assert!(ok, "{c}");
@@ -96,14 +102,14 @@ fn stood_in(c: &Value) {
 
 #[test]
 fn a_close_out_in_a_session_lacking_its_types_runs_them_as_general_purpose() {
-    // with no fallback the types are dispatched by name, as before
+    // with no fallback the types are dispatched by name
     let (result, calls) = dry_run(&json!({}), "");
     ends(&result, "; fallback none");
     let types = stages(&calls);
     assert!(types.contains(&("verdict-apply".to_owned(), String::new())));
     assert!(!types.iter().any(|(t, _)| t == "general-purpose"));
 
-    // fallback: true - the runner and the apply step, the types 485 T132/T133 added, run as general-purpose reading their files
+    // fallback: true - the runner and the apply step run as general-purpose, each reading its agent file
     let (result, calls) = dry_run(&json!({"fallback": true}), "");
     ends(
         &result,
@@ -146,7 +152,7 @@ fn gp_of(types: &[(String, String)], of: &str) -> bool {
     types.contains(&("general-purpose".to_owned(), of.to_owned()))
 }
 
-// 485 T156: a fix round's builder (a set-aside format finding, verdict-apply's count 1) inside the workflow, which has no Agent tool
+// A fix round's builder, owed for a format finding that verdict-apply set aside (a count of 1). Inside the workflow it has no Agent tool.
 const BRIEF: &str = "BUILDER-BRIEF 485 T999 KIND=fix JOBS=1 TREE=/b9\nTHE TASK: 485 T999";
 const OWED: &str = "PLAN REVIEW OWED\nMSG: 485 T999: the set-aside findings fixed\nDISPATCH:\nspec-fidelity MODE 4: review the plan at /b9";
 const FILE: &str = "process-format fix round 1 file";
@@ -207,7 +213,7 @@ fn a_fix_round_s_plan_review_is_the_workflow_s_own_stage_before_its_hand_in() {
             < at("runner process-format fix round 1 hand-in")
     );
 
-    // a builder that handed itself in (no review owed) owes no stage; a BLOCKED review, or a reply in neither form, stops
+    // a builder that handed itself in, no review owed, gets no review stage; a BLOCKED review, or a builder's reply in neither form, stops
     let (result, calls) = round("STATE: handed in to the lane", "", &filed);
     ends(&result, "; fallback none");
     assert!(!calls.iter().any(|c| c["type"] == "spec-fidelity"));
@@ -237,7 +243,7 @@ fn a_fix_round_s_brief_refused_for_a_tree_waits_and_asks_again() {
         && cmd.contains("tail --pid=");
     assert!(ok, "{cmd}");
 
-    // any other refusal stops as before, and the waits are bounded
+    // any other refusal stops at once, and the waits are bounded
     let other = json!([{"ok": false, "line": "builder-brief: refused - JOBS", "text": "T999"}]);
     let (result, _) = round("", "", &other);
     stopped_on(&result, "JOBS");
@@ -250,10 +256,9 @@ fn a_fix_round_s_brief_refused_for_a_tree_waits_and_asks_again() {
     assert!(asked > 1 && asked < 40, "{asked}");
 }
 
-// 485 T166: every defined type the script names is one the Workflow guard lets the saved close-out dispatch (`CLOSE_OUT_TYPES` in
-// rust/guard/session/src/guards/workflow_hooks.rs) - T156 added the plan review's spec-fidelity to both in one commit, and the session's
-// develop guard, a promotion behind, refused every close-out. A script change naming a type the guard does not admit fails here,
-// in its builder's checks; the guard's whole verdict over this file is its own test,
+// Every defined type the script names must be one the Workflow guard lets the saved close-out dispatch (`CLOSE_OUT_TYPES` in
+// `rust/guard/session/src/guards/workflow_hooks.rs`), or the guard refuses the whole close-out. A script change naming a type the guard
+// does not admit fails here, in its builder's checks; the guard's whole verdict over this file is its own test,
 // `workflow_hooks::tests::the_repositorys_close_out_passes_the_guard`.
 #[test]
 fn every_type_the_close_out_names_is_one_the_workflow_guard_admits_there() {
@@ -289,9 +294,10 @@ fn every_type_the_close_out_names_is_one_the_workflow_guard_admits_there() {
     assert!(refused.is_empty(), "{refused:?} not in CLOSE_OUT_TYPES");
 }
 
-// RED FIRST (485 T163): run 3's findings old ground, the round arbiter's accept - make procedure-close is given run 3's verdict
-// with RULED= the accept's trigger (485 T137 was refused `does not pass` on the ruling file and closed by hand so), told to fall
-// back to the ruling where it holds a finding old; the ruling file holds the reply's JSON object alone, its `Recorded:` line cut.
+// Where run 3's findings stand on text an earlier run saw and the round arbiter accepts them, make procedure-close is given run 3's
+// verdict with RULED= the accept's trigger. Where it refuses that verdict for a finding on old text, the runner is told to run it again
+// with the ruling file as FORMAT=. That file holds the reply's JSON object alone, its `Recorded:` line cut, since procedure-close reads a
+// ruling only from a file that is JSON whole.
 #[test]
 fn an_accept_at_run_3_closes_on_run_3_s_verdict_with_the_trigger_ruled() {
     let ruling = "{\"ruling\": \"accept\", \"why\": \"w\"}";
@@ -319,7 +325,7 @@ fn an_accept_at_run_3_closes_on_run_3_s_verdict_with_the_trigger_ruled() {
     let ok = written.contains(&format!("<<<TEXT\n{ruling}\nTEXT>>>"));
     assert!(ok, "{written}");
 
-    // a reply that is no JSON is written whole, as before
+    // a reply that is no JSON is written whole
     let mut prose = scene.clone();
     prose["arbiter"] = json!([{"verdict": "accept", "count": 1, "text": "accept, see above"}]);
     let (_, calls) = scene_run(&json!({}), "", &prose);
@@ -336,9 +342,8 @@ fn prompt_of(calls: &[Value], label: &str) -> String {
     c.map_or(String::new(), |c| c["prompt"].as_str().unwrap().to_owned())
 }
 
-// RED FIRST (485 T157): a triage owed nothing hands make procedure-close the NONE reply it recorded, read from the line
-// make claims-triage printed - T136's runner returned `NONE` for its path and the record ran with TRIAGE=NONE; a NONE naming
-// no file stops before the record
+// A triage owed nothing still hands make procedure-close the path of the NONE reply it recorded, read from the line make claims-triage
+// printed, since the runner may return `NONE` for the path itself; a NONE naming no file stops before the record.
 #[test]
 fn a_triage_owed_nothing_is_recorded_by_the_reply_s_path() {
     let reply = "/tmp/l7r-check/process-triage/reply.md";
@@ -355,8 +360,8 @@ fn a_triage_owed_nothing_is_recorded_by_the_reply_s_path() {
     assert!(prompt_of(&calls, "runner record").is_empty());
 }
 
-// RED FIRST (490 T54): the runner may return a command's whole none-owed line in `line`, not the word `NONE` - 490 T01's did at
-// the triage, and claims-triage was dispatched with no bundle; the drift step's none line (claims-bundle's) is read the same
+// The runner may return a command's whole none-owed line in `line`, not the word `NONE`. Read as a bundle, it would send claims-triage or
+// process-drift out with nothing to judge.
 #[test]
 fn a_none_owed_is_read_from_the_command_s_whole_line() {
     let reply = "/tmp/l7r-check/process-triage/reply.md";
@@ -385,9 +390,8 @@ fn a_none_owed_is_read_from_the_command_s_whole_line() {
     assert!(judged("claims-triage") && judged("process-drift"));
 }
 
-// RED FIRST (490 T62): a fix round's task is filed held from the run list (`CLOSE_OUT=`), so the lane's runner never briefs it
-// before the close-out does - 490 T02's round was refused `being briefed by the lane's runner` and the close-out stopped; a brief
-// refused all the same names the command that takes the held task
+// A fix round's task is filed held from the run list (`CLOSE_OUT=`): on the list, the lane's runner could brief it before the close-out
+// does, and the close-out's own brief would be refused. A brief refused all the same names the command that takes the held task.
 #[test]
 fn a_fix_round_is_filed_held_from_the_run_list_for_its_own_brief() {
     let filed = json!([{"line": "T999", "prompt": BRIEF}]);
@@ -407,9 +411,9 @@ fn a_fix_round_is_filed_held_from_the_run_list_for_its_own_brief() {
     assert!(!result.contains("is held from the run list"), "{result}");
 }
 
-// RED FIRST (485 T157): a step that fails returns ok:false, which the Workflow tool keeps as the call's result, so a resume
-// replayed T136's stop from its cache; the stop names the step to rerun, and a resume given it as `rerun` changes that step's
-// prompt alone, so it and everything after run live
+// A step that fails returns ok:false, which the Workflow tool keeps as the call's result, so a plain resume would replay the stop from its
+// cache. The stop names the step to rerun, and a resume given it as `rerun` changes that step's prompt alone, so it and everything after
+// it run live.
 #[test]
 fn a_resume_reruns_the_step_that_stopped() {
     let refused = json!([{"ok": false, "line": "procedure-close: refused - x"}]);
@@ -433,9 +437,9 @@ fn a_resume_reruns_the_step_that_stopped() {
     assert!(result.contains("rerun: 'record #3'"), "{result}");
 }
 
-// RED FIRST (490 T77): a resume past two stops names both steps - `rerun` held one, so 490 T03's second resume (2026-12-18) would have
-// replayed the first stop's cached refusal. Each step's prompt carries its own entry alone, the one its earlier resume sent, so
-// that step's good reply is still taken from the cache; the stop prints the whole list to pass
+// A resume past two stops names both steps: naming the second alone would replay the first stop's cached refusal. Each step's prompt
+// carries only its own entry, the one its earlier resume sent, so that step's good reply is still taken from the cache. The stop prints
+// the whole list to pass.
 #[test]
 fn a_resume_past_two_stops_reruns_both_steps() {
     let refused = json!([{"ok": false, "line": "refused - x"}]);
@@ -457,8 +461,7 @@ fn a_resume_past_two_stops_reruns_both_steps() {
     assert!(result.contains(next), "{result}");
 }
 
-// RED FIRST (495 T20): one step given twice is rerun at its highest number - given ['drift1 naming', 'drift1 naming #2'], the first was
-// read, the saved failure replayed, and the stop named 'drift1 naming #2' twice (490 T92, 2026-12-19)
+// One step given twice is rerun at its highest number: read at the first, the saved failure would be replayed.
 #[test]
 fn a_step_listed_twice_reruns_at_its_highest_number() {
     let refused = json!([{"ok": false, "line": "refused - x"}]);
@@ -475,8 +478,8 @@ fn a_step_listed_twice_reruns_at_its_highest_number() {
     }
 }
 
-// RED FIRST (495 T20): the stop carries the refusal's reasons, not its first line alone - 490 T92's record step stopped on a line
-// ending in a colon, its two reasons in the reply's `text` (2026-12-19 09:14Z)
+// The stop carries the refusal's reasons, not its first line alone: a refusal often ends that line in a colon, its reasons in the
+// reply's `text`.
 #[test]
 fn a_stop_carries_the_failed_reply_s_text() {
     let line = "procedure-close: refused - T92 closes out with evidence missing:";
@@ -499,8 +502,7 @@ fn a_stop_carries_the_failed_reply_s_text() {
     assert!(short, "{result}");
 }
 
-// RED FIRST (490 T77): a fix round filed whose brief is refused is resumed at its brief - the stop named the filing step, whose
-// rerun filed 490 T03's round a second time (T71, then T73)
+// A fix round filed whose brief is refused is resumed at its brief: a rerun of the filing step would file the round a second time.
 #[test]
 fn a_resume_past_a_refused_brief_briefs_the_task_already_filed() {
     const BRIEF_STEP: &str = "process-format fix round 1 brief";
@@ -532,8 +534,8 @@ fn a_resume_past_a_refused_brief_briefs_the_task_already_filed() {
     stopped_on(&result, &format!("rerun: '{FILE}'"));
 }
 
-// RED FIRST (490 T77): a fix that changes a guard file is handed in with the builder's reason - 490 T73's was refused for want of
-// GUARD=, its reason in its report alone; neither line may close the command's quotes or run a command of its own
+// A fix that changes a guard file is handed in with the builder's reason, since the hand-in is refused without GUARD=. Neither the reason
+// nor the message may close the command's quotes or run a command of its own.
 #[test]
 fn a_fix_round_s_hand_in_passes_the_builder_s_guard_reason() {
     let filed = json!([{"line": "T999", "prompt": BRIEF}]);
@@ -563,7 +565,8 @@ fn a_fix_round_s_hand_in_passes_the_builder_s_guard_reason() {
     }
 }
 
-// 490 T65: what trial 2's close-out (490 T02, 2026-12-18) and trial 1's (T01) were given and said, as their runs' journals hold it
+// Replies taken from real close-outs: a command's line as the runner copied it, its `BUNDLE=<dir>` a placeholder, and a verdict-apply
+// reply whose one finding left is that a card is still too long.
 const COPIED: &str = "claims-bundle KIND=process: 33 claim(s); dispatch the `process-drift` agent on the MANIFEST, save its reply, then `make claims-checked KIND=process BUNDLE=<dir> REPLY=<file>`";
 const CLAIMS: &str = "/tmp/l7r-check/process-claims";
 const SIZE_ALONE: &str = "verdict-apply: BUILDER_SCHEDULING_POLICY - 1 applied, 1 set aside; committed 49fb70dc62; set aside: terse_card at docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md (every cut its FIX names is made, but the card is 1741 bytes from 1789, not the about 250 fewer asked, since the longer rank_order wording took most of it back; a further cut needs a passage the FIX does not name)";
@@ -576,8 +579,8 @@ fn of_type(calls: &[Value], t: &str) -> usize {
     calls.iter().filter(|c| c["type"] == t).count()
 }
 
-// RED FIRST (490 T65, item 2): each judge of a bundle is sent the path the runner returned, never the command's copied line, whose
-// `BUNDLE=<dir>` is a placeholder; a step with no path stops before its judge
+// Each judge of a bundle is sent the path the runner returned, never the command's copied line, whose `BUNDLE=<dir>` is a placeholder; a
+// step with no path stops before its judge.
 #[test]
 fn a_judge_is_sent_its_bundle_by_the_path_the_step_holds() {
     let scene = json!({"format": [0], "runner": {
@@ -610,7 +613,7 @@ fn a_judge_is_sent_its_bundle_by_the_path_the_step_holds() {
     assert_eq!(of_type(&calls, "process-drift"), 0);
 }
 
-// RED FIRST (490 T65, item 2): the round arbiter's dispatch names the MANIFEST `make arbiter-ask` wrote, and one with no path stops
+// The round arbiter's dispatch names the MANIFEST `make arbiter-ask` wrote, and one with no path stops.
 #[test]
 fn the_arbiter_is_sent_its_manifest_by_path() {
     let asked = |path: &str| {
@@ -634,9 +637,8 @@ fn the_arbiter_is_sent_its_manifest_by_path() {
     assert_eq!(of_type(&calls, "round-arbiter"), 0);
 }
 
-// RED FIRST (490 T65, item 3): a judge that says it was given no bundle judged nothing - trial 2's count was -1 and went to a fix
-// round, trial 1's was 0 and passed as clean - so it is asked once more with the path, then the close-out stops, nothing recorded or
-// filed
+// A judge that says it was given no bundle judged nothing, whatever count it gives: a count of -1 would go to a fix round, and one of 0
+// would pass as clean. So it is asked once more with the path, then the close-out stops, nothing recorded or filed.
 #[test]
 fn a_judge_that_judged_nothing_is_asked_once_more_then_the_close_out_stops() {
     let bundle = json!([{"line": "BUNDLE", "prompt": COPIED, "path": CLAIMS}]);
@@ -671,8 +673,9 @@ fn a_judge_that_judged_nothing_is_asked_once_more_then_the_close_out_stops() {
     assert!(prompt_of(&calls, "runner format1 verdict").is_empty());
 }
 
-// RED FIRST (490 T65, item 4): trial 2's one set-aside finding was a card's size alone, every cut its FIX names made - no builder is
-// owed; a finding beside it is, and its builder is sent that one alone; a list the count does not match is sent whole
+// Where verdict-apply made every cut a FIX names and the card is still too long, the finding it sets aside owes no builder: the verdict
+// names nothing more to do. Any other finding set aside does, and its builder is sent that one alone; where the count and the list do not
+// match, the list is sent whole.
 #[test]
 fn a_leftover_that_is_a_size_alone_owes_no_builder() {
     let run = |count: i64, text: &str| {
@@ -698,8 +701,8 @@ fn a_leftover_that_is_a_size_alone_owes_no_builder() {
     assert_eq!(of_type(&run(2, SIZE_ALONE).1, "builder"), 1);
 }
 
-// RED FIRST (490 T65): what the drift step owes a fix round is read from the reply's VERDICT lines - a MISLABELED claim (trial 2 had
-// one) was in no count the judge was asked for, so a reply whose one finding it was passed as clean
+// What the drift step owes a fix round is read from the reply's VERDICT lines, not from the count the judge gives: a count that left out
+// the reply's one MISLABELED claim would pass it as clean.
 #[test]
 fn a_mislabeled_claim_alone_owes_the_drift_fix_round() {
     let bundle = json!([{"line": "BUNDLE", "path": CLAIMS}]);
@@ -714,9 +717,8 @@ fn a_mislabeled_claim_alone_owes_the_drift_fix_round() {
     assert!(sent.contains("MISLABELED"), "{sent}");
 }
 
-// RED FIRST (490 T68): a finding verdict-apply sets aside because its fact stands in the code goes to the fix-reader, which completes
-// its FIX from the code, and to verdict-apply again on the completed verdict - trial 3's six settled so in 62 s, where trial 2's
-// went to a whole builder (2.2M tokens); a builder is sent only what the reader leaves
+// The findings verdict-apply sets aside go to the fix-reader, which completes the FIX of each whose fact stands in the code, and those go
+// to verdict-apply again on the completed verdict. That costs far less than a builder, who is sent only what is left.
 const FACT: &str = "reasons_sourced at docs/process/X/why.md (the reason is in the guard's code, not in the verdict)";
 const CODE: &str =
     "rules_testable at docs/process/X/CLAUDE.md (the guard's own message must change)";
@@ -727,7 +729,7 @@ fn set_aside(items: &[&str]) -> String {
     format!("verdict-apply: X - 1 applied, {n} set aside; committed a1; set aside: {list}")
 }
 
-// A run whose applies count `counts` and reply `applied`, the fix-reader replying `read`, `over` the runner's steps beside the filing.
+// A run whose applies count `counts` and reply `applied`, the fix-reader replying `read`; `over` holds the runner's steps beside the filing.
 fn facts_run(
     counts: &[i64],
     applied: &[String],
@@ -802,8 +804,8 @@ fn a_fact_reading_that_does_not_account_for_each_finding_sends_them_all_to_the_b
     assert!(result.contains("rerun: 'facts1 verdict'"), "{result}");
 }
 
-// RED FIRST (490 T68): the third run's findings are sorted by its own bundle's diff, the text since run 2 - a diff from the tree the
-// close-out began on took round 1's text, which run 2 judged, as new ground, and a held tree commits nothing to diff from
+// The third run's findings are sorted by its own bundle's diff, the text since run 2. A diff from the tree the close-out began on would
+// take round 1's text, which run 2 judged, as new ground; and a held tree commits nothing to diff from.
 #[test]
 fn the_third_run_is_sorted_by_the_diff_since_the_second() {
     let scene = json!({
@@ -816,17 +818,17 @@ fn the_third_run_is_sorted_by_the_diff_since_the_second() {
     assert!(ok, "{sort}");
 }
 
-// the process-drift step's own cases (490 T80, T91)
+// the process-drift step's own cases
 mod drift;
 
-// a feature at the task cap, and one task a source file (494 T62)
+// a feature at the task cap, and one task a source file
 mod cap;
 
-// the text written after the last format run (495 T22)
+// the text written after the last format run
 mod closing;
 
-// the figures' audit line, the records' commit and the filing (495 T67)
+// the figures' audit line, the records' commit and the filing
 mod filed;
 
-// Its code faults an open task holds already (500 T87).
+// the code faults an open task holds already
 mod held;

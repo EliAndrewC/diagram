@@ -1,5 +1,5 @@
-// A wait between turns booked to the run in flight (feature 451 T09, plan D3; FR-002): a background `make land`, a builder agent, and a
-// turn whose `Stop` sits only in another feature's log - each through the command's own reading (`booked`, then `tables`).
+// A wait between turns booked to the run in flight: a background `make land`, a builder agent, and a turn whose `Stop` sits only in
+// another feature's log - each through the command's own reading (`booked`, then `tables`).
 
 use serde_json::{json, Value};
 
@@ -115,8 +115,8 @@ fn a_wait_over_a_background_landing_is_booked_to_it() {
 
 // The wait over a builder (08:00:10 to its stop at 08:20:00) goes to the builder - by its kind, `waiting: general-purpose`, the column
 // a foreground wait on it has - over the monitor in flight beside it, which holds the two seconds after the builder stopped; the
-// builder's own lines inside the wait do not cut it. The
-// builder's background `make quick` ends at its transcript's `queued_command` row (08:12:00), not open to the window's end.
+// builder's own lines inside the wait do not cut it. The builder's background `make quick` ends at its transcript's `queued_command`
+// row (08:12:00), not open to the window's end.
 #[test]
 fn a_wait_over_a_builder_is_booked_to_it() {
     let agent = json!({"tool": "Agent", "id": "toolu_g", "cat": "other subagent", "agent": "general-purpose"});
@@ -166,11 +166,10 @@ fn a_wait_over_a_builder_is_booked_to_it() {
     assert_eq!(got, want);
 }
 
-// The session's turn lines are filed in whichever feature's log was active (T08's finding): here the `Stop` that opened the wait over
-// the landing sits only in feature 900's log, and without it the wait was booked model. Feature 900's own turn (its prompt and stop
-// both in its log, no line of 901 between) is booked `another feature` from its prompt to the session's next line of 901's (08:30-08:50), the wait after its
-// stop among it: the session was working on 900, neither thinking for 901
-// nor waiting on it (T09's plan review, 2026-11-21: the two hours of 449's turns had been booked 451's waits).
+// The session's turn lines are filed in whichever feature's log was active: here the `Stop` that opened the wait over the landing sits
+// only in feature 900's log, and without it the wait would be booked model. Feature 900's own turn (its prompt and stop both in its log,
+// no line of 901 between) is booked `another feature` from its prompt to the session's next line of 901's (08:30-08:50), the wait after
+// its stop among it: the session was working on 900, neither thinking for 901 nor waiting on it.
 #[test]
 fn a_stop_in_another_features_log_opens_the_wait() {
     let (mut own, queued) = landing();

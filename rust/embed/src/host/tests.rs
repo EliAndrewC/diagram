@@ -1,4 +1,4 @@
-// The container's one server (502 T27).
+// The container's one server.
 
 use std::io::{Read, Write};
 use std::path::Path;

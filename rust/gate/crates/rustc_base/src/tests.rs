@@ -46,7 +46,7 @@ fn a_directory_s_rust_text_is_its_rs_files_in_path_order() {
     assert_eq!(rust_text(&root.join("nowhere")), "");
 }
 
-// 494 T52: a path is declared where a crate's manifest names it under `reads`, never by the whole tree's `"."`.
+// A path is declared where a crate's manifest names it under `reads`, never by the whole tree's `"."`.
 #[test]
 fn a_path_is_declared_by_the_crate_that_names_it_and_by_no_whole_tree() {
     let (root, a, b) = two_crates();
@@ -85,7 +85,7 @@ fn blanked_text_is_the_code_alone_on_its_own_lines() {
         // a raw identifier, and an `r` ending a name, open no string
         ("r#type + 1", "r#type + 1"),
         (r#"var"x""#, "var   "),
-        // an escaped quote's own quote closes nothing (477 T260); a lifetime is no character
+        // an escaped quote's own quote closes nothing; a lifetime is no character
         (r"['\'', 'b', '\n']", "[    ,    ,     ]"),
         (r"'\", "  "),
         ("fn f<'a>(x: &'a u8)", "fn f<'a>(x: &'a u8)"),
@@ -94,14 +94,14 @@ fn blanked_text_is_the_code_alone_on_its_own_lines() {
     }
 }
 
-// A crate's `cargo test` is its unit tests alone when it has no binary holding a test, integration test, example, bench or doctest
-// (T111; a binary with no test and a `text` block are none, T57).
+// A crate's `cargo test` is its unit tests alone when it has no binary holding a test, integration test, example or bench; a binary with
+// no test, or a code fence in a comment, does not count against it.
 #[test]
 fn a_crate_whose_unit_tests_are_its_whole_cargo_test() {
     let (root, a, _) = two_crates();
     let dir = root.join("rust/a");
     assert!(unit_tests_only(&a));
-    // a binary that holds no test adds none to `cargo test` (feature 451 T57): a test, a `cfg(test)` or a module file it declares does
+    // a binary that holds no test adds none to `cargo test`: a test, a `cfg(test)` or a module file it declares does
     let in_main = "fn main() {}\n#[cfg(test)]\nmod t {\n    #[test]\n    fn x() {}\n}\n";
     for (path, text, alone) in [
         ("src/main.rs", "use std::io;\nfn main() {}\n", true),
@@ -143,8 +143,8 @@ fn a_crate_whose_unit_tests_are_its_whole_cargo_test() {
         assert!(!unit_tests_only(&a), "{declared}");
     }
     std::fs::write(&a, "[package]\n").unwrap();
-    // no doctest stands since the one comment form's sweep (477 T580), and no test run asks one (477 T574): a fence or an indented
-    // block in a comment leaves the crate its unit tests alone; code reading the coverage build's own cfg does not
+    // comments in this repository are `//` alone, so no doctest stands, and no test run asks for one: a fence or an indented block in a
+    // comment leaves the crate its unit tests alone; code reading the coverage build's own cfg does not
     for (text, alone) in [
         (
             "/// ```rust\n/// assert!(true);\n/// ```\npub fn f() {}\n",
@@ -152,7 +152,7 @@ fn a_crate_whose_unit_tests_are_its_whole_cargo_test() {
         ),
         ("// a\n//\n//     let x = 1;\npub fn f() {}\n", true),
         ("#[cfg(not(coverage))]\nfn f() {}\n", false),
-        // the attribute named in a comment or a string is no code that reads it (489 T61: the lane and this crate)
+        // the attribute named in a comment or a string is no code that reads it
         (
             "// never under `#[cfg(not(coverage))]`\npub const A: &str = \"cfg(coverage)\";\n",
             true,
