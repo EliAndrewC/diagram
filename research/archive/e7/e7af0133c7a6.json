@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T17:49:02+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/897881/R0000054/full/2400,/0/default.jpg",
+ "first": "e7/e7af0133c7a6/20261223T174900Z",
+ "gm_copies": [],
+ "keys": [
+  "koji-ruien-zagagu-ndl-897881"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "e7/e7af0133c7a6/20261223T174900Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "aceaf196fe4d61f5914fd5eddc38073728b2435fd9a231f857874f6e553db922",
+ "url": "https://dl.ndl.go.jp/api/iiif/897881/R0000054/full/2400,/0/default.jpg"
+}

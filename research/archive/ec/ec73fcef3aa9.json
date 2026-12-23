@@ -1,14 +1,17 @@
 {
- "captured": "2026-12-23T17:29:03+00:00",
+ "captured": "2026-12-23T17:54:27+00:00",
  "final_url": "https://dl.ndl.go.jp/pid/1463881/1/114",
  "first": "ec/ec73fcef3aa9/20261223T172901Z",
  "gm_copies": [],
  "keys": [
   "shinkoku-gyoseiho-4-ndl-1463881"
  ],
- "notes": [],
+ "notes": [
+  "0517-what-did-a-tatami-mat-cost-new-and-re-covered.notes.html",
+  "0518-what-did-a-futon-cost-and-re-papering-a-shoji-screen.notes.html"
+ ],
  "outcome": "archived",
- "path": "ec/ec73fcef3aa9/20261223T172901Z",
+ "path": "ec/ec73fcef3aa9/20261223T175424Z",
  "reason": "",
  "revision": "",
  "sha256": "1f1c645aca79263c98ce4b2362809d47459faa2bb0d837b914502fafdda62323",

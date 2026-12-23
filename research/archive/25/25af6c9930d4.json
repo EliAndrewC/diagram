@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T17:57:53+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/3432458/R0000081/full/2400,/0/default.jpg",
+ "first": "25/25af6c9930d4/20261223T175749Z",
+ "gm_copies": [],
+ "keys": [
+  "shimoda-consul-supplies-ndl-3432458"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "25/25af6c9930d4/20261223T175749Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "6d242588a50301acb4785569575176ad74ed88acd8e5d8acb75e7f0251eaf95f",
+ "url": "https://dl.ndl.go.jp/api/iiif/3432458/R0000081/full/2400,/0/default.jpg"
+}
