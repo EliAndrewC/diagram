@@ -94,10 +94,6 @@
       "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.figure_keyed"
     },
     {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/spec_lint.rs",
-      "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.touched_files_whole"
-    },
-    {
       "file": "rust/gate/crates/measure_time/src/measure/figures.rs",
       "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.figures_rerun"
     },
@@ -137,8 +133,6 @@
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/core/src/checks/one_shot.rs",
     "rust/gate/crates/core/src/checks/one_shot/tests.rs",
-    "rust/gate/crates/land_hand_in/src/hand_in/spec_lint.rs",
-    "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs",
     "rust/gate/crates/measure_time/src/measure/figures.rs",
     "rust/gate/crates/measure_time/src/measure/figures/tests.rs",
     "rust/gate/programs/rest/src/lib.rs",
@@ -147,6 +141,10 @@
     "tests/hooks/test-sync-with-main.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
+      "name": "docs/records/measurements/2026-12-23/516-t01-hand-in-steps/results.md"
+    },
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
       "name": "236 T16"
@@ -224,6 +222,10 @@
       "name": "495 T86"
     },
     {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
+      "name": "516 T01"
+    },
+    {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
       "name": "rust/gate/crates/checks/src/checks/spec_figures/tests.rs"
     },
@@ -234,10 +236,6 @@
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
       "name": "rust/gate/crates/cohort/src/push/tests.rs"
-    },
-    {
-      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs"
     },
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
@@ -416,14 +414,6 @@
     {
       "file": "rust/gate/crates/core/src/checks/one_shot/tests.rs",
       "rule": "SPEC_LINTED_BEFORE_REVIEW.figure_keyed"
-    },
-    {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/spec_lint.rs",
-      "rule": "SPEC_LINTED_BEFORE_REVIEW.touched_files_whole"
-    },
-    {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs",
-      "rule": "SPEC_LINTED_BEFORE_REVIEW.touched_files_whole"
     },
     {
       "file": "rust/gate/crates/measure_time/src/measure/figures.rs",

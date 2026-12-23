@@ -31,12 +31,11 @@ it just barely under the limit?"): for a `too_many_lines` red, name the function
 and `make crate-checks` open by asking it of your tree, with no compile: the function the batch holds past 100 lines, and each one you
 split from it, passes at 70 or fewer, or under `// ONE STEP: <reason>` directly above it where it is truly one step.
 
-That hand-in
-asks the landing's first pass over the fix-up's own delta (the gates and the push's table; no task's rows) - a refusal is answered
-and the hand-in rerun. An engine edit (a test closing an engine crate's gap, a lint fixed in its code) is ruled on by that pass's
-claims and review gates, never refused by its path: an owed claim or declaration it refuses is reported verbatim (the claims round
-is the session's), and a row that still reaches the batch's landing naming a file of the fix-up's delta is the fix-up's own - the
-lane drops the commit and runs the set again, ejecting no change for it (461 T168; T155 refused every engine edit, so an engine
+That hand-in tests nothing (516 T01): it confirms the green your `make crate-checks` kept over the crates your code changed, and asks
+only which rule of a process decision you changed. The landing's first pass (its gates and the push's table) is asked at the promotion, of
+the batch with your commit on it, before the gate. An engine edit (a test closing an engine crate's gap, a lint fixed in its code) is never
+refused by its path. A row there that names a file of your commit is the fix-up's own: the lane drops the commit and runs the set again,
+ejecting no change for it. So declare what the edit owes in `MSG` (an `Occasion:` line), and report an owed claim you know of (461 T168; T155 refused every engine edit, so an engine
 crate's gap had a fix-up nobody could hand in).
 
 A repair's or a fix-up's builder stays fresh, never a reused one (461 T16).

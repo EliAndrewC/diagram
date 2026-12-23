@@ -1,5 +1,6 @@
 // A batch's fix-up handed in: one commit on the batch as carried, the batch's ref moved onto it, with no done ref and no hand-in
-// line; the first pass asked over its delta, an engine edit too; and each way it refuses with the work left in the tree.
+// line; what the landing would ask of it left to the batch's landing, an engine edit's too; and each way it refuses with the work
+// left in the tree.
 
 use std::path::{Path, PathBuf};
 
@@ -45,6 +46,20 @@ pub(super) fn awaiting(tag: &str) -> (TempDir, PathBuf, PathBuf, String) {
         &format!("{{\"event\": \"done\", \"detail\": \"9001 T01\", \"commit\": \"aaa\", \"handed_in\": true}}\n{{\"event\": \"brief\", \"tree\": \"{}\", \"detail\": \"9001 T01\", \"kind\": \"fixup\", \"repair\": \"r1\"}}\n", tree.display()),
     );
     (dir, root, tree, base)
+}
+
+// Would catch a fix-up handed in with a crate nobody tested; the green `make crate-checks` keeps is enough for it.
+#[test]
+fn a_fix_up_is_handed_in_only_with_a_green_over_its_crates() {
+    let (_dir, root, tree, base) = awaiting("fixup-green");
+    put(&tree, "scripts/gates/builder-green.sh", "#!/bin/sh\n");
+    put(&tree, "rust/x/Cargo.toml", "[package]\n");
+    put(&tree, "rust/x/src/lib.rs", "fn x() {}\n");
+    let said = handed(&tree, "clone", &clear);
+    refused(&root, &tree, &base, &said, 2, "CRATE=\"rust/x\"");
+    super::super::confirmed::tests::green(&tree, &["--tests", "x"]);
+    let said = handed(&tree, "clone", &clear);
+    assert_eq!(said.code, 0, "{}", said.stderr);
 }
 
 // The fix-up's test file: tooling, which no claim walks.
@@ -178,7 +193,7 @@ fn a_fix_up_s_hand_in_refuses_with_the_work_left_in_the_tree() {
     assert!(held(&root) && !holds(&root, DONE));
 }
 
-// The fix-up's hand-in asks the first pass, and a commit it refuses is not moved onto the ref; answered, it is.
+// A reason the fix-up's hand-in is given refuses it, and its commit is not moved onto the ref; answered, it is.
 #[test]
 fn a_fix_up_the_first_pass_refuses_is_not_moved_onto_the_ref() {
     let (_dir, root, tree, base) = awaiting("fixup-first-pass");
@@ -203,43 +218,61 @@ fn a_fix_up_the_first_pass_refuses_is_not_moved_onto_the_ref() {
     assert_eq!(git(&root, &["show", "--name-only", "--format=", AT]), REACH);
 }
 
-// A fix-up's engine edit, such as a test reaching an engine crate's lines or a lint fixed in its code, is not refused by its path.
-// The first pass is asked over it as over any other edit, its claims and review gates ruling on what it owes (an owed claim, a
-// declaration): a refusal is said with the work left in the tree, a clear pass committed and moved onto the ref.
+// A fix-up's hand-in asks nothing the batch's landing asks: with a gate, the push's table and the stale exempt entry all red over
+// its delta, it is refused for none of them, runs no command and builds no gate. An engine edit is one of these: never refused by
+// its path, what it owes the landing's to say. What it is still refused for is an arbiter's fix it carries, and a changed refusal
+// with no answer for its process decision, which its message may hold.
 #[test]
-fn a_fix_up_s_engine_edit_is_ruled_on_by_the_first_pass_not_refused_by_its_path() {
-    let (_dir, root, tree, base) = awaiting("fixup-engine");
-    let engine = ["rust/mode_a/tests/plan.rs", "rust/phases/src/seat.rs"];
-    for path in engine {
-        put(&tree, path, "fn moved() {}\n");
+fn a_fix_up_s_hand_in_leaves_the_landing_s_checks_to_its_batch() {
+    let (fx, tree) = at_hand_in("fixup-asks-nothing");
+    let base = git(&fx.root, &["rev-parse", "HEAD"]);
+    put(&tree, "rust/phases/src/seat.rs", "fn moved() {}\n");
+    for (line, key, value) in [
+        (format!("{} {base}", tool("gates/plan-gate.sh")), "rc", "1"),
+        (
+            format!("{} coverage-exempt stale", tool("gates/l7r-gate.sh")),
+            "out",
+            "a.py\n",
+        ),
+    ] {
+        fx.answer(&line, key, value);
     }
-    let owed =
-        "claims-gate.sh: a claim owed (rust/phases/src/seat.rs::moved#seat): make claims-owed";
-    let asked = std::cell::RefCell::new(Vec::new());
-    let said = handed(&tree, "origin", &|a: &Asked| {
-        asked
-            .borrow_mut()
-            .push(git(a.tree, &["diff", "--cached", "--name-only", a.base]));
-        vec![owed.to_owned()]
-    });
-    let why = format!(
-        "hand-in: refused by the first pass - nothing committed, {AT} still at the batch's base {}",
-        &base[..10]
+    let tasks = ["T1".to_owned(), "462:T99".to_owned()];
+    let asked = |message: &'static str| Asked {
+        tree: &tree,
+        base: &base,
+        feature: "449",
+        tasks: &tasks,
+        note: "449 T1: the fix-up",
+        message,
+        kind: "fixup",
+        staged: false,
+    };
+    let ask = |message| super::super::pass_with(&fx.land, None, &asked(message));
+    // the pass itself refuses over the same tree, so the silence below is not an empty world's
+    assert!(!pass(&fx.land, &asked("449 T1: the fix-up")).is_empty());
+    let before = fx.log();
+    assert_eq!(ask("449 T1: the fix-up"), Vec::<String>::new());
+    assert_eq!(fx.log(), before);
+    let own = "docs/process/NEW_RULE";
+    let card = "The rule.\n\n- `bites`: it bites.\n";
+    put(&tree, &format!("{own}/CLAUDE.md"), card);
+    put(&tree, &format!("{own}/why.md"), "Why.\n");
+    let code = format!(
+        "// {}: NEW_RULE.bites\nfn f() {{\n    refuse(1);\n}}\n",
+        "PROCESS"
     );
-    refused(&root, &tree, &base, &said, 2, &why);
-    has(&said.stderr, &format!("\n  {owed}\n"));
-    assert_eq!(asked.into_inner(), [engine.join("\n")]);
-    // answered, it is committed whole and the ref moved onto it
-    let said = handed(&tree, "origin", &clear);
-    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-    assert_eq!(git(&root, &["rev-parse", &format!("{AT}^")]), base);
-    let names = git(&root, &["show", "--name-only", "--format=", AT]);
-    assert_eq!(names, engine.join("\n"));
+    put(&tree, "rust/gate/new.rs", &code);
+    let said = ask("449 T1: the fix-up");
+    assert_eq!(said.len(), 1);
+    has(&said[0], "NEW_RULE");
+    let answered = "449 T1: the fix-up\n\nRule unchanged: NEW_RULE - the words alone moved";
+    assert_eq!(ask(answered), Vec::<String>::new());
 }
 
-// The real first pass asked as a fix-up (`pass`, `Land::fixup_refusals`) asks the delta-wide part alone. A task token no tasks file
+// The real first pass as the lane asks it of its own fix-up (`pass`, `Land::fixup_refusals`) asks the delta-wide part alone. A task token no tasks file
 // of the feature holds (a mixed batch's) refuses nothing, where a hand-in of that token could not be asked at all; a gate's refusal
-// over the delta against the batch's base is said; and a round arbiter's fix is none of a fix-up's.
+// over the delta against the batch's base is said; and a round arbiter's fix is none of a fix-up's hand-in.
 #[test]
 fn the_real_first_pass_asks_a_fix_up_the_delta_wide_part_and_no_task_s_rows() {
     let (fx, tree) = at_hand_in("fixup-real-pass");
@@ -329,7 +362,7 @@ fn a_fix_up_s_first_pass_says_each_delta_wide_refusal_and_a_pass_that_cannot_be_
     has(&said[0], "this tree's history shares no commit with main's");
 }
 
-// The first pass of a fix-up runs before its commit exists, so the review gate is told the message the commit will carry
+// The first pass of the lane's own fix-up runs before its commit exists, so the review gate is told the message the commit will carry
 // (`l7r_gate_core::pending_message::VAR`): an `Occasion:` line in `MSG` answers drawing or placement code the fix-up moved.
 #[test]
 fn a_fix_up_s_first_pass_tells_the_gates_the_message_its_commit_will_carry() {
@@ -575,10 +608,10 @@ fn a_fix_up_whose_message_claims_a_task_closed_is_refused() {
     assert_eq!(git(&root, &["rev-parse", &format!("{AT}^")]), base);
 }
 
-// The lane's own head start is asked the first pass as a fix-up's hand-in asks it, by the tree's own tools; a tree with no spec
+// The lane's own head start is asked the landing's first pass, by the tree's own tools; a tree with no spec
 // directory for the repair's feature is a reason, never a clear.
 #[test]
-fn the_lanes_head_start_is_asked_the_fix_up_s_first_pass() {
+fn the_lanes_head_start_is_asked_the_first_pass() {
     let dir = TempDir::new("fixup-lane-pass");
     let tree = dir.path();
     git(tree, &["init", "-q", "-b", "main"]);

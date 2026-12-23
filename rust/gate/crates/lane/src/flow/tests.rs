@@ -29,7 +29,7 @@ mod filing;
 mod fix;
 mod fixup_merge;
 mod hand_in;
-mod hand_in_turn;
+mod hand_in_green;
 mod held_idle;
 mod held_out;
 mod landing;
@@ -108,7 +108,7 @@ impl World {
         put(&root, &format!("{SPEC}/plan.md"), PLAN);
         put(&root, &format!("{SPEC}/spec.md"), SPEC_MD);
         put(&root, "a.txt", "a\n");
-        // the gate's tools a stand-in that passes: the spec lint and the audit register's delta check, which the staged hand-in asks
+        // the gate's tools a stand-in that passes
         std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
         l7r_gate_core::write_executable(&root.join(TOOL), "#!/bin/sh\nexit 0\n");
         git(&root, &["add", "-A"]);
