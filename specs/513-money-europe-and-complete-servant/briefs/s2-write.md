@@ -1,7 +1,7 @@
 <!-- page-load: kind=assertions -->
 # Brief - feature 513, Tuscany, Provence and the other European cities (diagram#48, Q2 and Q3). Session S2: write
 
-You are a FRESH session for the record edits of one issue. Work in this tree (`@TREE@`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
+You are a FRESH session for the record edits of one issue. Work in this tree (`/diagram/.worktrees/pages8`). The research record's `CLAUDE.md` applies to you above all, along with `research/money-requests.md`.
 
 **FIRST, read `specs/513-money-europe-and-complete-servant/briefs/shared.md` whole**: the machine, the other queues, the rules of a figure and the procedure (its section 3) bind you and are not repeated here. Then `request.md` beside it, section "diagram#48, verbatim". With those and this brief you need not read the spec or plan. Your queue's letter is `b`; your handoff is `specs/513-money-europe-and-complete-servant/briefs/qb-handoff.md`. The issue's Q1 and Q4 are queue A's: leave them.
 

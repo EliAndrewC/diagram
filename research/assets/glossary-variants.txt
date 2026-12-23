@@ -56,6 +56,7 @@ adopted sons-in-law	adopted husband
 adze	adze
 adzes	adze
 afcd	AFCD
+ag	Ag
 agariya	agariya
 agarwood	aloeswood
 ai-no-shuku	ai-no-shuku
@@ -122,6 +123,7 @@ annual cottons	annual cotton
 anpei	anpei
 ansei	Ansei
 anthropogenic	anthropogenic
+apostolic camera	apostolic camera
 applied crest	applied crest
 applied crests	applied crest
 apron	apron
@@ -476,6 +478,8 @@ boxer rebellion	Boxer upheaval
 boxer upheaval	Boxer upheaval
 boxer uprising	Boxer upheaval
 bozu	bozu
+brabant groat	Brabant groat
+brabant groats	Brabant groat
 braced frame	braced frame
 braced frames	braced frame
 braced-frame	braced frame
@@ -598,6 +602,8 @@ cancellation edict	cancellation edict
 cancellation edicts	cancellation edict
 candareen	candareen
 candareens	candareen
+candeal	candeal bread
+candeal bread	candeal bread
 candy height	candy height
 cangue	cangue
 canopy tree	canopy-tree
@@ -622,6 +628,8 @@ caravanserais	caravanserai
 carex	Carex
 carex lyngbyei	Carex
 carex rostrata	Carex rostrata
+carlini	carlino
+carlino	carlino
 carr	carr
 carriage-way	carriage-way
 carriage-ways	carriage-way
@@ -1044,6 +1052,8 @@ crude drug	crude drug
 crude drugs	crude drug
 cryptomeria	sugi
 cryptomeria japonica	sugi
+cuarto	cuarto
+cuartos	cuarto
 cudrania	cudrania
 cudrania tricuspidata	cudrania
 cuirass	cuirass
@@ -1061,6 +1071,7 @@ curb	curb
 curbs	curb
 curfew ward	lifang
 curfew wards	lifang
+curia	Curia
 curtain	curtain
 curtain wall	curtain
 curtains	curtain
@@ -1567,6 +1578,8 @@ fan-foot	fan foot
 fan-palm	fan palm
 fan-palm-dike	fan palm
 fan-shu	fan-shu
+fanega	fanega
+fanegas	fanega
 fang	fang
 fanzi	fanzi
 fao	FAO
@@ -1736,6 +1749,8 @@ floodways	floodway
 flophouse	kichin-yado
 flophouses	kichin-yado
 flora	flora
+florin	florin
+florins	florin
 floss	floss
 flow-through irrigation	flow-through irrigation
 flower money	flower money
@@ -1804,6 +1819,8 @@ foxnut	foxnut
 foxnuts	foxnut
 foxtail millet	foxtail millet
 foxtail millets	foxtail millet
+franc	franc
+francs	franc
 frass	frass
 free stall	free stall
 free stalls	free stall
@@ -1978,6 +1995,7 @@ genkan	genkan
 genkan-no-ma	genkan-no-ma
 genna	Genna
 genna era	Genna
+genovino	genovino
 genpuku	gempukku
 genroku	Genroku
 gentry	gentry
@@ -2121,6 +2139,8 @@ groin	groyne
 groins	groyne
 gross-up	gross-up
 gross-ups	gross-up
+grosz	grosz
+grosze	grosz
 ground mulberry	root-cut
 ground tenancies	ground tenant
 ground tenancy	ground tenant
@@ -3303,6 +3323,8 @@ koyasan	Kōyasan
 kozashi	kozashi
 kozuke	Kozuke
 kozuke province	Kozuke
+kreuzer	kreuzer
+kreuzers	kreuzer
 kuai	kuai
 kublai	Qubilai
 kuchi-agariya	agariya
@@ -3532,6 +3554,8 @@ lion clan	Lion Clan
 lion-dog	lion-dog
 lion-dogs	lion-dog
 liquea	Liquea
+lira	lira
+lire	lira
 lisbon sugar	Lisbon sugar
 litchi	litchi
 litchis	litchi
@@ -3551,6 +3575,10 @@ livery	livery
 livery coat	livery coat
 livery coats	livery coat
 living sale	live sale
+livre	livre
+livre tournois	livre
+livres	livre
+livres tournois	livre
 loaf sugar	loaf sugar
 loaf-sugar	loaf sugar
 loan armor	munitions armor
@@ -3698,6 +3726,10 @@ manzairaku	manzai
 mao	Mao commentary
 mao commentary	Mao commentary
 maoqu	maoqu
+maravedi	maravedi
+maravedis	maravedi
+maravedí	maravedi
+maravedís	maravedi
 marco polo	Marco Polo
 maritime ban	sea ban
 market god	ichigami
@@ -4121,6 +4153,7 @@ neo-confucianism	Cheng-Zhu Neo-Confucianism
 neribei	neribei
 net share	net share
 net shares	net share
+new castile	New Castile
 new field	shinden
 new fields	shinden
 new-field	shinden
@@ -4476,6 +4509,8 @@ perry	Perry
 persimmon tannin	persimmon tannin
 person-year	person-year
 person-years	person-year
+peseta	peseta
+pesetas	peseta
 petties	petties
 petuntse	petuntse
 phalansteries	phalanstery
@@ -4487,6 +4522,7 @@ phragmites australis	Phragmites
 phytoplankton	phytoplankton
 pi	pi
 pianyuan	Pianyuan
+piccioli	piccioli
 picket line	picket line
 picket lines	picket line
 picul	picul
@@ -4537,6 +4573,7 @@ pocket ponds	pocket pond
 polder	polder
 poldered	polder
 polders	polder
+polish zloty	zloty
 poll silver	poll tax
 poll tax	poll tax
 pollard	pollard
@@ -5557,6 +5594,8 @@ sogamae	sogamae
 soja	soja
 sokohi	sokohi
 solar time	solar time
+soldi	soldo
+soldo	soldo
 solidity	solidity
 sols	sols
 somokuka shasei zukan	Somokuka shasei zukan
@@ -5579,8 +5618,12 @@ soto zen	Sōtō
 soto-machi	outer town
 sotobori	sotobori
 sotomachi	outer town
+sou	sou
+sou tournois	sou
 soul tablet	soul tablet
 soul tablets	soul tablet
+sous	sou
+sous tournois	sou
 south range	south range
 south ranges	south range
 south seas agency	South Seas Agency
@@ -5644,6 +5687,8 @@ stage ship	passage boat
 stage ships	passage boat
 stage-ship	passage boat
 staggered shelves	staggered shelves
+staia	staio
+staio	staio
 stair string	stair string
 stair strings	stair string
 staking frame	staking frame
@@ -5657,6 +5702,7 @@ standard deviations	standard deviation
 standard error	standard error
 standard errors	standard error
 standard settlement price	settlement price
+staria	staio
 state altar	state altar
 state altars	state altar
 state cult	state cult
@@ -6483,6 +6529,8 @@ variety hall	variety hall
 variety halls	variety hall
 vat hall	vat hall
 vat halls	vat hall
+vellon	vellon
+vellón	vellon
 verge	verge
 verges	verge
 vermilion line	shubiki
@@ -6734,6 +6782,7 @@ xining	Xining
 xinjiang	Xinjiang
 xinyou	xinyou
 xiongnu	Xiongnu
+xrf	XRF
 xu	xu
 xu guangqi	Xu Guangqi
 xu tan	Xu Tan
@@ -6974,6 +7023,9 @@ zhu yuanzhang	Taizu
 zhuque dajie	Suzaku-oji
 zicheng	zicheng
 zizania	makomo
+zloty	zloty
+zlotys	zloty
+zlp	zloty
 zodiac date	zodiac date
 zodiac dates	zodiac date
 zodiac year	zodiac date
