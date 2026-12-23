@@ -74,6 +74,8 @@ fn briefed_after(w: &World, last: &str) -> String {
             "ONLY",
             "RUST_OWN",
             "L7R_GATE_KEPT_SAID",
+            // a headless builder's shell exports it (502 T51)
+            "L7R_GATE_STALE_OK",
             // the batch gate's own, read as knobs of the check (lane-626)
             "L7R_GATE_FEATURE",
             "L7R_GATE_TASKS",

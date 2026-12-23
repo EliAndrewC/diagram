@@ -406,6 +406,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-23",
    "declared": "spec-fidelity"
+  },
+  "### T51 Approach (checklist part A)": {
+   "sha256": "c9f0e1c6dc258a52c0e5e38710df121daef778d622192b4426c82ffe367edda7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
+  },
+  "### T51 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "3efda4ce17d113197df650aac5c5785757a1ccc16bf81f062e62a1e3c388ccca",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -990,6 +1002,59 @@
      "summary": "The red is shown from kept logs, and the measure_time test's red is not rerun on the old code",
      "class": "within",
      "why": "A choice of evidence, disclosed as such; all three tests the task names are shown green with the variables exported."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T51 (check-3587 on 2026-12-22: a promotion's crates built one cargo call each, every call back in line for a compile place)",
+    "### T51 Approach (checklist part A)",
+    "### T51 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T51-D1",
+     "summary": "Join a crate family's owed test builds into one cargo call under one compile place, rather than hold the place between calls",
+     "class": "within",
+     "why": "The task line offers either, the joined call where it is as sound; the plan gives its soundness ground (497 T67 and T76). It also fits RN-237: no place is held while nothing compiles."
+    },
+    {
+     "id": "T51-D2",
+     "summary": "The join is per crate family, so a run with several families still takes a place once a family",
+     "class": "within",
+     "why": "The plan says so openly in its goal and counts only waits past a family's first as savable (3,346 s of 4,143 s). The GM's request sets no once-a-run rule, and the task line asks for one call only where that is sound."
+    },
+    {
+     "id": "T51-D3",
+     "summary": "Joining is keyed on the critical-path mark, so the tier's run and the repairs and fix-ups promotion waits for all join",
+     "class": "within",
+     "why": "Covers the promotion's test run the task names, and the other promotion-blocking runs with the same cause."
+    },
+    {
+     "id": "T51-D4",
+     "summary": "A builder's plain rust-test over several crates is left unjoined",
+     "class": "within",
+     "why": "The task is about a promotion's test run; a builder's own run was not asked for, and joining it would lose the short lane."
+    },
+    {
+     "id": "T51-D5",
+     "summary": "test-counters is left, and the coverage build is already joined",
+     "class": "within",
+     "why": "Neither is the run the task names; test-counters builds with other features, so it is not the same cargo call."
+    },
+    {
+     "id": "T51-D6",
+     "summary": "Attribution reads no unit from a red build line naming several crates; the crate that does not compile is named by its own red line after it",
+     "class": "within",
+     "why": "Keeps a red on the change that made it, a consequence of joining; nothing asked for is dropped, and a test is named for it."
+    },
+    {
+     "id": "T51-D7",
+     "summary": "The day's waits are measured first; the tier's minutes after the change are not measured, and a falsifier is left to read them",
+     "class": "within",
+     "why": "The task asks for a measurement of the last day's promotions before the change, which is given. The missing after-measurement is stated plainly, not claimed."
     }
    ]
   }
