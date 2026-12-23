@@ -29,3 +29,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T16 [kind: docs/tooling] BUILDER_STOPS_READY_TO_LAND process-format fix round 1 of 502 T66: /diagram/.git/l7r-close-out/502-T66-format1.md, the findings verdict-apply set aside: old_rules_kept at docs/process/BUILDER_STOPS_READY_TO_LAND/CLAUDE.md
       research: rendering
+- [ ] T17 [blocking] [kind: local/tooling] the fix-loop hold reads a footnote's rulings where the round cap does (the round arbiter's tooling fix, ask:508-0402-ruled-round-held, owed before the coordinating session's next tick): hold() and next_round() look in the active feature alone, so a round ruled continue under the unit's home feature was refused twice on 2026-12-23. They read through the lookup cap_refusal already uses (home_dir with rulings_at, one shared helper), joined with the active feature's, and hold() opens its trigger with trip_under the home feature. Test: a continue recorded in the home feature while another is active lifts the hold. Handed in with ARBITER_FIX=ask:508-0402-ruled-round-held
+      research: rendering
