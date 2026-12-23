@@ -1,19 +1,20 @@
-// A FEATURE'S ARCHIVE INDEX AND NOTE BY THE ARCHIVE'S OWN MERGE RULE (477 T362): two ticks on two branches - a promotion's tick
-// on `develop`'s tip and one `staging` took meanwhile - each add a part numbered after the parts they see, their files apart
-// (`tasks-done/153-T246-T246.md`, `tasks-done/153-T339-T346.md`), `archive/index.json` and `archive/INDEX.md` in conflict. On
-// 2026-12-10 check-2238 (477 T246) and check-2244 (477 T353) stopped there, `archive/INDEX.md (no rule merges it)`, each ticked by
-// hand with `make tick`.
+// A feature's archive index and note merged by the archive's own rule. Two ticks on two branches - a promotion's on `develop`'s tip and
+// one `staging` took meanwhile - each add a part numbered after the parts they see. The part files are apart
+// (`tasks-done/153-T246-T246.md`, `tasks-done/153-T339-T346.md`), but `archive/index.json` and `archive/INDEX.md` conflict, and
+// without a rule for them the promotion would stop.
 //
-// The rule is the one `make land --merge-archive` resolves a stopped merge by (`l7r_records`'s `archive::merge`, 464 T133), on a
-// tree in place of a working tree: the commit taken in (stage 3) keeps its parts' names, each part `staging` (stage 2) added is
-// renumbered after every part either side holds, its header line with it, the index is the two merged, and the note is written
-// again from the merged index and the merged tree's parts. A conflicted note with the index merged clean is written again too.
+// The rule is the one by which `make land --merge-archive` resolves a stopped merge (`l7r_records`'s `archive::merge`), here on a tree
+// in place of a working tree. The commit taken in (stage 3) keeps its parts' names. Where both sides added parts to a record, each part
+// `staging` (stage 2) added is renumbered after every part either side holds, its header line with it. The index is the two merged, and
+// the note is written again from the merged index and the merged tree's parts, also where the note alone conflicts.
 //
-// THE FOLD AND THE SPLIT ON BLOBS (477 T372), as the resolver does them in a working tree: a task archived on both sides (465 T05)
-// keeps the commit taken in's copy - `staging`'s part removed where the task is all it holds, else its pieces cut from that part -
-// and a part of one name both sides added (465 T06, an add/add conflict on the part itself) keeps the commit taken in's copy at the
-// name, `staging`'s split out to the next number with its twice-archived pieces cut. 477 T362 said and left both; none of the fast
-// track's merges had met either. A conflicted part the merged index does not name, or one a side lacks, is said with its path.
+// Two cases go further, as they do in that resolver:
+// - A task archived on both sides keeps the copy of the commit taken in. `staging`'s part is removed where it holds no other task;
+//   else the task's pieces are cut from it.
+// - A part of one name that both sides added, a conflict on the part itself, keeps the copy of the commit taken in at that name.
+//   `staging`'s goes to the next number, with its twice-archived pieces cut.
+//
+// A conflicted part that the merged index does not name, or one a side lacks, is said with its path.
 
 use std::collections::BTreeMap;
 
@@ -29,7 +30,7 @@ pub(super) fn feature_of(path: &str) -> Option<&str> {
     merge::feature_of(path)
 }
 
-// The tree `of` with each of `features`' archive index and note merged by the rule (the module's doc), `paths` the merge's
+// The tree `of` with each of `features`' archive index and note merged by the rule (the file's opening comment), `paths` the merge's
 // conflicted ones - or the path and why it was left.
 pub fn settled(
     tree: &std::path::Path,
@@ -44,7 +45,6 @@ pub fn settled(
     Ok(of)
 }
 
-// A blob's text.
 fn blob(tree: &std::path::Path, blob: &str) -> Result<String, String> {
     Ok(git(tree, &["cat-file", "blob", blob])?.1)
 }
@@ -98,10 +98,10 @@ fn feature(
 // [`parts`]' reply: the files to write (`(mode, path, text)`) and the paths to take out.
 type Parts = (Vec<(String, String, String)>, Vec<String>);
 
-// The parts' files to write (`(mode, path, text)`) and to take out of the tree `of` for feature directory `d`: each folded part
-// (465 T05), each renamed one, and each conflicted part of one name (465 T06) - the module's doc. `index` is the merged index,
-// `theirs` the commit taken in's: a name `theirs` holds is one both sides added, where the merged index names `staging`'s own
-// unrenamed parts too.
+// The parts' files to write (`(mode, path, text)`) and to take out of the tree `of` for feature directory `d`: each folded part, each
+// renamed one, and each conflicted part of one name (the file's opening comment). `index` is the merged index, `theirs` that of the
+// commit taken in. Whether both sides added a name is asked of `theirs`, since the merged index also names `staging`'s own parts that
+// were not renamed.
 fn parts(
     tree: &std::path::Path,
     of: &str,
@@ -115,7 +115,7 @@ fn parts(
     let conflicted = |path: &str| paths.iter().find(|c| c.path == path);
     let mut files = Vec::new();
     let mut gone = Vec::new();
-    // a twice-archived part of the name the commit taken in kept is folded into its copy (the sweep below); one renamed is cut there
+    // Where the commit taken in has a part of the same name, that copy stands and is not cut; a renamed part is cut in the next loop.
     for (part, ids, whole) in folded {
         if merge::listed(theirs, part) || renamed.contains_key(part) {
             continue;
@@ -151,7 +151,7 @@ fn parts(
             gone.push(path);
         }
     }
-    // each conflicted part the merged index names is one both sides hold: the commit taken in's copy kept (465 T06)
+    // each conflicted part the merged index names is one both sides hold: the copy of the commit taken in is kept
     let (at, note) = (format!("{d}/{INDEX}"), format!("{d}/{NOTE}"));
     let others = paths.iter().filter(|c| c.path != at && c.path != note);
     for (c, part) in others.filter_map(|c| Some((c, c.path.strip_prefix(&inside)?))) {

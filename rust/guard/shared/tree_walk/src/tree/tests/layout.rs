@@ -1,6 +1,5 @@
-// 463 T005 (step 2, unit G3): the walk's trees (FR-008), under the mirror's `.worktrees/` (`layout::WORKTREES`), the
-// coordinator's among them, each a linked worktree whose `.git` is a file. A write there is a tree's, never the mirror's, and a
-// `cd` into one is never rewritten.
+// The walk's trees under the mirror's `.worktrees/` (`layout::WORKTREES`), the coordinator's among them, each a linked worktree
+// whose `.git` is a file. A write there is a tree's, never the mirror's, and a `cd` into one is never rewritten.
 
 use super::{classify, input, judge, mirror, walk};
 

@@ -67,8 +67,8 @@ fn a_path_is_the_mirror_a_clone_elsewhere_or_unknown() {
         ],
         ["clone", "clone", "main", "elsewhere", "unknown"]
     );
-    // RED FIRST (485 T157): the project's records in the common directory (`l7r-close-out`, `l7r-reports`) are no part of the
-    // mirror's tree - T136's drift reply was refused there; git's own files in it stay the mirror's
+    // the project's records in the common directory (`l7r-close-out`, `l7r-reports`) are no part of the mirror's tree, so a
+    // review's reply can be written there; git's own files in it are the mirror's
     assert_eq!(
         [
             classify(Some("/m/.git/l7r-close-out/r.md"), "/m"),
@@ -187,7 +187,7 @@ fn the_walk_reads_each_tool_and_its_paths() {
         1
     );
     assert_eq!(walk("sed -i -f prog /tmp/f", None, &m, h).targets.len(), 0);
-    // T227: `perl -i` and `sed --in-place=SUFFIX` rewrite a file in place too
+    // `perl -i` and `sed --in-place=SUFFIX` rewrite a file in place too
     for (cmd, n) in [
         ("perl -pi -e s/a/b/ /tmp/f", 1),
         ("perl -i.bak -pe s/a/b/ /tmp/f /tmp/g", 2),
@@ -195,7 +195,7 @@ fn the_walk_reads_each_tool_and_its_paths() {
         ("perl -Mstrict -pe s/a/b/ /tmp/f", 0),
         ("perl --version /tmp/f", 0),
         ("sed --in-place=.bak s/a/b/ /tmp/f", 1),
-        // a script quoted around a space is blanked to '' and is still the script, or -e's argument
+        // a script with a space inside its quotes is one word, still the script or `-e`'s argument
         ("sed -i 's/a b/c/' /tmp/f", 1),
         ("sed -i -e 's/a b/c/' /tmp/f", 1),
         ("perl -pi -e 's/a b/c/' /tmp/f", 1),
@@ -221,14 +221,13 @@ fn the_walk_reads_each_tool_and_its_paths() {
             .len(),
         1
     );
-    // 451 T83: `'a b'` is the one word its quotes make, a file touch makes where the shell stands - blanked, it was no write
+    // `'a b'` is the one word its quotes make, a file touch makes where the shell stands
     assert_eq!(walk("touch \"/tmp/q\" 'a b'", None, &m, h).targets.len(), 2);
     assert_eq!(
         walk("touch ~/f", None, &m, h).targets[0].path.as_deref(),
         Some("/home/u/f")
     );
-    // a name no one assigns is empty, as bash reads it, so `$UNSET/f` is `/f` (451 T79's second round; what stays unknown keeps
-    // spec 204's D6, in `tests/binds.rs`)
+    // a name no one assigns is empty, as bash reads it, so `$UNSET/f` is `/f` (what stays unknown is in `tests/binds.rs`)
     assert_eq!(
         walk("touch $UNSET/f", Some(&m), &m, h).targets[0].class,
         "elsewhere"
@@ -264,8 +263,8 @@ fn the_walk_reads_each_tool_and_its_paths() {
 fn the_walk_judges_a_python_program_a_read_or_a_write() {
     let (_dir, m, _c) = mirror("python");
     let h = "/home/u";
-    // 451 T31: a program that only reads stays a target MARKED "read" (its own `;` and `|` not splitting the walk), one that
-    // can write and an unquoted one stay "shell"; the flags before `-c` and a minor version are read through
+    // a program that only reads stays a target marked "read" (its own `;` and `|` do not split the walk), while one that can
+    // write and an unquoted one are "shell"; the flags before `-c` and a minor version are read through
     let hows = |cmd: &str| -> Vec<&'static str> {
         walk_judged(cmd, Some("/tmp"), &m, h)
             .targets
@@ -289,8 +288,8 @@ fn the_walk_judges_a_python_program_a_read_or_a_write() {
     );
     assert!(hows("python3 -m json.tool x; python3 --version; python3 - <<<x").is_empty());
     assert!(walk("python3 x.py", Some("/tmp"), &m, h).targets.is_empty());
-    // 451 T42 (T31's stdin rule retired): a stdin program is judged by its own body, and the `-c` read beside one the walk
-    // reads is a read; beside one it cannot read (a missing file, any other upstream) the `-c` stays D5's write, as T31 had it
+    // a stdin program is judged by its own body. A `-c` read beside one the walk can read is a read; beside one it cannot read (a
+    // missing file, any other upstream) it counts as a write where the shell stands
     let heredoc =
         "python3 - <<'PY'\nimport pathlib\np = pathlib.Path('x'); p.write_text('y')\nPY\n";
     assert_eq!(hows(heredoc), ["shell"]);
@@ -376,8 +375,8 @@ fn each_verdict_and_its_words() {
 
 #[test]
 fn a_git_c_place_the_walk_cannot_resolve_is_judged_by_what_it_knows() {
-    // 451 T79's one rule: a `-C` whose start is in the mirror is the mirror, named; one whose start is outside the mirror's tree
-    // is no write there
+    // a `-C` whose known start is in the mirror is the mirror, named; one whose start is outside the mirror's tree is no write
+    // there
     let (_dir, m, c) = mirror("c-unresolved");
     let unnamed = judge(
         &input(&format!("git -C {m}/$U commit"), &m),
@@ -437,7 +436,7 @@ fn a_rewrite_moves_the_write_and_is_re_judged() {
     assert!(
         context_line(&stand, &m).contains("standing in") && stand.context()["command"].is_string()
     );
-    // 476 T05: the notice sends its reader to CLAUDE.md's section on the trees by its name since 463 step 11
+    // the notice sends its reader to CLAUDE.md's section on the trees by its name
     for v in [&cd, &stand] {
         let line = context_line(v, &m);
         assert!(line.contains("(CLAUDE.md, 'Worktrees')") && !line.contains("Session clones"));
@@ -520,8 +519,8 @@ fn the_walk_judges_a_python_program_run_from_stdin() {
             .map(|t| t.how)
             .collect()
     };
-    // 451 T42: a heredoc's body is judged by T31's reader - a writer is a write where the shell stands, a read no target (as
-    // every heredoc was before), and the `-c` read beside a read is a read: T31's stdin rule is retired for a judged program
+    // a heredoc's body is judged as a `-c` program is: a writer is a write where the shell stands, a reader is no target, and a
+    // `-c` read beside a reader is a read
     let writer = "python3 - <<'PY'\nimport pathlib\np = pathlib.Path('x'); p.write_text('y')\nPY\n";
     let reader =
         "python3 - a.html <<'PY'\nimport sys, re\nprint(len(open(sys.argv[1]).read()))\nPY\n";
@@ -529,17 +528,17 @@ fn the_walk_judges_a_python_program_run_from_stdin() {
     let w = walk_judged(writer, Some(&m), &m, h);
     assert_eq!(w.targets[0].segment, "python3 -  <<BODY");
     assert_eq!(w.targets[0].head, "python3 -  <<BODY");
-    // 451 T90: the head keeps the command past more than the segment's 120 characters of `VAR=value` prefixes, the wrappers
-    // and `timeout`'s duration kept, the prefixes among them dropped
+    // the head drops the `VAR=value` prefixes, however long, and keeps the wrappers and `timeout`'s duration, so the command
+    // shows where the segment's 120 characters end inside a prefix
     let long = format!("A={} env B=1 timeout 60 make x > out.log", "a".repeat(130));
     let w = walk_judged(&long, Some(&m), &m, h);
     assert!(!w.targets[0].segment.contains("make"));
     assert_eq!(w.targets[0].head, "env timeout 60 make x > out.log");
     assert_eq!(super::command_head("A=1 B=2"), "");
-    // 462 T371: the head is not cut - a `git -C <long path> worktree remove` keeps its verb past 120 characters
+    // the head is not cut: a `git -C <long path> worktree remove` keeps its verb past 120 characters
     let deep = format!("git -C /{} worktree remove --force /x", "d/".repeat(70));
     assert!(super::command_head(&deep).ends_with("worktree remove --force /x"));
-    // the readers of a walk's paths (house style, make-only, the bench) see no stdin program, as before: house style's D11
+    // the guards that read `walk`'s paths, house style among them, see no stdin program
     assert!(walk(writer, Some(&m), &m, h).targets.is_empty());
     assert!(hows(reader).is_empty());
     assert_eq!(hows(&format!("{reader}python3 -c 'print(1)'")), ["read"]);
@@ -593,8 +592,8 @@ fn the_walk_judges_a_python_program_run_from_stdin() {
     ] {
         assert_eq!(hows(cmd), want, "{cmd}");
     }
-    // a program the walk cannot read - a variable, a missing file, a directory, any other upstream - is judged as T31 left it:
-    // no target of its own, and a `-c` read beside it D5's write
+    // a program the walk cannot read - a variable, a missing file, a directory, any other upstream - is no target of its own, but
+    // a `-c` read beside it counts as a write where the shell stands
     for cmd in [
         "echo \"$CODE\" | python3",
         "python3 <<<\"$CODE\"",
@@ -610,8 +609,8 @@ fn the_walk_judges_a_python_program_run_from_stdin() {
     drop(dir);
 }
 
-// 451 T33: git's writing OPTIONS - found as T44 found its screen, each read-only subcommand's `--git-completion-helper` searched for an
-// option naming an output file or directory - land where they name, relative to `-C` or the shell; a read without one writes nothing.
+// Git's writing options land where they name, relative to `-C` or the shell, and a read without one writes nothing. The options
+// were found by searching each read-only subcommand's `--git-completion-helper` for one that names an output file or directory.
 #[test]
 fn a_git_option_that_writes_a_file_is_a_write_where_it_names() {
     let (_d, m, _c) = mirror("git-output");
@@ -680,8 +679,7 @@ fn git_writes(cmd: &str, m: &str) -> Vec<(Option<String>, &'static str)> {
         .collect()
 }
 
-// 490 T66 (490 T03's format review): `git revert` writes the tree and commits, so it is a write where git runs, as `cherry-pick`
-// is - it passed the walk unseen, on neither list.
+// `git revert` writes the tree and commits, so it is a write where git runs, as `cherry-pick` is.
 #[test]
 fn a_git_revert_is_a_write_where_git_runs() {
     let (_d, m, _c) = mirror("git-revert");
@@ -695,12 +693,10 @@ fn a_git_revert_is_a_write_where_git_runs() {
     );
 }
 
-// 451 T50: the twelve subcommands outside `GIT_WRITES`, each form's real write, measured 2026-11-21 (git 2.53.0, each form run in
-// a scratch repository and its work tree, `.git`, the directory beside it and the home compared before and after,
-// `/tmp/t50/scripts/writes.sh`): a form that changes a work tree writes where it lands - the new, removed or moved tree a
-// `worktree`, `clone` or `init <dir>` names, `config --file`'s file - or where git runs (`switch`, `bisect`, `sparse-checkout`,
-// `submodule`, a bare `init` of no directory); `config --global` writes the home's config; a form that writes only `.git` or
-// nothing is no write.
+// The subcommands outside `GIT_WRITES`, each form by what git 2.53.0 writes with it. A form that changes a work tree writes where
+// it lands: the new, removed or moved tree a `worktree`, `clone` or `init <dir>` names, or `config --file`'s file. Otherwise it
+// writes where git runs (`switch`, `bisect`, `sparse-checkout`, `submodule`, a bare `init` of no directory). `config --global`
+// writes the home's config. A form that writes only `.git` or nothing is no write.
 #[test]
 fn a_git_subcommand_writes_where_a_tree_changes_and_not_for_git_alone() {
     let (_d, m, _c) = mirror("git-tree");
@@ -723,8 +719,8 @@ fn a_git_subcommand_writes_where_a_tree_changes_and_not_for_git_alone() {
     assert_eq!(at("git clone -q https://h/o/r.git"), here("/r"));
     assert_eq!(at("git clone -q --bare /src/y"), here("/y.git"));
     assert_eq!(at("git clone --mirror h:o/r.git"), here("/r.git"));
-    // a name the walk cannot read: the clone lands where git runs (451 T79's second round: `$R` unassigned is empty, a `git clone`
-    // with no repository, which git refuses, so a substitution stands for the name it cannot read)
+    // a repository the walk cannot read: the clone lands where git runs. `$R` unassigned is empty, a `git clone` with no
+    // repository, which git refuses, so a substitution stands here for the name the walk cannot read
     assert_eq!(at("git clone $(cat url)"), here(""));
     assert!(at("git clone $R").is_empty());
     assert_eq!(at("git init -q /tmp/i"), named("/tmp/i"));
@@ -766,7 +762,7 @@ fn a_git_subcommand_writes_where_a_tree_changes_and_not_for_git_alone() {
     );
 }
 
-// 451 T50: the twelve's forms that write only `.git` or nothing (the same measurement as above) are no write.
+// The forms of the same subcommands that write only `.git` or nothing are no write.
 #[test]
 fn a_git_subcommand_that_writes_only_git_or_nothing_is_no_write() {
     let (_d, m, _c) = mirror("git-none");
@@ -834,11 +830,10 @@ fn a_git_subcommand_that_writes_only_git_or_nothing_is_no_write() {
     }
 }
 
-// 451 T50: the four misreadings a review found in T33's dropped addition (2026-11-20), pinned: `fetch -n` is `--no-tags`, not a
-// dry run - and no fetch writes the tree, `--dry-run` included (it writes `.git`, measured 2026-11-21); one value-option list
-// for all twelve - each subcommand's own, from its `-h` (`-f` is `config`'s `--file` and `worktree`'s `--force`, `-n` `clone`'s
-// `--no-checkout`, `-c` `clone`'s `--config` and `switch`'s `--create`); `config --global` writes the home's config, not where
-// git runs; and a running gate's `git stash list` read as a write where git runs (fixed by T33).
+// Four easy misreadings of git. `fetch -n` is `--no-tags`, not a dry run, and no fetch writes the tree, `--dry-run` included (it
+// writes `.git`). Each subcommand has its own options that take a value, so one list for all would misread them: `-f` is
+// `config`'s `--file` and `worktree`'s `--force`, `-n` is `clone`'s `--no-checkout`, `-c` is `clone`'s `--config` and `switch`'s
+// `--create`. `config --global` writes the home's config, not where git runs. And `git stash list` is no write.
 #[test]
 fn the_reviews_four_misreadings_stay_read() {
     let (_d, m, _c) = mirror("git-review");
@@ -859,8 +854,7 @@ fn the_reviews_four_misreadings_stay_read() {
     assert!(at("git stash list").is_empty() && at("git stash show -p").is_empty());
 }
 
-// 451 T33, its round-3 gate replay (measured 2026-11-20): `chmod`'s mode and `chown`'s owner are not files - `chmod +x
-// $C/scripts/a.sh` was refused as a write of `+x` where the shell stood (refusals#124, #125, #132, window#256).
+// `chmod`'s mode and `chown`'s owner are not files: `chmod +x $C/scripts/a.sh` writes no `+x` where the shell stands.
 #[test]
 fn a_mode_or_an_owner_is_not_a_file_written() {
     let (_d, m, _c) = mirror("chmod-mode");
@@ -886,8 +880,7 @@ fn a_mode_or_an_owner_is_not_a_file_written() {
     );
 }
 
-// 451 T33: a Python write carries the program it comes from, so a guard can read which files its body names; any other write
-// carries none.
+// A Python write carries the program it comes from, so a guard can read which files its body names. Any other write carries none.
 #[test]
 fn a_python_write_carries_its_program() {
     let (_d, m, _c) = mirror("program");
@@ -920,7 +913,7 @@ fn a_python_write_carries_its_program() {
     );
 }
 
-// `os.path.realpath` of a path that need not exist, moved here from `finished_run_hooks` (451 T58).
+// `os.path.realpath` of a path that need not exist.
 #[test]
 fn a_path_is_resolved_whether_or_not_it_exists() {
     use std::path::Path;
@@ -944,9 +937,9 @@ mod builds;
 
 mod looks;
 
-// A hang pin's deadline (451 T103's form, T112): the test `name` (its path in this crate) run again as a child with `var` set, which
-// does the work and prints its answer; whether it passed within `secs`, and what it printed. A search that never ends is killed at
-// the deadline and fails its test, rather than holding the run.
+// A deadline for a search that might never end. The test `name` (its path in this crate) is run again as a child with `var` set,
+// which does the work and prints its answer; the result is whether it passed within `secs`, and what it printed. A child that
+// never ends is killed at the deadline and fails its test, rather than holding the run.
 pub(super) fn answers_in_time(name: &str, var: &str, secs: u64) -> (bool, String) {
     use std::time::{Duration, Instant};
     let mut child = std::process::Command::new(std::env::current_exe().unwrap())
@@ -978,7 +971,7 @@ mod layout;
 mod make_dir;
 mod scripts;
 
-// 485 T157: a walk that knows only where a place starts reads the project's records in the common directory as elsewhere too.
+// A walk that knows only where a place starts reads the project's records in the common directory as elsewhere too.
 #[test]
 fn a_place_known_only_by_its_start_under_the_records_is_elsewhere() {
     assert_eq!(

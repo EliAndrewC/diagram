@@ -1,35 +1,36 @@
-// A SPEC-ONLY FILING GOES ONTO `develop` AT ONCE (468 T192; lane-195's tier review, f251; the GM, `specs/464-develop-to-main-tier/
-// request.md` line 113: "it sounds like we need a process change if it's possible to go 40 minutes with a task not being abloe to
-// be worked because the develop branch is red! Whether that's reading tasks from staging, or pushing them directly to develop or
-// something else."). At `start-base` `develop` a handout's tree starts at `develop`, and 468 T186 passes over a task whose line
-// `develop` lacks until the correctness tier promotes `staging` - a wait a red `staging` made unbounded.
+// A spec-only filing goes onto `develop` at once. Where `start-base` is `develop`, a handout's tree starts at `develop` and a task
+// whose line `develop` lacks is passed over. Without this, such a task would wait until the correctness tier promotes `staging`, and a
+// red `staging` makes that wait unbounded.
 //
-// [`filed`]: once `make file-staged` moved `staging` from `tip` to `to`, and every path that move changed is spec-only ([`spec_only`]:
-// the record of the work, no engine code and no Rust), the move's change is laid onto `develop`'s tip as a commit of its own (a
-// three-way merge with `tip` as base, so a line a hand-in wrote on `staging` stays off `develop`; a conflicted `specs/*/tasks.md`
-// or `plan.md` settled by `spec_files.rs`'s rules on that base, 477 T235, which lay the filing's lines alone beside a hand-in's
-// change to the file), `staging` takes that commit by a merge first - so `staging` always holds `develop` - and `develop` is moved
-// onto it by the swap. A filing carrying anything else, a change that does not lay onto `develop`, a second task line it would put
-// there, a tick whose task's record or plan section waits on `staging` (`record.rs`), or a swap lost to another writer leaves
-// `develop` as it stood: the filing waits for the promotion, said in one line. One that conflicts and only adds - tasks, their plan
-// sections, queue lines, words at the end of request.md - is put into `develop`'s own copies (`additions.rs`, 497 T45). A line written by a hand-in comes with code and still waits (468 T186).
+// [`filed`] runs once `make file-staged` has moved `staging` from `tip` to `to`. Where every path that move changed is spec-only
+// ([`spec_only`]: the record of the work, no engine code and no Rust), it lays the move's change onto `develop`'s tip as a commit of
+// its own. That is a three-way merge with `tip` as base, so a line a hand-in wrote on `staging` stays off `develop`; a conflicted
+// `specs/*/tasks.md` or `plan.md` is settled by `spec_files.rs`'s rules. `staging` takes the commit by a merge first, so that
+// `staging` always holds `develop`, and then `develop` is moved onto it by the swap.
 //
-// THE REFS A FILING'S OWN DOOR REGENERATES (490 T72): `make file-staged` commits each ident's `refs.json` its change moved beside it
-// (`process_refs.rs`, 483 T32), so a line naming an ident was never spec-only: 490 T71, a close-out's fix round, stayed on `staging`
-// and its next command, `make builder-brief`, was refused. Such a file ([`regenerated`]) holds no filing: the rest is laid, and
-// `develop` keeps its own copy until the promotion brings `staging`'s. Never laid with the rest: it reads the whole tree, so
-// `staging`'s copy is not `develop`'s, and two copies conflict at the next [`promote`]. A DECISION.
+// `develop` stays as it stood, and one line says that the filing waits for the promotion, where:
+// - the filing changes any path that is not spec-only;
+// - `staging`'s tip before the filing does not hold `develop`, or `staging` cannot take the laid commit;
+// - its change does not lay onto `develop`, unless it only adds: tasks, their plan sections, queue lines or words at the end of
+//   request.md are then put into `develop`'s own copies (`additions.rs`);
+// - it would put a second task line there for one id, or take off a task line `staging` still holds;
+// - it ticks a task whose record or plan section waits on `staging` (`record.rs`);
+// - the swap was lost to another writer.
 //
-// [`promote`]: the correctness tier, `develop`'s other writer, moves `develop` to a snapshot it ran green; where a filing moved
-// `develop` meanwhile by spec-only commits, the snapshot and `develop`'s tip are merged (a conflicted tasks.md or plan.md by
-// `spec_files.rs`'s rules, 477 T235), `staging` takes the merge, and `develop` moves onto it - in place of the error a lost swap was (`develop was moved by another writer`). A move by anything else is still
-// that error, the caller's to say ([`Unmoved::Moved`]); a merge that stops is said with what conflicts ([`Unmoved::Conflict`], 489 T99). The merge is taken wherever the green commit lacks `develop`'s tip (468 T195), not only where
-// `develop` moved during the run: a filing taken before the snapshot leaves a bisection's first prefix without it, and its
-// spec-only test reads what the merge adds to the green commit.
+// A task line that a hand-in wrote is no part of a filing: it reaches `develop` with its code, at the promotion.
+// `make file-staged` commits, beside a change, the `refs.json` of each ident the change touched. Such a file ([`regenerated`]) does not
+// hold the filing back, or no line naming an ident could be filed at once. It is not laid either: it is made from the whole tree, so
+// `staging`'s copy would be wrong on `develop`, and the two copies would conflict at the next [`promote`]. `develop` keeps its own
+// until the promotion brings `staging`'s.
 //
-// A TASK BLOCK WHOSE TWO COPIES DIFFER is a choice between the sides that no rule makes (`carry/once.rs`, 477 T234): a filing that
-// meets one waits for the promotion, unless it lays as an addition (`additions.rs`); a promotion that meets one leaves `develop`
-// where it stood, the conflict named ([`Unmoved::Conflict`]).
+// [`promote`] is the move of the correctness tier, `develop`'s other writer, to a snapshot it ran green. Where filings moved
+// `develop` meanwhile, by spec-only commits alone, the snapshot and `develop`'s tip are merged, `staging` takes the merge and `develop`
+// moves onto it. A move by anything else is the caller's to report ([`Unmoved::Moved`]), and so is a merge that stops, with what
+// conflicts ([`Unmoved::Conflict`]). The merge is made wherever the green commit lacks `develop`'s tip, not only where `develop` moved
+// during the run: the first prefix of a bisection can lack a filing taken before the snapshot.
+//
+// Where the two copies of a task's block differ, no rule chooses between them (`carry/once.rs`). A filing that meets such a block waits
+// for the promotion, unless it lays as an addition; a promotion that meets one is an [`Unmoved::Conflict`].
 
 use std::path::Path;
 
@@ -80,15 +81,13 @@ fn commit(tree: &Path, of: &str, parents: &[&str], msg: &str) -> Result<String, 
     must(tree, &args)
 }
 
-// `c` put under `staging`: `staging`'s tip merged with it and the swap made, a lost swap done again on the tip that stands; the tip
-// `staging` then holds, or why not (a conflict, or the swap lost past [`TAKE_TRIES`]).
+// `c` put under `staging`: `staging`'s tip is merged with it and the swap made, a lost swap done again on the tip that then stands.
+// Returns the tip `staging` holds afterward, or why not (a conflict, or the swap lost past [`TAKE_TRIES`]).
 //
-// `made_of`, where not empty, is the commits `c`'s change was made of (a filing's `to`; a promotion's green commit and filings):
-// while the tip holds them all, `staging` already holds all `c` brings, so the merge keeps the tip's own tree (477 T221: a text
-// merge on develop's tip as base laid the filing's block a second time beside `staging`'s own, 477 T220 twice at 1cce64d821).
-// A promotion's two (489 T99) are two merge bases of the tip and `c`, whose own merge git hands the rules as the base, conflict
-// markers and all: check-3178's index `stage 1 is not JSON`, its 16.5 minutes of green thrown away - every one of the 20 greens
-// the lane's log held stopped so (2026-12-08 to 2026-12-18) had both sides on `staging`, replayed in a scratch clone.
+// `made_of`, where not empty, is the commits `c`'s change was made of: a filing's `to`, or a promotion's green commit and filings.
+// While the tip holds them all, `staging` already has everything `c` brings, so the merge keeps the tip's own tree. A text merge there
+// goes wrong: it lays a filing's block a second time beside `staging`'s own, and a promotion's two commits are two merge bases, whose
+// own merge git hands the rules as the base with its conflict markers in it.
 fn under_staging(tree: &Path, c: &str, made_of: &[&str]) -> Result<Result<String, String>, String> {
     for _ in 0..=TAKE_TRIES {
         let tip = branches::tip(tree, STAGING)?.unwrap_or_default();
@@ -102,7 +101,7 @@ fn under_staging(tree: &Path, c: &str, made_of: &[&str]) -> Result<Result<String
         let kept = if held {
             Ok(must(tree, &["rev-parse", &format!("{tip}^{{tree}}")])?)
         } else {
-            // a tasks.md or plan.md both changed merged by the carry's rules (477 T224, `spec_files.rs`)
+            // a tasks.md or plan.md that both sides changed is merged by the carry's rules
             spec_files::merged(tree, None, &tip, c)?
         };
         let of = match kept {
@@ -158,7 +157,7 @@ impl Track {
     }
 }
 
-// The fast track of a filing that moved `staging` from `tip` to `to` (the module's doc), in `tree`, a tree of the clone.
+// The fast track of a filing that moved `staging` from `tip` to `to` (the file's opening comment), in `tree`, a tree of the clone.
 //
 // # Errors
 // A git call that fails.
@@ -186,7 +185,7 @@ pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
     if let Some(p) = rest.iter().find(|p| !spec_only(p)) {
         return Ok(Track::Waits(format!("it carries {p}, not spec-only")));
     }
-    // the filing without the refs its door regenerated (490 T72): a commit no branch holds, the lay's side alone
+    // the filing without the refs its door regenerated: a commit no branch holds, made only to be one side of the merge
     let laid = if refs.is_empty() {
         to.to_owned()
     } else {
@@ -200,7 +199,7 @@ pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
     };
     let of = match spec_files::merged(tree, Some(tip), &d, &laid)? {
         Ok(of) => of,
-        // a filing that only adds is put into develop's own copies (497 T45, until 498 T16)
+        // a filing that only adds is put into develop's own copies
         Err(why) => match additions::laid(tree, tip, &d, &laid) {
             Ok(of) => of,
             Err(more) => {
@@ -227,7 +226,7 @@ pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
             taken.join("; ")
         )));
     }
-    // 477 T226: a removal git reads as of develop's one copy of a line `staging` still holds (a duplicate taken out of `staging`)
+    // git's merge can read a duplicate line taken out of `staging` as the removal of develop's one copy of it
     let lost = super::taken_ids::lost(tree, &d, to, &f)?;
     if !lost.is_empty() {
         return Ok(Track::Waits(format!(
@@ -235,7 +234,7 @@ pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
             lost.join(", ")
         )));
     }
-    // 490 T68's repair r631, 489 T95: a tick whose task's record or plan section waits on `staging` waits with it (`record.rs`)
+    // a tick whose task's record or plan section waits on `staging` waits with it
     let awaited = record::awaited(tree, &d, to, &f)?;
     if !awaited.is_empty() {
         return Ok(Track::Waits(format!(
@@ -260,9 +259,9 @@ pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
     })
 }
 
-// A commit `c` of spec-only paths made on `develop`'s tip `d`, put onto `develop` (468 T278: the direct route's tick of a task whose
-// box a filing put on `develop` and main lacks): `staging` takes it by a merge first, as a filing's commit ([`filed`]), then `develop`
-// moves onto it by the swap.
+// Puts onto `develop` a commit `c` of spec-only paths that was made on its tip `d`: the tick of a task that took the direct route, its
+// box put on `develop` by a filing and not yet on main. `staging` takes it by a merge first, as in [`filed`], then `develop` moves
+// onto it by the swap.
 //
 // # Errors
 // A path not spec-only, a merge into `staging` that does not go, a swap lost, or a git call that fails.
@@ -286,13 +285,13 @@ pub enum Unmoved {
     // `develop` stands at this tip, moved there by another writer or lacking in the green commit's history.
     Moved(String),
     // `develop` at `stands` took spec-only filings alone, and the green commit does not merge with them, or the merge with
-    // `staging`: `why` names what conflicts (489 T99).
+    // `staging`: `why` names what conflicts.
     Conflict { stands: String, why: String },
 }
 
-// The correctness tier's move of `develop` to `green` (a snapshot or prefix it ran green, holding `base`), `develop` standing at
-// `now` (`base` where nothing else moved it): `develop`'s new tip - `green`, or `green` merged with spec-only filings `develop` took
-// meanwhile, `staging` holding the merge (the module's doc) - or why it was not moved ([`Unmoved`]).
+// The correctness tier's move of `develop` to `green`, a snapshot or prefix it ran green, which holds `base`. `develop` stands at
+// `now`, which is `base` where nothing else moved it. Returns `develop`'s new tip - `green`, or `green` merged with the spec-only
+// filings `develop` took meanwhile, `staging` holding that merge - or why it was not moved ([`Unmoved`]).
 //
 // # Errors
 // A git call that fails.
@@ -304,8 +303,8 @@ pub fn promote(
 ) -> Result<Result<String, Unmoved>, String> {
     let mut now = now.to_owned();
     for _ in 0..=TAKE_TRIES {
-        // 468 T195: by what `green` holds too, not by `now == base` alone - a filing put onto develop before the snapshot was taken
-        // leaves `base` at it and a bisection's first prefix without it
+        // `now == base` alone is not enough: a filing put onto develop before the snapshot was taken leaves `base` at that filing and a
+        // bisection's first prefix without it
         let to = if now == base && holds(tree, &now, green)? {
             green.to_owned()
         } else {
@@ -316,8 +315,8 @@ pub fn promote(
                 Ok(of) => of,
                 Err(why) => return Ok(Err(Unmoved::Conflict { stands: now, why })),
             };
-            // what the merge adds to `green`, read from the trees: a criss-cross (a prefix and develop's earlier merge of the one
-            // before it with the filing) has two merge bases, and one of them reads the prefix's own code as develop's
+            // What the merge adds to `green` is read from the trees. The merge bases would not do: where develop had already merged the
+            // prefix before this one with the filing, there are two, and from one of them the prefix's own code reads as develop's.
             if not_spec(tree, green, &of)?.is_some() {
                 return Ok(Err(Unmoved::Moved(now)));
             }

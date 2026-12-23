@@ -1,15 +1,15 @@
-// The md-size bar at a filing onto `staging` (477 T411, RN-190): [`md_sized`].
+// The md-size bar at a filing onto `staging`: [`md_sized`].
 
 use std::path::Path;
 
 use super::super::branches::{self, STAGING};
 use super::must;
 
-// THE MD-SIZE BAR AT THE FILING (477 T411, RN-190): `checks`' md-size asked in process in the scratch tree `aside`, a clean checkout
-// of the filing's `head` (no draft of the clone's in it), over the .md files `head` changed since its merge base with `staging` - after
-// the roll-overs, so what it refuses is a file no tool rolls (a reviewer-notes part, a row-index CLAUDE.md). The refusal, nothing
-// filed and `staging` unmoved, none where it is clean. WHY: the session's own commits reached `staging` unjudged and were first
-// refused at the lane, as a builder's were before `hand_in/md_size.rs`.
+// `checks`' md-size asked in this process over the .md files `head` changed since its merge base with `staging`, in the scratch tree
+// `aside`, a clean checkout of the filing's `head` with no draft of the clone's in it. It runs after the roll-overs, so what it refuses
+// is a file no tool rolls (a reviewer-notes part, a row-index CLAUDE.md). Returns the refusal, nothing filed and `staging` unmoved, or
+// none where all is clean. Without it the session's own commits would reach `staging` unjudged and first be refused at the lane;
+// `hand_in/md_size.rs` asks the same of a builder's.
 pub(super) fn md_sized(aside: &Path, head: &str) -> Result<Option<String>, String> {
     let Some(base) = branches::tip(aside, STAGING)?
         .map(|tip| must(aside, &["merge-base", &tip, head]))
