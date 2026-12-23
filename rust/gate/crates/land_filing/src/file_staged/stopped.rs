@@ -1,4 +1,4 @@
-// What a stopped filing says ([`reply`]), moved out of `file_staged.rs` at the 1,000-line bar (494 T50).
+// What a stopped filing says ([`reply`]).
 
 use std::fmt::Write as _;
 use std::path::Path;

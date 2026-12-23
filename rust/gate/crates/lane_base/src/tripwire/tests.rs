@@ -29,7 +29,7 @@ fn a_task_s_pins_are_its_pinning_ejections_one_a_batch_keyed_by_feature_and_task
         eject("461-1", "aaaaaaaa01", "red", "r1"),
         // the same batch again (a kill between an entry and its lines): one pin
         eject("461-1", "aaaaaaaa01", "red", "r1"),
-        // another feature's T02 pins nothing of 461's
+        // the same task id of another feature pins nothing here
         eject("999-1", "bbbbbbbb01", "red", "r2"),
         // a conflict and the ruling's own ejection pin nothing
         eject("461-2", "aaaaaaaa02", "conflict", "r3"),
@@ -77,7 +77,7 @@ fn a_trip_is_a_task_pinned_in_another_batch_its_subject_and_files_its_pins() {
         json!({"repair": "r2", "attempt": "two.log"}),
     ];
     let tasks = ["T02".to_owned(), "T05".to_owned()];
-    // this batch's own pin is no earlier one: in batch 461-2, T02's pin before is 461-1's
+    // this batch's own pin is no earlier one: the pin before is the other batch's
     let in_two = trips(&lane, &repairs, &hand_ins, "461", &tasks, "461-2");
     assert_eq!(
         in_two,
@@ -112,7 +112,7 @@ fn a_trip_is_a_task_pinned_in_another_batch_its_subject_and_files_its_pins() {
         },
     ];
     assert_eq!(subject("461", &both), "lane-461-T02-T05");
-    // 461 T128: two features' T02 in one batch ask under subjects of their own
+    // one task id of two features in one batch asks under subjects of their own
     assert_ne!(subject("461", &in_two), subject("462", &in_two));
     assert_eq!(files(&both, "one.log"), ["one.log"]);
     assert_eq!(subject("461", &[]), "lane-461-");
@@ -151,7 +151,7 @@ fn a_hold_awaits_its_ruling_until_the_ruling_s_ejection_names_its_batch() {
     filed.push(json!({"event": "eject", "of_batch": "461-1", "why": "arbiter"}));
     filed.push(json!({"event": "eject", "of_batch": "461-2", "why": "red"}));
     assert_eq!(awaiting(&filed).len(), 1);
-    // another held change's ruling filed leaves this one awaited (461 T101: a batch of two features stops once for each)
+    // another held change's ruling filed leaves this one awaited: a batch of two features stops once for each
     filed.push(
         json!({"event": "eject", "of_batch": "461-2", "why": "arbiter", "change": "bbbbbbbb01"}),
     );

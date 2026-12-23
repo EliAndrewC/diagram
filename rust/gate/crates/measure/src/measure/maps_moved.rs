@@ -1,24 +1,24 @@
-// "Did my change move this map's drawing, against HEAD?" - the comparison a wave records (feature 429 FR-004, D170; feature 449 T77, from
-// `maps_moved.py`; its ground moved by T230).
+// "Did my change move this map's drawing, against HEAD?" The question is answered against HEAD and never against a copy taken by
+// hand: a copy made after something has already redrawn the maps says that nothing moved.
 //
-// Answered against HEAD, never against a scratch copy: feature 328 wave 68 (2026-10-09) copied the manifests after a gate test had already
-// regenerated them and recorded four hamlets unchanged while Sawada's board had moved 76 degrees.
+// A live map's drawing is what the generation cache published for it: its entry's artifacts, hard-linked into the map's folder (a
+// hamlet's gitignored `.driver.json` and `.driver.svg`, a sheet's `.html` and `.png`, and a generated compound's `.svg`). The
+// tracked `<name>.json` beside a hamlet is no drawing: nothing rewrites it, so a comparison of it would say unchanged whatever
+// moved.
 //
-// WHAT A DRAWING IS NOW (449 T230): a live map's drawing is what the generation cache published for it - its entry's artifacts, hard-linked
-// into the map's folder (a hamlet's gitignored `.driver.json` and `.driver.svg`, a sheet's `.svg`, `.html` and `.png`). The comparison
-// this replaced diffed tracked `.json` manifests against HEAD, but a hamlet's tracked `<name>.json` is the deleted Python's, never
-// rewritten, and no sheet's drawing is tracked at all, so it said unchanged for every map whatever moved (a check passing the bad,
-// `docs/process/feature-work/part-2.md`).
+// HEAD's drawing is taken from the mirror, the main checkout (`record::repo::mirror_of`). No tree keeps a drawing per commit, and
+// drawing HEAD again means building its engines and drawing every map in a worktree, about three minutes. But `render-sync` draws
+// every live map in the mirror at the mirror's HEAD after each landing. So the mirror's drawing of a map is HEAD's wherever all of
+// this holds:
 //
-// HEAD'S DRAWING IS THE MIRROR'S: no tree keeps a drawing per commit, and drawing HEAD again means building HEAD's engines in a detached
-// worktree (a cold render-sync - the engines built in a new target directory, every live map drawn, the index and the site - took
-// 171 s, measured by T222). But `render-sync` draws every live map in the mirror
-// (the main checkout the layout resolver names, `record::repo::mirror_of`: the checkout holding `.worktrees/`, 463 T055;
-// the old shape's clone under `.clones/` gone by 476 T40) at the mirror's HEAD after each landing, so its drawing of a map IS HEAD's wherever HEAD's inputs for that
-// map are the mirror's: the engines' sources (the whole of `rust/`, compared as git trees - a key broader than the engine only makes a
-// miss), the map's spec, and each file its engine reported reading (the mirror's read table), compared as git objects; the mirror's tracked
-// files its HEAD's; and the mirror's entry current (`is_current`, read-only, no engine built). Anything else is NOT COMPARED with its
-// reason - never "unchanged".
+// - HEAD's inputs for the map are the mirror's: the engines' sources (the whole of `rust/`, compared as git trees, which is
+//   broader than the engines and so can only miss a comparison), the map's spec, and each file its engine reported reading (the
+//   mirror's read table), compared as git objects, but for fonts and other files outside the repository, which are the same files
+//   for both trees;
+// - the mirror's tracked files are its HEAD's;
+// - the mirror's cache entry is current (`is_current`, which only reads and builds no engine).
+//
+// A map HEAD does not have is reported moved. Anything else is NOT COMPARED with its reason, never "unchanged".
 //
 // Research: plumbing - NONE: reports which drawings moved, deciding nothing about a map
 

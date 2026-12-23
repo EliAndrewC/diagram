@@ -1,5 +1,5 @@
-// 477 T362: a feature's archive index and note under `staging` by the archive's merge rule - check-2238 and check-2244's promotions
-// stopped on `specs/477-lane-builder-followups/archive/INDEX.md (no rule merges it)`, two ticks on two branches each adding a part.
+// A feature's archive index and note under `staging` by the archive's merge rule. Without it a promotion stops on `archive/INDEX.md`
+// whenever two ticks on two branches have each added a part.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -199,8 +199,7 @@ fn parts_in(root: &Path, tree: &str) -> Vec<String> {
         .collect()
 }
 
-// RED FIRST (477 T372, 465 T05's fold): T8 ticked on both sides into parts of two names - `staging`'s part, holding T8 alone,
-// removed, the tick's kept. The old code said `index.json (a task archived on both sides: T8)` and merged nothing.
+// T8 ticked on both sides into parts of two names: `staging`'s part, holding T8 alone, is removed and the tick's kept.
 #[test]
 fn a_task_archived_on_both_sides_keeps_the_tick_s_part_alone() {
     let (_d, root, tree, index) = both(
@@ -217,8 +216,7 @@ fn a_task_archived_on_both_sides_keeps_the_tick_s_part_alone() {
     assert!(note.contains("| tasks-done.md | 2 |"), "{note}");
 }
 
-// RED FIRST (477 T372, 465 T05): `staging`'s part holds T8, which the tick archived too, and T9: T9 stays in it, renumbered 3,
-// T8's box cut from it.
+// `staging`'s part holds T8, which the tick archived too, and T9: T9 stays in it, renumbered 3, T8's box cut from it.
 #[test]
 fn a_part_holding_a_twice_archived_task_and_another_keeps_the_other_renumbered() {
     let (_d, root, tree, index) = both(
@@ -250,8 +248,8 @@ fn a_part_holding_a_twice_archived_task_and_another_keeps_the_other_renumbered()
     );
 }
 
-// 477 T372, 465 T05: the tick archived T8 into a part the base already held (no part added, so `staging`'s keeps its name):
-// `staging`'s part keeps T9 alone at its own name, T8's box cut from it.
+// The tick archived T8 into a part the base already held, so no part is added and `staging`'s keeps its name: `staging`'s part keeps T9
+// alone at its own name, T8's box cut from it.
 #[test]
 fn a_twice_archived_task_in_a_part_not_renamed_is_cut_in_place() {
     let (_d, root) = tiers("fast-track-archive-fold-in-place");
@@ -292,9 +290,8 @@ fn a_twice_archived_task_in_a_part_not_renamed_is_cut_in_place() {
     );
 }
 
-// RED FIRST (477 T372, 465 T06's split): both sides add `002-T5-T5.md` (an add/add conflict on the part) and one more part each:
-// the tick's copy keeps the name, `staging`'s twice-archived copy folds into it, `staging`'s T9 renumbered after the tick's T8.
-// The old code said `002-T5-T5.md (no rule merges it)`.
+// Both sides add `002-T5-T5.md` (an add/add conflict on the part) and one more part each: the tick's copy keeps the name, `staging`'s
+// twice-archived copy folds into it, and `staging`'s T9 is renumbered after the tick's T8.
 #[test]
 fn a_part_of_one_name_both_sides_added_keeps_the_tick_s_copy() {
     let (_d, root, tree, index) = both(
@@ -324,8 +321,8 @@ fn a_part_of_one_name_both_sides_added_keeps_the_tick_s_copy() {
     );
 }
 
-// RED FIRST (477 T372, 465 T06): a part of one name whose `staging` copy holds T6, which the tick's (T5, T7) does not: the tick's
-// copy keeps the name, `staging`'s split out as part 3 with T6 alone.
+// A part of one name whose `staging` copy holds T6, which the tick's (T5, T7) does not: the tick's copy keeps the name, `staging`'s is
+// split out as part 3 with T6 alone.
 #[test]
 fn a_part_of_one_name_holding_another_task_splits_it_out() {
     let (_d, root, tree, index) = both(
@@ -358,7 +355,7 @@ fn a_part_of_one_name_holding_another_task_splits_it_out() {
     );
 }
 
-// RED FIRST (477 T372, 465 T06): the part of one name alone in conflict (both indexes and notes alike): the tick's copy kept.
+// The part of one name alone in conflict (both indexes and notes alike): the tick's copy is kept.
 #[test]
 fn a_part_of_one_name_alone_in_conflict_keeps_the_tick_s_copy() {
     let (_d, root) = tiers("fast-track-archive-same-alone");
@@ -437,9 +434,9 @@ fn an_archive_index_the_rule_cannot_merge_is_said_with_its_path() {
     );
 }
 
-// 489 T99: check-3178's promotion. The hand-in and a filing each archived a task, `staging` took both and then a third, so the
-// promotion's merge of the two meets `staging` over two merge bases: git's own base of them is a text with conflict markers, which
-// the archive's rule read as `stage 1 is not JSON`, and the green was thrown away. `staging` holds both sides: its tree stands.
+// The hand-in and a filing each archived a task, `staging` took both and then a third, so the promotion's merge of the two meets
+// `staging` over two merge bases. git's own base of them is a text with conflict markers, which the archive's rule cannot read as JSON,
+// and a green snapshot would not be promoted. `staging` holds both sides, so its tree stands.
 #[test]
 fn a_green_and_a_filing_staging_already_holds_both_of_go_onto_develop_with_staging_s_tree_kept() {
     let (_d, root) = tiers("fast-track-archive-held-both");

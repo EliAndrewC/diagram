@@ -1,4 +1,4 @@
-// The lane's tree's one lock (461 T113): tried, waited for, named for its waiter, let go when dropped (`land-alone.sh`, which took the same file, retired by 461 T30).
+// The lane's tree's one lock: tried, waited for, named for its waiter, let go when dropped.
 
 use std::time::Duration;
 
@@ -34,7 +34,7 @@ fn a_wait_lasts_while_another_holds_it_and_takes_it_when_let_go() {
     drop(first);
     let second = waiter.join().unwrap().unwrap();
     assert_eq!(holder(&common), "the lane's batch 461-7, resumed");
-    // 470 T156: let go, its name cleared
+    // let go, its name cleared
     drop(second);
     assert_eq!(holder(&common), "");
 }
@@ -59,7 +59,7 @@ fn a_directory_that_cannot_hold_the_file_is_said_naming_it() {
     let said = wait(&common, "x").unwrap_err();
     assert!(said.contains("not-a-dir"), "{said}");
     assert_eq!(holder(&common), "");
-    // make lane's line (461 T116) says nothing it cannot read
+    // `make lane`'s line says nothing where it cannot read the lock
     assert_eq!(status_line(&common), "");
 }
 
@@ -72,7 +72,7 @@ fn a_flock_that_could_not_be_run_is_said_naming_the_file() {
     assert!(named, "{said}");
 }
 
-// 461 T116: `make lane`'s line names the holder, and says the runner waits only where the runner is not the holder.
+// `make lane`'s line names the holder, and says the runner waits only where the runner is not the holder.
 #[test]
 fn a_held_tree_is_said_with_its_holder_and_a_free_one_not() {
     let dir = scratch("tree-lock-line");

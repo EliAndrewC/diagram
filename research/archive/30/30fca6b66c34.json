@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-22T21:13:09+00:00",
+ "final_url": "https://dl.ndl.go.jp/api/iiif/995204/R0000093/full/2400,/0/default.jpg",
+ "first": "30/30fca6b66c34/20261222T211308Z",
+ "gm_copies": [],
+ "keys": [
+  "niigata-shokogyoshi-1910-ndl"
+ ],
+ "notes": [],
+ "outcome": "archived",
+ "path": "30/30fca6b66c34/20261222T211308Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "567bb7a81564a61c34d770ce4ad36fbc57d1f6856f4594dd190fe725709a709e",
+ "url": "https://dl.ndl.go.jp/api/iiif/995204/R0000093/full/2400,/0/default.jpg"
+}

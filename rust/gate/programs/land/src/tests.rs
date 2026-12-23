@@ -1,5 +1,5 @@
-// 499 T38: the land program's lane is `l7r-gate`'s, asked through the launcher - a verb runs here, a landing is handed to `l7r-gate`
-// whole, and each step after a hand-in, a filing or a tick is asked only where the lane would do something.
+// The land program's lane is asked through the launcher: a verb runs here, a landing is handed over whole, and each step after a
+// hand-in, a filing or a tick is asked only where the lane would do something.
 
 use std::path::Path;
 

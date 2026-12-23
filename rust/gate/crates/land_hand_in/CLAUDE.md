@@ -10,7 +10,8 @@ In `src/hand_in/`:
 - `based.rs`, `staged.rs`: which base, and the hand-in onto `staging`.
 - `since_base.rs`: commits already in the tree. `scratch.rs`: scratch files set aside. `late.rs`: a note filed on the task while its
   builder worked.
-- `kept_work.rs`: the work kept as a commit before anything else. `turn.rs`: one hand-in at a time from the tip to the move.
+- `kept_work.rs`: the work kept as a commit before anything else. `turn.rs`: one hand-in at a time from the tip to the move,
+  or, where the work builds its own tools, at the move alone.
 - `committed.rs`: the first pass, the tick, the commit and the move of the branch.
 - `past_filing.rs`: the move lost to a filing, made again without the rest.
 - `onto_staging.rs`: `ONTO_STAGING=1`, the work brought onto the tip and no further.

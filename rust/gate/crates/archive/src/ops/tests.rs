@@ -656,6 +656,7 @@ fn row(w: &World, url: &str, v: &Value) {
     crate::manifest::write_row(&w.root, url, v).unwrap();
 }
 
+// Asserts PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told.
 #[test]
 fn find_answers_by_url_key_and_words() {
     let w = world("ops-find");

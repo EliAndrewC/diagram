@@ -1,6 +1,6 @@
-// 477 T88, RED FIRST: the pages tree's commits filed onto `staging` at its page-session queue's end (`l7r-gate land --file-pages`),
-// and the tree synced to `staging`'s tip for the next queue. Before it `make file-staged` refused the pages tree as "a linked tree,
-// not the clone", and 454's 34 research commits sat in it until the coordinator carried them by hand (0f5299d561, 2026-12-07).
+// The pages tree's commits filed onto `staging` at its page-session queue's end (`l7r-gate land --file-pages`), and the tree synced to
+// `staging`'s tip for the next queue. `make file-staged` refuses that tree, so without this door its commits would wait for somebody to
+// carry them by hand.
 
 use std::path::PathBuf;
 
@@ -13,10 +13,9 @@ use l7r_gate_land_base::testkit::TASKS;
 
 const PAGE: &str = "research/questions/0001-x.html";
 
-// 477 T154, RED FIRST: a hand filing of the pages tree under a running page-session queue is refused, nothing done - the runner's
-// mark (`page-queue.running` in the tree's own git directory: its pid and run log) naming a live process whose argv holds that run
-// log; here this test's own process, its binary standing for the log. Before it `make file-pages` filed the tree whatever ran
-// there, and a filing moves its checkout under the running session.
+// A hand filing of the pages tree under a running page-session queue is refused, nothing done, since a filing moves the tree's checkout
+// under the running session. The runner's mark (`page-queue.running` in the tree's own git directory: its pid and run log) names a live
+// process whose argv holds that run log; here this test's own process, its binary standing for the log.
 #[test]
 fn a_hand_filing_under_a_running_queue_is_refused() {
     let w = World::new("file-pages-running", STAGED);
@@ -43,7 +42,7 @@ fn a_hand_filing_under_a_running_queue_is_refused() {
     assert_ne!(w.rev(STAGING), before);
 }
 
-// 477 T154: a mark its runner left when it was killed outright - its run log in no live process's argv - holds nothing.
+// A mark its runner left when it was killed outright - its run log in no live process's argv - holds nothing.
 #[test]
 fn a_mark_left_by_a_killed_runner_holds_nothing() {
     let w = World::new("file-pages-stale", STAGED);
@@ -107,7 +106,7 @@ fn the_pages_tree_s_commits_are_filed_onto_staging_and_the_tree_stands_at_its_ti
         said.stdout
     );
     assert!(!said.stdout.contains("the clone"), "{}", said.stdout);
-    // a hand-in moves staging; the next page commit is replayed onto it (477 T591), the tree at the tip
+    // a hand-in moves staging; the next page commit is replayed onto it, the tree at the tip
     w.hand_in(&[("docs/a.md", "a hand-in\n")]);
     page_commit(&pages, "<p>two</p>\n");
     let said = file_pages(&pages);
@@ -121,7 +120,7 @@ fn the_pages_tree_s_commits_are_filed_onto_staging_and_the_tree_stands_at_its_ti
     assert!(pages.join("docs/a.md").is_file());
 }
 
-// 501 T97: two queues at once, each in a tree of its own, and each one's end files its own onto `staging`, the second onto the first's.
+// Two queues at once, each in a tree of its own: each one's end files its own onto `staging`, the second onto the first's.
 #[test]
 fn two_queues_trees_are_each_filed_by_their_own_end() {
     let w = World::new("file-pages-two", STAGED);
@@ -182,8 +181,8 @@ fn only_the_pages_tree_files_by_its_door_and_the_hand_door_refuses_it() {
     let pages = pages_tree(&w);
     page_commit(&pages, "<p>one</p>\n");
     let before = w.rev(STAGING);
-    // a builder's tree, or the coordinator's, is not the pages tree: its refusal names the clone, the door it files by, whole - the
-    // pages tree's rewrite of the filing's words never reaches it (477 T92)
+    // a builder's tree, or the coordinator's, is not the pages tree: its refusal names the clone, the door it files by, whole - the pages
+    // tree's rewrite of the filing's words never reaches it
     for tree in [&w.tool, &w.root] {
         let said = file_pages(tree);
         assert_eq!(said.code, 2, "{}", said.stdout);
@@ -302,11 +301,8 @@ fn merged_on(
     git(tree, &["rev-parse", "HEAD"])
 }
 
-// 477 T147, RED FIRST: C8's queue's end (run-2b44f498, 2026-12-07) stopped on a merge whose two sides each merged the same two
-// commits (a criss-cross: two merge bases, so git's base is a virtual merge of them holding its own conflict, and the tasks.md
-// hunk had base lines no rule settles), and on its checks brief, a stub both sides added and the session appended to. The hand
-// took staging's side for the first and the session's for the second; the rules do so now, and the stop that remains names the
-// door's own make target.
+// A queue's end after a criss-cross, each side having merged the same two commits: the replay leaves the pages tree's merge out, so
+// tasks.md stays as `staging` has it. A checks brief that `staging` holds as a stub and the session appended to takes the session's text.
 #[test]
 fn a_criss_cross_merge_and_a_checks_brief_the_session_appended_to_file_by_the_rules() {
     let w = World::new("file-pages-crossed", STAGED);
@@ -354,8 +350,8 @@ fn a_criss_cross_merge_and_a_checks_brief_the_session_appended_to_file_by_the_ru
     );
 }
 
-// 477 T147: a filing the rules cannot finish names the pages tree's own door to run again once it is merged by hand - `make
-// file-staged` refuses that tree.
+// A filing the rules cannot finish names the pages tree's own door to run again once it is merged by hand: `make file-staged` refuses that
+// tree.
 #[test]
 fn a_stopped_filing_names_make_file_pages() {
     let w = World::new("file-pages-stop-door", STAGED);
@@ -384,10 +380,8 @@ fn a_stopped_filing_names_make_file_pages() {
     assert!(!said.stderr.contains("make file-staged"), "{}", said.stderr);
 }
 
-// 477 T157, RED FIRST (lane-294's f370): every other reply `filing` can give from the pages door names `make file-pages` too, never
-// `make file-staged`, which refuses that tree - a directory held back ("the next make file-staged files it then"), a swap lost past
-// the bound ("run make file-staged again") and a commit made in the tree under the filing ("the next make file-staged files it").
-// T147's rewrite took two exact phrases and left these three.
+// Every other reply `filing` can give from the pages door names `make file-pages` too, never `make file-staged`, which refuses that tree: a
+// directory held back, a swap lost past the bound and a commit made in the tree under the filing.
 #[test]
 fn no_pages_tree_reply_names_make_file_staged() {
     let proc = std::path::Path::new("/proc");
@@ -439,9 +433,9 @@ fn no_pages_tree_reply_names_make_file_staged() {
     names_its_own_door(&said, "moved under the filing");
 }
 
-// A filing from the pages door whose tree's move to the tip stops on a session's untracked file the tip adds (477 T355 left the
-// pages tree alone moving): the tree left at its own commit and the move named - to `staging` where nothing was held, to its own
-// merge with the tip where a page session's draft spec was held back.
+// A filing from the pages door whose tree's move to the tip stops on a session's untracked file the tip adds: the tree left at its own
+// commit and the move named - to `staging` where nothing was held, to its own merge with the tip where a page session's draft spec was held
+// back.
 #[test]
 fn a_pages_filing_whose_move_stops_leaves_the_tree_and_names_where_to_go() {
     for (tag, held) in [

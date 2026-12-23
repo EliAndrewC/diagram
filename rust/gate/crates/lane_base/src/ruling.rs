@@ -1,5 +1,6 @@
-// THE ROUND ARBITER'S RULING ON A BATCH (494 T35, moved down from `end.rs`): where rulings are read and whether one names a batch - read
-// by `make lane-end`, `make lane-eject` and the moot of a repair a ruling closed.
+// The round arbiter's ruling: where rulings are read, and whether one names a given batch, repair or commit. Every verb that acts
+// on a ruling asks it: ending a batch or ejecting a change by hand, mooting a repair, carrying the correctness tier past a
+// commit.
 
 use l7r_gate_core::Reply;
 use std::path::{Path, PathBuf};
@@ -20,9 +21,8 @@ pub fn names_batch(text: &str, id: &str) -> bool {
     })
 }
 
-// The trees whose `specs/*/arbiter.jsonl` are read: the one the verb runs in, then the coordinator's tree, where the arbiter records a
-// ruling uncommitted (the layout resolver's: today's clone, `/diagram/.worktrees/coordinator` in the develop branch layout, never
-// the main checkout; 463 T068), once each.
+// The trees whose `specs/*/arbiter.jsonl` are read, once each: the one the verb runs in, then the coordinator's, where the
+// arbiter records a ruling before anything commits it. Never the main checkout, which lags behind.
 #[must_use]
 pub fn roots(common: &Path, cwd: &Path) -> Vec<PathBuf> {
     let top = git(cwd, &["rev-parse", "--show-toplevel"])

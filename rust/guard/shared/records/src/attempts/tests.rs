@@ -36,6 +36,7 @@ fn logged(root: &Path) -> Vec<Value> {
     read(root, LOG).unwrap()
 }
 
+// Asserts PAGE_FETCH_CHECKED_FIRST.blocked_never_stored.
 #[test]
 fn a_line_is_made_and_written() {
     let (_d, root, rec) = world("line");
@@ -111,6 +112,8 @@ fn a_line_is_made_and_written() {
     );
 }
 
+// Asserts PAGE_FETCH_CHECKED_FIRST.every_read_recorded.
+// Asserts PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told.
 #[test]
 fn seen_reports_and_records_once_a_fetch() {
     let (_d, root, rec) = world("seen");

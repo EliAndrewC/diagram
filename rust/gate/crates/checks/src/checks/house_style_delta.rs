@@ -169,11 +169,11 @@ fn words() -> Regex {
 // PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick
 fn findings(root: &Path) -> Vec<String> {
     let words = words();
-    let base_text = git_text(root, &["merge-base", "HEAD", "origin/main"]);
-    let base = if base_text.trim().is_empty() {
+    let base_text = l7r_gate_core::delta_base::of(root);
+    let base = if base_text.is_empty() {
         "HEAD"
     } else {
-        base_text.trim()
+        &base_text
     };
     let (added, removed) = delta_lines(root, base);
     let mut out = Vec::new();

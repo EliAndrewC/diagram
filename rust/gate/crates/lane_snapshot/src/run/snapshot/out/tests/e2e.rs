@@ -1,6 +1,6 @@
-// THE PICK TEST KEPT END TO END (491 T20): [`same`] reads each commit's author, author time and subject from git - git's own
-// work, which no value stands in for; whether two readings are one commit is [`super::super::same_by`]'s, tested beside it on
-// values. Beside it repair r674's reading of what a held change made, from git's own diffs.
+// What a hold-out reads from a real repository. [`same`] reads each commit's author, author time and subject from git, which no
+// value given by a test can stand in for; whether two such readings are one commit is [`super::super::same_by`]'s, tested on
+// values. What a held change made is read from git's own diffs.
 
 use std::path::Path;
 
@@ -36,8 +36,8 @@ fn git_reads_a_pick_as_its_commit() {
     assert!(!same(at, &one, &two));
 }
 
-// Repair r674 (lane-628): a held change's new paths, read from its own diff - a file added into the directory it made, or an edit to a
-// path it added, rests on it; a file of a directory that stood before does not, and nothing rests on a hold that added nothing.
+// A held change's new paths are read from its own diff. A file added into a directory it made, or an edit to a path it added, rests
+// on it. A file of a directory that stood before does not, and nothing rests on a hold that added nothing.
 #[test]
 fn a_commit_touching_what_a_held_change_made_rests_on_it() {
     use super::super::rests::{made_by, rests_on, under};
@@ -56,7 +56,7 @@ fn a_commit_touching_what_a_held_change_made_rests_on_it() {
     assert!(rests_on(dir, &added_in, &footprint));
     assert!(rests_on(dir, &edit, &footprint));
     assert!(!rests_on(dir, &beside, &footprint));
-    // 499 T59: the paths of a commit's change on what the held change made, those beside it left
+    // only the paths that rest on what the held change made are listed, not those beside them
     put(dir, "new/deep/src/fix.rs", "fix\n");
     let fix = made(dir, "old/c.txt", "a fix-up in the split and beside it");
     assert_eq!(under(dir, &fix, &footprint), ["new/deep/src/fix.rs"]);
@@ -73,10 +73,10 @@ fn made(at: &Path, file: &str, subject: &str) -> String {
     git(at, &["rev-parse", "HEAD"])
 }
 
-// A hold-out over what git alone shows (468 T176): the batch's own revert `r` of the change `a` was made on the held change, so its
-// pick stops and the change is reverted again by itself, and the batch's fix-up, on the held change's line too, is read as the fix-up;
-// a candidate formed again holds the same change out again. Where a commit stands on `a`, the revert cannot be made again: the
-// hold-out's error, the tree left clean, for the ejected code would return.
+// The batch's own revert `r` of the change `a` was made on the held change, so its pick stops and the change is reverted again by
+// itself. The batch's fix-up, on the held change's line too, is read as the fix-up. A candidate formed again holds the same change
+// out again. Where a commit stands on `a`, the revert cannot be made again: the hold-out ends in an error with the tree left clean,
+// since the ejected code would come back.
 #[test]
 fn a_hold_out_makes_the_batch_s_revert_again_and_stops_where_it_cannot() {
     let dir = repo("lane-out-revert");

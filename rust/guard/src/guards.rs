@@ -1,23 +1,26 @@
-// The guards by name, in the crates that hold them (494 T41, 501 T46): five family crates beside this one, and three of the shared
+// The guards by name, in the crates that hold them (494 T41, 501 T46, 501 T94): seven family crates beside this one, and three of the shared
 // crates (`l7r_event_log`, `l7r_hooks`, `l7r_set_down`), which hold five guards between them. `lib::guards`
 // runs them in their fixed order (plan D2).
 
 #[cfg(test)]
 mod case_tables;
 pub use l7r_event_log::guards::event_log_hooks;
+pub use l7r_guard_builders::guards::{
+    builder_confine_hooks, builder_stop_hooks, last_run_hooks, pool_idle_hooks,
+};
 pub use l7r_guard_command_rules::guards::{
     context_cap_hooks, gate_hooks, gate_write_hooks, guard_file_hooks, make_only_hooks,
     no_poll_hooks, readme_hooks, shell_check_hooks, static_runs_hooks,
 };
+pub use l7r_guard_questions::guards::{escalation_hooks, wake_calls_hooks};
 pub use l7r_guard_run_state::guards::{
     agent_stall_hooks, blocked_fetch_hooks, builder_pool_hooks, engine_freeze_hooks,
     finished_run_hooks, measure_hooks, new_file_hooks, pair_hooks, phase_source_hooks,
     stall_watchdog_hooks,
 };
 pub use l7r_guard_session::guards::{
-    agent_model_hooks, agent_prefix_hooks, builder_brief_hooks, builder_confine_hooks,
-    builder_stop_hooks, coordinator_hooks, escalation_hooks, last_run_hooks, pool_idle_hooks,
-    review_round_hooks, wake_calls_hooks, workflow_hooks,
+    agent_model_hooks, agent_prefix_hooks, builder_brief_hooks, coordinator_hooks,
+    review_round_hooks, workflow_hooks,
 };
 pub use l7r_guard_tree_rules::guards::{
     archive_first_hooks, batching_hooks, budget_change_hooks, check_bundle_hooks, checks_hooks,

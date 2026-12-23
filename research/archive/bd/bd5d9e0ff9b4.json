@@ -1,0 +1,20 @@
+{
+ "captured": "2026-12-23T02:06:33+00:00",
+ "final_url": "https://archive.org/stream/b22289379/b22289379_djvu.txt",
+ "first": "bd/bd5d9e0ff9b4/20261223T020630Z",
+ "gm_copies": [],
+ "keys": [
+  "customs-fisheries-catalogue-1883"
+ ],
+ "notes": [
+  "0437-what-did-a-fishing-household-make-in-a-year-and-how-did-that-compare-with-a-farm.notes.html",
+  "0438-how-seasonal-was-fishing-and-what-did-fishermen-do-the-rest-of-the-year.notes.html",
+  "0439-how-bad-was-a-bad-year-for-fishermen-and-what-did-the-sea-take.notes.html"
+ ],
+ "outcome": "archived",
+ "path": "bd/bd5d9e0ff9b4/20261223T020630Z",
+ "reason": "",
+ "revision": "",
+ "sha256": "0b20f39a699186ca41bb51b0916b210c9e7fedde9bd1efd5336c40f70cd2a44f",
+ "url": "https://archive.org/stream/b22289379/b22289379_djvu.txt"
+}

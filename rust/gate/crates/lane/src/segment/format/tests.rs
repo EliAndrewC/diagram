@@ -1,139 +1,140 @@
-// 499 T44: the line's format string - its fields filled, a conditional part shown only where its own fields have values, a format
-// that does not read refused with why, and the tracked file reading.
+// 499 T44, 502 T02: the line's template - its fields filled, its ifs and its arithmetic, its free layout, a file that does not read
+// giving way to the last that did, and a draft's errors named.
 
-use super::{format_line, parse, read, render, Fields, Node, DEFAULT, FILE};
+use std::path::Path;
 
-fn said(format: &str, f: &Fields) -> String {
-    render(&parse(format).unwrap(), f)
+use super::{faults, fill, line, Fields, Value, BUILT_IN, FILE, KEPT, NAMES};
+
+fn said(template: &str, f: &Fields) -> String {
+    fill(template, f).unwrap()
+}
+
+// `text` at `home`'s settings file.
+fn put(home: &Path, text: &str) {
+    l7r_gate_core::ci::fixtures::put(home, FILE, text);
 }
 
 #[test]
-fn a_part_shows_only_where_its_own_fields_have_values() {
+fn a_template_tests_compares_and_reckons_with_the_fields() {
     let mut f = Fields::default();
-    f.set("builders", &6);
-    f.count("doc", 0);
+    f.count("builders", 6);
+    f.count("max", 9);
+    f.set("promoting_minutes", 75);
+    f.set("promoting_state", "checking");
+    // a number against a number, with else, and two fields against each other
+    let busy =
+        "{% if queued > 20 %}busy{% elif queued %}{{ queued }} queued{% else %}idle{% endif %}";
+    assert_eq!(said(busy, &f), "idle");
     f.count("queued", 17);
-    f.maybe("main_waits", None);
-    let format = "{builders}[ + {doc}doc] / x[, {queued} queued][ ({main_waits})]";
-    assert_eq!(said(format, &f), "6 / x, 17 queued");
-    f.count("doc", 2);
-    assert_eq!(said(format, &f), "6 + 2doc / x, 17 queued");
-    // a field outside any part with no value says nothing; an inner part decides for itself
-    assert_eq!(said("a{cr}b", &f), "ab");
-    let nested = "[{builders} up[ + {lr}LR]]";
-    assert_eq!(said(nested, &f), "6 up");
-    f.set("lr", &1);
-    assert_eq!(said(nested, &f), "6 up + 1LR");
-    // a tested field shows its part and prints nothing
-    let flag = "[{?main_waits}waits]";
-    assert_eq!(said(flag, &f), "");
-    f.set("main_waits", &super::YES);
-    assert_eq!(said(flag, &f), "waits");
-    // an empty value hides its part as no value does
-    f.set("cr", &"");
-    assert_eq!(said("[<{cr}>]", &f), "");
-}
-
-#[test]
-fn alternatives_show_the_first_whose_fields_have_values_else_the_last() {
-    let mut f = Fields::default();
-    let format = "[{validating} validating|{?validation_off}off|[{validation_queued} queued|empty][ ({validation_stuck})]]";
-    assert_eq!(said(format, &f), "empty");
-    f.set("validation_stuck", &"stuck");
-    assert_eq!(said(format, &f), "empty (stuck)");
-    f.count("validation_queued", 2);
-    assert_eq!(said(format, &f), "2 queued (stuck)");
-    f.set("validation_off", &super::YES);
-    assert_eq!(said(format, &f), "off");
-    f.set("validating", &3);
-    assert_eq!(said(format, &f), "3 validating");
-    // the last shown where none has its values, its own fields empty; a `|` outside any part is text
-    assert_eq!(said("[{doc}d|{cr}c] | x", &Fields::default()), "c | x");
-}
-
-#[test]
-fn a_format_that_does_not_read_says_why() {
-    let why = |s: &str| parse(s).unwrap_err();
-    let unknown = why("{nope}");
-    assert!(unknown.contains("no field `{nope}`"));
-    assert!(why("x {builders").contains("never closed"));
-    assert!(why("{bui{lders}").contains("never closed"));
-    assert!(why("x }").contains("`}` with no `{`"));
-    assert!(why("[{builders}").contains("`[` with no `]`"));
-    assert!(why("x]").contains("`]` with no `[`"));
-    assert!(why("[ · ]").contains("no field of its own"));
-    assert!(why("[a|{max}]").contains("no field of its own"));
-    assert!(why("[{max}|b|c]").contains("no field of its own"));
+    assert_eq!(said(busy, &f), "17 queued");
+    f.count("queued", 21);
+    assert_eq!(said(busy, &f), "busy");
     assert_eq!(
-        parse("a{max}{?doc}").unwrap(),
-        [
-            Node::Text("a".to_owned()),
-            Node::Field("max".to_owned()),
-            Node::Test("doc".to_owned())
-        ]
+        said(
+            "{% if builders < max %}{{ max - builders }} free{% endif %}",
+            &f
+        ),
+        "3 free"
     );
-    assert!(why("{?nope}").contains("no field `{?nope}`"));
+    // a state by its name, and the minutes since a time
+    let state = "{% if promoting_state == \"checking\" %}testing{% endif %} {{ promoting_minutes // 60 }}h{{ promoting_minutes % 60 }}";
+    assert_eq!(said(state, &f), "testing 1h15");
 }
 
 #[test]
-fn the_file_s_one_line_is_read_and_a_bad_one_falls_back_saying_so() {
-    let dir = l7r_gate_core::ci::fixtures::repo("lane-segment-format");
-    let home = dir.path();
-    let mut f = Fields::default();
-    f.set("max", &6);
-    // no file: the built-in format, unsaid
-    let (nodes, note) = read(home);
-    assert_eq!((nodes, note), (parse(DEFAULT).unwrap(), None));
-    std::fs::create_dir_all(home.join("docs/settings")).unwrap();
-    let put = |text: &str| std::fs::write(home.join(FILE), text).unwrap();
-    put("# a comment\n\n{max} slots\n");
-    let (nodes, note) = read(home);
-    assert_eq!((render(&nodes, &f), note), ("6 slots".to_owned(), None));
-    for (text, why) in [
-        ("{max\n", "never closed"),
-        ("# only a comment\n", "no format line"),
-        ("{max}\n{max}\n", "two format lines"),
-    ] {
-        put(text);
-        let (nodes, note) = read(home);
-        assert_eq!(nodes, parse(DEFAULT).unwrap());
-        let note = note.unwrap();
-        assert!(note.contains(why) && note.contains("the built-in format used"));
+fn a_field_with_nothing_to_say_is_false_and_reckons_as_nothing() {
+    let f = Fields::default();
+    for (name, _) in NAMES {
+        let test = format!("{{% if {name} %}}set{{% else %}}none{{% endif %}}");
+        assert_eq!(said(&test, &f), "none", "{name}");
     }
-}
-
-// The tracked file reads, so the line the GM sees is its format and not the fallback - every field one this build names, so a
-// misspelt field, which `read` would show as empty (501 T02), is red here.
-#[test]
-fn the_tracked_format_reads() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let (_, note) = read(&root);
-    assert_eq!(note, None);
-    let text = std::fs::read_to_string(root.join(FILE)).unwrap();
-    assert_eq!(format_line(&text).and_then(parse).err(), None);
-}
-
-// 501 T02: a format naming a field newer than the build (499 T81's `{fix}` at `staging`, the kept build without it, 2026-12-21)
-// keeps its own words and order, the new field's parts hidden, with no note - where it had been set aside for the built-in format
-// and the note listing every field. A fault of form still falls back.
-#[test]
-fn a_field_newer_than_the_build_reads_as_one_with_no_value() {
-    let dir = l7r_gate_core::ci::fixtures::repo("lane-segment-format-newer");
-    let home = dir.path();
-    std::fs::create_dir_all(home.join("docs/settings")).unwrap();
-    let put = |text: &str| std::fs::write(home.join(FILE), text).unwrap();
-    let mut f = Fields::default();
-    f.set("builders", &2);
-    f.set("max", &6);
-    put("{builders}[ + {newer}fix] / {max} builders[{?flag_newer} held]{newer}\n");
-    let (nodes, note) = read(home);
+    assert_eq!(said("{{ queued - 1 }}", &f), "-1");
+    // 501 T02: a name newer than the build reads as nothing, no error
     assert_eq!(
-        (render(&nodes, &f), note),
-        ("2 / 6 builders".to_owned(), None)
+        said(
+            "{{ builders }}{% if newer %} + {{ newer }}fix{% endif %}{{ newer }}",
+            &f
+        ),
+        "0"
     );
-    put("{builders}[ + {newer}fix\n");
-    let (nodes, note) = read(home);
-    assert_eq!(nodes, parse(DEFAULT).unwrap());
-    assert!(note.is_some_and(|n| n.contains("a `[` with no `]`")));
-    assert!(parse("{newer}").is_err());
 }
+
+#[test]
+fn the_layout_is_free_and_a_comment_line_prints_nothing() {
+    let mut f = Fields::default();
+    f.count("max", 9);
+    let laid = "# a comment, {{ queued\n{{ max }} builders\n  ,  2 queued\n·\n( testing\n ; rebuilding )\n";
+    assert_eq!(
+        said(laid, &f),
+        "9 builders, 2 queued · (testing; rebuilding)"
+    );
+}
+
+#[test]
+fn an_error_names_its_line_in_the_file() {
+    let f = Fields::default();
+    let why = |t: &str| fill(t, &f).unwrap_err();
+    // the comment line counts
+    let open = why("# a comment\n{{ max }}\n{% if queued %}");
+    assert!(open.contains("(in status-line.jinja:3)"), "{open}");
+    let sum = why("{{ max }}\n{{ promoting_state - 1 }}");
+    assert!(sum.contains("(in status-line.jinja:2)"), "{sum}");
+    assert_eq!(why("# only a comment\n"), "it prints nothing");
+}
+
+#[test]
+fn a_file_that_does_not_read_gives_way_to_the_last_that_did_saying_so() {
+    let dir = l7r_gate_core::ci::fixtures::scratch("lane-segment-format");
+    let (home, common) = (dir.path().join("home"), dir.path().join("common"));
+    let mut f = Fields::default();
+    f.count("max", 6);
+    // no file: the built-in format, unsaid
+    let built_in = fill(BUILT_IN, &f).unwrap();
+    assert_eq!(line(&home, &common, &f), (built_in.clone(), None));
+    // broken before any read: the built-in one, said
+    put(&home, "{{ max\n");
+    let (now, note) = line(&home, &common, &f);
+    assert_eq!(now, built_in);
+    let note = note.unwrap();
+    assert!(note.starts_with("docs/settings/status-line.jinja does not read (syntax error: "));
+    assert!(note.ends_with("(in status-line.jinja:1)): the built-in one is used"));
+    // a good one is kept, and stands in for a broken one with the fields of now
+    put(&home, "{{ max }} slots\n");
+    assert_eq!(line(&home, &common, &f), ("6 slots".to_owned(), None));
+    f.count("max", 7);
+    for broken in ["{{ max\n", "{{ promoting_state - 1 }}\n", "\n"] {
+        put(&home, broken);
+        let (now, note) = line(&home, &common, &f);
+        assert_eq!(now, "7 slots");
+        assert!(note.unwrap().ends_with(": the last one that did is used"));
+    }
+    // mended, it is the file's again, and the one kept is replaced
+    put(&home, "{{ max }} trees\n");
+    assert_eq!(line(&home, &common, &f), ("7 trees".to_owned(), None));
+    assert_eq!(line(&home, &common, &f), ("7 trees".to_owned(), None));
+    let kept = std::fs::read_to_string(common.join(crate::log::DIR).join(KEPT));
+    assert_eq!(kept.unwrap(), "{{ max }} trees\n");
+}
+
+#[test]
+fn a_draft_s_faults_name_a_misspelt_field_and_an_error_in_a_state_not_reached_now() {
+    assert_eq!(
+        faults("{{ max }} {{ range(2) | length }}"),
+        Vec::<String>::new()
+    );
+    assert_eq!(faults(BUILT_IN), Vec::<String>::new());
+    // a name of the template's own is no field; one nothing sets is
+    let found = faults("{% set free = max - builders %}{{ free }} {{ quued }}");
+    assert_eq!(found.len(), 1);
+    assert!(found[0].starts_with("no field `quued` (the fields: builders, doc, "));
+    // met only where promotion is stuck, and said once
+    let found = faults(
+        "{{ max }}{% if promoting_state == \"stuck\" %}{{ promoting_state - 1 }}{% endif %}",
+    );
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].ends_with(", with `promoting_state` \"stuck\""));
+    let found = faults("{{ max");
+    assert!(found[0].starts_with("syntax error: "), "{found:?}");
+}
+
+mod tracked;

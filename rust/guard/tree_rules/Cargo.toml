@@ -1,4 +1,4 @@
-# One of the five families `l7r_guard` is split into (494 T41, by 494 T16's module graph): the guards on what a call writes or reads in the tree: the records, the research, the branches, the discards.
+# One of the seven families `l7r_guard` is split into (494 T41, by 494 T16's module graph): the guards on what a call writes or reads in the tree: the records, the research, the branches, the discards.
 # WHY: the one crate's test harness compiled at 1.09 GB, and an edit of one guard recompiled every guard
 # (docs/records/measurements/2026-12-18/494-t16-shared-guard-split/results.md). `l7r_guard` runs every family's guards in its fixed order.
 # GUARD_EDIT_OK: 494 T41 - the guard crate split by family; no guard's check changes

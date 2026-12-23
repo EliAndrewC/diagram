@@ -1,16 +1,16 @@
-// THE RE-CHECK'S SEAM (feature 491 T04; plan D1, D6): what a red asks of `staging`'s tip ([`super`]'s doc), as
-// [`crate::run::seam`]'s loop - the reader's [`Desc`], the decider [`next`], the actor [`super::act`]. The order is the run's own:
+// The order in which a red is checked again on `staging`'s tip ([`super`]). [`next`] decides each call from the description and the
+// outcomes so far, so it is tested with no git; [`super::act`] makes the call.
 //
-// 1. no re-check where no crate-scoped run answers the red, `staging` has no tip, that tip is the snapshot (the batch's frozen one or
-//    the one it now runs: it holds nothing newer), or the batch re-checked at that tip already;
-// 2. the tip checked out; a checkout that fails puts HEAD back and drops nothing;
-// 3. the one run over the crates as the tip has them - none where a path has no crate there, or where a `cover` run does not answer
-//    the red's `test` units there (465 T23) - and the tree put back;
-// 4. where it ran, its line, and the repair dropped where it was green.
+// 1. Nothing is checked where no run over a few crates answers the red, `staging` has no tip, that tip is a snapshot of the batch
+//    (the one it first froze or the one it now runs), or the batch has checked at that tip already.
+// 2. The tip is checked out. Where that fails, HEAD is put back and nothing is dropped.
+// 3. The one run is made over the crates as the tip has them, and the tree is put back. There is no run where a path has no crate
+//    there, or where a `cover` run does not answer the red's `test` units.
+// 4. Where it ran, its line is written, and the repair is dropped where it was green.
 
 use crate::run::seam::Action;
 
-// THE DESCRIPTION the reader reads before the step.
+// What is read before the first call.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub(in crate::run) struct Desc {
     // the one run's step and paths ([`super::checkable`])
@@ -21,7 +21,7 @@ pub(in crate::run) struct Desc {
     pub snapshots: [String; 2],
     // the batch re-checked at `tip` already
     pub done: bool,
-    // the tree's HEAD, put back
+    // the tree's HEAD, to be put back
     pub back: String,
 }
 
@@ -32,13 +32,13 @@ pub(in crate::run) struct OnTip {
     pub cover: bool,
 }
 
-// What the actor does, one call each.
+// The calls.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(in crate::run) enum Do {
     // the tip checked out and the red's paths read on it
     Tip(String),
     Run { step: String, crates: Vec<String> },
-    // HEAD put back, what a run wrote in the tree discarded first where one was `checked` out
+    // HEAD is put back; where the tip was `checked` out, what a run wrote in the tree is discarded first
     Back { checked: bool },
     Line { code: i32, crates: Vec<String> },
 }
@@ -53,7 +53,7 @@ pub(in crate::run) enum Outcome {
     Line { code: i32 },
 }
 
-// THE DECIDER: the next call after `outs`, or the step's end: whether the repair is dropped.
+// The next call after `outs`, or the end: whether the repair is dropped.
 pub(in crate::run) fn next(d: &Desc, outs: &[Outcome]) -> Action<Do, bool> {
     let Some((step, tip)) = asks(d) else {
         return Action::End(false);

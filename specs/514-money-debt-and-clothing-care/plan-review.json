@@ -1,0 +1,152 @@
+{
+ "feature": "514-money-debt-and-clothing-care",
+ "plan_sha256": "8ff865ce7ab72114eb39c762d7838b99a0e952a2e72a26acfdb817c7aaa3299d",
+ "blocks": {
+  "preamble": {
+   "sha256": "92e1b2c1ee836797a7c7b18995eb7ac1b4956f9eab998c13029cb14cc79bb3f8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23"
+  },
+  "## Summary": {
+   "sha256": "5f3ab0df34ab7a684a178c7659627109ead54bfd5b71cf355621d9840965adce",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23"
+  },
+  "## Technical Context": {
+   "sha256": "da76eb9884fb6fd1f5acc166eeb4ca812815ed8bf7623b751e7fadfb601549aa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23"
+  },
+  "## Performance bookends": {
+   "sha256": "5ee1a0a30f4cf155051070f1dd713a06677d65c7603d3ea5e038eb92b501cbc4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23"
+  },
+  "## Constitution Check": {
+   "sha256": "611382cb573edff7e36d48ce68d615ac12db7193a97479ba2a8945297a2fcc2b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23"
+  },
+  "## Decisions": {
+   "sha256": "6f22fa54763381104527904b71fa4f8c17873c3cd66183a38b1f7badbdcf4cf9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23"
+  },
+  "## Task sections": {
+   "sha256": "4235c91434b7d7d87cdb6e7b21147772bee35b1882d1189eb1ab7412e0a6cc45",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23"
+  },
+  "### T01 Approach (checklist part A)": {
+   "sha256": "b82b052eafc70435e579a7271f0380b0e97dcef755c28930e4b29d7c2587d374",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "9b3054740ec52b0e78f005f3a59a158631804ccd0937d7f77f4520b06a3bbb60",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23"
+  },
+  "### T03 Approach (checklist part A)": {
+   "sha256": "11f5a7bfbb0d8c2d8ffb69e299c00fbfa469206a667179f18db6d684c513e313",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "819707d1567c81cefc953fedec983e2d63ea21e13ea0e9ff09088ec51953968b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23"
+  },
+  "### T05 Approach (checklist part A)": {
+   "sha256": "96ab5d188ee718f9e7eb5691d01c545497159a3815fb6c24f2947bf674f76f40",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "06a994260b517315268e28aa0d262827aa7aa46b9abee287c04935734b3b186b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23"
+  },
+  "### T07 Approach (checklist part A)": {
+   "sha256": "05705d49e8353f83686e60e1f6917f7efbf246caeb1adf89b756cbe8e205a25a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23"
+  },
+  "### T08 Approach (checklist part A)": {
+   "sha256": "d352beb1fcab3b74b05afb070d94d298d3c857ffb7691fa63ecbd111f62b1b0a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23"
+  }
+ },
+ "reviewed": "2026-12-23",
+ "declared": "spec-fidelity",
+ "decisions": [
+  {
+   "id": "TC-leads",
+   "summary": "The passes are leads; a write session reads each passage itself, and their arithmetic, matching and verdicts are tested",
+   "class": "within",
+   "why": "FR-003 and the edge cases on scans and arithmetic"
+  },
+  {
+   "id": "TC-cap",
+   "summary": "One question an issue question, splits along Japan and China or topics, each brief ranks its sources and the rest goes to a continuation",
+   "class": "within",
+   "why": "FR-003, FR-004: work is sent on, not cut"
+  },
+  {
+   "id": "D1",
+   "summary": "One search pass a queue; eight archive searches owed under the memory hold, silences provisional and named as open; no queue waits",
+   "class": "within",
+   "why": "the spec leaves the passes to the plan; FR-001 and FR-006 are kept"
+  },
+  {
+   "id": "D2",
+   "summary": "Interest and who was in debt in two new questions, no comparative one; the draft table not cited; Goldsmith's sources sought first, each of the four figures judged; silences stand unless the session finds the source",
+   "class": "within",
+   "why": "FR-003, FR-006, FR-010 to FR-012; the comparative figures are welcome, not owed"
+  },
+  {
+   "id": "D3",
+   "summary": "Collecting and default in two new questions, one comparative at most; pass readings tested first; silences stand unless the session finds the source",
+   "class": "within",
+   "why": "FR-003, FR-006, FR-010, FR-011; no part of #50 Q2 or Q3 is dropped"
+  },
+  {
+   "id": "D4",
+   "summary": "Four new questions on the care of clothes in two sessions; pass readings tested first; the plain kimono and laundress by reference to diagram#38 Q3",
+   "class": "within",
+   "why": "FR-003, FR-004, FR-006, FR-009, FR-010; every garment and job keeps its own verdict"
+  },
+  {
+   "id": "D5",
+   "summary": "Each session sorts the searches' hits as held or false; what feature 507 is to answer is named by file or waits, and T04 or T06 joins it",
+   "class": "within",
+   "why": "acceptance scenario 5 leaves the sorting to the plan; FR-009"
+  },
+  {
+   "id": "D6",
+   "summary": "Three queues, B and C at once, A after B unless a tree would stand empty",
+   "class": "within",
+   "why": "FR-004; order alone, forced by a key two trees cannot define"
+  },
+  {
+   "id": "D7",
+   "summary": "Implementation lines joined once; one reply an issue from the handoffs and landed questions; canon in the replies alone, contradictions to the GM",
+   "class": "within",
+   "why": "FR-002, FR-005, FR-007, FR-012, SC-001 and acceptance scenario 4; the reply says which of Goldsmith's own sources were identified, read or not found"
+  },
+  {
+   "id": "T04-T06-split",
+   "summary": "What waited is written in by issue: T04 for #50 after queues A and B, T06 for #51 after queue C, each waiting only for the files its own WAITS ON lines name; a file that will not land is replaced by a search here",
+   "class": "within",
+   "why": "FR-002: neither reply waits on the other issue's queues; FR-009 for a silent file or one that does not land. Round 1's item, applied"
+  },
+  {
+   "id": "T08",
+   "summary": "The close follows all queues, T04 and T06",
+   "class": "within",
+   "why": "FR-005; it holds back neither reply"
+  }
+ ],
+ "verdict": "CLEAR"
+}

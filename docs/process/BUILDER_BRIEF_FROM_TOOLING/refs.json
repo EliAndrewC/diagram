@@ -214,10 +214,6 @@
   "names": [
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
-      "name": "docs/records/measurements/2026-12-01/470-t10-brief-sizing-week"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
       "name": "docs/records/measurements/2026-12-18/489-t93-fixed-cost"
     },
     {
@@ -1711,6 +1707,42 @@
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-27/builder-brief-clone/t353-week.tsv",
       "name": "451 T259"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-01/470-t10-brief-sizing-week/results.md",
+      "name": "451 T308"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-01/470-t10-brief-sizing-week/results.md",
+      "name": "451 T355"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-01/470-t10-brief-sizing-week/results.md",
+      "name": "451 T367"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-01/470-t10-brief-sizing-week/results.md",
+      "name": "451 T420"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-01/470-t10-brief-sizing-week/results.md",
+      "name": "451 T445"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-01/470-t10-brief-sizing-week/results.md",
+      "name": "461 T126"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-01/470-t10-brief-sizing-week/results.md",
+      "name": "461 T259"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-01/470-t10-brief-sizing-week/results.md",
+      "name": "462 T579"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-01/470-t10-brief-sizing-week/results.md",
+      "name": "470 T10"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/results/2026-12-22T23-06-08Z/commands.txt",

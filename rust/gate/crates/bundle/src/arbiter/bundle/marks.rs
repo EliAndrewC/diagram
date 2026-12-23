@@ -15,6 +15,10 @@ use crate::record::bundle::{findall, head, hit, py_repr, pyre, split_on};
 use crate::record::py_lines;
 use crate::record::repo::read_text;
 
+mod transcripts;
+
+pub use transcripts::{Transcripts, MACHINE};
+
 static NUMBERED_START: LazyLock<Regex> = LazyLock::new(|| pyre(r"^\s{0,3}(?:\*\*)?\d+[.)]\s+\S"));
 static TOP_START: LazyLock<Regex> =
     LazyLock::new(|| pyre(r"^(?:[-*]\s+\S|\*\*[A-Z][^*]{2,}\*\*|(?:FIX|NOTE)\s+M\d+\b)"));
@@ -262,52 +266,20 @@ pub fn transcripts_base() -> PathBuf {
     transcripts()
 }
 
-// `sorted(TRANSCRIPTS.glob("*/*/subagents/agent-<aid>.jsonl"))`'s first, a wave agent's `*/*/subagents/workflows/*/agent-<aid>.jsonl` among them.
-#[must_use]
-pub fn transcript_of(base: &Path, aid: &str) -> Option<PathBuf> {
-    let name = format!("agent-{aid}.jsonl");
-    let mut found: Vec<PathBuf> = Vec::new();
-    for a in std::fs::read_dir(base).into_iter().flatten().flatten() {
-        for b in std::fs::read_dir(a.path()).into_iter().flatten().flatten() {
-            let sub = b.path().join("subagents");
-            // a check-wave's agents keep theirs a level down, under the Workflow run's own folder (449 T349)
-            let runs = std::fs::read_dir(sub.join("workflows"))
-                .into_iter()
-                .flatten()
-                .flatten();
-            for p in std::iter::once(sub.join(&name)).chain(runs.map(|w| w.path().join(&name))) {
-                if p.is_file() {
-                    found.push(p);
-                }
-            }
-        }
-    }
-    crate::record::bundle::sort_paths(&mut found);
-    found.into_iter().next()
-}
-
 // A round's reply: the agent's own, read from its transcript while it lives, else the copy the hook kept.
 //
 // The transcript comes first because the kept copy can be wrong: before 449 T349 a wave agent's kept reply was the request blob before its
 // `StructuredOutput` call (334 of 341 kept wave replies), so the next round's earlier-round file held a truncated manifest, not round 1's reply.
 #[must_use]
 pub fn reply_of(v: &Value) -> String {
-    reply_in(v, &transcripts_base())
+    reply_in(v, &MACHINE)
 }
 
-// [`reply_of`], the transcripts under `base`.
-pub fn reply_in(v: &Value, base: &Path) -> String {
-    let aid = match v.get("aid") {
-        Some(Value::String(s)) => s.clone(),
-        Some(Value::Null) | None => String::new(),
-        Some(other) => other.to_string(),
-    };
-    let own = if aid.is_empty() {
-        String::new()
-    } else {
-        transcript_of(base, &aid)
-            .map_or_else(String::new, |t| reply::reply_of(&t.to_string_lossy(), ""))
-    };
+// [`reply_of`], the transcripts `at`.
+pub fn reply_in(v: &Value, at: &Transcripts) -> String {
+    let own = at
+        .of(v)
+        .map_or_else(String::new, |t| reply::reply_of(&t.to_string_lossy(), ""));
     if !own.is_empty() {
         return own;
     }

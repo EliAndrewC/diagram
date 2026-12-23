@@ -194,3 +194,42 @@ fn in_a_mixed_round_a_unit_only_its_wording_edits_moved_settles_and_one_a_factua
         factual.stdout
     );
 }
+
+// The check state of `root` holding round `r1` with `reply`, the files its EDITs name noted as `edited` (none: a round returned
+// before the list was kept).
+fn state_noting(root: &Path, reply: &str, edited: Option<&[&str]>) {
+    state_with(root, reply);
+    let path = root.join(".git/checks-open.json");
+    let mut state: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+    if let Some(files) = edited {
+        state["dispatches"]["toolu_r1"]["edited"] = serde_json::json!(files);
+    }
+    std::fs::write(path, state.to_string()).unwrap();
+}
+
+// 502 T83: only the rounds that edited one of the report's files are read - known here by a reply that WOULD refuse the edit, passed
+// over because the dispatch's own list names another file - and a round of the file, or one with no list, still refuses.
+#[test]
+fn only_the_rounds_of_the_report_s_own_files_are_read_and_those_still_refuse() {
+    let root = l7r_gate_core::record::testkit::record("apply-edits-bearing");
+    let (was, now) = ("More here.", "More words here.");
+    std::fs::write(root.join(PAGE), page(&root).replace(was, now)).unwrap();
+    let round = format!("record-format: 0094 - 1\n{}", edit(PAGE, was, Some(now)));
+    let back = format!("record-style: 0094 - 1\n{}", edit(PAGE, now, Some(was)));
+    for files in [Some(&[PAGE][..]), Some(&[WELL, PAGE][..]), None] {
+        state_noting(&root, &round, files);
+        let out = run(&root, &back, &[]).stdout;
+        assert!(out.contains("REFUSED - it puts back"), "{files:?}: {out}");
+    }
+    // a round whose reply names the page but edits another file refuses nothing on the page
+    let other = format!("modal-form: Well, {PAGE}\n{}", edit(WELL, was, Some(now)));
+    state_noting(&root, &other, None);
+    let out = run(&root, &back, &[]).stdout;
+    assert!(!out.contains("REFUSED"), "{out}");
+    std::fs::write(root.join(PAGE), page(&root).replace(was, now)).unwrap();
+    state_noting(&root, &round, Some(&[WELL]));
+    let out = run(&root, &back, &[]).stdout;
+    assert!(!out.contains("REFUSED"), "{out}");
+    assert!(page(&root).contains(was));
+}

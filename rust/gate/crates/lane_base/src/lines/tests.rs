@@ -34,12 +34,12 @@ fn a_gate_beside_a_review_stands_unread_until_a_run_or_a_moved_head() {
 
 #[test]
 fn a_run_that_took_the_gate_beside_it_is_no_run_of_its_own() {
-    // before 468 T215 read off the gate beside it, but for a prefix's
+    // an older line is read off the gate beside it, but for a prefix's
     assert_eq!(gate_runs(&[beside(1), run(OLD)]), (1, None));
     let mut prefix = run(OLD);
     prefix["prefix"] = json!("a");
     assert_eq!(gate_runs(&[beside(1), prefix]), (2, None));
-    // since, only by its own word
+    // a newer one only by its own word
     assert_eq!(gate_runs(&[beside(1), run(NEW)]), (2, None));
     let mut took = run(NEW);
     took[TOOK] = json!(1);
@@ -81,8 +81,8 @@ fn parked_reads_the_runner_s_newest_park_unpark_or_start() {
     assert!(!parked_in(&[other], 7));
 }
 
-// 499 T88: the wait asks the NEWEST runner's park - a park by a runner since replaced is no park, a batch's own `start` names no
-// runner, and a log with no runner start has none.
+// The wait asks the newest runner's park: a park by a runner since replaced is no park, a batch's own `start` names no runner,
+// and a log with no runner start has none.
 #[test]
 fn the_newest_runner_s_park_is_the_lane_s() {
     let start = |pid: u32| json!({"event": "start", "pid": pid});

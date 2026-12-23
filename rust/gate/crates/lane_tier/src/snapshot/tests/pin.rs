@@ -1,7 +1,7 @@
-// THE CORRECTNESS TIER'S SECOND PIN (feature 461 T180, plan D6 step 4): a task the tier ejected red once, its repair red again on
-// `staging`, is ejected by the revert and HELD for the round arbiter - no second repair, the ejection's `eject` line naming the
-// trigger, a `stop` line the lane's `file_ruled` reads, `make arbiter-ask` run in the tier's tree, one owed line naming the ask -
-// as the lane's runner does for a batch (`lane_batch::run::eject`'s `file_groups` and `trip`).
+// The correctness tier's second pin: a task the tier ejected red once, its repair red again on `staging`, is ejected by the revert
+// and held for the round arbiter, as the lane's runner does for a batch (`lane_batch::run::eject`'s `file_groups` and `trip`).
+// There is no second repair: the ejection's `eject` line names the trigger, a `stop` line is written that the lane's `file_ruled`
+// reads, `make arbiter-ask` is run in the tier's tree, and one owed line names the ask.
 
 use super::*;
 
@@ -94,8 +94,8 @@ fn a_task_ejected_red_twice_by_the_tier_is_held_for_the_arbiter_with_no_second_r
     );
 }
 
-// 497 T87: a later commit resting on the held change's lines is reverted with it, and the hold names both in their order, so the
-// ruling's one repair lays back both.
+// A later commit resting on the held change's lines is reverted with it, and the hold names both in their order, so the ruling's
+// one repair lays back both.
 #[test]
 fn a_later_commit_on_a_held_change_s_lines_is_held_with_it() {
     let w = world("check-pin-with");

@@ -432,6 +432,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "spec-fidelity"
+  },
+  "### T94 Approach (checklist part A)": {
+   "sha256": "505f37930bd47cb30d7db04af22ce44a32dbc8078a29dd095010821310150d49",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -3301,6 +3307,76 @@
    "tasks": [
     "T15"
    ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T94 (501 T90's ranking of 2026-12-22: `l7r_guard_session` is to be split, its own builds the costliest of the four to builders)",
+    "### T94 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "l7r_guard_session cut by its module graph into three crates (session, builders, questions), T90's cut, its one knot kept whole, four cuts weighed before one was built",
+     "class": "within",
+     "why": "The GM asked for the other splits as the session recommended; the line asks for cohesive crates by the module graph, the cut weighed by the week's commits first."
+    },
+    {
+     "id": "D2",
+     "summary": "questions builds on neither other crate, unlike T90's cut",
+     "class": "within",
+     "why": "The line has T90's cut weighed before it is built; the weighing found a variant that saves more (1.48M against 1.35M lines a week). Same three crates."
+    },
+    {
+     "id": "D3",
+     "summary": "lines_kept moved to l7r_base::py_text with its test; wake_calls_hooks reads layout::common_git_dir in place of common_of, a path left as given rather than canonical",
+     "class": "within",
+     "why": "The moves D2 needs. The path's form differs for the same directory; the section holds that no guard's check changes and that every crate's tests are green. A difference in form is not a narrowing."
+    },
+    {
+     "id": "D4",
+     "summary": "questions is 7.7k lines, under the line's 'about 10-20k'",
+     "class": "within",
+     "why": "The size is the session's approximate guide, not the GM's words, and T90 named this crate. It splits further, not less; the two-crate cut that would meet the size saves half as much. The GM's own words on crate size weigh use and frequency of change beside size."
+    },
+    {
+     "id": "D5",
+     "summary": "The names builders and questions, held by no other crate's directory",
+     "class": "within",
+     "why": "The line asks for a directory name no other crate has."
+    },
+    {
+     "id": "D6",
+     "summary": "Each manifest names only what its code reads, so session drops run_state; tree-reading tests listed in the manifest of the crate each moved to",
+     "class": "within",
+     "why": "Follows 494 T40's rule as the section cites it, and the line's tests moved with their code."
+    },
+    {
+     "id": "D7",
+     "summary": "The lists naming the guard families gain the two crates",
+     "class": "within",
+     "why": "Needed for the guards and tools to go on covering the moved code."
+    },
+    {
+     "id": "D8",
+     "summary": "Live pointers re-pathed; records, measurements, histories, reviewer notes and specs left as they stand",
+     "class": "within",
+     "why": "Dated records state what was true then; nothing asked for them to be rewritten."
+    },
+    {
+     "id": "D9",
+     "summary": "The saving is shown in lines recompiled by replay; compile memory and seconds not measured",
+     "class": "within",
+     "why": "The line names the replay of the week's commits as the weighing, and the section states openly what was not measured."
+    },
+    {
+     "id": "D10",
+     "summary": "Built after T90 and after the sweep that knows a build whose crate gained a dependency, both stated landed; one landing",
+     "class": "within",
+     "why": "The line's own order and its one hand-in."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3988,6 +4064,74 @@
     ],
     "verdict": "BLOCKED"
    }
+  },
+  "T94": {
+   "section_sha256": "06ffe4d4297c7de6daa3c5a0ef2b06db47777c30dce9b859131860daabf08f8d",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "l7r_guard_session cut by its module graph into three crates (session, builders, questions), T90's cut, its one knot kept whole, four cuts weighed before one was built",
+     "class": "within",
+     "why": "The GM asked for the other splits as the session recommended; the line asks for cohesive crates by the module graph, the cut weighed by the week's commits first."
+    },
+    {
+     "id": "D2",
+     "summary": "questions builds on neither other crate, unlike T90's cut",
+     "class": "within",
+     "why": "The line has T90's cut weighed before it is built; the weighing found a variant that saves more (1.48M against 1.35M lines a week). Same three crates."
+    },
+    {
+     "id": "D3",
+     "summary": "lines_kept moved to l7r_base::py_text with its test; wake_calls_hooks reads layout::common_git_dir in place of common_of, a path left as given rather than canonical",
+     "class": "within",
+     "why": "The moves D2 needs. The path's form differs for the same directory; the section holds that no guard's check changes and that every crate's tests are green. A difference in form is not a narrowing."
+    },
+    {
+     "id": "D4",
+     "summary": "questions is 7.7k lines, under the line's 'about 10-20k'",
+     "class": "within",
+     "why": "The size is the session's approximate guide, not the GM's words, and T90 named this crate. It splits further, not less; the two-crate cut that would meet the size saves half as much. The GM's own words on crate size weigh use and frequency of change beside size."
+    },
+    {
+     "id": "D5",
+     "summary": "The names builders and questions, held by no other crate's directory",
+     "class": "within",
+     "why": "The line asks for a directory name no other crate has."
+    },
+    {
+     "id": "D6",
+     "summary": "Each manifest names only what its code reads, so session drops run_state; tree-reading tests listed in the manifest of the crate each moved to",
+     "class": "within",
+     "why": "Follows 494 T40's rule as the section cites it, and the line's tests moved with their code."
+    },
+    {
+     "id": "D7",
+     "summary": "The lists naming the guard families gain the two crates",
+     "class": "within",
+     "why": "Needed for the guards and tools to go on covering the moved code."
+    },
+    {
+     "id": "D8",
+     "summary": "Live pointers re-pathed; records, measurements, histories, reviewer notes and specs left as they stand",
+     "class": "within",
+     "why": "Dated records state what was true then; nothing asked for them to be rewritten."
+    },
+    {
+     "id": "D9",
+     "summary": "The saving is shown in lines recompiled by replay; compile memory and seconds not measured",
+     "class": "within",
+     "why": "The line names the replay of the week's commits as the weighing, and the section states openly what was not measured."
+    },
+    {
+     "id": "D10",
+     "summary": "Built after T90 and after the sweep that knows a build whose crate gained a dependency, both stated landed; one landing",
+     "class": "within",
+     "why": "The line's own order and its one hand-in."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  }
 }

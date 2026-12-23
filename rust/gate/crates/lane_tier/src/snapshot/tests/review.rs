@@ -1,11 +1,11 @@
-// 483 T55, RED FIRST: at `review-tier` `staged-to-develop` the correctness tier asks each snapshot's tier review (the snapshot
-// batch's `lane_snapshot/src/run/snapshot/review.rs` asks it at `develop-to-main` alone) - its bundle and ONE `owed` line at the snapshot, its
-// checks run beside it, `develop` held until the reply is recorded green; a red reply ejects the change a finding names, and a
-// finding on a commit no ejection takes out files one repair.
+// At `review-tier` `staged-to-develop` the correctness tier asks each snapshot's tier review (at `develop-to-main` alone the
+// snapshot batch asks it, `lane_snapshot/src/run/snapshot/review.rs`): its bundle and one `owed` line at the snapshot, its checks
+// run beside it, `develop` held until the reply is recorded green. A red reply ejects the change a finding names, and a finding on
+// a commit no ejection takes out files one repair.
 
 use super::*;
 
-// The clone's record at `review-tier` `staged-to-develop` (483 T55: the value taken again).
+// The clone's record at `review-tier` `staged-to-develop`.
 fn staged_to_develop(w: &World) {
     let home = l7r_lane::tiers::clone_of(&w.common);
     let file = home.join("docs/settings/switches.json");
@@ -29,7 +29,7 @@ fn at_staged_to_develop_a_green_snapshot_holds_develop_until_its_review_is_recor
     let before = w.tip(DEVELOP);
     let s = w.hand_in("b.txt");
     one_step(&w, &m, 0.0, 100.0, &mut seen);
-    // the old code moved develop with no review asked
+    // develop does not move before the review is answered
     assert_eq!(w.tip(DEVELOP), before, "develop moved with its review owed");
     let owed = of(&w, "owed");
     let review: Vec<&Value> = owed.iter().filter(|l| l["review"].is_string()).collect();
@@ -204,8 +204,8 @@ fn at_another_tier_the_correctness_tier_asks_no_review() {
     assert!(of(&w, "moved")[0]["review"].is_null());
 }
 
-// 483 T55 (its plan review, round 2): a snapshot frozen before the switch to `staged-to-develop` and green after it owes its review
-// before it moves `develop` - the knob read again at the move.
+// A snapshot frozen before the switch to `staged-to-develop` and green after it owes its review before it moves `develop`: the knob
+// is read again at the move.
 #[test]
 fn a_snapshot_frozen_before_the_switch_owes_its_review_before_it_moves_develop() {
     let w = World::new("check-review-switch");
@@ -237,8 +237,8 @@ fn a_snapshot_frozen_before_the_switch_owes_its_review_before_it_moves_develop()
     assert_eq!(of(&w, "owed")[0]["changes"], serde_json::json!([s]));
 }
 
-// A blocking hand-in's prefix (468 T44) run green at `staged-to-develop` is held for its review: the step ends there, the whole tip
-// not run and `develop` unmoved until the reply is read.
+// A blocking hand-in's prefix run green at `staged-to-develop` is held for its review: the step ends there, the whole tip not run
+// and `develop` unmoved until the reply is read.
 #[test]
 fn a_blocking_prefix_held_for_its_review_runs_nothing_more() {
     use super::direct::{handed_in, stepped, world, BLOCKING};
@@ -300,8 +300,8 @@ fn two_findings_on_one_change_eject_it_once_and_a_chain_with_nothing_to_review_o
     assert!(!holds(&w, &w.tip(DEVELOP), "b.txt"));
 }
 
-// 489 T99: a snapshot held for its review whose green then does not merge with a filing ends its hold as it is kept, so the tier
-// is not stopped at it; the promotion tried again names the review.
+// A snapshot held for its review whose green then does not merge with a filing ends its hold as it is kept, so the tier is not
+// stopped at it; the promotion tried again names the review.
 #[test]
 fn a_held_green_that_cannot_merge_with_a_filing_ends_its_hold_and_is_kept() {
     const NOTE: &str = "specs/451-x/note.md";

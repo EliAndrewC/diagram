@@ -649,13 +649,15 @@ fn an_edit_outside_the_files_the_coordinator_keeps_goes_to_a_builder() {
     assert!(refused(&got, "docs/process/coverage.jsonl"));
     // 479 T18: so are its coverage-check rulings, kept beside the ledger
     assert!(refused(&got, "docs/process/coverage-rulings.jsonl"));
+    // 502 T02: and the status line's format, the session's own to edit
+    assert!(refused(&got, "docs/settings/status-line.jinja"));
     assert!(refused(
         &got,
         "make builder-brief T=<task> F=<feature> KIND=fix"
     ));
     assert!(refused(
         &got,
-        "A tooling gap's hand fix is its task's: a tasks.md or archive merge, a sync merge, a stale done ref."
+        "Automated, so never fixed by hand: a tasks.md or archive merge, a sync merge, a stale done ref."
     ));
     // 461 T265: the task numbers live in the constant's comment, not the message (message-check BREVITY).
     assert!(!refused(&got, "464 T118"));

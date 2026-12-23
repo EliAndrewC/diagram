@@ -1,5 +1,5 @@
-// The bisection by prefix (461 T137): every place of one bad change among n found in at most ceil(log2 n) runs, no prefix run
-// twice, the snapshot and develop never run.
+// The bisection by prefix: every place of one bad change among n found in at most ceil(log2 n) runs, no prefix run twice, the
+// snapshot and develop never run.
 
 use super::first_red;
 

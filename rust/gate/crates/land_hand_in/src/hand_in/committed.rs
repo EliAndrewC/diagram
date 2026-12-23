@@ -64,6 +64,8 @@ pub(super) fn committed(
         Err(refused) => return Ok(refused),
     };
     let onto = staged::onto(hand.f, hand.knob);
+    // 502 T86: the turn of a hand-in that built its own tools first
+    hand.waited();
     while onto {
         let began = SystemTime::now();
         let swap = staged::moved(hand, &made.sha);
@@ -114,7 +116,8 @@ fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
     let page = page::regenerated(&hand.tree, staged);
     // 486 T10 (plan D7): and the touched idents' refs.json and the claims' moved rows, the landing writing none
     // ...on a lost swap's carry only those `staging`'s move reaches (501 T75)
-    let (generated, regenerated) = generated::written(&hand.tree, &hand.base, &hand.listed)?;
+    let (generated, regenerated) =
+        generated::written(&hand.tree, &hand.base, &hand.listed, &mut hand.tool)?;
     hand.listed.clone_from(&hand.base);
     // 485 T115: each one named in the resolved list, so a resume after a refusal below holds it as a rule's
     hand.noted(&regenerated)?;

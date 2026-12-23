@@ -1,8 +1,9 @@
-// The read judgment on the shapes the corpora hold (451 T31) and the writes it must still see.
+// The read judgment on program shapes met in real commands, and the writes it must still see.
 
 use super::{call_args, expansions, imports, literal, outside_literals, reads};
 
-// window#307's second heredoc, verbatim: a read that lists tracked files through `git ls-files` (451 T44).
+// The second heredoc of the command `window_307_runs_as_typed` walks, verbatim: a read that lists tracked files through `git
+// ls-files`.
 const WINDOW_307: &str = r#"import subprocess, pathlib, collections
 root = "/diagram/.clones/diagram-kuwabata"
 SUF = {".md",".html",".py",".sh",".txt",".toml",".json",".js",".css",".yml",".yaml"}
@@ -14,8 +15,7 @@ print(c.most_common(12))
 print([f for f in ex if pathlib.Path(f).suffix==""][:12])
 "#;
 
-// T58's heredoc of 2026-11-21T05:51:53Z, verbatim: a read of the event logs whose `git log` names its window by two f-string
-// options (451 T63: the one read-only program among the 250 make-only refusals the guard log replayed, measured 2026-11-21).
+// A real heredoc, verbatim: a read of the event logs whose `git log` names its window by two f-string options.
 const T58_0551: &str = r#"import json,glob,subprocess,re,collections
 from datetime import datetime
 seen=set(); wide=[]
@@ -73,7 +73,7 @@ fn a_program_that_only_reads_is_a_read() {
         ("print(open(\\\"a\\\").read().replace('a', 'b'))", '"'),
         ("import ast; ast.literal_eval('1')", '"'),
         ("print(1)", '\''),
-        // 451 T42: `re.compile` builds a pattern, no code - window#307's first heredoc, a read judged a write on it
+        // `re.compile` builds a pattern and runs no code
         (
             "import re; R = re.compile(r'x'); print(R.findall(open('a').read()))",
             '\'',
@@ -105,7 +105,7 @@ fn a_program_that_can_write_is_a_write() {
         ("import json; json.dump({}, f)", '"'),
         ("import subprocess; subprocess.run(['rm', 'f'])", '"'),
         ("print('$(rm f)')", '"'),
-        // 451 T42: the builtin `compile` (and `re.compile` named by anything but `re`) stays a write
+        // the builtin `compile` (and a `.compile` of anything but `re`) is a write
         ("exec(compile('x', 'f', 'exec'))", '\''),
         ("c = compile; pre.compile('x')", '\''),
         ("import sre; sre.compile('x')", '\''),
@@ -121,7 +121,7 @@ fn a_program_that_can_write_is_a_write() {
         // a call or argument list the mode cannot be read from
         ("open(*a)", '"'),
         ("open('o.txt', **kw)", '"'),
-        // known writers the first list missed
+        // writers that are no plain `open`
         (
             "import urllib.request as u; u.urlretrieve('http://x', 'o')",
             '"',
@@ -187,7 +187,7 @@ fn the_parts_read_python_as_python_does() {
         &[9, 17]
     ));
     assert!(outside_literals("s = 'a' + $", &[10]));
-    // a comment's apostrophe opens no literal, so the expansion on the next line is code (451 T31); a `#` in a string is no comment
+    // a comment's apostrophe opens no literal, so the expansion on the next line is code; a `#` in a string is no comment
     assert!(outside_literals("# don't\n$", &[8]));
     assert!(!reads("# don't\n$CODE", '"', None));
     assert!(!outside_literals("s = '#' + '$'", &[11]));
@@ -205,14 +205,13 @@ fn the_parts_read_python_as_python_does() {
     assert_eq!(imports("from .x import y"), None);
 }
 
-// 451 T44: a subprocess call whose argv is one literal list naming a read-only command is a read (window#307, refused or
-// rewritten on `subprocess` before); every other subprocess shape stays a write.
+// A subprocess call whose argv is one literal list naming a read-only command is a read. Every other subprocess shape is a write.
 #[test]
 fn a_subprocess_call_with_a_read_only_argv_is_a_read() {
     let read = reads(WINDOW_307, '\'', Some("/nonexistent-t44"));
     assert!(read, "window#307");
     for body in [
-        // the corpora's other read-only argvs (window#112, parse#173, #229, refusals#27, #42), each alone
+        // read-only argvs met in real commands, each alone
         "import subprocess; print(subprocess.run([\"git\",\"show\",f\"HEAD:a/{p}\"],capture_output=True,text=True).stdout)",
         "import subprocess; s = subprocess.check_output([\"git\", \"rev-parse\", \"--short\", \"HEAD\"], text=True)",
         "import subprocess; r = subprocess.run([\"git\",\"log\",\"--reverse\",\"--format=%ct\\t%s\"],capture_output=True,text=True)",
@@ -231,7 +230,7 @@ fn a_subprocess_call_with_a_read_only_argv_is_a_read() {
     }
 }
 
-// 451 T44: what a subprocess call can run or write stays a write - pinned, each judged a write before T44 and after.
+// A subprocess call that can write a file, or run a program that may, is a write.
 #[test]
 fn a_subprocess_call_that_can_write_stays_a_write() {
     let writes = [
@@ -258,7 +257,7 @@ fn a_subprocess_call_that_can_write_stays_a_write() {
         "import subprocess; subprocess.run(['git', 'show', '--ext-diff'])",
         "import subprocess; subprocess.run(['git', 'cat-file', '--textconv', 'HEAD:f'])",
         "import subprocess; subprocess.run(['git', 'cat-file', '--filters', 'HEAD:f'])",
-        // `status` and `diff` rewrite the index (measured 2026-11-20); `git grep -O` runs a program (spec-fidelity, 2026-11-20)
+        // `status` and `diff` rewrite the index; `git grep -O` runs a program
         "import subprocess; d = subprocess.run([\"git\",\"diff\",\"abc07d9f\",\"--\",\".\"], capture_output=True, text=True).stdout",
         "import subprocess; subprocess.run(['git', 'grep', '-Otouch PWNED', 'hi'])",
         "import subprocess; subprocess.run(['git', 'grep', '--open=touch ABBR', 'hi'])",
@@ -270,8 +269,8 @@ fn a_subprocess_call_that_can_write_stays_a_write() {
         "import subprocess; subprocess.run(['grep', '---cfg', 'p', 'f'])",
         "import subprocess; subprocess.run(['git', 'show', f'{flag}'])",
         "import subprocess; subprocess.run(['git', 'show', f'--{o}'])",
-        // 451 T63: an f-string option is its name with a placeholder value only where the name is literal and the value calls
-        // nothing, so a writing option's name, a call, an escape, a short option or a name the value can reach stays a write
+        // an f-string option is its name with a placeholder value only where the name is literal and the value calls nothing, so
+        // a writing option's name, a call, an escape, a short option or a name the value can reach stays a write
         "import subprocess; subprocess.run(['git', 'log', f'--output={p}'])",
         "import subprocess; subprocess.run(['git', 'log', f'--out={p}'])",
         "import subprocess; subprocess.run(['git', 'show', F'--ext-diff={x}'])",
@@ -294,7 +293,7 @@ fn a_subprocess_call_that_can_write_stays_a_write() {
         "import subprocess; subprocess.run(['git', '-C'])",
         "import subprocess; subprocess.run(['git', '-C', *d, 'log'])",
         "import subprocess; subprocess.run(['git'])",
-        // rg runs a program by `--pre` or `--hostname-bin` (spec-fidelity, 2026-11-20): not on the list at all
+        // rg runs a program by `--pre` or `--hostname-bin`, so it is not on the list at all
         "import subprocess; subprocess.run(['rg', '--pre', 'sh', 'x'])",
         "import subprocess; subprocess.run(['rg', '--hostname-bin=./x', '--hyperlink-format=default', 'p'])",
         "import subprocess; subprocess.run(['rg', '-n', 'x'])",
@@ -317,11 +316,11 @@ fn a_subprocess_call_that_can_write_stays_a_write() {
     assert!(misread.is_empty(), "judged reads: {misread:#?}");
 }
 
-// 451 T63: an f-string option whose name is literal and whose value calls nothing is judged as that option with a placeholder
-// value - T58's heredoc of 05:51:53Z, refused as a guard write for its `f'--since={prev["t0"]}'`, and the shapes beside it.
+// An f-string option whose name is literal and whose value calls nothing (`f'--since={prev["t0"]}'`) is judged as that option
+// with a placeholder value.
 #[test]
 fn an_f_string_option_whose_value_calls_nothing_is_that_option() {
-    // T58 05:51:53Z's heredoc reads
+    // the real heredoc reads
     assert!(reads(T58_0551, '\'', Some("/nonexistent-t63")));
     let cmd = format!("python3 -I - <<'EOF'\n{T58_0551}EOF");
     let w = crate::tree::walk_judged(&cmd, Some("/nonexistent-t63"), "/nonexistent-t63", "/h");
@@ -336,7 +335,7 @@ fn an_f_string_option_whose_value_calls_nothing_is_that_option() {
     }
 }
 
-// 451 T44: window#307 whole, through the walk: neither heredoc is a write where the shell stands.
+// A real command with two heredocs, whole through the walk: neither is a write where the shell stands.
 #[test]
 fn window_307_runs_as_typed() {
     let file = concat!(
@@ -354,11 +353,11 @@ fn window_307_runs_as_typed() {
     assert!(w.targets.is_empty(), "window#307 judged a write"); // every segment a read: no target at all
 }
 
-// The mirror the argv walks stand in (451 T89): a path no test makes, as `window_307_runs_as_typed`'s.
+// The mirror the argv walks stand in: a path no test makes, as in `window_307_runs_as_typed`.
 const M: &str = "/nonexistent-t89";
 
-// 451 T89: (path, class, how) of each write a walk standing in the mirror finds - its reads (`how` "read") left out, as every
-// guard leaves them out.
+// (path, class, how) of each write a walk standing in the mirror finds. Its reads (`how` "read") are left out, as the guards that
+// judge a write leave them out.
 fn argv_written(cmd: &str) -> Vec<(Option<String>, &'static str, &'static str)> {
     crate::tree::walk_judged(cmd, Some(M), M, "/h")
         .targets
@@ -376,9 +375,8 @@ fn placed(
     vec![(path.map(str::to_owned), class, how)]
 }
 
-// 451 T89, found by T79 (2026-11-21): a program that writes through `sys.argv[N]` writes the command's N-th word after the program,
-// placed as the walk places a word - T79's probes (`/tmp/t79b/judge/probe-mt.jsonl` #2-#4) and bx#54240's, bx#58694's and
-// bx#29969's shapes, each refused standing in the mirror at HEAD as a write where the shell stood.
+// A program that writes through `sys.argv[N]` writes the command's N-th word after the program, placed as the walk places a word.
+// Read as a write where the shell stands, a write of scratch would be refused standing in the mirror.
 #[test]
 fn a_program_writes_the_word_its_argv_names() {
     let q = format!("{M}/research/questions");
@@ -406,8 +404,7 @@ fn a_program_writes_the_word_its_argv_names() {
     assert_eq!(dumped_got, dumped_want, "{dumped}");
 }
 
-// 451 T89, its review (2026-11-21): a name bound once to `sys.argv[N]`, its every other mention an `open` of it, is `sys.argv[N]`
-// there - bx#58999's shape, refused standing in the mirror at HEAD as a write where the shell stood - and a mirror word bound so
+// A name bound once to `sys.argv[N]`, its every other mention an `open` of it, is `sys.argv[N]` there, and a mirror word bound so
 // is the mirror's.
 #[test]
 fn a_name_bound_to_argv_writes_the_word_it_holds() {
@@ -423,8 +420,8 @@ fn a_name_bound_to_argv_writes_the_word_it_holds() {
     assert_eq!(mirror_got, mirror_want, "{mirror}");
 }
 
-// 451 T89: the word is placed as any other - a mirror path is the mirror's (named, so refused, never moved), a relative one lands
-// where the shell stands; a redirect is no word of argv, and an unset name's unquoted expansion is none either, as in bash.
+// The word is placed as any other: a mirror path is the mirror's (named, so refused, never moved), and a relative one lands where
+// the shell stands. A redirect is no word of argv, and an unset name's unquoted expansion is none either, as in bash.
 #[test]
 fn an_argv_word_is_placed_as_the_walk_places_a_word() {
     let p = "\"import sys; open(sys.argv[2],'w').write('x')\"";
@@ -448,8 +445,8 @@ fn an_argv_word_is_placed_as_the_walk_places_a_word() {
     assert_eq!(redirected_got, redirected_want, "{redirected}");
 }
 
-// 451 T89: where the binding cannot say which word the program writes, or the walk cannot place it, the program keeps HEAD's
-// reading, D5's write where the shell stands (here the mirror's `q`, so a guard moves or refuses it as before).
+// Where the binding cannot say which word the program writes, or the walk cannot place it, the program is a write where the shell
+// stands (here the mirror's `q`, so a guard moves or refuses it).
 #[test]
 fn an_argv_write_the_walk_cannot_bind_keeps_heads_reading() {
     let p = "\"import sys; open(sys.argv[2],'w').write('x')\"";
@@ -493,12 +490,10 @@ fn an_argv_write_the_walk_cannot_bind_keeps_heads_reading() {
     }
 }
 
-// 467 T18 (462 T140, 451 T140; found by T89, 2026-11-21): the walk keeps a word's quoting for the binding. A quoted `"$f"` is one
-// word whatever its loop's value - ux#2209's and bx#54240's `for f in 0053-*; do python3 -I -c "...open(sys.argv[2],'w')..." "$f"
-// "<scratchpad>/txt/${f%.html}.txt"; done`, each refused standing in the mirror at HEAD - and so is a quoted value read from input;
-// a bare `$f` over a glob is one word where the glob, expanded where the shell stands, matches no name with a blank (bx#58694's
-// `0005*` in `research/questions`, and T79's probe #2), and splits where one does (`Seeing from Above.pdf`, T89's `/tmp/t89/split`);
-// a bare loop value with a blank splits, and a typed `_` is no blank.
+// The walk keeps a word's quoting for the binding. A quoted `"$f"` is one word whatever its loop's value, and so is a quoted
+// value read from input. A bare `$f` over a glob is one word where the glob, expanded where the shell stands, matches no name
+// with a blank, and splits where it matches one (`Seeing from Above.pdf`). A bare loop value with a blank splits, and a typed `_`
+// is no blank.
 #[test]
 fn a_quoted_word_is_one_word_and_a_bare_glob_splits_only_on_a_blank_name() {
     let d = l7r_base::tempdir::TempDir::new("guard-t18");
@@ -527,10 +522,10 @@ fn a_quoted_word_is_one_word_and_a_bare_glob_splits_only_on_a_blank_name() {
     let p = "\"import sys; open(sys.argv[2],'w').write('x')\"";
     let looped = placed(None, "elsewhere", "named");
     let scratch = placed(Some("/tmp/q/a.txt"), "elsewhere", "named");
-    let head = placed(Some(&blank), "main", "shell"); // HEAD's reading, a write where the shell stands
+    let head = placed(Some(&blank), "main", "shell"); // a write where the shell stands
     let mut cases = Vec::new();
     for dir in [&q, &blank] {
-        // ux#2209's and bx#54240's shape: quoted, one word, wherever its glob's matches hold a blank
+        // quoted: one word, also where its glob's matches hold a blank
         cases.push((format!("cd {dir}; for f in 0053-*; do python3 -I -c {p} \"$f\" \"/tmp/q/txt/${{f%.html}}.txt\"; done"), &looped));
         cases.push((
             format!("cd {dir}; read f; python3 -I -c {p} \"$f\" /tmp/q/a.txt"),
@@ -541,7 +536,7 @@ fn a_quoted_word_is_one_word_and_a_bare_glob_splits_only_on_a_blank_name() {
             &scratch,
         ));
     }
-    // bx#58694's and T79's probe #2: a bare `$f` over a glob whose matches hold no blank
+    // a bare `$f` over a glob whose matches hold no blank
     for glob in ["0005*", "*.html", "0053-?.htm[l]"] {
         cases.push((
             format!("cd {q}; for f in {glob}; do python3 -I -c {p} $f /tmp/q/txt/$f.txt; done"),
@@ -552,14 +547,14 @@ fn a_quoted_word_is_one_word_and_a_bare_glob_splits_only_on_a_blank_name() {
         format!("cd {q}; python3 -I -c {p} sweet_potato /tmp/q/a.txt"),
         &scratch,
     )); // a typed `_`, no blank
-        // where a match holds a blank, bash's split shifts the words past it: HEAD's reading
+        // where a match holds a blank, bash's split shifts the words past it, so the write is one where the shell stands
     for glob in ["0005*", "Seeing*", "*"] {
         cases.push((
             format!("cd {blank}; for f in {glob}; do python3 -I -c {p} $f /tmp/q/txt/$f.txt; done"),
             &head,
         ));
     }
-    // each command with what it was read as and what it should be, kept where they differ (no line runs only on a failure: r118)
+    // the commands read wrong are gathered with what each should be, so that no line of the test runs only when it fails
     let misread: Vec<_> = cases
         .iter()
         .map(|(cmd, want)| (cmd, walked(cmd), want))
@@ -567,7 +562,7 @@ fn a_quoted_word_is_one_word_and_a_bare_glob_splits_only_on_a_blank_name() {
         .collect();
     let (n, of) = (misread.len(), cases.len());
     assert!(misread.is_empty(), "{n} of {of} misread: {misread:#?}");
-    // where the shell stands is unknown: no glob is expanded, HEAD's reading
+    // where the shell stands is unknown: no glob is expanded, and the write is one where the shell stands
     let unknown =
         format!("cd $(pwd)/b; for f in 0005*; do python3 -I -c {p} $f /tmp/q/txt/$f.txt; done");
     let shell = walked(&unknown)
@@ -577,8 +572,7 @@ fn a_quoted_word_is_one_word_and_a_bare_glob_splits_only_on_a_blank_name() {
     assert_eq!(shell, 1, "{unknown}");
 }
 
-// 451 T89: the binding read alone - the `sys.argv[N]` a program writes, where it writes nowhere else, and the word each N holds
-// (`tree::program`'s reader is to call `argv_word` too, T125).
+// The binding read alone: the `sys.argv[N]` a program writes, where it writes nowhere else, and the word each N holds.
 #[test]
 fn the_binding_reads_argv_as_python_and_bash_make_it() {
     use crate::tree::marks::{mark, split_of, SPLITS};
@@ -589,9 +583,10 @@ fn the_binding_reads_argv_as_python_and_bash_make_it() {
         .collect();
     let want = [None, Some("a"), Some("\"\""), Some("/tmp/q/b"), None];
     assert_eq!(got, want);
-    // a word bash may split - a bare read `bind` marks (467 T18): a value read from input, a loop's value with a blank, a glob's
-    // where the shell stands is unknown - is the word where it is the one asked for, its first piece where its start lies, and
-    // shifts every index past it, so none past it is known; unmarked (quoted, or a typed `_`), it is one word
+    // A word bash may split is one `bind` marks as a bare read: a value read from input, a loop's value with a blank, or a
+    // glob's, which may split here because no place is given to expand it in. Asked for itself, it is the word, since its first
+    // piece shows where its start lies. It shifts every index past it, so no word past it is known. Unmarked (quoted, or a typed
+    // `_`), it is one word.
     let (read, blank, glob) = (
         format!("$__unread__{SPLITS}"),
         format!("sweet_potato{SPLITS}"),
@@ -613,7 +608,7 @@ fn the_binding_reads_argv_as_python_and_bash_make_it() {
         .collect();
     assert_eq!(one, [Some("/tmp/q/b"); 3]);
     let process = super::argv_word(2, &["<(x)", "/tmp/q/b"], &env, "/h", None);
-    assert_eq!(process, None); // a process substitution is a word, its path the shell's
+    assert_eq!(process, None); // a process substitution is not known to be one word, so no word past it is known
     let s = |p: &str| super::argv_writes(p, '\'', Some(M)); // run in a place no module of its imports lies in
     for (program, want) in [
         ("import sys; open(sys.argv[2],'w').write('x')", Some(vec![2])),
@@ -633,9 +628,8 @@ fn the_binding_reads_argv_as_python_and_bash_make_it() {
     }
 }
 
-// 467 T16 (462 T137, 451 T137): a program run from stdin writes through `sys.argv[N]` as a `-c` program does - its words past
-// the `-` bound by `argv_word`, a name bound once to `sys.argv[N]` read through `argv_inlined` - bx#52396's shape (`python3 -I -
-// "$F" <<'EOF'`, a scratchpad file), refused standing in the mirror at HEAD as a write where the shell stood.
+// A program run from stdin writes through `sys.argv[N]` as a `-c` program does: its words past the `-` are bound by `argv_word`,
+// and a name bound once to `sys.argv[N]` is read through `argv_inlined`.
 #[test]
 fn a_stdin_program_writes_the_word_its_argv_names() {
     let q = format!("{M}/research/questions");
@@ -649,7 +643,7 @@ fn a_stdin_program_writes_the_word_its_argv_names() {
     let mirror = format!("cd /tmp; python3 - {M}/x <<'EOF'\n{bound}EOF");
     let mirror_want = placed(Some(&format!("{M}/x")), "main", "named");
     assert_eq!(argv_written(&mirror), mirror_want, "{mirror}");
-    // where the binding cannot say which word it writes, or the program writes otherwise, HEAD's reading: a write where it stands
+    // where the binding cannot say which word it writes, or the program writes otherwise, it is a write where the shell stands
     let head = placed(Some(&q), "main", "shell");
     let cases = [
         format!("python3 <<'EOF'\n{bound}EOF"), // no `-`: argv[1] is past the words
