@@ -17,8 +17,8 @@ rules and prints the standing block, and the guard asks only that the block's ma
   known, so the task is not split; where its tree starts at `develop`, the command says it waits for that hand-in's promotion.
   A flag is no target. It misses a mechanism in other words. `SIZING_OK` is for a line that names a command or guard the
   task only repairs. A lane repair, and a brief again in the tree its task holds, are not asked: they were sized once.
-- `bundle_whole`: tasks one builder builds in one tree are one brief, since an escape on every bundle would spend the escape on correct
-  work. Its jobs together are at most three. Where the tree is held for only some of them the command refuses, naming a brief for each,
+- `bundle_whole`: tasks one builder builds in one tree are one brief (the 2026-11-26 entry weighs refusing a bundle).
+  Its jobs together are at most three. Where the tree is held for only some of them the command refuses, naming a brief for each,
   because the guard would refuse the block made on it. No escape: brief them apart.
 - `block_short`: another guard refuses a prompt repeating 2,000 characters of an earlier dispatch of its type, and every builder is one
   type. The rules are in `scripts/container/builder/`, which the block names. A test holds the length, so nothing fires at a dispatch
