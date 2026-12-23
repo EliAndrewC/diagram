@@ -1,4 +1,4 @@
-// Each label fault a claim's own words show, and none on a right label.
+// Each mismatch that a claim's own words show, and none on a right label.
 
 use std::collections::HashMap;
 
@@ -15,7 +15,7 @@ fn each_label_fault_is_flagged() {
         flag("k", &parse_claim(line).unwrap(), &q, pages)
     };
     assert!(f("a - NONE", &mut pages).is_empty());
-    // an UNRESEARCHED claim was never searched (feature 451 T236): no search, no page and no absence note is owed it here
+    // an UNRESEARCHED claim was never searched, so nothing its account says of a page is flagged
     assert!(f("a - UNRESEARCHED: 40 ft, as 0054 does not say", &mut pages).is_empty());
     let got = f(
         "a - GUESS: stricter than the page, as 0054 says",

@@ -48,8 +48,8 @@ fn key_record_edited(tag: &str) -> l7r_base::tempdir::TempDir {
     root
 }
 
-// A key's bundle refused, not owed or not there. What was one test of a source bundle end to end is five, each on a scratch record
-// of its own - its six bundles together were past FR-008's tenth of a second (feature 449 T167); the name kept on the first.
+// A key's bundle refused, not owed or not there. The bundles of this file are spread over many tests, each on a scratch record of its
+// own, because a test may take a tenth of a second at most and a few bundles together take longer.
 #[test]
 fn a_source_bundle_end_to_end() {
     let root = key_record("bundle-key");
@@ -135,7 +135,8 @@ fn a_source_bundle_whole_for_a_question() {
     assert!(!root.join("out/w/tags.md").exists());
 }
 
-// A source-pages helper that fails fails the bundle with its words; below, a key whose write-up has no pointer still bundles.
+// A source-pages helper that fails has its words warned, and the bundle is still written; below, a key whose write-up has no pointer
+// bundles too.
 #[test]
 fn a_source_bundle_whose_helper_fails() {
     let root = key_record_edited("bundle-key-fails");
@@ -216,7 +217,7 @@ fn several_keys_and_the_intro_batch() {
     );
     assert_eq!(r.code, 0);
     assert!(root.join("out/pages/key-c.quotes.json").is_file());
-    // the source tags, out of the agent's file since 500 T66, are in the bundle once whatever the keys
+    // the source tags, which the agent's file does not hold, are in the bundle once whatever the keys
     let text = std::fs::read_to_string(root.join("out/MANIFEST.md")).unwrap();
     assert_eq!(
         text.matches("## `tags.md` - origin `docs/guidance/research/source-tags.md`")
@@ -229,8 +230,7 @@ fn several_keys_and_the_intro_batch() {
         .contains("IndexError"));
 }
 
-// The intro-check batch of several questions. What was one test with the keys' bundles above is four, each on a scratch record of its
-// own - its nine bundles together were past FR-008's tenth of a second (feature 449 T167).
+// The intro-check batch of several questions.
 #[test]
 fn the_intro_batch() {
     let root = scratch("bundle-intro");
@@ -402,8 +402,7 @@ fn what_changed_since_a_source_readers_last_round() {
     assert!(whole, "{text}");
 }
 
-// A bundle with no out directory is named for its keys or its questions: apart from the rounds above on a scratch record of its own,
-// the three bundles and the rounds together past FR-008's tenth of a second (feature 449 T167).
+// A bundle with no out directory is named for its keys or its questions.
 #[test]
 fn a_bundle_with_no_out_directory_is_named_for_its_keys_or_questions() {
     let root = scratch("bundle-keys-named");
@@ -441,9 +440,8 @@ fn a_bundle_with_no_out_directory_is_named_for_its_keys_or_questions() {
     assert!(one.stdout.contains("intro-0095 "));
 }
 
-// Two sources' page images of one file name (pdf-p2-02.png in 454 C3's quote-check bundle, 2026-12-07) are each named by their
-// source key: `<key>=<file|dir>` names its key, a source bundle's own key names an entry without one, and two unkeyed images of one
-// name are refused with the fix, never one copied over the other (477 T68).
+// Two sources' page images of one file name are each named by their source key: `<key>=<file|dir>` names its key, a source bundle's own
+// key names an entry without one, and two unkeyed images of one name are refused with the fix, never one copied over the other.
 #[test]
 fn page_images_are_named_by_their_source() {
     let root = scratch("bundle-keys-images-by-source");

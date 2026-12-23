@@ -1,4 +1,4 @@
-// `--rule` (485 T53, the GM 2026-12-15): a rule citation expanded - per `<IDENT>.<rule>` the decision's title, its card bullet and
+// `--rule`: a rule citation expanded - per `<IDENT>.<rule>` the decision's title, its card bullet and
 // its why.md bullet; a bare `<IDENT>` its card's summary line; an unknown ident or rule refused naming the decision's rules.
 
 use std::path::Path;

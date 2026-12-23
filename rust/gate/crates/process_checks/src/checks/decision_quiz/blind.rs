@@ -1,12 +1,12 @@
-// The question-writer's blindness held at intake (483 T58, found by 483 T57): a draft is taken in only once its writer's transcript
-// shows no sight of the decision's own directory - no tool input naming `docs/process/<IDENT>` (the name whole, a longer ident's
-// directory not it), and no `nested_memory` attachment of a file under it, the harness attaching the card to any read beneath.
+// The question-writer's blindness held at intake: a draft is taken in only once its writer's transcript shows no sight of the
+// decision's own directory - no tool input naming `docs/process/<IDENT>` (the name whole, a longer ident's directory not it), and
+// no `nested_memory` attachment of a file under it, since the harness attaches the directory's CLAUDE.md to a read of any file
+// there.
 //
-// WHY: 483 T41 told the writer, in its bundle, to read nothing there; the pilot's history writer (agent af5088cbd3df99932) ran `cat
-// docs/process/COORDINATOR_ONLY_ORCHESTRATES/CLAUDE.md` against that order, and the scenario writer (a8ae85fac1fd40288) had the card
-// attached by a Bash read of refs.json, and each set was taken in all the same. The writer is the agent `WRITER=` names, else the
-// newest `decision-quiz-writer` transcript (its `.meta.json`'s `agentType`) naming this ident's writer bundle; none found is a
-// refusal, since a set no transcript vouches for is a set no one checked.
+// The writer's bundle tells it to read nothing there, but an agent can break that order, or be shown the CLAUDE.md by a read it
+// thought harmless, and its questions would then measure the decision's files against themselves. The writer is the agent `WRITER=`
+// names, else the newest `decision-quiz-writer` transcript (by its `.meta.json`'s `agentType`) naming this ident's writer bundle.
+// Where none is found the draft is refused, since nothing then shows that its writer was blind.
 
 use std::path::{Path, PathBuf};
 

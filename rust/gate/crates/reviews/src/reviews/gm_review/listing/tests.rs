@@ -1,6 +1,4 @@
-// The listing and the explanation on a scratch queue, each expected text HEAD's `scripts/gm_review.py` printed on the same files at the
-// same width (written by `scratchpad/t91/gen_listing_tests.py`, feature 449 T91), so these pin the Python's bytes; the differential
-// (`scratchpad/t91/diff.py`) holds the real queues and the rest.
+// The listing and the explanation on a scratch queue, their whole text compared.
 
 use std::path::PathBuf;
 
@@ -9,7 +7,7 @@ use l7r_base::tempdir::Held;
 use super::super::super::tests::{dir, put};
 use super::super::tests::run_with;
 
-// The scratch queue: every kind of row, trigger and fix, a kept question, 328's ranking with a closed row.
+// The scratch queue: every kind of row, trigger and fix, a kept question, and the ranking with a closed row.
 fn queue(name: &str) -> Held<PathBuf> {
     let d = dir(&format!("gm-listing-{}", &name[..name.len().min(12)]));
     put(
@@ -184,8 +182,8 @@ fn a_kept_question_in_full() {
     assert_eq!(got.stdout, "501-questions: 1 row(s) - 1 question\n\n[0] QUESTION - kept for the GM\n    The question: What does the kept question decide?\n    Its source: 500 T01\n    Status: kept for the GM - escalation-check judged it his: his\n    To answer: make gm-reviewed F=501 ROW=0 WORDS=\"<your answer>\"\n\n");
 }
 
-// 468 T103: an owed question is shown as its question, with the session's step before it reaches the GM - never as a decision
-// already made with an overturn offered.
+// An owed question is shown as its question, with the session's step before it reaches the GM, never as a decision already made
+// with an overturn offered.
 #[test]
 fn an_owed_question_in_full() {
     let d = queue("an_owed_question_in_full");
@@ -200,9 +198,8 @@ fn an_owed_question_in_full() {
     assert_eq!(got.stdout, "500-arbiter-rows: 22 row(s) - 11 rulings (4 continue, 1 process-fault, 1 odd, 1 None), 2 accepted, 2 fixes\n  made, 2 fixes DECLINED, 1 known drifts, 1 , 2 question, 1 unknown-kind\n\n[18] QUESTION - owed escalation-check - 2026-10-07 00:00 UTC\n    The question: Should the owed question be answered?\n    Status: owed escalation-check - the session's to judge, not yet yours\n    The session's step: make gm-escalated F=500 ROW=18 VERDICT=KEEP|CUT REASON=\"...\"\n    To answer it now anyway: make gm-reviewed F=500 ROW=18 WORDS=\"<your answer>\"\n\n");
 }
 
-// 463 T061: a reversal's file is named from its tree's top - the develop branch layout's `/diagram/.worktrees/<role>/`, and a session
-// clone's `/diagram/.clones/<name>/` in a row recorded before the move (476 T46: a dated record, as four features' rows hold, never a
-// world of the old shape, so it stays past step 11's R0).
+// A reversal's file is named from its tree's top: `/diagram/.worktrees/<role>/`, or `/diagram/.clones/<name>/` as older rows
+// recorded it.
 #[test]
 fn a_reversal_s_file_is_named_from_its_tree_and_from_a_dated_row() {
     let root = std::path::Path::new("/nowhere");
@@ -225,7 +222,7 @@ fn a_reversal_s_file_is_named_from_its_tree_and_from_a_dated_row() {
     }
 }
 
-// 489 T04 (plan D5): the task map `specs/task-map.tsv`, a file beside the feature directories, is no feature to the queue's walk.
+// The task map `specs/task-map.tsv`, a file beside the feature directories, is no feature to the queue's walk.
 #[test]
 fn the_task_map_file_beside_the_features_is_no_feature() {
     let d = dir("gm-listing-task-map");

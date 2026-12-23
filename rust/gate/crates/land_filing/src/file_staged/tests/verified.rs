@@ -1,7 +1,7 @@
 // A second writer that changes the tree a filing replays in while it runs, so that the replay's end does not verify: the filing files
 // nothing. The replay runs in a scratch tree, so the clone's own commits stay at its HEAD whatever that end is.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -167,18 +167,19 @@ fn a_lost_swap_with_a_commit_made_under_it_files_and_keeps_the_commit() {
     assert!(git(&w.root, &["ls-tree", "-r", "--name-only", &tip]).contains("rust/second.rs"));
 }
 
+// The scratch tree a filing from `root` takes where no other runs.
+fn standing(root: &Path) -> PathBuf {
+    let common = std::fs::canonicalize(root.join(".git")).unwrap();
+    super::super::super::scratch_tree::standing_at(&common, 0)
+}
+
 // A swap lost while the filing's own scratch tree took a commit: the next try never merges over it - the filing stops, `staging` as the
 // hand-in left it, the clone untouched at its HEAD.
 #[test]
 fn a_lost_swap_with_a_commit_made_in_the_scratch_tree_stops_the_filing() {
     let w = World::new("file-staged-lost-aside", STAGED);
     put(&w.root, super::TASKS_MD, &super::with_task("T10"));
-    let (tool, aside) = (
-        w.tool.clone(),
-        w.root
-            .join(".git")
-            .join(format!("l7r-file-staged-{}", std::process::id())),
-    );
+    let (tool, aside) = (w.tool.clone(), standing(&w.root));
     let both = move || {
         super::hand_in_at(&tool, &[("rust/second.rs", "fn s() {}\n")]);
         put(&aside, "docs/late.md", "a late line\n");
@@ -225,16 +226,13 @@ fn a_replay_that_lost_a_file_is_never_filed_and_the_next_filing_files_it() {
     assert!(files.lines().any(|f| f == "rust/filed.rs"), "{files}");
 }
 
-// A filing's scratch tree takes its cargo target directory with it: what a make or an engine built there under the tree's name in the
+// A filing's scratch tree stands after it, and its cargo target directory goes: what a make or an engine built there under the tree's name in the
 // machine's build cache, which no later command uses.
 #[test]
-fn a_filing_s_scratch_tree_takes_its_build_directory_with_it() {
+fn a_filing_s_scratch_tree_stands_and_its_build_directory_goes() {
     let w = World::new("file-staged-target", STAGED);
     put(&w.root, super::TASKS_MD, &super::with_task("T10"));
-    let aside = w
-        .root
-        .join(".git")
-        .join(format!("l7r-file-staged-{}", std::process::id()));
+    let aside = standing(&w.root);
     let bin =
         l7r_base::tool::gate_binary_in(&aside.join("scripts/gates/l7r-gate.sh"), None).unwrap();
     let target = bin.parent().and_then(Path::parent).unwrap().to_path_buf();
@@ -242,5 +240,19 @@ fn a_filing_s_scratch_tree_takes_its_build_directory_with_it() {
     let between = move || put(&left, "tool/l7r-gate", "built");
     let said = super::super::file(&w.root, "451: T10 filed", &[], Some(&between));
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(!aside.exists() && !target.exists());
+    assert!(aside.join(".git").is_file() && !target.exists());
+    // the next filing works in the same tree, a file left there between them never filed
+    put(&aside, "docs/left.md", "a killed filing's draft\n");
+    put(&w.root, super::TASKS_MD, &super::with_task("T11"));
+    let said = super::super::file(&w.root, "451: T11 filed", &[], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(!aside.join("docs/left.md").exists());
+    let files = git(&w.root, &["ls-tree", "-r", "--name-only", STAGING]);
+    assert!(!files.contains("docs/left.md"), "{files}");
+    let trees = git(&w.root, &["worktree", "list"]);
+    assert_eq!(
+        trees.lines().filter(|l| l.contains("l7r-filing-")).count(),
+        1,
+        "{trees}"
+    );
 }

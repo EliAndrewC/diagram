@@ -176,3 +176,21 @@ Price: two compilers fewer for ordinary builds, idle while no critical build run
 done on a busy day, 5 to 22% on another. Back-outs, for every build started after: `echo one > ~/.cache/l7r-build-slots/policy`, or `all`.
 Falsifier: over a day with this in the trees' tools, promotion's waits by `waits.py` (502 T51's record) not under 4,143 s, against 10,284
 in the day before; or builders' waits for a place, minutes an hour, more than a quarter up on that day's: then the word `one`.
+
+## The lane takes develop's refresh over (502 T38)
+
+Adopted 2026-12-22. Promotion's runner stood 981.9 s in one wait for the shared tools' lock (its `rebuild` and `rebuilt` lines,
+2026-12-22T18:31:38Z and 18:48:00Z). A refresh that a builder's gate call had started at 18:27:13Z held it: that one built db82356bb5 to
+its end at 18:41:39Z, though develop had left it at 18:29:27Z, then develop's new tip to 18:47:50Z (`build.log`, develop's reflog). Now a
+refresh of develop ends at its next crate, its finished crates kept, in two cases: a runner's query waits and the refresh would hold it up,
+or develop has left its commit for other tool sources. A wait of a lane step on any lock file past two minutes is a `lock-wait` line on the
+lane's log and in `make lane`, with the holder. The rules and their why: `scripts/hooks/lib/tool-refresh.sh`'s header,
+`lane_batch/src/lock_wait.rs`.
+
+That watch's three values stand in `lock_wait.rs`: the two minutes are the task line's (`SAID_S`); a look every 5 s (`LOOK_S`) and a wait unseen
+for up to 15 s still counted as the same one (`UNSEEN_S`) are guesses, unmeasured. A look reads each process's `stat`, so a runner's own CPU time
+growing by more than 1% of the clock (GUESS) would say 5 s is too often.
+
+Price: the crates under way at a cut are waited for, and a refresh cut by a newer tip leaves its own commit without a kept build, so a tree
+standing there with no tool edited builds its own. Measure: the seconds from a `promoted` line to the tier's next `snapshot` line, over a
+day before and after. Falsifier: a `rebuilt` line of over 300 s whose `build.log` shows another refresh holding the lock for most of it.

@@ -1,12 +1,9 @@
-// The GM's format standards, the checked ones (feature 483 T14, T13 folded in; spec US7 scenarios 4 and 5, FR-026, FR-027,
-// SC-015, SC-016; plan D13): `docs/process/process-format.md` names each standard once, `checked` or `judged`; this module
-// refuses the checked ones no other module holds, each refusal naming its rule, on a new-layout ident alone - but `no_ok_ident`,
-// asked of every ident. The rest of the checked rules are held where they were built ([`HELD_ELSEWHERE`]); the judged ones are
-// the `process-format` agent's (`review.rs` bundles them).
+// The format standards that a program can check. `docs/process/process-format.md` names each standard once, `checked` or `judged`.
+// This module refuses the checked ones that no other module holds, each refusal naming its rule, on new-layout idents alone but for
+// `no_ok_ident`, asked of every ident. The rest of the checked rules are in the modules that read what they speak of
+// ([`HELD_ELSEWHERE`]); the judged ones are the `process-format` agent's (`review.rs` bundles them).
 //
-// WHY: the standards set in his reviews of the pilot (2026-12-09, -10 and -11) were written into the pilot alone; the roll-out
-// rewrites 106 idents, and a standard checked when the pilot was made is left to drift in the rest (the GM, 2026-12-11: "do we
-// have adversarial subagent reviews for all of these standards ... something will be checking whether we did things correctly?").
+// They are checked, and not only written down, because a standard kept by hand drifts over more than a hundred idents.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -17,7 +14,7 @@ use serde_json::Value;
 
 use super::place;
 
-// The standards file (plan D13's path).
+// The standards file.
 pub(super) const STANDARDS: &str = "docs/process/process-format.md";
 
 // The checked rules this module refuses, each a `checked` rule of [`STANDARDS`].
@@ -32,9 +29,9 @@ pub(super) const CHECKED_HERE: [&str; 8] = [
     "no_ok_ident",
 ];
 
-// The checked rules held where they were built: `summary_first` by `summary.rs` (and an absent summary here), `measured_runs` by
-// `ident.rs`, `refs_generated` by `refs.rs`, `rule_names` by `rules.rs`, `measurement_recorded` by `measurement.rs`,
-// `tested_behaviors_stated` by `tested.rs` (485 T131).
+// The checked rules held elsewhere: `summary_first` by `summary.rs` (an absent summary by this module), `measured_runs` by
+// `ident.rs`, `refs_generated` by `refs.rs`, `rule_names` by `rules.rs`, `measurement_recorded` by `measurement.rs` and
+// `tested_behaviors_stated` by `tested.rs`.
 pub(super) const HELD_ELSEWHERE: [&str; 6] = [
     "summary_first",
     "measured_runs",
@@ -45,10 +42,10 @@ pub(super) const HELD_ELSEWHERE: [&str; 6] = [
 ];
 
 // The decision's own prose files, each read for the rules of its text; `measurements/CLAUDE.md` is its tools' card. Its history,
-// history.md and its parts (477 T695), is read beside them.
+// history.md and its parts, is read apart from them, since other rules hold there.
 const PROSE: [&str; 3] = ["CLAUDE.md", "why.md", "measurements/CLAUDE.md"];
 
-// The standard files, as a list line of an index opens with one (US5 scenario 2's set).
+// The standard files, as a list line of an index opens with one.
 const STANDARD_FILES: [&str; 7] = [
     "CLAUDE.md",
     "ident.json",
@@ -59,15 +56,15 @@ const STANDARD_FILES: [&str; 7] = [
     "measurements",
 ];
 
-// A history entry's labels (US6 scenarios 1 and 2: his four and Measurements, no other).
+// The only labels a history entry's bullets may carry.
 const LABELS: [&str; 5] = ["Weighed", "Taken", "Rejected", "Reopens", "Measurements"];
 
-// A clone-era word (US6 scenario 8).
+// The word for the trees of an older system, which the prose must not use.
 static CLONE: LazyLock<Regex> = LazyLock::new(|| {
     l7r_base::regex::build(r"(?i)\bclones?\b").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-// An escape token (US7 scenario 4: the guards' 81 end so, observed 2026-12-11).
+// An escape token, the word that lets a refused call through a guard: it ends in `_OK`.
 static ESCAPE: LazyLock<Regex> = LazyLock::new(|| {
     l7r_base::regex::build(r"\b[A-Z][A-Z0-9_]*_OK\b").unwrap_or_else(|e| unreachable!("{e}"))
 });
@@ -98,7 +95,8 @@ pub(super) fn check(ident: &str, dir: &Path, v: &Value, problems: &mut Vec<Strin
         if file == "why.md" {
             why(&at, &text, problems);
         }
-        // every line but the history's, whose Weighed bullets and run lines keep their date's term (FR-023: the system as it stands)
+        // every line but the history's: the prose states the system as it stands, while a history's Weighed bullets and run lines
+        // keep the terms of their date
         for (n, line) in text.lines().enumerate() {
             clone(&at, n + 1, line, problems);
         }
@@ -194,9 +192,9 @@ fn why(at: &str, text: &str, problems: &mut Vec<String>) {
     }
 }
 
-// `history_bullets` and `no_clone_words` of one of the history's files, at `at` (history.md or a part, 477 T695): each entry a
-// heading and bold-labeled bullets, a nested bullet under Measurements alone, no "clone" in a Taken or Reopens bullet; the run
-// lines under its entries' Measurements added to `named`, by entry, for `runs`.
+// `history_bullets` and `no_clone_words` of one of the history's files, at `at` (history.md or a part): each entry a heading and
+// bold-labeled bullets, a nested bullet under Measurements alone, no "clone" in a Taken or Reopens bullet. The run lines under its
+// entries' Measurements are added to `named`, by entry, for `runs`.
 fn history(at: &str, text: &str, named: &mut Vec<(String, String)>, problems: &mut Vec<String>) {
     let bullets = |n: usize, line: &str| {
         format!("{at}:{n}: {line} - an entry is a `## ` heading and bullets, each `- **<label>**: ...`, its label one of {}, a run nested under Measurements {}", LABELS.join(", "), rule("history_bullets"))

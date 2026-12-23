@@ -1,5 +1,4 @@
-// A run names its readers and a rerun takes the reader and the grader alone, owed by any file of the decision (483 T30, T28 folded
-// in; spec US8 scenario 3, FR-030, SC-018; plan D15).
+// A run names its readers, and a rerun takes the reader and the grader alone, owed by a change to any file of the decision.
 
 use std::path::Path;
 
@@ -174,7 +173,7 @@ fn a_run_s_readers_are_the_known_three_and_a_first_run_keeps_its_control() {
 fn a_run_recorded_before_its_files_were_kept_is_followed_by_a_rerun() {
     let files = serde_json::json!({"history.md": "h1"});
     let now = serde_json::json!({"files": files, "questions_md": "q1"});
-    // a record from before 483 T30 keeps no files: whether they changed cannot be told, so a rerun is owed
+    // a record that keeps no files: whether they changed cannot be told, so a rerun is owed
     assert!(owed(
         &serde_json::json!({"history_md": "h1", "questions_md": "q1"}),
         &now

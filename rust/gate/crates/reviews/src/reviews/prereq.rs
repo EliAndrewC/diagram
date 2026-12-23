@@ -1,12 +1,11 @@
-// May a settlement-review be dispatched now? Feature 240's decisions (ported from `scripts/reviews/review_prereq.py`, feature 449
-// T89). Before a review is dispatched, four things are asked of the RECORD, each decidable without reading a word of prose: FR-003
-// every finding the map's last verdict raised is dispositioned; FR-004 a review of FIXES does not overlap an unfinished gate; FR-005
-// every map the review will read is current with the engine and whole; FR-006 a measured figure the dispatch quotes resolves to a
-// record. And the reviewer's two calls: the paired gate's state, and the verdict record, the review's last act.
+// May a review of a map or sheet be dispatched now? Before one is, four things are asked of the record, each decidable without reading a
+// word of prose: every finding the map's last verdict raised is dispositioned; a review of fixes does not run beside a gate that is not
+// green; every map the review will read is current with the engine and whole; and a measured figure the dispatch quotes resolves to a
+// record. The `FR-` numbers of the refusals name the four in that order. The reviewer's own two calls are here too: the paired gate's
+// state, and the verdict record, the review's last act.
 //
-// `l7r-gate reviews prereq <check|accept|recorded|gate-state|verdict|named|content-key> --clone DIR [...]`. The generation cache's
-// answer is `l7r_gate_pool::is_current`, asked in process and read-only (feature 449 T221; `gencache.is_current` through
-// `scripts/bundle_door.py` before it, `ask:449-T89-reviews`).
+// `l7r-gate reviews prereq <command> --clone DIR [...]`, the commands those of [`COMMANDS`]. Whether the generation cache serves a map as
+// it stands is `l7r_gate_pool::is_current`'s answer, asked in process and read-only.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -47,7 +46,7 @@ static UNIT_SNAPSHOT: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
-// `_read_json`: the file's JSON, or None where it is unreadable or not JSON.
+// The file's JSON, or None where it is unreadable or not JSON.
 fn read_json(path: &Path) -> Option<Value> {
     serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()
 }
@@ -64,8 +63,8 @@ fn is(v: &Value, k: &str) -> bool {
     get(v, k).is_some_and(truthy)
 }
 
-// The review state is the clone's, in its COMMON git directory, whichever tree of it asks (451 T275): a linked worktree's `.git` is a
-// file, and joined onto it every verdict, snapshot and pairing record was passed over.
+// The review state is the clone's, in its common git directory, whichever tree of it asks: a linked worktree's `.git` is a file, so a
+// path joined onto it finds no verdict, snapshot or pairing record.
 fn verdict_dir(clone: &Path) -> PathBuf {
     common_git_dir(clone).join("review-verdicts")
 }
@@ -83,7 +82,8 @@ fn latest_verdict(clone: &Path, name: &str) -> Option<Value> {
     (rec.is_object() && known).then_some(rec)
 }
 
-// The engine key a verdict's findings answer to: the one it carried from, on a NOT-REVIEWABLE verdict that carried some.
+// The engine key a verdict's findings answer to: its own, or, on a NOT-REVIEWABLE verdict that carried an earlier one's findings, that
+// earlier verdict's.
 fn round_key(verdict: &Value) -> String {
     if get(verdict, "verdict") == Some(&json!(NR)) && is(verdict, "carried_from") {
         text_of(verdict, "carried_from", "")
@@ -92,12 +92,13 @@ fn round_key(verdict: &Value) -> String {
     }
 }
 
-// The items of a JSON list (`list(x)`), none for anything else.
+// The items of a JSON list, none for anything else.
 fn items(v: Option<&Value>) -> &[Value] {
     v.and_then(Value::as_array).map_or(&[], Vec::as_slice)
 }
 
-// Finding ids `make review-accept` dispositioned for the verdict whose engine key is `key` (FR-003; feature 261).
+// The ids of the findings `make review-accept` recorded as left for the verdict whose engine key is `key`; with no key, every one on
+// file.
 fn accepted_ids(clone: &Path, name: &str, key: &str) -> BTreeSet<String> {
     let rec =
         read_json(&disposition_dir(clone).join(format!("{name}.json"))).unwrap_or(Value::Null);
@@ -115,7 +116,7 @@ fn accepted_ids(clone: &Path, name: &str, key: &str) -> BTreeSet<String> {
 
 // Every entry of every feature's `measurements.json`, each carrying its own key.
 fn measurement_records(clone: &Path) -> Vec<Value> {
-    // either layout (498 T03)
+    // a feature's directory may stand directly under `specs/` or under its `open/` or `closed/`
     let mut files: Vec<PathBuf> = l7r_gate_core::spec_dir::all(clone)
         .into_iter()
         .map(|d| d.join("measurements.json"))
@@ -136,8 +137,8 @@ fn measurement_records(clone: &Path) -> Vec<Value> {
     out
 }
 
-// The findings a verdict leaves to be dispositioned: its own, or a NOT-REVIEWABLE verdict's carried ones (and its own where a red
-// gate downgraded a concluded review, feature 280).
+// The findings a verdict leaves to be dispositioned: its own, or a NOT-REVIEWABLE verdict's carried ones (and its own too where a red
+// gate downgraded a concluded review).
 fn raised_findings(verdict: &Value) -> Vec<Value> {
     let own: Vec<Value> = if get(verdict, "verdict") == Some(&json!(NR)) {
         let mut own = items(get(verdict, "carried")).to_vec();
@@ -151,7 +152,7 @@ fn raised_findings(verdict: &Value) -> Vec<Value> {
     own.into_iter().filter(Value::is_object).collect()
 }
 
-// The ids of the findings the map's last verdict raised that nothing verifies and nothing accepted (FR-003).
+// The ids of the findings the map's last verdict raised that no record verifies and nobody accepted.
 fn unverified_findings(clone: &Path, name: &str, records: &[Value]) -> Vec<String> {
     let Some(verdict) = latest_verdict(clone, name) else {
         return Vec::new();
@@ -200,8 +201,7 @@ fn has_findings(clone: &Path, name: &str) -> bool {
         .is_some_and(|v| get(&v, "verdict") != Some(&json!(NR)) && is(&v, "findings"))
 }
 
-// The live map of that name - a hamlet, a generated compound or a hand sheet, each drawn by `make map` - from the one pool walk (feature
-// 449 T220; T221, where it was the folder whose listing held `<name>.gen.py`).
+// The live map of that name - a hamlet, a generated compound or a hand sheet, each drawn by `make map` - from the one pool walk.
 fn live_of<'a>(pool: &'a Walk, name: &str) -> Option<&'a l7r_gate_pool::Map> {
     pool.in_tree(LIVE)
         .find(|m| m.name == name && m.kind.is_live())
@@ -214,8 +214,8 @@ fn same_bytes(a: &Path, b: &Path) -> bool {
     std::fs::read(a).ok() == std::fs::read(b).ok()
 }
 
-// Each map the generation cache would not serve as it stands, or whose artifacts are not all where the reviewer will read them, with the
-// reason (FR-005).
+// Each map the generation cache would not serve as it stands, whose artifacts are not all where the reviewer will read them, or whose
+// snapshot is of an older drawing, with the reason.
 fn stale_maps(
     skill: &Path,
     names: &[String],
@@ -271,12 +271,12 @@ fn number(text: &str) -> Option<f64> {
     m.as_str().replace(',', "").parse().ok()
 }
 
-// The one definition of a figure (feature 239 spec D4), asked of the spec lint by command as the Python asked it (`check spec-lint
-// --figure-pattern`, whose run the tool-usage log records), Python's `\w` (which holds every numeric character) read as `\w\p{N}`.
+// What a figure is has one definition, the spec lint's, asked of it by command (`check spec-lint --figure-pattern`). Its `\w` is meant to
+// hold every numeric character, which this regex engine's does not, so it is read here as `\w\p{N}`.
 //
 // # Errors
 //
-// Where what it reads, writes or runs fails: the error says which and why.
+// The lint could not be run or failed, or its pattern does not compile.
 pub fn figure_pattern(tree: &Path) -> Result<Regex, String> {
     let done = Command::new(tree.join("scripts/gates/l7r-gate.sh"))
         .args(["check", "spec-lint", "--figure-pattern"])
@@ -291,7 +291,8 @@ pub fn figure_pattern(tree: &Path) -> Result<Regex, String> {
     l7r_base::regex::build(&pattern).map_err(|e| e.to_string())
 }
 
-// Each measured figure in the dispatch that no record backs, by feature 239's convention (FR-006): the spec lint's own pattern.
+// Each measured figure in the dispatch that no record backs: one that carries no one-shot label and does not match the value of a record
+// its paragraph cites (`m:<key>`).
 fn unresolved_figures(prompt: &str, records: &[Value], figure: &Regex) -> Vec<String> {
     let by_key: BTreeMap<String, &Value> = records
         .iter()
@@ -325,8 +326,8 @@ fn unresolved_figures(prompt: &str, records: &[Value], figure: &Regex) -> Vec<St
     out
 }
 
-// Each figure of `bare` (a paragraph, its backtick spans masked: a label quoted names one and labels nothing) whose own sentence
-// or clause carries no one-shot label, read as the spec lint reads it (461 T185, 495 T81).
+// Each figure of `bare` whose own sentence or clause carries no one-shot label, read as the spec lint reads it. `bare` is a paragraph
+// with its backtick spans masked, since a label quoted in backticks only names one and labels nothing.
 fn unlabeled<'a>(bare: &'a str, figure: &'a Regex) -> Vec<fancy_regex::Match<'a>> {
     clauses(bare)
         .into_iter()
@@ -335,7 +336,7 @@ fn unlabeled<'a>(bare: &'a str, figure: &'a Regex) -> Vec<fancy_regex::Match<'a>
         .collect()
 }
 
-// The owed units a dispatch asks a review of (feature 294): its `UNIT:` lines and snapshot folders, else the maps it names.
+// The owed units a dispatch asks a review of: its `UNIT:` lines and snapshot folders, else the maps it names.
 fn units_named(prompt: &str, pool: &[String]) -> Vec<String> {
     let mut units: BTreeSet<String> = BTreeSet::new();
     for re in [&*UNIT, &*UNIT_SNAPSHOT] {
@@ -352,7 +353,7 @@ fn units_named(prompt: &str, pool: &[String]) -> Vec<String> {
     }
 }
 
-// The maps a dispatch asks a review of (feature 248 FR-001): by their snapshot directory when the prompt names one, else by name.
+// The maps a dispatch asks a review of: by their snapshot directory when the prompt names one, else by name.
 fn maps_named(prompt: &str, pool: &[String]) -> Vec<String> {
     let names: BTreeSet<&String> = pool.iter().collect();
     let hit = |pattern: String| re(&pattern).is_match(prompt).unwrap_or(false);
@@ -381,7 +382,7 @@ fn maps_named(prompt: &str, pool: &[String]) -> Vec<String> {
         .collect()
 }
 
-// Each owed unit's slug -> the map or sheet it is reviewed on (feature 294).
+// Each owed unit's slug -> the map or sheet it is reviewed on.
 fn unit_maps(by: &Readings) -> BTreeMap<String, String> {
     (by.owed)().into_iter().map(|u| (u.slug(), u.on)).collect()
 }
@@ -411,8 +412,9 @@ fn check(
     if names.iter().any(|n| has_findings(clone, n)) && !gate_green {
         problems.push("FR-004 this is a review of FIXES, and the gate is not green for this engine key - run `make done` first".to_owned());
     }
-    // a unit the review tree snapshotted is judged on its snapshot, drawn current in that tree at its commit: whole there, never asked
-    // of the clone, where another builder's edit can stale the engine or drop the unit (451 T164)
+    // whether a map is current is not asked for a unit the review tree snapshotted: its snapshot was drawn current in that tree at its
+    // commit, so only the snapshot's wholeness is asked, and nothing of the clone's maps, where another builder's edit can make the map
+    // stale or drop the unit from what is owed
     let (snapped, names): (Vec<&String>, Vec<&String>) = names
         .iter()
         .partition(|n| tree::of_unit(clone, n).is_some());
@@ -428,8 +430,8 @@ fn check(
     let mut maps = BTreeSet::new();
     for n in names {
         if !on.contains_key(n) && super::owed::is_unit_slug(n) {
-            // a unit's slug is no map name (449 T312): the unit is not owed now, most often because a generated compound the cache does
-            // not serve has no legend, so the elements new to it owe nothing until it is redrawn
+            // a unit's slug is no map name: such a unit is not owed now, most often because a generated compound the cache does not serve
+            // has no legend, so the elements new to it owe nothing until it is redrawn
             problems.push(format!(
                 "FR-005 {n}: no review unit of that name is owed now - a generated compound the generation cache does not serve has no \
                  legend, so its glyph-check and size-audit units drop out until it is drawn: `make verify` redraws the maps and re-takes \
@@ -462,7 +464,7 @@ fn check(
     Ok(problems)
 }
 
-// Record a finding deliberately left as it is (FR-003): the refusal, or None when recorded.
+// Record a finding deliberately left as it is: the refusal, or None when recorded.
 fn accept(clone: &Path, name: &str, finding: &str, reason: &str) -> Option<String> {
     if reason.split_whitespace().count() < 2 || reason.trim().chars().count() < 8 {
         return Some("an acceptance needs a REASON of at least two words and eight characters - it is what a later audit reads".to_owned());
@@ -502,7 +504,7 @@ fn accept(clone: &Path, name: &str, finding: &str, reason: &str) -> Option<Strin
     None
 }
 
-// Has every one of these maps a PASS or NEEDS-WORK verdict for THIS engine key, or one [`carried`] to its sheet as it reads now? (FR-002)
+// Has every one of these maps a PASS or NEEDS-WORK verdict for THIS engine key, or one [`carried`] to its sheet as it reads now?
 fn recorded(clone: &Path, names: &[String], key: &str, by: &Readings) -> bool {
     if names.is_empty() || key.is_empty() {
         return false;
@@ -517,14 +519,13 @@ fn recorded(clone: &Path, names: &[String], key: &str, by: &Readings) -> bool {
 }
 
 // Does the verdict record `v`, written at another engine key, still answer for its sheet - a PASS or NEEDS-WORK whose recorded
-// `content_key` is the sheet's drawing and notes as they hash `now` (451 T176)? The engine key covers every pool sheet's spec, so one
-// sheet's spec edit moved it and re-owed every other sheet's review on a drawing that had not changed (449 T351's bundle: the county's
-// edit re-owed the four PASS sheets); the push's review gate already carried such a verdict (`review-gate.sh`, feature 374 batch 4),
-// and the checkpoint, `recorded`, `answered` and the review tree's busy check read it as the push does. What it does not see: a
-// building-review also reads `docs/guidance/maps/building-programs.md` and `docs/guidance/maps/buildings.md`, so a change to those alone carries the verdict, as
-// the push's gate has since 374. `now` is asked only of a record that carries a key to compare.
+// `content_key` is the sheet's drawing and notes as they hash `now`? The engine key covers every pool sheet's spec, so without this an
+// edit of one sheet's spec would owe every other sheet's review again, on drawings that had not changed. The checkpoint, `recorded`,
+// `answered`, the review tree's busy check and the push's review gate (`scripts/gates/review-gate.sh`) all go by it. What it does not
+// see: a building-review also reads `docs/guidance/maps/building-programs.md` and `docs/guidance/maps/buildings.md`, so a change to those
+// alone carries the verdict. `now` is asked only of a record that holds a key to compare.
 //
-// A clean change-scoped round (`make review-fixed`, 451 T199) carries it too: the sheet moved only by an edit that round judged.
+// A clean change-scoped round (`make review-fixed`) carries the verdict too: the sheet moved only by an edit that round judged.
 // PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict
 pub fn carried(v: &Value, now: impl FnOnce() -> String) -> bool {
     let at = text_of(v, "content_key", "");
@@ -535,8 +536,7 @@ pub fn carried(v: &Value, now: impl FnOnce() -> String) -> bool {
     at == now || scoped::carries(v, &at, &now)
 }
 
-// Is `unit` answered at `key`: its last verdict a PASS or NEEDS-WORK at that engine key, or [`carried`] to its sheet as it reads now
-// (`reviews prereq answered`, the review tree's busy check, 451 T176)?
+// Is `unit` answered at `key`: its last verdict a PASS or NEEDS-WORK at that engine key, or [`carried`] to its sheet as it reads now?
 // PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict
 fn answered(clone: &Path, unit: &str, key: &str, by: &Readings) -> bool {
     latest_verdict(clone, unit).is_some_and(|v| {
@@ -546,25 +546,24 @@ fn answered(clone: &Path, unit: &str, key: &str, by: &Readings) -> bool {
     })
 }
 
-// The paired gate of `unit`: its snapshot's gate where the review tree took it (451 T164, `tree.rs`), else the clone's.
+// The paired gate of `unit`: its snapshot's gate where the review tree took it (`tree.rs`), else the clone's.
 fn unit_gate_state(clone: &Path, unit: &str, by: &Readings) -> &'static str {
     tree::of_unit(clone, unit).map_or_else(|| (by.gate)(), |snap| tree::gate(clone, &snap))
 }
 
-// The state [`gate_state`] answers where the finished-run probe itself failed to run (474 T02): whether a gate is live is unknown, so
-// it is neither `running` nor `red`, and a verdict is not written beside it ([`PROBE_FIX`] says why and what to do).
+// The state [`gate_state`] answers where the finished-run probe itself failed to run: whether a gate is live is unknown, so it is neither
+// `running` nor `red`, and no verdict is written beside it ([`PROBE_FIX`] says what to do).
 pub const PROBE_FAILED: &str = "probe-failed";
 
-// What a reader of [`PROBE_FAILED`] does about it: the probe's usual failure is `l7r-guard.sh` failing open with no guard binary
-// (exit 1, no output) - in a tree never built, or a fixture that copies `scripts/` without `L7R_GUARD_TARGET` (test-pair-hooks.sh's,
-// read as red for a day: 451 T170's landing, 2026-11-23).
+// What a reader of [`PROBE_FAILED`] does about it. The probe fails most often because `l7r-guard.sh`, finding no guard binary, ends 1
+// with nothing on stdout, its note on stderr: in a tree never built, or in a fixture that copies `scripts/` without `L7R_GUARD_TARGET`.
 pub const PROBE_FIX: &str = "the paired gate is unknown, not red: the finished-run probe (`scripts/hooks/finished-run-hooks.sh live \
 <clone>`) failed to run, usually because no guard binary is built for this tree. Build it - \
 `L7R_GUARD_BUILD_SECS=600 L7R_GUARD_PRINT_FRESH=1 scripts/hooks/l7r-guard.sh </dev/null` in the tree - or, in a fixture that copies \
 scripts/, export L7R_GUARD_TARGET as the real tree's target directory; then ask again (474 T02)\n";
 
-// `green` (a green gate has seen this engine content), `running` (a gate target is live in this clone), [`PROBE_FAILED`] (the probe
-// of live runs failed to run, 474 T02) or `red`.
+// `green` (a green gate has seen this engine content), `running` (a gate target is live in this clone), [`PROBE_FAILED`] (the probe of
+// live runs failed to run) or `red`.
 pub(super) fn gate_state(clone: &Path) -> &'static str {
     let fresh = Command::new(clone.join("scripts/gates/l7r-gate.sh"))
         .args(["stamp", "--fresh", "diagram"])
@@ -574,7 +573,7 @@ pub(super) fn gate_state(clone: &Path) -> &'static str {
     if fresh {
         return "green";
     }
-    // a probe that did not run is no answer (474 T02): read as "nothing live", it made every such gate red, silently
+    // a probe that did not run is no answer: read as "nothing live", it would make every such gate red without a word
     let Some(live) = Command::new("bash")
         .arg(clone.join("scripts/hooks/finished-run-hooks.sh"))
         .arg("live")
@@ -627,8 +626,7 @@ fn folder_key(folder: &Path, sheet: &str) -> String {
 }
 
 // [`content_key`] of a sheet whose drawing and notes are these bytes (an absent file's are none), wherever they were read from: the
-// folder, or a version in git history (451 T214, `scoped::recover`). The formula is `l7r_base`'s, which the scratch sweep reads too
-// (473 T09).
+// folder, or a version in git history (`scoped/recover.rs`). The formula is `l7r_base`'s, which the scratch sweep reads too.
 fn files_key(sheet: &str, svg: &[u8], notes: &[u8]) -> String {
     l7r_base::sha256::sheet_key(sheet, svg, notes)
 }
@@ -639,15 +637,15 @@ pub fn unit_content_key(clone: &Path, unit: &str) -> String {
     unit_key(clone, unit, &Readings::of(clone))
 }
 
-// [`unit_content_key`] with what it reads by command handed in (491 T44).
+// [`unit_content_key`] with what it reads by command handed in.
 fn unit_key(clone: &Path, unit: &str, by: &Readings) -> String {
     content_key_on(clone, unit, || unit_sheet(unit, by))
 }
 
-// [`unit_content_key`] where the caller knows the sheet the unit is judged `on`, which is asked only where the review tree did not
-// snapshot the unit (the checkpoint, which has every owed unit in hand, 451 T176).
+// [`unit_content_key`] where the caller knows the sheet the unit is judged `on`, as the checkpoint does with every owed unit in hand: it
+// is asked only where the review tree did not snapshot the unit.
 pub fn content_key_on(clone: &Path, unit: &str, on: impl FnOnce() -> String) -> String {
-    // a unit the review tree snapshotted: what its review read, the snapshot's copy (451 T164)
+    // a unit the review tree snapshotted: what its review read, the snapshot's copy
     match tree::of_unit(clone, unit) {
         Some(snap) => folder_key(&snap.copy, &snap.on),
         None => content_key(clone, &on()),
@@ -673,7 +671,7 @@ fn unit_folder_on(
     Some((dir, sheet))
 }
 
-// Write the map's verdict record, the review's last act (FR-001): `(what was recorded, the record)`.
+// Write the map's verdict record, the review's last act: `(what was recorded, the record)`.
 fn write_verdict(
     clone: &Path,
     name: &str,
@@ -684,7 +682,7 @@ fn write_verdict(
 ) -> (String, Value) {
     let pairing =
         read_json(&common_git_dir(clone).join("pairing-state.json")).unwrap_or(Value::Null);
-    // a unit the review tree snapshotted is keyed to that tree's engine key, never the clone's last dispatch (451 T164)
+    // a unit the review tree snapshotted is keyed to that tree's engine key, never the clone's last dispatch
     let key = if let Some(snap) = tree::of_unit(clone, name) {
         snap.key
     } else if pairing.is_object() {
@@ -707,10 +705,10 @@ fn write_verdict(
         Value::Array(findings.into_iter().map(Value::Object).collect()),
     );
     rec.insert("strict".to_owned(), json!(true));
-    // the content key's own folder, which [`unit_content_key`] hashes
+    // the content key is taken of the same folder [`unit_content_key`] hashes, so the two can be compared later
     if let Some((folder, on)) = unit_folder(clone, name, by) {
         rec.insert("content_key".to_owned(), json!(folder_key(&folder, &on)));
-        // what the review read, kept: a later change-scoped round pairs it with the sheet as edited (451 T199)
+        // what the review read, kept: a later change-scoped round pairs it with the sheet as edited
         scoped::keep(clone, name, &folder, &on);
     }
     if verdict != NR && state == "red" {
@@ -769,7 +767,6 @@ fn read_prompt(file: &str) -> Result<String, Reply> {
         })
 }
 
-// The command line's options.
 fn specs() -> [Spec; 12] {
     [
         Spec::value("--scope"),
@@ -787,12 +784,12 @@ fn specs() -> [Spec; 12] {
     ]
 }
 
-// `review_prereq.py`'s command line.
+// The command line of `reviews prereq`.
 pub fn cli(args: &[String]) -> Reply {
     cli_by(args, &|clone| Readings::of(clone))
 }
 
-// [`cli`] with what its commands read by command handed in: `by` gives the readings of the clone the line names (491 T44).
+// [`cli`] with what its commands read by command handed in: `by` gives the readings of the clone the line names.
 fn cli_by(args: &[String], by: &dyn for<'a> Fn(&'a Path) -> Readings<'a>) -> Reply {
     let p = match parse_with(args, &specs(), 1) {
         Ok(p) => p,
@@ -822,7 +819,7 @@ fn cli_by(args: &[String], by: &dyn for<'a> Fn(&'a Path) -> Readings<'a>) -> Rep
     run(command, &p, &clone, &by)
 }
 
-// `command` over `clone`, with what it reads by command handed in (491 T44).
+// `command` over `clone`, with what it reads by command handed in.
 fn run(command: &str, p: &Parsed, clone: &Path, by: &Readings) -> Reply {
     let map = p.last_of(&["--map", "--unit"], "").to_owned();
     match command {
@@ -911,8 +908,7 @@ fn check_cli(clone: &Path, p: &Parsed, by: &Readings) -> Reply {
     check_asking(clone, p, &mut ask, by)
 }
 
-// `check` with the generation cache's answers from `ask`: the pool crate's cache, asked in process, in a run (feature 449 T221); a
-// stand-in in the tests.
+// `check` with the generation cache's answers from `ask`: the pool crate's cache in a run, a stand-in in the tests.
 fn check_asking(
     clone: &Path,
     p: &Parsed,

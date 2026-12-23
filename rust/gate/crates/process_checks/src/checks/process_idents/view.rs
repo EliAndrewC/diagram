@@ -1,5 +1,5 @@
-// `check process-idents --view`, `make guards` (feature 481 T17; spec FR-006, SC-005; plan D20): what is enforced, printed from
-// the citations and each `ident.json` on every run, and written to no file, so there is no copy to drift.
+// `check process-idents --view`, `make guards`: what is enforced, printed from the citations and each `ident.json` on every run,
+// and written to no file, so there is no copy to drift.
 //
 // For each file under `CITED` that cites an ident (`cite.rs`, the checker's own reader, its roots and rules), a line with the file
 // and its idents in the order it first names them, and under each ident what its `ident.json` gives - `label`, `values`,
@@ -15,7 +15,7 @@ use serde_json::Value;
 
 use super::{cite, place, DIR};
 
-// What `ident.json` gives, in the order the view prints it (plan D20).
+// What `ident.json` gives, in the order the view prints it.
 const SHOWN: [&str; 6] = [
     "label",
     "values",

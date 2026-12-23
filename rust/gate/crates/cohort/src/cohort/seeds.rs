@@ -1,6 +1,6 @@
-// Which cohort seeds found which failure, and how few would have found them all (feature 375 amendment 8, FR-038; feature 449 T068, from
-// `cohort_seeds.py`). A fresh record's seeds are never rolled twice, so they say nothing about how few fixed seeds suffice: they are reported
-// as what they are, a failure rate on seeds the generator was never tuned on.
+// Which cohort seeds found which failure, and how few would have found them all. A fresh record's seeds are never rolled twice, so
+// they say nothing about how few fixed seeds suffice; they are reported as what they are, a failure rate on seeds the generator was
+// never tuned on.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -14,7 +14,7 @@ use super::{int, percent, seeds_of, text, truthy};
 const PINNED: std::ops::Range<i64> = 901..907;
 const FRESH_BASE: i64 = 10_000;
 
-// A JSON file as Python's `json.dumps(indent=1, ensure_ascii=False)` writes it, the form these records are kept in.
+// JSON indented by one space, with a closing newline: the form these records are kept in.
 #[must_use]
 pub fn dumped(v: &Value) -> String {
     let mut buf = Vec::new();

@@ -1,8 +1,7 @@
-// RED FIRST (490 T69): the hand-in of a repair spanning features - `T=T01,9002:T02 F=9001`, and the other feature's task alone,
-// `T=9002:T02 F=9001` - keeps its scratch ref under each task's OWN feature, `refs/l7r/hand-in/9002-T02`, as 464 T129 named the done
-// refs. WHY: repair r628 (2026-12-18) asked git for `refs/l7r/hand-in/490-489:T80`, no valid ref name, and stopped with the work put
-// back. Each of the hand-in's scratch sites is driven: written, kept over a stop and read by the resume, deleted at the end, and
-// written again where the swaps past the bound are lost.
+// The hand-in of a repair that spans features (`T=T01,9002:T02 F=9001`), and of the other feature's task alone (`T=9002:T02 F=9001`),
+// keeps its scratch ref under each task's own feature, `refs/l7r/hand-in/9002-T02`, as the done refs are named. Under the hand-in's
+// feature the name would hold a `:`, which git refuses in a ref. Each place the hand-in uses a scratch ref is driven: written, kept
+// over a stop and read by the resume, deleted at the end, and written again where more swaps are lost than the bound allows.
 
 use std::path::{Path, PathBuf};
 

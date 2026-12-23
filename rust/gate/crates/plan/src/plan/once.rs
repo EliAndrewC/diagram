@@ -50,6 +50,7 @@ pub(super) fn held<T>(f: impl FnOnce() -> T) -> T {
 // `tasks.md` is read whole likewise (477 T330): where it is rolled over into `tasks/` parts, its open tasks as they stood unsplit.
 pub(super) fn read(path: &Path) -> Option<String> {
     use l7r_records::features::archive::{plan_parts, series::Series, tasks_parts};
+    use l7r_records::features::{task_view, tasks::joined};
     let series: Option<&Series> = match path.file_name().and_then(|n| n.to_str()) {
         Some(plan_parts::PLAN) => Some(&plan_parts::SERIES),
         Some(n) if n == tasks_parts::SERIES.file => Some(&tasks_parts::SERIES),
@@ -58,13 +59,20 @@ pub(super) fn read(path: &Path) -> Option<String> {
     match (series, path.parent()) {
         (Some(series), Some(dir)) => {
             let head = l7r_base::held::read(path)?;
-            Some(series.full_with(&|rel| {
+            let whole = series.full_with(&|rel| {
                 if rel == series.file {
                     Some(head.clone())
                 } else {
                     l7r_base::held::read(&dir.join(rel))
                 }
-            }))
+            });
+            // a task that is a file of its own is read with them (498 T07): its text with the plan, its line with the tasks
+            let files = task_view::of_dir(dir);
+            Some(if series.file == plan_parts::PLAN {
+                task_view::with_sections(whole, &files, true)
+            } else {
+                joined(&whole, &task_view::lines(&files, true))
+            })
         }
         _ => l7r_base::held::read(path),
     }
@@ -88,16 +96,20 @@ pub(super) fn text(path: &Path) -> String {
 // Every archived plan section of `dir` (`archive::plan_done`, its parts and flat file read through here).
 pub(super) fn plan_done(dir: &Path) -> String {
     use l7r_records::features::archive;
-    archive::text(&|rel| read(&dir.join(rel)), archive::PLAN_DONE)
+    let done = archive::text(&|rel| read(&dir.join(rel)), archive::PLAN_DONE);
+    let files = l7r_records::features::task_view::of_dir(dir);
+    l7r_records::features::task_view::with_sections(done, &files, false)
 }
 
 // The archived tasks of `dir`, or "" (`tasks::done_text`, its parts and flat file read through here).
 pub(super) fn tasks_done(dir: &Path) -> String {
-    use l7r_records::features::{archive, tasks};
-    if dir.join(archive::DIR).is_dir() {
-        return archive::text(&|rel| read(&dir.join(rel)), tasks::DONE);
-    }
-    text(&dir.join(tasks::DONE))
+    use l7r_records::features::{archive, task_view, tasks};
+    let done = if dir.join(archive::DIR).is_dir() {
+        archive::text(&|rel| read(&dir.join(rel)), tasks::DONE)
+    } else {
+        text(&dir.join(tasks::DONE))
+    };
+    tasks::joined(&done, &task_view::lines(&task_view::of_dir(dir), false))
 }
 
 // `dir`'s review record, parsed (an empty object where it is missing or no JSON).

@@ -1,6 +1,5 @@
-// THE START BASE AT `develop` (feature 461 T134, plan D18; 494 T83): the handed-out tree at `develop`'s tip, kept at
-// `refs/l7r/base/<feature>-<tasks>` until its release, nothing of main asked, neither `develop` nor `staging` moved, and the registry
-// recording the start and the base.
+// The start base at `develop`: the tree handed out at `develop`'s tip, which is kept at `refs/l7r/base/<feature>-<tasks>` until the
+// release; nothing of main asked, neither `develop` nor `staging` moved, and the start and the base recorded in the registry.
 
 use std::path::{Path, PathBuf};
 
@@ -16,8 +15,8 @@ const DEVELOP: &str = "refs/heads/develop";
 const STAGING: &str = "refs/heads/staging";
 const BASE: &str = "refs/l7r/base/9001-T01";
 
-// The stand-in for the gate binary's `land` doors: `--file-onto-staging <sha>` moves `staging` to that sha (464 T130); any other
-// door - the taking of main, its merge onto `develop` - is one no handout runs (494 T83), and fails.
+// The stand-in for the gate binary's `land` doors: `--file-onto-staging <sha>` moves `staging` to that sha. No handout runs any
+// other door (the taking of main, its merge onto `develop`), so those fail.
 pub(super) fn doors(dir: &Path) -> Vec<String> {
     let script = dir.join("land-doors");
     write_executable(
@@ -136,7 +135,7 @@ fn a_develop_handout_is_refused_where_develop_is_missing_or_its_checkout_fails()
     assert!(crate::git(&root, &["rev-parse", "-q", "--verify", BASE]).0 != Some(0));
 }
 
-// The filing door (464 T130) with no binary known, or one that cannot be started: the handout refused naming it.
+// The filing door with no binary known, or one that cannot be started: the handout refused, naming it.
 #[test]
 fn a_handout_whose_filing_door_cannot_run_is_refused_naming_it() {
     let (dir, root) = layout_world("pool-develop-door");
@@ -193,8 +192,8 @@ fn an_origin_handout_records_its_start_at_the_clone_s_head() {
     assert!(crate::git(&root, &["rev-parse", "-q", "--verify", BASE]).0 != Some(0));
 }
 
-// RED FIRST (494 T83): on 2026-12-19 fix-up r642 on `origin/main` did not merge, and no tree was handed out from 13:19Z until
-// `develop` took its repair. A handout at `develop` asks nothing of main: the tree stands at `develop`'s tip, `staging` unmoved.
+// A handout at `develop` asks nothing of main, so a main that merges onto neither branch does not stop the builders: the tree
+// stands at `develop`'s tip, `staging` unmoved.
 #[test]
 fn a_main_that_merges_onto_neither_branch_holds_no_handout() {
     let (dir, root) = layout_world("pool-develop-main-conflict");

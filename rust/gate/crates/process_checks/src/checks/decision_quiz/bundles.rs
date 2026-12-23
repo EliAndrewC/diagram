@@ -1,7 +1,7 @@
-// The quiz's bundles (483 T16, plan D14), each a directory `<out>/<role>/` holding `bundle.md`, the agent's instructions, and what
-// it may read; the agent writes its one file there. The writer's names the source to read, the readers' a copy of the ident's
-// directory without the quiz (and the control's without history.md) and the questions without their key, the grader's the key and
-// every reader's answers.
+// The quiz's bundles, each a directory `<out>/<role>/` holding `bundle.md`, the agent's instructions, and what it may read; the
+// agent writes its one file there. The writer's names the source to read; a reader's holds a copy of the ident's directory without
+// the quiz (and the control's without history.md) and the questions without their key; the grader's holds the key and every
+// reader's answers.
 
 use std::path::{Path, PathBuf};
 
@@ -11,7 +11,7 @@ use super::form::{blind, scenarios, wanted, Question, GRADES};
 use super::{git, write, Reader};
 use crate::checks::process_idents::DIR;
 
-// How many questions the writer is asked for (plan D14).
+// How many questions the writer is asked for.
 const QUESTIONS: usize = 10; // PROCESS: GUESS
 
 // `<out>/<role>/`, emptied for a new bundle.
@@ -64,9 +64,10 @@ pub(crate) fn code(file: &str) -> bool {
 }
 
 // The code files citing the decision, each once, from its directory's `refs.json` (`make process-refs`): where a scenario
-// question's key is found (plan D15) - each `citations` file, and each `rules` file (a rule named `<IDENT>.<rule>` where its exit
-// is) under `rust/` or `scripts/` but a `.md`, the docs and specs naming a rule being no exit. None where it has no readable refs.json.
-// For the quiz's bundles alone: the checked rule on a decision's tests reads the tree (489 T85, `process_idents/refs.rs`'s `code`).
+// question's key is found. They are each `citations` file, and each `rules` file (one naming a rule as `<IDENT>.<rule>`) that is
+// code, since a doc or a spec naming a rule holds no exit. None where the directory has no readable refs.json. For the quiz's
+// bundles alone: the check of a decision's tests reads the tree itself (`process_idents/refs.rs`'s `code`), since in a builder's
+// tree the stored lists lack a citation just added.
 pub(crate) fn citing(dir: &Path) -> Vec<String> {
     let refs: Value = std::fs::read_to_string(dir.join("refs.json"))
         .ok()
@@ -133,8 +134,8 @@ fn ask(ident: &str, stored: Option<&[Question]>, to: &Path) -> String {
     )
 }
 
-// The question-writer's bundle: the sources to read, in order, and the form to write (spec US7 scenario 6, US8 scenarios 1-2;
-// plan D14, D15); with `stored`, a set short of scenarios, more scenarios asked beside it.
+// The question-writer's bundle: the sources to read, in order, and the form to write; with `stored`, a set short of scenarios, more
+// scenarios are asked for beside it.
 pub(super) fn writer(
     root: &Path,
     ident: &str,
@@ -147,7 +148,8 @@ pub(super) fn writer(
     let traced = super::trace::traced(root, ident);
     let own = root.join(DIR).join(ident);
     let code = citing(&own);
-    // 483 T41: a read inside the decision's directory attaches its CLAUDE.md, what the quiz tests - refs.json is read as a copy
+    // a read inside the decision's directory would attach its CLAUDE.md, which the quiz tests, so refs.json is handed over as a
+    // copy
     let refs = match std::fs::read_to_string(own.join("refs.json")) {
         Ok(text) => {
             let copy = dir.join("refs.json");
@@ -207,8 +209,8 @@ pub(super) fn writer(
     Ok(dir.join("bundle.md"))
 }
 
-// Whether `rel`, a path inside the ident's directory, is held back from `reader`: the quiz always, history.md and its parts
-// (477 T695) from the control.
+// Whether `rel`, a path inside the ident's directory, is held back from `reader`: the quiz always, history.md and its parts from
+// the control.
 fn held_back(rel: &Path, reader: Reader) -> bool {
     rel.starts_with("measurements/quiz")
         || (reader == Reader::NoHistory && crate::checks::process_idents::history::holds(rel))
@@ -274,9 +276,8 @@ pub(super) fn reader(
     let to = fresh(out, reader.word());
     let mut copied = Vec::new();
     copy(dir, dir, &to.join("ident"), ident, reader, &mut copied)?;
-    // 485 T45: each file named, so no reader takes a file it never opened for one the bundle lacks. The case: in the
-    // 2026-12-15T10-31-11Z rerun of COORDINATOR_KEPT_AWAKE a reader opened CLAUDE.md, why.md and history.md alone and answered Q10
-    // "cannot tell", taking ident.json (its reopen triggers), which its bundle held, for missing
+    // each file is named, or a reader that opened only some of them takes what it never opened for missing and answers "cannot
+    // tell"
     copied.sort();
     let files = copied.iter().fold(String::new(), |mut all, f| {
         all.push_str("- ident/");
@@ -291,7 +292,8 @@ pub(super) fn reader(
         Reader::FullSource => format!(
             "ident/ holds the decision's directory as it stands; you may also read the source it was decided from, each of these \
              where it stands:\n\n{}\n",
-            // 483 T41: a source inside the decision's directory is read in ident/, never where it stands (its CLAUDE.md attached)
+            // a source inside the decision's directory is read in ident/: where it stands, reading it would attach the directory's
+            // CLAUDE.md
             sources
                 .iter()
                 .filter(|s| !s.starts_with(&format!("{DIR}/{ident}/")))

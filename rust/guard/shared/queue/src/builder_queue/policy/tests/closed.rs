@@ -218,8 +218,8 @@ fn a_close_is_kept_until_its_feature_moves_on_staging() {
     assert_eq!(first, ["9137 T6"]);
     let (again, kept) = read();
     assert_eq!(again, first);
-    // the log and the close's read of its tasks are all the second reading saves
-    assert_eq!(walked, kept + 2, "{walked} {kept}");
+    // the log and the close's two reads of its tasks, its lists and its task files (498 T07), are all the second reading saves
+    assert_eq!(walked, kept + 3, "{walked} {kept}");
     // reopened, then closed again with T6 held: its new close holds T6, so nothing is named
     let with_t6 = std::fs::read_to_string(&tasks).unwrap();
     feature(&clone, "9137-kept", "Open");

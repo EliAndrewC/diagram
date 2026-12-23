@@ -1,13 +1,10 @@
-// The question-writer's source beyond the ident's name (483 T16's plan review, 2026-12-11): a decision's early tasks were
-// decided before its ident existed (481 moved the idents into their directories), so the files naming it whole-word miss them.
-// The tasks are traced from what the decision's enforcement and its own files say: the commit subjects of every file holding a
-// `PROCESS:` citation of it, those files' text, and the ident's own files but history.md, `refs.json` (whose `names` carry
-// history.md's ids) and `measurements/` - each `<three digits> T<digits>` id resolved to the files holding its task box.
+// The question-writer's source beyond the ident's name. A decision's early tasks may have been decided before its ident existed,
+// and a search for the name whole-word misses them. So the tasks are traced from what the decision's enforcement and its own files
+// say: the commit subjects of every file holding a `PROCESS:` citation of it, those files' text, and the ident's own files but
+// history.md, `refs.json` (whose `names` carry history.md's ids) and `measurements/`. Each `<three digits> T<digits>` id found
+// there is resolved to the files holding its task box.
 //
-// Measured 2026-12-11 on `COORDINATOR_ONLY_ORCHESTRATES` (`make history-quiz IDENT=COORDINATOR_ONLY_ORCHESTRATES OUT=<scratch>`, the target since renamed `make decision-quiz` by 483 T30,
-// each of the 12 task ids its history.md names looked up in the writer's bundle): 9 are traced here with their boxes and 2 (483
-// T06, T10) are reached by name alone; the 12th, 461 T92, is a case a measurement counted, not a decision of the rule. 38 tasks
-// are traced in all, a reading list.
+// The result is a reading list, wider than the decision's own tasks: a citing file's commits and text name other work too.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -36,7 +33,7 @@ fn ids(text: &str, into: &mut BTreeSet<(String, u32)>) {
     }
 }
 
-// The ident's own files a writer may trace from: never history.md or its parts (477 T695), `refs.json` or `measurements/`.
+// The ident's own files a writer may trace from: never history.md or its parts, `refs.json` or `measurements/`.
 fn own(dir: &Path, base: &Path, into: &mut BTreeSet<(String, u32)>) {
     for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let path = entry.path();
@@ -88,7 +85,7 @@ pub(super) fn traced(root: &Path, ident: &str) -> Vec<String> {
     }
     let dir = root.join(DIR).join(ident);
     own(&dir, &dir, &mut found);
-    // each feature's name and its path from the root, in either layout (498 T04)
+    // each feature's name and its path from the root, in either layout of `specs/`
     let features: Vec<(String, String)> = l7r_records::features::feature_dirs(&root.join("specs"))
         .iter()
         .map(|d| {

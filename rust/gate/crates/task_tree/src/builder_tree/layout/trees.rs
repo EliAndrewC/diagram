@@ -1,25 +1,26 @@
-// `l7r-gate builder-tree layout move trees` and `layout restore trees` (`make layout-move STEP=trees`, `make layout-restore
-// STEP=trees`; feature 463 T116, step 6's unit M1b, plan D6): STEP 7'S MOVE AND ITS INVERSE, on the same world.
+// The new layout's trees made, and removed again: `make layout-move STEP=trees` and `make layout-restore STEP=trees`.
 //
-// THE MOVE refuses, nothing written, while any precondition [`grounds`](super::grounds) lists does not stand - every one that does
-// not named at once with its fix, the form of `make tiers-staged`'s refusals. Else it makes step 7's unit V1 job (1): each tree
-// of [`ROLES`] at `<checkout>/.worktrees/<role>`, `git worktree add --detach` at the checkout's `origin/main`, a tree already made
-// there left as it is (the move runs again safely); and names each in the CHECKOUT'S registry (`<checkout>/.git/builder-pool.json`)
-// FREE - no task, no feature, no reserved holder, the coordinator's among them: the resolver reads the new layout exactly where an
-// entry is held by `coordinator` (463 T122), so a held entry here would switch `/diagram`'s tools before step 8; the reserved
-// holders are T118's to write at the cutover. An entry the registry has for a tree already is kept as it is. A tree git could not
-// make stops the move: the trees made so far are named and logged, and the refusal names the restore.
+// The move is refused, nothing written, while any precondition [`grounds`](super::grounds) lists does not stand; every one that
+// does not is named at once with its fix. Else it makes each tree of [`ROLES`] at `<checkout>/.worktrees/<role>`, detached at the
+// checkout's `origin/main`. One already made there is left as it is, so the move can run again. Each is named in the checkout's
+// registry (`<checkout>/.git/builder-pool.json`) as free, the coordinator's among them: the tools read the new layout as soon as
+// an entry is held by `coordinator`, so a held entry would switch them before the cutover, which is what writes the reserved
+// holders. An entry the registry has already is kept. A tree git could not make stops the move: those made so far are named and
+// logged, and the refusal names the restore.
 //
-// THE RESTORE (step 7's rollback) removes the new trees - `git worktree remove`, unforced: empty by construction, so a tree holding
-// any path (`git status --porcelain`) refuses the restore whole, nothing removed - their build caches (`<cache>/<role>`,
-// `builder_pool::cache`), each only where its tree is gone and no entry kept names a tree of the same last component (a cache is
-// named by it: a stranger's or another tree's is left), and their registry entries. It is refused, nothing removed, where any entry of the layout's trees is held,
-// or the registry holds a `coordinator` entry: the cutover (step 8) has run, and is undone first. A path at a role's place that is no
-// worktree of the checkout is no tree of the move's and is left, said.
+// The restore removes the new trees, with their registry entries and their build caches. It is refused whole, nothing removed,
+// where:
 //
-// Each run that writes writes one `layout` line on the lane's log (`l7r-lane/lane.jsonl` of the clone's common directory, D6):
-// `verb`, `step`, `checkout`, `made` (or `removed`), `left`; a refusal writes nothing. The warming and the record, V1's jobs (2) and
-// (3), are step 7's run, not this unit's.
+// - a tree holds an uncommitted or untracked path (`git status --porcelain`), since the move leaves them clean;
+// - an entry of theirs is held;
+// - the registry holds a `coordinator` entry: the cutover has run, and is undone first.
+//
+// A cache goes only where its tree is gone and no entry kept names a tree of the same last component, by which a cache is named.
+// A path at a role's place that is no worktree of the checkout is not the move's: it is left, and said.
+//
+// Each run that writes also writes one `layout` line on the lane's log, in the common directory of the tree it is run from:
+// `verb`, `step`, `checkout`, `made` (or `removed`) and `left`. A refusal writes nothing. Warming the new trees' caches is not
+// done here.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -45,8 +46,8 @@ pub fn entry_of<'a>(trees: &'a [Tree], tree: &Path) -> Option<&'a Tree> {
         .find(|t| t.tree == tree || super::canonical(&t.tree) == want)
 }
 
-// `git <args>` in `dir`: done, or git's stderr where it failed and why where it did not start - one arm for both, so the start no
-// test can fail is said by a line a test reaches (`crate::unstarted`, lane-74's fix-up r118).
+// `git <args>` in `dir`: done, or git's stderr where it failed, and why where it did not start. No test can make a start fail, so
+// that case is worded by `crate::unstarted`, on a line a test does reach.
 fn ran(dir: &Path, args: &[&str]) -> Result<(), String> {
     let o = crate::unstarted(crate::git_out(dir, args), "git did not start: ")?;
     o.status
@@ -109,7 +110,7 @@ fn make_trees(w: &World, main: &str) -> (Vec<PathBuf>, Vec<PathBuf>, Option<Stri
     (made, left, None)
 }
 
-// Each tree made or left named FREE in the checkout's registry where it has no entry yet: how many were named, and the line
+// Each tree made or left named free in the checkout's registry where it has no entry yet: how many were named, and the line
 // saying the registry could not be written where it could not.
 fn name_free(common: &Path, made: &[PathBuf], left: &[PathBuf], env: &Env) -> (usize, String) {
     let mut trees = builder_pool::read_all(common);

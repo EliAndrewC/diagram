@@ -1,10 +1,11 @@
-// A TREE FREED BY HAND IS HELD AGAIN BY ITS OWN TASKS AS IT STANDS (477 T554): on 2026-12-15 at 05:31Z 486 T17's tree b4 was
-// freed by hand while its builder worked there ([`super::occupied`]), and its re-holding was refused by the memory gate
-// (05:31:58Z, 05:33:20Z) and the builder-count gate (05:33:08Z), though it owed no compile - its builder was already running - so
-// the pool file was restored by hand. A take whose tasks the free tree's last `take`, `make` or release line of the pool's log
-// names in a hand release (`hand-release`, [`super::occupied::HAND_RELEASE`]), the tree still carrying work - changes uncommitted
-// or a process standing in it - is that hold put back: no memory or count gate, the tree not moved, brought to no base nor
-// pre-warmed, its recorded start and base restored from the line. A tree clean and empty takes the ordinary handout.
+// A tree freed by hand is held again by its own tasks as it stands. If one is freed while its builder is still working there
+// ([`super::occupied`]), its builder must get it back at once: an ordinary handout could be refused, for the builder count or the
+// process slots, though this builder is already running, and would move the tree under them.
+//
+// So the hold is put back where the last line on the pool's log about who holds the free tree is a hand release (`hand-release`,
+// [`super::occupied::HAND_RELEASE`]) that names the taking tasks, and the tree still carries work: changes uncommitted, or a
+// process standing in it. None of a handout's refusals is asked, the tree is not moved, brought to a base or pre-warmed, and its
+// recorded start and base are restored from that line. A tree clean and empty takes the ordinary handout.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -31,7 +32,7 @@ fn last_hand_release(common: &Path, t: &Tree, holder: &str) -> Option<Value> {
     (last["event"] == HAND_RELEASE && last["detail"] == holder).then_some(last)
 }
 
-// Whether `tree` still carries a builder's work: changes uncommitted, or a process but its pre-warm (494 T76) standing in it.
+// Whether `tree` still carries a builder's work: changes uncommitted, or a process other than its pre-warm standing in it.
 fn carries(tree: &Path, env: &Env) -> bool {
     !text(&git(tree, &["status", "--porcelain"]).1).is_empty()
         || !builders(&env.proc, tree).is_empty()

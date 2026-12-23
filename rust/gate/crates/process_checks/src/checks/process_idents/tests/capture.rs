@@ -1,7 +1,6 @@
-// The capture rules' two mechanical parts (feature 483 T29; spec US8 scenario 5, FR-032; plan D16): a ticked task line marked
-// `changes <IDENT>.<rule>` of a new-layout ident is refused unless that ident's history.md names its task (`history_on_change`),
-// and the `process-format` bundle carries the text each history.md entry names, so a reason is judged against its source
-// (`reasons_sourced`).
+// The capture rules' two mechanical parts: a ticked task line marked `changes <IDENT>.<rule>` of a new-layout ident is refused unless
+// that ident's history.md names its task (`history_on_change`), and the `process-format` bundle carries the text each history.md entry
+// names, so a reason is judged against its source (`reasons_sourced`).
 
 use super::super::DIR;
 use super::layouts::{new_ident, NEW_SUMMARY};
@@ -143,8 +142,8 @@ fn a_bundle_carries_the_text_each_history_entry_names() {
     assert!(!sources.contains("not T11"), "{sources}");
 }
 
-// A trigger's own capitals and underscores are its name (485 T152): `ask:444-T02-field-round-15` was read as `ask:444` and found
-// no ruling, so its history entry's reason reached the process-format agent unsourced.
+// A trigger's own capitals and underscores are its name: `ask:444-T02-field-round-15` read as `ask:444` would find no ruling, and
+// the reason would reach the process-format agent with no source.
 #[test]
 fn a_trigger_with_capitals_and_underscores_resolves_to_its_ruling() {
     let root = repo("pi-capture-capitals");
@@ -162,8 +161,7 @@ fn a_trigger_with_capitals_and_underscores_resolves_to_its_ruling() {
     assert!(!said.contains("the wrong one"), "{said}");
 }
 
-// A wrapped task box is its source whole (490 T41): run 2 on PLAN_REVIEWED_BEFORE_TICK could not check `239 T17`, the bundle
-// holding its first line alone and the ruling its entry cites on the lines after.
+// A wrapped task box is its source whole: with its first line alone, the bundle would lack a ruling that stands on the lines after.
 #[test]
 fn a_wrapped_task_line_reaches_the_bundle_whole() {
     let root = repo("pi-capture-wrapped");
@@ -180,7 +178,7 @@ fn a_wrapped_task_line_reaches_the_bundle_whole() {
     assert!(
         !said.contains("not the task's") && !said.contains("the next task"),
         "{said}"
-    ); // a split feature's open box stands in its part under tasks/ (477 T330)
+    ); // a split feature's open box stands in its part under tasks/
     put(
         &root,
         "specs/490-split/tasks/03-t33-to-t49.md",
@@ -190,7 +188,7 @@ fn a_wrapped_task_line_reaches_the_bundle_whole() {
     assert!(said.contains("- 490 T41 (specs/490-split/tasks/03-t33-to-t49.md): - [ ] T41 an open task in its part"), "{said}");
 }
 
-// Every form a history entry names a plan decision in (490 T41: `243 D1, D2`, `243 D3 to D5`, `485 plan D2, D5`, `461 plan D4`,
+// Every form a history entry names a plan decision in (`243 D1, D2`, `243 D3 to D5`, `485 plan D2, D5`, `461 plan D4`,
 // `385 T118, D137`), a range read as each decision in it, and a feature's T ids or a bare D alone naming no decision.
 #[test]
 fn a_history_entry_s_decision_ids_are_read_in_every_form() {
@@ -207,10 +205,8 @@ fn a_history_entry_s_decision_ids_are_read_in_every_form() {
     );
 }
 
-// The block of each plan decision an entry names reaches the bundle fenced, as `make plan-section T=D<n>` prints it - from
-// plan.md, or plan-done.md for one plan.md does not hold, else from spec.md or a part under spec/ (`243 D1` is 243 spec.md's) -
-// and one it cannot find is said so (490 T41: run 2 on
-// PLAN_REVIEWED_BEFORE_TICK could not check `243 D1-D5`, `461 plan D4` or `485 plan D2/D5`).
+// The block of each plan decision an entry names reaches the bundle fenced, as `make plan-section` prints it: from plan.md, or from
+// plan-done.md for one that plan.md does not hold, else from spec.md or a part under spec/. One that cannot be found is said so.
 #[test]
 fn a_bundle_carries_each_named_plan_decision_s_block() {
     let root = repo("pi-capture-decisions");

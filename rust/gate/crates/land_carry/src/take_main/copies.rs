@@ -1,22 +1,20 @@
-// MAIN'S COPIES OF WHAT THE BRANCH HOLDS (489 T84, T83): a batch that ejects or holds out a change lands the rest as picks on
-// `origin/main` (the lane's `hold_out`), so main holds under a second commit what `staging` and `develop` hold under the first. The
-// branch builds on its own commit during the batch's run, and one merge of main then meets lines both sides changed: on 2026-12-18
-// lane-587's 12 commits, every one a copy, stopped the taking in three files and refused every handout until repair r624. Of the 31
-// takings that stopped from 2026-12-08 to 12-18, 16 held such copies and 13 of those are taken with no stop by steps
-// (docs/records/measurements/2026-12-18/489-t84-main-copies/results.md).
+// Takes main by steps where it holds copies of what the branch holds. A batch that ejects or holds out a change lands the rest as picks
+// on `origin/main` (the lane's `hold_out`), so main holds under a second commit what `staging` and `develop` hold under the first. The
+// branch goes on building on its own commit while the batch runs, and one merge of main would then meet lines that both sides changed
+// and stop in files where nothing is in dispute.
 //
-// So main is taken BY STEPS where it holds a copy ([`steps`]): its first-parent commits the branch lacks, in order, each run of copies
-// joined with the branch's own tree whole, each run of main's own commits (a fix-up, the landing's rows) merged by git and the carry's
-// rules, its merge base the copy before it. The end is one merge commit of the two tips ([`super::merge_as`]).
+// The steps ([`steps`]) are main's first-parent commits that the branch lacks, in order. A run of copies is joined with the branch's
+// own tree kept whole. A run of main's own commits (a fix-up, the landing's rows) is merged by git and the carry's rules, its merge
+// base the copy before it. The end is one merge commit of the two tips ([`super::merge_as`]).
 //
-// A COPY is a commit whose every change the branch holds by the one rule of "carried" (`builder_done::held_by`'s: the author's time and
-// subject, which a pick keeps), the author beside it. One the branch has REVERTED is none ([`reverted`]): held by its history alone.
-// An ejection says nothing of that by itself - one of a change `develop` holds reverts nothing (477 T644), and a repair puts a reverted
-// one back: read as gone, 5 more of the 16 takings above stopped.
+// A copy is a commit whose every change the branch holds. A change is known by what a pick keeps: the author's time and the subject, by
+// which `builder_done::held_by` knows a carried commit too, and here the author as well. A change the branch has reverted is held by
+// its history alone and is no copy ([`reverted`]). An ejection does not by itself mean that: ejecting a change that `develop` holds
+// reverts nothing, and a repair puts a reverted one back.
 //
-// The two other ways were set aside. Landing `develop`'s own commits with a revert of the ejected one would bring that revert back with
-// main and take the change off `develop`, where it is fixed on top (477 T644). Taking main back the moment the batch lands is what
-// the lane does, and r624's taking stopped in the second of the push: the branch had moved during the batch's 79 minutes.
+// Another way was set aside: landing `develop`'s own commits with a revert of the ejected one would bring that revert back with main
+// and take the change off `develop`, where it is fixed on top. Taking main back the moment the batch lands, which the lane does, is not
+// enough alone, since the branch has moved during the batch's run.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -45,8 +43,9 @@ fn changes(tree: &Path, span: &[&str]) -> Result<Vec<(String, String)>, String> 
         .collect())
 }
 
-// The changes an ejection took out of `old`'s tree and nothing has put back: each the lane's log names in a `revert` line (its
-// `reverted`, and `with` it those built on it) whose revert commit `old` holds, where `old` holds no hand-in of the repair it filed.
+// The changes that an ejection took out of `old`'s tree and nothing has put back: each that a `revert` line of the lane's log names
+// (its `reverted`, and in `with` those built on it), where `old` holds the revert commit and holds no hand-in of the repair that was
+// filed for it.
 fn reverted(tree: &Path, old: &str) -> Result<BTreeSet<String>, String> {
     let common = common_dir(tree)?;
     let log = l7r_lane::lane_log::lines_of(&super::write::path(&common));
@@ -80,7 +79,8 @@ fn reverted(tree: &Path, old: &str) -> Result<BTreeSet<String>, String> {
     Ok(out)
 }
 
-// The steps `main` is taken onto `old` by, where it holds a copy of a change `old` holds; none where it holds no copy, the one merge.
+// The steps by which `main` is taken onto `old`, where it holds a copy of a change `old` holds; none where it holds no copy, and one
+// merge then does.
 pub fn steps(tree: &Path, main: &str, old: &str) -> Result<Vec<Step>, String> {
     let ours = changes(tree, &[old, "--not", main])?;
     let keys: BTreeSet<&str> = ours.iter().map(|(_, k)| k.as_str()).collect();

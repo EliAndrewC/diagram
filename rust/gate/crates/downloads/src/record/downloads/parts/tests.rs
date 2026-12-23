@@ -1,4 +1,4 @@
-// The list as a folder of parts (477 T202): every verb reads the parts joined and writes them back within the bar.
+// The list as a folder of parts: every verb reads the parts joined and writes them back within the bar.
 
 use std::collections::{HashMap, HashSet};
 use std::path::Path;

@@ -1,13 +1,11 @@
-// The record searched before a "the pages are silent" finding is filed (feature 451 T218).
+// The record searched before a "the pages are silent" finding is filed.
 //
-// impl-drift judges from its bundle alone - the pages its claims cite - so "none of the cited pages says it" was filed where the
-// record does say it: feature 449's found row 210 (452 T22) said no page attests the kitchen door at the rear, and 0107, a page
-// the section did not cite, holds the sentence. A finding line that says the pages are silent is HELD - neither recorded nor
-// filed - until the record's nearest pages for its words are in the bundle; judged again with them there, a page that says it
-// makes the finding a citation fix or nothing, and a record that is truly silent files it after that one more reading. The
-// nearest pages are ranked by words alone and no score separates silent from said (measured 2026-11-24: the grave-marker size,
-// which no page gives, scores 0.60 on its nearest page; the kitchen row, which 0107 states, 0.31), so the rule is "read the
-// nearest three, then file", never a threshold.
+// impl-drift judges from its bundle alone - the pages its claims cite - so it can write "none of the cited pages says it" of
+// something a page outside the bundle does say. A finding line that says the pages are silent is HELD - neither recorded nor filed -
+// until the record's nearest pages for its words are in the bundle. Judged again with them there, a page that says it makes the finding
+// a citation fix or nothing, and a record that is truly silent files it after that one more reading. The nearest pages are ranked by
+// words alone, and no score separates silent from said: of two findings measured, the one no page answers scored higher on its nearest
+// page than the one a page states. So the rule is "read the nearest three, then file", never a threshold.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
@@ -48,13 +46,11 @@ const STOP: &str = "page pages cited claim claims code says said does this that 
     given names name named line lines note notes cite cites record recorded records silent sheet tool";
 
 // Where `root`'s searches are kept: [`SEARCHED`] in that tree's OWN git directory, the layout resolver's
-// [`own_git_dir`](l7r_base::layout::own_git_dir), read off `root/.git` without running git. A linked worktree's `.git` is a file
-// naming it (`gitdir: <clone>/.git/worktrees/<name>`), and joining onto that file was the crash "File exists (os error 17)" (feature
-// 451 T267). Per tree, never the clone's common directory: a search is kept under its claim's key, which every worktree of a clone
-// shares, and [`hold`] forgets each search whose pages its bundle holds - so in one shared file a second tree's round would answer,
-// overwrite or forget the first's, and the first's line would be held again or never held. So migration.md's step 8 moves the
-// clone's file to the coordinator's own git directory, `own_git_dir` of its tree, not into the common one (feature 463 T82). (The
-// in-flight marks of `flight.rs` are the clone's: each is named by its bundle's own path, so no two trees meet.)
+// [`own_git_dir`](l7r_base::layout::own_git_dir). `root/.git` itself will not do: in a linked worktree it is a file naming the
+// directory (`gitdir: <clone>/.git/worktrees/<name>`), and no path can be joined onto it. Nor will the clone's common directory: a
+// search is kept under its claim's key, which every worktree of a clone shares, and [`hold`] forgets each search whose pages its bundle
+// holds, so in one shared file a second tree's round would answer, overwrite or forget the first's. (The in-flight marks of `flight.rs`
+// are the clone's: each is named by its bundle's own path, so no two trees meet.)
 #[must_use]
 pub fn kept_at(root: &Path) -> PathBuf {
     l7r_base::layout::own_git_dir(root).join(SEARCHED)
@@ -103,8 +99,8 @@ fn corpus(qdir: &Path) -> Vec<(String, BTreeSet<String>)> {
     out
 }
 
-// The record's nearest pages for `words`, best first: each page scored by its best block, a block by the share of the words'
-// weight it holds, a word weighing more the fewer blocks hold it.
+// The record's nearest pages for `words`, best first: each page scored by its best block, a block by the summed weight of the words it
+// holds, a word weighing more the fewer blocks hold it.
 fn nearest(corpus: &[(String, BTreeSet<String>)], words: &str) -> Vec<String> {
     let mut df: HashMap<&str, f64> = HashMap::new();
     for (_, t) in corpus {
@@ -140,7 +136,7 @@ fn nearest(corpus: &[(String, BTreeSet<String>)], words: &str) -> Vec<String> {
 
 // (what its search is kept under, the words searched for) where `line` is a finding that says the pages are silent: a VERDICT
 // other than IN-STEP on a claim of the bundle - NEEDS-RESEARCH always, another where its note says so - or, when `outside`, a
-// line under OUTSIDE THE CHANGE that names its effect (one that names none is dropped unfiled, feature 451 T219).
+// line under OUTSIDE THE CHANGE that names its effect (one that names none is never filed, so nothing is searched for it).
 fn silent(line: &str, outside: bool, units: &Map<String, Value>) -> Option<(String, String)> {
     if let Some(m) = VERDICT.captures(line).ok().flatten() {
         let key = m[1].trim_matches('`');
@@ -160,9 +156,9 @@ fn silent(line: &str, outside: bool, units: &Map<String, Value>) -> Option<(Stri
 }
 
 // The reply without the lines held, and what each held line is told: a finding that says the pages are silent is held while one
-// of the record's nearest pages for its words (those of its last search, where one is kept in `searched`) is not among the
-// bundle's `questions`. A line whose pages are all there is recorded as written, and a kept search whose pages the bundle holds is
-// forgotten - whether its finding came back or the second reading dropped it.
+// of the record's nearest pages for its words is not among the bundle's `questions`; a search kept in `searched` answers for its line
+// once the bundle holds all its pages. A line whose pages are all there is recorded as written, and a kept search whose pages the bundle
+// holds is forgotten - whether its finding came back or the second reading dropped it.
 pub fn hold(
     reply: &str,
     units: &Map<String, Value>,

@@ -1,4 +1,4 @@
-// `quote_verbatim`'s reading of a note (feature 449 T145; each expected value `quote_verbatim.py`'s on the same input, 2026-11-16).
+// How a note's quotations, links and claims are read, and how a page's text is squeezed and decoded.
 
 use serde_json::json;
 
@@ -29,8 +29,8 @@ fn text_is_squeezed_as_the_python_squeezed_it() {
     assert_eq!(head("ab", 5), "ab");
 }
 
-// 449 T197: a PDF line broken between a kana and a digit (okada-bitchu-2004's 「割合は\n18.23％」) kept its space, and a correct
-// quotation failed; the gap closes between a CJK character and a digit either way, and stays between two digits or Latin words.
+// A PDF line broken between a kana and a digit leaves a space there that fails a correct quotation, so the gap closes between a CJK
+// character and a digit either way; it stays between two digits or Latin words.
 #[test]
 fn a_line_break_between_a_cjk_character_and_a_digit_is_squeezed_out() {
     assert_eq!(squeeze("割合は 18.23％"), "割合は18.23％");
@@ -38,8 +38,8 @@ fn a_line_break_between_a_cjk_character_and_a_digit_is_squeezed_out() {
     assert_eq!(squeeze("1 2 a 3"), "1 2 a 3");
 }
 
-// 449 T257: a page's `m<sup>2</sup>` reads as `m2` in its visible text, where a quotation writes the superscript digit
-// `m²` (shakkanho-jawiki's 「≒ 3.305785 m²」); a superscript digit folds to its digit on both sides, as NFKC folds it.
+// A page's `m<sup>2</sup>` reads as `m2` in its visible text, where a quotation writes the superscript digit `m²`; a superscript digit
+// folds to its digit on both sides, as NFKC folds it.
 #[test]
 fn a_superscript_digit_reads_as_the_digit_a_sup_tag_leaves() {
     assert_eq!(squeeze("3.305785 m²"), "3.305785 m2");

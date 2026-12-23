@@ -1,4 +1,4 @@
-// 497 T07: a light tree's block says what the tree cannot do, and stays under the block's cap; a Rust tree's says nothing of it.
+// A light tree's block says what the tree cannot do, and stays under the block's cap; a Rust tree's says nothing of it.
 
 use super::{checked, env, put, real_length, words, world, HINT};
 
@@ -16,9 +16,9 @@ fn a_light_tree_s_block_says_that_nothing_compiles_there() {
     let light = checked(&dir, &root, &e, &["T01", "9001", "fix"]);
     assert!(light.stderr.contains("a LIGHT tree"), "{}", light.stderr);
     assert!(light.stdout.contains(super::super::LIGHT_LINE));
-    // 500 T18: a light tree runs its guard's suite on develop's kept guard, so its CHECKS line names guard-messages as a Rust tree's does
+    // a light tree runs its guard's suite on develop's kept guard, so its CHECKS line names guard-messages as a Rust tree's does
     assert!(light.stdout.contains("CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's"), "{}", light.stdout);
-    // r661: its SHAPE line leaves out the code half, so the longest light block, the sweep hint's, is under the cap too
+    // its SHAPE line leaves out the code half, so the longest light block, the sweep hint's, is under the cap too
     let shape = "\nSHAPE: one edit in many places (a rename, a moved path): one search for every site, every edit, one check run.\n";
     let swept = super::super::hinted(&words(&["T02", "9001", "fix"]), &root, &e, "", true);
     assert_eq!(swept.code, 0, "{}", swept.stderr);
@@ -28,9 +28,9 @@ fn a_light_tree_s_block_says_that_nothing_compiles_there() {
     assert!(n < 2000, "{n}");
 }
 
-// 497 T72 (2026-12-20, 08:13Z to 08:59Z: 495 T55, a docs task, refused about once a minute for a Rust task above it with light1 free):
-// each set of builders ranks its own work, so a light task departs from no Rust pick, nor a Rust one from a light pick; within a set
-// the first still stands, and at a light count of 0 the two are one ranking.
+// Catches a documents task refused for a Rust task above it that the free light tree cannot take. Each set of builders ranks its
+// own work, so a light task departs from no Rust pick, nor a Rust one from a light pick; within a set the first still stands, and
+// at a light count of 0 the two are one ranking.
 #[test]
 fn a_brief_departs_only_from_a_pick_its_own_builders_could_take() {
     let (dir, root) = world("brief-light-sets");

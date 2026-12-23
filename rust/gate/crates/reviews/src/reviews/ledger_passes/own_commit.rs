@@ -1,12 +1,12 @@
 // PROCESS: WHO_MAY_WRITE_WHERE.ledger_by_tool
 //
-// `ledger-owed --write ... --commit "<message>"` (467 T42): A WRITE COMMITS ITS OWN ROWS ALONE. Two `spec-cycle`s side by side in one
-// clone each append rows to the one working-tree ledger, so a cycle's `git commit -- <the ledger>` carried the other's
-// uncommitted rows too: a pathspec commit takes the path's whole working-tree text, and a staged hunk is not what it commits. So the
-// write commits HEAD's ledger with only the rows it wrote appended, built in a private index (the shared one, and every other path,
-// untouched) and moved onto HEAD only where HEAD has not moved since it was read (`update-ref`'s old value; a moved HEAD is read again).
-// The shared index's ledger entry follows the commit where it held HEAD's, and the working tree keeps the other rows after the
-// committed text, so they stay the other cycle's to commit.
+// `ledger-owed --write ... --commit "<message>"`: a write commits its own rows alone. Two agents side by side in one clone each
+// append rows to the one ledger in the working tree, and `git commit -- <the ledger>` takes a path's whole text, so it would carry
+// the other's uncommitted rows too. This commit is instead HEAD's ledger with only the rows this write made appended.
+//
+// It is built in a private index, so the shared one and every other path stay as they are, and it is moved onto HEAD only where
+// HEAD has not moved since it was read; a moved HEAD is read again. The shared index's ledger entry follows the commit where it
+// held HEAD's. The working tree keeps the other rows after the committed text, still uncommitted.
 
 use std::io::Write as _;
 use std::path::Path;
@@ -83,8 +83,7 @@ pub(super) fn tree_after(
     Some(out)
 }
 
-// The shared index follows the commit where it held HEAD's ledger; a ledger someone staged stays theirs. (Split from `commit` by
-// lane-111's fix-up r159, clippy's 100-line bar.)
+// The shared index follows the commit where it held HEAD's ledger; a ledger someone staged stays theirs.
 fn follow_index(top: &Path, head: &str, rel: &str, blob: &str) -> Result<(), String> {
     let staged = git(
         top,
@@ -128,7 +127,7 @@ fn written(path: &Path, text: &str) -> Result<(), String> {
 // The ledger's place: its repository's top, its path there, and the private index the commit builds in.
 struct At<'a> {
     ledger: &'a Path,
-    // The text a month file HEAD lacks opens with ([`l7r_records::ledger::folder::head`], 484 T04): its part of the commit.
+    // The text that opens a month file HEAD does not have yet ([`l7r_records::ledger::folder::head`]), a part of the commit.
     opening: String,
     top: std::path::PathBuf,
     rel: String,
@@ -217,7 +216,8 @@ pub(super) fn commit(ledger: &Path, rows: &[String], message: &str) -> Result<St
         top,
         index,
     };
-    // never on a commit a filing has HEAD at mid-run (477 T211): the tree's commit lock, held until the rows are committed
+    // the tree's commit lock, held until the rows are committed: a filing may be merging in this tree, and a commit made on its
+    // merge could end on no ref
     let lock = crate::reviews::clone_lock::held(
         &at.top,
         "make ledger-owed COMMIT=",
@@ -231,8 +231,8 @@ pub(super) fn commit(ledger: &Path, rows: &[String], message: &str) -> Result<St
     made
 }
 
-// Each file's rows of `written` (the file a row went to, and the row; 484 T04: the folder's month files) committed by [`commit`], in
-// the order first written: the commits' short ids.
+// The rows of `written` (each the file it went to and the row) committed by [`commit`], one commit for each month file, in the
+// order the files were first written: the commits' short ids.
 //
 // # Errors
 //

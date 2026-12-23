@@ -1,5 +1,5 @@
-// The machine-wide build slot (feature 451 T284): N compiling cargo calls at once, the next waits; a dead holder frees its slot; a
-// run under a holder takes none; and no slot to take is never a refusal.
+// The machine-wide build slot: N compiling cargo calls at once, the next waits; a dead holder frees its slot; a run under a holder takes
+// none; and no slot to take is never a refusal.
 
 use std::collections::BTreeMap;
 use std::io::{BufRead as _, BufReader};
@@ -21,8 +21,8 @@ use crate::rustc::{cargo, cargo_in, check, stepped, Told};
 
 pub(super) fn quiet(_: &str) {}
 
-// The wall clock, telling `waiting` at each sleep: a test lets a slot go only once the waiter is in its wait, however long the host
-// took to start it (a fixed pause raced the waiter's thread under three builders' load).
+// The wall clock, telling `waiting` at each sleep: a test lets a slot go only once the waiter is in its wait, however long the host took
+// to start it, where a fixed pause would race the waiter's thread under load.
 struct Telling(Wall, Mutex<Sender<()>>);
 
 impl Clock for Telling {
@@ -309,7 +309,7 @@ fn a_call_that_waited_writes_its_wait_as_a_phase_line_and_one_that_did_not_write
     });
     let mut env = BTreeMap::new();
     assert!(around(&waiter, &args, &mut env).is_none());
-    // no slot, no mark, and on a world with no token pool no -j either (477 T700)
+    // no slot, no mark, and on a world with no token pool no -j either
     assert!(env.is_empty(), "no slot, no mark: {env:?}");
     let lines = phases(&root);
     assert_eq!(lines.len(), 1, "{lines:?}");
@@ -342,9 +342,9 @@ fn a_call_that_waited_writes_its_wait_as_a_phase_line_and_one_that_did_not_write
     assert_eq!(lines[1]["code"], 0);
 }
 
-// Feature 451 T426: a wait on a SCRATCH slot directory - `L7R_BUILD_SLOT_DIR` set away from the home's default, as a measurement
-// script sets it to hold slots on purpose - writes its `slot-wait` and `slot-small` lines marked `scratch`, so the readers leave
-// them out of the waiting; the default directory, named or not, marks none.
+// A wait on a scratch slot directory - `L7R_BUILD_SLOT_DIR` set away from the home's default, as a measurement script sets it to hold
+// slots on purpose - writes its `slot-wait` and `slot-small` lines marked `scratch`, so that the readers leave them out of the waiting.
+// The default directory, named or not, marks none.
 #[test]
 fn a_wait_on_a_scratch_slot_directory_is_marked_and_one_on_the_default_is_not() {
     let (root, a, _) = two_crates();
@@ -354,7 +354,7 @@ fn a_wait_on_a_scratch_slot_directory_is_marked_and_one_on_the_default_is_not() 
         let shown = dir.display().to_string();
         let env = |k: &str| match k {
             DIR => Some(shown.clone()),
-            // no token pool (477 T700), so a call past its slot's ceiling holds nothing
+            // no token pool, so a call past its slot's ceiling holds nothing
             CEILING | crate::rustc::slot::pool::TOKENS => Some("0".to_owned()),
             COUNT | crate::rustc::slot::SMALL => Some("1".to_owned()),
             _ => None,
@@ -401,9 +401,8 @@ fn a_wait_on_a_scratch_slot_directory_is_marked_and_one_on_the_default_is_not() 
 // waits up to 5 s for it (a slot just let go may read held for a moment, the module's words).
 const SLOT_SEEN: &str = "d=\"$(dirname \"$0\")\"\nexec 9>>\"$SLOT\"\ncase \" $* \" in\n  *' --no-run '*) w=build; f=-n;;\n  *) w=run; f='-w 5';;\nesac\nif flock $f 9; then echo \"$w free\" >> \"$d/slots\"; else echo \"$w held\" >> \"$d/slots\"; fi\n[ \"$w\" = run ] && [ -f \"$d/failrun\" ] && exit 101\nexit 0";
 
-// A crate's test RUN holds no build slot (461 T252): of 789.0 wide-slot minutes held 2026-11-30 04:43Z-11:43Z, 133.0 were `test`
-// steps' (461 T249; 461 T259, 979c462f30), whose binaries compile nothing. The build is asked under the slot, the run - its
-// binaries alone, `--tests`, no doctests (477 T574) - without it.
+// A crate's test run holds no build slot, because its binaries compile nothing and a slot held through them would keep a compile
+// waiting. The build is asked under the slot, and the run - its binaries alone, `--tests`, no doctests - without it.
 #[test]
 fn a_test_run_holds_no_build_slot_while_its_binaries_run() {
     let dir = scratch("slot-tested");
@@ -435,22 +434,22 @@ fn a_test_run_holds_no_build_slot_while_its_binaries_run() {
     std::fs::write(world.target.join("failrun"), "").unwrap();
     assert_eq!(stepped(&world, "test", &a, false, wide, None).code, 101);
     assert_eq!(seen(), ["build held", "run free"]);
-    // a run no build preceded (`check`'s test) compiles, so it holds the slot as it always did
+    // a run no build preceded (`check`'s test) compiles, so it holds the slot
     std::fs::remove_file(world.target.join("failrun")).unwrap();
     assert_eq!(check(&world, "test", &a, false).code, 0);
     let unbuilt = seen();
     assert_eq!(unbuilt, ["run held"]);
 }
 
-// EVERY SLOT, IN ORDER (feature 470 T48, a workspace coverage build's take): with slot 1 held it takes slot 0 and waits for slot 1
-// holding it - so a one-slot call meanwhile finds none free, and two such takers never hold one each - and holds both once the
-// other holder lets go; past the ceiling it runs with what it holds, said.
+// A take of every slot, which a workspace coverage build makes under `L7R_COVER_EVERY_SLOT`, goes in order: with slot 1 held it takes
+// slot 0 and waits for slot 1 while holding it, so a one-slot call meanwhile finds none free, and two such takers never hold one each.
+// It holds both once the other holder lets go; past the ceiling it runs with what it holds, and says so.
 #[test]
 fn a_take_of_every_slot_waits_for_each_in_order_and_holds_them_all() {
     let dir = scratch("slot-every");
-    // the other holder on slot 1, slot 0 never opened: a slot this test binary let go can read held a moment (a fork elsewhere in it
-    // holds a copy of the file until it execs), so `take`, which signs the first free slot, put "one" on slot 0 under load and the
-    // wide taker waited at slot 0 (468 T73 r146: 4 of 20 crate runs under load red here, 1 of 20 in the test below)
+    // the other holder on slot 1, locked by its number, and slot 0 never opened. `take` signs the first free slot, so reaching slot 1
+    // with it would mean taking slot 0 and letting it go, and a slot just let go can read held a moment (a fork elsewhere in this test
+    // binary holds a copy of the file until it execs): the wide taker would then wait at slot 0
     let first = lock_at(&quick(&dir, 2), 1, "one\n").unwrap().unwrap();
     let (patient, waiting) = telling(&dir, 2);
     let (tell, told) = channel();
@@ -503,8 +502,8 @@ fn a_take_of_every_slot_waits_for_each_in_order_and_holds_them_all() {
     assert!(none.hold.is_none() && none.waited.is_none());
 }
 
-// EVERY SLOT, ITS WAIT SAID AND A SLOT IT CANNOT ASK (feature 470 T48, 470 T55): waiting on slot 1 it says so each minute, with what
-// it holds, and runs at the ceiling holding slot 0; a slot file that cannot be opened is said and the call runs with what it holds.
+// Waiting on slot 1, a taker of every slot says so each minute, with what it holds, and runs at the ceiling holding slot 0; a slot file
+// that cannot be opened is said, and the call runs with what it holds.
 #[test]
 fn a_take_of_every_slot_says_its_wait_and_runs_with_what_it_holds_where_one_cannot_be_asked() {
     let dir = scratch("slot-every-said");
@@ -544,9 +543,9 @@ fn a_take_of_every_slot_says_its_wait_and_runs_with_what_it_holds_where_one_cann
     );
 }
 
-// THE COORDINATOR'S BUILD WAITS AHEAD (477 T358): while a waiter holds the `ahead` file - the coordinator's own tool build, waiting
-// for a wide slot (`scripts/hooks/lib/build-slot.sh`) - no other taker takes a counted wide slot, so the next one freed is its: a
-// check's take waits, the pre-warm finds none spare and takes none, and the small lane is not touched.
+// The coordinator's build waits ahead: while a waiter holds the `ahead` file - the coordinator's own tool build, waiting for a wide slot
+// (`scripts/hooks/lib/build-slot.sh`) - no other taker takes a counted wide slot, so the next one freed is its. A check's take waits,
+// the pre-warm finds none spare and takes none, and the small lane is not touched.
 #[test]
 fn a_build_waiting_ahead_is_given_the_next_counted_wide_slot() {
     let dir = scratch("slot-ahead");
@@ -597,10 +596,9 @@ fn a_build_waiting_ahead_is_given_the_next_counted_wide_slot() {
     );
 }
 
-// A LOOK AT `ahead` IS NO WAITER (483 T26): every taker looks at `ahead` each poll, and a child another thread or process forks in
-// that instant holds a copy of the look's open file until its exec - so the lock a look takes outlives the look. It is a shared
-// lock, which another look passes; only a waiter's exclusive lock reads as a build waiting ahead. (The look's exclusive lock, so
-// kept, read as a waiter: 2 of 20 under `make under-load` failed the test above, its last look `spare`'s.)
+// A look at `ahead` is no waiter. Every taker looks at `ahead` each poll, and a child that another thread or process forks in that
+// instant holds a copy of the look's open file until its exec, so the lock a look takes can outlive the look. It is therefore a shared
+// lock, which another look passes; only a waiter's exclusive lock reads as a build waiting ahead.
 #[test]
 fn a_look_at_the_ahead_file_is_no_waiter_however_long_its_lock_is_kept() {
     let dir = scratch("slot-ahead-look");

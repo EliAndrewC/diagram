@@ -1,9 +1,9 @@
-// A household reached across a neighbor's yard (feature 444 T30, from `rolling/passage.py`, feature 317): the custom of passage over
-// a neighbor's land for land with no way of its own. Within the settlement's share, each standing house the custom may cross to
-// offers tight seats against its land; a household is seated at one only where no layout there opens onto lane ground of its own
-// (`landlocked`) and its own land adjoins the neighbor's, and a walk from one of its doors to the neighbor's threshing yard stays
-// on the two households' land and clears both households' parts, every other homestead, the taken ground and the reserved wood
-// (`passage_of`, routed by `walk_of`). The walk is kept clear of every later homestead and never drawn.
+// A household reached across a neighbor's yard, by the custom of passage over a neighbor's land for land with no way of its own.
+// Within the settlement's share, each standing house the custom may cross to offers tight seats against its land. A household is
+// seated at one only where no layout there opens onto lane ground of its own (`landlocked` in `place.rs`), its own land adjoins
+// the neighbor's, and a walk from one of its doors to the neighbor's threshing yard stays on the two households' land and clears
+// both households' parts, every other homestead, the taken ground and the reserved wood (`passage_of`, routed by `walk_of`). The
+// walk is kept clear of every later homestead and never drawn.
 //
 // Research:
 //     passage over a neighbor's land - research/questions/0081-village-lanes.html: land with no road access of its own passes over the neighbor's (Wigmore 1892, Part V Section 8), and as a chain (Echigo)
@@ -230,8 +230,8 @@ impl Ord for Q {
     }
 }
 
-// Weighted A* from the cell (0, 0) over the cells within `n` of it on each axis, eight neighbors, the first step reaching two
-// cells: the first cell `goal_of` answers, as the path of cells and the goal's point (`route.py` `search`).
+// Weighted A* from the cell (0, 0) over the cells within `n` of it on each axis, eight neighbors to a cell, the first step
+// reaching two cells. It ends at the first cell `goal_of` answers for, and gives the path of cells and the goal's point.
 #[expect(clippy::cast_precision_loss, reason = "cell indices of a few dozen")]
 fn search(
     is_open: &mut dyn FnMut((i64, i64)) -> bool,
@@ -364,9 +364,10 @@ pub fn walk_of(
     run
 }
 
-// The passage a household laid as `b` at the tight seat `tight` is reached by - its walk from the first of its first two dooryard
-// doors that has one - or None: where the neighbor is past the chain or has no yard, or the household's land does not adjoin the
-// neighbor's. `nb` is the neighbor's bundle, `depth` its depth.
+// The passage a household laid as `b` at the tight seat `tight` is reached by: its walk from the first of its first two dooryard
+// doors that has one. None where no walk is found, where the household's land does not adjoin the neighbor's, or where the
+// neighbor is itself at the end of the chain or has no known way out (`depth` None). `nb` is the neighbor's bundle, `depth` its
+// depth.
 pub fn passage_of(
     b: &super::bundle::Bundle,
     nb: &super::bundle::Bundle,

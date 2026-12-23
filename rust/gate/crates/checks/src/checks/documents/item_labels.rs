@@ -1,5 +1,5 @@
-// Every engine claim on a tagged item holds its tag's class (feature 451 T187, `l7r_gate_claims::claims::item_labels`), over the real
-// tree: a relabel on a page names here each claim to flip, with the backing to write.
+// Every engine claim on a tagged item holds its tag's class (`l7r_gate_claims::claims::item_labels`), over the real tree: a relabel on a
+// page names here each claim to flip, with the backing to write.
 
 #[test]
 fn every_claim_on_a_tagged_item_holds_its_tag() {

@@ -1,25 +1,25 @@
-// `make work-budget-bundle MODE=budget|audit PHASE=<stage> [DERIVATION=<file>]` - the `work-budget` agent's bundle (feature 443
-// T05, plan D10; FR-008), ported whole from `scripts/reviews/work_budget_bundle.py` by feature 449 T134 (the round arbiter's
-// `ask:449-phase3-remainder`), its refusals, its words and its files unchanged.
+// `make work-budget-bundle MODE=budget|audit PHASE=<stage> [DERIVATION=<file>]`: the bundle the `work-budget` agent judges from.
 //
-// MODE BUDGET judges a stage's derivation BEFORE its rebuild, blind to today's code and counts so today's waste cannot anchor the
-// target (the design the GM approved, 2026-10-28, section 4). The bundle holds the derivation, the stage's contract (its
-// `## Contract` section: the manifest keys it reads and writes) and the rubric, and REFUSES a derivation holding a fenced block of
-// Python, a path under `l7r/` or a figure tagged as a current count (`calls` or `ops` beside a number) - each would put today's
-// code or its numbers in front of the judge.
+// MODE BUDGET judges a stage's derivation before the stage is rebuilt, and without sight of today's code and counts, so that today's
+// waste cannot anchor the target. The bundle holds the derivation, the stage's contract (its `## Contract` section: what the stage reads,
+// writes and keeps), the earlier verdicts and the rubric. A derivation that would put today's code or its numbers in front of the judge
+// is refused: `derivation.rs` lists the patterns, and `code.rs` looks for the names of the Python under `l7r/`.
 //
-// MODE AUDIT judges the landed code against its counters: the stage's modules (the file defining `stage_<name>`, and the files under
-// the stage's own package), the newest `make work-budget WRITE=1` run of the code the tree holds (its `meta.code`, refused where none is: feature 449 T259) - its counts for the stage at each size by kind and by function, its
-// call chains (the stage's section of the newest kept call-chain report, the run records' `perf-log/*-fanout-*.txt`; nothing writes one now) and its budget
-// (`docs/settings/work-budget.json`, or `BUDGET=<file>` - the funnel fixture's, FR-009).
+// MODE AUDIT judges the landed code against its counters. The bundle holds:
+// - the code: the stage's modules, and the modules its counters name or its code calls (`code.rs`);
+// - the counts for the stage, at each size, by kind and by function, from the newest `make work-budget WRITE=1` run of the code the tree
+//   holds; where no run counted this code, the bundle is refused;
+// - the stage's section of the newest call-chain report that is kept, though nothing writes such a report any longer;
+// - the stage's budget from `docs/settings/work-budget.json`, or from `BUDGET=<file>`, which lets a test case for the agent bring its
+//   own.
 //
-// Written to `/tmp/l7r-check/work-budget-<mode>-<stage>/`, a `MANIFEST.md` naming each file. The agent's first line is its verdict;
-// save it as `verdict.txt` beside the derivation, and write its ledger row (`make ledger-owed`).
+// The bundle is written to `/tmp/l7r-check/work-budget-<mode>-<stage>/`, with a `MANIFEST.md` naming each file. The first line of the
+// agent's reply is its verdict. Save a MODE BUDGET reply beside the derivation as `<stage>.verdict-<N>.txt`, where the next bundle looks
+// for it (`<file name>.verdict-<N>.txt` where the derivation is not named `<stage>.derivation.md`), and write the ledger row of either
+// mode (`make ledger-owed`).
 //
-// Where it lives (feature 449 T134): beside `measure work-budget` in the `trials` crate, the work budget's Rust; `budget_change`
-// reads `sizes` from here in process, where the Python imported it. `--sources PHASE` prints, as JSON, the stage's old modules
-// `scripts/gates/phase_sources.py` imported `stage_files` and `counted_files` for (phase 3's Python, run by command, FR-003); `make
-// task-start` asks [`stage_sources`] in process since that file's port (feature 449 T131).
+// `budget_change` calls this module in process for a derivation's sizes and for its budget on each sheet, and `make task-start` for a
+// stage's old modules ([`stage_sources`]).
 
 use std::path::{Path, PathBuf};
 
@@ -94,7 +94,7 @@ fn pyast_number(lit: &str) -> bool {
     pyast::is_number(lit)
 }
 
-// `path.read_text(encoding="utf-8")`: the failure Python raised for a file that does not read.
+// The file's text, read as Python's text mode reads it: strict UTF-8, every line ending as `\n`.
 pub(crate) fn read(path: &Path) -> R<String> {
     l7r_gate_core::record::repo::read_text(path)
 }
@@ -142,7 +142,7 @@ pub(crate) fn rglob(dir: &Path, suffix: &str) -> Vec<PathBuf> {
     out
 }
 
-// A write's failure at `path` as the error Python raised there.
+// A write's failure, with the path it failed at.
 pub(crate) fn io(path: &Path, done: std::io::Result<()>) -> R<()> {
     done.map_err(|e| format!("{}: {e}", path.display()))
 }
@@ -165,9 +165,8 @@ fn load(path: &Path) -> R<Value> {
     loads(&read(path)?).map_err(|e| format!("{}: {e}", path.display()))
 }
 
-// The marker a non-finite float travels under inside a `serde_json` value, which holds none: Python's `json` reads and writes
-// `Infinity`, `-Infinity` and `NaN`, so a table `float()` wrote one into reads back, and writes again, as it did (feature 449
-// T134, the coordinator's ruling: the port matches the Python on non-finite figures).
+// The marker a non-finite float travels under inside a `serde_json` value, which cannot hold one. Python's `json` reads and writes
+// `Infinity`, `-Infinity` and `NaN`, and a file holding one of them is read and written back here unchanged.
 const NONFINITE: &str = "\u{1}pyfloat:";
 
 // `json.loads(text)`: JSON, and Python's three non-finite numbers where a value stands.
@@ -248,7 +247,7 @@ pub(crate) fn nonfinite(text: &str) -> Option<f64> {
     })
 }
 
-// The MODE BUDGET bundle: its exit status and its line.
+// The MODE BUDGET bundle: its exit status, and the line to print (the manifest's path, or the refusal).
 fn budget_bundle(root: &Path, phase: &str, derivation: &str, out: &Path) -> R<(i32, String)> {
     let src = root.join(derivation);
     if !src.is_file() {
@@ -273,7 +272,7 @@ fn budget_bundle(root: &Path, phase: &str, derivation: &str, out: &Path) -> R<(i
     };
     let mut short = derivation::form_problems(&text)?;
     short.extend(derivation::answer_problems(&src, &text)?);
-    // ...AND A HAMLET STAGE STAYS A HAMLET'S (feature 449 T201): a stage of the roll's table cannot opt out of its households
+    // a stage of the roll's table cannot leave its households by taking the pool sheets' form
     if derivation::pool_sheets(&text).is_some() && hamlet_stage(root, phase)? {
         short.push(format!(
             "`Sizes:` pool sheets - `{phase}` is a hamlet stage of {TABLE}, sized by households"
@@ -308,8 +307,8 @@ fn budget_bundle(root: &Path, phase: &str, derivation: &str, out: &Path) -> R<(i
     Ok((0, out.join("MANIFEST.md").to_string_lossy().into_owned()))
 }
 
-// Whether `phase` is a stage of the roll's budget table (`stages`), or a form of one (`<stage>.<form>`, as `budget-set` reads it);
-// no table, none is.
+// Whether `phase` is a stage of the roll's budget table (`stages`), or a form of one (`<stage>.<form>`, as `budget-set` reads it). Where
+// there is no table, no phase is one.
 fn hamlet_stage(root: &Path, phase: &str) -> R<bool> {
     let path = root.join(TABLE);
     if !path.is_file() {
@@ -328,7 +327,7 @@ fn indented(lines: &[String]) -> String {
         .join("\n")
 }
 
-// The newest `make work-budget` run's rows for `phase`: each roll's seed, households and the stage's counts.
+// The run's rows for `phase`: each roll's seed, its households and the stage's counts. A roll that never ran the stage has none.
 fn stage_rows(run: &Value, phase: &str) -> R<Vec<Value>> {
     let rows: Vec<&Value> = match &run["rows"] {
         Value::Array(rows) => rows.iter().collect(),
@@ -358,9 +357,8 @@ fn stage_rows(run: &Value, phase: &str) -> R<Vec<Value>> {
     Ok(out)
 }
 
-// THE RUN OF THIS TREE'S CODE (feature 449 T259): the newest run keyed on the code the tree holds, never the newest by name - the
-// waterward.polder audit read UNCOUNTED off a run two days older than its stage's code; the run files are tracked, so a newer one
-// from another clone's code is passed over, not taken, and none of this code is the refusal's line.
+// The newest run keyed on the code the tree holds, or the refusal's line where there is none. The newest run by name will not do: the run
+// files are tracked, so it may have counted older code, or the code of another clone, and an audit reading it finds loops with no counts.
 fn keyed_run(root: &Path) -> R<Result<(PathBuf, Value), String>> {
     let runs = glob(&root.join(RUNS), "", ".json");
     let Some(last) = runs.last() else {
@@ -370,7 +368,8 @@ fn keyed_run(root: &Path) -> R<Result<(PathBuf, Value), String>> {
     };
     let key = super::work_budget::code_key(root)?;
     for p in runs.iter().rev() {
-        // the key's text first, so the runs of other code are never parsed; one holding it that does not read fails, as before
+        // the key is looked for in the text first, so that runs of other code are never parsed; a run that holds the key and does not
+        // parse is an error, not passed over
         if read(p)?.contains(&key) {
             let run = load(p)?;
             if run["meta"]["code"] == key.as_str() {
@@ -385,7 +384,7 @@ fn keyed_run(root: &Path) -> R<Result<(PathBuf, Value), String>> {
     )))
 }
 
-// The MODE AUDIT bundle: its exit status and its line.
+// The MODE AUDIT bundle: its exit status, and the line to print (the manifest's path, or the refusal).
 fn audit_bundle(root: &Path, phase: &str, out: &Path, budget: &str) -> R<(i32, String)> {
     let mut files = stage_files(root, phase)?;
     if files.is_empty() {
@@ -481,8 +480,8 @@ fn audit_manifest(phase: &str, listed: &[String]) -> String {
     )
 }
 
-// `--sources PHASE`: [`stage_sources`] as a JSON list (feature 449 T134, where `phase_sources.py` ran it by command; nothing has run
-// the flag since `make task-start` asks [`stage_sources`] in process, feature 449 T131, but it stays the command's way to see them).
+// `--sources PHASE`: [`stage_sources`] as a JSON list, to see it by hand. No command of ours passes the flag; `make task-start` asks
+// [`stage_sources`] in process.
 fn sources(root: &Path, phase: &str) -> R<String> {
     let rel: Vec<Value> = stage_sources(root, phase)?
         .into_iter()
@@ -491,15 +490,14 @@ fn sources(root: &Path, phase: &str) -> R<String> {
     Ok(dumps(&Value::Array(rel), None, true) + "\n")
 }
 
-// The stage's old modules, relative to the root - the Python defining `stage_<phase>` and every module defining a function its
-// counters name in the newest run - as `phase_sources.sources` read them before its extra globs (feature 449 T134: `phase_sources.py`
-// imported `stage_files` and `counted_files`; `make task-start` asks this in process since T131).
+// The stage's old modules, relative to the root: the Python defining `stage_<phase>`, and every module defining a function its counters
+// name in the newest run. `make task-start` closes these to a task that rebuilds the stage, so that it is not written from the old code.
 //
 // # Errors
-// What the Python raised: a stage or a run that cannot be read.
+// A stage or a run that cannot be read.
 pub fn stage_sources(root: &Path, phase: &str) -> Result<Vec<String>, String> {
-    // THE OLD CODE IS THE PYTHON: `stage_files` also names a Rust phase's `.rs` source (the audit bundle reads it), which is the
-    // very code the task writes and must stay readable
+    // `stage_files` also names a Rust phase's `.rs` source, for the audit bundle. That is the very code the task writes, so it is left
+    // out here and stays readable.
     let mut files: Vec<PathBuf> = stage_files(root, phase)?
         .into_iter()
         .filter(|p| p.extension().is_some_and(|e| e == "py"))
@@ -552,7 +550,8 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Spec::value("--root"),
         Spec::value("--out"),
         Spec::value("--budget"),
-        // named so no prefix argparse took for the Python's own flags (`--o` for `--out`) turns ambiguous
+        // a flag may be shortened to any prefix that only one flag has; `--sources` shares no first letter with the others, so it makes
+        // none of their short forms ambiguous
         Spec::value("--sources"),
     ];
     let a = match parse_with(args, &specs, 2) {
@@ -583,8 +582,8 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     }
     let out = PathBuf::from(a.text("--out", ""));
     let out = if out.as_os_str().is_empty() {
-        // the bundles' root, core's (feature 449 T160): `/tmp/l7r-check`, and in a test build the run's own directory - a test of the default
-        // OUT wrote into the real root, outside the run's TMPDIR and its leak check, and one removed that root where it was empty
+        // `/tmp/l7r-check`; in a test build a directory of the test run's own, so that a test of the default never touches a session's
+        // bundles
         l7r_gate_core::record::bundle::default_root().join(format!("work-budget-{mode}-{phase}"))
     } else {
         out

@@ -1,8 +1,8 @@
-// The lint's passes (feature 451 T325): a crate that names itself in its `[dev-dependencies]` is linted a third time with none read.
-// And their lanes (feature 451 T355): a pass told to compile its crate alone - its own key standing in the target directory and no
-// input newer than it - takes the small lane and never waits for a wide build slot; since 461 T258 a pass told wide takes the lane
-// too, its telling deciding only whether its key is kept.
-// And the lints a red pass named (feature 462 T580): its `lint` line carries each clippy lint that fired with its count.
+// The lint's passes. A crate that names itself in its `[dev-dependencies]` is linted a third time with none of them read. A pass that
+// has something to compile takes the small lane and never waits for a wide build slot (`rust lint --wide` with a width set aside). It is
+// told either that its crate alone compiles (its own key stands in the target directory and no input is newer than it) or that more does
+// (told wide), and that decides only whether its key is kept anew; one told that nothing is left to compile takes no slot. A red pass's
+// `lint` line in the event log counts each clippy lint that fired.
 
 use std::path::Path;
 
@@ -19,7 +19,7 @@ use crate::rustc::World;
 // A fake cargo whose clippy calls fail while a file `fail` lies beside it.
 const FAILS: &str = "[ \"$1\" = clippy ] && [ -f \"$(dirname \"$0\")/fail\" ] && exit 101\nexit 0";
 pub(super) const SMALL: [&str; 2] = ["slot-tell 0", "slot-small 0"];
-// A pass told wide, in the lane all the same (461 T258).
+// A pass told wide, which takes the lane all the same.
 pub(super) const TOLD_WIDE: [&str; 2] = ["slot-tell 1", "slot-small 0"];
 
 // Both wide slots under `dir`, held: a wide call of a lane world then runs without one at its ceiling, a `slot-wait 1` line.
@@ -29,8 +29,8 @@ pub(super) fn both_held(dir: &Path) -> [Taken; 2] {
     held
 }
 
-// One lint of crate `a` after an edit of its own source (`text` makes its code new, so no kept result stands): how it ended and
-// the slot lines it wrote, a moment's wait in the lane left out (a slot just let go may read held, `slot.rs`).
+// One lint of crate `a` after an edit of its own source (`text` makes its code new, so no kept result stands): its exit code and the
+// slot lines it wrote. A moment's wait in the lane is left out, because a slot just let go can still read as held (`slot.rs`).
 pub(super) fn lint(world: &World, root: &Path, text: &str) -> (i32, Vec<String>) {
     let before = phases(root).len();
     let code = format!("pub const N: &str = \"{text}\";\n");
@@ -98,7 +98,7 @@ fn a_lint_told_alone_takes_the_lane_at_each_pass_while_both_wide_slots_are_held(
     let dir = scratch("lint-lane");
     let world = lane_world(&root, "exit 0", &dir);
     let _held = both_held(&dir);
-    // the first lint in a target directory: each pass told wide, in the lane all the same (461 T258), its key kept where it passes
+    // the first lint in a target directory: each pass is told wide, takes the lane all the same, and keeps its key where it passes
     assert_eq!(lint(&world, &root, "one"), (0, passes_of(2, TOLD_WIDE)));
     let keys = world.target.join(DIR);
     assert!(keys.join("rust_a-lint--all-targets").is_file());
@@ -128,8 +128,8 @@ fn a_lint_told_alone_takes_the_lane_at_each_pass_while_both_wide_slots_are_held(
 
 #[test]
 fn a_lint_told_wide_takes_the_lane_and_never_a_wide_slot() {
-    // 461 T258: a pass told wide (the first in a target directory) is still serial - 1.2 threads mean in 461 T249 - so it takes the
-    // lane: with both wide slots held it writes no `slot-wait 1`, only its telling and its `slot-small 0`, and keeps its key
+    // a pass told wide (the first in a target directory) still compiles almost serially, so it takes the lane: with both wide slots held
+    // it writes no `slot-wait 1`, only its telling and its `slot-small 0`, and keeps its key
     let (root, _) = fixture();
     let dir = scratch("lint-told-wide");
     let world = lane_world(&root, "exit 0", &dir);
@@ -236,10 +236,10 @@ fn a_lint_outside_a_repository_is_told_nothing_and_takes_the_lane() {
 const SAYS: &str =
     "[ \"$1\" = clippy ] && { cat \"$(dirname \"$0\")/said\" >&2; exit 101; }\nexit 0";
 
-// A red pass's stderr as clippy 0.1.87 rendered it under `--quiet --message-format=json-render-diagnostics` (observed 2026-11-28 on a
-// scratch crate, cut to the lines that matter): five clippy diagnostics of three lints, each with its link; a lint of the compiler's
-// own, which has none. Put in by hand: one link under a release's path where clippy wrote `master`, and three lines that are no
-// clippy link - a source line quoting one, a help line with no anchor, an anchor with no name.
+// A red pass's stderr as clippy renders it under `--quiet --message-format=json-render-diagnostics`, cut to the lines that matter: five
+// clippy diagnostics of three lints, each with its link, and a lint of the compiler's own, which has none. Put in by hand: one link
+// under a release's path where clippy writes `master`, and three lines that are no clippy link - a source line quoting one, a help line
+// with no anchor, an anchor with no name.
 const RED: &str = r"error: binding's name is too similar to existing binding
  --> src/lib.rs:6:23
   |
@@ -293,7 +293,7 @@ fn a_red_lints_line_names_each_clippy_lint_that_fired_with_its_count() {
     let hard = "error[E0308]: mismatched types\nerror: could not compile `a` (lib) due to 1 previous error\n";
     std::fs::write(world.target.join("said"), hard).unwrap();
     assert_eq!(line("two"), (1, serde_json::json!({})));
-    // a function too long is told how it is mended, which clippy's words do not say (497 T37), and no other lint is
+    // a function too long is told how it is mended, which clippy's words do not say, and no other lint is
     std::fs::write(
         world.target.join("said"),
         "= help: for further information visit https://x/index.html#too_many_lines\n",
@@ -322,9 +322,8 @@ fn a_red_lints_line_names_each_clippy_lint_that_fired_with_its_count() {
     );
 }
 
-// A fake clippy over crate `a` built on a red `b` (468 T109): asked for the dependencies' lints too (no `--no-deps` after `--`), it
-// stops at `b`'s own denials as clippy 0.1.87 did (observed 2026-12-03 on a scratch workspace: `b` under `[lints.clippy] pedantic =
-// deny` with a `doc_markdown`, `a` with a seeded `needless_return`), and `a`'s lint is never reached; with the crate alone, `a`'s own.
+// A fake clippy over crate `a` built on a red `b`. Asked for the dependencies' lints too (no `--no-deps` after `--`), it stops at `b`'s
+// own denials, as the real one does, and never reaches `a`'s lint; asked for the crate alone, it names `a`'s own.
 const BEHIND_A_RED_ROOT: &str = r#"[ "$1" = clippy ] || exit 0
 case " $* " in
   *" -- "*" --no-deps "*) printf '%s\n' 'error: unneeded `return` statement' '  = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#needless_return' 'error: could not compile `a` (lib) due to 1 previous error' >&2 ;;
@@ -334,7 +333,7 @@ exit 101"#;
 
 #[test]
 fn a_crate_s_lint_names_its_own_lints_while_a_crate_it_builds_on_is_red() {
-    // lane-124: ~40 crates 'could not compile' behind l7r_shared's own denials, and a seeded needless_return never showed
+    // without `--no-deps` one red crate hides the lints of every crate built on it, each of which only says `could not compile`
     let (root, ..) = kept_crates();
     let world = world_with(&root, BEHIND_A_RED_ROOT);
     assert_eq!(lint(&world, &root, "one").0, 1);

@@ -1,19 +1,16 @@
-// THE TESTS THAT READ THE TREE KEYED APART (477 T122): a crate's declared reads (`reads`) moved its whole test run, every test of it,
-// though only a few of its tests read them - `checks` declares `"."` for 75 of its 407 tests, and 1,155 of its test runs from
-// 2026-11-27 to 2026-12-07 built nothing yet ran all of it, 9,072 s (`docs/records/measurements/2026-12-07/477-t120-binary-key/
-// record.md`). A crate may name those tests beside its reads (`[package.metadata.l7r] readers = ["<test path>", "<module>::"]`): where
-// its test binaries already passed WHOLE with every input of theirs but the declared reads as it is now - the `whole-binary` key,
-// [`own_key`] - a moved read runs the named readers alone, through libtest's name filters, and their green stands for the crate.
-// What the others read stood still since they passed, so their green stands as it was.
+// THE TESTS THAT READ THE TREE KEYED APART: a crate's declared reads (`reads`) move its whole test run, every test of it, though
+// perhaps only a few of its tests read them. A crate may name those tests beside its reads (`[package.metadata.l7r] readers =
+// ["<test path>", "<module>::"]`): where its test binaries already passed WHOLE with every input of theirs but the declared reads as it
+// is now - the `whole-binary` key, [`own_key`] - a moved read runs the named readers alone, through libtest's name filters, and their
+// green stands for the crate. What the others read stood still since they passed, so their green stands as it was.
 //
 // What holds the names true: every line of the crate's sources that names the tree (`CARGO_MANIFEST_DIR`, `top()`, `toplevel()`) lies
 // in a named test or module, or in a helper whose every caller is a named test ([`unnamed_readers`]), the run refused otherwise. A
-// function ends at its closing brace, so a line between functions is its module's (477 T252); a helper's callers are looked for
-// wherever it is seen - a private one's module and the modules under it, any other every file of the crate (477 T251). An inline
-// module (`mod tests { }`) is in the path of what it holds, as libtest names it: `tree::tests::reads` (477 T256). Label: the
-// algorithmically easier route - a source scan by lines, as `undeclared` scans for the readers, its strings, characters and
-// comments blanked first; a call is its name followed by `(`, so a like-named function's call is counted too and refuses on the
-// safe side.
+// function ends at its closing brace, so a line between functions is its module's; a helper's callers are looked for wherever it is
+// seen - a private one's module and the modules under it, any other every file of the crate. An inline module (`mod tests { }`) is in
+// the path of what it holds, as libtest names it: `tree::tests::reads`. Label: the algorithmically easier route - a source scan by
+// lines, as `undeclared` scans for the readers, its strings, characters and comments blanked first; a call is its name followed by
+// `(`, so a like-named function's call is counted too and refuses on the safe side.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -89,7 +86,7 @@ pub(super) fn module_of(file: &Path, src: &Path) -> String {
 
 // Every source file under a crate's `src/`, in order, with its module path: a file a `#[path]` declaration loads is the module that
 // declaration names (`warm.rs`'s `#[path = "warm_tests.rs"] mod tests;` is `warm::tests`, as libtest names it), never its own file
-// name's - 12 of `measure_time`'s and `diffrun`'s test files are such (489 T80).
+// name's.
 pub(super) fn modules_in(src: &Path) -> Vec<(PathBuf, String)> {
     let mut files = Vec::new();
     super::super::rust_sources(src, &mut files);
@@ -127,8 +124,8 @@ pub(super) fn joined(module: &str, name: &str) -> String {
     }
 }
 
-// One function of a file: its name, the module it is in (its file's and every inline module around it, 477 T256), its first and
-// last lines (from 0), and whether it is private to that module.
+// One function of a file: its name, the module it is in (its file's and every inline module around it), its first and last lines
+// (from 0), and whether it is private to that module.
 pub(super) struct Func {
     pub(super) name: String,
     pub(super) module: String,
@@ -196,8 +193,8 @@ impl Source {
         self.fns.iter().rev().find(|f| f.start <= i && i <= f.end)
     }
 
-    // Is the function opening at line `at` a test: `#[test]` among the attributes and comments just above it, an attribute of several
-    // lines too (489 T80: 7 tests under a long `#[expect(` were none, so no change ever reached them)?
+    // Is the function opening at line `at` a test: `#[test]` among the attributes and comments just above it? An attribute of several
+    // lines is stepped over too, since a test under a long `#[expect(` that was missed here would be reached by no change.
     pub(super) fn is_test(&self, at: usize) -> bool {
         self.code[..at]
             .iter()

@@ -1,5 +1,5 @@
-// The research queues' trees (501 T97): each queue in a tree of its own, taken and given back by its runner's mark, no more at once than
-// the knob says, over real repositories and a fake process table.
+// The research queues' trees: each queue in a tree of its own, taken and given back by its runner's mark, no more at once than the knob
+// says, over real repositories and a fake process table.
 
 use std::path::{Path, PathBuf};
 

@@ -1,4 +1,4 @@
-// The three command lines over scratch ledgers and transcripts: each output, each refusal and each raise.
+// The three command lines over scratch ledgers and transcripts: each output, refusal and error.
 
 use std::path::Path;
 
@@ -125,7 +125,7 @@ fn a_reviews_cost_is_its_transcripts_one_line_a_return() {
     assert_eq!(raised("x".to_owned(), "c", "why").stdout, "x");
 }
 
-// 484 T04: the tree's ledger is the folder; its short rows are named by month file and line.
+// The tree's ledger is the folder; its short rows are named by month file and line.
 #[test]
 fn the_lint_reads_the_folder_by_month_file() {
     let d = dir("ledger-lint-folder");

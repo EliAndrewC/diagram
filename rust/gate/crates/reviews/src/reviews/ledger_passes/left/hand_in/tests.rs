@@ -1,6 +1,6 @@
-// 461 T124's pin, 2026-11-28's case: the hand-in of 449-x T1, asked from the pool tree the registry holds for T1, is refused on
-// T1's own plan review and never on the session's escalation-check (a pass naming no task); a hand landing in the clone, the push
-// from that tree, and a tree the registry does not hold for that task each still refuse on the session's pass.
+// The hand-in of 449-x T1, asked from the pool tree the registry holds for T1, is refused on T1's own plan review and never on the
+// session's escalation-check (a pass naming no task). A hand landing in the clone, the push from that tree, and a tree the registry
+// does not hold for that task each still refuse on the session's pass.
 
 use serde_json::json;
 

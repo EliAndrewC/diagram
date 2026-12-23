@@ -1,4 +1,4 @@
-// 464 T131: a task id put on a second task line between two commits, named; one standing already, or a change elsewhere, not.
+// A task id put on a second task line between two commits is named; one standing already, or a change elsewhere, is not.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -11,7 +11,7 @@ const TASKS_MD: &str = "specs/451-x/tasks.md";
 fn an_id_put_on_a_second_line_is_named_and_one_already_standing_is_not() {
     let (_dir, root) = repo("taken-ids");
     let base = git(&root, &["rev-parse", "HEAD"]);
-    // 393e7566a1's shape: the line filed again after the last task, the first copy left where it stood
+    // the line filed again after the last task, the first copy left where it stood
     put(
         &root,
         TASKS_MD,
@@ -46,7 +46,7 @@ fn an_id_put_on_a_second_line_is_named_and_one_already_standing_is_not() {
 
 #[test]
 fn a_pair_of_two_widths_already_standing_is_not_named_when_its_lines_swap() {
-    // 474 T23: 463's T076 and T76 stand as one id; a commit that moves them so the other form comes second adds no second line
+    // T076 and T76 stand as one id; a commit that moves them so the other form comes second adds no second line
     let (_dir, root) = repo("taken-ids-widths");
     put(
         &root,

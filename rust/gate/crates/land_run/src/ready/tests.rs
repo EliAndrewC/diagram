@@ -1,5 +1,5 @@
-// 451 T101: a landing the mark's task holds lands beside it where each of its tasks is started, its plan section CLEAR and its files
-// its own; the push is told so; each reason it cannot is said.
+// A landing another started task holds lands beside it where each of its tasks is started, its plan section CLEAR and its files its
+// own; the push is told so; each reason it cannot is said.
 
 use l7r_gate_core::ci::fixtures::put;
 
@@ -64,8 +64,8 @@ fn land(fx: &Fx) -> Result<i32, String> {
         .land(&fx.root.join("specs/449-x"), &["T1".to_owned()], NOTE)
 }
 
-// The bug T101 fixes: T1, started, CLEAR and its files its own, was refused "held by" T2, the task started after it; now it lands, and
-// the push is told the ruling (`L7R_LAND_READY`), since the push asks the mark's hold again.
+// T1, started, CLEAR and its files its own, lands though T2, started after it, is open; and the push is told the ruling
+// (`L7R_LAND_READY`), since the push asks the hold again.
 #[test]
 fn a_ready_task_lands_beside_the_mark_s_task_and_the_push_is_told() {
     // Asserts LANDING_TAKES_FINISHED_WORK.ready_beside.
@@ -97,7 +97,7 @@ fn a_ready_task_lands_beside_the_mark_s_task_and_the_push_is_told() {
     assert!(log.contains(&decided), "{log}");
 }
 
-// Each reason a task cannot land beside the mark's is said with the hold: never started, its section not CLEAR, a delta file holding
+// Each reason a task cannot land beside another started one is said with the hold: never started, its section not CLEAR, a delta file holding
 // another open task's edit (by an edit or a shell write) - and the push is told nothing where the hold never fired.
 #[test]
 fn a_task_not_ready_stays_held_and_says_why() {
@@ -139,7 +139,7 @@ fn a_task_not_ready_stays_held_and_says_why() {
     );
     assert!(err.contains("src/t2.rs in the delta holds T2's edit of 2099-01-01T00:00:00Z, not theirs - land them together (make land F=449 T=\"T1 T2\")"), "{err}");
     has(&err, "src/t2b.rs in the delta holds T2's edit");
-    // the held files on the event log, each with the task and time of the edit that holds it (468 T42)
+    // the held files on the event log, each with the task and time of the edit that holds it
     let held: Vec<serde_json::Value> = std::fs::read_to_string(&log)
         .unwrap()
         .lines()
@@ -178,7 +178,7 @@ fn a_task_not_ready_stays_held_and_says_why() {
             0,
         )
         .unwrap();
-    // unstarted since (`make task-unstart`, 451 T359): it is no started task, and cannot land beside one
+    // unstarted since (`make task-unstart`): it is no started task, and cannot land beside one
     let log = quiet.root.join(".git/task-starts.jsonl");
     let undo = "{\"unstart\": {\"feature\": \"449-x\", \"task\": \"T1\"}, \"tree\": \"/t\", \"utc\": \"u\"}\n";
     let rows = std::fs::read_to_string(&log).unwrap();
@@ -203,7 +203,7 @@ fn a_task_not_ready_stays_held_and_says_why() {
         .any(|(k, _)| k == "L7R_LAND_READY"));
 }
 
-// A task started while the gate ran moves the mark: the push asks the ruling again where the first pass made none.
+// A task started while the gate ran holds the landing at the push: the ruling is asked again there where the first pass made none.
 #[test]
 fn the_push_asks_the_ruling_again_where_the_mark_moved_while_the_gate_ran() {
     // Asserts LANDING_TAKES_FINISHED_WORK.ready_beside.
@@ -246,8 +246,8 @@ fn the_readings_take_what_the_ruling_needs_and_pass_over_the_rest() {
         ["T1"]
     );
     assert!(started_tasks(&dir.join("none.jsonl"), "449-x").is_empty());
-    // a task started twice in a tree and unstarted once (`make task-unstart`, 451 T359) has no mark, and is not started here either;
-    // another tree's start of it, and a start made after the undo, stand
+    // a task started twice in a tree and unstarted once (`make task-unstart`) has no mark, and is not started here either; another
+    // tree's start of it, and a start made after the undo, stand
     let start = |t: &str, tree: &str| {
         format!("{{\"feature\": \"449-x\", \"task\": \"{t}\", \"tree\": \"{tree}\"}}\n")
     };
@@ -311,10 +311,10 @@ fn the_readings_take_what_the_ruling_needs_and_pass_over_the_rest() {
     assert!(edit_lines(&dir.join("no-events"), "449-x").is_empty());
 }
 
-// 468 T02, the incident's shape (449 T244's landing, 2026-11-22): the delta's commit of a file carried only the landing task's hunks,
-// another started task's hunks of the same file left uncommitted in the clone - refused by path and time alone. An edit line that
-// names the full lines it added and cut (`adds`, `cuts`) holds the file only where the delta's diff adds or cuts one of them; a line
-// naming none (an older line, a Write, a shell write) holds it as before.
+// The delta's commit of a file carries only the landing task's hunks, another started task's hunks of the same file left
+// uncommitted in the clone: path and time alone would refuse it. An edit line that names the full lines it added and cut (`adds`,
+// `cuts`) holds the file only where the delta's diff adds or cuts one of them; a line naming none (a Write, a shell write) holds it
+// whatever the diff.
 #[test]
 fn a_file_whose_committed_hunks_are_the_landing_tasks_own_lands_beside_anothers_uncommitted_edit() {
     // Asserts LANDING_TAKES_FINISHED_WORK.ready_beside.
@@ -391,7 +391,7 @@ fn a_file_whose_committed_hunks_are_the_landing_tasks_own_lands_beside_anothers_
     assert!(ask()
         .iter()
         .any(|w| w.contains("Makefile in the delta holds T2's edit")));
-    // a line naming no lines (older, a Write, a shell write): held as before
+    // a line naming no lines (a Write, a shell write): held
     log(&[format!(
         r#"{{"t":"2099-01-01T00:00:00Z","ev":"PostToolUse","tool":"Edit","cat":"edit","path":"{path}","task":"T2"}}"#
     )]);
@@ -400,8 +400,8 @@ fn a_file_whose_committed_hunks_are_the_landing_tasks_own_lands_beside_anothers_
         .any(|w| w.contains("Makefile in the delta holds T2's edit")));
 }
 
-// 489 T27 (plan D10): a task in flight across a move keeps its claims - its edits, logged under its old feature's slug and old id
-// (`300-old` T9, the map moving it to 449 T2), hold a delta file as the moved task's own.
+// A task in flight across a move keeps its claims: its edits, logged under its old feature's slug and old id (`300-old`'s, the map
+// moving it to 449's T2), hold a delta file as the moved task's own.
 #[test]
 fn an_edit_logged_under_a_moved_task_s_old_slug_holds_its_file() {
     // Asserts LANDING_TAKES_FINISHED_WORK.ready_beside.

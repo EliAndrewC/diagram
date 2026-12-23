@@ -1,5 +1,5 @@
-// A PRE-WARM ON THE TOKEN POOL (477 T700, `slot/pool.rs`): a pre-warm builds only on a compiler token free at once, beside its spare
-// slot, and joins the pool on it - with every token held it builds nothing, never a compile past the pool's count (its plan review).
+// A pre-warm on the token pool (`slot/pool.rs`): it builds only on a compiler token free at once, beside its spare slot, and joins the
+// pool on it. With every token held it builds nothing, so it never adds a compile past the pool's count.
 
 use super::pool::pool_at;
 use super::prewarm::{builds, knobs, moved_tree, since};
@@ -37,8 +37,8 @@ fn a_pre_warm_builds_only_on_a_token_free_at_once_and_joins_the_pool_on_it() {
     assert_eq!(joined, "pool\n");
 }
 
-// Where idle tokens are lent (494 T22) the last one a long build may start on is left: a pre-warm builds only with another free
-// beside its own.
+// Where idle tokens are lent, the last one a long build may start on is left to it: a pre-warm builds only with another free beside its
+// own.
 #[test]
 fn a_pre_warm_leaves_the_last_token_where_tokens_are_lent() {
     for (count, ceiling, built) in [(1, 300, 0), (2, 60_000, 1)] {

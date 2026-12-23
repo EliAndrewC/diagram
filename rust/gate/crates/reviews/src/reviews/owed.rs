@@ -1,8 +1,6 @@
-// Which review checks are OWED by this delta, keyed on OCCASIONS (feature 294; ported from `scripts/reviews/review_owed.py`, feature
-// 449 T89). Each judgment check is owed only on the occasion its answer can change (`specs/294-settlement-review-rethink/research.md`
-// R1), and "a manifest moved" owes nothing: a map or sheet new to the pool, an element new to a map or sheet, or an occasion a
-// feature's `## Occasions` section (or a tweak's `Occasion:` commit line) declares. The reasons behind each rule stand in the
-// Python's comments, kept in git history; the words a person reads are the Python's.
+// Which review checks this delta owes. Each check that needs judgment is owed only on an occasion that can change its answer: a map or
+// sheet new to the pool, an element new to a map or sheet, an element whose drawing code changed, or an occasion a feature's
+// `## Occasions` section (or a tweak's `Occasion:` commit line) declares. A manifest that merely moved owes nothing.
 //
 // `l7r-gate reviews owed [--root DIR] [--why | --units | --undrawn | --check-declared | --check-drawn | --glyph-gate SLUG | --glyph-dispatched SLUG |
 // --landing-mark on|off] [--landing] [--escaped]`.
@@ -31,7 +29,7 @@ const CHECKS: [&str; 5] = [
     "size-audit",
     "fix-check",
 ];
-// Whether a name has a review unit's slug form, `<check>--<subject>` (449 T312): no map's name, since none starts with a check's.
+// Whether a name has a review unit's slug form, `<check>--<subject>`: no map's name has it, since none starts with a check's.
 #[must_use]
 pub fn is_unit_slug(name: &str) -> bool {
     CHECKS.iter().any(|c| {
@@ -59,12 +57,12 @@ pub(super) fn re(pattern: &str) -> Regex {
 }
 
 static DATA_KIND: LazyLock<Regex> = LazyLock::new(|| re(r#"data-kind="([^"]+)""#));
-// Drawing or placement code - never the incremental gate in `l7r/diagram/ci/`, which draws and places nothing. The Rust engines' code
-// is not here: a change that redraws an element owes its glyph-check, read from the change (`redrawn`, 449 T237), and is refused
-// nothing for it; a change that redraws no element - a Rust stage, the compound's layout, the driver's own placement - is refused
-// undeclared as these paths are (`redrawn::placed`, 449 T238).
-// a pool map's drawing is its spec - a hamlet's `.spec.json`, a compound's `.compound.json`, a hand sheet's `.svg` - since feature 449 T221
-// deleted the `.gen.py` files that wrapped them
+// Drawing or placement code, by its path, a change to which is refused until an occasion is declared: Python under `l7r/` (none stands
+// there today), never the incremental gate's in `l7r/diagram/ci/`, which draws and places nothing; and a pool map's spec, since the
+// spec is its drawing - a hamlet's `.spec.json`, a compound's `.compound.json`, a hand sheet's `.svg`.
+//
+// The Rust engines' code is not listed. A change to it that redraws an element owes that element's glyph-check, read from the change
+// (`redrawn`), and needs no declaration; one that redraws no element is refused undeclared as these paths are (`redrawn::placed`).
 static CODE: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"^(l7r/(?!diagram/ci/).+\.py|(pool|legacy-hand-authored-pool)/.+\.(spec\.json|compound\.json|svg))$",
@@ -84,7 +82,7 @@ pub struct Unit {
     pub occasion: String,
 }
 
-// `_safe`: runs of anything but ASCII letters and digits as one `-`, trimmed, lowercased.
+// Runs of anything but ASCII letters and digits as one `-`, trimmed, lowercased.
 fn safe(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
@@ -107,7 +105,7 @@ impl Unit {
         }
     }
 
-    // The unit's file-safe name; a glyph check's carries its map too (feature 374 FR-007).
+    // The unit's file-safe name; a glyph check's carries its map too.
     #[must_use]
     pub fn slug(&self) -> String {
         let name = format!("{}--{}", self.check, safe(&self.subject));
@@ -120,7 +118,7 @@ impl Unit {
 }
 
 // `(ref, description)`: the merge base of HEAD with origin/main; HEAD without origin/main; "" with no commits. At a hand-in, the base
-// it names (`l7r_gate_core::delta_base`, 461 T42): the work applied on it is judged, not every staged batch below it.
+// it names (`l7r_gate_core::delta_base`), so the work applied on it is judged and not every staged batch below it.
 // PROCESS: REVIEW_OWED_ON_OCCASION.change_detected
 // PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared
 #[must_use]
@@ -149,8 +147,8 @@ fn head8(text: &str) -> &str {
     crate::record::bundle::head(text, 8)
 }
 
-// A map or sheet folder: `<tree>/<category>/<name>`, as the pool walk found and classified it (feature 449 T220: its files asked of the
-// walk's listing, never stat-ed again).
+// A map or sheet folder, `<tree>/<category>/<name>`, as the pool walk found and classified it. Which files it has is asked of the
+// walk's listing, never of the disk again.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Folder {
     pub path: PathBuf,
@@ -199,14 +197,13 @@ impl Folder {
     }
 }
 
-// Every map or sheet folder, from the one pool walk (feature 449 T220): the live pool first, then by tier and name, hidden names
-// included.
+// Every map or sheet folder, from the one pool walk: the live pool first, then by tier and name, hidden names included.
 #[must_use]
 pub fn folders(root: &Path) -> Vec<Folder> {
     walk(root).maps.into_iter().map(Folder::from).collect()
 }
 
-// Every map or sheet folder's name, of both pool trees (feature 248 FR-001).
+// Every map or sheet folder's name, of both pool trees.
 pub fn pool_map_names(root: &Path) -> Vec<String> {
     let names: BTreeSet<String> = folders(root)
         .into_iter()
@@ -223,8 +220,7 @@ fn rel(root: &Path, path: &Path) -> String {
         .into_owned()
 }
 
-// The pool trees at the base: one `ls-tree` listing, the files asked read by one `cat-file --batch` (feature 383 plan D5; Python's
-// `record_cache.RevReader`, not ported, `ask:449-T81-slices`).
+// The pool trees at the base: one `ls-tree` listing, and the files asked for read by one `cat-file --batch`, never a git call for each.
 struct AtBase<'a> {
     root: &'a Path,
     rev: &'a str,
@@ -253,7 +249,7 @@ impl<'a> AtBase<'a> {
         })
     }
 
-    // `_existed`: any file of the folder tracked at the base.
+    // Whether any file of the folder was tracked at the base.
     fn existed(&mut self, folder: &str) -> bool {
         if self.rev.is_empty() {
             return false;
@@ -282,9 +278,8 @@ impl<'a> AtBase<'a> {
     }
 }
 
-// `_at_base`'s fallback: an untracked render read from main's mirror copy - the layout resolver's main checkout (463 T062: `/diagram`
-// for a session clone under `.clones/` and for a tree under `.worktrees/` alike). The checkout itself has no mirror but its own
-// render, which is its delta and never its base, so it reads none.
+// An untracked render's text at the base: main's mirror copy, in the main checkout the layout resolver names for a session clone and a
+// pool tree alike. The main checkout itself reads none: the only render there is its own, which is its delta and never its base.
 fn mirror_copy(root: &Path, rel_path: &str) -> Option<String> {
     let checkout = l7r_base::layout::Layout::of(root)?.main_checkout();
     let own = std::fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
@@ -295,7 +290,7 @@ fn mirror_copy(root: &Path, rel_path: &str) -> Option<String> {
     mirror.is_file().then(|| read_replace(&mirror))
 }
 
-// `read_text(errors="replace")`.
+// A file's text, bytes that are not UTF-8 replaced; "" where it cannot be read.
 fn read_replace(path: &Path) -> String {
     std::fs::read(path)
         .map(|b| crate::record::repo::universal(&String::from_utf8_lossy(&b)))
@@ -318,8 +313,8 @@ pub fn ink_classes(text: Option<&str>) -> BTreeSet<String> {
     }
 }
 
-// The `data-kind`s a building sheet's SVG tags, less what is no element (its placeholder marks `-`, the compound's title among them: read
-// as an element, a sheet whose base could not be read owed `glyph-check----<sheet>` and `size-audit--`, units nobody can run, 449 T238).
+// The `data-kind`s a building sheet's SVG tags, less what is no element. A placeholder mark `-`, such as the compound's title, read as
+// an element would owe `glyph-check----<sheet>`, a unit nobody can run.
 pub fn sheet_kinds(text: Option<&str>) -> BTreeSet<String> {
     DATA_KIND
         .captures_iter(text.unwrap_or(""))
@@ -329,8 +324,8 @@ pub fn sheet_kinds(text: Option<&str>) -> BTreeSet<String> {
         .collect()
 }
 
-// The Rust driver's record of a live hamlet's drawing (449 T230): its ink census is the hamlet's legend, where the tracked
-// `<name>.json` is the deleted Python's, never rewritten.
+// The Rust driver's record of a live hamlet's drawing: its ink census is the hamlet's legend. The tracked `<name>.json` is an older
+// record that nothing writes now.
 const DRIVER: &str = ".driver.json";
 
 // Whether a record holds an ink census at all, as distinct from one naming no element: a record with none was drawn by no driver
@@ -339,10 +334,9 @@ fn has_census(text: Option<&str>) -> bool {
     serde_json::from_str::<Value>(text.unwrap_or("")).is_ok_and(|v| v.get("ink_classes").is_some())
 }
 
-// One folder's elements now: a live hamlet's the Rust driver's ink census, read only where the generation cache serves that drawing
-// as current (else the elements it draws are not known, and the problem says how to draw it); a sheet's its kinds, a generated
-// compound's only where its drawing is current too (449 T231). (A folder read by
-// its `<name>.json` alone is a frozen exhibit, which only the legacy tree holds and which owes no review: `Folder::exempt`.)
+// One folder's elements now, or why they are not known. A live hamlet's are the Rust driver's ink census and a sheet's are its kinds;
+// a hamlet's, and a live generated compound's, are known only where the generation cache serves that drawing as current. A frozen
+// exhibit never comes here: only the legacy tree holds one, and it owes no review (`Folder::exempt`).
 fn legend_of(
     d: &Folder,
     current: &mut dyn FnMut(&Folder) -> bool,
@@ -362,8 +356,8 @@ fn legend_of(
             Err("its Rust drawing records no ink census (drawn before 449 T230)".to_owned())
         };
     }
-    // A GENERATED COMPOUND'S `.svg` IS ITS DRAWING (449 T231): read as last drawn whatever its program says now, so an edit not redrawn
-    // owed none of the reviews its new elements owe, and no caller was told; a hand sheet's `.svg` is its spec, current by being it
+    // a generated compound's `.svg` is its drawing: read when it is not current, it would silently leave out the reviews its new
+    // elements owe. A hand sheet's `.svg` is its spec, so it is always current.
     if d.kind == Kind::Compound && d.tree != LEGACY && !current(d) {
         return Err(
             "its drawing is not current, so the elements it draws are not known".to_owned(),
@@ -376,7 +370,7 @@ fn legend_of(
     })
 }
 
-// Each folder's elements now, by name, in the order Python's dict kept them (a later folder of one name updates it in place).
+// Each folder's elements now, by name, in the order the names were first put (a later folder of one name updates it in place).
 #[derive(Default)]
 pub struct Legends(Vec<(String, BTreeSet<String>)>);
 
@@ -404,10 +398,10 @@ impl Legends {
     }
 }
 
-// `legends`: each non-exempt folder's elements now, and a problem for each live hamlet or compound whose elements are not known (with
-// the folder's name, `hidden.rs` adding the units it hides); a folder the pool walk could not classify is no map and draws nothing
-// (feature 449 T220). `stale` names an engine whose binary is older than its sources (451 T164): every map it draws is not current, and
-// the problem says so, where it read as one map's drawing.
+// Each non-exempt folder's elements now, and a problem for each live hamlet or compound whose elements are not known, given with the
+// folder's name so that `hidden.rs` can add the units it hides. A folder the pool walk could not classify is no map and draws nothing.
+// `stale` names an engine whose binary is older than its sources: every map it draws is then not current, and the problem says so, or
+// it would read as a fault of one map's drawing.
 pub fn legends(
     root: &Path,
     all: &[Folder],
@@ -437,11 +431,10 @@ pub fn legends(
     (out, problems, unknown)
 }
 
-// The live maps whose drawing is a render the generation cache keeps and does not serve as current (449 T231), `(kind, folder)`: a
-// hamlet, whose elements are its Rust drawing's census and so unknown (a problem line, never a unit), and a generated compound, whose
-// `.svg` would be read as it was last drawn - so an edit not redrawn owed none of the reviews its new elements owe. The review gate
-// redraws each before it asks what is owed. A hand sheet is never listed: its `.svg` is its spec, the legend read from it is the
-// sheet as it is now (`spec_of`), and a redraw changes only its page. A legacy folder is frozen and is never drawn.
+// The live hamlets and generated compounds whose drawing the generation cache does not serve as current, `(kind, folder)`. Their
+// elements are not known (`legend_of`), so the review gate redraws each before it asks what is owed. A hand sheet is never listed: its
+// `.svg` is its spec, so the legend read from it is the sheet as it is now, and a redraw changes only its page. Nor is a legacy folder,
+// which is frozen and never drawn.
 // PROCESS: REVIEW_OWED_ON_OCCASION.drawn_first
 pub fn undrawn(
     root: &Path,
@@ -461,13 +454,13 @@ pub struct Tree<'a> {
     pub folders: Vec<Folder>,
     pub legends: Legends,
     pub problems: Vec<String>,
-    // Each folder whose legend is not known: its problem line's index and its name (451 T164, `hidden.rs`).
+    // Each folder whose legend is not known: its problem line's index and its name, for `hidden.rs`.
     pub unknown: Vec<(usize, String)>,
 }
 
 impl<'a> Tree<'a> {
-    // The tree, a live hamlet's or compound's drawing asked of the generation cache read-only (`l7r_gate_pool::Currency`, no engine
-    // built; one walk and one launcher start an engine, 449 T231).
+    // The tree. Whether a live hamlet's or compound's drawing is current is asked of the generation cache read-only, building no engine
+    // (`l7r_gate_pool::Currency`, which walks the pool once and asks the launcher once for each engine).
     #[must_use]
     pub fn read(root: &'a Path) -> Self {
         let folders = folders(root);
@@ -512,9 +505,9 @@ fn base_legends(root: &Path, at: &mut AtBase, order: Vec<(String, AtBaseOrNow)>)
         .iter()
         .filter_map(|(_, w)| w.as_ref().err().map(|(p, _)| p.clone()))
         .collect();
-    // A HAMLET'S BASE CENSUS (449 T230): its `.driver.json` is gitignored, so main's mirror copy - and where no driver's census stands
-    // there either (drawn before T230's driver, or no mirror), the tracked `<name>.json` the deleted Python wrote, the base's only
-    // record of what the hamlet drew. Without it every element the driver draws would read as new to the map.
+    // A hamlet's `.driver.json` is gitignored, so its base census is main's mirror copy. Where that holds no census, or there is no
+    // mirror, the tracked `<name>.json` is the base's only record of what the hamlet drew: without it every element the driver draws
+    // would read as new to the map.
     let olds: Vec<String> = paths
         .iter()
         .filter_map(|p| p.strip_suffix(DRIVER).map(|stem| format!("{stem}.json")))
@@ -561,9 +554,9 @@ fn detected_at(tree: &Tree, base: &str) -> (Vec<Unit>, Legends) {
         .map(|d| rel(root, &d.path))
         .filter(|r| !at.existed(r))
         .collect();
-    // A FOLDER NOT AT THE BASE IS NEW TO THE POOL unless the delta RENAMED it (449 T233): its spec moved with it, by git's rename
-    // detection. Before, it read as moved when any one of its files was a blob the base held, so a new hamlet whose spec or notes matched
-    // another's text owed no settlement-review, even at integrated (measured 2026-11-19 in a scratch fixture).
+    // A folder not at the base is new to the pool unless the delta renamed it, its spec moved with it by git's rename detection. Any
+    // looser test - one of its files matching a blob the base held - would let a new hamlet whose notes copy another's owe no
+    // settlement-review.
     let moved_to: BTreeSet<String> = if unborn.is_empty() {
         BTreeSet::new()
     } else {
@@ -647,10 +640,9 @@ fn spec_suffix(kind: Kind) -> Option<&'static str> {
     }
 }
 
-// The folders the delta RENAMED, `old folder -> new folder` (each from the root): a folder whose spec git's rename detection over the
+// The folders the delta renamed, `old folder -> new folder` (each from the root): a folder whose spec git's rename detection over the
 // delta (`git diff -M --diff-filter=R <base>`, the working tree against the base) finds moved from another folder, one no longer in the
-// pool. A copy beside its source is no rename (git pairs only a path the delta removed), nor is a file moved within its own folder
-// (449 T233).
+// pool. A copy beside its source is no rename (git pairs only a path the delta removed), nor is a file moved within its own folder.
 pub(crate) fn renamed(root: &Path, base: &str, folders: &[Folder]) -> BTreeMap<String, String> {
     let mut out = BTreeMap::new();
     if base.is_empty() {
@@ -682,7 +674,7 @@ pub(crate) fn renamed(root: &Path, base: &str, folders: &[Folder]) -> BTreeMap<S
     out
 }
 
-// `moves.moved_only`, in-process: the names whose working-tree content is a blob the base already held.
+// The names whose working-tree content is a blob the base already held.
 fn moved_only(root: &Path, base: &str, names: &[String]) -> BTreeSet<String> {
     if base.is_empty() || names.is_empty() {
         return BTreeSet::new();
@@ -697,7 +689,7 @@ pub fn all_owed(root: &Path) -> (String, Vec<Unit>, Vec<String>) {
     (desc, units, problems)
 }
 
-// A unit the round arbiter's accept discharged (449 T377): its slug and the ruling's trigger.
+// A unit the round arbiter's accept discharged: its slug and the ruling's trigger.
 pub type Discharged = (String, String);
 
 // [`all_owed`], with the glyph units a round arbiter's accept discharged taken out of its units and named (`discharged.rs`).
@@ -731,8 +723,8 @@ pub fn owed_discharged(root: &Path) -> (String, Vec<Unit>, Vec<String>, Vec<Disc
             .position(|c| *c == u.check)
             .unwrap_or(usize::MAX)
     };
-    // THE REVIEWS SET ASIDE AT RUST-ONLY (444 FR-023, 449 T232): owed once the port switch is thrown back, from the record the review
-    // gate kept when it set them aside - the delta no longer holds them once the push has landed (`deferred.rs`)
+    // The reviews set aside at rust-only are owed once the port switch is thrown back, from the record the review gate kept when it set
+    // them aside (`deferred.rs`): once the push has landed, the delta no longer holds them.
     if crate::cohort::port_mode(root) != "rust-only" {
         for u in deferred::standing(&tree, &deferred::rows(root)) {
             if !seen.iter().any(|p| p.slug() == u.slug()) {
@@ -753,7 +745,7 @@ pub fn owed(root: &Path, landing: bool) -> (String, Vec<Unit>, Vec<String>) {
     owed_in(&Rooted::process(root), landing)
 }
 
-// [`owed`] with the root's environment carried (feature 451 T38).
+// [`owed`] with the root's environment carried.
 #[must_use]
 pub fn owed_in(root: &Rooted, landing: bool) -> (String, Vec<Unit>, Vec<String>) {
     let (desc, units, problems) = all_owed(root);
@@ -769,7 +761,7 @@ pub fn owed_in(root: &Rooted, landing: bool) -> (String, Vec<Unit>, Vec<String>)
 }
 
 // Drawing or placement code the delta touches (committed, staged, unstaged or untracked), less what it only moved: `CODE`'s paths,
-// and the Rust engines' placement code whose code changed (`redrawn::placed`, 449 T238).
+// and the Rust engines' placement code whose code changed (`redrawn::placed`).
 // PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused
 pub(super) fn touched_code(root: &Path, base: &str) -> Vec<String> {
     let delta = redrawn::delta_paths(root, base);
@@ -784,17 +776,15 @@ pub(super) fn touched_code(root: &Path, base: &str) -> Vec<String> {
     names.into_iter().filter(|n| !moved.contains(n)).collect()
 }
 
-// The refusal when drawing or placement code moved and no declaration answers this delta - a line of an active feature's `## Occasions`
-// naming the task the landing holds, or a commit's `Occasion:` line (449 T238 round 2: before, any section answered, one whose lines
-// had all landed or another feature's) - or when a declaration's form owes nothing anyone can run (449 T238: it read as declared, so
-// nothing was refused, and its unit, on no map, could not be dispatched), else None. Neither reads a legend: what a declaration names
-// is read from its words and the pool's folder names.
+// The refusal, or None: drawing or placement code moved and no declaration answers this delta - a line of an active feature's
+// `## Occasions` naming the started task, or a commit's `Occasion:` line - or a declaration is so formed that it owes no review anyone
+// can run. Neither reads a legend: what a declaration names is read from its words and the pool's folder names.
 #[must_use]
 pub fn check_declared(root: &Path) -> Option<String> {
     check_declared_as(root, None)
 }
 
-// [`check_declared`] with the bundle `make verify` carries in read in place of the clone's started-task mark (451 T166).
+// [`check_declared`] with the bundle `make verify` carries in read in place of the tree's own started-task mark.
 // PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused
 // PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable
 #[must_use]

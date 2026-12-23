@@ -1,4 +1,4 @@
-// The owed crates' tests run side by side from their built binaries (feature 449 T160, `side.rs`).
+// The owed crates' tests run side by side from their built binaries (`side.rs`).
 
 use super::*;
 
@@ -114,9 +114,8 @@ fn a_failing_binary_stops_its_crate_and_a_leak_fails_it() {
     drop(root);
 }
 
-// ONE KIND OF TEST (477 T574; the GM 2026-12-15): no `cargo test --doc` runs - the workspace's every fence was a `text` one, and
-// the two crates read as holding a doctest ran a pass of 0 tests (`claims` 5.7 s cold, 0.4 s warm; the guard 3.3 s, 0.6 s). Since the
-// one comment form's sweep (477 T580) no doc comment stands, so a fence in a plain comment is no doctest and the run is the binaries'.
+// No `cargo test --doc` runs: no comment here is a doc comment, so a fence in one is no doctest, and a doc pass would cost seconds a
+// crate to run no test.
 #[test]
 fn no_doc_pass_runs() {
     let (root, world) = built("one");

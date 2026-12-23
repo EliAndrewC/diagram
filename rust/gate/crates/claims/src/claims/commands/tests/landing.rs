@@ -1,5 +1,5 @@
-// A landing alone and the answers a mixed build gave (feature 451 T223, `ask:mixed-build-241-claims`): each read at its answer
-// before, triaged again by the landing's build, and owed impl-drift only where the index's history holds no answer before.
+// A landing alone and the answers a mixed build gave: each read at its answer before, triaged again by the landing's build, and
+// owed impl-drift only where the index's history holds no answer before.
 
 use l7r_gate_core::build::with;
 use serde_json::Value;
@@ -159,8 +159,8 @@ fn a_mixed_clear_with_no_answer_before_it_owes_impl_drift() {
     );
 }
 
-// The page-move clear (feature 432) stamps its build as every clear does: a build holding uncommitted code is recorded on the row, and
-// a clean build's clear drops the stamp an earlier answer left.
+// The page-move clear stamps its build as every clear does: a build holding uncommitted code is recorded on the row, and a clean
+// build's clear drops the stamp an earlier answer left.
 #[test]
 fn a_page_move_clear_stamps_or_drops_its_build() {
     let root = recorded("claims-landing-page-move");

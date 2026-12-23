@@ -1,7 +1,6 @@
-// `measurement_recorded` (483 T48, from the third trial's quiz of 2026-12-12: `TEXTS_CAP`'s `"measurement": null` beside the
-// code's "measured 2026-11-27" sizing comment made a reader answer "neither researched nor measured", confidently wrong): a new-layout
-// ident's value whose measurement is null while its code's comment or a history.md bullet naming it says it was measured is
-// refused, and a measurement naming no line of `measurements.jsonl` is refused.
+// `measurement_recorded`: a new-layout ident's value whose measurement is null while its code's comment or a history.md bullet
+// naming it says it was measured is refused, since a reader who sees the null takes the value for unmeasured; and a measurement
+// naming no line of `measurements.jsonl` is refused.
 
 use std::path::Path;
 

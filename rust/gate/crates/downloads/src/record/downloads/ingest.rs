@@ -1,5 +1,5 @@
-// Ingest, three-way against the canonical list at the last sync (feature 313 plan D4), and sync (D5): a body the GM changed is told from one a session changed, and a
-// GM text edit is never recorded or dropped without `KEEP=` or `DROP=`.
+// Ingest, three-way against the canonical list at the last sync, and sync: a body the GM changed is told from one a session changed,
+// and a text edit of the GM's is never recorded or dropped without `KEEP=` or `DROP=`.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
@@ -34,7 +34,8 @@ impl IngestResult {
     }
 }
 
-// Where the project lived before feature 329 moved it to the repository root: a sync recorded before the move names a commit that holds the list under this prefix.
+// The directory that held the project before it was moved to the repository's root. A sync recorded before that names a commit that has
+// the list under it.
 const PRE_329: &str = ".claude/skills/diagram/";
 
 fn at_commit(root: &Path, commit: &str) -> Result<String, String> {
@@ -45,7 +46,7 @@ fn at_commit(root: &Path, commit: &str) -> Result<String, String> {
     Ok(universal(&text))
 }
 
-// Text mode's newlines, as `subprocess.run(text=True)` reads a program's output.
+// The text with every line end as `\n`.
 pub(super) fn universal(text: &str) -> String {
     text.replace("\r\n", "\n").replace('\r', "\n")
 }
@@ -167,7 +168,7 @@ pub(super) fn ingest(
     Ok(out)
 }
 
-// Write the canonical list over the GM's copy (plan D5); returns the commit recorded as the base.
+// Write the canonical list over the GM's copy; returns the commit recorded as the base.
 pub(super) fn sync(ctx: &Ctx, date: &str) -> Result<String, String> {
     let root = &ctx.root;
     let mut state = load_state(root)?;
@@ -248,7 +249,7 @@ fn changed_message(copy_text: &str, canon_text: &str, state: &Value) -> String {
     format!("{lead}: {shown} - {fix}")
 }
 
-// The access tag of every source an entry whose marks were recorded names (plan D4), one line each.
+// The access tag of every source that is named by an entry whose marks were recorded, one line each.
 fn changed_tags(root: &Path, ids: &[String]) -> Result<Vec<String>, String> {
     if ids.is_empty() {
         return Ok(Vec::new());
@@ -270,7 +271,8 @@ fn changed_tags(root: &Path, ids: &[String]) -> Result<Vec<String>, String> {
         .collect())
 }
 
-// entry id -> the file its saved-as line names, for the files present in the inbox (plan D7): the GM's naming matches a download to its entry without a question.
+// The entry id and the file its saved-as line names, for each such file present in the inbox: the GM's own naming matches a download
+// to its entry without a question.
 pub(super) fn inbox_matches(saved: &[(String, String)], inbox: &Path) -> Vec<(String, String)> {
     saved
         .iter()

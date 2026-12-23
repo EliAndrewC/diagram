@@ -1,11 +1,8 @@
-// `l7r-gate record site [--check]` (`make record`; `tools/record_asset.py`, features 258, 301, 303), `record site-stale --root <tree>`
-// (render-sync's stamped build; `pipeline/record_build.py`'s `rebuild_if_stale`, feature 301) and `record check record|glossary` (the
-// Makefile's `CHECK=1` and the push's rows: [`super::memo`]), ported by feature 449 T148.
+// `l7r-gate record site [--check]` (`make record`) and `record site-stale --root <tree>` (render-sync's stamped build).
 //
 // `make record` writes the site under `research/site/`; `--check` builds it whole in memory and writes nothing, exiting 1 when the
-// record does not build cleanly, naming each refusal (spec FR-011; feature 303).
-//
-// The checks' kept passes and their usage-log rows are `memo_check.py`'s, in [`super::memo`].
+// record does not build cleanly, naming each refusal. [`super::memo`] keeps that check's last pass, for the Makefile's `CHECK=1` and the
+// push.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -17,7 +14,7 @@ use crate::record::site::{self as site, write};
 use crate::record::store;
 use crate::Error;
 
-// `os.path.relpath(path)` from `cwd`: the two absolute (the out directory is joined to the working directory), as `relpath` reads them.
+// `path` as it is named from `cwd`; both are absolute.
 fn relpath(path: &Path, cwd: &Path) -> String {
     crate::record::site_links::relpath(&path.to_string_lossy(), &cwd.to_string_lossy())
 }
@@ -26,11 +23,11 @@ fn refusal(e: &Error) -> bool {
     e.kind == "RecordError"
 }
 
-// `record_asset.py`: the site built from the record at `--research-dir` (default the tree's `research/`), written to `--out` (default its
-// `site/`), or checked; paths printed from `cwd`.
+// The site built from the record at `--research-dir` (default the tree's `research/`), written to `--out` (default its `site/`), or
+// checked; paths printed from `cwd`.
 //
 // # Errors
-// What the Python let through: anything but the record's own refusal, which is printed `record: <refusal>`, exit 1.
+// Anything but the record's own refusal, which is printed `record: <refusal>`, exit 1.
 pub fn run(args: &[String], tree: &Path, cwd: &Path) -> Run {
     let parsed = match parse(
         args,
@@ -100,7 +97,7 @@ pub fn check(root: &Path) -> Run {
 // building program's bytes; prints `rebuilt` or `fresh`.
 //
 // # Errors
-// The build's or the write's, which the Python let through to its caller.
+// The build's or the write's.
 pub fn stale(args: &[String], code: &[u8]) -> Run {
     let parsed = match parse_with(args, &[Spec::value("--root")], 0) {
         Ok(p) if p.has("--root") => p,

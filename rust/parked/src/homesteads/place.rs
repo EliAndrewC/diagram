@@ -1,11 +1,10 @@
-// Seating a nucleated cluster (feature 444 T30): the first house on the free ground nearest the seat's center, each next house
-// offered from a standing one at the distance their footprints part, ring by ring, jittered by the standing house's position,
-// wider rings while households are left; each offer laid on its four garden sides and judged - the house's box, the union of the
-// sides, each side's own box with at most one computed move off a single neighbor, the parts' rules - and the first side by its rank
-// kept. Every household is seated or the seating stops short; no house is taken back. The GM, 2026-10-02 (feature 308): "once you've
-// placed the first house, you should notionally be able to compute the minimum distance needed to seat a second house, then place
-// it in a direction, then repeat, with a little randomized jitter to the distance and direction so that it's not jhusgt [just] an
-// unrealistic grid" - and "keep in mind the sunlight / shade requirements when computing minimum distance".
+// Seating a nucleated cluster: the first house on the free ground nearest the seat's center, then each next house offered from a
+// standing one at the distance their footprints part, ring by ring, with wider rings while households are left. A footprint holds
+// the sun its yard and beds need, so the distance does too. The direction and the distance are jittered by the standing house's
+// position, so that the cluster does not read as a grid. Each offer is laid on its four garden sides and judged - the house's
+// box, the union of the sides, each side's own box with at most one computed move off a single neighbor, the parts' rules - and
+// the best is kept: a south corner before a wall, and of the two in a pair the one a roll favors. Every household is seated or
+// the seating stops short; no house is taken back.
 //
 // Research:
 //     the grown irregular cluster - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: the cluster grown from its first house
@@ -72,8 +71,8 @@ pub const GAP_FT: (f64, f64) = (18.0, 2.0);
 //     its search steps and tolerances - NONE: a search's breadth, deciding nothing about the place - 4 moves
 pub const SETTLE_TRIES: usize = 4;
 
-// The first house's seat grid (feet: a third of the bundle's 100 ft pitch), the sheet's inset, and the offers in a row that may
-// seat none before the first house's search ends.
+// The first house's seat grid (feet: a third of the bundle's 100 ft pitch), the sheet's inset, and how many of the grid's points
+// may be tried before the first house's search ends.
 //
 // Research:
 //     about as near - GUESS: no source could speak to it, a value of ours (feature 417 T29 pass B, 2026-10-25); one grid pitch
@@ -223,9 +222,9 @@ type Placement = (Pt, Bundle, Vec<Pt>, super::wood::Keepouts, Option<Passage>);
 enum Block {
     // Clear.
     Clear,
-    // Refused outright: off the canvas, on taken ground, or over two homesteads.
+    // Refused outright: off the canvas, on taken ground, over a passage's walk, or over two boxes.
     Refused,
-    // Over exactly one standing homestead's box.
+    // Over exactly one box: a standing homestead's, or one placed before the houses.
     One(Rect),
 }
 
@@ -306,7 +305,7 @@ impl Seating {
         }
     }
 
-    // The passage the layout `b` at the tight seat `t` is reached by, or None (`passage.passage_of`).
+    // The passage the layout `b` at the tight seat `t` is reached by, or None.
     fn passage_for(
         &self,
         site: &Site,
@@ -325,8 +324,8 @@ impl Seating {
         )
     }
 
-    // Is the household at the tight seat `t` on land the custom covers - some laid side with a walk to the neighbor's yard and none
-    // with a way of its own (`passage.landlocked`)?
+    // Is the household at the tight seat `t` on land the custom covers: some laid side with a walk to the neighbor's yard, and
+    // none with a way of its own?
     fn landlocked(
         &mut self,
         site: &Site,
@@ -350,9 +349,9 @@ impl Seating {
     // taken ground, the stream, the paddy's chords, the water, the registry, a neighbor's eaves or the ground no way reaches?
     fn parts_refused(&mut self, site: &Site, b: &mut Bundle) -> bool {
         let rules = site.rules;
-        // the streams near the layout's box, from the index filed once a seating: a stream crossing the line from the house to a
-        // part, or running through a part, lies in the box round them all (every stream asked of every layout was the stage's
-        // costliest test after the reach - 12 million at 40, the work-budget run of 2026-11-05)
+        // Only the streams near the layout's box are asked, from the index filed once a seating: a stream crossing the line from
+        // the house to a part, or running through a part, lies in the box round them all. Asking every stream of every layout was
+        // the stage's costliest test after the reach.
         let idx = self.streams.get_or_insert_with(|| {
             let mut i = crate::field::index::Index::default();
             for &(a, c) in site.streams {
@@ -385,8 +384,9 @@ impl Seating {
             || super::fit_rules::unreachable((b.house.0, b.house.1), rules, t)
     }
 
-    // A layout moved at the tight seat `t`, asked for its passage: none once a layout here had a way of its own (`own_way`), none
-    // with no walk to the neighbor's yard, none - and `own_way` set - where its yard opens onto lane ground (`fit._parts_fit`).
+    // A layout moved at the tight seat `t`, asked for its passage. None where a layout here already had a way of its own
+    // (`own_way`), or where there is no walk to the neighbor's yard; and None, with `own_way` set, where its yard opens onto lane
+    // ground.
     fn tight_passage(
         &mut self,
         site: &Site,
@@ -445,7 +445,7 @@ impl Seating {
         )
     }
 
-    // How a box stands: clear, refused by the canvas, the ground or two homesteads, or over exactly one standing homestead's box.
+    // How a box stands: clear, refused by the canvas, the ground, a passage's walk or two boxes, or over exactly one box.
     fn blocked(&mut self, site: &Site, b: Rect) -> Block {
         let (lo, hi) = (
             (b.0 - b.2 / 2.0, b.1 - b.3 / 2.0),
@@ -474,7 +474,7 @@ impl Seating {
             (hi.0 + margin, hi.1 + margin),
             &mut self.tests,
         );
-        // ...and the boxes placed before any house (a shared byre's pocket), met as a standing homestead's box is
+        // The boxes placed before any house (a shared byre's pocket) are met as a standing homestead's box is.
         let (x0, y0, x1, y1) = (lo.0 - margin, lo.1 - margin, hi.0 + margin, hi.1 + margin);
         let early: Vec<Rect> = site
             .rules
@@ -499,8 +499,8 @@ impl Seating {
     }
 
     // The seat at (x, y) for the next household: its four sides laid, the union tested, each side's own box with at most one
-    // computed move off a single neighbor, the parts' rules asked, the first side by its rank kept. `keep` is the growth's distance a
-    // moved box must still keep.
+    // computed move off a single neighbor, the parts' rules asked, and the best kept - a south corner before a wall, and of the
+    // two in a pair the one a roll favors. `keep` is the growth's distance a moved box must still keep.
     #[expect(
         clippy::cast_possible_truncation,
         reason = "a seat's position in eighths of a foot, a few hundred thousand"
@@ -524,12 +524,12 @@ impl Seating {
             .iter()
             .map(|&side| self.lay(site, lot, (x, y), side, (x, y)))
             .collect();
-        // THE REACH LABELED ONCE (the derivation's invariant: no house is painted into it while the houses are seated, 0246): flooded
-        // again after every household with its reserved wood seats painted on - as the Python's seat region was - it was most of the
-        // stage's counted work, the exponent near 2, and a 48-seed cohort and the Rust gate seated and failed the same seeds either way
+        // The reach is labeled once a seating, since no house is painted into it while the houses are seated (research question
+        // 0246). Flooding it again after every household, with that household's reserved wood seats painted on, was most of the
+        // stage's counted work, and a cohort of 48 seeds seated and failed the same ones either way.
         let reach = site.reach;
-        // a tight seat is judged by its land, not one layout: taken only where some layout here has a walk to the neighbor's yard and
-        // none a way of its own (`passage.landlocked`)
+        // A tight seat is judged by its land and not by one layout: it is taken only where some layout here has a walk to the
+        // neighbor's yard and none has a way of its own.
         let tight = keep.and_then(|k| k.tight);
         if !tight.is_none_or(|t| self.landlocked(site, &sides, &t, reach)) {
             return None;
@@ -571,8 +571,9 @@ impl Seating {
             if hit != Block::Clear || b.unlaid.is_some() {
                 continue;
             }
-            // the yard's reach, asked once a position: the seat's unmoved sides share one answer, a moved side is another seat - but a
-            // side moved at a tight seat is asked for its passage instead: no way of its own, a walk to the neighbor's yard
+            // Whether the yard opens onto the reach is asked once a position: the sides not moved share one answer, and a moved
+            // side is another seat. A side moved at a tight seat is asked for its passage instead: a walk to the neighbor's yard,
+            // and no way of its own.
             let asked = tight
                 .filter(|_| (cx, cy) != (x, y))
                 .map(|t| self.tight_passage(site, &b, &t, reach, &mut own_way));
@@ -593,7 +594,8 @@ impl Seating {
             if self.parts_refused(site, &mut b) {
                 continue;
             }
-            // the wood, last: no part over another household's seat, and its own floor within its reach
+            // The wood is asked last: no part may stand over another household's seat, and the homestead's own floor of wood must
+            // fit within its reach.
             let own = Self::keepouts_of(&b);
             if self.wood.covers_a_seat(&own, &mut self.tests) {
                 continue;
@@ -602,8 +604,8 @@ impl Seating {
                 continue;
             };
             let hand = u32::from(rank % 2 == 1) ^ u32::from(hjit(cx, cy, 12.0) < 0.5);
-            // (a bed in a standing house's sun is refused by `sun_ok`, so no kept layout's garden is shaded: the sides are ordered by their
-            // rank and their hand alone)
+            // `sun_ok` refuses a bed that a standing house would shade, so the sides need no order by shade: the south corners
+            // come before the walls, and within a pair a roll picks the east or the west.
             let score = (rank / 2, hand);
             if best.as_ref().is_none_or(|(s, ..)| score < *s) {
                 best = Some((score, ((cx, cy), b, seats, own, passage)));
@@ -613,7 +615,7 @@ impl Seating {
     }
 
     // A homestead's copse keep-outs, from its parts as drawn: its house, kura, byre and retirement house, its yard and beds, and
-    // its well pocket (`wood_share.py` `bundle_parts`, `copse_keepouts`: of the fixtures only the retirement house is a solid).
+    // its well pocket. Of the fixtures only the retirement house is a solid.
     pub(super) fn keepouts_of(b: &Bundle) -> super::wood::Keepouts {
         let mut solids = vec![b.house];
         solids.extend(b.kura);
@@ -641,8 +643,8 @@ impl Seating {
         passage: Option<Passage>,
     ) {
         self.wood.commit(&wood, own, &mut self.tests);
-        // ...its passage's walk kept clear of every later homestead, counted against the share; a household reached by none has a way
-        // of its own (its yard opened onto lane ground)
+        // A passage's walk is kept clear of every later homestead and counted against the share. A household with no passage has
+        // a way of its own, since its yard opened onto lane ground.
         if let Some(p) = &passage {
             for w in p.walk.windows(2) {
                 self.walks.bar(w[0], w[1]);
@@ -687,7 +689,7 @@ impl Seating {
         true
     }
 
-    // The footprint of a seated homestead: its box, and its yard's and beds' south sun.
+    // The footprint of a seated homestead: its box, its reserved wood seats, and its yard's and beds' south sun.
     #[expect(
         clippy::many_single_char_names,
         reason = "the plane geometry's own names: a reach's w, e, n and s"
@@ -696,7 +698,8 @@ impl Seating {
         let s = &self.seated[k].bundle;
         let c = (s.house.0, s.house.1);
         let (mut w, mut e, mut n, mut so) = box_reach(c, s.bbox);
-        // ...its reserved wood seats inside it, each by its clump, so no lane comes between a household and its grove
+        // Its reserved wood seats are inside the footprint, each by its clump, so no lane comes between a household and its
+        // grove.
         for &(x, y) in &self.seated[k].wood {
             w = w.max(c.0 - x + WOOD_CLUMP_FT);
             e = e.max(x - c.0 + WOOD_CLUMP_FT);
@@ -712,8 +715,8 @@ impl Seating {
     }
 }
 
-// How far `q` stands from the nearest chord of the field's facing chains (unsigned), 0 where there are none - the growth's tie-break
-// within a ring (`growth.py` `field_distance`, `chain_distance`).
+// How far `q` stands from the nearest chord of the field's facing chains (unsigned), 0 where there are none: the growth's
+// tie-break within a ring.
 #[must_use]
 pub fn chain_distance(q: Pt, chains: &[Vec<super::fit_rules::Chord>]) -> f64 {
     let d = chains
@@ -741,8 +744,9 @@ pub fn field_distance(q: Pt, field: &[Pt]) -> f64 {
 // it is a tight seat against.
 type Offer = (Pt, Footprint, f64, f64, Option<usize>);
 
-// An offer's place in the growth's queue: its ring, its field distance and its distance (each non-negative, so its bits order as
-// it does - Python's float key exactly), and its order queued - the least first (`Reverse`), and the offer itself by its ordinal.
+// An offer's place in the growth's queue: its ring, its field distance and its distance from the seat, and last its ordinal, by
+// which the offer itself is found. The distances are never negative, so their bits order as they do. `Reverse` brings the least
+// out first.
 type QueueKey = std::cmp::Reverse<(i64, u64, u64, usize)>;
 
 // Seat `want` households of a nucleated cluster about `center`: the first on the free ground nearest it, the rest grown from the
@@ -764,7 +768,8 @@ pub fn grow(site: &Site, center: Pt, want: usize) -> Seating {
         walks: super::access::AccessTree::new(super::access::ACCESS_HALF_FT),
         ..Seating::default()
     };
-    // what the seating reserved before any house - a shared byre's pocket - filed against the wood, so no seat is reserved under it
+    // What the seating reserved before any house (a shared byre's pocket) is filed against the wood, so no wood seat is reserved
+    // under it.
     if !site.rules.bars.is_empty() {
         st.wood
             .commit(&[], (site.rules.bars.clone(), Vec::new()), &mut st.tests);
@@ -866,8 +871,8 @@ pub fn grow(site: &Site, center: Pt, want: usize) -> Seating {
                     }
                 }
             }
-            // ...and, while the share has room, its tight seats: at the tight parting in the same directions, unjittered in distance,
-            // on its yard's side, queued once a house and only round one a passage may cross to (`growth.py`, feature 317)
+            // While the share has room, a house a passage may cross to offers its tight seats too, once: at the tight parting in
+            // the same directions, unjittered in distance, on its yard's side.
             if st.passage_left > 0 && st.crossable(k) && tight_q.insert(k) {
                 let yard = st.seated[k].bundle.boxes[1];
                 for d in 0..ndir {
@@ -904,12 +909,13 @@ pub fn grow(site: &Site, center: Pt, want: usize) -> Seating {
             continue;
         };
         let (c, reach, ang, scale, nb) = offers[top.0 .3].1;
-        // a tight seat once the share is spent is no seat: it is not settled (no settle moves the start)
+        // A tight seat is no seat once the share is spent: it is not settled, so that it does not move `start` for the seats
+        // after it.
         let spent = nb.is_some() && st.passage_left == 0;
         let parting = if nb.is_some() { TIGHT.0 } else { gap };
         let Some(lot) = st.lot(site) else { break };
-        // the settled seat: from the start, moved out while the household's envelope there outgrows the one it was offered for; none
-        // as soon as a seat it would roll at is one the placer refuses its house outright (`seat_refused`)
+        // The settled seat: from `start`, moved out while the household's envelope there outgrows the one it was offered for.
+        // There is none as soon as the house's own box is refused outright where it would stand.
         let mut new = start;
         let mut got = None;
         for _ in 0..if spent { 0 } else { SETTLE_TRIES } {
@@ -958,7 +964,9 @@ pub fn grow(site: &Site, center: Pt, want: usize) -> Seating {
     st
 }
 
-// Does a seat's smallest yard, in front of the house at `q`, touch the reach - the first house's ground a way can come to?
+// Does the ground before the house at `q` touch the reach? A cheap question put before the first house is laid there, over one
+// fixed box of 60 by 40 ft. It is not a bound on what the offer asks: `opens` grows the yard itself by 15 ft on every side, which
+// for an ordinary yard reaches farther.
 fn opens_at(site: &Site, q: Pt, tests: &mut Counts) -> bool {
     let hh = 28.0 * 0.90;
     let y = (q.0, q.1 + hh / 2.0 + 3.0 + 10.0, 30.0, 20.0);

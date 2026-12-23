@@ -1,19 +1,19 @@
-// A self-assessment run's record and its two bundles (feature 479 T09; spec FR-023, FR-024, FR-026, SC-016, SC-017, SC-019; plan
-// D20): `make self-assessment-start`, `make self-assessment-bundle ROLE=measurer|assessor` and `make self-assessment-close`.
+// A self-assessment run's record and its two bundles: `make self-assessment-start`, `make self-assessment-bundle
+// ROLE=measurer|assessor` and `make self-assessment-close`.
 //
-// WHY: the GM, 2026-12-07, wanted "two DIFFERENT subagents: one which gathers the metrics and then a different one that makes the
-// assessment", and the session's answers he approved have the author fill the checklist first and the reviewer re-judge it blind.
-// So a run is a directory, `docs/process/<IDENT>/assessments/<YYYY-MM-DD>/`, of four files written in order by different hands:
-// `author.md` (the author's filled copy, committed first), `figures.md` (the measurer's, each figure with its method),
-// `assessor.md` (the assessor's, ruled on those figures alone) and `findings.jsonl` (each item the two copies' verdicts differ on,
-// and each answer to the open question, a proposed item), written by the close. What each hand may see is held here, not asked of
-// it: the measurer's bundle holds the recorded commands and each item's evidence requirement, never a value or a verdict; the
-// assessor's holds the checklist, the decision's directory but `assessments/`, and `figures.md`, never `author.md`, and is refused
-// until `author.md` is committed and complete; it records `author.md`'s committed blob in `bundled.json`, committed alone as
-// it is written (479 T28), and the close (and any later assessor's bundle) is refused where `author.md` no longer matches it, so
-// an author cannot amend after seeing
-// `assessor.md` (SC-016). The close is held while the assessor leaves an item NEEDS-MEASUREMENT, and the
-// measurer's next bundle then holds those items alone.
+// WHY: one agent gathers the figures and another judges them, and the author fills the checklist first and the assessor judges it
+// again without seeing the author's answers, so that no judgment already made can bend the figures or the second verdict. So a run
+// is a directory, `docs/process/<IDENT>/assessments/<YYYY-MM-DD>/`, of four files written in order by different hands, and the
+// record `bundled.json` (below): `author.md` (the author's filled copy, committed first), `figures.md` (the measurer's, each figure
+// with its method), `assessor.md` (the assessor's, ruled on those figures alone) and `findings.jsonl` (each item the two copies'
+// verdicts differ on, and each answer to the open question, a proposed item), written by the close, a dispute's rounds added to it.
+//
+// What each hand may see is held here, not asked of it. The measurer's bundle holds the recorded commands and each item's evidence
+// requirement, never a value or a verdict. The assessor's holds the checklist, the files directly in the decision's directory and
+// `figures.md`, never `author.md`, and is refused until `author.md` is committed and complete. It records `author.md`'s committed
+// blob in `bundled.json`, committed alone as it is written, and the close (and any later assessor's bundle) is refused where
+// `author.md` no longer matches it, so an author cannot amend after seeing `assessor.md`. The close is held while the assessor
+// leaves an item NEEDS-MEASUREMENT, and the measurer's next bundle then holds those items alone.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -25,7 +25,7 @@ use crate::checks::process_idents::DIR;
 pub mod dispute;
 pub mod seed;
 
-// Which agent a bundle is for (FR-026).
+// Which agent a bundle is for.
 #[derive(Clone, Copy)]
 pub enum Role {
     Measurer,
@@ -79,7 +79,7 @@ fn run_of(root: &Path, ident: &str, date: Option<&str>) -> Result<Run, String> {
     let dir = ident_dir(root, ident)?.join("assessments");
     let date = match date {
         Some(d) => d.to_owned(),
-        // PROCESS: GUESS - no DATE= reads the latest run, never a seeded one (479 T14: a seeded run is named by date too)
+        // PROCESS: GUESS - no DATE= reads the latest run, never a seeded one, which is named by date too
         None => std::fs::read_dir(&dir)
             .into_iter()
             .flatten()
@@ -123,7 +123,7 @@ fn committed(root: &Path, rel: &str) -> bool {
         && git(root, &["status", "--porcelain", "--", rel]).is_some_and(|s| s.is_empty())
 }
 
-// The run's record of `author.md` as the assessor's bundle was written: its committed blob (SC-016).
+// The run's record of `author.md` as the assessor's bundle was written: its committed blob.
 const BUNDLED: &str = "bundled.json"; // PROCESS: NONE - the record's name
 
 // `author.md`'s committed blob, and the one the assessor's bundle recorded (none before that bundle).
@@ -136,9 +136,9 @@ fn author_blobs(root: &Path, run: &Run) -> (String, Option<String>) {
     (now, then)
 }
 
-// The refusal of an `author.md` changed since the assessor's bundle: the assessor judged blind to it, so a copy amended after
+// The refusal of an `author.md` changed since the assessor's bundle: the assessor judged without seeing it, so a copy amended after
 // would make the comparison the author's second look, not two first ones. Putting it back mends nothing: the amend stays in the
-// run's history, which the close reads (479 T27).
+// run's history, which the close reads.
 fn amended(ident: &str, run: &Run) -> String {
     format!(
         "{rel}/author.md changed since the assessor's bundle was written - the author's copy is judged as it stood then (spec SC-016), \
@@ -147,9 +147,9 @@ fn amended(ident: &str, run: &Run) -> String {
     )
 }
 
-// The run's history from the commit that wrote `bundled.json` (479 T27): the record committed, and neither it nor `author.md`
-// changed in that commit's `author.md` or in any commit after it. WHY: `bundled.json` sits beside `author.md` in the author's own
-// tree, so an author who saw `assessor.md` could rewrite both and match them; only git's history shows the amend.
+// Refuses a run unless `bundled.json` is committed, the commit that wrote it left `author.md` alone, and no commit after it changed
+// either. WHY: `bundled.json` sits beside `author.md` in the author's own tree, so an author who saw `assessor.md` could rewrite both
+// and match them; only git's history shows the amend.
 fn unchanged_since_record(root: &Path, ident: &str, run: &Run) -> Result<(), String> {
     let record = format!("{}/{BUNDLED}", run.rel);
     let author = format!("{}/author.md", run.rel);
@@ -285,12 +285,12 @@ fn returned(run: &Run) -> Vec<String> {
         .collect()
 }
 
-// How each measurement is taken and its known limits, named in both bundles by its path, not its text (479 T35, plan D30).
+// How each measurement is taken and its known limits, named in both bundles by its path, not its text.
 const MEASUREMENT_DOC: &str = "docs/process/measurement.md";
-// Its parts, split by its headings within the 20,000-byte bar (484 T33): the head lists them, and both bundles name them beside it.
+// Its parts, split by its headings to stay within the size bar for a document: both bundles name them beside its head.
 const MEASUREMENT_PARTS: &str = "docs/process/measurement/part-N.md";
 
-// The measurer's bundle: the recorded commands and each item's evidence requirement - no value, no verdict (SC-019).
+// The measurer's bundle: the recorded commands and each item's evidence requirement - no value, no verdict.
 fn measurer(ident: &str, dir: &Path, run: &Run) -> String {
     let checklist = std::fs::read_to_string(dir.join("self-assessment.md")).unwrap_or_default();
     let commands: Vec<String> = std::fs::read_to_string(dir.join("measurements.jsonl"))
@@ -340,7 +340,7 @@ fn measurer(ident: &str, dir: &Path, run: &Run) -> String {
     )
 }
 
-// The assessor's bundle, refused until `author.md` is committed and complete and `figures.md` is written (SC-016, SC-019).
+// The assessor's bundle, refused until `author.md` is committed and complete and `figures.md` is written.
 fn assessor(root: &Path, ident: &str, dir: &Path, run: &Run, out: &Path) -> Result<(), String> {
     let author = format!("{}/author.md", run.rel);
     if !committed(root, &author) {
@@ -397,9 +397,9 @@ fn assessor(root: &Path, ident: &str, dir: &Path, run: &Run, out: &Path) -> Resu
     Ok(())
 }
 
-// `bundled.json` committed alone as it is written (479 T28): the record's commit comes before the assessor is dispatched, so
-// no author can amend `author.md`, commit it and rewrite the record to match before the record's first commit - a history the
-// close could not tell from an honest one. A record that cannot be committed is taken back, so the next bundle writes it again.
+// `bundled.json` committed alone as it is written: the record's commit comes before the assessor is dispatched, so no author can
+// amend `author.md`, commit it and rewrite the record to match before the record's first commit - a history the close could not
+// tell from an honest one. A record that cannot be committed is taken back, so the next bundle writes it again.
 fn commit_record(root: &Path, ident: &str, run: &Run) -> Result<(), String> {
     let record = format!("{}/{BUNDLED}", run.rel);
     let message = format!(
@@ -462,7 +462,7 @@ pub(super) fn bundle(
     ))
 }
 
-// The answers written under the open question: each list item or paragraph one, a reply proposing nothing left out (FR-024).
+// The answers written under the open question, one for each list item or paragraph; an answer of "none" or "nothing" is dropped.
 fn open_answers(text: &str) -> Vec<String> {
     let Some(at) = read(text).question else {
         return Vec::new();
@@ -495,10 +495,10 @@ fn open_answers(text: &str) -> Vec<String> {
 }
 
 // `make self-assessment-close IDENT=`: each item the two copies' verdicts differ on and each open-question answer a line of
-// `findings.jsonl`; held while the assessor leaves an item NEEDS-MEASUREMENT (SC-016, SC-017, SC-019).
+// `findings.jsonl`; held while the assessor leaves an item NEEDS-MEASUREMENT.
 pub(super) fn close(root: &Path, ident: &str, date: Option<&str>) -> Result<String, String> {
     let run = run_of(root, ident, date)?;
-    // 479 T14: a seeded run's close records whether the assessor found the planted flaw, never a finding of the decision
+    // a seeded run's close records whether the assessor found the planted flaw, never a finding of the decision
     if seed::seeded(root, ident, &run.date) {
         return seed::close(root, ident, &run, &l7r_gate_core::record::bundle::today());
     }
@@ -521,7 +521,7 @@ pub(super) fn close(root: &Path, ident: &str, date: Option<&str>) -> Result<Stri
         Some(_) => {}
     }
     unchanged_since_record(root, ident, &run)?;
-    // 479 T10: a close writes findings.jsonl whole, so once a dispute has begun on it its rounds would be lost
+    // a close writes findings.jsonl whole, so once a dispute has begun on it its rounds would be lost
     if dispute::begun(&run) {
         return Err(format!("{}/findings.jsonl holds a dispute's rounds - its findings stand as closed; start another run to close again", run.rel));
     }

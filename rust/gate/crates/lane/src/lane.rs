@@ -335,6 +335,8 @@ fn status(cwd: &Path) -> Reply {
     let check = check + &crate::segment::waits::status_line(&common, cwd);
     // the lane's tree's lock held by another (461 T116): why a hand-in shows waiting with no batch formed
     let tree = crate::tree_lock::status_line(&common);
+    // 502 T38: a runner's step waiting on a lock past two minutes, and who holds it
+    let tree = tree + &crate::lock_wait::status_line(&r.lane, Path::new("/proc"));
     // the state the runner's step declines a batch in, where one stands (477 T314)
     let tree = tree + &crate::run::declines::status_line(&r.lane);
     // a task ticked over its ejected work while its repair reads open (477 T274: the queue's reading, not done or moot lines alone)

@@ -1,5 +1,5 @@
-// A FREE TREE'S PARKED WORK PINNED, THEN TAKEN (470 T28): a released tree left holding uncommitted work no longer refuses the
-// handout - the work, a newly added file among it, is committed to `refs/l7r/keep/<holder>-parked` (a second park under one holder
+// A free tree's parked work is pinned and the tree then taken: a released tree left holding uncommitted work refuses no handout.
+// The work, a newly added file among it, is committed to `refs/l7r/keep/<holder>-parked` (a second park under one holder
 // `-parked-2`) and the tree is taken clean.
 
 use l7r_gate_core::ci::fixtures::{git, put};
@@ -9,8 +9,7 @@ use crate::builder_tree::run;
 
 #[test]
 fn a_free_tree_s_parked_work_is_pinned_to_a_keep_ref_and_the_tree_taken() {
-    // RED FIRST (t271, 472 T23, 2026-12-02): the handout refused outright, and the session pinned the work by hand through a scratch
-    // index, `git stash create` having refused on the newly added file
+    // a newly added file is part of the work, one that `git stash create` refuses on
     let (dir, root) = layout_world("pool-pin");
     let e = env(&dir);
     let b1 = dir.join("repo/.worktrees/b1");

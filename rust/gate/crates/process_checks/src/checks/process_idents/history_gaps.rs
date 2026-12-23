@@ -1,15 +1,14 @@
-// `history_on_change`'s mechanical half (feature 485 T141, found by 485 T135): `check process-idents --history-gaps <IDENT>`, `make
-// process-history-gaps IDENT=`, lists each `<feature> T<n>` the files the ident's `refs.json` lists as citing it name - and their
-// tests, a `<stem>.rs`'s `<stem>/tests.rs` and every file under `<stem>/tests/` - that its history.md does not, each with the
-// files naming it and its task line, for the converting builder to weigh in an entry or call no change in the source notes
-// (`docs/process/procedures/process-decision-conversion.md`). It lists and refuses nothing: whether a task changed a rule is the
-// builder's judgment, `history_on_change` the `process-format` agent's.
+// `check process-idents --history-gaps <IDENT>` (`make process-history-gaps IDENT=`): the task ids that the ident's citing code
+// names and its history does not. A builder who converts a decision weighs each in a history entry or notes that it changed no rule
+// (`docs/process/procedures/process-decision-conversion.md`). It lists and refuses nothing, because whether a task changed a rule
+// takes judgment: the rule `history_on_change` is the `process-format` agent's.
 //
-// The Makefile and every `.md` are left out, named in the reply: a Makefile citation sits in one file whose help lines name
-// hundreds of tasks of every subject, and a document is no code a task changed (measured 2026-12-16 on NO_POLLING, 22 ids in
-// its citing code with both left out, beside history.md's 7; deliberate deviation from the procedure's "the files refs.json
-// lists", for the noise). A task line found is the first file of its feature's holding its box (`capture.rs`'s reader), cut at
-// `LINE_SHOWN` characters.
+// The code read is each file that `refs.json` lists as citing the ident, and its tests: a `<stem>.rs`'s `<stem>/tests.rs` and every
+// file under `<stem>/tests/`. Each `<feature> T<n>` found comes with the files naming it and its task line, the first that
+// `capture.rs`'s reader finds, cut at `LINE_SHOWN` characters.
+//
+// The Makefile and every `.md` are left out, though `refs.json` lists them, and the reply names them. A Makefile citation sits in one
+// file whose help lines name hundreds of tasks of every subject, which would bury the rest, and a document is no code a task changed.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -22,7 +21,7 @@ use super::refs::FILE;
 use super::{place, review, DIR};
 use crate::checks::Outcome;
 
-// A task line's characters shown before it is cut (GUESS: a line holds its subject well within it; 485 T141).
+// A task line's characters shown before it is cut (GUESS: a line holds its subject well within it).
 // PROCESS: NONE - a display width
 pub(super) const LINE_SHOWN: usize = 300;
 

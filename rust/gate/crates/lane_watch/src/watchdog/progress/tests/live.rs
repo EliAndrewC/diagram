@@ -4,8 +4,8 @@ use std::path::Path;
 
 use l7r_base::tempdir::TempDir;
 
-use super::super::live::{attempt, branches, read, takers, takes_tokens};
-use super::super::{clears, spent, Taker, DEVELOP, MAIN};
+use super::super::live::{attempt, branches, built, read, takers, takes_tokens};
+use super::super::{clears, spent, Taker, CHECK, DEVELOP, MAIN};
 
 // A process directory `pid` under `proc` named `comm` with `environ`.
 fn process(proc: &Path, pid: &str, comm: &str, environ: &[u8]) {
@@ -118,4 +118,43 @@ fn the_branches_are_read_from_their_reflogs() {
     let seen = read(&common, &t.path().join("proc"));
     assert!(seen.lines.is_empty() && seen.takers.is_empty());
     assert_eq!(seen.develop.unwrap().behind, 2);
+}
+
+// 502 T36: the build slots' log's `Hold` rows of the tier's own tree since the run began, each crate once, over the file moved aside
+// and the one written; another tree's, a token's, an earlier run's and a torn row are none.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn the_crates_built_for_a_run_are_counted_from_the_build_slots_log() {
+    let t = TempDir::new("progress-holds");
+    let common = t.path().join("clone/.git");
+    std::fs::create_dir_all(&common).unwrap();
+    let tree = l7r_base::layout::Layout::from_common(&common).role_tree("check");
+    let slots = t.path().join(".cache/l7r-build-slots");
+    std::fs::create_dir_all(&slots).unwrap();
+    let env = |k: &str| (k == "HOME").then(|| t.path().display().to_string());
+    let since = l7r_base::iso::parse("2026-12-22T17:00:00Z").unwrap();
+    assert_eq!(built(&common, &env, &CHECK, since), None);
+    assert_eq!(built(&common, &|_| None, &CHECK, since), None);
+    let row = |ev: &str, t0: &str, tree: &std::path::Path, crates: &[&str]| {
+        format!(
+            "{}\n",
+            serde_json::json!({"ev": ev, "t0": t0, "clone": tree, "crates": crates})
+        )
+    };
+    let old = row("Hold", "2026-12-22T16:59:59.900Z", &tree, &["rust/old"])
+        + &row("Hold", "2026-12-22T17:00:00.100Z", &tree, &["rust/a"]);
+    std::fs::write(slots.join("holds.1.jsonl"), old).unwrap();
+    let new = row(
+        "Hold",
+        "2026-12-22T17:05:00.000Z",
+        &tree,
+        &["rust/a", "rust/b"],
+    ) + &row("Token", "2026-12-22T17:05:00.000Z", &tree, &["rust/t"])
+        + &row("Hold", "2026-12-22T17:06:00.000Z", t.path(), &["rust/c"])
+        + &format!("torn {}\n", tree.display());
+    std::fs::write(slots.join("holds.jsonl"), new).unwrap();
+    assert_eq!(built(&common, &env, &CHECK, since), Some(2));
+    // the slots' directory named: its own log read, none there
+    let named = |k: &str| (k == "L7R_BUILD_SLOT_DIR").then(|| "/nowhere".to_owned());
+    assert_eq!(built(&common, &named, &CHECK, since), None);
 }

@@ -1,5 +1,5 @@
-// THE ROOM SLOT (feature 472 T11): a wide build slot past the count, taken while the counted ones are held - since 477 T631 with no
-// memory reading asked (it opened only while the sampler's fresh row left a wide build's peak plus the margin), its cargo at -j 1.
+// The room slot: a wide build slot past the count, taken while the counted ones are held. No reading of the memory in use gates it,
+// because the token pool bounds the compilers; only a lowered memory limit closes it.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -30,8 +30,7 @@ fn at_once(slots: Slots) -> Slots {
     }
 }
 
-// RED FIRST (477 T631): with no fresh sample, or one past 6.96 of 10 GiB in use, the old slot stayed shut, the third take
-// waiting to its ceiling and holding none; no reading is asked now, so it is taken - and never a fourth.
+// A third wide build takes the room slot with no memory reading asked, and a fourth never does.
 #[test]
 fn a_third_wide_slot_is_taken_whatever_the_memory_reads() {
     let dir = scratch("room-slot");
@@ -41,7 +40,7 @@ fn a_third_wide_slot_is_taken_whatever_the_memory_reads() {
     assert!(!one.hold.as_ref().unwrap().room() && !two.hold.as_ref().unwrap().room());
     assert!(spare(&slots), "the room slot is spare while it is free");
     // `spare`'s look locked the room slot for an instant, and a sibling test's spawn can hold that lock a moment past the look (fork
-    // before exec; 470 T92) - so the third waits that moment out under a ceiling past nothing
+    // before exec), so the third is given a ceiling of 10 s to wait that moment out, where the others have none
     let patient = Slots {
         ceiling: std::time::Duration::from_secs(10),
         ..roomy(&dir, 2)
@@ -58,7 +57,7 @@ fn a_third_wide_slot_is_taken_whatever_the_memory_reads() {
     // never a fourth: the room is one slot wide
     assert!(take(&slots, "four\n", &mut quiet).hold.is_none());
     assert!(free_now(&slots, "five\n").is_none());
-    // no room configured is the count alone, as before
+    // no room configured is the count alone
     assert!(take(&at_once(quick(&dir, 2)), "six\n", &mut quiet)
         .hold
         .is_none());
@@ -89,8 +88,8 @@ fn the_room_is_read_from_the_environment() {
         .is_some());
 }
 
-// RED FIRST (489 T74): the room was one slot by default, so a fourth wide build waited. Two counted slots and the room of `places`
-// take four at once, each room slot's hold marked by its place so the trial counts the fourth's; a fifth waits.
+// Two counted slots and the room of the `places` policy take four builds at once, each room slot's hold marked by its place so that the
+// fourth's can be counted apart; a fifth waits.
 #[test]
 fn a_fourth_wide_build_runs_at_places_and_marks_its_place() {
     let dir = scratch("room-fourth");
@@ -130,7 +129,7 @@ fn a_room_slot_s_hold_marks_itself_room() {
     let first = around(&world, &build, &mut one);
     let second = around(&world, &build, &mut two);
     assert!(first.is_some() && second.is_some());
-    // no -j of either slot's own since the token pool (477 T700)
+    // no -j of either slot's own, since the token pool bounds the compilers
     assert!(!one.contains_key("CARGO_BUILD_JOBS") && !two.contains_key("CARGO_BUILD_JOBS"));
     let marks: Vec<Value> = std::fs::read_to_string(dir.join(FILE))
         .unwrap()
@@ -158,8 +157,8 @@ pub(super) fn marked(dir: &Path) -> Vec<(String, String)> {
 
 #[test]
 fn the_lane_s_overflow_into_a_room_slot_marks_itself_room() {
-    // lane-147's review f203: the lane held and the one counted wide slot held, a build told alone overflows into the room slot -
-    // its start mark says `room`, not `overflow`, so the trial counts it
+    // the lane held and the one counted wide slot held, a build told alone overflows into the room slot: its start mark says `room`, not
+    // `overflow`, so that the room slot's builds can be counted
     let dir = scratch("room-overflow");
     let (root, a, _) = two_crates();
     let lane = Slots {
@@ -179,9 +178,9 @@ fn the_lane_s_overflow_into_a_room_slot_marks_itself_room() {
     let hold = around_small(&world, &a, &args, &mut BTreeMap::new());
     assert!(hold.as_ref().is_some_and(super::super::slot::Hold::room));
     assert_eq!(marked(&dir), [("room".to_owned(), "build".to_owned())]);
-    // with the counted slot free the same overflow is an ordinary one, marked `overflow`. The room slot stays held meanwhile: a
-    // slot's lock outlives its hold's drop while a sibling test's spawn still holds an inherited copy (fork before exec), and with the
-    // room slot free the take went past the counted slot into it (check-958, repair r197) - `racer` stands in for that copy
+    // with the counted slot free the same overflow is an ordinary one, marked `overflow`. The room slot stays held meanwhile: a slot's
+    // lock outlives its hold's drop while a sibling test's spawn still holds an inherited copy (fork before exec), and with the room
+    // slot free the take could go past the counted slot into it. `racer` stands in for that copy
     drop(held_wide);
     let racer = take(&quick(&dir, 1), "racer\n", &mut quiet).hold;
     assert!(racer.is_some());
@@ -197,8 +196,8 @@ fn the_lane_s_overflow_into_a_room_slot_marks_itself_room() {
     drop(hold);
 }
 
-// RED FIRST (489 T76): under a memory limit lowered to 8 GiB the old slots still gave two wide builds and the room slots' more, and
-// the pool eight tokens. Read at each look, so a raised limit gives them back to a run already started.
+// A memory limit lowered to 8 GiB leaves one wide slot and four tokens. It is read at each look, so a raised limit gives the rest back
+// to a run already started.
 #[test]
 fn a_lowered_memory_limit_leaves_one_wide_slot_and_four_tokens_until_it_is_raised() {
     let dir = scratch("limit-slots");
@@ -209,7 +208,7 @@ fn a_lowered_memory_limit_leaves_one_wide_slot_and_four_tokens_until_it_is_raise
     let pool = pool::Pool::of(&none, &dir, false);
     let slots = Slots {
         pool,
-        // both trials' places (489 T74)
+        // the two room slots of the `places` policy
         room: Some(Room { extra: 2 }),
         ..at_once(roomy(&dir, 2))
     }
@@ -220,7 +219,7 @@ fn a_lowered_memory_limit_leaves_one_wide_slot_and_four_tokens_until_it_is_raise
     assert!(!spare(&slots));
     assert!(take(&slots, "two\n", &mut quiet).hold.is_none());
     let tokens = slots.pool.clone().unwrap();
-    // two of the four are the critical path's, one the lane's own still (489 T47) and one common
+    // two of the four are the critical path's, one the lane's own still and one common
     let held = tokens.take_free();
     assert!(held.is_some());
     assert!(tokens.take_free().is_none());

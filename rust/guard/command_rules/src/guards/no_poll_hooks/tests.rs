@@ -1,5 +1,4 @@
-// The decider on commands the suite carries (`tests/hooks/test-no-poll-hooks.sh`, replayed through the shim, is the verdict
-// against today's).
+// The decider on the commands a session writes, and on the frozen corpora of real ones.
 
 use std::path::PathBuf;
 
@@ -72,8 +71,7 @@ fn a_busy_wait_and_a_disguised_sleep_are_refused() {
     assert!(run("git status").is_empty());
     assert!(run("sleep 1; for p in x; do echo; done").is_empty());
     assert!(rewritten(&[]).1.is_empty() && refused(&[]).is_empty());
-    // 451 T177 (message-check): the fix names the Bash parameter and the escape its form; the busy-wait takes no why (its second
-    // round), and the disguised sleep keeps its first line, its why cut (the round arbiter's ask:guard-wordings-sleep-and-slot)
+    // the fix names the Bash parameter and the escape its form, and neither refusal explains itself beyond its first line
     let busy = refused(&run("while true; do echo; sleep 5; done"));
     for kept in [
         "BLOCKED (no-poll): this is a busy-wait loop (a loop containing `sleep`).\n\nDo this instead: ",
@@ -105,8 +103,7 @@ fn a_file_wait_is_made_safe_rather_than_refused() {
     );
     let cmd = v["command"].as_str().unwrap_or_default().to_owned();
     assert!(cmd.contains("/lib/writer-alive.sh") && cmd.contains("WAIT TIMED OUT"));
-    // fed back, it is permitted as it stands: no answer at all - `rewritten()` reads a refusal as no rewrite too, and hid one here
-    // (feature 451 T16)
+    // fed back, it is permitted as it stands: no answer at all, asserted as such because `rewritten()` reads a refusal as no rewrite too
     assert_eq!(run_with(&cmd, true), Vec::new());
     let alive = "until grep -q x /tmp/a.log || ! pgrep -f '[m]ake x'; do sleep 5; done";
     let (_, said3) = rewritten(&run_with(alive, true));
@@ -220,8 +217,8 @@ fn decide_reads_the_command_and_skips_an_empty_one() {
     assert!(local_minute() < 60);
 }
 
-// `f`'s answer, or a failure once it runs past 20 s (feature 449 T185: a quadratic search, or a scan over an error it repeats, must
-// fail the test rather than hang it).
+// `f`'s answer, or a failure once it runs past 20 s: a quadratic search, or a scan over an error it repeats, must fail the test rather
+// than hang it.
 fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
     let (tx, rx) = std::sync::mpsc::channel();
     let _run = std::thread::spawn(move || tx.send(f()));
@@ -229,8 +226,8 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
         .expect("the search ran past its bound")
 }
 
-// A `pgrep -f` after many `pgrep` words (feature 449 T185): unlimited, the pattern tried every one to its segment's end (18 s on 100 KB,
-// measured 2026-11-18, scratchpad t185/sizecurve.log), and at `fancy_regex`'s old limit it erred and read as no match; it now starts at its segment's first.
+// A `pgrep -f` after many `pgrep` words: a pattern free to start at every one of them tries each to its segment's end (18 s on 100 KB),
+// and under `fancy_regex`'s backtracking limit it errs and reads as no match. This one starts at its segment's first alone.
 // Asserts NO_POLLING.patterns_bracketed.
 #[test]
 fn a_pgrep_f_after_many_pgreps_is_seen_in_linear_time() {
@@ -241,18 +238,18 @@ fn a_pgrep_f_after_many_pgreps_is_seen_in_linear_time() {
     );
 }
 
-// Whether `cmd` is refused as a detached make or cargo run (feature 451 T15, D12): the refusal names the Bash tool's background form.
+// Whether `cmd` is refused as a detached make or cargo run: the refusal names the Bash tool's background form.
 fn detach_refused(cmd: &str) -> bool {
     let r = refused(&run(cmd));
     r.contains("run_in_background: true") && r.contains("DETACH_OK")
 }
 
-// T15's cases, each by its plan line (D12, FR-008): every one that fires refused naming `run_in_background`, every quiet one passing.
+// Every command that fires is refused naming `run_in_background`, and every quiet one passes.
 // Asserts NO_POLLING.untracked_runs.
 #[test]
 fn a_detached_make_or_cargo_run_is_refused_unless_a_wait_covers_it() {
     let firing = [
-        // R4's observed run, and the forms D12 names
+        // a detached run as a session wrote it, then the forms one can take
         "(make static > /tmp/t225-static.log 2>&1; echo END >> /tmp/t225-static.log) & sleep 1",
         "nohup make rust-test",
         "make static & echo wait",
@@ -290,7 +287,7 @@ fn a_detached_make_or_cargo_run_is_refused_unless_a_wait_covers_it() {
         "for t in a b; do make $t & done",
         "x() { make static & }; x",
     ];
-    // every case judged before the verdict, so the check deleted shows each one red (FR-012)
+    // every case is judged before the verdict, so a failure names each one missed
     let missed: Vec<&str> = firing.into_iter().filter(|c| !detach_refused(c)).collect();
     assert_eq!(missed, Vec::<&str>::new(), "not refused");
     let quiet = [
@@ -355,8 +352,7 @@ fn detach_refused_bg(cmd: &str) -> bool {
     refused(&run_with(cmd, true)).contains("run_in_background: true")
 }
 
-// Every command of the four frozen corpora under `tests/hooks/fixtures/`, read through `detached` (T15): the refused ones, each
-// read by hand and listed here as a real detached run (a correct refusal), so a new refusal of a corpus command fails this test.
+// Every command of the four frozen corpora under `tests/hooks/fixtures/`, for the tests that replay them.
 fn the_corpora() -> Vec<String> {
     let dir = concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -403,11 +399,11 @@ fn the_corpora() -> Vec<String> {
     out
 }
 
-// 1,134 commands; 16 refused, every one a real launch of `make done` under `setsid nohup` (or `nohup`, `setsid --fork bash -c`, or
-// `setsid nohup bash -c "make done ..."`) with `&` - the gate detached before `run_in_background` (read by hand 2026-11-20, T15);
-// no mention, heredoc or commit message among them. The fifteenth (`python3 - <<'PYEOF' ... setsid nohup make done ... &`) was hidden until
-// the heredoc reader kept the words after a delimiter (the T15 review); the sixteenth (`PAIR_OK="..." \` and, on the next line,
-// `setsid nohup make done ... &`) until `POS` read `setsid` and the walk read a line continuation as a blank (T30, folded in).
+// Of 1,134 commands 16 are refused, and every one is a real launch of `make done` under `setsid nohup` (or `nohup`,
+// `setsid --fork bash -c`, or `setsid nohup bash -c "make done ..."`) with `&`; no mention, heredoc or commit message is among them. Two
+// of them are easily missed: `python3 - <<'PYEOF' ... setsid nohup make done ... &`, seen only when the heredoc reader keeps the words
+// after a delimiter, and `PAIR_OK="..." \` with `setsid nohup make done ... &` on the next line, seen only when a line continuation is
+// read as a blank.
 // Asserts NO_POLLING.busy_waits.
 #[test]
 fn the_frozen_corpora_replayed() {
@@ -450,8 +446,8 @@ fn the_walk_reads_the_rare_shapes() {
     assert_eq!(detached("until make -q x; do make x & wait; done"), None);
 }
 
-// The review's finds (T15): a heredoc with words after its delimiter is still payload, a string after `-c` that no shell runs is
-// still a string, and a `wait $!` or `wait %N` covers a job only in the job's own list - after a loop it waits for the last alone.
+// A heredoc with words after its delimiter is still payload, a string after `-c` that no shell runs is still a string, and a `wait $!`
+// or `wait %N` covers a job only in the job's own list: after a loop it waits for the last alone.
 // Asserts NO_POLLING.untracked_runs.
 #[test]
 fn a_payload_is_never_walked_and_a_named_wait_covers_only_its_own_list() {
@@ -485,8 +481,8 @@ fn a_payload_is_never_walked_and_a_named_wait_covers_only_its_own_list() {
     // inside a string a shell runs, a quoted string it only passes is passed over, its `\"` kept inside it
     assert_eq!(detached("bash -c 'echo \"a\\\" & make x\"; true'"), None);
     assert_eq!(detached("case x in a) make static & esac; wait"), None);
-    // a compound that is a pipeline's part runs in a subshell: a later `wait` covers none of its jobs (the plan review, measured
-    // 2026-11-20: `for t in 1 2; do sleep 1.5 & done >/dev/null | cat; wait` returns in 0.005 s)
+    // a compound that is a pipeline's part runs in a subshell, so a later `wait` covers none of its jobs: bash returns at once from
+    // `for t in 1 2; do sleep 1.5 & done >/dev/null | cat; wait`
     let piped = [
         "for t in a b; do make $t & done | cat; wait",
         "for t in a b; do make $t & done >/dev/null | cat; wait",
@@ -504,7 +500,7 @@ fn a_payload_is_never_walked_and_a_named_wait_covers_only_its_own_list() {
     );
 }
 
-// Whether `a` is the slow-poll refusal (feature 451 T16, D13): it names the escape and the 60 s form.
+// Whether `a` is the slow-poll refusal: it names the escape and the 60 s form.
 fn slow_refusal(a: &[Answer]) -> bool {
     let r = refused(a);
     r.contains("SLOW_POLL_OK") && r.contains("every sleep at 60 s or less")
@@ -518,15 +514,15 @@ fn offered(a: &[Answer]) -> String {
         .map_or_else(String::new, |(form, _)| form.to_owned())
 }
 
-// Research R5's observed wait, verbatim from the main session's transcript (a backgrounded Bash call): the agent's output file
-// checked every 60 s and, when it has not grown, 420 s more before the agent is called idle, escaped with `POLL_OK`.
+// A real wait of a main session, backgrounded: the agent's output file checked every 60 s and, when it has not grown, 420 s more before
+// the agent is called idle, escaped with `POLL_OK`.
 const R5: &str = "POLL_OK=\"the resumed T227 agent's report\"; \
 f=/tmp/claude-1000/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/tasks/a32196d5562b60215.output; s=$(stat -c %s $f); while true; \
 do sleep 60; n=$(stat -c %s $f); if [ \"$n\" = \"$s\" ]; then sleep 420; m=$(stat -c %s $f); [ \"$m\" = \"$n\" ] && break; s=$m; \
 else s=$n; fi; done; echo \"agent output idle\"";
 
-// T16's cases, each by its plan line (D13, FR-008): from the main session a wait loop on the `POLL_OK` or the file-watching path
-// whose longest `sleep` is over 60 s is refused naming the 60 s form, foreground and backgrounded alike.
+// From the main session a wait loop on the `POLL_OK` or the file-watching path whose longest `sleep` is over 60 s is refused naming the
+// 60 s form, foreground and backgrounded alike.
 // Asserts NO_POLLING.slow_waits.
 #[test]
 fn a_main_session_wait_slower_than_its_check_is_refused() {
@@ -544,7 +540,7 @@ fn a_main_session_wait_slower_than_its_check_is_refused() {
         "until grep -q DONE /tmp/a.log; do for i in 1 2; do sleep 120; done; done",
         "until curl -s x; do /bin/sleep 300; done  # POLL_OK: the port is external",
     ];
-    // every case judged before the verdict, so the check deleted shows each one red (FR-012)
+    // every case is judged before the verdict, so a failure names each one missed
     let missed: Vec<(&str, bool)> = firing
         .into_iter()
         .flat_map(|c| [(c, false), (c, true)])
@@ -556,14 +552,14 @@ fn a_main_session_wait_slower_than_its_check_is_refused() {
     assert!(offered(&run(R5)).contains("then sleep 60; m="), "{r}");
 }
 
-// The quiet side (D13): a loop at 60 s or less, a subagent's slow loop, a sleep outside every loop, a quoted mention - none refused
-// for its pace, each answered as before T16.
+// The quiet side: a loop at 60 s or less, a subagent's slow loop, a sleep outside every loop, a quoted mention - none refused for its
+// pace.
 // Asserts NO_POLLING.slow_waits.
 // Asserts WAIT_BOUNDED_BY_PRODUCER.wait_ceiling.
 #[test]
 fn a_wait_at_its_check_or_a_subagents_passes() {
     let quiet = [
-        // R5's wait at 60 s throughout
+        // the real wait above, at 60 s throughout
         "POLL_OK=\"the resumed T227 agent's report\"; f=/tmp/a.out; s=$(stat -c %s $f); while true; do sleep 60; \
 n=$(stat -c %s $f); if [ \"$n\" = \"$s\" ]; then sleep 60; m=$(stat -c %s $f); [ \"$m\" = \"$n\" ] && break; s=$m; else s=$n; fi; \
 done; echo \"agent output idle\"",
@@ -580,7 +576,7 @@ done; echo \"agent output idle\"",
         .filter(|&(c, bg)| !refused(&run_with(c, bg)).is_empty())
         .collect();
     assert_eq!(wrong, Vec::<(&str, bool)>::new(), "refused");
-    // a builder (a payload with an agent_id) is not held to it: the slow loop answered as it was before T16
+    // a builder (a payload with an agent_id) is not held to the pace: its slow loop is answered as any other wait is
     let sub: Vec<(&str, bool)> = [R5, "until grep -q DONE /tmp/a.log; do sleep 480; done"]
         .into_iter()
         .flat_map(|c| [(c, false), (c, true)])
@@ -598,8 +594,8 @@ done; echo \"agent output idle\"",
     );
 }
 
-// The escape (FR-012): `SLOW_POLL_OK` and a reason stands the refusal aside, a bare token is refused for its reason; and it is
-// no `POLL_OK` - the longer token never reads as the shorter one's escape.
+// The escape: `SLOW_POLL_OK` and a reason stands the refusal aside, and a bare token is refused for its reason. It is no `POLL_OK`: the
+// longer token never reads as the shorter one's escape.
 // Asserts NO_POLLING.slow_waits.
 // Asserts WAIT_BOUNDED_BY_PRODUCER.proof_of_life.
 #[test]
@@ -657,7 +653,7 @@ fn the_guards_own_rewrites_and_offer_pass_its_pace_check() {
     })
     .collect();
     assert!(emitted.iter().all(|(c, _)| c.contains("WAIT TIMED OUT")));
-    // none is refused for anything: the file wait's was, as a busy-wait, until `file_watching_loop` read past its own proof clause
+    // none is refused for anything, the file wait's included: `file_watching_loop` reads past the proof clause the guard itself added
     let refused_again: Vec<&(String, bool)> = emitted
         .iter()
         .filter(|(c, bg)| !refused(&run_with(c, *bg)).is_empty())
@@ -684,7 +680,7 @@ fn the_guards_own_rewrites_and_offer_pass_its_pace_check() {
         })
         .collect();
     assert_eq!(tripped, Vec::<&String>::new(), "refused its own output");
-    // and an offer is refused for nothing at all: the R5 offer is still a POLL_OK wait, the file waits made safe in the background
+    // and an offer is refused for nothing at all: that of `R5` is still a `POLL_OK` wait, the file waits are made safe in the background
     let offer_refused: Vec<&String> = offers
         .iter()
         .filter(|c| !refused(&run_with(c, true)).is_empty())
@@ -692,8 +688,8 @@ fn the_guards_own_rewrites_and_offer_pass_its_pace_check() {
     assert_eq!(offer_refused, Vec::<&String>::new(), "an offer refused");
 }
 
-// The pace reader's edges (D13): a sleep no number gives is unreadable, read as endless, a loop left open runs to the text's end, a nested loop's
-// sleep is its outer loop's too, and a sleep after the loop's `done` is outside it.
+// The pace reader's edges: a sleep no number gives is unreadable, read as endless; a loop left open runs to the text's end; a nested
+// loop's sleep is its outer loop's too; and a sleep after the loop's `done` is outside it.
 // Asserts NO_POLLING.slow_waits.
 #[test]
 fn the_pace_reader_reads_its_edges() {
@@ -715,7 +711,7 @@ fn the_pace_reader_reads_its_edges() {
         Some(5.0)
     );
     assert_eq!(longest_loop_sleep("sleep 480; echo", &none), None);
-    // 470 T165: a loop word in prose opens no loop
+    // a loop word in prose opens no loop
     assert_eq!(
         longest_loop_sleep("echo waiting until it lands; sleep 480", &none),
         None
@@ -756,9 +752,9 @@ fn the_pace_reader_reads_its_edges() {
     );
 }
 
-// The four frozen corpora through the pace check (T16): every command judged from the main session, foreground and backgrounded,
-// none refused for its pace. A raw grep finds 3 commands with a loop word and a `sleep` over 60 s, read by hand 2026-11-20: each a
-// heredoc's payload (a Python script, a shell script written to a file), never a wait of the session's.
+// The four frozen corpora through the pace check: every command judged from the main session, foreground and backgrounded, and none
+// refused for its pace. The three that hold a loop word and a `sleep` over 60 s hold them in a heredoc's payload (a Python script, a
+// shell script written to a file), never in a wait of the session's.
 // Asserts NO_POLLING.slow_waits.
 #[test]
 fn the_frozen_corpora_through_the_pace_check() {
@@ -771,9 +767,8 @@ fn the_frozen_corpora_through_the_pace_check() {
     assert_eq!(slow.len(), 0, "{slow:#?}");
 }
 
-// The plan reviews' notes (T16): a sleep whose number the command itself sets is worked out and judged, and one whose length is
-// still unreadable - a variable set nowhere in the command, an arithmetic or a command substitution - is refused as D12 refuses an
-// unreadable `wait $P`, naming the literal `sleep 60` form.
+// A sleep whose number the command itself sets is worked out and judged, and one whose length is still unreadable - a variable set
+// nowhere in the command, an arithmetic or a command substitution - is refused, naming the literal `sleep 60` form.
 // Asserts NO_POLLING.slow_waits.
 #[test]
 fn a_sleep_set_in_the_command_is_judged() {
@@ -801,7 +796,7 @@ fn a_sleep_set_in_the_command_is_judged() {
     let offer = offered(&run(firing[0]));
     assert!(offer.contains("do sleep 60; done"));
     assert!(!slow_refusal(&run_with(&offer, true)));
-    // a busy-wait whose sleep takes a variable is one too, for anyone (the digit the patterns asked for once let it through)
+    // a busy-wait whose sleep takes a variable is one too, for anyone
     assert!(refused(&run_as(
         "until curl -s x; do sleep $N; done",
         false,
@@ -823,8 +818,7 @@ fn a_sleep_set_in_the_command_is_judged() {
     assert_eq!(wrong, Vec::<(&str, bool)>::new());
 }
 
-// A `SLOW_POLL_OK` whose reason is empty or one word is refused for its reason (the plan review's note, T16): a pin, the shared
-// escape reader refusing each before T16's check was asked.
+// A `SLOW_POLL_OK` whose reason is empty or one word is refused for its reason, by the shared escape reader.
 // Asserts NO_POLLING.slow_waits.
 #[test]
 fn a_thin_slow_poll_ok_is_refused_for_its_reason() {
@@ -841,10 +835,9 @@ fn a_thin_slow_poll_ok_is_refused_for_its_reason() {
     assert_eq!(let_through, Vec::<&str>::new());
 }
 
-// 451 T113: a string a shell runs from its `-c` that nothing closes on its line, forty escapes in it, beside a main-session wait
-// `POLL_OK` lets through - `SHELL_STRING`, which `slow_poll` read the string with, took a backslash with the character after it or
-// alone, so its backtracking search tried 2^40 readings, and the guard gave no answer in 10 s (measured 2026-11-21,
-// `/tmp/t113/probe-before.txt`). Judged in a child under a deadline, the string unclosed and closed on the next line.
+// A string a shell runs from its `-c` that nothing closes on its line, forty escapes in it, beside a slow main-session wait that carries
+// `POLL_OK`: a backtracking pattern in place of the scan would try 2^40 readings and never answer. Judged in a child under a deadline,
+// the string unclosed and closed on the next line.
 // Asserts NO_POLLING.every_session.
 #[test]
 fn a_shell_string_nothing_closes_on_its_line_is_judged_in_time() {
@@ -871,9 +864,9 @@ fn a_shell_string_nothing_closes_on_its_line_is_judged_in_time() {
     assert_eq!(said.matches("T113 slow true").count(), 2, "{said}");
 }
 
-// 451 T113: the scan finds the strings the pattern it replaced (`SHELL_STRING`, built here) found, its opening and its closing quote,
-// on every text of up to 5 pieces of `sh -c `, the same after a no-break space (a start of two bytes), ` -c `, a double and a single
-// quote, a backslash, a letter, a newline, a character of two bytes and a `;` (111,111 texts).
+// The scan finds the strings the pattern built here finds, each its opening and its closing quote, on every text of up to 5 pieces of
+// `sh -c `, the same after a no-break space (a start of two bytes), ` -c `, a double and a single quote, a backslash, a letter, a
+// newline, a character of two bytes and a `;` (111,111 texts).
 // Asserts NO_POLLING.every_session.
 #[test]
 fn the_shell_strings_are_the_ones_the_pattern_found() {
@@ -906,8 +899,7 @@ fn the_shell_strings_are_the_ones_the_pattern_found() {
 // Asserts NO_POLLING.file_waits.
 #[test]
 fn each_rewrite_notice_says_what_was_done_and_what_to_do_in_few_words() {
-    // 451 T170: a builder's file wait carried BACKGROUNDED, PROOF and CEILING together, 1,071 characters 201 times, measured
-    // 2026-11-23 over the coordinator's subagents; the history behind each rewrite is the code's, not the reader's
+    // one rewritten file wait can carry three of these notices at once, so each is held to a length
     for (said, words, most) in [
         (super::BRACKETED, "bracketed for you", 160),
         (
@@ -926,8 +918,7 @@ fn each_rewrite_notice_says_what_was_done_and_what_to_do_in_few_words() {
     }
 }
 
-// 451 T306: a cargo run detached by its path or behind a `\` is the bare one's (the week's commands ran cargo by its path 213 times,
-// none detached); a name only ending in cargo is another program.
+// A cargo run detached by its path or behind a `\` is the bare one's; a name only ending in cargo is another program.
 // Asserts NO_POLLING.untracked_runs.
 #[test]
 fn a_detached_cargo_is_read_however_it_is_spelled() {

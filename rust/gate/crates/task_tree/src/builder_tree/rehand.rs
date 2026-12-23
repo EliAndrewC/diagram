@@ -1,18 +1,18 @@
-// A REPAIR'S TAKE OF A TREE A PLAIN BRIEF HOLDS (477 T491): a lane repair's brief takes its tree `at=staging` with its ejected
-// changes kept (`builder_brief.rs`'s `take`), but where its tasks already held a tree from a take with no `at` - a plain brief, at
-// `develop`'s tip or `staging`'s with nothing applied - `settled.rs` handed that tree back as it stood ("already holds it"). r498
-// (477 T464, 2026-12-13) was so briefed into a tree at `develop`'s tip where T464's code stood committed: nothing in it could be
-// handed in, its builder re-based it onto `staging` by hand, and the hand-in then named `make carry` of the handout's `develop`
-// commit. So such a hold is released and the take goes on as the repair's handout ([`stale`]) where the tree carries no work - its
-// HEAD the base its start recorded, nothing changed in it - and is refused, untouched, where it does: that work is its builder's
-// to hand in or let go, never moved under it.
+// A repair's take of a tree that a plain brief holds. A lane repair's tree is to stand at the ref its brief names (`at`), its
+// ejected changes applied. Where its tasks already hold a tree from a take with no `at`, at `develop`'s tip or `staging`'s with
+// nothing applied, `settled.rs` would hand that tree back as it stands, and nothing done in it could be handed in as the repair.
+//
+// So where such a tree carries no work - its HEAD the base its start recorded, nothing changed in it - it is released and the
+// take goes on as the repair's handout ([`stale`]). Where it does carry work, the take is refused and the tree untouched: the
+// work is its builder's to hand in or let go, never moved under them.
 
 use l7r_base::builder_pool;
 use l7r_gate_core::Reply;
 
 use super::{freed, git, holds, occupied, refused, start, stopped_merge, text, Env, Pool};
 
-// The starts a take with no `at` records (`base.rs`'s `based`): `develop`'s tip, or `staging`'s in its place (468 T49).
+// The starts that only a take with no `at` records (`base.rs`): `develop`'s tip, or `staging`'s in its place. `origin` is left
+// out, because a take at a ref records it too.
 const PLAIN: [&str; 2] = ["develop", "staging"];
 
 // For a take of `tasks` of `feature` at `at` (a repair's; a batch's fix-up's is [`merging`]): what its release of a plain hold of those tasks
@@ -55,9 +55,9 @@ pub fn stale(
     Ok(format!("builder-tree: {shown} was held by {} from a plain handout at {}'s tip ({}), carrying no work: released, and handed out again as the repair's at {at} (477 T491)\n{}{}", t.holder(), started.start, short(&started.base), said.stdout, said.stderr))
 }
 
-// THE BATCH'S NEXT FIX-UP, its tree still held by the last one's builder for its merge into `staging` (497 T48, `stopped_merge.rs`):
-// freed, the merge put back and left to the taking of main; or, while that builder is at work there, left to them under a hold of its
-// own name. Either way the take goes on and hands out the batch, which never waits on that merge.
+// The batch's next fix-up, its tree still held by the last one's builder for a merge into `staging` (`stopped_merge.rs`). The
+// tree is freed, the merge put back and left to the taking of main; or, while that builder is at work there, it is left to them
+// under a hold of its own name. Either way the take goes on and hands out the batch, which never waits on that merge.
 fn merging(
     p: &Pool,
     t: &builder_pool::Tree,

@@ -1,9 +1,7 @@
-// THE GATE'S LATER REDS JOIN THE FRONT (468 T276): a fix-up is handed out at its gate's FIRST red, while the gate still runs, and
-// the lane appends each later red to the one repair entry in place (468 T20, `repairs::amend`) - so the red crates named after
-// `--cover` at the handout were that first red alone. r274 named rust/gate/crates/lane while rust/guard and rust/guard/shared went
-// red within a minute; r277 named lane while rust/gate/crates/measure and rust/guard did
-// (`docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/results.md`). With `--repair <id>` the pre-warm reads
-// the entry again as it goes, and a crate red since has its coverage build asked next.
+// The gate's later reds join the front of the queue. A fix-up is handed out at its gate's first red, while the gate still runs, and the
+// lane appends each later red to the one repair entry in place (`repairs::amend`), so the red crates named after `--cover` at the
+// handout are that first red alone. With `--repair <id>` the pre-warm reads the entry again as it goes, and a crate red since has its
+// coverage build asked next.
 
 use std::path::Path;
 
@@ -114,7 +112,7 @@ fn a_late_red_already_built_or_unknown_is_not_asked_again() {
         2,
         "{said}"
     );
-    // no entry file at all, and an id it does not hold: the red named at the handout alone, as before
+    // no entry file at all, and an id it does not hold: the red named at the handout alone
     let (root, from) = moved_tree("b");
     let world = world_with(&root, "exit 0");
     let done = run(&world, &words(&from, "rust/a"), &knobs(60_000));

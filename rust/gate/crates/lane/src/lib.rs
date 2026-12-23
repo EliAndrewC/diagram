@@ -20,7 +20,7 @@ mod flow;
 use l7r_gate_lane_base::{
     batch_ref, git, lines, locks, log, repairs, ruling, supervised, tier, tree_lock, waiting,
 };
-use l7r_gate_lane_batch::{built, eject_ask, fixup_carry, run};
+use l7r_gate_lane_batch::{built, eject_ask, fixup_carry, lock_wait, run};
 use l7r_gate_lane_dispatch::{dispatch, moot, moves, review};
 use l7r_gate_lane_runner::runner;
 #[cfg(test)]

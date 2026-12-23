@@ -57,7 +57,8 @@ pub(super) fn starts_watchdog(argv: &[String]) -> bool {
 pub(super) fn watched(common: &Path, clone: &Path, proc: &Path, wait: f64) -> bool {
     let until = Instant::now() + Duration::from_secs_f64(wait);
     loop {
-        if lane_wake::lock_held(common, lane_wake::WATCHDOG_LOCK) {
+        // 502 T36: a stand-in of the stall watchdog's wakes no one
+        if lane_wake::watchdog::attended(common) {
             return true;
         }
         let starting = process(proc, clone, &starts_watchdog).is_some();

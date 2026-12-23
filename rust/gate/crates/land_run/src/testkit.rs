@@ -1,7 +1,6 @@
-// `l7r-gate land` on scratch repositories (feature 449 T121): a clone with a bare origin, every tool the landing runs a stub that logs
-// its call and answers from files a test writes, and the in-process questions answered by [`Fake`]. `scratchpad/t83s5/` compares the
-// port with `land.py` over the same inputs and replays recorded landings through both. The tick and the first pass's tick check are
-// the task gate's own, in process (feature 449 T131): each test's tasks are real, and so are their refusals.
+// `l7r-gate land` on scratch repositories: a clone with a bare origin, every tool the landing runs a stub that logs its call and
+// answers from files a test writes, and the in-process questions answered by [`Fake`]. The tick and the first pass's tick check are
+// the task gate's own, in process: each test's tasks are real, and so are their refusals.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -20,9 +19,9 @@ use crate::Reply;
 
 // Every stub: logs `<name> <args>` to `$STUB_DIR/log`, answers from `$STUB_DIR/<key>.{out,err,rcs,rc,sh}` (the key: the line, every
 // character but `[A-Za-z0-9._=-]` an underscore). Run as `python`, its name is the script's, or the module's after `-m`; as `ruff`
-// with no `.out` it echoes its input. The shell's builtins alone, no process of its own (feature 449 T167): it ran `basename`, `tr`,
-// `cat`, `head`, `tail` and `mv`, about 6 ms a call where this takes under 1, and a landing's test calls ten or more. `emit` passes a
-// file through as `cat` did, its last line's newline or its lack kept.
+// with no `.out` it echoes its input. The shell's builtins alone, no process of its own: a landing's test calls ten or more stubs,
+// and with `basename`, `cat` and the like each call took several times as long. `emit` passes a file through as `cat` does, its
+// last line's newline or its lack kept.
 const STUB: &str = r#"#!/bin/sh
 emit() { while IFS= read -r l; do printf '%s\n' "$l"; done; printf '%s' "$l"; }
 name=${0##*/}
@@ -71,23 +70,23 @@ pub struct Answers {
     pub claims: RefCell<HashMap<String, (i32, String)>>,
     // `ledger-owed`: the reply of a listing (no `--write...`).
     pub ledger: RefCell<String>,
-    // listings answered in turn before `ledger`, the first pass's first (451 T413)
+    // listings answered in turn before `ledger`, the first pass's first
     pub ledger_seq: RefCell<Vec<String>>,
     pub holding: RefCell<String>,
-    // `--holding <dir>` answered by the directory's name before `holding` (451 T413)
+    // `--holding <dir>` answered by the directory's name before `holding`
     pub holding_by: RefCell<HashMap<String, String>>,
     pub flight: RefCell<Vec<String>>,
     pub flight_fails: RefCell<bool>,
     pub own: RefCell<Vec<String>>,
     pub asked: RefCell<Vec<String>>,
-    // The `--delta-base=` each in-process claims call was given (461 T38).
+    // The `--delta-base=` each in-process claims call was given.
     pub bases: RefCell<Vec<String>>,
     // A path the ledger write dirties, as a real write would.
     pub ledger_writes: RefCell<Option<PathBuf>>,
-    // The rows each write appends to the `--ledger` directory it was given, one entry a write in order, as a real write would (486
-    // T09, `rows_filed.rs`).
+    // The rows each write appends to the `--ledger` directory it was given, one entry a write in order, as a real write would
+    // (`rows_filed.rs`).
     pub ledger_in_dir: RefCell<Vec<String>>,
-    // Run at each write, before it writes: what moves meanwhile (486 T09, `staging` moved under the filing).
+    // Run at each write, before it writes: what moves meanwhile, as `staging` moved under the filing.
     pub on_write: RefCell<Option<Box<dyn Fn()>>>,
 }
 
@@ -103,7 +102,7 @@ fn reply(code: i32, stdout: &str) -> Reply {
 
 impl Inproc for Fake {
     fn claims(&self, args: &[String]) -> Reply {
-        // the base the landing gives its in-process claims (461 T38), kept apart from what it asked
+        // the base the landing gives its in-process claims, kept apart from what it asked
         let (bases, args): (Vec<&String>, Vec<&String>) =
             args.iter().partition(|a| a.starts_with("--delta-base="));
         let given = bases.iter().map(|b| &b["--delta-base=".len()..]);
@@ -219,7 +218,7 @@ impl Fx {
     }
 }
 
-// The first pass's call of the push's table, as the stub logs it (451 T307 part 2).
+// The first pass's call of the push's table, as the stub logs it.
 pub fn push_call(fx: &Fx) -> String {
     format!(
         "{} push-checks {} --every --skip gate-stamp selftest --skip gate-stamp --skip ledger-owed",
@@ -228,8 +227,7 @@ pub fn push_call(fx: &Fx) -> String {
     )
 }
 
-// The feature's report committed, and `after` run in the clone once the first pass has asked everything (its last call's stub):
-// what a tick meets only at the tick, the closing check being asked with the first pass since 451 T307 part 2.
+// The feature's report committed, and `after` run in the clone once the first pass has asked everything (its last call's stub).
 pub fn after_first_pass(fx: &Fx, after: &str) {
     fx.in_delta("specs/449-x/report.md", "# r\n");
     fx.answer(&push_call(fx), "sh", after);
@@ -246,7 +244,7 @@ pub const PLAN: &str = "# Plan\n\nThe fixture's plan, reviewed CLEAR.\n";
 pub const PLAN_SHA: &str = "8c79c7a920ecbecd5310903d3d791bb5aa08b592d49e976db64a1860cf4334bb";
 pub const TASKS: &str = "# Tasks\n\n- [ ] T1 one\n      verify: \n- [ ] T2 two\n";
 
-// The stub tools every landing runs, each a hard link to the one stub `install` wrote: its name is the link's (`basename "$0"`).
+// The stub tools every landing runs, each a hard link to the one stub `install` wrote: its name is the link's (`${0##*/}`).
 const TOOLS: [&str; 8] = [
     "tree/scripts/gates/l7r-gate.sh",
     "tree/scripts/gates/entry-gate.sh",
@@ -258,9 +256,9 @@ const TOOLS: [&str; 8] = [
     "bin/make",
 ];
 
-// The guard census of these tests, never the live one (451 T94: a landing's tick wrote its fixture's `plan-gate` rows into
-// `~/.claude/guard-log`, 978 of them by 2026-11-22): one directory for the process, set before the fixture is built, so every test
-// whose landing ticks writes there (the plan and task crates' `quiet_census`).
+// The guard census of these tests, never the live one: a landing's tick checks write `plan-gate` rows, which would otherwise go
+// from a fixture into `~/.claude/guard-log`. One directory for the process, set before the fixture is built, so every test whose
+// landing asks the tick's checks writes there (the plan and task crates' `quiet_census`).
 pub fn quiet_census() -> PathBuf {
     static DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
     DIR.get_or_init(|| {
@@ -271,11 +269,10 @@ pub fn quiet_census() -> PathBuf {
     .clone()
 }
 
-// THE FIXTURE BUILT ONCE A TEST BINARY (feature 449 T167, as T164 built the owed crate's): a clone holding `specs/449-x/tasks.md` and
-// its bare origin, and the stub tree, made by three git calls and one `install` where each landing's own took nine and seven - a
-// third of a short landing test's time. The origin is the clone's objects and refs copied, as a local `clone --bare` lays them out,
-// and `origin/main` its first commit; the remote is named per copy ([`fx`]), its path being the copy's. Under `make rust-test` it lives
-// in the run's own temporary directory, removed whole with it (`beside_binary`).
+// The fixture built once a test binary, since the git calls that make it are about a third of a short landing test's time: a clone
+// holding `specs/449-x/tasks.md` and its bare origin, and the stub tree. The origin is the clone's objects and refs copied, as a
+// local `clone --bare` lays them out, and `origin/main` its first commit; the remote is named per copy ([`fx`]), its path being the
+// copy's. Under `make rust-test` it lives in the run's own temporary directory, removed whole with it (`beside_binary`).
 fn template() -> &'static Path {
     static DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
     DIR.get_or_init(|| {
@@ -283,9 +280,10 @@ fn template() -> &'static Path {
         let dir = l7r_base::tempdir::beside_binary("land-template");
         let root = dir.join("repo");
         std::fs::create_dir_all(&root).unwrap();
-        // the repository as `git init -b main` lays out what git reads of it - its HEAD, its object and ref directories and its config -
-        // written without the process; the committer and the signing in the config itself, where three `git config` processes set them;
-        // and no automatic maintenance, which each commit and fetch otherwise starts as a `git maintenance run --auto` process of its own
+        // the repository as `git init -b main` lays out what git reads of it - its HEAD, its object and ref directories and its
+        // config - written without the process; the committer and the signing in the config itself, with no `git config` process;
+        // and no automatic maintenance, which each commit and fetch otherwise starts as a `git maintenance run --auto` process of
+        // its own
         for sub in ["objects", "refs/heads", "refs/tags"] {
             std::fs::create_dir_all(root.join(".git").join(sub)).unwrap();
         }
@@ -297,7 +295,7 @@ fn template() -> &'static Path {
              [user]\n\temail = t@t\n\tname = t\n[commit]\n\tgpgsign = false\n[maintenance]\n\tauto = false\n",
         );
         put(&root, "specs/449-x/tasks.md", TASKS);
-        // a plan reviewed CLEAR, so the tick's plan gate passes in process (feature 449 T131); the record's digest is the plan's sha256
+        // a plan reviewed CLEAR, so the tick's plan gate passes in process; the record's digest is the plan's sha256
         put(&root, "specs/449-x/plan.md", PLAN);
         put(
             &root,
@@ -307,10 +305,9 @@ fn template() -> &'static Path {
             ),
         );
         put(&root, "docs/records/review-ledger/2026-11.md", "| ledger |\n");
-        // the builder's review tier, the process these tests were written for (461 T173); `hand_in::tests::decisions` moves it
+        // the builder's review tier, the process these tests are written for
         put(&root, "docs/settings/switches.json", "{\"review-tier\": {\"state\": \"builder\"}}\n");
-        // a Makefile and its make-targets page current, so a landing's first pass does not try to regenerate and commit it each time: a
-        // git process fewer a landing (feature 449 T167); `the_first_pass_commits_no_record_of_its_own` makes it stale
+        // a Makefile and its make-targets page current; `the_first_pass_commits_no_record_of_its_own` makes it stale
         put(&root, "Makefile", "x:   ## [tests] the fixture's target\n\techo x\n");
         assert_eq!(l7r_gate_cohort::make_docs::write(&root).code, 0);
         git(&root, &["add", "-A"]);
@@ -340,7 +337,7 @@ fn template() -> &'static Path {
 }
 
 // `from` copied to `to`: an executable hard-linked, never written, so no test's spawn can inherit it open for writing ("Text file
-// busy", feature 449 T160's reason for `install`); every other file copied, as a test writes into its own.
+// busy"); every other file copied, as a test writes into its own.
 fn copy_tree(from: &Path, to: &Path) {
     use std::os::unix::fs::PermissionsExt as _;
     std::fs::create_dir_all(to).unwrap();
@@ -383,8 +380,7 @@ pub fn fx(tag: &str) -> Fx {
     let mut land = Land::new_in(&l7r_base::env::Rooted::with(root.clone(), &[]), &scripts);
     land.make = bin.join("make").to_string_lossy().into_owned();
     land.said = Some(RefCell::default());
-    // a clock that moves only when the wait sleeps (feature 449 T160's, every landing's since T167): a wait that runs out does so after
-    // its two polls, never after 400 real ms of a gate asked every 20 - the claims-owed landing's test spent most of its 589 ms so
+    // a clock that moves only when the wait sleeps: a wait that runs out does so after its two polls, never after 400 real ms
     land.clock = Rc::new(Stepped(std::cell::Cell::new(std::time::Instant::now())));
     land.claims_wait = Duration::from_millis(400);
     land.claims_poll = land.claims_wait / 2;
@@ -394,7 +390,7 @@ pub fn fx(tag: &str) -> Fx {
     land.cpus = Some(16);
     land.boxes = false;
     land.arbiter_ok = false;
-    // the make target a landing names in its phase lines: `make land`'s, whatever make runs the tests (feature 451 T06)
+    // the make target a landing names in its phase lines: `make land`'s, whatever make runs the tests
     "land".clone_into(&mut land.make_target);
     land.inproc = Box::new(Fake(Rc::clone(&answers)));
     land.export("STUB_DIR", &stub.to_string_lossy());
@@ -407,7 +403,7 @@ pub fn fx(tag: &str) -> Fx {
     }
 }
 
-// A clock that stands still but for the sleeps it is asked for (feature 449 T160).
+// A clock that stands still but for the sleeps it is asked for.
 pub struct Stepped(pub std::cell::Cell<std::time::Instant>);
 
 impl super::Clock for Stepped {

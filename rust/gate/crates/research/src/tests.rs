@@ -1,4 +1,4 @@
-// The crate's shared helpers (feature 449 T144).
+// The crate's shared helpers.
 
 use super::{digit_value, json, read, Error};
 

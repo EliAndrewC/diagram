@@ -1,24 +1,23 @@
-// A FEATURE'S HANDOFF ROLLED OVER BY SESSION (477 T527): each write and check session of a research feature's queue appends its
-// `## Session <name>` section to `specs/<feature>/briefs/handoff.md` with `make append`, so the file grows a section a session and
-// the md-size bar refused the queue's filing at its end: 487's reached 28,633 bytes after queue 2 (2026-12-14), split by hand into
-// `handoff-1-queue-1.md`. Now an append that would take the handoff past [`BAR`] first moves its whole earlier sections - every one
-// before the last `## ` heading, or every one where the line itself opens the next - into the next numbered part,
-// `handoff-<n>.md`, a pointer line naming them left where they stood, as the hand split left one; the session's own section stays
-// whole in the head, which its readers name. One session alone past the bar has nothing earlier to move and is appended, for
-// md-size to name. The head and the part are staged, so a session's commit takes both.
+// A FEATURE'S HANDOFF ROLLED OVER BY SESSION. Each write and check session of a research feature's queue appends its `## Session <name>`
+// section to `specs/<feature>/briefs/handoff.md` with `make append`, so the file grows a section a session, and past the md-size bar the
+// queue's filing is refused at its end. So an append that would take the handoff to [`BAR`] first moves its whole earlier sections -
+// every one before the last `## ` heading, or every one where the line itself opens the next - into the next numbered part,
+// `handoff-<n>.md`, and leaves a pointer line naming them where they stood. The session's own section stays whole in the head, the file
+// its readers are sent to. One session alone past the bar has nothing earlier to move and is appended, for md-size to name. The head and
+// the part are staged, so a session's commit takes both.
 
 use std::path::{Path, PathBuf};
 
 use l7r_records::features::py_parent;
 
 // PROCESS: GUESS
-// The md-size bar (`checks`' `md_size::CAP`), which the handoff is held within.
+// The md-size bar (`l7r_gate_tree::checks::MD_SIZE_CAP`), which the handoff is held within.
 pub const BAR: usize = 20_000;
 
 // Whether `path` is a feature's handoff, `specs/<feature>/briefs/handoff.md`.
 #[must_use]
 fn is_handoff(path: &Path) -> bool {
-    // read in either layout (498 T03)
+    // the feature's directory in either layout of `specs/`, `specs/<feature>` or `specs/open/features/<feature>`
     let text = path.to_string_lossy();
     l7r_gate_core::spec_dir::read_in(&text).is_some_and(|r| {
         matches!(r.unit, l7r_records::features::lookup::Unit::Feature(_))
@@ -55,7 +54,7 @@ fn headings(text: &str) -> Vec<usize> {
     out
 }
 
-// Roll the handoff at `path` over before `line` is appended, where the append would take it past [`BAR`]: the part written, or
+// Roll the handoff at `path` over before `line` is appended, where the append would take it to [`BAR`]: the part written, or
 // none where nothing moved.
 //
 // # Errors

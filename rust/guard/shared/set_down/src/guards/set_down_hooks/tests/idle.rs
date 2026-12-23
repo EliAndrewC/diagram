@@ -317,10 +317,13 @@ fn a_session_the_lane_s_runner_started_is_not_woken_idle() {
     l7r_base::env::unset(l7r_lane::lane_wake::agent::ENV);
     assert_eq!(said, None);
     // nor is a child session (`claude -p --agent builder`), which carries no runner's marker
-    l7r_base::env::set(l7r_lane::lane_wake::agent::CHILD_ENV, "1");
+    let builder = l7r_lane::lane_wake::agent::testkit::hook(true);
     let child = idle_check_with(&input, &table(&[&[]], &[]));
-    l7r_base::env::unset(l7r_lane::lane_wake::agent::CHILD_ENV);
+    drop(builder);
     assert_eq!(child, None);
+    // 502 T36: the main session, whose hooks carry the same variable, is judged as ever
+    let _main = l7r_lane::lane_wake::agent::testkit::hook(false);
+    assert!(idle_check_with(&input, &table(&[&[]], &[])).is_some());
 }
 
 // A headless `claude -p` session (`CLAUDE_CODE_ENTRYPOINT=sdk-cli`) ends when its turn does, so nothing is left to wake and its

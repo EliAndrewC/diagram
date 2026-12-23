@@ -1,4 +1,4 @@
-// What a modal's references rest on (feature 449 T144; each expected value `sources.py`'s on the same record, 2026-11-16).
+// What a modal's references rest on.
 
 use super::{
     entry_fragments, heading_text, link_target, linkify, not_read, page_text, question_text,

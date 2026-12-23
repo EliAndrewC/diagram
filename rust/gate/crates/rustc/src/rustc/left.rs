@@ -1,22 +1,22 @@
-// A TEST RUN LEAVES NO PROCESS BEHIND (feature 451 T363, found by T340): rust/guard's stand-in sessions left nine `sleep 5`
-// processes a run, alive as long as each stand-in was, and nothing said so; T364 (`drain.rs`) names only a process that holds the
-// run's output pipe. The leak pin (`leak_checked`) runs a crate's tests with a `TMPDIR` of the run's own, and every process the tests
-// start inherits it, wherever it is reparented once its parent exits. So once the run is over, every process still alive whose
-// environment holds exactly that `TMPDIR` is one the tests left: named, ended (SIGKILL), and the crate failed, as a file left in the
-// directory fails it. WHY the environment, not a process group: `land`'s stop sends TERM to the process groups it holds
-// (`land/stop.rs`), and a test run in a group of its own would escape that; a test process that clears its environment escapes this
-// one, and none does. A zombie is ended already and is not named; the environment is read from `/proc/<pid>/environ` as it was at
-// the process's exec.
+// A TEST RUN LEAVES NO PROCESS BEHIND. One that outlives its test, such as a stand-in session's `sleep`, goes unseen: `drain.rs` names
+// only a process that holds the run's output pipe. The leak pin (`leak_checked`) runs a crate's tests with a `TMPDIR` of the run's own,
+// and every process the tests start inherits it, wherever it is reparented once its parent exits. So once the run is over, every
+// process still alive whose environment holds exactly that `TMPDIR` is one the tests left: named, ended (SIGKILL), and the crate
+// failed, as a file left in the directory fails it.
+//
+// It reads the environment and does not use a process group, because `land`'s stop sends TERM to the process groups it holds
+// (`rust/gate/crates/land_run/src/stop.rs`), and a test run in a group of its own would escape that. A test process that clears its
+// environment escapes this check; none is known to. A zombie has ended already and is not named. The environment is read from
+// `/proc/<pid>/environ`, which holds it as it was at the process's exec.
 
 use std::path::Path;
 use std::time::Duration;
 
 use super::alive::stat;
 
-// How long a process found left gets to end on its own before it is named, read once more after: a GUESS knob. Slack for a child a
-// test has signalled and not yet seen end on a loaded machine. WHY 1 s: a falsely red batch gate costs about ten minutes and an
-// arbiter round, and the machine's load reached 37 on 2026-11-27, where 100 ms is thin; it is waited only where something was found,
-// never on a clean run, so a real leak pays it and a clean run does not (451 T363, the coordinating session's call, 2026-11-27).
+// How long a process found left gets to end on its own before it is looked for once more and named: a GUESS knob. It is slack for a
+// child a test has signalled and not yet seen end on a loaded machine, where 100 ms is thin. A second is cheap: it is waited only where
+// something was found, never on a clean run, while a falsely red batch gate costs about ten minutes and an arbiter round.
 // PROCESS: `COMPILER_RUNS_SUPERVISED.leaks_named`
 const GRACE: Duration = Duration::from_secs(1);
 
@@ -68,7 +68,7 @@ pub(super) fn ended(tmp: &Path) -> Vec<String> {
         .filter(|p| first.contains(p))
         .collect();
     for (pid, _) in &left {
-        // one process the run's own tests started, through `l7r_base::signal`: never pid 0 or 1 (468 T190)
+        // one process the run's own tests started, sent through `l7r_base::signal`, which never signals pid 0 or 1
         l7r_base::signal::send(l7r_base::signal::Target::Process(*pid), SIGKILL);
     }
     left.into_iter().map(|p| p.1).collect()

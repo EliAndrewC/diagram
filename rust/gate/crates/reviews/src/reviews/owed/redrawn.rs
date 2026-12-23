@@ -1,34 +1,30 @@
-// THE RUST ENGINES' DRAWING CODE (feature 449 T237): a change to it owes the glyph-check of each element it redraws. The drawing-code
-// list (`CODE`) named only the Python and the pool's specs, so a change to a Rust stage's drawing - T234's sluice frame - owed no
-// glyph-check until an Occasions line was written by hand. The code is read item by item (a function, a constant, a type), at the
-// base and now, and an item whose comment-free tokens differ is CHANGED. What a changed item redraws:
+// The Rust engines' drawing code: a change to it owes the glyph-check of each element it redraws, read from the change itself, so that
+// no one has to remember to declare it. The code is read item by item (a function, a constant, a type), at the base and now, and an
+// item whose comment-free tokens differ is changed. What a changed item redraws:
 //
-// - a DRAW FUNCTION (it takes the engine's writer, `Svg`) redraws the kinds it names - `data-kind="..."` in the compound's
-//   marks, the whole function's; in the hamlet driver, whose writer is told the kind before the marks (`svg.kind("...")`), a changed
-//   line redraws the kind named last at or above it, which cannot be told above the first naming or past one chosen at run time
-//   (measured 2026-11-20 on T234's own change: read whole, `draw_polder`'s deleted square owed the comb's and the polder's whole
-//   legends, 19 units, where read by line it owes the sluice gate alone); one that names no kind draws its caller's; a compound mark
-//   changed on both sides owes the kinds its changed lines name by literal (a `data-kind="..."` or a caption's kind), and is read
-//   whole only where they name none (`named_by_change`, the round arbiter's `ask:glyph-wave-449-T289`: T291's genkan porch, one
-//   branch naming `genkan`, read whole owed 57 units);
-// - a WRITER method (`impl Svg`), a helper function or a constant redraws what its uses redraw (a use is its name called or read in
+// - a draw function (it takes the engine's writer, `Svg`) redraws the kinds it names. The compound's marks each name their kind
+//   (`data-kind="..."`), and the function is read whole; where it changed on both sides and its changed lines name kinds by literal, it
+//   owes those alone (`named_by_change`). The hamlet driver's writer is told the kind before the marks (`svg.kind("...")`), so there a
+//   changed line redraws the kind named last at or above it, which cannot be told above the first naming or past one chosen at run
+//   time: read whole, one deleted mark would owe every kind its function draws. A function that names no kind draws its caller's;
+// - a writer method (`impl Svg`), a helper function or a constant redraws what its uses redraw (a use is its name called or read in
 //   another item); a writer method whose uses reach no element is the document every mark is written into, which cannot be told;
-// - a ROLL (it makes the writer: `Svg::default()`, `Svg::new()`) is read line by line: a changed line that does not touch the
-//   writer is the stages' plumbing and redraws nothing; one that calls a draw function redraws that function's kinds (a draw function
-//   read by line too); any other line that touches the writer redraws the kind it is drawn under, the last named above it, which
+// - a roll (it makes the writer: `Svg::default()`, `Svg::new()`) is read line by line: a changed line that does not touch the
+//   writer is the stages' plumbing and redraws nothing; one that calls a draw function redraws that function's kinds (as in a draw
+//   function read by line); any other line that touches the writer redraws the kind it is drawn under, the last named above it, which
 //   cannot be told past a draw function's call or a kind chosen at run time;
 // - a type, an import or a test redraws nothing by itself: the code that fills or reads it is what changes a mark.
 //
-// Each element told is owed on the first map of the engine's kind (live pool first) whose legend draws it - the declared route's
-// choice, so the two share a slug and merge; where it cannot be told, each element of a compound's legend whose drawn marks differ
-// between its drawing at the base and now is owed, on the first map where they differ (`marks.rs`, 449 T377: the whole legend owed 53
-// units on 449 T351's bundle, 48 on marks unchanged or only displaced), and the whole legend of each such map, each element once, only
-// where the marks cannot be compared - the hamlet driver's (its marks are not read by kind), a drawing not current or not known at the
-// base, a difference no kind owns - and the occasion says which. A map's legend is its drawing now, else (not current: the change
-// itself made it stale) its drawing at the base. No size-audit is owed: a redrawn glyph is judged, its size is not new to the map. A change that redraws an element is refused
-// nothing for want of a declaration: what it owes is read from the change itself. A change of this code that redraws NO element (a
+// Each element told is owed on the first live map of the engine's kind whose legend draws it; where the declared route picks the same
+// map, the two share a slug and merge. Where the elements cannot be told, each element of a compound's legend whose drawn marks
+// differ between its drawing at the base and now is owed, on the first map where they differ (`marks.rs`). The whole legend of each map
+// is owed, each element once, only where the marks cannot be compared: the hamlet driver's, which are not read by kind, a drawing not
+// current or not known at the base, a difference no kind owns. The occasion says which. A map's legend is its drawing now, else (not
+// current: the change itself made it stale) its drawing at the base.
+//
+// No size-audit is owed: a redrawn glyph is judged, but its size is not new to the map. A change of this code that redraws no element (a
 // stage function in the driver, a roll's line handing the stages their ground) places or plumbs, and is refused undeclared, as a
-// stage's change is (`placed`, 449 T238).
+// stage's change is (`placed`).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -80,12 +76,10 @@ impl Marker {
 // An engine whose drawing code is read here: what it is called in an occasion, the maps it draws, how it names a kind, its files
 // (a directory's own `.rs` files where a path ends in `/`; a `tests.rs` never).
 //
-// Measured 2026-11-20 (grep of `Svg::default`, `Svg::new`, `.kind(` and `data-kind=` over `rust/`, tests set aside): the hamlet
-// driver's marks are all written in `rust/phases/src/driver.rs` and `driver/` (`svg.rs` the writer, `draw_*` and the two rolls); the
-// stages under `rust/phases/src/` (field, sink, seat, hem, waterward, course) name no kind and touch no writer - their changes move
-// what is placed, which `placement-changed` declares, and the push is refused until one is declared (`placed`, 449 T238). The compound's `.svg` is written by `compound::sheet` alone (the one
-// `emit::Svg::new` outside tests), through `compound/emit.rs` and `emit_parts.rs`; `caption_place` places its captions after, and the
-// page writer and the raster draw the page around the sheet, never an element's mark. A hand sheet's marks are its `.svg`, its spec,
+// The files are those that write marks. The hamlet driver's are all written in `driver.rs` and `driver/`; the stages beside them under
+// `rust/phases/src/` name no kind and touch no writer, so their changes move what is placed, which `placement-changed` declares
+// (`placed`). The compound's `.svg` is written by `compound::sheet` alone, through `emit.rs` and `emit_parts.rs`; what places its
+// captions, and what draws the page around the sheet, never draw an element's mark. A hand sheet's marks are its `.svg`, its spec,
 // which `CODE` names already.
 struct Engine {
     what: &'static str,
@@ -167,8 +161,8 @@ fn comment(line: &str) -> bool {
     t.is_empty() || t.starts_with("//")
 }
 
-// Past the item opening at char `start`: its matching `}`, or the `;` ending a body-less item - strings, chars and comments skipped
-// (the claims reader's `item_end`, whose crate builds on this one).
+// Past the item opening at char `start`: its matching `}`, or the `;` ending a body-less item - strings, chars and comments skipped.
+// The claims reader has an `item_end` of its own, which cannot be used here because its crate builds on this one.
 fn item_end(text: &[char], start: usize) -> usize {
     let len = text.len();
     let (mut at, mut depth, mut nest) = (start, 0i64, 0i64);
@@ -354,7 +348,7 @@ impl Reach {
     }
 }
 
-// An engine's files at one side of the delta, as items, and what each item reaches (worked out once a run).
+// An engine's files at one side of the delta, as items, and what each item reaches, kept once worked out.
 struct World {
     marker: Marker,
     items: Vec<Item>,
@@ -459,7 +453,7 @@ impl World {
         self.memo[i] = Some(Reach::default());
         let r = match self.items[i].role {
             // a draw function redraws what it names and what the draw functions it calls draw (the compound's `buildings` calls
-            // `building`, `parts` calls `well`); one naming none and calling none draws its caller's kind
+            // `building`); one naming none and calling none draws its caller's kind
             Role::Draw if self.under_caller(i) => self.through_uses(i),
             Role::Draw => {
                 let mut r = Reach::named(self.named(i));
@@ -585,7 +579,7 @@ impl World {
     }
 }
 
-// The lines of `now` that are not in `was` (`was`'s own when `added` is false): which lines a changed roll changed, comments aside.
+// The lines of `now` that are not in `was` (`was`'s own that are not in `now` when `added` is false), comments aside.
 fn changed_lines(was: &[String], now: &[String], added: bool) -> Vec<usize> {
     let mut kept = BTreeSet::new();
     for (a, b, size) in matching_blocks(was, now) {
@@ -598,14 +592,14 @@ fn changed_lines(was: &[String], now: &[String], added: bool) -> Vec<usize> {
 }
 
 // What item `i` of `world`, changed, redraws: an item read by line its changed lines (a roll's every line when the other side has
-// none), any other item - and a draw function added or deleted whole - as a whole. And whether some of the change redraws no element
-// (449 T238): a function or constant as a whole, or a changed line of an item read by line - a roll's line that hands the stages their
-// ground, a line drawn under the placeholder mark `-` - which places or plumbs, and is the feature's to declare; a type never.
+// none), any other item - and a draw function added or deleted whole - as a whole. And whether some of the change redraws no element:
+// a function or constant as a whole, or a changed line of an item read by line - a roll's line that hands the stages their ground, a
+// line drawn under the placeholder mark `-` - which places or plumbs, and is the feature's to declare; a type never.
 fn redraws(world: &mut World, i: usize, other: Option<&[String]>, added: bool) -> (Reach, bool) {
     if !world.by_line(i) || (other.is_none() && world.items[i].role == Role::Draw) {
         let r = world.reach(i);
-        // a type redraws and places nothing by itself - the code that fills or reads it does (T234's `SluiceFrame`, which only the
-        // sluice's drawing fills, was read as placement and its redraw refused undeclared)
+        // a type redraws and places nothing by itself - the code that fills or reads it does - so a type only the drawing fills must
+        // not read as placement and have its redraw refused undeclared
         let silent = !r.reaches() && world.items[i].role != Role::Shape;
         return (r, silent);
     }
@@ -656,13 +650,12 @@ fn literal_kinds(world: &mut World, i: usize, lines: &[String], at: &[usize]) ->
     r
 }
 
-// A compound mark changed on both sides (449 T289's arbiter ruling, `ask:glyph-wave-449-T289`): it owes the kinds its
-// changed lines name by literal, the added lines' first and the deleted lines' where the added name none, and `None` - read whole,
-// its whole legend where it draws a kind chosen at run time - only where they name none. Measured on T291's genkan porch: one
-// branch added to `buildings`' door loop, naming `genkan`, read whole owed 57 units (the call to `building`, a kind chosen at run
-// time, made it the whole legend), where its changed lines owe the genkan alone. A deleted line's literal is set aside where the
-// added lines name one: the kind it drew is now drawn by the added lines (here the plain door, its attributes unchanged, under the
-// porch's `{kind}`) or not by this function at all, so nothing of it is redrawn here.
+// What a compound's draw function changed on both sides owes: the kinds its changed lines name by literal, the added lines' first and
+// the deleted lines' where the added name none; `None`, to be read whole, only where they name none. Read whole, a function that draws
+// a kind chosen at run time is judged on the whole drawing, and owes the whole legend where the marks cannot be compared, though the
+// change added one branch that names one kind. A deleted line's literal
+// is set aside where the added lines name one: the kind it drew is now drawn by the added lines or not by this function at all, so
+// nothing of it is redrawn here.
 fn named_by_change(now: &mut World, a: usize, was: &mut World, b: usize) -> Option<Reach> {
     if !matches!(now.marker, Marker::Attribute)
         || now.items[a].role != Role::Draw
@@ -697,10 +690,10 @@ pub(super) fn delta_paths(root: &Path, base: &str) -> BTreeSet<String> {
         .collect()
 }
 
-// An engine's files now (from the working tree) and at the base: `(path, text)` each.
 // Files as `(path, text)`.
 type Files = Vec<(String, String)>;
 
+// An engine's files now (from the working tree) and at the base.
 fn sides(root: &Path, base: &str, e: &Engine) -> (Files, Files) {
     sides_of(root, base, e.paths, &|p| e.holds(p))
 }
@@ -735,7 +728,7 @@ fn sides_of(
 }
 
 // What the delta's change to engine `e` reaches: each element told with the items that redraw it, the items whose elements cannot be
-// told, and the files with a change that redraws no element (`redraws`' silent part, 449 T238).
+// told, and the files with a change that redraws no element (`redraws`' silent part).
 struct EngineReach {
     told: BTreeMap<String, BTreeSet<String>>,
     whole: BTreeSet<String>,
@@ -813,10 +806,10 @@ fn engine_reach(
     }
 }
 
-// The kinds whose drawn marks on compound `d` differ between its drawing at the base and now (`marks.rs`, 449 T377), or why they
-// cannot be compared: the hamlet driver's marks are not read by kind, a drawing not current is known only by its base legend, one with
-// no drawing at the base (its blob, else the mirror's copy, as `base_legends` reads it) has nothing to compare, and a difference no kind
-// owns cannot be told.
+// The kinds whose drawn marks on compound `d` differ between its drawing at the base and now (`marks.rs`), or why they cannot be
+// compared: the hamlet driver's marks are not read by kind, a drawing not current is known only by its base legend, one with no drawing
+// at the base (its blob, else the mirror's copy, as `base_legends` reads it) has nothing to compare, and a difference no kind owns
+// cannot be told.
 // PROCESS: REVIEW_OWED_ON_OCCASION.change_detected
 fn compared(
     tree: &Tree,

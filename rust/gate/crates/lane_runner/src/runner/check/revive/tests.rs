@@ -1,5 +1,5 @@
-// The killed tier's runner restarted (470 T39): only a kill - no lock, no `stop` line - only at `staged`, only past the grace, only
-// under the handout's line, and one line a kill's outcome on the lane's log.
+// The tier's runner started again after its death: only at `staged`, only past its wait, only with memory in use under the line,
+// and with one line in the lane's log for each outcome of a death.
 
 use std::cell::{Cell, RefCell};
 use std::io::Write as _;
@@ -13,7 +13,7 @@ use super::{errored, killed, live_start, look, with, Ask, Watch, ERROR_WAIT_S, E
 use crate::log;
 use crate::tier::{lines, TIER};
 
-// 10 GiB, the containers' cap.
+// 10 GiB, the memory cap of the containers.
 const MAX: u64 = 10_737_418_240;
 
 struct World {
@@ -38,7 +38,7 @@ fn world(tag: &str) -> World {
 }
 
 impl World {
-    // This container's own use, bytes, against the 10 GiB cap.
+    // Sets this container's own memory use, in bytes, against the 10 GiB cap.
     fn uses(&self, anon: u64) {
         std::fs::write(
             self.cgroup.join("memory.stat"),
@@ -48,7 +48,7 @@ impl World {
         std::fs::write(self.cgroup.join("memory.max"), format!("{MAX}\n")).unwrap();
     }
 
-    // A line of the tier's.
+    // Writes a line of the tier's.
     fn tier(&self, event: &str, pid: u64) {
         log::append(
             &self.common,
@@ -86,7 +86,7 @@ fn said(stdout: &str, stderr: &str) -> Reply {
     }
 }
 
-// The tier's lock taken in this process with its pid written, as a started runner holds it.
+// Takes the tier's lock in this process and writes its pid, as a started runner holds it.
 fn hold(common: &Path) -> std::fs::File {
     let lock = super::super::lock_path(common);
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
@@ -105,11 +105,11 @@ fn a_kill_is_a_tier_s_last_line_that_is_no_stop() {
     w.tier("snapshot", 0);
     assert_eq!(killed(&w.common), Some(41));
     w.tier(EVENT, 7);
-    // its own restart line is left out
+    // The module's own `restart` line does not count.
     assert_eq!(killed(&w.common), Some(41));
     w.tier("stop", 41);
     assert_eq!(killed(&w.common), None);
-    // the lane runner's own lines are not the tier's
+    // The lane runner's lines are not the tier's.
     log::append(
         &w.common,
         "2026-12-02T08:44:00Z",
@@ -133,7 +133,7 @@ fn a_killed_tier_is_restarted_past_the_grace_under_the_line_and_says_so() {
         said("lane: the correctness tier's runner started\n", "")
     };
     let mut watch = Watch::default();
-    // first seen: the grace
+    // Seen for the first time: the grace runs.
     assert_eq!(look(&w.ask(1000.0, true, &start), &mut watch), None);
     assert_eq!(
         look(&w.ask(1000.0 + GRACE_S - 1.0, true, &start), &mut watch),
@@ -147,7 +147,7 @@ fn a_killed_tier_is_restarted_past_the_grace_under_the_line_and_says_so() {
     assert_eq!(line["pid"], u64::from(std::process::id()));
     assert_eq!(line["from"], "own");
     assert_eq!(line["used"], 2_000_000_000_u64);
-    // the line reserves both runners whole, neither found under the empty /proc
+    // The line reserves the whole peak of both runners, since neither is found under the empty `/proc`.
     let cap = l7r_base::memuse::Use {
         used: 0,
         max: MAX,
@@ -161,7 +161,7 @@ fn a_killed_tier_is_restarted_past_the_grace_under_the_line_and_says_so() {
         .contains("(pid 41) was killed (no stop line); restarted as pid"));
     assert_eq!(w.restarts().len(), 1);
     assert_eq!(w.restarts()[0]["tier"], TIER);
-    // running now: nothing more
+    // It runs now, so nothing more is done.
     assert_eq!(look(&w.ask(2000.0, true, &start), &mut watch), None);
     assert_eq!(calls.get(), 1);
 }
@@ -186,7 +186,7 @@ fn past_the_line_the_restart_waits_said_once_and_goes_once_under() {
         .as_str()
         .unwrap()
         .contains("waits for memory under the handout's line (5.59 GiB in use"));
-    // said once a kill
+    // Said once for each kill.
     assert_eq!(look(&w.ask(GRACE_S + 5.0, true, &start), &mut watch), None);
     assert_eq!(calls.get(), 0);
     w.uses(2_000_000_000);
@@ -200,7 +200,7 @@ fn past_the_line_the_restart_waits_said_once_and_goes_once_under() {
 fn a_failed_start_is_said_once_and_tried_again_after_the_grace() {
     let w = world("revive-failed");
     w.tier("start", 41);
-    // no memory reading at all (no cgroup files, no samples): the start is not held, as a handout is not
+    // With no memory reading at all, from neither the samples nor the cgroup, the start is not held back.
     let calls = Cell::new(0);
     let start = || {
         calls.set(calls.get() + 1);
@@ -215,10 +215,10 @@ fn a_failed_start_is_said_once_and_tried_again_after_the_grace() {
         .as_str()
         .unwrap()
         .ends_with("its restart failed (no memory reading): lane: the build failed"));
-    // the grace again
+    // The grace runs again.
     assert_eq!(look(&w.ask(GRACE_S + 5.0, true, &start), &mut watch), None);
     assert_eq!(calls.get(), 1);
-    // tried, not said again
+    // It was tried and not said again.
     assert_eq!(look(&w.ask(2.0 * GRACE_S, true, &start), &mut watch), None);
     assert_eq!(calls.get(), 2);
     assert_eq!(w.restarts().len(), 1);
@@ -236,12 +236,12 @@ fn nothing_is_restarted_off_staged_while_held_or_after_a_stop() {
     };
     let mut watch = Watch::default();
     for now in [0.0, GRACE_S, 2.0 * GRACE_S] {
-        // not staged
+        // Not at the `staged` base.
         assert_eq!(look(&w.ask(now, false, &start), &mut watch), None);
     }
     let lock = hold(&w.common);
     for now in [0.0, GRACE_S, 2.0 * GRACE_S] {
-        // its lock held
+        // The tier's lock is held.
         assert_eq!(look(&w.ask(now, true, &start), &mut watch), None);
     }
     drop(lock);
@@ -251,7 +251,7 @@ fn nothing_is_restarted_off_staged_while_held_or_after_a_stop() {
     }
     assert_eq!(calls.get(), 0);
     assert!(w.restarts().is_empty());
-    // the stand-in counts its calls, so the zero above is no start asked
+    // The stand-in does count its calls, so the zero above means that no start was asked.
     start();
     assert_eq!(calls.get(), 1);
 }
@@ -265,7 +265,7 @@ fn a_new_kill_restarts_its_grace() {
     let mut watch = Watch::default();
     assert_eq!(look(&w.ask(0.0, true, &start), &mut watch), None);
     w.tier("start", 42);
-    // pid 42 first seen now
+    // Pid 42 is seen for the first time now.
     assert_eq!(look(&w.ask(GRACE_S, true, &start), &mut watch), None);
     let line = look(&w.ask(2.0 * GRACE_S, true, &start), &mut watch).unwrap();
     assert_eq!(line["killed"], 42);
@@ -276,7 +276,7 @@ fn the_live_step_runs_its_step_and_looks_first() {
     let w = world("revive-with");
     w.tier("start", 41);
     let steps = Cell::new(0);
-    // a scratch common directory with no switch record reads as no `staged` base: the look starts nothing
+    // A scratch directory with no switch record does not read as the `staged` base, so the look starts nothing.
     let mut step = with(&w.common, || {
         steps.set(steps.get() + 1);
         Ok(true)
@@ -297,9 +297,8 @@ fn the_live_start_is_the_tier_s_start() {
     assert!(none, "{said}");
 }
 
-// 477 T433, RED FIRST on 2026-12-12's four stops: a tier's runner whose step failed wrote `stop` `error: ...` and ended, and only
-// a hand-in or the session's `make lane-start` brought it back (check-2436's runner, stopped 00:15:04Z, started again 00:21:49Z
-// by the session's `make file-staged`). Such a stop is a dead runner too: restarted past its wait, said with the error.
+// A tier's runner that stopped on its step's error is dead too, though its log ends on a `stop`. It is restarted past its own wait,
+// and the line names the error; otherwise it would stay down until the next hand-in or filing.
 #[test]
 fn a_tier_stopped_on_an_error_is_restarted_past_its_wait_and_says_the_error() {
     let w = world("revive-errored");
@@ -324,7 +323,7 @@ fn a_tier_stopped_on_an_error_is_restarted_past_its_wait_and_says_the_error() {
     assert_eq!(errored(&w.common), Some((41, why.to_owned())));
     let mut watch = Watch::default();
     assert_eq!(look(&w.ask(0.0, true, &start), &mut watch), None);
-    // a kill's grace is not its wait
+    // A kill's grace is shorter than the wait after an error.
     assert_eq!(look(&w.ask(GRACE_S, true, &start), &mut watch), None);
     assert_eq!(
         look(&w.ask(ERROR_WAIT_S - 1.0, true, &start), &mut watch),
@@ -341,8 +340,8 @@ fn a_tier_stopped_on_an_error_is_restarted_past_its_wait_and_says_the_error() {
     assert!(said.contains(&want), "{said}");
 }
 
-// 486 T12 (the plan review of 2026-12-14): a death a live tier supervisor holds its lock over is the supervisor's to restart,
-// logged and counted toward its cap - revive asks no start while that lock is held, and acts as before once it is free.
+// A death that a live supervisor of the tier watches is that supervisor's to restart and to count toward its cap. While it holds
+// its lock no start is asked here; once the lock is free the look acts as before.
 #[test]
 fn a_death_a_live_tier_supervisor_watches_is_left_to_it() {
     let w = world("revive-supervised");
@@ -361,8 +360,8 @@ fn a_death_a_live_tier_supervisor_watches_is_left_to_it() {
         assert_eq!(look(&w.ask(now, true, &start), &mut watch), None);
     }
     assert_eq!(calls.get(), 0);
-    // let go by `flock -u`, not the drop alone: a child another test thread forked keeps a copy of the descriptor a moment past the
-    // drop, so the supervisor still read live (461 T14's reason; lane-485's attempt 1 red on it in the whole crate's run)
+    // Let go by `flock -u` and not by the drop alone: a child that another test's thread forked keeps a copy of the descriptor a
+    // moment longer, and the supervisor would still read as live.
     assert!(l7r_base::tool::flock(&held, "-u"));
     drop(held);
     assert_eq!(look(&w.ask(3.0 * GRACE_S, true, &start), &mut watch), None);

@@ -267,10 +267,14 @@ fn a_measurement_no_entry_names_never_reaches_staging() {
 
 // The launcher and what it sources, as the repository holds them.
 const LAUNCHER: &str = include_str!("../../../../../../../scripts/gates/l7r-gate.sh");
-const LIBS: [(&str, &str); 4] = [
+const LIBS: [(&str, &str); 5] = [
     (
         "scripts/hooks/lib/tool-source.sh",
         include_str!("../../../../../../../scripts/hooks/lib/tool-source.sh"),
+    ),
+    (
+        "scripts/hooks/lib/tool-refresh.sh",
+        include_str!("../../../../../../../scripts/hooks/lib/tool-refresh.sh"),
     ),
     (
         "scripts/hooks/lib/lld-path.sh",

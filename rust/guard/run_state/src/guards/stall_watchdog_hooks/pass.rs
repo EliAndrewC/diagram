@@ -16,6 +16,8 @@
 // session's clone past [`LONG_RUN`], whatever the session is doing, and says so once per make: the tab, the bell and, in its own pane,
 // one nudge. Where its own input line is not empty, all of it waits for a later pass. It reports and kills nothing: only the session
 // knows whether the run is meant to be long.
+//
+// THE LANE'S OWN WATCHDOG IS WATCHED TOO (502 T36, [`lane_watch`]): down while the lane runs, it is started again and said.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -28,6 +30,7 @@ use l7r_base::log::civil;
 use l7r_base::names::is_gate;
 use l7r_base::tool::{ask_within, Said};
 
+pub(crate) mod lane_watch;
 pub(crate) mod leaked;
 
 // The runner resumes a minute or so after the wait it logged; five minutes of slack covers that and no more.
@@ -55,6 +58,10 @@ pub(crate) struct Paths {
     pub long_run: f64,
     // Past it a process under a session's shell or the tests' scratch directory is named ([`leaked`]).
     pub leak_age: f64,
+    // The gate a stand-in of the lane's watchdog is started by, the coordinator's tree's own where none (502 T36, [`lane_watch`]).
+    pub lane_gate: Option<PathBuf>,
+    // The soft cap's directory, a cap set there lifting a recorded `make watchdog-stop`.
+    pub caps: Option<PathBuf>,
     pub dry: bool,
 }
 
@@ -86,6 +93,8 @@ impl Paths {
             leak_age: set("STALL_LEAK_AGE")
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(leaked::LEAK_AGE),
+            lane_gate: set("STALL_LANE_GATE").map(PathBuf::from),
+            caps: l7r_base::soft_cap::cap_dir(env),
             dry: set("STALL_DRYRUN").is_some(),
         }
     }
@@ -787,6 +796,8 @@ pub(crate) fn run_pass(p: &Paths, now: f64) -> Vec<String> {
     let regs = live_sessions(p);
     // a process left behind under a session's shell or the tests' scratch directory, named once and never killed
     let mut said = leaked::leak_lines(p, &regs, now);
+    // GUARD_EDIT_OK: 502 T36 - adding an operation: the lane's watchdog started and its being down said
+    said.extend(lane_watch::line(p, now));
     for entry in &regs {
         said.extend(long_run_line(p, entry, &regs, now));
         let Some(stall) = judge(p, entry, now) else {

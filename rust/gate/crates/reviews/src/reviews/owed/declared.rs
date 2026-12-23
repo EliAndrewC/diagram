@@ -1,6 +1,6 @@
-// The occasions a feature DECLARES (feature 294; from `review_owed.py`, feature 449 T89): the `## Occasions` section of each active
-// feature's `tasks.md`, one `- <kind>: <argument>` line each, or a tweak's `Occasion:` commit line; a line on main at the base was
-// judged when it landed.
+// The occasions a feature declares: the `## Occasions` section of each active feature's `tasks.md`, one `- <kind>: <argument>` line
+// each, or a tweak's `Occasion:` commit line. A line on main at the base owes no unit again, since it was judged when it landed, but it
+// can still answer for the started task (`started_answers`).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -15,7 +15,7 @@ use crate::reviews::git;
 use l7r_gate_core::difflib::ratio;
 use l7r_gate_core::spec_dir;
 
-// a line with nothing after its colon is read too (449 T238), so `- placement-changed:` is refused with its form, never passed over
+// a line with nothing after its colon is read too, so `- placement-changed:` is refused with its form, never passed over
 static OCCASION: LazyLock<Regex> =
     LazyLock::new(|| re(r"^\s*-\s*(?P<kind>[a-z-]+)\s*:\s*(?P<arg>.*?)\s*$"));
 static OPEN_BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[ \]"));
@@ -23,7 +23,7 @@ static SECTION: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?ms)^## Occasions\s*$(?P<body>.*?)(?=^## |\z)"));
 static COMMIT_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"^Occasion:\s*(.*)$"));
 
-// A file at the base, stripped, as `_shown` read it (once a run: a lookup asks one feature's `tasks.md` up to six times).
+// The files at the base, each read by one git call and kept, since a lookup asks for one feature's `tasks.md` several times.
 struct Shown<'a> {
     root: &'a Path,
     base: &'a str,
@@ -46,23 +46,24 @@ fn read_strict(path: &Path) -> String {
         .unwrap_or_default()
 }
 
-// [`read_strict`] of feature directory `dir`'s open tasks, a rolled-over tasks.md's parts read in their place (477 T330).
+// Feature directory `dir`'s open tasks, a rolled-over tasks.md's parts read in their place.
 fn boxes_strict(dir: &Path) -> String {
-    let text = l7r_records::features::archive::tasks_parts::full(dir);
+    let text = l7r_records::features::task_view::open_tasks(dir);
     crate::record::repo::universal(&text)
 }
 
-// Feature `spec`'s open tasks (`specs/<name>` or a repository path of it) at the base, a rolled-over tasks.md's parts too (477 T330).
+// Feature `spec`'s open tasks at the base (`spec` its directory from the root), a rolled-over tasks.md's parts too.
 fn boxes_at(shown: &mut Shown, spec: &str) -> String {
+    let (root, base) = (shown.root, shown.base);
     let cell = std::cell::RefCell::new(shown);
     let at = |rel: &str| cell.borrow_mut().get(&format!("{spec}/{rel}"));
-    l7r_records::features::archive::tasks_parts::full_with(&at)
+    // and its tasks that are files of their own (498 T07)
+    l7r_records::features::task_view::open_tasks_at(&at, root, base, spec)
 }
 
-// The bundle `make verify` judges (451 T166): its feature's directory under `specs/` and the task it starts, carried in by
-// `L7R_VERIFY_STARTED` in place of the clone's one started-task mark, which another builder's `make task-start` or `make set-down`
-// moves while the bundle runs (measured 2026-11-23: 449 T328's two verify runs met the mark cleared by a 449 set-down and naming 451
-// T90, and each read "no task of an active feature is started" over lines naming T328).
+// The bundle `make verify` judges: its feature's directory from the root and the task it starts. It is carried in by
+// `L7R_VERIFY_STARTED`, since the review tree that `make verify` judges is a tree of its own, where no task was started and so no
+// started-task mark names one.
 pub struct Started {
     dir: String,
     task: String,
@@ -75,7 +76,7 @@ impl Started {
     #[must_use]
     pub fn read(root: &Path, text: &str) -> Option<Self> {
         let mut words = text.split([' ', ',']).filter(|w| !w.is_empty());
-        // a path read by the feature in it, a directory found in either layout (498 T03)
+        // a path is read by the feature in it, and the directory is found wherever under `specs/` it stands
         let word = words.next()?;
         let feature = spec_dir::feature_of(word).map_or(word.trim_end_matches('/'), |(f, _)| f);
         let task = words.next()?.to_owned();
@@ -90,9 +91,9 @@ impl Started {
     }
 }
 
-// The feature directories this delta is the work of: the open feature the pointer names (or the bundle `make verify` carries in, the
-// review tree having no pointer of its own, 451 T166), and every `specs/NNN-*/` with a `tasks.md` the delta touches that had not
-// landed at the base.
+// The feature directories this delta is the work of: the open feature the pointer names, the bundle `make verify` carries in (a review
+// tree has no pointer of its own), and every feature directory with a `tasks.md` that the delta touches, unless its tasks were all
+// done at the base and stand as they did.
 fn active_features(
     root: &Path,
     base: &str,
@@ -127,7 +128,7 @@ fn active_features(
         git(root, &["diff", "--name-only", base, "--", "specs"]).unwrap_or_default()
     };
     for path in touched.lines() {
-        // the feature the path is in, either layout (498 T03)
+        // the feature the path is in, wherever under `specs/` its directory stands
         let Some((name, _)) = spec_dir::feature_of(path) else {
             continue;
         };
@@ -151,7 +152,7 @@ fn found_box(text: &str) -> bool {
     found(&OPEN_BOX, text)
 }
 
-// Python's `str.splitlines`: every line boundary it knows.
+// The lines of `text`, split at every line boundary Python's `str.splitlines` knows, not at `\n` alone.
 fn splitlines(text: &str) -> Vec<&str> {
     let mut out = Vec::new();
     let mut rest = text;
@@ -197,7 +198,7 @@ pub fn occasions_section(text: &str) -> Option<Vec<(String, String)>> {
 }
 
 // The `Occasion: <kind>: <argument>` lines of the delta's own commit messages - where a tweak declares - and of the message a
-// hand-in's commit will carry (`l7r_gate_core::pending_message`, 461 T194: its first pass runs before that commit exists).
+// hand-in's commit will carry (`l7r_gate_core::pending_message`), since a hand-in is judged before that commit exists.
 // PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared
 fn commit_occasions(root: &Path, base: &str) -> Vec<(String, String)> {
     let log = if base.is_empty() {
@@ -212,8 +213,8 @@ fn commit_occasions(root: &Path, base: &str) -> Vec<(String, String)> {
             let c = COMMIT_LINE.captures(line.trim()).ok().flatten()?;
             occasion(&format!("- {}", c.get(1).map_or("", |m| m.as_str())))
         })
-        // a commit line with nothing after its colon declares nothing, as before 449 T238 read such lines (`Occasion: none:` is no
-        // declaration): a commit message cannot be rewritten, so it is never refused with its form either (`misformed`)
+        // a commit line with nothing after its colon declares nothing (`Occasion: none:` is no declaration), and is not refused with its
+        // form either (`misformed`), since a commit message cannot be rewritten
         .filter(|(_, arg)| !arg.is_empty())
         .collect()
 }
@@ -224,18 +225,17 @@ const TWEAK: &str = "the delta's commit messages";
 // A section's `(kind, argument)` lines.
 type Lines = Vec<(String, String)>;
 
-// What `declared` found: the units and the problems with the declarations (whether a declaration answers the delta is `forms`', 449
-// T238 round 2).
+// What `declared` found: the units and the problems with the declarations. Whether a declaration answers the delta is `forms`'.
 pub struct Declared {
     pub units: Vec<Unit>,
     pub problems: Vec<String>,
-    // The refusal's words for each `tasks.md` glyph line naming an element its current drawing does not hold (`undrawn`, 449 T238
-    // round 2), which `check_drawn` refuses after the gate's redraw.
+    // The refusal's words for each `tasks.md` glyph line naming an element its current drawing does not hold (`undrawn`), which
+    // `check_drawn` refuses after the gate's redraw.
     pub undrawn: Vec<String>,
 }
 
-// What a declaration of `kind` with `arg` fails to name - `element`, `map`, `sheet` or `program` - where its units would have a subject
-// nobody can run (449 T238: `placement-changed: - on kuwabata` became `glyph-check--`, on no map), else None.
+// What a declaration of `kind` with `arg` fails to name, else None: the `element`, `map`, `sheet` or `program` its units need for a
+// subject (`placement-changed: - on kuwabata` would owe `glyph-check--`, which nobody can run), or the `reason` of a `none`.
 fn nothing_named(kind: &str, arg: &str) -> Option<&'static str> {
     let subject = arg.split(" - ").next().unwrap_or("").trim();
     let blank = |text: &str| safe(text).is_empty();
@@ -277,8 +277,8 @@ fn written(kind: &str, arg: &str) -> String {
     format!("- {kind}: {arg}").trim_end().to_owned()
 }
 
-// The map or sheet a declaration of `kind` names, where it names one: a glyph line's `on <map>`, a new form's, tier's or GM fix's map, a
-// revised layout's sheet, a new program's sheet.
+// The map or sheet a declaration of `kind` names, where it names one: a glyph line's `on <map>`, the map of a new form, a new tier or a
+// `gm-fix`, a revised layout's sheet, a new program's sheet.
 fn named_map<'a>(kind: &str, arg: &'a str) -> Option<&'a str> {
     let subject = arg.split(" - ").next().unwrap_or("").trim();
     let map = match kind {
@@ -302,9 +302,9 @@ impl Pool<'_> {
         self.names.get_or_insert_with(|| pool_map_names(root))
     }
 
-    // Where the declaration names a map or sheet that is no pool map or sheet at all (449 T238 round 2: `well on nowhere` became a unit
-    // on no map), the refusal's words, naming the pool's three closest names. A name is read as its slug (`Kuwabata` is `kuwabata`).
-    // Whether the map draws the element is not asked: its drawing may be stale until the gate redraws it, and the element new to it.
+    // Where the declaration names a map or sheet that is not in the pool, whose unit nobody could run, the refusal's words, naming the
+    // pool's three closest names. A name is read as its slug (`Kuwabata` is `kuwabata`). Whether the map draws the element is not asked:
+    // its drawing may be stale until the gate redraws it, and the element new to it.
     fn unknown(&mut self, kind: &str, arg: &str, source: &str) -> Option<String> {
         let map = named_map(kind, arg).filter(|m| !safe(m).is_empty())?;
         let names = self.names();
@@ -336,10 +336,10 @@ fn closest<'n>(wanted: &str, names: Vec<&'n String>) -> Vec<&'n str> {
     near.into_iter().take(3).map(|(_, n)| n.as_str()).collect()
 }
 
-// Where a glyph line names an element whose map's drawing is CURRENT and does not hold it (449 T238 round 2, the plan review's D9: a
-// unit on no map, which nobody can run), the refusal's words, naming the closest kinds drawn: on its named map when that map's legend is
-// known (`Tree::read` knows a legend only from a current drawing, so a map not current is left as it was - the element may be new to it),
-// or, with no map named, when every live map's legend is known (`tree.problems` empty) and none draws it.
+// Where a glyph line names an element that its map's current drawing, or with no map named every live drawing, does not hold, so that its
+// unit would be on no map and nobody could run it, the refusal's words, naming the closest kinds drawn. A named map's legend is asked
+// only where it is known (`Tree::read` knows a legend only from a current drawing): the element may be new to a map that is not current.
+// With no map named, every live map's legend must be known (`tree.problems` empty) and none draw it.
 // PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable
 fn undrawn(
     tree: &Tree,
@@ -375,10 +375,10 @@ fn undrawn(
     ))
 }
 
-// Each declaration in a feature's `tasks.md` whose form owes nothing anyone can run (449 T238), the refusal's words for it: one naming
-// no element, map, sheet or reason, an unknown occasion, and one naming a map or sheet the pool does not hold - each a line that read
-// as declared and owed no review anyone can run. A tweak's commit line is never refused here: a commit message cannot be rewritten, so
-// the refusal could not be met; its line owes no unit and is a problem line (`declared`).
+// The refusal's words for each declaration in a feature's `tasks.md` whose form owes nothing anyone can run: one naming no element, map,
+// sheet or reason, an unknown occasion, and one naming a map or sheet the pool does not hold. Each would read as declared and owe no
+// review. A tweak's commit line is never refused here: a commit message cannot be rewritten, so the refusal could not be met; its line
+// owes no unit and is a problem line (`declared`).
 // PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable
 fn misformed(sources: &[(String, Option<Lines>)], pool: &mut Pool) -> Vec<String> {
     let known: Vec<&str> = DECLARED.iter().map(|(k, _)| *k).collect();
@@ -534,10 +534,10 @@ fn names_task(text: &str, task: &str) -> bool {
         .any(|w| w == task)
 }
 
-// Whether a declaration of `kind` with `arg` is `task`'s OWN (449 T238 round 2: a line that only mentions the task, "found by T236"
-// inside another task's line, answered): a `none:` line's first word (`- none: T239 - <why>`); a declaration's tag, the first word
-// after its subject's ` - ` (`- placement-changed: marsh on kuwabata - T236: <why>`, the form the refusal prints and 449's and 444's
-// lines take, observed 2026-11-20); or its trailing parenthetical holding the task (`... (449 T236)`).
+// Whether a declaration of `kind` with `arg` is `task`'s own, not another task's line that only mentions it ("found by T236"): a
+// `none:` line's first word (`- none: T239 - <why>`); a declaration's tag, the first word after its subject's ` - `
+// (`- placement-changed: marsh on kuwabata - T236: <why>`, the form the refusal prints); or its trailing parenthetical holding the task
+// (`... (449 T236)`).
 // PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused
 fn owns_task(kind: &str, arg: &str, task: &str) -> bool {
     let first = |text: &str| {
@@ -558,8 +558,8 @@ fn owns_task(kind: &str, arg: &str, task: &str) -> bool {
     tagged || trailing
 }
 
-// A section's `(kind, argument)` lines with each one's wrapped continuation joined on (an indented line that opens no `- ` entry), as
-// 444 wraps its lines: a trailing parenthetical may sit on the continuation.
+// A section's `(kind, argument)` lines with each one's wrapped continuation joined on (an indented line that opens no `- ` entry),
+// since a trailing parenthetical naming the task may sit on the continuation.
 fn joined_entries(text: &str) -> Lines {
     let Some(c) = SECTION.captures(text).ok().flatten() else {
         return Vec::new();
@@ -586,12 +586,12 @@ fn joined_entries(text: &str) -> Lines {
     out
 }
 
-// Whether the task the landing holds is declared (449 T238 round 2): the clone's started task (`make task-start`'s mark, the one the
-// landing's holding box reads, `features::active_task`) of an active feature, not ticked at the base, named by a line of that feature's
-// `## Occasions` - the section as it stands, a line already on main included (a declaration pushed with the spec, before the code,
-// names the task all the same). Else why not, and the started task's id where there is one. Before, ANY section answered: one whose
-// every line had landed, another feature's (T236's commit, replayed with its own line taken out, was refused nothing). The bundle
-// `make verify` carries in is read in place of the mark (451 T166): its feature's task alone, every other feature's none.
+// Whether the task this delta is the work of is declared: the started task (`make task-start`'s mark, `features::active_task`) of an
+// active feature, not ticked at the base, named as the line's own task by a line of that feature's `## Occasions`. The section is read as
+// it stands, a line already on main included, since a declaration pushed with the spec, before the code, names the task all the same.
+// Else why not, and the started task's id where there is one. A section that names only other tasks answers nothing: its lines were
+// judged with their own changes. The bundle `make verify` carries in is read in place of the mark: its feature's task alone, every
+// other feature's none.
 // PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused
 fn started_answers(
     root: &Path,
@@ -612,7 +612,7 @@ fn started_answers(
             r"(?m)^- \[[xX]\] {}\b",
             fancy_regex::escape(&task)
         ));
-        // the archived tasks in either layout at the base: tasks-done.md, or its parts under archive/ (451 T537)
+        // the archived tasks at the base: tasks-done.md, or its parts under archive/
         let done = {
             let cell = std::cell::RefCell::new(&mut *shown);
             let at = |rel: &str| cell.borrow_mut().get(&format!("{f}/{rel}"));
@@ -646,13 +646,12 @@ fn started_answers(
 }
 
 // What `check_declared` asks, with no legend read (the pool walked only when a declaration names a map): whether a declaration answers
-// this delta, why not, and the started task; the refusal's words for each declaration whose form owes nothing anyone can run (449
-// T238).
+// this delta, why not, and the started task; and the refusal's words for each declaration whose form owes nothing anyone can run.
 pub(super) struct Forms {
     // A line naming the started task as its own (`started_answers`).
     pub answered: bool,
-    // The delta's commit `Occasion:` lines owing a review someone can run, each of which answers the delta at `--check-declared`; at
-    // `--check-drawn` one naming an element its map's current drawing does not hold answers nothing (`answers_drawn`, D9c).
+    // The delta's commit `Occasion:` lines that are well formed, each of which answers the delta at `--check-declared`; at
+    // `--check-drawn` one naming an element its map's current drawing does not hold answers nothing (`answers_drawn`).
     pub tweak: Lines,
     // Why no line answers it, for the refusal.
     pub why: String,
@@ -672,8 +671,7 @@ pub(super) fn forms(root: &Path, base: &str, started: Option<&Started>) -> Forms
     let mut pool = Pool { root, names: None };
     let misformed = misformed(&sources, &mut pool);
     let (answered, why, task) = started_answers(root, &features, &mut shown, started);
-    // a commit line answers only as one owing a review someone can run (449 T238 round 2: `Occasion: bogus: x` answered, as a section
-    // did); its form is never refused, but a later commit can carry a line that answers
+    // a commit line answers only where it is well formed; its form is never refused, but a later commit can carry a line that answers
     let tweak = sources
         .iter()
         .filter(|(s, _)| s == TWEAK)
@@ -694,9 +692,9 @@ pub(super) fn forms(root: &Path, base: &str, started: Option<&Started>) -> Forms
     }
 }
 
-// Whether a well-formed commit line still answers once the drawings are current (449 T238 round 2, the plan review's D9c): a glyph line
-// naming an element its map's CURRENT drawing does not hold answers nothing (it owes no unit, so the code it answered for would ship
-// unreviewed); any other line - and one whose map is not current (D9r) - answers as at `--check-declared`.
+// Whether a well-formed commit line still answers once the drawings are current: a glyph line naming an element its map's current
+// drawing does not hold answers nothing, since it owes no unit and the code it answered for would ship unreviewed. Any other line, and
+// one whose map is not current, answers as at `--check-declared`.
 fn answers_drawn(tree: &Tree, kind: &str, arg: &str) -> bool {
     if !matches!(kind, "glyph-redrawn" | "placement-changed") {
         return true;
@@ -764,14 +762,14 @@ pub fn declared(tree: &Tree, base: &str) -> Declared {
     out
 }
 
-// The refusal when a declared glyph line names an element its map's CURRENT drawing does not hold (449 T238 round 2, the plan review's
-// D9: it became a unit on no map, which nobody can run), else None. The review gate asks it after it redraws the maps not current,
-// where it asks what is owed: `--check-declared` runs before the redraw and so cannot tell a stale drawing from a wrong name.
-#[must_use]
+// The refusal, or None. A declared glyph line that names an element its map's current drawing does not hold is refused: its unit would
+// be on no map, which nobody can run. So is a delta whose placement code is answered only by commit `Occasion:` lines that each name
+// such an element, as undeclared: those lines owe no unit, so the code would ship unreviewed. The commit line itself is never refused,
+// since a commit message cannot be rewritten.
 //
-// And (D9c) a delta whose placement code only commit `Occasion:` lines answered, each naming an element its map's current drawing does
-// not hold, is refused as undeclared: such a line owes no unit, so the code would ship unreviewed (before D9 the unit on no map held the
-// landing). The line itself is never refused, a commit message not being rewritable.
+// The review gate asks this after it has redrawn the maps that are not current; `--check-declared` runs before the redraw and cannot
+// tell a stale drawing from a wrong name.
+#[must_use]
 // PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable
 pub fn check_drawn(root: &Path) -> Option<String> {
     let (base, _) = super::base_of(root);

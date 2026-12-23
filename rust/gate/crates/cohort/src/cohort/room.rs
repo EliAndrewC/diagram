@@ -1,7 +1,9 @@
-// The room table (405 T113; feature 449 T068, from `room_table.py`): one row per spacing or size knob, printed when what failed is a FIT failure.
+// The room table: one row per spacing or size knob, printed when what failed is a fit failure, something that did not fit where it
+// stands.
 //
-// WHY (the GM, 2026-10-21; the round arbiter's tooling fix on `ask:set-down-T26`): two room probes widened `grow_gap` while the seating band
-// stayed the same size, so they dealt the same seats into the same band - tighter packing, not more room - and were read as "room fails".
+// Each row says whether the seating band grows with its knob. Widening a gap while the band stays the same size deals the same
+// seats into the same band, which is tighter packing and not more room; a probe that does so and fails has not shown that more room
+// fails.
 
 use std::fmt::Write as _;
 use std::path::Path;

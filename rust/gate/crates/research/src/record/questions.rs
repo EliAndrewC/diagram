@@ -1,7 +1,7 @@
-// The record's questions, one stem each, in one flat directory (`record/questions.py`, feature 303; ported by feature 449 T144): a
-// question's research page `NNNN-<slug>.html`, its drawing page `NNNN-<slug>.drawing.html`, and beside each its `.notes.html` and
-// `.originals.html`. A research page states its tags; a drawing page beside it inherits them; a lone drawing page says which question it is
-// about, or states its own. Nothing guesses: a file it does not recognize is a refusal naming it, and a load gathers every refusal.
+// The record's questions, one stem each, in one flat directory: a question's research page `NNNN-<slug>.html`, its drawing page
+// `NNNN-<slug>.drawing.html`, and beside each its `.notes.html` and `.originals.html`. A research page states its tags; a drawing page
+// beside it inherits them; a lone drawing page says which question it is about, or states its own. Nothing is guessed: a file whose name
+// is not recognized is a refusal naming it, and a load gathers every refusal of the questions.
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
@@ -32,7 +32,7 @@ static COMMENT: LazyLock<Regex> = LazyLock::new(|| re(r"(?s)<!--.*?-->"));
 static TERMS: LazyLock<Regex> = LazyLock::new(|| re(&format!("[,{SPACE_CLASS}]+")));
 static NUMBER: LazyLock<Regex> = LazyLock::new(|| re(r"^\d{1,4}\z"));
 
-// `int()` of a run of Unicode digits.
+// The number a run of Unicode digits writes; a character that is no digit is passed over.
 #[must_use]
 pub fn digits_value(text: &str) -> u64 {
     text.chars()
@@ -129,19 +129,16 @@ impl Record {
         }
     }
 
-    // The page of this file name (`by_file`).
     #[must_use]
     pub fn by_file(&self, file: &str) -> Option<&Page> {
         self.files.get(file).and_then(|r| self.at(*r))
     }
 
-    // The first page with this heading id (`by_id`).
     #[must_use]
     pub fn by_id(&self, id: &str) -> Option<&Page> {
         self.ids.get(id).and_then(|r| self.at(*r))
     }
 
-    // The question of this stem (`by_stem`).
     #[must_use]
     pub fn by_stem(&self, stem: &str) -> Option<&Question> {
         self.stems.get(stem).map(|i| &self.questions[*i])
@@ -175,13 +172,13 @@ impl Record {
     // The question a page belongs to.
     //
     // # Panics
-    // A page of another record (Python's `KeyError`).
+    // A page of another record.
     #[must_use]
     pub fn question_of(&self, page: &Page) -> &Question {
         &self.questions[self.stems[&page.stem]]
     }
 
-    // Pages in presentation order: level, then identity number, then research before drawing (spec FR-011).
+    // Pages in presentation order: level, then identity number, then research before drawing.
     #[must_use]
     pub fn ordered<'a>(&self, pages: &[&'a Page]) -> Vec<&'a Page> {
         let rank = |p: &Page| {
@@ -212,15 +209,15 @@ impl Record {
         self.ordered(&mine)
     }
 
-    // Does this section, or a subsection, home a page of this half? An empty section is omitted (FR-013).
+    // Does this section, or a subsection, home a page of this half? The site leaves out a section that does not.
     #[must_use]
     pub fn holds(&self, section: &Section, half: &str) -> bool {
         !self.in_section(&section.id, half).is_empty()
             || section.sections.iter().any(|s| self.holds(s, half))
     }
 
-    // The pages a tool's `Q=` or `IN=` names (spec 303 FR-019), in presentation order: a stem's number, a page's file name, a section's
-    // id (its subsections' questions too), or a tag's id in any facet; several terms joined.
+    // The pages a tool's `Q=` or `IN=` names, in presentation order. A term is a stem's number, a page's file name, a section's id (its
+    // subsections' questions too), or a tag's id in any facet; several terms give the pages of them all.
     #[must_use]
     pub fn select(&self, term: &str) -> Vec<&Page> {
         let mut out: Vec<&Page> = Vec::new();
@@ -279,7 +276,7 @@ pub fn text_of(markup: &str) -> String {
     collapse(&drop_all(&TAG, &drop_all(&XREF, markup)))
 }
 
-// (heading id, heading text) of a page, comments ignored; None where it has no `<h2 id=...>`.
+// (heading id, the heading's markup) of a page, comments ignored; None where it has no `<h2 id=...>`.
 #[must_use]
 pub fn heading(text: &str) -> Option<(String, String)> {
     let plain = drop_all(&COMMENT, text);
@@ -388,7 +385,7 @@ fn check_slug(q: &Question, errors: &mut Vec<String>) {
     }
 }
 
-// A question's stated tags and `about:`, with the refusals of spec FR-007.
+// Reads a question's stated tags and `about:` from its pages, and refuses a page that states what its kind may not or lacks what it must.
 fn tags(q: &mut Question, vocab: &Vocabulary, errors: &mut Vec<String>) {
     let has_research = q.research.is_some();
     let pages: Vec<Page> = q.pages().into_iter().cloned().collect();
@@ -449,7 +446,7 @@ fn tags(q: &mut Question, vocab: &Vocabulary, errors: &mut Vec<String>) {
     }
 }
 
-// Every question, tagged and homed, or a `QuestionError` naming every refusal (spec FR-007, FR-010).
+// Every question, tagged and homed, or a `QuestionError` naming every refusal.
 //
 // # Errors
 // The vocabulary's or the contents' refusal (`ContentsError`), an unreadable page, or every refusal of the questions gathered.

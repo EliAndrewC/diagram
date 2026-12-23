@@ -1622,6 +1622,7 @@ dependencies = [
  "l7r_gate_trials",
  "l7r_gate_uncited",
  "l7r_hooks",
+ "l7r_lane",
  "l7r_records",
  "serde",
  "serde_json",

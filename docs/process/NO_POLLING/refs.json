@@ -183,12 +183,8 @@
     "rust/gate/crates/core/src/comment_form/only/tests.rs",
     "rust/gate/crates/core/src/ident_scope.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/generated.rs",
-    "rust/gate/crates/land_hand_in/src/hand_in/tests/regenerated.rs",
     "rust/gate/crates/pages/src/runner.rs",
     "rust/gate/crates/plan/src/plan/procedure/apply/tests.rs",
-    "rust/gate/crates/process_checks/src/checks/process_idents/expand.rs",
-    "rust/gate/crates/process_checks/src/checks/process_idents/history_gaps.rs",
-    "rust/gate/crates/process_checks/src/checks/process_idents/rewrite.rs",
     "rust/gate/crates/task_add/src/task_add/tests/procedure.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
     "rust/gate/crates/tree/src/lock.rs",
@@ -243,14 +239,6 @@
     {
       "file": "docs/process/NO_POLLING/ident.json",
       "name": "rust/gate/crates/pages/src/runner/tests.rs"
-    },
-    {
-      "file": "docs/process/NO_POLLING/ident.json",
-      "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests/expand.rs"
-    },
-    {
-      "file": "docs/process/NO_POLLING/ident.json",
-      "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests/rewrite.rs"
     },
     {
       "file": "docs/process/NO_POLLING/ident.json",
@@ -459,14 +447,6 @@
       "rule": "NO_POLLING.slow_waits"
     },
     {
-      "file": "rust/gate/crates/process_checks/src/checks/process_idents/expand.rs",
-      "rule": "NO_POLLING.busy_waits"
-    },
-    {
-      "file": "rust/gate/crates/process_checks/src/checks/process_idents/rewrite.rs",
-      "rule": "NO_POLLING.busy_waits"
-    },
-    {
       "file": "rust/gate/crates/tree/src/lock.rs",
       "rule": "NO_POLLING.make_waits_scoped"
     },
@@ -517,6 +497,10 @@
     {
       "file": "rust/guard/command_rules/src/guards/no_poll_hooks.rs",
       "rule": "NO_POLLING.untracked_runs"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/no_poll_hooks.rs",
+      "rule": "NO_POLLING.waiter_backgrounded"
     },
     {
       "file": "rust/guard/command_rules/src/guards/no_poll_hooks/pace.rs",

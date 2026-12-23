@@ -1,9 +1,10 @@
 // The progress checks' live readers (501 T34, `super`): the lane's log, the branches' reflogs, the processes under `/proc` and a
 // run's attempt log.
 
-use std::path::Path;
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
 
-use super::{Branch, Seen, Taker, DEVELOP, MAIN, TOKENS_VAR};
+use super::{Branch, Seen, Taker, Tier, DEVELOP, MAIN, TOKENS_VAR};
 
 // The names of the processes that take compiler tokens: `make`, `cargo` and `rustc` by name, the gate's programs by prefix.
 #[must_use]
@@ -88,6 +89,42 @@ pub fn read(common: &Path, proc: &Path) -> Seen {
         main,
         takers: takers(proc),
     }
+}
+
+// The build slots' logs, older first (`rustc`'s `slot/mark.rs`), and the variable that names their directory.
+const HOLDS: [&str; 2] = ["holds.1.jsonl", "holds.jsonl"];
+const SLOT_DIR: &str = "L7R_BUILD_SLOT_DIR";
+
+// The crates the build slots' log shows built in `tier`'s tree under `common` since `since` (epoch seconds), each once: its `Hold`
+// rows naming that tree. None where no such log stands.
+#[must_use]
+pub fn built(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    tier: &Tier,
+    since: f64,
+) -> Option<usize> {
+    let home = || Some(Path::new(&env("HOME")?).join(".cache/l7r-build-slots"));
+    let dir = env(SLOT_DIR).map(PathBuf::from).or_else(home)?;
+    let tree = l7r_base::layout::Layout::from_common(common).role_tree(tier.tree);
+    let tree = tree.display().to_string();
+    let from = crate::watchdog::stamp(since);
+    let texts: Vec<String> = HOLDS
+        .iter()
+        .filter_map(|f| std::fs::read_to_string(dir.join(f)).ok())
+        .collect();
+    let crates: BTreeSet<String> = texts
+        .iter()
+        .flat_map(|t| t.lines())
+        .filter(|l| l.contains(&tree))
+        .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
+        .filter(|v| v["ev"] == "Hold" && v["clone"] == tree.as_str())
+        // both stamps to the second: `2026-12-22T14:04:32`
+        .filter(|v| v["t0"].as_str().and_then(|t| t.get(..19)) >= from.get(..19))
+        .flat_map(|v| v["crates"].as_array().cloned().unwrap_or_default())
+        .filter_map(|c| c.as_str().map(str::to_owned))
+        .collect();
+    (!texts.is_empty()).then_some(crates.len())
 }
 
 // The attempt log of run `id` in `dir` (the lane's `attempts`): `<id>.log`, else the newest `<id>-*.log`; its path and text.

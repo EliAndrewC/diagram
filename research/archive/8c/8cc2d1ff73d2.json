@@ -1,14 +1,17 @@
 {
- "captured": "2026-12-14T01:45:48+00:00",
+ "captured": "2026-12-23T10:00:49+00:00",
  "final_url": "https://www.gutenberg.org/cache/epub/25273/pg25273.txt",
  "first": "8c/8cc2d1ff73d2/20261214T014547Z",
  "gm_copies": [],
  "keys": [
-  "tiangong-kaiwu-hushi"
+  "tiangong-kaiwu-hushi",
+  "tiangong-kaiwu-taoyan"
  ],
- "notes": [],
+ "notes": [
+  "0360-what-did-a-bow-and-a-bowstring-cost.notes.html"
+ ],
  "outcome": "archived",
- "path": "8c/8cc2d1ff73d2/20261214T014547Z",
+ "path": "8c/8cc2d1ff73d2/20261223T100047Z",
  "reason": "",
  "revision": "",
  "sha256": "ca894981af459afe55874458b9b9b14a4fc91d1069d955e27f33b4adac740632",

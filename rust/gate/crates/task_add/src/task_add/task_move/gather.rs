@@ -1,11 +1,10 @@
-// The open boxes a move carries (489 D8, FR-004): every open box of the closing feature, from tasks.md, the parts its index lists
-// and then every other file under its `tasks/`, unlisted or stale (485's three), in name order - FR-004 and FR-007 set no
-// listed-parts limit.
+// The open boxes a move carries: every open box of the closing feature, from tasks.md, the parts its index lists and then every other
+// file under its `tasks/`, in name order. An unlisted part is read too, or a task that stands there alone would be lost at the close.
 //
-// A box standing twice - the same id and the same text - is carried once, its listed copy the one carried, every copy ticked at the
-// move (D12). A box the move cannot place is REFUSED BY NAME (its file, line and id), the move writing nothing: two open boxes of one
-// id whose text differs, and an open box in an unlisted part whose id is ticked or archived elsewhere in the feature (485 T177's
-// stale T57). The GM review box (`- [ ] GM review`) carries no id and is no task: it stays.
+// A box standing twice, the same id and the same text, is carried once, and every copy is ticked. A box that cannot be placed is REFUSED
+// BY NAME and the move writes nothing: two open boxes of one id whose text differs, or an open box in an unlisted part whose id is ticked
+// or archived elsewhere in the feature, which is a stale copy. The GM review box (`- [ ] GM review`) carries no id and is no task: it
+// stays.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

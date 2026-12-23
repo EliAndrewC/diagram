@@ -1,5 +1,5 @@
-// A folded finding (468 T152): answered in its batch as a deferral is, handed to the next fix-up once, to a restart of that fix-up
-// again, to no other batch's after.
+// A folded finding: answered in its batch as a deferral is, handed to the next fix-up once, to a restart of that fix-up again, to no
+// other batch's after.
 
 use serde_json::json;
 
@@ -78,7 +78,7 @@ fn a_fold_handed_to_a_voided_fix_up_is_handed_out_again_and_the_fix_up_check_is_
     fold(common, "u", "lane-125", "f1").unwrap();
     let one = pending(&read(common), "lane-126");
     hand(common, "v", "lane-126", &one).unwrap();
-    // review f221 of lane-164: the check of lane-126's fix-up is told the fold, under its own heading
+    // the check of the fix-up handed the fold is told the fold, under its own heading
     let log = read(common);
     assert_eq!(handed(&log, "lane-126"), one);
     assert!(handed(&log, "lane-127").is_empty());

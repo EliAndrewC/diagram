@@ -1,4 +1,4 @@
-// A claim on a tagged item held to its tag, and its class flip moving no fingerprint (feature 451 T187).
+// A claim on a tagged item is held to its tag, and changing its class to match moves no fingerprint.
 
 use l7r_gate_core::record::testkit::put;
 
@@ -69,8 +69,8 @@ fn a_convention_takes_only_items() {
     assert!(parse_claim("a - CONVENTION").is_ok());
 }
 
-// 451 T200: an item moved to another question's page is named with the pointer to write there, its class held to the moved tag; an id
-// two other pages tag is no move the tool can name.
+// An item tagged on another question's page is named with the pointer to write there, its class held to the tag there; an id that two other
+// pages tag cannot be told apart, so no pointer is given.
 #[test]
 fn a_moved_item_is_named_with_its_new_pointer() {
     let root = crate::claims::tests::fixture("claims-item-moved");
@@ -93,8 +93,8 @@ fn a_moved_item_is_named_with_its_new_pointer() {
     assert!(disagreements(&root, &[unit(&claim)])[0].contains("which no tag on that page carries"));
 }
 
-// A split is a move (the GM 2026-11-23): where the cited page's split pointer directs the reader to the page that now tags the item,
-// the claim is followed there and owes no edit; held to that tag's class; two reached pages tagging it are refused, naming the case.
+// Where the cited page's split pointer leads to the page that now tags the item, the claim is followed there, owes no edit and is held to
+// that tag's class. Where two pages it reaches tag the item, the claim is named and must say which it means.
 #[test]
 fn a_moved_item_the_cited_page_points_to_is_followed_and_owes_no_edit() {
     let root = crate::claims::tests::fixture("claims-item-followed");
@@ -128,7 +128,7 @@ fn a_moved_item_the_cited_page_points_to_is_followed_and_owes_no_edit() {
 
 #[test]
 fn a_claim_on_an_unresearched_item_names_it_and_its_flip_to_a_finding_moves_no_fingerprint() {
-    // feature 451 T236 (the GM 2026-11-25): a tag may say UNRESEARCHED, and the claim on it writes the backing the check asks for
+    // a tag may say UNRESEARCHED, and a claim on it writes the backing that the check asks for
     let root = crate::claims::tests::fixture("claims-item-unresearched");
     put(&root, FILE, &tagged("UNRESEARCHED", "UNRESEARCHED"));
     let unres = format!("shrine tree - UNRESEARCHED {FILE}#tree: a tree beside the shrine");
@@ -140,7 +140,7 @@ fn a_claim_on_an_unresearched_item_names_it_and_its_flip_to_a_finding_moves_no_f
     let said = disagreements(&root, &[unit(&attested)]);
     let want = format!("write its backing `UNRESEARCHED {FILE}#tree`");
     assert!(said[0].contains(&want), "{said:?}");
-    // the backlog's life: searched and found, the flip moves no fingerprint
+    // once the item is searched and found, the flip moves no fingerprint
     assert_eq!(
         claim.normalized(),
         parse_claim(&attested).unwrap().normalized()
@@ -149,6 +149,6 @@ fn a_claim_on_an_unresearched_item_names_it_and_its_flip_to_a_finding_moves_no_f
         crate::claims::grammar::label_free(&unres),
         crate::claims::grammar::label_free(&attested)
     );
-    // a bare UNRESEARCHED still takes no page alone
+    // an UNRESEARCHED claim still may not name a page without an item
     assert!(parse_claim(&format!("shrine tree - UNRESEARCHED {FILE}: x")).is_err());
 }

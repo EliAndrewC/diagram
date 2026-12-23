@@ -1,0 +1,16 @@
+{
+ "captured": "2026-12-23T11:01:35+00:00",
+ "final_url": "https://ir.kagoshima-u.ac.jp/record/10616/files/samono_p.161-180.pdf",
+ "first": "bf/bf219ba351ef/20261223T110107Z",
+ "gm_copies": [],
+ "keys": [
+  "watanabe-2011-iso-kiln-firebrick"
+ ],
+ "notes": [],
+ "outcome": "partial",
+ "path": "bf/bf219ba351ef/20261223T110107Z",
+ "reason": "HTTP 406",
+ "revision": "",
+ "sha256": "f3f3a2b772fc88392c6efc02d9c01c222d22aea9c87dbcf32ee591d8beaa2ae9",
+ "url": "https://ir.kagoshima-u.ac.jp/record/10616/files/samono_p.161-180.pdf"
+}

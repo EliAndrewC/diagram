@@ -1,6 +1,6 @@
-// Python's expressions, as the grammar of `ast.parse` reads them (feature 449 T134): each node in `CPython`'s shape, its children
-// in `CPython`'s field order (an `IfExp`'s test before its body, a `Dict`'s keys before its values, a call's keywords after every
-// positional argument), so `ast.walk`'s order holds.
+// Python's expressions, by the grammar `ast.parse` follows. Each node has `CPython`'s shape and its children stand in `CPython`'s field
+// order (an `IfExp`'s test before its body, a `Dict`'s keys before its values, a call's keywords after every positional argument),
+// because the walk's order has to be `ast.walk`'s.
 
 use super::lex::{Hole, Tok};
 use super::{node, other, Callee, Node, Parser, What, KEYWORDS, R};

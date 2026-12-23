@@ -1,19 +1,18 @@
-// THE LANDINGS READER (490 T14, moved from 485 T160): a task has landed on `origin/main` where its box was ticked there - its open
-// box (`- [ ] T<n> `) left its feature's `tasks.md` (or a part of it) in a commit that added no open box of that id back, and a
-// ticked box of that id (`- [x] T<n> `, no `Withdrawn`) was added under the same feature by any commit read, the tick's move to an
-// archive part as much as the tick in place. A later commit that adds the open box back (an eject's revert) takes the landing
-// out again; each `(feature, task)` counts once.
+// How many tasks have landed on `origin/main`, read from the boxes of the task files. A task has landed where:
+// - its open box (`- [ ] T<n> `) left its feature's `tasks.md`, or a part of it, in a commit that added no open box of that id back; and
+// - a ticked box of that id (`- [x] T<n> `, not marked `Withdrawn`) was added under the same feature by any commit read, whether the
+//   box was ticked in place or moved to an archive part.
+// A later commit that adds the open box back, as when a landing is taken out again, takes the landing out of the count. Each
+// `(feature, task)` counts once.
 //
-// Read from the boxes, never the tick commits' subjects: 479 T05's reader counted only `<feature>: T.. ticked (make land)`, and
-// since 2026-12-08 a box ticks on its way to develop under other subjects - `<feature> T<n> ticked (promoted onto develop,
-// check-<n>)` to 2026-12-14, the hand-in's own commit since - so `git log 99c23064bb..origin/main` on 2026-12-16 held 22 make-land
-// subjects against 207 promotion ones, and REVIEWER_CALIBRATION's 100-landings trigger was never owed (485 T138). The box diff is
-// the one record every road writes; `make tick`'s own subjects, 33 since 2026-12-15, were the only tick subjects left on main by
-// 2026-12-21 (`git log --since=2026-12-15 origin/main`), the hand-ins' boxes uncounted by any subject reader.
+// The boxes are read and not the subjects of the commits that tick them, because a box can be ticked in several ways, by a hand-in
+// or by `make tick` for example, each with a commit subject of its own. A reader of one subject misses most landings, so that a
+// trigger which waits for a number of them never comes due. The change of the box is the one thing they all write.
 //
-// Its cost (2026-12-21, this tree, wall): the diff of the task files alone over `99c23064bb..origin/main` 2.1 s and 9.9 MB, against
-// 11.8 s and 62 MB over `specs/` whole; over main's whole history 31 s, so a run reads from a trigger's day (`--since`).
-// Mirrors `measure_time`'s `task_time/ticked.rs` (461 T245), which reads develop's first parent for the task time report.
+// Only the task files are read: a diff of all of `specs/` takes over five times as long. A run reads from a trigger's day (`--since`):
+// main's whole history takes half a minute.
+//
+// `measure_time`'s `task_time/ticked.rs` reads the same boxes on the first parents of `develop` and HEAD, for the task time report.
 
 use std::collections::BTreeSet;
 
@@ -24,8 +23,8 @@ type Key = (String, String);
 const MARK: &str = "@@commit ";
 
 // The task files of every feature in either layout (`l7r_records::features::lookup`: `specs/<feature>/`, and
-// `specs/<folder>/features/<feature>/`), one level a `*`: a `**` keeps git from pruning the walk by directory, 5.1 s against 3.7 s
-// over `origin/main` from 2026-12-09, the same 8,559,035 bytes (2026-12-21, wall).
+// `specs/<folder>/features/<feature>/`), a `*` for each level: a `**` keeps git from pruning the walk by directory, which took more
+// than a third longer over the same output.
 const PATHS: [&str; 8] = [
     ":(glob)specs/*/tasks.md",
     ":(glob)specs/*/tasks/*",
@@ -51,7 +50,7 @@ pub fn args(range: &str, since: Option<&str>) -> Vec<String> {
     ]
     .map(str::to_owned)
     .to_vec();
-    // git reads a year past 2100 as no date and lists everything: such a day is left to the per-commit filter alone
+    // git reads a year past 2100 as no date and lists everything, so such a day is left to `landed`'s own filter
     if let Some(day) = since.filter(|d| d.get(..4).is_some_and(|y| y < "2100")) {
         out.push(format!("--since={day}T00:00:00"));
     }

@@ -1,5 +1,5 @@
-// A builder's filtered test run (feature 451 T435, `only.rs`): the filter reaches every test binary, the run is kept as no crate's
-// green, and its `test` Phase line is marked.
+// A builder's filtered test run (`only.rs`): the filter reaches every test binary, the run is kept as no crate's green, and its `test`
+// Phase line is marked.
 
 use serde_json::Value;
 
@@ -145,7 +145,7 @@ fn a_filter_that_runs_no_test_fails_its_crate() {
 #[test]
 fn a_fresh_filtered_run_hands_the_words_to_cargo_and_keeps_nothing() {
     let (root, world) = built("only");
-    // no doc pass, a fenced block or none (477 T574)
+    // no doc pass, whether or not a source holds a fenced block
     let world = only(world, &["carry", "phase"]);
     assert_eq!(
         answer(&world, "test", &["rust/a".to_owned()], false).code,
@@ -164,7 +164,7 @@ fn a_fresh_filtered_run_hands_the_words_to_cargo_and_keeps_nothing() {
         .filter(|c| c.starts_with("test --tests --quiet"))
         .collect();
     assert_eq!(run.len(), 1, "{run:?}");
-    // then libtest's pretty lines, which a run past its bound names its tests still running by (497 T10)
+    // then libtest's pretty lines, from which a run past its bound names its tests still running
     assert!(
         run[0].ends_with("rust/b/Cargo.toml -- carry phase --format pretty"),
         "{run:?}"
@@ -245,9 +245,9 @@ fn edit(root: &Path, world: &World, krate: &str, tag: &str, red: bool) {
     }
 }
 
-// 477 T87, the run order of 477 T86's tree: a crate green and kept, its source edited, filtered runs (red, then green) and a whole
-// run of it beside a second crate; then only the second crate edited and both run whole again. The edited crate runs whole, never
-// standing on the green kept before its edit; it stands only after a whole green of its current code, its key unmoved since.
+// A crate green and kept, its source edited, then filtered runs of it (red, then green), a whole run of it beside a second crate, and a
+// whole run of both once only the second is edited. The edited crate is run whole, never standing on the green kept before its edit; it
+// stands only after a whole green of its current code, its key unmoved since.
 #[test]
 fn an_edit_s_filtered_runs_leave_its_crate_owed_and_only_a_whole_green_of_it_stands() {
     let (root, world) = built("t87-old");
@@ -277,7 +277,7 @@ fn an_edit_s_filtered_runs_leave_its_crate_owed_and_only_a_whole_green_of_it_sta
     );
     let stands = said.contains("test unchanged on rust/b") && !said.contains("unchanged on rust/a");
     assert!(stands, "{said}");
-    // the second crate edited alone (477 T86's test split), the whole run again: now the first stands, on the green just kept
+    // the second crate edited alone, the whole run again: now the first stands, on the green just kept
     edit(&root, &world, "b", "t87-split", false);
     let (ran, said) = whole(&world, &["a", "b"]);
     assert_eq!(
@@ -291,8 +291,8 @@ fn an_edit_s_filtered_runs_leave_its_crate_owed_and_only_a_whole_green_of_it_sta
     assert!(stands, "{said}");
 }
 
-// 502 T26: a program the checks run finds their freed memory given back while they wait on it (before, `test --dependents` held 318 MB
-// through cargo's minutes, 13 of them live).
+// A program the checks run finds their freed memory given back while they wait on it: a run would otherwise hold hundreds of megabytes
+// it no longer uses through cargo's minutes.
 #[test]
 fn a_run_is_waited_on_with_freed_memory_given_back() {
     assert!(l7r_gate_core::given_back(|script| {

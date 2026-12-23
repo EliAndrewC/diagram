@@ -15,7 +15,7 @@ fn budgets() -> Value {
 
 #[test]
 fn a_form_stands_in_its_own_table_at_its_own_sizes_out_of_the_whole_roll() {
-    // feature 449 T226: the polder's stages were counted by no `make work-budget`, so its audit bundle carried no counts
+    // the polder's stages are counted too: without them its audit bundle would carry no counts
     let (counts, _) = parse(&(LINES.to_owned() + FORM)).unwrap();
     let t = table(&counts, &budgets());
     assert_eq!(t.len(), 5);
@@ -171,7 +171,7 @@ fn a_run_prints_the_table_and_writes_nothing_unasked() {
 #[test]
 fn write_replaces_the_record_and_files_the_run() {
     let root = world("wb-write", &driver());
-    // the run is keyed on the tree's code, which git lists: outside a repository the write fails before it counts (feature 449 T259)
+    // the run is keyed on the tree's code, which git lists: outside a repository the write fails before it counts
     assert!(cli(&["--write".to_owned()], &root).stderr.contains("git"));
     git_init(&root);
     std::fs::create_dir_all(root.join("rust/phases/src")).unwrap();
@@ -202,7 +202,7 @@ fn write_replaces_the_record_and_files_the_run() {
         .collect();
     assert_eq!(filed.len(), 1);
     assert!(filed[0].file_name().to_string_lossy().contains("-rust-"));
-    // the run carries the key of the code it counted, the ratchet's key of the same reads
+    // the run carries the key of the code it counted
     let run: Value =
         serde_json::from_str(&std::fs::read_to_string(filed[0].path()).unwrap()).unwrap();
     assert_eq!(

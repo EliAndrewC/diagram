@@ -1,5 +1,5 @@
-// A changed crate's own tests that reach its change (489 T80, `reaching.rs`): `make builder-checks` ran every test of each crate it
-// was given, 4,193 s of changed crates' tests in 18.3 h (489 T70).
+// A changed crate's own tests that reach its change (`reaching.rs`), so that `make builder-checks` need not run every test of each crate
+// it is given.
 
 use super::reach::part_of;
 use super::*;
@@ -113,7 +113,7 @@ fn a_changed_test_runs_and_a_changed_helper_runs_the_tests_that_call_it() {
     assert_eq!(on_a(&root, &world), ["a-lib tests::helped tests::others"]);
 }
 
-// `measure_time` keeps 11 modules' tests in a file a `#[path]` names: libtest knows them by their module, never the file.
+// Tests kept in a file that a `#[path]` names: libtest knows them by their module, never by the file.
 #[test]
 fn a_test_file_a_path_names_is_its_module_s() {
     let (root, world) = shape();
@@ -256,8 +256,7 @@ fn a_red_test_fails_the_run_and_a_bare_or_unknown_name_is_read_as_any_run_s() {
     assert_eq!(parse(&own(&["lint", "--reaching"])), None);
 }
 
-// Seven tests of `lane`, `task` and `guard/shared` the scan never saw: an attribute of several lines stood between `#[test]` and the
-// function.
+// An attribute of several lines between `#[test]` and the function does not hide the test from the scan.
 #[test]
 fn a_test_under_an_attribute_of_several_lines_is_a_test() {
     let (root, world) = shape();

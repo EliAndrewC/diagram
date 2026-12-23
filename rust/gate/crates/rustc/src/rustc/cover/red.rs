@@ -1,17 +1,13 @@
-// A RED COVERAGE RUN SAYS WHICH STEP FAILED (feature 462 T584). One line stood for every failure - "the coverage run failed on
-// <crate> - fix what it names (a failing test)" - and on 2026-11-28 a landing's gate went red on it with every test green: `cargo
-// llvm-cov report` had failed on profiles cut short (462 T575's case,
-// `docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/t572-red-run.txt`:
-// 32 passed, then `no profile can be merged`), no test was named because none had failed, and a builder took half an hour to find
-// the step. A run's failures are told apart where they happen ([`Step`]) and each says its own fix; the red run's whole output is
-// kept in a file its line names ([`keep`]), since four thousand characters of a report's failure were its warnings alone.
+// A red coverage run says which step failed. A run can go red with every test green, where `cargo llvm-cov report` itself fails, and one
+// line for every failure would send its reader looking for a failing test that does not exist. So a run's failures are told apart
+// where they happen ([`Step`]), and each says its own fix. The red run's whole output is kept in a file its line names ([`keep`]),
+// since the end of a failed report's output can be warnings alone.
 //
-// A REPORT THAT REFUSES A CUT PROFILE: THE CRATE'S COVERAGE IS RUN AGAIN, ONCE ([`cut_profiles`], `run_one`). The cheaper mend,
-// dropping the cut profiles and reporting over the rest, is unsound one way: a cut profile loses its process's counts, so a line
-// only that process reached would be listed as unreached - a red naming lines a test does reach. (It could never pass a crate
-// falsely; it is the red that would mislead.) A second run of the tests writes whole profiles or shows the cut is no accident of a
-// busy disk, and the line says which. Label: guess - once, not twice, is a knob no measurement sets; T575 saw 2 of 8 runs cut beside
-// three disk writers (observed 2026-11-28, method: `t575-io.sh`).
+// Where the report refuses a profile cut short, the crate's coverage is run again, once ([`cut_profiles`], `run_one`). It would be
+// cheaper to drop the cut profiles and report over the rest, but a cut profile loses its process's counts, so a line that only that
+// process reached would be listed as unreached. That could never pass a crate falsely, but it would be a red that names lines a test
+// does reach. A second run of the tests writes whole profiles, or shows that the cut is no accident of a busy disk, and the line says
+// which. That it is run once more and not twice is a guess.
 
 use std::fmt::Write as _;
 use std::path::Path;

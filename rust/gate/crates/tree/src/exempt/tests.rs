@@ -1,4 +1,4 @@
-// The record's rules; the entries a stage's landing makes stale, and the entry no stage can name.
+// The record's rules: the entries that a stage's landing makes stale, and the entry that names no stage.
 
 use std::path::Path;
 
@@ -127,7 +127,7 @@ fn the_list_names_each_and_a_prune_drops_the_stale_ones_and_keeps_the_rest() {
     );
 }
 
-// `report` left with `codeid.py`'s coverage.py reader (feature 449 T247): it is refused as any unknown verb is.
+// `report` is no verb of the command, and is refused as any unknown word is.
 #[test]
 fn the_report_is_gone_and_an_unknown_verb_is_refused() {
     let dir = three("py");

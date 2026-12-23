@@ -1,4 +1,4 @@
-// The standing ground's unit tests (feature 444 T30).
+// The standing ground's unit tests.
 //
 // Research:
 //     the standing ground's tests - NONE: fixtures and assertions, deciding nothing about the place

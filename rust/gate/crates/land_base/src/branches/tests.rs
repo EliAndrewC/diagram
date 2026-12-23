@@ -1,4 +1,4 @@
-// The two branches (feature 461 T131), on a scratch repository with a bare origin: made once, moved forward, a lost swap told.
+// The two branches, on a scratch repository with a bare origin: made once, moved forward, a lost swap told.
 
 use std::path::{Path, PathBuf};
 
@@ -121,7 +121,7 @@ fn a_ref_git_will_not_make_is_refused_with_its_words() {
     assert_eq!(tip(&root, STAGING), Ok(None));
 }
 
-// 494 T53: another git process holds the ref's lock for a moment (496 T06's hand-in, 2026-12-18) - past git's own 0.1 s, within ours.
+// Another git process holds the ref's lock for a moment: past git's own 0.1 s, within ours.
 #[test]
 fn a_lock_let_go_within_the_wait_is_waited_out_and_one_held_past_it_is_refused() {
     let (_dir, root) = with_origin("tiers-swap-lock");

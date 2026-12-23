@@ -1,4 +1,4 @@
-// The wood share's unit tests (feature 444 T30).
+// The wood share's unit tests.
 //
 // Research:
 //     the wood's tests - NONE: fixtures and assertions, deciding nothing about the place

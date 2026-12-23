@@ -1,4 +1,6 @@
-// What `modal-depiction` reads beyond the modal and the rules (from `modal_bundle.py`, plan D13): each drawing page its `Drawing:` lists and each candidate its kind has, the knobs its conditions name (feature 374), the engine's claims citing those pages, and the glyph's crop - the one browser crate's `l7r-browser crop`, run as a program, only for this check (`ask:449-T88-bundles`; Playwright's `glyph_crop.py` until feature 449 T146).
+// What `modal-depiction` reads beyond the modal and the rules: each drawing page its `Drawing:` lists and each candidate its kind has,
+// the knobs its conditions name, the engine's claims citing those pages, and the glyph's crop, which the browser crate makes for this
+// check alone.
 
 use std::collections::HashSet;
 use std::fmt::Write as _;
@@ -23,22 +25,19 @@ const CLAIMS_INDEX: &str = "docs/generated/claims-index.json";
 // Where the pool pages a glyph is cropped from live; the hamlets are searched first.
 const POOL: &str = l7r_gate_pool::LIVE;
 const HAMLETS: &str = "hamlets";
-// How long the crop may take before the Python's `subprocess.TimeoutExpired`.
+// How long the crop may take before the bundle fails with a timeout.
 #[cfg(not(test))]
 const CROP_TIMEOUT: Duration = Duration::from_secs(180);
-// The tests' own for every page but the `slow` one, under the fake crop's 5 s sleep. It is a ceiling no green run waits out: the fake
-// crop of a page that is not slow ends in milliseconds, and the poll ends the wait at once, so only a crop that never ends pays it.
-// It was 300 ms (feature 449 T108), then 150 ms (T160), each "many times a start under load"; at 150 ms the `sh` fake's start was
-// outlasted at a load of 18 to 333 (the bundle binary 30 at once, three rounds), failing three crop tests' bundles with
-// `subprocess.TimeoutExpired` 18 times in 90 runs, measured 2026-11-27 (462 T107) - so 30 s, a GUESS knob only a hung crop pays.
-// The slow page's own 20 ms (`crop_timeout`) is what its timeout test waits, so this costs no test its time.
+// The tests' own for every page but the `slow` one, longer than the fake crop's 5 s sleep. No green run waits it out: the fake crop of
+// any other page ends in milliseconds and the poll sees it at once, so only a crop that never ends pays it. Under heavy load the fake's
+// start alone has outlasted 150 ms and failed good tests, so it is set far above that; the 30 s is a guess.
 #[cfg(test)]
 const CROP_TIMEOUT: Duration = Duration::from_secs(30);
 // How often the crop is asked whether it has finished: a twentieth of a second, against its three minutes.
 #[cfg(not(test))]
 const CROP_POLL: Duration = Duration::from_millis(50);
-// ...and every millisecond in the tests, whose fake crop is done in a few: the 50 ms step was waited out once a crop, most of five
-// tests' time against FR-008's tenth of a second (feature 449 T167).
+// ...and every millisecond in the tests, whose fake crop is done in a few: a step of 50 ms would be waited out once a crop, half of the
+// tenth of a second a test may take.
 #[cfg(test)]
 const CROP_POLL: Duration = Duration::from_millis(1);
 
@@ -47,9 +46,8 @@ const CROP_POLL: Duration = Duration::from_millis(1);
 fn crop_timeout(_page: &Path) -> Duration {
     CROP_TIMEOUT
 }
-// ...and in the tests, a page named `slow` 20 ms - the fake crop sleeps 5 s on it, so the timeout is all its test waits, and 150 ms of
-// it alone was past FR-008's tenth of a second; every other page keeps `CROP_TIMEOUT`, the ceiling a crop under load needs (feature
-// 449 T167, 462 T107).
+// ...and in the tests, 20 ms for a page named `slow`, on which the fake crop sleeps 5 s: the timeout is what its test waits, and a test
+// may take a tenth of a second. Every other page keeps `CROP_TIMEOUT`, the ceiling a crop under load needs.
 #[cfg(test)]
 fn crop_timeout(page: &Path) -> Duration {
     if page.to_string_lossy().contains("slow") {
@@ -74,9 +72,8 @@ static VIEWBOX: LazyLock<Regex> = LazyLock::new(|| pyre(r#"viewBox="([^"]*)""#))
 
 const LISTED: &str = "LISTED - a page the modal's Drawing: names - how our maps draw it";
 
-// The crop: the one browser crate's `crop` (feature 449 T146, `ask:449-phase4-slices` Q4), run as a program through the tree's launcher
-// (`scripts/gates/l7r-gate.sh browser crop <page> <key> <out>`), so the gate never compiles a browser; it ran `glyph_crop.py` by
-// `python3 -c` until then (`ask:449-T88-bundles` Q3).
+// The crop: the browser crate's `crop`, run as a program through the tree's launcher (`scripts/gates/l7r-gate.sh browser crop <page>
+// <key> <out>`), so that the gate never compiles a browser.
 #[cfg(not(test))]
 fn crop_command(root: &Path) -> Command {
     let mut cmd = Command::new(tree_of(root).join("scripts/gates/l7r-gate.sh"));
@@ -91,7 +88,7 @@ fn crop_command(_root: &Path) -> Command {
     cmd
 }
 
-// The claims-index rows whose cited pages include any of `files`, each with its verdict (plan D13).
+// The claims-index rows whose cited pages include any of `files`, each with its verdict.
 fn claims_citing(root: &Path, files: &[String]) -> Result<Vec<String>, Fail> {
     let path = root.join(CLAIMS_INDEX);
     if !path.is_file() || files.is_empty() {
@@ -125,13 +122,14 @@ fn claims_citing(root: &Path, files: &[String]) -> Result<Vec<String>, Fail> {
     Ok(out)
 }
 
-// The first pool page that draws the kind `key`, hamlets first and a hand sheet before a placer's draft; a SHEET kind on the sheets alone.
+// The first pool page that draws the kind `key`: hamlets first, and within a tier the pages of a folder named `-example` last. A map
+// named `-test` is passed over, and a SHEET kind is not looked for among the hamlets.
 fn pool_page_with(root: &Path, key: &str, sheet: bool) -> Option<PathBuf> {
     let marks = [
         format!("data-k=\"{key}\""),
         format!("data-k=\"{}\"", html_escape(key)),
     ];
-    // the live pool's folders from the one pool walk (feature 449 T220), each folder's pages asked of its listing
+    // the live pool's folders from the one pool walk, each folder's pages from its listing
     let pool = l7r_gate_pool::walk(root);
     let mut tiers: Vec<&str> = pool.in_tree(POOL).map(|m| m.tier.as_str()).collect();
     tiers.dedup();
@@ -173,7 +171,6 @@ fn pool_page_with(root: &Path, key: &str, sheet: bool) -> Option<PathBuf> {
     None
 }
 
-// `html.escape(text, quote=True)`: the guard's, one implementation (feature 449 T144).
 fn html_escape(text: &str) -> String {
     l7r_base::html_text::escape(text, true)
 }
@@ -183,7 +180,7 @@ fn chars_from(text: &str, at: usize, n: usize) -> String {
     text.chars().skip(at).take(n).collect()
 }
 
-// The kind's first glyph's drawn parts as the sheet's markup gives them (343's clerks--seats ruling, 2026-10-11).
+// The kind's first glyph's drawn parts as the sheet's markup gives them, handed over with the crop, and in its place where there is none.
 fn drawn_geometry(page: &Path, key: &str) -> String {
     let bytes = std::fs::read(page).unwrap_or_default();
     let text = crate::record::repo::universal(&String::from_utf8_lossy(&bytes));
@@ -244,7 +241,7 @@ fn click_target(found: &[Modal], key: &str, m: &Modal) -> String {
         )
 }
 
-// A crop of the kind's first glyph on a pool page (plan D13): false when the browser is not there or the glyph cannot be found.
+// A crop of the kind's first glyph on a pool page: false when the browser is not there or the glyph cannot be found.
 fn glyph_crop(root: &Path, page: &Path, key: &str, out: &Path) -> Result<bool, Fail> {
     let mut child = crop_command(root)
         .arg(page)
@@ -275,7 +272,8 @@ fn glyph_crop(root: &Path, page: &Path, key: &str, out: &Path) -> Result<bool, F
     clippy::case_sensitive_file_extension_comparisons,
     reason = "the record's page names, as `str.endswith` read them"
 )]
-// The drawing pages the modal's KIND may rest on beyond its own `Drawing:` list (the plan review of D13, rounds 2 and 3).
+// The drawing pages the modal's KIND may rest on beyond its own `Drawing:` list: those beside its Entry questions, those its Entry: or
+// Drawing: named at the merge base, and those its listed pages link to.
 fn drawing_candidates(root: &Path, m: &Modal) -> Result<Vec<String>, Fail> {
     let mut out: Vec<String> = Vec::new();
     for f in m.entry_files() {
@@ -318,7 +316,7 @@ fn drawing_candidates(root: &Path, m: &Modal) -> Result<Vec<String>, Fail> {
     Ok(seen)
 }
 
-// Every `.rs` file under `dir`, sorted as Python sorts paths.
+// Every `.rs` file under `dir`, in path order.
 fn rust_files(dir: &Path) -> Vec<PathBuf> {
     fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
         for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
@@ -336,7 +334,8 @@ fn rust_files(dir: &Path) -> Vec<PathBuf> {
     out
 }
 
-// Where the kind is drawn, for each knob the modal's conditions name (feature 374, the round arbiter's tooling fix); "" when it names none.
+// Which maps draw what the modal's conditions name: each knob's forms, default and typing rule, and the engine's lines that name it; ""
+// where they name no knob.
 fn knobs_note(tree: &Path, doc: &str) -> Result<String, Fail> {
     let mut names: Vec<String> = Vec::new();
     for n in findall(&KNOB, doc, 1) {
@@ -347,7 +346,6 @@ fn knobs_note(tree: &Path, doc: &str) -> Result<String, Fail> {
     if names.is_empty() {
         return Ok(String::new());
     }
-    // the knob registry read in process (feature 449 T149): `conditions.knobs()` and `knob_table()` were the Python door's two verbs
     let fault = |e: l7r_gate_research::Error| format!("{}: {}", e.kind, e.message);
     let forms = Value::Object(
         knobs(tree)
@@ -420,7 +418,7 @@ fn knobs_note(tree: &Path, doc: &str) -> Result<String, Fail> {
     Ok(parts.join("\n"))
 }
 
-// Why a pool page is older than the drawing it was written from, or "" (feature 374 wave 126).
+// Why a pool page may not be cropped - it is older than the drawing it was written from - or "".
 fn stale_page(page: &Path, root: &Path) -> String {
     let svg = page.with_extension("svg");
     let mtime = |p: &Path| std::fs::metadata(p).and_then(|m| m.modified()).ok();
@@ -444,7 +442,7 @@ fn file_name(p: &Path) -> String {
         .map_or_else(String::new, |n| n.to_string_lossy().into_owned())
 }
 
-// The pool page that draws the kind, its crop and the kinds a click in it opens, or why there is no crop (plan D13).
+// The pool page that draws the kind, its crop and the kinds a click in it opens, or why there is no crop.
 fn glyph_part(
     root: &Path,
     m: &Modal,
@@ -511,9 +509,9 @@ fn glyph_part(
     Ok(())
 }
 
-// What `modal-depiction` reads (plan D13), put beside the MANIFEST. `now` is the bundle's own reading of the pop-ups, which a click in
-// the crop is told to: read again here it cost the bundle a merge base, a listing and a batch read, twice the work for the same pop-ups
-// (feature 449 T167).
+// What `modal-depiction` reads, put beside the MANIFEST. `now` is the bundle's own reading of the pop-ups, in which the pop-up that a
+// click on each kind in the crop opens is looked up: read again here, it would cost the bundle a second merge base, listing and batch
+// read.
 //
 // # Errors
 //

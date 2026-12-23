@@ -1,5 +1,5 @@
-// WHAT A FILING WROTE, HELD TO `make quick` (451 T19, D16; moved out of `task_add.rs` whole by 498 T06, past the file bar): kept where
-// quick is no redder for it, else taken out and refused. A box with its section and a task's own file are each a [`Put`].
+// What a filing wrote, held to `make quick`: kept where the checks are no redder for it, else taken out and refused. A box with its
+// section and a task's own file are each a [`Put`], so that both are judged by one rule.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -53,9 +53,9 @@ impl Put for (&Filing<'_>, &Placed) {
     }
 }
 
-// Quick's checks over what a filing wrote (D16): kept when green or red as before it; else withdrawn - its own text taken out
-// ([`Filing::take_out`]) - and refused, unless `QUICK_OK` gives a reason. On a red it is taken out for the run of the red checks without it
-// and, kept, put in again.
+// Quick's checks over what a filing wrote. On a red the filing is taken out and the red checks run again without it: a failure they
+// share was there before, so the filing is put back and kept; one that only the filing brings refuses it, unless `QUICK_OK` gives a
+// reason.
 pub(super) fn checked(
     root: &Path,
     put: &dyn Put,

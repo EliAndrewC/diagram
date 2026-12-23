@@ -1,4 +1,4 @@
-// The shared test helpers: a scratch repository, a file put in it, a commit and its origin/main (copied from `l7r_gate_checks`' by 499 T91).
+// The shared test helpers: a scratch repository, a file put in it, a commit and its origin/main.
 
 use std::process::Command;
 

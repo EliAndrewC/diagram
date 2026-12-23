@@ -10,6 +10,7 @@ use serde_json::Value;
 use super::{list, Entry, Facts, State};
 use l7r_base::builder_pool::Tree;
 use l7r_base::py_text::is_task;
+use l7r_records::features::task_view;
 
 // A feature directory's key: the number its name opens with.
 pub(super) fn key_of(dir: &Path) -> String {
@@ -286,9 +287,19 @@ impl Reads {
             })
             .collect();
         let more = l7r_records::features::spec_dir::blobs(clone, STAGING, &parts);
+        let mut features: Vec<&str> = asked
+            .iter()
+            .filter_map(|(_, r)| r.split('/').next())
+            .collect();
+        features.dedup();
+        let files = task_view::of_names(clone, STAGING, &features);
+        let files: BTreeMap<&str, _> = features.into_iter().zip(files).collect();
         let mut texts = self.texts.borrow_mut();
-        for (at, rel) in asked {
-            texts.insert(at, read.get(&rel).cloned().flatten().unwrap_or_default());
+        for (at, rel) in &asked {
+            let text = read.get(rel).cloned().flatten().unwrap_or_default();
+            let (feature, name) = rel.split_once('/').unwrap_or_default();
+            let own = files.get(feature).map_or(&[][..], Vec::as_slice);
+            texts.insert(at.clone(), task_view::added(name, text, own));
         }
         for (at, f) in archived {
             let both = |rel: &str| {
@@ -557,7 +568,12 @@ pub(super) fn promoted(
     let both =
         |rel: &str| read(rel).or_else(|| more.get(&format!("{spec}/{rel}")).cloned().flatten());
     let open_md = l7r_records::features::archive::tasks_parts::full_with(&both);
-    ticked_in(&(open_md + "\n" + &l7r_records::features::archive::text(&both, done)))
+    // a finished task that is a file of its own is ticked too (498 T07)
+    let files = task_view::of_named(clone, super::branches::DEVELOP, &spec);
+    let filed = task_view::lines(&files, false);
+    ticked_in(
+        &(open_md + "\n" + &l7r_records::features::archive::text(&both, done) + "\n" + &filed),
+    )
 }
 
 // A WAIT ENDS ON THE START BASE, NOT AT THE HAND-IN (470 T19): of `waited` (the unticked tasks some entry's `waits=` names), each whose LAST
@@ -677,14 +693,29 @@ pub const STAGING: &str = l7r_base::names::STAGING;
 pub fn spec_text(dir: &Path, name: &str) -> String {
     let clone = &l7r_records::features::spec_dir::tree_of(dir).0;
     let staged = super::memo::knob_is(clone, l7r_lane::tiers::HAND_IN_BASE, "staged");
+    // a task that is a file of its own is read with the feature's lists and plan (498 T07)
+    let filed = task_view::adds_to(name);
     if !staged {
-        return std::fs::read_to_string(dir.join(name)).unwrap_or_default();
+        let text = std::fs::read_to_string(dir.join(name)).unwrap_or_default();
+        let files = if filed {
+            task_view::of_dir(dir)
+        } else {
+            Vec::new()
+        };
+        return task_view::added(name, text, &files);
     }
-    let rel = format!("{}/{name}", l7r_records::features::spec_dir::name(dir));
-    l7r_records::features::spec_dir::blobs(clone, STAGING, &[rel])
+    let feature = l7r_records::features::spec_dir::name(dir);
+    let rel = format!("{feature}/{name}");
+    let text = l7r_records::features::spec_dir::blobs(clone, STAGING, &[rel])
         .into_values()
         .find_map(|t| t)
-        .unwrap_or_default()
+        .unwrap_or_default();
+    let files = if filed {
+        task_view::of_named(clone, STAGING, &feature)
+    } else {
+        Vec::new()
+    };
+    task_view::added(name, text, &files)
 }
 
 // GUARD_EDIT_OK: feature 477 T22 - the archived tasks read where tasks.md is, so a box staging archived is never "no box"
@@ -721,7 +752,7 @@ pub fn spec_texts(dirs: &[std::path::PathBuf], name: &str) -> Vec<String> {
             .iter()
             .map(|d| {
                 if name == l7r_records::features::tasks::OPEN {
-                    l7r_records::features::archive::tasks_parts::full(d)
+                    task_view::open_tasks(d)
                 } else {
                     std::fs::read_to_string(d.join(name)).unwrap_or_default()
                 }
@@ -755,17 +786,21 @@ pub fn spec_texts(dirs: &[std::path::PathBuf], name: &str) -> Vec<String> {
         })
         .collect();
     let more = l7r_records::features::spec_dir::blobs(clone, STAGING, &parts);
-    rels.iter()
+    let features: Vec<&str> = rels.iter().filter_map(|r| r.split('/').next()).collect();
+    let files = task_view::of_names(clone, STAGING, &features);
+    features
+        .iter()
         .zip(texts)
-        .map(|(r, t)| {
-            let feature = r.split('/').next().unwrap_or_default();
-            l7r_records::features::archive::tasks_parts::full_with(&|n| {
+        .zip(files)
+        .map(|((feature, t), files)| {
+            let lists = l7r_records::features::archive::tasks_parts::full_with(&|n| {
                 if n == name {
                     Some(t.clone())
                 } else {
                     more.get(&format!("{feature}/{n}")).cloned().flatten()
                 }
-            })
+            });
+            task_view::added(name, lists, &files)
         })
         .collect()
 }

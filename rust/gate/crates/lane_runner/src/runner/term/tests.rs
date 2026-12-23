@@ -1,20 +1,20 @@
 use std::process::{Command, Stdio};
 use std::time::Duration;
 
-// Only a TERM, and only to a process leading its own group, is passed on to the group.
+// Only a TERM, and only one to a process that leads its own group, is passed on to the group.
 #[test]
 fn only_a_term_to_a_group_leader_reaches_the_group() {
     assert!(super::whole(15, 4242, 4242));
     assert!(!super::whole(15, 4241, 4242));
     assert!(!super::whole(2, 4242, 4242));
     assert!(!super::whole(15, 4242, u32::MAX));
-    // a signal not passed on returns at once, nothing sent
+    // A signal not passed on returns at once, nothing sent.
     super::stopped(2);
-    // this process stands, no zombie
+    // This process runs and is no zombie.
     assert!(!ended(&std::process::id().to_string()));
 }
 
-// Is the process `pid` gone, or a zombie no one has reaped yet?
+// Whether the process `pid` is gone, or a zombie that no one has reaped yet.
 fn ended(pid: &str) -> bool {
     std::fs::read_to_string(format!("/proc/{pid}/stat")).map_or(true, |s| {
         s.rsplit_once(')')
@@ -22,9 +22,9 @@ fn ended(pid: &str) -> bool {
     })
 }
 
-// A plain `kill <pid>` of a runner (464 T89): this test runs itself as a runner would stand - its own group's leader, as `setsid`
-// starts it, the catch made, a child running in its group as `make land` does - and sends TERM to that pid alone: the child ends
-// with it.
+// A plain `kill <pid>` of a runner ends its child too. This test runs itself again as a runner would stand: the leader of its own
+// group, as `setsid` starts it, with the TERM caught and a child running in its group as `make land` does. The TERM is sent to that
+// pid alone.
 #[test]
 fn a_term_to_the_runner_alone_ends_its_group() {
     use std::os::unix::process::CommandExt as _;
@@ -76,7 +76,7 @@ fn a_term_to_the_runner_alone_ends_its_group() {
         std::thread::sleep(Duration::from_millis(2));
         ended(&gate)
     });
-    // the child stopped by hand where the catch failed, so no test leaves a sleep behind
+    // Kills the child by hand in case the catch failed, so that no test leaves a sleep behind.
     let _ = Command::new("kill").args(["-KILL", &gate]).status();
     assert!(gone, "the runner's child {gate} outlived its TERM");
     assert_eq!(status.code(), Some(143));

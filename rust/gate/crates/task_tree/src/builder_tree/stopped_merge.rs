@@ -1,15 +1,15 @@
-// A FIX-UP'S MERGE INTO `staging` ITS BUILDER STILL OWES (497 T48; the GM 2026-12-19, 497#1): the land crate's hand-in
-// (`land/hand_in/fixup/merge.rs`) moves the batch's ref onto the fix-up first, then merges it into `staging`; a conflict no rule
-// resolves stays in the tree for the builder who wrote the fix. While it is owed, a one-line MARK stands in the tree's own git
-// directory - the repair, its batch and the fix-up's commit. It is read:
+// A fix-up's merge into `staging` that its builder still owes. The hand-in (`land_hand_in/src/hand_in/fixup/merge.rs`) moves the
+// batch's ref onto the fix-up first, then merges it into `staging`; a conflict no rule resolves stays in the tree for the builder
+// who wrote the fix. While the merge is owed, a mark of one line stands in the tree's own git directory: the repair, its batch
+// and the fix-up's commit. It is read:
 //
 // - by `make builder-done` (`builder_done/found.rs`), so that the same command finishes the merge: the fix-up's `done` line is
-//   written already, and the tree is else refused as handed in;
-// - by every release ([`put_back`]), which undoes a merge left standing and removes the mark, so no later holder meets either: a
-//   builder ended there (its context cap) leaves the merge to the taking of main, which follows the batch's landing;
-// - by the watchdog's clean tree (`lane_watch/src/watchdog/heal.rs`): a merge git can make again is no builder's work;
-// - by a batch's next fix-up's handout ([`super::rehand`]), never handed a tree that stands in that merge nor made to wait on it:
-//   where the merge's builder is at work, the tree stays with them under a hold of its own name ([`apart`]).
+//   written already, and the tree would else be refused as handed in;
+// - by every release ([`put_back`]), which undoes a merge left standing and removes the mark, so that no later holder meets
+//   either. Where the builder has ended there, the merge is left to the taking of main that follows the batch's landing;
+// - by the watchdog's test of a clean tree (`lane_watch/src/watchdog/heal.rs`): a merge git can make again is no builder's work;
+// - by the handout of the batch's next fix-up ([`super::rehand`]), which is never given a tree that stands in that merge, nor
+//   made to wait on it: where the merge's builder is at work, the tree stays with them under a hold of its own name ([`apart`]).
 
 use std::path::{Path, PathBuf};
 

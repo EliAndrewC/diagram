@@ -1,9 +1,8 @@
-// THE CONDITIONAL WAITER IS BACKGROUNDED FOR YOU (477 T397): `make wait-for`, and `make owe` whose `WHEN=` is a condition
-// (`l7r_lane::wait_for::parse`), block until their condition holds - their exit is what wakes the session - so in the foreground they
-// would hold the turn until the Bash call's timeout killed them, the wake lost. Like a foreground file wait ([`super::file_wait`]),
-// the call is rewritten to `run_in_background` and told so; a call already in the background passes untouched. A `make owe` with
-// a date or a trigger in words returns at once and is left alone.
-// GUARD_EDIT_OK: feature 477 T397 - adding an operation: the conditional waiter backgrounded for you
+// The conditional waiter is backgrounded for the session. `make wait-for`, and `make owe` whose `WHEN=` is a condition
+// (`l7r_lane::wait_for::parse`), block until their condition holds, and their exit is what wakes the session. In the foreground they
+// would hold the turn until the Bash call's timeout killed them, and the wake would be lost. So the call is rewritten to
+// `run_in_background` and the session told, as for a foreground file wait (`super::file_wait`); one already in the background passes
+// untouched. A `make owe` with a date or a trigger in words returns at once and is left alone.
 
 use std::sync::LazyLock;
 
@@ -13,7 +12,6 @@ use serde_json::Value;
 use super::Ctx;
 use l7r_hooks::protocol::Answer;
 
-// The notice of the rewrite.
 pub(super) const WAITER: &str = "Your conditional wait was backgrounded (run_in_background); a notice wakes you when its condition \
 holds, at once if it already does.";
 
