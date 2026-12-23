@@ -34,3 +34,18 @@
 - Fallback: [Baldassarri et al., "X-Ray Fluorescence Analysis of XII-XIV Century Italian Gold Coins", Journal of Archaeology (2014)](https://onlinelibrary.wiley.com/doi/10.1155/2014/519218), open access, which refuses the container with HTTP 403
 - **Rests on it:** `research/questions/0508-what-was-a-florin-worth-in-work-and-goods-in-tuscany-and-provence-in-the-1300s.html` (the florin's fineness, reported there at second hand with no count or date of the coins)
 - Blocked by: restricted access, and HTTP 403 from the publisher of the 2014 paper
+
+### 343. [money] Andreas Zechner, Elias Knapp and Michael Adelsberger, "Prices and Wages in Salzburg and Vienna, c. 1450-1850. An Introduction to the Data", Vierteljahrschrift fuer Sozial- und Wirtschaftsgeschichte 108/4 (2021), pp. 504-521, and its data set
+
+- Mark: [ ] downloaded | [ ] partial (abstract or excerpt) | [ ] paywalled | [ ] not found
+- [ ] Found elsewhere (only with downloaded or partial) - where:
+- Saved as (optional, the file's name):
+
+- Mark: [ ] downloaded | [ ] partial (abstract or excerpt) | [ ] paywalled | [ ] not found
+- [ ] Found elsewhere (only with downloaded or partial) - where:
+- Saved as (optional, the file's name):
+
+- **[journaldata.zbw.eu, the data set](https://journaldata.zbw.eu/dataset/prices-and-wages-in-salzburg-and-vienna-c-1450-1850-an-introduction-to-the-data)** - described as open data (CC-BY 4.0); the container meets a bot check (2026-12-23), so a browser should open it. Wanted: every file for Vienna, for a consumer basket's cost and a laborer's day about 1500, 1650, 1750 and 1820, and the silver in the kreuzer.
+- Fallback: [the article at Steiner](https://elibrary.steiner-verlag.de/article/10.25162/vswg-2021-0016)
+- **Rests on it:** `research/questions/0509-what-did-a-years-goods-and-a-days-labor-cost-in-northern-and-central-european-cities-from-1500-to-1820.html` (Vienna's basket about 1820 is empty there)
+- Blocked by: a bot check at the data site; the publisher's page offers no open text
