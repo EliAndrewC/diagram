@@ -18,16 +18,12 @@ pub fn changed(asked: &Asked) -> Vec<String> {
 // [`changed`] of a tree and a base alone.
 pub fn against(tree: &std::path::Path, base: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
-    for args in [
-        &["diff", "--name-only", base][..],
-        &["ls-files", "--others", "--exclude-standard"][..],
-    ] {
-        if let Ok((0, text)) = super::super::unfinished::git(tree, args) {
-            for line in text.lines().filter(|l| !l.is_empty()) {
-                if !out.iter().any(|o| o == line) {
-                    out.push(line.to_owned());
-                }
-            }
+    if let Ok((0, text)) = super::super::unfinished::git(tree, &["diff", "--name-only", base]) {
+        out.extend(text.lines().filter(|l| !l.is_empty()).map(str::to_owned));
+    }
+    for new in l7r_base::untracked::under(tree, &[]) {
+        if !out.contains(&new) {
+            out.push(new);
         }
     }
     out

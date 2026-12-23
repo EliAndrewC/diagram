@@ -103,14 +103,11 @@ fn delta_lines(root: &Path, base: &str) -> (Added, BTreeSet<String>) {
     for moved in moved_only(root, base, &names) {
         added.remove(&moved);
     }
-    for name in git_text(root, &["ls-files", "--others", "--exclude-standard"])
-        .split('\n')
-        .filter(|n| !n.trim().is_empty())
-    {
-        let p = root.join(name);
+    for name in l7r_base::untracked::under(root, &[]) {
+        let p = root.join(&name);
         if p.is_file() && p.metadata().is_ok_and(|m| m.len() < 2_000_000) {
             let body = String::from_utf8_lossy(&std::fs::read(&p).unwrap_or_default()).into_owned();
-            added.entry(name.to_owned()).or_default().extend(
+            added.entry(name).or_default().extend(
                 body.split('\n')
                     .enumerate()
                     .map(|(i, t)| (i + 1, t.to_owned())),

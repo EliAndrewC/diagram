@@ -133,20 +133,12 @@ pub(super) fn content_ids(root: &Path) -> BTreeMap<String, String> {
             );
         }
     }
-    // the files the work tree changed or deleted and those git does not track, from one `git ls-files`: the same paths `git diff
-    // --name-only` and `git ls-files --others` gave from two (feature 449 T167, a process less a run of the checks and of their tests)
-    let (here, gone): (Vec<String>, Vec<String>) = git_z(
-        root,
-        &[
-            "ls-files",
-            "-z",
-            "--modified",
-            "--others",
-            "--exclude-standard",
-        ],
-    )
-    .into_iter()
-    .partition(|p| root.join(p).is_file());
+    // the files git does not track, and those the work tree changed or deleted: the first asked first, since its `git status` looks at
+    // the tracked files many at once and leaves the second's look at them little to read (502 T21)
+    let mut moved = l7r_base::untracked::under(root, &[]);
+    moved.extend(git_z(root, &["ls-files", "-z", "--modified"]));
+    let (here, gone): (Vec<String>, Vec<String>) =
+        moved.into_iter().partition(|p| root.join(p).is_file());
     for path in gone {
         ids.insert(path, String::new());
     }

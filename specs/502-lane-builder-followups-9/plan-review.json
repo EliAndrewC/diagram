@@ -199,6 +199,65 @@
     "format": "/diagram/.git/l7r-close-out/502-T76-format-close2.md",
     "triage": "/tmp/l7r-check/process-triage-diagram-.worktrees-paperwork-close-out-502-T76/reply.md"
    }
+  },
+  "T21": {
+   "section_sha256": "fa36a116f73860f2c62b5b2d583199a65e225f5eaedaad95106653ef3d98ecaa",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One reader, l7r_base::untracked, asks git status of the whole tree, lists by name only the directories status names whole, and picks each caller's paths from that",
+     "class": "within",
+     "why": "The line asks for one shared reader by the faster command, timed first in turn on trees not read lately. Status was faster in every timing given. Reading the whole tree and then picking paths gives each caller only its own paths, and is what lets one scan serve several callers."
+    },
+    {
+     "id": "D2",
+     "summary": "last-run.sh does the same in shell, a second reader beside the Rust one",
+     "class": "within",
+     "why": "The line names places in rust/; the count found this script to be 666 of the 860 scans and 497.8 of the 624.6 minutes. Covering it adds to the line and serves its purpose."
+    },
+    {
+     "id": "D3",
+     "summary": "One scan is held only in checks that write nothing; the hand-in, the filing and check process-idents --owed scan at each ask",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Departs from 'one scan a process'. Judged separately: the hand-in and the filing add files between two asks, so a kept answer would miss a file just written; --owed runs make targets that may write, the same hazard. The rule is there to save time without a wrong answer, and applied literally here it would give one. These callers still get the faster command."
+    },
+    {
+     "id": "D4",
+     "summary": "file_staged.rs over_its_own and scratch.rs stay on ls-files --others",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Both need ignored files, which the shared reader's status leaves out, so moving them to it would lose files they must see. Asking status for ignored files too makes git set its untracked cache aside, so the speed the move is for would not follow. scratch.rs is now limited to its own paths, which the line also asks."
+    },
+    {
+     "id": "D5",
+     "summary": "The git status -uall reads are not fixed here; filed as T33, before T37",
+     "class": "within",
+     "why": "The line's subject is git ls-files --others. These are a different command, found by this task's count, at 24.8 minutes against 624.6, and are filed with an order."
+    },
+    {
+     "id": "D6",
+     "summary": "The after count of an hour and Host's git-disk-wait.py run are moved to T37",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line asks for both under 'After'. An hour's count across every tree cannot be taken until every tree runs the landed code, so it is impossible inside this task before its landing. It is filed as its own task with an order, and a before and after of the largest caller is given here."
+    },
+    {
+     "id": "D7",
+     "summary": "The before count is given as one hour by caller; no separate figure for a gate run, nor minutes a day, is stated in the section",
+     "class": "within",
+     "why": "The hour sampled every process, so gate runs in it are counted, and it names the callers that cost most, which is what the count was for. FR-001 has a task worked as its line and its plan section say. The missing separate figures change nothing that is built."
+    },
+    {
+     "id": "D8",
+     "summary": "Order of work: count, reader, callers, shell reader, checks, in one landing; the hook guards' place is not stated",
+     "class": "within",
+     "why": "The line puts the hook guards' callers first. With every caller landing together the order among them has no effect on the result."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -237,6 +296,12 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-22",
    "declared": "round-arbiter"
+  },
+  "### T21 Approach (checklist part A)": {
+   "sha256": "cdb40e498d4c983ec1a3bc3cdf3de32dda7230e401cf5f6b2f8cd2337692b4d8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-22",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -573,6 +638,67 @@
    ],
    "tasks": [
     "T27"
+   ]
+  },
+  {
+   "reviewed": "2026-12-22",
+   "blocks": [
+    "### T21 (git's scans for untracked files held builders' commands 625 process-minutes in one hour)",
+    "### T21 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One reader, l7r_base::untracked, asks git status of the whole tree, lists by name only the directories status names whole, and picks each caller's paths from that",
+     "class": "within",
+     "why": "The line asks for one shared reader by the faster command, timed first in turn on trees not read lately. Status was faster in every timing given. Reading the whole tree and then picking paths gives each caller only its own paths, and is what lets one scan serve several callers."
+    },
+    {
+     "id": "D2",
+     "summary": "last-run.sh does the same in shell, a second reader beside the Rust one",
+     "class": "within",
+     "why": "The line names places in rust/; the count found this script to be 666 of the 860 scans and 497.8 of the 624.6 minutes. Covering it adds to the line and serves its purpose."
+    },
+    {
+     "id": "D3",
+     "summary": "One scan is held only in checks that write nothing; the hand-in, the filing and check process-idents --owed scan at each ask",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Departs from 'one scan a process'. Judged separately: the hand-in and the filing add files between two asks, so a kept answer would miss a file just written; --owed runs make targets that may write, the same hazard. The rule is there to save time without a wrong answer, and applied literally here it would give one. These callers still get the faster command."
+    },
+    {
+     "id": "D4",
+     "summary": "file_staged.rs over_its_own and scratch.rs stay on ls-files --others",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Both need ignored files, which the shared reader's status leaves out, so moving them to it would lose files they must see. Asking status for ignored files too makes git set its untracked cache aside, so the speed the move is for would not follow. scratch.rs is now limited to its own paths, which the line also asks."
+    },
+    {
+     "id": "D5",
+     "summary": "The git status -uall reads are not fixed here; filed as T33, before T37",
+     "class": "within",
+     "why": "The line's subject is git ls-files --others. These are a different command, found by this task's count, at 24.8 minutes against 624.6, and are filed with an order."
+    },
+    {
+     "id": "D6",
+     "summary": "The after count of an hour and Host's git-disk-wait.py run are moved to T37",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line asks for both under 'After'. An hour's count across every tree cannot be taken until every tree runs the landed code, so it is impossible inside this task before its landing. It is filed as its own task with an order, and a before and after of the largest caller is given here."
+    },
+    {
+     "id": "D7",
+     "summary": "The before count is given as one hour by caller; no separate figure for a gate run, nor minutes a day, is stated in the section",
+     "class": "within",
+     "why": "The hour sampled every process, so gate runs in it are counted, and it names the callers that cost most, which is what the count was for. FR-001 has a task worked as its line and its plan section say. The missing separate figures change nothing that is built."
+    },
+    {
+     "id": "D8",
+     "summary": "Order of work: count, reader, callers, shell reader, checks, in one landing; the hook guards' place is not stated",
+     "class": "within",
+     "why": "The line puts the hook guards' callers first. With every caller landing together the order among them has no effect on the result."
+    }
    ]
   }
  ]

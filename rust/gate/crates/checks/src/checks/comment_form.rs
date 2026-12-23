@@ -68,19 +68,7 @@ fn added(root: &Path) -> Added {
             }
         }
     }
-    for name in git_z(
-        root,
-        &[
-            "ls-files",
-            "-z",
-            "--others",
-            "--exclude-standard",
-            "--",
-            "*.rs",
-        ],
-    )
-    .unwrap_or_default()
-    {
+    for name in l7r_base::untracked::under(root, &["*.rs"]) {
         out.insert(name, None);
     }
     out
