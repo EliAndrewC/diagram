@@ -1,4 +1,4 @@
-// 485 T02: `l7r-gate check procedures` passes a tree whose procedure files are whole and refuses one naming each broken file.
+// `l7r-gate check procedures` passes a tree whose procedure files are whole and refuses one naming each broken file.
 
 use super::cli;
 

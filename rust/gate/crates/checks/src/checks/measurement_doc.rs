@@ -1,25 +1,23 @@
-// `l7r-gate check measurement-doc [ROOT]` (feature 479 T33; spec FR-034, SC-026; plan D29): `docs/process/measurement.md` names every
-// measurement make target and every measurement module, and every other Makefile target is recorded as ruled out with its reason.
+// `l7r-gate check measurement-doc [ROOT]`: `docs/process/measurement.md` names every measurement make target and every measurement
+// module, and every other Makefile target is recorded as ruled out with its reason.
 //
-// WHY: the GM approved the measurement document's shape on 2026-12-07 with its drift "enforced as tooling with a test, never by
-// remembering", so a measurement target or module added without a word in the document fails here, and any other target added fails
-// until `docs/records/measurement-ruled-out.jsonl` records why it reports no figure.
+// WHY: the document is kept whole by this check and not by remembering. A measurement target or module added without a word in the
+// document fails here, and any other target added fails until `docs/records/measurement-ruled-out.jsonl` records why it reports no figure.
 //
-// The sets (D29): a Makefile target is a name a line `^[a-z][a-z0-9-]*:` defines, but a `:=` or a `: export` line. The measurement
-// targets are rule 1's, a target with a recipe line holding `l7r-gate.sh" measure ` or `scripts/measure/`, and rule 2's, the targets
-// [`NAMED`]'s entries find - a gate subcommand or a script (every target with a recipe line running it) or a target's name - each entry
-// stale, and refused, where it finds none. Every other target is on the ruled-out list, whose entries are refused with an empty reason,
-// naming a measurement target or naming no target. The modules are the `.rs` files directly under each of [`MODULES`], their submodules not
-// asked. "Named" is the document's text - its head and each `.md` part under `docs/process/measurement/` (484 T33) - holding
-// `make <target>`, or the module's repository path, as a whole word.
+// The sets: a Makefile target is a name a line `^[a-z][a-z0-9-]*:` defines, but a `:=` or a `: export` line. The measurement targets are
+// rule 1's, a target with a recipe line holding `l7r-gate.sh" measure ` or `scripts/measure/`, and rule 2's, the targets [`NAMED`]'s
+// entries find - a gate subcommand or a script (every target with a recipe line running it) or a target's name - each entry stale, and
+// refused, where it finds none. Every other target is on the ruled-out list, whose entries are refused with an empty reason, naming a
+// measurement target or naming no target. The modules are the `.rs` files directly under each of [`MODULES`], their submodules not asked.
+// "Named" is the document's text - its head and each `.md` part under `docs/process/measurement/` - holding `make <target>`, or the
+// module's repository path, as a whole word.
 //
-// A tree with no measure crate ([`CRATE`]) is not this project's measured tree and the whole check stands down there, nothing to
-// check: the push runs in the hook suites' fixture repositories (`tests/hooks/test-sync-with-main.sh`), which hold no crate, no
-// document and sometimes a Makefile of two targets (check-1612; the round arbiter's ruling ask:lane-479-T33). It keys on the crate,
-// never the document: where the crate stands, a missing `docs/process/measurement.md` fails (SC-023, SC-026).
+// A tree with no measure crate ([`CRATE`]) is not this project's measured tree, and the whole check stands down there: the push also runs
+// in the hook suites' fixture repositories (`tests/hooks/test-sync-with-main.sh`), which hold no crate, no document and sometimes a
+// Makefile of two targets. It keys on the crate, never the document: where the crate stands, a missing `docs/process/measurement.md` fails.
 //
-// Known limit (FR-034, the document's section 8): a target wrongly ruled out is caught by no check. In `make quick` and the push; a
-// run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
+// Known limit: a target wrongly ruled out is caught by no check. This check runs in `make quick` and the push; a run is recorded by
+// `usage_log` under `USAGE_LOG_TOOL`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -32,16 +30,15 @@ use super::Outcome;
 pub(super) const USAGE_LOG_TOOL: &str = "check-measurement-doc";
 const MAKEFILE: &str = "Makefile";
 const DOC: &str = "docs/process/measurement.md";
-// The document's parts: split by its level-2 headings within the 20,000-byte bar (484 T33), the head lists them and a target or
-// module is named in any of them.
+// The document's parts, which keep it within the size bar on a .md: the head lists them, and a target or module may be named in any.
 const PARTS: &str = "docs/process/measurement";
 // Where a name is looked for, as the problems say it.
 const NAMED_IN: &str = "docs/process/measurement.md or its parts under docs/process/measurement/";
 const RULED_OUT: &str = "docs/records/measurement-ruled-out.jsonl";
 // The measure crate: a tree without it is not the measured tree, and the check stands down.
 const CRATE: &str = "rust/gate/crates/measure";
-// The measure crates' modules, each `.rs` file directly in one of these: `measure` and the crates split off it, its time half
-// (477 T703) and its lane and session reports (494 T35), their modules kept under `src/measure/`.
+// The measure crates' modules, each `.rs` file directly in one of these: `measure` and the crates split off it, their modules kept under
+// `src/measure/`.
 const MODULES: [&str; 4] = [
     "rust/gate/crates/measure/src/measure",
     "rust/gate/crates/measure_lane/src/measure",
@@ -54,7 +51,7 @@ const RULE_ONE: [&str; 2] = ["l7r-gate.sh\" measure ", "scripts/measure/"];
 const RULE_ONE_WHY: &str =
     "rule 1: its recipe runs the gate's measure subcommand or a script under scripts/measure/";
 
-// An entry of rule 2's constant, each finding its targets and going stale its own way (D29).
+// An entry of rule 2's list, each kind finding its targets and going stale its own way.
 #[cfg_attr(
     not(test),
     expect(
@@ -71,7 +68,7 @@ pub(super) enum Entry {
     Name(&'static str),
 }
 
-// Rule 2's entries: the named reports rule 1 misses, found by D29's stated search at d0f9d01afa.
+// Rule 2's entries: the reports that rule 1's two patterns miss.
 pub(super) const NAMED: [Entry; 8] = [
     Entry::Subcommand("record agent-census"),
     Entry::Subcommand("budget-change sheets"),
@@ -79,9 +76,9 @@ pub(super) const NAMED: [Entry; 8] = [
     Entry::Subcommand("reviews review-cost"),
     Entry::Subcommand("reviews calibration"),
     Entry::Subcommand("rust test-times"),
-    // 477 T398: the share of the coordinator watchdog's wakes the session acted on
+    // the share of the coordinator watchdog's wakes the session acted on
     Entry::Subcommand("lane watchdog report"),
-    // 489 T98: the restart reviews by verdict, and how many the session overrode
+    // the restart reviews by verdict, and how many the session overrode
     Entry::Subcommand("lane restart-reviews"),
 ];
 

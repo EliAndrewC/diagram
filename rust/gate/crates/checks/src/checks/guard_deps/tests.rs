@@ -1,4 +1,4 @@
-// Each form of a dependency on the guard refused, each form that is not one passed (feature 451 T66).
+// Each form of a dependency on the guard refused, each form that is not one passed.
 
 use super::{cli, guard_lines, section, shared_path, uncommented, Section};
 
@@ -43,7 +43,7 @@ fn every_form_of_a_dependency_on_the_guard_is_found() {
             "[dependencies]\nl7r_guard = { path = \"../gu#ard\" } # kept\n",
             vec![2],
         ),
-        // a family of the guard's (494 T41): a dependent of one is rebuilt by a hook edit as one of the whole guard was
+        // a family of the guard's: a hook edit rebuilds a dependent of one as it would a dependent of the whole guard
         (
             "[dependencies]\nl7r_guard_session = { path = \"../guard/session\" }\n",
             vec![2],
@@ -52,7 +52,6 @@ fn every_form_of_a_dependency_on_the_guard_is_found() {
             "[dependencies]\nhooks = { package = \"l7r-guard-run-state\", path = \"../guard/run_state\" }\n",
             vec![2],
         ),
-        // the two split from `run_state` (501 T46)
         (
             "[dependencies]\nl7r_guard_upkeep = { path = \"../guard/upkeep\" }\n",
             vec![2],
@@ -61,7 +60,6 @@ fn every_form_of_a_dependency_on_the_guard_is_found() {
             "[dependencies]\nhooks = { package = \"l7r-guard-command-rules\", path = \"../guard/command_rules\" }\n",
             vec![2],
         ),
-        // the two split from `session` (501 T94)
         (
             "[dependencies]\nl7r_guard_builders = { path = \"../guard/builders\" }\n",
             vec![2],
@@ -123,7 +121,7 @@ fn the_guard_itself_a_target_and_a_hidden_directory_are_passed_and_the_root_defa
     let tree = super::super::scratch("guard-deps-walk");
     let named = "[dev-dependencies]\nl7r_guard = { path = \".\", features = [\"x\"] }\n";
     put(&tree, "rust/guard/Cargo.toml", named);
-    // the guard's own families build on each other, and the guard on them (494 T41)
+    // the guard's own families build on each other, and the guard on them
     let family = "[dependencies]\nl7r_guard_run_state = { path = \"../run_state\" }\n";
     put(&tree, "rust/guard/session/Cargo.toml", family);
     put(&tree, "rust/guard/command_rules/Cargo.toml", family);

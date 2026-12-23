@@ -1,5 +1,6 @@
-// Every check that reads Python's syntax, `.py` or `.rs` files, or runs a Python-only tool, has its row in `docs/guidance/engine/rust-tooling.md` (feature 444 FR-011; feature 449 T065, from `check-rust-tooling.py`), so that no such check goes
-// unlisted the silent way. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
+// Every Python or shell file that reads Python's syntax, or `.py` or `.rs` files, and every make target that runs a Python or Rust tool,
+// has its row in `docs/guidance/engine/rust-tooling.md`, so that none goes unlisted unseen; and once Rust is in the tree, a row whose fate
+// is one for one, partial, rewritten or replaced is proven on the fixture. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -11,10 +12,10 @@ use super::{git_text, Outcome};
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-rust-tooling";
 const INVENTORY: &str = "docs/guidance/engine/rust-tooling.md";
-// The inventory's part holding the "Proven on the fixture" table, moved out of it to keep it under the size bar (500 T13); read as the
-// inventory's continuation.
+// The inventory's part holding the "Proven on the fixture" table, apart from it to keep it under the size bar; read as the inventory's
+// continuation.
 const PROVEN: &str = "docs/guidance/engine/rust-tooling/proven.md";
-// What holds records and texts, no tool: `docs/` beside `dev/`, whose records 484 T10 on moves there.
+// What holds records and texts, no tool.
 const SKIP: [&str; 6] = [
     "specs/",
     "research/",
@@ -29,8 +30,8 @@ fn pattern(text: &str) -> Regex {
     l7r_base::regex::build(text).unwrap()
 }
 
-// What marks a reader: Python's syntax tree imported, a `.py` glob or suffix test, a `.rs` one - compiled once a process, not once a
-// call (feature 449 T167: a test asking sixteen times spent a third of its 117 ms compiling them, against FR-008's tenth of a second).
+// What marks a reader: Python's syntax tree imported, a `.py` glob or suffix test, a `.rs` one. Compiled once a process, since compiling
+// them at each call was a large part of a test's time.
 static READS: std::sync::LazyLock<[Regex; 3]> = std::sync::LazyLock::new(|| {
     [
         pattern(
@@ -61,7 +62,7 @@ fn readers(root: &Path, files: &[&str]) -> Vec<String> {
         .collect()
 }
 
-// The Makefile targets whose recipe runs a Python-only tool or globs `*.py`.
+// The Makefile targets whose recipe runs a Python or Rust tool or globs `*.py`.
 fn tool_targets(makefile: &str) -> Vec<String> {
     let tools = pattern(
         r#"\b(?:ruff|pyrefly|pytest|coverage|testmon|vulture|rust_checks|cargo|clippy|rustfmt|llvm-cov)\b|["']\*\.py["']|-name\s+['"]\*\.py['"]"#,
