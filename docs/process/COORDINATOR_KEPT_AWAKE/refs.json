@@ -305,9 +305,11 @@
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/why.md",
     "docs/process/audits/citation-trials.md",
+    "docs/process/audits/run-dispatch.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/procedures/process-decision-conversion.md",
+    "docs/process/process-decisions/part-6.md",
     "docs/records/measurements/2026-12-15/citation-trials/COORDINATOR_KEPT_AWAKE.md",
     "docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
     "docs/records/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
@@ -695,6 +697,26 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "501 T17"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-03/468-t129-wake-bytes/results.md",
+      "name": "468 T129"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-13/477-t486-owed-wakes/results.md",
+      "name": "docs/records/measurements/2026-12-13/477-t421-run-dispatch-wakes/wakes.sh"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-13/477-t486-owed-wakes/results.md",
+      "name": "docs/records/measurements/2026-12-13/477-t459-run-list-wakes/results.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-13/477-t486-owed-wakes/results.md",
+      "name": "477 T421"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-13/477-t486-owed-wakes/results.md",
+      "name": "477 T486"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/answers-reader.md",

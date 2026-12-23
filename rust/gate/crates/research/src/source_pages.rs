@@ -52,6 +52,7 @@ pub fn thousands(n: usize) -> String {
     out
 }
 
+// PROCESS: PAGE_FETCH_CHECKED_FIRST.judged_page_needs_reason
 // `judged_before`: the attempts that already closed `question` for `url`.
 //
 // # Errors
@@ -265,6 +266,7 @@ fn write(path: &Path, text: &str) -> Result<()> {
     std::fs::write(path, text).map_err(|e| Error::new("OSError", e.to_string()))
 }
 
+// PROCESS: PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told
 // What the ledger and the attempts log already hold of `url`, printed before it is read.
 fn earlier_reads(l: &Ledger, url: &str, said: &mut String) -> Result<()> {
     let seen = consulted::earlier(&l.home, url).map_err(fault)?;
@@ -327,6 +329,7 @@ pub fn save(
             earlier_reads(l, url, said)?;
         }
         let got = pages.get(&fetch_url(url))?;
+        // PROCESS: PAGE_FETCH_CHECKED_FIRST.every_read_recorded
         if let Some(l) = ledger.filter(|l| !l.sought.is_empty() && !got.blocked) {
             let q = l.questions.first().map_or("unknown", String::as_str);
             let more = More {

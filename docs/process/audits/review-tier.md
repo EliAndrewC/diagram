@@ -34,8 +34,8 @@ The builder pre-review trial's baseline (477 T289, 2026-12-09, the GM's proposal
 landed on main - 0.62 follow-up tasks filed a landed change (0.46 builder-filed boxes, 0.15 findings carried), 0.28 tier-review
 findings a landed change (0.320 a reviewed change; dependent 17 of 281), 4.53 changes reaching main an hour, and a task's builders
 a median 10.6 min wall and 3.23 M tokens - with the command that reruns them unchanged at each check-in
-(`docs/records/measurements/2026-12-09/477-t289-builder-pre-review-baseline/`). 477 T290 switches the knob to `builder` after it, a
-trial whose decision, triggers and self-assessment are `docs/process/BUILDER_PRE_REVIEW/` (its check-ins at 2 days or 25 landed
+(`docs/process/BUILDER_PRE_REVIEW/measurements/2026-12-09/477-t289-builder-pre-review-baseline/`). 477 T290 switches the knob to `builder`
+after it, a trial whose decision, triggers and self-assessment are `docs/process/BUILDER_PRE_REVIEW/` (its check-ins at 2 days or 25 landed
 tasks and at 7 days or 100).
 
 The audit by kind of task (489 T82, 2026-12-18, the GM's question of that day, `specs/489-lane-builder-followups-2/request.md`,

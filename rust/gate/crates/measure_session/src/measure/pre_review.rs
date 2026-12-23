@@ -3,8 +3,8 @@
 // findings a landed change, (3) changes reaching main an hour, (4) builder wall minutes a task and (5) builder tokens a task - over
 // the `--hours` before `--until` and the last `--last` changes landed before it.
 //
-// WHY. 477 T289 read them by `docs/records/measurements/2026-12-09/477-t289-builder-pre-review-baseline/baseline.sh`, 7 min 04 s a
-// run, most of it a jq and an `l7r-gate measure spent` start for each of the week's 1,074 builder transcripts; the trial's two
+// WHY. 477 T289 read them by `docs/process/BUILDER_PRE_REVIEW/measurements/2026-12-09/477-t289-builder-pre-review-baseline/baseline.sh`, 7
+// min 04 s a run, most of it a jq and an `l7r-gate measure spent` start for each of the week's 1,074 builder transcripts; the trial's two
 // check-ins (477 T304, T305) rerun it, and a repeat analysis is a command (461 T211). THE METHOD AND THE UNITS are that record's
 // (`record.md` beside the script), the output its `results.txt`'s lines:
 // - A CHANGE is a commit of a lane `landed` event's `landed` list (`<common>/l7r-lane/lane.jsonl`) before `--until`; its feature and

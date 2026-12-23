@@ -245,6 +245,8 @@ pub fn find(
         norm(url)
     };
     if !url.is_empty() {
+        // PROCESS: PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told
+        // PROCESS: PAGE_FETCH_CHECKED_FIRST.every_read_recorded
         tried(root, url, out)?;
         let more = More {
             route: "archive-find",
