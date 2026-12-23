@@ -48,9 +48,8 @@ Lanterns, braziers and fire-making (S4):
 
 - **New in the pass** (leads): lanterns new and re-papered, Edo 1790 to 1868, Sakai 1842; andon in three grades, Sakai; earthen braziers,
   1666, box ones, 1764 to 1865; steel, flint, tinder and kindling on one page, Sakai 1842.
-- **Missed by it**: Edo's lantern list and Imado braziers of 1842 in print (Oishi, standing); day wages in the Dazaifu account and beside
-  the brazier of 1834; a brazier of 1615; the Wanping accounts, standing.
-- **Tested first**: lanterns dated "1831", which are the gaol's of 1867; a soldier's keep read as a day's wage; one Beijing price counted twice.
+- **Missed by it**: Edo's lantern list and Imado braziers of 1842 in print (Oishi, standing); day wages in the Dazaifu account; a brazier of 1615; the Wanping accounts, standing.
+- **Tested first**: the gaol's lanterns, "1831" in the pass and more likely 1867, settled on the image; a soldier's keep read as a day's wage; one Beijing price counted twice.
 - **Silent unless the session finds the source**: a small garden lantern; a bronze or lacquered brazier; fire-making before 1800.
 - **By reference**: 0269 with 0268, 0270, 0279, 0387, 0391, 0416; feature 507 for a re-papering of about 1699. The gaol's books and the
   braziers of 1666 wait on keys other trees hold.

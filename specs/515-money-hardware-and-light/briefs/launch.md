@@ -5,7 +5,7 @@ Load this file when: you are about to start one of 515's two page queues (`make 
 | Queue | Issue | Briefs, in order | State | Starts |
 |---|---|---|---|---|
 | A | diagram#52, small metal goods | `s1-write.md`, `s2-write.md`, `c1-check.md` | READY | first, in any free page tree; waits on nothing |
-| B | diagram#53, light and heat | `s3-write.md`, `s4-write.md`, `c2-check.md` | being read by its adversary (s4-write.md) | at once, beside A, in any other free page tree; waits on nothing |
+| B | diagram#53, light and heat | `s3-write.md`, `s4-write.md`, `c2-check.md` | READY | at once, beside A, in any other free page tree; waits on nothing |
 
 All six read `shared.md` first. Each queue is expected to run one continuation or more before its checks (the ten-key cap); the runner starts them.
 
