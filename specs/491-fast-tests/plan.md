@@ -131,16 +131,17 @@ otherwise (FR-008), his words recorded: a change he directs changes the file.
 - `plan/23-t78.md`
 - `plan/24-t79-to-t83.md`
 - `plan/25-t82-to-t75.md`
+- `plan/26-t85-to-t86.md`
 <!-- the open plan's parts end here: a section below it was added since the last split -->
 
-### T85 (<why: the finding or measurement that files it>)
+### T88 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T85 Approach (checklist part A)
+### T88 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
@@ -161,46 +162,67 @@ otherwise (FR-008), his words recorded: a change he directs changes the file.
 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
 
-<!-- plan-archive: T75 to T75 moved to plan-done.md, 2026-12-24 (feature 375 FR-044) -->
+### T29 (lane_tier's snapshot, first half: waits, on_top, edges and their like)
 
-### T86 (<why: the finding or measurement that files it>)
+- **Approach**: the line's tests, those of these modules (`waits`, `on_top`, `edges`, `spared`, `stray`, `stuck`, `taken`, `timed`, `settled`, `reported`,
+  `rest`) keep their names and their assertions, and stand on T36's described repository (`task_tree`'s `told`) in place of real `git`.
+- **The cause**: not the snapshot's rules but where they read. Each test makes a repository with worktrees and walks whole steps of the
+  tier, and every step starts `git` many times: 49 of them started about 8,000 (observed 2026-12-23, method: a stand-in for `git` first on
+  `PATH` logging each start's words, `/tmp/491-t29-spy.sh`). The line's 61 took 221 s one at a time, each over the GM's upper bar (observed 2026-12-21, method: the census's `tests.tsv`).
+- **What changes**:
+  - `told` learns what these steps ask and it lacked: a merge commit, a merge by whole files over the merge base, `merge-tree`,
+    a revert and a pick left uncommitted, first-parent and dated walks, an amended commit, what differs between commits, and each
+    side of an unmerged path. A question it has no answer for still panics with its words, and so does a merge it
+    cannot give git's text of (both sides of a file sharing a line).
+  - `snapshot/tests.rs`'s `World` makes its clone described by default. A test of the other modules that asks something not described
+    makes a real one by name, so none of theirs is changed by this.
+  - One product change, with nothing it does changed: `lane_dispatch`'s `moot.rs` held a copy of `l7r_base::spawn::fed` and now calls it, so
+    that its `git` can be answered in a test. Every other start of these steps goes through that seam already.
+  - The test's stand-in `arbiter-ask` recipe read the common directory by a `git` of its own; it reads the `.git` file.
+- **What holds it to `git`**: `told::tests::e2e` takes a real clone and a described one through the same steps and compares every answer. It
+  gains the new forms: a merge clean, fast-forward and in conflict, a revert and a pick each way, and the walks over a merge.
+- **Each kept test on real `git`** (plan D4, at most five): one in `snapshot::tests::e2e`, a whole bisection with a repair applied to a
+  prefix, a change reverted and `develop` moved, because there the tier acts on what `git` left in the tree by its own last command. The
+  same case runs described too. Its row, and one for each test left over the GM's lower bar with its reason, is in
+  `specs/491-fast-tests/kept-slow/T29.tsv`.
+- **No decision is left unchecked**: no test is removed, so no map of removed tests is owed.
+- **The other sites of the cause**: the crate's other tests are T31's. Those of `snapshot/tests/` stand on the same `World`, so those the
+  description already answers become fast here; the rest stay on real `git` for T31, which adds to the description what they ask.
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+### T29 Approach (checklist part A)
 
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-
-### T86 Approach (checklist part A)
-
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** No map changes: the correctness tier's and a builder's test runs of `lane_tier` end sooner.
+2. **The constraints.** The GM's two time bars, or a named reason; at most `KEPT_E2E` real-`git` tests a module (plan D4); no decision left
+   unchecked; no change in what the tier does.
+3. **Where each comes from.** G: the bars, 491 `request.md`, quoted by T24. O: the cap, a GUESS of the spec's.
+4. **Do they describe the world here?** Yes: each stood over the first bar, measured 2026-12-21 (the census's `tests.tsv`).
+5. **The order.** The description with its comparison against `git`, then the tests moved onto it, then what they still spend.
+6. **The exits.** Green: the 61 pass described, the comparison passes, `make builder-checks` is clean over the changed crates. Red: what failed
+   recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (docs/process/feature-work/part-2.md)>
+9. **Done, measured.** The 61 timed by the census's `run-binaries.sh` command, the binary built before the first edit run in turn with
+   the new one, the host's load beside each.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** No behavior was wrong; what is put right is the time the checks take.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?**
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/process/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+- The tier's test minutes and their split by step (FR-006) for these modules are not in this section. Not fixed here: a tier's minutes exist only
+  after the landing. Filed as T82; lands before T73.
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>
+**Performance work?** yes - the tests' serial seconds before and after, by the census's scripts
 
-### T86 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
+**Decided by a measurement?** No.
 
-1. **Where does the time go?** <the stage and the loop: its counted operations, `make work-budget` (a hamlet stage) or `make budget-sheets` (a Mode A stage)>
-2. **Removes work, or only moves it?** <fewer candidates, a screen, a kept result, an index, an early stop, a better algorithm,
-   a loop into C - or an inlining, a merge, a builtin written out: never the goal, only where the time evidence shows a gain>
-3. **What do you expect it to save, and why?** <a share of the stage's profiled time>
-4. **How does the work grow with the settlement?** <the growth exponent between sizes, and whether this bends it>
-5. **What did the before and after show, and under what conditions?** <the counted operations before and after, and any wall
-   time with the host's load - evidence, not a pass>
-6. **Did any map move, and does it still keep the research?** <`make maps-moved`, the cohort>
-7. **What was decided, and where is it recorded?** <adopted, declined, or left for more data: its entry in docs/process/process-decisions.md
-   or docs/process/audits/<slug>.md, naming each results file under docs/records/measurements/ - the push refuses one no entry names (451 T320)>
+### T29 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
+
+1. **Where does the time go?** Into starting `git`: about 160 a test.
+2. **Removes work, or only moves it?** Removes it: the same answers are worked out in the test's own process. No test moves to a later tier.
+3. **What do you expect it to save, and why?** Most of the tests' time, nearly all of it process starts.
+4. **How does the work grow with the settlement?** Not a map stage: it grows with the tests.
+5. **What did the before and after show, and under what conditions?** In the task's report and `kept-slow/T29.tsv`, each with its load.
+6. **Did any map move, and does it still keep the research?** No map code is touched.
+7. **What was decided, and where is it recorded?** Nothing is adopted or declined by a measurement; the census's entry stands.
 

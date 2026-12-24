@@ -12,5 +12,5 @@ Paths are under `src/`.
 | `slot_tell.rs`, `slot_tell/` | why a one-crate build was told to take a wide slot (`make slot-tell`) |
 | `crate_split.rs`, `crate_split/` | what splitting a crate buys (`make crate-split-build`, `make crate-split-replay`) |
 | `check_changes.rs`, `tier_counts.rs` | the correctness tier's minutes by kind of change; the tiers' counts (`make check-changes`, `make tier-counts`) |
-| `fixup_builders.rs`, `fixup_prewarm.rs`, `fixup_reruns.rs` | a lane fix-up: its builder's minutes, its pre-warm, the partial run after it |
+| `fixup_builders.rs`, `fixup_reruns.rs` | a lane fix-up: its builder's minutes, the partial run after it |
 | `pool_count.rs`, `tree_idle.rs` | trees held against the builder count; a tree's idle minutes (`make pool-count`, `make tree-idle`) |

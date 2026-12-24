@@ -59,7 +59,6 @@ fn staged(dir: &Path) -> Env {
         origin: true,
         staged: true,
         develop: true,
-        prewarm: false,
         land: doors(dir),
         apply: apply(dir),
         ..env(dir)
@@ -141,7 +140,6 @@ fn a_repair_outside_staged_is_handed_out_at_its_start_as_before() {
     let (_, staging) = ejected_on_staging(&root);
     let head = git(&root, &["rev-parse", "HEAD"]);
     let e = Env {
-        prewarm: false,
         apply: apply(&dir),
         ..env(&dir)
     };

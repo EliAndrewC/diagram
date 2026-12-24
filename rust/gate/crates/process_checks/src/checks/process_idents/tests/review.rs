@@ -40,6 +40,7 @@ fn the_owed_are_the_new_layout_idents_the_delta_touches() {
     assert_eq!(out.stdout, "process-format-bundle: no new-layout ident in the delta and none named (IDENTS=) - nothing to bundle\n");
 }
 
+// Asserts AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave.
 #[test]
 fn a_bundle_holds_the_standards_and_the_ident_s_files_but_its_runs() {
     let root = repo("pf-bundle");

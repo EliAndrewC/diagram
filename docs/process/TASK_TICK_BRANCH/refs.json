@@ -147,6 +147,7 @@
     "docs/records/measurements/2026-12-21/citation-trials/LANDING_TAKES_FINISHED_WORK.md",
     "docs/records/review-ledger/2026-12-30.md",
     "rust/gate/crates/land/src/verbs.rs",
+    "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.base",
     "rust/gate/crates/land_carry/src/carry/union.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/untick.rs",
     "rust/gate/crates/land_carry/src/eject_revert/untick.rs",
@@ -1020,6 +1021,10 @@
     {
       "file": "rust/gate/crates/land/src/verbs.rs",
       "rule": "TASK_TICK_BRANCH.tick_filed_to_staging"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.base",
+      "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
     {
       "file": "rust/gate/crates/land_carry/src/carry/union.rs",

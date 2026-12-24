@@ -160,6 +160,105 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/building-review.md::When you are dispatched#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "156e80aa53efc17f",
+  "note": "known lookups in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/entry-drift.md::End each DRIFTED finding with its EDIT (feature 250 D17)#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "aa16fe3409d23229",
+  "note": "known lookups together, a dependent one waits",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/escalation-check.md::Escalation check - is this actually worth the GM's attention?#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "2845daa6bcef2342",
+  "note": "known lookups together, a dependent one waits",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/fix-check.md::When you are dispatched#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->",
@@ -215,6 +314,72 @@
   },
   "research": "767ca9d834a176c0",
   "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/fix-check.md::When you are dispatched#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "5024a6c743ed7475",
+  "note": "known reads in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/fix-reader.md::The fix reader - each set-aside finding's fact, read once#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "26d8ef7b0d8914ec",
+  "note": "known reads in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  ".claude/agents/glyph-check.md::When you are dispatched#REVIEW_OWED_ON_OCCASION": {
@@ -329,6 +494,105 @@
   },
   "research": "767ca9d834a176c0",
   "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/glyph-check.md::When you are dispatched#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "ea9c2ea724c50167",
+  "note": "known lookups in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/impl-drift.md::Your reply IS your report: counts first, then the lines the session records#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "26374af4a8704765",
+  "note": "known reads and greps in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/perf-audit.md::Performance Audit#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "4e6c1545dd9d0067",
+  "note": "known lookups together, a dependent one waits",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  ".claude/agents/process-format.md::When to dispatch this agent#ROUND_ARBITER_RULES_AT_TRIPWIRE": {
@@ -630,6 +894,39 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/settlement-review.md::When you are dispatched#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "d24cf1e2b449584b",
+  "note": "known lookups in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/size-audit.md::When you are dispatched#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
   "claim": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->",
@@ -744,6 +1041,39 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/size-audit.md::When you are dispatched#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "3ec3c8cb8f7ad9e6",
+  "note": "known lookups in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/source-reader.md::(file)#ARCHIVE_READ_BEFORE_WEB": {
   "checked": "2026-12-23",
   "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->",
@@ -779,6 +1109,39 @@
    }
   },
   "research": "c22a4f98520fccd1",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/source-reader.md::Source Reader#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "8c4567586dad165a",
+  "note": "known lookups together, a dependent one waits",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  ".claude/agents/spec-amend.md::Draft (the first message)#FEATURE_FILED_WITH_GM_APPROVAL": {
@@ -901,6 +1264,39 @@
   },
   "research": "7d0b2fa8889a2a3e",
   "triaged": "2026-12-18",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/spec-amend.md::Spec amendment - the drafter#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "c5fd08e2b8911e7b",
+  "note": "known reads and greps in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  ".claude/agents/spec-amend.md::When to dispatch this agent#COORDINATOR_ONLY_ORCHESTRATES": {
@@ -1188,6 +1584,39 @@
   "triaged": "2026-12-19",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/spec-cycle.md::The spec cycle - one amendment, draft to FAITHFUL#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "1ab929a8bbc2018f",
+  "note": "known reads in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/spec-cycle.md::When to dispatch this agent#COORDINATOR_ONLY_ORCHESTRATES": {
   "build": {
    "commit": "dcda38ddfba37fc6c020c7c4d711240c0843b379",
@@ -1346,6 +1775,48 @@
   "research": "fe8fb053671ca058",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/spec-cycle.md::When to dispatch this agent#SPEC_REVIEWED_BEFORE_BUILD": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->",
+  "code": "e1b3a12bf491ebdc",
+  "note": "the spec loop is dispatched to an agent, on the request.md section holding the GM's words",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/spec-fidelity-verify.md::FIGURES: re-run them, never adjudicate them by eye#SPEC_LINTED_BEFORE_REVIEW": {
   "checked": "2026-12-20",
   "claim": "<!-- PROCESS: SPEC_LINTED_BEFORE_REVIEW.unkeyed_not_reviewable -->",
@@ -1390,6 +1861,39 @@
   },
   "research": "2005be263f7de767",
   "triaged": "2026-12-20",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/spec-fidelity-verify.md::Spec Fidelity Review - a round after the first#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "b30366b53afebb45",
+  "note": "known lookups together, a dependent one waits",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  ".claude/agents/spec-fidelity.md::FIGURES: re-run them, never adjudicate them by eye (feature 239, both modes)#SPEC_LINTED_BEFORE_REVIEW": {
@@ -1438,6 +1942,81 @@
   "triaged": "2026-12-20",
   "verdict": "IN-STEP"
  },
+ ".claude/agents/spec-fidelity.md::Spec Fidelity Review#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "784db4fa856fcce3",
+  "note": "known lookups together, a dependent one waits",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/spec-fidelity.md::When to dispatch this agent#SPEC_REVIEWED_BEFORE_BUILD": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->",
+  "code": "de149c68b5e4486f",
+  "note": "independent review before implementation, never by the spec's author",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  ".claude/agents/tier-cycle.md::The steps#CHECK_PASS_OWES_LEDGER_ROW": {
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply -->",
@@ -1472,6 +2051,73 @@
   },
   "research": "4eb15d29fc637d6b",
   "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/verdict-apply.md::The steps#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->",
+  "code": "240e50e050d92b52",
+  "note": "the permit with its reason, then the Edit",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ ".claude/agents/verdict-apply.md::The verdict apply - one format verdict into one ident's text#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "ac7b202eaab54f34",
+  "note": "known reads in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "Makefile::.PHONY#BUILDER_BRIEF_FROM_TOOLING": {
@@ -2849,6 +3495,40 @@
   "research": "bf6b954b5ae7107c",
   "verdict": "IN-STEP"
  },
+ "Makefile::guard-edit#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour",
+  "code": "dca3886f2d873d00",
+  "note": "grants the hour's permit with its reason",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "Makefile::guard-messages#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "# PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind",
@@ -3221,7 +3901,7 @@
     "blocks": [
      "c2a20dfece8e818a",
      "38e3d35e2eb81543",
-     "8c657cadcac6df3a",
+     "73a2ab1e6f3afdb4",
      "82dacf79815570e1",
      "56068bea3dcf4a6e",
      "d701fa5f45d7a3f2",
@@ -3233,11 +3913,11 @@
      "17df50e0ee7621e9",
      "72482c329c9f1821",
      "79e09f8013ba4dad",
-     "8fb4a0c0ec694b8d",
+     "9c54c31d82770ebe",
      "a750b938f374c314",
-     "9a6efbe445eb59e6",
+     "59d281712def35bb",
      "bbe4022344634ba9",
-     "37312ccef9c11c79",
+     "f68411f9c1e72fe4",
      "9ee3188b76739713",
      "cb0882c79743561f",
      "8e933013cc066aeb",
@@ -3248,8 +3928,8 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "457ba9d210292a26",
-  "triaged": "2026-12-22",
+  "research": "4697da6b35a15bf1",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "Makefile::step-back-off#DISK_SWEPT_BY_AGE": {
@@ -3639,6 +4319,39 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
+ "docs/guidance/engine/diagnostics.md::Looking at a drawn map#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.regions_together -->",
+  "code": "082251187b3a9694",
+  "note": "every region cropped in one Bash call, read together next turn",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  "docs/guidance/engine/loop.md::Before the gate, run the WHOLE affected test file - not a `-k` subset#EXPENSIVE_RUN_NOT_REPEATED": {
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence -->",
@@ -3658,20 +4371,20 @@
      "ce7edd04c42a9d71",
      "07d2f34ffa0ecb2d",
      "3cc183be17ff4015",
-     "0df760712890e64d",
+     "9d9b5cfb397665f4",
      "65fd8221bac127c9",
      "1370340933fa7cc8",
-     "4636a8ccbef6ff6e",
-     "2007e7251e2f9be7",
-     "5de571cdbe43446f",
+     "02ff8ad51dcf1fa7",
+     "8d20443c1fad73d2",
+     "e6f1b00f134d0a00",
      "8e3a8efe2413fa02",
      "b18a9bbcb6f5c22c"
     ],
     "ident": "0412f9cfea7bf414"
    }
   },
-  "research": "e7c50abd1b7685ac",
-  "triaged": "2026-12-23",
+  "research": "ab7a877aa6046a56",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/guidance/engine/rust-code.md::How the Rust code is written#COVERAGE_FLOOR_FULL": {
@@ -4049,6 +4762,64 @@
   "triaged": "2026-12-20",
   "verdict": "IN-STEP"
  },
+ "docs/process/conversion-sites.md::The conversion's rule sites: found, cited, noted#CONCERN_FITS_EXISTING_IDENT": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.session_judges -->",
+  "code": "852881254f39b50b",
+  "note": "an unplaced behavior is filed as a task to be judged there, as old decision.md says: \"a judgment made on such a case is the session's, recorded in the case's own task or ruling\"",
+  "pages": {
+   "CONCERN_FITS_EXISTING_IDENT": {
+    "blocks": [
+     "2bb02028edcb7993",
+     "466160845295d8de",
+     "8930f524c533a80e",
+     "c98dddbd5d5baf4e",
+     "709e04f5fb42517b",
+     "9bfc75946ad45450",
+     "2ff92b7a7b0b850e",
+     "d4ee5272774b32fa",
+     "86d453cbfda14738"
+    ],
+    "ident": "f6f2fdcc3ac58ef0"
+   }
+  },
+  "research": "cd07d31f8478d55a",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/conversion-sites.md::The conversion's rule sites: found, cited, noted#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->",
+  "code": "59b7f4f35e9b61df",
+  "note": "the pitfall's list of guard files (lines 30-32) reads as whole but names only the root Makefile and leaves out scripts/hooks/l7r-guard.sh, scripts/hooks/l7r-hook, switches.json, work-budget.json and the other crates under rust/guard/ (command_rules/src/, where this guard stands); decided: \"any `Makefile`, `scripts/**/*-hooks.sh`, `.claude/settings.json`, `tests/rolls.py`, `docs/settings/switches.json`, `docs/settings/work-budget.json`\"; fix: code (the page's list); effect: a converter citing a site in an unlisted guard file makes a plain write and is refused once; reopens: a file in the old list, such as `scripts/hooks/l7r-hook` or a Makefile below the root, is found to take a citation line by a plain write with no refusal",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
  "docs/process/diff-run.md::The keys#PLAN_LINTED_BEFORE_REVIEW": {
   "checked": "2026-12-19",
   "claim": "<!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.differential_cited -->",
@@ -4267,6 +5038,72 @@
   "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
+ "docs/process/efficiency-tooling/part-4.md::Verification and iteration, from the root CLAUDE.md, in full#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "2dded5da82972779",
+  "note": "known lookups in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/efficiency-tooling/part-4.md::Verification and iteration, from the root CLAUDE.md, in full#TOOL_CALLS_BATCHED@2": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.run_refused -->",
+  "code": "2dded5da82972779",
+  "note": "the hook blocks a run of single-call recon turns",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  "docs/process/feature-work/part-1.md::The feature-work doctrine in full#FEATURE_FILED_WITH_GM_APPROVAL": {
   "checked": "2026-12-21",
   "claim": "<!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted -->",
@@ -4480,6 +5317,48 @@
    }
   },
   "research": "fe8fb053671ca058",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/feature-work/part-1.md::The feature-work doctrine in full#SPEC_REVIEWED_BEFORE_BUILD": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->",
+  "code": "189c8f5f2e1a92c4",
+  "note": "finished spec and the GM's request as written go to an independent reviewer before implementation",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "docs/process/feature-work/part-2.md::Review subagents#AGENT_SHARED_PROMPT_IN_FILE": {
@@ -5301,6 +6180,90 @@
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
+ "docs/process/feature-work/part-4.md::The development workflow of the root CLAUDE.md, in full (continued)#SPEC_REVIEWED_BEFORE_BUILD": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->",
+  "code": "8ca132db4d0c5e82",
+  "note": "only the plan review may run beside the build; the spec review still comes first",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/feature-work/part-4.md::The development workflow of the root CLAUDE.md, in full (continued)#SPEC_REVIEWED_BEFORE_BUILD@2": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused -->",
+  "code": "8ca132db4d0c5e82",
+  "note": "names review-gate.sh as refusing the push of an unreviewed spec",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  "docs/process/iteration-loop.md::Iteration-loop efficiency: the measured rationale#EXPENSIVE_RUN_NOT_REPEATED": {
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence -->",
@@ -5333,6 +6296,72 @@
    }
   },
   "research": "e7c50abd1b7685ac",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/iteration-loop.md::Iteration-loop efficiency: the measured rationale#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "fe80df26f121fd23",
+  "note": "independent lookups in one turn, dependent ones serialized",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/iteration-loop.md::Iteration-loop efficiency: the measured rationale#TOOL_CALLS_BATCHED@2": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.run_refused -->",
+  "code": "fe80df26f121fd23",
+  "note": "3 of the last 6 turns, only a bare read refused, window cleared",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
   "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
@@ -5445,6 +6474,54 @@
    }
   },
   "research": "bf6b954b5ae7107c",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/process-idents/part-1.md::The rule (plan D15, D5; the root `CLAUDE.md`'s \"Process idents\" points here)#CONCERN_FITS_EXISTING_IDENT": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.existing_ident_used -->",
+  "code": "1b9a7a107b059a0a",
+  "note": "tooling cites the ident it carries out, as decided: \"its tooling cites that ident\"",
+  "pages": {
+   "CONCERN_FITS_EXISTING_IDENT": {
+    "blocks": [
+     "2bb02028edcb7993",
+     "466160845295d8de",
+     "8930f524c533a80e",
+     "c98dddbd5d5baf4e",
+     "709e04f5fb42517b",
+     "9bfc75946ad45450",
+     "2ff92b7a7b0b850e",
+     "d4ee5272774b32fa",
+     "86d453cbfda14738"
+    ],
+    "ident": "f6f2fdcc3ac58ef0"
+   }
+  },
+  "research": "cd07d31f8478d55a",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/process-idents/part-1.md::`ident.json`#CONCERN_FITS_EXISTING_IDENT": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: CONCERN_FITS_EXISTING_IDENT.first_case_writes_procedure -->",
+  "code": "227c1a618ea05649",
+  "note": "the event trigger is never due by any tool and a meta-ident's trigger is \"the first case that arises\", as old decision.md and ident.json say",
+  "pages": {
+   "CONCERN_FITS_EXISTING_IDENT": {
+    "blocks": [
+     "2bb02028edcb7993",
+     "466160845295d8de",
+     "8930f524c533a80e",
+     "c98dddbd5d5baf4e",
+     "709e04f5fb42517b",
+     "9bfc75946ad45450",
+     "2ff92b7a7b0b850e",
+     "d4ee5272774b32fa",
+     "86d453cbfda14738"
+    ],
+    "ident": "f6f2fdcc3ac58ef0"
+   }
+  },
+  "research": "cd07d31f8478d55a",
   "verdict": "IN-STEP"
  },
  "docs/process/reviews/part-1.md::WHICH review is owed: its OCCASION (feature 294, GM 2026-10-01)#CHECK_PASS_OWES_LEDGER_ROW": {
@@ -5765,6 +6842,48 @@
   },
   "research": "767ca9d834a176c0",
   "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/reviews/spec-fidelity-mode-2.md::spec-fidelity's MODE 2, the review of a whole specification#SPEC_REVIEWED_BEFORE_BUILD": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->",
+  "code": "8beb0bff2464d904",
+  "note": "judges the spec against the verbatim request, for what is missing and what was not asked",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "docs/process/worktrees/part-2.md::The stop-work procedure and render-sync#SYNC_IN_LOCK_BOUNDED": {
@@ -6144,6 +7263,88 @@
    }
   },
   "research": "cb64fa0f4f8c3971",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/arbiter/src/arbiter.rs::spec_owes#SPEC_REVIEWED_BEFORE_BUILD": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused",
+  "code": "a6345a8a5e4f7475",
+  "note": "known (519 T81): `let Ok(body) = read_to_string(..) else { return false }` answers \"owes nothing\" for a spec.md that is there but cannot be read, where its own comment exempts only \"No spec.md\"; decided: \"the shipping refuses work whose spec review is missing\"; fix: code; effect: a wrong write passes, since review-gate.sh finds the file, asks spec-owes, is told nothing is owed and lets the unreviewed spec's work through; reopens: a feature with a reviewed spec is refused at the push only because its spec.md could not be read as UTF-8 text, and the review it asks for had been done",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
+  "verdict": "DRIFTED"
+ },
+ "rust/gate/crates/arbiter/src/arbiter.rs::spec_owes#SPEC_REVIEWED_BEFORE_BUILD@2": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt",
+  "code": "a6345a8a5e4f7475",
+  "note": "filed, withdrawn or superseded owes nothing only while there is no tasks.md",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/arbiter/src/arbiter.rs::unit_ruled#REVIEW_OWED_ON_OCCASION": {
@@ -10069,37 +11270,6 @@
   },
   "research": "2005be263f7de767",
   "triaged": "2026-12-20",
-  "verdict": "IN-STEP"
- },
- "rust/gate/crates/measure_time/src/measure/task_time/ticked.rs::(file)#TASK_TICK_BRANCH": {
-  "checked": "2026-12-15",
-  "claim": "// PROCESS: TASK_TICK_BRANCH.done_on_develop",
-  "code": "22238bb57847455d",
-  "note": "counts the earliest tick on develop's or main's first parent, not the make land end line",
-  "pages": {
-   "TASK_TICK_BRANCH": {
-    "blocks": [
-     "eb3dc29b3e6c5ff0",
-     "4497287cf16f9450",
-     "195ec1d2c2f0540e",
-     "4647f4cce82888e7",
-     "67f4a0bc4ed232d1",
-     "6389c8e123176f82",
-     "2457bb5fb9cf2622",
-     "c6b9b07b06b7f6fd",
-     "341a9a5bb03e7c44",
-     "ca38cd2aba5040e1",
-     "3f64c68424c80c5b",
-     "b19f1e12ab3483ac",
-     "bcbfee9b5ecb131c",
-     "430d24a1016e7975",
-     "d53af2d8052d60ea",
-     "c9a9bd3ccdd9d5d2"
-    ],
-    "ident": "b4e89cdf951a6bc0"
-   }
-  },
-  "research": "1b2c77882f01d198",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/plan/src/plan.rs::(file)#PLAN_REVIEWED_BEFORE_TICK": {
@@ -21420,6 +22590,511 @@
   "research": "e2b57a2040377a48",
   "verdict": "IN-STEP"
  },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::(file)#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON",
+  "code": "db57dfe7f57accfd",
+  "note": "the header states the decision and the permit constant is the decided hour",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::MAKEFILE_MARKER#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only",
+  "code": "45fa062032b94f10",
+  "note": "refuses the marker and names the permit",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::PERMIT_SECONDS#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour",
+  "code": "a4e77d120675b4a7",
+  "note": "3600 s, as ident.json and the old \"a permit for an hour\"",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::adds_marker#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only",
+  "code": "ede421bd6c6f6704",
+  "note": "finds an edit that adds a marker",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::budget#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.budget_by_its_targets",
+  "code": "578d968ff3f61c76",
+  "note": "names the one guard file the permit refuses",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::budget_text#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.budget_by_its_targets",
+  "code": "5c9695db9f2d8054",
+  "note": "known (519 T64): the refusal says the file is written \"only by the budget targets - not by an edit\", but `judge` passes an edit of it carrying the marker and a reason, and why.md says the refusal is wrong here; decided: \"or the `GUARD_EDIT_OK` marker with a reason, the root Makefile taking only the permit\"; fix: code; effect: a session with a table edit no budget target makes is told that no edit passes, though the marker would; reopens: a budget figure is found changed by a marker edit without the GM's words, after the refusal had told the session of the marker",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::cli#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour",
+  "code": "ce26d57bf5ee560c",
+  "note": "for work-budget.json `!grantable` prints \"is not a guard file, so its edits need no permit\", but the file is on the guard list and a plain edit of it is refused; the refusal names no budget target either; decided: \"The guard files (`held`, read by `make_only_hooks.rs` for the shell route too): any `Makefile`, ... `docs/settings/work-budget.json`\"; fix: code; effect: a session that asks for a permit is told to edit freely, then is refused at the edit; reopens: work-budget.json leaves the guard list, so that a plain edit of it with no reason is meant to pass",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::grantable#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour",
+  "code": "b5a9d06befd755ca",
+  "note": "it also grants `<clone>/context-cap:<agent id>`, which is no guard file, a choice its comment states (\"`make context-ok`'s permit for one agent past the context cap\"), where the card says a permit \"covers the one file it names\" and is refused for what is no guard file; fix: claim (why.md `permit_an_hour`: add that the same store and hour also carry `make context-ok`'s permit for one agent past the context cap, which names an agent and no file, from the code's lines 73-79); effect: none",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::held#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.files_held",
+  "code": "e8deb7eac89ffea1",
+  "note": "by name, less scratch, shared with the shell route",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::judge#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.reason_stated",
+  "code": "7b03cba44ed3effe",
+  "note": "`body.contains(TOKEN)` takes any marker in the new text, so one that already stood in the replaced text (or in a file written whole) passes as this edit's reason, as why.md admits; on the root Makefile a kept marker passes with no permit; decided: \"An edit of a guard file states its reason first\"; fix: code; effect: a wrong write passes: an edit around an old marker weakens a guard with no reason of its own, and the log records the old one; reopens: edits that kept an old marker are read back from the guard log and the old marker's reason is found to be the true reason for each new edit",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::judge#GUARD_EDIT_STATES_REASON@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.reason_stated",
+  "code": "7b03cba44ed3effe",
+  "note": "no marker and no permit is refused",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::permit_reason#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour",
+  "code": "1a9947349bc9c391",
+  "note": "one file, one hour, its own tree's git directory",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::project_worktree#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.scratch_free",
+  "code": "2e5e17d0837b051c",
+  "note": "a scratch worktree of a project stays held",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::read_context#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.told_on_read",
+  "code": "ca6e1d0ea002b401",
+  "note": "`budget(path) || makefile_below` (line 199) returns None, so a Read of `work-budget.json` or of a `Makefile` below the root is told nothing, where `told_on_read` covers every guard file and why.md says \"The code falls short for two guard files\"; decided: \"a Read of a guard file says so before an edit is written\"; fix: code; effect: an edit of either file is refused once with no warning before it; reopens: Reads of nested Makefiles and of the budget table, once told, are found to be followed by an edit so rarely that the notices cost more than the refusals they save",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/command_rules/src/guards/guard_file_hooks.rs::scratch#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.scratch_free",
+  "code": "8b1a1ea13d1c666d",
+  "note": "real path under /tmp or $TMPDIR and in no project tree or worktree of one; the $TMPDIR exceptions are in why.md",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/command_rules/src/guards/make_only_hooks.rs::(file)#WHO_MAY_WRITE_WHERE": {
   "checked": "2026-12-18",
   "claim": "// PROCESS: WHO_MAY_WRITE_WHERE.make_only",
@@ -21451,6 +23126,73 @@
   },
   "research": "7d0b2fa8889a2a3e",
   "triaged": "2026-12-18",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/command_rules/src/guards/make_only_hooks.rs::judge#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route",
+  "code": "93886715c12633d0",
+  "note": "the `guard-edit-ok` branch passes any command with a reasoned trailing comment, the root Makefile's among them, and the `guard-write` refusal offers that comment with no exception for it (it also says work-budget.json takes no marker, which the branch does not enforce); decided: \"the ROOT MAKEFILE takes only that\"; fix: code; effect: a wrong write passes: a shell write of the root Makefile goes through on `# GUARD_EDIT_OK: <reason>` with no permit, and can put markers in the file that no check finds; reopens: a needed root Makefile change is found that only a shell command can make, so that the permit followed by the Edit tool cannot carry it",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/command_rules/src/guards/make_only_hooks.rs::walked_write#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route",
+  "code": "08eae440164bfce4",
+  "note": "judges shell writes by the same list; the `CDPATH` and `worktree add` case is as the card states",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
   "verdict": "IN-STEP"
  },
  "rust/guard/command_rules/src/guards/no_poll_hooks.rs::(file)#WAIT_BOUNDED_BY_PRODUCER": {
@@ -21938,6 +23680,40 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "DRIFTED"
  },
+ "rust/guard/guide/04-writing-a-guard.md::`rust/guard/` - writing a guard#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->",
+  "code": "15335323bcbf216d",
+  "note": "a settings edit takes the permit with its reason",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/questions/src/guards/escalation_hooks/owed.rs::owe#COORDINATOR_KEPT_AWAKE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions` - The coordinating session never ends a turn with work owed and nothing set to wake it",
@@ -22326,6 +24102,7 @@
    }
   },
   "research": "08e0ff54b5a427f5",
+  "triage": "touched",
   "verdict": "IN-STEP"
  },
  "rust/guard/run_state/src/guards/blocked_fetch_hooks.rs::attempts_said#GUARD_MESSAGE_TERSE": {
@@ -23657,72 +25434,6 @@
   "claim": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.streak_reset",
   "code": "c4712d18b1041f8d",
   "note": "a commit resets the streak and is judged no further, as why.md says",
-  "pages": {
-   "EXPENSIVE_RUN_NOT_REPEATED": {
-    "blocks": [
-     "1600e205fa0a8b02",
-     "aa29b65ba4c22737",
-     "b40df57fa8fce71f",
-     "3f16533b33362dcf",
-     "6327f80f9b694a95",
-     "4413a50f86a65a57",
-     "b632b374b7cde777",
-     "afbf09280d3ada8c",
-     "07d2f34ffa0ecb2d",
-     "3cc183be17ff4015",
-     "a2c974cd8a69a08e",
-     "960f614f2fd5d024",
-     "1370340933fa7cc8",
-     "83fa1c662715893a",
-     "4d567947729537cb",
-     "5de571cdbe43446f",
-     "8e3a8efe2413fa02"
-    ],
-    "ident": "0412f9cfea7bf414"
-   }
-  },
-  "research": "c7890476811d7fbc",
-  "triage": "touched",
-  "verdict": "IN-STEP"
- },
- "rust/guard/run_state/src/guards/measure_hooks.rs::judge#EXPENSIVE_RUN_NOT_REPEATED@4": {
-  "checked": "2026-12-22",
-  "claim": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls",
-  "code": "c4712d18b1041f8d",
-  "note": "`!DRY_RUN.is_match(&scan) && gate` tests the whole command, so a dry run of any target beside a real gate (`make -n done && make done`) exempts the real one, where CLAUDE.md holds \"a `make done` the command itself runs\" and exempts only the dry run; why.md does not list this among its limits; fix: code; effect: a full gate within 3 hours of a green one runs unrefused when a dry run shares its command",
-  "pages": {
-   "EXPENSIVE_RUN_NOT_REPEATED": {
-    "blocks": [
-     "1600e205fa0a8b02",
-     "aa29b65ba4c22737",
-     "b40df57fa8fce71f",
-     "3f16533b33362dcf",
-     "6327f80f9b694a95",
-     "4413a50f86a65a57",
-     "b632b374b7cde777",
-     "afbf09280d3ada8c",
-     "07d2f34ffa0ecb2d",
-     "3cc183be17ff4015",
-     "a2c974cd8a69a08e",
-     "960f614f2fd5d024",
-     "1370340933fa7cc8",
-     "83fa1c662715893a",
-     "4d567947729537cb",
-     "5de571cdbe43446f",
-     "8e3a8efe2413fa02"
-    ],
-    "ident": "0412f9cfea7bf414"
-   }
-  },
-  "research": "c7890476811d7fbc",
-  "triage": "touched",
-  "verdict": "DRIFTED"
- },
- "rust/guard/run_state/src/guards/measure_hooks.rs::judge#EXPENSIVE_RUN_NOT_REPEATED@5": {
-  "checked": "2026-12-22",
-  "claim": "// PROCESS: EXPENSIVE_RUN_NOT_REPEATED.full_gate_calls",
-  "code": "c4712d18b1041f8d",
-  "note": "the streak goes by the words `done FULL=1`, a limit why.md states",
   "pages": {
    "EXPENSIVE_RUN_NOT_REPEATED": {
     "blocks": [
@@ -30121,49 +31832,6 @@
   "research": "fe8fb053671ca058",
   "verdict": "IN-STEP"
  },
- "rust/guard/shared/hooks/src/guards/feature_approval_hooks.rs::PUSH#FEATURE_FILED_WITH_GM_APPROVAL": {
-  "checked": "2026-12-21",
-  "claim": "// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.landed_open",
-  "code": "1838b1412a75406f",
-  "note": "the regex finds the script only at an unindented line start or right after `;`, `&`, `|` or `(`, with at most assignments and `bash` before it, where why.md has it fire \"on a session's run of the script\"; fix: code; effect: a wrong write passes: `timeout 600 scripts/.../sync-with-main.sh push`, or the call on an indented line of a multi-line command, is not matched, so a closed feature lands open unchecked",
-  "pages": {
-   "FEATURE_FILED_WITH_GM_APPROVAL": {
-    "blocks": [
-     "6c577aeddd7e47db",
-     "0e65caf55bc5992e",
-     "463b30450d0e3b3a",
-     "f35a8115aef4057c",
-     "4927473d6359978d",
-     "09a8ce926be2234e",
-     "4b24ac7ac4788dcd",
-     "7c4b23998ea0d7ff",
-     "de60edcd88a2ef78",
-     "bf2a3de6db21730d",
-     "c912f7c947a9f0c6",
-     "87ba52dcd50895eb",
-     "a7d67e9652889fda",
-     "f1af259e4bbde416",
-     "1246afbc61884d80",
-     "6b4193028b958332",
-     "764eb0e3db2bc74b",
-     "ccee7a2ff22ac668",
-     "445ae8f17c89f25a",
-     "e2dd0378488618b1",
-     "b24e2c2c0e476c29",
-     "8db0e322a230ccc6",
-     "f9209adcba9acf9c",
-     "66baa5b1f26118ba",
-     "5b6480ae509f28d2",
-     "be404cf848aa42e2",
-     "35a2225f90e50654",
-     "6b7e5c488f3c92d2"
-    ],
-    "ident": "2e7d270b1b37084d"
-   }
-  },
-  "research": "fe8fb053671ca058",
-  "verdict": "DRIFTED"
- },
  "rust/guard/shared/hooks/src/guards/feature_approval_hooks.rs::STANDING#FEATURE_FILED_WITH_GM_APPROVAL": {
   "checked": "2026-12-21",
   "claim": "// PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.asked_is_approved",
@@ -32288,6 +33956,74 @@
   "research": "f565478b0552dfbb",
   "verdict": "IN-STEP"
  },
+ "rust/guard/shared/paths/src/guard_files.rs::named#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.files_held",
+  "code": "035c71cf3042c5c5",
+  "note": "the decided list, suites free",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/shared/paths/src/guard_files.rs::source#GUARD_EDIT_STATES_REASON": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: GUARD_EDIT_STATES_REASON.files_held",
+  "code": "86b958d6a7a3b606",
+  "note": "guard crates' sources, manifests and launchers, tests free",
+  "pages": {
+   "GUARD_EDIT_STATES_REASON": {
+    "blocks": [
+     "c4bea3af363a6e9d",
+     "8bf5aadc6e536229",
+     "d03760106020e8e5",
+     "8c5a352911cce605",
+     "cb8723bed595e99a",
+     "169a2e294d85c942",
+     "88c4815449612265",
+     "0d70ebde3533e6c2",
+     "67033ecd2e5a9331",
+     "6ba87b88dc1018ba",
+     "240ede016aa4f531",
+     "3895d868ef822906",
+     "dfdfff57b8ef7ec2",
+     "3a3548be54f6721a",
+     "ae9c40ac22301dd7",
+     "e8bf810a800fb7f2",
+     "c3c7ef2c551173a3",
+     "d3a4faa1b0ea5da9"
+    ],
+    "ident": "9a283c3e6553016a"
+   }
+  },
+  "research": "8eb05ec045fcc422",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/shared/queue/src/builder_queue.rs::(file)#POOL_TREES_KEPT_BUSY": {
   "build": {
    "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
@@ -33994,6 +35730,555 @@
   "research": "c22a4f98520fccd1",
   "verdict": "IN-STEP"
  },
+ "rust/guard/tree_rules/src/guards/batching_hooks.rs::(file)#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: TOOL_CALLS_BATCHED",
+  "code": "f7ad6b8c01dbefeb",
+  "note": "known (519 T91): `matcher: \"Read|Grep|Glob|Bash\"` keeps every other tool's turn from the guard, so a turn of one Edit or WebFetch adds no `0` to the window and does not lower the bar, though the file's header says one entry a TURN, \"`0` for anything else\", and the card says \"Every other turn counts as none and ages the window\"; decided: \"a run of single bare reads is refused\"; fix: code; effect: three bare reads with any number of Edit turns between them are taken for a run and the next bare read is refused, good work stopped; reopens: sessions are seen sending single reads they already knew they needed with a lone Edit or WebFetch between each, a serial habit that an aged window would leave unrefused",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/batching_hooks.rs::NOT_RECON#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: TOOL_CALLS_BATCHED.bare_read_counted",
+  "code": "459544d26ed71628",
+  "note": "the list holds the fold, heredoc, test, lint, make and commit shapes",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/batching_hooks.rs::State.read#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: TOOL_CALLS_BATCHED.window_per_session",
+  "code": "eaf1e969c6f05d8d",
+  "note": "one state file per session id",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/batching_hooks.rs::is_recon#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: TOOL_CALLS_BATCHED.bare_read_counted",
+  "code": "b64234d7def31ddd",
+  "note": "`NOT_RECON.iter().any(|n| text.contains(n))` searches the whole hook event (`event.input.to_string()`), not the command, so a Bash lookup with two lines of output or a `;` in its description is taken for a fold, where the card's fold is \"in the command\"; decided: \"only a bare single read FILLS the window\", and such a grep is one; fix: code; effect: a run of single Bash greps with multi-line output is never counted, so it is never warned of or refused; reopens: runs of single Bash greps with multi-line output, read in the transcripts, prove to be chains where each output named the next search, so none could have been sent together",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/batching_hooks.rs::posttool#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: TOOL_CALLS_BATCHED.bare_read_counted",
+  "code": "fe0735c4745ccf9e",
+  "note": "only call, under 2 s, not in the background, a lookup",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/batching_hooks.rs::posttool#TOOL_CALLS_BATCHED@2": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: TOOL_CALLS_BATCHED.bar_rearmed",
+  "code": "fe0735c4745ccf9e",
+  "note": "each call that is not a quick bare read lowers the bar by 1, to 3 at least, as `bar_rearmed` now says",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/batching_hooks.rs::pretool#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: TOOL_CALLS_BATCHED.run_refused",
+  "code": "501e2c93f7bfa530",
+  "note": "a lone bare read at the bar refused, window cleared, no escape",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/batching_hooks.rs::pretool#TOOL_CALLS_BATCHED@2": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: TOOL_CALLS_BATCHED.bar_rearmed",
+  "code": "501e2c93f7bfa530",
+  "note": "a refusal clears the window and doubles the bar, to 6 at most",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/batching_hooks.rs::pretool#TOOL_CALLS_BATCHED@3": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: TOOL_CALLS_BATCHED.notice_first",
+  "code": "501e2c93f7bfa530",
+  "note": "`if st.calls == 1 && n + 1 >= st.rearm` gives the notice on any turn's first call, a batch's included, which why.md calls \"a fault of the code\"; the old decision says only that it \"speaks on ANY single-call turn at or above one below the bar\", never that a batch's first call must go without, and the file's header states the choice (\"on a turn's first call, and costs no round trip\"); fix: claim - in why.md replace \"The guard falls short of `notice_first` here: ... a fault of the code\" with words saying it speaks on a turn's first call, before it can know whether a second is coming, so a batch's first call carries the notice too, at no round trip (the header's words), and in CLAUDE.md's `notice_first` change \"every single-call turn that is not refused carries a notice\" to \"the first call of every turn that is not refused carries a notice, a batch's first call included\"; effect: a session already batching reads a short notice asking it to batch, nothing refused",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::(file)#UNCOMMITTED_WORK_NOT_DISCARDED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: `UNCOMMITTED_WORK_NOT_DISCARDED`",
+  "code": "755023630a0ef701",
+  "note": "known (519 T89): judge's prefilter (lines 233-238) wants the literal `git checkout`, `git restore`, `git -C` or `worktree remove`, so a checkout or restore with another git option before the subcommand is never judged; decided: \"A checkout or restore that would discard uncommitted work in a tracked file is refused\"; fix: code; effect: a wrong write passes, as in `git -c k=v checkout -- f` and `git --no-pager checkout -- f`; reopens: sessions are found to put a global option before checkout or restore only on files with no uncommitted changes, so judging that form only ever stopped harmless commands",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::discards#UNCOMMITTED_WORK_NOT_DISCARDED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused",
+  "code": "c6f2b8afd51e4840",
+  "note": "known (519 T62): the command is split only on `&&`, `||`, `;` and `|`, with one git read per piece and the tree taken from `base`, so a checkout on a line after another git command, inside parentheses, or on a path relative to an earlier `cd` is not refused; decided: \"A checkout or restore that would discard uncommitted work in a tracked file is refused\"; fix: code; effect: a wrong write passes, as in `git status` then `git checkout -- f` on the next line, `(git checkout -- f)` and `cd sub && git checkout -- f`; reopens: a multi-line, parenthesized or post-`cd` checkout is refused over a file that proves unchanged in the tree the shell really ran it in",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::discards#UNCOMMITTED_WORK_NOT_DISCARDED@2": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused",
+  "code": "c6f2b8afd51e4840",
+  "note": "`git --no-pager worktree remove --force <tree>` passes: `invocation` (line 54) strips only `-C` and `-c`, so the subcommand is read as `--no-pager` and `removed_tree` returns None; the old decision says nothing of worktree removals, and why.md's `tree_removal_refused` shortfall names only \"on a line after another git command, inside parentheses, or by a path relative to an earlier `cd`\"; fix: claim - add to that sentence \"or with a git option other than `-C` or `-c` before `worktree` (`git --no-pager worktree remove`)\", from line 54; effect: a wrong write passes, an unclean worktree deleted with its uncommitted files by that form",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::in_merge#UNCOMMITTED_WORK_NOT_DISCARDED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes",
+  "code": "fdf87a754fda2c1e",
+  "note": "reads MERGE_HEAD in the named tree's git dir",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::invocation#UNCOMMITTED_WORK_NOT_DISCARDED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.any_spelling_read",
+  "code": "2cf8f0e0aaa730fe",
+  "note": "git by path, behind a backslash or behind a wrapper is read as git",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::judge#UNCOMMITTED_WORK_NOT_DISCARDED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason",
+  "code": "0c43fc94c5b03c07",
+  "note": "a reason lets it through, a bare token is refused",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/tree_rules/src/guards/discard_hooks.rs::refusal#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
@@ -34019,6 +36304,263 @@
   "research": "4b7aeb5b944ac077",
   "verdict": "IN-STEP"
  },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::refusal#UNCOMMITTED_WORK_NOT_DISCARDED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused",
+  "code": "390f12b12edc6db4",
+  "note": "names the files, the commit and the rewrite",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::removed_tree#UNCOMMITTED_WORK_NOT_DISCARDED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused",
+  "code": "aa0d0fee7226f4cf",
+  "note": "forced and unforced alike; why.md now states that a worktree named by its last path components passes",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::targets#UNCOMMITTED_WORK_NOT_DISCARDED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused",
+  "code": "c23053380bc6a840",
+  "note": "known (509 T49): lines 128-131 take a lone name with no slash or dot as a branch without asking git, and `-f` is never read, so `git checkout Makefile` over a changed Makefile and `git checkout -f <branch>` over changed files both pass; decided: \"A checkout or restore that would discard uncommitted work in a tracked file is refused\", its guard row naming \"`git checkout <path>`\"; fix: code; effect: a wrong write passes, by a bare file name with no `--` or by a forced switch; reopens: a switch to a branch sharing its name with a changed file, such as one called Makefile, is refused although git would have changed branch and kept the edits",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::targets#UNCOMMITTED_WORK_NOT_DISCARDED@2": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes",
+  "code": "c23053380bc6a840",
+  "note": "line 113 knows `--staged` but not `-S`, so `git restore -S f` is refused; `invocation` takes a `git` token anywhere, so `echo git checkout -- f` is refused; and the status filter in `discards` (line 181) counts a file whose changes are all staged as lost when it is checked out from the index; decided: \"a clean file, a branch switch, a `--staged` restore and a mention pass\"; fix: code; effect: good work is refused, and the session must rewrite the command or escape a discard that loses nothing; reopens: a command let through as a mere mention, or as a `-S` unstage, turns out to have overwritten a working file's edits when the shell ran it",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "triaged": "2026-12-23",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::targets#UNCOMMITTED_WORK_NOT_DISCARDED@3": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes",
+  "code": "c23053380bc6a840",
+  "note": "line 114 passes `--ours`/`--theirs` on every path once MERGE_HEAD exists, without asking whether the file is in conflict; the header's reason (\"conflict resolution, not a discard\") covers conflicted files only; decided: \"A checkout or restore that would discard uncommitted work in a tracked file is refused\"; fix: code; effect: a wrong write passes, as `git checkout --ours .` in a merge writes the staged copy over unstaged edits in files not in conflict; reopens: mid-merge, a side-choosing checkout is refused for a file git lists as unconflicted, and the edits it held prove to be only leftover conflict text already settled",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "triaged": "2026-12-23",
+  "verdict": "DRIFTED"
+ },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::tree_dirt#UNCOMMITTED_WORK_NOT_DISCARDED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused",
+  "code": "34608b1d08a97c32",
+  "note": "modified, staged and untracked count, ignored do not; a path that is no worktree's top passes",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  "rust/guard/tree_rules/src/guards/discard_hooks.rs::tree_refusal#GUARD_MESSAGE_TERSE": {
   "checked": "2026-12-15",
   "claim": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped",
@@ -34042,6 +36584,49 @@
    }
   },
   "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "rust/guard/tree_rules/src/guards/discard_hooks.rs::tree_refusal#UNCOMMITTED_WORK_NOT_DISCARDED": {
+  "checked": "2026-12-23",
+  "claim": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.tree_removal_refused",
+  "code": "58440fbb7b1f7dbf",
+  "note": "names the files and the command that commits them",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "rust/guard/tree_rules/src/guards/ledger_hooks.rs::judge#CHECK_PASS_OWES_LEDGER_ROW": {
@@ -34736,7 +37321,7 @@
     "blocks": [
      "c2a20dfece8e818a",
      "38e3d35e2eb81543",
-     "8c657cadcac6df3a",
+     "73a2ab1e6f3afdb4",
      "82dacf79815570e1",
      "56068bea3dcf4a6e",
      "d701fa5f45d7a3f2",
@@ -34748,11 +37333,11 @@
      "17df50e0ee7621e9",
      "72482c329c9f1821",
      "79e09f8013ba4dad",
-     "8fb4a0c0ec694b8d",
+     "9c54c31d82770ebe",
      "a750b938f374c314",
-     "9a6efbe445eb59e6",
+     "59d281712def35bb",
      "bbe4022344634ba9",
-     "37312ccef9c11c79",
+     "f68411f9c1e72fe4",
      "9ee3188b76739713",
      "cb0882c79743561f",
      "8e933013cc066aeb",
@@ -34763,8 +37348,8 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "457ba9d210292a26",
-  "triaged": "2026-12-22",
+  "research": "4697da6b35a15bf1",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep.rs::aged#DISK_SWEPT_BY_AGE": {
@@ -34969,6 +37554,7 @@
    }
   },
   "research": "457ba9d210292a26",
+  "triage": "touched",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -35051,6 +37637,7 @@
    }
   },
   "research": "457ba9d210292a26",
+  "triage": "touched",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -35133,6 +37720,7 @@
    }
   },
   "research": "457ba9d210292a26",
+  "triage": "touched",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -35174,6 +37762,7 @@
    }
   },
   "research": "457ba9d210292a26",
+  "triage": "touched",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -35310,7 +37899,7 @@
     "blocks": [
      "c2a20dfece8e818a",
      "38e3d35e2eb81543",
-     "8c657cadcac6df3a",
+     "73a2ab1e6f3afdb4",
      "82dacf79815570e1",
      "56068bea3dcf4a6e",
      "d701fa5f45d7a3f2",
@@ -35322,11 +37911,11 @@
      "17df50e0ee7621e9",
      "72482c329c9f1821",
      "79e09f8013ba4dad",
-     "8fb4a0c0ec694b8d",
+     "9c54c31d82770ebe",
      "a750b938f374c314",
-     "9a6efbe445eb59e6",
+     "59d281712def35bb",
      "bbe4022344634ba9",
-     "37312ccef9c11c79",
+     "f68411f9c1e72fe4",
      "9ee3188b76739713",
      "cb0882c79743561f",
      "8e933013cc066aeb",
@@ -35337,8 +37926,8 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "457ba9d210292a26",
-  "triaged": "2026-12-22",
+  "research": "4697da6b35a15bf1",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo.rs::gone#DISK_SWEPT_BY_AGE": {
@@ -35392,7 +37981,7 @@
     "blocks": [
      "c2a20dfece8e818a",
      "38e3d35e2eb81543",
-     "8c657cadcac6df3a",
+     "73a2ab1e6f3afdb4",
      "82dacf79815570e1",
      "56068bea3dcf4a6e",
      "d701fa5f45d7a3f2",
@@ -35404,11 +37993,11 @@
      "17df50e0ee7621e9",
      "72482c329c9f1821",
      "79e09f8013ba4dad",
-     "8fb4a0c0ec694b8d",
+     "9c54c31d82770ebe",
      "a750b938f374c314",
-     "9a6efbe445eb59e6",
+     "59d281712def35bb",
      "bbe4022344634ba9",
-     "37312ccef9c11c79",
+     "f68411f9c1e72fe4",
      "9ee3188b76739713",
      "cb0882c79743561f",
      "8e933013cc066aeb",
@@ -35419,8 +38008,8 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "457ba9d210292a26",
-  "triaged": "2026-12-22",
+  "research": "4697da6b35a15bf1",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo.rs::loose#DISK_SWEPT_BY_AGE": {
@@ -36010,7 +38599,7 @@
     "blocks": [
      "c2a20dfece8e818a",
      "38e3d35e2eb81543",
-     "8c657cadcac6df3a",
+     "73a2ab1e6f3afdb4",
      "82dacf79815570e1",
      "56068bea3dcf4a6e",
      "d701fa5f45d7a3f2",
@@ -36022,11 +38611,11 @@
      "17df50e0ee7621e9",
      "72482c329c9f1821",
      "79e09f8013ba4dad",
-     "8fb4a0c0ec694b8d",
+     "9c54c31d82770ebe",
      "a750b938f374c314",
-     "9a6efbe445eb59e6",
+     "59d281712def35bb",
      "bbe4022344634ba9",
-     "37312ccef9c11c79",
+     "f68411f9c1e72fe4",
      "9ee3188b76739713",
      "cb0882c79743561f",
      "8e933013cc066aeb",
@@ -36037,8 +38626,8 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "457ba9d210292a26",
-  "triaged": "2026-12-22",
+  "research": "4697da6b35a15bf1",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/leftovers.rs::event_copies#DISK_SWEPT_BY_AGE": {
@@ -36120,6 +38709,7 @@
    }
   },
   "research": "457ba9d210292a26",
+  "triage": "touched",
   "triaged": "2026-12-22",
   "verdict": "IN-STEP"
  },
@@ -36297,7 +38887,7 @@
     "blocks": [
      "c2a20dfece8e818a",
      "38e3d35e2eb81543",
-     "8c657cadcac6df3a",
+     "73a2ab1e6f3afdb4",
      "82dacf79815570e1",
      "56068bea3dcf4a6e",
      "d701fa5f45d7a3f2",
@@ -36309,11 +38899,11 @@
      "17df50e0ee7621e9",
      "72482c329c9f1821",
      "79e09f8013ba4dad",
-     "8fb4a0c0ec694b8d",
+     "9c54c31d82770ebe",
      "a750b938f374c314",
-     "9a6efbe445eb59e6",
+     "59d281712def35bb",
      "bbe4022344634ba9",
-     "37312ccef9c11c79",
+     "f68411f9c1e72fe4",
      "9ee3188b76739713",
      "cb0882c79743561f",
      "8e933013cc066aeb",
@@ -36324,8 +38914,8 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "457ba9d210292a26",
-  "triaged": "2026-12-22",
+  "research": "4697da6b35a15bf1",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/prune.rs::still_stale#DISK_SWEPT_BY_AGE": {
@@ -36338,7 +38928,7 @@
     "blocks": [
      "c2a20dfece8e818a",
      "38e3d35e2eb81543",
-     "8c657cadcac6df3a",
+     "73a2ab1e6f3afdb4",
      "82dacf79815570e1",
      "56068bea3dcf4a6e",
      "d701fa5f45d7a3f2",
@@ -36350,11 +38940,11 @@
      "17df50e0ee7621e9",
      "72482c329c9f1821",
      "79e09f8013ba4dad",
-     "8fb4a0c0ec694b8d",
+     "9c54c31d82770ebe",
      "a750b938f374c314",
-     "9a6efbe445eb59e6",
+     "59d281712def35bb",
      "bbe4022344634ba9",
-     "37312ccef9c11c79",
+     "f68411f9c1e72fe4",
      "9ee3188b76739713",
      "cb0882c79743561f",
      "8e933013cc066aeb",
@@ -36365,8 +38955,8 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "457ba9d210292a26",
-  "triaged": "2026-12-22",
+  "research": "4697da6b35a15bf1",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/tmp.rs::READ_LATER#DISK_SWEPT_BY_AGE": {
@@ -36448,6 +39038,7 @@
    }
   },
   "research": "457ba9d210292a26",
+  "triage": "touched",
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
@@ -36789,7 +39380,7 @@
     "blocks": [
      "c2a20dfece8e818a",
      "38e3d35e2eb81543",
-     "8c657cadcac6df3a",
+     "73a2ab1e6f3afdb4",
      "82dacf79815570e1",
      "56068bea3dcf4a6e",
      "d701fa5f45d7a3f2",
@@ -36801,11 +39392,11 @@
      "17df50e0ee7621e9",
      "72482c329c9f1821",
      "79e09f8013ba4dad",
-     "8fb4a0c0ec694b8d",
+     "9c54c31d82770ebe",
      "a750b938f374c314",
-     "9a6efbe445eb59e6",
+     "59d281712def35bb",
      "bbe4022344634ba9",
-     "37312ccef9c11c79",
+     "f68411f9c1e72fe4",
      "9ee3188b76739713",
      "cb0882c79743561f",
      "8e933013cc066aeb",
@@ -36816,8 +39407,8 @@
     "ident": "85d438af25162ae0"
    }
   },
-  "research": "457ba9d210292a26",
-  "triaged": "2026-12-22",
+  "research": "4697da6b35a15bf1",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "scripts/container/builder-brief.md::The rules behind a code builder's brief#AGENT_SHARED_PROMPT_IN_FILE": {
@@ -37521,6 +40112,49 @@
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
+ "scripts/container/builder/common-end.md::The rules every builder holds to at its end, whatever its kind#UNCOMMITTED_WORK_NOT_DISCARDED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason -->",
+  "code": "00ccc4b974745eac",
+  "note": "the put-back carries DISCARD_OK with a reason",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "fa1af62147ea8090",
+     "4c10570d4835b1c1",
+     "318fa96855d94a29",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "451f55275b7d784f",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "6e42607ee724a033",
+     "f9fb881d497284ae",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "84ab8bcb819276af",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#BUILDER_STOPS_READY_TO_LAND": {
   "checked": "2026-12-23",
   "claim": "<!-- PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held -->",
@@ -37760,6 +40394,39 @@
   "research": "f190cc9d4d5ccab9",
   "verdict": "IN-STEP"
  },
+ "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "3790bb020c4428c5",
+  "note": "\"batch the reads you know you need\"",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  "scripts/container/page-session-rules.md::Agents#AGENT_MODEL_BY_WORK_KIND": {
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet -->",
@@ -37901,6 +40568,39 @@
   },
   "research": "c22a4f98520fccd1",
   "verdict": "DRIFTED"
+ },
+ "scripts/container/page-session-rules.md::Working in the tree#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "b61eab1287f29372",
+  "note": "known lookups in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
  },
  "scripts/container/setup-dev-env.sh::if [ \"$(git -C \"$MAIN\" config --get core.hooksPath || true)\" != scripts/git-hooks ]; then#RUST_FORMATTED_ON_COMMIT": {
   "checked": "2026-12-20",
@@ -38071,11 +40771,94 @@
   "triage": "touched",
   "verdict": "IN-STEP"
  },
+ "scripts/gates/review-gate.sh::claim_only=\"\"#SPEC_REVIEWED_BEFORE_BUILD": {
+  "checked": "2026-12-23",
+  "claim": "# PROCESS: SPEC_REVIEWED_BEFORE_BUILD.number_claim_passes",
+  "code": "732b7d9d8c229cbc",
+  "note": "one feature's directory, all additions, spec.md among them, nothing outside specs/; the text now states the loose-file case",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "scripts/gates/review-gate.sh::claim_only=\"\"#SPEC_REVIEWED_BEFORE_BUILD@2": {
+  "checked": "2026-12-23",
+  "claim": "# PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused",
+  "code": "732b7d9d8c229cbc",
+  "note": "known (519 T66): a failed `find --paths` refuses, but an empty `$changed` skips the block at `if grep -q '^specs/' <<< \"$changed\"` with no refusal, and why.md records that \"a range git cannot read is taken for an empty push and passes\" (the range's own reading is outside this bundle); decided: \"the shipping refuses work whose spec review is missing\"; fix: code; effect: a wrong write passes, since with an unreadable range no feature is named and no spec is asked for its verdict; reopens: pushes that truly carry no change are refused because their range could not be read, with no unreviewed spec among them",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
+  "verdict": "DRIFTED"
+ },
  "scripts/gates/review-gate.sh::set -uo pipefail#SPEC_REVIEWED_BEFORE_BUILD+REVIEW_OWED_ON_OCCASION+SPEC_VERDICT_READ_ONCE": {
-  "checked": "2026-12-19",
+  "checked": "2026-12-23",
   "claim": "# PROCESS: SPEC_REVIEWED_BEFORE_BUILD, REVIEW_OWED_ON_OCCASION, SPEC_VERDICT_READ_ONCE",
-  "code": "a2032f748d565396",
-  "note": "lines 21-22 give \"a manifest changed by a mechanical sweep\" as a case for REVIEW_GATE_OK, where REVIEW_OWED_ON_OCCASION's CLAUDE.md says \"a map that only moved owes nothing\" and its why.md keeps the escape, of the map reviews, for \"a change another task declared\"; line 13 also names only a Mode B map where the gate holds Mode A sheets too; fix: code (the header comment); effect: none on what is refused, but a reader is pointed to the whole-gate escape for a case that owes nothing",
+  "code": "0375773f382f1d18",
+  "note": "the header's two reviews, record-only check and escape cases match the decisions",
   "pages": {
    "REVIEW_OWED_ON_OCCASION": {
     "blocks": [
@@ -38084,29 +40867,31 @@
      "4d5ad97b47bf09c4",
      "61da963ba904512d",
      "d3621b831f85874b",
+     "cf2aae694028bfae",
      "570e178cc73ea334",
-     "cfd897b0e20bb1b9",
+     "e714d6fba5f6300d",
      "a8b69dbda1856b9a",
      "54902d55930f0df1",
-     "932efeca10029ff2",
+     "73b9b6ec675f4f1f",
      "6c6ca256ffb9ed88",
      "7e4438e18edfd1c0",
-     "7af3245573730e6f",
+     "d02ee9ccfa8843ef",
      "a8a549fee30fd3a3",
      "0b06cb5b441f0f3b",
      "a535fc4a58023916",
-     "fc688bb180afcac8",
+     "6f8ace428393ca93",
      "9370c4d9a3a1e6df",
-     "7f57a8ebd024da27",
+     "b4c57eca391dadeb",
      "f8f7d8566eead74b",
      "f2b3af2b17010fe5",
      "5392cf2320c1d060",
      "09241bdfbb025ca9",
      "915700621e5fd390",
+     "2d292ca7c39dfe39",
      "fbad570cf5b24a62",
      "3c3aa9d374f2bd1b",
      "d9ac440f63de2237",
-     "ffb07aaa2658e13c",
+     "2a0162fabc424dce",
      "c23cd03641f0611b",
      "00c4a9368e174c17",
      "aa9442624dd634ed",
@@ -38116,25 +40901,43 @@
      "649b292e7b884ede",
      "d704916cb987ee8d",
      "f0e86e688dbd174b",
-     "eee2a424fc90c72c",
+     "f4cc09499cc3a80f",
+     "1d8e67c823164f35",
      "732076e983cad666",
-     "d8b7c87964f3ea8e",
-     "d63e8b6f5f135cc9"
+     "5b52853f381a5fe1"
     ],
-    "ident": "6b2adf1cb9563569"
+    "ident": "1e36bd51a99c1070"
    },
    "SPEC_REVIEWED_BEFORE_BUILD": {
     "blocks": [
-     "adcf9b5f66125e49",
-     "ec98463069007347",
-     "4290927246494a81",
-     "a6f3c828fb5d0595",
-     "4e0cbeb134d9069f",
-     "cc81ecf58612f7a4",
-     "66f248ece3dfdd28",
-     "0c900b875742e09e"
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
     ],
-    "ident": "7416d02d7ed86618"
+    "ident": "5a0ee45514f1ce39"
    },
    "SPEC_VERDICT_READ_ONCE": {
     "blocks": [
@@ -38143,14 +40946,97 @@
      "b65b8bb19b694a7f",
      "4e0cbeb134d9069f",
      "cc81ecf58612f7a4",
-     "1e9b6a99a19f9e92"
+     "80793647b7404f65"
     ],
     "ident": "bce709c24916efcc"
    }
   },
-  "research": "7273aae1adb1deda",
-  "triage": "touched",
+  "research": "797c2bde984d5a13",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "scripts/gates/review-gate.sh::touched_specs=$(sed -n 's|.$|&/spec.md|p' <<< \"$spec_dirs\")#SPEC_REVIEWED_BEFORE_BUILD": {
+  "checked": "2026-12-23",
+  "claim": "# PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused",
+  "code": "02da2c99c2d155e7",
+  "note": "known (519 T66): only features whose specs/ directory the delta touches are judged (`touched_specs` from `$spec_dirs`; line 118: \"Code pushed without touching the spec's directory never brought it under this check\"), so a feature's code pushed alone is never asked; decided: \"the shipping refuses work whose spec review is missing\"; fix: code; effect: a wrong write passes, since an unreviewed feature's code ships when its push leaves the feature's directory untouched; reopens: a code-only push that is a tweak of no feature is refused for a spec verdict, because the gate tied its files to a feature that did not make the change",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
   "verdict": "DRIFTED"
+ },
+ "scripts/gates/review-gate.sh::touched_specs=$(sed -n 's|.$|&/spec.md|p' <<< \"$spec_dirs\")#SPEC_REVIEWED_BEFORE_BUILD@2": {
+  "checked": "2026-12-23",
+  "claim": "# PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt",
+  "code": "02da2c99c2d155e7",
+  "note": "the exemption is asked of spec_owes and ends at tasks.md",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
  },
  "scripts/gates/review-gate.sh::undeclared=\"$(\"$RG_HERE/l7r-gate.sh\" reviews owed --root \"$ROOT\" --check-declared 2>/dev/null)\"#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
@@ -39138,27 +42024,29 @@
    "AGENT_STALL_REPORTED": {
     "blocks": [
      "89786a2023d5b95a",
-     "a83b623509a4393b",
-     "e4ff542c993149e6",
+     "12dee9f5ab14e66f",
+     "3369465608272531",
      "c1409613d3fbee34",
      "6f0436c3fdb00fef",
-     "945694cf8aa99e84",
+     "d246f69afb8c2c07",
      "3c0ff1eca6d447e6",
      "62675a1cc899650c",
-     "b389e5e22fe87501",
+     "fa017c62e365591c",
+     "0ec1d4b03921c65b",
+     "f9757996d24817da",
      "2954a7c60e904739",
      "029fb7ad039163dc",
-     "978dbaa106456eb4",
-     "bd06893d7cb7645d",
+     "7287494f6319972c",
      "d84f19db1cf33e06",
-     "48b514e5189a02ca",
+     "2d4a2a54542c646a",
      "b6486b2fde9050ca",
      "2301df7f0399b05b"
     ],
     "ident": "9a02cb16b8af5ba5"
    }
   },
-  "research": "08e0ff54b5a427f5",
+  "research": "c48a6b22b94690c8",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "scripts/hooks/agent-stall-hooks.sh::case \"${1:-}\" in#AGENT_STALL_REPORTED@2": {
@@ -39170,27 +42058,29 @@
    "AGENT_STALL_REPORTED": {
     "blocks": [
      "89786a2023d5b95a",
-     "a83b623509a4393b",
-     "e4ff542c993149e6",
+     "12dee9f5ab14e66f",
+     "3369465608272531",
      "c1409613d3fbee34",
      "6f0436c3fdb00fef",
-     "945694cf8aa99e84",
+     "d246f69afb8c2c07",
      "3c0ff1eca6d447e6",
      "62675a1cc899650c",
-     "b389e5e22fe87501",
+     "fa017c62e365591c",
+     "0ec1d4b03921c65b",
+     "f9757996d24817da",
      "2954a7c60e904739",
      "029fb7ad039163dc",
-     "978dbaa106456eb4",
-     "bd06893d7cb7645d",
+     "7287494f6319972c",
      "d84f19db1cf33e06",
-     "48b514e5189a02ca",
+     "2d4a2a54542c646a",
      "b6486b2fde9050ca",
      "2301df7f0399b05b"
     ],
     "ident": "9a02cb16b8af5ba5"
    }
   },
-  "research": "08e0ff54b5a427f5",
+  "research": "c48a6b22b94690c8",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "scripts/hooks/agent-stall-hooks.sh::case \"${1:-}\" in#AGENT_STALL_REPORTED@3": {
@@ -39202,27 +42092,29 @@
    "AGENT_STALL_REPORTED": {
     "blocks": [
      "89786a2023d5b95a",
-     "a83b623509a4393b",
-     "e4ff542c993149e6",
+     "12dee9f5ab14e66f",
+     "3369465608272531",
      "c1409613d3fbee34",
      "6f0436c3fdb00fef",
-     "945694cf8aa99e84",
+     "d246f69afb8c2c07",
      "3c0ff1eca6d447e6",
      "62675a1cc899650c",
-     "b389e5e22fe87501",
+     "fa017c62e365591c",
+     "0ec1d4b03921c65b",
+     "f9757996d24817da",
      "2954a7c60e904739",
      "029fb7ad039163dc",
-     "978dbaa106456eb4",
-     "bd06893d7cb7645d",
+     "7287494f6319972c",
      "d84f19db1cf33e06",
-     "48b514e5189a02ca",
+     "2d4a2a54542c646a",
      "b6486b2fde9050ca",
      "2301df7f0399b05b"
     ],
     "ident": "9a02cb16b8af5ba5"
    }
   },
-  "research": "08e0ff54b5a427f5",
+  "research": "c48a6b22b94690c8",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "scripts/hooks/finished-run-hooks.sh::case \"${1:-}\" in#FINISHED_RUN_REPORTED+LIVE_RUN_NOT_ABANDONED": {
@@ -39802,6 +42694,48 @@
   },
   "research": "4d42d27224ae4704",
   "triaged": "2026-12-16",
+  "verdict": "IN-STEP"
+ },
+ "scripts/sync-with-main.sh::push_cmd() {#SPEC_REVIEWED_BEFORE_BUILD": {
+  "checked": "2026-12-23",
+  "claim": "# PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused",
+  "code": "b7b44ae98c341b62",
+  "note": "review-gate.sh runs before the push and its refusal stops it",
+  "pages": {
+   "SPEC_REVIEWED_BEFORE_BUILD": {
+    "blocks": [
+     "94f67eb96f0576cf",
+     "4e9011fc41cc59fe",
+     "570e178cc73ea334",
+     "c07d00a1a9e3d281",
+     "8072d9df092278f6",
+     "9e01d701564ef677",
+     "1cc56f8d062a820e",
+     "b1121672dfe63387",
+     "b4fea79b165cf56a",
+     "3effb6b50f2ac0de",
+     "48a5ccc67a89a27a",
+     "d7948bf52d0d41c9",
+     "5f304c0a266b6ef8",
+     "b68ba46a0d475218",
+     "4d93a71ffd97e073",
+     "e4c3d9d3deba18d4",
+     "1faee69a102e857c",
+     "135dd6eb93a80a97",
+     "04e625c3aa26153f",
+     "07ccdd8e9e8e245a",
+     "59c0738d797f5f24",
+     "bd2cc521224958e0",
+     "1d3d0c7fe117f6e6",
+     "f238c5ccec6874b8",
+     "c1d8dbca16b428d5",
+     "4406888c0da6087b"
+    ],
+    "ident": "5a0ee45514f1ce39"
+   }
+  },
+  "research": "a697c60efd3e8e69",
+  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "scripts/sync-with-main.sh::push_cmd() {#SYNC_IN_LOCK_BOUNDED": {

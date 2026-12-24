@@ -10,7 +10,6 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
 - `tasks/05-t23-to-t47.md`
 - `tasks/06-t43-to-t51.md`
 - `tasks/07-t54-to-t81.md`
-- `tasks/08-t83-to-t71.md`
 <!-- the open tasks' parts end here: a task below it was filed since the last split -->
 
 - [ ] T94 [bugfix] [kind: local/tooling] Silent failures in the record and author tools, found by reading, not run (505 T07): (1) rust/gate/crates/record/src/record/apply_edits/round.rs, apply_round drops a failed reading between a mixed round's two passes (every_fingerprint(root).ok()) and settle reads the missing mid as only_wording (is_none_or), so units a factual EDIT moved settle where they should stay owed; (2) apply_edits.rs, apply reports an EDIT held as a re-run's as skipped by --skip though nobody passed it; (3) record/money.rs, amounts drops the pages of a scanning thread that panicked (join().unwrap_or_default()), so money-candidates --check can pass with amounts missing; (4) record/merge_answers.rs, merge_one says nothing and exits 0 on a record it cannot merge; (5) author/src/claim.rs, SLUG accepts a final newline, so a claimed directory's name could hold one

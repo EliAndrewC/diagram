@@ -535,38 +535,6 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/tests/prewarm.rs"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/tests/prewarm_cover_base.rs"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/tests/prewarm_cover_run.rs"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/tests/prewarm_jobs.rs"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/tests/prewarm_late_red.rs"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/tests/prewarm_pool.rs"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/tests/prewarm_stranded.rs"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/tests/prewarm_yield.rs"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/tests/reach.rs"
     },
     {

@@ -38,7 +38,6 @@ fn staged(dir: &Path) -> Env {
         origin: true,
         staged: true,
         develop: true,
-        prewarm: false,
         land: doors(dir),
         apply: apply(dir),
         ..env(dir)

@@ -31,7 +31,6 @@ fn every_compiler_invocation_is_a_compile_and_a_coverage_run_is_apart() {
         ("cover-build", ("03:00:00", "03:00:00.4")),
         ("lint", ("03:00:00", "03:00:02")),
         ("lint", ("03:00:00", "03:00:00.2")),
-        ("prewarm", ("03:00:00", "03:00:00.5")),
         ("test", ("03:00:00", "03:00:03")),
         ("cover-run", ("03:00:00", "03:00:01")),
         ("format", ("03:00:00", "03:00:01")),
@@ -50,7 +49,7 @@ fn every_compiler_invocation_is_a_compile_and_a_coverage_run_is_apart() {
     let quick = ev(&json!({"ev": "Phase", "src": "quick", "step": "quick"}));
     assert_eq!(kind(&quick), None);
     let c = counts(&rans);
-    assert_eq!((c.compile.0, c.worked, c.unit.0, c.cover.0), (5, 2, 1, 1));
+    assert_eq!((c.compile.0, c.worked, c.unit.0, c.cover.0), (4, 2, 1, 1));
     assert!((c.unit.1 - 3.0).abs() < 1e-6 && (c.cover.1 - 1.0).abs() < 1e-6);
     assert!(c.heal.0 == 1 && (c.heal.1 - 3.0).abs() < 1e-6, "{c:?}");
     let r = &rans[0];
@@ -85,8 +84,8 @@ fn call(id: &str, by: &str, task: &str, make: &str, (t0, t1): (&str, &str)) -> [
 }
 
 // Two builders of one session, each in a `make rust-test`; T2's build line from its pool tree, held for T2, falls inside both runs. It
-// goes only to T2's run, though T1's started later, and to no run where T2's does not hold it. A lint (no category) and a pre-warm (no
-// run) are counted all the same.
+// goes only to T2's run, though T1's started later, and to no run where T2's does not hold it. A lint (no category) is counted all
+// the same.
 #[test]
 fn a_pool_trees_line_ties_only_to_its_holders_run() {
     let stream: Vec<Event> = [
@@ -104,7 +103,6 @@ fn a_pool_trees_line_ties_only_to_its_holders_run() {
         // T2's run ended at 03:01:00: this one T1's run alone holds, and it is not T1's
         held("build", ("03:01:10", "03:01:20")),
         held("lint", ("03:00:40", "03:00:50")),
-        held("prewarm", ("02:59:00", "02:59:30")),
         // the correctness tier's line is its runner's, no run's, and never loose
         phase("build", ("03:00:20", "03:00:30"), "check-tier", ""),
         // a lane run's line, tagged before the tie, is the lane runner's, no run's, and never loose
@@ -132,8 +130,6 @@ fn a_pool_trees_line_ties_only_to_its_holders_run() {
         (steps, by("t1").split.ran.len()),
         (vec!["build", "lint"], 0)
     );
-    assert_eq!(r.prewarm.len(), 1);
-    assert_eq!(r.prewarm[0].key.1, "T2");
 }
 
 // A launcher's tool build under a holder's slot mark (a test that ran a tree's launcher) writes its `tool-build` line marked `nested`.

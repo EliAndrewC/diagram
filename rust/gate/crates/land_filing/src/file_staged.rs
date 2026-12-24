@@ -6,7 +6,8 @@
 // The steps:
 // 1. The filing is refused, nothing done: where `hand-in-base` is not `staged` (a filing then goes to main by
 //    `scripts/sync-with-main.sh done`); outside the clone's own tree (a pool tree hands in by `make builder-done`, but a paperwork
-//    dispatch's tree, `make paperwork-tree`, files as the clone does); on unfinished work; or where `staging` does not exist. The
+//    dispatch's tree, `make paperwork-tree`, files as the clone does); on unfinished work; where `staging` does not exist; or while a
+//    check pass of the session's own, older than a day, has no ledger row ([`own_passes`]). The
 //    tick's staged archive writes (`specs/*/archive/**`, `plan-done.md`, `tasks-done.md`) and a staged roll-over that leaves the file
 //    reading the same (`rolled::only`) are not unfinished work; any other staged path is.
 // 2. The clone's own changes are committed on its HEAD as `MSG`, refused with none given. They are:
@@ -756,6 +757,10 @@ fn run(
     )?;
     // the session's plan reviews' ledger rows, written into the clone for step 2 to commit with the rest (`plan_rows.rs`)
     let rows = plan_rows::written(tree);
+    let escape = std::env::var("LEDGER_ROWS_OK").unwrap_or_default();
+    if let Some(why) = own_passes::refusal(tree, &escape, &l7r_base::log::dir()) {
+        return Ok(refused(&why));
+    }
     let (made, left, done, mut split) = match committed(tree, msg, files)? {
         Ok(done) => done,
         Err(why) => return Ok(refused(&why)),
@@ -962,6 +967,7 @@ mod from_held;
 mod held;
 mod kept_ref;
 mod md_size;
+mod own_passes;
 mod pages;
 mod plan_rows;
 pub use plan_rows::file_rows;

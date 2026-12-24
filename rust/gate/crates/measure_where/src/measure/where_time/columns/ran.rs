@@ -1,16 +1,15 @@
 // THE RUNS BEHIND A TASK'S COUNTS, and the tie of every `Phase` line to the Bash run that holds it ([`tie`]).
 //
-// WHAT IS COUNTED. [`kind`] counts every compiler invocation as a compile - `build`, `cover-build`, each `lint` pass and each `prewarm`
+// WHAT IS COUNTED. [`kind`] counts every compiler invocation as a compile - `build`, `cover-build` and each `lint` pass
 // - so that a reader sees how often the compiler really ran; a unit-test binary's run (`test`) apart from a coverage run (`cover-run`);
 // and no other line: a `make quick` or preflight line holds the test lines of its own cargo calls, so counting it too would count
-// twice. These counts and the MINUTES differ on purpose: a lint's and a pre-warm's seconds are no compile minutes (`columns::category`
-// gives them none). A lint's stay with its run, and `make task-time` books a pre-warm's to a category of their own.
+// twice. These counts and the MINUTES differ on purpose: a lint's seconds are no compile minutes (`columns::category`
+// gives them none) and stay with its run.
 //
-// WHICH COMPILED SOMETHING. A `build`, `cover-build`, `lint` or `prewarm` line carries cargo's own count of the crates it built
+// WHICH COMPILED SOMETHING. A `build`, `cover-build` or `lint` line carries cargo's own count of the crates it built
 // (`compiled`) where cargo gave one, and that word is taken first ([`Ran::worked`]; the report's cell reads `N that compiled`). A line
 // without it (a failed build's, or an old log's) is told by its span alone: one under [`NOOP_BELOW_S`] is counted a compile and not one
-// that did work. That bar stands between a crate's no-op floor, 0.03 to 0.15 s (0.5 s for a `prewarm`, whose span is polled in 0.5 s
-// steps), and a single crate's real rebuild, past 1 s in nine of ten. A GUESS knob (`docs/process/audits/compile-noop-threshold.md`): a
+// that did work. That bar stands between a crate's no-op floor, 0.03 to 0.15 s, and a single crate's real rebuild, past 1 s in nine of ten. A GUESS knob (`docs/process/audits/compile-noop-threshold.md`): a
 // cargo call that rebuilt one tiny crate in under a second is miscounted a no-op.
 //
 // A LINK HEAL IS COUNTED APART: a test build whose link was healed (`rustc/stale.rs`) writes a `link-heal` line inside its `build`
@@ -30,13 +29,10 @@ use super::{category, minus, scratch_wait, Parts, Run, Runs, Split, SCRATCH, SLO
 // PROCESS: `GATE_TIME_ATTRIBUTED`
 pub const NOOP_BELOW_S: f64 = 1.0;
 
-// A pool tree's pre-warm step (`rustc/prewarm.rs`): held by no Bash run, so counted under its line's own task.
-pub const PREWARM: &str = "prewarm";
-
 // What a counted line is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
-    // A compiler invocation: `build`, `cover-build`, a `lint` pass, a `prewarm`.
+    // A compiler invocation: `build`, `cover-build`, a `lint` pass.
     Compile,
     // A unit-test binary's run: `test`.
     UnitTest,
@@ -56,7 +52,7 @@ pub fn kind(p: &Event) -> Option<Kind> {
         return None;
     }
     match or_s(p, "step").as_str() {
-        "build" | "cover-build" | "lint" | PREWARM => Some(Kind::Compile),
+        "build" | "cover-build" | "lint" => Some(Kind::Compile),
         "test" => Some(Kind::UnitTest),
         "cover-run" => Some(Kind::Coverage),
         LINK_HEAL => Some(Kind::LinkHeal),
@@ -81,7 +77,7 @@ pub struct Ran {
     pub make: String,
     // Its crates, by their directories, joined with spaces.
     pub crates: String,
-    // (its log's feature, its own task): the key a pre-warm is counted under, held by no run.
+    // (its log's feature, its own task).
     pub key: (String, String),
     // The writer's word on whether cargo compiled anything, where its line carries one (`compiled`, a count of crates built).
     pub said: Option<bool>,
@@ -243,7 +239,7 @@ fn spread(
 }
 
 // Each phase of `aside` with a [`category`] or a [`kind`] tied to its run (the module's doc of `columns.rs`), the loose counted; a
-// page session's booked by its task, a pre-warm's counted by its own.
+// page session's booked by its task.
 //
 // A POOL TREE'S LINE IS ITS HOLDER'S: every builder shares its session's id, so a line written in one pool tree can fall inside another
 // builder's run of the same make target, and the target alone would tie it there. So a line
@@ -307,10 +303,6 @@ pub(super) fn tie(
             continue;
         }
         let ran = counted.map(|k| Ran::of(p, k, (a, b)));
-        if is(p, "step", PREWARM) {
-            out.prewarm.extend(ran);
-            continue;
-        }
         let holders: Option<Vec<&str>> = match get(p, "held_for") {
             Value::Array(t) => Some(t.iter().filter_map(Value::as_str).collect()),
             _ => None,

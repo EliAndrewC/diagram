@@ -1,10 +1,10 @@
-// The window's figures taken beside the walk: how many actors worked at once, the minutes of the review agents, page sessions
-// and pre-warm builds, each task's builder minutes, and each builder's own path.
+// The window's figures taken beside the walk: how many actors worked at once, the minutes of the review agents and page
+// sessions, each task's builder minutes, and each builder's own path.
 
 use std::collections::{HashMap, HashSet};
 
 use super::super::super::where_time::columns::SLOT_WAIT;
-use super::{review_cat, Cell, Ix, Key, Ledger, What, World, PAGES, PREWARM};
+use super::{review_cat, Cell, Ix, Key, Ledger, What, World, PAGES};
 
 // The window's seconds by how many actors worked at once: a main session in its own turn or run (never a wait, the GM's or idle),
 // an agent inside one of its spans, a page session in one of its phases.
@@ -52,12 +52,7 @@ pub(super) fn at_once(w: &World, ix: &Ix, order: &[String], paged: &HashSet<Stri
     out
 }
 
-// The minutes of every review agent's span, every page-session phase and every pool tree's pre-warm build, clipped to the
-// window.
-//
-// A pre-warm's seconds are a category of their own: its `Phase` lines (step `prewarm`) are no call's compile
-// (`columns::category`), so no run books them. They go under their line's task, which `held::retask` set to the tree's holder,
-// and never block: nobody waits on a pre-warm.
+// The minutes of every review agent's span and every page-session phase, clipped to the window.
 pub(super) fn span_minutes(w: &World, ix: &Ix, l: &mut Ledger) {
     let (lo, hi) = w.window;
     for (i, a) in w.agents.iter().enumerate() {
@@ -104,17 +99,6 @@ pub(super) fn span_minutes(w: &World, ix: &Ix, l: &mut Ledger) {
             };
             l.add(key, SLOT_WAIT, "", c);
         }
-    }
-    for p in w.runs.prewarm.iter().filter(|p| p.t1 > lo && p.t0 < hi) {
-        l.add(
-            &p.key,
-            PREWARM,
-            "",
-            Cell {
-                min: p.t1.min(hi) - p.t0.max(lo),
-                ..Cell::default()
-            },
-        );
     }
 }
 

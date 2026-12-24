@@ -259,7 +259,11 @@ if { gate_like || [ "$SHARED" = l7r-rust ]; } && [ "${L7R_GATE_FRESH:-}" != "$BI
     # re-keyed baseline and printed 8 false problems (479 T30, 2026-12-07). Its crate and the crates it builds on (477 T74: a reader
     # change in core or the guard's shared crate is the command's too), so a lane or task command whose crates are develop's still
     # runs develop's tools; a runner's call (`L7R_GATE_TOOLS`) asks for them and keeps them.
-    if [ -n "$TOOLS_BIN" ] && [ -z "${L7R_GATE_TOOLS:-}" ]; then
+    # A CALL THAT TAKES A STALE BUILD TAKES THE NEWER OF THE TWO: with L7R_GATE_STALE_OK=1 and the good build newer than the tree's own, the
+    # good one runs. WHY: the runner had the variable from the session's own call, so each of its briefs ran the coordinator's build of 11:33 AM
+    # all that day (2026-12-23), 80 s and more each, and missed every cure develop had taken. PROCESS: NONE
+    if [ -n "$TOOLS_BIN" ] && [ -z "${L7R_GATE_TOOLS:-}" ] \
+      && ! { [ -n "${L7R_GATE_STALE_OK:-}" ] && [ "$TOOLS_BIN" -nt "$BIN" ]; }; then
       tools_crate_of "$SHARED" "${1:-}"
       tools_home_crates "$TREE" "$TARGET/tool/.tools-home.${TOOLS_CRATE##*/}${TOOLS_ALSO:+-${TOOLS_ALSO##*/}}" "$TOOLS_CRATE" $TOOLS_ALSO \
         || TOOLS_BIN=
@@ -585,7 +589,7 @@ elif stale; then
     if [ -z "$BUILD_SLOT_REAL${L7R_BUILD_SLOT_DIR:-}" ]; then BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; return 0; fi
     build_slot_ahead_of "$TREE"
     # a repair promotion waits for builds on the critical slot (494 T58)
-    build_slot_critical_of "$TREE" "$COMMAND"
+    build_slot_critical_of "$TREE"
     # the express lane (489 T47): the crate whose edit alone is a short build; the engines' one crate is minutes, so never theirs
     case ${BIN##*/} in
       l7r-gate) own=$TREE/rust/gate/src ;; l7r-gate-*) own=$TREE/rust/gate/programs/${BIN##*/l7r-gate-}/src ;;

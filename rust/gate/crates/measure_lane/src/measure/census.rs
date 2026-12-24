@@ -3,7 +3,7 @@
 //
 // Each look (every `--every` seconds) is one JSON line: the cgroup's anonymous memory; for each `rustc` or `clippy-driver` process its tree
 // and profile (read from its `--out-dir` under `l7r-cargo-target/`), its crate, whether it runs under a build slot (its environment carries
-// `L7R_BUILD_SLOT_HELD`, which the slot's holder and the pre-warm set on the cargo they start), its RSS and its ORIGIN, the first ancestor
+// `L7R_BUILD_SLOT_HELD`, which the slot's holder sets on the cargo it starts), its RSS and its ORIGIN, the first ancestor
 // that names it ([`origin`]); and the RSS of every `l7r-* lane` process and of any other `l7r-*` process over [`BIG_KB`]. It reads `/proc`
 // and the cgroup's `memory.stat` alone and writes nothing but its output file.
 //
@@ -122,7 +122,7 @@ fn chain(env: &Env, pid: u32, n: usize) -> Vec<(u32, String, Vec<String>)> {
 }
 
 // Who started a compiler process: the first of its ancestors, itself included, that names it.
-// - `l7r-rust prewarm`: `prewarm`; `l7r-rust <verb>`, a checks run: `checks:<verb>`.
+// - `l7r-rust <verb>`, a checks run: `checks:<verb>`.
 // - A command line naming `l7r-guard.sh`: `guard-rebuild`.
 // - A `cargo` with a tool profile: the wrapper above it, `l7r-guard.sh` (`guard-rebuild`) or `l7r-gate.sh` (`tool-rebuild`), and
 //   `tool-rebuild:unknown-wrapper` with neither.
@@ -135,7 +135,6 @@ pub fn origin(env: &Env, pid: u32) -> String {
         let line = args.join(" ");
         let verb = args.get(1).map(String::as_str);
         match (comm.as_str(), verb) {
-            ("l7r-rust", Some("prewarm")) => return "prewarm".to_owned(),
             ("l7r-rust", Some(v)) => return format!("checks:{v}"),
             _ if line.contains("l7r-guard.sh") => return "guard-rebuild".to_owned(),
             ("cargo", _)

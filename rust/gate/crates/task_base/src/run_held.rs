@@ -42,10 +42,14 @@ pub const DISPATCHED: &str = "run-dispatch";
 pub const ENDED: &str = "run-ended";
 
 // The run-list dispatches of `tasks` of feature `key` in the lane's log under `common` whose end no [`ENDED`] move logs, oldest first.
+// The log is tens of thousands of lines and holds thousands of dispatches, and each one's end is looked for over the lines read: so only
+// the two moves' lines are parsed, and the tasks asked about are picked before an end is looked for. Every dispatch searched against the
+// whole log took 14 s of a brief's processor time.
 #[must_use]
 pub fn unended(common: &Path, key: &str, tasks: &[String]) -> Vec<Value> {
-    let lines = l7r_lane::lane_log::lines_of(
+    let lines = l7r_lane::lane_log::lines_with(
         &l7r_base::names::lane_dir(common).join(l7r_base::names::LANE_LOG),
+        &[DISPATCHED, ENDED],
     );
     let moved = |l: &Value, m: &str| l["event"] == "move" && l["move"] == m;
     let ended = |d: &Value| {
@@ -55,8 +59,9 @@ pub fn unended(common: &Path, key: &str, tasks: &[String]) -> Vec<Value> {
     };
     lines
         .iter()
-        .filter(|d| moved(d, DISPATCHED) && !ended(d))
+        .filter(|d| moved(d, DISPATCHED))
         .filter(|d| names(d["task"].as_str().unwrap_or_default(), key, tasks))
+        .filter(|d| !ended(d))
         .cloned()
         .collect()
 }

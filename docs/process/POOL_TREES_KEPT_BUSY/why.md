@@ -125,7 +125,7 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   overrides. A refused hand-in is never reviewed: what refused it is the session's to answer. A task under `make pool-hold` is
   never briefed again: the session set it aside. Its tree is freed at its builder's end where it holds no change, else stays held
   with its work. A hold stops no builder, so `make pool-hold` of a task that holds a tree names the tree and the command that does.
-  A tree's own pre-warm is no builder at work in it, so it refuses no release. `make run-stop` holds a task, ends its builder and frees
+  `make run-stop` holds a task, ends its builder and frees
   its tree where it holds no change; the runner reads that end as the session's, wakes no one and counts no attempt, where a
   builder killed by hand reads as one that stopped short. A resume, a release of the tree, a hold and a stop of one task take the
   same lock, so no tree is freed under a builder being started in it.

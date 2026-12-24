@@ -202,6 +202,8 @@
     "Makefile",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
+    "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
     "docs/process/FEATURE_RUN_UNATTENDED/history.md",
     "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
@@ -708,6 +710,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {
       "file": "docs/process/claims-index.json",

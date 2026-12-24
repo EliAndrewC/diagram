@@ -2,7 +2,8 @@
   "label": "RULED",
   "summary": "Every pass of a check owes a measured row in the review ledger, so how often the checks pay off can be read",
   "values": [
-    {"name": "CHUNK", "value": 64, "date": "2026-12-07", "measurement": null, "at": "rust/guard/shared/check_rounds/src/checks/scan.rs:CHUNK#1"}
+    {"name": "CHUNK", "value": 64, "date": "2026-12-07", "measurement": null, "at": "rust/guard/shared/check_rounds/src/checks/scan.rs:CHUNK#1"},
+    {"name": "FILING_WAIT_DAYS", "value": 1, "date": "2026-12-23", "measurement": null, "at": "rust/gate/crates/land_filing/src/file_staged/own_passes.rs:FILING_WAIT_DAYS#1"}
   ],
   "triggers": [
     {"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}
@@ -10,7 +11,8 @@
   "enforcement": [
     {"kind": "tool", "what": "the check-state hooks log each return of a check (rust/guard/shared/check_rounds/src/checks/passes.rs)"},
     {"kind": "tool", "what": "the ledger guard refuses a commit of a short row and tells a commit what is owed (rust/guard/tree_rules/src/guards/ledger_hooks.rs)"},
-    {"kind": "tool", "what": "the push, a landing's first pass, a hand-in and make land-tooling refuse on an owed row (l7r-gate reviews ledger-owed --refuse)"}
+    {"kind": "tool", "what": "the push, a landing's first pass, a hand-in and make land-tooling refuse on an owed row (l7r-gate reviews ledger-owed --refuse)"},
+    {"kind": "tool", "what": "make file-staged MSG= refuses on a pass of no open task's older than a day (rust/gate/crates/land_filing/src/file_staged/own_passes.rs)"}
   ],
   "self_assessment": [
     {"kind": "tool", "what": "measure.sh of the newest run under measurements/results/, run again at staging: the logged passes with no row by day and check, and the uses of LEDGER_ROWS_OK and LEDGER_LINT_OK; an owed pass older than a day is one the rule missed"}

@@ -1,5 +1,5 @@
 // THE MAP CRATES LEFT OUT WHILE THE MAP WORK IS OFF (`l7r_lane::map_work`): where the clone's record reads `map-work` `off`, a run's
-// crates, the compile of the crates built on a change and a tree's pre-warm leave `rust/mode_a` and `rust/phases` out, so that a
+// crates and the compile of the crates built on a change leave `rust/mode_a` and `rust/phases` out, so that a
 // process change builds, tests, lints and covers no map code. A run that left one out says so, naming the switch.
 
 use std::path::{Path, PathBuf};

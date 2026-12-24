@@ -15,6 +15,7 @@ decisions in the future, something will be checking whether we did things correc
 pilot ident is one named rule of `docs/process/process-format.md`. The rules marked `checked` are refused by `l7r-gate check
 process-idents`; the rules marked `judged` are this agent's.
 
+<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave -->
 Dispatch on each new-layout ident (`docs/process/<IDENT>/` holding `CLAUDE.md` and `why.md`) a delta adds or changes - `make
 process-format-owed` lists them: one agent an ident. A conversion's runs are dispatched by the saved `close-out` workflow
 (`.claude/workflows/close-out.js`); others by hand, or as a `check-wave` wave where there are four or more. `make

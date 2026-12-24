@@ -1,31 +1,30 @@
 {
   "label": "RULED",
+  "summary": "A wave of four or more agents of one type runs as one check-wave workflow, which wakes the main session once",
   "values": [
-    {
-      "name": "WAVE_WAIT_S",
-      "value": 6,
-      "date": "2026-12-07",
-      "measurement": null,
-      "at": "rust/guard/shared/check_rounds/src/checks/rounds.rs:WAVE_WAIT_S#1"
-    }
+    {"name": "WAVE_N", "value": 3, "date": "2026-10-17", "measurement": null, "at": "rust/guard/session/src/guards/agent_prefix_hooks.rs:WAVE_N"},
+    {"name": "WAVE_S", "value": 10, "date": "2026-10-17", "measurement": null, "at": "rust/guard/session/src/guards/agent_prefix_hooks.rs:WAVE_S"},
+    {"name": "WAVE_PENDING_S", "value": 30, "date": "2026-10-17", "measurement": null, "at": "rust/guard/shared/check_rounds/src/checks/rounds.rs:WAVE_PENDING_S#1"},
+    {"name": "WAVE_WAIT_S", "value": 6, "date": "2026-11-27", "measurement": 1, "at": "rust/guard/shared/check_rounds/src/checks/rounds.rs:WAVE_WAIT_S#1"}
   ],
   "triggers": [
-    {
-      "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
-    }
+    {"kind": "event", "case": "a hand wave refused in more than 20 of the last 200 landed tasks (10%, a GUESS; a bound, each wave taken as a task; 4 measured 2026-12-24)"}
   ],
   "enforcement": [
-    {
-      "kind": "tool",
-      "what": "rust/guard/session/src/guards/agent_prefix_hooks.rs cites it"
-    },
-    {
-      "kind": "tool",
-      "what": "rust/guard/shared/check_rounds/src/checks/rounds.rs cites it at its knob constant(s)"
-    }
+    {"kind": "tool", "what": "rust/guard/session/src/guards/agent_prefix_hooks.rs cites it: the fourth hand launch of a type within ten seconds is refused"},
+    {"kind": "tool", "what": "rust/guard/session/src/guards/workflow_hooks.rs cites it: a Workflow call's types and units are held to it"},
+    {"kind": "tool", "what": "rust/guard/shared/check_rounds/src/checks/rounds.rs cites it: how long a wave's dispatch waits for its agent"},
+    {"kind": "tool", "what": "rust/gate/crates/checks/src/checks/documents/agent_waves.rs cites it: its tests fail where the authorized jobs and the guard's list differ, or check-wave.js loses its shape"}
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {"kind": "tool", "what": "make guard-log over the span of the last 200 landed tasks, the hand waves refused and what the Workflow guard refused (measurements/results/<run>/commands.sh), recorded under measurements/results/"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs", "why": "the repeated-block rules, AGENT_SHARED_PROMPT_IN_FILE's, which the same guard file holds, and the hook's plumbing"},
+    {"tests": "tests/hooks/test-agent-prefix-hooks.sh", "why": "the repeated-block rules, AGENT_SHARED_PROMPT_IN_FILE's, which the same guard file holds"},
+    {"tests": "rust/guard/session/src/guards/workflow_hooks/tests.rs", "why": "the model an ad-hoc call names (AGENT_MODEL_BY_WORK_KIND's), a builder's brief (BUILDER_BRIEF_FROM_TOOLING's), and how a script is read"},
+    {"tests": "tests/hooks/test-workflow-hooks.sh", "why": "a builder's brief and model, other decisions' rules, and what the guard leaves alone"},
+    {"tests": "rust/guard/shared/check_rounds/src/checks/rounds/", "why": "the round counter, which no rule of this card states"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/", "why": "the process-ident checks and bundles, beside the one test of four bundles going as a wave"}
+  ]
 }

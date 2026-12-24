@@ -150,7 +150,7 @@ fn the_helpers_hold() {
 
 // b1's lines, worked: J1 told short, compiled 0; J2 told short, compiled 3 in 60 s with a 10 s wait (own 50 s); J3 a check told
 // wide on two reasons and `2 more` (4 entries), compiled 1 with a 3 s wait; J4 told wide with no wide field; J5 told wide on an
-// entry with no reason; J6 compiled ? with no telling (left out); J7 told wide, compiled ?; a pre-warm between, set aside; a
+// entry with no reason; J6 compiled ? with no telling (left out); J7 told wide, compiled ?; a
 // two-crate build, left out.
 fn join_lines() -> Trees {
     let wide = [
@@ -165,7 +165,6 @@ fn join_lines() -> Trees {
         built("build", 200.0, 60.0, "rust/x", Some(3), 0),
         line("slot-wait", 205.0, 10.0, ""),
         tell(300.0, 1, "rust/x", &wide),
-        line("prewarm", 300.5, 1.0, "rust/x"),
         built("check", 301.0, 10.0, "rust/x", Some(1), 0),
         line("slot-wait", 302.0, 3.0, ""),
         Line {
@@ -376,7 +375,6 @@ impl Repo for Fake {
 // E5 710 a check told wide, compiled 3, red: no record of its own for check; nothing kept.
 // E6 730 told wide, compiled 1: the workspace moved at 700 - a workspace file moved; a late, every line missing; listed.
 // E7 910 told wide, compiled 1: the workspace moved and back (800, 900) - a file time.
-// E8 920 a pre-warm, compiled 1: every key stands - not tallied, b marked edited.
 // E9 930 told wide, compiled 1: every key stands - the replay short.
 // E10 940 told short, compiled 2: the new rule short, listed as wrongly short.
 // Left out: a line of a crate no manifest names, a two-crate build; b3's line before its first move; b2's line (no reflog).
@@ -396,7 +394,6 @@ fn replay_lines() -> Trees {
     add(930.0, 1, "build", 1, 0);
     add(940.0, 0, "build", 2, 0);
     b1.push(line("slot-wait", 201.0, 4.0, ""));
-    b1.push(built("prewarm", 920.0, 1.0, B, Some(1), 0));
     b1.push(built(
         "build",
         950.0,

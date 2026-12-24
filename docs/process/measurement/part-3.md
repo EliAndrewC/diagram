@@ -139,7 +139,6 @@ other crates are not listed here):
 | `rust/gate/crates/measure_time/src/measure/figures.rs` | `a_moved_count_fails_and_a_timing_is_reported` |
 | `rust/gate/crates/measure_session/src/measure/fix_yield.rs` | `the_readings_in_their_order` |
 | `rust/gate/crates/measure_lane/src/measure/fixup_builders.rs` | `the_report_reads_each_builder` |
-| `rust/gate/crates/measure_lane/src/measure/fixup_prewarm.rs` | `the_report_reads_each_fixup` |
 | `rust/gate/crates/measure_lane/src/measure/fixup_reruns.rs` | `the_report_reads_each_batch` |
 | `rust/gate/crates/measure_session/src/measure/fresh_tally.rs` | `fresh_seeds_are_pooled_by_form_and_cause_and_fixed_and_pinned_seeds_are_left_out` |
 | `rust/gate/crates/measure/src/measure/gatecost.rs` | `the_median_ignores_short_circuits_failures_and_other_scopes` |

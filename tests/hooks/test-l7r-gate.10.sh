@@ -104,6 +104,12 @@ past rust/gate/crates/process_checks/src/checks/process_idents.rs new; own "a fi
 is "a brief beside it, which writes none: the kept build" "kept v1 builder-brief T1" "$(rm -rf "$TMP/target"; gate builder-brief T1)"
 past; export L7R_GATE_OWN_BUILD=1; own "L7R_GATE_OWN_BUILD=1" builder-brief T1; unset L7R_GATE_OWN_BUILD
 
+# 4. a call that takes a stale build (the runner's brief had the variable from the session's call): the newer of the kept build and the tree's own
+past; L7R_GATE_OWN_BUILD=1 gate builder-brief T0 > /dev/null; touch -d '-1 day' "$TMP/target/tool/l7r-gate"
+is "stale taken, the tree's own the older: the kept build" "kept v1 builder-brief T1" "$(L7R_GATE_STALE_OK=1 gate builder-brief T1)"
+touch -d '+1 day' "$TMP/target/tool/l7r-gate"
+is "stale taken, the tree's own the newer: its own" "own builder-brief T1" "$(L7R_GATE_STALE_OK=1 gate builder-brief T1)"
+
 # every command the gate dispatches today is on one list: `tools_older_key`'s, or the ones that build, here with that function's reasons;
 # its commands are each area program's `VERBS` and l7r-gate's own (`lane_verb`), since the split into one program per area (499 T38)
 verbs() {

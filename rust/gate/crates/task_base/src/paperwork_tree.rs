@@ -6,7 +6,7 @@
 // dispatch, whose brief names it as its TREE. The dispatch commits there and files with `make file-staged` from there, which admits a
 // tree that carries this module's mark. `make paperwork-tree-drop FOR=<dispatch>` removes it once the dispatch has reported.
 //
-// - NO BUILD CACHE, so that a tree is made in seconds: no pre-warm and no entry in the pool's registry. In a marked tree the gate's
+// - NO BUILD CACHE, so that a tree is made in seconds: no entry in the pool's registry. In a marked tree the gate's
 //   launcher (`scripts/gates/l7r-gate.sh`) runs the kept shared build, as a light tree's does, since a cold build of its own would take
 //   minutes. The coordinator's tree's runs only where none is kept: nothing rebuilds that one when develop moves, so it can lack a rule
 //   that has landed. Where both are missing, the tree builds its own.

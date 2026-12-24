@@ -421,7 +421,6 @@ fn a_phase_s_category_by_its_tool_and_step() {
         ("record", "site"),
         ("page-session", "check"),
         ("gate", "hooks-test"),
-        ("rust", "prewarm"),
         ("rust", "tool-build"),
     ]
     .iter()
@@ -445,8 +444,6 @@ fn a_phase_s_category_by_its_tool_and_step() {
         None,
         Some("docs"),
         Some("review"),
-        None,
-        // a pool tree's pre-warm (`rustc/prewarm.rs`): a build nobody waited on, in no call's compile
         None,
         // a launcher's tool build (`scripts/hooks/lib/build-slot.sh`): on its make's path, so its compile
         Some("compile"),

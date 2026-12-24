@@ -1,11 +1,11 @@
 // THE CRITICAL SLOT. At the policy `places` the correctness tier's promotion would without it wait minutes for a wide slot while a
-// builder tree's pre-warm or a tool rebuild, work that no session is waiting on, holds them.
+// tool rebuild, work that no session is waiting on, or a builder's checks hold them.
 //
 // So past the counted wide slots there are `L7R_BUILD_SLOTS_CRITICAL` slots (one), files `critical-<i>` beside the `slot-<i>`, that
 // only a build on the critical path takes: a cargo call whose run carries `L7R_BUILD_CRITICAL`. The correctness tier's runner puts
 // it on the `make`s of its checks (`lane_tier`'s `snapshot::command`) and the lane on its gate's (`lane_base::ask::in_tree`); the
 // lane's runners strip it from everything else they start (`lane_base::ask::STRIPPED`: a builder they dispatch, a tool build), so
-// no ordinary builder, pre-warm or tool rebuild takes the slot. Two others do: develop's tool refresh, which promotion and
+// no ordinary builder or tool rebuild takes the slot. Two others do: develop's tool refresh, which promotion and
 // validation both wait on and which says so itself (`tool-source.sh`'s `tools_refresh`), and the builder of a repair that is waited
 // for (below). A critical build waits on the critical slot and a free wide slot at once (`slot.rs`'s `take_or`) and takes whichever
 // frees first, so the slot never makes it wait longer. Its start mark says `critical` (`mark.rs`); a hold of a counted slot it took
@@ -15,17 +15,14 @@
 // (`L7R_BUILD_TOKENS_RESERVED`) beside the rest, whichever slot it holds (`pool.rs`). `L7R_BUILD_SLOTS_CRITICAL=0` backs it out.
 //
 // A CRITICAL BUILD WAITS IN THE OPEN. Where the critical slot and every wide one are held, the critical build holds `critical-wait`
-// ([`WAIT`]) beside them from its first wait until its take. A pre-warm reads it ([`waiting`]) and starts no build while it is
-// held, and the build it has in flight it KILLS and asks again once none waits (`prewarm.rs`, its "never cuts" rule's one
-// exception: a pre-warm is the one compile nobody waits on, and a build cut mid-write leaves a link `stale.rs` heals once at the
-// builder's next build - a cost paid by a builder, never the promotion). `build-slot.sh` does the same for the shell's tool builds,
+// ([`WAIT`]) beside them from its first wait until its take. A run that keeps its place from one build to the next reads it
+// ([`waiting`], `stay.rs`) and gives that place up while it is held. `build-slot.sh` does the same for the shell's tool builds,
 // under the same mark.
 //
 // A REPAIR THAT PROMOTION OR VALIDATION WAITS FOR IS ON THE CRITICAL PATH TOO: `develop`, or the lane's next batch, waits for its
 // builder's checks, which would otherwise stand behind ordinary builders' builds. No runner hands a builder the mark (`STRIPPED`):
 // each run reads it for itself at its start ([`reader`]), from the tree's holder and the open repair (`l7r_lane`'s
-// `lane_log/promotion.rs`, which says which repairs count), so it ends with the hold. The pre-warm, which yields to critical
-// builds, never reads it. The shell's tool builds ask the same rule through `l7r-rust critical` ([`STEP`]; `build-slot.sh`'s
+// `lane_log/promotion.rs`, which says which repairs count), so it ends with the hold. The shell's tool builds ask the same rule through `l7r-rust critical` ([`STEP`]; `build-slot.sh`'s
 // `build_slot_critical_of`).
 
 use std::fs::File;
@@ -67,14 +64,11 @@ fn awaited(tree: &Path) -> bool {
         .is_some_and(|common| l7r_lane::lane_log::promotion::awaited(&common, tree).is_some())
 }
 
-// `root`'s environment as the slots of a run of `make` read it: [`MARK`] set too where the tree's held repair is one that promotion
-// or validation waits for, but for the pre-warm's (the module's doc).
-pub(in crate::rustc) fn reader<'a>(
-    root: &'a Rooted,
-    make: &str,
-) -> impl Fn(&str) -> Option<String> + 'a {
+// `root`'s environment as the slots of a run read it: [`MARK`] set too where the tree's held repair is one that promotion or
+// validation waits for.
+pub(in crate::rustc) fn reader(root: &Rooted) -> impl Fn(&str) -> Option<String> + '_ {
     let env = root.reader();
-    let repair = make != crate::rustc::prewarm::STEP && !marked(env) && awaited(root.path());
+    let repair = !marked(env) && awaited(root.path());
     move |k| {
         if repair && k == MARK {
             Some("1".to_owned())
@@ -84,14 +78,14 @@ pub(in crate::rustc) fn reader<'a>(
     }
 }
 
-// The slots a run of `make` in `root` takes from, by its environment as [`reader`] reads it: the wide, the small lane's, the critical.
-pub(in crate::rustc) fn sets(root: &Rooted, make: &str, home: &Path) -> [Slots; 3] {
-    let env = reader(root, make);
+// The slots a run in `root` takes from, by its environment as [`reader`] reads it: the wide, the small lane's, the critical.
+pub(in crate::rustc) fn sets(root: &Rooted, home: &Path) -> [Slots; 3] {
+    let env = reader(root);
     let mut wide = Slots::of(&env, home)
         .with_room(&env)
         .with_limit(&env, Path::new(super::CGROUP));
     if let Some(p) = wide.pool.as_mut() {
-        p.first = super::first::goes(&env, &p.dir, root.path(), make);
+        p.first = super::first::goes(&env, &p.dir, root.path());
     }
     [
         wide,

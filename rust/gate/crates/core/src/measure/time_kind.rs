@@ -36,7 +36,7 @@ impl Kind {
 type Report = (&'static str, &'static [(Kind, &'static str)]);
 
 // PROCESS: NONE (what each report's figures are, no process decision)
-pub const REPORTS: [Report; 29] = [
+pub const REPORTS: [Report; 28] = [
     (
         "task-time",
         &[
@@ -165,13 +165,6 @@ pub const REPORTS: [Report; 29] = [
                 "dispatch to fixed (the batch waits on it), and the model's rest",
             ),
             (Beside, "minutes by target (runs can overlap)"),
-        ],
-    ),
-    (
-        "fixup-prewarm",
-        &[
-            (Waited, "the builder's coverage runs"),
-            (Beside, "the pre-warm's builds"),
         ],
     ),
     (

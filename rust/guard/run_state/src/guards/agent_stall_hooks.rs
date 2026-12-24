@@ -2,8 +2,12 @@
 // running. The harness tells a session when an agent completes and says nothing when one hangs, so without this a session can wait
 // on a hung reader for hours.
 //
-// A stall's shape: the agent's transcript ends on a `user` record (a `tool_result` waiting for the next turn) and the file has not
-// changed for `AGENT_STALE_S`. A finished agent ends on an `assistant` record. The harness gives no other sign of life.
+// A stall's shape: the agent's transcript ends on a record that waits for the model's reply ([`kind_of`]) and the file has not changed
+// for `AGENT_STALE_S`. A finished agent ends on an `assistant` record, or, where a workflow asked it for a structured answer, on that
+// answer's own `user` record. The harness gives no other sign of life.
+//
+// An agent the session launched writes in its `subagents` directory; one a workflow launched, in `subagents/workflows/<run>/`. Both
+// are read ([`transcripts`]).
 //
 // The guard answers at a prompt; [`cli`] holds the modes run by hand. `scripts/hooks/agent-stall-hooks.sh` forwards to them,
 // because the messages here print a command that a session runs.
@@ -97,42 +101,94 @@ fn last_line(path: &Path) -> Option<(Vec<u8>, u64)> {
     Some((line.to_vec(), read))
 }
 
-// The `type` of a transcript's last record.
+// The kind of a record that waits for the model's reply, and of a `user` record that no reply is owed to.
+const WAITING: &str = "user";
+const ENDED: &str = "ended";
+
+// The kind of a transcript's last record.
 fn last_type(path: &Path) -> Option<String> {
-    let doc = last_record(path)?;
-    doc.get("type")
-        .and_then(Value::as_str)
-        .filter(|t| !t.is_empty())
-        .map(str::to_owned)
+    kind_of(&last_record(path)?).map(str::to_owned)
 }
 
-// Each transcript no older than `recent`: its id, its age, and the `type` of its last record. The type is `-` where the transcript
-// is younger than `stale`, and so not read, or where none can be read. A stale transcript is read only when it has moved since it
-// was last read ([`kept`]).
+// A record's `type`, but for two. An `api-request`, which the harness writes as it asks the model for a turn, is [`WAITING`] as the
+// `user` record before it is. A `user` record that ends its agent's work is [`ENDED`]: the harness marks the result of a tool that
+// ends the turn (`toolEndsTurn`, a workflow agent's structured answer), and writes `[Request interrupted by user...]` as the last
+// word of an agent that was stopped.
 // PROCESS: AGENT_STALL_REPORTED.stall_shape
-fn scan(dir: &Path, stale: u64, recent: u64) -> Vec<(String, u64, String)> {
+fn kind_of(record: &Value) -> Option<&str> {
+    let kind = record["type"].as_str().filter(|t| !t.is_empty())?;
+    let ends = record["toolEndsTurn"] == true
+        || record["message"]["content"][0]["text"]
+            .as_str()
+            .is_some_and(|t| t.starts_with("[Request interrupted by user"));
+    Some(match kind {
+        "api-request" => WAITING,
+        "user" if ends => ENDED,
+        other => other,
+    })
+}
+
+// One agent's transcript: its id, the workflow run that launched it (none for the session's own), and its directory entry.
+struct Transcript {
+    id: String,
+    run: Option<String>,
+    entry: std::fs::DirEntry,
+}
+
+// The transcripts in `dir` itself, each launched by `run`. Only transcripts are kept, each to be stat'd through its directory entry
+// so that its path is not walked again: a long session has thousands.
+fn listed(dir: &Path, run: Option<&str>) -> Vec<Transcript> {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return Vec::new();
     };
-    // only the transcripts, each stat'd through its directory entry so that its path is not walked again: a long session has
-    // thousands
-    let mut files: Vec<(String, std::fs::DirEntry)> = entries
+    entries
         .filter_map(Result::ok)
-        .filter_map(|e| {
-            let name = e.file_name().to_string_lossy().into_owned();
-            let id = name
-                .strip_prefix("agent-")?
-                .strip_suffix(".jsonl")?
-                .to_owned();
-            Some((id, e))
+        .filter_map(|entry| {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            let id = name.strip_prefix("agent-")?.strip_suffix(".jsonl")?;
+            Some(Transcript {
+                id: id.to_owned(),
+                run: run.map(str::to_owned),
+                entry,
+            })
         })
-        .collect();
-    files.sort_by(|a, b| a.0.cmp(&b.0));
+        .collect()
+}
+
+// Every agent's transcript under the session's `subagents` directory `dir`, by id: its own agents' and each workflow run's.
+// PROCESS: AGENT_STALL_REPORTED.stall_reported
+fn transcripts(dir: &Path) -> Vec<Transcript> {
+    let mut all = listed(dir, None);
+    for run in std::fs::read_dir(dir.join("workflows"))
+        .into_iter()
+        .flatten()
+        .filter_map(Result::ok)
+    {
+        let name = run.file_name().to_string_lossy().into_owned();
+        all.extend(listed(&run.path(), Some(&name)));
+    }
+    all.sort_by(|a, b| a.id.cmp(&b.id));
+    all
+}
+
+// What [`scan`] says of a transcript: its agent's id, the workflow run that launched it, its age, and its last record's kind.
+struct Seen {
+    id: String,
+    run: Option<String>,
+    age: u64,
+    kind: String,
+}
+
+// Each transcript no older than `recent`, with the kind of its last record ([`kind_of`]). The kind is `-` where the transcript
+// is younger than `stale`, and so not read, or where none can be read. A stale transcript is read only when it has moved since it
+// was last read ([`kept`]).
+// PROCESS: AGENT_STALL_REPORTED.stall_shape
+fn scan(dir: &Path, stale: u64, recent: u64) -> Vec<Seen> {
     let now = SystemTime::now();
     let old = known(dir);
     let mut new = Known::new();
     let mut out = Vec::new();
-    for (id, entry) in files {
+    for Transcript { id, run, entry } in transcripts(dir) {
         let meta = entry.metadata().ok();
         let at = meta.as_ref().and_then(|m| m.modified().ok());
         let age = at
@@ -147,7 +203,7 @@ fn scan(dir: &Path, stale: u64, recent: u64) -> Vec<(String, u64, String)> {
         } else {
             "-".to_owned()
         };
-        out.push((id.clone(), age, kind));
+        out.push(Seen { id, run, age, kind });
     }
     if new != old {
         let tmp = known_path(dir).with_extension(format!("{}", std::process::id()));
@@ -157,7 +213,7 @@ fn scan(dir: &Path, stale: u64, recent: u64) -> Vec<(String, u64, String)> {
     out
 }
 
-// Each stale transcript's last `type` as it was read, by id: `[modified (ns since the epoch), size, type]`. A stale transcript does
+// Each stale transcript's last kind as it was read, by id: `[modified (ns since the epoch), size, kind]`. A stale transcript does
 // not move, so this spares each prompt reading the last record of every one again, hundreds in a long session.
 type Known = serde_json::Map<String, Value>;
 
@@ -181,7 +237,7 @@ fn stamp(at: SystemTime, len: u64) -> (u64, u64) {
     (ns, len)
 }
 
-// A stale transcript's last `type`: `old`'s where its time and size are the same, else read from the file; kept in `new` either way.
+// A stale transcript's last kind: `old`'s where its time and size are the same, else read from the file; kept in `new` either way.
 // PROCESS: AGENT_STALL_REPORTED.moved_alone_read
 fn kept(old: &Known, new: &mut Known, id: &str, at: Option<(u64, u64)>, f: &Path) -> String {
     let same = |(t, n): (u64, u64)| {
@@ -203,7 +259,7 @@ fn kept(old: &Known, new: &mut Known, id: &str, at: Option<(u64, u64)>, f: &Path
 // PROCESS: AGENT_STALL_REPORTED.ack_ends_it
 fn report(dir: &Path, l: &Limits, mut seen: Option<&mut HashSet<String>>) -> Vec<String> {
     let mut out = Vec::new();
-    for (id, age, kind) in scan(dir, l.stale, l.recent) {
+    for Seen { id, run, age, kind } in scan(dir, l.stale, l.recent) {
         if dir.join("../stall-ack").join(&id).exists() {
             continue;
         }
@@ -213,15 +269,22 @@ fn report(dir: &Path, l: &Limits, mut seen: Option<&mut HashSet<String>>) -> Vec
             }
             continue;
         }
-        if kind != "user" || seen.as_deref_mut().is_some_and(|s| !s.insert(id.clone())) {
+        if kind != WAITING || seen.as_deref_mut().is_some_and(|s| !s.insert(id.clone())) {
             continue;
         }
         // the exact command, with the directory scanned already in it: a mark made under another directory, such as the tasks
         // directory a task notification names, is one nothing reads, and the stall comes back at every prompt
+        let act = run.map_or_else(
+            || "stop it (TaskStop) and relaunch its batch".to_owned(),
+            |run| {
+                format!(
+                    "stop its workflow (TaskStop) and resume it (Workflow, resumeFromRunId {run})"
+                )
+            },
+        );
         out.push(format!(
-            "STALLED {id}: transcript unchanged for {age}s, last record a tool_result with no reply - stop it (TaskStop) and relaunch its \
-batch, or read the rest yourself in a NEW background agent; never in a foreground WebFetch batch; then run exactly: \
-scripts/hooks/agent-stall-hooks.sh ack {} {id}",
+            "STALLED {id}: transcript unchanged for {age}s, last record a tool_result with no reply. It is not still running: {act}, or read the rest yourself \
+in a NEW background agent; never in a foreground WebFetch batch; then run exactly: scripts/hooks/agent-stall-hooks.sh ack {} {id}",
             dir.display()
         ));
     }
@@ -254,9 +317,7 @@ pub(crate) fn judge(event: &Event, session: &Session, l: &Limits) -> Vec<Answer>
         &event.input,
         session,
     );
-    vec![Answer::Print(format!(
-        "agent-stall: {lines}\nagent-stall: a stalled reader is not \"still running\" - act on it now (scripts/hooks/agent-stall-hooks.sh)."
-    ))]
+    vec![Answer::Print(format!("agent-stall: {lines}"))]
 }
 
 // PROCESS: AGENT_STALL_REPORTED.watched_midturn
@@ -289,7 +350,7 @@ pub fn cli(args: &[String]) -> Reply {
         ("check", false) => say(block(report(dir, &l, None)), 0),
         // PROCESS: AGENT_STALL_REPORTED.pending_listed
         ("pending", false) => {
-            let waiting = scan(dir, 0, u64::MAX).into_iter().filter(|(_, _, kind)| kind == "user").map(|(id, _, _)| id).collect();
+            let waiting = scan(dir, 0, u64::MAX).into_iter().filter(|s| s.kind == WAITING).map(|s| s.id).collect();
             say(block(waiting), 0)
         }
         // PROCESS: AGENT_STALL_REPORTED.ack_ends_it

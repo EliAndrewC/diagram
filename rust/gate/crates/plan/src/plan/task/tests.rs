@@ -23,6 +23,7 @@ fn activate(root: &Path) {
 }
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.decided_first.
 #[test]
 fn a_check_waits_for_its_task_s_decisions() {
     let root = repo();
@@ -84,6 +85,7 @@ fn a_check_waits_for_its_task_s_decisions() {
 }
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.decided_first.
 #[test]
 fn a_mark_naming_a_ticked_task_falls_back_to_the_first_open_task() {
     let root = repo();
@@ -105,6 +107,7 @@ fn a_mark_naming_a_ticked_task_falls_back_to_the_first_open_task() {
 }
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.decided_first.
 #[test]
 fn a_wording_only_task_waits_for_nothing() {
     let root = repo();
