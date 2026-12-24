@@ -5,7 +5,9 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde_json::json;
 
-use super::super::light::{builds, BUILDS};
+use l7r_base::light_builds::BUILDS;
+
+use super::super::light::builds;
 use super::{put, refusal, world};
 
 #[test]
@@ -47,6 +49,9 @@ fn a_light_builder_s_builds_are_refused_and_a_rust_builder_s_pass() {
         "make format",
         // the fix the hand-in names for a `///` a light builder wrote
         "make comment-form-fix",
+        // its brief's own checks: the suite of a guard on develop's kept build, and quick's lines but the engine build
+        "make guard-messages SUITE=context-cap-hooks",
+        "make doc-checks",
         "grep -rn 'cargo check' docs",
         "make builder-done T=T06",
     ] {
@@ -98,7 +103,8 @@ fn built(makefile: &str) -> BTreeSet<String> {
             now.clear();
         }
     }
-    let free = ["builder-checks", "format"];
+    // the first two compile nothing over comments and documents, and a light tree runs a guard's suite on develop's kept guard
+    let free = ["builder-checks", "format", "guard-messages"];
     out.retain(|t| !free.contains(&t.as_str()));
     loop {
         let more: Vec<String> = runs

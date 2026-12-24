@@ -421,7 +421,8 @@ fn block(
     } else {
         listed.clone()
     };
-    let (first_tier, wait) = checks_line::first_tier(a.kind, tier.at_builder(), fixing, crates);
+    let kind = (a.kind, builder_pool::is_light(tree));
+    let (first_tier, wait) = checks_line::first_tier(kind, tier.at_builder(), fixing, crates);
     let (stop, checks) = match a.kind {
         // the tick at the landing asks every task's section, a measurement's too, so the measurement writes it and has it reviewed:
         // one rule for every kind's landing
@@ -707,10 +708,22 @@ pub(crate) fn hinted(
     let earlier = handoffs::earlier(held_key, held_tasks, &common);
     // A `why` `main` repair is held under the word `main` with its own id as its task: no feature directory, no task line
     let main = repair.as_ref().is_some_and(|r| r.key == MAIN_KEY);
-    let (name, all) = match spec_of(&clone, &key, main, env.staged) {
+    let (name, mut all) = match spec_of(&clone, &key, main, env.staged) {
         Ok(read) => read,
         Err(why) => return refused(why),
     };
+    // a close-out's round filed and committed in its own tree alone is put onto staging, then read there
+    let unfiled = |t: &&String| {
+        let own = || waits::own_line(cwd, &clone, &key, t);
+        task_line(&all, t).is_none() && own().is_some_and(|(_, _, committed)| committed)
+    };
+    if !a.close_out.is_empty() && bundle.iter().any(|t| unfiled(&t)) {
+        match close_out::filed(cwd, &clone, env) {
+            Ok(note) => notes.push_str(&note),
+            Err(why) => return refused(why),
+        }
+        all = spec_of(&clone, &key, main, env.staged).map_or(all, |(_, now)| now);
+    }
     let mut lines = Vec::new();
     // a batch's fix-up reads no task's line: its tasks are the batch's, another feature's among them (the module's doc)
     let read = if a.kind == repairs::FIXUP || main {
@@ -722,10 +735,11 @@ pub(crate) fn hinted(
         // another feature's task of a repair spanning features: `<feature>:<task>`, its line read in its own feature
         let (f, id) = t.split_once(':').unwrap_or((key.as_str(), t.as_str()));
         let line = if f == key {
-            task_line(&all, id).ok_or_else(|| unlined(&clone, &name, &key, id, env.staged))
+            task_line(&all, id).ok_or_else(|| unlined((cwd, &clone), &name, &key, id, env.staged))
         } else {
             spec_of(&clone, f, false, env.staged).and_then(|(other, text)| {
-                task_line(&text, id).ok_or_else(|| unlined(&clone, &other, f, id, env.staged))
+                task_line(&text, id)
+                    .ok_or_else(|| unlined((cwd, &clone), &other, f, id, env.staged))
             })
         };
         match line {

@@ -9,7 +9,9 @@ use super::super::tests::{feature_at, git, repo, run};
 fn with_take_tip(root: &Path) {
     let real = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../scripts/take-tip.sh");
     std::fs::create_dir_all(root.join("scripts")).unwrap();
-    std::fs::copy(real, root.join("scripts/take-tip.sh")).unwrap();
+    // written by a child: copied here, a fork of another test could hold it open and its run be refused, `Text file busy`
+    let text = std::fs::read_to_string(real).unwrap();
+    l7r_gate_core::write_executable(&root.join("scripts/take-tip.sh"), &text);
     git(root, &["add", "scripts"]);
 }
 

@@ -7,9 +7,9 @@ use super::{
 };
 
 // A conversion's own records: the feature's in its directory, with the archive's `-done` files and the three directories the roll-over
-// and the archive write, and the claims triage's two.
+// and the archive write, and the two claims triages'.
 #[test]
-fn a_conversion_s_own_records_are_its_feature_s_and_the_triage_s_two() {
+fn a_conversion_s_own_records_are_its_feature_s_and_the_two_triages() {
     assert_eq!(
         conversion_records("9001-x"),
         [
@@ -24,6 +24,10 @@ fn a_conversion_s_own_records_are_its_feature_s_and_the_triage_s_two() {
             "specs/9001-x/archive/",
             "docs/process/claims-index.json",
             "docs/process/claims-blocks.json",
+            "docs/generated/claims-index.json",
+            "docs/generated/claims-pages.json",
+            "docs/records/claims-section-words.jsonl",
+            "docs/records/claims-triage-skips.jsonl",
         ]
     );
 }

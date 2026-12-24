@@ -72,8 +72,8 @@ fn the_scope_by_path_comment_lines_and_citation() {
         ),
     ] {
         let got = check(&diff);
-        let ok = got.len() == 1
-            && got[0].starts_with(&format!("{path} changes more than comment lines"));
+        let ok =
+            got.len() == 1 && got[0].starts_with(&format!("{path} changes more than comments"));
         assert!(ok, "{got:?}");
     }
     // a file neither declared nor citing (here, gone at the commit), and another feature's records
@@ -192,7 +192,7 @@ fn the_hand_in_diff_read_from_its_refs() {
     )
     .unwrap();
     let got = refusals(&root, &dir, "T06", "X_Y");
-    let ok = got.len() == 1 && got[0].starts_with("rust/d.rs changes more than comment lines");
+    let ok = got.len() == 1 && got[0].starts_with("rust/d.rs changes more than comments");
     assert!(ok, "{got:?}");
     // a ref whose commit has no parent: its diff cannot be read
     git(&root, &["checkout", "-q", "--orphan", "lone"]);
@@ -677,7 +677,7 @@ fn the_citing_files_and_their_tests_at_the_commit_and_its_parent_are_in_scope() 
     git(&root, &["commit", "-qam", "375 T06 (fix round 1): code"]);
     let got = refusals(&root, &dir, "T06", "X_Y");
     assert_eq!(got.len(), 2, "{got:?}");
-    let code = got[0].starts_with("rust/c/tests.rs changes more than comment lines");
+    let code = got[0].starts_with("rust/c/tests.rs changes more than comments");
     let far = got[1].starts_with("rust/far.rs is outside");
     assert!(code && far, "{got:?}");
 }
@@ -706,8 +706,7 @@ fn a_test_citing_the_ident_in_an_asserts_line_is_in_scope_by_its_comments_alone(
     let code = both.replace("{}", "{ 1; }");
     commit(&root, "375 T07: converted", &[("rust/a/tests.rs", &code)]);
     let got = refusals(&root, &dir, "T07", "X_Y");
-    let ok =
-        got.len() == 1 && got[0].starts_with("rust/a/tests.rs changes more than comment lines");
+    let ok = got.len() == 1 && got[0].starts_with("rust/a/tests.rs changes more than comments");
     assert!(ok, "{got:?}");
     let other = "// Asserts Z.one and X_Y_TOO.two.\nfn t() {}\n";
     commit(&root, "375 T08: converted", &[("rust/c/tests.rs", other)]);
@@ -870,4 +869,95 @@ fn a_script_with_no_extension_takes_comment_lines_by_its_first_line() {
     // a code line among them, and the `#!` line itself, which names what runs the file
     assert_eq!(refused(&["# said", "exit 0"]), declared);
     assert_eq!(refused(&["#!/bin/sh"]), declared);
+}
+
+// ONE READING: whatever a light tree's hand-in takes as a comment (`comment_form::only`), the close-out takes, and what the one reads
+// as code the other refuses. Would catch a conversion handed in and then refused at its close-out, or code passed as a comment.
+#[test]
+fn a_citing_file_s_change_is_a_comment_where_a_light_tree_s_hand_in_takes_it_as_one() {
+    let root = repo();
+    let dir = feature_at(&root, None, None, "375-x");
+    let rs = "// PROCESS: `X_Y`\nfn f() {}\nconst S: &str = \"\n\";\n";
+    let sh = "# PROCESS: `X_Y`\na \\\n  b\n";
+    let changes = [
+        // a comment after code, one between marks, and a blank line beside a comment
+        ("a.rs", rs, rs.replace("{}", "{} // why"), true),
+        ("b.rs", rs, rs.replace("fn f", "/* why */ fn f"), true),
+        ("c.sh", sh, format!("{sh}\n# why\n"), true),
+        // a `//` line in a string is the string's, and a `#` line in a continued command is the command's
+        ("d.rs", rs, rs.replace("\"\n", "\"\n// x\n"), false),
+        ("e.sh", sh, sh.replace("  b", "# x\n  b"), false),
+    ];
+    let base: Vec<(&str, &str)> = changes.iter().map(|(p, was, ..)| (*p, *was)).collect();
+    commit(&root, "base", &base);
+    git(&root, &["branch", "develop"]);
+    for (i, (path, was, now, comment)) in changes.iter().enumerate() {
+        let task = format!("T{}", 10 + i);
+        commit(&root, &format!("375 {task}: converted"), &[(path, now)]);
+        let read = l7r_gate_core::comment_form::only::comments_only(path, was, now);
+        assert_eq!(read, *comment, "{path}");
+        let got = refusals(&root, &dir, &task, "X_Y");
+        assert_eq!(got.is_empty(), *comment, "{path}: {got:?}");
+    }
+}
+
+// The records a conversion's own steps write, the research claims triage's among them, are in scope: the one list
+// `l7r_records::procedure` holds. Would catch a record a builder must write before its hand-in refused at the close-out.
+#[test]
+fn the_records_the_claims_triages_write_are_in_scope() {
+    let scope = Scope {
+        ident: "X_Y",
+        feature: "485-f",
+        declared: &[],
+    };
+    for r in [
+        "docs/process/claims-index.json",
+        "docs/process/claims-blocks.json",
+        "docs/generated/claims-index.json",
+        "docs/generated/claims-pages.json",
+        "docs/records/claims-section-words.jsonl",
+        "docs/records/claims-triage-skips.jsonl",
+    ] {
+        assert!(scope.by_path(r), "{r}");
+    }
+    assert!(!scope.by_path("docs/generated/make-targets.html"));
+}
+
+// Rows moved whole from one month file of the review ledger to another in one commit, as where a merge left a part over the
+// md-size bar, are the tools' rows still; a row that goes and stands nowhere, and one moved and reworded, are not.
+#[test]
+fn a_ledger_row_moved_whole_to_another_month_file_is_in_scope() {
+    let root = repo();
+    let dir = feature_at(&root, None, None, "375-x");
+    let (full, next) = (
+        "docs/records/review-ledger/2026-12-50.md",
+        "docs/records/review-ledger/2026-12-51.md",
+    );
+    let part = |n, rows: &[&str]| {
+        let head = l7r_records::ledger::folder::head("2026-12", n);
+        rows.iter().fold(head, |t, r| t + r + "\n")
+    };
+    let (a, b) = (ledger_row("T85"), ledger_row("T86"));
+    let c = ledger_row("T87");
+    let before = [(full, part(50, &[&a, &b])), (next, part(51, &[]))];
+    for (task, taken, given) in [
+        ("T06", part(50, &[&a]), part(51, &[&b])),
+        ("T07", part(50, &[&a]), part(51, &[])),
+        ("T08", part(50, &[&a]), part(51, &[&c])),
+    ] {
+        let was: Vec<(&str, &str)> = before.iter().map(|(p, t)| (*p, t.as_str())).collect();
+        commit(&root, "between", &[&was[..], &[("n", task)]].concat());
+        commit(
+            &root,
+            &format!("375 {task}: converted"),
+            &[(full, &taken), (next, &given)],
+        );
+        let got = refusals(&root, &dir, task, "X_Y");
+        if task == "T06" {
+            assert_eq!(got, Vec::<String>::new());
+        } else {
+            let ok = got.len() == 1 && got[0].starts_with(full);
+            assert!(ok, "{task}: {got:?}");
+        }
+    }
 }

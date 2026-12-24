@@ -10,46 +10,9 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
+use l7r_base::light_builds::BUILDS;
 use l7r_base::make::{invoked, POS};
 use l7r_base::shape::{strip_heredocs, strip_quotes};
-
-// The make targets that build: a recipe that runs a compiling step of `l7r-gate rust`, an engine, the hook suites or cargo itself, or a
-// target that runs one of those. `builder-checks` and `format` are not among them: the first compiles nothing over comments and documents.
-// Nor is `comment-form-fix`, whose `rust base` prints a commit.
-pub(crate) const BUILDS: [&str; 32] = [
-    "building-programs",
-    "closing-checks",
-    "cohort",
-    "compound",
-    "counters-inert",
-    "crate-checks",
-    "done",
-    "guard-messages",
-    "hamlet",
-    "hooks-changed",
-    "hooks-test",
-    "idle-tests",
-    "lint-changed",
-    "lint-fix",
-    "map",
-    "maps",
-    "notes-census",
-    "pack-audit",
-    "page-lit",
-    "picture-diff",
-    "quick",
-    "render-sync",
-    "rust-changed",
-    "rust-compiles",
-    "rust-recheck",
-    "rust-test",
-    "seeds",
-    "sheet-render",
-    "size-table",
-    "static",
-    "test-times",
-    "under-load",
-];
 
 static CARGO: LazyLock<Option<Regex>> =
     LazyLock::new(|| l7r_base::regex::build(&format!(r"{POS}\\?(?:\S*/)?(cargo|rustc)\b")).ok());

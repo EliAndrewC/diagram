@@ -51,7 +51,7 @@ VERDICT=<the verdict file>` (`l7r-gate plan procedure-apply`, the agent's step 1
 - Run `make process-refs IDENT=<IDENT>`, then `check process-idents`, `check house-style-delta` and `check md-size` told the
   base of work not yet checked (`L7R_DELTA_BASE`, HEAD's merge base with `staging`: what stands there was checked at its own
   hand-in, 511 T27), before the hand-in: the checks a conversion trips on, each in seconds.
-  - Pitfall: `make quick` went red on cheap text checks after about 100 s, twice in 483 T33's trial's conversion and once in its
+  - Pitfall: quick, run whole, went red on cheap text checks after about 100 s, twice in 483 T33's trial's conversion and once in its
     fix round 1 (477 T409's line).
 - Hand in by the docs route: in the coordinator's tree a commit of `docs/process/<IDENT>/`, the cited file and each other ident's `refs.json` that
   `make process-refs` says it wrote too (495 T50) alone, filed

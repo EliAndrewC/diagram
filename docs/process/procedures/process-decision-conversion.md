@@ -75,12 +75,12 @@ with no bundle ever written for it, so its close-out judged the old text with th
     files and the 449 plan sections whole, reached 318,876 tokens and lost the one command that would have written the
     directory; a second builder started from its handoff.
 - Run the cheap checks first: `scripts/gates/l7r-gate.sh check process-idents --delta .`, which writes a missing or stale
-  `refs.json` itself (516 T19), then `make quick`, which runs its text, size and ident checks first (`check house-style-delta`, `check md-size`, `check
-  process-idents`) and the engine build last, so a red on them comes back in seconds (477 T409). Where a citing comment in a
+  `refs.json` itself (516 T19), then `make doc-checks`: every check of quick but its engine build, which a light tree refuses, its text, size and
+  ident checks first, so a red on them comes back in seconds (477 T409, 500 T35). Where a citing comment in a
   crate changed, `make builder-checks CRATE="<that crate>"` after.
   <!-- PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last -->
-  - Pitfall: `make quick` went red on cheap text checks (`escapes_backticked`, md-size) after about 100 s, twice in the
-    trial's conversion and once in its fix round 1 (477 T409's line); make quick, process-refs and builder-checks took 8.6
+  - Pitfall: quick, then run whole, went red on cheap text checks (`escapes_backticked`, md-size) after about 100 s, twice in the
+    trial's conversion and once in its fix round 1 (477 T409's line); quick, process-refs and builder-checks took 8.6
     of its minutes (17%).
 - Take every reason from the source it names - the feature and task's line, the ruling, the GM's words by feature and task -
   and write it from that text open beside you, never restated from memory (process-format.md's `reasons_sourced`); where no

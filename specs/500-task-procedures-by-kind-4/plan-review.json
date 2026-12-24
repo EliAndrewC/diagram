@@ -468,6 +468,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T35 (the conversion trials met the same faults again after their fixes landed: RN-229, and 500 T58 and T61's hand-ins)": {
+   "sha256": "b100411c1badc14a460a0b8f483a91b183b0ecf428089b6d5a608d9410f40b11",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
+  },
+  "### T35 Approach (checklist part A)": {
+   "sha256": "1074007f2ae0871223f3723b6754acd91c0ea141c9e07cddc476dd5dd00898db",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-23",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2862,6 +2874,72 @@
      "summary": "Whether the hook's bound belongs to a decision is left to 500 T74",
      "class": "within",
      "why": "A question of where the bound is recorded, held by its own task; the fault itself is fixed here."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-23",
+   "blocks": [
+    "### T35 (the conversion trials met the same faults again after their fixes landed: RN-229, and 500 T58 and T61's hand-ins)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D-T35a",
+     "summary": "The close-out's scope drops its own reading of a comment-only change and asks only.rs's whole-file reading; the claims triage's records join the one PROCESS_RECORDS list both read",
+     "class": "within",
+     "why": "Two readings of one rule is the cause the task asks to have named, and one reading replaces it. All eight recurrences on the task line are cited. Inputs the scope alone passed (a // line inside a string, a # line continuing a command) are not comments, so refusing them holds 485 D6's 'changes comment lines alone'."
+    },
+    {
+     "id": "D-T35a-row",
+     "summary": "A ledger row moved whole between month files is in scope; a row only removed is still refused",
+     "class": "within",
+     "why": "Clears a refusal of correct work met at 500 T61's close-out. The row only removed is a real deletion, which 485 D4/D6 already keep out of a conversion's scope, so nothing asked for is held back."
+    },
+    {
+     "id": "D-T35b",
+     "summary": "A data file under docs/ or specs/ is a document by its place and extension, and the per-name lists go; a test that reads one at run time runs at promotion, as for a .md",
+     "class": "within",
+     "why": "The name list grown one record at a time is the cause of the four recurrences; the rule by place replaces it, which is RN-229's causes over symptoms. Scripts keep their present treatment: they are not data records or comment-only changes."
+    },
+    {
+     "id": "D-T35b-settings",
+     "summary": "docs/settings/ is excepted from the document rule and stays code, but for the baseline's prune",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The class the task names is a change that alters no behavior being compiled as code. A settings data file configures the tools, so a change to it does alter behavior and is not in that class; reading it as a document would defeat the rule's purpose, by passing a tool change unchecked. The one settings write a conversion's course makes without that effect, the baseline's prune, stays covered."
+    },
+    {
+     "id": "D-T35c",
+     "summary": "The brief's has-no-task error is fixed at the reader: a close-out's round whose line is committed in the asking tree is filed through the existing door and read again",
+     "class": "within",
+     "why": "The four earlier fixes each mended one writer; the reader every one of them passes through is the shared cause. This is the fix-round brief the task line names."
+    },
+    {
+     "id": "D-T35c-refused",
+     "summary": "Any other brief, or a line not committed, is still refused, naming the tree that holds the line and the command that files it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged separately. A line not committed: there is no commit for the filing to carry, so it cannot be filed as it stands. Any other brief: the task names the fix-round brief's error, so other briefs are outside the class by the task's own words, and they still lose the false 'no such task' answer. Neither is a leftover of the fault: the refusal is now true and says what to do."
+    },
+    {
+     "id": "D-T35d",
+     "summary": "make doc-checks runs every line of make quick but the engine build; guard-messages leaves BUILDS; BUILDS moves to l7r_base with one test over every target a light tree's texts name",
+     "class": "within",
+     "why": "An addition to the task line's three classes (a filing folded in), not a cut. It is the general fault conversions keep meeting that the GM counts as a procedure fix (2026-12-21), and it is fixed by one list and one test. No check is dropped: quick remains doc-checks and the build."
+    },
+    {
+     "id": "D-T35-tests",
+     "summary": "One test per class over its known inputs; inputs no one has seen fail are run on the old code first; sites sharing a cause listed",
+     "class": "within",
+     "why": "The task line's own terms: the cause named, every site sharing it, one test per class."
+    },
+    {
+     "id": "D-T35-order",
+     "summary": "Built before the conversion rollout, in one landing; a claim that something cannot be done goes to the arbiter",
+     "class": "within",
+     "why": "RN-229: such faults are good to fix 'before we do the rollout'. Read as the priority of this task, not as a new hold on the rollout the GM approved on 2026-12-22 under his own condition."
     }
    ]
   }

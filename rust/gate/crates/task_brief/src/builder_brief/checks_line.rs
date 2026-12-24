@@ -8,10 +8,10 @@ use l7r_queue::builder_queue::repairs::Repair;
 pub(super) const CHECK_WAIT: &str =
     " Long runs: repeat `timeout 170 make ...` till it ends, not ending your turn.";
 
-// The first tier's CHECKS line for a block of `kind` over `crates`, its review tier the builder's where `at_builder`, the repair it
-// mends `fixing`; and the wait for a run the last-run stand-in does not keep, which a lint-only fix-up's CHECKS line ends with.
+// The first tier's CHECKS line for a block of `kind` over `crates` in a tree that is `light` or not, its review tier the builder's
+// where `at_builder`, the repair it mends `fixing`; and the wait for a run the last-run stand-in does not keep, which a lint-only fix-up's CHECKS line ends with.
 pub(super) fn first_tier(
-    kind: &str,
+    (kind, light): (&str, bool),
     at_builder: bool,
     fixing: Option<&Repair>,
     crates: &str,
@@ -21,9 +21,10 @@ pub(super) fn first_tier(
     // runs the first tier and no coverage, which is the landing tier's alone. The one builder that runs coverage is the one whose
     // job is the repair of a batch gate red on it. In this line that exception is named for a fix alone, since such a repair is
     // briefed as a fix (a fix-up has a CHECKS line of its own, `repair_lines::fixup_checks`), and in a repair's own brief only
-    // where a red it names is coverage: both keep the block under its 2,000-character cap.
+    // where a red it names is coverage: both keep the block under its 2,000-character cap. A light tree's line leaves it out:
+    // `make crate-checks` compiles, so it is refused there.
     let covers = fixing.is_none_or(|r| r.units.iter().any(|u| u.contains("cover")));
-    let repair = if kind == "fix" && covers {
+    let repair = if kind == "fix" && covers && !light {
         " (a batch gate's coverage repair: `make crate-checks`)"
     } else {
         ""
@@ -51,7 +52,7 @@ pub(super) fn first_tier(
     } else {
         CHECK_WAIT
     };
-    // A light tree's line is the same: it runs `make guard-messages SUITE=` as a Rust tree does, its suite on develop's kept guard
+    // A light tree's line is the same but for that: it runs `make guard-messages SUITE=` as a Rust tree does, its suite on develop's kept guard
     // (tests/hooks/guard-shim.sh), so nothing compiles for it.
     let first_tier = format!("CHECKS, first tier only: `{lint}make builder-checks CRATE=\"{crates}\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's{repair}.{first_wait}");
     (first_tier, wait)

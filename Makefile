@@ -1752,6 +1752,21 @@ quick:           ## [tests] tier 2: the fast tree checks (no Python test remains
 # cold in pool tree b4, 2026-12-12; every other line 0.07-3.4 s), so a red on md-size or process-idents comes back in seconds.
 # PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick
 _quick:
+	@$(MAKE) --no-print-directory _doc-checks
+	@g="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; "$$g" switches map-skip "make quick's mode-a building-programs --check" || "$$g" mode-a building-programs --check
+	@printf '\n\033[1mquick: clean\033[0m - `make done` before pushing.\n'
+	@$(STATE) green-local quick
+
+# EVERY LINE OF QUICK BUT ITS ENGINE BUILD (500 T35): the conversion checklist sent a light tree, where nothing compiles, to make quick,
+# which is refused there, so its text, size, ident and tree checks ran on no hand-in (500 T58, T61). quick runs this and then the build,
+# so the two never differ. The delta is read from the tree's own start, as make builder-checks reads it: from develop's merge base, a
+# tree taken on staging's tip is red on the staged words of other tasks (29 of feature 510's, 2026-12-24).
+doc-checks:     ## [tests] make quick without its engine build: the text, size, ident, tree and derived-file checks, in seconds - what a light tree runs before its hand-in, as nothing compiles there (500 T35)
+	@g="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; b="$${L7R_DELTA_BASE:-$$(L7R_GATE_AS_BUILT=1 "$$g" rust base)}" || b="$$(git merge-base HEAD develop)"; export L7R_DELTA_BASE="$$b"; \
+	$(call TIMED,doc-checks,doc-checks,$(MAKE) --no-print-directory _doc-checks)
+	@printf '\n\033[1mdoc-checks: clean\033[0m\n'
+
+_doc-checks:
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check house-style-delta --selftest >/dev/null
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check house-style-delta .
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check question-size
@@ -1766,9 +1781,6 @@ _quick:
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" make-docs . --check
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record check glossary
 	@if "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check needs partial-citations; then "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check partial-citations .; fi
-	@g="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; "$$g" switches map-skip "make quick's mode-a building-programs --check" || "$$g" mode-a building-programs --check
-	@printf '\n\033[1mquick: clean\033[0m - `make done` before pushing.\n'
-	@$(STATE) green-local quick
 
 # THE CLOSING CHECKS AT ONCE (feature 451 T55): a builder's three closing checks ran one after another while it wrote its plan section,
 # decide and report, none of which needs their result; started in the background the moment the code is done, they run side by side.
@@ -1952,10 +1964,9 @@ rust-compiles:    ## [project] the landing lane's compile check of a fix-up carr
 # A COMMENT-ONLY CHANGE COMPILES NOTHING HERE (485 T58; the GM 2026-12-15: "if we're only updating comments then we should probably
 # not even have the builders recompile, since that can happen at the promotion phase"): `l7r-gate rust comments` reads the delta
 # against develop's merge base first (rust/gate/crates/rustc/src/rustc/comments.rs) - `comments` (every .rs file the same without its
-# comments, doc comments too, every shell or Makefile change a # line, any .md line, a process decision's ident.json and refs.json, 490 T67,
-# and its measurements.jsonl, 495 T71,
-# a saved measurement's .txt, .tsv, .csv, .json or .log, 490 T90, its .py or .sh, the claims triage's and a feature's plan review's
-# records, 497 T73, or rows only taken out of the process citation baseline, 490 T95) runs the format alone, no build, test or lint, a
+# comments, doc comments too, every shell or Makefile change a # line, any .md line, any data file under docs/ (docs/settings/ aside)
+# or specs/ whatever its name, 500 T35, a saved measurement's .py or .sh, or rows only taken out of the process citation baseline,
+# 490 T95) runs the format alone, no build, test or lint, a
 # doc line clippy refuses red at the promotion instead (the plan review of 2026-12-15: the GM's words part no comment from another);
 # `code`, or no answer, every step as before. The checks that compile nothing (spec-lint, process-idents, comment-form) run whatever it says.
 # A REPEAT OVER UNMOVED CODE SAYS ITS GREENS (489 T61): 28 of the 238 builder cycles from 2026-12-17T21:00Z to 12-18T15:16Z had no edit

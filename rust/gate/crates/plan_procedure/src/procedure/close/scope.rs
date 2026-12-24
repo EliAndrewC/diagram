@@ -10,11 +10,11 @@
 // make target's write from a hand edit by the path alone; the hold on edits of a plan's text and the tick's checks of a task line
 // stand behind it.
 //
-// Any other file is refused unless every line it adds or removes is a comment line (or blank), of the opener its kind of file has
-// ([`opener`]), and the file is one the task may touch: it cites `PROCESS: <IDENT>` at the commit or its parent (taking a citation
+// Any other file is refused unless it is the same file once its comments are taken out ([`commented`]), read as a light tree's hand-in
+// and `make builder-checks` read it (`comment_form::only`), so that no change is a comment to one and code to the other; and the file is one the task may touch: it cites `PROCESS: <IDENT>` at the commit or its parent (taking a citation
 // out is the conversion's work too), is a test file of one that does, states a rule of it in an `Asserts` line, or is declared in
 // the queue entry's `files=`. `l7r_gate_core::ident_scope` finds those files, as it does for the opening check. A binary change, or
-// a change of a file whose kind has no opener, is never comment-only.
+// a change of a file whose kind has no comment form, is never comment-only.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 
 // The hand-in asks the same reading of the work before it is committed ([`at_hand_in`]), so a file out of scope is named to the
@@ -30,7 +30,8 @@
 //   short only of other idents' `refs.json` lines passes too, where a later commit's copy holds them ([`later`]): it was written
 //   before the file it lists stood.
 // - A month file of the review ledger, where its change is whole rows added ([`unlogged`]): the hand-in writes them, another task's
-//   among them.
+//   among them. A row taken out passes where the same commit adds it to another month file: two parts merged over the md-size bar are
+//   brought back under it by moving rows.
 //
 // A commit read by its subject alone, with neither a hand-in ref nor the hand-in's mark ([`HAND_IN_MARK`]), is a session's commit
 // about the task. The specs and reviewer notes it changes ([`session_record`]) are the session's paperwork and are passed over;
@@ -39,7 +40,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_core::comment_form::opener;
+use l7r_gate_core::comment_form::only::same_code;
 use l7r_gate_core::ident_scope::{self, cites};
 use l7r_lane::queue_line;
 use l7r_records::ledger::{self, folder};
@@ -181,9 +182,10 @@ fn setting_cited(text: &str, row: &serde_json::Value, ident: &str) -> bool {
 }
 
 // The first line of `f`, a change of a review ledger month file, that is no row a tool appends; none where every line is one. What
-// is no such row is a binary change, a line removed, or a line added that is neither a whole measured row ([`ledger::problems`],
+// is no such row is a binary change, a line removed that is not a row in `moved` (the lines the commit adds to the ledger's other month
+// files), or a line added that is neither a whole measured row ([`ledger::problems`],
 // the check every written row passes) nor part of the opening of a new month file ([`folder::head`]).
-fn unlogged(f: &Touched) -> Option<String> {
+fn unlogged(f: &Touched, moved: &[String]) -> Option<String> {
     if f.binary {
         return Some("a binary change".to_owned());
     }
@@ -194,7 +196,8 @@ fn unlogged(f: &Touched) -> Option<String> {
         ledger::measured_rows(&table).len() == 1 && ledger::problems(&table).is_empty()
     };
     f.removed
-        .first()
+        .iter()
+        .find(|l| !(row(l) && moved.contains(l)))
         .or_else(|| {
             f.added
                 .iter()
@@ -240,14 +243,40 @@ fn files_of(diff: &str) -> Vec<Touched> {
     out
 }
 
-// Each file of `diff` out of `scope`, a refusal line each; `text_of` gives a file's text at the commit, none where it is gone.
+// Whether the change of `f` from `was` to `now` is comments alone: a `.md`'s changed lines each blank or opening `<!--`, any other file
+// the same once its comments are taken out.
+fn commented(f: &Touched, was: &str, now: &str) -> bool {
+    if f.binary {
+        return false;
+    }
+    if Path::new(&f.path).extension().is_some_and(|e| e == "md") {
+        let mut lines = f.added.iter().chain(&f.removed).map(|l| l.trim());
+        return lines.all(|t| t.is_empty() || t.starts_with("<!--"));
+    }
+    same_code(&f.path, was, now)
+}
+
+// Each file of `diff` out of `scope`, a refusal line each; `text_of` gives a file's text at the commit, none where it is gone. Its text
+// before and after are that text with the diff's removed and added lines put after it.
 #[cfg(test)]
 pub(super) fn out_of_scope(
     diff: &str,
     scope: &Scope,
     text_of: &dyn Fn(&str) -> Option<String>,
 ) -> Vec<String> {
-    out_of_scope_at(diff, scope, text_of, &|_| false, false)
+    let files = files_of(diff);
+    let sides = |path: &str| {
+        let f = files.iter().find(|f| f.path == path);
+        let with = |lines: &[String]| {
+            format!(
+                "{}{}\n",
+                text_of(path).unwrap_or_default(),
+                lines.join("\n")
+            )
+        };
+        f.map_or_else(Default::default, |f| (with(&f.removed), with(&f.added)))
+    };
+    out_of_scope_at(diff, scope, (text_of, &sides), &|_| false, false)
         .into_iter()
         .map(|(_, w)| w)
         .collect()
@@ -255,28 +284,36 @@ pub(super) fn out_of_scope(
 
 // [`out_of_scope`], each refusal with the path it refuses, since a ruling's waiver is by path. `regenerated` says whether another
 // ident's `refs.json` is, at the commit, what `make process-refs` writes there ([`regenerated`]); `session` whether the commit is a
-// session's, its own paperwork ([`session_record`]) passed over.
+// session's, its own paperwork ([`session_record`]) passed over; `sides` gives a file's text before and after, "" where it is gone.
 fn out_of_scope_at(
     diff: &str,
     scope: &Scope,
-    text_of: &dyn Fn(&str) -> Option<String>,
+    (text_of, sides): (
+        &dyn Fn(&str) -> Option<String>,
+        &dyn Fn(&str) -> (String, String),
+    ),
     regenerated: &dyn Fn(&str) -> bool,
     session: bool,
 ) -> Vec<(String, String)> {
     let mut why = Vec::new();
-    for f in files_of(diff) {
+    let files = files_of(diff);
+    for f in &files {
         if scope.by_path(&f.path) || (session && session_record(&f.path)) {
             continue;
         }
         if f.path == BASELINE {
-            if let Some(row) = unpruned(&f, scope, text_of) {
+            if let Some(row) = unpruned(f, scope, text_of) {
                 why.push((f.path.clone(), format!("{BASELINE} changes more than the prune's removal of rows whose file - or, that gone, whose setting where it moved - cites `PROCESS: {}` at the commit (`{row}`) - take that change out (check process-idents --prune drops a cited setting's row alone), or run it as a default task (485 T51)", scope.ident)));
             }
             continue;
         }
         if folder::is_ledger(&f.path) {
-            if let Some(line) = unlogged(&f) {
-                why.push((f.path.clone(), format!("{} changes more than whole rows added (`{line}`) - take that change out (the tools append the ledger's rows), or run it as a default task (490 T79)", f.path)));
+            let others = files
+                .iter()
+                .filter(|o| folder::is_ledger(&o.path) && o.path != f.path);
+            let moved: Vec<String> = others.flat_map(|o| o.added.iter().cloned()).collect();
+            if let Some(line) = unlogged(f, &moved) {
+                why.push((f.path.clone(), format!("{} changes more than whole rows added, or moved whole to another month file (`{line}`) - take that change out (the tools append the ledger's rows), or run it as a default task (490 T79)", f.path)));
             }
             continue;
         }
@@ -292,16 +329,9 @@ fn out_of_scope_at(
             why.push((f.path.clone(), format!("{} is outside docs/process/{}/, cites no `PROCESS: {}`, is no test file of one that does, states no rule of it in an `Asserts` line and is not in its queue entry's files= - take the change out, or run it as a default task (the opening check's scope, plan D4)", f.path, scope.ident, scope.ident)));
             continue;
         }
-        // a `#!` line names what runs the file, so it is no comment
-        let form = opener(&f.path, &|| text_of(&f.path));
-        let comment = form.filter(|_| !f.binary).is_some_and(|o| {
-            f.added.iter().chain(&f.removed).all(|l| {
-                let t = l.trim();
-                t.is_empty() || (t.starts_with(o) && !t.starts_with("#!"))
-            })
-        });
-        if !comment {
-            why.push((f.path.clone(), format!("{} changes more than comment lines (`//` in .rs, `#` in a shell, Makefile, Python, TOML or YAML file, `<!--` in .md) - outside docs/process/{}/ a conversion changes its citing comments alone; take the code change out, or run it as a default task", f.path, scope.ident)));
+        let (was, now) = sides(&f.path);
+        if !commented(f, &was, &now) {
+            why.push((f.path.clone(), format!("{} changes more than comments (`//` in .rs, `#` in a shell, Makefile, Python, TOML or YAML file, `<!--` in .md) - outside docs/process/{}/ a conversion changes its citing comments alone; take the code change out, or run it as a default task", f.path, scope.ident)));
         }
     }
     why
@@ -468,10 +498,15 @@ impl Work<'_> {
         };
         let same = commit.map(|c| regenerated(root, c, &diff, &scope).unwrap_or_default());
         let next = successors(root, self.feature);
+        let at = |rev: &str, p: &str| git(root, &["show", &format!("{rev}:{p}")]);
+        let sides = |p: &str| {
+            let side = |rev| at(rev, p).unwrap_or_default();
+            (side(was), side(now))
+        };
         let mut out = out_of_scope_at(
             &diff,
             &scope,
-            &|p| git(root, &["show", &format!("{now}:{p}")]),
+            (&|p| at(now, p), &sides),
             &|p| same.as_ref().is_none_or(|s| s.iter().any(|x| x == p)),
             session,
         );

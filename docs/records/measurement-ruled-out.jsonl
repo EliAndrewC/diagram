@@ -272,3 +272,4 @@
 {"target":"status-line","reason":"prints the status line a draft of its format would give now (502 T02), no figure of work"}
 {"target":"builder-steps","reason":"checks the list of a builder's steps at a promotion (516 T08); its figures are make builder-steps-cost's"}
 {"target":"builder-step-judged","reason":"records a reader's verdict on a builder's step (516 T08), no figure of work"}
+{"target": "doc-checks", "reason": "make quick without its engine build: checks of the tree, green or red, no figure (500 T35)"}
