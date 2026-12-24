@@ -2476,6 +2476,8 @@ headsmen	headman
 headworks	headworks
 heavenly kings	hall of the Heavenly Kings
 heavenly learning	Heavenly Learning
+heavy board	heavy board
+heavy boards	heavy board
 heavy rod	heavy rod
 heavy stroke	heavy strokes
 heavy strokes	heavy strokes
@@ -6032,6 +6034,7 @@ still-room	still-room
 still-room maid	still-room
 still-room maids	still-room
 stilling pool	stilling pool
+stipend rice	stipend rice
 stipple	stipple
 stippled	stipple
 stippling	stipple
@@ -6880,6 +6883,8 @@ vermilion line	shubiki
 vermilion-seal	shuinchi
 vermilion-seal land	shuinchi
 vermilion-seal lands	shuinchi
+vermilion-seal ship	vermilion-seal ship
+vermilion-seal ships	vermilion-seal ship
 vestimentary	vestimentary
 vff	VFF
 vicar	vicar

@@ -27024,5 +27024,25 @@
    "bill of exchange",
    "bills of exchange"
   ]
+ },
+ "vermilion-seal ship": {
+  "def": "A Japanese trading ship licensed for a voyage overseas by a pass bearing the ruler's vermilion seal, in the late 1500s and early 1600s.",
+  "variants": [
+   "vermilion-seal ship",
+   "vermilion-seal ships"
+  ]
+ },
+ "heavy board": {
+  "def": "The larger of the flat bamboo boards with which a Chinese court had a person beaten. In the Ming novel Jin Ping Mei a judge has a man given thirty strokes of it.",
+  "variants": [
+   "heavy board",
+   "heavy boards"
+  ]
+ },
+ "stipend rice": {
+  "def": "Rice paid as a regular stipend, the way a lord paid his retainers. A lending house could receive it too, and it was then counted with the house's income from its loans.",
+  "variants": [
+   "stipend rice"
+  ]
  }
 }
