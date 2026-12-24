@@ -5,14 +5,14 @@ use super::super::answers::{
     bundle_less_refusal, fixed_answer, keep_reading, read_answer, store, write_answer,
 };
 use super::run;
-use crate::record::testkit::{edit_everything, put, record};
+use crate::record::testkit::{edit_everything, held, put};
 
 // A record-format answer is refused without its result, a bundle or a reason and recorded with them, and an answer matching no owed
 // unit records nothing.
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read.
 #[test]
 fn answers_are_recorded_and_refused_as_the_python_did() {
-    let root = record("owed-answers");
+    let root = held("owed-answers");
     edit_everything(&root);
     assert_eq!(run(&root, &["--answer", "record-format"]).code, 2);
     assert!(run(
@@ -85,7 +85,7 @@ fn answers_are_recorded_and_refused_as_the_python_did() {
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.answer_stands.
 #[test]
 fn a_source_reader_answer_keeps_its_reply_and_files_what_is_outside_the_change() {
-    let root = record("owed-answers-reader");
+    let root = held("owed-answers-reader");
     edit_everything(&root);
     let sr = run(
         &root,
@@ -137,7 +137,7 @@ fn a_source_reader_answer_keeps_its_reply_and_files_what_is_outside_the_change()
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read.
 #[test]
 fn a_bundle_answers_the_units_its_manifest_names() {
-    let root = record("owed-answers-bundle");
+    let root = held("owed-answers-bundle");
     edit_everything(&root);
     let bundle = root.join("bundle");
     std::fs::create_dir_all(&bundle).unwrap();
@@ -195,7 +195,7 @@ fn a_bundle_answers_the_units_its_manifest_names() {
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read.
 #[test]
 fn a_kind_or_a_key_answers_its_own_units() {
-    let root = record("owed-answers-kind");
+    let root = held("owed-answers-kind");
     edit_everything(&root);
     let kind = run(
         &root,
@@ -231,7 +231,7 @@ fn a_kind_or_a_key_answers_its_own_units() {
 #[test]
 fn a_fix_by_another_check_is_a_quote_check_s_on_notes_owed_one() {
     // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared.
-    let root = record("owed-answers-fixed");
+    let root = held("owed-answers-fixed");
     edit_everything(&root);
     assert_eq!(
         run(
@@ -271,7 +271,7 @@ fn a_fix_by_another_check_is_a_quote_check_s_on_notes_owed_one() {
 #[test]
 fn a_fix_by_another_check_is_refused_while_no_quotation_key_was_kept() {
     // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared.
-    let root = record("owed-answers-fixed-refused");
+    let root = held("owed-answers-fixed-refused");
     edit_everything(&root);
     let fixed = run(
         &root,
@@ -293,7 +293,7 @@ fn a_fix_by_another_check_is_refused_while_no_quotation_key_was_kept() {
 #[test]
 fn a_fix_by_another_check_answers_once_the_quotation_s_keys_are_kept() {
     // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared.
-    let root = record("owed-answers-fixed-kept");
+    let root = held("owed-answers-fixed-kept");
     edit_everything(&root);
     write_answer(&store(&root), "quote-check:0094#n", "old", "r", None).unwrap();
     let qk = super::super::answers::quotation_keys(&root, None, &["quote-check:0094#n".to_owned()])
@@ -325,7 +325,7 @@ fn a_fix_by_another_check_answers_once_the_quotation_s_keys_are_kept() {
 #[test]
 fn a_fix_on_a_note_owed_nothing_answers_none() {
     // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared.
-    let root = record("owed-answers-fixed-none");
+    let root = held("owed-answers-fixed-none");
     edit_everything(&root);
     assert!(bundle_less_refusal("source-reader", "n", "").is_empty());
     let (done, refused) = fixed_answer(&root, "94", "zzz", "x").unwrap();

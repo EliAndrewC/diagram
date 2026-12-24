@@ -40,6 +40,7 @@ pub const STARTS: &str = "task-starts.jsonl";
 // started twice and unstarted once has no mark - and the log, read by the landing's "was it started"
 // (`rust/gate/crates/land_run/src/ready.rs`) and the closing order, must say what the mark says. Its cost: the time breakdown loses
 // the earlier start of a task worked, unstarted and never started again; a start made after the undo is kept and dates it.
+// PROCESS: STATIC_RUNS_PER_TASK.count_from_landing
 // ONE READER TAKES THE RAW LOG INSTEAD, on purpose: `static_runs_hooks`' count of a task's `make static` runs since its last
 // landing, which no unstart resets - read through this filter, an unstart and a new start would restart it unrecorded.
 #[must_use]

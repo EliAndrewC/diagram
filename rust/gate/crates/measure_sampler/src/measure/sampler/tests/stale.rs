@@ -53,7 +53,7 @@ fn a_start_replaces_a_running_sampler_whose_program_was_deleted() {
     let (dir, mut env) = real("stale-start");
     // its stand-in copies `sleep` before it names itself, and under a coverage run's load that `cp` can outlast the 3 s default, so
     // this world waits up to 30 s - a poll, ended at the pid file's write
-    env.wait_tenths = 300;
+    env.wait_ms = 30_000;
     // a stand-in that names itself, then runs a copy of `sleep` that is deleted under it. The copy is made by `cp` inside the
     // stand-in, never by this test process: a file this process holds open for writing is inherited by whatever child a parallel
     // test forks in that moment, and the stand-in's exec of it then fails `Text file busy` (ETXTBSY), now and then under load - the
@@ -71,11 +71,10 @@ fn a_start_replaces_a_running_sampler_whose_program_was_deleted() {
     assert_eq!(first.code, 0, "{}", first.stderr);
     let old = super::super::running(&env).unwrap();
     // its own program, until the exec lands
-    let on_copy = (0..250).any(|_| {
-        std::thread::sleep(std::time::Duration::from_millis(20));
-        std::fs::read_link(format!("/proc/{old}/exe")).is_ok_and(|p| p == copy)
-    });
-    assert!(on_copy);
+    let exe = format!("/proc/{old}/exe");
+    assert!(super::within_5_s(
+        || std::fs::read_link(&exe).is_ok_and(|p| p == copy)
+    ));
     // its program still there: one is running
     let again = verb(&words(&["start"]), &env);
     assert!(
@@ -94,12 +93,10 @@ fn a_start_replaces_a_running_sampler_whose_program_was_deleted() {
     );
     let new = super::super::running(&env).unwrap();
     assert_ne!(new, old);
-    // the old one ended, not left running beside the new; gone, or a zombie until reaped (one look every 20 ms, for 5 s at most)
-    let ended = (0..250).any(|_| {
-        std::thread::sleep(std::time::Duration::from_millis(20));
-        super::super::began(&env.proc, old).is_none()
-    });
-    assert!(ended);
+    // the old one ended, not left running beside the new; gone, or a zombie until reaped
+    assert!(super::within_5_s(
+        || super::super::began(&env.proc, old).is_none()
+    ));
     let log = lines(&env.common.join(super::super::DIR).join("sampler.log"));
     assert!(
         log.iter().any(|l| l.ends_with(&format!(

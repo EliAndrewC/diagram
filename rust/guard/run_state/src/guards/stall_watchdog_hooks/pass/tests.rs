@@ -132,6 +132,7 @@ fn the_paths_come_from_the_environment() {
     assert_eq!(human(600), "10m");
 }
 
+// Asserts STALLED_SESSION_MARKED.stall_shape.
 #[test]
 fn only_a_live_registry_entry_counts() {
     let w = world("live");
@@ -165,6 +166,7 @@ fn only_a_live_registry_entry_counts() {
     );
 }
 
+// Asserts STALLED_SESSION_MARKED.stall_shape.
 #[test]
 fn a_pending_question_is_read_from_the_transcripts_end() {
     let w = world("ask");
@@ -193,6 +195,7 @@ fn a_pending_question_is_read_from_the_transcripts_end() {
     assert!(!asking_gm(&w.root.join("missing")));
 }
 
+// Asserts STALLED_SESSION_MARKED.stall_shape.
 #[test]
 fn the_clone_is_the_claim_else_the_cwds_and_never_the_mirror() {
     let w = world("clone");
@@ -208,6 +211,7 @@ fn the_clone_is_the_claim_else_the_cwds_and_never_the_mirror() {
     assert_eq!(clone_of(&w.p, &json!({"sessionId": "c"})), "/claimed");
 }
 
+// Asserts STALLED_SESSION_MARKED.stall_shape.
 #[test]
 fn unfinished_work_is_named() {
     let w = world("work");
@@ -248,6 +252,7 @@ fn unfinished_work_is_named() {
     );
 }
 
+// Asserts STALLED_SESSION_MARKED.retry_wait_exempt.
 #[test]
 fn a_retry_wait_exempts_only_a_live_current_queue() {
     let mut w = world("retry");
@@ -297,6 +302,7 @@ fn a_retry_wait_exempts_only_a_live_current_queue() {
     assert!(!in_retry_wait(&w.p, &c, "s", t));
 }
 
+// Asserts STALLED_SESSION_MARKED.host_tab_marked.
 #[test]
 fn a_stall_lands_on_its_own_pane_else_its_hosts() {
     let mut w = world("host");
@@ -330,6 +336,7 @@ fn a_stall_lands_on_its_own_pane_else_its_hosts() {
     );
 }
 
+// Asserts STALLED_SESSION_MARKED.stall_shape.
 #[test]
 fn what_is_not_a_stall() {
     let w = world("not");
@@ -358,6 +365,7 @@ fn what_is_not_a_stall() {
 }
 
 // A session silent for hours whose workflow's agent wrote a moment ago is at work.
+// Asserts STALLED_SESSION_MARKED.stall_shape.
 #[test]
 fn a_session_whose_workflow_writes_is_not_stalled() {
     let w = world("workflow");
@@ -370,6 +378,7 @@ fn a_session_whose_workflow_writes_is_not_stalled() {
     assert!(judge(&w.p, &e, now()).is_none());
 }
 
+// Asserts STALLED_SESSION_MARKED.nudged_in_own_pane.
 #[test]
 fn the_input_line_must_be_the_bare_prompt() {
     let w = world("input");
@@ -382,6 +391,7 @@ fn the_input_line_must_be_the_bare_prompt() {
     assert!(!input_empty(&w.p, "%1"));
 }
 
+// Asserts STALLED_SESSION_MARKED.host_tab_marked.
 #[test]
 fn the_resume_command_names_a_page_sessions_brief() {
     let w = world("resume");
@@ -404,6 +414,8 @@ fn the_resume_command_names_a_page_sessions_brief() {
     );
 }
 
+// Asserts STALLED_SESSION_MARKED.tab_marked.
+// Asserts STALLED_SESSION_MARKED.nudged_in_own_pane.
 #[test]
 fn a_pass_marks_rings_and_nudges_once_per_stall() {
     let w = world("pass");
@@ -437,6 +449,7 @@ fn a_pass_marks_rings_and_nudges_once_per_stall() {
     );
 }
 
+// Asserts STALLED_SESSION_MARKED.host_tab_marked.
 #[test]
 fn a_paneless_stall_is_logged_and_a_dry_run_touches_nothing() {
     let mut w = world("paneless");
@@ -456,6 +469,7 @@ fn a_paneless_stall_is_logged_and_a_dry_run_touches_nothing() {
     );
 }
 
+// Asserts STALLED_SESSION_MARKED.host_tab_marked.
 #[test]
 fn a_tab_that_cannot_be_found_and_a_host_tab() {
     let w = world("hosttab");
@@ -509,6 +523,7 @@ fn process(w: &mut World, pid: &str, argv0: &str, cwd: &Path, age: u64) {
     w.p.proc = proc;
 }
 
+// Asserts STALLED_SESSION_MARKED.long_make_told.
 #[test]
 fn a_long_make_in_the_clone_is_told_once_even_to_a_session_that_is_talking() {
     let mut w = world("long");
@@ -534,6 +549,7 @@ fn a_long_make_in_the_clone_is_told_once_even_to_a_session_that_is_talking() {
     assert!(run_pass(&w.p, now()).is_empty() && w.sent().is_empty());
 }
 
+// Asserts STALLED_SESSION_MARKED.long_make_told.
 #[test]
 fn only_a_make_inside_the_clone_past_the_limit_counts() {
     let mut w = world("long-not");
@@ -548,6 +564,7 @@ fn only_a_make_inside_the_clone_past_the_limit_counts() {
     assert!(run_pass(&w.p, now()).is_empty());
 }
 
+// Asserts STALLED_SESSION_MARKED.long_make_told.
 #[test]
 fn a_long_make_with_no_pane_is_logged_and_a_dry_run_only_says_so() {
     let mut w = world("long-paneless");
@@ -571,6 +588,7 @@ fn a_long_make_with_no_pane_is_logged_and_a_dry_run_only_says_so() {
     assert!(run_pass(&w.p, now()).is_empty());
 }
 
+// Asserts STALLED_SESSION_MARKED.own_lane_wait_exempt.
 #[test]
 fn the_session_waiting_on_its_clone_s_live_lane_runner_is_exempt_and_nothing_else_is() {
     let mut w = world("lane");
@@ -652,6 +670,7 @@ fn the_session_waiting_on_its_clone_s_live_lane_runner_is_exempt_and_nothing_els
 
 // The coordinator's backgrounded `make lane-wait` runs as long as the lane owes it nothing, by design, so the long-run warning passes
 // it over whether or not the lane's runner lives - and only it: a long `make static` beside it is still told.
+// Asserts STALLED_SESSION_MARKED.long_make_told.
 #[test]
 fn a_long_make_lane_wait_is_not_told_while_the_session_s_lane_works() {
     let mut w = world("long-lane");
@@ -688,6 +707,7 @@ fn a_long_make_lane_wait_is_not_told_while_the_session_s_lane_works() {
 
 // The coordinator's backgrounded `make watchdog` runs until the lane owes the session an action or it finds the session idle over work,
 // by design, so the long-run warning passes it over as it does `make lane-wait` - a long `make static` beside it still told.
+// Asserts STALLED_SESSION_MARKED.long_make_told.
 #[test]
 fn a_long_make_watchdog_is_not_told() {
     let mut w = world("long-watchdog");
@@ -707,6 +727,7 @@ fn a_long_make_watchdog_is_not_told() {
     assert!(!super::watchdog_make(&[]));
 }
 
+// Asserts STALLED_SESSION_MARKED.long_make_told.
 #[test]
 fn a_make_lane_wait_is_its_one_target_past_flags_and_assignments() {
     let argv = |words: &[&str]| words.iter().map(|w| (*w).to_owned()).collect::<Vec<_>>();
@@ -732,6 +753,7 @@ fn a_make_lane_wait_is_its_one_target_past_flags_and_assignments() {
     }
 }
 
+// Asserts STALLED_SESSION_MARKED.long_make_told.
 #[test]
 fn a_make_wait_for_or_owe_is_the_conditional_waiter() {
     let argv = |words: &[&str]| words.iter().map(|w| (*w).to_owned()).collect::<Vec<_>>();
@@ -762,6 +784,7 @@ fn a_make_wait_for_or_owe_is_the_conditional_waiter() {
 // In the develop branch layout the coordinator's tree is a worktree of the main checkout, its `.git` a file, and the lane's runner works
 // on the one common directory, `<main checkout>/.git` (the layout resolver's word, never `<tree>/.git`) - so the session waiting on it
 // there is exempt as it is in a plain clone.
+// Asserts STALLED_SESSION_MARKED.own_lane_wait_exempt.
 #[test]
 fn in_the_develop_branch_layout_the_lane_runner_of_the_main_checkout_s_common_directory_exempts_its_waiting_session(
 ) {
@@ -792,6 +815,7 @@ fn in_the_develop_branch_layout_the_lane_runner_of_the_main_checkout_s_common_di
 
 // A headless session (`claude -p`, the registry's `entrypoint` `sdk-cli`) names in its `tmux` the pane it was started from, never a pane
 // of its own. It is logged, never marked on that pane, which someone else works in, and never nudged there.
+// Asserts STALLED_SESSION_MARKED.host_tab_marked.
 #[test]
 fn a_headless_session_is_never_marked_on_the_pane_it_inherited() {
     let w = world("inherited");

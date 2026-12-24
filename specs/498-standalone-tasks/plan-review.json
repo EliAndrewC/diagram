@@ -216,6 +216,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T10 (a feature's directory follows its state, in the change that records it, FR-012)": {
+   "sha256": "b16bddddb0edec0e795917dedce99412666aa303cccd8cc2d74208bec7511147",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T10 Approach (checklist part A)": {
+   "sha256": "87ec464496fcf2871770c2cf00a56aa6cb11c05bf8a40467675b6158e2db7c99",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2209,6 +2221,131 @@
      "why": "No standalone task is given that form of name, so no wrong outcome is left."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T10 (a feature's directory follows its state, in the change that records it, FR-012)",
+    "### T10 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T10-1",
+     "summary": "One function moves each feature a change touched to the folder of its state, called before the commit by the hand-in, the filing onto staging, the plain tick and the eject.",
+     "class": "within",
+     "why": "FR-012: closing moves it in the change that records it, with no step to remember; reopening moves it back."
+    },
+    {
+     "id": "T10-2",
+     "summary": "The state is read by the one existing state rule rather than hooking each closing or reopening event.",
+     "class": "within",
+     "why": "A means to FR-012 that covers more ways in, not fewer."
+    },
+    {
+     "id": "T10-3",
+     "summary": "A feature in the flat layout is not moved before T13.",
+     "class": "within",
+     "why": "FR-010 keeps the old layout working until the move; the proposal has everything move once, by a script."
+    },
+    {
+     "id": "T10-4",
+     "summary": "The eject, the filing's hold-back and the plan gate's base side ask where each commit had the feature; a held moved feature is held at both places.",
+     "class": "within",
+     "why": "FR-006's lookup by number carried across a move, and what lets reopening bring the task and plan section back."
+    },
+    {
+     "id": "T10-5",
+     "summary": "The md-size baseline's rows for a moved feature take the new path in the same change, though SC-008 says the change edited no reference.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It departs from SC-008's literal words, so it is ruled on. The request's purpose is that nothing goes stale and nobody has to follow a move by hand. These rows are a check's own record of which file stands where, not a pointer a reader follows; the same function updates them and the check itself refuses a stale one. No wrong outcome is left. The ruling covers this one list only."
+    },
+    {
+     "id": "T10-6",
+     "summary": "A filing that moves a feature (a task that reopens a closed one) waits for the promotion instead of going straight to develop.",
+     "class": "within",
+     "why": "The GM's direct route is for a new task 'which doesn't update the rest of the feature', cases 'entirely about new files'; FR-014 says such a filing only adds files. Moving the directory is neither."
+    },
+    {
+     "id": "T10-7",
+     "summary": "A feature in both folders, or a refused move, stops the hand-in or filing with the reason; the plain tick reports it and exits 1 with the box ticked.",
+     "class": "within",
+     "why": "The failure is reported, never silent; the request does not settle its handling."
+    },
+    {
+     "id": "T10-8",
+     "summary": "The check that names a feature in the wrong folder for its state is not built here but filed as T30, to land before T13.",
+     "class": "within",
+     "why": "Sequencing inside the same feature: by T10-3 no feature can stand in a wrong folder before T13. It rests on T30 landing first, as the plan states, and on T30 covering a state that changes with no change to the feature's files, which T10's function does not reach."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T10 (a feature's directory follows its state, in the change that records it, FR-012)",
+    "### T10 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T10-1",
+     "summary": "One function, features::shelf::settle, moves each feature a change touched to the folder of its state, called by the hand-in, the filing onto staging, the plain tick and the eject before their commit.",
+     "class": "within",
+     "why": "FR-012: moved in the change that records the close or reopening, with no step for anyone to remember."
+    },
+    {
+     "id": "T10-2",
+     "summary": "The feature's state is read (the rule make open-features uses), not each closing or reopening event hooked.",
+     "class": "within",
+     "why": "A way of building FR-012 that covers every way in the plan lists; it leaves out no close or reopening that a change records."
+    },
+    {
+     "id": "T10-3",
+     "summary": "A feature still in the flat layout is not moved until T13's move.",
+     "class": "within",
+     "why": "FR-010 keeps the old layout working until the move, and the flat layout has no open/ or closed/ folder to change between."
+    },
+    {
+     "id": "T10-4",
+     "summary": "The eject, the filing's hold-back and the plan gate's base side each ask where that commit had the feature; a held moved feature is held at both places.",
+     "class": "within",
+     "why": "Needed for FR-012's reopening and for FR-006's finding by number across a close; narrows nothing."
+    },
+    {
+     "id": "T10-5",
+     "summary": "The md-size baseline's rows for a moved feature take the new path in the same change, though SC-008 says the change edited no reference.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The baseline is a tool's list of files with their sizes, not a text that refers a reader to a feature, and its check refuses a row whose file is gone, so a close could not land otherwise. SC-008's purpose, that no reference goes stale or needs a hand edit at a close, holds: the tool does it in the same change, and the plan edits no reference in a text."
+    },
+    {
+     "id": "T10-6",
+     "summary": "The check that refuses a new reference by path takes a path that differs from a removed one by its folder alone for the same reference.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-007 refuses a NEW reference; here one already standing is removed and the same one stands in its place. Without it the check would refuse the push of every close that moves a baseline row, defeating FR-012. The purpose is kept: no path reference is added, and a path to another file or a second copy is refused as before."
+    },
+    {
+     "id": "T10-7",
+     "summary": "A filing that moves a feature (a task filed on a closed one) waits for the promotion and does not go straight to develop.",
+     "class": "within",
+     "why": "The GM's direct route is for cases 'entirely about new files' and a new task 'which doesn't update the rest of the feature'; FR-014 says such a filing only adds files. A filing that moves a whole directory is neither."
+    },
+    {
+     "id": "T10-8",
+     "summary": "A feature found in both folders, or a move git refuses, stops the hand-in or filing with the reason; the plain tick says it and exits 1 with the box ticked.",
+     "class": "within",
+     "why": "The failure is reported, never passed over; the request and spec set no other behavior."
+    },
+    {
+     "id": "T10-9",
+     "summary": "The check that names a feature in the wrong folder for its state is not built here but filed as T30, to land before T13.",
+     "class": "within",
+     "why": "T10's line and FR-012 ask for the move, not this check; the spec's edge case stays owed by the same feature, in a task that lands before T13, before which no feature is moved. It is reassigned, not dropped."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2594,6 +2731,70 @@
      "summary": "The other sites (copied.rs, disk/audit.rs) that read the bare t<N> form are left as they are",
      "class": "within",
      "why": "No standalone task is given that form of name, so no wrong outcome is left."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T10": {
+   "section_sha256": "fc4e09685425878c7be00d32938671d7f2ccbe8d3a33a211adc95aee9fdb334d",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T10-1",
+     "summary": "One function, features::shelf::settle, moves each feature a change touched to the folder of its state, called by the hand-in, the filing onto staging, the plain tick and the eject before their commit.",
+     "class": "within",
+     "why": "FR-012: moved in the change that records the close or reopening, with no step for anyone to remember."
+    },
+    {
+     "id": "T10-2",
+     "summary": "The feature's state is read (the rule make open-features uses), not each closing or reopening event hooked.",
+     "class": "within",
+     "why": "A way of building FR-012 that covers every way in the plan lists; it leaves out no close or reopening that a change records."
+    },
+    {
+     "id": "T10-3",
+     "summary": "A feature still in the flat layout is not moved until T13's move.",
+     "class": "within",
+     "why": "FR-010 keeps the old layout working until the move, and the flat layout has no open/ or closed/ folder to change between."
+    },
+    {
+     "id": "T10-4",
+     "summary": "The eject, the filing's hold-back and the plan gate's base side each ask where that commit had the feature; a held moved feature is held at both places.",
+     "class": "within",
+     "why": "Needed for FR-012's reopening and for FR-006's finding by number across a close; narrows nothing."
+    },
+    {
+     "id": "T10-5",
+     "summary": "The md-size baseline's rows for a moved feature take the new path in the same change, though SC-008 says the change edited no reference.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The baseline is a tool's list of files with their sizes, not a text that refers a reader to a feature, and its check refuses a row whose file is gone, so a close could not land otherwise. SC-008's purpose, that no reference goes stale or needs a hand edit at a close, holds: the tool does it in the same change, and the plan edits no reference in a text."
+    },
+    {
+     "id": "T10-6",
+     "summary": "The check that refuses a new reference by path takes a path that differs from a removed one by its folder alone for the same reference.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-007 refuses a NEW reference; here one already standing is removed and the same one stands in its place. Without it the check would refuse the push of every close that moves a baseline row, defeating FR-012. The purpose is kept: no path reference is added, and a path to another file or a second copy is refused as before."
+    },
+    {
+     "id": "T10-7",
+     "summary": "A filing that moves a feature (a task filed on a closed one) waits for the promotion and does not go straight to develop.",
+     "class": "within",
+     "why": "The GM's direct route is for cases 'entirely about new files' and a new task 'which doesn't update the rest of the feature'; FR-014 says such a filing only adds files. A filing that moves a whole directory is neither."
+    },
+    {
+     "id": "T10-8",
+     "summary": "A feature found in both folders, or a move git refuses, stops the hand-in or filing with the reason; the plain tick says it and exits 1 with the box ticked.",
+     "class": "within",
+     "why": "The failure is reported, never passed over; the request and spec set no other behavior."
+    },
+    {
+     "id": "T10-9",
+     "summary": "The check that names a feature in the wrong folder for its state is not built here but filed as T30, to land before T13.",
+     "class": "within",
+     "why": "T10's line and FR-012 ask for the move, not this check; the spec's edge case stays owed by the same feature, in a task that lands before T13, before which no feature is moved. It is reassigned, not dropped."
     }
    ],
    "verdict": "CLEAR"

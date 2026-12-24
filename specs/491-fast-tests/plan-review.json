@@ -1134,6 +1134,54 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T61 (plan)": {
+   "sha256": "749e34f155aab25a43146d391b249139b0719ed2f17aefe7515c5ee73dc2df02",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T61 Approach (checklist part A)": {
+   "sha256": "64d03ae008a5099aa04439c97e69b09fd327d0b3341b167e52e12fdc1778804c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T61 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "962d1fc07840ad7245e19b5240a5edf6911ac491b5085df522f3ecacc1029f44",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T67 (the measure crates)": {
+   "sha256": "be0d2de762a64d4cfaac607f591c0987ff28f4f3595ccbe73fc8350ddbfa1987",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Approach (checklist part A)": {
+   "sha256": "274650f6674cdea88b102f7c1e1e390c1bc0e370ad4355184a71d9fa56d1d3e3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "d8d88980f906cb3b32f5d9a382370413f201a84d8344a126dd6426f8e97122e6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T69 (owed)": {
+   "sha256": "5131f9b2713b12bcb02d0ddeed9de4fbeb210933435cc406c66e49624ad86938",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T69 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "f4d79bf572c68ee6b9206da805d553fab4c1fc6a287b97099e8c02a1365be83d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -8042,6 +8090,241 @@
      "why": "Restates the task line's and the GM's bars, measured before and after."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T61 (plan)",
+    "### T61 Approach (checklist part A)",
+    "### T61 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "A1-A2",
+     "summary": "Change the two crates' shared git/repo fixtures to the git in memory instead of rewriting tests one by one; add log trailers to it, compared with real git in its own e2e script",
+     "class": "within",
+     "why": "The GM asked for the slow tests to be made fast; T61's line asks for git output as values. The fixture change reaches every test that uses it and keeps their assertions; FR-001 wants no git subprocess."
+    },
+    {
+     "id": "A3",
+     "summary": "refusals takes the transcripts directory as a value, run hands in the real one",
+     "class": "within",
+     "why": "Files as values is what the task line asks; the tool still reads the same directory in use, so behavior is unchanged (FR-004)."
+    },
+    {
+     "id": "A4",
+     "summary": "take-tip.sh and the refs.json regeneration start through l7r_base::spawn and are answered in tests; the script's own tests stay in land_run",
+     "class": "within",
+     "why": "Same commands run in use; the tests keep the assertion that the script stands where the take looks, and the script's behavior has its own tests."
+    },
+    {
+     "id": "A5",
+     "summary": "Broken-repository cases have the one git command fail, asserting the same refusal",
+     "class": "within",
+     "why": "A failure given as a value is the described-state method of FR-001; the refusal asserted is the same."
+    },
+    {
+     "id": "A6",
+     "summary": "History index tests give their thread the test's git in memory; read and parse counts asserted as before",
+     "class": "within",
+     "why": "Fixture change only, assertions kept."
+    },
+    {
+     "id": "A7",
+     "summary": "Deadlock test uses cat with input and answer several times the pipe; one new real git cat-file --batch test kept",
+     "class": "within",
+     "why": "The condition that deadlocks (both sides past the pipe) is kept; one real-git test is under KEPT_E2E (FR-003, D4)."
+    },
+    {
+     "id": "A8",
+     "summary": "Label search keeps the near-megabyte sentence for the pattern that needs it; three other asks take a tenth",
+     "class": "within",
+     "why": "A test's own input size; the stack case keeps its size and the quadratic case would still show."
+    },
+    {
+     "id": "A9",
+     "summary": "No test removed; none left at the upper bar; any over the lower bar has a row with times and reason in kept-slow/T61.tsv",
+     "class": "within",
+     "why": "GM 2026-12-21: definitely anything over 100ms, probably anything over 10ms if doable. The plan holds the first absolutely and names each remainder of the second with a reason."
+    },
+    {
+     "id": "A10",
+     "summary": "Fixtures of the crates that build on plan are left to those crates' own tasks",
+     "class": "within",
+     "why": "T61's line names the plan crate; plan_procedure, split from it, is included. The rest is said to be tasked in this feature, not dropped."
+    },
+    {
+     "id": "FL",
+     "summary": "procedure-close's slow search for a run is left to 526 T45",
+     "class": "within",
+     "why": "It finds the right run, so it is no wrong outcome; it is a tool's speed, not a unit test's, and is filed."
+    },
+    {
+     "id": "PERF",
+     "summary": "Before and after are the tests' serial seconds by the census scripts, with host load",
+     "class": "within",
+     "why": "Gives the serial-seconds half of FR-006. The section does not say the tier's test minutes and split are not owed, so it is silence, not a decision to drop them; FR-006 stands as written for the landing."
+    },
+    {
+     "id": "C10",
+     "summary": "Two test-only constants moved: three sentence lengths and the stuck-batch kill limit",
+     "class": "within",
+     "why": "Neither is in shipped behavior; the same assertions hold."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T67 (the measure crates)",
+    "### T67 Approach (checklist part A)",
+    "### T67 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T67-1",
+     "summary": "The fixtures move onto a git held in memory, reached through l7r_base::spawn, instead of each module being restructured to decide on a description of the repository (FR-001) with its branch coverage measured (FR-002)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own words imply it: 2026-12-16 'we don't need to fully implement the most complete version' and '20% of the refactor in order to get 80% of the benefit'; 2026-12-21 asks that tests over 100 ms, and over 10 ms if doable, be fixed, which is about time and not module shape. The purpose is kept: no git process starts, and the tests keep their names and assertions, so no check is lost."
+    },
+    {
+     "id": "T67-2",
+     "summary": "Three crates split from measure_time (measure_where, measure_usage, measure_sampler) are covered beside the four the task line names",
+     "class": "within",
+     "why": "Their tests were counted under measure_time in the census; leaving them out would have dropped slow tests the GM asked to be fixed."
+    },
+    {
+     "id": "T67-3",
+     "summary": "Product code starts git through l7r_base::spawn, so a start that fails for a passing reason is retried",
+     "class": "within",
+     "why": "The commands are the same; the seam is what lets a test answer git from values. Nothing asked for is reduced."
+    },
+    {
+     "id": "T67-4",
+     "summary": "spec/runs.rs reads blobs through a value handed in; one e2e test keeps the open cat-file process on real git",
+     "class": "within",
+     "why": "Takes git output as a value, as asked; one kept test with its reason is what FR-003 and D4 allow."
+    },
+    {
+     "id": "T67-5",
+     "summary": "Commands the git in memory lacks are added with a step compared against a real repository; an unknown command or option stops the test",
+     "class": "within",
+     "why": "Keeps the substitute honest; narrows nothing."
+    },
+    {
+     "id": "T67-6",
+     "summary": "The crate-split build's decisions are asked of a stand-in cargo; one test stays on the real cargo and GNU time on the smallest build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "One test may stay over 100 ms. That a real rustc's peak is logged can only be shown by running a real rustc, so the rule is impossible for that one test, and the GM allowed for 'extremely special circumstances'. It is cut to the smallest build, and every other decision leaves the real cargo."
+    },
+    {
+     "id": "T67-7",
+     "summary": "Tests that wait out real seconds take the pause or limit as a value, or a shorter one where the real wait is what is tested",
+     "class": "within",
+     "why": "Clock as a value, as asked; a shortened wait still over the lower bar owes its row and reason under T67-8."
+    },
+    {
+     "id": "T67-8",
+     "summary": "A test may stay over the bars if it tests a real program (e2e, at most five a module); each one left over the lower bar is listed with its milliseconds and reason in kept-slow/T67.tsv",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's bar carries its own exception ('in most cases, without extremely special circumstances'; over 10 ms 'if that seems doable'), and FR-003 and D4 accept capped kept tests named with reasons. The listing covers every test left over 10 ms, so none is left silently."
+    },
+    {
+     "id": "T67-9",
+     "summary": "A slow-listed test that starts nothing is timed again first and left alone if now under the lower bar",
+     "class": "within",
+     "why": "A test under 10 ms is not one the GM asked to have fixed; one still over it stays in the work."
+    },
+    {
+     "id": "T67-10",
+     "summary": "Fixtures still write files on disk and a few tests still start cargo, tar, gzip or sh",
+     "class": "within",
+     "why": "The GM's bars are on time, and FR-001 names git and make; any such test over 10 ms still owes its row and reason."
+    },
+    {
+     "id": "T67-11",
+     "summary": "Other crates' fixtures with the same cause are left to the census's other tasks",
+     "class": "within",
+     "why": "The census divides the work by crate; this is the task's own scope, not work dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T69 (owed)",
+    "### T69 Approach (checklist part A)",
+    "### T69 Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T69-fixture",
+     "summary": "The fixtures' git world (commits, refs, index) is held in memory by `held`/`held_at`; the fixture's files stay on disk, though the task line says files as values",
+     "class": "within",
+     "why": "The GM asked for the time bars, not a technique; FR-001 asks that unit tests run no git or make subprocess, which this gives. The task line's wording is the session's build, and a test the disk files keep over a bar must be measured and named."
+    },
+    {
+     "id": "T69-fixtures-not-tests",
+     "summary": "The shared cause is fixed in the fixtures, for all of the crate's tests, entry's and leaves' own fixtures included",
+     "class": "within",
+     "why": "Reaches every test of the crate at both bars, as the GM's 2026-12-21 words ask (not only the slowest 20)."
+    },
+    {
+     "id": "T69-spawn",
+     "summary": "Delta's diff, and any other bare git start these tests reach in a crate below, goes through l7r_base::spawn; a start failing for a passing reason is now retried",
+     "class": "within",
+     "why": "Needed for the tests to be answered in memory; the command and its refusal stay the same (FR-004), and the retry takes nothing away from what was asked."
+    },
+    {
+     "id": "T69-held-git-gaps",
+     "summary": "Questions the in-memory git lacks are added there, each compared with real git by its e2e scripts; an unknown command stops the test",
+     "class": "within",
+     "why": "Keeps the checks honest while removing the processes; narrows nothing."
+    },
+    {
+     "id": "T69-kept-e2e",
+     "summary": "The two tests that corrupt the index file on disk to see git diff fail stay on real git, in e2e, under the cap of five a module",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Against 'definitely fixing anything over 100ms' this leaves two tests, but the GM's own words allow extremely special circumstances and the accepted spec (FR-003, D4) allows up to five named kept tests a module. Their subject is real git's failure on a damaged on-disk index, which a git with its index in memory does not have. Two of the crate's tests do not defeat the purpose. D4 still owes each a comment naming why no description stands in for it."
+    },
+    {
+     "id": "T69-lower-bar",
+     "summary": "A test left over 10 ms after the fixtures move gets a row and its reason in kept-slow/T69.tsv",
+     "class": "within",
+     "why": "The GM's words for 10 ms are 'probably' and 'if that seems doable'; the fix is tried on every test first and what remains is measured and named."
+    },
+    {
+     "id": "T69-upper-bar",
+     "summary": "Done when no test is over 100 ms without its reason",
+     "class": "within",
+     "why": "Read with the Approach, the only tests exempted are the two e2e ones ruled on above; every other test is moved and item_relabel's is mended. It is a reporting rule and grants no further exemption."
+    },
+    {
+     "id": "T69-names-kept",
+     "summary": "Every other test keeps its name and its assertions; none is removed",
+     "class": "within",
+     "why": "FR-004's aim, no decision left unchecked, is met without a removal map."
+    },
+    {
+     "id": "T69-other-sites",
+     "summary": "The other crates that build on record (bundle, record, claims) keep the real fixture here and are T71's and T72's",
+     "class": "within",
+     "why": "T69 is the owed crate's task; the same cause elsewhere is owned by named tasks, so nothing is dropped."
+    },
+    {
+     "id": "T69-record",
+     "summary": "Before and after are taken by the census's scripts with the host's load, kept in kept-slow/T69.tsv and the report, with no results file of its own",
+     "class": "within",
+     "why": "FR-006 asks for a written record of the serial seconds before and after with the load, not for a file of a given name; the block waives none of FR-006's other figures."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -11331,6 +11614,232 @@
      "summary": "Done when the named tests pass, none is over the upper bar without a reason, every one over the lower bar has its row; baseline is a binary built before the first edit",
      "class": "within",
      "why": "Restates the task line's and the GM's bars, measured before and after."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T61": {
+   "section_sha256": "88be06e5d0abaacf4dc9fe223f6a22b81c3b6abea1de32f0a7844b7c766bc368",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "A1-A2",
+     "summary": "Change the two crates' shared git/repo fixtures to the git in memory instead of rewriting tests one by one; add log trailers to it, compared with real git in its own e2e script",
+     "class": "within",
+     "why": "The GM asked for the slow tests to be made fast; T61's line asks for git output as values. The fixture change reaches every test that uses it and keeps their assertions; FR-001 wants no git subprocess."
+    },
+    {
+     "id": "A3",
+     "summary": "refusals takes the transcripts directory as a value, run hands in the real one",
+     "class": "within",
+     "why": "Files as values is what the task line asks; the tool still reads the same directory in use, so behavior is unchanged (FR-004)."
+    },
+    {
+     "id": "A4",
+     "summary": "take-tip.sh and the refs.json regeneration start through l7r_base::spawn and are answered in tests; the script's own tests stay in land_run",
+     "class": "within",
+     "why": "Same commands run in use; the tests keep the assertion that the script stands where the take looks, and the script's behavior has its own tests."
+    },
+    {
+     "id": "A5",
+     "summary": "Broken-repository cases have the one git command fail, asserting the same refusal",
+     "class": "within",
+     "why": "A failure given as a value is the described-state method of FR-001; the refusal asserted is the same."
+    },
+    {
+     "id": "A6",
+     "summary": "History index tests give their thread the test's git in memory; read and parse counts asserted as before",
+     "class": "within",
+     "why": "Fixture change only, assertions kept."
+    },
+    {
+     "id": "A7",
+     "summary": "Deadlock test uses cat with input and answer several times the pipe; one new real git cat-file --batch test kept",
+     "class": "within",
+     "why": "The condition that deadlocks (both sides past the pipe) is kept; one real-git test is under KEPT_E2E (FR-003, D4)."
+    },
+    {
+     "id": "A8",
+     "summary": "Label search keeps the near-megabyte sentence for the pattern that needs it; three other asks take a tenth",
+     "class": "within",
+     "why": "A test's own input size; the stack case keeps its size and the quadratic case would still show."
+    },
+    {
+     "id": "A9",
+     "summary": "No test removed; none left at the upper bar; any over the lower bar has a row with times and reason in kept-slow/T61.tsv",
+     "class": "within",
+     "why": "GM 2026-12-21: definitely anything over 100ms, probably anything over 10ms if doable. The plan holds the first absolutely and names each remainder of the second with a reason."
+    },
+    {
+     "id": "A10",
+     "summary": "Fixtures of the crates that build on plan are left to those crates' own tasks",
+     "class": "within",
+     "why": "T61's line names the plan crate; plan_procedure, split from it, is included. The rest is said to be tasked in this feature, not dropped."
+    },
+    {
+     "id": "FL",
+     "summary": "procedure-close's slow search for a run is left to 526 T45",
+     "class": "within",
+     "why": "It finds the right run, so it is no wrong outcome; it is a tool's speed, not a unit test's, and is filed."
+    },
+    {
+     "id": "PERF",
+     "summary": "Before and after are the tests' serial seconds by the census scripts, with host load",
+     "class": "within",
+     "why": "Gives the serial-seconds half of FR-006. The section does not say the tier's test minutes and split are not owed, so it is silence, not a decision to drop them; FR-006 stands as written for the landing."
+    },
+    {
+     "id": "C10",
+     "summary": "Two test-only constants moved: three sentence lengths and the stuck-batch kill limit",
+     "class": "within",
+     "why": "Neither is in shipped behavior; the same assertions hold."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T67": {
+   "section_sha256": "a084d51b4b86f016e8c43a5225ac05ede3297e4c0ff27d1e054050ba619c4012",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T67-1",
+     "summary": "The fixtures move onto a git held in memory, reached through l7r_base::spawn, instead of each module being restructured to decide on a description of the repository (FR-001) with its branch coverage measured (FR-002)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's own words imply it: 2026-12-16 'we don't need to fully implement the most complete version' and '20% of the refactor in order to get 80% of the benefit'; 2026-12-21 asks that tests over 100 ms, and over 10 ms if doable, be fixed, which is about time and not module shape. The purpose is kept: no git process starts, and the tests keep their names and assertions, so no check is lost."
+    },
+    {
+     "id": "T67-2",
+     "summary": "Three crates split from measure_time (measure_where, measure_usage, measure_sampler) are covered beside the four the task line names",
+     "class": "within",
+     "why": "Their tests were counted under measure_time in the census; leaving them out would have dropped slow tests the GM asked to be fixed."
+    },
+    {
+     "id": "T67-3",
+     "summary": "Product code starts git through l7r_base::spawn, so a start that fails for a passing reason is retried",
+     "class": "within",
+     "why": "The commands are the same; the seam is what lets a test answer git from values. Nothing asked for is reduced."
+    },
+    {
+     "id": "T67-4",
+     "summary": "spec/runs.rs reads blobs through a value handed in; one e2e test keeps the open cat-file process on real git",
+     "class": "within",
+     "why": "Takes git output as a value, as asked; one kept test with its reason is what FR-003 and D4 allow."
+    },
+    {
+     "id": "T67-5",
+     "summary": "Commands the git in memory lacks are added with a step compared against a real repository; an unknown command or option stops the test",
+     "class": "within",
+     "why": "Keeps the substitute honest; narrows nothing."
+    },
+    {
+     "id": "T67-6",
+     "summary": "The crate-split build's decisions are asked of a stand-in cargo; one test stays on the real cargo and GNU time on the smallest build",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "One test may stay over 100 ms. That a real rustc's peak is logged can only be shown by running a real rustc, so the rule is impossible for that one test, and the GM allowed for 'extremely special circumstances'. It is cut to the smallest build, and every other decision leaves the real cargo."
+    },
+    {
+     "id": "T67-7",
+     "summary": "Tests that wait out real seconds take the pause or limit as a value, or a shorter one where the real wait is what is tested",
+     "class": "within",
+     "why": "Clock as a value, as asked; a shortened wait still over the lower bar owes its row and reason under T67-8."
+    },
+    {
+     "id": "T67-8",
+     "summary": "A test may stay over the bars if it tests a real program (e2e, at most five a module); each one left over the lower bar is listed with its milliseconds and reason in kept-slow/T67.tsv",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's bar carries its own exception ('in most cases, without extremely special circumstances'; over 10 ms 'if that seems doable'), and FR-003 and D4 accept capped kept tests named with reasons. The listing covers every test left over 10 ms, so none is left silently."
+    },
+    {
+     "id": "T67-9",
+     "summary": "A slow-listed test that starts nothing is timed again first and left alone if now under the lower bar",
+     "class": "within",
+     "why": "A test under 10 ms is not one the GM asked to have fixed; one still over it stays in the work."
+    },
+    {
+     "id": "T67-10",
+     "summary": "Fixtures still write files on disk and a few tests still start cargo, tar, gzip or sh",
+     "class": "within",
+     "why": "The GM's bars are on time, and FR-001 names git and make; any such test over 10 ms still owes its row and reason."
+    },
+    {
+     "id": "T67-11",
+     "summary": "Other crates' fixtures with the same cause are left to the census's other tasks",
+     "class": "within",
+     "why": "The census divides the work by crate; this is the task's own scope, not work dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T69": {
+   "section_sha256": "409545e31bff200a3ee74fe678d63f7cb3aeac62b3b532120a95e930e972acc3",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T69-fixture",
+     "summary": "The fixtures' git world (commits, refs, index) is held in memory by `held`/`held_at`; the fixture's files stay on disk, though the task line says files as values",
+     "class": "within",
+     "why": "The GM asked for the time bars, not a technique; FR-001 asks that unit tests run no git or make subprocess, which this gives. The task line's wording is the session's build, and a test the disk files keep over a bar must be measured and named."
+    },
+    {
+     "id": "T69-fixtures-not-tests",
+     "summary": "The shared cause is fixed in the fixtures, for all of the crate's tests, entry's and leaves' own fixtures included",
+     "class": "within",
+     "why": "Reaches every test of the crate at both bars, as the GM's 2026-12-21 words ask (not only the slowest 20)."
+    },
+    {
+     "id": "T69-spawn",
+     "summary": "Delta's diff, and any other bare git start these tests reach in a crate below, goes through l7r_base::spawn; a start failing for a passing reason is now retried",
+     "class": "within",
+     "why": "Needed for the tests to be answered in memory; the command and its refusal stay the same (FR-004), and the retry takes nothing away from what was asked."
+    },
+    {
+     "id": "T69-held-git-gaps",
+     "summary": "Questions the in-memory git lacks are added there, each compared with real git by its e2e scripts; an unknown command stops the test",
+     "class": "within",
+     "why": "Keeps the checks honest while removing the processes; narrows nothing."
+    },
+    {
+     "id": "T69-kept-e2e",
+     "summary": "The two tests that corrupt the index file on disk to see git diff fail stay on real git, in e2e, under the cap of five a module",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Against 'definitely fixing anything over 100ms' this leaves two tests, but the GM's own words allow extremely special circumstances and the accepted spec (FR-003, D4) allows up to five named kept tests a module. Their subject is real git's failure on a damaged on-disk index, which a git with its index in memory does not have. Two of the crate's tests do not defeat the purpose. D4 still owes each a comment naming why no description stands in for it."
+    },
+    {
+     "id": "T69-lower-bar",
+     "summary": "A test left over 10 ms after the fixtures move gets a row and its reason in kept-slow/T69.tsv",
+     "class": "within",
+     "why": "The GM's words for 10 ms are 'probably' and 'if that seems doable'; the fix is tried on every test first and what remains is measured and named."
+    },
+    {
+     "id": "T69-upper-bar",
+     "summary": "Done when no test is over 100 ms without its reason",
+     "class": "within",
+     "why": "Read with the Approach, the only tests exempted are the two e2e ones ruled on above; every other test is moved and item_relabel's is mended. It is a reporting rule and grants no further exemption."
+    },
+    {
+     "id": "T69-names-kept",
+     "summary": "Every other test keeps its name and its assertions; none is removed",
+     "class": "within",
+     "why": "FR-004's aim, no decision left unchecked, is met without a removal map."
+    },
+    {
+     "id": "T69-other-sites",
+     "summary": "The other crates that build on record (bundle, record, claims) keep the real fixture here and are T71's and T72's",
+     "class": "within",
+     "why": "T69 is the owed crate's task; the same cause elsewhere is owned by named tasks, so nothing is dropped."
+    },
+    {
+     "id": "T69-record",
+     "summary": "Before and after are taken by the census's scripts with the host's load, kept in kept-slow/T69.tsv and the report, with no results file of its own",
+     "class": "within",
+     "why": "FR-006 asks for a written record of the serial seconds before and after with the load, not for a file of a given name; the block waives none of FR-006's other figures."
     }
    ],
    "verdict": "CLEAR"

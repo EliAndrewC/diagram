@@ -144,6 +144,44 @@ fn a_hand_in_closing_its_feature_commits_its_work_tick_and_report_together() {
     assert!(l7r_records::features::tasks::archived(&all, "T01"), "{all}");
 }
 
+// In the open folder, that feature goes to the closed ones in the same commit; one that cannot move commits nothing.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
+// Asserts TASK_TICK_BRANCH.tick_in_hand_in.
+#[test]
+fn a_hand_in_closing_its_feature_in_the_open_folder_moves_it_to_the_closed_ones() {
+    let open = "specs/open/features/9001-x";
+    let world = |tag: &str, more: &[(&str, &str)]| {
+        let (dir, root, tree) = super::pool(tag);
+        let tasks = format!("{open}/tasks.md");
+        let mut files = vec![(tasks.as_str(), "# Tasks\n\n- [ ] T01 one\n")];
+        files.extend_from_slice(more);
+        commit(&root, "the new layout", &files);
+        git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+        handed_out(&root, &tree);
+        put(&tree, "rust/a.rs", "fn a() {}\n");
+        (dir, root, tree)
+    };
+    let (_dir, root, tree) = world("hand-in-shelved", &[]);
+    let said = handed(&tree, "staged", &clear);
+    landed(&said);
+    let all = git(&root, &["ls-tree", "-r", "--name-only", DONE, "specs/"]);
+    assert!(
+        all.contains("specs/closed/features/9001-x/report.md"),
+        "{all}"
+    );
+    assert!(!all.contains(open), "{all}");
+    // a file stands where the folder of the closed ones would be made
+    let (_dir, root, tree) = world("hand-in-unmoved", &[("specs/closed", "x\n")]);
+    let said = handed(&tree, "staged", &clear);
+    assert_ne!(said.code, 0);
+    assert!(
+        said.stderr.contains("specs/closed/features: "),
+        "{}",
+        said.stderr
+    );
+    assert!(!super::holds(&root, DONE));
+}
+
 // A hand-in whose tick refuses commits nothing: the work stands applied and uncommitted, and the tick's words are said. A task that its
 // message builds inside it and its tasks.md does not hold is such a refusal.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.

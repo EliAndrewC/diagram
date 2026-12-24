@@ -374,7 +374,7 @@ fn the_command_reports_the_tasks_ticked_on_develop_in_its_window() {
         git(&root, &utc(at), &["add", "-A"]);
         git(&root, &utc(at), &["commit", "-q", "-m", "x"]);
     };
-    git(&root, &utc(NOW), &["init", "-q", "-b", "develop"]);
+    l7r_gate_core::ci::fixtures::held(&root, &["-b", "develop"]);
     commit(
         NOW - 90_000,
         "- [ ] T1 [kind: local/tooling] one\n- [ ] T2 two\n- [ ] T3 three\n",

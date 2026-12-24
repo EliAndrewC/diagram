@@ -78,6 +78,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
 }
 
 // Start the loop when it is not running; says nothing.
+// PROCESS: `STALLED_SESSION_MARKED.loop_outside_sessions`
 pub(crate) fn judge(event: &Event, session: &Session, c: &Config) -> Vec<Answer> {
     if c.off || std::fs::create_dir_all(&c.state).is_err() {
         return Vec::new();
@@ -107,6 +108,7 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Config) -> Vec<Answer>
 }
 
 // The loop: one instance on the host by the lock, then a pass every period, until its state directory goes.
+// PROCESS: `STALLED_SESSION_MARKED.loop_outside_sessions`
 pub(crate) fn run(c: &Config) -> i32 {
     if std::fs::create_dir_all(&c.state).is_err() {
         return 1;

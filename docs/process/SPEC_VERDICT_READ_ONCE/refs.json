@@ -81,6 +81,8 @@
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/CLAUDE.md",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
+    "docs/process/STALE_TERMS_SEARCHED/history.md",
+    "docs/process/STALE_TERMS_SEARCHED/refs.json",
     "docs/process/SYNC_IN_LOCK_BOUNDED/refs.json",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",

@@ -1,0 +1,12 @@
+figure	value
+guard log rows, 2026-11-24 to 2026-12-24	231
+count refused (third-static)	52
+count escaped (static-ok)	90
+last row of the count	2026-12-01T15:39:03Z
+count's calls with no task, passed (no-task)	4
+closing check refused in the foreground (closing-check-foreground)	48
+the same escaped (foreground-ok)	20
+decide told the closing order (decide-before-closing-checks)	17
+bare closing run refused or escaped	0
+tasks landed on develop since 2026-11-24	3486
+tasks landed on develop since the count's last row	2809

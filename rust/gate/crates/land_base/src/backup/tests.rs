@@ -81,6 +81,7 @@ fn log_lines(root: &Path) -> Vec<serde_json::Value> {
 
 #[test]
 fn no_push_under_the_bound_one_past_it_and_none_again_until_another_bound_s_worth() {
+    // Asserts UNLANDED_WORK_BACKED_UP.staged_pushed_when_stuck.
     let (_dir, root, origin) = with_origin("backup-time");
     let t = now_s();
     // main holds staging: nothing to back up
@@ -118,6 +119,7 @@ fn no_push_under_the_bound_one_past_it_and_none_again_until_another_bound_s_wort
 
 #[test]
 fn the_count_bound_fires_first_in_a_burst_and_counts_from_the_kept_push() {
+    // Asserts UNLANDED_WORK_BACKED_UP.staged_pushed_when_stuck.
     let (_dir, root, _origin) = with_origin("backup-count");
     let t = now_s();
     ahead(&root, STAGE_BACKUP_COMMITS);
@@ -217,6 +219,7 @@ fn the_child_clears_the_entry_under_its_own_lock() {
 
 #[test]
 fn a_second_child_that_finds_the_lock_held_exits() {
+    // Asserts UNLANDED_WORK_BACKED_UP.staged_push_holds_nothing.
     let (_dir, root, _origin) = with_origin("backup-busy");
     ahead(&root, 1);
     held::lock_held(usize::MAX);
@@ -280,6 +283,7 @@ fn a_cleanup_lock_that_cannot_be_taken_is_an_error_not_held() {
 
 #[test]
 fn the_swap_starts_the_child_only_past_the_bound_and_only_as_l7r_gate() {
+    // Asserts UNLANDED_WORK_BACKED_UP.staged_push_holds_nothing.
     let (dir, root, _origin) = with_origin("backup-swap");
     let started = RefCell::new(Vec::new());
     let start = |_: &Path, b: &str| started.borrow_mut().push(b.to_owned());
@@ -387,6 +391,7 @@ fn no_token(_: &Path) -> String {
 
 #[test]
 fn an_https_origin_with_no_credential_is_not_pushed_and_the_line_says_so() {
+    // Asserts UNLANDED_WORK_BACKED_UP.staged_push_holds_nothing.
     let (_dir, root, _origin) = with_origin("backup-nocred");
     https_origin(&root);
     let t = now_s();
@@ -493,6 +498,7 @@ fn a_git_that_does_not_start_is_said() {
 
 #[test]
 fn an_origin_that_refuses_a_non_fast_forward_is_logged_with_the_rejected_line() {
+    // Asserts UNLANDED_WORK_BACKED_UP.staged_pushed_when_stuck.
     let (_dir, root, origin) = with_origin("backup-nonff");
     // origin's staging moved where the clone's never goes: a commit of a side branch
     git(&root, &["checkout", "-q", "-b", "side"]);

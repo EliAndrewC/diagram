@@ -135,6 +135,7 @@ fn a_task_line_both_sides_hold_and_the_lay_drops_is_named() {
 // Catches a spared staged path still counted as a commit somebody began, or every git a step asks not recorded.
 #[test]
 fn a_spared_staged_path_is_no_begun_commit_and_every_git_is_recorded() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.filing_spares_tick.
     let (_dir, root) = repo("base-sparing");
     put(&root, "rust/new.rs", "fn n() {}\n");
     git(&root, &["add", "rust/new.rs"]);

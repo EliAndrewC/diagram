@@ -87,11 +87,12 @@ impl Git {
 
     // `git <args>` on the directory: whether it succeeded, and its output.
     fn git(&self, args: &[&str]) -> (bool, String) {
-        let done = Command::new("git")
-            .arg("--git-dir")
-            .arg(&self.dir)
-            .args(args)
-            .output();
+        let done = l7r_base::spawn::output(
+            Command::new("git")
+                .arg("--git-dir")
+                .arg(&self.dir)
+                .args(args),
+        );
         done.map_or((false, String::new()), |o| {
             (
                 o.status.success(),

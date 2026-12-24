@@ -230,6 +230,7 @@ pub(super) fn newly_failing(
 
 // What a seed newly failing owes: part B of the active task's approach checklist, with the room table printed beside it where the
 // failure is one of fit.
+// PROCESS: TASK_APPROACH_ANSWERED.trigger_owes
 fn approach_owed(repo: &Repo<'_>, recs: &[Value]) -> String {
     let Some((last, earlier)) = recs.split_last() else {
         return String::new();

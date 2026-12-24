@@ -112,6 +112,8 @@ fn carried(root: &Path, from: &Path) -> (i32, String, String) {
 
 #[test]
 fn a_clean_carry_is_verified_and_says_so_in_one_line() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command.
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.carry_verified.
     let (_dir, root, builder) = trees("carry-clean");
     commit(
         &builder,
@@ -202,6 +204,7 @@ fn lines_kept_from_both_sides_that_equal_ours_end_as_an_empty_pick_skipped() {
 
 #[test]
 fn an_occasions_conflict_and_a_record_conflict_keep_both_sides_and_continue() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
     // each side adds an Occasions line after the same line, and a verdict to the record, whose merge driver this tree's git config
     // does not define
     let (_dir, root, builder) = trees("carry-both");
@@ -246,6 +249,7 @@ fn an_occasions_conflict_and_a_record_conflict_keep_both_sides_and_continue() {
 
 #[test]
 fn a_code_conflict_stops_with_the_pick_standing_and_nothing_resolved() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
     let (_dir, root, builder) = trees("carry-code");
     commit(
         &builder,
@@ -291,6 +295,7 @@ fn a_code_conflict_stops_with_the_pick_standing_and_nothing_resolved() {
 
 #[test]
 fn a_tasks_conflict_that_is_not_both_sides_adding_stops() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
     // both sides rewrote one task's line
     let (_dir, root, builder) = trees("carry-changed");
     commit(
@@ -454,6 +459,7 @@ fn two_trees_filed_tasks_are_carried_with_both_boxes_and_both_stubs() {
 
 #[test]
 fn the_end_refuses_a_carry_whose_files_head_does_not_hold() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.carry_verified.
     let (_dir, root, builder) = trees("carry-end");
     commit(
         &builder,

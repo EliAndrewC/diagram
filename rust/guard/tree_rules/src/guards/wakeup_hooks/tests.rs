@@ -57,6 +57,9 @@ fn refused(got: &[Answer], words: &str) -> bool {
 
 #[test]
 fn a_call_outside_a_live_loop_is_refused() {
+    // Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.outside_loop_refused.
+    // Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.live_loop_read.
+    // Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.ending_passes.
     let plain = transcript(
         "plain",
         &[
@@ -85,6 +88,8 @@ fn a_call_outside_a_live_loop_is_refused() {
 
 #[test]
 fn a_live_loops_own_prompt_passes_and_a_fallback_inside_it_does_not() {
+    // Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.fallback_in_loop_refused.
+    // Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.live_loop_read.
     let live = transcript("live", &[loop_command()]);
     assert!(call(&live, &json!({"prompt": LOOP})).is_empty());
     assert!(call(&live, &json!({"prompt": "/loop"})).is_empty());
@@ -102,6 +107,8 @@ fn a_live_loops_own_prompt_passes_and_a_fallback_inside_it_does_not() {
 
 #[test]
 fn the_call_fails_closed_and_the_turn_end_open() {
+    // Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.unreadable_split.
+    // Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.ending_passes.
     assert!(refused(
         &call("/no/such", &json!({"prompt": WAKE})),
         "could not establish"
@@ -126,6 +133,7 @@ fn the_call_fails_closed_and_the_turn_end_open() {
 
 #[test]
 fn other_tools_pass() {
+    // Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.outside_loop_refused.
     let e = Event {
         name: "PreToolUse".to_owned(),
         input: json!({"tool_name": "Bash", "tool_input": {"command": "ls"}}),
@@ -141,6 +149,8 @@ fn other_tools_pass() {
 
 #[test]
 fn a_stale_wakeup_blocks_every_turn_end_and_a_reminder_never() {
+    // Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.stale_blocks_turn_end.
+    // Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.reminder_never_named.
     let plain = transcript("stale", &[wake(WAKE)]);
     let got = turn_end(
         &plain,
@@ -167,6 +177,7 @@ fn a_stale_wakeup_blocks_every_turn_end_and_a_reminder_never() {
 // transcript would hold the Stop; a pending cron still reads it.
 #[test]
 fn a_turn_end_with_no_cron_pending_reads_no_transcript() {
+    // Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.turn_end_reads_gain.
     let plain = transcript("unread", &[wake(WAKE)]);
     let reads = || super::READS.with(std::cell::Cell::get);
     let before = reads();
@@ -188,6 +199,7 @@ fn a_turn_end_with_no_cron_pending_reads_no_transcript() {
 // still seen, as is a loop started since.
 #[test]
 fn a_turn_end_reads_only_what_the_transcript_gained() {
+    // Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.turn_end_reads_gain.
     let tr = transcript("gained", &[wake(WAKE)]);
     let bytes = || super::BYTES.with(std::cell::Cell::get);
     let crons = json!([cron("e1f0", WAKE), cron("a2b3", "Later.")]);
@@ -216,6 +228,7 @@ fn a_turn_end_reads_only_what_the_transcript_gained() {
 // inode), even a longer one, is read again from its start.
 #[test]
 fn an_unended_line_is_read_unkept_and_another_inode_read_whole() {
+    // Asserts WAKEUP_ONLY_FOR_LIVE_LOOP.turn_end_reads_gain.
     let tr = transcript("unended", &[]);
     let crons = json!([cron("e1f0", WAKE), cron("a2b3", "Later.")]);
     std::fs::write(&*tr, wake(WAKE).to_string()).unwrap();

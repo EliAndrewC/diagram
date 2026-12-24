@@ -1,0 +1,14 @@
+- 0433: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'fishing village' l7r pool
+- 0434: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'fishing right|right to fish|fishing license' l7r pool
+- 0435: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'overfish|closed season' l7r pool
+- 0436: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'fishing ground' l7r pool
+- 0437: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'fishing household|fisherman|share of the catch' l7r pool
+- 0438: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'fishing season|fishing year' l7r pool
+- 0439: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'drowned|bad year|sardine run' l7r pool (the hits are glossary terms and two pop-ups' own words, none a price)
+- 0440: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'diver|abalone|seaweed' l7r pool (the hits are "diverted", "diversion" and the like)
+- 0446: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'overfish|closed season' l7r pool
+- 0447: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'fish tax|tax on fish|boatman.s service' l7r pool
+- 0448: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'fishing-tax office|fish tax' l7r pool
+- 0449: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'fish wholesaler|fish market' l7r pool (three glossary terms name the fish market as a place; no price)
+- 0450: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'untaxed|smuggl' l7r pool (glossary terms on land classes and private salt, and one magistracy's note on customs; no fish)
+- 0452: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'tithe' l7r pool (two magistracies' notes explain why "tithe" was renamed "tax" there; no fish, no price)

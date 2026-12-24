@@ -18,7 +18,9 @@ fn entry_base(root: &Path) -> String {
 }
 
 use crate::record::modals;
-use crate::record::testkit::{commit, edit_everything, git, put, record, record_at, PAGE, WELL};
+use crate::record::testkit::{
+    commit, edit_everything, git, git_held, held, held_at, put, PAGE, WELL,
+};
 
 fn run(root: &Path, args: &[&str]) -> crate::Reply {
     let mut all = vec!["--root".to_owned(), root.to_string_lossy().into_owned()];
@@ -40,7 +42,7 @@ fn none() -> Named<'static> {
 // the listing's tests builds it anew: a test is held to a tenth of a second, which one record answering every listing in turn ran
 // past.
 fn listed(tag: &str) -> crate::checks::TempDir {
-    let root = record(tag);
+    let root = held(tag);
     listed_edits(&root);
     root
 }
@@ -55,7 +57,7 @@ fn listed_edits(root: &Path) {
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.listing_marks_answered.
 #[test]
 fn the_listing_names_each_unit_and_its_command() {
-    let root = record("owed-listing");
+    let root = held("owed-listing");
     assert_eq!(
         run(&root, &[]).stdout,
         "record-owed: no record check is owed\n"
@@ -136,7 +138,7 @@ use layout::checkout_at;
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle.
 #[test]
 fn the_store_keeps_every_answer_and_settles() {
-    let root = record("owed-store");
+    let root = held("owed-store");
     let s = store(&root);
     write_answer(&s, "a:b", "f1", "r1", Some(&json!({"p": "b1"}))).unwrap();
     assert!(answered(&s, "a:b", "f1", ""));
@@ -350,7 +352,7 @@ fn a_depiction_answered_under_amendment_1_is_not_unanswered() {
 
 #[test]
 fn a_reader_who_quoted_their_own_passages_is_not_owed_again() {
-    let root = record("owed-readers");
+    let root = held("owed-readers");
     edit_everything(&root);
     let s = store(&root);
     let named = Named {
@@ -385,7 +387,7 @@ fn a_reader_who_quoted_their_own_passages_is_not_owed_again() {
 // not hold.
 #[test]
 fn an_answer_naming_no_owed_unit_answers_none() {
-    let root = record("owed-readers-none");
+    let root = held("owed-readers-none");
     edit_everything(&root);
     let mut text =
         std::fs::read_to_string(root.join("research/questions/0094-trade.notes.html")).unwrap();
@@ -411,7 +413,7 @@ fn an_answer_naming_no_owed_unit_answers_none() {
 // Asserts MODAL_ENTRY_DRIFT_CHECKED.about_form_checks.
 #[test]
 fn the_entry_drift_units_and_their_commands() {
-    let root = record("owed-entry");
+    let root = held("owed-entry");
     let now = read_at(&root, None, None).unwrap();
     let lines: Vec<String> = [
         "notakind - 0094-trade.html 0094-trade.drawing.html x.html - prose at x\n      read: a",
@@ -450,7 +452,7 @@ fn the_entry_drift_units_and_their_commands() {
 
 #[test]
 fn the_entry_drift_report_runs_in_process() {
-    let root = record("owed-entry-run");
+    let root = held("owed-entry-run");
     put(&root, "entry-real", "");
     // nothing moved: nothing named, and the registry is not loaded
     assert!(entry_report(&mut Delta::new(&root)).unwrap().is_empty());
@@ -469,7 +471,7 @@ fn the_entry_drift_report_runs_in_process() {
     assert!(entry_report(&mut Delta::new(&root)).is_err());
     assert!(units(&root, None, None, &["entry-drift"], "").is_err());
     let fresh = crate::checks::scratch("owed-entry-empty");
-    git(&fresh, &["init", "-q"]);
+    git_held(&fresh);
     assert!(units(&fresh, None, None, &["entry-drift"], "")
         .unwrap()
         .is_empty());
@@ -477,7 +479,7 @@ fn the_entry_drift_report_runs_in_process() {
 
 #[test]
 fn the_entry_drift_report_loads_the_registry_when_a_page_moved() {
-    let root = record("owed-entry-moved");
+    let root = held("owed-entry-moved");
     put(&root, "entry-real", "");
     let now = read_at(&root, None, None).unwrap();
     // a page's findings moved: the registry loads, and fails, since the scratch tree holds only a few of its kinds' files
@@ -501,7 +503,7 @@ fn the_entry_drift_report_loads_the_registry_when_a_page_moved() {
 
 #[test]
 fn a_file_entry_owed_reads_starts_it_with_no_page_changed() {
-    let root = record("owed-entry-reads");
+    let root = held("owed-entry-reads");
     let started = |root: &Path| super::entry_drift_owed(&mut Delta::new(root)).unwrap();
     // nothing it reads changed: not started
     assert!(!started(&root));
@@ -531,7 +533,7 @@ fn a_file_entry_owed_reads_starts_it_with_no_page_changed() {
 
 #[test]
 fn a_revision_read_and_a_failing_read() {
-    let root = record("owed-read");
+    let root = held("owed-read");
     let rec = read_at(&root, Some("HEAD"), Some(&std::collections::HashSet::new())).unwrap();
     assert!(rec.notes.get("0094").is_some() && rec.sources.iter().count() == 0);
     assert_eq!(
@@ -559,7 +561,7 @@ fn the_store_with_the_test_variable_given() {
     // the three trees in one scratch directory: making a `TempDir` first sweeps dead ones out of the temp directory. Where thousands
     // stand there, that takes about 20 ms of the 100 ms a test is allowed
     let top = crate::checks::scratch("owed-env");
-    let root = record_at(&top.join("rec"));
+    let root = held_at(&top.join("rec"));
     assert_eq!(
         store_given(&root, Some("/x/y".into())),
         std::path::PathBuf::from("/x/y")
@@ -579,7 +581,7 @@ fn the_store_with_the_test_variable_given() {
     assert_eq!(entry_base(&main), git(&main, &["rev-parse", "HEAD"]));
     let empty = top.join("empty");
     std::fs::create_dir_all(&empty).unwrap();
-    git(&empty, &["init", "-q"]);
+    git_held(&empty);
     assert_eq!(entry_base(&empty), "");
 }
 
@@ -587,7 +589,7 @@ fn the_store_with_the_test_variable_given() {
 fn a_record_with_no_commit_and_the_seams_noise() {
     // Asserts QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared.
     let root = crate::checks::scratch("owed-nocommit");
-    git(&root, &["init", "-q"]);
+    git_held(&root);
     put(
         &root,
         "research/questions/0094-trade.html",
@@ -602,7 +604,7 @@ fn a_record_with_no_commit_and_the_seams_noise() {
     assert!(got.iter().any(|u| u.slug == "quote-check:0094#k"));
     let (done, refused) = super::answers::fixed_answer(&root, "94", "k", "x: y").unwrap();
     assert!(done.is_empty() && refused == ["quote-check:0094#k"]);
-    let rec = record("owed-noise");
+    let rec = held("owed-noise");
     put(&rec, "r.md", "x\r\n&lt;&lt;&lt; kept");
     let at = |n: &str| rec.join(n).to_string_lossy().into_owned();
     assert_eq!(
@@ -723,7 +725,7 @@ fn quotation_changed(root: &Path, s: &Path) {
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.answer_stands.
 #[test]
 fn what_a_source_reader_read_is_kept_and_netted() {
-    let root = record("owed-parts");
+    let root = held("owed-parts");
     edit_everything(&root);
     let (_, n) = readers_kept(&root);
     assert!(!unanswered(&root).unwrap().iter().any(|u| u.slug == n));
@@ -733,7 +735,7 @@ fn what_a_source_reader_read_is_kept_and_netted() {
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.answer_stands.
 #[test]
 fn a_reader_whose_note_gained_a_passage_it_never_quoted_is_owed_again() {
-    let root = record("owed-parts-gained");
+    let root = held("owed-parts-gained");
     edit_everything(&root);
     let (s, n) = readers_kept(&root);
     quotation_changed(&root, &s);
@@ -745,7 +747,7 @@ fn a_reader_whose_note_gained_a_passage_it_never_quoted_is_owed_again() {
 // A reader's answer kept nothing it read (an older answer, no passages): it is owed when its note changed.
 #[test]
 fn a_reader_that_kept_nothing_it_read_is_owed_again() {
-    let root = record("owed-parts-none");
+    let root = held("owed-parts-none");
     edit_everything(&root);
     let s = store(&root);
     quotation_changed(&root, &s);
@@ -757,7 +759,7 @@ fn a_reader_that_kept_nothing_it_read_is_owed_again() {
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.listing_marks_answered.
 #[test]
 fn an_answered_listing_and_a_docstring_modal_then() {
-    let root = record("owed-listed");
+    let root = held("owed-listed");
     edit_everything(&root);
     let ok = run(
         &root,
@@ -782,7 +784,7 @@ fn an_answered_listing_and_a_docstring_modal_then() {
 // A notes file outside the record's questions owes nothing.
 #[test]
 fn notes_outside_the_questions_owe_nothing() {
-    let root = record("owed-listed-outside");
+    let root = held("owed-listed-outside");
     edit_everything(&root);
     put(
         &root,
@@ -795,7 +797,7 @@ fn notes_outside_the_questions_owe_nothing() {
 // An answer at an older fingerprint does not count for a pop-up read from a class docstring.
 #[test]
 fn an_old_answer_is_never_taken_for_a_docstring_modal() {
-    let root = record("owed-listed-docstring");
+    let root = held("owed-listed-docstring");
     edit_everything(&root);
     let s = store(&root);
     // the store an answer would have made
@@ -821,7 +823,7 @@ fn an_old_answer_is_never_taken_for_a_docstring_modal() {
 
 #[test]
 fn a_second_pending_settle_survives_the_first_answer() {
-    let root = record("owed-settles");
+    let root = held("owed-settles");
     let s = store(&root);
     assert_eq!(settle(&s, "e:f", "b1", "a1").unwrap(), "pending");
     assert_eq!(settle(&s, "e:f", "b2", "a2").unwrap(), "pending");
@@ -831,7 +833,7 @@ fn a_second_pending_settle_survives_the_first_answer() {
 
 #[test]
 fn the_door_s_reads_of_the_fingerprints_and_the_notes() {
-    let root = record("owed-door-reads");
+    let root = held("owed-door-reads");
     edit_everything(&root);
     let got = super::fingerprints(&root, &["record-format".to_owned()]).unwrap();
     assert!(
@@ -847,7 +849,7 @@ fn the_door_s_reads_of_the_fingerprints_and_the_notes() {
 
 #[test]
 fn a_translated_pair_and_a_gloss_are_owed_units() {
-    let root = record("owed-translation-units");
+    let root = held("owed-translation-units");
     put(
         &root,
         "research/questions/0094-trade.notes.html",
@@ -871,7 +873,7 @@ fn a_translated_pair_and_a_gloss_are_owed_units() {
 #[test]
 fn an_answer_records_its_build_and_a_landing_alone_re_owes_a_mixed_one() {
     use l7r_gate_core::build::with;
-    let root = record("owed-build");
+    let root = held("owed-build");
     edit_everything(&root);
     let rows = units(&root, None, None, &FAMILIES, "").unwrap();
     let rf = rows
@@ -927,7 +929,7 @@ fn an_answer_records_its_build_and_a_landing_alone_re_owes_a_mixed_one() {
 #[test]
 fn an_answer_by_a_build_of_an_earlier_commit_of_the_landing_stands() {
     use l7r_gate_core::build::with;
-    let root = record("owed-build-own");
+    let root = held("owed-build-own");
     let file = "rust/gate/crates/owed/src/record/owed/answers.rs";
     let base = git(&root, &["rev-parse", "HEAD"]);
     git(
@@ -972,7 +974,7 @@ fn an_answer_by_a_build_of_an_earlier_commit_of_the_landing_stands() {
 #[test]
 fn a_record_answer_is_mixed_only_by_code_that_builds_or_records_it() {
     use l7r_gate_core::build::with;
-    let root = record("owed-build-closure");
+    let root = held("owed-build-closure");
     edit_everything(&root);
     let rows = units(&root, None, None, &FAMILIES, "").unwrap();
     let rf = rows

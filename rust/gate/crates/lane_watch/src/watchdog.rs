@@ -316,6 +316,13 @@ fn lane_stalls(
     // a knob that is no number is the default
     let unswept = locks::knob(env, disk::STALE_KNOB, disk::STALE_S).unwrap_or(disk::STALE_S);
     found.extend(disk::found(common, &log, at, unswept, bounds.again_s));
+    found.extend(disk::filling::found(
+        common,
+        &log,
+        at,
+        (unswept, bounds.again_s),
+        &disk::filling::Bounds::of(env),
+    ));
     found.extend(progress::found(
         &progress::live::read(common, &real::proc()),
         &log,

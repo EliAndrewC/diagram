@@ -137,7 +137,7 @@ const LOG451: &str = concat!(
 
 #[test]
 fn each_misfiled_line_moves_to_the_feature_of_its_task_once() {
-    let d = crate::checks::scratch("measure-refile");
+    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile");
     world(&d);
     let ev = d.join("events");
     put(&ev.join("449-b.jsonl"), LOG449);
@@ -275,7 +275,7 @@ const LOG385: &str = concat!(
 
 #[test]
 fn a_task_whose_only_start_is_stale_falls_to_the_feature_of_the_last_start() {
-    let d = crate::checks::scratch("measure-refile-stale");
+    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-stale");
     stale_world(&d);
     let ev = d.join("events");
     put(&ev.join("385-c.jsonl"), LOG385);
@@ -327,7 +327,7 @@ fn a_task_whose_only_start_is_stale_falls_to_the_feature_of_the_last_start() {
 // created beside it; and the clone's own logs are not re-filed by the run.
 #[test]
 fn a_second_directorys_log_is_refiled_into_the_clones_logs() {
-    let d = crate::checks::scratch("measure-refile-from");
+    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-from");
     world(&d);
     let ev = d.join("events");
     let mirror = d.join("mirror");
@@ -410,7 +410,7 @@ fn the_command_line_and_its_failures() {
     assert_eq!(cli(&args(&["--nonsense"])).code, 2);
     let g = given(&args(&["--root", "/r"])).unwrap();
     assert!(!g.dir.as_os_str().is_empty() && g.projects.ends_with(".claude/projects") && !g.dry);
-    let d = crate::checks::scratch("measure-refile-fail");
+    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-fail");
     world(&d);
     let ev = d.join("events");
     let root = d.display().to_string();
@@ -446,7 +446,7 @@ fn the_command_line_and_its_failures() {
 
 #[test]
 fn a_line_a_hook_appends_during_the_rewrite_is_kept() {
-    let d = crate::checks::scratch("measure-refile-late");
+    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-late");
     let log = d.join("f.jsonl");
     put(&log, "a\nb\nlate\n");
     write_back(&log, b"a\n".to_vec(), 4).unwrap();
@@ -468,7 +468,7 @@ fn a_left_line_names_the_largest_tasks_and_sums_the_rest() {
 // under its written name.
 #[test]
 fn a_task_qualified_by_its_log_s_own_number_is_its_own() {
-    let d = crate::checks::scratch("measure-refile-own");
+    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-own");
     put(&d.join("specs/464-x/tasks.md"), "- [ ] T5 x\n");
     let ev = d.join("events");
     let log = concat!(
@@ -504,7 +504,7 @@ fn a_task_qualified_by_its_log_s_own_number_is_its_own() {
 // such task.
 #[test]
 fn a_line_the_writer_filed_is_not_moved_by_brief_task_id_or_the_fallback() {
-    let d = crate::checks::scratch("measure-refile-bound");
+    let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-bound");
     put(&d.join("specs/385-c/tasks.md"), "- [ ] T03 old\n");
     put(&d.join("specs/449-b/tasks.md"), "- [ ] T236 y\n");
     put(&d.join("specs/451-a/tasks-done.md"), "- [x] T47 flake\n");

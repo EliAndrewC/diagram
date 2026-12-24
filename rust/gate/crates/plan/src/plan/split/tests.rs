@@ -5,7 +5,7 @@ use std::fmt::Write as _;
 
 use serde_json::{json, Value};
 
-use super::super::tests::{current, feature_at, repo, run, write_json};
+use super::super::tests::{current, feature_at, git, repo, run, write_json};
 use l7r_records::features::archive;
 
 // A plan with a general block, a section whose heading names example ids and a task's section with an unreviewed part B.
@@ -261,13 +261,8 @@ fn request_split_cuts_a_request_past_the_bar_and_names_each_part() {
         cut.stdout
     );
     assert_eq!(archive::request::full(&dir), text);
-    let staged = std::process::Command::new("git")
-        .arg("-C")
-        .arg(&root)
-        .args(["diff", "--cached", "--name-only"])
-        .output()
-        .unwrap();
-    assert!(String::from_utf8_lossy(&staged.stdout).contains("specs/483-x/request/01-"));
+    let staged = git(&root, &["diff", "--cached", "--name-only"]);
+    assert!(staged.contains("specs/483-x/request/01-"));
     let again = run(&root, &["request-split", "483"]);
     assert!(again.stdout.contains("stands as it is"), "{}", again.stdout);
     std::fs::remove_file(dir.join("request.md")).unwrap();

@@ -49,6 +49,7 @@ use l7r_base::make::invoked;
 use l7r_base::state::field;
 
 // The foreground rule's escape: its own token, not the run count's `STATIC_OK`.
+// PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused
 pub(super) const TOKEN: &str = "FOREGROUND_OK";
 
 // What the guard says of a call.
@@ -114,6 +115,7 @@ pub(super) fn told(
     let background = tool.get("run_in_background") == Some(&Value::Bool(true));
     // the foreground refusal before the decide branch: a decide in the chain must not cover a closing check run beside it
     let closing = targets.iter().find(|t| CLOSING.contains(&t.as_str()));
+    // PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused
     // a builder past the review tier `builder` writes no plan section and runs no decide, so nothing runs beside its check
     if let Some(ran) = closing.filter(|_| !background && (!builder() || beside())) {
         return Some(match escape_or_refuse(cmd, TOKEN) {
@@ -128,6 +130,7 @@ pub(super) fn told(
     None
 }
 
+// PROCESS: STATIC_RUNS_PER_TASK.closing_order_told
 fn decide(
     input: &Value,
     builder: bool,

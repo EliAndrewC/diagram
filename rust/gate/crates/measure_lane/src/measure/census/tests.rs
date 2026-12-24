@@ -439,7 +439,7 @@ fn the_tables_count_each_origin_its_episodes_and_the_processes_kept() {
 fn the_live_command_reads_the_wall_clock() {
     let d = crate::checks::scratch("census-live");
     let out = d.join("live.jsonl").display().to_string();
-    let words: Vec<String> = ["--seconds", "1", "--every", "0.5", "--out", &out]
+    let words: Vec<String> = ["--seconds", "0.01", "--every", "0.005", "--out", &out]
         .iter()
         .map(|s| (*s).to_owned())
         .collect();

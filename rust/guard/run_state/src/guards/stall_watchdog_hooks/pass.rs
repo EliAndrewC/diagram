@@ -34,6 +34,7 @@ pub(crate) mod lane_watch;
 pub(crate) mod leaked;
 
 // The runner resumes a minute or so after the wait it logged; five minutes of slack covers that and no more.
+// PROCESS: `STALLED_SESSION_MARKED.retry_wait_exempt`
 const RETRY_SLACK: f64 = 300.0;
 
 static RETRY: LazyLock<Regex> = LazyLock::new(|| {
@@ -43,6 +44,7 @@ static RETRY: LazyLock<Regex> = LazyLock::new(|| {
 
 // CONVENTION, a knob (`STALL_LONG_RUN`): thirty minutes, well past the 1,300 s within which 1,051 of 1,052 recorded gate runs ended;
 // the one over it, 27,900 s, is an outlier.
+// PROCESS: `STALLED_SESSION_MARKED.long_make_told`
 const LONG_RUN: f64 = 1800.0;
 
 // Every path and the tmux binary, from the environment when set, so a suite drives a pass against fixtures.
@@ -170,6 +172,7 @@ pub(crate) fn live_sessions(p: &Paths) -> Vec<Value> {
         .collect()
 }
 
+// PROCESS: `STALLED_SESSION_MARKED.stall_shape`
 fn transcripts(p: &Paths, sid: &str) -> Vec<PathBuf> {
     let mut out = Vec::new();
     for project in listed(&p.projects) {
@@ -191,6 +194,7 @@ fn transcripts(p: &Paths, sid: &str) -> Vec<PathBuf> {
 }
 
 // Is the transcript's last record an `AskUserQuestion` call still waiting for its answer?
+// PROCESS: `STALLED_SESSION_MARKED.stall_shape`
 pub(crate) fn asking_gm(transcript: &Path) -> bool {
     const TAIL: usize = 262_144;
     let Ok(bytes) = std::fs::read(transcript) else {
@@ -237,6 +241,7 @@ fn real(p: &Path) -> PathBuf {
 }
 
 // The working tree the session works in: its claim in the session-clone map, else its cwd's - never the mirror.
+// PROCESS: `STALLED_SESSION_MARKED.stall_shape`
 pub(crate) fn clone_of(p: &Paths, entry: &Value) -> String {
     let claimed =
         std::fs::read_to_string(p.clones.join(text(entry, "sessionId"))).unwrap_or_default();
@@ -257,6 +262,7 @@ pub(crate) fn clone_of(p: &Paths, entry: &Value) -> String {
 
 // What is unfinished in the clone, in words, or nothing. Whether its commits are handed in is asked of the
 // mirror, whose `staging` every tree shares; main, in a repository with no tiers, stands there as GitHub's does.
+// PROCESS: `STALLED_SESSION_MARKED.stall_shape`
 pub(crate) fn unfinished(p: &Paths, clone: &str) -> String {
     let mut what = Vec::new();
     if !git(clone, &["status", "--porcelain"]).out.is_empty() {
@@ -303,6 +309,7 @@ fn cmdlines(p: &Paths) -> Vec<Vec<String>> {
 }
 
 // Is `sid` a session of a page-session queue whose live runner is in a current usage-limit retry wait?
+// PROCESS: `STALLED_SESSION_MARKED.retry_wait_exempt`
 pub(crate) fn in_retry_wait(p: &Paths, clone: &str, sid: &str, now: f64) -> bool {
     let runs = listed(&Path::new(clone).join(".git/page-sessions"));
     runs.iter()
@@ -415,6 +422,7 @@ pub fn make_targets(rest: &[String]) -> Vec<&str> {
 // [`runs_lane`]); and a `l7r-gate lane wait` THIS session started (a descendant of its registry pid, [`descends`]) runs with its
 // working directory in the clone. Another session of the clone, whose process the wait does not descend from, is judged as any other.
 // The exemption ends with the wait or the runner.
+// PROCESS: `STALLED_SESSION_MARKED.own_lane_wait_exempt`
 pub(crate) fn lane_works(p: &Paths, clone: &str, session: Option<u64>) -> bool {
     let Some(session) = session else {
         return false;
@@ -480,12 +488,14 @@ fn pane(entry: &Value) -> String {
 
 // Is `entry` a session driven by a program, not a terminal (`claude -p`, the SDK: its `entrypoint` `sdk-cli`)? Its `tmux` names the
 // pane it was started from, never one of its own, so marking or typing there would reach whoever works in that pane.
+// PROCESS: `STALLED_SESSION_MARKED.host_tab_marked`
 fn headless(entry: &Value) -> bool {
     text(entry, "entrypoint").starts_with("sdk")
 }
 
 // The pane the stall lands on, and whether it is the session's OWN. A headless session's `tmux` ([`headless`]) is no pane of its own
 // and no host's: such a session is placed by the host rules below alone, and where none holds its stall is only logged.
+// PROCESS: `STALLED_SESSION_MARKED.host_tab_marked`
 pub(crate) fn host_pane(p: &Paths, entry: &Value, regs: &[Value], clone: &str) -> (String, bool) {
     if !text(entry, "tmux").is_empty() && !headless(entry) {
         return (pane(entry), true);
@@ -525,6 +535,7 @@ pub(crate) struct Stall {
 }
 
 // The stall, or None.
+// PROCESS: `STALLED_SESSION_MARKED.stall_shape`
 pub(crate) fn judge(p: &Paths, entry: &Value, now: f64) -> Option<Stall> {
     let sid = text(entry, "sessionId");
     let all = transcripts(p, sid);
@@ -582,6 +593,7 @@ fn tmux(p: &Paths, args: &[&str]) -> String {
 }
 
 // One line between the last two rules, and it is the prompt mark with nothing typed after it.
+// PROCESS: `STALLED_SESSION_MARKED.nudged_in_own_pane`
 pub(crate) fn input_empty(p: &Paths, target: &str) -> bool {
     let screen = tmux(p, &["capture-pane", "-p", "-t", target]);
     let lines: Vec<&str> = screen.lines().collect();
@@ -598,6 +610,7 @@ pub(crate) fn input_empty(p: &Paths, target: &str) -> bool {
     between.len() == 1 && between[0].trim() == "❯"
 }
 
+// PROCESS: `STALLED_SESSION_MARKED.tab_marked`
 fn mark(p: &Paths, target: &str, name: &str, idle: u64, bell: bool) -> bool {
     let tty = tmux(p, &["display", "-p", "-t", target, "#{pane_tty}"]);
     let title = format!(
@@ -609,6 +622,7 @@ fn mark(p: &Paths, target: &str, name: &str, idle: u64, bell: bool) -> bool {
 }
 
 // The command that resumes a session with no pane of its own.
+// PROCESS: `STALLED_SESSION_MARKED.host_tab_marked`
 pub(crate) fn resume_command(entry: &Value, clone: &str) -> String {
     let sid = text(entry, "sessionId");
     let index = std::fs::read_to_string(Path::new(clone).join(".git/page-sessions/index.txt"))
@@ -628,6 +642,8 @@ pub(crate) fn resume_command(entry: &Value, clone: &str) -> String {
 }
 
 // The stall's tab, bell and nudge, and the record of them: the log line.
+// PROCESS: `STALLED_SESSION_MARKED.tab_marked`
+// PROCESS: `STALLED_SESSION_MARKED.nudged_in_own_pane`
 fn act(p: &Paths, entry: &Value, regs: &[Value], stall: &Stall, now: f64) -> String {
     let sid = text(entry, "sessionId");
     let path = p.state.join(format!("{sid}.json"));
@@ -727,6 +743,7 @@ fn make_in(dir: &Path, clone: &str, boot: u64, now: f64) -> Option<LongRun> {
 
 // The oldest `make` in the clone that has run past the limit. A `make lane-wait`, a `make watchdog` and the conditional waiter (`make
 // wait-for`, `make owe` on a condition) are passed over: each runs until it has something to say, long by design.
+// PROCESS: `STALLED_SESSION_MARKED.long_make_told`
 fn long_run(p: &Paths, clone: &str, now: f64) -> Option<LongRun> {
     let stat = std::fs::read_to_string(p.proc.join("stat")).ok()?;
     let boot: u64 = stat
@@ -744,6 +761,7 @@ fn long_run(p: &Paths, clone: &str, now: f64) -> Option<LongRun> {
 }
 
 // Tell the session about this make, once, holding back while its own input line is not empty; the log line when told.
+// PROCESS: `STALLED_SESSION_MARKED.long_make_told`
 fn warn_long(
     p: &Paths,
     entry: &Value,

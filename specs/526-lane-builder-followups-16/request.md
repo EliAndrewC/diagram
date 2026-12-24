@@ -53,3 +53,9 @@ The GM, about 3:05 PM ET, after the session asked leave to end a duplicate sessi
 And two minutes on:
 
 > What do we need to do in order to make it clear for the next time this comes up that you don't need to ask me in the future?
+
+## 2026-12-24: a fix of a flaky test put onto develop at once (526 T42)
+
+The GM, 2:28 PM ET, as the task's line records it:
+
+> if we have failing flaky tests, can we expedite getting the changes actually on to develop when they are critical showstopper bugs that are ruining our ability to have good throughput?

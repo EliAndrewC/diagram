@@ -1,7 +1,6 @@
 // The edit router, the fragment listing and the two batch verbs, on scratch trees, with payloads as the hook sends them.
 
 use std::path::Path;
-use std::process::Command;
 
 use serde_json::{json, Value};
 
@@ -9,17 +8,7 @@ use super::{
     abspath, americanize_cli, decide, edit_route, fragments_for, moved_only_cli, page_dir_for,
     relpath,
 };
-
-fn git(dir: &Path, args: &[&str]) {
-    assert!(Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args(args)
-        .output()
-        .unwrap()
-        .status
-        .success());
-}
+use crate::record::testkit::{commit, git_held};
 
 fn tree(tag: &str) -> l7r_base::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
@@ -325,12 +314,9 @@ fn a_payload_that_is_no_object_fails_as_the_python_did_and_an_empty_input_passes
 #[test]
 fn the_moved_names_come_back_one_a_line() {
     let dir = crate::checks::scratch("leaves-moves");
-    git(&dir, &["init", "-q", "-b", "main"]);
-    git(&dir, &["config", "user.email", "t@t"]);
-    git(&dir, &["config", "user.name", "t"]);
+    git_held(&dir);
     std::fs::write(dir.join("old.md"), "same\n").unwrap();
-    git(&dir, &["add", "-A"]);
-    git(&dir, &["commit", "-qm", "c"]);
+    commit(&dir, "c");
     std::fs::write(dir.join("new.md"), "same\n").unwrap();
     std::fs::write(dir.join("edited.md"), "different\n").unwrap();
     let args = [

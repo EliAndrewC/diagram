@@ -262,6 +262,28 @@ fn a_reference_moved_or_edited_around_is_not_new_and_a_copy_is() {
     );
 }
 
+// A path that changed by its folder alone is the same reference: a feature that closes moves, and its row of the md-size baseline with it.
+#[test]
+fn a_reference_that_follows_its_feature_to_another_folder_is_not_new() {
+    let dir = repo("spec-paths-shelved");
+    put(&dir, "docs/a.md", "row: specs/open/features/001-old/a.md\n");
+    commit(&dir);
+    based(&dir);
+    put(
+        &dir,
+        "docs/a.md",
+        "row: specs/closed/features/001-old/a.md\n",
+    );
+    assert_eq!(found(&dir), Vec::<String>::new());
+    // another file of it is not that one
+    put(
+        &dir,
+        "docs/a.md",
+        "row: specs/closed/features/001-old/b.md\n",
+    );
+    assert_eq!(found(&dir).len(), 1);
+}
+
 // Where the history brings this check in after the base, what was written before it is not asked for; a named base after it stands.
 #[test]
 fn what_was_written_before_the_check_stood_is_not_asked_for() {

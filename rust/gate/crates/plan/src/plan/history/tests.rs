@@ -2,9 +2,14 @@
 
 use super::super::sections::{block_digest, digest};
 use super::super::tests::{git, repo};
-use super::{answered, batch, counted, git_dirs, keep, recall, History, CHUNK};
+use super::{answered, counted, git_dirs, keep, recall, History, CHUNK};
 use crate::checks::scratch;
+use l7r_base::testkit::git::sharing;
+use std::path::{Path, PathBuf};
+use std::process::Command;
 use std::time::Duration;
+
+mod e2e;
 
 #[test]
 fn a_kept_text_is_found_by_its_digest_before_it_is_ever_committed() {
@@ -23,33 +28,23 @@ fn a_kept_text_is_found_by_its_digest_before_it_is_ever_committed() {
     assert_eq!(history.path(), plan);
 }
 
-// Each of `versions` a commit of `rel` on main, by one `git fast-import` and not a process for each; the working copy the last.
-fn committed(root: &std::path::Path, rel: &str, versions: &[String]) {
-    let mut stream = String::new();
-    for (n, text) in versions.iter().enumerate() {
-        let message = if n == 0 { "first" } else { "next" };
-        std::fmt::Write::write_fmt(
-            &mut stream,
-            format_args!(
-                "commit refs/heads/main\ncommitter t <t@t> {} +0000\ndata {}\n{message}\nM 100644 inline {rel}\ndata {}\n{text}\n",
-                1_700_000_000 + n,
-                message.len(),
-                text.len()
-            ),
-        )
-        .unwrap();
+// Each of `versions` a commit of `rel` on main, the working copy the last.
+fn committed(root: &Path, rel: &str, versions: &[String]) {
+    for text in versions {
+        std::fs::write(root.join(rel), text).unwrap();
+        git(root, &["add", "-A"]);
+        git(root, &["commit", "-qm", "a version"]);
     }
-    let mut import = std::process::Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["fast-import", "--quiet"])
-        .stdin(std::process::Stdio::piped())
-        .spawn()
-        .unwrap();
-    std::io::Write::write_all(&mut import.stdin.take().unwrap(), stream.as_bytes()).unwrap();
-    assert!(import.wait().unwrap().success());
-    std::fs::write(root.join(rel), versions.last().unwrap()).unwrap();
-    git(root, &["reset", "-q"]);
+}
+
+// `work` on a thread of its own, its thread-local stores fresh as another process's are, given this thread's git in memory.
+fn on_another<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> T {
+    let share = sharing();
+    let run = move || {
+        share();
+        work()
+    };
+    std::thread::spawn(run).join().unwrap()
 }
 
 #[test]
@@ -197,8 +192,8 @@ fn a_second_process_reads_the_versions_from_the_index_not_git() {
         .map(|i| format!("## T01 a\n\nversion {i}\n\n## T01 a\n\nthe same key again {i}\n"))
         .collect();
     committed(&root, "specs/1-x/plan.md", &versions);
-    let ask = |plan: std::path::PathBuf| {
-        std::thread::spawn(move || {
+    let ask = |plan: PathBuf| {
+        on_another(move || {
             let history = History::new(&plan, "HEAD");
             let missing = (history.block("## T01 a", "1"), history.section("T01", "2"));
             let after_missing = counted();
@@ -206,8 +201,6 @@ fn a_second_process_reads_the_versions_from_the_index_not_git() {
             let found = history.block("## T01 a", &block_digest(first));
             (missing, after_missing, found, counted())
         })
-        .join()
-        .unwrap()
     };
     let v = versions.len();
     let first = Some("## T01 a\n\nversion 0\n\n".to_owned());
@@ -259,11 +252,9 @@ fn a_changed_parser_drops_the_index_and_another_process_s_commits_are_read_from_
         .collect();
     committed(&root, "specs/1-x/plan.md", &versions);
     let newest = versions[4].clone();
-    let on_thread = |plan: &std::path::Path, work: fn(&History) -> Option<String>| {
+    let on_thread = |plan: &Path, work: fn(&History) -> Option<String>| {
         let plan = plan.to_owned();
-        std::thread::spawn(move || (work(&History::new(&plan, "HEAD")), counted()))
-            .join()
-            .unwrap()
+        on_another(move || (work(&History::new(&plan, "HEAD")), counted()))
     };
     let missing: fn(&History) -> Option<String> = |h| h.block("## T01 a", "1");
     assert_eq!(on_thread(&plan, missing), (None, (5, 5)));
@@ -317,13 +308,11 @@ fn a_version_that_cannot_be_read_is_never_kept() {
     std::fs::create_dir_all(root.join("sub")).unwrap();
     std::fs::write(root.join("sub/plan.md"), "## A\n").unwrap();
     let plan = root.join("sub/plan.md");
-    let ask = |plan: std::path::PathBuf| {
-        std::thread::spawn(move || {
+    let ask = |plan: PathBuf| {
+        on_another(move || {
             let found = History::new(&plan, "HEAD").block("## A", &block_digest("## A\n"));
             (found, counted())
         })
-        .join()
-        .unwrap()
     };
     let found = Some("## A\n".to_owned());
     assert_eq!(ask(plan.clone()), (found.clone(), (2, 2)));
@@ -340,10 +329,8 @@ fn an_index_stamped_by_other_digest_code_is_read_again_from_git() {
     let plan = root.join("specs/1-x/plan.md");
     let versions: Vec<String> = (0..4).map(|i| format!("## A\n\nversion {i}\n")).collect();
     committed(&root, "specs/1-x/plan.md", &versions);
-    let missing = |plan: std::path::PathBuf| {
-        std::thread::spawn(move || (History::new(&plan, "HEAD").block("## A", "1"), counted()))
-            .join()
-            .unwrap()
+    let missing = |plan: PathBuf| {
+        on_another(move || (History::new(&plan, "HEAD").block("## A", "1"), counted()))
     };
     assert_eq!(missing(plan.clone()), (None, (4, 4)));
     assert_eq!(missing(plan.clone()), (None, (1, 1)));
@@ -467,31 +454,23 @@ fn a_section_edited_in_a_rolled_over_part_has_its_earlier_texts() {
 // would deadlock, the gate and its `git cat-file --batch` both blocked writing.
 #[test]
 fn a_batch_larger_than_the_pipe_is_read_whole() {
-    let root = repo();
-    std::fs::write(root.join("big.txt"), "x".repeat(1024)).unwrap();
-    git(&root, &["add", "big.txt"]);
-    git(&root, &["commit", "-q", "-m", "big"]);
-    let input = "HEAD:big.txt\n".repeat(8192);
-    let (tx, rx) = std::sync::mpsc::channel();
-    let dir = root.to_path_buf();
-    std::thread::spawn(move || tx.send(batch(&dir, &input)).unwrap());
-    let got = rx
-        .recv_timeout(std::time::Duration::from_secs(30))
-        .ok()
-        .flatten()
-        .unwrap_or_default();
-    assert!(got.len() > 8192 * 1024, "{}", got.len());
+    // four times the pipe's 64 KB each way, which `cat` answers as it reads, as `git cat-file --batch` does
+    let input = "HEAD:big.txt\n".repeat(20_000);
+    let mut cat = Command::new("cat");
+    cat.arg("-");
+    let got = answered(cat, &input, Duration::from_secs(20)).unwrap_or_default();
+    assert_eq!(got.len(), input.len());
 }
 
 // A batch still running at its limit is killed and fails the gate red naming the stuck command, never hangs it.
 #[test]
 fn a_batch_past_its_limit_is_killed_and_named() {
-    let mut stuck = std::process::Command::new("sleep");
+    let mut stuck = Command::new("sleep");
     stuck.arg("60");
     let (tx, rx) = std::sync::mpsc::channel();
     std::thread::spawn(move || {
         let got = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            answered(stuck, "", Duration::from_millis(200))
+            answered(stuck, "", Duration::from_millis(5))
         }));
         tx.send(got.map_err(|e| e.downcast::<String>().map(|s| *s).unwrap_or_default()))
             .unwrap();
@@ -509,12 +488,12 @@ fn a_batch_past_its_limit_is_killed_and_named() {
 // A batch that ends within its limit answers what it wrote; one that cannot start answers nothing.
 #[test]
 fn a_batch_within_its_limit_answers_and_one_that_cannot_start_is_none() {
-    let mut cat = std::process::Command::new("cat");
+    let mut cat = Command::new("cat");
     cat.arg("-");
     assert_eq!(
         answered(cat, "a\n", Duration::from_secs(20)),
         Some(b"a\n".to_vec())
     );
-    let missing = std::process::Command::new("/nonexistent/477-t530");
+    let missing = Command::new("/nonexistent/477-t530");
     assert_eq!(answered(missing, "", Duration::from_secs(1)), None);
 }

@@ -1,23 +1,49 @@
 {
   "label": "RULED",
+  "summary": "Before a later spec round, the old value of a change is searched for",
   "values": [],
   "triggers": [
     {
       "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
+      "case": "in the span of the last 1,000 landed tasks more than 10 (a GUESS) later rounds passed on STALE_TERMS_OK, each taken as a task of its own, a bound from above; or a later round finds a value left beside its subject that the search did not name"
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/session/src/guards/review_round_hooks.rs cites it"
+      "what": "rust/guard/session/src/guards/review_round_hooks.rs asks the search before it rewrites a later round, and refuses on a candidate"
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/record/src/record/stale_terms.rs cites it"
+      "what": "rust/gate/crates/record/src/record/stale_terms.rs is the search, asked by the guard and by make stale-terms"
     }
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "make guard-log GUARD=review-round: the rounds refused on a candidate, those passed on STALE_TERMS_OK, and what the same session did next after each refusal, over the log and in the span of the last 1,000 landed tasks, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/record/src/record/stale_terms/tests.rs::a_directory_is_read_as_text_alone",
+      "why": "how a directory's files are read into the search, no rule of the card"
+    },
+    {
+      "tests": "rust/gate/crates/record/src/record/stale_terms/tests.rs::the_guards_report_shows_a_few_candidates_and_the_command_for_the_rest",
+      "why": "the cap on a refusal's list, GUARD_MESSAGE_TERSE.list_capped's"
+    },
+    {
+      "tests": "rust/gate/crates/record/src/record/stale_terms/tests.rs::a_feature_s_number_finds_its_first_directory_by_name",
+      "why": "how a feature's number is looked up, no rule of the card"
+    },
+    {
+      "tests": "rust/guard/session/src/guards/review_round_hooks/tests.rs",
+      "why": "the rewritten round is LATER_ROUND_READS_DIFF's and the caps ROUND_ARBITER_RULES_AT_TRIPWIRE's; the one test of the refusal and its escape asserts what section 10 of the guard's suite names, its own line waiting on the file's split, since it stands at its line bar"
+    },
+    {
+      "tests": "tests/hooks/test-review-round-hooks.sh",
+      "why": "every section but the tenth on a value changed is LATER_ROUND_READS_DIFF's or ROUND_ARBITER_RULES_AT_TRIPWIRE's"
+    }
+  ]
 }

@@ -47,6 +47,10 @@
     },
     {
       "file": "scripts/git-hooks/pre-commit",
+      "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted"
+    },
+    {
+      "file": "scripts/git-hooks/pre-commit",
       "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_text_only"
     },
     {

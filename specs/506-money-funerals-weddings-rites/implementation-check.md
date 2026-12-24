@@ -1,0 +1,12 @@
+- 0274: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'hemp|amulet|talisman' l7r pool (glossary, pop-up prose and map notes; none decides a price)
+- 0387: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'funeral|coffin|cremat' l7r pool
+- 0388: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'gravestone|grave plot|tombstone' l7r pool
+- 0389: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'kaimyo|posthumous|memorial service' l7r pool
+- 0390: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'danka|parishioner|temple dues' l7r pool
+- 0391: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'wedding|betrothal|yuino' l7r pool
+- 0392: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'dowry|trousseau' l7r pool
+- 0393: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'genpuku|gempukku|shrine visit|birthday' l7r pool
+- 0394: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'amulet|talisman|exorcis|diviner|kito' l7r pool (two pop-ups name a talisman on an altar, no price)
+- 0416: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'funeral|coffin|cremat|incense money' l7r pool
+- 0417: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'bride-price|betrothal|dowry' l7r pool (no match)
+- 0428: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'amulet|talisman|exorcis|fox spirit' l7r pool (two altar pop-ups and four glossary terms name a talisman or amulet, no price)

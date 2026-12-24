@@ -63,6 +63,12 @@ pub fn at(root: &Path, rev: &str, code: &[String]) -> Vec<String> {
     found(&read, code)
 }
 
+// Whether [`of`] and [`at`] can name `path` at all: a Rust file, or a suite where the guards' stand. Any other is no code's test.
+#[must_use]
+pub fn may_be(path: &str) -> bool {
+    Path::new(path).extension().is_some_and(|e| e == "rs") || path.starts_with("tests/hooks/")
+}
+
 fn found(read: &Read, code: &[String]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let mut add = |rel: String| {
@@ -121,7 +127,7 @@ fn rs_files(dir: &Path, out: &mut Vec<PathBuf>) {
 
 #[cfg(test)]
 mod tests {
-    use super::of;
+    use super::{may_be, of};
 
     // Each place a test file stands, each once; a file with no tests of its own and a missing place bring nothing.
     #[test]
@@ -183,6 +189,8 @@ mod tests {
                 "tests/hooks/test-stop-hooks.sh",
             ]
         );
+        assert!(of(&dir, &code).iter().all(|t| may_be(t)));
+        assert!(!may_be("docs/x.md") && !may_be("tests/CLAUDE.md"));
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

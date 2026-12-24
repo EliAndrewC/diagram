@@ -293,6 +293,8 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     if taken.is_some() {
         found.retain(|f| !f.deferral());
     }
+    // PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick
+    // PROCESS: TASK_APPROACH_ANSWERED.beside_its_task
     let mut checklist: Vec<String> = members
         .iter()
         .filter_map(|t| approach::refusal(&dir, &top, t))
@@ -384,6 +386,7 @@ fn bundle_refusal(
 fn plan_delta(dir: &Path, out_root: &Path, env: defer::Env<'_>) -> crate::Reply {
     let plan = dir.join("plan.md");
     let text = once::text(&plan);
+    // PROCESS: TASK_APPROACH_ANSWERED.stamp_not_ahead
     if let Some(ahead) = approach::future_refusal(&text, None) {
         return fail(format!("plan-delta: {ahead}\n"), 1);
     }
@@ -509,6 +512,7 @@ fn record_verb(words: &[String], root: &Path) -> crate::Reply {
 
 // `plan approach withdraw <feature> <task> <trigger>` (`make approach-withdraw`): the owing withdrawn, its reason `APPROACH_WHY` recorded
 // by the tool as `DEFER_FORM_OK` is (the guard log and the bypass records), or the refusal.
+// PROCESS: TASK_APPROACH_ANSWERED.misfiled_withdrawn
 fn approach_withdraw(words: &[String], root: &Path, env: defer::Env<'_>) -> crate::Reply {
     let why = env("APPROACH_WHY").unwrap_or_default().trim().to_owned();
     if !escape::enough(&why) {

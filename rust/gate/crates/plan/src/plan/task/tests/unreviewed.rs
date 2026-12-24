@@ -127,6 +127,38 @@ fn past_the_builder_s_review_tier_no_feature_is_told_of() {
     assert_eq!(unreviewed(&root, "HEAD^..HEAD", "HEAD"), []);
 }
 
+// A feature moved between the open and the closed ones, its text as it was, is asked nothing at the push and brings the filing no hold; a
+// section changed as it moves still is and does.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.push_scope.
+#[test]
+fn a_feature_moved_to_another_folder_is_compared_with_itself() {
+    let (root, dir) = world(repo());
+    let to = |home: &str| {
+        let home = root.join(home);
+        std::fs::create_dir_all(home.parent().unwrap()).unwrap();
+        home
+    };
+    let base = |subject: &str| {
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", subject]);
+    };
+    let (open, closed) = (
+        to("specs/open/features/476-x"),
+        to("specs/closed/features/476-x"),
+    );
+    std::fs::rename(&dir, &open).unwrap();
+    base("the new layout");
+    std::fs::rename(&open, &closed).unwrap();
+    base("closed");
+    assert_eq!(push_owed(&root, "HEAD^..HEAD", "HEAD").len(), 0);
+    assert_eq!(newly_held(&root, "HEAD^", "HEAD"), []);
+    std::fs::rename(&closed, &open).unwrap();
+    edit(&open, "plan.md", "by the kitchen", "by the gate");
+    base("reopened, a section changed");
+    assert_eq!(push_owed(&root, "HEAD^..HEAD", "HEAD").len(), 1);
+    assert_eq!(newly_held(&root, "HEAD^", "HEAD").len(), 1);
+}
+
 const WITHDRAWN: &str = " Withdrawn 2026-12-21: measured elsewhere";
 
 // A filed task withdrawn before its feature had a plan review, which held batch after batch. A withdrawal

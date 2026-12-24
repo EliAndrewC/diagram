@@ -13,17 +13,17 @@ use l7r_base::tool::flock_within;
 const HOUR: u64 = 3600;
 
 // The clock `hours` from now.
-fn at(hours: u64) -> SystemTime {
+pub(super) fn at(hours: u64) -> SystemTime {
     SystemTime::now() + Duration::from_secs(hours * HOUR)
 }
 
-fn put(path: &Path) {
+pub(super) fn put(path: &Path) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, "x".repeat(5000)).unwrap();
 }
 
 // Everything under `path` written at `when`.
-fn written(path: &Path, when: SystemTime) {
+pub(super) fn written(path: &Path, when: SystemTime) {
     super::walk(path, |p, _| {
         std::fs::File::open(p).unwrap().set_modified(when).unwrap();
         true
@@ -31,7 +31,7 @@ fn written(path: &Path, when: SystemTime) {
 }
 
 // A process whose working directory is `cwd`.
-fn hold(cwd: &Path) -> Child {
+pub(super) fn hold(cwd: &Path) -> Child {
     Command::new("sleep")
         .arg("60")
         .current_dir(cwd)
@@ -41,13 +41,13 @@ fn hold(cwd: &Path) -> Child {
         .unwrap()
 }
 
-fn drop_held(mut p: Child) {
+pub(super) fn drop_held(mut p: Child) {
     p.kill().unwrap();
     p.wait().unwrap();
 }
 
 // A main checkout whose registry holds a coordinator's tree and the builder's trees `b1` and `b2`.
-fn world(tag: &str) -> (TempDir, Config) {
+pub(super) fn world(tag: &str) -> (TempDir, Config) {
     l7r_base::log::quiet();
     let base = TempDir::new(&format!("hourly-{tag}"));
     let mut c = Config::from_env(&|_| None, 4242);
@@ -79,7 +79,7 @@ fn world(tag: &str) -> (TempDir, Config) {
 }
 
 // A profile with every store, one unit and one incremental directory.
-fn profile(p: &Path) {
+pub(super) fn profile(p: &Path) {
     for f in [
         ".fingerprint/a-00000000000000a1/lib-a",
         "deps/liba-00000000000000a1.rlib",
@@ -91,7 +91,7 @@ fn profile(p: &Path) {
     }
 }
 
-fn act(c: &Config, now: SystemTime) -> String {
+pub(super) fn act(c: &Config, now: SystemTime) -> String {
     let r = run(c, now, true);
     assert_eq!((r.code, &*r.stderr), (0, ""));
     r.stdout
@@ -107,6 +107,7 @@ fn round(c: &Config, now: SystemTime) -> Round<'_> {
         sums: [(0, 0); PARTS.len()],
         lines: Vec::new(),
         skipped: Vec::new(),
+        reached: Vec::new(),
         cut: false,
     }
 }

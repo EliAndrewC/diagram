@@ -17,6 +17,16 @@ pub(super) fn seconds(text: &str) -> u64 {
     (((days + months + day - 1) * 24 + hour) * 60 + minute) * 60 + second
 }
 
+// The seconds since 1970 of `YYYY-MM-DDTHH:MM:SS` and its zone, `Z`, `<+|->HH:MM` or `<+|->HHMM`. One with no zone, which git reads on the machine's
+// clock, stops the test.
+pub(super) fn zoned(text: &str) -> u64 {
+    let (time, zone) = text.split_at(text.len().min(19));
+    let zone = if zone == "Z" { "+0000" } else { zone };
+    let of_day: i64 = zone.replace(':', "").parse().unwrap();
+    let ahead = (of_day / 100 * 60 + of_day % 100) * 60;
+    seconds(time).checked_add_signed(-ahead).unwrap()
+}
+
 fn leap(year: u64) -> bool {
     year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400))
 }
@@ -33,7 +43,7 @@ fn month_length(year: u64, month: u64) -> u64 {
     }
 }
 
-// `at`, seconds since 1970, as a commit's `%aI` in UTC.
+// `at`, seconds since 1970, as a commit's `%aI` in UTC, whatever zone the commit was given its date in.
 pub(super) fn shown(at: u64) -> String {
     let (mut day, time) = (at / 86_400, at % 86_400);
     let (mut year, mut month) = (1970, 1);

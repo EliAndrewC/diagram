@@ -187,6 +187,37 @@ fn a_hand_in_commits_keeps_and_releases_in_order_and_names_the_two_commands_next
     assert_eq!(said.stdout, printed);
 }
 
+// A builder the lane's runner started is named no pick where the runner hands out every freed tree. Where the session does, it is, and so
+// is a builder the session started.
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
+#[test]
+fn a_builder_the_runner_started_waits_for_no_pick_of_the_next_task() {
+    use l7r_lane::tiers::{set, By, RUN_DISPATCH};
+    let picked = |lane_agent: bool, runner: bool| {
+        let w = world("done-runner", "T01");
+        w.says.borrow_mut().lane_agent = lane_agent;
+        let by = By {
+            why: "a test's",
+            who: "test",
+            utc: "2026-12-24T04:00:00Z",
+        };
+        // unset, it is the session's
+        if runner {
+            set(&w.coord, RUN_DISPATCH, "runner", by).unwrap();
+        }
+        let f = w.found("T01", "the subject").ok().unwrap();
+        let said = f.kept(SHA, Some("staged"));
+        assert_eq!(said.code, 0);
+        let runners = said
+            .stdout
+            .contains(&format!("  1. {}", super::RUNNERS_NEXT));
+        assert_ne!(runners, said.stdout.contains(&format!("  1. {NEXT}")));
+        !runners
+    };
+    assert!(!picked(true, true));
+    assert!(picked(true, false) && picked(false, true));
+}
+
 #[test]
 fn a_task_built_here_beside_the_held_one_gets_its_done_ref_and_the_done_line_s_also() {
     // a `Built here: T02` line (what `ALSO=T02` writes) keeps T02 under its own done ref, on the done line's `also`; at `hand-in-ref`

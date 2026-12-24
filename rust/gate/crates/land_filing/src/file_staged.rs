@@ -215,6 +215,7 @@ fn ground(tree: &Path, door: Door) -> Result<Option<String>, String> {
     {
         return Ok(Some(format!("{} is a linked tree, not the clone - a builder's tree hands in by make builder-done; file from the clone, or from a paperwork dispatch's tree (make paperwork-tree FOR=<dispatch>)", tree.display())));
     }
+    // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.filing_spares_tick
     // a roll-over make task-add staged, the plan read whole unchanged, is no commit somebody began
     let open = refusals_sparing(tree, &|p| the_tick_s(p) || rolled::only(tree, p))?;
     if !open.is_empty() {

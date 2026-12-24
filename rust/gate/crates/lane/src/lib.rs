@@ -24,7 +24,5 @@ use l7r_gate_lane_base::{
 use l7r_gate_lane_batch::{built, eject_ask, fixup_carry, lock_wait, run};
 use l7r_gate_lane_dispatch::{dispatch, moot, moves, review};
 use l7r_gate_lane_runner::runner;
-#[cfg(test)]
-use l7r_gate_lane_tier::snapshot;
-use l7r_gate_lane_tier::{tier_carry, tiers};
+use l7r_gate_lane_tier::{develop_fix, snapshot, tier_carry, tiers};
 use l7r_gate_lane_watch::{wake, watchdog};

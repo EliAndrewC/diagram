@@ -12,6 +12,9 @@
 // - The plan section that the tick archived goes back to the open plan ([`plan`]), where the repair's own tick will look for its
 //   Approach block.
 //
+// A feature that the tick closed is found in `specs/closed/features/`, its files at the tick's parent in the open folder; with its task open
+// again it moves back there in the same commit (`features::shelf`, 498 FR-012).
+//
 // None of this is a text revert of the tick, because tasks.md moves on between the tick and the eject and the reverse of the tick's
 // diff may no longer apply. A task whose tick or blocks cannot be found is left ticked, and the eject still names it as `ticked`.
 // PROCESS: TASK_TICK_BRANCH.eject_unticks
@@ -21,7 +24,7 @@ mod plan;
 use std::path::Path;
 
 use l7r_gate_core::spec_dir;
-use l7r_records::features::{archive, lookup, tasks};
+use l7r_records::features::{archive, lookup, shelf, tasks};
 
 use super::super::branches::short;
 use super::super::unfinished::{git, lines};
@@ -35,12 +38,35 @@ pub(super) struct Untick {
     pub ticks: Vec<String>,
 }
 
-// `path` as `rev` holds it, or None where `rev` lacks it.
+// `path` as `rev` holds it, or None where `rev` lacks it. A feature's file is read where `rev` keeps that feature: the tick that closed it
+// moved its directory to the closed features (`features::shelf`), so its parent holds the file in the other folder.
 fn show(tree: &Path, rev: &str, path: &str) -> Option<String> {
-    git(tree, &["show", &format!("{rev}:{path}")])
-        .ok()
-        .filter(|(rc, _)| *rc == 0)
-        .map(|(_, text)| text)
+    let read = |path: &str| {
+        git(tree, &["show", &format!("{rev}:{path}")])
+            .ok()
+            .filter(|(rc, _)| *rc == 0)
+            .map(|(_, text)| text)
+    };
+    read(path).or_else(|| {
+        let (name, file) = spec_dir::feature_of(path)?;
+        let stood = format!("{}/{file}", spec_dir::rel_at(tree, rev, name));
+        (stood != path).then(|| read(&stood))?
+    })
+}
+
+// `paths`, what a tick changed, each file of a feature named where the tree keeps that feature now, once.
+fn now_at(tree: &Path, paths: Vec<String>) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for path in paths {
+        let now = match spec_dir::feature_of(&path) {
+            Some((name, file)) => spec_dir::file_rel(tree, name, file),
+            None => path,
+        };
+        if !out.contains(&now) {
+            out.push(now);
+        }
+    }
+    out
 }
 
 // Writes `text` to `path` of the tree. An error names the path.
@@ -137,10 +163,19 @@ fn tick_of(
     id: &str,
 ) -> Result<Option<String>, String> {
     let range = format!("{}..{tip}", e.change);
-    let spec = format!("{}/", spec_dir::rel_at(tree, tip, dir));
+    // in either folder: a feature closed or reopened since the tick was in the other one then
+    let [flat, open, closed] = spec_dir::places(dir, "");
     let mut commits = lines(&must(
         tree,
-        &["rev-list", "--no-merges", &range, "--", &spec],
+        &[
+            "rev-list",
+            "--no-merges",
+            &range,
+            "--",
+            &flat,
+            &open,
+            &closed,
+        ],
     )?);
     commits.push(e.change.clone());
     for c in commits {
@@ -317,7 +352,7 @@ pub(super) fn untick(tree: &Path, tip: &str, e: &Ejection) -> Result<Untick, Str
         let Some(k) = tick_of(tree, e, tip, &dir, id)? else {
             continue;
         };
-        let paths = touched(tree, &k)?;
+        let paths = now_at(tree, touched(tree, &k)?);
         if one(tree, &dir, &k, &paths, id)? {
             plan::back(tree, &dir, &k, id)?;
             let mine = (dir, id.to_owned());
@@ -334,6 +369,13 @@ pub(super) fn untick(tree: &Path, tip: &str, e: &Ejection) -> Result<Untick, Str
     }
     if !out.tasks.is_empty() {
         must(tree, &["add", "-A", "--", "specs"])?;
+        // a feature whose close is taken back with its task goes back among the open ones
+        let dirs: Vec<String> = ticks
+            .iter()
+            .flat_map(|(_, _, mine)| mine)
+            .map(|(dir, _)| spec_dir::rel(tree, dir))
+            .collect();
+        shelf::settle(tree, dirs.iter().map(String::as_str))?;
     }
     Ok(out)
 }

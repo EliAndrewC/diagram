@@ -4,7 +4,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use l7r_records::features::{archive, task_view, tasks::joined};
+use l7r_records::features::{archive, spec_dir, task_view, tasks::joined};
 
 use super::super::sections::{blocks, heading_text, leading_tasks, strip_archive};
 use super::super::status::{scope_of, RECORD};
@@ -20,8 +20,19 @@ pub(super) struct Side {
     pub(super) review: Option<String>,
 }
 
+// Where `rev` holds the feature whose directory is `feature` now: a feature that closed or reopened since stood in the other folder.
+fn stood_at(root: &Path, rev: &str, feature: &str) -> String {
+    match spec_dir::feature_of(feature) {
+        Some((name, _)) if show(root, rev, &format!("{feature}/tasks.md")).is_none() => {
+            spec_dir::rel_at(root, rev, name)
+        }
+        _ => feature.to_owned(),
+    }
+}
+
 impl Side {
     pub(super) fn at(root: &Path, rev: &str, feature: &str) -> Self {
+        let feature = &stood_at(root, rev, feature);
         let at = |rel: &str| {
             show(root, rev, &format!("{feature}/{rel}"))
                 .map(|b| String::from_utf8_lossy(&b).into_owned())
@@ -103,7 +114,7 @@ pub fn newly_held(root: &Path, from: &str, to: &str) -> Vec<(String, String)> {
         .into_iter()
         .filter_map(|feature| {
             let (rule, reason, blocks) = row(to, &feature)?;
-            let stood = row(from, &feature).is_some_and(|(was, _, had)| {
+            let stood = row(from, &stood_at(root, from, &feature)).is_some_and(|(was, _, had)| {
                 // a section the move archives is the same block, said as removed
                 let had: Vec<&str> = had.iter().map(|b| stands(b)).collect();
                 was == rule && blocks.iter().all(|b| had.contains(&stands(b)))

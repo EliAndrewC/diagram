@@ -19,7 +19,7 @@ fn commit(root: &Path, when: &str, subject: &str, files: &[(&str, &str)]) {
 // The fixture's tasks: T3 ticked by the lane on main (no `make land` end line), T4 withdrawn, T5's line restated (an amendment, still
 // open), T6 ticked with its done line committed later, and an earlier done line moved to an archive part.
 fn ticked_on_main(root: &Path) {
-    git(root, "2026-11-25T10:01:00Z", &["init", "-q", "-b", "main"]);
+    l7r_gate_core::ci::fixtures::held(root, &["-b", "main"]);
     commit(
         root,
         "2026-11-25T10:01:00Z",
@@ -89,7 +89,7 @@ fn a_task_ticked_on_main_by_another_route_is_landed() {
 // line still names it. The fixture: on develop, 451 T1 ticked at 09:50 (before the window), T9 at 10:01 and T8 at 10:02; on main (HEAD),
 // T9 ticked again at 10:05; T1's lane batch ends on main at 10:06:45.
 fn ticked_on_develop(root: &Path) {
-    git(root, "2026-11-25T09:40:00Z", &["init", "-q", "-b", "main"]);
+    l7r_gate_core::ci::fixtures::held(root, &["-b", "main"]);
     let open = "- [ ] T1 one\n- [ ] T8 eight\n- [ ] T9 nine\n";
     commit(
         root,

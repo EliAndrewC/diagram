@@ -1,0 +1,19 @@
+A make target that gets slower fails at its ceiling, and its baseline moves only with a written reason
+
+- `slower_fails`: a judged target whose time is at or over its ceiling fails. The message gives the time, the ceiling and the
+  baseline. Stop and find what got slower. There is no escape.
+- `quick_on_the_run`: `make quick` fails at 15 s, judged on the run itself.
+- `done_on_the_median`: `make done` is judged on the median of its last 25 green runs of the same scope. Once its baseline is 35 s
+  or less, it is judged on the run itself and fails at 45 s.
+- `full_runs_only`: an incremental `make done` is not judged and enters no median.
+- `warm_and_cold_apart`: `make done` has a baseline for a warm roll cache and one for a cold. An unknown state takes the warm one.
+  With fewer than 5 runs of its state, a reference-scope run is judged by itself.
+- `class_median_warns`: a median of one cache state's runs, at or over the ceiling, is printed and refuses nothing.
+- `ceiling_derived`: where no ceiling of the GM's is in force, the ceiling is the larger of the baseline + 4 s and the baseline x 1.3,
+  never above his number for that target.
+- `baseline_pinned`: a baseline is a committed number in `docs/settings/ratchets.json`. It moves, up or down, only by an edit
+  that writes the reason beside it.
+- `quick_net_of_load`: a `make quick` run at or over 15 s is divided by the host's measured slowdown, never below 1, before it is
+  judged. Both times are printed.
+- `target_is_a_row`: a new target is a row of `docs/settings/ratchets.json`. A target with no row, or a row not armed, is not
+  judged; `test-full` is not armed.

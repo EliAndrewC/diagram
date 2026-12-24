@@ -9,8 +9,10 @@ use serde_json::Value;
 
 use super::{json_files, median, reply};
 
+// PROCESS: TARGET_TIME_RATCHETED.done_on_the_median
 const RECENT: usize = 25;
 
+// PROCESS: TARGET_TIME_RATCHETED.full_runs_only
 // The last [`RECENT`] green runs of `target` in the class asked, oldest first, an incremental run left out. Every tree of the
 // checkout writes to the one store of the git common directory (`l7r_records::records`), so they are the runs of all of them.
 fn runs(root: &Path, target: &str, scope: Option<&str>, cache: Option<&str>) -> Vec<Value> {
@@ -56,6 +58,7 @@ pub fn median_seconds(
     Some(median(&mut seconds) as i64)
 }
 
+// PROCESS: TARGET_TIME_RATCHETED.warm_and_cold_apart
 // How many recent green runs the class holds: what the ratchet's below-sample rule reads.
 #[must_use]
 pub fn class_count(root: &Path, target: &str, scope: Option<&str>, cache: Option<&str>) -> usize {

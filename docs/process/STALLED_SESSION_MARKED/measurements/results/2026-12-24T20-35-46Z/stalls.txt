@@ -1,0 +1,12 @@
+d2dc8c63 Diagram backlog | first line 2026-11-07T04:12:43Z | last idle 918 min | 1 line(s) | uncommitted changes, commits not on main | own pane
+d2dc8c63 Diagram backlog | first line 2026-11-14T04:52:33Z | last idle 1006 min | 1 line(s) | commits not on main | own pane, nudged
+5971a579 coordinator-18 | first line 2026-12-06T05:24:47Z | last idle 631 min | 114 line(s) | commits not on main, a live make | own pane, nudged
+645baecb b3-99 | first line 2026-12-09T22:33:45Z | last idle 62 min | 1 line(s) | uncommitted changes, commits not on main | own pane, nudged
+c6fd72d1 Diagram backlog | first line 2026-12-11T10:54:16Z | last idle 340 min | 1 line(s) | commits not on main | own pane
+59455a97 b1-db | first line 2026-12-13T19:12:19Z | last idle 278 min | 44 line(s) | commits not on main | own pane, nudged
+98a44681 b2-5d | first line 2026-12-22T12:03:30Z | last idle 181 min | 1 line(s) | uncommitted changes, commits not on main, a live make | logged only
+7a9e28f0 b9-3c | first line 2026-12-22T12:03:30Z | last idle 181 min | 1 line(s) | uncommitted changes, commits not on main, a live make | logged only
+b0297f58 diagram | first line 2026-12-22T12:03:30Z | last idle 236 min | 3 line(s) | commits not on main, a live make | own pane, nudged
+c5c08021 b11-e0 | first line 2026-12-22T12:03:30Z | last idle 182 min | 1 line(s) | uncommitted changes, commits not on main, a live make | logged only
+ae081600 pages10 | first line 2026-12-23T23:50:33Z | last idle 889 min | 1 line(s) | commits not on main | logged only
+23de3482 pages9 | first line 2026-12-24T01:51:03Z | last idle 849 min | 1 line(s) | commits not on main | logged only
