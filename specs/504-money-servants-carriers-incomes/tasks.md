@@ -10,10 +10,10 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T03 [kind: docs/map] S2+C2, queue B: hired carriers, diagram#33 Q1-Q4 (D1, D3, D5-D7; FR-001 to FR-009, FR-011) - briefs/s2-write.md, then briefs/c2-check.md, in a free page tree (a continuation and its checks where the key cap or a split sends them)
+- [x] T03 [kind: docs/map] S2+C2, queue B: hired carriers, diagram#33 Q1-Q4 (D1, D3, D5-D7; FR-001 to FR-009, FR-011) - briefs/s2-write.md, then briefs/c2-check.md, in a free page tree (a continuation and its checks where the key cap or a split sends them)
       research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the four new questions; `make record CHECK=1` passes; each question names its empty periods and classes
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0383 to 0386, 0409, 0410, 0418 and 0419 on staging, their last checks at 9affcc652a and 6665879c66; make record-owed names none of them and make record CHECK=1 passes, 2026-12-24
 - [ ] T04 [kind: docs/map] The reply on diagram#33, after queue B lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict, the periods and classes found and empty, and what is still open, the canon beside (D3, D7; FR-001, FR-002, FR-006, FR-009, FR-011)
       research: rendering
       verify: the reply is on diagram#33
