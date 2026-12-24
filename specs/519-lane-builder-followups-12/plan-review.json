@@ -174,6 +174,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T35 (RN-251: an edit of core's comment readers recompiles every crate above core)": {
+   "sha256": "aaffa0876700bf2d86ec979996fd3b1103c3aa0cb8ff6c5f67d961e4b595ce32",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T35 Approach (checklist part A)": {
+   "sha256": "ad251660b0b0e21069b176d7381da984516090e2d2b3e90c4e667c8b640919b5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1112,6 +1124,59 @@
      "why": "The task line names the replay as its measure, and the plan says plainly that the saving is modeled."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T35 (RN-251: an edit of core's comment readers recompiles every crate above core)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "comment_form, ident_scope and test_files leave l7r_gate_core whole, with their tests, for one crate l7r_gate_comments",
+     "class": "within",
+     "why": "The cut by users RN-251 describes and the task line names; crates above the moved modules fall from 63 to 34 by the plan's replay."
+    },
+    {
+     "id": "D2",
+     "summary": "core does not re-export the moved modules; every reader names the new crate",
+     "class": "within",
+     "why": "A re-export would leave every dependent stale with the module and defeat the split's purpose."
+    },
+    {
+     "id": "D3",
+     "summary": "the idle handout's cut out of l7r_queue is dropped, recorded as a declined lever",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line named two cuts and one is not made. The GM did not order this split: RN-251 asks to think 'in order to see whether we actually do want to do any more crate splitting', and the line lets a half go on the replay's measure. His test is disjoint dependencies, and here they are not cleanly so: kept.rs, which stays, names Verdict from what would move. The replay gives 882 modeled s of 400,932 (0.22%), under half the line's figure, and adds 197 crate builds. The saving is small, not absent, so 'does not show' overstates it; item 4 discloses the true figure."
+    },
+    {
+     "id": "D4",
+     "summary": "the saving is judged by the modeled replay, before and on the moved tree, with nothing compiled",
+     "class": "within",
+     "why": "The task line names 519 T23's replay.py as the measure, before and after."
+    },
+    {
+     "id": "D5",
+     "summary": "the hand-kept lists (closure table, launcher's hashed sources and its suite's case, crates' index) gain the new crate",
+     "class": "within",
+     "why": "What the move needs for everything to keep working; the line names the closure tables."
+    },
+    {
+     "id": "D6",
+     "summary": "no check's behavior or message changes",
+     "class": "within",
+     "why": "States the scope of a file move; the exit is the changed crates' tests, not a comparison of output, so it is no exactness standard."
+    },
+    {
+     "id": "D7",
+     "summary": "on red the failure is recorded and the task set down, a claim that it cannot be done going to the arbiter",
+     "class": "within",
+     "why": "Leaves the task open rather than relaxing it."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -1521,6 +1586,57 @@
      "summary": "Answered as not performance work: a crate split whose saving is modeled by the replay, nothing compiled",
      "class": "within",
      "why": "The task line names the replay as its measure, and the plan says plainly that the saving is modeled."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T35": {
+   "section_sha256": "f9181ee75d6b9d7d327eb08352e45321eb8f392f90bb091358810b7e1930ca1a",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "comment_form, ident_scope and test_files leave l7r_gate_core whole, with their tests, for one crate l7r_gate_comments",
+     "class": "within",
+     "why": "The cut by users RN-251 describes and the task line names; crates above the moved modules fall from 63 to 34 by the plan's replay."
+    },
+    {
+     "id": "D2",
+     "summary": "core does not re-export the moved modules; every reader names the new crate",
+     "class": "within",
+     "why": "A re-export would leave every dependent stale with the module and defeat the split's purpose."
+    },
+    {
+     "id": "D3",
+     "summary": "the idle handout's cut out of l7r_queue is dropped, recorded as a declined lever",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The task line named two cuts and one is not made. The GM did not order this split: RN-251 asks to think 'in order to see whether we actually do want to do any more crate splitting', and the line lets a half go on the replay's measure. His test is disjoint dependencies, and here they are not cleanly so: kept.rs, which stays, names Verdict from what would move. The replay gives 882 modeled s of 400,932 (0.22%), under half the line's figure, and adds 197 crate builds. The saving is small, not absent, so 'does not show' overstates it; item 4 discloses the true figure."
+    },
+    {
+     "id": "D4",
+     "summary": "the saving is judged by the modeled replay, before and on the moved tree, with nothing compiled",
+     "class": "within",
+     "why": "The task line names 519 T23's replay.py as the measure, before and after."
+    },
+    {
+     "id": "D5",
+     "summary": "the hand-kept lists (closure table, launcher's hashed sources and its suite's case, crates' index) gain the new crate",
+     "class": "within",
+     "why": "What the move needs for everything to keep working; the line names the closure tables."
+    },
+    {
+     "id": "D6",
+     "summary": "no check's behavior or message changes",
+     "class": "within",
+     "why": "States the scope of a file move; the exit is the changed crates' tests, not a comparison of output, so it is no exactness standard."
+    },
+    {
+     "id": "D7",
+     "summary": "on red the failure is recorded and the task set down, a claim that it cannot be done going to the arbiter",
+     "class": "within",
+     "why": "Leaves the task open rather than relaxing it."
     }
    ],
    "verdict": "CLEAR"

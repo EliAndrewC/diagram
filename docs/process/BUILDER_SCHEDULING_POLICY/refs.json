@@ -207,7 +207,7 @@
     "docs/records/review-ledger/2026-12-105.md",
     "docs/records/review-ledger/2026-12-38.md",
     "docs/records/review-ledger/2026-12-45.md",
-    "rust/gate/crates/core/src/comment_form/only/tests.rs",
+    "rust/gate/crates/comments/src/comment_form/only/tests.rs",
     "rust/gate/crates/rustc/src/rustc/slot/first.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
     "rust/gate/crates/rustc/src/rustc/tests/first.rs",

@@ -2,7 +2,7 @@
 
 use super::only::{comments_only, work_base, HAND_IN_REFS};
 use super::{doc_marks, item_doc, module_header, opener, plain, text};
-use crate::ci::fixtures::{commit, git, repo};
+use l7r_gate_core::ci::fixtures::{commit, git, repo};
 
 #[test]
 fn a_comment_line_says_its_words_past_its_two_slashes() {

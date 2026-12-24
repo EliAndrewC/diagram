@@ -849,11 +849,11 @@ mod landing;
 mod noted;
 
 // Every record a triage writes is one that a builder's tree for comments and documents alone may hand in, so a record moved or
-// added here is moved or added in `rust/gate/crates/core/src/comment_form/only.rs` too.
+// added here is moved or added in `rust/gate/crates/comments/src/comment_form/only.rs` too.
 #[test]
 fn a_triage_s_records_are_read_as_documents() {
     use crate::claims::{index, process, triage::kept};
-    use l7r_gate_core::comment_form::only::comments_only;
+    use l7r_gate_comments::comment_form::only::comments_only;
     for path in [
         index::INDEX,
         index::STORE,

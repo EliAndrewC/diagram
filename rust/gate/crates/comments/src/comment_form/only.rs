@@ -9,8 +9,8 @@ use l7r_base::builder_pool;
 use l7r_base::names::own;
 
 use super::{opener, strip};
-use crate::plan::git_line;
-use crate::record::repo::cat_blobs;
+use l7r_gate_core::plan::git_line;
+use l7r_gate_core::record::repo::cat_blobs;
 
 // Where a hand-in's scratch commit is kept while it stands, `<feature>-<task>` after it.
 pub const HAND_IN_REFS: &str = "refs/l7r/hand-in/";

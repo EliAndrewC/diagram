@@ -1,7 +1,7 @@
 // What changes comments and documents alone: each file's change by its kind, and the paths of a tree's delta that are more.
 
 use super::{comments_only, more_than, same_code};
-use crate::ci::fixtures::{commit, git, put, repo};
+use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
 
 #[test]
 fn each_file_s_change_is_read_by_its_kind() {

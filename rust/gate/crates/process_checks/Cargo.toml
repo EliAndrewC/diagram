@@ -22,6 +22,7 @@ readers = [
 fancy-regex = { workspace = true }
 # the Rust unit reader `check process-idents` reads the tooling crates' settings with (feature 479 T06, plan D14)
 l7r_gate_claims = { path = "../claims" }
+l7r_gate_comments = { path = "../comments" }
 l7r_gate_core = { path = "../core" }
 # a plan decision's block, as `make plan-section T=D<n>` finds it, for a history entry's source (490 T41)
 l7r_gate_plan = { path = "../plan" }

@@ -1,5 +1,5 @@
 // One Rust comment form, plain `//`, asked of what a change wrote: more than one way of doing a thing costs a project over time. A comment
-// run directly above an item is its doc, and the block at the top of a file is the module's header (`l7r_gate_core::comment_form`).
+// run directly above an item is its doc, and the block at the top of a file is the module's header (`l7r_gate_comments::comment_form`).
 //
 // - `--delta` refuses each real `///` or `//!` (never one in a string literal) on a line the delta adds to a `.rs` file. Its base is the
 //   hand-in's (`L7R_DELTA_BASE`), else the merge base with origin/main, so only the change's own lines are judged;
@@ -9,7 +9,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use l7r_gate_core::comment_form::{doc_marks, plain, text};
+use l7r_gate_comments::comment_form::{doc_marks, plain, text};
 
 use super::{git_text, git_z, Outcome};
 

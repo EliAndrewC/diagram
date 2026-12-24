@@ -8,7 +8,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use crate::record::repo::{git_out, git_show};
+use l7r_gate_core::record::repo::{git_out, git_show};
 
 // The guard a file belongs to, by which its suite under `tests/hooks/` is named: the first name under `src/guards/` in any crate of
 // `rust/guard/`, so that a guard moved to another crate keeps its suite.

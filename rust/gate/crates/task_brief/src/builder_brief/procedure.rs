@@ -6,7 +6,7 @@
 // THE OPENING CHECK runs before the tree is taken, so before any edit; a refusal names the task and what is wrong with it, with no
 // escape. For `process-decision-conversion`: the task line names exactly one ident in backticks that is a `docs/process/<IDENT>/`
 // directory at the tree's base. ITS SCOPE IS BUILT THERE AND THEN: that directory, each file citing `PROCESS: <IDENT>` and those
-// files' tests (`l7r_gate_core::ident_scope`), beside the conversion's own records (`l7r_records::procedure::conversion_records`) -
+// files' tests (`l7r_gate_comments::ident_scope`), beside the conversion's own records (`l7r_records::procedure::conversion_records`) -
 // never taken from the queue entry's `files=`, a list written at filing that a later change makes stale. An entry's path outside
 // the scope is refused as a wider task's, but one the scope held when it was listed ([`once_held`]) is stale: said on stderr, held
 // to nothing. A diff reaching past the scope is the close-out's record's to refuse, which builds the same one at the diff's commit
@@ -24,7 +24,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_check_rounds::checks::arbiter::iso_seconds;
-use l7r_gate_core::ident_scope;
+use l7r_gate_comments::ident_scope;
 use l7r_gate_core::word_origin::Search;
 use l7r_queue::builder_queue;
 use l7r_queue::builder_queue::policy::closing;

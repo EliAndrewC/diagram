@@ -14,7 +14,7 @@
 use std::path::Path;
 
 use l7r_base::builder_pool::Base;
-use l7r_gate_core::comment_form::only::work_base;
+use l7r_gate_comments::comment_form::only::work_base;
 use l7r_gate_core::Reply;
 use l7r_gate_task_brief::builder_done::{self, Found, Words};
 

@@ -171,6 +171,7 @@ pub const RECORD_BESIDE: &[&str] = &["rust/gate/crates/record", "rust/gate/src"]
 // `rust/gate/src`, which hands the verb on, and the one file of the `record` crate that `rust/guard/shared` includes.
 pub const CLAIMS: &[&str] = &[
     "rust/gate/crates/claims",
+    "rust/gate/crates/comments",
     "rust/gate/crates/core",
     "rust/gate/crates/owed",
     "rust/gate/crates/plan",

@@ -5,8 +5,8 @@
 
 use std::path::Path;
 
-use crate::record::repo::git_out;
 use crate::test_files;
+use l7r_gate_core::record::repo::git_out;
 
 // Whether `text` names `ident` as a whole word.
 fn names(text: &str, ident: &str) -> bool {
@@ -88,7 +88,7 @@ pub fn files(root: &Path, rev: &str, ident: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::{asserts, cites, files};
-    use crate::ci::fixtures::{git, put, scratch};
+    use l7r_gate_core::ci::fixtures::{git, put, scratch};
 
     // Read at the commit asked, never the working tree: a citation as a whole word, the citing files' tests beside them, the
     // ident's own directory left out; a commit git cannot read brings none.

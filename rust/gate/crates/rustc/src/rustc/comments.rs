@@ -26,7 +26,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::comment_form::only::{more_than, work_base};
+use l7r_gate_comments::comment_form::only::{more_than, work_base};
 
 // The verb.
 pub(super) const STEP: &str = "comments";

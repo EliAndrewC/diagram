@@ -17,6 +17,7 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
 | crate | open it for |
 |---|---|
 | [`core`](crates/core/CLAUDE.md) | the helpers every crate reads, and the tests' helpers (the `testkit` feature) |
+| [`comments`](crates/comments/CLAUDE.md) | a file's comments read, a change that is comments alone, the files citing a process decision, a file's tests |
 | [`memory`](crates/memory/CLAUDE.md) | the container's memory limit, the slots and tokens it leaves, and the memory in use |
 | [`tree`](crates/tree/CLAUDE.md) | what a check reads of the tree: the green stamps, the delta, the verification state, the host-wide lock |
 | [`pool`](crates/pool/CLAUDE.md) | the walk over the pool of maps and its index; its own program, `l7r-pool` |

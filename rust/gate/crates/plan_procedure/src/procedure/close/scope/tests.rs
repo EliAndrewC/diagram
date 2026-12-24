@@ -894,7 +894,7 @@ fn a_citing_file_s_change_is_a_comment_where_a_light_tree_s_hand_in_takes_it_as_
     for (i, (path, was, now, comment)) in changes.iter().enumerate() {
         let task = format!("T{}", 10 + i);
         commit(&root, &format!("375 {task}: converted"), &[(path, now)]);
-        let read = l7r_gate_core::comment_form::only::comments_only(path, was, now);
+        let read = l7r_gate_comments::comment_form::only::comments_only(path, was, now);
         assert_eq!(read, *comment, "{path}");
         let got = refusals(&root, &dir, &task, "X_Y");
         assert_eq!(got.is_empty(), *comment, "{path}: {got:?}");

@@ -814,6 +814,7 @@ dependencies = [
  "l7r_base",
  "l7r_event_log",
  "l7r_gate_claims",
+ "l7r_gate_comments",
  "l7r_gate_core",
  "l7r_gate_downloads",
  "l7r_gate_owed",
@@ -855,6 +856,7 @@ dependencies = [
  "fancy-regex",
  "l7r_base",
  "l7r_check_rounds",
+ "l7r_gate_comments",
  "l7r_gate_core",
  "l7r_gate_owed",
  "l7r_gate_plan",
@@ -882,6 +884,15 @@ dependencies = [
  "l7r_gate_tree",
  "l7r_records",
  "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "l7r_gate_comments"
+version = "0.1.0"
+dependencies = [
+ "l7r_base",
+ "l7r_gate_core",
  "serde_json",
 ]
 
@@ -944,6 +955,7 @@ version = "0.1.0"
 dependencies = [
  "l7r_base",
  "l7r_gate_ci",
+ "l7r_gate_comments",
  "l7r_gate_core",
  "l7r_gate_land_base",
  "l7r_gate_owed",
@@ -966,6 +978,7 @@ dependencies = [
  "l7r_event_log",
  "l7r_gate_claims",
  "l7r_gate_cohort",
+ "l7r_gate_comments",
  "l7r_gate_core",
  "l7r_gate_land_base",
  "l7r_gate_owed",
@@ -1021,6 +1034,7 @@ dependencies = [
  "l7r_gate_arbiter",
  "l7r_gate_claims",
  "l7r_gate_cohort",
+ "l7r_gate_comments",
  "l7r_gate_core",
  "l7r_gate_land_base",
  "l7r_gate_land_carry",
@@ -1507,6 +1521,7 @@ dependencies = [
  "fancy-regex",
  "l7r_base",
  "l7r_check_rounds",
+ "l7r_gate_comments",
  "l7r_gate_core",
  "l7r_gate_plan",
  "l7r_lane",
@@ -1533,6 +1548,7 @@ dependencies = [
  "l7r_check_rounds",
  "l7r_gate_arbiter",
  "l7r_gate_claims",
+ "l7r_gate_comments",
  "l7r_gate_core",
  "l7r_gate_owed",
  "l7r_gate_plan",
@@ -1763,6 +1779,7 @@ dependencies = [
  "fancy-regex",
  "l7r_base",
  "l7r_event_log",
+ "l7r_gate_comments",
  "l7r_gate_core",
  "l7r_gate_memory",
  "l7r_gate_rustc_base",
@@ -1860,6 +1877,7 @@ dependencies = [
  "fancy-regex",
  "l7r_base",
  "l7r_check_rounds",
+ "l7r_gate_comments",
  "l7r_gate_core",
  "l7r_gate_owed",
  "l7r_gate_plan",

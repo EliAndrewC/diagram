@@ -10,11 +10,9 @@ Every crate of the gate but `pool` builds on it, and so does `rust/mode_a/`, so 
 | `cohort.rs`, `plan.rs`, `measure.rs` | a record's value or JSON; a median, an ISO time |
 | `measure/time_kind.rs` | every report that states time and which of its minutes block; a new report gets its row |
 | `measure/tool_inventory.rs` | the project's tools listed from the code |
-| `comment_form.rs`, `comment_form/` | a comment read or taken out of a source; which files have comments (`opener.rs`); whether a change is comments alone (`only.rs`) |
 | `split_doc.rs`, `quoted.rs` | a document split into parts, read whole; the GM's quoted words, found and compared |
 | `change_kind.rs`, `regresses.rs` | the `[kind: ...]` and `[regresses: ...]` tags of a task line |
 | `spec_dir.rs` | a feature's directory: never build `specs/<name>` by hand |
-| `test_files.rs`, `ident_scope.rs` | a file's tests; the files that cite a process decision |
 | `delta_base.rs`, `pending_message.rs` | the base a change is read from at a hand-in, and the message its commit will carry |
 | `codeid.rs`, `build.rs`, `own_tool.rs` | a file's id less its comments; which build gave an answer; a refusal by `develop`'s kept build and not the tree's own |
 | `difflib.rs` | two texts compared |

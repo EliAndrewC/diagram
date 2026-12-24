@@ -117,7 +117,7 @@
     "docs/records/review-ledger/2026-12-41.md",
     "docs/records/review-ledger/2026-12-45.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
-    "rust/gate/crates/core/src/comment_form/only/tests.rs",
+    "rust/gate/crates/comments/src/comment_form/only/tests.rs",
     "rust/gate/crates/land_run/src/parity.rs",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
     "rust/gate/crates/task_tree/src/builder_tree.rs",

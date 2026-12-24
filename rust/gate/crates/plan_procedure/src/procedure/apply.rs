@@ -17,7 +17,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::comment_form::opener;
+use l7r_gate_comments::comment_form::opener;
 use l7r_gate_core::record::repo::git_out;
 
 use super::close::findings;
