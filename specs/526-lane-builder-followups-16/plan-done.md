@@ -138,3 +138,53 @@
 **Performance work?** yes: the wait for the tools' build. Not engine speed, so no checklist.
 
 **Decided by a measurement?** yes, adopted: `docs/process/audits/build-slot/part-8.md`, "A tool is compared by the files it is compiled from (526 T12)".
+<!-- plan-archive: archived 2026-12-24 -->
+### T27 (the repair of an ejected repair answers no wait on the first change; found in the code by T11)
+
+- **Approach**: one walk of the later hand-ins that may repair an ejected change, `rust/gate/crates/lane_tier/src/snapshot/later.rs`,
+  goes on from a hand-in ejected in its turn to those answering its own repair; the wait, the bisection's prefixes (`waits.rs`) and the
+  carry of a cut (`carry.rs`) all read it.
+
+### T27 Approach (checklist part A)
+
+1. **The goal, in the world.** A hand-in waits only while the work it was built on is missing from the branch.
+2. **The constraints.** T11's rule stands (an ejected repair never reverted, on `develop`, answers). A dependent is never charged for
+   its dependency's absence, so an ejected and reverted repair still answers nothing by itself.
+3. **Where each comes from.** O: `lane.jsonl` and `builder-pool.log`, 2026-12-24, each repair's `done` line joined to its commit's last
+   `eject` line. Four repairs keyed `main r<n>` were ejected: r602 mended by a hand-in keyed `main r603`, r674 by one of the tasks r673
+   names, r326 and r711 with their next repairs, r329 and r712, answered moot. No wait on one was observed.
+4. **Do they describe the world here?** Yes: read from the live logs.
+5. **The cause.** `later()` looked up one repair, the one the first change's ejection filed. A repair keyed `main r<n>` owns no task, so
+   the repair of that repair shares nothing with the first change, and nothing looked for it.
+6. **The exits.** Green: the tests of `tests/later.rs` (a chain of three, a refused link, an unshared task, a joined entry), of
+   `tests/waits.rs` (the wait lifted and the prefix run with the second repair; a moot by repair and by change) and of `tests/carry.rs`
+   (the cut carried through the mend). Red: what failed recorded and the task set down, a claim that it cannot be done ruled through
+   `make arbiter-ask`.
+7. **The rule.** From the first change: hand-ins sharing a task of it or answering its repair. From each of those that was ejected:
+   hand-ins answering its own repair, and so on, each once. Its tasks are not followed, since a task the first change lacks is no repair
+   of it. A hand-in answers a change only where that change's revert does not hold it (the older test, now asked of each link).
+8. **A moot further on.** An ejected repair whose own repair, or itself, was answered moot answers the wait, as a moot of the first
+   repair does: both real cases (r329 "already built", r712 "mended on staging") had the work back, and no further repair comes to lift
+   the wait otherwise.
+9. **The other sites sharing the cause.** Every reader of `repair_of` and `ejected` in `lane_tier`, and of `repair_of` in the lane and
+   land crates, was looked at. `waits.rs`'s `answered` and `repaired` and `carry.rs`'s `repair_after` share it and take the walk; the
+   carry had also read hand-ins alone, so a repair keyed `main r<n>` never carried it, and now does. `unreverted.rs`'s `answer` follows
+   the next repair already. `red/fixed.rs`, `red/stands.rs` and `red/hand_ins.rs` ask for a mend of one red or merge, not for work put
+   back. `lane_base`'s `Repaired` reads an ejected answer as an answer, so it holds nothing up.
+10. **The search smell.** None.
+11. **The budget.** One landing.
+12. **Before any fix.** `develop` stands still behind the wait until a person answers it by hand, with the work already on `staging`.
+
+**Found and left?**
+
+- A red change fixed on top stands for ever where its repair's own repair was answered moot. Not fixed here: another reader and another
+  question (`unreverted.rs` finds the next repair and never asks its moot), which also decides when `mended.rs` runs the chain again.
+  Filed as T34; lands before T12.
+- A bisection prefix lacking an ejected repair never reverted and the mend on top of it runs with the mend alone, which can then be
+  charged. Not fixed here: the bisection applies one commit a repair, and it does so today for `unreverted.rs`'s repairs.
+  Filed as T35; lands before T12.
+
+**Performance work?** no
+
+**Decided by a measurement?** no
+

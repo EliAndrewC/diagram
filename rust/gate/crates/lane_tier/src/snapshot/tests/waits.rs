@@ -301,6 +301,62 @@ fn a_tier_repair_handed_in_keyed_main_r_n_answers_the_wait_on_the_change_it_repa
     assert_eq!(at_d["repaired"], serde_json::json!([r]), "{at_d}");
 }
 
+// The repair of the change's ejected repair: `main r1` handed in red and ejected, then `main r2`, which mends it. The two share no task,
+// and `main r2` answers no repair of the first change's own, yet it puts that change's work back: the wait lifts, and a bisection's
+// prefix at the dependent runs with it. The shape is the live log's (r602 mended by r603, 2026-12-17).
+#[test]
+fn the_repair_of_an_ejected_repair_answers_the_wait_on_the_change_the_first_repaired() {
+    let w = world("waits-repair-of-repair");
+    let x = hand(&w, "T58", &[("mod.txt", "m\n"), ("bad.txt", "b\n")], &[]);
+    assert!(step_once(&w));
+    let red = [("mod.txt", "m\n"), ("bad.txt", "b2\n")];
+    let first = keyed(&w, "main r1", Some("r1"), &red, &[]);
+    assert!(step_once(&w));
+    assert_eq!(ejected(&w), [x.clone(), first.clone()]);
+    assert_eq!(of(&w, "eject")[1]["repair"], "r2");
+    let d = hand(&w, "T62", &[("uses.txt", "u\n")], &[x.clone()]);
+    assert!(!step_once(&w));
+    assert_eq!(of(&w, "waits")[0]["change"], d.as_str());
+    let second = keyed(&w, "main r2", Some("r2"), &[("mod.txt", "m\n")], &[]);
+    let other = hand(&w, "T65", &[("worse.txt", "w\n")], &[]);
+    assert!(step_once(&w));
+    assert_eq!(
+        ejected(&w),
+        [x, first, other],
+        "the dependent {d} is never charged"
+    );
+    let runs = of(&w, "run");
+    let at_d = runs.iter().find(|l| l["prefix"] == d.as_str()).unwrap();
+    assert_eq!(at_d["code"], 0, "{at_d}");
+    assert_eq!(at_d["repaired"], serde_json::json!([second]), "{at_d}");
+}
+
+// An ejected repair whose own ejection was answered moot - by its repair, or by its change - answers the wait as a moot of the first
+// repair does: no further repair is coming. Until then the dependent waits.
+#[test]
+fn an_ejected_repair_answered_moot_answers_the_wait() {
+    for by_change in [false, true] {
+        let w = world(&format!("waits-moot-repair-{by_change}"));
+        let x = hand(&w, "T58", &[("bad.txt", "b\n")], &[]);
+        assert!(step_once(&w));
+        let first = keyed(&w, "main r1", Some("r1"), &[("bad.txt", "b2\n")], &[]);
+        assert!(step_once(&w));
+        let d = hand(&w, "T62", &[("free.txt", "f\n")], &[x]);
+        assert!(!step_once(&w));
+        let mut moot = serde_json::json!({"event": "moot", "moot": "mended on staging"});
+        if by_change {
+            moot["change_of"] = serde_json::json!(first);
+        } else {
+            moot["repair_of"] = serde_json::json!("r2");
+        }
+        let log = w.common.join(l7r_base::names::POOL_LOG);
+        let text = std::fs::read_to_string(&log).unwrap();
+        std::fs::write(&log, format!("{text}{moot}\n")).unwrap();
+        assert!(step_once(&w), "by change: {by_change}");
+        assert_eq!(develop_at(&w), d, "by change: {by_change}");
+    }
+}
+
 #[test]
 fn two_dependents_wait_at_the_first_and_the_green_work_before_them_moves_develop() {
     let w = world("waits-two");

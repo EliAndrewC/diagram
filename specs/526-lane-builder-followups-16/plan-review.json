@@ -64,6 +64,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T27 (the repair of an ejected repair answers no wait on the first change; found in the code by T11)": {
+   "sha256": "c6e2c789629c05061b93b89c0a8754cd3f5497d3c6f5754211b9318d2eb8f529",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Approach (checklist part A)": {
+   "sha256": "d6c05cbacf3fc89739ee68198530f0ccd745de14309147f0e1b79c6bf8cfcfa4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -254,6 +266,59 @@
      "summary": "tools_older_key names word-origin beside find, turning test-l7r-gate.10.sh green",
      "class": "within",
      "why": "A known red test fixed in the same step, as the GM's fix-as-we-go rule asks; it narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T27 (the repair of an ejected repair answers no wait on the first change; found in the code by T11)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T27-walk",
+     "summary": "One walk of later hand-ins, on from each ejected repair to those answering its own repair, read by the wait, the bisection prefixes and the carry of a cut",
+     "class": "within",
+     "why": "It is the task's defect: later() read the first repair entry alone, and repaired() missed it the same way. The carry shares the cause and is taken too, which widens the fix."
+    },
+    {
+     "id": "T27-A2",
+     "summary": "T11's rule stands; an ejected and reverted repair answers nothing by itself; each link is asked whether the change's revert holds it",
+     "class": "within",
+     "why": "The task asks that the mend free the wait, not the reverted repair, whose work is off the branch."
+    },
+    {
+     "id": "T27-A7",
+     "summary": "An ejected repair's own tasks are not followed, only hand-ins answering its repair or sharing a task of the first change",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A hand-in sharing only a task the first change lacks is no evidence that the first change's work is back; following it would lift a wait while the work is missing, against the task's purpose. A repair keyed main r<n> owns no task, so the shape the task names loses nothing."
+    },
+    {
+     "id": "T27-A8",
+     "summary": "A moot on an ejected repair, or on its own repair, further along the chain answers the wait",
+     "class": "within",
+     "why": "Same meaning as a moot of the first repair, and it covers r326-class chains that ended moot (r329, r712), where no further repair would come."
+    },
+    {
+     "id": "T27-A9",
+     "summary": "unreverted.rs, red/fixed.rs, red/stands.rs, red/hand_ins.rs and lane_base's Repaired are looked at and left as they are",
+     "class": "within",
+     "why": "Each is given a reason it does not share the cause: it follows the next repair already, asks another question, or holds nothing up. The task names the wait and the bisection only."
+    },
+    {
+     "id": "T27-left-1",
+     "summary": "A red change fixed on top standing for ever where its repair's own repair was answered moot is filed as T34, before T12",
+     "class": "within",
+     "why": "Another reader than the two the task names, and no wait of a dependent; filed and ordered, not dropped or excepted."
+    },
+    {
+     "id": "T27-left-2",
+     "summary": "A bisection prefix running with the mend alone where the ejected repair was never reverted is filed as T35, before T12",
+     "class": "within",
+     "why": "The task's bisection defect is that repaired() does not find the mend, which is fixed. This is how many commits a prefix applies for a repair, already so for unreverted.rs's repairs; filed and ordered, not dropped or excepted."
     }
    ]
   }
