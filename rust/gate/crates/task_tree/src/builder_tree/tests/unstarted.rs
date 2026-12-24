@@ -143,6 +143,7 @@ fn a_git_directory_git_could_not_start_to_name_is_said_never_guessed() {
         "{why}"
     );
     // outside a repository git starts and says so: its own words, never a guessed directory
+    let _told = crate::told::repo("gate-task-elsewhere");
     let outside = super::super::tree_git_dir(dir.path()).unwrap_err();
     assert!(outside.starts_with("git could not name "), "{outside}");
 }

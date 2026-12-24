@@ -75,13 +75,21 @@ pub(super) fn worktree(repos: &mut Vec<Repo>, at: &Path, words: &[&str]) -> Said
     }
 }
 
-// The directory `path` made for a new tree, by its real path; none where one stands there with something in it.
-fn made(path: &Path) -> Option<PathBuf> {
-    if std::fs::read_dir(path).is_ok_and(|mut d| d.next().is_some()) {
-        return None;
+// The directory `path` made for a new tree, by its real path; or git's refusal where a file or a directory with something in it stands
+// there, or where it cannot be made.
+fn made(path: &Path) -> Result<PathBuf, Said> {
+    let full = std::fs::read_dir(path).is_ok_and(|mut d| d.next().is_some());
+    if full || path.is_file() {
+        let why = format!("fatal: '{}' already exists", path.display());
+        return Err(refused(128, why));
     }
-    std::fs::create_dir_all(path).unwrap();
-    path.canonicalize().ok()
+    let new = std::fs::create_dir_all(path).and_then(|()| path.canonicalize());
+    new.map_err(|e| {
+        refused(
+            128,
+            format!("fatal: could not make '{}': {e}", path.display()),
+        )
+    })
 }
 
 // `worktree add <path> [<commit>]` in `at`: the new tree, a repository of its own here that stands on the branch named, detached at any
@@ -99,10 +107,7 @@ fn added(repos: &mut Vec<Repo>, at: &Path, made_on: Option<&str>, w: &Words) -> 
     };
     let path = at.join(w.free[0]);
     let mut tree = base.clone();
-    let Some(top) = made(&path) else {
-        let why = format!("fatal: '{}' already exists", path.display());
-        return Err(refused(128, why));
-    };
+    let top = made(&path)?;
     if let Some(stood) = repos.iter().position(|r| r.top == top) {
         if !w.has("-f") && !w.has("--force") {
             std::fs::remove_dir(&top).unwrap();

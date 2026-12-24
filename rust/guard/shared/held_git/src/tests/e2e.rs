@@ -9,6 +9,7 @@ use crate::{output, run, Said};
 
 mod carries;
 mod filing;
+mod own_index;
 mod picks;
 mod pool;
 mod remotes;

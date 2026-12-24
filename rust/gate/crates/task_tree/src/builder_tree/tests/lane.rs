@@ -1,12 +1,13 @@
 // The lane's tree: adopted under the reserved holder `lane`, which no handout takes and the pool's cap does not count, and brought
 // to `origin/main` at a batch's start.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 
 use super::{common_of, env, layout_world, pool_of, words};
 use crate::builder_tree::run;
+use crate::told::origin;
 
 fn worktree(root: &Path, tree: &Path) {
     git(
@@ -120,6 +121,7 @@ fn the_lane_s_tree_is_adopted_under_a_holder_no_handout_takes_and_the_cap_does_n
 #[test]
 fn a_lane_tree_gone_from_disk_is_made_again_at_its_path_and_its_cache_kept() {
     let (dir, root) = layout_world("pool-lane-gone");
+    origin(&dir, &root);
     let e = env(&dir);
     let land = dir.join("repo/.worktrees/land");
     let land_text = land.to_string_lossy().into_owned();
@@ -155,6 +157,7 @@ fn a_lane_tree_gone_from_disk_is_made_again_at_its_path_and_its_cache_kept() {
 #[test]
 fn a_batch_s_start_brings_the_lane_s_tree_to_origin_main_over_whatever_it_holds() {
     let (dir, root) = layout_world("pool-lane-main");
+    origin(&dir, &root);
     let e = env(&dir);
     let land = dir.join("repo/.worktrees/land");
     // none adopted: the command to adopt it
@@ -173,7 +176,7 @@ fn a_batch_s_start_brings_the_lane_s_tree_to_origin_main_over_whatever_it_holds(
     );
     // origin/main moves past what the clone last fetched; the clone's HEAD moves past origin/main
     commit(&root, "scripts/a.py", "x = 2\n");
-    git(&root, &["push", "-q", "origin", "HEAD:main"]);
+    git(&root, &["push", "-q", "origin", "HEAD:refs/heads/main"]);
     let tip = git(&root, &["rev-parse", "HEAD"]).trim().to_owned();
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD~1"]);
     commit(&root, "scripts/b.py", "y = 1\n");
@@ -208,6 +211,7 @@ fn a_batch_s_start_brings_the_lane_s_tree_to_origin_main_over_whatever_it_holds(
 #[test]
 fn the_knob_names_another_tree_and_the_pool_holds_one_lane() {
     let (dir, root) = layout_world("pool-lane-knob");
+    origin(&dir, &root);
     let land = dir.join("repo/.worktrees/land");
     let other = dir.join("repo/.worktrees/lane-two");
     worktree(&root, &land);
@@ -279,22 +283,28 @@ fn lane_log(root: &Path, lines: &[&str]) {
     std::fs::write(dir.join("lane.jsonl"), format!("{}\n", lines.join("\n"))).unwrap();
 }
 
+// The lane's tree at `<checkout>/.worktrees/land` adopted, its cache made: the tree and the environment of a drop that gives its reason.
+fn adopted_to_drop(dir: &Path, root: &Path) -> (PathBuf, super::Env) {
+    let mut e = env(dir);
+    let land = dir.join("repo/.worktrees/land");
+    worktree(root, &land);
+    let adopted = run(&words(&["adopt", &land.to_string_lossy()]), root, &e);
+    assert_eq!(adopted.code, 0, "{}", adopted.stderr);
+    std::fs::create_dir_all(e.cache.join("land/debug")).unwrap();
+    e.reason = "the lane retires".to_owned();
+    (land, e)
+}
+
 // No release frees the lane's holder, so the drop takes the lane's tree itself: refused while the lane's runner holds
-// `l7r-lane/lane.lock` or a batch of `l7r-lane/lane.jsonl` is open; otherwise the tree and its cache are removed, and it can be
-// adopted again.
+// `l7r-lane/lane.lock` or its supervisor holds its own, each a real `flock` here.
 // Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
 #[test]
-fn the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open() {
-    let (dir, root) = layout_world("pool-lane-drop");
-    let mut e = env(&dir);
-    let land = dir.join("repo/.worktrees/land");
+fn the_lane_s_tree_is_not_dropped_while_its_runner_or_its_supervisor_lives() {
+    let (dir, root) = layout_world("pool-lane-lives");
+    dir.real_locks();
+    let (land, e) = adopted_to_drop(&dir, &root);
     let land_text = land.to_string_lossy().into_owned();
-    worktree(&root, &land);
-    assert_eq!(run(&words(&["adopt", &land_text]), &root, &e).code, 0);
-    std::fs::create_dir_all(e.cache.join("land/debug")).unwrap();
     let asked = |e: &super::Env| run(&words(&["drop", &land_text]), &root, e);
-    assert!(asked(&e).stderr.contains("REASON needs two words"));
-    e.reason = "the lane retires".to_owned();
     // the runner lives: its lock held
     let lock = common_of(&root).join("l7r-lane/lane.lock");
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
@@ -322,6 +332,24 @@ fn the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open() 
     );
     assert!(l7r_base::tool::flock(&sup, "-u"));
     std::mem::drop(sup);
+    assert!(registry(&root).contains("\"lane\"") && land.exists());
+    drop(copy);
+}
+
+// The rest of the drop: refused with no reason or while a batch of `l7r-lane/lane.jsonl` is open; otherwise the tree and its cache are
+// removed, and it can be adopted again.
+// Asserts BUILDER_TREES_FROM_POOL.removed_by_pool.
+#[test]
+fn the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open() {
+    let (dir, root) = layout_world("pool-lane-drop");
+    let (land, e) = adopted_to_drop(&dir, &root);
+    let land_text = land.to_string_lossy().into_owned();
+    let asked = |e: &super::Env| run(&words(&["drop", &land_text]), &root, e);
+    let unsaid = super::Env {
+        reason: String::new(),
+        ..env(&dir)
+    };
+    assert!(asked(&unsaid).stderr.contains("REASON needs two words"));
     // a batch open, the runner's own stop (no batch named) and a torn line closing nothing; another batch stopped
     lane_log(
         &root,
@@ -372,5 +400,4 @@ fn the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open() 
     git(&root, &["worktree", "remove", "--force", &land_text]);
     let late = asked(&e);
     assert!(late.code == 0 && !registry(&root).contains("\"lane\""));
-    drop(copy);
 }

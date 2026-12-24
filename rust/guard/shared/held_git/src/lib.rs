@@ -25,6 +25,7 @@ mod filing;
 mod lines;
 mod list;
 mod merge;
+mod names;
 mod pick;
 mod read;
 mod remote;
@@ -334,9 +335,9 @@ pub fn given(dir: &Path, words: &[&str], input: &str) -> Option<Output> {
             standing(&mut held(&repos)).then_some(())?;
             run(&dir.to_string_lossy(), words)
         }
-        ["remote", "add", _, _] | ["push" | "fetch", "-q", _, _] | ["fetch", "-q", _] => {
-            placed_in(dir, words, remote::remote)?
-        }
+        ["remote", "add" | "set-url", _, _]
+        | ["push" | "fetch", "-q", _, _]
+        | ["fetch", "-q", _] => placed_in(dir, words, remote::remote)?,
         ["cat-file", "--batch" | "--batch-check=%(objectname) %(objecttype)"]
         | ["diff-tree", "--stdin", ..]
         | ["hash-object", "--stdin-paths"]

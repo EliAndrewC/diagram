@@ -13,7 +13,10 @@ fn a_made_tree_sets_the_git_settings_and_a_warm_handout_asks_none() {
     std::fs::create_dir_all(setup.parent().unwrap()).unwrap();
     std::fs::write(
         &setup,
-        "echo \"$* $(pwd -P)\" >> \"$(git rev-parse --git-common-dir)/set-up\"\n",
+        format!(
+            "echo \"$* $(pwd -P)\" >> '{}'\n",
+            super::common_of(&root).join("set-up").display()
+        ),
     )
     .unwrap();
     git(&root, &["add", "scripts/container/setup-dev-env.sh"]);
