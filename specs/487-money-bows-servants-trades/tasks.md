@@ -10,9 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [x] T07 [kind: docs/map] The reply on diagram#28, after queue 3 lands and T09, naming any change T09 made to #27 Q1, and the close: make impl-check F=487 reports nothing missing (D7; FR-001, FR-002, FR-005, FR-006)
-      research: rendering
-      verify: DONE. the reply is on diagram#28: issuecomment-7956082318, 2026-12-22, taken in by gm-assistant (issuecomment-7956231835); make impl-check F=487 reports nothing missing
 - [ ] GM review (make gm-reviewed F=487) [lands-open]
       research: rendering
       verify: the GM reviewed every row (make gm-review lists them)

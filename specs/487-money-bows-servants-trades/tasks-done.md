@@ -22,6 +22,9 @@
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
       verify: DONE. 0365 to 0368 written and checked (briefs/handoff.md, briefs/c3-checks.md); make record-owed names no unit of them
+- [x] T07 [kind: docs/map] The reply on diagram#28, after queue 3 lands and T09, naming any change T09 made to #27 Q1, and the close: make impl-check F=487 reports nothing missing (D7; FR-001, FR-002, FR-005, FR-006)
+      research: rendering
+      verify: DONE. the reply is on diagram#28: issuecomment-7956082318, 2026-12-22, taken in by gm-assistant (issuecomment-7956231835); make impl-check F=487 reports nothing missing
 - [x] T08 [kind: local/tooling] specs/413-money-tooltip-on-the-record/backfill.md (108,952 bytes, appended to by the record's money tooltip backfill, rust/gate/crates/record/src/record/money.rs) is not declared in docs/settings/md-rolling.jsonl, so every money write session's filing is refused by md-size (487's S1/C1 queue run-ead0cd69, 2026-12-14): declare it rolling and make its appender roll it into parts as tasks-done.md does
       research: rendering
       verify: DONE. reached develop 69ca4f25a0 by the correctness tier's promotion (check-2624), its checks green - ticked there (477 T198, the GM 2026-12-08)

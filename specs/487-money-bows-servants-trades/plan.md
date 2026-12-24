@@ -140,27 +140,7 @@ landed: part by part and figure by figure, Japan then China, the fragment file, 
 beside the history; a contradiction of the canon goes to the GM through `escalation-check` first. The last reply's task runs `make
 impl-check F=487`.
 
-### T07 Approach (checklist part A)
-
-1. **The goal, in the world.** n/a
-2. **The constraints.** D7; FR-001, FR-002, FR-005, FR-006; the reply names any change T09 made to #27 Q1.
-3. **Where each comes from.** The FRs above, from `request.md`.
-4. **Do they describe the world here?** Yes.
-5. **The order.** After queue 3 lands and T09; the feature's last task before the GM review.
-6. **The exits.** Green: the reply posted on #28 and `make impl-check F=487` clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** SC-001 for #28; SC-002: `make impl-check F=487` reports nothing missing.
-10. **Before moving a constant.** n/a
-11. **Before fitting things into room.** n/a
-12. **Before any fix.** n/a: not a fix; the task writes the history the issue asks for.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
+<!-- plan-archive: T07 to T07 moved to plan-done.md, 2026-12-24 (feature 375 FR-044) -->
 ## Review history
 - 2026-12-14, round 1: FAITHFUL.
 - 2026-12-14, round 2: FAITHFUL.
