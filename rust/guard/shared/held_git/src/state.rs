@@ -309,7 +309,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
         ],
         "cat-file" => &["-e", "-p", "-s", "-t"],
         "ls-tree" => &["--full-tree", "--name-only", "-d", "-r", "-t", "-z"],
-        "merge-base" => &["--all", "--is-ancestor"],
+        "merge-base" => &["--all", "--is-ancestor", "--octopus"],
         "ls-files" => &[
             "--cached",
             "--error-unmatch",

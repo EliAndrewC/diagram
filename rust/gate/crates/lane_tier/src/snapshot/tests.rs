@@ -814,6 +814,7 @@ fn a_merge_that_took_main_found_red_while_an_earlier_red_merge_is_open_is_mooted
 mod another;
 mod base;
 mod base_lint;
+mod bases;
 mod beyond;
 mod carry;
 mod contested;

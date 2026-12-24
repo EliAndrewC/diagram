@@ -296,7 +296,7 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
         return Ok(false);
     }
     let held: Vec<(String, String)> =
-        waits::all(t.common, snap.tree, snap.s, snap.chain, &pool, &lane)
+        waits::all(t.common, snap.tree, snap.s, snap.chain, &pool, &lane)?
             .into_iter()
             .map(|w| (w.change, w.repair))
             .collect();
@@ -323,7 +323,7 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
         owe_develop(t, snap, o)?;
     }
     let mut mine = own.map_or_else(Vec::new, |o| o.units);
-    let repairs = waits::repaired(t.common, snap.tree, snap.chain, &pool, &lane);
+    let repairs = waits::repaired(t.common, snap.tree, snap.chain, &pool, &lane)?;
     // a suite's red that the record placed but that stands before its change too: bisected for, that change not ejected
     let mut spared: Vec<String> = Vec::new();
     if let Verdict::Placed(placed) = verdict {

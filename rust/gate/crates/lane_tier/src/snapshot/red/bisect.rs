@@ -97,7 +97,7 @@ pub(super) fn bisect(
     units: &[String],
 ) -> Result<bool, String> {
     let spans = spans(snap.chain, lane);
-    let cures = cures::of(t.common, snap, lane, hand_ins);
+    let cures = cures::of(t.common, snap, lane, hand_ins)?;
     let known = Runs::of(snap);
     let with = With {
         lane,
@@ -608,7 +608,7 @@ pub(super) fn stands_before(
         return Ok(Vec::new());
     }
     let spans = spans(snap.chain, lane);
-    let cures = cures::of(t.common, snap, lane, hand_ins);
+    let cures = cures::of(t.common, snap, lane, hand_ins)?;
     let with = With {
         lane,
         spans: &spans,

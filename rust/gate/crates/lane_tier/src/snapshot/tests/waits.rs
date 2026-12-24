@@ -396,6 +396,7 @@ fn a_dependency_s_revert_and_hand_in_are_read_as_the_logs_have_them() {
         &pool.into(),
         &ejects
     )
+    .unwrap()
     .is_none());
     // a dependency the pool's log holds no hand-in of is never answered by one: the dependent waits
     let w = world("waits-unknown");
@@ -414,6 +415,7 @@ fn a_dependency_s_revert_and_hand_in_are_read_as_the_logs_have_them() {
         &pool.into(),
         &lane
     )
+    .unwrap()
     .is_some());
 }
 
@@ -546,11 +548,13 @@ fn a_dependency_with_no_revert_names_nothing_and_one_repair_of_two_is_named_once
     ];
     let none = Path::new("/nonexistent");
     let pool = pool.into();
-    assert!(repaired(none, none, &chain, &pool, &ejects).is_empty());
+    assert!(repaired(none, none, &chain, &pool, &ejects)
+        .unwrap()
+        .is_empty());
     let mut lane = ejects;
     lane.push(serde_json::json!({"event": "revert", "branch": STAGING, "reverted": "aaaaaaa", "to": "rev1"}));
     lane.push(serde_json::json!({"event": "revert", "branch": STAGING, "reverted": "bbbbbbb", "to": "rev2"}));
-    let named = repaired(none, none, &chain, &pool, &lane);
+    let named = repaired(none, none, &chain, &pool, &lane).unwrap();
     let said: Vec<_> = named
         .iter()
         .map(|r| (r.from, r.to, r.commit.as_str(), r.own))
@@ -577,7 +581,7 @@ fn a_mend_on_top_of_an_ejected_repair_is_named_with_it() {
         serde_json::json!({"event": "eject", "change": "ccccccc", "repair": "r2"}),
     ];
     let none = Path::new("/nonexistent");
-    let named = repaired(none, none, &chain, &pool.into(), &lane);
+    let named = repaired(none, none, &chain, &pool.into(), &lane).unwrap();
     assert_eq!(named.len(), 1, "{named:?}");
     assert_eq!((named[0].from, named[0].to), (0, 2));
     assert_eq!(named[0].under, [(1, chain[1].clone())]);
@@ -698,7 +702,11 @@ fn the_dependents_that_wait_are_the_same_in_either_form_of_the_log_and_in_both_m
         let chain = [d.clone(), e.clone()];
         let (pool, lane) = (crate::log::pool(&w.common), crate::log::read(&w.common));
         let waits = crate::snapshot::waits::all(&w.common, &w.root, &e, &chain, &pool, &lane);
-        let on: Vec<_> = waits.into_iter().map(|l| (l.change, l.repair)).collect();
+        let on: Vec<_> = waits
+            .unwrap()
+            .into_iter()
+            .map(|l| (l.change, l.repair))
+            .collect();
         assert_eq!(on, [(d, "r1".to_owned()), (e, "r1".to_owned())], "{form}");
         // and the tier's own step promotes neither
         assert!(!step_once(&w), "{form}");

@@ -290,6 +290,9 @@ const SCRIPT: &[Step] = &[
     Git("log --no-walk=unsorted --format=%H%x00%B%x1e"),
     Git("log --no-walk=unsorted --ignore-missing --format=%H%x00%B%x1e HEAD origin/main"),
     Git("merge-base --is-ancestor side HEAD"),
+    Git("merge-base --octopus HEAD side HEAD~1"),
+    Git("merge-base --octopus side"),
+    Git("merge-base --octopus side nowhere"),
     // a merge with nothing to do, one that only moves the branch, and one that joins two sides by itself
     Git("merge -q --no-edit side"),
     Git("checkout -q side"),
