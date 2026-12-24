@@ -232,6 +232,15 @@ fn the_live_orphan_reader_reads_the_pool_the_proc_and_the_session_s_briefs() {
     let gone = live.orphans(late, 600.0, &proc);
     assert_eq!(gone.len(), 1);
     assert_eq!(gone[0].tree, tree);
+    // nor is one whose task `make pool-hold` holds, until the hold's date has passed
+    let hold = |until| {
+        let name = ["477 T440".to_owned()];
+        l7r_lane::pool_hold::set_until(&common, &name, ("until T39 lands", "u"), until).unwrap();
+    };
+    hold(None);
+    assert!(live.orphans(late, 600.0, &proc).is_empty());
+    hold(Some(1));
+    assert_eq!(live.orphans(late, 600.0, &proc).len(), 1);
     // said once: a wake line naming the hold
     let wake = json!({"event": "wake", "found": [{"kind": "orphan", "evidence": {"trees": [
         {"tree": tree.display().to_string(), "since": "2026-12-13T13:57:00Z"}

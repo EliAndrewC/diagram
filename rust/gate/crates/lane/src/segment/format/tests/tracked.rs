@@ -96,6 +96,13 @@ fn the_tracked_format_reads_as_it_did_with_nothing_open() {
     trees.set("empty", vec!["b1", "b2"]);
     let all = "0 / 0 builders (handing in: light6; filing: light4; empty: b1, b2) · ";
     assert_eq!(said(&text, &trees), both.replacen(head, all, 1));
+    trees.set("waiting", vec!["b9"]);
+    let all = "0 / 0 builders (handing in: light6; filing: light4; waiting: b9; empty: b1, b2) · ";
+    assert_eq!(said(&text, &trees), both.replacen(head, all, 1));
+    let mut waits = Fields::default();
+    waits.set("waiting", vec!["b9"]);
+    let alone = "0 / 0 builders (waiting: b9) · ";
+    assert_eq!(said(&text, &waits), both.replacen(head, alone, 1));
     f.count("promotion_queued", 2);
     f.set("promotion_stuck", "ejected change");
     f.set("promotion_stuck_repair", "r634");

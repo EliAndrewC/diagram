@@ -10,6 +10,7 @@ fn the_fields_are_read_as_the_line_holds_them() {
     f.count("builders", 14);
     f.count("doc", 3);
     f.count("queued", 142);
+    f.set("waiting", vec!["b9".to_owned()]);
     f.set("empty", vec!["light4".to_owned(), "light6".to_owned()]);
     f.set("promoting_state", "checking");
     f.count("validating", 118);
@@ -18,6 +19,7 @@ fn the_fields_are_read_as_the_line_holds_them() {
     let mut want = Shown {
         builders: 14,
         light: 3,
+        waiting: vec!["b9".to_owned()],
         empty: vec!["light4".to_owned(), "light6".to_owned()],
         queued: 142,
         promoting: Some("checking".to_owned()),

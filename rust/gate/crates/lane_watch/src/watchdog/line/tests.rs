@@ -80,6 +80,7 @@ fn the_evening_of_2026_12_22_is_said_fault_by_fault_and_once() {
     let mut shown = Shown {
         builders: 14,
         light: 3,
+        waiting: vec!["b9".to_owned()],
         empty: vec!["light4".to_owned(), "light6".to_owned()],
         queued: 50,
         promoting: Some("checking".to_owned()),

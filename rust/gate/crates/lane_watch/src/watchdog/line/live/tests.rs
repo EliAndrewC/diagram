@@ -242,7 +242,12 @@ fn the_priorities_judged_are_the_marked_ones_and_the_first_open_ones_as_many_as_
         json!({"utc": "2026-12-22T23:00:00Z", "event": "snapshot", "tier": "check", "id": "check-1", "changes": [past]}),
     ]);
     // T04 is worked on; T05 is held, and takes no place; T02 and T04 fill the two places, so T06 and T09 stand past them
-    w.held(&[("b1", "9001-x", "T04"), ("b2", "9001-x", "T09")]);
+    // T07's tree waits under its hold, so no builder works on it there
+    w.held(&[
+        ("b1", "9001-x", "T04"),
+        ("b2", "9001-x", "T09"),
+        ("b3", "9001-x", "T07"),
+    ]);
     let names: Vec<String> = ["T01", "T05", "T02", "T04", "T06", "T03", "T08"]
         .iter()
         .map(|t| format!("9001 {t}"))
@@ -259,6 +264,7 @@ fn the_priorities_judged_are_the_marked_ones_and_the_first_open_ones_as_many_as_
     pool_hold::named::set(&w.common, "9001 T09", "and this", SINCE).unwrap();
     let shown = Shown {
         empty: vec!["b2".to_owned()],
+        waiting: vec!["b3".to_owned()],
         ..Shown::default()
     };
     let row = |task: &str, moved: Option<f64>, words: Option<&str>, held: Option<&str>| Waiting {
