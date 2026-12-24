@@ -138,3 +138,12 @@
   raised it and approved it on its measurement: `specs/503-top-level-tidy/rulings-2026-11-25.md`.
 - **Rejected**: the same for the spec's review, which would need the GM's own word and a measurement of first spec reviews.
 - **Reopens**: more than one blocked review in five undoing built work.
+
+## A withdrawn task's tick in a feature with no plan review: held, or passed (2026-12-21, 501 T32)
+
+- **Weighed**: a withdrawal read as any tick, the filing holding it until the feature has a review, against a withdrawal
+  asking none.
+- **Rejected**: holding it: a withdrawal decides nothing for a review to read, and one held back still reaches `develop` by the
+  promotion, where the gate refused eight batches in a row for 501's withdrawn T10 (lane-635 to lane-642).
+- **Taken**: `push_scope` leaves a withdrawn task out; a written section removed beside one still asks its review.
+- **Reopens**: a built task ticked in the withdrawal's form to pass the gate.

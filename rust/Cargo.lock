@@ -984,6 +984,7 @@ dependencies = [
 name = "l7r_gate_land_filing"
 version = "0.1.0"
 dependencies = [
+ "fancy-regex",
  "l7r_base",
  "l7r_gate_arbiter",
  "l7r_gate_checks",

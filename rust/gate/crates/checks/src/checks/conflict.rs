@@ -18,7 +18,7 @@ fn tracked(root: &Path) -> Vec<String> {
 }
 
 // Does this tracked file carry a conflict? Unreadable as text - binary, a directory, gone - is no.
-fn carries(path: &Path) -> bool {
+pub(super) fn carries(path: &Path) -> bool {
     std::fs::read_to_string(path).is_ok_and(|text| has_conflict(&text))
 }
 

@@ -516,6 +516,19 @@ fn file_problems(root: &Path, path: &str, forms: &Forms, mapping: &Mapping) -> V
     bad
 }
 
+// The wrong pointers of `paths` alone, files under `root` read against the record there; none where `root` holds none.
+pub(super) fn check_files(root: &Path, paths: &[String]) -> Vec<String> {
+    let record = root.join(RECORD);
+    if !record.is_dir() {
+        return Vec::new();
+    }
+    let (forms, mapping) = (Forms::new(), Mapping::new(&record));
+    let asked = paths.iter().filter(|p| !exempt(p));
+    asked
+        .flat_map(|p| file_problems(root, p, &forms, &mapping))
+        .collect()
+}
+
 // Every wrong pointer, in the order `git ls-files` names the files. On several threads, because this reads every tracked file on every
 // push and preflight.
 fn check(root: &Path) -> Vec<String> {

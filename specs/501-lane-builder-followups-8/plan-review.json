@@ -588,6 +588,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
+  },
+  "### T32 (501's withdrawn T10, ticked onto `develop` before 501 had a plan review, refused eight lane batches in a row: lane-635 to lane-642, 2026-12-21)": {
+   "sha256": "915b946547dccb23785aa4b055a6afebb2049e60dbb1bafdc373a634ab465b1b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T32 Approach (checklist part A)": {
+   "sha256": "157f26c324e5eba113d77680d767465a9a2317774e719d6ef6330ebee6c48da7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -4583,6 +4595,220 @@
      "why": "The task is bounded by its line to the land_* crates' grep; the plan covers all of that and adds the fifth site. Other crates were never in this task's line."
     }
    ]
+  },
+  {
+   "reviewed": "2026-12-21",
+   "blocks": [
+    "### T32 (501's withdrawn T10, ticked onto `develop` before 501 had a plan review, refused eight lane batches in a row: lane-635 to lane-642, 2026-12-21)",
+    "### T32 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1-both-remedies",
+     "summary": "A withdrawal is exempt from the plan gate, and a built task's unreviewed tick is held at the filing",
+     "class": "within",
+     "why": "The task line offers either; doing both covers a withdrawn tick and a built one."
+    },
+    {
+     "id": "D2-standing-finding",
+     "summary": "A finding that stood before the move holds nothing",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line holds any tick of a feature with no CLEAR review. Where develop already carries the same finding the lane is already refusing, so a hold prevents nothing and could hold back the filing that cures it, defeating the task's purpose. It covers only the same finding, not a new one on the same feature."
+    },
+    {
+     "id": "D3-no-override",
+     "summary": "PLAN_REVIEW_OK does not open the hold",
+     "class": "within",
+     "why": "The line asks for a hold and names no override; the landing lane would refuse the filing anyway."
+    },
+    {
+     "id": "D4-checks-own-functions",
+     "summary": "Rows are asked by their checks' own functions over a copy of the directories touched, not by the push's table",
+     "class": "within",
+     "why": "A mechanism choice that serves the line's 'at the filing, in seconds'."
+    },
+    {
+     "id": "D5-wait-for-promotion",
+     "summary": "A held directory stays in the filing tree at staging; at develop the filing waits for the promotion",
+     "class": "within",
+     "why": "This is the hold the line asks for, on both branches."
+    },
+    {
+     "id": "D6-removal-rows-not-asked",
+     "summary": "Process idents, GM attributions, measurement doc and money are not asked at the filing, though the table says a spec-only filing can trip them by removing a file or row",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The line (carried by FR-001) says every other row of the first pass that a spec-only filing can trip at develop is listed AND held the same way. The table lists these four as trippable and leaves them unheld because none has refused a batch in the log so far. That is an argument from frequency, not impossibility, and it leaves the same failure open: one filing that removes such a file or row refuses every later batch, contrary to the plan's own goal 1 and to its Approach, which says every remaining row is asked. Hold them the same way, or show that a spec-only filing cannot trip them."
+    },
+    {
+     "id": "D7-audit-register-staging-only",
+     "summary": "The audit register is asked at staging and not at develop",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Rests on the plan's stated premise, not checked here because the review is confined to the bundle: what trips the row at develop is a measurement or mechanism, which is not spec-only, so its filing never goes onto develop at once. If an entry filed alone can trip the row at develop, the premise fails and the row must be asked there too."
+    },
+    {
+     "id": "D8-rows-that-cannot-trip",
+     "summary": "Claims, record gate, file scale and the other rows that read code, research or generated pages are listed and not asked",
+     "class": "within",
+     "why": "The line covers only rows a spec-only filing can trip, and the plan states these cannot be."
+    }
+   ],
+   "tasks": [
+    "T32"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T32 (501's withdrawn T10, ticked onto `develop` before 501 had a plan review, refused eight lane batches in a row: lane-635 to lane-642, 2026-12-21)",
+    "### T32 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-both-remedies",
+     "summary": "A withdrawal owes no plan review, and a built task's unreviewed tick is held at the filing",
+     "class": "within",
+     "why": "The task line offers either remedy; the plan takes both, and the exemption is the line's own (a withdrawn task's tick changes no plan)."
+    },
+    {
+     "id": "D2-standing-finding",
+     "summary": "The same finding standing before the move holds nothing; a new one holds, compared by rule and blocks, by why, or by text without line numbers",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The purpose is that no filing brings a refusal every later batch meets. A standing finding is refused by the lane already and the filing may be its cure, so holding it would defeat that purpose. A new finding on the same feature is still held, so nothing newly tripped escapes."
+    },
+    {
+     "id": "D3-directory-rows-by-own-functions",
+     "summary": "The directory rows are asked by the checks' own functions over a copy of the directories touched, not the push's table in a checkout",
+     "class": "within",
+     "why": "A means, not a limit: the line asks for the hold at the filing, in seconds, and the same readings are used."
+    },
+    {
+     "id": "D4-whole-tree-rows-asked",
+     "summary": "Process idents, GM attributions, money and, on develop, the audit register are asked at the filing in the standing scratch tree, on both branches as the table says",
+     "class": "within",
+     "why": "Answers the last round's NOT LEGITIMATE item (rows listed as trippable and not asked): each is now listed and held as the line asks."
+    },
+    {
+     "id": "D5-whole-tree-rows-only-where-diff-can-trip",
+     "summary": "Each whole-tree row is asked only of a filing whose diff can trip it",
+     "class": "within",
+     "why": "The line's own scope is the rows a spec-only filing can trip; a filing that cannot trip a row loses no hold, and the table states each row's trips."
+    },
+    {
+     "id": "D6-whole-tree-row-stops-filing",
+     "summary": "A whole-tree finding stops the whole filing at staging with staging unmoved; on develop the filing waits for the promotion",
+     "class": "within",
+     "why": "A hold at least as strict as the line's, in the audit register's existing way; the row names no one directory to hold."
+    },
+    {
+     "id": "D7-measurement-doc-not-asked",
+     "summary": "The measurement doc row is not asked: nothing it reads is spec-only",
+     "class": "within",
+     "why": "The line asks only for rows a spec-only filing can trip. The earlier text said this row could be tripped and left it; this one states the files it reads and that none is spec-only, with its date."
+    },
+    {
+     "id": "D8-stale-refs-names-held",
+     "summary": "A filing that moves a path an ident's own files name, leaving refs.json stale, is held from develop; the derived lists are not compared",
+     "class": "within",
+     "why": "It holds exactly what the check would refuse on develop, and leaves 490 T72's behavior as it stands."
+    },
+    {
+     "id": "D9-plan-review-ok-not-honored",
+     "summary": "PLAN_REVIEW_OK does not open this hold",
+     "class": "within",
+     "why": "Stricter than the line, and it keeps the purpose: the lane is given no such reason and would refuse the filing."
+    },
+    {
+     "id": "D10-audit-register-on-develop",
+     "summary": "The audit register is asked on develop too, a conversion's figures being spec-only",
+     "class": "within",
+     "why": "Widens the last round's staging-only arrangement to what the line asks for at develop."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T32 (501's withdrawn T10, ticked onto `develop` before 501 had a plan review, refused eight lane batches in a row: lane-635 to lane-642, 2026-12-21)",
+    "### T32 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "round:spec-fidelity|plan:501-lane-builder-followups-8#T32@3",
+     "class": "within",
+     "summary": "the round arbiter accepted T32's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T32"
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T32 (501's withdrawn T10, ticked onto `develop` before 501 had a plan review, refused eight lane batches in a row: lane-635 to lane-642, 2026-12-21)",
+    "### T32 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1-both-remedies",
+     "summary": "Both the hold and the withdrawal exemption are built, not one of the two",
+     "class": "within",
+     "why": "The line offers either; building both covers more of what it asks, and exempts only a withdrawal, which the line itself names as changing no plan."
+    },
+    {
+     "id": "D2-standing-finding",
+     "summary": "A finding that stood on the branch before the move holds nothing; a new one holds, told apart by rule and blocks, by why, or by text without line numbers",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The purpose is that a filing brings no new refusal to develop. Where the finding stands already the lane refuses it with or without the filing, so a hold protects nothing, and it could hold the filing that cures it, which defeats the purpose."
+    },
+    {
+     "id": "D3-stale-refs-not-held",
+     "summary": "A filing that leaves an ident's refs.json stale on develop is not held; the cure (develop's own regenerated copy) is filed as 519 T38",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says every row a filing can trip at develop is held the same way, so this is an exception. That it keeps the 490 T72 behavior does not justify it. What does is the GM's own words in request.md (2026-12-21, RN-232): things only need to reach develop to unblock new work, and slowing builders by minutes to save validation time is almost never the right move. Holding here keeps a fix round's line off the branch its builder starts from, to spare a validation batch. Unlike T10's tick, which the promotion carried on, this red ends at the next promotion, and the remaining defect is stated and filed with an order, not dropped."
+    },
+    {
+     "id": "D4-asked-only-where-diff-can-trip",
+     "summary": "A whole-tree row is asked only of a filing whose diff can trip it, with an ident or rule name looked up first; money is asked through the launcher",
+     "class": "within",
+     "why": "The line asks for rows a filing can trip, held in seconds; a filing that cannot trip a row loses no check."
+    },
+    {
+     "id": "D5-plan-review-ok-does-not-open-hold",
+     "summary": "PLAN_REVIEW_OK opens a tick and a push but not this hold",
+     "class": "within",
+     "why": "Keeps the hold as strict as the lane that would refuse the tick; narrows nothing."
+    },
+    {
+     "id": "D6-own-functions-over-a-copy",
+     "summary": "Directory rows are asked by the checks' own functions over a copy of the directories touched, not by the push's whole table",
+     "class": "within",
+     "why": "A method choice that meets the line's 'in seconds' with the same readings."
+    },
+    {
+     "id": "D7-where-a-hold-lands",
+     "summary": "A held directory stays in the filing tree; a whole-tree row stops the whole filing at staging, and on develop the filing waits for the promotion",
+     "class": "within",
+     "why": "Each outcome keeps the refused content off the branch, which is the hold asked for."
+    },
+    {
+     "id": "D8-rows-listed-as-not-trippable",
+     "summary": "Measurement doc and the code, research and generated-page rows are listed as ones a spec-only filing cannot trip; ledger rows owed are written by the filing",
+     "class": "within",
+     "why": "The line asks only for rows a spec-only filing can trip, listed; each exclusion states what the row reads, none of it spec-only. The rows round 1 found unasked (process idents, GM attributions, money) are now asked on both branches, and the audit register on develop too."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -5810,6 +6036,64 @@
      "summary": "The grep is repeated over the land_* crates; land_hand_in's confirmed/tests.rs is found and kept with its reason; tests in other crates are not judged here",
      "class": "within",
      "why": "The task is bounded by its line to the land_* crates' grep; the plan covers all of that and adds the fifth site. Other crates were never in this task's line."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T32": {
+   "section_sha256": "833ace4b187d14085d836131c284cfe22adec09e93dd9420203ab9c90c861d9a",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1-both-remedies",
+     "summary": "Both the hold and the withdrawal exemption are built, not one of the two",
+     "class": "within",
+     "why": "The line offers either; building both covers more of what it asks, and exempts only a withdrawal, which the line itself names as changing no plan."
+    },
+    {
+     "id": "D2-standing-finding",
+     "summary": "A finding that stood on the branch before the move holds nothing; a new one holds, told apart by rule and blocks, by why, or by text without line numbers",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The purpose is that a filing brings no new refusal to develop. Where the finding stands already the lane refuses it with or without the filing, so a hold protects nothing, and it could hold the filing that cures it, which defeats the purpose."
+    },
+    {
+     "id": "D3-stale-refs-not-held",
+     "summary": "A filing that leaves an ident's refs.json stale on develop is not held; the cure (develop's own regenerated copy) is filed as 519 T38",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The line says every row a filing can trip at develop is held the same way, so this is an exception. That it keeps the 490 T72 behavior does not justify it. What does is the GM's own words in request.md (2026-12-21, RN-232): things only need to reach develop to unblock new work, and slowing builders by minutes to save validation time is almost never the right move. Holding here keeps a fix round's line off the branch its builder starts from, to spare a validation batch. Unlike T10's tick, which the promotion carried on, this red ends at the next promotion, and the remaining defect is stated and filed with an order, not dropped."
+    },
+    {
+     "id": "D4-asked-only-where-diff-can-trip",
+     "summary": "A whole-tree row is asked only of a filing whose diff can trip it, with an ident or rule name looked up first; money is asked through the launcher",
+     "class": "within",
+     "why": "The line asks for rows a filing can trip, held in seconds; a filing that cannot trip a row loses no check."
+    },
+    {
+     "id": "D5-plan-review-ok-does-not-open-hold",
+     "summary": "PLAN_REVIEW_OK opens a tick and a push but not this hold",
+     "class": "within",
+     "why": "Keeps the hold as strict as the lane that would refuse the tick; narrows nothing."
+    },
+    {
+     "id": "D6-own-functions-over-a-copy",
+     "summary": "Directory rows are asked by the checks' own functions over a copy of the directories touched, not by the push's whole table",
+     "class": "within",
+     "why": "A method choice that meets the line's 'in seconds' with the same readings."
+    },
+    {
+     "id": "D7-where-a-hold-lands",
+     "summary": "A held directory stays in the filing tree; a whole-tree row stops the whole filing at staging, and on develop the filing waits for the promotion",
+     "class": "within",
+     "why": "Each outcome keeps the refused content off the branch, which is the hold asked for."
+    },
+    {
+     "id": "D8-rows-listed-as-not-trippable",
+     "summary": "Measurement doc and the code, research and generated-page rows are listed as ones a spec-only filing cannot trip; ledger rows owed are written by the filing",
+     "class": "within",
+     "why": "The line asks only for rows a spec-only filing can trip, listed; each exclusion states what the row reads, none of it spec-only. The rows round 1 found unasked (process idents, GM attributions, money) are now asked on both branches, and the audit register on develop too."
     }
    ],
    "verdict": "CLEAR"

@@ -15,6 +15,7 @@
 //   request.md are then put into `develop`'s own copies (`additions.rs`);
 // - it would put a second task line there for one id, or take off a task line `staging` still holds;
 // - it ticks a task whose record or plan section waits on `staging` (`record.rs`);
+// - the landing's first pass would refuse `develop` for it (`file_staged::refused_on_develop`);
 // - the swap was lost to another writer.
 //
 // A task line that a hand-in wrote is no part of a filing: it reaches `develop` with its code, at the promotion.
@@ -240,6 +241,14 @@ pub fn filed(tree: &Path, tip: &str, to: &str) -> Result<Track, String> {
         return Ok(Track::Waits(format!(
             "it would tick on develop {}",
             awaited.join("; ")
+        )));
+    }
+    // what the landing's first pass would refuse of `develop` for this move, asked of the commit laid there, which `staging`'s
+    // own judgment of the filing (`file_staged/held.rs`) does not read: a review or a verdict it leaned on may stand on `staging` alone
+    let refused = super::file_staged::refused_on_develop(tree, &d, &f)?;
+    if !refused.is_empty() {
+        return Ok(Track::Waits(format!(
+            "the landing's first pass would refuse develop for it: {refused}"
         )));
     }
     let staging = match under_staging(tree, &f, &[to])? {

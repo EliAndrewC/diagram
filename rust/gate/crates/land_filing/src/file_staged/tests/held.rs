@@ -121,7 +121,7 @@ fn a_spec_the_review_gate_exempts_is_filed_and_the_affects_check_holds_a_spec_na
     put(
         &w.root,
         "specs/470-c/spec.md",
-        "# Filed\n\n**Status**: Filed\n**Affects**: tooling\n",
+        "# Filed\n\n**Status**: Filed\n**Approved**: the GM, 2026-12-01, \"please build this one\"\n**Affects**: tooling\n",
     );
     put(
         &w.root,

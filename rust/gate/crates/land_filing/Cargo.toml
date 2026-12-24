@@ -14,6 +14,7 @@ l7r_gate_cohort = { path = "../cohort" }
 l7r_gate_core = { path = "../core" }
 l7r_gate_land_base = { path = "../land_base" }
 l7r_gate_land_carry = { path = "../land_carry" }
+l7r_gate_plan = { path = "../plan" }
 l7r_gate_reviews = { path = "../reviews" }
 l7r_gate_task_base = { path = "../task_base" }
 l7r_gate_task_tick = { path = "../task_tick" }
@@ -22,6 +23,7 @@ l7r_base = { path = "../../../guard/shared/base" }
 l7r_paths = { path = "../../../guard/shared/paths" }
 l7r_records = { path = "../../../guard/shared/records" }
 l7r_lane = { path = "../../../guard/shared/lane" }
+fancy-regex = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
@@ -34,7 +36,6 @@ l7r_gate_research = { path = "../research", features = ["testkit"] }
 l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }
 l7r_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
 l7r_gate_land_base = { path = "../land_base", features = ["testkit"] }
-l7r_gate_plan = { path = "../plan" }
 
 [lints]
 workspace = true

@@ -395,11 +395,14 @@ pub(super) fn range_base(root: &Path, range: &str) -> Option<String> {
     (!base.is_empty() && !sha.is_empty()).then_some(sha)
 }
 
-// A ticked task is a column-zero line, in either case: an indented research box is part of its task.
+// Whether `tasks` holds a task ticked as built. A ticked task is a column-zero line, in either case: an indented research box is
+// part of its task. A withdrawn one decided nothing and landed nothing, so a feature whose every tick is a withdrawal is a plan still
+// being drafted: read as ticked, it would hold every batch for a task nobody built.
 fn has_ticked(tasks: &str) -> bool {
-    tasks
-        .lines()
-        .any(|l| l.starts_with("- [x] ") || l.starts_with("- [X] "))
+    tasks.lines().any(|l| {
+        (l.starts_with("- [x] ") || l.starts_with("- [X] "))
+            && !l7r_records::features::withdrawn_box(l)
+    })
 }
 
 // (feature dir, rule, reason) for each touched feature with a ticked task and no current CLEAR review, at `reference`.
@@ -510,7 +513,7 @@ pub(super) fn resolve(feature: &str, root: &Path) -> Option<PathBuf> {
 }
 
 mod pushed;
-pub use pushed::unreviewed;
+pub use pushed::{newly_held, unreviewed};
 
 #[cfg(test)]
 mod tests;

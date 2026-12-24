@@ -165,7 +165,7 @@ fn exempt_spans(text: &str) -> Vec<(usize, usize)> {
     spans
 }
 
-fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
+pub(super) fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
     for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let path = entry.path();
         if path.is_dir() && !path.is_symlink() {
@@ -555,7 +555,7 @@ fn check_approval(spec_dir: &Path) -> Vec<String> {
 }
 
 // Every complaint about one `specs/NNN-*/` directory; `tree_root` is what check 2 scans.
-fn lint(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
+pub(super) fn lint(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
     lint_in(spec_dir, &Tree::Now(tree_root))
 }
 
@@ -622,7 +622,8 @@ fn bare(finding: &str) -> String {
 
 // The findings in `now` that `before` does not account for, as a multiset.
 // PROCESS: SPEC_LINTED_BEFORE_REVIEW.landed_spec_delta
-fn introduced(now: Vec<String>, before: &[String]) -> Vec<String> {
+#[must_use]
+pub fn introduced(now: Vec<String>, before: &[String]) -> Vec<String> {
     let mut left: BTreeMap<String, usize> = BTreeMap::new();
     for finding in before {
         *left.entry(bare(finding)).or_default() += 1;

@@ -190,6 +190,7 @@
     "docs/records/review-ledger/2026-12-33.md",
     "rust/gate/crates/core/src/comment_form/only/tests.rs",
     "rust/gate/crates/core/src/ident_scope.rs",
+    "rust/gate/crates/land_filing/src/file_staged/whole/tests.rs",
     "rust/gate/crates/pages/src/runner.rs",
     "rust/gate/crates/plan_procedure/src/procedure/apply/tests.rs",
     "rust/gate/crates/task_add/src/task_add/tests/procedure.rs",

@@ -107,6 +107,11 @@ fn the_capped_round_cause() {
     assert!(std::fs::read_to_string(out.join("owes-round.diff"))
         .unwrap()
         .contains("e.org/b"));
+    // staged, the edit is the working tree's still (the ruling ask:501-T32-third-plan-round)
+    git(&root, &["add", "-A"]);
+    capped_round_cause(&root, &out, ("quote-check", "q:0094"), &files, 0.0, &[]).unwrap();
+    let staged = std::fs::read_to_string(out.join("owes-round.diff")).unwrap();
+    assert!(staged.contains("e.org/b"), "{staged}");
     let lines = capped_round_cause(
         &root,
         &out,

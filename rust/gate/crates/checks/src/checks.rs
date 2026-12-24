@@ -32,8 +32,12 @@ mod run_plausible;
 mod rust_tooling;
 mod spec_figures;
 mod spec_lint;
+mod spec_rows;
 mod stale_dirs;
 mod tool_signals;
+
+pub use spec_lint::introduced;
+pub use spec_rows::{brought as spec_rows_brought, RECORD_READ as SPEC_ROWS_RECORD};
 
 // `text` with each match of `pattern` overwritten by as many spaces as it has characters.
 fn blank_matches(pattern: &fancy_regex::Regex, text: &str) -> String {

@@ -4,8 +4,8 @@
 use std::path::{Path, PathBuf};
 
 use super::super::super::template::stubs;
-use super::super::super::tests::{feature_at, git, repo, repo_at};
-use super::super::{push_owed, unreviewed};
+use super::super::super::tests::{current, feature_at, git, repo, repo_at};
+use super::super::{newly_held, push_owed, unreviewed};
 
 const DONE: &str = "## T04 the drain\n\n- one drain a tub\n\n";
 const REVIEW: &str = "plan-review.json";
@@ -125,4 +125,106 @@ fn past_the_builder_s_review_tier_no_feature_is_told_of() {
     edit(&dir, "tasks.md", "- [ ] T05", "- [x] T05");
     git(&root, &["commit", "-qam", "work"]);
     assert_eq!(unreviewed(&root, "HEAD^..HEAD", "HEAD"), []);
+}
+
+const WITHDRAWN: &str = " Withdrawn 2026-12-21: measured elsewhere";
+
+// A filed task withdrawn before its feature had a plan review, which held batch after batch. A withdrawal
+// lands nothing, so it asks no review - of a feature new since the base, or of one whose other ticks landed before - while a section
+// taken out beside it that somebody had written, or a built task's tick, still does.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.push_scope.
+#[test]
+fn a_task_withdrawn_from_an_unreviewed_feature_asks_no_plan_review() {
+    let withdrawn = |d: &Path| {
+        let line = "- [ ] T05 once R0 lands: the bath";
+        let ticked = line.replace("[ ]", "[x]") + WITHDRAWN;
+        edit(d, "tasks.md", line, &ticked);
+    };
+    assert_eq!(
+        pushed(withdrawn),
+        (Vec::new(), vec![("specs/476-x".to_owned(), None)])
+    );
+    let (owed, _) = pushed(|d| {
+        withdrawn(d);
+        edit(d, "plan.md", "## T05 the bath\n\n- by the kitchen\n", "");
+    });
+    assert_eq!(owed, MISSING);
+    // the whole feature in the push: its one tick a withdrawal, then a built task's too
+    let root = repo();
+    git(&root, &["commit", "-q", "--allow-empty", "-m", "base"]);
+    let dir = feature_at(&root, Some("# plan\n\nThe yard.\n"), None, "501-x");
+    let tasks = format!("# Tasks\n\n- [x] T10 the sampler{WITHDRAWN}\n- [ ] T11 the well\n");
+    std::fs::write(dir.join("tasks.md"), tasks).unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "501 filed"]);
+    assert_eq!(push_owed(&root, "HEAD^..HEAD", "HEAD"), []);
+    assert_eq!(unreviewed(&root, "HEAD^..HEAD", "HEAD"), []);
+    edit(&dir, "tasks.md", "- [ ] T11", "- [x] T11");
+    git(&root, &["commit", "-qam", "T11 ticked"]);
+    let owed = push_owed(&root, "HEAD^^..HEAD", "HEAD");
+    let rules: Vec<&str> = owed.into_iter().map(|(_, rule, _)| rule).collect();
+    assert_eq!(rules, MISSING);
+}
+
+// Asserts PLAN_REVIEWED_BEFORE_TICK.push_held.
+#[test]
+fn a_move_is_held_for_what_it_brings_the_gate_to_refuse_and_not_for_what_stood() {
+    let (root, dir) = world(repo());
+    // with no main known, and with one: the tick of a feature with no review
+    let ticks = |root: &Path| newly_held(root, "HEAD^", "HEAD");
+    edit(&dir, "tasks.md", "- [ ] T05", "- [x] T05");
+    git(&root, &["commit", "-qam", "T05 ticked"]);
+    let bare = ticks(&root);
+    assert!(
+        bare.len() == 1 && bare[0].0 == "specs/476-x" && bare[0].1.contains("no plan-review.json"),
+        "{bare:?}"
+    );
+    git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD^"]);
+    assert_eq!(ticks(&root), bare);
+    // refused already where the move starts: the move brings nothing
+    edit(&dir, "plan.md", "by the kitchen", "by the gate");
+    git(&root, &["commit", "-qam", "a section changed"]);
+    assert_eq!(ticks(&root), []);
+    // past the builder's tier the gate asks no builder's review
+    let record = serde_json::json!({"review-tier": {"state": "develop-to-main"}});
+    std::fs::write(root.join(l7r_lane::switches::FILE), record.to_string()).unwrap();
+    assert_eq!(newly_held(&root, "HEAD~2", "HEAD~1"), []);
+}
+
+// A feature refused already where the move starts holds the move for a block of its own, or for another rule.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.push_held.
+#[test]
+fn a_new_finding_on_a_feature_refused_already_holds_the_move() {
+    let (root, dir) = world(repo());
+    let plan = std::fs::read_to_string(dir.join("plan.md")).unwrap();
+    let review = current(&[], "CLEAR", &plan).to_string();
+    std::fs::write(dir.join(REVIEW), review).unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "reviewed"]);
+    git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    let step = |why: &str| {
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", why]);
+        newly_held(&root, "HEAD^", "HEAD")
+    };
+    edit(&dir, "plan.md", "one drain a tub", "two drains a tub");
+    assert_eq!(step("T04's section changed").len(), 1);
+    std::fs::write(dir.join("note.md"), "a note\n").unwrap();
+    assert_eq!(step("a note"), []);
+    // the same block, archived with its task
+    let section = DONE.replace("one drain", "two drains");
+    edit(&dir, "plan.md", &section, "");
+    edit(&dir, "tasks.md", "- [x] T04 the drain\n", "");
+    std::fs::write(dir.join("plan-done.md"), format!("# done\n\n{section}")).unwrap();
+    std::fs::write(dir.join("tasks-done.md"), "# done\n\n- [x] T04 the drain\n").unwrap();
+    assert_eq!(step("T04 archived"), []);
+    edit(&dir, "plan.md", "by the kitchen", "by the gate");
+    edit(&dir, "tasks.md", "- [ ] T05", "- [x] T05");
+    assert_eq!(step("T05's too").len(), 1);
+    std::fs::remove_file(dir.join(REVIEW)).unwrap();
+    let gone = step("the record taken away");
+    assert!(
+        gone.len() == 1 && gone[0].1.contains("no plan-review.json"),
+        "{gone:?}"
+    );
 }

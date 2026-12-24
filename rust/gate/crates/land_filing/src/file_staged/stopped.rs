@@ -43,6 +43,15 @@ pub fn reply(stop: &Stop, tree: &Path, head: &str) -> Reply {
             ),
             1,
         ),
+        Stop::Whole(found) => said(
+            String::new(),
+            format!(
+                "file-staged: STOPPED - {STAGING} unmoved, the clone untouched at its commit {}: a check of the whole tree would refuse every batch after the filing:\n{}\nPut back in the clone what each line names, or do as it says, then make file-staged MSG=\"<subject>\" again\n",
+                short(head),
+                found.join("\n")
+            ),
+            1,
+        ),
         Stop::Merge(stops) => said(
             String::new(),
             format!(
