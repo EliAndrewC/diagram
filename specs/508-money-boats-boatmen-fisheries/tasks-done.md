@@ -7,6 +7,10 @@
 - [x] T02 [kind: docs/map] The reply on diagram#40, after queue A lands: each part and figure of Q1-Q4, Japan then China, its fragment file, verdict, the periods, places and kinds found and empty, and what is still open, the canon beside, what waited on queues B and C, or on a source's key another tree held, named by file or written in first (D2, D7; FR-001, FR-002, FR-006, FR-009, FR-010, FR-011)
       research: rendering
       verify: DONE. the reply posted on diagram#40 on 2026-12-23 (issuecomment-7989331217), taken in by gm-assistant
+- [x] T03 [kind: docs/map] S2+C2, queue B: boatmen and river passage, diagram#41 Q1-Q4 (D1, D3, D5-D7; FR-001 to FR-011) - briefs/s2-write.md, then briefs/c2-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
+      research: physical
+      - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
+      verify: DONE. 0395 to 0398 on staging, last checked at abe43251fc; make record-owed names none of them and make record CHECK=1 passes, 2026-12-24
 - [x] T08 [kind: docs/map] The correction of 0357, after queue A has landed and outside it: read Kumai Riemon's answer of 1844 first, on its page images (東京市史稿 港灣篇 2, NDL 1915641 koma 405-407); where the page bears it, 0357 gives this dated, itemized estimate for a 1,500-koku ship beside its undated summaries, as what it is, with its split of hull and gear, and its words that a ship of 1789 is the one build cost found with a size and a year are made to agree; done once with feature 504's T09, which corrects 0357's crew pay: together, or whichever is second reading the first (D8)
       research: physical
       - [x] research pass  - [x] source-reader confirmed  - [x] quote-check confirmed  - [x] source-applicability confirmed  - [x] recorded and cited
