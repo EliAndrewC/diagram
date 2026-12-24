@@ -1,10 +1,10 @@
 # The approach checklist - v1 (draft, 2026-10-17)
-<!-- PROCESS: TASK_APPROACH_ANSWERED -->
+<!-- PROCESS: TASK_APPROACH_ANSWERED.one_checklist -->
 
-Load this file when: starting a task of feature 385 (its plan section's **Approach** block answers part A), or when the work
-resists (part B); part C holds the execution habits. v1 is drafted from the project's doctrine and the GM's request; the audit (`audit.md`) and each task's retro
-(`retro.md`) amend it. Each item names where it comes from; `audit #n` is pitfall n of `audit.md` (the GM's messages,
-the round arbiter's rulings and the feature reports of the two weeks to 2026-10-17).
+Load this file when: starting a task of any feature that writes a plan section (its **Approach** block answers part A), or when the
+work resists (part B); part C holds the execution habits. Each item names where it comes from: `audit #n` is pitfall n of
+`specs/385-approach-checklist/audit.md` (the GM's messages, the round arbiter's rulings and the feature reports of the two weeks to
+2026-10-17), and a bare `T<nn>` is a task of that feature (`retro.md` beside it).
 
 The checklist is a way to ask the questions in time. It is not a license to drop rules when they are inconvenient: a rule
 loosened, excepted or retired carries its reason at the point of change and on the research record's drawing page, and a rule

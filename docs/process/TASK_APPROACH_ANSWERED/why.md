@@ -4,6 +4,9 @@ can make the session ask in time where each constraint comes from, and whether i
 
 - **`one_checklist`: a list named by the plan is a step to remember, and a way round.** A thin list named by a plan would pass the
   refusal and skip the settled questions. A tree without the file asks nothing: there are no questions to read.
+- **`map_work_questioned`: these are rules of map work that nothing in the code can hold.** Asked while the plan is written, they are met
+  before the drawing is built. They are sorted by occasion, so a task reads only its own, and stand apart from the approach checklist,
+  whose items hold for a task of any kind. Each question cites the decision whose rule it asks, and that decision gives its reason.
 - **`where_section_owed`: the answers stand in the plan section, so a task that writes none is not asked.** Four stop there:
   - a task built inside another's section (`Built here:`) is judged by that section's answers;
   - a task briefed past review-tier `builder` writes no section, and the tier's batched review stands in its place
