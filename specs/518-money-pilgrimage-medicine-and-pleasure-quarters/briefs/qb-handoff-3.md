@@ -113,3 +113,87 @@ WAITS ON:
 
 FOR A CORRECTION TASK:
 - `research/questions/0497-what-did-a-masseur-a-letter-writer-washing-sewing-and-mending-cost.html` lists among what is missing any price before 1800 but two; 0544 now holds a court house's thanks to a masseur, 1743-44.
+
+## Session S4b
+
+All the items of its brief are done but Oito's payments (item 4), whose key is still another queue's: see WAITS ON. Five of its ten new keys are used. No continuation is written. Staging was merged first; it brought `zhang-wenqin-2010-jiading`.
+
+- SECTION=0533/what-did-a-packet-of-medicine-cost-and-what-did-a-household-spend
+- SECTION=0534/what-did-ginseng-and-imported-drugs-cost-by-weight
+- SECTION=0544/what-did-moxa-needles-and-massage-cost
+- SECTION=0545/what-did-a-week-of-a-doctors-medicine-cost
+- SECTION=0557/what-did-ginseng-and-drugs-cost-by-weight-in-china
+
+0557 is new: 0534 passed its size cap with the prices of 1854, so its China section moved there whole, under a short opening, with its notes; 0534 points to it with a `class="moved"` link. It is this queue's fifth question, as the brief's item 2 asked.
+
+### Verdicts changed
+
+The four archive searches have run (518b-1 to 518b-4), so every SILENT of this queue now stands and none is PROVISIONAL.
+
+- Q1, 0533: none. The Qimen house's 723 cash of 1803 stands beside its 4,372, by 0516; doctors' packets and Sakai's prices of 1842 are named by 0495. The corrected wordings: the bills are dated to a year of the rat; chief headmen, not the villages, asked for the Kumamoto shopkeeper's reward.
+- Q2, 0534, common Chinese drugs in Japan: ATTESTED for 1853-54 too, Edo wholesalers' selling prices by the kin of 230 momme (best rhubarb 72 to about 360, ephedra 48 to 120, best licorice 38 to 64). American ginseng: 10 to 34 monme a kin in a Nagasaki price book of 1823, far under the list's 120 to 350.
+- Q3, 0544, China, massage: ATTESTED ONLY FOR an English book's penny a half hour, 1843, a weak witness, beside S4's two cases. Moxa's material, Japan: 4 mon a hundred burns in a comic verse of 1775, as with Bakin in 1831.
+- Q4, 0545, "sen per course", China: ATTESTED ONLY FOR a mission's sick priest at Jiading, 1697: about 0.02 tael a dose, a hundred doses in ten lots, about a dose a day, so about 0.14 a week (this project's arithmetic). An ordinary household's course: SILENT. Japan: add ATTESTED ONLY FOR the sick of Edo's Asakusa holding jail, 2nd month of 1867, 0.2 monme a packet, 42 packets and 8.5 monme a head for the month.
+
+### Grids, the cells that changed
+
+| Q | before 1603 | 1600s | 1700s | 1800-1868 |
+|---|---|---|---|---|
+| Q2, Chinese drugs, Japan | empty | empty | as before | 1853-54 added |
+| Q3, moxa, Japan | empty | empty | 1775, the material alone | as before |
+| Q3, massage, China | empty | about 1600, a novel | empty | 1843, an English book |
+| Q4, Edo | empty | empty | as before | 1867 added |
+| Q4, China | empty | Jiading 1692, 1696-97 | empty | empty |
+
+### Canon beside the history (stands in no fragment)
+
+- E0423, a week's course for a townsman, 10 to 40 sen: China's week, 0.14 tael, is about 89 sen by goods (`songjiang-1680`) and 44 by days (3.5 at 12.48): ABOVE the estimate, as Japan's reckoning was. A dose is about 13 sen by goods.
+- The jail's month of 1867, 8.46 monme, is about 31 sen by goods (`edo-1860`), under 8 a week.
+- E0420: American ginseng of 1823 is 0.06 to 0.2 monme a momme, a few sen at most; no contradiction, another kind.
+- The estimate for moxa (E0421) and the ledger's `massage-full`: unchanged.
+
+### Sources and image numbers (archive row by `make archive-find KEY=<key>`)
+
+| key | images |
+|---|---|
+| shichu-torishimari-drugs-178-ndl-2588705 | 40 (left page), 41, 42, 44 |
+| ryodame-kakitome-asakusa-1867-ndl-2588263 | 23 (left), 25, 27 (right) |
+| zoku-hizakurige-9-ndl-1181389 | 332 (right) |
+| yanagidaru-10-ndl-876247 | 111 (right); 94 for its date, 1775 |
+| wright-1843-china-views-3 | text, pp. 51-52 |
+| standing: zhang-wenqin-2010-jiading | PDF pp. 97, 98, 106, 107 (5th, 6th, 14th, 15th of the file) |
+| standing: imamura-ninjinshi-3-ndl-1718597 | 193 (p. 361) and 211 (pp. 394-395) added |
+
+A page image is `https://dl.ndl.go.jp/api/iiif/<pid>/R<image, seven digits>/full/2400,/0/default.jpg`; the archive's own copy of a viewer page holds no image.
+
+### Where S4b differs from the pass and the brief
+
+- The sick-ward account IS dated: image 23 heads it, the Asakusa jail's prisoners of the 2nd month of Keio 3 (1867). It is one jail, not two.
+- Ten lots of ten doses in 1697, not eight: the 2nd of the 7th month (0.208, the page correcting a misprint) and one "within the ninth month" (0.175) are added.
+- 1854: no cause is named on images 40 to 44, so the page does not say "shortage". Best rhubarb's price reads 370 and the rise beside it gives 360; the page says so. The same slip, 64 for 65, is in the note on licorice.
+- Not used: Kane no waraji (2554703 image 18), 32 mon in a joke, its running hand not read with confidence.
+- Wright's description of the massage follows older books (Abel, 1818, who quotes a voyage of 1747-48); only the penny is his.
+
+### Checks
+
+- source-reader, all of S3b's owed round: ten new keys and the added notes of 2569855, 1718656 and Williams; and this session's notes, and the ten notes S4 left unread. 49 EDIT blocks were returned: 46 applied, three skipped for a held entry (below); the findings without a block were applied by hand. Answered with `make record-checked`.
+- NOT read by a reader: 0557's opening paragraphs against their notes, and `jiading-doctor` as written (the reader found the passage; S4b read it in the text).
+- source-reader still owed by `make record-owed`: 0533 `ledger-thirty`; 0534 `auction-horn-2`, `auction-horn-3`, `auction-musk-2` (all S3's, 1050433 and 2548878); and the arithmetic notes of 0533, 0534, 0544, 0545 and 0557, which cite no page.
+- For Q bundles: `make check-bundle Q=<n> NOTES=...` names every owed unit of the page, not the notes asked for, so a reader told to read a few must be answered with `Q= NOTES= REASON=`, never `BUNDLE=`.
+- A guard fault: `checks-open.json` keeps one list of proposed edits a subject, and it is emptied each time another reader of the same wave launches, so `make apply-edits` refused blocks that were verbatim in the round's replies (0533: four of its five replies' blocks were lost). Passed with `FREEZE_OK` and that reason, twice. For the coordinating session.
+- Owed to the check session: quote-check, record-format, intro-check and translation-check on the five questions, source-applicability on the new entries of S3, S3b and S4 (ten each) and S4b (five) and on the changed standing ones (zhang, qiu, xiong, morisada 6). NDL passages answer NOT-ON-PAGE: check them on the images.
+
+IMPLEMENTATION-CHECK LINES (all greps run again, no hit):
+- 0557: no code implements it - consumed by gm-assistant's money skill; searched: grep -rnIiE 'ginseng|licorice' l7r pool
+
+FOR THE MERGE:
+- Done here, since no tree holds them now: S3's lines for `44590-qiu-zhonglin-2008-drugs` and `39680-xiong-2015-qimen-household`, and S4's for `38990-morisada-manko-6-ndl`.
+- `research/sources/010-works-cited/40110-jin-ping-mei-cihua.html` (`pages9`): S4's line stands; in its READ comment "parts 04, 05, 07 and 10" becomes "parts 04, 05, 06, 07 and 10".
+- `research/sources/010-works-cited/34570-iwahashi-2010-zenmonme-tsugaru.html` (`pages9`) and `32820-ye-mengzhu-yueshibian.html` (`pages10`): S4's and S3's lines stand.
+- `specs/413-money-tooltip-on-the-record/backfill.md`: two more lines at its end, for 0557.
+
+WAITS ON:
+- `nenzi-2006-nukemairi` (`pages`, this feature's queue A): Oito's 「a twenty mon massage (8/29)」, 1862, for 0544, with the needles and moxa she "was able to afford"; her phlegm remedies at 50 and 100 mon and pills at 50 for 0533. Archived 5a/5a2904bf5363, p. 106 of the article; a merchant's family member from Honjo in Dewa, on the road to Ise.
+
+FOR A CORRECTION TASK:
+- S4's line on 0497 stands, and 0497's list of what is missing may name 0544's story-book 48 mon (about 1819).
