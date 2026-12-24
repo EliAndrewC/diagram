@@ -103,7 +103,7 @@ gate_program() {
     measure|preflight|work-budget-bundle|budget-change) GATE_AREA=measure ;;
     reviews) GATE_AREA=reviews ;;
     lane|lane-step) GATE_AREA=lane ;;
-    land|tick|backup-push) GATE_AREA=land ;;
+    land|tick|backup-push|meets-staging) GATE_AREA=land ;;
     task-start|task-unstart|task-withdraw|task-move|task-add|task-tag|set-down|phase-read) GATE_AREA=task ;;
     builder-tree|builder-brief|builder-done|queue|queue-add|builder-next|closing-split|own-split) GATE_AREA=task ;;
     pool-hold|pool-pause|pool-resume|pool-run|prioritize|paperwork-tree) GATE_AREA=task ;;

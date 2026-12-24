@@ -22,6 +22,8 @@ bar split before the conversion rollout). Every builder reads both.
   - It tests and builds nothing (516 T01): it confirms a green `make builder-checks` of exactly what the tree holds, and refuses at once
     where none stands. Anything written since the last green, your plan section too, wants `make builder-checks` once more just before the
     hand-in, with no `CRATE=` where no code moved: that compiles nothing. After a conflict you resolved in code, the refusal names its crates.
+  - `make builder-checks CRATE=` asks for that conflict before it compiles, and refuses naming the files: run the command it prints
+    (`ONTO_STAGING=1`), resolve, `git add` them, run that command again, then `make builder-checks`.
   - A conflict no rule resolves is left in the tree, its paths named: resolve them, `git add` those paths (the one hand `git add`
     in a pool tree) and run it again. A resume whose base moved meanwhile is applied again and names only what is new (461 T146).
   - To compile on `staging`'s tip before the hand-in: `make builder-done T= F= ONTO_STAGING=1` brings the tree's work there uncommitted and hands nothing in (494 T56).

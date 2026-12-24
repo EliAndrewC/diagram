@@ -25,3 +25,19 @@
 - **Rejected**: leaving parallel steps out of the day's telling: their memory and processor time are a cost the task line has read back
   too. Taking a step for parallel because it was built to run so: most plan reviews were dispatched with nothing left to do beside them.
 - **Reopens**: a ruling of the GM's, or a day's figures that show a parallel step slowing the builders by its load.
+
+## 2026-12-23: a conflict with staging is asked before a builder compiles
+
+- **Weighed**: the GM's words of 2026-12-23: "anytime we are about to kick off a compile in a builder ... that is the point at which we
+  should check for a merge conflict, because if we already know that there will be a merge conflict, then we will want to resolve it. ...
+  if you're in the builder, then the act of doing that will check for a conflict with staging and then bail immediately with an error
+  message directing you what to do next. ... go ahead and do it". Which commands refuse and which only tell.
+- **Taken**: a step of `make builder-checks`, `scripts/gates/meets-staging.sh`, its row in the list for `row_judged`, asked only where the
+  run would compile (`CRATE=` given, code changed): the reader refused it on the other runs, which it spares no compile. It asks the
+  hand-in's own question by the hand-in's own rules, so it refuses nothing the hand-in would take; a question that cannot be asked stops
+  nothing; `STAGING_CONFLICT_OK="<reason>"` goes on. `ONTO_STAGING=1`, the command it names, no longer asks a green of a resolution.
+- **Rejected**: a refusal in `make rust-test` and `make crate-checks`: a builder in the middle of its work would resolve one busy file
+  several times. They print one line. Merging `staging` into the tree unasked: the builder would not know its tree had moved.
+- **Reopens**: a hand-in that passed where this refused, or `STAGING_CONFLICT_OK` taken in more than 5 of the last 50 landed tasks (a GUESS).
+- **Measurements**: of 74 hand-ins from 19:58Z on 2026-12-23 to 00:23Z, 18 were refused for a conflict, in 13 of 40 tasks; 7 of those
+  compiled and tested again (the coordinating session's count).
