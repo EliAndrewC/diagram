@@ -309,6 +309,46 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T25": {
+   "section_sha256": "a0c9a6fa54fd50ff5acf541028950612e953fd8b0c1954d1eea1e7098c115fe5",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T25-D1",
+     "summary": "Documents and comments alone; no behavior changes",
+     "class": "within",
+     "why": "The task line is docs/tooling and asks for the rule on the card, why.md and history.md, a citation on fit() and an Asserts line; it asks for no code change."
+    },
+    {
+     "id": "T25-D2",
+     "summary": "clause_escaped is stated for a loop inside double quotes, with its limit (one level of quoting) recorded in why.md",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "295 FR-007 reads every clause escaped for the quoting it lands in. The task records the built behavior, and the build escapes one level; stating more would make the card false. The limit is disclosed and marked as standing until it is mended."
+    },
+    {
+     "id": "T25-D3",
+     "summary": "Both tests that pin the escaping assert the rule, where the task line says its test",
+     "class": "within",
+     "why": "Covers the asked-for test and the second clause writer; nothing is left out."
+    },
+    {
+     "id": "T25-D4",
+     "summary": "history.md dates the rule to 295 FR-007, T06, 2026-09-30, and FINISHED_RUN_REPORTED/history.md then names the rule",
+     "class": "within",
+     "why": "The task line attributes the build to 295 T06 and asks for the pointer."
+    },
+    {
+     "id": "T25-D5",
+     "summary": "The nested-quote defect (a ceiling that is a syntax error, or none, two quoting levels down) is found and not fixed here; filed as 524 T61, to land before 524 T48",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is a real defect against 295 FR-007, not a mere difference, so it may not be dropped. It is not: it has its own task, a landing order and a stated limit in why.md. Mending it is outside T25's line, which asks only that built behavior be documented, and 523 FR-001 has each task worked as its own line says. The ruling rests on that and on the filing, not on the plan's reason that this tree compiles nothing, which is convenience."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  },
  "blocks": {
@@ -356,6 +396,18 @@
   },
   "### T13 Approach (checklist part A)": {
    "sha256": "a3f0adac0f93c0edc13795686282ea960a4cacc956549c1363eb4a3ddaad71f4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T25 (a built rule its process decision does not state, found by 522 T63's scope check)": {
+   "sha256": "2b4cb7fb43010db4ddac03d2744fa25cb9df11dad4192d01aebfb9f613ea17c3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-24",
+   "declared": "spec-fidelity"
+  },
+  "### T25 Approach (checklist part A)": {
+   "sha256": "216d3cedfeffca8cf6f530428189db8c52a28941b69bbd5fe6d5bfe23ebf265e",
    "verdict": "CLEAR",
    "reviewed": "2026-12-24",
    "declared": "spec-fidelity"
@@ -562,6 +614,89 @@
      "summary": "KEY_CAP, CAP, MAX and HOLD_WAIT_S stay uncited, as belonging to other concerns",
      "class": "within",
      "why": "the task line names the resume's constants alone, and these are not among them"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T25 (a built rule its process decision does not state, found by 522 T63's scope check)",
+    "### T25 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T25-D1",
+     "summary": "Documents and comments alone; no behavior changes",
+     "class": "within",
+     "why": "The task line says the behavior is built (295 T06) and asks for the card rule, why, history, a citation, an Asserts line and the FINISHED_RUN_REPORTED pointer; 523 FR-001 adds nothing to it."
+    },
+    {
+     "id": "T25-D2",
+     "summary": "clause_escaped is stated for a loop inside double quotes, with its limit (one level of quoting) recorded in why.md",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "295 FR-007 says every clause is escaped for the quoting it lands in, and the stated limit is less than that. The task asks for the built rule to be stated, in its own words for the double quotes it lands in, and changes no code; a card claiming more than the code does would defeat its purpose. The limit is the built code's, recorded and not created here. This rules on documenting the limit, not on whether deeper quoting is a defect owed under 295 FR-007."
+    },
+    {
+     "id": "T25-D3",
+     "summary": "Both tests that pin the escaping (proof of life and ceiling) carry the Asserts line, where the task line says its test",
+     "class": "within",
+     "why": "The task line names both clauses, ceiling or proof of life; asserting on both covers what it asks and leaves nothing out."
+    },
+    {
+     "id": "T25-D4",
+     "summary": "The citation sits on fit() alone, the one function that escapes",
+     "class": "within",
+     "why": "The task line names fit() as the place of the citation."
+    },
+    {
+     "id": "T25-D5",
+     "summary": "history.md dates the rule to 295 FR-007, T06, 2026-09-30, and FINISHED_RUN_REPORTED/history.md names the rule in place of saying the card lacks it",
+     "class": "within",
+     "why": "Both are what the task line asks for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-12-24",
+   "blocks": [
+    "### T25 (a built rule its process decision does not state, found by 522 T63's scope check)",
+    "### T25 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T25-D1",
+     "summary": "Documents and comments alone; no behavior changes",
+     "class": "within",
+     "why": "The task line is docs/tooling and asks for the rule on the card, why.md and history.md, a citation on fit() and an Asserts line; it asks for no code change."
+    },
+    {
+     "id": "T25-D2",
+     "summary": "clause_escaped is stated for a loop inside double quotes, with its limit (one level of quoting) recorded in why.md",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "295 FR-007 reads every clause escaped for the quoting it lands in. The task records the built behavior, and the build escapes one level; stating more would make the card false. The limit is disclosed and marked as standing until it is mended."
+    },
+    {
+     "id": "T25-D3",
+     "summary": "Both tests that pin the escaping assert the rule, where the task line says its test",
+     "class": "within",
+     "why": "Covers the asked-for test and the second clause writer; nothing is left out."
+    },
+    {
+     "id": "T25-D4",
+     "summary": "history.md dates the rule to 295 FR-007, T06, 2026-09-30, and FINISHED_RUN_REPORTED/history.md then names the rule",
+     "class": "within",
+     "why": "The task line attributes the build to 295 T06 and asks for the pointer."
+    },
+    {
+     "id": "T25-D5",
+     "summary": "The nested-quote defect (a ceiling that is a syntax error, or none, two quoting levels down) is found and not fixed here; filed as 524 T61, to land before 524 T48",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is a real defect against 295 FR-007, not a mere difference, so it may not be dropped. It is not: it has its own task, a landing order and a stated limit in why.md. Mending it is outside T25's line, which asks only that built behavior be documented, and 523 FR-001 has each task worked as its own line says. The ruling rests on that and on the filing, not on the plan's reason that this tree compiles nothing, which is convenience."
     }
    ]
   }

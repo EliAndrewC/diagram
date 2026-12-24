@@ -38,6 +38,11 @@ wait that can only find itself, and a waiter already spinning is named.
   `POLL_OK` wait is given one too: the escape says the wait is wanted, not that it may last for ever. The
   rule covers only the clause the guard adds: `make wait-for`'s own ceiling cites this decision under no rule, and `make
   verify-wait`'s ceiling and writer-gone exit 5 are cited nowhere, their owner unsettled (history.md).
+- **`clause_escaped`: the guard's rewrite must not break the command it bounds.** Both clauses hold a `"`, which would close the
+  string the loop stands in, and the ceiling's `$` would be read by the outer shell, before the loop runs. Inside single quotes
+  nothing is escaped, since no clause holds a single quote. Its limit: one level is escaped, so in a string itself
+  quoted inside double quotes a loop after a separator (`bash -c "bash -c \"x; until ...\""`) gets a ceiling escaped once where
+  it needs twice, a syntax error when it runs; a loop directly after that inner quote is not read as one and gets no clause.
 - **`no_self_match`: a wait that matches its own command can never end, and no rewrite fixes it.** A pattern whose text stands
   in its own command matches that command's shell, bracketed or not, so a `pgrep` wait never ends and a `pkill` kills its own
   shell. So a pattern still matching its command after `NO_POLLING`'s bracketing and scoping is refused, the escaped path as

@@ -38,7 +38,7 @@
   told of feature 295's fixes to four guards and a runner; another also named the live make and the dead producer's waiter.
 - **Rejected**: keeping them: the finished-run guard's reading of a waiter is `LIVE_RUN_NOT_ABANDONED.watched_passes`, the dead
   waiter `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`, an inserted clause's escaping for its quotes
-  `WAIT_BOUNDED_BY_PRODUCER`'s (its card does not state it yet: 523 T25), the periodic report `NO_POLLING.periodic_reports`, a
+  `WAIT_BOUNDED_BY_PRODUCER.clause_escaped` (on its card since 523 T25), the periodic report `NO_POLLING.periodic_reports`, a
   `sleep` being a busy-wait only inside a loop `NO_POLLING.busy_waits`, the review-round reading `LATER_ROUND_READS_DIFF`'s and
   the page-session runner `HEADLESS_SESSION_RESUMED`'s, so a copy could drift from its owner.
 - **Taken**: each left to its owner, the split 483 T33 made of the same row in `NO_POLLING`. No rule changed.

@@ -10,6 +10,8 @@ Every wait the no-poll guard lets through ends: with its writer gone, at its cei
   of `WAIT_CEILING_S` (90 minutes, a GUESS) in its own condition, a `for` loop's in its body: past it the loop prints `WAIT
   TIMED OUT` and exits 4. A command already holding `WAIT TIMED OUT` is left alone; a longer wait is launched
   again.
+- `clause_escaped`: a proof-of-life or ceiling clause put into a loop inside double quotes (`bash -c "until ..."`) has its own
+  `"` and `$` escaped, so the command still parses; outside quotes or inside single ones it is added as it stands.
 - `no_self_match`: a `pgrep -f` or `pkill -f` pattern that still matches its own command's text after `NO_POLLING`'s
   corrections is refused, `POLL_OK` or not, naming the PID and log forms to wait by instead.
 - `dead_waiter_reported`: a loop holding a `sleep` one of whose existing paths `writer_alive` reads gone is named with its pid,
