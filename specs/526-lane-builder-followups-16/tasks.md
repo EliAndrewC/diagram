@@ -11,3 +11,5 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T14 [kind: mechanism/tooling] task-tag takes [perf] and [benefit: <n> min/day, <source>] on a standing task's line, so a task that turns out to save time can be ranked by it (RN-256); 524 T10 and T33 are tagged by it
       research: rendering
+- [ ] T15 [kind: local/tooling] git's own cleanup runs once a night and not after a commit: at its default of 6,700 loose objects it ran for 60 to 90 s after nearly every commit on 2026-12-24; gc.auto 30000 was set by hand at 12:09 PM ET and nothing in the repository carries it
+      research: rendering
