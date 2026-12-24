@@ -4,7 +4,7 @@ use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use serde_json::json;
+use serde_json::{json, Value};
 
 use super::{cli, decide, judge, last_line, last_type, report, scan, Limits};
 use l7r_base::session::Session;
@@ -20,12 +20,13 @@ fn dir(tag: &str) -> l7r_base::tempdir::Held<PathBuf> {
 
 // A transcript ending on a record of `kind`, last written `age` seconds ago.
 fn agent(d: &Path, id: &str, kind: &str, age: u64) {
+    ending(d, id, &json!({ "type": kind }), age);
+}
+
+// A transcript whose last record is `last`, written `age` seconds ago.
+fn ending(d: &Path, id: &str, last: &Value, age: u64) {
     let p = d.join(format!("agent-{id}.jsonl"));
-    std::fs::write(
-        &p,
-        format!("{{\"type\":\"assistant\"}}\n{{\"type\":\"{kind}\"}}\n"),
-    )
-    .unwrap();
+    std::fs::write(&p, format!("{{\"type\":\"assistant\"}}\n{last}\n")).unwrap();
     let f = std::fs::File::options().write(true).open(&p).unwrap();
     f.set_modified(SystemTime::now() - Duration::from_secs(age))
         .unwrap();
@@ -68,6 +69,57 @@ fn only_a_transcript_ending_on_a_user_record_and_standing_still_is_stalled() {
             && got[0].ends_with(&format!("ack {} stall", d.display()))
     );
     assert!(report(Path::new("/no/such/dir"), &limits(), None).is_empty());
+}
+
+// An agent a workflow launched writes under `workflows/<run>/`: its stall is reported with its run, listed and acknowledged as the
+// session's own agents' are.
+// Asserts AGENT_STALL_REPORTED.stall_reported.
+// Asserts AGENT_STALL_REPORTED.ack_ends_it.
+// Asserts AGENT_STALL_REPORTED.pending_listed.
+#[test]
+fn a_stalled_agent_of_a_workflow_is_reported() {
+    let d = dir("workflow");
+    let run = d.join("workflows/wf_1");
+    std::fs::create_dir_all(&run).unwrap();
+    std::fs::write(d.join("workflows/note.txt"), "").unwrap();
+    std::fs::write(run.join("journal.jsonl"), "").unwrap();
+    agent(&d, "own", "user", 600);
+    agent(&run, "hung", "user", 600);
+    agent(&run, "live", "user", 0);
+    let got = report(&d, &limits(), None);
+    assert_eq!(got.len(), 2);
+    assert!(got[0].contains("STALLED hung:") && got[0].contains("resumeFromRunId wf_1"));
+    assert!(got[0].ends_with(&format!("ack {} hung", d.display())));
+    assert!(got[1].contains("STALLED own:") && !got[1].contains("resumeFromRunId"));
+    let at = d.to_str().unwrap();
+    assert_eq!(cli(&args(&["pending", at])).stdout, "hung\nlive\nown\n");
+    assert_eq!(cli(&args(&["ack", at, "hung"])).code, 0);
+    assert_eq!(report(&d, &limits(), None).len(), 1);
+}
+
+// A `user` record that ends its agent's work is no stall: a structured answer taken, or the last word of an agent that was stopped.
+// A request to the model that got no reply is one.
+// Asserts AGENT_STALL_REPORTED.stall_shape.
+#[test]
+fn a_stall_is_a_record_that_waits_for_a_reply() {
+    let d = dir("ended");
+    let result = json!([{"type": "tool_result", "content": "Structured output provided"}]);
+    let answer =
+        |ends: bool| json!({"type": "user", "toolEndsTurn": ends, "message": {"content": result}});
+    ending(&d, "answered", &answer(true), 600);
+    for (id, text) in [
+        ("stopped", "[Request interrupted by user]"),
+        ("cut", "[Request interrupted by user for tool use]"),
+    ] {
+        let said =
+            json!({"type": "user", "message": {"content": [{"type": "text", "text": text}]}});
+        ending(&d, id, &said, 600);
+    }
+    assert!(report(&d, &limits(), None).is_empty());
+    ending(&d, "waiting", &answer(false), 600);
+    agent(&d, "asked", "api-request", 600);
+    let got = report(&d, &limits(), None);
+    assert!(got.len() == 2 && got[0].contains("STALLED asked:"));
 }
 
 // Asserts AGENT_STALL_REPORTED.ack_ends_it.
@@ -117,7 +169,7 @@ fn the_last_record_is_read_whole_from_the_end() {
     assert_eq!(last_type(&folder), None);
     assert!(scan(&d, 0, u64::MAX)
         .iter()
-        .any(|(id, _, kind)| id == "folder" && kind == "-"));
+        .any(|s| s.id == "folder" && s.kind == "-"));
 }
 
 // Asserts AGENT_STALL_REPORTED.stall_reported.
@@ -135,7 +187,7 @@ fn a_prompt_reports_the_sessions_stalls_and_records_them() {
     agent(&d, "s", "user", 600);
     let got = judge(&event, &s, &l);
     assert!(
-        matches!(&got[..], [Answer::Print(t)] if t.starts_with("agent-stall: STALLED s:") && t.ends_with("(scripts/hooks/agent-stall-hooks.sh)."))
+        matches!(&got[..], [Answer::Print(t)] if t.starts_with("agent-stall: STALLED s:") && t.ends_with(" s"))
     );
     let none = Event {
         name: "UserPromptSubmit".to_owned(),
@@ -186,7 +238,7 @@ fn a_short_last_record_is_read_in_a_few_kilobytes() {
 fn a_stale_transcript_is_read_again_only_when_it_moves() {
     let d = dir("kept");
     agent(&d, "a", "user", 600);
-    let kind = |d: &Path| scan(d, 300, u64::MAX)[0].2.clone();
+    let kind = |d: &Path| scan(d, 300, u64::MAX)[0].kind.clone();
     assert_eq!(kind(&d), "user");
     let p = d.join("agent-a.jsonl");
     let at = std::fs::metadata(&p).unwrap().modified().unwrap();
