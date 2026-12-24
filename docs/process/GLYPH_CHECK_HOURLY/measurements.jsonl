@@ -1,0 +1,1 @@
+{"date":"2026-10-12","command":"git log --format=%H -- specs/<feature> | wc -l, for features 375 and 328 (375 plan D58)","result":"137 commits to 375's directory and 476 to 328's, over their whole histories"}

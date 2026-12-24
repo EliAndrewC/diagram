@@ -1,0 +1,252 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/gate/crates/measure_time/src/measure/task_time/listed.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.compile_by_crate"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.between_turns_apart"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.time_by_piece"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time/columns.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.compile_by_crate"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time/columns.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.time_by_piece"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time/columns/flight.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.between_turns_apart"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time/columns/ran.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.noop_told"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time/columns/ran.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.noop_told"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.noop_told"
+    }
+  ],
+  "named_by": [
+    "docs/process/audits/citation-trials/522-T04.md",
+    "docs/process/claims-index.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-24/citation-trials/GATE_TIME_ATTRIBUTED.md",
+    "docs/records/review-ledger/2026-12-102.md",
+    "rust/gate/crates/measure_time/src/measure/task_time/listed.rs",
+    "rust/gate/crates/measure_time/src/measure/task_time/listed_tests.rs",
+    "rust/gate/crates/measure_where/src/measure/where_time.rs",
+    "rust/gate/crates/measure_where/src/measure/where_time/columns.rs",
+    "rust/gate/crates/measure_where/src/measure/where_time/columns/flight.rs",
+    "rust/gate/crates/measure_where/src/measure/where_time/columns/flight/tests.rs",
+    "rust/gate/crates/measure_where/src/measure/where_time/columns/ran.rs",
+    "rust/gate/crates/measure_where/src/measure/where_time/columns/ran_tests.rs",
+    "rust/gate/crates/measure_where/src/measure/where_time/columns/tests.rs",
+    "rust/gate/crates/measure_where/src/measure/where_time/columns/waits_tests.rs",
+    "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",
+    "rust/gate/crates/rustc/src/rustc/phase.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/compiled.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "docs/process/audits/compile-noop-threshold.md"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "385 T77"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "385 T89"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "385 T90"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "451 T08"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "451 T09"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "451 T522"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "451 T528"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "522 T04"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "522 T65"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "523 T04"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "rust/gate/crates/measure_time/src/measure/task_time/listed.rs"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "rust/gate/crates/measure_where/src/measure/where_time.rs"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "rust/gate/crates/measure_where/src/measure/where_time/columns/flight/tests.rs"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "rust/gate/crates/measure_where/src/measure/where_time/columns/ran.rs"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "rust/gate/crates/measure_where/src/measure/where_time/columns/ran_tests.rs"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "rust/gate/crates/measure_where/src/measure/where_time/columns/tests.rs"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "rust/gate/crates/measure_where/src/measure/where_time/tests.rs"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/phase.rs"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements.jsonl",
+      "name": "docs/process/audits/compile-noop-threshold.md"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements.jsonl",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements.jsonl",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements.jsonl",
+      "name": "451 T522"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GATE_TIME_ATTRIBUTED.between_turns_apart"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GATE_TIME_ATTRIBUTED.compile_by_crate"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GATE_TIME_ATTRIBUTED.noop_told"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GATE_TIME_ATTRIBUTED.time_by_piece"
+    },
+    {
+      "file": "rust/gate/crates/measure_time/src/measure/task_time/listed.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.compile_by_crate"
+    },
+    {
+      "file": "rust/gate/crates/measure_time/src/measure/task_time/listed_tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.compile_by_crate"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.between_turns_apart"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.time_by_piece"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time/columns.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.compile_by_crate"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time/columns.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.time_by_piece"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time/columns/flight.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.between_turns_apart"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time/columns/flight/tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.between_turns_apart"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time/columns/ran.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.noop_told"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time/columns/ran_tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.compile_by_crate"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time/columns/ran_tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.noop_told"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time/columns/tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.compile_by_crate"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time/columns/tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.time_by_piece"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time/columns/waits_tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.between_turns_apart"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.between_turns_apart"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.compile_by_crate"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.time_by_piece"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.noop_told"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/compiled.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.noop_told"
+    }
+  ]
+}

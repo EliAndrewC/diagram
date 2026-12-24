@@ -7,7 +7,10 @@ use l7r_base::tool::ask;
 use super::top;
 use crate::{output, run, Said};
 
+mod carries;
 mod picks;
+mod pool;
+mod remotes;
 
 // One step of the script: a file written or removed under both repositories, or a git command run in both.
 enum Step {
@@ -47,6 +50,8 @@ const SCRIPT: &[Step] = &[
     Git("diff --name-status"),
     Git("diff -U0 HEAD -- a.md"),
     Git("diff -U0"),
+    Git("diff --name-only -Gthree HEAD"),
+    Git("diff --name-only -G2 HEAD"),
     Git("status --porcelain"),
     Git("status --porcelain -- sub fresh"),
     Git("status --porcelain -z --no-renames --untracked-files=normal"),
@@ -85,6 +90,27 @@ const SCRIPT: &[Step] = &[
     Git("rev-parse -q --verify HEAD:none.md"),
     Git("hash-object -- a.md"),
     Git("hash-object -- none.md"),
+    // the tracked and the untracked files together, those a pattern names, and a file's kind and size
+    Git("ls-files -co --exclude-standard --"),
+    Git("ls-files -coz --exclude-standard -- sub/*.md *resh*.m* a.md"),
+    Git("ls-files -z --cached -- *.md"),
+    Git("ls-files -- :(glob)sub/** :(glob)a.*"),
+    Git("ls-files --others -- sub"),
+    Git("cat-file -t HEAD"),
+    Git("cat-file -t HEAD:a.md"),
+    Git("cat-file -s HEAD:a.md"),
+    Git("cat-file -t HEAD:none.md"),
+    // a search of the disk and of a commit
+    Git("grep -I --no-color -E ^(t|n)[a-z]+$ -- a.md sub"),
+    Git("grep -I --no-color --untracked -E ^(t|n)[a-z]+$ -- a.md sub"),
+    Git("grep -I --no-color -E ^(t|n)[a-z]+$ HEAD -- a.md"),
+    Git("grep -h -F -- three HEAD"),
+    Git("grep -h -F -- (three HEAD"),
+    Git("grep -h -F -- three nowhere"),
+    Git("grep --untracked -lF -e n -- fresh sub"),
+    Git("grep -h -F -e n -- ../outside"),
+    Git("grep -l -z -F --no-color -e four -e clean HEAD --"),
+    Git("grep -h -F -e clean -e none"),
     // one path committed beside what is staged, then the rest by -a
     Git("commit -q -m two -- sub/deep/x.md"),
     Git("status --porcelain"),
@@ -107,6 +133,8 @@ const SCRIPT: &[Step] = &[
     Git("status --porcelain -z"),
     Git("status --porcelain -z --no-renames"),
     Git("diff --cached -M --name-status"),
+    Git("diff --cached -M --name-status -z"),
+    Git("diff --cached --no-renames --name-status"),
     Git("diff --cached -U0"),
     Git("diff --cached --name-only --diff-filter=D"),
     Git("restore --staged moved/ok.md"),
@@ -122,11 +150,28 @@ const SCRIPT: &[Step] = &[
     Git("ls-tree -r --name-only origin/main -- sub"),
     Git("ls-tree -r --name-only HEAD -- none"),
     Git("ls-tree -r --name-only nowhere -- sub"),
+    Git("ls-tree --name-only HEAD:sub"),
+    Git("ls-tree --name-only HEAD:none"),
+    Git("ls-tree -r HEAD"),
+    // a commit by its place behind another
+    Git("show HEAD~1:a.md"),
+    Git("show HEAD~2:a.md"),
+    Git("show HEAD~99:a.md"),
+    Git("rev-parse --verify -q HEAD~99^{commit}"),
+    Git("rev-parse --verify --quiet --all^{commit}"),
+    Git("rev-parse --short nowhere"),
     // what each commit changed, and when
     Git("log -1 --format=%ct"),
     Git("log --format=@%ct --name-only --since=7.days"),
     Git("log --format=@%ct --name-only origin/main..HEAD"),
     Git("log --format=@%ct nowhere"),
+    // the commits that changed a file, or added it
+    Git("log --format=@%ct -- a.md"),
+    Git("log --format=@%ct -- none.md"),
+    Git("log --format=@%ct -- ../outside"),
+    Git("log --diff-filter=A --format=@%ct -- a.md"),
+    Git("log --diff-filter=A --format=%H -1 HEAD -- a.md"),
+    Git("diff -M --name-status 4b825dc642cb6eb9a060e54bf8d69288fbee4904 -- moved"),
     Git("show -s --format=%ct HEAD"),
     Git("diff --numstat origin/main -- a.md"),
     // a merge both sides stop, on a file each changed, one each added and one each side alone removed
@@ -157,12 +202,17 @@ const SCRIPT: &[Step] = &[
     Git("commit -q -m ours"),
     Git("diff --name-only main...side"),
     Git("diff --name-only nowhere...side"),
+    Git("merge-tree --write-tree main nowhere"),
+    Git("merge-tree --write-tree main side"),
+    Git("merge-tree --write-tree main main"),
     Git("merge -q --no-edit nowhere"),
     Git("merge -q --abort"),
     Git("merge -q --no-edit side"),
     Git("diff --name-only --diff-filter=U"),
     Git("ls-files -u"),
     Git("ls-files -u -- both.md"),
+    Git("ls-files"),
+    Git("ls-files -co --exclude-standard"),
     Git("rev-parse -q --verify :1:both.md"),
     Git("show :2:both.md"),
     Git("show :3:both.md"),
@@ -211,6 +261,8 @@ const SCRIPT: &[Step] = &[
     Git("log --no-walk=unsorted --format=%H%x00%B%x1e"),
     // moves, and what git will not move or remove
     Git("mv -- other.md sub/other.md"),
+    Git("mv sub/other.md sub/again.md"),
+    Git("mv sub/again.md sub/other.md"),
     Git("mv -- none.md x.md"),
     Git("mv -- a.md side.md"),
     Git("status --porcelain"),
@@ -220,6 +272,8 @@ const SCRIPT: &[Step] = &[
     Git("reset -q --hard"),
     Git("checkout -q main"),
     Git("config user.name t"),
+    Git("config user.name"),
+    Git("config none.such"),
     // what is thrown away
     Write("a.md", "lost\n"),
     Git("checkout -- a.md"),
@@ -231,6 +285,10 @@ const SCRIPT: &[Step] = &[
     Git("update-ref -d refs/remotes/origin/main"),
     Git("merge-base HEAD origin/main"),
     Git("commit -q --allow-empty -m five"),
+    Git("reset -q --hard HEAD~1"),
+    Git("reset -q --hard nowhere"),
+    Git("status --porcelain"),
+    Git("diff --name-only side"),
     Git("checkout -q --detach HEAD"),
     Git("commit -q --allow-empty -m six"),
     Git("symbolic-ref HEAD refs/heads/unborn"),
@@ -341,10 +399,17 @@ fn compared(script: &[Step]) {
             Git(words) => {
                 let mut ours = run(&held, &words.split(' ').collect::<Vec<_>>());
                 let theirs = asked.next().unwrap();
-                // why a commit was refused, or where a merge stopped, is prose no guard reads
-                if ["commit -", "merge ", "revert ", "cherry-pick "]
-                    .iter()
-                    .any(|w| words.contains(w))
+                // why a commit was refused, or where a merge stopped, is prose no guard reads; a tree's id is not git's
+                if [
+                    "commit -",
+                    "merge ",
+                    "merge-tree ",
+                    "revert ",
+                    "cherry-pick ",
+                    "write-tree",
+                ]
+                .iter()
+                .any(|w| words.contains(w))
                 {
                     ours.out.clone_from(&theirs.out);
                 }
@@ -402,4 +467,86 @@ fn a_git_started_by_hand_prints_what_the_real_one_prints() {
         said.push(questions(at));
     }
     assert_eq!(said[0], said[1]);
+}
+
+// The lane's questions: what one branch holds that another lacks, which commits a ref holds, the refs under a prefix, and when a ref
+// last moved, each commit and move at the time its command gives. Asked of both gits on one history of two sides.
+#[test]
+fn a_history_s_refs_and_reach_are_told_as_the_real_git_tells_them() {
+    use std::process::Command;
+    let given = |at: &str, date: u64, words: &[&str], asks: &str| {
+        let mut cmd = Command::new("git");
+        cmd.args(["-C", at, "-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(words)
+            .env("GIT_COMMITTER_DATE", format!("@{date} +0000"));
+        let done = match output(&cmd, asks) {
+            Some(done) => done,
+            None => l7r_base::spawn::fed(&mut cmd, asks.to_owned()).unwrap(),
+        };
+        let text = String::from_utf8(done.stdout).unwrap();
+        (done.status.success(), text)
+    };
+    let told = |at: &str| {
+        let git = |date: u64, words: &[&str]| given(at, date, words, "").1.trim().to_owned();
+        let mut ids: Vec<String> = Vec::new();
+        for (date, name) in [(1000, "a"), (2000, "b"), (3000, "c")] {
+            if name == "c" {
+                git(date, &["checkout", "-q", "-b", "side", &ids[0]]);
+            }
+            git(date, &["commit", "-q", "--allow-empty", "-m", name]);
+            ids.push(git(date, &["rev-parse", "HEAD"]));
+        }
+        git(4000, &["update-ref", "refs/heads/develop", &ids[1]]);
+        git(5000, &["update-ref", "refs/heads/develop", &ids[1]]);
+        git(6000, &["update-ref", "refs/l7r/done/1-T1", &ids[2]]);
+        git(7000, &["update-ref", "refs/remotes/origin/main", &ids[0]]);
+        let moved = |name| ["log", "-g", "-1", "--date=unix", "--format=%gd", name, "--"];
+        let format = "--format=%(refname)%09%(objectname)%09%(worktreepath)";
+        let on_stdin = format!("{}\n{}\n", ids[1], ids[2]);
+        let kinds = ["cat-file", "--batch-check=%(objectname) %(objecttype)"];
+        let common = format!("{at}/.git");
+        let said = [
+            given(
+                at,
+                1,
+                &["log", "-1", "--format=%H %ct", "develop", "--"],
+                "",
+            ),
+            given(at, 1, &["log", "--format=%ct", "side..develop", "--"], ""),
+            given(at, 1, &moved("refs/heads/develop"), ""),
+            given(at, 1, &moved("refs/remotes/origin/main"), ""),
+            given(at, 1, &moved("refs/heads/none"), ""),
+            given(at, 1, &["rev-list", "--count", "main..side", "--"], ""),
+            given(at, 1, &["rev-list", "--count", "side..none", "--"], ""),
+            given(at, 1, &["rev-list", "--stdin", "^main"], &on_stdin),
+            given(at, 1, &kinds, &format!("{}\ndevelop\nnone\n", ids[2])),
+            given(
+                at,
+                1,
+                &["for-each-ref", format, "refs/l7r/done/", "refs/heads"],
+                "",
+            ),
+            given(at, 1, &["for-each-ref", format, "refs/heads/dev"], ""),
+            given(at, 1, &["for-each-ref"], ""),
+            given("/", 1, &["--git-dir", &common, "rev-parse", "develop"], ""),
+        ];
+        // the ids differ between the two gits: each is named by its commit
+        said.map(|(ok, mut text)| {
+            for (id, name) in ids.iter().zip(["<a>", "<b>", "<c>"]) {
+                text = text.replace(id, name);
+            }
+            (ok, text.replace(at, "<top>"))
+        })
+    };
+    let (real, held) = (top("reach-real"), top("reach-held"));
+    let made = ask(
+        Path::new(real.as_str()),
+        "git",
+        &["init", "-q", "-b", "main"],
+        "",
+    );
+    assert!(made.ok());
+    let theirs = told(&real);
+    assert!(run(&held, &["init", "-q", "-b", "main"]).ok());
+    assert_eq!(told(&held), theirs);
 }

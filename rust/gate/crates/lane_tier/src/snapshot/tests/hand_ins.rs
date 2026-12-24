@@ -48,7 +48,7 @@ fn step_with(w: &World, m: &Suites) -> bool {
 fn step_while(w: &World, m: &Suites, meanwhile: &dyn Fn()) -> bool {
     let checks = checks();
     let clock = || 100.0;
-    let t = |c: &str| tree(&w.common, c);
+    let t = |c: &str| brought(&w.common, c);
     let ran = std::cell::Cell::new(false);
     let make = |tree: &Path, target: &str, attempt: &Path| {
         if !ran.replace(true) {

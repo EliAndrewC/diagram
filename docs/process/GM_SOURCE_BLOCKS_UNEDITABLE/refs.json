@@ -1,0 +1,220 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/written.rs",
+      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
+      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.block_bounds"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
+      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.block_bounds"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
+      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.blocks_kept"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
+      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.blocks_kept"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
+      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.blocks_kept"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
+      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.gm_instruction_escape"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
+      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.gm_instruction_escape"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
+      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.gm_instruction_escape"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
+      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.own_text_outside"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
+      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
+      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
+      "citation": "// PROCESS: `GM_SOURCE_BLOCKS_UNEDITABLE`"
+    }
+  ],
+  "named_by": [
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/HOUSE_STYLE_CORRECTED/refs.json",
+    "docs/process/HOUSE_STYLE_CORRECTED/why.md",
+    "docs/process/README_WRITTEN_BY_GM/history.md",
+    "docs/process/audits/citation-trials/522-T09.md",
+    "docs/process/audits/guards-gm-words.md",
+    "docs/process/claims-index.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-24/citation-trials/GM_SOURCE_BLOCKS_UNEDITABLE.md",
+    "docs/records/review-ledger/2026-12-108.md",
+    "rust/guard/shared/tree_walk/src/tree/written.rs",
+    "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
+    "rust/guard/tree_rules/src/guards/source_block_hooks/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/history.md",
+      "name": "docs/gm-rulings/part-12.md"
+    },
+    {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/history.md",
+      "name": "specs/170-escapes-with-reasons/spec.md"
+    },
+    {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/history.md",
+      "name": "specs/479-process-idents/plan.md"
+    },
+    {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/history.md",
+      "name": "specs/496-retire-spec-kit/archive/plan-done/007-T27-T27.md"
+    },
+    {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/history.md",
+      "name": "168 T07"
+    },
+    {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/history.md",
+      "name": "479 T16"
+    },
+    {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/history.md",
+      "name": "479 T19"
+    },
+    {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/history.md",
+      "name": "496 T11"
+    },
+    {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/history.md",
+      "name": "496 T27"
+    },
+    {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/history.md",
+      "name": "496 T33"
+    },
+    {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/history.md",
+      "name": "522 T09"
+    },
+    {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/history.md",
+      "name": "522 T95"
+    },
+    {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/history.md",
+      "name": "523 T37"
+    },
+    {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/ident.json",
+      "name": "rust/guard/shared/tree_walk/src/tree/written.rs"
+    },
+    {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/source_block_hooks.rs"
+    },
+    {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/measurements/results/2026-12-24T08-24-05Z/commands.txt",
+      "name": "docs/gm-rulings/part-12.md"
+    },
+    {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/measurements/results/2026-12-24T08-24-05Z/commands.txt",
+      "name": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/decision.md"
+    },
+    {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/measurements/results/2026-12-24T08-24-05Z/commands.txt",
+      "name": "496 T33"
+    },
+    {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/why.md",
+      "name": "specs/170-escapes-with-reasons/spec.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.block_bounds"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.blocks_kept"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.gm_instruction_escape"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.own_text_outside"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/written.rs",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.block_bounds"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.blocks_kept"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.gm_instruction_escape"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.own_text_outside"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks/tests.rs",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.block_bounds"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks/tests.rs",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.blocks_kept"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks/tests.rs",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.gm_instruction_escape"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks/tests.rs",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.own_text_outside"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks/tests.rs",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
+    }
+  ]
+}

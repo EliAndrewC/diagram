@@ -1,0 +1,4 @@
+make guard-log GUARD=gm-tree SINCE=2026-08-30
+make guard-log GUARD=gm-tree SINCE=2026-08-30 EVENT=blocked
+make guard-log GUARD=gm-tree SINCE=2026-08-30 EVENT=escaped
+make guard-log SINCE=2026-08-30   # its first row, the oldest the log still holds

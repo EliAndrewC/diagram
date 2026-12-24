@@ -961,3 +961,24 @@ fn a_ledger_row_moved_whole_to_another_month_file_is_in_scope() {
         }
     }
 }
+
+// A finding filed in the successor of a feature at its cap writes the successor's plan as well as its tasks: each is in scope as the
+// feature's own is, and its spec and another feature's records are not.
+#[test]
+fn a_full_feature_s_successor_s_records_are_in_scope() {
+    let dir = l7r_base::tempdir::TempDir::new("scope-successor");
+    let put = |path: &str, text: &str| {
+        let at = dir.path().join(path);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(at, text).unwrap();
+    };
+    put("specs/449-x/spec.md", "# X\n\n**Successors**: 450\n");
+    put("specs/449-x/tasks.md", "- [ ] T1 one\n");
+    put("specs/450-y/tasks.md", "- [ ] T1 its own\n");
+    let next = super::successors(dir.path(), "449-x");
+    assert_eq!(next, ["450-y"]);
+    let takes = |path: &str| super::of_successor(&next, path);
+    assert!(takes("specs/450-y/tasks.md") && takes("specs/450-y/plan.md"));
+    assert!(takes("specs/450-y/tasks/01-t1-to-t9.md"));
+    assert!(!takes("specs/450-y/spec.md") && !takes("specs/451-z/plan.md"));
+}

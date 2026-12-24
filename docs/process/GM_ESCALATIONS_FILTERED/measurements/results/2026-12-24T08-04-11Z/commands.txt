@@ -1,0 +1,7 @@
+# at 367ce0e13e, each count its lines by the fourth column
+make guard-log GUARD=escalation SINCE=2026-12-01 EVENT=blocked    # 108 question-unfiltered, 43 offer-unfiltered, 13 gm-ready, 11 kept-unnamed, 0 findings-unfiltered
+make guard-log GUARD=escalation SINCE=2026-12-01 EVENT=escaped    # 0
+make guard-log GUARD=owed SINCE=2026-12-01 EVENT=blocked          # 125 owed-open, 34 deferred-one-off, 2 filing-put-off
+make guard-log GUARD=owed SINCE=2026-12-01 EVENT=escaped          # 448 OWED_OK, 6 FILING_WAITS_OK
+make guard-log GUARD=promise SINCE=2026-12-01 EVENT=blocked       # 26 promise-unruled, 1 not-enforced-unsaid
+make guard-log GUARD=promise SINCE=2026-12-01 EVENT=escaped       # 33 PROMISE_OK

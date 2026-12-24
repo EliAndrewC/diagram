@@ -1,0 +1,5 @@
+# at 811d9cbb70, the log from 2026-11-24 to 2026-12-24
+make guard-log EVENT=escaped | tail -1                                      # 27939 firing(s)
+make guard-log EVENT=blocked | grep -c -- '-no-reason'                      # 1271
+make guard-log EVENT=blocked | grep -c 'APPROACH_WHY-no-reason'             # 1195
+make guard-log EVENT=escaped | grep -c 'pair-ok-review'                     # 1

@@ -1,7 +1,11 @@
 {
   "label": "RULED",
+  "summary": "No session of this repository writes in gm-assistant's main working tree.",
   "values": [],
-  "triggers": [{"kind": "event", "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"}],
-  "enforcement": [{"kind": "tool", "what": "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs cites it"}],
-  "self_assessment": {"none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"}
+  "triggers": [{"kind": "event", "case": "the guard refuses a command that writes nothing in the tree, or its escape is used, as make guard-log GUARD=gm-tree shows"}],
+  "enforcement": [{"kind": "tool", "what": "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs refuses the write"}],
+  "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=gm-tree SINCE=<date>: its blocked firings and its escapes"}],
+  "untested_by_design": [
+    {"tests": "rust/guard/tree_rules/src/guards/gm_tree_hooks/tests.rs::no_mention_of_the_tree_is_no_business_of_this_guard", "why": "the pre-check that skips a call naming nothing of gm-assistant, plumbing before any rule is read"}
+  ]
 }

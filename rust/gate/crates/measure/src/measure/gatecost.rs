@@ -33,6 +33,7 @@ fn runs(root: &Path, target: &str, scope: Option<&str>, cache: Option<&str>) -> 
     all.split_off(start)
 }
 
+// PROCESS: GUARD_FIRINGS_LOGGED.no_typed_duration
 // The median of recent green runs, of one roll-cache class when asked: "recent" means the last 25 of that class.
 #[expect(
     clippy::cast_possible_truncation,

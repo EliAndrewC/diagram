@@ -3,6 +3,11 @@
 
 use std::path::Path;
 use std::process::Command;
+use std::sync::LazyLock;
+
+pub mod kept;
+
+use kept::Kept;
 
 // # Panics
 //
@@ -60,13 +65,42 @@ pub fn scratch(tag: &str) -> l7r_base::tempdir::TempDir {
     l7r_base::tempdir::TempDir::new(&format!("gate-ci-{tag}"))
 }
 
-// A repository, with `origin/main` at its first commit, and one engine file.
+// `dir` made a repository of `main` with an identity, by git. `maintenance.auto` is off because each commit would start a process
+// for it.
+fn init(dir: &Path) {
+    git(dir, &["init", "-q", "-b", "main"]);
+    git(dir, &["config", "user.email", "t@t"]);
+    git(dir, &["config", "user.name", "t"]);
+    git(dir, &["config", "maintenance.auto", "false"]);
+}
+
+// A repository, with `origin/main` at its first commit, and one engine file. Git makes it once in a process; each call writes that one
+// again and starts no git.
 pub fn repo(tag: &str) -> l7r_base::tempdir::TempDir {
+    static REPO: LazyLock<Kept> = LazyLock::new(|| {
+        Kept::of("kept-repo", |dir| {
+            init(dir);
+            commit(dir, "l7r/diagram/m.py", "x = 1\n");
+            git(dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+        })
+    });
     let dir = scratch(tag);
-    git(&dir, &["init", "-q", "-b", "main"]);
-    git(&dir, &["config", "user.email", "t@t"]);
-    git(&dir, &["config", "user.name", "t"]);
-    commit(&dir, "l7r/diagram/m.py", "x = 1\n");
-    git(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    REPO.write(&dir);
     dir
+}
+
+// [`repo`], held in memory ([`l7r_base::testkit::git`]): no process is started for it, nor for what is asked of it through
+// [`crate::spawn`].
+pub fn held_repo(tag: &str) -> l7r_base::tempdir::TempDir {
+    let dir = scratch(tag);
+    l7r_base::testkit::git::run(&dir.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    based(&dir);
+    dir
+}
+
+fn based(dir: &Path) {
+    git(dir, &["config", "user.email", "t@t"]);
+    git(dir, &["config", "user.name", "t"]);
+    commit(dir, "l7r/diagram/m.py", "x = 1\n");
+    git(dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
 }

@@ -9,7 +9,8 @@ omitClaudeMd: true
 
 ## When to dispatch this agent
 
-<!-- PROCESS: GM_ESCALATIONS_FILTERED -->
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.review_filtered -->
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.question_filtered -->
 
 Judges a DRAFT writeup the session is about to send the GM, item by item, and says which items deserve their attention and which should be cut. Use after a review agent returns findings and before any of them reach the GM, and before any message that puts a question or a decision to them. (A question about how the PROCESS goes - a cap, a waiver, a stuck choice of route - is not one of these: it goes to the round arbiter first, `make arbiter-ask`; feature 379.) The session that did the work is not a reliable judge of what is worth the GM's attention - it has just spent an hour inside the problem, so everything looks significant (`docs/process/reviews/part-1.md`).
 
@@ -88,6 +89,7 @@ before cutting on this ground, and say which you found.
 
 ## An OFFER is not a decision item - judge it by significance
 
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.offer_significant -->
 The GM, 2026-10-26 (feature 429 amendment 1): *"offers are different from questions. Like saying that you made a decision
 but then offering to reverse it if I think it's a good idea ... without that actually being a question that is floated for
 me, that is all perfectly fine ... except insofar as I think that offer should only be made if it crosses a certain
@@ -147,6 +149,7 @@ FIX AS WE GO (the GM, 2026-11-18: *"gotcha; yeah we want to use this port to fix
 
 WHAT A DEFECT IS (the same file; the GM, 2026-11-19: *"don't spent a lot of time 'fixing' things which are not actually wrong like things which are different than you expected but still work perfectly well and are in line with our research and produce maps which look fine"*): a defect is a WRONG OUTCOME - a map that reads wrong (to a reader at fit zoom or on the page), a research finding contradicted, a check that passes bad work or refuses good work, a tool that crashes, hangs, refuses valid input or answers wrongly. A difference from what was expected, from the Python or from a convention's own wording, or a gap no reader of the map would see, is NOT one, and "fix all known bugs" does not reach it; a research claim the code does not literally match, where the behavior is fine, is fixed by restating the claim, never the code. So an item that reports such a difference as a bug fails test 1 (no wrong outcome), and an item asking the GM whether one may stand, or whether to fix it, is CUT under test 3 - the rule already answers it.
 
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.required_fix_cut -->
 **A REQUIRED FIX IS NEVER PUT TO THE GM** (GM 2026-12-13: *"If there is a required fix that must be made before moving
 forward then why should I **ever** need to approve it?!"*): CUT an item whose only choice is whether to carry out an
 arbiter's `process-fault` or `continue` ruling or to fix a red the lane needs fixed, naming which. Its cost and any earlier
@@ -160,6 +163,7 @@ they themselves asked in this session, which is answered rather than filtered.
 
 ## MODE: PROMISE - a standing change in how the session works
 
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled -->
 A prompt that opens `MODE: PROMISE` hands you no draft but one or more PROMISES the session made the GM. **Before anything else,
 read `docs/process/reviews/escalation-check-promise.md` WHOLE**, in the checkout you run in: it holds this mode's four rulings, the
 rule for choosing among them and the reply's form. Rule on no promise without it; if you cannot read it, say so in place of a

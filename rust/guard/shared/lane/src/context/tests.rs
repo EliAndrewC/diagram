@@ -1,12 +1,13 @@
 // The reader alone, on transcripts written here (the context-cap guard's own tests drive it through the hook).
 
+use std::io::Cursor;
 use std::path::PathBuf;
 
 use serde_json::json;
 
 use super::{
-    brief, builder_transcript, call_of, context, headless, own_transcript, usage_of, Call,
-    TAIL_BYTES,
+    brief, builder_transcript, call_of, context, context_of, headless, own_transcript, usage_of,
+    Call,
 };
 use l7r_base::tempdir::TempDir;
 
@@ -50,18 +51,21 @@ fn the_context_is_the_last_assistant_rows_usage() {
     let big = json!({"type": "assistant", "pad": "p".repeat(200_000), "message": {"usage": {"input_tokens": 400_000}}});
     std::fs::write(&own, format!("{}\n{big}", call(5_000))).unwrap();
     assert_eq!(context(&own), Some(400_000));
-    // none at all, no file, and a call deeper than the tail
+    // none at all, no file
     std::fs::write(&own, "{\"type\": \"user\"}\n").unwrap();
     assert_eq!(context(&own), None);
     assert_eq!(context(&d.path().join("nothing.jsonl")), None);
-    let deep = format!(
-        "{}\n{}\n",
-        call(500_000),
-        "x".repeat(usize::try_from(TAIL_BYTES).unwrap() + 10)
-    );
-    std::fs::write(&own, deep).unwrap();
-    assert_eq!(context(&own), None);
     assert_eq!(usage_of(b"{\"type\": \"assistant\"}"), None);
+}
+
+// A call is read as deep as the read may go and no deeper, a row longer than many steps between it and the end.
+#[test]
+fn a_call_deeper_than_the_tail_is_none_the_guard_can_see() {
+    // Asserts BUILDER_CONTEXT_CAP.own_iteration.
+    let text = format!("{}\n{}\n", call(500_000), "x".repeat(300));
+    let deep = |most: usize| context_of(Cursor::new(text.as_bytes()), 8, most as u64);
+    assert_eq!(deep(text.len()), Some(500_000));
+    assert_eq!(deep(310), None);
 }
 
 // The usage of a real row that carries an advisor call, its counts alone. The top level sums the builder's own two `message` iterations,

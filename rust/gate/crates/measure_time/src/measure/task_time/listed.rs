@@ -19,6 +19,7 @@ fn counted(r: &Ran) -> String {
     }
 }
 
+// PROCESS: GATE_TIME_ATTRIBUTED.compile_by_crate
 // The listing of `key`'s counted lines, nothing where it has none.
 pub fn listing(out: &mut String, whole: &Ledger, key: &Key) {
     let Some(rans) = whole.ran.get(key).filter(|r| !r.is_empty()) else {

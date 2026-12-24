@@ -178,6 +178,7 @@ fn a_hand_brief_of_a_task_the_runner_s_live_builder_holds_is_refused_naming_it()
 #[test]
 fn a_hand_brief_while_the_runner_briefs_the_task_is_refused_and_the_runner_s_own_passes() {
     let (dir, root) = world("brief-run-briefing");
+    dir.real_locks();
     let e = env(&dir);
     let ask = words(&["T01", "9001", "fix"]);
     let common = common_of(&root);
@@ -210,6 +211,7 @@ fn a_hand_brief_while_the_runner_briefs_the_task_is_refused_and_the_runner_s_own
 fn a_hand_brief_refused_on_the_briefing_lock_names_the_command_that_holds_it() {
     use crate::run_held::{briefing_path, briefing_within, FREES, HOLDS, SETS_ASIDE, STOPS};
     let (dir, root) = world("brief-lock-holder");
+    dir.real_locks();
     let e = env(&dir);
     let ask = words(&["T01", "9001", "fix"]);
     let common = common_of(&root);
@@ -266,6 +268,7 @@ fn a_hand_brief_into_a_tree_the_runner_s_launched_builder_works_is_refused_namin
 #[test]
 fn the_runner_s_brief_of_a_tree_a_hand_brief_handed_out_waits_for_that_builder_s_end() {
     let (dir, root) = world("brief-hand-first");
+    dir.real_locks();
     let e = env(&dir);
     let ask = words(&["T01", "9001", "fix"]);
     let common = common_of(&root);
@@ -321,6 +324,7 @@ fn the_runner_s_brief_of_a_tree_a_hand_brief_handed_out_waits_for_that_builder_s
 fn a_brief_while_another_hand_brief_of_the_task_runs_is_refused() {
     use crate::run_held::{briefing_path, briefing_within, BRIEFED};
     let (dir, root) = world("brief-hand-running");
+    dir.real_locks();
     let e = env(&dir);
     let ask = words(&["T01", "9001", "fix"]);
     let common = common_of(&root);

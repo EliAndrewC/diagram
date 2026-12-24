@@ -21,14 +21,14 @@ use l7r_gate_reviews::reviews::ledger_passes::{cli, Env};
 const FILING_WAIT_DAYS: u32 = 1;
 
 // Why the filing of `tree` stops on the session's own passes, none where it does not; `escape` is `LEDGER_ROWS_OK`'s value and `log` the
-// guard log's directory.
+// guard log's directory; the passes are priced from the transcripts under `home`.
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses
-pub(super) fn refusal(tree: &Path, escape: &str, log: &Path) -> Option<String> {
+pub(super) fn refusal(tree: &Path, home: &str, escape: &str, log: &Path) -> Option<String> {
     if l7r_gate_task_base::paperwork_tree::of(tree).is_some() {
         return None;
     }
     let before = days_ago(FILING_WAIT_DAYS);
-    let owed = owed(tree, &before)?;
+    let owed = owed(tree, home, &before)?;
     if l7r_base::escape::enough(escape) {
         record(log, "escaped", escape, "ledger-rows-ok");
         return None;
@@ -44,16 +44,14 @@ pub(super) fn refusal(tree: &Path, escape: &str, log: &Path) -> Option<String> {
 }
 
 // What `ledger-owed` says of the session's passes dated before `before`, or why it could not be asked; none where none is owed.
-fn owed(tree: &Path, before: &str) -> Option<String> {
+fn owed(tree: &Path, home: &str, before: &str) -> Option<String> {
     let ledger = tree.join(l7r_records::ledger::folder::DIR);
     let at = ledger.to_string_lossy();
     let args = [
         "--refuse", "--filing", "--brief", "--before", before, "--ledger", &at,
     ]
     .map(str::to_owned);
-    let mut env = Env::of_process();
-    env.cwd = tree.to_path_buf();
-    let said = cli(&args, &env);
+    let said = cli(&args, &Env::in_tree(tree, home));
     (said.code != 0).then_some(said.stderr)
 }
 

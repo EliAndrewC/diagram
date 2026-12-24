@@ -142,7 +142,7 @@ pub(super) fn longest_wait_sleep(cx: &Ctx) -> Option<f64> {
 // from the character after the match's start. This is a scan rather than the pattern it equals, `SHELL_AT` then
 // `((?:\\.|(?!\1).)*)\1`: the pattern can take a backslash alone or with the character after it, so a quote that nothing on its line
 // closes, with n backslashes after it, costs 2^n readings, and forty of them held the guard past 10 s. A test in `tests.rs` holds the
-// two equal on every text of up to 5 pieces.
+// two equal on every text of up to 3 pieces.
 pub(super) fn shell_strings(body: &str) -> Vec<(usize, usize)> {
     let (mut found, mut from) = (Vec::new(), 0);
     while let Ok(Some(m)) = SHELL_AT.find_from_pos(body, from) {

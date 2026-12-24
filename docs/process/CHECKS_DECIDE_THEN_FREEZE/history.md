@@ -4,11 +4,10 @@
   checks in wave 108 because its page was edited while its checks ran. What a verdict is asked of, when an edit may go in, and what a
   check that never answers does to the page.
 - **Taken**: `decided_first`, asked at dispatch of the task's own plan section, or of the plan's verdict where it has none;
-  `page_frozen` and `round_edits_alone`, on the edit of a page or a pop-up; `round_not_resent`, so that a round's edits go in in one pass
-  and the page is checked once; `silent_check_closed` at the no-polling guard's 90 minutes, so that a lost event never locks a page.
-  A check returned by any of three signs, its stop, its foreground end or its recorded answer, for the same reason.
-- **Rejected**: letting any edit at a place a check proposed go in: another replacement there is words no check read. Freezing
-  `impl-drift`'s subject: it is a claim in code or a procedure, never a page.
+  `page_frozen` and `round_edits_alone`, on the edit of a page or a pop-up; `round_not_resent`;
+  `silent_check_closed` at the no-polling guard's 90 minutes; reasons in why.md under each. A check returned by any of three signs,
+  its stop, its foreground end or its recorded answer.
+- **Rejected**: letting any edit at a place a check proposed go in: another replacement there is words no check read.
 - **Reopens**: `FREEZE_OK` taken in more than 5 of the last 100 landed tasks (a GUESS, a bound).
 - **Measurements**: the count of 372's rounds is 375's own (`specs/375-enforced-wave-process/spec.md`).
 
@@ -21,6 +20,16 @@
 - **Reopens**: a live check closed by it whose answer then came.
 - **Measurements**: none of its own.
 
+## 2026-10-17: a check sent in a wave freezes its page for 30 minutes before its agent is seen (383 T54, D48)
+
+- **Weighed**: a wave's checks are recorded when its workflow starts, and a long wave queues behind the cap on agents at once, so the
+  120 s of a dispatch not yet launched, against a longer wait for a wave's.
+- **Taken**: `page_frozen` counts a wave's dispatch for 30 minutes (`WAVE_PENDING_S`, a GUESS: the plan calls it a design number);
+  reason in why.md, `page_frozen`.
+- **Reopens**: a wave's check whose agent launched after its 30 minutes had passed, its page edited meanwhile; or a page held by a
+  wave's dispatch that never launched.
+- **Measurements**: none of its own.
+
 ## 2026-10-19: a plan section is held while its review runs (385 T85, D106; T104, D121)
 
 - **Weighed**: 2 of an evening's 42 plan reviews came back to a section the session had edited meanwhile, and `make plan-verdict` refused
@@ -31,7 +40,8 @@
 - **Rejected**: a later dispatch of the same task dropping the hold of an earlier one: a running review's hold stands until it returns, is
   stopped or dies.
 - **Reopens**: a review returning on text changed under it, which `make plan-verdict` refuses.
-- **Measurements**: none of its own; 385's plan sections hold the counts.
+- **Measurements**: none of its own; 385 T85's plan section (`specs/385-approach-checklist/plan.md`, "T85 Approach", item 4) holds
+  the 2 of 42 and the refusals.
 
 ## 2026-10-19: a check stopped with TaskStop ends in its round (385 T148, D156)
 
@@ -58,27 +68,35 @@
 - **Taken**: `plan_text_held`: both ends exclusive; shared text refused only where no write-back stands behind the call; the hold is the
   tree's its review reads. `held_text_restored`: after a failed call too, each place by itself, naming what it could not put back.
 - **Rejected**: judging a shell command from another tree: by a relative path it writes that tree's own plan. One naming the held plan by
-  its absolute path therefore passes, and so does a write made after a command moved to the background: accepted, since `make
-  plan-verdict` refuses the changed section and the review is run again.
+  its absolute path therefore passes.
 - **Reopens**: a verdict refused as changed under review because of one of those accepted cases.
-- **Measurements**: the replays are in 451's plan sections for the four tasks.
+- **Measurements**: the replays are in 451's plan sections for the four tasks; the 3 of 6 Edit refusals is in 451 T77's
+  (`specs/451-time-retro-and-efficiency/archive/plan-done/011-T48-T77.md`).
 
 ## 2026-11-22: a check is judged on its own task's decisions (449 T258)
 
 - **Weighed**: with several builders in one clone, the one started-task mark judged a check on whichever task had started last: 113
   record checks carried `DECIDE_OK` and 32 were refused in one day, the escapes naming another builder's task.
 - **Taken**: `decided_first` reads the task from the check's words, its builder or its page session's brief. A task with no plan section
-  passes, since it owes no decision; the plan's own verdict is asked only through the mark.
-- **Rejected**: passing a check that nothing names a task for: it falls back to the mark and is told to name its task.
+  passes (why.md, `decided_first`); the plan's own verdict is asked only through the mark.
+- **Rejected**: passing a check that nothing names a task for: that would let any check skip the rule by saying nothing. It falls back
+  to the mark and is told to name its task.
 - **Reopens**: a refusal on a task the check does not serve. The review checks still read the mark, a fault filed as 519 T99.
-- **Measurements**: none of its own; 449's plan section holds the counts.
+- **Measurements**: none of its own; 449 T258's plan section (`specs/449-rust-codebase/archive/plan-done/022-T250-T271.md`) holds
+  the 113 and the 32, read from the guard log on 2026-11-22.
 
-## 2026-11-25: a hold is of the tree its bundle was built from (451 T257)
+## 2026-11-26: a hold is of the tree its bundle was built from (451 T257, T295)
 
 - **Weighed**: a review of a worktree's plan was dispatched from the session's tree, where the task's section was still the template, and
-  its verdict was refused there on a mismatch in five tasks. The hold was taken in that same wrong tree.
+  its verdict was refused there on a mismatch in five tasks. The MANIFEST was then made to name its tree
+  (451 T257). The hold still followed the tree the dispatch ran in, and a builder's dispatch runs in the session's clone while its
+  bundle is built from its worktree: a `make task-add` in the clone was blamed, and the clone's own text of the section written back
+  into the clone's plan (451 T295's plan section, D3, `specs/451-time-retro-and-efficiency/archive/plan-done/037-T289-T309.md`).
 - **Taken**: `plan_text_held` and `held_text_restored` follow the tree the bundle's MANIFEST names, the plan the review reads; the tree the
   dispatch ran in only where the bundle names none.
+- **Rejected**: reading a shell command's tree from where the command lands: the checks handler would ask it on every Bash call while a
+  hold stands. So a builder's shell write of its own held section, run from the session's tree, passes and costs a review run again
+  (filed as 451 T306).
 - **Reopens**: a hold that refuses or restores in a tree its review never read.
 - **Measurements**: none of its own.
 
@@ -104,7 +122,9 @@
 ## 2026-12-18: a foreground review's hold ends with its call (494 T43)
 
 - **Weighed**: a foreground review's stop is heard before the call that books it running, so the hold outlived the review: a section
-  already handed in was written back into a tree since released.
+  already handed in was written back into a tree since released. The task's line left the cause open; 494 T43's plan section
+  (`specs/494-lane-builder-followups-5/archive/plan-done/003-T43-T43.md`) established it from the event log and the two builders'
+  transcripts.
 - **Taken**: `dead_hold_dropped`: a foreground call's end is its review's return, and ends the hold.
 - **Reopens**: text written back after a verdict was recorded.
 - **Measurements**: none of its own.
@@ -130,3 +150,17 @@
 - **Measurements**:
   - `measurements/results/2026-12-24T04-55-14Z/`: 44 checks held undecided, 295 edits refused by the round, 3 by a plan review; 94 of the
     102 `FREEZE_OK` escapes say the edit was the round's own.
+
+## Where the code and the text disagreed at the close-out (519 T86, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `decided` in `review.rs` (519 T99): `gate(cx, &["plan", "decided", <clone>])` passes no task, so the clone's started task is judged whatever task the review serves. `judge` in `record_edit_hooks.rs` (519 T98): a held plan's refusal goes out through the shared `handle::blocked_text(&held)`, whose last line, by why.md's own account, offers `FREEZE_OK`, which passes nothing here. `held_text_restored`, `restore` in `planhold.rs` (522 T45): the loop over held texts does `return msg` at the first hold written back, so a call that changed two held sections has one restored and named, the other left changed. `page_frozen` and `round_edits_alone`, `apply_refusal` in `freeze.rs` (522 T46): `APPLY.captures(&unheredoc)` reads one `FROM=` of the command, so a second `make apply-edits` in the same command is never judged. `apply_refusal` in `freeze.rs` (522 T46): the same single `APPLY.captures`: the blocks of a second reply in one command are never compared with the round's.
+- **Taken**: the text stands, decided before the conversion ("a record, claims or review check waits for its task's decisions' verdict"; "a held plan has none: a live review's text waits for its return"; "a call that changed held text anyway has it written back after it"; "a page or pop-up is frozen while a check on it runs"; "once its round returns only the round's own EDIT blocks go in"), and the code is to follow, filed as 519 T99, 519 T98, 522 T45, 522 T46.
+- **Rejected**: the text brought to the code: it would accept what the faults do: with several builders, a review whose own task is unruled is sent, and one whose own task is CLEAR is refused for another's; a builder refused on a held section is told of an escape, tries it and is refused again; a wrong write passes: with two plan reviews running in one tree, one command changing both sections leaves the second changed and unnamed at the call's end; a wrong write passes: `make apply-edits FROM=a && make apply-edits FROM=b` applies b's blocks to a page whose checks are still running; a wrong write passes: a second `make apply-edits FROM=<an older round's reply>` chained after a good one puts in blocks this round did not propose.
+- **Reopens**: review checks are found to serve a whole delta rather than one task, so that no review dispatch has a task of its own to ask about (519 T99); a plan review is found to keep its verdict through some edits of its held section, so an escape on that refusal would save a wait rather than void the review (519 T98); two plan reviews can no longer run at once in one tree, so a single call never has more than one hold's text to put back (522 T45); `make apply-edits` is shown to read the check state itself and refuse a page with a running check, so the hook's reading of the command is not what keeps the page still (522 T46); `make apply-edits` is shown to match each reply against the open round's returned blocks itself, so a reply from an older round fails there whatever the hook read (522 T46).
+
+## Where the code and the text disagreed at the close-out (519 T86, drift run 3)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `close` in `handle.rs` (519 T98): `close` saves the reason in the check's record and prints it, and by why.md no line goes to the guard log.
+- **Taken**: the text stands, decided before the conversion ("`make check-closed` closes only a check silent past 90 minutes, logged"), and the code is to follow, filed as 519 T98.
+- **Rejected**: the text brought to the code: it would accept what the faults do: an audit of the guard log finds no check closed by hand, nor its reason.
+- **Reopens**: audits of hand-closed checks are shown to read the reason from the check's own record or `checks-ended.jsonl`, so that record is the log the rule means (519 T98).

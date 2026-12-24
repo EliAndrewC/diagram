@@ -26,7 +26,7 @@ use super::super::task_at;
 use super::{category, minus, scratch_wait, Parts, Run, Runs, Split, SCRATCH, SLOT_WAIT};
 
 // A compile line's span under which it is counted a no-op check: a GUESS knob, its ground in the module's doc.
-// PROCESS: `GATE_TIME_ATTRIBUTED`
+// PROCESS: GATE_TIME_ATTRIBUTED.noop_told
 pub const NOOP_BELOW_S: f64 = 1.0;
 
 // What a counted line is.
@@ -117,6 +117,7 @@ impl Ran {
         }
     }
 
+    // PROCESS: GATE_TIME_ATTRIBUTED.noop_told
     // Whether it did work: a test or coverage run always; a compile where the writer says so, else where it ran
     // [`NOOP_BELOW_S`] or more.
     #[must_use]

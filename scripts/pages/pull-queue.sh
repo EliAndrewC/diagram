@@ -41,6 +41,7 @@ fi
 GENERATED='(^|/)research/[^/]+\.html$|(^|/)research/site/|(^|/)research/SOURCES\.html$|(^|/)assets/glossary\.(json|js)$|(^|/)research/assets/glossary'
 # the run and bypass logs are NOT in it: nothing rebuilds them, so taking one side would lose the other's entry
 # (plan review round 2) - a conflict in one stops for a person like any hand-written file
+# PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused
 if ! git -C "$ROOT" pull -q --no-rebase --no-edit "$Q" HEAD; then
   # the generated side first, always - so a stop below leaves only the hand-written files for a person (queue 1 of
   # feature 265 stopped on tasks.md with the four generated files still carrying their markers)

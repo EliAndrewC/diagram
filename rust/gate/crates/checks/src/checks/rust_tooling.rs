@@ -146,19 +146,28 @@ fn unproven(inventory: &str) -> Vec<String> {
     rows.into_iter().filter(|r| !proven.contains(r)).collect()
 }
 
-// `fnmatch`: `*` and `?` over the whole text, `/` no different from any other character.
+// `fnmatch`: `*` and `?` over the whole text, `/` no different from any other character. Walked by hand: a pattern built for each file
+// against each row was most of a tree's check.
 pub(super) fn fnmatches(text: &str, glob: &str) -> bool {
-    let body: String = glob
-        .chars()
-        .map(|c| match c {
-            '*' => ".*".to_owned(),
-            '?' => ".".to_owned(),
-            other => fancy_regex::escape(&other.to_string()).into_owned(),
-        })
-        .collect();
-    pattern(&format!("(?s)^{body}$"))
-        .is_match(text)
-        .unwrap_or(false)
+    let (text, glob): (Vec<char>, Vec<char>) = (text.chars().collect(), glob.chars().collect());
+    let (mut t, mut g) = (0, 0);
+    // the last `*` met, and where in the text what follows it is tried
+    let mut star: Option<(usize, usize)> = None;
+    while t < text.len() {
+        match (glob.get(g), star) {
+            (Some('*'), _) => {
+                star = Some((g, t));
+                g += 1;
+            }
+            (Some(c), _) if *c == '?' || *c == text[t] => (t, g) = (t + 1, g + 1),
+            (_, Some((at, from))) => {
+                star = Some((at, from + 1));
+                (t, g) = (from + 1, at + 1);
+            }
+            (_, None) => return false,
+        }
+    }
+    glob[g..].iter().all(|c| *c == '*')
 }
 
 fn problems(root: &Path) -> Vec<String> {

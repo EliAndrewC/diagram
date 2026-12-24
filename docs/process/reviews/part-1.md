@@ -70,6 +70,12 @@ the named fixes or made anything wrong, and records `make review-verdict ... SCO
 not red) carries the verdict to the sheet as edited, for `make verify`, the checkpoint and the push's review gate alike
 (`reviews/prereq/scoped.rs`). Anything else owes the full round.
 
+<!-- PROCESS: GLYPH_CHECK_HOURLY.due_on_hour -->
+<!-- PROCESS: GLYPH_CHECK_HOURLY.hour_from_reopening -->
+<!-- PROCESS: GLYPH_CHECK_HOURLY.batch_together -->
+<!-- PROCESS: GLYPH_CHECK_HOURLY.landing_due -->
+<!-- PROCESS: GLYPH_CHECK_HOURLY.waiting_named -->
+<!-- PROCESS: GLYPH_CHECK_HOURLY.early_refused -->
 **A glyph check runs on the feature's hour** (feature 375 amendment 9, the GM 2026-10-12, `specs/375-enforced-wave-process/request.md`, "Amendment 9 (2026-10-12, the same later session)"). Its units are found as above but are DUE only when an hour of the feature's time has passed
 - from the feature's first event in its event log (`l7r-events/` under `/diagram/.git`, which every tree shares) or its most recent reopening, whichever is later (375 amendment 10: the
 GM did not want a reopened feature's first check due at once), and from each batch it opens - and then every owed glyph unit is due together and

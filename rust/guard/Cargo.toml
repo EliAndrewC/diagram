@@ -36,6 +36,7 @@ l7r_guard_session = { path = "session" }
 l7r_guard_builders = { path = "builders" }
 l7r_guard_questions = { path = "questions" }
 l7r_guard_tree_rules = { path = "tree_rules" }
+# PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead
 # what every guard reads, the hook protocol and the guards the gate's crates call (feature 451 T58): their own crates, so a hook edit
 # rebuilds no crate of the gate
 l7r_base = { path = "shared/base" }

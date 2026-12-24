@@ -21,8 +21,10 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
+// PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.no_main_tree_write
 const TREE: &str = "/host-l7r-repo/gm-assistant";
 
+// PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.other_places_pass
 // The first path the call would write inside the tree, its own trees' directories (`.clones/` and `.worktrees/`) not counted.
 pub(crate) fn offending(event: &Event, tree: &str, home: &str) -> Option<String> {
     let input = event.input.get("tool_input")?;
@@ -38,11 +40,13 @@ pub(crate) fn offending(event: &Event, tree: &str, home: &str) -> Option<String>
     if !cmd.contains("gm-assistant") && !standing.is_some_and(|c| c.starts_with(tree)) {
         return None;
     }
+    // PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.judged_by_landing
     walk_judged(cmd, standing, tree, home)
         .targets
         .into_iter()
         // a `python3 -c` program that only reads is a target marked "read", which is no write; a stdin program that can write
         // is a write where the shell stands
+        // PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.git_writes_left
         .find(|t| {
             l7r_base::spelled::program_of(&t.head) != "git" && t.class == "main" && t.how != "read"
         })
@@ -77,6 +81,7 @@ pub(crate) fn judge(event: &Event, session: &Session, tree: &str, home: &str) ->
         .chars()
         .take(200)
         .collect();
+    // PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.escape_bash_only
     if event.tool() == "Bash" {
         match escape_or_refuse(cmd, "GM_TREE_OK") {
             Escape::Escaped(why) => {
@@ -112,6 +117,7 @@ pub(crate) fn judge(event: &Event, session: &Session, tree: &str, home: &str) ->
         &event.input,
         session,
     );
+    // PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.two_routes
     vec![Answer::Refuse(format!(
         "BLOCKED: a write into gm-assistant's main working tree ({hit}).\n\
 A dirty main tree refuses every gm-assistant push. Make the edit in a gm-assistant clone\n\

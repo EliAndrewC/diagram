@@ -1,23 +1,62 @@
-# GM_SOURCE_BLOCKS_UNEDITABLE: history
+## A guard for the rule (2026-08-24, commit 083fa70193)
 
-Append-only: one dated entry a change.
+- **Weighed**: the rule left to the constitution's words, or refused by a hook; and how the hook tells his text from ours.
+- **Taken**: a hook, `blocks_kept`, judging the file on disk and not the call's own text, and the escape for his instruction,
+  `gm_instruction_escape`; `why.md` has the reasons.
+- **Rejected**: the words alone. This was the constitution's highest-stakes rule and its least enforced, and the house-style hook
+  written the same day had made a wrong correction likelier.
 
-## 2026-12-07
+## The escape recorded, and with a reason (168 T07, `specs/170-escapes-with-reasons/spec.md`)
 
-Made by feature 481 T06 (plan D12 to D14): the guard table's row(s) "the GM's SOURCE blocks are not editable" (line 43) moved verbatim from `docs/process/guards/01-guard-table.md`, read at 9794f093a7, into `decision.md`, their relative links rewritten for this directory; label `CONVENTION`; cited by `rust/guard/src/guards/source_block_hooks.rs`.
+- **Weighed**: an escape that passed with no trace, since the guard answered it as it answered an edit that touches no block; and
+  whether a marker in the text owes a reason as a command's escape does.
+- **Taken**: `gm_instruction_escape` is recorded at each use, and its marker is followed by a reason under the same floor as every
+  escape's.
+- **Rejected**: the silent pass: an authorized edit of the GM's own writing, the most consequential permit in the repository, left
+  no trace anywhere.
 
-## 2026-12-07: what the root CLAUDE.md's guard table said (481 T16)
+## A block left open (479 T16, 479 T19)
 
-Moved by feature 481 T16 (spec FR-010; plan D19) verbatim, read at 5657917e50: the row(s) of the root `CLAUDE.md`'s guard table covering this decision, as the root held them until they were moved VERBATIM to `docs/guards.md` on 2026-10-17 (feature 383 amendment 6, plan D44), from line 7 of `docs/process/guards/10-old-claude-md.md`. How each came here (part-line: why): 10-7: cited: source_block_hooks.rs cites GM_SOURCE_BLOCKS_UNEDITABLE; readme-hooks.sh is now readme_hooks.rs, citing README_WRITTEN_BY_GM.
+- **Weighed**: reading an opening with no closing on to the next closing, as no block, or as its own line and the quoted lines after
+  it.
+- **Taken**: the last, `block_bounds`, for an opening met by another (479 T16) and for the file's last one (479 T19).
+- **Rejected**: on to the next closing. Measured 2026-12-07, lines 893 to 919 of the reviewer notes read as one block, and an Edit
+  of the session's own text at line 896 was refused; that refusal was ruled a fault of the guard, not a case for the escape
+  (`specs/479-process-idents/plan.md`, D27).
+- **Rejected**: no block. The last opening of the notes had stood with no closing twice on 2026-12-02, and his words in it could
+  have been edited with no escape.
 
-| guard | what it does | escape |
-|---|---|---|
-| `source_block_hooks.rs`, `readme-hooks.sh` | the GM's SOURCE blocks and READMEs are theirs to write | - |
+## Two routes closed (496 T27)
 
-## 2026-12-18: two routes closed (496 T27)
+- **Weighed**: an Edit whose anchor begins outside a block and runs into it, and a `sed -i` on the file, both of which passed; and
+  which shell writes are routine enough to let through.
+- **Taken**: the Edit judged by what it leaves, `blocks_kept`; the shell's writes refused but an append or a git discard,
+  `shell_write_refused`; an opening asked at a line's start, `block_bounds`. Measured 2026-12-18 by replaying 59,988 Bash calls of
+  7 days (`specs/496-retire-spec-kit/archive/plan-done/007-T27-T27.md`, the Approach's item 4): 46 writes reached a file read as
+  holding a block, the routine ones appends and discards, and others met the marker only in prose or a string.
+- **Rejected**: asking whether a block holds the whole anchor, which let the first route through.
 
-An Edit that began outside a block and ran into it passed, the rule having asked whether the whole anchor lay inside a block; and no Bash write was read, so `sed -i` passed (496 T05 found both, row V-01b of its inventory). An Edit is now made in memory and the blocks compared; a Bash write to a file holding a block is refused but for an append or a git discard. A block opens at the start of a line: `CLAUDE.md` and the builder's rules name the marker in prose, and their text after it was held as the GM's.
+## Where a session's own text stands (496 T11)
 
-## 2026-12-19: where a session's own text stands (496 T11)
+- **Weighed**: a rule that stood in the constitution's Principle V alone, which feature 496 retired: dropped with it, or given a home.
+- **Taken**: kept here as `own_text_outside`, for the reason `why.md` gives under that rule; what the guard refuses is
+  unchanged.
+- **Reopens**: a block found changed with no instruction of the GM's, or more than 10% of the last 50 landed tasks refused a write
+  that changes no block (each refusal counted as a task of its own, so an upper bound; `make guard-log GUARD=source-block`). The
+  share and the window are a GUESS.
+- **Measurements**:
+  - `measurements/results/2026-12-24T08-24-05Z/` - of the 186 block texts standing at 496 T27's commit, 185 stand unchanged;
+    the other's words stand in `docs/gm-rulings/part-12.md`, its copy made a pointer by 496 T33. The guard fired 12 times from
+    2026-11-23: 4 refusals of a write to a block's file, 5 of the token with no reason and 3 escapes. Of the 7 files those 8
+    token firings name, the 6 but `specs/479-process-idents/plan.md`, read as they stand now, hold no block, so the token is
+    read where it opens nothing (filed as 522 T95).
 
-The decision now says that what a session writes stands outside the markers, a rule that stood in the constitution's Principle V alone, which feature 496 retires (row V-04, `specs/496-retire-spec-kit/inventory/e-writing-and-pool/gm-source-and-setting.md`). What the guard refuses is unchanged.
+## Where the code and the text disagreed at the close-out (522 T09, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `shell` in `source_block_hooks.rs` (523 T37): `text_of(p)` is None for a directory, so a git write that written.rs deliberately reports as a directory is dropped.
+- **Taken**: the text of `shell_write_refused` stands as decided before the conversion, and the code is to follow, filed as
+  523 T37; `why.md` says under that rule where the code falls short.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes: `git checkout <old rev> -- <dir>`, or a `git stash pop` reported as where git runs, rewrites a block in a file under that directory unrefused.
+- **Reopens**: more than 10% of the last 50 landed tasks refused a git write naming only a directory under which no block would
+  have changed (each refusal counted as a task of its own, so an upper bound; `make guard-log GUARD=source-block`). The share and
+  the window are a GUESS.

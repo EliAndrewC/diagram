@@ -160,6 +160,7 @@ fn answer_units(
 
 // A ruling's `for_gm` question, written owed escalation-check in the feature's `gm-review.jsonl` with the ruling's own time. Where
 // it is refused, the ruling stays recorded and the question does not.
+// PROCESS: GM_REVIEW_AFTER_LANDING.question_judged
 fn gm_question(d: &Path, question: &str, source: &str, when: &str) -> Result<(), Stop> {
     crate::reviews::gm_review::question(d, question, source, Some(when))
         .map(|_| ())
@@ -314,6 +315,7 @@ fn rekeys(prior: &Value, trigger: &str, ruling: &Value) -> bool {
         && prior.get("ruling") == ruling.get("ruling")
 }
 
+// PROCESS: GM_REVIEW_AFTER_LANDING.for_gm_asked
 fn hands_the_gm(body: &str) -> bool {
     HANDS_THE_GM.is_match(body).unwrap_or(false)
 }
@@ -531,6 +533,7 @@ fn ruling_at(
     }
     let _ = std::fs::create_dir_all(&d);
     let value = Value::Object(row);
+    // PROCESS: GM_REVIEW_AFTER_LANDING.rulings_stay_logged
     append_jsonl(&d.join("arbiter.jsonl"), &value)?;
     if !for_gm.is_empty() {
         gm_question(&d, &for_gm, trigger, &when)?;

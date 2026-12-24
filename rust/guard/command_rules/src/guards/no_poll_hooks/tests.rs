@@ -760,8 +760,11 @@ fn the_pace_reader_reads_its_edges() {
 // Asserts NO_POLLING.slow_waits.
 #[test]
 fn the_frozen_corpora_through_the_pace_check() {
-    let all = the_corpora();
-    let slow: Vec<(&str, bool)> = all
+    // the check refuses only a sleep it reads in the command, or a pause it reads as one: no other command can meet it
+    let sleeps = |c: &String| super::leak::as_sleeps(c).contains("sleep");
+    let asked: Vec<String> = the_corpora().into_iter().filter(sleeps).collect();
+    assert!(asked.len() >= 50, "{}", asked.len());
+    let slow: Vec<(&str, bool)> = asked
         .iter()
         .flat_map(|c| [(c.as_str(), false), (c.as_str(), true)])
         .filter(|&(c, bg)| slow_refusal(&run_with(c, bg)))
@@ -866,9 +869,9 @@ fn a_shell_string_nothing_closes_on_its_line_is_judged_in_time() {
     assert_eq!(said.matches("T113 slow true").count(), 2, "{said}");
 }
 
-// The scan finds the strings the pattern built here finds, each its opening and its closing quote, on every text of up to 5 pieces of
-// `sh -c `, the same after a no-break space (a start of two bytes), ` -c `, a double and a single quote, a backslash, a letter, a
-// newline, a character of two bytes and a `;` (111,111 texts).
+// The scan finds the strings the pattern built here finds, each its opening and its closing quote, on every text of up to 3 pieces,
+// and of as many after a `sh -c `, of `sh -c `, the same after a no-break space (a start of two bytes), ` -c `, a double and a single quote, a backslash, a letter, a
+// newline, a character of two bytes and a `;`.
 // Asserts NO_POLLING.every_session.
 #[test]
 fn the_shell_strings_are_the_ones_the_pattern_found() {
@@ -888,7 +891,9 @@ fn the_shell_strings_are_the_ones_the_pattern_found() {
         "é",
         ";",
     ];
-    for text in l7r_base::testkit::texts_of(&pieces, 5) {
+    let texts = l7r_base::testkit::texts_by(&pieces, 3);
+    let started = texts.iter().map(|t| format!("sh -c {t}"));
+    for text in texts.iter().cloned().chain(started) {
         let found: Vec<(usize, usize)> = pattern
             .captures_iter(&text)
             .map_while(Result::ok)

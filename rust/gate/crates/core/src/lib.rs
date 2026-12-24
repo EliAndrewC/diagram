@@ -25,7 +25,7 @@ pub mod regresses;
 pub mod split_doc;
 pub mod test_files;
 // A child's start made again where it failed for a passing reason; the landing's and the lane's git calls and the tests' start
-// through it, this crate's own git readers do not. Why, and how many tries: `rust/guard/shared/base/src/spawn.rs` and
+// through it, and so do `record::repo`'s git readers, this crate's others not. Why, and how many tries: `rust/guard/shared/base/src/spawn.rs` and
 // `docs/process/audits/spawn-tries.md`.
 pub use l7r_base::spawn;
 // A feature's directory, by the one lookup; it lives in `l7r_records` so that the guard's callers ask it too.

@@ -4,12 +4,16 @@
 use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
 
+use l7r_base::tempdir::TempDir;
 use l7r_gate_core::ci::fixtures::{commit, git};
+use l7r_gate_core::Reply;
+use l7r_gate_task_tree::told::Told;
 use serde_json::json;
 
 use super::{
     argv, holder, lock_path, ready, snapshot_ref, start, stop, stop_path, work, work_cli, Run,
 };
+use crate::runner::stand_in::{holding, on_clock};
 use crate::tier::{lines, TIER};
 
 const WAIT_S: f64 = 3.0;
@@ -23,27 +27,43 @@ fn status(common: &Path) -> String {
 }
 
 struct World {
-    _dir: l7r_base::tempdir::TempDir,
+    // The clone's repository, described and not made (`task_tree`'s `told`), or the directory of a real one.
+    _repo: Result<Told, TempDir>,
     root: PathBuf,
     common: PathBuf,
 }
 
 // Ends a runner that still holds the tier's lock when its test ends, because an assertion failed before the test's own stop. Left
-// alone, a stand-in could run on for days.
+// alone, a stand-in could run on for days. A test that holds the lock itself (`holding`) is never signaled: its group is the test run's.
 impl Drop for World {
     fn drop(&mut self) {
-        if holder(&self.common).is_some() {
+        if holder(&self.common).is_some_and(|pid| pid != std::process::id()) {
             let _ = stop(&self.common, true, 2.0);
         }
     }
 }
 
-// A clone one directory down. With `branches` it has `staging`, `develop` and `origin/main` at its one commit.
+// A clone one directory down, its repository described. With `branches` it has `staging`, `develop` and `origin/main` at its one
+// commit.
 fn world(tag: &str, branches: bool) -> World {
-    let dir = l7r_base::tempdir::TempDir::new(tag);
+    let dir = TempDir::new(tag);
+    let root = dir.join("clone");
+    let told = l7r_gate_task_tree::told::empty(dir, &root);
+    // The locks are what these tests read.
+    told.real_locks();
+    made(Ok(told), root, branches)
+}
+
+// [`world`] on a real repository, for a test whose threads beside the loop ask git themselves.
+fn real_world(tag: &str) -> World {
+    let dir = TempDir::new(tag);
     let root = dir.join("clone");
     std::fs::create_dir_all(&root).unwrap();
     git(&root, &["init", "-q", "-b", "main"]);
+    made(Err(dir), root, true)
+}
+
+fn made(repo: Result<Told, TempDir>, root: PathBuf, branches: bool) -> World {
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
     commit(&root, "a.txt", "a\n");
@@ -58,10 +78,17 @@ fn world(tag: &str, branches: bool) -> World {
     }
     let common = root.join(".git");
     World {
-        _dir: dir,
+        _repo: repo,
         root,
         common,
     }
+}
+
+// The tier's detached runner on a clock that each sleep moves, `at` called with the seconds gone after each.
+fn work_on(w: &World, env: &dyn Fn(&str) -> Option<String>, at: &dyn Fn(f64)) -> Reply {
+    on_clock(at, |clock| {
+        super::work_cli_with(&w.common, env, super::moved::exec_live, clock)
+    })
 }
 
 // A stand-in for the launcher run as the tier's runner, whose fifth argument is the common directory ([`argv`]). It takes the
@@ -123,7 +150,7 @@ fn the_tier_s_runner_starts_once_and_stops_asked_or_at_once() {
         "lane: the correctness tier: its runner pid {pid}; develop at "
     )));
     // The stand-in reads no request, so the stop says that it is asked and leaves it.
-    let asked = stop(&w.common, false, 0.2);
+    let asked = stop(&w.common, false, 0.0);
     assert!(
         asked.stdout.contains("is asked to stop"),
         "{}",
@@ -149,14 +176,14 @@ fn the_tier_s_runner_starts_once_and_stops_asked_or_at_once() {
         (Some("stop"), Some("make lane-stop NOW=1"), Some(TIER))
     );
     // A launcher that cannot run.
-    let gone = start(&w.common, &w.root.join("nowhere.sh"), "setsid", 0.3);
+    let gone = start(&w.common, &w.root.join("nowhere.sh"), "setsid", 0.0);
     assert_eq!(gone.code, 1);
     assert!(
-        gone.stderr.contains("holds no lock after 0.3 s"),
+        gone.stderr.contains("holds no lock after 0 s"),
         "{}",
         gone.stderr
     );
-    let no_setsid = start(&w.common, &exe, "/no/such/setsid", 0.3);
+    let no_setsid = start(&w.common, &exe, "/no/such/setsid", 0.0);
     assert_eq!(no_setsid.code, 1);
     assert!(no_setsid.stderr.starts_with("lane: /no/such/setsid: "));
 }
@@ -164,11 +191,10 @@ fn the_tier_s_runner_starts_once_and_stops_asked_or_at_once() {
 #[test]
 fn a_stop_that_cannot_leave_its_request_says_why() {
     let w = world("check-runner-stop-unwritable", true);
-    let exe = fake_launcher(&w.root);
-    assert_eq!(start(&w.common, &exe, "setsid", WAIT_S).code, 0);
+    let runner = holding(&lock_path(&w.common));
     std::fs::create_dir_all(stop_path(&w.common)).unwrap();
-    let said = stop(&w.common, false, 0.1);
-    let _ = stop(&w.common, true, 5.0);
+    let said = stop(&w.common, false, 0.0);
+    drop(runner);
     assert_eq!((said.code, said.stdout.as_str()), (1, ""));
     assert!(said.stderr.contains("check-stop-request"));
 }
@@ -180,24 +206,16 @@ fn a_stop_while_the_runner_writes_its_pid_waits_for_it() {
     let w = world("check-runner-stop-window", true);
     let lock = lock_path(&w.common);
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
-    let mut child = std::process::Command::new("setsid")
-        .args([
-            "sh",
-            "-c",
-            "exec 9<>\"$1\"; flock 9; sleep 0.5; echo $$ > \"$1\"; exec sleep 30",
-            "sh",
-        ])
-        .arg(&lock)
-        .spawn()
-        .unwrap();
-    assert!(crate::locks::within(WAIT_S, || crate::locks::held_at(
-        &lock
-    )));
+    let runner = l7r_base::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     std::fs::create_dir_all(stop_path(&w.common)).unwrap();
-    let said = stop(&w.common, false, 0.1);
-    let _ = stop(&w.common, true, 5.0);
-    let _ = child.kill();
-    let _ = child.wait();
+    let said = std::thread::scope(|s| {
+        s.spawn(|| {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+            std::fs::write(&lock, std::process::id().to_string()).unwrap();
+        });
+        stop(&w.common, false, 0.0)
+    });
+    drop(runner);
     assert_eq!((said.code, said.stdout.as_str()), (1, ""));
     assert!(said.stderr.contains("check-stop-request"));
 }
@@ -317,10 +335,9 @@ fn the_detached_runner_adopts_the_lock_handed_down() {
 #[test]
 fn a_lock_another_runner_holds_is_left_to_it() {
     let w = world("check-runner-raced", true);
-    let exe = fake_launcher(&w.root);
-    assert_eq!(start(&w.common, &exe, "setsid", WAIT_S).code, 0);
-    let said = work_cli(&w.common, &|_| None);
-    let _ = stop(&w.common, true, 5.0);
+    let runner = holding(&lock_path(&w.common));
+    let said = work_on(&w, &|_| None, &|_| {});
+    drop(runner);
     assert_eq!((said.code, said.stdout.as_str()), (0, ""));
     // A lock path that cannot be opened.
     let other = world("check-runner-lock-dir", true);
@@ -379,17 +396,6 @@ fn deaf_launcher(dir: &Path) -> PathBuf {
     exe
 }
 
-// A stand-in runner that holds the tier's lock until a stop request is left, and then ends. It also ends where its directory is
-// gone, or one that outlived its test would poll for ever for a request that nobody can leave any more.
-fn heeding_launcher(dir: &Path) -> PathBuf {
-    let exe = dir.join("l7r-gate-heeds.sh");
-    l7r_gate_core::write_executable(
-        &exe,
-        "#!/bin/sh\nexec 9<>\"$5/l7r-lane/check.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$5/l7r-lane/check.lock\"\nwhile [ -d \"$5\" ] && [ ! -f \"$5/l7r-lane/check-stop-request\" ]; do sleep 0.05; done\n",
-    );
-    exe
-}
-
 #[test]
 fn a_runner_deaf_to_term_is_killed_and_a_stop_line_that_cannot_be_written_is_said() {
     let w = world("check-runner-deaf", true);
@@ -400,7 +406,7 @@ fn a_runner_deaf_to_term_is_killed_and_a_stop_line_that_cannot_be_written_is_sai
     let log = w.common.join("l7r-lane/lane.jsonl");
     let _ = std::fs::remove_file(&log);
     std::fs::create_dir_all(&log).unwrap();
-    let now = stop(&w.common, true, 0.5);
+    let now = stop(&w.common, true, 0.02);
     assert_eq!(
         now.stdout,
         format!("lane: the correctness tier's runner (pid {pid}) stopped at once (NOW=1)\n")
@@ -412,10 +418,16 @@ fn a_runner_deaf_to_term_is_killed_and_a_stop_line_that_cannot_be_written_is_sai
 #[test]
 fn a_runner_that_heeds_its_stop_request_is_said_stopped_after_its_snapshot() {
     let w = world("check-runner-heeds", true);
-    let exe = heeding_launcher(&w.root);
-    assert_eq!(start(&w.common, &exe, "setsid", WAIT_S).code, 0);
-    let pid = holder(&w.common).unwrap();
-    let asked = stop(&w.common, false, 5.0);
+    let runner = holding(&lock_path(&w.common));
+    let pid = std::process::id();
+    let asked = std::thread::scope(|s| {
+        s.spawn(|| {
+            let asked = || stop_path(&w.common).exists();
+            assert!(crate::locks::within(30.0, asked));
+            crate::probe::release(runner);
+        });
+        stop(&w.common, false, 30.0)
+    });
     assert_eq!(
         asked.stdout,
         format!("lane: the correctness tier's runner (pid {pid}) stopped after its snapshot in flight\n")
@@ -425,13 +437,15 @@ fn a_runner_that_heeds_its_stop_request_is_said_stopped_after_its_snapshot() {
 #[test]
 fn the_detached_runner_sleeps_its_poll_between_steps_until_idle() {
     let w = world("check-runner-polls", true);
-    let env = |k: &str| Some(if k == "LANE_IDLE_S" { "3" } else { "0.2" }.to_owned());
-    let said = work_cli(&w.common, &env);
+    let env = |k: &str| Some(if k == "LANE_IDLE_S" { "15" } else { "5" }.to_owned());
+    let slept = Cell::new(0.0);
+    let said = work_on(&w, &env, &|gone| slept.set(gone));
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(
         said.stdout,
         "lane: the correctness tier's runner stopped (idle)\n"
     );
+    assert!((slept.get() - 15.0).abs() < 1e-9);
 }
 
 // A repair builder that the runner started and that still runs counts as work, so the runner does not idle out under it: it has to
@@ -440,28 +454,33 @@ fn the_detached_runner_sleeps_its_poll_between_steps_until_idle() {
 fn the_runner_does_not_idle_out_while_a_repair_builder_it_started_runs() {
     use l7r_lane::lane_wake::agent::{ENV, LOG, MOVED, PID};
     let w = world("check-runner-builder", true);
-    let mut builder = std::process::Command::new("sleep")
-        .arg("2.5")
+    let builder = std::process::Command::new("sleep")
+        .arg("60")
         .env(ENV, "check-7-r1")
         .spawn()
         .unwrap();
     let owed = json!({"tier": TIER, "id": "check-7", "repair": "r1", "line": "lane: red", MOVED: true, PID: builder.id(), LOG: "out.log", crate::dispatch::builder::FIELD: "/pool/t5"});
     crate::log::append(&w.common, "2026-12-03T10:00:00Z", "owed", &owed).unwrap();
-    let env = |k: &str| Some(if k == "LANE_IDLE_S" { "0.5" } else { "0.1" }.to_owned());
-    let began = std::time::Instant::now();
-    let said = work_cli(&w.common, &env);
-    let took = began.elapsed().as_secs_f64();
-    let _ = builder.wait();
+    let env = |k: &str| Some(if k == "LANE_IDLE_S" { "10" } else { "5" }.to_owned());
+    let (builder, slept) = (RefCell::new(builder), Cell::new(0.0));
+    let said = work_on(&w, &env, &|gone| {
+        slept.set(gone);
+        if gone >= 30.0 {
+            let mut b = builder.borrow_mut();
+            let _ = b.kill();
+            let _ = b.wait();
+        }
+    });
     assert_eq!(said.code, 0, "{}", said.stderr);
-    // It stayed until its builder ended (2.5 s) and did not idle out at 0.5 s.
-    assert!(took >= 2.4, "{took}");
+    // It stayed until its builder ended, 30 s on, and idled out 10 s after the last step that saw it.
+    assert!((slept.get() - 35.0).abs() < 1e-9, "{}", slept.get());
 }
 
 // Catches the pool left with no one to start its builders once `staging` has been quiet for an hour.
 #[test]
 fn the_check_runner_does_not_idle_out_while_it_dispatches() {
     use l7r_lane::tiers::{set, By, HAND_IN_BASE, RUN_DISPATCH};
-    let w = world("check-runner-dispatches", true);
+    let w = real_world("check-runner-dispatches");
     let by = By {
         why: "511 T23",
         who: "test",
@@ -470,19 +489,19 @@ fn the_check_runner_does_not_idle_out_while_it_dispatches() {
     set(&w.root, HAND_IN_BASE, "staged", by).unwrap();
     set(&w.root, RUN_DISPATCH, "runner", by).unwrap();
     let env = |k: &str| match k {
-        "LANE_IDLE_S" => Some("0.3".to_owned()),
-        "LANE_POLL_S" => Some("0.1".to_owned()),
+        "LANE_IDLE_S" => Some("10".to_owned()),
+        "LANE_POLL_S" => Some("5".to_owned()),
         _ => None,
     };
-    let began = std::time::Instant::now();
-    let said = std::thread::scope(|s| {
-        let runs = s.spawn(|| work_cli(&w.common, &env));
-        std::thread::sleep(std::time::Duration::from_millis(1500));
-        // the knob turned: no builder is its to start, so it idles out
-        set(&w.root, RUN_DISPATCH, "session", by).unwrap();
-        runs.join().unwrap()
+    let slept = Cell::new(0.0);
+    let said = work_on(&w, &env, &|gone| {
+        slept.set(gone);
+        if (gone - 20.0).abs() < 1e-9 {
+            // the knob turned: no builder is its to start, so it idles out
+            set(&w.root, RUN_DISPATCH, "session", by).unwrap();
+        }
     });
-    assert!(began.elapsed().as_secs_f64() >= 1.5);
+    assert!(slept.get() >= 20.0, "{}", slept.get());
     assert!(said.stdout.contains("stopped (idle)"), "{}", said.stdout);
 }
 

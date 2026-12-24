@@ -1900,6 +1900,7 @@ dependencies = [
  "l7r_gate_reviews",
  "l7r_gate_task_base",
  "l7r_gate_task_tree",
+ "l7r_held_git",
  "l7r_hooks",
  "l7r_lane",
  "l7r_paths",
@@ -2113,6 +2114,7 @@ dependencies = [
 name = "l7r_held_git"
 version = "0.1.0"
 dependencies = [
+ "fancy-regex",
  "l7r_base",
 ]
 

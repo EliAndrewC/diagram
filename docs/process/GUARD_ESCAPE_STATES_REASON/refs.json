@@ -1,0 +1,365 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/gate/crates/core/src/logs/usage.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/audit.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.record_read_at_close"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/escape_log.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/escape_log.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/guard/guide/04-writing-a-guard.md",
+      "citation": "<!-- PROCESS: GUARD_ESCAPE_STATES_REASON.prompt_excepted -->"
+    },
+    {
+      "file": "rust/guard/guide/04-writing-a-guard.md",
+      "citation": "<!-- PROCESS: GUARD_ESCAPE_STATES_REASON.used_not_mentioned -->"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.prompt_excepted"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.prompt_excepted"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/guard/shared/base/src/escape.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON"
+    },
+    {
+      "file": "rust/guard/shared/base/src/escape.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/guard/shared/base/src/escape.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/guard/shared/base/src/escape.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.used_not_mentioned"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/guard/shared/records/src/records.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/guard/shared/records/src/records.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.record_read_at_close"
+    },
+    {
+      "file": "scripts/hooks/lib/guardlog.sh",
+      "citation": "# PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/AGENT_MODEL_BY_WORK_KIND/history.md",
+    "docs/process/AGENT_MODEL_BY_WORK_KIND/refs.json",
+    "docs/process/AGENT_SHARED_PROMPT_IN_FILE/refs.json",
+    "docs/process/AGENT_SHARED_PROMPT_IN_FILE/why.md",
+    "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",
+    "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/why.md",
+    "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/BUILDER_SCHEDULING_POLICY/why.md",
+    "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
+    "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
+    "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/BUILDER_TREES_FROM_POOL/why.md",
+    "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
+    "docs/process/CHECKS_DECIDE_THEN_FREEZE/why.md",
+    "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
+    "docs/process/CHECK_PASS_OWES_LEDGER_ROW/why.md",
+    "docs/process/CONFLICT_MARKERS_NEVER_STAGED/refs.json",
+    "docs/process/CONFLICT_MARKERS_NEVER_STAGED/why.md",
+    "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/refs.json",
+    "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/why.md",
+    "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
+    "docs/process/EXPENSIVE_RUN_NOT_REPEATED/why.md",
+    "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
+    "docs/process/FEATURE_CLOSES_WITH_REPORT/why.md",
+    "docs/process/FILE_LINE_CAP/refs.json",
+    "docs/process/GATE_RUNS_WHOLE_SUITE/CLAUDE.md",
+    "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+    "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
+    "docs/process/GATE_RUNS_WHOLE_SUITE/why.md",
+    "docs/process/GLYPH_CHECK_HOURLY/refs.json",
+    "docs/process/GLYPH_CHECK_HOURLY/why.md",
+    "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
+    "docs/process/GUARD_EDIT_STATES_REASON/refs.json",
+    "docs/process/GUARD_EDIT_STATES_REASON/why.md",
+    "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
+    "docs/process/LANDING_ONLY_IN_LANE/CLAUDE.md",
+    "docs/process/LANDING_ONLY_IN_LANE/refs.json",
+    "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
+    "docs/process/PLAN_LINTED_BEFORE_REVIEW/why.md",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/why.md",
+    "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
+    "docs/process/REVIEW_OWED_ON_OCCASION/why.md",
+    "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
+    "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/why.md",
+    "docs/process/claims-blocks.json",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-15/citation-trials/PLAN_REVIEWED_BEFORE_TICK.md",
+    "docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
+    "docs/records/measurements/2026-12-22/citation-trials/EXPENSIVE_RUN_NOT_REPEATED.md",
+    "docs/records/measurements/2026-12-24/citation-trials/GATE_RUNS_WHOLE_SUITE.md",
+    "docs/records/measurements/2026-12-24/citation-trials/UNCOMMITTED_WORK_NOT_DISCARDED.md",
+    "rust/gate/crates/core/src/logs/usage.rs",
+    "rust/gate/crates/core/src/logs/usage/tests.rs",
+    "rust/gate/crates/measure/src/measure/audit.rs",
+    "rust/gate/crates/measure/src/measure/audit/tests.rs",
+    "rust/gate/crates/pages/src/escape_log.rs",
+    "rust/gate/crates/pages/src/escape_log/tests.rs",
+    "rust/guard/guide/04-writing-a-guard.md",
+    "rust/guard/questions/src/guards/escalation_hooks.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/tests.rs",
+    "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+    "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+    "rust/guard/shared/base/src/escape.rs",
+    "rust/guard/shared/check_rounds/src/checks/handle.rs",
+    "rust/guard/shared/check_rounds/src/checks/handle/tests.rs",
+    "rust/guard/shared/records/src/records.rs",
+    "scripts/hooks/lib/guardlog.sh",
+    "tests/hooks/test-escalation-hooks.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "specs/170-escapes-with-reasons/request.md"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "169 T02"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "170 T02"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "490 T58"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "496 T09"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "516 T47"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "522 T58"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "522 T59"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
+      "name": "rust/gate/crates/core/src/logs/usage/tests.rs"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
+      "name": "rust/gate/crates/measure/src/measure/audit/tests.rs"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
+      "name": "rust/gate/crates/pages/src/escape_log/tests.rs"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
+      "name": "rust/guard/run_state/src/guards/pair_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
+      "name": "rust/guard/shared/base/src/escape.rs"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
+      "name": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
+      "name": "rust/guard/shared/records/src/records.rs"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
+      "name": "tests/hooks/test-escalation-hooks.sh"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
+      "name": "tests/hooks/test-pair-hooks.sh"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/why.md",
+      "name": "docs/process/FILE_LINE_CAP"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/why.md",
+      "name": "docs/process/GUARD_FIRINGS_LOGGED"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "Makefile",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/CLAUDE.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.used_not_mentioned"
+    },
+    {
+      "file": "docs/process/claims-blocks.json",
+      "rule": "GUARD_ESCAPE_STATES_REASON.used_not_mentioned"
+    },
+    {
+      "file": "rust/gate/crates/core/src/logs/usage.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/gate/crates/core/src/logs/usage/tests.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/audit.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.record_read_at_close"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/audit/tests.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.record_read_at_close"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/escape_log.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/escape_log.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/escape_log/tests.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/escape_log/tests.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/guard/guide/04-writing-a-guard.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.prompt_excepted"
+    },
+    {
+      "file": "rust/guard/guide/04-writing-a-guard.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.used_not_mentioned"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.prompt_excepted"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/tests.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.prompt_excepted"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.prompt_excepted"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.prompt_excepted"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/guard/shared/base/src/escape.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/guard/shared/base/src/escape.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.used_not_mentioned"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/guard/shared/records/src/records.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/guard/shared/records/src/records.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.record_read_at_close"
+    },
+    {
+      "file": "scripts/hooks/lib/guardlog.sh",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "tests/hooks/test-escalation-hooks.sh",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "tests/hooks/test-escalation-hooks.sh",
+      "rule": "GUARD_ESCAPE_STATES_REASON.prompt_excepted"
+    }
+  ]
+}

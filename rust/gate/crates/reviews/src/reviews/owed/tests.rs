@@ -601,6 +601,7 @@ fn drawing_code_only_moved_is_no_change() {
     assert_eq!(check_declared(&r3), None);
 }
 
+// Asserts GLYPH_CHECK_HOURLY.waiting_named.
 #[test]
 fn the_command_line_reads_as_argparse_did() {
     let r = repo("cli");
@@ -677,6 +678,8 @@ fn the_command_line_names_the_maps_whose_drawing_is_not_current() {
 }
 
 // The command line's refusals, its help, the landing mark and the glyph gate.
+// Asserts GLYPH_CHECK_HOURLY.landing_due.
+// Asserts GLYPH_CHECK_HOURLY.early_refused.
 #[test]
 fn the_command_line_refuses_what_argparse_refused_and_sets_the_marks() {
     let r = repo("cli-marks");
@@ -705,6 +708,9 @@ fn the_command_line_refuses_what_argparse_refused_and_sets_the_marks() {
     );
 }
 
+// Asserts GLYPH_CHECK_HOURLY.due_on_hour.
+// Asserts GLYPH_CHECK_HOURLY.landing_due.
+// Asserts GLYPH_CHECK_HOURLY.other_checks_unheld.
 #[test]
 fn the_glyph_hour_keeps_the_due_units_only() {
     let r = repo("hour");

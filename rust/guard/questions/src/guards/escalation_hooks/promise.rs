@@ -382,6 +382,7 @@ fn gate(
 }
 
 // The owed list's rule: a deferred one-off of this turn is owed, and an open item that is due is named, once in each hold interval.
+// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
 fn owed_rule(
     hits: &[Hit],
     turn: &Turn,
@@ -449,6 +450,7 @@ fn clear(clone: &Path) {
 // The promise check: a standing change is OPEN from the turn that makes it - across the turns after, its lines kept in the hook's
 // state - until `escalation-check` was dispatched for it and a ruling recorded since that turn began. While the check is out a
 // Stop passes (its return wakes the session, as a review's does); a NOT ENFORCED ruling also owes the plain words.
+// PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled
 fn promise_rule(
     hits: &[Hit],
     turn: &Turn,

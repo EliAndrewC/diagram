@@ -657,11 +657,12 @@ fn at_base(root: &Path, base: &str, spec_dir: &Path) -> Option<Vec<String>> {
     }
     let dir = scratch("spec-lint-base");
     for name in listing.split_whitespace() {
-        let shown = Command::new("git")
-            .arg("-C")
-            .arg(root)
-            .args(["show", &format!("{base}:{name}")])
-            .output();
+        let shown = l7r_base::spawn::output(
+            Command::new("git")
+                .arg("-C")
+                .arg(root)
+                .args(["show", &format!("{base}:{name}")]),
+        );
         let dest = dir.join(name);
         let _ = std::fs::create_dir_all(dest.parent().unwrap_or(&dir));
         let _ = std::fs::write(dest, shown.map(|o| o.stdout).unwrap_or_default());

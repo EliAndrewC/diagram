@@ -17,6 +17,7 @@ family crates, each under its `src/guards/`:
 The five stand in the shared crates: `conflict_marker_hooks`, `feature_approval_hooks` and `house_style_hooks` in
 `shared/hooks/src/guards/`, `event_log_hooks` in `shared/event_log/`, `set_down_hooks` in `shared/set_down/`.
 
+<!-- PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead -->
 `builders`, `questions` and `command_rules` build on `run_state`; no other family names another. A new guard goes into the family it fits, with its line
 in that family's `src/guards.rs`, in the `pub use` of `src/guards.rs` and in `guards()` (`src/lib.rs`). What the guards share with each other
 and with the gate is the ten crates of `shared/`: `base`, `check_rounds`, `event_log`, `hooks`, `lane`, `paths`, `queue`, `records`,

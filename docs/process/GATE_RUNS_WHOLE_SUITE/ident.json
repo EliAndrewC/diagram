@@ -1,19 +1,19 @@
 {
   "label": "CONVENTION",
+  "summary": "The gate runs whole: no picked subset of tests stands in for it, and no `make quick` runs beside it",
   "values": [],
   "triggers": [
-    {
-      "kind": "event",
-      "case": "a guard citing it misfires, or its escape is used, as make guard-log shows"
-    }
+    {"kind": "event", "case": "GATE_OK itself taken in more than 5 of the last 100 landed tasks (a GUESS; a bound, each escape in the window's span taken as a task of its own), as measurements/results/<run>/count.sh counts it"}
   ],
   "enforcement": [
-    {
-      "kind": "tool",
-      "what": "rust/guard/command_rules/src/guards/gate_hooks.rs rewrites a quick-and-done command to done, escape GATE_OK"
-    }
+    {"kind": "tool", "what": "rust/guard/command_rules/src/guards/gate_hooks.rs rewrites a command running make quick and make done to make done alone, by combine in rust/guard/shared/base/src/make.rs; escape GATE_OK with a reason"}
   ],
-  "self_assessment": {
-    "none": "no self-assessment checklist yet; its guards' firings are recorded by FR-013's route (481 plan D21)"
-  }
+  "self_assessment": [
+    {"kind": "tool", "what": "measurements/results/<run>/count.sh <since> <until>: the gate guard's rewrites, refusals and escapes over the window, how many escapes carried GATE_OK itself, and the tasks landed"}
+  ],
+  "untested_by_design": [
+    {"tests": "rust/guard/command_rules/src/guards/gate_hooks/tests.rs::a_subset_run_arms_nothing_and_another_tool_is_not_read", "why": "that nothing is armed since the subset block left with pytest, and that another tool's call is not read; asserts no rule of this card"},
+    {"tests": "tests/hooks/test-gate-hooks.sh", "why": "section 1, that nothing is armed since the subset block left with pytest; asserts no rule of this card but those its sections name"},
+    {"tests": "rust/guard/shared/base/src/make/tests.rs", "why": "how a command's make targets and a run's outermost make are read, for every guard; asserts no rule of this card but those its tests name"}
+  ]
 }

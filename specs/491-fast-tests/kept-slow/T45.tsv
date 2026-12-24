@@ -1,0 +1,65 @@
+# 491 T45: this task's tests at 10 ms or more, with why, and where each removed or folded one's decision is checked now. Milliseconds: libtest's own, one test at a time, by the census's run-binaries.sh command, 2026-12-24 - before, the least of five passes of the old binary at load 53 to 91; after, the least of four of the new. The census's pre-warm tests went with the pre-warm itself (519 T77)
+test	ms before	ms after	why it is kept, or checked by
+own_writes::e2e::the_real_script_leaves_out_a_crate_s_sources_and_no_other_file	new	1671	real git, end to end: the real `last-run.sh --state` leaves out the paths it is told to and no other; one of the two cases kept on it
+left::e2e::a_test_run_that_leaves_processes_behind_fails_by_name_and_they_are_ended	new	821	real processes, end to end: one whole run that leaves a process holding its output and one that holds none; the drain's own 300 ms is the run's
+own_writes::the_lint_s_fix_is_followed	new	511	the whole `lint --fix` over a fake cargo, a start for each of its passes; the script's answer is told, not run
+slot::a_test_run_holds_no_build_slot_while_its_binaries_run	5190	280	three whole test steps over a fake cargo that asks the slot's lock from outside: a start for each call
+own_writes::a_fix_pass_vouches_for_no_edit_made_in_its_wait	new	236	the whole `lint --fix` waiting in the lane, over a fake cargo: that the slot is taken before the code is read is the order of the whole call
+runlock::the_run_is_the_outermost_make_above_the_process	147	221	not one of the census's: the process's first use of the make reader's patterns, compiled once
+slot::a_run_under_a_holder_takes_no_slot_and_the_cargo_a_holder_starts_carries_its_mark	73	219	four calls of a fake cargo that asks the slot's lock from outside
+orphan::e2e::a_waiter_takes_back_a_token_whose_holder_has_no_compiler_and_no_directory	76	195	a real process ended by a real SIGTERM, found by two reads of the machine's own `/proc`
+runlock::a_check_holds_the_directory_while_its_cargo_runs	new	170	nothing slept; the record's own `flock` program, two starts a take, and where it runs a check a fake cargo
+own_writes::e2e::the_builder_s_format_is_followed	new	156	real git, end to end: the whole `format --changed`, over git's own list of what changed, and the fake rustfmt; the script's answer is told, not run
+runlock::a_one_file_format_takes_no_lock_and_never_waits_on_another_run	26	123	nothing slept; the record's own `flock` program, two starts a take, and where it runs a check a fake cargo
+slot::a_wait_on_a_scratch_slot_directory_is_marked_and_one_on_the_default_is_not	135	106	nothing slept; slot files written and locked, a second thread where the test is of a wait
+runlock::a_refusal_is_the_checks_reply_and_a_usage_error_takes_no_lock	44	83	nothing slept; the record's own `flock` program, two starts a take, and where it runs a check a fake cargo
+under_load::every_loop_runs_beside_its_burners_the_red_counted_and_named_and_one_phase_line_written	50	82	real processes: the shells, burners and signals of the run are what it checks; no wait of its own is left
+runlock::another_runs_holder_is_waited_for_named_and_past_the_ceiling_refused	11	77	nothing slept; the record's own `flock` program, two starts a take, and where it runs a check a fake cargo
+under_load::the_bound_ends_every_copy_and_burner_and_counts_them_cut_not_red	3059	68	real processes: the shells, burners and signals of the run are what it checks; no wait of its own is left
+under_load::the_caller_s_going_ends_the_run_at_once_and_its_line_is_still_written	145	67	real processes: the shells, burners and signals of the run are what it checks; no wait of its own is left
+critical_repair::an_ordinary_builder_and_an_integrate_repair_wait_for_a_counted_slot	4091	67	nothing slept or started; slot files written and locked
+runlock::a_directory_that_cannot_be_made_or_locked_is_said	54	62	nothing slept; the record's own `flock` program, two starts a take, and where it runs a check a fake cargo
+target_lock::a_call_waits_for_its_tree_s_target_lock_holding_no_slot	74	58	nothing slept; a fake cargo where the call is whole
+critical_wait::a_critical_build_that_waits_holds_the_wait_mark_until_it_holds_a_slot	128	58	nothing slept or started; slot files written and locked
+under_load::a_copy_deaf_to_term_is_killed_after_the_grace	3571	58	real processes: the shells, burners and signals of the run are what it checks; no wait of its own is left
+under_load::the_caller_starts_its_warden_in_a_group_of_its_own_and_hands_back_its_report	96	56	real processes: the shells, burners and signals of the run are what it checks; no wait of its own is left
+pool::a_pool_whose_directory_cannot_be_made_gives_no_token_and_no_join	52	55	locks and a fifo of its own, looks a millisecond apart
+pool::a_call_with_every_token_held_waits_past_the_slots_ceiling_and_its_wait_is_a_slot_wait	247	53	locks and a fifo of its own, looks a millisecond apart
+under_load::a_usage_error_starts_nothing_and_says_the_form	39	53	real processes: the shells, burners and signals of the run are what it checks; no wait of its own is left
+runlock::two_runs_in_one_target_directory_take_turns	2059	50	nothing slept; the record's own `flock` program, two starts a take, and where it runs a check a fake cargo
+under_load::the_sentinel_alone_kills_its_group_at_its_bound	320	46	real processes: the shells, burners and signals of the run are what it checks; no wait of its own is left
+pool::a_lone_build_joins_the_machines_token_pool_not_a_fixed_jobs	38	42	locks and a fifo of its own, looks a millisecond apart
+runlock::a_second_run_of_the_same_make_in_one_tree_is_refused_naming_the_first	13	41	nothing slept; the record's own `flock` program, two starts a take, and where it runs a check a fake cargo
+drain::a_run_reads_past_the_pipe_s_buffer_and_keeps_the_exit_code	12	39	a real program past a real pipe's buffer
+target_lock::a_held_lock_past_the_ceiling_is_said_and_another_directory_s_is_no_wait	50	39	nothing slept; a fake cargo where the call is whole
+under_load::a_run_killed_by_a_signal_is_red_and_a_log_that_cannot_be_made_is_nowhere	73	36	real processes: the shells, burners and signals of the run are what it checks; no wait of its own is left
+critical::a_build_not_marked_critical_never_takes_the_critical_slot	2146	34	nothing slept or started; slot files written and locked
+pool::a_call_past_the_slots_ceiling_still_joins_the_pool	55	31	locks and a fifo of its own, looks a millisecond apart
+slot::a_call_that_waited_writes_its_wait_as_a_phase_line_and_one_that_did_not_writes_none	32	31	nothing slept; slot files written and locked, a second thread where the test is of a wait
+orphan::a_holder_with_its_directory_or_a_compiler_is_left_alone	961	30	files alone, or one shell holding a real lock
+target_lock::a_small_lane_call_waits_for_the_target_lock_first	47	30	nothing slept; a fake cargo where the call is whole
+own_writes::a_rewrite_of_the_checks_own_is_followed_and_an_edit_between_two_is_not	296	30	the state told, not run: files written and read at each rewrite
+critical_repair::a_repair_promotion_waits_for_takes_the_critical_slot_with_both_wide_ones_held	43	29	nothing slept or started; slot files written and locked
+orphan::a_holder_stands_only_once_it_holds_the_token_itself	302	29	files alone, or one shell holding a real lock
+under_load::no_shell_is_no_run	20	26	real processes: the shells, burners and signals of the run are what it checks; no wait of its own is left
+runlock::a_target_directory_given_is_the_run_s_target	8	26	nothing slept; the record's own `flock` program, two starts a take, and where it runs a check a fake cargo
+pool::the_first_token_is_waited_for_said_each_notice_and_given_up_past_the_ceiling	124	21	locks and a fifo of its own, looks a millisecond apart
+critical::a_critical_build_takes_its_own_slot_at_once_with_every_wide_slot_held	51	20	nothing slept or started; slot files written and locked
+critical::a_critical_build_takes_a_free_wide_slot_where_its_own_is_held	32	20	nothing slept or started; slot files written and locked
+target_lock::a_wide_call_past_the_ceiling_says_so_and_takes_its_slot	66	19	nothing slept; a fake cargo where the call is whole
+own_writes::a_rewrite_whose_code_cannot_be_read_is_said_to_be_unread	93	18	the state told, not run: files written and read at each rewrite
+runlock::every_directory_a_run_writes_is_taken_once_in_order	8	18	nothing slept; the record's own `flock` program, two starts a take, and where it runs a check a fake cargo
+runlock::a_member_whose_process_is_gone_holds_nothing	3	17	nothing slept; the record's own `flock` program, two starts a take, and where it runs a check a fake cargo
+drain::a_run_killed_by_a_signal_fails	4	17	a real program past a real pipe's buffer
+slot::a_take_of_every_slot_waits_for_each_in_order_and_holds_them_all	1052	15	nothing slept; slot files written and locked, a second thread where the test is of a wait
+slot::a_build_waiting_ahead_is_given_the_next_counted_wide_slot	26	13	nothing slept; slot files written and locked, a second thread where the test is of a wait
+runlock::a_check_of_the_same_run_joins_without_waiting	4	13	nothing slept; the record's own `flock` program, two starts a take, and where it runs a check a fake cargo
+slot::the_call_past_the_count_waits_and_goes_on_when_a_holder_lets_go	30	12	nothing slept; slot files written and locked, a second thread where the test is of a wait
+hung::past_the_ceiling_a_call_waits_while_a_live_compile_holds_and_runs_without_once_it_is_gone	136	11	a `/proc` of its own written
+drain::a_run_ends_at_the_exit_though_a_process_it_left_holds_the_pipe	359	removed	left::e2e::a_test_run_that_leaves_processes_behind_fails_by_name_and_they_are_ended (the run ends at the exit), drain::a_pipe_another_process_holds_is_cut_and_its_holder_named (what was read is kept)
+drain::a_crate_whose_run_left_a_holder_names_it_and_is_red	1718	removed	left::e2e::a_test_run_that_leaves_processes_behind_fails_by_name_and_they_are_ended
+drain::a_late_reader_is_not_cut_for_a_child_of_this_process_between_its_fork_and_its_exec	1007	removed	drain::a_child_of_this_process_between_its_fork_and_its_exec_is_no_holder, over a /proc of its own, and drain::a_late_reader_with_no_holder_is_waited_for_not_cut
+left::a_test_run_that_leaves_a_process_behind_fails_by_name_and_the_process_is_ended	1178	removed	left::e2e::a_test_run_that_leaves_processes_behind_fails_by_name_and_they_are_ended
+left::a_test_run_that_waits_on_its_child_is_green	110	removed	left::the_left_processes_are_read_from_proc_by_the_run_s_tmpdir (one that ended is not named), and every green test run over the fake cargo, itself a child waited on
+own_writes::a_fix_pass_vouches_for_its_own_crate_s_rewrite_and_for_no_edit_made_in_its_wait_or_beside_it	4873	removed	own_writes::a_pass_stands_for_its_own_crate_s_rewrite_and_a_red_one_for_no_edit (each case), a_fix_pass_vouches_for_no_edit_made_in_its_wait, the_lint_s_fix_is_followed, the_real_script_leaves_out_a_crate_s_sources_and_no_other_file
+own_writes::the_builder_s_format_and_the_lint_s_fix_are_followed	369	removed	own_writes::e2e::the_builder_s_format_is_followed, own_writes::the_lint_s_fix_is_followed

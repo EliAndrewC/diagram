@@ -39,6 +39,7 @@ use super::{shown, slot, Ran, World};
 // The message format a counted compile asks for: cargo's messages as JSON on stdout, its diagnostics rendered on stderr as ever.
 pub(super) const JSON: &str = "--message-format=json-render-diagnostics";
 
+// PROCESS: GATE_TIME_ATTRIBUTED.noop_told
 // How many crates a build's JSON says cargo compiled: the packages of its `compiler-artifact` messages not `fresh`; None where it names
 // no artifact at all.
 pub(super) fn compiled(stdout: &str) -> Option<usize> {

@@ -11,10 +11,13 @@
 
 ## 2026-10-13: text that only looks like a missing program
 
-- **Weighed**: four false notes, each dated in the comments of `~/.claude/hooks/missing-program-hook.sh`, the one record of them: a
-  heredoc's prose line opening "which" (2026-10-02); a redirect into a missing folder, and an error message quoted in a file being
-  printed (2026-10-03); a quoted argument split at its pipes (2026-10-13).
+- **Weighed**: whether a not-found message or a check's name that stands only in text earns a note, or is left out at the risk of
+  missing a real one. The evidence was four false notes, each dated in the comments of `~/.claude/hooks/missing-program-hook.sh`, the
+  one record of them: a heredoc's prose line opening "which" (2026-10-02); a redirect into a missing folder, and an error message
+  quoted in a file being printed (2026-10-03); a quoted argument split at its pipes (2026-10-13).
+  Those comments say what misled the hook and what it now leaves out; they record no alternative that was weighed.
 - **Taken**: `found_silent` covers all four, for the reason `why.md` gives there.
+- **Rejected**: a note wherever such a message or name stands, which gave the four false notes.
 - **Reopens**: a missing program that goes unreported because its message was taken for text.
 
 ## 2026-12-22: a program installed off the PATH
@@ -28,10 +31,11 @@
 
 ## 2026-12-24: the rules kept where the hook falls short (519 T90)
 
-- **Weighed**: whether the card states what the hook does or what was decided, where a check's answer is redirected or a missing file
-  has no slash in its name.
-- **Taken**: the decision, in `sudo_reminder` and `found_silent`; the hook's three faults are filed as 522 T29.
-- **Rejected**: writing the faults in as limits, since no ruling narrowed either rule.
+- **Weighed**: whether the card states what the hook does or what was decided, where a check's answer is redirected, a missing file
+  has no slash in its name, or a program reported missing is installed off the PATH.
+- **Taken**: the decision, in `sudo_reminder` and `found_silent`; in `off_path_named` too, the reminder is kept, with the
+  path beside it. The hook's four faults are filed as 522 T29, the one off the PATH in the note under its box.
+- **Rejected**: writing the faults in as limits, since no ruling narrowed any of the three rules.
 - **Reopens**: 522 T29 finding that a hidden answer cannot be told from an empty one.
 - **Measurements**:
   - `measurements/results/2026-12-24T06-05-00Z`: 244 notes in this project's transcripts from 2026-12-17 to 2026-12-23, 46 of them

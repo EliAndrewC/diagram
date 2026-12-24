@@ -90,6 +90,7 @@ fn the_list_s_commands() {
     );
 }
 
+// Asserts GM_ESCALATIONS_FILTERED.standing_change_ruled.
 #[test]
 fn a_ruling_is_one_of_four_and_names_its_guard_or_task() {
     let d = world("ruled");
@@ -291,6 +292,7 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
 
 // A date alone is the GM's date (UTC-5, the knob's seam beside it); a time is UTC; an agent of the session holds an item whose
 // `#<id>` its description or prompt names, and nothing else.
+// Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
 #[test]
 fn a_date_is_the_gm_s_and_a_running_agent_s_named_item_is_in_hand() {
     use super::{due, in_hand, running};
@@ -311,6 +313,7 @@ fn a_date_is_the_gm_s_and_a_running_agent_s_named_item_is_in_hand() {
 }
 
 // The reminder passes over a due item a running agent of the session names, and names the one no agent holds.
+// Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
 #[test]
 fn the_reminder_passes_an_item_a_running_agent_holds() {
     use super::remind;

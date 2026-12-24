@@ -39,47 +39,52 @@ fn a_clause_saying_held_for_holds_the_tasks_named_before_it() {
     assert!(held("477 T31 is held, nothing for", "n.md").is_empty());
 }
 
-fn git(root: &Path, args: &[&str]) {
-    let o = std::process::Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
-        .args(args)
-        .output()
-        .unwrap();
-    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
-}
+// `git grep`'s own `<ref>:<path>:<text>` lines are what the reading takes apart, so the real git is asked.
+mod e2e {
+    use super::*;
 
-// The clone's own notes, in name order; at `staged`, `staging`'s alone; no notes, nothing.
-#[test]
-fn the_notes_are_read_where_the_queue_reads_its_tasks() {
-    let tmp = TempDir::new("reviewer-holds");
-    let clone = tmp.join("clone");
-    std::fs::create_dir_all(&clone).unwrap();
-    assert!(read(&clone).is_empty());
-    git(&clone, &["init", "-q"]);
-    let dir = clone.join(DIR);
-    std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("part-2.md"), "451 T2 is held for it\n").unwrap();
-    std::fs::write(dir.join("part-1.md"), "451 T1 is held for it\n").unwrap();
-    let h = read(&clone);
-    assert_eq!(names(&h), ["451 T1", "451 T2"]);
-    assert!(h[1].reason.contains(&format!("{DIR}/part-2.md")));
-    git(&clone, &["add", "-A"]);
-    git(&clone, &["commit", "-q", "-m", "notes"]);
-    git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
-    std::fs::write(
-        dir.join("part-3.md"),
-        "451 T3 is held for it, the clone's alone\n",
-    )
-    .unwrap();
-    std::fs::create_dir_all(clone.join("docs/settings")).unwrap();
-    std::fs::write(
-        clone.join("docs/settings/switches.json"),
-        "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
-    )
-    .unwrap();
-    let h = read(&clone);
-    assert_eq!(names(&h), ["451 T1", "451 T2"]);
-    assert!(h[0].reason.contains(&format!("{DIR}/part-1.md")));
+    fn git(root: &Path, args: &[&str]) {
+        let o = std::process::Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    }
+
+    // The clone's own notes, in name order; at `staged`, `staging`'s alone; no notes, nothing.
+    #[test]
+    fn the_notes_are_read_where_the_queue_reads_its_tasks() {
+        let tmp = TempDir::new("reviewer-holds");
+        let clone = tmp.join("clone");
+        std::fs::create_dir_all(&clone).unwrap();
+        assert!(read(&clone).is_empty());
+        git(&clone, &["init", "-q"]);
+        let dir = clone.join(DIR);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("part-2.md"), "451 T2 is held for it\n").unwrap();
+        std::fs::write(dir.join("part-1.md"), "451 T1 is held for it\n").unwrap();
+        let h = read(&clone);
+        assert_eq!(names(&h), ["451 T1", "451 T2"]);
+        assert!(h[1].reason.contains(&format!("{DIR}/part-2.md")));
+        git(&clone, &["add", "-A"]);
+        git(&clone, &["commit", "-q", "-m", "notes"]);
+        git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
+        std::fs::write(
+            dir.join("part-3.md"),
+            "451 T3 is held for it, the clone's alone\n",
+        )
+        .unwrap();
+        std::fs::create_dir_all(clone.join("docs/settings")).unwrap();
+        std::fs::write(
+            clone.join("docs/settings/switches.json"),
+            "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
+        )
+        .unwrap();
+        let h = read(&clone);
+        assert_eq!(names(&h), ["451 T1", "451 T2"]);
+        assert!(h[0].reason.contains(&format!("{DIR}/part-1.md")));
+    }
 }

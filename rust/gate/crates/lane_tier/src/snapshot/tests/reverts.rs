@@ -42,7 +42,7 @@ fn green() -> Make {
 
 #[test]
 fn a_snapshot_whose_eject_reverts_a_hand_in_develop_holds_is_held_red_and_owed_once() {
-    let w = World::real("check-reverts");
+    let w = World::new("check-reverts");
     let m = green();
     let mut seen = None;
     let code = "rust/fix.rs";
@@ -109,7 +109,7 @@ fn a_snapshot_whose_eject_reverts_a_hand_in_develop_holds_is_held_red_and_owed_o
 // the edit.
 #[test]
 fn an_eject_of_a_hand_in_develop_lacks_moves_and_an_edit_after_a_revert_is_held() {
-    let w = World::real("check-reverts-not");
+    let w = World::new("check-reverts-not");
     let m = green();
     let mut seen = None;
     let msg = "eject: revert 477-x T9 (0123456789) of snapshot 0123456789 - red";
@@ -147,7 +147,7 @@ fn an_eject_of_a_hand_in_develop_lacks_moves_and_an_edit_after_a_revert_is_held(
 // stands again with its neighbors, moved once it is gone.
 #[test]
 fn a_removal_put_back_by_an_eject_and_edited_since_is_held() {
-    let w = World::real("check-reverts-removed");
+    let w = World::new("check-reverts-removed");
     let m = green();
     let mut seen = None;
     w.on_staging(&[("rust/c.rs", Some("x\ny\nz\n"))], "477 T20");
@@ -175,7 +175,7 @@ fn a_removal_put_back_by_an_eject_and_edited_since_is_held() {
 // attempt as information. A repair a later eject reverts cancels nothing.
 #[test]
 fn an_eject_a_later_repair_of_its_task_cancels_does_not_refuse() {
-    let w = World::real("check-reverts-repaired");
+    let w = World::new("check-reverts-repaired");
     let m = green();
     let mut seen = None;
     let code = "rust/run.rs";

@@ -4,6 +4,7 @@ use l7r_base::layout::log_path_in;
 
 // The common directory, and the log that a line is filed in, are the checkout's `.git` from the checkout and from every tree under
 // its `.worktrees/`. A directory with no `.git` of its own is not walked up from.
+// Asserts HOOK_EVENTS_LOGGED.event_a_line.
 #[test]
 fn the_common_dir_and_the_log_resolve_from_every_tree() {
     let m = l7r_base::testkit::new_layout("guard-events-layout", true);

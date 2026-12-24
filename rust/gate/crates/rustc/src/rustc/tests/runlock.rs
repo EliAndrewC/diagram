@@ -2,6 +2,7 @@
 
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use serde_json::json;
@@ -12,10 +13,6 @@ use crate::rustc::locked_dispatch;
 use crate::rustc::runlock::{
     ceiling_of, dirs_of, mutex, run_of, take, Clock, Proc, Taker, Wall, MUTEX, RECORD,
 };
-
-// A fake cargo that notes when it is entered while another call is inside it: `mkdir` is atomic, so of two calls at once one finds
-// the directory made.
-const OVERLAP: &str = "d=\"$(dirname \"$0\")\"\nif mkdir \"$d/busy\" 2>/dev/null; then sleep 0.1; rmdir \"$d/busy\"; else echo overlap >> \"$d/overlaps\"; sleep 0.1; fi\nexit 0";
 
 // This process: its pid and its start, read as the lock reads them.
 pub(super) fn me() -> Proc {
@@ -83,29 +80,51 @@ pub(super) fn stage(dir: &Path, run: u64, start: u64) {
     .unwrap();
 }
 
+// The clock a waiting run sleeps on lets the first run's hold go, and only then can the second join.
+struct Frees(Mutex<Option<Box<dyn FnOnce() + Send>>>, Stepped);
+
+impl Clock for Frees {
+    fn now(&self) -> Duration {
+        self.1.now()
+    }
+
+    fn sleep(&self, d: Duration) {
+        if let Some(free) = self.0.lock().unwrap().take() {
+            free();
+        }
+        self.1.sleep(d);
+    }
+}
+
 #[test]
 fn two_runs_in_one_target_directory_take_turns() {
-    let (root, _, _) = two_crates();
-    let mut world = world_with(&root, OVERLAP);
-    world.no_reuse = true;
-    let args = vec!["lint".to_owned()];
-    let (a, b) = (taker(900_001, 60_000), taker(900_002, 60_000));
-    std::thread::scope(|s| {
-        for t in [&a, &b] {
-            let (world, args) = (&world, &args);
-            s.spawn(move || locked_dispatch(world, args, t));
-        }
-    });
-    let calls = std::fs::read_to_string(world.target.join("calls")).unwrap_or_default();
-    assert!(
-        calls.lines().count() >= 4,
-        "each run called cargo on both crates: {calls}"
-    );
-    let overlaps = std::fs::read_to_string(world.target.join("overlaps")).unwrap_or_default();
-    assert_eq!(overlaps, "", "two runs were inside cargo at once");
+    let dir = scratch("runlock-turns");
+    let dirs = [dir.to_path_buf()];
+    let record = dir.join(RECORD);
+    let members = move || std::fs::read_to_string(&record).unwrap();
+    let first: &'static Taker = Box::leak(Box::new(taker(900_001, 0)));
+    let held = take(&dirs, first, "lint", &mut |_| {}).ok().unwrap();
+    let waiting = members.clone();
+    let free = move || {
+        // the second run is in its wait, the first alone inside
+        let inside = waiting();
+        assert!(inside.contains("\"pid\":900001"), "{inside}");
+        assert!(!inside.contains("\"pid\":900002"), "{inside}");
+        drop(held);
+    };
+    let second = Taker {
+        clock: Box::new(Frees(Mutex::new(Some(Box::new(free))), Stepped::default())),
+        ..taker(900_002, 60_000)
+    };
+    let mut said = Vec::new();
+    let held = take(&dirs, &second, "lint", &mut |l| said.push(l.to_owned()));
+    assert!(held.is_ok());
+    assert_eq!(said.len(), 1, "one look found the first inside: {said:?}");
+    let inside = members();
+    assert!(inside.contains("\"pid\":900002") && !inside.contains("\"pid\":900001"));
+    drop(held);
     // each left the record as it found it
-    let record = std::fs::read_to_string(world.target.join(RECORD)).unwrap();
-    assert_eq!(record, r#"{"members":[]}"#);
+    assert_eq!(members(), r#"{"members":[]}"#);
 }
 
 #[test]
@@ -157,6 +176,23 @@ fn another_runs_holder_is_waited_for_named_and_past_the_ceiling_refused() {
         why.contains("still held after 0 s by pid") && why.contains("`kill 900004`"),
         "{why}"
     );
+}
+
+// The check's run stands in the record for as long as its cargo runs, and is gone from it after.
+#[test]
+fn a_check_holds_the_directory_while_its_cargo_runs() {
+    let (root, _, _) = two_crates();
+    let mut world = world_with(
+        &root,
+        "d=${0%/*}; read -r l < \"$d/rust-checks-run.json\"; echo \"$l\" > \"$d/seen\"",
+    );
+    world.no_reuse = true;
+    let words = ["lint", "--crate", "rust/a"].map(str::to_owned);
+    locked_dispatch(&world, &words, &taker(900_012, 0));
+    let seen = std::fs::read_to_string(world.target.join("seen")).unwrap();
+    assert!(seen.contains("\"pid\":900012"), "{seen}");
+    let record = std::fs::read_to_string(world.target.join(RECORD)).unwrap();
+    assert_eq!(record, r#"{"members":[]}"#);
 }
 
 #[test]

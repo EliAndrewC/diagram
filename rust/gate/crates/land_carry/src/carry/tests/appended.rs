@@ -7,7 +7,7 @@ use std::process::Command;
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
-use l7r_gate_land_base::testkit::repo;
+use crate::held::repo;
 
 // The tree's own `.gitattributes`, the rules by which every clone merges. They are what is tested, so the live file is read: over a
 // copy the tests would hold git's union driver alone, and only a rule dropped or broken there turns them red.

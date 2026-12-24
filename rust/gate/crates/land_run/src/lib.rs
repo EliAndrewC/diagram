@@ -202,7 +202,9 @@ impl Land {
             boxes: set(root, "LAND_BOXES"),
             arbiter_ok: !root.var("ARBITER_OK").is_empty(),
             first_pass_only: set(root, FIRST_PASS),
-            inproc: Box::new(inproc::Real),
+            inproc: Box::new(inproc::Real {
+                home: root.var("HOME"),
+            }),
             fetched: std::cell::Cell::new(false),
             make_target: run_target(Path::new("/proc"), std::process::id()),
             landing_tasks: RefCell::new(Vec::new()),
@@ -215,6 +217,16 @@ impl Land {
             hand_in: RefCell::new(None),
             pending_message: RefCell::new(String::new()),
             unset: &[],
+        }
+    }
+
+    // This landing, its ledger's passes priced from the transcripts under `home`: a hand-in's first pass, its `HOME` its own.
+    #[must_use]
+    pub fn priced_from(self, home: &str) -> Self {
+        let home = home.to_owned();
+        Self {
+            inproc: Box::new(inproc::Real { home }),
+            ..self
         }
     }
 

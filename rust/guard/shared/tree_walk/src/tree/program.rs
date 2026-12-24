@@ -678,6 +678,7 @@ fn holds_name(program: &Program, (start, end): (usize, usize)) -> bool {
 }
 
 // Every path [`program_names`] would name, once each, in its order, for the event log's `writes`.
+// PROCESS: HOOK_EVENTS_LOGGED.program_writes_named
 #[must_use]
 pub fn all_program_names(
     body: &str,

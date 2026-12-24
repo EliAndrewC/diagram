@@ -10,10 +10,14 @@ use std::path::Path;
 use super::{files_under, read, rel, root};
 
 // The files the rules do not read, each with its reason.
-const EXEMPT: [(&str, &str); 2] = [
+const EXEMPT: [(&str, &str); 3] = [
     (
         "rust/guard/shared/base/src/regex.rs",
         "the shared constructor itself, and its test of the bounded default",
+    ),
+    (
+        "rust/guard/shared/held_git/src/extended.rs",
+        "a crate that names none of ours, so it lifts the limit itself, at its one constructor",
     ),
     (
         "rust/gate/crates/checks/src/checks/documents/regex_scans.rs",

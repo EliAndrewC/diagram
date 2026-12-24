@@ -42,7 +42,7 @@ use l7r_base::tool::flock_within;
 use l7r_gate_core::Reply;
 use serde_json::{json, Value};
 
-use super::{reply, HELD, START_WAIT_S, TAKE_S};
+use super::{reply, Clock, HELD, START_WAIT_S};
 use crate::locks::holder_at;
 use crate::log;
 use crate::supervised::{lock_path, Which, GAVE_UP, RESTART};
@@ -296,6 +296,17 @@ pub fn supervise_cli(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,
 ) -> Reply {
+    supervise_by(which, launcher, common, env, &Clock::live())
+}
+
+// [`supervise_cli`] on a clock handed in.
+fn supervise_by(
+    which: Which,
+    launcher: &Path,
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    clock: &Clock,
+) -> Reply {
     let limits = match limits(common, env) {
         Ok(l) => l,
         Err(e) => return reply(String::new(), e, 2),
@@ -317,17 +328,10 @@ pub fn supervise_cli(
         true
     };
     // Tried once: an older supervisor in its grace may hold it, and this one's child runs all the same.
-    take(TAKE_S);
+    take(clock.take_s);
     let words = which.words(launcher, common);
     let mut run_child = || spawn_and_wait(&words);
-    let mut take_lock = || take(limits.grace_s + START_WAIT_S + TAKE_S);
-    let now = || {
-        std::time::SystemTime::now()
-            .duration_since(std::time::SystemTime::UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_secs_f64()
-    };
-    let sleep = |s: f64| std::thread::sleep(std::time::Duration::from_secs_f64(s.max(0.0)));
+    let mut take_lock = || take(limits.grace_s + START_WAIT_S + clock.take_s);
     let hold = || which == Which::Lane && crate::hold::standing(common).is_some();
     let runner_lock = which.runner_lock(common);
     let other = || holder_at(&runner_lock);
@@ -339,8 +343,8 @@ pub fn supervise_cli(
         common,
         which,
         limits,
-        now: &now,
-        sleep: &sleep,
+        now: clock.now,
+        sleep: clock.sleep,
         run_child: &mut run_child,
         take_lock: &mut take_lock,
         hold: &hold,

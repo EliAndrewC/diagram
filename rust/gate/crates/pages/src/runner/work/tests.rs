@@ -218,6 +218,9 @@ fn a_queue_continues_retries_plans_and_stops_on_a_refusal() {
     assert_eq!(named.len(), 3);
 }
 
+// Asserts HEADLESS_SESSION_RESUMED.stall_resumed.
+// Asserts HEADLESS_SESSION_RESUMED.resumes_capped.
+// Asserts HEADLESS_SESSION_RESUMED.reports_handed.
 #[test]
 fn a_stalled_session_is_resumed_to_its_cap_with_its_returned_reports() {
     let w = world("work-stall");

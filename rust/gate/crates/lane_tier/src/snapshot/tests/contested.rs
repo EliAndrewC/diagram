@@ -10,7 +10,7 @@ const NAMED: &str = "rust/other/x.rs";
 fn stepped(w: &World, culprit: &str) -> bool {
     let checks = vec!["rust-test".to_owned()];
     let clock = || 100.0;
-    let t = |c: &str| tree(&w.common, c);
+    let t = |c: &str| brought(&w.common, c);
     let m = |tree: &Path, target: &str, attempt: &Path| {
         let mut text = std::fs::read_to_string(attempt).unwrap_or_default();
         let red = target.starts_with("rust-test") && tree.join(culprit).exists();

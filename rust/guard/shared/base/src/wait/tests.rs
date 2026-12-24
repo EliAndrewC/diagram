@@ -390,7 +390,7 @@ fn a_loop_whose_quote_nothing_closes_is_read_in_time() {
 }
 
 // A condition is neutralized as the pattern built here neutralizes it - each quoted string its body, its punctuation dropped - on every
-// text to 6 characters over a double and a single quote, a backslash, a letter, a pipe and a character of two bytes (none of them a
+// text to 4 characters over a double and a single quote, a backslash, a letter, a pipe and a character of two bytes (none of them a
 // ceiling's, a proof's or a discarded stderr's, which the grammar drops first).
 // Asserts NO_POLLING.patterns_bracketed.
 // Asserts WAIT_BOUNDED_BY_PRODUCER.no_self_match.
@@ -398,14 +398,7 @@ fn a_loop_whose_quote_nothing_closes_is_read_in_time() {
 fn a_condition_is_neutralized_as_the_pattern_neutralized_it() {
     let quoted = crate::regex::build(r#"(?s)(["'])(?:\\.|(?!\1).)*\1"#).unwrap();
     let punct = crate::regex::build(r"[|<>;&]").unwrap();
-    let (mut texts, mut longest) = (vec![String::new()], vec![String::new()]);
-    for _ in 0..6 {
-        longest = longest
-            .iter()
-            .flat_map(|t| ['"', '\'', '\\', 'a', '|', 'é'].map(|c| format!("{t}{c}")))
-            .collect();
-        texts.extend(longest.iter().cloned());
-    }
+    let texts = crate::testkit::texts_by(&["\"", "'", "\\", "a", "|", "é"], 4);
     for text in &texts {
         let want = quoted.replace_all(text, |c: &fancy_regex::Captures| {
             let whole = c.get(0).map_or("", |m| m.as_str());
@@ -419,11 +412,10 @@ fn a_condition_is_neutralized_as_the_pattern_neutralized_it() {
 }
 
 // Run `script` under `shell -c` with `env`, the run's (status, stdout, stderr).
-fn run_under(shell: &str, script: &str, env: &[(&str, &str)]) -> (i32, String, String) {
+fn run_under(shell: &str, script: &str) -> (i32, String, String) {
     let out = std::process::Command::new("timeout")
         .args(["10", shell, "-c", script])
         .env_remove("L7R_WAIT_T0")
-        .envs(env.iter().copied())
         .output()
         .unwrap();
     let text = |b: &[u8]| String::from_utf8_lossy(b).into_owned();
@@ -442,16 +434,36 @@ fn the_ceiling_fires_under_sh_as_under_bash() {
     let ceiled = add_ceiling("until false; do sleep 0.1; done; echo AFTER", 60).unwrap();
     let once = add_ceiling("until false; do exit 7; done", 60).unwrap();
     let whiles = add_ceiling("while true; do exit 7; done", 60).unwrap();
-    let past = [("L7R_WAIT_T0", "1")];
+    let past = "L7R_WAIT_T0=1; ";
+    let cases = [
+        format!("{past}{ceiled}"),
+        once,
+        format!("{past}{whiles}"),
+        whiles,
+    ];
     for shell in ["sh", "bash"] {
-        let (rc, out, err) = run_under(shell, &ceiled, &past);
-        let ended = out.contains("WAIT TIMED OUT") && !out.contains("AFTER");
-        assert_eq!((shell, rc, err.as_str(), ended), (shell, 4, "", true));
-        let (rc, _, err) = run_under(shell, &once, &[]);
-        assert_eq!((shell, rc, err.as_str()), (shell, 7, ""));
-        assert_eq!((shell, run_under(shell, &whiles, &past).0), (shell, 4));
-        assert_eq!((shell, run_under(shell, &whiles, &[]).0), (shell, 7));
+        let (out, err) = codes_under(shell, &cases);
+        assert_eq!((shell, err.as_str()), (shell, ""));
+        assert!(out.contains("WAIT TIMED OUT") && !out.contains("AFTER"));
+        assert_eq!((shell, codes(&out)), (shell, vec![4, 7, 4, 7]));
     }
+}
+
+// `scripts` run one after another by one `shell`, each in a subshell of its own so that its `exit` ends it alone, its exit code printed
+// after it on a line opening `code `: what they printed, and their errors.
+fn codes_under(shell: &str, scripts: &[String]) -> (String, String) {
+    let each = scripts
+        .iter()
+        .map(|s| format!("(\n{s}\n)\necho \"code $?\"\n"));
+    let (rc, out, err) = run_under(shell, &each.collect::<String>());
+    assert_eq!(rc, 0, "{err}");
+    (out, err)
+}
+
+// The exit codes [`codes_under`] printed.
+fn codes(out: &str) -> Vec<i32> {
+    let said = out.lines().filter_map(|l| l.strip_prefix("code "));
+    said.map(|c| c.parse().unwrap()).collect()
 }
 
 // The ceiling's clause carries `$(`, which the grammar reads as a command substitution. It drops the guard's own clause first, so a
@@ -483,15 +495,13 @@ fn a_for_loop_is_ceiled_in_its_body_never_its_header() {
     let ceiled = add_ceiling(FOR_WAIT, 60).unwrap();
     let script = inner_script(&ceiled);
     assert!(!script.contains("$(seq 1 30) ||"), "{script}");
-    let (rc, _, err) = run_under("bash", &format!("bash -n -c {}", shell_quote(script)), &[]);
+    let (rc, _, err) = run_under("bash", &format!("bash -n -c {}", shell_quote(script)));
     assert_eq!((rc, err.as_str()), (0, ""));
     let looped = add_ceiling("for i in 1 2; do exit 7; done", 60).unwrap();
+    let cases = [format!("L7R_WAIT_T0=1; {looped}"), looped.clone()];
     for shell in ["sh", "bash"] {
-        assert_eq!(
-            (shell, run_under(shell, &looped, &[("L7R_WAIT_T0", "1")]).0),
-            (shell, 4)
-        );
-        assert_eq!((shell, run_under(shell, &looped, &[]).0), (shell, 7));
+        let (out, _) = codes_under(shell, &cases);
+        assert_eq!((shell, codes(&out)), (shell, vec![4, 7]));
     }
     assert_eq!(add_ceiling(&looped, 60), None);
 }

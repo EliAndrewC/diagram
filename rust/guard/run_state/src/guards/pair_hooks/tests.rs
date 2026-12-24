@@ -219,6 +219,7 @@ fn glyph(tag: &str, prompt: &str) -> Fixture {
     f
 }
 
+// Asserts GLYPH_CHECK_HOURLY.early_refused.
 #[test]
 fn a_glyph_unit_waits_for_its_hour_unless_glyph_due_ok_says_why() {
     let early = glyph("glyph-early", "check g1");
@@ -231,6 +232,8 @@ fn a_glyph_unit_waits_for_its_hour_unless_glyph_due_ok_says_why() {
 
 // Apart from `a_glyph_unit_waits_for_its_hour_unless_glyph_due_ok_says_why` to keep each under a tenth of a second, since each judgment
 // starts the fake tools.
+// Asserts GLYPH_CHECK_HOURLY.early_refused.
+// Asserts GUARD_ESCAPE_STATES_REASON.reason_floor.
 #[test]
 fn glyph_due_ok_needs_its_reason_and_an_unnamed_unit_waits_for_no_hour() {
     let escaped = glyph("glyph-ok", r#"GLYPH_DUE_OK="the GM asked now""#);
@@ -345,6 +348,7 @@ fn a_review_needs_a_green_gate_unless_pair_ok() {
 
 // Apart from `a_review_needs_a_green_gate_unless_pair_ok` to keep each under a tenth of a second, since each judgment starts the fake
 // tools.
+// Asserts GUARD_ESCAPE_STATES_REASON.prompt_excepted.
 #[test]
 fn pair_ok_lets_a_review_go_and_a_gate_with_no_key_is_not_green() {
     let ok = Fixture::new("pair-ok", "Agent", &review("m1 PAIR_OK because asked"));
@@ -563,6 +567,7 @@ fn many_unmet_prerequisites_name_the_first_few_and_the_file_holding_them_all() {
 
 // A gate not built (a hook's query answered `tool::UNBUILT`, the launcher compiling nothing) skips the review checks: the glyph hour,
 // the prerequisites, the clone's green stamp and a snapshot's gate. The units named still come from the lookup, so each check is reached.
+// Asserts GLYPH_CHECK_HOURLY.early_refused.
 #[test]
 fn a_gate_not_built_skips_the_review_checks() {
     let unbuilt = |f: &Fixture| {

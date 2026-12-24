@@ -4,7 +4,7 @@
   the form they already worked from: in one feature's spec, in the root `CLAUDE.md` alone, or in the research guidelines.
 - **Taken**: the research guidelines, where a session reading how to handle a page it cannot open meets it, with the entry
   appended at the end of the list and never put in its middle (242 D6, 242 T23; the GM's words are in 242's `request.md`). It is
-  `list_appended`, held at first by the text alone, because the list lay outside the repository where no check could read it.
+  `list_appended`, held at first by the text alone.
 - **Rejected**: the spec alone, because it binds one feature and the GM asked for every later one; the root `CLAUDE.md` alone,
   because the place that is read when the case comes up is the paragraph on pages the container cannot fetch.
 - **Reopens**: the GM stops working down the list in order.
@@ -18,9 +18,11 @@
   (313 D11: `list_appended`), and the next number is taken under a lock every tree shares (313 D6). A sync refuses a copy that is
   not as the last import, sync or ingest left it (313 D5: `marks_ingested_first`), and a list with uncommitted changes (313 D5:
   `list_committed_first`). The reasons are in `why.md` under each rule.
-- **Rejected**: sessions appending to the GM's own file by hand, as they had until then, because nothing held the rule and the
-  file was in no repository; the private archive repository for the list, because the list holds no copyrighted text and research
-  sessions write to it like the rest of the record.
+- **Rejected**: sessions appending to the GM's own file by hand, as they had until then: nothing held the rule and the file was
+  in no repository (the Context of 313's `spec.md`), and the GM wanted the list in source control (313's `request.md`); the
+  private archive repository for the list, which the GM had suggested, because the list holds no copyrighted text, sessions
+  write to it like the rest of the record, and the pointer check can read it in the main repository (the first row of
+  "Decisions Recorded" in 313's `spec.md`, the session's answer, which the GM accepted).
 - **Reopens**: a mark of the GM's is lost although both commands were used as the card says.
 
 ## 2026-12-08: the canonical list is a folder of parts
@@ -43,3 +45,11 @@
 - **Measurements**: one run.
   - `measurements/results/2026-12-24T06-00-42Z/`: 9 of the 10 forms of shell write tried on the hook passed; its log held no
     firing from 2026-11-23 to 2026-12-24, and the copy stood as the last ingest recorded it.
+
+## Where the code and the text disagreed at the close-out (519 T92, drift run 1)
+
+- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found in
+  `download_copy_hooks.rs`: the hook lets through the forms of shell write `why.md` names under `sync_alone_writes` (522 T89).
+- **Taken**: the text stands, decided before the conversion ("is written only by `make downloads-sync`"), and the code is to follow, filed as 522 T89.
+- **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes, by any of those shell forms aimed at the GM's copy, and can lose his marks or be ingested as his edit.
+- **Reopens**: the GM has sessions clear or patch his copy with rm, truncate or perl as routine, unquoted, and wants those forms let through while redirects and sed -i stay refused (522 T89).

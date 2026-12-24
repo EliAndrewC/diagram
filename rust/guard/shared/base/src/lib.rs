@@ -16,6 +16,7 @@ pub mod harness;
 pub mod html_text;
 pub mod iso;
 pub mod kept_file;
+pub mod kept_text;
 pub mod layout;
 pub mod light_builds;
 pub mod listed;
@@ -42,7 +43,7 @@ pub mod spawn;
 pub mod spelled;
 pub mod state;
 pub mod tempdir;
-#[cfg(any(test, feature = "test-env"))]
+#[cfg(any(test, feature = "testkit"))]
 pub mod testkit;
 pub mod tool;
 pub mod tooling_home;

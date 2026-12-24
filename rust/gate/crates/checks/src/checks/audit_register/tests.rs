@@ -2,9 +2,8 @@
 // replay.
 
 use std::path::Path;
-use std::process::Command;
 
-use super::super::tests::{commit, put, repo};
+use super::super::tests::{commit, git, put, repo};
 use super::{cli, delta, list, parse, problems, Outcome};
 
 fn owned(args: &[&str]) -> Vec<String> {
@@ -60,20 +59,14 @@ fn a_guard_added_without_its_entry_is_refused_and_with_it_passes() {
 #[test]
 fn a_renamed_guard_and_a_guards_own_part_add_nothing() {
     let dir = base("rename");
-    let git = |args: &[&str]| {
-        assert!(Command::new("git")
-            .arg("-C")
-            .arg(&*dir)
-            .args(args)
-            .status()
-            .unwrap()
-            .success());
-    };
-    git(&[
-        "mv",
-        "rust/guard/src/guards/old_hooks.rs",
-        "rust/guard/src/guards/renamed_hooks.rs",
-    ]);
+    git(
+        &dir,
+        &[
+            "mv",
+            "rust/guard/src/guards/old_hooks.rs",
+            "rust/guard/src/guards/renamed_hooks.rs",
+        ],
+    );
     put(&dir, "rust/guard/src/guards/old_hooks/part.rs", "// part\n");
     assert_eq!(judged(&dir).code, 0, "{:?}", judged(&dir));
 }
@@ -315,20 +308,8 @@ fn the_base_is_origin_mains_and_an_empty_scope_holds_no_constant() {
         "---\ntitle: t\nno colon here\ncovers:\n---\n",
     );
     commit(&dir);
-    let at = Command::new("git")
-        .arg("-C")
-        .arg(&*dir)
-        .args(["rev-parse", "HEAD"])
-        .output()
-        .unwrap();
-    let head = String::from_utf8_lossy(&at.stdout).trim().to_owned();
-    assert!(Command::new("git")
-        .arg("-C")
-        .arg(&*dir)
-        .args(["update-ref", "refs/remotes/origin/main", &head])
-        .status()
-        .unwrap()
-        .success());
+    let head = git(&dir, &["rev-parse", "HEAD"]);
+    git(&dir, &["update-ref", "refs/remotes/origin/main", &head]);
     assert_eq!(super::base(&dir), head);
     put(&dir, "rust/guard/src/guards/new_hooks.rs", "// new\n");
     let said = judged(&dir);

@@ -1,6 +1,6 @@
 // The setup that the tests of this crate and of the guard's and the gate's crates share: a test's directory, clones and the develop
 // branch layout, made by git or from files alone, a stand-in for the gate's launcher, and the command cases a reader of `make` commands
-// is held to. Compiled for a test build alone (`test-env`).
+// is held to. Compiled for a test build alone (`testkit`).
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
@@ -315,6 +315,31 @@ pub fn texts_of(pieces: &[&str], most: usize) -> Vec<String> {
     }
     texts
 }
+
+// [`texts_of`], then [`LONGER`] texts of up to six pieces more, drawn by a generator that starts the same on every run: a scan is held
+// to its pattern on every short text and on a spread of long ones, at the cost of hundreds of texts where every long one is a hundred
+// thousand and more.
+#[must_use]
+pub fn texts_by(pieces: &[&str], most: usize) -> Vec<String> {
+    let mut texts = texts_of(pieces, most);
+    let mut state = 0x4d59_5df4_d0f3_3173_u64;
+    let mut drawn = |of: usize| {
+        // Knuth's MMIX multiplier and increment; its high bits are the ones that spread
+        state = state
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        usize::try_from(state >> 33).unwrap_or(0) % of
+    };
+    for _ in 0..LONGER {
+        let count = most + 1 + drawn(6);
+        texts.push((0..count).map(|_| pieces[drawn(pieces.len())]).collect());
+    }
+    texts
+}
+
+// How many longer texts [`texts_by`] draws.
+// PROCESS: GUESS - at 1,000 a scan's test stands near 10 ms, and nine windows of short pieces are met in each text
+const LONGER: usize = 1_000;
 
 #[cfg(test)]
 mod tests;

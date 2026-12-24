@@ -56,7 +56,7 @@ which also read `git -C <dir> commit` as no commit, 456 real calls in the week, 
 **A GUARD'S TEST STARTS NO PROCESS** (491 T58): a fixture that wants a repository calls `l7r_base::testkit::git::run(<dir>, &["init"])`
 and the rest with git's own words, and every `git` the guard then asks through `l7r_base::tool` is answered from memory; a gate
 launcher is stood in for by `testkit::launcher(<script>, |words| testkit::says(<exit>, <out>))`. A command or option the in-memory
-git does not know stops the test: add it in `rust/guard/shared/held_git/` with its line in its `src/tests/e2e.rs` or `e2e/picks.rs`,
+git does not know stops the test: add it in `rust/guard/shared/held_git/` with its line in its `src/tests/e2e.rs`, `e2e/picks.rs` or `e2e/pool.rs`,
 which hold both gits to one answer. A test of the real git stands in its module's `tests/e2e.rs`.
 
 <!-- PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind -->
@@ -117,6 +117,8 @@ form is an Edit carrying a REASON, which only the session has), `batching` (the 
 turns, which no rewrite of one command can do), and the destructive or decision-shaped refusals
 above.
 
+<!-- PROCESS: GUARD_ESCAPE_STATES_REASON.used_not_mentioned -->
+<!-- PROCESS: GUARD_ESCAPE_STATES_REASON.prompt_excepted -->
 **An escape is an invocation too.** Every guard's BLOCKING decision is anchored through
 [`rust/guard/shared/base/src/escape.rs`](../shared/base/src/escape.rs), and every token matched in a COMMAND goes through
 `l7r_base::escape::used` (`hm_escape.py escape <TOKEN>` until feature 449 T129), which blanks heredocs and quoted strings, drops search-command

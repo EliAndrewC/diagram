@@ -71,11 +71,12 @@ impl Switches {
 
 // The state of the last committed file, the state in force when the working copy's port entry is malformed.
 fn committed_port(root: &Path) -> String {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["show", &format!("HEAD:{FILE}")])
-        .output();
+    let done = l7r_base::spawn::output(
+        Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(["show", &format!("HEAD:{FILE}")]),
+    );
     let text = done
         .ok()
         .filter(|o| o.status.success())
@@ -189,11 +190,12 @@ pub fn read(root: &Path) -> Switches {
 }
 
 fn who_am_i(root: &Path) -> String {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["config", "user.name"])
-        .output();
+    let done = l7r_base::spawn::output(
+        Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(["config", "user.name"]),
+    );
     let name = done
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
         .unwrap_or_default();

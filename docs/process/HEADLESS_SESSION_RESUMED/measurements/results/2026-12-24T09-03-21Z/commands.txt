@@ -1,0 +1,7 @@
+# 2026-12-24T09:03Z, the main clone's queue logs, all 146
+cd "$(git rev-parse --path-format=absolute --git-common-dir)/page-sessions"
+cat run-*.log | grep -c '^started'
+cat run-*.log | grep '^stalled.*resuming' | sed -E 's/^stalled [0-9a-f-]+/stalled/' | sort | uniq -c
+cat run-*.log | grep '^stalled.*resuming' | awk '{print $2}' | sort | uniq -c | sort -rn
+cat run-*.log | grep -c 'times already'
+for s in $(cat run-*.log | grep '^stalled.*resuming' | awk '{print $2}' | sort -u); do grep -h "^ended $s" run-*.log | awk '{print $3}'; [ -f "$s/returned.md" ] && echo handed; done | sort | uniq -c

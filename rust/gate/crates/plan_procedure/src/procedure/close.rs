@@ -126,7 +126,7 @@ impl Runs {
         )
     }
 
-    // [`Runs::of`], the sessions' transcripts under `projects`.
+    // [`Runs::of`] with the sessions' transcripts under `projects`.
     fn read(common: &Path, projects: &Path, ident: &str, text: &str) -> Self {
         let run = |p: &Path| p.file_name().map(|n| n.to_string_lossy().into_owned());
         let named = bundle_named(text).and_then(|b| b.parent().and_then(run));
@@ -272,17 +272,25 @@ fn bundles(common: &Path, ident: &str, runs: &[&str]) -> Vec<Seen> {
 // reply is on the ident's newest run under `common`, no other run follows it ([`last_run`]), and every one of its findings is on
 // new ground. [`format_refusal`] passes the same class; None for any other reply. Whether the findings were fixed is for the caller
 // to ask.
+//
+// The sessions' transcripts are under `projects`, a value because a session keeps thousands of them: a reply that its own words rule
+// out, another ident's or one with no finding, is passed over before any is read.
 #[must_use]
-pub fn new_ground_run(common: &Path, ident: &str, text: &str) -> Option<(String, Vec<String>)> {
-    let Runs { named, all } = Runs::of(common, ident, text);
-    let named = named.filter(|n| all.last() == Some(n))?;
+pub fn new_ground_run(
+    common: &Path,
+    projects: &Path,
+    ident: &str,
+    text: &str,
+) -> Option<(String, Vec<String>)> {
     let counted = format!("process-format: {ident} - ");
-    let earlier = earlier(&all, Some(&named));
     let found = findings(text);
-    if !last_run(common, ident, Some(&named), &earlier)
-        || found.is_empty()
-        || !text.lines().any(|l| l.starts_with(&counted))
-    {
+    if found.is_empty() || !text.lines().any(|l| l.starts_with(&counted)) {
+        return None;
+    }
+    let Runs { named, all } = Runs::read(common, projects, ident, text);
+    let named = named.filter(|n| all.last() == Some(n))?;
+    let earlier = earlier(&all, Some(&named));
+    if !last_run(common, ident, Some(&named), &earlier) {
         return None;
     }
     let seen = bundles(common, ident, &earlier);

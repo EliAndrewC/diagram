@@ -11,9 +11,13 @@
 //
 // A tree's build cache is `<cache root>/<the tree's directory name>` (`scripts/gates/l7r-gate.sh`, `scripts/hooks/l7r-guard.sh`).
 
+use std::cell::RefCell;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use serde_json::{json, Value};
+
+use crate::kept_text::{kept, Last};
 
 // The registry's file, in the git common directory.
 pub const FILE: &str = "builder-pool.json";
@@ -235,13 +239,23 @@ pub fn holding(common: &Path, feature: &str, task: &str) -> Option<PathBuf> {
     read(common).into_iter().find(holds).map(|t| t.tree)
 }
 
+thread_local! {
+    // The registry's last text and its parse ([`crate::kept_text`]): each reading of a clone's layout asks the registry.
+    static LAST: Last<Value> = const { RefCell::new(None) };
+}
+
+// The registry's file parsed; null where there is none or it does not parse.
+fn registry(common: &Path) -> Arc<Value> {
+    let text = std::fs::read_to_string(common.join(FILE)).unwrap_or_default();
+    LAST.with(|last| kept(last, text, |t| serde_json::from_str(t).ok()))
+        .unwrap_or_default()
+}
+
 // The registry whole, the tools' trees in their places.
 #[must_use]
 pub fn read_all(common: &Path) -> Vec<Tree> {
-    let text = std::fs::read_to_string(common.join(FILE)).unwrap_or_default();
-    let value: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
     let text_of = |v: &Value| v.as_str().unwrap_or_default().to_owned();
-    value["trees"]
+    registry(common)["trees"]
         .as_array()
         .map(|a| {
             a.iter()
@@ -282,9 +296,10 @@ pub fn base_ref(feature: &str, tasks: &[String]) -> String {
 
 // The registry's entries as written.
 fn entries(common: &Path) -> Vec<Value> {
-    let text = std::fs::read_to_string(common.join(FILE)).unwrap_or_default();
-    let value: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
-    value["trees"].as_array().cloned().unwrap_or_default()
+    registry(common)["trees"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
 }
 
 // The entry `e` is the tree `tree`'s.
@@ -448,6 +463,25 @@ pub fn cache(root: &Path, tree: &Path) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // Catches a registry parsed again for the text it was just parsed from, and a kept one that answers for a changed, a broken or a
+    // missing file.
+    #[test]
+    fn the_registry_is_parsed_once_for_each_text_it_holds() {
+        let t = crate::tempdir::TempDir::new("pool-kept");
+        let put = |text: &str| std::fs::write(t.path().join(FILE), text).unwrap();
+        let named = || -> Vec<PathBuf> { read_all(t.path()).into_iter().map(|t| t.tree).collect() };
+        put(r#"{"trees": [{"tree": "/b1"}]}"#);
+        assert!(Arc::ptr_eq(&registry(t.path()), &registry(t.path())));
+        assert_eq!(named(), [PathBuf::from("/b1")]);
+        put(r#"{"trees": [{"tree": "/b2"}]}"#);
+        assert_eq!(named(), [PathBuf::from("/b2")]);
+        assert_eq!(entries(t.path()).len(), 1);
+        put("{");
+        assert!(named().is_empty());
+        std::fs::remove_file(t.path().join(FILE)).unwrap();
+        assert!(named().is_empty() && entries(t.path()).is_empty());
+    }
 
     // A light tree is known by its name alone, held or free, and is a builder's tree, no tool's.
     #[test]
