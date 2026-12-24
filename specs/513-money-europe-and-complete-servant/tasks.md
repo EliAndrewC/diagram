@@ -10,10 +10,6 @@ The question tasks are `research: physical` with their five boxes; the rest are 
 
 ## Tasks
 
-- [ ] T01 [kind: docs/map] S1+C1, queue A: London and southern England in the 1820s, basket, day wages, coins, rent; where the baskets may be compared and a modern index takes over, diagram#48 Q1 and Q4 (D1, D2, D5-D7; FR-001, FR-003, FR-004, FR-006 to FR-010) - briefs/s1-write.md, then briefs/c1-check.md, in a free page tree (continuations and their checks where the key cap or a split sends them)
-      research: physical
-      - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
-      verify: `make record-owed` names no unit of the new questions; `make record CHECK=1` passes; each question names its empty places, dates and kinds; every new question is tagged `subject=comparative,money` and gives no sum in sen, zeni or koku
 - [ ] T02 [kind: docs/map] S2+C2, queue B, once T01 has landed or behind it in its tree: Tuscany and Provence in the 1300s; ten European cities at 1500, 1650, 1750 and 1820, diagram#48 Q2 and Q3 (D1, D3, D5-D7; FR-001, FR-003, FR-004, FR-006 to FR-010) - briefs/s2-write.md, then briefs/c2-check.md (continuations and their checks where the key cap or a split sends them)
       research: physical
       - [ ] research pass  - [ ] source-reader confirmed  - [ ] quote-check confirmed  - [ ] source-applicability confirmed  - [ ] recorded and cited
