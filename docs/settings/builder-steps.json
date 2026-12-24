@@ -758,14 +758,14 @@
     {
       "step": "read: scripts/container/builder/common-end.md",
       "does": "read by each builder it is for, with the commands it names",
-      "catches": "a builder that does not know the rule it holds",
-      "seen": "not counted: the step stood before this list",
+      "catches": "a builder that does not know the rules of its end. What came in on 2026-12-23 and 24: how to clear a conflict that builder-checks refuses on (the step meets-staging.sh, adopted: its refusal is met by a builder with nothing else telling it the two runs), and the one command for a task found to wait on another (501 T81), without which the builder held its tree till the wait ended",
+      "seen": "the file as a whole is not counted: it stood before this list. The additions: 18 of 74 hand-ins refused for a conflict from 19:58Z on 2026-12-23 to 00:23Z, in 13 of 40 tasks (the coordinating session's count); a tree held by a builder whose task waited on another, 1 seen (501 T25 held b6 for 501 T01, 2026-12-22), not counted beyond it",
       "minutes_day": 5,
       "gb_min_day": 0,
       "waited": "blocking",
-      "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
+      "measured": "GUESS: the time to read it at each builder's start, with no wait in it; the additions are 1,177 bytes, some 300 tokens read once a builder, about a second each, and no command every builder runs",
       "later": "a builder's rules are read by the builder",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "approved": "the file: nobody, it stood before this list and was never weighed (516 T08). The conflict lines go with the step the GM asked for on 2026-12-23 (meets-staging.sh); the waiting-task lines: nobody, 501 T81's builder wrote them",
       "logged": [],
       "commands": [
         "arbiter-fix-done",
