@@ -3348,6 +3348,36 @@
   "triaged": "2026-12-15",
   "verdict": "IN-STEP"
  },
+ "Makefile::_doc-checks#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: FILE_LINE_CAP.over_bar_refused",
+  "code": "d575fdf8ad09164c",
+  "note": "runs check file-scale on the whole tree",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "Makefile::_quick#SPEC_LINTED_BEFORE_REVIEW": {
   "checked": "2026-12-20",
   "claim": "# PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round",
@@ -3471,6 +3501,36 @@
   },
   "research": "e40b3f5403cd70d0",
   "triaged": "2026-12-19",
+  "verdict": "IN-STEP"
+ },
+ "Makefile::audit#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: FILE_LINE_CAP.reason_in_file",
+  "code": "d324a04040f86ec6",
+  "note": "lists each file over the bar that takes the escape, with its reason",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "Makefile::builder-checks#COVERAGE_FLOOR_FULL": {
@@ -4901,6 +4961,36 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "docs/guidance/engine/rust-code.md::A list that repeats the code is derived from it#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: FILE_LINE_CAP.repeating_list_derived -->",
+  "code": "dc0e1e917396ed99",
+  "note": "derive, do not split; says no check finds such a list",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
  "docs/guidance/engine/rust-code.md::How the Rust code is written#COVERAGE_FLOOR_FULL": {
   "checked": "2026-12-22",
   "claim": "<!-- PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full -->",
@@ -4967,6 +5057,36 @@
   "research": "4a0011ab943969c1",
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
+ },
+ "docs/guidance/engine/rust-code.md::How the Rust code is written#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: FILE_LINE_CAP.over_bar_refused -->",
+  "code": "74f546dbf5c4f5ec",
+  "note": "names the file length as refused by a check",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
  },
  "docs/guidance/maps/buildings/part-2.md::Design notes and the review gate#REVIEW_OWED_ON_OCCASION": {
   "checked": "2026-12-19",
@@ -5576,6 +5696,36 @@
   },
   "research": "e7c50abd1b7685ac",
   "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "docs/process/efficiency-tooling/part-4.md::Verification and iteration, from the root CLAUDE.md, in full#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: FILE_LINE_CAP.over_bar_refused -->",
+  "code": "4196996831827fd6",
+  "note": "the 1,000 raw lines hold; the Python wording is a verbatim move the page itself marks superseded",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "docs/process/efficiency-tooling/part-4.md::Verification and iteration, from the root CLAUDE.md, in full#TOOL_CALLS_BATCHED": {
@@ -8855,6 +9005,333 @@
   "triaged": "2026-12-22",
   "verdict": "DRIFTED"
  },
+ "rust/gate/crates/checks/src/checks/file_scale.rs::(file)#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FILE_LINE_CAP",
+  "code": "dfc91982442ffc77",
+  "note": "bar, printed remedy, escape and the three values are as decided; the deleted exemplar is as why.md records it; the `#!` gap is judged under `wanted",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/file_scale.rs::GUIDANCE#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FILE_LINE_CAP.split_into_directory",
+  "code": "d65b8de8934ccbbf",
+  "note": "prints the directory shape, the index and the kept names; why.md states the deleted exemplar as it stands",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/file_scale.rs::GUIDANCE#FILE_LINE_CAP@2": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FILE_LINE_CAP.split_never_trimmed",
+  "code": "d65b8de8934ccbbf",
+  "note": "split, never trim, about 666 lines as a guideline",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/file_scale.rs::GUIDANCE#FILE_LINE_CAP@3": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FILE_LINE_CAP.repeating_list_derived",
+  "code": "d65b8de8934ccbbf",
+  "note": "derive the roster, with the page named",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/file_scale.rs::HEADER_LINES#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FILE_LINE_CAP.reason_in_file",
+  "code": "d0b3ad88e1605fec",
+  "note": "40, as decided",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/file_scale.rs::MAX_LINES#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FILE_LINE_CAP.over_bar_refused",
+  "code": "01e2448c6320a14b",
+  "note": "1000, as decided",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/file_scale.rs::MIN_REASON#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FILE_LINE_CAP.reason_in_file",
+  "code": "cda8fc621c7a0263",
+  "note": "40, as decided",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/file_scale.rs::SOURCE_EXTS#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FILE_LINE_CAP.every_language_read",
+  "code": "59abc11b7a03d757",
+  "note": "a fixed list of extensions, as why.md says",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/file_scale.rs::check#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FILE_LINE_CAP.over_bar_refused",
+  "code": "6c81a3b895d36e3e",
+  "note": "over 1,000 refuses, names each file and prints the procedure",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/file_scale.rs::justification#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FILE_LINE_CAP.reason_in_file",
+  "code": "c401be537a3066ff",
+  "note": "reads the marker in the first 40 lines only",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/checks/src/checks/file_scale.rs::wanted#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FILE_LINE_CAP.every_language_read",
+  "code": "a80879336ecbb545",
+  "note": "line 95 `!name.contains('.') && a_script(..)` reads the `#!` line only where the name has no extension, so a script with an unlisted extension is never read, and why.md itself says this \"falls short of the rule\"; decided: \"code in any language the tree holds, by its extension or its `#!` line\"; fix: code; effect: a wrong write passes: a script over 1,000 lines named with an unlisted extension (say `.pl` or `.bash`) clears `make quick`, the gate and the push unread; reopens: a file with an unlisted extension and a `#!` first line turns out to be data or a document, not code, and is refused for its length",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "verdict": "DRIFTED"
+ },
  "rust/gate/crates/checks/src/checks/spec_figures.rs::check_measured_figures#SPEC_LINTED_BEFORE_REVIEW": {
   "checked": "2026-12-20",
   "claim": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.figure_keyed",
@@ -9783,6 +10260,36 @@
    }
   },
   "research": "68468b789f4c0117",
+  "verdict": "IN-STEP"
+ },
+ "rust/gate/crates/cohort/src/push.rs::CHECKS#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "// PROCESS: FILE_LINE_CAP.over_bar_refused",
+  "code": "e75f75d3a52162da",
+  "note": "the push runs the whole-tree scan and refuses on it",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "rust/gate/crates/cohort/src/push.rs::CHECKS#SPEC_LINTED_BEFORE_REVIEW": {
@@ -45282,6 +45789,36 @@
   },
   "research": "4a0011ab943969c1",
   "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "scripts/gates/static-run.sh::LABELS=(); CMDS=()#FILE_LINE_CAP": {
+  "checked": "2026-12-24",
+  "claim": "# PROCESS: FILE_LINE_CAP.over_bar_refused",
+  "code": "f8f16ef1e439bb62",
+  "note": "make static runs the selftest and then the scan",
+  "pages": {
+   "FILE_LINE_CAP": {
+    "blocks": [
+     "e9522420cb39646e",
+     "0dd3caff0fc86a13",
+     "9071fdc050ea4c0a",
+     "654726890c5e4691",
+     "49e0d05b2bdc7f1d",
+     "4e370cd61bf8f909",
+     "1cacb07da80751a9",
+     "6f91c90c750dc77c",
+     "6550dbba5856ea0c",
+     "af6a87f04a6ce33e",
+     "43068c4df977a1ae",
+     "be5c0d0c2d284bb7",
+     "11374f77ad408de3",
+     "7cb0a26dd920c474"
+    ],
+    "ident": "06a77da1e7f0d325"
+   }
+  },
+  "research": "2f6c6445e559eea8",
+  "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
  "scripts/gates/static-run.sh::LABELS=(); CMDS=()#RUST_FORMATTED_ON_COMMIT": {

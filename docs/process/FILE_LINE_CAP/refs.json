@@ -77,7 +77,9 @@
   "named_by": [
     "Makefile",
     "docs/guidance/engine/rust-code.md",
+    "docs/process/audits/citation-trials/522-T01.md",
     "docs/process/audits/file-scale-bar.md",
+    "docs/process/claims-index.json",
     "docs/process/efficiency-tooling/part-4.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
@@ -85,6 +87,9 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
+    "docs/records/measurements/2026-12-24/citation-trials/FILE_LINE_CAP.md",
+    "docs/records/review-ledger/2026-12-100.md",
+    "docs/records/review-ledger/2026-12-102.md",
     "rust/gate/crates/checks/src/checks/file_scale.rs",
     "rust/gate/crates/checks/src/checks/file_scale/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",
@@ -95,6 +100,10 @@
     {
       "file": "docs/process/FILE_LINE_CAP/CLAUDE.md",
       "name": "docs/guidance/engine/rust-code.md"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "specs/496-retire-spec-kit/archive/plan-done/006-T28-T28.md"
     },
     {
       "file": "docs/process/FILE_LINE_CAP/history.md",
@@ -141,6 +150,10 @@
       "name": "522 T39"
     },
     {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "522 T85"
+    },
+    {
       "file": "docs/process/FILE_LINE_CAP/ident.json",
       "name": "rust/gate/crates/checks/src/checks/file_scale.rs"
     },
@@ -173,6 +186,30 @@
     {
       "file": "docs/guidance/engine/rust-code.md",
       "rule": "FILE_LINE_CAP.repeating_list_derived"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "FILE_LINE_CAP.every_language_read"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "FILE_LINE_CAP.reason_in_file"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "FILE_LINE_CAP.repeating_list_derived"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "FILE_LINE_CAP.split_into_directory"
+    },
+    {
+      "file": "docs/process/claims-index.json",
+      "rule": "FILE_LINE_CAP.split_never_trimmed"
     },
     {
       "file": "docs/process/efficiency-tooling/part-4.md",

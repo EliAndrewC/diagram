@@ -46,6 +46,24 @@
     "format": "/diagram/.git/l7r-close-out/519-T95-format3.md",
     "triage": "/diagram/.git/l7r-close-out/519-T95-triage1/reply.md"
    }
+  },
+  "T01": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T07:56:19Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T01-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T01-triage3/reply.md"
+   }
+  },
+  "T47": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T07:56:19Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/522-T01-format-close.md",
+    "triage": "/diagram/.git/l7r-close-out/522-T01-triage3/reply.md"
+   }
   }
  }
 }
