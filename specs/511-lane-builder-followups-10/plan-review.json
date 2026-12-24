@@ -3814,6 +3814,17 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T08": {
+   "verdict": "CLEAR",
+   "as": "procedure",
+   "recorded": "2026-12-24T02:28:50Z",
+   "evidence": {
+    "format": "/diagram/.git/l7r-close-out/502-T66-BUILDER_STOPS_READY_TO_LAND-format-close-ruling.md",
+    "triage": "/diagram/.git/l7r-close-out/502-T66-triage3/reply.md",
+    "ruled": "ask:BUILDER_STOPS_READY_TO_LAND-format-close",
+    "waived": []
+   }
   }
  }
 }

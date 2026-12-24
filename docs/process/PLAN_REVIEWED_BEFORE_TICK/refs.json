@@ -340,6 +340,7 @@
     "docs/records/measurements/2026-12-15/citation-trials/PLAN_REVIEWED_BEFORE_TICK.md",
     "docs/records/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
+    "docs/records/measurements/2026-12-24/citation-trials/BUILDER_STOPS_READY_TO_LAND.md",
     "docs/records/review-ledger/2026-12-30.md",
     "docs/records/review-ledger/2026-12-34.md",
     "docs/settings/tested-behaviors-baseline.jsonl",
@@ -1566,6 +1567,10 @@
     {
       "file": "docs/records/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-24/citation-trials/BUILDER_STOPS_READY_TO_LAND.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in.rs",

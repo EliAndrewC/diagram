@@ -1644,10 +1644,6 @@
     },
     {
       "file": "docs/process/claims-index.json",
-      "rule": "POOL_TREES_KEPT_BUSY.ready_entry"
-    },
-    {
-      "file": "docs/process/claims-index.json",
       "rule": "POOL_TREES_KEPT_BUSY.run_list"
     },
     {
