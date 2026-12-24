@@ -96,3 +96,53 @@ FOR A CORRECTION TASK:
 
 - Q3: `chiba-2020-edo-inbanshi`, pp. 2-3 (page image): in 1848 a village in Shimosa paid the seal cutter Morita Yoshichi 11 monme for cutting a printing block, 456 mon for paper and 1 monme for printing, for the leaflet of a temple's showing of its image: 「版木の彫り代銀一一匁、紙代銭四五六文、摺り代銀一匁が村から支払われた」. The key stands now, so citing it costs none.
 - Q4: `kanjo-ukecho-1790-ndl-2548339`, frame 62, ends on a line about hire for help with drawings and papers (絵図書物手伝雇賃), its sum on the next frame, not read.
+
+## Session S5b (2026-12-24): the sources S5 left, Q1 and Q2
+
+- SECTION=0555/what-did-ink-sticks-brushes-and-inkstones-cost
+- SECTION=0556/what-did-a-personal-seal-cost
+- SECTION=0558/what-did-ink-sticks-brushes-and-inkstones-cost-in-china
+- No split was needed: all three stay under the size cap. No continuation was written.
+
+### What changed in the verdicts (S5's stand otherwise)
+
+- Q1, Japan (0555), the 1600s: ATTESTED ONLY FOR one joint sum of 1619, two pairs of practice brushes and two sticks of ink at 35 mon, copied at second hand. A price for either alone: still SILENT.
+- Q1, Japan, the 1700s: ink now also at Edo in 1787 (0.5 monme; the jail's 0.65) and 1793 (1 monme); brushes 0.33, 0.25 and 0.42 monme a pair.
+- Q1, Japan, 1800-1868: Ezo 1858, 40 mon a brush and 100 mon a stick. Imported Korean goods, 1811: ATTESTED ONLY FOR one list (inkstone 2,500 mon or 2 bu of gold, ink 430 mon, brush 150 mon).
+- Q1, Japan, a fine stick by a named maker: still SILENT. An inkstone in the country: still SILENT.
+- Q1, China (0558), a famous maker's ink: ATTESTED by weight (early 1600s), 0.33, 0.67 and 1.33 taels of silver to the tael weight. A stick of it is this project's arithmetic: two taels' weight, about 0.67 tael. A Huzhou brush at 100 cash, the same writer.
+- Q2, Japan (0556), a cheap ready-made seal: ATTESTED ONLY FOR its name, "three-mon seal", in a comic verse of 1780-83. A price: SILENT.
+- Q2, Japan, why the early record may hold no price: villagers cut their own seals in 1624-44, and village officers used shop-made ones by 1661-73 (Sasamoto).
+- Q2, China, a stamp given by an office: ATTESTED ONLY FOR Taiwan's head tenants in the 1830s, a "quite large" payment, the sum SILENT. A shop's or broker's: SILENT.
+
+Grid cells filled. Q1: Japan, 1600s, from empty to a joint sum; Japan, country, 1800-1868, now also Ezo; China, elsewhere, before the Qing, Huzhou brush and the makers' ink. Q2: China 1868-1912, one more Shanghai list (1891). Every other cell is as in S5's grids.
+
+### The canon beside the history (for the reply only; it changes S5's by this much)
+
+- **E0438, an ordinary ink stick, 2-10 sen: it stands.** The official accounts now run from a fifth to two fifths of a laborer's day, 2.4 to 5 sen at 12-13 sen a day.
+- A FINE stick has no estimate. By the late Ming makers' price a two-tael stick was about ten to thirteen days of a Beijing workman's pay, 115 to 170 sen; a finger-sized one less. That is China's price and this project's arithmetic.
+- An imported inkstone was about ten days of a laborer's pay, 120 to 130 sen, against S5's 18 to 20 for a plain one.
+- Nothing found contradicts the setting.
+
+### Keys, scans and archive copies
+
+- New keys, ten (the cap): `xie-zhaozhe-wuzazu-12`, `nansen-yoruishu-1787-ndl-2550410`, `ashide-monogatari-ndl-965539`, `choyokan-manpitsu-1811-ndl-1194331`, `shussui-ikken-1793-ndl-2548482`, `kinsei-chiho-keizai-shiryo-6-ndl-1171214`, `kotobank-sanmonban`, `sasamoto-1980-hyakusho-insho`, `shenbao-1891-09-19`, `chen-shengshao-wensulu-6`.
+- **Not followed, by choice, out of the brief's order**: 申報 1887/05/24 (stone 5 fen, ivory double: the same prices as the list of 1881, at another relief sale) and 平平言 (a second payment for a stamp with no sum; it says only that some plaint-writers send one). The tenth key went to 問俗錄 instead, since it alone changed a verdict.
+- Scans a check must see, with the archive hash: pid 2550410 frames 66 (7faa728a6361), 45 (454c308acc1c), 68 (17966a21c7c7) and 69 (86cf5c41e6fd); 965539 frame 10 (349b9d787f24); 1194331 frame 88 (7725629d1d84); 2548482 frames 6 (b50b48623edf) and 3 (21a6c0589035); 1171214 frame 47 (233ffbefd5ec); Sasamoto printed p. 56, PDF p. 13 (6a655fc14491), whose text layer is garbled. The page images are in `/tmp/l7r-pass/520c-s5b/img/<pid>-<frame>.jpg`, Sasamoto's as `sasamoto-p56.png`.
+- 1793's laborers and their total are on frame 5 of pid 2548482, and 1787's frame 64 is a neighbor: both read, neither cited or archived.
+- `make quote-verbatim` could not reach Chinese Wikisource (error 429). The saved texts are `wzz.txt`, `sb1891.txt` and `wsl.txt` in `/tmp/l7r-pass/520c-s5b/txt/`. Every passage from a scan above is left NOT-ON-PAGE by it, so it is read on the image.
+
+IMPLEMENTATION-CHECK LINES: S5's three lines stand; both greps were run again 2026-12-24 with the same result.
+
+FOR THE MERGE: none.
+
+WAITS ON: none.
+
+FOR A CORRECTION TASK: S5's line on 0264 stands. The three-mon seal, the makers' ink and the joint sum of 1619 add nothing to it.
+
+### The checks run, and those owed
+
+- **Run**: source-reader on the new notes of all three questions (2026-12-24). Every price, count and year was on its page. One registry sentence was contradicted (Chen Shengshao defends the payment, he does not attack it); that and about a dozen wordings were corrected and recorded.
+- **0555's was its third round**, so the round arbiter ruled first. Its ruling on the round was refused by `make arbiter-ruled` because 44 rounds of other queues are owed with it. A second ask, `ask:520-s5b-0555-source-reader`, was ruled continue. That ruling stands in F520/arbiter.jsonl in the coordinator's tree and is NOT YET FILED on staging: `make file-staged` refused it over 140 check passes with no ledger row.
+- **Not read by a reader**: `ebihara-receipt`'s seal line and the second quotation of `inaba-house` (S5's). The round answered the whole bundle, so the record shows them answered.
+- **Owed, for C3**: quote-check, record-format, intro-check and translation-check on the three questions, and source-applicability on the ten new entries (with S5's).
