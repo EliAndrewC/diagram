@@ -358,7 +358,7 @@ fn a_prompt_names_the_owed_arbiter_triggers() {
     assert!(prompt("").is_empty());
     let owed = json!({
         "ask:lane-477-T241": {"kind": "ask", "t": 1_000_000.0 - 7.0 * 3600.0 - 59.0},
-        "round:x|q:0001@3": {"kind": "round", "t": 1_000_000.0 - 12.0 * 60.0},
+        "round:x|plan:1@3": {"kind": "round", "t": 1_000_000.0 - 12.0 * 60.0},
         "reversal:/b/a.rs": {"kind": "reversal", "by": "a1", "sid": "s", "t": 1.0},
         "reversal:/s/b.rs": {"kind": "reversal", "by": "", "sid": "s", "t": 1_000_000.0 - 3.0 * 86_400.0},
         "cascade:449": {"kind": "cascade", "t": 1_000_000.0 - 30.0},
@@ -366,7 +366,7 @@ fn a_prompt_names_the_owed_arbiter_triggers() {
     std::fs::write(d.join(".git/arbiter-owed.json"), owed.to_string()).unwrap();
     let rule = "ARBITER OWED - rule each: make arbiter-bundle TRIGGER=\"<it>\", dispatch `round-arbiter` on its MANIFEST:\n  ";
     let want = format!(
-        "{rule}reversal:/s/b.rs (3d); ask:lane-477-T241 (7h); round:x|q:0001@3 (12m); and 1 more"
+        "{rule}reversal:/s/b.rs (3d); ask:lane-477-T241 (7h); round:x|plan:1@3 (12m); and 1 more"
     );
     assert_eq!(prompt(""), [Answer::Print(want.clone())]);
     assert!(prompt("a1").is_empty());

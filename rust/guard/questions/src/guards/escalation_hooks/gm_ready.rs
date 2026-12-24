@@ -4,10 +4,15 @@
 // the command that records his review. A task the final message names (`495 T43`) is told by it. That it was told is kept in the
 // escalation state until the task leaves the list - `make gm-reviewed` or its question's hold cleared - so it is said once, not
 // at every Stop.
+//
+// THE COORDINATOR'S TREE IS READ, wherever the shell stands: a shell in the main checkout stands on `main`, days behind, where a question
+// he has answered is open still. On 2026-12-24 the Stop said 495 T43 to him 16 times, two days after he had signed it off, and each Stop
+// from the other tree cleared the mark that it had been said.
 
 use std::path::Path;
 
 use super::{get, read_state, refuse_stop, write_fields};
+use l7r_base::layout::{Layout, Shape};
 use l7r_base::session::Session;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event};
@@ -43,7 +48,10 @@ fn line(r: &Ready) -> String {
 // The Stop's reading: refused once, naming the ready tasks neither told before nor named by the final message. A list that cannot be
 // read says nothing (the queue's own reads name it).
 pub(super) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
-    let ready = ready_for_gm(clone).unwrap_or_default();
+    let tree = Layout::of(clone)
+        .filter(|l| l.shape() == Shape::Layout)
+        .map_or_else(|| clone.to_path_buf(), |l| l.coordinator());
+    let ready = ready_for_gm(&tree).unwrap_or_default();
     let state = read_state(clone);
     let told = get(&state, TOLD);
     let told: Vec<&str> = told.lines().collect();

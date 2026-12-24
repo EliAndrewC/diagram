@@ -285,25 +285,48 @@ fn a_deferred_one_off_is_held_until_it_is_owed() {
     assert!(refused(&stop(&e, &rows, "Briefed."), "NOT OWED"));
 }
 
-// `OWED_OK` with a reason passes and is recorded; with none it is held.
+// A deferral something of the session's carries is not held: it is logged with what carries it.
 // Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
 #[test]
-fn the_owed_escape_takes_a_reason() {
-    let d = world("owed-ok");
+fn a_deferral_a_running_job_carries_passes() {
+    let d = world("owed-carried");
+    let judged = |tasks: Value| {
+        let e = Event {
+            name: "Stop".to_owned(),
+            input: json!({"session_id": "t", "last_assistant_message": "I'll file the gap afterwards.", "background_tasks": tasks}),
+        };
+        judge(&e, &Session::from_input(&e.input), &d)
+    };
+    let shell = |c: &str| json!([{"id": "b1", "type": "shell", "command": c}]);
+    assert!(judged(shell("make rust-test CRATE=x")).is_empty());
+    assert!(refused(&judged(shell("make watchdog")), "NOT OWED"));
+}
+
+// `make stop-pass` passes the hold over the lines it named, and a hold over others stands; the line that was the escape is read no
+// more, and is refused once a session.
+// Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
+#[test]
+fn the_owed_hold_is_passed_by_a_command_and_not_by_a_line() {
+    let d = world("owed-pass");
     let rows = [user("1970-01-12T13:46:40Z", json!("go"))];
     let last = "I'll file the gap afterwards.";
+    let lined = format!("{last}\nOWED_OK: filed it this turn");
+    let got = stop(&d, &rows, &lined);
+    assert!(
+        matches!(&got[..], [Answer::Refuse(a), Answer::Refuse(b)] if a.contains("NOT OWED") && b.contains("OWED_OK: IS READ NO MORE")),
+        "{got:?}"
+    );
     assert!(refused(
-        &stop(&d, &rows, &format!("{last}\nOWED_OK: done")),
-        "OWED_OK WITH NO REASON"
+        &stop(&d, &rows, &lined),
+        "make stop-pass RULE=owed"
     ));
-    assert!(stop(
-        &d,
-        &rows,
-        &format!("{last}\n  OWED_OK = \"filed it this turn\"")
-    )
-    .is_empty());
+    assert_eq!(
+        run(&d, &["stop-pass", "owed", "filed it this turn"]).code,
+        0
+    );
+    assert!(stop(&d, &rows, last).is_empty());
     assert!(refused(
-        &stop(&d, &rows, &format!("{last}\n- OWED_OK: filed it this turn")),
+        &stop(&d, &rows, "I'll file the other gap later."),
         "NOT OWED"
     ));
 }
@@ -532,8 +555,9 @@ fn detections_holds_and_rulings_are_recorded() {
     stop(
         &d,
         &rows,
-        &format!("{last}\nOWED_OK: filed it already\nPROMISE_OK: the lane's own rule"),
+        &format!("{last}\nPROMISE_OK: the lane's own rule"),
     );
+    run(&d, &["stop-pass", "owed", "filed it already"]);
     run(&d, &["owe", "file the gap", "the landing"]);
     run(&d, &["owed-done", "1", "filed as T150"]);
     // a FILE ruling ranks an open box of its feature
@@ -562,9 +586,10 @@ fn detections_holds_and_rulings_are_recorded() {
     let want = [
         "owed blocked deferred-one-off",
         "owed blocked deferred-one-off",
+        "owed blocked deferred-one-off",
         "owed detected deferred-one-off",
         "owed done filed as T150",
-        "owed escaped OWED_OK",
+        "owed escaped stop-pass",
         "owed owed the landing",
         "promise blocked promise-unruled",
         "promise blocked promise-unruled",

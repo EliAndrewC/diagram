@@ -156,6 +156,14 @@ fn a_running_filing_passes() {
         let got = stop(&d, "Done.", &json!([t]));
         assert_eq!(got.is_empty(), passes, "{t}: {got}");
     }
+    // a filing started detached is a make of it standing in the tree
+    let proc = d.join("proc");
+    std::fs::create_dir_all(proc.join("7")).unwrap();
+    std::fs::write(proc.join("7/cmdline"), "make\0-s\0file-staged").unwrap();
+    std::os::unix::fs::symlink(&*d, proc.join("7/cwd")).unwrap();
+    l7r_base::env::set(l7r_lane_facts::agent::PROC_ENV, proc.display().to_string());
+    assert_eq!(idle(&d), "");
+    std::fs::remove_dir_all(&proc).unwrap();
     // another process's filing holds the tree's commit lock
     let own = git_stdout(&d, &["rev-parse", "--absolute-git-dir"]);
     let lock = Path::new(&own).join("l7r-clone-commit.lock");
@@ -166,14 +174,24 @@ fn a_running_filing_passes() {
     assert!(!idle(&d).is_empty());
 }
 
+// `make stop-pass` passes the hold over the commits it named; another commit is held again.
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
-fn the_escape_is_a_line_with_its_reason() {
-    let d = world("escape", "staged");
+fn a_pass_stands_for_the_commits_it_named() {
+    let d = world("pass", "staged");
     commit(&d, "- [ ] T02 two\n", "unfiled");
-    let with = |why: &str| stop(&d, &format!("Done.\nUNFILED_OK:{why}"), &json!([]));
-    assert!(with("").starts_with("UNFILED_OK WITH NO REASON"));
-    assert_eq!(with(" the GM reads it first"), "");
+    assert!(idle(&d).contains("make stop-pass RULE=unfiled"));
+    let words = [
+        "stop-pass",
+        &d.to_string_lossy(),
+        "unfiled",
+        "the GM reads it",
+    ];
+    let said = crate::guards::escalation_hooks::owed::cli(&words.map(str::to_owned));
+    assert_eq!(said.unwrap().code, 0);
+    assert_eq!(idle(&d), "");
+    commit(&d, "- [ ] T02 two\n- [ ] T03 three\n", "a later one");
+    assert!(idle(&d).contains("a later one"));
 }
 
 // Only the coordinator's tree, and only while filings go to `staging`.

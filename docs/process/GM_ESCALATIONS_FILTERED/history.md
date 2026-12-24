@@ -187,3 +187,14 @@
   own comments say a paddy's tint means, found it clear, and queued a ruling on it all the same.
 - **Rejected**: the rule left in `docs/guidance/research/research-doctrine/part-1.md` alone, where the filter, which cuts the items, did not read it.
 - **Reopens**: a question cut under this rule whose written answer proves wrong, where the session had a reason to doubt it and it was not told to him.
+
+## The line `OWED_OK`, or what the hook can see (2026-12-24, the GM; in no task, the commits that add this entry)
+
+- **Weighed**: the escape as a line of the final message, against the hook looking for what carries the work, and a command for the
+  rest. The GM asked at 2:35 PM ET whether a line on every message was a fault; his words stand in the message of the commit that adds
+  this entry.
+- **Rejected**: the line. It stood in 0, 188 and 620 of the 265, 420 and 620 final messages of 12-22, 12-23 and 12-24. The rule's
+  replay over each day reads a deferral in 10 of 361, 17 of 574 and 24 of 824. The rule held six Stops from 12-21 to 12-24, each while a
+  job or agent ran, and none found work that was forgotten.
+- **Taken**: `one_off_owed` as the card gives it. A message that still carries either line is refused once a session, and told so.
+- **Reopens**: a one-off lost while a job ran, or `make stop-pass` given for more than half of the holds.

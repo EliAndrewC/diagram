@@ -213,3 +213,24 @@
   made each minute.
 - **Taken**: `research_idle`, with the runner's own hand-out.
 - **Reopens**: a research place the GM finds empty before the line, or a line naming work that could not start.
+
+## Notices that led to no act (2026-12-24, the GM's word that the coordinating session is too talkative; in no task, the commits that add this entry)
+
+- **Weighed**: each notice of the day kept as it stood, narrowed, or taken out.
+- **Taken**: a light tree is said by its count, not by the tree that has stood longest. The watchdog named light10, the tenth
+  tree of a count of nine, 12 times or more on 2026-12-24, at 1,811 to 2,877 minutes, while the runner filled the others. Light trees changed
+  hands 713 times on 12-23 and 12-24, and stood over an hour with none taken three times, all on 12-23.
+- **Taken**: a priority is said only where nothing in motion explains its wait: not where it is handed in and not ejected, nor
+  where a task a builder works on holds its files or is what it waits for. 16 findings on 2026-12-24, of tasks in those states.
+- **Taken**: the line of a hold the GM placed, once a day (`deliberate_stop`): 590 times in the session on 2026-12-24.
+- **Rejected**: these taken out whole: each still finds a fault that nothing else says.
+- **Reopens**: light work ready and untaken that the GM finds first, or a priority explained by a task that was itself stuck.
+
+## The line `UNFILED_OK`, and what a running filing is (2026-12-24, the GM; as above)
+
+- **Weighed**: the escape as a line of the message, or as a command. The GM asked at 2:35 PM ET whether a line on
+  every message was a fault; his words stand in the message of the commit that adds this entry.
+- **Taken**: `make stop-pass`, which passes one hold's lines and stands in no message. 555 of the day's 620 final messages held the line.
+- **Taken**: a filing is also seen in a script that makes one and in a detached make standing in the tree.
+- **Rejected**: any background job passing the hold: jobs ran on 2026-12-24 while two rulings stood on no branch.
+- **Reopens**: a filing under way that the hold does not see.

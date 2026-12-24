@@ -51,9 +51,10 @@ wait that can only find itself, and a waiter already spinning is named.
   them is unexplained.
 - **`dead_waiter_reported`: a spinning loop is invisible to a look by hand.** At any instant the visible process is the loop's
   own `sleep`, so a census by process age misses the loop and one by name sees only `sleep`; so every process's command line is
-  asked whether it is a loop holding a `sleep`, and each existing path in it is put to `writer_alive`, but the harness's shell
-  snapshot, which opens every Bash command, and an executable, which is run, not watched; the loop is reported on the first
-  path that reads gone. Why every path is asked rather than the one the loop watches is unexplained, and filed. The
+  asked whether it is a loop holding a `sleep`, and each existing file it waits on is put to `writer_alive`: one its condition
+  names, or its body where the condition is always true. A file named beside the loop may be finished long since, a loop ended by a
+  process or a clock waits on no file, the kernel's files have no writer, and an executable is run, not watched. The loop is reported
+  on the first file that reads gone. The
   guard's own process and its ancestors are set aside by pid, not by pattern, since the command that searches for `until grep`
   holds those words. It reports and does not hold the turn: the loop is harmless, not knowing about it is not. The Stop names only
   loops whose working directory lies in the session's own tree (its nearest enclosing `.git`), whatever file they watch and

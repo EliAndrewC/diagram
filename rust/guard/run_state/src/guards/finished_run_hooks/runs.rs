@@ -539,7 +539,7 @@ impl Procs {
     }
 
     // `<pid> <file>` for each waiter loop whose producer is dead, this clone's alone when one is named. A waiter is a loop watching
-    // a file; when what writes that file dies, the loop spins for ever.
+    // a file ([`watched`]); when what writes that file dies, the loop spins for ever.
     // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported`
     pub(crate) fn stale_waiters(&self, tree: &Path, clone: Option<&Path>) -> Vec<String> {
         let clone = clone.map(realpath);
@@ -554,19 +554,10 @@ impl Procs {
             {
                 continue;
             }
-            let mut seen = BTreeSet::new();
-            for found in WATCHED_PATH
-                .find_iter(&cmd)
-                .map_while(Result::ok)
-                .map(|m| m.as_str().to_owned())
-            {
+            for found in watched::files(&cmd) {
                 let f = Path::new(&found);
-                if !seen.insert(found.clone())
-                    || !f.exists()
-                    || found.contains("/shell-snapshots/")
-                    || runnable(f)
-                {
-                    continue; // the harness's snapshot is first on every Bash line, and a script is run, never watched
+                if !f.exists() || runnable(f) {
+                    continue; // a script is run, never watched
                 }
                 if !ask(
                     Path::new("/"),
@@ -737,6 +728,8 @@ pub(crate) fn written(text: &str, base: &Path) -> BTreeSet<PathBuf> {
         .map(|t| realpath(&base.join(t)))
         .collect()
 }
+
+mod watched;
 
 #[cfg(test)]
 mod tests;

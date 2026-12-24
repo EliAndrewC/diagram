@@ -1395,6 +1395,9 @@ wait-for:       ## [project] the conditional waiter, run with run_in_background:
 owed-done:      ## [project] close an owed item once it is done (461 T143)   ID=<n> [NOTE="<what was done>"]
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation owed-done "$$root" "$(ID)" "$$NOTE"
 # PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled
+stop-pass:      ## [project] pass the Stop hold standing now, over the lines it named and no others, its reason recorded for the process reviewer and written in no message   RULE=owed|unfiled WHY="<reason>"
+	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation stop-pass "$$root" "$(RULE)" "$$WHY"
+
 promise-ruled:  ## [project] record escalation-check's ruling (MODE PROMISE) on a standing change in how the session works, counted by make audit (461 T143); a FILE ruling names `<feature> T<n>` and tags its open box [bugfix], the policy's class, a title or a task with no open box refused naming make task-add BUGFIX=1 (461 T224)   RULING=ALREADY-ENFORCED|EXTEND|FILE|NOT-ENFORCED PROMISE="<its words>" NAMED="<the guard, or the task filed>"
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation promise-ruled "$$root" "$(RULING)" "$$PROMISE" "$$NAMED"
 

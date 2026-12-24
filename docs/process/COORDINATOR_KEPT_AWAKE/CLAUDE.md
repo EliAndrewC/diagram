@@ -11,14 +11,14 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   when it holds, even at once, or at 90 minutes (GUESS). A final message putting a step off until a named task lands
   is held until `landed:<feature> T<n>` is waited on; `LANDING_OK: <why>` passes where no step of the session's waits.
   A filing waits on nothing: `make owe` refuses one put off (`FILING_WAITS_OK="<why>"`), a tick on a condition aside, and
-  the Stop is held over the coordinator's commits or kept files' edits `staging` lacks, no filing running (`UNFILED_OK: <why>`).
+  the Stop is held over the coordinator's commits or kept files' edits `staging` lacks, no filing running (`make stop-pass RULE=unfiled WHY=`).
 - `watchdog_idle_wake`: `make watchdog`, started at session start and each Stop, checks each minute, waking the session
   on a finding once idle a minute (GUESS), the lane's owed lines at once. Down 10 minutes while the lane
   runs, the stall watchdog says so, then hourly, and starts a stand-in, whose findings are owed lines.
   `make watchdog-stop REASON=` stops it, nothing started over the stop, which is said too; no escape.
   It also says, once each, where the status line shows for 10 minutes more builders than their count, an empty held tree, or a stage
   with no process or switched off (GUESS); its queue a third up in 6 hours, by 5 or more (GUESS); or a priority of the GM's an hour
-  unmoved. Neither the pool's pause nor a `make lane-hold` silences these.
+  unmoved with nothing in motion that explains it. Neither the pool's pause nor a `make lane-hold` silences these.
 - `stray_code_said`: the watchdog also says, then hourly, a live process started by a script of a worktree 12 hours (GUESS)
   behind `develop`, or of the lane's tree while validation is off and its scripts are not `develop`'s; and 3 tools (GUESS)
   built in an hour into a folder nobody owns. A tree a builder holds or a live session stands in is never said; no hold
@@ -39,7 +39,7 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   and the owed list names a due item once under it.
 - `deliberate_stop`: a recorded `make lane-hold` silences what it stopped: no Stop held over the lane's work or its
   stall, no watchdog stall found but `promotion_idle`, the heartbeat written owing nothing; the owed dispatch and owed list
-  still hold.
+  still hold. A passing Stop says the hold in a line, once a day where it is the GM's own.
 - `restart_on_update`: with the knob `session-restart` on (default off), the lane's runner restarts the session onto an installed
   Claude Code update, one try an update, only while its turn is over, nothing but background shells is in flight, no terminal
   is attached, no `make` of its own runs and the GM has written nothing for 10 minutes (GUESS); its start then says what

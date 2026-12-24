@@ -1,5 +1,5 @@
 // The owed list and the promise rulings: the two files the promise rules ([`super::promise`]) read, and their commands - `make
-// owe`, `make owed`, `make owed-done`, `make wait-for`, `make promise-ruled` - with the replay that shows what the detection
+// owe`, `make owed`, `make owed-done`, `make wait-for`, `make promise-ruled`, `make stop-pass` ([`stop_pass`]) - with the replay that shows what the detection
 // reads in a transcript, `l7r-guard --escalation promise-scan <transcript> <YYYY-MM-DD>`.
 //
 // Both files are in the clone's common git directory, one JSON line a row, so writing one is no tracked write and works while a
@@ -449,8 +449,10 @@ fn age(seconds: u64) -> String {
 // - each with its age, and the command that rules them; nothing while none is owed. Without this a trigger can stand unruled for
 // hours while every prompt says `none due`. A builder's own reversal (its row's `by`) is left out: it holds only that builder's
 // dispatches (`checks::arbiter::blocking_for`), so it is not the session's to rule. So is a plan review's trigger while a
-// builder's tree holds its task (`checks::arbiter::plan_tree`): that builder asks for its ruling itself. So is a research page's
-// round while its page queue runs (`checks::arbiter::Queues`), whose sessions rule their own; it is named again once that queue ends.
+// builder's tree holds its task (`checks::arbiter::plan_tree`): that builder asks for its ruling itself. So is every round on a research
+// page ([`page_round`]): the session at work on that page rules it, and while it is unruled the page's next check is refused, so it is met
+// where it matters whether or not a queue runs. About 110 of them stood in this line at each prompt of 2026-12-24, and the session was
+// told to leave them. A pop-up's round is left out while its page queue runs (`checks::arbiter::Queues`) and named once that queue ends.
 pub(crate) fn arbiter(clone: &Path) -> Option<String> {
     let now = now();
     let queues = l7r_check_rounds::checks::arbiter::Queues::of(clone, &l7r_base::env::opt);
@@ -458,7 +460,7 @@ pub(crate) fn arbiter(clone: &Path) -> Option<String> {
         .into_iter()
         .filter(|(_, v)| field(v, "kind") != "reversal" || field(v, "by").is_empty())
         .filter(|(t, v)| l7r_check_rounds::checks::arbiter::plan_tree(clone, t, v).is_none())
-        .filter(|(_, v)| !queues.hold(v))
+        .filter(|(_, v)| !page_round(v) && !queues.hold(v))
         .map(|(t, v)| (v.get("t").and_then(Value::as_f64).unwrap_or(f64::NAN), t))
         .collect();
     if rows.is_empty() {
@@ -490,6 +492,14 @@ pub(crate) fn arbiter(clone: &Path) -> Option<String> {
         "ARBITER OWED - rule each: make arbiter-bundle TRIGGER=\"<it>\", dispatch `round-arbiter` on its MANIFEST:\n  {}",
         named.join("; ")
     ))
+}
+
+// Whether the owed `row` is a check round on a research page (`q:NNNN`).
+fn page_round(row: &Value) -> bool {
+    l7r_check_rounds::checks::arbiter::record_round(row)
+        && field(row, "unit")
+            .split_once('|')
+            .is_some_and(|(_, subject)| subject.starts_with("q:"))
 }
 
 fn record(guard: &str, event: &str, detail: &str, rule: &str) {
@@ -833,7 +843,16 @@ fn cli_by(args: &[String], pace: Pace) -> Option<Reply> {
     if arg(0) == "promise-scan" {
         return Some(scan(arg(1), arg(2)));
     }
-    if !["owe", "owed", "owed-done", "promise-ruled", "wait-for"].contains(&arg(0)) {
+    if ![
+        "owe",
+        "owed",
+        "owed-done",
+        "promise-ruled",
+        "stop-pass",
+        "wait-for",
+    ]
+    .contains(&arg(0))
+    {
         return None;
     }
     let Some(clone) = top_of(Path::new(arg(1))) else {
@@ -844,6 +863,7 @@ fn cli_by(args: &[String], pace: Pace) -> Option<Reply> {
         "owed" => open_list(&clone),
         "owed-done" => done(&clone, arg(2), arg(3)),
         "wait-for" => wait_cmd(&clone, arg(2), pace),
+        "stop-pass" => stop_pass::pass(&clone, arg(2), arg(3)),
         _ => ruled(&clone, arg(2), arg(3), arg(4)),
     })
 }
@@ -852,6 +872,7 @@ mod built_inside;
 mod filing;
 #[cfg(test)]
 mod queue_tests;
+pub(crate) mod stop_pass;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

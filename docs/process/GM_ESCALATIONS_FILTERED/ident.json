@@ -27,6 +27,7 @@
     {"tests": "rust/guard/questions/src/guards/escalation_hooks/promise/tests.rs", "why": "where a turn starts, the guard log's rows and the prompt's line"},
     {"tests": "rust/guard/questions/src/guards/escalation_hooks/owed/tests.rs", "why": "the owed list's commands, clock and replay, and the arbiter's owed triggers"},
     {"tests": "rust/guard/shared/records/src/ledger/tests.rs", "why": "the ledger table's parser and its lint, CHECK_PASS_OWES_LEDGER_ROW's"},
-    {"tests": "tests/hooks/test-escalation-hooks.sh", "why": "the suite's own seams, and the sections on a kept question, an hour range, work under way, a landing, a GM-held task and a filing, no rule of this card"}
+    {"tests": "tests/hooks/test-escalation-hooks.sh", "why": "the suite's own seams, and the sections on a kept question, an hour range, work under way, a landing, a GM-held task and a filing, no rule of this card"},
+    {"tests": "rust/guard/questions/src/guards/escalation_hooks/promise/carried/tests.rs::a_filing_is_found_detached_or_in_a_script", "why": "a filing under way, COORDINATOR_KEPT_AWAKE.wait_for_conditions'; no rule of this card"}
   ]
 }

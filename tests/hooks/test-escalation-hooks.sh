@@ -263,7 +263,7 @@ export L7R_OWED_NOW=1000000   # 1970-01-12T13:46:40Z
 said_mid "T117 isn't on main yet. It rides in r9's hand-in, so I'll tag it once that lands."
 rc=0; final_stop 'Briefed the repair.' || rc=$?
 [ "$rc" -eq 2 ] && grep -q "PROMISED FOR LATER, NOT OWED" "$HOOK_ERR" && grep -q "I'll tag it once that lands" "$HOOK_ERR" && ok "a one-off put off MID-TURN is held at the Stop, its line quoted" || no "a deferred one-off passed" "(rc=$rc) $(cat "$HOOK_ERR")"
-grep -q 'make owe NOTE=' "$HOOK_ERR" && grep -q 'OWED_OK: <reason>' "$HOOK_ERR" && ok "...naming the command and the escape" || no "the refusal names no command" "$(cat "$HOOK_ERR")"
+grep -q 'make owe NOTE=' "$HOOK_ERR" && grep -q 'make stop-pass RULE=owed' "$HOOK_ERR" && ok "...naming the command and the escape's" || no "the refusal names no command" "$(cat "$HOOK_ERR")"
 printf '{"type":"user","isMeta":true,"timestamp":"1970-01-12T13:50:00.000Z","message":{"content":"Stop hook feedback: held"}}\n' >> "$TR"
 rc=0; final_stop 'Briefed the repair.' || rc=$?
 [ "$rc" -eq 2 ] && ok "held again after the hook's own feedback: the same turn, never once a message" || no "the feedback record hid the promise" "(rc=$rc)"
@@ -305,12 +305,16 @@ rc=0; final_stop "**When it lands:**
 - 461's ticks reopen.
 - I'll file the deadlock that made this a hand job." || rc=$?
 [ "$rc" -eq 2 ] && grep -q "NOT OWED" "$HOOK_ERR" && ok "a list item put off by its lead-in is held; an item owed in an EARLIER turn does not answer for it" || no "the lead-in case" "(rc=$rc)"
-rc=0; final_stop "I'll file the deadlock as a bug afterwards.
+owed_line="I'll file the deadlock as a bug afterwards."
+rc=0; final_stop "$owed_line
 OWED_OK: filed it this turn already" || rc=$?
-[ "$rc" -eq 0 ] && grep -rlq "OWED_OK" "$GUARD_LOG_ROOT" && ok "OWED_OK with a reason passes, recorded" || no "the owed escape" "(rc=$rc)"
-rc=0; final_stop "I'll file the deadlock as a bug afterwards.
-OWED_OK:" || rc=$?
-[ "$rc" -eq 2 ] && grep -q "OWED_OK WITH NO REASON" "$HOOK_ERR" && ok "...and with none is held" || no "a bare OWED_OK passed" "(rc=$rc)"
+[ "$rc" -eq 2 ] && grep -q "NOT OWED" "$HOOK_ERR" && grep -q "OWED_OK: IS READ NO MORE" "$HOOK_ERR" && ok "a line OWED_OK is no escape, and is told so" || no "the retired escape" "(rc=$rc) $(cat "$HOOK_ERR")"
+out=$(owe_cmd stop-pass "$FIX" owed "done"); seen out -q "two words or more" && ok "make stop-pass refuses a reason of one word" || no "a bare stop-pass" "$out"
+owe_cmd stop-pass "$FIX" owed "filed it this turn" > /dev/null
+rc=0; final_stop "$owed_line" || rc=$?
+[ "$rc" -eq 0 ] && grep -rlq "stop-pass" "$GUARD_LOG_ROOT" && ok "...and with a reason passes the hold, recorded" || no "the owed pass" "(rc=$rc) $(cat "$HOOK_ERR")"
+rc=0; final_stop "I'll file the other deadlock as a bug afterwards." || rc=$?
+[ "$rc" -eq 2 ] && ok "...and no hold over other lines" || no "a pass stood for other lines" "(rc=$rc)"
 rc=0; jq -nc '{"session_id":"t1","agent_id":"a1","transcript_path":$ARGS.positional[0],"last_assistant_message":"I'"'"'ll file the gap afterwards. From now on, I check."}' --args -- "$TR" | ( cd "$FIX" && "$HOOK" stop 2>"$HOOK_ERR" ) || rc=$?
 [ "$rc" -eq 0 ] && ok "a subagent's message is never read" || no "a subagent was held" "(rc=$rc)"
 export L7R_OWED_NOW=1003600
@@ -505,12 +509,10 @@ rc=0; final_stop "Done." || rc=$?
 [ "$rc" -eq 2 ] && grep -qF 'make file-staged MSG="<subject>"' "$HOOK_ERR" && ok "...and a kept file's edit" || no "an unfiled edit passed" "(rc=$rc) $(cat "$HOOK_ERR")"
 rc=0; listed_stop "Done." '[{"id":"b1","type":"shell","command":"make file-staged MSG=x"}]' || rc=$?
 [ "$rc" -eq 0 ] && ok "...while a running filing passes it" || no "a running filing was held" "(rc=$rc) $(cat "$HOOK_ERR")"
-rc=0; final_stop "Done.
-UNFILED_OK:" || rc=$?
-[ "$rc" -eq 2 ] && grep -q "UNFILED_OK WITH NO REASON" "$HOOK_ERR" && ok "UNFILED_OK with no reason is held" || no "a bare UNFILED_OK passed" "(rc=$rc)"
-rc=0; final_stop "Done.
-UNFILED_OK: the GM reads it first" || rc=$?
-[ "$rc" -eq 0 ] && grep -rlq "UNFILED_OK" "$GUARD_LOG_ROOT" && ok "...and with one passes, recorded" || no "the unfiled escape" "(rc=$rc)"
+rc=0; final_stop "Done." || rc=$?
+owe_cmd stop-pass "$FIX" unfiled "the GM reads it first" > /dev/null
+rc=0; final_stop "Done." || rc=$?
+[ "$rc" -eq 0 ] && ok "make stop-pass RULE=unfiled passes the filings it named" || no "the unfiled pass" "(rc=$rc) $(cat "$HOOK_ERR")"
 # GUARD_EDIT_OK: feature 499 T82 - a tree left behind staging by an uncommitted file of its own, the file and its filing named
 gitc commit -qam "494 T05: its line"; H=$(gitc rev-parse HEAD); B=$(gitc rev-parse staging)
 gitc checkout -q --detach "$B"; echo x > "$FIX/other.md"; gitc add other.md; gitc commit -qm "another hand-in"; gitc cherry-pick "$B..$H" >/dev/null

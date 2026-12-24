@@ -60,3 +60,18 @@ pub(super) fn remind(
     let due = deliberate::due(s, deliberate::bound(&l7r_base::env::opt), stale);
     deliberate::remind_once(common, clone, s, due).map(|r| format!("pool-idle: {r}"))
 }
+
+// The hold's line at a passing Stop of the session standing in `here`: at each, but a hold of the GM's own once a day
+// (`l7r_lane::deliberate::line_due`) and to the coordinator alone, so that no other session uses it up.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
+pub(super) fn passing(
+    clone: &Path,
+    common: &Path,
+    here: Option<&Path>,
+    s: &Standing,
+) -> Option<String> {
+    if deliberate::gms(common, s) && !coordinators(common, here) {
+        return None;
+    }
+    deliberate::line_due(common, clone, s, l7r_base::iso::now())
+}

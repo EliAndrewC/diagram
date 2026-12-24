@@ -11,14 +11,14 @@ fn put(at: &Path, text: &str) {
 }
 
 fn round(n: u32, feature: &str, queue: &str) -> (String, Value) {
-    let unit = format!("quote-check|q:{n}");
+    let unit = format!("modal-form|modal:{n}");
     (
         format!("round:{unit}@3"),
         json!({"kind": "round", "unit": unit, "feature": feature, "queue": queue}),
     )
 }
 
-// The session is told of a research page's round only while no running page queue rules it: the queue the row names, or for a row naming
+// The session is told of a pop-up's round only while no running page queue rules it: the queue the row names, or for a row naming
 // none any queue of its feature. An ask, another feature's round and an ended queue's are named.
 #[test]
 fn a_running_page_queue_s_rounds_are_left_to_it() {
@@ -62,8 +62,11 @@ fn a_running_page_queue_s_rounds_are_left_to_it() {
     owe(&rows);
     let said = arbiter(&d).unwrap();
     let named = said.lines().last().unwrap();
-    assert_eq!(named, "  round:quote-check|q:3@3; round:quote-check|q:4@3");
-    rows.retain(|t, _| t.contains("q:1@") || t.contains("q:2@"));
+    assert_eq!(
+        named,
+        "  round:modal-form|modal:3@3; round:modal-form|modal:4@3"
+    );
+    rows.retain(|t, _| t.contains("modal:1@") || t.contains("modal:2@"));
     owe(&rows);
     assert_eq!(arbiter(&d), None);
     rows.insert(
@@ -75,4 +78,13 @@ fn a_running_page_queue_s_rounds_are_left_to_it() {
     // the queue ended: its rounds are the session's
     std::fs::remove_file(runner).unwrap();
     assert_eq!(arbiter(&d).unwrap().matches("round:").count(), 2);
+    // a round on a research page is its page's session's, queue or none
+    let unit = "quote-check|q:9";
+    rows.clear();
+    rows.insert(
+        format!("round:{unit}@3"),
+        json!({"kind": "round", "unit": unit}),
+    );
+    owe(&rows);
+    assert_eq!(arbiter(&d), None);
 }

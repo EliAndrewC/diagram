@@ -1,6 +1,9 @@
 // A deliberate stop: a recorded lane hold is read, said in one line, and reminded of once past its bound.
 
-use super::{bound, due, held, line, remind_once, reminded_path, REMIND_KNOB, REMIND_S};
+use super::{
+    bound, due, gms, held, line, line_due, remind_once, reminded_path, REMIND_KNOB, REMIND_S,
+    SAID_AGAIN_S,
+};
 use crate::lane_hold::{self, Hold, Standing};
 use l7r_base::tempdir::TempDir;
 use std::path::Path;
@@ -75,4 +78,26 @@ fn the_bound_is_its_knob_or_the_default() {
     assert!((bound(&|_| None) - REMIND_S).abs() < f64::EPSILON);
     assert!((bound(&|k| (k == REMIND_KNOB).then(|| "60".to_owned())) - 60.0).abs() < f64::EPSILON);
     assert!((bound(&|_| Some("x".to_owned())) - REMIND_S).abs() < f64::EPSILON);
+}
+
+// The GM's own hold is said at one passing Stop a day, a new one at once; a hold of anyone else's at each.
+// Asserts COORDINATOR_KEPT_AWAKE.deliberate_stop.
+#[test]
+fn a_hold_of_the_gm_s_is_said_once_a_day() {
+    let t = TempDir::new("deliberate-said");
+    let clone = Path::new("/c");
+    let first = standing("2026-11-28T19:00:00Z", Some(60.0), 1);
+    lane_hold::write(t.path(), &first.hold).unwrap();
+    let said = |s: &Standing, now: f64| line_due(t.path(), clone, s, now).is_some();
+    assert!(said(&first, 1000.0));
+    assert!(!said(&first, 1000.0 + SAID_AGAIN_S - 1.0));
+    assert!(said(&first, 1000.0 + SAID_AGAIN_S));
+    assert!(said(
+        &standing("2026-11-29T19:00:00Z", Some(60.0), 1),
+        2000.0 + SAID_AGAIN_S
+    ));
+    let mut other = first;
+    other.hold.reason = "the hand landing of T101, a GMT time".to_owned();
+    assert!(!gms(t.path(), &other));
+    assert!(said(&other, 5.0) && said(&other, 6.0));
 }

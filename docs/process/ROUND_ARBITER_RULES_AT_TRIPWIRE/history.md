@@ -75,6 +75,15 @@
   hold ends with the queue's own ruling, or with the queue.
 - **Reopens**: one cause ruled differently in two queues' batches.
 
+## A page's round at the coordinating session's prompt: named, or left to its page (2026-12-24; in no task, the commit that adds this entry)
+
+- **Weighed**: a research page's round named once its queue ends (516 T67, the entry above), against never named there.
+- **Rejected**: once its queue ends: 127 of the about 130 triggers owed were pages', and the line stood in the session 938 times on
+  2026-12-24, telling it to rule what it had been told to leave.
+- **Taken**: the prompt's owed line names no round on a page (`q:`). The trigger stands and refuses that page's next check, so the session
+  at work on the page rules it (`round_capped`). A pop-up's round is named once its queue ends, as before.
+- **Reopens**: a page left unfinished because nobody was told of its round.
+
 ## A quote-check fix that keeps failing (2026-10-19, 399 FR-002 to FR-004, FR-006)
 
 - **Weighed**: every quote-check pass counted (391's row 5), against the passes told apart by the kind of edit before them,

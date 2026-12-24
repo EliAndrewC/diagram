@@ -59,7 +59,9 @@ run) are never read, since the lane's rule at the Stop and the watchdog's wakes 
 since his reply opens the turn that does it. Each line
 put off owes an item of its own, unless an open item already holds it: named by its id, or sharing 3 significant words
 (a GUESS; one promise and its item shared five). `I'll file X` followed in that turn by its filing owes nothing; the other verbs have no
-command that shows them done, so `OWED_OK` is their answer. Only a due item is named, since nothing can be done yet about the
+command that shows them done, so `make stop-pass` is their answer: a command, since a line in the message is read by the GM and was
+written into every one. A job, agent or hand session that runs passes the hold, because its end opens a turn; a shell that only watches
+(`make watchdog`) does not. Only a due item is named, since nothing can be done yet about the
 others; where an item's machine date and the day stated in it disagree, the stated day is honored. An event in words is not seen by the hook, so `make owed` alone lists it. The hour is a GUESS, about a
 landing's gate, the wait most items are owed across. An item whose work a running agent holds passes. When an item may wait on a
 condition is `COORDINATOR_KEPT_AWAKE.wait_for_conditions`.

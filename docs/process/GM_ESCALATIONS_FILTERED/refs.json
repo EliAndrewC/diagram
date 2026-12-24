@@ -126,12 +126,24 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled"
     },
     {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/owed/stop_pass.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/promise.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed"
+    },
+    {
       "file": "rust/guard/questions/src/guards/escalation_hooks/promise.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed"
     },
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks/promise.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/carried.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed"
     },
     {
       "file": "rust/guard/shared/records/src/ledger.rs",
@@ -152,6 +164,7 @@
     "docs/gm-rulings/part-12.md",
     "docs/guidance/research/research-doctrine/part-1.md",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
+    "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
     "docs/process/GM_REVIEW_AFTER_LANDING/refs.json",
@@ -178,8 +191,12 @@
     "rust/guard/questions/src/guards/escalation_hooks/lapse.rs",
     "rust/guard/questions/src/guards/escalation_hooks/lapse/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks/owed.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/owed/stop_pass.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/owed/stop_pass/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks/owed/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks/promise.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/promise/carried.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/promise/carried/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks/promise/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks/tests.rs",
     "rust/guard/shared/records/src/ledger.rs",
@@ -337,6 +354,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/promise/carried/tests.rs"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "rust/guard/questions/src/guards/escalation_hooks/promise/tests.rs"
     },
     {
@@ -438,6 +459,10 @@
       "rule": "GM_ESCALATIONS_FILTERED.answered_question_cut"
     },
     {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "rule": "GM_ESCALATIONS_FILTERED.one_off_owed"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "GM_ESCALATIONS_FILTERED.disposed_review_passes"
     },
@@ -506,6 +531,14 @@
       "rule": "GM_ESCALATIONS_FILTERED.standing_change_ruled"
     },
     {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/owed/stop_pass.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.one_off_owed"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/owed/stop_pass/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.one_off_owed"
+    },
+    {
       "file": "rust/guard/questions/src/guards/escalation_hooks/owed/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.one_off_owed"
     },
@@ -520,6 +553,14 @@
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks/promise.rs",
       "rule": "GM_ESCALATIONS_FILTERED.standing_change_ruled"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/carried.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.one_off_owed"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/promise/carried/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.one_off_owed"
     },
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks/promise/tests.rs",

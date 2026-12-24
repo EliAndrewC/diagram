@@ -169,3 +169,11 @@
 - **Rejected**: the line at the next prompt instead: a session waiting on a dead loop may get none.
 - **Taken**: added context at the Stop, in `dead_waiter_reported`. It keeps the turn going, so each loop is named once.
 - **Reopens**: a dead waiter left running for hours after the one time it was named.
+
+## 2026-12-24: the file a loop waits on, not every file it names (the GM's word that the session is too talkative; in no task, the commit that adds this entry)
+
+- **Weighed**: every existing path of the command asked, against the files that end the loop.
+- **Rejected**: every path. The notice was said 15 times on 2026-12-24, wrongly each time: over a log read after the loop, a list its body reads,
+  a task's own output and the kernel's `memory.stat`.
+- **Taken**: `dead_waiter_reported` as the card gives it.
+- **Reopens**: a loop that spun on a dead producer and was not named.
