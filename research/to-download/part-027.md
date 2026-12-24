@@ -49,3 +49,63 @@
 - Fallback: [the article at Steiner](https://elibrary.steiner-verlag.de/article/10.25162/vswg-2021-0016)
 - **Rests on it:** `research/questions/0509-what-did-a-years-goods-and-a-days-labor-cost-in-northern-and-central-european-cities-from-1500-to-1820.html` (Vienna's basket about 1820 is empty there)
 - Blocked by: a bot check at the data site; the publisher's page offers no open text
+
+### 345. [money] Oyama City, 『小山市史 史料編 近世2』 (Oyama city history, sources, early modern 2), 1983
+
+- Mark: [ ] downloaded | [ ] partial (abstract or excerpt) | [ ] paywalled | [ ] not found
+- [ ] Found elsewhere (only with downloaded or partial) - where:
+- Saved as (optional, the file's name):
+
+- Mark: [ ] downloaded | [ ] partial (abstract or excerpt) | [ ] paywalled | [ ] not found
+- [ ] Found elsewhere (only with downloaded or partial) - where:
+- Saved as (optional, the file's name):
+
+- **[National Diet Library, digital collection, image 340](https://dl.ndl.go.jp/pid/9642968/1/340)** - opens for a registered library account ("individual transmission"), which the container has not. Wanted: image 340 whole, with its heading and the editors' note: a teacher's tariff of the twelfth month of 1857, one sum for each grade of a jujutsu and sword-drawing school up to the innermost license; and image 99, a day laborer's 100 mon, with its year.
+- Fallback: [Google: 小山市史 史料編 近世2 諸伝祝儀録](https://www.google.com/search?q=%E5%B0%8F%E5%B1%B1%E5%B8%82%E5%8F%B2+%E5%8F%B2%E6%96%99%E7%B7%A8+%E8%BF%91%E4%B8%962+%E8%AB%B8%E4%BC%9D%E7%A5%9D%E5%84%80%E9%8C%B2)
+- **Rests on it:** `research/questions/0554-what-did-a-martial-arts-license-cost.html` (no full ladder of prices from one school and one year stands there; this is one)
+- Blocked by: a library account is needed
+
+### 346. [money] Watanabe Ichiro, 『幕末関東剣術英名録の研究』 (A study of the register of eminent swordsmen of the Kanto at the end of the shogunate), 1967
+
+- Mark: [ ] downloaded | [ ] partial (abstract or excerpt) | [ ] paywalled | [ ] not found
+- [ ] Found elsewhere (only with downloaded or partial) - where:
+- Saved as (optional, the file's name):
+
+- Mark: [ ] downloaded | [ ] partial (abstract or excerpt) | [ ] paywalled | [ ] not found
+- [ ] Found elsewhere (only with downloaded or partial) - where:
+- Saved as (optional, the file's name):
+
+- **[National Diet Library, digital collection, image 43](https://dl.ndl.go.jp/pid/2517402/1/43)** - opens for a registered library account ("individual transmission"), which the container has not. Wanted: images 24, 42, 43 and 44: one pupil's itemized payments for two grades at an Edo sword hall in 1848-1854, the rule for boarders at the Renpeikan, and what is said of a pupil's costs by the month.
+- Fallback: [Google: 渡辺一郎 幕末関東剣術英名録の研究](https://www.google.com/search?q=%E6%B8%A1%E8%BE%BA%E4%B8%80%E9%83%8E+%E5%B9%95%E6%9C%AB%E9%96%A2%E6%9D%B1%E5%89%A3%E8%A1%93%E8%8B%B1%E5%90%8D%E9%8C%B2%E3%81%AE%E7%A0%94%E7%A9%B6)
+- **Rests on it:** `research/questions/0554-what-did-a-martial-arts-license-cost.html` and `research/questions/0553-what-did-entering-a-sword-school-and-a-months-training-cost.html` (the only list met that parts scroll, shrine, master, household and servants for one sword license, and the only word on a month at a great hall)
+- Blocked by: a library account is needed
+
+### 347. [money] Muramatsu Town, 『村松町史 資料編3』 (Muramatsu town history, sources 3), 1978
+
+- Mark: [ ] downloaded | [ ] partial (abstract or excerpt) | [ ] paywalled | [ ] not found
+- [ ] Found elsewhere (only with downloaded or partial) - where:
+- Saved as (optional, the file's name):
+
+- Mark: [ ] downloaded | [ ] partial (abstract or excerpt) | [ ] paywalled | [ ] not found
+- [ ] Found elsewhere (only with downloaded or partial) - where:
+- Saved as (optional, the file's name):
+
+- **[National Diet Library, digital collection, image 277](https://dl.ndl.go.jp/pid/9522670/1/277)** - opens for a registered library account ("individual transmission"), which the container has not. Wanted: images 271 and 277, with the heading that dates them: a retainer's gift on entering a gunnery school in Edo, and the list of what full transmission cost, handed to the domain about 1863.
+- Fallback: [Google: 村松町史 資料編3 下曽根 皆伝 附届金](https://www.google.com/search?q=%E6%9D%91%E6%9D%BE%E7%94%BA%E5%8F%B2+%E8%B3%87%E6%96%99%E7%B7%A83+%E4%B8%8B%E6%9B%BD%E6%A0%B9+%E7%9A%86%E4%BC%9D)
+- **Rests on it:** `research/questions/0554-what-did-a-martial-arts-license-cost.html` (full transmission, every gift by name) and `research/questions/0553-what-did-entering-a-sword-school-and-a-months-training-cost.html` (entering a gunnery school)
+- Blocked by: a library account is needed
+
+### 348. [money] 『武術・天然理心流』 (Martial arts: the Tennen Rishin school), 1988
+
+- Mark: [ ] downloaded | [ ] partial (abstract or excerpt) | [ ] paywalled | [ ] not found
+- [ ] Found elsewhere (only with downloaded or partial) - where:
+- Saved as (optional, the file's name):
+
+- Mark: [ ] downloaded | [ ] partial (abstract or excerpt) | [ ] paywalled | [ ] not found
+- [ ] Found elsewhere (only with downloaded or partial) - where:
+- Saved as (optional, the file's name):
+
+- **[National Diet Library, digital collection, image 119](https://dl.ndl.go.jp/pid/13322632/1/119)** - opens for a registered library account ("individual transmission"), which the container has not. Wanted: images 118 and 119: the entrance money of a village sword school at Onoji about 1861, and what each pupil paid at a visit of the master.
+- Fallback: [Google: 武術・天然理心流 小野路 入門金 二朱](https://www.google.com/search?q=%E6%AD%A6%E8%A1%93%E3%83%BB%E5%A4%A9%E7%84%B6%E7%90%86%E5%BF%83%E6%B5%81+%E5%B0%8F%E9%87%8E%E8%B7%AF+%E5%85%A5%E9%96%80%E9%87%91)
+- **Rests on it:** `research/questions/0553-what-did-entering-a-sword-school-and-a-months-training-cost.html` (no village hall's sum stands there)
+- Blocked by: a library account is needed
