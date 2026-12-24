@@ -100,6 +100,7 @@ a Rokugani price or anything on a map, and not sought unless the GM asks for it 
 
 ## When findings change
 
+<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.closes_checked -->
 A feature that changes a question's findings also checks the code that rests on them: `make impl-check F=<n>` lists what is owed, and
 the feature does not close until it reports nothing missing. A claim that misstates code behaving rightly is restated; the code
 is not changed to fit it.

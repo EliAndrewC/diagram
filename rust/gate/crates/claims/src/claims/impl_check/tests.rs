@@ -31,6 +31,7 @@ fn feature(root: &Path, n: &str, subject: &str) -> std::path::PathBuf {
 
 #[test]
 fn a_research_feature_owes_each_question_its_claims_or_its_line() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.closes_checked.
     let root = fixture("impl-check");
     let d = feature(&root, "500", "Feature 500: the gap");
     // every claim citing 0001 is new to the index, so owed its check
@@ -57,6 +58,7 @@ fn a_research_feature_owes_each_question_its_claims_or_its_line() {
 
 #[test]
 fn a_research_feature_whose_claims_are_recorded_owes_nothing() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.closes_checked.
     let root = fixture("impl-check-done");
     let d = feature(&root, "500", "Feature 500: the gap");
     // each claim recorded IN-STEP: nothing owed, its verdict shown
@@ -92,6 +94,7 @@ fn an_index_row_with_no_verdict_or_of_the_wrong_kind_and_a_broken_index() {
 
 #[test]
 fn a_question_no_code_decides_is_closed_by_its_searched_line() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.closes_checked.
     let root = fixture("impl-check-none");
     // a subject in the `NNN:` form with a leading zero; the claims that cited 0001 are moved to another page, so none cites it
     let d = feature(&root, "501", "0501: the gap");

@@ -171,6 +171,7 @@ pub fn read(root: &Path) -> Switches {
         return closed("MALFORMED", "top level is not an object", root);
     }
     // a bad port entry stands at the state in force
+    // PROCESS: RESEARCH_CLAIMS_CHECKED.switch_decides
     let claims = axis(&data, "claims", &CLAIMS_STATES, DEFAULT_CLAIMS).unwrap_or_else(|why| Axis {
         state: "clean".to_owned(),
         why: format!("the claims entry is MALFORMED ({why}) - failing closed"),

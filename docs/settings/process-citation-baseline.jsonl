@@ -22,7 +22,6 @@
 {"file":"rust/gate/crates/checks/src/checks/file_scale.rs","name":"MAX_DIR_FILES","kind":"rust","init":"5000"}
 {"file":"rust/gate/crates/checks/src/checks/question_size.rs","name":"CAP","kind":"rust","init":"20_000"}
 {"file":"rust/gate/crates/checks/src/checks/run_plausible.rs","name":"ABSOLUTE_MIN","kind":"rust","init":"5"}
-{"file":"rust/gate/crates/claims/src/claims/commands.rs","name":"TRIAGE_SKIP_MAX","kind":"rust","init":"3"}
 {"file":"rust/gate/crates/claims/src/claims/context.rs","name":"CALLEES_MAX","kind":"rust","init":"6"}
 {"file":"rust/gate/crates/claims/src/claims/context.rs","name":"CHASE_CHARS","kind":"rust","init":"30_000"}
 {"file":"rust/gate/crates/claims/src/claims/context.rs","name":"DEPTH","kind":"rust","init":"2"}

@@ -82,6 +82,7 @@ fn the_carries_are_read_from_every_spec_in_order() {
 // Asserts FEATURE_CLOSES_WITH_REPORT.carried_key_held.
 #[test]
 fn a_feature_owes_its_report_its_carried_keys_and_its_implementation_check() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.closes_checked.
     let d = dir("closing-reasons");
     put(
         &d,

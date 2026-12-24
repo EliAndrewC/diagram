@@ -66,6 +66,7 @@ fn changed_everything() -> (
 
 #[test]
 fn each_kind_of_change_is_shown_and_its_reply_recorded() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.recheck_scoped.
     let (root, ix, store) = changed_everything();
     let cur = current(&root, &root.join("research/questions")).unwrap();
     let keys: Vec<String> = [
@@ -306,6 +307,7 @@ fn manifest_of(
 // claims are cleared by the tool and the MANIFEST names neither.
 #[test]
 fn a_change_that_only_adds_is_cleared_by_the_tool() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.recheck_scoped.
     let (root, ix, store) = recorded();
     put(&root, "research/questions/0001-gap.html", "<h2 id=\"gap\">The gap</h2>\n<p class=\"intro\">Why.</p>\n<p>The gap is 12 ft.</p>\n<p>A second block.</p>\n<p>Added.</p>\n");
     let b = std::fs::read_to_string(root.join("docs/guidance/maps/buildings.md")).unwrap();
@@ -341,6 +343,7 @@ fn cleared_of(root: &std::path::Path) -> Vec<String> {
 
 #[test]
 fn a_change_that_only_removes_shows_none_new_and_a_lost_block_owes_in_full() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.recheck_scoped.
     let (root, mut ix, mut store) = recorded();
     put(
         &root,
@@ -413,6 +416,7 @@ fn with_no_kept_text_an_added_block_counts_as_a_finding() {
 // A link, emphasis, code-tick or note-marker edit of a section or a cited page is cleared by the tool, with no agent.
 #[test]
 fn a_markup_link_tick_or_marker_edit_is_cleared_by_the_tool() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.recheck_scoped.
     let (root, ix, store) = recorded();
     put(&root, "research/questions/0001-gap.html", "<h2 id=\"gap\">The gap</h2>\n<p class=\"intro\">Why.</p>\n<p>The gap is <a href=\"x.html\">12 ft</a>.<sup class=\"fn\" data-note=\"k\"></sup></p>\n<p>A <em>second</em> block.</p>\n");
     let b = std::fs::read_to_string(root.join("docs/guidance/maps/buildings.md")).unwrap();
@@ -437,6 +441,7 @@ fn a_markup_link_tick_or_marker_edit_is_cleared_by_the_tool() {
 // the tool.
 #[test]
 fn a_rewrite_goes_to_the_agent_only_for_the_claim_repeating_its_changed_words() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.recheck_scoped.
     let (root, ix, store) = recorded();
     put(&root, "research/questions/0001-gap.html", "<h2 id=\"gap\">The gap</h2>\n<p class=\"intro\">Why.</p>\n<p>The gap is kept 12 ft wide.</p>\n<p>A second block.</p>\n");
     let b = std::fs::read_to_string(root.join("docs/guidance/maps/buildings.md")).unwrap();
@@ -476,6 +481,7 @@ fn a_rewrite_goes_to_the_agent_only_for_the_claim_repeating_its_changed_words() 
 // A claim the tool cleared is recorded as a triage clears it, at the text as it stands, saying the tool cleared it.
 #[test]
 fn a_claim_the_tool_cleared_is_recorded_cleared() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.recheck_scoped.
     let ix: Map<String, Value> =
         serde_json::from_value(json!({"k": {"triage": "touched", "verdict": "IN-STEP"}})).unwrap();
     let cleared: Map<String, Value> = serde_json::from_value(
@@ -573,6 +579,7 @@ fn a_block_moved_with_an_edit_is_shown_moved_with_its_diff() {
 // `claims triage` and recorded reading the target.
 #[test]
 fn a_pure_split_is_cleared_without_a_dispatch() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.recheck_scoped.
     let root = fixture("claims-pure-split");
     record_all(&root);
     split(&root, "The gap is 12 ft.");

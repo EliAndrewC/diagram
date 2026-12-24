@@ -41,6 +41,8 @@ fix that applies a check's findings is owed its second round; a `NOT_OWED_OK`, `
 
 ## A question's findings changing owes the CODE's claims too (feature 316)
 
+<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.owed_refused -->
+<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.recheck_scoped -->
 The engine and the procedures for building and compound maps cite the record claim by claim (`Research:` docstring lines, `<!-- Research: ... -->`
 in a procedure). `make claims-owed` names every claim whose cited question's findings (its words less its intro) moved,
 and the push (`scripts/gates/claims-gate.sh`) refuses it until `impl-drift` has judged it (`make claims-bundle`, then `make
@@ -50,6 +52,7 @@ research on the code's side.
 
 ## A finding is checked against the code before its feature closes (GM 2026-10-10, feature 378)
 
+<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.closes_checked -->
 A `research record` feature that changes a question's findings has a task, after the research, to look up whether the code conforms. Where code decides
 what the question decides, its `Research:` claim cites the question's findings page (a drawing-page pointer alone is
 not re-owed by a changed finding) - added if missing - and `impl-drift` records the

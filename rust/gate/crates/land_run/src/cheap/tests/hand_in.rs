@@ -219,6 +219,7 @@ fn a_named_file_is_held_by_the_applied_tree_not_by_the_base() {
 
 #[test]
 fn a_rust_stage_s_checklist_and_open_claims_are_asked_of_the_applied_work() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.phase_task_clean.
     let fx = fx("hand-in-phase");
     let d = fx.root.join("specs/444-x");
     put(&d, "tasks.md", PHASE_TASKS);

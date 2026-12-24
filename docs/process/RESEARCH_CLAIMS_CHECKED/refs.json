@@ -1,0 +1,661 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/claims-triage.md",
+      "citation": "<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.recheck_scoped -->"
+    },
+    {
+      "file": ".claude/agents/impl-drift.md",
+      "citation": "<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted -->"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-4.md",
+      "citation": "<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.closes_checked -->"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-4.md",
+      "citation": "<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.phase_task_clean -->"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-4.md",
+      "citation": "<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.switch_decides -->"
+    },
+    {
+      "file": "docs/process/reviews/part-2.md",
+      "citation": "<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.owed_refused -->"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/switches.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.switch_decides"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims.rs",
+      "citation": "// PROCESS: `RESEARCH_CLAIMS_CHECKED`"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.carried_filed"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.carried_filed"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.carried_filed"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.introduced_refused"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.known_drift_recorded"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.known_drift_recorded"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.known_drift_recorded"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.owed_refused"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.switch_decides"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.switch_decides"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/commands.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.every_decision_claimed"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/commands.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.recheck_scoped"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/counters.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.counter_only_cleared"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/counters.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.counter_only_cleared"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/hand_in.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.hand_in_own_claims"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/impl_check.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.closes_checked"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/index.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.owed_refused"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/index.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.recheck_scoped"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/index.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/index.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/reads.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.callees_not_followed"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/reads.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/report.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.carried_filed"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/report.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.every_decision_claimed"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/report.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.every_decision_claimed"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/report.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.introduced_refused"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/report.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.switch_decides"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/triage.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.recheck_scoped"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/triage.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.recheck_scoped"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/triage.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.recheck_scoped"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/units.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.every_decision_claimed"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/units.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.every_decision_claimed"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/units.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.carried_filed"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.known_drift_recorded"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.phase_task_clean"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/closing.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.closes_checked"
+    },
+    {
+      "file": "scripts/gates/claims-gate.sh",
+      "citation": "# PROCESS: RESEARCH_CLAIMS_CHECKED.owed_refused"
+    },
+    {
+      "file": "scripts/gates/claims-gate.sh",
+      "citation": "# PROCESS: RESEARCH_CLAIMS_CHECKED.push_escape"
+    },
+    {
+      "file": "scripts/gates/claims-gate.sh",
+      "citation": "# PROCESS: RESEARCH_CLAIMS_CHECKED.switch_decides"
+    },
+    {
+      "file": "scripts/gates/static-run.sh",
+      "citation": "# PROCESS: RESEARCH_CLAIMS_CHECKED.every_decision_claimed"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "citation": "# PROCESS: RESEARCH_CLAIMS_CHECKED.owed_refused"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/claims-triage.md",
+    ".claude/agents/impl-drift.md",
+    "docs/guidance/research/research-doctrine/part-4.md",
+    "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/refs.json",
+    "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/why.md",
+    "docs/process/FEATURE_CLOSES_WITH_REPORT/CLAUDE.md",
+    "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
+    "docs/process/claims-blocks.json",
+    "docs/process/reviews/part-2.md",
+    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
+    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
+    "docs/records/measurements/2026-12-23/citation-trials/CLAIMS_REFUSAL_ROUTED_EARLY.md",
+    "research/CLAUDE.md",
+    "research/record-checks.md",
+    "rust/gate/crates/ci/src/ci/switches.rs",
+    "rust/gate/crates/ci/src/ci/switches/tests.rs",
+    "rust/gate/crates/claims/src/claims.rs",
+    "rust/gate/crates/claims/src/claims/carry.rs",
+    "rust/gate/crates/claims/src/claims/carry/more.rs",
+    "rust/gate/crates/claims/src/claims/carry/tests.rs",
+    "rust/gate/crates/claims/src/claims/commands.rs",
+    "rust/gate/crates/claims/src/claims/commands/tests.rs",
+    "rust/gate/crates/claims/src/claims/commands/tests/landing.rs",
+    "rust/gate/crates/claims/src/claims/counters.rs",
+    "rust/gate/crates/claims/src/claims/counters/tests.rs",
+    "rust/gate/crates/claims/src/claims/hand_in.rs",
+    "rust/gate/crates/claims/src/claims/hand_in/tests.rs",
+    "rust/gate/crates/claims/src/claims/impl_check.rs",
+    "rust/gate/crates/claims/src/claims/impl_check/tests.rs",
+    "rust/gate/crates/claims/src/claims/index.rs",
+    "rust/gate/crates/claims/src/claims/index/tests.rs",
+    "rust/gate/crates/claims/src/claims/reads.rs",
+    "rust/gate/crates/claims/src/claims/reads/tests.rs",
+    "rust/gate/crates/claims/src/claims/report.rs",
+    "rust/gate/crates/claims/src/claims/report/tests.rs",
+    "rust/gate/crates/claims/src/claims/triage.rs",
+    "rust/gate/crates/claims/src/claims/triage/tests.rs",
+    "rust/gate/crates/claims/src/claims/units.rs",
+    "rust/gate/crates/claims/src/claims/units/tests.rs",
+    "rust/gate/crates/land_run/src/cheap.rs",
+    "rust/gate/crates/land_run/src/cheap/tests.rs",
+    "rust/gate/crates/land_run/src/cheap/tests/hand_in.rs",
+    "rust/gate/crates/reviews/src/reviews/closing.rs",
+    "rust/gate/crates/reviews/src/reviews/closing/tests.rs",
+    "scripts/gates/claims-gate.sh",
+    "scripts/gates/static-run.sh",
+    "scripts/sync-with-main.sh",
+    "tests/hooks/test-claims-gate.sh"
+  ],
+  "names": [
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/CLAUDE.md",
+      "name": "docs/generated/claims-index.json"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "405 T36"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "430 T04"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "446 T02"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "449 T165"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "449 T247"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "451 T191"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "461 T40"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "524 T45"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "524 T70"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
+      "name": "rust/gate/crates/ci/src/ci/switches/tests.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
+      "name": "rust/gate/crates/claims/src/claims"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
+      "name": "rust/gate/crates/claims/src/claims/carry"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
+      "name": "rust/gate/crates/claims/src/claims/commands"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
+      "name": "rust/gate/crates/claims/src/claims/commands.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
+      "name": "rust/gate/crates/claims/src/claims/hand_in/tests.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
+      "name": "rust/gate/crates/claims/src/claims/impl_check/tests.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
+      "name": "rust/gate/crates/claims/src/claims/index/tests.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
+      "name": "rust/gate/crates/claims/src/claims/reads/tests.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
+      "name": "rust/gate/crates/claims/src/claims/report/tests.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
+      "name": "rust/gate/crates/claims/src/claims/tests.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
+      "name": "rust/gate/crates/claims/src/claims/triage/tests.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
+      "name": "rust/gate/crates/claims/src/claims/units/tests.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
+      "name": "rust/gate/crates/land_run/src/cheap/tests"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
+      "name": "rust/gate/crates/land_run/src/cheap/tests.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
+      "name": "rust/gate/crates/reviews/src/reviews/closing/tests.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
+      "name": "scripts/gates/claims-gate.sh"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
+      "name": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
+      "name": "docs/process/FEATURE_CLOSES_WITH_REPORT"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
+      "name": "docs/settings/claims-deferred.json"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/claims-triage.md",
+      "rule": "RESEARCH_CLAIMS_CHECKED.recheck_scoped"
+    },
+    {
+      "file": ".claude/agents/impl-drift.md",
+      "rule": "RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-4.md",
+      "rule": "RESEARCH_CLAIMS_CHECKED.closes_checked"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-4.md",
+      "rule": "RESEARCH_CLAIMS_CHECKED.phase_task_clean"
+    },
+    {
+      "file": "docs/guidance/research/research-doctrine/part-4.md",
+      "rule": "RESEARCH_CLAIMS_CHECKED.switch_decides"
+    },
+    {
+      "file": "docs/process/reviews/part-2.md",
+      "rule": "RESEARCH_CLAIMS_CHECKED.owed_refused"
+    },
+    {
+      "file": "research/CLAUDE.md",
+      "rule": "RESEARCH_CLAIMS_CHECKED.closes_checked"
+    },
+    {
+      "file": "research/record-checks.md",
+      "rule": "RESEARCH_CLAIMS_CHECKED.closes_checked"
+    },
+    {
+      "file": "research/record-checks.md",
+      "rule": "RESEARCH_CLAIMS_CHECKED.owed_refused"
+    },
+    {
+      "file": "research/record-checks.md",
+      "rule": "RESEARCH_CLAIMS_CHECKED.recheck_scoped"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/switches.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.switch_decides"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/switches/tests.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.switch_decides"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.carried_filed"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.introduced_refused"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.known_drift_recorded"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.owed_refused"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.switch_decides"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry/more.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.introduced_refused"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry/more.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.known_drift_recorded"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry/tests.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.carried_filed"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry/tests.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.known_drift_recorded"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry/tests.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.switch_decides"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/commands.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.every_decision_claimed"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/commands.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.recheck_scoped"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/commands/tests.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.recheck_scoped"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/commands/tests.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/commands/tests/landing.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.recheck_scoped"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/counters.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.counter_only_cleared"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/counters/tests.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.counter_only_cleared"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/hand_in.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.hand_in_own_claims"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/hand_in/tests.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.hand_in_own_claims"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/impl_check.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.closes_checked"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/impl_check/tests.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.closes_checked"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/index.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.owed_refused"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/index.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.recheck_scoped"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/index.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/index/tests.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.owed_refused"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/index/tests.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/reads.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.callees_not_followed"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/reads.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/reads/tests.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/report.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.carried_filed"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/report.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.every_decision_claimed"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/report.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.introduced_refused"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/report.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.switch_decides"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/report/tests.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.every_decision_claimed"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/report/tests.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.introduced_refused"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/triage.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.recheck_scoped"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/triage/tests.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.recheck_scoped"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/units.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.every_decision_claimed"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/units.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/units/tests.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.every_decision_claimed"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.carried_filed"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.known_drift_recorded"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.phase_task_clean"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap/tests.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.carried_filed"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap/tests.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.known_drift_recorded"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap/tests.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.phase_task_clean"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/cheap/tests/hand_in.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.phase_task_clean"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/closing.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.closes_checked"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/closing/tests.rs",
+      "rule": "RESEARCH_CLAIMS_CHECKED.closes_checked"
+    },
+    {
+      "file": "scripts/gates/claims-gate.sh",
+      "rule": "RESEARCH_CLAIMS_CHECKED.owed_refused"
+    },
+    {
+      "file": "scripts/gates/claims-gate.sh",
+      "rule": "RESEARCH_CLAIMS_CHECKED.push_escape"
+    },
+    {
+      "file": "scripts/gates/claims-gate.sh",
+      "rule": "RESEARCH_CLAIMS_CHECKED.switch_decides"
+    },
+    {
+      "file": "scripts/gates/static-run.sh",
+      "rule": "RESEARCH_CLAIMS_CHECKED.every_decision_claimed"
+    },
+    {
+      "file": "scripts/sync-with-main.sh",
+      "rule": "RESEARCH_CLAIMS_CHECKED.owed_refused"
+    },
+    {
+      "file": "tests/hooks/test-claims-gate.sh",
+      "rule": "RESEARCH_CLAIMS_CHECKED.carried_filed"
+    },
+    {
+      "file": "tests/hooks/test-claims-gate.sh",
+      "rule": "RESEARCH_CLAIMS_CHECKED.owed_refused"
+    },
+    {
+      "file": "tests/hooks/test-claims-gate.sh",
+      "rule": "RESEARCH_CLAIMS_CHECKED.push_escape"
+    },
+    {
+      "file": "tests/hooks/test-claims-gate.sh",
+      "rule": "RESEARCH_CLAIMS_CHECKED.switch_decides"
+    }
+  ]
+}

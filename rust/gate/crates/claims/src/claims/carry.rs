@@ -48,6 +48,7 @@ fn git_lines(root: &Path, args: &[&str]) -> Vec<String> {
 // Whether this tree's delta changes engine code, as the gate's one list decides it: every engine path the delta names counts, an
 // untracked one and a change of comments alone among them. At a hand-in the delta starts at the base the hand-in names: from the
 // merge base, another task's staged engine code would send a builder's carries into its own feature, not the claims feature's.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.carried_filed
 pub fn touches_engine(root: &Path) -> bool {
     delta_paths(root).iter().any(|p| crate::delta::is_engine(p))
 }
@@ -114,6 +115,7 @@ fn rows_in(text: &str) -> Result<Vec<Value>, Fail> {
 }
 
 // The feature carried findings are filed into: the claims feature for a delta with no engine code, while it has an open task; the active one otherwise.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.carried_filed
 pub fn target(root: &Path) -> Result<Option<PathBuf>, Fail> {
     if !touches_engine(root) {
         if let Some(claims) = crate::plan::resolve_feature(CLAIMS_FEATURE, root) {
@@ -218,6 +220,7 @@ fn new_box(text: &str, done: &str, keys: &[String], ruling: &str) -> (String, St
 }
 
 // The claims switch: `report` (absent, or no `claims` entry) or `clean`; a malformed file or entry closes to `clean`.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.switch_decides
 pub fn claims_mode(root: &Path) -> String {
     let path = root.join("docs/settings/switches.json");
     if !path.is_file() {
@@ -244,6 +247,7 @@ pub fn claims_mode(root: &Path) -> String {
 // Files `keys` into the feature being landed; what was done, or the error naming what to do instead. `here` reads the [`target`]:
 // `make claims-carry` hands in the one it already read to learn what is filed, since reading it again costs a merge base, a diff
 // and a listing of the tree.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.carried_filed
 pub fn carry(
     root: &Path,
     here: &dyn Fn(&Path) -> Result<Option<PathBuf>, Fail>,
@@ -366,6 +370,7 @@ pub fn key_of(line: &str) -> String {
 
 // key -> `<feature> <task>` for every DRIFTED claim whose text names an open task row naming its unit; key -> [`BY_ARBITER`] for
 // every other DRIFTED claim the arbiter accepted.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.known_drift_recorded
 pub fn known_drifts(
     cur: &Cur,
     index: &Index,
@@ -608,6 +613,10 @@ pub fn open_lines(root: &Path, at: &Reading) -> Result<Vec<(String, String)>, Fa
 // (refusals, warnings) for the push. Owed and unported claims are always refused. Introduced findings, carried ones not yet filed
 // and unrecorded known drifts are warned of with the claims switch at `report` and refused at `clean`, where every other open
 // finding is refused too.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.owed_refused
+// PROCESS: RESEARCH_CLAIMS_CHECKED.switch_decides
+// PROCESS: RESEARCH_CLAIMS_CHECKED.introduced_refused
+// PROCESS: RESEARCH_CLAIMS_CHECKED.known_drift_recorded
 pub fn gate(root: &Path, at: &Reading) -> Result<(Vec<String>, Vec<String>), Fail> {
     let (refuse, intro, pre, carried) = classified(root, at)?;
     let known = known_drifts(&at.cur, &at.index, root)?;
@@ -683,6 +692,7 @@ pub fn gate(root: &Path, at: &Reading) -> Result<(Vec<String>, Vec<String>), Fai
 // `make claims-known`: each known drift the gate would refuse unrecorded, written as a row of its task's feature's
 // `gm-review.jsonl` with the GM's box, by the one writer of the GM-review queue; the lines written.
 // PROCESS: GM_REVIEW_AFTER_LANDING.rows_by_tool
+// PROCESS: RESEARCH_CLAIMS_CHECKED.known_drift_recorded
 pub fn record_known(root: &Path, at: &Reading) -> Result<Vec<String>, Fail> {
     let (refuse, _) = gate(root, at)?;
     let mut written = Vec::new();

@@ -46,3 +46,7 @@ Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` mov
       research: rendering
 - [ ] T69 [bugfix] [kind: local/tooling] a script written and run from the shell that edits a guard's crate (rust/guard/shared/held_git, 491 T56, 2026-12-24) passes the guard-edit check with no GUARD_EDIT_OK: the check reads the command's words, not what the script it starts writes; it judges the tree's change after the command instead, or the script's text where it stands in the call
       research: rendering
+- [ ] T70 [kind: local/tooling] The claims fingerprint of a Rust item leaves out the item's own name, as RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted decides (316 plan D7: a rename with the code intact keeps the core): rust/gate/crates/claims/src/claims/units.rs rust_core hashes every token of the item, its name among them, so classify (report.rs, gone_cores) reads an old finding on a renamed item as introduced at the claims switch's clean state (found by 524 T45, read in the code)
+      research: rendering
+- [ ] T75 [kind: docs/tooling] [procedure: close-out] the close-out of 524 T45, the conversion of `RESEARCH_CLAIMS_CHECKED`: its checks, fix rounds and record, by docs/process/procedures/close-out.md
+      research: rendering

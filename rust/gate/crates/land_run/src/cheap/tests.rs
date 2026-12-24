@@ -364,6 +364,7 @@ fn a_phase_task_lands_only_with_its_checklist_ticked() {
 
 #[test]
 fn a_rust_stage_lands_with_no_open_claim_in_its_own_code() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.phase_task_clean.
     let fx = fx("cheap-open-claims");
     let d = fx.root.join("specs/444-x");
     assert_eq!(
@@ -630,6 +631,8 @@ fn a_hand_in_writes_the_refs_its_work_moved_into_its_commit_and_a_landing_none()
 // push would take them to main.
 #[test]
 fn a_landing_s_carry_and_known_drift_go_onto_staging_not_its_head() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.carried_filed.
+    // Asserts RESEARCH_CLAIMS_CHECKED.known_drift_recorded.
     let fx = fx("cheap-carry-staged");
     let d = fx.root.join("specs/449-x");
     put(&fx.root, "specs/405-engine/tasks.md", "- [ ] T07 open\n");

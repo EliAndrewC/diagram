@@ -41,6 +41,7 @@ auto-loads when a session edits the record; the archive and the download list ar
   of every ruling. So is a `GUESS` (searched, the record silent) and a `CONVENTION`, and a number no claim states at all: `make
   tunables` lists the first three, `make tunables INLINE=1` the last (feature 417 T28; the GM, 2026-10-25, `specs/417-all-seeds-pass/request.md`, "Feature 417 - the GM's request, verbatim (2026-10-24)"). A fixing pass that moves one
   says so at the point of change.
+<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.closes_checked -->
 - A `research record` feature closes only with its findings checked against the code (feature 378, GM 2026-10-10, `specs/378-research-findings-checked-against-code/request.md`),
   by a task of its own after the research tasks: each
   question whose findings it changed is cited (its findings page, not only its drawing page) by a `Research:` claim of
@@ -109,6 +110,8 @@ auto-loads when a session edits the record; the archive and the download list ar
   silent on a choice, take a knob or the algorithmically easier route and say which (GM 2026-10-25; `escalation-check` tests 4-5).
 - **A defect is a wrong outcome, not a difference** (`docs/process/feature-work/part-2.md`; GM 2026-11-19): a claim the code does not
   literally match where the behavior is fine is fixed by restating the claim, not the code.
+<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.switch_decides -->
+<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.phase_task_clean -->
 - **The claims switch is at `report`** (feature 445, the GM 2026-10-28): a claims finding refuses no landing and files no task while
   it is checked and listed by `make claims-report`; only an owed claim or a form problem refuses - except a feature-444 phase task (a Rust stage), refused while any finding is open in a file its delta changes (444 FR-021). `make claims-clean REASON=` throws
   it to the long-run rule - no landing while the report lists an open finding - when the claims feature after the rewrite closes.

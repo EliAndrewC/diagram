@@ -19,6 +19,8 @@ pub fn values(tables: &mut Tables, root: &Path, path: &str, qual: &str, body: &s
 }
 
 // [`values`] of a body already tokenized (`codeid::rust_tokens`), so that the walk tokenizes each body once.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted
+// PROCESS: RESEARCH_CLAIMS_CHECKED.callees_not_followed
 pub fn values_of_tokens(
     tables: &mut Tables,
     root: &Path,

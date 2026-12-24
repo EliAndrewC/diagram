@@ -74,6 +74,7 @@ fn a_malformed_file_closes_and_a_throw_repairs_it() {
 
 #[test]
 fn an_unknown_key_is_ignored_and_a_bad_claims_or_port_entry_closes_alone() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.switch_decides.
     let dir = held_repo("unknown");
     put(
         &dir,

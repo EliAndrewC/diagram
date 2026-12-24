@@ -499,6 +499,7 @@ fn manifest(g: &Gathered, cur: &Cur, index: &Index) -> String {
 
 // The triage bundle for `keys`: MANIFEST.md, and triage.json (each claim's fingerprints now, today's snapshots, the forced claims; and
 // under `cleared` the claims [`filter`] cleared, which the MANIFEST does not name).
+// PROCESS: RESEARCH_CLAIMS_CHECKED.recheck_scoped
 pub fn triage_bundle(
     cur: &Cur,
     index: &Index,
@@ -670,6 +671,7 @@ fn stamp_build(row: &mut Map<String, Value>) {
 }
 
 // The index with a triage reply applied: a named or forced claim owed `impl-drift`, every other one cleared at the pages as they stand.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.recheck_scoped
 pub fn record_triage(
     index: &Index,
     units: &Map<String, Value>,
@@ -736,6 +738,7 @@ pub fn record_cleared(index: &Index, cleared: &Map<String, Value>, today: &str) 
 
 // (the index with `keys` cleared, the page snapshots to store): each claim owed a triage only because a cited page moved, while every
 // block it rests on stands.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.recheck_scoped
 pub fn clear_page_moves(
     cur: &Cur,
     index: &Index,

@@ -32,6 +32,7 @@ use crate::record::args::Parsed;
 use crate::record::repo::{fail, Fail};
 
 // A triage bundle of this many claims or fewer goes straight to impl-drift, with no triage agent between (the number is a guess).
+// PROCESS: RESEARCH_CLAIMS_CHECKED.recheck_scoped
 const TRIAGE_SKIP_MAX: usize = 3;
 // Where each skipped triage is recorded.
 const SKIPS: &str = "docs/records/claims-triage-skips.jsonl";
@@ -780,6 +781,7 @@ fn gate_cmd(root: &Path, o: &mut Out) -> Result<i32, Fail> {
 // carries a well-formed claim. Without it, a new crate whose units carry none is first named by `make claims-owed` at the
 // landing. It takes about a tenth of a second over the whole of `rust/`, so `make static` runs it over every walked crate rather
 // than the changed ones.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.every_decision_claimed
 fn rust_form(root: &Path, o: &mut Out) -> Result<i32, Fail> {
     let pairs = super::units::all_rust_units(root, "", false)?;
     let probs = coverage(&pairs, &question_names(root));
