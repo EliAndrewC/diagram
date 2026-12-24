@@ -277,7 +277,6 @@
 {"file":"rust/gate/crates/task/src/builder_brief/repair_lines.rs","name":"REDS","kind":"rust","init":"4"}
 {"file":"rust/gate/crates/task/src/builder_brief/tools.rs","name":"MOST","kind":"rust","init":"2"}
 {"file":"rust/gate/crates/task/src/builder_done/carried.rs","name":"SHORT","kind":"rust","init":"10"}
-{"file":"rust/gate/crates/task/src/builder_done/trailer.rs","name":"TAIL","kind":"rust","init":"4 << 20"}
 {"file":"rust/gate/crates/task/src/builder_tree/layout/cutover/unclassed.rs","name":"INVENTORY","kind":"rust","init":"1_796_137_800"}
 {"file":"rust/gate/crates/task/src/closing_split.rs","name":"WINDOW","kind":"rust","init":"7.0 * 86_400.0"}
 {"file":"rust/gate/crates/task/src/phase_sources.rs","name":"ALLOW_MINUTES","kind":"rust","init":"10"}
